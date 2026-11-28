@@ -307,7 +307,7 @@ ul.plain li{margin:4px 0}
     }
     [40,60].forEach(function(t){k.push(s('line',{x1:L,y1:Y(t),x2:R,y2:Y(t),class:'sl-th'+(t===a.t?'':' off')}),s('text',{x:L+4,y:Y(t)-4,class:'sl-th-label'},t===40?'40°F root crops':'60°F warm-season seed'))});
     var path=function(rows){return rows.map(function(r,i){return (i&&S.diffDays(rows[i-1].iso,r.iso)===1?'L':'M')+X(K.fromISO(r.iso)).toFixed(1)+' '+Y(r.t).toFixed(1)}).join(' ')};
-    if(measured.length)k.push(s('path',{d:path(measured),class:'sl-meas'}));
+    if(measured.length){k.push(s('path',{d:path(measured),class:'sl-meas'}));measured.forEach(function(r,i){var prev=measured[i-1],next=measured[i+1];if((!prev||S.diffDays(prev.iso,r.iso)!==1)&&(!next||S.diffDays(r.iso,next.iso)!==1))k.push(s('circle',{cx:X(K.fromISO(r.iso)),cy:Y(r.t),r:3.5,fill:'#3f7f5a',class:'sl-meas-isolated'}));});}
     if(fc.length){var join=measured.length?[measured[measured.length-1]]:[];k.push(s('path',{d:path(join.concat(fc)),class:'sl-fc'}))}
     if(td>=d0&&td<=d1)k.push(s('line',{x1:X(td),y1:T,x2:X(td),y2:B,class:'sl-today'}),s('text',{x:X(td)+4,y:T+10,class:'sl-today-label'},'Today'));
     var mark=a.code==='READY'?{iso:a.since,fc:false,lab:'Since '+S.fmtISO(a.since)}:a.code==='SOON'?{iso:a.on,fc:true,lab:'Around '+S.fmtISO(a.on)}:null;
