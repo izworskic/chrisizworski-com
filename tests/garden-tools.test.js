@@ -334,3 +334,10 @@ test('soil invalid location clears old reading and never falls back silently',as
  p.set('soilPlace','Atlantis');assert.equal(p.text('soilBadge'),'Location unknown');
  assert.doesNotMatch(p.text('soilFacts'),/Bay City/);
 });
+
+test('soil chart shows isolated station observations without bridging missing days',()=>{
+ const today='2026-04-20',fetch=url=>String(url).includes('/session')?{status:200,body:{token:'test'}}:{status:200,body:{data:{Table:['15','17','19'].map(d=>({date:'2026-04-'+d,stmp_05cm_min:42,stmp_05cm_max:48}))}}};
+ const p=loadTool(f('michigan-soil-temperature'),{today,fetch});
+ assert.equal(p.document.querySelectorAll('.sl-meas-isolated').length,3);
+ assert.equal(p.text('soilBadge'),'Check again');
+});
