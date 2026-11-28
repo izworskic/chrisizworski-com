@@ -2,7 +2,7 @@
 const {chromium}=require('playwright'),{spawn}=require('node:child_process'),fs=require('node:fs');
 const assert=require('node:assert/strict');
 (async()=>{
- const server=spawn('python3',['-u','-m','http.server','8765','--directory','public'],{stdio:['ignore','pipe','pipe']});
+ const server=spawn('python3',['-u','-m','http.server','8765','--directory','public'],{stdio:['ignore','pipe','ignore']});
  const ready=new Promise((resolve,reject)=>{server.stdout.once('data',resolve);server.once('error',reject);server.once('exit',()=>reject(new Error('Test server stopped before startup')));setTimeout(()=>reject(new Error('Test server did not start')),10000).unref()});
  let browser;
  try{
