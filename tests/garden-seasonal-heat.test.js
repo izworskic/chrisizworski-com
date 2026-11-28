@@ -1,6 +1,7 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict');
 const handler=require('../api/garden-seasonal-heat.js');
+test.beforeEach(t=>t.mock.timers.enable({apis:['Date'],now:new Date('2026-11-28T18:00:00Z')}));
 function response(){return{statusCode:200,headers:{},body:null,setHeader(k,v){this.headers[k]=v;},status(n){this.statusCode=n;return this;},json(x){this.body=x;return this;}};}
 function yesterday(){
  const d=new Date(Date.now()-24*3600000);
