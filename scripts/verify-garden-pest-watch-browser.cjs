@@ -8,7 +8,7 @@ const {chromium}=require('playwright');
 const {decision}=require('../lib/garden-pest-watch.cjs');
 const ORIGIN='http://127.0.0.1:8779';
 const frames=[360,390,768,1440];
-const weather={status:'AVAILABLE',source:'National Weather Service',sourceUrl:'https://www.weather.gov/documentation/services-web-api',issuedAt:'2026-07-12T15:00:00Z',forecastLowF:65,forecastHighF:87,summary:'Several hot, dry forecast hours suggest scouting for mites.',tags:['hot_dry']};
+const weather={status:'AVAILABLE',source:'National Weather Service',sourceUrl:'https://www.weather.gov/documentation/services-web-api',issuedAt:new Date().toISOString(),forecastLowF:65,forecastHighF:87,summary:'Several hot, dry forecast hours suggest scouting for mites.',tags:['hot_dry']};
 async function ready(){
  for(let n=0;n<35;n++){try{const x=await fetch(ORIGIN+'/michigan-garden-pest-watch/',{signal:AbortSignal.timeout(600)});if(x.ok)return;}catch{} await new Promise(resolve=>setTimeout(resolve,180));}
  throw Error('Garden Watch static test server unavailable');
@@ -16,7 +16,7 @@ async function ready(){
 function mockPayload(url,month=7){
  const crop=url.searchParams.get('crop')||'squash',stage=url.searchParams.get('stage')||'growing',observed=url.searchParams.get('observed')||null;
  const decisionData=decision({crop,stage,month,observed,weather});
- return {...decisionData,location:{name:url.searchParams.get('zip')?'ZIP '+url.searchParams.get('zip')+' area':'Bay City',kind:url.searchParams.get('zip')?'zcta-interior-point':'named-city',coordinateMeaning:'2020 Census ZCTA interior point, not a property'},weather,regionalObservation:{status:'UNAVAILABLE'},biologicalForecast:{status:'UNAVAILABLE'}};
+ return {...decisionData,location:{id:url.searchParams.get('zip')?null:'bay-city',zip:url.searchParams.get('zip'),name:url.searchParams.get('zip')?'ZIP '+url.searchParams.get('zip')+' area':'Bay City',kind:url.searchParams.get('zip')?'zcta-interior-point':'named-city',coordinateMeaning:'2020 Census ZCTA interior point, not a property'},weather,regionalObservation:{status:'UNAVAILABLE'},biologicalForecast:{status:'UNAVAILABLE'}};
 }
 function historyFixture(zip){
  const years=[2021,2022,2023,2024,2025];
