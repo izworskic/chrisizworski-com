@@ -145,7 +145,7 @@ test('soil temperature: measured, forecast and history answers, offline fallback
   assert.equal(spring.text('soilBadge'), 'Warm enough');
   assert.match(spring.text('soilWhy'), /averaged \d+°F at MSU’s Flint station/);
   assert.match(spring.text('soilWhy'), /No forecast could be loaded/);
-  assert.ok(!spring.document.fetched.some(u=>String(u).includes('api.open-meteo.com')));
+  assert.ok(!spring.doc.fetched.some(u=>String(u).includes('api.open-meteo.com')));
   assert.equal(spring.$('soilPlantNow').href, '/michigan-gardening/?place=Flint#plant-now');
   assert.ok(spring.$('soilChart').children.length > 10);
   spring.choose('soilFor', '60');
