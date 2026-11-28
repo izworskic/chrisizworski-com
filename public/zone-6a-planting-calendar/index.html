@@ -294,7 +294,8 @@ tr:nth-child(even) td{background:#fbfaf7}
   function calendarResult(c,cr,today){
     var r=E.calendarEntry(c.st,cr.n,today,{springDay:c.a.spring});
     if(r.code==='TRANSPLANT'){r.status='Check outdoor conditions';r.title='Check conditions before planting out '+cr.n.toLowerCase();}
-    if(state.customYear!==null&&state.customYear!==currentYear){r.status='Planning reference';r.title=cr.n+' in '+state.customYear;}
+    if(r.rules.includes('soil60'))r.detail+=' Warm-season seed requires soil above 60°F at planting depth; some varieties need warmer soil.';
+    if(state.customYear!==null&&state.customYear!==currentYear){r.status='Planning reference';r.title=cr.n+' in '+state.customYear;r.detail='These are scenario planning references, not current planting clearance. Check the forecast, soil and packet in that season.'+(r.rules.includes('soil60')?' Warm-season seed requires soil above 60°F at planting depth.':'');}
     return r;
   }
   function calendarWindows(result){return result.windows.filter(function(w){return typeof w.from==='number'}).map(function(w){return {kind:w.kind,from:w.from,to:typeof w.to==='number'?w.to:w.from,point:typeof w.to!=='number'};});}
@@ -319,7 +320,7 @@ tr:nth-child(even) td{background:#fbfaf7}
       var tb=el('tb-'+cat);if(!tb)return;
       tb.replaceChildren.apply(tb,F.CROPS.filter(function(x){return x.c===cat}).map(function(cr){
         var r=calendarResult(c,cr,clock.day),ws=calendarWindows(r),get=function(k){var w=ws.filter(function(x){return x.kind===k})[0];return w?(w.point?'Reference '+K.fmt(w.from):K.range(w.from,w.to)):'See guidance'};
-        return h('tr',null,h('td',null,cr.n),h('td',null,get('indoor')),h('td',null,get('transplant')),h('td',null,get('sow')),h('td',null,'See guidance'),h('td',null,'See guidance'),h('td',null,r.detail));
+        return h('tr',null,h('td',null,cr.n),h('td',null,get('indoor')),h('td',null,get('transplant')),h('td',null,get('sow')),h('td',null,'See guidance'),h('td',null,r.rules.includes('soil60')?'Above 60°F':r.rules.includes('soil40')?'40°F or warmer':r.rules.includes('potato45')?'45°F or warmer':'See guidance'),h('td',null,r.detail));
       }));
     });
   }
@@ -339,7 +340,7 @@ tr:nth-child(even) td{background:#fbfaf7}
   sel.addEventListener('change',function(){state.city=sel.value;clearCustom();render()});
   document.querySelectorAll('input[name="mode"]').forEach(function(r){r.addEventListener('change',function(){state.mode=r.value;clearCustom();render()})});
   custom.addEventListener('change',function(){var value=custom.value;if(!value){clearCustom();render();return;}if(!readCustom(value)){clearCustom();el('customFrostNote').textContent='Invalid spring date. Station reference restored; choose a real March–July calendar date.';}else el('customFrostNote').textContent='Custom date for '+state.customYear+'. This is your assumption, not a station frost probability.';render()});
-  cropSel.addEventListener('change',function(){state.crop=cropSel.value;render()});
+  cropSel.addEventListener('change',function(){state.crop=cropSel.value;if(state.cat!=='all')state.cat=F.crop(state.crop).c;render()});
   document.querySelectorAll('#catFilter button').forEach(function(b){b.addEventListener('click',function(){state.cat=b.getAttribute('data-cat');var cr=F.crop(state.crop);if(state.cat!=='all'&&cr&&cr.c!==state.cat)state.crop=F.CROPS.filter(function(x){return x.c===state.cat})[0].n,cropSel.value=state.crop;render()})});
   el('printBtn').addEventListener('click',function(){window.print()});
   el('shareBtn').addEventListener('click',function(){K.copyLink(location.origin+location.pathname+query(),el('shareBtn'),el('shareOut'))});
