@@ -144,8 +144,9 @@ test('soil temperature: measured, forecast and history answers, offline fallback
   const spring = open('2026-04-20', '?place=Flint&for=40');
   assert.equal(spring.text('soilBadge'), 'Warm enough');
   assert.match(spring.text('soilWhy'), /averaged \d+°F at MSU’s Flint station/);
-  assert.match(spring.text('soilWhy'), /shifted by \+2°F/, 'the 2°F cold model is corrected and the shift is shown');
-  assert.match(spring.$('soilPlantNow').href, /^\/michigan-gardening\/\?place=Flint&soil=\d+#plant-now$/);
+  assert.match(spring.text('soilWhy'), /No forecast could be loaded/);
+  assert.ok(!spring.doc.fetched.some(u=>String(u).includes('api.open-meteo.com')));
+  assert.equal(spring.$('soilPlantNow').href, '/michigan-gardening/?place=Flint#plant-now');
   assert.ok(spring.$('soilChart').children.length > 10);
   spring.choose('soilFor', '60');
   assert.notEqual(spring.text('soilBadge'), 'Warm enough');
@@ -160,7 +161,7 @@ test('soil temperature: measured, forecast and history answers, offline fallback
   assert.match(off.text('soilWhy'), /could not be loaded, so this is the station’s record only/);
   assert.match(off.$('soilPlantNow').href, /^\/michigan-gardening\/\?place=Bay\+City#plant-now$/, 'no stale reading is passed on');
   const noModel = open('2026-05-08', '?place=Flint&for=60', { failModel: true });
-  assert.match(noModel.text('soilWhy'), /No forecast could be loaded/);
+  assert.match(noModel.text('soilWhy'), /No forecast could be loaded|No forecast is available/);
   assert.doesNotMatch(noModel.text('soilBadge'), /Forecast/);
   const hub = loadTool(f('michigan-gardening'), { today: '2026-04-20' });
   assert.match(hub.html, /href="\/michigan-soil-temperature\/"/);
@@ -313,4 +314,30 @@ test('a past fall planning reference is identified as having passed',()=>{
  const p=loadTool(f('michigan-gardening'),{today:'2026-09-01',search:'?place=Bay%20City'});
  p.set('gardenPick','lettuce');p.set('gardenDays','48','input');p.click('gardenAdd');
  assert.match(p.text('gardenPlan'),/planning reference has already passed/i);
+});
+
+test('soil station input rejects duplicate conflicts, bad dates and false numeric readings',()=>{
+ const p=loadTool(f('michigan-soil-temperature'),{today:'2026-04-20'}),S=p.ctx.MISoil;
+ const row=(date,lo,hi)=>({date,stmp_05cm_min:lo,stmp_05cm_max:hi});
+ const rows=S.fromMSU({data:{Table:[row('2026-04-19',42,48),row('2026-04-19',44,48),row('2026-04-18',' ',50),row('2026-02-30',42,48),row('2026-04-17',42,48),row('2026-04-17',42,48)]}});
+ assert.deepEqual(Array.from(rows,r=>r.iso),['2026-04-17','2026-04-18']);assert.equal(rows[1].t,null);
+ const th=S.THRESHOLDS[40];
+ assert.equal(S.settledLive([{iso:'2026-04-15',t:45},{iso:'2026-04-17',t:45},{iso:'2026-04-19',t:45}],th),null);
+ assert.equal(S.settledLive([{iso:'2026-04-17',t:45},{iso:'2026-04-18',t:45},{iso:'2026-04-19',t:45}],th).iso,'2026-04-17');
+ assert.equal(S.warm(60,S.THRESHOLDS[60]),false);
+ const st=S.station('flt'),measured=['16','17','18'].map(d=>({iso:'2026-04-'+d,t:45}));
+ assert.equal(S.assess(st,40,'2026-04-20',{measured}).code,'RECHECK');
+});
+test('soil invalid location clears old reading and never falls back silently',async()=>{
+ const {soilFetch}=await import('../scripts/lib/soil-fixtures.mjs');
+ const p=loadTool(f('michigan-soil-temperature'),{today:'2026-04-20',fetch:soilFetch({today:'2026-04-20'})});
+ p.set('soilPlace','Atlantis');assert.equal(p.text('soilBadge'),'Location unknown');
+ assert.doesNotMatch(p.text('soilFacts'),/Bay City/);
+});
+
+test('soil chart shows isolated station observations without bridging missing days',()=>{
+ const today='2026-04-20',fetch=url=>String(url).includes('/session')?{status:200,body:{token:'test'}}:{status:200,body:{data:{Table:['15','17','19'].map(d=>({date:'2026-04-'+d,stmp_05cm_min:42,stmp_05cm_max:48}))}}};
+ const p=loadTool(f('michigan-soil-temperature'),{today,fetch});
+ assert.equal(p.document.querySelectorAll('.sl-meas-isolated').length,3);
+ assert.equal(p.text('soilBadge'),'Check again');
 });

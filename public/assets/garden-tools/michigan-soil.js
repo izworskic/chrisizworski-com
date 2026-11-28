@@ -28,7 +28,7 @@
 
   function warm(v, th) { return v !== null && v !== undefined && (th.strict ? v > th.t : v >= th.t); }
   function round(v) { return Math.round(v); }
-  function num(v) { if (v === null || v === undefined || v === '') return null; var n = Number(v); return isFinite(n) && n > -20 && n < 120 ? n : null; }
+  function num(v) { if ((typeof v !== 'number' && typeof v !== 'string') || String(v).trim() === '') return null; var n = Number(v); return isFinite(n) && n > -20 && n < 120 ? n : null; }
   function addDays(iso, n) { var p = iso.split('-').map(Number), d = new Date(Date.UTC(p[0], p[1] - 1, p[2] + n)); return d.toISOString().slice(0, 10); }
   function dayOf(iso) { return K.fromISO(iso); }
   function diffDays(a, b) { var p = a.split('-').map(Number), q = b.split('-').map(Number); return Math.round((Date.UTC(q[0], q[1] - 1, q[2]) - Date.UTC(p[0], p[1] - 1, p[2])) / 864e5); }
@@ -45,13 +45,16 @@
 
   // ---------- turning responses into daily series ----------
   /* MSU soilconditions table rows -> [{iso, t, lo, hi, t4}] (2-inch daily average, low, high; 4-inch average). */
+  function validISO(iso) { return typeof iso === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(iso) && Number.isFinite(Date.parse(iso+'T00:00:00Z')) && new Date(iso+'T00:00:00Z').toISOString().slice(0,10)===iso; }
   function fromMSU(json) {
     var rows = json && json.data && json.data.Table;
-    if (!rows || !rows.length) return [];
-    return rows.map(function (r) {
+    if (json.error || !Array.isArray(rows) || !rows.length) return [];
+    var byDate = new Map(), conflicts = new Set();
+    rows.filter(function(r){return r && validISO(r.date);}).map(function (r) {
       var lo = num(r.stmp_05cm_min), hi = num(r.stmp_05cm_max), lo4 = num(r.stmp_10cm_min), hi4 = num(r.stmp_10cm_max);
       return { iso: r.date, lo: lo, hi: hi, t: lo !== null && hi !== null && hi >= lo ? (lo + hi) / 2 : null, t4: lo4 !== null && hi4 !== null && hi4 >= lo4 ? (lo4 + hi4) / 2 : null };
-    }).filter(function (r) { return /^\d{4}-\d{2}-\d{2}$/.test(r.iso); });
+    }).forEach(function(r){var old=byDate.get(r.iso);if(old && JSON.stringify(old)!==JSON.stringify(r))conflicts.add(r.iso);else if(!old)byDate.set(r.iso,r);});
+    return Array.from(byDate.values()).filter(function(r){return !conflicts.has(r.iso);}).sort(function(a,b){return a.iso.localeCompare(b.iso);});
   }
   /* Open-Meteo hourly soil_temperature_6cm (already °F, local time) -> [{iso, t}] daily averages.
    * A day needs at least 20 of its 24 hours. */
@@ -100,6 +103,17 @@
     }
     return start && run >= 3 ? start : null;
   }
+  // Live claims require consecutive calendar days; the published historical archive retains its original missing-day policy.
+  function settledLive(series, th) {
+    var start=null,previous=null,run=0;
+    series.forEach(function(r){
+      if(previous!==null && diffDays(previous,r.iso)!==1){start=null;run=0;}
+      if(!Number.isFinite(r.t)||!warm(r.t,th)){start=null;run=0;}
+      else{if(!start)start=r;run++;}
+      previous=r.iso;
+    });
+    return start&&run>=3?start:null;
+  }
   function firstWarm(series, th) { for (var i = 0; i < series.length; i++) if (warm(series[i].t, th)) return series[i]; return null; }
 
   // ---------- history ----------
@@ -134,34 +148,35 @@
     var model = data.model || [];
     var lastM = null; for (var i = measured.length - 1; i >= 0; i--) if (measured[i].t !== null) { lastM = measured[i]; break; }
     var stale = lastM ? diffDays(lastM.iso, todayIso) > 3 : true;
-    var b = lastM && !stale ? bias(measured, model) : null;
+    var b = lastM && !stale ? bias(measured.filter(function(r){return diffDays(r.iso,todayIso)<=BIAS_DAYS;}), model) : null;
     var series = combine(stale ? [] : measured, model, b, todayIso);
     var end = series.length ? series[series.length - 1] : null;
     var hasForecast = series.some(function (r) { return r.kind === 'forecast'; });
     var o = outlook(st, t), out = { station: st, t: t, th: th, today: todayIso, spring: spring, measured: measured, model: model, bias: b, series: series, last: lastM, stale: stale, outlook: o, hasForecast: hasForecast, end: end };
     if (!lastM || stale) { out.code = 'NO_LIVE'; return out; }
     // Recent trend: last measured day against 7 days earlier.
-    var wk = measured.filter(function (r) { return r.t !== null && r.iso <= addDays(lastM.iso, -6); }).slice(-1)[0];
+    var wk = measured.find(function (r) { return r.t !== null && r.iso === addDays(lastM.iso, -7); });
     out.trend = wk ? lastM.t - wk.t : null;
     if (!spring) { out.code = 'OFFSEASON'; return out; }
     // This spring, measured only: did it already settle (and is it still warm)?
     var springMeasured = measured.filter(function (r) { return dayOf(r.iso) >= MAR1 || today < MAR1; }).map(function (r) { return { iso: r.iso, t: r.t, kind: 'measured' }; });
     var fullSeries = springMeasured.concat(series.filter(function (r) { return r.kind === 'forecast'; }));
-    var s = settled(fullSeries, th);
+    var s = settledLive(fullSeries, th);
+    if(!hasForecast && lastM.iso!==addDays(todayIso,-1))s=null;
     out.firstWarm = firstWarm(series, th);
     if (s && s.kind === 'measured') { out.code = 'READY'; out.since = s.iso; return out; }
     if (s && s.kind === 'forecast') { out.code = 'SOON'; out.on = s.iso; return out; }
     // Not settled within the data. Warm now but the forecast cools it again, or still cold.
-    out.code = warm(lastM.t, th) ? 'DIPPING' : 'NOT_YET';
+    out.code = warm(lastM.t, th) ? (hasForecast?'DIPPING':'RECHECK') : 'NOT_YET';
     out.dip = null;
-    if (out.code === 'DIPPING') { for (var j = 0; j < series.length; j++) if (!warm(series[j].t, th)) { out.dip = series[j]; break; } }
+    if (out.code === 'DIPPING') { for (var j = 0; j < series.length; j++) if (series[j].kind==='forecast' && !warm(series[j].t, th)) { out.dip = series[j]; break; } }
     return out;
   }
 
   root.MISoil = {
     THRESHOLDS: THRESHOLDS, SOURCE: SOURCE, FORECAST_DAYS: FORECAST_DAYS, BIAS_DAYS: BIAS_DAYS, TRUST_GAP: TRUST_GAP, SPRING_END: SPRING_END, MAR1: MAR1, JUN30: JUN30,
     nearest: nearest, station: station, miles: miles, fromMSU: fromMSU, fromModel: fromModel, bias: bias, combine: combine,
-    settled: settled, firstWarm: firstWarm, warm: warm, outlook: outlook, outlookWords: outlookWords, dayText: dayText, typical: typical, assess: assess,
+    settled: settled, settledLive: settledLive, firstWarm: firstWarm, warm: warm, outlook: outlook, outlookWords: outlookWords, dayText: dayText, typical: typical, assess: assess,
     addDays: addDays, diffDays: diffDays, fmtISO: fmtISO, round: round
   };
 })(typeof window !== 'undefined' ? window : globalThis);

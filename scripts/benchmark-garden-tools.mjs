@@ -93,7 +93,7 @@ const tools = [
           if (!a.bias || Math.abs(a.bias.offset - bias) > 0.05) exact = false;
           // Truth: the same rule over the true values through the end of the forecast window.
           const truthSeries = measured.filter(r => r.iso < today).map(r => ({ iso: r.iso, t: r.t })).concat(model.filter(r => r.iso >= today).map(r => ({ iso: r.iso, t: r.t + bias })));
-          const want = A.settled(truthSeries, A.THRESHOLDS[t]);
+          const want = A.settledLive(truthSeries, A.THRESHOLDS[t]);
           seen.add(a.code); const got = a.code === 'READY' ? a.since : a.code === 'SOON' ? a.on : null;
           if ((want ? want.iso : null) !== got) ordered = false;
           if (a.code === 'READY' && !(a.last.t >= t || (t === 60 && a.last.t > 60))) honest = false;
