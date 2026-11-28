@@ -282,8 +282,8 @@ async function waitForAnswer(page,pest){await page.waitForFunction(name=>documen
    assert.equal(await race.locator('#watch-cards .weather-relevant').count(),0);
    assert.match(await race.locator('#primary-answer').innerText(),/tomato/i);
    await race.unroute('**/api/michigan-garden-pest-watch?*',bad);
+   await race.locator('#watch-form button[type=submit]').click();await waitForAnswer(race,'Tomato hornworm');
   }
-  await race.locator('#watch-form button[type=submit]').click();await waitForAnswer(race,'Tomato hornworm');
   await raceContext.close();
 
   // An actual November NWS forecast may be warm/humid, but must not trigger
