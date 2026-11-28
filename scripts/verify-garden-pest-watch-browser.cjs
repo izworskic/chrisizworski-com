@@ -256,6 +256,36 @@ async function waitForAnswer(page,pest){await page.waitForFunction(name=>documen
   await rp.screenshot({path:'artifacts/garden-pest-watch-browser/outage-after-change.png',fullPage:true,animations:'disabled'});
   await recovery.close();
 
+  // A control change without another submit must retire an in-flight response.
+  const raceContext=await browser.newContext({viewport:{width:390,height:820}});
+  const race=await raceContext.newPage();await routeFixtures(race);
+  await race.goto(ORIGIN+'/michigan-garden-pest-watch/',{waitUntil:'domcontentloaded'});
+  await waitForAnswer(race,'Squash vine borer');
+  let releaseOld,startedOld;
+  const oldStarted=new Promise(resolve=>{startedOld=resolve;});
+  const oldRelease=new Promise(resolve=>{releaseOld=resolve;});
+  const delay=async route=>{startedOld();await oldRelease;await route.fulfill({status:200,contentType:'application/json',body:JSON.stringify(mockPayload(new URL(route.request().url())))});};
+  await race.route('**/api/michigan-garden-pest-watch?*',delay);
+  await race.locator('#watch-form button[type=submit]').click();await oldStarted;
+  await race.locator('#crop').selectOption('tomatoes');
+  const oldResponse=race.waitForResponse(r=>r.url().includes('/api/michigan-garden-pest-watch?')&&r.url().includes('crop=squash'));
+  releaseOld();await (await oldResponse).finished();
+  await race.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+  assert.equal(await race.locator('#watch-cards .watch-card').count(),0);
+  assert.match(await race.locator('#primary-answer').innerText(),/tomato/i);
+  await race.unroute('**/api/michigan-garden-pest-watch?*',delay);
+  for(const kind of ['wrong-location','expired-weather']){
+   const bad=route=>{const data=mockPayload(new URL(route.request().url()));if(kind==='wrong-location')data.location={...data.location,id:'houghton'};else data.weather={...data.weather,issuedAt:'2020-07-12T12:00:00Z'};return route.fulfill({status:200,contentType:'application/json',body:JSON.stringify(data)});};
+   await race.route('**/api/michigan-garden-pest-watch?*',bad);
+   await race.locator('#watch-form button[type=submit]').click();
+   await race.waitForFunction(()=>document.querySelector('#weather-evidence')?.textContent.includes('Official weather not verified'));
+   assert.equal(await race.locator('#watch-cards .weather-relevant').count(),0);
+   assert.match(await race.locator('#primary-answer').innerText(),/tomato/i);
+   await race.unroute('**/api/michigan-garden-pest-watch?*',bad);
+  }
+  await race.locator('#watch-form button[type=submit]').click();await waitForAnswer(race,'Tomato hornworm');
+  await raceContext.close();
+
   // An actual November NWS forecast may be warm/humid, but must not trigger
   // summer foliage scouting language when the crop desk is in off-season mode.
   const winterContext=await browser.newContext({viewport:{width:390,height:820}});
