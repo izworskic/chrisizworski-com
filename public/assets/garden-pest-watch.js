@@ -123,6 +123,31 @@ function card(p,i){
  }
  return article;
 }
+function selectionMatches(d,params){
+ const z=params.get('zip'),l=d?.location;
+ return d?.crop===params.get('crop')&&d?.stage===params.get('stage')&&
+  (z?l?.zip===z&&l.kind==='zcta-interior-point':l?.id===params.get('site')&&l.zip===null&&l.kind==='named-city');
+}
+function weatherVerified(w){
+ if(!['AVAILABLE','PARTIAL'].includes(w?.status))return w?.status==='UNAVAILABLE';
+ const age=Date.now()-Date.parse(w.issuedAt);
+ return w.source==='National Weather Service'&&Number.isFinite(age)&&age>=-3600000&&age<=24*3600000&&
+  Number.isFinite(w.forecastLowF)&&Number.isFinite(w.forecastHighF)&&w.forecastLowF<=w.forecastHighF;
+}
+function invalidateMain(){
+ requestNumber++;
+ publishVisualPlan(null);
+ setInfo('answer-heading','Update your scouting watch');
+ answer.textContent=fallback[crop.value]||fallback.squash;
+ reason.textContent='Selection changed. This is general crop guidance; update the watch to verify the selected stage and location.';
+ setInfo('weather-evidence','Weather evidence not checked for this selection.');
+ $('weather-dot').className='lane-dot unknown';
+ setInfo('season-evidence','Seasonal evidence not checked for this selection.');
+ setInfo('location-label',zip.value?'ZIP '+zip.value+' NOT VERIFIED':'BAY CITY REFERENCE AREA');
+ setInfo('watch-count','Update the watch for crop-specific evidence.');
+ grid.replaceChildren();
+ source.textContent='Selection changed. No earlier crop, stage or ZIP evidence is carried forward.';
+}
 function showData(d){
  if(!d||d.schema!=='michigan-garden-pest-watch-v1'||!Array.isArray(d.featured)||!Array.isArray(d.all))throw Error('UNKNOWN_DATA_SCHEMA');
  lastCatalog=d.all;
@@ -188,14 +213,16 @@ async function update(){
    throw Error(code);
   }
   const d=await response.json();
-  if(thisRequest!==requestNumber)return;showData(d);
+  if(thisRequest!==requestNumber)return;
+  if(!selectionMatches(d,params)||!weatherVerified(d.weather))throw Error('UNVERIFIED_RESPONSE');
+  showData(d);
  }catch(err){if(thisRequest!==requestNumber)return;showUnavailable(err?.message);}
 }
 form.addEventListener('submit',ev=>{ev.preventDefault();update();});
 confirm.addEventListener('click',update);
-crop.addEventListener('change',()=>{publishVisualPlan(null);suspect.value='';resetBeetle('Crop changed. Update your watch to check the appropriate model and location.');});
-stage.addEventListener('change',()=>publishVisualPlan(null));
-zip.addEventListener('input',()=>{publishVisualPlan(null);zip.setCustomValidity('');resetBeetle('ZIP reference changed. Update your watch to request an exact matching forecast pixel.');});
+crop.addEventListener('change',()=>{invalidateMain();suspect.value='';resetBeetle('Crop changed. Update your watch to check the appropriate model and location.');});
+stage.addEventListener('change',invalidateMain);
+zip.addEventListener('input',()=>{invalidateMain();zip.setCustomValidity('');resetBeetle('ZIP reference changed. Update your watch to request an exact matching forecast pixel.');});
 share.addEventListener('click',async()=>{
  const url=location.href;
  try{if(!navigator.clipboard?.writeText)throw Error('NO_CLIPBOARD');
