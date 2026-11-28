@@ -222,3 +222,25 @@ test('invalid ZIP is rejected before weather request',async()=>{
  await api(req,res);
  assert.equal(res.code,400);assert.equal(res.body.code,'INVALID_ZIP');
 });
+
+test('duplicated hourly records cannot manufacture sufficient forecast coverage',()=>{
+ const now=Date.UTC(2026,6,12,12),f=hourlyFixture(now,{hot:true});
+ f.properties.periods=Array.from({length:30},()=>({...f.properties.periods[0]}));
+ assert.throws(()=>api._test.parseForecast(f,now),/INCOMPLETE/);
+});
+test('duplicates and conflicting hourly evidence cannot inflate wet scouting cues',()=>{
+ const now=Date.UTC(2026,6,12,12),f=hourlyFixture(now);
+ const wet={...f.properties.periods[0],probabilityOfPrecipitation:{value:90}};
+ f.properties.periods[0]=wet;
+ f.properties.periods.push(...Array.from({length:15},()=>({...wet})));
+ f.properties.periods.push({...wet,temperature:90});
+ const w=api._test.parseForecast(f,now);
+ assert.equal(w.tags.includes('wet'),false);
+ assert.equal(w.periodHours,71);
+});
+test('incomplete moisture fields cannot contribute to weather cue counts',()=>{
+ const now=Date.UTC(2026,6,12,12),f=hourlyFixture(now);
+ for(const p of f.properties.periods.slice(0,20)){p.probabilityOfPrecipitation={value:90};p.relativeHumidity={value:null};}
+ const w=api._test.parseForecast(f,now);
+ assert.equal(w.status,'AVAILABLE');assert.ok(!w.tags.includes('wet'));
+});
