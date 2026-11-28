@@ -65,7 +65,7 @@ tr:nth-child(even) td{background:#fbfaf7}
 </style>
 <link rel="stylesheet" href="/assets/garden-tools/garden-kit.css">
 <link rel="stylesheet" href="/assets/garden-tools/fvf-universe.css?v=20261113c">
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Person","@id":"https://chrisizworski.com/#person","name":"Chris Izworski","url":"https://chrisizworski.com/"},{"@type":"WebSite","@id":"https://chrisizworski.com/#website","url":"https://chrisizworski.com/","name":"Chris Izworski","publisher":{"@id":"https://chrisizworski.com/#person"}},{"@type":"WebPage","@id":"https://chrisizworski.com/zone-6a-planting-calendar/","url":"https://chrisizworski.com/zone-6a-planting-calendar/","name":"Michigan Zone 6a Planting Calendar by City | Chris Izworski","description":"Plan 47 garden crops with Michigan frost references, seasonal guidance and practical soil and seed-packet checks for your garden.","isPartOf":{"@id":"https://chrisizworski.com/#website"},"author":{"@id":"https://chrisizworski.com/#person"},"dateModified":"2026-11-13","inLanguage":"en-US","breadcrumb":{"@id":"https://chrisizworski.com/zone-6a-planting-calendar/#breadcrumb"}},{"@type":"BreadcrumbList","@id":"https://chrisizworski.com/zone-6a-planting-calendar/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://chrisizworski.com/"},{"@type":"ListItem","position":2,"name":"Tools","item":"https://chrisizworski.com/tools/"},{"@type":"ListItem","position":3,"name":"Michigan Planting Calendar","item":"https://chrisizworski.com/zone-6a-planting-calendar/"}]},{"@type":"WebApplication","@id":"https://chrisizworski.com/zone-6a-planting-calendar/#app","name":"Michigan Planting Calendar","url":"https://chrisizworski.com/zone-6a-planting-calendar/","applicationCategory":"UtilitiesApplication","operatingSystem":"Any (web browser)","isAccessibleForFree":true,"author":{"@id":"https://chrisizworski.com/#person"},"about":{"@type":"Thing","name":"Vegetable, herb, and flower planting dates for Michigan"}},{"@type":"Dataset","@id":"https://chrisizworski.com/zone-6a-planting-calendar/#dataset","name":"Michigan planting windows for 47 crops across 78 frost stations","description":"Source-qualified seasonal guidance for 47 vegetables, herbs, and flowers with Michigan State Climatologist Office spring frost probabilities for 78 stations.","creator":{"@id":"https://chrisizworski.com/#person"},"license":"https://creativecommons.org/licenses/by/4.0/","isBasedOn":"https://www.canr.msu.edu/resources/frost-free-dates","spatialCoverage":{"@type":"Place","name":"Michigan, United States"},"dateModified":"2026-07-02"}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Person","@id":"https://chrisizworski.com/#person","name":"Chris Izworski","url":"https://chrisizworski.com/"},{"@type":"WebSite","@id":"https://chrisizworski.com/#website","url":"https://chrisizworski.com/","name":"Chris Izworski","publisher":{"@id":"https://chrisizworski.com/#person"}},{"@type":"WebPage","@id":"https://chrisizworski.com/zone-6a-planting-calendar/","url":"https://chrisizworski.com/zone-6a-planting-calendar/","name":"Michigan Zone 6a Planting Calendar by City | Chris Izworski","description":"Plan 47 garden crops with Michigan frost references, seasonal guidance and practical soil and seed-packet checks for your garden.","isPartOf":{"@id":"https://chrisizworski.com/#website"},"author":{"@id":"https://chrisizworski.com/#person"},"dateModified":"2026-11-28","inLanguage":"en-US","breadcrumb":{"@id":"https://chrisizworski.com/zone-6a-planting-calendar/#breadcrumb"}},{"@type":"BreadcrumbList","@id":"https://chrisizworski.com/zone-6a-planting-calendar/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://chrisizworski.com/"},{"@type":"ListItem","position":2,"name":"Tools","item":"https://chrisizworski.com/tools/"},{"@type":"ListItem","position":3,"name":"Michigan Planting Calendar","item":"https://chrisizworski.com/zone-6a-planting-calendar/"}]},{"@type":"WebApplication","@id":"https://chrisizworski.com/zone-6a-planting-calendar/#app","name":"Michigan Planting Calendar","url":"https://chrisizworski.com/zone-6a-planting-calendar/","applicationCategory":"UtilitiesApplication","operatingSystem":"Any (web browser)","isAccessibleForFree":true,"author":{"@id":"https://chrisizworski.com/#person"},"about":{"@type":"Thing","name":"Vegetable, herb, and flower planting dates for Michigan"}},{"@type":"Dataset","@id":"https://chrisizworski.com/zone-6a-planting-calendar/#dataset","name":"Michigan planting windows for 47 crops across 78 frost stations","description":"Source-qualified seasonal guidance for 47 vegetables, herbs, and flowers with Michigan State Climatologist Office spring frost probabilities for 78 stations.","creator":{"@id":"https://chrisizworski.com/#person"},"license":"https://creativecommons.org/licenses/by/4.0/","isBasedOn":"https://www.canr.msu.edu/resources/frost-free-dates","spatialCoverage":{"@type":"Place","name":"Michigan, United States"},"dateModified":"2026-07-02"}]}</script>
 </head>
 <body class="fvfu">
 <p class="fvfu-place">Bay City &middot; Zone 6a &middot; Saginaw Bay</p>
@@ -103,7 +103,7 @@ tr:nth-child(even) td{background:#fbfaf7}
   </div>
   <div class="gk-controls" style="margin-top:16px">
     <fieldset class="gk-seg"><legend>Plan on</legend><label><input type="radio" name="mode" value="typical" checked><span>Typical date</span></label><label><input type="radio" name="mode" value="cautious"><span>Cautious date</span></label></fieldset>
-    <div class="gk-field"><label for="customLF">Or your own last frost date</label><input type="date" id="customLF"></div>
+    <div class="gk-field"><label for="customLF">Or your own last frost date</label><input type="date" id="customLF" aria-describedby="customFrostNote"><span class="note" id="customFrostNote">Choose a valid March–July date for a specific planning season.</span></div>
   </div>
   <p class="note" id="modeNote">The typical date is the median: one spring in two still frosts after it. The cautious reference still has about a one-in-four chance of a later freeze. A sourced typical fall date is shown only where available; frost is not a forecast.</p>
 
@@ -127,7 +127,7 @@ tr:nth-child(even) td{background:#fbfaf7}
   </div>
   <div class="gk-actions">
     <button type="button" class="gk-link" id="shareBtn">Copy link to this calendar</button>
-    <button type="button" class="gk-link" id="icsBtn">Add these dates to my calendar (.ics)</button>
+    <p id="calendarSeason" class="gk-note" aria-live="polite"></p><button type="button" class="gk-link" id="icsBtn">Add these dates to my calendar (.ics)</button>
     <button type="button" class="gk-link" id="printBtn">Print this calendar</button>
   </div>
   <input id="shareOut" class="gk-out" readonly hidden aria-label="Link to this calendar">
@@ -237,7 +237,16 @@ tr:nth-child(even) td{background:#fbfaf7}
   'use strict';
   var K=window.GardenKit,F=window.MIFrost,E=window.PlantNow,h=K.h,el=function(id){return document.getElementById(id)};
   var sel=el('citySel'),custom=el('customLF'),cropSel=el('cropSel');
-  var state={city:'bay-city',mode:'typical',lf:null,crop:'Tomatoes',cat:'veg'};
+  var state={city:'bay-city',mode:'typical',lf:null,customYear:null,crop:'Tomatoes',cat:'veg'};
+  var clock=E.detroitToday(),currentYear=Number(clock.iso.slice(0,4));
+  function exportYear(){return state.customYear||currentYear+(clock.day>K.parse('Jul 31')?1:0)}
+  function readCustom(value){
+    var valid=/^\d{4}-\d{2}-\d{2}$/.test(value)&&Number.isFinite(Date.parse(value+'T00:00:00Z'))&&new Date(value+'T00:00:00Z').toISOString().slice(0,10)===value;
+    var day=valid?K.fromISO(value):null,year=valid?Number(value.slice(0,4)):null;
+    if(day===null||year<2000||year>2100||day<K.parse('Mar 1')||day>K.parse('Jul 31'))return false;
+    state.lf=day;state.customYear=year;return true;
+  }
+  function clearCustom(){state.lf=null;state.customYear=null;custom.value='';el('customFrostNote').textContent='Choose a valid March–July date for a specific planning season.';}
 
   // Station picker, grouped by region; crop picker, grouped by kind.
   sel.replaceChildren();
@@ -252,17 +261,20 @@ tr:nth-child(even) td{background:#fbfaf7}
   function lower(t){return t.charAt(0).toLowerCase()+t.slice(1)}
 
   function renderWeek(c,today){
-    var name=c.st.n, entries=F.CROPS.map(function(x){return {crop:x,result:E.calendarEntry(c.st,x.n,today,{springDay:c.a.spring})}}), now=entries.filter(function(x){return x.result.code==='START_INDOORS'||x.result.code==='HARDEN_OFF'||x.result.code==='PLAN_FALL'||x.result.code==='PLAN_GARLIC'}), p={now:now,soon:[]};
+    var name=c.st.n, entries=F.CROPS.map(function(x){return {crop:x,result:calendarResult(c,x,today)}}), scenario=state.customYear!==null&&state.customYear!==currentYear, now=scenario?[]:entries.filter(function(x){return ['START_INDOORS','HARDEN_OFF','PLAN_FALL','PLAN_GARLIC','TRANSPLANT','READY_WHEN'].indexOf(x.result.code)>=0}), soon=[];
+    if(!scenario&&today<=K.parse('Jul 31'))entries.forEach(function(x){calendarWindows(x.result).forEach(function(w){var gap=w.from-today;if(gap>0&&gap<=14)soon.push({text:(LABEL[w.kind]||'Harden off')+' '+x.crop.n+(w.point?' (reference only)':''),w:w,inDays:gap});});});
+    soon.sort(function(a,b){return a.inDays-b.inDays||a.text.localeCompare(b.text)});
+    var p={now:now,soon:soon};
     var card=el('weekCard'),n=p.now.length;
     if(n){
       card.className='gk-answer';el('weekBadge').textContent='In season now';
       el('weekTitle').textContent=n===1?p.now[0].result.title+' near '+name+'.':n+' garden ideas for this season near '+name+'.';
-      el('weekWhy').textContent='Spring references use '+K.fmt(c.a.spring)+'. They are planning guides; check the forecast, your soil and seed packet.';
+      el('weekWhy').textContent='Spring references use '+K.fmt(c.a.spring)+'. Outdoor tasks are conditional; check the forecast, your own soil and seed packet.';
     }else{
-      var next=null;
+      var next=p.soon[0]||null;
       card.className='gk-answer wait';el('weekBadge').textContent='A quiet week';
       el('weekTitle').textContent='A little garden planning goes a long way near '+name+'.';
-      el('weekWhy').textContent=next?'Next up: '+lower(next.text)+' on '+K.fmt(next.w.from)+', '+soonWords(next.inDays)+'. Until then, tend what is growing and order seed.':'Tend what is growing.';
+      el('weekWhy').textContent=scenario?'This is a custom reference for '+state.customYear+', not a current-week recommendation.':next?'Next up: '+lower(next.text)+' on '+K.fmt(next.w.from)+', '+soonWords(next.inDays)+'. Until then, tend what is growing and order seed.':'Tend what is growing.';
     }
     var item=function(x){return h('li',null,h('b',null,x.result.title),x.result.detail)};
     // Most urgent first; the rest fold away so the refinements stay close.
@@ -279,7 +291,13 @@ tr:nth-child(even) td{background:#fbfaf7}
   }
 
   var LABEL={indoor:'Start indoors',transplant:'Plant out',sow:'Sow outside',fall:'Sow for fall'};
-  function calendarResult(c,cr,today){return E.calendarEntry(c.st,cr.n,today,{springDay:c.a.spring});}
+  function calendarResult(c,cr,today){
+    var r=E.calendarEntry(c.st,cr.n,today,{springDay:c.a.spring});
+    if(r.code==='TRANSPLANT'){r.status='Check outdoor conditions';r.title='Check conditions before planting out '+cr.n.toLowerCase();}
+    if(r.rules.includes('soil60'))r.detail+=' Warm-season seed requires soil above 60°F at planting depth; some varieties need warmer soil.';
+    if(state.customYear!==null&&state.customYear!==currentYear){r.status='Planning reference';r.title=cr.n+' in '+state.customYear;r.detail='These are scenario planning references, not current planting clearance. Check the forecast, soil and packet in that season.'+(r.rules.includes('soil60')?' Warm-season seed requires soil above 60°F at planting depth.':'');}
+    return r;
+  }
   function calendarWindows(result){return result.windows.filter(function(w){return typeof w.from==='number'}).map(function(w){return {kind:w.kind,from:w.from,to:typeof w.to==='number'?w.to:w.from,point:typeof w.to!=='number'};});}
   function renderCrop(c,today){
     var cr=F.crop(state.crop)||F.CROPS[0],r=calendarResult(c,cr,today),ws=calendarWindows(r);
@@ -301,8 +319,8 @@ tr:nth-child(even) td{background:#fbfaf7}
     ['veg','herb','flower'].forEach(function(cat){
       var tb=el('tb-'+cat);if(!tb)return;
       tb.replaceChildren.apply(tb,F.CROPS.filter(function(x){return x.c===cat}).map(function(cr){
-        var r=calendarResult(c,cr,K.today()),ws=calendarWindows(r),get=function(k){var w=ws.filter(function(x){return x.kind===k})[0];return w?(w.point?'Reference '+K.fmt(w.from):K.range(w.from,w.to)):'See guidance'};
-        return h('tr',null,h('td',null,cr.n),h('td',null,get('indoor')),h('td',null,get('transplant')),h('td',null,get('sow')),h('td',null,'See guidance'),h('td',null,'See guidance'),h('td',null,r.detail));
+        var r=calendarResult(c,cr,clock.day),ws=calendarWindows(r),get=function(k){var w=ws.filter(function(x){return x.kind===k})[0];return w?(w.point?'Reference '+K.fmt(w.from):K.range(w.from,w.to)):'See guidance'};
+        return h('tr',null,h('td',null,cr.n),h('td',null,get('indoor')),h('td',null,get('transplant')),h('td',null,get('sow')),h('td',null,'See guidance'),h('td',null,r.rules.includes('soil60')?'Above 60°F':r.rules.includes('soil40')?'40°F or warmer':r.rules.includes('potato45')?'45°F or warmer':'See guidance'),h('td',null,r.detail));
       }));
     });
   }
@@ -313,31 +331,33 @@ tr:nth-child(even) td{background:#fbfaf7}
     return '?'+q.toString();
   }
   function render(){
-    var c=current(),today=K.today();
+    var c=current(),today=clock.day;
+    el('calendarSeason').textContent='Calendar download: '+exportYear()+' planting season. All dated references stay in that year.';
     renderWeek(c,today);renderCrop(c,today);renderTimeline(c,today);renderTables(c);
     if(window.history&&history.replaceState)history.replaceState(null,'',query());
   }
 
-  sel.addEventListener('change',function(){state.city=sel.value;custom.value='';state.lf=null;render()});
-  document.querySelectorAll('input[name="mode"]').forEach(function(r){r.addEventListener('change',function(){state.mode=r.value;custom.value='';state.lf=null;render()})});
-  custom.addEventListener('change',function(){state.lf=K.fromISO(custom.value);render()});
-  cropSel.addEventListener('change',function(){state.crop=cropSel.value;render()});
+  sel.addEventListener('change',function(){state.city=sel.value;clearCustom();render()});
+  document.querySelectorAll('input[name="mode"]').forEach(function(r){r.addEventListener('change',function(){state.mode=r.value;clearCustom();render()})});
+  custom.addEventListener('change',function(){var value=custom.value;if(!value){clearCustom();render();return;}if(!readCustom(value)){clearCustom();el('customFrostNote').textContent='Invalid spring date. Station reference restored; choose a real March–July calendar date.';}else el('customFrostNote').textContent='Custom date for '+state.customYear+'. This is your assumption, not a station frost probability.';render()});
+  cropSel.addEventListener('change',function(){state.crop=cropSel.value;if(state.cat!=='all')state.cat=F.crop(state.crop).c;render()});
   document.querySelectorAll('#catFilter button').forEach(function(b){b.addEventListener('click',function(){state.cat=b.getAttribute('data-cat');var cr=F.crop(state.crop);if(state.cat!=='all'&&cr&&cr.c!==state.cat)state.crop=F.CROPS.filter(function(x){return x.c===state.cat})[0].n,cropSel.value=state.crop;render()})});
   el('printBtn').addEventListener('click',function(){window.print()});
   el('shareBtn').addEventListener('click',function(){K.copyLink(location.origin+location.pathname+query(),el('shareBtn'),el('shareOut'))});
   el('icsBtn').addEventListener('click',function(){
     var c=current(),ev=[];
-    F.CROPS.filter(function(x){return state.cat==='all'||x.c===state.cat}).forEach(function(cr){var result=calendarResult(c,cr,K.today());calendarWindows(result).forEach(function(w){ev.push({from:w.from,to:w.to,title:(w.kind==='harden'?'Harden off '+cr.n:F.verb(w.kind,cr.n))+' (planning reference)',note:cr.n+' near '+c.st.n+'. Check your forecast, soil and packet. Reference only; not a guarantee. chrisizworski.com/zone-6a-planting-calendar/'})})});
-    K.ics(ev,'planting-calendar-'+c.st.s+'.ics');
+    F.CROPS.filter(function(x){return state.cat==='all'||x.c===state.cat}).forEach(function(cr){var result=calendarResult(c,cr,clock.day);calendarWindows(result).forEach(function(w){ev.push({from:w.from,to:w.to,title:(w.kind==='harden'?'Harden off '+cr.n:F.verb(w.kind,cr.n))+' (planning reference)',note:cr.n+' near '+c.st.n+'. Check your forecast, soil and packet. Reference only; not a guarantee. chrisizworski.com/zone-6a-planting-calendar/'})})});
+    K.ics(ev,'planting-calendar-'+c.st.s+'-'+exportYear()+'.ics',exportYear());
   });
 
   // Links: ?city=&mode=cautious&lf=YYYY-MM-DD&crop=&cat=. Older links used safe=1 for the cautious date.
   var q=new URLSearchParams(location.search);
-  if(F.station(q.get('city')))state.city=q.get('city');
+  if(F.station(q.get('city')))state.city=q.get('city');else if(q.has('city'))el('modeNote').textContent='The shared station is not recognized. Bay City is shown as the default; choose your actual station. Frost dates are historical references.';
   if(q.get('mode')==='cautious'||q.get('safe')==='1')state.mode='cautious';
-  if(K.fromISO(q.get('lf'))!==null){state.lf=K.fromISO(q.get('lf'));custom.value=q.get('lf')}
+  if(q.has('lf')){if(readCustom(q.get('lf'))){custom.value=q.get('lf');el('customFrostNote').textContent='Custom date for '+state.customYear+'. This is your assumption, not a station frost probability.';}else el('customFrostNote').textContent='Invalid shared spring date. Using the station reference instead.';}
   var cq=F.crop(q.get('crop')||'');if(cq)state.crop=cq.n;
   if(['veg','herb','flower','all'].indexOf(q.get('cat'))>=0)state.cat=q.get('cat');
+  if(state.cat!=='all'&&F.crop(state.crop).c!==state.cat){if(cq)state.cat=F.crop(state.crop).c;else state.crop=F.CROPS.filter(function(x){return x.c===state.cat})[0].n;}
   sel.value=state.city;cropSel.value=state.crop;
   document.querySelectorAll('input[name="mode"]').forEach(function(r){r.checked=r.value===state.mode});
   render();
