@@ -80,7 +80,7 @@ function summarize(data,id,today,history=null){
  const first=endpoint?entries.find(e=>e.kind===endpoint):entries.find(e=>['first-harvest','first-ripe-harvest','first-green-harvest'].includes(e.kind));
  const days=first?elapsed(p.date,first.date):null,packetDelta=days!==null&&p.packetDays!==null?days-p.packetDays:null;
  let comparison=null;
- if(m&&history?.scope==='historical-heat-crossings-not-observed-harvests'&&history.siteId===p.siteId&&history.modelId===p.modelId&&history.allReached===true&&Array.isArray(history.seasons)&&history.seasons.length===5&&history.seasons.every(s=>s.start?.slice(5)===p.date.slice(5)&&Number.isInteger(s.elapsedDays)&&s.elapsedDays>=0)){
+ if(m&&history?.schema==='garden-harvest-history-v1'&&history.scope==='historical-heat-crossings-not-observed-harvests'&&history.siteId===p.siteId&&history.modelId===p.modelId&&history.allReached===true&&Array.isArray(history.seasons)&&history.seasons.length===5&&new Set(history.seasons.map(s=>s?.year)).size===5&&history.seasons.every(s=>s&&Number.isInteger(s.year)&&s.year>=2021&&s.year<=2025&&dateOK(s.start)&&s.start===s.year+'-'+p.date.slice(5)&&dateOK(s.heatCrossingDate)&&s.heatCrossingDate>=s.start&&s.heatCrossingDate<=s.year+'-12-31'&&Number.isInteger(s.elapsedDays)&&s.elapsedDays===elapsed(s.start,s.heatCrossingDate))){
   const range=history.seasons.map(s=>s.elapsedDays),min=Math.min(...range),max=Math.max(...range);
   comparison={minDays:min,maxDays:max,actualDays:days,relation:days===null?null:days<min?'earlier':days>max?'later':'within'};
  }
