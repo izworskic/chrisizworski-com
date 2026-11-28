@@ -1,0 +1,20 @@
+[
+  {
+    "TimeStamp": "2026/11/28 16:15:00",
+    "Value": 711.55,
+    "ValueString": "",
+    "TimeStampMeasured": "2026/11/28 16:15:00"
+  },
+  {
+    "TimeStamp": "2026/11/28 16:30:00",
+    "Value": 711.55,
+    "ValueString": "",
+    "TimeStampMeasured": "2026/11/28 16:30:00"
+  },
+  {
+    "TimeStamp": "2026/11/28 16:45:00",
+    "Value": 711.7,
+    "ValueString": "",
+    "TimeStampMeasured": "2026/11/28 16:45:00"
+  }
+]
