@@ -2,7 +2,7 @@
 const {chromium}=require('playwright'),{spawn}=require('node:child_process'),fs=require('node:fs');
 const assert=require('node:assert/strict');
 (async()=>{
- const server=spawn('python3',['-u','-m','http.server','8765','--directory','public'],{stdio:['ignore','pipe','pipe']});
+ const server=spawn('python3',['-u','-m','http.server','8765','--directory','public'],{stdio:['ignore','pipe','ignore']});
  const ready=new Promise((resolve,reject)=>{server.stdout.once('data',resolve);server.once('error',reject);server.once('exit',()=>reject(new Error('Test server stopped before startup')));setTimeout(()=>reject(new Error('Test server did not start')),10000).unref()});
  let browser;
  try{
@@ -14,10 +14,11 @@ const assert=require('node:assert/strict');
    const page=await ctx.newPage();
    page.on('pageerror',error=>console.error('Browser error:',error));
    await page.route('**/*',route=>route.request().url().startsWith('http://127.0.0.1:8765/')?route.continue():route.abort());
+   let heatOverride={},heatStatus=200;
    await page.route('**/api/garden-seasonal-heat*',async route=>{
     const data={schema:'seasonal-heat-v1',provider:'USA National Phenology Network',status:'AVAILABLE',
-      asOfDate:'2026-10-31',totalGdd50F:2805.3,comparison:{anomalyGdd50F:237.4,referencePeriod:'1991-2020'}};
-    await route.fulfill({status:200,contentType:'application/json',body:JSON.stringify(data)});
+      asOfDate:'2026-11-27',totalGdd50F:2805.3,comparison:{anomalyGdd50F:237.4,referencePeriod:'1991-2020'},modelNotObservation:true,consumerScope:'seasonal-context-only',site:{id:'bay-city',zip:null,kind:'named-city'},location:{latitude:43.5945,longitude:-83.8889},...heatOverride};
+    await route.fulfill({status:heatStatus,contentType:'application/json',body:JSON.stringify(data)});
    });
    await page.goto('http://127.0.0.1:8765/michigan-gardening/?place=Bay+City&date=2026-11-01',{waitUntil:'domcontentloaded'});
    assert.match(await page.locator('#welcomeSeasonLabel').innerText(),/current season/i);
@@ -126,10 +127,29 @@ const assert=require('node:assert/strict');
    await page.locator('#pnPlace').fill('Bay City');await page.locator('#pnPlace').press('Tab');
    await page.locator('#plant-now').evaluate(node=>node.open=true);
    await page.locator('#gardenThermal').evaluate(node=>node.open=true);
+   await page.clock.setFixedTime(new Date('2026-11-28T18:00:00Z'));
    await page.locator('#gardenThermalCheck').click();
    await page.waitForFunction(()=>document.querySelector('#gardenThermalResults')?.textContent.includes('2805.3'),null,{timeout:6000});
    assert.match(await page.locator('#gardenThermalResults').innerText(),/237.4/);
    assert.match(await page.locator('#gardenThermalResults').innerText(),/1991–2020/);
+   for(const invalid of [{asOfDate:'2020-05-10'},{asOfDate:'2099-01-01'},{site:{id:'houghton',zip:null,kind:'named-city'}},{location:{}},{totalGdd50F:-5},{comparison:{anomalyGdd50F:237.4,referencePeriod:'1981-2010'}}]){
+    heatOverride=invalid;
+    await page.locator('#gardenThermalCheck').click();
+    await page.waitForFunction(()=>document.querySelector('#gardenThermalResults')?.textContent.includes('cannot be verified'));
+    assert.doesNotMatch(await page.locator('#gardenThermalResults').innerText(),/2805.3|237.4/);
+   }
+   heatOverride={status:'PARTIAL',comparison:null};
+   await page.locator('#gardenThermalCheck').click();
+   await page.waitForFunction(()=>document.querySelector('#gardenThermalResults')?.textContent.includes('Historical comparison not mapped'));
+   assert.match(await page.locator('#gardenThermalResults').innerText(),/2805.3/);
+   heatOverride={};heatStatus=503;
+   await page.locator('#gardenThermalCheck').click();
+   await page.waitForFunction(()=>document.querySelector('#gardenThermalResults')?.textContent.includes('Official seasonal heat unavailable'));
+   assert.doesNotMatch(await page.locator('#gardenThermalResults').innerText(),/2805.3/);
+   heatStatus=200;
+   await page.locator('#gardenThermalCheck').click();
+   await page.waitForFunction(()=>document.querySelector('#gardenThermalResults')?.textContent.includes('2805.3'));
+   await page.clock.setFixedTime(new Date());
       await page.locator('#pnPlace').fill('Adrian');await page.locator('#pnPlace').press('Tab');
    assert.match(await page.locator('#gardenPlan').innerText(),/No sourced fall frost date/);
    await page.locator('.garden-plant').filter({hasText:'Tomatoes'}).getByRole('button',{name:/Remove/}).click();
@@ -199,7 +219,27 @@ const assert=require('node:assert/strict');
    await page.locator('#fj-selected').selectOption(firstPlant);
    assert.match(await page.locator('#fj-entries').innerText(),/First flowers/);
    const download=page.waitForEvent('download');
-   await page.locator('#fj-export').click();assert.equal((await download).suggestedFilename(),'freighter-view-field-journal.json');
+   await page.locator('#fj-export').click();const backup=await download;assert.equal(backup.suggestedFilename(),'freighter-view-field-journal.json');
+   const backupText=fs.readFileSync(await backup.path(),'utf8');
+   const backupData=JSON.parse(backupText);assert.equal(backupData.plantings.length,2);assert.equal(backupData.entries.length,3);
+   // A second tab saves a valid change while this tab still holds its older snapshot.
+   const other=await ctx.newPage();
+   await other.route('**/*',route=>route.request().url().startsWith('http://127.0.0.1:8765/')?route.continue():route.abort());
+   await other.goto('http://127.0.0.1:8765/michigan-gardening/',{waitUntil:'domcontentloaded'});
+   await other.evaluate(()=>{const key='fvfFieldJournalV1',d=JSON.parse(localStorage.getItem(key));d.entries.push({id:'qa-other-tab',plantingId:d.plantings[0].id,date:'2025-06-21',kind:'note',note:'Other tab saved this observation'});localStorage.setItem(key,JSON.stringify(d));});
+   await page.locator('#fj-kind').selectOption('note');await page.locator('#fj-entry-date').fill('2025-06-22');await page.locator('#fj-note').fill('Stale tab must not replace saved records');
+   await page.locator('#fj-entry-form button[type=submit]').click();
+   assert.match(await page.locator('#fj-status').innerText(),/Journal changed in another tab/);
+   assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('fvfFieldJournalV1')).entries.length),4);
+   await other.close();
+   await page.reload({waitUntil:'domcontentloaded'});await page.locator('a[href="#field-journal"]').first().click();
+   await page.locator('#fj-record').waitFor({state:'visible'});await page.locator('#fj-selected').selectOption(firstPlant);
+   assert.match(await page.locator('#fj-entries').innerText(),/Other tab saved this observation/);
+   assert.doesNotMatch(await page.locator('#fj-entries').innerText(),/Stale tab must not replace/);
+   // A nonempty journal must never be replaced by a backup.
+   await page.locator('#fj-import').setInputFiles({name:'journal.json',mimeType:'application/json',buffer:Buffer.from(backupText)});
+   await page.waitForFunction(()=>document.querySelector('#fj-status')?.textContent.includes('Restore is only available in an empty'));
+   assert.match(await page.locator('#fj-count').innerText(),/2 plantings.*4 observations/);
    await page.locator('#fj-record details').filter({has:page.locator('summary',{hasText:'Remove this planting'})}).locator('summary').click();
    await page.locator('#fj-delete').click();
    assert.match(await page.locator('#fj-status').innerText(),/Tick the confirmation box/);
@@ -289,6 +329,20 @@ const assert=require('node:assert/strict');
    await page.locator('#field-journal').screenshot({path:`artifacts/garden-home-browser/field-journal-${width}.png`,animations:'disabled'});
    await ctx.close();
   }
+  // A valid backup can restore an empty journal; malformed data must leave it empty.
+  const restoreCtx=await browser.newContext({viewport:{width:390,height:844},reducedMotion:'reduce'});
+  const restore=await restoreCtx.newPage();await restore.route('**/*',route=>route.request().url().startsWith('http://127.0.0.1:8765/')?route.continue():route.abort());
+  await restore.goto('http://127.0.0.1:8765/michigan-gardening/',{waitUntil:'domcontentloaded'});await restore.locator('a[href="#field-journal"]').first().click();
+  const p={id:'qa-restored',crop:'Beans',bed:'South',siteId:'bay-city',date:'2025-05-25',packetDays:60,modelId:null,biofix:null};
+  const validBackup={schema:'garden-field-journal-v1',plantings:[p],entries:[{id:'qa-note',plantingId:p.id,date:'2025-06-01',kind:'note',note:'Restored garden observation'}]};
+  const upload=payload=>restore.locator('#fj-import').setInputFiles({name:'journal.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(payload))});
+  await upload({...validBackup,entries:[{...validBackup.entries[0],plantingId:'missing'}]});
+  await restore.waitForFunction(()=>document.querySelector('#fj-status')?.textContent.includes('No records replaced'));
+  assert.match(await restore.locator('#fj-count').innerText(),/0 plantings.*0 observations/);
+  await upload(validBackup);await restore.waitForFunction(()=>document.querySelector('#fj-count')?.textContent.includes('1 planting · 1 observation'));
+  assert.match(await restore.locator('#fj-entries').innerText(),/Restored garden observation/);
+  await restore.reload({waitUntil:'domcontentloaded'});await restore.locator('a[href="#field-journal"]').first().click();await restore.locator('#fj-record').waitFor({state:'visible'});
+  assert.match(await restore.locator('#fj-entries').innerText(),/Restored garden observation/);await restoreCtx.close();
   // Smooth-scroll motion can keep Playwright's off-screen summary outside the viewport for 30 seconds; test the user-facing no-JS interaction with reduced motion.
   const nojs=await browser.newContext({javaScriptEnabled:false,reducedMotion:'reduce',viewport:{width:390,height:844}});
   const fallback=await nojs.newPage();await fallback.goto('http://127.0.0.1:8765/michigan-gardening/',{waitUntil:'domcontentloaded'});

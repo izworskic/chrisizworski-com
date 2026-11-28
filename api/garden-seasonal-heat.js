@@ -4,6 +4,15 @@
 const E=require('../lib/leafcutter-release.cjs');
 const ZIP=require('../lib/leafcutter-zip.cjs');
 const ORIGIN='https://phenology.chrisizworski.com';
+function validSourceDate(value,now=new Date()){
+ if(typeof value!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(value))return false;
+ const ms=Date.parse(value+'T00:00:00Z');
+ if(!Number.isFinite(ms)||new Date(ms).toISOString().slice(0,10)!==value)return false;
+ const parts=Object.fromEntries(new Intl.DateTimeFormat('en-US',{timeZone:'America/Detroit',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(now).map(p=>[p.type,p.value]));
+ const today=parts.year+'-'+parts.month+'-'+parts.day;
+ const days=(Date.parse(today+'T00:00:00Z')-ms)/86400000;
+ return value.slice(0,4)===today.slice(0,4)&&days>=1&&days<=5;
+}
 async function upstream(site){
  const u=new URL('/api/seasonal-heat',ORIGIN);
  u.searchParams.set('lat',site.lat.toFixed(4));
@@ -14,13 +23,13 @@ async function upstream(site){
  if(!r.ok)throw Error('PHENOLOGY_NOT_AVAILABLE');
  const d=await r.json();
  if(!d||d.schema!=='seasonal-heat-v1'||d.provider!=='USA National Phenology Network'
-   ||!(d.status==='AVAILABLE'&&Number.isFinite(d.comparison?.anomalyGdd50F)||d.status==='PARTIAL'&&d.comparison===null)
-   ||!Number.isFinite(d.totalGdd50F)
+   ||!(d.status==='AVAILABLE'&&Number.isFinite(d.comparison?.anomalyGdd50F)&&d.comparison.referencePeriod==='1991-2020'||d.status==='PARTIAL'&&d.comparison===null)
+   ||!Number.isFinite(d.totalGdd50F)||d.totalGdd50F<0
    ||!d.asOfDate||!/^\d{4}-\d{2}-\d{2}$/.test(d.asOfDate)
-   ||Math.abs(d.location?.latitude-site.lat)>0.0002||Math.abs(d.location?.longitude-site.lon)>0.0002
+   ||!Number.isFinite(d.location?.latitude)||!Number.isFinite(d.location?.longitude)
+   ||Math.abs(d.location.latitude-site.lat)>0.0002||Math.abs(d.location.longitude-site.lon)>0.0002
    ||d.modelNotObservation!==true)throw Error('PHENOLOGY_UNVERIFIED_SCHEMA');
- const age=(Date.now()-Date.parse(d.asOfDate+'T12:00:00-05:00'))/86400000;
- if(!Number.isFinite(age)||age>5||age<0)throw Error('PHENOLOGY_STALE');
+ if(!validSourceDate(d.asOfDate))throw Error('PHENOLOGY_STALE');
  return d;
 }
 module.exports=async function handler(req,res){
@@ -45,4 +54,4 @@ module.exports=async function handler(req,res){
    scope:'no-seasonal-claim'});
  }
 };
-module.exports._test={upstream};
+module.exports._test={upstream,validSourceDate};

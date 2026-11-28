@@ -1,6 +1,7 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict');
 const handler=require('../api/garden-seasonal-heat.js');
+test.beforeEach(t=>t.mock.timers.enable({apis:['Date'],now:new Date('2026-11-28T18:00:00Z')}));
 function response(){return{statusCode:200,headers:{},body:null,setHeader(k,v){this.headers[k]=v;},status(n){this.statusCode=n;return this;},json(x){this.body=x;return this;}};}
 function yesterday(){
  const d=new Date(Date.now()-24*3600000);
@@ -87,5 +88,23 @@ test('reject missing base-temperature warmth even if source says PARTIAL',async(
   };
   const r=response();await handler({method:'GET',query:{site:'bay-city'}},r);
   assert.equal(r.statusCode,503);assert.equal(r.body.scope,'no-seasonal-claim');
+ }finally{global.fetch=old;}
+});
+
+test('calendar freshness rejects invalid dates, today, future, stale and previous season',()=>{
+ const valid=handler._test.validSourceDate,now=new Date('2026-11-28T02:00:00Z');
+ assert.equal(valid('2026-11-26',now),true);
+ for(const d of ['2026-11-27','2026-11-28','2026-11-21','2026-02-30',null])assert.equal(valid(d,now),false,String(d));
+ assert.equal(valid('2026-12-31',new Date('2027-01-01T18:00:00Z')),false);
+ assert.equal(valid('2027-01-01',new Date('2027-01-02T05:01:00Z')),true);
+});
+test('reject nonfinite or foreign source coordinates, negative heat and wrong reference',async()=>{
+ const old=global.fetch;
+ try{
+  for(const change of [{location:{}},{location:{latitude:43.5945,longitude:null}},{location:{latitude:44,longitude:-83.8889}},{totalGdd50F:-1},{comparison:{anomalyGdd50F:2,referencePeriod:'1981-2010'}},{asOfDate:'2020-05-10'}]){
+   global.fetch=async()=>({ok:true,json:async()=>({...provider({lat:43.5945,lon:-83.8889}),...change})});
+   const r=response();await handler({method:'GET',query:{site:'bay-city'}},r);
+   assert.equal(r.statusCode,503,JSON.stringify(change));assert.ok(!('totalGdd50F' in r.body));
+  }
  }finally{global.fetch=old;}
 });
