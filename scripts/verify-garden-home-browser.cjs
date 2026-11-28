@@ -14,10 +14,11 @@ const assert=require('node:assert/strict');
    const page=await ctx.newPage();
    page.on('pageerror',error=>console.error('Browser error:',error));
    await page.route('**/*',route=>route.request().url().startsWith('http://127.0.0.1:8765/')?route.continue():route.abort());
+   let heatOverride={},heatStatus=200;
    await page.route('**/api/garden-seasonal-heat*',async route=>{
     const data={schema:'seasonal-heat-v1',provider:'USA National Phenology Network',status:'AVAILABLE',
-      asOfDate:'2026-10-31',totalGdd50F:2805.3,comparison:{anomalyGdd50F:237.4,referencePeriod:'1991-2020'}};
-    await route.fulfill({status:200,contentType:'application/json',body:JSON.stringify(data)});
+      asOfDate:new Intl.DateTimeFormat('en-CA',{timeZone:'America/Detroit',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date(Date.now()-86400000)),totalGdd50F:2805.3,comparison:{anomalyGdd50F:237.4,referencePeriod:'1991-2020'},modelNotObservation:true,consumerScope:'seasonal-context-only',site:{id:'bay-city',zip:null,kind:'named-city'},location:{latitude:43.5945,longitude:-83.8889},...heatOverride};
+    await route.fulfill({status:heatStatus,contentType:'application/json',body:JSON.stringify(data)});
    });
    await page.goto('http://127.0.0.1:8765/michigan-gardening/?place=Bay+City&date=2026-11-01',{waitUntil:'domcontentloaded'});
    assert.match(await page.locator('#welcomeSeasonLabel').innerText(),/current season/i);
@@ -130,6 +131,23 @@ const assert=require('node:assert/strict');
    await page.waitForFunction(()=>document.querySelector('#gardenThermalResults')?.textContent.includes('2805.3'),null,{timeout:6000});
    assert.match(await page.locator('#gardenThermalResults').innerText(),/237.4/);
    assert.match(await page.locator('#gardenThermalResults').innerText(),/1991–2020/);
+   for(const invalid of [{asOfDate:'2020-05-10'},{asOfDate:'2099-01-01'},{site:{id:'houghton',zip:null,kind:'named-city'}},{location:{}},{totalGdd50F:-5},{comparison:{anomalyGdd50F:237.4,referencePeriod:'1981-2010'}}]){
+    heatOverride=invalid;
+    await page.locator('#gardenThermalCheck').click();
+    await page.waitForFunction(()=>document.querySelector('#gardenThermalResults')?.textContent.includes('cannot be verified'));
+    assert.doesNotMatch(await page.locator('#gardenThermalResults').innerText(),/2805.3|237.4/);
+   }
+   heatOverride={status:'PARTIAL',comparison:null};
+   await page.locator('#gardenThermalCheck').click();
+   await page.waitForFunction(()=>document.querySelector('#gardenThermalResults')?.textContent.includes('Historical comparison not mapped'));
+   assert.match(await page.locator('#gardenThermalResults').innerText(),/2805.3/);
+   heatOverride={};heatStatus=503;
+   await page.locator('#gardenThermalCheck').click();
+   await page.waitForFunction(()=>document.querySelector('#gardenThermalResults')?.textContent.includes('Official seasonal heat unavailable'));
+   assert.doesNotMatch(await page.locator('#gardenThermalResults').innerText(),/2805.3/);
+   heatStatus=200;
+   await page.locator('#gardenThermalCheck').click();
+   await page.waitForFunction(()=>document.querySelector('#gardenThermalResults')?.textContent.includes('2805.3'));
       await page.locator('#pnPlace').fill('Adrian');await page.locator('#pnPlace').press('Tab');
    assert.match(await page.locator('#gardenPlan').innerText(),/No sourced fall frost date/);
    await page.locator('.garden-plant').filter({hasText:'Tomatoes'}).getByRole('button',{name:/Remove/}).click();
