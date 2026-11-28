@@ -222,6 +222,7 @@ const assert=require('node:assert/strict');
    const backupData=JSON.parse(backupText);assert.equal(backupData.plantings.length,2);assert.equal(backupData.entries.length,3);
    // A second tab saves a valid change while this tab still holds its older snapshot.
    const other=await ctx.newPage();
+   await other.route('**/*',route=>route.request().url().startsWith('http://127.0.0.1:8765/')?route.continue():route.abort());
    await other.goto('http://127.0.0.1:8765/michigan-gardening/',{waitUntil:'domcontentloaded'});
    await other.evaluate(()=>{const key='fvfFieldJournalV1',d=JSON.parse(localStorage.getItem(key));d.entries.push({id:'qa-other-tab',plantingId:d.plantings[0].id,date:'2025-06-21',kind:'note',note:'Other tab saved this observation'});localStorage.setItem(key,JSON.stringify(d));});
    await page.locator('#fj-kind').selectOption('note');await page.locator('#fj-entry-date').fill('2025-06-22');await page.locator('#fj-note').fill('Stale tab must not replace saved records');
@@ -326,6 +327,20 @@ const assert=require('node:assert/strict');
    await page.locator('#field-journal').screenshot({path:`artifacts/garden-home-browser/field-journal-${width}.png`,animations:'disabled'});
    await ctx.close();
   }
+  // A valid backup can restore an empty journal; malformed data must leave it empty.
+  const restoreCtx=await browser.newContext({viewport:{width:390,height:844},reducedMotion:'reduce'});
+  const restore=await restoreCtx.newPage();await restore.route('**/*',route=>route.request().url().startsWith('http://127.0.0.1:8765/')?route.continue():route.abort());
+  await restore.goto('http://127.0.0.1:8765/michigan-gardening/',{waitUntil:'domcontentloaded'});await restore.locator('a[href="#field-journal"]').first().click();
+  const p={id:'qa-restored',crop:'Beans',bed:'South',siteId:'bay-city',date:'2025-05-25',packetDays:60,modelId:null,biofix:null};
+  const validBackup={schema:'garden-field-journal-v1',plantings:[p],entries:[{id:'qa-note',plantingId:p.id,date:'2025-06-01',kind:'note',note:'Restored garden observation'}]};
+  const upload=payload=>restore.locator('#fj-import').setInputFiles({name:'journal.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(payload))});
+  await upload({...validBackup,entries:[{...validBackup.entries[0],plantingId:'missing'}]});
+  await restore.waitForFunction(()=>document.querySelector('#fj-status')?.textContent.includes('No records replaced'));
+  assert.match(await restore.locator('#fj-count').innerText(),/0 plantings.*0 observations/);
+  await upload(validBackup);await restore.waitForFunction(()=>document.querySelector('#fj-count')?.textContent.includes('1 planting · 1 observation'));
+  assert.match(await restore.locator('#fj-entries').innerText(),/Restored garden observation/);
+  await restore.reload({waitUntil:'domcontentloaded'});await restore.locator('a[href="#field-journal"]').first().click();await restore.locator('#fj-record').waitFor({state:'visible'});
+  assert.match(await restore.locator('#fj-entries').innerText(),/Restored garden observation/);await restoreCtx.close();
   // Smooth-scroll motion can keep Playwright's off-screen summary outside the viewport for 30 seconds; test the user-facing no-JS interaction with reduced motion.
   const nojs=await browser.newContext({javaScriptEnabled:false,reducedMotion:'reduce',viewport:{width:390,height:844}});
   const fallback=await nojs.newPage();await fallback.goto('http://127.0.0.1:8765/michigan-gardening/',{waitUntil:'domcontentloaded'});
