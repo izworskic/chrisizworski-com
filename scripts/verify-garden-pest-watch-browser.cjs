@@ -8,7 +8,7 @@ const {chromium}=require('playwright');
 const {decision}=require('../lib/garden-pest-watch.cjs');
 const ORIGIN='http://127.0.0.1:8779';
 const frames=[360,390,768,1440];
-const weather={status:'AVAILABLE',source:'National Weather Service',sourceUrl:'https://www.weather.gov/documentation/services-web-api',issuedAt:'2026-07-12T15:00:00Z',forecastLowF:65,forecastHighF:87,summary:'Several hot, dry forecast hours suggest scouting for mites.',tags:['hot_dry']};
+const weather={status:'AVAILABLE',source:'National Weather Service',sourceUrl:'https://www.weather.gov/documentation/services-web-api',issuedAt:new Date().toISOString(),forecastLowF:65,forecastHighF:87,summary:'Several hot, dry forecast hours suggest scouting for mites.',tags:['hot_dry']};
 async function ready(){
  for(let n=0;n<35;n++){try{const x=await fetch(ORIGIN+'/michigan-garden-pest-watch/',{signal:AbortSignal.timeout(600)});if(x.ok)return;}catch{} await new Promise(resolve=>setTimeout(resolve,180));}
  throw Error('Garden Watch static test server unavailable');
@@ -16,7 +16,7 @@ async function ready(){
 function mockPayload(url,month=7){
  const crop=url.searchParams.get('crop')||'squash',stage=url.searchParams.get('stage')||'growing',observed=url.searchParams.get('observed')||null;
  const decisionData=decision({crop,stage,month,observed,weather});
- return {...decisionData,location:{name:url.searchParams.get('zip')?'ZIP '+url.searchParams.get('zip')+' area':'Bay City',kind:url.searchParams.get('zip')?'zcta-interior-point':'named-city',coordinateMeaning:'2020 Census ZCTA interior point, not a property'},weather,regionalObservation:{status:'UNAVAILABLE'},biologicalForecast:{status:'UNAVAILABLE'}};
+ return {...decisionData,location:{id:url.searchParams.get('zip')?null:'bay-city',zip:url.searchParams.get('zip'),name:url.searchParams.get('zip')?'ZIP '+url.searchParams.get('zip')+' area':'Bay City',kind:url.searchParams.get('zip')?'zcta-interior-point':'named-city',coordinateMeaning:'2020 Census ZCTA interior point, not a property'},weather,regionalObservation:{status:'UNAVAILABLE'},biologicalForecast:{status:'UNAVAILABLE'}};
 }
 function historyFixture(zip){
  const years=[2021,2022,2023,2024,2025];
@@ -255,6 +255,36 @@ async function waitForAnswer(page,pest){await page.waitForFunction(name=>documen
   assert.ok(await rp.locator('#observed').isDisabled(),'Do not offer stale suspect choices while API unavailable');
   await rp.screenshot({path:'artifacts/garden-pest-watch-browser/outage-after-change.png',fullPage:true,animations:'disabled'});
   await recovery.close();
+
+  // A control change without another submit must retire an in-flight response.
+  const raceContext=await browser.newContext({viewport:{width:390,height:820}});
+  const race=await raceContext.newPage();await routeFixtures(race);
+  await race.goto(ORIGIN+'/michigan-garden-pest-watch/',{waitUntil:'domcontentloaded'});
+  await waitForAnswer(race,'Squash vine borer');
+  let releaseOld,startedOld;
+  const oldStarted=new Promise(resolve=>{startedOld=resolve;});
+  const oldRelease=new Promise(resolve=>{releaseOld=resolve;});
+  const delay=async route=>{startedOld();await oldRelease;await route.fulfill({status:200,contentType:'application/json',body:JSON.stringify(mockPayload(new URL(route.request().url())))});};
+  await race.route('**/api/michigan-garden-pest-watch?*',delay);
+  await race.locator('#watch-form button[type=submit]').click();await oldStarted;
+  await race.locator('#crop').selectOption('tomatoes');
+  const oldResponse=race.waitForResponse(r=>r.url().includes('/api/michigan-garden-pest-watch?')&&r.url().includes('crop=squash'));
+  releaseOld();await (await oldResponse).finished();
+  await race.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+  assert.equal(await race.locator('#watch-cards .watch-card').count(),0);
+  assert.match(await race.locator('#primary-answer').innerText(),/tomato/i);
+  await race.unroute('**/api/michigan-garden-pest-watch?*',delay);
+  for(const kind of ['wrong-location','expired-weather']){
+   const bad=route=>{const data=mockPayload(new URL(route.request().url()));if(kind==='wrong-location')data.location={...data.location,id:'houghton'};else data.weather={...data.weather,issuedAt:'2020-07-12T12:00:00Z'};return route.fulfill({status:200,contentType:'application/json',body:JSON.stringify(data)});};
+   await race.route('**/api/michigan-garden-pest-watch?*',bad);
+   await race.locator('#watch-form button[type=submit]').click();
+   await race.waitForFunction(()=>document.querySelector('#weather-evidence')?.textContent.includes('Official weather not verified'));
+   assert.equal(await race.locator('#watch-cards .weather-relevant').count(),0);
+   assert.match(await race.locator('#primary-answer').innerText(),/tomato/i);
+   await race.unroute('**/api/michigan-garden-pest-watch?*',bad);
+   await race.locator('#watch-form button[type=submit]').click();await waitForAnswer(race,'Tomato hornworm');
+  }
+  await raceContext.close();
 
   // An actual November NWS forecast may be warm/humid, but must not trigger
   // summer foliage scouting language when the crop desk is in off-season mode.

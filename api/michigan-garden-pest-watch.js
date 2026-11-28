@@ -15,18 +15,28 @@ function parseForecast(data,nowMs=Date.now()){
  const p=data?.properties, periods=p?.periods,issuedAt=p?.updateTime||p?.updated;
  if(!dateOk(issuedAt)||nowMs-Date.parse(issuedAt)>24*3600000||Date.parse(issuedAt)>nowMs+3600000)throw Error('NWS_FORECAST_STALE');
  if(!Array.isArray(periods)||periods.length<24)throw Error('NWS_FORECAST_INCOMPLETE');
- const hrs=periods.filter(h=>dateOk(h.startTime)&&Date.parse(h.startTime)>=nowMs-3600000&&Date.parse(h.startTime)<nowMs+72*3600000
-   &&Number.isFinite(h.temperature)&&h.temperatureUnit==='F');
+ const slots=new Map(),conflicts=new Set();
+ for(const h of periods){
+  if(!h||!dateOk(h.startTime))continue;
+  const time=Date.parse(h.startTime);
+  if(time<nowMs-3600000||time>=nowMs+72*3600000||!Number.isFinite(h.temperature)||h.temperature< -100||h.temperature>150||h.temperatureUnit!=='F')continue;
+  const slot=Math.floor(time/3600000);
+  const values=JSON.stringify([h.temperature,h.probabilityOfPrecipitation?.value??null,h.relativeHumidity?.value??null]);
+  if(slots.has(slot)&&slots.get(slot).values!==values)conflicts.add(slot);
+  else if(!slots.has(slot))slots.set(slot,{h,values});
+ }
+ const hrs=[...slots.entries()].filter(([slot])=>!conflicts.has(slot)).map(([,record])=>record.h);
  if(hrs.length<24)throw Error('NWS_FORECAST_INCOMPLETE');
  const high=Math.max(...hrs.map(h=>h.temperature)),low=Math.min(...hrs.map(h=>h.temperature));
  // NWS can return missing percent fields as null. Number(null) == 0 would
  // falsely create "dry" conditions, so require actual percent observations.
- const completeHours=hrs.filter(h=>validPercent(h.probabilityOfPrecipitation?.value)&&validPercent(h.relativeHumidity?.value)).length;
+ const complete=hrs.filter(h=>validPercent(h.probabilityOfPrecipitation?.value)&&validPercent(h.relativeHumidity?.value));
+ const completeHours=complete.length;
  const partial=completeHours<12;
- const moistHours=partial?0:hrs.filter(h=>
+ const moistHours=partial?0:complete.filter(h=>
    (validPercent(h.probabilityOfPrecipitation?.value)&&h.probabilityOfPrecipitation.value>=60)||
    (validPercent(h.relativeHumidity?.value)&&h.relativeHumidity.value>=90)).length;
- const hotDryHours=partial?0:hrs.filter(h=>h.temperature>=85&&
+ const hotDryHours=partial?0:complete.filter(h=>h.temperature>=85&&
    validPercent(h.probabilityOfPrecipitation?.value)&&h.probabilityOfPrecipitation.value<=30&&
    validPercent(h.relativeHumidity?.value)&&h.relativeHumidity.value<=65).length;
  const tags=[];
