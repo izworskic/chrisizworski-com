@@ -217,7 +217,26 @@ const assert=require('node:assert/strict');
    await page.locator('#fj-selected').selectOption(firstPlant);
    assert.match(await page.locator('#fj-entries').innerText(),/First flowers/);
    const download=page.waitForEvent('download');
-   await page.locator('#fj-export').click();assert.equal((await download).suggestedFilename(),'freighter-view-field-journal.json');
+   await page.locator('#fj-export').click();const backup=await download;assert.equal(backup.suggestedFilename(),'freighter-view-field-journal.json');
+   const backupText=fs.readFileSync(await backup.path(),'utf8');
+   const backupData=JSON.parse(backupText);assert.equal(backupData.plantings.length,2);assert.equal(backupData.entries.length,3);
+   // A second tab saves a valid change while this tab still holds its older snapshot.
+   const other=await ctx.newPage();
+   await other.goto('http://127.0.0.1:8765/michigan-gardening/',{waitUntil:'domcontentloaded'});
+   await other.evaluate(()=>{const key='fvfFieldJournalV1',d=JSON.parse(localStorage.getItem(key));d.entries.push({id:'qa-other-tab',plantingId:d.plantings[0].id,date:'2025-06-21',kind:'note',note:'Other tab saved this observation'});localStorage.setItem(key,JSON.stringify(d));});
+   await page.locator('#fj-kind').selectOption('note');await page.locator('#fj-entry-date').fill('2025-06-22');await page.locator('#fj-note').fill('Stale tab must not replace saved records');
+   await page.locator('#fj-entry-form button[type=submit]').click();
+   assert.match(await page.locator('#fj-status').innerText(),/Journal changed in another tab/);
+   assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('fvfFieldJournalV1')).entries.length),4);
+   await other.close();
+   await page.reload({waitUntil:'domcontentloaded'});await page.locator('a[href="#field-journal"]').first().click();
+   await page.locator('#fj-record').waitFor({state:'visible'});await page.locator('#fj-selected').selectOption(firstPlant);
+   assert.match(await page.locator('#fj-entries').innerText(),/Other tab saved this observation/);
+   assert.doesNotMatch(await page.locator('#fj-entries').innerText(),/Stale tab must not replace/);
+   // A nonempty journal must never be replaced by a backup.
+   await page.locator('#fj-import').setInputFiles({name:'journal.json',mimeType:'application/json',buffer:Buffer.from(backupText)});
+   await page.waitForFunction(()=>document.querySelector('#fj-status')?.textContent.includes('Restore is only available in an empty'));
+   assert.match(await page.locator('#fj-count').innerText(),/2 plantings.*4 observations/);
    await page.locator('#fj-record details').filter({has:page.locator('summary',{hasText:'Remove this planting'})}).locator('summary').click();
    await page.locator('#fj-delete').click();
    assert.match(await page.locator('#fj-status').innerText(),/Tick the confirmation box/);
