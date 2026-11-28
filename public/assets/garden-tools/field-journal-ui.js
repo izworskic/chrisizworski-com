@@ -9,14 +9,18 @@ const fmt=d=>new Intl.DateTimeFormat('en-US',{month:'short',day:'numeric',year:'
 function node(tag,text,cls){const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e;}
 function uid(){return typeof crypto.randomUUID==='function'?crypto.randomUUID():Date.now().toString(36)+'-'+Math.random().toString(36).slice(2);}
 const num=id=>get(id).value.trim()===''?null:Number(get(id).value);
-let data=J.blank(),selected=null,modelId=null,biofix=null,historyPromise=null,revision=0,storageBlocked=false;
+let data=J.blank(),selected=null,modelId=null,biofix=null,historyPromise=null,revision=0,storageBlocked=false,storedSnapshot=null;
 const status=s=>{get('fj-status').textContent=s;};
-try{const raw=localStorage.getItem(key);if(raw)data=J.validate(JSON.parse(raw),today);}catch{storageBlocked=true;status('Saved journal could not be read. Existing stored data has not been overwritten. Export it from browser storage before clearing, or use this session only.');}
+try{storedSnapshot=localStorage.getItem(key);if(storedSnapshot!==null)data=J.validate(JSON.parse(storedSnapshot),today);}catch{storageBlocked=true;status('Saved journal could not be read. Existing stored data has not been overwritten. Export it from browser storage before clearing, or use this session only.');}
 function commit(next){
  let checked;try{checked=J.validate(next,today);}catch(e){status(e.message+'. Nothing changed.');return false;}
+ if(!storageBlocked){
+  try{if(localStorage.getItem(key)!==storedSnapshot){status('Journal changed in another tab. Nothing changed here. Reload this page before editing; export any unsaved session records first.');return false;}}
+  catch{storageBlocked=true;}
+ }
  data=checked;
  if(storageBlocked){status('Changed for this session only. Existing browser storage was not overwritten. Export a backup.');}
- else try{localStorage.setItem(key,JSON.stringify(data));status('Saved in this browser.');}catch{status('Browser storage unavailable. Changes are in this session only; export a backup.');}
+ else try{const serialized=JSON.stringify(data);localStorage.setItem(key,serialized);storedSnapshot=serialized;status('Saved in this browser.');}catch{status('Browser storage unavailable. Changes are in this session only; export a backup.');}
  return true;
 }
 function option(list,value,text){const e=node('option',text);e.value=value;list.appendChild(e);}
