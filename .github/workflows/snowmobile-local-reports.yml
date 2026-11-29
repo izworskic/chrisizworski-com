@@ -15,7 +15,7 @@ permissions:
   contents: read
 jobs:
   local-report-freshness:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 17
     steps:
       - uses: actions/checkout@v4
@@ -37,7 +37,7 @@ jobs:
           git diff --exit-code -- public/snowmobile/regions/
       - name: Install isolated Playwright driver
         run: |
-          npm install --prefix /tmp/snowmobile-club-browser --no-save --ignore-scripts playwright@1.58.2
+          npm install --prefix /tmp/snowmobile-club-browser --no-save --ignore-scripts playwright@1.58.2 leaflet@1.9.4
           echo "NODE_PATH=/tmp/snowmobile-club-browser/node_modules" >> "$GITHUB_ENV"
           echo "CHROME_PATH=$(command -v google-chrome || command -v chromium-browser)" >> "$GITHUB_ENV"
       - name: Exercise 390px and desktop visitor workflow without live-data reliance

@@ -157,7 +157,7 @@ test('the report API requires a known region and never alters main DNR route pay
  }finally{globalThis.fetch=original;api._test.clearCache();}
 });
 test('report-desk client version changes when new source-date safety logic ships',()=>{
- const version='/assets/snowmobile-local-reports.js?v=20261113-source-date-audit-3';
+ const version='/assets/snowmobile-local-reports.js?v=20261129-freshness-1';
  const generator=readFileSync(new URL('../scripts/generate-snowmobile-region-pages.mjs',import.meta.url),'utf8');
  assert.ok(generator.includes(version));
  for(const region of Object.keys(desk.CLUBS).filter(key=>key!=='grayling-gaylord')){

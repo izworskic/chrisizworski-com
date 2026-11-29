@@ -43,7 +43,7 @@ const geometry={type:'FeatureCollection',features:[
    assert.equal(response.status(),200,label);
    await page.waitForFunction(()=>!!window.SnowmobileAccessEvidence&&!!window.SnowmobileParking&&typeof window.SnowmobileRoutePicker==='object',{timeout:15000});
    await page.evaluate(geometry=>{
-     DATA={key:'grayling-gaylord',scoredGeometry:geometry,season:{active:false},closures:{verified:false},
+     DATA={key:'grayling-gaylord',generatedAt:new Date().toISOString(),scoredGeometry:geometry,season:{active:false},closures:{verified:false},
        routeJunctions:{type:'FeatureCollection',features:[{type:'Feature',geometry:{type:'Point',coordinates:[-84.766,44.664]},properties:{id:'n1',label:'LP7 mapped junction',component:0}}]}};
      // Production app may not initialize MAP due unavailable Leaflet; the
      // parking and route text interfaces must remain available independently.

@@ -25,6 +25,32 @@
       (available?'<p class="club-wire-groom">'+esc(groom)+'</p>':'<p class="club-wire-groom">The club page could not be retrieved. Check the source directly.</p>')+conflictDetail+condition+
       '<a href="'+esc(r.url)+'" target="_blank" rel="noopener" data-club-wire="'+esc(r.name)+'">Read the club report</a></article>';
  }).join('');
+ let packet=null,lastSignature=null;
+ function check(){
+  if(!packet)return;
+  const receipt=window.SnowmobileComparison?.clubEvidence(packet,region);
+  const signature=JSON.stringify(receipt||null);
+  if(signature===lastSignature)return;
+  lastSignature=signature;
+  const status=document.getElementById('localClubStatus'),list=document.getElementById('localClubReports');
+  if(!status||!list)return;
+  const rows=packet.reports.map((r,i)=>{
+    const v=receipt?.reports[i];
+    return {...r,state:v?v.state:r.state==='DATE_CONFLICT'?'DATE_CONFLICT':r.state==='UNAVAILABLE'?'UNAVAILABLE':'STALE',
+      condition:v?.condition||null,groomingFreshness:v?.grooming?'RECENT':'NOT_CURRENT'};
+  });
+  list.innerHTML=cards(rows);
+  if(!receipt){status.textContent='Club source-check evidence expired. Dated postings and source links are retained; no current condition or grooming claim. A source-check time is not a trail observation date.';}
+  else {
+    const checked=new Intl.DateTimeFormat('en-US',{month:'short',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit',timeZone:'America/Detroit',timeZoneName:'short'}).format(new Date(receipt.checkedAt));
+    status.innerHTML=(receipt.recent===0?'<strong>No recent club condition report verified in these monitored sources.</strong> ':'')+
+      esc(receipt.available)+' of '+esc(receipt.monitored)+' local report pages retrieved · sources checked '+esc(checked)+
+      '. A source-check time is not a trail observation date.'+(receipt.conflicts?' <strong>'+receipt.conflicts+' report header/narrative date conflict'+(receipt.conflicts===1?'':'s')+' requires manual review.</strong>':'');
+  }
+ }
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)check();});
+ window.addEventListener('focus',check);window.addEventListener('pageshow',check);
+ setInterval(check,60000);
  async function load(){
   const status=document.getElementById('localClubStatus'),list=document.getElementById('localClubReports');
   if(!status||!list)return;
@@ -34,14 +60,9 @@
    const response=await fetch('/api/snowmobile-local-reports?region='+encodeURIComponent(region),{signal:ctrl.signal});
    const data=await response.json();
    if(!response.ok||data.region!==region||!Array.isArray(data.reports))throw Error('source desk unavailable');
-   list.innerHTML=cards(data.reports);
+   packet=data;lastSignature=null;check();
    window.dispatchEvent(new CustomEvent('snowmobile:local-reports',{detail:data}));
-   const current=Number(data.totals?.recent)||0,conflicts=Number(data.totals?.conflicts)||0,checked=data.checkedAt?
-     new Intl.DateTimeFormat('en-US',{month:'short',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit',timeZone:'America/Detroit',timeZoneName:'short'}).format(new Date(data.checkedAt)):'time unavailable';
-   status.innerHTML=(current===0?'<strong>No recent club condition report verified in these monitored sources.</strong> ':'' )+
-     esc(data.totals?.available||0)+' of '+esc(data.totals?.monitored||data.reports.length)+' local report pages retrieved · sources checked '+esc(checked)+
-     '. A source-check time is not a trail observation date.'+(conflicts?' <strong>'+conflicts+' report header/narrative date conflict'+(conflicts===1?'':'s')+' requires manual review.</strong>':'');
-   track('snowmobile_club_desk_loaded',{region,monitored:data.reports.length,recent:current});
+   track('snowmobile_club_desk_loaded',{region,monitored:data.reports.length,recent:window.SnowmobileComparison?.clubEvidence(data,region)?.recent||0});
   }catch{
    status.innerHTML='Local club postings could not be checked. Verify conditions directly in the <a href="https://misorva.org/trail-report/" target="_blank" rel="noopener">MISORVA groomer directory</a>'+ (region==='keweenaw-copper-country'?' or the <a href="https://www.keweenawsnowmobileclub.com/trail-conditions/" target="_blank" rel="noopener">Keweenaw Snowmobile Club trail conditions</a>':'') +' and the <a href="https://www.michigan.gov/dnr/things-to-do/snowmobiling/where" target="_blank" rel="noopener">Michigan DNR official map</a>. No local surface evidence has been inferred.';
    list.innerHTML='';track('snowmobile_club_desk_error',{region});

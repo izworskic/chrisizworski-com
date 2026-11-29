@@ -42,7 +42,7 @@ const fixture={region:'grayling-gaylord',route,closureVerification:false,generat
    assert.equal(response.status(),200,label);
    await page.waitForFunction(()=>!!window.SnowmobileRouteExport&&document.querySelector('#status')?.textContent==='DATA UNAVAILABLE',{timeout:12000});
    await page.evaluate(()=>{
-    DATA={key:'grayling-gaylord',season:{active:false},closures:{verified:false},routeJunctions:{features:[]}};
+    DATA={key:'grayling-gaylord',generatedAt:new Date().toISOString(),season:{active:false},closures:{verified:false},routeJunctions:{features:[]}};
     MAP=null;ROUTE_MODE=true;
     ROUTE_POINTS=[
      {lat:44.662,lng:-84.772,label:'LP 7 first junction',junctionId:'n0',component:0},

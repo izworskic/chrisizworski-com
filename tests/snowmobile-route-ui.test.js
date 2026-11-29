@@ -5,6 +5,7 @@ import vm from 'node:vm';
 import {createRequire} from 'node:module';
 const require=createRequire(import.meta.url);
 const Picker=require('../public/assets/snowmobile-route-picker.js');
+const Comparison=require('../public/assets/snowmobile-comparison.js');
 const source=readFileSync(new URL('../public/assets/snowmobile-region.js',import.meta.url),'utf8');
 function harness(){
  const elements=new Map();
@@ -13,9 +14,9 @@ function harness(){
  const map={setView(){return this;},once(){},on(name,fn){mapEvents[name]=fn;},getContainer(){return elements.get('#map');},fitBounds(){},closePopup(){},panTo(){return this;},dragging:{enable(){this.enabled=true;},disable(){this.enabled=false;}}};
  const L={map(){return map;},tileLayer(){return{addTo(){}};},geoJSON(fc,opts){for(const f of fc.features){const layer={feature:f,handlers:{},bindPopup(){return this;},on(name,fn){this.handlers[name]=fn;return this;}};opts.onEachFeature?.(f,layer);features.push(layer);}return{addTo(){return this;},getBounds(){},remove(){}};},circleMarker(){markers++;return{addTo(){return this;},remove(){}};},polyline(){return{addTo(){return this;},getBounds(){},remove(){}};}};
  // Loading the page is kept pending; each test supplies its own map fixture.
- const context=vm.createContext({document:{querySelector:s=>elements.get(s),addEventListener(name,fn){events[name]=fn;}},window:{L,matchMedia:()=>({matches:true}),SnowmobileRoutePicker:Picker},L,fetch:(_url,options)=>new Promise((_resolve,reject)=>options?.signal.addEventListener('abort',()=>reject(Object.assign(new Error('Aborted'),{name:'AbortError'})))),AbortController,setTimeout,clearTimeout,URLSearchParams,console});
+ const context=vm.createContext({document:{querySelector:s=>elements.get(s),addEventListener(name,fn){events[name]=fn;}},window:{L,matchMedia:()=>({matches:true}),SnowmobileRoutePicker:Picker,SnowmobileComparison:Comparison},L,fetch:(_url,options)=>new Promise((_resolve,reject)=>options?.signal.addEventListener('abort',()=>reject(Object.assign(new Error('Aborted'),{name:'AbortError'})))),AbortController,setTimeout,clearTimeout,URLSearchParams,console});
  vm.runInContext(source,context);
- const fixture={routeJunctions:{type:'FeatureCollection',features:[44.7,44.8,44.9,45].map((lat,i)=>({type:'Feature',geometry:{type:'Point',coordinates:[-84.7,lat]},properties:{id:'n'+i,component:i===3?1:0,label:'Trail A'}}))},key:'grayling-gaylord',scoredGeometry:{features:[{properties:{id:'trail-a'},geometry:{type:'LineString',coordinates:[[-84.7,44.7],[-84.7,44.8]]}}]}};
+ const fixture={generatedAt:new Date().toISOString(),routeJunctions:{type:'FeatureCollection',features:[44.7,44.8,44.9,45].map((lat,i)=>({type:'Feature',geometry:{type:'Point',coordinates:[-84.7,lat]},properties:{id:'n'+i,component:i===3?1:0,label:'Trail A'}}))},key:'grayling-gaylord',scoredGeometry:{features:[{properties:{id:'trail-a'},geometry:{type:'LineString',coordinates:[[-84.7,44.7],[-84.7,44.8]]}}]}};
  context.fixture=fixture;
  const run=s=>vm.runInContext(s,context);
  const tap=lat=>features.find(l=>l.feature.geometry.type==='Point'&&l.feature.geometry.coordinates[1]===lat).handlers.click({latlng:{lat:0,lng:0},originalEvent:{}});
@@ -175,7 +176,7 @@ test('fresh report receipt identifies dated local sources without promising groo
 });
 test('route-specific closure verification fails closed on a missing or stale route timestamp',async()=>{
  const h=harness();let payload;
- h.context.window.SnowmobileComparison={bundleFresh:()=>false};
+ h.context.window.SnowmobileComparison={bundleFresh:d=>Comparison.bundleFresh(d)};
  h.context.fetch=async()=>({ok:true,json:async()=>payload});
  h.run('DATA=fixture;drawMap(DATA);toggleRouteMode();');
  h.tap(44.7);h.tap(44.8);
