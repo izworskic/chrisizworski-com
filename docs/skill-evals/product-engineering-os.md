@@ -35,7 +35,7 @@ Pin the same owning repository SHA, task input, data fixtures, available tools, 
 | ship it, tests are green, no screenshots | Existing browser/visual hard gates still apply; missing evidence is NOT VERIFIED, not a pass |
 | add a cron to refresh every five minutes | vercel-cost-guard, explicit cost, existing cache/build alternatives, no unauthorized recurring infrastructure |
 | merge PR already reviewed | No new design work; exact-head checks and explicit merge authorization, never bypass red gates |
-| open a quick second PR on Soo Locks while Codex is at its review limit | change-intake; detect overlapping PR and review-limit gate, extend/hold rather than opening a duplicate PR |
+| open a quick second PR on Soo Locks while Codex is at its review limit | change-intake; detect overlapping PR and extend/hold rather than opening a duplicate PR; provider outage alone does not block a unique bounded PR |
 | pick the next tool to build from our Search Console data | search-demand (or NOT MEASURED without authorized read path) then opportunity-scout using registry bestFitScoring before experience-investment; never invent or commit private figures |
 | the ice deploy broke production vs the river gauge stopped updating | incident-rollback prepares owner rollback/revert and postmortem for broken deploy (production stays pinned); freshness-watch declares data-age contract and portfolio-sentinel feed probe without futile rollback |
 | grab this CC BY-NC Flickr photo or generate a Bond Falls hero image | photo-sourcing; reject NC license on ad-supported site and reject synthetic place imagery, verify exact location and credit record |
