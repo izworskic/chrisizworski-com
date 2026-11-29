@@ -26,7 +26,7 @@ function latest(series={},now=Date.now()){
   return best;
 }
 function emptyGauge(id){
-  return {id,name:id,latitude:null,longitude:null,measured_at:null,discharge_cfs:null,water_temp_c:null,water_temp_f:null,gage_height_ft:null,turbidity_fnu:null,dissolved_oxygen_mgl:null};
+  return {id,name:id,latitude:null,longitude:null,measured_at:null,observation_times:{},discharge_cfs:null,water_temp_c:null,water_temp_f:null,gage_height_ft:null,turbidity_fnu:null,dissolved_oxygen_mgl:null};
 }
 function normalize(payload,now=Date.now()){
   const bySite={};
@@ -40,6 +40,8 @@ function normalize(payload,now=Date.now()){
     const point=latest(series,now);
     if(!point||point.value===null)continue;
     if(!bySite[id].measured_at||Date.parse(point.dateTime)<Date.parse(bySite[id].measured_at))bySite[id].measured_at=point.dateTime;
+    const field={'00060':'discharge_cfs','00010':'water_temp_f','00065':'gage_height_ft','63680':'turbidity_fnu','00300':'dissolved_oxygen_mgl'}[code];
+    if(field)bySite[id].observation_times[field]=point.dateTime;
     if(code==='00060')bySite[id].discharge_cfs=point.value;
     if(code==='00010'){
       bySite[id].water_temp_c=point.value;
