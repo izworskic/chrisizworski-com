@@ -507,7 +507,8 @@ const committedDriftHashEntries = [
   ["/fall-color/when-do-leaves-peak-in-michigan/", "636d5d477487af31b94354efb33c77f816449476b7454d841bcde40eeed18a21"],
   ["/great-lakes-maritime-history/", "9bb601c956924248b5906620e61a5af905235c2c89b8324ae30dc6fcc2fd52f2"],
   ["/au-sable-river/", "fa36c47fb8f61618e4f52f8db6ba56e6f3d630e178cc137499f00a6fc4dfef42"],
-  ["/edmund-fitzgerald/", "a722575cbf373e9e66c874d48a61dafb089e19a79f2df5e261053940ec3f3f04"],
+  // Nov 29: source-reviewed historical corrections and mobile roster; pin exact reviewed content until next clean production crawl.
+  ["/edmund-fitzgerald/", "2af9140c52edc709cfbe06a8529c237f5c2f336fb75dab7c63466cb680d9c918"],
   ["/heirloom-seed-saving-guide/", "2e5d3c53110102a7f6784f3c7f6ac86b1f9be6840f297a515ead80111c1b6e87"],
   ["/michigan-paddling/pere-marquette/", "9f5d099de514fc829c4315ac3487500f8572761596ba797d66ca463d8df00ec2"],
   // Aug 19 2026: stamp-freshness corrected dateModified and the matching sitemap
