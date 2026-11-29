@@ -29,6 +29,7 @@ test('storm shortcut has a real source link in its selected town/nearby results'
  assert.match(snow,/original NWS report text when the archive provides a link/);
  assert.match(snow,/michigan-snow-totals\.js\?v=\d{8}-[a-z0-9]+/);
 });
+const allSitemaps=require('node:fs').readdirSync(require('node:path').join(__dirname,'..','public')).filter(f=>/^sitemap.*\.xml$/.test(f)).map(f=>require('node:fs').readFileSync(require('node:path').join(__dirname,'..','public',f),'utf8')).join('\n');
 test('edited sprint pages retain their indexable canonicals, truthful review dates, 12 guides',()=>{
  for(const [html,slug] of [[snow,'michigan-snow-totals'],[weekend,'michigan-winter-weekends']]){
   assert.ok(html.includes('rel="canonical" href="https://chrisizworski.com/'+slug+'/'));
@@ -36,7 +37,13 @@ test('edited sprint pages retain their indexable canonicals, truthful review dat
    const date=html.match(/"dateModified": "(\d{4}-\d{2}-\d{2})"/)?.[1];
    assert.ok(date && date >= '2026-11-24' && date <= new Date().toISOString().slice(0,10));
    assert.ok(sitemap.includes('<loc>https://chrisizworski.com/michigan-snow-totals/</loc>\n    <lastmod>'+date+'</lastmod>'));
-  }else assert.ok(html.includes('2026-11-12'));
+  }else{
+   // Property, not a literal: no older than the Nov 12 selector release, not in the future,
+   // and agreeing with its sitemap lastmod. The literal pin broke on the next legitimate edit.
+   const date=html.match(/"dateModified":\s*"(\d{4}-\d{2}-\d{2})"/)?.[1];
+   assert.ok(date && date >= '2026-11-12' && date <= new Date().toISOString().slice(0,10));
+   assert.match(allSitemaps,new RegExp('<loc>https://chrisizworski.com/michigan-winter-weekends/</loc>\\s*<lastmod>'+date+'</lastmod>'));
+  }
   assert.ok(!html.includes('noindex'));
  }
  assert.equal((weekend.match(/<article class="wf-story" id="stop-\d+"/g)||[]).length,12);

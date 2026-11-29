@@ -170,3 +170,10 @@
 .wkd-desk a:focus-visible,.wkd-desk input:focus-visible,.wkd-desk select:focus-visible,.wkd-desk button:focus-visible{outline:3px solid #a26e39;outline-offset:3px}
 @media(max-width:900px){.wkd-desk-form,.wkd-desk-results{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:620px){.wkd-desk-head,.wkd-desk-form,.wkd-desk-results{grid-template-columns:1fr}.wkd-desk-head{gap:6px}.wkd-desk-choice{padding:12px}}
+/* Owned next steps lead each weekend's link row; official and map sources follow with their external arrow. */
+.wkd .wf-links .wf-tool{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:7px 13px;border-radius:6px;background:var(--wf-accent,#225f7b);color:#fff;font-size:.78rem;line-height:1.25;text-decoration:none}
+.wkd .wf-links .wf-tool::after{content:'\2192'}
+.wkd .wf-links .wf-tool:hover{filter:brightness(1.12);text-decoration:none}
+.wkd .wf-links .wf-tool.wf-tool-more{background:#fff;color:var(--wf-accent,#225f7b);border:1px solid var(--wf-accent,#225f7b)}
+.wkd .wf-links .wf-tool:focus-visible{outline:3px solid #a4783e;outline-offset:3px}
+@media(max-width:610px){.wkd .wf-links .wf-tool{width:100%;justify-content:space-between;font-size:.82rem}}
