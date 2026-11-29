@@ -20,6 +20,7 @@ async function ready(){
   for(const width of [360,390,768,1440]){
    const ctx=await browser.newContext({viewport:{width,height:850},deviceScaleFactor:1,reducedMotion:'reduce'});
    const page=await ctx.newPage();
+   await page.clock.setFixedTime(new Date('2026-11-01T18:00:00Z'));
    const errors=[];page.on('pageerror',e=>errors.push(String(e)));
    await page.route('**/*',route=>route.request().url().startsWith(ORIGIN)?route.continue():route.abort());
    await page.route('**/api/garden-seasonal-heat*',async route=>{
@@ -31,7 +32,7 @@ async function ready(){
     const partial=zip==='49931';
     const d={schema:'seasonal-heat-v1',provider:'USA National Phenology Network',status:partial?'PARTIAL':'AVAILABLE',
       site,asOfDate:'2026-10-31',totalGdd50F:2805.3,weekChangeGdd50F:87.4,
-      comparison:partial?null:{anomalyGdd50F:237.4,referencePeriod:'1991-2020'},modelNotObservation:true};
+      comparison:partial?null:{anomalyGdd50F:237.4,referencePeriod:'1991-2020'},modelNotObservation:true,consumerScope:'seasonal-context-only',location:{latitude:43.6,longitude:-83.9}};
     await route.fulfill({status:200,contentType:'application/json',body:JSON.stringify(d)});
    });
    await page.route('**/api/leafcutter-release-weather*',async route=>{
@@ -43,14 +44,14 @@ async function ready(){
     const data=url.searchParams.get('mode')==='locations'
      ?{locations:[{id:'bay-city',name:'Bay City',region:'Central Lower'},{id:'marquette',name:'Marquette',region:'Upper Peninsula'}]}
      :{scope:'forecast-planning-only',provider:'National Weather Service',forecastOnly:true,
-       site:zip?{id:'zip:'+zip,name:'ZIP '+zip+' area',kind:'zcta-interior-point',zip,latitude:43.6234,longitude:-83.9251}:{id:'bay-city',name:'Bay City',kind:'named-city'},
+       site:zip?{id:'zip:'+zip,name:'ZIP '+zip+' area',kind:'zcta-interior-point',zip,latitude:43.6234,longitude:-83.9251}:{id:'bay-city',name:'Bay City',kind:'named-city',zip:null,latitude:43.6,longitude:-83.9},
        issuedAt:'2026-11-01T11:00:00-05:00',checkedAt:'2026-11-01T13:00:00-05:00',
        sourceUrl:'https://api.weather.gov/gridpoints/DTX/88,88/forecast/hourly',
-       status:'NO_STRETCH',fresh:true,firstWarmStretch:null,
+       status:'NO_STRETCH',fresh:true,timeZone:'America/Detroit',firstWarmStretch:null,
        heat:{status:'AVAILABLE',baseF:50,unit:'F-degree-days',completeDays:2,totalDegreeDaysF:32.5,warmDaytimeHours:0,scope:'forecast-only-garden-warmth-index',daily:[
         {date:'2026-11-02',gdd50F:20,coverage:'complete',hours:24,warmDaytimeHours:0},
         {date:'2026-11-03',gdd50F:12.5,coverage:'complete',hours:24,warmDaytimeHours:0}]},
-       daily:[{date:'2026-11-02',highF:53,precipPeakPct:30,signal:'COOL_DAY'},{date:'2026-11-03',highF:56,precipPeakPct:25,signal:'COOL_DAY'}]};
+       daily:[{date:'2026-11-02',highF:53,lowDayF:45,daylightHours:8,coverage:'sufficient',precipPeakPct:30,signal:'COOL_DAY'},{date:'2026-11-03',highF:56,lowDayF:46,daylightHours:8,coverage:'sufficient',precipPeakPct:25,signal:'COOL_DAY'}]};
     await route.fulfill({status:200,contentType:'application/json',body:JSON.stringify(data)});
    });
    await page.goto(ORIGIN+'/leafcutter-bees/',{waitUntil:'domcontentloaded'});
@@ -93,6 +94,21 @@ async function ready(){
    assert.equal(await page.locator('#bee-gdd-hours').innerText(),'0');
    assert.equal(await page.locator('.bee-gdd-col').count(),2);
    assert.match(await page.locator('#bee-gdd-note').innerText(),/not a season-to-date total/i);
+   const badHeat=async route=>{await route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({schema:'seasonal-heat-v1',provider:'USA National Phenology Network',status:'AVAILABLE',site:{id:'bay-city',zip:null,kind:'named-city'},asOfDate:'2026-10-01',totalGdd50F:9999,comparison:{anomalyGdd50F:99,referencePeriod:'1991-2020'},modelNotObservation:true,consumerScope:'seasonal-context-only',location:{latitude:43.6,longitude:-83.9}})});};
+   await page.route('**/api/garden-seasonal-heat*',badHeat);
+   await page.locator('#bee-check').click();
+   await page.waitForFunction(()=>document.querySelector('#bee-seasonal-note').textContent.includes('unavailable'));
+   assert.doesNotMatch(await page.locator('#bee-evidence-accumulated').innerText(),/2805.3|9999/);
+   await page.unroute('**/api/garden-seasonal-heat*',badHeat);
+   await page.locator('#bee-check').click();
+   await page.waitForFunction(()=>document.querySelector('#bee-seasonal-total').textContent.includes('2805.3'));
+   await page.waitForFunction(()=>document.querySelectorAll('.bee-day').length===2);
+   await page.clock.setFixedTime(new Date('2026-11-02T18:00:00Z'));
+   await page.evaluate(()=>window.dispatchEvent(new Event('focus')));
+   await page.waitForFunction(()=>document.querySelector('#bee-weather-status').textContent.includes('no longer verified'));
+   assert.equal(await page.locator('.bee-day').count(),0);
+   assert.ok(!(await page.locator('#bee-heat-meter').isVisible()));
+   await page.clock.setFixedTime(new Date('2026-11-01T18:00:00Z'));
    await page.locator('#bee-zip').fill('48706');
    await page.locator('#bee-check').click();
    await page.waitForFunction(()=>document.querySelector('#bee-geo-note').textContent.includes('ZIP 48706'),null,{timeout:6000});
