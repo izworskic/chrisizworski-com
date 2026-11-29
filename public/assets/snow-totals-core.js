@@ -268,9 +268,12 @@
     last.forEach(function (st) { if (st.id === id) lastRow = st; });
     var withFirst = (cur && cur.stations || []).filter(function (st) { return st.firstSnowNormal; })
       .map(function (st) { return { st: st, miles: milesBetween(lat, lon, st.lat, st.lon) }; }).sort(function (a, b) { return a.miles - b.miles; })[0];
+    var localTotal = Number.isFinite(best.st.total) && best.st.total >= 0 ? best.st.total : null;
+    var localAnySnow = localTotal != null && localTotal >= 0.1 ? true
+      : localTotal === 0 && best.st.complete === true && best.st.missing === 0 ? false : null;
     return {
       station: best.st.name, miles: best.miles, dir: compass(lat, lon, best.st.lat, best.st.lon),
-      season: cur && cur.stations && cur.stations.length ? { label: cur.label, anySnow: cur.anySnow, total: best.st.total, pctOfNormal: best.st.pctOfNormal, first: best.st.first || null } : null,
+      season: cur && cur.stations && cur.stations.length ? { label: cur.label, anySnow: localAnySnow, total: localTotal, complete: best.st.complete === true, missing: best.st.missing, pctOfNormal: best.st.complete === true ? best.st.pctOfNormal : null, first: localAnySnow === true ? best.st.first || null : null } : null,
       firstSnowNormal: withFirst && withFirst.miles <= (maxMiles || 60) ? { station: withFirst.st.name, median: withFirst.st.firstSnowNormal } : null,
       lastSeason: lastRow ? { label: seasonPayload.lastSeason.label, total: lastRow.total, pctOfNormal: lastRow.pctOfNormal } : null
     };
