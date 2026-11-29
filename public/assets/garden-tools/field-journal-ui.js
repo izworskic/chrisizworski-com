@@ -9,6 +9,7 @@ const fmt=d=>new Intl.DateTimeFormat('en-US',{month:'short',day:'numeric',year:'
 function node(tag,text,cls){const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e;}
 function uid(){return typeof crypto.randomUUID==='function'?crypto.randomUUID():Date.now().toString(36)+'-'+Math.random().toString(36).slice(2);}
 const num=id=>get(id).value.trim()===''?null:Number(get(id).value);
+const emptyCountLabel=get('fj-count')?.textContent||'';
 let data=J.blank(),selected=null,modelId=null,biofix=null,historyPromise=null,revision=0,storageBlocked=false,storedSnapshot=null;
 const status=s=>{get('fj-status').textContent=s;};
 try{storedSnapshot=localStorage.getItem(key);if(storedSnapshot!==null)data=J.validate(JSON.parse(storedSnapshot),today);}catch{storageBlocked=true;status('Saved journal could not be read. Existing stored data has not been overwritten. Export it from browser storage before clearing, or use this session only.');}
@@ -57,7 +58,7 @@ async function render(){
  const v=++revision,select=get('fj-selected'),area=get('fj-entries');select.replaceChildren();area.replaceChildren();get('fj-comparison').replaceChildren();get('fj-pair-result').replaceChildren();
  if(!data.plantings.some(p=>p.id===selected))selected=data.plantings.at(-1)?.id||null;
  data.plantings.forEach(p=>option(select,p.id,p.bed+' · '+p.crop+' · '+fmt(p.date)));if(selected)select.value=selected;
- get('fj-record').hidden=!selected;get('fj-export').disabled=!data.plantings.length;get('fj-count').textContent=data.plantings.length+' planting'+(data.plantings.length===1?'':'s')+' · '+data.entries.length+' observation'+(data.entries.length===1?'':'s');
+ get('fj-record').hidden=!selected;get('fj-export').disabled=!data.plantings.length;get('fj-count').textContent=data.plantings.length?data.plantings.length+' planting'+(data.plantings.length===1?'':'s')+' · '+data.entries.length+' observation'+(data.entries.length===1?'':'s'):emptyCountLabel;
  if(!selected){get('fj-empty').hidden=false;resetWater(null);resetDisease(null);resetProductivity(null);resetSuccession(null);return;}get('fj-empty').hidden=true;
  const s=J.summarize(data,selected,today);resetWater(s);resetDisease(s);resetProductivity(s);resetSuccession(s);get('fj-entry-date').min=s.planting.date;get('fj-entry-date').value=today;fields();get('fj-confirm-delete').checked=false;get('fj-planting-info').textContent=places[s.planting.siteId]+' · '+s.planting.bed+' · planted '+fmt(s.planting.date);
  const list=node('ol',undefined,'fj-timeline');const planted=node('li');planted.append(node('time',fmt(s.planting.date)),node('strong','Planted: '+s.planting.crop));list.appendChild(planted);
@@ -288,5 +289,5 @@ get('fj-succession-form').addEventListener('submit',async e=>{
 });
 
 root.addEventListener('toggle',()=>{if(root.open)render();});function hash(){if(location.hash==='#field-journal')root.open=true;}window.addEventListener('hashchange',hash);hash();
-get('fj-count').textContent=data.plantings.length+' planting'+(data.plantings.length===1?'':'s')+' · '+data.entries.length+' observation'+(data.entries.length===1?'':'s');if(root.open)render();
+get('fj-count').textContent=data.plantings.length?data.plantings.length+' planting'+(data.plantings.length===1?'':'s')+' · '+data.entries.length+' observation'+(data.entries.length===1?'':'s'):emptyCountLabel;if(root.open)render();
 })();
