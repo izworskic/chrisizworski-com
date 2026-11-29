@@ -34,7 +34,7 @@
       "description":"A live hiking decision tool for Estivant Pines Nature Sanctuary near Copper Harbor, Michigan, using National Weather Service weather and alerts with source-backed route and access context.",
       "isPartOf":{"@id":"https://chrisizworski.com/#website"},
       "author":{"@id":"https://chrisizworski.com/#person"},
-      "dateModified":"2026-10-06",
+      "dateModified":"2026-11-29",
       "inLanguage":"en-US",
       "about":{"@type":"Place","name":"Estivant Pines Nature Sanctuary","geo":{"@type":"GeoCoordinates","latitude":47.4456,"longitude":-87.8776}},
       "publisher": {"@id":"https://chrisizworski.com/#person"}
@@ -71,13 +71,13 @@
 <div class="eyebrow">Copper Harbor · Keweenaw Peninsula</div>
 <h1>Estivant Pines trail conditions & hike planner</h1>
 <p class="standfirst">A trailhead-first read for one of Michigan's great old-growth walks: weather, alerts, daylight, route choices and the seasonal access details that can change the day.</p>
-<div class="direct-answer"><strong>What this can tell you:</strong> Estivant Pines is open year-round and the Michigan Nature Association describes two intersecting loops that can be combined for about a 2.5-mile hike. This page reads current National Weather Service conditions at the trailhead and turns them into a weather-based hiking window. It does <em>not</em> claim to know actual mud, blowdowns, parking availability or closures unless a source reports them.</div>
+<div class="direct-answer"><strong>What this can tell you:</strong> Estivant Pines is generally available for year-round foot visits subject to posted restrictions and the Michigan Nature Association describes two intersecting loops that can be combined for about a 2.5-mile hike. This page reads current National Weather Service conditions at the trailhead and turns them into a weather-based hiking window. It does <em>not</em> claim to know actual mud, blowdowns, parking availability or closures unless a source reports them.</div>
 <div class="asof" id="asOf">Loading National Weather Service data for the Estivant Pines trailhead.</div>
 </section>
 <main class="layout">
 <section class="status-grid" aria-label="Current hiking read">
 <div class="status" id="hikeCard" data-level="watch"><div class="status-label">Weather-based hike read</div><div class="status-value" id="hikeValue">Checking</div><div class="status-detail" id="hikeDetail">Reading the next several hours.</div></div>
-<div class="status" id="weatherCard"><div class="status-label">Now / next hour</div><div class="status-value" id="weatherValue">Checking</div><div class="status-detail" id="weatherDetail">NWS hourly forecast.</div></div>
+<div class="status" id="weatherCard"><div class="status-label">Current hourly forecast</div><div class="status-value" id="weatherValue">Checking</div><div class="status-detail" id="weatherDetail">NWS hourly forecast.</div></div>
 <div class="status" id="sunCard" data-level="watch"><div class="status-label">Sun & finish clock</div><div class="status-value" id="sunValue">Checking</div><div class="status-detail" id="sunDetail">Reading today's sunrise and sunset.</div></div>
 <div class="status" id="snowCard" data-level="watch"><div class="status-label">Snow</div><div class="status-value" id="snowValue">Checking</div><div class="status-detail" id="snowDetail">Reading the NWS snow grid.</div></div>
 <div class="status" id="bugCard"><div class="status-label">Mosquito-weather pressure</div><div class="status-value" id="bugValue">Checking</div><div class="status-detail" id="bugDetail">A weather proxy, not a bug count.</div></div>
@@ -92,7 +92,7 @@
 
 <section class="section" id="hike-clock">
 <h2>Sunrise, sunset & when to start</h2>
-<p class="section-intro">This is the practical daylight clock. Sunrise, sunset and civil twilight are calculated directly in the browser from the Estivant Pines trailhead coordinates and date, so the clock does not depend on a separate astronomy service being reachable. The start-by times below are planning estimates, not official MNA hike times: they allow a deliberately relaxed forest pace plus a 30-minute daylight margin.</p>
+<p class="section-intro">This is the practical daylight clock. Sunrise, sunset and civil twilight are calculated directly in the browser from the Estivant Pines trailhead coordinates and date, so the clock does not depend on a separate astronomy service being reachable. The start-by times below are planning estimates, not official MNA hike times: they use snow-free trailhead-to-trailhead planning allowances and a 30-minute daylight margin. They exclude the winter approach and do not guarantee a safe finish.</p>
 <div class="note" id="sunTimes">Loading today's sun times.</div>
 <div class="timing-grid" id="routeTiming" style="margin-top:12px">
 <div class="timing"><span>Cathedral Grove</span><strong>Checking</strong><span>75-minute planning allowance + 30-minute buffer</span></div>
@@ -127,7 +127,7 @@
 <p id="seasonAccess"><strong>Seasonal access:</strong> checking the calendar.</p>
 <a class="button primary" href="https://www.google.com/maps/search/?api=1&amp;query=47.4456,-87.8776" target="_blank" rel="noopener">Directions to trailhead</a>
 <a class="button" href="https://www.michigannature.org/fileLibrary/Estivant%20Pines%20Nature%20Sanctuary%20Fact%20Sheet.pdf" target="_blank" rel="noopener">MNA sanctuary map</a>
-<p class="note" style="margin-top:12px">In winter, do not assume you can drive all the way to the summer trailhead. Visit Keweenaw notes that the road becomes a snowmobile route and winter access may require an additional approach on foot or snowshoes.</p>
+<p class="note" style="margin-top:12px">In winter, do not assume you can drive all the way to the summer trailhead. <a href="https://www.visitkeweenaw.com/blog/post/a-winter-guide-to-estivant-pines/">Visit Keweenaw's winter guide</a> describes the approach road becoming snowmobile Trail 134. Use only legal parking and access; the 2.5-mile combined loop excludes any extra winter approach. Road and parking status are not monitored.</p>
 </aside>
 </div>
 </section>
@@ -145,7 +145,7 @@
 </section>
 
 <section class="section">
-<h2>Sources and honest limits</h2>
+<h2>Sanctuary rules and access</h2><p>MNA generally permits foot travel on marked trails; overnight camping and collecting are prohibited. Pets are prohibited unless specifically posted as allowed; permitted pets must be restrained. Follow posted exceptions, including accessibility provisions. <a href="https://www.michigannature.org/menus/sanctuary-visitation-rules.html">Official MNA visitation rules</a> (reviewed November 29, 2026).</p><h2>Sources and honest limits</h2>
 <ul class="source-list">
 <li><a href="https://www.michigannature.org/index.cfm?action=listing&amp;fuseaction=locationgallery&amp;listing=110" target="_blank" rel="noopener">Michigan Nature Association</a> for sanctuary size, official trail descriptions, old-growth facts and access directions.</li>
 <li><a href="https://www.weather.gov/" target="_blank" rel="noopener">National Weather Service</a> for the live point forecast, nearby observation, active weather alerts and raw grid snowfall guidance.</li>

@@ -110,16 +110,16 @@
     if ($('routeTiming')) {
       $('routeTiming').innerHTML = routes.map((r) => {
         const latest = sunset - r.allowance - 30;
-        const status = now > latest ? 'Past daylight-buffer start' : `Start by ${fmtClock(latest)}`;
+        const status = now > latest ? 'Past daylight-buffer start' : now<sunrise?'After sunrise; start by '+fmtClock(latest):`Start by ${fmtClock(latest)}`;
         const finishNow = now + r.allowance;
-        const nowLine = now < sunset
+        const nowLine = now<sunrise?'Wait for daylight; winter approach time is additional.':now < sunset
           ? (finishNow <= sunset - 30
             ? `Starting now leaves about ${durationText(sunset - 30 - finishNow)} spare before the buffer.`
             : finishNow <= sunset
               ? 'Starting now may finish before sunset, but not with the 30-minute margin.'
               : 'Starting now projects past sunset.')
           : 'It is already after sunset.';
-        return `<div class="timing"><span>${r.name}</span><strong>${status}</strong><span>${r.note} + 30-minute buffer. ${nowLine}</span></div>`;
+        return `<div class="timing"><span>${r.name}</span><strong>${status}</strong><span>${r.note} + 30-minute buffer (snow-free, from trailhead; excludes winter approach). ${nowLine}</span></div>`;
       }).join('');
     }
   }
