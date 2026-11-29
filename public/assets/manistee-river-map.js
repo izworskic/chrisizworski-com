@@ -4,7 +4,7 @@ const DATA=window.MANISTEE_FIELD_DATA;
 if(!DATA)return;
 const $=(s,r=document)=>r.querySelector(s);
 const $$=(s,r=document)=>[...r.querySelectorAll(s)];
-const state={map:null,layers:{},hydro:null,graphs:{},selected:null,routeLayer:null,gauges:new Map(),conditionsPromise:null};
+const state={map:null,layers:{},hydro:null,graphs:{},selected:null,routeLayer:null,gauges:new Map(),conditionsPromise:null,rawGauges:[],gaugeSignature:null,gaugeMarkers:new Map(),riverPopup:null};
 const colors={manistee:'#0d5c63',pine:'#2f7d32','bear-creek':'#7b5b2a','little-manistee':'#76558f',access:'#c56b28',camp:'#5d7046',gauge:'#2764a8'};
 
 function ensureLeafletCss(){
@@ -52,6 +52,7 @@ function accessPopupHtml(p){
   </article>`;
 }
 function gaugePopupHtml(meta,g){
+  g=window.ManisteeGaugeEvidence(g);
   const stats=g?.seasonal_stats||{},fc=g?.flow_context||{};
   const freshness=g?.measured_at?`${g?.fresh?'Current':'Stale / verify'} · ${new Date(g.measured_at).toLocaleString()}`:'No recent timestamp returned';
   const optional=[g?.turbidity_fnu!=null?`<li><span>Turbidity</span><b>${fmt(g.turbidity_fnu,1)} FNU</b></li>`:'',g?.dissolved_oxygen_mgl!=null?`<li><span>Dissolved oxygen</span><b>${fmt(g.dissolved_oxygen_mgl,1)} mg/L</b></li>`:''].join('');
@@ -88,7 +89,7 @@ function nearestRiverGauge(id,latlng){
     const d=hav([latlng.lat,latlng.lng],[meta.lat,meta.lon]);
     if(d<bestMiles){best=meta;bestMiles=d;}
   }
-  return best?{meta:best,reading:state.gauges.get(best.id)||null,distance:bestMiles}:null;
+  return best?{meta:best,reading:window.ManisteeGaugeEvidence(state.gauges.get(best.id)),distance:bestMiles}:null;
 }
 function riverPopupHtml(id,name,latlng){
   const water=DATA.waterways.find(w=>w.id===id)||{};
@@ -125,7 +126,8 @@ function riverPopupHtml(id,name,latlng){
 async function getConditionsPayload(){
   if(!state.conditionsPromise){
     state.conditionsPromise=fetch('/api/manistee-river-conditions').then(r=>{if(!r.ok)throw new Error(`HTTP ${r.status}`);return r.json();}).then(payload=>{
-      state.gauges=new Map((payload.gauges||[]).map(g=>[g.id,g]));
+      state.rawGauges=payload.gauges||[];
+      state.gauges=new Map(state.rawGauges.map(g=>[g.id,window.ManisteeGaugeEvidence(g)]));
       return payload;
     }).catch(error=>{state.conditionsPromise=null;throw error;});
   }
@@ -136,6 +138,7 @@ function openRiverPopup(id,name,latlng){
     .setLatLng(latlng)
     .setContent(riverPopupHtml(id,name,latlng))
     .openOn(state.map);
+  state.riverPopup={popup,id,name,latlng};
   if(!state.gauges.size){
     getConditionsPayload().then(()=>{
       if(popup.isOpen()&&state.map.hasLayer(popup))popup.setContent(riverPopupHtml(id,name,latlng)).update();
@@ -246,20 +249,43 @@ function runPlanner(){
 }
 
 function gaugeCard(meta,g){
+  g=window.ManisteeGaugeEvidence(g);
   if(meta.historic)return `<article class="gauge-card muted"><div><strong>${esc(meta.name)}</strong><small>Historic station · no current telemetry</small></div><a href="${esc(meta.sourceUrl)}" target="_blank" rel="noopener">USGS</a></article>`;
   return `<article class="gauge-card"><div class="gauge-head"><strong>${esc(meta.name)}</strong><span class="fresh ${g?.fresh?'yes':'no'}">${g?.fresh?'Live':'Stale / unavailable'}</span></div><div class="gauge-numbers"><span><b>${g?.discharge_cfs!=null?fmt(g.discharge_cfs,0):'—'}</b> cfs</span><span><b>${g?.water_temp_f!=null?fmt(g.water_temp_f,1):'—'}</b> °F</span><span><b>${g?.gage_height_ft!=null?fmt(g.gage_height_ft,2):'—'}</b> ft</span></div><p>${esc(g?.temperature_context?.label||'Temperature not reported')}</p><small>${g?.measured_at?`Measured ${new Date(g.measured_at).toLocaleString()}`:'No measurement returned'}</small><a href="${esc(meta.sourceUrl)}" target="_blank" rel="noopener">Open USGS station</a></article>`;
+}
+function updateGaugeEvidence(){
+  const rows=state.rawGauges.map(g=>window.ManisteeGaugeEvidence(g));
+  const signature=JSON.stringify(rows);
+  if(signature===state.gaugeSignature)return;
+  state.gaugeSignature=signature;
+  state.gauges=new Map(rows.map(g=>[g.id,g]));
+  const cards=$('#gauge-cards');
+  if(cards)cards.innerHTML=DATA.gauges.map(meta=>gaugeCard(meta,state.gauges.get(meta.id))).join('');
+  for(const meta of DATA.gauges.filter(g=>!g.historic)){
+    const g=state.gauges.get(meta.id),fill=g?.temperature_context?.key==='thermal-stress'?'#b32727':g?.fresh?colors.gauge:'#777';
+    let marker=state.gaugeMarkers.get(meta.id);
+    if(!marker){
+      marker=L.circleMarker([meta.lat,meta.lon],{radius:8,color:'#fff',weight:2,fillColor:fill,fillOpacity:.95})
+        .bindPopup(()=>gaugePopupHtml(meta,state.gauges.get(meta.id)),{className:'manistee-rich-popup',minWidth:285,maxWidth:360,maxHeight:520,autoPanPadding:[18,18]}).addTo(state.layers.gauges);
+      state.gaugeMarkers.set(meta.id,marker);
+    }else{
+      marker.setStyle({fillColor:fill});
+      if(marker.isPopupOpen())marker.setPopupContent(gaugePopupHtml(meta,g));
+    }
+  }
+  const river=state.riverPopup;
+  if(river?.popup.isOpen())river.popup.setContent(riverPopupHtml(river.id,river.name,river.latlng)).update();
+  document.dispatchEvent(new CustomEvent('manistee:gauge-evidence-changed'));
 }
 async function loadConditions(){
   const cards=$('#gauge-cards');cards.innerHTML='<p class="loading">Loading current USGS readings…</p>';
   try{
     const payload=await getConditionsPayload();
-    cards.innerHTML=DATA.gauges.map(meta=>gaugeCard(meta,state.gauges.get(meta.id))).join('');
-    state.layers.gauges.clearLayers();
-    for(const meta of DATA.gauges.filter(g=>!g.historic)){
-      const g=state.gauges.get(meta.id),fill=g?.temperature_context?.key==='thermal-stress'?'#b32727':g?.fresh?colors.gauge:'#777';
-      L.circleMarker([meta.lat,meta.lon],{radius:8,color:'#fff',weight:2,fillColor:fill,fillOpacity:.95}).bindPopup(()=>gaugePopupHtml(meta,g),{className:'manistee-rich-popup',minWidth:285,maxWidth:360,maxHeight:520,autoPanPadding:[18,18]}).addTo(state.layers.gauges);
-    }
-    $('#conditions-source').textContent=`Updated ${new Date(payload.fetched_at).toLocaleString()} · USGS provisional data`;
+    updateGaugeEvidence();
+    setInterval(updateGaugeEvidence,60000);
+    document.addEventListener('visibilitychange',()=>{if(!document.hidden)updateGaugeEvidence();});
+    window.addEventListener('focus',updateGaugeEvidence);window.addEventListener('pageshow',updateGaugeEvidence);
+    $('#conditions-source').textContent=`Source fetched ${new Date(payload.fetched_at).toLocaleString()} · individual USGS measurements expire after 3 hours`;
   }catch(e){cards.innerHTML='<p class="loss">Live USGS readings are unavailable right now. Static access, hydrography and source links remain usable.</p>';}
 }
 

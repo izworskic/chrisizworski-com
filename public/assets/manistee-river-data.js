@@ -129,13 +129,32 @@ const MANISTEE_FIELD_DATA = {
 };
 
 // One canonical source for the browser and read-only server contract.
-if(typeof window!=='undefined')window.MANISTEE_FIELD_DATA=MANISTEE_FIELD_DATA;
+// Retain each observation's own timestamp. A fresh sibling sensor or
+// response fetch cannot renew an older measurement. Missing provenance fails closed.
+function manisteeGaugeEvidence(g,now=Date.now()){
+  if(!g)return null;
+  const next={...g},accepted=[];
+  for(const field of ['discharge_cfs','water_temp_f','gage_height_ft','turbidity_fnu','dissolved_oxygen_mgl']){
+    const stamp=g.observation_times?.[field],t=Date.parse(stamp||'');
+    if(!Number.isFinite(g[field])||!Number.isFinite(t)||t>now||now-t>180*60000)next[field]=null;
+    else accepted.push(stamp);
+  }
+  if(next.water_temp_f===null){next.water_temp_c=null;next.temperature_context={key:'unknown',label:'Temperature not reported or expired'};}
+  if(next.discharge_cfs===null)next.flow_context={key:'unknown',label:'Current flow unavailable; seasonal comparison withheld',percent_of_median:null};
+  next.measured_at=accepted.sort((a,b)=>Date.parse(a)-Date.parse(b))[0]||null;
+  next.fresh=accepted.length>0;
+  return next;
+}
+if(typeof window!=='undefined'){
+  window.MANISTEE_FIELD_DATA=MANISTEE_FIELD_DATA;
+  window.ManisteeGaugeEvidence=manisteeGaugeEvidence;
+}
 if(typeof module!=='undefined'&&module.exports)module.exports=MANISTEE_FIELD_DATA;
 
 // Optional decision layers are additive. The core source-backed map, access list,
 // live gauges and NHD planner remain usable if any enhancement fails to load.
 if(typeof document!=='undefined'){
-  for(const src of ['/assets/manistee-ausable-ui.js','/assets/manistee-river-personas.js','/assets/manistee-river-live-depth.js','/assets/manistee-map-flow.js']){
+  for(const src of ['/assets/manistee-ausable-ui.js','/assets/manistee-river-personas.js','/assets/manistee-river-live-depth.js?v=20261129-observations1','/assets/manistee-map-flow.js']){
     const script=document.createElement('script');
     script.src=src;
     script.async=true;
