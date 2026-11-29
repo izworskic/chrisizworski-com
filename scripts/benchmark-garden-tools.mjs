@@ -212,6 +212,30 @@ const tools = [
       return mono && !/<h2|<p>Starting seeds/.test(head) && !/>, </.test(p.$('tableArea').textContent);
     }
   }),
+  shared('companion-planting-zone-6a', {
+    card: 'cpCard', refineFirst: 'cpPick', chart: 'cpWeb', share: 'cpShare', shareOut: 'cpShareOut', takeaway: null, action: /\b(Keep|Add|Give|grow)\b/,
+    sources: /canr\.msu\.edu/,
+    answer: p => card(p, 'cpBadge', 'cpTitle', 'cpWhy'),
+    personalize: p => p.choose('cpPlant', 'cucumber'),
+    refine: p => { const c = p.$('cp-corn'); c.checked = true; c.dispatch('change'); },
+    samples: load => ['tomato', 'onion', 'brassica', 'strawberry', 'tomato,corn', 'corn,bean,squash', 'tomato,pepper', 'fennel', 'cucumber,dill,radish', 'onion,bean,carrot']
+      .map(b => { const p = load({ search: '?bed=' + b }); return p.text('cpTitle') + ' ' + p.text('cpWhy'); }),
+    correctName: 'Every pairing is one the guide states: symmetric, fennel kept alone, rated pairs only from its evidence sections, tomato row matches its table',
+    correct: load => {
+      const p = load(), C = p.ctx.CompanionBed, ids = C.PLANTS.map(x => x.id);
+      const rated = new Set(['tomato|basil', 'tomato|marigold', 'corn|bean', 'bean|squash', 'corn|squash', 'brassica|nasturtium', 'cucumber|dill', 'bean|carrot',
+        'tomato|borage', 'pepper|borage', 'squash|borage', 'squash|radish', 'tomato|corn', 'onion|bean', 'onion|pea', 'tomato|brassica'].map(k => C.key(...k.split('|'))));
+      let ok = Object.values(C.REL).every(r => ids.includes(r.a) && ids.includes(r.b) && (!r.evidence || rated.has(C.key(r.a, r.b)) || r.a === 'fennel' || r.b === 'fennel'));
+      for (const a of ids) for (const b of ids) if (a !== b) { const x = C.relation(a, b), y = C.relation(b, a); if (!!x !== !!y || (x && x.kind !== y.kind)) ok = false; }
+      ok = ok && ids.filter(i => i !== 'fennel').every(i => C.relation(i, 'fennel').kind === 'avoid');
+      const t = C.check(['tomato'], {}); const friends = t.friends.map(f => f.id), foes = t.foes.map(f => f.b);
+      ok = ok && ['basil', 'marigold', 'borage', 'carrot', 'parsley'].every(i => friends.includes(i)) && ['fennel', 'corn', 'brassica'].every(i => foes.includes(i));
+      ok = ok && /earworm/.test(C.relation('tomato', 'corn').why) && !/Tomatoes \(vine borer\)/.test(p.html);
+      ok = ok && C.relation('tomato', 'brassica', false).kind === 'avoid' && C.relation('tomato', 'brassica', true).kind === 'caution';
+      const mixed = C.check(['tomato', 'corn', 'basil'], {}); ok = ok && !mixed.add.some(a => a.id === 'corn' || a.id === 'tomato') && mixed.add.every(a => C.PLANTS.find(x => x.id === a.id).group === 'helper');
+      return ok;
+    }
+  }),
   shared('heirloom-variety-matchmaker', {
     card: 'mmCard', refineFirst: 'mmForm', chart: 'mmChart', share: 'mmShare', shareOut: 'mmShareOut', takeaway: null, action: /\b(tomato|kale|bean|lettuce|carrot|pepper|cucumber|melon|pumpkin|cherry)\b/i,
     sources: /seedsavers\.org/,

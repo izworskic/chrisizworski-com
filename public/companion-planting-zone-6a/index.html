@@ -29,7 +29,7 @@
         ]
       },
       "datePublished": "2026-03-11",
-      "dateModified": "2026-11-13",
+      "dateModified": "2026-11-29",
       "about": {
         "@type": "Thing",
         "name": "Companion Planting"
@@ -211,6 +211,48 @@ tr:last-child td{border-bottom:none}
 <meta name="twitter:image:alt" content="Chris Izworski gardening and Freighter View Farms preview image">
 <meta name="thumbnail" content="https://chrisizworski.com/assets/search/chris-izworski-gardening.jpg">
 <meta itemprop="image" content="https://chrisizworski.com/assets/search/chris-izworski-gardening.jpg">
+<style>
+.cp-tool{margin:8px 0 44px;padding:22px 20px 20px;background:#fff;border:1px solid var(--fvfu-line,#dfe5df);border-top:4px solid var(--fvfu-pine,#2c5f2d);border-radius:10px}
+.cp-tool h2{margin:0 0 4px;font-size:1.45rem}
+.cp-sub{margin:0 0 14px;color:var(--fvfu-muted,#5b6660);font-size:.95rem}
+.cp-card{padding:14px 16px;border-radius:8px;background:var(--fvfu-mist,#eef3ee);border-left:5px solid var(--fvfu-pine,#2c5f2d)}
+.cp-card[data-state="conflict"]{background:#fbefe9;border-left-color:#b4492a}
+.cp-badge{display:inline-block;font:700 .72rem/1 system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#fff;background:var(--fvfu-pine,#2c5f2d);padding:5px 8px;border-radius:4px}
+.cp-card[data-state="conflict"] .cp-badge{background:#9c3a1f}
+.cp-title{margin:8px 0 4px;font-family:var(--fvfu-display,Georgia,serif);font-size:1.22rem;line-height:1.3;color:var(--fvfu-ink,#1f2a24)}
+.cp-why{margin:0;font-size:.95rem;line-height:1.5}
+.cp-web{display:block;width:100%;max-width:440px;height:auto;margin:14px auto 4px}
+.cp-edge{stroke-width:3;stroke-linecap:round}
+.cp-edge.cp-good{stroke:#3f7f5a}.cp-edge.cp-avoid{stroke:#b4492a}.cp-edge.cp-caution{stroke:#c08a1e}
+.cp-node{fill:#2c5f2d;stroke:#fff;stroke-width:2}.cp-node-bad{fill:#b4492a}.cp-node-friend{fill:#5e9a72}
+.cp-label{font:600 15px/1 system-ui,sans-serif;fill:#1f2a24}.cp-label-small{font-size:13.5px;font-weight:500}
+.cp-key{display:flex;flex-wrap:wrap;gap:6px 16px;justify-content:center;margin:0 0 10px;font-size:.82rem;color:var(--fvfu-muted,#5b6660)}
+.cp-key span::before{content:'';display:inline-block;width:20px;height:0;margin-right:6px;vertical-align:middle;border-top:3px solid #3f7f5a}
+.cp-key .k-avoid::before{border-top:3px dashed #b4492a}.cp-key .k-caution::before{border-top:3px dotted #c08a1e}
+.cp-list{list-style:none;margin:6px 0 16px;padding:0}
+.cp-list li{padding:9px 0 9px 14px;border-bottom:1px solid #edf0ec;border-left:4px solid #3f7f5a;font-size:.93rem;line-height:1.45}
+.cp-list li.cp-avoid{border-left-color:#b4492a}.cp-list li.cp-caution{border-left-color:#c08a1e}.cp-list li.cp-add{border-left-color:#8fb59a}.cp-list li.cp-none{border-left-color:#c9d1cb;color:#5b6660}
+.cp-ev{display:inline-block;font-size:.75rem;color:#4b5a50;background:#f1f4f0;border:1px solid #dde4dd;border-radius:10px;padding:1px 8px;white-space:nowrap}
+.cp-pick{border:0;margin:0;padding:0}
+.cp-pick legend{font-weight:700;margin-bottom:6px}
+.cp-group{margin:6px 0 2px;font-size:.8rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--fvfu-muted,#5b6660)}
+.cp-chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}
+.cp-chip{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:4px 12px 4px 8px;border:1px solid #cdd6ce;border-radius:20px;background:#fafbf9;font-size:.9rem;cursor:pointer}
+.cp-chip input{width:18px;height:18px;margin:0;accent-color:#2c5f2d}
+.cp-chip:has(input:checked){background:#e3eee5;border-color:#2c5f2d;font-weight:600}
+.cp-chip:focus-within{outline:3px solid #9cc3a8;outline-offset:2px}
+.cp-room{display:flex;align-items:center;gap:8px;margin:10px 0 4px;font-size:.93rem}
+.cp-room input{width:18px;height:18px}
+.cp-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.cp-actions button{min-height:44px;padding:0 16px;border-radius:6px;border:1px solid #2c5f2d;background:#2c5f2d;color:#fff;font:600 .9rem system-ui,sans-serif;cursor:pointer}
+.cp-actions button.cp-quiet{background:#fff;color:#2c5f2d}
+.cp-share-out{width:100%;margin-top:8px;padding:8px;font-size:.85rem}
+.cp-trust{margin:14px 0 0;font-size:.82rem;color:var(--fvfu-muted,#5b6660);line-height:1.5}
+.visually-hidden{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media(max-width:640px){.wrap table{display:block;max-width:100%;overflow-x:auto}}
+@media(max-width:520px){.cp-tool{padding:18px 14px 16px;margin-left:-4px;margin-right:-4px}.cp-title{font-size:1.12rem}}
+@media print{.site-header,.site-nav,.cp-pick,.cp-actions,.cp-share-out,.cp-room{display:none!important}.cp-tool{border:0;padding:0}}
+</style>
 <link rel="stylesheet" href="/assets/garden-tools/fvf-universe.css?v=20261113c">
 </head>
 <body class="fvfu">
@@ -233,7 +275,38 @@ tr:last-child td{border-bottom:none}
 
 <div class="label">Michigan Gardening Guide</div>
 <h1>Companion Planting Zone 6a</h1>
-<div class="byline">By <a href="https://chrisizworski.com">Chris Izworski</a>, Freighter View Farms, Bay City, Michigan, Zone 6a, Updated April 2026</div>
+<div class="byline">By <a href="https://chrisizworski.com">Chris Izworski</a>, Freighter View Farms, Bay City, Michigan, Zone 6a, Updated November 2026</div>
+
+<section class="cp-tool" id="bed-check" aria-labelledby="cp-heading">
+ <h2 id="cp-heading">What can grow together in this bed?</h2>
+ <p class="cp-sub">Pick one plant to see what to plant with it and what not to plant next to it, or pick everything going into a bed to check it. Every pairing comes from this guide.</p>
+ <div class="cp-card" id="cpCard" data-state="single">
+  <span class="cp-badge" id="cpBadge">Companions</span>
+  <p class="cp-title" id="cpTitle">Tomatoes: grow with French marigolds, borage, basil, parsley and carrots.</p>
+  <p class="cp-why" id="cpWhy">Keep tomatoes away from corn, fennel and the cabbage family. The full chart is in the quick reference at the bottom of this guide.</p>
+ </div>
+ <p id="cpStatus" role="status" aria-live="polite" class="visually-hidden"></p>
+ <svg class="cp-web" id="cpWeb" viewBox="0 0 440 300" role="img" aria-labelledby="cpWebDesc"></svg>
+ <p id="cpWebDesc" class="visually-hidden">Companion map</p>
+ <div class="cp-key" aria-hidden="true"><span>Good together</span><span class="k-avoid">Keep apart</span><span class="k-caution">Only with room</span></div>
+ <ul class="cp-list" id="cpList"></ul>
+ <div id="cpControls" hidden>
+  <fieldset class="cp-pick" id="cpPick">
+   <legend>What is going in this bed?</legend>
+   <p class="cp-group">Vegetables and fruit</p><div class="cp-chips" id="cpVeg"></div>
+   <p class="cp-group">Herbs and flowers</p><div class="cp-chips" id="cpHelpers"></div>
+  </fieldset>
+  <label class="cp-room" for="cpRoomy"><input type="checkbox" id="cpRoomy"> Plants will have plenty of room (not a tight square-foot bed)</label>
+  <div class="cp-actions">
+   <button type="button" id="cpShare">Copy link to this bed</button>
+   <button type="button" class="cp-quiet" id="cpPrint">Print this bed</button>
+   <button type="button" class="cp-quiet" id="cpClear">Start over</button>
+  </div>
+  <label class="visually-hidden" for="cpShareOut">Link to this bed</label>
+  <input id="cpShareOut" class="cp-share-out" hidden readonly>
+ </div>
+ <p class="cp-trust">Ratings are this guide&#39;s own: Strong, Good and Moderate come from the evidence sections below; Not rated pairings appear only in the bed plans or the quick reference. Research on garden-scale companion planting is thin, so treat these as odds, not guarantees. Background: <a href="https://www.canr.msu.edu/news/companion_planting_tips_for_families" target="_blank" rel="noopener">MSU Extension</a> and <a href="https://www.umass.edu/agriculture-food-environment/home-lawn-garden/fact-sheets/companion-planting-in-vegetable-garden" target="_blank" rel="noopener">UMass Extension</a>.</p>
+</section>
 
 <p class="lede">Companion planting exists at the intersection of well-documented ecology and deeply stubborn folklore. Some of it has solid research behind it. Some of it is the kind of thing your grandmother knew that turned out to be right for reasons nobody had studied yet. Some of it is simply not true, repeated so many times in gardening books that it has acquired the weight of fact through repetition alone. This guide tries to sort one from the other.</p>
 
@@ -476,7 +549,7 @@ The year I planted borage throughout the garden for the first time, I noticed bu
 <tr><td>Cucumbers</td><td>Dill, borage, radish, marigold, beans</td><td>Sage, strong aromatics</td><td>Pollination, vine borer deterrence</td></tr>
 <tr><td>Squash</td><td>Beans, corn, radish, nasturtium, borage</td><td>Potatoes, brassicas</td><td>Vine borer deterrence, pollination</td></tr>
 <tr><td>Beans</td><td>Corn, carrot, squash, celery, beet</td><td>Onion, garlic, fennel</td><td>Nitrogen fixation</td></tr>
-<tr><td>Corn</td><td>Beans, squash, sunflower</td><td>Tomatoes (vine borer), fennel</td><td>Trellis for beans</td></tr>
+<tr><td>Corn</td><td>Beans, squash, sunflower</td><td>Tomatoes (corn earworm), fennel</td><td>Trellis for beans</td></tr>
 <tr><td>Brassicas</td><td>Nasturtium, dill, celery, marigold</td><td>Tomatoes, strawberry, fennel</td><td>Trap crop, beneficial insects</td></tr>
 <tr><td>Carrots</td><td>Tomatoes, beans, chives, leek</td><td>Dill (inhibits germination)</td><td>Soil loosening, space efficiency</td></tr>
 <tr><td>Marigolds</td><td>Everything in the vegetable garden</td><td>None notable</td><td>Nematodes, aphid trap crop, beneficials</td></tr>
@@ -486,7 +559,7 @@ The year I planted borage throughout the garden for the first time, I noticed bu
 </table>
 
 <div class="src">
-Sources: Michigan State University Extension: Integrated Pest Management; Freighter View Farms field observations, Bay City MI (2019 to 2025); University of California Cooperative Extension: Companion Planting Research; Flint, M.L., Integrated Pest Management for Home Gardeners; Walliser, J., Attracting Beneficial Bugs to Your Garden. Zone 6a planting timing at <a href="https://chrisizworski.com/zone-6a-planting-calendar/">Zone 6a Planting Calendar</a>.
+Sources: <a href="https://www.canr.msu.edu/news/companion_planting_tips_for_families" target="_blank" rel="noopener">Michigan State University Extension</a>: Integrated Pest Management; Freighter View Farms field observations, Bay City MI (2019 to 2025); University of California Cooperative Extension: Companion Planting Research; Flint, M.L., Integrated Pest Management for Home Gardeners; Walliser, J., Attracting Beneficial Bugs to Your Garden. Zone 6a planting timing at <a href="https://chrisizworski.com/zone-6a-planting-calendar/">Zone 6a Planting Calendar</a>.
 </div>
 
 <div class="nav-cluster">
@@ -502,5 +575,8 @@ Sources: Michigan State University Extension: Integrated Pest Management; Freigh
 <div style="text-align:center;padding:32px 20px 0;font-size:13px;">
   <a href="/michigan-gardening/" style="color:#2c5f2d;text-decoration:none;">&#8592; Back to Michigan Gardening</a>
 </div>
+<script src="/assets/garden-tools/garden-kit.js"></script>
+<script src="/assets/garden-tools/companion-bed-check.js?v=20261129"></script>
+<script>(function(){var b=document.getElementById('cpPrint');if(b)b.addEventListener('click',function(){window.print()});})();</script>
 </body>
 </html>
