@@ -9,7 +9,7 @@ function strictDate(value){
  if(typeof value!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(value))return null;
  var year=Number(value.slice(0,4)),ms=Date.parse(value+'T00:00:00Z');
  if(year<2000||year>2100||!Number.isFinite(ms)||new Date(ms).toISOString().slice(0,10)!==value)return null;
- return {iso:value,year:year,day:K.fromISO(value),label:K.fmt(K.fromISO(value))};
+ return {iso:value,year:year,day:K.fromISO(value),label:value.slice(5)==='02-29'?'Feb 29':K.fmt(K.fromISO(value))};
 }
 function today(now){
  var p=Object.fromEntries(new Intl.DateTimeFormat('en-US',{timeZone:'America/Detroit',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(now||new Date()).map(function(x){return [x.type,x.value]}));
