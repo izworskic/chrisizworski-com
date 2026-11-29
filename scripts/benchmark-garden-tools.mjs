@@ -149,11 +149,33 @@ const tools = [
     personalize: p => p.set('stationSel', 'grayling'),
     refine: p => p.set('plantDate', '2026-05-20'),
     samples: load => dates.flatMap(d => { const p = load({ today: d }); return [p.text('frostTitle') + ' ' + p.text('frostWhy'), p.text('riskTitle') + ' ' + p.text('riskWhy')]; }),
-    correctName: 'Risk matches the published 75/50/25 percent dates and never rises through spring, at every station',
+    correctName: 'Historical frost evidence uses only the three published probabilities, handles dates strictly and omits unsupported fall references',
     correct: load => {
-      const p = load(); const F = p.ctx.MIFrost, K = p.ctx.GardenKit;
-      return F.STATIONS.every(st => { const at = (d, v) => Math.abs(F.risk(st, K.parse(d)) - v) < 0.005; let prev = 1, mono = true; for (let d = K.parse(st.p75) - 30; d < K.parse(st.lx) + 5; d++) { const r = F.risk(st, d); if (r > prev + 1e-9) mono = false; prev = r; } return at(st.p75, .75) && at(st.p50, .5) && at(st.p25, .25) && mono; })
-        && /Jun 20/.test(p.html) && p.$('springTable') && (p.html.match(/<tr data-n=/g) || []).length === 78;
+      const p=load(),F=p.ctx.MIFrost,K=p.ctx.GardenKit,E=p.ctx.MIFrostEvidence;
+      const valid=F.STATIONS.every(st=>{
+        const a=K.parse(st.p75),m=K.parse(st.p50),c=K.parse(st.p25),last=K.parse(st.lx);
+        const matches=[[a,75],[m,50],[c,25]].every(([d,v])=>E.spring(st,d).probability===v);
+        const noInvented=Array.from({length:365},(_,d)=>d).every(d=>{
+          const r=E.spring(st,d);
+          return (r.probability===null||[a,m,c].includes(d)) &&
+            (d<=K.parse('Jul 31')||r.code==='OUT_OF_SEASON') &&
+            (d<=c||r.probability===null);
+        });
+        return matches&&a<m&&m<c&&c<=last&&noInvented&&
+          E.calendar(st).length===(E.fall(st)===null?3:4);
+      });
+      p.set('stationSel','adrian');p.set('plantDate','2026-05-25');
+      const missing=/Not reported/.test(p.text('frostFacts'));
+      p.click('icsBtn');const cal=p.doc.downloads.at(-1)||'';
+      const invalid=['2026-02-29','2026-04-31','2026-00-05','1999-12-31','2101-01-01'].every(d=>E.strictDate(d)===null);
+      const leap=E.strictDate('2028-02-29')?.label==='Feb 29';
+      const rollover=E.today(new Date('2027-01-01T02:00:00Z')).iso==='2026-12-31';
+      const bay=F.station('bay-city');
+      return valid&&missing&&invalid&&leap&&rollover&&
+        E.FALL_PUBLISHED.length===42&&E.exportYear(bay,null,E.strictDate('2026-12-31'))===2027&&
+        E.exportYear(bay,E.strictDate('2028-05-02'),E.strictDate('2026-12-31'))===2028&&
+        (cal.match(/BEGIN:VEVENT/g)||[]).length===3&&!/Approximate first fall frost/.test(cal)&&
+        /Jun 20/.test(p.html)&&p.$('springTable')&&(p.html.match(/<tr data-n=/g)||[]).length===78;
     }
   }),
   shared('when-to-plant-tomatoes-michigan', {
