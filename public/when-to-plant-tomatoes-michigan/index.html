@@ -35,7 +35,7 @@
         "url": "https://chrisizworski.com/"
       },
       "datePublished": "2026-03-11",
-      "dateModified": "2026-11-20",
+      "dateModified": "2026-11-29",
       "about": {
         "@type": "Thing",
         "name": "Tomato Gardening Michigan"
@@ -265,7 +265,7 @@ tr:last-child td{border-bottom:none}
   </div>
   <div class="gk-chart">
     <h3>Your tomato season</h3>
-    <p class="gk-note">Seed starting, hardening off and planting out, worked out from your station's cautious frost date. The shaded band is the frost-free season.</p>
+    <p class="gk-note">Seed starting, hardening off and planting out, worked out from your station's cautious frost date. Where available, the shaded band uses an approximate fall reference, not a guarantee of frost-free conditions.</p>
     <div id="tLegend"></div>
     <svg id="tTimeline" role="group" aria-label="Tomato season timeline"></svg>
   </div>
@@ -455,14 +455,15 @@ Sources: NOAA Climate Normals 1991&ndash;2020; <a href="https://www.canr.msu.edu
 </div>
 <script src="/assets/garden-tools/garden-kit.js"></script>
 <script src="/assets/garden-tools/michigan-frost.js"></script>
+<script src="/assets/garden-tools/michigan-frost-evidence.js?v=20261129"></script>
 <script>
 /* Tomato check: is today the day? Station frost dates set the windows; your soil and forecast
  * readings, when you have them, decide the last step. Browser only; nothing is stored. */
 (function(){
   'use strict';
-  var K=window.GardenKit,F=window.MIFrost,h=K.h,el=function(id){return document.getElementById(id)};
+  var K=window.GardenKit,F=window.MIFrost,E=window.MIFrostEvidence,h=K.h,el=function(id){return document.getElementById(id)};
   var sel=el('tStation'),dateIn=el('tDate'),soilIn=el('tSoil'),lowIn=el('tLow');
-  var state={st:'bay-city',date:null};
+  var state={st:'bay-city',date:null,invalidDate:false};
   sel.replaceChildren();
   var regions={};F.STATIONS.forEach(function(x){(regions[x.r]=regions[x.r]||[]).push(x)});
   Object.keys(regions).sort().forEach(function(r){sel.append(h('optgroup',{label:r},regions[r].map(function(x){return h('option',{value:x.s},x.n+' ('+x.p50+')')})))});
@@ -470,20 +471,24 @@ Sources: NOAA Climate Normals 1991&ndash;2020; <a href="https://www.canr.msu.edu
 
   // Tomato windows from the cautious (25 percent) date: the calendar's tomato offsets, 7 to 21 days after it.
   function plan(st){
-    var a=F.anchors(st,'cautious'),tom=F.crop('Tomatoes'),out=a.spring+tom.t[0],end=a.spring+tom.t[1];
-    return {a:a,seed:[a.spring+tom.i[0],a.spring+tom.i[1]],harden:[out-10,out-1],out:[out,end],late:end+21,lastPlant:a.fall-75};
+    var a=F.anchors(st,'cautious'),tom=F.crop('Tomatoes'),out=a.spring+tom.t[0],end=a.spring+tom.t[1];a.fall=E.fall(st);
+    return {a:a,seed:[a.spring+tom.i[0],a.spring+tom.i[1]],harden:[out-10,out-1],out:[out,end],late:end+21,lastPlant:a.fall===null?null:a.fall-75};
   }
   function seasonYear(P){return state.date!==null&&dateIn.value?Number(dateIn.value.slice(0,4)):new Date().getFullYear()+(K.today()>P.out[1]?1:0)}
-  function num(x){var v=x.value===''?NaN:Number(x.value);return isFinite(v)?v:null}
+  function num(x,min,max){var v=x.value===''?NaN:Number(x.value);return Number.isFinite(v)&&v>=min&&v<=max?v:null}
+  function setDate(raw){var parsed=E.strictDate(raw);state.date=parsed?parsed.day:null;state.invalidDate=!!raw&&!parsed;dateIn.value=parsed?parsed.iso:'';}
+  function riskText(st,d){var p=E.spring(st,d);if(p.probability!==null)return p.probability+'% historical spring freeze probability at the published date';if(p.range)return p.range.join(' to ')+'% historical risk range between published anchors';if(p.code==='OUT_OF_SEASON')return 'spring freeze statistics do not describe this season';return 'after the published 25% date; exact risk not reported. Latest recorded spring freeze: '+st.lx+'. This does not establish zero risk';}
   function inDays(n){return n===0?'today':n===1?'tomorrow':'in '+n+' days'}
 
   function render(){
     var st=F.station(state.st)||F.station('bay-city'),P=plan(st),d=state.date===null?K.today():state.date,t=state.date===null?'Today':K.fmt(d);
-    var soil=num(soilIn),low=num(lowIn),badge,title,why,cls='gk-answer',steps=[];
-    var risk=F.risk(st,d);
-    el('tSeason').textContent='Planning for '+seasonYear(P)+' using typical local frost dates. Not a live forecast.';
+    var soil=num(soilIn,20,100),low=num(lowIn,-20,90),badge,title,why,cls='gk-answer',steps=[];
+    var badReading=(soilIn.value!==''&&soil===null)||(lowIn.value!==''&&low===null);
+    var risk=riskText(st,d);
+    el('tSeason').textContent='Planning for '+seasonYear(P)+' using historical spring dates and approximate fall references, where available. Not a live forecast.';
     var go='Plant out '+K.range(P.out[0],P.out[1])+' near '+st.n+'.';
-    if(d<P.seed[0]-1&&d>P.lastPlant+30||d<P.seed[0]){
+    if(state.invalidDate||badReading){badge='Check your inputs';cls='gk-answer wait';title='Check the date and temperature readings before planting.';why=state.invalidDate?'The supplied date is invalid. Choose a valid calendar date or clear the field.':'Enter soil between 20 and 100°F and overnight low between -20 and 90°F, or leave a reading blank. No planting approval from invalid readings.';}
+    else if(d<P.seed[0]){
       badge='Plan ahead';cls='gk-answer info';title=st.n+': start tomato seeds indoors '+K.range(P.seed[0],P.seed[1])+'.';
       why='That gives them six to eight weeks under lights before they go out '+K.range(P.out[0],P.out[1])+'. '+(d<P.seed[0]?'Seed starting opens '+inDays(P.seed[0]-d)+'.':'');
     }else if(d<=P.seed[1]){
@@ -496,12 +501,13 @@ Sources: NOAA Climate Normals 1991&ndash;2020; <a href="https://www.canr.msu.edu
       // In the window: the readings decide.
       if(low!==null&&low<=32){badge='Wait';cls='gk-answer no';title=t+': wait. The forecast has a frost.';why='A '+low+'°F night kills tomato leaves. Plant after it passes, and keep frost cloth ready.'}
       else if(soil!==null&&soil<60){badge='Wait for warmer soil';cls='gk-answer wait';title=t+': wait for the soil to warm.';why=soil+'°F at 4 inches is too cold. Tomatoes sit and sulk below 60°F, and a week of patience beats a month of sulking. Black plastic or a warm, sunny week will get it there.'}
-      else if(low!==null&&low<50){badge='Getting close';cls='gk-answer wait';title=t+': close, but nights are still cool.';why='Nights near '+low+'°F slow tomatoes down. Plant now only under row cover or wall-o-water, or wait for nights above 50°F.'}
+      else if(low!==null&&low<=50){badge='Getting close';cls='gk-answer wait';title=t+': close, but nights are still cool.';why='Nights near '+low+'°F slow tomatoes down. Plant now only under row cover or wall-o-water, or wait for nights above 50°F.'}
       else if(soil!==null&&low!==null){badge='Plant today';title=t+': go ahead and plant your tomatoes.';why='Soil at '+soil+'°F and nights above 50°F. This is the day the whole spring was waiting for.'}
       else{badge='In the window';title=t+': it is tomato planting time near '+st.n+'.';why='Plant once the soil reads 60°F at 4 inches and nights stay above 50°F. Add your readings below and this will say go or wait.'}
-      steps.push('Frost risk after '+K.fmt(d)+': '+(risk<=0?'none in the record':F.odds(risk))+'.');
-    }else if(d<=P.lastPlant&&d<P.a.fall-30){
-      badge='Late, but there is time';cls='gk-answer info';var left=P.a.fall-d;title=t+': still time for tomatoes, if you choose fast ones.';why='The first fall frost here usually comes around '+st.ff+', '+K.days(left)+' away. Pick a variety that ripens in under '+Math.max(45,left-10)+' days from transplant, and buy sturdy starts rather than seed.';
+      steps.push('Historical frost context: '+risk+'.');
+    }else if(P.a.fall===null){badge='Fall reference not reported';cls='gk-answer info';title=st.n+': no local fall reference is documented.';why='Check your local fall freeze record and variety maturity before planting late. The spring windows are still shown below.';}
+    else if(d<=P.lastPlant&&d<P.a.fall-30){
+      badge='Late, but there is time';cls='gk-answer info';var left=P.a.fall-d;title=t+': still time for tomatoes, if you choose fast ones.';why='The first fall frost here is approximately '+st.ff+', '+K.days(left)+' away. Pick a variety that ripens in under '+Math.max(45,left-10)+' days from transplant, and buy sturdy starts rather than seed.';
     }else{
       var before=d<P.a.fall&&d>P.out[0];badge=before?'Too late to plant':'Next season';cls='gk-answer info';
       if(!before&&state.date===null&&d>=P.a.fall){
@@ -516,19 +522,19 @@ Sources: NOAA Climate Normals 1991&ndash;2020; <a href="https://www.canr.msu.edu
     el('tCard').className=cls;el('tBadge').textContent=badge;el('tTitle').textContent=title;el('tWhy').textContent=why;
     el('tSteps').replaceChildren.apply(el('tSteps'),steps.map(function(x){var i=x.indexOf(': ');return h('li',null,h('b',null,x.slice(0,i)),x.slice(i+2))}));
     el('tLive').textContent=badge+'. '+title;
-    K.timeline(el('tTimeline'),[{id:'seed',label:'Start seeds',bars:[{kind:'indoor',from:P.seed[0],to:P.seed[1]}]},{id:'harden',label:'Harden off',bars:[{kind:'harden',from:P.harden[0],to:P.harden[1]}]},{id:'out',label:'Plant out',bars:[{kind:'transplant',from:P.out[0],to:P.out[1]}]}],{spring:P.a.median,fall:P.a.fall,today:d,from:K.parse('Feb 15'),to:Math.min(364,P.a.fall+20)});
+    K.timeline(el('tTimeline'),[{id:'seed',label:'Start seeds',bars:[{kind:'indoor',from:P.seed[0],to:P.seed[1]}]},{id:'harden',label:'Harden off',bars:[{kind:'harden',from:P.harden[0],to:P.harden[1]}]},{id:'out',label:'Plant out',bars:[{kind:'transplant',from:P.out[0],to:P.out[1]}]}],{spring:P.a.median,fall:P.a.fall===null?undefined:P.a.fall,today:d,from:K.parse('Feb 15'),to:P.a.fall===null?364:Math.min(364,P.a.fall+20)});
     el('tCal').href='/zone-6a-planting-calendar/?city='+st.s+'&mode=cautious&crop=tomatoes';
     if(window.history&&history.replaceState)history.replaceState(null,'',query()+location.hash);
   }
   function query(){var q=new URLSearchParams();q.set('station',state.st);if(state.date!==null)q.set('date',dateIn.value);if(soilIn.value!=='')q.set('soil',soilIn.value);if(lowIn.value!=='')q.set('low',lowIn.value);return '?'+q.toString()}
   sel.addEventListener('change',function(){state.st=sel.value;render()});
-  dateIn.addEventListener('change',function(){state.date=K.fromISO(dateIn.value);render()});
+  dateIn.addEventListener('change',function(){setDate(dateIn.value);render()});
   [soilIn,lowIn].forEach(function(x){x.addEventListener('input',render)});
   el('tShare').addEventListener('click',function(){K.copyLink(location.origin+location.pathname+query()+'#tomato-check',el('tShare'),el('tShareOut'))});
   el('tIcs').addEventListener('click',function(){var st=F.station(state.st),P=plan(st),year=seasonYear(P);K.ics([{from:P.seed[0],to:P.seed[1],title:'Start tomato seeds indoors',note:'Six to eight weeks before planting out near '+st.n+'.'},{from:P.harden[0],to:P.harden[1],title:'Harden off tomatoes',note:'A little more sun and wind each day.'},{from:P.out[0],to:P.out[1],title:'Plant tomatoes out',note:'Once soil reads 60F at 4 inches and nights stay above 50F.'}],'tomato-dates-'+st.s+'-'+year+'.ics',year)});
   var q=new URLSearchParams(location.search);
   if(F.station(q.get('station')))state.st=q.get('station');
-  if(K.fromISO(q.get('date'))!==null){state.date=K.fromISO(q.get('date'));dateIn.value=q.get('date')}
+  if(q.has('date'))setDate(q.get('date'));
   if(/^-?\d{1,3}$/.test(q.get('soil')||''))soilIn.value=q.get('soil');
   if(/^-?\d{1,3}$/.test(q.get('low')||''))lowIn.value=q.get('low');
   sel.value=state.st;render();
