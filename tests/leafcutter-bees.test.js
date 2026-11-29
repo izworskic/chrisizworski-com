@@ -4,6 +4,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
+const Evidence = require('../public/assets/garden-tools/leafcutter-evidence.js');
 
 const html = fs.readFileSync(path.join(__dirname, '..', 'public/leafcutter-bees/index.html'), 'utf8');
 const script = html.match(/<script>([\s\S]*?)<\/script>/)?.[1];
@@ -44,9 +45,15 @@ function planner(options={}) {
     getElementById: element,
     querySelectorAll(q) { return q === '[data-path]' ? paths : q === '[data-season]' ? seasons : q === '[data-journey-phase]' ? journeys : []; },
     createElement(tag) { return { textContent: '', tag, appendChild() {}, className: '', attrs: {} }; },
-    createTextNode(t) { return {textContent:t}; }
+    createTextNode(t) { return {textContent:t}; },
+    addEventListener() {}
   };
-  vm.runInNewContext(script, { document, Date: options.Date || Date, fetch: options.fetch });
+  const DateClass=options.Date||Date;
+  const window={addEventListener(){},LeafcutterEvidence:{
+    seasonValid:(data,zip,city)=>Evidence.seasonValid(data,zip,city,new DateClass()),
+    weatherValid:(data,zip,city)=>Evidence.weatherValid(data,zip,city,new DateClass())
+  }};
+  vm.runInNewContext(script, { document, window, setInterval(){}, Date: DateClass, fetch: options.fetch });
   function set(k, v) { nodes[k].value = v; const event=nodes[k].handlers.change||nodes[k].handlers.input; if(event)event(); else throw new Error('No handler for '+k); }
   return { nodes, paths, seasons, journeys, set,
     title: () => nodes['result-title'].textContent,
@@ -184,10 +191,11 @@ test('forecasts never override flowers, nest, stage or fail-closed behavior', as
     scope:'forecast-planning-only',provider:'National Weather Service',forecastOnly:true,
     issuedAt:'2026-07-14T12:00:00Z',checkedAt:'2026-07-14T14:00:00Z',
     sourceUrl:'https://api.weather.gov/gridpoints/DTX/99,99/forecast/hourly',
-    site:{id:'bay-city',kind:'named-city',name:'Bay City'},status:'WARM_STRETCH',fresh:true,
+    site:{id:'bay-city',kind:'named-city',name:'Bay City',zip:null,latitude:43.6,longitude:-83.9},status:'WARM_STRETCH',fresh:true,timeZone:'America/Detroit',
     firstWarmStretch:{startDate:'2026-07-15',endDate:'2026-07-16'},
-    daily:[{date:'2026-07-15',highF:78,precipPeakPct:20,signal:'WARM_DAY'},
-           {date:'2026-07-16',highF:79,precipPeakPct:20,signal:'WARM_DAY'}]
+    daily:[{date:'2026-07-15',highF:78,lowDayF:65,daylightHours:8,coverage:'sufficient',precipPeakPct:20,signal:'WARM_DAY'},
+           {date:'2026-07-16',highF:79,lowDayF:66,daylightHours:8,coverage:'sufficient',precipPeakPct:20,signal:'WARM_DAY'}],
+    heat:{status:'INSUFFICIENT',baseF:50,unit:'F-degree-days',scope:'forecast-only-garden-warmth-index',daily:[],completeDays:0,totalDegreeDaysF:null,warmDaytimeHours:null}
   };
   const fetch=async url=>{
     if (url.includes('mode=locations')) return {ok:true,json:async()=>({locations:[{id:'bay-city',name:'Bay City',region:'Central Lower'}]})};
@@ -218,13 +226,13 @@ test('ZIP lookup is dominant over city and invalidates stale city forecast on ch
  const weather={
    scope:'forecast-planning-only',provider:'National Weather Service',forecastOnly:true,
    issuedAt:'2026-07-14T12:00:00Z',checkedAt:'2026-07-14T14:00:00Z',
-   sourceUrl:'https://api.weather.gov/gridpoints/DTX/77,88/forecast/hourly',fresh:true,status:'WARM_STRETCH',
-   firstWarmStretch:{startDate:'2026-07-15',endDate:'2026-07-16'},daily:[{date:'2026-07-15',highF:78,signal:'WARM_DAY',precipPeakPct:10}]};
+   sourceUrl:'https://api.weather.gov/gridpoints/DTX/77,88/forecast/hourly',fresh:true,status:'WARM_STRETCH',timeZone:'America/Detroit',
+   firstWarmStretch:{startDate:'2026-07-15',endDate:'2026-07-16'},daily:[{date:'2026-07-15',highF:78,lowDayF:65,daylightHours:8,coverage:'sufficient',signal:'WARM_DAY',precipPeakPct:10},{date:'2026-07-16',highF:79,lowDayF:66,daylightHours:8,coverage:'sufficient',signal:'WARM_DAY',precipPeakPct:10}],heat:{status:'INSUFFICIENT',baseF:50,unit:'F-degree-days',scope:'forecast-only-garden-warmth-index',daily:[],completeDays:0,totalDegreeDaysF:null,warmDaytimeHours:null}};
  const fetch=async url=>{
   requests.push(String(url));
   if(url.includes('mode=locations'))return{ok:true,json:async()=>({locations:[{id:'bay-city',name:'Bay City',region:'Central Lower'}]})};
   if(url.includes('zip=48706'))return{ok:true,json:async()=>({...weather,site:{id:'zip:48706',kind:'zcta-interior-point',zip:'48706',name:'ZIP 48706 area',latitude:43.62,longitude:-83.92}})};
-  return{ok:true,json:async()=>({...weather,site:{id:'bay-city',kind:'named-city',name:'Bay City'}})};
+  return{ok:true,json:async()=>({...weather,site:{id:'bay-city',kind:'named-city',name:'Bay City',zip:null,latitude:43.6,longitude:-83.9}})};
  };
  const p=planner({Date:SummerDate,fetch});
  p.set('month','6');p.set('nest','empty');p.set('flowers','yes');p.paths[1].handlers.click();
