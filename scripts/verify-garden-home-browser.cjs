@@ -49,18 +49,22 @@ const assert=require('node:assert/strict');
    await page.locator('#welcomeImage').evaluate(img=>img.decode());
    assert.ok(await page.locator('#welcomeImage').evaluate(img=>img.naturalWidth>0),'seasonal photo must load');
    await page.locator('.garden-welcome').screenshot({path:`artifacts/garden-home-browser/welcome-${width}.png`,animations:'disabled'});
-   // Read the computed colors: shared site link styles must not override guide button text.
-   const guideButtons=page.locator('a.card-link');
-   assert.ok(await guideButtons.count()>=10,'guide buttons should be present');
+   // Each catalogue guide is one titled link (the repeated button under it was removed);
+   // the title text must stay legible against the card it sits on.
+   const guideLinks=page.locator('.guide-card h3 a');
+   assert.equal(await guideLinks.count(),17,'every catalogue guide keeps its title link');
+   assert.equal(await page.locator('a.card-link').count(),0,'no repeated guide buttons');
    const checkContrast=async()=>{
-    const low=await page.locator('a.card-link').evaluateAll(links=>{
-     function lum(color){const rgb=color.match(/[\d.]+/g).slice(0,3).map(Number).map(v=>{v/=255;return v<=.04045?v/12.92:Math.pow((v+.055)/1.055,2.4)});return .2126*rgb[0]+.7152*rgb[1]+.0722*rgb[2]}
-     return links.map(link=>{const css=getComputedStyle(link),a=lum(css.color),b=lum(css.backgroundColor);return {label:link.textContent.trim(),ratio:(Math.max(a,b)+.05)/(Math.min(a,b)+.05)}}).filter(x=>x.ratio<4.5);
+    const low=await guideLinks.evaluateAll(links=>{
+     function rgb(c){return c.match(/[\d.]+/g).map(Number)}
+     function lum(c){return rgb(c).slice(0,3).map(v=>{v/=255;return v<=.04045?v/12.92:Math.pow((v+.055)/1.055,2.4)}).reduce((a,v,i)=>a+v*[.2126,.7152,.0722][i],0)}
+     function bg(el){for(;el;el=el.parentElement){const c=getComputedStyle(el).backgroundColor,v=rgb(c);if(v.length<4||v[3]>0)return c}return 'rgb(255,255,255)'}
+     return links.map(link=>{const a=lum(getComputedStyle(link).color),b=lum(bg(link));return {label:link.textContent.trim(),ratio:(Math.max(a,b)+.05)/(Math.min(a,b)+.05)}}).filter(x=>x.ratio<4.5);
     });
-    assert.deepEqual(low,[],'guide button text must have at least 4.5:1 contrast');
+    assert.deepEqual(low,[],'guide title links must have at least 4.5:1 contrast');
    };
-   await checkContrast();await guideButtons.first().hover();await checkContrast();
-   await guideButtons.first().focus();await checkContrast();
+   await checkContrast();await guideLinks.first().hover();await checkContrast();
+   await guideLinks.first().focus();await checkContrast();
    assert.equal(await page.locator('#plant-now').getAttribute('open'),null);
    assert.equal(await page.locator('[data-garden-result]').count(),13);
    // The main pest tool must be discoverable near the top of the hub,
@@ -72,7 +76,7 @@ const assert=require('node:assert/strict');
    assert.match(await featuredPest.locator('h3').innerText(),/What.s damaging my plants/i);
    assert.equal(await featuredPest.locator('a[data-garden-result]').getAttribute('href'),'/michigan-garden-pest-watch/');
    assert.equal(await page.locator('.welcome-explore nav a[href="/michigan-garden-pest-watch/"]').count(),1);
-   assert.equal(await page.locator('.guide-card a[href="/michigan-garden-pest-watch/"]').count(),2);
+   assert.equal(await page.locator('.guide-card a[href="/michigan-garden-pest-watch/"]').count(),1);
    const pestAction=featuredPest.locator('a[data-garden-result]');
    assert.ok(await pestAction.isVisible());
    // Contrast gate specifically guards against green-on-green featured links.
@@ -338,7 +342,7 @@ const assert=require('node:assert/strict');
   const upload=payload=>restore.locator('#fj-import').setInputFiles({name:'journal.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(payload))});
   await upload({...validBackup,entries:[{...validBackup.entries[0],plantingId:'missing'}]});
   await restore.waitForFunction(()=>document.querySelector('#fj-status')?.textContent.includes('No records replaced'));
-  assert.match(await restore.locator('#fj-count').innerText(),/0 plantings.*0 observations/);
+  assert.match(await restore.locator('#fj-count').innerText(),/Your private garden notes/);assert.doesNotMatch(await restore.locator('#fj-count').innerText(),/0 plantings/);
   await upload(validBackup);await restore.waitForFunction(()=>document.querySelector('#fj-count')?.textContent.includes('1 planting · 1 observation'));
   assert.match(await restore.locator('#fj-entries').innerText(),/Restored garden observation/);
   await restore.reload({waitUntil:'domcontentloaded'});await restore.locator('a[href="#field-journal"]').first().click();await restore.locator('#fj-record').waitFor({state:'visible'});

@@ -241,12 +241,11 @@ a:hover { text-decoration: underline; }
 .start-here .eyebrow{font:700 .72rem/1.2 var(--hm-body,sans-serif);text-transform:uppercase;letter-spacing:.13em;color:var(--lighter);margin-bottom:6px}
 .start-here h2{font:500 clamp(1.45rem,2.3vw,1.9rem)/1.2 var(--hm-display,'Fraunces',"Playfair Display",Georgia,serif);color:var(--text);margin-bottom:8px}
 .start-here>p{font:400 .95rem/1.6 var(--hm-body,sans-serif);color:var(--muted);max-width:780px}
-.start-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:18px}
+.start-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:18px}
 .start-card{display:flex;flex-direction:column;border:1px solid var(--border);border-top:3px solid var(--green);border-radius:8px;padding:18px 20px;background:var(--hm-paper,#f5f4ed);color:var(--text);transition:transform .16s ease,box-shadow .16s ease,border-color .16s ease}
 .start-card:hover{text-decoration:none;border-color:var(--green);background:#fffefa;transform:translateY(-2px);box-shadow:var(--hm-shadow-hover)}
 .start-card strong{display:block;font:500 1.12rem/1.28 var(--hm-display,'Fraunces',"Playfair Display",Georgia,serif);color:var(--text);margin-bottom:6px}
 .start-card span{display:block;color:var(--hm-ink-soft,#354c47);font:400 .86rem/1.58 var(--hm-body,sans-serif)}
-@media(max-width:1024px){.start-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:680px){.start-grid{grid-template-columns:1fr}}
 
 /* ─── CATEGORY SECTIONS ─── */
@@ -334,20 +333,7 @@ a:hover { text-decoration: underline; }
   flex: 1;
   margin-bottom: 14px;
 }
-.hm-page a.card-link,
-.hm-page a.card-link:visited {
-  font: 700 .78rem/1.2 var(--hm-body, sans-serif);
-  color: #fff;
-  background: var(--green);
-  padding: 7px 13px;
-  border-radius: 5px;
-  display: inline-flex;
-  align-items: center;
-  align-self: flex-start;
-  gap: 5px;
-}
-.card-link:hover { background: var(--green-dark); color: #fff; text-decoration: none; }
-.card-link::after { content: '→'; }
+.card-top h3 a::after { content: ' \2192'; color: var(--green); }
 
 /* ─── HIGHLIGHT CARD ─── */
 .guide-grid.has-hero { grid-template-columns: repeat(3, minmax(0, 1fr)); }
@@ -434,7 +420,15 @@ a:hover { text-decoration: underline; }
   .guide-grid, .guide-grid.has-hero { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 680px) {
-  .guide-grid, .guide-grid.has-hero { grid-template-columns: 1fr; }
+  .guide-grid, .guide-grid.has-hero { grid-template-columns: 1fr; gap: 0; background: var(--hm-surface, #fffefa); border: 1px solid var(--border); border-top: 3px solid var(--green); border-radius: 8px; overflow: hidden; }
+  .guide-card { border: 0; border-top: 1px solid var(--border); border-radius: 0; box-shadow: none; }
+  .guide-card:first-child { border-top: 0; }
+  .guide-card:hover { transform: none; box-shadow: none; }
+  .card-top { padding: 14px 16px 2px; }
+  .card-body { padding: 0 16px 14px; }
+  .card-body p { margin-bottom: 0; }
+  .leafcutter-card-photo img { height: 132px; }
+  .category { margin-top: 32px; }
   .about-intro { grid-template-columns: 1fr; gap: 20px; padding: 22px 20px; }
   .fvf-block { grid-template-columns: 1fr; padding: 24px 20px; }
   .fvf-btn { align-self: flex-start; }
@@ -885,14 +879,9 @@ body.hm-page{--hm-display:"Playfair Display",Georgia,serif;--hm-body:"Instrument
   <section class="start-here" id="gardening-tools-suite" aria-labelledby="garden-start-title">
     <div class="eyebrow">Michigan Gardening &amp; Yard Decision Suite</div>
     <h2 id="garden-start-title">Interactive Gardening, Frost &amp; Seed Tools</h2>
-    <p>Every interactive calculator, frost probability lookup, heirloom seed tool, and yard planner built from Freighter View Farms and Michigan State Climatologist records lives here.</p>
+    <p>Every interactive calculator, frost probability lookup, heirloom seed tool, and yard planner built from Freighter View Farms and Michigan State Climatologist records lives here, grouped below by the question it answers. Two planners sit outside those groups:</p>
     <div class="start-grid">
       <a class="start-card" href="/living-garden/" data-track-tool="living-garden" data-placement="michigan-gardening"><strong>The Living Garden: Plan Your Raised Beds</strong><span>Draw your real bed by the square, follow spring-to-fall crop succession, and keep a private journal of what you actually harvested. Free, no account required.</span></a>
-      <a class="start-card" href="/zone-6a-planting-calendar/"><strong>Zone 6a Planting Calculator</strong><span>Explore seasonal guidance for 47 plants, with frost references from 78 Michigan stations.</span></a>
-      <a class="start-card" href="/michigan-frost-dates/"><strong>Michigan Frost Dates by City</strong><span>Explore spring freeze probabilities at 78 Michigan stations and published typical fall frost dates where available.</span></a>
-      <a class="start-card" href="/michigan-soil-temperature/"><strong>Michigan Soil Temperature Live</strong><span>Check today's 4-inch soil temperature at your nearest station against 40&deg;F cool-crop and 60&deg;F tomato thresholds.</span></a>
-      <a class="start-card" href="/heirloom-variety-matchmaker/"><strong>Heirloom Variety Matchmaker</strong><span>Answer five questions about your sun, space, and season to get three heirloom varieties calibrated to finish before frost.</span></a>
-      <a class="start-card" href="/seed-saving-lab/"><strong>Seed Saving Cross-Pollination Lab</strong><span>Test two crops or your entire garden list across 51 species to see if they cross-pollinate and what isolation distance keeps seed true.</span></a>
       <a class="start-card" href="https://lawn.chrisizworski.com" target="_blank" rel="noopener"><strong>Perfect Lawn Advisor</strong><span>Enter your address for a property-specific lawn care plan built from USDA zone, soil type, grass species, and live weather.</span></a>
     </div>
   </section>
@@ -916,7 +905,6 @@ body.hm-page{--hm-display:"Playfair Display",Georgia,serif;--hm-body:"Instrument
         </div>
         <div class="card-body">
           <p>Seasonal guidance for 47 crops at your choice of 78 Michigan frost stations, with a timeline and a calendar file for available date references.</p>
-          <a class="card-link" href="/zone-6a-planting-calendar/">Open the calendar</a>
         </div>
       </article>
 
@@ -927,7 +915,6 @@ body.hm-page{--hm-display:"Playfair Display",Georgia,serif;--hm-body:"Instrument
         </div>
         <div class="card-body">
           <p>All 78 State Climatologist stations with the 75, 50 and 25 percent last-freeze dates and the latest on record, a frost-risk chart, and a check of any planting day in plain odds.</p>
-          <a class="card-link" href="/michigan-frost-dates/">View frost data</a>
         </div>
       </article>
 
@@ -938,7 +925,6 @@ body.hm-page{--hm-display:"Playfair Display",Georgia,serif;--hm-body:"Instrument
         </div>
         <div class="card-body">
           <p>What a "last freeze date" means and how to read the odds, with Bay City and ten other Michigan stations from the State Climatologist table, and how to look up your own station in NOAA's normals.</p>
-          <a class="card-link" href="/michigan-last-spring-freeze/">See the table</a>
         </div>
       </article>
 
@@ -949,7 +935,6 @@ body.hm-page{--hm-display:"Playfair Display",Georgia,serif;--hm-body:"Instrument
         </div>
         <div class="card-body">
           <p>What to start indoors this week for any USDA zone or your own frost date, with a season timeline, plus lights, heat and hardening off explained.</p>
-          <a class="card-link" href="/seed-starting-guide/">Start your seeds right</a>
         </div>
       </article>
 
@@ -960,7 +945,6 @@ body.hm-page{--hm-display:"Playfair Display",Georgia,serif;--hm-body:"Instrument
         </div>
         <div class="card-body">
           <p>Today's measured soil temperature at your nearest MSU weather station, a 16-day forecast checked against it, and the date it should pass MSU's 40°F and 60°F planting temperatures, with the station's past springs.</p>
-          <a class="card-link" href="/michigan-soil-temperature/">Check your soil</a>
         </div>
       </article>
 
@@ -986,7 +970,6 @@ body.hm-page{--hm-display:"Playfair Display",Georgia,serif;--hm-body:"Instrument
         </div>
         <div class="card-body">
           <p>Not just a date: a soil temperature reading, a hardening-off schedule, and a week-by-week Zone 6a timeline from seed start through June 15 frost protection. Includes a regional comparison table from Detroit to the Upper Peninsula and a complete variety timing breakdown.</p>
-          <a class="card-link" href="/when-to-plant-tomatoes-michigan/">Plan your tomato season</a>
         </div>
       </article>
 
@@ -997,18 +980,16 @@ body.hm-page{--hm-display:"Playfair Display",Georgia,serif;--hm-body:"Instrument
         </div>
         <div class="card-body">
           <p>Ten variety profiles with days to maturity, disease notes, and field observations from Freighter View Farms. Covers Cherokee Purple, Brandywine, Black Krim, Mortgage Lifter, Stupice, Green Zebra, and more.</p>
-          <a class="card-link" href="/heirloom-tomatoes-michigan/">Browse varieties</a>
         </div>
       </article>
 
       <article class="guide-card">
         <div class="card-top">
           <div class="card-badge">Field Notes</div>
-          <h3>FVF Tomato Blog Posts</h3>
+          <h3><a href="https://freighterviewfarms.com" target="_blank" rel="noopener">FVF Tomato Blog Posts</a></h3>
         </div>
         <div class="card-body">
           <p>The seasonal writing, what worked, what the late frosts actually did, how August heat affects productivity. That writing lives on the Freighter View Farms blog, not in a guide format. That's where the real notes are kept.</p>
-          <a class="card-link" href="https://freighterviewfarms.com" target="_blank" rel="noopener">Read the blog</a>
         </div>
       </article>
 
@@ -1034,7 +1015,6 @@ body.hm-page{--hm-display:"Playfair Display",Georgia,serif;--hm-body:"Instrument
         </div>
         <div class="card-body">
           <p>A complete, honest comparison that doesn't romanticize heirlooms or dismiss hybrids. Covers genetics, breeding history, flavor, disease resistance, yield, and the practical question of which type belongs where in a Zone 6a Michigan garden.</p>
-          <a class="card-link" href="/heirloom-vs-hybrid-seeds/">Read the comparison</a>
         </div>
       </article>
 
@@ -1045,7 +1025,6 @@ body.hm-page{--hm-display:"Playfair Display",Georgia,serif;--hm-body:"Instrument
         </div>
         <div class="card-body">
           <p>Crop-by-crop procedures covering fermentation for tomatoes, dry processing for beans and squash, isolation distances to maintain variety purity, and long-term storage methods that keep seed viable for five or more years.</p>
-          <a class="card-link" href="/heirloom-seed-saving-guide/">Learn seed saving</a>
         </div>
       </article>
 
@@ -1056,7 +1035,6 @@ body.hm-page{--hm-display:"Playfair Display",Georgia,serif;--hm-body:"Instrument
         </div>
         <div class="card-body">
           <p>Region-by-region directory of free seed lending programs and annual swap events across Michigan, from Bay City libraries to UP garden clubs. Find seeds near you.</p>
-          <a class="card-link" href="/michigan-seed-libraries/">Browse the directory</a>
         </div>
       </article>
 
@@ -1067,7 +1045,6 @@ body.hm-page{--hm-display:"Playfair Display",Georgia,serif;--hm-body:"Instrument
         </div>
         <div class="card-body">
           <p>Pick two crops, or list your whole garden, and get a plain yes or no on whether they can cross, the distance that keeps seed true, and what to do this season. 51 crops, with the sources behind every answer.</p>
-          <a class="card-link" href="/seed-saving-lab/">Check your plants</a>
         </div>
       </article>
 
@@ -1078,7 +1055,6 @@ body.hm-page{--hm-display:"Playfair Display",Georgia,serif;--hm-body:"Instrument
         </div>
         <div class="card-body">
           <p>Five answers about your zone, sun, space, experience and goal give three heirlooms that suit your garden, why each fits, whether it ripens before frost, and how to save its seed.</p>
-          <a class="card-link" href="/heirloom-variety-matchmaker/">Find your three</a>
         </div>
       </article>
 
@@ -1104,7 +1080,6 @@ body.hm-page{--hm-display:"Playfair Display",Georgia,serif;--hm-body:"Instrument
         </div>
         <div class="card-body">
           <p>Eight planting combinations that work in Zone 6a, each with evidence cited. Four combinations to avoid and why. Four ready-to-use bed plans. No gardening folklore presented as fact. Only what holds up under scrutiny.</p>
-          <a class="card-link" href="/companion-planting-zone-6a/">Plan your beds</a>
         </div>
       </article>
 
@@ -1115,7 +1090,6 @@ body.hm-page{--hm-display:"Playfair Display",Georgia,serif;--hm-body:"Instrument
         </div>
         <div class="card-body">
           <p>Choose your crop and growth stage. Compare pest and damage photographs, follow a season-aware scouting plan, and explore dated Michigan field evidence and MSU corn earworm trap records where available. Weather alone never proves a local infestation.</p>
-          <a class="card-link" href="/michigan-garden-pest-watch/">Open the Garden Watch Desk</a>
         </div>
       </article>
 
@@ -1129,7 +1103,6 @@ body.hm-page{--hm-display:"Playfair Display",Georgia,serif;--hm-body:"Instrument
         </div>
         <div class="card-body">
           <p>Follow a year inside the nest. Check Michigan ZIP-based NWS forecast warmth and USA-NPN growing-degree-day context, then plan habitat, cocoons and overwintering safely. Includes four real Freighter View Farms bee-house photos and a source-led buying guide.</p>
-          <a class="card-link" href="/leafcutter-bees/">Explore the bee planner</a>
         </div>
       </article>
 
@@ -1140,7 +1113,6 @@ body.hm-page{--hm-display:"Playfair Display",Georgia,serif;--hm-body:"Instrument
         </div>
         <div class="card-body">
           <p>Native plants sorted by sun exposure, moisture needs, and wildlife value for the lower peninsula. Includes species suited specifically to Saginaw Bay lakeshore conditions, bloom time for pollinator succession, and sourcing guidance.</p>
-          <a class="card-link" href="/michigan-native-plants/">Browse native plants</a>
         </div>
       </article>
 
@@ -1320,6 +1292,6 @@ body.hm-page{--hm-display:"Playfair Display",Georgia,serif;--hm-body:"Instrument
 <script defer src="/assets/garden-tools/garden-disease.js?v=20261124"></script>
 <script defer src="/assets/garden-tools/garden-productivity.js?v=20261124"></script>
 <script defer src="/assets/garden-tools/garden-succession.js?v=20261124"></script>
-<script defer src="/assets/garden-tools/field-journal-ui.js?v=20261128"></script>
+<script defer src="/assets/garden-tools/field-journal-ui.js?v=20261129"></script>
 </body>
 </html>

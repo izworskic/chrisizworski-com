@@ -121,7 +121,7 @@ section('Guide catalogue', 'Every garden page listed, each described accurately'
     const z = desc('/zone-6a-planting-calendar/'), fr = desc('/michigan-frost-dates/'), ls = desc('/michigan-last-spring-freeze/');
     return /47 crops/.test(z) && /78/.test(z) && !/30\+/.test(z) && !/10%/.test(fr) && /75, 50 and 25 percent/.test(fr) && !/90%|NOAA's full/.test(ls);
   });
-  crit(20, 'Every card link points at a page that exists', () => [...html.matchAll(/class="card-link" href="(\/[^"]+)"/g)].every(m => fs.existsSync(pub(m[1].replace(/^\//, '') + 'index.html'))));
+  crit(20, 'Every card link points at a page that exists', () => cards.every(c => /<h3><a [^>]*href="[^"]+"/.test(c)) && cards.map(c => c.match(/<h3><a [^>]*href="(\/[^"]+)"/)).filter(Boolean).every(m => fs.existsSync(pub(m[1].replace(/^\//, '') + 'index.html'))));
   crit(15, 'Section counts match their cards', () => {
     const counts = [...html.matchAll(/<section class="category"[\s\S]*?<\/section>/g)].map(m => ({
       title: (m[0].match(/id="cat-([^"]+)"/) || [])[1] || 'unnamed',
