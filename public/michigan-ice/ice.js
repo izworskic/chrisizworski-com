@@ -126,7 +126,7 @@
   }
   function weatherRecent(o,now) {
     // The existing bridge NWS observation boundary is 90 minutes.
-    var age=now-Date.parse(o && o.obsTime ? o.obsTime.toISOString() : '');
+    var age=now-(o && o.obsTime instanceof Date ? o.obsTime.getTime() : NaN);
     return !!(o && o.ok && Number.isFinite(age) && age>=0 && age<=90*60000);
   }
   function forecastRecent(f,now) {
@@ -397,7 +397,8 @@
       var s = stageFor(c.afdd, now, o.ok ? o.tempF : null);
       var ro = regional(nowData, r.slug);
       var observedText = r.lake ? 'unavailable' : 'no remote obs';
-      if (usableRegional(ro)) observedText = ro.rangeLabel;
+      if (!inIceSeason(now)) observedText = 'off season';
+      else if (usableRegional(ro)) observedText = ro.rangeLabel;
       else if (staleRegional(ro)) observedText = 'stale';
       var vals = {
         afdd: (c.afdd === null || c.afdd === undefined) ? 'n/a' : c.afdd + (c.change72h === null || c.change72h === undefined ? '' : ' (' + signed(c.change72h) + '/72h)'),
