@@ -10,7 +10,8 @@ const path=require('node:path');
 const out=path.join(process.cwd(),'artifacts/ice-freeze-browser');
 fs.mkdirSync(out,{recursive:true});
 const asJSON=x=>({status:200,contentType:'application/json',body:JSON.stringify(x)});
-const now=new Date().toISOString();
+const now='2026-12-01T04:59:00.000Z';
+const clockStart=Date.parse(now);
 const series=[
   {date:'2025-12-01',huron:4,michigan:2,stclair:8,superior:1,erie:3,ontario:1,total:2},
   {date:'2026-01-10',huron:22,michigan:15,stclair:40,superior:9,erie:35,ontario:10,total:17},
@@ -30,7 +31,7 @@ function data(iceSeason,regionSlug){
     ok:true,iceSeason,
     observed:{lakeWide:iceSeason?
       {current:{total:32,huron:45,michigan:30,stclair:65},
-       observedAt:now,stale:false,series:winterSeries,change72h:{total:2,huron:3,michigan:2,stclair:4}}
+       observedAt:'2026-11-30T05:00:00.000Z',stale:false,series:winterSeries,change24h:{total:1},change7d:{total:3},change72h:{total:2,huron:3,michigan:2,stclair:4}}
       :null,regions},
     historical:iceSeason?null:{seasonStartYear:2025,series},
     forecast:null,
@@ -44,12 +45,16 @@ async function run(){
   for(const width of [320,390,1280]){
    for(const season of ['offseason','winter']){
     const page=await browser.newPage({viewport:{width,height:850},deviceScaleFactor:1});
-    const errors=[]; const exports=[];
+    const errors=[]; const exports=[]; let apiCalls=0;
     page.on('pageerror',e=>errors.push(e.stack||String(e)));
     const inWinter=season==='winter';
+    await page.clock.install({time:new Date(inWinter?clockStart:Date.parse('2026-10-22T17:00:00Z'))});
     await page.route('**/api/ice-now**',route=>{
+      apiCalls++;
       const slug = new URL(route.request().url()).searchParams.get('region');
-      return route.fulfill(asJSON(data(inWinter,slug)));
+      const packet=data(inWinter,slug);
+      if(inWinter)for(const row of Object.values(packet.observed.regions))row.validAt=new Date(clockStart-48*3600000+120000).toISOString();
+      return route.fulfill(asJSON(packet));
     });
     await page.route('**/api/ice-history?*',route=>{
       const value=new URL(route.request().url()).searchParams.get('season');
@@ -235,7 +240,24 @@ async function run(){
     assert.ok(widthCheck.scroll<=widthCheck.view+2,
       'Horizontal overflow '+width+'px '+season+' '+JSON.stringify(widthCheck));
     await page.locator('#ice-freeze-explorer').screenshot({path:path.join(out,season+'-'+width+'.png')});
-    log.push({width,season,maps:exports.length});
+    if(inWinter && width!==320){
+      const count=apiCalls;
+      await page.clock.fastForward(180000);
+      await page.waitForFunction(()=>/withheld/.test(document.querySelector('#ice-ex-map-stamp')?.textContent||''));
+      assert.equal(await page.locator('#ice-ex-map .leaflet-image-layer').count(),0,'Expired overlay removed while tab remains open');
+      assert.match(await page.locator('#ice-now-headline').textContent(),/observed 2026-11-30/,'Prior-day lake-wide evidence retains its explicit date');
+      assert.match(await page.locator('#ice-now-grid').textContent(),/Stale \/ withheld/);
+      assert.equal(await page.locator('#ice-ex-slider').isEnabled(),true,'Historical timeline remains usable');
+      await page.clock.setSystemTime(new Date('2026-12-02T05:01:00Z'));
+      await page.evaluate(()=>window.dispatchEvent(new Event('pageshow')));
+      assert.match(await page.locator('#ice-now-headline').textContent(),/unavailable or stale/);
+      assert.match(await page.locator('#ice-ex-timeline-note').textContent(),/not current conditions/);
+      await page.locator('#ice-ex-reset').click();
+      assert.equal(await page.locator('#ice-ex-map .leaflet-image-layer').count(),0,'Expired overlay cannot return through map interaction');
+      assert.equal(apiCalls,count,'Expiry makes no additional ice API requests');
+      assert.equal(errors.length,0,'No browser exceptions during expiry');
+    }
+    log.push({width,season,maps:exports.length,continuousExpiry:inWinter&&width!==320});
     await page.close();
    }
   }
