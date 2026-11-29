@@ -26,7 +26,12 @@ function stationPayload(mode){
  const start=C.seasonStart(new Date(through+'T12:00:00Z'));
  const station={id:'qa-mqt',name:'Marquette QA station',region:'eastern-up',lat:46.54,lon:-87.4,total:12.3,normal:10,pctOfNormal:123,missing:0,complete:true,first:null,firstSnowNormal:null};
  const last={...station,total:42,pctOfNormal:100};
- return {ok:mode!=='failed-season',generatedAt:mode==='invalid-season'?'not-a-date':new Date(now+(mode==='future-season'?3:mode==='stale-season'?-37:0)*3600000).toISOString(),season:{label:C.seasonLabel(start),start,through,anySnow:true,stations:[station]},lastSeason:{label:'Historical QA season',stations:[last]}};
+ const other={...station,id:'qa-other',name:'Distant QA station',lat:47.1,lon:-88.5,total:20};
+ if(mode==='local-zero'||mode==='local-missing'){station.total=0;station.pctOfNormal=0;}
+ if(mode==='local-missing'){station.complete=false;station.missing=8;}
+ if(mode==='local-invalid'){station.total=null;station.pctOfNormal=null;}
+ if(mode==='local-partial'){station.complete=false;station.missing=8;}
+ return {ok:mode!=='failed-season',generatedAt:mode==='invalid-season'?'not-a-date':new Date(now+(mode==='future-season'?3:mode==='stale-season'?-37:0)*3600000).toISOString(),season:{label:C.seasonLabel(start),start,through,anySnow:true,stations:[station,other]},lastSeason:{label:'Historical QA season',stations:[last]}};
 }
 (async()=>{
  const browser=await chromium.launch({headless:true,executablePath:process.env.CHROME_PATH||undefined});
@@ -141,6 +146,26 @@ function stationPayload(mode){
     await noOverflow(page);assert.deepEqual(errors,[]);
     if(stationMode==='stale-season'||stationMode==='fresh-season')await screenshot(page,'after-'+width+'-town-'+stationMode,'#townResult');
     report.cases.push({width,state:'town-'+stationMode,result:'PASS'});await ctx.close();
+   }
+  }
+  for(const width of [390,1280]){
+   for(const mode of ['local-zero','local-missing','local-invalid','local-partial']){
+    const {ctx,page,errors}=await pageFor(width,'current',false,true,mode);
+    const line=await searchStation(page),value=await line.innerText();
+    if(mode==='local-zero'){
+     assert.match(value,/No measurable snow yet this season at the nearest climate station/);
+    }else if(mode==='local-partial'){
+     assert.match(value,/12\.3 in\./);
+     assert.match(value,/reported total may be incomplete/);
+     assert.doesNotMatch(value,/123% of normal/);
+    }else{
+     assert.match(value,/Season snowfall is not established/);
+     assert.doesNotMatch(value,/No measurable snow yet|0 in\./);
+    }
+    assert.match(value,/Marquette QA station/);
+    assert.match(value,/Last winter.*42 in\./);
+    await noOverflow(page);assert.deepEqual(errors,[]);
+    report.cases.push({width,state:mode,result:'PASS'});await ctx.close();
    }
   }
   const no=await pageFor(390,'current',false,false);
