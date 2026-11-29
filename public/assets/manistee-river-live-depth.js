@@ -4,7 +4,7 @@ const DATA=window.MANISTEE_FIELD_DATA;if(!DATA)return;
 const $=(s,r=document)=>r.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>'"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt',"'":'&#39;','"':'&quot;'}[c]));
 const fmt=(v,d=1)=>Number.isFinite(Number(v))?Number(v).toFixed(d):'—';
-const conditionCache={promise:null};
+const conditionCache={promise:null,payload:null,signature:null};
 const weatherCache=new Map();
 
 function hav(a,b){const R=3958.7613,k=Math.PI/180,p1=a[0]*k,p2=b[0]*k,dp=(b[0]-a[0])*k,dl=(b[1]-a[1])*k;const q=Math.sin(dp/2)**2+Math.cos(p1)*Math.cos(p2)*Math.sin(dl/2)**2;return 2*R*Math.asin(Math.sqrt(q));}
@@ -14,7 +14,7 @@ function sourceTrust(p){return {agency:'Agency coordinate','mapped-agency-site':
 function typeLabel(type){return String(type||'access').replaceAll('-',' ').replace(/\b\w/g,c=>c.toUpperCase());}
 function getConditions(){
   if(!conditionCache.promise)conditionCache.promise=fetch('/api/manistee-river-conditions').then(r=>{if(!r.ok)throw new Error(`HTTP ${r.status}`);return r.json();}).catch(e=>({error:e.message,gauges:[]}));
-  return conditionCache.promise;
+  return conditionCache.promise.then(payload=>{conditionCache.payload=payload;return payload;});
 }
 function getWeather(p){
   if(!weatherCache.has(p.id))weatherCache.set(p.id,fetch(`/api/manistee-river-weather?lat=${p.lat}&lon=${p.lon}`).then(r=>{if(!r.ok)throw new Error(`HTTP ${r.status}`);return r.json();}).catch(e=>({error:e.message,hourly:[],forecast:[],alerts:[]})));
@@ -35,7 +35,7 @@ function freshness(g){
 function metric(label,value,sub=''){return `<div class="mi-metric"><span>${esc(label)}</span><b>${esc(value)}</b>${sub?`<small>${esc(sub)}</small>`:''}</div>`;}
 function currentGaugeHtml(match){
   if(!match)return '<p class="mi-muted">No active gauge is mapped to this waterway.</p>';
-  const g=match.reading,s=g?.seasonal_stats||{},fc=g?.flow_context||{};
+  const g=window.ManisteeGaugeEvidence(match.reading),s=g?.seasonal_stats||{},fc=g?.flow_context||{};
   if(!g)return `<p class="mi-muted">${esc(match.meta.name)} is the nearest mapped gauge (${match.distance.toFixed(1)} mi straight-line), but its live reading is unavailable.</p>`;
   const median=s.p50!=null?`${fmt(s.p50,0)} cfs`:null;
   const pct=fc.percent_of_median!=null?`${fc.percent_of_median}% of median`:fc.label||'Seasonal comparison unavailable';
@@ -66,7 +66,7 @@ function weatherHtml(wx){
 }
 function popupLiveHtml(p,conditions,wx){
   const match=conditions?.error?null:nearestGauge(p,conditions.gauges);
-  const g=match?.reading||null,fc=g?.flow_context||{},stats=g?.seasonal_stats||{};
+  const g=window.ManisteeGaugeEvidence(match?.reading),fc=g?.flow_context||{},stats=g?.seasonal_stats||{};
   const now=wx?.error?null:(wx?.hourly?.[0]||wx?.forecast?.[0]||null);
   const alerts=wx?.error?[]:(wx?.alerts||[]);
   const riverRows=[];
@@ -120,7 +120,7 @@ async function enrichSelected(){
   const [conditions,wx]=await Promise.all([getConditions(),getWeather(p)]);
   if(!section.isConnected)return;
   const blocks=section.querySelectorAll('.mi-block');
-  blocks[0].querySelector('div').outerHTML=`<div>${conditions.error?'<p class="mi-muted">USGS context unavailable right now.</p>':currentGaugeHtml(nearestGauge(p,conditions.gauges))}</div>`;
+  blocks[0].querySelector('div').outerHTML=`<div data-manistee-gauge-live>${conditions.error?'<p class="mi-muted">USGS context unavailable right now.</p>':currentGaugeHtml(nearestGauge(p,conditions.gauges))}</div>`;
   section.querySelector('.mi-weather').outerHTML=`<div class="mi-weather">${weatherHtml(wx)}</div>`;
 }
 async function enrichPopup(id){
@@ -142,13 +142,15 @@ function systemDepth(){
   const section=document.createElement('section');section.id='manistee-system-depth';section.className='manistee-system-depth';
   section.innerHTML='<div class="mi-eyebrow">Au Sable-depth context</div><h3>Seasonal flow + extra sensors</h3><p class="mi-muted">Loading approved USGS daily statistics and any extra sensors each station actually reports…</p>';
   anchor.insertAdjacentElement('afterend',section);
-  getConditions().then(payload=>{
+  getConditions().then(payload=>renderSystemDepth(section,payload));
+}
+function renderSystemDepth(section,payload){
     if(payload.error){section.innerHTML='<div class="mi-eyebrow">Deeper context</div><p class="mi-muted">Seasonal USGS context is unavailable right now.</p>';return;}
-    section.innerHTML=`<div class="mi-eyebrow">Deeper river context</div><h3>How today compares with this date historically</h3><p class="mi-source-line">Seasonal comparisons use approved USGS daily statistics. Turbidity and dissolved oxygen appear only at stations reporting those sensors.</p><div class="mi-system-grid">${payload.gauges.map(g=>{
+    section.innerHTML=`<div class="mi-eyebrow">Deeper river context</div><h3>How today compares with this date historically</h3><p class="mi-source-line">Seasonal comparisons use approved USGS daily statistics. Turbidity and dissolved oxygen appear only at stations reporting those sensors.</p><div class="mi-system-grid">${payload.gauges.map(raw=>{
+      const g=window.ManisteeGaugeEvidence(raw);
       const meta=DATA.gauges.find(x=>x.id===g.id);const fc=g.flow_context||{};
       return `<article><strong>${esc(meta?.name||g.name)}</strong><span>${g.discharge_cfs!=null?`${fmt(g.discharge_cfs,0)} cfs`:'Flow not reported'}${fc.percent_of_median!=null?` · ${fc.percent_of_median}% median`:''}</span><small>${esc(fc.label||'Seasonal comparison unavailable')}</small><small>${g.turbidity_fnu!=null?`Turbidity ${fmt(g.turbidity_fnu,1)} FNU`:'Turbidity not reported'} · ${g.dissolved_oxygen_mgl!=null?`O₂ ${fmt(g.dissolved_oxygen_mgl,1)} mg/L`:'O₂ not reported'}</small></article>`;
     }).join('')}</div>`;
-  });
 }
 function addLegend(){
   const wrap=$('.map-wrap');if(!wrap||$('#manistee-river-key'))return;
@@ -169,7 +171,33 @@ function addStyles(){
   document.head.appendChild(s);
 }
 function observeDetails(){const detail=$('#place-detail');if(!detail)return;const observer=new MutationObserver(()=>queueMicrotask(enrichSelected));observer.observe(detail,{childList:true,subtree:true});enrichSelected();}
-function init(){addStyles();addLegend();observeDetails();observePopups();systemDepth();}
+function refreshGaugeEvidence(){
+  const payload=conditionCache.payload;
+  if(!payload||payload.error)return;
+  const signature=JSON.stringify(payload.gauges.map(g=>window.ManisteeGaugeEvidence(g)));
+  if(signature===conditionCache.signature)return;
+  conditionCache.signature=signature;
+  for(const section of document.querySelectorAll('[data-depth-for]')){
+    const p=DATA.places.find(x=>x.id===section.dataset.depthFor),host=section.querySelector('[data-manistee-gauge-live]');
+    if(p&&host)host.innerHTML=currentGaugeHtml(nearestGauge(p,payload.gauges));
+  }
+  for(const target of document.querySelectorAll('[data-popup-live][data-loaded="true"]')){
+    const p=DATA.places.find(x=>x.id===target.dataset.popupLive);
+    if(!p)continue;
+    // Update only river rows. Do not fetch again or re-label cached weather.
+    const holder=document.createElement('div');
+    holder.innerHTML=popupLiveHtml(p,payload,{error:'not refreshed'});
+    const next=holder.querySelector('.mrp-live-grid section'),old=target.querySelector('.mrp-live-grid section');
+    if(next&&old)old.replaceWith(next);
+  }
+  const system=$('#manistee-system-depth');if(system)renderSystemDepth(system,payload);
+}
+function init(){addStyles();addLegend();observeDetails();observePopups();systemDepth();
+  setInterval(refreshGaugeEvidence,60000);
+  document.addEventListener('manistee:gauge-evidence-changed',refreshGaugeEvidence);
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshGaugeEvidence();});
+  window.addEventListener('focus',refreshGaugeEvidence);window.addEventListener('pageshow',refreshGaugeEvidence);
+}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 window.ManisteeDepthTest={hav,nearestGauge,popupLiveHtml};
 })();
