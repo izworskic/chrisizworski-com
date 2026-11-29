@@ -73,3 +73,37 @@ test('fresh temperature cannot promote stale flow and future or missing readings
  assert.equal(valid.measured_at,at(-2*H));
  assert.equal(river.latest(series('00060',[point('10',-60000),point('20',-H)]),NOW).value,10);
 });
+
+test('Manistee browser independently expires actual USGS parameter timestamps',()=>{
+ const js=fs.readFileSync('public/assets/manistee-river-data.js','utf8');
+ const start=js.indexOf('function manisteeGaugeEvidence('),end=js.indexOf("if(typeof window!=='undefined'){",start);
+ assert.ok(start>=0&&end>start);
+ const sanitize=vm.runInNewContext(js.slice(start,end)+'\nmanisteeGaugeEvidence',{Date});
+ const point=(value,offset)=>({value,dateTime:at(offset)});
+ const readings=river.normalize({value:{timeSeries:[
+  series('00060',[point('0',-180*60000+1000)]),
+  series('00010',[point('20',-60*60000)]),
+  series('00065',[point('2.5',-120*60000)])
+ ]}},NOW)[0];
+ assert.equal(readings.observation_times.discharge_cfs,at(-180*60000+1000));
+ assert.equal(readings.observation_times.water_temp_f,at(-H));
+ assert.equal(readings.observation_times.gage_height_ft,at(-2*H));
+ const g={...readings,fresh:true,flow_context:{percent_of_median:0},temperature_context:{key:'warm',label:'warm'}};
+ assert.equal(sanitize(g,NOW).discharge_cfs,0);
+ const afterFlow=sanitize(g,NOW+2000);
+ assert.equal(afterFlow.discharge_cfs,null);
+ assert.equal(afterFlow.flow_context.percent_of_median,null);
+ assert.equal(afterFlow.water_temp_f,68);
+ assert.equal(afterFlow.gage_height_ft,2.5);
+ assert.equal(afterFlow.fresh,true);
+ const afterStage=sanitize(g,NOW+H+1000);
+ assert.equal(afterStage.gage_height_ft,null);
+ assert.equal(afterStage.water_temp_f,68);
+ const afterAll=sanitize(g,NOW+2*H+1000);
+ assert.equal(afterAll.water_temp_f,null);
+ assert.equal(afterAll.temperature_context.key,'unknown');
+ assert.equal(afterAll.fresh,false);
+ assert.equal(afterAll.measured_at,null);
+ assert.equal(sanitize({...g,observation_times:{}},NOW).fresh,false);
+ assert.equal(sanitize({...g,observation_times:{water_temp_f:at(1)}},NOW).water_temp_f,null);
+});
