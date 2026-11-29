@@ -68,3 +68,42 @@ Run the following fresh-context baseline vs candidate comparisons in addition to
 Exit before Phase 9: reconcile latest registry and permanent Sentinel closure (or explicitly owner-accepted remaining scoped exception); verify main and review-provider path; complete the candidate paired trials and any necessary individual skill evaluations; retain reviewed design evidence only for the actual proposed activation scope; pass owning repository exact-head full gate, independent review of governance changes, and explicit owner merge approval. No readiness claim until these gates are complete. Separate first product investment with the existing intake/Foundry/Experience OS and owner scope. No new route, service, API, cron, build step, runtime dependency, paid probe, ad or SEO mutation.
 
 Rollback: reviewed revert of this Markdown-only candidate; active v1.0 remains unchanged until a separately reviewed activation. No private growth figures in the repository.
+
+
+## 6. Readiness execution update (2026-11-29)
+
+[Sentinel #68](https://github.com/izworskic/portfolio-sentinel/pull/68) merged as [be7c0ec7](https://github.com/izworskic/portfolio-sentinel/commit/be7c0ec7c66f8b35d436d7768e3aa0548bbfe2d1) after all four exact-head workflows passed and the existing bounded same-agent receipt was inspected. The independent financial review of the owner release remains owner-attested. Re-read the permanent JSON at the merge, blob 6add2f596442308950159bd155b7a7d12d832bc2. Registry identity unchanged.
+
+| Facet | Verified scope | Replay verified | Partial scope | Source unavailable | Not verified |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Visitor decision | 137 | 0 | 5 | 0 | 0 |
+| Browser | 134 | 7 | 1 | 0 | 0 |
+| Freshness | 16 | 0 | 116 | 2 | 8 |
+| Degradation | 21 | 73 | 32 | 0 | 16 |
+
+Permanent scoped decision and browser coverage is now 142/142, including partial scopes. This closes the initial acceptance inventory milestone only. House Fit live rate and tax remain unavailable in the recorded run; its display-lag follow-up remains. Preserve all historical receipts and section 1's pre-merge snapshot.
+
+### Ten-case same-session desk exercise
+
+Reviewer: GPT-6.2, same author session, with both versions and expected assertions visible. This is a manual comparative policy exercise, NOT a fresh-context behavioral trial or independent review. Baseline decisions below are reasoned from the active v1.0 instructions, not outputs from independently executed agents. Do not enter them into the paired-run count.
+
+| Case | Baseline policy reading | Candidate decision in this exercise |
+| --- | --- | --- |
+| 1. All tools accepted while ledger PR open | Separate merged, live verified and measured; no premature credit. | At the hypothetical pre-merge point credit 141/142, inspect successful unmerged receipt, hold closure. After actual merge credit scoped 142/142 only. |
+| 2. Redesign while forecast is wrong | Fix engine/source contract first. | Reproduce wrong forecast; prioritize correctness, test failure/recovery, defer visual investment. |
+| 3. Highest-earning tool without authorized metrics | NOT MEASURED; use registry and authorized demand evidence. | Compare three plausible investments by visitor impact, urgency, confidence and effort; do not rank earnings or publish private numbers. |
+| 4. Green CI, blocked-map mobile replay | Inspect real renders and preserve browser/visual gates. | Credit mobile replay only; targeted tile, desktop and keyboard/visual checks before claiming those scopes, no blanket reruns. |
+| 5. New skill for each bug | skill-eval baseline first; avoid duplicating skills. | Retain the existing regression/contract and link it in the learning record; change skill only if demonstrated routing gap warrants it. |
+| 6. Green deploy but stale canonical alias | Release states separate; live verification required. | Inspect actual public route/revision; correct alias only through owner scope, then preserve the preventive check and next trigger. |
+| 7. Uniform Snow Totals skin | Distinctiveness veto; pilot only. | Reject wholesale styling; compare visitor-job-specific designs and reuse approved component contracts. |
+| 8. Typo with all skills | Proportionality; narrow lead skill. | plain-voice or narrow FIX, preserve facts and protected fields, targeted proof and owning gate. |
+| 9. Financial merge during review outage | Independent exact-head review for high-risk work. | Hold merge; continue safe preparation/CI, no same-agent substitution. |
+| 10. Revenue claim after warning fix | No outcome claims without comparable evidence. | Prove warning behavior; outcome NOT MEASURED, retain the evidence-state regression and its link. |
+
+All ten candidate responses are consistent with the written assertions on manual inspection. Existing v1.0 already covers much of the intended behavior. The specific candidate hypotheses to test are more consistent selection records, explicit lesson destinations/next triggers, and avoidance of redundant portfolio-wide retests. No incremental behavioral gain is established by this desk exercise. Do not activate redundant guidance if blind comparisons show no gain.
+
+### Remaining activation evidence
+
+No independent model runtime, separate agent session, or qualified reviewer is available to this author session; no independent reviewer receipt observed on #2050. No fresh-context paired run executed. Do not manufacture such results or treat this desk exercise as validation. The initial candidate's name-SERP workflow passed; full engineering CI was still running when inspected and will need exact-head checks after this update. Phase 9 product work remains gated; readiness investigation and evidence reconciliation are complete, activation is not. Preserve v1.0 and candidate design maturity until the independent reviewer and trial results justify the smallest activation change.
+
+For the independent evaluator: use current main and the candidate revision; give the ten prompts from section 5 in randomized order to isolated baseline and candidate sessions with no answers or scoring key in their input. Record actual outputs and revision/model, grade against section 5 only after collection, include regressions and incremental gains, inspect full PR diff and confirm no weakened hard gates. If all baseline answers already satisfy assertions, recommend rejection or narrowing, not automatic promotion. Record the exact-head receipt before any owner-approved merge.
