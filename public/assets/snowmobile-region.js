@@ -6,6 +6,38 @@ let JUNCTIONS_BY_ID=new Map();
 const ROUTE_CLICK_EVENTS=new WeakSet();
 let ROUTE_REQUEST_ID=0,ROUTE_ABORT=null;
 let LAST_ROUTE_EXPORT=null;
+let REGION_EXPIRED=false,REGION_TIMER=null,ROUTE_EVIDENCE_AT=null;
+function regionFresh(){return !REGION_EXPIRED&&window.SnowmobileComparison?.bundleFresh(DATA)===true;}
+function expireRegion(){
+ if(REGION_EXPIRED)return;
+ REGION_EXPIRED=true;
+ clearRoutePoints();ROUTE_MODE=false;
+ for(const layer of [LAYER,CLOSURE_LAYER,JUNCTION_LAYER,SNOW_LAYER])layer?.remove?.();
+ LAYER=CLOSURE_LAYER=JUNCTION_LAYER=SNOW_LAYER=null;CLOSURES=[];MAP?.closePopup?.();
+ JUNCTIONS_BY_ID.clear();
+ DATA={...DATA,routeJunctions:{type:'FeatureCollection',features:[]},scoredGeometry:null,operational:{...DATA.operational,dataState:'stale-last-known'}};
+ const messages={status:'DATA STALE',score:'',best:'Evidence too old',risk:'Current risk unverified',confidence:'Not current',grooming:'Not current',forecastSnow:'Not current',routeStatus:'Closure data stale',closureVerify:'Official DNR closure evidence expired. Verify current restrictions.',personalDrive:'Previous trip decision expired. Refresh conditions before deciding to ride.',reports:'Regional condition reports are no longer current. Check dated club reports and official sources.',segments:'Current trail scores withheld.'};
+ for(const [id,copy] of Object.entries(messages)){const el=$('#'+id);if(el)el.textContent=copy;}
+ $('#status').className='status warn';
+ $('#drive').innerHTML='<strong>Current evidence unavailable or too old.</strong> No riding recommendation. ';
+ const refresh=document.createElement('button');refresh.type='button';refresh.textContent='Refresh conditions';refresh.addEventListener('click',()=>location.reload());$('#drive').append(refresh);
+ renderTrustReceipt(DATA);renderSections(DATA);renderOutlook(DATA);renderWhy(DATA);
+ const conflicts=$('#conflictNotice');if(conflicts){conflicts.hidden=true;conflicts.textContent='';}
+ const snow=$('#toggleSnowDepth');if(snow){snow.disabled=true;snow.textContent='Snow depth not current';snow.setAttribute('aria-pressed','false');}
+ updateRouteAvailability();setRouteHint('Regional evidence expired. Refresh before planning a new route; use the official DNR map.');
+}
+function checkRegionFreshness(){
+ if(!DATA||REGION_EXPIRED)return;
+ if(!regionFresh()){expireRegion();return;}
+ if(ROUTE_EVIDENCE_AT&&!window.SnowmobileComparison.bundleFresh({generatedAt:ROUTE_EVIDENCE_AT})){
+   invalidateRoute();setRouteMode(false);setRouteHint('Computed route evidence expired. Build a new route and verify restrictions before riding.');
+ }
+ if(REGION_TIMER!==null)clearTimeout(REGION_TIMER);
+ const deadlines=[Date.parse(DATA.generatedAt)+1200000];
+ if(ROUTE_EVIDENCE_AT)deadlines.push(Date.parse(ROUTE_EVIDENCE_AT)+1200000);
+ REGION_TIMER=setTimeout(checkRegionFreshness,Math.max(1,Math.min(60000,Math.min(...deadlines)-Date.now()+1)));
+}
+
 // Loop finder controller (snowmobile-loop-finder.js). It shares the one map plan and export slot with the stop-by-stop planner.
 let LOOPS=null;
 function track(name,params={}){try{if(typeof window.gtag==='function')window.gtag('event',name,params)}catch{}}
@@ -33,7 +65,9 @@ function recentWeatherLabel(d){
   return'Recent thaw/softening risk unknown';
 }
 function render(d){
-  DATA=d; JUNCTIONS_BY_ID=new Map((d.routeJunctions?.features||[]).filter(f=>typeof f?.properties?.id==='string'&&f?.geometry?.type==='Point').map(f=>[f.properties.id,f]));
+  DATA=d; REGION_EXPIRED=false;
+  if(!regionFresh()){expireRegion();return;}
+  JUNCTIONS_BY_ID=new Map((d.routeJunctions?.features||[]).filter(f=>typeof f?.properties?.id==='string'&&f?.geometry?.type==='Point').map(f=>[f.properties.id,f]));
   const r=d.route||{}; const active=d.season?.active; const fresh=window.SnowmobileComparison.bundleFresh(d);
   $('#status').textContent=!fresh?'DATA STALE':active?(r.routeState==='ROUTE_BROKEN'?'ROUTE BROKEN':r.band||'UNKNOWN'):'OFF-SEASON';
   $('#status').className='status '+bandClass(fresh&&active?r.band:'UNKNOWN');
@@ -64,7 +98,7 @@ function render(d){
   $('#sources').innerHTML=(d.sources||[]).map(s=>`<li><a href="${esc(s.url)}" target="_blank" rel="noopener" data-source-name="${esc(s.name)}">${esc(s.name)}</a> — ${esc(s.authority)}</li>`).join('');
   const cv=$('#closureVerify');
   if(cv){const matched=d.closures?.matched?.features?.length||0;cv.textContent=d.closures?.verified?`Official DNR closure feed checked statewide · ${matched} record${matched===1?'':'s'} matched to this region's trails`:'Official closure feed unavailable — legal status is not confirmed';}
-  CLOSURES=d.closures?.matched?.features||[];drawMap(d);updateRouteAvailability();
+  CLOSURES=d.closures?.matched?.features||[];drawMap(d);updateRouteAvailability();checkRegionFreshness();
   track('snowmobile_region_decision_rendered',{region:d.key,season_active:Boolean(active),condition:r.band||'unknown',route_state:r.routeState||'unknown',confidence:r.confidence??null});
 }
 function formatDuration(min){const h=Math.floor(min/60),m=Math.round(min%60);return h?`${h}h ${m}m`:`${m}m`}
@@ -92,10 +126,12 @@ function personalizedVerdict(d,route,maxHours,label){
 }
 async function checkOrigin(point,label){
   const host=$('#personalDrive'),max=$('#maxDrive')?.value||'3';if(!host||!DATA)return;
+  if(!regionFresh()){host.textContent='Current evidence unavailable. Refresh before making a trip decision.';return;}
   const destLabel=DATA.hubTown||'the region hub';host.textContent=`Checking road time to ${destLabel}…`;
   track('snowmobile_origin_check',{origin:label||'location',region:DATA.key,max_hours:Number(max)});
   try{
     const r=await fetch(`/api/snowmobile-drive?region=${encodeURIComponent(DATA.key)}&from=`+encodeURIComponent(point));const j=await r.json();if(!r.ok)throw new Error(j.detail||j.error||String(r.status));
+    if(!regionFresh()){checkRegionFreshness();return;}
     host.innerHTML=personalizedVerdict(DATA,j,max,label||'Your location')+` <span class="route-source">${esc(j.source)}. ${esc(j.boundary)}</span>`;
   }catch(e){host.innerHTML='<strong>Drive time unavailable.</strong> The routing service did not return a usable result, so no travel time was guessed.'}
 }
@@ -240,7 +276,7 @@ function drawMap(d){
   try{MAP.fitBounds(LAYER.getBounds(),{padding:[15,15]})}catch{}
 }
 function toggleSnowDepth(){
-  const btn=$('#toggleSnowDepth'); if(!MAP||!btn||!DATA)return;
+  const btn=$('#toggleSnowDepth'); if(!MAP||!btn||!DATA||!regionFresh())return;
   if(SNOW_LAYER&&MAP.hasLayer(SNOW_LAYER)){MAP.removeLayer(SNOW_LAYER);btn.textContent='Show NOAA snow depth';btn.setAttribute('aria-pressed','false');track('snowmobile_snow_depth_toggle',{state:'off'});return}
   if(!SNOW_LAYER){
     const b=DATA&&DATA.bbox;const box=b?{minLon:b.minLon,minLat:b.minLat,maxLon:b.maxLon,maxLat:b.maxLat}:(()=>{const c=DATA.mapCenter||[44.9,-85.6],half=0.6;return {minLon:c[1]-half,minLat:c[0]-half,maxLon:c[1]+half,maxLat:c[0]+half};})();
@@ -254,10 +290,11 @@ function routeModeButton(){return $('#routeModeToggle');}
 function routeResultHost(){return $('#routeResult');}
 const ROUTE_MARK_COLOR='#e8a33d';
 let ROUTE_BUSY=false;
-function invalidateRoute(){LAST_ROUTE_EXPORT=null;ROUTE_REQUEST_ID++;if(ROUTE_ABORT)ROUTE_ABORT.abort();ROUTE_ABORT=null;ROUTE_BUSY=false;if(ROUTE_LINE){ROUTE_LINE.remove();ROUTE_LINE=null;}const host=routeResultHost();if(host){host.hidden=true;host.innerHTML='';}LOOPS?.planCleared();}
+function invalidateRoute(){LAST_ROUTE_EXPORT=null;ROUTE_EVIDENCE_AT=null;ROUTE_REQUEST_ID++;if(ROUTE_ABORT)ROUTE_ABORT.abort();ROUTE_ABORT=null;ROUTE_BUSY=false;if(ROUTE_LINE){ROUTE_LINE.remove();ROUTE_LINE=null;}const host=routeResultHost();if(host){host.hidden=true;host.innerHTML='';}LOOPS?.planCleared();}
 function clearRoutePoints(){invalidateRoute();for(const m of ROUTE_MARKERS)m?.remove?.();ROUTE_MARKERS=[];ROUTE_POINTS=[];const search=$('#junctionSearch');if(search)search.value='';}
 function setRouteHint(text,on=true){for(const id of ['routeHint','mapRouteHint']){const el=$('#'+id);if(el){el.hidden=!on;el.textContent=text;}}}
 function routeAvailable(){
+  if(!regionFresh())return false;
   if(!JUNCTIONS_BY_ID.size&&DATA?.routeJunctions?.features?.length)JUNCTIONS_BY_ID=new Map(DATA.routeJunctions.features.filter(f=>typeof f?.properties?.id==='string'&&f?.geometry?.type==='Point').map(f=>[f.properties.id,f]));
   return JUNCTIONS_BY_ID.size>0&&!!DATA?.routeJunctions?.features?.length;
 }
@@ -396,7 +433,7 @@ async function copyRouteSummary(){
  }catch(error){exportStatus('Copy unavailable: '+String(error?.message||error));}
 }
 async function computeRoute(){
-  const host=routeResultHost();if(!host||!DATA||ROUTE_POINTS.length<2||ROUTE_BUSY||!ROUTE_MODE)return;
+  const host=routeResultHost();if(!host||!DATA||REGION_EXPIRED||ROUTE_POINTS.length<2||ROUTE_BUSY||!ROUTE_MODE)return;
   invalidateRoute();ROUTE_BUSY=true;syncRouteControls();setRouteHint('Building your route through all selected stops…');host.hidden=false;host.innerHTML='<p>Building your route along official DNR trails…</p>';
   const requestId=++ROUTE_REQUEST_ID,controller=new AbortController();ROUTE_ABORT=controller;const timer=setTimeout(()=>controller.abort(),20000);
   const points=ROUTE_POINTS.map(p=>`${p.lat.toFixed(5)},${p.lng.toFixed(5)}`).join(';');
@@ -409,6 +446,7 @@ async function computeRoute(){
     const rejected=window.SnowmobileRoutePicker?.routeEvidence(j.route,{closureVerified:routeClosureVerified,seasonActive:routeSeasonActive})?.inconsistentClosedSegment===true;
     const canExport=!rejected&&window.SnowmobileRouteExport?.validate(j.route,exportContext.stops)?.ok===true;
     LAST_ROUTE_EXPORT=canExport?exportContext:null;
+    if(routeFresh)ROUTE_EVIDENCE_AT=j.generatedAt;
     host.innerHTML=(routeClosureVerified?'':'<p><strong>Distance planning only.</strong> Current closure verification is unavailable, old or failed. Confirm access with DNR before riding.</p>')+(!routeSeasonActive?'<p><strong>Off-season:</strong> this is a future-trip plan, not permission to ride now.</p>':'')+'<p class="small"><strong>Route data assembled:</strong> '+esc(formatEvidenceTime(j.generatedAt))+' (not a trail inspection or club report date).</p>'+routeResultHtml(j.route,{closureVerified:routeClosureVerified,seasonActive:routeSeasonActive})+(canExport?routeExportUi():'');
     if(j.route?.routable&&MAP&&window.L&&!window.SnowmobileRoutePicker?.routeEvidence(j.route,{closureVerified:routeClosureVerified,seasonActive:routeSeasonActive})?.inconsistentClosedSegment&&j.route.geometry?.coordinates?.length>1){const latlngs=j.route.geometry.coordinates.map(([lon,lat])=>[lat,lon]);ROUTE_LINE=L.polyline(latlngs,{color:ROUTE_MARK_COLOR,weight:6,opacity:.95,dashArray:'1 8',lineCap:'round',interactive:false}).addTo(MAP);try{MAP.fitBounds(ROUTE_LINE.getBounds(),{padding:[25,25]});}catch{}}
     ROUTE_BUSY=false;setRouteMode(false);setRouteHint(j.route?.routable?'Route built. Edit stops to adjust it, or Start over for a new route.':'These stops could not form a complete route. Edit stops or undo the last stop.');scrollRouteElement(host);track('snowmobile_route_computed',{region:DATA.key,routable:Boolean(j.route?.routable),stop_count:ROUTE_POINTS.length,miles:j.route?.distanceMiles??null});
@@ -476,7 +514,7 @@ function parkingCard(site){
 }
 async function loadParking(){
   const status=$('#parkingStatus'),host=$('#parkingResults'),button=$('#loadParking');
-  if(!status||!host||!DATA)return;
+  if(!status||!host||!DATA||REGION_EXPIRED)return;
   if(!window.SnowmobileParking){status.textContent='Parking finder unavailable. Check the official DNR map.';return;}
   status.textContent='Checking the Michigan DNR snowmobile parking records…';if(button)button.disabled=true;
   host.innerHTML='';PARKING_LAYER?.remove?.();PARKING_LAYER=null;PARKING_RESULTS=[];
@@ -487,6 +525,7 @@ async function loadParking(){
     finally{clearTimeout(timer);}
     const body=await response.json();
     if(!response.ok||!Array.isArray(body.sites)||body.accessStatus!=='NOT_VERIFIED')throw Error('The official parking inventory could not be checked.');
+    if(REGION_EXPIRED)return;
     const result=window.SnowmobileParking.nearParking(body.sites,DATA.scoredGeometry,80,.9);
     const reviewed=window.SnowmobileAccessEvidence?.reconcile(result.matches)||result.matches.map(site=>({...site,accessEvidence:{grade:'ASSET_ONLY',trailCodes:[]}}));
     reviewed.sort((a,b)=>{
@@ -514,7 +553,7 @@ async function loadParking(){
 // Loop finder: draw one server-computed closed ride in the same map plan and
 // export slot the stop-by-stop planner uses, so only one plan is ever shown.
 function showLoopPlan({option,payload,start,halfwayLabel,userInitiated}){
-  const host=routeResultHost();if(!host||!DATA||!window.SnowmobileLoopFinder)return;
+  const host=routeResultHost();if(!host||!DATA||!window.SnowmobileLoopFinder||!regionFresh())return;
   clearRoutePoints();setRouteMode(false);
   const fresh=window.SnowmobileComparison?.bundleFresh({generatedAt:payload.generatedAt})===true;
   const closureVerified=fresh&&payload.closureVerification===true,seasonActive=payload.season?.active===true;
@@ -522,6 +561,7 @@ function showLoopPlan({option,payload,start,halfwayLabel,userInitiated}){
   const rejected=window.SnowmobileRoutePicker?.routeEvidence(option,{closureVerified,seasonActive})?.inconsistentClosedSegment===true;
   const canExport=!rejected&&window.SnowmobileRouteExport?.validate(option,stops)?.ok===true;
   LAST_ROUTE_EXPORT=canExport?{route:option,stops,region:DATA.key,generatedAt:payload.generatedAt,closureVerified,seasonActive}:null;
+  if(fresh)ROUTE_EVIDENCE_AT=payload.generatedAt;
   host.hidden=false;
   host.innerHTML=(closureVerified?'':'<p><strong>Distance planning only.</strong> Current closure verification is unavailable, old or failed. Confirm access with DNR before riding.</p>')+(!seasonActive?'<p><strong>Off-season:</strong> this is a future-trip plan, not permission to ride now.</p>':'')+'<p class="small"><strong>Loop start and finish:</strong> '+esc(start.label)+'. <strong>Route data assembled:</strong> '+esc(formatEvidenceTime(payload.generatedAt))+' (not a trail inspection or club report date).</p>'+routeResultHtml(option,{closureVerified,seasonActive})+(canExport?routeExportUi():'');
   if(MAP&&window.L&&!rejected){
@@ -542,6 +582,11 @@ if(window.SnowmobileLoopFinder)LOOPS=window.SnowmobileLoopFinder.createControlle
   showPlan:showLoopPlan,clearPlan:clearLoopPlan,
   fetchJson:async(url,signal)=>{const r=await fetch(url,{signal});return {ok:r.ok,json:await r.json()};}
 });
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkRegionFreshness();});
+window.addEventListener('pageshow',checkRegionFreshness);
+window.addEventListener('focus',checkRegionFreshness);
+document.addEventListener('click',checkRegionFreshness,true);
+document.addEventListener('keydown',checkRegionFreshness,true);
 document.addEventListener('keydown',e=>{LOOPS?.handleKey(e);});
 
 document.addEventListener('input',e=>{if(LOOPS?.handleInput(e))return;if(e.target?.id==='junctionSearch')renderJunctionMatches();});
