@@ -1,6 +1,6 @@
 ---
 name: change-intake
-description: "Check open pull requests before starting or opening any change, so one tool never has two open PRs and agents stop opening PRs while Codex review is unavailable. Use when about to open a PR, push a new branch or start work on a tool, when Codex reports its review usage limit, or when several open PRs touch the same tool."
+description: "Use when starting or opening a PR, resolving overlapping changes, or a review provider is unavailable. Preserve one PR per tool and choose a risk-appropriate review path without blocking development on one provider."
 ---
 
 # Change intake: one open change per tool
@@ -26,18 +26,20 @@ Run this skill before any other work on a change. Check the current open PRs and
 | An open PR already covers this tool | Push to that branch if your session owns it; otherwise comment the proposal on it. Do not open a second PR. |
 | Your change replaces an open PR | Write `Supersedes #N` in the new PR body and ask in the same body for #N to be closed. Never leave both open without that line. |
 | The repository is at the open agent PR cap | Do not open another. Extend, consolidate or report instead. |
-| Codex review is unavailable | Open nothing new. See section 3. |
+| Preferred review provider is unavailable | Continue bounded development, PR creation and CI. Select and document an eligible review path before merge. See section 3. |
 | `main` is red | Fix `main` first in its own PR (AGENTS.md 1b). Exempt from the caps. |
 | Production is broken | Follow incident-rollback. Its fix or revert PR is exempt from the caps. |
 
-## 3. Review gate
+## 3. Provider-neutral review gate (owner decision 2026-11-29)
 
-Codex review is unavailable when either is true:
+Codex independent review is preferred, not mandatory. A quota error, outage, or three hours without a review response triggers fallback selection, not a freeze on development. Continue the one-PR-per-tool and five-open-agent-PR limits. Do not treat an unavailable review as a passed review.
 
-- The newest comment from `chatgpt-codex-connector[bot]` on any open PR says the account reached its Codex usage limits for code reviews.
-- No Codex review summary (the `codex-pull-request-review-summary` comment) has appeared on any PR in the last 3 hours while PRs were waiting.
+- Routine, bounded, low-risk changes: preferred independent review; when unavailable, an accountable structured review by GPT-6.2 or another capable reviewer is acceptable with owner authorization. A reviewer that authored the code must label the review SAME-AGENT, not independent.
+- High-risk changes: independent reviewer in a separate agent session or qualified human is mandatory. Examples: authentication, secrets, access control, sensitive data, destructive migrations, persistent user data integrity, safety-critical decisions, consequential architecture or source/scientific model changes. If no independent reviewer is available, continue preparation and CI but hold the merge. Do not lower risk to bypass this gate.
+- Exact-head receipt: reviewer and independence status, PR and SHA, risk classification and rationale, inspected complete diff, assumptions and failure cases, security/privacy/source/SEO/ads impact as applicable, tests and actual evidence, findings with resolution and limitations. Re-review after code changes. A test passing is not itself a review.
+- All existing full CI, browser, data/source, creator identity, ads, cost and production verification requirements remain. No automatic merge or direct main push. Explicit owner authorization remains mandatory.
 
-While unavailable, put new work as a comment on the existing PR for that tool, or in the task notes, and open nothing new. Resume after a newer Codex review lands.
+When a receipt is missing, report review NOT VERIFIED and keep the PR open. When a provider fails, record the actual failure and choose an eligible alternative; never relabel a same-agent review as independent.
 
 ## 4. Shape of a change
 
@@ -51,7 +53,7 @@ Owner-confirmed defaults (2026-11-25):
 
 - Open PRs per tool: 1.
 - Open agent PRs across the repository: 5.
-- Review gate window: 3 hours.
+- Review response fallback window: 3 hours (not a development freeze).
 
 ## Output
 
@@ -63,7 +65,7 @@ This skill never closes, merges or force-pushes someone else's PR; it asks. AGEN
 
 ## Historical context
 
-In November 2026, overlapping PRs and review usage limits motivated this rule. That history is not evidence about which PRs are open now.
+The November 25, 2026 provider-specific freeze was superseded by the owner on November 29. Overlap limits remain. Historical review availability is not evidence of current status.
 
 ## Sources
 
