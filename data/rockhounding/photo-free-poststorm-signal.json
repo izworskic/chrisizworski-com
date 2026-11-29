@@ -1,19 +1,19 @@
 {
   "schemaVersion": "rockhounding-no-photo-poststorm-conditions-v1",
-  "evaluatedAtUTC": "2026-11-29T08:48:34.678Z",
+  "evaluatedAtUTC": "2026-11-29T21:18:38.236Z",
   "site": "grand-marais-agate",
-  "state": "OFFSHORE_OBSERVATION_STALE_OR_MISSING",
+  "state": "NWS_ALERTS_ACTIVE",
   "activityNotRockProbability": true,
   "originalOffshoreWaveEvidence": {
     "status": "STALE_BUOY_SOURCE",
     "latestAt": "2026-11-28T23:46:01Z",
-    "ageHours": 9.04,
-    "peak36hM": 1.33,
-    "peakAt": "2026-11-27T23:16:01Z",
+    "ageHours": 21.54,
+    "peak36hM": 0.58,
+    "peakAt": "2026-11-28T09:46:01Z",
     "latestSignificantWaveM": 0.31,
     "latestWaveFromDeg": 284.5,
     "latestMeanPeriodS": 2.6,
-    "peakToLatestDeclineFraction": 0.767,
+    "peakToLatestDeclineFraction": 0.466,
     "recent6hCount": 13,
     "recent6hMaxGapHours": 0.5,
     "waveDataFresh": false,
@@ -23,7 +23,7 @@
     "observedWaveDirectionNotWind": true,
     "shoreNormalNotCurrentlySurveyed": true,
     "noNearshoreWaveTransmissionModeled": true,
-    "recordCount": 54,
+    "recordCount": 29,
     "canRecommendVisit": false,
     "canClaimNewAgates": false,
     "canClaimSafeShore": false,
@@ -34,7 +34,7 @@
   "regionalLakeLevelContext": {
     "schemaVersion": "rockhounding-regional-water-level-research-v1",
     "measuredAtTwoDistantNOAAStations": true,
-    "summaryClockUTC": "2026-11-29T08:48:34.678Z",
+    "summaryClockUTC": "2026-11-29T21:18:38.236Z",
     "stations": [
       {
         "station": "9099018",
@@ -42,14 +42,14 @@
         "sourceRole": "WESTERN_LAKE_SUPERIOR_CONTEXT_NOT_GRAND_MARAIS_WATERLINE",
         "recordCount": 58,
         "unreliableSensorRows": 1,
-        "latestTimeUTC": "2026-11-29T08:36:00Z",
+        "latestTimeUTC": "2026-11-29T21:06:00Z",
         "ageHours": 0.21,
         "longestSourceGapMinutes": 6,
-        "latestMeasuredIGLD85M": 183.426,
-        "observedRangeM": 0.056,
+        "latestMeasuredIGLD85M": 183.458,
+        "observedRangeM": 0.055,
         "observedMinimumM": 183.403,
-        "observedMaximumM": 183.459,
-        "observedNetChangeM": 0.023,
+        "observedMaximumM": 183.458,
+        "observedNetChangeM": 0.029,
         "dataStatus": "OBSERVED_REGIONAL_WATER_LEVEL_VARIABILITY",
         "qcNote": "Original CO-OPS data q=p is preliminary; abnormal flat/rate/limit flags were excluded.",
         "signalClass": "REGIONAL_LAKE_SUPERIOR_CONTEXT_NOT_AGATE_BEACH_STAGE",
@@ -64,14 +64,14 @@
         "sourceRole": "EASTERN_LAKE_SUPERIOR_CONTEXT_NOT_GRAND_MARAIS_WATERLINE",
         "recordCount": 58,
         "unreliableSensorRows": 0,
-        "latestTimeUTC": "2026-11-29T08:36:00Z",
+        "latestTimeUTC": "2026-11-29T21:06:00Z",
         "ageHours": 0.21,
         "longestSourceGapMinutes": 6,
-        "latestMeasuredIGLD85M": 183.425,
-        "observedRangeM": 0.057,
-        "observedMinimumM": 183.396,
-        "observedMaximumM": 183.453,
-        "observedNetChangeM": 0.013,
+        "latestMeasuredIGLD85M": 183.438,
+        "observedRangeM": 0.058,
+        "observedMinimumM": 183.399,
+        "observedMaximumM": 183.457,
+        "observedNetChangeM": 0.01,
         "dataStatus": "OBSERVED_REGIONAL_WATER_LEVEL_VARIABILITY",
         "qcNote": "Original CO-OPS data q=p is preliminary; abnormal flat/rate/limit flags were excluded.",
         "signalClass": "REGIONAL_LAKE_SUPERIOR_CONTEXT_NOT_AGATE_BEACH_STAGE",
@@ -91,8 +91,11 @@
     "canPredictExposedAgates": false,
     "canPublishVisitWindow": false
   },
-  "nwsHazardStatus": "CLEAR",
-  "nwsAlertEvents": [],
+  "nwsHazardStatus": "ACTIVE",
+  "nwsAlertEvents": [
+    "Small Craft Advisory",
+    "Small Craft Advisory"
+  ],
   "sourceAvailability": {
     "realNearGrandMaraisOffshoreWaveHeight": false,
     "observedWaveFromDirection": false,
@@ -113,27 +116,27 @@
   "measuredAgateBeachBreakingSurf": false,
   "validatedRockExposureModel": false,
   "sourceQueryUTC": {
-    "from": "2026-11-26T08:48:34.678Z",
-    "to": "2026-11-29T08:48:34.678Z"
+    "from": "2026-11-26T21:18:38.236Z",
+    "to": "2026-11-29T21:18:38.236Z"
   },
   "noaaSourceAudit": [
     {
       "station": "9099018",
-      "url": "https://api.tidesandcurrents.noaa.gov/api/prod/datagetter?begin_date=2026-11-26+08%3A48&end_date=2026-11-29+08%3A48&station=9099018&product=water_level&datum=IGLD&time_zone=gmt&units=metric&format=json&application=ChrisIzworskiRockhoundingResearch",
+      "url": "https://api.tidesandcurrents.noaa.gov/api/prod/datagetter?begin_date=2026-11-26+21%3A18&end_date=2026-11-29+21%3A18&station=9099018&product=water_level&datum=IGLD&time_zone=gmt&units=metric&format=json&application=ChrisIzworskiRockhoundingResearch",
       "sourceResult": "ORIGINAL_OBSERVATIONS",
       "sourceRecords": 719,
       "accepted": 718,
       "rejected": 1,
-      "sha256": "fe5e81e7229f13cb56a22b1c50d1c151041617d3a10c0c660a018aefa7fcab09"
+      "sha256": "7f35c7f9cb33528689924f147b2f420d9eb1987ce3ad2d31d3d526054974fe4d"
     },
     {
       "station": "9099004",
-      "url": "https://api.tidesandcurrents.noaa.gov/api/prod/datagetter?begin_date=2026-11-26+08%3A48&end_date=2026-11-29+08%3A48&station=9099004&product=water_level&datum=IGLD&time_zone=gmt&units=metric&format=json&application=ChrisIzworskiRockhoundingResearch",
+      "url": "https://api.tidesandcurrents.noaa.gov/api/prod/datagetter?begin_date=2026-11-26+21%3A18&end_date=2026-11-29+21%3A18&station=9099004&product=water_level&datum=IGLD&time_zone=gmt&units=metric&format=json&application=ChrisIzworskiRockhoundingResearch",
       "sourceResult": "ORIGINAL_OBSERVATIONS",
       "sourceRecords": 719,
       "accepted": 719,
       "rejected": 0,
-      "sha256": "bf990540d80a83fd7aba462a57c537cdac566ea5b76fdeec5c5a53c899756eac"
+      "sha256": "aedbe3d9d1c89261da0f0db56da5e1eb3bf8b67afce7f16b786e69daff65041a"
     }
   ],
   "isArchivedResearchOutput": true,

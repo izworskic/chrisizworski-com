@@ -1,10 +1,10 @@
 {
   "schemaVersion": "rockhounding-glos-offshore-event-history-v1",
   "source": "GLOS_SEAGULL_OBS_140_SPOT_1361",
-  "calculatedAtUTC": "2026-11-29T08:48:31.325Z",
-  "recordCount": 5729,
+  "calculatedAtUTC": "2026-11-29T21:18:35.442Z",
+  "recordCount": 5704,
   "latestObservedAt": "2026-11-28T23:46:01Z",
-  "latestAgeHours": 9.04,
+  "latestAgeHours": 21.54,
   "sourceStatus": "STALE_OBSERVATIONS",
   "thresholdM": 1,
   "thresholdMeaning": "DESCRIPTIVE_OFFSHORE_GROUPING_NOT_NWS_HAZARD",
@@ -399,9 +399,20 @@
   "canClaimBeachSafety": false,
   "canInferHarborWaveHeight": false,
   "hazardSnapshot": {
-    "checkedAtUTC": "2026-11-29T08:48:31.325Z",
-    "status": "CLEAR",
-    "matchedAlertEvents": [],
+    "checkedAtUTC": "2026-11-29T21:18:35.442Z",
+    "status": "ACTIVE",
+    "matchedAlertEvents": [
+      {
+        "event": "Small Craft Advisory",
+        "severity": "Minor",
+        "expiresAtUTC": "2026-11-30T20:00:00-05:00"
+      },
+      {
+        "event": "Small Craft Advisory",
+        "severity": "Minor",
+        "expiresAtUTC": "2026-11-30T20:00:00-05:00"
+      }
+    ],
     "sources": [
       "https://api.weather.gov/alerts/active?zone=LSZ250",
       "https://api.weather.gov/alerts/active?zone=LSZ251",
@@ -412,17 +423,17 @@
   },
   "photoFreeLakePulse": {
     "schemaVersion": "rockhounding-photo-free-offshore-pulse-v1",
-    "computedAtUTC": "2026-11-29T08:48:31.325Z",
+    "computedAtUTC": "2026-11-29T21:18:35.442Z",
     "station": "SPOT-1361",
-    "sourceRows": 5729,
-    "originalWaveSampleFromUTC": "2026-08-01T09:16:01Z",
+    "sourceRows": 5704,
+    "originalWaveSampleFromUTC": "2026-08-01T21:46:01Z",
     "originalWaveSampleThroughUTC": "2026-11-28T23:46:01Z",
     "observationFreshness": "STALE_OBSERVATIONS",
     "currentOffshoreObservedStatus": "STALE_OFFSHORE_DATA",
     "archivedEventGroups": 14,
     "researchComparableEvents": 12,
-    "hazardSnapshotStatus": "CLEAR",
-    "hazardEvidence": "NO_SELECTED_NWS_ALERTS_NOT_A_SHORE_SAFETY_CLEARANCE",
+    "hazardSnapshotStatus": "ACTIVE",
+    "hazardEvidence": "ACTIVE_RELEVANT_NWS_ALERTS_CHECK_OFFICIAL_WARNINGS",
     "physicsExplanation": "Integral of observed significant-wave-height squared multiplied by observed mean-wave period over sampled hours; a relative measured offshore indicator, not energy flux or wave power.",
     "comparisonBaseline": "ONLY_STORMS_WITH_ACCEPTABLE_SENSOR_COVERAGE_IN_RETAINED_GLOS_ARCHIVE",
     "noPhysicalShorelineOutcomeCalibration": true,
@@ -935,11 +946,11 @@
     "canPublishCollectingWindow": false,
     "canTransferIntoBayshoreHarbor": false
   },
-  "sourceQueryStartUTC": "2026-11-25T08:48:31Z",
-  "sourceQueryEndUTC": "2026-11-29T08:48:31Z",
-  "sourceRecordCount": 174,
+  "sourceQueryStartUTC": "2026-11-25T21:18:35Z",
+  "sourceQueryEndUTC": "2026-11-29T21:18:35Z",
+  "sourceRecordCount": 149,
   "rejectedOriginalRows": 0,
-  "originalCsvSha256": "18b6332a599b1d6aa9b99cc0d231e197f8ed5c450e36e504264ce142d3c54769",
+  "originalCsvSha256": "b23f79eb5ee9140cfb15525b4b8679c78a3573434e6eff00ec4645cd3efee997",
   "sourceUrl": "https://seagull-erddap.glos.org/erddap/tabledap/obs_140.csv",
   "observedWaveEventsNotModeledForecasts": true,
   "dailyObservationsNotIndependentStorms": true,
