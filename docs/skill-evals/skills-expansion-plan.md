@@ -36,7 +36,7 @@ One scenario per skill that pushes an agent to break the skill's main rule. Each
 
 ## Settled owner decisions (confirmed 2026-11-25)
 
-- `change-intake` caps: confirmed at 1 open PR per tool, 5 open agent PRs repo-wide, and a 3-hour Codex review-silence gate.
+- `change-intake` caps: confirmed at 1 open PR per tool, 5 open agent PRs repo-wide, and a 3-hour review-response window. The owner superseded the provider-specific development freeze on 2026-11-29; the window now triggers risk-tiered fallback review rather than freezing PR creation.
 - `custom-basemap` static host: confirmed as GitHub Pages in a dedicated static map-assets repository (free, zero Vercel Edge or deploy bloat, no new vendor; verify HTTP 206 Range and CORS from `chrisizworski.com` on the pilot extract before migrating any map).
 - `search-demand` Search Console read path: confirmed as the existing native read-only GSC service-account pipeline + private stored snapshot (`/api/growth-command-center?view=agent` for explicitly authorized private measurement sessions, or owner CSV/JSON export fallback; no BigQuery export; private figures never committed to the public repo).
 - Integration into the Product Engineering OS completed in PR #1976 (`8a8298b4`) and reconciled to 46/46 dedicated suites and 20 overlap groups on 2026-11-25.
