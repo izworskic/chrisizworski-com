@@ -332,7 +332,10 @@ test('house page exposes complete search, social-card and app discovery metadata
   const person = graph.find((node) => node['@id'] === 'https://chrisizworski.com/#person');
 
   assert.equal(page.datePublished, '2026-10-06');
-  assert.equal(page.dateModified, '2026-10-07');
+  const houseSitemap=readFileSync(path.join(root,'public','sitemap.xml'),'utf8');
+  const modified=houseSitemap.match(/<loc>https:\/\/chrisizworski\.com\/can-i-afford-this-house\/<\/loc>\s*<lastmod>(\d{4}-\d{2}-\d{2})<\/lastmod>/)?.[1];
+  assert.ok(modified, 'House route has a valid sitemap modification date');
+  assert.equal(page.dateModified, modified);
   assert.equal(page.inLanguage, 'en-US');
   assert.equal(page.mainEntity['@id'], app['@id']);
   assert.equal(app.applicationCategory, 'FinanceApplication');
