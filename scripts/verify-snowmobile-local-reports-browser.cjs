@@ -29,6 +29,7 @@ const fixture={region:'eastern-up',checkedAt:'2026-11-13T21:00:00Z',reports,tota
   for(const [name,width,height] of [['mobile390',390,844],['desktop1440',1440,900]]){
    const ctx=await browser.newContext({viewport:{width,height},reducedMotion:'reduce'});
    const page=await ctx.newPage(),errors=[];
+   await page.clock.install({time:new Date(fixture.checkedAt)});
    page.on('pageerror',e=>errors.push(e.message));
    await page.route('https://unpkg.com/**',route=>route.fulfill({status:200,body:'',contentType:'text/javascript'}));
    await page.route('https://www.googletagmanager.com/**',route=>route.abort());
