@@ -49,6 +49,50 @@
   }
   // Every current-season consumer uses the same packet eligibility rule.
   function seasonIsFresh(s) { return Boolean(s && s.ok === true && !olderThan(s.generatedAt, 36)); }
+  var freshnessTimer = null, seasonExpired = false;
+  // Expire the evidence in memory; never poll or silently spend another API call.
+  function scheduleFreshness() {
+    if (freshnessTimer !== null) clearTimeout(freshnessTimer);
+    freshnessTimer = null;
+    var deadlines = [];
+    if (state.data && state.data.ok && !state.dataStale) deadlines.push(Date.parse(state.data.generatedAt) + 2 * 3600e3);
+    if (state.season && seasonIsFresh(state.season) && !seasonExpired) deadlines.push(Date.parse(state.season.generatedAt) + 36 * 3600e3);
+    if (deadlines.length) freshnessTimer = setTimeout(checkFreshness, Math.max(1, Math.min(60000, Math.min.apply(null, deadlines) - Date.now() + 1)));
+  }
+  function addRefresh(el) {
+    var button = document.createElement('button');
+    button.type = 'button'; button.className = 'ghost'; button.textContent = 'Refresh reports';
+    button.addEventListener('click', function () { syncUrl(); location.reload(); });
+    el.appendChild(document.createTextNode(' ')); el.appendChild(button);
+  }
+  function expireReports() {
+    state.dataStale = true;
+    state.selectedReportKey = ''; state.shareRow = null; state.markers = {};
+    var checked = Number.isFinite(Date.parse(state.data.generatedAt)) ? C.when(state.data.generatedAt) + ' ET' : 'an unknown time';
+    $('snowSummary').textContent = 'The NWS report check is more than two hours old or has an invalid check time (last checked ' + checked + '). Current snowfall rankings are paused until a fresh source check is available. Use the linked original NWS report archive.';
+    addRefresh($('snowSummary'));
+    $('snowStamp').textContent = 'Observation feed outdated; the previous check cannot be treated as current snowfall.';
+    document.querySelectorAll('.windows button').forEach(function (b) { b.disabled = true; });
+    renderStormPulse([]); renderSelectedReport([]);
+    $('alertList').textContent = '';
+    $('regionChips').textContent = ''; $('regionTrails').hidden = true;
+    $('showAll').hidden = true;
+    // mapFallback may already have run because tiles failed. Clear stale
+    // rows and the note even in that case.
+    mapFallback('The NWS observation feed is outdated, so the current map is hidden. Use the original NWS archive or the historical season reference below.');
+    $('mapNote').textContent = 'The NWS observation feed is outdated. Current map and rankings are unavailable.';
+    $('snowTable').querySelector('tbody').innerHTML = '<tr><td colspan="5">The latest reports are unavailable. Use the linked NWS archive for source reports.</td></tr>';
+    $('snowTable').querySelector('caption').textContent = 'Current reports unavailable';
+    renderTown(true);
+  }
+  function checkFreshness() {
+    if (state.data && state.data.ok && !state.dataStale && olderThan(state.data.generatedAt, 2)) expireReports();
+    if (state.season && !seasonExpired && !seasonIsFresh(state.season)) {
+      seasonExpired = true;
+      renderSeason(); renderTown(true);
+    }
+    scheduleFreshness();
+  }
   function dataNow() { return state.data ? Date.parse(state.data.generatedAt) : Date.now(); }
   function place(r) { return C.prettyPlace(r.place); }
   function where(r) { var c = C.countyLabel(r.county); return place(r) + (c ? ', ' + c : ''); }
@@ -198,6 +242,7 @@
     panel.hidden = false;
   }
   function selectReport(r, fromMap) {
+    checkFreshness();
     if (!r || state.dataStale) return;
     state.selectedReportKey = reportKey(r);
     renderSelectedReport(visibleRows());
@@ -268,7 +313,7 @@
   function dateOnly(d) { return C.when(d + 'T16:00:00Z').replace(/^\w+, /, '').replace(/,[^,]*$/, ''); }
   function stationLines(lat, lon) {
     if (!state.season) return '';
-    var fresh = seasonIsFresh(state.season);
+    var fresh = !seasonExpired && seasonIsFresh(state.season);
     // Retain explicitly labeled historical totals, but never pass an expired
     // or failed current-season packet into a town's local station answer.
     var x = C.stationContext(lat, lon, fresh ? state.season : { lastSeason: state.season.lastSeason });
@@ -348,6 +393,7 @@
   }
 
   function share() {
+    checkFreshness();
     var r = state.shareRow;
     if (!r) return;
     var url = C.shareUrl(PAGE, { town: state.town || C.baseTown(r.place), window: state.window });
@@ -368,6 +414,7 @@
   }
 
   function render(fit) {
+    checkFreshness();
     var d = state.data;
     if (!d || !d.ok || state.dataStale) { renderTown(fit); return; }
     var rows = visibleRows(), quiet = !(d.reports || []).length, mapRows = rows;
@@ -389,12 +436,13 @@
     var cur = s.season, sum = $('seasonSummary'), box = $('seasonCurrent'), last = $('lastSeasonBox'), liveBars = $('seasonLiveBars');
     var regionFilter = function (st) { return !state.region || st.region === state.region; };
     document.querySelectorAll('#lastSeasonTable tbody tr').forEach(function (tr) { tr.hidden = !regionFilter({ region: tr.getAttribute('data-region') }); });
-    if (!seasonIsFresh(s)) {
+    if (seasonExpired || !seasonIsFresh(s)) {
       if (liveBars) liveBars.hidden = true;
       box.hidden = true;
       sum.textContent = s.ok !== true
         ? 'Current-season station data is unavailable. Last winter\'s historical figures remain below.'
         : 'The current-season station report is outside the 36 hours freshness limit or its check time is invalid. Updated season comparisons are paused; last winter\'s historical figures remain below.';
+      addRefresh(sum);
       last.open = true;
       return;
     }
@@ -451,7 +499,7 @@
     var b = e.target.closest('button'); if (!b) return;
     state.selectedReportKey = ''; state.region = b.getAttribute('data-region') || null; state.tableLimit = TABLE_STEP; render(true); renderSeason();
   });
-  $('showAll').addEventListener('click', function () { state.tableLimit = 100000; renderTable(visibleRows()); });
+  $('showAll').addEventListener('click', function () { checkFreshness(); if (state.dataStale) return; state.tableLimit = 100000; renderTable(visibleRows()); });
   $('townForm').addEventListener('submit', function (e) {
     e.preventDefault();
     state.town = $('townSearch').value.trim().slice(0, 60); state.geo = null; fromSaved = false;
@@ -478,6 +526,11 @@
     $('townSearch').value = b.getAttribute('data-town'); state.town = b.getAttribute('data-town').replace(/ Township,.*$/, ''); state.geo = null; fromSaved = false; saveTown(state.town); render(false);
   });
 
+  // Browser suspension can delay timers. Recheck immediately when a tab returns.
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) checkFreshness(); });
+  window.addEventListener('focus', checkFreshness);
+  window.addEventListener('pageshow', checkFreshness);
+
   // ---- Load ----
   if (state.town) { $('townSearch').value = state.town; loadPlaces(); }
   fetch('/api/michigan-snow-totals', { headers: { Accept: 'application/json' } })
@@ -485,17 +538,8 @@
     .then(function (d) {
       state.data = d;
       if (!d.ok) { $('snowSummary').textContent = 'The NWS snow report archive did not respond just now. Try again in a few minutes.'; mapFallback(); renderTown(); return; }
-      if (olderThan(d.generatedAt, 2)) {
-        state.dataStale = true;
-        state.selectedReportKey = '';
-        var checked = Number.isFinite(Date.parse(d.generatedAt)) ? C.when(d.generatedAt) + ' ET' : 'an unknown time';
-        $('snowSummary').textContent = 'The NWS report check is more than two hours old (last checked ' + checked + '). Current snowfall rankings are paused until a fresh source check is available. Use the linked original NWS report archive.';
-        $('snowStamp').textContent = 'Observation feed outdated; the previous check cannot be treated as current snowfall.';
-        document.querySelectorAll('.windows button').forEach(function (b) { b.disabled = true; });
-        mapFallback('The NWS observation feed is outdated, so the current map is hidden. Use the original NWS archive or the historical season reference below.');
-        renderTown();
-        return;
-      }
+      if (olderThan(d.generatedAt, 2)) { expireReports(); checkFreshness(); return; }
+      scheduleFreshness();
       // Open on the shortest window that has snow, so a quiet day still shows the latest storm.
       if (!state.windowChosen) {
         var first = C.WINDOWS.filter(function (k) { return d.windows[k] && d.windows[k].placeCount; })[0];
@@ -507,6 +551,6 @@
     .catch(function () { $('snowSummary').textContent = 'Snow reports did not load just now. Try again in a few minutes.'; mapFallback(); renderTown(); });
   fetch('/api/michigan-snow-totals?view=season', { headers: { Accept: 'application/json' } })
     .then(function (r) { return r.json(); })
-    .then(function (s) { state.season = s; renderSeason(); if (state.data) renderTown(); })
+    .then(function (s) { state.season = s; seasonExpired = !seasonIsFresh(s); renderSeason(); if (state.data) renderTown(); checkFreshness(); })
     .catch(function () { $('seasonSummary').textContent = 'Current season station data did not load. Last winter\'s final totals remain available below.'; });
 })();
