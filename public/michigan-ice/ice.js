@@ -113,6 +113,69 @@
     return l && l.current && !l.stale && iceSourceRecent(l.observedAt) ? l : null;
   }
 
+  // The daily comparison follows Detroit midnight, not the browser's zone.
+  function detroitDay(now) {
+    return new Intl.DateTimeFormat('en-CA', {timeZone:'America/Detroit',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date(now));
+  }
+  function observedDay(timestamp) {
+    // NOAA GLERL daily files use UTC calendar-date labels.
+    return typeof timestamp === 'string' && Number.isFinite(Date.parse(timestamp)) ? timestamp.slice(0,10) : null;
+  }
+  function staleRegional(r) {
+    return !!(r && r.supported && (r.stale || (r.available && !iceSourceRecent(r.validAt))));
+  }
+  function weatherRecent(o,now) {
+    // The existing bridge NWS observation boundary is 90 minutes.
+    var age=now-(o && o.obsTime instanceof Date ? o.obsTime.getTime() : NaN);
+    return !!(o && o.ok && Number.isFinite(age) && age>=0 && age<=90*60000);
+  }
+  function forecastRecent(f,now) {
+    // This fixed 72-hour forecast aggregate is not a rolling observation.
+    // Keep it only while its published start remains within the existing
+    // ice-now 30-minute fresh + two-hour stale cache envelope.
+    var start=Date.parse(f && f.startsAt), issued=Date.parse(f && f.issuedAt);
+    return !!(f && Number.isFinite(start) && Number.isFinite(issued) &&
+      issued<=now && now-issued<=6*3600000 && start<=now+3600000 && now-start<=150*60000);
+  }
+  function currentWeather(o,now) {
+    return weatherRecent(o,now) ? o : o ? {...o,ok:false} : null;
+  }
+  function currentNowData(data,now) {
+    if(!data)return data;
+    return {...data,forecast:forecastRecent(data.forecast,now)?data.forecast:null};
+  }
+  function evidenceSignature(server,data,obs,now) {
+    var h=server && server.history, change=h && h.observedChange;
+    var age=change && change.observedAt ? now-Date.parse(change.observedAt+'T00:00:00Z') : NaN;
+    return JSON.stringify([
+      detroitDay(now),inIceSeason(new Date(now)),!!usableLakeWide(data),
+      Object.entries(data?.observed?.regions||{}).map(function(entry){return [entry[0],usableRegional(entry[1])];}),
+      (obs||[]).map(function(o){return weatherRecent(o,now);}),
+      forecastRecent(data?.forecast,now),Number.isFinite(age)&&age>=0&&age<=48*3600000
+    ]);
+  }
+  // No network activity: re-render only on evidence/season/date transitions.
+  function watchEvidence(server,data,obs,render) {
+    var signature=null,timer=null;
+    function check() {
+      var now=Date.now(), next=evidenceSignature(server,data,obs,now);
+      if(next!==signature){
+        signature=next;
+        render(server,currentNowData(data,now),(obs||[]).map(function(o){return currentWeather(o,now);}));
+      }
+      if(timer!==null)clearTimeout(timer);
+      timer=setTimeout(check,60000);
+    }
+    document.addEventListener('visibilitychange',function(){if(!document.hidden)check();});
+    window.addEventListener('pageshow',check);
+    window.addEventListener('focus',check);
+    check();
+  }
+  function publishNowData(data) {
+    window.__michiganIceNow=data;window.__michiganIceNowReady=true;
+    window.dispatchEvent(new CustomEvent('michigan-ice-data',{detail:data}));
+  }
+
   function paintTrack(container, afdd, normal) {
     if (!container) return;
     var fill = container.querySelector('.acc-fill');
@@ -195,8 +258,12 @@
     var limit = document.getElementById('ice-now-limit');
     if (!grid || !headline) return;
     grid.textContent = '';
+    panel.classList.remove('ice-now__stale');
+    stamp.textContent = '';
     var now = new Date();
     var cold = coldMap(server);
+    var oldFastest=document.getElementById('ice-now-fastest');
+    if(oldFastest)oldFastest.remove();
 
     if (!inIceSeason(now)) {
       headline.textContent = 'Off season — no stale spring ice chart is being presented as current.';
@@ -214,9 +281,11 @@
     var fastest = fastestCold(cold);
 
     if (lake) {
-      headline.textContent = 'Great Lakes ice: ' + fmt(lake.current.total, 1) + '% today, ' + signed(lake.change72h.total, 1) + ' points over 72 hours.';
+      headline.textContent = 'Great Lakes ice: ' + fmt(lake.current.total, 1) + '% ' +
+        (observedDay(lake.observedAt)===detroitDay(Date.now()) ? 'today' : 'observed '+observedDay(lake.observedAt)) +
+        ', ' + signed(lake.change72h?.total, 1) + ' points over the observed 72 hours.';
       addNowCell(grid, 'Observed · Great Lakes', fmt(lake.current.total, 1) + '% cover',
-        'NOAA GLERL; ' + signed(lake.change24h.total, 1) + ' pt/24h · ' + signed(lake.change7d.total, 1) + ' pt/7d.');
+        'NOAA GLERL; ' + signed(lake.change24h?.total, 1) + ' pt/24h · ' + signed(lake.change7d?.total, 1) + ' pt/7d.');
     } else {
       headline.textContent = 'The lake-wide ice observation is unavailable or stale.';
       addNowCell(grid, 'Observed · Great Lakes', 'Unavailable', 'A stale upstream value is not promoted as current.');
@@ -226,17 +295,17 @@
     if (usableRegional(sag)) {
       addNowCell(grid, 'Observed · Saginaw Bay', sag.rangeLabel,
         'USNIC daily analysis sampled across the bay · confidence ' + sag.confidence + '.');
-    } else if (sag && sag.stale) {
+    } else if (staleRegional(sag)) {
       addNowCell(grid, 'Observed · Saginaw Bay', 'Stale / withheld', 'The regional chart is older than the live threshold.');
     } else {
       addNowCell(grid, 'Observed · Saginaw Bay', 'Unavailable', 'No usable regional concentration classification is available right now.');
     }
 
     if (fc) {
-      addNowCell(grid, 'Forecast · next 72h', fc.forcing,
+      addNowCell(grid, 'Forecast · dated 72h window', fc.forcing,
         fc.freezeHours + ' forecast hours at/below 32°F · max wind ' + fc.maxWindMph + ' mph.');
     } else {
-      addNowCell(grid, 'Forecast · next 72h', 'Unavailable', 'Current NWS forecast forcing could not be retrieved.');
+      addNowCell(grid, 'Forecast · dated 72h window', 'Unavailable', 'Current NWS forecast forcing could not be retrieved.');
     }
 
     var prior = document.getElementById('ice-now-fastest');
@@ -328,8 +397,9 @@
       var s = stageFor(c.afdd, now, o.ok ? o.tempF : null);
       var ro = regional(nowData, r.slug);
       var observedText = r.lake ? 'unavailable' : 'no remote obs';
-      if (usableRegional(ro)) observedText = ro.rangeLabel;
-      else if (ro && ro.stale) observedText = 'stale';
+      if (!inIceSeason(now)) observedText = 'off season';
+      else if (usableRegional(ro)) observedText = ro.rangeLabel;
+      else if (staleRegional(ro)) observedText = 'stale';
       var vals = {
         afdd: (c.afdd === null || c.afdd === undefined) ? 'n/a' : c.afdd + (c.change72h === null || c.change72h === undefined ? '' : ' (' + signed(c.change72h) + '/72h)'),
         temp: o.ok && o.tempF !== null ? fmt(o.tempF) : 'n/a',
@@ -356,13 +426,13 @@
       if (!inIceSeason(now)) {
         parts.push('Off season. The live ice monitor intentionally withholds old winter observations rather than presenting them as current.');
       } else {
-        if (lake) parts.push('Combined Great Lakes ice cover is ' + fmt(lake.current.total, 1) + '%, changing ' + signed(lake.change72h.total, 1) + ' points over 72 hours.');
+        if (lake) parts.push('Combined Great Lakes ice cover is ' + fmt(lake.current.total, 1) + '%, changing ' + signed(lake.change72h?.total, 1) + ' points over 72 hours.');
         var fastest = fastestCold(cold);
         if (fastest) parts.push('The strongest 72-hour cold accumulation among the six tracked stations is ' + fastest.name + ' at ' + signed(fastest.change72h) + ' F-degree-days; that describes thermal forcing, not measured ice growth.');
         var sag = regional(nowData, 'saginaw-bay');
         if (usableRegional(sag)) parts.push('The current USNIC Saginaw Bay analysis spans ' + sag.rangeLabel + '.');
         var fc = nowData && nowData.forecast && nowData.forecast.next72h;
-        if (fc) parts.push('For Saginaw Bay, the next 72 hours show ' + fc.forcing + ' with ' + fc.freezeHours + ' forecast hours at or below 32°F and a maximum forecast wind near ' + fc.maxWindMph + ' mph.');
+        if (fc) parts.push('For Saginaw Bay, the published 72-hour forecast shows ' + fc.forcing + ' with ' + fc.freezeHours + ' forecast hours at or below 32°F and a maximum forecast wind near ' + fc.maxWindMph + ' mph.');
       }
       parts.push('Observed concentration, accumulated cold, and forecast weather are different signals; none measures the ice where a person plans to stand.');
       readEl.textContent = parts.join(' ');
@@ -392,6 +462,8 @@
     var limit = document.getElementById('ice-now-limit');
     if (!grid || !headline) return;
     grid.textContent = '';
+    panel.classList.remove('ice-now__stale');
+    stamp.textContent = '';
     var now = new Date();
 
     if (!inIceSeason(now)) {
@@ -410,7 +482,7 @@
       headline.textContent = region.short + ': observed regional concentration ' + ro.rangeLabel + '.';
       addNowCell(grid, 'Observed ice', ro.rangeLabel, 'USNIC daily analysis · ' + ro.samplesMatched + '/' + ro.samplesExpected + ' water samples matched · confidence ' + ro.confidence + '.');
       stamp.textContent = 'Regional analysis valid ' + dateText(ro.validAt);
-    } else if (region.lake && ro && ro.stale) {
+    } else if (region.lake && staleRegional(ro)) {
       headline.textContent = region.short + ': the regional ice analysis is stale, so it is withheld.';
       addNowCell(grid, 'Observed ice', 'Stale / withheld', 'A fresh fetch time does not make an old source observation current.');
       panel.classList.add('ice-now__stale');
@@ -429,9 +501,9 @@
     } else addNowCell(grid, 'Thermal history', 'Unavailable', 'The nearby ACIS station record could not be retrieved.');
 
     if (fc) {
-      addNowCell(grid, 'Forecast · next 72h', fc.forcing,
+      addNowCell(grid, 'Forecast · dated 72h window', fc.forcing,
         fc.freezeHours + 'h at/below 32°F · ' + fc.minTempF + '–' + fc.maxTempF + '°F · max wind ' + fc.maxWindMph + ' mph.');
-    } else addNowCell(grid, 'Forecast · next 72h', 'Unavailable', 'The NWS forecast signal could not be retrieved.');
+    } else addNowCell(grid, 'Forecast · dated 72h window', 'Unavailable', 'The NWS forecast signal could not be retrieved.');
 
     limit.textContent = 'Observed regional concentration is not thickness. Thermal history and forecast weather can explain direction of pressure on the ice system, but they cannot establish local cracks, quality, current, thickness, or safety.';
   }
@@ -466,7 +538,7 @@
     if (!inIceSeason(now)) set('r-cover', 'off season');
     else if (usableRegional(ro)) set('r-cover', ro.rangeLabel);
     else if (!region.lake) set('r-cover', 'no remote obs');
-    else if (ro && ro.stale) set('r-cover', 'stale');
+    else if (staleRegional(ro)) set('r-cover', 'stale');
     else set('r-cover', 'unavailable');
 
     paintTrack(document.getElementById('acc-region'), afdd, normal);
@@ -477,7 +549,7 @@
     } else {
       if (usableRegional(ro)) parts.push('Observed: the daily USNIC regional concentration analysis spans ' + ro.rangeLabel + ', valid ' + dateText(ro.validAt) + '.');
       else if (!region.lake) parts.push('Observed: no comparable remote ice-analysis product exists for this inland water, so no lake-wide proxy is substituted.');
-      else if (ro && ro.stale) parts.push('Observed: the latest regional chart is stale and has been withheld from the live read.');
+      else if (staleRegional(ro)) parts.push('Observed: the latest regional chart is stale and has been withheld from the live read.');
       else parts.push('Observed: a usable regional ice concentration is unavailable right now; that is not evidence of ice-free water.');
 
       if (afdd !== null && afdd !== undefined) {
@@ -488,7 +560,7 @@
       }
 
       var fc = nowData && nowData.forecast && nowData.forecast.next72h;
-      if (fc) parts.push('Forecast: over the next 72 hours, ' + fc.forcing + '; ' + fc.freezeHours + ' hours are forecast at or below 32°F, with maximum wind near ' + fc.maxWindMph + ' mph.');
+      if (fc) parts.push('Forecast: in the published 72-hour window, ' + fc.forcing + '; ' + fc.freezeHours + ' hours are forecast at or below 32°F, with maximum wind near ' + fc.maxWindMph + ' mph.');
       if (o && o.ok && o.windMph !== null) parts.push('Current nearby station wind is ' + fmt(o.windMph) + ' mph ' + cardinal(o.windDir) + '.');
     }
     parts.push('Interpretation: these signals can screen whether the trip deserves more local verification; they do not measure local ice thickness, quality, cracks, current, sheet movement, or safety.');
@@ -692,7 +764,7 @@
       if (stamp) stamp.textContent = 'Source: NOAA GLERL daily ice climatology.';
       return;
     }
-    var today = new Intl.DateTimeFormat("en-CA", {timeZone:"America/Detroit",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
+    var today = detroitDay(Date.now());
     // A prior-day cached record can still be explored as history, but not as today.
     var currentDay = history.observedDate === today;
     var off = !!history.offSeason;
@@ -743,7 +815,7 @@
       'Current values require an observation dated today.';
     var selector = document.getElementById('hist-lake-selector');
     if (selector) {
-      selector.addEventListener('change', function () { seasonChart(history, selector.value); });
+      selector.onchange = function () { seasonChart(history, selector.value); };
       seasonChart(history, selector.value);
     } else seasonChart(history, 'total');
   }
@@ -757,17 +829,23 @@
       var slug = regionEl.getAttribute('data-region');
       var reg = REGIONS.filter(function (r) { return r.slug === slug; })[0];
       Promise.all([fetchServer(), fetchNow(slug), reg ? fetchObs(reg) : Promise.resolve(null)])
-        .then(function (res) { renderRegion(slug, res[0], res[1], res[2]); window.__michiganIceNow = res[1]; window.__michiganIceNowReady = true; window.dispatchEvent(new CustomEvent('michigan-ice-data', { detail: res[1] })); });
+        .then(function (res) {
+          watchEvidence(res[0],res[1],[res[2]],function(server,data,obs){renderRegion(slug,server,data,obs[0]);});
+          publishNowData(res[1]);
+        });
       return;
     }
 
     if (isIndex) {
       Promise.all([fetchServer(), fetchNow(), Promise.all(REGIONS.map(fetchObs))])
-        .then(function (res) { renderIndex(res[0], res[1], res[2]); window.__michiganIceNow = res[1]; window.__michiganIceNowReady = true; window.dispatchEvent(new CustomEvent('michigan-ice-data', { detail: res[1] })); });
+        .then(function (res) {
+          watchEvidence(res[0],res[1],res[2],renderIndex);
+          publishNowData(res[1]);
+        });
       return;
     }
 
-    if (isHistory) { fetchServer().then(renderHistory); return; }
+    if (isHistory) { fetchServer().then(function(server){watchEvidence(server,null,[],renderHistory);}); return; }
 
     fetchServer().then(function (server) {
       var now = new Date();

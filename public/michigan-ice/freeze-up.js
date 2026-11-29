@@ -56,7 +56,7 @@
   var requestedView = !regionPath ? new URLSearchParams(location.search).get('ice-region') : null;
   var currentSlug = regionPath || (requestedView && REGIONS[requestedView] ? requestedView : 'saginaw-bay');
   var root, select, map, overlay, loadingLeaflet, activeData = null, datasets = {}, layerStamp = null;
-  var playTimer = null, chartSeries = [], currentIndex = 0, mapRequest = 0;
+  var playTimer = null, chartSeries = [], currentIndex = 0, mapRequest = 0, pendingOverlay = null;
   var mapReady = false;
   var basemap = null, basemapFailed = false, apiFailed = false;
   var pendingMapUpdate = null, resizeObserver = null;
@@ -88,9 +88,13 @@
     return Number.isNaN(d.valueOf()) ? 'unavailable' :
       d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
   }
+  function currentIceSeason() {
+    var month=Number(new Intl.DateTimeFormat('en-US',{timeZone:'America/Detroit',month:'numeric'}).format(new Date()));
+    return !!(activeData && activeData.iceSeason && (month>=11||month<=3));
+  }
   function isFreshRegion(r) {
     var valid = r && Date.parse(r.validAt);
-    return !!(activeData && activeData.iceSeason && r && r.supported &&
+    return !!(currentIceSeason() && r && r.supported &&
       r.available && !r.stale && Number.isFinite(valid) &&
       Date.now() >= valid && Date.now() - valid <= 48 * 3600000);
   }
@@ -356,7 +360,7 @@
     var svg = root.querySelector('#ice-ex-chart'), slider = root.querySelector('#ice-ex-slider');
     svg.replaceChildren();
     var available = activeData && activeData.observed && activeData.observed.lakeWide;
-    var historic = !activeData || !activeData.iceSeason;
+    var historic = !currentIceSeason();
     // November may start before NOAA publishes a single 2026–27 winter day.
     // Show the prior winter only with an unmistakable historical label.
     var awaitingNewWinter = !historic &&
@@ -449,20 +453,21 @@
       return;
     }
     var r=regionData(currentSlug);
-    text('ice-ex-observation', !activeData.iceSeason
+    text('ice-ex-observation', !currentIceSeason()
       ? 'Off season: no current local ice claim. The lake-wide chart below shows the previous winter.'
       : !r || !r.available
         ? 'No usable NOAA polygon intersects the selected samples; this does not establish open water.'
-        : r.stale ? 'NOAA chart older than 48 hours; the live ice layer is withheld.'
+        : !isFreshRegion(r) ? 'NOAA chart is outdated or its timestamp is invalid; the live ice layer is withheld.'
           : 'NOAA mapped ice chart valid '+dateOnly(r.validAt)+'. '+
             (r.scope === 'lake-overview' ? 'The reference sector checks chart freshness only, not the whole lake’s ice percentage.' :
               'A few regional chart samples cannot resolve the entire bay.'));
     if (!isFreshRegion(r)) {
       ++mapRequest; // invalidate any NOAA image still loading
+      if (pendingOverlay) {map.removeLayer(pendingOverlay);pendingOverlay=null;}
       if (overlay) {map.removeLayer(overlay);overlay=null;}
-      text('ice-ex-map-hud',activeData.iceSeason
+      text('ice-ex-map-hud',currentIceSeason()
         ? 'No recent NOAA regional ice image' : 'Off season · map for orientation only');
-      text('ice-ex-map-stamp',activeData.iceSeason
+      text('ice-ex-map-stamp',currentIceSeason()
         ? 'Regional chart unavailable or older than 48 hours. Ice overlay withheld.'
         : 'Off season. Current ice overlay withheld; use the historical chart below.');
       return;
@@ -481,10 +486,12 @@
       f: 'image'
     });
     var request=++mapRequest;
+    if(pendingOverlay){map.removeLayer(pendingOverlay);pendingOverlay=null;}
     text('ice-ex-map-hud','Loading NOAA regional ice analysis…');
     var next=window.L.imageOverlay(MAP_SERVICE+'?'+args.toString(),bounds,{opacity:.79});
     next.on('load',function(){
-      if(request!==mapRequest){map.removeLayer(next);return;}
+      if(request!==mapRequest||!isFreshRegion(r)){map.removeLayer(next);if(pendingOverlay===next)pendingOverlay=null;return;}
+      pendingOverlay=null;
       if(overlay) map.removeLayer(overlay);
       overlay=next;
       text('ice-ex-map-hud','NOAA ice concentration · not thickness');
@@ -492,13 +499,13 @@
         '. Coverage categories, not local thickness. Zoom/pan to inspect geographic patterns.');
     });
     next.on('error',function(){
-      map.removeLayer(next);
+      map.removeLayer(next);if(pendingOverlay===next)pendingOverlay=null;
       if(request===mapRequest) {
         text('ice-ex-map-hud','NOAA map image unavailable');
         text('ice-ex-map-stamp','NOAA map image unavailable. The basemap and regional observations remain accessible.');
       }
     });
-    next.addTo(map);
+    pendingOverlay=next;next.addTo(map);
   }
   function loadLeaflet() {
     if (window.L) return Promise.resolve(window.L);
@@ -601,6 +608,7 @@
     if (!map) return;
     text('ice-ex-map-hud',!activeData || !activeData.iceSeason ? 'Off season · map for orientation only' : 'Regional NOAA data pending');
     ++mapRequest;
+    if(pendingOverlay){map.removeLayer(pendingOverlay);pendingOverlay=null;}
     if(overlay){map.removeLayer(overlay);overlay=null;}
     map.fitBounds(REGIONS[currentSlug].bounds,{padding:[12,12],animate:false});
   }
@@ -659,6 +667,26 @@
     drawChart();
     if (!regionData(currentSlug)) onRegionChange(currentSlug);
     else if (map) updateMap();
+    checkOverlayExpiry();
+  }
+  // A selected region can have its own cached packet, independent of the hub.
+  // Recheck even without zoom, pan or region changes. Never refresh NOAA imagery
+  // just to test age; the expiry path only removes overlays.
+  var lastExpiryState=null;
+  function checkOverlayExpiry() {
+    if(!activeData)return;
+    var fresh=isFreshRegion(regionData(currentSlug)),season=currentIceSeason();
+    var lake=activeData.observed && activeData.observed.lakeWide;
+    var lakeAge=Date.now()-Date.parse(lake && lake.observedAt);
+    var lakeFresh=!!(lake && lake.current && !lake.stale && Number.isFinite(lakeAge) && lakeAge>=-2*3600000 && lakeAge<=48*3600000);
+    var key=currentSlug+':'+fresh+':'+season+':'+lakeFresh;
+    if(key===lastExpiryState)return;
+    lastExpiryState=key;
+    if(!fresh&&map)updateMap();
+    if((!season||!lakeFresh)&&selectedSeason==='auto'&&activeData.observed.lakeWide){
+      text('ice-ex-timeline-note','Dated NOAA whole-lake observations, not current conditions.');
+      text('ice-ex-season-status','Dated snapshot retained as history; refresh for the latest observations.');
+    }
   }
   function setup() {
     if(document.getElementById('ice-freeze-explorer')) return;
@@ -907,7 +935,10 @@
       root.querySelector('#ice-ex-play').click();
       syncLargeMap();
     });
-    document.addEventListener('visibilitychange',function(){if(document.hidden)stopPlayback();});
+    document.addEventListener('visibilitychange',function(){if(document.hidden)stopPlayback();else checkOverlayExpiry();});
+    window.addEventListener('pageshow',checkOverlayExpiry);
+    window.addEventListener('focus',checkOverlayExpiry);
+    setInterval(checkOverlayExpiry,60000);
     onRegionChange(currentSlug);
     if(selectedSeason!=='auto') setSeason(selectedSeason);
     initMap(); // Never wait for /api/ice-now to start CARTO or OSM.
