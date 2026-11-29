@@ -68,7 +68,7 @@ const fixtureGeometry={type:'FeatureCollection',features:[make('s1','LP 7',[S,A]
     await page.waitForFunction(()=>typeof DATA==='object'&&DATA&&DATA.routeJunctions?.features?.length>0,{timeout:20000});
    }else{
     await page.waitForFunction(()=>!!window.SnowmobileLoopFinder&&document.querySelector('#status')?.textContent==='DATA UNAVAILABLE',{timeout:12000});
-    await page.evaluate(j=>{DATA={key:'grayling-gaylord',season:{active:false},closures:{verified:false},routeJunctions:j};JUNCTIONS_BY_ID=new Map();MAP=null;updateRouteAvailability();},junctions);
+    await page.evaluate(j=>{DATA={key:'grayling-gaylord',generatedAt:new Date().toISOString(),season:{active:false},closures:{verified:false},routeJunctions:j};JUNCTIONS_BY_ID=new Map();MAP=null;updateRouteAvailability();},junctions);
    }
    // Closed by default; nothing is searchable until a start is chosen.
    assert.equal(await page.locator('#loopFinder').getAttribute('open'),null,label+' panel starts collapsed');
