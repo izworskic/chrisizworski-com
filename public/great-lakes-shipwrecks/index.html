@@ -331,7 +331,7 @@ let wrSort=[-1,1];
 function filterWrecks(){
   const lk=document.getElementById("wlF").value;
   const dv=document.getElementById("wdF").value;
-  const sr=document.getElementById("wsI").value.toLowerCase();
+  const sr=document.getElementById("wsI").value.trim().toLowerCase();
   let n=0;
   wrRows.forEach(r=>{
     const cells=[...r.querySelectorAll("td")].map(c=>c.textContent);
@@ -350,7 +350,7 @@ function sortWr(col){
   });
   const tb=document.getElementById("wrBody");
   wrRows.forEach(r=>tb.appendChild(r));
-  filterWrecks();
+  if(window.ShipwreckExplorerRefresh)window.ShipwreckExplorerRefresh();else filterWrecks();
 }
 function resetWrecks(){["wlF","wdF"].forEach(id=>document.getElementById(id).value="");document.getElementById("wsI").value="";filterWrecks();}
 document.getElementById("wlF").addEventListener("change",filterWrecks);
