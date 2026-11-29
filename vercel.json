@@ -1076,6 +1076,10 @@
       "destination": "https://national-rivers.vercel.app/assets/river-viz.js"
     },
     {
+      "source": "/assets/river-observation-evidence.js",
+      "destination": "https://national-rivers.vercel.app/assets/river-observation-evidence.js"
+    },
+    {
       "source": "/assets/river-specialist-handoff.js",
       "destination": "https://national-rivers.vercel.app/assets/river-specialist-handoff.js"
     },
