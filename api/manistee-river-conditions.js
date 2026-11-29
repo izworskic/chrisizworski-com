@@ -1,3 +1,5 @@
+const modern=require('../lib/manistee-usgs.js');
+const field=require('../public/assets/manistee-river-data.js');
 const SITES=['04123500','04124000','04124200','04125550','04125460'];
 const USGS_IV='https://waterservices.usgs.gov/nwis/iv/';
 const USGS_STAT='https://waterservices.usgs.gov/nwis/stat/';
@@ -91,20 +93,64 @@ function parseStatsRdb(text,siteId,date=new Date()){
   }
   return {gaugeId:siteId,p10:null,p25:null,p50:null,p75:null,p90:null};
 }
-async function getStats(siteId){
-  const url=new URL(USGS_STAT);
-  url.searchParams.set('format','rdb');
-  url.searchParams.set('sites',siteId);
-  url.searchParams.set('statReportType','daily');
-  url.searchParams.set('statTypeCd','p10,p25,p50,p75,p90');
-  url.searchParams.set('parameterCd','00060');
-  try{
-    const response=await fetch(url,{headers:{accept:'text/plain','user-agent':'ChrisIzworskiManisteeFieldMap/2.0 (https://chrisizworski.com/manistee-river-map/)'},signal:AbortSignal.timeout(6500)});
-    if(!response.ok)throw new Error(`USGS statistics returned ${response.status}`);
-    return parseStatsRdb(await response.text(),siteId);
-  }catch(_error){
-    return {gaugeId:siteId,p10:null,p25:null,p50:null,p75:null,p90:null};
+
+// Canonical station metadata stays source-owned; latest-continuous features
+// describe measurements and need not carry a station name or geometry.
+function modernGauges(readings){
+ return SITES.map(id=>{
+  const g=readings[id]||{},meta=field.gauges.find(x=>x.id===id),times={};
+  for(const [key,value] of Object.entries({flow:'discharge_cfs',temp_c:'water_temp_f',gage:'gage_height_ft',turbidity_fnu:'turbidity_fnu',do_mgl:'dissolved_oxygen_mgl'})){
+   if(g.observationStates?.[key]==='fresh')times[value]=g.observationTimes[key];
   }
+  return {...emptyGauge(id),name:meta?.name||id,latitude:meta?.lat??null,longitude:meta?.lon??null,
+   discharge_cfs:g.flow??null,water_temp_c:g.temp_c??null,water_temp_f:cToF(g.temp_c??null),gage_height_ft:g.gage??null,
+   turbidity_fnu:g.turbidity_fnu??null,dissolved_oxygen_mgl:g.do_mgl??null,
+   observation_times:times,observation_states:g.observationStates||{},
+   measured_at:Object.values(times).sort((a,b)=>Date.parse(a)-Date.parse(b))[0]||null};
+ });
+}
+// Legacy fallback is transitional, only for transport failure, never for
+// an empty, stale, seasonal, ambiguous, or malformed modern response.
+// Reuse the strict latest-observation validator including units/qualifiers.
+function legacyFeatures(payload){
+ if(!Array.isArray(payload?.value?.timeSeries))throw Error('Invalid legacy USGS collection');
+ const units={'00060':{'ft3/s':'ft^3/s','ft^3/s':'ft^3/s'},'00010':{'deg C':'degC','degC':'degC'},'00065':{ft:'ft'},'63680':{FNU:'FNU'},'00300':{'mg/L':'mg/l','mg/l':'mg/l'}};
+ const features=[];
+ for(const s of payload.value.timeSeries){
+  const id=siteCode(s),code=parameterCode(s);
+  if(!SITES.includes(id)||!Object.hasOwn(units,code))continue;
+  const rawUnit=s.variable?.unit?.unitCode;
+  const unit=units[code][rawUnit]||'unverified';
+  for(const block of s.values||[])for(const point of block.value||[]){
+   features.push({type:'Feature',properties:{monitoring_location_id:'USGS-'+id,parameter_code:code,time:point.dateTime,unit_of_measure:unit,qualifier:point.qualifiers||[],value:point.value}});
+  }
+ }
+ return {type:'FeatureCollection',features,numberReturned:features.length,links:[]};
+}
+async function loadObservations(fetchImpl=fetch,now=()=>Date.now()){
+ let response,source='modern-latest-continuous',fallbackReason=null;
+ try{response=await modern.read(modern.latestUrl(SITES),fetchImpl,5000);}
+ catch(error){
+  // Only a bounded transient transport failure permits the old API.
+  // A 4xx other than rate-limit, schema error, or empty valid response
+  // does not justify replacing the current evidence with another feed.
+  if(/USGS HTTP 4\d\d/.test(String(error.message))&&!/HTTP 429/.test(String(error.message)))throw error;
+  fallbackReason=String(error.message||error).slice(0,140);
+  const url=new URL(USGS_IV);
+  url.searchParams.set('format','json');url.searchParams.set('sites',SITES.join(','));
+  url.searchParams.set('parameterCd','00010,00060,00065,63680,00300');url.searchParams.set('siteStatus','all');
+  response=await modern.read(url,fetchImpl,5000);
+  source='legacy-waterservices-fallback';
+ }
+ const payload=await response.json();
+ const readings=modern.parseLiveObservations(source==='modern-latest-continuous'?payload:legacyFeatures(payload),SITES,now());
+ return {gauges:modernGauges(readings),source,fallbackReason};
+}
+async function loadNormals(fetchImpl=fetch,now=new Date()){
+ try{
+  const response=await modern.read(modern.normalsUrl(SITES,now),fetchImpl,5000);
+  return {stats:modern.parseSeasonalNormals(await response.json(),SITES,modern.localMonthDay(now)),available:true};
+ }catch{return {stats:{},available:false};}
 }
 
 module.exports=async function handler(req,res){
@@ -114,22 +160,11 @@ module.exports=async function handler(req,res){
     res.setHeader('Allow','GET, HEAD');
     return res.status(405).json({error:'Method not allowed'});
   }
-  const url=new URL(USGS_IV);
-  url.searchParams.set('format','json');
-  url.searchParams.set('sites',SITES.join(','));
-  url.searchParams.set('parameterCd','00010,00060,00065,63680,00300');
-  url.searchParams.set('siteStatus','all');
   try{
-    const [response,statsList]=await Promise.all([
-      fetch(url,{headers:{accept:'application/json','user-agent':'ChrisIzworskiManisteeFieldMap/2.0 (https://chrisizworski.com/manistee-river-map/)'},signal:AbortSignal.timeout(9000)}),
-      Promise.all(SITES.map(getStats))
-    ]);
-    if(!response.ok)throw new Error(`USGS returned ${response.status}`);
-    const payload=await response.json();
-    const statsBySite=new Map(statsList.map(s=>[s.gaugeId,s]));
+    const [live,normals]=await Promise.all([loadObservations(),loadNormals()]);
     const now=Date.now();
-    const gauges=normalize(payload,now).map(g=>{
-      const stats=statsBySite.get(g.id)||{};
+    const gauges=live.gauges.map(g=>{
+      const stats=normals.stats[g.id]||{gaugeId:g.id,p10:null,p25:null,p50:null,p75:null,p90:null};
       return {...g,seasonal_stats:stats,temperature_context:tempContext(g.water_temp_f),flow_context:flowContext(g.discharge_cfs,stats)};
     });
     for(const gauge of gauges){
@@ -137,11 +172,15 @@ module.exports=async function handler(req,res){
       gauge.age_minutes=Number.isFinite(t)?Math.round((now-t)/60000):null;
       gauge.fresh=gauge.age_minutes!==null&&gauge.age_minutes>=0&&gauge.age_minutes<=180;
     }
-    res.setHeader('Cache-Control','public, s-maxage=600, stale-while-revalidate=1200');
+    const hasLive=gauges.some(g=>g.fresh);
+    res.setHeader('Cache-Control',!hasLive?'no-store':live.source==='legacy-waterservices-fallback'?'public, s-maxage=60':'public, s-maxage=600, stale-while-revalidate=1200');
     return res.status(200).json({
-      source:'USGS Water Services — provisional instantaneous values plus approved daily statistics, subject to revision and availability',
+      source:'USGS Water Data — provisional instantaneous values plus approved daily normals, subject to revision and availability',
+      observation_source:live.source,observation_source_url:live.source==='modern-latest-continuous'?modern.IV:USGS_IV,
+      fallback_reason:live.fallbackReason,observations_available:hasLive,normals_available:normals.available,
+      statistics_date:modern.localMonthDay(new Date(now)),
       source_url:'https://waterdata.usgs.gov/',
-      statistics_source_url:'https://waterservices.usgs.gov/docs/statistics/',
+      statistics_source_url:modern.NORMALS,
       fetched_at:new Date().toISOString(),
       gauges,
       disclaimer:'Each gauge describes its measured location. Seasonal flow comparisons use approved USGS daily statistics for this calendar date when available. They are descriptive context, not a fishing-quality or boating-safety score.'
@@ -152,4 +191,4 @@ module.exports=async function handler(req,res){
   }
 };
 
-module.exports._test={finite,cToF,parameterCode,siteCode,latest,normalize,tempContext,flowContext,parseStatsRdb,SITES};
+module.exports._test={finite,cToF,parameterCode,siteCode,latest,normalize,tempContext,flowContext,parseStatsRdb,SITES,modernGauges,legacyFeatures,loadObservations,loadNormals};

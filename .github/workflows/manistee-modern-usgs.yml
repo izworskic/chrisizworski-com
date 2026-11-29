@@ -1,0 +1,22 @@
+name: Manistee modern USGS source acceptance
+on:
+  pull_request:
+    paths:
+      - api/manistee-river-conditions.js
+      - lib/manistee-usgs.js
+      - scripts/verify-manistee-modern-usgs.cjs
+      - .github/workflows/manistee-modern-usgs.yml
+permissions:
+  contents: read
+jobs:
+  modern-source:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node scripts/verify-manistee-modern-usgs.cjs
