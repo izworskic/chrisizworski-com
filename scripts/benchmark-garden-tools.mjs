@@ -219,15 +219,23 @@ const tools = [
     personalize: p => p.choose('zone', '3-4'),
     refine: p => p.choose('space', 'balcony'),
     samples: load => { const out = []; for (const z of ['3-4', '5', '6a', '6b-7']) for (const sp of ['large', 'balcony']) { const p = load(); p.choose('zone', z); p.choose('space', sp); out.push(p.text('mmTitle') + ' ' + p.texts('.mm-why li').slice(0, 3).join(' ')); } return out; },
-    correctName: 'Three different picks for every answer combination, matching the API, with no server call',
+    correctName: 'All 1024 answer combinations respect sunlight and space, explicit uncertainty, and browser/API parity',
     correct: load => {
-      const p = load(); const M = p.ctx.HeirloomMatch;
-      const api = JSON.parse(JSON.stringify(M.chooseVarieties({ zone: 'Zone 6a', sun: 'Full sun', space: 'Medium in-ground garden', experience: 'Beginner', goal: 'Best flavor' })));
-      let ok = true;
-      for (const z of ['3-4', '5', '6a', '6b-7']) for (const s of ['full', 'mostly', 'partial', 'shade']) for (const sp of ['large', 'medium', 'raised', 'balcony']) for (const g of ['flavor', 'seed', 'yield', 'rare']) {
-        const v = M.match({ zone: z, sun: s, space: sp, experience: 'beginner', goal: g }).varieties; if (v.length !== 3 || new Set(v.map(x => x.name)).size !== 3) ok = false;
+      const p=load(),M=p.ctx.HeirloomMatch;
+      const api=M.chooseVarieties({zone:'Zone 6a',sun:'Full sun',space:'Medium in-ground garden',experience:'Beginner',goal:'Best flavor'});
+      let ok=api.length===3;
+      for(const zone of ['3-4','5','6a','6b-7'])for(const sun of ['full','mostly','partial','shade'])for(const space of ['large','medium','raised','balcony'])for(const experience of ['beginner','intermediate','experienced','expert'])for(const goal of ['flavor','seed','yield','rare']){
+        const a={zone,sun,space,experience,goal},r=M.match(a),v=r.varieties,c=r.alternatives;
+        const compatible=M.varieties.filter(x=>x.spaces.includes(space)&&x.sun<=r.answers.sunMin);
+        if(v.length!==Math.min(3,compatible.length)||new Set([...v,...c].map(x=>x.name)).size!==v.length+c.length||v.length+c.length>3||
+           v.some(x=>!x.fits.sun||!x.fits.space||x.fits.season!==null||x.fit!=='screened')||
+           c.some(x=>x.fits.sun||!x.fits.space||x.fit!=='conditional')||
+           JSON.stringify(M.chooseVarieties(a).map(x=>x.name))!==JSON.stringify(v.map(x=>x.name)))ok=false;
       }
-      return ok && api.length === 3 && !/fetch\('\/api\/matchmaker'/.test(p.html);
+      p.choose('sun','shade');
+      return ok&&p.text('mmBadge')==='No confirmed match'&&p.$('mmList').children.length===0&&
+        M.match({zone:'invented',sun:'full',space:'large',experience:'beginner',goal:'flavor'}).status==='INVALID'&&
+        !/fetch\('\/api\/matchmaker'/.test(p.html);
     }
   })
 ];
