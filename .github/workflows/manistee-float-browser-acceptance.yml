@@ -6,6 +6,7 @@ on:
     paths:
       - 'api/manistee-float-v1.js'
       - 'api/manistee-river-hydrography.js'
+      - 'api/manistee-river-conditions.js'
       - 'public/manistee-river-map/**'
       - 'public/assets/manistee-*.js'
       - 'scripts/verify-manistee-float-browser.cjs'
@@ -16,6 +17,7 @@ on:
     paths:
       - 'api/manistee-float-v1.js'
       - 'api/manistee-river-hydrography.js'
+      - 'api/manistee-river-conditions.js'
       - 'public/manistee-river-map/**'
       - 'public/assets/manistee-*.js'
       - 'scripts/verify-manistee-float-browser.cjs'
@@ -31,7 +33,7 @@ concurrency:
 
 jobs:
   local-map-and-api:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
