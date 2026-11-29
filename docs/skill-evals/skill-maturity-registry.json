@@ -883,12 +883,12 @@
     {
       "id": "change-intake",
       "family": "Network operations",
-      "scope": "Opening or starting any PR, overlapping PRs, Codex review limit",
-      "expectedOutput": "Intake line in the PR body; extend, supersede or hold instead of a duplicate PR",
+      "scope": "Opening or starting any PR, overlapping PRs, review-provider outage",
+      "expectedOutput": "Intake line, overlap/cap compliance, eligible exact-head review path; independent review for high-risk changes",
       "routing": "Before any PR in this repository",
       "authorization": "relevant-authorized-task",
       "documentedState": "documented",
-      "auditedSkillBlob": "300f7fe26538de738795b413ac1ede28a14c288f",
+      "auditedSkillBlob": "133f9d7636217691ee6469f84bfba1061c414a6b",
       "mirrors": [
         ".agents/skills/change-intake/SKILL.md",
         ".claude/skills/change-intake/SKILL.md",
