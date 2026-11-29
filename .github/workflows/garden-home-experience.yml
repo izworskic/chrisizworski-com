@@ -55,6 +55,8 @@ on:
       - 'tests/garden-pest-science.test.js'
       - 'api/michigan-garden-pest-watch.js'
       - 'scripts/verify-garden-pest-watch-browser.cjs'
+      - 'public/michigan-frost-dates/**'
+      - 'scripts/verify-michigan-frost-browser.cjs'
       - 'public/leafcutter-bees/**'
       - 'api/leafcutter-release-weather.js'
       - 'lib/leafcutter-release.cjs'
@@ -87,6 +89,8 @@ jobs:
           echo "CHROME_PATH=$(command -v google-chrome || command -v chromium-browser)" >> "$GITHUB_ENV"
       - name: Check selections and layout at phone, tablet and desktop widths
         run: node scripts/verify-garden-home-browser.cjs
+      - name: Check Michigan historical frost decisions and calendar at four widths
+        run: node scripts/verify-michigan-frost-browser.cjs
       - name: Check leafcutter release forecast and mobile states
         run: node scripts/verify-leafcutter-browser.cjs
       - name: Validate georeferenced research-grade beetle evidence filters and historic comparability
@@ -122,6 +126,7 @@ jobs:
           path: |
             artifacts/garden-home-browser/
             artifacts/leafcutter-browser/
+            artifacts/michigan-frost-browser/
             artifacts/garden-pest-watch-browser/
             artifacts/garden-pest-python-fieldbook/
             artifacts/garden-earworm-2027-browser/

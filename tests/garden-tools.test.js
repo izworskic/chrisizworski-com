@@ -20,16 +20,28 @@ test('planting calendar: this week, crop lookup and old links', () => {
   assert.match(quiet.text('weekWhy'), /Tend what is growing/);
 });
 
-test('frost dates: plain odds for a planting day, past-frost and fall answers', () => {
+test('frost dates: published odds, bounded ranges, record limits and fall context', () => {
   const p = loadTool(f('michigan-frost-dates'), { today: '2026-04-20' });
-  assert.match(p.text('frostTitle'), /^In Bay City, plant tender crops after May 9\./);
-  assert.equal(p.text('riskBadge'), 'Too early for tender plants');
+  assert.match(p.text('frostTitle'), /^In Bay City, May 9 is the cautious spring planning date\./);
+  assert.equal(p.text('riskBadge'), 'Historical risk range');
+  assert.match(p.text('riskTitle'), /75.100% historical risk range/);
+  p.set('plantDate', '2026-05-02');
+  assert.match(p.text('riskTitle'), /50% chance/);
+  p.set('plantDate', '2026-05-05');
+  assert.match(p.text('riskTitle'), /25.50% historical risk range/);
   p.set('plantDate', '2026-05-12');
-  assert.match(p.text('riskTitle'), /May 12: a frost still comes later in about 1 spring in 5/);
+  assert.match(p.text('riskTitle'), /after the 25% date; risk is not quantified/);
+  p.set('plantDate', '2026-05-26');
+  assert.match(p.text('riskTitle'), /latest spring freeze in the source record/);
   p.set('plantDate', '2026-06-10');
-  assert.equal(p.text('riskBadge'), 'Past spring frost');
+  assert.equal(p.text('riskBadge'), 'Exact risk not reported');
+  assert.match(p.text('riskWhy'), /does not establish zero risk/);
   const fall = loadTool(f('michigan-frost-dates'), { today: '2026-10-24' });
-  assert.equal(fall.text('riskBadge'), 'Past first fall frost');
+  assert.equal(fall.text('riskBadge'), 'Fall planning');
+  assert.match(fall.text('riskTitle'), /at or beyond the approximate fall reference/);
+  fall.set('stationSel', 'adrian');
+  assert.match(fall.text('riskTitle'), /no documented fall reference/);
+  assert.match(fall.text('frostFacts'), /Not reported/);
   assert.equal((p.html.match(/<tr data-n=/g) || []).length, 78, 'the full station table stays');
 });
 
@@ -37,7 +49,7 @@ test('frost guide stays evergreen and calendar respects selected season', () => 
   const november = loadTool(f('michigan-frost-dates'), { today: '2026-11-20', search: '?station=bay-city' });
   assert.match(november.html, /<title>Michigan Last Frost Dates by City: Frost Risk & Planting<\/title>/);
   assert.doesNotMatch(november.html, /<h1>[^<]*2026/);
-  assert.match(november.text('frostSeason'), /Planning for spring 2027/);
+  assert.match(november.text('frostSeason'), /calendar export for 2027/);
   november.click('icsBtn');
   const next = november.doc.downloads.at(-1);
   assert.match(next, /DTSTART;VALUE=DATE:202704/);
@@ -46,7 +58,7 @@ test('frost guide stays evergreen and calendar respects selected season', () => 
 
   const chosen = loadTool(f('michigan-frost-dates'), { today: '2026-11-20', search: '?station=bay-city&date=2028-05-12' });
   assert.match(chosen.text('frostSeason'), /Checking May 12, 2028/);
-  assert.equal(chosen.text('riskBadge'), 'Some risk');
+  assert.equal(chosen.text('riskBadge'), 'Exact risk not reported');
   chosen.click('icsBtn');
   const selected = chosen.doc.downloads.at(-1);
   assert.match(selected, /DTSTART;VALUE=DATE:202804/);
@@ -54,24 +66,24 @@ test('frost guide stays evergreen and calendar respects selected season', () => 
   assert.doesNotMatch(selected, /DTSTART;VALUE=DATE:2027/);
 
   const spring = loadTool(f('michigan-frost-dates'), { today: '2027-04-20' });
-  assert.match(spring.text('frostSeason'), /Planning for spring 2027/);
+  assert.match(spring.text('frostSeason'), /Spring planning for 2027/);
 });
 
 test('frost planning rolls to next spring after local fall frost, not spring thaw', () => {
   const summer = loadTool(f('michigan-frost-dates'), { today: '2027-06-10', search: '?station=bay-city' });
-  assert.match(summer.text('frostSeason'), /2027 growing season/);
-  assert.match(summer.text('frostSeason'), /typical first fall frost is around Oct 3/);
+  assert.match(summer.text('frostSeason'), /Spring planning for 2027/);
+  assert.match(summer.text('frostFacts'), /Oct 3/);
   summer.click('icsBtn');
   assert.match(summer.doc.downloads.at(-1), /DTSTART;VALUE=DATE:202704/);
   assert.match(summer.doc.downloads.at(-1), /DTSTART;VALUE=DATE:202710/);
 
   const before = loadTool(f('michigan-frost-dates'), { today: '2027-10-02', search: '?station=bay-city' });
-  assert.match(before.text('frostSeason'), /2027 growing season/);
+  assert.match(before.text('frostSeason'), /calendar export for 2027/);
   const boundary = loadTool(f('michigan-frost-dates'), { today: '2027-10-03', search: '?station=bay-city' });
-  assert.match(boundary.text('frostSeason'), /2027 growing season/);
+  assert.match(boundary.text('frostSeason'), /calendar export for 2027/);
 
   const following = loadTool(f('michigan-frost-dates'), { today: '2027-10-04', search: '?station=bay-city' });
-  assert.match(following.text('frostSeason'), /Planning for spring 2028/);
+  assert.match(following.text('frostSeason'), /calendar export for 2028/);
   following.click('icsBtn');
   const next = following.doc.downloads.at(-1);
   assert.match(next, /DTSTART;VALUE=DATE:202804/);
