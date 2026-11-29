@@ -47,6 +47,8 @@
     var issued = Date.parse(timestamp);
     return !Number.isFinite(issued) || Date.now() - issued > hours * 3600e3 || issued - Date.now() > 2 * 3600e3;
   }
+  // Every current-season consumer uses the same packet eligibility rule.
+  function seasonIsFresh(s) { return Boolean(s && s.ok === true && !olderThan(s.generatedAt, 36)); }
   function dataNow() { return state.data ? Date.parse(state.data.generatedAt) : Date.now(); }
   function place(r) { return C.prettyPlace(r.place); }
   function where(r) { var c = C.countyLabel(r.county); return place(r) + (c ? ', ' + c : ''); }
@@ -265,9 +267,13 @@
   }
   function dateOnly(d) { return C.when(d + 'T16:00:00Z').replace(/^\w+, /, '').replace(/,[^,]*$/, ''); }
   function stationLines(lat, lon) {
-    var x = C.stationContext(lat, lon, state.season);
-    if (!x) return '';
-    var parts = [];
+    if (!state.season) return '';
+    var fresh = seasonIsFresh(state.season);
+    // Retain explicitly labeled historical totals, but never pass an expired
+    // or failed current-season packet into a town's local station answer.
+    var x = C.stationContext(lat, lon, fresh ? state.season : { lastSeason: state.season.lastSeason });
+    var parts = fresh ? [] : ['Current-season station data is unavailable or out of date.'];
+    if (!x) return parts.length ? '<p class="season-line">' + parts.join(' ') + '</p>' : '';
     var at = esc(x.station) + ' (' + Math.round(x.miles) + ' mi ' + x.dir + ')';
     if (x.season && x.season.anySnow) {
       parts.push('Season so far at the nearest climate station, ' + at + ': <strong>' + esc(C.inches(x.season.total)) + '</strong>' + (x.season.pctOfNormal != null ? ', ' + x.season.pctOfNormal + '% of normal' : '') + '.');
@@ -381,10 +387,12 @@
     var cur = s.season, sum = $('seasonSummary'), box = $('seasonCurrent'), last = $('lastSeasonBox'), liveBars = $('seasonLiveBars');
     var regionFilter = function (st) { return !state.region || st.region === state.region; };
     document.querySelectorAll('#lastSeasonTable tbody tr').forEach(function (tr) { tr.hidden = !regionFilter({ region: tr.getAttribute('data-region') }); });
-    if (olderThan(s.generatedAt, 36)) {
+    if (!seasonIsFresh(s)) {
       if (liveBars) liveBars.hidden = true;
       box.hidden = true;
-      sum.textContent = 'The current-season station report was last checked more than 36 hours ago. Updated season comparisons are paused; last winter\'s historical figures remain below.';
+      sum.textContent = s.ok !== true
+        ? 'Current-season station data is unavailable. Last winter\'s historical figures remain below.'
+        : 'The current-season station report is out of date or its check time is invalid. Updated season comparisons are paused; last winter\'s historical figures remain below.';
       last.open = true;
       return;
     }
