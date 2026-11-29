@@ -14,14 +14,25 @@
     try { return new Intl.DateTimeFormat('en-US', { timeZone: 'America/Detroit', hour: 'numeric' }).format(new Date(value)); }
     catch { return '—'; }
   };
-  const cToF = (c) => Number.isFinite(Number(c)) ? Math.round((Number(c) * 9 / 5) + 32) : null;
-  const msToMph = (ms) => Number.isFinite(Number(ms)) ? Math.round(Number(ms) * 2.23694) : null;
-  const finite = (v) => Number.isFinite(Number(v)) ? Number(v) : null;
+  const finite = v => (typeof v==='number'||typeof v==='string'&&v.trim()!=='')&&Number.isFinite(Number(v))?Number(v):null;
+  const cToF = c => finite(c)===null?null:Math.round(finite(c)*9/5+32);
+  const msToMph = ms => finite(ms)===null?null:Math.round(finite(ms)*2.23694);
+  const recent=(stamp,hours)=>{const t=Date.parse(stamp||'');return Number.isFinite(t)&&t<=Date.now()&&Date.now()-t<=hours*3600000;};
+  function validPeriods(properties){
+    if(!recent(properties?.updateTime||properties?.generatedAt,12))return [];
+    const seen=new Map(),conflict=new Set(),now=Date.now();
+    for(const p of Array.isArray(properties.periods)?properties.periods:[]){
+      const t=Date.parse(p?.startTime||'');if(!Number.isFinite(t)||t<now-3600000||t>now+7*86400000||!['F','C'].includes(p.temperatureUnit)||finite(p.temperature)===null)continue;
+      const key=Math.floor(t/3600000),sig=JSON.stringify([p.temperature,p.temperatureUnit,p.windSpeed,p.probabilityOfPrecipitation,p.isDaytime,p.shortForecast]);
+      if(seen.has(key)&&seen.get(key).sig!==sig)conflict.add(key);else if(!seen.has(key))seen.set(key,{p,sig});
+    }
+    return [...seen].filter(([k])=>!conflict.has(k)).sort(([a],[b])=>a-b).map(([,x])=>x.p);
+  }
   const esc = (s) => String(s ?? '').replace(/[&<>'"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[c]));
 
   function parseWind(text) {
     const nums = String(text || '').match(/\d+(?:\.\d+)?/g);
-    if (!nums) return 0;
+    if (!nums || !/mph/i.test(text)) return null;
     return Math.max(...nums.map(Number).filter(Number.isFinite));
   }
   function setCard(id, valueId, detailId, level, value, detail) {
@@ -39,19 +50,20 @@
     return /Extreme|Severe/i.test(p.severity || '') || /Tornado|Severe Thunderstorm|Flash Flood|Flood Warning|High Wind|Winter Storm|Ice Storm|Blizzard|Snow Squall/i.test(p.event || '');
   }
   function chooseBestWindow(periods) {
-    const candidates = periods.slice(0, 8).map((p) => {
+    const candidates = periods.slice(0, 8).filter(p=>p.isDaytime===true&&finite(p?.probabilityOfPrecipitation?.value)!==null&&parseWind(p.windSpeed)!==null).map((p) => {
       const precip = finite(p?.probabilityOfPrecipitation?.value) ?? 0;
       const wind = parseWind(p?.windSpeed);
       const storm = /thunder|storm/i.test(p?.shortForecast || '');
       const score = precip + wind * 1.5 + (p?.isDaytime ? 0 : 80) + (storm ? 100 : 0);
       return { p, score };
     }).filter(x => x.p?.isDaytime !== false);
-    return candidates.sort((a,b) => a.score - b.score)[0]?.p || periods[0] || null;
+    return candidates.sort((a,b) => a.score - b.score)[0]?.p || null;
   }
   function classifyHike(periods, alerts) {
-    const serious = alerts.find(alertIsSerious);
+    const serious = (alerts||[]).find(alertIsSerious);
     if (serious) return { level:'hold', value:'Hold / reassess', detail:`Active ${serious.properties?.event || 'weather alert'} near the sanctuary.` };
     const next = periods.slice(0, 6);
+    if(!Array.isArray(alerts)||next.length!==6||next.some((p,i)=>finite(p.probabilityOfPrecipitation?.value)===null||finite(p.probabilityOfPrecipitation?.value)<0||finite(p.probabilityOfPrecipitation?.value)>100||parseWind(p.windSpeed)===null||typeof p.isDaytime!=='boolean'||!p.shortForecast||(i&&Date.parse(p.startTime)-Date.parse(next[i-1].startTime)!==3600000)))return {level:'watch',value:'Weather evidence incomplete',detail:'A favorable hiking window cannot be established from missing alert or hourly forecast evidence. Check NWS and sanctuary postings.'};
     const precipMax = Math.max(0, ...next.map(p => finite(p?.probabilityOfPrecipitation?.value) ?? 0));
     const windMax = Math.max(0, ...next.map(p => parseWind(p?.windSpeed)));
     const thunder = next.some(p => /thunder|storm/i.test(p?.shortForecast || ''));
@@ -61,7 +73,8 @@
     if (precipMax >= 70) return { level:'watch', value:'Wet window', detail:`Rain chance reaches ${Math.round(precipMax)}%. Expect a wetter forest experience.${bestText}` };
     if (windMax >= 25) return { level:'watch', value:'Windy forest', detail:`Forecast wind reaches about ${Math.round(windMax)} mph. In old growth, stay alert for falling branches.${bestText}` };
     if (precipMax >= 40) return { level:'watch', value:'Mixed', detail:`Rain chance reaches ${Math.round(precipMax)}%, but a workable window may exist.${bestText}` };
-    return { level:'good', value:'Good weather window', detail:`No major weather limiter shows in the next several hours.${bestText}` };
+    if(!best)return {level:'watch',value:'No daylight window verified',detail:'No complete daylight forecast window was found. Check the route clock and current conditions.'};
+    return { level:'good', value:'Weather window only', detail:`No major weather limiter shows in the available forecast. Trail and road access are not verified.${bestText}` };
   }
   function bugRead(obs) {
     const month = Number(new Intl.DateTimeFormat('en-US', { timeZone:'America/Detroit', month:'numeric' }).format(new Date()));
@@ -84,6 +97,7 @@
   }
   function renderAlerts(features) {
     const root = $('alerts'); if (!root) return;
+    if(!Array.isArray(features)){root.textContent='NWS alert check unavailable. Do not assume no alerts.';return;}
     if (!features.length) { root.innerHTML = '<div class="quiet"><strong>No active NWS alerts at the sanctuary point.</strong> Forecast conditions can still change quickly in the Keweenaw.</div>'; return; }
     root.innerHTML = features.slice(0,4).map(a => {
       const p = a.properties || {};
@@ -191,20 +205,20 @@
     return ((Number(m[1] || 0) * 24 + Number(m[2] || 0)) * 60 + Number(m[3] || 0)) * 60000;
   }
   function toSnowInches(value, unitCode) {
-    const n = finite(value); if (n === null) return null;
+    const n = finite(value); if (n === null || n < 0) return null;
     const unit = String(unitCode || '').toLowerCase();
     if (unit.includes('mm')) return n / 25.4;
     if (unit.includes('cm')) return n / 2.54;
     if (unit.includes('[in') || unit.endsWith(':in') || unit.includes('inch')) return n;
     if (unit.includes(':m') || unit.endsWith('unit:m')) return n * 39.3701;
-    return n / 25.4;
+    return null;
   }
   function sumGridSnow(grid, hours) {
     const prop = grid?.properties?.snowfallAmount;
     const values = Array.isArray(prop?.values) ? prop.values : [];
-    if (!values.length) return null;
+    if (!values.length || !recent(grid?.properties?.updateTime,12)) return null;
     const now = Date.now(), cutoff = now + hours * 3600000;
-    let total = 0, found = false;
+    let total = 0;const covered=[];
     for (const row of values) {
       const [startText, durText] = String(row?.validTime || '').split('/');
       const start = Date.parse(startText), dur = durationMs(durText), amount = toSnowInches(row?.value, prop?.uom);
@@ -212,10 +226,10 @@
       const end = start + dur;
       const overlap = Math.max(0, Math.min(end, cutoff) - Math.max(start, now));
       if (!overlap) continue;
-      found = true;
+      covered.push([Math.max(start,now),Math.min(end,cutoff)]);
       total += amount * (overlap / dur);
     }
-    return found ? total : 0;
+    covered.sort((a,b)=>a[0]-b[0]);let cursor=now;for(const [a,b] of covered){if(a!==cursor)return null;cursor=b;}return cursor===cutoff?total:null;
   }
   function observedSnowDepth(obs) {
     const prop = obs?.snowDepth;
@@ -226,7 +240,7 @@
     const snow24 = sumGridSnow(grid, 24), snow48 = sumGridSnow(grid, 48), depth = observedSnowDepth(obs);
     const snowWords = periods.slice(0,24).some(p => /snow|flurr|blizzard|wintry/i.test(p?.shortForecast || ''));
     let level = 'good', value = 'No new snow signal';
-    if (snow24 === null) { level = snowWords || (depth !== null && depth >= 1) ? 'watch' : 'good'; value = snowWords ? 'Snow possible' : 'Snow grid unavailable'; }
+    if (snow24 === null) { level = 'watch'; value = snowWords ? 'Snow possible' : 'Snow grid unavailable'; }
     else if (snow24 >= 3) { level = 'watch'; value = `${snow24.toFixed(1)} in / 24h`; }
     else if (snow24 >= 0.5) { level = 'watch'; value = `${snow24.toFixed(1)} in / 24h`; }
     else if (depth !== null && depth >= 1) { level = 'watch'; value = 'Snow nearby'; }
@@ -249,52 +263,42 @@
     el.innerHTML = parts.join(' ');
   }
 
-  async function fallColor() {
-    try {
-      const data = await getJson('/api/fall-color?view=conditions');
-      const regions = Array.isArray(data?.regions) ? data.regions : [];
-      const region = regions.find(r => /keweenaw|western upper|western up|wup/i.test([r?.id,r?.slug,r?.name,r?.region].filter(Boolean).join(' ')));
-      if (!region) throw new Error('Keweenaw region not found');
-      const stage = region.stage || region.status || region.label || region.phase || null;
-      const pct = finite(region.colorPct ?? region.color_pct ?? region.percent ?? region.progress);
-      $('fallTitle').textContent = stage ? `Keweenaw: ${stage}` : 'Keweenaw live color context';
-      $('fallDetail').textContent = pct !== null ? `The site's live regional model currently reads about ${Math.round(pct)}% color development. Open the Keweenaw tracker for the full source breakdown.` : `Live regional data updated ${data.updated ? new Date(data.updated).toLocaleString() : 'recently'}. Open the Keweenaw tracker for the full source breakdown.`;
-    } catch {
-      $('fallTitle').textContent = 'Keweenaw color tracker';
-      $('fallDetail').textContent = 'Live regional color data is temporarily unavailable here. The dedicated Keweenaw page remains the source for fall timing and current model detail.';
-    }
+  function fallColor() {
+    const month=Number(new Intl.DateTimeFormat('en-US',{timeZone:'America/Detroit',month:'numeric'}).format(new Date()));
+    $('fallTitle').textContent='Keweenaw seasonal color tracker';
+    $('fallDetail').textContent=[11,12,1,2,3,4,5,6,7].includes(month)?'Outside the main fall-color season. The dedicated tracker provides typical seasonal planning, not a current foliage observation.':'Open the dedicated Keweenaw tracker for dated model evidence and typical timing; this page does not infer current foliage.';
   }
   async function load() {
     setSeasonAccess();
-    fallColor();
-    loadSun();
+    fallColor(); // the local solar clock is the sole daylight renderer
     try {
       const point = await getJson(`${NWS}/points/${LAT.toFixed(4)},${LON.toFixed(4)}`);
       const props = point?.properties || {};
-      if (!props.forecastHourly) throw new Error('NWS point lookup did not return an hourly forecast');
+      const gridId=String(props.gridId||''),x=props.gridX,y=props.gridY;
+      if(!/^[A-Z]{3}$/.test(gridId)||!Number.isInteger(x)||!Number.isInteger(y)||props.forecastHourly!==`${NWS}/gridpoints/${gridId}/${x},${y}/forecast/hourly`)throw Error('NWS forecast mapping unavailable');
       const requests = [
         getJson(props.forecastHourly),
-        getJson(`${NWS}/alerts/active?point=${LAT.toFixed(4)},${LON.toFixed(4)}`).catch(() => ({features:[]})),
+        getJson(`${NWS}/alerts/active?point=${LAT.toFixed(4)},${LON.toFixed(4)}`).catch(() => null),
         props.observationStations ? getJson(props.observationStations).catch(() => null) : Promise.resolve(null),
         props.forecastGridData ? getJson(props.forecastGridData).catch(() => null) : Promise.resolve(null)
       ];
       const [forecast, alertData, stationData, gridData] = await Promise.all(requests);
-      const periods = forecast?.properties?.periods || [];
-      const alerts = alertData?.features || [];
+      const periods = validPeriods(forecast?.properties);
+      const alerts = Array.isArray(alertData?.features)?alertData.features:null;
       let obs = null;
       const stationId = stationData?.features?.[0]?.id;
-      if (stationId) obs = await getJson(`${stationId}/observations/latest`).then(x => x?.properties || null).catch(() => null);
+      if(typeof stationId==='string'&&/^https:\/\/api\.weather\.gov\/stations\/[A-Z0-9]+$/.test(stationId)) obs = await getJson(`${stationId}/observations/latest`).then(x => x?.properties?.station===stationId&&recent(x.properties.timestamp,3)?x.properties:null).catch(() => null);
 
       const hike = classifyHike(periods, alerts);
       setCard('hikeCard','hikeValue','hikeDetail',hike.level,hike.value,hike.detail);
       const now = periods[0];
       const rain = finite(now?.probabilityOfPrecipitation?.value);
-      setCard('weatherCard','weatherValue','weatherDetail','good',now ? `${now.temperature}°${now.temperatureUnit || 'F'} · ${now.shortForecast || ''}` : 'Unavailable',now ? `${rain === null ? 'Rain chance unavailable' : `${Math.round(rain)}% rain`} · ${now.windSpeed || ''} ${now.windDirection || ''}` : 'NWS hourly forecast unavailable.');
+      setCard('weatherCard','weatherValue','weatherDetail',now?'good':'watch',now ? `${now.temperature}°${now.temperatureUnit || 'F'} · ${now.shortForecast || ''}` : 'Unavailable',now ? `${rain === null ? 'Rain chance unavailable' : `${Math.round(rain)}% rain`} · ${now.windSpeed || ''} ${now.windDirection || ''}` : 'NWS hourly forecast unavailable.');
       const bug = bugRead(obs); setCard('bugCard','bugValue','bugDetail',bug.level,bug.value,bug.detail);
       const snow = snowRead(gridData, periods, obs); setCard('snowCard','snowValue','snowDetail',snow.level,snow.value,snow.detail); renderSnowLong(snow);
       renderHourly(periods); renderAlerts(alerts);
       if ($('forestFeel')) $('forestFeel').textContent = forestFeel(obs);
-      if ($('asOf')) $('asOf').textContent = `Live NWS read updated ${new Intl.DateTimeFormat('en-US',{timeZone:'America/Detroit',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}).format(new Date())} ET · Estivant Pines trailhead ${LAT.toFixed(4)}, ${LON.toFixed(4)}.`;
+      if ($('asOf')) $('asOf').textContent = `NWS hourly forecast ${periods.length?'issued '+new Date(forecast.properties.updateTime||forecast.properties.generatedAt).toISOString():'unavailable or stale'} · Nearby observation ${obs?obs.timestamp:'unavailable'} · Estivant Pines trailhead ${LAT.toFixed(4)}, ${LON.toFixed(4)}.`;
     } catch (err) {
       setCard('hikeCard','hikeValue','hikeDetail','watch','Live weather unavailable','Use the National Weather Service forecast for Copper Harbor before leaving. The route and access guidance below remains available.');
       setCard('weatherCard','weatherValue','weatherDetail','watch','Unavailable','NWS live data could not be loaded.');
