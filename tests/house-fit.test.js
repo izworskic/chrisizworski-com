@@ -41,7 +41,7 @@ test('opening form includes the full mortgage-rate what-if module before the fir
   assert.match(formMatch[1], /Adjust the mortgage rate/);
   assert.match(formMatch[1], /id="rateMarketSummary"/);
   assert.match(formMatch[1], /id="ratePct" name="ratePct"[^>]*value="7\.458"/);
-  assert.match(formMatch[1], /Latest published daily 30-year conforming average: 7\.458%/);
+  assert.match(formMatch[1], /Saved rate assumption: 7\.458%/);
   assert.doesNotMatch(formMatch[1], /placeholder="Loading…"/);
   assert.match(formMatch[1], /Change this to your lender quote if needed/);
   assert.match(formMatch[1], /Taxes, insurance, PMI and the other modeled monthly costs stay in the calculation/);
@@ -143,7 +143,7 @@ test('house client rejects HTML responses before attempting JSON parsing', () =>
   assert.match(js, /House calculator service returned an unexpected response/);
   assert.match(js, /await response\.text\(\)/);
   assert.doesNotMatch(js, /await response\.json\(\)/);
-  assert.match(html, /house-fit\.js\?v=20261007c/);
+  assert.match(html, /house-fit\.js\?v=20261129a/);
 });
 
 test('normalization fixes loan term and automatic assumptions instead of exposing extra inputs', () => {
@@ -332,7 +332,10 @@ test('house page exposes complete search, social-card and app discovery metadata
   const person = graph.find((node) => node['@id'] === 'https://chrisizworski.com/#person');
 
   assert.equal(page.datePublished, '2026-10-06');
-  assert.equal(page.dateModified, '2026-10-07');
+  const houseSitemap=readFileSync(path.join(root,'public','sitemap.xml'),'utf8');
+  const modified=houseSitemap.match(/<loc>https:\/\/chrisizworski\.com\/can-i-afford-this-house\/<\/loc>\s*<lastmod>(\d{4}-\d{2}-\d{2})<\/lastmod>/)?.[1];
+  assert.ok(modified, 'House route has a valid sitemap modification date');
+  assert.equal(page.dateModified, modified);
   assert.equal(page.inLanguage, 'en-US');
   assert.equal(page.mainEntity['@id'], app['@id']);
   assert.equal(app.applicationCategory, 'FinanceApplication');
@@ -396,7 +399,7 @@ test('first result uses the detailed monthly breakdown as the ledger', () => {
   assert.match(html, /Automatic planning estimate/);
   assert.match(html, /Maintenance reserve/);
   assert.match(html, /Modeled reserve, not a bill/);
-  assert.match(html, /TOTAL MONTHLY COST/);
+  assert.match(html, /MODELED MONTHLY COST/);
   assert.match(html, /Estimated carrying-cost range/);
   assert.match(html, /class="ledger-rule"/);
   assert.match(html, /id="trueMonthlyResult"/);
