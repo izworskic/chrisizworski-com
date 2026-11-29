@@ -410,7 +410,7 @@
     sum.innerHTML = cur.label + ' season through ' + esc(through) + '.' + (f ? ' First measurable snow: <strong>' + esc(C.inches(f.inches)) + ' at ' + esc(f.station) + '</strong> on ' + esc(C.when(f.date + 'T16:00:00Z').replace(/,[^,]*$/, '')) + '.' : '');
     var rows = cur.stations.filter(regionFilter).sort(function (a, b) { return b.total - a.total; });
     if (liveBars) {
-      var complete = rows.filter(function (st) { return Number.isFinite(st.pctOfNormal) && Number.isFinite(st.normal) && st.normal >= 2; }).slice(0, 5);
+      var complete = rows.filter(function (st) { return Number.isFinite(st.total) && st.total >= 0 && st.complete === true && Number.isFinite(st.pctOfNormal) && Number.isFinite(st.normal) && st.normal >= 2; }).slice(0, 5);
       liveBars.hidden = !complete.length;
       liveBars.innerHTML = complete.length ? '<h3>Current season against normal</h3>' +
         '<p>Percent of each station\'s normal through ' + esc(through) + '. The reference line is 100%; bars are capped at 200% on this visual scale, with exact values labeled.</p>' +
@@ -427,9 +427,10 @@
 
     $('seasonCaption').textContent = cur.label + ' season so far, ' + regionLabel();
     $('seasonTable').querySelector('tbody').innerHTML = rows.map(function (st) {
-      var pct = st.pctOfNormal != null ? st.pctOfNormal + '%' + (st.missing ? '<span class="rm">' + st.missing + ' d missing</span>' : '') : esc(st.pctNote || 'n/a');
-      var first = st.first ? C.when(st.first.date + 'T16:00:00Z').replace(/^\w+, /, '').replace(/,[^,]*$/, '') : 'not yet';
-      return '<tr><td>' + esc(st.name) + '</td><td class="in">' + esc(st.total.toFixed(1)) + '</td><td>' + (st.normal == null ? 'n/a' : esc(st.normal.toFixed(1))) + '</td><td>' + pct + '</td><td>' + esc(first) +
+      var validTotal = Number.isFinite(st.total) && st.total >= 0;
+      var pct = validTotal && st.complete === true && Number.isFinite(st.pctOfNormal) ? st.pctOfNormal + '%' + (st.missing ? '<span class="rm">' + esc(st.missing) + ' d missing</span>' : '') : esc(st.pctNote || 'n/a');
+      var first = validTotal && st.first ? C.when(st.first.date + 'T16:00:00Z').replace(/^\w+, /, '').replace(/,[^,]*$/, '') : validTotal && st.complete === true && st.missing === 0 ? 'not yet' : 'unknown';
+      return '<tr><td>' + esc(st.name) + '</td><td class="in">' + (validTotal ? esc(st.total.toFixed(1)) + (st.complete !== true || st.missing !== 0 ? '<span class="rm">incomplete or unverified</span>' : '') : 'unknown') + '</td><td>' + (Number.isFinite(st.normal) ? esc(st.normal.toFixed(1)) : 'n/a') + '</td><td>' + pct + '</td><td>' + esc(first) +
         (st.firstSnowNormal ? '<span class="rm">median ' + esc(st.firstSnowNormal) + '</span>' : '') + '</td></tr>';
     }).join('');
     box.hidden = false; last.open = false;
