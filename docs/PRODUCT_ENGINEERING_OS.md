@@ -60,6 +60,10 @@ Hard gates never shrink. Owner CI (`verify:all`), freshness, name-SERP/creator i
 - Is the issue only visual, copy, metadata, a broken control or cost? Choose the narrow method and preserve other contracts.
 - Is a specialist external capability explicitly requested? Verify authorized target, runtime, connection and permissions; if absent, mark NOT VERIFIED and use supported local alternatives. Do not invoke REA, Penpot, Stitch or third-party CLI/MCP automatically.
 
+### Provider-neutral review (owner decision 2026-11-29)
+
+The change-intake skill is authoritative for risk-tiered review and exact-head receipts. Codex is preferred but not a single point of failure. An outage or quota does not stop bounded development, PR creation or CI. With explicit owner authorization, low-risk changes may use documented structured same-agent review (never label it independent). High-risk changes require a genuinely separate reviewer. All mandatory CI, browser, freshness, source, identity, ads, privacy and production gates remain; no direct main push or auto-merge. The November 25 provider-specific freeze is superseded.
+
 ## 3. One execution loop
 
 1. Locate: authoritative source, canonical, generated outputs, open PRs, existing engines/components, source age, main verification and scope.
@@ -174,7 +178,7 @@ Added 2026-11-25 for running the agent crew and keeping shipped tools alive. Cas
 
 | Skill | Select when | Required output | Routing |
 | --- | --- | --- | --- |
-| [change-intake](../.agents/skills/change-intake/SKILL.md) | Opening or starting any PR, overlapping PRs, Codex review limit | Intake line in the PR body; extend, supersede or hold instead of a duplicate | Before any PR in this repository |
+| [change-intake](../.agents/skills/change-intake/SKILL.md) | Opening or starting any PR, overlapping PRs, review-provider outage | Intake line; extend or supersede overlapping work; select eligible exact-head review path | Before any PR in this repository |
 | [freshness-watch](../.agents/skills/freshness-watch/SKILL.md) | Live feeds, crons, scheduled commits, silently stale data | Freshness contract and portfolio-sentinel entry, or NOT MONITORED | When a live or scheduled-data tool ships or changes |
 | [incident-rollback](../.agents/skills/incident-rollback/SKILL.md) | Production broken after a deploy, rollback or revert requests | Prepared rollback or revert, live verification, postmortem entry | When production is affected; owner runs rollback and merge |
 | [tool-handoffs](../.agents/skills/tool-handoffs/SKILL.md) | Cross-tool links, shared place IDs, carrying place and date between tools | Registry-backed handoffs with state parameters and a measurement plan | When a tool should send visitors to another tool; one tool per PR |
