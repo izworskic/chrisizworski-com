@@ -667,6 +667,7 @@
     drawChart();
     if (!regionData(currentSlug)) onRegionChange(currentSlug);
     else if (map) updateMap();
+    checkOverlayExpiry();
   }
   // A selected region can have its own cached packet, independent of the hub.
   // Recheck even without zoom, pan or region changes. Never refresh NOAA imagery
@@ -675,13 +676,16 @@
   function checkOverlayExpiry() {
     if(!activeData)return;
     var fresh=isFreshRegion(regionData(currentSlug)),season=currentIceSeason();
-    var key=currentSlug+':'+fresh+':'+season;
+    var lake=activeData.observed && activeData.observed.lakeWide;
+    var lakeAge=Date.now()-Date.parse(lake && lake.observedAt);
+    var lakeFresh=!!(lake && lake.current && !lake.stale && Number.isFinite(lakeAge) && lakeAge>=-2*3600000 && lakeAge<=48*3600000);
+    var key=currentSlug+':'+fresh+':'+season+':'+lakeFresh;
     if(key===lastExpiryState)return;
     lastExpiryState=key;
     if(!fresh&&map)updateMap();
-    if(!season&&selectedSeason==='auto'){
+    if((!season||!lakeFresh)&&selectedSeason==='auto'&&activeData.observed.lakeWide){
       text('ice-ex-timeline-note','Dated NOAA whole-lake observations, not current conditions.');
-      text('ice-ex-season-status','Previous snapshot retained as history; refresh for the current season.');
+      text('ice-ex-season-status','Dated snapshot retained as history; refresh for the latest observations.');
     }
   }
   function setup() {
