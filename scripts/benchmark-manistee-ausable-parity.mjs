@@ -1,4 +1,14 @@
 import fs from 'node:fs';
+import {createRequire} from 'node:module';
+const require=createRequire(import.meta.url);
+const {parseSeasonalNormals}=require('../lib/manistee-usgs.js');
+const {flowContext}=require('../api/manistee-river-conditions.js')._test;
+function verifiedSeasonalComparison(){
+  const id='04123500',day='11-29';
+  const payload={type:'FeatureCollection',next:null,features:[{type:'Feature',properties:{monitoring_location_id:'USGS-'+id,data:[{parameter_code:'00060',unit_of_measure:'ft^3/s',parent_statistic_id:'00003',values:[{time_of_year:day,time_of_year_type:'day_of_year',approval_status:'approved',sample_count:20,computation:'percentile',percentiles:[10,25,50,75,90],values:[10,20,30,40,50]}]}]}}]};
+  const stats=parseSeasonalNormals(payload,[id],day)[id];
+  return stats.p10===10&&stats.p25===20&&stats.p50===30&&stats.p75===40&&stats.p90===50&&flowContext(45,stats).percent_of_median===150&&flowContext(null,stats).percent_of_median===null;
+}
 
 const depth=fs.readFileSync('public/assets/manistee-river-live-depth.js','utf8');
 const data=fs.readFileSync('public/assets/manistee-river-data.js','utf8');
@@ -16,7 +26,7 @@ const html=fs.readFileSync('public/manistee-river-map/index.html','utf8');
 const parity=[
   {name:'Map key + access navigation',weight:10,baseline:0,ok:/River key/.test(depth)&&/River access/.test(depth)},
   {name:'Multi-gauge river coverage',weight:15,baseline:15,ok:/04123500.*04124000.*04124200.*04125550.*04125460/s.test(conditions)},
-  {name:'Seasonal flow comparison',weight:15,baseline:0,ok:/USGS_STAT/.test(conditions)&&/p10,p25,p50,p75,p90/.test(conditions)&&/percent_of_median/.test(conditions)},
+  {name:'Seasonal flow comparison',weight:15,baseline:0,ok:/loadNormals\(\)/.test(conditions)&&/seasonal_stats:stats/.test(conditions)&&verifiedSeasonalComparison()},
   {name:'Optional turbidity + dissolved oxygen',weight:10,baseline:0,ok:/63680,00300/.test(conditions)&&/turbidity_fnu/.test(depth)&&/dissolved_oxygen_mgl/.test(depth)},
   {name:'NWS weather, wind + precipitation',weight:15,baseline:0,ok:/forecastHourly/.test(weather)&&/windSpeed/.test(weather)&&/probabilityOfPrecipitation/.test(weather)&&/Weather near this access/.test(depth)},
   {name:'Rich access decision card',weight:15,baseline:5,ok:['Access type','Best for','Location trust','Reach context','River right now','Before you go'].every(x=>depth.includes(x))},
