@@ -4,6 +4,63 @@ if(!root)return;
 const slug=root.getAttribute('data-resort');
 document.documentElement.classList.add('ski-js');
 const state={data:null,origin:'detroit',region:'all',openOnly:false,planOnly:false};
+let freshnessTimer=null;
+// Reuse the existing shortlist's two-hour snapshot limit and operator's
+// 36-hour report limit. A check time does not renew the operator's report.
+function snapshotFresh(data,now=Date.now()){
+ const age=now-Date.parse(data?.generatedAt||'');
+ return Number.isFinite(age)&&age>=-60000&&age<=2*3600000;
+}
+function expireOperatorReports(data,now=Date.now()){
+ let changed=false;
+ for(const r of data.resorts){
+  const o=r.official;
+  if(!['OPEN_PER_OPERATOR','CLOSED_PER_OPERATOR'].includes(o?.status))continue;
+  const age=now-Date.parse(o.reportUpdatedAt||'');
+  if(!Number.isFinite(age)||age < -3*3600000){r.official={...o,status:'UNVERIFIED',reason:'INVALID_REPORT_DATE'};changed=true;}
+  else if(age>36*3600000){r.official={...o,status:'STALE_REPORT',reason:'REPORT_OVER_36_HOURS'};changed=true;}
+ }
+ return changed;
+}
+function showUnavailable(expired=false){
+ state.data=null;
+ if(freshnessTimer!==null)clearTimeout(freshnessTimer);
+ freshnessTimer=null;
+ const message=expired?'The previous conditions snapshot has expired or its check time is invalid. Refresh before making a trip decision.':'Live conditions unavailable. No operating status can be verified.';
+ if($('updated')){
+  const host=$('updated');host.textContent=message+' The static resort directory and operator opening-date sources remain available. ';
+  const refresh=node('button','outline-button','Refresh conditions');refresh.type='button';refresh.addEventListener('click',()=>location.reload());host.append(refresh);
+ }
+ for(const [id,copy] of Object.entries({
+  'ski-open-count':'Live operator reports unavailable · no open or closed claims can be made.',
+  'ski-source-coverage':'Current dated report coverage is not established.',
+  'ski-filter-result':'Live lift reports are unavailable. The operator opening-date table remains below.',
+  'ski-operating-list':'Report feed unavailable. Use the operator links in the opening-date table and destination directory below.',
+  'resort-list':'Current conditions and ranking unavailable. Use the static resort directory.',
+  'lake-watch':'Current lake-effect and snowmaking evidence unavailable.',
+  'hill-live':'Live conditions could not be verified. Use the official resort and NWS links below.',
+  'count':'Current comparison unavailable.'
+ }))if($(id))$(id).textContent=copy;
+ for(const id of ['ski-open-filter','ski-plan-filter'])if($(id)){$(id).disabled=true;$(id).setAttribute('aria-pressed','false');}
+ document.dispatchEvent(new CustomEvent('michigan-ski:error'));
+}
+function scheduleFreshness(){
+ if(freshnessTimer!==null)clearTimeout(freshnessTimer);
+ freshnessTimer=null;
+ if(!state.data)return;
+ const deadlines=[Date.parse(state.data.generatedAt)+2*3600000];
+ for(const r of state.data.resorts)if(['OPEN_PER_OPERATOR','CLOSED_PER_OPERATOR'].includes(r.official?.status))deadlines.push(Date.parse(r.official.reportUpdatedAt)+36*3600000);
+ freshnessTimer=setTimeout(checkFreshness,Math.max(1,Math.min(60000,Math.min(...deadlines)-Date.now()+1)));
+}
+function checkFreshness(){
+ if(!state.data)return;
+ if(!snapshotFresh(state.data)){showUnavailable(true);return;}
+ if(expireOperatorReports(state.data)){
+  render();
+  document.dispatchEvent(new CustomEvent('michigan-ski:data',{detail:state.data}));
+ }
+ scheduleFreshness();
+}
 function node(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=String(text);return e;}
 function add(parent,...children){children.forEach(x=>x&&parent.appendChild(x));return parent;}
 function external(label,url){const a=node('a',null,label);a.href=url;a.target='_blank';a.rel='noopener noreferrer';return a;}
@@ -230,6 +287,8 @@ function sortResorts(arr){
 }
 function render(){
  if(!state.data)return;
+ if(!snapshotFresh(state.data)){showUnavailable(true);return;}
+ expireOperatorReports(state.data);
  if($('origin'))state.origin=$('origin').value;
  if($('region'))state.region=$('region').value;
  const info=state.data,stamp=$('updated'),plans=operatorOpeningPlans();
@@ -267,14 +326,9 @@ async function load(){
    const res=await fetch('/api/michigan-ski',{signal:ctl.signal,cache:'default'});
    if(!res.ok)throw Error('The live report is temporarily unavailable');
    const data=await res.json();if(!data.ok||!Array.isArray(data.resorts)||data.resorts.length!==18)throw Error('Incomplete report');
-   state.data=data;render();document.dispatchEvent(new CustomEvent('michigan-ski:data',{detail:data}));
- }catch(e){
-   if($('updated'))$('updated').textContent='Live conditions unavailable. No operating status can be verified. The static resort directory and operator opening-date sources remain available.';
-   if($('ski-open-count'))$('ski-open-count').textContent='Live operator reports unavailable · no open or closed claims can be made.';
-   if($('ski-filter-result'))$('ski-filter-result').textContent='Live lift reports are unavailable. The operator opening-date table remains below.';
-   document.dispatchEvent(new CustomEvent('michigan-ski:error'));
-   if($('ski-operating-list'))$('ski-operating-list').textContent='Report feed unavailable. Use the operator links in the opening-date table and destination directory below.';
-   if($('hill-live'))$('hill-live').append(node('p','event','Live conditions could not be verified. Use the official resort and NWS links below.'));
+   if(!snapshotFresh(data)){showUnavailable(true);return;}
+   state.data=data;render();document.dispatchEvent(new CustomEvent('michigan-ski:data',{detail:data}));scheduleFreshness();
+ }catch(e){showUnavailable();
  }finally{clearTimeout(tm);}
 }
 if($('origin'))$('origin').addEventListener('change',render);
@@ -285,5 +339,12 @@ if($('ski-open-filter'))$('ski-open-filter').addEventListener('click',()=>{
 if($('ski-plan-filter'))$('ski-plan-filter').addEventListener('click',()=>{
  state.planOnly=!state.planOnly;state.openOnly=false;if(state.data)render();
 });
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkFreshness();});
+window.addEventListener('focus',checkFreshness);
+window.addEventListener('pageshow',checkFreshness);
+// Capture before a stale decision can be revived by filters, map or carousel.
+document.addEventListener('click',checkFreshness,true);
+document.addEventListener('change',checkFreshness,true);
+document.addEventListener('keydown',checkFreshness,true);
 load();
 })();

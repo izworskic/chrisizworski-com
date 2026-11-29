@@ -38,7 +38,7 @@ function plans(){
  return out;
 }
 let resorts=[],outline=null,outlineFailed=false,selected=null,visible=[],scrollFrame=0;
-let filters={region:'all',openOnly:false,planOnly:false};
+let filters={region:'all',openOnly:false,planOnly:false},unavailable=false;
 const currentDay=()=>document.getElementById('ski-day')?.value||'saturday';
 const dayLabel=()=>currentDay()==='saturday'?'Saturday':'Sunday';
 function candidates(){
@@ -126,6 +126,7 @@ function renderCarousel(){
  updateSelection();scrollCard();
 }
 function drawMap(focusSelected=false){
+ if(unavailable)return;
  if(outlineFailed){mount.replaceChildren(html('p','event','Map outline is unavailable. Use the resort carousel and official links below.'));return;}
  if(!outline){mount.replaceChildren(html('p','small','Loading Michigan outline. Resort cards remain available below.'));return;}
  const svg=svgNode('svg',{viewBox:'0 0 '+W+' '+H,role:'group','aria-label':'Michigan ski areas, resort markers selectable by keyboard',class:'michigan-point-svg'});
@@ -189,11 +190,12 @@ track.addEventListener('keydown',e=>{
 });
 prev?.addEventListener('click',()=>{const r=visible[selectedIndex()-1];if(r)pick(r.slug);});
 next?.addEventListener('click',()=>{const r=visible[selectedIndex()+1];if(r)pick(r.slug);});
-document.addEventListener('michigan-ski:data',event=>{resorts=event.detail.resorts||[];refresh();});
+document.addEventListener('michigan-ski:data',event=>{unavailable=false;resorts=event.detail.resorts||[];refresh();});
 document.addEventListener('michigan-ski:filters',event=>{
  filters={region:event.detail?.region||'all',openOnly:!!event.detail?.openOnly,planOnly:!!event.detail?.planOnly};refresh();
 });
 document.addEventListener('michigan-ski:error',()=>{
+ unavailable=true;resorts=[];visible=[];selected=null;
  mount.replaceChildren(html('p','event','Live ski conditions are unavailable. Use the static resort guides below.'));
  track.replaceChildren(html('p','event','Resort reports unavailable. The dated opening announcement table remains available.'));
  if(statusEl)statusEl.textContent='Live map and carousel unavailable.';

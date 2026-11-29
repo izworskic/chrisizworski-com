@@ -58,7 +58,8 @@ function explain(r){const d=dayInfo(r),m=r.driveMinutes[S.origin],p=ticket(r),a=
  else a.push('About '+Math.round(m/60*10)/10+' hours each way (baseline, not road conditions)');
  return a;
 }
-function candidates(){if(!S.data)return [];
+let expired=false;
+function candidates(){if(!S.data||expired)return [];
  const a=S.data.resorts.filter(r=>r.kind==='downhill').map(r=>({r,score:points(r)}))
   .filter(x=>Number.isFinite(x.score)).sort((x,y)=>y.score-x.score||x.r.name.localeCompare(y.r.name));
  return a.map(x=>x.r);
@@ -75,7 +76,7 @@ function recap(){
  const dt=chosenDayDate(),seasonMonth=new Date(S.data.generatedAt).getUTCMonth()+1;
  const offSeason=![11,12,1,2,3,4].includes(seasonMonth);
  const snapshotAge=Date.now()-Date.parse(S.data.generatedAt);
- const stale=!Number.isFinite(snapshotAge)||snapshotAge < -60000||snapshotAge>2*3600000;
+ const stale=expired||!Number.isFinite(snapshotAge)||snapshotAge < -60000||snapshotAge>2*3600000;
  const c=stale||(offSeason&&S.goal==='powder')?[]:candidates();
  const title=el('h3',null,stale?'Conditions snapshot too old for a shortlist':offSeason?'Planning mode · not an open-slope recommendation':S.goal==='powder'?'Where the NWS snow forecast leads':S.goal==='family'?'Family-friendly planning shortlist':S.goal==='value'?'Day-ticket and drive-value shortlist':'Closest useful slopes');
  const subtitle=el('p','note',dt?'Selected '+(S.day==='saturday'?'Saturday':'Sunday')+', '+dt+' · '+(S.origin==='detroit'?'Detroit metro':'Grand Rapids')+' departures · NWS forecasts may change.':'Upcoming date unavailable');
@@ -163,7 +164,15 @@ function render(){
  if(S.adults<0||S.kids<0||S.rentals<0)return;
  recap();cost();
 }
-document.addEventListener('michigan-ski:data',ev=>{S.data=ev.detail;render();});
+document.addEventListener('michigan-ski:data',ev=>{expired=false;S.data=ev.detail;render();});
+document.addEventListener('michigan-ski:error',()=>{
+ expired=true;
+ if(S.data)recap();
+ else{
+  if($('ski-hero-live'))$('ski-hero-live').textContent='Current conditions unavailable · no recommendation';
+  if($('ski-decision-results'))$('ski-decision-results').textContent='Current conditions unavailable. Check official operator and weather sources before traveling.';
+ }
+});
 document.addEventListener('michigan-ski:select',ev=>{
  if(!S.data||typeof ev.detail!=='string'||!S.data.resorts.some(r=>r.slug===ev.detail))return;
  S.compare=[ev.detail,...S.compare.filter(x=>x!==ev.detail)].slice(0,2);
