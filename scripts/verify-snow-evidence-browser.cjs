@@ -189,6 +189,9 @@ function stationPayload(mode){
    const {ctx,page,errors}=tab;await searchStation(page);
    await page.locator('#stormPulseList button').first().click();
    assert.equal(await page.locator('#selectedSnowReport').isVisible(),true);
+   await page.locator('.season-data summary').click();
+   assert.equal(await page.locator('#seasonCurrent').isVisible(),true,'fresh season table visible before report expiry');
+   assert.equal(await page.locator('#seasonLiveBars').isVisible(),true);
    const initial=tab.requestCount();
    if(width===390)await page.clock.fastForward(2*3600000+1000);
    else {await page.clock.setSystemTime(new Date(now+2*3600000+1000));await page.evaluate(()=>window.dispatchEvent(new Event('pageshow')));}
@@ -199,6 +202,7 @@ function stationPayload(mode){
    assert.equal(await page.locator('.windows button').first().isDisabled(),true);
    assert.equal(await page.locator('#snowSummary button').innerText(),'Refresh reports');
    assert.equal(await page.locator('#seasonCurrent').isVisible(),true);
+   assert.equal(await page.locator('#seasonLiveBars').isVisible(),true);
    assert.equal(tab.requestCount(),initial,'expiration adds no API requests');
    await noOverflow(page);assert.deepEqual(errors,[]);
    report.cases.push({width,state:'open-tab-report-expiry',result:'PASS'});await ctx.close();
@@ -206,12 +210,16 @@ function stationPayload(mode){
   const seasonTab=await pageFor(390,'current',false,true,'near-expiry-season',true);
   await searchStation(seasonTab.page);
   assert.match(await seasonTab.page.locator('#townResult').innerText(),/12\.3 in\./);
+  await seasonTab.page.locator('.season-data summary').click();
+  assert.equal(await seasonTab.page.locator('#seasonCurrent').isVisible(),true);
+  assert.equal(await seasonTab.page.locator('#seasonLiveBars').isVisible(),true);
   const initial=seasonTab.requestCount();
   await seasonTab.page.clock.fastForward(120000);
   assert.match(await seasonTab.page.locator('#townResult').innerText(),/unavailable or out of date/);
   assert.doesNotMatch(await seasonTab.page.locator('#townResult').innerText(),/12\.3 in\./);
   assert.match(await seasonTab.page.locator('#townResult').innerText(),/Last winter.*42 in\./);
   assert.equal(await seasonTab.page.locator('#seasonCurrent').isVisible(),false);
+  assert.equal(await seasonTab.page.locator('#seasonLiveBars').isVisible(),false);
   assert.equal(await seasonTab.page.locator('.snow-peak-value').isVisible(),true);
   assert.equal(seasonTab.requestCount(),initial);
   assert.deepEqual(seasonTab.errors,[]);
