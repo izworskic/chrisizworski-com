@@ -150,7 +150,8 @@ test("existing map continues to use the same pure engine and unchanged canonical
 test("dateModified and sitemap remain honest for edited Manistee page",()=>{
   const html=fs.readFileSync("public/manistee-river-map/index.html","utf8");
   const xml=fs.readFileSync("public/sitemap-manistee.xml","utf8");
-  assert.match(html,/"dateModified":"2026-11-17"/);
-  assert.match(xml,/<lastmod>2026-11-17<\/lastmod>/);
+  const date=html.match(/"dateModified":"(\d{4}-\d{2}-\d{2})"/)?.[1];
+  assert.ok(date && date>="2026-11-29" && date<=new Date().toISOString().slice(0,10),"Modification date must reflect the release, not a pinned prior edition");
+  assert.equal(xml.match(/<lastmod>(\d{4}-\d{2}-\d{2})<\/lastmod>/)?.[1],date);
   assert.doesNotMatch(xml,/<\/lastmod>>/);
 });
