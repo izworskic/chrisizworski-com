@@ -53,7 +53,7 @@ async function run(){
       apiCalls++;
       const slug = new URL(route.request().url()).searchParams.get('region');
       const packet=data(inWinter,slug);
-      if(inWinter)for(const row of Object.values(packet.observed.regions))row.validAt=new Date(clockStart-48*3600000+120000).toISOString();
+      if(inWinter)for(const row of Object.values(packet.observed.regions))row.validAt=new Date(clockStart-48*3600000+300000).toISOString();
       return route.fulfill(asJSON(packet));
     });
     await page.route('**/api/ice-history?*',route=>{
@@ -242,7 +242,7 @@ async function run(){
     await page.locator('#ice-freeze-explorer').screenshot({path:path.join(out,season+'-'+width+'.png')});
     if(inWinter && width!==320){
       const count=apiCalls;
-      await page.clock.fastForward(180000);
+      await page.clock.fastForward(360000);
       await page.waitForFunction(()=>/withheld/.test(document.querySelector('#ice-ex-map-stamp')?.textContent||''));
       assert.equal(await page.locator('#ice-ex-map .leaflet-image-layer').count(),0,'Expired overlay removed while tab remains open');
       assert.match(await page.locator('#ice-now-headline').textContent(),/observed 2026-11-30/,'Prior-day lake-wide evidence retains its explicit date');
@@ -261,6 +261,28 @@ async function run(){
     await page.close();
    }
   }
+  // A daily NOAA table must stop calling yesterday's record "today" at
+  // Detroit midnight even if the viewer's local browser time zone differs.
+  const historyPage=await browser.newPage({viewport:{width:390,height:820},timezoneId:'America/Los_Angeles'});
+  const historyErrors=[];historyPage.on('pageerror',e=>historyErrors.push(e.message));
+  let historyCalls=0;
+  await historyPage.clock.install({time:new Date(clockStart)});
+  const historyRow={current:12.3,min:1,max:35,mean:10,rank:3,lowerCount:2,yearsOfRecord:5,lastYearValue:4.2,seasonPeak:{value:14,date:'2026-11-29'}};
+  const lakes=Object.fromEntries(['superior','michigan','huron','erie','ontario','total'].map(k=>[k,historyRow]));
+  await historyPage.route('**/api/ice',route=>{historyCalls++;return route.fulfill(asJSON({ok:true,history:{observedDate:'2026-11-30',offSeason:false,lakes,yearsAvailable:5}}));});
+  await historyPage.route('https://fonts.googleapis.com/**',route=>route.abort());
+  await historyPage.route('https://fonts.gstatic.com/**',route=>route.abort());
+  await historyPage.goto('http://127.0.0.1:8126/michigan-ice/ice-cover-history.html',{waitUntil:'domcontentloaded'});
+  await historyPage.waitForFunction(()=>document.querySelector('#hist-board')?.textContent.includes('12.3%'));
+  const historyRequests=historyCalls;
+  await historyPage.clock.fastForward(120000);
+  assert.match(await historyPage.locator('#hist-detail').textContent(),/not today/);
+  assert.doesNotMatch(await historyPage.locator('#hist-board').textContent(),/12\.3%/);
+  assert.match(await historyPage.locator('#hist-board').textContent(),/Same date last ice year/);
+  assert.equal(historyCalls,historyRequests,'Daily rollover does not poll the source');
+  assert.equal(historyErrors.length,0,'History rollover has no browser errors');
+  log.push({historyRollover:true,timezone:'America/Los_Angeles',noPolling:true});
+  await historyPage.close();
   const failed=await browser.newPage({viewport:{width:390,height:820}});
   await failed.route('**/api/ice-now**',route=>route.fulfill({status:503,body:'Unavailable'}));
   await failed.route('**/api/ice',route=>route.fulfill(asJSON(cold)));
