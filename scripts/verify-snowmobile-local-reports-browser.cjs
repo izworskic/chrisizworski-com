@@ -95,6 +95,57 @@ const fixture={region:'eastern-up',checkedAt:'2026-11-13T21:00:00Z',reports,tota
    const layout=await page.evaluate(()=>({scroll:document.documentElement.scrollWidth,width:innerWidth}));
    assert.ok(layout.scroll<=layout.width+3,name+' regional town view causes horizontal overflow');
    assert.ok(errors.length===0,name+' JS errors: '+errors.join(' | '));
+   // Separate actual regional UI replay: a fresh bundle, near-expiry route,
+   // calendar-day rollover and club check-age expiration have different clocks.
+   const live=await ctx.newPage(),expiryErrors=[];
+   live.on('pageerror',e=>expiryErrors.push(e.message));
+   const start=Date.parse('2026-12-05T04:59:00Z');
+   await live.clock.install({time:new Date(start)});
+   const at=ms=>new Date(start+ms).toISOString();
+   let regionCalls=0,clubCalls=0;
+   const feature=(id,coords)=>({type:'Feature',properties:{id,trailNetwork:'QA trail',band:'GOOD',score:80},geometry:{type:'LineString',coordinates:coords}});
+   const junction=(id,lon,lat)=>({type:'Feature',properties:{id,label:'QA trail '+id,component:0},geometry:{type:'Point',coordinates:[lon,lat]}});
+   const region={key:'eastern-up',hubTown:'Sault Ste. Marie',route:{band:'GOOD',score:80,confidence:90,legalVerification:'CURRENT_LAYER_CHECKED'},closures:{verified:true,matched:{features:[]}},
+     scoredGeometry:{type:'FeatureCollection',features:[feature('qa',[[-84.5,46.3],[-84.4,46.4]])]},routeJunctions:{type:'FeatureCollection',features:[junction('a',-84.5,46.3),junction('b',-84.4,46.4)]},mapCenter:[46.35,-84.45],weather:{},segments:[],reports:[]};
+   const bundle={region,generatedAt:at(0),season:{active:true},sources:[{name:'Official DNR',url:'https://www.michigan.gov/dnr',authority:'DNR'}]};
+   const club={...fixture,checkedAt:at(0),reports:fixture.reports.map((r,i)=>i===1?{...r,reportedAt:'2026-12-01',lastGroomedAt:'2026-12-01',condition:'Good',groomingFreshness:'RECENT'}:r)};
+   await live.route('**/api/snowmobile?**',route=>{regionCalls++;return route.fulfill({status:200,json:bundle});});
+   await live.route('**/api/snowmobile-local-reports**',route=>{clubCalls++;return route.fulfill({status:200,json:club});});
+   await live.route('https://unpkg.com/leaflet@1.9.4/dist/leaflet.js',route=>route.fulfill({status:200,contentType:'text/javascript',body:fs.readFileSync(require.resolve('leaflet/dist/leaflet.js'),'utf8')}));
+   await live.route('https://unpkg.com/leaflet@1.9.4/dist/leaflet.css',route=>route.fulfill({status:200,contentType:'text/css',body:fs.readFileSync(require.resolve('leaflet/dist/leaflet.css'),'utf8')}));
+   await live.route('https://tile.openstreetmap.org/**',route=>route.abort());
+   await live.route('https://www.googletagmanager.com/**',route=>route.abort());
+   await live.route('https://pagead2.googlesyndication.com/**',route=>route.abort());
+   await live.goto(url,{waitUntil:'domcontentloaded'});
+   await live.waitForFunction(()=>document.querySelector('#status')?.textContent==='GOOD'&&document.querySelectorAll('.route-junction').length===2&&document.querySelectorAll('.club-wire-card').length===3);
+   assert.match(await live.locator('#localClubReports').innerText(),/Club condition: Good/);
+   // Simulate a separately assembled route receipt without another provider request.
+   await live.evaluate(stamp=>{
+     ROUTE_EVIDENCE_AT=stamp;LAST_ROUTE_EXPORT={generatedAt:stamp};const host=document.querySelector('#routeResult');host.hidden=false;host.innerHTML='<p>QA computed route decision</p>';checkRegionFreshness();
+   },at(-19*60000));
+   const initial=[regionCalls,clubCalls];
+   await live.clock.fastForward(120000);
+   assert.equal(await live.locator('#routeResult').isHidden(),true,'Expired route retired before region snapshot');
+   assert.equal(await live.evaluate(()=>LAST_ROUTE_EXPORT),null);
+   assert.equal(await live.locator('#status').innerText(),'GOOD','Regional bundle remains eligible');
+   assert.match(await live.locator('#localClubReports').innerText(),/Published 4–7 days ago/,'Detroit midnight downgrades report independently');
+   assert.equal(await live.locator('.club-wire-condition').count(),0);
+   if(width===390)await live.clock.fastForward(20*60000);
+   else{await live.clock.setSystemTime(new Date(start+22*60000));await live.evaluate(()=>window.dispatchEvent(new Event('pageshow')));}
+   assert.equal(await live.locator('#status').innerText(),'DATA STALE');
+   assert.equal(await live.locator('.route-junction').count(),0,'Stale map junctions removed');
+   assert.equal(await live.locator('#routeModeToggle').isDisabled(),true);
+   assert.equal(await live.locator('#score').innerText(),'');
+   assert.match(await live.locator('#drive').innerText(),/No riding recommendation/);
+   assert.equal(await live.locator('#sources a').count(),1,'Official source remains available');
+   assert.match(await live.locator('#localClubReports').innerText(),/Published 4–7 days ago/,'Club desk survives region expiry');
+   await live.clock.fastForward(11*60000);
+   assert.match(await live.locator('#localClubStatus').innerText(),/source-check evidence expired/);
+   assert.equal(await live.locator('#localClubReports a').count(),3,'Dated report links survive expiry');
+   assert.deepEqual([regionCalls,clubCalls],initial,'Local expiry adds no API requests');
+   assert.deepEqual(expiryErrors,[]);
+   await live.close();
+   console.log('PASS '+name+' separate route, region, club and calendar clocks; real Leaflet layer removal; no polling');
    console.log('PASS '+name+' local-source report dates, offseason/stale suppression, source outage, route independence, responsive layout');
    await ctx.close();
   }
