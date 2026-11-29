@@ -16,7 +16,8 @@
   };
   const finite = v => (typeof v==='number'||typeof v==='string'&&v.trim()!=='')&&Number.isFinite(Number(v))?Number(v):null;
   const cToF = c => finite(c)===null?null:Math.round(finite(c)*9/5+32);
-  const msToMph = ms => finite(ms)===null?null:Math.round(finite(ms)*2.23694);
+  const windMph = prop => {const v=finite(prop?.value),u=String(prop?.unitCode||'');if(v===null||v<0)return null;const n=u.endsWith(':m_s-1')?v*2.23694:u.endsWith(':km_h-1')?v*0.621371:u.endsWith(':mi_h-1')?v:null;return n===null?null:Math.round(n);};
+  const tempF = prop => {const v=finite(prop?.value),u=String(prop?.unitCode||'');if(v===null)return null;return u.endsWith(':degC')?cToF(v):u.endsWith(':degF')?Math.round(v):null;};
   const recent=(stamp,hours)=>{const t=Date.parse(stamp||'');return Number.isFinite(t)&&t<=Date.now()&&Date.now()-t<=hours*3600000;};
   function validPeriods(properties){
     if(!recent(properties?.updateTime||properties?.generatedAt,12))return [];
@@ -80,9 +81,9 @@
     const month = Number(new Intl.DateTimeFormat('en-US', { timeZone:'America/Detroit', month:'numeric' }).format(new Date()));
     if ([11,12,1,2,3].includes(month)) return { level:'good', value:'Low season', detail:'Cold-season weather usually suppresses mosquitoes.' };
     if (!obs) return { level:'watch', value:'Unknown', detail:'Nearby observation is unavailable; bring repellent in warm months.' };
-    const temp = cToF(obs.temperature?.value);
-    const dew = cToF(obs.dewpoint?.value);
-    const wind = msToMph(obs.windSpeed?.value);
+    const temp = tempF(obs.temperature);
+    const dew = tempF(obs.dewpoint);
+    const wind = windMph(obs.windSpeed);
     if (temp === null || dew === null || wind === null) return { level:'watch', value:'Unknown', detail:'Not enough nearby observation data for a weather proxy.' };
     if (temp >= 58 && dew >= 52 && wind <= 7) return { level:'watch', value:'High-favoring weather', detail:`${temp}°F, dew point ${dew}°F and light wind favor mosquito activity. This is not a measured bug count.` };
     if (temp >= 52 && dew >= 45 && wind <= 12) return { level:'watch', value:'Moderate-favoring', detail:`Warm, somewhat humid air with ${wind} mph wind can support bugs in the sheltered forest.` };
@@ -106,7 +107,7 @@
   }
   function forestFeel(obs) {
     if (!obs) return 'Nearby NWS observation is unavailable. The live hiking read still uses the point forecast at Estivant Pines.';
-    const temp = cToF(obs.temperature?.value), dew = cToF(obs.dewpoint?.value), rh = finite(obs.relativeHumidity?.value), wind = msToMph(obs.windSpeed?.value), gust = msToMph(obs.windGust?.value);
+    const temp = tempF(obs.temperature), dew = tempF(obs.dewpoint), rh = finite(obs.relativeHumidity?.value), wind = windMph(obs.windSpeed), gust = windMph(obs.windGust);
     const parts = [];
     if (temp !== null) parts.push(`${temp}°F`);
     if (rh !== null) parts.push(`${Math.round(rh)}% humidity`);
