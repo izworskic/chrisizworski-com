@@ -1,4 +1,4 @@
-const { chooseVarieties } = require("../lib/matchmaker");
+const { chooseVarieties, normalize } = require("../lib/matchmaker");
 
 module.exports = async function handler(req, res) {
   res.setHeader("X-Robots-Tag", "noindex, nofollow");
@@ -15,9 +15,8 @@ module.exports = async function handler(req, res) {
   } catch {
     return res.status(400).json({ error: "Request body must be valid JSON" });
   }
-  const fields = ["zone", "sun", "space", "experience", "goal"];
-  if (!fields.every((field) => typeof body[field] === "string" && body[field].length > 0 && body[field].length <= 500)) {
-    return res.status(400).json({ error: "Please answer all five questions" });
+  if (!normalize(body)) {
+    return res.status(400).json({ error: "Please answer all five questions using supported choices" });
   }
 
   return res.status(200).json({ varieties: chooseVarieties(body) });
