@@ -78,7 +78,7 @@
         "height": 630
       },
       "datePublished": "2026-03-15",
-      "dateModified": "2026-11-10",
+      "dateModified": "2026-11-29",
       "author": {
         "@id": "https://chrisizworski.com/#person"
       },
@@ -889,7 +889,7 @@ let winterMode=winterCalendar,previewMode=false;
 // todayFromSep1: days from Sep 1 to today; negative before Sep 1.
 // This is the universal slider anchor: the page always opens here.
 const SEP1=new Date(now.getFullYear(),8,1);
-const todayFromSep1=Math.floor((now.getTime()-SEP1.getTime())/86400000);
+const todayFromSep1=Math.round((Date.UTC(now.getFullYear(),now.getMonth(),now.getDate())-Date.UTC(now.getFullYear(),8,1))/86400000);
 // todayIdx follows that same arc, including negative August launch days, and is
 // null only outside the Aug 20-Nov 15 reporting window.
 const todayIdx=inSeason?todayFromSep1:null;
@@ -923,7 +923,7 @@ function liveStageFor(r){
   const nd=live&&live.ndvi;
   // Satellite greenness can come from evergreens, crops or stale composites.
   // It cannot turn a bare November canopy back into green October foliage.
-  if(!settled&&!["down","bare","offseason"].includes(wAdj.phase)&&nd&&typeof nd.senescence==="number"&&daysSince(nd.date)<=30){
+  if(!settled&&!["down","bare","offseason"].includes(wAdj.phase)&&nd&&typeof nd.senescence==="number"&&daysSince(nd.date)>=0&&daysSince(nd.date)<=30){
     const ns=ndviStage(nd.senescence);
     pct=Math.round(0.6*wAdj.pct+0.4*ns.pct);
     phase=(ns.phase==="falling"&&pct>=78)?"falling":wAdj.phase;
@@ -937,7 +937,7 @@ const isToday=()=>!winterMode&&!previewMode&&selIdx===todayFromSep1;
 // begins with the actual current state of the season.
 function computeLiveOffsets(){
   if(!LIVE)return;
-  REGIONS.forEach(r=>{
+  REGIONS.filter(r=>LIVE[r.id]).forEach(r=>{
     const ls=liveStageFor(r);
     // Use today's arc position (clamped) as the prediction baseline.
     const pred=stageOf(r,Math.max(0,todayFromSep1));
@@ -948,11 +948,11 @@ function computeLiveOffsets(){
 function bandData(r){
   // Today with live data: full live blend (canopy + weather).
   if(winterMode)return {...stageOf(r,98),phase:"offseason",pct:0,live:false,projected:false};
-  if(isToday()&&LIVE){const ls=liveStageFor(r);return{...ls,live:true,projected:false};}
+  if(isToday()&&LIVE&&LIVE[r.id]){const ls=liveStageFor(r);return{...ls,live:true,projected:false};}
   const s=stageOf(r,selIdx);
   // Future with live offsets: project forward FROM today's real state.
   // Only meaningful once the color season is open (todayIdx not null).
-  if(!previewMode&&selIdx>todayFromSep1&&todayIdx!==null&&Object.keys(LIVE_OFFSET).length){
+  if(!previewMode&&selIdx>todayFromSep1&&todayIdx!==null&&Object.hasOwn(LIVE_OFFSET,r.id)){
     const offset=LIVE_OFFSET[r.id]||0;
     const pct=Math.max(0,Math.min(100,s.pct+offset));
     return{pct,phase:s.phase,ps:s.ps,pe:s.pe,b:s.b,live:false,projected:true,offset};
@@ -999,17 +999,17 @@ function renderLiveStrip(){
   if(winterCalendar){el.textContent="Fall color season complete. The subdued map is a seasonal view; the next-fall preview uses typical timing, not live canopy or weather readings.";return;}
   if(lateSeason){el.textContent="The main color peak has passed. Recent weather and satellite data can still refresh, but greenness is not evidence that autumn leaves remain on the trees. Check local reports for late oak, beech and tamarack color.";return;}
   if(!LIVE){el.textContent="Live feed unavailable just now. Use the seasonal planning baseline above and the regional season bands below; neither will invent a live reading.";return;}
-  let canopy=[],lows=[],dt=null,froze=false;
-  REGIONS.forEach(r=>{const v=LIVE[r.id];if(v){if(v.ndvi){canopy.push(v.ndvi.canopyPct);dt=v.ndvi.date;}if(v.weather){if(v.weather.lowestRecent!=null)lows.push(v.weather.lowestRecent);if(v.weather.frostRecent)froze=true;}}});
+  let canopy=[],lows=[],dates=[],froze=false;
+  REGIONS.forEach(r=>{const v=LIVE[r.id];if(v){if(v.ndvi){canopy.push(v.ndvi.canopyPct);dates.push(v.ndvi.date);}if(v.weather){if(v.weather.lowestRecent!=null)lows.push(v.weather.lowestRecent);if(v.weather.frostRecent)froze=true;}}});
   const avg=canopy.length?Math.round(canopy.reduce((a,b)=>a+b,0)/canopy.length):null;
   const coldest=lows.length?Math.min(...lows):null;
   let s='<div class="chips">';
-  if(avg!=null)s+='<span class="sig">Canopy '+avg+'% of summer'+(dt?' <span class="muted">&middot; '+dt+'</span>':'')+'</span>';
+  if(avg!=null)s+='<span class="sig">Greenness '+avg+'% of sampled maximum'+(dates.length?' <span class="muted">&middot; composites '+dates.sort()[0]+' to '+dates.sort().at(-1)+'</span>':'')+'</span>';
   if(coldest!=null)s+='<span class="sig">Coldest recent low '+coldest+'&deg;</span>';
-  if(froze)s+='<span class="sig" style="color:var(--water)">First frost recorded</span>';
+  if(froze)s+='<span class="sig" style="color:var(--water)">Recent modeled frost</span>';
   s+='</div>';
   s+='<div class="tiny muted" style="margin-top:10px">'+(inSeason
-    ?'The map and bands blend this canopy reading with recent frost and the typical season.'
+    ?'The map blends available satellite greenness and modeled weather with typical timing. Neither directly measures colored leaves.'
     :'Quiet season. The canopy is full; the color tracking sharpens as the leaves begin to turn in mid September.')+'</div>';
   el.innerHTML=s;
 }
@@ -1124,7 +1124,7 @@ function drawMarkers(){
   REGIONS.forEach(r=>{
     const d=bandData(r); const col=colorOf(d.pct,d.phase);
     L.circleMarker([r.lat,r.lon],{radius:9,color:col,weight:2,fillColor:col,fillOpacity:0.5})
-      .bindPopup('<strong>'+r.name+'</strong><br>'+(d.live?'Live: ':'Typical: ')+'<b style="color:'+col+'">'+d.pct+'% '+labelOf(d.pct,d.phase)+'</b><br><span style="color:#888">peak '+fmt(d.ps)+' to '+fmt(d.pe)+'</span>')
+      .bindPopup('<strong>'+r.name+'</strong><br>'+(d.live?'Modeled: ':'Typical: ')+'<b style="color:'+col+'">'+d.pct+'% '+labelOf(d.pct,d.phase)+'</b><br><span style="color:#888">peak '+fmt(d.ps)+' to '+fmt(d.pe)+'</span>')
       .addTo(regionLayer);
   });
   canoeLayer.clearLayers();
@@ -1268,7 +1268,7 @@ function renderDate(){
     else
       note.innerHTML="Today, "+fmt(todayFromSep1)+". Slide right to preview the season.";
   } else if(isFuture&&Object.keys(LIVE_OFFSET).length&&todayIdx!==null)
-    note.innerHTML="Projected from today's live readings. The season continues from its actual current state, not the calendar average.";
+    note.innerHTML="Projection adjusted by available dated weather or greenness inputs; not a measured canopy or observed peak.";
   else if(isFuture)
     note.innerHTML="Typical season outlook for "+fmt(selIdx)+".";
   else
@@ -1368,13 +1368,15 @@ function nearestRegion(la,lo){
   return best;
 }
 function todayStage(r){return winterMode?{...stageOf(r,98),phase:"offseason",pct:0}:
-  (previewMode||winterCalendar)?stageOf(r,selIdx):(LIVE&&Object.keys(LIVE).length&&!winterCalendar)?liveStageFor(r):stageOf(r,Math.max(0,todayFromSep1));}
+  (previewMode||winterCalendar)?stageOf(r,selIdx):(LIVE&&LIVE[r.id]&&!winterCalendar)?liveStageFor(r):stageOf(r,Math.max(0,todayFromSep1));}
 function locateMe(){
   const btn=document.getElementById("nearBtn");
   if(!navigator.geolocation){document.getElementById("nearPick").style.display="block";return;}
   if(btn){btn.textContent="Finding you\u2026";btn.disabled=true;}
   navigator.geolocation.getCurrentPosition(p=>{
-    nearId=nearestRegion(p.coords.latitude,p.coords.longitude); nearVia="gps"; renderNearMe();
+    const la=p.coords.latitude,lo=p.coords.longitude;const id=nearestRegion(la,lo),r=REGIONS.find(x=>x.id===id);
+    if(!r||!Number.isFinite(la)||!Number.isFinite(lo)||Math.hypot(la-r.lat,(lo-r.lon)*Math.cos(la*Math.PI/180))>1.5){btn.textContent='Choose your Michigan region';btn.disabled=false;document.getElementById('nearPick').style.display='block';return;}
+    nearId=id; nearVia="gps"; renderNearMe();
   },()=>{
     if(btn){btn.textContent="Show color near me";btn.disabled=false;}
     document.getElementById("nearPick").style.display="block";
@@ -1382,13 +1384,13 @@ function locateMe(){
 }
 function renderNearMe(){
   const host=document.getElementById("nearBody"); if(!host||!nearId)return;
-  const r=REGIONS.find(x=>x.id===nearId); const d=todayStage(r); const col=colorOf(d.pct,d.phase);
+  const r=REGIONS.find(x=>x.id===nearId); if(!r)return; const d=todayStage(r); const col=colorOf(d.pct,d.phase);
   const ti=(previewMode||winterCalendar)?selIdx:todayFromSep1;
   const north=REGIONS.filter(x=>x.lat>r.lat+0.2).map(x=>({x,s:todayStage(x)})).sort((a,b)=>b.s.pct-a.s.pct)[0];
   const hasNorth=REGIONS.some(x=>x.lat>r.lat+0.2);
   let nudge="";
-  if(d.phase==="peak"){nudge="You are in it. This is about as full as the color gets here.";}
-  else if(north&&north.s.pct>=d.pct+8){nudge="Color is further along to your north: "+north.x.name+" is near "+north.s.pct+"% now.";}
+  if(d.phase==="peak"){nudge="The selected timing model is near its peak here; check local observed color before traveling.";}
+  else if(north&&north.s.pct>=d.pct+8){nudge="The timing model is further along to your north: "+north.x.name+" has a seasonal score near "+north.s.pct+"%.";}
   else if(d.phase==="offseason"||d.phase==="bare"){nudge="Season complete here. The next fall-color season is a planning preview, not a live observation.";}
   else if(d.phase==="falling"||d.phase==="down"){nudge="Past peak here. Oak, beech, and tamarack carry the late color into November.";}
   else if(!hasNorth){nudge="You are in the first of it: Michigan's earliest color shows up here, often by late September.";}
@@ -1405,12 +1407,12 @@ function renderNearMe(){
     '<div class="mono tiny muted" style="margin-top:8px">peak '+fmt(d.ps)+' to '+fmt(d.pe)+'</div>'+
     (nudge?'<p class="small soft" style="margin:12px 0 0">'+nudge+'</p>':'')+
     '<div class="near-act">'+
-      '<a href="#" id="nearMap">Open on the live map</a>'+
+      '<a href="#" id="nearMap">Open on the seasonal map</a>'+
       '<a href="/'+slug+'">'+r.name.replace(/&/g,"and")+' guide</a>'+
       '<a href="/fall-color/when-do-leaves-peak-in-michigan/">Full Michigan timeline</a>'+
     '</div>';
   const nm=document.getElementById("nearMap");
-  if(nm)nm.onclick=e=>{e.preventDefault();openBand=REGIONS.findIndex(x=>x.id===nearId);selIdx=winterMode?98:previewMode?0:todayFromSep1;syncScrub();setTab("now");renderAll();const b=document.getElementById("bands");if(b)b.scrollIntoView({behavior:"smooth",block:"start"});};
+  if(nm)nm.onclick=e=>{e.preventDefault();openBand=REGIONS.findIndex(x=>x.id===nearId);selIdx=winterMode?98:(previewMode||winterCalendar)?selIdx:todayFromSep1;syncScrub();setTab("now");renderAll();const b=document.getElementById("bands");if(b)b.scrollIntoView({behavior:"smooth",block:"start"});};
 }
 function wireNear(){
   const btn=document.getElementById("nearBtn"); if(btn)btn.onclick=locateMe;
@@ -1428,7 +1430,7 @@ function renderReport(j){
   // generation timestamp does not validate its historical foliage claim.
   if(!j||!j.body||!j.date||!inSeason||lateSeason){card.style.display="none";return;}
   const rd=new Date(j.date+"T12:00:00");
-  if((Date.now()-rd.getTime())/86400000>2.5){card.style.display="none";return;}
+  if(!Number.isFinite(rd.getTime())||rd.getTime()>Date.now()+12*3600000||(Date.now()-rd.getTime())/86400000>2.5){card.style.display="none";return;}
   document.getElementById("reportDate").textContent=rd.toLocaleDateString("en-US",{weekday:"short",month:"short",day:"numeric"});
   document.getElementById("reportBody").textContent=j.body;
   card.style.display="block";
@@ -1508,7 +1510,7 @@ function init(){
   else fetch("/api/fall-color-conditions").then(r=>{if(!r.ok)throw new Error("Conditions unavailable");return r.json();}).then(j=>{
     LIVE_FRESHNESS=FallColorFreshness.assess(j,REGIONS.map(r=>r.id));
     if(!LIVE_FRESHNESS)throw new Error("Recent conditions unavailable");
-    LIVE={}; (j.regions||[]).forEach(r=>LIVE[r.id]={weather:r.weather,ndvi:r.ndvi,forecast:r.forecast});
+    LIVE=FallColorFreshness.select(j,REGIONS.map(r=>r.id));
     computeLiveOffsets();
     renderStatewideStatus(); renderLiveStrip(); renderAll(); if(nearId)renderNearMe();
   }).catch(()=>{renderStatewideStatus();renderLiveStrip();});
@@ -1524,7 +1526,7 @@ init();
     <a class="dnt-link" data-dnt-link href="/detroit-outdoors/">See the Detroit board →</a>
   </div>
 </section>
-<section id="fall-2026-planning" style="max-width:900px;margin:34px auto 12px;padding:22px;border:1px solid rgba(90,70,45,.18);border-radius:10px;background:#fffaf1"><h2 style="margin:0 0 8px">Plan Michigan fall color by destination</h2><p style="margin:0 0 8px">Use the statewide map for the big picture, then check the places already drawing 2026 peak-color searches: <a href="/fall-color/tunnel-of-trees-fall-color/">Tunnel of Trees</a>, <a href="/fall-color/porcupine-mountains-fall-color/">Porcupine Mountains</a>, <a href="/fall-color/upper-peninsula-fall-color/">Upper Peninsula</a> and <a href="/fall-color/michigan-fall-color-drives/">Michigan fall color drives</a>.</p><p style="margin:0 0 8px"><strong>Planning after the leaves drop?</strong> Transition from late-autumn canopy drives into <a href="/michigan-winter-weekends/">Michigan Winter Weekend Getaways (12 2-day base towns)</a>, <a href="/michigan-white-christmas-escapes/">Michigan White Christmas Escapes</a>, <a href="/michigan-winter-trails/">Michigan Winter Trails</a> and <a href="/michigan-wine-cider-spirits/">Northern Michigan Wine, Cider &amp; Spirits</a>.</p><p style="margin:0">Traveling outside Michigan? Explore <a href="/fall-color/national/">15 regional U.S. fall color guides for 2027</a>, or search any city in the <a href="/national-tools/fall-color/">national fall-color locator</a>.</p></section>
+<section id="fall-2026-planning" style="max-width:900px;margin:34px auto 12px;padding:22px;border:1px solid rgba(90,70,45,.18);border-radius:10px;background:#fffaf1"><h2 style="margin:0 0 8px">Plan Michigan fall color by destination</h2><p style="margin:0 0 8px">Use the statewide map for the big picture, then check the regional peak-color planning guides: <a href="/fall-color/tunnel-of-trees-fall-color/">Tunnel of Trees</a>, <a href="/fall-color/porcupine-mountains-fall-color/">Porcupine Mountains</a>, <a href="/fall-color/upper-peninsula-fall-color/">Upper Peninsula</a> and <a href="/fall-color/michigan-fall-color-drives/">Michigan fall color drives</a>.</p><p style="margin:0 0 8px"><strong>Planning after the leaves drop?</strong> Transition from late-autumn canopy drives into <a href="/michigan-winter-weekends/">Michigan Winter Weekend Getaways (12 2-day base towns)</a>, <a href="/michigan-white-christmas-escapes/">Michigan White Christmas Escapes</a>, <a href="/michigan-winter-trails/">Michigan Winter Trails</a> and <a href="/michigan-wine-cider-spirits/">Northern Michigan Wine, Cider &amp; Spirits</a>.</p><p style="margin:0">Traveling outside Michigan? Explore <a href="/fall-color/national/">15 regional U.S. fall color guides for 2027</a>, or search any city in the <a href="/national-tools/fall-color/">national fall-color locator</a>.</p></section>
 <section aria-label="How this tool was built" style="max-width:900px;margin:28px auto;padding:18px;overflow-wrap:anywhere"><p><a href="https://izworskic.github.io/projects/#fall-color-method">See how source age changes a color estimate</a>, with a worked example and public code. Built by <a href="/chris-izworski/">Chris Izworski</a>.</p></section>
 </body>
 </html>
