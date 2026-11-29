@@ -9,10 +9,10 @@ const root=path.resolve(__dirname,'../public'),out=path.resolve(__dirname,'../ar
 fs.mkdirSync(out,{recursive:true});
 let mode='one-open';
 const beforeTarget=Date.parse('2026-11-25T17:00:00Z'),afterTarget=Date.parse('2026-11-27T17:00:00Z');
-let fixtureNow=beforeTarget;
+let fixtureNow=beforeTarget,operatorAge=3600000,apiRequests=0;
 const mime={'.html':'text/html; charset=utf-8','.js':'application/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.json':'application/json; charset=utf-8','.svg':'image/svg+xml'};
 function snapshot(){
- const now=new Date(fixtureNow).toISOString(),report=new Date(fixtureNow-60*60*1000).toISOString();
+ const now=new Date(fixtureNow).toISOString(),report=new Date(fixtureNow-operatorAge).toISOString();
  return {ok:true,generatedAt:now,season:'2026-27',policy:'PROVISIONAL',health:{nwsAlerts:'UNAVAILABLE',localStormReports:'UNAVAILABLE',nwsGridAvailable:0,officialReportsChecked:16,officialReportsParsed:mode==='one-open'?2:0},resorts:RESORTS.map(r=>{
   const isOpen=mode==='one-open'&&r.slug==='caberfae-peaks';
   const isClosed=mode==='one-open'&&r.slug==='nubs-nob';
@@ -34,7 +34,7 @@ function snapshot(){
 const server=http.createServer(async(req,res)=>{
  try{
   const url=new URL(req.url,'http://127.0.0.1');
-  if(url.pathname==='/api/michigan-ski'){res.writeHead(200,{'Content-Type':'application/json','Cache-Control':'no-store'});res.end(JSON.stringify(snapshot()));return;}
+  if(url.pathname==='/api/michigan-ski'){apiRequests++;res.writeHead(200,{'Content-Type':'application/json','Cache-Control':'no-store'});res.end(JSON.stringify(snapshot()));return;}
   const route=url.pathname.endsWith('/')?url.pathname+'index.html':url.pathname;
   const file=path.resolve(root,'.'+route);
   if(!file.startsWith(root+path.sep)){res.writeHead(403);res.end();return;}
@@ -169,6 +169,32 @@ async function run(){
    report.cases.push({width,initial:17,openFiltered:1,plansFiltered:6,regionFiltered:4,allSourcesDownNoOpen:true,overflow:false,jsErrors:errors.length});
    await ctx.close();
   }
+  for(const width of [390,1280]){
+   mode='one-open';fixtureNow=beforeTarget;operatorAge=36*3600000-60000;
+   const live=await browser.newContext({viewport:{width,height:900}});
+   const page=await live.newPage(),errors=[];
+   page.on('pageerror',e=>errors.push(e.message));
+   await page.clock.install({time:new Date(fixtureNow)});
+   await page.goto(url,{waitUntil:'domcontentloaded'});
+   await page.waitForFunction(()=>document.querySelector('#ski-open-count')?.textContent.includes('1 confirmed open'));
+   await page.waitForFunction(()=>document.querySelectorAll('#ski-point-map .ski-dot').length===18);
+   const initial=apiRequests;
+   await page.clock.fastForward(120000);
+   need((await page.locator('#ski-open-count').innerText()).includes('0 confirmed open'),width+' operator report expires independently');
+   need(await page.locator('#ski-point-map .ski-status-ring').count()===0,width+' stale operating markers removed');
+   need(await page.locator('#ski-resort-carousel .ski-carousel-card').count()===18,width+' fresh forecast map remains');
+   if(width===390)await page.clock.fastForward(2*3600000);
+   else{await page.clock.setSystemTime(new Date(fixtureNow+2*3600000+1000));await page.evaluate(()=>window.dispatchEvent(new Event('pageshow')));}
+   need((await page.locator('#updated').innerText()).includes('expired'),width+' expired snapshot warning');
+   for(const sel of ['#ski-point-map .ski-dot','#ski-resort-carousel .ski-carousel-card','#resort-list .hill','#ski-decision-results .decision-candidate','#ski-operating-list .ski-operation-row'])need(await page.locator(sel).count()===0,width+' removes stale '+sel);
+   await page.locator('#ski-day').selectOption('sunday');
+   need(await page.locator('#ski-point-map .ski-dot').count()===0,width+' map cannot resurrect expired evidence');
+   need(await page.locator('.ski-directory a:not(.ski-directory-maps)').count()===18,width+' static directory preserved');
+   need(apiRequests===initial,width+' no automatic API requests');
+   need(errors.length===0,width+' browser errors '+errors.join('; '));
+   report.cases.push({width,operatorExpiry:true,bundleExpiry:true,noPolling:true});await live.close();
+  }
+  operatorAge=3600000;
   const ctx=await browser.newContext({javaScriptEnabled:false,viewport:{width:360,height:900}});
   const page=await ctx.newPage();
   await page.goto(url,{waitUntil:'domcontentloaded'});
