@@ -396,7 +396,7 @@ test('first result uses the detailed monthly breakdown as the ledger', () => {
   assert.match(html, /Automatic planning estimate/);
   assert.match(html, /Maintenance reserve/);
   assert.match(html, /Modeled reserve, not a bill/);
-  assert.match(html, /TOTAL MONTHLY COST/);
+  assert.match(html, /MODELED MONTHLY COST/);
   assert.match(html, /Estimated carrying-cost range/);
   assert.match(html, /class="ledger-rule"/);
   assert.match(html, /id="trueMonthlyResult"/);
