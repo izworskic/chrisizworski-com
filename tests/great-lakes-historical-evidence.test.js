@@ -29,7 +29,8 @@ test('lighthouse directory counts and source scope correspond to actual rows',()
  const r=rows(lights,'lhBody');assert.equal(r.length,110);
  assert.equal(r.filter(x=>x[6]==='Active').length,66);
  for(const [name,count] of [['Open',82],['Limited',10],['Not documented',18]])assert.equal(r.filter(x=>x[7]===name).length,count,name);
- assert.equal(r.find(x=>x[0].startsWith('Marblehead Light'))[3],'1822');
+ assert.equal(r.find(x=>x[0].startsWith('Marblehead Light'))[3],'1821');
+ assert.match(lights,/first lit in 1822/);
  assert.match(lights,/Lake Ontario is not yet covered/);
  assert.match(lights,/82 listed open, 10 limited, 18 not documented/);
  assert.match(lights,/ohiodnr\.gov\/go-and-do\/plan-a-visit\/find-a-property\/marblehead-lighthouse-state-park/);
