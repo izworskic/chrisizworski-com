@@ -4,7 +4,7 @@ const Z=require('../lib/leafcutter-zip.cjs');
 const NWS='https://api.weather.gov';
 const HEADERS={accept:'application/geo+json, application/json','user-agent':'ChrisIzworskiLeafcutterWeather/1.0 (https://chrisizworski.com/leafcutter-bees/)'};
 function validHourlyUrl(raw){
- try{const u=new URL(String(raw||''));return u.protocol==='https:'&&u.hostname==='api.weather.gov'
+ try{const u=new URL(String(raw||''));return u.protocol==='https:'&&u.hostname==='api.weather.gov'&&!u.username&&!u.password&&!u.port
  && /^\/gridpoints\/[A-Za-z]{3}\/\d+,\d+\/forecast\/hourly\/?$/.test(u.pathname)&&!u.search&&!u.hash?u.href:null;}catch{return null;}
 }
 async function getNws(url){
@@ -57,7 +57,7 @@ module.exports=async function handler(req,res){
   if(!summary.daily.length)throw Error('NO_USABLE_FORECAST');
   res.setHeader('Cache-Control','public, s-maxage=900, stale-while-revalidate=300');
   return res.status(200).json({scope:'forecast-planning-only',provider:'National Weather Service',
-    sourceUrl:url,issuedAt:summary.issuedAt,checkedAt:new Date().toISOString(),
+    sourceUrl:url,timeZone,issuedAt:summary.issuedAt,checkedAt:new Date().toISOString(),
     site:{id:site.id,name:site.name,region:site.region,latitude:site.lat,longitude:site.lon,
       kind:site.kind||'named-city',zip:site.zip||null,
       coordinateSource:site.coordinateSource||(site.kind?'':'Named city reference point from site location catalogue'),
