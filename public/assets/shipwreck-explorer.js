@@ -128,11 +128,11 @@
       groups.forEach((g,label)=>groupByAnchor.set(label,g));const bounds=[];
       groups.forEach(g=>{
         const sorted=[...g.rs].sort((a,b)=>b.deaths-a.deaths||a.year-b.year),sample=sorted.slice(0,4).map(r=>`${esc(r.name)} (${r.year||'?'})`).join('<br>'),deaths=g.rs.reduce((n,r)=>n+r.deaths,0);
-        const marker=L.circleMarker([g.lat,g.lng],markerOptions(g)).addTo(layer);
+        const marker=L.circleMarker([g.lat,g.lng],markerOptions(g));
         marker.bindPopup(`<strong>${esc(g.label)}</strong><br>${g.rs.length} table record${g.rs.length===1?'':'s'} · ${deaths.toLocaleString()} recorded death${deaths===1?'':'s'}<div style="margin-top:6px;line-height:1.45">${sample}</div><div style="margin-top:7px"><b>Select this marker to show only these records below.</b></div><span style="display:block;margin-top:5px;font-size:10px;color:#777">regional story anchor, not wreck coordinates</span>`,{maxWidth:340});
         marker.on('click',()=>selectAnchor(g.label,'map'));
         marker.on('add',()=>{const el=marker.getElement();if(!el)return;el.setAttribute('tabindex','0');el.setAttribute('role','button');el.setAttribute('aria-label',`Select ${g.label} and the ${g.rs.length} matching shipwreck records`);el.addEventListener('keydown',ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();marker.openPopup();selectAnchor(g.label,'map-keyboard');}});});
-        markerByAnchor.set(g.label,marker);bounds.push([g.lat,g.lng]);
+        marker.addTo(layer);markerByAnchor.set(g.label,marker);bounds.push([g.lat,g.lng]);
       });
       if(anchorSelection&&markerByAnchor.has(anchorSelection)){const g=groupByAnchor.get(anchorSelection);map.setView([g.lat,g.lng],Math.max(map.getZoom(),7));setTimeout(()=>markerByAnchor.get(anchorSelection)?.openPopup(),100);}else if(bounds.length){map.fitBounds(bounds,{padding:[25,25],maxZoom:7});}
     });
@@ -162,7 +162,7 @@
   }
 
   [q,lake,eraEl,causeEl,accessEl].forEach(el=>el.addEventListener(el===q?'input':'change',()=>{preset='';anchorSelection='';$$('.we-chip').forEach(b=>b.setAttribute('aria-pressed','false'));apply(el.id.replace('we-',''));}));
-  $$('.we-chip').forEach(btn=>btn.addEventListener('click',()=>{const p=btn.dataset.preset;preset=preset===p?'':p;anchorSelection='';$$('.we-chip').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.preset===preset)));apply('preset');emit('Shipwreck Explorer Preset',{preset:preset||'cleared'});}));
+  $$('.we-chip').forEach(btn=>btn.addEventListener('click',()=>{const p=btn.dataset.preset;preset=preset===p?'':p;[q,lake,eraEl,causeEl,accessEl].forEach(e=>e.value='');anchorSelection='';$$('.we-chip').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.preset===preset)));apply('preset');emit('Shipwreck Explorer Preset',{preset:preset||'cleared'});}));
 
   document.addEventListener('click',e=>{
     const detail=e.target.closest('[data-wreck-detail]');if(detail)emit('Shipwreck Detail Open',{wreck:detail.dataset.wreckDetail});
@@ -174,5 +174,6 @@
   });
 
   const old=$('.filter-bar');if(old){old.hidden=true;old.querySelectorAll('input,select,button').forEach(el=>el.disabled=true);}
+  window.ShipwreckExplorerRefresh=()=>apply('sort');
   apply('init');
 })();
