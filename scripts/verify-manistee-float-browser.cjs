@@ -134,6 +134,47 @@ async function verifyFieldMap(browser,origin,port,viewport,report){
   }finally{await context.close();}
 }
 
+async function verifyGaugeExpiry(browser,origin,port,viewport,report){
+  const context=await browser.newContext({viewport:{width:viewport.width,height:viewport.height}});
+  const page=await context.newPage(),errors=[];
+  page.on('pageerror',e=>errors.push(e.message));
+  const clock=Date.parse('2026-11-29T17:00:00Z');
+  const at=ms=>new Date(clock+ms).toISOString();
+  const meta=field.gauges.find(g=>!g.historic);
+  const gauge={id:meta.id,name:meta.name,discharge_cfs:432,water_temp_f:68,water_temp_c:20,gage_height_ft:2.34,
+    observation_times:{discharge_cfs:at(-179*60000),water_temp_f:at(-60*60000),gage_height_ft:at(-120*60000)},
+    measured_at:at(-179*60000),fresh:true,seasonal_stats:{p50:300},flow_context:{percent_of_median:144,label:'Above seasonal median'},temperature_context:{key:'thermal-stress',label:'68°F+ thermal-stress context'}};
+  let calls=0;
+  try{
+    await page.clock.install({time:new Date(clock)});
+    await fixtureRoutes(page,port);
+    await page.route('**/api/manistee-river-conditions',route=>{calls++;return route.fulfill({status:200,json:{fetched_at:at(0),gauges:[gauge]}});});
+    await page.goto(origin+'/manistee-river-map/',{waitUntil:'domcontentloaded',timeout:35000});
+    await page.waitForFunction(()=>document.querySelector('#gauge-cards')?.textContent.includes('432')&&document.querySelector('#manistee-system-depth')?.textContent.includes('144%'));
+    const initial=calls;
+    const card=page.locator('#gauge-cards .gauge-card').filter({hasText:meta.name}).first();
+    check((await card.textContent()).includes('68.0'),viewport.name+' initial temperature');
+    await page.clock.fastForward(120000);
+    check(!(await card.textContent()).includes('432'),viewport.name+' expired flow withheld');
+    check((await card.textContent()).includes('68.0'),viewport.name+' independent temperature retained');
+    check((await card.textContent()).includes('2.34'),viewport.name+' independent stage retained');
+    check(!(await page.locator('#manistee-system-depth').textContent()).includes('144%'),viewport.name+' expired flow comparison removed');
+    if(viewport.width===390)await page.clock.fastForward(60*60000);
+    else{await page.clock.setSystemTime(new Date(clock+61*60000));await page.evaluate(()=>window.dispatchEvent(new Event('pageshow')));}
+    check(!(await card.textContent()).includes('2.34'),viewport.name+' independent stage expiration');
+    check((await card.textContent()).includes('68.0'),viewport.name+' temperature remains eligible');
+    await page.clock.setSystemTime(new Date(clock+121*60000));await page.evaluate(()=>window.dispatchEvent(new Event('pageshow')));
+    check(!(await card.textContent()).includes('68.0'),viewport.name+' expired temperature withheld');
+    check((await card.textContent()).includes('Stale / unavailable'),viewport.name+' no fresh gauge claim');
+    const reopened=await page.evaluate(({meta,gauge})=>window.ManisteeFieldMapTest.gaugePopupHtml(meta,gauge),{meta,gauge});
+    check(!reopened.includes('432 cfs')&&!reopened.includes('68.0°F')&&!reopened.includes('2.34 ft'),viewport.name+' reopening a cached popup cannot revive old values');
+    check(await card.locator('a').count()===1,viewport.name+' official source retained');
+    check(calls===initial,viewport.name+' no extra USGS API requests');
+    check(errors.length===0,viewport.name+' JS errors: '+errors.join(' | '));
+    report.cases.push(viewport.name+' separate USGS flow, stage, temperature deadlines; seasonal comparison and cached popup expiration without polling');
+  }finally{await context.close();}
+}
+
 async function verifyOutage(browser,origin,port,report){
   offline=true;
   let response=await fetch(origin+'/api/manistee-float-v1?mode=route&from=pine-elm-flats&to=pine-peterson');
@@ -172,6 +213,8 @@ async function main(){
     await verifyApi(origin,report);
     await verifyFieldMap(browser,origin,port,{name:'desktop',width:1366,height:900},report);
     await verifyFieldMap(browser,origin,port,{name:'phone',width:390,height:844},report);
+    await verifyGaugeExpiry(browser,origin,port,{name:'desktop',width:1366,height:900},report);
+    await verifyGaugeExpiry(browser,origin,port,{name:'phone',width:390,height:844},report);
     await verifyOutage(browser,origin,port,report);
     report.status='passed';
     process.stdout.write('Manistee browser acceptance PASS: '+report.cases.length+' scenarios\n');
