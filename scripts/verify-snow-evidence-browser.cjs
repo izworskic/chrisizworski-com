@@ -9,6 +9,7 @@ const origin='http://127.0.0.1:4179',url=origin+'/michigan-snow-totals/?window=2
 const out=path.resolve(__dirname,'../artifacts/snow-evidence');
 const old=execFileSync('git',['show','752cb8f48920a85b82403771acfa6019b66e544f:public/assets/michigan-snow-totals.js'],{encoding:'utf8'});
 const stationBaseline=execFileSync('git',['show','3d77bd8c332bda92758fa739b580e320130c7ae4:public/assets/michigan-snow-totals.js'],{encoding:'utf8'});
+const expiryBaseline=execFileSync('git',['show','a19541517056fd0357241cfdfad5fdf4e8101015:public/assets/michigan-snow-totals.js'],{encoding:'utf8'});
 const coreBaseline=execFileSync('git',['show','3d77bd8c332bda92758fa739b580e320130c7ae4:public/assets/snow-totals-core.js'],{encoding:'utf8'});
 const leaflet=path.dirname(require.resolve('leaflet/dist/leaflet.js'));
 fs.mkdirSync(out,{recursive:true});
@@ -32,24 +33,27 @@ function stationPayload(mode){
  if(mode==='local-missing'){station.complete=false;station.missing=8;}
  if(mode==='local-invalid'){station.total=null;station.pctOfNormal=null;}
  if(mode==='local-partial'){station.complete=false;station.missing=8;}
- return {ok:mode!=='failed-season',generatedAt:mode==='invalid-season'?'not-a-date':new Date(now+(mode==='future-season'?3:mode==='stale-season'?-37:0)*3600000).toISOString(),season:{label:C.seasonLabel(start),start,through,anySnow:true,stations:[station,other]},lastSeason:{label:'Historical QA season',stations:[last]}};
+ return {ok:mode!=='failed-season',generatedAt:mode==='invalid-season'?'not-a-date':new Date(now+(mode==='future-season'?3:mode==='stale-season'?-37:mode==='near-expiry-season'?-35.99:0)*3600000).toISOString(),season:{label:C.seasonLabel(start),start,through,anySnow:true,stations:[station,other]},lastSeason:{label:'Historical QA season',stations:[last]}};
 }
 (async()=>{
  const browser=await chromium.launch({headless:true,executablePath:process.env.CHROME_PATH||undefined});
  const report={fixture:'Synthetic NWS rows; pinned Leaflet; local fixture tiles, no live provider or ads',cases:[]};
- async function pageFor(width,mode='current',baseline=false,js=true,stationMode=null){
+ async function pageFor(width,mode='current',baseline=false,js=true,stationMode=null,clock=false){
   const ctx=await browser.newContext({viewport:{width,height:900},reducedMotion:'reduce',javaScriptEnabled:js});
   const page=await ctx.newPage(),errors=[];
   page.on('pageerror',e=>errors.push(e.message));
+  if(clock)await page.clock.install({time:new Date(now)});
+  let requests=0;
   await page.route('**/*',async route=>{
    const u=new URL(route.request().url());
    if(u.origin===origin){
     if(u.pathname==='/api/michigan-snow-totals'){
+     requests++;
      const data=u.searchParams.has('view')?(stationMode?stationPayload(stationMode):{ok:true,generatedAt:new Date(now).toISOString(),season:null}):payload(mode);
      return route.fulfill({status:data.ok?200:503,json:data});
     }
     if(baseline==='local'&&u.pathname==='/assets/snow-totals-core.js')return route.fulfill({contentType:'application/javascript',body:coreBaseline});
-    if(baseline&&u.pathname==='/assets/michigan-snow-totals.js')return route.fulfill({contentType:'application/javascript',body:baseline==='station'||baseline==='local'?stationBaseline:old});
+    if(baseline&&u.pathname==='/assets/michigan-snow-totals.js')return route.fulfill({contentType:'application/javascript',body:baseline==='expiry'?expiryBaseline:baseline==='station'||baseline==='local'?stationBaseline:old});
     return route.continue();
    }
    if(u.hostname==='unpkg.com'&&u.pathname.startsWith('/leaflet@1.9.4/dist/')){
@@ -60,7 +64,7 @@ function stationPayload(mode){
    return route.abort();
   });
   await page.goto(url,{waitUntil:'domcontentloaded'});
-  return {ctx,page,errors};
+  return {ctx,page,errors,requestCount:()=>requests};
  }
  async function screenshot(page,name,locator){await page.locator(locator).screenshot({path:path.join(out,name+'.png'),animations:'disabled'});}
  async function ready(page){await page.locator('#regionChips button[data-region="eastern-up"]').waitFor();}
@@ -174,6 +178,44 @@ function stationPayload(mode){
     report.cases.push({width,state:mode,result:'PASS'});await ctx.close();
    }
   }
+  // Real browser clock advancement with no extra requests or real-time wait.
+  const oldTab=await pageFor(390,'current','expiry',true,'fresh-season',true);
+  await searchStation(oldTab.page);
+  await oldTab.page.clock.fastForward(2*3600000+1000);
+  assert.equal(await oldTab.page.locator('.snow-peak-value').isVisible(),true);
+  await oldTab.ctx.close();
+  for(const width of [390,1280]){
+   const tab=await pageFor(width,'current',false,true,'fresh-season',true);
+   const {ctx,page,errors}=tab;await searchStation(page);
+   await page.locator('#stormPulseList button').first().click();
+   assert.equal(await page.locator('#selectedSnowReport').isVisible(),true);
+   const initial=tab.requestCount();
+   if(width===390)await page.clock.fastForward(2*3600000+1000);
+   else {await page.clock.setSystemTime(new Date(now+2*3600000+1000));await page.evaluate(()=>window.dispatchEvent(new Event('pageshow')));}
+   assert.match(await page.locator('#snowSummary').innerText(),/rankings are paused/);
+   for(const selector of ['.snow-peak-value','#stormPulse','#selectedSnowReport','#snowMap','#showAll','#shareBtn'])assert.equal(Boolean(await page.locator(selector).count()&&await page.locator(selector).isVisible()),false,selector);
+   assert.match(await page.locator('#snowTable tbody').innerText(),/unavailable/);
+   assert.equal(await page.locator('#alertList').innerText(),'');
+   assert.equal(await page.locator('.windows button').first().isDisabled(),true);
+   assert.equal(await page.locator('#snowSummary button').innerText(),'Refresh reports');
+   assert.equal(await page.locator('#seasonCurrent').isVisible(),true);
+   assert.equal(tab.requestCount(),initial,'expiration adds no API requests');
+   await noOverflow(page);assert.deepEqual(errors,[]);
+   report.cases.push({width,state:'open-tab-report-expiry',result:'PASS'});await ctx.close();
+  }
+  const seasonTab=await pageFor(390,'current',false,true,'near-expiry-season',true);
+  await searchStation(seasonTab.page);
+  assert.match(await seasonTab.page.locator('#townResult').innerText(),/12\.3 in\./);
+  const initial=seasonTab.requestCount();
+  await seasonTab.page.clock.fastForward(120000);
+  assert.match(await seasonTab.page.locator('#townResult').innerText(),/unavailable or out of date/);
+  assert.doesNotMatch(await seasonTab.page.locator('#townResult').innerText(),/12\.3 in\./);
+  assert.match(await seasonTab.page.locator('#townResult').innerText(),/Last winter.*42 in\./);
+  assert.equal(await seasonTab.page.locator('#seasonCurrent').isVisible(),false);
+  assert.equal(await seasonTab.page.locator('.snow-peak-value').isVisible(),true);
+  assert.equal(seasonTab.requestCount(),initial);
+  assert.deepEqual(seasonTab.errors,[]);
+  report.cases.push({width:390,state:'open-tab-season-expiry',result:'PASS'});await seasonTab.ctx.close();
   const no=await pageFor(390,'current',false,false);
   assert.ok(await no.page.locator('#snowSummary a[href*="mesonet"]').isVisible());await noOverflow(no.page);await no.ctx.close();
   fs.writeFileSync(path.join(out,'report.json'),JSON.stringify(report,null,2));
