@@ -5,23 +5,26 @@
   const form = $('houseFitForm');
   const result = $('result');
   const status = $('formStatus');
-  let rateTouched = false;
+  let rateTouched = false, generation=0;
+  const numeric=v=>typeof v==='number'&&Number.isFinite(v)?v:typeof v==='string'&&/^\d+(?:\.\d+)?$/.test(v.trim())?Number(v):NaN;
+  function validDecision(d,p){const b=d?.breakdown,t=d?.trueMonthlyCost,i=d?.input;const keys=['mortgagePI','pmi','propertyTax','homeInsurance','maintenance','floodInsurance'];if(!b||!t||!i||i.askingPrice!==p.askingPrice||i.downPayment!==p.downPayment||(p.ratePct!==undefined&&i.ratePct!==p.ratePct)||!Number.isFinite(i.ratePct)||i.ratePct<0||i.ratePct>25||!keys.every(k=>Number.isFinite(b[k])&&b[k]>=0)||![t.low,t.midpoint,t.high].every(Number.isFinite)||t.low<0||t.low>t.midpoint||t.midpoint>t.high||Math.abs(keys.reduce((a,k)=>a+b[k],0)-t.midpoint)>0.01||!Number.isFinite(d.realityGap?.monthlyMidpoint)||Math.abs(d.realityGap.monthlyMidpoint-(t.midpoint-b.mortgagePI))>0.01)return false;return true;}
+  function invalidate(){generation++;result.hidden=true;}
 
-  const money0 = (n) => Number.isFinite(Number(n))
+  const money0 = (n) => Number.isFinite(n)
     ? new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 }).format(Number(n))
     : '—';
 
   const moneyMo = (n) => money0(n) + '/mo';
 
   const monthlyRange = (a, b) => {
-    const low = Number(a), high = Number(b);
+    const low = numeric(a), high = numeric(b);
     if (!Number.isFinite(low) || !Number.isFinite(high)) return '—';
     if (Math.abs(high - low) < 5) return moneyMo((low + high) / 2);
     return money0(low) + ' – ' + money0(high) + ' /mo';
   };
 
   const moneyRange = (a, b) => {
-    const low = Number(a), high = Number(b);
+    const low = numeric(a), high = numeric(b);
     if (!Number.isFinite(low) || !Number.isFinite(high)) return '—';
     if (Math.abs(high - low) < 500) return money0((low + high) / 2);
     return money0(low) + ' – ' + money0(high);
@@ -53,10 +56,10 @@
   function buildPayload() {
     const payload = {
       address: valueOf('address').trim(),
-      askingPrice: Number(valueOf('askingPrice')),
-      downPayment: Number(valueOf('downPayment')),
+      askingPrice: numeric(valueOf('askingPrice')),
+      downPayment: numeric(valueOf('downPayment')),
     };
-    const rate = Number(valueOf('ratePct'));
+    const rate = numeric(valueOf('ratePct'));
     if (rateTouched && Number.isFinite(rate)) payload.ratePct = rate;
     return payload;
   }
@@ -221,14 +224,14 @@
 
     const isUserRate = prov.mortgageRate === 'USER PROVIDED';
     if (!rateTouched) $('ratePct').value = rate.toFixed(3);
-    const sourceText = rateSource.frequency === 'DAILY'
+    const sourceText = isUserRate?'Your entered rate':rateSource.frequency === 'DAILY'
       ? 'Current daily 30-year conforming average'
       : rateSource.frequency === 'WEEKLY'
         ? 'Daily average unavailable · current weekly fallback'
         : 'Live rate unavailable · fallback assumption';
     $('rateMarketSummary').textContent = sourceText + ': ' + rate.toFixed(3) + '%' +
-      (rateSource.observationDate ? ' · ' + rateSource.observationDate : '') +
-      (rateSource.source ? ' · ' + rateSource.source : '');
+      (!isUserRate&&rateSource.observationDate ? ' · ' + rateSource.observationDate : '') +
+      (!isUserRate&&rateSource.source ? ' · ' + rateSource.source : '');
 
     const floodState = $('floodState');
     if (flood.status === 'AVAILABLE') {
@@ -261,7 +264,7 @@
         prov.mortgageRate,
         isUserRate
           ? 'Rate entered by you before calculation: ' + rate.toFixed(3) + '%.'
-          : (rateSource.frequency === 'DAILY' ? 'Latest daily 30-year conforming average' : 'Current mortgage benchmark') +
+          : (rateSource.frequency === 'DAILY' ? 'Latest daily 30-year conforming average' : rateSource.frequency==='DAILY_SNAPSHOT'?'Dated saved market assumption':'Mortgage benchmark') +
             ': ' + rate.toFixed(3) + '%' +
             (rateSource.observationDate ? ' (' + rateSource.observationDate + ')' : '') +
             (rateSource.source ? ' · ' + rateSource.source : '') + '.'
@@ -280,8 +283,9 @@
 
   async function calculate(source) {
     const payload = buildPayload();
-    if (!payload.address || !(payload.askingPrice > 0) || !(payload.downPayment >= 0)) {
-      status.textContent = 'Enter the address, asking price and down payment.';
+    invalidate();const requestGeneration=generation;
+    if (payload.address.length<6||payload.address.length>300||!Number.isFinite(payload.askingPrice)||!(payload.askingPrice > 0)||payload.askingPrice>1000000000||!Number.isFinite(payload.downPayment)||payload.downPayment<0||payload.downPayment>payload.askingPrice) {
+      status.textContent = 'Enter a street address, positive asking price and down payment no greater than asking price.';
       return;
     }
 
@@ -296,6 +300,8 @@
       });
       const data = await readJsonResponse(response);
       if (!response.ok) throw new Error(data.message || data.error || 'Calculation failed');
+      if(requestGeneration!==generation)return;
+      if(!validDecision(data,payload))throw Error('Calculation response did not match the submitted inputs or cost ledger.');
       render(data);
       status.textContent = 'Updated.';
       track('calculation_completed');
@@ -304,13 +310,14 @@
       if (rateTouched) track('mortgage_rate_adjusted');
       else track('market_rate_used');
     } catch (error) {
-      status.textContent = 'Unable to calculate: ' + (error.message || error);
+      if(requestGeneration!==generation)return;
+      result.hidden=true;status.textContent = 'Unable to calculate: ' + (error.message || error);
     }
   }
 
   form.addEventListener('submit', (event) => {
     event.preventDefault();
-    const candidate = Number(valueOf('ratePct'));
+    invalidate();const candidate = numeric(valueOf('ratePct'));
     if (rateTouched && (!Number.isFinite(candidate) || candidate < 0 || candidate > 25)) {
       status.textContent = 'Enter a mortgage rate from 0% to 25%.';
       return;
@@ -318,6 +325,7 @@
     calculate('initial');
   });
 
+  form.addEventListener('input',()=>{invalidate();status.textContent='Inputs changed. Recalculate to see the updated estimate.';});
   $('ratePct').addEventListener('input', () => {
     rateTouched = true;
     $('rateDefaultNote').textContent = 'Using your rate for this build. Taxes, insurance, PMI and the other modeled monthly costs stay in the calculation.';
@@ -337,8 +345,9 @@
         clearTimeout(timer);
       }
       const data = await readJsonResponse(response);
-      const rate = Number(data && data.mortgageRate && data.mortgageRate.ratePct);
-      if (!response.ok || !Number.isFinite(rate)) throw new Error('Rate unavailable');
+      const rate = numeric(data?.mortgageRate?.ratePct);
+      if (!response.ok || !Number.isFinite(rate)||rate<=0||rate>25) throw new Error('Rate unavailable');
+      if(rateTouched||generation>0)return;
       if (!rateTouched) $('ratePct').value = rate.toFixed(3);
       const source = data.mortgageRate || {};
       const label = source.frequency === 'DAILY'
@@ -353,6 +362,7 @@
         (source.observationDate ? ' · ' + source.observationDate : '') +
         (source.source ? ' · ' + source.source : '');
     } catch {
+      if(rateTouched||generation>0)return;
       if (!rateTouched) $('ratePct').value = '7.458';
       $('rateMarketSummary').textContent =
         'Latest saved daily 30-year conforming average: 7.458% · Oct. 5, 2026 · Optimal Blue via FRED. Live refresh unavailable.';
