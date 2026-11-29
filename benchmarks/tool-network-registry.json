@@ -7048,6 +7048,30 @@
       "reason": "Return to broad outdoor activity chooser."
     },
     {
+      "from": "frozen-michigan",
+      "to": "frozen-lighthouse-watch",
+      "type": "decision-next",
+      "strength": "strong",
+      "surface": "frozen-pier-lights",
+      "reason": "A frozen pier light photo idea needs the 72-hour spray and wind watch for that light before anyone drives to the pier."
+    },
+    {
+      "from": "frozen-michigan",
+      "to": "upper-peninsula-waterfalls",
+      "type": "destination-depth",
+      "strength": "optional",
+      "surface": "frozen-waterfalls",
+      "reason": "A frozen waterfall field note hands off to that falls' own trail, parking and access page."
+    },
+    {
+      "from": "frozen-michigan",
+      "to": "michigan-snow-totals",
+      "type": "conditions-context",
+      "strength": "optional",
+      "surface": "pathway-snow",
+      "reason": "Observed snow on the ground near a pathway decides whether the walk is a snowshoe outing."
+    },
+    {
       "from": "circle-tour",
       "to": "apostle-islands",
       "type": "destination-depth",

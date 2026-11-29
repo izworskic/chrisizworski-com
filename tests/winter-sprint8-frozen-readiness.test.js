@@ -103,8 +103,11 @@ test('five-site original evidence engine links back to Frozen Michigan without c
  }
  assert.match(guide,/hubDate='2026-11-\d\d'/);
  assert.ok(guide.includes('Land-based ice viewing trips'));
- assert.ok(sitemap.includes('<loc>https://chrisizworski.com/frozen-michigan/</loc><lastmod>2026-11-11</lastmod>'));
- assert.ok(html.includes('"dateModified":"2026-11-11"'));
+ // Property, not a literal: the guide's sitemap lastmod agrees with its own dateModified,
+ // is no older than the Sprint 8 release and is not in the future.
+ const fznStamp=(html.match(/"dateModified":\s*"(\d{4}-\d\d-\d\d)"/)||[])[1];
+ assert.ok(fznStamp && fznStamp>='2026-11-11' && fznStamp<=new Date().toISOString().slice(0,10));
+ assert.ok(sitemap.includes('<loc>https://chrisizworski.com/frozen-michigan/</loc><lastmod>'+fznStamp+'</lastmod>'));
  assert.ok(html.includes('rel="canonical" href="https://chrisizworski.com/frozen-michigan/"'));
  assert.ok(html.includes('https://chrisizworski.com/#person'));
 });
