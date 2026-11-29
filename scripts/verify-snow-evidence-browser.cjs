@@ -9,6 +9,7 @@ const origin='http://127.0.0.1:4179',url=origin+'/michigan-snow-totals/?window=2
 const out=path.resolve(__dirname,'../artifacts/snow-evidence');
 const old=execFileSync('git',['show','752cb8f48920a85b82403771acfa6019b66e544f:public/assets/michigan-snow-totals.js'],{encoding:'utf8'});
 const stationBaseline=execFileSync('git',['show','3d77bd8c332bda92758fa739b580e320130c7ae4:public/assets/michigan-snow-totals.js'],{encoding:'utf8'});
+const coreBaseline=execFileSync('git',['show','3d77bd8c332bda92758fa739b580e320130c7ae4:public/assets/snow-totals-core.js'],{encoding:'utf8'});
 const leaflet=path.dirname(require.resolve('leaflet/dist/leaflet.js'));
 fs.mkdirSync(out,{recursive:true});
 const now=Date.now();
@@ -47,7 +48,8 @@ function stationPayload(mode){
      const data=u.searchParams.has('view')?(stationMode?stationPayload(stationMode):{ok:true,generatedAt:new Date(now).toISOString(),season:null}):payload(mode);
      return route.fulfill({status:data.ok?200:503,json:data});
     }
-    if(baseline&&u.pathname==='/assets/michigan-snow-totals.js')return route.fulfill({contentType:'application/javascript',body:baseline==='station'?stationBaseline:old});
+    if(baseline==='local'&&u.pathname==='/assets/snow-totals-core.js')return route.fulfill({contentType:'application/javascript',body:coreBaseline});
+    if(baseline&&u.pathname==='/assets/michigan-snow-totals.js')return route.fulfill({contentType:'application/javascript',body:baseline==='station'||baseline==='local'?stationBaseline:old});
     return route.continue();
    }
    if(u.hostname==='unpkg.com'&&u.pathname.startsWith('/leaflet@1.9.4/dist/')){
@@ -148,6 +150,10 @@ function stationPayload(mode){
     report.cases.push({width,state:'town-'+stationMode,result:'PASS'});await ctx.close();
    }
   }
+  const localPrior=await pageFor(390,'current','local',true,'local-zero');
+  const localPriorLine=await searchStation(localPrior.page);
+  assert.match(await localPriorLine.innerText(),/Season so far.*0 in\./);
+  await screenshot(localPrior.page,'before-390-local-zero','#townResult');await localPrior.ctx.close();
   for(const width of [390,1280]){
    for(const mode of ['local-zero','local-missing','local-invalid','local-partial']){
     const {ctx,page,errors}=await pageFor(width,'current',false,true,mode);
