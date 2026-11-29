@@ -13,7 +13,7 @@
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://chrisizworski.com/assets/matchmaker-og.png">
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","@id":"https://chrisizworski.com/heirloom-variety-matchmaker/#app","name":"Heirloom Variety Matchmaker","url":"https://chrisizworski.com/heirloom-variety-matchmaker/","dateModified":"2026-11-13","applicationCategory":"LifestyleApplication","operatingSystem":"Web","isAccessibleForFree":true,"inLanguage":"en-US","featureList":"Five-question quiz matching your zone, sun, space, experience, and goal to three heirloom varieties with seed saving instructions","description":"A five-question garden quiz that matches you with three heirloom varieties suited to your zone, sun, space, experience, and goals, with seed saving instructions.","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"author":{"@id":"https://chrisizworski.com/#person"}, "publisher": {"@id":"https://chrisizworski.com/#person"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Chris Izworski","item":"https://chrisizworski.com/"},{"@type":"ListItem","position":2,"name":"Garden Tools","item":"https://chrisizworski.com/tools/"},{"@type":"ListItem","position":3,"name":"Heirloom Variety Matchmaker","item":"https://chrisizworski.com/heirloom-variety-matchmaker/"}]},{"@type":"Person","@id":"https://chrisizworski.com/#person","name":"Chris Izworski","url":"https://chrisizworski.com/"}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","@id":"https://chrisizworski.com/heirloom-variety-matchmaker/#app","name":"Heirloom Variety Matchmaker","url":"https://chrisizworski.com/heirloom-variety-matchmaker/","dateModified":"2026-11-29","applicationCategory":"LifestyleApplication","operatingSystem":"Web","isAccessibleForFree":true,"inLanguage":"en-US","featureList":"Five-question quiz matching your zone, sun, space, experience, and goal to up to three heirloom varieties with seed saving instructions","description":"A five-question garden quiz that matches you with up to three heirloom varieties suited to your zone, sun, space, experience, and goals, with seed saving instructions.","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"author":{"@id":"https://chrisizworski.com/#person"}, "publisher": {"@id":"https://chrisizworski.com/#person"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Chris Izworski","item":"https://chrisizworski.com/"},{"@type":"ListItem","position":2,"name":"Garden Tools","item":"https://chrisizworski.com/tools/"},{"@type":"ListItem","position":3,"name":"Heirloom Variety Matchmaker","item":"https://chrisizworski.com/heirloom-variety-matchmaker/"}]},{"@type":"Person","@id":"https://chrisizworski.com/#person","name":"Chris Izworski","url":"https://chrisizworski.com/"}]}</script>
 <meta name="description" content="Answer 5 questions about your garden: get 3 perfectly matched heirloom varieties with seed saving instructions. Powered by real horticultural knowledge.">
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
@@ -100,7 +100,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
 <div class="masthead">
   <div class="fvfu-mm-brand"><a class="fvfu-seal" href="/michigan-gardening/" aria-label="Freighter View Farms garden tools"><img src="/assets/garden-tools/freighter-view-farms-seal.webp" width="60" height="60" alt="" decoding="async"></a><p class="fvfu-wordmark overline"><a href="/michigan-gardening/">Freighter View Farms</a></p></div>
   <h1>Heirloom Variety Matchmaker</h1>
-  <div class="masthead-sub">Five answers about your garden, three heirlooms that suit it, and how to save their seed</div>
+  <div class="masthead-sub">Five answers about your garden, varieties that suit it, and how to save their seed</div>
 </div>
 <nav class="nav-strip">
   <a href="https://chrisizworski.com/">Chris Izworski</a>
@@ -112,15 +112,15 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
 <div class="container gk" id="matchmaker">
   <div class="gk-card">
     <div class="gk-answer" id="mmCard">
-      <span class="gk-badge" id="mmBadge">Your three heirlooms</span>
+      <span class="gk-badge" id="mmBadge">Your garden matches</span>
       <h2 id="mmTitle">Stupice tomato, Red Russian kale and Aunt Molly's ground cherry.</h2>
       <p class="mm-assume" id="mmAssume">For zone 6a, 8+ hours of sun, raised beds, a first-season gardener who wants flavor. Change any answer below and the picks change with it.</p>
-      <div id="mmList"></div>
+      <div id="mmList"></div><p class="gk-note" id="mmAlternatives" hidden></p><div id="mmConditional"></div><p class="gk-note" id="mmInputNote" role="status"></p>
       <span class="gk-visually-hidden" id="mmLive" role="status" aria-live="polite"></span>
     </div>
     <div class="gk-chart">
-      <h3>Will they ripen before frost?</h3>
-      <p class="gk-note" id="mmChartNote">Days to harvest for each pick, against the typical frost-free season for your zone.</p>
+      <h3>Compare time to food harvest</h3>
+      <p class="gk-note" id="mmChartNote">Approximate catalog days to food harvest. Check your packet and local frost dates before planting.</p>
       <svg id="mmChart" role="img" aria-labelledby="mmChartNote"></svg>
     </div>
     <p class="gk-sub">Tell me about your garden</p>
@@ -133,27 +133,27 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
     </form>
     <div class="gk-actions"><button type="button" class="gk-link" id="mmShare">Copy link to these picks</button><button type="button" class="gk-link" id="mmPrint">Print these picks</button><a class="gk-link" href="/seed-saving-lab/">Check what else they can cross with</a></div>
     <input id="mmShareOut" class="gk-out" readonly hidden aria-label="Link to these picks">
-    <p class="gk-note">Seed saving notes follow the <a href="https://seedsavers.org/learn/isolation-methods/" target="_blank" rel="noopener">Seed Savers Exchange</a> and <a href="https://seedalliance.org/publications/seed-saving-guide/" target="_blank" rel="noopener">Organic Seed Alliance</a> guides. Days to harvest are typical catalog figures and vary by season.</p>
+    <p class="gk-note">Seed saving notes follow the <a href="https://seedsavers.org/learn/isolation-methods/" target="_blank" rel="noopener">Seed Savers Exchange</a> and <a href="https://seedalliance.org/publications/seed-saving-guide/" target="_blank" rel="noopener">Organic Seed Alliance</a> guides. Days to food harvest are approximate, existing catalog figures; individual catalog entries and counting conventions have not been independently verified. Compare with your <a href="/michigan-frost-dates/">local frost dates</a>. Sun and space screens are planning rules, not trial results. See <a href="https://extension.rutgers.edu/fs129">Rutgers Extension garden planning</a> and <a href="https://www.uvm.edu/extension/news/usda-hardiness-zones">UVM Extension on hardiness zones</a>.</p>
   </div>
 </div>
 
 
 <div class="content">
   <h2>How the matchmaker works</h2>
-  <p class="lead">The five questions above are not decoration. Zone, sun, space, experience, and goal are the exact variables that decide whether a variety thrives in your garden or disappoints you, and they are the ones seed catalogs never ask before they sell. The matchmaker takes your five answers, weighs them together, and returns three real, historically documented heirloom varieties chosen for that specific combination, each with seed saving instructions written for its own pollination type. It is a starting point built on horticultural fact, not a horoscope.</p>
-  <p>The recommendations lean toward what actually succeeds in the Great Lakes region: varieties that ripen inside a short season, tolerate the swings between a cold Lake Michigan spring and a humid August, and match the honest size of your plot. A gardener with a balcony and four hours of sun gets different answers than one with a hundred square feet in full sun, because they should.</p>
+  <p class="lead">The matchmaker uses five answers to screen a small, curated list of open-pollinated varieties. It offers up to three matches for the sunlight and space you report, then weighs your experience, goals and preference for earlier crops in colder regions. It can return fewer or no matches. A conditional suggestion is not a match until you confirm the needed light and space.</p>
+  <p>Hardiness zones describe winter cold, not the length of your growing season. Check the local frost dates, soil warmth and the seed packet. Catalog days to food harvest may start at sowing or transplanting and do not establish how long seed will take to mature.</p>
 
   <h2>What makes a variety an heirloom</h2>
-  <p>An heirloom is an open-pollinated variety that has been grown and kept, usually for at least fifty years, because it earned its place at the table. Open-pollinated means the plant is pollinated by natural means, wind or insects or its own flowers, and its seed grows back into the same plant. That is the quiet magic of an heirloom and the whole reason to grow one: save the seed from your best Brandywine tomato and next year you get Brandywine again, adapted a little more to your soil each season.</p>
-  <p>The contrast is the F1 hybrid, a deliberate cross of two parent lines. Hybrids can be vigorous and uniform, but their seed does not come true. Save it and you get a scattered mix of the grandparents, most of them worse than what you started with. If you want to save seed and grow the same thing year after year, heirlooms and open-pollinated varieties are the only path, and the matchmaker recommends nothing else.</p>
+  <p>Heirlooms are traditionally maintained open-pollinated varieties. There is no single agreed age cutoff, and not every open-pollinated variety is an heirloom. Seed can retain the variety's traits when you manage crossing, population size and selection. A seed grown from a fruit is not necessarily true to type.</p>
+  <p>F1 hybrids can have valuable traits. Their saved seed can segregate in the next generation rather than reproducing the original combination. This planner focuses on open-pollinated varieties; confirm the seed packet identifies the cultivar and seed type before saving it.</p>
 
   <h2>Growing heirlooms in the Great Lakes</h2>
-  <p>Michigan is not one garden. The last spring frost ranges from late April in Detroit to the third week of June in the northern interior, and the frost free season runs from roughly two hundred days along the southern lakeshore down to about a hundred and thirty in the cold pockets around Grayling and Gaylord. A tomato that finishes comfortably in Monroe may never ripen in Vanderbilt. This is why matching a variety to your ground matters more here than almost anywhere, and why every recommendation weighs your zone first.</p>
-  <p>Two forces shape the map. The big lakes hold summer heat and push frost later into fall along the shore, which is why the fruit belt sits where it does on the Lake Michigan side. And cold air drains into the sandy interior highlands of the northern Lower Peninsula, where frost can arrive in any month. If your garden sits in a low hollow, plan a week later in spring and a week earlier in fall than your town's average. If it looks out over open water, you have room to grow a longer-season variety than your neighbors inland.</p>
+  <p>Michigan is not one garden. The last spring frost ranges from late April in Detroit to the third week of June in the northern interior, and the frost free season runs from roughly two hundred days along the southern lakeshore down to about a hundred and thirty in the cold pockets around Grayling and Gaylord. A tomato that finishes comfortably in Monroe may never ripen in Vanderbilt. This is why local growing-season evidence matters more than a hardiness-zone label.</p>
+  <p>Two forces shape the map. The big lakes hold summer heat and push frost later into fall along the shore, which is why the fruit belt sits where it does on the Lake Michigan side. And cold air drains into the sandy interior highlands of the northern Lower Peninsula, where frost can arrive in any month. Low hollows and exposed lakeshores can differ from the nearest station. Check actual garden conditions and do not assume a fixed extension or reduction in frost-free days.</p>
   <p>For the exact dates behind all of this, the companion tools do the arithmetic for your town: the <a href="https://chrisizworski.com/michigan-frost-dates/">Michigan frost dates</a> reference lists every State Climatologist station, and the <a href="https://chrisizworski.com/zone-6a-planting-calendar/">Michigan planting calendar</a> turns your nearest station into sowing and transplant dates for dozens of crops.</p>
 
   <h2>Saving the seed you grow</h2>
-  <p>The reason the matchmaker pairs every variety with seed saving notes is that saving seed is the natural end of growing an heirloom, and it is easier than most gardeners expect if you start with the right crops. Self-pollinating plants like tomatoes, beans, peas, and lettuce come true with almost no effort and almost no isolation, because their flowers pollinate themselves before they even open. Begin there. The insect and wind-pollinated crops, the squashes and carrots and corn, cross readily and need real distance or hand-pollination to stay pure, so they are a second-season skill.</p>
+  <p>The reason the matchmaker pairs every variety with seed saving notes is that saving seed is the natural end of growing an heirloom, and it is easier than most gardeners expect if you start with the right crops. Tomatoes, beans, peas and lettuce are often easier seed-saving crops because they mostly self-pollinate. Crossing is still possible; follow crop-specific isolation and population guidance. Biennial carrots and kale generally need a second growing season for seed. Begin with a manageable annual crop. The insect and wind-pollinated crops, the squashes and carrots and corn, cross readily and need real distance or hand-pollination to stay pure, so they are a second-season skill.</p>
   <p>Tomatoes are the classic first save: scoop the seeds and gel into a jar, let it ferment on the counter for a few days until a film forms, which dissolves the coating that blocks germination, then rinse, dry, and store cool and dark. Beans and peas are even simpler, dried right in the pod on the plant. For the full method, including isolation distances, fermentation, and how long each kind of seed stays viable, see the <a href="https://chrisizworski.com/heirloom-seed-saving-guide/">heirloom seed saving guide</a>. Once your seed is saved and dried, the <a href="https://chrisizworski.com/seed-starting-guide/">seed starting guide</a> covers getting it going again under lights the following spring.</p>
 
   <div class="toolbox">
@@ -173,7 +173,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
 </div>
 
 <script src="/assets/garden-tools/garden-kit.js"></script>
-<script src="/assets/garden-tools/heirloom-matchmaker.js"></script>
+<script src="/assets/garden-tools/heirloom-matchmaker.js?v=20261129"></script>
 <script>
 /* Heirloom Variety Matchmaker: five answers, three picks, instantly and in the browser. */
 (function(){
@@ -185,50 +185,65 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
   function val(k){var x=document.querySelector('input[name="'+k+'"]:checked');return x?x.value:''}
   function answers(){var o={};KEYS.forEach(function(k){o[k]=val(k)});return o}
   function words(a){
-    var sun={3:'under 4 hours of sun',5:'4 to 6 hours of sun',7:'6 to 8 hours of sun',8:'8+ hours of sun'}[a.sun];
-    var space={large:'a large in-ground garden',medium:'a medium in-ground garden',raised:'raised beds',balcony:'a balcony or patio'}[a.space];
-    var who=['a first-season gardener','a gardener with a few years in','an experienced gardener','a variety keeper'][a.experience];
+    var sun={shade:'under 4 hours of sun',partial:'4 to 6 hours of sun',mostly:'6 to 8 hours of sun',full:'8+ hours of sun'}[a.sun];
+    var space={large:'a large garden',medium:'a medium garden',raised:'raised beds or containers',balcony:'a balcony or patio'}[a.space];
+    var who=['a first-season gardener','a gardener with a few years in','an experienced gardener','a variety keeper'][a.experienceLevel];
     var goal={flavor:'flavor',seed:'seed to save',yield:'a big harvest',rare:'something unusual'}[a.goal];
-    return 'For zone '+a.zone+', '+sun+', '+space+', '+who+' who wants '+goal+'. Change any answer below and the picks change with it.';
+    return 'For zone '+a.zone+', '+sun+', '+space+', '+who+' who wants '+goal+'. Check your local growing season before planting.';
   }
   function lowerName(n){return n.replace(/ (Tomato|Pepper|Bean|Cucumber|Lettuce|Carrot|Melon|Pumpkin|Kale|Ground Cherry|Bush Bean)$/,function(m){return m.toLowerCase()})}
-  function render(){
-    var r=M.match(answers()),a=r.answers,v=r.varieties;
-    var names=v.map(function(x){return lowerName(x.name)});
-    el('mmTitle').textContent=names.slice(0,-1).join(', ')+' and '+names[names.length-1]+'.';
-    el('mmAssume').textContent=words(a);
-    el('mmList').replaceChildren.apply(el('mmList'),v.map(function(x){
+  function cards(id,v,conditional){
+    el(id).replaceChildren.apply(el(id),v.map(function(x){
       var lab=LAB[x.type];
-      return h('article',{class:'mm-card'},
+      return h('article',{class:conditional?'mm-card mm-conditional':'mm-card'},
         h('div',{class:'mm-top'},h('span',{class:'mm-name'},x.name),h('span',{class:'mm-type'},x.type+' · about '+x.days+' days')),
         h('p',{style:'margin:6px 0 0;font-size:15px'},x.note.charAt(0).toUpperCase()+x.note.slice(1)+'.'),
-        h('ul',{class:'mm-why'},x.reasons.map(function(t){return h('li',{class:/more than your|Happier with more|Needs about|little demanding|little to spare/.test(t)?'warn':''},t)})),
-        h('div',{class:'mm-seed'},h('b',null,'Saving its seed'),x.seed_saving,lab?[' ',h('a',{href:'/seed-saving-lab/?a='+lab+'&b='+lab+'#explorer'},'Will two '+x.type.toLowerCase()+' varieties cross?')]:null));
+        h('ul',{class:'mm-why'},x.reasons.map(function(t,i){return h('li',{class:conditional&&i===1?'warn':''},t)})),
+        h('div',{class:'mm-seed'},h('b',null,'Saving its seed'),x.seedTiming==='second-season'?'Second-season seed crop. ':'',x.seed_saving,lab?[' ',h('a',{href:'/seed-saving-lab/?a='+lab+'&b='+lab+'#explorer'},'Will two '+x.type.toLowerCase()+' varieties cross?')]:null));
     }));
-    drawChart(a,v);
-    el('mmLive').textContent='Your three heirlooms: '+el('mmTitle').textContent;
-    if(window.history&&history.replaceState)history.replaceState(null,'',query());
   }
-  function drawChart(a,v){
-    var svg=el('mmChart'),W=Math.round(Math.max(300,Math.min(700,K.width(svg,600)))),narrow=W<480,L=narrow?8:170,R=W-60,top=24,rowH=narrow?42:30,H=top+v.length*rowH+30;
-    var max=Math.max(a.season,Math.max.apply(null,v.map(function(x){return x.days})))+10,X=function(d){return L+d/max*(R-L)};
+  function render(){
+    var r=M.match(answers()),a=r.answers,v=r.varieties;
+    if(!a){el('mmTitle').textContent='Choose all five garden answers.';el('mmBadge').textContent='Incomplete answers';cards('mmList',[],false);cards('mmConditional',[],true);el('mmAlternatives').hidden=true;el('mmChart').replaceChildren();return;}
+    var names=v.map(function(x){return lowerName(x.name)});
+    el('mmBadge').textContent=v.length===3?'Three screened matches':v.length?v.length+' screened '+(v.length===1?'match':'matches'):'No confirmed match';
+    el('mmTitle').textContent=names.length===0?'No variety in this list meets the reported light and space.':names.length===1?names[0]+'.':names.slice(0,-1).join(', ')+' and '+names[names.length-1]+'.';
+    el('mmAssume').textContent=words(a);
+    cards('mmList',v,false);cards('mmConditional',r.alternatives,true);
+    el('mmAlternatives').hidden=!r.alternatives.length;
+    el('mmAlternatives').textContent=r.alternatives.length?'Conditional ideas only. Confirm more direct sun before choosing these crops.':'';
+    drawChart(v);
+    el('mmLive').textContent=el('mmBadge').textContent+': '+el('mmTitle').textContent;
+    if(window.history&&history.replaceState)history.replaceState(null,'',query()+location.hash);
+  }
+  function drawChart(v){
+    var svg=el('mmChart'),W=Math.round(Math.max(260,Math.min(700,K.width(svg,600)))),narrow=W<480,L=narrow?8:170,R=W-55,top=18,rowH=narrow?42:30,H=top+v.length*rowH+28;
+    if(!v.length){svg.replaceChildren();el('mmChartNote').textContent='No screened matches to compare. Measure direct sun or choose another growing space.';return;}
+    var max=Math.max.apply(null,v.map(function(x){return x.days}))+10,X=function(d){return L+d/max*(R-L)};
     svg.setAttribute('viewBox','0 0 '+W+' '+H);
-    var k=[s('rect',{x:L,y:top-8,width:X(a.season)-L,height:v.length*rowH+8,fill:'#eef5ef'}),s('line',{x1:X(a.season),y1:top-12,x2:X(a.season),y2:top+v.length*rowH,class:'tl-frost'}),s('text',{x:X(a.season),y:top-14,'text-anchor':'middle',class:'tl-frost-label'},'Season ~'+a.season+' days')];
-    [0,30,60,90,120,150,180].forEach(function(d){if(d<=max)k.push(s('text',{x:X(d),y:H-8,'text-anchor':'middle',class:'tl-month'},String(d)))});
+    var k=[];
+    [0,30,60,90,120].forEach(function(d){if(d<=max)k.push(s('text',{x:X(d),y:H-8,'text-anchor':'middle',class:'tl-month'},String(d)))});
     v.forEach(function(x,i){
-      var y=top+i*rowH+(narrow?20:8),ok=x.days<=a.season;
+      var y=top+i*rowH+(narrow?20:8);
       k.push(narrow?s('text',{x:L,y:y-6,class:'tl-label'},x.name):s('text',{x:L-10,y:y+11,'text-anchor':'end',class:'tl-label'},x.name));
-      k.push(s('rect',{x:L,y:y,width:X(x.days)-L,height:14,rx:4,fill:ok?'#3f7392':'#c4623f'}),s('text',{x:X(x.days)+6,y:y+11,class:'tl-label'},x.days+' days'+(ok?'':' · tight')));
+      k.push(s('rect',{x:L,y:y,width:X(x.days)-L,height:14,rx:4,fill:'#3f7392'}),s('text',{x:X(x.days)+6,y:y+11,class:'tl-label'},x.days+' days'));
     });
     svg.replaceChildren.apply(svg,k);
-    el('mmChartNote').textContent='Days to harvest for each pick, against a typical zone '+a.zone+' frost-free season of about '+a.season+' days. '+(v.every(function(x){return x.days<=a.season})?'All three fit.':'A rust bar needs an early start.');
+    el('mmChartNote').textContent='Approximate days to food harvest, not seed maturity. Check packet timing and local frost dates; no season length is inferred from zone.';
   }
+
   function query(){var q=new URLSearchParams();KEYS.forEach(function(k){q.set(k,val(k))});return '?'+q.toString()}
   document.querySelectorAll('#mmForm input').forEach(function(r){r.addEventListener('change',render)});
   el('mmPrint').addEventListener('click',function(){window.print()});
   el('mmShare').addEventListener('click',function(){K.copyLink(location.origin+location.pathname+query()+'#matchmaker',el('mmShare'),el('mmShareOut'))});
   var q=new URLSearchParams(location.search);
-  KEYS.forEach(function(k){var x=document.querySelector('input[name="'+k+'"][value="'+q.get(k)+'"]');if(q.get(k)&&x){document.querySelectorAll('input[name="'+k+'"]').forEach(function(y){y.checked=false});x.checked=true}});
+  var invalid=[];
+  KEYS.forEach(function(k){
+    if(!q.has(k))return;
+    var choices=Array.from(document.querySelectorAll('input[name="'+k+'"]')),x=choices.find(function(y){return y.value===q.get(k)});
+    if(x){choices.forEach(function(y){y.checked=y===x});}else invalid.push(k);
+  });
+  el('mmInputNote').textContent=invalid.length?'Invalid shared '+invalid.join(', ')+' choice. Default shown; confirm your answers.':'';
   render();
 })();
 </script>
