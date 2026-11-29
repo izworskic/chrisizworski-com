@@ -232,7 +232,7 @@
 </section>
 <p id="bee-issued" class="tiny muted">Current forecast evidence will include the NWS issue time and source link.</p>
 <section class="bee-seasonal-panel" id="bee-seasonal-panel" aria-labelledby="bee-seasonal-title" hidden>
-<div class="bee-seasonal-lead"><p class="eyebrow">The wider seasonal picture</p><h4 id="bee-seasonal-title">How much warmth has the year gathered?</h4><p>Look beyond next week's forecast. The <strong>USA National Phenology Network</strong> measures accumulated warmth for the same Michigan ZIP-area or city reference point.</p></div>
+<div class="bee-seasonal-lead"><p class="eyebrow">The wider seasonal picture</p><h4 id="bee-seasonal-title">How much warmth has the year gathered?</h4><p>Look beyond next week's forecast. The <strong>USA National Phenology Network</strong> models accumulated warmth for the same Michigan ZIP-area or city reference point.</p></div>
 <div class="bee-seasonal-metrics">
 <div><strong id="bee-seasonal-total">—</strong><span>Growing degree-days above 50°F since January 1</span></div>
 <div><strong id="bee-seasonal-anomaly">—</strong><span>Compared with the 1991–2020 average</span></div>
@@ -356,7 +356,7 @@
 <details><summary>Will leafcutter bees sting me or my kids?</summary><p>They are solitary and seldom sting except when trapped or handled; they do have stingers. Don't handle them, respect entrances and use appropriate precautions if someone has an allergy. There is no defensive honeybee-style colony.</p></details>
 <details><summary>Do I have to buy bees to get them?</summary><p>No. Many wild species occur locally. Providing a small, well-managed cavity nest and flowers allows native local species to find the habitat naturally. Occupancy isn't guaranteed. Habitat and a pesticide-safe yard matter more than a shipment.</p></details>
 <details><summary>When should I put out the house in Michigan?</summary><p>MSU recommends putting out bee hotels in late March through mid-April in Michigan, keeping them available through October. Leafcutter bees generally use cavities in summer, later than mason bees. Put out fresh, dry nest material before summer activity; this is not a release date for purchased cocoons.</p></details>
-<details><summary>At what temperature can I release purchased cocoons?</summary><p>For commercially incubated <em>M. rotundata</em> cocoons, the seller recommends sustained daytime temperatures around 75°F, with abundant open flowers, and placement immediately after arrival. This is a supplier protocol, not a universal cutoff for wild bees. Don't use a USDA hardiness zone alone to select a date.</p></details>
+<details><summary>At what temperature can I release purchased cocoons?</summary><p>For commercially incubated <em>M. rotundata</em> cocoons, Crown Bees recommends scheduling shipment for sustained daytime temperatures around 75°F and abundant open flowers. Its <a href="https://crownbees.com/pages/before-you-release-leafcutter-bees">placement guidance</a> specifies sustained temperatures of at least 70°F. This tool uses the more conservative 75°F shipment-planning signal, not a universal emergence or flight cutoff. Follow the supplier's instructions for bees already delivered. Don't use a USDA hardiness zone alone to select a date.</p></details>
 <details><summary>Can I put my leafcutter cocoons in the refrigerator?</summary><p>Don't refrigerate ready-to-emerge purchased leafcutter cocoons: that is not the same state as dormant spring mason bees. Dormant brood in established nests has different seasonal storage requirements; commercial harvest/storage methods depend on developmental stage and source. For mixed wild bee nests, favor protected cool storage of intact tubes and tube rotation, following MSU's guidance.</p></details>
 <details><summary>What do I do with occupied tubes in fall?</summary><p>After adults finish nesting and entrances are sealed, protect intact tubes from wet weather, predators and parasites. Keep them cool and breathable, not in a heated home; an unheated shed or sheltered outdoor location can work. Avoid disturbing or opening mixed wild species' cells. Replace/rotate used material after emergence in the next season.</p></details>
 <details><summary>Why don't bees use my beautiful hotel?</summary><p>Possible reasons include no suitable local bees, too little floral forage, damp or moving tubes, unsuitable diameters, poor timing or pesticide exposure. Don't assume adding live cocoons fixes habitat problems. Xerces recommends natural nesting habitat as well as small managed houses.</p></details>
@@ -376,14 +376,15 @@
 <li><a href="https://ask.ifas.ufl.edu/publication/IN1452">UF/IFAS: Alfalfa leaf-cutting bee</a>. Managed commercial biology and protocols.</li>
 <li><a href="https://crownbees.com/pages/the-leafcutter-bee-raiser-calendar">Crown Bees: managed-bee calendar</a>. Seller-specific incubation and shipping timing.</li>
 <li><a href="https://crownbees.zohodesk.com/portal/en/kb/articles/how-to-select-bee-ship-date">Crown Bees: choosing shipment dates</a>. Conditions for received cocoons.</li>
-</ol><p class="tiny muted">Research checked November 1, 2026. This page does not collect location data, request geolocation permission, show live weather, promise bee occupancy or guarantee crop yields.</p></section>
+</ol><p class="tiny muted">Research checked November 1, 2026. This page uses a voluntarily entered ZIP or selected reference city for a regional forecast; it does not request geolocation permission, establish property-level weather, promise bee occupancy or guarantee crop yields.</p></section>
 </main><footer class="footer"><div class="container"><p><strong>Freighter View Farms field notes</strong> · Curiosity about the natural world, practical gardening and careful sourcing.</p><p><a href="/michigan-gardening/">Michigan Gardening Tools</a> · <a href="/michigan-native-plants/">Michigan Native Plants</a> · <a href="/michigan-frost-dates/">Michigan Frost Dates</a></p></div></footer>
+<script src="/assets/garden-tools/leafcutter-evidence.js?v=20261129"></script>
 <script>
 (function(){
 'use strict';
 var zone=document.getElementById('zone'),month=document.getElementById('month'),flowers=document.getElementById('flowers'),temp=document.getElementById('temp'),nest=document.getElementById('nest'),region=document.getElementById('region');
 if(!zone||!month)return;month.value=String(Number(new Intl.DateTimeFormat('en-US',{timeZone:'America/Detroit',month:'numeric'}).format(new Date()))-1);
-var path='wild',liveWeather=null,liveWeatherCity=null,weatherRequest=0,weatherCheckState='not-checked',seasonalEvidenceText='No season-to-date thermal evidence checked for this location.';
+var path='wild',liveWeather=null,liveWeatherCity=null,weatherRequest=0,weatherCheckState='not-checked',seasonalPacket=null,seasonalEvidenceText='No season-to-date thermal evidence checked for this location.';
 var beeCity=document.getElementById('bee-location'),beeZip=document.getElementById('bee-zip'),beeWeatherButton=document.getElementById('bee-check');
 function beeLocationKey(){var zip=beeZip.value.trim();return zip?'zip:'+zip:'city:'+beeCity.value;}
 var spring=['Inspect last year\u2019s occupied tubes without opening unknown brood. Rotate in fresh clean tubes, or use a sheltered emergence box for old occupied tubes.','Put out clean dry nest houses before the nesting season; MSU suggests late March to mid-April for Michigan.','Plant or maintain a continuous sequence of flowering plants. Never spray occupied nests.'];
@@ -450,6 +451,7 @@ function renderEvidenceObserved(mid,m,currentMonth){
 }
 function renderSeason(s){var d=seasons[s];document.getElementById('season-label').textContent=s.charAt(0).toUpperCase()+s.slice(1);document.getElementById('season-head').textContent=d.head;document.getElementById('season-intro').textContent=d.intro;document.getElementById('season-foot').textContent=d.foot;var list=document.getElementById('season-actions');list.textContent='';d.list.forEach(function(t){var li=document.createElement('li');li.textContent=t;list.appendChild(li)});document.querySelectorAll('[data-season]').forEach(function(b){b.setAttribute('aria-pressed',String(b.getAttribute('data-season')===s))})}
 function render(){
+expireBeeEvidence();
 var m=Number(month.value),s=seasonFor(m),warm=temp.value==='warm',hasFlowers=flowers.value==='yes',n=nest.value,z=zone.value,mid=region.value==='michigan',stage=document.getElementById('brood-stage').value;
 var currentMonth=Number(new Intl.DateTimeFormat('en-US',{timeZone:'America/Detroit',month:'numeric'}).format(new Date()))-1;
 var liveActive=!!(liveWeather&&liveWeatherCity===beeLocationKey()&&mid&&m===currentMonth);
@@ -496,7 +498,7 @@ if(liveActive&&path==='managed'&&(s==='summer'||s==='spring')&&(stage==='plannin
  }
 }
 if(weatherCheckState==='unavailable'&&mid&&m===currentMonth&&path==='managed'&&(stage==='planning'||stage==='ready')&&(s==='summer'||s==='spring')){
- t='Forecast unavailable: release timing is unverified.';
+ t=stage==='ready'?'Already-incubated cocoons need immediate supplier guidance.':'Forecast unavailable: release timing is unverified.';
  sub='The official hourly forecast could not be retrieved. No forecast warmth or safe shipping week is established; your own observations alone cannot substitute for missing official forecast evidence in this live mode.';
  items=['Check the National Weather Service forecast independently.','Confirm open garden blooms and installed clean nesting tubes.','For already incubated bees, contact the seller about immediate species-specific handling rather than refrigerating them.'];
 }
@@ -549,6 +551,7 @@ function updateSeasonalNarrative(message){
  if(lane&&region.value==='michigan')lane.textContent=message;
 }
 function setSeasonalEvidence(data,kind){
+ seasonalPacket=kind==='ready'?data:null;
  var panel=document.getElementById('bee-seasonal-panel');if(!panel)return;
  if(kind==='reset'){panel.hidden=true;updateSeasonalNarrative('No season-to-date thermal evidence checked for this location.');return;}
  panel.hidden=false;
@@ -559,7 +562,7 @@ function setSeasonalEvidence(data,kind){
  var hasComparison=data.status==='AVAILABLE'&&Number.isFinite(data.comparison?.anomalyGdd50F);
  var delta=hasComparison?data.comparison.anomalyGdd50F:null;
  anom.textContent=hasComparison?(delta>0?'+':'')+Number(delta).toFixed(1)+' °F·days':'Not mapped';
- week.textContent=data.weekChangeGdd50F===null?'Not available':'+'+Number(data.weekChangeGdd50F).toFixed(1)+' °F·days';
+ week.textContent=Number.isFinite(data.weekChangeGdd50F)?'+'+data.weekChangeGdd50F.toFixed(1)+' °F·days':'Not available';
  var compare=hasComparison?(delta>5?'More base-50 warmth than the reference average.':delta< -5?'Less base-50 warmth than the reference average.':'Near the reference average.'):'The 1991–2020 anomaly has no published data for this grid cell; no average-year comparison is available.';
  note.textContent='USA-NPN reference date: '+data.asOfDate+'. '+compare+' Seasonal weather context does not confirm bee activity or open flowers.';
  updateSeasonalNarrative(Number(data.totalGdd50F).toFixed(1)+' °F·days modeled since January 1 (as of '+data.asOfDate+'). '+(hasComparison?'Reference anomaly '+(delta>0?'+':'')+Number(delta).toFixed(1)+' °F·days.':'Historical anomaly not mapped here.')+' Not a bloom observation.');
@@ -571,10 +574,7 @@ async function loadBeeSeasonal(key,raw,city,sequence){
   var resp=await fetch(url,{headers:{accept:'application/json'}});
   var data=await resp.json();
   if(sequence!==weatherRequest||beeLocationKey()!==key)return;
-  var matches=raw?(data?.site?.zip===raw):(data?.site?.id===city);
-  if(!resp.ok||!matches||data?.schema!=='seasonal-heat-v1'||data?.provider!=='USA National Phenology Network'
-      ||!(data.status==='AVAILABLE'&&Number.isFinite(data?.comparison?.anomalyGdd50F)||data.status==='PARTIAL'&&data.comparison===null)
-      ||!Number.isFinite(data.totalGdd50F))throw Error('SEASONAL_UNVERIFIED');
+  if(!resp.ok||!window.LeafcutterEvidence?.seasonValid(data,raw,city))throw Error('SEASONAL_UNVERIFIED');
   setSeasonalEvidence(data,'ready');
  }catch(e){if(sequence===weatherRequest&&beeLocationKey()===key)setSeasonalEvidence(null,'unavailable');}
 }
@@ -640,7 +640,7 @@ function showForecast(){
   setWeatherStatus('Potential two-day warm stretch: '+liveWeather.firstWarmStretch.startDate,
     'Forecast daytime highs meet the seller\u2019s 75°F planning signal on two consecutive days. Still verify open flowers, an installed house, actual arrival timing and species.','favorable');
  }else if(liveWeather.status==='NO_STRETCH'){
-  setWeatherStatus('No sustained 75°F warm stretch forecast.','The next seven days do not show two consecutive adequately covered days reaching 75°F. Do not schedule an incubated shipment from this result.','warning');
+  setWeatherStatus('No sustained 75°F warm stretch forecast.','The available forecast does not establish two consecutive adequately covered days reaching 75°F. Missing hours are not evidence of cool weather. Do not schedule an incubated shipment from this result.','warning');
  }else setWeatherStatus('Not enough reliable forecast hours yet.','This forecast does not cover enough full daylight periods to identify a warm window. Please check again closer to your date.','warning');
 }
 async function loadBeeCities(){
@@ -682,13 +682,27 @@ async function checkBeeForecast(){
    }else setWeatherStatus('Official forecast unavailable.','No location or weather claim was made. Check the ZIP or NWS source, or clear the ZIP to use a city.', 'warning');
    weatherCheckState='unavailable';if(evidenceForecast)evidenceForecast.textContent='No verified forecast for this selected area.';render();return;
   }
-  if(!data||!data.forecastOnly||data.provider!=='National Weather Service'||!Array.isArray(data.daily)||!data.sourceUrl||!data.site)throw Error('INVALID_FORECAST');
-  if(raw?(data.site.zip!==raw||data.site.kind!=='zcta-interior-point'):(data.site.id!==city||data.site.kind!=='named-city'))throw Error('MISMATCHED_LOCATION');
+  if(!window.LeafcutterEvidence?.weatherValid(data,raw,city))throw Error('INVALID_FORECAST');
   liveWeather=data;liveWeatherCity=key;weatherCheckState='available';showForecast();
  }catch(e){
   if(sequence===weatherRequest){liveWeather=null;liveWeatherCity=null;weatherCheckState='unavailable';if(evidenceForecast)evidenceForecast.textContent='Official NWS forecast unavailable. No release timing inferred.';setWeatherStatus('Official forecast unavailable.','No release recommendation can be made from this lookup. Verify local conditions and try again.','warning');}
  }finally{if(sequence===weatherRequest){beeWeatherButton.disabled=false;render();}}
 }
+function expireBeeEvidence(){
+ var zip=beeZip.value.trim(),city=beeCity.value;
+ if(seasonalPacket&&!window.LeafcutterEvidence?.seasonValid(seasonalPacket,zip,city))setSeasonalEvidence(null,'unavailable');
+ if(liveWeather&&!window.LeafcutterEvidence?.weatherValid(liveWeather,zip,city)){
+  liveWeather=null;liveWeatherCity=null;weatherCheckState='unavailable';
+  document.getElementById('bee-day-strip').textContent='';document.getElementById('bee-issued').textContent='';
+  document.getElementById('bee-geo-note').textContent='No current forecast applied.';renderHeat(null);
+  document.getElementById('bee-evidence-forecast').textContent='NWS forecast expired or could not be verified. No current release timing inferred.';
+  setWeatherStatus('Forecast no longer verified.','Check the official hourly forecast again. No current shipping window is established.','warning');
+ }
+}
+// Local expiry checks only; no automatic provider requests.
+window.addEventListener('focus',render);
+document.addEventListener('visibilitychange',function(){if(!document.hidden)render();});
+setInterval(function(){if(!document.hidden&&(liveWeather||seasonalPacket))render();},60000);
 function invalidateBeeForecast(message){
  ++weatherRequest;weatherCheckState='not-checked';beeWeatherButton.disabled=false;liveWeather=null;liveWeatherCity=null;
  document.getElementById('bee-day-strip').textContent='';document.getElementById('bee-issued').textContent='';renderHeat(null);setSeasonalEvidence(null,'reset');
