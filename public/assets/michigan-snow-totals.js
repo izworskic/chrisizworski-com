@@ -275,10 +275,12 @@
     var parts = fresh ? [] : ['Current-season station data is unavailable or out of date.'];
     if (!x) return parts.length ? '<p class="season-line">' + parts.join(' ') + '</p>' : '';
     var at = esc(x.station) + ' (' + Math.round(x.miles) + ' mi ' + x.dir + ')';
-    if (x.season && x.season.anySnow) {
-      parts.push('Season so far at the nearest climate station, ' + at + ': <strong>' + esc(C.inches(x.season.total)) + '</strong>' + (x.season.pctOfNormal != null ? ', ' + x.season.pctOfNormal + '% of normal' : '') + '.');
-    } else if (x.season) {
+    if (x.season && x.season.anySnow === true) {
+      parts.push('Season so far at the nearest climate station, ' + at + ': <strong>' + esc(C.inches(x.season.total)) + '</strong>' + (x.season.pctOfNormal != null ? ', ' + x.season.pctOfNormal + '% of normal' : '') + (x.season.complete && x.season.missing === 0 ? '.' : '. Some daily observations are missing or unverified; the reported total may be incomplete.'));
+    } else if (x.season && x.season.anySnow === false) {
       parts.push('No measurable snow yet this season at the nearest climate station, ' + at + '.');
+    } else if (x.season) {
+      parts.push('Season snowfall is not established at the nearest climate station, ' + at + '. Missing or invalid observations cannot establish zero snowfall.');
     }
     if (x.firstSnowNormal && !(x.season && x.season.first)) parts.push('First measurable snow there usually comes around <strong>' + esc(x.firstSnowNormal.median) + '</strong>' + (x.firstSnowNormal.station !== x.station ? ' (at ' + esc(x.firstSnowNormal.station) + ')' : '') + '.');
     if (x.season && x.season.first) parts.push('This season\'s first snow there: ' + esc(C.inches(x.season.first.inches)) + ' on ' + esc(dateOnly(x.season.first.date)) + '.');
@@ -392,7 +394,7 @@
       box.hidden = true;
       sum.textContent = s.ok !== true
         ? 'Current-season station data is unavailable. Last winter\'s historical figures remain below.'
-        : 'The current-season station report is out of date or its check time is invalid. Updated season comparisons are paused; last winter\'s historical figures remain below.';
+        : 'The current-season station report is outside the 36 hours freshness limit or its check time is invalid. Updated season comparisons are paused; last winter\'s historical figures remain below.';
       last.open = true;
       return;
     }
