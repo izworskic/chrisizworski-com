@@ -13,7 +13,7 @@
       spaces: ["large", "medium", "raised"],
       difficulty: 0,
       goals: ["flavor", "yield", "seed"],
-      note: "an early, cold-tolerant tomato that reliably ripens in short Great Lakes seasons",
+      note: "an early tomato worth considering for shorter seasons",
       seed_saving: "Tomatoes mostly self-pollinate. Separate varieties by about 10 to 25 feet when practical, save seed from fully ripe fruit, ferment the seed and gel for 2 to 3 days, rinse, and dry thoroughly before storage.",
     },
     {
@@ -37,7 +37,7 @@
       spaces: ["large", "medium", "raised"],
       difficulty: 1,
       goals: ["flavor", "rare"],
-      note: "a dark-fruited heirloom with a distinctive savory flavor and dependable midseason production",
+      note: "a dark-fruited heirloom with a distinctive savory flavor and midseason maturity",
       seed_saving: "Save seed from fully ripe, true-to-type fruit. Ferment the seed and pulp in a small jar for 2 to 3 days, rinse, then dry completely. Modest separation or blossom bagging helps keep varieties pure.",
     },
     {
@@ -169,7 +169,7 @@
       spaces: ["large", "medium", "raised", "balcony"],
       difficulty: 0,
       goals: ["rare", "flavor", "yield"],
-      note: "a sweet husked fruit that drops when ripe and handles Great Lakes conditions surprisingly well",
+      note: "a sweet husked fruit that drops when ripe",
       seed_saving: "Ground cherries mostly self-pollinate. Mash fully ripe fruit in water, allow good seed to settle, pour off pulp, rinse, and dry the seed on a screen or coffee filter before storage.",
     },
     {
@@ -198,58 +198,69 @@
     },
   ];
 
-  // Answers may be short codes from the page (zone: '6a') or the long sentences older callers send.
-  var SEASON = { '3-4': 110, '5': 140, '6a': 155, '6b-7': 180 };
-  function norm(answers) {
-    var t = function (k) { return String(answers[k] || '').toLowerCase(); };
-    var z = t('zone'), su = t('sun'), sp = t('space'), ex = t('experience'), g = t('goal');
-    var zone = /3-4|^3|^4/.test(z) ? '3-4' : /zone 5|^5/.test(z) ? '5' : /6a/.test(z) ? '6a' : '6b-7';
-    var sun = /under 4|shade(d)?$|mostly shaded|^shade/.test(su) ? 3 : /4 to 6|partial/.test(su) ? 5 : /6 to 8|mostly sunny|^mostly/.test(su) ? 7 : 8;
-    var space = /balcony|patio/.test(sp) ? 'balcony' : /raised|container/.test(sp) ? 'raised' : /medium/.test(sp) ? 'medium' : 'large';
-    var experience = /expert/.test(ex) ? 3 : /experienced/.test(ex) ? 2 : /intermediate/.test(ex) ? 1 : 0;
-    var goal = /seed/.test(g) ? 'seed' : /yield|productive/.test(g) ? 'yield' : /rare/.test(g) ? 'rare' : 'flavor';
-    return { zone: zone, zoneNum: { '3-4': 3.5, '5': 5, '6a': 6, '6b-7': 6.75 }[zone], sun: sun, space: space, experience: experience, goal: goal, season: SEASON[zone] };
-  }
-  var SPACE = { large: 'a large in-ground garden', medium: 'a medium in-ground garden', raised: 'raised beds or big containers', balcony: 'a balcony or patio' };
-  var GOAL = { flavor: 'flavor', seed: 'seed saving', yield: 'a big harvest', rare: 'something unusual' };
-  var LEVEL = ['a first-season gardener', 'a gardener with a few seasons behind them', 'an experienced gardener', 'a variety keeper'];
-
-  function rank(a) {
-    return varieties.map(function (v) {
-      var score = 0;
-      score += a.zoneNum >= v.zones[0] && a.zoneNum <= v.zones[1] ? 4 : -8;
-      score += a.sun >= v.sun ? 3 : -2 * (v.sun - a.sun);
-      score += v.spaces.indexOf(a.space) >= 0 ? 4 : -6;
-      score += a.experience >= v.difficulty ? 2 : -3 * (v.difficulty - a.experience);
-      score += v.goals.indexOf(a.goal) >= 0 ? 6 - v.goals.indexOf(a.goal) : 0;
-      if (a.zoneNum < 5 && v.days <= 65) score += 3;
-      if (a.space === 'balcony' && v.spaces.indexOf('balcony') >= 0) score += 3;
-      return { variety: v, score: score };
-    }).sort(function (x, y) { return y.score - x.score || x.variety.days - y.variety.days; });
-  }
-  function pick(ranked) {
-    var selected = [];
-    for (var i = 0; i < ranked.length && selected.length < 3; i++) {
-      var e = ranked[i];
-      var same = selected.filter(function (x) { return x.variety.type === e.variety.type; }).length;
-      if (same >= 1 && selected.length < 2) continue;
-      selected.push(e);
+  // Explicit aliases preserve the original quiz/API vocabulary. Unknown input is not full sun.
+  const codes={
+    zone:{'3-4':['zone 3 to 4','zone 3-4','zone 3','zone 4','3','4'],'5':['zone 5'],'6a':['zone 6a','zone 6a: bay city, michigan area','zone 6a (bay city)'],'6b-7':['zone 6b to 7','zone 6b-7','zone 6b','zone 7','6b','7']},
+    sun:{full:['full sun','full sun: 8+ hours','8+ hours'],mostly:['mostly sunny','6 to 8 hours','mostly sunny: 6 to 8 hours'],partial:['partial shade','4 to 6 hours','partial shade: 4 to 6 hours'],shade:['mostly shaded','under 4 hours','mostly shaded: under 4 hours']},
+    space:{large:['large in-ground garden','large in-ground'],medium:['medium in-ground garden','medium in-ground'],raised:['raised beds or containers','raised beds','raised beds or big containers'],balcony:['very small space: balcony or patio','balcony or patio','balcony','patio']},
+    experience:{beginner:['first or second season','first-season gardener'],intermediate:['a few years'],experienced:[],expert:['i keep varieties']},
+    goal:{flavor:['best flavor'],seed:['seed to save','seed saving','save seeds'],yield:['high yield','a big harvest','productive'],rare:['something unusual','rare varieties']}
+  };
+  const SPACE={large:'a large in-ground garden',medium:'a medium in-ground garden',raised:'raised beds or containers',balcony:'a balcony or patio'};
+  const LEVEL=['a first-season gardener','a gardener with a few seasons behind them','an experienced gardener','a variety keeper'];
+  const GOAL={flavor:'flavor',seed:'seed saving',yield:'harvest',rare:'unusual varieties'};
+  function normalize(answers){
+    if(!answers||typeof answers!=='object'||Array.isArray(answers))return null;
+    const a={};
+    for(const key of Object.keys(codes)){
+      if(typeof answers[key]!=='string'||answers[key].length>500)return null;
+      const t=answers[key].trim().toLowerCase();
+      const found=Object.keys(codes[key]).find(c=>c===t||codes[key][c].includes(t));
+      if(!found)return null;a[key]=found;
     }
-    return selected;
+    return {...a,sunMin:{full:8,mostly:6,partial:4,shade:0}[a.sun],sunMax:{full:Infinity,mostly:8,partial:6,shade:4}[a.sun],experienceLevel:['beginner','intermediate','experienced','expert'].indexOf(a.experience)};
   }
-  // Plain reasons, each one tied to an answer, so a gardener can see why a variety made the list.
-  function reasons(v, a) {
-    var out = [], margin = a.season - v.days;
-    out.push(margin >= 20 ? 'Ripens in about ' + v.days + ' days, well inside a zone ' + a.zone + ' season of about ' + a.season + ' frost-free days.' : margin >= 0 ? 'Ripens in about ' + v.days + ' days, which fits a zone ' + a.zone + ' season of about ' + a.season + ' days with little to spare. Start it early.' : 'Needs about ' + v.days + ' days, longer than a typical zone ' + a.zone + ' season. Start it indoors early and cover it in fall.');
-    out.push(a.sun >= v.sun ? 'Wants ' + v.sun + '+ hours of sun, and your garden has that.' : 'Wants ' + v.sun + '+ hours of sun, more than your garden gets, so expect a lighter harvest.');
-    out.push(v.spaces.indexOf(a.space) >= 0 ? 'Fits ' + SPACE[a.space] + '.' : 'Happier with more room than ' + SPACE[a.space] + ' gives it.');
-    out.push(v.difficulty <= a.experience ? 'A good match for ' + LEVEL[a.experience] + '.' : 'A little demanding for ' + LEVEL[a.experience] + ', but worth it.');
-    if (v.goals.indexOf(a.goal) >= 0) out.push('One of the strongest picks here for ' + GOAL[a.goal] + '.');
-    return out;
+  function seedTiming(v){return ['Carrot','Kale'].includes(v.type)?'second-season':'same-season';}
+  // Garden-space and sunlight values are conservative editorial screens, not cultivar trials.
+  // Hardiness zones describe winter cold; never convert them to frost-free day counts.
+  function rank(a){
+    return varieties.filter(v=>v.spaces.includes(a.space)).map((v,index)=>{
+      const sunFit=a.sunMin>=v.sun;
+      // Under four hours is an uncertain interval; leafy crops only as conditional trials.
+      const conditional=!sunFit&&(a.sun==='shade'?['Lettuce','Kale'].includes(v.type):v.sun<=a.sunMax);
+      const goalFit=v.goals.includes(a.goal);
+      let score=(goalFit?6-v.goals.indexOf(a.goal):0)+(a.experienceLevel>=v.difficulty?2:-3*(v.difficulty-a.experienceLevel));
+      if(a.zone==='3-4'||a.zone==='5')score+=v.days<=65?3:0;
+      if(a.goal==='seed')score+=seedTiming(v)==='same-season'&&['Tomato','Bean','Lettuce'].includes(v.type)?5:seedTiming(v)==='second-season'?-6:0;
+      return {v,index,score,sunFit,conditional};
+    }).sort((x,y)=>y.score-x.score||x.v.days-y.v.days||x.index-y.index);
   }
-  function match(answers) {
-    var a = norm(answers);
-    return { answers: a, varieties: pick(rank(a)).map(function (e) { var v = e.variety; return { name: v.name, type: v.type, days: v.days, note: v.note, reasons: reasons(v, a), seed_saving: v.seed_saving, fits: { season: a.season - v.days >= 0, sun: a.sun >= v.sun, space: v.spaces.indexOf(a.space) >= 0 } }; }) };
+  function distinct(rows,n){
+    const chosen=[];
+    for(const row of rows){if(chosen.length===n)break;if(!chosen.some(x=>x.v.type===row.v.type))chosen.push(row);}
+    for(const row of rows){if(chosen.length===n)break;if(!chosen.includes(row))chosen.push(row);}
+    return chosen;
+  }
+  function project(row,a){
+    const v=row.v,conditional=!row.sunFit,timing=seedTiming(v);
+    const reasons=[
+      'Catalog planning figure: about '+v.days+' days to food harvest. Check the packet for whether counting starts at sowing or transplanting.',
+      conditional?(a.sun==='shade'?'Trial only if you can provide about 3 to 4 hours of direct sun; dense shade is not suitable.':'Needs about '+v.sun+' hours of sun. Your range does not establish that much light.'):'The lower end of your sun range meets this '+v.sun+'-hour planning screen.',
+      'Fits '+SPACE[a.space]+' with suitable soil, container size or support.',
+      v.difficulty<=a.experienceLevel?'A reasonable option for '+LEVEL[a.experienceLevel]+'.':'May need extra care for '+LEVEL[a.experienceLevel]+'.',
+      'Use local frost dates and soil conditions, not the hardiness zone, to check the available growing season.'
+    ];
+    if(v.goals.includes(a.goal))reasons.push('The variety is tagged for '+GOAL[a.goal]+' in this curated list, not ranked by measured trials.');
+    if(timing==='second-season')reasons.push('Food harvest is not seed harvest: saving this biennial usually requires overwintering and flowering in its second season.');
+    else if(a.goal==='seed')reasons.push('Allow extra time for mature seed; isolate as needed and check the crop-specific guide.');
+    return {name:v.name,type:v.type,days:v.days,note:v.note,reasons,seed_saving:v.seed_saving,seedTiming:timing,fit:conditional?'conditional':'screened',fits:{season:null,sun:row.sunFit,space:true}};
+  }
+  function match(answers){
+    const a=normalize(answers);
+    if(!a)return {status:'INVALID',answers:null,varieties:[],alternatives:[]};
+    const ranked=rank(a),fit=distinct(ranked.filter(x=>x.sunFit),3);
+    const alternatives=distinct(ranked.filter(x=>x.conditional),3-fit.length);
+    return {status:fit.length===3?'MATCHES':fit.length?'LIMITED':'NO_MATCH',answers:a,varieties:fit.map(x=>project(x,a)),alternatives:alternatives.map(x=>project(x,a))};
   }
   // The original response shape: name, type, why, seed_saving.
   function chooseVarieties(answers) {
@@ -257,7 +268,7 @@
       return { name: v.name, type: v.type, why: v.name + ' is ' + v.note + '. ' + v.reasons.join(' '), seed_saving: v.seed_saving };
     });
   }
-  var api = { varieties: varieties, match: match, chooseVarieties: chooseVarieties, SEASON: SEASON };
+  var api = { varieties: varieties, match: match, chooseVarieties: chooseVarieties, normalize: normalize };
   root.HeirloomMatch = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);
