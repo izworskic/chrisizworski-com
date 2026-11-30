@@ -54,8 +54,8 @@ test('page is a self-canonical, byline-bearing search surface', () => {
   const graph = JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1])['@graph'];
   assert.ok(graph.some(n => n['@type'] === 'Person' && n['@id'] === 'https://chrisizworski.com/#person'), 'Person node is defined, not only referenced');
   assert.match(html, /© 2026 Chris Izworski/);
-  assert.match(html, /leaflet\.css" integrity="sha256-p4NxAoJBhIIN\+hmNHrzRCf9tD\/miZyoHS5obTRR9BMY="/);
-  assert.match(html, /leaflet\.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2\/Z9VM\+kNiyxNV1lvTlZBo="/);
+  assert.match(html, /href="\/assets\/leaflet-1\.9\.4\.css"/);
+  assert.match(html, /src="\/assets\/leaflet-1\.9\.4\.js" defer/);
   assert.doesNotMatch(html, /[–—]/);
   assert.doesNotMatch(html, /<ins class="adsbygoogle"/, 'ads come only from the in-article placer');
   // Every visible FAQ answer matches its structured-data copy.

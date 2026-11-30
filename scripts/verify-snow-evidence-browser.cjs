@@ -136,7 +136,7 @@ function stationPayload(mode){
   const down=await pageFor(390,'current',false,true,'fresh-season',false,'outage');
   await down.page.locator('#snowMapRetry').waitFor();
   assert.equal(await down.page.locator('#snowMap').isVisible(),false);
-  assert.match(await down.page.locator('#snowSummary').innerText(),/6\\.4 in\\./);
+  assert.match(await down.page.locator('#snowSummary').innerText(),/6\.4 in\./);
   assert.match(await down.page.locator('#snowTable tbody').innerText(),/Herman/);
   const beforeRetry=down.requestCount();down.recoverTiles();await down.page.locator('#snowMapRetry').click();
   await down.page.locator('#snowMap img.leaflet-tile-loaded').first().waitFor();

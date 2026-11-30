@@ -144,7 +144,11 @@
         if (state.map !== map) return;
         clearMapTimer();
         var visibleTile = $('snowMap').querySelector('img.leaflet-tile-loaded');
-        if (!loaded && !visibleTile && failed) { mapFallback(); return; }
+        if (!loaded && !visibleTile && failed) {
+          // Leaflet still accesses its map after firing the load event.
+          setTimeout(function () { if (state.map === map && !loaded && !$('snowMap').querySelector('img.leaflet-tile-loaded')) mapFallback(); }, 0);
+          return;
+        }
         status.hidden = !failed; status.textContent = failed ? 'Some map background tiles are unavailable. Snow reports remain available below.' : '';
       });
       mapTimer = setTimeout(function () { if (state.map === map && !loaded) mapFallback(); }, 12000);
