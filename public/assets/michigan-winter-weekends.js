@@ -46,10 +46,10 @@
   /* Interactive Weekend Architecture Blueprint */
   const BLUEPRINTS = {
     anchor: {
-      kicker: 'FIELD LESSON 01 · PUT YOUR HEADLINE GOAL ON SATURDAY MORNING',
-      title: 'Why I always put my most weather-sensitive outdoor stop on Saturday at 9:30 AM',
+      kicker: 'FIELD LESSON 01 · PICK THE BETTER WEATHER WINDOW',
+      title: 'Give your main outdoor stop the best weather window',
       copy:
-        'Great Lakes winter weather shifts fastest near the water. Whenever I drive north for a Friday-to-Sunday trip, I put my primary outdoor goal—walking to the Sand Point ice curtains in Munising, snowshoeing the 1.6-mile Green Loop at Lower Tahquamenon, or skiing the Vasa Pathway—first thing Saturday morning between 9:30 AM and 1:30 PM. If Saturday morning delivers calm air and good snow, you lock in the highlight of your trip right away; if a squall rolls in early, you still have Sunday morning in reserve.',
+        'Pick a base town with a flexible outdoor plan. Check the forecast on Friday and again before heading out. Use Saturday or Sunday for the better daylight and weather window; save a separate evening for stargazing if skies clear. When travel is hazardous, stay put or postpone.',
       rule:
         'How I use this: I check the primary condition tool on Friday night and again over Saturday breakfast before leaving town.',
       links: [

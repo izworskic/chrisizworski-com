@@ -23,12 +23,12 @@ test('planner reuses exactly twelve real guide entries and preserves existing fo
  assert.ok(html.includes('"numberOfItems":12'));
 });
 test('editorial shortlists use the actual regional and season flags and never invent candidates',()=>{
- assert.deepEqual(planner.shortlist(cards,{kind:'snowshoe'},tuesday).map(x=>x.id),['stop-2','stop-8','stop-11']);
+ assert.deepEqual(planner.shortlist(cards,{kind:'snowshoe'},tuesday).map(x=>x.id),['stop-2','stop-8','stop-11','stop-5']);
  assert.deepEqual(planner.shortlist(cards,{kind:'downhill',region:'north'},tuesday).map(x=>x.id),['stop-10']);
  assert.deepEqual(planner.shortlist(cards,{kind:'ships',region:'south'},tuesday).map(x=>x.id),['stop-12']);
  assert.deepEqual(planner.shortlist(cards,{kind:'xc',region:'south'},tuesday),[]);
  assert.deepEqual(planner.shortlist(cards,{kind:'bogus'},tuesday),[]);
- assert.equal(planner.shortlist(cards,{kind:'snowshoe',when:'all'},tuesday).length,3);
+ assert.equal(planner.shortlist(cards,{kind:'snowshoe',when:'all'},tuesday).length,6);
  for(const mode of Object.keys(planner.MODES)){
    assert.ok(planner.shortlist(cards,{kind:mode,when:'all'},tuesday).every(x=>cards.some(y=>x.id===y.id)));
  }
@@ -61,8 +61,8 @@ test('crawlable default and input/alert accessibility',()=>{
  assert.ok(css.includes('.wkd-desk-form[hidden]')&&css.includes('@media(max-width:620px)'));
  assert.ok(js.includes('doc.getElementById(\'wf-reset\')?.click()'));
  assert.ok(js.includes('View base town (not winter parking)'));
- assert.ok(js.includes('NPS Munising Falls address (confirm access)'));
- assert.ok(js.includes('1505%20Sand%20Point%20Road'));
+ assert.ok(js.includes('NPS winter roads and parking'));
+ assert.ok(!js.includes('1505%20Sand%20Point%20Road'));
  assert.ok(!js.includes('/michigan-snowshoe-conditions/'));
  assert.ok(!js.includes('/winter-hike-snowshoe-lab/'));
 });
@@ -73,5 +73,21 @@ test('preserve canonical, person attribution, original URL and winter sitemap st
  assert.ok(stamp && stamp >= '2026-11-10');
  assert.ok(sitemap.includes('<loc>https://chrisizworski.com/michigan-winter-weekends/</loc><lastmod>'+stamp+'</lastmod>'));
  assert.equal((sitemap.match(/https:\/\/chrisizworski.com\/michigan-winter-weekends\//g)||[]).length,1);
- assert.ok(html.includes('/assets/michigan-winter-weekend-desk.js?v=20261110a'));
+ assert.ok(html.includes('/assets/michigan-winter-weekend-desk.js?v=20261130a'));
+});
+
+test('primary planner offers ice and dark skies with activity-specific plans and existing card handoffs',()=>{
+ assert.match(html,/<option value="ice">/);assert.match(html,/<option value="stars">/);
+ const winter=Date.parse('2027-02-10T12:00:00Z');
+ assert.deepEqual(planner.shortlist(cards,{kind:'ice',region:'up'},winter).map(x=>x.id),['stop-1','stop-2','stop-5']);
+ assert.deepEqual(planner.shortlist(cards,{kind:'stars',region:'north'},winter).map(x=>x.id),['stop-7','stop-9']);
+ for(const [mode,cfg] of Object.entries(planner.MODES))for(const id of cfg.ids)assert.ok(planner.activityPlan(mode,id),mode+' '+id);
+ assert.match(planner.activityPlan('downhill','stop-3'),/Marquette Mountain lifts/);
+ assert.match(planner.activityPlan('ships','stop-6'),/during maintenance/);
+ assert.match(planner.activityPlan('ice','stop-5'),/confirmed legal winter access/);
+ assert.match(html,/new 1,100-foot brink boardwalk/);
+ assert.match(html,/no designated uphill trail/);
+ assert.doesNotMatch(html,/climb the signed uphill route/);
+ assert.match(js,/el\.querySelectorAll\('a\.wf-tool'\)/);
+ assert.match(html,/Upper Peninsula \(6 bases\)/);assert.match(html,/Southern Michigan &amp; Detroit \(1 base\)/);
 });
