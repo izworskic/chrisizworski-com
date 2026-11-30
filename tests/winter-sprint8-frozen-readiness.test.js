@@ -19,7 +19,7 @@ const cards=[...html.matchAll(/<article class="wf-story" id="(stop-\d+)"([^>]*)>
 const now=Date.parse('2026-12-19T17:00:00Z');
 const siteIds=['sand-point','eben','grand-island','wagner-falls','tahquamenon-falls'];
 function bundle(evidence={},age=15*60000){
- return {ok:true,generatedAt:new Date(now-age).toISOString(),sites:siteIds.map(id=>({id,evidence:id==='sand-point'?evidence:{}}))};
+ return {ok:true,generatedAt:new Date(now-age).toISOString(),sites:siteIds.map(id=>({id,scope:'test scope '+id,manager:'test manager '+id,evidence:id==='sand-point'?evidence:{}}))};
 }
 test('existing 11 photo-backed and sourced viewpoints stay indexable and navigable without JS',()=>{
  assert.equal(cards.length,11);
@@ -29,7 +29,7 @@ test('existing 11 photo-backed and sourced viewpoints stay indexable and navigab
  assert.ok(html.includes('id="fzn-desk-form" class="fzn-desk-form" hidden'));
  assert.ok(html.includes('id="fzn-desk-results" aria-live="polite"'));
  assert.ok(html.includes('id="fzn-desk-stamp" role="status"'));
- assert.ok(html.includes('src="/assets/frozen-michigan-readiness.js?v=20261111a"'));
+ assert.ok(html.includes('src="/assets/frozen-michigan-readiness.js?v=20261130a"'));
  assert.ok(html.includes('href="#stop-2"')&&html.includes('href="#stop-10"'));
  assert.ok(css.includes('.fzn-desk-form[hidden]')&&css.includes('@media(max-width:630px)'));
  assert.ok(!js.includes('geolocation'));
@@ -39,7 +39,7 @@ test('curated matches are subsets of existing card data and access levels are en
  assert.deepEqual(engine.candidates(cards,{scene:'shore',access:'conditional'}).map(x=>x.id),['stop-2','stop-10','stop-11']);
  assert.deepEqual(engine.candidates(cards,{scene:'shore',access:'documented'}).map(x=>x.id),['stop-2']);
  assert.deepEqual(engine.candidates(cards,{scene:'curtains',access:'conditional'}).map(x=>x.id),['stop-1','stop-3','stop-4']);
- assert.deepEqual(engine.candidates(cards,{scene:'falls',access:'conditional'}).map(x=>x.id),['stop-5','stop-6','stop-7']);
+ assert.deepEqual(engine.candidates(cards,{scene:'falls',access:'conditional'}).map(x=>x.id),['stop-5','stop-6','stop-7','stop-9']);
  assert.deepEqual(engine.candidates(cards,{scene:'falls',access:'limited',region:'north'}).map(x=>x.id),['stop-9']);
  assert.deepEqual(engine.candidates(cards,{scene:'shore',region:'south',access:'conditional'}).map(x=>x.id),['stop-10','stop-11']);
  assert.deepEqual(engine.candidates(cards,{scene:'bay'}),[]);
@@ -64,7 +64,7 @@ test('stale, missing and invalid five-site evidence fails closed',()=>{
   assert.equal(engine.sourceSignal({id},bundle({prime:true,state:'formed'}),now).kind,'not-monitored',id);
 });
 test('even a recently reported ice curtain needs concurrently reviewed access before highlighting',()=>{
- const report={siteId:'sand-point',state:'formed',observedOn:'2026-12-19',publishedOn:'2026-12-19'};
+ const report={siteId:'sand-point',state:'formed',observedOn:'2026-12-19',publishedOn:'2026-12-19',viewingScope:'test scope sand-point',authority:'test manager sand-point',source:'https://www.nps.gov/'};
  const evidence={state:'formed',report,reportFresh:true,prime:true,access:'reviewed-open',
   accessReviewedAt:new Date(now-3600000).toISOString(),validUntil:new Date(now+3600000).toISOString()};
  assert.equal(engine.sourceSignal({id:'stop-1'},bundle(evidence),now).kind,'recent-official');
@@ -110,4 +110,17 @@ test('five-site original evidence engine links back to Frozen Michigan without c
  assert.ok(sitemap.includes('<loc>https://chrisizworski.com/frozen-michigan/</loc><lastmod>'+fznStamp+'</lastmod>'));
  assert.ok(html.includes('rel="canonical" href="https://chrisizworski.com/frozen-michigan/"'));
  assert.ok(html.includes('https://chrisizworski.com/#person'));
+});
+
+test('malformed, duplicated and wrong-scope reports cannot become current evidence',()=>{
+ const report={siteId:'sand-point',state:'formed',observedOn:'2026-12-19',publishedOn:'2026-12-19',viewingScope:'test scope sand-point',authority:'test manager sand-point',source:'https://www.nps.gov/'};
+ const evidence={report,reportFresh:true,prime:true,access:'reviewed-open',accessReviewedAt:new Date(now-3600000).toISOString(),validUntil:new Date(now+3600000).toISOString()};
+ for(const patch of [{siteId:'grand-island'},{viewingScope:'other shore'},{authority:'unknown'},{source:'http://example.com'},{observedOn:'2026-12-20',publishedOn:'2026-12-20'},{publishedOn:'2026-12-18'},{state:'unknown'},{observedOn:'2026-12-32'}])assert.equal(engine.sourceSignal({id:'stop-1'},bundle({...evidence,report:{...report,...patch}}),now).kind,'unconfirmed');
+ const duplicate=bundle(evidence);duplicate.sites[1]=duplicate.sites[0];assert.equal(engine.freshBundle(duplicate,now),false);
+ assert.deepEqual(engine.candidates(cards,{scene:'falls',access:'limited'}).map(x=>x.id),['stop-5','stop-6','stop-7','stop-9','stop-8']);
+ assert.ok(engine.candidates(cards,{scene:'easy',access:'limited'}).every(x=>['stop-2','stop-3','stop-10','stop-11'].includes(x.id)));
+ assert.match(html,/new 1,100-foot accessible brink boardwalk/);
+ assert.match(html,/Upper Falls evidence only · Lower Falls access separate/);
+ assert.match(html,/Before you drive:/);
+ assert.match(js,/el\.querySelectorAll\('a\.wf-tool'\)/);
 });
