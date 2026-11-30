@@ -2546,6 +2546,11 @@ This is an operational journal, not a record of proven ranking lift unless measu
 - Exactly one next action: finish the review and verify the live page and measurement labels after owner-approved merge.
 
 
+## 2026-11-30: White Christmas escape guide evidence protection (G-005)
+- Corrected the historical-odds explanation, snowmaking claims, Pictured Rocks winter road access and the snowbelt filter label; added NOAA, NPS and DNR source links. Static and interactive copy now distinguish observed snow, historical odds and local forecasts. Existing owned tool links remain.
+- PR #2084 claimed. Private growth results NOT MEASURED. Station-level odds, full CI, independent review, browser and live release acceptance NOT VERIFIED.
+- Next action: verify the exact-head release gates before an owner-approved merge, then audit receiving tool context on each card.
+
 ## 2026-11-30: Winter freighter field guide evidence protection (G-022)
 - Corrected seasonal lock guidance, archive versus current berth evidence, winter museum access, harbor viewing caveats and the locks door count. Existing vessel tracking handoffs remain; no additional routes or services. Synchronized guide and sitemap freshness.
 - PR #2085 claimed. CI, independent review, browser replay, individual harbor access and private commercial outcomes NOT MEASURED or NOT VERIFIED as applicable.
