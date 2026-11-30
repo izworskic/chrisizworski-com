@@ -136,10 +136,14 @@ function scrollCard(){
  const card=track.querySelectorAll('.ski-carousel-card')[i];if(!card)return;
  track.scrollTo({left:track.scrollLeft+card.getBoundingClientRect().left-scrollOrigin(),behavior:'instant'});
 }
+function keepSelectedVisible(){
+ const marker=markerBySlug.get(selected);
+ if(cartoMap&&marker&&!cartoMap.getBounds().pad(-0.10).contains(marker.getLatLng()))cartoMap.panInside(marker.getLatLng(),{padding:[36,36],animate:false});
+}
 function pick(slug,fromMapKeyboard=false){
  if(!visible.some(r=>r.slug===slug))return;
  selected=slug;updateSelection();drawMap(fromMapKeyboard);scrollCard();
- if(cartoMap){const marker=markerBySlug.get(slug);if(marker&&!cartoMap.getBounds().pad(-0.10).contains(marker.getLatLng()))cartoMap.panInside(marker.getLatLng(),{padding:[36,36],animate:false});}
+ keepSelectedVisible();
 }
 function cardFor(r){
  const card=html('article','ski-carousel-card');card.dataset.slug=r.slug;
@@ -240,7 +244,7 @@ track.addEventListener('scroll',()=>{
    const d=Math.abs(card.getBoundingClientRect().left-left);
    if(d<distance){distance=d;nearest=card.dataset.slug;}
   }
-  if(nearest&&nearest!==selected){selected=nearest;updateSelection();drawMap();}
+  if(nearest&&nearest!==selected){selected=nearest;updateSelection();drawMap();keepSelectedVisible();}
  });
 },{passive:true});
 track.addEventListener('keydown',e=>{

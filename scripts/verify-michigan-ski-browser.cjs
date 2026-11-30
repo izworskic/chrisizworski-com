@@ -95,6 +95,21 @@ async function run(){
    need(await page.locator('#ski-resort-carousel .is-selected').getAttribute('data-slug')==='mt-bohemia',width+' selecting map pin opens the correct card');
    await page.locator('#ski-map-selected').click();
    need(await page.locator('#ski-point-map .ski-dot.selected').getAttribute('data-slug')==='mt-bohemia',width+' zoom preserves selected resort');
+   // Native carousel scrolling after zoom must reveal a distant selected pin without a reset.
+   const pinInMap=slug=>page.evaluate(slug=>{
+    const map=document.querySelector('#ski-point-map').getBoundingClientRect();
+    const pin=document.querySelector('#ski-point-map .ski-dot[data-slug="'+slug+'"]').getBoundingClientRect();
+    return pin.left>=map.left&&pin.right<=map.right&&pin.top>=map.top&&pin.bottom<=map.bottom;
+   },slug);
+   need(!(await pinInMap(first)),width+' distant resort is initially outside the zoomed map');
+   await page.locator('#ski-resort-carousel').evaluate((track,slug)=>{
+    const card=Array.from(track.querySelectorAll('.ski-carousel-card')).find(card=>card.dataset.slug===slug);
+    const origin=track.getBoundingClientRect().left+track.clientLeft+(parseFloat(getComputedStyle(track).scrollPaddingLeft)||0);
+    track.scrollTo({left:track.scrollLeft+card.getBoundingClientRect().left-origin,behavior:'instant'});
+   },first);
+   await page.waitForFunction(slug=>document.querySelector('#ski-resort-carousel .is-selected')?.dataset.slug===slug,first);
+   need(await pinInMap(first),width+' native carousel scroll reveals distant selected marker');
+   need(!(await pinInMap('mt-bohemia')),width+' native scroll retains close zoom instead of resetting statewide');
    await page.locator('#ski-map-reset').click();
    await page.locator('#ski-point-map .ski-dot[data-slug="mt-bohemia"]').focus();await page.keyboard.press('Enter');
    need(await page.locator('#ski-resort-carousel .is-selected').getAttribute('data-slug')==='mt-bohemia',width+' keyboard marker selection');
