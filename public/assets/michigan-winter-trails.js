@@ -33,7 +33,7 @@ document.getElementById('wf-reset')?.addEventListener('click',reset);
 document.getElementById('wf-show-all')?.addEventListener('click',reset);
 function filter(){
  for(const b of chips)b.setAttribute('aria-pressed',String(b.dataset.tag===tag));
- for(const c of stories)c.hidden=(tag!=='all'&&c.dataset.tag!==tag)||(regions.value!=='all'&&c.dataset.region!==regions.value)||(efforts.value!=='all'&&c.dataset.effort!==efforts.value)||(access.value!=='all'&&c.dataset.access!==access.value);
+ for(const c of stories)c.hidden=(tag!=='all'&&!(c.dataset.modes||c.dataset.tag).split(' ').includes(tag))||(regions.value!=='all'&&c.dataset.region!==regions.value)||(efforts.value!=='all'&&c.dataset.effort!==efforts.value)||(access.value!=='all'&&c.dataset.access!==access.value);
  let n=shown().length;
  count.textContent=n?`Showing ${n} Michigan winter trail ${n===1?'system':'systems'}. Check snow depth, grooming, and turn-in plowing before you head out.`:'No trail systems match those filters—try broadening the region, mode, or effort.';
  empty.hidden=n>0;
@@ -54,7 +54,7 @@ function refreshPins(initial){
  for(const group of groups.values()){
   const multi=group.cards.length>1,firstName=group.cards[0].querySelector('h3')?.textContent||'Trail system';
   const root=document.createElement('div');root.className='wf-map-popup';
-  const heading=document.createElement('strong');heading.textContent=multi?group.cards.length+' winter trail experiences here':firstName;root.append(heading);
+  const heading=document.createElement('strong');heading.textContent=multi?group.cards.length+' trail systems in this reference area':firstName;root.append(heading);
   const note=document.createElement('p');note.textContent='Trail corridor orientation. Check seasonal road plowing and closures with official sources; never use this pin as verified winter parking.';root.append(note);
   const items=document.createElement('ul');
   for(const card of group.cards){
@@ -68,6 +68,8 @@ function refreshPins(initial){
    view.textContent='View geographic area · not parking ↗';
    view.title='Location only: verify official winter parking, trail uses and closures';
    item.append(view);
+   const src=card.dataset.evidence;
+   if(src){try{const u=new URL(src);if(u.protocol==='https:'){const official=document.createElement('a');official.href=u.href;official.target='_blank';official.rel='noopener noreferrer';official.className='trl-popup-map-link';official.textContent='Official access source ↗';item.append(official)}}catch{}}
    const weather=document.createElement('button');
    weather.type='button';weather.className='trl-popup-weather-link';
    weather.textContent='Snow + forecast at this area';
@@ -84,6 +86,7 @@ function refreshPins(initial){
   markers.push(window.L.marker([group.lat,group.lng],{title:multi?group.cards.length+' winter trail experiences':firstName,icon}).bindPopup(root).addTo(map));
   points.push([group.lat,group.lng]);
  }
+ const fitButton=document.getElementById('trl-map-fit');if(fitButton)fitButton.disabled=!points.length;
  if(initial||(!userZoomed&&!fitOnce)){if(points.length>1)map.fitBounds(points,{padding:[23,23],maxZoom:7});else if(points.length)map.setView(points[0],7);fitOnce=true}
 }
 function showTiles(url,provider){
@@ -113,12 +116,14 @@ function init(){
   mapNode.textContent='';
   map=window.L.map(mapNode,{scrollWheelZoom:false}).setView([44.8,-85.5],6);
   map.on('dragstart zoomstart',()=>{userZoomed=true});
-  document.addEventListener('winter-trails:fit-map',()=>{
+  const fit=()=>{
     const points=shown().map(card=>[Number(card.dataset.lat),Number(card.dataset.lng)])
       .filter(point=>point.every(Number.isFinite));
     if(points.length>1)map.fitBounds(points,{padding:[32,32],maxZoom:8});
     else if(points.length===1)map.setView(points[0],9);
-  });
+  };
+  document.addEventListener('winter-trails:fit-map',fit);
+  document.getElementById('trl-map-fit')?.addEventListener('click',fit);
   refreshPins(true);
   if(typeof ResizeObserver!=='undefined')new ResizeObserver(()=>map?.invalidateSize({pan:false})).observe(mapNode);
   requestAnimationFrame(()=>map?.invalidateSize({pan:false}));
@@ -135,24 +140,24 @@ const desc={
   label:'FIELD LESSON 01 · DEDICATED SNOWSHOE SINGLETRACK',
   title:'Why dedicated snowshoe loops are the best stress-free winter walk',
   copy:'When you want to wander through deep hemlock and pine woods without worrying about ski etiquette, pick a dedicated snowshoe trail—like the 2.65-mile Munising Snowshoe Trail at Pictured Rocks, the Green (1.6 mi) and Blue (2.4 mi) loops at Lower Tahquamenon Falls, or the color-coded snowshoe loops at Traverse City\'s Vasa Trailhead.',
-  alert:'Field tip: Even at parks with dedicated snowshoe trails, watch the signs at junctions—at Upper Tahquamenon Falls, the 1.0-mile Marked Snowshoe Trail welcomes snowshoes, while the neighboring 1.0-mile Lantern Loop is strictly reserved for cross-country skis.'
+  alert:'Field tip: At Upper Tahquamenon Falls the older DNR map labels a 0.3-mile snowshoe segment and the 1.0-mile Lantern ski loop. Stay off groomed ski routes and confirm current access.'
  },
  shared:{
   label:'FIELD LESSON 02 · SHARED SKI & SNOWSHOE CORRIDORS',
   title:'Walk the outer edge and keep the parallel classic ski rails clean',
-  copy:'On shared winter pathways like the Sleeping Bear Heritage Trail, Paradise Pathway, and Hartwick Pines\' Mertz Grade, groomers or local skiers set two parallel classic tracks alongside a wider snow deck. Snowshoers and winter walkers are welcome—just stay on the outer edge of the corridor.',
+  copy:'On routes where the manager permits shared winter use, walk or snowshoe at the designated edge without damaging classic tracks or the groomed skate surface. Check the operator rules for each segment; shared access is not universal.',
   alert:'Field tip: A single boot or snowshoe print punched into a set ski groove freezes overnight into a rock-hard divot that can catch a skier\'s tip on a fast descent. Step wide when crossing tracks at junctions.'
  },
  fatbike:{
   label:'FIELD LESSON 03 · WINTER FAT-TIRE WINDOWS & PSI CRAFT',
-  title:'How low tire pressure (3–5 PSI) lets fat bikes float on snow',
-  copy:'Silver Lake State Park opens its 450 acres of open dunes to fat-tire bikes from December 15 through March 15 (minimum 3.5-inch tire width required), while groomed northern singletrack like Traverse City\'s Vasa Winter Sports Singletrack relies on sub-freezing snow crust and ultra-low tire pressures (3–5 PSI).',
-  alert:'Field tip: If your tires leave a rut deeper than an inch or you have to dismount and push up climbs, the snow deck is too soft—air down further or save the ride for a colder morning.'
+  title:'How to protect a winter bike trail',
+  copy:'Silver Lake has a December 15 through March 15 seasonal fat-bike window with posted hours and access rules. Vasa Winter Sports Singletrack has separate operator guidance. Use the tire and pressure rules published by the manager, and check grooming before traveling.',
+  alert:'Field tip: If you are leaving ruts, stop riding and return when conditions meet the local operator rules.'
  },
  packed:{
   label:'FIELD LESSON 04 · MICROSPIKES VS. UNPLOWED ROADS',
   title:'Why microspikes beat snowshoes on packed trails—and where sedans get stuck',
-  copy:'Popular state park loops like Hartwick Pines\' Old Growth Trail (1.25 mi), Tahquamenon\'s Upper Falls Brink Walk (0.75 mi), and Muskegon State Park\'s dune loops pack down into firm, icy troughs where steel-tooth microspikes grip far better than bulky snowshoes. Out on the backroads, however, unplowed seasonal approaches like Anderson Lake and Negwegon\'s Sand Hill Road will stop a passenger car cold.',
+  copy:'Packed routes can be icy; use traction appropriate to the surface and posted restrictions. Upper Falls has a new boardwalk, and the older map does not establish the current walking distance. Unplowed seasonal approaches at Anderson Lake and Negwegon require a separate access check.',
   alert:'Field tip: Always keep a pair of microspikes and a shovel in your trunk from December through March, and stick to highway-accessible trailheads right after a big lake-effect storm.'
  }
 };
