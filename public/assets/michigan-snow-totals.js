@@ -105,8 +105,14 @@
   function visibleRows() { var rows = allRows(); return state.region ? rows.filter(function (r) { return r.region === state.region; }) : rows; }
 
   // ---- Map ----
-  // When map tiles cannot load, use the full observation list instead.
+  // A basemap failure does not invalidate the independent NWS observations.
+  var mapTimer = null;
+  function canRetryMap() { return Boolean(state.data && state.data.ok && !state.dataStale && !olderThan(state.data.generatedAt, 2)); }
+  function clearMapTimer() { if (mapTimer !== null) clearTimeout(mapTimer); mapTimer = null; }
   function mapFallback(message) {
+    clearMapTimer();
+    $('snowMapRetry').hidden = !canRetryMap();
+    $('snowMapStatus').hidden = true;
     if (state.mapUnavailable) return;
     state.mapUnavailable = true;
     $('snowMap').hidden = true;
@@ -118,7 +124,7 @@
       var body = $('snowTable').querySelector('tbody');
       body.innerHTML = '<tr><td colspan="5">The latest reports are unavailable. Use the linked NWS archive for source reports.</td></tr>';
     }
-    if (state.map) { state.map.remove(); state.map = null; state.layer = null; }
+    if (state.map) { var oldMap = state.map; state.map = null; state.layer = null; state.markers = {}; oldMap.remove(); }
     if (state.data && state.data.ok && !state.dataStale) renderSelectedReport(visibleRows());
   }
   function initMap() {
@@ -126,14 +132,33 @@
     if (typeof L === 'undefined') { mapFallback(); return; }
     try {
       var loaded = 0, failed = 0;
-      state.map = L.map('snowMap', { scrollWheelZoom: false }).setView([44.9, -85.9], 6);
-      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 12, attribution: '&copy; OpenStreetMap contributors' })
-        .on('tileload', function () { loaded++; })
-        .on('tileerror', function () { if (++failed >= 3 && !loaded) mapFallback(); })
-        .addTo(state.map);
-      state.layer = L.layerGroup().addTo(state.map);
+      var map = state.map = L.map('snowMap', { scrollWheelZoom: false }).setView([44.9, -85.9], 6);
+      state.layer = L.layerGroup().addTo(map);
+      var status = $('snowMapStatus');
+      status.hidden = false; status.textContent = 'Loading map background…';
+      var tiles = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 12, attribution: '&copy; OpenStreetMap contributors' });
+      tiles.on('tileload', function () { if (state.map !== map) return; loaded++; clearMapTimer(); });
+      tiles.on('tileerror', function () { if (state.map === map) failed++; });
+      // Wait for the entire visible batch; early tile errors do not establish an outage.
+      tiles.on('load', function () {
+        if (state.map !== map) return;
+        clearMapTimer();
+        var visibleTile = $('snowMap').querySelector('img.leaflet-tile-loaded');
+        if (!loaded && !visibleTile && failed) { mapFallback(); return; }
+        status.hidden = !failed; status.textContent = failed ? 'Some map background tiles are unavailable. Snow reports remain available below.' : '';
+      });
+      mapTimer = setTimeout(function () { if (state.map === map && !loaded) mapFallback(); }, 12000);
+      tiles.addTo(map);
     } catch (_) { mapFallback(); }
   }
+  $('snowMapRetry').addEventListener('click', function () {
+    checkFreshness();
+    if (!canRetryMap() || !state.mapUnavailable) return;
+    state.mapUnavailable = false;
+    $('snowMapRetry').hidden = true;
+    $('snowMap').hidden = false; $('snowMap').removeAttribute('aria-hidden');
+    render(true);
+  });
   function popup(r) {
     return '<b>' + esc(C.inches(r.inches)) + ' at ' + esc(where(r)) + '</b><br>' + esc(stamp(r)) + '<br>' + esc(kind(r)) +
       (r.remark ? '<br><i>' + esc(r.remark) + '</i>' : '') +
