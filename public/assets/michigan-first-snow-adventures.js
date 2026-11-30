@@ -68,7 +68,7 @@
       links: [
         { label: 'XC Ski Conditions Tool ↗', href: '/michigan-cross-country-skiing/' },
         { label: 'Michigan Winter Trails Guide ↗', href: '/michigan-winter-trails/' },
-        { label: 'Snowshoe Conditions Tool ↗', href: '/michigan-snowshoe-conditions/' },
+        { label: 'Snow Depth Finder ↗', href: '/michigan-snow-depth/' },
       ],
     },
     rules: {
