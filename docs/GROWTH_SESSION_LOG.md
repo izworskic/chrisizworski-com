@@ -2531,3 +2531,10 @@ This is an operational journal, not a record of proven ranking lift unless measu
 - **Shell (this repo):** both URLs added to `sitemap-white-christmas.xml`, `sitemap.xml` and `sitemap-winter.xml` only after the owner deployment was verified, per the published-route contract; `verify-white-christmas-indexing` count 65 to 67; forecast and city hub lastmod moved to the real change date.
 - **After:** NOT MEASURED. Compare the two city routes and the forecast page in Search Console from mid-December, and the same window next year, as direction only.
 - **Exactly one next action:** make the private growth summary readable by agent sessions (see `ops/growth-command-center/AUTO_INGESTION.md`, Agent read access) so the next slice is ranked on Search Console evidence instead of a proxy.
+
+## 2026-11-30 — Product Engineering OS v2: the $300/day growth OS
+- **Owner direction:** redesign the OS so ChatGPT/Codex and Claude work toward $300 a day. Closed the v1.1 readiness draft (#2050) instead of adding process.
+- **Shipped in this PR:** Part A of `docs/PRODUCT_ENGINEERING_OS.md` (revenue chain, milestones M0 to M6, weekly loop, seven plays, priority and stop rules, season calendar, guards from real failures, shared-queue rules for two agents, short growth PR record). Part B keeps the v1.0 rules, gates and 46-skill catalog. New `docs/GROWTH_QUEUE.md` seeded with ten open items and five shipped DEPTH items awaiting 28-day review; `tests/growth-os.test.js` keeps figures out of the queue.
+- **Not changed:** AGENTS.md and CLAUDE.md. Extending agent access to the private growth summary to every growth task is an owner decision; the OS defers to AGENTS.md until the owner changes it.
+- **Data:** GSC, GA4 and AdSense NOT MEASURED in this session (agent summary not readable here).
+- **Exactly one next action:** owner completes queue item G-001 (agent token in Vercel, Codex and Claude; GA4 and AdSense connected) so G-002 onward are ranked on Search Console evidence.

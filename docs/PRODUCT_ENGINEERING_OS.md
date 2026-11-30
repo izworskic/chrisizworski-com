@@ -1,7 +1,144 @@
 # Product Engineering OS
-One operating manual for the chrisizworski.com product network.
 
-Status: ACTIVE v1.0 (routing and evidence index, evaluated 2026-11-25; originated as CANDIDATE v0.1, 2026-11-24). Coordination layer linked from central agent entrypoints, not another skill, replacement framework, or runtime. Existing AGENTS.md, owner instructions, skill-eval, Experience OS and release gates remain authoritative. Scope: 46 distinct skills in the expanded catalog and maturity registry (135 mirror files, 46/46 dedicated case coverage, 20 overlap groups). Framework orchestration and design-reference evaluations passed 120 fresh-context paired runs on 2026-11-25; individual per-skill behavioral suites remain NOT_VERIFIED until separately run.
+One operating manual for the chrisizworski.com product network, shared by every coding agent (ChatGPT/Codex, Claude, Copilot).
+
+Status: ACTIVE v2.0, 2026-11-30, owner-directed. **Part A** sets the goal and decides what to work on. **Part B** keeps the v1.0 engineering rules, gates and the 46-skill catalog in force unchanged, except where Part A says otherwise. When they conflict about *what to do next*, Part A wins. When they conflict about *how to ship safely*, Part B and AGENTS.md win.
+
+# Part A. Growth OS: getting to $300 a day
+
+## The goal
+
+**$300 a day in ad revenue from chrisizworski.com.** Every task is chosen by how much it moves that number, without breaking the site, the facts, the ads policy or Chris's name in search.
+
+Revenue is a chain. Know which link a change pulls:
+
+```text
+revenue      = pageviews × RPM (earnings per 1,000 pageviews)
+pageviews    = visits × pages per visit
+search visits = impressions × CTR
+impressions  = demand we target × how high we rank
+RPM          = ad network and ad layout
+```
+
+$300 a day is about $9,000 a month. At $10 RPM that takes about 900,000 pageviews a month; at $30 RPM, about 300,000. Public network ranges put AdSense well below premium managed networks, so moving to a premium network (Raptive, Mediavine) is a milestone, not an afterthought. These are planning numbers, not site figures.
+
+## Milestones
+
+Work toward them in order. Targets may be written in the repository; measured figures may not (see Data).
+
+| # | Milestone | Done when | Why it matters |
+| --- | --- | --- | --- |
+| M0 | Agents can see the numbers | `view=agent` returns 200 with `stale: false`, and GSC, GA4 and AdSense all show connected | Work is ranked by evidence instead of guesses |
+| M1 | Page one for what already ranks | The top impression pages sit at an average position of 10 or better | Cheapest clicks available: same impressions, many more clicks |
+| M2 | 100,000 impressions per 28 days | Search Console, Web, comparable window | First proof the plays compound |
+| M3 | Premium ad network | Eligible and approved (Mediavine Journey first if sooner; Raptive at its published 25,000 monthly pageview minimum with mostly US traffic) | Several times the revenue per pageview on the same traffic |
+| M4 | $50 a day | Measured earnings, 28-day average | |
+| M5 | $100 a day | Measured earnings, 28-day average | |
+| M6 | $300 a day and 1,000,000 impressions per 28 days | Measured earnings, 28-day average | The goal |
+
+Check network requirements on the network's own site when applying; they change.
+
+## The weekly loop
+
+Every growth session, by any agent, any size:
+
+1. **Measure.** Read the private summary where authorized (see Data). Note stale or unavailable sources. Without access, ask the owner once for the Search Console Performance screenshot (last 28 days, Pages tab) and the AdSense overview; otherwise mark NOT MEASURED and work only on items whose evidence does not need the numbers (Protect, Season, items already in the queue).
+2. **Pick.** Take the highest unclaimed item in [`docs/GROWTH_QUEUE.md`](GROWTH_QUEUE.md), or add a better one with its evidence. Use the order in *Choosing what to work on*.
+3. **Claim.** Run `change-intake`, then open a draft PR titled `[G-###] short description` before building. The open PR is the lock.
+4. **Ship.** The smallest change that moves the item's metric. One page or tool per PR. All Part B gates apply.
+5. **Verify live.** After merge, open the changed page on the live site in a real browser and confirm the change is visible and working. A passing static test is not proof (see Guards).
+6. **Record.** In the same PR, set the queue row to `shipped` with the PR number and a review date of merge + 28 days. Add one session-log line with direction only.
+7. **Review.** When a review date arrives, read the summary for those pages and mark the row `won`, `no-effect` or `hurt`. A win: look for the same play on similar pages. A hurt: fix or revert first.
+
+## The seven plays
+
+| Play | Use when | Typical change | Moves |
+| --- | --- | --- | --- |
+| **PROTECT** | Anything losing traffic or trust: falling pages (`fallers`), 404s, red deploys, broken links, stale feeds, index drops | Fix it and leave a guard | Everything |
+| **SEASON** | A page whose demand peaks within about 8 weeks (Season calendar) | Refresh dates and answers for this season, title and description phrasing for this year, links in from evergreen pages; land 4 to 6 weeks before the peak | Impressions, CTR |
+| **CTR** | Many impressions, fewer clicks than its position should earn (`ctrGaps`) | Title, description and first answer; add timeframe words (tonight, this weekend, today) and the alternate name searchers use; respect pinned titles and name rules | CTR |
+| **RANK** | Impressions at an average position of about 5 to 20 (`topImpressions`) | Make it the best answer for its main query: answer first, cover the missing sub-questions, fresh data, internal links from strong pages. No new URL | Position, then CTR |
+| **DEPTH** | A strong landing page where visitors leave after one page | Situational handoffs to the next owned decision, carrying place and date (`tool-handoffs`) | Pages per visit |
+| **YIELD** | A revenue-per-pageview gain is available: network eligibility, layout | Network application (owner step), placement rules (never split tool cards, no ad-intent links), Auto ads policy | RPM |
+| **EXPAND** | Demand no existing page can capture | New page or tool, only with: demand evidence (GSC queries or autocomplete, labelled as such), a realistic ranking path, national or large-region reach (Michigan-only needs a stated reason), no existing page owning the intent, and a 90-day kill rule. Use `opportunity-scout`, then Experience Investment | New impressions |
+
+## Choosing what to work on
+
+Default order: **PROTECT, then SEASON inside its window, then CTR and RANK on the top impression pages, then DEPTH on the top landing pages, then YIELD when a threshold is met, then EXPAND.**
+
+Within a tier, prefer the item with the largest expected monthly pageview gain × confidence ÷ effort. Write the reasoning in the PR in words and directions, never the private figures.
+
+Stop rules:
+
+- No new tool while the top impression pages are off page one, unless it is a SEASON item or the owner asks for it.
+- No work on single-fact pages Google answers inline (frost dates, tomato planting) unless rebuilt to answer a decision.
+- No padding, thin city pages, doorway pages or cloned layouts.
+- Process is not progress. Skip any paperwork that does not change what ships or how safely it ships.
+
+## Season calendar
+
+Land each window's work 4 to 6 weeks before it starts.
+
+| Window | Demand | Pages |
+| --- | --- | --- |
+| Dec | White Christmas odds, holiday travel, ski opening, first snow | `/national-tools/white-christmas/` (owning repo `izworskic/national-white-christmas`), `/holiday-travel/`, `/michigan-ski-hills/`, `/michigan-snow-totals/`, `/michigan-first-snow-adventures/` |
+| Jan to Feb | Ice, ice caves, frozen lighthouses, snowmobiling, dark-sky aurora | `/michigan-ice/` (generated), `/michigan-ice-caves/`, `/frozen-lighthouses-michigan/`, `/snowmobile/`, `/northern-lights-michigan/` |
+| Mar to Apr | Soo Locks opening (about Mar 25), garden planning | `/soo-locks/`, `/michigan-gardening/` |
+| May to Aug | Beaches and water, freighters, border travel, launches | `/great-lakes-beaches/`, `/great-lakes-freighter-tracking/`, `/michigan-border-wait-times/`, `/niagara-border-crossing/`, `/national-tools/rocket-launch-live/` |
+| Sep to Oct | Fall color, aurora, freighter season | `/fall-color/`, `/northern-lights-michigan/` |
+| Nov | Late fall, first snow, Thanksgiving travel | `/michigan-late-fall-adventures/`, `/michigan-first-snow-adventures/`, `/holiday-travel/` |
+
+## Guards: every fix leaves one
+
+When something breaks, or a PR finds a failure, the fix includes a test, check or rule that would have caught it, and the PR names it. Current guards, each from a real failure:
+
+| Rule | Learned from | Guard |
+| --- | --- | --- |
+| A red deployment status on main is an incident, never "outside scope" | A second Vercel project rebuilt the hub and failed every main push for days (Nov 2026) | `scripts/ignore-docs-build.mjs` skips any project that is not the hub |
+| Retiring a tool removes every link to it | Three retired tools stayed linked for three months and returned 404 | Retired-link scan in `tests/first-snow-handoffs.test.js` |
+| Visitor-facing changes are checked on the rendered live page after merge | A later script rewrote the Niagara hero and erased a new link that static tests passed (#2070, #2072) | Regression in `tests/border-static.test.js`; live check in the weekly loop |
+| Tests assert properties, not literal dates | Date pins broke legitimate edits | Property checks in the winter sprint tests |
+| A change to a file in the live snapshot is declared | #2070 failed four checks on an undeclared shared script | `intentionalChanges` in `scripts/verify-source.mjs` |
+| Agents do not push to another agent's branch without owner approval | Nov 30 coordination | Comment on the PR instead |
+
+## Data: read it, never commit it
+
+- **Read.** An agent with `GROWTH_AGENT_TOKEN` in its environment reads `GET https://chrisizworski.com/api/growth-command-center?view=agent` with `Authorization: Bearer $GROWTH_AGENT_TOKEN`, under the authorization rules in AGENTS.md *Private growth data for agents*. Today that means an owner-authorized measurement task; the owner may extend it to every growth task by changing AGENTS.md. It reads the stored daily snapshot and never calls Google. Map its fields to plays: `fallers` to PROTECT, `ctrGaps` to CTR, `topImpressions` to RANK and SEASON, `topEarners` to PROTECT and DEPTH, `risers` to more of what worked.
+- **Never commit figures.** Clicks, impressions, CTR, position, earnings, RPM, pageviews, sessions and users stay in the private session, as AGENTS.md *Private growth data for agents* requires. The repository gets page paths and directions: rising, falling, flat, top earner, CTR gap, NOT MEASURED. Never print, log or commit the token.
+- **Owner setup for M0** (details in `ops/growth-command-center/AUTO_INGESTION.md`):
+  1. Generate a random token on your own computer and add it as `GROWTH_AGENT_TOKEN` to the hub's Vercel project, Production, marked Sensitive.
+  2. Add the same value to the Codex environment for this repository, with internet access allowed for `chrisizworski.com`, GET only.
+  3. Add it to the Claude Code environment used for this repository, with network access to `chrisizworski.com`.
+  4. Connect GA4 and AdSense with the variables listed in the ingestion guide.
+  5. Check: after the next daily collection, an agent request returns 200 with `stale: false` and all three sources connected.
+
+## Two agents, one queue
+
+ChatGPT/Codex and Claude work from the same entry point (AGENTS.md, then this document), the same queue and the same rules.
+
+- Whoever is running takes the highest unclaimed queue item. Check open PRs first; an item with an open `[G-###]` PR is taken.
+- Never push to another agent's branch without the owner's approval. Comment on its PR with the fix instead.
+- Either agent may review the other's PR under Part B's provider-neutral review. The PR's author fixes its failing checks unless the owner says otherwise.
+- Merge only when the owner says merge, after checks pass; then verify live.
+- End every session with the queue row and one session-log line, so the other agent can pick up cold.
+
+## PR record for growth work
+
+Add this to the PR body. It replaces the long operating record for small growth changes; substantial work still uses Part B's record.
+
+```text
+Growth item: G-### (PLAY)
+Pages:
+Expected effect: metric, direction, review date (merge + 28 days)
+Evidence: summary fields used, as direction only, or NOT MEASURED
+Guard left behind:
+Live check after merge:
+Identity/search line (Part B checkpoint):
+```
+
+# Part B. Engineering rules (v1.0, still in force)
+
+v1.0 status: ACTIVE since 2026-11-25 as the routing and evidence index. Coordination layer linked from central agent entrypoints, not another skill, replacement framework, or runtime. Existing AGENTS.md, owner instructions, skill-eval, Experience OS and release gates remain authoritative. Scope: 46 distinct skills in the expanded catalog and maturity registry (135 mirror files, 46/46 dedicated case coverage, 20 overlap groups). Framework orchestration and design-reference evaluations passed 120 fresh-context paired runs on 2026-11-25; individual per-skill behavioral suites remain NOT_VERIFIED until separately run.
 
 ## Mission
 
@@ -52,7 +189,7 @@ Hard gates never shrink. Owner CI (`verify:all`), freshness, name-SERP/creator i
 ### Decision routing
 
 - Is the next new tool undecided? Opportunity-scout first, using the network registry scoring; search-demand supplies demand evidence. For a chosen tool whose visitor decision is unclear, Experience Investment leads, not animation or layout.
-- Which existing page or tool deserves the next fix? For an explicitly authorized private measurement task, the private growth summary can supply evidence. Without the token or a fresh snapshot, the evidence is NOT MEASURED; do not guess. Automatic skill routing to this view is deferred until trigger and paired behavioral evaluations pass.
+- Which existing page or tool deserves the next fix? Use Part A: pick from `docs/GROWTH_QUEUE.md`, using the private growth summary where AGENTS.md authorizes it. Without the token or a fresh snapshot, the evidence is NOT MEASURED; do not guess.
 - Is the answer scientifically wrong or missing? Fix the engine or source contract first, select the matching intelligence skill and compare an actual baseline.
 - Is the answer correct but hard to use? Select experience/design methods, reuse verified components, inspect the first phone screen and prove the changed journey.
 - Is there meaningful changing state that would bring someone back? Apply the return contract. "No return contract" is valid. No push notifications of any kind.
