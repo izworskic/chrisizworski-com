@@ -182,6 +182,10 @@ test("border corridors connect distinct regional decisions without claiming a fa
   assert.match(main, /href="\/niagara-border-crossing\/" id="niagaraCorridorLink">Niagara River bridge wait times and crossing conditions/);
   assert.match(main, /a shorter reported border wait alone does not establish a shorter trip/);
   assert.match(niagara, /href="\/michigan-border-wait-times\/" id="michiganCorridorLink">Michigan–Ontario border waits/);
+  // niagara-product-v2 replaces .niagara-hero .lede text after load; the corridor link must live outside it.
+  const lede = niagara.match(/<p class="lede">[\s\S]*?<\/p>/)[0];
+  assert.doesNotMatch(lede, /michiganCorridor/);
+  assert.match(niagara, /<p class="lede niagara-corridor-alt">[^]*?id="michiganCorridorLink"[^]*?id="michiganCorridorNote"/);
   assert.match(niagara, /Keep border processing time separate from the full driving trip/);
   assert.ok(registry.relationships.some(x => x.from === "border-waits" && x.to === "niagara-border"));
 });
