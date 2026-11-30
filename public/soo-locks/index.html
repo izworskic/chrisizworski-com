@@ -17,6 +17,7 @@
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="manifest" href="/site.webmanifest">
+<link rel="stylesheet" href="/assets/house.css">
 <link rel="stylesheet" href="/assets/soo-lock-sim.css?v=20261019-ships">
 <link rel="stylesheet" href="/assets/soo-vessel-icons.css?v=20261124">
 <link rel="stylesheet" href="/assets/soo-lock-watch.css?v=20261125c">
@@ -100,153 +101,6 @@
     }
   ]
 }</script>
-<style>
-*{margin:0;padding:0;box-sizing:border-box}
-body{font-family:Georgia,'Times New Roman',serif;background:#faf9f6;color:#2c2c2c;line-height:1.75}
-a{color:#2c5f2d;text-decoration:none}
-a:hover{text-decoration:underline}
-.schedule-answer{background:#fff;border:1px solid #d6e2d6;border-left:4px solid #2c5f2d;border-radius:0 5px 5px 0;padding:18px 20px;margin:18px 0 26px}
-.schedule-answer h2{font-size:20px;color:#173c2c;margin:0 0 6px}.schedule-answer p{font-size:14px;color:#465149;margin:0 0 10px}.schedule-answer p:last-child{margin-bottom:0}.schedule-actions{display:flex;flex-wrap:wrap;gap:8px 12px;margin:12px 0}.schedule-actions a{display:inline-block;border:1px solid #2c5f2d;border-radius:3px;padding:8px 11px;font-size:13px;font-weight:bold}.schedule-actions a:first-child{background:#2c5f2d;color:#fff;text-decoration:none}.schedule-note{font-size:12px!important;color:#6c756e!important}
-.schedule-date{font-size:12px!important;color:#2c5f2d!important;text-transform:uppercase;letter-spacing:.55px;font-weight:bold}
-.schedule-source-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0}
-.schedule-source{border:1px solid #dce4dc;border-radius:4px;padding:13px 14px;background:#fbfcfa}
-.schedule-source h3{font-size:14px;color:#173c2c;margin:0 0 5px;line-height:1.35}
-.schedule-source p{font-size:12px!important;line-height:1.55;margin:0 0 9px!important}
-.schedule-source a{font-size:12px;font-weight:bold;text-decoration:underline;text-underline-offset:3px}
-@media(max-width:700px){.schedule-source-grid{grid-template-columns:1fr}}
-.header{text-align:center;padding:32px 20px 24px;border-bottom:1px solid #e8e4dc}
-.header .site-title{font-size:22px;font-weight:normal;color:#2c5f2d;letter-spacing:1px}
-.nav{text-align:center;padding:12px 20px;border-bottom:1px solid #e8e4dc;font-size:14px;display:flex;flex-wrap:wrap;justify-content:center;gap:4px 0}
-.nav a{color:#5a5a5a;text-decoration:none;margin:4px 10px;letter-spacing:.4px;white-space:nowrap}
-.nav a:hover{color:#2c5f2d}
-
-/* Live strip */
-.live-strip{padding:10px 16px;background:#0d3545;color:#a8c8d8;font-size:12px;letter-spacing:.4px;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:10px;border-bottom:1px solid rgba(255,255,255,.1)}
-.live-strip .live-dot{color:#5fc88f;font-size:8px;animation:pulse 2s infinite}
-@keyframes pulse{0%,100%{opacity:.4}50%{opacity:1}}
-.live-strip .live-label{text-transform:uppercase}
-.live-strip .live-status{color:#fff;font-weight:bold}
-.live-strip.closed .live-dot{color:#e88}
-.live-strip.closed{background:#3d1818;color:#daa}
-
-.body{max-width:820px;margin:0 auto;padding:38px 20px 60px}
-.breadcrumb{font-size:13px;color:#999;margin-bottom:22px}
-.breadcrumb a{color:#999}
-h1.page-title{font-size:34px;font-weight:normal;color:#2c2c2c;margin-bottom:8px;line-height:1.2}
-.sub{font-size:16px;color:#6b6b6b;font-style:italic;margin-bottom:24px;border-bottom:1px solid #e8e4dc;padding-bottom:18px}
-.body p{font-size:16px;margin-bottom:18px;color:#3a3a3a}
-h2.sh{font-size:22px;font-weight:normal;color:#2c5f2d;margin:34px 0 14px;border-bottom:1px solid #e8e4dc;padding-bottom:7px}
-h3.subh{font-size:17px;font-weight:bold;color:#2c5f2d;margin:22px 0 10px}
-
-/* Status panel */
-.status-panel{background:#fff;border:2px solid #2c5f2d;border-radius:4px;padding:20px 24px;margin:0 0 24px;display:grid;grid-template-columns:auto 1fr;gap:18px;align-items:center}
-.status-panel.closed{border-color:#a55}
-.status-icon{font-size:34px;width:50px;text-align:center}
-.status-text .status-headline{font-size:18px;font-weight:bold;color:#2c5f2d;margin-bottom:4px}
-.status-text.closed .status-headline{color:#a55}
-.status-text .status-detail{font-size:13px;color:#666;line-height:1.6}
-.status-progress{margin-top:10px;background:#f0ece4;height:6px;border-radius:3px;overflow:hidden}
-.status-progress-bar{background:#2c5f2d;height:100%;transition:width .4s}
-@media(max-width:540px){.status-panel{grid-template-columns:1fr}.status-icon{font-size:42px}}
-
-/* Live vessel map and accessible report list */
-.map-wrap{margin:20px 0 28px;border:1px solid #e0dbd2;border-radius:4px;overflow:hidden;background:#f4efe5}
-.vessel-map-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 14px;background:#0d3545;color:#dfe9f0;border-bottom:1px solid rgba(255,255,255,.14)}
-.vessel-map-status{display:flex;align-items:center;gap:8px;min-width:0;font-size:12px;line-height:1.45}
-.vessel-map-status>span:last-child{min-width:0}
-.vessel-map-status-dot{width:8px;height:8px;border-radius:50%;background:#e3b341;box-shadow:0 0 0 3px rgba(227,179,65,.18);flex:0 0 auto}
-.vessel-map-status-dot.live{background:#5fc88f;box-shadow:0 0 0 3px rgba(95,200,143,.18)}
-.vessel-map-status-dot.offline{background:#cf7f77;box-shadow:0 0 0 3px rgba(207,127,119,.18)}
-.map-refresh{border:1px solid rgba(255,255,255,.45);background:transparent;color:#fff;border-radius:3px;padding:7px 10px;font:inherit;font-size:12px;cursor:pointer;white-space:nowrap}
-.map-refresh:hover,.map-refresh:focus{background:rgba(255,255,255,.12)}
-.map-refresh:disabled{opacity:.55;cursor:wait}
-.vessel-map-stage{position:relative;background:#dce8e9}
-#sooVesselMap{display:block;width:100%;height:500px;border:0;background:#dce8e9}
-.live-map-panel{padding:22px 24px;background:linear-gradient(135deg,#0d3545,#174f61);color:#dfe9f0}
-.live-map-kicker{font-size:11px;letter-spacing:1px;text-transform:uppercase;color:#8fd3e8;margin-bottom:6px}
-.live-map-panel h3{font-size:20px;font-weight:normal;color:#fff;margin-bottom:8px}
-.live-map-panel p{font-size:14px;color:#dfe9f0;margin-bottom:18px;max-width:680px}
-.live-map-actions{display:flex;flex-wrap:wrap;gap:10px}
-.live-map-button{display:inline-block;background:#fff;color:#0d3545;border:1px solid #fff;border-radius:3px;padding:10px 14px;font-size:13px;font-weight:bold;text-decoration:none}
-.live-map-button:hover{background:#e5f4f8;text-decoration:none}
-.live-map-button.secondary{background:transparent;color:#fff}
-.live-map-button.secondary:hover{background:rgba(255,255,255,.1)}
-.map-caption{font-size:12px;color:#888;padding:8px 14px;background:#f9f6ee;border-top:1px solid #e0dbd2}
-.map-caption a{font-weight:bold}
-
-/* Stats */
-.stat-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin:18px 0 26px}
-.stat-box{background:#fff;border:1px solid #e0dbd2;border-radius:3px;padding:14px 16px}
-.stat-box .lbl{font-size:11px;color:#888;letter-spacing:.6px;text-transform:uppercase;margin-bottom:4px}
-.stat-box .val{font-size:18px;color:#2c5f2d;line-height:1.3}
-.stat-box .extra{font-size:12px;color:#777;margin-top:3px}
-
-/* Lock comparison */
-.lock-compare{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:18px 0 22px}
-.lock-card{background:#fff;border:1px solid #e0dbd2;border-radius:3px;padding:16px 18px}
-.lock-card.featured{border-color:#2c5f2d;border-width:2px}
-.lock-card h3,.lock-card h4{font-size:15px;font-weight:bold;color:#2c5f2d;margin-bottom:8px}
-.lock-card .lc-spec{font-size:13px;color:#444;line-height:1.85}
-.lock-card .lc-spec b{color:#2c5f2d}
-@media(max-width:600px){.lock-compare{grid-template-columns:1fr}}
-
-/* Companion link callout */
-.cta-card{background:#0d3545;color:#dfe9f0;padding:20px 22px;border-radius:4px;margin:24px 0}
-.cta-card h3{color:#7bc8e8;font-size:14px;letter-spacing:.5px;text-transform:uppercase;font-weight:normal;margin-bottom:6px}
-.cta-card p{font-size:14px;color:#dfe9f0;line-height:1.7;margin-bottom:10px}
-.cta-card a{color:#fff;font-weight:bold;text-decoration:underline;text-decoration-color:#7bc8e8}
-.cta-card a:hover{color:#7bc8e8}
-
-.faq-q{font-size:16px;font-weight:bold;color:#2c5f2d;margin:22px 0 8px}
-
-.related{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin:24px 0 12px}
-.related a{display:block;border:1px solid #e0dbd2;background:#fff;padding:12px 14px;border-radius:3px;font-size:13px;line-height:1.5;color:#2c2c2c}
-.related a:hover{border-color:#2c5f2d;text-decoration:none}
-.related a strong{display:block;color:#2c5f2d;margin-bottom:3px;font-size:14px}
-
-.ext-list{list-style:none;padding:0}
-.ext-list li{padding:7px 0;border-bottom:1px solid #efeae0;font-size:14px}
-.ext-list li:last-child{border-bottom:none}
-.ext-list a{color:#2c5f2d;font-weight:bold}
-.ext-list .desc{color:#666;font-size:13px;display:block;margin-top:2px}
-
-.footer{text-align:center;padding:24px;border-top:1px solid #e8e4dc;font-size:12px;color:#999;margin-top:48px}
-@media(max-width:640px){h1.page-title{font-size:26px}.body{padding:30px 16px 40px}h2.sh{font-size:18px}.vessel-map-toolbar{align-items:flex-start;flex-wrap:wrap}.vessel-map-status{font-size:11px;flex:1 1 220px}.map-refresh{padding:6px 8px}#sooVesselMap{height:410px}.live-map-panel{padding:20px 16px}.live-map-button{width:100%;text-align:center}}
-
-figure.fig{margin:22px 0 26px;border:1px solid #e0dbd2;background:#fff;border-radius:3px;overflow:hidden}
-figure.fig img{display:block;width:100%;height:auto}
-figure.fig figcaption{font-size:12px;color:#888;padding:9px 14px;background:#f9f6ee;border-top:1px solid #e0dbd2;line-height:1.55;font-style:italic}
-figure.fig.hero{margin:6px 0 28px}
-
-    .field-camera{margin:1rem 0 1.4rem}
-    .field-camera .camera-shot{width:100%;height:auto;max-width:720px;border-radius:10px;display:block}
-    .field-camera[data-state="stale"] .camera-shot{filter:saturate(.55)}
-    .field-camera .camera-caption{margin:.45rem 0 .1rem;font-size:.9rem;opacity:.85}
-    .field-camera .camera-credit{margin:0;font-size:.8rem;opacity:.6}
-    .field-camera .camera-out{margin:0;font-size:.9rem;opacity:.7}
-
-.next-ship{background:#fff;border:1px solid #cfdde2;border-left:4px solid #165d71;border-radius:0 5px 5px 0;padding:16px 18px;margin:16px 0 18px}
-.next-ship-kicker{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#165d71;font-weight:bold;margin:0 0 4px}
-.next-ship h2{font-size:22px;line-height:1.2;color:#173c2c;margin:0 0 8px}
-.next-ship-tags{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px;padding:0;list-style:none}
-.next-ship-tags li{font-size:12px;padding:3px 8px;border-radius:999px;background:#e8f1f3;color:#1c4a57}
-.next-ship-tags li.big{background:#f6ead8;color:#7a4a12;font-weight:bold}
-.next-ship-window{background:#f4f8f8;border:1px solid #dbe7ea;border-radius:4px;padding:10px 12px;margin:0 0 10px}
-.next-ship-window span{display:block;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:#5b6d72}
-.next-ship-window strong{display:block;font-size:20px;color:#12384a;margin:2px 0}
-.next-ship-window small{font-size:12px;color:#5b6d72}
-.next-ship p{font-size:14px;color:#3f4a47;margin:0 0 8px}
-.next-ship-now{background:#eef6ee;border:1px solid #cfe3cf;border-radius:4px;padding:9px 12px;margin:0 0 12px;font-size:14px;color:#1f4a24}
-.next-ship-actions{display:flex;flex-wrap:wrap;gap:8px 12px;margin:10px 0 6px}
-.next-ship-actions a,.next-ship-actions button{font:inherit;font-size:13px;font-weight:bold;border:1px solid #165d71;border-radius:3px;padding:8px 11px;color:#165d71;background:#fff;cursor:pointer;text-decoration:none}
-.next-ship-actions button{background:#165d71;color:#fff}
-.next-ship-actions a,.next-ship-actions button{flex:1 1 auto;text-align:center}
-.next-ship-also{font-size:13px!important;color:#5b6d72!important}
-.next-ship-note{font-size:12px!important;color:#6c756e!important;margin:6px 0 0!important}
-@media(max-width:640px){.next-ship h2{font-size:20px}.next-ship-window strong{font-size:18px}}
-    .photo-credit{margin:.35rem 0 1.1rem;font-size:.78rem;opacity:.62;line-height:1.4}
-    .photo-credit a{color:inherit}
-</style>
 <script defer src="/_vercel/insights/script.js"></script>
 <script>window.si=window.si||function(){(window.siq=window.siq||[]).push(arguments)};</script>
 <script defer src="/_vercel/speed-insights/script.js"></script>
@@ -257,429 +111,668 @@ figure.fig.hero{margin:6px 0 28px}
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Can you watch a 1,000-footer go through the locks?","acceptedAnswer":{"@type":"Answer","text":"Yes. The Poe Lock handles all 1,000-foot vessels, and the Visitor Center viewing platform is immediately adjacent. The best time is during the morning or afternoon traffic peaks. Check the daily vessel schedule or the AIS map above to time your arrival."}},{"@type":"Question","name":"Is there a fee to use the locks?","acceptedAnswer":{"@type":"Answer","text":"No. The Soo Locks are operated by the U.S. Army Corps of Engineers and are toll-free. Commercial vessels do not pay a transit fee, unlike the Panama Canal or Suez Canal. The locks are funded as part of federal navigation infrastructure."}},{"@type":"Question","name":"When does the new lock open?","acceptedAnswer":{"@type":"Answer","text":"The new replacement lock (which will match the Poe in size) is under construction on the site of the decommissioned Davis and Sabin Locks. USACE projects an operational date in the mid-2030s. Construction began in 2020."}},{"@type":"Question","name":"Why does the lock close from January to March?","acceptedAnswer":{"@type":"Answer","text":"Ice. The St. Marys River and the eastern end of Lake Superior freeze over during the winter, and operating the locks through pack ice damages the gates and structures. The shutdown is also used for major scheduled maintenance, dewatering inspections, and repairs that cannot be done while vessels are transiting."}},{"@type":"Question","name":"What is the most-transited vessel at the Soo?","acceptedAnswer":{"@type":"Answer","text":"The 1,013-foot Paul R. Tregurtha makes the most transits annually, running iron ore, coal, and limestone year-round during the navigation season. The Edwin H. Gott and Edgar B. Speer also rank among the highest-frequency transits."}},{"@type":"Question","name":"Can pleasure craft use the locks?","acceptedAnswer":{"@type":"Answer","text":"Yes. Pleasure craft use the smaller Canadian Sault Ste. Marie Canal lock on the Canadian side (not operated by USACE). The U.S. locks handle commercial vessels and occasional government and special-use traffic; pleasure craft are not typically routed through the Poe or MacArthur."}},{"@type":"Question","name":"How can I get notified when specific ships are transiting?","acceptedAnswer":{"@type":"Answer","text":"The Great Lakes Gazette daily brief mentions notable vessel movements at the Soo. MarineTraffic offers paid vessel tracking with email alerts. The Boatnerd \"Calumet River Reporter\" and similar AIS-driven Discord and Twitter feeds also push notifications for specific ship arrivals."}},{"@type":"Question","name":"When is the best time to visit the Soo Locks in fall?","acceptedAnswer":{"@type":"Answer","text":"Late September into early October. The navigation season is still running at full pace, the Visitor Center platform is far quieter than in July and August, and fall color in the eastern Upper Peninsula is typically at or near peak in that stretch. Visitor Center hours are seasonal and shorten in the fall, so confirm them before making the drive."}}]}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","@id":"https://chrisizworski.com/soo-locks/#app","name":"Soo Locks Ship Schedule Today","url":"https://chrisizworski.com/soo-locks/","description":"What ships are in the Soo Locks today: schedule sources, the boat hotline, a live AIS map, webcams, and Sault Ste. Marie locks visitor hours.","applicationCategory":"TravelApplication","operatingSystem":"Any web browser","isAccessibleForFree":true,"creator":{"@id":"https://chrisizworski.com/#person"},"author":{"@id":"https://chrisizworski.com/#person"},"publisher":{"@id":"https://chrisizworski.com/#person"}}</script>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
-<style>.soo-vessel-results{padding:18px;background:#fff}.soo-vessel-results h3{margin:0 0 8px}.soo-vessel-results p,.soo-vessel-results li{font-size:13px}.soo-vessel-results ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:8px}.soo-vessel-results li{padding:10px;border:1px solid #e0dbd2;border-radius:4px}.soo-vessel-results li span{display:block;margin-top:4px;color:#555}.soo-vessel-results button{font:inherit;font-weight:bold;text-decoration:underline;color:#165d71;background:none;border:0;padding:0;cursor:pointer}.soo-vessel-results button:focus-visible{outline:2px solid #165d71;outline-offset:3px}#sooVesselMap{z-index:0}#sooAisCredits{overflow-wrap:anywhere;margin:12px 0 0}.leaflet-popup-content p{font-size:13px;margin:7px 0}</style>
 <meta property="og:site_name" content="Chris Izworski">
 <meta name="twitter:title" content="Soo Locks Schedule Today: Ships &amp; Map | Chris Izworski">
 <meta name="twitter:description" content="What ships are in the Soo Locks today: schedule sources, the boat hotline, a live AIS map, webcams, and Sault Ste. Marie locks visitor hours.">
-<style>/* WCAG AA contrast and link-identification fixes found by axe-core, 2026-11-22. */.breadcrumb,.breadcrumb a,.footer{color:#6b6b6b}.map-caption,figure.fig figcaption{color:#5f5f5f}.stat-box .lbl,.stat-box .extra{color:#666}.photo-credit,.field-camera .camera-out,.field-camera .camera-credit{opacity:1;color:#5f5f5f}p>a:not([class]),.footer a{text-decoration:underline;text-underline-offset:2px}</style>
+<style>
+/* Soo Locks page-specific layout rules using only House Style v1 tokens. */
+.hs svg text{font-family:var(--hs-sans)!important;font-size:var(--hs-t-xs)!important}
+.hs .hs-brand__name,.hs .hs-stat__value,.hs .hs-answer__unit{font-size:var(--hs-t-h3)}
+.hs .hs-answer__status,.hs .hs-table{font-size:var(--hs-t-base)}
+.hs .hs-h1{margin:18px 0 8px}
+.hs .hs-fresh{margin:var(--hs-s2) 0 var(--hs-s4)}
+.hs .hs-route{margin:0 0 18px}
+.hs .hs-facts > div{padding:9px 0}
+.hs .hs-actions{margin-top:var(--hs-s4)}
+.hs .hs-answer .hs-alert{margin:0 0 var(--hs-s4)}
+.hs .next-ship-near-motion{margin-top:var(--hs-s4);padding-top:var(--hs-s4);border-top:1px solid var(--hs-rule)}
+.hs .soo-aside-photo{margin-top:var(--hs-s6)}
+.hs .soo-prose-gap{margin-top:var(--hs-s4)}
+
+/* Schedule sources grid */
+.hs .schedule-source-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--hs-s5);margin:var(--hs-s4) 0;padding:var(--hs-s4) 0;border-top:1px solid var(--hs-rule);border-bottom:1px solid var(--hs-rule)}
+.hs .schedule-source h3{font-family:var(--hs-serif);font-size:var(--hs-t-h3);font-weight:600;line-height:1.2;color:var(--hs-ink);margin:0 0 var(--hs-s2)}
+.hs .schedule-source p{font-size:var(--hs-t-md);color:var(--hs-muted);margin:0 0 var(--hs-s3)}
+.hs .schedule-source a{font-size:var(--hs-t-md);font-weight:600}
+@media (max-width:720px){.hs .schedule-source-grid{grid-template-columns:minmax(0,1fr);gap:var(--hs-s4)}}
+
+/* Season status strip */
+.hs .status-panel{margin:var(--hs-s6) 0 0;padding:var(--hs-s4) 0;border-top:1px solid var(--hs-rule);border-bottom:1px solid var(--hs-rule)}
+.hs .status-headline{font-family:var(--hs-serif);font-size:var(--hs-t-h3);font-weight:600;color:var(--hs-pine);margin:0 0 var(--hs-s1)}
+.hs .status-panel.closed .status-headline{color:var(--hs-alert)}
+.hs .status-detail{font-size:var(--hs-t-md);color:var(--hs-muted);max-width:var(--hs-measure);margin:0 0 var(--hs-s3)}
+.hs .status-progress{height:8px;background:var(--hs-mist);overflow:hidden;max-width:var(--hs-measure)}
+.hs .status-progress-bar{height:100%;background:var(--hs-pine);transition:width .4s}
+
+/* Live AIS map and vessel list */
+.hs .map-wrap{margin:var(--hs-s4) 0 0;border-top:1px solid var(--hs-rule);border-bottom:1px solid var(--hs-rule)}
+.hs .vessel-map-toolbar{display:flex;align-items:center;justify-content:space-between;gap:var(--hs-s3);flex-wrap:wrap;padding:var(--hs-s3) 0;border-bottom:1px solid var(--hs-rule)}
+.hs .vessel-map-status{display:flex;align-items:center;gap:var(--hs-s2);min-width:0;font-size:var(--hs-t-sm);color:var(--hs-muted)}
+.hs .vessel-map-status-dot{width:9px;height:9px;border-radius:50%;background:var(--hs-alert);flex:0 0 auto}
+.hs .vessel-map-status-dot.live{background:var(--hs-pine)}
+.hs .vessel-map-status-dot.offline{background:var(--hs-muted)}
+.hs .map-refresh{min-height:44px;padding:0 var(--hs-s4);border:1px solid var(--hs-ink);border-radius:var(--hs-radius);background:var(--hs-paper);color:var(--hs-ink);font:inherit;font-size:var(--hs-t-sm);font-weight:600;cursor:pointer;white-space:nowrap}
+.hs .map-refresh:hover{background:var(--hs-mist)}
+.hs .map-refresh:disabled{opacity:.55;cursor:wait}
+.hs .vessel-map-stage{position:relative;background:var(--hs-mist)}
+.hs #sooVesselMap{display:block;width:100%;height:480px;border:0;background:var(--hs-mist);z-index:0}
+.hs .soo-vessel-map-note{font-size:var(--hs-t-sm);color:var(--hs-muted);margin:var(--hs-s3) 0 var(--hs-s2)}
+.hs .soo-vessel-legend{padding:0 0 var(--hs-s3);border-bottom:1px solid var(--hs-rule);color:var(--hs-muted);font-size:var(--hs-t-sm)}
+.hs .soo-vessel-legend summary{font-weight:600;color:var(--hs-teal);min-height:44px;display:inline-flex;align-items:center}
+.hs .soo-vessel-legend summary:focus-visible{outline:3px solid var(--hs-teal);outline-offset:2px}
+.hs .soo-vessel-results{padding:var(--hs-s4) 0;background:transparent}
+.hs .soo-vessel-results h3{font-family:var(--hs-serif);font-size:var(--hs-t-h3);font-weight:600;color:var(--hs-ink);margin:0 0 var(--hs-s2)}
+.hs .soo-vessel-results p{font-size:var(--hs-t-md);color:var(--hs-muted);max-width:var(--hs-measure);margin:0 0 var(--hs-s3)}
+.hs .soo-vessel-results ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:0 var(--hs-s5);border-top:1px solid var(--hs-rule)}
+.hs .soo-vessel-results li{padding:var(--hs-s3) 0;border-bottom:1px solid var(--hs-rule);font-size:var(--hs-t-sm);color:var(--hs-ink)}
+.hs .soo-vessel-results li span{display:block;margin-top:var(--hs-s1);color:var(--hs-muted);font-size:var(--hs-t-xs)}
+.hs .soo-vessel-results button{font:inherit;font-size:var(--hs-t-md);font-weight:600;text-decoration:underline;text-underline-offset:3px;color:var(--hs-teal);background:transparent;border:0;padding:0;min-height:44px;cursor:pointer;text-align:left}
+.hs .soo-vessel-results button:hover{color:var(--hs-ink)}
+.hs .soo-vessel-results button:focus-visible{outline:3px solid var(--hs-teal);outline-offset:2px}
+.hs #sooAisCredits{overflow-wrap:anywhere;margin:var(--hs-s3) 0 0;font-size:var(--hs-t-xs);color:var(--hs-muted)}
+.hs .live-map-panel{padding:var(--hs-s4) 0;border-top:1px solid var(--hs-rule)}
+.hs .live-map-panel h3{font-family:var(--hs-serif);font-size:var(--hs-t-h3);font-weight:600;color:var(--hs-ink);margin:0 0 var(--hs-s2)}
+.hs .live-map-panel p{font-size:var(--hs-t-md);color:var(--hs-muted);max-width:var(--hs-measure);margin:0 0 var(--hs-s3)}
+.hs .map-caption{font-size:var(--hs-t-xs);color:var(--hs-muted);padding:var(--hs-s3) 0;border-top:1px solid var(--hs-rule)}
+.hs .soo-ais-crowd{font-family:var(--hs-sans)}
+.hs .soo-ais-crowd-lead{font-size:var(--hs-t-sm);color:var(--hs-ink)}
+.hs .soo-ais-crowd button{border:1px solid var(--hs-ink);border-radius:var(--hs-radius);background:var(--hs-paper);color:var(--hs-ink);font:600 var(--hs-t-sm)/1.3 var(--hs-sans);min-height:44px}
+.hs .soo-ais-crowd button:hover{background:var(--hs-mist)}
+.hs .soo-ais-crowd button:focus-visible{outline:3px solid var(--hs-teal);outline-offset:2px}
+.hs .leaflet-popup-content p{font-family:var(--hs-sans);font-size:var(--hs-t-sm);color:var(--hs-ink);margin:6px 0}
+@media (max-width:640px){.hs #sooVesselMap{height:380px}}
+
+/* Field camera and photos */
+.hs .field-camera{margin:var(--hs-s4) 0 0}
+.hs .field-camera .camera-shot{width:100%;height:auto;max-width:720px;display:block}
+.hs .field-camera[data-state="stale"] .camera-shot{filter:saturate(.55)}
+.hs .field-camera .camera-caption{margin:var(--hs-s2) 0 var(--hs-s1);font-size:var(--hs-t-sm);color:var(--hs-ink)}
+.hs .field-camera .camera-credit,.hs .field-camera .camera-out{margin:0;font-size:var(--hs-t-xs);color:var(--hs-muted)}
+.hs .photo-credit{margin:var(--hs-s2) 0 0;font-size:var(--hs-t-xs);color:var(--hs-muted);line-height:1.45}
+
+/* Restyle shared modules (Gazette, Commercial invite, Affiliate shop) to House Style v1 */
+.hs .gazette-daily{margin:var(--hs-s7) 0 0;border:0;border-top:2px solid var(--hs-ink);border-bottom:1px solid var(--hs-rule);border-radius:0;background:transparent;color:var(--hs-ink);box-shadow:none;font-family:var(--hs-sans)}
+.hs .gazette-daily__masthead{padding:var(--hs-s3) 0;border-bottom:1px solid var(--hs-rule);background:transparent;font:600 var(--hs-t-sm)/1.4 var(--hs-sans);letter-spacing:0;text-transform:none;color:var(--hs-muted)}
+.hs .gazette-daily__date{font-weight:400;letter-spacing:0;color:var(--hs-muted)}
+.hs .gazette-daily__body{padding:var(--hs-s4) 0}
+.hs .gazette-daily__eyebrow{font:600 var(--hs-t-sm)/1.4 var(--hs-sans)!important;letter-spacing:0;text-transform:none;color:var(--hs-muted)!important}
+.hs .gazette-daily__headline{font:600 var(--hs-t-h3)/1.2 var(--hs-serif)!important;color:var(--hs-ink)!important}
+.hs .gazette-daily__deck,.hs .gazette-daily__excerpt{font:400 var(--hs-t-md)/1.55 var(--hs-sans)!important;color:var(--hs-muted)!important}
+.hs .gazette-daily__meta{font:400 var(--hs-t-xs)/1.4 var(--hs-sans);color:var(--hs-muted)}
+.hs .gazette-daily__meta span+span:before{color:var(--hs-rule)}
+.hs .gazette-daily__primary{min-height:44px;padding:0 18px;border-radius:var(--hs-radius);background:var(--hs-pine);color:var(--hs-paper)!important;font:600 var(--hs-t-sm)/1 var(--hs-sans)}
+.hs .gazette-daily__primary:hover{background:var(--hs-ink)}
+.hs .gazette-daily__secondary{font:600 var(--hs-t-sm)/1.4 var(--hs-sans);color:var(--hs-teal)!important}
+.hs .gazette-daily.is-live .gazette-daily__masthead:before{background:var(--hs-pine);box-shadow:none}
+.hs .gazette-daily[data-gazette-mode="compact"]{margin:var(--hs-s7) 0 0;border-top-width:2px}
+.hs .gazette-daily[data-gazette-mode="compact"] .gazette-daily__masthead{padding:var(--hs-s3) 0}
+.hs .gazette-daily[data-gazette-mode="compact"] .gazette-daily__body{padding:var(--hs-s4) 0}
+.hs .gazette-daily[data-gazette-mode="compact"] .gazette-daily__headline{font-size:var(--hs-t-h3)!important}
+
+.hs .commercial-invite{margin:var(--hs-s7) 0 0;padding:var(--hs-s4) 0;border:0;border-top:2px solid var(--hs-ink);border-bottom:1px solid var(--hs-rule);border-radius:0;background:transparent;color:var(--hs-ink);font-family:var(--hs-sans)}
+.hs .commercial-invite .commercial-eyebrow{margin:0 0 var(--hs-s2);color:var(--hs-muted);font-size:var(--hs-t-sm);font-weight:600;letter-spacing:0;text-transform:none}
+.hs .commercial-invite p{margin:0 0 var(--hs-s3);color:var(--hs-ink);font-size:var(--hs-t-md);max-width:var(--hs-measure)}
+.hs .commercial-invite a{font-weight:600;color:var(--hs-teal);display:inline-flex;align-items:center;min-height:44px}
+.hs .commercial-invite a:hover{color:var(--hs-ink)}
+.hs .commercial-invite .commercial-actions{max-width:none;gap:var(--hs-s1) var(--hs-s5)}
+
+.hs .affiliate-shop{margin:var(--hs-s7) 0 0;padding:0;border:0;border-radius:0;background:transparent}
+.hs .affiliate-shop .affiliate-shop__kicker{margin:0 0 var(--hs-s1);color:var(--hs-muted);font-size:var(--hs-t-sm);font-weight:600;letter-spacing:0;text-transform:none}
+.hs .affiliate-shop h2{margin:0 0 var(--hs-s3);padding-bottom:10px;border-bottom:2px solid var(--hs-ink);color:var(--hs-ink);font-family:var(--hs-serif);font-size:var(--hs-t-h2);font-weight:600;line-height:1.2}
+.hs .affiliate-shop .affiliate-shop__intro{margin:0 0 var(--hs-s2);max-width:var(--hs-measure);color:var(--hs-ink);font-size:var(--hs-t-md);line-height:1.55}
+.hs .affiliate-shop .affiliate-shop__disclosure{margin:0 0 var(--hs-s4);color:var(--hs-muted);font-size:var(--hs-t-xs);line-height:1.5}
+.hs .affiliate-shop__grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 var(--hs-s6);border-top:1px solid var(--hs-rule)}
+.hs .affiliate-item{padding:var(--hs-s4) 0;border:0;border-bottom:1px solid var(--hs-rule);border-radius:0;background:transparent}
+.hs .affiliate-item h3{margin:0 0 var(--hs-s1);color:var(--hs-ink);font-family:var(--hs-serif);font-size:var(--hs-t-h3);font-weight:600;line-height:1.2}
+.hs .affiliate-shop .affiliate-item p{margin:0 0 var(--hs-s2);color:var(--hs-muted);font-size:var(--hs-t-md);line-height:1.55}
+.hs .affiliate-item a{display:inline-flex;align-items:center;min-height:44px;padding:0;border:0;border-radius:0;color:var(--hs-teal);font-size:var(--hs-t-sm);font-weight:600;text-decoration:underline;text-underline-offset:3px}
+.hs .affiliate-item a:hover{background:transparent;color:var(--hs-ink)}
+.hs .affiliate-item a:focus-visible{outline:3px solid var(--hs-teal);outline-offset:2px}
+@media (max-width:640px){.hs .affiliate-shop__grid{grid-template-columns:minmax(0,1fr)}}
+
+/* FAQ list */
+.hs .soo-faq{margin:var(--hs-s4) 0 0}
+.hs .soo-faq-item{padding:var(--hs-s4) 0;border-bottom:1px solid var(--hs-rule)}
+.hs .soo-faq-item h3{font-family:var(--hs-serif);font-size:var(--hs-t-h3);font-weight:600;color:var(--hs-ink);margin:0 0 var(--hs-s2)}
+.hs .soo-faq-item p{margin:0;max-width:var(--hs-measure);color:var(--hs-ink);font-size:var(--hs-t-base)}
+
+/* Keep answer and primary button inside the first 844px on a 390px phone */
+@media (max-width:859px){
+  .hs .hs-header__inner{padding-top:10px;padding-bottom:8px;gap:var(--hs-s1) var(--hs-s4)}
+  .hs .hs-topline{padding-top:12px}
+  .hs .hs-h1{margin:12px 0 6px}
+  .hs .hs-dek{font-size:var(--hs-t-md);margin-bottom:var(--hs-s3)}
+  .hs .hs-answer{padding-top:14px}
+  .hs .hs-answer__subject{margin-bottom:8px}
+  .hs .hs-fresh{margin:var(--hs-s1) 0 var(--hs-s3)}
+  .hs .hs-route{margin-bottom:var(--hs-s3)}
+  .hs #sooNextBody{display:flex;flex-direction:column}
+  .hs #sooNextBody .hs-actions{order:3;margin:var(--hs-s1) 0 var(--hs-s4)}
+  .hs #sooNextBody .hs-facts{order:4}
+  .hs #sooNextBody .next-ship-near-motion{order:5}
+  .hs .hs-facts > div{padding:6px 0}
+}
+</style>
 </head>
-<body data-analytics-page="soo-locks">
-<div class="header"><p class="site-title"><a href="/">Chris Izworski</a></p></div>
-<div class="nav">
-<a href="/">Home</a><a href="/about/">About</a><a href="/tools/">Tools</a><a href="/guides/">Guides</a><a href="/great-lakes/">Great Lakes</a><a href="/great-lakes-gazette/">Gazette</a><a href="/blog/">Blog</a>
-</div>
-<div class="live-strip" id="liveStrip">
-  <span class="live-dot" aria-hidden="true">●</span>
-  <span class="live-label">Soo Locks navigation season</span>
-  <span class="live-status" id="liveStatus">checking...</span>
-</div>
-<div class="body">
-<div class="breadcrumb"><a href="/">Home</a> &rsaquo; <a href="/tools/">Tools</a> &rsaquo; Soo Locks</div>
+<body class="hs" data-analytics-page="soo-locks">
 
-<h1 class="page-title">Soo Locks Schedule Today</h1>
-<p class="sub">Harbor pilot tracking and lockmaster reports from the St. Marys River. Named 1,000-foot ore carriers, ocean-going salties, official USACE boat hotlines, and waterfront observation decks in Sault Ste. Marie.</p>
-
-<section class="next-ship" id="soo-next-ship" aria-labelledby="soo-next-ship-heading" aria-live="polite" data-no-ads>
-  <p class="next-ship-now" id="sooNextNow" hidden></p>
-  <p class="next-ship-kicker" id="sooNextKicker">Next ship at the locks</p>
-  <h2 id="soo-next-ship-heading">Checking which ship is heading for the locks&hellip;</h2>
-  <div id="sooNextBody"><p>This reads the latest AIS reports along the St. Marys River, from Whitefish Bay to DeTour, and estimates when each approaching ship should reach the locks. If it does not load, use the <a href="#live-vessel-activity">live vessel map</a> or the sources below.</p></div>
-</section>
-
-<section class="lock-watch" id="soo-lock-watch" aria-labelledby="soo-lock-watch-title" data-no-ads>
-  <div class="lw-head">
-    <p class="lw-kicker">Lock Watch &middot; plan your platform time</p>
-    <h2 id="soo-lock-watch-title">Which ships pass while you are on the platform?</h2>
-    <p class="lw-intro">Say when you can reach the viewing platform and how long you can stay. We compare AIS planning windows with the time you can actually be on the platform during posted park hours. Change when you arrive or how long you stay; check movement before leaving. These are not confirmed lock times.</p>
+<header class="hs-header">
+  <div class="hs-header__inner">
+    <a class="hs-brand" href="/">
+      <img class="hs-brand__seal" src="/assets/garden-tools/freighter-view-farms-seal.webp" alt="" width="44" height="44">
+      <span class="hs-brand__text"><span class="hs-brand__name">Chris Izworski</span><span class="hs-brand__place">Bay City, Michigan</span></span>
+    </a>
+    <nav class="hs-nav" aria-label="Main">
+      <a href="/tools/">Tools</a>
+      <a href="/great-lakes/">Great Lakes</a>
+      <a href="/michigan-gardening/">Garden</a>
+      <a href="/chris-izworski/">About</a>
+    </nav>
   </div>
-  <div class="lw-controls" data-lw-controls hidden>
-    <fieldset><legend>How soon can you get there?</legend><div class="lw-chips"><label><input type="radio" name="lw-start" value="0" checked><span>Now</span></label><label><input type="radio" name="lw-start" value="30"><span>30 min</span></label><label><input type="radio" name="lw-start" value="60"><span>1 hr</span></label><label><input type="radio" name="lw-start" value="90"><span>1½ hr</span></label><label><input type="radio" name="lw-start" value="120"><span>2 hr</span></label><label><input type="radio" name="lw-start" value="180"><span>3 hr</span></label><label><input type="radio" name="lw-start" value="240"><span>4 hr</span></label></div></fieldset>
-    <fieldset><legend>How long can you stay?</legend><div class="lw-chips"><label><input type="radio" name="lw-stay" value="45"><span>45 min</span></label><label><input type="radio" name="lw-stay" value="90" checked><span>1½ hr</span></label><label><input type="radio" name="lw-stay" value="180"><span>3 hr</span></label><label><input type="radio" name="lw-stay" value="240"><span>4 hr</span></label></div></fieldset>
+</header>
+
+<main class="hs-wrap hs-main">
+  <div class="hs-topline">
+    <span><a href="/">Home</a> / <a href="/tools/">Tools</a> / <a href="/great-lakes/">Great Lakes</a> / Soo Locks</span>
+    <span class="hs-status hs-status--quiet" id="liveStrip"><span id="liveStatus">Checking navigation season&hellip;</span></span>
   </div>
-  <div class="lw-verdict" data-lw-verdict tabindex="-1" role="status" aria-live="polite">
-    <p class="lw-verdict-head">Line up live ship windows with your visit</p>
-    <p class="lw-verdict-detail">This planner needs JavaScript and the live AIS feed. Without them, use the posted hours below and the <a href="#soo-schedule-answer">other ways to check</a> further down this page.</p>
+
+  <h1 class="hs-h1">Soo Locks Schedule Today</h1>
+  <p class="hs-dek">Which freighter reaches the locks next, and when to be on the viewing platform in Sault Ste. Marie.</p>
+
+  <div class="hs-split">
+    <section class="hs-answer" id="soo-next-ship" aria-labelledby="soo-next-ship-heading" aria-live="polite" data-no-ads>
+      <p class="hs-alert" id="sooNextNow" hidden></p>
+      <p class="hs-status hs-answer__status" id="sooNextKicker">Checking live ship reports&hellip;</p>
+      <h2 class="hs-answer__subject" id="soo-next-ship-heading">Checking which ship is heading for the locks&hellip;</h2>
+      <div id="sooNextBody"><p>This reads the latest AIS reports along the St. Marys River, from Whitefish Bay to DeTour, and estimates when each approaching ship should reach the locks. If it does not load, use the <a href="#live-vessel-activity">live vessel map</a> or the sources below.</p></div>
+    </section>
+
+    <aside>
+      <span class="hs-label">Next at the locks</span>
+      <div class="hs-next" id="sooNextList">
+        <p class="hs-empty">Checking recent AIS reports&hellip;</p>
+      </div>
+      <figure class="hs-figure soo-aside-photo">
+        <img src="/assets/soo-locks/freighter.jpg" alt="The 1,000-foot freighter Burns Harbor in the Poe Lock at night in winter" width="1024" height="1024" loading="lazy">
+        <figcaption>The Burns Harbor, a 1,000-footer, in the Poe Lock. Photograph by Carmen Paris, public domain, via <a href="https://commons.wikimedia.org/wiki/File:MV_Burns_Harbor,_the_last_vessel_to_traverse_the_Poe_Lock_in_2019-2020_-_200115-A-VC442-0172.jpeg" rel="noopener nofollow">Wikimedia Commons</a>.</figcaption>
+      </figure>
+    </aside>
   </div>
-  <p class="lw-change" data-lw-changes role="status" aria-live="polite" hidden></p>
-  <div class="lw-memory" data-lw-memory hidden><button type="button" class="lw-memory-button" data-lw-memory-button>Remember my visit choices</button><p class="lw-memory-note" data-lw-memory-note role="status" aria-live="polite"></p></div>
-  <p class="lw-weather" data-lw-weather hidden></p>
-  <div class="lw-board" data-lw-board hidden>
-    <div class="lw-axis" data-lw-axis aria-hidden="true"></div>
-    <ol class="lw-rows" data-lw-rows aria-label="Ships in the latest reports, earliest first"></ol>
-  </div>
-  <p class="lw-legend" data-lw-legend hidden aria-hidden="true"><span class="lw-key" data-key="down"><i class="k-down"></i>Downbound window</span><span class="lw-key" data-key="up"><i class="k-up"></i>Upbound window</span><span class="lw-key" data-key="visit"><i class="k-visit"></i>Your visit</span><span class="lw-key" data-key="dark"><i class="k-dark"></i>Dark</span><span class="lw-key" data-key="closed"><i class="k-closed"></i>Outside park hours</span></p>
-  <div class="lw-dossier" data-lw-dossier hidden role="region" aria-labelledby="lw-dossier-title"></div>
-  <p class="lw-status" data-lw-status></p>
-  <details class="lw-hours">
-    <summary>Posted park hours, sources and a cross-check</summary>
-    <ul>
-      <li>June, July and August: 9 a.m. to 10 p.m.</li>
-      <li>May, September and October: 9 a.m. to 9 p.m.</li>
-      <li>November through April: 9 a.m. to 6 p.m.</li>
-    </ul>
-    <p>The park is open year-round. The indoor Visitor Center is open May 1 to October 31, and park rangers maintain the boat-schedule hotline (906-202-1333) only while it is open. Source: <a href="https://www.lrd.usace.army.mil/Submit-ArticleCS/Recreation/Article/3833525/soo-locks-visitor-center/" target="_blank" rel="noopener">U.S. Army Corps of Engineers Soo Locks Visitor Center</a>, checked November 21, 2026. Sunrise and sunset are calculated for Sault Ste. Marie.</p>
-    <p>Ship windows come from live AIS reports through Open Waters AIS. To cross-check a name, BoatNerd keeps a community <a href="https://ais.boatnerd.com/passage/port/soo-locks" target="_blank" rel="noopener" data-growth-cta="soo-lock-watch-crosscheck">Soo passage list &#8599;</a>.</p>
-  </details>
-</section>
 
-<section class="schedule-answer" id="soo-schedule-answer" aria-labelledby="soo-schedule-heading">
-  <p class="schedule-date" id="sooScheduleDate">Today's Soo Locks planning checklist</p>
-  <h2 id="soo-schedule-heading">How to check which ships are going through today</h2>
-  <p>There is no guaranteed minute-by-minute official web schedule. U.S. Army Corps of Engineers park rangers post estimated boat times inside the Visitor Center and maintain an official boat-schedule hotline while the center is open, May 1 to October 31. For named ships right now, use the Lock Watch lineup on this page: it lists every ship in a chamber or heading for the locks in the latest AIS reports, with an estimated window, and lines them up against your visit. Then confirm movement on the live AIS map. BoatNerd's community passage list is a useful cross-check.</p>
-  <div class="schedule-source-grid">
-    <article class="schedule-source"><h3>1. Named ships, on this page</h3><p>Ships in a chamber and heading for the locks, with estimated windows against your visit, park hours and daylight.</p><a href="#soo-lock-watch" data-growth-cta="soo-lock-watch-jump">Open the Lock Watch lineup</a></article>
-    <article class="schedule-source"><h3>2. Official boat hotline</h3><p>USACE park rangers maintain the hotline while the Visitor Center is open, May 1 to October 31.</p><a href="tel:+19062021333" data-growth-cta="soo-official-hotline">Call 906-202-1333</a></article>
-    <article class="schedule-source"><h3>3. Confirm on live AIS</h3><p>Check whether a vessel is actually approaching the lock complex before leaving.</p><a href="#live-vessel-activity" data-growth-cta="soo-live-map-jump">Jump to the live vessel map</a></article>
-  </div>
-  <p class="schedule-crosscheck">Want a second opinion on a name? <a href="https://ais.boatnerd.com/passage/port/soo-locks" target="_blank" rel="noopener" data-growth-cta="soo-passage-list">Cross-check BoatNerd's community Soo passage list &#8599;</a></p>
-  <p><strong>Looking for tomorrow's Soo Locks schedule?</strong> Check the same sources again on the morning of your visit. Vessel ETAs can move by hours with traffic, weather, cargo operations, and lock availability.</p>
-  <div class="schedule-actions"><a href="https://www.lrd.usace.army.mil/Submit-ArticleCS/Recreation/Article/3833525/soo-locks-visitor-center/" target="_blank" rel="noopener" data-growth-cta="soo-official-visitor-center">Official USACE Visitor Center information &#8599;</a></div>
-  <p class="schedule-note">This page links to BoatNerd rather than copying its named-vessel schedule. AIS and community estimates are informational, can be delayed or incomplete, and must not be used for navigation.</p>
-</section>
-
-<nav class="schedule-answer" aria-label="Follow Great Lakes shipping beyond the Soo">
-  <h2>Follow the fleet beyond the Soo</h2>
-  <p>Look across the lakes, choose a winter shore visit, or check where a ship has been documented in layup.</p>
-  <div class="schedule-actions">
-    <a href="/great-lakes-freighter-tracking/" data-track-tool="ship-tracker" data-placement="soo-schedule-handoff">Find a ship across the Great Lakes</a>
-    <a href="/great-lakes-winter-freighter-guide/" data-track-tool="winter-freighter-guide" data-placement="soo-schedule-handoff">Choose a winter ship-watching spot</a>
-    <a href="/great-lakes-freighter-winter-layup/" data-track-tool="freighter-winter-layup" data-placement="soo-schedule-handoff">Check documented winter layup</a>
-  </div>
-</nav>
-
-<section class="gazette-daily" data-gazette-latest data-gazette-mode="compact" data-gazette-placement="soo-schedule" aria-label="Latest Great Lakes Gazette edition">
-  <div class="gazette-daily__masthead"><span data-gazette-label>Today's Great Lakes Gazette</span><span class="gazette-daily__date" data-gazette-date>New every morning</span></div>
-  <div class="gazette-daily__body">
-    <p class="gazette-daily__eyebrow">After the live map</p>
-    <h2 class="gazette-daily__headline"><a href="https://gazette.chrisizworski.com/" data-gazette-headline-link data-gazette-headline>Read today's Great Lakes shipping edition</a></h2>
-    <p class="gazette-daily__deck" data-gazette-deck>Current vessel movements at the Soo and across all five lakes.</p>
-    <p class="gazette-daily__excerpt" data-gazette-excerpt>The latest newspaper headline loads here.</p>
-    <div class="gazette-daily__meta"><span data-gazette-issue>Daily edition</span><span data-gazette-source-status>AIS, NOAA, and NWS</span></div>
-    <div class="gazette-daily__actions"><a class="gazette-daily__primary" href="https://gazette.chrisizworski.com/" data-gazette-primary data-gazette-primary-label data-track-tool="great-lakes-gazette-edition" data-placement="soo-schedule">Read today's edition</a><a class="gazette-daily__secondary" href="/great-lakes-gazette/" data-track-tool="great-lakes-gazette" data-placement="soo-schedule">About the Gazette</a></div>
-  </div>
-</section>
-<figure class="fig hero">
-  <img src="/assets/soo-locks/hero.jpg" alt="Panoramic aerial of the Soo Locks at Sault Ste. Marie, Michigan, with the parallel lock chambers, the St. Marys River and the International Bridge behind" width="1536" height="1024">
-<p class="photo-credit">The Soo Locks from the air, Sault Ste. Marie. Photograph by August Schwerdfeger, <a href="https://creativecommons.org/licenses/by/4.0" rel="noopener nofollow license">CC BY 4.0</a>, via <a href="https://commons.wikimedia.org/wiki/File:Panorama_of_Soo_Locks_2020-09-06.jpg" rel="noopener nofollow">Wikimedia Commons</a>.</p>
-  <figcaption>The Soo Locks complex at Sault Ste. Marie viewed from above. All four parallel lock chambers are visible: the decommissioned Sabin and Davis at left (site of the new replacement lock under construction), the MacArthur, and the Poe at right. Sault Ste. Marie, Ontario sits across the St. Marys River.</figcaption>
-</figure>
-
-
-<p>The Soo Locks at Sault Ste. Marie, Michigan are among the world's busiest lock systems by cargo tonnage. The U.S. Army Corps of Engineers says nearly all of America's domestic iron ore passes through the locks. They lift vessels 21 feet between Lake Superior and the lower Great Lakes, bypassing the St. Marys River rapids.</p>
-
-<p>This page is a live tool. The status indicator above is calculated from the official Soo Locks operating calendar. The interactive map below plots recent AIS position reports from ships in the immediate lock area and does not require you to create or manage an API key. Below the live data is the visitor guide: lock dimensions, the new Poe-replacement lock, how to watch a vessel transit, and what each ship category looks like when it comes through.</p>
-
-<div class="status-panel" id="statusPanel">
-  <div class="status-icon" id="statusIcon">🚢</div>
-  <div class="status-text" id="statusText">
-    <div class="status-headline" id="statusHeadline">Loading current status...</div>
-    <div class="status-detail" id="statusDetail">Checking navigation season dates...</div>
-    <div class="status-progress"><div class="status-progress-bar" id="progressBar" style="width:0%"></div></div>
-  </div>
-</div>
-
-<h2 class="sh" id="live-vessel-activity">Live Soo Locks Vessel Activity</h2>
-
-<p>Explore live AIS positions of vessels within the lock complex and the St. Marys River approach channels. Downbound ships arrive from the Lake Superior side; upbound traffic follows the St. Marys River toward the locks from the lower lakes.</p>
-
-<div class="map-wrap">
-  <div class="vessel-map-toolbar">
-    <div class="vessel-map-status" role="status" aria-live="polite">
-      <span class="vessel-map-status-dot" id="vesselMapDot" aria-hidden="true"></span>
-      <span id="vesselMapStatus">Loading recent vessel reports...</span>
+  <section class="lock-watch" id="soo-lock-watch" aria-labelledby="soo-lock-watch-title" data-no-ads>
+    <div class="lw-head">
+      <p class="lw-kicker">Lock Watch, plan your platform time</p>
+      <h2 id="soo-lock-watch-title">Which ships pass while you are on the platform?</h2>
+      <p class="lw-intro">Say when you can reach the viewing platform and how long you can stay. We compare AIS planning windows with the time you can actually be on the platform during posted park hours. Change when you arrive or how long you stay; check movement before leaving. These are not confirmed lock times.</p>
     </div>
-    <button class="map-refresh" id="vesselMapRefresh" type="button">Refresh vessels</button>
-  </div>
-  <div class="vessel-map-stage">
-    <div id="sooVesselMap" role="region" aria-label="Live AIS vessel map centered on the Soo Locks"></div>
-  </div>
-  <p class="soo-vessel-map-note">Ship shapes show the type reported by AIS, with larger symbols for longer vessels. Select a ship to see its last reported position and details.</p>
-  <details class="soo-vessel-legend">
-    <summary>What do the ship shapes mean?</summary>
-    <div id="sooVesselLegend" class="soo-vessel-legend-items" role="group" aria-label="AIS vessel type symbols"></div>
-    <p>Each outline represents a reported AIS category. Symbol size follows a small, medium or large length band, not the physical scale of the map. If AIS provides no type, the vessel is shown as unknown. A muted hull can mean low or unavailable reported speed.</p>
-  </details>
-  <div class="soo-vessel-results"><h3>Vessels near the locks</h3><p>Tap a vessel name to find its last reported position. Shapes distinguish reported vessel types; larger symbols indicate longer reported lengths. Reported speed and observation age appear with each vessel. These are received positions, not a guaranteed transit schedule.</p><ul id="sooVesselList"><li>Waiting for vessel reports...</li></ul><p id="sooAisCredits">Source: Open Waters AIS. Individual source credits appear with the reports.</p></div>
-  <div class="live-map-panel">
-    <div class="live-map-kicker">Live Great Lakes AIS tracking</div>
-    <h3>Need the wider Great Lakes traffic picture?</h3>
-    <p>The map above focuses on the Soo Locks and nearby approaches. BoatNerd provides the full Great Lakes map and a dedicated Soo passage list; MarineTraffic provides a worldwide AIS view. Off-season traffic drops to zero between mid-January and late March.</p>
-    <div class="live-map-actions">
-      <a class="live-map-button" href="https://ais.boatnerd.com/" target="_blank" rel="noopener">Open BoatNerd live map &#8599;</a>
-      <a class="live-map-button secondary" href="https://ais.boatnerd.com/passage/port/soo-locks" target="_blank" rel="noopener">Soo Locks passage list &#8599;</a>
-      <a class="live-map-button secondary" href="https://www.marinetraffic.com" target="_blank" rel="noopener">Open MarineTraffic &#8599;</a>
+    <div class="lw-controls" data-lw-controls hidden>
+      <fieldset><legend>How soon can you get there?</legend><div class="lw-chips"><label><input type="radio" name="lw-start" value="0" checked><span>Now</span></label><label><input type="radio" name="lw-start" value="30"><span>30 min</span></label><label><input type="radio" name="lw-start" value="60"><span>1 hr</span></label><label><input type="radio" name="lw-start" value="90"><span>1&frac12; hr</span></label><label><input type="radio" name="lw-start" value="120"><span>2 hr</span></label><label><input type="radio" name="lw-start" value="180"><span>3 hr</span></label><label><input type="radio" name="lw-start" value="240"><span>4 hr</span></label></div></fieldset>
+      <fieldset><legend>How long can you stay?</legend><div class="lw-chips"><label><input type="radio" name="lw-stay" value="45"><span>45 min</span></label><label><input type="radio" name="lw-stay" value="90" checked><span>1&frac12; hr</span></label><label><input type="radio" name="lw-stay" value="180"><span>3 hr</span></label><label><input type="radio" name="lw-stay" value="240"><span>4 hr</span></label></div></fieldset>
     </div>
-  </div>
-  <div class="map-caption">AIS positions are informational, may be delayed or incomplete, and must not be used for navigation. Vessel reports via <a href="https://openwaters.io/ais/" target="_blank" rel="noopener">Open Waters AIS</a>, with upstream source credit retained. Another map provider: <a href="https://www.myshiptracking.com/more/embed-our-map" target="_blank" rel="noopener">MyShipTracking</a>. Additional Great Lakes tracking via <a href="https://ais.boatnerd.com/" target="_blank" rel="noopener">BoatNerd</a>.</div>
-</div>
-
-<div class="cta-card">
-  <h3>Today's vessel detail</h3>
-  <p>For named vessel schedules and full lock transit listings, the daily <a href="https://gazette.chrisizworski.com">Great Lakes Gazette</a> publishes morning summaries during the navigation season. The Gazette combines vessel reports with port data from across all five Great Lakes.</p>
-  <h3 class="subh">What ships are passing today, and can I watch live?</h3>
-  <p>Two different questions, two different answers. For <strong>ship traffic today</strong>, the <a href="/great-lakes-freighter-tracking/" data-growth-cta="soo-ships-today">live Great Lakes freighter tracker</a> shows vessels currently under way, including those approaching and clearing the St. Marys River, with names, headings, and destinations from AIS. For a <strong>live cam</strong>, the US Army Corps of Engineers runs the official Soo Locks camera at the Visitor Center, and the <a href="/sault-ste-marie-border-wait-time/">Sault Ste. Marie border page</a> carries the International Bridge camera looking across the same stretch of river. Downbound vessels usually clear the Poe Lock 20 to 40 minutes after entering, so a ship you spot on the tracker upriver is worth walking out for.</p>
-</div>
-
-<aside class="commercial-invite" aria-label="Related Great Lakes planning tools">
-  <p class="commercial-eyebrow">Continue planning around the Great Lakes</p>
-  <p>Move from the Soo Locks schedule to live freighter tracking, migration hotspots, and the broader Great Lakes tool collection.</p>
-  <p class="commercial-actions"><a href="/great-lakes-freighter-winter-layup/" data-growth-cta="soo-winter-layup-tool">Where freighters spend winter (Layup Atlas)</a><a href="/great-lakes-freighter-tracking/" data-growth-cta="soo-freighter-tool">Track Great Lakes freighters</a><a href="/mackinac-bridge-live/" data-growth-cta="soo-mackinac-conditions">Check Mackinac Bridge conditions</a><a href="/northern-lights-michigan/" data-growth-cta="soo-aurora-forecast">Check tonight's aurora forecast</a><a href="/michigan-ice/" data-growth-cta="soo-ice-report">See Michigan ice conditions</a><a href="/michigan-ice/ice-cover-history.html" data-growth-cta="soo-ice-record">Great Lakes ice cover today</a><a href="/great-lakes/" data-growth-cta="soo-great-lakes-hub">Open the Great Lakes hub</a></p>
-</aside>
-
-<h2 id="st-marys-soo-camera-heading">Live Camera on the St Marys River</h2>
-<p>A USGS camera on the St Marys River at Sault Ste Marie, updated through the day. It looks at the water rather than the lock chambers, so it shows you ice, weather and river conditions at the Soo, not the vessel in the lock.</p>
-<div class="field-camera" data-field-camera="st-marys-soo"><p class="camera-out">Loading the camera...</p></div>
-<div data-in-article-ad-break aria-hidden="true"></div>
-<h2 class="sh">The Locks</h2>
-
-<div class="lock-compare">
-  <div class="lock-card featured">
-    <h3>Poe Lock (1968)</h3>
-    <div class="lc-spec">Length: <b>1,200 ft</b><br>Width: <b>110 ft</b><br>Depth: <b>32 ft</b><br>Lift: 21 ft<br>Status: <b>Active</b><br>Handles: All vessels, including 1,000-footers</div>
-  </div>
-  <div class="lock-card featured">
-    <h3>MacArthur Lock (1943)</h3>
-    <div class="lc-spec">Length: <b>800 ft</b><br>Width: <b>80 ft</b><br>Depth: <b>31 ft</b><br>Lift: 21 ft<br>Status: <b>Active</b><br>Handles: Vessels up to 730 ft</div>
-  </div>
-  <div class="lock-card">
-    <h3>Davis Lock (1914)</h3>
-    <div class="lc-spec">Length: 1,350 ft<br>Width: 80 ft<br>Depth: 23 ft<br>Lift: 21 ft<br>Status: <b>Out of service</b><br>To be demolished for replacement lock</div>
-  </div>
-  <div class="lock-card">
-    <h3>Sabin Lock (1919)</h3>
-    <div class="lc-spec">Length: 1,350 ft<br>Width: 80 ft<br>Depth: 23 ft<br>Lift: 21 ft<br>Status: <b>Out of service</b><br>Demolished for the replacement lock site</div>
-  </div>
-</div>
-
-
-<figure class="fig">
-  <img src="/assets/soo-locks/lock-chamber.jpg" alt="The MacArthur Lock at the Soo, looking along the chamber wall and gates" width="1024" height="1024" loading="lazy">
-<p class="photo-credit">The MacArthur Lock. Photograph by Gpwitteveen, <a href="https://creativecommons.org/licenses/by-sa/3.0" rel="noopener nofollow license">CC BY-SA 3.0</a>, via <a href="https://commons.wikimedia.org/wiki/File:Mac_Arthur_Lock.jpg" rel="noopener nofollow">Wikimedia Commons</a>.</p>
-  <figcaption>Looking down into a lock chamber from the observation deck. The 21-foot lift between Lake Superior and the lower St. Marys River is fully visible: the lock walls rise above the deck of the freighter waiting for the upper gates to open.</figcaption>
-</figure>
-
-<p>Two locks are currently operating: the Poe Lock and the MacArthur Lock. The Poe is the only lock at the Soo that can handle vessels larger than 730 feet. Every 1,000-foot laker in the U.S. fleet (the Paul R. Tregurtha, Edwin H. Gott, Edgar B. Speer, Burns Harbor, Stewart J. Cort, Indiana Harbor, and a handful of others) is dependent on the Poe to move between Lake Superior and the lower lakes. If the Poe ever goes down for an extended unplanned outage, the result would be a near-total disruption of U.S. steelmaking iron ore supply.</p>
-
-<p>That single-point-of-failure problem is the reason for the new lock currently under construction on the site of the decommissioned Davis and Sabin Locks. The replacement, often called the New Poe or simply the New Lock at the Soo, will match the Poe's 1,200-foot length and 110-foot width, providing redundancy for the 1,000-footers. Construction began in 2020. The U.S. Army Corps of Engineers projects an operational date in the mid-2030s.</p>
-
-<section class="lock-sim" id="soo-lock-sim" aria-labelledby="lock-sim-title" data-no-ads>
-  <div class="lock-sim-head">
-    <h2 id="lock-sim-title">Lock a freighter through the Soo</h2>
-    <p>Pick a ship and a direction, then lock her through. Everything is to scale: the chamber, the hull and the 21-foot drop between Lake Superior and the lower St. Marys River. Watch which lock she needs and how little room a 1,000-footer has.</p>
-  </div>
-  <fieldset class="lock-ships" style="border:0;margin:0">
-    <legend class="sr-only" style="position:absolute;left:-9999px">Choose a ship</legend>
-    <label><input type="radio" name="lock-ship" value="tregurtha" checked><b>Paul R. Tregurtha</b><small>1,013.5 ft, 1,000-footer</small></label>
-    <label><input type="radio" name="lock-ship" value="anderson"><b>Arthur M. Anderson</b><small>767 ft laker</small></label>
-    <label><input type="radio" name="lock-ship" value="saltie"><b>Ocean saltie</b><small>740 ft Seaway size</small></label>
-    <label><input type="radio" name="lock-ship" value="fitzgerald"><b>Edmund Fitzgerald</b><small>729 ft, historic</small></label>
-    <label><input type="radio" name="lock-ship" value="mackinaw"><b>USCGC Mackinaw</b><small>240 ft icebreaker</small></label>
-  </fieldset>
-  <p class="lock-live-note" data-lock-live hidden aria-live="polite"></p>
-  <div class="lock-stage" tabindex="0" role="region" aria-label="Lock side view; on narrow screens scroll sideways to see both gates"><svg data-lock-svg viewBox="0 0 1000 300" role="img" aria-label="Side view of a Soo lock chamber with the selected ship"></svg></div>
-  <div class="lock-bar">
-    <button type="button" class="lock-play" data-lock-play aria-pressed="false">Lock her through</button>
-    <div class="lock-dir" role="radiogroup" aria-label="Direction">
-      <label><input type="radio" name="lock-dir" value="down" checked>Downbound, 21 ft down</label>
-      <label><input type="radio" name="lock-dir" value="up">Upbound, 21 ft up</label>
+    <div class="lw-verdict" data-lw-verdict tabindex="-1" role="status" aria-live="polite">
+      <p class="lw-verdict-head">Line up live ship windows with your visit</p>
+      <p class="lw-verdict-detail">This planner needs JavaScript and the live AIS feed. Without them, use the posted hours below and the <a href="#soo-schedule-answer">other ways to check</a> further down this page.</p>
     </div>
-    <label class="lock-speed">Speed <select name="lock-speed"><option value="1">Normal</option><option value="2">Fast</option><option value="0.5">Slow</option></select></label>
-  </div>
-  <ol class="lock-steps" aria-label="Lockage steps">
-    <li><button type="button" data-lock-step>1 Ease in</button></li>
-    <li><button type="button" data-lock-step>2 Gates close</button></li>
-    <li><button type="button" data-lock-step>3 Water moves</button></li>
-    <li><button type="button" data-lock-step>4 Gates open</button></li>
-    <li><button type="button" data-lock-step>5 Sail out</button></li>
-  </ol>
-  <p class="lock-say" data-lock-say aria-live="polite"></p>
-  <div class="lock-fit">
-    <h3>Will she fit?</h3>
-    <p class="kind" data-lock-kind></p>
-    <svg data-lock-plan viewBox="0 0 1000 200" role="img" aria-label="Plan view of the Poe and MacArthur chambers with the selected hull"></svg>
-    <dl class="lock-facts" data-lock-facts></dl>
-  </div>
-</section>
-<h2 class="sh">Navigation Season: When the Shipping Season Opens and Closes</h2>
-
-<div class="stat-row">
-  <div class="stat-box"><div class="lbl">Season opens</div><div class="val">March 25</div><div class="extra">USACE target date</div></div>
-  <div class="stat-box"><div class="lbl">Season closes</div><div class="val">January 15</div><div class="extra">Annual maintenance lockdown</div></div>
-  <div class="stat-box"><div class="lbl">Operating days</div><div class="val">~296 / year</div></div>
-  <div class="stat-box"><div class="lbl">Annual activity</div><div class="val">7,000+ lockages</div></div>
-  <div class="stat-box"><div class="lbl">Annual tonnage</div><div class="val">~80M tons</div></div>
-  <div class="stat-box"><div class="lbl">Domestic iron ore</div><div class="val">Nearly 100%</div></div>
-</div>
-
-<p>The Soo Locks close annually from mid-January through late March for ice conditions and scheduled maintenance. The exact close and reopen dates vary slightly year to year and are set by the U.S. Army Corps of Engineers. During the close period, no vessels transit; American and Canadian icebreakers (the USCGC Mackinaw and CCGS Samuel Risley) work to keep the surrounding lake and channel ice managed for the reopening. The Canadian Sault Ste. Marie Canal, a smaller pleasure-craft lock on the Canadian side, operates only seasonally and serves recreational traffic.</p>
-
-<section id="soo-winter-layup-handoff" aria-labelledby="soo-layup-handoff-title" style="margin:22px 0 28px;background:#091a2a;color:#e4eef4;border:1px solid rgba(242,178,74,.45);border-radius:14px;padding:20px 22px;display:grid;grid-template-columns:minmax(0,1.4fr) minmax(240px,.6fr);gap:18px;align-items:center">
-  <div>
-    <p style="margin:0 0 6px;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#f2b24a;font-weight:700">Winter Shutdown Companion · Jan 15 – Mar 25</p>
-    <h3 id="soo-layup-handoff-title" style="margin:0 0 8px;font-size:21px;color:#fff;line-height:1.2">Where do the 1,000-footers go when the Soo Locks close?</h3>
-    <p style="margin:0 0 12px;font-size:14.5px;color:#c5d6e0;line-height:1.55">When the Poe Lock shuts on January 15 for ten weeks of winter dewatering and maintenance, the Great Lakes fleet ties up in Superior/Duluth (Fraser Shipyards), Sturgeon Bay (Fincantieri Bay Shipbuilding), Toledo, Milwaukee, Sarnia, and Owen Sound. Explore our sourced Winter Layup Atlas with true-scale dock drawings, ship biographies, and an 8-port shore-viewing field guide.</p>
-    <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center">
-      <a href="/great-lakes-freighter-winter-layup/" data-growth-cta="soo-winter-layup-atlas" style="display:inline-flex;align-items:center;gap:6px;background:#f2b24a;color:#1a1000;font-weight:700;font-size:14px;padding:10px 16px;border-radius:999px;text-decoration:none">Explore the Freighter Winter Layup Atlas ↗</a>
-      <a href="/great-lakes-freighter-winter-layup/#layup-port-guide" style="color:#f2b24a;font-size:13.5px;font-weight:600;text-decoration:underline">8-Port Winter Viewing Guide ↗</a>
+    <p class="lw-change" data-lw-changes role="status" aria-live="polite" hidden></p>
+    <div class="lw-memory" data-lw-memory hidden><button type="button" class="lw-memory-button" data-lw-memory-button>Remember my visit choices</button><p class="lw-memory-note" data-lw-memory-note role="status" aria-live="polite"></p></div>
+    <p class="lw-weather" data-lw-weather hidden></p>
+    <div class="lw-board" data-lw-board hidden>
+      <div class="lw-axis" data-lw-axis aria-hidden="true"></div>
+      <ol class="lw-rows" data-lw-rows aria-label="Ships in the latest reports, earliest first"></ol>
     </div>
+    <p class="lw-legend" data-lw-legend hidden aria-hidden="true"><span class="lw-key" data-key="down"><i class="k-down"></i>Downbound window</span><span class="lw-key" data-key="up"><i class="k-up"></i>Upbound window</span><span class="lw-key" data-key="visit"><i class="k-visit"></i>Your visit</span><span class="lw-key" data-key="dark"><i class="k-dark"></i>Dark</span><span class="lw-key" data-key="closed"><i class="k-closed"></i>Outside park hours</span></p>
+    <div class="lw-dossier" data-lw-dossier hidden role="region" aria-labelledby="lw-dossier-title"></div>
+    <p class="lw-status" data-lw-status></p>
+    <details class="lw-hours">
+      <summary>Posted park hours, sources and a cross-check</summary>
+      <ul>
+        <li>June, July and August: 9 a.m. to 10 p.m.</li>
+        <li>May, September and October: 9 a.m. to 9 p.m.</li>
+        <li>November through April: 9 a.m. to 6 p.m.</li>
+      </ul>
+      <p>The park is open year-round. The indoor Visitor Center is open May 1 to October 31, and park rangers maintain the boat-schedule hotline (906-202-1333) only while it is open. Source: <a href="https://www.lrd.usace.army.mil/Submit-ArticleCS/Recreation/Article/3833525/soo-locks-visitor-center/" target="_blank" rel="noopener">U.S. Army Corps of Engineers Soo Locks Visitor Center</a>, checked November 21, 2026. Sunrise and sunset are calculated for Sault Ste. Marie.</p>
+      <p>Ship windows come from live AIS reports through Open Waters AIS. To cross-check a name, BoatNerd keeps a community <a href="https://ais.boatnerd.com/passage/port/soo-locks" target="_blank" rel="noopener" data-growth-cta="soo-lock-watch-crosscheck">Soo passage list &#8599;</a>.</p>
+    </details>
+  </section>
+
+  <section class="hs-section schedule-answer" id="soo-schedule-answer" aria-labelledby="soo-schedule-heading">
+    <div class="hs-h2row">
+      <h2 class="hs-h2" id="soo-schedule-heading">How to check which ships are going through today</h2>
+      <span class="hs-meta" id="sooScheduleDate">Today's Soo Locks planning checklist</span>
+    </div>
+    <p class="hs-prose soo-prose-gap">There is no guaranteed minute-by-minute official web schedule. U.S. Army Corps of Engineers park rangers post estimated boat times inside the Visitor Center and maintain an official boat-schedule hotline while the center is open, May 1 to October 31. For named ships right now, use the Lock Watch lineup on this page: it lists every ship in a chamber or heading for the locks in the latest AIS reports, with an estimated window, and lines them up against your visit. Then confirm movement on the live AIS map. BoatNerd's community passage list is a useful cross-check.</p>
+    <div class="schedule-source-grid">
+      <article class="schedule-source"><h3>1. Named ships, on this page</h3><p>Ships in a chamber and heading for the locks, with estimated windows against your visit, park hours and daylight.</p><a href="#soo-lock-watch" data-growth-cta="soo-lock-watch-jump">Open the Lock Watch lineup</a></article>
+      <article class="schedule-source"><h3>2. Official boat hotline</h3><p>USACE park rangers maintain the hotline while the Visitor Center is open, May 1 to October 31.</p><a href="tel:+19062021333" data-growth-cta="soo-official-hotline">Call 906-202-1333</a></article>
+      <article class="schedule-source"><h3>3. Confirm on live AIS</h3><p>Check whether a vessel is actually approaching the lock complex before leaving.</p><a href="#live-vessel-activity" data-growth-cta="soo-live-map-jump">Jump to the live vessel map</a></article>
+    </div>
+    <p class="schedule-crosscheck">Want a second opinion on a name? <a href="https://ais.boatnerd.com/passage/port/soo-locks" target="_blank" rel="noopener" data-growth-cta="soo-passage-list">Cross-check BoatNerd's community Soo passage list &#8599;</a></p>
+    <p class="hs-prose"><strong>Looking for tomorrow's Soo Locks schedule?</strong> Check the same sources again on the morning of your visit. Vessel ETAs can move by hours with traffic, weather, cargo operations, and lock availability.</p>
+    <div class="hs-actions"><a class="hs-more" href="https://www.lrd.usace.army.mil/Submit-ArticleCS/Recreation/Article/3833525/soo-locks-visitor-center/" target="_blank" rel="noopener" data-growth-cta="soo-official-visitor-center">Official USACE Visitor Center information &#8599;</a></div>
+    <p class="hs-fine">This page links to BoatNerd rather than copying its named-vessel schedule. AIS and community estimates are informational, can be delayed or incomplete, and must not be used for navigation.</p>
+  </section>
+
+  <nav class="hs-section" aria-label="Follow Great Lakes shipping beyond the Soo">
+    <h2 class="hs-h2">Follow the fleet beyond the Soo</h2>
+    <p class="hs-prose soo-prose-gap">Look across the lakes, choose a winter shore visit, or check where a ship has been documented in layup.</p>
+    <div class="hs-rows">
+      <a class="hs-row" href="/great-lakes-freighter-tracking/" data-track-tool="ship-tracker" data-placement="soo-schedule-handoff"><span class="hs-row__title">Great Lakes freighter tracker</span><span>Follow vessels across all five lakes with live AIS reports</span><span class="hs-row__action">Find a ship across the Great Lakes</span></a>
+      <a class="hs-row" href="/great-lakes-winter-freighter-guide/" data-track-tool="winter-freighter-guide" data-placement="soo-schedule-handoff"><span class="hs-row__title">Winter ship-watching guide</span><span>Shoreline viewing spots while the locks stay open into January</span><span class="hs-row__action">Choose a winter ship-watching spot</span></a>
+      <a class="hs-row" href="/great-lakes-freighter-winter-layup/" data-track-tool="freighter-winter-layup" data-placement="soo-schedule-handoff"><span class="hs-row__title">Winter layup roster</span><span>Where each ship ties up for the winter, from sourced records</span><span class="hs-row__action">Check documented winter layup</span></a>
+    </div>
+  </nav>
+
+  <section class="gazette-daily" data-gazette-latest data-gazette-mode="compact" data-gazette-placement="soo-schedule" aria-label="Latest Great Lakes Gazette edition">
+    <div class="gazette-daily__masthead"><span data-gazette-label>Today's Great Lakes Gazette</span><span class="gazette-daily__date" data-gazette-date>New every morning</span></div>
+    <div class="gazette-daily__body">
+      <p class="gazette-daily__eyebrow">After the live map</p>
+      <h2 class="gazette-daily__headline"><a href="https://gazette.chrisizworski.com/" data-gazette-headline-link data-gazette-headline>Read today's Great Lakes shipping edition</a></h2>
+      <p class="gazette-daily__deck" data-gazette-deck>Current vessel movements at the Soo and across all five lakes.</p>
+      <p class="gazette-daily__excerpt" data-gazette-excerpt>The latest newspaper headline loads here.</p>
+      <div class="gazette-daily__meta"><span data-gazette-issue>Daily edition</span><span data-gazette-source-status>AIS, NOAA, and NWS</span></div>
+      <div class="gazette-daily__actions"><a class="gazette-daily__primary" href="https://gazette.chrisizworski.com/" data-gazette-primary data-gazette-primary-label data-track-tool="great-lakes-gazette-edition" data-placement="soo-schedule">Read today's edition</a><a class="gazette-daily__secondary" href="/great-lakes-gazette/" data-track-tool="great-lakes-gazette" data-placement="soo-schedule">About the Gazette</a></div>
+    </div>
+  </section>
+
+  <section class="hs-section">
+    <figure class="hs-figure hs-figure--wide">
+      <img src="/assets/soo-locks/hero.jpg" alt="Panoramic aerial of the Soo Locks at Sault Ste. Marie, Michigan, with the parallel lock chambers, the St. Marys River and the International Bridge behind" width="1536" height="1024">
+      <p class="photo-credit">The Soo Locks from the air, Sault Ste. Marie. Photograph by August Schwerdfeger, <a href="https://creativecommons.org/licenses/by/4.0" rel="noopener nofollow license">CC BY 4.0</a>, via <a href="https://commons.wikimedia.org/wiki/File:Panorama_of_Soo_Locks_2020-09-06.jpg" rel="noopener nofollow">Wikimedia Commons</a>.</p>
+      <figcaption>The Soo Locks complex at Sault Ste. Marie viewed from above. All four parallel lock chambers are visible: the decommissioned Sabin and Davis at left (site of the new replacement lock under construction), the MacArthur, and the Poe at right. Sault Ste. Marie, Ontario sits across the St. Marys River.</figcaption>
+    </figure>
+
+    <div class="hs-prose soo-prose-gap">
+      <p>The Soo Locks at Sault Ste. Marie, Michigan are among the world's busiest lock systems by cargo tonnage. The U.S. Army Corps of Engineers says nearly all of America's domestic iron ore passes through the locks. They lift vessels 21 feet between Lake Superior and the lower Great Lakes, bypassing the St. Marys River rapids.</p>
+      <p>This page is a live tool. The status indicator above is calculated from the official Soo Locks operating calendar. The interactive map below plots recent AIS position reports from ships in the immediate lock area and does not require you to create or manage an API key. Below the live data is the visitor guide: lock dimensions, the new Poe-replacement lock, how to watch a vessel transit, and what each ship category looks like when it comes through.</p>
+    </div>
+
+    <div class="status-panel" id="statusPanel">
+      <div class="status-text" id="statusText">
+        <div class="status-headline" id="statusHeadline">Loading current status&hellip;</div>
+        <div class="status-detail" id="statusDetail">Checking navigation season dates&hellip;</div>
+        <div class="status-progress"><div class="status-progress-bar" id="progressBar" style="width:0%"></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="hs-section">
+    <h2 class="hs-h2" id="live-vessel-activity">Live Soo Locks Vessel Activity</h2>
+    <p class="hs-prose soo-prose-gap">Explore live AIS positions of vessels within the lock complex and the St. Marys River approach channels. Downbound ships arrive from the Lake Superior side; upbound traffic follows the St. Marys River toward the locks from the lower lakes.</p>
+
+    <div class="map-wrap">
+      <div class="vessel-map-toolbar">
+        <div class="vessel-map-status" role="status" aria-live="polite">
+          <span class="vessel-map-status-dot" id="vesselMapDot" aria-hidden="true"></span>
+          <span id="vesselMapStatus">Loading recent vessel reports&hellip;</span>
+        </div>
+        <button class="map-refresh" id="vesselMapRefresh" type="button">Refresh vessels</button>
+      </div>
+      <div class="vessel-map-stage">
+        <div id="sooVesselMap" role="region" aria-label="Live AIS vessel map centered on the Soo Locks"></div>
+      </div>
+      <p class="soo-vessel-map-note">Ship shapes show the type reported by AIS, with larger symbols for longer vessels. Select a ship to see its last reported position and details.</p>
+      <details class="soo-vessel-legend">
+        <summary>What do the ship shapes mean?</summary>
+        <div id="sooVesselLegend" class="soo-vessel-legend-items" role="group" aria-label="AIS vessel type symbols"></div>
+        <p>Each outline represents a reported AIS category. Symbol size follows a small, medium or large length band, not the physical scale of the map. If AIS provides no type, the vessel is shown as unknown. A muted hull can mean low or unavailable reported speed.</p>
+      </details>
+      <div class="soo-vessel-results">
+        <h3>Vessels near the locks</h3>
+        <p>Tap a vessel name to find its last reported position. Shapes distinguish reported vessel types; larger symbols indicate longer reported lengths. Reported speed and observation age appear with each vessel. These are received positions, not a guaranteed transit schedule.</p>
+        <ul id="sooVesselList"><li>Waiting for vessel reports&hellip;</li></ul>
+        <p id="sooAisCredits">Source: Open Waters AIS. Individual source credits appear with the reports.</p>
+      </div>
+      <div class="live-map-panel">
+        <span class="hs-label">Live Great Lakes AIS tracking</span>
+        <h3>Need the wider Great Lakes traffic picture?</h3>
+        <p>The map above focuses on the Soo Locks and nearby approaches. BoatNerd provides the full Great Lakes map and a dedicated Soo passage list; MarineTraffic provides a worldwide AIS view. Off-season traffic drops to zero between mid-January and late March.</p>
+        <div class="hs-actions">
+          <a class="hs-more" href="https://ais.boatnerd.com/" target="_blank" rel="noopener">Open BoatNerd live map &#8599;</a>
+          <a class="hs-more" href="https://ais.boatnerd.com/passage/port/soo-locks" target="_blank" rel="noopener">Soo Locks passage list &#8599;</a>
+          <a class="hs-more" href="https://www.marinetraffic.com" target="_blank" rel="noopener">Open MarineTraffic &#8599;</a>
+        </div>
+      </div>
+      <div class="map-caption">AIS positions are informational, may be delayed or incomplete, and must not be used for navigation. Vessel reports via <a href="https://openwaters.io/ais/" target="_blank" rel="noopener">Open Waters AIS</a>, with upstream source credit retained. Another map provider: <a href="https://www.myshiptracking.com/more/embed-our-map" target="_blank" rel="noopener">MyShipTracking</a>. Additional Great Lakes tracking via <a href="https://ais.boatnerd.com/" target="_blank" rel="noopener">BoatNerd</a>.</div>
+    </div>
+  </section>
+
+  <div class="hs-section hs-prose">
+    <h3 class="hs-h3">Today's vessel detail</h3>
+    <p>For named vessel schedules and full lock transit listings, the daily <a href="https://gazette.chrisizworski.com">Great Lakes Gazette</a> publishes morning summaries during the navigation season. The Gazette combines vessel reports with port data from across all five Great Lakes.</p>
+    <h3 class="hs-h3">What ships are passing today, and can I watch live?</h3>
+    <p>Two different questions, two different answers. For <strong>ship traffic today</strong>, the <a href="/great-lakes-freighter-tracking/" data-growth-cta="soo-ships-today">live Great Lakes freighter tracker</a> shows vessels currently under way, including those approaching and clearing the St. Marys River, with names, headings, and destinations from AIS. For a <strong>live cam</strong>, the US Army Corps of Engineers runs the official Soo Locks camera at the Visitor Center, and the <a href="/sault-ste-marie-border-wait-time/">Sault Ste. Marie border page</a> carries the International Bridge camera looking across the same stretch of river. Downbound vessels usually clear the Poe Lock 20 to 40 minutes after entering, so a ship you spot on the tracker upriver is worth walking out for.</p>
   </div>
-  <figure style="margin:0;border-radius:10px;overflow:hidden;border:1px solid rgba(170,205,225,.22);background:#050d16">
-    <img src="/assets/freighter-winter-hero.jpg" alt="Mesabi Miner in winter ice in the Duluth Ship Canal" loading="lazy" decoding="async" style="width:100%;height:150px;object-fit:cover;display:block">
-    <figcaption style="padding:7px 10px;font-size:11.5px;color:#9ab0be"><em>Mesabi Miner</em> in December ice (Sharon Mollerus, CC BY 2.0).</figcaption>
-  </figure>
-</section>
 
-<h2 class="sh">Vessel Categories</h2>
+  <aside class="commercial-invite" aria-label="Related Great Lakes planning tools">
+    <p class="commercial-eyebrow">Continue planning around the Great Lakes</p>
+    <p>Move from the Soo Locks schedule to live freighter tracking, migration hotspots, and the broader Great Lakes tool collection.</p>
+    <p class="commercial-actions"><a href="/great-lakes-freighter-winter-layup/" data-growth-cta="soo-winter-layup-tool">Where freighters spend winter (Layup Atlas)</a><a href="/great-lakes-freighter-tracking/" data-growth-cta="soo-freighter-tool">Track Great Lakes freighters</a><a href="/mackinac-bridge-live/" data-growth-cta="soo-mackinac-conditions">Check Mackinac Bridge conditions</a><a href="/northern-lights-michigan/" data-growth-cta="soo-aurora-forecast">Check tonight's aurora forecast</a><a href="/michigan-ice/" data-growth-cta="soo-ice-report">See Michigan ice conditions</a><a href="/michigan-ice/ice-cover-history.html" data-growth-cta="soo-ice-record">Great Lakes ice cover today</a><a href="/great-lakes/" data-growth-cta="soo-great-lakes-hub">Open the Great Lakes hub</a></p>
+  </aside>
 
-<p>Ships transiting the Soo fall into a few recognizable categories. Once you have seen one of each, you can tell them apart from a distance.</p>
+  <section class="hs-section">
+    <h2 class="hs-h2" id="st-marys-soo-camera-heading">Live Camera on the St Marys River</h2>
+    <p class="hs-prose soo-prose-gap">A USGS camera on the St Marys River at Sault Ste Marie, updated through the day. It looks at the water rather than the lock chambers, so it shows you ice, weather and river conditions at the Soo, not the vessel in the lock.</p>
+    <div class="field-camera" data-field-camera="st-marys-soo"><p class="camera-out">Loading the camera&hellip;</p></div>
+  </section>
 
-<h3 class="subh">1,000-Footers</h3>
-<p>The thirteen U.S.-flagged 1,000-foot lakers are the largest vessels on the Great Lakes. They run iron ore, coal, and limestone in lake-only service and never leave the system. They are the most photogenic vessels at the Soo. The Paul R. Tregurtha is the longest at 1,013 feet 6 inches. The Edwin H. Gott, the Edgar B. Speer, and the Burns Harbor are also commonly seen at the Poe. Only the Poe Lock can hold them.</p>
+  <div data-in-article-ad-break aria-hidden="true"></div>
 
+  <section class="hs-section">
+    <h2 class="hs-h2">The Locks</h2>
+    <div class="hs-table-wrap soo-prose-gap" tabindex="0" role="region" aria-label="The four Soo Locks">
+      <table class="hs-table">
+        <thead>
+          <tr><th>Lock</th><th>Opened</th><th>Length</th><th>Width</th><th>Depth</th><th>Lift</th><th>Status and vessels</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Poe Lock</td><td>1968</td><td>1,200 ft</td><td>110 ft</td><td>32 ft</td><td>21 ft</td><td>Active. Handles all vessels, including 1,000-footers.</td></tr>
+          <tr><td>MacArthur Lock</td><td>1943</td><td>800 ft</td><td>80 ft</td><td>31 ft</td><td>21 ft</td><td>Active. Handles vessels up to 730 ft; closest to the viewing platform.</td></tr>
+          <tr><td>Davis Lock</td><td>1914</td><td>1,350 ft</td><td>80 ft</td><td>23 ft</td><td>21 ft</td><td>Out of service. To be demolished for the replacement lock.</td></tr>
+          <tr><td>Sabin Lock</td><td>1919</td><td>1,350 ft</td><td>80 ft</td><td>23 ft</td><td>21 ft</td><td>Out of service. Demolished for the replacement lock site.</td></tr>
+        </tbody>
+      </table>
+    </div>
 
-<figure class="fig">
-  <img src="/assets/soo-locks/freighter.jpg" alt="The 1,000-foot freighter Burns Harbor in the Poe Lock at night in winter" width="1024" height="1024" loading="lazy">
-<p class="photo-credit">The Burns Harbor, a 1,000-footer, in the Poe Lock. Photograph by Carmen Paris, public domain, via <a href="https://commons.wikimedia.org/wiki/File:MV_Burns_Harbor,_the_last_vessel_to_traverse_the_Poe_Lock_in_2019-2020_-_200115-A-VC442-0172.jpeg" rel="noopener nofollow">Wikimedia Commons</a>.</p>
-  <figcaption>A thousand-footer in the lower St. Marys River. USACE says nearly all of America's domestic iron ore passes through the Soo Locks; vessels longer than 730 feet depend on the Poe Lock until the replacement chamber opens.</figcaption>
-</figure>
+    <figure class="hs-figure soo-prose-gap">
+      <img src="/assets/soo-locks/lock-chamber.jpg" alt="The MacArthur Lock at the Soo, looking along the chamber wall and gates" width="1024" height="1024" loading="lazy">
+      <p class="photo-credit">The MacArthur Lock. Photograph by Gpwitteveen, <a href="https://creativecommons.org/licenses/by-sa/3.0" rel="noopener nofollow license">CC BY-SA 3.0</a>, via <a href="https://commons.wikimedia.org/wiki/File:Mac_Arthur_Lock.jpg" rel="noopener nofollow">Wikimedia Commons</a>.</p>
+      <figcaption>Looking down into a lock chamber from the observation deck. The 21-foot lift between Lake Superior and the lower St. Marys River is fully visible: the lock walls rise above the deck of the freighter waiting for the upper gates to open.</figcaption>
+    </figure>
 
-<h3 class="subh">Salties</h3>
-<p>Oceangoing vessels that have transited the St. Lawrence Seaway from the Atlantic to reach the upper lakes. Salties are typically 600 to 740 feet long, limited by Seaway lock dimensions. They carry mixed cargoes (steel coils, grain, project cargo). Their hulls show ocean wear and salt staining. They often fly foreign flags. At the Soo they handle through both the MacArthur and Poe.</p>
+    <div class="hs-prose soo-prose-gap">
+      <p>Two locks are currently operating: the Poe Lock and the MacArthur Lock. The Poe is the only lock at the Soo that can handle vessels larger than 730 feet. Every 1,000-foot laker in the U.S. fleet (the Paul R. Tregurtha, Edwin H. Gott, Edgar B. Speer, Burns Harbor, Stewart J. Cort, Indiana Harbor, and a handful of others) is dependent on the Poe to move between Lake Superior and the lower lakes. If the Poe ever goes down for an extended unplanned outage, the result would be a near-total disruption of U.S. steelmaking iron ore supply.</p>
+      <p>That single-point-of-failure problem is the reason for the new lock currently under construction on the site of the decommissioned Davis and Sabin Locks. The replacement, often called the New Poe or simply the New Lock at the Soo, will match the Poe's 1,200-foot length and 110-foot width, providing redundancy for the 1,000-footers. Construction began in 2020. The U.S. Army Corps of Engineers projects an operational date in the mid-2030s.</p>
+    </div>
+  </section>
 
+  <section class="lock-sim" id="soo-lock-sim" aria-labelledby="lock-sim-title" data-no-ads>
+    <div class="lock-sim-head">
+      <h2 id="lock-sim-title">Lock a freighter through the Soo</h2>
+      <p>Pick a ship and a direction, then lock her through. Everything is to scale: the chamber, the hull and the 21-foot drop between Lake Superior and the lower St. Marys River. Watch which lock she needs and how little room a 1,000-footer has.</p>
+    </div>
+    <fieldset class="lock-ships" style="border:0;margin:0">
+      <legend class="hs-visually-hidden">Choose a ship</legend>
+      <label><input type="radio" name="lock-ship" value="tregurtha" checked><b>Paul R. Tregurtha</b><small>1,013.5 ft, 1,000-footer</small></label>
+      <label><input type="radio" name="lock-ship" value="anderson"><b>Arthur M. Anderson</b><small>767 ft laker</small></label>
+      <label><input type="radio" name="lock-ship" value="saltie"><b>Ocean saltie</b><small>740 ft Seaway size</small></label>
+      <label><input type="radio" name="lock-ship" value="fitzgerald"><b>Edmund Fitzgerald</b><small>729 ft, historic</small></label>
+      <label><input type="radio" name="lock-ship" value="mackinaw"><b>USCGC Mackinaw</b><small>240 ft icebreaker</small></label>
+    </fieldset>
+    <p class="lock-live-note" data-lock-live hidden aria-live="polite"></p>
+    <div class="lock-stage" tabindex="0" role="region" aria-label="Lock side view; on narrow screens scroll sideways to see both gates"><svg data-lock-svg viewBox="0 0 1000 300" role="img" aria-label="Side view of a Soo lock chamber with the selected ship"></svg></div>
+    <div class="lock-bar">
+      <button type="button" class="lock-play" data-lock-play aria-pressed="false">Lock her through</button>
+      <div class="lock-dir" role="radiogroup" aria-label="Direction">
+        <label><input type="radio" name="lock-dir" value="down" checked>Downbound, 21 ft down</label>
+        <label><input type="radio" name="lock-dir" value="up">Upbound, 21 ft up</label>
+      </div>
+      <label class="lock-speed">Speed <select name="lock-speed"><option value="1">Normal</option><option value="2">Fast</option><option value="0.5">Slow</option></select></label>
+    </div>
+    <ol class="lock-steps" aria-label="Lockage steps">
+      <li><button type="button" data-lock-step>1 Ease in</button></li>
+      <li><button type="button" data-lock-step>2 Gates close</button></li>
+      <li><button type="button" data-lock-step>3 Water moves</button></li>
+      <li><button type="button" data-lock-step>4 Gates open</button></li>
+      <li><button type="button" data-lock-step>5 Sail out</button></li>
+    </ol>
+    <p class="lock-say" data-lock-say aria-live="polite"></p>
+    <div class="lock-fit">
+      <h3>Will she fit?</h3>
+      <p class="kind" data-lock-kind></p>
+      <svg data-lock-plan viewBox="0 0 1000 200" role="img" aria-label="Plan view of the Poe and MacArthur chambers with the selected hull"></svg>
+      <dl class="lock-facts" data-lock-facts></dl>
+    </div>
+  </section>
 
-<figure class="fig">
-  <img src="/assets/soo-locks/saltie.jpg" alt="Great Lakes freighters waiting their turn above the Soo Locks" width="1024" height="1024" loading="lazy">
-<p class="photo-credit">Freighters waiting their turn above the locks. Photograph by U.S. Army Corps of Engineers Detroit District, public domain, via <a href="https://commons.wikimedia.org/wiki/File:Waiting_their_turn_(7314835000).jpg" rel="noopener nofollow">Wikimedia Commons</a>.</p>
-  <figcaption>An oceangoing saltie at the Soo. Salties are limited to roughly 740 feet by St. Lawrence Seaway lock dimensions and typically show ocean wear and salt staining on the hull. Cargoes are mixed: steel coils, grain, project cargo.</figcaption>
-</figure>
+  <section class="hs-section">
+    <h2 class="hs-h2">Navigation Season: When the Shipping Season Opens and Closes</h2>
+    <div class="hs-stats soo-prose-gap">
+      <div class="hs-stat"><span class="hs-label">Season opens</span><p class="hs-stat__value">March 25</p><span class="hs-meta">USACE target date</span></div>
+      <div class="hs-stat"><span class="hs-label">Season closes</span><p class="hs-stat__value">January 15</p><span class="hs-meta">Annual maintenance lockdown</span></div>
+      <div class="hs-stat"><span class="hs-label">Operating days</span><p class="hs-stat__value">~296 / year</p></div>
+      <div class="hs-stat"><span class="hs-label">Annual activity</span><p class="hs-stat__value">7,000+ lockages</p></div>
+      <div class="hs-stat"><span class="hs-label">Annual tonnage</span><p class="hs-stat__value">~80M tons</p></div>
+      <div class="hs-stat"><span class="hs-label">Domestic iron ore</span><p class="hs-stat__value">Nearly 100%</p></div>
+    </div>
+    <p class="hs-prose soo-prose-gap">The Soo Locks close annually from mid-January through late March for ice conditions and scheduled maintenance. The exact close and reopen dates vary slightly year to year and are set by the U.S. Army Corps of Engineers. During the close period, no vessels transit; American and Canadian icebreakers (the USCGC Mackinaw and CCGS Samuel Risley) work to keep the surrounding lake and channel ice managed for the reopening. The Canadian Sault Ste. Marie Canal, a smaller pleasure-craft lock on the Canadian side, operates only seasonally and serves recreational traffic.</p>
+  </section>
 
-<h3 class="subh">Canadian Lakers</h3>
-<p>Vessels of the Canadian Algoma Central or CSL fleets. Typically 740 feet, slightly older designs, white or gray paint. They run grain from Thunder Bay, salt from Goderich, and iron ore from Quebec ports. They can transit either lock.</p>
+  <section class="hs-section" id="soo-winter-layup-handoff" aria-labelledby="soo-layup-handoff-title">
+    <div class="hs-split hs-split--even">
+      <div>
+        <span class="hs-label">Winter shutdown companion, Jan 15 to Mar 25</span>
+        <h3 class="hs-h3" id="soo-layup-handoff-title">Where do the 1,000-footers go when the Soo Locks close?</h3>
+        <p class="hs-prose">When the Poe Lock shuts on January 15 for ten weeks of winter dewatering and maintenance, the Great Lakes fleet ties up in Superior/Duluth (Fraser Shipyards), Sturgeon Bay (Fincantieri Bay Shipbuilding), Toledo, Milwaukee, Sarnia, and Owen Sound. Explore our sourced Winter Layup Atlas with true-scale dock drawings, ship biographies, and an 8-port shore-viewing field guide.</p>
+        <div class="hs-actions">
+          <a class="hs-btn" href="/great-lakes-freighter-winter-layup/" data-growth-cta="soo-winter-layup-atlas">Explore the Freighter Winter Layup Atlas &#8599;</a>
+          <a class="hs-more" href="/great-lakes-freighter-winter-layup/#layup-port-guide">8-Port Winter Viewing Guide &#8599;</a>
+        </div>
+      </div>
+      <figure class="hs-figure">
+        <img src="/assets/freighter-winter-hero.jpg" alt="Mesabi Miner in winter ice in the Duluth Ship Canal" loading="lazy" decoding="async" width="1200" height="800">
+        <figcaption><em>Mesabi Miner</em> in December ice (Sharon Mollerus, CC BY 2.0).</figcaption>
+      </figure>
+    </div>
+  </section>
 
-<h3 class="subh">U.S. Sub-1,000 Lakers</h3>
-<p>The American Steamship Company, Interlake, and Great Lakes Fleet vessels in the 600 to 730-foot range. These are the original post-Edmund Fitzgerald generation of bulk carriers. Both lock options available.</p>
+  <section class="hs-section">
+    <h2 class="hs-h2">Vessel Categories</h2>
+    <p class="hs-prose soo-prose-gap">Ships transiting the Soo fall into a few recognizable categories. Once you have seen one of each, you can tell them apart from a distance.</p>
 
-<h3 class="subh">Tug-Barge Units (ATBs)</h3>
-<p>A pusher tug locked into a barge notch, operating as an integrated unit. Increasingly common in the U.S. fleet as a more economical alternative to traditional self-unloaders.</p>
+    <div class="hs-prose soo-prose-gap">
+      <h3 class="hs-h3">1,000-Footers</h3>
+      <p>The thirteen U.S.-flagged 1,000-foot lakers are the largest vessels on the Great Lakes. They run iron ore, coal, and limestone in lake-only service and never leave the system. They are the most photogenic vessels at the Soo. The Paul R. Tregurtha is the longest at 1,013 feet 6 inches. The Edwin H. Gott, the Edgar B. Speer, and the Burns Harbor are also commonly seen at the Poe. Only the Poe Lock can hold them.</p>
+      <p class="hs-meta">A thousand-footer in the lower St. Marys River. USACE says nearly all of America's domestic iron ore passes through the Soo Locks; vessels longer than 730 feet depend on the Poe Lock until the replacement chamber opens.</p>
 
-<h3 class="subh">Cruise Ships</h3>
-<p>Lake Superior cruise traffic has grown since 2019. The Ponant Le Champlain, Viking Octantis, Pearl Mist, and other small luxury vessels transit the Soo during the summer cruise season, typically May through October.</p>
+      <h3 class="hs-h3 soo-prose-gap">Salties</h3>
+      <p>Oceangoing vessels that have transited the St. Lawrence Seaway from the Atlantic to reach the upper lakes. Salties are typically 600 to 740 feet long, limited by Seaway lock dimensions. They carry mixed cargoes (steel coils, grain, project cargo). Their hulls show ocean wear and salt staining. They often fly foreign flags. At the Soo they handle through both the MacArthur and Poe.</p>
+    </div>
 
-<h2 class="sh">Visiting the Soo Locks</h2>
+    <figure class="hs-figure soo-prose-gap">
+      <img src="/assets/soo-locks/saltie.jpg" alt="Great Lakes freighters waiting their turn above the Soo Locks" width="1024" height="1024" loading="lazy">
+      <p class="photo-credit">Freighters waiting their turn above the locks. Photograph by U.S. Army Corps of Engineers Detroit District, public domain, via <a href="https://commons.wikimedia.org/wiki/File:Waiting_their_turn_(7314835000).jpg" rel="noopener nofollow">Wikimedia Commons</a>.</p>
+      <figcaption>An oceangoing saltie at the Soo. Salties are limited to roughly 740 feet by St. Lawrence Seaway lock dimensions and typically show ocean wear and salt staining on the hull. Cargoes are mixed: steel coils, grain, project cargo.</figcaption>
+    </figure>
 
-<p>The Soo Locks Visitor Center is on Portage Avenue in downtown Sault Ste. Marie, Michigan, immediately adjacent to the MacArthur Lock. The viewing platform sits about 25 feet above the lock chamber and provides an excellent vantage for watching vessels enter, lock through, and depart. Admission is free.</p>
+    <div class="hs-prose soo-prose-gap">
+      <h3 class="hs-h3">Canadian Lakers</h3>
+      <p>Vessels of the Canadian Algoma Central or CSL fleets. Typically 740 feet, slightly older designs, white or gray paint. They run grain from Thunder Bay, salt from Goderich, and iron ore from Quebec ports. They can transit either lock.</p>
 
+      <h3 class="hs-h3">U.S. Sub-1,000 Lakers</h3>
+      <p>The American Steamship Company, Interlake, and Great Lakes Fleet vessels in the 600 to 730-foot range. These are the original post-Edmund Fitzgerald generation of bulk carriers. Both lock options available.</p>
 
-<figure class="fig">
-  <img src="/assets/soo-locks/observation-deck.jpg" alt="The Soo Locks administration building beside the MacArthur Lock at Sault Ste. Marie" width="1536" height="1024" loading="lazy">
-<p class="photo-credit">The administration building beside the MacArthur Lock. Photograph by Acroterion, <a href="https://creativecommons.org/licenses/by-sa/4.0" rel="noopener nofollow license">CC BY-SA 4.0</a>, via <a href="https://commons.wikimedia.org/wiki/File:Soo_Locks_administration_building_MI1.jpg" rel="noopener nofollow">Wikimedia Commons</a>.</p>
-  <figcaption>The Visitor Center observation platform overlooking the MacArthur Lock. The deck sits about 25 feet above the chamber. Check current Canal Park hours before visiting; the skyline of Sault Ste. Marie, Ontario sits directly across the river.</figcaption>
-</figure>
+      <h3 class="hs-h3">Tug-Barge Units (ATBs)</h3>
+      <p>A pusher tug locked into a barge notch, operating as an integrated unit. Increasingly common in the U.S. fleet as a more economical alternative to traditional self-unloaders.</p>
 
-<h3 class="subh">Hours</h3>
-<p>The indoor Visitor Center is open May 1 through October 31. USACE lists Canal Park hours of 9 a.m. to 10 p.m. in June, July, and August; 9 a.m. to 9 p.m. in May, September, and October; and 9 a.m. to 6 p.m. from November through April. Hours can change for security, construction, and special events, so confirm the <a href="https://www.lrd.usace.army.mil/Submit-ArticleCS/Recreation/Article/3833525/soo-locks-visitor-center/" target="_blank" rel="noopener">official visitor page</a> before making a long drive.</p>
+      <h3 class="hs-h3">Cruise Ships</h3>
+      <p>Lake Superior cruise traffic has grown since 2019. The Ponant Le Champlain, Viking Octantis, Pearl Mist, and other small luxury vessels transit the Soo during the summer cruise season, typically May through October.</p>
+    </div>
+  </section>
 
-<h3 class="subh">Timing Your Visit</h3>
-<p>Check the BoatNerd passage list and live map above, then call the official boat-schedule hotline at <a href="tel:+19062021333">906-202-1333</a> while the Visitor Center is open. Rangers post estimated boat times inside the center, but every transit remains subject to change. Arrive early and allow at least 90 minutes if seeing a specific ship matters.</p>
+  <section class="hs-section">
+    <h2 class="hs-h2">Visiting the Soo Locks</h2>
+    <p class="hs-prose soo-prose-gap">The Soo Locks Visitor Center is on Portage Avenue in downtown Sault Ste. Marie, Michigan, immediately adjacent to the MacArthur Lock. The viewing platform sits about 25 feet above the lock chamber and provides an excellent vantage for watching vessels enter, lock through, and depart. Admission is free.</p>
 
-<h3 class="subh">Best Months</h3>
-<p>Peak vessel traffic runs from late spring through late fall. July and August offer the most consistent weather and the most daylight, but September and October bring fall color along the St. Marys River and slightly less crowding. The shoulder season at season open (late March / early April) and close (early January) offers spectacular ice-vessel photography but unpredictable weather.</p>
+    <figure class="hs-figure soo-prose-gap">
+      <img src="/assets/soo-locks/observation-deck.jpg" alt="The Soo Locks administration building beside the MacArthur Lock at Sault Ste. Marie" width="1536" height="1024" loading="lazy">
+      <p class="photo-credit">The administration building beside the MacArthur Lock. Photograph by Acroterion, <a href="https://creativecommons.org/licenses/by-sa/4.0" rel="noopener nofollow license">CC BY-SA 4.0</a>, via <a href="https://commons.wikimedia.org/wiki/File:Soo_Locks_administration_building_MI1.jpg" rel="noopener nofollow">Wikimedia Commons</a>.</p>
+      <figcaption>The Visitor Center observation platform overlooking the MacArthur Lock. The deck sits about 25 feet above the chamber. Check current Canal Park hours before visiting; the skyline of Sault Ste. Marie, Ontario sits directly across the river.</figcaption>
+    </figure>
 
-<h3 class="subh">From the Canadian Side</h3>
-<p>The Canadian Sault Ste. Marie also offers vessel viewing at Roberta Bondar Park and the Bondar Pavilion. The viewing angle is different (closer to the ship channel) and there are typically fewer visitors. The two Saults are connected by the International Bridge. Before crossing, check the <a href="/sault-ste-marie-border-wait-time/">live Sault Ste. Marie border wait, bridge camera, warnings, and toll</a>. <a href="/lake-superior-circle-tour/#stop-13">The Sault Ste. Marie Michigan stop card on the Circle Tour guide</a> and <a href="/lake-superior-circle-tour/#stop-14">the Sault Ste. Marie Ontario stop card</a> both have additional visitor notes.</p>
+    <div class="hs-prose soo-prose-gap">
+      <h3 class="hs-h3">Hours</h3>
+      <p>The indoor Visitor Center is open May 1 through October 31. USACE lists Canal Park hours of 9 a.m. to 10 p.m. in June, July, and August; 9 a.m. to 9 p.m. in May, September, and October; and 9 a.m. to 6 p.m. from November through April. Hours can change for security, construction, and special events, so confirm the <a href="https://www.lrd.usace.army.mil/Submit-ArticleCS/Recreation/Article/3833525/soo-locks-visitor-center/" target="_blank" rel="noopener">official visitor page</a> before making a long drive.</p>
 
-<section class="affiliate-shop" data-affiliate-module="soo-locks-visitor-gear" data-affiliate-context="soo-locks" aria-labelledby="soo-locks-visitor-gear-title">
-  <p class="affiliate-shop__kicker">Optional visitor gear</p>
-  <h2 id="soo-locks-visitor-gear-title">Useful gear for watching ships at the Soo</h2>
-  <p class="affiliate-shop__intro">These categories fit a real visit to the observation deck: seeing vessel details across the chamber, steadying a phone, handling fast-changing river weather, and keeping a phone charged while you wait.</p>
-  <p class="affiliate-shop__disclosure" data-affiliate-view-marker><strong>Paid links:</strong> As an Amazon Associate I earn from qualifying purchases.</p>
-  <div class="affiliate-shop__grid">
-    <article class="affiliate-item">
-      <h3>10×42 waterproof binoculars</h3>
-      <p>Bring ship names, deck details, and traffic on the far side of the river into clearer view.</p>
-      <a href="https://www.amazon.com/s?k=10x42+waterproof+binoculars&amp;tag=websitetools06-20" target="_blank" rel="sponsored nofollow noopener" data-affiliate-context="soo-locks" data-affiliate-item="waterproof-binoculars" aria-label="See waterproof binocular options on Amazon, paid link, opens in a new tab">See current options on Amazon <span aria-hidden="true">↗</span></a>
-    </article>
-    <article class="affiliate-item">
-      <h3>Phone tripod or monopod</h3>
-      <p>Helps steady vessel photos and video without requiring a full photography kit.</p>
-      <a href="https://www.amazon.com/s?k=phone+tripod+monopod+travel&amp;tag=websitetools06-20" target="_blank" rel="sponsored nofollow noopener" data-affiliate-context="soo-locks" data-affiliate-item="phone-tripod" aria-label="See phone tripod and monopod options on Amazon, paid link, opens in a new tab">See current options on Amazon <span aria-hidden="true">↗</span></a>
-    </article>
-    <article class="affiliate-item">
-      <h3>Packable rain shell</h3>
-      <p>Adds lightweight protection when wind and rain change quickly along the St. Marys River.</p>
-      <a href="https://www.amazon.com/s?k=packable+rain+shell+adult&amp;tag=websitetools06-20" target="_blank" rel="sponsored nofollow noopener" data-affiliate-context="soo-locks" data-affiliate-item="rain-shell" aria-label="See packable rain shell options on Amazon, paid link, opens in a new tab">See current options on Amazon <span aria-hidden="true">↗</span></a>
-    </article>
-    <article class="affiliate-item">
-      <h3>High-capacity power bank</h3>
-      <p>Provides backup power for the live map, phone camera, and calls during a long vessel wait.</p>
-      <a href="https://www.amazon.com/s?k=high+capacity+portable+power+bank&amp;tag=websitetools06-20" target="_blank" rel="sponsored nofollow noopener" data-affiliate-context="soo-locks" data-affiliate-item="power-bank" aria-label="See portable power bank options on Amazon, paid link, opens in a new tab">See current options on Amazon <span aria-hidden="true">↗</span></a>
-    </article>
+      <h3 class="hs-h3">Timing Your Visit</h3>
+      <p>Check the BoatNerd passage list and live map above, then call the official boat-schedule hotline at <a href="tel:+19062021333">906-202-1333</a> while the Visitor Center is open. Rangers post estimated boat times inside the center, but every transit remains subject to change. Arrive early and allow at least 90 minutes if seeing a specific ship matters.</p>
+
+      <h3 class="hs-h3">Best Months</h3>
+      <p>Peak vessel traffic runs from late spring through late fall. July and August offer the most consistent weather and the most daylight, but September and October bring fall color along the St. Marys River and slightly less crowding. The shoulder season at season open (late March / early April) and close (early January) offers spectacular ice-vessel photography but unpredictable weather.</p>
+
+      <h3 class="hs-h3">From the Canadian Side</h3>
+      <p>The Canadian Sault Ste. Marie also offers vessel viewing at Roberta Bondar Park and the Bondar Pavilion. The viewing angle is different (closer to the ship channel) and there are typically fewer visitors. The two Saults are connected by the International Bridge. Before crossing, check the <a href="/sault-ste-marie-border-wait-time/">live Sault Ste. Marie border wait, bridge camera, warnings, and toll</a>. <a href="/lake-superior-circle-tour/#stop-13">The Sault Ste. Marie Michigan stop card on the Circle Tour guide</a> and <a href="/lake-superior-circle-tour/#stop-14">the Sault Ste. Marie Ontario stop card</a> both have additional visitor notes.</p>
+    </div>
+  </section>
+
+  <section class="affiliate-shop" data-affiliate-module="soo-locks-visitor-gear" data-affiliate-context="soo-locks" aria-labelledby="soo-locks-visitor-gear-title">
+    <p class="affiliate-shop__kicker">Optional visitor gear</p>
+    <h2 id="soo-locks-visitor-gear-title">Useful gear for watching ships at the Soo</h2>
+    <p class="affiliate-shop__intro">These categories fit a real visit to the observation deck: seeing vessel details across the chamber, steadying a phone, handling fast-changing river weather, and keeping a phone charged while you wait.</p>
+    <p class="affiliate-shop__disclosure" data-affiliate-view-marker><strong>Paid links:</strong> As an Amazon Associate I earn from qualifying purchases.</p>
+    <div class="affiliate-shop__grid">
+      <article class="affiliate-item">
+        <h3>10&times;42 waterproof binoculars</h3>
+        <p>Bring ship names, deck details, and traffic on the far side of the river into clearer view.</p>
+        <a href="https://www.amazon.com/s?k=10x42+waterproof+binoculars&amp;tag=websitetools06-20" target="_blank" rel="sponsored nofollow noopener" data-affiliate-context="soo-locks" data-affiliate-item="waterproof-binoculars" aria-label="See waterproof binocular options on Amazon, paid link, opens in a new tab">See current options on Amazon <span aria-hidden="true">&#8599;</span></a>
+      </article>
+      <article class="affiliate-item">
+        <h3>Phone tripod or monopod</h3>
+        <p>Helps steady vessel photos and video without requiring a full photography kit.</p>
+        <a href="https://www.amazon.com/s?k=phone+tripod+monopod+travel&amp;tag=websitetools06-20" target="_blank" rel="sponsored nofollow noopener" data-affiliate-context="soo-locks" data-affiliate-item="phone-tripod" aria-label="See phone tripod and monopod options on Amazon, paid link, opens in a new tab">See current options on Amazon <span aria-hidden="true">&#8599;</span></a>
+      </article>
+      <article class="affiliate-item">
+        <h3>Packable rain shell</h3>
+        <p>Adds lightweight protection when wind and rain change quickly along the St. Marys River.</p>
+        <a href="https://www.amazon.com/s?k=packable+rain+shell+adult&amp;tag=websitetools06-20" target="_blank" rel="sponsored nofollow noopener" data-affiliate-context="soo-locks" data-affiliate-item="rain-shell" aria-label="See packable rain shell options on Amazon, paid link, opens in a new tab">See current options on Amazon <span aria-hidden="true">&#8599;</span></a>
+      </article>
+      <article class="affiliate-item">
+        <h3>High-capacity power bank</h3>
+        <p>Provides backup power for the live map, phone camera, and calls during a long vessel wait.</p>
+        <a href="https://www.amazon.com/s?k=high+capacity+portable+power+bank&amp;tag=websitetools06-20" target="_blank" rel="sponsored nofollow noopener" data-affiliate-context="soo-locks" data-affiliate-item="power-bank" aria-label="See portable power bank options on Amazon, paid link, opens in a new tab">See current options on Amazon <span aria-hidden="true">&#8599;</span></a>
+      </article>
+    </div>
+  </section>
+
+  <section class="hs-section">
+    <h2 class="hs-h2">External Resources</h2>
+    <div class="hs-rows">
+      <a class="hs-row" href="https://www.lrd.usace.army.mil/Submit-ArticleCS/Recreation/Article/3833525/soo-locks-visitor-center/" target="_blank" rel="noopener"><span class="hs-row__title">USACE Soo Locks Visitor Center</span><span>Official visitor hours, boat-schedule hotline, admission, parking, and access information</span><span class="hs-row__action">Open &#8599;</span></a>
+      <a class="hs-row" href="https://ais.boatnerd.com/" target="_blank" rel="noopener"><span class="hs-row__title">BoatNerd AIS Map</span><span>Great Lakes-focused live vessel map and Soo Locks passage information</span><span class="hs-row__action">Open &#8599;</span></a>
+      <a class="hs-row" href="https://www.marinetraffic.com" target="_blank" rel="noopener"><span class="hs-row__title">MarineTraffic.com</span><span>Worldwide live AIS map; click any vessel for detail</span><span class="hs-row__action">Open &#8599;</span></a>
+      <a class="hs-row" href="https://www.boatnerd.com" target="_blank" rel="noopener"><span class="hs-row__title">BoatNerd.com</span><span>Community-maintained Great Lakes vessel database and passage reports</span><span class="hs-row__action">Open &#8599;</span></a>
+      <a class="hs-row" href="https://gazette.chrisizworski.com" target="_blank" rel="noopener"><span class="hs-row__title">Great Lakes Gazette</span><span>Daily maritime brief published from Bay City, Michigan</span><span class="hs-row__action">Open &#8599;</span></a>
+      <a class="hs-row" href="tel:+19062021333"><span class="hs-row__title">USACE Boat Schedule Hotline: 906-202-1333</span><span>Official estimated boat information while the Visitor Center is open</span><span class="hs-row__action">Call</span></a>
+    </div>
+  </section>
+
+  <section class="hs-section">
+    <h2 class="hs-h2">Common Questions</h2>
+    <div class="soo-faq">
+      <div class="soo-faq-item">
+        <h3>How do I find today's Soo Locks ship schedule?</h3>
+        <p>Use the BoatNerd Soo passage list for named vessels, confirm movement on the live AIS map, and call the official USACE boat-schedule hotline at 906-202-1333 while the Visitor Center is open. Treat every time as an estimate.</p>
+      </div>
+      <div class="soo-faq-item">
+        <h3>Can you watch a 1,000-footer go through the locks?</h3>
+        <p>Yes. The Poe Lock handles all 1,000-foot vessels, and the Visitor Center viewing platform is immediately adjacent. The best time is during the morning or afternoon traffic peaks. Check the daily vessel schedule or the AIS map above to time your arrival.</p>
+      </div>
+      <div class="soo-faq-item">
+        <h3>Is there a fee to use the locks?</h3>
+        <p>No. The Soo Locks are operated by the U.S. Army Corps of Engineers and are toll-free. Commercial vessels do not pay a transit fee, unlike the Panama Canal or Suez Canal. The locks are funded as part of federal navigation infrastructure.</p>
+      </div>
+      <div class="soo-faq-item">
+        <h3>When does the new lock open?</h3>
+        <p>The new replacement lock (which will match the Poe in size) is under construction on the site of the decommissioned Davis and Sabin Locks. USACE projects an operational date in the mid-2030s. Construction began in 2020.</p>
+      </div>
+      <div class="soo-faq-item">
+        <h3>Why does the lock close from January to March?</h3>
+        <p>Ice. The St. Marys River and the eastern end of Lake Superior freeze over during the winter, and operating the locks through pack ice damages the gates and structures. The shutdown is also used for major scheduled maintenance, dewatering inspections, and repairs that cannot be done while vessels are transiting.</p>
+      </div>
+      <div class="soo-faq-item">
+        <h3>What is the most-transited vessel at the Soo?</h3>
+        <p>The 1,013-foot Paul R. Tregurtha makes the most transits annually, running iron ore, coal, and limestone year-round during the navigation season. The Edwin H. Gott and Edgar B. Speer also rank among the highest-frequency transits.</p>
+      </div>
+      <div class="soo-faq-item">
+        <h3>Can pleasure craft use the locks?</h3>
+        <p>Yes. Pleasure craft use the smaller Canadian Sault Ste. Marie Canal lock on the Canadian side (not operated by USACE). The U.S. locks handle commercial vessels and occasional government and special-use traffic; pleasure craft are not typically routed through the Poe or MacArthur.</p>
+      </div>
+      <div class="soo-faq-item">
+        <h3>How can I get notified when specific ships are transiting?</h3>
+        <p>The Great Lakes Gazette daily brief mentions notable vessel movements at the Soo. MarineTraffic offers paid vessel tracking with email alerts. The Boatnerd "Calumet River Reporter" and similar AIS-driven Discord and Twitter feeds also push notifications for specific ship arrivals.</p>
+      </div>
+      <div class="soo-faq-item">
+        <h3>When is the best time to visit the Soo Locks in fall?</h3>
+        <p>Late September into early October. The navigation season is still running at full pace, the Visitor Center platform is far quieter than in July and August, and fall color in the eastern Upper Peninsula is typically at or near peak in that stretch. Visitor Center hours are seasonal and shorten in the fall, so confirm them before making the drive.</p>
+      </div>
+      <div class="soo-faq-item">
+        <h3>How many locks are there at the Soo?</h3>
+        <p>Four were built, and two run today. The Poe Lock, completed in 1968 at 1,200 feet by 110 feet with 32 feet of depth, is the only chamber that can take a 1,000-foot laker, which is why a Poe outage would strand a large share of the American Great Lakes fleet. The MacArthur Lock, completed in 1943 at 800 by 80 with 31 feet of depth, handles vessels up to about 730 feet. The Davis and Sabin locks, dating from 1914 and 1919, are both 1,350 feet long but only 23 feet deep, too shallow for a modern laker. They have been out of service for years and are being cleared to make room for a new lock on that site, which will give the system a second chamber capable of handling the largest vessels.</p>
+      </div>
+      <div class="soo-faq-item">
+        <h3>How long are the Sault Ste. Marie locks?</h3>
+        <p>The two working chambers are different sizes. The Poe Lock is 1,200 feet long and 110 feet wide with 32 feet of depth over the sill. The MacArthur Lock is 800 by 80 with 31 feet of depth. Both raise and lower vessels through the same 21 feet, because that is the difference in surface level between Lake Superior and Lake Huron, and the whole reason the locks exist. Without them the St. Marys River drops that 21 feet through a set of rapids no freighter could pass. A lockage raises or lowers the chamber by gravity alone, with no pumps: water flows in or out until it matches the far-side level. The complete vessel passage takes longer because it must enter, be secured, wait for the gates and valves, and then exit; timing varies with vessel size, traffic, weather, and ice. The out-of-service Davis and Sabin chambers are longer at 1,350 feet but far shallower, at 23 feet.</p>
+      </div>
+      <div class="soo-faq-item">
+        <h3>Who owns and operates the Soo Locks?</h3>
+        <p>The United States Army Corps of Engineers, Detroit District, owns and operates them. They are federal navigation infrastructure rather than a state park or a private terminal, and that has three consequences worth knowing. Passage is free to vessels, because the locks are treated as a public waterway in the same way a federal channel is. The authoritative status, schedule and closure notices come from the Corps rather than from any shipping company or port authority. And the visitor facilities on the American side, including the observation platform overlooking the MacArthur chamber, are operated by the Corps and open to the public without charge during the navigation season. The Canadian lock on the far side of the river is a separate, much smaller facility operated by Parks Canada and used mainly by recreational boats.</p>
+      </div>
+      <div class="soo-faq-item">
+        <h3>Are the Soo Locks open right now?</h3>
+        <p>During the navigation season, yes, around the clock and in every weather. The season runs from about March 25 to January 15, which is roughly 296 operating days, and the locks close for the remaining ten weeks so the Corps can dewater the chambers and carry out maintenance that cannot be done with water in them. Nothing transits during that winter closure, so a January or February search for ship traffic will find none. Across a normal season the locks handle more than 7,000 lockages and about 80 million tons of cargo, most of it iron ore moving down from Lake Superior. Exact opening and closing dates shift a little each year with ice conditions, and the Corps publishes them ahead of the season. Individual chambers also close for shorter periods within the season for scheduled repairs.</p>
+      </div>
+      <div class="soo-faq-item">
+        <h3>Is there a Soo Locks webcam?</h3>
+        <p>Yes. The camera on this page looks at the St Marys River at Sault Ste. Marie and updates through the day. The Corps also runs its own view of the lock chambers, linked in the resources below, and the International Bridge camera on the border crossing page gives a second angle on the river.</p>
+      </div>
+    </div>
+  </section>
+
+  <div class="hs-section hs-prose" data-duluth-network-link>
+    <h3 class="hs-h3">Watching ships on Lake Superior?</h3>
+    <p>For the western end of the lake, the <a href="/duluth-canal-park/" data-track-tool="duluth-canal-park" data-placement="soo-related">Duluth ship schedule and Canal Park live cams</a> combine fresh AIS, a supported Aerial Lift Bridge passage window, cameras and in-person viewing spots.</p>
   </div>
-</section>
 
-<h2 class="sh">External Resources</h2>
+  <section class="hs-section">
+    <h2 class="hs-h2">Related Pages on This Site</h2>
+    <div class="hs-rows">
+      <a class="hs-row" href="/great-lakes-freighter-winter-layup/" data-track-tool="great-lakes-freighter-winter-layup" data-placement="soo-locks-related"><span class="hs-row__title">Great Lakes Freighter Winter Layup Atlas &amp; 8-Port Viewing Guide</span><span>Where the 1,000-footers spend January through March when the Soo Locks close: Superior, Sturgeon Bay, Toledo, Milwaukee, Sarnia, and Owen Sound.</span><span class="hs-row__action">Open</span></a>
+      <a class="hs-row" href="/fall-color-northern-lights-michigan/"><span class="hs-row__title">Fall Color and Northern Lights, the Equinox Double Feature</span><span>The two-week window in late September when Upper Peninsula color and peak aurora season overlap.</span><span class="hs-row__action">Open</span></a>
+      <a class="hs-row" href="/fall-color/"><span class="hs-row__title">Michigan Fall Color Live Map</span><span>Where the canopy stands right now from live satellite readings, with a six-day regional forecast.</span><span class="hs-row__action">Open</span></a>
+      <a class="hs-row" href="/lake-superior-circle-tour/#stop-13"><span class="hs-row__title">Sault Ste. Marie Stop Card</span><span>The Sault as a stop on the Lake Superior Circle Tour, with visitor notes and timing recommendations.</span><span class="hs-row__action">Open</span></a>
+      <a class="hs-row" href="/lake-superior-circle-tour/#stop-31"><span class="hs-row__title">Whitefish Point</span><span>The next major stop east of the Soo, with the Great Lakes Shipwreck Museum and Edmund Fitzgerald bell.</span><span class="hs-row__action">Open</span></a>
+      <a class="hs-row" href="/edmund-fitzgerald/"><span class="hs-row__title">SS Edmund Fitzgerald</span><span>The 1975 loss in Whitefish Bay, the ship that was running for these locks the night she went down.</span><span class="hs-row__action">Open</span></a>
+      <a class="hs-row" href="/great-lakes-freighter-tracking/"><span class="hs-row__title">Great Lakes Freighter Tracking Guide</span><span>How to read AIS data, identify vessel categories, and follow specific ships across the lake system.</span><span class="hs-row__action">Open</span></a>
+      <a class="hs-row" href="/welland-canal/" data-track-tool="welland-canal" data-placement="soo-locks-related"><span class="hs-row__title">Welland Canal Ship Tracker</span><span>Compare the eight Seaway locks between Lake Ontario and Lake Erie; check recent ships and official lock order of turn.</span><span class="hs-row__action">Open</span></a>
+      <a class="hs-row" href="/duluth-canal-park/" data-track-tool="duluth-canal-park" data-placement="soo-locks-related"><span class="hs-row__title">Duluth Canal Park Ship Schedule &amp; Live Cameras</span><span>Check fresh Canal Park watch windows, the published later-arrival forecast, and the lift-bridge camera on western Lake Superior.</span><span class="hs-row__action">Open</span></a>
+      <a class="hs-row" href="/mackinac-bridge-live/"><span class="hs-row__title">Mackinac Bridge Conditions Live</span><span>Official bridge status, cameras, approach weather, and RV or trailer restrictions for the Straits.</span><span class="hs-row__action">Open</span></a>
+      <a class="hs-row" href="/great-lakes-maritime-history/"><span class="hs-row__title">Great Lakes Maritime History</span><span>Two centuries of commercial navigation, the fleet, the ports, and the canal systems that built the industrial Midwest.</span><span class="hs-row__action">Open</span></a>
+      <a class="hs-row" href="/great-lakes-gazette/"><span class="hs-row__title">Great Lakes Gazette</span><span>Daily maritime brief tracking vessel movements and port activity across all five Great Lakes.</span><span class="hs-row__action">Open</span></a>
+    </div>
+  </section>
 
-<ul class="ext-list">
-  <li><a href="https://www.lrd.usace.army.mil/Submit-ArticleCS/Recreation/Article/3833525/soo-locks-visitor-center/" target="_blank" rel="noopener">USACE Soo Locks Visitor Center</a><span class="desc">Official visitor hours, boat-schedule hotline, admission, parking, and access information</span></li>
-  <li><a href="https://ais.boatnerd.com/" target="_blank" rel="noopener">BoatNerd AIS Map</a><span class="desc">Great Lakes-focused live vessel map and Soo Locks passage information</span></li>
-  <li><a href="https://www.marinetraffic.com" target="_blank" rel="noopener">MarineTraffic.com</a><span class="desc">Worldwide live AIS map; click any vessel for detail</span></li>
-  <li><a href="https://www.boatnerd.com" target="_blank" rel="noopener">BoatNerd.com</a><span class="desc">Community-maintained Great Lakes vessel database and passage reports</span></li>
-  <li><a href="https://gazette.chrisizworski.com" target="_blank" rel="noopener">Great Lakes Gazette</a><span class="desc">Daily maritime brief published from Bay City, Michigan</span></li>
-  <li><a href="tel:+19062021333">USACE Boat Schedule Hotline: 906-202-1333</a><span class="desc">Official estimated boat information while the Visitor Center is open</span></li>
-</ul>
+  <section class="hs-section" aria-labelledby="soo-visit-companions">
+    <h2 class="hs-h2" id="soo-visit-companions">Plan a visit around actual vessel activity</h2>
+    <div class="hs-prose soo-prose-gap">
+      <p><a href="/soo-locks/plan-your-visit/">Plan your Soo Locks visit</a> with the official Visitor Center season, parking and realistic 45-, 90- and 180-minute itineraries. Or compare <a href="/great-lakes-ship-watching-spots/">Great Lakes freighter-watching viewpoints</a> for a broader shore trip.</p>
+      <p>Driving north from Lower Michigan via I-75? <a href="/mackinac-bridge-tolls/">Estimate the Mackinac Bridge toll for your vehicle and return trip</a> before heading to Sault Ste. Marie.</p>
+    </div>
+  </section>
 
-<h2 class="sh">Common Questions</h2>
+  <section class="hs-fine" aria-label="How this tool was built">
+    <p><a href="https://izworskic.github.io/projects/#soo-locks-method">See how channel distance becomes an arrival window</a>, with a worked example and public code. Built by <a href="https://chrisizworski.com/chris-izworski/">Chris Izworski</a>.</p>
+    <p>Planning windows come from each ship's reported position, speed and distance up the river. They are not a lock schedule: ships can slow or stop. Check the live map before you leave. Not for navigation.</p>
+  </section>
+</main>
 
-<p class="faq-q">How do I find today's Soo Locks ship schedule?</p>
-<p>Use the BoatNerd Soo passage list for named vessels, confirm movement on the live AIS map, and call the official USACE boat-schedule hotline at 906-202-1333 while the Visitor Center is open. Treat every time as an estimate.</p>
+<footer class="hs-footer">
+  <div class="hs-footer__inner">
+    <span class="hs-footer__brand"><img src="/assets/garden-tools/freighter-view-farms-seal.webp" alt="" width="28" height="28">&copy; 2026 Chris Izworski, Bay City, Michigan</span>
+    <nav class="hs-footer__links" aria-label="Footer">
+      <a href="/tools/">All tools</a>
+      <a href="/chris-izworski/">About</a>
+      <a href="/press/">Press</a>
+      <a href="/citations/">Sources</a>
+    </nav>
+  </div>
+</footer>
 
-<p class="faq-q">Can you watch a 1,000-footer go through the locks?</p>
-<p>Yes. The Poe Lock handles all 1,000-foot vessels, and the Visitor Center viewing platform is immediately adjacent. The best time is during the morning or afternoon traffic peaks. Check the daily vessel schedule or the AIS map above to time your arrival.</p>
-
-<p class="faq-q">Is there a fee to use the locks?</p>
-<p>No. The Soo Locks are operated by the U.S. Army Corps of Engineers and are toll-free. Commercial vessels do not pay a transit fee, unlike the Panama Canal or Suez Canal. The locks are funded as part of federal navigation infrastructure.</p>
-
-<p class="faq-q">When does the new lock open?</p>
-<p>The new replacement lock (which will match the Poe in size) is under construction on the site of the decommissioned Davis and Sabin Locks. USACE projects an operational date in the mid-2030s. Construction began in 2020.</p>
-
-<p class="faq-q">Why does the lock close from January to March?</p>
-<p>Ice. The St. Marys River and the eastern end of Lake Superior freeze over during the winter, and operating the locks through pack ice damages the gates and structures. The shutdown is also used for major scheduled maintenance, dewatering inspections, and repairs that cannot be done while vessels are transiting.</p>
-
-<p class="faq-q">What is the most-transited vessel at the Soo?</p>
-<p>The 1,013-foot Paul R. Tregurtha makes the most transits annually, running iron ore, coal, and limestone year-round during the navigation season. The Edwin H. Gott and Edgar B. Speer also rank among the highest-frequency transits.</p>
-
-<p class="faq-q">Can pleasure craft use the locks?</p>
-<p>Yes. Pleasure craft use the smaller Canadian Sault Ste. Marie Canal lock on the Canadian side (not operated by USACE). The U.S. locks handle commercial vessels and occasional government and special-use traffic; pleasure craft are not typically routed through the Poe or MacArthur.</p>
-
-<p class="faq-q">How can I get notified when specific ships are transiting?</p>
-<p>The Great Lakes Gazette daily brief mentions notable vessel movements at the Soo. MarineTraffic offers paid vessel tracking with email alerts. The Boatnerd "Calumet River Reporter" and similar AIS-driven Discord and Twitter feeds also push notifications for specific ship arrivals.</p>
-
-<p class="faq-q">When is the best time to visit the Soo Locks in fall?</p>
-<p>Late September into early October. The navigation season is still running at full pace, the Visitor Center platform is far quieter than in July and August, and fall color in the eastern Upper Peninsula is typically at or near peak in that stretch. Visitor Center hours are seasonal and shorten in the fall, so confirm them before making the drive.</p>
-
-<h3>How many locks are there at the Soo?</h3><p>Four were built, and two run today. The Poe Lock, completed in 1968 at 1,200 feet by 110 feet with 32 feet of depth, is the only chamber that can take a 1,000-foot laker, which is why a Poe outage would strand a large share of the American Great Lakes fleet. The MacArthur Lock, completed in 1943 at 800 by 80 with 31 feet of depth, handles vessels up to about 730 feet. The Davis and Sabin locks, dating from 1914 and 1919, are both 1,350 feet long but only 23 feet deep, too shallow for a modern laker. They have been out of service for years and are being cleared to make room for a new lock on that site, which will give the system a second chamber capable of handling the largest vessels.</p><h3>How long are the Sault Ste. Marie locks?</h3><p>The two working chambers are different sizes. The Poe Lock is 1,200 feet long and 110 feet wide with 32 feet of depth over the sill. The MacArthur Lock is 800 by 80 with 31 feet of depth. Both raise and lower vessels through the same 21 feet, because that is the difference in surface level between Lake Superior and Lake Huron, and the whole reason the locks exist. Without them the St. Marys River drops that 21 feet through a set of rapids no freighter could pass. A lockage raises or lowers the chamber by gravity alone, with no pumps: water flows in or out until it matches the far-side level. The complete vessel passage takes longer because it must enter, be secured, wait for the gates and valves, and then exit; timing varies with vessel size, traffic, weather, and ice. The out-of-service Davis and Sabin chambers are longer at 1,350 feet but far shallower, at 23 feet.</p><h3>Who owns and operates the Soo Locks?</h3><p>The United States Army Corps of Engineers, Detroit District, owns and operates them. They are federal navigation infrastructure rather than a state park or a private terminal, and that has three consequences worth knowing. Passage is free to vessels, because the locks are treated as a public waterway in the same way a federal channel is. The authoritative status, schedule and closure notices come from the Corps rather than from any shipping company or port authority. And the visitor facilities on the American side, including the observation platform overlooking the MacArthur chamber, are operated by the Corps and open to the public without charge during the navigation season. The Canadian lock on the far side of the river is a separate, much smaller facility operated by Parks Canada and used mainly by recreational boats.</p><h3>Are the Soo Locks open right now?</h3><p>During the navigation season, yes, around the clock and in every weather. The season runs from about March 25 to January 15, which is roughly 296 operating days, and the locks close for the remaining ten weeks so the Corps can dewater the chambers and carry out maintenance that cannot be done with water in them. Nothing transits during that winter closure, so a January or February search for ship traffic will find none. Across a normal season the locks handle more than 7,000 lockages and about 80 million tons of cargo, most of it iron ore moving down from Lake Superior. Exact opening and closing dates shift a little each year with ice conditions, and the Corps publishes them ahead of the season. Individual chambers also close for shorter periods within the season for scheduled repairs.</p><h3>Is there a Soo Locks webcam?</h3><p>Yes. The camera on this page looks at the St Marys River at Sault Ste. Marie and updates through the day. The Corps also runs its own view of the lock chambers, linked in the resources below, and the International Bridge camera on the border crossing page gives a second angle on the river.</p><h2 class="sh">Related Pages on This Site</h2>
-<div class="related">
-  <a href="/great-lakes-freighter-winter-layup/" data-track-tool="great-lakes-freighter-winter-layup" data-placement="soo-locks-related"><strong>Great Lakes Freighter Winter Layup Atlas &amp; 8-Port Viewing Guide</strong>Where the 1,000-footers spend January through March when the Soo Locks close: Superior, Sturgeon Bay, Toledo, Milwaukee, Sarnia, and Owen Sound.</a>
-  <a href="/fall-color-northern-lights-michigan/"><strong>Fall Color and Northern Lights, the Equinox Double Feature</strong>The two-week window in late September when Upper Peninsula color and peak aurora season overlap.</a>
-  <a href="/fall-color/"><strong>Michigan Fall Color Live Map</strong>Where the canopy stands right now from live satellite readings, with a six-day regional forecast.</a>
-  <a href="/lake-superior-circle-tour/#stop-13"><strong>Sault Ste. Marie Stop Card</strong>The Sault as a stop on the Lake Superior Circle Tour, with visitor notes and timing recommendations.</a>
-  <a href="/lake-superior-circle-tour/#stop-31"><strong>Whitefish Point</strong>The next major stop east of the Soo, with the Great Lakes Shipwreck Museum and Edmund Fitzgerald bell.</a>
-  <a href="/edmund-fitzgerald/"><strong>SS Edmund Fitzgerald</strong>The 1975 loss in Whitefish Bay, the ship that was running for these locks the night she went down.</a>
-  <a href="/great-lakes-freighter-tracking/"><strong>Great Lakes Freighter Tracking Guide</strong>How to read AIS data, identify vessel categories, and follow specific ships across the lake system.</a>
-  <a href="/welland-canal/" data-track-tool="welland-canal" data-placement="soo-locks-related"><strong>Welland Canal Ship Tracker</strong>Compare the eight Seaway locks between Lake Ontario and Lake Erie; check recent ships and official lock order of turn.</a>
-  <a href="/duluth-canal-park/" data-track-tool="duluth-canal-park" data-placement="soo-locks-related"><strong>Duluth Canal Park Ship Schedule &amp; Live Cameras</strong>Check fresh Canal Park watch windows, the published later-arrival forecast, and the lift-bridge camera on western Lake Superior.</a>
-  <a href="/mackinac-bridge-live/"><strong>Mackinac Bridge Conditions Live</strong>Official bridge status, cameras, approach weather, and RV or trailer restrictions for the Straits.</a>
-  <a href="/great-lakes-maritime-history/"><strong>Great Lakes Maritime History</strong>Two centuries of commercial navigation, the fleet, the ports, and the canal systems that built the industrial Midwest.</a>
-  <a href="/great-lakes-gazette/"><strong>Great Lakes Gazette</strong>Daily maritime brief tracking vessel movements and port activity across all five Great Lakes.</a>
-</div>
-
-</div>
-<div class="footer">Bay City, Michigan &middot; Compiled by <a href="/chris-izworski/">Chris Izworski</a> &middot; Updated November 2026 &middot; <a href="/about/">About this site</a></div>
 <script>
 // Calculate live Soo Locks navigation season status
 (function(){
   const now = new Date(new Date().toLocaleString('en-US',{timeZone:'America/Detroit'}));
-  document.getElementById('sooScheduleDate').textContent = 'Today · '+now.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',year:'numeric'})+' · Sault Ste. Marie time';
+  const sched = document.getElementById('sooScheduleDate');
+  if (sched) sched.textContent = 'Today, ' + now.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',year:'numeric'}) + ', Sault Ste. Marie time';
   const y = now.getFullYear();
   const open = new Date(y, 2, 25); // March 25
   const close = new Date(y, 0, 15); // January 15
@@ -690,7 +783,6 @@ figure.fig.hero{margin:6px 0 28px}
   const strip = document.getElementById('liveStrip');
   const status = document.getElementById('liveStatus');
   const panel = document.getElementById('statusPanel');
-  const icon = document.getElementById('statusIcon');
   const text = document.getElementById('statusText');
   const headline = document.getElementById('statusHeadline');
   const detail = document.getElementById('statusDetail');
@@ -701,26 +793,23 @@ figure.fig.hero{margin:6px 0 28px}
     const elapsed = Math.round((now - opens)/86400000);
     const remaining = Math.round((closes - now)/86400000);
     const pct = Math.round((elapsed/totalDays)*100);
-    status.textContent = 'OPEN · day ' + elapsed + ' of ' + totalDays;
-    icon.textContent = '🚢';
-    headline.textContent = 'Navigation season open';
-    detail.textContent = 'Day ' + elapsed + ' of ' + totalDays + '. ' + remaining + ' days remain until the normal January 15 closure. Commercial lock operations run around the clock during navigation season, but vessel times and chamber availability can change.';
-    bar.style.width = pct + '%';
+    if (status) status.textContent = 'Shipping season open, day ' + elapsed + ' of ' + totalDays;
+    if (headline) headline.textContent = 'Navigation season open';
+    if (detail) detail.textContent = 'Day ' + elapsed + ' of ' + totalDays + '. ' + remaining + ' days remain until the normal January 15 closure. Commercial lock operations run around the clock during navigation season, but vessel times and chamber availability can change.';
+    if (bar) bar.style.width = pct + '%';
   } else {
     const daysUntilOpen = Math.round((open - now)/86400000);
     const targetOpen = daysUntilOpen > 0 ? open : new Date(y+1, 2, 25);
     const daysOut = Math.round((targetOpen - now)/86400000);
-    strip.classList.add('closed');
-    panel.classList.add('closed');
-    text.classList.add('closed');
-    status.textContent = 'CLOSED · reopens in ' + daysOut + ' days';
-    icon.textContent = '❄️';
-    headline.textContent = 'Navigation season closed';
-    detail.textContent = 'Annual maintenance and ice closure. Locks reopen ' + targetOpen.toLocaleDateString('en-US', {month:'long', day:'numeric', year:'numeric'}) + ' (' + daysOut + ' days from today). No vessel transits during the closure.';
-    bar.style.width = '0%';
+    if (strip) { strip.classList.remove('hs-status--quiet'); strip.classList.add('hs-status--off', 'closed'); }
+    if (panel) panel.classList.add('closed');
+    if (text) text.classList.add('closed');
+    if (status) status.textContent = 'Shipping season closed, reopens in ' + daysOut + ' days';
+    if (headline) headline.textContent = 'Navigation season closed';
+    if (detail) detail.textContent = 'Annual maintenance and ice closure. Locks reopen ' + targetOpen.toLocaleDateString('en-US', {month:'long', day:'numeric', year:'numeric'}) + ' (' + daysOut + ' days from today). No vessel transits during the closure.';
+    if (bar) bar.style.width = '0%';
   }
 })();
-
 </script>
 <script defer src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
 <script defer src="/assets/seaway-vessel-icons.js?v=20261108a"></script>
@@ -730,8 +819,6 @@ figure.fig.hero{margin:6px 0 28px}
 <script defer src="/assets/soo-visit-memory.js?v=20261125a"></script>
 <script defer src="/assets/soo-lock-watch.js?v=20261125f"></script>
 <script defer src="/assets/field-camera.js"></script>
-<section aria-label="How this tool was built" style="max-width:900px;margin:28px auto;padding:18px;overflow-wrap:anywhere"><p><a href="https://izworskic.github.io/projects/#soo-locks-method">See how channel distance becomes an arrival window</a>, with a worked example and public code. Built by <a href="https://chrisizworski.com/chris-izworski/">Chris Izworski</a>.</p></section>
-<section aria-labelledby="soo-visit-companions" style="max-width:900px;margin:26px auto;padding:18px;border:1px solid #cbdad0;border-radius:8px"><h2 id="soo-visit-companions">Plan a visit around actual vessel activity</h2><p><a href="/soo-locks/plan-your-visit/">Plan your Soo Locks visit</a> with the official Visitor Center season, parking and realistic 45-, 90- and 180-minute itineraries. Or compare <a href="/great-lakes-ship-watching-spots/">Great Lakes freighter-watching viewpoints</a> for a broader shore trip.</p><p>Driving north from Lower Michigan via I-75? <a href="/mackinac-bridge-tolls/">Estimate the Mackinac Bridge toll for your vehicle and return trip</a> before heading to Sault Ste. Marie.</p></section>
 <script defer src="/assets/lock-ship-art.js?v=20261019-ships"></script>
 <script defer src="/assets/soo-lock-sim.js?v=20261019-ships"></script>
 </body>
