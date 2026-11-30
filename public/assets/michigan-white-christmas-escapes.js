@@ -59,7 +59,7 @@ function filter(){
   c.hidden=!(tagOk&&regOk&&effOk);
  }
  const n=shown().length;
- if(count)count.textContent=n?`Showing ${n} of ${stories.length} Michigan Christmas-week escape towns. Use the 30-year NOAA odds to book early, then check live snow depth inside 45 days.`:'No Christmas-week towns match that exact combination. Try another probability tier or region.';
+ if(count)count.textContent=n?`Showing ${n} of ${stories.length} Michigan Christmas-week escape towns. Use historical odds to choose a base, recent snow depth to assess the ground, and the local forecast before departure.`:'No Christmas-week towns match that exact combination. Try another probability tier or region.';
  if(empty)empty.hidden=n>0;
  refreshPins(false);
 }
@@ -67,19 +67,20 @@ function filter(){
 const blueprintStage={
  noaa:{
   label:'FIELD LESSON 01 · HOW THE NOAA 1-INCH RULE ACTUALLY WORKS',
-  title:'Why Marquette is a 96% lock while Metro Detroit is a 1-in-3 coin flip',
-  copy:'Most people assume a "White Christmas" means fresh flakes falling out of the sky on December 25. Climatologists measure something much more practical: whether at least 1 inch of snow is sitting on the ground at 7:00 AM on Christmas morning across NOAA\'s 1991–2020 climate normals. Down in Metro Detroit (34.7%) or here around Saginaw Bay (45.7%), a single December rainstorm tracking up from the Ohio Valley regularly washes our early snowpack down the storm drains. Once you drive north of the 45th parallel onto the 1,350-foot Gaylord plateau (~75–80%) or cross the Mackinac Bridge into the Lake Superior snowbelt (88–96%), cold northwest winds blowing across 39°F open water rebuild the snowpack after every warm spell.',
+  title:'Why the Marquette area has better historical snow odds than Metro Detroit',
+  copy:'Most people assume a "White Christmas" means fresh flakes falling out of the sky on December 25. Climatologists measure something much more practical: whether at least 1 inch of snow is on the ground on December 25 across NOAA\'s 1991–2020 climate normals. Down in Metro Detroit (34.7%) or here around Saginaw Bay (45.7%), a single December rainstorm tracking up from the Ohio Valley regularly washes our early snowpack down the storm drains. Once you drive north of the 45th parallel onto the 1,350-foot Gaylord plateau (~75–80%) or cross the Mackinac Bridge into the Lake Superior snowbelt (88–96%), cold air over the relatively warmer Great Lakes can produce lake-effect snow. The timing and amount vary from storm to storm.',
   foot:'How I use this: Historical NOAA percentages tell you where to book a cabin in October or November—never whether a specific storm will hit on December 24.',
   links:[
    {label:'Open White Christmas Calculator ↗',href:'/national-tools/white-christmas/'},
    {label:'Open Michigan Station Breakdown ↗',href:'/white-christmas-michigan/'},
-   {label:'Open NOAA Probability Map ↗',href:'/white-christmas-probability-map/'}
+   {label:'Open NOAA Probability Map ↗',href:'/white-christmas-probability-map/'},
+   {label:'NOAA climatology and forecast guidance ↗',href:'https://www.ncei.noaa.gov/news/white-christmas'}
   ]
  },
  windows:{
   label:'FIELD LESSON 02 · THE 3 HOLIDAY WEATHER WINDOWS',
   title:'When to stop looking at 30-year history and start watching the ground',
-  copy:'Holiday trip planning goes sideways when people use the wrong weather tool at the wrong time. (1) More than 45 days before Christmas, all long-range forecasts are noise—use 30-year NOAA station odds to choose a high-elevation snowbelt or a snowmaking resort. (2) Starting around November 11 (the 45-day window), watch actual ground snowpack on our Snow Depth Finder; once the Keweenaw or Ironwood builds a two-foot base, it takes an extraordinary thaw to erase it. (3) Inside 7 days (December 18–25), switch to hourly National Weather Service forecasts to time your highway drive.',
+  copy:'Holiday trip planning goes sideways when people use the wrong weather tool at the wrong time. (1) When booking, use NOAA station climatology to compare destinations. (2) In the weeks before Christmas, follow observed snow depth and possible thaws, but do not treat existing snow as a December 25 guarantee. (3) Within seven days, check the local National Weather Service forecast, warnings and road conditions. Recheck just before departure.',
   foot:'How I use this: I check the 30-year odds when booking lodging, the NOHRSC snowpack map at Thanksgiving, and the NWS radar the week of Christmas.',
   links:[
    {label:'Open Christmas 2026 Forecast Outlook ↗',href:'/national-tools/white-christmas/forecast/'},
@@ -90,7 +91,7 @@ const blueprintStage={
  snowmaking:{
   label:'FIELD LESSON 03 · MACHINE SNOWMAKING & ELEVATION INSURANCE',
   title:'How Northern Michigan ski hills save a mild El Niño December',
-  copy:'Every few years, a mild December leaves backyards green from Detroit all the way to Traverse City. That is when modern resort snowmaking earns its keep. Whenever overnight wet-bulb temperatures dip below 28°F, the high-capacity fan guns at Boyne Mountain, The Highlands at Harbor Springs, Nub\'s Nob, Treetops, Crystal Mountain, Marquette Mountain, and Mont Ripley blow deep, durable base snow that survives 45°F afternoons. If you are traveling with kids who want to ski or tube between Christmas and New Year\'s, booking near a snowmaking hill is the smartest insurance policy in Michigan.',
+  copy:'Snowmaking can supplement natural snow when temperature and humidity allow. Resort operations also depend on staffing, grooming, equipment and subsequent weather. Check the actual open runs and tubing schedule before booking; keep a separate backup for days when skiing is unavailable.',
   foot:'How I use this: In the Lower Peninsula, I always pair a snowbelt town with a commercial snowmaking hill within a 20-minute drive.',
   links:[
    {label:'Compare Michigan Ski Hills ↗',href:'/michigan-ski-hills/'},
