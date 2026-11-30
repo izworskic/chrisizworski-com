@@ -12,6 +12,15 @@ export function documentationOnly(paths) {
     /^docs\/.+\.md$/.test(file) || AGENT_INSTRUCTION.test(file));
 }
 
+// The hub is the only Vercel project that should build this repository. A second
+// project (national-garden-water) was linked to it and rebuilt the whole hub on every
+// push, then failed production aliasing because the hub already owns the vercel.json
+// alias. Skip any project that is not the hub; an unknown or missing id still builds.
+export const HUB_PROJECT_ID = 'prj_F0YwIFaBlvx5G32DXyzIKhrYas5s';
+export function isForeignProject(projectId) {
+  return typeof projectId === 'string' && projectId.startsWith('prj_') && projectId !== HUB_PROJECT_ID;
+}
+
 export function isMonitorDataBranch(ref) {
   return ref === 'pukaskwa-conditions-data' || ref === 'research/great-lakes-ice-data';
 }
@@ -26,9 +35,10 @@ export function shouldSkipBuild({ previous, current = 'HEAD', cwd = process.cwd(
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1] || '').href) {
-  const isDataOnly = isMonitorDataBranch(process.env.VERCEL_GIT_COMMIT_REF);
-  const skip = isDataOnly || shouldSkipBuild({ previous: process.env.VERCEL_GIT_PREVIOUS_SHA, current: process.env.VERCEL_GIT_COMMIT_SHA || 'HEAD' });
-  console.log(isDataOnly ? 'Skip: isolated monitoring data branch (not a site deployment).' : skip ? 'Skip: only internal Markdown documentation changed.' : 'Build: deployable changes or uncertain history.');
+  const isForeign = isForeignProject(process.env.VERCEL_PROJECT_ID);
+  const isDataOnly = !isForeign && isMonitorDataBranch(process.env.VERCEL_GIT_COMMIT_REF);
+  const skip = isForeign || isDataOnly || shouldSkipBuild({ previous: process.env.VERCEL_GIT_PREVIOUS_SHA, current: process.env.VERCEL_GIT_COMMIT_SHA || 'HEAD' });
+  console.log(isForeign ? `Skip: ${process.env.VERCEL_PROJECT_ID} is not the chrisizworski-com project.` : isDataOnly ? 'Skip: isolated monitoring data branch (not a site deployment).' : skip ? 'Skip: only internal Markdown documentation changed.' : 'Build: deployable changes or uncertain history.');
   // Vercel's ignored-build contract is inverted: 0 skips, 1 builds.
   process.exit(skip ? 0 : 1);
 }
