@@ -6208,6 +6208,14 @@
       "reason": "Soo Locks ship watchers can continue to the distinct Duluth destination tool for western Lake Superior viewing."
     },
     {
+      "from": "border-waits",
+      "to": "niagara-border",
+      "type": "geographic-handoff",
+      "strength": "strong",
+      "surface": "border-corridor-choice",
+      "reason": "Travelers whose route crosses the Niagara River instead of Michigan can open the existing direction-specific Niagara comparison without treating border waits as total travel times."
+    },
+    {
       "from": "niagara-border",
       "to": "border-waits",
       "type": "decision-next",

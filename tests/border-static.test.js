@@ -174,3 +174,14 @@ test("border cluster is discoverable from hubs, sitemaps, machine-readable guida
     assert.ok(llms.includes(`https://chrisizworski.com/${route}/`), `${route} missing llms.txt`);
   }
 });
+
+
+test("border corridors connect distinct regional decisions without claiming a fastest trip", () => {
+  const niagara = readFileSync(path.join(root, "public/niagara-border-crossing/index.html"), "utf8");
+  const registry = JSON.parse(readFileSync(path.join(root, "benchmarks/tool-network-registry.json"), "utf8"));
+  assert.match(main, /href="\/niagara-border-crossing\/">Niagara River bridge wait times and crossing conditions/);
+  assert.match(main, /a shorter reported border wait alone does not establish a shorter trip/);
+  assert.match(niagara, /href="\/michigan-border-wait-times\/">Michigan–Ontario border waits/);
+  assert.match(niagara, /Keep border processing time separate from the full driving trip/);
+  assert.ok(registry.relationships.some(x => x.from === "border-waits" && x.to === "niagara-border"));
+});
