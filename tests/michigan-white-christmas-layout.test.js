@@ -20,3 +20,20 @@ test('the guide uses the shared layout for its navigation, filters and map', () 
   const sharedCss = readFileSync('public/assets/winter-field-guide.css', 'utf8');
   assert.match(sharedCss, /\.wf\s+\[hidden\]\s*\{\s*display\s*:\s*none\s*!important/);
 });
+
+const guideJs = readFileSync('public/assets/michigan-white-christmas-escapes.js', 'utf8');
+
+test('Christmas planning distinguishes history, observations, forecasts and operating status in static and hydrated copy', () => {
+  for (const source of [html, guideJs]) {
+    assert.doesNotMatch(source, /96% lock|guarantees skiable snow|Guarantee ski &amp; tubing|rebuild the snowpack after every warm spell/i);
+    assert.match(source, /historical odds to choose a base, recent snow depth to assess the ground, and the local forecast before departure/);
+    assert.match(source, /https:\/\/www\.ncei\.noaa\.gov\/news\/white-christmas/);
+  }
+  assert.match(html, /88%–96% U\.P\. Snowbelts/);
+  const munising = html.match(/<article class="wf-story" id="stop-4"[\s\S]*?<\/article>/)?.[0];
+  assert.ok(munising);
+  assert.match(munising, /Sand Point Road is the only park road NPS plows in winter/);
+  assert.match(munising, /winter-road-closures\.htm/);
+  assert.doesNotMatch(munising, /plowed winter access roads at Pictured Rocks \(Sand Point, Miners Castle, and Log Slide\)/);
+  assert.match(html, /https:\/\/www\.michigan\.gov\/dnr\/things-to-do\/winter\/bike\/silver-lake-fat-tire/);
+});
