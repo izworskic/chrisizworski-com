@@ -237,3 +237,15 @@ test('Harbor Lookout is a lower-page schedule cross-check rather than a primary 
   const hero = html.slice(html.indexOf('<div class="hero-actions">'), html.indexOf('</div>', html.indexOf('<div class="hero-actions">')) + 6);
   assert.doesNotMatch(hero, /harborlookout\.com/);
 });
+
+test('Duluth schedule intent and fixed-label related-tool handoffs remain measurable', () => {
+  const html = fs.readFileSync(path.join(__dirname, '../public/duluth-canal-park/index.html'), 'utf8');
+  assert.match(html, /For today’s ship schedule, check the next AIS-supported passage below, whether a ship is arriving or departing/);
+  assert.match(html, /Duluth arrivals and departures later today/);
+  assert.match(html, /No supported next passage does not mean no ships are scheduled today/);
+  const related = html.slice(html.indexOf('id="more-title"'), html.indexOf('id="north-shore-aurora-title"'));
+  for (const [href, id] of [['great-lakes-freighter-tracking','ship-tracker'], ['soo-locks','soo-locks'], ['great-lakes-buoys','great-lakes-buoys']]) {
+    assert.ok(related.includes('href="/' + href + '/" data-track-tool="' + id + '" data-placement="duluth-related-ships"'), id);
+  }
+  assert.match(html, /<script defer src="\/assets\/tool-engagement\.js"><\/script>/);
+});
