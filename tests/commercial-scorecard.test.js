@@ -34,3 +34,17 @@ test("stale, mismatched, capped, duplicate and under-sampled data cannot become 
   s=snapshot();s.sources.gsc.records.push({...s.sources.gsc.records[0]});assert.equal(row(s).search.clicks.value,null);
   s=snapshot();s.sources.gsc.records[0].clicks=0;assert.equal(row(s).search.clicks.value,0);
 });
+
+
+test("covered-destination handoffs require the exact scope, status and matching window",()=>{
+  const s=snapshot();
+  s.sources.ga4.records[0].ownedToolHandoffs=7;
+  assert.equal(row(s).ownedToolHandoffs.value,null);
+  s.sources.ga4.commercialMetrics={scope:"shipping-owned-destination-ids-v1",reportWindow:{...s.sources.ga4.reportWindow},status:{handoffs:{state:"ok"}}};
+  assert.equal(row(s).ownedToolHandoffs.value,7);
+  s.sources.ga4.commercialMetrics.status.handoffs.state="unavailable";
+  assert.equal(row(s).ownedToolHandoffs.value,null);
+  s.sources.ga4.commercialMetrics.status.handoffs.state="ok";
+  s.sources.ga4.commercialMetrics.reportWindow.endDate="2026-11-27";
+  assert.equal(row(s).ownedToolHandoffs.value,null);
+});

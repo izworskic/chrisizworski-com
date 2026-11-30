@@ -42,7 +42,9 @@ test("GA4 collector uses hostName filter and retains page-level views without de
     window: { startDate: "2026-10-11", endDate: "2026-11-07" },
     tokenProvider: async () => "mock-token",
     fetchImpl: async (_url, init) => {
-      captured = JSON.parse(init.body);
+      const request = JSON.parse(init.body);
+      if (request.dimensions[0].name !== "hostName") return {ok:false,status:403,json:async()=>({})};
+      captured = request;
       return { ok: true, json: async () => ({ rowCount: 3, rows: [
         { dimensionValues: [{ value: "chrisizworski.com" }, { value: "/soo-locks/" }],
           metricValues: [{ value: "200" }, { value: "100" }] },
@@ -175,4 +177,38 @@ test("dashboard is served behind server auth and never stored in public/", () =>
   assert.match(workflow, /Growth Command Center analytics/);
   assert.match(workflow, /--request POST/);
   assert.match(workflow, /always\(\) && steps\.oidc\.outcome/, "Growth sources should still run if GSC fails");
+});
+
+
+test("commercial GA4 reports use bounded private aggregates and preserve independent failures", async () => {
+  const { collectCommercialMetrics } = await import("../lib/growth/ga4-commercial.mjs");
+  const window = {startDate:"2026-11-01",endDate:"2026-11-28"};
+  const seen = [];
+  const answer = await collectCommercialMetrics({window, runReport: async request => {
+    seen.push(request);
+    const metric=request.metrics[0].name;
+    const filters=request.dimensionFilter.andGroup.expressions;
+    if (metric==="eventCount") throw Error("ga4-400");
+    const returning=filters.some(x=>x.filter.fieldName==="newVsReturning");
+    return {dimensionHeaders:[{name:"pagePath"}],metricHeaders:[{name:metric}],rowCount:1,rows:[{dimensionValues:[{value:"/duluth-canal-park/"}],metricValues:[{value:returning?"20":"100"}]}]};
+  }});
+  assert.equal(seen.length,3);
+  assert.ok(seen.every(q=>q.dimensions.length===1&&q.dimensions[0].name==="pagePath"&&q.dimensionFilter.andGroup.expressions.some(x=>x.filter.fieldName==="hostName")));
+  const handoff=seen.find(q=>q.metrics[0].name==="eventCount").dimensionFilter.andGroup.expressions;
+  assert.equal(handoff.find(x=>x.filter.fieldName==="eventName").filter.stringFilter.value,"tool_open");
+  assert.ok(handoff.find(x=>x.filter.fieldName==="customEvent:tool_id").filter.inListFilter.values.includes("ship-tracker"));
+  assert.ok(!handoff.find(x=>x.filter.fieldName==="customEvent:tool_id").filter.inListFilter.values.includes("duluth-harborlookout-forecast"));
+  const r=answer.records.find(r=>r.page===page("duluth-canal-park"));
+  assert.equal(r.activeUsers,100);assert.equal(r.returningUsers,20);assert.equal(r.ownedToolHandoffs,null);
+  assert.equal(answer.status.handoffs.code,"ga4-400");
+  assert.equal(answer.records.find(r=>r.page===page("soo-locks")).activeUsers,null);
+});
+test("commercial GA4 report refuses thresholded, sampled, duplicated and truncated rows",async()=>{
+  const {collectCommercialMetrics}=await import("../lib/growth/ga4-commercial.mjs");
+  const fixture=metric=>({dimensionHeaders:[{name:"pagePath"}],metricHeaders:[{name:metric}],rowCount:1,rows:[{dimensionValues:[{value:"/duluth-canal-park/"}],metricValues:[{value:"1"}]}]});
+  for(const edit of [r=>({...r,metadata:{subjectToThresholding:true}}),r=>({...r,metadata:{samplingMetadatas:[{}]}}),r=>({...r,metadata:{dataTruncationReasons:["DATA_TRUNCATION_REASON_UNSPECIFIED"]}}),r=>({...r,rowCount:2}),r=>({...r,rowCount:2,rows:[...r.rows,...r.rows]})]){
+    const a=await collectCommercialMetrics({window:{startDate:"2026-11-01",endDate:"2026-11-28"},runReport:async q=>edit(fixture(q.metrics[0].name))});
+    assert.ok(Object.values(a.status).every(x=>x.state==="unavailable"));
+    assert.ok(a.records.every(r=>r.activeUsers===null&&r.returningUsers===null&&r.ownedToolHandoffs===null));
+  }
 });
