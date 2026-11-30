@@ -115,3 +115,14 @@ test('station source probe refuses incomplete, duplicate and invalid coordinate 
  assert.throws(()=>points({...a,features:[{attributes:{OBJECTID:1},geometry:{x:200,y:45}}]},1));
  assert.equal(points({features:[]},0).coverage,'empty-unverified');
 });
+
+test('route replay distinguishes opposite carriageway, missing access and schedule from a candidate encounter',()=>{
+ const {closest,disposition}=require('../docs/research/watercraft-rules/route-replay.cjs');
+ const p=[-116,47], east=[[-116.01,47],[-115.99,47]], west=[...east].reverse();
+ assert.ok(closest(p,east).distanceM<1); assert.equal(Math.round(closest(p,east).bearing),90);assert.equal(Math.round(closest(p,west).bearing),270);
+ const a={near:true,routeDirection:'east',stationDirection:'east',access:'verified',schedule:'verified-open'};
+ assert.equal(disposition(a),'candidate-encounter');assert.equal(disposition({...a,routeDirection:'west'}),'opposite-direction');
+ assert.equal(disposition({...a,access:'closed'}),'access-closed');assert.equal(disposition({...a,access:'unknown'}),'entrance-unverified');
+ assert.equal(disposition({...a,schedule:'closed'}),'seasonally-closed');assert.equal(disposition({...a,schedule:'unknown'}),'schedule-unverified');
+ assert.throws(()=>closest(p,[[1,2],[1,2]]));
+});
