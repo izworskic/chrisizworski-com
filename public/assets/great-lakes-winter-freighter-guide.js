@@ -47,15 +47,16 @@
   const BLUEPRINTS = {
     closure: {
       kicker: 'FIELD LESSON 01 · THE JAN 15 – MAR 25 SOO LOCK CLOSURE',
-      title: 'Why midnight on January 15 splits the Great Lakes winter in two',
+      title: 'Why the Soo and Welland have different winter shipping calendars',
       copy:
-        'If you watch freighters on the Great Lakes, your winter calendar revolves around 11:59 PM on January 15. That is when the U.S. Army Corps of Engineers closes the 1,200-foot Poe Lock at Sault Ste. Marie under federal regulation (33 CFR 207.440) and pumps the chamber dry for ten weeks of winter steel and gate work until March 25. Before January 15, the 1,000-footers push day and night through St. Marys River brash ice to deliver their final Lake Superior taconite loads; the morning after January 15, Lake Superior is sealed off and the big ships settle into their winter berths.',
+        'The Soo Locks normally end their commercial season in mid-January and at least one lock is scheduled to reopen March 25. Federal rules distinguish the deadlines for downbound departures and upbound vessels, and the Corps issues operational notices each season. The last ship may pass before the published closing date. The Welland Canal follows a separate Seaway schedule; traffic within individual lakes and rivers may continue. A lock closure is not a guarantee of a particular ship or icebreaker sighting.',
       rule:
-        'How I use this: I chase active canal and lock passages from November through January 15 (and again after March 22), and spend late January through mid-March photographing the fleet in winter layup.',
+        'How I use this: In early winter, check the local ship schedule and official lock notices. During the maintenance season, look for documented layups or recent river traffic. Before spring reopening, check the new notice and public viewing hours.',
       links: [
         { label: 'Soo Locks Live & Closure Tracker ↗', href: '/soo-locks/' },
         { label: 'Duluth Ship Canal Live Tracker ↗', href: '/duluth-ship-canal/' },
         { label: 'Welland Canal Tracker ↗', href: '/welland-canal/' },
+        { label: 'Official Seaway opening and closing notices ↗', href: 'https://greatlakes-seaway.com/en/commercial-shipping/seaway-opening-and-closing-information/' },
       ],
     },
     overlooks: {
@@ -75,12 +76,13 @@
       kicker: 'FIELD LESSON 03 · READING AIS VS. SOURCED LAYUP RECORDS',
       title: 'Why a 0.0-knot AIS dot is not proof of a winter layup berth',
       copy:
-        'Boatwatchers learn early that winter AIS data has two quirks. First, a freighter sitting at 0.0 knots in December or early January might simply be anchored behind Keweenaw Point riding out a gale or waiting for a Coast Guard cutter in Whitefish Bay. Second, once a ship ties up for the winter in Sturgeon Bay or Superior and switches to shore power, the crew often turns the AIS transponder off until March fit-out. That is why I built the Winter Layup Tracker around verified port-authority and historical-society berth records rather than raw AIS speed.',
+        'AIS reports position, speed and navigational status; a stationary report may be an anchored or moored vessel. A missing report may reflect reception coverage or reporting conditions. Neither is proof of a winter berth. Use the timestamp and dated current-season layup records, and keep historical sightings separate.',
       rule:
-        'How I use this: Check the Live Ship Map for vessels actively underway, and use the Winter Layup Tracker to see where each ship is berthed for the winter.',
+        'How I use this: Check recent AIS for underway vessels and the layup atlas for dated current-season evidence. If no record exists, the winter berth is unconfirmed.',
       links: [
         { label: 'Freighter Winter Layup Tracker ↗', href: '/great-lakes-freighter-winter-layup/' },
         { label: 'Live Great Lakes Freighter Map ↗', href: '/great-lakes-freighter-tracking/' },
+        { label: 'US Coast Guard AIS guidance ↗', href: 'https://navcen.uscg.gov/ais-frequently-asked-questions' },
         { label: 'Stewart J. Cort Winter Biography ↗', href: '/great-lakes-freighter-winter-layup/vessels/stewart-j-cort/' },
       ],
     },
@@ -88,11 +90,12 @@
       kicker: 'FIELD LESSON 04 · FIT-OUT STEAM & THE MARCH 25 BREAKOUT',
       title: 'How to watch Coast Guard icebreakers and spring fit-out from a warm car',
       copy:
-        'Even in the dead of February when the Soo Locks are dry, winter shipping never completely stops: tug-barge units and river shuttles haul coal, salt, and fuel along the St. Clair River, Detroit River, and lower Lake Michigan behind U.S. and Canadian Coast Guard icebreakers. Then, around March 10–20, smoke rises from shipyard stacks as engineers light main engines for spring fit-out, and heavy icebreaker USCGC Mackinaw and the 140-foot Bay-class tugs carve tracks through the Straits and Whitefish Bay for the March 25 opener.',
+        'Commercial traffic may continue within individual lakes and rivers during the Soo closure. Coast Guard icebreaking depends on ice conditions and navigation needs. Fit-out dates vary by ship and port, and the presence of a cutter or departure cannot be guaranteed.',
       rule:
-        'How I use this: Icebreaker wakes fracture river and shoreline ice miles away without warning—watch from paved riverfront pull-offs and never step onto harbor ice.',
+        'How I use this: Vessel wakes and icebreaking can destabilize ice. Watch only from open public shore areas; never step onto harbor ice.',
       links: [
-        { label: 'Great Lakes Ice Report & Cutters ↗', href: '/michigan-ice/' },
+        { label: 'Great Lakes Ice Report ↗', href: '/michigan-ice/' },
+        { label: 'US Coast Guard icebreaking information ↗', href: 'https://www.atlanticarea.uscg.mil/Our-Organization/Great-Lakes-District/Staff/Prevention-Division/Waterways-Management/' },
         { label: 'Detroit River Ship Tracker ↗', href: '/detroit-river-freighters/' },
         { label: 'Straits of Mackinac Ship Tracker ↗', href: '/mackinac-straits-freighters/' },
       ],
