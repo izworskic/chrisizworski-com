@@ -1,0 +1,94 @@
+{
+  "ogg.clma.0m4a": [
+    {
+      "telescope": "ogg.clma.0m4a",
+      "event_type": "NOT_OK_TO_OPEN",
+      "event_reason": "Weather: Sky transparency too low: boltwood. Enclosure: Interlocked(WEATHER,ENCLOSURE_FLAPPING)",
+      "start": "2026-11-29T16:13:55Z",
+      "end": "2026-11-29T16:14:54.442000Z"
+    },
+    {
+      "telescope": "ogg.clma.0m4a",
+      "event_type": "NOT_OK_TO_OPEN",
+      "event_reason": "Weather: Sky transparency too low: boltwood",
+      "start": "2026-11-29T16:14:54.442000Z",
+      "end": "2026-11-29T16:47:50.414000Z"
+    },
+    {
+      "telescope": "ogg.clma.0m4a",
+      "event_type": "NOT_OK_TO_OPEN",
+      "event_reason": "Weather: Sky transparency too low: boltwood. Enclosure: Interlocked(WEATHER,ENCLOSURE_FLAPPING)",
+      "start": "2026-11-29T16:47:50.414000Z",
+      "end": "2026-11-29T17:03:55Z"
+    }
+  ],
+  "ogg.clma.0m4b": [
+    {
+      "telescope": "ogg.clma.0m4b",
+      "event_type": "NOT_OK_TO_OPEN",
+      "event_reason": "Weather: Sky transparency too low: boltwood. Enclosure: Interlocked(WEATHER,ENCLOSURE_FLAPPING)",
+      "start": "2026-11-29T16:13:55Z",
+      "end": "2026-11-29T16:14:54.444000Z"
+    },
+    {
+      "telescope": "ogg.clma.0m4b",
+      "event_type": "NOT_OK_TO_OPEN",
+      "event_reason": "Weather: Sky transparency too low: boltwood",
+      "start": "2026-11-29T16:14:54.444000Z",
+      "end": "2026-11-29T16:47:50.414000Z"
+    },
+    {
+      "telescope": "ogg.clma.0m4b",
+      "event_type": "NOT_OK_TO_OPEN",
+      "event_reason": "Weather: Sky transparency too low: boltwood. Enclosure: Interlocked(WEATHER,ENCLOSURE_FLAPPING)",
+      "start": "2026-11-29T16:47:50.414000Z",
+      "end": "2026-11-29T17:03:55Z"
+    }
+  ],
+  "ogg.clma.0m4c": [
+    {
+      "telescope": "ogg.clma.0m4c",
+      "event_type": "NOT_OK_TO_OPEN",
+      "event_reason": "Weather: Sky transparency too low: boltwood. Enclosure: Interlocked(WEATHER,ENCLOSURE_FLAPPING)",
+      "start": "2026-11-29T16:13:55Z",
+      "end": "2026-11-29T16:14:54.442000Z"
+    },
+    {
+      "telescope": "ogg.clma.0m4c",
+      "event_type": "NOT_OK_TO_OPEN",
+      "event_reason": "Weather: Sky transparency too low: boltwood",
+      "start": "2026-11-29T16:14:54.442000Z",
+      "end": "2026-11-29T16:47:50.416000Z"
+    },
+    {
+      "telescope": "ogg.clma.0m4c",
+      "event_type": "NOT_OK_TO_OPEN",
+      "event_reason": "Weather: Sky transparency too low: boltwood. Enclosure: Interlocked(WEATHER,ENCLOSURE_FLAPPING)",
+      "start": "2026-11-29T16:47:50.416000Z",
+      "end": "2026-11-29T17:03:55Z"
+    }
+  ],
+  "ogg.clma.2m0a": [
+    {
+      "telescope": "ogg.clma.2m0a",
+      "event_type": "NOT_OK_TO_OPEN",
+      "event_reason": "Weather: Sky transparency too low: boltwood. Enclosure: Interlocked(WEATHER,ENCLOSURE_FLAPPING)",
+      "start": "2026-11-29T16:13:55Z",
+      "end": "2026-11-29T16:14:54.350000Z"
+    },
+    {
+      "telescope": "ogg.clma.2m0a",
+      "event_type": "NOT_OK_TO_OPEN",
+      "event_reason": "Weather: Sky transparency too low: boltwood",
+      "start": "2026-11-29T16:14:54.350000Z",
+      "end": "2026-11-29T16:47:50.386000Z"
+    },
+    {
+      "telescope": "ogg.clma.2m0a",
+      "event_type": "NOT_OK_TO_OPEN",
+      "event_reason": "Weather: Sky transparency too low: boltwood. Enclosure: Interlocked(WEATHER,ENCLOSURE_FLAPPING)",
+      "start": "2026-11-29T16:47:50.386000Z",
+      "end": "2026-11-29T17:03:55Z"
+    }
+  ]
+}
