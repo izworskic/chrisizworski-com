@@ -7,7 +7,10 @@ const chromium=require('playwright').chromium;
 const {RESORTS}=require('../lib/michigan-ski/resorts');
 const root=path.resolve(__dirname,'../public'),out=path.resolve(__dirname,'../artifacts/michigan-ski');
 fs.mkdirSync(out,{recursive:true});
-let mode='one-open';
+let mode='one-open',tileOutage=false;
+// Deterministic test-only tiles; real provider visibility is a separate production gate.
+const fixtureTile=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jxZkAAAAASUVORK5CYII=','base64');
+async function mockTiles(ctx){await ctx.route('https://*.basemaps.cartocdn.com/**',route=>tileOutage?route.abort():route.fulfill({contentType:'image/png',body:fixtureTile}));}
 const beforeTarget=Date.parse('2026-11-25T17:00:00Z'),afterTarget=Date.parse('2026-11-27T17:00:00Z');
 let fixtureNow=beforeTarget,operatorAge=3600000,apiRequests=0;
 const mime={'.html':'text/html; charset=utf-8','.js':'application/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.json':'application/json; charset=utf-8','.svg':'image/svg+xml'};
@@ -35,6 +38,7 @@ const server=http.createServer(async(req,res)=>{
  try{
   const url=new URL(req.url,'http://127.0.0.1');
   if(url.pathname==='/api/michigan-ski'){apiRequests++;res.writeHead(200,{'Content-Type':'application/json','Cache-Control':'no-store'});res.end(JSON.stringify(snapshot()));return;}
+  if(url.pathname==='/api/carto-basemap-config'){res.writeHead(200,{'Content-Type':'application/json','Cache-Control':'no-store'});res.end(JSON.stringify({provider:'CARTO',key:'test-only-not-a-real-key'}));return;}
   const route=url.pathname.endsWith('/')?url.pathname+'index.html':url.pathname;
   const file=path.resolve(root,'.'+route);
   if(!file.startsWith(root+path.sep)){res.writeHead(403);res.end();return;}
@@ -56,7 +60,8 @@ async function run(){
   browser=await chromium.launch({headless:true,executablePath:process.env.CHROME_PATH||'/usr/bin/chromium',args:['--no-sandbox','--disable-dev-shm-usage']});
   for(const width of [360,390,768,1280,1440]){
    mode='one-open';fixtureNow=beforeTarget;
-   const ctx=await browser.newContext({viewport:{width,height:900},deviceScaleFactor:1,reducedMotion:'reduce'});
+   const ctx=await browser.newContext({viewport:{width,height:900},deviceScaleFactor:1,reducedMotion:'reduce',hasTouch:width<=390,isMobile:width<=390});
+   await mockTiles(ctx);
    const page=await ctx.newPage(),errors=[];
    await page.clock.setFixedTime(new Date(fixtureNow));
    page.on('pageerror',e=>errors.push(e.message));
@@ -71,7 +76,12 @@ async function run(){
    const openRow=page.locator('.ski-operation-row').filter({hasText:'Caberfae Peaks'});
    need((await openRow.innerText()).includes('confirms lifts running'),width+' open report has consistent evidence');
    await page.waitForFunction(()=>document.querySelectorAll('#ski-resort-carousel .ski-carousel-card').length===18,null,{timeout:20000});
-   need(await page.locator('#ski-point-map .ski-dot').count()===18,width+' map contains all 18 resort markers');
+   await page.waitForFunction(()=>document.querySelectorAll('#ski-point-map .ski-dot').length===18);
+   await page.waitForFunction(()=>Array.from(document.querySelectorAll('#ski-point-map .leaflet-tile')).some(img=>img.complete&&img.naturalWidth>0));
+   need(await page.locator('#ski-point-map.leaflet-container').count()===1,width+' uses real Leaflet renderer');
+   need((await page.locator('#ski-point-map .leaflet-control-attribution').innerText()).includes('CARTO'),width+' CARTO attribution');
+   if(width<=390){need(await page.locator('#ski-map-drag').isVisible(),width+' deliberate touch dragging toggle');await page.locator('#ski-map-drag').click();need(await page.locator('#ski-map-drag').getAttribute('aria-pressed')==='true',width+' touch dragging enabled');await page.locator('#ski-map-drag').click();}
+   const mapImage=path.join(out,width+'-carto-fixture.png');await page.locator('.ski-map-explorer').screenshot({path:mapImage});report.screenshots.push(path.basename(mapImage));
    need(await page.locator('#ski-resort-carousel .is-selected').count()===1,width+' exactly one selected card');
    const dynamicMaps=await page.locator('.ski-carousel-card').evaluateAll(cards=>cards.map(card=>({name:card.querySelector('.ski-card-select').textContent,href:card.querySelector('.ski-card-maps')?.href,staticHref:document.querySelector('.ski-directory a[href="/michigan-ski-hills/'+card.dataset.slug+'/"]')?.parentElement.querySelector('.ski-directory-maps')?.href})));
    need(dynamicMaps.every(v=>v.href&&v.href===v.staticHref&&new URL(v.href).pathname==='/maps/search/'&&new URL(v.href).searchParams.get('query').startsWith(v.name+',')),width+' named resort search matches no-JS link');
@@ -83,6 +93,11 @@ async function run(){
    need(await page.locator('#ski-resort-carousel .is-selected').getAttribute('data-slug')===first,width+' A-B-A selection is reversible');
    await page.locator('#ski-point-map .ski-dot[data-slug="mt-bohemia"]').click();
    need(await page.locator('#ski-resort-carousel .is-selected').getAttribute('data-slug')==='mt-bohemia',width+' selecting map pin opens the correct card');
+   await page.locator('#ski-map-selected').click();
+   need(await page.locator('#ski-point-map .ski-dot.selected').getAttribute('data-slug')==='mt-bohemia',width+' zoom preserves selected resort');
+   await page.locator('#ski-map-reset').click();
+   await page.locator('#ski-point-map .ski-dot[data-slug="mt-bohemia"]').focus();await page.keyboard.press('Enter');
+   need(await page.locator('#ski-resort-carousel .is-selected').getAttribute('data-slug')==='mt-bohemia',width+' keyboard marker selection');
    // Horizontal scrolling must reach every trailing card, not just the arrows.
    const cardSlugs=await page.locator('#ski-resort-carousel .ski-carousel-card').evaluateAll(cards=>cards.map(card=>card.dataset.slug));
    for(const slug of cardSlugs.slice(-3)){
@@ -174,6 +189,7 @@ async function run(){
   for(const width of [390,1280]){
    mode='one-open';fixtureNow=beforeTarget;operatorAge=36*3600000-60000;
    const live=await browser.newContext({viewport:{width,height:900}});
+   await mockTiles(live);
    const page=await live.newPage(),errors=[];
    page.on('pageerror',e=>errors.push(e.message));
    await page.clock.install({time:new Date(fixtureNow)});
@@ -196,7 +212,18 @@ async function run(){
    need(errors.length===0,width+' browser errors '+errors.join('; '));
    report.cases.push({width,operatorExpiry:true,bundleExpiry:true,noPolling:true});await live.close();
   }
-  operatorAge=3600000;
+  operatorAge=3600000;mode='one-open';fixtureNow=beforeTarget;tileOutage=true;
+  const downCtx=await browser.newContext({viewport:{width:390,height:900}});await mockTiles(downCtx);
+  const downPage=await downCtx.newPage();await downPage.clock.setFixedTime(new Date(fixtureNow));
+  await downPage.goto(url,{waitUntil:'domcontentloaded'});
+  await downPage.waitForFunction(()=>document.querySelector('#ski-map-status')?.textContent.includes('CARTO tiles unavailable'));
+  await downPage.waitForFunction(()=>document.querySelectorAll('#ski-point-map .ski-dot').length===18);
+  need(await downPage.locator('#ski-point-map .michigan-point-svg').count()===1,'outline fallback retains actual mapped resorts');
+  need(await downPage.locator('#ski-resort-carousel .ski-carousel-card').count()===18,'tile outage preserves carousel');
+  await downPage.locator('#ski-point-map .ski-dot[data-slug="mt-bohemia"]').click();
+  need(await downPage.locator('#ski-resort-carousel .is-selected').getAttribute('data-slug')==='mt-bohemia','fallback selection still works');
+  await downPage.locator('.ski-map-explorer').screenshot({path:path.join(out,'390-carto-outage.png')});report.screenshots.push('390-carto-outage.png');
+  await downCtx.close();tileOutage=false;report.cases.push({width:390,cartoOutageFallback:true});
   const ctx=await browser.newContext({javaScriptEnabled:false,viewport:{width:360,height:900}});
   const page=await ctx.newPage();
   await page.goto(url,{waitUntil:'domcontentloaded'});
