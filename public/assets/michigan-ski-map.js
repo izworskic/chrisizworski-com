@@ -80,7 +80,7 @@ function drawMap(focusSelected=false){
  if(unavailable)return;
  if(mapMode==='outline'){drawOutline(focusSelected);return;}
  if(!cartoMap){startCarto();return;}
- const nextSignature=JSON.stringify(visible.map(r=>[r.slug,r.official?.status,r.weather?.skiDays?.[currentDay()]?.snowInches,(r.weather?.alerts||[]).some(a=>/Warning/i.test(a.event))]));
+ const nextSignature=JSON.stringify(visible.map(r=>[r.slug,r.official?.status,r.official?.lifts?.open,r.official?.lifts?.total,r.official?.reportUpdatedAt,currentDay(),r.weather?.skiDays?.[currentDay()]?.snowInches,(r.weather?.alerts||[]).some(a=>/Warning/i.test(a.event))]));
  if(nextSignature!==mapSignature){
   mapSignature=nextSignature;markers.clearLayers();markerBySlug.clear();
   for(const r of visible){
