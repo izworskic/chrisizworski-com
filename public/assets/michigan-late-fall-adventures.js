@@ -83,7 +83,7 @@ const blueprintStage={
   foot:'My rule of thumb: Late fall gives you spring-like water volume without spring bugs—just expect frosty boardwalk steps in the morning.',
   links:[
    {label:'Explore 43 Upper Peninsula Waterfalls ↗',href:'/upper-peninsula-waterfalls/'},
-   {label:'Check Live Waterfall River Flow ↗',href:'/michigan-waterfall-conditions/'},
+   {label:'Tahquamenon Falls Visit Planner ↗',href:'/tahquamenon-falls/'},
    {label:'See Where Early Snow Arrives First ↗',href:'/michigan-first-snow-adventures/'}
   ]
  },
