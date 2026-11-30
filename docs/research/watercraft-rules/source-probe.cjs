@@ -67,7 +67,8 @@ async function main(){
  const inventory=require('./reconcile.cjs').inventory(selected);
  const entranceEvidence=await require('./entrance-evidence.cjs').probeEntrances(get);
  const wyStation=await alpine();
- console.log(JSON.stringify({mode:'bounded-research',checkedAt:new Date().toISOString(),rows,stationRecordCount:selected.length,inventory,identityPairs:pairs,routes,wyStation,entranceEvidence,routeAcceptance:false,visitorClearance:false},null,2));
+ const stRegis=await require('./st-regis-pilot.cjs').run(get,selected,routes);
+ console.log(JSON.stringify({mode:'bounded-research',checkedAt:new Date().toISOString(),rows,stationRecordCount:selected.length,inventory,identityPairs:pairs,routes,wyStation,entranceEvidence,stRegis,routeAcceptance:false,visitorClearance:false},null,2));
  if(routes.some(r=>r.status!=='routed'))process.exitCode=1;
  if(rows.some(r=>r.status!=='delivered'))process.exitCode=1;
 }

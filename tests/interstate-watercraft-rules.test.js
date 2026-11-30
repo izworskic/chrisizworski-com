@@ -173,3 +173,16 @@ test('transportation source marker match never establishes entrance geometry',as
  const bad=await probeEntrances(async()=>({body:'access denied',started:'2026-11-30',sha256:'fixture'}));
  assert.ok(bad.every(x=>x.status==='reference-unverified'&&!x.entranceAccepted));
 });
+
+test('St Regis encounter requires independent entrance, connectivity, operation and signage',()=>{
+ const {acceptance,validateRampResponse}=require('../docs/research/watercraft-rules/st-regis-pilot.cjs');
+ const a={identity:'verified',direction:'verified',roadGeometry:'verified',entrance:'verified',connectivity:'verified',operating:'verified',postedDirections:'verified'};
+ assert.equal(acceptance(a).encounterVerified,true);
+ for(const key of Object.keys(a)) assert.equal(acceptance({...a,[key]:'unknown'}).encounterVerified,false);
+ assert.equal(acceptance({...a,operating:'closed'}).disposition,'closed-station-no-inspection-available');
+ assert.equal(acceptance(a).visitorClearance,false);
+ const j={spatialReference:{wkid:4326},features:[{attributes:{OBJECTID:1,ROUTE_NAME:'Drexel'},geometry:{paths:[[[-115.25,47.32],[-115.24,47.32]]]}}]};
+ assert.equal(validateRampResponse(j,[-115.245,47.32])[0].distanceM,0);
+ assert.throws(()=>validateRampResponse({...j,exceededTransferLimit:true},[-115.245,47.32]));
+ assert.throws(()=>validateRampResponse({...j,spatialReference:{wkid:32100}},[-115.245,47.32]));
+});
