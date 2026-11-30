@@ -138,7 +138,13 @@ function scrollCard(){
  const card=track.querySelectorAll('.ski-carousel-card')[i];if(!card)return;
  // Explicit selection owns this programmatic scroll; only a new horizontal movement may select another card.
  if(scrollFrame){cancelAnimationFrame(scrollFrame);scrollFrame=0;}
- track.scrollTo({left:track.scrollLeft+card.getBoundingClientRect().left-scrollOrigin(),behavior:'instant'});
+ const target=track.scrollLeft+card.getBoundingClientRect().left-scrollOrigin();
+ const previousSnap=track.style.scrollSnapType;
+ track.style.scrollSnapType='none';
+ track.scrollTo({left:target,behavior:'instant'});
+ // Flush the exact target before restoring native scroll snapping.
+ lastScrollLeft=track.scrollLeft;
+ track.style.scrollSnapType=previousSnap;
  lastScrollLeft=track.scrollLeft;
 }
 function keepSelectedVisible(){
@@ -147,7 +153,9 @@ function keepSelectedVisible(){
 }
 function pick(slug,fromMapKeyboard=false){
  if(!visible.some(r=>r.slug===slug))return;
- selected=slug;updateSelection();drawMap(fromMapKeyboard);scrollCard();
+ selected=slug;updateSelection();
+ if(mapMode==='outline')syncOutlineSelection(fromMapKeyboard);else drawMap(fromMapKeyboard);
+ scrollCard();
  keepSelectedVisible();
 }
 function cardFor(r){
@@ -195,6 +203,12 @@ function renderCarousel(){
  for(const r of visible)track.append(cardFor(r));
  updateSelection();scrollCard();
 }
+function syncOutlineSelection(focusSelected=false){
+ for(const pin of mount.querySelectorAll('.michigan-point-svg .ski-dot')){
+  const on=pin.dataset.slug===selected;pin.classList.toggle('selected',on);pin.setAttribute('aria-pressed',String(on));
+  if(on&&focusSelected)pin.focus({preventScroll:true});
+ }
+}
 function drawOutline(focusSelected=false){
  if(unavailable)return;
  if(outlineFailed){mount.replaceChildren(html('p','event','Map outline is unavailable. Use the resort carousel and official links below.'));return;}
@@ -233,7 +247,7 @@ function drawOutline(focusSelected=false){
   svg.append(g);
  }
  mount.replaceChildren(svg);
- if(focusSelected)svg.querySelector('.ski-dot.selected')?.focus();
+ syncOutlineSelection(focusSelected);
 }
 function refresh(){
  if(!resorts.length)return;
@@ -252,7 +266,7 @@ track.addEventListener('scroll',()=>{
    const d=Math.abs(card.getBoundingClientRect().left-left);
    if(d<distance){distance=d;nearest=card.dataset.slug;}
   }
-  if(nearest&&nearest!==selected){selected=nearest;updateSelection();drawMap();keepSelectedVisible();}
+  if(nearest&&nearest!==selected){selected=nearest;updateSelection();if(mapMode==='outline')syncOutlineSelection();else drawMap();keepSelectedVisible();}
  });
 },{passive:true});
 track.addEventListener('keydown',e=>{

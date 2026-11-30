@@ -237,9 +237,11 @@ async function run(){
   await downPage.waitForFunction(()=>document.querySelectorAll('#ski-point-map .ski-dot').length===18);
   need(await downPage.locator('#ski-point-map .michigan-point-svg').count()===1,'outline fallback retains actual mapped resorts');
   need(await downPage.locator('#ski-resort-carousel .ski-carousel-card').count()===18,'tile outage preserves carousel');
+  await downPage.locator('.ski-map-explorer').screenshot({path:path.join(out,'390-carto-outage.png')});report.screenshots.push('390-carto-outage.png');
   await downPage.locator('#ski-point-map .ski-dot[data-slug="mt-bohemia"]').click();
   need(await downPage.locator('#ski-resort-carousel .is-selected').getAttribute('data-slug')==='mt-bohemia','fallback selection still works');
-  await downPage.locator('.ski-map-explorer').screenshot({path:path.join(out,'390-carto-outage.png')});report.screenshots.push('390-carto-outage.png');
+  // Allow native scroll events and layout to settle before exercising recovery.
+  await downPage.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
   const recoveryState=()=>downPage.locator('#ski-resort-carousel').evaluate(track=>({selected:track.querySelector('.is-selected')?.dataset.slug,left:track.scrollLeft,viewport:track.clientWidth}));
   const beforeRetry=await recoveryState();
   need(beforeRetry.selected==='mt-bohemia','fallback selection persists before retry '+JSON.stringify(beforeRetry));
