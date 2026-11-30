@@ -1,0 +1,43 @@
+# Growth queue
+
+Ranked work toward $300 a day. The rules live in [Part A of the Product Engineering OS](PRODUCT_ENGINEERING_OS.md#part-a-growth-os-getting-to-300-a-day).
+
+- **No figures here.** This repository is public. Write page paths, plays, evidence types and directions (rising, falling, flat, top earner, CTR gap, NOT MEASURED), never clicks, impressions, CTR, position, earnings, RPM or pageviews. `tests/growth-os.test.js` checks this file.
+- **Claim** an item by opening a draft PR titled `[G-###] short description`. Update the row in that PR.
+- **Plays:** PROTECT, SEASON, CTR, RANK, DEPTH, YIELD, EXPAND, plus SETUP for owner setup steps.
+- **Status:** `open`, `claimed`, `blocked`, `shipped`, `won`, `no-effect`, `hurt`.
+- **Review on** is merge date + 28 days. On that date, read the private summary for the pages and set the result.
+
+## Open
+
+Highest priority first.
+
+| ID | Play | Pages | Why (evidence, no figures) | Who | Status | PR | Review on |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| G-001 | SETUP | all | Partly met. Monthly Search Console, AdSense and GA4 reports are read from the owner's Gmail by Claude sessions. Still missing: per-page daily data for Codex and Claude through `GROWTH_AGENT_TOKEN`. The Vercel connector lacks permission to add production settings, so this needs a Vercel owner-level session. | agent | blocked | | |
+| G-008 | PROTECT | `/`, `/about/`, `/national-tools/`, `/national-tools/planting/`, `/niagara-border-crossing/`, `/lake-superior-circle-tour/` | Search Console emailed new indexing problems in November: a redirect error on the homepage property, plus new reasons on the other pages (the circle tour one is an alternate canonical, usually harmless). Read each alert's reason, fix the redirect error first, confirm the rest. | agent | open | | |
+| G-002 | SEASON | `/national-tools/white-christmas/` and its city pages | December is the only month this demand exists and it peaks before Dec 25. Check titles, descriptions and first answers for this year's phrasing and "will it snow on Christmas" question stems; confirm the newest city pages are indexed. Owning repo `izworskic/national-white-christmas`. | agent | open | | |
+| G-003 | SEASON | `/holiday-travel/` | Christmas and New Year travel peak. Refresh dates and answers before Dec 15. | agent | open | | |
+| G-004 | SEASON | `/michigan-ski-hills/`, `/michigan-snow-totals/` | Ski opening and first big snows. Title, description and first answer for ski-conditions and snow-totals searches, including "today" and "this weekend" phrasing. | agent | open | | |
+| G-005 | DEPTH | `/michigan-white-christmas-escapes/` | Last winter guide still sending most links to outside sites. Hand each card to the owned tool for its place, as in G-011 to G-014. | agent | open | | |
+| G-006 | CTR | `/northern-lights-michigan/` | Historically the site's largest impression page, with a CTR gap in the August 2026 export. Winter is dark-sky season. Re-rank against the summary once G-001 lands. | agent | open | | |
+| G-007 | SEASON | `/michigan-ice/`, `/michigan-ice-caves/`, `/frozen-lighthouses-michigan/`, `/snowmobile/` | Demand peaks January to February; land refreshes by mid-December. `/michigan-ice/` is generated: edit `scripts/ice/`, not `public/`. | agent | open | | |
+| G-009 | YIELD | all | Apply to a premium ad network as soon as eligible: Mediavine Journey first if sooner, Raptive at its published pageview minimum. Agree placement rules up front: no ads splitting tool cards, no ad-intent links. | Chris | blocked | | |
+| G-010 | RANK | top impression pages at average position 5 to 20 | Filled from `topImpressions` once G-001 lands. | agent | blocked | | |
+
+## Shipped, waiting for review
+
+| ID | Play | Pages | What shipped | Who | Status | PR | Review on |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| G-011 | DEPTH | `/frozen-michigan/` | Every card hands off to its own place page | agent | shipped | #2049 | 2026-12-27 |
+| G-012 | DEPTH | `/michigan-winter-weekends/` | Owned tools lead every stop; Grayling stop rewritten | agent | shipped | #2054 | 2026-12-27 |
+| G-013 | DEPTH | `/michigan-winter-activities/` | Each card hands off to the tool for its own place | agent | shipped | #2063 | 2026-12-28 |
+| G-014 | DEPTH | `/michigan-first-snow-adventures/`, `/michigan-late-fall-adventures/` | Place-specific handoffs; links to retired tools removed | agent | shipped | #2064 | 2026-12-28 |
+| G-015 | DEPTH | `/michigan-border-wait-times/`, `/niagara-border-crossing/` | Corridor links in both directions carry direction and vehicle | agent | shipped | #2070, #2072 | 2026-12-28 |
+
+## Done
+
+Move rows here when their review sets `won`, `no-effect` or `hurt`, with one line on what to repeat or avoid.
+
+| ID | Play | Pages | Result and lesson | PR |
+| --- | --- | --- | --- | --- |
