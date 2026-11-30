@@ -184,3 +184,30 @@ jobs:
           path: artifacts/aurora-recovery/
           retention-days: 7
           if-no-files-found: warn
+
+  million-shipping-handoffs-qa:
+    if: github.event_name == 'pull_request' && github.head_ref == 'growth/million-shipping-handoffs-20261129'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install isolated Playwright runtime
+        run: |
+          npm install --prefix /tmp/shipping-handoffs-qa --no-save --ignore-scripts --package-lock=false playwright@1.58.2
+          echo "NODE_PATH=/tmp/shipping-handoffs-qa/node_modules" >> "$GITHUB_ENV"
+          echo "CHROME_PATH=$(command -v google-chrome || command -v chromium-browser || command -v chromium)" >> "$GITHUB_ENV"
+      - name: Verify tracker handoffs on mobile and desktop with and without JavaScript
+        run: node scripts/verify-shipping-handoffs-browser.cjs --tracker-only
+      - name: Retain viewport and acceptance evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: million-shipping-handoffs-qa
+          path: docs/shipping-growth-2026-11-09/
+          retention-days: 7
+          if-no-files-found: warn

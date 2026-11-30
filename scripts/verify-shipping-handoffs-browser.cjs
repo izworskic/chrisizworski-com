@@ -39,10 +39,10 @@ const server = http.createServer((req, res) => {
         await page.goto(base + '/great-lakes-freighter-tracking/', {waitUntil:'domcontentloaded'});
         const nav = page.getByRole('navigation', {name:'Local ship-watching tools'});
         await nav.scrollIntoViewIfNeeded();
-        assert.equal(await nav.locator('a').count(), 3);
-        for (const [tool, heading] of [['duluth-canal-park','Duluth'],['welland-canal','Welland'],['soo-locks','Soo Locks']]) {
+        assert.equal(await nav.locator('a').count(), 5);
+        for (const [tool, slug, heading] of [['duluth-canal-park','duluth-canal-park','Duluth'],['welland-canal','welland-canal','Welland'],['soo-locks','soo-locks','Soo Locks'],['st-clair-river-ships','st-clair-river-ships','St\\. Clair River'],['detroit-freighters','detroit-river-freighters','Detroit']]) {
           await nav.locator('[data-track-tool="' + tool + '"]').click();
-          assert.equal(new URL(page.url()).pathname, '/' + tool + '/');
+          assert.equal(new URL(page.url()).pathname, '/' + slug + '/');
           assert.match(await page.locator('h1').innerText(), new RegExp(heading));
           await page.goBack({waitUntil:'domcontentloaded'});
         }
@@ -58,6 +58,11 @@ const server = http.createServer((req, res) => {
         assert.ok(await nav.evaluate(el => el.getBoundingClientRect().right <= innerWidth), 'handoff fits viewport');
         if (width === 390 && javaScriptEnabled) await nav.screenshot({path:path.join(output,'tracker-handoff-mobile.png')});
 
+        if (process.argv.includes('--tracker-only')) {
+          results.push({width,javaScriptEnabled,ais:'deliberate-503',navigation:'pass',tracking:javaScriptEnabled?'pass':'not-applicable'});
+          await context.close();
+          continue;
+        }
         await page.goto(base + '/soo-locks/', {waitUntil:'domcontentloaded'});
         const soo = page.getByRole('navigation', {name:'Follow Great Lakes shipping beyond the Soo'});
         assert.ok(await soo.evaluate(el => document.querySelector('#soo-schedule-answer').compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING));
