@@ -79,3 +79,12 @@ test('dated operator status and evidence note agree, uncertain reasons remain di
  assert.match(f.evidenceNote(resort('UNVERIFIED','INVALID_REPORT_DATE',2)),/invalid or in the future/);
  assert.match(f.evidenceNote(resort('UNVERIFIED','NO_LIFT_COUNT',null)),/does not publish a usable lift count/);
 });
+
+test('CARTO explorer preserves same-origin configuration, exact coordinates and static fallback',()=>{
+ const g=read('scripts/generate-michigan-ski-pages.mjs'),map=read('public/assets/michigan-ski-map.js');
+ for(const id of ['ski-map-reset','ski-map-selected','ski-map-status','ski-map-drag'])assert.ok(g.includes('id="'+id+'"'));
+ assert.match(g,/\/assets\/vendor\/leaflet-1\.9\.4\.css/);assert.match(g,/\/assets\/leaflet-1\.9\.4\.js/);
+ assert.match(map,/fetch\('\/api\/carto-basemap-config'/);assert.match(map,/basemaps\.cartocdn\.com\/rastertiles\/voyager/);
+ assert.match(map,/L\.marker\(\[r\.lat,r\.lon\]/);assert.match(map,/scrollWheelZoom:false/);assert.match(map,/fallbackMap\(/);assert.match(map,/mapGeneration\+\+;destroyMap\(\)/);
+ assert.doesNotMatch(map,/key=cb1_/);assert.ok(map.includes('OpenStreetMap contributors'));
+});
