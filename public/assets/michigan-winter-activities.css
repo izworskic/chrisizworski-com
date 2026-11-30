@@ -42,3 +42,9 @@
 .wf--activities .wf-photo[data-media-status="fallback"] figcaption{background:linear-gradient(transparent,#264b43 80%);color:white}
 .wf--activities .wf-photo[data-media-status="fallback"] figcaption a{color:white}
 @media(max-width:610px){.wf--activities .wf-photo-unavailable{padding:14px 12px 48px;gap:6px}.wf--activities .wf-photo-unavailable strong{font-size:1.15rem}.wf--activities .wf-photo-unavailable>span:last-child{font-size:.67rem}}
+.wf--activities .wf-links .wf-tool{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:7px 13px;border-radius:6px;background:#1d5b50;color:#fff;font-size:.78rem;line-height:1.25;text-decoration:none}
+.wf--activities .wf-links .wf-tool::after{content:'\2192'}
+.wf--activities .wf-links .wf-tool:hover{filter:brightness(1.12);text-decoration:none}
+.wf--activities .wf-links .wf-tool.wf-tool-more{background:#fff;color:#1d5b50;border:1px solid #1d5b50}
+.wf--activities .wf-links .wf-tool:focus-visible{outline:3px solid #a4783e;outline-offset:3px}
+@media(max-width:610px){.wf--activities .wf-links .wf-tool{width:100%;justify-content:space-between;font-size:.82rem}}
