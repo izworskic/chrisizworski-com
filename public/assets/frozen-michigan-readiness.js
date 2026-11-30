@@ -25,7 +25,10 @@
  });
  const SITE_IDS=new Set(Object.values(SITE_OWNER));
  const REPORT_STATES=new Set(['not-forming','forming','formed','degrading']);
- const localDay=now=>new Intl.DateTimeFormat('en-CA',{timeZone:'America/Detroit',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date(now));
+ function localDay(now){
+  const p=Object.fromEntries(new Intl.DateTimeFormat('en-US',{timeZone:'America/Detroit',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date(now)).map(x=>[x.type,x.value]));
+  return p.year+'-'+p.month+'-'+p.day;
+ }
  const validDay=d=>typeof d==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(d)&&Number.isFinite(Date.parse(d+'T00:00:00Z'))&&new Date(d+'T00:00:00Z').toISOString().slice(0,10)===d;
  const ALLOWED_REGIONS=new Set(['all','up','north','south']);
  const ACCESS_RANK=Object.freeze({documented:0,conditional:1,limited:2});
