@@ -2558,4 +2558,4 @@ This is an operational journal, not a record of proven ranking lift unless measu
 
 ## 2026-11-30: Michigan winter activity discovery (G-025)
 - Separate single-activity discovery from two-day planning, retain 18 field notes and existing specialist handoffs. Add exact activity and optional published seasonal calendar filters, including Thanksgiving exception. Correct NPS ice viewing, DNR boardwalk, Silver Lake, Muskegon summer wheel luge, Platte River facilities and ice safety. Use existing local Leaflet asset. No new API, route, dependency or ad change. Commercial outcomes NOT MEASURED.
-- Full CI, independent review, interactive browser and live deployment NOT VERIFIED. Date filter is not an opening or weather determination.
+- PR #2088 claimed. Full CI, independent review, interactive browser and live deployment NOT VERIFIED. Date filter is not an opening or weather determination.
