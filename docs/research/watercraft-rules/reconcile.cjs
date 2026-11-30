@@ -46,4 +46,29 @@ function reconcile(s,route,date){
  const season=schedule(s,date);
  return {routeDirection,stationDirection,directionEvidence,access,season,disposition:'withheld',routeAccepted:false};
 }
-module.exports={candidatePairs,schedule,reconcile,meters};
+// Closed-layer association is a snapshot presentation grouping, not a persistent
+// cross-layer identity proof. Match only the exact source-local ID AND coordinates,
+// require exactly one named base record, retain both records and their facts.
+function inventory(records){
+ const base=records.filter(r=>r.source!=='MT-layer-17');
+ const groups=base.map(r=>({id:r.recordId,name:r.name,sourceRecords:[r],closureOverlay:'not-established'}));
+ const unresolved=[];
+ for(const overlay of records.filter(r=>r.source==='MT-layer-17')){
+  const id=overlay.recordId.split(':').at(-1);
+  const matches=groups.filter(g=>{
+   const b=g.sourceRecords[0];
+   return ['MT-layer-18','MT-layer-19'].includes(b.source)&&b.name&&
+    b.recordId.split(':').at(-1)===id&&b.point[0]===overlay.point[0]&&b.point[1]===overlay.point[1];
+  });
+  if(matches.length!==1){unresolved.push(overlay.recordId);continue;}
+  matches[0].sourceRecords.push(overlay);
+  matches[0].closureOverlay='exact-id-and-point-association; not durable identity';
+ }
+ const associations=groups.reduce((n,g)=>n+g.sourceRecords.length-1,0);
+ return {rawCount:records.length,workingServiceRecords:groups.length+unresolved.length,
+  overlayAssociations:associations,unresolvedOverlays:unresolved,
+  physicalEntranceCount:null,identityAcceptance:false,
+  groups:groups.filter(g=>g.sourceRecords.length>1).map(g=>({id:g.id,name:g.name,
+   records:g.sourceRecords.map(r=>r.recordId),closureOverlay:g.closureOverlay}))};
+}
+module.exports={candidatePairs,schedule,reconcile,meters,inventory};

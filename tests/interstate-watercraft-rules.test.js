@@ -154,3 +154,22 @@ test('dated station evidence does not promote future dates or operating-year fla
  assert.equal(schedule(mt,'2027-03-01'),'schedule-unverified');
  assert.equal(schedule({source:'MT-layer-19',facts:{YEAR:'2023',OPERATNAL:'Y'}},'2026-11-30'),'stale-or-undated-partner-record');
 });
+
+test('closed Montana overlays group exact ID and point only; roles and ambiguous identities survive',()=>{
+ const {inventory}=require('../docs/research/watercraft-rules/reconcile.cjs');
+ const mk=(source,id,name,point)=>({source,recordId:source+':'+id,name,point,facts:{}});
+ const p=[-115,47],a=mk('MT-layer-18',1,'St. Regis',p),b=mk('MT-layer-17',1,null,p),
+ c=mk('MT-layer-17',2,null,p),d=mk('ID-stations',1,'Office',p),e=mk('ID-stations',2,'Roving Crew',p);
+ const q=inventory([a,b,c,d,e]);
+ assert.equal(q.rawCount,5);assert.equal(q.overlayAssociations,1);assert.equal(q.workingServiceRecords,4);
+ assert.deepEqual(q.unresolvedOverlays,[c.recordId]);assert.equal(q.physicalEntranceCount,null);
+ assert.equal(inventory([a,b,mk('MT-layer-19',1,'Another role',p)]).overlayAssociations,0);
+ assert.equal(inventory([a,mk('MT-layer-17',1,null,[-115,47.000001])]).overlayAssociations,0);
+});
+test('transportation source marker match never establishes entrance geometry',async()=>{
+ const {probeEntrances,references}=require('../docs/research/watercraft-rules/entrance-evidence.cjs');
+ const out=await probeEntrances(async url=>({body:references.find(r=>r.source===url).markers.join(' '),started:'2026-11-30',sha256:'fixture'}));
+ assert.ok(out.every(x=>x.status==='reference-delivered'&&x.entranceGeometry===null&&!x.entranceAccepted));
+ const bad=await probeEntrances(async()=>({body:'access denied',started:'2026-11-30',sha256:'fixture'}));
+ assert.ok(bad.every(x=>x.status==='reference-unverified'&&!x.entranceAccepted));
+});

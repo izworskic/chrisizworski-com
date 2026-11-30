@@ -64,8 +64,10 @@ async function main(){
  const rows=await Promise.all(work.map(async ([id,fn])=>{try{return await fn();}catch(e){return {id,status:'unavailable',error:e.message};}}));
  const routes=await require('./route-replay.cjs').replay(get,selected);
  const pairs=require('./reconcile.cjs').candidatePairs(selected);
+ const inventory=require('./reconcile.cjs').inventory(selected);
+ const entranceEvidence=await require('./entrance-evidence.cjs').probeEntrances(get);
  const wyStation=await alpine();
- console.log(JSON.stringify({mode:'bounded-research',checkedAt:new Date().toISOString(),rows,stationRecordCount:selected.length,identityPairs:pairs,routes,wyStation,routeAcceptance:false,visitorClearance:false},null,2));
+ console.log(JSON.stringify({mode:'bounded-research',checkedAt:new Date().toISOString(),rows,stationRecordCount:selected.length,inventory,identityPairs:pairs,routes,wyStation,entranceEvidence,routeAcceptance:false,visitorClearance:false},null,2));
  if(routes.some(r=>r.status!=='routed'))process.exitCode=1;
  if(rows.some(r=>r.status!=='delivered'))process.exitCode=1;
 }
