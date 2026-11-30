@@ -43,6 +43,8 @@ const intentionalRetirements = new Set([
 ]);
 
 const intentionalChanges = new Set([
+  // Nov 29 2026: Michigan-to-Niagara corridor link carries direction and vehicle (#2070); unversioned shared border script.
+  "/assets/michigan-border-crossings.js",
   // Nov 24 2026: aurora return features (since-last-check line, share link, calendar file); docs/return-contracts/northern-lights-michigan.md.
   "/northern-lights-michigan/",
   // November 23: canonical GLERL ice-cover record and measured winter handoffs.
