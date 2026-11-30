@@ -14,14 +14,14 @@ Highest priority first.
 
 | ID | Play | Pages | Why (evidence, no figures) | Who | Status | PR | Review on |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| G-001 | SETUP | all | M0. Agents cannot read Search Console, GA4 or AdSense yet, so every item below is ranked by judgment. Add `GROWTH_AGENT_TOKEN` to Vercel Production, the Codex environment and Claude Code, and connect GA4 and AdSense (`ops/growth-command-center/AUTO_INGESTION.md`). | Chris | open | | |
+| G-001 | SETUP | all | Partly met. Monthly Search Console, AdSense and GA4 reports are read from the owner's Gmail by Claude sessions. Still missing: per-page daily data for Codex and Claude through `GROWTH_AGENT_TOKEN`. The Vercel connector lacks permission to add production settings, so this needs a Vercel owner-level session. | agent | blocked | | |
+| G-008 | PROTECT | `/`, `/about/`, `/national-tools/`, `/national-tools/planting/`, `/niagara-border-crossing/`, `/lake-superior-circle-tour/` | Search Console emailed new indexing problems in November: a redirect error on the homepage property, plus new reasons on the other pages (the circle tour one is an alternate canonical, usually harmless). Read each alert's reason, fix the redirect error first, confirm the rest. | agent | open | | |
 | G-002 | SEASON | `/national-tools/white-christmas/` and its city pages | December is the only month this demand exists and it peaks before Dec 25. Check titles, descriptions and first answers for this year's phrasing and "will it snow on Christmas" question stems; confirm the newest city pages are indexed. Owning repo `izworskic/national-white-christmas`. | agent | open | | |
 | G-003 | SEASON | `/holiday-travel/` | Christmas and New Year travel peak. Refresh dates and answers before Dec 15. | agent | open | | |
 | G-004 | SEASON | `/michigan-ski-hills/`, `/michigan-snow-totals/` | Ski opening and first big snows. Title, description and first answer for ski-conditions and snow-totals searches, including "today" and "this weekend" phrasing. | agent | open | | |
 | G-005 | DEPTH | `/michigan-white-christmas-escapes/` | Last winter guide still sending most links to outside sites. Hand each card to the owned tool for its place, as in G-011 to G-014. | agent | open | | |
 | G-006 | CTR | `/northern-lights-michigan/` | Historically the site's largest impression page, with a CTR gap in the August 2026 export. Winter is dark-sky season. Re-rank against the summary once G-001 lands. | agent | open | | |
 | G-007 | SEASON | `/michigan-ice/`, `/michigan-ice-caves/`, `/frozen-lighthouses-michigan/`, `/snowmobile/` | Demand peaks January to February; land refreshes by mid-December. `/michigan-ice/` is generated: edit `scripts/ice/`, not `public/`. | agent | open | | |
-| G-008 | PROTECT | all | The Search Console Pages report (not found, crawled but not indexed) has not been reviewed this season. Owner exports it; an agent fixes with `search-demand`. | Chris, then agent | open | | |
 | G-009 | YIELD | all | Apply to a premium ad network as soon as eligible: Mediavine Journey first if sooner, Raptive at its published pageview minimum. Agree placement rules up front: no ads splitting tool cards, no ad-intent links. | Chris | blocked | | |
 | G-010 | RANK | top impression pages at average position 5 to 20 | Filled from `topImpressions` once G-001 lands. | agent | blocked | | |
 
