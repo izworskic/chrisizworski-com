@@ -7,7 +7,7 @@ const chromium=require('playwright').chromium;
 const {RESORTS}=require('../lib/michigan-ski/resorts');
 const root=path.resolve(__dirname,'../public'),out=path.resolve(__dirname,'../artifacts/michigan-ski');
 fs.mkdirSync(out,{recursive:true});
-let mode='one-open',tileOutage=false;
+let mode='one-open',tileOutage=false,mixedForecast=false;
 // Deterministic test-only tiles; real provider visibility is a separate production gate.
 const fixtureTile=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jxZkAAAAASUVORK5CYII=','base64');
 async function mockTiles(ctx){await ctx.route('https://*.basemaps.cartocdn.com/**',route=>tileOutage?route.abort():route.fulfill({contentType:'image/png',body:fixtureTile}));}
@@ -28,7 +28,7 @@ function snapshot(){
    {status:'UNVERIFIED',url:r.snow,reason:'SOURCE_UNAVAILABLE',reportUpdatedAt:null,checkedAt:now},
    ranking:{score:null,verdict:'OFF_SEASON_PLANNING',components:{travelValue:0}},
    weather:{alerts:[],weatherCoverage:'NWS_GRID_UNAVAILABLE',skiDays:{
-    saturday:{date:'2026-11-28',snowInches:null,lowF:null,highF:null},
+    saturday:{date:'2026-11-28',snowInches:mixedForecast?(r.slug==='pine-knob'?0:r.slug==='mt-bohemia'?3.5:null):null,lowF:null,highF:null},
     sunday:{date:'2026-11-29',snowInches:null,lowF:null,highF:null}},
     report24:null,report48:null,forecastSnowInches:null,lakeEffectWind:{status:'DATA_UNAVAILABLE'},
     snowmaking:{status:'UNAVAILABLE'}}};
@@ -79,6 +79,9 @@ async function run(){
    await page.waitForFunction(()=>document.querySelectorAll('#ski-point-map .ski-dot').length===18);
    await page.waitForFunction(()=>Array.from(document.querySelectorAll('#ski-point-map .leaflet-tile')).some(img=>img.complete&&img.naturalWidth>0));
    need(await page.locator('#ski-point-map.leaflet-container').count()===1,width+' uses real Leaflet renderer');
+   need(await page.locator('#ski-point-map .ski-marker-value.neutral .ski-location-dot').count()===18,width+' missing forecasts use neutral pins');
+   need((await page.locator('#ski-point-map .ski-marker-value').allTextContents()).every(v=>v===''),width+' no question marks or fabricated values');
+   need((await page.locator('#ski-map-forecast-note').innerText()).includes('Snowfall amounts are not available'),width+' explains missing forecast once above map');
    need((await page.locator('script[src*="michigan-ski-map.js"]').getAttribute('src')).includes('?v=carto-'),width+' map uses release-versioned script');
    need((await page.locator('link[href*="michigan-ski.css"]').getAttribute('href')).includes('?v=carto-'),width+' map uses release-versioned styles');
    need((await page.locator('#ski-point-map .leaflet-control-attribution').innerText()).includes('CARTO'),width+' CARTO attribution');
@@ -236,6 +239,7 @@ async function run(){
   await downPage.waitForFunction(()=>document.querySelector('#ski-map-status')?.textContent.includes('CARTO tiles unavailable'));
   await downPage.waitForFunction(()=>document.querySelectorAll('#ski-point-map .ski-dot').length===18);
   need(await downPage.locator('#ski-point-map .michigan-point-svg').count()===1,'outline fallback retains actual mapped resorts');
+  need(await downPage.locator('#ski-point-map .ski-map-pin.neutral').count()===18,'outline fallback also uses neutral pins');
   need(await downPage.locator('#ski-resort-carousel .ski-carousel-card').count()===18,'tile outage preserves carousel');
   await downPage.locator('.ski-map-explorer').screenshot({path:path.join(out,'390-carto-outage.png')});report.screenshots.push('390-carto-outage.png');
   await downPage.locator('#ski-point-map .ski-dot[data-slug="mt-bohemia"]').click();
@@ -254,6 +258,16 @@ async function run(){
   need(afterRetry.selected==='mt-bohemia','retry preserves selection '+JSON.stringify({beforeRetry,afterRetry}));
   need(await downPage.locator('#ski-point-map .ski-dot.selected').getAttribute('data-slug')==='mt-bohemia','retry preserves selected map marker');
   await downCtx.close();report.cases.push({width:390,cartoOutageFallback:true,cartoRecovery:true});
+  mixedForecast=true;
+  const mixedCtx=await browser.newContext({viewport:{width:390,height:900}});await mockTiles(mixedCtx);
+  const mixedPage=await mixedCtx.newPage();await mixedPage.clock.setFixedTime(new Date(fixtureNow));
+  await mixedPage.goto(url,{waitUntil:'domcontentloaded'});
+  await mixedPage.waitForFunction(()=>document.querySelectorAll('#ski-point-map .ski-marker-value').length===18);
+  need(await mixedPage.locator('#ski-point-map .ski-marker-value.neutral').count()===16,'mixed forecasts preserve neutral markers');
+  need(await mixedPage.locator('#ski-point-map [data-slug="pine-knob"] .ski-marker-value').innerText()==='0','valid zero is not missing');
+  need(await mixedPage.locator('#ski-point-map [data-slug="mt-bohemia"] .ski-marker-value').innerText()==='3.5','numeric snowfall preserved');
+  need((await mixedPage.locator('#ski-map-forecast-note').innerText()).includes('Numbers show NWS forecast snowfall'),'mixed availability legend');
+  await mixedCtx.close();mixedForecast=false;
   const ctx=await browser.newContext({javaScriptEnabled:false,viewport:{width:360,height:900}});
   const page=await ctx.newPage();
   await page.goto(url,{waitUntil:'domcontentloaded'});

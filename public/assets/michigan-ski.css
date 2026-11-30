@@ -229,3 +229,6 @@ html:not(.ski-js) .ski-map-explorer{display:none}
 
 /* Map renderer changes must not move the carousel's horizontal scroll anchor. */
 .ski-resort-carousel{overflow-anchor:none}
+
+/* Neutral resort locations are distinct from a valid zero-inch forecast. */
+.ski-marker-value.neutral{background:#f8fafb;border-color:#60788a}.ski-marker-value .ski-location-dot{display:block;width:8px;height:8px;border-radius:50%;background:#60788a}.ski-map-key .ski-neutral-key{display:inline-grid;place-items:center;background:#f8fafb;border:1.5px solid #60788a}.ski-map-key .ski-neutral-key::after{content:'';width:5px;height:5px;border-radius:50%;background:#60788a}.ski-map-forecast-note{margin:6px 0 9px;color:#385769;font-size:.86rem;line-height:1.45}

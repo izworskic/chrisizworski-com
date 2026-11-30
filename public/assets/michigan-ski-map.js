@@ -41,6 +41,7 @@ let resorts=[],outline=null,outlineFailed=false,selected=null,visible=[],scrollF
 let filters={region:'all',openOnly:false,planOnly:false},unavailable=false;
 const mapStatus=document.getElementById('ski-map-status'),resetMap=document.getElementById('ski-map-reset'),zoomSelected=document.getElementById('ski-map-selected'),dragToggle=document.getElementById('ski-map-drag');
 const retryMap=document.getElementById('ski-map-retry');
+const forecastNote=document.getElementById('ski-map-forecast-note');
 const coarse=window.matchMedia('(pointer: coarse)').matches;
 let cartoMap=null,markers=null,markerBySlug=new Map(),mapSignature='',boundsSignature='',mapMode='idle',mapGeneration=0,outlineLoading=false,tileLayer=null;
 function noteMap(value){if(mapStatus)mapStatus.textContent=value;}
@@ -78,6 +79,11 @@ function syncMarkers(focusSelected=false){
  for(const [slug,marker] of markerBySlug){const on=slug===selected,el=marker.getElement();if(el){el.classList.toggle('selected',on);el.setAttribute('aria-pressed',String(on));if(on&&focusSelected)el.focus();}marker.setZIndexOffset(on?1000:0);if(on)marker.openTooltip();else marker.closeTooltip();}
  mapControls();
 }
+function updateForecastNote(){
+ if(!forecastNote)return;
+ const count=visible.filter(r=>Number.isFinite(r.weather?.skiDays?.[currentDay()]?.snowInches)).length;
+ forecastNote.textContent=!visible.length?'No resorts match your filters.':count===0?'Snowfall amounts are not available for '+dayLabel()+'. Neutral pins show resort locations; select one for its latest operating report.':count<visible.length?'Numbers show NWS forecast snowfall in inches. Neutral pins identify resorts without a snowfall forecast.':'Numbers show NWS forecast snowfall in inches, not measured snow on the slopes.';
+}
 function drawMap(focusSelected=false){
  if(unavailable)return;
  if(mapMode==='outline'){drawOutline(focusSelected);return;}
@@ -89,7 +95,8 @@ function drawMap(focusSelected=false){
    if(!Number.isFinite(r.lat)||!Number.isFinite(r.lon))continue;
    const v=r.weather?.skiDays?.[currentDay()]?.snowInches,warning=(r.weather?.alerts||[]).some(a=>/Warning/i.test(a.event)),status=r.official?.status;
    const ring=isConfirmed(r)?'<span class="ski-status-ring '+(status==='OPEN_PER_OPERATOR'?'open':'closed')+'"></span>':'';
-   const icon=L.divIcon({className:'ski-dot ski-carto-marker',iconSize:[36,36],iconAnchor:[18,18],tooltipAnchor:[0,-18],html:'<span class="ski-marker-value'+(warning?' warning':'')+'" style="--ski-marker-color:'+color(v)+';--ski-marker-ink:'+(Number.isFinite(v)&&v>=3?'#fff':'#14283a')+'">'+(Number.isFinite(v)?fmt(v):'?')+'</span>'+ring});
+   const known=Number.isFinite(v);
+   const icon=L.divIcon({className:'ski-dot ski-carto-marker',iconSize:[36,36],iconAnchor:[18,18],tooltipAnchor:[0,-18],html:'<span class="ski-marker-value'+(known?'':' neutral')+(warning?' warning':'')+'" style="--ski-marker-color:'+color(v)+';--ski-marker-ink:'+(known&&v>=3?'#fff':'#14283a')+'">'+(known?fmt(v):'<span class="ski-location-dot" aria-hidden="true"></span>')+'</span>'+ring});
    const label=r.name+' · '+(Number.isFinite(v)?fmt(v)+' inches NWS forecast':'NWS forecast unavailable')+' · '+liftStatus(r);
    const marker=L.marker([r.lat,r.lon],{icon,title:label,alt:label,keyboard:true,riseOnHover:true}).addTo(markers);
    const tip=html('span','ski-carto-tooltip',r.name);marker.bindTooltip(tip,{direction:'top',offset:[0,-4],opacity:1});
@@ -240,7 +247,10 @@ function drawOutline(focusSelected=false){
   const warning=(r.weather?.alerts||[]).some(a=>/Warning/i.test(a.event));
   if(warning)g.append(svgNode('circle',{cx:x,cy:y,r:16,fill:'none',stroke:'#b96a16','stroke-width':2.5,'stroke-dasharray':'4 3'}));
   if(isConfirmed(r))g.append(svgNode('circle',{cx:x,cy:y,r:13,fill:'none',stroke:'#8fa7af','stroke-width':3,class:'ski-status-ring '+(r.official.status==='OPEN_PER_OPERATOR'?'open':'closed')}));
-  g.append(svgNode('circle',{cx:x,cy:y,r:10,fill:color(v),stroke:'#164456','stroke-width':1.6,class:'ski-map-pin'}));
+  const known=Number.isFinite(v);
+  g.append(svgNode('circle',{cx:x,cy:y,r:10,fill:known?color(v):'#f8fafb',stroke:'#164456','stroke-width':1.6,class:'ski-map-pin'+(known?'':' neutral')}));
+  if(known)g.append(svgNode('text',{x,y:y+3.5,'text-anchor':'middle',fill:v>=3?'#fff':'#14283a','font-size':9,'font-weight':800,'pointer-events':'none',class:'ski-outline-value'},fmt(v)));
+  else g.append(svgNode('circle',{cx:x,cy:y,r:3,fill:'#60788a','pointer-events':'none',class:'ski-location-dot','aria-hidden':'true'}));
   g.append(svgNode('title',{},r.name+': '+(Number.isFinite(v)?fmt(v)+' inches NWS forecast':'forecast unavailable')+'; '+liftStatus(r)));
   g.addEventListener('click',()=>pick(r.slug));
   g.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();pick(r.slug,true);}});
@@ -251,7 +261,7 @@ function drawOutline(focusSelected=false){
 }
 function refresh(){
  if(!resorts.length)return;
- visible=candidates();renderCarousel();drawMap();
+ visible=candidates();renderCarousel();updateForecastNote();drawMap();
 }
 track.addEventListener('scroll',()=>{
  if(scrollFrame||!visible.length)return;
@@ -282,7 +292,7 @@ document.addEventListener('michigan-ski:filters',event=>{
  filters={region:event.detail?.region||'all',openOnly:!!event.detail?.openOnly,planOnly:!!event.detail?.planOnly};refresh();
 });
 document.addEventListener('michigan-ski:error',()=>{
- unavailable=true;mapGeneration++;destroyMap();mapMode='idle';resorts=[];visible=[];selected=null;noteMap('Current map evidence is unavailable.');mapControls();
+ unavailable=true;mapGeneration++;destroyMap();mapMode='idle';resorts=[];visible=[];selected=null;noteMap('Current map evidence is unavailable.');if(forecastNote)forecastNote.textContent='Current snowfall evidence is unavailable.';mapControls();
  mount.replaceChildren(html('p','event','Live ski conditions are unavailable. Use the static resort guides below.'));
  track.replaceChildren(html('p','event','Resort reports unavailable. The dated opening announcement table remains available.'));
  if(statusEl)statusEl.textContent='Live map and carousel unavailable.';

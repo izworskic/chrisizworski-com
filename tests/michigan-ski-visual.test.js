@@ -96,3 +96,8 @@ test('Ski CARTO release assets revalidate and the outline offers a recovery acti
   const rule=config.headers.find(h=>h.source===source);assert.ok(rule,source);assert.ok(rule.headers.some(h=>h.key==='Cache-Control'&&h.value.includes('no-store')),source);
  }
 });
+
+test('neutral map pins distinguish absent snowfall from a valid zero and explain coverage',()=>{
+ const map=read('public/assets/michigan-ski-map.js'),g=read('scripts/generate-michigan-ski-pages.mjs');
+ assert.ok(map.includes('ski-location-dot'));assert.ok(map.includes('updateForecastNote'));assert.ok(g.includes('id="ski-map-forecast-note"'));assert.doesNotMatch(map,/fmt\(v\):'\?'/);assert.ok(map.includes('Number.isFinite(v)'));
+});
