@@ -7,7 +7,7 @@ export function shortlist(routes, choices) {
   const region = choices.region || 'all';
   const effort = choices.effort || 'all';
   return routes.filter(route =>
-    (mode === 'all' || route.tag === mode) &&
+    (mode === 'all' || (route.modes || route.tag || '').split(' ').includes(mode)) &&
     (region === 'all' || route.region === region) &&
     (effort === 'all' || route.effort === effort) &&
     (!choices.officialOnly || route.access === 'documented')
@@ -34,12 +34,13 @@ function init() {
   const trailNodes = [...document.querySelectorAll('.wf-story')];
   const routes = trailNodes.map(node => ({
     id: node.id, element: node,
-    tag: node.dataset.tag, region: node.dataset.region,
+    tag: node.dataset.tag, modes: node.dataset.modes, region: node.dataset.region,
     effort: node.dataset.effort, access: node.dataset.access,
     title: node.querySelector('h3')?.textContent?.trim() || 'Winter trail',
     context: node.querySelector('.wf-kicker')?.textContent?.trim() || '',
     use: node.querySelector('.trl-status')?.textContent?.trim() || '',
     caution: node.querySelector('.wf-access')?.textContent?.trim() || '',
+    routes: node.querySelector('.trl-routes')?.textContent?.trim() || '',
     source: node.dataset.evidence || ''
   }));
   let matches = [], offset = 0;
@@ -90,6 +91,11 @@ function init() {
       textNode('p','trl-desk-option-use',route.use),
       textNode('p','trl-desk-option-access',accessText[route.access] || 'Winter access must be checked independently.')
     );
+    if (route.routes) {
+      const details = document.createElement('details');
+      details.append(textNode('summary','','Named routes and distances'),textNode('p','trl-desk-option-routes',route.routes));
+      article.append(details);
+    }
     if (route.caution) {
       const details = document.createElement('details');
       const summary = textNode('summary','','Read the specific winter caution');
