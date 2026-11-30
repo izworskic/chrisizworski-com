@@ -23,13 +23,15 @@ function enumValue(v, allowed, key) {
 function tri(v,key) { enumValue(v,[true,false,null],key); }
 function receiptStatus(r, date, lastContact) {
   if (!r) return 'missing';
-  if (r.sameCraft !== true || r.authorized !== true || r.prohibited === true || r.receipt !== true) return 'invalid';
-  if (r.sealRequired !== false && r.sealIntact !== true) return 'invalid';
+  if (r.sameCraft !== true || r.authorized !== true || r.prohibited !== false || r.receipt !== true) return 'invalid';
+  if (![true,false].includes(r.sealRequired)) return 'unknown';
+  if (r.sealRequired && r.sealIntact !== true) return 'invalid';
   const inspected = day(r.inspectedOn);
   if (inspected > day(date)) return 'invalid';
   if (r.validThrough != null && day(r.validThrough) < day(date)) return 'expired';
   // No universal 30-day ordinary seal expiration is invented.
   if (lastContact == null) return 'unknown';
+  if (lastContact !== 'never' && day(lastContact)>day(date)) return 'invalid';
   if (lastContact !== 'never' && (day(lastContact) > inspected ||
       (day(lastContact) === inspected && r.afterLastContact !== true))) return 'invalid';
   return 'usable';
@@ -72,8 +74,11 @@ function assess(input) {
     add('pass',nonresident===true?'required':nonresident===false?'not-triggered':'unknown','Nonresident vessel AIS prevention pass; no fees asserted');
   }
   if(state==='ID') {
-    add('prelaunch',entering===true?'required':entering===false?'not-triggered':'unknown','Out-of-state craft inspection; no reciprocal exemption established');
-    add('decontamination',entering===true?'required':entering===false?'not-triggered':'unknown','Confirm process with Idaho inspector');
+    const recent=exposure==='within-30-days', local=localZone==='mid-snake-common';
+    const idTrigger=entering===true||recent||local?'required':entering===false&&exposure==='none-confirmed'&&localZone==='ordinary'?'not-triggered':'unknown';
+    add('prelaunch',idTrigger,'Out-of-state entry, recent infested-water exposure and local containment independently trigger inspection; no reciprocal exemption established');
+    add('decontamination',idTrigger,'Confirm applicable inspection/decontamination process with Idaho inspector');
+    add('drain-plugs','required','Drain water and remove or open barriers preventing drainage during land transport','https://invasivespecies.idaho.gov/watercraft-inspection-stations/');
     add('sticker',nonresident===true?'required':nonresident===false?'unknown':'unknown','Nonresident sticker; resident registration and vessel-specific obligations not modeled');
     add('local-decontamination',localZone==='mid-snake-common'?'required':localZone==='ordinary'?'not-triggered':'unknown',
       localZone==='mid-snake-conflict'?'Published reach descriptions differ; authority confirmation required':'Specific reach requires entry inspection and exit decontamination',SOURCE.ID_LOCAL);
@@ -100,6 +105,10 @@ function assess(input) {
   }
   if(rec==='expired'||rec==='invalid'||rec==='unknown') add('receipt-review','unknown','Inspection proof '+rec);
   if(station==='closed-only'||station==='unknown') add('station-alternative','unknown','Contact the official agency for current hours or an authorized inspector; no launch clearance');
-  return {mode:'research-only',state,date,receiptStatus:rec,rows,visitorClearance:false,productionEligible:false};
+  // No snapshot or provisional Wyoming rule can convey a positive legal determination.
+  const authorityUsable=inScope&&ruleEvidence==='reviewed-fixture'&&state!=='WY';
+  const evaluated=rows.map(row=>authorityUsable||row.status==='unknown'?row:
+    {...row,candidateStatus:row.status,status:'unknown',reason:'Unverified authority or date; candidate only. '+row.reason});
+  return {mode:'research-only',state,date,receiptStatus:rec,authorityUsable,rows:evaluated,visitorClearance:false,productionEligible:false};
 }
 module.exports={assess,receiptStatus,day,SOURCE,VERSION};

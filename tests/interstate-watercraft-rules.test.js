@@ -3,7 +3,7 @@ const test=require('node:test');
 const assert=require('node:assert/strict');
 const {assess,receiptStatus,day}=require('../docs/research/watercraft-rules/engine.cjs');
 const base={state:'MT',date:'2026-11-30',craft:{kind:'rigid',motorized:false},station:'none-confirmed',ruleEvidence:'reviewed-fixture',lastContact:'2026-11-20',nonresident:true,entering:true,exposure:'none-confirmed',flatheadOutside:false,divideWest:false,ballast:false,localZone:'ordinary'};
-const proof={state:'ID',sameCraft:true,authorized:true,receipt:true,sealRequired:true,sealIntact:true,inspectedOn:'2026-11-21',validThrough:'2026-12-01'};
+const proof={state:'ID',sameCraft:true,authorized:true,receipt:true,prohibited:false,sealRequired:true,sealIntact:true,inspectedOn:'2026-11-21',validThrough:'2026-12-01'};
 const run=(p={})=>assess({...base,...p});
 const row=(r,id)=>r.rows.find(x=>x.id===id);
 const status=(p,id)=>row(run(p),id).status;
@@ -50,6 +50,7 @@ test('WY revision cutoff and vessel length boundaries are not universal exemptio
  assert.equal(candidate({craft:{kind:'inflatable',motorized:false,lengthFt:10.01}}),'required');
  assert.equal(candidate({craft:{kind:'inflatable',motorized:true,lengthFt:9}}),'required');
  assert.equal(status({state:'WY',station:'open-encountered',craft:{kind:'paddleboard',motorized:false}},'roadside-exemption-conflict'),'unknown');
+ assert.equal(status({state:'WY',station:'open-encountered'},'roadside'),'unknown');
 });
 test('WY foreign reciprocity and unavailable stations never establish clearance',()=>{
  assert.equal(candidate({receipt:proof}),'unknown');
@@ -61,7 +62,10 @@ test('source failure, stale, conflict and indexed-only cannot certify launch',()
  for(const state of ['MT','ID','WY']) for(const ruleEvidence of ['reviewed-fixture','indexed-only','unavailable','conflict','stale']) {
   const r=run({state,ruleEvidence});
   assert.equal(r.visitorClearance,false);assert.equal(r.productionEligible,false);
-  if(ruleEvidence!=='reviewed-fixture') assert.equal(row(r,'authority').status,'unknown');
+  if(ruleEvidence!=='reviewed-fixture') {
+    assert.equal(row(r,'authority').status,'unknown');
+    assert.ok(r.rows.every(x=>x.status==='unknown'));
+  }
  }
 });
 test('strict calendar, unknown facts, and unsupported inputs',()=>{
@@ -74,3 +78,19 @@ test('strict calendar, unknown facts, and unsupported inputs',()=>{
  assert.equal(status({nonresident:null},'pass'),'unknown');
 });
 test('deterministic replay',()=>assert.deepEqual(run({receipt:proof}),run({receipt:proof})));
+
+test('Idaho infested-water exposure is independent of interstate entry',()=>{
+ assert.equal(status({state:'ID',entering:false,exposure:'within-30-days'},'prelaunch'),'required');
+ assert.equal(status({state:'ID',entering:false,exposure:'within-30-days'},'decontamination'),'required');
+ assert.equal(status({state:'ID',entering:false,exposure:'unknown'},'prelaunch'),'unknown');
+ assert.equal(status({state:'ID',entering:false,localZone:'mid-snake-common'},'prelaunch'),'required');
+ assert.equal(status({state:'ID',entering:false,localZone:'mid-snake-conflict'},'prelaunch'),'unknown');
+ assert.equal(status({state:'ID',entering:false},'drain-plugs'),'required');
+});
+test('uncertain seal status and prohibition cannot satisfy receipt',()=>{
+ assert.equal(receiptStatus({...proof,sealRequired:null},base.date,base.lastContact),'unknown');
+ assert.equal(receiptStatus({...proof,prohibited:null},base.date,base.lastContact),'invalid');
+});
+test('out-of-snapshot results never carry an affirmative status',()=>{
+ for(const state of ['MT','ID','WY']) assert.ok(run({state,date:'2027-03-01'}).rows.every(x=>x.status==='unknown'));
+});
