@@ -4,7 +4,7 @@ import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, rmSync } from 'nod
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
-import { documentationOnly, shouldSkipBuild, isMonitorDataBranch } from '../scripts/ignore-docs-build.mjs';
+import { documentationOnly, shouldSkipBuild, isMonitorDataBranch, isForeignProject, HUB_PROJECT_ID } from '../scripts/ignore-docs-build.mjs';
 import { readPinnedSource } from '../lib/pinned-build-source.mjs';
 
 test('only internal Markdown changes can skip a deployment', () => {
@@ -24,6 +24,19 @@ test('only named isolated monitoring data branches skip Vercel builds', () => {
   assert.equal(isMonitorDataBranch('feat/pukaskwa-condition-monitor'), false);
   assert.equal(isMonitorDataBranch('pukaskwa-conditions-data-other'), false);
   assert.equal(isMonitorDataBranch(undefined), false);
+});
+
+test('only the hub Vercel project builds this repository', () => {
+  assert.equal(isForeignProject(HUB_PROJECT_ID), false);
+  assert.equal(isForeignProject('prj_F0xWJhEmBNsEObrDWN3bhAZPa93H'), true); // national-garden-water
+  for (const id of [undefined, '', 'not-a-project-id']) assert.equal(isForeignProject(id), false);
+  const run = env => {
+    try { execFileSync(process.execPath, ['scripts/ignore-docs-build.mjs'], { env: { PATH: process.env.PATH, ...env }, stdio: 'pipe' }); return 0; }
+    catch (error) { return error.status; }
+  };
+  assert.equal(run({ VERCEL_PROJECT_ID: 'prj_F0xWJhEmBNsEObrDWN3bhAZPa93H', VERCEL_GIT_COMMIT_REF: 'main' }), 0, 'foreign project skips');
+  assert.equal(run({ VERCEL_PROJECT_ID: HUB_PROJECT_ID, VERCEL_GIT_COMMIT_REF: 'main' }), 1, 'hub builds');
+  assert.equal(run({ VERCEL_GIT_COMMIT_REF: 'main' }), 1, 'missing project id builds');
 });
 
 test('prebuilt trial is manual, main-only, and cannot publish production', () => {
