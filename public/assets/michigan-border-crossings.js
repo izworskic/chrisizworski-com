@@ -154,7 +154,16 @@
     });
   }
 
+  function syncNiagaraCorridor() {
+    var link = byId("niagaraCorridorLink");
+    if (!link) return;
+    var params = new URLSearchParams({direction: state.direction, traveler: state.lane === "nexus" ? "nexus" : state.vehicle});
+    link.href = "/niagara-border-crossing/?" + params.toString();
+    byId("niagaraCorridorNote").textContent = ["ready", "fast"].includes(state.lane) ? "Niagara does not preserve this dedicated lane selection; recheck lane eligibility there." : "Direction and vehicle selection carry over.";
+  }
+
   function updateUrl() {
+    syncNiagaraCorridor();
     var params = new URLSearchParams();
     if (state.direction !== "to_canada") params.set("direction", state.direction);
     if (state.vehicle !== "passenger") params.set("vehicle", state.vehicle);
@@ -830,6 +839,7 @@
       button.addEventListener("click", function () {
         state.direction = button.dataset.direction;
         adjustLane();
+        syncNiagaraCorridor();
         renderMain();
         track("change_direction");
       });
@@ -838,6 +848,7 @@
       button.addEventListener("click", function () {
         state.vehicle = button.dataset.vehicle;
         adjustLane();
+        syncNiagaraCorridor();
         trendRequestKey = "";
         renderMain();
         track("change_vehicle");
@@ -845,6 +856,7 @@
     });
     byId("laneSelect").addEventListener("change", function (event) {
       state.lane = event.target.value;
+      syncNiagaraCorridor();
       trendRequestKey = "";
       renderMain();
       track("change_lane");
@@ -939,7 +951,7 @@
   }
 
   adjustLane();
-  if (pageType === "main") bindMain();
+  if (pageType === "main") { bindMain(); syncNiagaraCorridor(); }
   if (pageType === "detail") bindDetail();
   loadData(false);
 

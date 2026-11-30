@@ -525,7 +525,19 @@
     return params.toString();
   }
 
+  function syncMichiganCorridor() {
+    const link = document.getElementById("michiganCorridorLink");
+    if (!link) return;
+    const supported = ["passenger", "commercial", "nexus"].includes(state.traveler);
+    const params = new URLSearchParams({direction: state.direction, vehicle: state.traveler === "commercial" ? "commercial" : "passenger"});
+    if (state.traveler === "nexus" && state.direction === "to_us") params.set("lane", "nexus");
+    link.href = "/michigan-border-wait-times/?" + params.toString();
+    link.hidden = !supported || state.oversize;
+    document.getElementById("michiganCorridorNote").textContent = !supported || state.oversize ? "Michigan's comparison does not support this traveler or oversize selection; check the operator's eligibility rules." : state.traveler === "nexus" && state.direction === "to_canada" ? "Direction carries over; Canada-bound reporting does not distinguish NEXUS lanes." : "Direction and vehicle selection carry over.";
+  }
+
   function syncUrl() {
+    syncMichiganCorridor();
     const url = new URL(window.location.href);
     url.searchParams.set("direction", state.direction);
     url.searchParams.set("traveler", state.traveler);

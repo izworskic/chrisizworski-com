@@ -179,9 +179,14 @@ test("border cluster is discoverable from hubs, sitemaps, machine-readable guida
 test("border corridors connect distinct regional decisions without claiming a fastest trip", () => {
   const niagara = readFileSync(path.join(root, "public/niagara-border-crossing/index.html"), "utf8");
   const registry = JSON.parse(readFileSync(path.join(root, "benchmarks/tool-network-registry.json"), "utf8"));
-  assert.match(main, /href="\/niagara-border-crossing\/">Niagara River bridge wait times and crossing conditions/);
+  assert.match(main, /href="\/niagara-border-crossing\/" id="niagaraCorridorLink">Niagara River bridge wait times and crossing conditions/);
   assert.match(main, /a shorter reported border wait alone does not establish a shorter trip/);
-  assert.match(niagara, /href="\/michigan-border-wait-times\/">Michigan–Ontario border waits/);
+  assert.match(niagara, /href="\/michigan-border-wait-times\/" id="michiganCorridorLink">Michigan–Ontario border waits/);
   assert.match(niagara, /Keep border processing time separate from the full driving trip/);
   assert.ok(registry.relationships.some(x => x.from === "border-waits" && x.to === "niagara-border"));
+});
+
+
+test("corridor handoffs preserve direction and vehicle in the actual link functions",()=>{
+ const vm=require("node:vm");const mi=js.match(/function syncNiagaraCorridor\(\) \{[\s\S]*?\n  \}/)[0];const ni=readFileSync(path.join(root,"public/assets/niagara-border-crossing.20261003d.js"),"utf8").match(/function syncMichiganCorridor\(\) \{[\s\S]*?\n  \}/)[0];const link={},note={};const nodes=id=>id.endsWith("Link")?link:note;let state={direction:"to_us",vehicle:"commercial",lane:"standard"};vm.runInNewContext(mi+";syncNiagaraCorridor()",{state,byId:nodes,URLSearchParams});assert.equal(link.href,"/niagara-border-crossing/?direction=to_us&traveler=commercial");state={direction:"to_us",traveler:"commercial",oversize:false};vm.runInNewContext(ni+";syncMichiganCorridor()",{state,document:{getElementById:nodes},URLSearchParams});assert.equal(link.href,"/michigan-border-wait-times/?direction=to_us&vehicle=commercial");assert.equal(link.hidden,false);state.traveler="pedestrian";vm.runInNewContext(ni+";syncMichiganCorridor()",{state,document:{getElementById:nodes},URLSearchParams});assert.equal(link.hidden,true);
 });
