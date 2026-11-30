@@ -14,7 +14,7 @@
   shore:['stop-2','stop-10','stop-11'],
   curtains:['stop-1','stop-3','stop-4'],
   falls:['stop-5','stop-6','stop-7','stop-9','stop-8'],
-  easy:['stop-2','stop-3','stop-10','stop-11','stop-9'],
+  easy:['stop-2','stop-3','stop-10','stop-11'],
   bay:[]
  });
  // Explicit scope matching. Lower Tahquamenon and Sand Point beach do not
@@ -23,6 +23,10 @@
   'stop-1':'sand-point','stop-3':'grand-island',
   'stop-4':'eben','stop-5':'tahquamenon-falls','stop-7':'wagner-falls'
  });
+ const SITE_IDS=new Set(Object.values(SITE_OWNER));
+ const REPORT_STATES=new Set(['not-forming','forming','formed','degrading']);
+ const localDay=now=>new Intl.DateTimeFormat('en-CA',{timeZone:'America/Detroit',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date(now));
+ const validDay=d=>typeof d==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(d)&&Number.isFinite(Date.parse(d+'T00:00:00Z'))&&new Date(d+'T00:00:00Z').toISOString().slice(0,10)===d;
  const ALLOWED_REGIONS=new Set(['all','up','north','south']);
  const ACCESS_RANK=Object.freeze({documented:0,conditional:1,limited:2});
  function weekendLabel(ms=Date.now()){
@@ -45,10 +49,11 @@
   return MODE_IDS[goal].map(id=>byId.get(id)).filter(c=>c&&
    (region==='all'||c.region===region)&&
    ACCESS_RANK[c.access]!=null&&ACCESS_RANK[c.access]<=ACCESS_RANK[access]
-  ).slice(0,3);
+  );
  }
  function freshBundle(bundle,now=Date.now()){
   if(!bundle||bundle.ok!==true||!Array.isArray(bundle.sites)||bundle.sites.length!==5)return false;
+  if(new Set(bundle.sites.map(s=>s?.id)).size!==SITE_IDS.size||!bundle.sites.every(s=>SITE_IDS.has(s?.id)))return false;
   const at=Date.parse(bundle.generatedAt),age=now-at;
   return Number.isFinite(age)&&age>=-120000&&age<=60*60000;
  }
@@ -60,7 +65,8 @@
   if(!e)return {kind:'unavailable',label:'Site evidence unavailable. No formation or access status inferred.'};
   const r=e.report,reportMs=r?.observedOn&&Date.parse(r.observedOn+'T00:00:00Z');
   const reportAge=now-reportMs;
-  const actualReport=e.reportFresh===true&&Number.isFinite(reportMs)&&reportAge>=-86400000&&reportAge<=72*3600000;
+  const today=localDay(now);
+  const actualReport=e.reportFresh===true&&r?.siteId===siteId&&typeof site.scope==='string'&&site.scope.length>0&&r.viewingScope===site.scope&&typeof site.manager==='string'&&site.manager.length>0&&r.authority===site.manager&&typeof r.source==='string'&&r.source.startsWith('https://')&&REPORT_STATES.has(r.state)&&validDay(r.observedOn)&&validDay(r.publishedOn)&&r.observedOn<=r.publishedOn&&r.publishedOn<=today&&Number.isFinite(reportMs)&&reportAge>=0&&reportAge<=72*3600000;
   const accessAt=Date.parse(e.accessReviewedAt||''),accessAge=now-accessAt;
   const accessRecent=e.access==='reviewed-open'&&Number.isFinite(accessAt)&&accessAge>=-120000&&accessAge<=24*3600000;
   const closure=e.access==='closed';
@@ -98,13 +104,16 @@
     make(doc,'p','Start with the Michigan Ice regional report for air-temperature history, wind and source-dated ice observations. The NOAA Great Lakes chart does not measure your local bay ice thickness or safety.'));
    const row=make(doc,'div',null,'fzn-choice-links');
    link(doc,row,'Saginaw Bay regional tracker','/michigan-ice/regions/saginaw-bay.html');
-   link(doc,row,'Michigan DNR ice safety','https://www.michigan.gov/dnr/education/safety-info/ice',true);
+   link(doc,row,'Michigan DNR ice safety','https://www.michigan.gov/dnr/education/safety-info/ice-safety',true);
    link(doc,row,'NOAA ice context','/michigan-ice/');
    panel.append(row);result.append(panel);
    stamp.textContent='Lake ice monitoring is observational only. No ice-crossing, fishing or travel recommendation is being generated.';
    return;
   }
-  const picks=candidates(cards(doc),opts);
+  const matches=candidates(cards(doc),opts);
+  const closed=matches.filter(c=>sourceSignal(c,bundle,now).kind==='closed');
+  const picks=matches.filter(c=>!closed.includes(c));
+  for(const c of closed){const name=c.el.querySelector('h3')?.textContent?.trim()||'Viewpoint';result.append(make(doc,'p',name+': access restriction recorded. Do not plan arrival here. Check the land manager.','fzn-choice-evidence'));}
   if(!picks.length){
    result.append(make(doc,'p','No documented viewpoint matches that combination. Widen the region or review current access requirements; this tool does not invent an alternate destination.'));
    stamp.textContent='No matching documented land-based viewing candidate.';
@@ -116,7 +125,7 @@
    'No verified current formation snapshot is available on this page.');
   picks.forEach((card,i)=>{
    const el=card.el,box=make(doc,'article',null,'fzn-choice'),title=el.querySelector('h3')?.textContent?.trim()||'Winter viewpoint';
-   box.append(make(doc,'span',(opts.scene==='curtains'?'Ice curtain':opts.scene==='falls'?'Winter waterfall':'Winter shoreline')+' · option '+(i+1),'fzn-choice-category'),
+   box.append(make(doc,'span',(card.tag==='curtains'?'Ice curtain':card.tag==='falls'?'Winter waterfall':'Winter shoreline')+' · option '+(i+1),'fzn-choice-category'),
     make(doc,'h3',title));
    const published=el.querySelector('.fzn-status')?.textContent?.trim();
    if(published)box.append(make(doc,'p','Published approach: '+published));
@@ -128,9 +137,7 @@
    link(doc,row,'Read full field note','#'+card.id).addEventListener('click',()=>doc.getElementById('wf-reset')?.click());
    const official=el.dataset.evidence;
    if(official){try{const u=new URL(official);if(u.protocol==='https:')link(doc,row,'Original land-manager / destination source',u.href,true);}catch(_){}}
-   if(SITE_OWNER[card.id])link(doc,row,'Read five-site formation evidence','/michigan-ice-caves/'+SITE_OWNER[card.id]+'/');
-   if(card.tag==='falls')link(doc,row,'Waterfall destination inventory','/upper-peninsula-waterfalls/');
-   if(card.tag==='shore')link(doc,row,'Great Lakes ice context (not safe ice)','/michigan-ice/');
+   for(const a of el.querySelectorAll('a.wf-tool')){const href=a.getAttribute('href');if(href&&href.startsWith('/')&&!href.startsWith('//'))link(doc,row,a.textContent.trim(),href);}
    box.append(row);result.append(box);
   });
  }

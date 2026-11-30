@@ -2555,3 +2555,7 @@ This is an operational journal, not a record of proven ranking lift unless measu
 - Corrected seasonal lock guidance, archive versus current berth evidence, winter museum access, harbor viewing caveats and the locks door count. Existing vessel tracking handoffs remain; no additional routes or services. Synchronized guide and sitemap freshness.
 - PR #2085 claimed. CI, independent review, browser replay, individual harbor access and private commercial outcomes NOT MEASURED or NOT VERIFIED as applicable.
 - Next action: complete the exact-head release gates, then verify public access and receiving tool context for each harbor.
+
+## 2026-11-30: Frozen Michigan field guide evidence protection (G-023)
+- Source and access audit: current NPS closure and normal road plowing, new DNR Upper Falls boardwalk, conditional Bond Falls approach, shoreline precautions; validate exact report identity, scope and dates, preserve original card handoffs, surface all matching access choices. No new infrastructure or live data model. Private growth outcomes NOT MEASURED.
+- CI, independent review, actual browser acceptance and live deployment NOT VERIFIED. Individual current parking and formation status remain unverified.
