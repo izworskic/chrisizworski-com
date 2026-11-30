@@ -37,7 +37,7 @@ function plans(){
  }
  return out;
 }
-let resorts=[],outline=null,outlineFailed=false,selected=null,visible=[],scrollFrame=0;
+let resorts=[],outline=null,outlineFailed=false,selected=null,visible=[],scrollFrame=0,lastScrollLeft=0;
 let filters={region:'all',openOnly:false,planOnly:false},unavailable=false;
 const mapStatus=document.getElementById('ski-map-status'),resetMap=document.getElementById('ski-map-reset'),zoomSelected=document.getElementById('ski-map-selected'),dragToggle=document.getElementById('ski-map-drag');
 const retryMap=document.getElementById('ski-map-retry');
@@ -70,7 +70,7 @@ async function startCarto(){
   tileLayer.on('loading',()=>{loaded=0;failed=0;});
   tileLayer.on('tileload',()=>{loaded++;});tileLayer.on('tileerror',()=>{failed++;});
   tileLayer.on('load',()=>{if(generation!==mapGeneration||unavailable)return;if(!loaded&&failed){fallbackMap('CARTO tiles unavailable.');return;}noteMap(failed?'Some CARTO tiles are unavailable. Resort locations and links remain usable.':coarse?'CARTO map ready. Pinch to zoom. Enable dragging to move the map, or use the resort cards.':'CARTO map ready. Drag to explore or use + / −. Scroll the page normally.');});
-  drawMap();tileLayer.addTo(cartoMap);mapControls();
+  drawMap();scrollCard();tileLayer.addTo(cartoMap);mapControls();
   if(window.ResizeObserver){const observer=new ResizeObserver(()=>cartoMap?.invalidateSize({pan:false}));observer.observe(mount);cartoMap.once('unload',()=>observer.disconnect());}
  }catch(_){if(generation===mapGeneration&&!unavailable)fallbackMap('CARTO map unavailable.');}
 }
@@ -136,7 +136,10 @@ function scrollOrigin(){return track.getBoundingClientRect().left+track.clientLe
 function scrollCard(){
  const i=selectedIndex();if(i<0)return;
  const card=track.querySelectorAll('.ski-carousel-card')[i];if(!card)return;
+ // Explicit selection owns this programmatic scroll; only a new horizontal movement may select another card.
+ if(scrollFrame){cancelAnimationFrame(scrollFrame);scrollFrame=0;}
  track.scrollTo({left:track.scrollLeft+card.getBoundingClientRect().left-scrollOrigin(),behavior:'instant'});
+ lastScrollLeft=track.scrollLeft;
 }
 function keepSelectedVisible(){
  const marker=markerBySlug.get(selected);
@@ -240,6 +243,9 @@ track.addEventListener('scroll',()=>{
  if(scrollFrame||!visible.length)return;
  scrollFrame=requestAnimationFrame(()=>{
   scrollFrame=0;if(!visible.length)return;
+  const position=track.scrollLeft;
+  if(Math.abs(position-lastScrollLeft)<0.5)return;
+  lastScrollLeft=position;
   const left=scrollOrigin();
   let nearest=null,distance=Infinity;
   for(const card of track.querySelectorAll('.ski-carousel-card')){

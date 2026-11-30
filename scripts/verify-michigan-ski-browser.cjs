@@ -240,12 +240,17 @@ async function run(){
   await downPage.locator('#ski-point-map .ski-dot[data-slug="mt-bohemia"]').click();
   need(await downPage.locator('#ski-resort-carousel .is-selected').getAttribute('data-slug')==='mt-bohemia','fallback selection still works');
   await downPage.locator('.ski-map-explorer').screenshot({path:path.join(out,'390-carto-outage.png')});report.screenshots.push('390-carto-outage.png');
+  const recoveryState=()=>downPage.locator('#ski-resort-carousel').evaluate(track=>({selected:track.querySelector('.is-selected')?.dataset.slug,left:track.scrollLeft,viewport:track.clientWidth}));
+  const beforeRetry=await recoveryState();
+  need(beforeRetry.selected==='mt-bohemia','fallback selection persists before retry '+JSON.stringify(beforeRetry));
   tileOutage=false;
   await downPage.locator('#ski-map-retry').click();
   await downPage.waitForFunction(()=>document.querySelector('#ski-map-status')?.textContent.includes('CARTO map ready'));
   need(await downPage.locator('#ski-point-map.leaflet-container').count()===1,'retry restores CARTO without reload');
   need(await downPage.locator('#ski-point-map .ski-dot').count()===18,'retry restores all resort markers');
-  need(await downPage.locator('#ski-resort-carousel .is-selected').getAttribute('data-slug')==='mt-bohemia','retry preserves selection');
+  const afterRetry=await recoveryState();
+  need(afterRetry.selected==='mt-bohemia','retry preserves selection '+JSON.stringify({beforeRetry,afterRetry}));
+  need(await downPage.locator('#ski-point-map .ski-dot.selected').getAttribute('data-slug')==='mt-bohemia','retry preserves selected map marker');
   await downCtx.close();report.cases.push({width:390,cartoOutageFallback:true,cartoRecovery:true});
   const ctx=await browser.newContext({javaScriptEnabled:false,viewport:{width:360,height:900}});
   const page=await ctx.newPage();
