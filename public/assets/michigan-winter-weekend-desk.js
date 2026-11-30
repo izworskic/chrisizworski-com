@@ -11,9 +11,61 @@
     snowshoe: {label:'Snowshoe & winter walking', ids:['stop-2','stop-8','stop-11','stop-1','stop-9','stop-5'], tool:'/michigan-winter-trails/',title:'Winter trail rules'},
     xc: {label:'Cross-country skiing', ids:['stop-8','stop-4','stop-9','stop-3','stop-11','stop-6'], tool:'/michigan-cross-country-skiing/',title:'XC grooming & operators'},
     downhill: {label:'Downhill skiing', ids:['stop-10','stop-5','stop-3'], tool:'/michigan-ski-hills/',title:'Compare ski hills'},
+    ice: {label:'Ice curtains & winter waterfalls', ids:['stop-1','stop-2','stop-5'], tool:'/frozen-michigan/',title:'Land-based ice viewing and access'},
+    stars: {label:'Dark skies & aurora', ids:['stop-7','stop-4','stop-9','stop-2'], tool:'/northern-lights-michigan/',title:'Aurora and cloud outlook'},
     ships: {label:'Winter ships & shores', ids:['stop-6','stop-3','stop-12','stop-7'], tool:'/great-lakes-freighter-tracking/',title:'Ship positions'},
     town: {label:'Sheltered town alternatives', ids:['stop-12','stop-10','stop-8','stop-3','stop-7','stop-11'], tool:'/michigan-winter-activities/',title:'Winter activity ideas'}
   });
+  // Editorial activity ideas, not forecasts or a statement of operator access.
+  const ACTIVITY_PLANS=Object.freeze({
+    snowshoe:{
+      'stop-2':'Choose a designated snowshoe loop near Upper Falls; check the current DNR map and avoid ski-only tracks.',
+      'stop-8':'Use a designated Vasa snowshoe loop, not the groomed ski deck.',
+      'stop-11':'Walk or snowshoe the Old Growth Forest Trail if open.',
+      'stop-1':'Consider the Munising Snowshoe Trail if access and snow are suitable; avoid overhead ice and the closed falls trail.',
+      'stop-9':'Choose a permitted mainland snowshoe trail; stay off steep icy bluffs.',
+      'stop-5':'Choose an open eastern Porkies winter snowshoe route; confirm road and trail access.'
+    },
+    xc:{
+      'stop-8':'Check grooming and use the designated Vasa Nordic trails.',
+      'stop-4':'Check Swedetown or Maasto Hiihto grooming and access.',
+      'stop-9':'Check Sleeping Bear Heritage Trail grooming and permitted access.',
+      'stop-3':'Check the Noquemanon trail operator for a suitable open Nordic loop.',
+      'stop-11':'Compare Hartwick Pines, Hanson Hills and Cross Country Ski HQ grooming.',
+      'stop-6':'Check Algonquin Cross-Country Ski Trail status before choosing a loop.'
+    },
+    downhill:{
+      'stop-10':'Compare open runs, lifts and hours at Boyne Mountain, The Highlands or Nub’s Nob.',
+      'stop-5':'Check operating lifts, natural snow and access at the Porkies Winter Sports Complex.',
+      'stop-3':'Check Marquette Mountain lifts, runs and operating hours.'
+    },
+    ice:{
+      'stop-1':'Check Sand Point formation reports and NPS access. View from land, outside fall zones.',
+      'stop-2':'Visit open Upper Falls overlooks if conditions allow; ice formation and Lower Falls access are separate.',
+      'stop-5':'Consider Bond Falls only with confirmed legal winter access and parking; otherwise choose another base.'
+    },
+    stars:{
+      'stop-7':'Consider Headlands after dark, with current park access, cloud cover and wind checks.',
+      'stop-4':'Choose a legal open public viewpoint in the Keweenaw; do not use closed scenic roads.',
+      'stop-9':'Use a confirmed open mainland viewing area, away from bluffs and lake ice.',
+      'stop-2':'Look for an open land-based viewpoint near Paradise; confirm night access and weather before travel.'
+    },
+    ships:{
+      'stop-6':'Check lock notices and recent ship positions; during maintenance choose shore history or a town visit rather than expect lockages.',
+      'stop-3':'Check active ship movements and public harbor access; avoid wave-swept rocks and breakwaters.',
+      'stop-12':'Check recent Detroit River positions and view from an open public land-based location.',
+      'stop-7':'Check recent ship activity and the marine outlook; use a land-based Straits viewpoint only.'
+    },
+    town:{
+      'stop-12':'Check hours at the Belle Isle Conservatory and Dossin Museum.',
+      'stop-10':'Browse Petoskey shops or book an indoor venue if open.',
+      'stop-8':'Check Grand Traverse Commons and downtown indoor stops.',
+      'stop-3':'Check Marquette Regional History Center hours and downtown options.',
+      'stop-7':'Choose open local shops or indoor venues; do not drive to Petoskey in hazardous conditions.',
+      'stop-11':'Check Hartwick Pines Visitor Center hours and downtown options.'
+    }
+  });
+  function activityPlan(kind,id){return ACTIVITY_PLANS[kind]?.[id]||null;}
   function detroitDate(ms) {
     const parts=new Intl.DateTimeFormat('en-US',{timeZone:'America/Detroit',year:'numeric',month:'numeric',day:'numeric',weekday:'short'})
       .formatToParts(new Date(ms));
@@ -42,12 +94,12 @@
   function shortlist(items,options={},ms=Date.now()) {
     const kind=options.kind||'snowshoe',region=options.region||'all',when=options.when||'upcoming';
     const cfg=MODES[kind];
-    if(!cfg||!['all','up','north','south'].includes(region)||!['upcoming','all'].includes(when))return [];
+    if(!Object.prototype.hasOwnProperty.call(MODES,kind)||!cfg||!['all','up','north','south'].includes(region)||!['upcoming','all'].includes(when))return [];
     const season=when==='upcoming'?weekendInfo(ms).window:null;
     if(season==='outside')return [];
     const byId=new Map(items.map(i=>[i.id,i]));
     return cfg.ids.map(id=>byId.get(id)).filter(i=>i&&(region==='all'||i.region===region)
-      &&(!season||i.windows.includes(season))).slice(0,3);
+      &&(!season||i.windows.includes(season))&&activityPlan(kind,i.id));
   }
   function cards(doc) {
     return Array.from(doc.querySelectorAll('.wf-story')).map(el=>({
@@ -88,7 +140,7 @@
     const clone=p.cloneNode(true),lead=clone.querySelector('strong');
     if(lead)lead.remove();
     const text=clone.textContent.replace(/\s+/g,' ').trim();
-    return text.length>305?text.slice(0,302).replace(/\s+\S*$/,'')+'…':text;
+    return text;
   }
   function render(doc,form,result,notice,ms=Date.now()) {
     const kind=form.elements.namedItem('kind').value;
@@ -99,6 +151,7 @@
     if(!validOrigin(origin)){
       originInput.setAttribute('aria-invalid','true');
       notice.dataset.state='error';
+      result.replaceChildren();
       notice.textContent='Enter a Michigan town or ZIP using 2–60 letters, numbers or ordinary punctuation, or leave the field blank.';
       return;
     }
@@ -121,10 +174,11 @@
       const el=item.el,c=n(doc,'article',null,'wkd-desk-choice');
       c.append(n(doc,'span',config.label+' · choice '+(index+1),'wkd-desk-kicker'));
       c.append(n(doc,'h3',el.querySelector('h3')?.textContent?.trim()||'Winter base town'));
-      const sat=n(doc,'p');sat.append(n(doc,'strong','Saturday idea: '),doc.createTextNode(planText(el,'wkd-day-box')));c.append(sat);
-      const alt=n(doc,'p');alt.append(n(doc,'strong','If the weather changes: '),doc.createTextNode(planText(el,'wkd-backup-box')));c.append(alt);
+      const prep=n(doc,'p');prep.append(n(doc,'strong','Friday check: '),doc.createTextNode('Review road conditions, the local forecast, and the operator or land manager’s current access notice.'));c.append(prep);
+      const sat=n(doc,'p');sat.append(n(doc,'strong',kind==='stars'?'After dark, if suitable: ':'Best weather window: '),doc.createTextNode(activityPlan(kind,item.id)));c.append(sat);
+      const alt=n(doc,'p');alt.append(n(doc,'strong','If conditions change: '),doc.createTextNode(planText(el,'wkd-backup-box')+' For hazardous travel or exposure, stay in town or postpone; confirm indoor hours.'));c.append(alt);
       const caution=el.querySelector('.wf-access')?.textContent?.replace(/\s+/g,' ').trim().replace(/^Field note before you go:\s*/,'');
-      if(caution)c.append(n(doc,'p','Winter access: '+(caution.length>300?caution.slice(0,297)+'…':caution),'wkd-desk-caution'));
+      if(caution)c.append(n(doc,'p','Winter access: '+caution,'wkd-desk-caution'));
       const links=n(doc,'div',null,'wkd-desk-links');
       a(doc,links,'Full 2-day guide','#'+item.id).addEventListener('click',()=>doc.getElementById('wf-reset')?.click());
       const src=sourceLink(el);
@@ -134,13 +188,12 @@
         catch(_){ return false; }
       });
       if(baseMap)a(doc,links,'View base town (not winter parking)',baseMap.href,true);
-      // NPS-listed address is a real winter-access reference, not a trailhead.
-      if(item.id==='stop-1')a(doc,links,'NPS Munising Falls address (confirm access)',
-        'https://www.google.com/maps/dir/?api=1&destination=1505%20Sand%20Point%20Road%2C%20Munising%2C%20MI%2049862',true);
+      if(item.id==='stop-1')a(doc,links,'NPS winter roads and parking','https://www.nps.gov/piro/planyourvisit/winter-road-closures.htm',true);
       a(doc,links,config.title,config.tool);
-      if(kind==='xc')a(doc,links,'Nordic snow signals','https://xcski.chrisizworski.com/',true);
-      if(kind==='ships')a(doc,links,'Winter layups','/great-lakes-freighter-winter-layup/');
-      if(['snowshoe','xc','downhill'].includes(kind))a(doc,links,
+      const used=new Set([config.tool]);
+      for(const link of el.querySelectorAll('a.wf-tool')){const href=link.getAttribute('href');if(href&&href.startsWith('/')&&!href.startsWith('//')&&!used.has(href)){a(doc,links,link.textContent.trim(),href);used.add(href);}}
+      if(kind==='ships'&&!used.has('/great-lakes-freighter-winter-layup/'))a(doc,links,'Winter layups','/great-lakes-freighter-winter-layup/');
+      if(['snowshoe','xc','downhill','ice'].includes(kind))a(doc,links,
         origin?'Snow depth from '+origin:'Modeled snow depth',depthUrl(origin));
       c.append(links);result.append(c);
     });
@@ -152,5 +205,5 @@
     form.addEventListener('submit',e=>{e.preventDefault();render(doc,form,result,notice);});
     render(doc,form,result,notice);
   }
-  return {MODES,weekendInfo,validOrigin,depthUrl,shortlist,mount};
+  return {MODES,weekendInfo,validOrigin,depthUrl,shortlist,activityPlan,mount};
 });

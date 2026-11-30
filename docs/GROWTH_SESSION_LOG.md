@@ -2555,3 +2555,7 @@ This is an operational journal, not a record of proven ranking lift unless measu
 - Corrected seasonal lock guidance, archive versus current berth evidence, winter museum access, harbor viewing caveats and the locks door count. Existing vessel tracking handoffs remain; no additional routes or services. Synchronized guide and sitemap freshness.
 - PR #2085 claimed. CI, independent review, browser replay, individual harbor access and private commercial outcomes NOT MEASURED or NOT VERIFIED as applicable.
 - Next action: complete the exact-head release gates, then verify public access and receiving tool context for each harbor.
+
+## 2026-11-30: Michigan Winter Weekends primary planner (G-024)
+- Seven activity modes, mode-specific outdoor or indoor plan, flexible weather window, Friday access check and existing destination links. Correct NPS Sand Point approach, DNR Tahquamenon boardwalk, Porkies closure scope, seasonal Soo lock activity and separate museum hours. Removed closed falls address shortcut. No new route, dependency, data call or ad change. Commercial outcomes NOT MEASURED.
+- Independent review, CI, actual browser acceptance and production replay NOT VERIFIED. No current opening, travel time or observed snow guarantee.
