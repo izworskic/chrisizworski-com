@@ -1,0 +1,7 @@
+# Private commercial scorecard
+
+Owner-directed commercial optimization, November 30, 2026. The existing protected Growth Command Center is the sole data path. Extend the agent summary from the stored snapshot; no new endpoint, credential, source call, public analytics page or schedule. Keep site figures private under AGENTS.md. No real measurement fixtures or figures in Git.
+
+Pilot scope: shipping registry canonical owners, plus the White Christmas hub and forecast. Report each page independently. Compare finalized consecutive equal-length search windows; missing or truncated rows are not zero. GA4 page sessions are not unique visitors across pages. Report returning-user counts only when measured, rates only with an adequate denominator. Distinguish tool handoff event counts from unique sessions and exclude official-source links from owned-tool engagement. Report revenue only from AdSense page attribution, with site totals kept separate. Operational acceptance is independently sourced from Sentinel, not inferred from analytics status. Missing, stale, mismatched or unavailable evidence is explicit. No causal uplift claims.
+
+G-001 remains blocked until authorized private data is available. The scorecard change does not claim that access is configured. G-020 owns the Duluth change and shared growth queue/session files; this PR intentionally does not edit those files concurrently. Review and CI required before owner-authorized merge.
