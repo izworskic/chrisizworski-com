@@ -1,5 +1,22 @@
+/* Published seasonal windows only. No actual opening or safety inference. */
+const winterActivityDiscovery=(()=>{
+ 'use strict';
+ function validDate(value){if(typeof value!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(value))return false;const t=Date.parse(value+'T00:00:00Z');return Number.isFinite(t)&&new Date(t).toISOString().slice(0,10)===value;}
+ function seasonAllows(season,date){
+  if(!date)return true;if(!validDate(date))return false;
+  const [year,month,day]=date.split('-').map(Number),md=month*100+day;
+  if(season==='fatbike')return md>=1215||md<=315;
+  if(season==='snowmobile')return md>=1201||md<=331;
+  if(season==='horseback'){const first=new Date(Date.UTC(year,10,1)).getUTCDay(),thanksgiving=1+(4-first+7)%7+21;return month===11&&day!==thanksgiving;}
+  return !season;
+ }
+ function matches(card,{tag='all',activity='all',region='all',effort='all',date=''}={}){return (tag==='all'||card.tag===tag)&&(activity==='all'||String(card.activity||'').split(' ').includes(activity))&&(region==='all'||card.region===region)&&(effort==='all'||card.effort===effort)&&seasonAllows(card.season,date);}
+ return {validDate,seasonAllows,matches};
+})();
+if(typeof module==='object'&&module.exports)module.exports=winterActivityDiscovery;
 /* FIELD_GUIDE_V1 winter: progressive filters, honest regional markers, CARTO / OSM fallback */
 (()=>{'use strict';
+if(typeof document==='undefined')return;
 /* Retain genuine credits; never substitute a photo of a different location.
    Offline/blocked originals fall back to an explicitly editorial panel, not a broken-image icon. */
 function revealPhotoFallback(im){
@@ -18,9 +35,9 @@ for(const im of document.querySelectorAll('.wf-photo img')){
  const fail=()=>{if(!fallbackAttempted&&im.dataset.fallbackSrc){fallbackAttempted=true;im.dataset.fallbackUsed='yes';im.src=im.dataset.fallbackSrc;return;}revealPhotoFallback(im)};
  im.addEventListener('error',fail);
  if(im.complete&&im.naturalWidth===0)fail();
-}const stories=[...document.querySelectorAll('.wf-story')];if(!stories.length)return;const regions=document.getElementById('wf-region'),efforts=document.getElementById('wf-effort'),chips=[...document.querySelectorAll('.wf-chip')],count=document.getElementById('wf-count'),empty=document.getElementById('wf-empty'),mapNode=document.getElementById('wf-map'),status=document.getElementById('wf-map-message');let tag='all',map=null,markers=[],tiles=null,userZoomed=false,fitOnce=false;const message=(s,kind)=>{status.textContent=s;status.dataset.state=kind||''};const shown=()=>stories.filter(c=>!c.hidden);const reset=()=>{tag='all';regions.value='all';efforts.value='all';filter()};
-chips.forEach(b=>b.addEventListener('click',()=>{tag=b.dataset.tag;filter()}));regions.addEventListener('change',filter);efforts.addEventListener('change',filter);document.getElementById('wf-reset')?.addEventListener('click',reset);document.getElementById('wf-show-all')?.addEventListener('click',reset);
-function filter(){for(const b of chips)b.setAttribute('aria-pressed',String(b.dataset.tag===tag));for(const c of stories)c.hidden=(tag!=='all'&&c.dataset.tag!==tag)||(regions.value!=='all'&&c.dataset.region!==regions.value)||(efforts.value!=='all'&&c.dataset.effort!==efforts.value);let n=shown().length;count.textContent=n?`Showing ${n} Michigan winter ${n===1?'outing':'outings'}. Check live snow, ice, or sky conditions before you head out.`:'No outings match those filters—try another region or effort level.';empty.hidden=n>0;refreshPins(false)}
+}const stories=[...document.querySelectorAll('.wf-story')];if(!stories.length)return;const activity=document.getElementById('wf-activity'),date=document.getElementById('wf-date'),regions=document.getElementById('wf-region'),efforts=document.getElementById('wf-effort'),chips=[...document.querySelectorAll('.wf-chip')],count=document.getElementById('wf-count'),empty=document.getElementById('wf-empty'),mapNode=document.getElementById('wf-map'),status=document.getElementById('wf-map-message');let tag='all',map=null,markers=[],tiles=null,userZoomed=false,fitOnce=false;const message=(s,kind)=>{status.textContent=s;status.dataset.state=kind||''};const shown=()=>stories.filter(c=>!c.hidden);const reset=()=>{tag='all';activity.value='all';date.value='';regions.value='all';efforts.value='all';filter()};
+chips.forEach(b=>b.addEventListener('click',()=>{tag=b.dataset.tag;activity.value='all';filter()}));activity.addEventListener('change',()=>{tag='all';filter()});date.addEventListener('change',filter);regions.addEventListener('change',filter);efforts.addEventListener('change',filter);document.getElementById('wf-reset')?.addEventListener('click',reset);document.getElementById('wf-show-all')?.addEventListener('click',reset);
+function filter(){for(const b of chips)b.setAttribute('aria-pressed',String(b.dataset.tag===tag));for(const c of stories)c.hidden=!winterActivityDiscovery.matches(c.dataset,{tag,activity:activity.value,date:date.value,region:regions.value,effort:efforts.value});let n=shown().length;count.textContent=n?`Showing ${n} Michigan winter ${n===1?'outing':'outings'}. ${date.value?'Published calendar rules applied; actual openings and conditions are not verified.':'Choose a date to apply published seasonal rules, or check the local source before you go.'}`:'No outings match those filters. Clear the date or change the activity, region or effort.';empty.hidden=n>0;refreshPins(false)}
 function refreshPins(initial){
  if(!map||!window.L)return;
  markers.forEach(m=>map.removeLayer(m));markers=[];
