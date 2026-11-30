@@ -66,7 +66,7 @@ function pageShell({title,description,url,h1,subtitle,content,slug=null}){
  '<meta property="og:url" content="'+url+'"><meta name="twitter:card" content="summary">',
  '<meta name="twitter:title" content="'+esc(title)+'"><meta name="twitter:description" content="'+esc(description)+'">',
  (!slug?'<link rel="stylesheet" href="/assets/vendor/leaflet-1.9.4.css">':''),
- '<link rel="stylesheet" href="/assets/michigan-ski.css">',
+ '<link rel="stylesheet" href="/assets/michigan-ski.css'+(!slug?'?v=carto-20261130':'')+'">',
  dataTag(json),'</head><body data-ski-page'+p+'>',
  '<a class="skip" href="#ski-main">Skip to ski decision</a>',
  '<header class="mast"><a href="/"><strong>Chris Izworski</strong></a><nav><a href="/michigan-ski-hills/">Michigan Ski Hills</a><a href="/michigan-snow-totals/">Snow Totals</a><a href="/utah-ski-access/">Utah Ski Access</a><a href="/tools/">All Tools</a></nav></header>',
@@ -80,7 +80,7 @@ function pageShell({title,description,url,h1,subtitle,content,slug=null}){
  content,
  '<footer class="foot"><p>Conditions and ski operations can change quickly. NWS forecast, nearby snow observations, active alerts and resort-reported operations are distinct sources. A warning is never a promise of powder or safe travel.</p>',
  '<p>Built by <a rel="author" href="https://chrisizworski.com/chris-izworski/">Chris Izworski</a> · © 2026 Chris Izworski · <a href="/michigan-ski-hills/">Michigan Ski Hills</a> · <a href="https://www.weather.gov/">National Weather Service</a></p></footer></main>',
- '<script defer src="/assets/michigan-ski.js"></script><script defer src="/assets/michigan-ski-decision.js"></script><script defer src="/assets/visitor-map-links.js"></script>'+(!slug?'<script defer src="/assets/leaflet-1.9.4.js"></script><script defer src="/assets/michigan-ski-map.js"></script>':'')+'</body></html>'
+ '<script defer src="/assets/michigan-ski.js'+(!slug?'?v=carto-20261130':'')+'"></script><script defer src="/assets/michigan-ski-decision.js'+(!slug?'?v=carto-20261130':'')+'"></script><script defer src="/assets/visitor-map-links.js"></script>'+(!slug?'<script defer src="/assets/leaflet-1.9.4.js"></script><script defer src="/assets/michigan-ski-map.js?v=carto-20261130"></script>':'')+'</body></html>'
  ].join('\n');
 }
 function details(r){
@@ -169,7 +169,7 @@ function index(){
  '<section class="map-section ski-map-explorer" aria-label="Michigan ski resort map and carousel">'+
  '<div class="map-heading"><h3>Explore the ski hills</h3><p class="small">Compare Michigan\'s ski areas by geography. Select a pin or swipe the resort cards to see the same hill. Numbers show NWS forecast inches for your chosen day, not on-hill measurements or lift openings.</p></div>'+
  '<div class="ski-map-key"><span class="key-dot" style="background:#d3e0e5"></span> 0″ <span class="key-dot" style="background:#a1d6d4"></span> Under 1″ <span class="key-dot" style="background:#39a7ad"></span> 1–3″ <span class="key-dot" style="background:#187b9b"></span> 3–6″ <span class="key-dot" style="background:#12456d"></span> 6″+ <span class="key-dot" style="background:#889aa4"></span> Forecast unavailable <span class="key-warning">◌</span> Winter warning <span class="key-dot" style="border:3px solid #176b4e;background:#fff"></span> Open per operator <span class="key-dot" style="border:2px dashed #a26532;background:#fff"></span> Closed per operator</div>'+
- '<div class="ski-map-toolbar" aria-label="Map view controls"><button id="ski-map-reset" type="button" disabled>Show all matching hills</button><button id="ski-map-selected" type="button" disabled>Zoom to selected hill</button><button id="ski-map-drag" type="button" aria-pressed="false" hidden>Enable map dragging</button></div>'+
+ '<div class="ski-map-toolbar" aria-label="Map view controls"><button id="ski-map-reset" type="button" disabled>Show all matching hills</button><button id="ski-map-selected" type="button" disabled>Zoom to selected hill</button><button id="ski-map-drag" type="button" aria-pressed="false" hidden>Enable map dragging</button><button id="ski-map-retry" type="button" hidden>Retry CARTO map</button></div>'+
  '<p id="ski-map-status" class="ski-map-help" role="status">Preparing Michigan map…</p>'+
  '<div id="ski-point-map" class="ski-point-map" aria-label="Interactive ski resort map"><p class="small">Preparing Michigan map…</p></div>'+
  '<div class="ski-carousel-heading"><p id="ski-carousel-status" class="small" role="status" aria-live="polite" aria-atomic="true">Resorts will appear here when data loads.</p><div class="ski-carousel-arrows"><button id="ski-carousel-prev" type="button" aria-label="Previous ski resort" aria-controls="ski-resort-carousel" disabled>Previous</button><button id="ski-carousel-next" type="button" aria-label="Next ski resort" aria-controls="ski-resort-carousel" disabled>Next</button></div></div>'+

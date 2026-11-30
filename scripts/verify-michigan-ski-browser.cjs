@@ -79,6 +79,8 @@ async function run(){
    await page.waitForFunction(()=>document.querySelectorAll('#ski-point-map .ski-dot').length===18);
    await page.waitForFunction(()=>Array.from(document.querySelectorAll('#ski-point-map .leaflet-tile')).some(img=>img.complete&&img.naturalWidth>0));
    need(await page.locator('#ski-point-map.leaflet-container').count()===1,width+' uses real Leaflet renderer');
+   need((await page.locator('script[src*="michigan-ski-map.js"]').getAttribute('src')).includes('?v=carto-'),width+' map uses release-versioned script');
+   need((await page.locator('link[href*="michigan-ski.css"]').getAttribute('href')).includes('?v=carto-'),width+' map uses release-versioned styles');
    need((await page.locator('#ski-point-map .leaflet-control-attribution').innerText()).includes('CARTO'),width+' CARTO attribution');
    if(width<=390){need(await page.locator('#ski-map-drag').isVisible(),width+' deliberate touch dragging toggle');await page.locator('#ski-map-drag').click();need(await page.locator('#ski-map-drag').getAttribute('aria-pressed')==='true',width+' touch dragging enabled');await page.locator('#ski-map-drag').click();}
    const mapImage=path.join(out,width+'-carto-fixture.png');await page.locator('.ski-map-explorer').screenshot({path:mapImage});report.screenshots.push(path.basename(mapImage));
@@ -235,10 +237,23 @@ async function run(){
   await downPage.waitForFunction(()=>document.querySelectorAll('#ski-point-map .ski-dot').length===18);
   need(await downPage.locator('#ski-point-map .michigan-point-svg').count()===1,'outline fallback retains actual mapped resorts');
   need(await downPage.locator('#ski-resort-carousel .ski-carousel-card').count()===18,'tile outage preserves carousel');
+  await downPage.locator('.ski-map-explorer').screenshot({path:path.join(out,'390-carto-outage.png')});report.screenshots.push('390-carto-outage.png');
   await downPage.locator('#ski-point-map .ski-dot[data-slug="mt-bohemia"]').click();
   need(await downPage.locator('#ski-resort-carousel .is-selected').getAttribute('data-slug')==='mt-bohemia','fallback selection still works');
-  await downPage.locator('.ski-map-explorer').screenshot({path:path.join(out,'390-carto-outage.png')});report.screenshots.push('390-carto-outage.png');
-  await downCtx.close();tileOutage=false;report.cases.push({width:390,cartoOutageFallback:true});
+  // Allow native scroll events and layout to settle before exercising recovery.
+  await downPage.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+  const recoveryState=()=>downPage.locator('#ski-resort-carousel').evaluate(track=>({selected:track.querySelector('.is-selected')?.dataset.slug,left:track.scrollLeft,viewport:track.clientWidth}));
+  const beforeRetry=await recoveryState();
+  need(beforeRetry.selected==='mt-bohemia','fallback selection persists before retry '+JSON.stringify(beforeRetry));
+  tileOutage=false;
+  await downPage.locator('#ski-map-retry').click();
+  await downPage.waitForFunction(()=>document.querySelector('#ski-map-status')?.textContent.includes('CARTO map ready'));
+  need(await downPage.locator('#ski-point-map.leaflet-container').count()===1,'retry restores CARTO without reload');
+  need(await downPage.locator('#ski-point-map .ski-dot').count()===18,'retry restores all resort markers');
+  const afterRetry=await recoveryState();
+  need(afterRetry.selected==='mt-bohemia','retry preserves selection '+JSON.stringify({beforeRetry,afterRetry}));
+  need(await downPage.locator('#ski-point-map .ski-dot.selected').getAttribute('data-slug')==='mt-bohemia','retry preserves selected map marker');
+  await downCtx.close();report.cases.push({width:390,cartoOutageFallback:true,cartoRecovery:true});
   const ctx=await browser.newContext({javaScriptEnabled:false,viewport:{width:360,height:900}});
   const page=await ctx.newPage();
   await page.goto(url,{waitUntil:'domcontentloaded'});

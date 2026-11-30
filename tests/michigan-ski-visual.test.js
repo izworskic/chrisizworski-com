@@ -88,3 +88,11 @@ test('CARTO explorer preserves same-origin configuration, exact coordinates and 
  assert.match(map,/L\.marker\(\[r\.lat,r\.lon\]/);assert.match(map,/scrollWheelZoom:false/);assert.match(map,/fallbackMap\(/);assert.match(map,/mapGeneration\+\+;destroyMap\(\)/);
  assert.doesNotMatch(map,/key=cb1_/);assert.ok(map.includes('OpenStreetMap contributors'));
 });
+
+test('Ski CARTO release assets revalidate and the outline offers a recovery action',()=>{
+ const g=read('scripts/generate-michigan-ski-pages.mjs'),map=read('public/assets/michigan-ski-map.js'),config=JSON.parse(read('vercel.json'));
+ assert.ok(g.includes('michigan-ski-map.js?v=carto-'));assert.ok(g.includes('id="ski-map-retry"'));assert.ok(map.includes('Retry CARTO'));
+ for(const source of ['/michigan-ski-hills','/michigan-ski-hills/:path*','/assets/michigan-ski.:ext(css|js)','/assets/michigan-ski-map.js','/assets/michigan-ski-decision.js']){
+  const rule=config.headers.find(h=>h.source===source);assert.ok(rule,source);assert.ok(rule.headers.some(h=>h.key==='Cache-Control'&&h.value.includes('no-store')),source);
+ }
+});
