@@ -40,23 +40,25 @@ function plans(){
 let resorts=[],outline=null,outlineFailed=false,selected=null,visible=[],scrollFrame=0;
 let filters={region:'all',openOnly:false,planOnly:false},unavailable=false;
 const mapStatus=document.getElementById('ski-map-status'),resetMap=document.getElementById('ski-map-reset'),zoomSelected=document.getElementById('ski-map-selected'),dragToggle=document.getElementById('ski-map-drag');
+const retryMap=document.getElementById('ski-map-retry');
 const coarse=window.matchMedia('(pointer: coarse)').matches;
 let cartoMap=null,markers=null,markerBySlug=new Map(),mapSignature='',boundsSignature='',mapMode='idle',mapGeneration=0,outlineLoading=false,tileLayer=null;
 function noteMap(value){if(mapStatus)mapStatus.textContent=value;}
-function mapControls(){if(resetMap)resetMap.disabled=!cartoMap||!visible.length;if(zoomSelected)zoomSelected.disabled=!cartoMap||!selected;if(dragToggle)dragToggle.hidden=!cartoMap||!coarse;}
+function mapControls(){if(resetMap)resetMap.disabled=!cartoMap||!visible.length;if(zoomSelected)zoomSelected.disabled=!cartoMap||!selected;if(dragToggle)dragToggle.hidden=!cartoMap||!coarse;if(retryMap)retryMap.hidden=mapMode!=='outline'||unavailable;}
 function fitResorts(){if(!cartoMap||!visible.length)return;cartoMap.fitBounds(visible.map(r=>[r.lat,r.lon]),{padding:[35,35],maxZoom:9,animate:false});}
 function focusResort(){const r=visible.find(x=>x.slug===selected);if(cartoMap&&r)cartoMap.setView([r.lat,r.lon],Math.max(10,cartoMap.getZoom()),{animate:false});}
 resetMap?.addEventListener('click',fitResorts);zoomSelected?.addEventListener('click',focusResort);
 dragToggle?.addEventListener('click',()=>{if(!cartoMap)return;const on=!cartoMap.dragging.enabled();if(on)cartoMap.dragging.enable();else cartoMap.dragging.disable();dragToggle.setAttribute('aria-pressed',String(on));dragToggle.textContent=on?'Disable map dragging':'Enable map dragging';});
 function destroyMap(){if(cartoMap)cartoMap.remove();cartoMap=null;markers=null;tileLayer=null;markerBySlug.clear();mapSignature='';boundsSignature='';mount.classList.remove('ski-carto-map');mapControls();}
-function fallbackMap(message){if(unavailable)return;mapGeneration++;destroyMap();mapMode='outline';noteMap(message+' The outline and resort cards remain available.');if(outline||outlineFailed){drawOutline();return;}mount.replaceChildren(html('p','small','Loading the Michigan outline…'));if(outlineLoading)return;outlineLoading=true;fetch('/assets/michigan-ski-outline.json',{cache:'force-cache'}).then(r=>{if(!r.ok)throw Error('MAP_OUTLINE_UNAVAILABLE');return r.json();}).then(d=>{if(d.type!=='MultiPolygon'||!Array.isArray(d.coordinates))throw Error('MAP_SHAPE_INVALID');outline=d;}).catch(()=>{outlineFailed=true;}).finally(()=>{outlineLoading=false;if(!unavailable&&mapMode==='outline')drawOutline();});}
+function fallbackMap(message){if(unavailable)return;mapGeneration++;destroyMap();mapMode='outline';mapControls();noteMap(message+' Showing a simplified outline, not the CARTO map. Retry CARTO or use the resort cards.');if(outline||outlineFailed){drawOutline();return;}mount.replaceChildren(html('p','small','Loading the Michigan outline…'));if(outlineLoading)return;outlineLoading=true;fetch('/assets/michigan-ski-outline.json',{cache:'force-cache'}).then(r=>{if(!r.ok)throw Error('MAP_OUTLINE_UNAVAILABLE');return r.json();}).then(d=>{if(d.type!=='MultiPolygon'||!Array.isArray(d.coordinates))throw Error('MAP_SHAPE_INVALID');outline=d;}).catch(()=>{outlineFailed=true;}).finally(()=>{outlineLoading=false;if(!unavailable&&mapMode==='outline')drawOutline();});}
+retryMap?.addEventListener('click',()=>{if(unavailable||mapMode!=='outline')return;mapMode='idle';mapControls();startCarto();});
 async function startCarto(){
  if(unavailable||mapMode!=='idle')return;
  if(!window.L){fallbackMap('Interactive map library unavailable.');return;}
- mapMode='loading';noteMap('Loading CARTO map…');const generation=++mapGeneration;
+ mapMode='loading';mapControls();noteMap('Loading CARTO map…');const generation=++mapGeneration;
  try{
-  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),5000);let config;
-  try{const response=await fetch('/api/carto-basemap-config',{credentials:'same-origin',signal:controller.signal});if(!response.ok)throw Error('CARTO_CONFIG_UNAVAILABLE');config=await response.json();}finally{clearTimeout(timer);}
+  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),12000);let config;
+  try{const response=await fetch('/api/carto-basemap-config',{credentials:'same-origin',cache:'no-store',signal:controller.signal});if(!response.ok)throw Error('CARTO_CONFIG_UNAVAILABLE');config=await response.json();}finally{clearTimeout(timer);}
   if(generation!==mapGeneration||unavailable)return;
   if(config?.provider!=='CARTO'||typeof config.key!=='string'||!config.key.trim())throw Error('CARTO_CONFIG_INVALID');
   mount.replaceChildren();mount.classList.add('ski-carto-map');
@@ -67,7 +69,7 @@ async function startCarto(){
   tileLayer=L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png?key='+encodeURIComponent(config.key.trim()),{subdomains:'abcd',maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> &copy; <a href="https://carto.com/attributions">CARTO</a>'});
   tileLayer.on('loading',()=>{loaded=0;failed=0;});
   tileLayer.on('tileload',()=>{loaded++;});tileLayer.on('tileerror',()=>{failed++;});
-  tileLayer.on('load',()=>{if(generation!==mapGeneration||unavailable)return;if(!loaded&&failed){fallbackMap('CARTO tiles unavailable.');return;}noteMap(failed?'Some CARTO tiles are unavailable. Resort locations and links remain usable.':coarse?'Pinch to zoom. Enable dragging to move the map, or use the resort cards.':'Drag to explore or use + / −. Scroll the page normally.');});
+  tileLayer.on('load',()=>{if(generation!==mapGeneration||unavailable)return;if(!loaded&&failed){fallbackMap('CARTO tiles unavailable.');return;}noteMap(failed?'Some CARTO tiles are unavailable. Resort locations and links remain usable.':coarse?'CARTO map ready. Pinch to zoom. Enable dragging to move the map, or use the resort cards.':'CARTO map ready. Drag to explore or use + / −. Scroll the page normally.');});
   drawMap();tileLayer.addTo(cartoMap);mapControls();
   if(window.ResizeObserver){const observer=new ResizeObserver(()=>cartoMap?.invalidateSize({pan:false}));observer.observe(mount);cartoMap.once('unload',()=>observer.disconnect());}
  }catch(_){if(generation===mapGeneration&&!unavailable)fallbackMap('CARTO map unavailable.');}
