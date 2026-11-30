@@ -2558,4 +2558,4 @@ This is an operational journal, not a record of proven ranking lift unless measu
 
 ## 2026-11-30: Michigan Winter Weekends primary planner (G-024)
 - Seven activity modes, mode-specific outdoor or indoor plan, flexible weather window, Friday access check and existing destination links. Correct NPS Sand Point approach, DNR Tahquamenon boardwalk, Porkies closure scope, seasonal Soo lock activity and separate museum hours. Removed closed falls address shortcut. No new route, dependency, data call or ad change. Commercial outcomes NOT MEASURED.
-- Independent review, CI, actual browser acceptance and production replay NOT VERIFIED. No current opening, travel time or observed snow guarantee.
+- PR #2087 claimed. Independent review, CI, actual browser acceptance and production replay NOT VERIFIED. No current opening, travel time or observed snow guarantee.

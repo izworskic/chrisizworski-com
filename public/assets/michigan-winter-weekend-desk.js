@@ -193,8 +193,8 @@
       const used=new Set([config.tool]);
       for(const link of el.querySelectorAll('a.wf-tool')){const href=link.getAttribute('href');if(href&&href.startsWith('/')&&!href.startsWith('//')&&!used.has(href)){a(doc,links,link.textContent.trim(),href);used.add(href);}}
       if(kind==='ships'&&!used.has('/great-lakes-freighter-winter-layup/'))a(doc,links,'Winter layups','/great-lakes-freighter-winter-layup/');
-      if(['snowshoe','xc','downhill','ice'].includes(kind))a(doc,links,
-        origin?'Snow depth from '+origin:'Modeled snow depth',depthUrl(origin));
+      if(['snowshoe','xc','downhill','ice'].includes(kind)&&(origin||!used.has(depthUrl(origin))))a(doc,links,
+        origin?'Snow depth context for '+origin:'Modeled snow depth',depthUrl(origin));
       c.append(links);result.append(c);
     });
   }
