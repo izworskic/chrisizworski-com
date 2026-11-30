@@ -38,12 +38,12 @@ function stationPayload(mode){
 (async()=>{
  const browser=await chromium.launch({headless:true,executablePath:process.env.CHROME_PATH||undefined});
  const report={fixture:'Synthetic NWS rows; pinned Leaflet; local fixture tiles, no live provider or ads',cases:[]};
- async function pageFor(width,mode='current',baseline=false,js=true,stationMode=null,clock=false){
+ async function pageFor(width,mode='current',baseline=false,js=true,stationMode=null,clock=false,tileMode='normal'){
   const ctx=await browser.newContext({viewport:{width,height:900},reducedMotion:'reduce',javaScriptEnabled:js});
   const page=await ctx.newPage(),errors=[];
   page.on('pageerror',e=>errors.push(e.message));
   if(clock)await page.clock.install({time:new Date(now)});
-  let requests=0;
+  let requests=0,tileRequests=0,tilesRecover=false;
   await page.route('**/*',async route=>{
    const u=new URL(route.request().url());
    if(u.origin===origin){
@@ -60,11 +60,16 @@ function stationPayload(mode){
     const f=path.resolve(leaflet,u.pathname.slice('/leaflet@1.9.4/dist/'.length));
     if(f.startsWith(leaflet+path.sep)&&fs.existsSync(f))return route.fulfill({path:f,headers:{'access-control-allow-origin':'*','content-type':f.endsWith('.css')?'text/css':f.endsWith('.js')?'application/javascript':'image/png'}});
    }
-   if(u.hostname.endsWith('.tile.openstreetmap.org'))return route.fulfill({body:png,contentType:'image/png'});
+   if(u.hostname.endsWith('.tile.openstreetmap.org')){
+    tileRequests++;
+    if(tileMode==='outage'&&!tilesRecover)return route.fulfill({status:503,body:'unavailable'});
+    if(tileMode==='partial'&&tileRequests<=3)return route.fulfill({status:503,body:'unavailable'});
+    return route.fulfill({body:png,contentType:'image/png'});
+   }
    return route.abort();
   });
   await page.goto(url,{waitUntil:'domcontentloaded'});
-  return {ctx,page,errors,requestCount:()=>requests};
+  return {ctx,page,errors,requestCount:()=>requests,recoverTiles:()=>{tilesRecover=true;}};
  }
  async function screenshot(page,name,locator){await page.locator(locator).screenshot({path:path.join(out,name+'.png'),animations:'disabled'});}
  async function ready(page){await page.locator('#regionChips button[data-region="eastern-up"]').waitFor();}
@@ -122,6 +127,24 @@ function stationPayload(mode){
    assert.deepEqual(errors,[]);await noOverflow(page);await screenshot(page,'after-390-'+mode,'.snow-answer');
    report.cases.push({width:390,state:mode,result:'PASS'});await ctx.close();
   }
+  // A partial tile failure must not remove the map; a complete failure offers a retry.
+  const partial=await pageFor(390,'current',false,true,'fresh-season',false,'partial');
+  await partial.page.locator('#snowMap img.leaflet-tile-loaded').first().waitFor();
+  assert.equal(await partial.page.locator('#snowMap').isVisible(),true);
+  assert.equal(await partial.page.locator('#snowMapRetry').isVisible(),false);
+  assert.deepEqual(partial.errors,[]);await partial.ctx.close();
+  const down=await pageFor(390,'current',false,true,'fresh-season',false,'outage');
+  await down.page.locator('#snowMapRetry').waitFor();
+  assert.equal(await down.page.locator('#snowMap').isVisible(),false);
+  assert.match(await down.page.locator('#snowSummary').innerText(),/6\.4 in\./);
+  assert.match(await down.page.locator('#snowTable tbody').innerText(),/Herman/);
+  const beforeRetry=down.requestCount();down.recoverTiles();await down.page.locator('#snowMapRetry').click();
+  await down.page.locator('#snowMap img.leaflet-tile-loaded').first().waitFor();
+  assert.equal(await down.page.locator('#snowMap').isVisible(),true);
+  assert.equal(await down.page.locator('#snowMapRetry').isVisible(),false);
+  assert.equal(down.requestCount(),beforeRetry,'map retry does not refetch NWS observations');
+  assert.deepEqual(down.errors,[]);await down.ctx.close();
+  report.cases.push({width:390,state:'partial-tile-failure-and-total-outage-recovery',result:'PASS'});
   // Same town, same report fixture, same season packet, pinned previous renderer.
   async function searchStation(page){
    await ready(page);

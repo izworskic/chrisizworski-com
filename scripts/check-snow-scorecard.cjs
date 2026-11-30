@@ -69,7 +69,7 @@ function serveHtml(req, res, live, season) {
     page.on('pageerror',error=>errors.push(error.message));
     if(!opts.noJS) await page.addInitScript(frozen => { Date.now=()=>frozen; },now);
     if(opts.blockTiles) await page.route(/tile\.openstreetmap\.org\//,route=>route.abort('failed'));
-    if(opts.blockLeaflet) await page.route('**/leaflet.js',route=>route.abort('failed'));
+    if(opts.blockLeaflet) await page.route(/\/leaflet(?:-1\.9\.4)?\.js(?:\?.*)?$/,route=>route.abort('failed'));
     if(opts.blockData) await page.route('**/api/michigan-snow-totals*',route=>route.abort('failed'));
     return {context,page,errors};
   }
