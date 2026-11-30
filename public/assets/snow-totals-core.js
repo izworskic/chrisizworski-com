@@ -279,6 +279,79 @@
     };
   }
 
+  // ---- My towns: saved on the visitor's device only ----
+  // Up to five towns, most recently checked first. Each keeps the time of the
+  // archive the visitor last saw, so a return visit can say what is new.
+  var TOWNS_MAX = 5;
+  var SINCE_MIN_MS = 30 * 60e3;
+  var SINCE_MAX_MS = 168 * HOUR; // the API keeps 7 days of reports
+  function townKey(t) { return cleanQuery(t); }
+  function isoOrNull(v) { return typeof v === 'string' && Number.isFinite(Date.parse(v)) ? v : null; }
+  function parseTowns(raw) {
+    var list;
+    try { list = JSON.parse(raw || '[]'); } catch (_) { return []; }
+    if (!Array.isArray(list)) return [];
+    var seen = {}, out = [];
+    list.forEach(function (x) {
+      var town = x && typeof x.town === 'string' ? x.town.trim().slice(0, 60) : '';
+      var k = townKey(town);
+      if (!k || seen[k] || out.length >= TOWNS_MAX) return;
+      seen[k] = true;
+      out.push({ town: town, lastCheckedAt: isoOrNull(x.lastCheckedAt) });
+    });
+    return out;
+  }
+  function townEntry(list, town) {
+    var k = townKey(town);
+    for (var i = 0; i < (list || []).length; i++) if (townKey(list[i].town) === k) return list[i];
+    return null;
+  }
+  function addTown(list, town) {
+    town = String(town || '').trim().slice(0, 60);
+    var k = townKey(town);
+    if (!k) return (list || []).slice();
+    var prev = townEntry(list, town);
+    var rest = (list || []).filter(function (x) { return townKey(x.town) !== k; });
+    return [{ town: town, lastCheckedAt: prev ? prev.lastCheckedAt : null }].concat(rest).slice(0, TOWNS_MAX);
+  }
+  function removeTown(list, town) { var k = townKey(town); return (list || []).filter(function (x) { return townKey(x.town) !== k; }); }
+  function markChecked(list, town, iso) {
+    var k = townKey(town);
+    return (list || []).map(function (x) { return townKey(x.town) === k ? { town: x.town, lastCheckedAt: isoOrNull(iso) } : x; });
+  }
+
+  // What changed for one town since the visitor last checked. Reports are
+  // dated observations, so this only counts new reports; it never forecasts.
+  function changeSince(town, reports, places, sinceIso, nowMs) {
+    var since = Date.parse(sinceIso);
+    if (!townKey(town) || !Number.isFinite(since) || !Number.isFinite(nowMs)) return null;
+    var age = nowMs - since;
+    if (age < SINCE_MIN_MS) return null;
+    if (age > SINCE_MAX_MS) return { status: 'beyond', sinceIso: sinceIso };
+    var fresh = (reports || []).filter(function (r) { var t = Date.parse(r.reportedAt); return t > since && t <= nowMs + HOUR; });
+    var label = titleCase(cleanQuery(town));
+    var askKind = /\s(county|co)$/.test(cleanQuery(town)) ? 'county' : 'town';
+    if (!fresh.length) return { status: 'none', kind: askKind, label: label, sinceIso: sinceIso };
+    var res = findTown(town, largestPerPlace(fresh), places);
+    var rows = res.kind === 'town' || res.kind === 'county' ? res.rows
+      : res.kind === 'nearby' ? res.nearby.map(function (n) { return n.row; }) : null;
+    if (!rows) return res.kind === 'unknown' && places ? { status: 'none', kind: askKind, label: label, sinceIso: sinceIso } : null;
+    rows = rows.slice().sort(function (a, b) { return b.inches - a.inches; });
+    return { status: rows.length ? 'new' : 'none', kind: res.kind, label: res.label || label, count: rows.length, top: rows[0] || null, sinceIso: sinceIso };
+  }
+  function sinceText(ch) {
+    if (!ch) return '';
+    if (ch.status === 'beyond') return 'Your last check here was more than 7 days ago, longer than this report archive keeps. These are the latest reports.';
+    var where = (ch.kind === 'county' ? 'in ' : 'near ') + ch.label;
+    var w = when(ch.sinceIso) + ' ET';
+    if (ch.status === 'none') return 'No new snow reports ' + where + ' since you last checked ' + w + '.';
+    var at = prettyPlace(ch.top.place);
+    if (ch.count === 1) return 'New since you last checked ' + w + ': ' + inches(ch.top.inches) + ' reported at ' + at +
+      (at.toLowerCase().indexOf(ch.label.toLowerCase()) === 0 ? '' : ', ' + where) + '.';
+    return 'New since you last checked ' + w + ': snow reported at ' + ch.count + ' places ' + where +
+      ', the largest ' + inches(ch.top.inches) + ' at ' + at + '.';
+  }
+
   return {
     stationContext: stationContext,
     HOUR: HOUR, WINDOWS: WINDOWS, WINDOW_HOURS: WINDOW_HOURS, WINDOW_LABEL: WINDOW_LABEL, REGIONS: REGIONS,
@@ -287,6 +360,8 @@
     normName: normName, baseTown: baseTown, prettyPlace: prettyPlace, cleanQuery: cleanQuery, milesBetween: milesBetween, compass: compass,
     nearest: nearest, lookupPlace: lookupPlace, findTown: findTown,
     inches: inches, relTime: relTime, when: when, shareUrl: shareUrl, shareText: shareText, parseParams: parseParams,
-    seasonStart: seasonStart, seasonLabel: seasonLabel, acisValue: acisValue, seasonStation: seasonStation
+    seasonStart: seasonStart, seasonLabel: seasonLabel, acisValue: acisValue, seasonStation: seasonStation,
+    TOWNS_MAX: TOWNS_MAX, parseTowns: parseTowns, townEntry: townEntry, addTown: addTown, removeTown: removeTown, markChecked: markChecked,
+    changeSince: changeSince, sinceText: sinceText
   };
 });

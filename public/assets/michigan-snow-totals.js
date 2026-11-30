@@ -10,6 +10,19 @@
   var SAVED_KEY = 'michigan-snow-totals:town';
   function savedTown() { try { return localStorage.getItem(SAVED_KEY) || ''; } catch (_) { return ''; } }
   function saveTown(t) { try { if (t) localStorage.setItem(SAVED_KEY, t); else localStorage.removeItem(SAVED_KEY); } catch (_) {} }
+  // "My towns": up to five, newest first, with the archive time last seen for each.
+  var TOWNS_KEY = 'ciz:michigan-snow-totals:towns:v1';
+  function readTowns() {
+    var list = [];
+    try { list = C.parseTowns(localStorage.getItem(TOWNS_KEY)); } catch (_) { list = []; }
+    if (!list.length && savedTown()) list = C.addTown([], savedTown()); // seed from the older single-town key
+    return list;
+  }
+  function writeTowns(list) { try { if (list.length) localStorage.setItem(TOWNS_KEY, JSON.stringify(list)); else localStorage.removeItem(TOWNS_KEY); } catch (_) {} }
+  var myTowns = readTowns();
+  var sinceShown = {};
+  function track(name, data) { try { if (typeof window.va === 'function') window.va('event', { name: name, data: data || {} }); } catch (_) {} }
+  function rememberTown(t) { saveTown(t); if (t) { myTowns = C.addTown(myTowns, t); writeTowns(myTowns); } }
   var fromSaved = !params.town && Boolean(savedTown());
   if (fromSaved) params.town = savedTown();
   var state = {
@@ -413,12 +426,39 @@
         esc(encodeURIComponent(origin)) + '">Check snow still on the ground near ' + esc(origin) +
         '</a><span>Snowfall reports are dated observations. The linked depth estimate is a separate NOAA model, checked against stations.</span></p>';
     }
+    // Return visit: what is new for this saved town since the last check on this device.
+    var sinceKey = state.town ? C.cleanQuery(state.town) : '';
+    if (html && sinceKey && !state.geo && result && /^(town|county|nearby)$/.test(result.kind)) {
+      var entry = C.townEntry(myTowns, state.town);
+      // Wait for the town list so the match is the same one the answer used.
+      if (state.places && !(sinceKey in sinceShown)) {
+        var ch = entry && entry.lastCheckedAt ? C.changeSince(state.town, state.data.reports || [], state.places, entry.lastCheckedAt, dataNow()) : null;
+        sinceShown[sinceKey] = C.sinceText(ch);
+        if (sinceShown[sinceKey]) track('Snow Towns Return Line', { status: ch.status });
+        if (entry) { myTowns = C.markChecked(myTowns, state.town, state.data.generatedAt); writeTowns(myTowns); }
+      }
+      if (sinceShown[sinceKey]) html = '<p class="since-last">' + esc(sinceShown[sinceKey]) + '</p>' + html;
+    }
     if (html && state.town && !state.geo) {
       html += '<p class="saved-note">' + (fromSaved ? 'Your saved town. ' : 'Saved on this device for your next visit. ') + '<button type="button" class="linkish" id="forgetTown">Forget</button></p>';
     }
     box.innerHTML = html;
     box.hidden = !html;
     share.hidden = !state.shareRow;
+    renderMyTowns();
+  }
+
+  function renderMyTowns() {
+    var el = $('myTowns');
+    if (!el) return;
+    var cur = state.town && !state.geo ? C.cleanQuery(state.town) : '';
+    var others = myTowns.filter(function (x) { return C.cleanQuery(x.town) !== cur; });
+    if (!others.length) { el.hidden = true; el.innerHTML = ''; return; }
+    el.innerHTML = '<span class="my-towns-label">My towns</span>' + myTowns.map(function (x) {
+      var on = C.cleanQuery(x.town) === cur;
+      return '<button type="button" class="my-town" data-my-town="' + esc(x.town) + '" aria-pressed="' + on + '">' + esc(x.town) + '</button>';
+    }).join('') + '<button type="button" class="linkish" id="clearTowns">Clear my towns</button>';
+    el.hidden = false;
   }
 
   function share() {
@@ -532,7 +572,7 @@
   $('townForm').addEventListener('submit', function (e) {
     e.preventDefault();
     state.town = $('townSearch').value.trim().slice(0, 60); state.geo = null; fromSaved = false;
-    saveTown(state.town);
+    rememberTown(state.town);
     loadPlaces().then(function () { render(false); });
   });
   $('townSearch').addEventListener('focus', loadPlaces, { once: true });
@@ -550,9 +590,19 @@
   });
   $('shareBtn').addEventListener('click', share);
   $('townResult').addEventListener('click', function (e) {
-    if (e.target.id === 'forgetTown') { saveTown(''); state.town = ''; fromSaved = false; $('townSearch').value = ''; render(false); return; }
+    if (e.target.id === 'forgetTown') { myTowns = C.removeTown(myTowns, state.town); writeTowns(myTowns); saveTown(''); state.town = ''; fromSaved = false; $('townSearch').value = ''; render(false); return; }
     var b = e.target.closest('button[data-town]'); if (!b) return;
-    $('townSearch').value = b.getAttribute('data-town'); state.town = b.getAttribute('data-town').replace(/ Township,.*$/, ''); state.geo = null; fromSaved = false; saveTown(state.town); render(false);
+    $('townSearch').value = b.getAttribute('data-town'); state.town = b.getAttribute('data-town').replace(/ Township,.*$/, ''); state.geo = null; fromSaved = false; rememberTown(state.town); render(false);
+  });
+
+  var myTownsEl = $('myTowns');
+  if (myTownsEl) myTownsEl.addEventListener('click', function (e) {
+    if (e.target.id === 'clearTowns') { myTowns = []; writeTowns(myTowns); saveTown(''); renderMyTowns(); return; }
+    var b = e.target.closest('button[data-my-town]'); if (!b) return;
+    var t = b.getAttribute('data-my-town');
+    $('townSearch').value = t; state.town = t; state.geo = null; fromSaved = true; saveTown(t);
+    track('Snow Towns Switch');
+    loadPlaces().then(function () { render(false); });
   });
 
   // Browser suspension can delay timers. Recheck immediately when a tab returns.
