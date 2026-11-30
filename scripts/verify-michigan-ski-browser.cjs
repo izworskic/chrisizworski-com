@@ -40,6 +40,8 @@ const server=http.createServer(async(req,res)=>{
   if(!file.startsWith(root+path.sep)){res.writeHead(403);res.end();return;}
   const st=await fs.promises.stat(file).catch(()=>null);
   if(!st?.isFile()){res.writeHead(404);res.end('Not found');return;}
+  // Model an edge-cached API and slow secondary deferred script, reproducing the public event race.
+  if(url.pathname==='/assets/michigan-ski-map.js')await new Promise(resolve=>setTimeout(resolve,500));
   res.writeHead(200,{'Content-Type':mime[path.extname(file)]||'application/octet-stream'});
   res.end(await fs.promises.readFile(file));
  }catch{res.writeHead(500);res.end('Error');}

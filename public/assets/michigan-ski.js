@@ -346,5 +346,8 @@ window.addEventListener('pageshow',checkFreshness);
 document.addEventListener('click',checkFreshness,true);
 document.addEventListener('change',checkFreshness,true);
 document.addEventListener('keydown',checkFreshness,true);
-load();
+// The deferred map and decision scripts must subscribe before the initial API
+// response can emit its one-time evidence event, even on an edge-cache hit.
+if(document.readyState==='loading'||document.readyState==='interactive')document.addEventListener('DOMContentLoaded',load,{once:true});
+else load();
 })();
