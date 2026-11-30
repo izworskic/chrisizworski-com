@@ -48,3 +48,7 @@
 .wf--activities .wf-links .wf-tool.wf-tool-more{background:#fff;color:#1d5b50;border:1px solid #1d5b50}
 .wf--activities .wf-links .wf-tool:focus-visible{outline:3px solid #a4783e;outline-offset:3px}
 @media(max-width:610px){.wf--activities .wf-links .wf-tool{width:100%;justify-content:space-between;font-size:.82rem}}
+
+/* Discovery date and activity controls retain the existing responsive field guide layout. */
+.wf--activities .wf-controls input[type=date]{width:100%;min-width:0;font:inherit;border:1px solid #b9c7bf;border-radius:4px;padding:8px;background:#fff;color:#243e33;box-sizing:border-box}
+.wf--activities .wfa-date-hint{font-size:.78rem;color:#52645d;line-height:1.5;margin:8px 0}
