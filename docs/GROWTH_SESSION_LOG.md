@@ -2560,6 +2560,10 @@ This is an operational journal, not a record of proven ranking lift unless measu
 - Source and access audit: current NPS closure and normal road plowing, new DNR Upper Falls boardwalk, conditional Bond Falls approach, shoreline precautions; validate exact report identity, scope and dates, preserve original card handoffs, surface all matching access choices. No new infrastructure or live data model. Private growth outcomes NOT MEASURED.
 - PR #2086 claimed. CI, independent review, actual browser acceptance and live deployment NOT VERIFIED. Individual current parking and formation status remain unverified.
 
+## 2026-11-30: Michigan Winter Weekends primary planner (G-024)
+- Seven activity modes, mode-specific outdoor or indoor plan, flexible weather window, Friday access check and existing destination links. Correct NPS Sand Point approach, DNR Tahquamenon boardwalk, Porkies closure scope, seasonal Soo lock activity and separate museum hours. Removed closed falls address shortcut. No new route, dependency, data call or ad change. Commercial outcomes NOT MEASURED.
+- PR #2087 claimed. Independent review, CI, actual browser acceptance and production replay NOT VERIFIED. No current opening, travel time or observed snow guarantee.
+
 ## 2026-11-30: Michigan winter activity discovery (G-025)
 - Separate single-activity discovery from two-day planning, retain 18 field notes and existing specialist handoffs. Add exact activity and optional published seasonal calendar filters, including Thanksgiving exception. Correct NPS ice viewing, DNR boardwalk, Silver Lake, Muskegon summer wheel luge, Platte River facilities and ice safety. Use existing local Leaflet asset. No new API, route, dependency or ad change. Commercial outcomes NOT MEASURED.
 - PR #2088 claimed. Full CI, independent review, interactive browser and live deployment NOT VERIFIED. Date filter is not an opening or weather determination.
