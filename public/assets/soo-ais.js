@@ -11,7 +11,6 @@
   const cardHeading = document.getElementById('soo-next-ship-heading');
   const cardBody = document.getElementById('sooNextBody');
   const cardNow = document.getElementById('sooNextNow');
-  const nextList = document.getElementById('sooNextList');
   let map, layer, focusLayer, detailPopup, fitted = false, busy = false, mapStarted = false, polling = false, previous, previousFailed = false;
   let selectedMarker = null, nearExpiryTimer = null;
   const nearMotion = window.SooNearLockMotion;
@@ -158,174 +157,21 @@
   const checkElsewhere = () => hotlineSeason() ? 'Call the hotline at 906-202-1333, or see the other ways to check further down this page.' : 'See the other ways to check further down this page; the USACE boat hotline runs only May 1 to October 31.';
   const chamberWhere = chamber => chamber === 'poe' ? 'The Poe is the second chamber out from the viewing platform.' : 'The MacArthur is the chamber right below the viewing platform.';
 
-  // ---- next-ship answer block & next-at-the-locks list ----
-  function relMinutes(iso) {
-    const ms = Date.parse(iso);
-    return Number.isFinite(ms) ? Math.round((ms - Date.now()) / 60000) : null;
-  }
-  function relPhrase(min) {
-    if (min === null) return 'Heading for the locks';
-    if (min <= 1) return 'Arriving now';
-    if (min < 60) return 'Arriving in about ' + min + ' minutes';
-    const h = Math.floor(min / 60), r = min % 60;
-    return 'Arriving in about ' + h + (h === 1 ? ' hour' : ' hours') + (r ? ' ' + r + ' min' : '');
-  }
-  function relShort(min) {
-    if (min === null) return '';
-    if (min <= 1) return 'now';
-    if (min < 60) return 'in ' + min + ' min';
-    const h = Math.floor(min / 60), r = min % 60;
-    return 'in ' + h + ' hr' + (r ? ' ' + r + ' min' : '');
-  }
-  function windowValue(startIso, endIso) {
-    const p = document.createElement('p');
-    p.className = 'hs-answer__value next-ship-window';
-    const a = clock(startIso), b = clock(endIso);
-    const ma = a.match(/^(.+?)\s+(AM|PM)$/), mb = b.match(/^(.+?)\s+(AM|PM)$/);
-    if (ma && mb && ma[2] === mb[2]) {
-      p.append(document.createTextNode(ma[1] + ' to ' + mb[1] + ' '), text('span', mb[2], 'hs-answer__unit'));
-    } else if (mb) {
-      p.append(document.createTextNode(a + ' to ' + mb[1] + ' '), text('span', mb[2], 'hs-answer__unit'));
-    } else {
-      p.textContent = a + ' to ' + b;
-    }
-    return p;
-  }
-  function freshnessLine(checkedAt) {
-    const p = document.createElement('p');
-    p.className = 'hs-fresh';
-    const updated = checkedAt ? clock(checkedAt) : clock(new Date().toISOString());
-    p.append(document.createTextNode('Expected at the locks, Eastern time. '), text('strong', 'Updated ' + updated), document.createTextNode(', refreshes every minute.'));
-    return p;
-  }
-  function routeLine(ship) {
-    const miles = Number(ship.channelMilesToLocks);
-    if (!Number.isFinite(miles)) return null;
-    const scale = miles <= 15 ? 15 : miles <= 30 ? 30 : miles <= 45 ? 45 : 60;
-    const pos = Math.max(4, Math.min(96, ((scale - miles) / scale) * 100));
-    const wrap = document.createElement('div');
-    wrap.className = 'hs-route';
-    wrap.style.setProperty('--hs-pos', pos.toFixed(1) + '%');
-    const sc = document.createElement('div');
-    sc.className = 'hs-route__scale';
-    sc.append(
-      text('span', scale + ' river miles out'),
-      text('span', String(Math.round(scale * 2 / 3))),
-      text('span', String(Math.round(scale / 3))),
-      text('span', 'Soo Locks')
-    );
-    const track = document.createElement('div');
-    track.className = 'hs-route__track';
-    track.setAttribute('role', 'img');
-    track.setAttribute('aria-label', miles + ' river miles from the locks');
-    track.append(text('span', '', 'hs-route__marker'), text('span', '', 'hs-route__end'));
-    const dir = ship.direction === 'upbound' ? 'Upbound' : ship.direction === 'downbound' ? 'Downbound' : 'Approaching';
-    const mph = Number.isFinite(ship.speedKnots) ? (ship.speedKnots * 1.15078).toFixed(1) + ' mph' : 'speed unavailable';
-    wrap.append(sc, track, text('p', dir + ', ' + miles + ' river miles out at ' + mph, 'hs-route__caption'));
-    return wrap;
-  }
-  function factRow(k, v) {
-    const div = document.createElement('div');
-    div.append(text('dt', k), text('dd', v));
-    return div;
-  }
-  function shipFacts(ship, inLockNow) {
-    const dl = document.createElement('dl');
-    dl.className = 'hs-facts';
-    const shipDesc = [ship.lengthFeet ? ship.lengthFeet.toLocaleString('en-US') + ' ft' : null, ship.sizeLabel].filter(Boolean).join(' ') || 'Commercial vessel';
-    dl.append(factRow('Ship', shipDesc));
-    dl.append(factRow('Direction', directionText(ship.direction)));
-    const chamber = inLockNow
-      ? (ship.chamberName || 'Lock chamber') + '. ' + chamberWhere(ship.chamber)
-      : (ship.lockCertain ? 'Poe Lock, the second chamber out from the platform. Too large for the MacArthur.' : 'Poe or MacArthur; the lockmaster assigns it. ' + chamberWhere('macarthur'));
-    dl.append(factRow('Chamber', chamber));
-    if (inLockNow) {
-      dl.append(factRow('Position', 'Inside the ' + (ship.chamberName || 'lock chamber') + ', reported ' + ship.ageMinutes + ' min ago'));
-    } else if (Number.isFinite(ship.channelMilesToLocks) && Number.isFinite(ship.speedKnots)) {
-      dl.append(factRow('Position', ship.channelMilesToLocks + ' river miles out at ' + (ship.speedKnots * 1.15078).toFixed(1) + ' mph, reported ' + ship.ageMinutes + ' min ago'));
-    }
-    return dl;
-  }
-  function dirArrowSvg(direction) {
-    const ns = 'http://www.w3.org/2000/svg';
-    const svg = document.createElementNS(ns, 'svg');
-    svg.setAttribute('class', 'hs-next__dir' + (direction === 'downbound' ? ' hs-next__dir--down' : ''));
-    svg.setAttribute('viewBox', '0 0 16 16');
-    svg.setAttribute('role', 'img');
-    svg.setAttribute('aria-label', direction === 'downbound' ? 'Downbound' : direction === 'upbound' ? 'Upbound' : 'Vessel');
-    const path = document.createElementNS(ns, 'path');
-    path.setAttribute('d', 'M8 2l6 11H2z');
-    path.setAttribute('fill', 'currentColor');
-    svg.appendChild(path);
-    return svg;
-  }
-  function renderNextList(data, failed) {
-    if (!nextList) return;
-    nextList.replaceChildren();
-    if (failed || !data || !data.nextShip || !data.nextShip.ok) {
-      nextList.append(text('p', 'Live ship reports are unavailable right now.', 'hs-empty'));
-      return;
-    }
-    const n = data.nextShip;
-    const seen = new Set();
-    const rows = [];
-    (n.inLock || []).forEach(s => {
-      const id = String(s.id || s.mmsi);
-      if (seen.has(id)) return;
-      seen.add(id);
-      rows.push({ ship: s, inLock: true });
-    });
-    (n.candidates || []).slice(0, 4).forEach(s => {
-      const id = String(s.id || s.mmsi);
-      if (seen.has(id)) return;
-      seen.add(id);
-      rows.push({ ship: s, inLock: false });
-    });
-    rows.forEach(({ ship, inLock }) => {
-      const row = document.createElement('div');
-      row.className = 'hs-next__row';
-      const info = document.createElement('span');
-      const subParts = [
-        ship.lengthFeet ? ship.lengthFeet.toLocaleString('en-US') + ' ft' : null,
-        ship.sizeLabel && ship.sizeLabel !== '1,000-footer' ? ship.sizeLabel : (ship.lengthFeet >= 950 ? '1,000-footer' : null),
-        inLock ? (ship.chamberName || 'Lock') : (ship.lockCertain ? 'Poe Lock' : 'Poe or MacArthur')
-      ].filter(Boolean);
-      info.append(text('span', title(ship), 'hs-next__name'), text('span', subParts.join(', '), 'hs-next__sub'));
-      const timing = document.createElement('span');
-      if (inLock) {
-        timing.append(text('span', 'In lock', 'hs-next__time'), text('span', 'now', 'hs-next__rel hs-next__rel--soon'));
-      } else {
-        const mins = relMinutes(ship.window && ship.window.start);
-        const rel = relShort(mins);
-        timing.append(
-          text('span', ship.window ? clock(ship.window.start) : '', 'hs-next__time'),
-          text('span', rel, 'hs-next__rel' + (mins !== null && mins <= 60 ? ' hs-next__rel--soon' : ''))
-        );
-      }
-      row.append(dirArrowSvg(ship.direction), info, timing);
-      nextList.append(row);
-    });
-    nextList.append(text('p', rows.length ? 'No other ships heading in on the latest AIS reports.' : 'No ships heading in on the latest AIS reports.', 'hs-empty'));
-  }
-  function setStatus(label, modifier) {
-    cardKicker.textContent = label;
-    cardKicker.className = 'hs-status hs-answer__status' + (modifier ? ' hs-status--' + modifier : '');
-  }
+  // ---- next-ship card ----
   function renderCard(data, failed) {
     if (!card) return;
-    renderNextList(data, failed);
     const n = data && data.nextShip;
     cardBody.replaceChildren();
     if (cardNow) { cardNow.hidden = true; cardNow.replaceChildren(); }
     if (failed) {
-      setStatus('Live ship reports unavailable', 'off');
+      cardKicker.textContent = 'Next ship at the locks';
       cardHeading.textContent = 'Live ship reports are unavailable right now';
-      cardBody.append(text('p', data ? 'The last refresh failed. Earlier arrival estimates and chamber observations are not current. Check the last-known positions on the map, then refresh before planning your visit.' : 'The feed did not return usable reports. This does not mean the river is empty.'));
+      cardBody.append(text('p', data ? 'The last refresh failed. Earlier arrival estimates and chamber observations are not current. Check the last-known positions on the map, then refresh before planning your visit.' : 'The feed did not return usable reports. This does not mean the river is empty.')); 
       cardBody.append(text('p', checkElsewhere()));
       return;
     }
     if (!n || !n.ok) {
-      setStatus('Estimate unavailable', 'off');
+      cardKicker.textContent = 'Next ship at the locks';
       cardHeading.textContent = 'The next-ship estimate is unavailable right now';
       cardBody.append(text('p', 'The live vessel map below still shows ships near the locks.'));
       return;
@@ -339,37 +185,40 @@
         cardNow.append(text('strong', 'In the ' + s.chamberName + ' now: '), document.createTextNode(title(s) + ', ' + s.sizeLabel + (s.direction ? ', ' + s.direction : '') + '. ' + chamberWhere(s.chamber)));
         cardNow.hidden = false;
       } else {
-        setStatus('In the ' + (s.chamberName || 'locks') + ' now', '');
+        cardKicker.textContent = 'In the locks now';
         cardHeading.textContent = title(s);
-        cardBody.append(freshnessLine(data.checkedAt));
-        cardBody.append(shipFacts(s, true));
+        cardBody.append(tags([s.sizeLabel, s.lengthFeet ? s.lengthFeet.toLocaleString('en-US') + ' ft' : null, s.chamberName]));
+        cardBody.append(text('p', directionText(s.direction) + '. ' + chamberWhere(s.chamber) + ' Reported ' + s.ageMinutes + ' min ago.'));
         cardBody.append(actions(s));
         if (nearby) appendNearMotion(nearby, false);
-        else cardBody.append(text('p', 'No other freighter is clearly heading for the locks in reports under 30 minutes old.', 'hs-empty'));
+        else cardBody.append(text('p', 'No other freighter is clearly heading for the locks in reports under 30 minutes old.', 'next-ship-also'));
         return;
       }
     }
     if (!pick) {
       if (nearby) {
-        setStatus('Vessel observation near the locks', 'warn');
+        cardKicker.textContent = 'Vessel observation near the locks';
         cardHeading.textContent = nearby.headline;
         appendNearMotion(nearby, true);
         return;
       }
-      setStatus('No ship clearly heading in', 'off');
+      cardKicker.textContent = 'Next ship at the locks';
       cardHeading.textContent = 'No ship is clearly heading for the locks right now';
       cardBody.append(text('p', 'Nothing in reports under 30 minutes old shows a freighter moving toward the locks. That does not mean none is coming: ships wait at docks and anchorages, and AIS coverage has gaps. ' + checkElsewhere()));
       return;
     }
-    const mins = relMinutes(pick.window && pick.window.start);
-    setStatus(relPhrase(mins), '');
+    cardKicker.textContent = 'Next ship heading for the locks';
     cardHeading.textContent = title(pick);
-    cardBody.append(windowValue(pick.window.start, pick.window.end));
-    cardBody.append(freshnessLine(data.checkedAt));
-    const route = routeLine(pick);
-    if (route) cardBody.append(route);
-    cardBody.append(shipFacts(pick, false));
+    cardBody.append(tags([pick.sizeLabel, pick.lengthFeet ? pick.lengthFeet.toLocaleString('en-US') + ' ft' : null]));
+    const win = document.createElement('div'); win.className = 'next-ship-window';
+    win.append(text('span', 'Planning window at the locks'), text('strong', clock(pick.window.start) + '–' + clockZone(pick.window.end)),
+      text('small', pick.channelMilesToLocks + ' river miles away at ' + (pick.speedKnots * 1.15078).toFixed(1) + ' mph, reported ' + pick.ageMinutes + ' min ago'));
+    cardBody.append(win);
+    cardBody.append(text('p', directionText(pick.direction) + '. ' + (pick.lockCertain ? pick.lockNote + ' ' + chamberWhere('poe') : 'Small enough for either chamber; the lockmaster assigns it. ' + chamberWhere('macarthur'))));
     cardBody.append(actions(pick));
+    const others = (n.candidates || []).filter(c => c.id !== pick.id).slice(0, 3);
+    if (others.length) cardBody.append(text('p', 'Also heading in: ' + others.map(c => title(c) + ' (' + c.direction + ', about ' + clock(c.window.start) + '–' + clock(c.window.end) + ')').join('; ') + '.', 'next-ship-also'));
+    cardBody.append(text('p', 'This planning window uses reported position, speed and river distance. It is not a lock schedule. Ships can slow or stop before reaching the locks. Recheck movement on the map before leaving; the actual arrival can be outside this window. Not for navigation.', 'next-ship-note'));
     if (nearby) appendNearMotion(nearby, false);
   }
   function appendNearMotion(nearby, primary) {
@@ -377,8 +226,8 @@
     if (!primary) box.append(text('strong', nearby.headline));
     box.append(text('p', nearby.detail));
     if (nearby.additional) box.append(text('p', nearby.additional + ' other nearby low-speed vessel report' + (nearby.additional === 1 ? '' : 's') + ' on the map.'));
-    const acts = document.createElement('div'); acts.className = 'hs-actions';
-    const button = text('button', nearby.action, 'hs-btn'); button.type = 'button';
+    const acts = document.createElement('div'); acts.className = 'next-ship-actions';
+    const button = text('button', nearby.action); button.type = 'button';
     button.addEventListener('click', () => {
       const fresh = nearMotion?.freshNearLock(previous, previousFailed, Date.now()).find(v => v.id === nearby.ship.id);
       if (fresh) focusShip(fresh);
@@ -386,16 +235,20 @@
     });
     acts.append(button); box.append(acts); cardBody.append(box);
   }
+  function tags(items) {
+    const ul = document.createElement('ul'); ul.className = 'next-ship-tags';
+    items.filter(Boolean).forEach(t => { const li = text('li', t); if (t === '1,000-footer' || t === 'ocean-going saltie' || t === 'cruise ship') li.className = 'big'; ul.append(li); });
+    return ul;
+  }
   function actions(ship) {
-    const box = document.createElement('div'); box.className = 'hs-actions';
-    const show = text('button', 'Show it on the live map', 'hs-btn'); show.type = 'button';
+    const box = document.createElement('div'); box.className = 'next-ship-actions';
+    const show = text('button', 'Show it on the live map'); show.type = 'button';
     show.addEventListener('click', () => focusShip(ship));
-    const plan = text('a', 'Plan my platform time', 'hs-more'); plan.href = '#soo-lock-watch';
-    box.append(show, plan);
-    if (hotlineSeason()) {
-      const hot = text('a', 'Boat hotline 906-202-1333', 'hs-more'); hot.href = 'tel:+19062021333';
-      box.append(hot);
-    }
+    let other;
+    if (hotlineSeason()) { other = text('a', 'Boat hotline 906-202-1333'); other.href = 'tel:+19062021333'; }
+    // Off season, the next step stays in the tool: line this ship up against a visit.
+    else { other = text('a', 'Plan your platform time \u2193'); other.href = '#soo-lock-watch'; }
+    box.append(show, other);
     return box;
   }
   function focusShip(ship) {

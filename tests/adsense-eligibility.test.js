@@ -106,7 +106,7 @@ test('Soo Locks has one intentional break after the live camera and before lock 
   const camera = html.indexOf('<div class="field-camera"');
   const cameraEnd = html.indexOf('</div>', camera);
   const seam = html.indexOf(marker);
-  const locks = html.indexOf('<h2 class="hs-h2">The Locks</h2>');
+  const locks = html.indexOf('<h2 class="sh">The Locks</h2>');
   assert.ok(camera >= 0 && camera < cameraEnd && cameraEnd < seam && seam < locks);
   assert.ok(!/<ins\b[^>]*adsbygoogle/i.test(html));
 });
