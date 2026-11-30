@@ -24,13 +24,13 @@ function closest(point,line){
  return best;
 }
 function stationName(a){
- return Object.entries(a).find(([k,v])=>/^(name|station_?name|station|inspection_?station|site_?name)$/i.test(k)&&typeof v==='string')?.[1]??null;
+ return Object.entries(a).find(([k,v])=>/^(name|stationnm|station_?name|station|inspection_?station|site_?name)$/i.test(k)&&typeof v==='string')?.[1]??null;
 }
-function selectedFacts(features,source){
- return features.filter(f=>Object.values(f.attributes).some(v=>typeof v==='string'&&/\b(huetter|cedars|st\.?\s*regis|alpine|swan valley|idaho falls)\b/i.test(v))).map(f=>{
+function stationFacts(features,source){
+ return features.map(f=>{
   const a=f.attributes;
-  const facts=Object.fromEntries(Object.entries(a).filter(([k,v])=>/name|direction|highway|road|hour|open|clos|season|operat|date|status|year/i.test(k)&&! /editor|created|modified/i.test(k)&&['string','number','boolean'].includes(typeof v)).map(([k,v])=>[k,typeof v==='string'?v.slice(0,240):v]));
-  return {source,name:stationName(a),point:[f.geometry.x,f.geometry.y],facts};
+  const facts=Object.fromEntries(Object.entries(a).filter(([k,v])=>/^(name|stationnm|stationtyp|state|agency|address|direction|highway|road|hoursdays|hours_of_operation|opening_date|closing_date|dateopen|dateclose|operatnal|status|year|open_?20[0-9]{2}|editdate)$/i.test(k)&&['string','number','boolean'].includes(typeof v)).map(([k,v])=>[k,typeof v==='string'?v.replace(/<[^>]*>/g,'').slice(0,240):v]));
+  return {source,recordId:source+':'+a.OBJECTID,name:stationName(a),point:[f.geometry.x,f.geometry.y],facts};
  });
 }
 function disposition({near,routeDirection,stationDirection,access,schedule}){
@@ -51,11 +51,11 @@ async function replay(get,stations){
    const r=await get(u),j=JSON.parse(r.body),route=j.routes?.[0];
    if(j.code!=='Ok'||!route||route.geometry?.type!=='LineString'||!Number.isFinite(route.distance)||route.distance<=0)throw Error('No valid routed journey');
    const line=route.geometry.coordinates;
-   const candidates=stations.map(s=>({...s,...closest(s.point,line)})).filter(s=>s.distanceM<=3000).map(s=>({source:s.source,name:s.name,point:s.point,facts:s.facts,distanceM:Math.round(s.distanceM),bearing:Math.round(s.bearing),disposition:'proximity-only; entrance, direction and schedule not accepted'}));
+   const candidates=stations.map(s=>({...s,...closest(s.point,line)})).filter(s=>s.distanceM<=3000).map(s=>({source:s.source,recordId:s.recordId,name:s.name,point:s.point,facts:s.facts,distanceM:Math.round(s.distanceM),bearing:Math.round(s.bearing),...require('./reconcile.cjs').reconcile(s,trip.id,'2026-11-30')}));
    receipts.push({id:trip.id,from:trip.from,to:trip.to,status:'routed',provider:'OSRM / OpenStreetMap',sha256:r.sha256,distanceKm:Math.round(route.distance/1000),candidates});
   }catch(e){receipts.push({id:trip.id,status:'unavailable',error:e.message});}
   await new Promise(resolve=>setTimeout(resolve,1100));
  }
  return receipts;
 }
-module.exports={closest,selectedFacts,disposition,replay};
+module.exports={closest,stationFacts,disposition,replay};

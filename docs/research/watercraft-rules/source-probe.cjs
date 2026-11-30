@@ -39,7 +39,7 @@ async function station([id,base],selected){
  if(!Number.isSafeInteger(count)||count<0||count>1000)throw Error('Unexpected count or exceeds bounded query');
  const r=await get(url(base,{where:'1=1',outFields:'*',returnGeometry:'true',outSR:'4326',f:'json'}));
  const data=json(r),validated=points(data,count);
- selected.push(...require('./route-replay.cjs').selectedFacts(data.features,id));
+ selected.push(...require('./route-replay.cjs').stationFacts(data.features,id));
  return {id,status:'delivered',checkedAt:r.started,source:base,sha256:r.sha256,...validated};
 }
 async function rule(){
@@ -49,12 +49,23 @@ async function rule(){
   if(!text.includes(token))throw Error('Missing expected rule marker: '+token);
  return {id:'WY-filed-rule',status:'delivered',checkedAt:r.started,source:WY,sha256:r.sha256,coverage:'filed-text-delivery-only'};
 }
+async function alpine(){
+ const source='https://wgfd.wyo.gov/Fishing-and-Boating/Aquatic-Invasive-Species-Prevention/AIS-Inspection-Locations/Alpine';
+ try{
+  const r=await get(source);
+  const plain=r.body.replace(/<[^>]*>/g,' ').replace(/\s+/g,' ').toLowerCase();
+  if(!plain.includes('alpine')||!plain.includes('port of entry'))throw Error('Expected Alpine station identity missing');
+  return {source,status:'delivered-text-only',sha256:r.sha256,checkedAt:r.started,stationGeography:'unverified',schedule:'unverified',routeAcceptance:false};
+ }catch(e){return {source,status:'unavailable',error:e.message,stationGeography:'unverified',schedule:'unverified',routeAcceptance:false};}
+}
 async function main(){
  const selected=[];
  const work=[['WY-filed-rule',rule],...sources.map(s=>[s[0],()=>station(s,selected)])];
  const rows=await Promise.all(work.map(async ([id,fn])=>{try{return await fn();}catch(e){return {id,status:'unavailable',error:e.message};}}));
  const routes=await require('./route-replay.cjs').replay(get,selected);
- console.log(JSON.stringify({mode:'bounded-research',checkedAt:new Date().toISOString(),rows,selectedStationFacts:selected,routes,routeAcceptance:false,visitorClearance:false},null,2));
+ const pairs=require('./reconcile.cjs').candidatePairs(selected);
+ const wyStation=await alpine();
+ console.log(JSON.stringify({mode:'bounded-research',checkedAt:new Date().toISOString(),rows,stationRecordCount:selected.length,identityPairs:pairs,routes,wyStation,routeAcceptance:false,visitorClearance:false},null,2));
  if(routes.some(r=>r.status!=='routed'))process.exitCode=1;
  if(rows.some(r=>r.status!=='delivered'))process.exitCode=1;
 }

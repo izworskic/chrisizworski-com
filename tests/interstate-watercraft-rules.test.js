@@ -126,3 +126,31 @@ test('route replay distinguishes opposite carriageway, missing access and schedu
  assert.equal(disposition({...a,schedule:'closed'}),'seasonally-closed');assert.equal(disposition({...a,schedule:'unknown'}),'schedule-unverified');
  assert.throws(()=>closest(p,[[1,2],[1,2]]));
 });
+
+test('station normalization preserves Montana names and role-specific nearby IDs',()=>{
+ const {stationFacts}=require('../docs/research/watercraft-rules/route-replay.cjs');
+ const {candidatePairs}=require('../docs/research/watercraft-rules/reconcile.cjs');
+ const make=(name,id,x,y)=>({attributes:{OBJECTID:id,STATIONNM:name,CREATOR:'not-public',DIRECTION:'Eastbound'},geometry:{x,y}});
+ const a=stationFacts([make('St. Regis',1,-115.24,47.32)],'MT-layer-18')[0];
+ assert.equal(a.name,'St. Regis');assert.equal(a.facts.CREATOR,undefined);
+ const b=stationFacts([make('St Regis',1,-115.24,47.3201)],'MT-layer-19')[0];
+ const c=stationFacts([make('Office',2,-115.24,47.3201)],'MT-layer-19')[0];
+ const pairs=candidatePairs([a,b,c]);
+ assert.ok(pairs.some(p=>p.disposition==='possible-duplicate'&&p.crossLayer));
+ assert.ok(pairs.some(p=>p.disposition==='distinct-or-unresolved-roles'));
+ assert.ok(pairs.every(p=>!p.merged));
+});
+test('dated station evidence does not promote future dates or operating-year flags to open now',()=>{
+ const {schedule,reconcile}=require('../docs/research/watercraft-rules/reconcile.cjs');
+ const s={source:'ID-stations',name:'Huetter',facts:{Open2026:'Yes',Opening_Date:'2026-05-08',Closing_Date:'2026-09-30'}};
+ assert.equal(schedule(s,'2026-11-30'),'outside-published-season');
+ assert.equal(schedule(s,'2026-09-30'),'in-published-season-hours-unverified');
+ assert.equal(schedule(s,'2027-06-01'),'schedule-unverified');
+ assert.equal(schedule({...s,facts:{Open2026:'No',Opening_Date:'2024-01-01'}},'2026-11-30'),'not-listed-operating-this-year');
+ assert.match(reconcile(s,'I90-west','2026-11-30').access,/closure/);
+ assert.equal(reconcile(s,'I90-east','2026-11-30').routeAccepted,false);
+ const mt={source:'MT-layer-18',facts:{DIRECTION:'Eastbound',HOURSDAYS:'CLOSED FOR THE SEASON'}};
+ assert.equal(reconcile(mt,'I90-west','2026-11-30').directionEvidence,'opposite-direction-candidate');
+ assert.equal(schedule(mt,'2027-03-01'),'schedule-unverified');
+ assert.equal(schedule({source:'MT-layer-19',facts:{YEAR:'2023',OPERATNAL:'Y'}},'2026-11-30'),'stale-or-undated-partner-record');
+});
