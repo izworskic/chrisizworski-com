@@ -1,0 +1,31 @@
+name: Watercraft research source probe
+on:
+  pull_request:
+    paths:
+      - 'docs/research/watercraft-rules/**'
+      - '.github/workflows/watercraft-research-probe.yml'
+permissions:
+  contents: read
+jobs:
+  probe:
+    if: github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'research/interstate-watercraft-rules-v1'
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Bounded official-source delivery probe
+        shell: bash
+        run: |
+          set -o pipefail
+          node docs/research/watercraft-rules/source-probe.cjs | tee watercraft-source-receipt.json
+      - name: Retain aggregate research receipt
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: watercraft-source-receipt
+          path: watercraft-source-receipt.json
+          retention-days: 14
+          if-no-files-found: error

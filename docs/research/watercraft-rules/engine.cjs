@@ -7,7 +7,7 @@ const SOURCE = {
   ID: 'https://agri.idaho.gov/pressrelease/watercraft-inspection-stations-open-for-2026-season-in-idaho/',
   ID_LOCAL: 'https://invasivespecies.idaho.gov/snake-river-access',
   WY: 'https://wgfd.wyo.gov/Regulations/Boating/Aquatic-Invasive-Species',
-  WY_REGISTER: 'https://rules.wyo.gov/',
+  WY_REGISTER: 'https://rules.wyo.gov/AjaxHandler.ashx?handler=GetRuleVersionHTML&RULE_VERSION_ID=25559',
   WY_MIRROR: 'https://app.midpage.ai/laws/wy-rules/a040/p0001/c62-8c47eb'
 };
 const VERSION = '2026-11-30';
@@ -58,7 +58,7 @@ function assess(input) {
   // can support research conclusions on its own date. WY remains provisional in every case.
   if (!inScope) add('rule-date','unknown','Date outside the observed snapshot; boundary replay only');
   if (ruleEvidence!=='reviewed-fixture') add('authority','unknown','Rule evidence '+ruleEvidence);
-  if (state==='WY') add('filed-authority','unknown','Agency direct fetch blocked; filed text not retrieved',SOURCE.WY_REGISTER);
+  if (state==='WY') add('filed-authority','unknown','Filed HTML retrieved; repeated runner delivery, review and route/station evidence remain unverified',SOURCE.WY_REGISTER);
   add('roadside',open?'required':noStop?'not-triggered':'unknown',
     open?'Stop at the encountered mandatory station; do not use this model to bypass posted directions':
     noStop?'Scenario asserts no encountered mandatory station':'Closed or missing station evidence is not a route exemption',
@@ -79,13 +79,18 @@ function assess(input) {
     add('prelaunch',idTrigger,'Out-of-state entry, recent infested-water exposure and local containment independently trigger inspection; no reciprocal exemption established');
     add('decontamination',idTrigger,'Confirm applicable inspection/decontamination process with Idaho inspector');
     add('drain-plugs','required','Drain water and remove or open barriers preventing drainage during land transport','https://invasivespecies.idaho.gov/watercraft-inspection-stations/');
-    add('sticker',nonresident===true?'required':nonresident===false?'unknown':'unknown','Nonresident sticker; resident registration and vessel-specific obligations not modeled');
+    const stickerExempt=craft.kind==='inflatable'&&craft.lengthFt<10&&craft.motorized===false;
+    const exemptionUncertain=craft.kind==='inflatable'&&craft.lengthFt<10&&craft.motorized===null || craft.kind==='paddleboard'||craft.kind==='other';
+    add('sticker',stickerExempt?'not-triggered':exemptionUncertain?'unknown':nonresident===true?'required':'unknown',
+      'Idaho sticker exemption requires inflatable, nonmotorized and strictly less than ten feet; resident registration and unsupported classifications are not modeled',
+      'https://invasivespecies.idaho.gov/invasive-species-sticker-faqs');
     add('local-decontamination',localZone==='mid-snake-common'?'required':localZone==='ordinary'?'not-triggered':'unknown',
       localZone==='mid-snake-conflict'?'Published reach descriptions differ; authority confirmation required':'Specific reach requires entry inspection and exit decontamination',SOURCE.ID_LOCAL);
   }
   if(state==='WY') {
     const revised=date>='2026-11-01';
-    const exempt=craft.motorized===false&&(craft.kind==='paddleboard'||(craft.kind==='inflatable'&&craft.lengthFt<=10));
+    const exempt=craft.kind==='paddleboard'&&craft.motorized===false || craft.kind==='inflatable'&&craft.motorized===false&&craft.lengthFt<=10;
+    const uncertainExemption=craft.kind==='other'||craft.kind==='paddleboard'&&craft.motorized!==false||craft.kind==='inflatable'&&craft.lengthFt<=10&&craft.motorized===null;
     const seasonal=date.slice(5)>='03-01'&&date.slice(5)<='11-30';
     let candidate='unknown';
     if(revised&&exempt) candidate='not-triggered';
@@ -97,9 +102,9 @@ function assess(input) {
       else candidate='required';
     }
     // Old-version inspection/decal rules are deliberately not modeled.
-    if(!revised) candidate='unknown';
-    add('prelaunch-candidate','unknown','Unverified revised-rule replay: '+candidate,SOURCE.WY_MIRROR);
-    add('decal-candidate','unknown','Unverified revised-rule replay: '+(!revised||craft.motorized===null?'unknown':exempt?'not-triggered':'required'),SOURCE.WY_MIRROR);
+    if(!revised||uncertainExemption) candidate='unknown';
+    add('prelaunch-candidate','unknown','Filed-text candidate replay: '+candidate,SOURCE.WY_REGISTER);
+    add('decal-candidate','unknown','Unverified revised-rule replay: '+(!revised||uncertainExemption||craft.motorized===null?'unknown':exempt?'not-triggered':craft.motorized?'unknown':'required'),SOURCE.WY_REGISTER);
     if(receipt&&receipt.prohibited===true) add('prohibited-seal','required','Contact an authorized inspector; no launch clearance',SOURCE.WY);
     if(exempt&&open) add('roadside-exemption-conflict','unknown','Revised chapter exemption and broad agency stop guidance need reconciliation; obey posted directions',SOURCE.WY);
   }

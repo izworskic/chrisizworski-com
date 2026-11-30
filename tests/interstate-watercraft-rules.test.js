@@ -44,8 +44,8 @@ test('WY revised seasonal boundary for rigid craft: candidate only',()=>{
  assert.equal(candidate({date:'2026-12-01',exposure:'unknown'}),'unknown');
 });
 test('WY revision cutoff and vessel length boundaries are not universal exemptions',()=>{
- assert.equal(candidate({date:'2026-10-31',craft:{kind:'paddleboard',motorized:false}}),'unknown');
- assert.equal(candidate({date:'2026-11-01',craft:{kind:'paddleboard',motorized:false}}),'not-triggered');
+ assert.equal(candidate({date:'2026-10-31',lastContact:'never',craft:{kind:'paddleboard',motorized:false}}),'unknown');
+ assert.equal(candidate({date:'2026-11-01',lastContact:'never',craft:{kind:'paddleboard',motorized:false}}),'not-triggered');
  assert.equal(candidate({craft:{kind:'inflatable',motorized:false,lengthFt:10}}),'not-triggered');
  assert.equal(candidate({craft:{kind:'inflatable',motorized:false,lengthFt:10.01}}),'required');
  assert.equal(candidate({craft:{kind:'inflatable',motorized:true,lengthFt:9}}),'required');
@@ -93,4 +93,25 @@ test('uncertain seal status and prohibition cannot satisfy receipt',()=>{
 });
 test('out-of-snapshot results never carry an affirmative status',()=>{
  for(const state of ['MT','ID','WY']) assert.ok(run({state,date:'2027-03-01'}).rows.every(x=>x.status==='unknown'));
+});
+
+test('Idaho sticker exemption has strict length and motorization gates independent of roadside inspection',()=>{
+ for(const [lengthFt,motorized,expected] of [[9.99,false,'not-triggered'],[10,false,'required'],[9,true,'required'],[9,null,'unknown']]) {
+   const p={state:'ID',station:'open-encountered',craft:{kind:'inflatable',lengthFt,motorized}};
+   assert.equal(status(p,'sticker'),expected);assert.equal(status(p,'roadside'),'required');
+ }
+});
+test('Wyoming unmodeled classifications and motor registration do not infer decal status',()=>{
+ assert.equal(candidate({craft:{kind:'other',motorized:false}}),'unknown');
+ assert.equal(candidate({craft:{kind:'rigid',motorized:true}},'decal-candidate'),'unknown');
+});
+
+test('station source probe refuses incomplete, duplicate and invalid coordinate evidence',()=>{
+ const {points}=require('../docs/research/watercraft-rules/source-probe.cjs');
+ const a={spatialReference:{wkid:4326},objectIdFieldName:'OBJECTID',features:[{attributes:{OBJECTID:1},geometry:{x:-110,y:45}}]};
+ assert.equal(points(a,1).validatedPoints,1);
+ assert.throws(()=>points(a,2));assert.throws(()=>points({...a,features:[...a.features,...a.features]},2));
+ assert.throws(()=>points({...a,spatialReference:{wkid:3857}},1));
+ assert.throws(()=>points({...a,features:[{attributes:{OBJECTID:1},geometry:{x:200,y:45}}]},1));
+ assert.equal(points({features:[]},0).coverage,'empty-unverified');
 });
