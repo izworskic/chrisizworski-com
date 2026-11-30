@@ -2544,3 +2544,9 @@ This is an operational journal, not a record of proven ranking lift unless measu
 - Authorized Search Console exports show rising exposure and a schedule-query CTR gap; latest post-release results NOT MEASURED. Clarified the existing ship-schedule answer for arrivals and departures, preserving the separation of AIS watch windows from Harbor Lookout's published forecasts. Existing related links now carry fixed tool and placement labels through the existing engagement script. No new link destinations, route, source, ad change or service. Titles, canonicals, schema and Person unchanged.
 - PR #2078 claimed; CI, independent review and live deployment acceptance pending. No commercial uplift claim.
 - Exactly one next action: finish the review and verify the live page and measurement labels after owner-approved merge.
+
+
+## 2026-11-30: Winter freighter field guide evidence protection (G-022)
+- Corrected seasonal lock guidance, archive versus current berth evidence, winter museum access, harbor viewing caveats and the locks door count. Existing vessel tracking handoffs remain; no additional routes or services. Synchronized guide and sitemap freshness.
+- PR #2085 claimed. CI, independent review, browser replay, individual harbor access and private commercial outcomes NOT MEASURED or NOT VERIFIED as applicable.
+- Next action: complete the exact-head release gates, then verify public access and receiving tool context for each harbor.
