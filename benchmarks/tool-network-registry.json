@@ -7590,6 +7590,62 @@
       "strength": "strong",
       "surface": "seaway-maritime-network",
       "reason": "See every ship across the Great Lakes."
+    },
+    {
+      "from": "michigan-winter-activities",
+      "to": "michigan-snow-totals",
+      "type": "conditions-context",
+      "strength": "strong",
+      "surface": "activity-card-snow",
+      "reason": "Each outing card hands its region to Snow Totals, so visitors check observed snow where they plan to go."
+    },
+    {
+      "from": "michigan-winter-activities",
+      "to": "michigan-ski-hills",
+      "type": "decision-next",
+      "strength": "strong",
+      "surface": "activity-card-ski",
+      "reason": "The Porkies card opens that hill's own conditions page instead of the statewide list."
+    },
+    {
+      "from": "michigan-winter-activities",
+      "to": "michigan-ice",
+      "type": "conditions-context",
+      "strength": "strong",
+      "surface": "activity-card-ice",
+      "reason": "Houghton Lake and Saginaw Bay cards open the matching ice region before anyone walks out."
+    },
+    {
+      "from": "michigan-winter-activities",
+      "to": "snowmobile",
+      "type": "decision-next",
+      "strength": "optional",
+      "surface": "activity-card-sled",
+      "reason": "The Keweenaw sled card opens the Keweenaw trail-conditions region."
+    },
+    {
+      "from": "michigan-winter-activities",
+      "to": "aurora",
+      "type": "decision-next",
+      "strength": "optional",
+      "surface": "activity-card-night",
+      "reason": "The Headlands card opens the Mackinaw City northern lights page."
+    },
+    {
+      "from": "michigan-winter-activities",
+      "to": "tahquamenon",
+      "type": "related-context",
+      "strength": "optional",
+      "surface": "activity-card-falls",
+      "reason": "The Tahquamenon card links the falls visit planner after the ice check."
+    },
+    {
+      "from": "michigan-winter-activities",
+      "to": "winter-eagle-watching",
+      "type": "decision-next",
+      "strength": "optional",
+      "surface": "activity-card-wildlife",
+      "reason": "The Saginaw Bay eagle card opens the eagle field guide."
     }
   ],
   "cannibalizationGroups": [
