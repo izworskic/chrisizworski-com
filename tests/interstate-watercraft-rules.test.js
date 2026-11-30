@@ -1,0 +1,76 @@
+'use strict';
+const test=require('node:test');
+const assert=require('node:assert/strict');
+const {assess,receiptStatus,day}=require('../docs/research/watercraft-rules/engine.cjs');
+const base={state:'MT',date:'2026-11-30',craft:{kind:'rigid',motorized:false},station:'none-confirmed',ruleEvidence:'reviewed-fixture',lastContact:'2026-11-20',nonresident:true,entering:true,exposure:'none-confirmed',flatheadOutside:false,divideWest:false,ballast:false,localZone:'ordinary'};
+const proof={state:'ID',sameCraft:true,authorized:true,receipt:true,sealRequired:true,sealIntact:true,inspectedOn:'2026-11-21',validThrough:'2026-12-01'};
+const run=(p={})=>assess({...base,...p});
+const row=(r,id)=>r.rows.find(x=>x.id===id);
+const status=(p,id)=>row(run(p),id).status;
+const candidate=(p,id='prelaunch-candidate')=>row(run({state:'WY',...p}),id).reason.split(': ').at(-1);
+test('MT ordinary entry recognizes documented ID and WY receipts only if no encountered station',()=>{
+ for(const state of ['ID','WY']) assert.equal(status({receipt:{...proof,state}},'prelaunch'),'conditional-receipt');
+ assert.equal(status({receipt:proof,station:'open-encountered'},'prelaunch'),'required');
+ assert.equal(status({receipt:proof,station:'closed-only'},'prelaunch'),'required');
+});
+test('MT independent watershed and ballast conditions never disappear',()=>{
+ assert.equal(status({receipt:proof,flatheadOutside:true},'flathead'),'required');
+ assert.equal(status({receipt:proof,flatheadOutside:true},'prelaunch'),'required');
+ assert.equal(status({receipt:proof,divideWest:true,ballast:true},'ballast'),'required');
+ assert.equal(status({flatheadOutside:null},'flathead'),'unknown');
+});
+test('receipt expiry and future inspection, wrong craft, broken seal and post-inspection water contact',()=>{
+ assert.equal(receiptStatus(proof,'2026-12-02',base.lastContact),'expired');
+ assert.equal(receiptStatus(proof,'2026-12-01',base.lastContact),'usable');
+ for(const p of [{sameCraft:false},{sealIntact:false},{authorized:false},{receipt:false},{inspectedOn:'2026-12-01'},{prohibited:true}])
+  assert.equal(receiptStatus({...proof,...p},base.date,base.lastContact),'invalid');
+ assert.equal(receiptStatus(proof,base.date,'2026-11-22'),'invalid');
+ assert.equal(receiptStatus(proof,base.date,'2026-11-21'),'invalid');
+ assert.equal(receiptStatus({...proof,afterLastContact:true},base.date,'2026-11-21'),'usable');
+ assert.equal(receiptStatus(proof,base.date,null),'unknown');
+});
+test('ID no automatic MT reciprocity and distinct local containment',()=>{
+ assert.equal(status({state:'ID',receipt:{...proof,state:'MT'}},'prelaunch'),'required');
+ assert.equal(status({state:'ID',localZone:'mid-snake-common'},'local-decontamination'),'required');
+ assert.equal(status({state:'ID',localZone:'mid-snake-conflict'},'local-decontamination'),'unknown');
+ assert.equal(status({state:'ID',station:'open-encountered',craft:{kind:'paddleboard',motorized:false}},'roadside'),'required');
+});
+test('WY revised seasonal boundary for rigid craft: candidate only',()=>{
+ for(const [date,expected] of [['2026-11-30','required'],['2026-12-01','not-triggered'],['2027-02-28','not-triggered'],['2027-03-01','required']]) {
+  assert.equal(candidate({date}),expected);
+  assert.equal(status({state:'WY',date},'prelaunch-candidate'),'unknown');
+ }
+ assert.equal(candidate({date:'2026-12-01',exposure:'within-30-days'}),'required');
+ assert.equal(candidate({date:'2026-12-01',exposure:'unknown'}),'unknown');
+});
+test('WY revision cutoff and vessel length boundaries are not universal exemptions',()=>{
+ assert.equal(candidate({date:'2026-10-31',craft:{kind:'paddleboard',motorized:false}}),'unknown');
+ assert.equal(candidate({date:'2026-11-01',craft:{kind:'paddleboard',motorized:false}}),'not-triggered');
+ assert.equal(candidate({craft:{kind:'inflatable',motorized:false,lengthFt:10}}),'not-triggered');
+ assert.equal(candidate({craft:{kind:'inflatable',motorized:false,lengthFt:10.01}}),'required');
+ assert.equal(candidate({craft:{kind:'inflatable',motorized:true,lengthFt:9}}),'required');
+ assert.equal(status({state:'WY',station:'open-encountered',craft:{kind:'paddleboard',motorized:false}},'roadside-exemption-conflict'),'unknown');
+});
+test('WY foreign reciprocity and unavailable stations never establish clearance',()=>{
+ assert.equal(candidate({receipt:proof}),'unknown');
+ assert.equal(candidate({receipt:{...proof,state:'WY'}}),'conditional-receipt');
+ assert.equal(candidate({station:'closed-only',date:'2026-12-01'}),'unknown');
+ assert.equal(status({state:'WY',station:'unknown'},'station-alternative'),'unknown');
+});
+test('source failure, stale, conflict and indexed-only cannot certify launch',()=>{
+ for(const state of ['MT','ID','WY']) for(const ruleEvidence of ['reviewed-fixture','indexed-only','unavailable','conflict','stale']) {
+  const r=run({state,ruleEvidence});
+  assert.equal(r.visitorClearance,false);assert.equal(r.productionEligible,false);
+  if(ruleEvidence!=='reviewed-fixture') assert.equal(row(r,'authority').status,'unknown');
+ }
+});
+test('strict calendar, unknown facts, and unsupported inputs',()=>{
+ for(const d of ['2026-02-30','2026-2-01','2026-13-01']) assert.throws(()=>day(d));
+ assert.equal(day('2028-02-29')-day('2028-02-28'),1);
+ assert.throws(()=>run({state:'UT'}));
+ assert.throws(()=>run({station:false}));
+ assert.throws(()=>run({lastContact:'2026-12-01'}));
+ assert.equal(status({date:'2027-03-01'},'rule-date'),'unknown');
+ assert.equal(status({nonresident:null},'pass'),'unknown');
+});
+test('deterministic replay',()=>assert.deepEqual(run({receipt:proof}),run({receipt:proof})));
