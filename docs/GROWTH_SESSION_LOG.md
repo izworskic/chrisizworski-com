@@ -2538,3 +2538,9 @@ This is an operational journal, not a record of proven ranking lift unless measu
 - **Not changed:** AGENTS.md and CLAUDE.md. Extending agent access to the private growth summary to every growth task is an owner decision; the OS defers to AGENTS.md until the owner changes it.
 - **Data:** GSC, GA4 and AdSense NOT MEASURED in this session (agent summary not readable here).
 - **Exactly one next action:** owner completes queue item G-001 (agent token in Vercel, Codex and Claude; GA4 and AdSense connected) so G-002 onward are ranked on Search Console evidence.
+
+
+## 2026-11-30: Duluth commercial optimization (G-020)
+- Authorized Search Console exports show rising exposure and a schedule-query CTR gap; latest post-release results NOT MEASURED. Clarified the existing ship-schedule answer for arrivals and departures, preserving the separation of AIS watch windows from Harbor Lookout's published forecasts. Existing related links now carry fixed tool and placement labels through the existing engagement script. No new link destinations, route, source, ad change or service. Titles, canonicals, schema and Person unchanged.
+- PR #2078 claimed; CI, independent review and live deployment acceptance pending. No commercial uplift claim.
+- Exactly one next action: finish the review and verify the live page and measurement labels after owner-approved merge.

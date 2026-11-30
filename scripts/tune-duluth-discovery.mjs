@@ -122,7 +122,7 @@ html = replaceOnce(
   'H1'
 );
 // Interpretive source copy is already query-aligned. Keep it intact in emitted HTML.
-const interpretiveLede = '<p class="lede"><strong>Watch a freighter enter Duluth from Lake Superior.</strong> The Aerial Lift Bridge rises above the narrow ship canal while the vessel passes between the piers. Find the next AIS-supported watch below, or check the published harbor forecast for later arrivals.</p>';
+const interpretiveLede = '<p class="lede"><strong>Watch a freighter enter Duluth from Lake Superior.</strong> The Aerial Lift Bridge rises above the narrow ship canal while the vessel passes between the piers. For today’s ship schedule, check the next AIS-supported passage below, whether a ship is arriving or departing, then use the published harbor forecast for later traffic.</p>';
 if (!html.includes(interpretiveLede)) throw new Error('Duluth discovery patch: missing reviewed interpretive lead');
 html = replaceOnce(html, '>Boat watcher monitor</a>', '>Live ship map</a>', 'hero live map action');
 html = replaceOnce(html, '>Live cameras</a>', '>Canal Park live cams</a>', 'hero camera action');
