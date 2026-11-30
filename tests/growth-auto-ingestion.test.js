@@ -206,7 +206,7 @@ test("commercial GA4 reports use bounded private aggregates and preserve indepen
 test("commercial GA4 report refuses thresholded, sampled, duplicated and truncated rows",async()=>{
   const {collectCommercialMetrics}=await import("../lib/growth/ga4-commercial.mjs");
   const fixture=metric=>({dimensionHeaders:[{name:"pagePath"}],metricHeaders:[{name:metric}],rowCount:1,rows:[{dimensionValues:[{value:"/duluth-canal-park/"}],metricValues:[{value:"1"}]}]});
-  for(const edit of [r=>({...r,metadata:{subjectToThresholding:true}}),r=>({...r,metadata:{samplingMetadatas:[{}]}}),r=>({...r,rowCount:2}),r=>({...r,rowCount:2,rows:[...r.rows,...r.rows]})]){
+  for(const edit of [r=>({...r,metadata:{subjectToThresholding:true}}),r=>({...r,metadata:{samplingMetadatas:[{}]}}),r=>({...r,metadata:{dataTruncationReasons:["DATA_TRUNCATION_REASON_UNSPECIFIED"]}}),r=>({...r,rowCount:2}),r=>({...r,rowCount:2,rows:[...r.rows,...r.rows]})]){
     const a=await collectCommercialMetrics({window:{startDate:"2026-11-01",endDate:"2026-11-28"},runReport:async q=>edit(fixture(q.metrics[0].name))});
     assert.ok(Object.values(a.status).every(x=>x.state==="unavailable"));
     assert.ok(a.records.every(r=>r.activeUsers===null&&r.returningUsers===null&&r.ownedToolHandoffs===null));
