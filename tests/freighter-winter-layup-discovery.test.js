@@ -87,3 +87,13 @@ test('layup title, H1 and linked creator credit remain unchanged', () => {
   assert.match(html, /<h1 id="page-title">When the giants<br><em>come in from the cold\.<\/em><\/h1>/);
   assert.ok(html.includes('Built by <a href="/chris-izworski/">Chris Izworski</a>.'));
 });
+
+test('initial crawlable layup answer identifies historical roster and never supplies unverified current counts', () => {
+  const html = read('public/great-lakes-freighter-winter-layup/index.html');
+  assert.match(html, /Where do Great Lakes freighters go for winter layup\?/);
+  assert.match(html, /Historical reference roster: winter 2025–2026/);
+  assert.match(html, /These archived berths do not establish where ships are today/);
+  for(const id of ['stat-ships','stat-harbors','stat-year','live-arrivals','live-departures']) assert.ok(html.includes('<strong id="'+id+'">Pending</strong>'),id);
+  for(const target of ['winter-live','winter-fleet-history']) assert.ok(html.includes('href="#'+target+'"')&&html.includes('id="'+target+'"'),target);
+  assert.match(html, /A past berth or stationary ship is not confirmation of this winter’s layup/);
+});
