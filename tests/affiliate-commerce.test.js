@@ -25,7 +25,7 @@ const placements = [
     context: "soo-locks",
     expectedItems: ["waterproof-binoculars", "phone-tripod", "rain-shell", "power-bank"],
     title: "<title>Soo Locks Schedule Today: Ships &amp; Map | Chris Izworski</title>",
-    h1: '<h1 class="hs-h1">Soo Locks Schedule Today</h1>',
+    h1: '<h1 class="page-title">Soo Locks Schedule Today</h1>',
     canonical: '<link rel="canonical" href="https://chrisizworski.com/soo-locks/">'
   }
 ];

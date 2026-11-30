@@ -50,8 +50,8 @@ test('Soo lock: ships go to the lock that fits them, from the chamber sizes on t
   }
   assert.equal(lock.gallons(lock.LOCKS.poe), 20.7);
   const html = read('public/soo-locks/index.html');
-  assert.match(html, /<td>Poe Lock<\/td><td>1968<\/td><td>1,200 ft<\/td><td>110 ft<\/td>/);
-  assert.match(html, /<td>MacArthur Lock<\/td><td>1943<\/td><td>800 ft<\/td><td>80 ft<\/td>/);
+  assert.match(html, /Poe Lock \(1968\)[\s\S]*?Length: <b>1,200 ft<\/b><br>Width: <b>110 ft<\/b>/);
+  assert.match(html, /MacArthur Lock \(1943\)[\s\S]*?Length: <b>800 ft<\/b><br>Width: <b>80 ft<\/b>/);
 });
 
 test('both interactive modules are on their pages, loaded once, and free of em dashes', () => {
