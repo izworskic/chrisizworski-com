@@ -4,7 +4,7 @@ Ranked work toward $300 a day. The rules live in [Part A of the Product Engineer
 
 - **No figures here.** This repository is public. Write page paths, plays, evidence types and directions (rising, falling, flat, top earner, CTR gap, NOT MEASURED), never clicks, impressions, CTR, position, earnings, RPM or pageviews. `tests/growth-os.test.js` checks this file.
 - **Claim** an item by opening a draft PR titled `[G-###] short description`. Update the row in that PR.
-- **Plays:** PROTECT, SEASON, CTR, RANK, DEPTH, YIELD, EXPAND, plus SETUP for owner setup steps.
+- **Plays:** PROTECT, SEASON, CTR, RANK, DEPTH, RETURN, YIELD, EXPAND, plus SETUP for owner setup steps.
 - **Status:** `open`, `claimed`, `blocked`, `shipped`, `won`, `no-effect`, `hurt`.
 - **Review on** is merge date + 28 days. On that date, read the private summary for the pages and set the result.
 
@@ -19,9 +19,12 @@ Highest priority first.
 | G-002 | SEASON | `/national-tools/white-christmas/` and its city pages | December is the only month this demand exists and it peaks before Dec 25. Check titles, descriptions and first answers for this year's phrasing and "will it snow on Christmas" question stems; confirm the newest city pages are indexed. Owning repo `izworskic/national-white-christmas`. | agent | open | | |
 | G-003 | SEASON | `/holiday-travel/` | Christmas and New Year travel peak. Refresh dates and answers before Dec 15. | agent | open | | |
 | G-004 | SEASON | `/michigan-ski-hills/`, `/michigan-snow-totals/` | Ski opening and first big snows. Title, description and first answer for ski-conditions and snow-totals searches, including "today" and "this weekend" phrasing. | agent | open | | |
+| G-016 | RETURN | `/michigan-snow-totals/`, `/michigan-ski-hills/` | In season now. Visitors check snow and ski conditions over and over all winter, but nothing brings them back to their own towns and hills. Write the return contract, then a saved "my towns / my hills" list that opens straight to their places, stored on the visitor's device. Next up. | agent | open | | |
 | G-005 | DEPTH | `/michigan-white-christmas-escapes/` | Last winter guide still sending most links to outside sites. Hand each card to the owned tool for its place, as in G-011 to G-014. | agent | open | | |
 | G-006 | CTR | `/northern-lights-michigan/` | Historically the site's largest impression page, with a CTR gap in the August 2026 export. Winter is dark-sky season. Re-rank against the summary once G-001 lands. | agent | open | | |
 | G-007 | SEASON | `/michigan-ice/`, `/michigan-ice-caves/`, `/frozen-lighthouses-michigan/`, `/snowmobile/` | Demand peaks January to February; land refreshes by mid-December. `/michigan-ice/` is generated: edit `scripts/ice/`, not `public/`. | agent | open | | |
+| G-017 | RETURN | `/soo-locks/` | Search Console's October report lists "soo locks schedule today" among the site's top queries: daily-return intent with no return feature (no saved ships, no watch list). Build it before the locks reopen in late March. | agent | open | | |
+| G-018 | RETURN | `/great-lakes-freighter-tracking/`, `/welland-canal/` | Same daily ship-watcher audience as Soo Locks. Reuse the G-017 pattern once it proves out. | agent | open | | |
 | G-009 | YIELD | all | Apply to a premium ad network as soon as eligible: Mediavine Journey first if sooner, Raptive at its published pageview minimum. Agree placement rules up front: no ads splitting tool cards, no ad-intent links. | Chris | blocked | | |
 | G-010 | RANK | top impression pages at average position 5 to 20 | Filled from `topImpressions` once G-001 lands. | agent | blocked | | |
 

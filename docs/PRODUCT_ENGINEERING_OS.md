@@ -50,7 +50,7 @@ Every growth session, by any agent, any size:
 6. **Record.** In the same PR, set the queue row to `shipped` with the PR number and a review date of merge + 28 days. Add one session-log line with direction only.
 7. **Review.** When a review date arrives, read the summary for those pages and mark the row `won`, `no-effect` or `hurt`. A win: look for the same play on similar pages. A hurt: fix or revert first.
 
-## The seven plays
+## The eight plays
 
 | Play | Use when | Typical change | Moves |
 | --- | --- | --- | --- |
@@ -59,12 +59,13 @@ Every growth session, by any agent, any size:
 | **CTR** | Many impressions, fewer clicks than its position should earn (`ctrGaps`) | Title, description and first answer; add timeframe words (tonight, this weekend, today) and the alternate name searchers use; respect pinned titles and name rules | CTR |
 | **RANK** | Impressions at an average position of about 5 to 20 (`topImpressions`) | Make it the best answer for its main query: answer first, cover the missing sub-questions, fresh data, internal links from strong pages. No new URL | Position, then CTR |
 | **DEPTH** | A strong landing page where visitors leave after one page | Situational handoffs to the next owned decision, carrying place and date (`tool-handoffs`) | Pages per visit |
+| **RETURN** | A page people need again and again (daily schedules, live conditions) that gives them no reason to come back | Return contract first (`return-visit-design`), then the smallest return feature that fits: saved places that open straight to their spots (`my-spots-offline`), calendar or feed alerts (`condition-alerts`), share links that reopen the same answer (`share-and-embed`). No push notifications. Measure with `return-metrics` | Visits per visitor |
 | **YIELD** | A revenue-per-pageview gain is available: network eligibility, layout | Network application (owner step), placement rules (never split tool cards, no ad-intent links), Auto ads policy | RPM |
 | **EXPAND** | Demand no existing page can capture | New page or tool, only with: demand evidence (GSC queries or autocomplete, labelled as such), a realistic ranking path, national or large-region reach (Michigan-only needs a stated reason), no existing page owning the intent, and a 90-day kill rule. Use `opportunity-scout`, then Experience Investment | New impressions |
 
 ## Choosing what to work on
 
-Default order: **PROTECT, then SEASON inside its window, then CTR and RANK on the top impression pages, then DEPTH on the top landing pages, then YIELD when a threshold is met, then EXPAND.**
+Default order: **PROTECT, then SEASON inside its window, then CTR and RANK on the top impression pages, then DEPTH and RETURN on the top landing pages, then YIELD when a threshold is met, then EXPAND.**
 
 Within a tier, prefer the item with the largest expected monthly pageview gain × confidence ÷ effort. Write the reasoning in the PR in words and directions, never the private figures.
 

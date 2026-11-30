@@ -8,7 +8,7 @@ const root = path.resolve(__dirname, '..');
 const os = fs.readFileSync(path.join(root, 'docs/PRODUCT_ENGINEERING_OS.md'), 'utf8');
 const queue = fs.readFileSync(path.join(root, 'docs/GROWTH_QUEUE.md'), 'utf8');
 
-const PLAYS = ['PROTECT', 'SEASON', 'CTR', 'RANK', 'DEPTH', 'YIELD', 'EXPAND', 'SETUP'];
+const PLAYS = ['PROTECT', 'SEASON', 'CTR', 'RANK', 'DEPTH', 'RETURN', 'YIELD', 'EXPAND', 'SETUP'];
 const STATUS = ['open', 'claimed', 'blocked', 'shipped', 'won', 'no-effect', 'hurt'];
 const rows = queue.split('\n').filter(line => /^\| G-\d{3} \|/.test(line))
   .map(line => line.split('|').slice(1, -1).map(cell => cell.trim()));
@@ -17,7 +17,7 @@ test('Part A leads the OS and Part B keeps the v1 rules and catalog', () => {
   const partA = os.indexOf('# Part A. Growth OS');
   const partB = os.indexOf('# Part B. Engineering rules');
   assert.ok(partA > 0 && partB > partA, 'Part A before Part B');
-  for (const heading of ['## The goal', '## Milestones', '## The weekly loop', '## The seven plays',
+  for (const heading of ['## The goal', '## Milestones', '## The weekly loop', '## The eight plays',
     '## Choosing what to work on', '## Season calendar', '## Guards: every fix leaves one',
     '## Data: read it, never commit it', '## Two agents, one queue', '## PR record for growth work'])
     assert.ok(os.slice(partA, partB).includes(heading), heading);
