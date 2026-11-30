@@ -53,7 +53,7 @@ test('the line is quiet on a quick reload, honest when nothing is new, and says 
 });
 
 test('the page keeps My towns on the device and degrades cleanly', () => {
-  assert.match(html, /<div id="myTowns" class="my-towns" aria-label="My towns, saved on this device" hidden><\/div>/);
+  assert.match(html, /<div id="myTowns" class="my-towns" role="group" aria-label="My towns, saved on this device" hidden><\/div>/);
   assert.match(html, /snow-totals-core\.js\?v=20261130-mytowns1/);
   assert.match(html, /michigan-snow-totals\.js\?v=20261130-mytowns1/);
   assert.match(js, /var TOWNS_KEY = 'ciz:michigan-snow-totals:towns:v1';/);
