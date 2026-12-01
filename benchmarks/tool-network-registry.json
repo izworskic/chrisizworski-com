@@ -5726,22 +5726,6 @@
       "reason": "Variety selection naturally leads to seed-saving instructions later in the season."
     },
     {
-      "from": "heirloom-matchmaker",
-      "to": "seed-finder",
-      "type": "decision-next",
-      "strength": "strong",
-      "surface": "garden",
-      "reason": "Once a variety is chosen, the finder shows which stores sell it and what each charges per seed."
-    },
-    {
-      "from": "seed-finder",
-      "to": "seed-starting",
-      "type": "decision-next",
-      "strength": "optional",
-      "surface": "garden",
-      "reason": "Seeds bought, the next decision is when to start them indoors."
-    },
-    {
       "from": "seed-starting",
       "to": "planting-calendar",
       "type": "decision-next",
@@ -7700,6 +7684,22 @@
       "strength": "optional",
       "surface": "activity-card-wildlife",
       "reason": "The Saginaw Bay eagle card opens the eagle field guide."
+    },
+    {
+      "from": "heirloom-matchmaker",
+      "to": "seed-finder",
+      "type": "decision-next",
+      "strength": "strong",
+      "surface": "garden",
+      "reason": "Once a variety is chosen, the finder shows which stores sell it and what each charges per seed."
+    },
+    {
+      "from": "seed-finder",
+      "to": "seed-starting",
+      "type": "decision-next",
+      "strength": "optional",
+      "surface": "garden",
+      "reason": "Seeds bought, the next decision is when to start them indoors."
     }
   ],
   "cannibalizationGroups": [
