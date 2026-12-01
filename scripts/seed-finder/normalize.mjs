@@ -118,17 +118,31 @@ export function seedsFromText(body, tags = []) {
   return null;
 }
 
+// Germination and emergence intervals ("Germination: 7-14 days", "sprouts in 10 days")
+// are not maturity. Remove them before looking for a maturity figure.
+const GERMINATION = /(?:(?:days?\s+to\s+)?(?:germinat\w*|emergence|emerge[sd]?|sprout\w*)\s*(?:(?!matur|harvest|ready)[^.;|\d]){0,30}\d{1,3}(?:\s*(?:-|–|to)\s*\d{1,3})?\s*days?|\d{1,3}(?:\s*(?:-|–|to)\s*\d{1,3})?\s*days?\s+(?:to\s+)?(?:germinat\w*|emerge\w*|sprout\w*))/gi;
+const MATURITY_CONTEXT = /(?:days?\s+to\s+(?:maturity|harvest)|maturity|matures?\s+in|harvest\s+in|ready\s+in)\s*(?:is|of|:|in|approx\.?|about)?\s*(\d{2,3})(?:\s*(?:-|–|to)\s*(\d{2,3}))?/i;
+
+function dayRange(m) {
+  if (!m) return null;
+  const lo = Number(m[1]);
+  const hi = m[2] ? Number(m[2]) : lo;
+  return lo >= 20 && hi <= 220 && hi >= lo ? { min: lo, max: hi } : null;
+}
+
 export function daysToMaturity(...texts) {
   for (const raw of texts) {
     const text = clean(Array.isArray(raw) ? raw.join(' ; ') : raw);
     if (!text) continue;
-    let m = text.match(/days-to-maturity_(\d{2,3})(?:-(\d{2,3}))?/i);
-    if (!m) m = text.match(/(\d{2,3})\s*(?:-|–|to)\s*(\d{2,3})\s*days/i);
-    if (!m) m = text.match(/(\d{2,3})\s*days/i);
-    if (m) {
-      const lo = Number(m[1]);
-      const hi = m[2] ? Number(m[2]) : lo;
-      if (lo >= 20 && hi <= 220 && hi >= lo) return lo === hi ? { min: lo, max: hi } : { min: lo, max: hi };
+    const tag = dayRange(text.match(/days-to-maturity_(\d{2,3})(?:-(\d{2,3}))?/i));
+    if (tag) return tag;
+    const labelled = dayRange(text.match(MATURITY_CONTEXT));
+    if (labelled) return labelled;
+    const body = text.replace(GERMINATION, ' ');
+    // No maturity label: take the first plausible "N days" or "N-M days", checking every match.
+    for (const m of body.matchAll(/(\d{2,3})(?:\s*(?:-|–|to)\s*(\d{2,3}))?\s*days/gi)) {
+      const r = dayRange(m);
+      if (r) return r;
     }
   }
   return null;
@@ -162,21 +176,35 @@ function flags(title, tags, body, store) {
   return { organic, hybrid, heirloom, openPollinated };
 }
 
-function finishOffer(base) {
+// Headline price and per-seed come from sizes a visitor can buy now. A sold-out size stays in
+// the size list, marked, but never sets the comparison figure while another size is in stock.
+export function finishOffer(base) {
   const sizes = base.sizes.filter((s) => s.price > 0).sort((a, b) => a.price - b.price);
   if (!sizes.length) return null;
   for (const s of sizes) s.perSeed = s.seeds ? Math.round((s.price / s.seeds) * 10000) / 10000 : null;
-  const smallest = sizes[0];
-  const perSeeds = sizes.filter((s) => s.perSeed != null).map((s) => s.perSeed);
+  const buyable = sizes.filter((s) => s.available);
+  const pool = buyable.length ? buyable : sizes;
+  const headline = pool[0];
+  const perSeeds = pool.filter((s) => s.perSeed != null).map((s) => s.perSeed);
   return {
     ...base,
     sizes,
-    price: smallest.price,
-    seeds: smallest.seeds,
-    perSeed: smallest.perSeed,
+    price: headline.price,
+    seeds: headline.seeds,
+    perSeed: headline.perSeed,
     bestPerSeed: perSeeds.length ? Math.min(...perSeeds) : null,
-    available: sizes.some((s) => s.available),
+    available: buyable.length > 0,
   };
+}
+
+const WEIGHT = /\b(?:oz|ounces?|grams?|gm|g|lbs?|pounds?|kg|kilos?|tsp|tbsp|cups?)\b/i;
+const PACKET = /^(?:organic,\s*)?(?:packet|pkt|default|seed packet)\b/i;
+
+// A description's packet count belongs only to the packet. A size sold by weight, or one of
+// several unlabelled sizes, keeps an unknown count rather than borrowing the packet's.
+export function inheritsPacketCount(label, variantCount) {
+  if (PACKET.test(label)) return true;
+  return variantCount === 1 && !WEIGHT.test(label);
 }
 
 export function fromShopify(store, p) {
@@ -197,7 +225,7 @@ export function fromShopify(store, p) {
   const sizes = variants.map((v) => {
     const label = clean(v.title === 'Default Title' ? 'Packet' : v.title.replace(/^SEED\s*\/\s*/i, '').replace(/^ORGANIC SEED\s*\/\s*/i, 'Organic, '));
     let seeds = seedsFromLabel(label);
-    if (!seeds && (variants.length === 1 || /^packet\b|^pkt\b|default/i.test(label))) seeds = fallback?.seeds ?? null;
+    if (!seeds && inheritsPacketCount(label, variants.length)) seeds = fallback?.seeds ?? null;
     return { label: label.replace(/\s*SOLD OUT\s*/i, '').trim() || 'Packet', price: Number(v.price), seeds, available: v.available !== false && !/sold out/i.test(v.title) };
   });
   const flagSet = flags(title, tags, body, store);

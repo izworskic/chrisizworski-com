@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { detectCrop, seedsFromLabel, seedsFromText, daysToMaturity, varietyName, varietyKey, fromShopify, fromWoo, fromJohnnys } from '../scripts/seed-finder/normalize.mjs';
+import { detectCrop, seedsFromLabel, seedsFromText, daysToMaturity, varietyName, varietyKey, fromShopify, fromWoo, fromJohnnys, inheritsPacketCount } from '../scripts/seed-finder/normalize.mjs';
 import { group } from '../scripts/seed-finder/harvest.mjs';
 import { STORES } from '../scripts/seed-finder/stores.mjs';
 
@@ -52,6 +52,52 @@ test('days to maturity parse ranges, single values and tags', () => {
   assert.deepEqual(daysToMaturity('75-80 Days Open Pollinated'), { min: 75, max: 80 });
   assert.deepEqual(daysToMaturity(['days-to-maturity_60-80']), { min: 60, max: 80 });
   assert.equal(daysToMaturity('Germination: 7-14 days'), null, 'germination is not maturity');
+  // Review guard (#2093): germination intervals above 20 days were read as maturity, and a
+  // short germination range hid the maturity figure that followed it.
+  assert.equal(daysToMaturity('Germination: 21-28 days'), null);
+  assert.deepEqual(daysToMaturity('Germination: 14-21 days. Days to maturity: 75 days.'), { min: 75, max: 75 });
+  assert.deepEqual(daysToMaturity('10 days to germinate, matures in 90 days'), { min: 90, max: 90 });
+  assert.deepEqual(daysToMaturity('Germinates in 21 to 30 days; 70 days'), { min: 70, max: 70 });
+});
+
+test('comparison prices come from sizes in stock, and sold-out sizes are kept and marked', () => {
+  // Review guard (#2093): a sold-out cheap packet set the headline of an in-stock listing.
+  const p = { title: 'Brandywine Tomato', handle: 'bw', product_type: 'Tomato', tags: [], body_html: '', variants: [
+    { title: '20 seeds', price: '4.95', available: false },
+    { title: '100 seeds', price: '14.95', available: true }] };
+  const o = fromShopify(store('nichols'), p);
+  assert.equal(o.available, true);
+  assert.equal(o.price, 14.95, 'headline is the cheapest size a visitor can buy');
+  assert.equal(o.perSeed, 0.1495);
+  assert.equal(o.bestPerSeed, 0.1495, 'bulk figure ignores the sold-out size too');
+  assert.deepEqual(o.sizes.map((z) => [z.label, z.available]), [['20 seeds', false], ['100 seeds', true]]);
+  const gone = fromShopify(store('nichols'), { ...p, variants: p.variants.map((v) => ({ ...v, available: false })) });
+  assert.equal(gone.available, false);
+  assert.equal(gone.price, 4.95, 'an all-sold-out listing still shows its prices, marked sold out');
+  const harvestSrc = fs.readFileSync(path.join(root, 'scripts/seed-finder/harvest.mjs'), 'utf8');
+  assert.match(harvestSrc, /x\.available \? \[x\.label, x\.price, x\.seeds \?\? null\] : \[x\.label, x\.price, x\.seeds \?\? null, 0\]/, 'size stock status reaches the browser');
+});
+
+test('a packet count is never borrowed by a size sold by weight', () => {
+  // Review guard (#2093): a lone 1 oz variant took the description's 50-seed packet count.
+  const p = { title: 'Detroit Dark Red Beet', handle: 'beet', product_type: 'Beet', tags: [], body_html: 'Packet: 50 seeds.', variants: [{ title: '1 oz', price: '12.00', available: true }] };
+  const o = fromShopify(store('nichols'), p);
+  assert.equal(o.seeds, null);
+  assert.equal(o.perSeed, null, 'no per-seed figure without a stated count for that size');
+  assert.equal(inheritsPacketCount('1 oz', 1), false);
+  assert.equal(inheritsPacketCount('Packet', 3), true);
+  assert.equal(inheritsPacketCount('Packet', 1), true);
+  assert.equal(inheritsPacketCount('Mini', 2), false);
+  const single = fromShopify(store('nichols'), { ...p, variants: [{ title: 'Default Title', price: '3.00', available: true }] });
+  assert.equal(single.seeds, 50, 'a lone packet still takes the stated count');
+});
+
+test('a slow response from an earlier search cannot replace the latest results', () => {
+  // Review guard (#2093): tomato then pepper, with tomato answering last, showed tomato.
+  const js = fs.readFileSync(path.join(root, 'public/assets/seed-finder.js'), 'utf8');
+  assert.match(js, /var mine = \+\+generation;/);
+  assert.equal((js.match(/if \(current\(\)\) results\.innerHTML|if \(!current\(\)\) return;/g) || []).length, 2, 'both async render paths check the generation');
+  assert.doesNotMatch(js, /\.catch\(fail\)/, 'error handlers also check the generation');
 });
 
 test('variety names line up across stores', () => {

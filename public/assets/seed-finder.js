@@ -63,7 +63,7 @@
     else if (o.op) tags.push('Open-pollinated');
     if (o.a === 0) tags.push('Sold out');
     var sizes = o.z.length > 1 ? '<details><summary>' + o.z.length + ' sizes</summary><ul>' + o.z.map(function (z) {
-      return '<li>' + esc(z[0]) + ': ' + money(z[1]) + (z[2] ? ' (' + cents(z[1] / z[2]) + ' per seed)' : '') + '</li>';
+      return '<li>' + esc(z[0]) + ': ' + money(z[1]) + (z[2] ? ' (' + cents(z[1] / z[2]) + ' per seed)' : '') + (z[3] === 0 ? ', sold out' : '') + '</li>';
     }).join('') + '</ul></details>' : '';
     return '<tr' + (o.a === 0 ? ' class="sold"' : '') + '>' +
       '<th scope="row"><a href="' + esc(o.u) + '" rel="noopener" target="_blank">' + esc(store.name) + '</a>' + (o.b ? '<span class="brand">' + esc(o.b) + ' packet</span>' : '') + '<span class="listing">' + esc(o.t) + '</span></th>' +
@@ -106,7 +106,13 @@
       (rows.length > shown.length ? '<p class="vsum">Showing the ' + shown.length + ' most widely sold. Search a name to find any of the rest.</p>' : '');
   }
 
+  // Each search gets a number. A slow response from an earlier search is dropped, so it can
+  // never replace the results of the search the visitor made last.
+  var generation = 0;
   function run(q, push) {
+    var mine = ++generation;
+    function current() { return mine === generation; }
+    function failed() { if (current()) fail(); }
     q = String(q || '').trim();
     if (push) history.replaceState(null, '', q ? '?q=' + encodeURIComponent(q) : location.pathname);
     input.value = q;
@@ -118,7 +124,7 @@
     var crop = index.crops.filter(function (c) { return norm(c.label) === nq || c.crop === nq.replace(/ /g, '-') || norm(c.label) + 's' === nq || norm(c.label) === nq.replace(/e?s$/, ''); })[0];
     results.innerHTML = '<p class="loading">Loading…</p>';
     if (crop) {
-      loadCrop(crop.crop).then(function (d) { results.innerHTML = '<h2>' + esc(d.label) + '</h2>' + cropList(d, f); }).catch(fail);
+      loadCrop(crop.crop).then(function (d) { if (current()) results.innerHTML = '<h2>' + esc(d.label) + '</h2>' + cropList(d, f); }).catch(failed);
       return;
     }
     var words = nq.split(' ');
@@ -129,13 +135,14 @@
     if (!hits.length) { results.innerHTML = '<p class="none">No variety matches “' + esc(q) + '” yet. Try a crop such as tomato, or fewer words.</p>'; return; }
     var crops = hits.map(function (h) { return h[1]; }).filter(function (c, i, a) { return a.indexOf(c) === i; });
     Promise.all(crops.map(loadCrop)).then(function () {
+      if (!current()) return;
       var html = hits.map(function (h) {
         var d = cropCache[h[1]];
         var v = d.varieties.filter(function (x) { return x.n === h[0]; })[0];
         return v ? varietyTable(v, d.label, f) : '';
       }).join('');
       results.innerHTML = html || '<p class="none">Nothing matches those filters. Turn one off to see more.</p>';
-    }).catch(fail);
+    }).catch(failed);
   }
   function fail() { results.innerHTML = '<p class="none">The price data did not load. Try again in a minute.</p>'; }
 

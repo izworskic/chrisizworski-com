@@ -66,7 +66,8 @@ const assert=require('node:assert/strict');
    await checkContrast();await guideLinks.first().hover();await checkContrast();
    await guideLinks.first().focus();await checkContrast();
    assert.equal(await page.locator('#plant-now').getAttribute('open'),null);
-   assert.equal(await page.locator('[data-garden-result]').count(),13);
+   // Property, not a pinned number: every featured result in the page source renders (a new tool adds one).
+   assert.equal(await page.locator('[data-garden-result]').count(),(fs.readFileSync('public/michigan-gardening/index.html','utf8').match(/<a data-garden-result\b/g)||[]).length);
    // The main pest tool must be discoverable near the top of the hub,
    // searchable by symptoms and not hidden in the lower guide directory.
    const featuredPest=page.locator('.garden-pest-feature');

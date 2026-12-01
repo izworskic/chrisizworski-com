@@ -13,7 +13,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { STORES, PAGE_ENRICH_LIMIT } from './stores.mjs';
-import { fromShopify, fromWoo, fromJohnnys, CROP_LABEL } from './normalize.mjs';
+import { fromShopify, fromWoo, fromJohnnys, finishOffer, inheritsPacketCount, CROP_LABEL } from './normalize.mjs';
 
 const UA = 'chrisizworski.com seed finder (+https://chrisizworski.com/seed-finder/)';
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -66,10 +66,12 @@ async function readShopify(store, log) {
       }
       const dm = store.pageDays && !o.dtm ? raw.match(store.pageDays) : null;
       if (dm) o.dtm = { min: Number(dm[1]), max: Number(dm[1]) };
-      if (m) {
-        const n = Number(m[1].replace(/,/g, ''));
-        o.sizes[0].seeds = n; o.seeds = n;
-        o.perSeed = o.bestPerSeed = Math.round((o.price / n) * 10000) / 10000;
+      const target = m ? o.sizes.find((z) => !z.seeds && inheritsPacketCount(z.label, o.sizes.length)) : null;
+      if (target) {
+        // The page states the packet's count; apply it to the packet size only, then re-derive
+        // the headline so a sold-out packet does not set the comparison price.
+        target.seeds = Number(m[1].replace(/,/g, ''));
+        Object.assign(o, finishOffer(o));
       }
       await sleep(400);
     }
@@ -140,7 +142,7 @@ export function group(offers) {
 const slim = (o) => ({
   s: o.store, n: o.name, t: o.title, u: o.url, b: o.brand || undefined,
   p: o.price, sd: o.seeds ?? undefined, ps: o.perSeed ?? undefined, bp: o.bestPerSeed !== o.perSeed ? o.bestPerSeed ?? undefined : undefined,
-  z: o.sizes.map((x) => [x.label, x.price, x.seeds ?? null]),
+  z: o.sizes.map((x) => (x.available ? [x.label, x.price, x.seeds ?? null] : [x.label, x.price, x.seeds ?? null, 0])),
   d: o.dtm ? [o.dtm.min, o.dtm.max] : undefined,
   o: o.organic ? 1 : undefined, h: o.hybrid ? 1 : undefined, e: o.heirloom ? 1 : undefined, op: o.openPollinated ? 1 : undefined,
   a: o.available ? undefined : 0,
