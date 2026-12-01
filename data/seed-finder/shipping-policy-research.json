@@ -17,13 +17,17 @@
         }
       ],
       "geography": "All 50 states and territories; free USPS untracked; $9.95 tracked priority option. Canada $8; other international $12, 10-item limit per policy.",
-      "minimumOrderCents": null,
+      "minimumOrderCents": 0,
       "promotions": [],
       "additionalSources": [
-        "https://www.rareseeds.com/pages/ordering-info"
+        "https://www.rareseeds.com/pages/ordering-info",
+        "https://www.rareseeds.com/collections/all-seeds",
+        "https://www.rareseeds.com/pages/faq"
       ],
-      "limitations": "Free gift with seed purchase of $10 or more is not an order minimum.",
-      "autoApply": false
+      "limitations": "Online seed shop explicitly states no minimum for free US shipping; $10 seed gift threshold is not an order minimum. Product-specific quarantine restrictions apply; free USPS is untracked; $9.95 tracked FedEx 2 Day option. Checkout verification still pending.",
+      "autoApply": false,
+      "reviewStatus": "review-required",
+      "checkoutEvidenceStatus": "blocked-network"
     },
     {
       "store": "johnnys",
@@ -69,7 +73,9 @@
         "https://www.johnnyseeds.com/customer-support/shipping/shipping-international.html"
       ],
       "limitations": "Only ordinary seed packets in contiguous US; any additional product charges must be checked.",
-      "autoApply": false
+      "autoApply": false,
+      "reviewStatus": "review-required",
+      "checkoutEvidenceStatus": "blocked-network"
     },
     {
       "store": "territorial",
@@ -98,12 +104,14 @@
           "shippingCents": 395
         }
       ],
-      "geography": "Seed packets only; other items $13.95, mixed orders incur both. Special handling extra, vendor-direct distinct; nursery stock cannot ship outside contiguous US. Other geography not certified.",
+      "geography": "Seed packets only at $3.95; other items $13.95, mixed orders incur both. Special handling extra, vendor-direct distinct. Published state restrictions explicitly exclude all seeds for Alaska, Hawaii, APO, FPO, Puerto Rico, Canada and islands. Additional state/product restrictions apply.",
       "minimumOrderCents": null,
       "promotions": [],
       "additionalSources": [],
-      "limitations": "Seed packet only; no universal free-shipping threshold found.",
-      "autoApply": false
+      "limitations": "Ordinary seed packets to verified eligible contiguous-US destinations only. No universal free-shipping threshold found.",
+      "autoApply": false,
+      "reviewStatus": "review-required",
+      "checkoutEvidenceStatus": "blocked-network"
     },
     {
       "store": "botanical-interests",
@@ -255,7 +263,9 @@
         "https://migardener.com/collections/gratitude-sale-merch"
       ],
       "limitations": "Do not assume a below-threshold rate.",
-      "autoApply": false
+      "autoApply": false,
+      "reviewStatus": "review-required",
+      "checkoutEvidenceStatus": "blocked-network"
     },
     {
       "store": "pinetree",
@@ -299,7 +309,9 @@
       ],
       "additionalSources": [],
       "limitations": "Contiguous US ordinary seed packets.",
-      "autoApply": false
+      "autoApply": false,
+      "reviewStatus": "review-required",
+      "checkoutEvidenceStatus": "blocked-network"
     },
     {
       "store": "annies-heirloom",
