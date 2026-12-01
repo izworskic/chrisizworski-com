@@ -11,6 +11,8 @@ on:
       - tests/michigan-winter-trails-experience*
       - scripts/run-michigan-winter-trails-foundry.mjs
       - scripts/check-michigan-winter-trails-experience-browser.cjs
+      - scripts/check-michigan-winter-trails-live-tiles.cjs
+      - public/assets/michigan-winter-trails.js
       - docs/experience-briefs/michigan-winter-trails-experience-20261122*
       - .github/workflows/winter-trails-experience-qa.yml
 permissions:
@@ -54,6 +56,8 @@ jobs:
           sleep 2
       - name: Measure five phone-to-desktop viewports and weather return journey
         run: node scripts/check-michigan-winter-trails-experience-browser.cjs
+      - name: Verify actual public CARTO tile delivery at mobile and desktop widths
+        run: node scripts/check-michigan-winter-trails-live-tiles.cjs
       - name: Retain browser screenshots, numeric movement and Foundry proof
         if: always()
         uses: actions/upload-artifact@v4
