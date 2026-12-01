@@ -1737,6 +1737,34 @@
       }
     },
     {
+      "id": "seed-catalogs",
+      "name": "Seed Catalog Directory",
+      "canonical": "https://chrisizworski.com/seed-catalogs/",
+      "aliases": [],
+      "kind": "directory",
+      "cluster": "gardening",
+      "primaryIntent": "request free seed catalogs from seed companies",
+      "seasons": [
+        11,
+        12,
+        1,
+        2
+      ],
+      "geographies": [
+        "united-states"
+      ],
+      "personas": [
+        "gardener"
+      ],
+      "networkRole": "destination",
+      "searchTreatment": {
+        "status": "active"
+      },
+      "searchEvidence": {
+        "status": "unknown"
+      }
+    },
+    {
       "id": "seed-saving",
       "name": "Heirloom Seed Saving Guide",
       "canonical": "https://chrisizworski.com/heirloom-seed-saving-guide/",
@@ -5694,6 +5722,22 @@
       "strength": "strong",
       "surface": "garden",
       "reason": "Variety selection naturally leads to seed-saving instructions later in the season."
+    },
+    {
+      "from": "seed-catalogs",
+      "to": "heirloom-matchmaker",
+      "type": "decision-next",
+      "strength": "strong",
+      "surface": "garden",
+      "reason": "Once catalogs arrive, the matchmaker narrows them to a few varieties that fit the garden."
+    },
+    {
+      "from": "heirloom-matchmaker",
+      "to": "seed-catalogs",
+      "type": "decision-next",
+      "strength": "optional",
+      "surface": "garden",
+      "reason": "Chosen varieties need a seed company; the directory shows whose catalog to request."
     },
     {
       "from": "seed-starting",
