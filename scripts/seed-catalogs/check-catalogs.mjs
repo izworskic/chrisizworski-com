@@ -30,10 +30,12 @@ export function classify({ status, text, error }, season) {
   if (error) return { state: 'error', reason: 'did not respond' };
   if (status === 401 || status === 403 || status === 429) return { state: 'blocked', reason: `HTTP ${status}` };
   if (status < 200 || status >= 400) return { state: 'error', reason: `HTTP ${status}` };
-  const visible = String(text || '')
+  const html = String(text || '')
     .replace(/<script[\s\S]*?<\/script>/gi, ' ')
-    .replace(/<style[\s\S]*?<\/style>/gi, ' ')
-    .replace(/<[^>]+>/g, ' ');
+    .replace(/<style[\s\S]*?<\/style>/gi, ' ');
+  // Image alt text counts: catalog covers often carry the year only there.
+  const alts = [...html.matchAll(/\balt="([^"]*)"/gi)].map((m) => m[1]).join(' ');
+  const visible = `${html.replace(/<[^>]+>/g, ' ')} ${alts}`;
   if (new RegExp(`\\b${season}\\b`).test(visible)) return { state: 'season', reason: `names ${season}` };
   return { state: 'reachable', reason: 'loads' };
 }

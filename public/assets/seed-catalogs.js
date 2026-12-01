@@ -40,12 +40,12 @@
     return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'America/Detroit' });
   }
 
-  function message(result, when, season) {
+  function message(result, when, season, page) {
     switch (result.state) {
-      case 'season': return 'Checked ' + when + ': request page loads and names ' + season + '.';
-      case 'reachable': return 'Checked ' + when + ': request page loads; ' + season + ' not mentioned yet.';
+      case 'season': return 'Checked ' + when + ': ' + page + ' loads and mentions ' + season + '.';
+      case 'reachable': return 'Checked ' + when + ': ' + page + ' loads, but ' + season + ' was not found in its text.';
       case 'blocked': return 'Checked ' + when + ': this site blocks automated checks. The link works in a browser.';
-      default: return 'Checked ' + when + ': the request page did not load. Try the company’s main site.';
+      default: return 'Checked ' + when + ': ' + page + ' did not load. Try again later or search the company name.';
     }
   }
 
@@ -63,14 +63,15 @@
         var el = row.querySelector('[data-status]');
         if (!result || !el) return;
         if (result.state === 'season') named += 1;
-        el.textContent = message(result, when, season);
+        var page = row.getAttribute('data-page') === 'site' ? 'the company site' : 'the request page';
+        el.textContent = message(result, when, season, page);
         el.setAttribute('data-state', result.state);
       });
       var line = document.getElementById('checkline');
       if (line) {
         var reviewed = line.querySelector('time');
         var reviewedText = reviewed ? reviewed.textContent : 'the date above';
-        var text ='Last weekly check: ' + when + '. ' + named + ' of ' + rows.length + ' request pages name the ' + season + ' season.';
+        var text ='Last weekly check: ' + when + '. ' + named + ' of ' + rows.length + ' pages mention ' + season + '.';
         if (ageDays > STALE_DAYS) text += ' That check is more than two weeks old, so treat it with care.';
         line.textContent = text + ' Facts about each catalog were read from the company’s own site on ' + reviewedText + '.';
       }

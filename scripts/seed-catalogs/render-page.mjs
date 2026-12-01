@@ -45,7 +45,7 @@ export function renderRow(c) {
     actions.push(`<a class="pdf" href="${esc(c.digitalUrl)}" rel="noopener" target="_blank">Digital catalog<span class="sr-only"> from ${esc(c.name)}</span></a>`);
   }
   return [
-    `    <li class="catalog" id="${esc(c.id)}" data-id="${esc(c.id)}" data-tags="${filterTags(c).join(' ')}">`,
+    `    <li class="catalog" id="${esc(c.id)}" data-id="${esc(c.id)}"${c.requestUrl === c.site ? ' data-page="site"' : ''} data-tags="${filterTags(c).join(' ')}">`,
     `      <div>`,
     `        <h3>${esc(c.name)}<span class="where">${esc(c.state)}</span></h3>`,
     `        <span class="print print-${esc(c.print)}">${PRINT_LABEL[c.print]}</span>`,

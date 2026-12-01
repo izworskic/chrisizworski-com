@@ -75,6 +75,7 @@ test('classify reports only what the page shows', () => {
   assert.equal(classify({ status: 200, text: '<p>Request our catalog</p>' }, 2027).state, 'reachable');
   // A year that only appears inside a script or as part of a longer number does not count.
   assert.equal(classify({ status: 200, text: '<script>var y=2027</script><p>sku 120270</p>' }, 2027).state, 'reachable');
+  assert.equal(classify({ status: 200, text: '<img alt="2027 Free Seed Catalog cover" src="c.jpg">' }, 2027).state, 'season');
   assert.equal(classify({ status: 403, text: '' }, 2027).state, 'blocked');
   assert.equal(classify({ status: 429, text: '' }, 2027).state, 'blocked');
   assert.equal(classify({ status: 404, text: '' }, 2027).state, 'error');
