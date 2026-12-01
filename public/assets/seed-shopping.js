@@ -85,6 +85,7 @@
     }
     function render() {
       panel.hidden=false;
+      if(config.onChange)config.onChange(items);
       body.textContent='';
       updateSummary();
       if(!items.length){node('p','Search a variety and choose “Save variety” to start your shopping list.',body);return;}
