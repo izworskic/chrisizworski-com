@@ -57,6 +57,7 @@
   }
   function mount(config) {
     var panel=config.panel, body=panel.querySelector('[data-shopping-body]'), summary=panel.querySelector('[data-shopping-summary]'), note=panel.querySelector('[data-shopping-note]');
+    var countEl=panel.querySelector('[data-shopping-count]');
     var storage; try { storage=root.localStorage; } catch (_) {}
     var saved=read(storage), items=saved.items, storageOK=saved.ok, available=new Map(), feed=null, token=0, changes=new Map();
     function node(tag, value, parent) { var e=document.createElement(tag); if(value!==undefined)e.textContent=value; if(parent)parent.appendChild(e); return e; }
@@ -68,6 +69,7 @@
     function updateSummary() {
       var t=totals(items,available), ordered=items.filter(function(s){return s.ordered;}).length;
       summary.textContent='';
+      if(countEl)countEl.textContent=items.length?'('+items.length+')':'';
       node('strong',items.length+' saved '+(items.length===1?'variety':'varieties')+' · '+ordered+' ordered',summary);
       if(items.length && !feed) node('p','Current prices unavailable until the feed loads. Last saved selections are shown below, if available.',summary);
       if(items.length && feed) {
@@ -105,7 +107,7 @@
         }
         function last() {return s.snapshot?' Last saved: '+s.snapshot.retailer+', '+s.snapshot.label+', '+money(s.snapshot.cents)+' per pack on '+date(s.snapshot.at)+'.':'';}
         if(!row || row.state!=='ready'){
-          detail.textContent=(row&&row.state==='unavailable'?'No comparable current data for this variety.':row&&row.state==='stale'?'Price feed is stale or undated; excluded from current totals.':'Checking saved variety prices…')+last();
+          detail.textContent=(row&&row.state==='unavailable'?'No comparable current data for this variety.':row&&row.state==='stale'?'Price feed is stale or undated; excluded from current totals.':!feed?'Current price feed unavailable.':'Checking saved variety prices…')+last();
           showSelection(null);return;
         }
         var label=node('label','Retailer and pack size ',card), select=node('select',undefined,label);select.setAttribute('aria-label','Retailer and pack size for '+s.name);
@@ -129,7 +131,7 @@
     function refresh(index) {
       feed=index||null;
       var mine=++token, requested=items.slice();
-      if(!feed){available.clear();render();return;}
+      if(!feed){available.clear();items.forEach(function(s){available.set(id(s.crop,s.name),{state:'unavailable'});});render();return;}
       var time=Date.parse(feed.generatedAt), age=Date.now()-time;
       if(!Number.isFinite(time)||age< -3600000||age>14*86400000){
         available.clear();items.forEach(function(s){available.set(id(s.crop,s.name),{state:'stale'});});render();return;
