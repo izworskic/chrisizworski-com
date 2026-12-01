@@ -134,16 +134,20 @@ async function run(){
    if(width===390||width===1280){
     await page.locator('#wf-reset').click();
     for(const [id,label] of [['stop-7','Bartlett Road trailhead'],['stop-8','Supply Road trailhead']]){
-     await page.locator('#'+id+' .trl-arrival-show').click();
+     const trigger=page.locator('#'+id+' .trl-arrival-show');
+     await trigger.focus();await trigger.press('Enter');
      await page.locator('.trl-arrival-pin').waitFor({state:'visible'});
      assert.equal(await page.locator('.trl-arrival-pin').count(),1);
-     assert.match(await page.locator('.leaflet-popup-content').innerText(),new RegExp(label));
+     assert.match(await page.locator('.trl-arrival-popup:visible').innerText(),new RegExp(label));
      assert.match(await page.locator('.leaflet-popup-content').innerText(),/Exact driveway/);
-     const href=await page.locator('.leaflet-popup-content a').filter({hasText:'View mapped trailhead'}).getAttribute('href');
+     const href=await page.locator('.trl-arrival-popup:visible a').filter({hasText:'View mapped trailhead'}).getAttribute('href');
      const card=page.locator('#'+id);
      const target=(await card.getAttribute('data-arrival-lat'))+','+(await card.getAttribute('data-arrival-lng'));
      assert.equal(new URL(href).searchParams.get('query'),target);
+     assert.equal(await page.evaluate(()=>document.activeElement.textContent),'Official trailhead map ↗');
      await page.locator('#wf-map').screenshot({path:OUT+'/arrival-'+id+'-'+width+'.png'});
+     await page.locator('.trl-arrival-leaflet-popup:visible .leaflet-popup-close-button').click();
+     assert.equal(await trigger.evaluate(el=>el===document.activeElement),true,'focus returns to the trailhead action');
     }
     await page.locator('#trl-map-fit').click();
     assert.equal(await page.locator('.trl-arrival-pin').count(),0);
