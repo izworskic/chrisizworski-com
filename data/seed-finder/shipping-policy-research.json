@@ -1,0 +1,532 @@
+{
+  "schema": 1,
+  "checkedOn": "2026-12-01",
+  "scope": "Research-only; ordinary retail seed packets to contiguous US. USD integer cents; no production rate certified. Null minimum means not established, not zero. Empty promotions means no verified general promotion captured, not proof none exists.",
+  "maxReviewAgeDaysProposed": 30,
+  "policies": [
+    {
+      "store": "baker-creek",
+      "source": "https://www.rareseeds.com/policies/shipping-policy",
+      "checkedOn": "2026-12-01",
+      "status": "flat",
+      "tiers": [
+        {
+          "minCents": 1,
+          "maxCents": null,
+          "shippingCents": 0
+        }
+      ],
+      "geography": "All 50 states and territories; free USPS untracked; $9.95 tracked priority option. Canada $8; other international $12, 10-item limit per policy.",
+      "minimumOrderCents": null,
+      "promotions": [],
+      "additionalSources": [
+        "https://www.rareseeds.com/pages/ordering-info"
+      ],
+      "limitations": "Free gift with seed purchase of $10 or more is not an order minimum.",
+      "autoApply": false
+    },
+    {
+      "store": "johnnys",
+      "source": "https://www.johnnyseeds.com/customer-support/shipping/shipping-usa.html",
+      "checkedOn": "2026-12-01",
+      "status": "tiered",
+      "tiers": [
+        {
+          "minCents": 1,
+          "maxCents": 3000,
+          "shippingCents": 850
+        },
+        {
+          "minCents": 3001,
+          "maxCents": 5000,
+          "shippingCents": 1250
+        },
+        {
+          "minCents": 5001,
+          "maxCents": 10000,
+          "shippingCents": 1500
+        },
+        {
+          "minCents": 10001,
+          "maxCents": 15000,
+          "shippingCents": 1900
+        },
+        {
+          "minCents": 15001,
+          "maxCents": 20000,
+          "shippingCents": 2350
+        },
+        {
+          "minCents": 20001,
+          "maxCents": null,
+          "shippingCents": 0
+        }
+      ],
+      "geography": "Standard domestic; additional zone and marked bulky-item charges; dealer, special orders and gift certificates excluded from free shipping. Alaska/Hawaii/territories zone C; Canada separate. Non-Canada international minimum $500 merchandise.",
+      "minimumOrderCents": null,
+      "promotions": [],
+      "additionalSources": [
+        "https://www.johnnyseeds.com/customer-support/shipping/shipping-international.html"
+      ],
+      "limitations": "Only ordinary seed packets in contiguous US; any additional product charges must be checked.",
+      "autoApply": false
+    },
+    {
+      "store": "territorial",
+      "source": "https://territorialseed.com/pages/shipping-info",
+      "checkedOn": "2026-12-01",
+      "status": "conflict",
+      "tiers": [],
+      "geography": "Information page $9.95; policy page $8.95. AK/HI heavy freight quote; Canada phone orders under 8 oz, packet-count fees; other international unavailable.",
+      "minimumOrderCents": null,
+      "promotions": [],
+      "additionalSources": [
+        "https://territorialseed.com/policies/shipping-policy"
+      ],
+      "limitations": "No auto-rate until flat-fee conflict resolved.",
+      "autoApply": false
+    },
+    {
+      "store": "burpee",
+      "source": "https://www.burpee.com/pages/shipping-information",
+      "checkedOn": "2026-12-01",
+      "status": "flat",
+      "tiers": [
+        {
+          "minCents": 1,
+          "maxCents": null,
+          "shippingCents": 395
+        }
+      ],
+      "geography": "Seed packets only; other items $13.95, mixed orders incur both. Special handling extra, vendor-direct distinct; nursery stock cannot ship outside contiguous US. Other geography not certified.",
+      "minimumOrderCents": null,
+      "promotions": [],
+      "additionalSources": [],
+      "limitations": "Seed packet only; no universal free-shipping threshold found.",
+      "autoApply": false
+    },
+    {
+      "store": "botanical-interests",
+      "source": "https://www.botanicalinterests.com/pages/shipping-information",
+      "checkedOn": "2026-12-01",
+      "status": "threshold_only",
+      "tiers": [
+        {
+          "minCents": 2901,
+          "maxCents": null,
+          "shippingCents": 0
+        }
+      ],
+      "geography": "Contiguous US; most orders below $29 cost $5.99, exactly $29 ambiguous. Alaska/Hawaii $10 versus $19.99 conflicting text; territories and overseas excluded. Discounts affect qualification.",
+      "minimumOrderCents": null,
+      "promotions": [
+        {
+          "description": "First-order email signup offer; Cyber Monday page banner observed; expiry and eligibility not verified",
+          "usable": false
+        }
+      ],
+      "additionalSources": [
+        "https://www.botanicalinterests.com/policies/shipping-policy",
+        "https://www.botanicalinterests.com/"
+      ],
+      "limitations": "Below-threshold price is not universal; AK/HI blocked.",
+      "autoApply": false
+    },
+    {
+      "store": "true-leaf",
+      "source": "https://trueleafmarket.com/pages/shipping-information",
+      "checkedOn": "2026-12-01",
+      "status": "conflict",
+      "tiers": [],
+      "geography": "Retail site $60+ free lower 48 and rates from $8.95 below; help center $75+ free and $5.55 light parcels / $8.95 heavier. Pallets/wholesale quoted; carrier and PO box exceptions. Canada/international separate.",
+      "minimumOrderCents": null,
+      "promotions": [],
+      "additionalSources": [
+        "https://trueleafmarket.reamaze.com/kb/customer-support/us-shipping"
+      ],
+      "limitations": "Conflicting thresholds; no auto-rate.",
+      "autoApply": false
+    },
+    {
+      "store": "seeds-now",
+      "source": "https://www.seedsnow.com/policies/shipping-policy",
+      "checkedOn": "2026-12-01",
+      "status": "checkout",
+      "tiers": [],
+      "geography": "US only, excludes AK, HI and Puerto Rico. USPS; alternative carriers extra. No standing price schedule verified.",
+      "minimumOrderCents": null,
+      "promotions": [
+        {
+          "description": "Store collection banner offers free shipping at $10+, homepage advertises $5 off $10+; duration and interaction not established",
+          "usable": false
+        }
+      ],
+      "additionalSources": [
+        "https://www.seedsnow.com/collections/bogo",
+        "https://www.seedsnow.com/"
+      ],
+      "limitations": "Do not treat promotional threshold as permanent.",
+      "autoApply": false
+    },
+    {
+      "store": "urban-farmer",
+      "source": "https://www.ufseeds.com/pages/shipping-tracking",
+      "checkedOn": "2026-12-01",
+      "status": "tiered",
+      "tiers": [
+        {
+          "minCents": 1,
+          "maxCents": 500,
+          "shippingCents": 300
+        },
+        {
+          "minCents": 501,
+          "maxCents": 1000,
+          "shippingCents": 500
+        },
+        {
+          "minCents": 1001,
+          "maxCents": 2500,
+          "shippingCents": 700
+        },
+        {
+          "minCents": 2501,
+          "maxCents": 5000,
+          "shippingCents": 900
+        },
+        {
+          "minCents": 5001,
+          "maxCents": 7500,
+          "shippingCents": 1100
+        },
+        {
+          "minCents": 7501,
+          "maxCents": 10000,
+          "shippingCents": 1300
+        },
+        {
+          "minCents": 10001,
+          "maxCents": 20000,
+          "shippingCents": 1500
+        },
+        {
+          "minCents": 20001,
+          "maxCents": null,
+          "shippingCents": 0
+        }
+      ],
+      "geography": "Standard domestic retail; specialty, heavy or oversized surcharges. International eligible seed only; $50 minimum after discounts and $95 certificate except Canada; live quote.",
+      "minimumOrderCents": null,
+      "promotions": [
+        {
+          "description": "Black Friday prize-wheel promotion; terms and expiry not verified",
+          "usable": false
+        }
+      ],
+      "additionalSources": [
+        "https://www.ufseeds.com/pages/frequently-asked-questions",
+        "https://www.ufseeds.com/pages/black-friday"
+      ],
+      "limitations": "Ordinary contiguous US seed packet basket only.",
+      "autoApply": false
+    },
+    {
+      "store": "migardener",
+      "source": "https://migardener.com/pages/free-shipping-offer-seeds-only",
+      "checkedOn": "2026-12-01",
+      "status": "threshold_only",
+      "tiers": [
+        {
+          "minCents": 1999,
+          "maxCents": null,
+          "shippingCents": 0
+        }
+      ],
+      "geography": "US and Canada seed packets only, threshold before taxes and discounts; other merchandise disqualifies. Below threshold shipping applies; location/weight determines charges. Other international starts $11.",
+      "minimumOrderCents": null,
+      "promotions": [
+        {
+          "description": "Gratitude Sale advertises US free shipping; conditions and end date unverified",
+          "usable": false
+        }
+      ],
+      "additionalSources": [
+        "https://migardener.com/pages/shipping-questions",
+        "https://migardener.com/collections/gratitude-sale-merch"
+      ],
+      "limitations": "Do not assume a below-threshold rate.",
+      "autoApply": false
+    },
+    {
+      "store": "pinetree",
+      "source": "https://www.superseeds.com/pages/shipping-info",
+      "checkedOn": "2026-12-01",
+      "status": "tiered",
+      "tiers": [
+        {
+          "minCents": 1,
+          "maxCents": 2999,
+          "shippingCents": 495
+        },
+        {
+          "minCents": 3000,
+          "maxCents": 6999,
+          "shippingCents": 795
+        },
+        {
+          "minCents": 7000,
+          "maxCents": 9999,
+          "shippingCents": 1095
+        },
+        {
+          "minCents": 10000,
+          "maxCents": 14999,
+          "shippingCents": 1395
+        },
+        {
+          "minCents": 15000,
+          "maxCents": null,
+          "shippingCents": 0
+        }
+      ],
+      "geography": "US only; AK/HI surcharge $12.95 for orders over $29.99; allium restrictions in specified ID/OR/WA counties.",
+      "minimumOrderCents": null,
+      "promotions": [
+        {
+          "description": "30% seed discount banner SUPERSEEDS30; expiration and applicability not verified",
+          "usable": false
+        }
+      ],
+      "additionalSources": [],
+      "limitations": "Contiguous US ordinary seed packets.",
+      "autoApply": false
+    },
+    {
+      "store": "annies-heirloom",
+      "source": "https://anniesheirloomseeds.com/pages/shipping-returns",
+      "checkedOn": "2026-12-01",
+      "status": "tiered_with_gap",
+      "tiers": [
+        {
+          "minCents": 1,
+          "maxCents": 1500,
+          "shippingCents": 495
+        },
+        {
+          "minCents": 1501,
+          "maxCents": 2500,
+          "shippingCents": 695
+        },
+        {
+          "minCents": 2501,
+          "maxCents": 4000,
+          "shippingCents": 895
+        },
+        {
+          "minCents": 4001,
+          "maxCents": 6000,
+          "shippingCents": 1095
+        },
+        {
+          "minCents": 6001,
+          "maxCents": 9900,
+          "shippingCents": 1495
+        },
+        {
+          "minCents": 10000,
+          "maxCents": null,
+          "shippingCents": 0
+        }
+      ],
+      "geography": "US only. Published schedule leaves $99.01–99.99 uncovered.",
+      "minimumOrderCents": null,
+      "promotions": [],
+      "additionalSources": [],
+      "limitations": "Return unknown in the published gap; never interpolate.",
+      "autoApply": false
+    },
+    {
+      "store": "nature-and-nurture",
+      "source": "https://natureandnurtureseeds.com/pages/shipping-information",
+      "checkedOn": "2026-12-01",
+      "status": "threshold_only",
+      "tiers": [
+        {
+          "minCents": 5501,
+          "maxCents": null,
+          "shippingCents": 0
+        }
+      ],
+      "geography": "US and Canada; contiguous US ordinary seed orders over $55 qualify; heavy items excluded. Separate all-US $150+ wording and garlic offer; do not apply to excluded goods without verification.",
+      "minimumOrderCents": null,
+      "promotions": [],
+      "additionalSources": [],
+      "limitations": "Below threshold not verified.",
+      "autoApply": false
+    },
+    {
+      "store": "sow-true",
+      "source": "https://sowtrueseed.com/pages/our-policies",
+      "checkedOn": "2026-12-01",
+      "status": "threshold_only",
+      "tiers": [
+        {
+          "minCents": 5001,
+          "maxCents": null,
+          "shippingCents": 0
+        }
+      ],
+      "geography": "US and Canada, other foreign destinations excluded. After Jan 1 free domestic above $50; discounts affect eligibility; exactly $50 ambiguous; below threshold weight/dimensions/ZIP. Sweet potato slips excluded from ordinary calculation.",
+      "minimumOrderCents": null,
+      "promotions": [
+        {
+          "description": "Free domestic shipping on in-stock orders Dec 1–31, 2026",
+          "starts": "2026-12-01",
+          "endsInclusive": "2026-12-31",
+          "shippingCents": 0,
+          "usable": false
+        }
+      ],
+      "additionalSources": [],
+      "limitations": "Standard threshold stated for after January 1, 2027; dated promotion separate, requires validation.",
+      "autoApply": false
+    },
+    {
+      "store": "seeds-n-such",
+      "source": "https://seedsnsuch.com/policies/shipping-policy",
+      "checkedOn": "2026-12-01",
+      "status": "flat",
+      "tiers": [
+        {
+          "minCents": 1,
+          "maxCents": null,
+          "shippingCents": 799
+        }
+      ],
+      "geography": "US only, single address; current policy updated 2026-09-26 and contact page agree $7.99. Older support pages $5.99 superseded; live plants/drop ship extra; seller may substitute out-of-stock items.",
+      "minimumOrderCents": null,
+      "promotions": [
+        {
+          "description": "25% off seeds and free shipping at $50+ banner ends tonight; exact timezone/expiry not verified; Mix 'n Match packet discounts separate",
+          "usable": false
+        }
+      ],
+      "additionalSources": [
+        "https://seedsnsuch.com/pages/contact-us-1",
+        "https://support.seedsnsuch.com/hc/en-us/articles/11966644182292-How-do-I-access-the-Shipping-Policy",
+        "https://seedsnsuch.com/",
+        "https://seedsnsuch.com/pages/mix-n-match"
+      ],
+      "limitations": "Exclude special products and do not model quantity discount yet.",
+      "autoApply": false
+    },
+    {
+      "store": "nichols",
+      "source": "https://nicholsgardennursery.com/pages/customer-service-and-handling-charges",
+      "checkedOn": "2026-12-01",
+      "status": "flat",
+      "tiers": [
+        {
+          "minCents": 1,
+          "maxCents": null,
+          "shippingCents": 595
+        }
+      ],
+      "geography": "Valid USPS address; seed packets single handling charge. Heavy/seasonal products $4/lb, no extra under half pound. Non-US eligibility not established.",
+      "minimumOrderCents": null,
+      "promotions": [],
+      "additionalSources": [],
+      "limitations": "Ordinary contiguous US seed packets only.",
+      "autoApply": false
+    },
+    {
+      "store": "siskiyou",
+      "source": "https://www.siskiyouseeds.com/pages/frequently-asked-questions",
+      "checkedOn": "2026-12-01",
+      "status": "checkout",
+      "tiers": [],
+      "geography": "US and Canada only, valid USPS address; no general shipping price or threshold found. Garlic and international restrictions apply to certain products.",
+      "minimumOrderCents": null,
+      "promotions": [
+        {
+          "description": "Seed CSA collections include shipping; not applicable to arbitrary basket",
+          "usable": false
+        }
+      ],
+      "additionalSources": [
+        "https://www.siskiyouseeds.com/collections/all/seed-csa",
+        "https://www.siskiyouseeds.com/collections/vegetable-collections"
+      ],
+      "limitations": "Require checkout quote or user assumption.",
+      "autoApply": false
+    },
+    {
+      "store": "select-seeds",
+      "source": "https://www.selectseeds.com/pages/shipping-returns",
+      "checkedOn": "2026-12-01",
+      "status": "tiered_with_gap",
+      "tiers": [
+        {
+          "minCents": 100,
+          "maxCents": 5000,
+          "shippingCents": 695
+        },
+        {
+          "minCents": 5001,
+          "maxCents": null,
+          "shippingCents": 895
+        }
+      ],
+      "geography": "US seed shipping based on undiscounted merchandise retail price, Canada $17.95 excluding import fees. State/species restriction list; plants have separate schedules and surcharges.",
+      "minimumOrderCents": null,
+      "promotions": [],
+      "additionalSources": [],
+      "limitations": "Under $1 unspecified; verify undiscounted basis and species eligibility.",
+      "autoApply": false
+    },
+    {
+      "store": "rohrer",
+      "source": "https://rohrerseeds.com/policies/shipping-policy",
+      "checkedOn": "2026-12-01",
+      "status": "checkout",
+      "tiers": [],
+      "geography": "Checkout calculates weight, dimensions and destination. USPS only for PO boxes; military addresses USPS Priority. Other destination eligibility not established.",
+      "minimumOrderCents": null,
+      "promotions": [],
+      "additionalSources": [],
+      "limitations": "No general flat fee/threshold confirmed.",
+      "autoApply": false
+    },
+    {
+      "store": "adaptive-seeds",
+      "source": "https://www.adaptiveseeds.com/how-to-order/",
+      "checkedOn": "2026-12-01",
+      "status": "tiered_with_gap",
+      "tiers": [
+        {
+          "minCents": 1,
+          "maxCents": 3000,
+          "shippingCents": 600
+        },
+        {
+          "minCents": 3001,
+          "maxCents": 14999,
+          "shippingCents": 850
+        },
+        {
+          "minCents": 15001,
+          "maxCents": null,
+          "shippingCents": 0
+        }
+      ],
+      "geography": "US seed orders excluding garlic/shallots. Exactly $150 unspecified on policy, homepage says $150+. Canada only outside US; conflicting international caps $400/$1000; additional charges >8 oz. Oregon pickup available.",
+      "minimumOrderCents": null,
+      "promotions": [],
+      "additionalSources": [
+        "https://www.adaptiveseeds.com/"
+      ],
+      "limitations": "Do not resolve $150 gap or international conflicts by inference.",
+      "autoApply": false
+    }
+  ]
+}
