@@ -1,0 +1,162 @@
+{
+  "schema": 1,
+  "checkedAt": "2026-12-01T12:25:48.666Z",
+  "seasonYear": 2027,
+  "counts": {
+    "reachable": 6,
+    "season": 20,
+    "blocked": 4
+  },
+  "results": {
+    "baker-creek": {
+      "state": "reachable",
+      "reason": "loads",
+      "status": 200
+    },
+    "johnnys": {
+      "state": "season",
+      "reason": "names 2027",
+      "status": 200
+    },
+    "seed-savers": {
+      "state": "blocked",
+      "reason": "HTTP 403",
+      "status": 403
+    },
+    "burpee": {
+      "state": "season",
+      "reason": "names 2027",
+      "status": 200
+    },
+    "territorial": {
+      "state": "season",
+      "reason": "names 2027",
+      "status": 200
+    },
+    "botanical-interests": {
+      "state": "blocked",
+      "reason": "HTTP 403",
+      "status": 403
+    },
+    "fedco": {
+      "state": "season",
+      "reason": "names 2027",
+      "status": 200
+    },
+    "high-mowing": {
+      "state": "season",
+      "reason": "names 2027",
+      "status": 200
+    },
+    "southern-exposure": {
+      "state": "reachable",
+      "reason": "loads",
+      "status": 200
+    },
+    "park-seed": {
+      "state": "blocked",
+      "reason": "HTTP 403",
+      "status": 403
+    },
+    "rohrer": {
+      "state": "season",
+      "reason": "names 2027",
+      "status": 200
+    },
+    "rupp": {
+      "state": "season",
+      "reason": "names 2027",
+      "status": 200
+    },
+    "pinetree": {
+      "state": "season",
+      "reason": "names 2027",
+      "status": 200
+    },
+    "victory": {
+      "state": "season",
+      "reason": "names 2027",
+      "status": 200
+    },
+    "nature-and-nurture": {
+      "state": "season",
+      "reason": "names 2027",
+      "status": 200
+    },
+    "annies-heirloom": {
+      "state": "season",
+      "reason": "names 2027",
+      "status": 200
+    },
+    "rh-shumway": {
+      "state": "season",
+      "reason": "names 2027",
+      "status": 200
+    },
+    "vermont-bean": {
+      "state": "season",
+      "reason": "names 2027",
+      "status": 200
+    },
+    "totally-tomatoes": {
+      "state": "season",
+      "reason": "names 2027",
+      "status": 200
+    },
+    "seeds-n-such": {
+      "state": "season",
+      "reason": "names 2027",
+      "status": 200
+    },
+    "harris": {
+      "state": "season",
+      "reason": "names 2027",
+      "status": 200
+    },
+    "adaptive-seeds": {
+      "state": "season",
+      "reason": "names 2027",
+      "status": 200
+    },
+    "siskiyou": {
+      "state": "season",
+      "reason": "names 2027",
+      "status": 200
+    },
+    "wild-garden": {
+      "state": "reachable",
+      "reason": "loads",
+      "status": 200
+    },
+    "select-seeds": {
+      "state": "reachable",
+      "reason": "loads",
+      "status": 200
+    },
+    "prairie-moon": {
+      "state": "season",
+      "reason": "names 2027",
+      "status": 200
+    },
+    "prairie-nursery": {
+      "state": "reachable",
+      "reason": "loads",
+      "status": 200
+    },
+    "prairie-restorations": {
+      "state": "season",
+      "reason": "names 2027",
+      "status": 200
+    },
+    "strictly-medicinal": {
+      "state": "blocked",
+      "reason": "HTTP 403",
+      "status": 403
+    },
+    "nichols": {
+      "state": "reachable",
+      "reason": "loads",
+      "status": 200
+    }
+  }
+}
