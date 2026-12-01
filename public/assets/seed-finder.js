@@ -78,12 +78,13 @@
     var n = offers.map(function (o) { return o.s; }).filter(function (s, i, a) { return a.indexOf(s) === i; }).length;
     return offers.length === n ? n + (n === 1 ? ' store.' : ' stores.') : offers.length + ' listings from ' + n + ' stores.';
   }
-  function varietyTable(v, cropLabel, f) {
+  function varietyTable(v, cropLabel, f, cropId) {
     var offers = v.o.filter(function (o) { return keep(o, f); });
     if (!offers.length) return '';
     var priced = offers.filter(function (o) { return o.ps != null; }).map(function (o) { return o.ps; });
     var spread = priced.length > 1 ? 'Price per seed runs from ' + cents(Math.min.apply(null, priced)) + ' to ' + cents(Math.max.apply(null, priced)) + '.' : '';
     return '<section class="variety"><h3>' + esc(v.n) + ' <span class="crop">' + esc(cropLabel) + '</span></h3>' +
+      (shopping ? '<button type="button" class="save-variety" data-save-crop="' + esc(cropId) + '" data-save-name="' + esc(v.n) + '">' + (shopping.has(cropId, v.n) ? 'Saved to list' : 'Save variety') + '</button>' : '') +
       '<p class="vsum">' + listingCount(offers) + ' ' + spread + '</p>' +
       '<div class="tablewrap"><table><thead><tr><th scope="col">Store</th><th scope="col" class="num">Smallest pack</th><th scope="col" class="num">Seeds</th><th scope="col" class="num">Per seed</th><th scope="col" class="num">Days</th><th scope="col">Notes</th></tr></thead><tbody>' +
       offers.map(offerRow).join('') + '</tbody></table></div></section>';
@@ -139,12 +140,24 @@
       var html = hits.map(function (h) {
         var d = cropCache[h[1]];
         var v = d.varieties.filter(function (x) { return x.n === h[0]; })[0];
-        return v ? varietyTable(v, d.label, f) : '';
+        return v ? varietyTable(v, d.label, f, h[1]) : '';
       }).join('');
       results.innerHTML = html || '<p class="none">Nothing matches those filters. Turn one off to see more.</p>';
     }).catch(failed);
   }
   function fail() { results.innerHTML = '<p class="none">The price data did not load. Try again in a minute.</p>'; }
+
+  var shoppingPanel = document.getElementById('seed-shopping');
+  var shopping = shoppingPanel && window.SeedShopping ? window.SeedShopping.mount({
+    panel: shoppingPanel, stores: stores, loadCrop: loadCrop,
+    compare: function (name) { run(name, true); input.focus(); }
+  }) : null;
+  if (shopping) results.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-save-crop][data-save-name]');
+    if (!b || !shopping.add(b.getAttribute('data-save-crop'), b.getAttribute('data-save-name'))) return;
+    b.textContent = 'Saved to list';
+    shoppingPanel.querySelector('summary').focus();
+  });
 
   form.addEventListener('submit', function (e) { e.preventDefault(); run(input.value, true); });
   filterEls.forEach(function (el) { el.addEventListener('change', function () { run(input.value, false); }); });
@@ -177,7 +190,8 @@
     storesEl.innerHTML = d.stores.map(function (s) {
       return '<li><a href="' + esc(s.site) + '" rel="noopener" target="_blank">' + esc(s.name) + '</a>' + (s.state ? ' (' + esc(s.state) + ')' : '') + ': ' + (s.ok ? s.offers.toLocaleString('en-US') + ' seed listings' : 'not read this week') + '</li>';
     }).join('');
+    if (shopping) shopping.refresh(d);
     var q = new URLSearchParams(location.search).get('q');
     if (q) run(q, false);
-  }).catch(function () { status.textContent = 'The price data did not load. Try again in a minute.'; status.classList.add('stale'); });
+  }).catch(function () { status.textContent = 'The price data did not load. Try again in a minute.'; status.classList.add('stale'); if (shopping) shopping.refresh(null); });
 })();
