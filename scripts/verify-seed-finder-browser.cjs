@@ -129,6 +129,36 @@ const index=(ageDays)=>({schema:1,generatedAt:new Date(Date.now()-ageDays*864e5)
    await ctx.close();
   }
 
+  // Multi-retailer planning and return: compare two varieties, then reject stale or failed feeds.
+  {
+   const {ctx,page}=await open(390,{query:'?q=Cherokee%20Purple'});
+   const shopping=page.locator('#seed-shopping');
+   await page.locator('[data-save-name="Cherokee Purple"]').click();
+   await shopping.getByRole('combobox',{name:/Cherokee Purple/}).selectOption({index:1});
+   await search(page,'Sungold');
+   await page.locator('[data-save-name="Sungold"]').click();
+   await shopping.getByRole('combobox',{name:/Sungold/}).selectOption({index:1});
+   assert.match(await shopping.locator('[data-shopping-summary]').innerText(),/\$9\.45/);
+   assert.match(await shopping.locator('[data-shopping-summary]').innerText(),/Johnny/);
+   // A later visit to the same browser has the selections but cannot quote stale costs.
+   await page.route(DATA+'index.json',route=>route.fulfill({status:200,contentType:'application/json',body:JSON.stringify(index(30))}));
+   await page.reload({waitUntil:'domcontentloaded'});
+   await shopping.getByText(/Price feed is stale or undated/).first().waitFor();
+   assert.match(await shopping.locator('[data-shopping-summary]').innerText(),/No confirmed subtotal yet/);
+   assert.equal(await shopping.getByRole('combobox').count(),0);
+   assert.match(await shopping.locator('[data-shopping-body]').innerText(),/Last saved:.*\$3\.50/);
+   await page.route(DATA+'index.json',route=>route.fulfill({status:500,body:'error'}));
+   await page.reload({waitUntil:'domcontentloaded'});
+   await page.locator('#finder-status',{hasText:/did not load/}).waitFor();
+   assert.match(await shopping.locator('[data-shopping-summary]').innerText(),/Current prices unavailable/);
+   assert.match(await shopping.locator('[data-shopping-body]').innerText(),/Last saved:/);
+   await page.screenshot({path:`${OUT}/shopping-unavailable.png`,fullPage:true});
+   page.on('dialog',d=>d.accept());
+   await shopping.getByRole('button',{name:'Clear saved list'}).click();
+   assert.match(await shopping.locator('[data-shopping-summary]').innerText(),/0 saved varieties/);
+   await ctx.close();
+  }
+
   // Race (#2093 review): tomato answers slowly, pepper was asked last and must stay.
   {
    const {ctx,page}=await open(390,{delay:{tomato:1500}});
