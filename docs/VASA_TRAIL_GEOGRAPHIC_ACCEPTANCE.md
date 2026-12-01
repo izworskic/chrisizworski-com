@@ -36,4 +36,22 @@ The Nordic map includes numbered junctions 1–18, shared stems, parallel altern
 
 ## Current disposition
 
-Reference map and source schema confirmed. Actual GIS candidate retrieval is a separate CI research job; read its retained artifact and logs before claiming a feature or distance. No line is promoted by this document or the probe. Current grooming, driveway coordinates, full route membership, winter road condition and physical access remain unverified. Do not expand to other systems until the Vasa evidence is reconciled or a specific source limitation is documented.
+Reference map and source schema confirmed. Actual GIS candidate retrieval succeeded; see immutable receipt and reconciliation below. No line is promoted by this document or the probe. Current grooming, driveway coordinates, full route membership, winter road condition and physical access remain unverified. Do not expand to other systems until the Vasa evidence is reconciled or a specific source limitation is documented.
+
+## Actual retrieval and preliminary reconciliation
+
+- Receipt: [research job 142308829767](https://github.com/izworskic/chrisizworski-com/actions/runs/46549489861/job/142308829767), checked 2026-12-01 00:58 UTC (Nov 30 Detroit-local), artifact 15441255419, ZIP SHA-256 `6b3d9372617a7058714bbfe31a0e6bb6844f7f4512d6ed3e188f4a55f4530198`. Raw geometry examined from the downloaded ZIP; Actions retention is 14 days. The IDs and measured results below preserve a compact durable record, not a permanent copy of the complete geometry.
+- Layer 5: 42 single-path skiing features, all named Vasa Pathway in both primary and activity name; source segment sum 20.440243 mi; independently calculated per-segment geodesic sum (rounded to 0.001 mi) 20.424 mi. Layer 3: 66 biking features, source sum 35.153793 mi, rounded geodesic sum 35.129 mi. All 42 skiing object IDs also occur in biking with identical coordinate arrays. These are inventory sums for the bounded name query, not complete routes, total statewide trails or current groomed miles. Layer 6: count 0 for name-and-envelope query only; investigate spatial-only and operator snowshoe map before deciding coverage. No positive grooming or current access observation inferred from static attributes (TrailNetwork -1; TrailGrooming -1 or 103).
+
+### Preliminary candidate traces from actual source coordinates
+
+Signed object IDs below refer to layer 5, one path each; negative means reverse the original coordinate order. Length uses consecutive WGS84 vertices and spherical geodesic (radius 6371008.8 m, 1609.344 m/mi); distances include each repeated stem traversal. Endpoint gaps use the same distance formula, including last-to-first. No gap is filled with an invented connector. These manual map-to-topology hypotheses require an independent alignment review and manager/source confirmation before publishing a named line.
+
+| Candidate | Signed object ID sequence | Measured miles | Maximum gap | Disposition |
+|---|---|---:|---:|---|
+| Meadows with approach stem | 7943, 7942, 7887, -7942, -7943 | 1.863273 | 0 m | Matches approximate 1.8-mi map length within proposed tolerance; start is 68.3 m from mapped Bartlett point, not a certified parking-to-parking circuit. Alternate origin at the main junction omits 7943 in both directions (1.747 mi); resolve correct start definition. |
+| Headwaters 5K | 7888, 7891, 7890, 7889, -7888 | 3.319443 | 0 m | Plausible correspondence to numbered map 1-2-3-18-2-1; map rounded sum about 3.3 mi, nominal 5K is shorter. Start 95.4 m from Bartlett point. |
+| 10K | 7888, 7891, 18900, 7894, -4575, -3482, -18897, -7893, 7892, -7890, -7891, -7888 | 6.656313 | 0 m | Plausible 1-2-3-4-5-7-15-16-17-18-3-2-1; exceeds nominal 10K by over 5%; reconcile rounded map segments/approach before promotion. |
+| 25K candidate | 7888, 7891, 18900, 7894, 4576, -18891, -18892, -19536, -7944, 7895, 7931, 7930, 5459, 4580, 7937, -7938, -4578, -14521, -4581, -14528, -18898, -18906, -3483, -18909, -18907, -18895, -7893, 7892, -7890, -7891, -7888 | 14.188329 | 13.56 m | FAIL continuity; 7931→7930 gap 1.04 m and 7937→-7938 gap 13.56 m. Replacing -18892 with 18893 yields 14.170367 mi; alternative identity not yet confirmed. Both shorter than nominal 25K; Jack Pine Valley and other choices need explicit reconciliation. |
+
+Acceptance: Meadows is first candidate for independent geometry-to-map and approach validation. None of the four has certified navigation readiness. Keep snowshoe lines and WSS network unresolved; do not extrapolate skiing geometry. Do not expand the geographic footprint until remaining discrepancies are explained.
