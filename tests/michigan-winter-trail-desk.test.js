@@ -21,8 +21,9 @@ test('decision desk offers a crawlable first answer without replacing the 15 sou
  assert.match(html,/href="#stop-1"/);
  assert.match(html,/href="#stop-2"/);
  assert.match(html,/script type="module" src="\/assets\/michigan-winter-trail-desk.js"/);
- assert.match(html,/dateModified":"2026-11-22"/);
- assert.match(read('public/sitemap-winter.xml'),/michigan-winter-trails\/<\/loc><lastmod>2026-11-22<\/lastmod>/);
+ const stamp=html.match(/"dateModified":"(\d{4}-\d\d-\d\d)"/)[1];
+ assert.ok(stamp>='2026-11-22');
+ assert.ok(read('public/sitemap-winter.xml').includes('michigan-winter-trails/</loc><lastmod>'+stamp+'</lastmod>'));
  assert.match(html,/https:\/\/chrisizworski.com\/#person/);
  assert.match(html,/pagead2.googlesyndication.com\/pagead\/js\/adsbygoogle.js/);
 });
@@ -78,4 +79,15 @@ test('map selection and detailed notes stay synchronized and accessible',()=>{
  assert.match(css,/\.trl \.trl-desk-controls/);
  assert.match(css,/:focus-visible/);
  assert.match(css,/@media\(max-width:610px\)/);
+});
+
+test('documented multi-use systems appear in both comparison and map filters',()=>{
+ const items=routes.map(r=>({...r,modes:html.match(new RegExp('id="'+r.id+'"[^>]+data-modes="([^"]+)"'))?.[1]}));
+ assert.ok(items.every(r=>r.modes));
+ assert.ok(shortlist(items,{mode:'ski'}).some(r=>r.id==='stop-8'));
+ assert.ok(shortlist(items,{mode:'snowshoe'}).some(r=>r.id==='stop-3'));
+ assert.ok(!shortlist(items,{mode:'bike'}).some(r=>r.id==='stop-7'));
+ assert.match(map,/dataset\.modes\|\|c\.dataset\.tag/);
+ assert.match(html,/id="trl-map-fit"/);
+ assert.match(controller,/Named routes and distances/);
 });

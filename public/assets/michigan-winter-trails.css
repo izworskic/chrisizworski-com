@@ -248,3 +248,5 @@
 /* Weather check is available from the matched trail card, never only after map scroll. */
 .trl .trl-weather-return{margin-top:12px;min-height:42px;padding:8px 12px;border:1px solid #87a591;border-radius:5px;background:#eef5ef;color:#1f553b;font-weight:750;font-size:.78rem;cursor:pointer}
 .trl .trl-weather-return:focus-visible{outline:3px solid #a36e31;outline-offset:3px}
+
+.trl .trl-map-fit{display:block;width:100%;margin:8px 0;padding:8px;border:1px solid #8ba997;border-radius:5px;background:#edf4ee;color:#23553d;font-size:.76rem;font-weight:750;min-height:42px;cursor:pointer}.trl .trl-map-fit:disabled{opacity:.55;cursor:default}.trl .trl-map-fit:focus-visible{outline:3px solid #a36e31;outline-offset:3px}.trl .trl-desk-option-routes{font-size:.73rem;line-height:1.5;color:#365748;overflow-wrap:anywhere}

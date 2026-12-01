@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {readFileSync,existsSync} from 'node:fs';
 const read=p=>readFileSync(p,'utf8'),html=read('public/michigan-winter-trails/index.html'),js=read('public/assets/michigan-winter-trails.js');
 
-test('crawlable statewide winter trail guide with 15 source-backed static trail systems and 50 named loops',()=>{
+test('crawlable statewide winter trail guide with 15 source-backed static trail systems and named routes',()=>{
   assert.match(html,/<h1(?:\s[^>]*)?>/);
   assert.match(html,/rel="canonical" href="https:\/\/chrisizworski\.com\/michigan-winter-trails\/"/);
   assert.equal((html.match(/class="wf-story"/g)||[]).length,15);
@@ -24,9 +24,10 @@ test('closures, ski-only rules, fat-tire windows and 7 quarantined route blocker
   assert.match(html,/Lantern Loop/);
   assert.match(html,/cross-country ski only/i);
   assert.match(html,/December 15 through March 15|Dec 15–Mar 15/);
-  assert.match(html,/3\.5-inch/);
+  assert.match(html,/8890 West Shore Drive/);
+  assert.match(html,/no e-bikes/i);
   assert.match(html,/Anderson Lake State Forest Campground and pathway access roads are not plowed/i);
-  assert.match(html,/footbridge[^<]*closed indefinitely/i);
+  assert.match(html,/closed indefinitely because of the condition of five footpath bridges/i);
   assert.match(html,/cross-country ski only/i);
   assert.match(html,/Muncie Lakes[^<]*avoid walking on groomed ski tracks/i);
   assert.match(html,/Pine Bowl[^<]*steep outer descents/i);
@@ -120,4 +121,11 @@ test('winter access notices stay source-backed but no longer occupy the page bef
   assert.match(html,/Open the DNR Tahquamenon Upper Falls Winter Map/);
   assert.match(html,/Check Hartwick Pines DNR Notices/);
   assert.match(read('public/assets/michigan-winter-trails.css'),/\.trl \.trl-access-disclosure summary:focus-visible/);
+});
+
+test('route lengths, access distinctions and map labels reflect the authority audit',()=>{
+ for(const phrase of ['East City Limits Road','0.4 mi on older map','0.3 mi on older map','1,100-foot boardwalk','Giant Pines Loop (3.8 mi ski route)','intermittent grooming','5.7-mile route choices','Supply Road access is distinct','Good Harbor Bay (2.8 mi)','Shauger Hill (2.4 mi)','Lost Lake Loop West (3.1 mi)','Complete route distances are not verified']) assert.ok(html.includes(phrase),phrase);
+ assert.doesNotMatch(html,/minimum 3\.5-inch tire width required/);
+ assert.match(js,/Official access source/);
+ assert.match(js,/trl-map-fit/);
 });

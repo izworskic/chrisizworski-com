@@ -21,7 +21,7 @@ try{
   if(width===390||width===1366){
    await p.locator('#trl-use-stage').scrollIntoViewIfNeeded();
    await p.locator('[data-use="fatbike"]').click();
-   check((await p.locator('#trl-use-title').textContent()).includes('Dune fat-bike'),'trail use decoder did not update at '+width);
+   check((await p.locator('#trl-use-title').textContent()).includes('protect a winter bike trail'),'trail use decoder did not update at '+width);
    await p.screenshot({path:out+'/science-'+width+'.png'});
    await p.locator('#wf-map').scrollIntoViewIfNeeded();
    await p.waitForTimeout(1400);
@@ -51,10 +51,12 @@ try{
    await p.screenshot({path:out+'/cards-'+width+'.png'});
    await p.locator('.wf-chip[data-tag="snowshoe"]').click();
    let snowshoe=await p.locator('.wf-story:visible').count();
-   check(snowshoe===5,'snowshoe filter expected 5, got '+snowshoe+' at '+width);
+   check(snowshoe===12,'snowshoe filter expected 12, got '+snowshoe+' at '+width);
    await p.locator('#wf-region').selectOption('up');
    let upper=await p.locator('.wf-story:visible').count();
-   check(upper===2,'UP snowshoe filter expected 2, got '+upper+' at '+width);
+   check(upper===6,'UP snowshoe filter expected 6, got '+upper+' at '+width);
+   check(await p.locator('#trl-map-fit').isEnabled(),'fit matching trail areas unavailable at '+width);
+   await p.locator('#trl-map-fit').click();
    await p.locator('#wf-reset').click();
    await p.locator('#trl-access').selectOption('limited');
    let limited=await p.locator('.wf-story:visible').count();
