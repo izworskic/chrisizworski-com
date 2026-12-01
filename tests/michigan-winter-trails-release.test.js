@@ -129,3 +129,13 @@ test('route lengths, access distinctions and map labels reflect the authority au
  assert.match(js,/Official access source/);
  assert.match(js,/trl-map-fit/);
 });
+
+test('Vasa authority mapped trailheads are separate from the regional weather coordinates',()=>{
+ const cards=[...html.matchAll(/<article class="wf-story"[\s\S]*?<\/article>/g)].map(m=>m[0]);
+ const arrivals=cards.filter(c=>c.includes('data-arrival-lat='));assert.equal(arrivals.length,2);
+ for(const [id,lat,lng,name] of [['stop-7','44.7508115','-85.4941096','Bartlett Road'],['stop-8','44.7013359','-85.4835056','Supply Road']]){
+  const c=arrivals.find(x=>x.includes('id="'+id+'"'));assert.ok(c);assert.ok(c.includes('data-arrival-lat="'+lat+'" data-arrival-lng="'+lng+'"'));assert.ok(c.includes('data-lat="44.750594" data-lng="-85.493329"'));assert.ok(c.includes(name));assert.match(c,/Exact driveway, current road access and lot plowing remain unverified/);assert.match(c,/March 2022/);assert.match(c,/class="trl-arrival-source"/);assert.match(c,/Current (?:dated )?observation unavailable/);
+ }
+ assert.match(html,/Full stacked system \(approx\. 2\.5 mi\)/);assert.match(html,/about 25 miles/);assert.match(html,/March 30, 2026/);
+ assert.match(js,/function arrivalFor/);assert.match(js,/function clearArrival/);assert.match(js,/map\.setView\(\[a\.lat,a\.lng\],15\)/);assert.match(js,/trl-arrival-pin/);assert.doesNotMatch(js,/maps\/dir\/|directions\?api=1/);
+});
