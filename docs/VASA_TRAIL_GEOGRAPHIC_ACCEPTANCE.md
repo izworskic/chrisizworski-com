@@ -1,0 +1,39 @@
+# Trail Geographic Intelligence: Vasa acceptance standard
+Intake G-027 | IMPLEMENT | geospatial-intelligence | PROTECT | 2026-11-30
+
+## Authority records
+
+- DNR Vasa Pathway page: https://www.michigan.gov/recsearch/trails/vasa-pathway
+- DNR March 2022 map, inspected visually: https://traversetrails.org/wp-content/uploads/2024/07/Vasa-Pathway-Updated-Map-March-2022.pdf
+- TART: https://traversetrails.org/trails/vasa-pathway/
+- DNR public line layers: https://gisagoegle.state.mi.us/arcgis/rest/services/DNR/DNRTrailsOPENDATA/FeatureServer (5 skiing, 6 snowshoe, 3 biking). Native CRS EPSG:3078; request EPSG:4326 and check returned spatial reference. Fields include OBJECTID, TrailNamePrimary, activity-specific name, SegmentLengthMiles, TrailNetwork, OpenClosedStatusNonmotor, TrailGrooming. Static grooming policy or closure field is not an observation.
+
+## Reference route identities (not GIS-derived)
+
+| Named route | Published distance or label | Geographic state |
+|---|---|---|
+| Meadows | 3K; map lists 1.8 mi | Reference only |
+| Headwaters | 5K | Reference only |
+| 10K | 10K | Reference only |
+| 25K | 25K; named alternatives The Wall and Jack Pine Valley | Reference only |
+| Orange snowshoe | 1.5 mi | Reference only |
+| Green/Yellow snowshoe | 0.6 mi | Reference only |
+| Red snowshoe | 0.25 mi | Reference only |
+| Stacked snowshoe system | approximately 2.5 mi | Reference only; not additive |
+| Winter Sports Singletrack | DNR/TART 15K; NMMBA approximately 25 miles of groomed network | Scope conflict; no named loop accepted |
+
+The Nordic map includes numbered junctions 1–18, shared stems, parallel alternatives, connectors and a distinct Meadows loop. Its rounded segment distances are not independent GIS measurements. Do not sum all segments carrying a loop label. A route must identify the intended sequence, direction, stem traversals and choice of parallel alternatives.
+
+## Promotion gates
+
+1. Authority, data rights, acquisition UTC, source revision, layer and immutable source receipt recorded. Confirm count and record completeness, no truncation. Validate feature IDs, geometry type, bounds, CRS, coordinate order, finite points and path lengths. Store raw responses and independently computed geodesic lengths.
+2. Reconcile each named loop to explicit ordered layer/object ID/path-part sequence and authoritative junction or blaze identity. Deduplicate coincident cross-layer records; do not count duplicate shared segments as unique trail mileage. Do not invent connectors, snap across roads or bridge barriers. Use the published route map as a separate check, not as proof a GIS feature exists.
+3. Verify closed-loop continuity including shared approach legs and alternatives. Endpoint gap tolerance proposed maximum 10 m, with any smaller tolerance still subject to junction/road/barrier evidence. No automatic snapping across a gap. Independent computed distance compared to the published length; proposed discrepancy threshold greater of 0.1 mi or 5% flags a manual review, not automatic acceptance. For rounded labels only, preserve nominal label and document the measured length separately. If a route is a network or out-and-back use that topology instead of forcing closure.
+4. Independently reconcile arrival coordinates to the official named lot and its public access road, actual driveway geometry and legal use. Mapped point is not a driveway or verified current parking. Bartlett 44.7508115,-85.4941096; Supply 44.7013359,-85.4835056; neither is a weather reference replacement.
+5. Require activity and segment-specific permissions, seasonal closures, posted restrictions and manager verification. Only a dated manager observation with explicit trail scope may establish observed grooming; retain observation time separate from fetch/publication time, expire according to a declared source contract. No positive assertion from a stale or missing observation.
+6. Only after 1–3 pass may a named trail line be rendered as source-mapped route reference, with date and disclaimer; navigation readiness additionally requires 4–5. Test actual CARTO tile decode, source marker/line identity, touch/keyboard focus, empty state and degraded basemap behavior at phone and desktop widths.
+7. Independent exact-head review and production replay before ledger integration. Mark every unresolved facet separately; do not inflate portfolio coverage.
+
+## Current disposition
+
+Reference map and source schema confirmed. Actual GIS candidate retrieval is a separate CI research job; read its retained artifact and logs before claiming a feature or distance. No line is promoted by this document or the probe. Current grooming, driveway coordinates, full route membership, winter road condition and physical access remain unverified. Do not expand to other systems until the Vasa evidence is reconciled or a specific source limitation is documented.
