@@ -1,0 +1,163 @@
+#!/usr/bin/env node
+// Weekly harvest for the seed variety finder (/seed-finder/).
+//
+//   node scripts/seed-finder/harvest.mjs --out ./seed-finder-out
+//
+// Reads each store's public product data, keeps single-variety seed packets of recognised
+// crops, groups the same variety across stores, and writes:
+//   index.json         stores, crops and a compact name list for search
+//   crops/<crop>.json  every variety of that crop with each store's offer
+// The workflow publishes that folder to the isolated seed-finder-data branch (never main).
+
+import fs from 'node:fs';
+import path from 'node:path';
+import { pathToFileURL } from 'node:url';
+import { STORES, PAGE_ENRICH_CROPS } from './stores.mjs';
+import { fromShopify, fromWoo, fromJohnnys, CROP_LABEL } from './normalize.mjs';
+
+const UA = 'chrisizworski.com seed finder (+https://chrisizworski.com/seed-finder/)';
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+async function get(url, { json = false, tries = 2 } = {}) {
+  for (let i = 0; i < tries; i++) {
+    const ctrl = new AbortController();
+    const t = setTimeout(() => ctrl.abort(), 30000);
+    try {
+      const res = await fetch(url, { headers: { 'user-agent': UA, accept: json ? 'application/json' : 'text/html' }, signal: ctrl.signal });
+      if (res.status === 429 || res.status >= 500) { await sleep(3000 * (i + 1)); continue; }
+      if (!res.ok) return { status: res.status };
+      return { status: res.status, body: json ? await res.json() : await res.text() };
+    } catch (e) {
+      if (i === tries - 1) return { status: null, error: e.message };
+    } finally { clearTimeout(t); }
+  }
+  return { status: 429 };
+}
+
+async function readShopify(store, log) {
+  const offers = [];
+  for (let page = 1; page <= 40; page++) {
+    const r = await get(`${store.base}/products.json?limit=250&page=${page}`, { json: true });
+    if (!r.body) { log.push(`${store.id} page ${page}: ${r.status ?? r.error}`); if (page === 1) throw new Error(`feed ${r.status ?? r.error}`); break; }
+    const products = r.body.products || [];
+    for (const p of products) { const o = fromShopify(store, p); if (o) offers.push(o); }
+    if (products.length < 250) break;
+    await sleep(700);
+  }
+  if (store.pageSeedCount) {
+    let fetched = 0;
+    for (const o of offers) {
+      if (o.seeds || !PAGE_ENRICH_CROPS.has(o.crop) || fetched >= 700) continue;
+      fetched += 1;
+      const r = await get(o.url);
+      const m = r.body?.match(store.pageSeedCount);
+      if (m) {
+        const n = Number(m[1].replace(/,/g, ''));
+        o.sizes[0].seeds = n; o.seeds = n;
+        o.perSeed = o.bestPerSeed = Math.round((o.price / n) * 10000) / 10000;
+      }
+      await sleep(400);
+    }
+    log.push(`${store.id}: read ${fetched} product pages for seed counts`);
+  }
+  return offers;
+}
+
+async function readWoo(store, log) {
+  const offers = [];
+  for (let page = 1; page <= 30; page++) {
+    const r = await get(`${store.base}/wp-json/wc/store/v1/products?per_page=100&page=${page}`, { json: true });
+    if (!Array.isArray(r.body)) { if (page === 1) throw new Error(`store api ${r.status ?? r.error}`); break; }
+    for (const p of r.body) { const o = fromWoo(store, p); if (o) offers.push(o); }
+    if (r.body.length < 100) break;
+    await sleep(700);
+  }
+  return offers;
+}
+
+async function readJohnnys(store, log) {
+  const offers = [];
+  for (const [crop, cat] of Object.entries(store.categories)) {
+    const r = await get(`${store.base}${cat}?sz=500`);
+    if (!r.body) { log.push(`johnnys ${crop} category: ${r.status ?? r.error}`); continue; }
+    const links = [...new Set([...r.body.matchAll(/href="((?:https:\/\/www\.johnnyseeds\.com)?\/vegetables\/[^"#?]+?-\d+[A-Z]*(?:\.\d+)?\.html)"/g)]
+      .map((m) => (m[1].startsWith('http') ? m[1] : store.base + m[1])))];
+    log.push(`johnnys ${crop}: ${links.length} product pages`);
+    for (const url of links.slice(0, 300)) {
+      const p = await get(url);
+      if (p.body) { const o = fromJohnnys(store, p.body, url, crop); if (o) offers.push(o); }
+      await sleep(500);
+    }
+  }
+  return offers;
+}
+
+const READERS = { shopify: readShopify, woo: readWoo, johnnys: readJohnnys };
+
+// One offer per store per variety: if a store lists a variety twice (organic and conventional,
+// say), keep both only when they differ in organic status.
+export function group(offers) {
+  const crops = {};
+  for (const o of offers) {
+    const crop = (crops[o.crop] ||= {});
+    const v = (crop[o.key] ||= { name: o.name, key: o.key, offers: [] });
+    if (v.offers.some((x) => x.store === o.store && x.organic === o.organic && x.url === o.url)) continue;
+    v.offers.push(o);
+    if (o.name.length < v.name.length || (o.name.length === v.name.length && /[A-Z]/.test(o.name[0]))) v.name = o.name;
+  }
+  const out = {};
+  for (const [crop, varieties] of Object.entries(crops)) {
+    out[crop] = Object.values(varieties)
+      .map((v) => ({ ...v, stores: new Set(v.offers.map((o) => o.store)).size, offers: v.offers.sort((a, b) => (a.perSeed ?? Infinity) - (b.perSeed ?? Infinity) || a.price - b.price) }))
+      .sort((a, b) => b.stores - a.stores || a.name.localeCompare(b.name));
+  }
+  return out;
+}
+
+const slim = (o) => ({
+  s: o.store, n: o.name, t: o.title, u: o.url, b: o.brand || undefined,
+  p: o.price, sd: o.seeds ?? undefined, ps: o.perSeed ?? undefined, bp: o.bestPerSeed !== o.perSeed ? o.bestPerSeed ?? undefined : undefined,
+  z: o.sizes.map((x) => [x.label, x.price, x.seeds ?? null]),
+  d: o.dtm ? [o.dtm.min, o.dtm.max] : undefined,
+  o: o.organic ? 1 : undefined, h: o.hybrid ? 1 : undefined, e: o.heirloom ? 1 : undefined, op: o.openPollinated ? 1 : undefined,
+  a: o.available ? undefined : 0,
+});
+
+export async function harvest(outDir) {
+  const log = [];
+  const all = [];
+  const storeStatus = [];
+  for (const store of STORES) {
+    const started = Date.now();
+    try {
+      const offers = await READERS[store.platform](store, log);
+      all.push(...offers);
+      storeStatus.push({ id: store.id, name: store.name, state: store.state, site: store.base, offers: offers.length, ok: offers.length > 0, seconds: Math.round((Date.now() - started) / 1000) });
+    } catch (e) {
+      storeStatus.push({ id: store.id, name: store.name, state: store.state, site: store.base, offers: 0, ok: false, error: e.message });
+    }
+    console.error(`${store.id}: ${storeStatus.at(-1).offers} offers${storeStatus.at(-1).error ? ` (${storeStatus.at(-1).error})` : ''}`);
+  }
+  const grouped = group(all);
+  fs.mkdirSync(path.join(outDir, 'crops'), { recursive: true });
+  const crops = [];
+  const names = [];
+  for (const [crop, varieties] of Object.entries(grouped).sort()) {
+    fs.writeFileSync(path.join(outDir, 'crops', `${crop}.json`), JSON.stringify({ crop, label: CROP_LABEL[crop], varieties: varieties.map((v) => ({ n: v.name, k: v.key, c: v.stores, o: v.offers.map(slim) })) }));
+    crops.push({ crop, label: CROP_LABEL[crop], varieties: varieties.length, offers: varieties.reduce((s, v) => s + v.offers.length, 0) });
+    for (const v of varieties) names.push([v.name, crop, v.stores]);
+  }
+  const index = { schema: 1, generatedAt: new Date().toISOString(), stores: storeStatus, crops: crops.sort((a, b) => b.offers - a.offers), names };
+  fs.writeFileSync(path.join(outDir, 'index.json'), JSON.stringify(index));
+  fs.writeFileSync(path.join(outDir, 'harvest-log.txt'), log.join('\n') + '\n');
+  return index;
+}
+
+if (import.meta.url === pathToFileURL(process.argv[1] || '').href) {
+  const i = process.argv.indexOf('--out');
+  const out = i > 0 ? process.argv[i + 1] : 'seed-finder-out';
+  const index = await harvest(out);
+  const ok = index.stores.filter((s) => s.ok).length;
+  console.error(`Stores read: ${ok}/${index.stores.length}; crops ${index.crops.length}; varieties ${index.names.length}`);
+  if (ok < Math.ceil(index.stores.length / 2)) process.exit(1);
+}

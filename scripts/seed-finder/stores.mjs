@@ -1,0 +1,32 @@
+// Online seed stores the finder reads. `platform` picks the reader in harvest.mjs.
+// Only stores whose public product data answered the 2026-12-01 probe are listed.
+// Stores that block automated reads (Park Seed, Seed Savers Exchange, Strictly Medicinal)
+// or publish no product feed (High Mowing, Southern Exposure, Fedco) are left out until a
+// fair way to read them exists; the page says so.
+export const STORES = [
+  { id: 'baker-creek', name: 'Baker Creek', state: 'MO', base: 'https://www.rareseeds.com', platform: 'shopify', allHeirloom: true,
+    // Seed counts are only on the product page ("Min. seed count: 25"), not in the feed.
+    pageSeedCount: /Min\.?\s*seed count:\s*([\d,]+)/i },
+  { id: 'johnnys', name: "Johnny's", state: 'ME', base: 'https://www.johnnyseeds.com', platform: 'johnnys',
+    categories: { tomato: '/vegetables/tomatoes/', pepper: '/vegetables/peppers/', cucumber: '/vegetables/cucumbers/', bean: '/vegetables/beans/' } },
+  { id: 'territorial', name: 'Territorial Seed', state: 'OR', base: 'https://territorialseed.com', platform: 'shopify' },
+  { id: 'burpee', name: 'Burpee', state: 'PA', base: 'https://www.burpee.com', platform: 'shopify' },
+  { id: 'botanical-interests', name: 'Botanical Interests', state: 'CO', base: 'https://www.botanicalinterests.com', platform: 'shopify' },
+  { id: 'true-leaf', name: 'True Leaf Market', state: null, base: 'https://www.trueleafmarket.com', platform: 'shopify' },
+  { id: 'seeds-now', name: 'Seeds Now', state: null, base: 'https://seedsnow.com', platform: 'shopify' },
+  { id: 'urban-farmer', name: 'Urban Farmer', state: null, base: 'https://www.ufseeds.com', platform: 'shopify' },
+  { id: 'migardener', name: 'MIgardener', state: 'MI', base: 'https://migardener.com', platform: 'shopify' },
+  { id: 'pinetree', name: 'Pinetree Garden Seeds', state: 'ME', base: 'https://www.superseeds.com', platform: 'shopify' },
+  { id: 'annies-heirloom', name: "Annie's Heirloom Seeds", state: 'MI', base: 'https://anniesheirloomseeds.com', platform: 'shopify', allHeirloom: true },
+  { id: 'nature-and-nurture', name: 'Nature and Nurture Seeds', state: 'MI', base: 'https://natureandnurtureseeds.com', platform: 'shopify' },
+  { id: 'sow-true', name: 'Sow True Seed', state: 'NC', base: 'https://sowtrueseed.com', platform: 'shopify' },
+  { id: 'seeds-n-such', name: "Seeds 'n Such", state: 'GA', base: 'https://www.seedsnsuch.com', platform: 'shopify' },
+  { id: 'nichols', name: 'Nichols Garden Nursery', state: 'OR', base: 'https://nicholsgardennursery.com', platform: 'shopify' },
+  { id: 'siskiyou', name: 'Siskiyou Seeds', state: 'OR', base: 'https://www.siskiyouseeds.com', platform: 'shopify' },
+  { id: 'select-seeds', name: 'Select Seeds', state: 'CT', base: 'https://www.selectseeds.com', platform: 'shopify' },
+  { id: 'rohrer', name: 'Rohrer Seeds', state: 'PA', base: 'https://www.rohrerseeds.com', platform: 'shopify', resells: true },
+  { id: 'adaptive-seeds', name: 'Adaptive Seeds', state: 'OR', base: 'https://www.adaptiveseeds.com', platform: 'woo' },
+];
+
+// Crops whose missing seed counts are filled from product pages (bounded, see harvest.mjs).
+export const PAGE_ENRICH_CROPS = new Set(['tomato', 'pepper']);
