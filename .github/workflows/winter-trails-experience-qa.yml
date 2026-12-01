@@ -57,8 +57,6 @@ jobs:
           sleep 2
       - name: Measure five phone-to-desktop viewports and weather return journey
         run: node scripts/check-michigan-winter-trails-experience-browser.cjs
-      - name: Retrieve and classify official Vasa GIS candidate segments (research only)
-        run: node scripts/probe-vasa-geographic-evidence.cjs
       - name: Verify actual public CARTO tile delivery at mobile and desktop widths
         run: node scripts/check-michigan-winter-trails-live-tiles.cjs
       - name: Retain browser screenshots, numeric movement and Foundry proof
@@ -72,3 +70,22 @@ jobs:
             build/experience-foundry/michigan-winter-trails-first-decision-20261122/
           retention-days: 14
           if-no-files-found: warn
+
+  vasa-geographic-research:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Retrieve and classify official Vasa GIS candidate segments (research only)
+        run: node scripts/probe-vasa-geographic-evidence.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: vasa-geographic-research
+          path: artifacts/michigan-winter-trails-experience-20261122/vasa-*.json
+          retention-days: 14
