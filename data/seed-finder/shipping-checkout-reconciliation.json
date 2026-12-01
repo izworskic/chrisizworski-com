@@ -1,0 +1,1601 @@
+{
+  "schema": 1,
+  "createdOn": "2026-12-01",
+  "scope": "Ordinary packet candidates; test destination Michigan (ZIP 48706) only; no address or order submitted. Packet labels and explicit counts are a candidate filter, not confirmed shipping eligibility. Sources re-read on Dec 1. The earlier index blob was reread unchanged but branch commit consistency is not independently established.",
+  "harvest": {
+    "generatedAt": "2026-12-01T22:18:08.872Z",
+    "blobs": [
+      {
+        "path": "seed-finder/index.json",
+        "sha": "53ca48dca7fd2222ddb1b66b66b56b27f55e9852"
+      },
+      {
+        "path": "seed-finder/crops/tomato.json",
+        "sha": "3fd3f694b05fc699ddcad7b543af9200e289a896"
+      },
+      {
+        "path": "seed-finder/crops/pepper.json",
+        "sha": "673c408d6ef6ae634b37699eae9e41f5ba1f6e58"
+      },
+      {
+        "path": "seed-finder/crops/bean.json",
+        "sha": "41a6981888a643bfcf38a1d0551b4d769a34c12c"
+      },
+      {
+        "path": "seed-finder/crops/cucumber.json",
+        "sha": "cb43c3b46df6599460ebd25d66da0c089abe49d8"
+      }
+    ],
+    "indexRecheckSha": "53ca48dca7fd2222ddb1b66b66b56b27f55e9852",
+    "ref": "seed-finder-data"
+  },
+  "checkoutNetwork": "DNS resolution failed for all five cart endpoints in isolated execution environment; no stateful browser controls available.",
+  "retailers": [
+    {
+      "store": "baker-creek",
+      "source": "https://www.rareseeds.com/policies/shipping-policy",
+      "checkedOn": "2026-12-01",
+      "policyStatus": "reconfirmed-published-policy",
+      "checkoutStatus": "blocked-network",
+      "independentReviewStatus": "pending",
+      "autoApply": false,
+      "eligiblePoolSize": 337,
+      "distinctPacketPrices": 11,
+      "cases": [
+        {
+          "id": "baker-creek-1000-representative",
+          "thresholdCents": null,
+          "side": "representative",
+          "requestedSubtotalCents": 1000,
+          "policyExpectedShippingCents": 0,
+          "basketSubtotalCents": 1000,
+          "basketExpectedShippingCents": 0,
+          "exactTargetAchieved": true,
+          "items": [
+            {
+              "crop": "cucumber",
+              "variety": "West India Burr",
+              "product": "Cucumber Seeds, West India Burr Gherkin",
+              "url": "https://www.rareseeds.com/products/cucumber-west-india-burr-gherkin",
+              "label": "Packet",
+              "count": 25,
+              "unitCents": 350,
+              "qty": 1
+            },
+            {
+              "crop": "pepper",
+              "variety": "Hot Death Spiral",
+              "product": "Hot Pepper Seeds, Death Spiral",
+              "url": "https://www.rareseeds.com/products/pepper-hot-death-spiral",
+              "label": "Packet",
+              "count": 25,
+              "unitCents": 650,
+              "qty": 1
+            }
+          ],
+          "observedShippingCents": null,
+          "observedSubtotalCents": null,
+          "checkoutEvidence": null,
+          "status": "not-run",
+          "reason": "Direct cart request DNS failed; candidate basket from harvest only. No checkout rate observed."
+        },
+        {
+          "id": "baker-creek-5000-representative",
+          "thresholdCents": null,
+          "side": "representative",
+          "requestedSubtotalCents": 5000,
+          "policyExpectedShippingCents": 0,
+          "basketSubtotalCents": 5000,
+          "basketExpectedShippingCents": 0,
+          "exactTargetAchieved": true,
+          "items": [
+            {
+              "crop": "cucumber",
+              "variety": "Indian Snake",
+              "product": "Cucumber Seeds, Indian Snake",
+              "url": "https://www.rareseeds.com/products/cucumber-indian-snake",
+              "label": "Packet",
+              "count": 25,
+              "unitCents": 450,
+              "qty": 1
+            },
+            {
+              "crop": "pepper",
+              "variety": "Hot Death Spiral",
+              "product": "Hot Pepper Seeds, Death Spiral",
+              "url": "https://www.rareseeds.com/products/pepper-hot-death-spiral",
+              "label": "Packet",
+              "count": 25,
+              "unitCents": 650,
+              "qty": 7
+            }
+          ],
+          "observedShippingCents": null,
+          "observedSubtotalCents": null,
+          "checkoutEvidence": null,
+          "status": "not-run",
+          "reason": "Direct cart request DNS failed; candidate basket from harvest only. No checkout rate observed."
+        },
+        {
+          "id": "baker-creek-20000-representative",
+          "thresholdCents": null,
+          "side": "representative",
+          "requestedSubtotalCents": 20000,
+          "policyExpectedShippingCents": 0,
+          "basketSubtotalCents": 20000,
+          "basketExpectedShippingCents": 0,
+          "exactTargetAchieved": true,
+          "items": [
+            {
+              "crop": "cucumber",
+              "variety": "Gagon",
+              "product": "Cucumber Seeds, Gagon",
+              "url": "https://www.rareseeds.com/products/cucumber-seeds-gagon",
+              "label": "Packet",
+              "count": 10,
+              "unitCents": 500,
+              "qty": 1
+            },
+            {
+              "crop": "pepper",
+              "variety": "Hot Death Spiral",
+              "product": "Hot Pepper Seeds, Death Spiral",
+              "url": "https://www.rareseeds.com/products/pepper-hot-death-spiral",
+              "label": "Packet",
+              "count": 25,
+              "unitCents": 650,
+              "qty": 30
+            }
+          ],
+          "observedShippingCents": null,
+          "observedSubtotalCents": null,
+          "checkoutEvidence": null,
+          "status": "not-run",
+          "reason": "Direct cart request DNS failed; candidate basket from harvest only. No checkout rate observed."
+        }
+      ]
+    },
+    {
+      "store": "burpee",
+      "source": "https://www.burpee.com/pages/shipping-information",
+      "checkedOn": "2026-12-01",
+      "policyStatus": "reconfirmed-published-policy",
+      "checkoutStatus": "blocked-network",
+      "independentReviewStatus": "pending",
+      "autoApply": false,
+      "eligiblePoolSize": 247,
+      "distinctPacketPrices": 19,
+      "cases": [
+        {
+          "id": "burpee-1000-representative",
+          "thresholdCents": null,
+          "side": "representative",
+          "requestedSubtotalCents": 1000,
+          "policyExpectedShippingCents": 395,
+          "basketSubtotalCents": 1040,
+          "basketExpectedShippingCents": 395,
+          "exactTargetAchieved": false,
+          "items": [
+            {
+              "crop": "cucumber",
+              "variety": "Parisian",
+              "product": "Parisian Cucumber",
+              "url": "https://www.burpee.com/products/cucumber-parisian-prod002715",
+              "label": "30 Seeds",
+              "count": 30,
+              "unitCents": 395,
+              "qty": 1
+            },
+            {
+              "crop": "cucumber",
+              "variety": "Supremo",
+              "product": "Supremo Cucumber",
+              "url": "https://www.burpee.com/products/cucumber-supremo-hybrid-prod003169",
+              "label": "30 Seeds",
+              "count": 30,
+              "unitCents": 645,
+              "qty": 1
+            }
+          ],
+          "observedShippingCents": null,
+          "observedSubtotalCents": null,
+          "checkoutEvidence": null,
+          "status": "not-run",
+          "reason": "Direct cart request DNS failed; candidate basket from harvest only. No checkout rate observed."
+        },
+        {
+          "id": "burpee-5000-representative",
+          "thresholdCents": null,
+          "side": "representative",
+          "requestedSubtotalCents": 5000,
+          "policyExpectedShippingCents": 395,
+          "basketSubtotalCents": 5000,
+          "basketExpectedShippingCents": 395,
+          "exactTargetAchieved": true,
+          "items": [
+            {
+              "crop": "cucumber",
+              "variety": "Honey Plus",
+              "product": "Honey Plus Cucumber",
+              "url": "https://www.burpee.com/products/cucumber-honey-plus-hybrid-prod500733",
+              "label": "250 Seeds",
+              "count": 250,
+              "unitCents": 1500,
+              "qty": 2
+            },
+            {
+              "crop": "tomato",
+              "variety": "Burpees Big Boy",
+              "product": "Burpee's Big Boy Tomato",
+              "url": "https://www.burpee.com/products/tomato-burpees-big-boy-hybrid-prod000976",
+              "label": "250 Seeds",
+              "count": 250,
+              "unitCents": 2000,
+              "qty": 1
+            }
+          ],
+          "observedShippingCents": null,
+          "observedSubtotalCents": null,
+          "checkoutEvidence": null,
+          "status": "not-run",
+          "reason": "Direct cart request DNS failed; candidate basket from harvest only. No checkout rate observed."
+        },
+        {
+          "id": "burpee-20000-representative",
+          "thresholdCents": null,
+          "side": "representative",
+          "requestedSubtotalCents": 20000,
+          "policyExpectedShippingCents": 395,
+          "basketSubtotalCents": 20000,
+          "basketExpectedShippingCents": 395,
+          "exactTargetAchieved": true,
+          "items": [
+            {
+              "crop": "cucumber",
+              "variety": "Supremo",
+              "product": "Supremo Cucumber",
+              "url": "https://www.burpee.com/products/cucumber-supremo-hybrid-prod003169",
+              "label": "30 Seeds",
+              "count": 30,
+              "unitCents": 645,
+              "qty": 1
+            },
+            {
+              "crop": "tomato",
+              "variety": "Black Cherry",
+              "product": "Black Cherry Tomato",
+              "url": "https://www.burpee.com/products/tomato-black-cherry-prod001929",
+              "label": "250 Seeds",
+              "count": 250,
+              "unitCents": 1795,
+              "qty": 1
+            },
+            {
+              "crop": "pepper",
+              "variety": "Pot a Peño Hot",
+              "product": "Pot-a-Peño Hot Jalapeno Pepper",
+              "url": "https://www.burpee.com/products/pepper-hot-jalapeno-pot-a-peno-hybrid-prod600071",
+              "label": "100 Seeds",
+              "count": 100,
+              "unitCents": 2195,
+              "qty": 8
+            }
+          ],
+          "observedShippingCents": null,
+          "observedSubtotalCents": null,
+          "checkoutEvidence": null,
+          "status": "not-run",
+          "reason": "Direct cart request DNS failed; candidate basket from harvest only. No checkout rate observed."
+        }
+      ]
+    },
+    {
+      "store": "johnnys",
+      "source": "https://www.johnnyseeds.com/customer-support/shipping/shipping-usa.html",
+      "checkedOn": "2026-12-01",
+      "policyStatus": "reconfirmed-published-policy",
+      "checkoutStatus": "blocked-network",
+      "independentReviewStatus": "pending",
+      "autoApply": false,
+      "eligiblePoolSize": 279,
+      "distinctPacketPrices": 91,
+      "cases": [
+        {
+          "id": "johnnys-3000-below",
+          "thresholdCents": 3000,
+          "side": "below",
+          "requestedSubtotalCents": 2999,
+          "policyExpectedShippingCents": 850,
+          "basketSubtotalCents": 2995,
+          "basketExpectedShippingCents": 850,
+          "exactTargetAchieved": false,
+          "items": [
+            {
+              "crop": "cucumber",
+              "variety": "Gimlet",
+              "product": "Gimlet - Lime Green Cucumber Seed",
+              "url": "https://www.johnnyseeds.com/vegetables/cucumbers/specialty-cucumbers/gimlet-f1-cucumber-seed-5180.10.html",
+              "label": "Packet, 30 seeds",
+              "count": 30,
+              "unitCents": 890,
+              "qty": 1
+            },
+            {
+              "crop": "tomato",
+              "variety": "Enroza",
+              "product": "Enroza - Organic (F1) Tomato Seed",
+              "url": "https://www.johnnyseeds.com/vegetables/tomatoes/beefsteak-tomatoes/enroza-organic-f1-tomato-seed-4329G.11.html",
+              "label": "Packet, 15 seeds",
+              "count": 15,
+              "unitCents": 2105,
+              "qty": 1
+            }
+          ],
+          "observedShippingCents": null,
+          "observedSubtotalCents": null,
+          "checkoutEvidence": null,
+          "status": "not-run",
+          "reason": "Direct cart request DNS failed; candidate basket from harvest only. No checkout rate observed."
+        },
+        {
+          "id": "johnnys-3000-equal",
+          "thresholdCents": 3000,
+          "side": "equal",
+          "requestedSubtotalCents": 3000,
+          "policyExpectedShippingCents": 850,
+          "basketSubtotalCents": 3000,
+          "basketExpectedShippingCents": 850,
+          "exactTargetAchieved": true,
+          "items": [
+            {
+              "crop": "bean",
+              "variety": "Northeaster",
+              "product": "Northeaster - Organic Pole Bean Seeds",
+              "url": "https://www.johnnyseeds.com/vegetables/beans/pole-beans/northeaster-organic-bean-seed-39G.11.html",
+              "label": "Packet, 50 seeds",
+              "count": 50,
+              "unitCents": 625,
+              "qty": 1
+            },
+            {
+              "crop": "tomato",
+              "variety": "Kardinata",
+              "product": "Kardinata - TBRFV Resistant Organic Tomato Seeds",
+              "url": "https://www.johnnyseeds.com/vegetables/tomatoes/beefsteak-tomatoes/kardinata-organic-f1-tomato-seed-5578G.11.html",
+              "label": "Packet, 15 seeds",
+              "count": 15,
+              "unitCents": 2375,
+              "qty": 1
+            }
+          ],
+          "observedShippingCents": null,
+          "observedSubtotalCents": null,
+          "checkoutEvidence": null,
+          "status": "not-run",
+          "reason": "Direct cart request DNS failed; candidate basket from harvest only. No checkout rate observed."
+        },
+        {
+          "id": "johnnys-3000-above",
+          "thresholdCents": 3000,
+          "side": "above",
+          "requestedSubtotalCents": 3001,
+          "policyExpectedShippingCents": 1250,
+          "basketSubtotalCents": 3005,
+          "basketExpectedShippingCents": 1250,
+          "exactTargetAchieved": false,
+          "items": [
+            {
+              "crop": "pepper",
+              "variety": "Shishimai",
+              "product": "Shishimai - (F1) Shishito Pepper Seed",
+              "url": "https://www.johnnyseeds.com/vegetables/peppers/hot-peppers/shishimai-f1-shishito-pepper-seed-4757.11.html",
+              "label": "Packet, 25 seeds",
+              "count": 25,
+              "unitCents": 630,
+              "qty": 1
+            },
+            {
+              "crop": "tomato",
+              "variety": "Kardinata",
+              "product": "Kardinata - TBRFV Resistant Organic Tomato Seeds",
+              "url": "https://www.johnnyseeds.com/vegetables/tomatoes/beefsteak-tomatoes/kardinata-organic-f1-tomato-seed-5578G.11.html",
+              "label": "Packet, 15 seeds",
+              "count": 15,
+              "unitCents": 2375,
+              "qty": 1
+            }
+          ],
+          "observedShippingCents": null,
+          "observedSubtotalCents": null,
+          "checkoutEvidence": null,
+          "status": "not-run",
+          "reason": "Direct cart request DNS failed; candidate basket from harvest only. No checkout rate observed."
+        },
+        {
+          "id": "johnnys-5000-below",
+          "thresholdCents": 5000,
+          "side": "below",
+          "requestedSubtotalCents": 4999,
+          "policyExpectedShippingCents": 1250,
+          "basketSubtotalCents": 4995,
+          "basketExpectedShippingCents": 1250,
+          "exactTargetAchieved": false,
+          "items": [
+            {
+              "crop": "tomato",
+              "variety": "Purple Bumble Bee",
+              "product": "Purple Bumble Bee - Organic Cherry Tomato Seeds",
+              "url": "https://www.johnnyseeds.com/vegetables/tomatoes/specialty-tomatoes/purple-bumble-bee-organic-tomato-seed-3521G.11.html",
+              "label": "Packet, 25 seeds",
+              "count": 25,
+              "unitCents": 600,
+              "qty": 1
+            },
+            {
+              "crop": "tomato",
+              "variety": "Golden Lady",
+              "product": "Golden Lady - Yellow Determinate Tomato Seeds",
+              "url": "https://www.johnnyseeds.com/vegetables/tomatoes/beefsteak-tomatoes/golden-lady-organic-tomato-seed-5577G.51.html",
+              "label": "Packet, 25 seeds",
+              "count": 25,
+              "unitCents": 2020,
+              "qty": 1
+            },
+            {
+              "crop": "tomato",
+              "variety": "Kardinata",
+              "product": "Kardinata - TBRFV Resistant Organic Tomato Seeds",
+              "url": "https://www.johnnyseeds.com/vegetables/tomatoes/beefsteak-tomatoes/kardinata-organic-f1-tomato-seed-5578G.11.html",
+              "label": "Packet, 15 seeds",
+              "count": 15,
+              "unitCents": 2375,
+              "qty": 1
+            }
+          ],
+          "observedShippingCents": null,
+          "observedSubtotalCents": null,
+          "checkoutEvidence": null,
+          "status": "not-run",
+          "reason": "Direct cart request DNS failed; candidate basket from harvest only. No checkout rate observed."
+        },
+        {
+          "id": "johnnys-5000-equal",
+          "thresholdCents": 5000,
+          "side": "equal",
+          "requestedSubtotalCents": 5000,
+          "policyExpectedShippingCents": 1250,
+          "basketSubtotalCents": 5000,
+          "basketExpectedShippingCents": 1250,
+          "exactTargetAchieved": true,
+          "items": [
+            {
+              "crop": "bean",
+              "variety": "Velour",
+              "product": "Velour - Purple Bush Bean Seeds",
+              "url": "https://www.johnnyseeds.com/vegetables/beans/bush-beans/velour-bean-seed-2559.11.html",
+              "label": "Packet, 175 seeds",
+              "count": 175,
+              "unitCents": 605,
+              "qty": 1
+            },
+            {
+              "crop": "tomato",
+              "variety": "Golden Lady",
+              "product": "Golden Lady - Yellow Determinate Tomato Seeds",
+              "url": "https://www.johnnyseeds.com/vegetables/tomatoes/beefsteak-tomatoes/golden-lady-organic-tomato-seed-5577G.51.html",
+              "label": "Packet, 25 seeds",
+              "count": 25,
+              "unitCents": 2020,
+              "qty": 1
+            },
+            {
+              "crop": "tomato",
+              "variety": "Kardinata",
+              "product": "Kardinata - TBRFV Resistant Organic Tomato Seeds",
+              "url": "https://www.johnnyseeds.com/vegetables/tomatoes/beefsteak-tomatoes/kardinata-organic-f1-tomato-seed-5578G.11.html",
+              "label": "Packet, 15 seeds",
+              "count": 15,
+              "unitCents": 2375,
+              "qty": 1
+            }
+          ],
+          "observedShippingCents": null,
+          "observedSubtotalCents": null,
+          "checkoutEvidence": null,
+          "status": "not-run",
+          "reason": "Direct cart request DNS failed; candidate basket from harvest only. No checkout rate observed."
+        },
+        {
+          "id": "johnnys-5000-above",
+          "thresholdCents": 5000,
+          "side": "above",
+          "requestedSubtotalCents": 5001,
+          "policyExpectedShippingCents": 1500,
+          "basketSubtotalCents": 5005,
+          "basketExpectedShippingCents": 1500,
+          "exactTargetAchieved": false,
+          "items": [
+            {
+              "crop": "bean",
+              "variety": "Jade",
+              "product": "Jade - Organic Bush Bean Seeds",
+              "url": "https://www.johnnyseeds.com/vegetables/beans/bush-beans/jade-organic-bean-seed-16G.11.html",
+              "label": "Packet, 175 seeds",
+              "count": 175,
+              "unitCents": 615,
+              "qty": 1
+            },
+            {
+              "crop": "tomato",
+              "variety": "Marbonne",
+              "product": "Marbonne - (F1) Tomato Seed",
+              "url": "https://www.johnnyseeds.com/vegetables/tomatoes/specialty-tomatoes/marbonne-f1-tomato-seed-3225.11.html",
+              "label": "Packet, 15 seeds",
+              "count": 15,
+              "unitCents": 2015,
+              "qty": 1
+            },
+            {
+              "crop": "tomato",
+              "variety": "Kardinata",
+              "product": "Kardinata - TBRFV Resistant Organic Tomato Seeds",
+              "url": "https://www.johnnyseeds.com/vegetables/tomatoes/beefsteak-tomatoes/kardinata-organic-f1-tomato-seed-5578G.11.html",
+              "label": "Packet, 15 seeds",
+              "count": 15,
+              "unitCents": 2375,
+              "qty": 1
+            }
+          ],
+          "observedShippingCents": null,
+          "observedSubtotalCents": null,
+          "checkoutEvidence": null,
+          "status": "not-run",
+          "reason": "Direct cart request DNS failed; candidate basket from harvest only. No checkout rate observed."
+        },
+        {
+          "id": "johnnys-10000-below",
+          "thresholdCents": 10000,
+          "side": "below",
+          "requestedSubtotalCents": 9999,
+          "policyExpectedShippingCents": 1500,
+          "basketSubtotalCents": 9995,
+          "basketExpectedShippingCents": 1500,
+          "exactTargetAchieved": false,
+          "items": [
+            {
+              "crop": "cucumber",
+              "variety": "Margarita",
+              "product": "Margarita - Lime Green Cucumber Seeds",
+              "url": "https://www.johnnyseeds.com/vegetables/cucumbers/specialty-cucumbers/margarita-f1-cucumber-seed-5157.11.html",
+              "label": "Packet, 30 seeds",
+              "count": 30,
+              "unitCents": 875,
+              "qty": 1
+            },
+            {
+              "crop": "pepper",
+              "variety": "TS Purple",
+              "product": "TS Purple - (F1) Sweet Frying Pepper Seed",
+              "url": "https://www.johnnyseeds.com/vegetables/peppers/sweet-peppers/ts-purple-f1-sweet-frying-pepper-seed-6051.50.html",
+              "label": "Packet, 25 seeds",
+              "count": 25,
+              "unitCents": 1995,
+              "qty": 1
+            },
+            {
+              "crop": "tomato",
+              "variety": "Kardinata",
+              "product": "Kardinata - TBRFV Resistant Organic Tomato Seeds",
+              "url": "https://www.johnnyseeds.com/vegetables/tomatoes/beefsteak-tomatoes/kardinata-organic-f1-tomato-seed-5578G.11.html",
+              "label": "Packet, 15 seeds",
+              "count": 15,
+              "unitCents": 2375,
+              "qty": 3
+            }
+          ],
+          "observedShippingCents": null,
+          "observedSubtotalCents": null,
+          "checkoutEvidence": null,
+          "status": "not-run",
+          "reason": "Direct cart request DNS failed; candidate basket from harvest only. No checkout rate observed."
+        },
+        {
+          "id": "johnnys-10000-equal",
+          "thresholdCents": 10000,
+          "side": "equal",
+          "requestedSubtotalCents": 10000,
+          "policyExpectedShippingCents": 1500,
+          "basketSubtotalCents": 10000,
+          "basketExpectedShippingCents": 1500,
+          "exactTargetAchieved": true,
+          "items": [
+            {
+              "crop": "tomato",
+              "variety": "Defiant PhR",
+              "product": "Defiant PhR - Organic (F1) Tomato Seed",
+              "url": "https://www.johnnyseeds.com/vegetables/tomatoes/slicing-tomatoes/defiant-phr-organic-f1-tomato-seed-2525G.11.html",
+              "label": "Packet, 15 seeds",
+              "count": 15,
+              "unitCents": 770,
+              "qty": 1
+            },
+            {
+              "crop": "tomato",
+              "variety": "Enroza",
+              "product": "Enroza - Organic (F1) Tomato Seed",
+              "url": "https://www.johnnyseeds.com/vegetables/tomatoes/beefsteak-tomatoes/enroza-organic-f1-tomato-seed-4329G.11.html",
+              "label": "Packet, 15 seeds",
+              "count": 15,
+              "unitCents": 2105,
+              "qty": 1
+            },
+            {
+              "crop": "tomato",
+              "variety": "Kardinata",
+              "product": "Kardinata - TBRFV Resistant Organic Tomato Seeds",
+              "url": "https://www.johnnyseeds.com/vegetables/tomatoes/beefsteak-tomatoes/kardinata-organic-f1-tomato-seed-5578G.11.html",
+              "label": "Packet, 15 seeds",
+              "count": 15,
+              "unitCents": 2375,
+              "qty": 3
+            }
+          ],
+          "observedShippingCents": null,
+          "observedSubtotalCents": null,
+          "checkoutEvidence": null,
+          "status": "not-run",
+          "reason": "Direct cart request DNS failed; candidate basket from harvest only. No checkout rate observed."
+        },
+        {
+          "id": "johnnys-10000-above",
+          "thresholdCents": 10000,
+          "side": "above",
+          "requestedSubtotalCents": 10001,
+          "policyExpectedShippingCents": 1900,
+          "basketSubtotalCents": 10005,
+          "basketExpectedShippingCents": 1900,
+          "exactTargetAchieved": false,
+          "items": [
+            {
+              "crop": "pepper",
+              "variety": "Yankee Bell",
+              "product": "Yankee Bell - Organic Bell Pepper Seed",
+              "url": "https://www.johnnyseeds.com/vegetables/peppers/sweet-bell-peppers/yankee-bell-organic-bell-pepper-seed-566G.11.html",
+              "label": "Packet, 25 seeds",
+              "count": 25,
+              "unitCents": 860,
+              "qty": 1
+            },
+            {
+              "crop": "tomato",
+              "variety": "Golden Lady",
+              "product": "Golden Lady - Yellow Determinate Tomato Seeds",
+              "url": "https://www.johnnyseeds.com/vegetables/tomatoes/beefsteak-tomatoes/golden-lady-organic-tomato-seed-5577G.51.html",
+              "label": "Packet, 25 seeds",
+              "count": 25,
+              "unitCents": 2020,
+              "qty": 1
+            },
+            {
+              "crop": "tomato",
+              "variety": "Kardinata",
+              "product": "Kardinata - TBRFV Resistant Organic Tomato Seeds",
+              "url": "https://www.johnnyseeds.com/vegetables/tomatoes/beefsteak-tomatoes/kardinata-organic-f1-tomato-seed-5578G.11.html",
+              "label": "Packet, 15 seeds",
+              "count": 15,
+              "unitCents": 2375,
+              "qty": 3
+            }
+          ],
+          "observedShippingCents": null,
+          "observedSubtotalCents": null,
+          "checkoutEvidence": null,
+          "status": "not-run",
+          "reason": "Direct cart request DNS failed; candidate basket from harvest only. No checkout rate observed."
+        },
+        {
+          "id": "johnnys-15000-below",
+          "thresholdCents": 15000,
+          "side": "below",
+          "requestedSubtotalCents": 14999,
+          "policyExpectedShippingCents": 1900,
+          "basketSubtotalCents": 14995,
+          "basketExpectedShippingCents": 1900,
+          "exactTargetAchieved": false,
+          "items": [
+            {
+              "crop": "tomato",
+              "variety": "Five Star Grape",
+              "product": "Five Star Grape - Grape Tomato Seed",
+              "url": "https://www.johnnyseeds.com/vegetables/tomatoes/grape-tomatoes/five-star-grape-f1-tomato-seed-2527.11.html",
+              "label": "Packet, 15 seeds",
+              "count": 15,
+              "unitCents": 745,
+              "qty": 1
+            },
+            {
+              "crop": "tomato",
+              "variety": "Kardinata",
+              "product": "Kardinata - TBRFV Resistant Organic Tomato Seeds",
+              "url": "https://www.johnnyseeds.com/vegetables/tomatoes/beefsteak-tomatoes/kardinata-organic-f1-tomato-seed-5578G.11.html",
+              "label": "Packet, 15 seeds",
+              "count": 15,
+              "unitCents": 2375,
+              "qty": 6
+            }
+          ],
+          "observedShippingCents": null,
+          "observedSubtotalCents": null,
+          "checkoutEvidence": null,
+          "status": "not-run",
+          "reason": "Direct cart request DNS failed; candidate basket from harvest only. No checkout rate observed."
+        },
+        {
+          "id": "johnnys-15000-equal",
+          "thresholdCents": 15000,
+          "side": "equal",
+          "requestedSubtotalCents": 15000,
+          "policyExpectedShippingCents": 1900,
+          "basketSubtotalCents": 15000,
+          "basketExpectedShippingCents": 1900,
+          "exactTargetAchieved": true,
+          "items": [
+            {
+              "crop": "pepper",
+              "variety": "Cornito Rosso",
+              "product": "Cornito Rosso - Organic (F1) Corno di Toro Pepper Seed",
+              "url": "https://www.johnnyseeds.com/vegetables/peppers/sweet-peppers/cornito-rosso-organic-f1-corno-di-toro-pepper-seed-3128G.11.html",
+              "label": "Packet, 25 seeds",
+              "count": 25,
+              "unitCents": 1200,
+              "qty": 1
+            },
+            {
+              "crop": "bean",
+              "variety": "Carminat",
+              "product": "Carminat - Purple Pole Bean Seeds",
+              "url": "https://www.johnnyseeds.com/vegetables/beans/pole-beans/carminat-bean-seed-3170.51.html",
+              "label": "Packet, 50 seeds",
+              "count": 50,
+              "unitCents": 1925,
+              "qty": 1
+            },
+            {
+              "crop": "tomato",
+              "variety": "Kardinata",
+              "product": "Kardinata - TBRFV Resistant Organic Tomato Seeds",
+              "url": "https://www.johnnyseeds.com/vegetables/tomatoes/beefsteak-tomatoes/kardinata-organic-f1-tomato-seed-5578G.11.html",
+              "label": "Packet, 15 seeds",
+              "count": 15,
+              "unitCents": 2375,
+              "qty": 5
+            }
+          ],
+          "observedShippingCents": null,
+          "observedSubtotalCents": null,
+          "checkoutEvidence": null,
+          "status": "not-run",
+          "reason": "Direct cart request DNS failed; candidate basket from harvest only. No checkout rate observed."
+        },
+        {
+          "id": "johnnys-15000-above",
+          "thresholdCents": 15000,
+          "side": "above",
+          "requestedSubtotalCents": 15001,
+          "policyExpectedShippingCents": 2350,
+          "basketSubtotalCents": 15005,
+          "basketExpectedShippingCents": 2350,
+          "exactTargetAchieved": false,
+          "items": [
+            {
+              "crop": "cucumber",
+              "variety": "Katrina",
+              "product": "Katrina - Beit Alpha Cucumber Seeds",
+              "url": "https://www.johnnyseeds.com/vegetables/cucumbers/katrina-f1-cucumber-seed-47.10.html",
+              "label": "Packet, 30 seeds",
+              "count": 30,
+              "unitCents": 755,
+              "qty": 1
+            },
+            {
+              "crop": "tomato",
+              "variety": "Kardinata",
+              "product": "Kardinata - TBRFV Resistant Organic Tomato Seeds",
+              "url": "https://www.johnnyseeds.com/vegetables/tomatoes/beefsteak-tomatoes/kardinata-organic-f1-tomato-seed-5578G.11.html",
+              "label": "Packet, 15 seeds",
+              "count": 15,
+              "unitCents": 2375,
+              "qty": 6
+            }
+          ],
+          "observedShippingCents": null,
+          "observedSubtotalCents": null,
+          "checkoutEvidence": null,
+          "status": "not-run",
+          "reason": "Direct cart request DNS failed; candidate basket from harvest only. No checkout rate observed."
+        },
+        {
+          "id": "johnnys-20000-below",
+          "thresholdCents": 20000,
+          "side": "below",
+          "requestedSubtotalCents": 19999,
+          "policyExpectedShippingCents": 2350,
+          "basketSubtotalCents": 19995,
+          "basketExpectedShippingCents": 2350,
+          "exactTargetAchieved": false,
+          "items": [
+            {
+              "crop": "tomato",
+              "variety": "Contessa",
+              "product": "Contessa - Organic (F1) Tomato Seed",
+              "url": "https://www.johnnyseeds.com/vegetables/tomatoes/beefsteak-tomatoes/contessa-organic-f1-tomato-seed-5274G.11.html",
+              "label": "Packet, 15 seeds",
+              "count": 15,
+              "unitCents": 995,
+              "qty": 1
+            },
+            {
+              "crop": "tomato",
+              "variety": "Kardinata",
+              "product": "Kardinata - TBRFV Resistant Organic Tomato Seeds",
+              "url": "https://www.johnnyseeds.com/vegetables/tomatoes/beefsteak-tomatoes/kardinata-organic-f1-tomato-seed-5578G.11.html",
+              "label": "Packet, 15 seeds",
+              "count": 15,
+              "unitCents": 2375,
+              "qty": 8
+            }
+          ],
+          "observedShippingCents": null,
+          "observedSubtotalCents": null,
+          "checkoutEvidence": null,
+          "status": "not-run",
+          "reason": "Direct cart request DNS failed; candidate basket from harvest only. No checkout rate observed."
+        },
+        {
+          "id": "johnnys-20000-equal",
+          "thresholdCents": 20000,
+          "side": "equal",
+          "requestedSubtotalCents": 20000,
+          "policyExpectedShippingCents": 2350,
+          "basketSubtotalCents": 20000,
+          "basketExpectedShippingCents": 2350,
+          "exactTargetAchieved": true,
+          "items": [
+            {
+              "crop": "cucumber",
+              "variety": "Socrates",
+              "product": "Socrates - Organic Beit Alpha Cucumber Seeds",
+              "url": "https://www.johnnyseeds.com/vegetables/cucumbers/seedless-and-thin-skinned-cucumbers/socrates-organic-f1-cucumber-seed-2989G.10.html",
+              "label": "Packet, 30 seeds",
+              "count": 30,
+              "unitCents": 1355,
+              "qty": 1
+            },
+            {
+              "crop": "tomato",
+              "variety": "Golden Lady",
+              "product": "Golden Lady - Yellow Determinate Tomato Seeds",
+              "url": "https://www.johnnyseeds.com/vegetables/tomatoes/beefsteak-tomatoes/golden-lady-organic-tomato-seed-5577G.51.html",
+              "label": "Packet, 25 seeds",
+              "count": 25,
+              "unitCents": 2020,
+              "qty": 1
+            },
+            {
+              "crop": "tomato",
+              "variety": "Kardinata",
+              "product": "Kardinata - TBRFV Resistant Organic Tomato Seeds",
+              "url": "https://www.johnnyseeds.com/vegetables/tomatoes/beefsteak-tomatoes/kardinata-organic-f1-tomato-seed-5578G.11.html",
+              "label": "Packet, 15 seeds",
+              "count": 15,
+              "unitCents": 2375,
+              "qty": 7
+            }
+          ],
+          "observedShippingCents": null,
+          "observedSubtotalCents": null,
+          "checkoutEvidence": null,
+          "status": "not-run",
+          "reason": "Direct cart request DNS failed; candidate basket from harvest only. No checkout rate observed."
+        },
+        {
+          "id": "johnnys-20000-above",
+          "thresholdCents": 20000,
+          "side": "above",
+          "requestedSubtotalCents": 20001,
+          "policyExpectedShippingCents": 0,
+          "basketSubtotalCents": 20005,
+          "basketExpectedShippingCents": 0,
+          "exactTargetAchieved": false,
+          "items": [
+            {
+              "crop": "tomato",
+              "variety": "Cauralina",
+              "product": "Cauralina - Oxheart Tomato Seed",
+              "url": "https://www.johnnyseeds.com/vegetables/tomatoes/specialty-tomatoes/cauralina-f1-tomato-seed-3327.11.html",
+              "label": "Packet, 15 seeds",
+              "count": 15,
+              "unitCents": 1545,
+              "qty": 1
+            },
+            {
+              "crop": "tomato",
+              "variety": "Enroza",
+              "product": "Enroza - Organic (F1) Tomato Seed",
+              "url": "https://www.johnnyseeds.com/vegetables/tomatoes/beefsteak-tomatoes/enroza-organic-f1-tomato-seed-4329G.11.html",
+              "label": "Packet, 15 seeds",
+              "count": 15,
+              "unitCents": 2105,
+              "qty": 2
+            },
+            {
+              "crop": "tomato",
+              "variety": "Kardinata",
+              "product": "Kardinata - TBRFV Resistant Organic Tomato Seeds",
+              "url": "https://www.johnnyseeds.com/vegetables/tomatoes/beefsteak-tomatoes/kardinata-organic-f1-tomato-seed-5578G.11.html",
+              "label": "Packet, 15 seeds",
+              "count": 15,
+              "unitCents": 2375,
+              "qty": 6
+            }
+          ],
+          "observedShippingCents": null,
+          "observedSubtotalCents": null,
+          "checkoutEvidence": null,
+          "status": "not-run",
+          "reason": "Direct cart request DNS failed; candidate basket from harvest only. No checkout rate observed."
+        }
+      ]
+    },
+    {
+      "store": "migardener",
+      "source": "https://migardener.com/pages/free-shipping-offer-seeds-only",
+      "checkedOn": "2026-12-01",
+      "policyStatus": "reconfirmed-published-policy",
+      "checkoutStatus": "blocked-network",
+      "independentReviewStatus": "pending",
+      "autoApply": false,
+      "eligiblePoolSize": 257,
+      "distinctPacketPrices": 2,
+      "cases": [
+        {
+          "id": "migardener-1999-below",
+          "thresholdCents": 1999,
+          "side": "below",
+          "requestedSubtotalCents": 1998,
+          "policyExpectedShippingCents": null,
+          "basketSubtotalCents": 1980,
+          "basketExpectedShippingCents": null,
+          "exactTargetAchieved": false,
+          "items": [
+            {
+              "crop": "cucumber",
+              "variety": "Wisconsin SMR Pickling",
+              "product": "Wisconsin SMR Pickling Cucumber",
+              "url": "https://migardener.com/products/wisconsin-smr-pickling-cucumber",
+              "label": "Packet",
+              "count": 50,
+              "unitCents": 220,
+              "qty": 9
+            }
+          ],
+          "observedShippingCents": null,
+          "observedSubtotalCents": null,
+          "checkoutEvidence": null,
+          "status": "not-run",
+          "reason": "Direct cart request DNS failed; candidate basket from harvest only. No checkout rate observed."
+        },
+        {
+          "id": "migardener-1999-equal",
+          "thresholdCents": 1999,
+          "side": "equal",
+          "requestedSubtotalCents": 1999,
+          "policyExpectedShippingCents": 0,
+          "basketSubtotalCents": null,
+          "basketExpectedShippingCents": null,
+          "exactTargetAchieved": false,
+          "items": [],
+          "observedShippingCents": null,
+          "observedSubtotalCents": null,
+          "checkoutEvidence": null,
+          "status": "not-run",
+          "reason": "Exact target not attainable in bounded four-crop observed packet pool; broader cart or vendor confirmation required."
+        },
+        {
+          "id": "migardener-1999-above",
+          "thresholdCents": 1999,
+          "side": "above",
+          "requestedSubtotalCents": 2000,
+          "policyExpectedShippingCents": 0,
+          "basketSubtotalCents": 2000,
+          "basketExpectedShippingCents": 0,
+          "exactTargetAchieved": true,
+          "items": [
+            {
+              "crop": "cucumber",
+              "variety": "Wisconsin SMR Pickling",
+              "product": "Wisconsin SMR Pickling Cucumber",
+              "url": "https://migardener.com/products/wisconsin-smr-pickling-cucumber",
+              "label": "Packet",
+              "count": 50,
+              "unitCents": 220,
+              "qty": 5
+            },
+            {
+              "crop": "pepper",
+              "variety": "Sugar Rush Stripey",
+              "product": "Sugar Rush Stripey Pepper",
+              "url": "https://migardener.com/products/sugar-rush-pepper",
+              "label": "Packet",
+              "count": 5,
+              "unitCents": 300,
+              "qty": 3
+            }
+          ],
+          "observedShippingCents": null,
+          "observedSubtotalCents": null,
+          "checkoutEvidence": null,
+          "status": "not-run",
+          "reason": "Direct cart request DNS failed; candidate basket from harvest only. No checkout rate observed."
+        }
+      ]
+    },
+    {
+      "store": "pinetree",
+      "source": "https://www.superseeds.com/pages/shipping-info",
+      "checkedOn": "2026-12-01",
+      "policyStatus": "reconfirmed-published-policy",
+      "checkoutStatus": "blocked-network",
+      "independentReviewStatus": "pending",
+      "autoApply": false,
+      "eligiblePoolSize": 183,
+      "distinctPacketPrices": 38,
+      "cases": [
+        {
+          "id": "pinetree-3000-below",
+          "thresholdCents": 3000,
+          "side": "below",
+          "requestedSubtotalCents": 2999,
+          "policyExpectedShippingCents": 495,
+          "basketSubtotalCents": 2995,
+          "basketExpectedShippingCents": 495,
+          "exactTargetAchieved": false,
+          "items": [
+            {
+              "crop": "pepper",
+              "variety": "Megatron",
+              "product": "Megatron Pepper (F1 Hybrid 65 Days)",
+              "url": "https://www.superseeds.com/products/megatron-pepper",
+              "label": "Packet",
+              "count": 20,
+              "unitCents": 385,
+              "qty": 1
+            },
+            {
+              "crop": "cucumber",
+              "variety": "Quirk",
+              "product": "Quirk Cucumber (F1 Hybrid 52 Days)",
+              "url": "https://www.superseeds.com/products/quirk-cucumber-f1-hybrid-52-days",
+              "label": "Packet",
+              "count": 5,
+              "unitCents": 1305,
+              "qty": 2
+            }
+          ],
+          "observedShippingCents": null,
+          "observedSubtotalCents": null,
+          "checkoutEvidence": null,
+          "status": "not-run",
+          "reason": "Direct cart request DNS failed; candidate basket from harvest only. No checkout rate observed."
+        },
+        {
+          "id": "pinetree-3000-equal",
+          "thresholdCents": 3000,
+          "side": "equal",
+          "requestedSubtotalCents": 3000,
+          "policyExpectedShippingCents": 795,
+          "basketSubtotalCents": 3000,
+          "basketExpectedShippingCents": 795,
+          "exactTargetAchieved": true,
+          "items": [
+            {
+              "crop": "tomato",
+              "variety": "Pink Stuffer",
+              "product": "Pink Stuffer Tomato (80 Days)",
+              "url": "https://www.superseeds.com/products/pink-stuffer-tomato-80-days",
+              "label": "Packet",
+              "count": 25,
+              "unitCents": 135,
+              "qty": 1
+            },
+            {
+              "crop": "pepper",
+              "variety": "Mini Belle Blend",
+              "product": "Mini Belle Blend Pepper ( 60 Days)",
+              "url": "https://www.superseeds.com/products/mini-belle-blend",
+              "label": "Packet",
+              "count": 20,
+              "unitCents": 255,
+              "qty": 1
+            },
+            {
+              "crop": "cucumber",
+              "variety": "Quirk",
+              "product": "Quirk Cucumber (F1 Hybrid 52 Days)",
+              "url": "https://www.superseeds.com/products/quirk-cucumber-f1-hybrid-52-days",
+              "label": "Packet",
+              "count": 5,
+              "unitCents": 1305,
+              "qty": 2
+            }
+          ],
+          "observedShippingCents": null,
+          "observedSubtotalCents": null,
+          "checkoutEvidence": null,
+          "status": "not-run",
+          "reason": "Direct cart request DNS failed; candidate basket from harvest only. No checkout rate observed."
+        },
+        {
+          "id": "pinetree-3000-above",
+          "thresholdCents": 3000,
+          "side": "above",
+          "requestedSubtotalCents": 3001,
+          "policyExpectedShippingCents": 795,
+          "basketSubtotalCents": 3005,
+          "basketExpectedShippingCents": 795,
+          "exactTargetAchieved": false,
+          "items": [
+            {
+              "crop": "cucumber",
+              "variety": "Adam",
+              "product": "Adam Cucumber (Organic F1 Hybrid 48 Days)",
+              "url": "https://www.superseeds.com/products/adam-cucumber-organic",
+              "label": "Packet",
+              "count": 10,
+              "unitCents": 395,
+              "qty": 1
+            },
+            {
+              "crop": "cucumber",
+              "variety": "Quirk",
+              "product": "Quirk Cucumber (F1 Hybrid 52 Days)",
+              "url": "https://www.superseeds.com/products/quirk-cucumber-f1-hybrid-52-days",
+              "label": "Packet",
+              "count": 5,
+              "unitCents": 1305,
+              "qty": 2
+            }
+          ],
+          "observedShippingCents": null,
+          "observedSubtotalCents": null,
+          "checkoutEvidence": null,
+          "status": "not-run",
+          "reason": "Direct cart request DNS failed; candidate basket from harvest only. No checkout rate observed."
+        },
+        {
+          "id": "pinetree-7000-below",
+          "thresholdCents": 7000,
+          "side": "below",
+          "requestedSubtotalCents": 6999,
+          "policyExpectedShippingCents": 795,
+          "basketSubtotalCents": 6995,
+          "basketExpectedShippingCents": 795,
+          "exactTargetAchieved": false,
+          "items": [
+            {
+              "crop": "cucumber",
+              "variety": "Summer Dance",
+              "product": "Summer Dance Cucumber (F1 Hybrid, 70 Days)",
+              "url": "https://www.superseeds.com/products/summer-dance",
+              "label": "Packet",
+              "count": 20,
+              "unitCents": 470,
+              "qty": 1
+            },
+            {
+              "crop": "cucumber",
+              "variety": "Quirk",
+              "product": "Quirk Cucumber (F1 Hybrid 52 Days)",
+              "url": "https://www.superseeds.com/products/quirk-cucumber-f1-hybrid-52-days",
+              "label": "Packet",
+              "count": 5,
+              "unitCents": 1305,
+              "qty": 5
+            }
+          ],
+          "observedShippingCents": null,
+          "observedSubtotalCents": null,
+          "checkoutEvidence": null,
+          "status": "not-run",
+          "reason": "Direct cart request DNS failed; candidate basket from harvest only. No checkout rate observed."
+        },
+        {
+          "id": "pinetree-7000-equal",
+          "thresholdCents": 7000,
+          "side": "equal",
+          "requestedSubtotalCents": 7000,
+          "policyExpectedShippingCents": 1095,
+          "basketSubtotalCents": 7000,
+          "basketExpectedShippingCents": 1095,
+          "exactTargetAchieved": true,
+          "items": [
+            {
+              "crop": "tomato",
+              "variety": "Sweet Aperitif",
+              "product": "Sweet Aperitif Tomato (80 Days)",
+              "url": "https://www.superseeds.com/products/sweet-aperitif-tomato-80-days",
+              "label": "Packet",
+              "count": 15,
+              "unitCents": 320,
+              "qty": 1
+            },
+            {
+              "crop": "tomato",
+              "variety": "Cherry Bomb",
+              "product": "Cherry Bomb Tomato (Organic F1 Hybrid 64 Days )",
+              "url": "https://www.superseeds.com/products/cherry-bomb-tomato-64-days-organic-f1-hybrid",
+              "label": "Packet",
+              "count": 10,
+              "unitCents": 655,
+              "qty": 1
+            },
+            {
+              "crop": "tomato",
+              "variety": "Defiant",
+              "product": "Defiant Tomato (Organic F1 Hybrid 70 Days)",
+              "url": "https://www.superseeds.com/products/defiant-organicvf1-tomato",
+              "label": "Packet",
+              "count": 10,
+              "unitCents": 805,
+              "qty": 1
+            },
+            {
+              "crop": "cucumber",
+              "variety": "Quirk",
+              "product": "Quirk Cucumber (F1 Hybrid 52 Days)",
+              "url": "https://www.superseeds.com/products/quirk-cucumber-f1-hybrid-52-days",
+              "label": "Packet",
+              "count": 5,
+              "unitCents": 1305,
+              "qty": 4
+            }
+          ],
+          "observedShippingCents": null,
+          "observedSubtotalCents": null,
+          "checkoutEvidence": null,
+          "status": "not-run",
+          "reason": "Direct cart request DNS failed; candidate basket from harvest only. No checkout rate observed."
+        },
+        {
+          "id": "pinetree-7000-above",
+          "thresholdCents": 7000,
+          "side": "above",
+          "requestedSubtotalCents": 7001,
+          "policyExpectedShippingCents": 1095,
+          "basketSubtotalCents": 7005,
+          "basketExpectedShippingCents": 1095,
+          "exactTargetAchieved": false,
+          "items": [
+            {
+              "crop": "tomato",
+              "variety": "Pink Stuffer",
+              "product": "Pink Stuffer Tomato (80 Days)",
+              "url": "https://www.superseeds.com/products/pink-stuffer-tomato-80-days",
+              "label": "Packet",
+              "count": 25,
+              "unitCents": 135,
+              "qty": 1
+            },
+            {
+              "crop": "cucumber",
+              "variety": "Patio Snacker",
+              "product": "Patio Snacker Cucumber (F1 Hybrid 55 Days)",
+              "url": "https://www.superseeds.com/products/patio-snacker-cucumber-f1-hybrid-55-days",
+              "label": "Packet",
+              "count": 10,
+              "unitCents": 345,
+              "qty": 1
+            },
+            {
+              "crop": "cucumber",
+              "variety": "Quirk",
+              "product": "Quirk Cucumber (F1 Hybrid 52 Days)",
+              "url": "https://www.superseeds.com/products/quirk-cucumber-f1-hybrid-52-days",
+              "label": "Packet",
+              "count": 5,
+              "unitCents": 1305,
+              "qty": 5
+            }
+          ],
+          "observedShippingCents": null,
+          "observedSubtotalCents": null,
+          "checkoutEvidence": null,
+          "status": "not-run",
+          "reason": "Direct cart request DNS failed; candidate basket from harvest only. No checkout rate observed."
+        },
+        {
+          "id": "pinetree-10000-below",
+          "thresholdCents": 10000,
+          "side": "below",
+          "requestedSubtotalCents": 9999,
+          "policyExpectedShippingCents": 1095,
+          "basketSubtotalCents": 9995,
+          "basketExpectedShippingCents": 1095,
+          "exactTargetAchieved": false,
+          "items": [
+            {
+              "crop": "cucumber",
+              "variety": "West India",
+              "product": "West India Gherkin Cucumber (Heirloom, 65 days)",
+              "url": "https://www.superseeds.com/products/west-india-gherkin-cucumber-65-days",
+              "label": "Packet",
+              "count": 20,
+              "unitCents": 245,
+              "qty": 1
+            },
+            {
+              "crop": "bean",
+              "variety": "Carminat Pole",
+              "product": "Carminat Pole Bean (56 Days)",
+              "url": "https://www.superseeds.com/products/carminat-pole-bean-56-days",
+              "label": "Packet",
+              "count": 50,
+              "unitCents": 615,
+              "qty": 1
+            },
+            {
+              "crop": "cucumber",
+              "variety": "Quirk",
+              "product": "Quirk Cucumber (F1 Hybrid 52 Days)",
+              "url": "https://www.superseeds.com/products/quirk-cucumber-f1-hybrid-52-days",
+              "label": "Packet",
+              "count": 5,
+              "unitCents": 1305,
+              "qty": 7
+            }
+          ],
+          "observedShippingCents": null,
+          "observedSubtotalCents": null,
+          "checkoutEvidence": null,
+          "status": "not-run",
+          "reason": "Direct cart request DNS failed; candidate basket from harvest only. No checkout rate observed."
+        },
+        {
+          "id": "pinetree-10000-equal",
+          "thresholdCents": 10000,
+          "side": "equal",
+          "requestedSubtotalCents": 10000,
+          "policyExpectedShippingCents": 1395,
+          "basketSubtotalCents": 10000,
+          "basketExpectedShippingCents": 1395,
+          "exactTargetAchieved": true,
+          "items": [
+            {
+              "crop": "pepper",
+              "variety": "Corno di Toro",
+              "product": "Corno Di Toro Pepper (Heirloom 72 Days)",
+              "url": "https://www.superseeds.com/products/corno-di-toro-pepper-heirloom",
+              "label": "Packet",
+              "count": 20,
+              "unitCents": 235,
+              "qty": 1
+            },
+            {
+              "crop": "pepper",
+              "variety": "Trinidad Scorpion",
+              "product": "Trinidad Scorpion Pepper (100 Days)",
+              "url": "https://www.superseeds.com/products/trinidad-scorpion-pepper-100-days",
+              "label": "Packet",
+              "count": 20,
+              "unitCents": 630,
+              "qty": 1
+            },
+            {
+              "crop": "cucumber",
+              "variety": "Quirk",
+              "product": "Quirk Cucumber (F1 Hybrid 52 Days)",
+              "url": "https://www.superseeds.com/products/quirk-cucumber-f1-hybrid-52-days",
+              "label": "Packet",
+              "count": 5,
+              "unitCents": 1305,
+              "qty": 7
+            }
+          ],
+          "observedShippingCents": null,
+          "observedSubtotalCents": null,
+          "checkoutEvidence": null,
+          "status": "not-run",
+          "reason": "Direct cart request DNS failed; candidate basket from harvest only. No checkout rate observed."
+        },
+        {
+          "id": "pinetree-10000-above",
+          "thresholdCents": 10000,
+          "side": "above",
+          "requestedSubtotalCents": 10001,
+          "policyExpectedShippingCents": 1395,
+          "basketSubtotalCents": 10005,
+          "basketExpectedShippingCents": 1395,
+          "exactTargetAchieved": false,
+          "items": [
+            {
+              "crop": "pepper",
+              "variety": "Mini Belle Blend",
+              "product": "Mini Belle Blend Pepper ( 60 Days)",
+              "url": "https://www.superseeds.com/products/mini-belle-blend",
+              "label": "Packet",
+              "count": 20,
+              "unitCents": 255,
+              "qty": 1
+            },
+            {
+              "crop": "bean",
+              "variety": "Carminat Pole",
+              "product": "Carminat Pole Bean (56 Days)",
+              "url": "https://www.superseeds.com/products/carminat-pole-bean-56-days",
+              "label": "Packet",
+              "count": 50,
+              "unitCents": 615,
+              "qty": 1
+            },
+            {
+              "crop": "cucumber",
+              "variety": "Quirk",
+              "product": "Quirk Cucumber (F1 Hybrid 52 Days)",
+              "url": "https://www.superseeds.com/products/quirk-cucumber-f1-hybrid-52-days",
+              "label": "Packet",
+              "count": 5,
+              "unitCents": 1305,
+              "qty": 7
+            }
+          ],
+          "observedShippingCents": null,
+          "observedSubtotalCents": null,
+          "checkoutEvidence": null,
+          "status": "not-run",
+          "reason": "Direct cart request DNS failed; candidate basket from harvest only. No checkout rate observed."
+        },
+        {
+          "id": "pinetree-15000-below",
+          "thresholdCents": 15000,
+          "side": "below",
+          "requestedSubtotalCents": 14999,
+          "policyExpectedShippingCents": 1395,
+          "basketSubtotalCents": 14995,
+          "basketExpectedShippingCents": 1395,
+          "exactTargetAchieved": false,
+          "items": [
+            {
+              "crop": "tomato",
+              "variety": "Pink Stuffer",
+              "product": "Pink Stuffer Tomato (80 Days)",
+              "url": "https://www.superseeds.com/products/pink-stuffer-tomato-80-days",
+              "label": "Packet",
+              "count": 25,
+              "unitCents": 135,
+              "qty": 1
+            },
+            {
+              "crop": "pepper",
+              "variety": "Arica",
+              "product": "Arica Pepper (F1 Hybrid 75 Days)",
+              "url": "https://www.superseeds.com/products/arica-pepper-f1-hybrid-75-days",
+              "label": "Packet",
+              "count": 20,
+              "unitCents": 505,
+              "qty": 1
+            },
+            {
+              "crop": "cucumber",
+              "variety": "Quirk",
+              "product": "Quirk Cucumber (F1 Hybrid 52 Days)",
+              "url": "https://www.superseeds.com/products/quirk-cucumber-f1-hybrid-52-days",
+              "label": "Packet",
+              "count": 5,
+              "unitCents": 1305,
+              "qty": 11
+            }
+          ],
+          "observedShippingCents": null,
+          "observedSubtotalCents": null,
+          "checkoutEvidence": null,
+          "status": "not-run",
+          "reason": "Direct cart request DNS failed; candidate basket from harvest only. No checkout rate observed."
+        },
+        {
+          "id": "pinetree-15000-equal",
+          "thresholdCents": 15000,
+          "side": "equal",
+          "requestedSubtotalCents": 15000,
+          "policyExpectedShippingCents": 0,
+          "basketSubtotalCents": 15000,
+          "basketExpectedShippingCents": 0,
+          "exactTargetAchieved": true,
+          "items": [
+            {
+              "crop": "pepper",
+              "variety": "Sugar Rush Peach",
+              "product": "Sugar Rush Peach Pepper (90 Days)",
+              "url": "https://www.superseeds.com/products/sugar-rush-peach-pepper-90-days",
+              "label": "Packet",
+              "count": 20,
+              "unitCents": 275,
+              "qty": 1
+            },
+            {
+              "crop": "bean",
+              "variety": "Red Swan Bush",
+              "product": "Red Swan Bush Bean (55 Days)",
+              "url": "https://www.superseeds.com/products/red-swan-organic-bean",
+              "label": "Packet",
+              "count": 90,
+              "unitCents": 370,
+              "qty": 1
+            },
+            {
+              "crop": "cucumber",
+              "variety": "Quirk",
+              "product": "Quirk Cucumber (F1 Hybrid 52 Days)",
+              "url": "https://www.superseeds.com/products/quirk-cucumber-f1-hybrid-52-days",
+              "label": "Packet",
+              "count": 5,
+              "unitCents": 1305,
+              "qty": 11
+            }
+          ],
+          "observedShippingCents": null,
+          "observedSubtotalCents": null,
+          "checkoutEvidence": null,
+          "status": "not-run",
+          "reason": "Direct cart request DNS failed; candidate basket from harvest only. No checkout rate observed."
+        },
+        {
+          "id": "pinetree-15000-above",
+          "thresholdCents": 15000,
+          "side": "above",
+          "requestedSubtotalCents": 15001,
+          "policyExpectedShippingCents": 0,
+          "basketSubtotalCents": 15005,
+          "basketExpectedShippingCents": 0,
+          "exactTargetAchieved": false,
+          "items": [
+            {
+              "crop": "tomato",
+              "variety": "Pink Stuffer",
+              "product": "Pink Stuffer Tomato (80 Days)",
+              "url": "https://www.superseeds.com/products/pink-stuffer-tomato-80-days",
+              "label": "Packet",
+              "count": 25,
+              "unitCents": 135,
+              "qty": 1
+            },
+            {
+              "crop": "tomato",
+              "variety": "Stellar",
+              "product": "Stellar Tomato (F1 Hybrid 70-75 Days)",
+              "url": "https://www.superseeds.com/products/stellar-tomato-f1-hybrid-70-75-days",
+              "label": "Packet",
+              "count": 10,
+              "unitCents": 515,
+              "qty": 1
+            },
+            {
+              "crop": "cucumber",
+              "variety": "Quirk",
+              "product": "Quirk Cucumber (F1 Hybrid 52 Days)",
+              "url": "https://www.superseeds.com/products/quirk-cucumber-f1-hybrid-52-days",
+              "label": "Packet",
+              "count": 5,
+              "unitCents": 1305,
+              "qty": 11
+            }
+          ],
+          "observedShippingCents": null,
+          "observedSubtotalCents": null,
+          "checkoutEvidence": null,
+          "status": "not-run",
+          "reason": "Direct cart request DNS failed; candidate basket from harvest only. No checkout rate observed."
+        }
+      ]
+    }
+  ]
+}
