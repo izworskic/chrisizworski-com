@@ -48,16 +48,22 @@ async function readShopify(store, log) {
     let fetched = 0;
     let found = 0;
     const statuses = {};
+    let missLogged = false;
     for (const o of offers) {
       if (o.seeds || !PAGE_ENRICH_CROPS.has(o.crop) || fetched >= 700) continue;
       fetched += 1;
       const r = await get(o.url);
       const raw = r.body || '';
-      const text = raw.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
+      const text = raw.replace(/<[^>]+>/g, ' ').replace(/&middot;|&#183;|&#xb7;/gi, '\u00b7').replace(/&nbsp;|&#160;/gi, ' ').replace(/\s+/g, ' ');
       let m = null;
       for (const re of store.pageSeedCount) { m = text.match(re) || raw.match(re); if (m) break; }
       statuses[r.status] = (statuses[r.status] || 0) + 1;
       if (m) found += 1;
+      else if (raw && !missLogged) {
+        missLogged = true;
+        const i = text.search(/\bSKU\b/i);
+        log.push(`${store.id} seed count miss ${o.url}: ${i >= 0 ? text.slice(i, i + 140) : 'no SKU text'} | meta: ${(raw.match(/<meta[^>]+name="description"[^>]*>/i) || [''])[0].slice(0, 220)}`);
+      }
       const dm = store.pageDays && !o.dtm ? raw.match(store.pageDays) : null;
       if (dm) o.dtm = { min: Number(dm[1]), max: Number(dm[1]) };
       if (m) {

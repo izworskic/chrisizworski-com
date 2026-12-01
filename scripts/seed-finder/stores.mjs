@@ -7,8 +7,8 @@ export const STORES = [
   { id: 'baker-creek', name: 'Baker Creek', state: 'MO', base: 'https://www.rareseeds.com', platform: 'shopify', allHeirloom: true,
     // Seed counts are only on the product page ("SKU #TP101 · 25 seeds", meta "80 days, 25 seeds"),
     // not in the feed.
-    pageSeedCount: [/SKU\s*#?[A-Z0-9-]+\s*[·•|]\s*([\d,]+)\s*seeds/i, /Min\.?\s*seed count:\s*([\d,]+)/i, /name="description"[^>]*content="[^"]*?\b([\d,]+)\s+seeds"/i],
-    pageDays: /name="description"[^>]*content="[^"]*?\b(\d{2,3})\s+days,/i },
+    pageSeedCount: [/\bSKU\b[^0-9]{0,6}[A-Z0-9-]{2,12}[^0-9]{1,12}([\d,]+)\s*seeds\b/i, /Min\.?\s*seed count:\s*([\d,]+)/i, /name="description"[^>]*content="[^"]*?\b([\d,]+)\s+seeds\b/i, /content="[^"]*?\b([\d,]+)\s+seeds\b[^"]*"[^>]*name="description"/i],
+    pageDays: /content="[^"]*?\b(\d{2,3})\s+days,\s*[\d,]+\s+seeds/i },
   { id: 'johnnys', name: "Johnny's", state: 'ME', base: 'https://www.johnnyseeds.com', platform: 'johnnys',
     categories: { tomato: '/vegetables/tomatoes/', pepper: '/vegetables/peppers/', cucumber: '/vegetables/cucumbers/', bean: '/vegetables/beans/' } },
   { id: 'territorial', name: 'Territorial Seed', state: 'OR', base: 'https://territorialseed.com', platform: 'shopify' },
