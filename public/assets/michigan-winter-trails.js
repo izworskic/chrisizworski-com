@@ -21,7 +21,28 @@ for(const im of document.querySelectorAll('.wf-photo img')){
 }
 const stories=[...document.querySelectorAll('.wf-story')];if(!stories.length)return;
 const access=document.getElementById('trl-access'),regions=document.getElementById('wf-region'),efforts=document.getElementById('wf-effort'),chips=[...document.querySelectorAll('.wf-chip')],count=document.getElementById('wf-count'),empty=document.getElementById('wf-empty'),mapNode=document.getElementById('wf-map'),status=document.getElementById('wf-map-message');
-let tag='all',map=null,markers=[],tiles=null,userZoomed=false,fitOnce=false;
+let tag='all',map=null,markers=[],tiles=null,userZoomed=false,fitOnce=false,arrivalMarker=null;
+// Never use the existing weather-reference coordinates as an arrival location.
+function arrivalFor(card){
+ const lat=Number(card?.dataset.arrivalLat),lng=Number(card?.dataset.arrivalLng),label=card?.dataset.arrivalLabel,source=card?.querySelector('.trl-arrival-source');
+ if(!label||!source||!Number.isFinite(lat)||!Number.isFinite(lng)||lat<44.69||lat>44.76||lng< -85.50||lng> -85.47)return null;
+ try{const url=new URL(source.href);if(url.protocol!=='https:'||url.hostname!=='traversetrails.org')return null;return {lat,lng,label,source:url.href};}catch{return null;}
+}
+function clearArrival(){if(arrivalMarker){map.removeLayer(arrivalMarker);arrivalMarker=null;}}
+function showArrival(card){
+ const a=arrivalFor(card);if(!map||!a||card.hidden)return;
+ clearArrival();
+ const popup=document.createElement('div');popup.className='wf-map-popup';
+ const title=document.createElement('strong');title.textContent=a.label+' · DNR mapped trailhead';
+ const note=document.createElement('p');note.textContent='March 2022 authority map. Exact driveway, today’s parking and road access are unverified.';
+ const source=document.createElement('a');source.href=a.source;source.target='_blank';source.rel='noopener noreferrer';source.textContent='Official trailhead map ↗';
+ const view=document.createElement('a');view.href='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(a.lat+','+a.lng);view.target='_blank';view.rel='noopener noreferrer';view.textContent='View mapped trailhead ↗';view.className='trl-popup-map-link';
+ popup.append(title,note,source,view);
+ const icon=window.L.divIcon({className:'trl-arrival-pin',html:'<span aria-hidden="true">P</span>',iconSize:[34,34],iconAnchor:[17,17]});
+ arrivalMarker=window.L.marker([a.lat,a.lng],{icon,title:a.label,alt:a.label,zIndexOffset:1000}).bindPopup(popup).addTo(map);
+ mapNode.scrollIntoView({behavior:'auto',block:'center'});map.invalidateSize({pan:false});map.setView([a.lat,a.lng],15);arrivalMarker.openPopup();
+}
+
 const message=(s,kind)=>{if(!status)return;status.textContent=s;status.dataset.state=kind||''};
 const shown=()=>stories.filter(c=>!c.hidden);
 const reset=()=>{tag='all';regions.value='all';efforts.value='all';access.value='all';filter()};
@@ -41,7 +62,7 @@ function filter(){
 }
 function refreshPins(initial){
  if(!map||!window.L)return;
- markers.forEach(m=>map.removeLayer(m));markers=[];
+ clearArrival();markers.forEach(m=>map.removeLayer(m));markers=[];
  const groups=new Map();
  for(const card of shown()){
   const lat=Number(card.dataset.lat),lng=Number(card.dataset.lng);
@@ -68,6 +89,7 @@ function refreshPins(initial){
    view.textContent='View geographic area · not parking ↗';
    view.title='Location only: verify official winter parking, trail uses and closures';
    item.append(view);
+   if(arrivalFor(card)){const arrival=document.createElement('button');arrival.type='button';arrival.className='trl-popup-weather-link';arrival.textContent='Show DNR mapped trailhead';arrival.addEventListener('click',()=>showArrival(card));item.append(arrival);}
    const src=card.dataset.evidence;
    if(src){try{const u=new URL(src);if(u.protocol==='https:'){const official=document.createElement('a');official.href=u.href;official.target='_blank';official.rel='noopener noreferrer';official.className='trl-popup-map-link';official.textContent='Official access source ↗';item.append(official)}}catch{}}
    const weather=document.createElement('button');
@@ -117,6 +139,7 @@ function init(){
   map=window.L.map(mapNode,{scrollWheelZoom:false}).setView([44.8,-85.5],6);
   map.on('dragstart zoomstart',()=>{userZoomed=true});
   const fit=()=>{
+    clearArrival();
     const points=shown().map(card=>[Number(card.dataset.lat),Number(card.dataset.lng)])
       .filter(point=>point.every(Number.isFinite));
     if(points.length>1)map.fitBounds(points,{padding:[32,32],maxZoom:8});
@@ -125,6 +148,7 @@ function init(){
   document.addEventListener('winter-trails:fit-map',fit);
   document.getElementById('trl-map-fit')?.addEventListener('click',fit);
   refreshPins(true);
+  for(const card of stories){const button=card.querySelector('.trl-arrival-show');if(button&&arrivalFor(card)){button.hidden=false;button.addEventListener('click',()=>showArrival(card));}}
   if(typeof ResizeObserver!=='undefined')new ResizeObserver(()=>map?.invalidateSize({pan:false})).observe(mapNode);
   requestAnimationFrame(()=>map?.invalidateSize({pan:false}));
   connectTiles();
