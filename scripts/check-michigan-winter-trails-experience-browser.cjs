@@ -131,6 +131,24 @@ async function run(){
      throw error;
     }
    }
+   if(width===390||width===1280){
+    await page.locator('#wf-reset').click();
+    for(const [id,label] of [['stop-7','Bartlett Road trailhead'],['stop-8','Supply Road trailhead']]){
+     await page.locator('#'+id+' .trl-arrival-show').click();
+     await page.locator('.trl-arrival-pin').waitFor({state:'visible'});
+     assert.equal(await page.locator('.trl-arrival-pin').count(),1);
+     assert.match(await page.locator('.leaflet-popup-content').innerText(),new RegExp(label));
+     assert.match(await page.locator('.leaflet-popup-content').innerText(),/Exact driveway/);
+     const href=await page.locator('.leaflet-popup-content a').filter({hasText:'View mapped trailhead'}).getAttribute('href');
+     const card=page.locator('#'+id);
+     const target=(await card.getAttribute('data-arrival-lat'))+','+(await card.getAttribute('data-arrival-lng'));
+     assert.equal(new URL(href).searchParams.get('query'),target);
+     await page.locator('#wf-map').screenshot({path:OUT+'/arrival-'+id+'-'+width+'.png'});
+    }
+    await page.locator('#trl-map-fit').click();
+    assert.equal(await page.locator('.trl-arrival-pin').count(),0);
+    observations.journeys.push({name:'distinct-Vasa-arrival-points-'+width,passed:true});
+   }
    assert.deepEqual(errors,[],'JavaScript console exceptions at '+width);
    observations.viewports.push({width,baselineFirstOptionTop:baseY,candidateFirstOptionTop:option.y,
     gainedPixels:+(baseY-option.y).toFixed(1),horizontalOverflow:scroll,
