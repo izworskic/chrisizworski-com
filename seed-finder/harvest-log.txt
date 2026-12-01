@@ -1,0 +1,6 @@
+baker-creek seed count miss https://www.rareseeds.com/products/sweet-potato-pumpkin-yam-5-plants-ships-prompt: sku):/g; var RS_SKU_SHAPE = /^[a-z]{1,4}\d{2,6}[a-z]?$/; function rsTitleQuery(raw) { var text = String(raw || '').trim(); if (!text) return | meta: <meta name="description" content="Pumpkin Yam sweet potato plants, 5 per order: golden-red skin, orange flesh, short bush vines, first mentioned in 1868. Ships mid-April through May.">
+baker-creek: read 1122 product pages for seed counts, found 1120; HTTP {"200":1121,"429":1}
+johnnys tomato: 138 product pages
+johnnys pepper: 94 product pages
+johnnys cucumber: 40 product pages
+johnnys bean: 38 product pages
