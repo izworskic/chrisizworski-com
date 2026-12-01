@@ -1,16 +1,16 @@
 {
   "schema": 1,
-  "checkedAt": "2026-12-01T12:25:48.666Z",
+  "checkedAt": "2026-12-01T12:29:01.081Z",
   "seasonYear": 2027,
   "counts": {
-    "reachable": 6,
-    "season": 20,
-    "blocked": 4
+    "season": 21,
+    "blocked": 4,
+    "reachable": 5
   },
   "results": {
     "baker-creek": {
-      "state": "reachable",
-      "reason": "loads",
+      "state": "season",
+      "reason": "names 2027",
       "status": 200
     },
     "johnnys": {
