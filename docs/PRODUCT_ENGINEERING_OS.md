@@ -28,7 +28,7 @@ Work toward them in order. Targets may be written in the repository; measured fi
 
 | # | Milestone | Done when | Why it matters |
 | --- | --- | --- | --- |
-| M0 | Agents can see the numbers | `view=agent` returns 200 with `stale: false`, and GSC, GA4 and AdSense all show connected | Work is ranked by evidence instead of guesses |
+| M0 | Agents can see the numbers | Private GA4/GSC archive is readable, fresh and covers the required comparison windows; AdSense is separately readable and fresh | Work is ranked by evidence instead of guesses |
 | M1 | Page one for what already ranks | The top impression pages sit at an average position of 10 or better | Cheapest clicks available: same impressions, many more clicks |
 | M2 | 100,000 impressions per 28 days | Search Console, Web, comparable window | First proof the plays compound |
 | M3 | Premium ad network | Eligible and approved (Mediavine Journey first if sooner; Raptive at its published 25,000 monthly pageview minimum with mostly US traffic) | Several times the revenue per pageview on the same traffic |
@@ -42,7 +42,7 @@ Check network requirements on the network's own site when applying; they change.
 
 Every growth session, by any agent, any size:
 
-1. **Measure.** Read the private summary where authorized (see Data). Note stale or unavailable sources. Without access, ask the owner once for the Search Console Performance screenshot (last 28 days, Pages tab) and the AdSense overview; otherwise mark NOT MEASURED and work only on items whose evidence does not need the numbers (Protect, Season, items already in the queue).
+1. **Measure.** Read the private analytics archive first where authorized (see Data), validate health and requested window coverage, then use authorized fallbacks only for missing sources. Mark unresolved evidence NOT MEASURED; do not rank investments on missing or stale numbers. Ask for an export only when the archive and available fallbacks cannot answer the task.
 2. **Pick.** Take the highest unclaimed item in [`docs/GROWTH_QUEUE.md`](GROWTH_QUEUE.md), or add a better one with its evidence. Use the order in *Choosing what to work on*.
 3. **Claim.** Run `change-intake`, then open a draft PR titled `[G-###] short description` before building. The open PR is the lock.
 4. **Ship.** The smallest change that moves the item's metric. One page or tool per PR. All Part B gates apply.
@@ -104,15 +104,13 @@ When something breaks, or a PR finds a failure, the fix includes a test, check o
 
 ## Data: read it, never commit it
 
-- **Read.** An agent with `GROWTH_AGENT_TOKEN` in its environment reads `GET https://chrisizworski.com/api/growth-command-center?view=agent` with `Authorization: Bearer $GROWTH_AGENT_TOKEN`, under the authorization rules in AGENTS.md *Private growth data for agents*. Today that means an owner-authorized measurement task; the owner may extend it to every growth task by changing AGENTS.md. It reads the stored daily snapshot and never calls Google. Map its fields to plays: `fallers` to PROTECT, `ctrGaps` to CTR, `topImpressions` to RANK and SEASON, `topEarners` to PROTECT and DEPTH, `risers` to more of what worked.
+- **Primary GA4/GSC read path.** In an owner-authorized MEASURE or growth task, open the [private portfolio analytics repository](https://github.com/izworskic/portfolio-analytics) using the authenticated GitHub connector. Read `README.md`, `health/latest.json`, then `intelligence/latest.json`. For local agents with existing GitHub access, use a separate private checkout and `python read_analytics.py health`, `python read_analytics.py summary`, or `python read_analytics.py gsc pages --start YYYY-MM-DD --end YYYY-MM-DD`. Equivalent GA4 reports include site, pages, landing, channels and events; GSC includes site, pages, queries, page_queries, devices and countries. Direct daily records are `data/{ga4|gsc}/YYYY-MM/YYYY-MM-DD.json`. Do not fetch private data from public-repository CI or require new credentials from the owner.
+- **Evidence gate.** Check both the generated health timestamp and expected finalized date (Pacific calendar date minus four days), source stale flags, failures and exact requested date coverage. A complete current window does not establish a complete prior window. Respect detail caps, GA4 thresholding and GSC omitted queries; do not treat missing records as zeros. Aggregate GSC CTR from clicks/impressions and position by impression weight; never sum daily active users into period unique users. Compare matched page cohorts, not independent top-page lists. Daily event totals alone do not establish visitor journeys. Mark unsupported conclusions NOT MEASURED.
+- **Map evidence to plays.** Use GSC matched-page changes for PROTECT, CTR gaps for CTR, page impressions and query demand for RANK/SEASON, GA4 landing and page engagement for DEPTH, and separately measured return metrics for RETURN. The private summary contains current/prior site totals and top pages, not precomputed fallers, risers or CTR-gap classifications; calculate those only with sufficient comparable daily detail. AdSense revenue/earnings remain a separate source for YIELD.
+- **Fallback.** The existing authorized `GROWTH_AGENT_TOKEN` endpoint (`GET https://chrisizworski.com/api/growth-command-center?view=agent`) or authorized exports may fill gaps; check their source-specific freshness and coverage. Do not configure new Vercel services or tokens for the GA4/GSC archive. Never merge private data into the public working tree.
 - **Monthly reports by email (works today, no setup).** Google already emails the owner a monthly Search Console performance report, an AdSense earnings snapshot, a GA4 performance report, and indexing alerts as they happen. A Claude session with the owner's Gmail connector reads them (owner permission, 2026-11-30). They cover sitewide totals and top pages only; per-page daily ranking still needs the agent summary.
 - **Never commit figures.** Clicks, impressions, CTR, position, earnings, RPM, pageviews, sessions and users stay in the private session, as AGENTS.md *Private growth data for agents* requires. The repository gets page paths and directions: rising, falling, flat, top earner, CTR gap, NOT MEASURED. Never print, log or commit the token.
-- **Owner setup for M0** (details in `ops/growth-command-center/AUTO_INGESTION.md`):
-  1. Generate a random token on your own computer and add it as `GROWTH_AGENT_TOKEN` to the hub's Vercel project, Production, marked Sensitive.
-  2. Add the same value to the Codex environment for this repository, with internet access allowed for `chrisizworski.com`, GET only.
-  3. Add it to the Claude Code environment used for this repository, with network access to `chrisizworski.com`.
-  4. Connect GA4 and AdSense with the variables listed in the ingestion guide.
-  5. Check: after the next daily collection, an agent request returns 200 with `stale: false` and all three sources connected.
+- **M0 acceptance.** GA4/GSC connectivity and successful private archival collection are verified; continuous scheduled reliability, full requested historical coverage and dashboard reconciliation remain separately tracked in the private archive. AdSense is not collected by that archive. Verify each required source independently; do not mark M0 complete solely because the GA4/GSC connection works. The legacy endpoint setup in `ops/growth-command-center/AUTO_INGESTION.md` is optional fallback, not a prerequisite for the archive.
 
 ## Two agents, one queue
 
@@ -191,7 +189,7 @@ Hard gates never shrink. Owner CI (`verify:all`), freshness, name-SERP/creator i
 ### Decision routing
 
 - Is the next new tool undecided? Opportunity-scout first, using the network registry scoring; search-demand supplies demand evidence. For a chosen tool whose visitor decision is unclear, Experience Investment leads, not animation or layout.
-- Which existing page or tool deserves the next fix? Use Part A: pick from `docs/GROWTH_QUEUE.md`, using the private growth summary where AGENTS.md authorizes it. Without the token or a fresh snapshot, the evidence is NOT MEASURED; do not guess.
+- Which existing page or tool deserves the next fix? Use Part A: pick from `docs/GROWTH_QUEUE.md`, using the private growth summary where AGENTS.md authorizes it. Without authorized access and fresh, sufficient evidence from the archive or an allowed fallback, the evidence is NOT MEASURED; do not guess.
 - Is the answer scientifically wrong or missing? Fix the engine or source contract first, select the matching intelligence skill and compare an actual baseline.
 - Is the answer correct but hard to use? Select experience/design methods, reuse verified components, inspect the first phone screen and prove the changed journey.
 - Is there meaningful changing state that would bring someone back? Apply the return contract. "No return contract" is valid. No push notifications of any kind.

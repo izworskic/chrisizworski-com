@@ -2,6 +2,8 @@
 
 Read the repository root `AGENTS.md` before any change, and route tasks and single-lead skills via `docs/PRODUCT_ENGINEERING_OS.md` (`change-intake` before opening a PR). Preserve authoritative extracted-tool repositories, SEO/canonical/Person identity, existing ad configuration, source accuracy, no-Redis policy and all owning-repo test gates.
 
+For authorized growth measurement, use the private GA4/GSC archive first, following AGENTS.md and the Data section of the Product Engineering OS. Do not request manual exports before checking that archive and authorized fallbacks. Never put private data into the public working tree.
+
 **Growth figures stay private:** never put Search Console, GA4 or AdSense figures (clicks, impressions, CTR, position, earnings, RPM, views, sessions) in commits, PRs, reviews, comments, issues or docs. Cite page paths and direction only (AGENTS.md, Private growth data for agents).
 
 **Default EXPERIENCE_OS_V1 governance:** For any new visitor-facing tool, substantial interface redesign or new meaningful interaction, consult `design-systems/experience-os-v1/AGENTS.md` and its linked research, pattern, technology, accessibility and QA documentation **without requiring the owner to invoke a template name**. Write a brief for substantial work, test rendered mobile/desktop experiences, and capture a reusable lesson. Small corrections/bug fixes need only relevant guardrails. This package guides experience research; it does not require React, Rust, 3D or a shared page layout. Never claim CI or browser verification not actually performed.
