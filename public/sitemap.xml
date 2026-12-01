@@ -386,7 +386,7 @@
   </url>
   <url>
     <loc>https://chrisizworski.com/michigan-gardening/</loc>
-    <lastmod>2026-11-29</lastmod>
+    <lastmod>2026-12-01</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
@@ -439,6 +439,12 @@
     <priority>0.7</priority>
   </url>
   <url>
+    <loc>https://chrisizworski.com/seed-finder/</loc>
+    <lastmod>2026-12-01</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
     <loc>https://chrisizworski.com/seed-starting-guide/</loc>
     <lastmod>2026-11-29</lastmod>>
     <changefreq>weekly</changefreq>
@@ -458,7 +464,7 @@
   </url>
   <url>
     <loc>https://chrisizworski.com/tools/</loc>
-    <lastmod>2026-11-27</lastmod>
+    <lastmod>2026-12-01</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>

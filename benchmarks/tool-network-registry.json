@@ -1825,6 +1825,36 @@
       }
     },
     {
+      "id": "seed-finder",
+      "name": "Seed Finder",
+      "canonical": "https://chrisizworski.com/seed-finder/",
+      "aliases": [],
+      "kind": "decision-engine",
+      "cluster": "gardening",
+      "primaryIntent": "compare one seed variety's price across online seed stores",
+      "seasons": [
+        11,
+        12,
+        1,
+        2,
+        3,
+        4
+      ],
+      "geographies": [
+        "united-states"
+      ],
+      "personas": [
+        "gardener"
+      ],
+      "networkRole": "destination",
+      "searchTreatment": {
+        "status": "active"
+      },
+      "searchEvidence": {
+        "status": "unknown"
+      }
+    },
+    {
       "id": "perfect-lawn",
       "name": "Perfect Lawn Advisor",
       "canonical": "https://lawn.chrisizworski.com/",
@@ -7654,6 +7684,22 @@
       "strength": "optional",
       "surface": "activity-card-wildlife",
       "reason": "The Saginaw Bay eagle card opens the eagle field guide."
+    },
+    {
+      "from": "heirloom-matchmaker",
+      "to": "seed-finder",
+      "type": "decision-next",
+      "strength": "strong",
+      "surface": "garden",
+      "reason": "Once a variety is chosen, the finder shows which stores sell it and what each charges per seed."
+    },
+    {
+      "from": "seed-finder",
+      "to": "seed-starting",
+      "type": "decision-next",
+      "strength": "optional",
+      "surface": "garden",
+      "reason": "Seeds bought, the next decision is when to start them indoors."
     }
   ],
   "cannibalizationGroups": [
