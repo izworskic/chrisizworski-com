@@ -1643,6 +1643,16 @@
    "href": "/michigan-garden-pest-watch/"
   },
   {
+   "id": "seed-finder",
+   "title": "Seed Finder: Compare One Variety Across Online Seed Stores",
+   "tags": "garden gardening seeds seed catalog prices compare price per seed organic heirloom hybrid vegetable herb flower varieties shopping",
+   "place": "",
+   "kind": "Seed price comparison · weekly prices",
+   "description": "Search a variety such as Cherokee Purple or a crop such as pepper and see every listing side by side from 19 online seed stores, with packet price, seed count, price per seed, days to maturity, organic, heirloom or hybrid, and stock. Prices are read weekly, so check the store before you buy. More garden tools.",
+   "months": "11,12,1,2,3,4",
+   "href": "/seed-finder/"
+  },
+  {
    "id": "leafcutter-bees",
    "title": "Leafcutter Bees: Seasonal Care & Nesting Planner",
    "tags": "nature garden gardening planning pollinator leafcutter bees nest houses seasonal cocoon",
@@ -1753,6 +1763,16 @@
    "description": "Think through tonight’s frost risk.",
    "months": "",
    "href": "/national-tools/frost/cover-plants-tonight/"
+  },
+  {
+   "id": "/seed-finder/",
+   "title": "Where are these seeds cheapest?",
+   "tags": "seed prices compare stores price per seed buy seeds cheapest catalog johnnys baker creek",
+   "place": "",
+   "kind": "What belongs in my garden?",
+   "description": "Compare one variety across online seed stores, price per seed.",
+   "months": "",
+   "href": "/seed-finder/"
   },
   {
    "id": "/heirloom-variety-matchmaker/",
