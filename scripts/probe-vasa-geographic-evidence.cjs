@@ -53,9 +53,11 @@ function reconcile(ski,bike){
   const paths=ids.map(id=>{const p=index.get(Math.abs(id))?.geometry?.paths;return p?.length===1?(id<0?[...p[0]].reverse():p[0]):null;});
   if(paths.some(p=>!p))return {name,ids,state:"missing-or-multipart-source-segment",navigationReady:false};
   const gaps=paths.map((p,i)=>gapMeters(p.at(-1),paths[(i+1)%paths.length][0]));
-  return {name,ids,miles:+paths.reduce((sum,p)=>sum+lineMiles(p),0).toFixed(6),maxGapMeters:+Math.max(...gaps).toFixed(3),startDistanceToMappedBartlettMeters:+gapMeters(paths[0][0],[-85.4941096,44.7508115]).toFixed(1),gaps:gaps.map((m,i)=>({from:ids[i],to:ids[(i+1)%ids.length],meters:+m.toFixed(3)})).filter(g=>g.meters>0),state:Math.max(...gaps)>10?"fails-proposed-continuity":"candidate-only-map-identity-unverified",navigationReady:false};
+  return {name,ids,startCoordinateLonLat:paths[0][0],endCoordinateLonLat:paths.at(-1).at(-1),miles:+paths.reduce((sum,p)=>sum+lineMiles(p),0).toFixed(6),maxGapMeters:+Math.max(...gaps).toFixed(3),startDistanceToMappedBartlettMeters:+gapMeters(paths[0][0],[-85.4941096,44.7508115]).toFixed(1),gaps:gaps.map((m,i)=>({from:ids[i],to:ids[(i+1)%ids.length],meters:+m.toFixed(3)})).filter(g=>g.meters>0),state:Math.max(...gaps)>10?"fails-proposed-continuity":"candidate-only-map-identity-unverified",navigationReady:false};
  });
- return {sharedIds:shared,identicalGeometryIds:identical,traces,navigationReady:false};
+ const mappedLot=[-85.4941096,44.7508115];
+ const meadows=[7943,7942,7887].map(id=>{const path=index.get(id)?.geometry?.paths?.[0];return path?{id,startLonLat:path[0],endLonLat:path.at(-1),miles:+lineMiles(path).toFixed(6),gapToMappedLotMeters:+gapMeters(mappedLot,path[0]).toFixed(1)}:{id,state:'missing'};});
+ return {sharedIds:shared,identicalGeometryIds:identical,traces,meadows:{mappedLot,segments:meadows,publishedMiles:1.8,drivewayVerified:false,markedStartVerified:false,parkingConnectorVerified:false,managerCurrentAccessVerified:false,navigationReady:false},navigationReady:false};
 }
 (async()=>{
  await fs.mkdir(out,{recursive:true});

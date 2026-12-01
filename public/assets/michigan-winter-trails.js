@@ -32,9 +32,9 @@ function clearArrival(){if(arrivalMarker){const previous=arrivalMarker;arrivalMa
 function showArrival(card,trigger){
  const a=arrivalFor(card);if(!map||!a||card.hidden)return;
  clearArrival();
- const popup=document.createElement('div');popup.className='wf-map-popup trl-arrival-popup';
+ const popup=document.createElement('div');popup.className='wf-map-popup trl-arrival-popup';popup.dataset.arrivalFor=card.id;
  const title=document.createElement('strong');title.textContent=a.label+' · DNR mapped trailhead';
- const note=document.createElement('p');note.textContent='March 2022 authority map. Exact driveway, today’s parking and road access are unverified.';
+ const note=document.createElement('p');note.textContent='March 2022 authority map. Exact driveway, today’s parking and road access are unverified.';if(card.id==='stop-7')note.textContent+=' County-listed trailhead improvements are planned for fall 2026; completion is not confirmed.';
  const source=document.createElement('a');source.href=a.source;source.target='_blank';source.rel='noopener noreferrer';source.textContent='Official trailhead map ↗';
  const view=document.createElement('a');view.href='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(a.lat+','+a.lng);view.target='_blank';view.rel='noopener noreferrer';view.textContent='View mapped trailhead ↗';view.className='trl-popup-map-link';
  popup.append(title,note,source,view);
@@ -138,7 +138,7 @@ function init(){
  if(!window.L){message('Interactive map unavailable; browse all trail systems below.','error');return}
  try{
   mapNode.textContent='';
-  map=window.L.map(mapNode,{scrollWheelZoom:false}).setView([44.8,-85.5],6);
+  map=window.L.map(mapNode,{scrollWheelZoom:false,fadeAnimation:false}).setView([44.8,-85.5],6);
   map.on('dragstart zoomstart',()=>{userZoomed=true});
   const fit=()=>{
     clearArrival();

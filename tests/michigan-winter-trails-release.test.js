@@ -139,3 +139,5 @@ test('Vasa authority mapped trailheads are separate from the regional weather co
  assert.match(html,/Full stacked system \(approx\. 2\.5 mi\)/);assert.match(html,/about 25 miles/);assert.match(html,/March 30, 2026/);
  assert.match(js,/function arrivalFor/);assert.match(js,/function clearArrival/);assert.match(js,/map\.setView\(\[a\.lat,a\.lng\],15,\{animate:false\}\)/);assert.match(js,/trl-arrival-pin/);assert.match(js,/source\.focus\(\{preventScroll:true\}\)/);assert.match(js,/popupclose/);assert.doesNotMatch(js,/maps\/dir\/|directions\?api=1/);
 });
+
+test('Meadows arrival source conflict cannot become navigation clearance',()=>{assert.match(html,/DNR and TART list 4450 Bartlett Road; the county lists 4444/);assert.match(html,/Completion and the current connector to the ski start are not confirmed/);assert.match(html,/Meadows 3K \(Nordic ski route\)/);assert.match(html,/precise marked start and parking connection are not yet verified/);assert.match(js,/fadeAnimation:false/);assert.match(js,/popup\.dataset\.arrivalFor=card\.id/);});

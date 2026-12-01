@@ -55,3 +55,26 @@ Signed object IDs below refer to layer 5, one path each; negative means reverse 
 | 25K candidate | 7888, 7891, 18900, 7894, 4576, -18891, -18892, -19536, -7944, 7895, 7931, 7930, 5459, 4580, 7937, -7938, -4578, -14521, -4581, -14528, -18898, -18906, -3483, -18909, -18907, -18895, -7893, 7892, -7890, -7891, -7888 | 14.188329 | 13.56 m | FAIL continuity; 7931→7930 gap 1.04 m and 7937→-7938 gap 13.56 m. Replacing -18892 with 18893 yields 14.170367 mi; alternative identity not yet confirmed. Both shorter than nominal 25K; Jack Pine Valley and other choices need explicit reconciliation. |
 
 Acceptance: Meadows is first candidate for independent geometry-to-map and approach validation. None of the four has certified navigation readiness. Keep snowshoe lines and WSS network unresolved; do not extrapolate skiing geometry. Do not expand the geographic footprint until remaining discrepancies are explained.
+
+## Meadows 3K focused acceptance (2026-11-30)
+
+The DNR March 2022 map explicitly labels the Meadows orange Nordic circuit as easy, 3 km / 1.8 mi. The map shows a northward stem from the Bartlett trailhead to a loop farther north, consistent in shape and direction with the three layer-5 source features below. The map also shows another parking symbol near Bunker Hill Road; do not use it as a verified winter arrival point. This is corroboration of a candidate alignment, not proof of the precise on-ground signed start.
+
+| Feature | WGS84 start (lat, lon) | WGS84 end (lat, lon) | Ellipsoidal miles |
+|---|---|---|---:|
+| 7943 | 44.75037226, -85.49350520 | 44.75101591, -85.49293678 | 0.058038 |
+| 7942 | 44.75101591, -85.49293678 | 44.75518417, -85.49051104 | 0.336367 |
+| 7887 | 44.75518417, -85.49051104 | 44.75518417, -85.49051104 | 1.075503 |
+
+Independent local computation using WGS84 ellipsoidal geodesics (pyproj Geod) on the actual downloaded source vertices gives 1.864314 mi with 7943 traversed both ways, or 1.748238 mi from the 7942/7888 junction. Both are within the proposed 0.1 mi threshold of the published rounded 1.8 mi; distance alone cannot choose the correct start. All inter-segment and closure gaps are zero. The 7943 start is 68.36 m straight-line from the mapped Bartlett point, the junction is 95.61 m away. Even the closest vertex anywhere in the retrieved ski inventory is 54.66 m from the lot point (7943). These are point-to-point distances, not legal walking connectors or parking distances. The 2022 map does not specify coordinates for the signed start, and the data have no named-loop ID. Do not add the straight-line gap to either measured circuit. Keep candidate lines out of public navigation.
+
+A second complete extraction reproduced all original traces, overlap and zero-name-match snowshoe result in [job 142311060026](https://github.com/izworskic/chrisizworski-com/actions/runs/46550148482/job/142311060026). The bounded spatial-only snowshoe query (44.73–44.77 N, 85.515–85.47 W) also returned zero features. This is a confirmed coverage gap in that layer/query, not an absence of real snowshoe trails.
+
+### Current Bartlett approach: evidence conflict and change risk
+
+- DNR (https://www.michigan.gov/recsearch/trails/vasa-pathway) and TART (https://traversetrails.org/trails/vasa-pathway/) identify 4450 Bartlett Road. County facility record (https://www.gtcountymi.gov/facilities/facility/details/VASA-Pathway-10) identifies 4444 Bartlett Road. All three describe US-31 to Bunker Hill Road, then right onto Bartlett and left into the trailhead lot. Treat the addresses as conflicting source labels, not two proven entrances.
+- County current-project listing (https://www.gtcountymi.gov/2572/Park-Improvement-Projects) schedules parking and trail-access improvements for fall 2026. Its master-plan history mentions connector rerouting. September 29, 2025 final concept (https://www.gtcountymi.gov/DocumentCenter/View/21654/2023-VASA-Trailhead-Improvement-Vision-PKG) describes a proposed entrance drive, not an as-built survey. TART (https://traversetrails.org/projects/trailblazing-tomorrow/) lists construction during 2026–27. No completion, current driveway, lot plowing or revised trail-start coordinates verified. The historical point is retained as a mapped reference, not an arrival clearance. The candidate guide now warns of this change risk and the address discrepancy.
+
+### Certification decision
+
+PASS: source acquisition and repeatability; feature identity; candidate geometry continuity; discrepancy review against rounded published distance. PARTIAL: visual correspondence to the named Meadows route. NOT VERIFIED: actual signed start, legal parking-to-start connector, as-built driveway, current construction/access, grooming, and live map tile rendering. No route promotion. Request dated confirmation from TART and Grand Traverse County: location of current legal public lot entrance, signed Meadows 3K start (lat/lon or authoritative GPX), whether 7943 is part of the named 3K, current connector after construction, current plowing and latest trail-specific grooming observation. County parks 231-922-4818; TART 231-941-4300. No outreach sent in this session. Navigation remains false until independent evidence resolves these gates.

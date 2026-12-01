@@ -138,15 +138,19 @@ async function run(){
      await trigger.focus();await trigger.press('Enter');
      await page.locator('.trl-arrival-pin').waitFor({state:'visible'});
      assert.equal(await page.locator('.trl-arrival-pin').count(),1);
-     assert.match(await page.locator('.trl-arrival-popup:visible').innerText(),new RegExp(label));
-     assert.match(await page.locator('.leaflet-popup-content').innerText(),/Exact driveway/);
-     const href=await page.locator('.trl-arrival-popup:visible a').filter({hasText:'View mapped trailhead'}).getAttribute('href');
+     const popup=page.locator('.trl-arrival-popup[data-arrival-for="'+id+'"]');
+     await popup.waitFor({state:'visible'});
+     assert.equal(await page.locator('.trl-arrival-popup').count(),1);
+     assert.match(await popup.innerText(),new RegExp(label));
+     assert.match(await popup.innerText(),/Exact driveway/);
+     const href=await popup.locator('a').filter({hasText:'View mapped trailhead'}).getAttribute('href');
      const card=page.locator('#'+id);
      const target=(await card.getAttribute('data-arrival-lat'))+','+(await card.getAttribute('data-arrival-lng'));
      assert.equal(new URL(href).searchParams.get('query'),target);
      assert.equal(await page.evaluate(()=>document.activeElement.textContent),'Official trailhead map ↗');
      await page.locator('#wf-map').screenshot({path:OUT+'/arrival-'+id+'-'+width+'.png'});
-     await page.locator('.trl-arrival-leaflet-popup:visible .leaflet-popup-close-button').click();
+     await page.locator('.trl-arrival-leaflet-popup').filter({has:popup}).locator('.leaflet-popup-close-button').click();
+     await popup.waitFor({state:'detached'});
      assert.equal(await trigger.evaluate(el=>el===document.activeElement),true,'focus returns to the trailhead action');
     }
     await page.locator('#trl-map-fit').click();
