@@ -5,8 +5,10 @@
 // fair way to read them exists; the page says so.
 export const STORES = [
   { id: 'baker-creek', name: 'Baker Creek', state: 'MO', base: 'https://www.rareseeds.com', platform: 'shopify', allHeirloom: true,
-    // Seed counts are only on the product page ("Min. seed count: 25"), not in the feed.
-    pageSeedCount: /Min\.?\s*seed count:\s*([\d,]+)/i },
+    // Seed counts are only on the product page ("SKU #TP101 · 25 seeds", meta "80 days, 25 seeds"),
+    // not in the feed.
+    pageSeedCount: [/SKU\s*#?[A-Z0-9-]+\s*[·•|]\s*([\d,]+)\s*seeds/i, /Min\.?\s*seed count:\s*([\d,]+)/i, /name="description"[^>]*content="[^"]*?\b([\d,]+)\s+seeds"/i],
+    pageDays: /name="description"[^>]*content="[^"]*?\b(\d{2,3})\s+days,/i },
   { id: 'johnnys', name: "Johnny's", state: 'ME', base: 'https://www.johnnyseeds.com', platform: 'johnnys',
     categories: { tomato: '/vegetables/tomatoes/', pepper: '/vegetables/peppers/', cucumber: '/vegetables/cucumbers/', bean: '/vegetables/beans/' } },
   { id: 'territorial', name: 'Territorial Seed', state: 'OR', base: 'https://territorialseed.com', platform: 'shopify' },

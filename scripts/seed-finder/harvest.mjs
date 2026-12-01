@@ -46,11 +46,20 @@ async function readShopify(store, log) {
   }
   if (store.pageSeedCount) {
     let fetched = 0;
+    let found = 0;
+    const statuses = {};
     for (const o of offers) {
       if (o.seeds || !PAGE_ENRICH_CROPS.has(o.crop) || fetched >= 700) continue;
       fetched += 1;
       const r = await get(o.url);
-      const m = r.body?.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').match(store.pageSeedCount);
+      const raw = r.body || '';
+      const text = raw.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
+      let m = null;
+      for (const re of store.pageSeedCount) { m = text.match(re) || raw.match(re); if (m) break; }
+      statuses[r.status] = (statuses[r.status] || 0) + 1;
+      if (m) found += 1;
+      const dm = store.pageDays && !o.dtm ? raw.match(store.pageDays) : null;
+      if (dm) o.dtm = { min: Number(dm[1]), max: Number(dm[1]) };
       if (m) {
         const n = Number(m[1].replace(/,/g, ''));
         o.sizes[0].seeds = n; o.seeds = n;
@@ -58,7 +67,7 @@ async function readShopify(store, log) {
       }
       await sleep(400);
     }
-    log.push(`${store.id}: read ${fetched} product pages for seed counts`);
+    log.push(`${store.id}: read ${fetched} product pages for seed counts, found ${found}; HTTP ${JSON.stringify(statuses)}`);
   }
   return offers;
 }

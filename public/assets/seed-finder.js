@@ -74,13 +74,17 @@
       '<td>' + tags.join(', ') + sizes + '</td></tr>';
   }
 
+  function listingCount(offers) {
+    var n = offers.map(function (o) { return o.s; }).filter(function (s, i, a) { return a.indexOf(s) === i; }).length;
+    return offers.length === n ? n + (n === 1 ? ' store.' : ' stores.') : offers.length + ' listings from ' + n + ' stores.';
+  }
   function varietyTable(v, cropLabel, f) {
     var offers = v.o.filter(function (o) { return keep(o, f); });
     if (!offers.length) return '';
     var priced = offers.filter(function (o) { return o.ps != null; }).map(function (o) { return o.ps; });
     var spread = priced.length > 1 ? 'Price per seed runs from ' + cents(Math.min.apply(null, priced)) + ' to ' + cents(Math.max.apply(null, priced)) + '.' : '';
     return '<section class="variety"><h3>' + esc(v.n) + ' <span class="crop">' + esc(cropLabel) + '</span></h3>' +
-      '<p class="vsum">' + offers.length + (offers.length === 1 ? ' store' : ' stores') + '. ' + spread + '</p>' +
+      '<p class="vsum">' + listingCount(offers) + ' ' + spread + '</p>' +
       '<div class="tablewrap"><table><thead><tr><th scope="col">Store</th><th scope="col" class="num">Smallest pack</th><th scope="col" class="num">Seeds</th><th scope="col" class="num">Per seed</th><th scope="col" class="num">Days</th><th scope="col">Notes</th></tr></thead><tbody>' +
       offers.map(offerRow).join('') + '</tbody></table></div></section>';
   }

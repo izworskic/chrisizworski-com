@@ -57,7 +57,7 @@ test('days to maturity parse ranges, single values and tags', () => {
 test('variety names line up across stores', () => {
   const names = [
     ['Tomato Seeds, Cherokee Purple', 'tomato'], ['Cherokee Purple, Tomato Seed', 'tomato'], ['Tomato Cherokee Purple - Organic Seeds', 'tomato'],
-    ['Cherokee Purple Organic Tomato Seed', 'tomato'], ['Cherokee Purple Pole Tomato Seeds', 'tomato'], ['Tomato - Cherokee Purple (Indeterminate) seeds', 'tomato'],
+    ['Cherokee Purple Organic Tomato Seed', 'tomato'], ['Cherokee Purple Pole Tomato Seeds', 'tomato'], ['Tomato - Cherokee Purple (Indeterminate) seeds', 'tomato'], ['Slicing Tomato Seeds - Cherokee Purple', 'tomato'], ['Tomato Seeds - Slicing - Cherokee Purple', 'tomato'],
   ].map(([t, c]) => varietyKey(varietyName(t, c)));
   assert.deepEqual([...new Set(names)], ['cherokee purple']);
   assert.equal(varietyName('Kentucky Wonder Pole Bean', 'bean'), 'Kentucky Wonder Pole', 'pole and bush stay for beans');
@@ -117,7 +117,7 @@ test('WooCommerce and Johnny\'s pages become offers', () => {
   assert.deepEqual(woo.dtm, { min: 80, max: 90 });
 
   const html = `<title>Cherokee Purple Organic Tomato Seed | Johnny's Selected Seeds</title>
-    <script type="application/ld+json">{"@type":"Product","name":"Cherokee Purple","offers":{"url":"https://www.johnnyseeds.com/x-753G.11.html","price":"5.80","availability":"https://schema.org/InStock"}}</script>
+    <script type="application/ld+json">{"@type":"Product","name":"Cherokee Purple","offers":{"url":"https://www.johnnyseeds.com/cherokee-purple-organic-tomato-seed-753G.11.html","price":"5.80","availability":"https://schema.org/InStock"}}</script>
     <ul><li>Packet: 40 seeds</li><li>Avg. 10,900 seeds/oz</li></ul>
     <h3 title="Days To Maturity">Days To Maturity</h3><p>Average number of days</p></dt><dd class="c-facts__definition"><h4>80</h4></dd>`;
   const j = fromJohnnys(store('johnnys'), html, 'https://www.johnnyseeds.com/x.html', 'tomato');

@@ -143,6 +143,7 @@ export function varietyName(title, crop) {
   if (cropRe) s = s.replace(new RegExp(cropRe.source, 'gi'), ' ');
   s = s.replace(STOP, ' ');
   if (crop !== 'bean' && crop !== 'pea') s = s.replace(/\b(pole|bush|indeterminate|determinate)\b/gi, ' ');
+  s = s.replace(/^[\s,:\-–]*(slicing|slicer|saladette)\b(?=[\s,:\-–]+\S)/i, ' ');
   s = s.replace(/^[\s,:\-–]+|[\s,:\-–]+$/g, '').replace(/\s*[,:\-–]\s*/g, ' ').replace(/['"‘’“”]/g, '').replace(/\s+/g, ' ').trim();
   return s;
 }
@@ -274,6 +275,8 @@ export function fromJohnnys(store, html, url, cropHint) {
     url: offer?.url || url,
     dtm: daysToMaturity(dtmBlock ? `${dtmBlock[1]} days` : ''),
     ...flags(title, [], '', store),
+    // Johnny's marks organic seed in the product name and URL ("-organic-").
+    organic: /organic/i.test(`${ld.name} ${offer?.url || url}`),
     sizes: [{ label: packet ? `Packet, ${packet[1]} seeds` : 'Packet', price, seeds: packet ? num(packet[1]) : null, available: !/OutOfStock/i.test(String(offer?.availability || '')) }],
   });
 }
