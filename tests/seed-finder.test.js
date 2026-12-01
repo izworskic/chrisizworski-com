@@ -224,3 +224,45 @@ test('robots.txt decides what the harvest may fetch', async () => {
   assert.ok(await robotsGate(base, log, async () => ({ status: 404 })), 'no robots.txt allows the read');
   await assert.rejects(robotsGate(base, log, async () => ({ status: 503 })), /robots\.txt unavailable/);
 });
+
+
+test('shopping list preserves exact crop and variety, rejects malformed persisted entries and duplicate entries', async () => {
+  const vm=await import('node:vm');
+  const context=vm.createContext({URL});
+  vm.runInContext(fs.readFileSync(path.join(root,'public/assets/seed-shopping.js'),'utf8'),context);
+  const api=context.SeedShopping;
+  const saved=api.clean([{crop:'tomato',name:'Purple',qty:2},{crop:'pepper',name:'Purple',qty:0},{crop:'tomato',name:'Purple',qty:3},{crop:'../evil',name:'bad'},{crop:'tomato',name:'bad snapshot',snapshot:{cents:500,href:'javascript:alert(1)',at:'2026-12-01'}}]);
+  assert.equal(saved.length,3);
+  assert.equal(saved[0].qty,2);
+  assert.equal(saved[1].qty,1);
+  assert.notEqual(api.id('tomato','Purple'),api.id('pepper','Purple'));
+  assert.equal(saved[2].snapshot,null);
+  assert.equal(api.read({getItem(){throw Error('blocked');}}).ok,false);
+  assert.equal(api.write({setItem(){throw Error('quota');}},saved),false);
+});
+
+test('shopping totals use selected exact available pack, integer cents and only unread orders', async () => {
+  const vm=await import('node:vm');
+  const context=vm.createContext({URL,Map});
+  vm.runInContext(fs.readFileSync(path.join(root,'public/assets/seed-shopping.js'),'utf8'),context);
+  const api=context.SeedShopping, stores={a:{name:'Store A',ok:true},b:{name:'Store B',ok:true},failed:{name:'Failed',ok:false}};
+  const choices=api.options({o:[
+    {s:'a',u:'https://example.com/a',z:[['20 seeds',3.25,20],['100 seeds',1,100,0],['1 oz',5,null]]},
+    {s:'b',u:'https://example.com/b',z:[['Packet',4,25]]},
+    {s:'failed',u:'https://example.com/f',z:[['Packet',0.01,50]]},
+    {s:'a',u:'javascript:alert(1)',z:[['Packet',0.01,10]]},
+    {s:'a',u:'https://example.com/sold',a:0,z:[['Packet',1,10]]}
+  ]},stores);
+  assert.equal(choices.length,3);
+  assert.equal(choices[0].cents,325);
+  assert.equal(choices[2].count,null);
+  const key=api.id('tomato','Purple'), map=new Map([[key,{state:'ready',options:choices}]]);
+  const item={crop:'tomato',name:'Purple',qty:3,choice:choices[0].key,ordered:false};
+  const totals=api.totals([item,{crop:'pepper',name:'Purple',qty:2}],map);
+  assert.equal(totals.cents,975);
+  assert.equal(totals.missing,1);
+  assert.equal(totals.groups[0].packs,3);
+  assert.equal(api.totals([{...item,ordered:true}],map).cents,0);
+  assert.equal(api.totals([item],new Map([[key,{state:'stale',options:choices}]])).missing,1);
+  assert.equal(api.totals([{...item,choice:'removed pack'}],map).missing,1);
+});
