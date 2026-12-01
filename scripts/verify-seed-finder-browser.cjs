@@ -81,6 +81,28 @@ const index=(ageDays)=>({schema:1,generatedAt:new Date(Date.now()-ageDays*864e5)
    await rows.nth(1).locator('summary').click();
    assert.match(await rows.nth(1).locator('details').innerText(),/100 seeds: \$14\.95 \(15¢ per seed\), sold out/);
    await page.screenshot({path:`${OUT}/variety-${width}.png`,fullPage:true});
+   // Saved list: exact pack, quantity, subtotals, persistence and ordered state.
+   await page.locator('[data-save-name="Cherokee Purple"]').click();
+   const shopping=page.locator('#seed-shopping');
+   const retailer=shopping.getByRole('combobox',{name:/Retailer and pack size for Cherokee Purple/});
+   await retailer.waitFor();
+   assert.equal(await retailer.locator('option').count(),3,'only the two available pack sizes and placeholder');
+   await retailer.selectOption({index:1});
+   await shopping.getByRole('spinbutton',{name:/Number of packs/}).fill('3');
+   await shopping.getByRole('spinbutton',{name:/Number of packs/}).press('Tab');
+   assert.match(await shopping.locator('[data-shopping-summary]').innerText(),/Selected seed subtotal: \$10\.50/);
+   assert.match(await shopping.locator('[data-shopping-summary]').innerText(),/Baker Creek.*3 packs/);
+   await page.screenshot({path:`${OUT}/shopping-${width}.png`,fullPage:true});
+   assert.ok(await overflow(page)<=1,'shopping list fits viewport');
+   await page.reload({waitUntil:'domcontentloaded'});
+   await retailer.waitFor();
+   assert.equal(await shopping.getByRole('spinbutton').inputValue(),'3');
+   assert.match(await shopping.locator('[data-shopping-summary]').innerText(),/\$10\.50/);
+   await shopping.getByRole('checkbox',{name:/Mark Cherokee Purple ordered/}).check();
+   assert.match(await shopping.locator('[data-shopping-summary]').innerText(),/All saved varieties marked ordered/);
+   await shopping.getByRole('button',{name:/Remove Cherokee Purple/}).click();
+   assert.match(await shopping.locator('[data-shopping-summary]').innerText(),/0 saved varieties/);
+   await page.locator('#finder-results .variety').waitFor();
    // Filters change the answer: in stock drops the sold-out listing; organic keeps one.
    await page.locator('[data-finder-filter="instock"]').check();
    assert.equal(await rows.count(),2);
