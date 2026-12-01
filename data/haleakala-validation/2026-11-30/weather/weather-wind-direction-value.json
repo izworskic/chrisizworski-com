@@ -1,0 +1,32 @@
+[
+  {
+    "TimeStamp": "2026/11/30 16:00:00",
+    "Value": 118,
+    "ValueString": "",
+    "TimeStampMeasured": "2026/11/30 16:00:00"
+  },
+  {
+    "TimeStamp": "2026/11/30 16:15:00",
+    "Value": 110.96154,
+    "ValueString": "",
+    "TimeStampMeasured": "2026/11/30 16:15:00"
+  },
+  {
+    "TimeStamp": "2026/11/30 16:30:00",
+    "Value": 115.09615,
+    "ValueString": "",
+    "TimeStampMeasured": "2026/11/30 16:30:00"
+  },
+  {
+    "TimeStamp": "2026/11/30 16:45:00",
+    "Value": 103.19643,
+    "ValueString": "",
+    "TimeStampMeasured": "2026/11/30 16:45:00"
+  },
+  {
+    "TimeStamp": "2026/11/30 17:00:00",
+    "Value": 103.52941,
+    "ValueString": "",
+    "TimeStampMeasured": "2026/11/30 17:00:00"
+  }
+]
