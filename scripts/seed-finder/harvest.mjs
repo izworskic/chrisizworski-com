@@ -12,7 +12,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { STORES, PAGE_ENRICH_CROPS } from './stores.mjs';
+import { STORES, PAGE_ENRICH_LIMIT } from './stores.mjs';
 import { fromShopify, fromWoo, fromJohnnys, CROP_LABEL } from './normalize.mjs';
 
 const UA = 'chrisizworski.com seed finder (+https://chrisizworski.com/seed-finder/)';
@@ -50,7 +50,7 @@ async function readShopify(store, log) {
     const statuses = {};
     let missLogged = false;
     for (const o of offers) {
-      if (o.seeds || !PAGE_ENRICH_CROPS.has(o.crop) || fetched >= 700) continue;
+      if (o.seeds || fetched >= PAGE_ENRICH_LIMIT) continue;
       fetched += 1;
       const r = await get(o.url);
       const raw = r.body || '';

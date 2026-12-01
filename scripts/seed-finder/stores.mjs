@@ -30,5 +30,6 @@ export const STORES = [
   { id: 'adaptive-seeds', name: 'Adaptive Seeds', state: 'OR', base: 'https://www.adaptiveseeds.com', platform: 'woo' },
 ];
 
-// Crops whose missing seed counts are filled from product pages (bounded, see harvest.mjs).
-export const PAGE_ENRICH_CROPS = new Set(['tomato', 'pepper']);
+// Missing seed counts are filled from product pages for every crop, up to PAGE_ENRICH_LIMIT
+// pages per store per week (about 10 minutes at the polite request pace in harvest.mjs).
+export const PAGE_ENRICH_LIMIT = 1300;
