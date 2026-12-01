@@ -192,6 +192,35 @@ test('the harvest workflow writes only to the isolated data branch', () => {
   const wf = fs.readFileSync(path.join(root, '.github/workflows/seed-finder-harvest.yml'), 'utf8');
   assert.match(wf, /seed-finder-data/);
   assert.doesNotMatch(wf, /git push[^\n]*\bmain\b/);
+  assert.match(wf, /if: github\.ref == 'refs\/heads\/main'\n\s*uses: actions\/github-script/, 'only main publishes the data the live page reads');
   const js = fs.readFileSync(path.join(root, 'public/assets/seed-finder.js'), 'utf8');
   assert.match(js, /raw\.githubusercontent\.com\/izworskic\/chrisizworski-com\/seed-finder-data\//);
+});
+
+test('robots.txt decides what the harvest may fetch', async () => {
+  const { parseRobots, robotsAllows } = await import('../scripts/seed-finder/robots.mjs');
+  const { robotsGate } = await import('../scripts/seed-finder/harvest.mjs');
+  // Shape of the rareseeds.com and johnnyseeds.com rules checked 2026-12-01.
+  const shopify = parseRobots('User-agent: *\nAllow: /\nDisallow: /cart.js\nDisallow: /collections/*sort_by*\nDisallow: /recommendations/products\n');
+  assert.equal(robotsAllows(shopify, '/products.json?limit=250&page=1'), true);
+  assert.equal(robotsAllows(shopify, '/collections/tomatoes?sort_by=price'), false);
+  const johnnys = parseRobots('User-Agent: *\nDisallow: *q=\nDisallow: /cart*\n');
+  assert.equal(robotsAllows(johnnys, '/vegetables/tomatoes/?sz=500'), true);
+  assert.equal(robotsAllows(johnnys, '/search?q=tomato'), false);
+  // Longest rule wins, Allow wins a tie, $ anchors, a named group beats *, empty Disallow allows.
+  const mixed = parseRobots('User-agent: *\nDisallow: /\nCrawl-delay: 3\n\nUser-agent: otherbot\nAllow: /\n');
+  assert.equal(robotsAllows(mixed, '/products.json'), false);
+  assert.equal(mixed.delaySeconds, 3);
+  assert.equal(robotsAllows(parseRobots('User-agent: *\nDisallow: /p\nAllow: /p$\n'), '/p'), true);
+  assert.equal(robotsAllows(parseRobots('User-agent: *\nDisallow:\n'), '/anything'), true);
+  assert.equal(robotsAllows(parseRobots('User-agent: chrisizworski-seed-finder\nDisallow: /\nUser-agent: *\nAllow: /\n'), '/products.json'), false);
+  // The gate: a disallowed feed throws before any fetch; a disallowed product page only drops enrichment.
+  const log = [];
+  const base = { id: 'x', base: 'https://x.test', platform: 'shopify', pageSeedCount: [/n/] };
+  await assert.rejects(robotsGate(base, log, async () => ({ status: 200, body: 'User-agent: *\nDisallow: /products.json\n' })), /disallows \/products\.json/);
+  const kept = await robotsGate(base, log, async () => ({ status: 200, body: 'User-agent: *\nDisallow: /products/\nAllow: /products.json\nCrawl-delay: 2\n' }));
+  assert.equal(kept.pageSeedCount, null);
+  assert.equal(kept.crawlDelayMs, 2000);
+  assert.ok(await robotsGate(base, log, async () => ({ status: 404 })), 'no robots.txt allows the read');
+  await assert.rejects(robotsGate(base, log, async () => ({ status: 503 })), /robots\.txt unavailable/);
 });

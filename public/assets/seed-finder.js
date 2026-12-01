@@ -162,7 +162,12 @@
     d.crops.forEach(function (c) { index.cropLabels[c.crop] = c.label; });
     d.stores.forEach(function (s) { stores[s.id] = s; });
     var ok = d.stores.filter(function (s) { return s.ok; });
-    status.textContent = 'Prices read from ' + ok.length + ' seed stores on ' + day(d.generatedAt) + ': ' + d.names.length.toLocaleString('en-US') + ' varieties of ' + d.crops.length + ' crops. Stores change prices often, so check the store before you buy.';
+    // Freshness contract: the harvest runs weekly, so data older than 14 days means at least one
+    // run failed. Say so instead of presenting old prices as this week's.
+    var ageDays = Math.floor((Date.now() - new Date(d.generatedAt).getTime()) / 86400000);
+    var stale = ageDays > 14 ? ' These prices are ' + ageDays + ' days old, older than the usual weekly read, so treat them as a rough guide.' : ' Stores change prices often, so check the store before you buy.';
+    status.textContent = 'Prices read from ' + ok.length + ' seed stores on ' + day(d.generatedAt) + ': ' + d.names.length.toLocaleString('en-US') + ' varieties of ' + d.crops.length + ' crops.' + stale;
+    if (ageDays > 14) status.classList.add('stale');
     chips.innerHTML = d.crops.slice(0, 16).map(function (c) { return '<button type="button" data-q="' + esc(c.label) + '">' + esc(c.label) + '</button>'; }).join('');
     var top = d.names.slice().sort(function (a, b) { return b[2] - a[2]; }).slice(0, 14);
     popular.innerHTML = '<h2>Sold by the most stores</h2><p class="vsum">The varieties you can compare most widely right now.</p><ul class="pop">' + top.map(function (n) {
@@ -174,5 +179,5 @@
     }).join('');
     var q = new URLSearchParams(location.search).get('q');
     if (q) run(q, false);
-  }).catch(function () { status.textContent = 'The price data did not load. Try again in a minute.'; });
+  }).catch(function () { status.textContent = 'The price data did not load. Try again in a minute.'; status.classList.add('stale'); });
 })();

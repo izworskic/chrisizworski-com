@@ -71,6 +71,7 @@ p{margin:0 0 12px;font-size:16px}
 .filters label{display:inline-flex;align-items:center;gap:6px;min-height:44px;cursor:pointer}
 .filters input{width:20px;height:20px;accent-color:var(--fvfu-pine)}
 .status{font-size:14px;color:var(--fvfu-muted);margin:6px 0 0}
+.status.stale{color:#7a3e00;background:#fff4e0;border-left:3px solid #b86b00;padding:6px 10px}
 .pop{list-style:none;display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px;margin:10px 0}
 .pop a{display:block;padding:12px 14px;border:1px solid var(--fvfu-line);border-radius:8px;background:#fff;text-decoration:none;color:var(--fvfu-ink);font-weight:600}
 .pop a span{display:block;font-weight:400;font-size:13.5px;color:var(--fvfu-muted)}
@@ -84,12 +85,14 @@ th,td{text-align:left;padding:10px 10px;border-bottom:1px solid var(--fvfu-line)
 thead th{font-size:13px;text-transform:uppercase;letter-spacing:.04em;color:var(--fvfu-muted);background:var(--fvfu-mist)}
 tbody th{font-weight:600}
 tbody th a{color:var(--fvfu-ink)}
+/* Phones: the table scrolls sideways, so keep the store column in view while reading price and notes. */
+@media (max-width:700px){thead th:first-child,tbody th{position:sticky;left:0;z-index:1;min-width:150px;max-width:170px;box-shadow:1px 0 0 var(--fvfu-line)}tbody th{background:var(--fvfu-paper)}}
 .num{text-align:right;white-space:nowrap}
 td.per{font-weight:700;color:#24523b}
 .na{font-weight:400;color:var(--fvfu-muted);font-size:13.5px}
 .brand,.listing,.bulk{display:block;font-size:13px;font-weight:400;color:var(--fvfu-muted)}
 .bulk{font-weight:400}
-tr.sold td,tr.sold th{opacity:.55}
+tr.sold td,tr.sold th,tr.sold th a,tr.sold td.per,tr.sold .na,tr.sold .listing{color:var(--fvfu-muted)}
 details summary{cursor:pointer;font-size:13.5px;color:var(--fvfu-teal)}
 details ul{margin:4px 0 0 16px;font-size:13.5px}
 .loading,.none{margin:18px 0;font-size:16px}
