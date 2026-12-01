@@ -101,6 +101,24 @@ details ul{margin:4px 0 0 16px;font-size:13.5px}
 .how p,.how li{font-size:15px}
 .how ul{margin:0 0 12px 20px}
 .stores{columns:2 260px;margin:6px 0 0 20px;font-size:15px}
+
+.shopping{margin:18px 0;padding:14px 16px;border:1px solid var(--fvfu-line);border-radius:8px;background:var(--fvfu-mist)}
+.shopping>summary{font-size:17px;font-weight:700;color:var(--fvfu-ink);min-height:44px;padding:8px 0}
+.shopping p,.shopping li{font-size:14px}
+.shopping ul{margin:4px 0 12px 20px}
+.shopping-item{padding:14px 0;border-top:1px solid var(--fvfu-line);display:grid;gap:8px;min-width:0}
+.shopping-item h3{margin:0;font-size:18px;overflow-wrap:anywhere}
+.shopping-item label{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:14px}
+.shopping-item select{width:100%;min-width:0;max-width:100%;font:inherit;min-height:44px;border:1px solid var(--fvfu-line);border-radius:5px;background:white;color:var(--fvfu-ink);padding:6px}
+.shopping-item input[type=number]{width:80px;font:inherit;min-height:44px;padding:6px}
+.shopping-item input[type=checkbox]{width:20px;height:20px;accent-color:var(--fvfu-pine)}
+.shopping-controls{display:flex;flex-wrap:wrap;gap:8px}
+.shopping button,.save-variety{min-height:44px;border:1px solid var(--fvfu-pine);border-radius:6px;background:white;color:var(--fvfu-pine);font:inherit;font-weight:600;padding:6px 12px;cursor:pointer}
+.shopping button:focus-visible,.save-variety:focus-visible,.shopping select:focus-visible,.shopping input:focus-visible{outline:3px solid #24523b;outline-offset:2px}
+.shopping-source{color:var(--fvfu-muted)}
+.shopping [data-shopping-note]{margin-top:12px}
+.save-variety{margin:4px 0 8px}
+
 .byline{margin-top:36px;font-size:14px;color:var(--fvfu-muted);border-top:1px solid var(--fvfu-line);padding-top:16px}
 @media(max-width:640px){
   h1{font-size:28px}
@@ -120,6 +138,7 @@ details ul{margin:4px 0 0 16px;font-size:13.5px}
 </header>
 <nav class="site-nav">
   <a href="/michigan-gardening/">Gardening</a>
+  <a href="/seed-catalogs/">Seed catalogs</a>
   <a href="/heirloom-variety-matchmaker/">Variety matchmaker</a>
   <a href="/seed-starting-guide/">Seed starting</a>
   <a href="https://freighterviewfarms.com" target="_blank" rel="noopener">Freighter View Farms &#x2197;</a>
@@ -146,6 +165,14 @@ details ul{margin:4px 0 0 16px;font-size:13.5px}
       <label><input type="checkbox" data-finder-filter="counted"> Seed count stated</label>
     </fieldset>
     <p class="status" id="finder-status" aria-live="polite">Loading this week's prices&hellip;</p>
+    <details class="shopping" id="seed-shopping" hidden>
+      <summary>My Seed Shopping List <span data-shopping-count></span></summary>
+      <p>Save varieties, choose a retailer and exact pack size, and keep track of orders. Costs use the dated weekly feed, not live checkout prices.</p>
+      <div data-shopping-summary aria-live="polite"></div>
+      <div data-shopping-body></div>
+      <button type="button" data-shopping-clear>Clear saved list</button>
+      <p data-shopping-note role="status"></p>
+    </details>
     <div id="finder-popular"></div>
     <div id="finder-results" aria-live="polite"></div>
   </div>
@@ -186,6 +213,7 @@ details ul{margin:4px 0 0 16px;font-size:13.5px}
   <p class="byline">Built by <a href="/">Chris Izworski</a> at Freighter View Farms in Bay City, Michigan, who orders from Johnny's, Baker Creek and many others every winter and wanted one place to compare them.</p>
 </main>
 <style>.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}</style>
+<script src="/assets/seed-shopping.js" defer></script>
 <script src="/assets/seed-finder.js" defer></script>
 </body>
 </html>
