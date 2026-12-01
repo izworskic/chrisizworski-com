@@ -36,6 +36,7 @@ test('seed counts come from explicit labels and text only', () => {
   assert.equal(seedsFromLabel('Sampler Pack (Appx. 10 seeds)'), 10);
   assert.equal(seedsFromLabel('1/2 g about 150-250 seeds'), 150);
   assert.equal(seedsFromLabel('1,000 seeds SOLD OUT'), 1000);
+  assert.equal(seedsFromLabel('50 Organic Seeds'), 50);
   assert.equal(seedsFromLabel('Large Pack'), null);
   assert.equal(seedsFromLabel('1/4 oz'), null);
   assert.deepEqual(seedsFromText('', ['seed-count_25']), { seeds: 25, source: 'tag' });
@@ -126,6 +127,8 @@ test('WooCommerce and Johnny\'s pages become offers', () => {
   assert.equal(j.perSeed, 0.145);
   assert.equal(j.organic, true);
   assert.deepEqual(j.dtm, { min: 80, max: 80 });
+  const graph = html.replace('{"@type":"Product"', '{"@graph":[{"@type":"Product"').replace('InStock"}}', 'InStock"}}]}').replace('<script type="application/ld+json">', '<script type="application/ld+json" id="pdp">');
+  assert.equal(fromJohnnys(store('johnnys'), graph, 'https://www.johnnyseeds.com/x.html', 'tomato').price, 5.8, 'Product inside @graph with script attributes');
 });
 
 test('grouping puts the same variety from different stores together, cheapest per seed first', () => {

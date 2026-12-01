@@ -22,7 +22,7 @@ export function isForeignProject(projectId) {
 }
 
 export function isMonitorDataBranch(ref) {
-  return ref === 'pukaskwa-conditions-data' || ref === 'research/great-lakes-ice-data' || ref === 'seed-finder-data';
+  return ref === 'pukaskwa-conditions-data' || ref === 'research/great-lakes-ice-data' || ref === 'seed-catalogs-data' || ref === 'seed-finder-data';
 }
 
 export function shouldSkipBuild({ previous, current = 'HEAD', cwd = process.cwd() } = {}) {

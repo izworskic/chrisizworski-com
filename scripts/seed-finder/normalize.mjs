@@ -87,7 +87,7 @@ export function detectCrop(...texts) {
 // "Packet - 50 Seeds", "10 Seed Packet", "Sampler Pack (Appx. 10 seeds)", "1/2 g ≈ 150-250 seeds",
 // "1,000 seeds SOLD OUT". Ranges take the low end so a price per seed is never understated.
 export function seedsFromLabel(label) {
-  const m = clean(label).match(/([\d,]+)(?:\s*[-–]\s*[\d,]+)?\s*(?:seeds?|ct\b|count\b)/i);
+  const m = clean(label).match(/([\d,]+)(?:\s*[-–]\s*[\d,]+)?\s*(?:(?:organic|heirloom|pelleted|raw)\s+)?(?:seeds?|ct\b|count\b)/i);
   if (!m) return null;
   const n = num(m[1]);
   return n > 0 && n < 1e7 ? n : null;
@@ -184,7 +184,7 @@ export function fromShopify(store, p) {
   const type = clean(p.product_type);
   const gate = `${title} | ${type}`;
   if (NOT_SEED.test(gate) && !/\bseeds?\b/i.test(type)) return null;
-  if (/\b(books?|kits?|bundles?|collections?|variety packs?|transplants?|live plants?|bulbs?|tubers?|recipes?|cookbook|guide)\b/i.test(gate)) return null;
+  if (/\b(books?|kits?|bundles?|collections?|variety packs?|transplants?|live plants?|bulbs?|tubers?|recipes?|cookbook|guide|how to|secrets?|gardening|assortment|companion planting)\b/i.test(gate)) return null;
   if (/\b(hardcover|paperback|isbn)\b/i.test(clean(p.body_html).slice(0, 400))) return null;
   const crop = detectCrop(title, type, tags.join(' '));
   if (!crop) return null;
@@ -194,11 +194,13 @@ export function fromShopify(store, p) {
   const fallback = seedsFromText(body, tags);
   const variants = (p.variants || []).filter((v) => !NOT_SEED_VARIANT.test(`${v.title} ${v.option1 || ''}`));
   const sizes = variants.map((v) => {
-    const label = clean(v.title === 'Default Title' ? 'Packet' : v.title.replace(/^SEED\s*\/\s*/i, ''));
+    const label = clean(v.title === 'Default Title' ? 'Packet' : v.title.replace(/^SEED\s*\/\s*/i, '').replace(/^ORGANIC SEED\s*\/\s*/i, 'Organic, '));
     let seeds = seedsFromLabel(label);
     if (!seeds && (variants.length === 1 || /^packet\b|^pkt\b|default/i.test(label))) seeds = fallback?.seeds ?? null;
     return { label: label.replace(/\s*SOLD OUT\s*/i, '').trim() || 'Packet', price: Number(v.price), seeds, available: v.available !== false && !/sold out/i.test(v.title) };
   });
+  const flagSet = flags(title, tags, body, store);
+  if (sizes.length && sizes.every((z) => /^Organic,/.test(z.label))) flagSet.organic = true;
   return finishOffer({
     store: store.id,
     crop,
@@ -208,7 +210,7 @@ export function fromShopify(store, p) {
     brand: store.resells && p.vendor ? clean(p.vendor).replace(/\b(\w)(\w*)/g, (m, a, b) => a + b.toLowerCase()) : null,
     url: `${store.base}/products/${p.handle}`,
     dtm: daysToMaturity(title, tags.filter((t) => /day/i.test(t)), clean(body).slice(0, 600)),
-    ...flags(title, tags, body, store),
+    ...flagSet,
     sizes,
   });
 }
@@ -242,10 +244,16 @@ export function fromWoo(store, p) {
 // Johnny's product pages (Salesforce Commerce Cloud). The Product JSON-LD carries the variety
 // name and the default packet price; the spec list carries "Packet: N seeds".
 export function fromJohnnys(store, html, url, cropHint) {
-  const ld = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)]
-    .map((m) => { try { return JSON.parse(m[1]); } catch { return null; } })
-    .flatMap((x) => (Array.isArray(x) ? x : [x]))
-    .find((x) => x && x['@type'] === 'Product');
+  const nodes = [...html.matchAll(/<script[^>]*type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi)]
+    .map((m) => { try { return JSON.parse(m[1].trim()); } catch { return null; } })
+    .flatMap((x) => (Array.isArray(x) ? x : x && x['@graph'] ? x['@graph'] : [x]));
+  let ld = nodes.find((x) => x && (x['@type'] === 'Product' || (Array.isArray(x['@type']) && x['@type'].includes('Product'))));
+  if (!ld) {
+    // Fallback: Open Graph title and the first displayed sale price.
+    const og = (html.match(/<meta[^>]+property=["']og:title["'][^>]+content=["']([^"']+)/i) || [])[1];
+    const price = (html.match(/class="value"\s+content="(\d+\.\d{2})"/) || [])[1];
+    if (og && price) ld = { name: clean(og).split('|')[0], offers: { price, url } };
+  }
   if (!ld) return null;
   const pageTitle = clean((html.match(/<title>([^<]*)<\/title>/) || [])[1] || '');
   const title = clean(pageTitle.split('|')[0]) || clean(ld.name);

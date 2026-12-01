@@ -50,7 +50,7 @@ async function readShopify(store, log) {
       if (o.seeds || !PAGE_ENRICH_CROPS.has(o.crop) || fetched >= 700) continue;
       fetched += 1;
       const r = await get(o.url);
-      const m = r.body?.match(store.pageSeedCount);
+      const m = r.body?.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').match(store.pageSeedCount);
       if (m) {
         const n = Number(m[1].replace(/,/g, ''));
         o.sizes[0].seeds = n; o.seeds = n;
@@ -83,9 +83,17 @@ async function readJohnnys(store, log) {
     const links = [...new Set([...r.body.matchAll(/href="((?:https:\/\/www\.johnnyseeds\.com)?\/vegetables\/[^"#?]+?-\d+[A-Z]*(?:\.\d+)?\.html)"/g)]
       .map((m) => (m[1].startsWith('http') ? m[1] : store.base + m[1])))];
     log.push(`johnnys ${crop}: ${links.length} product pages`);
+    let first = true;
     for (const url of links.slice(0, 300)) {
       const p = await get(url);
-      if (p.body) { const o = fromJohnnys(store, p.body, url, crop); if (o) offers.push(o); }
+      if (p.body) {
+        const o = fromJohnnys(store, p.body, url, crop);
+        if (o) offers.push(o);
+        else if (first) {
+          first = false;
+          log.push(`johnnys parse miss ${url}: title=${(p.body.match(/<title>([^<]*)/) || [])[1]} ldTags=${(p.body.match(/ld\+json/g) || []).length} prices=${(p.body.match(/class="value" content="[\d.]+"/g) || []).slice(0, 3)}`);
+        }
+      }
       await sleep(500);
     }
   }
