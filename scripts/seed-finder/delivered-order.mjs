@@ -4,6 +4,7 @@ const cents = n => Number.isSafeInteger(n) && n >= 0 && n <= 100000000000;
 const dayMs = 86400000;
 export function quoteShipping(store, subtotal, offers, context) {
   if (!cents(subtotal) || !offers.length) return {known:false, reason:'invalid basket'};
+  if (offers.some(o=>o.destinationEligible!==true)) return {known:false,reason:'destination eligibility not verified'};
   const assumed = context.assumptions && Object.hasOwn(context.assumptions,store) ? context.assumptions[store] : undefined;
   if (cents(assumed)) return {known:true,cents:assumed,basis:'visitor assumption'};
   const p = context.policies?.find(x=>x.store===store);
@@ -113,7 +114,7 @@ export function optimizeDeliveredOrder(lines,context={},options={}){
   return {complete:true,missing:[],plans:[
     {kind:'lowest-merchandise',plan:merchandise,proof:'exact eligible merchandise minimum'},
     {kind:'lowest-estimated-delivered',plan:delivered,proof},
-    {kind:'best-single-retailer',plan:single??singleMerch,proof:single?proof:'merchandise-only fallback; delivered cost unknown'},
+    {kind:'best-single-retailer',plan:single??singleMerch,proof:single?proof:singleMerch?'merchandise-only fallback; delivered cost unknown':'no complete eligible single-retailer basket'},
     {kind:'best-multi-retailer',plan:multi,proof}
   ],search:{nodes,exhaustive,evaluated,unpricedEvaluations:unknown},note:'Estimated shipping only. Tax, discounts, promotions and checkout restrictions excluded. Confirm exact variety and pack before applying. No automatic substitutions.'};
 }
