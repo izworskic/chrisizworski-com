@@ -150,6 +150,11 @@
   var shoppingPanel = document.getElementById('seed-shopping');
   var shopping = shoppingPanel && window.SeedShopping ? window.SeedShopping.mount({
     panel: shoppingPanel, stores: stores, loadCrop: loadCrop,
+    onChange: function (items) {
+      Array.prototype.forEach.call(results.querySelectorAll('[data-save-crop][data-save-name]'), function (b) {
+        b.textContent = items.some(function (s) { return s.crop === b.getAttribute('data-save-crop') && s.name === b.getAttribute('data-save-name'); }) ? 'Saved to list' : 'Save variety';
+      });
+    },
     compare: function (name) { run(name, true); input.focus(); }
   }) : null;
   if (shopping) results.addEventListener('click', function (e) {
