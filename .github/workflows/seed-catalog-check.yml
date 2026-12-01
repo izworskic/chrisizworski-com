@@ -8,6 +8,9 @@ on:
     - cron: '23 11 * * 1'
   workflow_dispatch:
   push:
+    # Only main publishes. A feature branch that edits the roster or checker must not
+    # overwrite the report the live page reads.
+    branches: [main]
     paths:
       - '.github/workflows/seed-catalog-check.yml'
       - 'data/seed-catalogs/**'
@@ -36,6 +39,7 @@ jobs:
       - name: Check every request page
         run: node scripts/seed-catalogs/check-catalogs.mjs --output "$RUNNER_TEMP/seed-catalogs-status.json"
       - name: Publish to the isolated data branch (not main)
+        if: github.ref == 'refs/heads/main'
         uses: actions/github-script@v7
         with:
           script: |

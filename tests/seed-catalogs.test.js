@@ -98,3 +98,14 @@ test('the weekly check writes to the isolated data branch, never main', () => {
   const js = fs.readFileSync(path.join(root, 'public/assets/seed-catalogs.js'), 'utf8');
   assert.match(js, /\/seed-catalogs-data\/seed-catalogs\/status\.json/);
 });
+
+test('review guards (#2091): blocked pages stay unverified, and only main publishes', () => {
+  const js = fs.readFileSync(path.join(root, 'public/assets/seed-catalogs.js'), 'utf8');
+  const page = fs.readFileSync(path.join(root, 'public/seed-catalogs/index.html'), 'utf8');
+  // A 401, 403 or 429 proves nothing about whether the link works for a person.
+  assert.doesNotMatch(js + page, /works in a browser|still works for a person/i);
+  assert.match(js, /could not be verified/);
+  const wf = fs.readFileSync(path.join(root, '.github/workflows/seed-catalog-check.yml'), 'utf8');
+  assert.match(wf, /push:\n(?:\s*#.*\n)*\s*branches: \[main\]/, 'branch pushes do not run the publishing check');
+  assert.match(wf, /if: github\.ref == 'refs\/heads\/main'\n\s*uses: actions\/github-script/, 'manual runs on other refs validate only');
+});

@@ -44,7 +44,7 @@
     switch (result.state) {
       case 'season': return 'Checked ' + when + ': ' + page + ' loads and mentions ' + season + '.';
       case 'reachable': return 'Checked ' + when + ': ' + page + ' loads, but ' + season + ' was not found in its text.';
-      case 'blocked': return 'Checked ' + when + ': this site blocks automated checks. The link works in a browser.';
+      case 'blocked': return 'Checked ' + when + ': the site turned away the automated check, so it could not be verified. Try the link yourself.';
       default: return 'Checked ' + when + ': ' + page + ' did not load. Try again later or search the company name.';
     }
   }
