@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Michigan Snow Totals Today: Live Map | Chris Izworski</title>
-<meta name="description" content="Michigan snow totals today from official NWS reports: find your town on a live map, 24-hour to 7-day totals, and season snowfall against normal.">
+<meta name="description" content="Michigan snow totals today from NWS reports. Has Michigan had snow yet? See first measurable snowfall, a live map, town reports and season totals.">
 <link rel="canonical" href="https://chrisizworski.com/michigan-snow-totals/">
 <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1">
 <meta name="theme-color" content="#16324a">
@@ -43,7 +43,7 @@
       "name": "Michigan Snow Totals Today: Live Map",
       "description": "Official National Weather Service snowfall reports for Michigan on a live map: search any town for its own report or the nearest ones, filter by region, and compare season snowfall at 52 NWS climate stations with the 1991-2020 normal.",
       "datePublished": "2026-09-26",
-      "dateModified": "2026-11-30",
+      "dateModified": "2026-12-02",
       "inLanguage": "en-US",
       "author": { "@id": "https://chrisizworski.com/#person" },
       "publisher": { "@id": "https://chrisizworski.com/#person" },
@@ -121,6 +121,9 @@
       <p class="answer-eyebrow">Largest reported snowfall and report status</p>
     <p id="snowSummary" class="summary" aria-live="polite">Loading the latest NWS snow reports for Michigan. Without JavaScript, read the reports directly from the <a href="https://mesonet.agron.iastate.edu/lsr/">Local Storm Report archive</a> or your <a href="https://www.weather.gov/">NWS office</a>.</p>
     <p id="snowStamp" class="stamp">Sources: NWS Local Storm Reports through the Iowa Environmental Mesonet archive, and active NWS alerts from api.weather.gov. Times are Eastern.</p>
+    <p class="answer-eyebrow">Has it snowed in Michigan yet this season?</p>
+    <p id="seasonFirstAnswer" class="summary" aria-live="polite">Check the current-season station records for measurable snowfall since July 1. Current evidence has not loaded; missing reports are not proof of no snow.</p>
+    <p class="stamp"><a href="#season">Season station totals and first-snow dates</a> · NWS climate station records via ACIS, not a forecast or a snow-depth reading.</p>
       </div>
       <div class="snow-answer-search">
     <form id="townForm" class="town" role="search" aria-label="Find your town">
@@ -410,6 +413,6 @@
 
 <script src="/assets/leaflet-1.9.4.js" defer></script>
 <script src="/assets/snow-totals-core.js?v=20261130-mytowns1" defer></script>
-<script src="/assets/michigan-snow-totals.js?v=20261130-mytowns1" defer></script>
+<script src="/assets/michigan-snow-totals.js?v=20261202-season-answer1" defer></script>
 </body>
 </html>
