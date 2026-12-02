@@ -26,7 +26,19 @@ for(const [crop,events] of byCrop){
  if(!/^[a-z0-9-]+$/.test(crop))throw Error('Unsafe crop identity');
  fs.writeFileSync(path.join(target,'changes',crop+'.json'),JSON.stringify({schema:1,from:delta.from,to:delta.to,events}));
 }
-const summary={schema:1,from:delta.from,to:delta.to,events:delta.events.length,alerts:delta.alerts,quarantinedStores:delta.quarantinedStores,changedCrops:[...byCrop.keys()].sort(),source:'weekly harvest; not checkout or promotion verification'};
+const priorSummaryPath=path.join(previousDir,'price-history','summary.json');
+const priorSummary=fs.existsSync(priorSummaryPath)?read(previousDir,'price-history/summary.json'):{};
+if(priorSummary.to&&priorSummary.to!==previous.observedAt)throw Error('Previous quality summary does not match snapshot');
+const heldStores=new Set(priorSummary.heldStores||[]),heldPackets=new Set(priorSummary.heldPackets||[]);
+for(const a of delta.alerts){
+ if(a.type==='coverage-drop'||a.type==='invalid-observation')heldStores.add(a.store);
+ if(a.id)heldPackets.add(a.id);
+}
+for(const e of delta.events)if(e.type==='identity-review')heldPackets.add(e.id);
+for(const o of current.offers)if(o.priceCents===0)heldPackets.add(o.id);
+// Persistent quality holds are deliberately not cleared by another matching read.
+// A later reviewed release must add an explicit, auditable clearance mechanism.
+const summary={schema:1,from:delta.from,to:delta.to,events:delta.events.length,alerts:delta.alerts,quarantinedStores:delta.quarantinedStores,heldStores:[...heldStores].sort(),heldPackets:[...heldPackets].sort(),changedCrops:[...byCrop.keys()].sort(),source:'weekly harvest; not checkout or promotion verification'};
 fs.writeFileSync(path.join(target,'summary.json'),JSON.stringify(summary,null,2)+'\n');
 console.log(JSON.stringify({history:history.length,events:summary.events,alerts:summary.alerts.length,quarantinedStores:summary.quarantinedStores}));
 
