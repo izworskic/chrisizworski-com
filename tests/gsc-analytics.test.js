@@ -78,7 +78,9 @@ test('preliminary GSC includes today, labels missing days and keeps source cutof
       : { rows: [{ keys:['2026-12-01','https://x.test/'], ...metric }] } };
   };
   const report = await collectPreliminaryGsc({ accessToken:'mock', now:new Date('2026-12-02T16:00:00Z'), fetchImpl });
-  assert.ok(requests.every(r => r.dataState === 'all' && r.endDate === '2026-12-02'));
+  assert.ok(requests.every(r => r.dataState === 'all'));
+  assert.equal(requests.length,8);
+  assert.ok(requests.some(r => r.dimensions.length===2 && r.startDate === '2026-12-02' && r.endDate === '2026-12-02'));
   assert.equal(report.days[0].metrics, null);
   assert.deepEqual(report.days.slice(-3).map(d => d.status), ['final','preliminary','partial-current-day']);
   assert.equal(report.pageRows[0].status,'preliminary');
@@ -95,4 +97,25 @@ test('preliminary GSC handles missing metadata and page failure without invented
   assert.equal(report.days[5].metrics.clicks,0);
   assert.equal(report.days[6].status,'unavailable');
   assert.equal(report.pageRows,null);
+});
+
+test('per-day quotas retain the newest days even when older page results exceed the cap', async () => {
+  const { collectPreliminaryGsc } = await load('preliminary');
+  const requests = [];
+  const dates = ['2026-11-26','2026-11-27','2026-11-28','2026-11-29','2026-11-30','2026-12-01','2026-12-02'];
+  const metric = { clicks:1, impressions:10, ctr:.1, position:5 };
+  const fetchImpl = async (_url,opts) => {
+    const b=JSON.parse(opts.body); requests.push(b);
+    if (b.dimensions.length === 1) return {ok:true,json:async()=>({metadata:{first_incomplete_date:'2026-12-01'},rows:dates.map(d=>({keys:[d],...metric}))})};
+    if (b.startDate==='2026-11-27') return {ok:false,status:503};
+    return {ok:true,json:async()=>({rows:Array.from({length:200},(_,i)=>({keys:[b.startDate,'https://x.test/'+i],...metric}))})};
+  };
+  const r=await collectPreliminaryGsc({accessToken:'mock',now:new Date('2026-12-02T16:00:00Z'),fetchImpl});
+  assert.equal(requests.length,8);
+  assert.ok(requests.filter(b=>b.dimensions.length===2).every(b=>b.startDate===b.endDate && b.rowLimit===140));
+  assert.equal(r.pageRows.length,840);
+  assert.equal(r.pageRows.filter(row=>row.date==='2026-12-02').length,140);
+  assert.equal(r.pageRows.filter(row=>row.date==='2026-12-01').length,140);
+  assert.equal(r.pageCoverage,'partial-days-top-rows-not-exhaustive');
+  assert.equal(r.pageDays[1].status,'unavailable');
 });
