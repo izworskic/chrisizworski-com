@@ -4,10 +4,10 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const vercel=JSON.parse(fs.readFileSync('vercel.json','utf8'));
 const routes=vercel.rewrites||[];
-const states=['midwest','michigan','wisconsin','minnesota','illinois','indiana','ohio'];
+const states=['midwest','michigan','wisconsin','minnesota','illinois','indiana','ohio','utah'];
 const remote='https://national-outdoor-tools-hub.vercel.app/national-tools/dark-sky/:slug/index.html';
 
-test('Seven Midwest and state hubs resolve both canonical and bare forms to built index.html',()=>{
+test('Eight regional and state hubs resolve both canonical and bare forms to built index.html',()=>{
  for(const slash of ['','/']){
   const expected='/national-tools/dark-sky/:slug('+states.join('|')+')'+slash;
   const matches=routes.filter(x=>x.source===expected);
