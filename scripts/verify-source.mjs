@@ -43,6 +43,8 @@ const intentionalRetirements = new Set([
 ]);
 
 const intentionalChanges = new Set([
+  // Dec 1 2026: seasonal holiday default and evergreen snippet (G-003).
+  "/holiday-travel/",
   // Dec 1 2026: local aurora source validity and access guidance, six existing routes.
   "/northern-lights-michigan/marquette/",
   "/northern-lights-michigan/munising/",

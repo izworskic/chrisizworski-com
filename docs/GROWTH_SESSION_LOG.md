@@ -2582,3 +2582,7 @@ This is an operational journal, not a record of proven ranking lift unless measu
 ## 2026-12-02: Michigan Snow Totals observed season answer (G-004)
 - Private finalized search evidence indicates first-snow intent and weak conversion. Preserve existing title, saved towns, map and requests. Bring dated measurable snowfall proof above the map; missing observations never prove no snow. Update only Snow Totals description and source date; ski hills remains follow-on. Commercial outcome NOT MEASURED.
 - PR #2103 claimed; seven targeted synthetic decision fixtures passed in authoring isolate. Full Node/browser CI, independent review and production acceptance pending. Review after merge plus 28 days.
+
+## 2026-12-01: Holiday travel seasonal default (G-003)
+- Correct the bare URL to select Christmas after Thanksgiving Monday through year-end; preserve shared holiday and year selections. Evergreen description reflects the existing historical flight records for both holidays. No new provider, route, dependency, ads, or risk-calculation change. Commercial outcome NOT MEASURED.
+- PR #2096 claimed. Full CI, independent review, browser acceptance and production replay pending.
