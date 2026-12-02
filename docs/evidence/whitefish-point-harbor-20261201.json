@@ -1,0 +1,2199 @@
+{
+  "status": "RESEARCH_ONLY",
+  "retrieved": "2026-12-01",
+  "request": "https://services3.arcgis.com/Jdnp1TjADvSDxMAX/arcgis/rest/services/PRDBASPublicView/FeatureServer/0/query?where=OBJECTID%3D260&outFields=*&outSR=4326&returnGeometry=true&f=pjson",
+  "response": {
+    "objectIdFieldName": "OBJECTID",
+    "uniqueIdField": {
+      "name": "OBJECTID",
+      "isSystemMaintained": true
+    },
+    "globalIdFieldName": "globalid",
+    "geometryType": "esriGeometryPoint",
+    "spatialReference": {
+      "wkid": 4326,
+      "latestWkid": 4326
+    },
+    "fields": [
+      {
+        "name": "OBJECTID",
+        "type": "esriFieldTypeOID",
+        "alias": "OBJECTID",
+        "sqlType": "sqlTypeOther",
+        "domain": null,
+        "defaultValue": null
+      },
+      {
+        "name": "fanumber",
+        "type": "esriFieldTypeString",
+        "alias": "SIGMA Fixed Asset Number",
+        "sqlType": "sqlTypeOther",
+        "length": 255,
+        "domain": null,
+        "defaultValue": null
+      },
+      {
+        "name": "legacyid",
+        "type": "esriFieldTypeString",
+        "alias": "Facility ID",
+        "sqlType": "sqlTypeOther",
+        "length": 50,
+        "domain": null,
+        "defaultValue": null
+      },
+      {
+        "name": "facilityid",
+        "type": "esriFieldTypeString",
+        "alias": "Facility ID Number",
+        "sqlType": "sqlTypeOther",
+        "length": 50,
+        "domain": null,
+        "defaultValue": null
+      },
+      {
+        "name": "name",
+        "type": "esriFieldTypeString",
+        "alias": "Facility Name",
+        "sqlType": "sqlTypeOther",
+        "length": 255,
+        "domain": null,
+        "defaultValue": null
+      },
+      {
+        "name": "labelname",
+        "type": "esriFieldTypeString",
+        "alias": "LabelName",
+        "sqlType": "sqlTypeOther",
+        "length": 50,
+        "domain": null,
+        "defaultValue": null
+      },
+      {
+        "name": "waterbody",
+        "type": "esriFieldTypeString",
+        "alias": "Waterbody Name",
+        "sqlType": "sqlTypeOther",
+        "length": 255,
+        "domain": null,
+        "defaultValue": null
+      },
+      {
+        "name": "waterbodytype",
+        "type": "esriFieldTypeString",
+        "alias": "Waterbody Type",
+        "sqlType": "sqlTypeOther",
+        "length": 50,
+        "domain": {
+          "type": "codedValue",
+          "name": "WaterbodyType",
+          "mergePolicy": "esriMPTDefaultValue",
+          "splitPolicy": "esriSPTDefaultValue",
+          "codedValues": [
+            {
+              "name": "Inland Lake",
+              "code": "Inland Lake"
+            },
+            {
+              "name": "River/Stream",
+              "code": "River/Stream"
+            },
+            {
+              "name": "Great Lake/Lake Saint Clair",
+              "code": "Great Lake"
+            }
+          ]
+        },
+        "defaultValue": null
+      },
+      {
+        "name": "bas_type",
+        "type": "esriFieldTypeString",
+        "alias": "Type",
+        "sqlType": "sqlTypeOther",
+        "length": 50,
+        "domain": {
+          "type": "codedValue",
+          "name": "BAS_Type",
+          "mergePolicy": "esriMPTDefaultValue",
+          "splitPolicy": "esriSPTDefaultValue",
+          "codedValues": [
+            {
+              "name": "Road Ending",
+              "code": "Road Ending"
+            },
+            {
+              "name": "Boating Access Site",
+              "code": "Boating Access Site"
+            }
+          ]
+        },
+        "defaultValue": null
+      },
+      {
+        "name": "prd_district",
+        "type": "esriFieldTypeString",
+        "alias": "PRD Geographic District",
+        "sqlType": "sqlTypeOther",
+        "length": 50,
+        "domain": {
+          "type": "codedValue",
+          "name": "BAS_District",
+          "mergePolicy": "esriMPTDefaultValue",
+          "splitPolicy": "esriSPTDefaultValue",
+          "codedValues": [
+            {
+              "name": "Cadillac",
+              "code": "Cadillac"
+            },
+            {
+              "name": "Eastern UP",
+              "code": "Eastern UP"
+            },
+            {
+              "name": "Gaylord",
+              "code": "Gaylord"
+            },
+            {
+              "name": "Metro",
+              "code": "Metro"
+            },
+            {
+              "name": "Plainwell",
+              "code": "Plainwell"
+            },
+            {
+              "name": "Roscommon",
+              "code": "Roscommon"
+            },
+            {
+              "name": "Rose Lake",
+              "code": "Rose Lake"
+            },
+            {
+              "name": "Urban",
+              "code": "Urban"
+            },
+            {
+              "name": "Western UP",
+              "code": "Western UP"
+            }
+          ]
+        },
+        "defaultValue": null
+      },
+      {
+        "name": "descrip",
+        "type": "esriFieldTypeString",
+        "alias": "Description",
+        "sqlType": "sqlTypeOther",
+        "length": 255,
+        "domain": null,
+        "defaultValue": null
+      },
+      {
+        "name": "installdate",
+        "type": "esriFieldTypeDate",
+        "alias": "Install Date",
+        "sqlType": "sqlTypeOther",
+        "length": 8,
+        "domain": null,
+        "defaultValue": null
+      },
+      {
+        "name": "installcost",
+        "type": "esriFieldTypeDouble",
+        "alias": "Install Cost",
+        "sqlType": "sqlTypeOther",
+        "domain": null,
+        "defaultValue": null
+      },
+      {
+        "name": "condition",
+        "type": "esriFieldTypeString",
+        "alias": "Condition",
+        "sqlType": "sqlTypeOther",
+        "length": 50,
+        "domain": null,
+        "defaultValue": null
+      },
+      {
+        "name": "renovdate",
+        "type": "esriFieldTypeDate",
+        "alias": "Renovation Date",
+        "sqlType": "sqlTypeOther",
+        "length": 8,
+        "domain": null,
+        "defaultValue": null
+      },
+      {
+        "name": "outofservdate",
+        "type": "esriFieldTypeDate",
+        "alias": "Out of Service Date",
+        "sqlType": "sqlTypeOther",
+        "length": 8,
+        "domain": null,
+        "defaultValue": null
+      },
+      {
+        "name": "recpassport",
+        "type": "esriFieldTypeString",
+        "alias": "Facility Fee",
+        "sqlType": "sqlTypeOther",
+        "length": 10,
+        "domain": {
+          "type": "codedValue",
+          "name": "MasterList__RECPASSPORT",
+          "mergePolicy": "esriMPTDefaultValue",
+          "splitPolicy": "esriSPTDefaultValue",
+          "codedValues": [
+            {
+              "name": "Yes",
+              "code": "Yes"
+            },
+            {
+              "name": "No",
+              "code": "No"
+            }
+          ]
+        },
+        "defaultValue": null
+      },
+      {
+        "name": "invspsign",
+        "type": "esriFieldTypeString",
+        "alias": "Aquatic Invasive Species Signage",
+        "sqlType": "sqlTypeOther",
+        "length": 10,
+        "domain": {
+          "type": "codedValue",
+          "name": "YesNo_signs",
+          "mergePolicy": "esriMPTDefaultValue",
+          "splitPolicy": "esriSPTDefaultValue",
+          "codedValues": [
+            {
+              "name": "Yes, latest DNR sign version (teal with laws outlined in red)",
+              "code": "Yes_latest"
+            },
+            {
+              "name": "Yes, older DNR sign version",
+              "code": "Yes_older"
+            },
+            {
+              "name": "Yes, other sign version (federal, state, or local government, association, group, etc.)",
+              "code": "Yes_other"
+            },
+            {
+              "name": "No",
+              "code": "No"
+            }
+          ]
+        },
+        "defaultValue": null
+      },
+      {
+        "name": "invspstencil",
+        "type": "esriFieldTypeString",
+        "alias": "Aquatic Invasive Species Stencil",
+        "sqlType": "sqlTypeOther",
+        "length": 10,
+        "domain": {
+          "type": "codedValue",
+          "name": "YesNo_1",
+          "mergePolicy": "esriMPTDefaultValue",
+          "splitPolicy": "esriSPTDefaultValue",
+          "codedValues": [
+            {
+              "name": "Yes",
+              "code": "Yes"
+            },
+            {
+              "name": "No",
+              "code": "No"
+            }
+          ]
+        },
+        "defaultValue": null
+      },
+      {
+        "name": "rampcode",
+        "type": "esriFieldTypeSmallInteger",
+        "alias": "Legacy Ramp Code",
+        "sqlType": "sqlTypeOther",
+        "domain": {
+          "type": "codedValue",
+          "name": "RampCode",
+          "mergePolicy": "esriMPTDefaultValue",
+          "splitPolicy": "esriSPTDefaultValue",
+          "codedValues": [
+            {
+              "name": "Ramp Code 1: A hard-surface ramp with sufficient water depth and lake or impoundment size to accommodate all trailerable watercraft (minimum of 2.5 – 3 feet deep at a distance of 20 feet from shore). The site is signed.",
+              "code": 1
+            },
+            {
+              "name": "Ramp Code 2: A hard-surfaced ramp, in areas of limited water depth or limited size of water body, where launching and retrieving of largest boats may be difficult and not recommended. The site is signed.",
+              "code": 2
+            },
+            {
+              "name": "Ramp Code 3: A gravel-surfaced ramp, suitable for medium-sized and smaller boats only. The site is signed.",
+              "code": 3
+            },
+            {
+              "name": "Ramp Code 4: A carry-down launching area. Site does not have an improved ramp and is suitable for car-top boats and canoes only. It has parking available within 150 feet of the launching area.  The site is signed.",
+              "code": 4
+            },
+            {
+              "name": "Ramp Code 5: Shore-fishing access.  The site is rarely used for canoes or small boats.  It has parking available.  The site may or may not be signed.",
+              "code": 5
+            },
+            {
+              "name": "Ramp Code 6: An undeveloped site.  The site may or may not be signed.  The site may be signed with no development.",
+              "code": 6
+            },
+            {
+              "name": "Ramp Code 7: A canoe rest area, which may or may not even be accessible by land.",
+              "code": 7
+            },
+            {
+              "name": "Ramp Code 8: No longer a site and no longer under DNR ownership",
+              "code": 8
+            }
+          ]
+        },
+        "defaultValue": null
+      },
+      {
+        "name": "rampdflttype",
+        "type": "esriFieldTypeString",
+        "alias": "Ramp Deflector Type",
+        "sqlType": "sqlTypeOther",
+        "length": 50,
+        "domain": null,
+        "defaultValue": null
+      },
+      {
+        "name": "ramplngth",
+        "type": "esriFieldTypeDouble",
+        "alias": "Ramp Length",
+        "sqlType": "sqlTypeOther",
+        "domain": null,
+        "defaultValue": null
+      },
+      {
+        "name": "rampwidth",
+        "type": "esriFieldTypeDouble",
+        "alias": "Ramp Width",
+        "sqlType": "sqlTypeOther",
+        "domain": null,
+        "defaultValue": null
+      },
+      {
+        "name": "plnkdim",
+        "type": "esriFieldTypeDouble",
+        "alias": "Plank Dimensions",
+        "sqlType": "sqlTypeOther",
+        "domain": null,
+        "defaultValue": null
+      },
+      {
+        "name": "lstinspdate",
+        "type": "esriFieldTypeDate",
+        "alias": "Last Inpsection Date",
+        "sqlType": "sqlTypeOther",
+        "length": 8,
+        "domain": null,
+        "defaultValue": null
+      },
+      {
+        "name": "lcstatus",
+        "type": "esriFieldTypeSmallInteger",
+        "alias": "Life Cycle Status",
+        "sqlType": "sqlTypeOther",
+        "domain": {
+          "type": "codedValue",
+          "name": "LifeCycleStatus",
+          "mergePolicy": "esriMPTDefaultValue",
+          "splitPolicy": "esriSPTDefaultValue",
+          "codedValues": [
+            {
+              "name": "Proposed",
+              "code": 1
+            },
+            {
+              "name": "Propose-Approved",
+              "code": 2
+            },
+            {
+              "name": "Under Construction",
+              "code": 3
+            },
+            {
+              "name": "In Service",
+              "code": 4
+            },
+            {
+              "name": "In Service-To Be Retired",
+              "code": 5
+            },
+            {
+              "name": "Abandoned",
+              "code": 6
+            },
+            {
+              "name": "Disposed",
+              "code": 7
+            },
+            {
+              "name": "Demolished",
+              "code": 8
+            },
+            {
+              "name": "Open",
+              "code": 9
+            },
+            {
+              "name": "Closed",
+              "code": 10
+            },
+            {
+              "name": "Temporarily Closed",
+              "code": 11
+            }
+          ]
+        },
+        "defaultValue": null
+      },
+      {
+        "name": "ownedby",
+        "type": "esriFieldTypeString",
+        "alias": "Owned By",
+        "sqlType": "sqlTypeOther",
+        "length": 50,
+        "domain": {
+          "type": "codedValue",
+          "name": "AssetOwnerDNR",
+          "mergePolicy": "esriMPTDefaultValue",
+          "splitPolicy": "esriSPTDefaultValue",
+          "codedValues": [
+            {
+              "name": "DNR-FISH",
+              "code": "DNR-FISH"
+            },
+            {
+              "name": "DNR-FOD",
+              "code": "DNR-FOD"
+            },
+            {
+              "name": "DNR-FRD",
+              "code": "DNR-FRD"
+            },
+            {
+              "name": "DNR-LED",
+              "code": "DNR-LED"
+            },
+            {
+              "name": "DNR-MHC",
+              "code": "DNR-MHC"
+            },
+            {
+              "name": "DNR-MOD",
+              "code": "DNR-MOD"
+            },
+            {
+              "name": "DNR-OMM",
+              "code": "DNR-OMM"
+            },
+            {
+              "name": "DNR-PRD",
+              "code": "DNR-PRD"
+            },
+            {
+              "name": "DNR-WLD",
+              "code": "DNR-WLD"
+            },
+            {
+              "name": "Other State Agency",
+              "code": "Other State Agency"
+            },
+            {
+              "name": "Municipal",
+              "code": "Municipal"
+            },
+            {
+              "name": "County",
+              "code": "County"
+            },
+            {
+              "name": "Regional",
+              "code": "Regional"
+            },
+            {
+              "name": "Federal",
+              "code": "Federal"
+            },
+            {
+              "name": "International",
+              "code": "International"
+            },
+            {
+              "name": "Tribal",
+              "code": "Tribal"
+            },
+            {
+              "name": "Private",
+              "code": "Private"
+            },
+            {
+              "name": "Non Profit",
+              "code": "Non Profit"
+            },
+            {
+              "name": "School",
+              "code": "School"
+            },
+            {
+              "name": "Other",
+              "code": "Other"
+            },
+            {
+              "name": "Unknown",
+              "code": "Unknown"
+            }
+          ]
+        },
+        "defaultValue": null
+      },
+      {
+        "name": "notes_ownership",
+        "type": "esriFieldTypeString",
+        "alias": "Ownership Notes",
+        "sqlType": "sqlTypeOther",
+        "length": 255,
+        "domain": null,
+        "defaultValue": null
+      },
+      {
+        "name": "adminby",
+        "type": "esriFieldTypeString",
+        "alias": "Administration Notes",
+        "sqlType": "sqlTypeOther",
+        "length": 50,
+        "domain": null,
+        "defaultValue": null
+      },
+      {
+        "name": "dnradmin",
+        "type": "esriFieldTypeString",
+        "alias": "Administered By",
+        "sqlType": "sqlTypeOther",
+        "length": 255,
+        "domain": null,
+        "defaultValue": null
+      },
+      {
+        "name": "maintby",
+        "type": "esriFieldTypeString",
+        "alias": "Maintained By",
+        "sqlType": "sqlTypeOther",
+        "length": 50,
+        "domain": null,
+        "defaultValue": null
+      },
+      {
+        "name": "comments",
+        "type": "esriFieldTypeString",
+        "alias": "Comments",
+        "sqlType": "sqlTypeOther",
+        "length": 500,
+        "domain": null,
+        "defaultValue": null
+      },
+      {
+        "name": "collecttype",
+        "type": "esriFieldTypeSmallInteger",
+        "alias": "Location Collection Type (Accuracy)",
+        "sqlType": "sqlTypeOther",
+        "domain": {
+          "type": "codedValue",
+          "name": "CollectionType",
+          "mergePolicy": "esriMPTDefaultValue",
+          "splitPolicy": "esriSPTDefaultValue",
+          "codedValues": [
+            {
+              "name": "Aerial Imagery (approximate)",
+              "code": 5
+            },
+            {
+              "name": "Field Observed (approximate)",
+              "code": 1
+            },
+            {
+              "name": "Smart Device (5m accuracy)",
+              "code": 0
+            },
+            {
+              "name": "Geographic (1-3m accuracy)",
+              "code": 2
+            },
+            {
+              "name": "Submeter (<1m accuracy)",
+              "code": 4
+            },
+            {
+              "name": "Survey (cm accuracy)",
+              "code": 3
+            },
+            {
+              "name": "Other",
+              "code": -2
+            },
+            {
+              "name": "Unknown",
+              "code": -99
+            }
+          ]
+        },
+        "defaultValue": null
+      },
+      {
+        "name": "edittype",
+        "type": "esriFieldTypeSmallInteger",
+        "alias": "Edit Type",
+        "sqlType": "sqlTypeOther",
+        "domain": {
+          "type": "codedValue",
+          "name": "EditType",
+          "mergePolicy": "esriMPTDefaultValue",
+          "splitPolicy": "esriSPTDefaultValue",
+          "codedValues": [
+            {
+              "name": "New",
+              "code": 0
+            },
+            {
+              "name": "Data Revision",
+              "code": 1
+            },
+            {
+              "name": "Location Reposition (Edit Geometry)",
+              "code": 2
+            },
+            {
+              "name": "Delete",
+              "code": 5
+            },
+            {
+              "name": "Other",
+              "code": -2
+            }
+          ]
+        },
+        "defaultValue": null
+      },
+      {
+        "name": "datasource",
+        "type": "esriFieldTypeString",
+        "alias": "Data Source",
+        "sqlType": "sqlTypeOther",
+        "length": 255,
+        "domain": null,
+        "defaultValue": null
+      },
+      {
+        "name": "latitude",
+        "type": "esriFieldTypeDouble",
+        "alias": "Latitude",
+        "sqlType": "sqlTypeOther",
+        "domain": null,
+        "defaultValue": null
+      },
+      {
+        "name": "longitude",
+        "type": "esriFieldTypeDouble",
+        "alias": "Longitude",
+        "sqlType": "sqlTypeOther",
+        "domain": null,
+        "defaultValue": null
+      },
+      {
+        "name": "nlanes",
+        "type": "esriFieldTypeSmallInteger",
+        "alias": "Launch Lanes for Trailers",
+        "sqlType": "sqlTypeOther",
+        "domain": null,
+        "defaultValue": null
+      },
+      {
+        "name": "carrydown",
+        "type": "esriFieldTypeString",
+        "alias": "Developed Carry-down Launch",
+        "sqlType": "sqlTypeOther",
+        "length": 10,
+        "domain": {
+          "type": "codedValue",
+          "name": "MasterList_CarryDown",
+          "mergePolicy": "esriMPTDefaultValue",
+          "splitPolicy": "esriSPTDefaultValue",
+          "codedValues": [
+            {
+              "name": "Yes",
+              "code": "Yes"
+            },
+            {
+              "name": "No",
+              "code": "No"
+            }
+          ]
+        },
+        "defaultValue": null
+      },
+      {
+        "name": "npiers",
+        "type": "esriFieldTypeSmallInteger",
+        "alias": "Boating Piers",
+        "sqlType": "sqlTypeOther",
+        "domain": null,
+        "defaultValue": null
+      },
+      {
+        "name": "ntrailerableparking",
+        "type": "esriFieldTypeSmallInteger",
+        "alias": "Trailerable Parking Spaces",
+        "sqlType": "sqlTypeOther",
+        "domain": null,
+        "defaultValue": null
+      },
+      {
+        "name": "nvehicleonlyparking",
+        "type": "esriFieldTypeSmallInteger",
+        "alias": "Vehicle-only Parking Spaces",
+        "sqlType": "sqlTypeOther",
+        "domain": null,
+        "defaultValue": null
+      },
+      {
+        "name": "nvaulttoilets",
+        "type": "esriFieldTypeSmallInteger",
+        "alias": "Vault Toilets",
+        "sqlType": "sqlTypeOther",
+        "domain": null,
+        "defaultValue": null
+      },
+      {
+        "name": "nflushtoilets",
+        "type": "esriFieldTypeSmallInteger",
+        "alias": "Modern Restroom Facilities",
+        "sqlType": "sqlTypeOther",
+        "domain": null,
+        "defaultValue": null
+      },
+      {
+        "name": "nothertoilets",
+        "type": "esriFieldTypeSmallInteger",
+        "alias": "Other Toilets",
+        "sqlType": "sqlTypeOther",
+        "domain": null,
+        "defaultValue": null
+      },
+      {
+        "name": "federalinvestment",
+        "type": "esriFieldTypeString",
+        "alias": "Federal Investment",
+        "sqlType": "sqlTypeOther",
+        "length": 50,
+        "domain": {
+          "type": "codedValue",
+          "name": "FederalInvestment",
+          "mergePolicy": "esriMPTDefaultValue",
+          "splitPolicy": "esriSPTDefaultValue",
+          "codedValues": [
+            {
+              "name": "Yes-Acquisition",
+              "code": "Yes-Acquisition"
+            },
+            {
+              "name": "Yes-Development",
+              "code": "Yes-Development"
+            },
+            {
+              "name": "Yes-Both",
+              "code": "Yes-Both"
+            },
+            {
+              "name": "No",
+              "code": "No"
+            }
+          ]
+        },
+        "defaultValue": null
+      },
+      {
+        "name": "mrbis_name",
+        "type": "esriFieldTypeString",
+        "alias": "MRBIS_NAME",
+        "sqlType": "sqlTypeOther",
+        "length": 100,
+        "domain": null,
+        "defaultValue": null
+      },
+      {
+        "name": "mrbis_ownership",
+        "type": "esriFieldTypeString",
+        "alias": "MRBIS_OWNERSHIP",
+        "sqlType": "sqlTypeOther",
+        "length": 16,
+        "domain": null,
+        "defaultValue": null
+      },
+      {
+        "name": "mrbis_type",
+        "type": "esriFieldTypeString",
+        "alias": "MRBIS_TYPE",
+        "sqlType": "sqlTypeOther",
+        "length": 50,
+        "domain": null,
+        "defaultValue": null
+      },
+      {
+        "name": "mrbis_district",
+        "type": "esriFieldTypeString",
+        "alias": "MRBIS_DISTRICT",
+        "sqlType": "sqlTypeOther",
+        "length": 25,
+        "domain": null,
+        "defaultValue": null
+      },
+      {
+        "name": "mrbis_siteid",
+        "type": "esriFieldTypeString",
+        "alias": "MRBIS_SITEID",
+        "sqlType": "sqlTypeOther",
+        "length": 16,
+        "domain": null,
+        "defaultValue": null
+      },
+      {
+        "name": "county",
+        "type": "esriFieldTypeInteger",
+        "alias": "County",
+        "sqlType": "sqlTypeOther",
+        "domain": {
+          "type": "codedValue",
+          "name": "County_EAMv7",
+          "mergePolicy": "esriMPTDefaultValue",
+          "splitPolicy": "esriSPTDefaultValue",
+          "codedValues": [
+            {
+              "name": "Unspecified",
+              "code": 0
+            },
+            {
+              "name": "Alcona",
+              "code": 1
+            },
+            {
+              "name": "Alger",
+              "code": 2
+            },
+            {
+              "name": "Allegan",
+              "code": 3
+            },
+            {
+              "name": "Alpena",
+              "code": 4
+            },
+            {
+              "name": "Antrim",
+              "code": 5
+            },
+            {
+              "name": "Arenac",
+              "code": 6
+            },
+            {
+              "name": "Baraga",
+              "code": 7
+            },
+            {
+              "name": "Barry",
+              "code": 8
+            },
+            {
+              "name": "Bay",
+              "code": 9
+            },
+            {
+              "name": "Benzie",
+              "code": 10
+            },
+            {
+              "name": "Berrien",
+              "code": 11
+            },
+            {
+              "name": "Branch",
+              "code": 12
+            },
+            {
+              "name": "Calhoun",
+              "code": 13
+            },
+            {
+              "name": "Cass",
+              "code": 14
+            },
+            {
+              "name": "Charlevoix",
+              "code": 15
+            },
+            {
+              "name": "Cheboygan",
+              "code": 16
+            },
+            {
+              "name": "Chippewa",
+              "code": 17
+            },
+            {
+              "name": "Clare",
+              "code": 18
+            },
+            {
+              "name": "Clinton",
+              "code": 19
+            },
+            {
+              "name": "Crawford",
+              "code": 20
+            },
+            {
+              "name": "Delta",
+              "code": 21
+            },
+            {
+              "name": "Dickinson",
+              "code": 22
+            },
+            {
+              "name": "Eaton",
+              "code": 23
+            },
+            {
+              "name": "Emmet",
+              "code": 24
+            },
+            {
+              "name": "Genesee",
+              "code": 25
+            },
+            {
+              "name": "Gladwin",
+              "code": 26
+            },
+            {
+              "name": "Gogebic",
+              "code": 27
+            },
+            {
+              "name": "Grand Traverse",
+              "code": 28
+            },
+            {
+              "name": "Gratiot",
+              "code": 29
+            },
+            {
+              "name": "Hillsdale",
+              "code": 30
+            },
+            {
+              "name": "Houghton",
+              "code": 31
+            },
+            {
+              "name": "Huron",
+              "code": 32
+            },
+            {
+              "name": "Ingham",
+              "code": 33
+            },
+            {
+              "name": "Ionia",
+              "code": 34
+            },
+            {
+              "name": "Iosco",
+              "code": 35
+            },
+            {
+              "name": "Iron",
+              "code": 36
+            },
+            {
+              "name": "Isabella",
+              "code": 37
+            },
+            {
+              "name": "Jackson",
+              "code": 38
+            },
+            {
+              "name": "Kalamazoo",
+              "code": 39
+            },
+            {
+              "name": "Kalkaska",
+              "code": 40
+            },
+            {
+              "name": "Kent",
+              "code": 41
+            },
+            {
+              "name": "Keweenaw",
+              "code": 42
+            },
+            {
+              "name": "Lake",
+              "code": 43
+            },
+            {
+              "name": "Lapeer",
+              "code": 44
+            },
+            {
+              "name": "Leelanau",
+              "code": 45
+            },
+            {
+              "name": "Lenawee",
+              "code": 46
+            },
+            {
+              "name": "Livingston",
+              "code": 47
+            },
+            {
+              "name": "Luce",
+              "code": 48
+            },
+            {
+              "name": "Mackinac",
+              "code": 49
+            },
+            {
+              "name": "Macomb",
+              "code": 50
+            },
+            {
+              "name": "Manistee",
+              "code": 51
+            },
+            {
+              "name": "Marquette",
+              "code": 52
+            },
+            {
+              "name": "Mason",
+              "code": 53
+            },
+            {
+              "name": "Mecosta",
+              "code": 54
+            },
+            {
+              "name": "Menominee",
+              "code": 55
+            },
+            {
+              "name": "Midland",
+              "code": 56
+            },
+            {
+              "name": "Missaukee",
+              "code": 57
+            },
+            {
+              "name": "Monroe",
+              "code": 58
+            },
+            {
+              "name": "Montcalm",
+              "code": 59
+            },
+            {
+              "name": "Montmorency",
+              "code": 60
+            },
+            {
+              "name": "Muskegon",
+              "code": 61
+            },
+            {
+              "name": "Newaygo",
+              "code": 62
+            },
+            {
+              "name": "Oakland",
+              "code": 63
+            },
+            {
+              "name": "Oceana",
+              "code": 64
+            },
+            {
+              "name": "Ogemaw",
+              "code": 65
+            },
+            {
+              "name": "Ontonagon",
+              "code": 66
+            },
+            {
+              "name": "Osceola",
+              "code": 67
+            },
+            {
+              "name": "Oscoda",
+              "code": 68
+            },
+            {
+              "name": "Otsego",
+              "code": 69
+            },
+            {
+              "name": "Ottawa",
+              "code": 70
+            },
+            {
+              "name": "Presque Isle",
+              "code": 71
+            },
+            {
+              "name": "Roscommon",
+              "code": 72
+            },
+            {
+              "name": "Saginaw",
+              "code": 73
+            },
+            {
+              "name": "St. Clair",
+              "code": 74
+            },
+            {
+              "name": "St. Joseph",
+              "code": 75
+            },
+            {
+              "name": "Sanilac",
+              "code": 76
+            },
+            {
+              "name": "Schoolcraft",
+              "code": 77
+            },
+            {
+              "name": "Shiawassee",
+              "code": 78
+            },
+            {
+              "name": "Tuscola",
+              "code": 79
+            },
+            {
+              "name": "Van Buren",
+              "code": 80
+            },
+            {
+              "name": "Washtenaw",
+              "code": 81
+            },
+            {
+              "name": "Wayne",
+              "code": 82
+            },
+            {
+              "name": "Wexford",
+              "code": 83
+            }
+          ]
+        },
+        "defaultValue": null
+      },
+      {
+        "name": "globalid",
+        "type": "esriFieldTypeGlobalID",
+        "alias": "GlobalID",
+        "sqlType": "sqlTypeOther",
+        "length": 38,
+        "domain": null,
+        "defaultValue": null
+      },
+      {
+        "name": "qaqc_1_date",
+        "type": "esriFieldTypeDate",
+        "alias": "QAQC Date",
+        "sqlType": "sqlTypeOther",
+        "length": 8,
+        "domain": null,
+        "defaultValue": null
+      },
+      {
+        "name": "qaqc_1_name",
+        "type": "esriFieldTypeString",
+        "alias": "QAQC Name",
+        "sqlType": "sqlTypeOther",
+        "length": 50,
+        "domain": null,
+        "defaultValue": null
+      },
+      {
+        "name": "qaqc_1_comments",
+        "type": "esriFieldTypeString",
+        "alias": "QAQC Notes",
+        "sqlType": "sqlTypeOther",
+        "length": 500,
+        "domain": {
+          "type": "codedValue",
+          "name": "MasterList_qaqc",
+          "mergePolicy": "esriMPTDefaultValue",
+          "splitPolicy": "esriSPTDefaultValue",
+          "codedValues": [
+            {
+              "name": "Confirmed with PRD Unit",
+              "code": "Confirmed with PRD Unit"
+            },
+            {
+              "name": "Confirmed with PRD Waterways Program Staff",
+              "code": "Confirmed with PRD Waterways Program Staff"
+            },
+            {
+              "name": "Confirmed with GIA",
+              "code": "Confirmed with GIA"
+            },
+            {
+              "name": "Confirmed with Lessee",
+              "code": "Confirmed with Lessee"
+            },
+            {
+              "name": "Confirmed with Forest Resources Division",
+              "code": "Confirmed with Forest Resources Division"
+            },
+            {
+              "name": "Confirmed with Wildlife Division",
+              "code": "Confirmed with Wildlife Division"
+            },
+            {
+              "name": "Confirmed with Fisheries Division",
+              "code": "Confirmed with Fisheries Division"
+            },
+            {
+              "name": "Confirmed with Real Estate Division",
+              "code": "Confirmed with Real Estate Division"
+            },
+            {
+              "name": "Confirmed with EGLE",
+              "code": "Confirmed with EGLE"
+            },
+            {
+              "name": "Other (please flag and explain in \"Flag Comments\" field)",
+              "code": "Other"
+            }
+          ]
+        },
+        "defaultValue": null
+      },
+      {
+        "name": "referenceonly",
+        "type": "esriFieldTypeString",
+        "alias": "Reference Only",
+        "sqlType": "sqlTypeOther",
+        "length": 25,
+        "domain": {
+          "type": "codedValue",
+          "name": "MasterList_ReferenceOnly",
+          "mergePolicy": "esriMPTDefaultValue",
+          "splitPolicy": "esriSPTDefaultValue",
+          "codedValues": [
+            {
+              "name": "Yes",
+              "code": "Yes"
+            },
+            {
+              "name": "No",
+              "code": "No"
+            }
+          ]
+        },
+        "defaultValue": null
+      },
+      {
+        "name": "gia",
+        "type": "esriFieldTypeString",
+        "alias": "Grant-In-Aid",
+        "sqlType": "sqlTypeOther",
+        "length": 25,
+        "domain": {
+          "type": "codedValue",
+          "name": "MasterList_GIA",
+          "mergePolicy": "esriMPTDefaultValue",
+          "splitPolicy": "esriSPTDefaultValue",
+          "codedValues": [
+            {
+              "name": "Yes",
+              "code": "Yes"
+            },
+            {
+              "name": "No",
+              "code": "No"
+            },
+            {
+              "name": "Unknown",
+              "code": "Unknown"
+            }
+          ]
+        },
+        "defaultValue": null
+      },
+      {
+        "name": "carrydowntype",
+        "type": "esriFieldTypeString",
+        "alias": "Carry-down Launch Type",
+        "sqlType": "sqlTypeOther",
+        "length": 256,
+        "domain": {
+          "type": "codedValue",
+          "name": "MasterList_CarrydownType",
+          "mergePolicy": "esriMPTDefaultValue",
+          "splitPolicy": "esriSPTDefaultValue",
+          "codedValues": [
+            {
+              "name": "Dock Ramp: dock/pier with built-in ramp that may include rollers",
+              "code": "Dock Ramp"
+            },
+            {
+              "name": "Dock Only: dock/pier, without built-in ramp, for lowering vessel directly into water (if includes slide, use “Slide”)",
+              "code": "Dock Only"
+            },
+            {
+              "name": "Slide: timber rails or other constructed material for sliding vessel (if includes steps, keep as “Slide”)",
+              "code": "Slide"
+            },
+            {
+              "name": "Step: steps or terraced design along bank/shoreline (if includes slide, use “Slide”)",
+              "code": "Step"
+            },
+            {
+              "name": "Seawall: constructed retaining wall along water",
+              "code": "Seawall"
+            },
+            {
+              "name": "Gravel: gravel surface (if includes infrastructure, use that infrastructure type)",
+              "code": "Gravel"
+            },
+            {
+              "name": "Natural: natural or maintained grass or soil surface (no infrastructure present)",
+              "code": "Natural"
+            }
+          ]
+        },
+        "defaultValue": null
+      },
+      {
+        "name": "ncarrydownlaunches",
+        "type": "esriFieldTypeInteger",
+        "alias": "Carry-down Launches",
+        "sqlType": "sqlTypeOther",
+        "domain": null,
+        "defaultValue": null
+      },
+      {
+        "name": "rampcode_new",
+        "type": "esriFieldTypeInteger",
+        "alias": "Ramp Code (Updated 2020)",
+        "sqlType": "sqlTypeOther",
+        "domain": {
+          "type": "codedValue",
+          "name": "MasterList_RAMPCODE_NEW",
+          "mergePolicy": "esriMPTDefaultValue",
+          "splitPolicy": "esriSPTDefaultValue",
+          "codedValues": [
+            {
+              "name": "1: A hard-surfaced ramp with sufficient water depth to accommodate most trailerable watercraft (designed at minimum of 2.5 – 3 feet deep at a distance of 20 feet from shore at launching area)",
+              "code": 1
+            },
+            {
+              "name": "2: A hard-surfaced ramp with limited water depth where launching and retrieving of larger watercraft may be difficult and not recommended",
+              "code": 2
+            },
+            {
+              "name": "3: A gravel-surfaced ramp, suitable for smaller watercraft",
+              "code": 3
+            },
+            {
+              "name": "4: A carry-down launching area.  Site does not have a hard-surfaced ramp but is suitable for canoes, kayaks, and other carriable watercraft",
+              "code": 4
+            },
+            {
+              "name": "5: Undeveloped",
+              "code": 5
+            },
+            {
+              "name": "6: No longer a site or no longer under DNR ownership",
+              "code": 6
+            }
+          ]
+        },
+        "defaultValue": null
+      },
+      {
+        "name": "flag",
+        "type": "esriFieldTypeString",
+        "alias": "Flag - Facility Review Status",
+        "sqlType": "sqlTypeOther",
+        "length": 256,
+        "domain": {
+          "type": "codedValue",
+          "name": "MasterList_Flag",
+          "mergePolicy": "esriMPTDefaultValue",
+          "splitPolicy": "esriSPTDefaultValue",
+          "codedValues": [
+            {
+              "name": "Review Needed",
+              "code": "Flag"
+            },
+            {
+              "name": "Review in Progress",
+              "code": "InProgress"
+            }
+          ]
+        },
+        "defaultValue": null
+      },
+      {
+        "name": "flagcomments",
+        "type": "esriFieldTypeString",
+        "alias": "Flag Comments",
+        "sqlType": "sqlTypeOther",
+        "length": 256,
+        "domain": null,
+        "defaultValue": null
+      },
+      {
+        "name": "staffed",
+        "type": "esriFieldTypeString",
+        "alias": "Staffed",
+        "sqlType": "sqlTypeOther",
+        "length": 256,
+        "domain": {
+          "type": "codedValue",
+          "name": "MasterList_Staffed",
+          "mergePolicy": "esriMPTDefaultValue",
+          "splitPolicy": "esriSPTDefaultValue",
+          "codedValues": [
+            {
+              "name": "Yes",
+              "code": "Yes"
+            },
+            {
+              "name": "No",
+              "code": "No"
+            }
+          ]
+        },
+        "defaultValue": null
+      },
+      {
+        "name": "contact",
+        "type": "esriFieldTypeString",
+        "alias": "Contact",
+        "sqlType": "sqlTypeOther",
+        "length": 256,
+        "domain": null,
+        "defaultValue": null
+      },
+      {
+        "name": "phone",
+        "type": "esriFieldTypeString",
+        "alias": "Contact Phone Number",
+        "sqlType": "sqlTypeOther",
+        "length": 256,
+        "domain": null,
+        "defaultValue": null
+      },
+      {
+        "name": "greatlakesaccess",
+        "type": "esriFieldTypeString",
+        "alias": "Great Lakes or Lake Saint Clair Access",
+        "sqlType": "sqlTypeOther",
+        "length": 256,
+        "domain": {
+          "type": "codedValue",
+          "name": "MasterList_GreatLakesAccess",
+          "mergePolicy": "esriMPTDefaultValue",
+          "splitPolicy": "esriSPTDefaultValue",
+          "codedValues": [
+            {
+              "name": "Yes, within 0.5 miles",
+              "code": "Yes, within 0.5 miles"
+            },
+            {
+              "name": "Yes, 0.5 - 2 miles",
+              "code": "Yes, 0.5 - 2 miles"
+            },
+            {
+              "name": "No, within 2 miles but navigational obstacle present (dam, weir, etc.) – small vessels may be able to portage ",
+              "code": "No, within 2 miles but navigational obstacle present "
+            },
+            {
+              "name": "No, greater than 2 miles or does not connect (inland lake, etc.)",
+              "code": "No, greater than 2 miles or does not connect (inland lake, etc.)"
+            }
+          ]
+        },
+        "defaultValue": null
+      },
+      {
+        "name": "parkingsurface",
+        "type": "esriFieldTypeString",
+        "alias": "Parking Area Surface Type",
+        "sqlType": "sqlTypeOther",
+        "length": 256,
+        "domain": {
+          "type": "codedValue",
+          "name": "MasterList_ParkingSurface",
+          "mergePolicy": "esriMPTDefaultValue",
+          "splitPolicy": "esriSPTDefaultValue",
+          "codedValues": [
+            {
+              "name": "Asphalt",
+              "code": "Asphalt"
+            },
+            {
+              "name": "Chip and Seal",
+              "code": "Chip and Seal"
+            },
+            {
+              "name": "Concrete",
+              "code": "Concrete"
+            },
+            {
+              "name": "Grass/Soil",
+              "code": "Grass/Soil"
+            },
+            {
+              "name": "Gravel",
+              "code": "Gravel"
+            }
+          ]
+        },
+        "defaultValue": null
+      },
+      {
+        "name": "waterwaysprogramconfirmation",
+        "type": "esriFieldTypeString",
+        "alias": "Waterways Program Confirmation",
+        "sqlType": "sqlTypeOther",
+        "length": 255,
+        "domain": {
+          "type": "codedValue",
+          "name": "YesNo_1",
+          "mergePolicy": "esriMPTDefaultValue",
+          "splitPolicy": "esriSPTDefaultValue",
+          "codedValues": [
+            {
+              "name": "Yes",
+              "code": "Yes"
+            },
+            {
+              "name": "No",
+              "code": "No"
+            }
+          ]
+        },
+        "defaultValue": null
+      },
+      {
+        "name": "created_user",
+        "type": "esriFieldTypeString",
+        "alias": "created_user",
+        "sqlType": "sqlTypeOther",
+        "length": 255,
+        "domain": null,
+        "defaultValue": null,
+        "required": true
+      },
+      {
+        "name": "created_date",
+        "type": "esriFieldTypeDate",
+        "alias": "created_date",
+        "sqlType": "sqlTypeOther",
+        "length": 8,
+        "domain": null,
+        "defaultValue": null,
+        "required": true
+      },
+      {
+        "name": "last_edited_user",
+        "type": "esriFieldTypeString",
+        "alias": "last_edited_user",
+        "sqlType": "sqlTypeOther",
+        "length": 255,
+        "domain": null,
+        "defaultValue": null,
+        "required": true
+      },
+      {
+        "name": "last_edited_date",
+        "type": "esriFieldTypeDate",
+        "alias": "last_edited_date",
+        "sqlType": "sqlTypeOther",
+        "length": 8,
+        "domain": null,
+        "defaultValue": null,
+        "required": true
+      },
+      {
+        "name": "operating_hours",
+        "type": "esriFieldTypeString",
+        "alias": "Hours of Operation",
+        "sqlType": "sqlTypeOther",
+        "length": 50,
+        "domain": {
+          "type": "codedValue",
+          "name": "MasterList_operating_hours",
+          "mergePolicy": "esriMPTDefaultValue",
+          "splitPolicy": "esriSPTDefaultValue",
+          "codedValues": [
+            {
+              "name": "4:00 am - 11:00 pm",
+              "code": "0400_2300"
+            },
+            {
+              "name": "8:00 am - 10:00 pm",
+              "code": "0800_2200"
+            },
+            {
+              "name": "Open at all times",
+              "code": "Open at all times"
+            },
+            {
+              "name": "Other (refer to site contact)",
+              "code": "Other"
+            }
+          ]
+        },
+        "defaultValue": null
+      },
+      {
+        "name": "site_rules_posted",
+        "type": "esriFieldTypeString",
+        "alias": "Facility Rules Posted",
+        "sqlType": "sqlTypeOther",
+        "length": 25,
+        "domain": {
+          "type": "codedValue",
+          "name": "MasterList_site_rules_posted",
+          "mergePolicy": "esriMPTDefaultValue",
+          "splitPolicy": "esriSPTDefaultValue",
+          "codedValues": [
+            {
+              "name": "Yes",
+              "code": "Yes"
+            },
+            {
+              "name": "No",
+              "code": "No"
+            }
+          ]
+        },
+        "defaultValue": null
+      },
+      {
+        "name": "number_fish_piers",
+        "type": "esriFieldTypeString",
+        "alias": "Fishing Pier(s)",
+        "sqlType": "sqlTypeOther",
+        "length": 25,
+        "domain": {
+          "type": "codedValue",
+          "name": "MasterList_number_fish_piers",
+          "mergePolicy": "esriMPTDefaultValue",
+          "splitPolicy": "esriSPTDefaultValue",
+          "codedValues": [
+            {
+              "name": "Yes",
+              "code": "Yes"
+            },
+            {
+              "name": "No",
+              "code": "No"
+            }
+          ]
+        },
+        "defaultValue": null
+      },
+      {
+        "name": "invspwash",
+        "type": "esriFieldTypeString",
+        "alias": "Aquatic Invasive Species Decontamination System",
+        "sqlType": "sqlTypeOther",
+        "length": 256,
+        "domain": {
+          "type": "codedValue",
+          "name": "MasterList_invspwash",
+          "mergePolicy": "esriMPTDefaultValue",
+          "splitPolicy": "esriSPTDefaultValue",
+          "codedValues": [
+            {
+              "name": "Yes, boat wash with water",
+              "code": "Yes_water"
+            },
+            {
+              "name": "Yes, waterless cleaning station",
+              "code": "Yes_waterless"
+            },
+            {
+              "name": "Yes, hand tools only",
+              "code": "Yes_handtools"
+            },
+            {
+              "name": "Yes, chemical application",
+              "code": "Yes_chemical"
+            },
+            {
+              "name": "Yes, other",
+              "code": "Yes_other"
+            },
+            {
+              "name": "No",
+              "code": "No"
+            }
+          ]
+        },
+        "defaultValue": null
+      },
+      {
+        "name": "launch_status",
+        "type": "esriFieldTypeString",
+        "alias": "Facility Status",
+        "sqlType": "sqlTypeOther",
+        "length": 25,
+        "domain": {
+          "type": "codedValue",
+          "name": "MasterList_launch_status",
+          "mergePolicy": "esriMPTDefaultValue",
+          "splitPolicy": "esriSPTDefaultValue",
+          "codedValues": [
+            {
+              "name": "Open",
+              "code": "Open"
+            },
+            {
+              "name": "Closed",
+              "code": "Closed"
+            }
+          ]
+        },
+        "defaultValue": null
+      },
+      {
+        "name": "fish_cleaning_station",
+        "type": "esriFieldTypeString",
+        "alias": "Fish Cleaning Station",
+        "sqlType": "sqlTypeOther",
+        "length": 25,
+        "domain": {
+          "type": "codedValue",
+          "name": "MasterList_fish_cleaning_station",
+          "mergePolicy": "esriMPTDefaultValue",
+          "splitPolicy": "esriSPTDefaultValue",
+          "codedValues": [
+            {
+              "name": "Yes",
+              "code": "Yes"
+            },
+            {
+              "name": "No",
+              "code": "No"
+            }
+          ]
+        },
+        "defaultValue": null
+      },
+      {
+        "name": "local_watercraft_controls",
+        "type": "esriFieldTypeString",
+        "alias": "Local Watercraft Controls",
+        "sqlType": "sqlTypeOther",
+        "length": 256,
+        "domain": null,
+        "defaultValue": null
+      },
+      {
+        "name": "accessible_feat_piers",
+        "type": "esriFieldTypeString",
+        "alias": "Accessible Features - Pier(s)",
+        "sqlType": "sqlTypeOther",
+        "length": 50,
+        "domain": {
+          "type": "codedValue",
+          "name": "MasterList_accessible_feat_piers",
+          "mergePolicy": "esriMPTDefaultValue",
+          "splitPolicy": "esriSPTDefaultValue",
+          "codedValues": [
+            {
+              "name": "Yes",
+              "code": "Yes"
+            },
+            {
+              "name": "No",
+              "code": "No"
+            }
+          ]
+        },
+        "defaultValue": null
+      },
+      {
+        "name": "accessible_feat_park",
+        "type": "esriFieldTypeString",
+        "alias": "Accessible Features - Parking",
+        "sqlType": "sqlTypeOther",
+        "length": 50,
+        "domain": {
+          "type": "codedValue",
+          "name": "MasterList_accessible_feat_park",
+          "mergePolicy": "esriMPTDefaultValue",
+          "splitPolicy": "esriSPTDefaultValue",
+          "codedValues": [
+            {
+              "name": "Yes",
+              "code": "Yes"
+            },
+            {
+              "name": "No",
+              "code": "No"
+            }
+          ]
+        },
+        "defaultValue": null
+      },
+      {
+        "name": "accessible_feat_ped_route",
+        "type": "esriFieldTypeString",
+        "alias": "Accessible Features - Pedestrian Route(s)",
+        "sqlType": "sqlTypeOther",
+        "length": 50,
+        "domain": {
+          "type": "codedValue",
+          "name": "MasterList_accessible_feat_ped_route",
+          "mergePolicy": "esriMPTDefaultValue",
+          "splitPolicy": "esriSPTDefaultValue",
+          "codedValues": [
+            {
+              "name": "Yes",
+              "code": "Yes"
+            },
+            {
+              "name": "No",
+              "code": "No"
+            }
+          ]
+        },
+        "defaultValue": null
+      },
+      {
+        "name": "accessible_feat_restroom",
+        "type": "esriFieldTypeString",
+        "alias": "Accessible Features - Restroom(s)",
+        "sqlType": "sqlTypeOther",
+        "length": 50,
+        "domain": {
+          "type": "codedValue",
+          "name": "MasterList_accessible_feat_restroom",
+          "mergePolicy": "esriMPTDefaultValue",
+          "splitPolicy": "esriSPTDefaultValue",
+          "codedValues": [
+            {
+              "name": "Yes",
+              "code": "Yes"
+            },
+            {
+              "name": "No",
+              "code": "No"
+            }
+          ]
+        },
+        "defaultValue": null
+      },
+      {
+        "name": "administeringentity",
+        "type": "esriFieldTypeString",
+        "alias": "Administering Entity",
+        "sqlType": "sqlTypeOther",
+        "length": 50,
+        "domain": {
+          "type": "codedValue",
+          "name": "MasterList_administeringentity",
+          "mergePolicy": "esriMPTDefaultValue",
+          "splitPolicy": "esriSPTDefaultValue",
+          "codedValues": [
+            {
+              "name": "DNR-FISH",
+              "code": "DNR-FISH"
+            },
+            {
+              "name": "DNR-FOD",
+              "code": "DNR-FOD"
+            },
+            {
+              "name": "DNR-FRD",
+              "code": "DNR-FRD"
+            },
+            {
+              "name": "DNR-LED",
+              "code": "DNR-LED"
+            },
+            {
+              "name": "DNR-MHC",
+              "code": "DNR-MHC"
+            },
+            {
+              "name": "DNR-MOD",
+              "code": "DNR-MOD"
+            },
+            {
+              "name": "DNR-OMM",
+              "code": "DNR-OMM"
+            },
+            {
+              "name": "DNR-PRD",
+              "code": "DNR-PRD"
+            },
+            {
+              "name": "DNR-WLD",
+              "code": "DNR-WLD"
+            },
+            {
+              "name": "Other State Agency",
+              "code": "Other State Agency"
+            },
+            {
+              "name": "Municipal",
+              "code": "Municipal"
+            },
+            {
+              "name": "County",
+              "code": "County"
+            },
+            {
+              "name": "Regional",
+              "code": "Regional"
+            },
+            {
+              "name": "Federal",
+              "code": "Federal"
+            },
+            {
+              "name": "International",
+              "code": "International"
+            },
+            {
+              "name": "Tribal",
+              "code": "Tribal"
+            },
+            {
+              "name": "Private",
+              "code": "Private"
+            },
+            {
+              "name": "Non Profit",
+              "code": "Non Profit"
+            },
+            {
+              "name": "School",
+              "code": "School"
+            },
+            {
+              "name": "Other",
+              "code": "Other"
+            },
+            {
+              "name": "Unknown",
+              "code": "Unknown"
+            }
+          ]
+        },
+        "defaultValue": null
+      },
+      {
+        "name": "NameCounty",
+        "type": "esriFieldTypeString",
+        "alias": "NameCounty",
+        "sqlType": "sqlTypeOther",
+        "length": 255,
+        "domain": null,
+        "defaultValue": null
+      },
+      {
+        "name": "WaterbodyCounty",
+        "type": "esriFieldTypeString",
+        "alias": "WaterbodyCounty",
+        "sqlType": "sqlTypeOther",
+        "length": 255,
+        "domain": null,
+        "defaultValue": null
+      },
+      {
+        "name": "controls_county",
+        "type": "esriFieldTypeString",
+        "alias": "controls_county",
+        "sqlType": "sqlTypeOther",
+        "length": 255,
+        "domain": null,
+        "defaultValue": null
+      },
+      {
+        "name": "controls_url",
+        "type": "esriFieldTypeString",
+        "alias": "Watercraft Controls Link",
+        "sqlType": "sqlTypeOther",
+        "length": 255,
+        "domain": null,
+        "defaultValue": null
+      },
+      {
+        "name": "controls_terms",
+        "type": "esriFieldTypeString",
+        "alias": "Watercraft Control Terms",
+        "sqlType": "sqlTypeOther",
+        "length": 255,
+        "domain": null,
+        "defaultValue": null
+      },
+      {
+        "name": "closures_url",
+        "type": "esriFieldTypeString",
+        "alias": "Facility Closures Link",
+        "sqlType": "sqlTypeOther",
+        "length": 255,
+        "domain": null,
+        "defaultValue": null
+      }
+    ],
+    "features": [
+      {
+        "attributes": {
+          "OBJECTID": 260,
+          "fanumber": null,
+          "legacyid": "A-17-030",
+          "facilityid": null,
+          "name": "Whitefish Point State Harbor",
+          "labelname": "Whitefish Point Harbor",
+          "waterbody": "Lake Superior",
+          "waterbodytype": "Great Lake",
+          "bas_type": "Boating Access Site",
+          "prd_district": "Eastern UP",
+          "descrip": null,
+          "installdate": null,
+          "installcost": null,
+          "condition": null,
+          "renovdate": null,
+          "outofservdate": null,
+          "recpassport": "Yes",
+          "invspsign": "Yes_latest",
+          "invspstencil": "No",
+          "rampcode": 1,
+          "rampdflttype": null,
+          "ramplngth": null,
+          "rampwidth": null,
+          "plnkdim": null,
+          "lstinspdate": null,
+          "lcstatus": null,
+          "ownedby": "DNR-PRD",
+          "notes_ownership": null,
+          "adminby": "Tahquamenon Falls State Park",
+          "dnradmin": "Tahquamenon Falls State Park",
+          "maintby": "Tahquamenon Falls State Park",
+          "comments": "Parking shared with marina slip holders",
+          "collecttype": null,
+          "edittype": 1,
+          "datasource": "DNR Parks & Rec",
+          "latitude": 46.76140963,
+          "longitude": -84.96486816,
+          "nlanes": 1,
+          "carrydown": "No",
+          "npiers": 1,
+          "ntrailerableparking": 10,
+          "nvehicleonlyparking": 10,
+          "nvaulttoilets": 1,
+          "nflushtoilets": 0,
+          "nothertoilets": 0,
+          "federalinvestment": "No",
+          "mrbis_name": "Whitefish Point",
+          "mrbis_ownership": "DNR",
+          "mrbis_type": "Boat Launch",
+          "mrbis_district": "Gaylord",
+          "mrbis_siteid": "A-17-030",
+          "county": 17,
+          "globalid": "6a3b67bd-bbaf-45a7-84bc-11835b444b51",
+          "qaqc_1_date": null,
+          "qaqc_1_name": null,
+          "qaqc_1_comments": null,
+          "referenceonly": "No",
+          "gia": "No",
+          "carrydowntype": null,
+          "ncarrydownlaunches": 0,
+          "rampcode_new": 1,
+          "flag": null,
+          "flagcomments": null,
+          "staffed": "No",
+          "contact": "Tahquamenon Falls State Park",
+          "phone": "906-492-3415",
+          "greatlakesaccess": "Yes, within 0.5 miles",
+          "parkingsurface": "Gravel",
+          "waterwaysprogramconfirmation": "Yes",
+          "created_user": "OrlandoJ1",
+          "created_date": 1622667469000,
+          "last_edited_user": "BravoB",
+          "last_edited_date": 1775251888708,
+          "operating_hours": "0400_2300",
+          "site_rules_posted": "Yes",
+          "number_fish_piers": "No",
+          "invspwash": "No",
+          "launch_status": "Open",
+          "fish_cleaning_station": "No",
+          "local_watercraft_controls": "https://www.michigan.gov/dnr/managing-resources/laws/controls/localcontrols/Chippewa/watercraft",
+          "accessible_feat_piers": "Yes",
+          "accessible_feat_park": "No",
+          "accessible_feat_ped_route": "No",
+          "accessible_feat_restroom": "Yes",
+          "administeringentity": "DNR-PRD",
+          "NameCounty": "Whitefish Point State Harbor (Chippewa Co.)",
+          "WaterbodyCounty": "Lake Superior (Chippewa Co.)",
+          "controls_county": "chippewa",
+          "controls_url": "https://www.michigan.gov/dnr/managing-resources/laws/controls/localcontrols/chippewa/watercraft",
+          "controls_terms": "For discrepancies between map layer and language, follow language.",
+          "closures_url": "https://Michigan.gov/dnrclosures"
+        },
+        "geometry": {
+          "x": -84.96486815920373,
+          "y": 46.76140963446514
+        }
+      }
+    ]
+  },
+  "interpretation": {
+    "site": "Whitefish Point State Harbor",
+    "operatingHoursLocal": "0400_2300",
+    "vehicleParking": 10,
+    "trailerParking": 10,
+    "pointRole": "DNR facility reference, not verified driveway, parking centroid or shoreline observer position",
+    "legalAccess": "Operating hours alone do not establish non-boating use or current winter access. Confirm with land manager, posted rules, designated public pedestrian route and actual horizon. Do not publish as a certified nighttime destination.",
+    "authority": "Tahquamenon Falls State Park",
+    "hoursSource": "https://www.michigan.gov/dnr/things-to-do/boating/rules-and-regs",
+    "observatoryRestrictions": "https://www.michiganaudubon.org/protecting-whitefish-point/"
+  }
+}
