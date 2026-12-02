@@ -8,10 +8,10 @@
   function quantity(v) { return Number.isInteger(v) && v >= 1 && v <= 99 ? v : 1; }
   function price(v) { return typeof v === 'number' && Number.isFinite(v) && v >= 0 && v <= 100000 ? Math.round(v * 100) : null; }
   function optionKey(store, href, label, count) { return JSON.stringify([store, href, label, count]); }
-  function options(variety, stores) {
+  function options(variety, stores, held) {
     var out = [], seen = new Set();
     (variety && Array.isArray(variety.o) ? variety.o : []).forEach(function (o) {
-      if (!o || o.a === 0 || !stores[o.s] || !stores[o.s].ok || !Array.isArray(o.z)) return;
+      if (!o || o.a === 0 || !stores[o.s] || !stores[o.s].ok || !Array.isArray(o.z) || (held && held(o))) return;
       var href = url(o.u);
       if (!href) return;
       o.z.forEach(function (z) {
@@ -55,6 +55,33 @@
     });
     return {cents:cents,missing:missing,groups:Array.from(groups.values()).sort(function(a,b){return a.retailer.localeCompare(b.retailer);})};
   }
+  function savedChange(s, row) {
+    if (!s.choice || !s.snapshot || !row || row.state!=='ready') return null;
+    var old; try { old=JSON.parse(s.choice); } catch (_) {return null;}
+    if(!Array.isArray(old)||old.length!==4)return null;
+    var exact=row.options.find(function(o){return o.key===s.choice;});
+    if(exact && exact.cents!==s.snapshot.cents) return {kind:'price',before:s.snapshot.cents,after:exact.cents,at:s.snapshot.at};
+    if(exact)return null;
+    var same=row.options.filter(function(o){return o.store===old[0]&&o.href===old[1]&&o.label===old[2];});
+    if(same.length===1&&same[0].count!==old[3])return {kind:'count',before:old[3],after:same[0].count};
+    return {kind:'unconfirmed'};
+  }
+  function historicalObservation(pair, entry, crop, name, choice) {
+    var idx=pair[0],d=pair[1],key;
+    try {key=JSON.parse(choice);}catch(_){return null;}
+    if(!Array.isArray(key)||key.length!==4||!idx||!d||idx.generatedAt!==entry.observedAt||d.crop!==crop)return null;
+    var q=idx.priceQuality;
+    if(idx.priceHistorySchema===1&&(!q||q.observedAt!==idx.generatedAt||d.generatedAt!==idx.generatedAt||!Array.isArray(q.heldStores)||!Array.isArray(q.heldPackets)||!Array.isArray(q.quarantinedStores)))return null;
+    if(!Array.isArray(idx.stores)||!idx.stores.some(function(s){return s.id===key[0]&&s.ok===true;}))return null;
+    if(q&&(q.heldStores.includes(key[0])||q.quarantinedStores.includes(key[0])||q.heldPackets.includes(JSON.stringify(key.slice(0,3)))))return null;
+    var v=Array.isArray(d.varieties)&&d.varieties.find(function(x){return x.n===name;});
+    if(!v)return null;
+    var matches=[];
+    (v.o||[]).forEach(function(o){if(o.s!==key[0]||url(o.u)!==key[1])return;(o.z||[]).forEach(function(z){if(z[0]===key[2])matches.push({z:z,available:o.a!==0&&z[3]!==0});});});
+    if(matches.length!==1||price(matches[0].z[1])===null)return null;
+    var m=matches[0],count=Number.isInteger(m.z[2])&&m.z[2]>0?m.z[2]:null;
+    return {at:entry.observedAt,cents:price(m.z[1]),count:count,available:m.available,baseline:idx.priceHistorySchema!==1};
+  }
   function mount(config) {
     var panel=config.panel, body=panel.querySelector('[data-shopping-body]'), summary=panel.querySelector('[data-shopping-summary]'), note=panel.querySelector('[data-shopping-note]');
     var countEl=panel.querySelector('[data-shopping-count]');
@@ -76,6 +103,9 @@
         var planned=items.length-ordered;
         if(planned) node('p',(t.missing===planned?'No confirmed subtotal yet.':(t.missing?'Partial':'Selected')+' seed subtotal: '+money(t.cents))+' '+t.missing+' of '+planned+' unpriced or unavailable. Shipping, tax and discounts excluded.',summary);
         else node('p','All saved varieties marked ordered. No remaining planned purchases.',summary);
+        var rises=0,falls=0,review=0,delta=0;
+        items.forEach(function(s){if(s.ordered)return;var c=changes.get(id(s.crop,s.name));if(!c)return;if(c.kind==='price'){if(c.after>c.before)rises++;else falls++;delta+=(c.after-c.before)*s.qty;}else review++;});
+        if(rises||falls||review)node('p',rises+' price increases, '+falls+' price decreases, '+review+' selections need review. '+(rises||falls?'Comparable selected packs: '+(delta<0?money(-delta)+' less':delta>0?money(delta)+' more':'no net change')+' at your current quantities.':'') ,summary);
         if(t.groups.length) {
           var ul=node('ul',undefined,summary);
           t.groups.forEach(function(g){node('li',g.retailer+': '+g.packs+' packs · '+money(g.cents),ul);});
@@ -117,11 +147,37 @@
         var chosen=row.options.find(function(o){return o.key===s.choice;});
         select.value=chosen?chosen.key:'';
         if(!row.options.length)select.disabled=true;
+        function changeText() {
+          var c=changes.get(k);if(!c)return '';
+          if(c.kind==='price')return ' Previously '+money(c.before)+' on '+date(c.at)+'.';
+          if(c.kind==='count')return ' Packet count changed from '+(c.before===null?'not stated':c.before)+' to '+(c.after===null?'not stated':c.after)+'. Review before choosing again.';
+          return ' Previous selection is not confirmed in this harvest; it may be unavailable or under review.';
+        }
         function describe(o) {
-          detail.textContent=o?'Price read '+date(feed.generatedAt)+'. '+money(o.cents)+' per pack.'+(changes.get(k)||''):(row.options.length?'Choose a listed pack to calculate cost.':'No available packs in participating stores this week.')+last();
+          detail.textContent=o?'Price read '+date(feed.generatedAt)+'. '+money(o.cents)+' per pack.'+changeText():(row.options.length?'Choose a listed pack to calculate cost.':'No available packs in participating stores this week.')+last()+changeText();
           showSelection(o);
         }
         describe(chosen);
+        if(s.choice && config.loadHistory && config.loadHistorical){
+          var historyBox=node('div',undefined,card);
+          var historyButton=button('Recent packet price history',historyBox,function(){
+            var selected=s.choice,version=token;
+            historyButton.disabled=true;
+            var output=node('p','Reading archived observations…',historyBox);
+            config.loadHistory().then(function(h){
+              if(!h||h.schema!==1||h.currentObservedAt!==feed.generatedAt||!Array.isArray(h.snapshots))throw Error('History unavailable');
+              var refs=h.snapshots.slice(-4).reverse();
+              return Promise.all(refs.map(function(ref){
+                return config.loadHistorical(ref.commit,s.crop).then(function(pair){return {ref:ref,value:historicalObservation(pair,ref,s.crop,s.name,selected)};}).catch(function(){return {ref:ref,value:null};});
+              }));
+            }).then(function(rows){
+              if(version!==token||selected!==s.choice)return;
+              output.textContent=rows.length?'Up to four previous weekly observations (not checkout quotes).':'No previous observations archived yet.';
+              var list=node('ul',undefined,historyBox);
+              rows.forEach(function(r){var v=r.value;node('li',date(r.ref.observedAt)+': '+(v?money(v.cents)+' per pack, '+(v.count===null?'count not stated':v.count+' seeds')+(v.available?'':' (sold out)')+(v.baseline?' — original unreviewed baseline':''):'Not confirmed; no price assumed'),list);});
+            }).catch(function(){output.textContent='Archived prices unavailable; no historical estimate.';historyButton.disabled=false;});
+          });
+        }
         select.addEventListener('change',function(){
           var o=row.options.find(function(x){return x.key===select.value;});
           s.choice=o?o.key:'';s.snapshot=o?{cents:o.cents,at:feed.generatedAt,retailer:o.retailer,label:o.label,href:o.href}:null;
@@ -142,15 +198,15 @@
         if(!feed.crops.some(function(c){return c.crop===s.crop;}))return Promise.resolve([k,{state:'unavailable'}]);
         return config.loadCrop(s.crop).then(function(d){
           var v=d&&d.crop===s.crop&&Array.isArray(d.varieties)&&d.varieties.find(function(x){return x.n===s.name;});
-          return [k,v?{state:'ready',options:options(v,config.stores)}:{state:'unavailable'}];
+          return [k,v?{state:'ready',options:options(v,config.stores,config.held)}:{state:'unavailable'}];
         }).catch(function(){return [k,{state:'unavailable'}];});
       })).then(function(rows){
         if(mine!==token)return;
         available=new Map(rows);
         items.forEach(function(s){
           var k=id(s.crop,s.name), row=available.get(k), o=row&&row.options&&row.options.find(function(x){return x.key===s.choice;});
+          var change=savedChange(s,row);if(change)changes.set(k,change);
           if(!o)return;
-          if(s.snapshot&&s.snapshot.cents!==o.cents)changes.set(k,' Previously '+money(s.snapshot.cents)+' on '+date(s.snapshot.at)+'.');
           s.snapshot={cents:o.cents,at:feed.generatedAt,retailer:o.retailer,label:o.label,href:o.href};
         });
         if(items.length)persist();render();
@@ -168,5 +224,5 @@
       panel.open=true;render();refresh(feed);return true;
     },refresh:refresh};
   }
-  root.SeedShopping={id:id,options:options,clean:clean,read:read,write:write,totals:totals,mount:mount};
+  root.SeedShopping={id:id,options:options,clean:clean,read:read,write:write,totals:totals,savedChange:savedChange,historicalObservation:historicalObservation,mount:mount};
 })(typeof window==='undefined'?globalThis:window);
