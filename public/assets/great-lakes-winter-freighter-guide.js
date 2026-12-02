@@ -267,12 +267,26 @@
     resetFilters();
     card.scrollIntoView({ block: 'start', behavior: 'auto' });
   }
-  window.addEventListener('hashchange', revealLinkedHarbor);
-  // A repeated click on the same fragment does not fire hashchange.
+  // Resolve native harbor clicks synchronously; a queued hashchange must
+  // not undo the next deliberate filter selection.
+  let handledNativeHash = null;
+  window.addEventListener('hashchange', (event) => {
+    const next = new URL(event.newURL).hash;
+    if (handledNativeHash === next) {
+      handledNativeHash = null;
+      return;
+    }
+    handledNativeHash = null;
+    revealLinkedHarbor();
+  });
   document.querySelectorAll('.wfg-start a[href^="#stop-"]').forEach((link) => {
-    link.addEventListener('click', () => {
-      const card = stories.find((story) => '#' + story.id === link.getAttribute('href'));
-      if (card?.hidden) resetFilters();
+    link.addEventListener('click', (event) => {
+      if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || event.button !== 0) return;
+      const hash = link.getAttribute('href');
+      const card = stories.find((story) => '#' + story.id === hash);
+      if (!card) return;
+      if (card.hidden) resetFilters();
+      handledNativeHash = hash !== window.location.hash ? hash : null;
     });
   });
 

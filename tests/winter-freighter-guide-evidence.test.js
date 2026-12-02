@@ -59,7 +59,8 @@ test('filter fit and fragment recovery are guide-local with no new source or ana
   assert.match(html, /id="wf-fit-matches" hidden/);
   assert.match(js, /matchingPoints = points;/);
   assert.match(js, /fitMatches\(\);/);
-  assert.match(js, /window.addEventListener\('hashchange', revealLinkedHarbor\)/);
+  assert.match(js, /window.addEventListener\('hashchange',/);
+  assert.match(js, /handledNativeHash === next/);
   assert.match(js, /if \(!card \|\| !card.hidden\) return;/);
   assert.doesNotMatch(js, /userZoomed|fitOnce|gtag\(/);
 });
