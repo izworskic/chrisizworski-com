@@ -1,0 +1,63 @@
+{
+  "status": "POST_CONSTRUCTION_IMAGERY_VERIFIED_SCOPED",
+  "retrieved": "2026-12-01",
+  "sourceYear": 2025,
+  "sourceResolutionInches": 12,
+  "sourceLayer": "2025_Emmet_12in_MG3_RGB_20to1.sid",
+  "service": "https://gis.emmetcounty.org/arcgis/rest/services/Imagery2025/MapServer",
+  "serviceMetadata": "https://gis.emmetcounty.org/arcgis/rest/services/Imagery2025/MapServer?f=pjson",
+  "imageRequest": "https://gis.emmetcounty.org/arcgis/rest/services/Imagery2025/MapServer/export?bbox=-84.7908,45.7774,-84.7878,45.7804&bboxSR=4326&imageSR=4326&size=320,320&format=jpg&compressionQuality=65&f=image",
+  "extentRequest": "https://gis.emmetcounty.org/arcgis/rest/services/Imagery2025/MapServer/export?bbox=-84.7908,45.7774,-84.7878,45.7804&bboxSR=4326&imageSR=4326&size=320,320&format=jpg&compressionQuality=65&f=pjson",
+  "export": {
+    "width": 320,
+    "height": 320,
+    "extent": {
+      "xmin": -84.7908,
+      "ymin": 45.7774,
+      "xmax": -84.7878,
+      "ymax": 45.7804,
+      "spatialReference": {
+        "wkid": 4326
+      }
+    },
+    "scale": 3944.3835172782115
+  },
+  "points": [
+    {
+      "role": "expanded paved lot interior",
+      "pixel": [
+        167,
+        202
+      ],
+      "longitude": -84.78923,
+      "latitude": 45.778502
+    },
+    {
+      "role": "older paved lot interior",
+      "pixel": [
+        160,
+        261
+      ],
+      "longitude": -84.789295,
+      "latitude": 45.777948
+    },
+    {
+      "role": "east access-road reference (not certified driveway)",
+      "pixel": [
+        295,
+        209
+      ],
+      "longitude": -84.78803,
+      "latitude": 45.778436
+    }
+  ],
+  "authorityReport": "https://cms2.revize.com/revize/emmetcountynew/Documents/Experiences/Headlands%20International%20Dark%20Sky%20Park%20headlands/HeadlandsDarkSkyReport2025.Final.pdf?t=202602051459440",
+  "designPlan": "https://cms2.revize.com/revize/emmetcountynew/Documents/Services/Open%20Bids%20%26%20RFPs/Purchasing%20RFPs/2024/RFP_EC-02-202404_Headlands-International-Dark-Sky-Park-Parking-Lot-Expansion_2.23.24-1.pdf#page=8",
+  "observations": [
+    "2025 county report confirms 2024 completion and no routine overflow need in 2025",
+    "2025 orthophoto visually shows expanded lot, original lot, access road and pedestrian paths",
+    "Engineering sheet C-300 visually inspected: proposed southeast public entrance and restricted service approach; not as-built",
+    "No current live winter access or exact driveway survey; interpreted pixel locations not surveyed or legal navigation pins"
+  ],
+  "imageArchive": "Source links and export parameters preserved; county image is not copied into public repository because redistribution rights were not established."
+}
