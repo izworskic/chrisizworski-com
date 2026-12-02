@@ -41,3 +41,25 @@ test('museum backups distinguish building access from seasonal ship access', () 
   assert.match(toledo, /closes Tuesdays November through April, and ship tours are seasonal/);
   assert.match(toledo, /nmgl\.org\/visit\//);
 });
+
+test('visitor decision and harbor explorer come before optional editorial lessons', () => {
+  const start = html.indexOf('class="wf-shell wfg-start"');
+  const explore = html.indexOf('id="explore"');
+  const doors = html.indexOf('id="doors"');
+  const lesson = html.indexOf('class="wf-shell wfg-blueprint"');
+  assert.ok(start > 0 && start < explore && explore < doors && doors < lesson);
+  assert.match(html, /class="wf-primary" href="#explore"/);
+  const picks = html.slice(start, explore);
+  for (const id of ['1','2','3','5','8','9','10']) {
+    assert.ok(picks.includes('href="#stop-'+id+'"'));
+    assert.ok(cards.some(card => card.includes('id="stop-'+id+'"')));
+  }
+});
+test('filter fit and fragment recovery are guide-local with no new source or analytics', () => {
+  assert.match(html, /id="wf-fit-matches" hidden/);
+  assert.match(js, /matchingPoints = points;/);
+  assert.match(js, /fitMatches\(\);/);
+  assert.match(js, /window.addEventListener\('hashchange', revealLinkedHarbor\)/);
+  assert.match(js, /if \(!card \|\| !card.hidden\) return;/);
+  assert.doesNotMatch(js, /userZoomed|fitOnce|gtag\(/);
+});
