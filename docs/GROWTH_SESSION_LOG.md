@@ -2572,3 +2572,9 @@ This is an operational journal, not a record of proven ranking lift unless measu
 - Audit 15 trail-system dossiers against NPS, DNR and operator pages/maps. Correct Munising approach, Tahquamenon segments and new boardwalk, Paradise and Pine Bowl grooming/length distinctions, Porkies closure scope, Vasa approaches and shared use, Sleeping Bear lengths, Hartwick bridges, Silver Lake seasonal access, Muskegon mapped routes and uncertain Bay City lengths. Retire unsupported exact route-count claim; preserve 18 credited photographs and existing canonical, Person, ads and weather reference IDs.
 - Compare documented modes and distances; map uses the same shared-use membership and explicit fit-to-results control, with official access links. Regional reference points are not verified parking or route geometry. Current trail grooming, plowing, opening and individual route measurements NOT VERIFIED. No new API, provider, dependency or route. Commercial outcomes NOT MEASURED.
 - PR #2089 claimed. Full CI, independent review and production browser acceptance pending.
+
+
+## 2026-12-01: Michigan aurora regional answer (G-006)
+- Public competitor comparison: Aurora Hunt (local city estimates), GalaxOS (direct tonight verdict), AuroraHour (local timing and sky cover). Our existing regional forecasts, saved regions and park planning already address these needs. Avoid duplicating tools or inventing a sighting probability.
+- Preserve pinned search title, metadata, canonical, identity and all forecast calculations. Correct static Kp guidance to match existing regional thresholds; distinguish signal time from a viewing recommendation, and omit the share/calendar viewing time when cloud evidence is missing or fully overcast. No new requests, routes, dependencies or ads. Commercial outcome NOT MEASURED.
+- PR #2097 claimed. CI, independent review, browser and production verification pending.
