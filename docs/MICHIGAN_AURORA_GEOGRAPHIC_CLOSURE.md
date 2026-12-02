@@ -13,3 +13,22 @@ michigan-aurora-authority-reference-rays-20261201.json holds 284 original USGS s
 
 ## Remaining acceptance
 Verify exact legal observation positions, driveway geometry, designated parking polygons/points and pedestrian paths against georeferenced manager sources; obtain winter access and posted restriction confirmation. Generate dense terrain profiles and document resolution, canopy limitations, distant terrain and uncertainty. For closed sites or unclear access, retain no recommendation. No field survey or land-manager contact completed. Do not mark any of the six fully certified from this research.
+
+## Headlands and Sand Point — recovered candidate-position analysis
+Both sites now have archived federal imagery, georeferenced candidate coordinates and reconciled numerical terrain profiles in docs/evidence/headlands-sand-point-reconciled-terrain-20261201.json. Headlands: 203 source records (197 distinct locations, 28 distances on each of 7 rays); Sand Point: 101 source records (92 distinct locations, 13 distances on each of 7 rays). Repeated origins are counted as source records, not extra unique positions. All required Sand Point distances were reconciled after the northwest requests returned errors and were retried in smaller groups. Both extend to 30km. Not a continuous horizon or vegetation/building model.
+
+| True bearing | Headlands max sampled angle | Sand Point max sampled angle |
+| --- | ---: | ---: |
+| 315 | 0.004 | 1.632 |
+| 330 | 0.773 | 1.500 |
+| 345 | 1.569 | 0.845 |
+| 0 | 1.848 | -0.055 |
+| 15 | 2.110 | -0.050 |
+| 30 | 4.220 | -0.050 |
+| 45 | 4.774 | 0.736 |
+
+Headlands: county etiquette document https://cms2.revize.com/revize/emmetcountynew/Documents/Experiences/Headlands%20International%20Dark%20Sky%20Park%20headlands/Dark-Sky-Etiquette-at-Headlands-International-Dark-Sky-Park.pdf page 1 visually confirmed designated lawn surrounding Waterfront Event Center and equipment placement outside traffic areas. Published park access 24h: https://www.michiganwatertrails.org/location.asp?aid=1280&ait=av . Candidate lawn reference 45.778219,-84.790979 derived from dated NAIP, not surveyed or approved exact observer point. NW sampled terrain favorable; NE terrain rises to about 4.77 degrees in sampled rays. County map supports route and named parking area but imagery predates parking expansion; exact present driveway and current winter lot access not certified.
+
+Sand Point: NPS https://www.nps.gov/places/sand-point-beach.htm and https://www.nps.gov/places/sand-point-shore-in-winter.htm confirm normal year-round vehicle access and winter plowing of roads/lots. October 1–14, 2026 culvert closure announcement https://home.nps.gov/piro/learn/news/2026-09-22-sand-point-closure.htm is historical, not confirmation of construction completion. Current conditions page https://www.nps.gov/piro/planyourvisit/conditions.htm did not expose resolved dynamic alert records in retrieved text; no live closure or gate certification. Candidate beach reference 46.448739,-86.606933 derived from August 2022 aerial imagery; sampled north through 30 degrees terrain below horizontal, northwest terrain up to 1.63 degrees. NPS trail lines are OSM-derived and unsurveyed. Exact present driveway/parking and current dry safe beach position remain unverified.
+
+Decision: accept named public observing areas and published access guidance at scoped documentary level; retain candidate coordinates and terrain as research-only. No current field survey, land-manager confirmation, canopy-aware viewshed, or precise routing acceptance. No production changes and no geographic certification claim. Next evidence needs: post-2024 Headlands imagery/manager parking layout, post-construction Sand Point access confirmation, legal safe observation points and current shoreline/canopy conditions. Land managers: Headlands 231-427-1001 / headlands@emmetcounty.org; NPS Munising Falls Visitor Center 906-387-3700.
