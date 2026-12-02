@@ -266,3 +266,28 @@ test('shopping totals use selected exact available pack, integer cents and only 
   assert.equal(api.totals([item],new Map([[key,{state:'stale',options:choices}]])).missing,1);
   assert.equal(api.totals([{...item,choice:'removed pack'}],map).missing,1);
 });
+
+
+test('saved changes preserve packet identity, and archived observations reject conflicting quality evidence', async () => {
+  const vm=await import('node:vm');
+  const context=vm.createContext({URL,Map});
+  vm.runInContext(fs.readFileSync(path.join(root,'public/assets/seed-shopping.js'),'utf8'),context);
+  const api=context.SeedShopping, stores={a:{ok:true,name:'Store A'}};
+  const offer={s:'a',u:'https://example.com/purple',z:[['Packet',3.5,25]]};
+  const choice=api.options({o:[offer]},stores)[0].key;
+  const saved={choice,snapshot:{cents:350,at:'2026-12-01T00:00:00Z'}};
+  const row=(price,count)=>({state:'ready',options:api.options({o:[{...offer,z:[['Packet',price,count]]}]},stores)});
+  assert.equal(api.savedChange(saved,row(3,25)).kind,'price');
+  assert.equal(api.savedChange(saved,row(3,12)).kind,'count');
+  assert.equal(api.savedChange(saved,{state:'ready',options:[]}).kind,'unconfirmed');
+  assert.equal(api.options({o:[offer]},stores,()=>true).length,0);
+  const observedAt='2026-12-01T00:00:00Z',entry={observedAt};
+  const idx={generatedAt:observedAt,stores:[{id:'a',ok:true}]};
+  const crop={crop:'tomato',varieties:[{n:'Purple',o:[offer]}]};
+  assert.equal(api.historicalObservation([idx,crop],entry,'tomato','Purple',choice).cents,350);
+  assert.equal(api.historicalObservation([{...idx,priceHistorySchema:1},crop],entry,'tomato','Purple',choice),null);
+  const quality={observedAt,heldStores:[],heldPackets:[],quarantinedStores:[]};
+  const checked={...idx,priceHistorySchema:1,priceQuality:quality}, dated={...crop,generatedAt:observedAt};
+  assert.equal(api.historicalObservation([checked,dated],entry,'tomato','Purple',choice).baseline,false);
+  assert.equal(api.historicalObservation([{...checked,priceQuality:{...quality,heldStores:['a']}},dated],entry,'tomato','Purple',choice),null);
+});
