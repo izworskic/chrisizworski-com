@@ -21,3 +21,7 @@ Run actual pinned baseline versus changed browser scenario for 390px and desktop
 ## Phase 2 retirement (not implemented here)
 
 After the combined page is merged and production-verified, reconcile discovery surfaces, internal links including old fragment links, registry, sitemaps, schema, redirect configuration and build contracts. Use permanent redirects to the relevant surviving chapters, explicitly map legacy stop anchors where feasible, retain source history, verify old URLs and no loops or broken destinations. Update navigation/discovery surfaces without altering successful-tool primary functionality. Remove redundant public HTML only after redirect and migration tests prove the replacement. No general mass retirement. Separate owner-approved release and review required.
+
+## Implementation evidence limits
+
+The surviving field-guide route is in the Field Guides registry but not benchmarks/tool-network-registry.json. The standard tool-owner Foundry generator cannot be claimed successful without a supported guide owner. The dedicated pinned-before/after browser replay provides actual behavioral evidence; formal Foundry adoption and Experience OS score remain NOT VERIFIED. No fabricated registry entry or acceptance score.
