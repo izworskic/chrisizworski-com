@@ -158,12 +158,15 @@
           showSelection(o);
         }
         describe(chosen);
-        if(s.choice && config.loadHistory && config.loadHistorical){
+        var historyButton,historyOutput,historyRequest=0;
+        if(config.loadHistory && config.loadHistorical){
           var historyBox=node('div',undefined,card);
-          var historyButton=button('Recent packet price history',historyBox,function(){
-            var selected=s.choice,version=token;
+          historyButton=button('Recent packet price history',historyBox,function(){
+            var selected=s.choice,version=token,request=++historyRequest;
+            if(!selected)return;
             historyButton.disabled=true;
-            var output=node('p','Reading archived observations…',historyBox);
+            historyOutput.textContent='';
+            var output=node('p','Reading archived observations…',historyOutput);
             config.loadHistory().then(function(h){
               if(!h||h.schema!==1||h.currentObservedAt!==feed.generatedAt||!Array.isArray(h.snapshots))throw Error('History unavailable');
               var refs=h.snapshots.slice(-4).reverse();
@@ -171,17 +174,19 @@
                 return config.loadHistorical(ref.commit,s.crop).then(function(pair){return {ref:ref,value:historicalObservation(pair,ref,s.crop,s.name,selected)};}).catch(function(){return {ref:ref,value:null};});
               }));
             }).then(function(rows){
-              if(version!==token||selected!==s.choice)return;
+              if(version!==token||selected!==s.choice||request!==historyRequest)return;
               output.textContent=rows.length?'Up to four previous weekly observations (not checkout quotes).':'No previous observations archived yet.';
-              var list=node('ul',undefined,historyBox);
+              var list=node('ul',undefined,historyOutput);
               rows.forEach(function(r){var v=r.value;node('li',date(r.ref.observedAt)+': '+(v?money(v.cents)+' per pack, '+(v.count===null?'count not stated':v.count+' seeds')+(v.available?'':' (sold out)')+(v.baseline?' — original unreviewed baseline':''):'Not confirmed; no price assumed'),list);});
-            }).catch(function(){output.textContent='Archived prices unavailable; no historical estimate.';historyButton.disabled=false;});
+            }).catch(function(){if(request!==historyRequest)return;output.textContent='Archived prices unavailable; no historical estimate.';historyButton.disabled=false;});
           });
+          historyButton.disabled=!s.choice;
+          historyOutput=node('div',undefined,historyBox);
         }
         select.addEventListener('change',function(){
           var o=row.options.find(function(x){return x.key===select.value;});
           s.choice=o?o.key:'';s.snapshot=o?{cents:o.cents,at:feed.generatedAt,retailer:o.retailer,label:o.label,href:o.href}:null;
-          changes.delete(k);persist();describe(o);updateSummary();
+          changes.delete(k);if(historyButton){++historyRequest;historyOutput.textContent='';historyButton.disabled=!s.choice;}persist();describe(o);updateSummary();
         });
       });
     }
