@@ -9,6 +9,9 @@ on:
     - cron: '41 9 * * 1'
   workflow_dispatch:
   push:
+    branches-ignore:
+      - seed-finder-data
+      - research/seed-price-baseline-*
     paths:
       - '.github/workflows/seed-finder-harvest.yml'
       - 'scripts/seed-finder/**'
@@ -43,14 +46,15 @@ jobs:
           mkdir -p "$RUNNER_TEMP/seed-finder-prior"
           git archive "$prior" seed-finder | tar -x -C "$RUNNER_TEMP/seed-finder-prior"
       - name: Harvest
+        if: github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch'
         run: node scripts/seed-finder/harvest.mjs --out "$RUNNER_TEMP/seed-finder"
       - name: Build historical manifest and change evidence
         if: github.ref == 'refs/heads/main'
         env:
           PRIOR_SHA: ${{ steps.prior.outputs.sha }}
         run: node scripts/seed-finder/build-price-history.mjs "$RUNNER_TEMP/seed-finder-prior/seed-finder" "$RUNNER_TEMP/seed-finder" "$PRIOR_SHA"
-      # Only main publishes. Branch pushes and manual runs on other refs run the tests and the
-      # full read as a check, so unmerged parser changes cannot rewrite the data the live page reads.
+      # Only main publishes. Branch pushes run focused tests; a manual branch run can
+      # perform the full read without rewriting live data. Avoid extra retailer traffic.
       - name: Publish one data commit to seed-finder-data (not main)
         if: github.ref == 'refs/heads/main'
         uses: actions/github-script@v7
