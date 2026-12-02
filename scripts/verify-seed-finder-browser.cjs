@@ -159,6 +159,41 @@ const index=(ageDays)=>({schema:1,generatedAt:new Date(Date.now()-ageDays*864e5)
    await ctx.close();
   }
 
+
+  // Weekly price observation: existing saved choice survives a price update, historical
+  // observation loads only on request, and an unresolved hold removes it from the subtotal.
+  {
+   const {ctx,page}=await open(390,{query:'?q=Cherokee%20Purple'});
+   const shopping=page.locator('#seed-shopping');
+   await page.locator('[data-save-name="Cherokee Purple"]').click();
+   await shopping.getByRole('combobox',{name:/Cherokee Purple/}).selectOption({index:1});
+   const prior=index(7),next=index(0),commit='a'.repeat(40);
+   next.priceHistorySchema=1;
+   next.priceQuality={observedAt:next.generatedAt,heldStores:[],heldPackets:[],quarantinedStores:[]};
+   const changed=JSON.parse(JSON.stringify(crops.tomato));
+   changed.generatedAt=next.generatedAt;
+   changed.varieties[0].o[0].p=3;
+   changed.varieties[0].o[0].z[0][1]=3;
+   const json=(route,data)=>route.fulfill({status:200,contentType:'application/json',body:JSON.stringify(data)});
+   await page.route(DATA+'index.json',route=>json(route,next));
+   await page.route(DATA+'crops/tomato.json',route=>json(route,changed));
+   await page.route(DATA+'price-history/index.json',route=>json(route,{schema:1,currentObservedAt:next.generatedAt,snapshots:[{observedAt:prior.generatedAt,commit}]}));
+   const archive='https://raw.githubusercontent.com/izworskic/chrisizworski-com/'+commit+'/seed-finder/';
+   await page.route(archive+'index.json',route=>json(route,prior));
+   await page.route(archive+'crops/tomato.json',route=>json(route,crops.tomato));
+   await page.reload({waitUntil:'domcontentloaded'});
+   await shopping.getByText(/Previously \$3\.50/).waitFor();
+   assert.match(await shopping.locator('[data-shopping-summary]').innerText(),/\$3\.00/);
+   await shopping.getByRole('button',{name:'Recent packet price history'}).click();
+   await shopping.getByText(/\$3\.50 per pack, 25 seeds/).waitFor();
+   next.priceQuality.heldPackets=[JSON.stringify(['baker-creek','https://example.com/baker-creek','Packet'])];
+   await page.reload({waitUntil:'domcontentloaded'});
+   await shopping.getByText(/Previous selection is not confirmed/).waitFor();
+   assert.match(await shopping.locator('[data-shopping-summary]').innerText(),/No confirmed subtotal yet/);
+   assert.equal(await shopping.getByRole('combobox',{name:/Cherokee Purple/}).locator('option').count(),2);
+   await ctx.close();
+  }
+
   // Race (#2093 review): tomato answers slowly, pepper was asked last and must stay.
   {
    const {ctx,page}=await open(390,{delay:{tomato:1500}});
