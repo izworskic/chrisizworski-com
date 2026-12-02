@@ -1853,6 +1853,37 @@
       }
     },
     {
+      "id": "heirloom-tomatoes-michigan",
+      "name": "Best Heirloom Tomatoes for Michigan",
+      "canonical": "https://chrisizworski.com/heirloom-tomatoes-michigan/",
+      "aliases": [],
+      "kind": "authority-guide",
+      "cluster": "gardening",
+      "primaryIntent": "choose heirloom tomato varieties suited to Michigan gardens",
+      "seasons": [
+        11,
+        12,
+        1,
+        2,
+        3,
+        4
+      ],
+      "geographies": [
+        "michigan-zone-6a"
+      ],
+      "personas": [
+        "gardener",
+        "seed-saver"
+      ],
+      "networkRole": "support",
+      "searchTreatment": {
+        "status": "active"
+      },
+      "searchEvidence": {
+        "status": "known-demand"
+      }
+    },
+    {
       "id": "seed-finder",
       "name": "Seed Finder",
       "canonical": "https://chrisizworski.com/seed-finder/",
@@ -5744,6 +5775,14 @@
       "strength": "strong",
       "surface": "garden",
       "reason": "Crop-specific timing connects into the full-season calendar."
+    },
+    {
+      "from": "heirloom-tomatoes-michigan",
+      "to": "seed-finder",
+      "type": "decision-next",
+      "strength": "strong",
+      "surface": "garden",
+      "reason": "A gardener choosing a tomato from the field guide can compare packet listings for that selected variety and build a seed order."
     },
     {
       "from": "heirloom-matchmaker",
