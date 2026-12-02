@@ -32,14 +32,30 @@ jobs:
         with:
           node-version: '22'
       - name: Test the parsers
-        run: node --test tests/seed-finder.test.js
+        run: node --test tests/seed-finder.test.js tests/seed-price-intelligence.test.js
+      - name: Pin prior data revision for historical retention
+        id: prior
+        if: github.ref == 'refs/heads/main'
+        run: |
+          git fetch --no-tags origin refs/heads/seed-finder-data
+          prior="$(git rev-parse FETCH_HEAD)"
+          echo "sha=$prior" >> "$GITHUB_OUTPUT"
+          mkdir -p "$RUNNER_TEMP/seed-finder-prior"
+          git archive "$prior" seed-finder | tar -x -C "$RUNNER_TEMP/seed-finder-prior"
       - name: Harvest
         run: node scripts/seed-finder/harvest.mjs --out "$RUNNER_TEMP/seed-finder"
+      - name: Build historical manifest and change evidence
+        if: github.ref == 'refs/heads/main'
+        env:
+          PRIOR_SHA: ${{ steps.prior.outputs.sha }}
+        run: node scripts/seed-finder/build-price-history.mjs "$RUNNER_TEMP/seed-finder-prior/seed-finder" "$RUNNER_TEMP/seed-finder" "$PRIOR_SHA"
       # Only main publishes. Branch pushes and manual runs on other refs run the tests and the
       # full read as a check, so unmerged parser changes cannot rewrite the data the live page reads.
       - name: Publish one data commit to seed-finder-data (not main)
         if: github.ref == 'refs/heads/main'
         uses: actions/github-script@v7
+        env:
+          PRIOR_SHA: ${{ steps.prior.outputs.sha }}
         with:
           script: |
             const fs = require('node:fs');
@@ -58,13 +74,13 @@ jobs:
               tree.push({path: 'seed-finder/' + path.relative(dir, f).split(path.sep).join('/'), mode: '100644', type: 'blob', sha: blob.data.sha});
             }
             const newTree = await github.rest.git.createTree({owner, repo, base_tree: baseCommit.data.tree.sha, tree});
-            const commit = await github.rest.git.createCommit({owner, repo, message: 'data(seed-finder): weekly harvest', tree: newTree.data.sha, parents: [context.sha]});
-            try {
-              await github.rest.git.updateRef({owner, repo, ref: 'heads/seed-finder-data', sha: commit.data.sha, force: true});
-            } catch (e) {
-              if (e.status !== 422 && e.status !== 404) throw e;
-              await github.rest.git.createRef({owner, repo, ref: 'refs/heads/seed-finder-data', sha: commit.data.sha});
-            }
+            const prior = process.env.PRIOR_SHA;
+            const head = await github.rest.git.getRef({owner, repo, ref: 'heads/seed-finder-data'});
+            if (!prior || head.data.object.sha !== prior) throw new Error('Data branch changed during harvest; refusing publication');
+            // Keep prior raw observations reachable forever through Git ancestry. Main
+            // remains a parent too, so the deploy ignore script stays current.
+            const commit = await github.rest.git.createCommit({owner, repo, message: 'data(seed-finder): weekly harvest with price history', tree: newTree.data.sha, parents: [prior, context.sha]});
+            await github.rest.git.updateRef({owner, repo, ref: 'heads/seed-finder-data', sha: commit.data.sha, force: false});
             core.info(`Published ${files.length} files as ${commit.data.sha}`);
       - name: Summary
         if: always()
