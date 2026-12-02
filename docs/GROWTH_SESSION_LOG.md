@@ -2572,3 +2572,8 @@ This is an operational journal, not a record of proven ranking lift unless measu
 - Audit 15 trail-system dossiers against NPS, DNR and operator pages/maps. Correct Munising approach, Tahquamenon segments and new boardwalk, Paradise and Pine Bowl grooming/length distinctions, Porkies closure scope, Vasa approaches and shared use, Sleeping Bear lengths, Hartwick bridges, Silver Lake seasonal access, Muskegon mapped routes and uncertain Bay City lengths. Retire unsupported exact route-count claim; preserve 18 credited photographs and existing canonical, Person, ads and weather reference IDs.
 - Compare documented modes and distances; map uses the same shared-use membership and explicit fit-to-results control, with official access links. Regional reference points are not verified parking or route geometry. Current trail grooming, plowing, opening and individual route measurements NOT VERIFIED. No new API, provider, dependency or route. Commercial outcomes NOT MEASURED.
 - PR #2089 claimed. Full CI, independent review and production browser acceptance pending.
+
+
+## 2026-12-01: Holiday travel seasonal default (G-003)
+- Correct the bare URL to select Christmas after Thanksgiving Monday through year-end; preserve shared holiday and year selections. Evergreen description reflects the existing historical flight records for both holidays. No new provider, route, dependency, ads, or risk-calculation change. Commercial outcome NOT MEASURED.
+- PR #2096 claimed. Full CI, independent review, browser acceptance and production replay pending.
