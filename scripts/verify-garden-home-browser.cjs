@@ -52,7 +52,14 @@ const assert=require('node:assert/strict');
    // Each catalogue guide is one titled link (the repeated button under it was removed);
    // the title text must stay legible against the card it sits on.
    const guideLinks=page.locator('.guide-card h3 a');
-   assert.equal(await guideLinks.count(),17,'every catalogue guide keeps its title link');
+   assert.equal(await guideLinks.count(),await page.locator('.guide-card').count(),'every catalogue guide keeps its title link');
+   assert.ok(await guideLinks.count()>=17,'existing catalogue resources must remain');
+   for(const href of ['/seed-catalogs/','/seed-finder/','/heirloom-variety-matchmaker/']){
+     const card=page.locator('.category[aria-labelledby="cat-seeds"] .guide-card a[href="'+href+'"]');
+     assert.equal(await card.count(),1);
+     assert.ok(await card.isVisible());
+     assert.equal(await page.locator('[data-garden-result][href="'+href+'"]').count(),1);
+   }
    assert.equal(await page.locator('a.card-link').count(),0,'no repeated guide buttons');
    const checkContrast=async()=>{
     const low=await guideLinks.evaluateAll(links=>{
@@ -96,6 +103,8 @@ const assert=require('node:assert/strict');
    assert.equal(await page.locator('[data-garden-result]:visible').count(),1);
    await page.locator('#garden-find').fill('');
    await page.screenshot({path:`artifacts/garden-home-browser/hub-${width}.png`,fullPage:true,animations:'disabled'});
+   await page.locator('#garden-find').fill('free seed catalogs');
+   assert.ok(await page.locator('[data-garden-result][href="/seed-catalogs/"]').isVisible());
    await page.locator('#garden-find').fill('tomatoes');
    // Shared hub search (PR #1766) reports in its own status line under the box.
    assert.match(await page.locator('#hub-search-status').innerText(),/2 featured tools match/);
