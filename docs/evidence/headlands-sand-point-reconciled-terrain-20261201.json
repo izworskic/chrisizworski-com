@@ -1,0 +1,1629 @@
+{
+  "status": "RESEARCH_ONLY",
+  "retrieved": "2026-12-01",
+  "method": "Reconciled source responses from seven near rays and two distant batches; failed northwest requests recovered with two smaller requests. Every required Sand Point distance is present exactly once per bearing. 1.7m modeled eye height and Earth curvature, bare earth only; different density than Headlands. Reference positions manually interpreted from 2022 NAIP, not current surveys.",
+  "headlands": {
+    "site": {
+      "id": "headlands",
+      "lat": 45.778219,
+      "lon": -84.790979
+    },
+    "sampleRecords": 203,
+    "uniqueLocations": 197,
+    "source": "headlands-observer-terrain-20261201.json",
+    "rays": [
+      {
+        "bearing": 315,
+        "max": {
+          "distanceM": 50,
+          "elevationM": 181.205871582,
+          "angleDeg": 0.0041080234259750605
+        },
+        "samples": [
+          {
+            "distanceM": 5,
+            "elevationM": 179.605438232,
+            "angleDeg": -17.7098860018418
+          },
+          {
+            "distanceM": 10,
+            "elevationM": 179.625427246,
+            "angleDeg": -8.959901105044368
+          },
+          {
+            "distanceM": 15,
+            "elevationM": 179.757705688,
+            "angleDeg": -5.500252439012585
+          },
+          {
+            "distanceM": 20,
+            "elevationM": 180.221923828,
+            "angleDeg": -2.805815418452603
+          },
+          {
+            "distanceM": 30,
+            "elevationM": 180.210418701,
+            "angleDeg": -1.8933989106933709
+          },
+          {
+            "distanceM": 40,
+            "elevationM": 180.606903076,
+            "angleDeg": -0.8526600329730658
+          },
+          {
+            "distanceM": 50,
+            "elevationM": 181.205871582,
+            "angleDeg": 0.0041080234259750605
+          },
+          {
+            "distanceM": 75,
+            "elevationM": 181.134399414,
+            "angleDeg": -0.05204937618982574
+          },
+          {
+            "distanceM": 100,
+            "elevationM": 180.588851929,
+            "angleDeg": -0.351805032093971
+          },
+          {
+            "distanceM": 150,
+            "elevationM": 178.614517212,
+            "angleDeg": -0.9889564394578202
+          },
+          {
+            "distanceM": 200,
+            "elevationM": 177.34602356,
+            "angleDeg": -1.105443927565173
+          },
+          {
+            "distanceM": 300,
+            "elevationM": 176.387771606,
+            "angleDeg": -0.9207368856414315
+          },
+          {
+            "distanceM": 400,
+            "elevationM": 176.387771606,
+            "angleDeg": -0.6913654618806128
+          },
+          {
+            "distanceM": 500,
+            "elevationM": 176.387771606,
+            "angleDeg": -0.5539113461440048
+          },
+          {
+            "distanceM": 750,
+            "elevationM": 176.387771606,
+            "angleDeg": -0.371154128029141
+          },
+          {
+            "distanceM": 1000,
+            "elevationM": 176.970001221,
+            "angleDeg": -0.24697592371236965
+          },
+          {
+            "distanceM": 1250,
+            "elevationM": 176.970001221,
+            "angleDeg": -0.19960462602316062
+          },
+          {
+            "distanceM": 1500,
+            "elevationM": 176.970001221,
+            "angleDeg": -0.16839831888144816
+          },
+          {
+            "distanceM": 2000,
+            "elevationM": 176.970001221,
+            "angleDeg": -0.1302334051383846
+          },
+          {
+            "distanceM": 2500,
+            "elevationM": 176.970001221,
+            "angleDeg": -0.10823371643355723
+          },
+          {
+            "distanceM": 3000,
+            "elevationM": 176.970001221,
+            "angleDeg": -0.09431667078831811
+          },
+          {
+            "distanceM": 4000,
+            "elevationM": 176.970001221,
+            "angleDeg": -0.0786065708493486
+          },
+          {
+            "distanceM": 5000,
+            "elevationM": 176.970001221,
+            "angleDeg": -0.0709791430978658
+          },
+          {
+            "distanceM": 7500,
+            "elevationM": 176.970001221,
+            "angleDeg": -0.06605526458398649
+          },
+          {
+            "distanceM": 10000,
+            "elevationM": 176.958999634,
+            "angleDeg": -0.0692771040338607
+          },
+          {
+            "distanceM": 15000,
+            "elevationM": 176.957397461,
+            "angleDeg": -0.08366250074098247
+          },
+          {
+            "distanceM": 20000,
+            "elevationM": 176.955001831,
+            "angleDeg": -0.10209894097009345
+          },
+          {
+            "distanceM": 30000,
+            "elevationM": 176.944000244,
+            "angleDeg": -0.14303011070950608
+          }
+        ]
+      },
+      {
+        "bearing": 330,
+        "max": {
+          "distanceM": 50,
+          "elevationM": 181.877212524,
+          "angleDeg": 0.7733611061655209
+        },
+        "samples": [
+          {
+            "distanceM": 5,
+            "elevationM": 179.665435791,
+            "angleDeg": -17.083833049225053
+          },
+          {
+            "distanceM": 10,
+            "elevationM": 180.005432129,
+            "angleDeg": -6.823942405093154
+          },
+          {
+            "distanceM": 15,
+            "elevationM": 180.426025391,
+            "angleDeg": -2.9617767137723137
+          },
+          {
+            "distanceM": 20,
+            "elevationM": 180.601928711,
+            "angleDeg": -1.7189107955804586
+          },
+          {
+            "distanceM": 30,
+            "elevationM": 180.461883545,
+            "angleDeg": -1.4135391046032697
+          },
+          {
+            "distanceM": 40,
+            "elevationM": 180.851928711,
+            "angleDeg": -0.5017367890839662
+          },
+          {
+            "distanceM": 50,
+            "elevationM": 181.877212524,
+            "angleDeg": 0.7733611061655209
+          },
+          {
+            "distanceM": 75,
+            "elevationM": 181.796447754,
+            "angleDeg": 0.45370880204054687
+          },
+          {
+            "distanceM": 100,
+            "elevationM": 182.080673218,
+            "angleDeg": 0.5029282660201497
+          },
+          {
+            "distanceM": 150,
+            "elevationM": 181.181121826,
+            "angleDeg": -0.008683916116833078
+          },
+          {
+            "distanceM": 200,
+            "elevationM": 181.016113281,
+            "angleDeg": -0.05417783970984456
+          },
+          {
+            "distanceM": 300,
+            "elevationM": 177.292510986,
+            "angleDeg": -0.7479811631073208
+          },
+          {
+            "distanceM": 400,
+            "elevationM": 176.387771606,
+            "angleDeg": -0.6913654618806128
+          },
+          {
+            "distanceM": 500,
+            "elevationM": 176.387771606,
+            "angleDeg": -0.5539113461440048
+          },
+          {
+            "distanceM": 750,
+            "elevationM": 176.387771606,
+            "angleDeg": -0.371154128029141
+          },
+          {
+            "distanceM": 1000,
+            "elevationM": 176.387771606,
+            "angleDeg": -0.28033451603222537
+          },
+          {
+            "distanceM": 1250,
+            "elevationM": 176.387771606,
+            "angleDeg": -0.22629169661405907
+          },
+          {
+            "distanceM": 1500,
+            "elevationM": 176.970001221,
+            "angleDeg": -0.16839831888144816
+          },
+          {
+            "distanceM": 2000,
+            "elevationM": 176.970001221,
+            "angleDeg": -0.1302334051383846
+          },
+          {
+            "distanceM": 2500,
+            "elevationM": 176.970001221,
+            "angleDeg": -0.10823371643355723
+          },
+          {
+            "distanceM": 3000,
+            "elevationM": 176.970001221,
+            "angleDeg": -0.09431667078831811
+          },
+          {
+            "distanceM": 4000,
+            "elevationM": 176.970001221,
+            "angleDeg": -0.0786065708493486
+          },
+          {
+            "distanceM": 5000,
+            "elevationM": 176.970001221,
+            "angleDeg": -0.0709791430978658
+          },
+          {
+            "distanceM": 7500,
+            "elevationM": 176.970001221,
+            "angleDeg": -0.06605526458398649
+          },
+          {
+            "distanceM": 10000,
+            "elevationM": 176.32069397,
+            "angleDeg": -0.07293432045859183
+          },
+          {
+            "distanceM": 15000,
+            "elevationM": 176.955001831,
+            "angleDeg": -0.08367165135402155
+          },
+          {
+            "distanceM": 20000,
+            "elevationM": 176.32069397,
+            "angleDeg": -0.10391609326396882
+          },
+          {
+            "distanceM": 30000,
+            "elevationM": 203.329940796,
+            "angleDeg": -0.09263689269467984
+          }
+        ]
+      },
+      {
+        "bearing": 345,
+        "max": {
+          "distanceM": 40,
+          "elevationM": 182.297546387,
+          "angleDeg": 1.5685531982291505
+        },
+        "samples": [
+          {
+            "distanceM": 5,
+            "elevationM": 179.865432739,
+            "angleDeg": -14.966997776019866
+          },
+          {
+            "distanceM": 10,
+            "elevationM": 180.365432739,
+            "angleDeg": -4.782601766260994
+          },
+          {
+            "distanceM": 15,
+            "elevationM": 180.786026001,
+            "angleDeg": -1.5889091525855878
+          },
+          {
+            "distanceM": 20,
+            "elevationM": 180.56602478,
+            "angleDeg": -1.8216697924039222
+          },
+          {
+            "distanceM": 30,
+            "elevationM": 181.811203003,
+            "angleDeg": 1.1630246174435044
+          },
+          {
+            "distanceM": 40,
+            "elevationM": 182.297546387,
+            "angleDeg": 1.5685531982291505
+          },
+          {
+            "distanceM": 50,
+            "elevationM": 182.20274353,
+            "angleDeg": 1.1462861686263421
+          },
+          {
+            "distanceM": 75,
+            "elevationM": 181.983505249,
+            "angleDeg": 0.5965981231216763
+          },
+          {
+            "distanceM": 100,
+            "elevationM": 182.558563232,
+            "angleDeg": 0.7767044109486295
+          },
+          {
+            "distanceM": 150,
+            "elevationM": 182.401412964,
+            "angleDeg": 0.4574232452139801
+          },
+          {
+            "distanceM": 200,
+            "elevationM": 181.307373047,
+            "angleDeg": 0.02926191826759439
+          },
+          {
+            "distanceM": 300,
+            "elevationM": 180.252471924,
+            "angleDeg": -0.18271214091509308
+          },
+          {
+            "distanceM": 400,
+            "elevationM": 176.387771606,
+            "angleDeg": -0.6913654618806128
+          },
+          {
+            "distanceM": 500,
+            "elevationM": 176.387771606,
+            "angleDeg": -0.5539113461440048
+          },
+          {
+            "distanceM": 750,
+            "elevationM": 176.387771606,
+            "angleDeg": -0.371154128029141
+          },
+          {
+            "distanceM": 1000,
+            "elevationM": 176.387771606,
+            "angleDeg": -0.28033451603222537
+          },
+          {
+            "distanceM": 1250,
+            "elevationM": 176.387771606,
+            "angleDeg": -0.22629169661405907
+          },
+          {
+            "distanceM": 1500,
+            "elevationM": 176.970001221,
+            "angleDeg": -0.16839831888144816
+          },
+          {
+            "distanceM": 2000,
+            "elevationM": 176.970001221,
+            "angleDeg": -0.1302334051383846
+          },
+          {
+            "distanceM": 2500,
+            "elevationM": 176.970001221,
+            "angleDeg": -0.10823371643355723
+          },
+          {
+            "distanceM": 3000,
+            "elevationM": 176.970001221,
+            "angleDeg": -0.09431667078831811
+          },
+          {
+            "distanceM": 4000,
+            "elevationM": 176.970001221,
+            "angleDeg": -0.0786065708493486
+          },
+          {
+            "distanceM": 5000,
+            "elevationM": 176.970001221,
+            "angleDeg": -0.0709791430978658
+          },
+          {
+            "distanceM": 7500,
+            "elevationM": 176.970001221,
+            "angleDeg": -0.06605526458398649
+          },
+          {
+            "distanceM": 10000,
+            "elevationM": 176.32069397,
+            "angleDeg": -0.07293432045859183
+          },
+          {
+            "distanceM": 15000,
+            "elevationM": 179.595565796,
+            "angleDeg": -0.0735854589933137
+          },
+          {
+            "distanceM": 20000,
+            "elevationM": 195.293869019,
+            "angleDeg": -0.04956205213029031
+          },
+          {
+            "distanceM": 30000,
+            "elevationM": 216.457595825,
+            "angleDeg": -0.06756496782839143
+          }
+        ]
+      },
+      {
+        "bearing": 0,
+        "max": {
+          "distanceM": 30,
+          "elevationM": 182.170181274,
+          "angleDeg": 1.848141135711005
+        },
+        "samples": [
+          {
+            "distanceM": 5,
+            "elevationM": 179.962463379,
+            "angleDeg": -13.92433724733494
+          },
+          {
+            "distanceM": 10,
+            "elevationM": 180.502456665,
+            "angleDeg": -4.002129679113536
+          },
+          {
+            "distanceM": 15,
+            "elevationM": 181.07774353,
+            "angleDeg": -0.4750268274530773
+          },
+          {
+            "distanceM": 20,
+            "elevationM": 181.494781494,
+            "angleDeg": 0.8383482991656832
+          },
+          {
+            "distanceM": 30,
+            "elevationM": 182.170181274,
+            "angleDeg": 1.848141135711005
+          },
+          {
+            "distanceM": 40,
+            "elevationM": 181.84703064,
+            "angleDeg": 0.9235489091653419
+          },
+          {
+            "distanceM": 50,
+            "elevationM": 181.892578125,
+            "angleDeg": 0.7909655066262148
+          },
+          {
+            "distanceM": 75,
+            "elevationM": 182.058151245,
+            "angleDeg": 0.653616671216954
+          },
+          {
+            "distanceM": 100,
+            "elevationM": 182.808334351,
+            "angleDeg": 0.9197812824084873
+          },
+          {
+            "distanceM": 150,
+            "elevationM": 182.818115234,
+            "angleDeg": 0.6165777040804817
+          },
+          {
+            "distanceM": 200,
+            "elevationM": 184.021224976,
+            "angleDeg": 0.806669926113464
+          },
+          {
+            "distanceM": 300,
+            "elevationM": 184.519561768,
+            "angleDeg": 0.6322157096453803
+          },
+          {
+            "distanceM": 400,
+            "elevationM": 183.196273804,
+            "angleDeg": 0.28384476100101097
+          },
+          {
+            "distanceM": 500,
+            "elevationM": 176.387771606,
+            "angleDeg": -0.5539113461440048
+          },
+          {
+            "distanceM": 750,
+            "elevationM": 176.387771606,
+            "angleDeg": -0.371154128029141
+          },
+          {
+            "distanceM": 1000,
+            "elevationM": 176.387771606,
+            "angleDeg": -0.28033451603222537
+          },
+          {
+            "distanceM": 1250,
+            "elevationM": 176.970001221,
+            "angleDeg": -0.19960462602316062
+          },
+          {
+            "distanceM": 1500,
+            "elevationM": 176.970001221,
+            "angleDeg": -0.16839831888144816
+          },
+          {
+            "distanceM": 2000,
+            "elevationM": 176.970001221,
+            "angleDeg": -0.1302334051383846
+          },
+          {
+            "distanceM": 2500,
+            "elevationM": 176.970001221,
+            "angleDeg": -0.10823371643355723
+          },
+          {
+            "distanceM": 3000,
+            "elevationM": 176.970001221,
+            "angleDeg": -0.09431667078831811
+          },
+          {
+            "distanceM": 4000,
+            "elevationM": 176.970001221,
+            "angleDeg": -0.0786065708493486
+          },
+          {
+            "distanceM": 5000,
+            "elevationM": 176.970001221,
+            "angleDeg": -0.0709791430978658
+          },
+          {
+            "distanceM": 7500,
+            "elevationM": 176.32069397,
+            "angleDeg": -0.07101559949547316
+          },
+          {
+            "distanceM": 10000,
+            "elevationM": 186.33757019,
+            "angleDeg": -0.015541886340258307
+          },
+          {
+            "distanceM": 15000,
+            "elevationM": 191.069854736,
+            "angleDeg": -0.02975694149797804
+          },
+          {
+            "distanceM": 20000,
+            "elevationM": 190.722122192,
+            "angleDeg": -0.06265912942188061
+          },
+          {
+            "distanceM": 30000,
+            "elevationM": 200.969863892,
+            "angleDeg": -0.09714429519341525
+          }
+        ]
+      },
+      {
+        "bearing": 15,
+        "max": {
+          "distanceM": 30,
+          "elevationM": 182.307250977,
+          "angleDeg": 2.1096123803557516
+        },
+        "samples": [
+          {
+            "distanceM": 5,
+            "elevationM": 180.142456055,
+            "angleDeg": -11.965498544699734
+          },
+          {
+            "distanceM": 10,
+            "elevationM": 180.782455444,
+            "angleDeg": -2.402966586278273
+          },
+          {
+            "distanceM": 15,
+            "elevationM": 181.35774231,
+            "angleDeg": 0.5944575146160777
+          },
+          {
+            "distanceM": 20,
+            "elevationM": 181.734786987,
+            "angleDeg": 1.525612570162972
+          },
+          {
+            "distanceM": 30,
+            "elevationM": 182.307250977,
+            "angleDeg": 2.1096123803557516
+          },
+          {
+            "distanceM": 40,
+            "elevationM": 182.302810669,
+            "angleDeg": 1.5760880495958598
+          },
+          {
+            "distanceM": 50,
+            "elevationM": 182.126327515,
+            "angleDeg": 1.0587523025489984
+          },
+          {
+            "distanceM": 75,
+            "elevationM": 182.780639648,
+            "angleDeg": 1.2054076352448575
+          },
+          {
+            "distanceM": 100,
+            "elevationM": 184.464859009,
+            "angleDeg": 1.868316541933105
+          },
+          {
+            "distanceM": 150,
+            "elevationM": 184.85144043,
+            "angleDeg": 1.392999990518953
+          },
+          {
+            "distanceM": 200,
+            "elevationM": 186.938766479,
+            "angleDeg": 1.6420875592290576
+          },
+          {
+            "distanceM": 300,
+            "elevationM": 187.617935181,
+            "angleDeg": 1.223800960034127
+          },
+          {
+            "distanceM": 400,
+            "elevationM": 187.625366211,
+            "angleDeg": 0.9181892286491232
+          },
+          {
+            "distanceM": 500,
+            "elevationM": 182.540237427,
+            "angleDeg": 0.15109169670036832
+          },
+          {
+            "distanceM": 750,
+            "elevationM": 176.387771606,
+            "angleDeg": -0.371154128029141
+          },
+          {
+            "distanceM": 1000,
+            "elevationM": 176.387771606,
+            "angleDeg": -0.28033451603222537
+          },
+          {
+            "distanceM": 1250,
+            "elevationM": 176.387771606,
+            "angleDeg": -0.22629169661405907
+          },
+          {
+            "distanceM": 1500,
+            "elevationM": 176.970001221,
+            "angleDeg": -0.16839831888144816
+          },
+          {
+            "distanceM": 2000,
+            "elevationM": 176.970001221,
+            "angleDeg": -0.1302334051383846
+          },
+          {
+            "distanceM": 2500,
+            "elevationM": 176.970001221,
+            "angleDeg": -0.10823371643355723
+          },
+          {
+            "distanceM": 3000,
+            "elevationM": 176.970001221,
+            "angleDeg": -0.09431667078831811
+          },
+          {
+            "distanceM": 4000,
+            "elevationM": 176.970001221,
+            "angleDeg": -0.0786065708493486
+          },
+          {
+            "distanceM": 5000,
+            "elevationM": 176.970001221,
+            "angleDeg": -0.0709791430978658
+          },
+          {
+            "distanceM": 7500,
+            "elevationM": 176.32069397,
+            "angleDeg": -0.07101559949547316
+          },
+          {
+            "distanceM": 10000,
+            "elevationM": 190.638214111,
+            "angleDeg": 0.0090989877882468
+          },
+          {
+            "distanceM": 15000,
+            "elevationM": 187.770889282,
+            "angleDeg": -0.042358056274803386
+          },
+          {
+            "distanceM": 20000,
+            "elevationM": 176.32069397,
+            "angleDeg": -0.10391609326396882
+          },
+          {
+            "distanceM": 30000,
+            "elevationM": 180.11239624,
+            "angleDeg": -0.13697895623280923
+          }
+        ]
+      },
+      {
+        "bearing": 30,
+        "max": {
+          "distanceM": 300,
+          "elevationM": 203.347595215,
+          "angleDeg": 4.220480853228095
+        },
+        "samples": [
+          {
+            "distanceM": 5,
+            "elevationM": 180.262451172,
+            "angleDeg": -10.643356958294035
+          },
+          {
+            "distanceM": 10,
+            "elevationM": 180.942459106,
+            "angleDeg": -1.4872888667828768
+          },
+          {
+            "distanceM": 15,
+            "elevationM": 181.534133911,
+            "angleDeg": 1.268038061870436
+          },
+          {
+            "distanceM": 20,
+            "elevationM": 181.854141235,
+            "angleDeg": 1.8672366301786731
+          },
+          {
+            "distanceM": 30,
+            "elevationM": 182.275360107,
+            "angleDeg": 2.0487854831132832
+          },
+          {
+            "distanceM": 40,
+            "elevationM": 182.401138306,
+            "angleDeg": 1.7168156728855306
+          },
+          {
+            "distanceM": 50,
+            "elevationM": 182.310775757,
+            "angleDeg": 1.2700268981585074
+          },
+          {
+            "distanceM": 75,
+            "elevationM": 183.07585144,
+            "angleDeg": 1.430813203200127
+          },
+          {
+            "distanceM": 100,
+            "elevationM": 183.886734009,
+            "angleDeg": 1.5373687354346288
+          },
+          {
+            "distanceM": 150,
+            "elevationM": 186.977157593,
+            "angleDeg": 2.204150702251026
+          },
+          {
+            "distanceM": 200,
+            "elevationM": 187.558395386,
+            "angleDeg": 1.8194360955673485
+          },
+          {
+            "distanceM": 300,
+            "elevationM": 203.347595215,
+            "angleDeg": 4.220480853228095
+          },
+          {
+            "distanceM": 400,
+            "elevationM": 206.069625854,
+            "angleDeg": 3.5556419398282553
+          },
+          {
+            "distanceM": 500,
+            "elevationM": 189.065689087,
+            "angleDeg": 0.8987799973278678
+          },
+          {
+            "distanceM": 750,
+            "elevationM": 183.082565308,
+            "angleDeg": 0.14028496512668262
+          },
+          {
+            "distanceM": 1000,
+            "elevationM": 176.387771606,
+            "angleDeg": -0.28033451603222537
+          },
+          {
+            "distanceM": 1250,
+            "elevationM": 176.387771606,
+            "angleDeg": -0.22629169661405907
+          },
+          {
+            "distanceM": 1500,
+            "elevationM": 176.970001221,
+            "angleDeg": -0.16839831888144816
+          },
+          {
+            "distanceM": 2000,
+            "elevationM": 176.387771606,
+            "angleDeg": -0.14691295727794537
+          },
+          {
+            "distanceM": 2500,
+            "elevationM": 176.970001221,
+            "angleDeg": -0.10823371643355723
+          },
+          {
+            "distanceM": 3000,
+            "elevationM": 176.970001221,
+            "angleDeg": -0.09431667078831811
+          },
+          {
+            "distanceM": 4000,
+            "elevationM": 176.970001221,
+            "angleDeg": -0.0786065708493486
+          },
+          {
+            "distanceM": 5000,
+            "elevationM": 176.970001221,
+            "angleDeg": -0.0709791430978658
+          },
+          {
+            "distanceM": 7500,
+            "elevationM": 176.32069397,
+            "angleDeg": -0.07101559949547316
+          },
+          {
+            "distanceM": 10000,
+            "elevationM": 211.436904907,
+            "angleDeg": 0.1282664937893354
+          },
+          {
+            "distanceM": 15000,
+            "elevationM": 176.988998413,
+            "angleDeg": -0.08354179425276224
+          },
+          {
+            "distanceM": 20000,
+            "elevationM": 176.988998413,
+            "angleDeg": -0.10200154824573571
+          },
+          {
+            "distanceM": 30000,
+            "elevationM": 176.32069397,
+            "angleDeg": -0.14422053052397577
+          }
+        ]
+      },
+      {
+        "bearing": 45,
+        "max": {
+          "distanceM": 300,
+          "elevationM": 206.264785767,
+          "angleDeg": 4.774193195433289
+        },
+        "samples": [
+          {
+            "distanceM": 5,
+            "elevationM": 180.262451172,
+            "angleDeg": -10.643356958294035
+          },
+          {
+            "distanceM": 10,
+            "elevationM": 180.942459106,
+            "angleDeg": -1.4872888667828768
+          },
+          {
+            "distanceM": 15,
+            "elevationM": 181.695098877,
+            "angleDeg": 1.882408427958497
+          },
+          {
+            "distanceM": 20,
+            "elevationM": 181.914138794,
+            "angleDeg": 2.038917205090628
+          },
+          {
+            "distanceM": 30,
+            "elevationM": 182.242950439,
+            "angleDeg": 1.9869643258868475
+          },
+          {
+            "distanceM": 40,
+            "elevationM": 182.447525024,
+            "angleDeg": 1.7831977783339676
+          },
+          {
+            "distanceM": 50,
+            "elevationM": 182.345733643,
+            "angleDeg": 1.3100653787219023
+          },
+          {
+            "distanceM": 75,
+            "elevationM": 183.283477783,
+            "angleDeg": 1.589317792877692
+          },
+          {
+            "distanceM": 100,
+            "elevationM": 183.967819214,
+            "angleDeg": 1.5837926756407779
+          },
+          {
+            "distanceM": 150,
+            "elevationM": 187.461395264,
+            "angleDeg": 2.388818718929282
+          },
+          {
+            "distanceM": 200,
+            "elevationM": 188.345550537,
+            "angleDeg": 2.044682823416019
+          },
+          {
+            "distanceM": 300,
+            "elevationM": 206.264785767,
+            "angleDeg": 4.774193195433289
+          },
+          {
+            "distanceM": 400,
+            "elevationM": 208.696640015,
+            "angleDeg": 3.9303290398654527
+          },
+          {
+            "distanceM": 500,
+            "elevationM": 210.971054077,
+            "angleDeg": 3.405009419808575
+          },
+          {
+            "distanceM": 750,
+            "elevationM": 209.043899536,
+            "angleDeg": 2.122613494059115
+          },
+          {
+            "distanceM": 1000,
+            "elevationM": 206.208694458,
+            "angleDeg": 1.4279805287993241
+          },
+          {
+            "distanceM": 1250,
+            "elevationM": 198.385192871,
+            "angleDeg": 0.7819460948868704
+          },
+          {
+            "distanceM": 1500,
+            "elevationM": 183.324310303,
+            "angleDeg": 0.07431788262446544
+          },
+          {
+            "distanceM": 2000,
+            "elevationM": 176.387771606,
+            "angleDeg": -0.14691295727794537
+          },
+          {
+            "distanceM": 2500,
+            "elevationM": 176.387771606,
+            "angleDeg": -0.1215773825643441
+          },
+          {
+            "distanceM": 3000,
+            "elevationM": 176.970001221,
+            "angleDeg": -0.09431667078831811
+          },
+          {
+            "distanceM": 4000,
+            "elevationM": 176.970001221,
+            "angleDeg": -0.0786065708493486
+          },
+          {
+            "distanceM": 5000,
+            "elevationM": 176.973999023,
+            "angleDeg": -0.07093333173174007
+          },
+          {
+            "distanceM": 7500,
+            "elevationM": 176.762985229,
+            "angleDeg": -0.06763674811569113
+          },
+          {
+            "distanceM": 10000,
+            "elevationM": 176.32069397,
+            "angleDeg": -0.07293432045859183
+          },
+          {
+            "distanceM": 15000,
+            "elevationM": 176.974472046,
+            "angleDeg": -0.08359728076943686
+          },
+          {
+            "distanceM": 20000,
+            "elevationM": 176.992004395,
+            "angleDeg": -0.10199293676893145
+          },
+          {
+            "distanceM": 30000,
+            "elevationM": 176.32069397,
+            "angleDeg": -0.14422053052397577
+          }
+        ]
+      }
+    ]
+  },
+  "sandPoint": {
+    "site": {
+      "id": "sand-point",
+      "lat": 46.448739,
+      "lon": -86.606933
+    },
+    "sampleRecords": 101,
+    "uniqueLocations": 92,
+    "sources": [
+      "sand-point-observer-terrain-10km-20261201.json",
+      "sand-point-terrain-supplement-20261201.json",
+      "sand-point-northwest-recovery-20261201.json"
+    ],
+    "rays": [
+      {
+        "bearing": 315,
+        "samples": [
+          {
+            "distanceM": 10,
+            "elevationM": 183.977249146,
+            "angleDeg": -10.961464981837358
+          },
+          {
+            "distanceM": 25,
+            "elevationM": 183.079956055,
+            "angleDeg": -6.467799359171107
+          },
+          {
+            "distanceM": 50,
+            "elevationM": 183.079956055,
+            "angleDeg": -3.24440296317107
+          },
+          {
+            "distanceM": 100,
+            "elevationM": 183.079956055,
+            "angleDeg": -1.6238398754865762
+          },
+          {
+            "distanceM": 200,
+            "elevationM": 183.079956055,
+            "angleDeg": -0.8127573652299511
+          },
+          {
+            "distanceM": 500,
+            "elevationM": 183.079956055,
+            "angleDeg": -0.32700977586116886
+          },
+          {
+            "distanceM": 1000,
+            "elevationM": 183.079956055,
+            "angleDeg": -0.16687864278851683
+          },
+          {
+            "distanceM": 2000,
+            "elevationM": 243.212753296,
+            "angleDeg": 1.6320517397749155
+          },
+          {
+            "distanceM": 5000,
+            "elevationM": 208.183059692,
+            "angleDeg": 0.23269958710199587
+          },
+          {
+            "distanceM": 10000,
+            "elevationM": 245.472579956,
+            "angleDeg": 0.296276491990899
+          },
+          {
+            "bearing": 315,
+            "distanceM": 15000,
+            "elevationM": 183.529998779,
+            "angleDeg": -0.07655544599962988
+          },
+          {
+            "bearing": 315,
+            "distanceM": 20000,
+            "elevationM": 183.033004761,
+            "angleDeg": -0.09818557145283438
+          },
+          {
+            "bearing": 315,
+            "distanceM": 30000,
+            "elevationM": 183.033004761,
+            "angleDeg": -0.14040019433323908
+          }
+        ],
+        "max": {
+          "distanceM": 2000,
+          "elevationM": 243.212753296,
+          "angleDeg": 1.6320517397749155
+        }
+      },
+      {
+        "bearing": 330,
+        "samples": [
+          {
+            "distanceM": 10,
+            "elevationM": 184.220321655,
+            "angleDeg": -9.61324741967071
+          },
+          {
+            "distanceM": 25,
+            "elevationM": 183.779953003,
+            "angleDeg": -4.879308498446215
+          },
+          {
+            "distanceM": 50,
+            "elevationM": 183.079956055,
+            "angleDeg": -3.24440296317107
+          },
+          {
+            "distanceM": 100,
+            "elevationM": 183.079956055,
+            "angleDeg": -1.6238398754865762
+          },
+          {
+            "distanceM": 200,
+            "elevationM": 183.079956055,
+            "angleDeg": -0.8127573652299511
+          },
+          {
+            "distanceM": 500,
+            "elevationM": 183.079956055,
+            "angleDeg": -0.32700977586116886
+          },
+          {
+            "distanceM": 1000,
+            "elevationM": 183.079956055,
+            "angleDeg": -0.16687864278851683
+          },
+          {
+            "distanceM": 2000,
+            "elevationM": 238.584915161,
+            "angleDeg": 1.4995729934857926
+          },
+          {
+            "distanceM": 5000,
+            "elevationM": 183.079956055,
+            "angleDeg": -0.05495949480803848
+          },
+          {
+            "distanceM": 10000,
+            "elevationM": 201.00944519,
+            "angleDeg": 0.04152412888427265
+          },
+          {
+            "bearing": 330,
+            "distanceM": 15000,
+            "elevationM": 183.529968262,
+            "angleDeg": -0.07655556256577534
+          },
+          {
+            "bearing": 330,
+            "distanceM": 20000,
+            "elevationM": 183.529998779,
+            "angleDeg": -0.09676179258989281
+          },
+          {
+            "bearing": 330,
+            "distanceM": 30000,
+            "elevationM": 183.033004761,
+            "angleDeg": -0.14040019433323908
+          }
+        ],
+        "max": {
+          "distanceM": 2000,
+          "elevationM": 238.584915161,
+          "angleDeg": 1.4995729934857926
+        }
+      },
+      {
+        "bearing": 345,
+        "samples": [
+          {
+            "distanceM": 10,
+            "elevationM": 184.235321045,
+            "angleDeg": -9.529683358318046
+          },
+          {
+            "distanceM": 25,
+            "elevationM": 184.27130127,
+            "angleDeg": -3.759645481357216
+          },
+          {
+            "distanceM": 50,
+            "elevationM": 184.29548645,
+            "angleDeg": -1.8543321509304416
+          },
+          {
+            "distanceM": 100,
+            "elevationM": 184.343383789,
+            "angleDeg": -0.900309914115946
+          },
+          {
+            "distanceM": 200,
+            "elevationM": 184.606216431,
+            "angleDeg": -0.3755651157899016
+          },
+          {
+            "distanceM": 500,
+            "elevationM": 183.079956055,
+            "angleDeg": -0.32700977586116886
+          },
+          {
+            "distanceM": 1000,
+            "elevationM": 183.079956055,
+            "angleDeg": -0.16687864278851683
+          },
+          {
+            "distanceM": 2000,
+            "elevationM": 215.716171265,
+            "angleDeg": 0.8447130286621264
+          },
+          {
+            "distanceM": 5000,
+            "elevationM": 183.079956055,
+            "angleDeg": -0.05495949480803848
+          },
+          {
+            "distanceM": 10000,
+            "elevationM": 260.510955811,
+            "angleDeg": 0.38243699983634716
+          },
+          {
+            "bearing": 345,
+            "distanceM": 15000,
+            "elevationM": 183.529998779,
+            "angleDeg": -0.07655544599962988
+          },
+          {
+            "bearing": 345,
+            "distanceM": 20000,
+            "elevationM": 183.529724121,
+            "angleDeg": -0.09676257942485922
+          },
+          {
+            "bearing": 345,
+            "distanceM": 30000,
+            "elevationM": 183.033004761,
+            "angleDeg": -0.14040019433323908
+          }
+        ],
+        "max": {
+          "distanceM": 2000,
+          "elevationM": 215.716171265,
+          "angleDeg": 0.8447130286621264
+        }
+      },
+      {
+        "bearing": 0,
+        "samples": [
+          {
+            "distanceM": 10,
+            "elevationM": 184.115325928,
+            "angleDeg": -10.197022333501188
+          },
+          {
+            "distanceM": 25,
+            "elevationM": 184.008972168,
+            "angleDeg": -4.357842080978347
+          },
+          {
+            "distanceM": 50,
+            "elevationM": 184.298370361,
+            "angleDeg": -1.851030886491168
+          },
+          {
+            "distanceM": 100,
+            "elevationM": 184.692993164,
+            "angleDeg": -0.7000377676627821
+          },
+          {
+            "distanceM": 200,
+            "elevationM": 184.199554443,
+            "angleDeg": -0.49205847521107754
+          },
+          {
+            "distanceM": 500,
+            "elevationM": 184.67024231,
+            "angleDeg": -0.14477963721671014
+          },
+          {
+            "distanceM": 1000,
+            "elevationM": 183.079956055,
+            "angleDeg": -0.16687864278851683
+          },
+          {
+            "distanceM": 2000,
+            "elevationM": 183.079956055,
+            "angleDeg": -0.0901843855872749
+          },
+          {
+            "distanceM": 5000,
+            "elevationM": 183.079956055,
+            "angleDeg": -0.05495949480803848
+          },
+          {
+            "distanceM": 10000,
+            "elevationM": 183.529998779,
+            "angleDeg": -0.058625694143629795
+          },
+          {
+            "bearing": 0,
+            "distanceM": 15000,
+            "elevationM": 183.529998779,
+            "angleDeg": -0.07655544599962988
+          },
+          {
+            "bearing": 0,
+            "distanceM": 20000,
+            "elevationM": 183.033004761,
+            "angleDeg": -0.09818557145283438
+          },
+          {
+            "bearing": 0,
+            "distanceM": 30000,
+            "elevationM": 183.033004761,
+            "angleDeg": -0.14040019433323908
+          }
+        ],
+        "max": {
+          "distanceM": 5000,
+          "elevationM": 183.079956055,
+          "angleDeg": -0.05495949480803848
+        }
+      },
+      {
+        "bearing": 15,
+        "samples": [
+          {
+            "distanceM": 10,
+            "elevationM": 184.015319824,
+            "angleDeg": -10.751074272658402
+          },
+          {
+            "distanceM": 25,
+            "elevationM": 184.220840454,
+            "angleDeg": -3.874780557070445
+          },
+          {
+            "distanceM": 50,
+            "elevationM": 184.784713745,
+            "angleDeg": -1.294146546040747
+          },
+          {
+            "distanceM": 100,
+            "elevationM": 184.664779663,
+            "angleDeg": -0.7162004438600028
+          },
+          {
+            "distanceM": 200,
+            "elevationM": 184.272033691,
+            "angleDeg": -0.471296167824597
+          },
+          {
+            "distanceM": 500,
+            "elevationM": 184.036056519,
+            "angleDeg": -0.2174512398151605
+          },
+          {
+            "distanceM": 1000,
+            "elevationM": 183.079956055,
+            "angleDeg": -0.16687864278851683
+          },
+          {
+            "distanceM": 2000,
+            "elevationM": 183.079956055,
+            "angleDeg": -0.0901843855872749
+          },
+          {
+            "distanceM": 5000,
+            "elevationM": 183.542007446,
+            "angleDeg": -0.049664780301012824
+          },
+          {
+            "distanceM": 10000,
+            "elevationM": 183.529998779,
+            "angleDeg": -0.058625694143629795
+          },
+          {
+            "bearing": 15,
+            "distanceM": 15000,
+            "elevationM": 183.529998779,
+            "angleDeg": -0.07655544599962988
+          },
+          {
+            "bearing": 15,
+            "distanceM": 20000,
+            "elevationM": 183.529724121,
+            "angleDeg": -0.09676257942485922
+          },
+          {
+            "bearing": 15,
+            "distanceM": 30000,
+            "elevationM": 183.033004761,
+            "angleDeg": -0.14040019433323908
+          }
+        ],
+        "max": {
+          "distanceM": 5000,
+          "elevationM": 183.542007446,
+          "angleDeg": -0.049664780301012824
+        }
+      },
+      {
+        "bearing": 30,
+        "samples": [
+          {
+            "distanceM": 10,
+            "elevationM": 184.054840088,
+            "angleDeg": -10.53236197733302
+          },
+          {
+            "distanceM": 25,
+            "elevationM": 184.960845947,
+            "angleDeg": -2.1836729178406724
+          },
+          {
+            "distanceM": 50,
+            "elevationM": 184.153717041,
+            "angleDeg": -2.0166025091436266
+          },
+          {
+            "distanceM": 100,
+            "elevationM": 184.686920166,
+            "angleDeg": -0.7035168172213667
+          },
+          {
+            "distanceM": 200,
+            "elevationM": 183.918838501,
+            "angleDeg": -0.5724707156395368
+          },
+          {
+            "distanceM": 500,
+            "elevationM": 184.622055054,
+            "angleDeg": -0.15030145338747333
+          },
+          {
+            "distanceM": 1000,
+            "elevationM": 183.079956055,
+            "angleDeg": -0.16687864278851683
+          },
+          {
+            "distanceM": 2000,
+            "elevationM": 183.079956055,
+            "angleDeg": -0.0901843855872749
+          },
+          {
+            "distanceM": 5000,
+            "elevationM": 183.542007446,
+            "angleDeg": -0.049664780301012824
+          },
+          {
+            "distanceM": 10000,
+            "elevationM": 183.529998779,
+            "angleDeg": -0.058625694143629795
+          },
+          {
+            "bearing": 30,
+            "distanceM": 15000,
+            "elevationM": 183.529998779,
+            "angleDeg": -0.07655544599962988
+          },
+          {
+            "bearing": 30,
+            "distanceM": 20000,
+            "elevationM": 183.533004761,
+            "angleDeg": -0.09675318111035677
+          },
+          {
+            "bearing": 30,
+            "distanceM": 30000,
+            "elevationM": 183.033004761,
+            "angleDeg": -0.14040019433323908
+          }
+        ],
+        "max": {
+          "distanceM": 5000,
+          "elevationM": 183.542007446,
+          "angleDeg": -0.049664780301012824
+        }
+      },
+      {
+        "bearing": 45,
+        "samples": [
+          {
+            "distanceM": 10,
+            "elevationM": 184.12588501,
+            "angleDeg": -10.138408582122663
+          },
+          {
+            "distanceM": 25,
+            "elevationM": 184.917297363,
+            "angleDeg": -2.2833273077929617
+          },
+          {
+            "distanceM": 50,
+            "elevationM": 185.006225586,
+            "angleDeg": -1.040418429867474
+          },
+          {
+            "distanceM": 100,
+            "elevationM": 184.72064209,
+            "angleDeg": -0.6841984115903887
+          },
+          {
+            "distanceM": 200,
+            "elevationM": 184.392303467,
+            "angleDeg": -0.4368435799387801
+          },
+          {
+            "distanceM": 500,
+            "elevationM": 184.260940552,
+            "angleDeg": -0.19168175680634347
+          },
+          {
+            "distanceM": 1000,
+            "elevationM": 183.079956055,
+            "angleDeg": -0.16687864278851683
+          },
+          {
+            "distanceM": 2000,
+            "elevationM": 183.079956055,
+            "angleDeg": -0.0901843855872749
+          },
+          {
+            "distanceM": 5000,
+            "elevationM": 252.083190918,
+            "angleDeg": 0.7357188756565788
+          },
+          {
+            "distanceM": 10000,
+            "elevationM": 234.710403442,
+            "angleDeg": 0.23461509218635382
+          },
+          {
+            "bearing": 45,
+            "distanceM": 15000,
+            "elevationM": 231.72277832,
+            "angleDeg": 0.1075272402517057
+          },
+          {
+            "bearing": 45,
+            "distanceM": 20000,
+            "elevationM": 183.533004761,
+            "angleDeg": -0.09675318111035677
+          },
+          {
+            "bearing": 45,
+            "distanceM": 30000,
+            "elevationM": 183.033004761,
+            "angleDeg": -0.14040019433323908
+          }
+        ],
+        "max": {
+          "distanceM": 5000,
+          "elevationM": 252.083190918,
+          "angleDeg": 0.7357188756565788
+        }
+      }
+    ]
+  }
+}
