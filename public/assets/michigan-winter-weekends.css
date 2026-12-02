@@ -198,3 +198,13 @@
 .wkd-consolidated-note{max-width:none;margin-top:12px}
 .wkd-choice-group summary:focus-visible{outline:3px solid #477764;outline-offset:3px}
 @media(max-width:700px){.wkd-choice-grid{grid-template-columns:1fr}.wkd-consolidated-head{display:block}.wkd-consolidated-head>p{margin-top:8px}}
+
+/* Keep failed hero photographs compact and their original linked credits readable. */
+.wkd-hero-montage:has(>.wf-photo[data-media-status="fallback"]){height:auto;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:auto;align-items:stretch}
+.wkd-hero-montage:has(>.wf-photo[data-media-status="fallback"])>.wf-photo{grid-row:auto;height:auto;min-height:140px}
+.wkd-hero-montage>.wf-photo[data-media-status="fallback"]{display:flex;flex-direction:column;justify-content:space-between}
+.wkd-hero-montage>.wf-photo[data-media-status="fallback"] .wf-photo-unavailable{height:auto;min-height:0;flex:1;padding:12px;gap:0}
+.wkd-hero-montage>.wf-photo[data-media-status="fallback"] .wf-photo-unavailable strong,.wkd-hero-montage>.wf-photo[data-media-status="fallback"] .wf-photo-unavailable>span:last-child{display:none}
+.wkd-hero-montage>.wf-photo[data-media-status="fallback"] figcaption{position:static;background:none;color:#264d43;padding:8px;font-size:.69rem;line-height:1.35}
+.wkd-hero-montage>.wf-photo[data-media-status="fallback"] figcaption a{color:#264d43}
+@media(max-width:620px){.wkd-hero-montage:has(>.wf-photo[data-media-status="fallback"]){grid-template-columns:1fr}.wkd-hero-montage:has(>.wf-photo[data-media-status="fallback"])>.wf-photo{min-height:100px}.wkd-hero-montage>.wf-photo[data-media-status="fallback"]{min-height:0!important}}

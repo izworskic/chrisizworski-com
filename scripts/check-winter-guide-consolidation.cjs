@@ -9,7 +9,7 @@ const url='http://127.0.0.1:4173/michigan-winter-weekends/';
  const browser=await chromium.launch({executablePath:process.env.CHROME_PATH||undefined,headless:true,args:['--no-sandbox']});
  const evidence=[];
  try{
-  for(const width of [390,1366]){
+  for(const width of [360,390,768,1440]){
    const c=await browser.newContext({viewport:{width,height:900},reducedMotion:'reduce'});
    await c.route('**/*',r=>new URL(r.request().url()).hostname==='127.0.0.1'?r.continue():r.abort());
    const p=await c.newPage();
@@ -21,6 +21,12 @@ const url='http://127.0.0.1:4173/michigan-winter-weekends/';
    assert.equal(await p.locator('.wf-story').count(),12);
    assert.equal(await p.locator('.wkd-consolidated-entry').count(),30);
    assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+   await p.locator('.wkd-hero-montage .wf-photo[data-media-status="fallback"]').first().waitFor({timeout:15000});
+   const media=await p.locator('.wkd-hero-montage .wf-photo[data-media-status="fallback"]').evaluateAll(figs=>figs.map(fig=>{
+     const f=fig.getBoundingClientRect(),panel=fig.querySelector('.wf-photo-unavailable').getBoundingClientRect(),credit=fig.querySelector('figcaption').getBoundingClientRect();
+     return {within:credit.bottom<=f.bottom+1&&credit.top>=panel.bottom-1,readable:credit.height>0};
+   }));
+   assert.ok(media.length>0&&media.every(x=>x.within&&x.readable),'failed photo credit must not overlap or clip');
    await p.screenshot({path:out+'/after-'+width+'.png'});
    await p.locator('.wkd-hero-actions a[href="#early-snow"]').click();
    assert.equal(new URL(p.url()).hash,'#early-snow');
