@@ -1,0 +1,247 @@
+{
+  "status": "RESEARCH_ONLY",
+  "latitude": 46.448739,
+  "longitude": -86.606933,
+  "bearing": 315,
+  "evidence": [
+    {
+      "url": "https://elevation.nationalmap.gov/arcgis/rest/services/3DEPElevation/ImageServer/getSamples?geometry=%7B%22points%22%3A%5B%5B-86.606933%2C46.448739%5D%2C%5B-86.6070253%2C46.44880259%5D%2C%5B-86.60716374%2C46.44889798%5D%2C%5B-86.60739448%2C46.44905696%5D%2C%5B-86.60785596%2C46.44937491%5D%2C%5B-86.60877894%2C46.45001082%5D%5D%2C%22spatialReference%22%3A%7B%22wkid%22%3A4326%7D%7D&geometryType=esriGeometryMultipoint&returnFirstValueOnly=true&f=pjson",
+      "response": {
+        "samples": [
+          {
+            "location": {
+              "x": -86.606933,
+              "y": 46.448739,
+              "spatialReference": {
+                "wkid": 4326,
+                "latestWkid": 4326
+              }
+            },
+            "locationId": 0,
+            "value": "184.214065552",
+            "rasterId": 90713,
+            "resolution": 1
+          },
+          {
+            "location": {
+              "x": -86.6070253,
+              "y": 46.44880259,
+              "spatialReference": {
+                "wkid": 4326,
+                "latestWkid": 4326
+              }
+            },
+            "locationId": 1,
+            "value": "183.977249146",
+            "rasterId": 90713,
+            "resolution": 1
+          },
+          {
+            "location": {
+              "x": -86.60716374,
+              "y": 46.44889798,
+              "spatialReference": {
+                "wkid": 4326,
+                "latestWkid": 4326
+              }
+            },
+            "locationId": 2,
+            "value": "183.079956055",
+            "rasterId": 90713,
+            "resolution": 1
+          },
+          {
+            "location": {
+              "x": -86.60739448,
+              "y": 46.44905696,
+              "spatialReference": {
+                "wkid": 4326,
+                "latestWkid": 4326
+              }
+            },
+            "locationId": 3,
+            "value": "183.079956055",
+            "rasterId": 90713,
+            "resolution": 1
+          },
+          {
+            "location": {
+              "x": -86.60785596,
+              "y": 46.44937491,
+              "spatialReference": {
+                "wkid": 4326,
+                "latestWkid": 4326
+              }
+            },
+            "locationId": 4,
+            "value": "183.079956055",
+            "rasterId": 90713,
+            "resolution": 1
+          },
+          {
+            "location": {
+              "x": -86.60877894,
+              "y": 46.45001082,
+              "spatialReference": {
+                "wkid": 4326,
+                "latestWkid": 4326
+              }
+            },
+            "locationId": 5,
+            "value": "183.079956055",
+            "rasterId": 90713,
+            "resolution": 1
+          }
+        ]
+      },
+      "originElevationM": 184.214065552,
+      "samples": [
+        {
+          "distanceM": 10,
+          "elevationM": 183.977249146,
+          "angleDeg": -10.961464981837358
+        },
+        {
+          "distanceM": 25,
+          "elevationM": 183.079956055,
+          "angleDeg": -6.467799359171107
+        },
+        {
+          "distanceM": 50,
+          "elevationM": 183.079956055,
+          "angleDeg": -3.24440296317107
+        },
+        {
+          "distanceM": 100,
+          "elevationM": 183.079956055,
+          "angleDeg": -1.6238398754865762
+        },
+        {
+          "distanceM": 200,
+          "elevationM": 183.079956055,
+          "angleDeg": -0.8127573652299511
+        }
+      ]
+    },
+    {
+      "url": "https://elevation.nationalmap.gov/arcgis/rest/services/3DEPElevation/ImageServer/getSamples?geometry=%7B%22points%22%3A%5B%5B-86.606933%2C46.448739%5D%2C%5B-86.61154802%2C46.45191848%5D%2C%5B-86.61616358%2C46.45509778%5D%2C%5B-86.62539631%2C46.46145583%5D%2C%5B-86.65310745%2C46.48052549%5D%2C%5B-86.69933587%2C46.51229338%5D%5D%2C%22spatialReference%22%3A%7B%22wkid%22%3A4326%7D%7D&geometryType=esriGeometryMultipoint&returnFirstValueOnly=true&f=pjson",
+      "response": {
+        "samples": [
+          {
+            "location": {
+              "x": -86.61154802,
+              "y": 46.45191848,
+              "spatialReference": {
+                "wkid": 4326,
+                "latestWkid": 4326
+              }
+            },
+            "locationId": 1,
+            "value": "183.079956055",
+            "rasterId": 82817,
+            "resolution": 1
+          },
+          {
+            "location": {
+              "x": -86.61616358,
+              "y": 46.45509778,
+              "spatialReference": {
+                "wkid": 4326,
+                "latestWkid": 4326
+              }
+            },
+            "locationId": 2,
+            "value": "183.079956055",
+            "rasterId": 82817,
+            "resolution": 1
+          },
+          {
+            "location": {
+              "x": -86.62539631,
+              "y": 46.46145583,
+              "spatialReference": {
+                "wkid": 4326,
+                "latestWkid": 4326
+              }
+            },
+            "locationId": 3,
+            "value": "243.212753296",
+            "rasterId": 82817,
+            "resolution": 1
+          },
+          {
+            "location": {
+              "x": -86.65310745,
+              "y": 46.48052549,
+              "spatialReference": {
+                "wkid": 4326,
+                "latestWkid": 4326
+              }
+            },
+            "locationId": 4,
+            "value": "208.183059692",
+            "rasterId": 82817,
+            "resolution": 1
+          },
+          {
+            "location": {
+              "x": -86.606933,
+              "y": 46.448739,
+              "spatialReference": {
+                "wkid": 4326,
+                "latestWkid": 4326
+              }
+            },
+            "locationId": 0,
+            "value": "184.214065552",
+            "rasterId": 90713,
+            "resolution": 1
+          },
+          {
+            "location": {
+              "x": -86.69933587,
+              "y": 46.51229338,
+              "spatialReference": {
+                "wkid": 4326,
+                "latestWkid": 4326
+              }
+            },
+            "locationId": 5,
+            "value": "245.472579956",
+            "rasterId": 112775,
+            "resolution": 1
+          }
+        ]
+      },
+      "originElevationM": 184.214065552,
+      "samples": [
+        {
+          "distanceM": 500,
+          "elevationM": 183.079956055,
+          "angleDeg": -0.32700977586116886
+        },
+        {
+          "distanceM": 1000,
+          "elevationM": 183.079956055,
+          "angleDeg": -0.16687864278851683
+        },
+        {
+          "distanceM": 2000,
+          "elevationM": 243.212753296,
+          "angleDeg": 1.6320517397749155
+        },
+        {
+          "distanceM": 5000,
+          "elevationM": 208.183059692,
+          "angleDeg": 0.23269958710199587
+        },
+        {
+          "distanceM": 10000,
+          "elevationM": 245.472579956,
+          "angleDeg": 0.296276491990899
+        }
+      ]
+    }
+  ],
+  "failed": []
+}
