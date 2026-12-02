@@ -2586,3 +2586,7 @@ This is an operational journal, not a record of proven ranking lift unless measu
 ## 2026-12-01: Holiday travel seasonal default (G-003)
 - Correct the bare URL to select Christmas after Thanksgiving Monday through year-end; preserve shared holiday and year selections. Evergreen description reflects the existing historical flight records for both holidays. No new provider, route, dependency, ads, or risk-calculation change. Commercial outcome NOT MEASURED.
 - PR #2096 claimed. Full CI, independent review, browser acceptance and production replay pending.
+
+## 2026-12-02: Heirloom tomato seed-shopping handoff (G-028)
+- Existing guide has strong search demand; preserve its title, description, author, field notes and canonical. Add one contextual link per tomato using Seed Finder's existing query parameter and existing anonymous tool-open event. Registry records the single guide-to-finder relationship. Latest weekly index and tomato catalog contain all referenced variety names with matching observation timestamp; individual current price-quality eligibility and real browser replay NOT VERIFIED. No new requests to price sources, route, ads, dependency or service. Commercial outcome NOT MEASURED.
+- PR #2104 claimed; targeted source and context guards added, full CI, independent review and production acceptance pending. Review after merge plus 28 days.
