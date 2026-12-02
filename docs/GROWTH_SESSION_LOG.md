@@ -2574,6 +2574,11 @@ This is an operational journal, not a record of proven ranking lift unless measu
 - PR #2089 claimed. Full CI, independent review and production browser acceptance pending.
 
 
+## 2026-12-01: Michigan aurora regional answer (G-006)
+- Public competitor comparison: Aurora Hunt (local city estimates), GalaxOS (direct tonight verdict), AuroraHour (local timing and sky cover). Our existing regional forecasts, saved regions and park planning already address these needs. Avoid duplicating tools or inventing a sighting probability.
+- Preserve pinned search title, metadata, canonical, identity and all forecast calculations. Correct static Kp guidance to match existing regional thresholds; distinguish signal time from a viewing recommendation, and omit the share/calendar viewing time when cloud evidence is missing or fully overcast. No new requests, routes, dependencies or ads. Commercial outcome NOT MEASURED.
+- PR #2097 claimed. CI, independent review, browser and production verification pending.
+
 ## 2026-12-01: Holiday travel seasonal default (G-003)
 - Correct the bare URL to select Christmas after Thanksgiving Monday through year-end; preserve shared holiday and year selections. Evergreen description reflects the existing historical flight records for both holidays. No new provider, route, dependency, ads, or risk-calculation change. Commercial outcome NOT MEASURED.
 - PR #2096 claimed. Full CI, independent review, browser acceptance and production replay pending.

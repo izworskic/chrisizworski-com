@@ -45,6 +45,13 @@ const intentionalRetirements = new Set([
 const intentionalChanges = new Set([
   // Dec 1 2026: seasonal holiday default and evergreen snippet (G-003).
   "/holiday-travel/",
+  // Dec 1 2026: local aurora source validity and access guidance, six existing routes.
+  "/northern-lights-michigan/marquette/",
+  "/northern-lights-michigan/munising/",
+  "/northern-lights-michigan/keweenaw/",
+  "/northern-lights-michigan/mackinaw-city/",
+  "/northern-lights-michigan/paradise-whitefish-point/",
+  "/northern-lights-michigan/sleeping-bear-dunes/",
   // Nov 29 2026: Michigan-to-Niagara corridor link carries direction and vehicle (#2070); unversioned shared border script.
   "/assets/michigan-border-crossings.js",
   // Nov 24 2026: aurora return features (since-last-check line, share link, calendar file); docs/return-contracts/northern-lights-michigan.md.

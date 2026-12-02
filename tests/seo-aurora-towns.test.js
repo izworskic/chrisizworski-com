@@ -90,11 +90,13 @@ test("new aurora landings are meaningful linked pages, not misleading copied reg
     assert.ok(desc?.length<=158,desc);
     assert.ok(page.length>12000,"distinct substantial location guidance");
     assert.ok(page.includes('<link rel="canonical" href="'+url+'">'));
-    assert.ok(page.includes("const REGION="+JSON.stringify(region)));
-    assert.ok(page.includes("TOWN="+JSON.stringify(slug)));
-    assert.ok(page.includes("'/api/aurora-town-sky?town='"),"local separate weather source");
-    assert.ok(page.includes("source_freshness?.ovation_fresh"),"refuse stale NOAA model output");
-    assert.ok(page.includes("local.status==='fulfilled'&&local.value.available"),"unknown local sky when unavailable");
+    assert.ok(page.includes('/assets/michigan-aurora-local.js'));
+    assert.ok(page.includes('"region":'+JSON.stringify(region)));
+    assert.ok(page.includes('"town":'+JSON.stringify(slug)));
+    const adapter=read("public/assets/michigan-aurora-local.js");
+    assert.ok(adapter.includes("'/api/aurora-town-sky?town='"),"retain separate weather source");
+    assert.ok(adapter.includes("s.ovation_fresh===true"),"refuse stale model output");
+    assert.ok(adapter.includes("local.available===true"),"unknown local sky when unavailable");
     assert.ok(page.includes("Unknown") || page.includes("unknown"));
     const matches=[...page.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)];
     assert.equal(matches.length,1);
@@ -102,7 +104,7 @@ test("new aurora landings are meaningful linked pages, not misleading copied reg
     assert.equal(json["@context"],"https://schema.org");
     const graph=json["@graph"];
     assert.equal(graph.find(x=>x["@type"]==="WebPage")?.url,url);
-    const editorialDate=slug==="paradise-whitefish-point"?"2026-10-19":"2026-10-11"; // Added contextual ice-viewing handoff.
+    const editorialDate="2026-12-01"; // Coordinated local forecast and access update.
     assert.equal(graph.find(x=>x["@type"]==="WebPage")?.dateModified,editorialDate);
     assert.ok(graph.find(x=>x["@type"]==="BreadcrumbList"));
     const faqs=graph.find(x=>x["@type"]==="FAQPage")?.mainEntity||[];
