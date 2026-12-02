@@ -1,0 +1,34 @@
+# Execution reliability candidate — Product Engineering OS
+
+2026-12-02 | SKILL GOVERNANCE / IMPLEMENT | Existing Product Engineering OS v2.0, change-intake, Foundry and Sentinel remain authoritative. Candidate advisory only; no new OS, automatic activation, GitHub workflow, paid API, scheduler, dependency, route, data change or release authority.
+
+## Smallest durable unit
+
+Use the existing PR as the durable execution record, not a second task tracker. Before a handoff, inspect the live PR, exact head, branch, base, current checks and review. Record the returned compact JSON as an explicitly dated checkpoint in the existing PR conversation only when there is a meaningful state change (not every poll). Keep objective links and the next action; never post raw API responses, private analytics, visitor information, tokens or agent traces. A later agent must re-read live evidence; a checkpoint is historical, not authority. No pre-PR atomic task claim or distributed lock is implemented; keep the existing one-PR-per-tool/five-open-PR rule and intake overlap review. Concurrent intake remains a residual risk.
+
+```sh
+node scripts/inspect-execution.mjs --pr 2101
+node --test tests/execution-reliability.test.js
+```
+
+Optional offline fixture: `--snapshot FILE` uses the same evaluator and is explicitly labeled untrusted. Live mode needs an already authorized GitHub CLI session and performs GET-only calls for this repository. No shell evaluation, mutation, merge, workflow dispatch, local state storage, external telemetry or credential printing. CLI unavailable, pagination bound exceeded, malformed evidence, ambiguous duplicate checks, stale head or changed main => conservative hold. `mergeAuthorized` is ALWAYS false, even when core checks and review appear green. The report is an advisory, not a replacement for any owner/repository gate. Extra check applicability and explicit review receipt, risk/independence, source/browser/ads/SEO constraints, owner approval and deployment/production verification remain manual. Skipped optional checks need scope review. A closed or merged PR does not prove deployment or acceptance. Review-provider alternative receipts require manual verification; this pilot recognizes only the existing exact-head Codex summary and will not pretend another provider failed.
+
+## Scope and research references
+
+| Reference | Adaptation | Not adopted |
+|---|---|---|
+| [Factory](https://github.com/addyosmani/factory) | GitHub as durable work context, explicit handoff | Separate worker system or autonomous merge |
+| [Software Factory Reliability](https://github.com/sjarmak/software-factory-reliability) | Fault cases for interruption, stale evidence, cancellation, conflicts | New monitoring service |
+| [DoorDash orchestrator](https://github.com/doordash-oss/agentic-orchestrator), [Symphony](https://github.com/openai/symphony) | Deterministic next-action classification | Agent fleet, Linear migration, execution daemon |
+| [Dark Factory](https://github.com/DUBSOpenHub/dark-factory) | Independent evaluator-owned holdouts as future scoped research | Hidden production mutation, weaker release rules |
+| [gh-aw](https://github.com/github/gh-aw), [Codex Action](https://github.com/openai/codex-action) | Evaluate existing approved agent execution paths | New credentials, paid provider calls or agent workflow |
+
+These are original local implementations of general methods, not vendored upstream code. Existing CI already cancels obsolete runs; existing Foundry records source-bound before/after proof, and Sentinel owns production incidents. Do not duplicate those systems. Existing `npm test` glob includes the new tests; no separate scheduled CI.
+
+## Evaluation and limits
+
+28 synthetic fault/decision cases passed in the authoring JavaScript isolate using the exact evaluator and case definitions written into the candidate. Node runner, exact live CLI with gh, independent review, full repository CI, fresh-context agent effectiveness and actual interruption recovery remain NOT VERIFIED until separately observed. Fixtures include stale/changed revisions, missing/skipped core checks, failing/timed-out/cancelled CI, duplicate checks, spoofed provider, stale/missing reviews, unresolved findings, draft/conflict/closed/merged, malformed data. This is not an atomic claim system, independent security audit, or proof of time savings. The core required check names are specific to the current central repository's normal PRs; other repositories and exceptional workflows require separate adoption. No auto-merge. If main has changed or the check set differs, hold for human reconciliation rather than weakening requirements.
+
+Next scoped investment: verify advisory against real historical and open PR receipts; complete Node CI and independent review; pilot a voluntary checkpoint on one ordinary change and recover it in another fresh context. Measure manual continuation count, repeat inspections, false-ready claims, time and actual costs against baseline. Only then decide whether to integrate a pointer into existing OS entrypoints and OS Registry. Do not make a new mandatory skill without the existing paired behavioral gate.
+
+Fresh-context evaluation feasibility: the repository has historical Phase 1 results, a skill maturity registry and normal CI, but the current connector exposes no general fresh-context agent execution action; Codex PR reviews are not a trial harness. The GitHub workflow inventory has no configured Codex Action/gh-aw evaluation runner. Do not infer API availability from ChatGPT subscription. Independent holdout tests for science and visitor tools should be designed with separate evaluator custody and synthetic/public fixtures; no actual independent agent results or Sentinel changes claimed. Cross-repo integration requires separate owning-repo review.
