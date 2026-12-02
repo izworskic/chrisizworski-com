@@ -6,7 +6,7 @@ This subsystem replaces the paid GSC Wizard dependency for first-party Search Co
 
 - Reads `sc-domain:chrisizworski.com` through the Google Search Console Search Analytics API.
 - Uses finalized data with a two-day lag by default for certified comparisons.
-- Independently collects a rolling seven-day awareness report including today using Google dataState=all. Missing rows are unavailable, not zero. Google's first_incomplete_date is used when present; otherwise completeness remains unconfirmed. Page rows are capped and non-exhaustive. This report is not used for certified comparisons.
+- Independently collects a rolling seven-day awareness report including today using Google dataState=all. Missing rows are unavailable, not zero. Google's first_incomplete_date is used when present; otherwise completeness remains unconfirmed. Page rows are capped at 1,000 and non-exhaustive; source requests run concurrently with eight-second timeouts. The stored awareness payload drops page rows above 512 KB. This report is not used for certified comparisons.
 - Compares current 28 days, previous 28 days, same period one year ago, current 7 days, and previous 7 days.
 - Retrieves page and query rows with Search Console pagination.
 - Classifies pages as `BREAKOUT`, `EMERGING`, `STABLE`, `DECAYING`, `SEASONAL`, or `NEW_UNPROVEN`.
@@ -49,6 +49,8 @@ The deployment uses:
 - `GET /api/gsc-analytics?view=collect` — protected collection run.
 - `GET /api/gsc-analytics?view=report` — protected latest full report, including preliminary observations from the existing daily collection.
 - `GET /api/gsc-analytics?view=preliminary` — protected on-demand awareness report, no persistence.
+
+The owner-authenticated Growth Command Center includes an on-demand recent-observations section. Its private stored snapshot and authorized read-only agent summary also carry awareness observations separately from certified comparisons. Priority-page rows are non-exhaustive; missing rows do not establish zero traffic.
 
 ## Local/manual run
 
