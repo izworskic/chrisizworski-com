@@ -7,7 +7,7 @@ function api(path) {
   return JSON.parse(execFileSync("gh",["api","--method","GET","repos/"+repo+path],{encoding:"utf8",timeout:30000,maxBuffer:16*1024*1024,stdio:["ignore","pipe","pipe"]}));
 }
 function pr(raw) {
-  if(raw.base?.repo?.full_name!==repo || raw.head?.repo?.full_name!==repo) throw Error("Unexpected owning repository or fork.");
+  if(raw.base?.repo?.full_name!==repo || raw.head?.repo?.full_name!==repo || raw.base?.ref!=="main") throw Error("Unexpected owning repository or fork.");
   return {repo,number:raw.number,head:raw.head.sha,base:raw.base.sha,branch:raw.head.ref,state:raw.state,merged:raw.merged,draft:raw.draft,mergeable:raw.mergeable,mergeCommit:raw.merge_commit_sha};
 }
 function bounded(path) {
@@ -34,7 +34,7 @@ try {
   report.input=mode==="--pr"?"live-github-read":"offline-untrusted-snapshot";
   report.observedAt=new Date().toISOString();
   console.log(JSON.stringify(report,null,2));
-  if(report.phase==="UNKNOWN"||report.phase==="BLOCKED"||report.phase==="CI_FAILED")process.exitCode=2;
+  if(report.phase==="UNKNOWN"||report.phase==="BLOCKED"||report.phase==="BASE_DRIFT"||report.phase==="CI_FAILED")process.exitCode=2;
 } catch {
   // Never echo gh stderr, response bodies, credentials or arbitrary file content.
   console.log(JSON.stringify({version:1,phase:"UNKNOWN",mergeAuthorized:false,nextAction:"Check gh access, arguments and collection completeness, then retry the same PR. No release claim."},null,2));

@@ -13,6 +13,9 @@ function cases(){
  add("head changed",s=>s.recheck.head=m,"UNKNOWN");
  add("main advanced",s=>s.mainAfter=m,"UNKNOWN");
  add("open historical base",s=>{s.mainBefore=s.mainAfter=m},"BASE_DRIFT");
+ add("draft status changed",s=>s.recheck.draft=true,"UNKNOWN");
+ add("mergeability changed",s=>s.recheck.mergeable=false,"UNKNOWN");
+ add("merge commit changed",s=>s.recheck.mergeCommit=m,"UNKNOWN");
  add("closed during read",s=>s.recheck.state="closed","UNKNOWN");
  add("stale check evidence",s=>s.checks[0].head=m,"UNKNOWN");
  add("missing verify",s=>s.checks.shift(),"BLOCKED");
@@ -31,10 +34,10 @@ function cases(){
  add("review unresolved",s=>s.comments=[review(h,"completed",true)],"REVIEW_REQUIRED");
  add("review spoof",s=>s.comments=[review(h,"completed",false,"someone")],"REVIEW_REQUIRED");
  add("duplicate summaries",s=>s.comments.push(review()),"REVIEW_REQUIRED");
- add("conflict",s=>s.pr.mergeable=false,"BLOCKED");
- add("draft",s=>s.pr.draft=true,"DRAFT");
- add("merged not deployed",s=>{s.pr.state=s.recheck.state="closed";s.pr.merged=s.recheck.merged=true;s.pr.mergeCommit=m},"POST_MERGE");
- add("merged historical base",s=>{s.pr.state=s.recheck.state="closed";s.pr.merged=s.recheck.merged=true;s.pr.mergeCommit=m;s.mainBefore=s.mainAfter=m},"POST_MERGE");
+ add("conflict",s=>s.pr.mergeable=s.recheck.mergeable=false,"BLOCKED");
+ add("draft",s=>s.pr.draft=s.recheck.draft=true,"DRAFT");
+ add("merged not deployed",s=>{s.pr.state=s.recheck.state="closed";s.pr.merged=s.recheck.merged=true;s.pr.mergeCommit=s.recheck.mergeCommit=m},"POST_MERGE");
+ add("merged historical base",s=>{s.pr.state=s.recheck.state="closed";s.pr.merged=s.recheck.merged=true;s.pr.mergeCommit=s.recheck.mergeCommit=m;s.mainBefore=s.mainAfter=m},"POST_MERGE");
  add("closed not merged",s=>s.pr.state=s.recheck.state="closed","CLOSED");
  add("malformed checks",s=>s.checks=[null],"UNKNOWN");
  add("missing merge SHA",s=>{s.pr.state=s.recheck.state="closed";s.pr.merged=s.recheck.merged=true},"UNKNOWN");

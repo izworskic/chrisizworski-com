@@ -36,3 +36,7 @@ Fresh-context evaluation feasibility: the repository has historical Phase 1 resu
 ## Real receipt replay — initial finding
 
 The exact initial evaluator was executed in a JavaScript isolate against actual GitHub API snapshots for merged PR #2101 and open PR #2096. Both had historical base SHAs, so the initial evaluator returned UNKNOWN even though the read itself was stable. This was a classification defect, not evidence of a failed release. The revised evaluator distinguishes open BASE_DRIFT (manual reconciliation) from merged POST_MERGE (verify deployment), while a changing snapshot still fails closed. Two regression cases added; all 30 synthetic cases passed in the same authoring isolate. Live CLI and independent review remain unverified; do not infer savings or actual resume success from these tests.
+
+### Corrected replay and final safety refinements
+
+Re-executed the corrected evaluator (blob f43c0adde5153a780fb20e90eb2ce94301455f23) using live API snapshots: #2101 => POST_MERGE, merge 264a5a61f2a561991050dd32fad96d382801c0ad; #2096 => BASE_DRIFT (historical base versus current main); both mergeAuthorized=false. No PR changed as a result. Final candidate additionally rejects draft, branch, mergeability or merge-commit changes during collection; CLI rejects non-main targets and returns exit 2 for BASE_DRIFT. All 33 synthetic cases pass in the authoring isolate. Exact final Node CLI execution and independent review are still pending; these records are replay evidence, not a production release receipt.
