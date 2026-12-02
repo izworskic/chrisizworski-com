@@ -29,3 +29,13 @@ for(const [crop,events] of byCrop){
 const summary={schema:1,from:delta.from,to:delta.to,events:delta.events.length,alerts:delta.alerts,quarantinedStores:delta.quarantinedStores,changedCrops:[...byCrop.keys()].sort(),source:'weekly harvest; not checkout or promotion verification'};
 fs.writeFileSync(path.join(target,'summary.json'),JSON.stringify(summary,null,2)+'\n');
 console.log(JSON.stringify({history:history.length,events:summary.events,alerts:summary.alerts.length,quarantinedStores:summary.quarantinedStores}));
+
+// Stamp the same observation time in index and crop files for consistency checks.
+const liveIndex=read(currentDir,'index.json');
+liveIndex.priceHistorySchema=1;
+for(const c of liveIndex.crops){
+ const file='crops/'+c.crop+'.json',crop=read(currentDir,file);
+ crop.generatedAt=liveIndex.generatedAt;
+ fs.writeFileSync(path.join(currentDir,file),JSON.stringify(crop));
+}
+fs.writeFileSync(path.join(currentDir,'index.json'),JSON.stringify(liveIndex));
