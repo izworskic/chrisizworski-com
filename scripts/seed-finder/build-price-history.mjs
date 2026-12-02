@@ -1,0 +1,31 @@
+#!/usr/bin/env node
+// Prepare historical references and weekly deltas before the one data commit.
+// Immutable raw snapshots are retained through the previous data commit parent.
+import fs from 'node:fs';
+import path from 'node:path';
+import {snapshot,changes} from './price-intelligence.mjs';
+const [previousDir,currentDir,previousSha]=process.argv.slice(2);
+if(!previousDir||!currentDir||!/^[a-f0-9]{40}$/.test(previousSha||''))throw Error('Expected previous directory, current directory and pinned previous SHA');
+function read(dir,file){return JSON.parse(fs.readFileSync(path.join(dir,file),'utf8'));}
+function load(dir){const index=read(dir,'index.json');return snapshot(index,index.crops.map(c=>read(dir,'crops/'+c.crop+'.json')));}
+const previous=load(previousDir),current=load(currentDir);
+const historyPath=path.join(previousDir,'price-history','index.json');
+const old=fs.existsSync(historyPath)?JSON.parse(fs.readFileSync(historyPath,'utf8')):{schema:1,snapshots:[]};
+if(old.schema!==1||!Array.isArray(old.snapshots)||old.snapshots.some(s=>!Number.isFinite(Date.parse(s.observedAt))||!/^[a-f0-9]{40}$/.test(s.commit)))throw Error('Invalid historical manifest');
+const history=[...old.snapshots,{observedAt:previous.observedAt,commit:previousSha}];
+if(history.some((s,i)=>i>0&&Date.parse(s.observedAt)<=Date.parse(history[i-1].observedAt)))throw Error('Historical sequence not strictly increasing');
+const delta=changes(previous,current);
+const target=path.join(currentDir,'price-history');
+fs.mkdirSync(target,{recursive:true});
+fs.writeFileSync(path.join(target,'index.json'),JSON.stringify({schema:1,currentObservedAt:current.observedAt,snapshots:history},null,2)+'\n');
+// Split by crop so a visitor need not fetch portfolio-wide events.
+const byCrop=new Map();
+for(const e of delta.events){const c=e.after?.crop??e.before?.crop;if(!byCrop.has(c))byCrop.set(c,[]);byCrop.get(c).push(e);}
+fs.mkdirSync(path.join(target,'changes'),{recursive:true});
+for(const [crop,events] of byCrop){
+ if(!/^[a-z0-9-]+$/.test(crop))throw Error('Unsafe crop identity');
+ fs.writeFileSync(path.join(target,'changes',crop+'.json'),JSON.stringify({schema:1,from:delta.from,to:delta.to,events}));
+}
+const summary={schema:1,from:delta.from,to:delta.to,events:delta.events.length,alerts:delta.alerts,quarantinedStores:delta.quarantinedStores,changedCrops:[...byCrop.keys()].sort(),source:'weekly harvest; not checkout or promotion verification'};
+fs.writeFileSync(path.join(target,'summary.json'),JSON.stringify(summary,null,2)+'\n');
+console.log(JSON.stringify({history:history.length,events:summary.events,alerts:summary.alerts.length,quarantinedStores:summary.quarantinedStores}));
