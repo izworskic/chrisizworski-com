@@ -37,7 +37,18 @@
     filterEls.forEach(function (el) { f[el.getAttribute('data-finder-filter')] = el.checked; });
     return f;
   }
+  function held(o) {
+    if (!index || index.priceHistorySchema !== 1) return false;
+    var q = index.priceQuality;
+    if (!q || q.observedAt !== index.generatedAt || !Array.isArray(q.heldStores) || !Array.isArray(q.heldPackets) || !Array.isArray(q.quarantinedStores)) return true;
+    if (q.heldStores.includes(o.s) || q.quarantinedStores.includes(o.s)) return true;
+    try {
+      var u = new URL(o.u).href;
+      return o.z.some(function(z){return q.heldPackets.includes(JSON.stringify([o.s,u,z[0]]));});
+    } catch (_) { return true; }
+  }
   function keep(o, f) {
+    if (held(o)) return false;
     if (f.organic && !o.o) return false;
     if (f.heirloom && !(o.e || o.op)) return false;
     if (f.hybrid && !o.h) return false;
@@ -51,7 +62,7 @@
     return fetch(DATA + 'crops/' + encodeURIComponent(crop) + '.json').then(function (r) {
       if (!r.ok) throw new Error('crop ' + r.status);
       return r.json();
-    }).then(function (d) { cropCache[crop] = d; return d; });
+    }).then(function (d) { if (index && index.priceHistorySchema === 1 && d.generatedAt !== index.generatedAt) throw new Error('Price observation mismatch'); cropCache[crop] = d; return d; });
   }
 
   function offerRow(o) {
@@ -149,7 +160,15 @@
 
   var shoppingPanel = document.getElementById('seed-shopping');
   var shopping = shoppingPanel && window.SeedShopping ? window.SeedShopping.mount({
-    panel: shoppingPanel, stores: stores, loadCrop: loadCrop,
+    panel: shoppingPanel, stores: stores, loadCrop: loadCrop, held: held,
+    loadHistory: function () {
+      return fetch(DATA + 'price-history/index.json').then(function(r){if(!r.ok)throw new Error('History unavailable');return r.json();});
+    },
+    loadHistorical: function (commit,crop) {
+      if(!/^[a-f0-9]{40}$/.test(commit)||!/^[a-z0-9-]+$/.test(crop))return Promise.reject(new Error('Invalid history reference'));
+      var base='https://raw.githubusercontent.com/izworskic/chrisizworski-com/'+commit+'/seed-finder/';
+      return Promise.all(['index.json','crops/'+crop+'.json'].map(function(p){return fetch(base+p).then(function(r){if(!r.ok)throw new Error('Archived data unavailable');return r.json();});}));
+    },
     onChange: function (items) {
       Array.prototype.forEach.call(results.querySelectorAll('[data-save-crop][data-save-name]'), function (b) {
         b.textContent = items.some(function (s) { return s.crop === b.getAttribute('data-save-crop') && s.name === b.getAttribute('data-save-name'); }) ? 'Saved to list' : 'Save variety';
@@ -185,6 +204,12 @@
     var ageDays = Math.floor((Date.now() - new Date(d.generatedAt).getTime()) / 86400000);
     var stale = ageDays > 14 ? ' These prices are ' + ageDays + ' days old, older than the usual weekly read, so treat them as a rough guide.' : ' Stores change prices often, so check the store before you buy.';
     status.textContent = 'Prices read from ' + ok.length + ' seed stores on ' + day(d.generatedAt) + ': ' + d.names.length.toLocaleString('en-US') + ' varieties of ' + d.crops.length + ' crops.' + stale;
+    if (d.priceHistorySchema === 1) {
+      var q=d.priceQuality;
+      status.textContent += q && q.observedAt===d.generatedAt && Array.isArray(q.heldStores) && Array.isArray(q.heldPackets) && Array.isArray(q.quarantinedStores)
+        ? ' Price history is archived. Listings under data-quality review are excluded from comparisons.'
+        : ' Price-quality evidence unavailable; current comparisons withheld.';
+    }
     if (ageDays > 14) status.classList.add('stale');
     chips.innerHTML = d.crops.slice(0, 16).map(function (c) { return '<button type="button" data-q="' + esc(c.label) + '">' + esc(c.label) + '</button>'; }).join('');
     var top = d.names.slice().sort(function (a, b) { return b[2] - a[2]; }).slice(0, 14);
