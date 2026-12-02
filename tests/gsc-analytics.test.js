@@ -66,3 +66,33 @@ test('GSC scheduled endpoint accepts CRON secret or injected valid GitHub OIDC t
   assert.equal(await authorizeGscRequest({ authorization: 'Bearer bad', cronSecret: 'cron-x', verifyToken: async () => false }), false);
   assert.equal(await authorizeGscRequest({ authorization: '', cronSecret: 'cron-x', verifyToken: async () => true }), false);
 });
+
+test('preliminary GSC includes today, labels missing days and keeps source cutoff', async () => {
+  const { collectPreliminaryGsc } = await load('preliminary');
+  const requests = [];
+  const fetchImpl = async (_url, opts) => {
+    const body = JSON.parse(opts.body); requests.push(body);
+    const metric = { clicks: 2, impressions: 20, ctr: .1, position: 5 };
+    return { ok: true, json: async () => body.dimensions.length === 1
+      ? { metadata: { first_incomplete_date: '2026-12-01' }, rows: ['2026-11-30','2026-12-01','2026-12-02'].map(date => ({ keys:[date], ...metric })) }
+      : { rows: [{ keys:['2026-12-01','https://x.test/'], ...metric }] } };
+  };
+  const report = await collectPreliminaryGsc({ accessToken:'mock', now:new Date('2026-12-02T16:00:00Z'), fetchImpl });
+  assert.ok(requests.every(r => r.dataState === 'all' && r.endDate === '2026-12-02'));
+  assert.equal(report.days[0].metrics, null);
+  assert.deepEqual(report.days.slice(-3).map(d => d.status), ['final','preliminary','partial-current-day']);
+  assert.equal(report.pageRows[0].status,'preliminary');
+  assert.equal(report.purpose,'awareness-only');
+});
+
+test('preliminary GSC handles missing metadata and page failure without invented zeros', async () => {
+  const { collectPreliminaryGsc } = await load('preliminary');
+  const fetchImpl = async (_url, opts) => JSON.parse(opts.body).dimensions.length === 1
+    ? { ok:true, json:async()=>({ rows:[{ keys:['2026-12-01'], clicks:0, impressions:5, ctr:0, position:4 }] }) }
+    : { ok:false, status:503 };
+  const report = await collectPreliminaryGsc({ accessToken:'mock', now:new Date('2026-12-02T16:00:00Z'), fetchImpl });
+  assert.equal(report.days[5].status,'completeness-unconfirmed');
+  assert.equal(report.days[5].metrics.clicks,0);
+  assert.equal(report.days[6].status,'unavailable');
+  assert.equal(report.pageRows,null);
+});
