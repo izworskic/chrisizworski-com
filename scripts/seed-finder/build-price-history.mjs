@@ -45,6 +45,7 @@ console.log(JSON.stringify({history:history.length,events:summary.events,alerts:
 // Stamp the same observation time in index and crop files for consistency checks.
 const liveIndex=read(currentDir,'index.json');
 liveIndex.priceHistorySchema=1;
+liveIndex.priceQuality={observedAt:current.observedAt,heldStores:summary.heldStores,heldPackets:summary.heldPackets,quarantinedStores:summary.quarantinedStores};
 for(const c of liveIndex.crops){
  const file='crops/'+c.crop+'.json',crop=read(currentDir,file);
  crop.generatedAt=liveIndex.generatedAt;
