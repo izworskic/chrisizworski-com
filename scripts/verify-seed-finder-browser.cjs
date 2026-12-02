@@ -81,6 +81,28 @@ const index=(ageDays)=>({schema:1,generatedAt:new Date(Date.now()-ageDays*864e5)
    await rows.nth(1).locator('summary').click();
    assert.match(await rows.nth(1).locator('details').innerText(),/100 seeds: \$14\.95 \(15¢ per seed\), sold out/);
    await page.screenshot({path:`${OUT}/variety-${width}.png`,fullPage:true});
+   // Saved list: exact pack, quantity, subtotals, persistence and ordered state.
+   await page.locator('[data-save-name="Cherokee Purple"]').click();
+   const shopping=page.locator('#seed-shopping');
+   const retailer=shopping.getByRole('combobox',{name:/Retailer and pack size for Cherokee Purple/});
+   await retailer.waitFor();
+   assert.equal(await retailer.locator('option').count(),3,'only the two available pack sizes and placeholder');
+   await retailer.selectOption({index:1});
+   await shopping.getByRole('spinbutton',{name:/Number of packs/}).fill('3');
+   await shopping.getByRole('spinbutton',{name:/Number of packs/}).press('Tab');
+   assert.match(await shopping.locator('[data-shopping-summary]').innerText(),/Selected seed subtotal: \$10\.50/);
+   assert.match(await shopping.locator('[data-shopping-summary]').innerText(),/Baker Creek.*3 packs/);
+   await page.screenshot({path:`${OUT}/shopping-${width}.png`,fullPage:true});
+   assert.ok(await overflow(page)<=1,'shopping list fits viewport');
+   await page.reload({waitUntil:'domcontentloaded'});
+   await retailer.waitFor();
+   assert.equal(await shopping.getByRole('spinbutton').inputValue(),'3');
+   assert.match(await shopping.locator('[data-shopping-summary]').innerText(),/\$10\.50/);
+   await shopping.getByRole('checkbox',{name:/Mark Cherokee Purple ordered/}).check();
+   assert.match(await shopping.locator('[data-shopping-summary]').innerText(),/All saved varieties marked ordered/);
+   await shopping.getByRole('button',{name:/Remove Cherokee Purple/}).click();
+   assert.match(await shopping.locator('[data-shopping-summary]').innerText(),/0 saved varieties/);
+   await page.locator('#finder-results .variety').waitFor();
    // Filters change the answer: in stock drops the sold-out listing; organic keeps one.
    await page.locator('[data-finder-filter="instock"]').check();
    assert.equal(await rows.count(),2);
@@ -104,6 +126,71 @@ const index=(ageDays)=>({schema:1,generatedAt:new Date(Date.now()-ageDays*864e5)
    // Unknown word: a plain dead-end message, not an empty area.
    await search(page,'xyzzy');
    assert.match(await page.locator('#finder-results').innerText(),/No variety matches/);
+   await ctx.close();
+  }
+
+  // Multi-retailer planning and return: compare two varieties, then reject stale or failed feeds.
+  {
+   const {ctx,page}=await open(390,{query:'?q=Cherokee%20Purple'});
+   const shopping=page.locator('#seed-shopping');
+   await page.locator('[data-save-name="Cherokee Purple"]').click();
+   await shopping.getByRole('combobox',{name:/Cherokee Purple/}).selectOption({index:1});
+   await search(page,'Sungold');
+   await page.locator('[data-save-name="Sungold"]').click();
+   await shopping.getByRole('combobox',{name:/Sungold/}).selectOption({index:1});
+   assert.match(await shopping.locator('[data-shopping-summary]').innerText(),/\$9\.45/);
+   assert.match(await shopping.locator('[data-shopping-summary]').innerText(),/Johnny/);
+   // A later visit to the same browser has the selections but cannot quote stale costs.
+   await page.route(DATA+'index.json',route=>route.fulfill({status:200,contentType:'application/json',body:JSON.stringify(index(30))}));
+   await page.reload({waitUntil:'domcontentloaded'});
+   await shopping.getByText(/Price feed is stale or undated/).first().waitFor();
+   assert.match(await shopping.locator('[data-shopping-summary]').innerText(),/No confirmed subtotal yet/);
+   assert.equal(await shopping.getByRole('combobox').count(),0);
+   assert.match(await shopping.locator('[data-shopping-body]').innerText(),/Last saved:.*\$3\.50/);
+   await page.route(DATA+'index.json',route=>route.fulfill({status:500,body:'error'}));
+   await page.reload({waitUntil:'domcontentloaded'});
+   await page.locator('#finder-status',{hasText:/did not load/}).waitFor();
+   assert.match(await shopping.locator('[data-shopping-summary]').innerText(),/Current prices unavailable/);
+   assert.match(await shopping.locator('[data-shopping-body]').innerText(),/Last saved:/);
+   await page.screenshot({path:`${OUT}/shopping-unavailable.png`,fullPage:true});
+   page.on('dialog',d=>d.accept());
+   await shopping.getByRole('button',{name:'Clear saved list'}).click();
+   assert.match(await shopping.locator('[data-shopping-summary]').innerText(),/0 saved varieties/);
+   await ctx.close();
+  }
+
+
+  // Weekly price observation: existing saved choice survives a price update, historical
+  // observation loads only on request, and an unresolved hold removes it from the subtotal.
+  {
+   const {ctx,page}=await open(390,{query:'?q=Cherokee%20Purple'});
+   const shopping=page.locator('#seed-shopping');
+   await page.locator('[data-save-name="Cherokee Purple"]').click();
+   await shopping.getByRole('combobox',{name:/Cherokee Purple/}).selectOption({index:1});
+   const prior=index(7),next=index(0),commit='a'.repeat(40);
+   next.priceHistorySchema=1;
+   next.priceQuality={observedAt:next.generatedAt,heldStores:[],heldPackets:[],quarantinedStores:[]};
+   const changed=JSON.parse(JSON.stringify(crops.tomato));
+   changed.generatedAt=next.generatedAt;
+   changed.varieties[0].o[0].p=3;
+   changed.varieties[0].o[0].z[0][1]=3;
+   const json=(route,data)=>route.fulfill({status:200,contentType:'application/json',body:JSON.stringify(data)});
+   await page.route(DATA+'index.json',route=>json(route,next));
+   await page.route(DATA+'crops/tomato.json',route=>json(route,changed));
+   await page.route(DATA+'price-history/index.json',route=>json(route,{schema:1,currentObservedAt:next.generatedAt,snapshots:[{observedAt:prior.generatedAt,commit}]}));
+   const archive='https://raw.githubusercontent.com/izworskic/chrisizworski-com/'+commit+'/seed-finder/';
+   await page.route(archive+'index.json',route=>json(route,prior));
+   await page.route(archive+'crops/tomato.json',route=>json(route,crops.tomato));
+   await page.reload({waitUntil:'domcontentloaded'});
+   await shopping.getByText(/Previously \$3\.50/).waitFor();
+   assert.match(await shopping.locator('[data-shopping-summary]').innerText(),/\$3\.00/);
+   await shopping.getByRole('button',{name:'Recent packet price history'}).click();
+   await shopping.getByText(/\$3\.50 per pack, 25 seeds/).waitFor();
+   next.priceQuality.heldPackets=[JSON.stringify(['baker-creek','https://example.com/baker-creek','Packet'])];
+   await page.reload({waitUntil:'domcontentloaded'});
+   await shopping.getByText(/Previous selection is not confirmed/).waitFor();
+   assert.match(await shopping.locator('[data-shopping-summary]').innerText(),/No confirmed subtotal yet/);
+   assert.equal(await shopping.getByRole('combobox',{name:/Cherokee Purple/}).locator('option').count(),2);
    await ctx.close();
   }
 
