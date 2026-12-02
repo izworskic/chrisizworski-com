@@ -12,7 +12,11 @@ const previous=load(previousDir),current=load(currentDir);
 const historyPath=path.join(previousDir,'price-history','index.json');
 const old=fs.existsSync(historyPath)?JSON.parse(fs.readFileSync(historyPath,'utf8')):{schema:1,snapshots:[]};
 if(old.schema!==1||!Array.isArray(old.snapshots)||old.snapshots.some(s=>!Number.isFinite(Date.parse(s.observedAt))||!/^[a-f0-9]{40}$/.test(s.commit)))throw Error('Invalid historical manifest');
-const history=[...old.snapshots,{observedAt:previous.observedAt,commit:previousSha}];
+// Preserve the original pinned December 1 baseline even if an old publisher
+// ran in between the archive and the first history-aware release.
+const baseline={observedAt:'2026-12-01T22:18:08.872Z',commit:'5f08dc3d88ae62a8a0b1a8b8a9df8409f2f4a51e'};
+const seed=old.snapshots.length===0&&Date.parse(previous.observedAt)>Date.parse(baseline.observedAt)?[baseline]:old.snapshots;
+const history=[...seed,{observedAt:previous.observedAt,commit:previousSha}];
 if(history.some((s,i)=>i>0&&Date.parse(s.observedAt)<=Date.parse(history[i-1].observedAt)))throw Error('Historical sequence not strictly increasing');
 const delta=changes(previous,current);
 const target=path.join(currentDir,'price-history');
