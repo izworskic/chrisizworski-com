@@ -403,11 +403,45 @@
     "page": "garden",
     "q": "seeds",
     "expect": [
+      "/seed-catalogs/",
+      "/seed-finder/",
       "/seed-starting-guide/",
       "/seed-saving-lab/",
       "/heirloom-seed-saving-guide/"
     ],
     "top": 2
+  },
+  {
+    "page": "garden",
+    "q": "free seed catalogs",
+    "expect": [
+      "/seed-catalogs/"
+    ],
+    "top": 1
+  },
+  {
+    "page": "garden",
+    "q": "seed prices",
+    "expect": [
+      "/seed-finder/"
+    ],
+    "top": 1
+  },
+  {
+    "page": "garden",
+    "q": "start seeds indoors",
+    "expect": [
+      "/seed-starting-guide/"
+    ],
+    "top": 1
+  },
+  {
+    "page": "garden",
+    "q": "seed saving cross pollination",
+    "expect": [
+      "/seed-saving-lab/"
+    ],
+    "top": 1
   },
   {
     "page": "tools",

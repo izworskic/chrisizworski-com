@@ -13,10 +13,13 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { STORES, PAGE_ENRICH_LIMIT } from './stores.mjs';
+import { parseRobots, robotsAllows, pathsFor } from './robots.mjs';
 import { fromShopify, fromWoo, fromJohnnys, finishOffer, inheritsPacketCount, CROP_LABEL } from './normalize.mjs';
 
 const UA = 'chrisizworski.com seed finder (+https://chrisizworski.com/seed-finder/)';
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+// Wait at least the store's own robots.txt Crawl-delay (capped at 10 seconds) between requests.
+const pause = (store, ms) => sleep(Math.max(ms, Math.min(store.crawlDelayMs || 0, 10000)));
 
 async function get(url, { json = false, tries = 2 } = {}) {
   for (let i = 0; i < tries; i++) {
@@ -42,7 +45,7 @@ async function readShopify(store, log) {
     const products = r.body.products || [];
     for (const p of products) { const o = fromShopify(store, p); if (o) offers.push(o); }
     if (products.length < 250) break;
-    await sleep(700);
+    await pause(store, 700);
   }
   if (store.pageSeedCount) {
     let fetched = 0;
@@ -73,7 +76,7 @@ async function readShopify(store, log) {
         target.seeds = Number(m[1].replace(/,/g, ''));
         Object.assign(o, finishOffer(o));
       }
-      await sleep(400);
+      await pause(store, 400);
     }
     log.push(`${store.id}: read ${fetched} product pages for seed counts, found ${found}; HTTP ${JSON.stringify(statuses)}`);
   }
@@ -87,7 +90,7 @@ async function readWoo(store, log) {
     if (!Array.isArray(r.body)) { if (page === 1) throw new Error(`store api ${r.status ?? r.error}`); break; }
     for (const p of r.body) { const o = fromWoo(store, p); if (o) offers.push(o); }
     if (r.body.length < 100) break;
-    await sleep(700);
+    await pause(store, 700);
   }
   return offers;
 }
@@ -111,10 +114,26 @@ async function readJohnnys(store, log) {
           log.push(`johnnys parse miss ${url}: title=${(p.body.match(/<title>([^<]*)/) || [])[1]} ldTags=${(p.body.match(/ld\+json/g) || []).length} prices=${(p.body.match(/class="value" content="[\d.]+"/g) || []).slice(0, 3)}`);
         }
       }
-      await sleep(500);
+      await pause(store, 500);
     }
   }
   return offers;
+}
+
+// Read the store's robots.txt first. A disallowed feed is skipped, never fetched; a disallowed
+// product page only turns off the page seed-count read. A missing file (404 or 410) allows all.
+export async function robotsGate(store, log, fetchText = (url) => get(url)) {
+  const r = await fetchText(`${store.base}/robots.txt`);
+  if (!r.body && r.status !== 404 && r.status !== 410) throw new Error(`robots.txt unavailable (${r.status ?? r.error})`);
+  const rules = parseRobots(r.body || '');
+  const out = { ...store, crawlDelayMs: rules.delaySeconds * 1000 };
+  for (const p of pathsFor(store)) {
+    if (robotsAllows(rules, p)) continue;
+    if (p.startsWith('/products/')) { out.pageSeedCount = null; log.push(`${store.id}: robots.txt disallows product pages; seed counts from pages skipped`); continue; }
+    throw new Error(`robots.txt disallows ${p.split('?')[0]}`);
+  }
+  log.push(`${store.id}: robots.txt ${r.body ? 'read' : r.status}; crawl-delay ${rules.delaySeconds}s`);
+  return out;
 }
 
 const READERS = { shopify: readShopify, woo: readWoo, johnnys: readJohnnys };
@@ -155,7 +174,8 @@ export async function harvest(outDir) {
   for (const store of STORES) {
     const started = Date.now();
     try {
-      const offers = await READERS[store.platform](store, log);
+      const allowed = await robotsGate(store, log);
+      const offers = await READERS[store.platform](allowed, log);
       all.push(...offers);
       storeStatus.push({ id: store.id, name: store.name, state: store.state, site: store.base, offers: offers.length, ok: offers.length > 0, seconds: Math.round((Date.now() - started) / 1000) });
     } catch (e) {

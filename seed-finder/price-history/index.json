@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "currentObservedAt": "2026-12-02T00:52:51.396Z",
+  "snapshots": [
+    {
+      "observedAt": "2026-12-01T22:18:08.872Z",
+      "commit": "5f08dc3d88ae62a8a0b1a8b8a9df8409f2f4a51e"
+    }
+  ]
+}

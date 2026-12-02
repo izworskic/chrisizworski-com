@@ -1,6 +1,24 @@
+baker-creek: robots.txt read; crawl-delay 0s
 baker-creek seed count miss https://www.rareseeds.com/products/sweet-potato-pumpkin-yam-5-plants-ships-prompt: sku):/g; var RS_SKU_SHAPE = /^[a-z]{1,4}\d{2,6}[a-z]?$/; function rsTitleQuery(raw) { var text = String(raw || '').trim(); if (!text) return | meta: <meta name="description" content="Pumpkin Yam sweet potato plants, 5 per order: golden-red skin, orange flesh, short bush vines, first mentioned in 1868. Ships mid-April through May.">
-baker-creek: read 1122 product pages for seed counts, found 1120; HTTP {"200":1121,"429":1}
+baker-creek: read 1122 product pages for seed counts, found 1121; HTTP {"200":1122}
+johnnys: robots.txt read; crawl-delay 0s
 johnnys tomato: 138 product pages
 johnnys pepper: 94 product pages
 johnnys cucumber: 40 product pages
 johnnys bean: 38 product pages
+territorial: robots.txt read; crawl-delay 0s
+burpee: robots.txt read; crawl-delay 0s
+botanical-interests: robots.txt read; crawl-delay 0s
+true-leaf: robots.txt read; crawl-delay 10s
+seeds-now: robots.txt read; crawl-delay 0s
+urban-farmer: robots.txt read; crawl-delay 0s
+migardener: robots.txt read; crawl-delay 0s
+pinetree: robots.txt read; crawl-delay 0s
+annies-heirloom: robots.txt read; crawl-delay 0s
+nature-and-nurture: robots.txt read; crawl-delay 0s
+sow-true: robots.txt read; crawl-delay 0s
+seeds-n-such: robots.txt read; crawl-delay 0s
+nichols: robots.txt read; crawl-delay 0s
+siskiyou: robots.txt read; crawl-delay 0s
+select-seeds: robots.txt read; crawl-delay 0s
+rohrer: robots.txt read; crawl-delay 0s

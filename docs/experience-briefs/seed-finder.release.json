@@ -1,0 +1,144 @@
+{
+  "schemaVersion": "1.2",
+  "recordStatus": "draft",
+  "project": {
+    "slug": "seed-finder",
+    "ownerRepo": "izworskic/chrisizworski-com",
+    "canonical": "https://chrisizworski.com/seed-finder/",
+    "pageFile": "public/seed-finder/index.html",
+    "visitorDecision": "Which online seed store sells the variety I want, and what does it cost per seed there, so I can order it from the best-value store that has it in stock.",
+    "primaryAction": "Search a variety or crop, compare every store listing side by side, then open the chosen store's own product page to buy."
+  },
+  "claims": [
+    {
+      "id": "baker-creek-cherokee-purple-price",
+      "kind": "observation",
+      "subject": "other",
+      "state": "SUPPORTED",
+      "sourceUrl": "https://www.rareseeds.com/products/tomato-cherokee-purple",
+      "checkedDate": "2026-12-01",
+      "measurement": {
+        "value": 3.5,
+        "unit": "USD per packet",
+        "stationId": "baker-creek:tomato-cherokee-purple",
+        "observedAt": "2026-12-01T14:01:59.438Z"
+      },
+      "limitation": "A store-published price at the weekly read time. Stores change prices and stock between reads; the page tells visitors to check the store before buying."
+    },
+    {
+      "id": "store-feed-permission",
+      "kind": "official-reference",
+      "subject": "other",
+      "state": "SUPPORTED",
+      "sourceUrl": "https://www.rareseeds.com/robots.txt",
+      "checkedDate": "2026-12-01",
+      "limitation": "robots.txt states what automated clients may fetch, not a license to the content. Checked by hand for Baker Creek and Johnny's; the harvest checks every store's file on each run and skips disallowed feeds."
+    },
+    {
+      "id": "variety-name-matching",
+      "kind": "editorial",
+      "subject": "other",
+      "state": "EDITORIAL",
+      "sourceUrl": "https://github.com/izworskic/chrisizworski-com/blob/feat/seed-variety-finder/scripts/seed-finder/normalize.mjs",
+      "checkedDate": "2026-12-01",
+      "limitation": "Varieties are joined by cleaned names. Different spellings can split one variety, and two stores can use one name for different selections. The page says so."
+    },
+    {
+      "id": "store-shipping-and-order-totals",
+      "kind": "no-data",
+      "subject": "other",
+      "state": "NO_DATA",
+      "sourceUrl": "https://chrisizworski.com/seed-finder/",
+      "checkedDate": "2026-12-01",
+      "limitation": "Shipping charges and order minimums are not in any store feed, so the tool compares packet prices only and shows no order total."
+    }
+  ],
+  "decisionState": {
+    "selectedIdField": "q (URL query) plus five filter checkboxes",
+    "sourceOfTruth": "Weekly harvest JSON on the seed-finder-data branch, built by scripts/seed-finder/harvest.mjs from store feeds; public/assets/seed-finder.js renders it.",
+    "linkedSurfaces": [
+      "answer",
+      "status-line",
+      "filters",
+      "shareable-url"
+    ],
+    "unavailableBehavior": "If the data does not load, the status line says so in an amber box and the static list of the 19 stores, with links, stays on the page. Data over 14 days old is labelled with its age."
+  },
+  "scenarios": [
+    {
+      "kind": "initial",
+      "input": "Open /seed-finder/ with JavaScript on",
+      "expectedVisibleAnswer": "Status line names the stores read and the read date; crop chips and the varieties sold by the most stores appear",
+      "sourceAndSafety": "Prices are labelled as the stores' own at the read date, with an instruction to check the store before buying"
+    },
+    {
+      "kind": "alternative",
+      "input": "Search 'cherokee purple', then switch to the Pepper chip",
+      "expectedVisibleAnswer": "Variety table with every store listing ordered by price per seed; then a ranked pepper variety table",
+      "sourceAndSafety": "Per-seed figures only where a store states a seed count; sold-out listings are marked and never set the headline price"
+    },
+    {
+      "kind": "reverse",
+      "input": "Click Tomato, Pepper, then Tomato again; also let a slow earlier search finish last",
+      "expectedVisibleAnswer": "The heading and input always follow the last search; a slow earlier response is dropped",
+      "sourceAndSafety": "Same store-published data; no mixed answers from two searches"
+    },
+    {
+      "kind": "no-js",
+      "input": "Open the page with JavaScript off",
+      "expectedVisibleAnswer": "An explanation of the tool, the method section and links to all 19 stores",
+      "sourceAndSafety": "No search without JavaScript; the page says the finder needs it"
+    },
+    {
+      "kind": "no-tiles",
+      "input": "Not applicable: the tool has no map",
+      "expectedVisibleAnswer": "The comparison table is the whole answer; nothing depends on map tiles",
+      "sourceAndSafety": "No geographic claims are made"
+    },
+    {
+      "kind": "stale-data",
+      "input": "Data older than 14 days, or index.json fails",
+      "expectedVisibleAnswer": "Amber status line with the age of the prices, or a plain load-failure message",
+      "sourceAndSafety": "Old prices are never presented as this week's; the store links remain"
+    }
+  ],
+  "failures": {
+    "no-js": "Static explanation, method section and the 19 store links with JavaScript off.",
+    "no-tiles": "Not applicable: no map. The table answers without any tiles.",
+    "no-image": "Not applicable: the tool uses no photographs, so nothing depends on an image loading.",
+    "stale-data": "Over 14 days old: amber status naming the age. Load failure: plain message, store list stays."
+  },
+  "qa": {
+    "viewports": [
+      360,
+      390,
+      768,
+      1440
+    ],
+    "browserStatus": "PENDING",
+    "browserRun": null,
+    "screenshotEvidence": [],
+    "scopeNote": "scripts/verify-seed-finder-browser.cjs passed in local Chrome on 2026-12-01 (fixture data, all scenarios) and axe-core found 0 WCAG A/AA violations on real data after the sold-out contrast fix. Set PASSED with the CI run URL once the garden browser workflow runs it on the PR head."
+  },
+  "photos": [],
+  "release": {
+    "implemented": {
+      "status": "CONFIRMED",
+      "checkedDate": "2026-12-01",
+      "evidenceUrl": "https://github.com/izworskic/chrisizworski-com/pull/2093"
+    },
+    "verified": {
+      "status": "PENDING"
+    },
+    "deployed": {
+      "status": "PENDING"
+    },
+    "live": {
+      "status": "PENDING"
+    },
+    "measured": {
+      "status": "NOT_MEASURED"
+    }
+  },
+  "note": "Draft until merge, a READY production deploy for the merged SHA and an independent public check. Brief and score: docs/experience-briefs/seed-finder-20261201.md."
+}

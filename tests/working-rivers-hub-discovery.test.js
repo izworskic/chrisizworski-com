@@ -30,11 +30,12 @@ test('Working river listings are distinct real tool cards in the Great Lakes sec
  }
  assert.equal(new Set(catalog.map(m=>m[1])).size,catalog.length);
 });
-test('Tools ItemList and registry agree with all 96 rendered cards',()=>{
+test('Tools ItemList and registry agree with every rendered card',()=>{
  const graph=schema(tools)['@graph'];
  const list=graph.find(x=>x['@id']==='https://chrisizworski.com/tools/#toollist');
  assert.ok(list);
- assert.equal(catalog.length,96);
+ // A floor, not a pin: new tools add cards (Seed Finder made 97); none may disappear.
+ assert.ok(catalog.length>=96,'no tools card was lost');
  assert.equal(list.numberOfItems,catalog.length);
  assert.equal(list.itemListElement.length,catalog.length);
  assert.deepEqual(list.itemListElement.map(x=>x.position),catalog.map((_,i)=>i+1));
@@ -48,7 +49,10 @@ test('Tools ItemList and registry agree with all 96 rendered cards',()=>{
   assert.equal(tool.cluster,'great-lakes-shipping');
   assert.equal(tool.searchTreatment.status,'noindex-pilot');
  }
- assert.equal(graph.find(x=>x['@id']==='https://chrisizworski.com/tools/').dateModified,'2026-11-27');
+ // Property, not a pinned date: the stamp moves with every directory edit (stamp-freshness checks it is truthful).
+ const modified=graph.find(x=>x['@id']==='https://chrisizworski.com/tools/').dateModified;
+ assert.match(modified,/^\d{4}-\d{2}-\d{2}$/);
+ assert.ok(modified>='2026-11-27','directory date never moves backward past the rivers release');
 });
 test('Great Lakes hub displays both river cards plus discoverable ship-following links',()=>{
  const i=great.indexOf('<div class="card-grid live-grid">');

@@ -192,6 +192,102 @@ test('the harvest workflow writes only to the isolated data branch', () => {
   const wf = fs.readFileSync(path.join(root, '.github/workflows/seed-finder-harvest.yml'), 'utf8');
   assert.match(wf, /seed-finder-data/);
   assert.doesNotMatch(wf, /git push[^\n]*\bmain\b/);
+  assert.match(wf, /if: github\.ref == 'refs\/heads\/main'\n\s*uses: actions\/github-script/, 'only main publishes the data the live page reads');
   const js = fs.readFileSync(path.join(root, 'public/assets/seed-finder.js'), 'utf8');
   assert.match(js, /raw\.githubusercontent\.com\/izworskic\/chrisizworski-com\/seed-finder-data\//);
+});
+
+test('robots.txt decides what the harvest may fetch', async () => {
+  const { parseRobots, robotsAllows } = await import('../scripts/seed-finder/robots.mjs');
+  const { robotsGate } = await import('../scripts/seed-finder/harvest.mjs');
+  // Shape of the rareseeds.com and johnnyseeds.com rules checked 2026-12-01.
+  const shopify = parseRobots('User-agent: *\nAllow: /\nDisallow: /cart.js\nDisallow: /collections/*sort_by*\nDisallow: /recommendations/products\n');
+  assert.equal(robotsAllows(shopify, '/products.json?limit=250&page=1'), true);
+  assert.equal(robotsAllows(shopify, '/collections/tomatoes?sort_by=price'), false);
+  const johnnys = parseRobots('User-Agent: *\nDisallow: *q=\nDisallow: /cart*\n');
+  assert.equal(robotsAllows(johnnys, '/vegetables/tomatoes/?sz=500'), true);
+  assert.equal(robotsAllows(johnnys, '/search?q=tomato'), false);
+  // Longest rule wins, Allow wins a tie, $ anchors, a named group beats *, empty Disallow allows.
+  const mixed = parseRobots('User-agent: *\nDisallow: /\nCrawl-delay: 3\n\nUser-agent: otherbot\nAllow: /\n');
+  assert.equal(robotsAllows(mixed, '/products.json'), false);
+  assert.equal(mixed.delaySeconds, 3);
+  assert.equal(robotsAllows(parseRobots('User-agent: *\nDisallow: /p\nAllow: /p$\n'), '/p'), true);
+  assert.equal(robotsAllows(parseRobots('User-agent: *\nDisallow:\n'), '/anything'), true);
+  assert.equal(robotsAllows(parseRobots('User-agent: chrisizworski-seed-finder\nDisallow: /\nUser-agent: *\nAllow: /\n'), '/products.json'), false);
+  // The gate: a disallowed feed throws before any fetch; a disallowed product page only drops enrichment.
+  const log = [];
+  const base = { id: 'x', base: 'https://x.test', platform: 'shopify', pageSeedCount: [/n/] };
+  await assert.rejects(robotsGate(base, log, async () => ({ status: 200, body: 'User-agent: *\nDisallow: /products.json\n' })), /disallows \/products\.json/);
+  const kept = await robotsGate(base, log, async () => ({ status: 200, body: 'User-agent: *\nDisallow: /products/\nAllow: /products.json\nCrawl-delay: 2\n' }));
+  assert.equal(kept.pageSeedCount, null);
+  assert.equal(kept.crawlDelayMs, 2000);
+  assert.ok(await robotsGate(base, log, async () => ({ status: 404 })), 'no robots.txt allows the read');
+  await assert.rejects(robotsGate(base, log, async () => ({ status: 503 })), /robots\.txt unavailable/);
+});
+
+
+test('shopping list preserves exact crop and variety, rejects malformed persisted entries and duplicate entries', async () => {
+  const vm=await import('node:vm');
+  const context=vm.createContext({URL});
+  vm.runInContext(fs.readFileSync(path.join(root,'public/assets/seed-shopping.js'),'utf8'),context);
+  const api=context.SeedShopping;
+  const saved=api.clean([{crop:'tomato',name:'Purple',qty:2},{crop:'pepper',name:'Purple',qty:0},{crop:'tomato',name:'Purple',qty:3},{crop:'../evil',name:'bad'},{crop:'tomato',name:'bad snapshot',snapshot:{cents:500,href:'javascript:alert(1)',at:'2026-12-01'}}]);
+  assert.equal(saved.length,3);
+  assert.equal(saved[0].qty,2);
+  assert.equal(saved[1].qty,1);
+  assert.notEqual(api.id('tomato','Purple'),api.id('pepper','Purple'));
+  assert.equal(saved[2].snapshot,null);
+  assert.equal(api.read({getItem(){throw Error('blocked');}}).ok,false);
+  assert.equal(api.write({setItem(){throw Error('quota');}},saved),false);
+});
+
+test('shopping totals use selected exact available pack, integer cents and only unread orders', async () => {
+  const vm=await import('node:vm');
+  const context=vm.createContext({URL,Map});
+  vm.runInContext(fs.readFileSync(path.join(root,'public/assets/seed-shopping.js'),'utf8'),context);
+  const api=context.SeedShopping, stores={a:{name:'Store A',ok:true},b:{name:'Store B',ok:true},failed:{name:'Failed',ok:false}};
+  const choices=api.options({o:[
+    {s:'a',u:'https://example.com/a',z:[['20 seeds',3.25,20],['100 seeds',1,100,0],['1 oz',5,null]]},
+    {s:'b',u:'https://example.com/b',z:[['Packet',4,25]]},
+    {s:'failed',u:'https://example.com/f',z:[['Packet',0.01,50]]},
+    {s:'a',u:'javascript:alert(1)',z:[['Packet',0.01,10]]},
+    {s:'a',u:'https://example.com/sold',a:0,z:[['Packet',1,10]]}
+  ]},stores);
+  assert.equal(choices.length,3);
+  assert.equal(choices[0].cents,325);
+  assert.equal(choices[2].count,null);
+  const key=api.id('tomato','Purple'), map=new Map([[key,{state:'ready',options:choices}]]);
+  const item={crop:'tomato',name:'Purple',qty:3,choice:choices[0].key,ordered:false};
+  const totals=api.totals([item,{crop:'pepper',name:'Purple',qty:2}],map);
+  assert.equal(totals.cents,975);
+  assert.equal(totals.missing,1);
+  assert.equal(totals.groups[0].packs,3);
+  assert.equal(api.totals([{...item,ordered:true}],map).cents,0);
+  assert.equal(api.totals([item],new Map([[key,{state:'stale',options:choices}]])).missing,1);
+  assert.equal(api.totals([{...item,choice:'removed pack'}],map).missing,1);
+});
+
+
+test('saved changes preserve packet identity, and archived observations reject conflicting quality evidence', async () => {
+  const vm=await import('node:vm');
+  const context=vm.createContext({URL,Map});
+  vm.runInContext(fs.readFileSync(path.join(root,'public/assets/seed-shopping.js'),'utf8'),context);
+  const api=context.SeedShopping, stores={a:{ok:true,name:'Store A'}};
+  const offer={s:'a',u:'https://example.com/purple',z:[['Packet',3.5,25]]};
+  const choice=api.options({o:[offer]},stores)[0].key;
+  const saved={choice,snapshot:{cents:350,at:'2026-12-01T00:00:00Z'}};
+  const row=(price,count)=>({state:'ready',options:api.options({o:[{...offer,z:[['Packet',price,count]]}]},stores)});
+  assert.equal(api.savedChange(saved,row(3,25)).kind,'price');
+  assert.equal(api.savedChange(saved,row(3,12)).kind,'count');
+  assert.equal(api.savedChange(saved,{state:'ready',options:[]}).kind,'unconfirmed');
+  assert.equal(api.options({o:[offer]},stores,()=>true).length,0);
+  const observedAt='2026-12-01T00:00:00Z',entry={observedAt};
+  const idx={generatedAt:observedAt,stores:[{id:'a',ok:true}]};
+  const crop={crop:'tomato',varieties:[{n:'Purple',o:[offer]}]};
+  assert.equal(api.historicalObservation([idx,crop],entry,'tomato','Purple',choice).cents,350);
+  assert.equal(api.historicalObservation([{...idx,priceHistorySchema:1},crop],entry,'tomato','Purple',choice),null);
+  const quality={observedAt,heldStores:[],heldPackets:[],quarantinedStores:[]};
+  const checked={...idx,priceHistorySchema:1,priceQuality:quality}, dated={...crop,generatedAt:observedAt};
+  assert.equal(api.historicalObservation([checked,dated],entry,'tomato','Purple',choice).baseline,false);
+  assert.equal(api.historicalObservation([{...checked,priceQuality:{...quality,heldStores:['a']}},dated],entry,'tomato','Purple',choice),null);
 });

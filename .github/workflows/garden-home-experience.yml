@@ -66,6 +66,9 @@ on:
       - 'scripts/verify-leafcutter-browser.cjs'
       - 'public/assets/garden-tools/**'
       - 'scripts/verify-garden-home-browser.cjs'
+      - 'public/seed-finder/**'
+      - 'public/assets/seed-finder.js'
+      - 'scripts/verify-seed-finder-browser.cjs'
       - '.github/workflows/garden-home-experience.yml'
   workflow_dispatch:
 permissions:
@@ -92,6 +95,8 @@ jobs:
           echo "CHROME_PATH=$(command -v google-chrome || command -v chromium-browser)" >> "$GITHUB_ENV"
       - name: Check selections and layout at phone, tablet and desktop widths
         run: node scripts/verify-garden-home-browser.cjs
+      - name: Check Seed Finder searches, filters, slow-search race, stale and failed data at four widths
+        run: node scripts/verify-seed-finder-browser.cjs
       - name: Check Heirloom Matchmaker constrained recommendations and share state
         run: node scripts/verify-heirloom-matchmaker-browser.cjs
       - name: Check Michigan historical frost decisions and calendar at four widths
@@ -130,6 +135,7 @@ jobs:
           name: garden-home-browser-evidence
           path: |
             artifacts/garden-home-browser/
+            artifacts/seed-finder-browser/
             artifacts/leafcutter-browser/
             artifacts/michigan-frost-browser/
             artifacts/heirloom-matchmaker-browser/
