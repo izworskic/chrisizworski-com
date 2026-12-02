@@ -32,13 +32,17 @@ async function until(fn,label){for(let i=0;i<40;i++){if(await fn())return;await 
    assert.equal(await p.locator('.wf-story:visible').count(),4);
    await until(()=>p.locator('.leaflet-marker-icon').count().then(n=>n===4),'four filtered markers');
    await p.locator('#wf-fit-matches').click();
+   await p.locator('#wf-map').scrollIntoViewIfNeeded();
    await until(()=>p.locator('#wf-map').evaluate(el=>{
      const bounds=el.getBoundingClientRect();
      return [...el.querySelectorAll('.leaflet-marker-icon')].every(m=>{
        const r=m.getBoundingClientRect(),x=(r.left+r.right)/2,y=(r.top+r.bottom)/2;
        return x>=bounds.left&&x<=bounds.right&&y>=bounds.top&&y<=bounds.bottom;
      });
-   }),'all visible pins fit');
+   }),'all visible pins fit').catch(async error=>{
+     console.error(JSON.stringify(await p.locator('#wf-map').evaluate(el=>({map:el.getBoundingClientRect().toJSON(),pins:[...el.querySelectorAll('.leaflet-marker-icon')].map(m=>({title:m.title,rect:m.getBoundingClientRect().toJSON(),transform:m.style.transform})),client:[el.clientWidth,el.clientHeight]}))));
+     await p.screenshot({path:out+'/map-fit-failure-'+width+'.png'});throw error;
+   });
    await p.screenshot({path:out+'/filtered-map-'+width+'.png'});
    await p.locator('.wfg-start a[href="#stop-5"]').click();
    assert.equal(await p.locator('.wf-story:visible').count(),12,'same-fragment hidden card resets');
@@ -54,7 +58,13 @@ async function until(fn,label){for(let i=0;i<40;i++){if(await fn())return;await 
    assert.ok(await p.locator('#wf-fit-matches').isDisabled());
    await p.locator('#wf-show-all').click();
    assert.equal(await p.locator('.wf-story:visible').count(),12);
-   results.push({width,oldDistance,newDistance,filteredMap:true,deepLink:true,emptyReset:true});
+   const door=p.locator('[data-door-select="layup"]');
+   await door.focus();await p.keyboard.press('Enter');
+   assert.ok(await p.locator('#explore h2').evaluate(el=>document.activeElement===el),'keyboard focus returns to explorer');
+   await p.keyboard.press('Tab');
+   assert.ok(await p.locator('#explore').evaluate(el=>el.contains(document.activeElement)),'next Tab remains in explorer');
+   assert.equal(await p.locator('.wf-story:visible').count(),7);
+   results.push({width,oldDistance,newDistance,filteredMap:true,deepLink:true,emptyReset:true,keyboardDoor:true});
    await context.close();
   }
   const c=await browser.newContext({javaScriptEnabled:false,viewport:{width:390,height:844}});
