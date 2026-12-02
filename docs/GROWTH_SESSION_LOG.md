@@ -2578,3 +2578,7 @@ This is an operational journal, not a record of proven ranking lift unless measu
 - Public competitor comparison: Aurora Hunt (local city estimates), GalaxOS (direct tonight verdict), AuroraHour (local timing and sky cover). Our existing regional forecasts, saved regions and park planning already address these needs. Avoid duplicating tools or inventing a sighting probability.
 - Preserve pinned search title, metadata, canonical, identity and all forecast calculations. Correct static Kp guidance to match existing regional thresholds; distinguish signal time from a viewing recommendation, and omit the share/calendar viewing time when cloud evidence is missing or fully overcast. No new requests, routes, dependencies or ads. Commercial outcome NOT MEASURED.
 - PR #2097 claimed. CI, independent review, browser and production verification pending.
+
+## 2026-12-02: Michigan Snow Totals observed season answer (G-004)
+- Private finalized search evidence indicates first-snow intent and weak conversion. Preserve existing title, saved towns, map and requests. Bring dated measurable snowfall proof above the map; missing observations never prove no snow. Update only Snow Totals description and source date; ski hills remains follow-on. Commercial outcome NOT MEASURED.
+- PR #2103 claimed; seven targeted synthetic decision fixtures passed in authoring isolate. Full Node/browser CI, independent review and production acceptance pending. Review after merge plus 28 days.

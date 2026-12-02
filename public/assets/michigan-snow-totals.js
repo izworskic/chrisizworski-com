@@ -500,8 +500,37 @@
   }
 
   // ---- Season ----
+  // A positive, dated station observation establishes that snow has fallen.
+  // Missing station rows, truncated daily series and missing values cannot establish zero.
+  function seasonFirstAnswer(packet, fresh) {
+    if (!fresh || !packet || packet.ok !== true || !packet.season) return 'Current-season snowfall evidence is unavailable or outdated.';
+    var cur = packet.season;
+    function validDate(d) {
+      if (typeof d !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(d)) return false;
+      var t = Date.parse(d + 'T00:00:00Z');
+      return Number.isFinite(t) && new Date(t).toISOString().slice(0, 10) === d;
+    }
+    if (!validDate(cur.start) || !validDate(cur.through) || cur.start > cur.through ||
+        !Array.isArray(cur.stations) || !cur.stations.length) return 'Current-season station evidence is unavailable.';
+    var candidates = cur.stations.filter(function (st) {
+      return st && typeof st.name === 'string' && st.name.trim() && st.first &&
+        validDate(st.first.date) && st.first.date >= cur.start && st.first.date <= cur.through &&
+        Number.isFinite(st.first.inches) && st.first.inches >= 0.1 &&
+        Number.isFinite(st.total) && st.total >= st.first.inches;
+    }).sort(function (a, b) { return a.first.date.localeCompare(b.first.date) || b.first.inches - a.first.inches; });
+    if (candidates.length) {
+      var st = candidates[0];
+      return 'Yes. ' + st.name + ' reported ' + st.first.inches.toFixed(1) + ' in. on ' + st.first.date +
+        '. Earliest measurable snowfall in the available station records through ' + cur.through + ', not necessarily the first snow anywhere in Michigan.';
+    }
+    return 'Measurable snowfall is not established by the available station records through ' + cur.through +
+      '. Missing or incomplete reports cannot prove that no snow fell.';
+  }
+
   function renderSeason() {
     var s = state.season; if (!s) return;
+    var answer = seasonFirstAnswer(s, !seasonExpired && seasonIsFresh(s));
+    $('seasonFirstAnswer').textContent = answer;
     var cur = s.season, sum = $('seasonSummary'), box = $('seasonCurrent'), last = $('lastSeasonBox'), liveBars = $('seasonLiveBars');
     var regionFilter = function (st) { return !state.region || st.region === state.region; };
     document.querySelectorAll('#lastSeasonTable tbody tr').forEach(function (tr) { tr.hidden = !regionFilter({ region: tr.getAttribute('data-region') }); });
@@ -519,7 +548,7 @@
     var through = C.when(cur.through + 'T16:00:00Z').replace(/,[^,]*$/, '');
     if (!cur.anySnow) {
       if (liveBars) liveBars.hidden = true;
-      sum.innerHTML = '<strong>No measurable snow yet this season</strong> at any of the ' + cur.stations.length + ' climate stations (since July 1, through ' + esc(through) + '). The first snow usually comes in mid-October in the Upper Peninsula snow belt and in November downstate; see the first-snow dates below. Last winter\'s final totals:';
+      sum.textContent = answer + ' Historical first-snow dates and last winter\'s final totals are below.';
       box.hidden = true; last.open = true;
       return;
     }
@@ -631,5 +660,5 @@
   fetch('/api/michigan-snow-totals?view=season', { headers: { Accept: 'application/json' } })
     .then(function (r) { return r.json(); })
     .then(function (s) { state.season = s; seasonExpired = !seasonIsFresh(s); renderSeason(); if (state.data) renderTown(); checkFreshness(); })
-    .catch(function () { $('seasonSummary').textContent = 'Current season station data did not load. Last winter\'s final totals remain available below.'; });
+    .catch(function () { $('seasonFirstAnswer').textContent = 'Current-season station data did not load.'; $('seasonSummary').textContent = 'Current season station data did not load. Last winter\'s final totals remain available below.'; });
 })();
