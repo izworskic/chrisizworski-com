@@ -1,6 +1,6 @@
 # Operating System Registry
 
-Registry schema/version: 1.0.0 | Initial inventory: 2026-12-02 | Owner: Product Engineering OS | Status: proposed until owner-reviewed merge.
+Registry schema/version: 1.0.0 | Initial inventory: 2026-12-02 | Owner: Product Engineering OS | Status: active following owner-approved PR #2100.
 
 This is the canonical navigation and lifecycle register for the chrisizworski.com product network, not a new OS, skill, deployment or reporting service. [Product Engineering OS](PRODUCT_ENGINEERING_OS.md) remains the master operating manual. Part A chooses the work; Part B and owning-repository instructions control safe delivery. The registry does not override any gate, permission or source of truth.
 
@@ -25,7 +25,7 @@ These are registered to avoid redundant general-purpose frameworks. A parent rel
 | Stable ID / name | Version and activation | Location | Responsibility / dependencies | Evidence / evaluation |
 | --- | --- | --- | --- | --- |
 | EX-002 Experience Foundry | 0.3; active development infrastructure when appropriate | [Foundry](../experience-foundry/README.md) | Diagnose, build and prove visitor improvements; EX-001, PE-001, PY-001 as needed | Compare identical before/after visitor scenarios; distinguish replay, browser, production and actual visitor outcomes. |
-| EX-003 Production Design Standard | Candidate reference; scoped activation via Phase 1, not an independent OS | [Draft](PRODUCTION_DESIGN_STANDARD_DRAFT.md), [Phase 1 charter](PRODUCT_ENGINEERING_OS_PHASE_1.md), [component lab](../design-systems/production-design-pilot/) | Component quality under EX-001; preserve distinctiveness; no blanket reskin | Phase 1 records successful scoped design evaluation and hosted seven-state browser lab. Portfolio adoption NOT VERIFIED. |
+| EX-003 Production Design Standard | Candidate reference; scoped activation via Phase 1, not an independent OS | [Draft](PRODUCTION_DESIGN_STANDARD_DRAFT.md), [Phase 1 charter](PRODUCT_ENGINEERING_OS_PHASE_1.md), [component lab](../design-systems/production-design-pilot/) | Component quality under EX-001; preserve distinctiveness; no blanket reskin | Phase 1 records successful scoped design evaluation and hosted seven-state browser lab. Portfolio adoption NOT VERIFIED. [Design craft enhancement candidate](../design-systems/experience-os-v1/docs/DESIGN_CRAFT_CANDIDATE.md) is inactive pending comparative evaluation. |
 | EX-004 Field Guide | 1.0.0; reusable conditional design standard | [FIELD_GUIDE_V1](../design-systems/field-guide-v1/README.md) | Interpretive destination pages; EX-001, source and photo rights | Reference implementation documented; measure task completion and guide-to-tool engagement separately. |
 | EX-005 Journey Atlas | 1.0.0; reusable conditional design standard | [JOURNEY_ATLAS_V1](../design-systems/journey-atlas-v1/README.md) | Trip-aware choices and handoffs; EX-001, EX-004, tool network registry | Documented Circle Tour integration; measure task completion, valid handoffs and no-JS behavior. |
 | EX-006 Visual V1 | V1 identifier; scoped pilot, not global standard | [Tokens](../design-systems/visual-v1/tokens.css) | Visual/data presentation under EX-001; retain approved scope | Production Design draft identifies Snow Totals as approved pilot; broader use NOT VERIFIED. |
