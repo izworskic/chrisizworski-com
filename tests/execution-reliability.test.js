@@ -12,6 +12,7 @@ function cases(){
  add("interrupted read",s=>s.complete=false,"UNKNOWN");
  add("head changed",s=>s.recheck.head=m,"UNKNOWN");
  add("main advanced",s=>s.mainAfter=m,"UNKNOWN");
+ add("open historical base",s=>{s.mainBefore=s.mainAfter=m},"BASE_DRIFT");
  add("closed during read",s=>s.recheck.state="closed","UNKNOWN");
  add("stale check evidence",s=>s.checks[0].head=m,"UNKNOWN");
  add("missing verify",s=>s.checks.shift(),"BLOCKED");
@@ -33,6 +34,7 @@ function cases(){
  add("conflict",s=>s.pr.mergeable=false,"BLOCKED");
  add("draft",s=>s.pr.draft=true,"DRAFT");
  add("merged not deployed",s=>{s.pr.state=s.recheck.state="closed";s.pr.merged=s.recheck.merged=true;s.pr.mergeCommit=m},"POST_MERGE");
+ add("merged historical base",s=>{s.pr.state=s.recheck.state="closed";s.pr.merged=s.recheck.merged=true;s.pr.mergeCommit=m;s.mainBefore=s.mainAfter=m},"POST_MERGE");
  add("closed not merged",s=>s.pr.state=s.recheck.state="closed","CLOSED");
  add("malformed checks",s=>s.checks=[null],"UNKNOWN");
  add("missing merge SHA",s=>{s.pr.state=s.recheck.state="closed";s.pr.merged=s.recheck.merged=true},"UNKNOWN");

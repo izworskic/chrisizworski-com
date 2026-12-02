@@ -5,11 +5,12 @@ export function assess(s) {
   if(!s||s.complete!==true||!s.pr||!s.recheck||!Array.isArray(s.checks)||!Array.isArray(s.comments)||!Array.isArray(s.openPRs))return fail("Incomplete evidence.");
   const p=s.pr, q=s.recheck;
   if(typeof p.repo!=="string"||!Number.isInteger(p.number)||p.number<1||!sha(p.head)||!sha(p.base)||!["open","closed"].includes(p.state)||typeof p.merged!=="boolean"||!sha(s.mainBefore)||!sha(s.mainAfter))return fail("Malformed PR identity.");
-  if(q.repo!==p.repo||q.number!==p.number||q.head!==p.head||q.base!==p.base||q.state!==p.state||q.merged!==p.merged||s.mainBefore!==s.mainAfter||p.base!==s.mainAfter)return fail("Head, base, main or PR state changed during collection.");
+  if(q.repo!==p.repo||q.number!==p.number||q.head!==p.head||q.base!==p.base||q.state!==p.state||q.merged!==p.merged||s.mainBefore!==s.mainAfter)return fail("Head, base, main or PR state changed during collection.");
   const out={version:1,repo:p.repo,pr:p.number,head:p.head,base:p.base,branch:p.branch??null,phase:"UNKNOWN",nextAction:"",blockers:[],mergeAuthorized:false,review:"NOT_VERIFIED",requiredChecks:{},evidence:{pr:`https://github.com/${p.repo}/pull/${p.number}`,checks:`https://github.com/${p.repo}/commit/${p.head}/checks`},openPRCount:s.openPRs.length};
   function stop(phase,action,why){out.phase=phase;out.nextAction=action;if(why)out.blockers.push(why);return out}
   if(p.merged){if(p.state!=="closed"||!sha(p.mergeCommit))return fail("Missing merged commit.");out.mergeCommit=p.mergeCommit;return stop("POST_MERGE","Verify exact merged revision, deployment or documented no-deploy scope, public behavior and Sentinel evidence where applicable.","Merge does not prove deployment or production acceptance.")}
   if(p.state==="closed")return stop("CLOSED","Reconcile closed PR with owner; do not reopen automatically.");
+  if(p.base!==s.mainAfter)return stop("BASE_DRIFT","Reconcile the historical PR base with current main; verify merge-base and exact-head CI evidence before proceeding.","PR base differs from current main; no automatic rebase or merge.");
   if(p.draft===true)return stop("DRAFT","Complete candidate preparation and request owner-appropriate review.");
   if(p.mergeable!==true)return stop("BLOCKED","Refresh mergeability and reconcile conflicts before continuing.","Mergeability unknown or false.");
   const required=["verify","public-audit / build-and-audit","protect-existing-winners"];
