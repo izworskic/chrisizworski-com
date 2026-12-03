@@ -157,3 +157,22 @@ test("missing comparisons and incomplete revenue are labelled, not invented", ()
   assert.equal(s.sitewide.figures.adsDaily, null);
   assert.throws(() => buildAgentSummary(null), /growth-snapshot-invalid/);
 });
+
+test("capped preliminary priority observations retain every date and strip URL queries", () => {
+  const report = snapshot();
+  const dates = Array.from({ length: 7 }, (_, i) => "2026-12-0" + (i + 1));
+  const pageRows = dates.flatMap(date => Array.from({ length: 20 }, (_, i) => ({
+    date,
+    page: page("seed-finder/fixture-" + i) + "?fixture-query=ignored",
+    status: date === dates.at(-1) ? "partial-current-day" : "preliminary",
+    clicks: 1,
+  })));
+  report.preliminary = { purpose: "awareness-only", pageRows };
+  const result = buildAgentSummary(report).preliminary.priorityPages;
+  assert.equal(result.length, 100);
+  assert.deepEqual([...new Set(result.map(row => row.date))].sort(), dates);
+  assert.equal(result[0].date, dates.at(-1));
+  assert.equal(result[0].status, "partial-current-day");
+  assert.equal(result[0].page, "/seed-finder/fixture-0/");
+  assert.deepEqual(report.preliminary.pageRows, pageRows, "selection must not reorder the snapshot");
+});
