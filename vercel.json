@@ -1,6 +1,3 @@
-Warning: truncated output (original token count: 22286)
-Total output lines: 2589
-
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "version": 2,
@@ -1182,7 +1179,575 @@ Total output lines: 2589
       "has": [
         {
           "type": "header",
-          "k…5286 tokens truncated…akota-aurora-live.vercel.app/lake-metigoshe-state-park/index.html"
+          "key": "referer",
+          "value": "https://chrisizworski\\.com/national-tools/aurora/maine(?:/.*)?"
+        }
+      ],
+      "destination": "https://maine-aurora-live.vercel.app/api/aurora"
+    },
+    {
+      "source": "/assets/river-experience.css",
+      "destination": "https://national-rivers.vercel.app/assets/river-experience.css"
+    },
+    {
+      "source": "/assets/river-viz.js",
+      "destination": "https://national-rivers.vercel.app/assets/river-viz.js"
+    },
+    {
+      "source": "/assets/river-observation-evidence.js",
+      "destination": "https://national-rivers.vercel.app/assets/river-observation-evidence.js"
+    },
+    {
+      "source": "/assets/river-specialist-handoff.js",
+      "destination": "https://national-rivers.vercel.app/assets/river-specialist-handoff.js"
+    },
+    {
+      "source": "/assets/paddle-window.js",
+      "destination": "https://national-rivers.vercel.app/assets/paddle-window.js"
+    },
+    {
+      "source": "/api/national-rivers",
+      "destination": "https://national-rivers.vercel.app/api/national-rivers"
+    },
+    {
+      "source": "/api/national-river-context",
+      "destination": "https://national-rivers.vercel.app/api/national-river-context"
+    },
+    {
+      "source": "/api/national-frost",
+      "destination": "https://national-frost.vercel.app/api/national-frost"
+    },
+    {
+      "source": "/api/national-fall-color",
+      "destination": "https://national-fall-color.vercel.app/api/national-fall-color"
+    },
+    {
+      "source": "/api/national-fall-observations",
+      "destination": "https://national-fall-color.vercel.app/api/national-fall-observations"
+    },
+    {
+      "source": "/api/national-coastal",
+      "destination": "https://national-coastal-water.vercel.app/api/national-coastal"
+    },
+    {
+      "source": "/api/national-snow",
+      "destination": "https://national-snowpack-melt.vercel.app/api/national-snow"
+    },
+    {
+      "source": "/api/national-white-christmas",
+      "destination": "https://national-white-christmas.vercel.app/api/national-white-christmas"
+    },
+    {
+      "source": "/api/isle-royale",
+      "destination": "https://isle-royale-outdoors.vercel.app/api/isle-royale"
+    },
+    {
+      "source": "/api/isle-royale-route-weather",
+      "destination": "https://isle-royale-outdoors.vercel.app/api/isle-royale-route-weather"
+    },
+    {
+      "source": "/api/isle-royale-water-intelligence",
+      "destination": "https://isle-royale-outdoors.vercel.app/api/isle-royale-water-intelligence"
+    },
+    {
+      "source": "/api/tahquamenon-falls",
+      "destination": "https://tahquamenon-falls-live-94is.vercel.app/api/tahquamenon-falls"
+    },
+    {
+      "source": "/api/visit-plan",
+      "destination": "https://tahquamenon-falls-live-94is.vercel.app/api/visit-plan"
+    },
+    {
+      "source": "/api/tahquamenon-seasonal-context",
+      "destination": "https://tahquamenon-falls-live-94is.vercel.app/api/tahquamenon-seasonal-context"
+    },
+    {
+      "source": "/assets/national-tools.css",
+      "destination": "https://national-outdoor-core.vercel.app/assets/national-tools.css"
+    },
+    {
+      "source": "/assets/national-tools.js",
+      "destination": "https://national-outdoor-core.vercel.app/assets/national-tools.js"
+    },
+    {
+      "source": "/assets/national-dashboard.js",
+      "destination": "https://national-outdoor-tools-hub.vercel.app/assets/national-dashboard.js"
+    },
+    {
+      "source": "/assets/national-hubs.js",
+      "destination": "https://national-outdoor-tools-hub.vercel.app/assets/national-hubs.js"
+    },
+    {
+      "source": "/assets/national-planting-engine.js",
+      "destination": "https://national-planting.vercel.app/assets/national-planting-engine.js"
+    },
+    {
+      "source": "/assets/national-planting-page-v3.js",
+      "destination": "https://national-planting.vercel.app/assets/national-planting-page-v3.js"
+    },
+    {
+      "source": "/assets/national-planting-season-years.js",
+      "destination": "https://national-planting.vercel.app/assets/national-planting-season-years.js"
+    },
+    {
+      "source": "/assets/national-planting-v3.css",
+      "destination": "https://national-planting.vercel.app/assets/national-planting-v3.css"
+    },
+    {
+      "source": "/assets/national-garden-water.css",
+      "destination": "/assets/garden-water-release-c82dda3c/national-garden-water.css"
+    },
+    {
+      "source": "/assets/national-garden-water-engine.js",
+      "destination": "/assets/garden-water-release-c82dda3c/national-garden-water-engine.js"
+    },
+    {
+      "source": "/assets/national-garden-water-page.js",
+      "destination": "/assets/garden-water-release-c82dda3c/national-garden-water-page.js"
+    },
+    {
+      "source": "/assets/white-christmas.css",
+      "destination": "https://national-white-christmas.vercel.app/assets/white-christmas.css"
+    },
+    {
+      "source": "/assets/white-christmas-season.js",
+      "destination": "https://national-white-christmas.vercel.app/assets/white-christmas-season.js"
+    },
+    {
+      "source": "/assets/white-christmas-hero-final.webp",
+      "destination": "https://national-white-christmas.vercel.app/assets/white-christmas-hero-final.webp"
+    },
+    {
+      "source": "/assets/evergreen-corner.svg",
+      "destination": "https://national-white-christmas.vercel.app/assets/evergreen-corner.svg"
+    },
+    {
+      "source": "/assets/holly-divider.svg",
+      "destination": "https://national-white-christmas.vercel.app/assets/holly-divider.svg"
+    },
+    {
+      "source": "/assets/white-christmas-village.svg",
+      "destination": "https://national-white-christmas.vercel.app/assets/white-christmas-village.svg"
+    },
+    {
+      "source": "/assets/wc-icon-:path*",
+      "destination": "https://national-white-christmas.vercel.app/assets/wc-icon-:path*"
+    },
+    {
+      "source": "/assets/isle-royale-map.js",
+      "destination": "https://isle-royale-outdoors.vercel.app/assets/isle-royale-map.js"
+    },
+    {
+      "source": "/assets/tahquamenon-falls.js",
+      "destination": "https://tahquamenon-falls-live-94is.vercel.app/assets/tahquamenon-falls.js"
+    },
+    {
+      "source": "/assets/tahquamenon-seasonal.js",
+      "destination": "https://tahquamenon-falls-live-94is.vercel.app/assets/tahquamenon-seasonal.js"
+    },
+    {
+      "source": "/assets/tahquamenon-falls.css",
+      "destination": "https://tahquamenon-falls-live-94is.vercel.app/assets/tahquamenon-falls.css"
+    },
+    {
+      "source": "/assets/tahquamenon-experience.js",
+      "destination": "https://tahquamenon-falls-live-94is.vercel.app/assets/tahquamenon-experience.js"
+    },
+    {
+      "source": "/assets/tahquamenon-experience.css",
+      "destination": "https://tahquamenon-falls-live-94is.vercel.app/assets/tahquamenon-experience.css"
+    },
+    {
+      "source": "/assets/css/:path*",
+      "destination": "https://tahquamenon-falls-live-94is.vercel.app/assets/css/:path*"
+    },
+    {
+      "source": "/assets/isle-royale-water-intelligence.js",
+      "destination": "https://isle-royale-outdoors.vercel.app/assets/isle-royale-water-intelligence.js"
+    },
+    {
+      "source": "/data/national-usgs-streamflow-sites.json",
+      "destination": "https://national-rivers.vercel.app/data/national-usgs-streamflow-sites.json"
+    },
+    {
+      "source": "/data/national-planting-crops.json",
+      "destination": "https://national-planting.vercel.app/data/national-planting-crops.json"
+    },
+    {
+      "source": "/data/national-planting-v3.json",
+      "destination": "https://national-planting.vercel.app/data/national-planting-v3.json"
+    },
+    {
+      "source": "/data/national-garden-water-crops.json",
+      "destination": "/assets/garden-water-release-c82dda3c/national-garden-water-crops.json"
+    },
+    {
+      "source": "/national-tools/ice-out",
+      "destination": "/national-tools/ice-out/index.html"
+    },
+    {
+      "source": "/national-tools/ice-out/",
+      "destination": "/national-tools/ice-out/index.html"
+    },
+    {
+      "source": "/national-tools/ice-out/lake-vermilion-minnesota",
+      "destination": "/national-tools/ice-out/lake-vermilion-minnesota/index.html"
+    },
+    {
+      "source": "/national-tools/ice-out/lake-vermilion-minnesota/",
+      "destination": "/national-tools/ice-out/lake-vermilion-minnesota/index.html"
+    },
+    {
+      "source": "/national-tools/ice-out/mille-lacs-minnesota",
+      "destination": "/national-tools/ice-out/mille-lacs-minnesota/index.html"
+    },
+    {
+      "source": "/national-tools/ice-out/mille-lacs-minnesota/",
+      "destination": "/national-tools/ice-out/mille-lacs-minnesota/index.html"
+    },
+    {
+      "source": "/national-tools/ice-out/leech-lake-minnesota",
+      "destination": "/national-tools/ice-out/leech-lake-minnesota/index.html"
+    },
+    {
+      "source": "/national-tools/ice-out/leech-lake-minnesota/",
+      "destination": "/national-tools/ice-out/leech-lake-minnesota/index.html"
+    },
+    {
+      "source": "/national-tools/ice-out/houghton-lake-michigan",
+      "destination": "/national-tools/ice-out/houghton-lake-michigan/index.html"
+    },
+    {
+      "source": "/national-tools/ice-out/houghton-lake-michigan/",
+      "destination": "/national-tools/ice-out/houghton-lake-michigan/index.html"
+    },
+    {
+      "source": "/national-tools/ice-out/lake-winnipesaukee-new-hampshire",
+      "destination": "/national-tools/ice-out/lake-winnipesaukee-new-hampshire/index.html"
+    },
+    {
+      "source": "/national-tools/ice-out/lake-winnipesaukee-new-hampshire/",
+      "destination": "/national-tools/ice-out/lake-winnipesaukee-new-hampshire/index.html"
+    },
+    {
+      "source": "/national-tools/ice-out/moosehead-lake-maine",
+      "destination": "/national-tools/ice-out/moosehead-lake-maine/index.html"
+    },
+    {
+      "source": "/national-tools/ice-out/moosehead-lake-maine/",
+      "destination": "/national-tools/ice-out/moosehead-lake-maine/index.html"
+    },
+    {
+      "source": "/national-tools/ice-out/lake-simcoe-ontario",
+      "destination": "/national-tools/ice-out/lake-simcoe-ontario/index.html"
+    },
+    {
+      "source": "/national-tools/ice-out/lake-simcoe-ontario/",
+      "destination": "/national-tools/ice-out/lake-simcoe-ontario/index.html"
+    },
+    {
+      "source": "/national-tools/ice-out/lake-of-the-woods",
+      "destination": "/national-tools/ice-out/lake-of-the-woods/index.html"
+    },
+    {
+      "source": "/national-tools/ice-out/lake-of-the-woods/",
+      "destination": "/national-tools/ice-out/lake-of-the-woods/index.html"
+    },
+    {
+      "source": "/national-tools/garden",
+      "destination": "/api/public-tool-shell?tool=garden"
+    },
+    {
+      "source": "/national-tools/garden/",
+      "destination": "/api/public-tool-shell?tool=garden"
+    },
+    {
+      "source": "/national-tools/fall",
+      "destination": "/api/public-tool-shell?tool=fall"
+    },
+    {
+      "source": "/national-tools/fall/",
+      "destination": "/api/public-tool-shell?tool=fall"
+    },
+    {
+      "source": "/national-tools/water",
+      "destination": "/api/public-tool-shell?tool=water"
+    },
+    {
+      "source": "/national-tools/water/",
+      "destination": "/api/public-tool-shell?tool=water"
+    },
+    {
+      "source": "/national-tools/waterfalls",
+      "destination": "/api/public-tool-shell?tool=waterfalls"
+    },
+    {
+      "source": "/national-tools/waterfalls/",
+      "destination": "/api/public-tool-shell?tool=waterfalls"
+    },
+    {
+      "source": "/national-tools/waterfalls/:path*",
+      "destination": "https://national-outdoor-tools-hub.vercel.app/national-tools/waterfalls/:path*"
+    },
+    {
+      "source": "/national-tools/night-sky",
+      "destination": "/api/public-tool-shell?tool=night-sky"
+    },
+    {
+      "source": "/national-tools/night-sky/",
+      "destination": "/api/public-tool-shell?tool=night-sky"
+    },
+    {
+      "source": "/national-tools/aurora/alaska",
+      "destination": "https://alaska-aurora-live.vercel.app/"
+    },
+    {
+      "source": "/national-tools/aurora/alaska/",
+      "destination": "https://alaska-aurora-live.vercel.app/"
+    },
+    {
+      "source": "/national-tools/aurora/minnesota",
+      "destination": "https://minnesota-aurora-live.vercel.app/"
+    },
+    {
+      "source": "/national-tools/aurora/minnesota/",
+      "destination": "https://minnesota-aurora-live.vercel.app/"
+    },
+    {
+      "source": "/national-tools/aurora/north-dakota",
+      "destination": "https://north-dakota-aurora-live.vercel.app/"
+    },
+    {
+      "source": "/national-tools/aurora/north-dakota/",
+      "destination": "https://north-dakota-aurora-live.vercel.app/"
+    },
+    {
+      "source": "/national-tools/aurora/montana",
+      "destination": "https://montana-aurora-live.vercel.app/"
+    },
+    {
+      "source": "/national-tools/aurora/montana/",
+      "destination": "https://montana-aurora-live.vercel.app/"
+    },
+    {
+      "source": "/national-tools/aurora/maine",
+      "destination": "https://maine-aurora-live.vercel.app/"
+    },
+    {
+      "source": "/national-tools/aurora/maine/",
+      "destination": "https://maine-aurora-live.vercel.app/"
+    },
+    {
+      "source": "/national-tools/aurora",
+      "destination": "/api/public-tool-shell?tool=aurora"
+    },
+    {
+      "source": "/national-tools/aurora/",
+      "destination": "/api/public-tool-shell?tool=aurora"
+    },
+    {
+      "source": "/national-tools/rivers",
+      "destination": "/api/public-tool-shell?tool=rivers"
+    },
+    {
+      "source": "/national-tools/rivers/",
+      "destination": "/api/public-tool-shell?tool=rivers"
+    },
+    {
+      "source": "/national-tools/frost",
+      "destination": "/api/public-tool-shell?tool=frost"
+    },
+    {
+      "source": "/national-tools/frost/",
+      "destination": "/api/public-tool-shell?tool=frost"
+    },
+    {
+      "source": "/national-tools/planting",
+      "destination": "/api/public-tool-shell?tool=planting"
+    },
+    {
+      "source": "/national-tools/planting/",
+      "destination": "/api/public-tool-shell?tool=planting"
+    },
+    {
+      "source": "/national-tools/garden-water",
+      "destination": "/api/garden-water-page"
+    },
+    {
+      "source": "/national-tools/garden-water/",
+      "destination": "/api/garden-water-page"
+    },
+    {
+      "source": "/national-tools/smoke",
+      "destination": "https://national-outdoor-core.vercel.app/national-tools/smoke/index.html"
+    },
+    {
+      "source": "/national-tools/smoke/",
+      "destination": "https://national-outdoor-core.vercel.app/national-tools/smoke/index.html"
+    },
+    {
+      "source": "/national-tools/fall-color",
+      "destination": "/api/public-tool-shell?tool=fall-color"
+    },
+    {
+      "source": "/national-tools/fall-color/",
+      "destination": "/api/public-tool-shell?tool=fall-color"
+    },
+    {
+      "source": "/national-tools/coastal",
+      "destination": "/api/public-tool-shell?tool=coastal"
+    },
+    {
+      "source": "/national-tools/coastal/",
+      "destination": "/api/public-tool-shell?tool=coastal"
+    },
+    {
+      "source": "/national-tools/snow",
+      "destination": "/api/public-tool-shell?tool=snow"
+    },
+    {
+      "source": "/national-tools/snow/",
+      "destination": "/api/public-tool-shell?tool=snow"
+    },
+    {
+      "source": "/national-tools/white-christmas",
+      "destination": "https://national-white-christmas.vercel.app/national-tools/white-christmas/"
+    },
+    {
+      "source": "/national-tools/white-christmas/",
+      "destination": "https://national-white-christmas.vercel.app/national-tools/white-christmas/"
+    },
+    {
+      "source": "/white-christmas-probability-map",
+      "destination": "https://national-white-christmas.vercel.app/white-christmas-probability-map/"
+    },
+    {
+      "source": "/white-christmas-probability-map/",
+      "destination": "https://national-white-christmas.vercel.app/white-christmas-probability-map/"
+    },
+    {
+      "source": "/white-christmas-michigan",
+      "destination": "https://national-white-christmas.vercel.app/white-christmas-michigan/"
+    },
+    {
+      "source": "/white-christmas-michigan/",
+      "destination": "https://national-white-christmas.vercel.app/white-christmas-michigan/"
+    },
+    {
+      "source": "/isle-royale-map",
+      "destination": "/api/public-tool-shell?tool=isle-royale-map"
+    },
+    {
+      "source": "/isle-royale-map/",
+      "destination": "/api/public-tool-shell?tool=isle-royale-map"
+    },
+    {
+      "source": "/api/shoshone-falls",
+      "destination": "https://tahquamenon-falls-live-94is.vercel.app/api/shoshone-falls"
+    },
+    {
+      "source": "/tahquamenon-falls",
+      "destination": "https://tahquamenon-falls-live-94is.vercel.app/tahquamenon-falls/?origin_build=seasonal-20260919-v4"
+    },
+    {
+      "source": "/tahquamenon-falls/",
+      "destination": "https://tahquamenon-falls-live-94is.vercel.app/tahquamenon-falls/?origin_build=seasonal-20260919-v4"
+    },
+    {
+      "source": "/national-tools/aurora/montana/bozeman-hyalite",
+      "destination": "https://montana-aurora-live.vercel.app/bozeman-hyalite/index.html"
+    },
+    {
+      "source": "/national-tools/aurora/montana/bozeman-hyalite/",
+      "destination": "https://montana-aurora-live.vercel.app/bozeman-hyalite/index.html"
+    },
+    {
+      "source": "/national-tools/aurora/montana/missoula",
+      "destination": "https://montana-aurora-live.vercel.app/missoula/index.html"
+    },
+    {
+      "source": "/national-tools/aurora/montana/missoula/",
+      "destination": "https://montana-aurora-live.vercel.app/missoula/index.html"
+    },
+    {
+      "source": "/national-tools/aurora/montana/fort-peck-lake",
+      "destination": "https://montana-aurora-live.vercel.app/fort-peck-lake/index.html"
+    },
+    {
+      "source": "/national-tools/aurora/montana/fort-peck-lake/",
+      "destination": "https://montana-aurora-live.vercel.app/fort-peck-lake/index.html"
+    },
+    {
+      "source": "/national-tools/aurora/montana/flathead-lake",
+      "destination": "https://montana-aurora-live.vercel.app/flathead-lake/index.html"
+    },
+    {
+      "source": "/national-tools/aurora/montana/flathead-lake/",
+      "destination": "https://montana-aurora-live.vercel.app/flathead-lake/index.html"
+    },
+    {
+      "source": "/national-tools/aurora/minnesota/split-rock-lighthouse",
+      "destination": "https://minnesota-aurora-live.vercel.app/split-rock-lighthouse/index.html"
+    },
+    {
+      "source": "/national-tools/aurora/minnesota/split-rock-lighthouse/",
+      "destination": "https://minnesota-aurora-live.vercel.app/split-rock-lighthouse/index.html"
+    },
+    {
+      "source": "/national-tools/aurora/minnesota/itasca-state-park",
+      "destination": "https://minnesota-aurora-live.vercel.app/itasca-state-park/index.html"
+    },
+    {
+      "source": "/national-tools/aurora/minnesota/itasca-state-park/",
+      "destination": "https://minnesota-aurora-live.vercel.app/itasca-state-park/index.html"
+    },
+    {
+      "source": "/national-tools/aurora/minnesota/grand-portage",
+      "destination": "https://minnesota-aurora-live.vercel.app/grand-portage/index.html"
+    },
+    {
+      "source": "/national-tools/aurora/minnesota/grand-portage/",
+      "destination": "https://minnesota-aurora-live.vercel.app/grand-portage/index.html"
+    },
+    {
+      "source": "/national-tools/aurora/minnesota/lutsen",
+      "destination": "https://minnesota-aurora-live.vercel.app/lutsen/index.html"
+    },
+    {
+      "source": "/national-tools/aurora/minnesota/lutsen/",
+      "destination": "https://minnesota-aurora-live.vercel.app/lutsen/index.html"
+    },
+    {
+      "source": "/national-tools/aurora/north-dakota/theodore-roosevelt-national-park",
+      "destination": "https://north-dakota-aurora-live.vercel.app/theodore-roosevelt-national-park/index.html"
+    },
+    {
+      "source": "/national-tools/aurora/north-dakota/theodore-roosevelt-national-park/",
+      "destination": "https://north-dakota-aurora-live.vercel.app/theodore-roosevelt-national-park/index.html"
+    },
+    {
+      "source": "/national-tools/aurora/north-dakota/international-peace-garden",
+      "destination": "https://north-dakota-aurora-live.vercel.app/international-peace-garden/index.html"
+    },
+    {
+      "source": "/national-tools/aurora/north-dakota/international-peace-garden/",
+      "destination": "https://north-dakota-aurora-live.vercel.app/international-peace-garden/index.html"
+    },
+    {
+      "source": "/national-tools/aurora/north-dakota/devils-lake",
+      "destination": "https://north-dakota-aurora-live.vercel.app/devils-lake/index.html"
+    },
+    {
+      "source": "/national-tools/aurora/north-dakota/devils-lake/",
+      "destination": "https://north-dakota-aurora-live.vercel.app/devils-lake/index.html"
+    },
+    {
+      "source": "/national-tools/aurora/north-dakota/lake-metigoshe-state-park",
+      "destination": "https://north-dakota-aurora-live.vercel.app/lake-metigoshe-state-park/index.html"
+    },
+    {
+      "source": "/national-tools/aurora/north-dakota/lake-metigoshe-state-park/",
+      "destination": "https://north-dakota-aurora-live.vercel.app/lake-metigoshe-state-park/index.html"
     },
     {
       "source": "/national-tools/aurora/north-dakota/pembina-gorge",
