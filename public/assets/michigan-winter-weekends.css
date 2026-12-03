@@ -208,3 +208,68 @@
 .wkd-hero-montage>.wf-photo[data-media-status="fallback"] figcaption{position:static;background:none;color:#264d43;padding:8px;font-size:.69rem;line-height:1.35}
 .wkd-hero-montage>.wf-photo[data-media-status="fallback"] figcaption a{color:#264d43}
 @media(max-width:620px){.wkd-hero-montage:has(>.wf-photo[data-media-status="fallback"]){grid-template-columns:1fr}.wkd-hero-montage:has(>.wf-photo[data-media-status="fallback"])>.wf-photo{min-height:100px}.wkd-hero-montage>.wf-photo[data-media-status="fallback"]{min-height:0!important}}
+
+/* Experience OS: a winter trip workbench, not three stacked guide templates. */
+.wkd{--wf-paper:#f7f8f5;--wf-surface:#fff;--wf-ink:#1b3338;--wf-muted:#435b60;--wf-line:#d3dddc;--wf-accent:#245b69}
+.wkd-opening{padding:24px 0 18px}
+.wkd-opening .wf-eyebrow{color:#426c76;letter-spacing:.12em;font-size:.72rem}
+.wkd-opening h1{font-size:clamp(2.3rem,5vw,4rem);line-height:1.03;letter-spacing:-.045em;margin:6px 0 10px;max-width:20ch}
+.wkd-opening-lede{max-width:64ch;font-size:1rem;line-height:1.5;color:var(--wf-muted)}
+.wkd-trip-nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;margin-top:20px;border-block:1px solid #bbcfd1}
+.wkd-trip-link{padding:12px 14px;min-height:66px;display:flex;flex-direction:column;gap:4px;text-decoration:none;color:var(--wf-ink);border-left:1px solid #d3dddc}
+.wkd-trip-link:first-child{border-left:0;background:#204c57;color:#fff}
+.wkd-trip-link strong{font-size:.95rem}.wkd-trip-link span{font-size:.76rem;color:inherit}
+.wkd-trip-link:not(:first-child):hover{background:#e4eeed}
+.wkd-trip-link:focus-visible{outline:3px solid #a46637;outline-offset:2px}
+.wkd-desk{display:grid;grid-template-columns:minmax(240px,.72fr) minmax(0,1.28fr);gap:12px 24px;padding:18px 0 26px;border-top:0}
+.wkd-desk-head,.wkd-desk-boundary,.wkd-desk-sources{grid-column:1/-1}
+.wkd-desk-head{margin:0;align-items:center}
+.wkd-desk-head h2{font-size:clamp(1.65rem,3vw,2.4rem)}
+.wkd-desk-boundary{margin:0!important;font-size:.88rem;background:#eaf1ef;border-left-color:#245b69}
+.wkd-desk-form{grid-template-columns:1fr;align-self:start;gap:11px;padding:18px;border-radius:4px;border-color:#c4d2d3}
+.wkd-desk-form label{font-size:.86rem}
+.wkd-desk-form select,.wkd-desk-form input{font-size:1rem}
+.wkd-origin-extra summary{font-size:.85rem;font-weight:700;color:#245b69;cursor:pointer;padding:8px 0}
+.wkd-origin-extra label{display:block;margin-top:8px}
+.wkd-desk-submit{background:#204c57;border-color:#204c57;font-size:.97rem}
+.wkd-plan-output{min-width:0}
+.wkd-desk-feedback{margin:0 0 10px!important;font-size:.85rem}
+.wkd-desk-results{display:block}
+.wkd-desk-choice{border:0;border-top:1px solid #c5d5d6;border-radius:0;padding:15px 0;background:transparent;gap:8px}
+.wkd-desk-choice:first-child{border-top:3px solid #245b69}
+.wkd-desk-choice h3{font-size:clamp(1.15rem,2vw,1.45rem);color:#1b3338}
+.wkd-desk-choice p{font-size:.9rem;line-height:1.55}
+.wkd-desk-choice .wkd-desk-kicker{color:#526f74;letter-spacing:.07em;font-size:.72rem}
+.wkd-desk-choice .wkd-desk-caution{font-size:.83rem}
+.wkd-desk-links{padding-top:6px;border:0;gap:5px 14px}
+.wkd-desk-links a{font-size:.86rem;min-height:40px;display:inline-flex;align-items:center;color:#235968}
+.wkd-desk-sources{font-size:.86rem}
+.wkd-winter-scenes{padding:18px 0 24px}
+.wkd-winter-scenes .wkd-hero-montage{height:210px;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:1fr;gap:12px}
+.wkd-winter-scenes .wkd-hero-montage>.wf-photo:first-child{grid-row:auto}
+.wkd-winter-scenes .wkd-hero-montage .wf-photo figcaption{font-size:.68rem}
+.wkd-winter-scenes .wkd-hero-montage:has(>.wf-photo[data-media-status="fallback"]){height:auto}
+.wkd .wf-discover{border-top:1px solid var(--wf-line)}
+.wkd .wf-explore{padding-bottom:28px}
+.wkd .wf-story-body p{font-size:.88rem;line-height:1.6}
+.wkd .wf-story-body h3{font-size:1.4rem;line-height:1.2}
+.wkd-consolidated{padding:25px 0}
+.wkd-choice-grid{display:block;max-width:960px}
+.wkd-choice-group{border:0;border-top:1px solid #bdcdd0;background:transparent;border-radius:0}
+.wkd-choice-group:last-child{border-bottom:1px solid #bdcdd0}
+.wkd-choice-group summary{padding:14px 0;min-height:56px}
+.wkd-choice-group summary strong{font-size:1.12rem;color:#1b3338}
+.wkd-choice-group summary span{color:#435b60}
+.wkd-choice-group ul{padding:0 0 16px 22px}
+.wkd-consolidated-entry{display:grid;grid-template-columns:minmax(130px,.65fr) minmax(0,1.35fr);gap:5px 18px;padding:14px 0}
+.wkd-consolidated-entry h4{font-size:1.06rem;line-height:1.3}
+.wkd-consolidated-entry p{font-size:.94rem}
+.wkd-entry-links{grid-column:2;color:#245b69;gap:0 16px}
+.wkd-entry-links a,.wkd-check-row a{font-size:.86rem;color:#245b69}
+.wkd-field-notes{margin-top:20px;border-block:1px solid #bbcfd1;padding:14px 0}
+.wkd-field-notes>summary{cursor:pointer;min-height:48px;font-size:1.05rem;color:#1b3338}
+.wkd-field-notes>summary span{display:block;margin:5px 0 0 19px;font-size:.85rem;color:var(--wf-muted)}
+.wkd-field-notes[open]>.wf-shell{width:100%;max-width:none}
+.wkd-field-notes>summary:focus-visible{outline:3px solid #a46637}
+@media(max-width:900px){.wkd-desk{grid-template-columns:1fr}.wkd-desk-form{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.wkd-desk-form>label:first-child,.wkd-origin-extra,.wkd-desk-submit{grid-column:1/-1}.wkd-desk-head{grid-template-columns:1fr;gap:4px}.wkd-winter-scenes .wkd-hero-montage{height:165px}}
+@media(max-width:620px){.wkd-opening{padding:16px 0 12px}.wkd-opening h1{font-size:2.25rem}.wkd-opening-lede{font-size:.95rem}.wkd-trip-nav{grid-template-columns:1fr 1fr;margin-top:12px}.wkd-trip-link{min-height:58px;padding:9px 10px}.wkd-trip-link:nth-child(3){border-left:0}.wkd-trip-link:nth-child(n+3){border-top:1px solid #bbcfd1}.wkd-desk{gap:10px;padding-top:10px}.wkd-desk-form{padding:12px}.wkd-desk-form select{font-size:.9rem}.wkd-desk-boundary{font-size:.8rem;padding:7px 9px}.wkd-winter-scenes .wkd-hero-montage{grid-template-columns:1fr;grid-template-rows:auto;height:auto}.wkd-winter-scenes .wkd-hero-montage>.wf-photo{height:170px}.wkd-winter-scenes .wkd-hero-montage>.wf-photo[data-media-status="fallback"]{height:auto}.wkd-consolidated-entry{display:block}.wkd-consolidated-entry h4{margin-bottom:6px}.wkd-choice-group ul{padding-left:14px}.wkd-entry-links{margin-top:5px}}
