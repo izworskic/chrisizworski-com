@@ -66,15 +66,15 @@ function pageShell({title,description,url,h1,subtitle,content,slug=null}){
  '<meta property="og:url" content="'+url+'"><meta name="twitter:card" content="summary">',
  '<meta name="twitter:title" content="'+esc(title)+'"><meta name="twitter:description" content="'+esc(description)+'">',
  (!slug?'<link rel="stylesheet" href="/assets/vendor/leaflet-1.9.4.css">':''),
- '<link rel="stylesheet" href="/assets/michigan-ski.css'+(!slug?'?v=carto-20261130-pins':'')+'">',
+ '<link rel="stylesheet" href="/assets/michigan-ski.css'+(!slug?'?v=20261203-map-first':'')+'">',
  dataTag(json),'</head><body data-ski-page'+p+'>',
  '<a class="skip" href="#ski-main">Skip to ski decision</a>',
  '<header class="mast"><a href="/"><strong>Chris Izworski</strong></a><nav><a href="/michigan-ski-hills/">Michigan Ski Hills</a><a href="/michigan-snow-totals/">Snow Totals</a><a href="/utah-ski-access/">Utah Ski Access</a><a href="/tools/">All Tools</a></nav></header>',
  '<main id="ski-main" class="wrap"><div class="hero"><p class="eyebrow">Michigan ski decisions · 2026–27 season · NWS sources</p>',
  '<div class="hero-copy"><h1>'+esc(h1)+'</h1><p class="lede">'+esc(subtitle)+'</p>',
- '<p class="answer">A ski weekend is worth considering when snow, operating lifts, price, and travel fit your plans. This tool compares the evidence; it does not certify that any resort is open.</p>',
- '<p class="hero-live" id="ski-hero-live" aria-live="polite">Saturday/Sunday forecasts · NWS point data</p>',
- '<p class="update" id="updated" aria-live="polite">Loading the latest official signals…</p></div>',
+ slug?'<p class="answer">A ski weekend is worth considering when snow, operating lifts, price, and travel fit your plans. This tool compares the evidence; it does not certify that any resort is open.</p>':'',
+ slug?'<p class="hero-live" id="ski-hero-live" aria-live="polite">Saturday/Sunday forecasts · NWS point data</p>':'',
+ slug?'<p class="update" id="updated" aria-live="polite">Loading the latest official signals…</p></div>':'',
  '</div>',
  readinessHtml,
  content,
@@ -164,9 +164,23 @@ function index(){
    (mapsUrl?' · <a class="ski-directory-maps" href="'+esc(mapsUrl)+'" target="_blank" rel="noopener noreferrer" aria-label="View '+esc(r.name)+' in Google Maps">View in Google Maps</a>':'')+'</li>';
  }).join('');
  const html=[
- '<section class="panel ski-operations" aria-labelledby="ski-operations-title"><p class="eyebrow">Operator lift report · Today</p>'+
+ '<section class="panel ski-operations-summary" aria-labelledby="ski-operations-title">'+
  '<h2 id="ski-operations-title">Which Michigan ski resorts are open today?</h2>'+
- '<p class="ski-open-count" id="ski-open-count" aria-live="polite">Checking 17 downhill resorts against their official, dated lift reports…</p>'+
+ '<p class="ski-open-count" id="ski-open-count" aria-live="polite">Open status is not yet verified. Use the resort’s official report before traveling.</p>'+
+ '<p class="ski-operations-jump"><a href="#ski-operating-reports">See official lift reports and filters</a></p></section>',
+ '<section class="panel map-section ski-map-explorer" id="ski-map" aria-labelledby="ski-map-title">'+
+ '<div class="map-heading"><h2 id="ski-map-title">Explore the ski hills</h2><p class="small">Pick a pin or resort card. Numbers show forecast snowfall, not lift openings.</p></div>'+
+ '<div id="ski-point-map" class="ski-point-map" aria-label="Interactive ski resort map"><p class="small">Preparing Michigan map…</p></div>'+
+ '<div class="ski-map-key"><span class="key-dot" style="background:#d3e0e5"></span> 0″ <span class="key-dot" style="background:#a1d6d4"></span> Under 1″ <span class="key-dot" style="background:#39a7ad"></span> 1–3″ <span class="key-dot" style="background:#187b9b"></span> 3–6″ <span class="key-dot" style="background:#12456d"></span> 6″+ <span class="key-dot ski-neutral-key"></span> Resort location (forecast unavailable) <span class="key-warning">◌</span> Winter warning <span class="key-dot" style="border:3px solid #176b4e;background:#fff"></span> Open per operator <span class="key-dot" style="border:2px dashed #a26532;background:#fff"></span> Closed per operator</div>'+
+ '<div class="ski-map-toolbar" aria-label="Map view controls"><button id="ski-map-reset" type="button" disabled>Show all matching hills</button><button id="ski-map-selected" type="button" disabled>Zoom to selected hill</button><button id="ski-map-drag" type="button" aria-pressed="false" hidden>Enable map dragging</button><button id="ski-map-retry" type="button" hidden>Retry CARTO map</button></div>'+
+ '<p id="ski-map-forecast-note" class="ski-map-forecast-note" aria-live="polite">Snowfall numbers appear when forecast amounts are available. Neutral pins show resort locations.</p>'+
+ '<p id="ski-map-status" class="ski-map-help" role="status">Preparing Michigan map…</p>'+
+ '<div class="ski-carousel-heading"><p id="ski-carousel-status" class="small" role="status" aria-live="polite" aria-atomic="true">Resorts will appear here when data loads.</p><div class="ski-carousel-arrows"><button id="ski-carousel-prev" type="button" aria-label="Previous ski resort" aria-controls="ski-resort-carousel" disabled>Previous</button><button id="ski-carousel-next" type="button" aria-label="Next ski resort" aria-controls="ski-resort-carousel" disabled>Next</button></div></div>'+
+ '<div id="ski-resort-carousel" class="ski-resort-carousel" role="region" aria-label="Michigan ski resort carousel, scroll horizontally or use previous and next" tabindex="0"><p class="small">Loading resort locations and reports…</p></div>'+
+ '<p class="small">Zoom in to separate nearby hills, or select a resort card. Map pins use approximate resort coordinates, not parking entrances. If CARTO is unavailable, the fallback outline offsets overlapping pins slightly. Outline: <a href="https://github.com/PublicaMundi/MappingAPI/blob/master/data/geojson/us-states.json" target="_blank" rel="noopener noreferrer">public US state GeoJSON</a>. If the outline fails, the carousel still works.</p></section>',
+ '<noscript><p>Interactive resort map unavailable without JavaScript. <a href="#ski-operating-reports">See operator links and resort guides</a>.</p></noscript>',
+ '<section class="panel ski-operations" id="ski-operating-reports" aria-labelledby="ski-operating-reports-title">'+
+ '<h2 id="ski-operating-reports-title">Official lift reports and resort filters</h2>'+
  '<div class="ski-status-controls js-only"><button id="ski-open-filter" type="button" aria-controls="ski-operating-list resort-list" aria-pressed="false" class="ski-filter-chip">Open now</button><button id="ski-plan-filter" type="button" aria-controls="ski-operating-list resort-list" aria-pressed="false" class="ski-filter-chip">Opening plans</button><label class="ski-area-label" for="region">Area <select id="region"><option value="all">All Michigan</option><option value="southern-lower">Southern Lower</option><option value="northern-lower">Northern Lower</option><option value="central-up">Central Upper</option><option value="western-up">Western Upper</option></select></label></div>'+
  operatorPilot()+
  '<p class="small" id="ski-source-coverage">Only operator reports count as opening evidence.</p>'+
@@ -175,6 +189,7 @@ function index(){
  '<p class="small">Checked time means we fetched the page; it does not mean the resort updated its report. “Open” requires an operator-reported lift count dated within 36 hours; weather and forecasts cannot create an open claim.</p>'+
  '<details class="ski-method"><summary>How to read the lift evidence</summary><p>Michigan ski areas open on different days. Only a resort-published lift count from a report dated within 36 hours confirms operating or closed lifts. An undated count, a forecast or an announced opening target cannot certify current operations. Always check the operator before traveling.</p></details></section>',
  '<section class="panel decision-workspace" id="ski-decision"><p class="eyebrow">01 / Powder Chase + Worth the Drive</p><h2>Find your best ski-day candidate</h2>',
+ '<p class="hero-live" id="ski-hero-live" aria-live="polite">Saturday/Sunday forecasts · NWS point data</p>'+'<p class="update" id="updated" aria-live="polite">Loading the latest official signals…</p></div>',
  '<p>Decide whether to chase forecast snow, take the family, save on tickets or ski close to home. NWS conditions inform the shortlist; official operating status and actual checkout prices remain separate checks.</p>',
  '<div class="controls decision-filters"><label>What matters most?<select id="ski-goal"><option value="powder">Fresh snow / powder potential</option><option value="family">Family &amp; beginner terrain</option><option value="value">Ticket &amp; drive value</option><option value="local">Shortest drive</option></select></label>',
  '<label>Which day?<select id="ski-day"><option value="saturday">Saturday</option><option value="sunday">Sunday</option></select></label>',
@@ -182,16 +197,6 @@ function index(){
  '<details class="trip-options"><summary>Trip details (adults, kids, rentals)</summary><div class="controls cost-party"><label>Adults<select id="ski-adults"><option value="1">1</option><option value="2" selected>2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option></select></label>',
  '<label>Kids age 8 and under<select id="ski-kids"><option value="0">0</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option></select></label>',
  '<label>Rentals needed<select id="ski-rentals"><option value="0">0</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option></select></label></div></details></div>',
- '<section class="map-section ski-map-explorer" aria-label="Michigan ski resort map and carousel">'+
- '<div class="map-heading"><h3>Explore the ski hills</h3><p class="small">Compare Michigan\'s ski areas by geography. Select a pin or swipe the resort cards to see the same hill. Numbers show NWS forecast inches for your chosen day, not on-hill measurements or lift openings.</p></div>'+
- '<div class="ski-map-key"><span class="key-dot" style="background:#d3e0e5"></span> 0″ <span class="key-dot" style="background:#a1d6d4"></span> Under 1″ <span class="key-dot" style="background:#39a7ad"></span> 1–3″ <span class="key-dot" style="background:#187b9b"></span> 3–6″ <span class="key-dot" style="background:#12456d"></span> 6″+ <span class="key-dot ski-neutral-key"></span> Resort location (forecast unavailable) <span class="key-warning">◌</span> Winter warning <span class="key-dot" style="border:3px solid #176b4e;background:#fff"></span> Open per operator <span class="key-dot" style="border:2px dashed #a26532;background:#fff"></span> Closed per operator</div>'+
- '<div class="ski-map-toolbar" aria-label="Map view controls"><button id="ski-map-reset" type="button" disabled>Show all matching hills</button><button id="ski-map-selected" type="button" disabled>Zoom to selected hill</button><button id="ski-map-drag" type="button" aria-pressed="false" hidden>Enable map dragging</button><button id="ski-map-retry" type="button" hidden>Retry CARTO map</button></div>'+
- '<p id="ski-map-forecast-note" class="ski-map-forecast-note" aria-live="polite">Snowfall numbers appear when forecast amounts are available. Neutral pins show resort locations.</p>'+
- '<p id="ski-map-status" class="ski-map-help" role="status">Preparing Michigan map…</p>'+
- '<div id="ski-point-map" class="ski-point-map" aria-label="Interactive ski resort map"><p class="small">Preparing Michigan map…</p></div>'+
- '<div class="ski-carousel-heading"><p id="ski-carousel-status" class="small" role="status" aria-live="polite" aria-atomic="true">Resorts will appear here when data loads.</p><div class="ski-carousel-arrows"><button id="ski-carousel-prev" type="button" aria-label="Previous ski resort" aria-controls="ski-resort-carousel" disabled>Previous</button><button id="ski-carousel-next" type="button" aria-label="Next ski resort" aria-controls="ski-resort-carousel" disabled>Next</button></div></div>'+
- '<div id="ski-resort-carousel" class="ski-resort-carousel" role="region" aria-label="Michigan ski resort carousel, scroll horizontally or use previous and next" tabindex="0"><p class="small">Loading resort locations and reports…</p></div>'+
- '<p class="small">Zoom in to separate nearby hills, or select a resort card. Map pins use approximate resort coordinates, not parking entrances. If CARTO is unavailable, the fallback outline offsets overlapping pins slightly. Outline: <a href="https://github.com/PublicaMundi/MappingAPI/blob/master/data/geojson/us-states.json" target="_blank" rel="noopener noreferrer">public US state GeoJSON</a>. If the outline fails, the carousel still works.</p></section>',
  '<div id="ski-decision-results" aria-live="polite"><p class="small">Checking NWS snow windows and operating evidence…</p></div>',
  '<div class="trip-tool"><h3>Trip cost: compare two hills</h3><div id="ski-trip-cost"><p>Waiting for live source results…</p></div></div>',
  '<p class="small">Shortlist is an explanatory planning fit, not a guaranteed powder day, lift opening, road safety or ticket checkout price. Unverified price and travel inputs are never silently replaced with estimates.</p></section>',
