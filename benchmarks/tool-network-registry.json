@@ -1,6 +1,6 @@
 {
   "version": "1.4.0",
-  "updated": "2026-11-23",
+  "updated": "2026-12-03",
   "objective": "Maintain one source of truth for how Chris Izworski tools own search intent, connect into visitor journeys, avoid cannibalization, and qualify future builds.",
   "rules": {
     "catalogCoverage": "Every first-party tool card on /tools/ must have a registry node.",
@@ -5277,6 +5277,49 @@
         "product": "Anonymous click handoffs from Great Lakes hub, tools directory and Freighter Central; inspect coverage/accuracy before expansion.",
         "privacy": "No visitor position or AIS free text tracked; only destination IDs."
       }
+    },
+    {
+      "id": "saginaw-river-ship-watch",
+      "name": "Saginaw River Ship Watch",
+      "canonical": "https://chrisizworski.com/saginaw-river-ship-watch/",
+      "aliases": [],
+      "kind": "source-backed-live-pilot",
+      "cluster": "great-lakes-shipping",
+      "primaryIntent": "Will a commercial ship pass Wenonah Park in downtown Bay City or stop downriver?",
+      "seasons": [
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "geographies": [
+        "michigan",
+        "saginaw-river",
+        "bay-city",
+        "great-lakes"
+      ],
+      "personas": [
+        "ship-watcher",
+        "visitor"
+      ],
+      "networkRole": "supporting-destination",
+      "searchTreatment": {
+        "status": "noindex-pilot",
+        "note": "Preview of historical AIS evidence. No index, sitemap, or broad discovery before live evidence acceptance."
+      },
+      "searchEvidence": {
+        "status": "not-measured",
+        "note": "Offline NOAA records show both downtown crossings and downriver-only cargo/tow observations. Live distribution permission and prediction validation are not yet verified."
+      },
+      "measurement": {
+        "product": "After live release, compare source and viewing-spot handoffs and scope-controlled repeat use.",
+        "privacy": "No stored vessel search terms, device coordinates or user identifiers."
+      }
     }
   ],
   "relationships": [
@@ -7799,6 +7842,14 @@
       "strength": "optional",
       "surface": "garden",
       "reason": "Seeds bought, the next decision is when to start them indoors."
+    },
+    {
+      "from": "saginaw-river-ship-watch",
+      "to": "ship-tracker",
+      "type": "broader-tracking",
+      "strength": "optional",
+      "surface": "saginaw-river-ship-watch",
+      "reason": "Historical or location-specific evidence is not a lake-wide live position report. See the existing tracker for broader context."
     }
   ],
   "cannibalizationGroups": [
