@@ -46,7 +46,7 @@ export function drawMap(data,view){
  const face=(key,style)=>node('polyline',{class:style,points:[key.start,key.end].map(coords=>p(coords,view).join(',')).join(' '),fill:'none'});
  group.append(node('polygon',{class:'dock',points:outline}),face(ORE_FACE,'face-northeast'),face(OTHER_FACE,'face-southwest'), node('circle',{class:'park-dot',cx:px,cy:py,r:view==='dock'?10:8}));
  group.append(node('text',{class:'place','text-anchor':'end',x:px-13,y:py-13},view==='dock'?'Presque Isle shore':'Presque Isle Park'));
- group.append(node('text',{class:'place','text-anchor':'end',x:dx-10,y:dy+27},'Working ore dock'));
+ group.append(node('text',{class:'place','text-anchor':'end',x:dx-10,y:Math.min(H-44,dy+27)},'Working ore dock'));
  if(data&&view==='harbor'){
   const [lx,ly]=p([46.5873,-87.3560],view);
   group.append(node('text',{class:'lake',x:lx,y:ly},'LAKE SUPERIOR'));
