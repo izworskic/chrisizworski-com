@@ -2,7 +2,7 @@
 // Browser acceptance for /seed-finder/: real Chrome, fixture data served in place of the
 // seed-finder-data branch so every scenario is deterministic. Covers the first answer,
 // crop and variety searches, filters, A to B to A, a slow earlier search (the race fixed in
-// #2093), stale and failed data, no-JS, keyboard and four widths.
+// #2093), stale and failed data, no-JS, keyboard and five widths.
 // Run: NODE_PATH=<dir with playwright> CHROME_PATH=/usr/bin/google-chrome node scripts/verify-seed-finder-browser.cjs
 const {chromium}=require('playwright'),{spawn}=require('node:child_process'),fs=require('node:fs');
 const assert=require('node:assert/strict');
@@ -58,7 +58,7 @@ const index=(ageDays)=>({schema:1,generatedAt:new Date(Date.now()-ageDays*864e5)
   const overflow=page=>page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth);
   const search=async(page,q)=>{await page.locator('#finder-q').fill(q);await page.locator('#finder-q').press('Enter');};
 
-  for(const width of [360,390,768,1440]){
+  for(const width of [360,390,768,1280,1440]){
    const {ctx,page}=await open(width);
    // First answer: status names the store count and date, search box is in the first screen.
    await page.locator('#finder-status').filter({hasText:/Prices read from 4 seed stores/}).waitFor();
@@ -73,7 +73,13 @@ const index=(ageDays)=>({schema:1,generatedAt:new Date(Date.now()-ageDays*864e5)
    await page.locator('#finder-results .variety').waitFor();
    const rows=page.locator('#finder-results .variety tbody tr');
    assert.equal(await rows.count(),3);
-   assert.match(await page.locator('#finder-results .vsum').first().innerText(),/3 stores\. Price per seed runs from 14¢ to 25¢\./);
+   assert.match(await page.locator('#finder-results .vsum:not([data-packet-answer])').first().innerText(),/3 stores\. Price per seed runs from 14¢ to 25¢\./);
+   const answer=page.locator('[data-packet-answer]').first();
+   assert.equal(await page.evaluate(()=>document.activeElement.tagName),'H3','submitted search moves focus to its answer');
+   assert.ok(await answer.evaluate(el=>el.getBoundingClientRect().top<innerHeight),'summary is on screen after submitting');
+   assert.match(await answer.innerText(),/Lowest packet price: \$3\.50 at Baker Creek/);
+   assert.match(await answer.innerText(),/Lowest per seed: 14¢ at Baker Creek/);
+   assert.match(await answer.innerText(),/shipping and tax not included/);
    assert.match(await rows.nth(1).innerText(),/Territorial/);
    assert.match(await rows.nth(2).innerText(),/Sold out/);
    assert.match(page.url(),/\?q=cherokee%20purple$/);
@@ -109,6 +115,8 @@ const index=(ageDays)=>({schema:1,generatedAt:new Date(Date.now()-ageDays*864e5)
    await page.locator('[data-finder-filter="organic"]').check();
    assert.equal(await rows.count(),1);
    assert.match(await rows.first().innerText(),/Territorial/);
+   assert.match(await answer.innerText(),/Lowest packet price: \$4\.95 at Territorial/);
+   assert.doesNotMatch(await answer.innerText(),/Baker Creek/);
    await page.locator('[data-finder-filter="organic"]').uncheck();
    await page.locator('[data-finder-filter="instock"]').uncheck();
    assert.equal(await rows.count(),3);
@@ -129,6 +137,33 @@ const index=(ageDays)=>({schema:1,generatedAt:new Date(Date.now()-ageDays*864e5)
    await ctx.close();
   }
 
+  // Decision edge case: the cheapest packet and lowest per seed can be different.
+  // A sold-out bargain and duplicate listings must not masquerade as another store.
+  {
+   const {ctx,page}=await open(390);
+   const special={crop:'tomato',label:'Tomato',varieties:[
+    {n:'Cherokee Purple',o:[
+     offer('nichols',{p:0.50,sd:100,a:0}),
+     offer('baker-creek',{p:2,sd:10}),
+     offer('baker-creek',{p:3,sd:10}),
+     offer('territorial',{p:4,sd:100})]},
+    {n:'Sungold',o:[offer('johnnys',{p:1,sd:20,a:0})]}]};
+   await page.route(DATA+'crops/tomato.json',route=>route.fulfill({json:special}));
+   await page.locator('#finder-status').filter({hasText:/Prices read from/}).waitFor();
+   await search(page,'Cherokee Purple');
+   const answer=page.locator('[data-packet-answer]').first();
+   assert.match(await answer.innerText(),/Lowest packet price: \$2\.00 at Baker Creek/);
+   assert.match(await answer.innerText(),/Lowest per seed: 4\.0¢ at Territorial/);
+   assert.doesNotMatch(await answer.innerText(),/Nichols/);
+   await search(page,'Tomato');
+   const crop=page.locator('.crop-table tbody tr');
+   assert.deepEqual(await crop.first().locator('td').allTextContents(),['3','$2.00–$4.00','4.0¢']);
+   assert.match(await crop.nth(1).innerText(),/No in-stock pack/);
+   await page.locator('[data-finder-filter="organic"]').check();
+   assert.match(await page.locator('#finder-results').innerText(),/Nothing matches those filters/);
+   await ctx.close();
+  }
+
   // Multi-retailer planning and return: compare two varieties, then reject stale or failed feeds.
   {
    const {ctx,page}=await open(390,{query:'?q=Cherokee%20Purple'});
@@ -145,6 +180,9 @@ const index=(ageDays)=>({schema:1,generatedAt:new Date(Date.now()-ageDays*864e5)
    await page.reload({waitUntil:'domcontentloaded'});
    await shopping.getByText(/Price feed is stale or undated/).first().waitFor();
    assert.match(await shopping.locator('[data-shopping-summary]').innerText(),/No confirmed subtotal yet/);
+   const staleAnswer=page.locator('[data-packet-answer]').first();
+   assert.match(await staleAnswer.innerText(),/for reference only/);
+   assert.doesNotMatch(await staleAnswer.innerText(),/Lowest packet price/);
    assert.equal(await shopping.getByRole('combobox').count(),0);
    assert.match(await shopping.locator('[data-shopping-body]').innerText(),/Last saved:.*\$3\.50/);
    await page.route(DATA+'index.json',route=>route.fulfill({status:500,body:'error'}));
@@ -244,7 +282,7 @@ const index=(ageDays)=>({schema:1,generatedAt:new Date(Date.now()-ageDays*864e5)
    await ctx.close();
   }
   assert.deepEqual(errors,[],'no page errors');
-  console.log('Seed Finder browser scenarios passed at 360, 390, 768 and 1440 pixels, plus race, deep link, keyboard, stale, failed and no-JS states.');
+  console.log('Seed Finder browser scenarios passed at 360, 390, 768, 1280 and 1440 pixels, plus race, deep link, keyboard, stale, failed and no-JS states.');
  }finally{
   if(browser)await browser.close();
   server.kill();
