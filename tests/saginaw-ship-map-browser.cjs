@@ -42,7 +42,8 @@ async function create(b, width, opts={}) {
    const {pg,evidence}=await create(b,width,{realTiles:!!process.env.SAGINAW_REAL_CARTO});
    await pg.getByRole('button',{name:/Algoma Intrepid/}).waitFor();
    await pg.waitForFunction(()=>document.querySelectorAll('.river-pin').length===3);
-   if(!process.env.SAGINAW_REAL_CARTO)await pg.getByText('CARTO · local USGS riverbanks',{exact:true}).waitFor();
+   await pg.getByText('CARTO · local USGS riverbanks',{exact:true}).waitFor({timeout:16000});
+   if(process.env.SAGINAW_REAL_CARTO)await pg.waitForFunction(()=>[...document.querySelectorAll('#river-map .leaflet-tile-loaded')].some(i=>i.naturalWidth>32));
    assert.equal(evidence.live,0);assert.equal(evidence.cams,0);assert.equal(evidence.photos,0);
    assert.equal(await pg.locator('.river-ship').count(),0);
    assert.equal(await pg.locator('body').evaluate(el=>el.scrollWidth),width);
@@ -51,18 +52,33 @@ async function create(b, width, opts={}) {
    await pg.getByRole('button',{name:/Algoma Intrepid/}).click();
    assert.match(await pg.locator('#map-chip').innerText(),/Historical NOAA AIS/);
    assert.match(await pg.locator('#ship-stats').innerText(),/650 ft reported/);
+   assert.match(await pg.locator('#decision-title').innerText(),/Passed Wenonah Park upstream/);
+   assert.match(await pg.locator('#crossing-evidence').innerText(),/2025/);
+   assert.ok(await pg.locator('#crossing-evidence').isVisible());
    await pg.waitForFunction(()=>document.querySelector('#ship-image').naturalWidth>0);
    assert.equal(await pg.locator('.river-ship svg').count(),1);
+   assert.equal(await pg.locator('.river-ship').evaluate(e=>getComputedStyle(e).backgroundColor),'rgba(0, 0, 0, 0)');
+   assert.equal(await pg.locator('.river-ship .ship-hull').evaluate(e=>getComputedStyle(e).fill),'rgb(185, 87, 42)');
+   assert.equal(await pg.locator('.river-ship .ship-window').first().evaluate(e=>getComputedStyle(e).fill),'rgb(36, 72, 84)');
+   assert.equal(await pg.locator('.river-ship .ship-hatch').first().evaluate(e=>getComputedStyle(e).fill),'rgb(211, 229, 222)');
    await pg.locator('.river-ship').click();await pg.locator('.river-popup img').waitFor();
    assert.match(await pg.locator('.river-popup').innerText(),/Historical AIS/);
    await pg.locator('.leaflet-popup-close-button').click();
    const one=await pg.locator('.river-ship').getAttribute('style');await pg.getByRole('button',{name:'Next AIS fix'}).click();assert.notEqual(await pg.locator('.river-ship').getAttribute('style'),one);
    await pg.getByRole('button',{name:/American Courage/}).click();assert.match(await pg.locator('#ship-result').innerText(),/does not cross Wenonah Park/);
+   assert.match(await pg.locator('#decision-title').innerText(),/No downtown crossing/);
+   assert.equal(await pg.locator('#spot-name').innerText(),'Smith Park');
+   const smithSearch=new URL(await pg.getByRole('link',{name:'Find on Google Maps ↗',exact:true}).getAttribute('href'));
+   assert.equal(smithSearch.pathname,'/maps/search/');
+   assert.equal(smithSearch.searchParams.get('query'),'Smith Park Boat Launch, Essexville, Michigan');
    await pg.getByRole('button',{name:/Smith Park/}).click();assert.equal(await pg.locator('#spot-name').innerText(),'Smith Park');
    await pg.getByRole('button',{name:/Algoma Compass/}).click();assert.match(await pg.locator('#ship-stats').innerText(),/679 ft reported/);
+   if(process.env.SAGINAW_REAL_CARTO)await pg.getByText('CARTO · local USGS riverbanks',{exact:true}).waitFor({timeout:16000});
    if(process.env.SAGINAW_SCREEN_DIR&&(width===390||width===1280))await pg.screenshot({path:process.env.SAGINAW_SCREEN_DIR+'/selected-'+width+'.png',fullPage:true});
    await pg.getByRole('button',{name:'Return to today'}).click();
    assert.equal(await pg.locator('.river-ship').count(),0);assert.match(await pg.locator('#map-chip').innerText(),/no live vessel overlay/);
+   assert.equal(await pg.locator('#crossing-evidence').isVisible(),false);
+   assert.equal(await pg.locator('#decision-title').innerText(),'Downtown or downriver?');
    await pg.getByRole('button',{name:'Load camera here'}).click();
    await pg.locator('iframe[title*="lower-river"]').waitFor();
    assert.match(await pg.locator('iframe[title*="lower-river"]').getAttribute('src'),/zWohYnhiBpg/);
@@ -72,6 +88,18 @@ async function create(b, width, opts={}) {
   }
   const tiles=await create(b,390,{failTiles:true});await tiles.pg.getByText('Local USGS riverbanks · CARTO unavailable',{exact:true}).waitFor();await tiles.pg.waitForFunction(()=>document.querySelectorAll('.river-pin').length===3);await tiles.pg.close();
   const fallback=await create(b,390,{noLeaflet:true,noArchive:true});await fallback.pg.getByText(/Recorded ships are unavailable/).waitFor();assert.ok(await fallback.pg.getByRole('link',{name:'Current passage reports ↗'}).isVisible());await fallback.pg.close();
-  const bare=await create(b,390,{nojs:true});assert.ok(await bare.pg.getByText('No verified live crossing window').isVisible());assert.ok(await bare.pg.getByRole('link',{name:'Open camera on YouTube ↗'}).isVisible());assert.equal(bare.evidence.live,0);await bare.pg.close();
+  const bare=await create(b,390,{nojs:true});assert.ok(await bare.pg.getByText('No verified live crossing window').isVisible());assert.ok(await bare.pg.getByRole('link',{name:'Open camera on YouTube ↗'}).isVisible());assert.equal(bare.evidence.live,0);
+  await bare.pg.locator('details.references summary').click();
+  for(const [name,query] of [
+    ['Wenonah Park','Wenonah Park, Bay City, Michigan'],
+    ['Veterans Memorial Park','Veterans Memorial Park, Bay City, Michigan'],
+    ['Smith Park','Smith Park Boat Launch, Essexville, Michigan'],
+  ]){
+    const link=bare.pg.getByRole('link',{name:`Find ${name} on Google Maps ↗`,exact:true});
+    assert.ok(await link.isVisible(),name+' has a usable no-JS place search');
+    const url=new URL(await link.getAttribute('href'));
+    assert.equal(url.origin,'https://www.google.com');assert.equal(url.pathname,'/maps/search/');assert.equal(url.searchParams.get('api'),'1');assert.equal(url.searchParams.get('query'),query);
+  }
+  await bare.pg.close();
  }finally{await b.close();}
 })().catch(e=>{console.error(e);process.exitCode=1});

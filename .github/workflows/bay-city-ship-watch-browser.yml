@@ -1,0 +1,42 @@
+name: Bay City ship-watch browser evidence
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'public/saginaw-river-ship-watch/**'
+      - 'public/assets/saginaw-ship-watch.*'
+      - 'tests/saginaw-ship-map-browser.cjs'
+      - '.github/workflows/bay-city-ship-watch-browser.yml'
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install isolated browser
+        run: |
+          npm install --prefix /tmp/saginaw-browser --no-save --ignore-scripts playwright@1.58.2
+          echo "NODE_PATH=/tmp/saginaw-browser/node_modules" >> "$GITHUB_ENV"
+          echo "CHROME_PATH=$(command -v google-chrome || command -v chromium)" >> "$GITHUB_ENV"
+      - name: Controlled interaction and outage regression
+        run: node tests/saginaw-ship-map-browser.cjs
+      - name: Real CARTO render and screenshots
+        run: |
+          mkdir -p artifacts/bay-city
+          SAGINAW_REAL_CARTO=1 SAGINAW_SCREEN_DIR="$PWD/artifacts/bay-city" node tests/saginaw-ship-map-browser.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: bay-city-browser-evidence
+          path: artifacts/bay-city/
+          if-no-files-found: error
+          retention-days: 7

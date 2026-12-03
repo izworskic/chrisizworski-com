@@ -18,7 +18,7 @@
     '367121040':'Reported only downriver',
     '316036229':'Passed downtown · downriver'
   };
-  const bounds = {downtown:[[43.578,-83.91],[43.613,-83.874]],river:[[43.574,-83.915],[43.648,-83.834]]};
+  const bounds = {downtown:[[43.587,-83.907],[43.605,-83.886]],river:[[43.574,-83.915],[43.648,-83.834]]};
   let map, mapScene, ship, route, basemap='pending', geometry='pending', archive=[], chosen=null, fix=0, spot='wenonah', extent='downtown';
   const pins = new Map(), control = by('track-fix'), announce = by('screen-state');
   const emit = message => { announce.textContent=message; };
@@ -38,7 +38,7 @@
     pins.forEach((p,k)=>{p.getElement()?.classList.toggle('is-selected',k===id);if(k!==id)p.closeTooltip();});
     const pin=pins.get(id);
     if(map&&pin&&(pan||fromMap)){if(!map.getBounds().pad(-0.08).contains(pin.getLatLng()))setExtent('river');pin.openTooltip();}
-    if(pan||fromMap)emit(info[0]+' selected. Directions and access link updated.');
+    if(pan||fromMap)emit(info[0]+' selected. Place search and access link updated.');
   }
   function mapStatus(){
     if(!map)return;
@@ -51,20 +51,29 @@
     fetch('/api/carto-basemap-config',{signal:ac.signal,credentials:'same-origin'}).then(r=>{if(!r.ok)throw Error('missing config');return r.json()}).then(d=>{
       if(typeof d.key!=='string'||!d.key.trim())throw Error('missing config');
       const layer=L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png?key='+encodeURIComponent(d.key.trim()),{subdomains:'abcd',maxNativeZoom:19,maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>',keepBuffer:1});
-      let ok=false;const timer=setTimeout(()=>{if(!ok){map.removeLayer(layer);basemap='failed';mapStatus();}},5500);
-      layer.on('tileload',()=>{ok=true;clearTimeout(timer);basemap='ready';mapStatus();});
-      layer.addTo(map);
+      let failed=false, timer;
+      function pending(){clearTimeout(timer);failed=false;basemap='pending';mapStatus();timer=setTimeout(()=>{basemap='failed';mapStatus();},5500);}
+      layer.on('loading',pending);
+      layer.on('tileerror',()=>{failed=true;basemap='failed';mapStatus();});
+      layer.on('load',()=>{clearTimeout(timer);const current=[...by('river-map').querySelectorAll('.leaflet-tile-current')];const batch=current.length?current:[...by('river-map').querySelectorAll('.leaflet-tile')];basemap=!failed&&batch.length&&batch.every(img=>img.complete&&img.naturalWidth>0)?'ready':'failed';mapStatus();});
+      pending();layer.addTo(map);
     }).catch(()=>{basemap='failed';mapStatus();}).finally(()=>clearTimeout(deadline));
   }
   function addWater(d){
     if(!map)return;
-    for(const area of (d.waterAreas||[]))if(Array.isArray(area)&&area.length&&area.every(r=>Array.isArray(r)&&r.length>2&&r.every(validPoint)))L.polygon(area,{pane:'river',color:'#3d7c92',weight:1,fillColor:'#8ec7d8',fillOpacity:.23,interactive:false}).addTo(mapScene);
+    for(const area of (d.waterAreas||[]))if(Array.isArray(area)&&area.length&&area.every(r=>Array.isArray(r)&&r.length>2&&r.every(validPoint)))L.polygon(area,{pane:'river',color:'#487f93',weight:1.5,fillColor:'#a3d0de',fillOpacity:.68,interactive:false}).addTo(mapScene);
     if(Array.isArray(d.channel)&&d.channel.length>1&&d.channel.every(validPoint))L.polyline(d.channel,{pane:'river',color:'#286f8d',weight:1,dashArray:'3 7',interactive:false}).addTo(mapScene);
+    // Commercial terminals are geographic context, not visitor destinations.
+    for(const dock of (d.docks||[])){
+      if(!validPoint(dock.point)||typeof dock.name!=="string")continue;
+      const label=document.createElement("span");label.textContent=dock.name+" · commercial dock, not public";
+      L.circleMarker(dock.point,{radius:4,color:"#fff",weight:1,fillColor:"#78451f",fillOpacity:1}).bindTooltip(label,{direction:"top"}).addTo(mapScene);
+    }
     for(const item of (d.viewpoints||[])){
       if(!placesSafe(item))continue;
       const icon=L.divIcon({className:'river-pin',html:String(item.number),iconSize:[30,30],iconAnchor:[15,15]});
       const p=L.marker(item.point,{icon,keyboard:true,title:spots[item.id][0],alt:spots[item.id][0]}).on('click',()=>chooseSpot(item.id,false,true));
-      p.bindTooltip(spots[item.id][0],{direction:'top'}).addTo(mapScene);pins.set(item.id,p);
+      p.bindTooltip(spots[item.id][0],{direction:'top',className:'river-spot-label'}).addTo(mapScene);pins.set(item.id,p);
     }
     chooseSpot(spot,false);
   }
@@ -72,7 +81,7 @@
   function makeMap(){
     if(!window.L){setText('map-source','Map unavailable · shore list and archive still usable');return;}
     try{
-      by('river-map').replaceChildren();map=L.map('river-map',{scrollWheelZoom:false,dragging:!L.Browser.touch,zoomControl:true,maxZoom:16,minZoom:11,maxBounds:[[43.51,-83.98],[43.71,-83.76]],maxBoundsViscosity:1,attributionControl:true,zoomAnimation:false});
+      by('river-map').replaceChildren();map=L.map('river-map',{scrollWheelZoom:false,dragging:true,touchZoom:true,keyboard:true,zoomControl:true,maxZoom:16,minZoom:11,zoomSnap:.25,maxBounds:[[43.51,-83.98],[43.71,-83.76]],maxBoundsViscosity:1,attributionControl:true,zoomAnimation:false,fadeAnimation:false});
       map.createPane('river');map.getPane('river').style.zIndex='390';mapScene=L.layerGroup().addTo(map);setExtent('downtown');
       L.control.scale({imperial:true,metric:false,maxWidth:110}).addTo(map);
       attachCarto();
@@ -101,9 +110,12 @@
     by('track-back').disabled=fix===0;by('track-next').disabled=fix===chosen.fixes.length-1;
     if(map){
       if(!ship){
-        const v=window.SeawayVesselIcons?.icon(chosen.vessel,{zoom:12,selected:true});
-        const svg=v?.html||'<span aria-hidden="true">Ship</span>';
-        ship=L.marker(record.point,{zIndexOffset:1000,title:chosen.vessel.name,alt:chosen.vessel.name,keyboard:true,icon:L.divIcon({className:'river-ship',html:svg,iconSize:v?.size||[47,27]})});
+        // Same glyph factory, class contract, centered anchor and selected state as Duluth's shipIcon.
+        const v=window.SeawayVesselIcons?.icon(chosen.vessel,{zoom:map.getZoom(),selected:true});
+        const [width,height]=v?.size||[56,34];
+        const html=v?'<span class="ship-glyph" aria-hidden="true">'+v.html+'</span>':'<span class="ship-fallback" aria-hidden="true">?</span>';
+        const className=['river-ship','ship-map-marker','soo-ais-symbol','type-'+(v?.kind||'unknown'),'size-'+(v?.band||'unknown'),'is-selected'].join(' ');
+        ship=L.marker(record.point,{zIndexOffset:1000,title:chosen.vessel.name,alt:chosen.vessel.name,keyboard:true,icon:L.divIcon({className,html,iconSize:[width,height],iconAnchor:[Math.round(width/2),Math.round(height/2)],popupAnchor:[0,-Math.round(height/2)]})});
         ship.bindPopup(popupContent,{minWidth:190,maxWidth:220,closeButton:true,autoPanPadding:[12,55]});ship.addTo(map);
       }else{ship.setLatLng(record.point);if(ship.isPopupOpen())ship.setPopupContent(popupContent());}
       if(!map.getBounds().pad(-0.08).contains(record.point))setExtent('river');
@@ -119,6 +131,14 @@
     const v=window.SeawayVesselIcons?.icon(next.vessel);
     setText('ship-stats',(v?.label||'Type not reported')+' · '+(Number.isFinite(next.vessel.lengthMeters)?Math.round(next.vessel.lengthMeters*3.28084)+' ft reported length':'Length not reported'));
     setText('ship-result',next.explanation);by('ship-detail').hidden=false;
+    const crossing=next.crossing;
+    const title=crossing?(crossing.direction==='upstream'?'Passed Wenonah Park upstream':'Passed Wenonah Park downstream'):'No downtown crossing in this replay';
+    setText('decision-title',title);
+    setText('decision-copy',crossing?'The selected historical track contains reported positions on both sides of the downtown crossing.':'The selected historical track stays in the lower river; no downtown crossing is established.');
+    const evidence=by('crossing-evidence');
+    evidence.hidden=false;
+    evidence.textContent=crossing?'Reported crossing bracket: '+stamp(crossing.firstFix.seen)+' – '+stamp(crossing.secondFix.seen):'Recorded lower-river positions: '+stamp(next.fixes[0].seen)+' – '+stamp(next.fixes.at(-1).seen);
+    chooseSpot(crossing?'wenonah':'smith',false);
     const ph=photos[id], image=by('ship-image');
     by('ship-photo').hidden=!ph;if(ph){
       by('ship-photo').hidden=false;image.alt=next.vessel.name+', reference photograph (not this passage)';image.src='/saginaw-river-ship-watch/'+ph[0]+'.webp';
@@ -134,7 +154,8 @@
     renderFix(true);
   }
   function clearShip(){
-    chosen=null;clearShipLayers();by('track-controls').hidden=true;by('ship-detail').hidden=true;
+    chosen=null;clearShipLayers();by('track-controls').hidden=true;by('ship-detail').hidden=true;by('crossing-evidence').hidden=true;
+    setText('decision-title','Downtown or downriver?');setText('decision-copy','A report at an Essexville dock doesn’t mean a ship will reach Wenonah Park.');chooseSpot('wenonah',false);
     document.querySelectorAll('[data-archive]').forEach(b=>b.setAttribute('aria-pressed','false'));
     setText('map-chip','Shore viewpoints · no live vessel overlay');setExtent('downtown');emit('Back to today. No verified live crossing window.');
   }
