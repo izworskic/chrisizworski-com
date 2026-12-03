@@ -72,6 +72,32 @@ test('duplicate toll URL redirects only on the Pictured Rocks host and preserves
   assert.equal(await mod.default(new Request(alias + canonical + 'other')), undefined);
 });
 
+test('Michigan White Christmas duplicate redirects only on the Pictured Rocks host', async () => {
+  const mod = await loadMiddlewareModule();
+  const alias = 'https://picturedrocks.chrisizworski.com';
+  const owner = 'https://chrisizworski.com';
+  const canonical = '/white-christmas-michigan/';
+  for (const path of ['/white-christmas-michigan', canonical, canonical + 'index.html']) {
+    assert.ok(mod.config.matcher.includes(path), path + ' must invoke middleware in production');
+    for (const query of ['', '?source=legacy&check=a%2Fb']) {
+      const response = await mod.default(new Request(alias + path + query));
+      assert.equal(response.status, 308);
+      assert.equal(response.headers.get('location'), owner + canonical + query);
+      assert.equal(await mod.default(new Request(owner + path + query)), undefined);
+      assert.equal(await mod.default(new Request('https://other.chrisizworski.com' + path + query)), undefined);
+    }
+  }
+  for (const path of [canonical + 'other', '/michigan-white-christmas-escapes/']) {
+    assert.equal(await mod.default(new Request(alias + path)), undefined);
+  }
+  for (const path of ['/national-tools/white-christmas/?q=48706', '/national-tools/white-christmas/forecast/']) {
+    const response = await mod.default(new Request(alias + path));
+    assert.equal(response.status, 308);
+    assert.equal(response.headers.get('location'), owner + path);
+    assert.equal(await mod.default(new Request(owner + path)), undefined);
+  }
+});
+
 test('cutover fails closed if the committed preview contract disappears', () => {
   assert.match(middleware, /if \(!noindexPattern\.test\(html\)\)/);
   const failureNoindex = middleware.match(/X-Robots-Tag': 'noindex, nofollow'/g) || [];
