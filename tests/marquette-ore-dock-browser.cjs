@@ -34,19 +34,21 @@ const app=http.createServer((req,res)=>{
     const dest=String(process.env.SCREENSHOTS);fs.mkdirSync(dest,{recursive:true});await page.screenshot({path:path.join(dest,`first-${width}.png`)});
    }
    await page.locator('#replay-workbench').waitFor();
-   assert.match(await page.locator('#vessels').innerText(),/GREAT REPUBLIC.+ore-side/s);
+   assert.match(await page.locator('#vessels').innerText(),/GREAT REPUBLIC.+northeast dock side/s);
    await page.locator('#example-other').focus();
    await page.keyboard.press('Enter');
-   assert.match(await page.locator('#vessels').innerText(),/KAYE E BARKER.+other dock face/s);
+   assert.match(await page.locator('#vessels').innerText(),/KAYE E BARKER.+southwest dock side/s);
+   assert.match(await page.locator('#replay-announcement').textContent(),/KAYE E BARKER: Near the southwest dock side/);
    const val=await page.locator('#replay-time').inputValue();
    await page.locator('#replay-time').focus();
    await page.keyboard.press('ArrowRight');
    assert.equal(Number(await page.locator('#replay-time').inputValue()),Number(val)+1);
    await page.locator('#replay-day').selectOption('0');
    assert.match(await page.locator('#vessels').innerText(),/No qualifying report/);
+   assert.match(await page.locator('#replay-announcement').textContent(),/No qualifying reports/);
    assert.equal(await page.locator('#example-other').isDisabled(),true);
    await page.locator('#replay-day').selectOption('1');
-   assert.match(await page.locator('#vessels').innerText(),/GREAT REPUBLIC.+ore-side/s);
+   assert.match(await page.locator('#vessels').innerText(),/GREAT REPUBLIC.+northeast dock side/s);
    assert.equal(await page.locator('#example-other').isEnabled(),true);
    assert.ok(await page.locator('#dock-plot').isVisible());
    assert.deepEqual(errors,[]);
@@ -54,6 +56,18 @@ const app=http.createServer((req,res)=>{
    console.log(`${width}px: answer, photo, layout, keyboard, both faces and reversible quiet day passed`);
    await ctx.close();
   }
+  const conflict=await browser.newPage();
+  const t=Date.parse('2025-10-15T12:00:00Z')/1000;
+  const at=dt=>[t+dt,46.57892,-87.38712,0.2];
+  await conflict.route('**/replay-2025.json',r=>r.fulfill({json:{
+   version:2,license:'CC0-1.0',days:[{utcDay:'2025-10-15',sha256:'a'.repeat(64),
+    vessels:[{name:'CONFLICT FIXTURE',points:[at(0),at(61),at(122)],conflicts:[t+185]}]}]
+  }}));
+  await conflict.goto(url);
+  await conflict.locator('#replay-workbench').waitFor();
+  assert.match(await conflict.locator('#vessels').innerText(),/CONFLICT FIXTURE.+Conflicting latest reports.+position withheld/s);
+  assert.equal(await conflict.locator('#plot-ships circle').count(),0);
+  assert.ok(await conflict.locator('#example-ore').isDisabled());
   const outage=await browser.newPage();
   await outage.route('**/replay-2025.json',r=>r.fulfill({status:503,body:'unavailable'}));
   await outage.goto(url);

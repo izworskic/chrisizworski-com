@@ -18,6 +18,29 @@ METADATA = "https://www.fisheries.noaa.gov/inport/item/77594"
 BBOX = (46.531, -87.410, 46.607, -87.320)
 MAX_COMPRESSED_BYTES = 400_000_000
 MAX_INPUT_ROWS = 12_000_000
+MAX_REGION_ROWS = 25_000
+
+def reduce_vessel(identity, track):
+    points, conflicts, selected_minutes = [], [], set()
+    for stamp, point in sorted(track["seconds"].items()):
+        if point is None:
+            conflicts.append(stamp)
+            continue
+        minute = stamp // 60
+        if minute not in selected_minutes:
+            points.append(point)
+            selected_minutes.add(minute)
+    return {"name": track["name"] or f"MMSI {identity}", "points": points,
+            "conflicts": conflicts}
+
+def record_point(track, point):
+    seconds = track["seconds"]
+    t = point[0]
+    if t not in seconds:
+        seconds[t] = point
+    elif seconds[t] != point:
+        seconds[t] = None
+
 
 def sample(path):
     date = re.fullmatch(r"ais-(2025-\d\d-\d\d)\.csv\.zst", path.name)
@@ -26,7 +49,7 @@ def sample(path):
     with path.open("rb") as ar:
         sha = hashlib.file_digest(ar, "sha256").hexdigest()
     tracks = {}
-    total = 0
+    total = region_rows = 0
     with subprocess.Popen(["zstd", "-dc", str(path)], text=True, stdout=subprocess.PIPE) as archive:
         for row in csv.DictReader(archive.stdout):
             total += 1
@@ -48,26 +71,26 @@ def sample(path):
                     raise ValueError("Timestamp day does not match archive")
             except (ValueError, TypeError):
                 continue
-            # One observation per minute, earliest UTC wins; conflicting same-time
-            # positions are omitted rather than silently selecting a point.
+            # Detect conflicts at every original second, including seconds that
+            # are later dropped by the one-position-per-minute rule. Preserve
+            # those timestamps as explicit markers in the reduced vessel track.
+            region_rows += 1
+            if region_rows > MAX_REGION_ROWS:
+                archive.kill()
+                raise ValueError("Regional input exceeds row cap")
             identity = row["mmsi"]
-            track = tracks.setdefault(identity, {"name": row["vessel_name"].strip() or f"MMSI {identity}", "minutes": {}})
-            minute = int(stamp.timestamp()) // 60
-            point = [int(stamp.timestamp()), round(lat, 5), round(lon, 5), round(speed, 1)]
-            earlier = track["minutes"].get(minute)
-            if earlier is None or point[0] < earlier[0][0]:
-                track["minutes"][minute] = (point, False)
-            elif point[0] == earlier[0][0] and point != earlier[0]:
-                track["minutes"][minute] = (earlier[0], True)
+            track = tracks.setdefault(identity, {"name": row["vessel_name"].strip(), "seconds": {}})
+            point = [int(stamp.timestamp()), lat, lon, speed]
+            record_point(track, point)
         if archive.wait() != 0:
             raise ValueError(f"Archive could not be read to completion: {path.name}")
     return {"utcDay": date[1], "archive": ARCHIVE + path.name, "sha256": sha, "inputRows": total,
-            "vessels": [{"name": track["name"], "points": [p for _, (p, bad) in sorted(track["minutes"].items()) if not bad]}
-                        for _, track in sorted(tracks.items())]}
+            "vessels": [reduce_vessel(identity, track)
+                        for identity, track in sorted(tracks.items())]}
 
 if __name__ == "__main__":
     if not 1 <= len(sys.argv[1:]) <= 8:
         raise SystemExit(__doc__)
-    print(json.dumps({"version": 1, "license": "CC0-1.0", "metadata": METADATA,
+    print(json.dumps({"version": 2, "license": "CC0-1.0", "metadata": METADATA,
                       "sampleNote": "Fixed UTC pilot days; not a census of current traffic.",
                       "days": [sample(path) for path in sorted({Path(p) for p in sys.argv[1:]})]}, separators=(",", ":")))

@@ -7,6 +7,8 @@ const replay=JSON.parse(fs.readFileSync(p.join(root,'replay-2025.json')));
 const mod=()=>import('../public/marquette-ore-dock/watch-core.mjs');
 test('historic NOAA source is bounded, pinned and independently replayable',()=>{
  assert.equal(replay.license,'CC0-1.0');
+ assert.equal(replay.version,2);
+ assert.ok(replay.days.every(day=>day.vessels.every(v=>Array.isArray(v.conflicts))));
  assert.deepEqual(replay.days.map(d=>[d.utcDay,d.inputRows,d.sha256]),[
   ['2025-08-15',8696714,'653af1f277a299ac557b905b283cde351050f8ae28e250f136cbf609eeaefd52'],
   ['2025-10-15',9057952,'ed88dd3d16caf99fb34391ac6105744eae331e61b5c30f96e3a0bcc08a319ae6']
@@ -35,7 +37,29 @@ test('vessel movement, insufficient record history, and later departures cannot 
  assert.equal(intervalForTrack({...base,points:[...base.points,at(245,3)]},t,t+899).state,'harbor');
  assert.equal(intervalForTrack({...base,points:[...base.points,[t+245,46.57,-87.35,5]]},t,t+899).state,'near');
  assert.equal(intervalForTrack(base,t+500,t+899),null);
- assert.equal(intervalForTrack({...base,points:[at(0),at(61),at(122),at(122,2)]},t,t+899).state,'harbor');
+ assert.equal(intervalForTrack({...base,points:[at(0),at(61),at(122),at(122,2)]},t,t+899).state,'conflict');
+});
+test('a conflicting newest timestamp withholds the position and resets all prior berth evidence',async()=>{
+ const {intervalForTrack}=await mod();
+ const t=1760493000, lat=46.57892, lon=-87.38712;
+ const at=(dt,s=0.2)=>[t+dt,lat,lon,s];
+ const name='TEST ONLY', old=[at(0),at(61),at(122)];
+ const raw={name,points:[...old,at(185),at(185,4)]};
+ const reduced={name,points:old,conflicts:[t+185]};
+ for(const track of [raw,reduced]){
+  const withheld=intervalForTrack(track,t,t+899);
+  assert.equal(withheld.state,'conflict');
+  assert.equal(withheld.latest,null);
+  assert.equal(withheld.conflictAt,t+185);
+  assert.equal(withheld.reports,0);
+  const one=intervalForTrack({...track,points:[...track.points,at(246)]},t,t+899);
+  assert.equal(one.state,'harbor');
+  assert.equal(one.reports,1);
+  assert.equal(intervalForTrack({...track,points:[...track.points,at(246),at(307),at(368)]},t,t+899).state,'ore');
+ }
+ const conflictOnly={name,points:[],conflicts:[t+185]};
+ assert.equal(intervalForTrack(conflictOnly,t,t+899).state,'conflict');
+ assert.equal(intervalForTrack({...reduced,conflicts:[t+900]},t,t+899).state,'ore');
 });
 test('malformed observations and archive dates do not create a result',async()=>{
  const {frame,intervalForTrack}=await mod();

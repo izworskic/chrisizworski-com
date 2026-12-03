@@ -24,7 +24,7 @@ function background(){
 function render(){
  const sample=days[Number(select.value)], i=Number(slider.value);
  const f=frame(sample,i);
- if(!f)return;
+ if(!f)return null;
  clock.textContent=eastern.format(f.start*1000);
  slider.setAttribute('aria-valuetext',clock.textContent+' — 15-minute historical interval');
  earlier.disabled=i<=0; later.disabled=i>=95;
@@ -34,8 +34,12 @@ function render(){
  }
  for(const boat of f.ships){
   const li=document.createElement('li'), name=document.createElement('strong'), label=document.createElement('span');
-  name.textContent=boat.name; label.textContent=boat.label+' · '+easternTime.format(boat.latest[0]*1000)+' · '+boat.reports+' reports in this interval';
+  name.textContent=boat.name;
+  label.textContent=boat.label+' · '+easternTime.format((boat.latest?.[0]??boat.conflictAt)*1000)
+    +(boat.latest?' · '+boat.reports+' usable reports in this interval':'');
+
   li.append(name,label); ships.append(li);
+  if(!boat.latest)continue;
   const [,lat,lon]=boat.latest;
   if(inPlot(lat,lon)){
    const [x,y]=xy([lat,lon]);
@@ -44,27 +48,36 @@ function render(){
    marker.append(item('title',{},boat.name+' — '+boat.label)); svg.append(marker);
   }
  }
+ return f;
 }
-function prepareDay(){
+function announce(f=frame(days[Number(select.value)],Number(slider.value))){
+ if(!f)return;
+ const labels=f.ships.map(v=>v.name+': '+v.label);
+ const text=labels.length?labels.slice(0,3).join('. ')+(labels.length>3?'. Plus '+(labels.length-3)+' more in the list.':'.'):'No qualifying reports, not proof the harbor was empty.';
+ byId('replay-announcement').textContent=eastern.format(f.start*1000)+'. '+text;
+}
+function prepareDay(notify=false){
  const day=days[Number(select.value)];
  slider.value=openingFrame(day);
  for(const [side,button] of Object.entries(examples)){
   const index=[...Array.from({length:48},(_,i)=>i+48),...Array.from({length:48},(_,i)=>i)].find(i=>frame(day,i)?.ships.some(v=>v.state===side));
   button.disabled=index===undefined;
-  button.onclick=index===undefined?null:()=>{slider.value=String(index);render();};
+  button.onclick=index===undefined?null:()=>{slider.value=String(index);announce(render());};
  }
- render();
+ const current=render();
+ if(notify)announce(current);
 }
-select.addEventListener('change',prepareDay);
+select.addEventListener('change',()=>prepareDay(true));
 slider.addEventListener('input',render);
-function step(n){slider.value=String(Number(slider.value)+n);render();}
+slider.addEventListener('change',()=>announce());
+function step(n){slider.value=String(Number(slider.value)+n);announce(render());}
 earlier.addEventListener('click',()=>step(-1));
 later.addEventListener('click',()=>step(1));
 try{
  const response=await fetch(new URL('./replay-2025.json',import.meta.url),{signal:AbortSignal.timeout(5000)});
  if(!response.ok)throw Error('Archive unavailable');
  const body=await response.json();
- if(body?.version!==1||body?.license!=='CC0-1.0'||!Array.isArray(body.days)||!body.days.length||body.days.length>8)throw Error('Archive shape changed');
+ if(body?.version!==2||body?.license!=='CC0-1.0'||!Array.isArray(body.days)||!body.days.length||body.days.length>8)throw Error('Archive shape changed');
  days=body.days.filter(d=>frame(d,0)&&typeof d.sha256==='string'&&/^[a-f0-9]{64}$/.test(d.sha256));
  if(!days.length)throw Error('Archive has no verified dates');
  for(const [i,day] of days.entries()){

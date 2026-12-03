@@ -3,3 +3,4 @@
 @media(max-width:710px){main{padding:0 1rem}.lead,.sight{grid-template-columns:1fr;gap:1.2rem}.lead{padding-top:1.3rem}.intro>p:last-child{margin-bottom:0}.bar nav{padding:.48rem 1rem}.bar a{font-size:.86rem}.notes dl{grid-template-columns:1fr;gap:.35rem}.replay-control{grid-template-columns:1fr}.replay-control input{min-height:44px}.steps{justify-content:flex-start}#dock-plot text{font-size:21px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;scroll-behavior:auto!important}}
 .examples{display:flex;flex-wrap:wrap;gap:.5rem;padding:.65rem;background:#efe9da}.examples button{font:inherit;font-size:.88rem;font-weight:650;min-height:44px;padding:.4rem .6rem;color:var(--ink);background:#fffdf5;border:1px solid #847d6e}.examples button:disabled{color:#596666;background:#eee9df}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
