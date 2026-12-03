@@ -2573,6 +2573,10 @@ This is an operational journal, not a record of proven ranking lift unless measu
 - Compare documented modes and distances; map uses the same shared-use membership and explicit fit-to-results control, with official access links. Regional reference points are not verified parking or route geometry. Current trail grooming, plowing, opening and individual route measurements NOT VERIFIED. No new API, provider, dependency or route. Commercial outcomes NOT MEASURED.
 - PR #2089 claimed. Full CI, independent review and production browser acceptance pending.
 
+## 2026-11-30: Vasa trail geographic intelligence (G-027)
+- Owner-directed PROTECT pilot, lead geospatial-intelligence. DNR March 2022 map published by TART explicitly prints Bartlett Road (44.7508115, -85.4941096) and Supply Road (44.7013359, -85.4835056) as parking/trailhead locations. Match the DNR and TART address/approach descriptions; these are authority-mapped points, not surveyed driveway centers or verified current parking. Preserve shared regional weather coordinates. Independent map action, marker and source link; no route geometry invented. TART stacked snowshoe loops and approximate 2.5-mi whole system documented; TART 15 km versus NMMBA about 25 mi groomed network remain unreconciled. TART archive latest listed publication March 30, 2026 is a season wrap-up, not an observed grooming timestamp. Current grooming and road/lot state unknown. No new API, cron, dependency, tile provider or ad change. Commercial outcomes NOT MEASURED.
+- PR #2090; dedicated browser pilot and live public tile probe, exact-head CI/review and production replay remain pending.
+
 
 ## 2026-12-01: Michigan aurora regional answer (G-006)
 - Public competitor comparison: Aurora Hunt (local city estimates), GalaxOS (direct tonight verdict), AuroraHour (local timing and sky cover). Our existing regional forecasts, saved regions and park planning already address these needs. Avoid duplicating tools or inventing a sighting probability.
