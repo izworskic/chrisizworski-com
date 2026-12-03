@@ -29,3 +29,16 @@ test('Fleet counts partition the exact candidate reports and match marker classi
  assert.equal(context.fleetCounts([]).all,0);
  assert.equal(context.filterFleet(reports,'not-a-type').length,0);
 });
+
+const shared=require('../public/assets/seaway-vessel-icons.js');
+context.window={SeawayVesselIcons:shared};
+test('Mackinac uses the exact Duluth shared glyph and size band while other corridors retain existing marker',()=>{
+ const v={shipType:70,lengthMeters:210,speedKnots:10};
+ const expected=shared.icon(v,{zoom:11,selected:true});
+ const symbol=context.shipIcon(v,'mackinac',true,11);
+ assert.match(symbol.className,/mackinac-harbor-symbol/);
+ assert.match(symbol.className,/is-selected/);
+ assert.equal(symbol.html,'<span class="ship-glyph" aria-hidden="true">'+expected.html+'</span>');
+ assert.deepEqual(Array.from(symbol.iconSize),expected.size);
+ assert.doesNotMatch(context.shipIcon(v,'soo').className,/mackinac-harbor-symbol/);
+});

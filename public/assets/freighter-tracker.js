@@ -222,9 +222,21 @@
       storyBox.append(content);storyBox.hidden=false;
     });
   }
+  function syncHarborSelection(){
+    if(activeView!=="mackinac"||!visibleShipMarkers)return;
+    visibleShipMarkers.forEach(function(marker,id){
+      var el=marker.getElement();
+      if(!el?.classList.contains("mackinac-harbor-symbol"))return;
+      var selected=id===selectedMmsi;
+      el.classList.toggle("is-selected",selected);
+      // Revert to the state carried by the marker at its last report.
+      var state=el.dataset.harborMotion;
+      if(state)el.classList.toggle("is-"+state,!selected);
+    });
+  }
   function showShip(v,now){
     if(!inspector)return;
-    selectedMmsi=String(v.mmsi);selectedName=normalizedShipName(v.name);inspector.hidden=false;inspectorTitle.textContent=v.name||("Vessel "+v.mmsi);
+    selectedMmsi=String(v.mmsi);selectedName=normalizedShipName(v.name);syncHarborSelection();inspector.hidden=false;inspectorTitle.textContent=v.name||("Vessel "+v.mmsi);
     renderStory(v);
     inspectorStatus.textContent="Last reported "+Math.max(0,Math.round((now-Date.parse(v.seen))/60000))+" min ago · "+v.source+" · MMSI "+v.mmsi;
     inspectorFacts.replaceChildren();
@@ -236,7 +248,7 @@
       ["Reported length",v.lengthMeters===null?"Not reported":Math.round(v.lengthMeters*3.28084)+" ft"]];
     fields.forEach(function(field){var div=document.createElement("div");div.append(node("dt",field[0]),node("dd",field[1]));inspectorFacts.append(div);});
   }
-  function clearShip(){storyRequest++;selectedMmsi=null;selectedName=null;if(inspector)inspector.hidden=true;if(storyBox){storyBox.hidden=true;storyBox.replaceChildren();storyBox.classList.remove("has-photo");delete storyBox.dataset.storyKey;}}
+  function clearShip(){storyRequest++;selectedMmsi=null;selectedName=null;syncHarborSelection();if(inspector)inspector.hidden=true;if(storyBox){storyBox.hidden=true;storyBox.replaceChildren();storyBox.classList.remove("has-photo");delete storyBox.dataset.storyKey;}}
   if(inspectorClose)inspectorClose.addEventListener("click",function(){
     clearShip();
     if(hubShipDesk){var heading=document.getElementById("hub-map-title");if(heading)heading.focus();}
@@ -259,11 +271,10 @@
     if(t===30)return {kind:"fishing",label:"Fishing vessel"};
     return {kind:"other",label:"Vessel type not shown"};
   }
-  function shipIcon(v) {
+  function shipIcon(v,view,selected=false,zoom=12) {
     // Mackinac uses Duluth's exact shared AIS glyph family. Other tracker/hub views keep their existing rendering.
-    if(activeView==='mackinac'&&window.SeawayVesselIcons){
-      var selected=String(v.mmsi)===selectedMmsi;
-      var harborShape=window.SeawayVesselIcons.icon(v,{zoom:map?.getZoom()??12,selected});
+    if(view==='mackinac'&&typeof window!=='undefined'&&window.SeawayVesselIcons){
+      var harborShape=window.SeawayVesselIcons.icon(v,{zoom,selected});
       var state=selected?'selected':typeof v.speedKnots!=='number'||!Number.isFinite(v.speedKnots)?'motion-unknown':v.speedKnots>.5?'local':'stopped';
       var [w,h]=harborShape.size;
       return L.divIcon({className:['tracker-ship-marker','ship-map-marker','soo-ais-symbol','mackinac-harbor-symbol','type-'+harborShape.kind,'size-'+harborShape.band,'is-'+state].join(' '),html:'<span class="ship-glyph" aria-hidden="true">'+harborShape.html+'</span>',iconSize:[w,h],iconAnchor:[Math.round(w/2),Math.round(h/2)],popupAnchor:[0,-Math.round(h/2)]});
@@ -354,10 +365,11 @@
         meet.addEventListener("click",function(){meetHubShip(v);});popup.append(meet);
       }
       if(map){
-        var marker=L.marker([v.lat,v.lon],{icon:shipIcon(v),title:name,alt:name,keyboard:true}).addTo(layer).bindTooltip(node("span",name)).bindPopup(popup);
+        var marker=L.marker([v.lat,v.lon],{icon:shipIcon(v,activeView,String(v.mmsi)===selectedMmsi,map.getZoom()),title:name,alt:name,keyboard:true}).addTo(layer).bindTooltip(node("span",name)).bindPopup(popup);
         visibleShipMarkers.set(String(v.mmsi),marker);
         marker.on("click",function(){if(!hubShipDesk){showShip(v,Date.now());if(inspector)inspector.scrollIntoView({block:"nearest",behavior:"smooth"});}});
         var markerElement=marker.getElement();
+        if(markerElement?.classList.contains('mackinac-harbor-symbol'))markerElement.dataset.harborMotion=typeof v.speedKnots!=='number'||!Number.isFinite(v.speedKnots)?'motion-unknown':v.speedKnots>.5?'local':'stopped';
         if(markerElement)markerElement.addEventListener("keydown",function(event){if(event.key==="Enter"||event.key===" "){event.preventDefault();if(!hubShipDesk)showShip(v,Date.now());marker.openPopup();}});
         var button=node("button",name);button.type="button";button.addEventListener("click",function(){if(hubShipDesk){map.setView([v.lat,v.lon],13);meetHubShip(v);return;}showShip(v,Date.now());map.setView([v.lat,v.lon],13);marker.openPopup();if(inspector)inspector.scrollIntoView({block:"nearest",behavior:"smooth"});else mapFrame.scrollIntoView({block:"center",behavior:"smooth"});});item.append(button);
       }else {var fallback=node("button",name);fallback.type="button";fallback.addEventListener("click",function(){if(hubShipDesk)meetHubShip(v);else showShip(v,Date.now());});item.append(fallback);}
