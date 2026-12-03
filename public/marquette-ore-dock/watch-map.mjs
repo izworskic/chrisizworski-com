@@ -43,7 +43,8 @@ export function drawMap(data,view){
  else group.append(node('rect',{width:W,height:H,fill:'#dbecee'}));
  const outline=[ORE_FACE.start,ORE_FACE.end,OTHER_FACE.end,OTHER_FACE.start].map(coords=>p(coords,view).join(',')).join(' ');
  const [px,py]=p(SHORE_VIEW,view),[dx,dy]=p(ORE_FACE.end,view);
- group.append(node('polygon',{class:'dock',points:outline}), node('circle',{class:'park-dot',cx:px,cy:py,r:view==='dock'?10:8}));
+ const face=(key,style)=>node('polyline',{class:style,points:[key.start,key.end].map(coords=>p(coords,view).join(',')).join(' '),fill:'none'});
+ group.append(node('polygon',{class:'dock',points:outline}),face(ORE_FACE,'face-northeast'),face(OTHER_FACE,'face-southwest'), node('circle',{class:'park-dot',cx:px,cy:py,r:view==='dock'?10:8}));
  group.append(node('text',{class:'place',x:px+15,y:py-15},view==='dock'?'Public park view':'Presque Isle Park'));
  group.append(node('text',{class:'place',x:dx+14,y:dy+24},'Working ore dock'));
  if(data&&view==='harbor'){

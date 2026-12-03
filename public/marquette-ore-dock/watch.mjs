@@ -1,13 +1,42 @@
 import {frame, openingFrame} from './watch-core.mjs';
-import {W,H, project, present, drawMap, fetchShoreline} from './watch-map.mjs';
+import {W,H,project,drawMap,fetchShoreline} from './watch-map.mjs';
+import {startCarto} from './watch-carto.mjs';
 const byId=id=>document.getElementById(id);
-const work=byId('replay-workbench'), status=byId('replay-status'), select=byId('replay-day'), slider=byId('replay-time'), clock=byId('clock'), ships=byId('vessels'), overlay=byId('plot-ships'), earlier=byId('earlier'), later=byId('later');
+const status=byId('replay-status'), select=byId('replay-day'), slider=byId('replay-time'), clock=byId('clock'), ships=byId('vessels'), overlay=byId('plot-ships'), earlier=byId('earlier'), later=byId('later');
 const east=new Intl.DateTimeFormat('en-US',{timeZone:'America/Detroit',month:'short',day:'numeric',hour:'numeric',minute:'2-digit',timeZoneName:'short'});
 const eastTime=new Intl.DateTimeFormat('en-US',{timeZone:'America/Detroit',hour:'numeric',minute:'2-digit',second:'2-digit',timeZoneName:'short'});
 const dates=new Intl.DateTimeFormat('en-US',{timeZone:'UTC',month:'long',day:'numeric',year:'numeric'});
 const examples={ore:byId('example-ore'),other:byId('example-other')};
 const extent={dock:byId('map-dock'),harbor:byId('map-harbor')};
-let days=[], current=null, geographic=null, lens='dock', focused=null;
+let days=[], current=null, geographic=null, lens='dock', focused=null, carto=null;
+const stage=byId('map-frame'), inspector=byId('vessel-inspector'), mapStatus=byId('map-state');
+function screenPoint(lat,lon){
+ const width=stage.clientWidth,height=stage.clientHeight;
+ if(carto?.active)return carto.pixel(lat,lon);
+ const fit=Math.min(width/W,height/H);
+ const [x,y]=project(lat,lon,lens);
+ return [(width-W*fit)/2+x*fit,(height-H*fit)/2+y*fit];
+}
+function reportMap(){
+ mapStatus.replaceChildren();
+ const credit=(url,label)=>{const a=el('a',label);a.href=url;return a;};
+ if(stage.classList.contains('carto-active'))mapStatus.append('Basemap: ',credit('https://carto.com/attributions','CARTO'), ' · ',credit('https://www.openstreetmap.org/copyright','© OpenStreetMap contributors'));
+ else mapStatus.append(geographic?'Census shoreline fallback':'Shoreline unavailable; geographic references remain', ' · ',credit('https://www.openstreetmap.org/copyright','© OpenStreetMap dock outline'));
+}
+function showInspector(){
+ inspector.replaceChildren();
+ const v=current?.ships[focused];
+ inspector.hidden=!v;
+ if(!v)return;
+ inspector.append(el('strong',v.name),el('span',message(v)),el('span',shipIcon(v).label+' · '+lengthLabel(v)));
+ const hint=v.state==='ore'
+ ?'Northeast ore side, opposite the public park viewpoint. Loading unverified.'
+ :v.state==='other'?'Southwest dock side; the pier separates this position from the park-facing side.'
+ :v.state==='conflict'?'Position withheld because the newest reports disagree.'
+ :'Reported near the harbor; no qualifying dock-side match.';
+ inspector.append(el('span',hint));
+}
+
 
 function shipIcon(v){
  const icons=window.SeawayVesselIcons;
@@ -35,6 +64,7 @@ function frameAnnouncement(){
 function choose(index){
  focused=index;
  for(const b of document.querySelectorAll('.ship-select, .map-ship'))b.setAttribute('aria-pressed',String(Number(b.dataset.ship)===index));
+ showInspector();
  const boat=current?.ships[index];
  if(boat)announce(boat.name+'. '+message(boat)+'. '+lengthLabel(boat)+'.');
 }
@@ -43,27 +73,28 @@ function hullMarkup(button,shape){
  else button.append(el('span','◆'));
 }
 function renderPositions(){
- overlay.replaceChildren();ships.replaceChildren();
+ overlay.replaceChildren();ships.replaceChildren();showInspector();
  if(!current)return;
  const near=current.ships.filter(v=>v.state==='ore'||v.state==='other');
  byId('watch-evidence').textContent=near.length
-  ?'In this replay window: '+near.map(v=>v.name+' — '+v.label.toLowerCase()).join('; ')+'. That’s the closest usable shore-watch evidence in this interval, not a loading report.'
+  ?'Recorded: '+near.map(v=>v.name+' — '+v.label.toLowerCase()).join('; ')+'. Loading not verified.'
   :current.ships.length?'In this replay window: no repeated dock-side positions. A nearby ship report alone isn’t a reason to expect a dock sighting.'
   :'In this replay window: no qualifying ship report. The harbor may still have had traffic.';
  if(!current.ships.length)ships.append(el('li','No qualifying report in this interval. This is not proof the harbor was empty.'));
  current.ships.forEach((boat,index)=>{
   const row=el('li'), icon=shipIcon(boat);
-  const viewable=boat.latest&&present(boat.latest[1],boat.latest[2],lens);
+  const coords=boat.latest?screenPoint(boat.latest[1],boat.latest[2]):null;
+  const viewable=coords&&coords[0]>=0&&coords[0]<=stage.clientWidth&&coords[1]>=0&&coords[1]<=stage.clientHeight;
   const detail=el('span',message(boat)+' · '+icon.label+' · '+lengthLabel(boat));
-  if(viewable){
+  if(boat.latest){
    const b=el('button',boat.name);b.type='button';b.className='ship-select';b.dataset.ship=String(index);
    b.setAttribute('aria-pressed',String(focused===index));b.addEventListener('click',()=>choose(index));row.append(b);
   }else row.append(el('strong',boat.name));
   row.append(detail);ships.append(row);
   if(!viewable)return;
-  const [x,y]=project(boat.latest[1],boat.latest[2],lens);
+  const [x,y]=coords;
   const b=el('button');b.type='button';b.className='map-ship type-'+icon.kind+' size-'+icon.band;
-  b.dataset.ship=String(index);b.style.left=(x/W*100)+'%';b.style.top=(y/H*100)+'%';b.style.setProperty('--icon-width',icon.size[0]+'px');
+  b.dataset.ship=String(index);b.style.left=x+'px';b.style.top=y+'px';b.style.setProperty('--icon-width',icon.size[0]+'px');
   b.setAttribute('aria-label',boat.name+', '+icon.label+', '+lengthLabel(boat)+', '+boat.label);
   b.setAttribute('aria-pressed',String(focused===index));b.title=boat.name+' · '+boat.label;hullMarkup(b,icon);
   b.addEventListener('click',()=>choose(index));overlay.append(b);
@@ -82,8 +113,7 @@ function render(){
 function setExtent(next,notify){
  lens=next;
  for(const [key,button] of Object.entries(extent))button.setAttribute('aria-pressed',String(key===lens));
- drawMap(geographic,lens);renderPositions();
- byId('map-state').textContent=geographic?'Mapped shoreline':'Shoreline unavailable; positions and dock references still shown';
+ drawMap(geographic,lens);carto?.select(lens);renderPositions();reportMap();
  if(notify)announce((lens==='dock'?'Dock and park view.':'Harbor approach view.')+' '+overlay.children.length+' displayed ship reports.');
 }
 function prepareDay(notify=false){
@@ -100,7 +130,13 @@ for(const [id,button] of Object.entries(extent))button.addEventListener('click',
 select.addEventListener('change',()=>prepareDay(true));slider.addEventListener('input',render);slider.addEventListener('change',frameAnnouncement);
 function step(n){slider.value=String(Number(slider.value)+n);render();frameAnnouncement();}
 earlier.addEventListener('click',()=>step(-1));later.addEventListener('click',()=>step(1));
-const shorelinePromise=fetchShoreline().catch(()=>null);
+const onCarto=()=>{reportMap();renderPositions();};
+byId('map-actions').hidden=false;
+byId('map-placeholder').hidden=true;
+setExtent('dock',false);
+const observer=new ResizeObserver(()=>renderPositions());observer.observe(stage);
+const shorelinePromise=fetchShoreline().then(result=>{geographic=result;drawMap(geographic,lens);reportMap();}).catch(()=>reportMap());
+startCarto(byId('carto-map'),onCarto).then(layer=>{carto=layer;carto?.select(lens);onCarto();}).catch(()=>reportMap());
 try{
  const response=await fetch(new URL('./replay-2025.json',import.meta.url),{signal:AbortSignal.timeout(5000)});
  if(!response.ok)throw Error('Archive unavailable');
@@ -112,9 +148,10 @@ try{
   const option=el('option',dates.format(Date.parse(day.utcDay+'T00:00:00Z'))+' UTC file');option.value=String(i);select.append(option);
  }
  select.value=String(Math.max(0,days.findIndex(d=>d.vessels.length>0)));
- geographic=await shorelinePromise;
- prepareDay();setExtent('dock',false);work.hidden=false;byId('replay-fallback').hidden=true;
- status.textContent='Replay actual NOAA reports in 15-minute windows. Times are Eastern.';
+ byId('replay-controls').hidden=false;
+ prepareDay();
+ await shorelinePromise;
+ status.textContent='15-minute NOAA intervals · Eastern time';
 }catch{
  status.textContent='The recorded ship replay is unavailable. You can still open the passage log and City of Marquette park information.';
 }

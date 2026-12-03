@@ -71,9 +71,9 @@ test('malformed observations and archive dates do not create a result',async()=>
 });
 test('static fallback leads with unknown activity, public park and dated photo; pilot is noindex',()=>{
  const html=fs.readFileSync(p.join(root,'index.html'),'utf8');
- assert.match(html,/When should you go/);
- assert.match(html,/No current ship or loading time verified here/);
- assert.match(html,/Lower Harbor dock downtown/);
+ assert.match(html,/No live dock report verified/);
+ assert.match(html,/NOAA ARCHIVE · NOT LIVE/);
+ assert.match(html,/historic Lower Harbor dock/);
  assert.doesNotMatch(html,/<iframe/i);
  assert.match(html,/noindex,follow/);
  assert.match(html,/Lakeshore Boulevard/);
