@@ -74,7 +74,7 @@ function pageShell({title,description,url,h1,subtitle,content,slug=null}){
  '<div class="hero-copy"><h1>'+esc(h1)+'</h1><p class="lede">'+esc(subtitle)+'</p>',
  slug?'<p class="answer">A ski weekend is worth considering when snow, operating lifts, price, and travel fit your plans. This tool compares the evidence; it does not certify that any resort is open.</p>':'',
  slug?'<p class="hero-live" id="ski-hero-live" aria-live="polite">Saturday/Sunday forecasts · NWS point data</p>':'',
- slug?'<p class="update" id="updated" aria-live="polite">Loading the latest official signals…</p></div>':'',
+ slug?'<p class="update" id="updated" aria-live="polite">Loading the latest official signals…</p></div>':'</div>',
  '</div>',
  readinessHtml,
  content,
@@ -189,7 +189,7 @@ function index(){
  '<p class="small">Checked time means we fetched the page; it does not mean the resort updated its report. “Open” requires an operator-reported lift count dated within 36 hours; weather and forecasts cannot create an open claim.</p>'+
  '<details class="ski-method"><summary>How to read the lift evidence</summary><p>Michigan ski areas open on different days. Only a resort-published lift count from a report dated within 36 hours confirms operating or closed lifts. An undated count, a forecast or an announced opening target cannot certify current operations. Always check the operator before traveling.</p></details></section>',
  '<section class="panel decision-workspace" id="ski-decision"><p class="eyebrow">01 / Powder Chase + Worth the Drive</p><h2>Find your best ski-day candidate</h2>',
- '<p class="hero-live" id="ski-hero-live" aria-live="polite">Saturday/Sunday forecasts · NWS point data</p>'+'<p class="update" id="updated" aria-live="polite">Loading the latest official signals…</p></div>',
+ '<p class="hero-live" id="ski-hero-live" aria-live="polite">Saturday/Sunday forecasts · NWS point data</p>'+'<p class="update" id="updated" aria-live="polite">Loading the latest official signals…</p>',
  '<p>Decide whether to chase forecast snow, take the family, save on tickets or ski close to home. NWS conditions inform the shortlist; official operating status and actual checkout prices remain separate checks.</p>',
  '<div class="controls decision-filters"><label>What matters most?<select id="ski-goal"><option value="powder">Fresh snow / powder potential</option><option value="family">Family &amp; beginner terrain</option><option value="value">Ticket &amp; drive value</option><option value="local">Shortest drive</option></select></label>',
  '<label>Which day?<select id="ski-day"><option value="saturday">Saturday</option><option value="sunday">Sunday</option></select></label>',
