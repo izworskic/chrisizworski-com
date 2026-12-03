@@ -64,6 +64,8 @@ const server=http.createServer((req,res)=>{
    assert.match(await page.locator('#mast-watch-plan').innerText(),/Bridge View Park overlook by .*five-minute/);
    await page.getByRole('button',{name:'Show ship on map'}).click();
    assert.equal(await page.locator('.tracker-ship-marker.type-cargo.size-large svg .ship-hull').count(),1);
+   assert.equal(await page.locator('.mackinac-harbor-symbol .ship-glyph svg').count(),1);
+   assert.equal(await page.locator('.mackinac-harbor-symbol .ship-window').first().evaluate(e=>getComputedStyle(e).fill),'rgb(36, 72, 84)');
    assert.equal(await page.locator('#ship-inspector-title').innerText(),current.name);
    assert.equal(await page.locator('div.leaflet-popup-content strong').innerText(),current.name);
    await page.getByRole('button',{name:'Show all viewing parks'}).click();

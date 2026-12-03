@@ -260,6 +260,14 @@
     return {kind:"other",label:"Vessel type not shown"};
   }
   function shipIcon(v) {
+    // Mackinac uses Duluth's exact shared AIS glyph family. Other tracker/hub views keep their existing rendering.
+    if(activeView==='mackinac'&&window.SeawayVesselIcons){
+      var selected=String(v.mmsi)===selectedMmsi;
+      var harborShape=window.SeawayVesselIcons.icon(v,{zoom:map?.getZoom()??12,selected});
+      var state=selected?'selected':typeof v.speedKnots!=='number'||!Number.isFinite(v.speedKnots)?'motion-unknown':v.speedKnots>.5?'local':'stopped';
+      var [w,h]=harborShape.size;
+      return L.divIcon({className:['tracker-ship-marker','ship-map-marker','soo-ais-symbol','mackinac-harbor-symbol','type-'+harborShape.kind,'size-'+harborShape.band,'is-'+state].join(' '),html:'<span class="ship-glyph" aria-hidden="true">'+harborShape.html+'</span>',iconSize:[w,h],iconAnchor:[Math.round(w/2),Math.round(h/2)],popupAnchor:[0,-Math.round(h/2)]});
+    }
     var shape=vesselShape(v), length=typeof v.lengthMeters==="number"?v.lengthMeters:null;
     var size=length>0?(length>=200?"large":length>=80?"medium":"small"):"unknown";
     var width=size==="large"?60:size==="medium"?50:size==="small"?40:44, height=32;

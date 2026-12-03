@@ -322,3 +322,16 @@ button,a{-webkit-tap-highlight-color:transparent}
 .mast-shore-actions .context-actions{margin-top:14px}
 
 @media(max-width:520px){.mast-park-list{grid-template-columns:1fr}}
+
+/* Mackinac adopts Duluth's SVG state colors and shared Soo shape styles; do not affect other tracker views. */
+.tracker-ship-marker.mackinac-harbor-symbol{background:transparent;border:0}
+.mackinac-harbor-symbol .ship-glyph{display:block;width:100%;height:100%;filter:drop-shadow(0 2px 3px rgba(18,52,64,.38))}
+.tracker-ship-marker.mackinac-harbor-symbol svg{filter:none}
+.tracker-ship-marker.mackinac-harbor-symbol .ship-house{fill:#f6f8f4;stroke:var(--vessel-color);stroke-width:1}
+.tracker-ship-marker.mackinac-harbor-symbol .ship-stack{fill:#e4ebe5;stroke:none}
+.tracker-ship-marker.mackinac-harbor-symbol .ship-detail{fill:none;stroke:#f1f5f1;stroke-width:1.7}
+.tracker-ship-marker.mackinac-harbor-symbol.is-local .ship-hull{fill:#567d8b}
+.tracker-ship-marker.mackinac-harbor-symbol.is-stopped .ship-hull{fill:#8a6a42}
+.tracker-ship-marker.mackinac-harbor-symbol.is-motion-unknown .ship-hull{fill:#68797f}
+.tracker-ship-marker.mackinac-harbor-symbol.is-selected .ship-hull{fill:#b9572a}
+.mackinac-harbor-symbol.is-selected .ship-glyph{filter:drop-shadow(0 0 6px rgba(185,87,42,.7)) drop-shadow(0 2px 3px rgba(18,52,64,.42))}
