@@ -11,6 +11,8 @@ const PRIMARY_SITE_URL = 'https://chrisizworski.com';
 const PICTURED_ROCKS_HOST = 'picturedrocks.chrisizworski.com';
 const MACKINAC_TOLL_CANONICAL_PATH = '/mackinac-bridge-tolls/';
 const MACKINAC_TOLL_DUPLICATE_PATHS = new Set(['/mackinac-bridge-tolls', '/mackinac-bridge-tolls/', '/mackinac-bridge-tolls/index.html']);
+const MICHIGAN_WHITE_CHRISTMAS_CANONICAL_PATH = '/white-christmas-michigan/';
+const MICHIGAN_WHITE_CHRISTMAS_DUPLICATE_PATHS = new Set(['/white-christmas-michigan', '/white-christmas-michigan/', '/white-christmas-michigan/index.html']);
 const PICTURED_ROCKS_SOURCE = '/labs/pictured-rocks-planner/';
 const PICTURED_ROCKS_SITE_URL = 'https://picturedrocks.chrisizworski.com/';
 const PICTURED_ROCKS_SITE_NAME = 'Pictured Rocks Trip Planner';
@@ -221,6 +223,9 @@ export const config = {
     '/mackinac-bridge-tolls',
     '/mackinac-bridge-tolls/',
     '/mackinac-bridge-tolls/index.html',
+    '/white-christmas-michigan',
+    '/white-christmas-michigan/',
+    '/white-christmas-michigan/index.html',
     '/great-lakes-beaches/:path*',
     '/great-lakes-freighter-tracking/:path*',
     '/michigan-ice/:path*',
@@ -348,10 +353,17 @@ export default async function middleware(request: Request) {
     return servePicturedRocksCanonical(request);
   }
 
-  if (host === PICTURED_ROCKS_HOST && MACKINAC_TOLL_DUPLICATE_PATHS.has(url.pathname)) {
-    const canonical = new URL(MACKINAC_TOLL_CANONICAL_PATH, PRIMARY_SITE_URL);
-    canonical.search = url.search;
-    return Response.redirect(canonical, 308);
+  if (host === PICTURED_ROCKS_HOST) {
+    const canonicalPath = MACKINAC_TOLL_DUPLICATE_PATHS.has(url.pathname)
+      ? MACKINAC_TOLL_CANONICAL_PATH
+      : MICHIGAN_WHITE_CHRISTMAS_DUPLICATE_PATHS.has(url.pathname)
+        ? MICHIGAN_WHITE_CHRISTMAS_CANONICAL_PATH
+        : null;
+    if (canonicalPath) {
+      const canonical = new URL(canonicalPath, PRIMARY_SITE_URL);
+      canonical.search = url.search;
+      return Response.redirect(canonical, 308);
+    }
   }
 
   if (host === PICTURED_ROCKS_HOST && isPicturedRocksMainSiteLeak(url.pathname)) {
