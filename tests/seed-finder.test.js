@@ -96,7 +96,7 @@ test('a slow response from an earlier search cannot replace the latest results',
   // Review guard (#2093): tomato then pepper, with tomato answering last, showed tomato.
   const js = fs.readFileSync(path.join(root, 'public/assets/seed-finder.js'), 'utf8');
   assert.match(js, /var mine = \+\+generation;/);
-  assert.equal((js.match(/if \(current\(\)\) results\.innerHTML|if \(!current\(\)\) return;/g) || []).length, 2, 'both async render paths check the generation');
+  assert.equal((js.match(/if \(current\(\)\) show\(|if \(!current\(\)\) return;/g) || []).length, 2, 'both async render paths check the generation');
   assert.doesNotMatch(js, /\.catch\(fail\)/, 'error handlers also check the generation');
 });
 

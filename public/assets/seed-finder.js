@@ -89,13 +89,33 @@
     var n = offers.map(function (o) { return o.s; }).filter(function (s, i, a) { return a.indexOf(s) === i; }).length;
     return offers.length === n ? n + (n === 1 ? ' store.' : ' stores.') : offers.length + ' listings from ' + n + ' stores.';
   }
+  function hasFreshPrices() {
+    var age = Date.now() - Date.parse(index && index.generatedAt);
+    return Number.isFinite(age) && age >= 0 && Math.floor(age / 86400000) <= 14;
+  }
+  function buyableOffers(offers) {
+    return offers.filter(function (o) { return o.a !== 0 && Number.isFinite(o.p) && o.p > 0; });
+  }
+  function packetAnswer(offers) {
+    if (!hasFreshPrices()) return '<p class="vsum" data-packet-answer>Older or undated prices are for reference only. Check each store before ordering.</p>';
+    var buyable = buyableOffers(offers);
+    if (!buyable.length) return '<p class="vsum" data-packet-answer>No packs were reported in stock for these results.</p>';
+    var cheapest = buyable.reduce(function (best, o) { return o.p < best.p ? o : best; });
+    var counted = buyable.filter(function (o) { return Number.isFinite(o.ps) && o.ps >= 0 && o.sd > 0; });
+    var perSeed = counted.reduce(function (best, o) { return !best || o.ps < best.ps ? o : best; }, null);
+    function name(o) { return esc((stores[o.s] || { name: o.s }).name); }
+    return '<p class="vsum" data-packet-answer><strong>Lowest packet price:</strong> ' + money(cheapest.p) + ' at ' + name(cheapest) + '. ' +
+      (perSeed ? '<strong>Lowest per seed:</strong> ' + cents(perSeed.ps) + ' at ' + name(perSeed) + ' (smallest available pack).' : 'No available packet has a stated seed count.') +
+      ' From the last store read; shipping and tax not included.</p>';
+  }
   function varietyTable(v, cropLabel, f, cropId) {
     var offers = v.o.filter(function (o) { return keep(o, f); });
     if (!offers.length) return '';
-    var priced = offers.filter(function (o) { return o.ps != null; }).map(function (o) { return o.ps; });
+    var priced = buyableOffers(offers).filter(function (o) { return Number.isFinite(o.ps); }).map(function (o) { return o.ps; });
     var spread = priced.length > 1 ? 'Price per seed runs from ' + cents(Math.min.apply(null, priced)) + ' to ' + cents(Math.max.apply(null, priced)) + '.' : '';
     return '<section class="variety"><h3>' + esc(v.n) + ' <span class="crop">' + esc(cropLabel) + '</span></h3>' +
       (shopping ? '<button type="button" class="save-variety" data-save-crop="' + esc(cropId) + '" data-save-name="' + esc(v.n) + '">' + (shopping.has(cropId, v.n) ? 'Saved to list' : 'Save variety') + '</button>' : '') +
+      packetAnswer(offers) +
       '<p class="vsum">' + listingCount(offers) + ' ' + spread + '</p>' +
       '<div class="tablewrap"><table><thead><tr><th scope="col">Store</th><th scope="col" class="num">Smallest pack</th><th scope="col" class="num">Seeds</th><th scope="col" class="num">Per seed</th><th scope="col" class="num">Days</th><th scope="col">Notes</th></tr></thead><tbody>' +
       offers.map(offerRow).join('') + '</tbody></table></div></section>';
@@ -105,15 +125,17 @@
     var rows = d.varieties.map(function (v) {
       var offers = v.o.filter(function (o) { return keep(o, f); });
       if (!offers.length) return null;
-      var per = offers.filter(function (o) { return o.ps != null; }).map(function (o) { return o.ps; });
-      var prices = offers.map(function (o) { return o.p; });
-      return { v: v, n: offers.length, per: per.length ? Math.min.apply(null, per) : null, lo: Math.min.apply(null, prices), hi: Math.max.apply(null, prices) };
-    }).filter(Boolean);
+      var available = buyableOffers(offers);
+      var per = available.filter(function (o) { return Number.isFinite(o.ps); }).map(function (o) { return o.ps; });
+      var prices = available.map(function (o) { return o.p; });
+      return { v: v, n: new Set(offers.map(function (o) { return o.s; })).size, per: per.length ? Math.min.apply(null, per) : null, lo: prices.length ? Math.min.apply(null, prices) : null, hi: Math.max.apply(null, prices) };
+    }).filter(Boolean).sort(function (a, b) { return b.n - a.n || a.v.n.localeCompare(b.v.n); });
+    if (!rows.length) return '<p class="none">Nothing matches those filters. Turn one off to see more.</p>';
     var shown = rows.slice(0, 150);
     return '<p class="vsum">' + rows.length.toLocaleString('en-US') + ' ' + esc(d.label.toLowerCase()) + ' varieties across the stores below, most widely sold first. Pick one to compare every listing.</p>' +
       '<div class="tablewrap"><table class="crop-table"><thead><tr><th scope="col">Variety</th><th scope="col" class="num">Stores</th><th scope="col" class="num">Packet price</th><th scope="col" class="num">Lowest per seed</th></tr></thead><tbody>' +
       shown.map(function (r) {
-        return '<tr><th scope="row"><a href="?q=' + encodeURIComponent(r.v.n) + '" data-q="' + esc(r.v.n) + '">' + esc(r.v.n) + '</a></th><td class="num">' + r.n + '</td><td class="num">' + money(r.lo) + (r.hi > r.lo ? '–' + money(r.hi) : '') + '</td><td class="num">' + (r.per != null ? cents(r.per) : '<span class="na">n/a</span>') + '</td></tr>';
+        return '<tr><th scope="row"><a href="?q=' + encodeURIComponent(r.v.n) + '" data-q="' + esc(r.v.n) + '">' + esc(r.v.n) + '</a></th><td class="num">' + r.n + '</td><td class="num">' + (r.lo == null ? '<span class="na">No in-stock pack</span>' : money(r.lo) + (r.hi > r.lo ? '–' + money(r.hi) : '')) + '</td><td class="num">' + (r.per != null ? cents(r.per) : '<span class="na">n/a</span>') + '</td></tr>';
       }).join('') + '</tbody></table></div>' +
       (rows.length > shown.length ? '<p class="vsum">Showing the ' + shown.length + ' most widely sold. Search a name to find any of the rest.</p>' : '');
   }
@@ -121,9 +143,18 @@
   // Each search gets a number. A slow response from an earlier search is dropped, so it can
   // never replace the results of the search the visitor made last.
   var generation = 0;
-  function run(q, push) {
+  function run(q, push, trigger) {
     var mine = ++generation;
     function current() { return mine === generation; }
+    function show(html) {
+      results.innerHTML = html;
+      if (!trigger || (document.activeElement !== trigger && !results.contains(trigger) && document.activeElement !== document.body)) return;
+      var target = results.querySelector('h2, h3, .none');
+      if (!target) return;
+      target.tabIndex = -1;
+      target.focus();
+      target.scrollIntoView({ block: 'start', behavior: 'instant' });
+    }
     function failed() { if (current()) fail(); }
     q = String(q || '').trim();
     if (push) history.replaceState(null, '', q ? '?q=' + encodeURIComponent(q) : location.pathname);
@@ -136,15 +167,15 @@
     var crop = index.crops.filter(function (c) { return norm(c.label) === nq || c.crop === nq.replace(/ /g, '-') || norm(c.label) + 's' === nq || norm(c.label) === nq.replace(/e?s$/, ''); })[0];
     results.innerHTML = '<p class="loading">Loading…</p>';
     if (crop) {
-      loadCrop(crop.crop).then(function (d) { if (current()) results.innerHTML = '<h2>' + esc(d.label) + '</h2>' + cropList(d, f); }).catch(failed);
+      loadCrop(crop.crop).then(function (d) { if (current()) show('<h2>' + esc(d.label) + '</h2>' + cropList(d, f)); }).catch(failed);
       return;
     }
     var words = nq.split(' ');
     var hits = index.names.filter(function (n) {
       var k = norm(n[0] + ' ' + (index.cropLabels[n[1]] || ''));
       return words.every(function (w) { return k.indexOf(w) !== -1; });
-    }).sort(function (a, b) { return b[2] - a[2]; }).slice(0, 12);
-    if (!hits.length) { results.innerHTML = '<p class="none">No variety matches “' + esc(q) + '” yet. Try a crop such as tomato, or fewer words.</p>'; return; }
+    }).sort(function (a, b) { return Number(norm(b[0]) === nq) - Number(norm(a[0]) === nq) || b[2] - a[2]; }).slice(0, 12);
+    if (!hits.length) { show('<p class="none">No variety matches “' + esc(q) + '” yet. Try a crop such as tomato, or fewer words.</p>'); return; }
     var crops = hits.map(function (h) { return h[1]; }).filter(function (c, i, a) { return a.indexOf(c) === i; });
     Promise.all(crops.map(loadCrop)).then(function () {
       if (!current()) return;
@@ -153,7 +184,7 @@
         var v = d.varieties.filter(function (x) { return x.n === h[0]; })[0];
         return v ? varietyTable(v, d.label, f, h[1]) : '';
       }).join('');
-      results.innerHTML = html || '<p class="none">Nothing matches those filters. Turn one off to see more.</p>';
+      show(html || '<p class="none">Nothing matches those filters. Turn one off to see more.</p>');
     }).catch(failed);
   }
   function fail() { results.innerHTML = '<p class="none">The price data did not load. Try again in a minute.</p>'; }
@@ -183,14 +214,13 @@
     shoppingPanel.querySelector('summary').focus();
   });
 
-  form.addEventListener('submit', function (e) { e.preventDefault(); run(input.value, true); });
+  form.addEventListener('submit', function (e) { e.preventDefault(); run(input.value, true, document.activeElement); });
   filterEls.forEach(function (el) { el.addEventListener('change', function () { run(input.value, false); }); });
   app.addEventListener('click', function (e) {
     var a = e.target.closest('[data-q]');
     if (!a) return;
     e.preventDefault();
-    run(a.getAttribute('data-q'), true);
-    results.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    run(a.getAttribute('data-q'), true, a);
   });
 
   fetch(DATA + 'index.json').then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).then(function (d) {
