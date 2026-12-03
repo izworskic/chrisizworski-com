@@ -152,6 +152,7 @@ function render(){
  if(focused<0)focused=current.ships.findIndex(v=>v.latest);
  if(focused<0)focused=null;
  photoOpen=false;
+ for(const [side,button] of Object.entries(examples))button.setAttribute('aria-pressed',String(current.ships[focused]?.state===side));
  clock.textContent=east.format(current.start*1000);
  slider.setAttribute('aria-valuetext',clock.textContent+' — 15-minute historical interval');
  earlier.disabled=i<=0;later.disabled=i>=95;
@@ -168,8 +169,10 @@ function prepareDay(notify=false){
  slider.value=openingFrame(day);
  for(const [side,button] of Object.entries(examples)){
   const index=[...Array.from({length:48},(_,i)=>i+48),...Array.from({length:48},(_,i)=>i)].find(i=>frame(day,i)?.ships.some(v=>v.state===side));
+  const matched=index===undefined?null:frame(day,index)?.ships.find(v=>v.state===side);
+  button.textContent=matched?matched.name+' · '+(side==='ore'?'NE face':'SW face'):(side==='ore'?'Northeast example':'Southwest example');
   button.disabled=index===undefined;
-  button.onclick=index===undefined?null:()=>{slider.value=String(index);render();frameAnnouncement();};
+  button.onclick=index===undefined?null:()=>{slider.value=String(index);render();const selected=current.ships.findIndex(v=>v.state===side&&v.latest);if(selected>=0)choose(selected);setExtent('dock',false);frameAnnouncement();};
  }
  render();if(notify)frameAnnouncement();
 }
@@ -196,6 +199,7 @@ try{
  }
  select.value=String(Math.max(0,days.findIndex(d=>d.vessels.length>0)));
  byId('replay-controls').hidden=false;
+ byId('case-selector').hidden=false;
  prepareDay();
  await shorelinePromise;
  status.textContent='15-minute NOAA intervals · Eastern time';

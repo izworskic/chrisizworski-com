@@ -1,113 +1,35 @@
-:root{color-scheme:dark;--ink:#e5f4f8;--bg:#0c202a;--board:#112c39;--rule:#426677;--muted:#b5cdd8;--cyan:#a1f1ed;--ochre:#f4c884;--sun:#aa6823;font:15px/1.48 system-ui,sans-serif}
-*{box-sizing:border-box}body{margin:0;color:var(--ink);background:var(--bg)}[hidden]{display:none!important}
-a{color:var(--cyan);text-underline-offset:.19em}a:hover{color:#fff}button,select{font:inherit;color:inherit;cursor:pointer}button:disabled{cursor:default;color:#8fabb9}
-:focus-visible{outline:3px solid var(--ochre)!important;outline-offset:3px}
-.skip,.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
-.skip:focus{width:auto;height:auto;clip:auto;z-index:500;top:10px;left:10px;background:#102935;padding:.55rem}
-.bar{border-bottom:1px solid var(--rule);background:#091922}
-.bar nav,.footer,main{width:min(88rem,100%);margin:auto;padding-inline:clamp(.78rem,2vw,1.65rem)}
-.bar nav{display:flex;justify-content:space-between;align-items:center;gap:.5rem;min-height:44px}
-.bar a{color:var(--muted);text-decoration:none;padding:.7rem 0;font-size:.89rem}.bar .brand{color:var(--ink);font-weight:750}
-.chart-title{display:flex;justify-content:space-between;align-items:end;gap:1rem;padding:1rem 0 .6rem}
-.eyebrow,.archive-label{margin:0;font-size:.71rem;letter-spacing:.13em;font-weight:780;color:var(--cyan)}
-h1,h2,p{margin:0}h1{font-size:clamp(1.6rem,3.1vw,2.65rem);letter-spacing:-.045em;line-height:1.08}
-.chart-title h1{margin-top:.17rem}.shore-jump{white-space:nowrap;font-size:.88rem;padding:.5rem 0}
-.watch-now{display:flex;flex-wrap:wrap;align-items:center;gap:.16rem .74rem;padding:.57rem .74rem;border-left:3px solid var(--ochre);background:#183542;margin-bottom:.75rem;font-size:.87rem;color:var(--muted)}
-.watch-now strong{color:var(--ochre)}.watch-now a{font-weight:700}
-.instrument{border:1px solid var(--rule);background:var(--board)}
-.instrument-head{display:flex;align-items:center;justify-content:space-between;gap:.5rem;padding:.49rem .62rem;border-bottom:1px solid var(--rule)}
-.instrument-head h2{font-size:1rem;line-height:1.18}.archive-label{color:var(--ochre);font-size:.65rem;text-align:right}
-#replay-workbench{display:grid;grid-template-columns:minmax(0,1fr) minmax(16.5rem,23rem);align-items:stretch}
-.chart-column{min-width:0}.instrument-rail{border-left:1px solid var(--rule);background:#0d242f;padding:.73rem;min-width:0}
-.map-actions{display:flex;flex-wrap:wrap;gap:.25rem;padding:.35rem .6rem}
-.map-actions button,.steps button,.examples button,.ship-select,select{border:1px solid var(--rule);background:#173747;padding:.28rem .55rem;min-height:44px;border-radius:2px}
-.map-actions button[aria-pressed=true],.ship-select[aria-pressed=true]{background:#214d58;color:#dffeff;border-color:#73c9c5}
-.map-frame{position:relative;isolation:isolate;overflow:hidden;width:100%;min-width:0;min-height:290px;aspect-ratio:720/410;background:#b8d9db}
+:root{color-scheme:light;--ink:#172e3d;--page:#f8f6f1;--paper:#fff;--muted:#465c65;--rule:#c7d1d1;--blue:#104f67;--ore:#a64e0b;--other:#6c4a9c;--park:#146957;font:15px/1.45 system-ui,sans-serif}
+*{box-sizing:border-box}body{margin:0;color:var(--ink);background:var(--page);overflow-anchor:none}[hidden]{display:none!important}
+a{color:var(--blue);text-underline-offset:3px}button,select{font:inherit;color:inherit;cursor:pointer}button:disabled{cursor:default;color:#65777e}button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #ac5913;outline-offset:3px}
+.skip,.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}.skip:focus{width:auto;height:auto;clip:auto;z-index:700;top:10px;left:10px;background:white;padding:.55rem}
+.bar{border-bottom:1px solid #d7dfdf;background:#fff}.bar nav,.footer,main{width:min(86rem,100%);margin:auto;padding-inline:clamp(.8rem,2.8vw,2rem)}
+.bar nav{display:flex;justify-content:space-between;align-items:center;gap:.7rem;min-height:43px}.bar a{padding:.55rem 0;font-size:.85rem}.bar .brand{font-weight:750;text-decoration:none}
+.chart-title{display:flex;justify-content:space-between;align-items:end;gap:1rem;padding:clamp(.7rem,2vw,1.5rem) 0 .7rem}
+h1,h2,p{margin:0}h1{font:600 clamp(1.7rem,3.6vw,3.15rem)/1.04 Georgia,serif;letter-spacing:-.035em}.chart-title h1{margin-top:.15rem}.eyebrow,.archive-label{font-size:.69rem;letter-spacing:.1em;font-weight:780;color:var(--blue);margin:0}.shore-jump{font-size:.85rem;font-weight:700}
+.watch-now{display:flex;align-items:baseline;flex-wrap:wrap;gap:.2rem .7rem;border-left:3px solid var(--ore);background:#f5ead8;padding:.5rem .7rem;margin-bottom:.8rem;font-size:.82rem;color:#523b25}.watch-now strong{color:#713709}.watch-now a{font-weight:750}
+.instrument{background:var(--paper);border:1px solid var(--rule);min-width:0}
+.instrument-head{display:flex;align-items:center;justify-content:space-between;gap:.5rem;padding:.55rem .8rem;border-bottom:1px solid var(--rule)}.instrument-head h2{font-size:1.05rem}.archive-stamp{display:grid;justify-items:end;gap:.08rem;line-height:1.15}.archive-label{color:#88460d;font-size:.64rem}#clock{font-size:.77rem;font-weight:700;color:#88460d;font-variant-numeric:tabular-nums;white-space:nowrap}
+.case-selector{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:.65rem;padding:.55rem .8rem;background:#f2f6f5;border-bottom:1px solid var(--rule)}.case-selector>p{font-size:.8rem;font-weight:750}.examples{display:flex;flex-wrap:wrap;gap:.4rem}.examples button,.map-actions button,.steps button,.ship-select,select{min-height:44px;padding:.4rem .65rem;border:1px solid #9aafb4;background:#fff;border-radius:4px;font-weight:650}.examples button{text-align:left;font-size:.82rem}.examples button[aria-pressed=true],.map-actions button[aria-pressed=true],.ship-select[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:white}
+#replay-workbench{display:grid;grid-template-columns:minmax(0,1fr) minmax(16.5rem,21rem);align-items:start}.chart-column,.instrument-rail{min-width:0}.instrument-rail{padding:.85rem;border-left:1px solid var(--rule)}
+.map-actions{display:flex;gap:.35rem;padding:.4rem .65rem}.map-actions button{min-height:39px;font-size:.8rem}
+.map-frame{position:relative;isolation:isolate;overflow:hidden;width:100%;height:clamp(435px,61vh,620px);background:#b8d9db}
 #dock-plot,#carto-map,.ship-overlay{position:absolute;inset:0;width:100%;height:100%}
 #dock-plot text{font:700 19px system-ui;fill:#16343e;paint-order:stroke;stroke:#f6ffff;stroke-width:3;stroke-linejoin:round}
-#dock-plot text.lake{letter-spacing:.19em;fill:#2e5865;stroke:none;font-size:15px}
-#dock-plot text.scale-label{font-size:17px}
-#dock-plot .dock{fill:#244955;stroke:#182c36;stroke-width:2;vector-effect:non-scaling-stroke}
-#dock-plot .park-dot{fill:#216251;stroke:#fff;stroke-width:2;vector-effect:non-scaling-stroke}
-#dock-plot .scale{stroke:#193837;stroke-width:1.5;fill:none;vector-effect:non-scaling-stroke}
-#carto-map{opacity:0;pointer-events:none}
-.map-frame.carto-active #carto-map{opacity:1}
-.map-frame.carto-active #dock-plot{visibility:hidden}
-#map-placeholder{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:max(17rem,55%);text-align:center;padding:.7rem;background:#0c202a;color:var(--ink)}
-.ship-overlay{pointer-events:none;z-index:500}
-.map-ship{position:absolute;transform:translate(-50%,-50%);display:grid;place-items:center;width:max(44px,var(--icon-width));height:44px;padding:0;border:0;background:none;pointer-events:auto;--hull:#164864;color:#53646a}
-.map-ship svg{width:var(--icon-width);height:auto;overflow:visible;filter:drop-shadow(0 1px 2px #213a42aa)}
-.map-ship.type-tanker{--hull:#594674}.map-ship.type-unknown{--hull:#53646a}
-.map-ship .ship-hull{fill:var(--hull);stroke:white;stroke-width:2;stroke-linejoin:round}
-.map-ship .ship-house,.map-ship .ship-stack,.map-ship .ship-hatch,.map-ship .ship-tank{fill:#f1f5ec;stroke:var(--hull);stroke-width:1.2}
-.map-ship .ship-window,.map-ship .ship-windows,.map-ship .ship-detail,.map-ship .ship-mast{fill:none;stroke:var(--hull);stroke-width:1.8}
-.map-ship[aria-pressed=true]{outline:2px solid #9a5b16;outline-offset:-3px;border-radius:5px}
-.chart-legend,.map-state{padding:.4rem .62rem;color:var(--muted);font-size:.77rem}
-.chart-legend{display:flex;flex-wrap:wrap;gap:.2rem .67rem}.chart-legend span{display:inline-flex;align-items:center;gap:.25rem}
-.chart-legend i{width:.72rem;height:3px;display:inline-block}.key-northeast{background:var(--ochre)}.key-southwest{background:#c4a7ef}.chart-legend .key-public{width:.52rem;height:.52rem;border-radius:50%;background:#6fddd4}.map-state{padding-top:0}
-.rail-date{display:flex;justify-content:space-between;align-items:baseline;gap:.4rem;padding-bottom:.45rem}
-#clock{font-variant-numeric:tabular-nums;color:var(--ochre);font-size:.93rem;font-weight:710}
-select{width:100%;min-height:38px}
-#replay-time{accent-color:#eeab53;width:100%;min-height:38px;margin:0}
-.steps,.examples{display:grid;grid-template-columns:1fr 1fr;gap:.35rem;margin-bottom:.35rem}
-.examples button{min-width:0;font-size:.81rem;text-align:left}.reading{margin-top:.7rem;border-top:1px solid var(--rule);padding-top:.62rem}
-#watch-evidence{font-size:.92rem;margin:.3rem 0;color:var(--ink)}
-.vessels{list-style:none;margin:0;padding:0}
-.vessels li{margin:.35rem 0;padding:.28rem 0;font-size:.9rem;overflow-wrap:anywhere}.vessels li span{display:block;margin-top:.27rem;color:var(--muted);font-size:.82rem}
-.ship-select{font-weight:720}
-#replay-status{margin-top:.42rem;font-size:.78rem;color:var(--muted)}
-#vessel-inspector{padding:.62rem;border-left:3px solid var(--ochre);background:#183542;margin-top:.5rem}
-#vessel-inspector strong{display:block;color:var(--cyan)}
-#vessel-inspector span{color:var(--muted);display:block;font-size:.85rem}
-.shore{display:grid;grid-template-columns:minmax(12rem,21rem) 1fr;gap:clamp(.75rem,2vw,1.65rem);align-items:center;margin:1.4rem 0;padding:.8rem;background:var(--board);border:1px solid var(--rule)}
-.shore figure{margin:0}.shore img{width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;display:block}.shore figcaption{color:var(--muted);font-size:.72rem;margin-top:.3rem}
-.shore h2{font-size:1.28rem}.shore p:not(.eyebrow){margin:.35rem 0;font-size:.92rem}.shore-actions{display:flex;flex-wrap:wrap;gap:.3rem .9rem;margin-top:.65rem;font-weight:720}
-.sources{border-block:1px solid var(--rule);padding:.65rem 0;margin-bottom:.8rem}.sources summary{cursor:pointer;font-weight:700}.sources li{margin:.35rem 0;color:var(--muted)}
-.footer{color:var(--muted);font-size:.8rem;padding-bottom:.9rem}
-.leaflet-tooltip.mqt-map-label{color:#14323c;background:#f4ffff;border:1px solid #789fa5;padding:2px 5px;font-weight:740;box-shadow:none}
-@media (max-width:730px){
- .chart-title{gap:.35rem;padding-top:.72rem}.shore-jump{display:none}.watch-now span{flex-basis:100%;font-size:.83rem}
- #replay-workbench{display:block}.instrument-rail{border-left:0;border-top:1px solid var(--rule)}
- .map-frame{min-height:240px;aspect-ratio:720/475}
- .chart-legend{font-size:.71rem;gap:.18rem .54rem}
- #dock-plot text.place{font-size:25px}#dock-plot text.scale-label{font-size:20px}
- .shore{grid-template-columns:1fr}.shore figure{max-width:420px}
-}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;scroll-behavior:auto!important}}
-#dock-plot .face-northeast{stroke:#ae5b08;stroke-width:3;vector-effect:non-scaling-stroke}
-#dock-plot .face-southwest{stroke:#7057a1;stroke-width:3;vector-effect:non-scaling-stroke}
-
-/* Berth-scale viewing: timestamp stays with the map, and the pin is the AIS fix. */
-.archive-stamp{display:flex;flex-direction:column;align-items:flex-end;gap:.08rem;line-height:1.2}
-.archive-stamp #clock{font-size:.76rem;white-space:nowrap}
-.map-actions{align-items:center}
-.map-shore-link{font-size:.78rem;font-weight:700;margin-left:auto;padding:.5rem .1rem}
-.map-frame.carto-active #carto-map{pointer-events:auto}
-#carto-map .leaflet-control-zoom a{color:#183542;background:#fff}
-#carto-map .leaflet-control-scale-line{color:#183542;background:#ffffffe6}
-.leaflet-tooltip.mqt-map-label{font-size:12px;padding:3px 6px}
-.map-ship{transform:translate(-50%,-50%);z-index:1;isolation:isolate}
-.map-ship svg{transform:translateY(-13px)}
-.map-ship .fix-dot{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:7px;height:7px;background:#173d57;border:1px solid white;border-radius:50%;box-shadow:0 0 0 1px #173d57}
-.map-ship .fix-dot::before{content:'';position:absolute;bottom:100%;left:2px;height:8px;border-left:1px solid #173d57}
-.map-ship[aria-pressed=true]{outline:none;z-index:3}
-.map-ship[aria-pressed=true] .fix-dot{box-shadow:0 0 0 2px #fff,0 0 0 4px #9a5b16}
-.map-ship[aria-pressed=true] svg{filter:drop-shadow(0 0 2px #fff) drop-shadow(0 1px 2px #9a5b16)}
-#vessel-inspector{margin:0 .62rem .62rem;min-width:0}
-#vessel-inspector strong{font-size:1.03rem}
-#vessel-inspector small{display:block;margin-top:.3rem;color:var(--muted)}
-#vessel-inspector img{display:block;width:min(100%,330px);height:auto;margin-top:.5rem;object-fit:contain}
-@media(max-width:730px){
- .map-frame{height:clamp(305px,43vh,365px);aspect-ratio:auto;min-height:0}
- .map-actions button{font-size:.82rem;padding-inline:.45rem}
- .instrument-head h2{font-size:.86rem}
- .archive-stamp #clock{font-size:.72rem}
- .map-shore-link{font-size:.72rem}
-}
-@media(max-width:365px){.map-shore-link{margin-left:0}.map-actions{gap:.2rem}}
-
-/* Do not let an asynchronously changing map-credit line move the visitor's
-   viewport or the focused ship row. Keep credit text visible in both states. */
-body{overflow-anchor:none}
-.map-state{min-height:3.15em}
-@media(max-width:730px){.map-state{min-height:4.65em}}
+#dock-plot text.lake{letter-spacing:.19em;fill:#2e5865;stroke:none;font-size:15px}#dock-plot text.scale-label{font-size:17px}
+#dock-plot .dock{fill:#244955;stroke:#182c36;stroke-width:2;vector-effect:non-scaling-stroke}#dock-plot .park-dot{fill:#216251;stroke:#fff;stroke-width:2;vector-effect:non-scaling-stroke}#dock-plot .scale{stroke:#193837;stroke-width:1.5;fill:none;vector-effect:non-scaling-stroke}#dock-plot .face-northeast{stroke:#ae5b08;stroke-width:3;vector-effect:non-scaling-stroke}#dock-plot .face-southwest{stroke:#7057a1;stroke-width:3;vector-effect:non-scaling-stroke}
+#carto-map{opacity:0;pointer-events:none}.map-frame.carto-active #carto-map{opacity:1;pointer-events:auto}.map-frame.carto-active #dock-plot{visibility:hidden}
+#map-placeholder{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:min(95%,25rem);padding:.8rem;background:#fff;color:var(--ink)}
+.ship-overlay{pointer-events:none;z-index:500}.map-ship{position:absolute;transform:translate(-50%,-50%);display:grid;place-items:center;width:max(44px,var(--icon-width));height:44px;padding:0;border:0;background:none;pointer-events:auto;--hull:#164864;color:#53646a;isolation:isolate}
+.map-ship svg{width:var(--icon-width);height:auto;overflow:visible;transform:translateY(-13px);filter:drop-shadow(0 1px 2px #213a42aa)}.map-ship.type-tanker{--hull:#594674}.map-ship.type-unknown{--hull:#53646a}
+.map-ship .ship-hull{fill:var(--hull);stroke:white;stroke-width:2;stroke-linejoin:round}.map-ship .ship-house,.map-ship .ship-stack,.map-ship .ship-hatch,.map-ship .ship-tank{fill:#f1f5ec;stroke:var(--hull);stroke-width:1.2}.map-ship .ship-window,.map-ship .ship-windows,.map-ship .ship-detail,.map-ship .ship-mast{fill:none;stroke:var(--hull);stroke-width:1.8}
+.map-ship .fix-dot{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:7px;height:7px;background:#173d57;border:1px solid white;border-radius:50%;box-shadow:0 0 0 1px #173d57}.map-ship .fix-dot::before{content:'';position:absolute;bottom:100%;left:2px;height:8px;border-left:1px solid #173d57}.map-ship[aria-pressed=true]{z-index:3}.map-ship[aria-pressed=true] .fix-dot{box-shadow:0 0 0 2px white,0 0 0 4px #9a5b16}
+.chart-legend,.map-state{padding:.4rem .65rem;color:var(--muted);font-size:.75rem}.chart-legend{display:flex;flex-wrap:wrap;gap:.25rem .8rem}.chart-legend span{display:inline-flex;align-items:center;gap:.25rem}.chart-legend i{width:1rem;height:4px;display:inline-block}.key-northeast{background:var(--ore)}.key-southwest{background:var(--other)}.chart-legend .key-public{width:.6rem;height:.6rem;border-radius:50%;background:var(--park)}.map-state{padding-top:0;min-height:3.15em}
+.rail-date{margin-bottom:.45rem}.instrument-rail .eyebrow{font-size:.67rem}
+#vessel-inspector{display:flex;flex-direction:column;gap:.25rem;padding-bottom:.8rem;border-bottom:1px solid var(--rule)}#vessel-inspector strong{font:700 1.55rem/1.15 Georgia,serif;color:var(--ink)}#vessel-inspector span{font-size:.86rem;color:var(--muted)}#vessel-inspector img{order:-1;display:block;width:100%;height:auto;max-height:200px;object-fit:contain;background:#e9eeef}#vessel-inspector small{font-size:.7rem;color:var(--muted)}
+.reading{margin:.75rem 0;border-bottom:1px solid var(--rule);padding-bottom:.65rem}#watch-evidence{font-size:.83rem;margin:.35rem 0}.vessels{list-style:none;margin:0;padding:0}.vessels li{padding:.3rem 0;font-size:.85rem;overflow-wrap:anywhere}.vessels li span{display:block;margin-top:.2rem;color:var(--muted);font-size:.77rem}.ship-select{font-size:.82rem}
+.archive-timeline-heading{margin-bottom:.4rem}select{width:100%;font-size:.85rem}#replay-time{accent-color:var(--blue);width:100%;min-height:38px;margin:0}.steps{display:grid;grid-template-columns:1fr 1fr;gap:.35rem}.steps button{font-size:.82rem}#replay-status{margin-top:.45rem;font-size:.75rem;color:var(--muted)}
+.shore{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:clamp(1rem,3vw,2.5rem);align-items:center;margin:clamp(1.3rem,3vw,2.5rem) 0;padding:0 0 1.2rem;border-bottom:1px solid var(--rule)}.shore figure{margin:0}.shore img{width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;display:block}.shore figcaption{color:var(--muted);font-size:.72rem;margin-top:.3rem}.shore h2{font:600 1.85rem/1.14 Georgia,serif;margin:.25rem 0 .5rem}.shore p:not(.eyebrow){margin:.45rem 0;font-size:.94rem}.shore-actions{display:flex;flex-wrap:wrap;gap:.5rem 1rem;margin-top:.8rem;font-weight:720}
+.sources{border-bottom:1px solid var(--rule);padding:.65rem 0;margin-bottom:.8rem}.sources summary{cursor:pointer;font-weight:700}.sources li{margin:.35rem 0;color:var(--muted)}.footer{color:var(--muted);font-size:.8rem;padding-bottom:.9rem}
+.leaflet-tooltip.mqt-map-label{color:#14323c;background:#fff;border:1px solid #789fa5;padding:3px 6px;font-size:12px;font-weight:740;box-shadow:none}#carto-map .leaflet-control-zoom a{color:#183542;background:#fff}#carto-map .leaflet-control-scale-line{color:#183542;background:#ffffffe6}
+@media(max-width:730px){.shore-jump{display:none}.watch-now span{font-size:.8rem}#replay-workbench{display:block}.instrument-rail{border-left:0;border-top:1px solid var(--rule)}.case-selector{grid-template-columns:1fr;gap:.3rem;padding:.4rem .65rem}.case-selector>p{font-size:.72rem}.examples{display:grid;grid-template-columns:1fr 1fr}.examples button{font-size:.77rem;line-height:1.2;padding:.35rem .45rem}.instrument-head h2{font-size:.84rem}.archive-stamp #clock{font-size:.71rem}.map-frame{height:clamp(310px,44vh,385px)}.map-state{min-height:4.65em}#dock-plot text.place{font-size:25px}#dock-plot text.scale-label{font-size:20px}.shore{grid-template-columns:1fr}.shore figure{max-width:100%}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;scroll-behavior:auto!important}}

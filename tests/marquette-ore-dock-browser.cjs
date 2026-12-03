@@ -37,6 +37,8 @@ const app=http.createServer((req,res)=>{
     const dest=String(process.env.SCREENSHOTS);fs.mkdirSync(dest,{recursive:true});await page.screenshot({path:path.join(dest,`first-${width}.png`)});
    }
    await page.locator('#replay-controls').waitFor();
+   assert.match(await page.locator('#example-ore').innerText(),/GREAT REPUBLIC/);
+   assert.match(await page.locator('#example-other').innerText(),/KAYE E BARKER/);
    await page.locator('#dock-plot.has-shoreline').waitFor();
    assert.ok((await page.locator('#map-frame').boundingBox()).y<470,width+' map starts in first viewport');
    assert.ok(await page.locator('.face-northeast').isVisible());
@@ -54,6 +56,8 @@ const app=http.createServer((req,res)=>{
    assert.match(await page.locator('#vessel-inspector').innerText(),/GREAT REPUBLIC.+Northeast ore-loading side.+Visibility and loading not verified/s);
    await page.locator('#example-other').focus();
    await page.keyboard.press('Enter');
+   assert.equal(await page.locator('#example-other').getAttribute('aria-pressed'),'true');
+   assert.match(await page.locator('#vessel-inspector').innerText(),/KAYE E BARKER/);
    assert.match(await page.locator('#vessels').innerText(),/KAYE E BARKER.+southwest dock side/s);
    await page.locator('.ship-select').first().click();
    assert.match(await page.locator('#vessel-inspector').innerText(),/Southwest side of the mapped dock.+Visibility and loading not verified/);

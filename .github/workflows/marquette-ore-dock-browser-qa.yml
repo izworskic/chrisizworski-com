@@ -37,7 +37,7 @@ jobs:
       - name: Compare exact old and new pilots with public reference tools
         if: always()
         run: |
-          git worktree add --detach /tmp/marquette-before 1d23e28987d4d8ab1c5ab287e01a5ff58a6c86dc
+          git worktree add --detach /tmp/marquette-before 66d9601064ba71059b6c900ba03aad1ef3358329
           git worktree add --detach /tmp/bay-city-reference dc03410c8233d5c77138251524d95e0d49dcad0d
           MARQUETTE_BEFORE=/tmp/marquette-before BAY_CITY_REFERENCE=/tmp/bay-city-reference node tests/marquette-comparison-browser.cjs
       - uses: actions/upload-artifact@v4
