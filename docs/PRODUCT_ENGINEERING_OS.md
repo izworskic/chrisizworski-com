@@ -2,7 +2,7 @@
 
 **Canonical system inventory:** [Operating System Registry](OS_REGISTRY.md). Use it to resolve system ownership, versions, activation and dependencies; update affected entries with any OS lifecycle change. Prefer consolidation over another general-purpose OS. Existing task routing, authority and release gates remain unchanged.
 
-**Which system leads a given task:** use the *Start here* table at the top of [AGENTS.md](../AGENTS.md). It names one lead per job and treats the other systems as guardrails, summarizing Part B section 2 below.
+**Which process runs a given task:** use the *Start here* table at the top of [AGENTS.md](../AGENTS.md). It points each job to the process and documents that run it, and restates no requirement.
 
 One operating manual for the chrisizworski.com product network, shared by every coding agent (ChatGPT/Codex, Claude, Copilot).
 
