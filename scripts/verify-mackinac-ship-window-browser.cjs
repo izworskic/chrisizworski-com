@@ -69,6 +69,12 @@ const server=http.createServer((req,res)=>{
    await page.getByRole('button',{name:'Show all viewing parks'}).click();
    assert.equal(await page.locator('#mast-park-map').count(),0);
    assert.equal(await page.locator('.mast-watch-place-pin').count(),4);
+   const parkBoxes=await page.locator('#freighterMap').evaluate(map=>{
+    const clip=map.getBoundingClientRect(),labels=[...map.querySelectorAll('.mast-pin-label')];
+    return labels.map((el,i)=>{const a=el.getBoundingClientRect();return {name:el.textContent,clipped:a.left<clip.left||a.right>clip.right||a.top<clip.top||a.bottom>clip.bottom,overlap:labels.some((other,k)=>{if(i===k)return false;const b=other.getBoundingClientRect();return a.left<b.right&&a.right>b.left&&a.top<b.bottom&&a.bottom>b.top;})};});
+   });
+   assert.equal(parkBoxes.length,4);
+   assert.ok(parkBoxes.every(p=>!p.clipped&&!p.overlap),JSON.stringify(parkBoxes));
    for(const [place,name] of [['bridge-view','Bridge View Park'],['straits-state','Straits State Park'],['alexander-henry','Alexander Henry Park'],['wawatam','Wawatam Park']]){
     await page.locator('[data-mast-place="'+place+'"]').click();
     assert.equal(await page.locator('[data-mast-place="'+place+'"]').getAttribute('aria-pressed'),'true');
@@ -149,6 +155,25 @@ const server=http.createServer((req,res)=>{
    await page.locator('#freighterMap').screenshot({path:path.join(screenshotDir,'mackinac-default-off-map.png')});
   }
   await context.close();
+
+  // Real public base imagery, with historical fixture positions and derivative rights OFF.
+  if(screenshotDir)for(const width of [390,1280]){
+    const real=await browser.newContext({viewport:{width,height:900},reducedMotion:'reduce'});
+    await real.route('**/*',r=>{
+      const u=new URL(r.request().url());
+      if(u.hostname==='tile.openstreetmap.org')return r.continue({headers:{...r.request().headers(),referer:'https://chrisizworski.com/great-lakes-freighter-tracking/'}});
+      if(u.origin!==base)return r.abort();
+      return r.continue();
+    });
+    const rp=await real.newPage();
+    await rp.goto(base+route+'#mackinac');
+    await rp.getByText('Live passage windows are not available yet',{exact:true}).waitFor();
+    await rp.locator('.mast-pin-label').first().waitFor();
+    await rp.waitForFunction(()=>{const all=[...document.querySelectorAll('#freighterMap .leaflet-tile-current')];const tiles=all.length?all:[...document.querySelectorAll('#freighterMap .leaflet-tile-loaded')];return tiles.length>0&&tiles.every(i=>i.complete&&i.naturalWidth>32);},null,{timeout:20000});
+    await rp.locator('#freighterMap').screenshot({path:path.join(screenshotDir,'mackinac-real-map-'+width+'.png')});
+    await rp.locator('#mast-shore-actions').screenshot({path:path.join(screenshotDir,'mackinac-parks-'+width+'.png')});
+    await real.close();
+  }
 
   allowedSources=['other-provider'];
   const unauthorized=await browser.newContext();

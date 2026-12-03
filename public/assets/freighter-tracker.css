@@ -280,7 +280,7 @@ button,a{-webkit-tap-highlight-color:transparent}
 .mast-watch-plan{background:#fff;border-left:3px solid #38719a;padding:7px 9px;margin:7px 0;font-size:.91rem}
 .mast-watch-button{font:inherit;font-weight:700;font-size:.88rem;cursor:pointer}
 .mast-watch-button[hidden],.mast-watch-plan[hidden]{display:none}
-.mast-watch-place-pin{display:grid;place-items:center;background:#fff8db;border:2px solid #78471a;border-radius:50%;color:#613409;font-size:.8rem;font-weight:800;box-shadow:0 1px 3px #0004}
+.mast-watch-place-pin{background:none;border:0;overflow:visible}.mast-pin-content{position:relative;display:block;width:14px;height:14px}.mast-pin-origin{position:absolute;left:3px;top:3px;width:8px;height:8px;border-radius:50%;background:#173d51;border:1px solid white;box-shadow:0 0 0 1px #173d51}.mast-pin-label{position:absolute;top:50%;transform:translateY(-50%);white-space:nowrap;color:#153248;background:white;border:1px solid #7993a0;border-radius:3px;padding:3px 5px;font:700 11px/1.2 system-ui,sans-serif;box-shadow:0 1px 2px #173d5122}.mast-pin-label.west{right:18px}.mast-pin-label.east{left:18px}.mast-pin-label::after{content:"";position:absolute;top:50%;width:14px;border-top:1px solid #173d51}.mast-pin-label.west::after{left:100%}.mast-pin-label.east::after{right:100%}.mast-watch-place-pin:focus-visible .mast-pin-label{outline:2px solid #9a4b15;outline-offset:2px}@media(max-width:420px){.mast-pin-label{font-size:10px;padding:3px 4px}}
 .mast-video[hidden]{display:none}
 .mast-video{scroll-margin-top:1rem}
 #mast-video-player{margin-top:12px;max-width:880px}
@@ -320,5 +320,5 @@ button,a{-webkit-tap-highlight-color:transparent}
 .mast-shore-side{font-size:.72rem;text-transform:uppercase;letter-spacing:.05em;color:#425c6a;font-weight:700}
 .mast-park-list p,.mast-park-list a{font-size:.85rem;margin:0 0 4px}
 .mast-shore-actions .context-actions{margin-top:14px}
-.mast-watch-place-pin{font-size:13px;background:#173d51;color:white;border:2px solid white}
+
 @media(max-width:520px){.mast-park-list{grid-template-columns:1fr}}

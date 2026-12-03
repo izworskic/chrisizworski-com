@@ -442,8 +442,12 @@
       var origin=window.MackinacShipWindow.ORIGIN;
       bridgeLandmarks=L.layerGroup();
       bridgePlaces.forEach(function(p,i){
+        var callout=node("span");callout.className="mast-pin-content";
+        var dot=node("span");dot.className="mast-pin-origin";dot.setAttribute("aria-hidden","true");
+        var label=node("span",String(i+1)+". "+p.name);label.className="mast-pin-label "+(i%2===0?"west":"east");
+        callout.append(dot,label);
         var marker=L.marker(p.point,{title:p.name,alt:p.name,keyboard:true,zIndexOffset:500,
-          icon:L.divIcon({className:"mast-watch-place-pin",html:String(i+1),iconSize:[30,30],iconAnchor:[15,15]})});
+          icon:L.divIcon({className:"mast-watch-place-pin",html:callout,iconSize:[14,14],iconAnchor:[7,7]})});
         marker.bindTooltip(node("span",p.name),{direction:"top",className:"mast-map-label"});
         var popup=node("div");popup.append(node("strong",p.name),node("p",p.side+" · "+p.detail));
         marker.bindPopup(popup).on("click",function(){bridgeExtent(p.id);}).addTo(bridgeLandmarks);
