@@ -291,3 +291,53 @@ test('saved changes preserve packet identity, and archived observations reject c
   assert.equal(api.historicalObservation([checked,dated],entry,'tomato','Purple',choice).baseline,false);
   assert.equal(api.historicalObservation([{...checked,priceQuality:{...quality,heldStores:['a']}},dated],entry,'tomato','Purple',choice),null);
 });
+
+test('single-retailer comparison ranks complete comparable baskets with verified standard shipping only', async () => {
+  const vm=await import('node:vm'), context=vm.createContext({URL,Map});
+  vm.runInContext(fs.readFileSync(path.join(root,'public/assets/seed-shopping.js'),'utf8'),context);
+  const api=context.SeedShopping, now=Date.parse('2026-12-04');
+  const stores=Object.fromEntries(['baker-creek','burpee','johnnys','migardener','pinetree'].map(id=>[id,{ok:true,name:id}]));
+  const offer=(s,p,n,extra={})=>({s,u:'https://example.com/'+s,z:[['Packet',p,n]],...extra});
+  const opts=api.options({o:[
+    offer('baker-creek',3.50,25),offer('burpee',4.95,50),offer('johnnys',5.80,25),
+    offer('migardener',2.20,25),offer('pinetree',2.80,25),
+    offer('pinetree',.20,1000,{z:[['1 oz',.20,1000],['Packet',.01,25,0]]}),
+    offer('pinetree',.50,25,{o:1,u:'https://example.com/organic'})
+  ]},stores,o=>o.u.endsWith('/organic'));
+  const key=api.id('tomato','Cherokee Purple'), rows=new Map([[key,{state:'ready',options:opts}]]);
+  const item={crop:'tomato',name:'Cherokee Purple',qty:1,choice:'',ordered:false};
+  const get=(n,id)=>n.rows.find(r=>r.policy.id===id);
+  const base=api.orderComparison([item],rows,stores,now);
+  assert.equal(base.rows[0].policy.id,'baker-creek');
+  assert.equal(get(base,'baker-creek').total,350);
+  assert.equal(get(base,'burpee').total,890);
+  assert.equal(get(base,'johnnys').total,1430);
+  assert.equal(get(base,'migardener').total,null);
+  assert.equal(get(base,'pinetree').total,775);
+  assert.equal(get(base,'pinetree').lines[0].pack.cents,280,'held, sold-out and bulk offers excluded');
+  const selected={...item,choice:opts.find(o=>o.store==='baker-creek').key};
+  assert.equal(get(api.orderComparison([selected],rows,stores,now),'burpee').total,null,'larger amount is not silently substituted');
+  assert.equal(get(api.orderComparison([{...selected,choice:'old'}],rows,stores,now),'baker-creek').total,null);
+  assert.equal(get(api.orderComparison([{...item,qty:9}],rows,stores,now),'migardener').total,null);
+  assert.equal(get(api.orderComparison([{...item,qty:10}],rows,stores,now),'migardener').total,2200);
+  assert.equal(get(api.orderComparison([item],rows,{...stores,pinetree:{ok:false}},now),'pinetree').total,null);
+  assert.equal(get(api.orderComparison([item],rows,stores,now+40*864e5),'baker-creek').total,null);
+  assert.equal(api.orderComparison([{...item,ordered:true}],rows,stores,now).needed,0);
+  assert.equal(get(api.orderComparison([item,{...item,crop:'garlic',name:'Garlic'}],rows,stores,now),'baker-creek').total,null);
+});
+
+test('single-retailer estimate verifies each published price boundary without rounding to dollars', async () => {
+  const vm=await import('node:vm'), context=vm.createContext({URL,Map});
+  vm.runInContext(fs.readFileSync(path.join(root,'public/assets/seed-shopping.js'),'utf8'),context);
+  const api=context.SeedShopping, now=Date.parse('2026-12-04');
+  const row=(store,cents)=>{
+    const s={crop:'tomato',name:'A',qty:1}, stores={[store]:{ok:true}};
+    const available=new Map([[api.id('tomato','A'),{state:'ready',options:[{store,cents,count:25,label:'Packet',key:'A'}]}]]);
+    return api.orderComparison([s],available,stores,now).rows.find(r=>r.policy.id===store);
+  };
+  for(const [store, pairs] of Object.entries({
+    'johnnys':[[3000,850],[3001,1250],[5001,1500],[10001,1900],[15001,2350],[20000,2350],[20001,0]],
+    'pinetree':[[2999,495],[3000,795],[7000,1095],[10000,1395],[14999,1395],[15000,0]],
+    'migardener':[[1998,null],[1999,0]]
+  }))for(const [subtotal,shipping] of pairs)assert.equal(row(store,subtotal).shipping,shipping);
+});
