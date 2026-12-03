@@ -110,9 +110,12 @@
     by('track-back').disabled=fix===0;by('track-next').disabled=fix===chosen.fixes.length-1;
     if(map){
       if(!ship){
-        const v=window.SeawayVesselIcons?.icon(chosen.vessel,{zoom:12,selected:true});
-        const svg=v?.html||'<span aria-hidden="true">Ship</span>';
-        ship=L.marker(record.point,{zIndexOffset:1000,title:chosen.vessel.name,alt:chosen.vessel.name,keyboard:true,icon:L.divIcon({className:'river-ship',html:svg,iconSize:v?.size||[47,27]})});
+        // Same glyph factory, class contract, centered anchor and selected state as Duluth's shipIcon.
+        const v=window.SeawayVesselIcons?.icon(chosen.vessel,{zoom:map.getZoom(),selected:true});
+        const [width,height]=v?.size||[56,34];
+        const html=v?'<span class="ship-glyph" aria-hidden="true">'+v.html+'</span>':'<span class="ship-fallback" aria-hidden="true">?</span>';
+        const className=['river-ship','ship-map-marker','soo-ais-symbol','type-'+(v?.kind||'unknown'),'size-'+(v?.band||'unknown'),'is-selected'].join(' ');
+        ship=L.marker(record.point,{zIndexOffset:1000,title:chosen.vessel.name,alt:chosen.vessel.name,keyboard:true,icon:L.divIcon({className,html,iconSize:[width,height],iconAnchor:[Math.round(width/2),Math.round(height/2)],popupAnchor:[0,-Math.round(height/2)]})});
         ship.bindPopup(popupContent,{minWidth:190,maxWidth:220,closeButton:true,autoPanPadding:[12,55]});ship.addTo(map);
       }else{ship.setLatLng(record.point);if(ship.isPopupOpen())ship.setPopupContent(popupContent());}
       if(!map.getBounds().pad(-0.08).contains(record.point))setExtent('river');

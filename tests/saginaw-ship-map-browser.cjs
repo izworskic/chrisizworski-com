@@ -57,6 +57,10 @@ async function create(b, width, opts={}) {
    assert.ok(await pg.locator('#crossing-evidence').isVisible());
    await pg.waitForFunction(()=>document.querySelector('#ship-image').naturalWidth>0);
    assert.equal(await pg.locator('.river-ship svg').count(),1);
+   assert.equal(await pg.locator('.river-ship').evaluate(e=>getComputedStyle(e).backgroundColor),'rgba(0, 0, 0, 0)');
+   assert.equal(await pg.locator('.river-ship .ship-hull').evaluate(e=>getComputedStyle(e).fill),'rgb(185, 87, 42)');
+   assert.equal(await pg.locator('.river-ship .ship-window').first().evaluate(e=>getComputedStyle(e).fill),'rgb(36, 72, 84)');
+   assert.equal(await pg.locator('.river-ship .ship-hatch').first().evaluate(e=>getComputedStyle(e).fill),'rgb(211, 229, 222)');
    await pg.locator('.river-ship').click();await pg.locator('.river-popup img').waitFor();
    assert.match(await pg.locator('.river-popup').innerText(),/Historical AIS/);
    await pg.locator('.leaflet-popup-close-button').click();
