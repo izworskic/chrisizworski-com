@@ -19,7 +19,7 @@ const crops={
   {n:'Sungold',k:'sungold',c:2,o:[offer('johnnys',{n:'Sungold',t:'Sungold Tomato',p:5.95,sd:15,h:1,d:[57,57]}),offer('territorial',{n:'Sungold',t:'Sungold F1',p:6.25,sd:10,h:1})]}]},
  pepper:{crop:'pepper',label:'Pepper',varieties:[
   {n:'Jimmy Nardello',k:'jimmy nardello',c:2,o:[offer('baker-creek',{n:'Jimmy Nardello',t:'Jimmy Nardello Pepper',p:3.75,sd:25,e:1,op:1}),offer('johnnys',{n:'Jimmy Nardello',t:'Jimmy Nardello',p:5.25,sd:30,o:1,op:1})]}]}};
-const index=(ageDays)=>({schema:1,generatedAt:new Date(Date.now()-ageDays*864e5).toISOString(),
+const index=(ageDays,now=Date.now())=>({schema:1,generatedAt:new Date(now-ageDays*864e5).toISOString(),
  stores:[['baker-creek','Baker Creek Heirloom Seeds','MO'],['johnnys',"Johnny's Selected Seeds",'ME'],['territorial','Territorial Seed','OR'],['nichols','Nichols Garden Nursery','OR']].map(([id,name,state])=>({id,name,state,site:`https://example.com/${id}`,offers:100,ok:true})),
  crops:[{crop:'tomato',label:'Tomato',varieties:2,offers:5},{crop:'pepper',label:'Pepper',varieties:1,offers:2}],
  names:[['Cherokee Purple','tomato',3],['Sungold','tomato',2],['Jimmy Nardello','pepper',2]]});
@@ -34,9 +34,10 @@ const index=(ageDays)=>({schema:1,generatedAt:new Date(Date.now()-ageDays*864e5)
   browser=await chromium.launch({executablePath:process.env.CHROME_PATH||'/usr/bin/google-chrome',headless:true,args:['--no-sandbox','--disable-dev-shm-usage']});
   fs.mkdirSync(OUT,{recursive:true});
   // Data routes: fixture JSON, optional delay per crop, optional index failure or age.
-  async function open(width,{ageDays=1,failIndex=false,delay={},delayIndex=0,js=true,query=''}={}){
+  async function open(width,{ageDays=1,failIndex=false,delay={},delayIndex=0,js=true,query='',now}={}){
    const ctx=await browser.newContext({viewport:{width,height:900},deviceScaleFactor:1,javaScriptEnabled:js,reducedMotion:'reduce'});
    const page=await ctx.newPage();
+   if(now)await page.clock.setFixedTime(now);
    page.on('pageerror',e=>errors.push(`${width}: ${e.message}`));
    await page.route('**/*',async route=>{
     const url=route.request().url();
@@ -44,7 +45,7 @@ const index=(ageDays)=>({schema:1,generatedAt:new Date(Date.now()-ageDays*864e5)
     if(url===DATA+'index.json'){
      if(delayIndex)await new Promise(r=>setTimeout(r,delayIndex));
      if(failIndex)return route.fulfill({status:500,body:'error'});
-     return route.fulfill({status:200,contentType:'application/json',body:JSON.stringify(index(ageDays))});
+     return route.fulfill({status:200,contentType:'application/json',body:JSON.stringify(index(ageDays,now))});
     }
     const m=url.match(/crops\/([a-z-]+)\.json$/);
     if(url.startsWith(DATA)&&m&&crops[m[1]]){
@@ -215,6 +216,32 @@ const index=(ageDays)=>({schema:1,generatedAt:new Date(Date.now()-ageDays*864e5)
    await page.getByText('This variety is not in the latest price feed.',{exact:false}).waitFor();
    assert.equal(await page.locator('#finder-results .variety').count(),0);
    assert.ok(await page.getByRole('button',{name:'Back to saved seeds'}).isVisible());
+   await ctx.close();
+  }
+
+  // Saved list: destination opt-in, shipping-inclusive answer, and missing store coverage.
+  for(const width of [390,1280]) {
+   const {ctx,page}=await open(width,{query:'?q=Cherokee%20Purple',now:Date.parse('2026-12-04')});
+   await page.locator('[data-save-name="Cherokee Purple"]').click();
+   const shopping=page.locator('#seed-shopping');
+   await shopping.getByText('Compare one retailer',{exact:true}).click();
+   const destination=shopping.getByRole('checkbox',{name:/Shipping to the contiguous U.S./});
+   assert.equal(await destination.isChecked(),false);
+   assert.equal(await shopping.getByText(/Lowest estimate shown/).count(),0);
+   await destination.check();
+   await shopping.getByText('Lowest estimate shown: Baker Creek · $3.50',{exact:true}).waitFor();
+   await shopping.getByText('Baker Creek · $3.50',{exact:true}).click();
+   await shopping.getByText(/Seeds \$3.50 \+ standard shipping \$0.00/).waitFor();
+   await shopping.getByRole('link',{name:'Check Baker Creek shipping policy'}).waitFor();
+   await shopping.getByText("Johnny's · Not ranked",{exact:true}).click();
+   await shopping.getByText(/Cherokee Purple · tomato: no eligible in-stock packet/).waitFor();
+   await page.screenshot({path:`${OUT}/single-retailer-${width}.png`,fullPage:false});
+   const qty=shopping.getByRole('spinbutton',{name:/Number of packs/});
+   await qty.fill('2');await qty.press('Tab');
+   await shopping.getByText('Lowest estimate shown: Baker Creek · $7.00',{exact:true}).waitFor();
+   assert.ok(await overflow(page)<=1);
+   await shopping.getByRole('checkbox',{name:/Mark Cherokee Purple ordered/}).check();
+   assert.equal(await shopping.getByText('Compare one retailer',{exact:true}).isVisible(),false);
    await ctx.close();
   }
 
