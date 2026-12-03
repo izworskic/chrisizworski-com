@@ -2,7 +2,7 @@
 /**
  * Sprint 1 Fall & Winter Field Guide Benchmark (Value Function V_sprint1)
  * Verifies:
- * 1. Rank #1 /michigan-winter-weekends/ (12 stops, 15 verified photos, 4 always-visible season cards, Leaflet map)
+ * 1. Rank #1 /michigan-winter-weekends/ (12 stops, 13 credited photos, one editorial index and optional map)
  * 2. Rank #2 /michigan-white-christmas-escapes/ (10 stops, 13 verified photos, 4 always-visible season cards, NOAA climatology + live tool handoffs)
  * 3. Rank #3 /michigan-first-snow-adventures/ (12 stops, 15 verified photos, 4 always-visible season cards, snowbelt tool handoffs)
  * 4. Rank #4 /great-lakes-winter-freighter-guide/ (12 stops, 15 verified photos, 4 always-visible season cards, maritime tool handoffs)
@@ -23,12 +23,12 @@ const layupReg = read('public/assets/freighter-layup-registry.json');
 
 const checks = [
   {
-    name: 'Rank #1 Michigan Winter Weekend Getaways: 12 static 2-day base towns + 4 visual experience doors + Weekend Blueprint',
+    name: 'Rank #1 Michigan Winter Weekend Getaways: 12 static 2-day base towns + single editorial index + optional map',
     weight: 15,
     pass:
       (wkdHtml.match(/<article class="wf-story"/g) || []).length === 12 &&
-      (wkdHtml.match(/data-door="/g) || []).length === 4 &&
-      (wkdHtml.match(/data-blueprint="/g) || []).length === 4 &&
+      (wkdHtml.match(/data-base="stop-\d+"/g) || []).length === 12 &&
+      wkdHtml.includes('id="ed-map-disclosure"') && !/data-door=|data-blueprint=/.test(wkdHtml) &&
       wkdHtml.includes('"numberOfItems":12') &&
       wkdHtml.includes('"@type":"FAQPage"'),
   },

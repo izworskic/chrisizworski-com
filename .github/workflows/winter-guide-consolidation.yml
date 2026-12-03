@@ -4,7 +4,8 @@ on:
     branches: [main]
     paths:
       - public/michigan-winter-weekends/**
-      - public/assets/michigan-winter-weekends.css
+      - public/assets/michigan-winter-editorial.css
+      - public/assets/michigan-winter-editorial.js
       - public/assets/michigan-winter-weekend-desk.js
       - tests/winter-guide-consolidation.test.js
       - scripts/check-winter-guide-consolidation.cjs
@@ -31,7 +32,7 @@ jobs:
           echo "CHROME_PATH=$(command -v google-chrome || command -v chromium-browser || command -v chromium)" >> "$GITHUB_ENV"
       - name: Serve original and consolidated guide
         run: |
-          git worktree add --detach /tmp/winter-guide-before 8e7d891b5952facfdc8df1f2fe82bbcd495d58c5
+          git worktree add --detach /tmp/winter-guide-before 348fc64639802d76b1b1ff0b44dd78ad9bdd2646
           python3 -m http.server 4173 --directory public >/tmp/winter-guide-after.log 2>&1 &
           python3 -m http.server 4174 --directory /tmp/winter-guide-before/public >/tmp/winter-guide-before.log 2>&1 &
           sleep 2

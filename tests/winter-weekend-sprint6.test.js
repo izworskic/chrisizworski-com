@@ -6,7 +6,8 @@ const path=require('node:path');
 const read=p=>fs.readFileSync(path.join(__dirname,'..',p),'utf8');
 const html=read('public/michigan-winter-weekends/index.html');
 const js=read('public/assets/michigan-winter-weekend-desk.js');
-const css=read('public/assets/michigan-winter-weekends.css');
+const css=read('public/assets/michigan-winter-editorial.css');
+const editorial=read('public/assets/michigan-winter-editorial.js');
 const sitemap=read('public/sitemap-winter.xml');
 const planner=require('../public/assets/michigan-winter-weekend-desk.js');
 const cards=[...html.matchAll(/<article class="wf-story" id="(stop-\d+)"([^>]*)>/g)].map(m=>({
@@ -15,10 +16,10 @@ const cards=[...html.matchAll(/<article class="wf-story" id="(stop-\d+)"([^>]*)>
  windows:(m[2].match(/data-window="([^"]+)"/)?.[1]||'').split(',')
 }));
 const tuesday=Date.parse('2026-11-11T01:30:00Z'); // 8:30 PM Tuesday in Michigan
-test('planner reuses exactly twelve real guide entries and preserves existing four-door experience',()=>{
+test('planner reuses exactly twelve real guide entries and exposes a single editorial index',()=>{
  assert.equal(cards.length,12);
- assert.equal((html.match(/data-door="/g)||[]).length,4);
- assert.equal((html.match(/data-blueprint="/g)||[]).length,4);
+ assert.equal((html.match(/data-base="stop-\d+"/g)||[]).length,12);
+ assert.doesNotMatch(html,/data-door=|data-blueprint=/);
  assert.equal((html.match(/<article class="wf-story"/g)||[]).length,12);
  assert.ok(html.includes('"numberOfItems":12'));
 });
@@ -51,20 +52,18 @@ test('optional origin is editable, private, validated, and never a claimed drive
  assert.ok(!js.includes('fetch('));
 });
 test('crawlable default and input/alert accessibility',()=>{
- for(const id of ['wkd-desk-form','wkd-desk-kind','wkd-desk-region','wkd-desk-when','wkd-desk-origin','wkd-desk-feedback','wkd-desk-results'])assert.ok(html.includes('id="'+id+'"'),id);
- assert.ok(html.includes('form id="wkd-desk-form" class="wkd-desk-form" hidden'));
- assert.ok(html.includes('aria-live="polite"'));
+ for(const id of ['ed-filter','ed-interest','ed-status','ed-interest-plan','wf-stories','ed-map-disclosure'])assert.ok(html.includes('id="'+id+'"'),id);
+ assert.match(html,/id="ed-filter"><label/);
+ assert.match(html,/aria-live="polite"/);
  assert.ok(html.includes('planning ideas, not verified live openings'));
  assert.ok(html.includes('https://mdotjboss.state.mi.us/MiDrive/map'));
  assert.ok(html.includes('https://www.nps.gov/piro/planyourvisit/winter-road-closures.htm'));
  assert.ok(html.includes('href="#stop-2"')&&html.includes('href="#stop-8"')&&html.includes('href="#stop-12"'));
- assert.ok(css.includes('.wkd-desk-form[hidden]')&&css.includes('@media(max-width:620px)'));
- assert.ok(js.includes('doc.getElementById(\'wf-reset\')?.click()'));
- assert.ok(js.includes('View base town (not winter parking)'));
- assert.ok(js.includes('NPS winter roads and parking'));
- assert.ok(!js.includes('1505%20Sand%20Point%20Road'));
- assert.ok(!js.includes('/michigan-snowshoe-conditions/'));
- assert.ok(!js.includes('/winter-hike-snowshoe-lab/'));
+ assert.ok(css.includes('@media(max-width:620px)'));
+ assert.match(editorial,/planner\.shortlist/);
+ assert.match(editorial,/planner\.activityPlan/);
+ assert.doesNotMatch(html,/id="wkd-desk-form"/);
+ assert.ok(!editorial.includes('localStorage')&&!editorial.includes('geolocation'));
 });
 test('preserve canonical, person attribution, original URL and winter sitemap stamp',()=>{
  assert.ok(html.includes('rel="canonical" href="https://chrisizworski.com/michigan-winter-weekends/"'));
@@ -73,7 +72,7 @@ test('preserve canonical, person attribution, original URL and winter sitemap st
  assert.ok(stamp && stamp >= '2026-11-10');
  assert.ok(sitemap.includes('<loc>https://chrisizworski.com/michigan-winter-weekends/</loc><lastmod>'+stamp+'</lastmod>'));
  assert.equal((sitemap.match(/https:\/\/chrisizworski.com\/michigan-winter-weekends\//g)||[]).length,1);
- assert.ok(html.includes('/assets/michigan-winter-weekend-desk.js?v=20261130a'));
+ assert.ok(html.includes('/assets/michigan-winter-weekend-desk.js?v=20261202b'));
 });
 
 test('primary planner offers ice and dark skies with activity-specific plans and existing card handoffs',()=>{
@@ -89,5 +88,5 @@ test('primary planner offers ice and dark skies with activity-specific plans and
  assert.match(html,/no designated uphill trail/);
  assert.doesNotMatch(html,/climb the signed uphill route/);
  assert.match(js,/el\.querySelectorAll\('a\.wf-tool'\)/);
- assert.match(html,/Upper Peninsula \(6 bases\)/);assert.match(html,/Southern Michigan &amp; Detroit \(1 base\)/);
+ assert.equal(cards.filter(c=>c.region==='up').length,6);assert.equal(cards.filter(c=>c.region==='south').length,1);
 });

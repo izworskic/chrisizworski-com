@@ -4,7 +4,7 @@
   'use strict';
   const api = factory();
   if (typeof module === 'object' && module.exports) module.exports = api;
-  if (typeof document !== 'undefined') api.mount(document);
+  if (typeof document !== 'undefined') { root.MichiganWinterPlanner = api; api.mount(document); }
 })(typeof globalThis === 'object' ? globalThis : this, function () {
   'use strict';
   const MODES = Object.freeze({
