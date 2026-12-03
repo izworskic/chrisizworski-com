@@ -66,7 +66,7 @@ function pageShell({title,description,url,h1,subtitle,content,slug=null}){
  '<meta property="og:url" content="'+url+'"><meta name="twitter:card" content="summary">',
  '<meta name="twitter:title" content="'+esc(title)+'"><meta name="twitter:description" content="'+esc(description)+'">',
  (!slug?'<link rel="stylesheet" href="/assets/vendor/leaflet-1.9.4.css">':''),
- '<link rel="stylesheet" href="/assets/michigan-ski.css'+(!slug?'?v=20261203-map-first':'')+'">',
+ '<link rel="stylesheet" href="/assets/michigan-ski.css'+(!slug?'?v=20261203-map-first-stable':'')+'">',
  dataTag(json),'</head><body data-ski-page'+p+'>',
  '<a class="skip" href="#ski-main">Skip to ski decision</a>',
  '<header class="mast"><a href="/"><strong>Chris Izworski</strong></a><nav><a href="/michigan-ski-hills/">Michigan Ski Hills</a><a href="/michigan-snow-totals/">Snow Totals</a><a href="/utah-ski-access/">Utah Ski Access</a><a href="/tools/">All Tools</a></nav></header>',
@@ -178,7 +178,7 @@ function index(){
  '<div class="ski-carousel-heading"><p id="ski-carousel-status" class="small" role="status" aria-live="polite" aria-atomic="true">Resorts will appear here when data loads.</p><div class="ski-carousel-arrows"><button id="ski-carousel-prev" type="button" aria-label="Previous ski resort" aria-controls="ski-resort-carousel" disabled>Previous</button><button id="ski-carousel-next" type="button" aria-label="Next ski resort" aria-controls="ski-resort-carousel" disabled>Next</button></div></div>'+
  '<div id="ski-resort-carousel" class="ski-resort-carousel" role="region" aria-label="Michigan ski resort carousel, scroll horizontally or use previous and next" tabindex="0"><p class="small">Loading resort locations and reports…</p></div>'+
  '<p class="small">Zoom in to separate nearby hills, or select a resort card. Map pins use approximate resort coordinates, not parking entrances. If CARTO is unavailable, the fallback outline offsets overlapping pins slightly. Outline: <a href="https://github.com/PublicaMundi/MappingAPI/blob/master/data/geojson/us-states.json" target="_blank" rel="noopener noreferrer">public US state GeoJSON</a>. If the outline fails, the carousel still works.</p></section>',
- '<noscript><p>Interactive resort map unavailable without JavaScript. <a href="#ski-operating-reports">See operator links and resort guides</a>.</p></noscript>',
+ '<noscript><p data-ski-map-noscript>Interactive resort map unavailable without JavaScript. <a href="#ski-operating-reports">See operator links and resort guides</a>.</p></noscript>',
  '<section class="panel ski-operations" id="ski-operating-reports" aria-labelledby="ski-operating-reports-title">'+
  '<h2 id="ski-operating-reports-title">Official lift reports and resort filters</h2>'+
  '<div class="ski-status-controls js-only"><button id="ski-open-filter" type="button" aria-controls="ski-operating-list resort-list" aria-pressed="false" class="ski-filter-chip">Open now</button><button id="ski-plan-filter" type="button" aria-controls="ski-operating-list resort-list" aria-pressed="false" class="ski-filter-chip">Opening plans</button><label class="ski-area-label" for="region">Area <select id="region"><option value="all">All Michigan</option><option value="southern-lower">Southern Lower</option><option value="northern-lower">Northern Lower</option><option value="central-up">Central Upper</option><option value="western-up">Western Upper</option></select></label></div>'+
