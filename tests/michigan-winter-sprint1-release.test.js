@@ -9,7 +9,9 @@ test('Rank #1 Flagship Michigan Winter Weekend Getaways (/michigan-winter-weeken
   const css = read('public/assets/michigan-winter-weekends.css');
   const js = read('public/assets/michigan-winter-weekends.js');
 
-  assert.match(html, /<h1>/);
+  assert.match(html, /<h1\b[^>]*>\s*Michigan winter trips\.\s*<\/h1>/);
+  assert.match(html, /aria-labelledby="winter-trip-heading"/);
+  assert.match(html, /<h1\s+id="winter-trip-heading"/);
   assert.match(html, /rel="canonical" href="https:\/\/chrisizworski\.com\/michigan-winter-weekends\/"/);
   assert.match(html, /numberOfItems":12/);
   assert.match(html, /https:\/\/chrisizworski\.com\/#person/);
