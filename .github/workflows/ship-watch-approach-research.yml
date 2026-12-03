@@ -1,0 +1,38 @@
+name: Ship watch approach research evidence
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'lib/ship-watch-approach-research.cjs'
+      - 'scripts/audit-ship-watch-approaches.cjs'
+      - 'scripts/acquire-ship-watch-route-evidence.cjs'
+      - 'tests/ship-watch-approach-research.test.js'
+      - '.github/workflows/ship-watch-approach-research.yml'
+permissions:
+  contents: read
+jobs:
+  offline:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Validate existing engines and archive replay
+        run: |
+          node --test tests/ship-watch-approach-research.test.js tests/great-lakes-passage-replay.test.js tests/mackinac-ship-window.test.js
+          mkdir -p artifacts/ship-watch
+          node scripts/audit-ship-watch-approaches.cjs | tee artifacts/ship-watch/observations.json
+      - name: Bounded USACE route source inventory
+        run: node scripts/acquire-ship-watch-route-evidence.cjs artifacts/ship-watch/usace
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ship-watch-approach-research
+          path: artifacts/ship-watch/
+          retention-days: 7
+          if-no-files-found: warn
