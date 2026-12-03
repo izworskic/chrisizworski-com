@@ -18,6 +18,14 @@ assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+
 assert.ok(await p.locator('.ed-cta').evaluate(el=>el.getBoundingClientRect().bottom<850));
 await p.locator('.ed-cover .wf-photo[data-media-status="fallback"]').waitFor();await p.screenshot({path:out+'/after-'+width+'.png'});
 assert.equal(await p.locator('#ed-interest').count(),1);assert.equal(await p.locator('#wkd-desk-form,.wkd-doors,.wkd-blueprint,.wkd-ledger').count(),0);
+// One URL denotes one destination: an unfragmented entry always restores the default.
+await p.locator('#stop-1').waitFor({state:'visible'});assert.equal(new URL(p.url()).hash,'');
+await p.locator('.ed-base-list a[href="#stop-2"]').click();await p.locator('#stop-2').waitFor({state:'visible'});assert.equal(new URL(p.url()).hash,'#stop-2');
+await p.goBack();assert.equal(p.url(),url);await p.locator('#stop-1').waitFor({state:'visible'});assert.ok(!(await p.locator('#stop-2').isVisible()));
+assert.equal(await p.locator('.ed-base-list a[aria-current="true"]').getAttribute('href'),'#stop-1');
+await p.goForward();await p.locator('#stop-2').waitFor({state:'visible'});assert.equal(new URL(p.url()).hash,'#stop-2');
+await p.goBack();await p.locator('#stop-1').waitFor({state:'visible'});assert.equal(p.url(),url);
+await p.reload({waitUntil:'domcontentloaded'});await p.locator('#stop-1').waitFor({state:'visible'});
 await p.locator('.ed-cta').click();
 await p.locator('#ed-interest').selectOption('ice');assert.equal(await p.locator('.ed-base-list li:visible').count(),3);assert.ok(await p.locator('#ed-interest-plan').isVisible());
 await p.locator('.ed-base-list a[href="#stop-2"]').click();assert.ok(await p.locator('#stop-2').isVisible());assert.equal(new URL(p.url()).hash,'#stop-2');
