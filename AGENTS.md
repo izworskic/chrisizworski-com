@@ -1,3 +1,23 @@
+## Start here: which system leads this task (2026-12-03)
+
+This repository has many folders and documents that call themselves an OS. A task has **one lead**. Find the row that matches the job and follow that lead's process step by step. Every other system in this file is a guardrail for that job: respect its hard gates, but do not run its process or load its full docs. The inventory of every system is [`docs/OS_REGISTRY.md`](docs/OS_REGISTRY.md); detailed routing is Part B section 2 of [`docs/PRODUCT_ENGINEERING_OS.md`](docs/PRODUCT_ENGINEERING_OS.md). This table summarizes those rules and changes no gate.
+
+| The job | Lead (follow its process) | Guardrails only | Do not load |
+| --- | --- | --- | --- |
+| Production is broken | `incident-rollback` skill | AGENTS.md release rules | Any design or growth process |
+| Choosing what to work on for traffic or revenue | Growth OS: Part A of `docs/PRODUCT_ENGINEERING_OS.md` and `docs/GROWTH_QUEUE.md` | Part B gates, private figures rule | Experience OS research, Foundry |
+| Choosing which new tool to build | `opportunity-scout` skill, with `search-demand` for evidence | Growth OS EXPAND rules | Any build process |
+| Building a new tool, or reworking an existing tool's main journey | `experience-investment` skill | Experience OS v1.2.1 QA scorecard and distinctiveness gate; Foundry `prove` for before/after on an existing tool; Playwright | Field Guide, Journey Atlas, Visual V1 unless the job clearly fits |
+| Substantial improvement to an existing tool that keeps its overall design (new section or mode, changed answer, new source) | Experience Foundry `improve`, `assess`, `prove` | Experience OS v1.2.1 scorecard, Playwright | A second full concept study |
+| Forecast, model, GIS, simulation, data reconciliation, or an answer that is numerically wrong | Python Intelligence OS (`design-systems/python-intelligence-os-v1/`) plus the one matching specialist skill | `data-contract-validation`; Foundry `prove` if the visitor-facing answer changes | Experience OS research unless the interface also changes substantially |
+| Small change: a fix, copy, metadata, one control; no new route, engine, model or source; primary answer unchanged | Part B Proportionality, "Small" | Targeted tests, phone and desktop render, `verify:all` | Experience OS brief, Foundry run, Experience Investment |
+| Measuring results | MEASURE mode and *Private growth data for agents* below | Never commit figures | Build processes |
+| Field Guide V1, Journey Atlas V1, Visual V1, Penpot, REA, Stitch, Agent Browser | Only when the owner names them or the job clearly fits their stated use | Everything above | By default |
+
+When a task has two parts, each part gets its own lead: a new tool with a forecast engine uses Python Intelligence OS for the engine and Experience Investment for the visitor design. When unsure whether a change is small or substantial, start small and escalate the moment it crosses a substantial line.
+
+**Every task, no matter which row:** `change-intake` before a PR, `npm run verify:all`, the creator-identity/name checkpoint, Auto ads, the private figures rule, and no auto-merge. These never scale down.
+
 ## Product Engineering OS: task routing and 46-skill index (2026-11-25)
 
 Start every task by routing it through [`docs/PRODUCT_ENGINEERING_OS.md`](docs/PRODUCT_ENGINEERING_OS.md): record one intake sentence (`change-intake` before opening a PR), select the narrowest task mode (`FIX`, `REVIEW`, `PROPOSE`, `IMPLEMENT`, `MEASURE`, `SKILL GOVERNANCE`, `RELEASE`) and single lead skill from the 46-skill catalog, apply the permanent creator-identity/name-SERP checkpoint, and preserve all existing `AGENTS.md`, Experience OS, Python Intelligence OS, Experience Foundry and owning-repo hard gates. Do not auto-merge.
