@@ -29,8 +29,8 @@ club text does not drive the DNR closure layer, scoring or route selection.
   lower and dispersed, and the club/parking links did not present three
   distinct answers together before the map. **Acceptance:** on mobile 390 px
   and desktop 1440 px, the field-check heading is in the first viewport,
-  above the map, without horizontal overflow; keyboard activation reaches
-  existing staging. Render verified, stale, unavailable, and separate DNR
+  above the map, without horizontal overflow; the compact five-row brief provides direct
+  keyboard shortcuts to the map and the existing staging panel. Render verified, stale, unavailable, and separate DNR
   closure fixtures against existing assets. Keep matched DNR closure counts
   and a separately sourced whole-season notice semantically distinct.
 - Preserve the existing canonical, title/H1, Person attribution, navigation,
@@ -57,13 +57,13 @@ club text does not drive the DNR closure layer, scoring or route selection.
 
 - Same CSS/Chromium local render, JavaScript and third-party requests disabled:
   the prior local-club heading was 8,365 px down at 390 × 844 and 5,379 px down
-  at 1440 × 900. The new field-check heading starts at 563 and 460 px,
+  at 1440 × 900. The new field-check heading starts at 564 and 457 px,
   respectively. This is an entry-point comparison, not an engagement result
   or a measurement of the former map itself.
 - Real Chromium with fixtures: both viewport replays passed verified, expired
   and unavailable evidence, independently evidenced DNR closure, keyboard
-  staging, fixed-value analytics and unchanged API request count. Full
-  affected snowmobile regression: 53 tests passed. Generated regional HTML
+  map and staging, fixed-value analytics and unchanged API request count. Full
+  affected snowmobile and winter readiness regression: 60 tests passed. Generated regional HTML
   changed only the Keweenaw page.
 - Fresh inspect of the public operator page matched the checked source shape:
   the Nov 25 conditions note provided no explicit numbered grooming; its

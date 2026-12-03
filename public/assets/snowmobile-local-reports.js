@@ -26,7 +26,7 @@
       '<a href="'+esc(r.url)+'" target="_blank" rel="noopener" data-club-wire="'+esc(r.name)+'">Read the club report</a></article>';
  }).join('');
  const fieldCheck=document.getElementById('keweenawFieldCheck');
- const actions=new Set(['club_report','dnr_map','staging']);
+ const actions=new Set(['club_report','dnr_map','staging','map']);
  fieldCheck?.addEventListener('click',event=>{
   const action=event.target?.closest?.('[data-keweenaw-action]')?.getAttribute('data-keweenaw-action');
   if(actions.has(action))track('snowmobile_keweenaw_field_check',{action});

@@ -182,16 +182,22 @@ const fixture={region:'eastern-up',checkedAt:'2026-11-13T21:00:00Z',reports,tota
    const geometry=await field.evaluate(()=>{
     const h=document.getElementById('keweenaw-field-title').getBoundingClientRect();
     const m=document.getElementById('map').getBoundingClientRect();
-    return {heading:h.top,map:m.top,viewport:innerHeight,width:innerWidth,scroll:document.documentElement.scrollWidth};
+    const brief=document.getElementById('keweenawFieldCheck').getBoundingClientRect();
+    return {heading:h.top,map:m.top,height:brief.height,viewport:innerHeight,width:innerWidth,scroll:document.documentElement.scrollWidth};
    });
    assert.ok(geometry.heading<geometry.viewport&&geometry.heading<geometry.map,name+' field check must precede map on first screen');
+   assert.ok(geometry.height<=440&&geometry.map<=geometry.viewport+395,name+' compact check must keep the next map easily reachable: '+JSON.stringify(geometry));
    assert.ok(geometry.scroll<=geometry.width+3,name+' field check must not add horizontal overflow');
    assert.deepEqual([fieldClubCalls,fieldRegionCalls],[1,1],'field check adds no source request');
+   const mapLink=field.getByRole('link',{name:'Jump to trail map'});
+   assert.ok((await mapLink.boundingBox()).y<geometry.viewport,name+' map shortcut must be on the first screen');
+   await mapLink.focus();await mapLink.press('Enter');
+   assert.ok(field.url().endsWith('#map'));
    const staging=field.locator('[data-keweenaw-action="staging"]');
    await staging.focus();await staging.press('Enter');
    assert.ok(field.url().endsWith('#parkingPlanner'));
    const actions=await field.evaluate(()=>window.dataLayer.filter(x=>x[1]==='snowmobile_keweenaw_field_check').map(x=>x[2]));
-   assert.deepEqual(actions,[{action:'staging'}],'only fixed action value is reported');
+   assert.deepEqual(actions,[{action:'map'},{action:'staging'}],'only fixed action value is reported');
    mode='stale';await field.reload({waitUntil:'domcontentloaded'});
    await field.waitForFunction(()=>document.querySelector('#localClubStatus').textContent.includes('expired'));
    assert.doesNotMatch(await field.locator('#keweenawGrooming').innerText(),/groomed that day/);

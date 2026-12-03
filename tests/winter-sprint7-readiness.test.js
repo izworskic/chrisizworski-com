@@ -41,11 +41,12 @@ test('all seven indexed riding regions retain evidence hierarchy and no unverifi
   assert.ok(h.includes('not a guarantee of opening or grooming'),key);
   assert.ok(h.includes('/michigan-winter-weekends/#weekend-desk'),key);
   assert.ok(h.includes('data-source-name=')&&h.includes('id="routePlanner"'),key);
-  assert.match(h,/"dateModified":"2026-11-24"/);
-  assert.ok(winterMap.includes('https://chrisizworski.com/snowmobile/regions/'+key+'.html'));
+  const expected=key==='keweenaw-copper-country'?'2026-12-03':'2026-11-24';
+  assert.ok(h.includes('"dateModified":"'+expected+'"'),key);
+  assert.ok(winterMap.includes('https://chrisizworski.com/snowmobile/regions/'+key+'.html</loc><lastmod>'+expected+'</lastmod>'),key);
  }
  assert.ok(snowGen.includes('s7-region-check'));
- assert.ok(snowGen.includes('dateModified: \'2026-11-24\''));
+ assert.ok(snowGen.includes("dateModified: isKeweenaw?'2026-12-03':'2026-11-24'"));
  assert.ok(snowCss.includes('.s7-readiness-steps'));
  assert.ok(snowCss.includes('@media(max-width:750px)'));
 });
@@ -108,7 +109,15 @@ test('preserve original canonical pages and truthful release dates',()=>{
 test('all seven regional pages open with a single usable trail map before the long route controls and evidence panels',()=>{
  for(const key of regionIds){
   const h=read('public/snowmobile/regions/'+key+'.html');
-  assert.match(h,/<p class="lede">[\s\S]*?<\/p>\s*<section class="grid">\s*<div class="panel route-planner" id="routePlanner">/);
+  if(key==='keweenaw-copper-country'){
+   const preMap=h.match(/<p class="lede">[^<]*<\/p>\s*<section class="panel" id="keweenawFieldCheck"[^>]*>([\s\S]*?)<\/section>\s*<section class="grid">\s*<div class="panel route-planner" id="routePlanner">/);
+   assert.ok(preMap,'Only the compact Keweenaw check precedes the map');
+   assert.equal((preMap[1].match(/<p(?:\s|>)/g)||[]).length,5,'Brief is bounded to five short rows');
+   assert.match(preMap[1],/href="#map"[^>]*>Jump to trail map<\/a>/);
+   assert.doesNotMatch(preMap[1],/<section\b|id="localClubDesk"|id="parkingPlanner"/,'Long evidence and staging remain after the map');
+  }else{
+   assert.match(h,/<p class="lede">[\s\S]*?<\/p>\s*<section class="grid">\s*<div class="panel route-planner" id="routePlanner">/);
+  }
   const map=h.indexOf('id="map"');
   assert.equal((h.match(/id="map"/g)||[]).length,1,key);
   assert.ok(h.indexOf('id="mapMoveToggle"')<map&&h.indexOf('id="toggleSnowDepth"')<map,key);
@@ -117,6 +126,7 @@ test('all seven regional pages open with a single usable trail map before the lo
    assert.equal((h.match(new RegExp('id="'+id+'"','g'))||[]).length,1,key+': '+id);
   }
   assert.ok(h.includes('draws the one you choose on the map above'));
-  assert.ok(winterMap.includes('/snowmobile/regions/'+key+'.html</loc><lastmod>2026-11-24</lastmod>'));
+  const expected=key==='keweenaw-copper-country'?'2026-12-03':'2026-11-24';
+  assert.ok(winterMap.includes('/snowmobile/regions/'+key+'.html</loc><lastmod>'+expected+'</lastmod>'),key);
  }
 });
