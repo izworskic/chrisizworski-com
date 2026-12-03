@@ -11,16 +11,17 @@ function before(s,left,right){
 test('Ski Hills puts the status answer and map before extended operator and trip planning',()=>{
  for(const s of [source,raw]){
   before(s,'id="ski-open-count"','id="ski-point-map"');
-  before(s,'id="ski-point-map"','id="ski-map-reset"');
+  before(s,'id="ski-map-reset"','id="ski-point-map"');
   before(s,'id="ski-point-map"','id="ski-operating-reports"');
   before(s,'id="ski-operating-reports"',s===source?' operatorPilot()+':'id="ski-operator-pilot-title"');
   assert.match(s,/<noscript><p>Interactive resort map unavailable without JavaScript.*?#ski-operating-reports/);
-  for(const id of ['ski-open-count','ski-point-map','ski-operating-reports','ski-map-title','ski-resort-carousel']){
+  for(const id of ['ski-open-count','ski-point-map','ski-operating-reports','ski-map-title','ski-resort-carousel','region']){
    assert.equal(s.split('id="'+id+'"').length,2,id);
   }
  }
  before(source,'id="ski-operating-reports"','id="ski-decision"');
  before(source,'id="ski-point-map"','id="ski-adults"');
  assert.match(raw,/<link rel="canonical" href="https:\/\/chrisizworski\.com\/michigan-ski-hills\/">/);
+ assert.match(raw,/href="\/lake-effect-snow\/"/);
  assert.match(raw,/<script defer src="\/assets\/michigan-ski-map\.js\?/);
 });
