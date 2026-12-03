@@ -42,7 +42,8 @@ async function create(b, width, opts={}) {
    const {pg,evidence}=await create(b,width,{realTiles:!!process.env.SAGINAW_REAL_CARTO});
    await pg.getByRole('button',{name:/Algoma Intrepid/}).waitFor();
    await pg.waitForFunction(()=>document.querySelectorAll('.river-pin').length===3);
-   if(!process.env.SAGINAW_REAL_CARTO)await pg.getByText('CARTO · local USGS riverbanks',{exact:true}).waitFor();
+   await pg.getByText('CARTO · local USGS riverbanks',{exact:true}).waitFor({timeout:16000});
+   if(process.env.SAGINAW_REAL_CARTO)await pg.waitForFunction(()=>[...document.querySelectorAll('#river-map .leaflet-tile-loaded')].some(i=>i.naturalWidth>32));
    assert.equal(evidence.live,0);assert.equal(evidence.cams,0);assert.equal(evidence.photos,0);
    assert.equal(await pg.locator('.river-ship').count(),0);
    assert.equal(await pg.locator('body').evaluate(el=>el.scrollWidth),width);
@@ -65,6 +66,7 @@ async function create(b, width, opts={}) {
    assert.equal(await pg.locator('#spot-name').innerText(),'Smith Park');
    await pg.getByRole('button',{name:/Smith Park/}).click();assert.equal(await pg.locator('#spot-name').innerText(),'Smith Park');
    await pg.getByRole('button',{name:/Algoma Compass/}).click();assert.match(await pg.locator('#ship-stats').innerText(),/679 ft reported/);
+   if(process.env.SAGINAW_REAL_CARTO)await pg.getByText('CARTO · local USGS riverbanks',{exact:true}).waitFor({timeout:16000});
    if(process.env.SAGINAW_SCREEN_DIR&&(width===390||width===1280))await pg.screenshot({path:process.env.SAGINAW_SCREEN_DIR+'/selected-'+width+'.png',fullPage:true});
    await pg.getByRole('button',{name:'Return to today'}).click();
    assert.equal(await pg.locator('.river-ship').count(),0);assert.match(await pg.locator('#map-chip').innerText(),/no live vessel overlay/);

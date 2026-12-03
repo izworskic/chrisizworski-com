@@ -18,7 +18,7 @@
     '367121040':'Reported only downriver',
     '316036229':'Passed downtown · downriver'
   };
-  const bounds = {downtown:[[43.578,-83.91],[43.613,-83.874]],river:[[43.574,-83.915],[43.648,-83.834]]};
+  const bounds = {downtown:[[43.587,-83.907],[43.605,-83.886]],river:[[43.574,-83.915],[43.648,-83.834]]};
   let map, mapScene, ship, route, basemap='pending', geometry='pending', archive=[], chosen=null, fix=0, spot='wenonah', extent='downtown';
   const pins = new Map(), control = by('track-fix'), announce = by('screen-state');
   const emit = message => { announce.textContent=message; };
@@ -51,14 +51,17 @@
     fetch('/api/carto-basemap-config',{signal:ac.signal,credentials:'same-origin'}).then(r=>{if(!r.ok)throw Error('missing config');return r.json()}).then(d=>{
       if(typeof d.key!=='string'||!d.key.trim())throw Error('missing config');
       const layer=L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png?key='+encodeURIComponent(d.key.trim()),{subdomains:'abcd',maxNativeZoom:19,maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>',keepBuffer:1});
-      let ok=false;const timer=setTimeout(()=>{if(!ok){map.removeLayer(layer);basemap='failed';mapStatus();}},5500);
-      layer.on('tileload',()=>{ok=true;clearTimeout(timer);basemap='ready';mapStatus();});
-      layer.addTo(map);
+      let failed=false, timer;
+      function pending(){clearTimeout(timer);failed=false;basemap='pending';mapStatus();timer=setTimeout(()=>{basemap='failed';mapStatus();},5500);}
+      layer.on('loading',pending);
+      layer.on('tileerror',()=>{failed=true;basemap='failed';mapStatus();});
+      layer.on('load',()=>{clearTimeout(timer);const current=[...by('river-map').querySelectorAll('.leaflet-tile-current')];const batch=current.length?current:[...by('river-map').querySelectorAll('.leaflet-tile')];basemap=!failed&&batch.length&&batch.every(img=>img.complete&&img.naturalWidth>0)?'ready':'failed';mapStatus();});
+      pending();layer.addTo(map);
     }).catch(()=>{basemap='failed';mapStatus();}).finally(()=>clearTimeout(deadline));
   }
   function addWater(d){
     if(!map)return;
-    for(const area of (d.waterAreas||[]))if(Array.isArray(area)&&area.length&&area.every(r=>Array.isArray(r)&&r.length>2&&r.every(validPoint)))L.polygon(area,{pane:'river',color:'#3d7c92',weight:1,fillColor:'#8ec7d8',fillOpacity:.23,interactive:false}).addTo(mapScene);
+    for(const area of (d.waterAreas||[]))if(Array.isArray(area)&&area.length&&area.every(r=>Array.isArray(r)&&r.length>2&&r.every(validPoint)))L.polygon(area,{pane:'river',color:'#487f93',weight:1.5,fillColor:'#a3d0de',fillOpacity:.68,interactive:false}).addTo(mapScene);
     if(Array.isArray(d.channel)&&d.channel.length>1&&d.channel.every(validPoint))L.polyline(d.channel,{pane:'river',color:'#286f8d',weight:1,dashArray:'3 7',interactive:false}).addTo(mapScene);
     // Commercial terminals are geographic context, not visitor destinations.
     for(const dock of (d.docks||[])){
@@ -70,7 +73,7 @@
       if(!placesSafe(item))continue;
       const icon=L.divIcon({className:'river-pin',html:String(item.number),iconSize:[30,30],iconAnchor:[15,15]});
       const p=L.marker(item.point,{icon,keyboard:true,title:spots[item.id][0],alt:spots[item.id][0]}).on('click',()=>chooseSpot(item.id,false,true));
-      p.bindTooltip(spots[item.id][0],{direction:'top'}).addTo(mapScene);pins.set(item.id,p);
+      p.bindTooltip(spots[item.id][0],{direction:'top',className:'river-spot-label'}).addTo(mapScene);pins.set(item.id,p);
     }
     chooseSpot(spot,false);
   }
@@ -78,7 +81,7 @@
   function makeMap(){
     if(!window.L){setText('map-source','Map unavailable · shore list and archive still usable');return;}
     try{
-      by('river-map').replaceChildren();map=L.map('river-map',{scrollWheelZoom:false,dragging:true,touchZoom:true,keyboard:true,zoomControl:true,maxZoom:16,minZoom:11,maxBounds:[[43.51,-83.98],[43.71,-83.76]],maxBoundsViscosity:1,attributionControl:true,zoomAnimation:false});
+      by('river-map').replaceChildren();map=L.map('river-map',{scrollWheelZoom:false,dragging:true,touchZoom:true,keyboard:true,zoomControl:true,maxZoom:16,minZoom:11,zoomSnap:.25,maxBounds:[[43.51,-83.98],[43.71,-83.76]],maxBoundsViscosity:1,attributionControl:true,zoomAnimation:false,fadeAnimation:false});
       map.createPane('river');map.getPane('river').style.zIndex='390';mapScene=L.layerGroup().addTo(map);setExtent('downtown');
       L.control.scale({imperial:true,metric:false,maxWidth:110}).addTo(map);
       attachCarto();

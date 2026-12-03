@@ -6,3 +6,5 @@
 .river-popup{display:grid;gap:4px;color:var(--ink)}.river-popup span,.river-popup a{font-size:.73rem}.river-popup img{display:block;width:190px;height:100px;object-fit:contain;background:#e6edef;border-radius:3px}
 
 .crossing-evidence{border-left:3px solid #985022;padding:5px 8px;margin:9px 0;font-variant-numeric:tabular-nums;font-size:.78rem!important}.dock-key{color:#78451f;font-weight:700}.ship-detail #ship-result{margin:4px 0 9px}.spot-buttons{border-top:0}.map-stack .timeline{background:#f9fbfa}.timeline #ship-choices button[aria-pressed=true]{background:#104f67;color:white}.timeline #ship-choices small{font-size:.73rem}.river-pin{line-height:25px}@media(max-width:390px){.timeline #ship-choices button{font-size:.76rem;padding:6px}.timeline #ship-choices small{font-size:.68rem}}
+
+.river-spot-label{color:#123a4e;font-weight:700;font-size:12px;background:white;border-color:#789fa5}.map-foot{min-height:34px}.river-ship{z-index:1000}
