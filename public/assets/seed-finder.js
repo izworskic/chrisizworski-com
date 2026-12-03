@@ -22,6 +22,34 @@
   var noscript = document.getElementById('finder-fallback');
   if (noscript) noscript.hidden = true;
 
+  // Send fixed interaction labels to the site's existing analytics. Never send
+  // a search, variety, listing URL or a frost/planting link's query parameters.
+  var journeySource = 'other';
+  var journeySources = {
+    '/when-to-plant-tomatoes-michigan/': 'tomato-timing',
+    '/michigan-frost-dates/': 'frost-dates',
+    '/heirloom-tomatoes-michigan/': 'heirloom-guide'
+  };
+  var journeyReferrer = '';
+  try {
+    var referrer = new URL(document.referrer);
+    if (referrer.origin === location.origin && Object.prototype.hasOwnProperty.call(journeySources, referrer.pathname)) {
+      journeySource = journeySources[referrer.pathname];
+      journeyReferrer = location.origin + referrer.pathname;
+    }
+  } catch (_) { /* Referrer absent or unavailable. */ }
+  function measureJourney(action) {
+    if (typeof window.gtag !== 'function') return;
+    try {
+      window.gtag('event', action, {
+        journey_source: journeySource,
+        page_location: location.origin + '/seed-finder/',
+        page_referrer: journeyReferrer,
+        transport_type: 'beacon'
+      });
+    } catch (_) { /* Shopping must work when analytics is unavailable. */ }
+  }
+
   function esc(s) {
     return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
       return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
@@ -77,7 +105,7 @@
       return '<li>' + esc(z[0]) + ': ' + money(z[1]) + (z[2] ? ' (' + cents(z[1] / z[2]) + ' per seed)' : '') + (z[3] === 0 ? ', sold out' : '') + '</li>';
     }).join('') + '</ul></details>' : '';
     return '<tr' + (o.a === 0 ? ' class="sold"' : '') + '>' +
-      '<th scope="row"><a href="' + esc(o.u) + '" rel="noopener" target="_blank">' + esc(store.name) + '</a>' + (o.b ? '<span class="brand">' + esc(o.b) + ' packet</span>' : '') + '<span class="listing">' + esc(o.t) + '</span></th>' +
+      '<th scope="row"><a href="' + esc(o.u) + '" rel="noopener" target="_blank" data-seed-retailer>' + esc(store.name) + '</a>' + (o.b ? '<span class="brand">' + esc(o.b) + ' packet</span>' : '') + '<span class="listing">' + esc(o.t) + '</span></th>' +
       '<td class="num">' + money(o.p) + '</td>' +
       '<td class="num">' + (o.sd ? Number(o.sd).toLocaleString('en-US') : '<span class="na">not stated</span>') + '</td>' +
       '<td class="num per">' + (o.ps != null ? cents(o.ps) : '<span class="na">n/a</span>') + (o.bp != null ? '<span class="bulk">' + cents(o.bp) + ' in bulk</span>' : '') + '</td>' +
@@ -238,7 +266,11 @@
       return;
     }
     var b = e.target.closest('[data-save-crop][data-save-name]');
-    if (!b || !shopping.add(b.getAttribute('data-save-crop'), b.getAttribute('data-save-name'))) return;
+    if (!b) return;
+    var crop = b.getAttribute('data-save-crop'), name = b.getAttribute('data-save-name');
+    var alreadySaved = shopping.has(crop, name);
+    if (!shopping.add(crop, name)) return;
+    if (!alreadySaved) measureJourney('seed_finder_variety_saved');
     b.textContent = 'Saved to list';
     shoppingPanel.querySelector('summary').focus();
   });
@@ -260,6 +292,15 @@
     restoreQuery();
     if (shopping && !new URLSearchParams(location.search).has('crop')) shoppingPanel.open = true;
   });
+  // Listen after bubbling so cancelled clicks never count. The native link
+  // still works without analytics, including activation with the keyboard.
+  window.addEventListener('click', function (e) {
+    if (e.defaultPrevented || !e.isTrusted || e.button !== 0) return;
+    var origin = e.target;
+    var listing = origin && typeof origin.closest === 'function' && origin.closest('a[data-seed-retailer]');
+    if (listing && app.contains(listing)) measureJourney('seed_finder_retailer_open');
+  });
+
   app.addEventListener('click', function (e) {
     var a = e.target.closest('[data-q]');
     if (!a) return;
