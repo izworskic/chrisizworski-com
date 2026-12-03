@@ -6,6 +6,8 @@ on:
       - 'lib/ship-watch-approach-research.cjs'
       - 'scripts/audit-ship-watch-approaches.cjs'
       - 'scripts/acquire-ship-watch-route-evidence.cjs'
+      - 'scripts/build-ship-watch-route-candidates.cjs'
+      - 'tests/ship-watch-route-candidates.test.js'
       - 'tests/ship-watch-approach-research.test.js'
       - '.github/workflows/ship-watch-approach-research.yml'
 permissions:
@@ -24,11 +26,13 @@ jobs:
           node-version: '22'
       - name: Validate existing engines and archive replay
         run: |
-          node --test tests/ship-watch-approach-research.test.js tests/great-lakes-passage-replay.test.js tests/mackinac-ship-window.test.js
+          node --test tests/ship-watch-approach-research.test.js tests/ship-watch-route-candidates.test.js tests/great-lakes-passage-replay.test.js tests/mackinac-ship-window.test.js
           mkdir -p artifacts/ship-watch
           node scripts/audit-ship-watch-approaches.cjs | tee artifacts/ship-watch/observations.json
       - name: Bounded USACE route source inventory
         run: node scripts/acquire-ship-watch-route-evidence.cjs artifacts/ship-watch/usace
+      - name: Assemble pinned source route hypotheses and compare actual fixes
+        run: node scripts/build-ship-watch-route-candidates.cjs artifacts/ship-watch/usace artifacts/ship-watch/route-candidates.json
       - uses: actions/upload-artifact@v4
         if: always()
         with:
