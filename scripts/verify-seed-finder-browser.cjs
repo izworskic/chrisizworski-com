@@ -34,7 +34,7 @@ const index=(ageDays)=>({schema:1,generatedAt:new Date(Date.now()-ageDays*864e5)
   browser=await chromium.launch({executablePath:process.env.CHROME_PATH||'/usr/bin/google-chrome',headless:true,args:['--no-sandbox','--disable-dev-shm-usage']});
   fs.mkdirSync(OUT,{recursive:true});
   // Data routes: fixture JSON, optional delay per crop, optional index failure or age.
-  async function open(width,{ageDays=1,failIndex=false,delay={},js=true,query=''}={}){
+  async function open(width,{ageDays=1,failIndex=false,delay={},delayIndex=0,js=true,query=''}={}){
    const ctx=await browser.newContext({viewport:{width,height:900},deviceScaleFactor:1,javaScriptEnabled:js,reducedMotion:'reduce'});
    const page=await ctx.newPage();
    page.on('pageerror',e=>errors.push(`${width}: ${e.message}`));
@@ -42,6 +42,7 @@ const index=(ageDays)=>({schema:1,generatedAt:new Date(Date.now()-ageDays*864e5)
     const url=route.request().url();
     if(url.startsWith(BASE))return route.continue();
     if(url===DATA+'index.json'){
+     if(delayIndex)await new Promise(r=>setTimeout(r,delayIndex));
      if(failIndex)return route.fulfill({status:500,body:'error'});
      return route.fulfill({status:200,contentType:'application/json',body:JSON.stringify(index(ageDays))});
     }
@@ -161,6 +162,15 @@ const index=(ageDays)=>({schema:1,generatedAt:new Date(Date.now()-ageDays*864e5)
    assert.match(await crop.nth(1).innerText(),/No in-stock pack/);
    await page.locator('[data-finder-filter="organic"]').check();
    assert.match(await page.locator('#finder-results').innerText(),/Nothing matches those filters/);
+   await ctx.close();
+  }
+
+  // An index response must not erase a visitor's unsubmitted draft search.
+  for (const failIndex of [false,true]) {
+   const {ctx,page}=await open(390,{delayIndex:1200,failIndex});
+   await page.locator('#finder-q').fill('Cherokee Pur');
+   await page.locator('#finder-status').filter({hasText:failIndex?/did not load/:/Prices read from/}).waitFor();
+   assert.equal(await page.locator('#finder-q').inputValue(),'Cherokee Pur');
    await ctx.close();
   }
 

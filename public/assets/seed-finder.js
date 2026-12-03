@@ -244,8 +244,9 @@
   });
 
   form.addEventListener('submit', function (e) { e.preventDefault(); run(input.value, true, document.activeElement); });
-  function restoreQuery() {
+  function restoreQuery(initial) {
     var p = new URLSearchParams(location.search);
+    if (initial && !p.has('q')) return;
     if (shopping && p.get('crop')) shoppingPanel.open = false;
     run(p.get('q'), false, null, p.get('crop'));
   }
@@ -294,6 +295,6 @@
       return '<li><a href="' + esc(s.site) + '" rel="noopener" target="_blank">' + esc(s.name) + '</a>' + (s.state ? ' (' + esc(s.state) + ')' : '') + ': ' + (s.ok ? s.offers.toLocaleString('en-US') + ' seed listings' : 'not read this week') + '</li>';
     }).join('');
     if (shopping) shopping.refresh(d);
-    restoreQuery();
-  }).catch(function () { status.textContent = 'The price data did not load. Try again in a minute.'; status.classList.add('stale'); if (shopping) shopping.refresh(null); restoreQuery(); });
+    restoreQuery(true);
+  }).catch(function () { status.textContent = 'The price data did not load. Try again in a minute.'; status.classList.add('stale'); if (shopping) shopping.refresh(null); restoreQuery(true); });
 })();
