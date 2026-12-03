@@ -248,6 +248,7 @@ button,a{-webkit-tap-highlight-color:transparent}
 
 
 /* Dedicated map entry only; Freighter Central shares this stylesheet. */
+[data-analytics-page="great-lakes-freighter-tracker"] .map-stage{overflow:hidden;isolation:isolate}
 [data-analytics-page="great-lakes-freighter-tracker"] .tracker-view-label{margin:0;font-size:1rem;font-weight:700}
 [data-analytics-page="great-lakes-freighter-tracker"] .map-key{margin:0;padding:10px 15px;border-bottom:1px solid #cdd9da;color:#294e54;font-size:.8rem;line-height:1.45}
 @media(max-width:700px){

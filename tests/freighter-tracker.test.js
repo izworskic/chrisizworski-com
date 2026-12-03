@@ -197,3 +197,16 @@ test("map-first tracker preserves ship search, evidence and local passage handof
   assert.match(html, /<meta name="description" content="See recent Great Lakes ship positions on a live AIS map\./);
   assert.match(css, /\[data-analytics-page="great-lakes-freighter-tracker"\] \.hero-inner/);
 });
+
+
+test("the dedicated map loads a matching and contained Leaflet CSS/JS pair", () => {
+  const html = read("public/great-lakes-freighter-tracking/index.html");
+  const css = read("public/assets/freighter-tracker.css");
+  const { createHash } = require("node:crypto");
+  for (const ext of ["css", "js"]) {
+    const asset = "/vendor/leaflet/leaflet." + ext;
+    const digest = createHash("sha256").update(read("public" + asset)).digest("base64");
+    assert.ok(html.includes(`"${asset}" integrity="sha256-${digest}"`), asset);
+  }
+  assert.match(css, /\[data-analytics-page="great-lakes-freighter-tracker"\] \.map-stage\{overflow:hidden;isolation:isolate\}/);
+});

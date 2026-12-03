@@ -10,7 +10,7 @@ Two compositions were considered: a corridor-count dashboard over the map, which
 
 ## Release and review
 
-The search listing keeps its existing title, author and canonical; the suggested description distinguishes recent ship positions from local passage views. No route, service, feed, data model, dependency, ad placement, or polling change. A focused mobile style is scoped to the dedicated tracker; Freighter Central shares the stylesheet and must not inherit it. Existing link destinations remain intact.
+The search listing keeps its existing title, author and canonical; the suggested description distinguishes recent ship positions from local passage views. No route, service, feed, data model, dependency, ad placement, or polling change. The tracker loads the existing versioned Leaflet stylesheet and script from the same origin with matching integrity hashes. In the initial browser run the fixture substituted different stylesheet bytes under the CDN hash, so Chrome rejected those styles and tiles covered later controls. The dedicated map now also clips the tile layer inside its own stacking context. A focused mobile style is scoped to the dedicated tracker; Freighter Central shares the stylesheet and must not inherit it. Existing link destinations remain intact.
 
 Require exact-head CI, browser coverage for map and no-map behavior, a real mobile and desktop preview check and independent review before owner-approved merge. After release, verify the public canonical, mobile first action, marker/search/corridor controls, freshness/failure text and passage links. Roll back by reverting this bounded change.
 
