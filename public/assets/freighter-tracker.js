@@ -453,9 +453,10 @@
   if(bridgeParkButton)bridgeParkButton.addEventListener("click",function(){
     if(activeView!=="mackinac"||!map||!bridgeParkMarker)return;
     var origin=window.MackinacShipWindow.ORIGIN;
-    map.fitBounds([bridgePark,[origin.lat,origin.lon]],{padding:[36,36],maxZoom:14,animate:false});
+    map.closePopup();
+    // Leave room for the map controls; opening a popup here would also pan the landmarks.
+    map.fitBounds([bridgePark,[origin.lat,origin.lon]],{paddingTopLeft:[54,48],paddingBottomRight:[54,78],maxZoom:14,animate:false});
     bridgeExtent("span");
-    bridgeParkMarker.openPopup();
     focusBridgeMap();
   });
   if(bridgeVesselButton)bridgeVesselButton.addEventListener("click",function(){

@@ -66,11 +66,23 @@ const server=http.createServer((req,res)=>{
    assert.equal(await page.locator('.tracker-ship-marker.type-cargo.size-large svg .ship-hull').count(),1);
    assert.equal(await page.locator('#ship-inspector-title').innerText(),current.name);
    assert.equal(await page.locator('div.leaflet-popup-content strong').innerText(),current.name);
-   await page.getByRole('button',{name:'Show overlook on map'}).click();
+   await page.getByRole('button',{name:/^Center span & park/}).click();
    assert.equal(await page.locator("#mast-park-map").getAttribute("aria-pressed"),"true");
+   assert.equal(await page.locator('#freighterMap .leaflet-popup').count(),0,'the preset must not open a popup');
+   const labelIssues=await page.locator('#freighterMap').evaluate(map=>{
+    const clip=map.getBoundingClientRect();
+    const controls=[...document.querySelectorAll('#mapRefresh,.leaflet-control-zoom,.leaflet-control-attribution')].map(el=>el.getBoundingClientRect()).filter(r=>r.width&&r.height);
+    return [...map.querySelectorAll('.mast-map-label')].map(el=>{
+     const r=el.getBoundingClientRect();
+     const clipped=r.left<clip.left||r.right>clip.right||r.top<clip.top||r.bottom>clip.bottom;
+     const overlap=controls.some(c=>r.left<c.right&&r.right>c.left&&r.top<c.bottom&&r.bottom>c.top);
+     return {name:el.textContent,clipped,overlap};
+    });
+   });
+   assert.deepEqual(labelIssues.map(x=>x.name).sort(),['Bridge View Park','Center span']);
+   assert.ok(labelIssues.every(x=>!x.clipped&&!x.overlap),JSON.stringify(labelIssues));
+   await page.locator('.mast-watch-place-pin').click();
    await page.locator('div.leaflet-popup-content').filter({hasText:'public shore overlook'}).waitFor();
-   assert.ok(await page.locator('.mast-map-label').filter({hasText:'Bridge View Park'}).isVisible());
-   assert.ok(await page.locator('.mast-map-label').filter({hasText:'Center span'}).isVisible());
    await page.getByRole('button',{name:'Full Straits'}).click();
    assert.equal(await page.locator('#mast-straits-map').getAttribute('aria-pressed'),'true');
    assert.equal(await page.locator('#mast-park-map').getAttribute('aria-pressed'),'false');
