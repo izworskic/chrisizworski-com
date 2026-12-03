@@ -30,8 +30,8 @@ function showInspector(){
  if(!v)return;
  inspector.append(el('strong',v.name),el('span',message(v)),el('span',shipIcon(v).label+' · '+lengthLabel(v)));
  const hint=v.state==='ore'
- ?'Northeast ore side, opposite the public park viewpoint. Loading unverified.'
- :v.state==='other'?'Southwest dock side; the pier separates this position from the park-facing side.'
+ ?'Northeast ore-loading side of the mapped dock. Visibility and loading not verified.'
+ :v.state==='other'?'Southwest side of the mapped dock. Visibility and loading not verified.'
  :v.state==='conflict'?'Position withheld because the newest reports disagree.'
  :'Reported near the harbor; no qualifying dock-side match.';
  inspector.append(el('span',hint));
@@ -73,8 +73,20 @@ function hullMarkup(button,shape){
  else button.append(el('span','◆'));
 }
 function renderPositions(){
+ const active=document.activeElement;
+ const origin=overlay.contains(active)?overlay:ships.contains(active)?ships:null;
+ const ownedIndex=origin&&active?.dataset?.ship;
+ const ownership=typeof ownedIndex==='string'&&/^\d+$/.test(ownedIndex)?ownedIndex:null;
+ const restore=()=>{
+  if(ownership===null)return;
+  // CARTO and resize can rebuild while a keyboard visitor is on a ship.
+  // Prefer its counterpart in the same pane, then the other pane, never the body.
+  const other=origin===overlay?ships:overlay;
+  const selector='button[data-ship="'+ownership+'"]';
+  (origin.querySelector(selector)||other.querySelector(selector)||extent[lens]).focus({preventScroll:true});
+ };
  overlay.replaceChildren();ships.replaceChildren();showInspector();
- if(!current)return;
+ if(!current){restore();return;}
  const near=current.ships.filter(v=>v.state==='ore'||v.state==='other');
  byId('watch-evidence').textContent=near.length
   ?'Recorded: '+near.map(v=>v.name+' — '+v.label.toLowerCase()).join('; ')+'. Loading not verified.'
@@ -99,6 +111,7 @@ function renderPositions(){
   b.setAttribute('aria-pressed',String(focused===index));b.title=boat.name+' · '+boat.label;hullMarkup(b,icon);
   b.addEventListener('click',()=>choose(index));overlay.append(b);
  });
+ restore();
 }
 function render(){
  const i=Number(slider.value);

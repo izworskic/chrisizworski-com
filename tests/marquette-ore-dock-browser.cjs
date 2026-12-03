@@ -51,12 +51,12 @@ const app=http.createServer((req,res)=>{
    const ship=page.locator('.map-ship').first();await ship.focus();await page.keyboard.press('Enter');
    assert.equal(await ship.getAttribute('aria-pressed'),'true');
    assert.equal(await page.locator('.ship-select').first().getAttribute('aria-pressed'),'true');
-   assert.match(await page.locator('#vessel-inspector').innerText(),/GREAT REPUBLIC.+opposite the public park viewpoint/s);
+   assert.match(await page.locator('#vessel-inspector').innerText(),/GREAT REPUBLIC.+Northeast ore-loading side.+Visibility and loading not verified/s);
    await page.locator('#example-other').focus();
    await page.keyboard.press('Enter');
    assert.match(await page.locator('#vessels').innerText(),/KAYE E BARKER.+southwest dock side/s);
    await page.locator('.ship-select').first().click();
-   assert.match(await page.locator('#vessel-inspector').innerText(),/pier separates this position from the park-facing side/);
+   assert.match(await page.locator('#vessel-inspector').innerText(),/Southwest side of the mapped dock.+Visibility and loading not verified/);
    assert.match(await page.locator('#replay-announcement').textContent(),/KAYE E BARKER[.:] Near the southwest dock side/);
    const val=await page.locator('#replay-time').inputValue();
    await page.locator('#replay-time').focus();
@@ -113,11 +113,13 @@ const app=http.createServer((req,res)=>{
   const opts={encoding:'buffer',maxBuffer:600_000};
   const key=real?JSON.parse((await cli('curl',['-fsSL','--max-time','12',...officialHeaders,'https://chrisizworski.com/api/carto-basemap-config'],opts)).stdout).key:'qa-fixture';
   assert.ok(key);
-  let requests=0, tileError=false;
+  let requests=0, failedRequests=0, tileError=false, releaseTiles;
+  const tileGate=new Promise(resolve=>{releaseTiles=resolve;});
   await carto.route('**/api/carto-basemap-config',r=>r.fulfill({json:{provider:'CARTO',key}}));
   await carto.route('https://a.basemaps.cartocdn.com/**',async route=>{
    requests++;
-   if(tileError)return route.abort();
+   await tileGate;
+   if(tileError){failedRequests++;return route.abort();}
    if(real){
     try{
      const {stdout}=await cli('curl',['-fsSL','--max-time','12','-H','Referer: https://chrisizworski.com/marquette-ore-dock/',route.request().url()],opts);
@@ -128,17 +130,37 @@ const app=http.createServer((req,res)=>{
    // Deterministic image bytes exercise the Leaflet success path without a service call.
    return route.fulfill({status:200,contentType:'image/png',body:Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+X2ioAAAAASUVORK5CYII=','base64')});
   });
-  await carto.goto(url);
+  await carto.goto(url,{waitUntil:'domcontentloaded'});
+  await carto.locator('#replay-controls').waitFor();
+  await carto.getByText('Census shoreline fallback',{exact:false}).waitFor();
+  const replayMarker=carto.locator('.map-ship').first();
+  const markerLabel=await replayMarker.getAttribute('aria-label');
+  await replayMarker.focus();
+  await carto.keyboard.press('Enter');
+  const beforeCarto=await carto.evaluate(()=>window.scrollY);
+  releaseTiles();
   await carto.locator('#map-frame.carto-active').waitFor({timeout:14000});
   assert.ok(requests>0);
   assert.ok(await carto.locator('.leaflet-tile.leaflet-tile-loaded').first().isVisible());
   assert.ok(await carto.locator('.map-ship').first().isVisible());
   assert.match(await carto.locator('#map-state').innerText(),/CARTO/);
+  assert.equal(await carto.locator('.map-ship:focus').getAttribute('aria-label',{timeout:1500}),markerLabel);
+  assert.equal(await carto.locator('.map-ship:focus').getAttribute('aria-pressed'),'true');
+  assert.equal(await carto.evaluate(()=>window.scrollY),beforeCarto,'tile activation must not scroll the focused ship');
+
   if(real&&process.env.SCREENSHOTS)await carto.screenshot({path:path.join(process.env.SCREENSHOTS,'first-carto-390.png')});
   tileError=true;
-  await carto.locator('#map-harbor').click();
+  const focusedRow=carto.getByRole('button',{name:'GREAT REPUBLIC',exact:true});
+  await focusedRow.focus();
+  const beforeFailure=await carto.evaluate(()=>window.scrollY);
+  // A background extent change starts a new batch while the list ship has focus.
+  await carto.locator('#map-harbor').evaluate(button=>button.click());
   await carto.getByText('Census shoreline fallback',{exact:false}).waitFor();
+  for(let i=0;failedRequests===0&&i<20;i++)await new Promise(resolve=>setTimeout(resolve,100));
+  assert.ok(failedRequests>0);
   assert.ok(await carto.locator('.map-ship').first().isVisible());
+  assert.equal(await carto.locator('.ship-select:focus').textContent({timeout:1500}),'GREAT REPUBLIC');
+  assert.equal(await carto.evaluate(()=>window.scrollY),beforeFailure,'failed tiles must not scroll the focused ship row');
   console.log(real?'Actual licensed CARTO PNG tiles and outage fallback passed':'CARTO render/error fixtures passed');
   console.log('Outage and no-JS source/park fallback passed');
  }finally{if(browser)await browser.close();app.close();}
