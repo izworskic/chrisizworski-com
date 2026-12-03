@@ -365,6 +365,9 @@
   }
   var bridgePanel=document.getElementById("mackinac-ship-window");
   var bridgeAnswer=document.getElementById("mast-watch-answer");
+  var bridgeTag=document.getElementById("mast-watch-tag");
+  var bridgeShoreActions=document.getElementById("mast-shore-actions");
+  var bridgeStraitsButton=document.getElementById("mast-straits-map");
   var bridgeDetail=document.getElementById("mast-watch-detail");
   var bridgeCredits=document.getElementById("mast-watch-credit");
   var bridgePlan=document.getElementById("mast-watch-plan");
@@ -399,6 +402,10 @@
   });
   if(bridgeVideoClose)bridgeVideoClose.addEventListener("click",function(){closeBridgeVideo(true);});
   var bridgeLandmarks=null,bridgeParkMarker=null;
+  function bridgeExtent(name){
+    if(bridgeStraitsButton)bridgeStraitsButton.setAttribute("aria-pressed",String(name==="straits"));
+    if(bridgeParkButton)bridgeParkButton.setAttribute("aria-pressed",String(name==="span"));
+  }
   // Public overlook reference, not a verified parking or vehicle entrance.
   var bridgePark=[45.84696,-84.72691];
   var bridgeSources=new Set(bridgePanel?.dataset.approvedSources?.split(",") || []);
@@ -425,9 +432,10 @@
       bridgeLandmarks=L.layerGroup();
       bridgeParkMarker=L.marker(bridgePark,{title:"Bridge View Park public overlook",alt:"Bridge View Park public overlook",keyboard:true,zIndexOffset:500,
         icon:L.divIcon({className:"mast-watch-place-pin",html:'<span aria-hidden="true">◎</span>',iconSize:[26,26],iconAnchor:[13,13]})})
+        .bindTooltip(node("span","Bridge View Park"),{permanent:true,direction:"left",offset:[-10,0],className:"mast-map-label"})
         .bindPopup(node("span","Bridge View Park · public shore overlook (not a parking pin)")).addTo(bridgeLandmarks);
       L.circleMarker([origin.lat,origin.lon],{radius:6,color:"#7b3e13",fillColor:"#fff3cd",fillOpacity:1,weight:3})
-        .bindTooltip(node("span","Mackinac Bridge center span")).addTo(bridgeLandmarks);
+        .bindTooltip(node("span","Center span"),{permanent:true,direction:"right",offset:[8,0],className:"mast-map-label"}).addTo(bridgeLandmarks);
     }
     if(!map.hasLayer(bridgeLandmarks))bridgeLandmarks.addTo(map);
   }
@@ -436,11 +444,19 @@
     mapFrame.scrollIntoView({block:"center",behavior:"auto"});
     mapFrame.focus({preventScroll:true});
   }
+  if(bridgeStraitsButton)bridgeStraitsButton.addEventListener("click",function(){
+    if(activeView!=="mackinac"||!map)return;
+    var view=views.mackinac;
+    map.closePopup();map.setView([view.lat,view.lng],view.zoom,{animate:false});
+    bridgeExtent("straits");
+  });
   if(bridgeParkButton)bridgeParkButton.addEventListener("click",function(){
     if(activeView!=="mackinac"||!map||!bridgeParkMarker)return;
     var origin=window.MackinacShipWindow.ORIGIN;
-    map.fitBounds([bridgePark,[origin.lat,origin.lon]],{padding:[36,36],maxZoom:14,animate:false});
-    bridgeParkMarker.openPopup();
+    map.closePopup();
+    // Leave room for the map controls; opening a popup here would also pan the landmarks.
+    map.fitBounds([bridgePark,[origin.lat,origin.lon]],{paddingTopLeft:[54,48],paddingBottomRight:[54,78],maxZoom:14,animate:false});
+    bridgeExtent("span");
     focusBridgeMap();
   });
   if(bridgeVesselButton)bridgeVesselButton.addEventListener("click",function(){
@@ -454,6 +470,7 @@
     if(!marker)return;
     var origin=window.MackinacShipWindow.ORIGIN;
     map.fitBounds([[v.lat,v.lon],[origin.lat,origin.lon],bridgePark],{padding:[36,36],maxZoom:14,animate:false});
+    bridgeExtent("ship");
     showShip(v,now);
     marker.openPopup();
     focusBridgeMap();
@@ -461,6 +478,7 @@
   function renderBridgeWatch() {
     if(!bridgePanel)return;
     bridgePanel.hidden=activeView!=="mackinac";
+    if(bridgeShoreActions)bridgeShoreActions.hidden=bridgePanel.hidden;
     syncBridgeLandmarks(!bridgePanel.hidden);
     if(bridgePanel.hidden){closeBridgeVideo(false);return;}
     var now=Date.now();
@@ -483,7 +501,7 @@
           : "Try the camera for this passage. Park arrival guidance is limited to 10 AM–4 PM local time; those are not park hours.";
     }else if(!bridgeApproved){
       answer="Live passage windows are not available yet";
-      detail="The official camera and public viewing spot are still available below.";
+      detail="Use the map to find the center span and Bridge View Park; check the cameras below for current conditions.";
     }else if(lastFailed || !bridgeWatch){
       answer="Ship passage estimate unavailable";
       detail="Use the camera or try refreshing. A failed update does not mean no ships are coming.";
@@ -493,6 +511,8 @@
       answer="No supported bridge passage window yet";
       detail="Two consistent, recent positions are needed to show a window. Nearby ships can appear on the map before a window is available.";
     }
+    if(bridgeTag)bridgeTag.textContent=next?"Center span · AIS estimate":"Passage timing unavailable";
+    if(bridgeStraitsButton)bridgeStraitsButton.hidden=!map;
     if(bridgeAnswer.textContent!==answer)bridgeAnswer.textContent=answer;
     if(bridgeDetail.textContent!==detail)bridgeDetail.textContent=detail;
     if(bridgePlan.textContent!==plan)bridgePlan.textContent=plan;
@@ -664,6 +684,7 @@
     var view = views[key] || views.overview;
     var settings = options || {};
     activeView = key;
+    if(key==="mackinac")bridgeExtent("straits");
     markButtons(key);
     renderBridgeWatch();
     corridorLabel.textContent = "Current map: " + view.label;
