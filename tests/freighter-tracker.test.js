@@ -175,3 +175,25 @@ test("Cuyahoga selects the same Open Waters regional AIS pipeline as Soo and Dul
   assert.equal(bad.code,400);
   assert.equal(called,1);
 });
+
+
+test("map-first tracker preserves ship search, evidence and local passage handoffs", () => {
+  const html = read("public/great-lakes-freighter-tracking/index.html");
+  const css = read("public/assets/freighter-tracker.css");
+  const position = (label) => {
+    const index = html.indexOf(label);
+    assert.ok(index >= 0, label);
+    return index;
+  };
+  assert.ok(position('id="mapStatusText"') < position('id="freighterMap"'));
+  assert.ok(position('id="freighterMap"') < position('id="ship-inspector"'));
+  assert.ok(position('id="ship-inspector"') < position('class="watch-handoff"'));
+  assert.ok(position('class="watch-handoff"') < position('id="freighterNameSearch"'));
+  assert.ok(position('id="freighterNameSearch"') < position('id="activity-grid"'));
+  assert.ok(position('id="freighterVessels"') < position('id="freighterCredits"'));
+  assert.match(html, /href="#live-map" data-growth-cta="freighter-hero-map"/);
+  assert.match(html, /href="\/duluth-canal-park\/" data-track-tool="duluth-canal-park" data-placement="tracker-map-watch"/);
+  assert.match(html, /Blue = reporting movement; amber = little or no movement; gray = speed unavailable/);
+  assert.match(html, /<meta name="description" content="See recent Great Lakes ship positions on a live AIS map\./);
+  assert.match(css, /\[data-analytics-page="great-lakes-freighter-tracker"\] \.hero-inner/);
+});

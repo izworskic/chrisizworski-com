@@ -245,3 +245,19 @@ button,a{-webkit-tap-highlight-color:transparent}
 
 /* The shared catalog can contain verified text-only profiles. Do not reserve a photo column for those. */
 .ship-story:not(.has-photo){grid-template-columns:1fr}.ship-story .ship-profile-specs{display:grid;grid-template-columns:repeat(auto-fit,minmax(105px,1fr));gap:7px;margin:10px 0}.ship-story .ship-profile-specs div{background:#edf7f6;padding:8px;border-radius:4px;min-width:0}.ship-story .ship-profile-specs dt{font-size:.72rem;color:#46636a}.ship-story .ship-profile-specs dd{margin:3px 0 0;font-size:.86rem;font-weight:750;overflow-wrap:anywhere}
+
+
+/* Dedicated map entry only; Freighter Central shares this stylesheet. */
+[data-analytics-page="great-lakes-freighter-tracker"] .tracker-view-label{margin:0;font-size:1rem;font-weight:700}
+[data-analytics-page="great-lakes-freighter-tracker"] .map-key{margin:0;padding:10px 15px;border-bottom:1px solid #cdd9da;color:#294e54;font-size:.8rem;line-height:1.45}
+@media(max-width:700px){
+  [data-analytics-page="great-lakes-freighter-tracker"] .hero-inner{padding:22px 18px 20px;gap:14px}
+  [data-analytics-page="great-lakes-freighter-tracker"] .hero h1{font-size:clamp(28px,8vw,38px)}
+  [data-analytics-page="great-lakes-freighter-tracker"] .hero-lead{margin-top:9px;font-size:15px;line-height:1.4}
+  [data-analytics-page="great-lakes-freighter-tracker"] .hero-actions{display:flex;gap:6px 10px;margin-top:10px}
+  [data-analytics-page="great-lakes-freighter-tracker"] .hero-actions a{min-height:44px;padding:7px 10px;font-size:.83rem}
+  [data-analytics-page="great-lakes-freighter-tracker"] .first-answer{padding:0;border:0;box-shadow:none;background:transparent}
+  [data-analytics-page="great-lakes-freighter-tracker"] .first-answer .first-answer-label{display:none}
+  [data-analytics-page="great-lakes-freighter-tracker"] .first-answer p{font-size:.78rem;line-height:1.42}
+  [data-analytics-page="great-lakes-freighter-tracker"] .tracker-top{padding:11px 12px}
+}
