@@ -118,7 +118,8 @@ test('all seven public regions load the changed source-aware client, keeping can
  assert.match(api,/routeClubEvidence\(route,built\.scoredGeometry\)/);
  for(const key of regions){
   const html=readFileSync(new URL('../public/snowmobile/regions/'+key+'.html',import.meta.url),'utf8');
-  for(const marker of ['snowmobile-region.js?v=20261129-freshness-1','snowmobile.css?v=20261123-name-1','id="routePlanner"','id="parkingPlanner"','google-adsense-account'])assert.ok(html.includes(marker),key+': '+marker);
+  const cssVersion=key==='keweenaw-copper-country'?'20261203-keweenaw-brief-1':'20261123-name-1';
+  for(const marker of ['snowmobile-region.js?v=20261129-freshness-1','snowmobile.css?v='+cssVersion,'id="routePlanner"','id="parkingPlanner"','google-adsense-account'])assert.ok(html.includes(marker),key+': '+marker);
   assert.match(html,/rel="canonical"/);
  }
 });

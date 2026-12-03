@@ -416,3 +416,9 @@ button:focus-visible,select:focus-visible,a:focus-visible,summary:focus-visible{
 .sled-region-actions{display:flex;flex-direction:column;align-items:stretch;gap:8px}
 .sled-watch-save[aria-pressed=true]{background:var(--accent-soft);border-color:var(--accent);color:var(--accent-deep)}
 .sled-watchlist button:focus-visible,.sled-watch-save:focus-visible,#sled-watch-add:focus-visible{outline:3px solid #247bad;outline-offset:2px}
+
+/* Keweenaw's short pre-map note must not become a second evidence desk. */
+#keweenawFieldCheck { padding: 14px 16px; margin-bottom: .75rem; }
+#keweenawFieldCheck h2 { margin: .2rem 0 .45rem; }
+#keweenawFieldCheck p { margin: .42rem 0; line-height: 1.42; }
+#keweenawFieldCheck p:last-child { margin-bottom: 0; }
