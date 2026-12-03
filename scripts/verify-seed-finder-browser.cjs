@@ -164,6 +164,17 @@ const index=(ageDays)=>({schema:1,generatedAt:new Date(Date.now()-ageDays*864e5)
    await ctx.close();
   }
 
+  // Exercise the existing public guide handoff instead of pinning the q parser's syntax.
+  {
+   const {ctx,page}=await open(390);
+   await page.goto(BASE+'/heirloom-tomatoes-michigan/',{waitUntil:'domcontentloaded'});
+   await page.getByRole('link',{name:'Compare Cherokee Purple seed prices'}).click();
+   await page.locator('#finder-results h3').filter({hasText:/Cherokee Purple Tomato/}).waitFor();
+   assert.equal(new URL(page.url()).searchParams.get('q'),'Cherokee Purple tomato');
+   assert.equal(await page.locator('#finder-results .variety').count(),1);
+   await ctx.close();
+  }
+
   // Saved identity is crop + variety, not a broad search or a different crop's match.
   {
    const {ctx,page}=await open(390,{query:'?q=Cherokee%20Purple'});
