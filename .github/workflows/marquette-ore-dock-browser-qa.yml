@@ -1,0 +1,51 @@
+name: Marquette berth-scale browser evidence
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'public/marquette-ore-dock/**'
+      - 'tests/marquette-ore-dock-browser.cjs'
+      - 'tests/marquette-comparison-browser.cjs'
+      - '.github/workflows/marquette-ore-dock-browser-qa.yml'
+permissions:
+  contents: read
+concurrency:
+  group: marquette-browser-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install isolated pinned browser harness
+        run: |
+          npm install --prefix /tmp/marquette-browser --no-save --ignore-scripts playwright@1.58.2
+          echo "NODE_PATH=/tmp/marquette-browser/node_modules" >> "$GITHUB_ENV"
+          echo "CHROME_PATH=$(command -v google-chrome || command -v chromium)" >> "$GITHUB_ENV"
+      - name: Run real-provider and controlled-outage browser cases
+        run: |
+          mkdir -p artifacts/marquette-regression
+          SCREENSHOTS="$PWD/artifacts/marquette-regression" CARTO_VERIFY_REAL=1 node tests/marquette-ore-dock-browser.cjs
+      - name: Compare exact old and new pilots with public reference tools
+        if: always()
+        run: |
+          git worktree add --detach /tmp/marquette-before 1d23e28987d4d8ab1c5ab287e01a5ff58a6c86dc
+          git worktree add --detach /tmp/bay-city-reference dc03410c8233d5c77138251524d95e0d49dcad0d
+          MARQUETTE_BEFORE=/tmp/marquette-before BAY_CITY_REFERENCE=/tmp/bay-city-reference node tests/marquette-comparison-browser.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: marquette-browser-evidence
+          path: |
+            artifacts/marquette-regression/
+            artifacts/marquette-comparison/
+          if-no-files-found: error
+          retention-days: 7
