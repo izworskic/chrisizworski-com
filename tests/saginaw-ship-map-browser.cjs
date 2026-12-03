@@ -68,6 +68,9 @@ async function create(b, width, opts={}) {
    await pg.getByRole('button',{name:/American Courage/}).click();assert.match(await pg.locator('#ship-result').innerText(),/does not cross Wenonah Park/);
    assert.match(await pg.locator('#decision-title').innerText(),/No downtown crossing/);
    assert.equal(await pg.locator('#spot-name').innerText(),'Smith Park');
+   const smithSearch=new URL(await pg.getByRole('link',{name:'Find on Google Maps ↗',exact:true}).getAttribute('href'));
+   assert.equal(smithSearch.pathname,'/maps/search/');
+   assert.equal(smithSearch.searchParams.get('query'),'Smith Park Boat Launch, Essexville, Michigan');
    await pg.getByRole('button',{name:/Smith Park/}).click();assert.equal(await pg.locator('#spot-name').innerText(),'Smith Park');
    await pg.getByRole('button',{name:/Algoma Compass/}).click();assert.match(await pg.locator('#ship-stats').innerText(),/679 ft reported/);
    if(process.env.SAGINAW_REAL_CARTO)await pg.getByText('CARTO · local USGS riverbanks',{exact:true}).waitFor({timeout:16000});
@@ -85,6 +88,18 @@ async function create(b, width, opts={}) {
   }
   const tiles=await create(b,390,{failTiles:true});await tiles.pg.getByText('Local USGS riverbanks · CARTO unavailable',{exact:true}).waitFor();await tiles.pg.waitForFunction(()=>document.querySelectorAll('.river-pin').length===3);await tiles.pg.close();
   const fallback=await create(b,390,{noLeaflet:true,noArchive:true});await fallback.pg.getByText(/Recorded ships are unavailable/).waitFor();assert.ok(await fallback.pg.getByRole('link',{name:'Current passage reports ↗'}).isVisible());await fallback.pg.close();
-  const bare=await create(b,390,{nojs:true});assert.ok(await bare.pg.getByText('No verified live crossing window').isVisible());assert.ok(await bare.pg.getByRole('link',{name:'Open camera on YouTube ↗'}).isVisible());assert.equal(bare.evidence.live,0);await bare.pg.close();
+  const bare=await create(b,390,{nojs:true});assert.ok(await bare.pg.getByText('No verified live crossing window').isVisible());assert.ok(await bare.pg.getByRole('link',{name:'Open camera on YouTube ↗'}).isVisible());assert.equal(bare.evidence.live,0);
+  await bare.pg.locator('details.references summary').click();
+  for(const [name,query] of [
+    ['Wenonah Park','Wenonah Park, Bay City, Michigan'],
+    ['Veterans Memorial Park','Veterans Memorial Park, Bay City, Michigan'],
+    ['Smith Park','Smith Park Boat Launch, Essexville, Michigan'],
+  ]){
+    const link=bare.pg.getByRole('link',{name:`Find ${name} on Google Maps ↗`,exact:true});
+    assert.ok(await link.isVisible(),name+' has a usable no-JS place search');
+    const url=new URL(await link.getAttribute('href'));
+    assert.equal(url.origin,'https://www.google.com');assert.equal(url.pathname,'/maps/search/');assert.equal(url.searchParams.get('api'),'1');assert.equal(url.searchParams.get('query'),query);
+  }
+  await bare.pg.close();
  }finally{await b.close();}
 })().catch(e=>{console.error(e);process.exitCode=1});

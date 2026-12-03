@@ -38,7 +38,7 @@
     pins.forEach((p,k)=>{p.getElement()?.classList.toggle('is-selected',k===id);if(k!==id)p.closeTooltip();});
     const pin=pins.get(id);
     if(map&&pin&&(pan||fromMap)){if(!map.getBounds().pad(-0.08).contains(pin.getLatLng()))setExtent('river');pin.openTooltip();}
-    if(pan||fromMap)emit(info[0]+' selected. Directions and access link updated.');
+    if(pan||fromMap)emit(info[0]+' selected. Place search and access link updated.');
   }
   function mapStatus(){
     if(!map)return;
