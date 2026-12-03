@@ -1,155 +1,163 @@
 (function () {
   'use strict';
   const by = id => document.getElementById(id);
-  const controls = by('replay-controls'), result = by('replay-result'), map = by('ship-map');
-  const fixControls = by('fix-controls');
-  const svgNS = 'http://www.w3.org/2000/svg';
-  const tz = new Intl.DateTimeFormat('en-US',{timeZone:'America/Detroit',month:'short',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit',timeZoneName:'short'});
-  const verifiedFix = p => Array.isArray(p) && p.length===2 &&
-    p.every(Number.isFinite) && p[0]>=43.48 && p[0]<=43.66 && p[1]>=-83.99 && p[1]<=-83.8;
-
-  function element(name, attrs, label, ns=svgNS) {
-    const e = ns ? document.createElementNS(ns,name) : document.createElement(name);
-    for (const [k,v] of Object.entries(attrs)) e.setAttribute(k,String(v));
-    if (label) e.textContent = label;
-    return e;
+  const where = 'America/Detroit';
+  const format = new Intl.DateTimeFormat('en-US', {month:'short',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit',timeZone:where,timeZoneName:'short'});
+  const spots = {
+    wenonah: ['Wenonah Park', 'Downtown east bank. Look across the channel from the public riverwalk. Check city access before leaving.', 'Wenonah Park, Bay City, Michigan', 'https://www.baycitymi.gov/Facilities/Facility/Details/Wenonah-Park-28'],
+    veterans: ['Veterans Memorial Park', 'Downtown west bank. Use the public Riverwalk for the opposite view of the channel. A lower-river arrival may not pass here.', 'Veterans Memorial Park, Bay City, Michigan','https://www.baycitymi.gov/facilities/facility/details/veteransmemorialpark-23'],
+    smith: ['Smith Park', 'Essexville, downriver. Watch from the public waterfront without entering a commercial dock or blocking the launch.', 'Smith Park Boat Launch, Essexville, Michigan','https://www.michiganwatertrails.org/location.asp?aid=1554&ait=av']
+  };
+  const photos = {
+    '316043882': ['intrepid', 'Jacob A. Zdrojewski / USACE', '2022 · Manitowoc', 'https://www.lrc.usace.army.mil/Media/Images/igphoto/2003002998/', 'Public domain', 'https://commons.wikimedia.org/wiki/File:Algoma_Intrepid_from_CDF_-_220429-A-VJ335-1001.jpeg'],
+    '367121040': ['courage', 'U.S. Army Corps of Engineers', '2013', 'https://commons.wikimedia.org/wiki/File:American_Courage_(10601882664).jpg', 'CC BY 2.0', 'https://creativecommons.org/licenses/by/2.0/'],
+    '316036229': ['compass', 'JustSomePics', '2020 · Owen Sound', 'https://commons.wikimedia.org/wiki/File:Algoma_Compass_Owen_Sound_2020.jpg', 'CC BY-SA 4.0', 'https://creativecommons.org/licenses/by-sa/4.0/']
+  };
+  const labels = {
+    '316043882':'Passed downtown · upstream',
+    '367121040':'Reported only downriver',
+    '316036229':'Passed downtown · downriver'
+  };
+  const bounds = {downtown:[[43.578,-83.91],[43.613,-83.874]],river:[[43.574,-83.915],[43.648,-83.834]]};
+  let map, mapScene, ship, route, basemap='pending', geometry='pending', archive=[], chosen=null, fix=0, spot='wenonah', extent='downtown';
+  const pins = new Map(), control = by('track-fix'), announce = by('screen-state');
+  const emit = message => { announce.textContent=message; };
+  const validPoint = p => Array.isArray(p)&&p.length===2&&Number.isFinite(p[0])&&Number.isFinite(p[1])&&p[0]>=43.52&&p[0]<=43.7&&p[1]>=-84&&p[1]<=-83.8;
+  const stamp = value => { const n=Date.parse(value); return Number.isFinite(n)?format.format(n):'Time unavailable'; };
+  function setText(id, value){by(id).textContent=value;}
+  function setExtent(value, doFit=true){
+    extent=value;document.querySelectorAll('[data-extent]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.extent===value)));
+    if(map&&doFit)map.fitBounds(bounds[value],{padding:[14,14],animate:false,maxZoom:14});
   }
-
-  async function json(url) {
-    const res = await fetch(url,{signal:AbortSignal.timeout(6000)});
-    if (!res.ok) throw Error('Source unavailable');
-    return res.json();
+  function chooseSpot(id, pan, fromMap=false){
+    if(!spots[id])return;
+    spot=id; const info=spots[id];
+    document.querySelectorAll('[data-spot]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.spot===id)));
+    setText('spot-name',info[0]);setText('spot-description',info[1]);
+    by('spot-directions').href='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(info[2]);by('spot-source').href=info[3];
+    pins.forEach((p,k)=>{p.getElement()?.classList.toggle('is-selected',k===id);if(k!==id)p.closeTooltip();});
+    const pin=pins.get(id);
+    if(map&&pin&&(pan||fromMap)){if(!map.getBounds().pad(-0.08).contains(pin.getLatLng()))setExtent('river');pin.openTooltip();}
+    if(pan||fromMap)emit(info[0]+' selected. Directions and access link updated.');
   }
-
-  // Geographic, locally scaled WGS84 at this latitude. The field map uses
-  // the region's actual coordinates; it never extrapolates a vessel fix.
-  const canvas = ([lat,lon]) => [75+(lon+83.908)*3650,52+(43.649-lat)*4920];
-  const pairs = points => points.map(p=>canvas(p).map(x=>x.toFixed(1)).join(',')).join(' ');
-  const ringPath = rings => rings.map(ring =>'M'+pairs(ring).replaceAll(' ',' L')+' Z').join(' ');
-  function draw(data, sample, fix, focused) {
-    const [x,y]=canvas(fix.point);
-    const viewBox=focused ? [x-98,y-110,196,220].join(' ') : '0 0 430 482';
-    const svg = element('svg',{viewBox,role:'img','aria-label':sample.mapDescription});
-    svg.append(element('title',{},sample.title),element('desc',{},sample.mapDescription));
-    for(const rings of (data.waterAreas || [])) svg.append(element('path',{d:ringPath(rings),class:'banks','fill-rule':'evenodd'}));
-    svg.append(element('polyline',{points:pairs(data.channel.filter(p=>p[0]>=43.566)),class:data.waterAreas?.length?'nwn nwn-center':'nwn'}));
-    for (const line of sample.lines) {
-      if (line.length>=2) svg.append(element('polyline',{points:pairs(line),class:'track'}));
-    }
-    const [px,py]=canvas(data.park);
-    svg.append(element('line',{x1:px-25,y1:py-6,x2:px+20,y2:py+3,class:'map-line'}));
-    for(const spot of data.viewpoints||[]) {
-      const [sx,sy]=canvas(spot.point);
-      const marker=element('g',{'aria-hidden':'true'});
-      marker.append(element('title',{},spot.name),element('circle',{cx:sx,cy:sy,r:9,class:'park'}),
-        element('text',{x:sx,y:sy+3.4,class:'spot-number','text-anchor':'middle'},String(spot.number)));
-      svg.append(marker);
-    }
-
-    for(const dock of data.docks) {
-      const [dx,dy]=canvas(dock.point);
-      svg.append(element('circle',{cx:dx,cy:dy,r:3.6,class:'dock'}));
-    }
-    if (!focused) for (const [lx,ly,label] of [[310,36,'Saginaw Bay'],[264,253,'Lower-river docks'],[36,413,'Upper river'],[24,28,'↑ N']])
-      svg.append(element('text',{x:lx,y:ly,class:'map-copy'},label));
-    // Shared Soo Locks/Duluth silhouettes. Only a validated archived type/length
-    // controls shape and size; no ship direction is inferred from the icon.
-    const silhouette = window.SeawayVesselIcons?.icon(sample.vessel,{zoom:12,selected:true});
-    svg.append(element('line',{x1:x,y1:y,x2:x,y2:y-19,class:'ship-leader'}));
-    svg.append(element('circle',{cx:x,cy:y,r:4,class:'track-dot'}));
-    if(silhouette && typeof silhouette.html==='string') {
-      const icon = new DOMParser().parseFromString(silhouette.html.replace('<svg ','<svg xmlns="'+svgNS+'" '),'image/svg+xml').documentElement;
-      if(icon.localName==='svg') {
-        const width = silhouette.size[0] * (focused ? .57 : .81), height=width/2;
-        const group=element('g',{class:'archive-vessel '+silhouette.className,'aria-hidden':'true'});
-        group.append(element('rect',{x:x-width/2-2,y:y-height-21,width:width+4,height:height+4,rx:4}));
-        icon.setAttribute('x',String(x-width/2)); icon.setAttribute('y',String(y-height-19));
-        icon.setAttribute('width',String(width)); icon.setAttribute('height',String(height));
-        group.append(document.importNode(icon,true)); svg.append(group);
-      }
-    }
-    map.replaceChildren(svg);
+  function mapStatus(){
+    if(!map)return;
+    const base=basemap==='ready'?'CARTO':basemap==='failed'?'CARTO unavailable':'Loading CARTO…';
+    if(geometry==='ready')setText('map-source',basemap==='ready'?'CARTO · local USGS riverbanks':'Local USGS riverbanks · '+base);
+    else setText('map-source',base+(geometry==='failed'?' · shore overlay unavailable':''));
   }
-
-  // Load the provider's own player only on an explicit click. The ordinary
-  // watch page remains available if iframe playback is blocked or goes offline.
-  const cam = by('saginaw-camera-toggle'), player = by('saginaw-camera-player');
-  if (cam && player) {
-    cam.hidden=false;
-    cam.addEventListener('click',()=>{
-      const loaded=cam.getAttribute('aria-expanded')==='true';
-      if(loaded) {
-        player.replaceChildren(); player.hidden=true;
-      } else {
-        const iframe=element('iframe',{
-          src:'https://www.youtube-nocookie.com/embed/zWohYnhiBpg?rel=0',
-          title:'City of Essexville Smith Park camera, lower Saginaw River',
-          allow:'encrypted-media; fullscreen; picture-in-picture',
-          allowfullscreen:'',referrerpolicy:'strict-origin-when-cross-origin'
-        },null,null);
-        player.replaceChildren(iframe); player.hidden=false;
-      }
-      cam.setAttribute('aria-expanded',String(!loaded));
-      cam.textContent=loaded?'Load camera here':'Unload camera';
+  function attachCarto(){
+    const ac=new AbortController();const deadline=setTimeout(()=>ac.abort(),5000);
+    fetch('/api/carto-basemap-config',{signal:ac.signal,credentials:'same-origin'}).then(r=>{if(!r.ok)throw Error('missing config');return r.json()}).then(d=>{
+      if(typeof d.key!=='string'||!d.key.trim())throw Error('missing config');
+      const layer=L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png?key='+encodeURIComponent(d.key.trim()),{subdomains:'abcd',maxNativeZoom:19,maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>',keepBuffer:1});
+      let ok=false;const timer=setTimeout(()=>{if(!ok){map.removeLayer(layer);basemap='failed';mapStatus();}},5500);
+      layer.on('tileload',()=>{ok=true;clearTimeout(timer);basemap='ready';mapStatus();});
+      layer.addTo(map);
+    }).catch(()=>{basemap='failed';mapStatus();}).finally(()=>clearTimeout(deadline));
+  }
+  function addWater(d){
+    if(!map)return;
+    for(const area of (d.waterAreas||[]))if(Array.isArray(area)&&area.length&&area.every(r=>Array.isArray(r)&&r.length>2&&r.every(validPoint)))L.polygon(area,{pane:'river',color:'#3d7c92',weight:1,fillColor:'#8ec7d8',fillOpacity:.23,interactive:false}).addTo(mapScene);
+    if(Array.isArray(d.channel)&&d.channel.length>1&&d.channel.every(validPoint))L.polyline(d.channel,{pane:'river',color:'#286f8d',weight:1,dashArray:'3 7',interactive:false}).addTo(mapScene);
+    for(const item of (d.viewpoints||[])){
+      if(!placesSafe(item))continue;
+      const icon=L.divIcon({className:'river-pin',html:String(item.number),iconSize:[30,30],iconAnchor:[15,15]});
+      const p=L.marker(item.point,{icon,keyboard:true,title:spots[item.id][0],alt:spots[item.id][0]}).on('click',()=>chooseSpot(item.id,false,true));
+      p.bindTooltip(spots[item.id][0],{direction:'top'}).addTo(mapScene);pins.set(item.id,p);
+    }
+    chooseSpot(spot,false);
+  }
+  function placesSafe(x){return x&&Object.hasOwn(spots,x.id)&&Number.isInteger(x.number)&&x.number>=1&&x.number<=3&&validPoint(x.point);}
+  function makeMap(){
+    if(!window.L){setText('map-source','Map unavailable · shore list and archive still usable');return;}
+    try{
+      by('river-map').replaceChildren();map=L.map('river-map',{scrollWheelZoom:false,dragging:!L.Browser.touch,zoomControl:true,maxZoom:16,minZoom:11,maxBounds:[[43.51,-83.98],[43.71,-83.76]],maxBoundsViscosity:1,attributionControl:true,zoomAnimation:false});
+      map.createPane('river');map.getPane('river').style.zIndex='390';mapScene=L.layerGroup().addTo(map);setExtent('downtown');
+      L.control.scale({imperial:true,metric:false,maxWidth:110}).addTo(map);
+      attachCarto();
+    }catch(e){setText('map-source','Map unavailable · use the shore list');map=null;}
+  }
+  function clearShipLayers(){
+    if(ship){ship.remove();ship=null;}if(route){route.remove();route=null;}
+  }
+  function popupContent(){
+    const card=document.createElement('div');card.className='river-popup';
+    const name=document.createElement('strong');name.textContent=chosen.vessel.name;
+    const time=document.createElement('span');time.textContent='Historical AIS · '+stamp(chosen.fixes[fix].seen);
+    card.append(name,time);
+    const photo=photos[chosen.mmsi];
+    if(photo){
+      const im=document.createElement('img');im.src='/saginaw-river-ship-watch/'+photo[0]+'.webp';im.alt=chosen.vessel.name+' reference photograph';im.width=190;im.height=100;
+      const credit=document.createElement('a');credit.href=photo[3];credit.textContent='Photo: '+photo[1]+' · '+photo[4];
+      card.append(im,credit);
+    }
+    return card;
+  }
+  function renderFix(announceNow=false){
+    if(!chosen)return;
+    const record=chosen.fixes[fix];const at=stamp(record.seen);
+    setText('track-time',at);control.setAttribute('aria-valuetext',at);
+    by('track-back').disabled=fix===0;by('track-next').disabled=fix===chosen.fixes.length-1;
+    if(map){
+      if(!ship){
+        const v=window.SeawayVesselIcons?.icon(chosen.vessel,{zoom:12,selected:true});
+        const svg=v?.html||'<span aria-hidden="true">Ship</span>';
+        ship=L.marker(record.point,{zIndexOffset:1000,title:chosen.vessel.name,alt:chosen.vessel.name,keyboard:true,icon:L.divIcon({className:'river-ship',html:svg,iconSize:v?.size||[47,27]})});
+        ship.bindPopup(popupContent,{minWidth:190,maxWidth:220,closeButton:true,autoPanPadding:[12,55]});ship.addTo(map);
+      }else{ship.setLatLng(record.point);if(ship.isPopupOpen())ship.setPopupContent(popupContent());}
+      if(!map.getBounds().pad(-0.08).contains(record.point))setExtent('river');
+    }
+    if(announceNow)emit(chosen.vessel.name+' · historical AIS fix '+at+'.');
+  }
+  function chooseShip(id){
+    const next=archive.find(x=>x.mmsi===id);if(!next)return;
+    chosen=next;clearShipLayers();fix=next.crossing?Math.max(0,next.fixes.findIndex(x=>x.seen===next.crossing.firstFix?.seen)):next.fixes.length-1;
+    control.max=String(next.fixes.length-1);control.value=String(fix);by('track-controls').hidden=false;
+    document.querySelectorAll('[data-archive]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.archive===id)));
+    setText('map-chip','Historical NOAA AIS · '+next.vessel.name);setText('ship-name',next.vessel.name);
+    const v=window.SeawayVesselIcons?.icon(next.vessel);
+    setText('ship-stats',(v?.label||'Type not reported')+' · '+(Number.isFinite(next.vessel.lengthMeters)?Math.round(next.vessel.lengthMeters*3.28084)+' ft reported length':'Length not reported'));
+    setText('ship-result',next.explanation);by('ship-detail').hidden=false;
+    const ph=photos[id], image=by('ship-image');
+    by('ship-photo').hidden=!ph;if(ph){
+      by('ship-photo').hidden=false;image.alt=next.vessel.name+', reference photograph (not this passage)';image.src='/saginaw-river-ship-watch/'+ph[0]+'.webp';
+      const source=document.createElement('a');source.href=ph[3];source.textContent=ph[1];
+      const license=document.createElement('a');license.href=ph[5];license.textContent=ph[4];
+      by('ship-credit').replaceChildren(document.createTextNode('Reference photo · '+ph[2]+' · '),source,document.createTextNode(' · '),license,document.createTextNode(' · resized.'));
+    }
+    if(map){
+      const lines=(next.lines||[]).filter(l=>Array.isArray(l)&&l.length>1&&l.every(validPoint));
+      if(lines.length)route=L.polyline(lines,{pane:'river',color:'#a95323',weight:4,opacity:.9,interactive:false}).addTo(map);
+      setExtent(next.crossing?'downtown':'river');
+    }
+    renderFix(true);
+  }
+  function clearShip(){
+    chosen=null;clearShipLayers();by('track-controls').hidden=true;by('ship-detail').hidden=true;
+    document.querySelectorAll('[data-archive]').forEach(b=>b.setAttribute('aria-pressed','false'));
+    setText('map-chip','Shore viewpoints · no live vessel overlay');setExtent('downtown');emit('Back to today. No verified live crossing window.');
+  }
+  function mountArchive(data){
+    if(data?.schema!==2||!Array.isArray(data.samples))throw Error('archive invalid');
+    archive=data.samples.filter(s=>s&&Object.hasOwn(labels,s.mmsi)&&s.vessel?.name&&Array.isArray(s.fixes)&&s.fixes.length>0&&s.fixes.every(f=>validPoint(f.point)&&Number.isFinite(Date.parse(f.seen))));
+    if(!archive.length)throw Error('archive empty');
+    for(const v of archive){const b=document.createElement('button');b.type='button';b.dataset.archive=v.mmsi;b.setAttribute('aria-pressed','false');const note=document.createElement('small');note.textContent=labels[v.mmsi];b.append(document.createTextNode(v.vessel.name),note);b.addEventListener('click',()=>chooseShip(v.mmsi));by('ship-choices').append(b);}
+  }
+  function camera(){
+    const t=by('saginaw-camera-toggle'),box=by('saginaw-camera-player');t.hidden=false;t.addEventListener('click',()=>{
+      const open=t.getAttribute('aria-expanded')==='true';box.replaceChildren();box.hidden=open;t.setAttribute('aria-expanded',String(!open));t.textContent=open?'Load camera here':'Close camera';
+      if(!open){const f=document.createElement('iframe');f.title='City of Essexville lower-river camera at Smith Park';f.src='https://www.youtube-nocookie.com/embed/zWohYnhiBpg?rel=0&playsinline=1';f.referrerPolicy='strict-origin-when-cross-origin';f.allow='encrypted-media; picture-in-picture; fullscreen';f.allowFullscreen=true;box.append(f);}
     });
   }
-
-  Promise.all([json('./corridor.json'),json('./replays.json')]).then(([data,archive])=>{
-    window.SaginawShipEvidence.corridor(data); // Reject incomplete or malformed geometry.
-    const samples=archive?.samples;
-    if (archive?.schema!==2 || !Array.isArray(samples) || !samples.length || samples.some(s=>
-      !Array.isArray(s.fixes) || s.fixes.length<2 || s.fixes.some((f,i)=>{
-        const t=window.GreatLakesAisEvidence.utcMs(f?.seen);
-        return !verifiedFix(f?.point)||!Number.isFinite(t)||Date.parse('2025-01-01T00:00Z')>t||
-          t>=Date.parse('2026-01-01T00:00Z') || (i>0&&t<=Date.parse(s.fixes[i-1].seen));
-      }) || !Array.isArray(s.lines) || s.lines.some(l=>!Array.isArray(l)||!l.every(verifiedFix)))) throw Error('Replay unavailable');
-
-    const node=(n,a,t)=>element(n,a,t,null);
-    const label=node('label',{for:'replay-example',class:'scenario-label'},'Voyage');
-    const select=node('select',{id:'replay-example',class:'scenario-select'});
-    const fixLabel=node('label',{for:'replay-fix',class:'scenario-label'},'Recorded positions');
-    const range=node('input',{type:'range',id:'replay-fix',min:0,step:1});
-    const prev=node('button',{type:'button',class:'button secondary'},'Previous fix');
-    const next=node('button',{type:'button',class:'button secondary'},'Next fix');
-    const focus=node('button',{type:'button',class:'button secondary','aria-pressed':'false'},'Focus the ship');
-    const position=node('output',{for:'replay-fix',id:'replay-fix-caption','aria-live':'polite'});
-    const run=node('div',{class:'replay-steps'});
-    run.append(prev,next,focus); fixControls.append(fixLabel,range,run,position);
-    samples.forEach((caseData,i)=>select.append(node('option',{value:i},caseData.title)));
-
-    let sample, i=0, focused=false;
-    function update() {
-      const fix=sample.fixes[i], info=window.SeawayVesselIcons;
-      const length=info?.sizeBand(sample.vessel)==='unknown' || !info ? 'length not verified' : sample.vessel.lengthMeters+' m reported';
-      const type=info?.KINDS.find(k=>k.kind===info.classify(sample.vessel))?.label ?? 'Type unknown';
-      const date=tz.format(Date.parse(fix.seen));
-      range.value=String(i);
-      range.setAttribute('aria-valuetext',date+' · archived fix '+(i+1)+' of '+sample.fixes.length);
-      position.textContent=date+' · '+type+' · '+length;
-      // aria-disabled preserves keyboard focus if this click reaches an end.
-      prev.setAttribute('aria-disabled',String(i===0)); next.setAttribute('aria-disabled',String(i===sample.fixes.length-1));
-      draw(data,sample,fix,focused);
-    }
-    function render() {
-      sample=samples[Number(select.value)];
-      const strong=node('strong',{},sample.result+' ');
-      result.replaceChildren(strong,document.createTextNode(sample.explanation));
-      range.max=String(sample.fixes.length-1);
-      const witness=sample.crossing?.secondFix?.seen;
-      const witnessed=sample.fixes.findIndex(f=>f.seen===witness);
-      i=witnessed>=0?witnessed:sample.fixes.length-1;
-      update();
-    }
-    select.addEventListener('change',render);
-    range.addEventListener('input',()=>{i=Number(range.value);update()});
-    prev.addEventListener('click',()=>{if(i>0){i-=1;update()}});
-    next.addEventListener('click',()=>{if(i<sample.fixes.length-1){i+=1;update()}});
-    focus.addEventListener('click',()=>{focused=!focused;focus.setAttribute('aria-pressed',String(focused));focus.textContent=focused?'Show full river':'Focus the ship';update()});
-    controls.append(label,select);
-    controls.hidden=false;fixControls.hidden=false;
-    render();
-  }).catch(()=>{
-    controls.hidden=true;fixControls.hidden=true;
-    result.textContent='Historical replay unavailable. The public-view links and external passage list still work.';
-  });
+  document.querySelectorAll('[data-extent]').forEach(b=>b.addEventListener('click',()=>setExtent(b.dataset.extent)));
+  document.querySelectorAll('[data-spot]').forEach(b=>b.addEventListener('click',()=>chooseSpot(b.dataset.spot,true)));
+  function setFix(value){if(!chosen)return;fix=Math.max(0,Math.min(chosen.fixes.length-1,Number(value)||0));control.value=String(fix);renderFix(true);}
+  control.addEventListener('input',()=>setFix(control.value));
+  by('track-back').addEventListener('click',()=>setFix(fix-1));
+  by('track-next').addEventListener('click',()=>setFix(fix+1));
+  by('track-clear').addEventListener('click',clearShip);
+  makeMap();camera();
+  fetch('./corridor.json',{credentials:'same-origin'}).then(r=>{if(!r.ok)throw Error('geometry failed');return r.json()}).then(d=>{addWater(d);geometry='ready';mapStatus();}).catch(()=>{geometry='failed';mapStatus();});
+  fetch('./replays.json',{credentials:'same-origin'}).then(r=>{if(!r.ok)throw Error('archive failed');return r.json()}).then(mountArchive).catch(()=>setText('ship-choices','Recorded ships are unavailable. Current source and public shore links remain available.'));
 })();

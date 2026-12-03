@@ -60,8 +60,8 @@ test('pilot discloses historic status, has canonical identity, and fetches no un
  const html=fs.readFileSync('public/saginaw-river-ship-watch/index.html','utf8');
  const js=fs.readFileSync('public/assets/saginaw-ship-watch.js','utf8');
  assert.match(html,/name="robots" content="noindex,follow"/);
- assert.match(html,/No live passage prediction here yet/);
- assert.match(html,/Check current passage reports/);
+ assert.match(html,/No verified live crossing window/);
+ assert.match(html,/Current passage reports/);
  assert.match(html,/href="https:\/\/chrisizworski\.com\/saginaw-river-ship-watch\//);
  assert.doesNotMatch(js,/freighter-ais|openwaters/);
 });
@@ -89,4 +89,18 @@ test('hydrography and all three public shore labels preserve their evidence boun
  assert.match(html,/does <strong>not<\/strong> show Wenonah Park or a downtown crossing/);
  assert.match(html,/youtube\.com\/watch\?v=zWohYnhiBpg/);
  assert.doesNotMatch(html,/<iframe/);
+});
+
+test('map desk leads with existing Leaflet/CARTO and keeps historical ship photos lazy by selection',()=>{
+ const html=fs.readFileSync('public/saginaw-river-ship-watch/index.html','utf8');
+ const js=fs.readFileSync('public/assets/saginaw-ship-watch.js','utf8');
+ assert.ok(html.indexOf('id="live-title"')<html.indexOf('id="river-map"'));
+ assert.ok(html.indexOf('id="river-map"')<html.indexOf('id="archive"'));
+ assert.match(html,/\/assets\/leaflet-1\.9\.4\.js/);
+ assert.match(js,/fetch\('\/api\/carto-basemap-config'/);
+ assert.match(js,/Local USGS riverbanks/);
+ assert.match(js,/CARTO unavailable/);
+ assert.doesNotMatch(html,/src="[^"]+\.webp/);
+ assert.match(js,/Reference photo/);
+ for(const f of ['intrepid','courage','compass'])assert.ok(fs.statSync('public/saginaw-river-ship-watch/'+f+'.webp').size<80000);
 });
