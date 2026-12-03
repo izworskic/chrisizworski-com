@@ -477,8 +477,10 @@
         (next.start===now ? "now" : bridgeTime.format(next.start))+" to "+bridgeTime.format(Math.ceil(next.end / 60000) * 60000)+
         " · Position reported "+bridgeTime.format(next.seen);
       var target=window.MackinacShipWindow.shoreTarget(next,now);
-      plan=target!==null ? "Already nearby? Be at the Bridge View Park overlook by "+bridgeTime.format(target)+". Includes a five-minute buffer, not travel or parking time."
-        : "This window is too close for an arrival target. Check the camera or watch from shore if you’re already there.";
+      plan=target!==null ? "Already nearby? Be at the Bridge View Park overlook by "+bridgeTime.format(target)+". Includes a five-minute buffer, not travel or parking time. Check park access first."
+        : window.MackinacShipWindow.daytimeShoreWindow(next)
+          ? "Too close for a reliable arrival target. Check the camera or park access if you’re nearby."
+          : "Try the camera for this passage. Park arrival guidance is limited to 10 AM–4 PM local time; those are not park hours.";
     }else if(!bridgeApproved){
       answer="Live passage windows are not available yet";
       detail="The official camera and public viewing spot are still available below.";

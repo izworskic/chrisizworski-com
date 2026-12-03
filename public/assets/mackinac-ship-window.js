@@ -101,13 +101,32 @@
       }
     };
   }
-  // An editorial five-minute settling buffer, not a route or parking forecast.
+  const detroitClock = new Intl.DateTimeFormat('en-US', {
+    hour: 'numeric', minute: 'numeric', hourCycle: 'h23', timeZone: 'America/Detroit'
+  });
+  function detroitMinute(timestamp) {
+    const fields = detroitClock.formatToParts(timestamp);
+    return Number(fields.find(f => f.type === 'hour').value) * 60 +
+      Number(fields.find(f => f.type === 'minute').value);
+  }
+  // Conservative local daylight planning window (not operating hours).
+  // Nothing here verifies the park or its facilities are open.
+  function daytimeShoreWindow(window) {
+    if (!plausible(window?.start) || !plausible(window?.end) || window.end < window.start ||
+      window.end - window.start > 2 * 3600000 ||
+      !Number.isFinite(new Date(window.start).getTime()) || !Number.isFinite(new Date(window.end).getTime())) return false;
+    const earliestArrival = Math.floor((window.start - 5 * 60000) / 60000) * 60000;
+    const latestShown = Math.ceil(window.end / 60000) * 60000;
+    return detroitMinute(earliestArrival) >= 10 * 60 && detroitMinute(latestShown) <= 16 * 60 &&
+      detroitMinute(latestShown) >= detroitMinute(earliestArrival);
+  }
+  // Editorial five-minute settling buffer, not a route or parking forecast.
   // Only show a time for people already nearby who still have >=5 minutes
   // before that target. Round towards arriving earlier, never later.
   function shoreTarget(window, now) {
-    if (!plausible(window?.start) || !plausible(now)) return null;
+    if (!daytimeShoreWindow(window) || !plausible(now)) return null;
     const target = Math.floor((window.start - 5 * 60000) / 60000) * 60000;
     return target - now >= 5 * 60000 ? target : null;
   }
-  return Object.freeze({ORIGIN, HALF_GATE_NM, MAX_FIX_AGE, createWatch, estimate, project, shoreTarget});
+  return Object.freeze({ORIGIN, HALF_GATE_NM, MAX_FIX_AGE, createWatch, estimate, project, daytimeShoreWindow, shoreTarget});
 });

@@ -1,7 +1,7 @@
 'use strict';
 const {test}=require('node:test');
 const assert=require('node:assert/strict');
-const {estimate,createWatch,ORIGIN,MAX_FIX_AGE,project,shoreTarget}=require('../public/assets/mackinac-ship-window');
+const {estimate,createWatch,ORIGIN,MAX_FIX_AGE,project,daytimeShoreWindow,shoreTarget}=require('../public/assets/mackinac-ship-window');
 const {createPageHandler}=require('../lib/freighter-page');
 const sample=require('./fixtures/mackinac-noaa-passages.json');
 const [{prior:westPrior,current:westCurrent}, {prior:eastPrior,current:eastCurrent}]=sample.cases;
@@ -82,10 +82,25 @@ test('an intervening position is a barrier even when only ten seconds earlier',(
 });
 
 test('shore deadline reserves five minutes and is withheld when arrival is too close',()=>{
- const time=Date.UTC(2025,7,15,12,0,0);
- assert.equal(shoreTarget({start:time+14*60000+42000},time),time+9*60000);
- assert.equal(shoreTarget({start:time+10*60000},time),time+5*60000);
- assert.equal(shoreTarget({start:time+10*60000-1},time),null);
- assert.equal(shoreTarget({start:time},time),null);
- assert.equal(shoreTarget(null,time),null);
+ const now=Date.UTC(2025,7,15,16,0,0); // noon EDT
+ const window=start=>({start,end:start+10*60000});
+ assert.equal(shoreTarget(window(now+14*60000+42000),now),now+9*60000);
+ assert.equal(shoreTarget(window(now+10*60000),now),now+5*60000);
+ assert.equal(shoreTarget(window(now+10*60000-1),now),null);
+ assert.equal(shoreTarget(window(now),now),null);
+ assert.equal(shoreTarget(null,now),null);
+});
+
+test('withholds park target for real pre-dawn passage, late endpoint, and winter daylight offset',()=>{
+ const nightNow=time(eastCurrent)+60000;
+ const arrival=estimate(eastPrior,eastCurrent,nightNow);
+ assert.ok(arrival);
+ assert.equal(daytimeShoreWindow(arrival),false);
+ assert.equal(shoreTarget(arrival,nightNow),null);
+ const summer=Date.UTC(2025,7,15,19,50); // 3:50 PM EDT
+ assert.equal(daytimeShoreWindow({start:summer,end:summer+10*60000}),true);
+ assert.equal(daytimeShoreWindow({start:summer,end:summer+10*60000+1}),false);
+ const winter=Date.UTC(2025,11,1,15,0); // 10:00 AM EST
+ assert.equal(daytimeShoreWindow({start:winter+5*60000,end:winter+30*60000}),true);
+ assert.equal(daytimeShoreWindow({start:winter+4*60000,end:winter+30*60000}),false);
 });

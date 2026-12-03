@@ -7,12 +7,17 @@ const assert=require('node:assert/strict');
 const {createPageHandler}=require('../lib/freighter-page');
 const root=path.resolve('public');
 const sample=require('../tests/fixtures/mackinac-noaa-passages.json').cases[1];
-const prior={...sample.prior,source:'aishub',lengthMeters:207}, current={...sample.current,source:'aishub',lengthMeters:207};
+// Shift the same observed geometry by eight hours to exercise daylight without
+// pretending the historical pre-dawn passage happened during the day.
+const evidence=(fix,shift=8)=>({...fix,seen:new Date(Date.parse(fix.seen)+shift*3600000).toISOString(),source:'aishub',lengthMeters:207});
+const prior=evidence(sample.prior), current=evidence(sample.current);
+const nightPrior=evidence(sample.prior,0), nightCurrent=evidence(sample.current,0);
+let seedFix=prior;
 const firstTime=Date.parse(current.seen);
 const route='/great-lakes-freighter-tracking/';
 const feed=(fix)=>({ok:true,checkedAt:fix.seen,attribution:[{credit:'Replay fixture, not a live notice'}],vessels:[fix]});
 let allowedSources=[];
-const handler=createPageHandler(()=>fs.readFileSync(path.join(root,route,'index.html'),'utf8'),async()=>feed(prior),()=>allowedSources);
+const handler=createPageHandler(()=>fs.readFileSync(path.join(root,route,'index.html'),'utf8'),async()=>feed(seedFix),()=>allowedSources);
 const server=http.createServer((req,res)=>{
  const url=new URL(req.url,'http://local');
  if(url.pathname===route){
@@ -91,6 +96,29 @@ const server=http.createServer((req,res)=>{
    assert.deepEqual(errors,[]);
    await context.close();
   }
+  // The genuine observed passage timestamps put the window before dawn.
+  seedFix=nightPrior;
+  let nightFix=nightPrior;
+  const night=await browser.newContext({viewport:{width:390,height:900}});
+  await night.route('**/*',r=>{
+   const u=new URL(r.request().url());
+   if(u.origin!==base)return r.abort();
+   if(u.pathname==='/api/freighter-ais')return r.fulfill({json:feed(nightFix)});
+   if(u.pathname.startsWith('/api/'))return r.fulfill({status:503,json:{}});
+   return r.continue();
+  });
+  const nightPage=await night.newPage();
+  await nightPage.clock.install({time:new Date(Date.parse(nightCurrent.seen)+60000)});
+  await nightPage.goto(base+route+'#mackinac');
+  await nightPage.getByText('No supported bridge passage window yet',{exact:true}).waitFor();
+  nightFix=nightCurrent;
+  await nightPage.getByRole('button',{name:'Refresh vessels'}).click();
+  await nightPage.waitForFunction(name=>document.getElementById('mast-watch-answer').textContent===name,nightCurrent.name);
+  assert.match(await nightPage.locator('#mast-watch-detail').innerText(),/Estimated/);
+  assert.match(await nightPage.locator('#mast-watch-plan').innerText(),/Try the camera.*not park hours/);
+  assert.ok(!(await nightPage.locator('#mast-watch-plan').innerText()).includes('overlook by'));
+  await night.close();
+  seedFix=prior;
   allowedSources=[];
   const context=await browser.newContext();
   await context.route('**/*',r=>new URL(r.request().url()).origin===base?r.continue():r.abort());
