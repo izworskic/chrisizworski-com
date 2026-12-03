@@ -177,3 +177,34 @@
 .wkd .wf-links .wf-tool.wf-tool-more{background:#fff;color:var(--wf-accent,#225f7b);border:1px solid var(--wf-accent,#225f7b)}
 .wkd .wf-links .wf-tool:focus-visible{outline:3px solid #a4783e;outline-offset:3px}
 @media(max-width:610px){.wkd .wf-links .wf-tool{width:100%;justify-content:space-between;font-size:.82rem}}
+
+/* Consolidated trip choices, local to the surviving winter guide. */
+.wkd-consolidated{padding:24px 0;border-top:1px solid var(--wf-line);scroll-margin-top:18px}
+.wkd-consolidated-head{display:flex;justify-content:space-between;align-items:end;gap:18px;margin-bottom:12px}
+.wkd-consolidated-head h2{font-size:clamp(1.55rem,3vw,2.15rem);line-height:1.2}
+.wkd-consolidated-head>p,.wkd-consolidated-note{max-width:460px;color:var(--wf-muted);font-size:.9rem;line-height:1.55}
+.wkd-check-row{display:flex;flex-wrap:wrap;gap:8px 14px;margin-bottom:12px}
+.wkd-check-row a,.wkd-entry-links a{display:inline-flex;align-items:center;min-height:44px;font-size:.85rem;font-weight:700;text-decoration:underline;text-underline-offset:3px}
+.wkd-choice-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:start}
+.wkd-choice-group{border:1px solid var(--wf-line);border-radius:6px;background:var(--wf-surface,#fffefa);min-width:0}
+.wkd-choice-group summary{padding:14px;cursor:pointer;min-height:64px;color:var(--wf-ink)}
+.wkd-choice-group summary strong{font-size:1.05rem}
+.wkd-choice-group summary span{display:block;margin:5px 0 0 18px;font-size:.78rem;color:var(--wf-muted)}
+.wkd-choice-group ul{list-style:none;margin:0;padding:0 14px 12px}
+.wkd-consolidated-entry{padding:11px 0;border-top:1px solid var(--wf-line);scroll-margin-top:18px}
+.wkd-consolidated-entry h4{font-size:1rem;margin:0 0 4px;color:var(--wf-ink)}
+.wkd-consolidated-entry p{font-size:.88rem;line-height:1.5;color:var(--wf-muted);margin:0}
+.wkd-entry-links{display:flex;flex-wrap:wrap;gap:0 12px}
+.wkd-consolidated-note{max-width:none;margin-top:12px}
+.wkd-choice-group summary:focus-visible{outline:3px solid #477764;outline-offset:3px}
+@media(max-width:700px){.wkd-choice-grid{grid-template-columns:1fr}.wkd-consolidated-head{display:block}.wkd-consolidated-head>p{margin-top:8px}}
+
+/* Keep failed hero photographs compact and their original linked credits readable. */
+.wkd-hero-montage:has(>.wf-photo[data-media-status="fallback"]){height:auto;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:auto;align-items:stretch}
+.wkd-hero-montage:has(>.wf-photo[data-media-status="fallback"])>.wf-photo{grid-row:auto;height:auto;min-height:140px}
+.wkd-hero-montage>.wf-photo[data-media-status="fallback"]{display:flex;flex-direction:column;justify-content:space-between}
+.wkd-hero-montage>.wf-photo[data-media-status="fallback"] .wf-photo-unavailable{height:auto;min-height:0;flex:1;padding:12px;gap:0}
+.wkd-hero-montage>.wf-photo[data-media-status="fallback"] .wf-photo-unavailable strong,.wkd-hero-montage>.wf-photo[data-media-status="fallback"] .wf-photo-unavailable>span:last-child{display:none}
+.wkd-hero-montage>.wf-photo[data-media-status="fallback"] figcaption{position:static;background:none;color:#264d43;padding:8px;font-size:.69rem;line-height:1.35}
+.wkd-hero-montage>.wf-photo[data-media-status="fallback"] figcaption a{color:#264d43}
+@media(max-width:620px){.wkd-hero-montage:has(>.wf-photo[data-media-status="fallback"]){grid-template-columns:1fr}.wkd-hero-montage:has(>.wf-photo[data-media-status="fallback"])>.wf-photo{min-height:100px}.wkd-hero-montage>.wf-photo[data-media-status="fallback"]{min-height:0!important}}

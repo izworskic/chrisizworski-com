@@ -244,6 +244,17 @@
   document.getElementById('wf-reset')?.addEventListener('click', resetFilters);
   document.getElementById('wf-show-all')?.addEventListener('click', resetFilters);
 
+  // Chapter-to-itinerary links are ordinary fragments. Reveal a hidden
+  // base synchronously before native navigation; do not let a queued
+  // hashchange reset filters chosen after the click.
+  document.querySelectorAll('.wkd-consolidated a[href^="#stop-"]').forEach(link => {
+    link.addEventListener('click', event => {
+      if (event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      const target = stories.find(card => '#' + card.id === link.getAttribute('href'));
+      if (target?.hidden) resetFilters();
+    });
+  });
+
   function refreshPins(initial) {
     if (!map || !window.L) return;
     markers.forEach((m) => map.removeLayer(m));
