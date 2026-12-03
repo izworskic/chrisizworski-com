@@ -7,6 +7,7 @@ const files=new Set(['index.html','watch.css','watch.mjs','watch-core.mjs','watc
 const types={'.html':'text/html','.css':'text/css','.mjs':'text/javascript','.webp':'image/webp','.json':'application/json'};
 const app=http.createServer((req,res)=>{
  const pathname=new URL(req.url,'http://localhost').pathname;
+ if(pathname==='/assets/soo-vessel-icons.css')return res.writeHead(200,{'content-type':'text/css'}).end(fs.readFileSync(path.join(root,'../assets/soo-vessel-icons.css')));
  if(pathname==='/assets/seaway-vessel-icons.js')return res.writeHead(200,{'content-type':'text/javascript'}).end(fs.readFileSync(path.join(root,'../assets/seaway-vessel-icons.js')));
  if(['/vendor/leaflet/leaflet.js','/vendor/leaflet/leaflet.css'].includes(pathname))return res.writeHead(200,{'content-type':types[path.extname(pathname)]||'text/javascript'}).end(fs.readFileSync(path.join(root,'..',pathname.slice(1))));
  if(!pathname.startsWith('/marquette-ore-dock/'))return res.writeHead(404).end();
