@@ -5769,6 +5769,14 @@
       "reason": "A frost-date answer should hand off into a complete planting schedule."
     },
     {
+      "from": "frost-dates",
+      "to": "seed-finder",
+      "type": "decision-next",
+      "strength": "optional",
+      "surface": "garden",
+      "reason": "After a gardener turns their local frost date into a crop plan, they can compare seed packets for those chosen crops."
+    },
+    {
       "from": "tomato-planting",
       "to": "planting-calendar",
       "type": "authority-handoff",
