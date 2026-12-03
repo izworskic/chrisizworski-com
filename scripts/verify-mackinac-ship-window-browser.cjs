@@ -5,6 +5,45 @@ const path=require('node:path');
 const http=require('node:http');
 const assert=require('node:assert/strict');
 const {createPageHandler}=require('../lib/freighter-page');
+const {placeSearch}=require('../public/assets/visitor-map-links');
+const publicParkLinks=[
+ [
+  "Bridge View Park",
+  "St. Ignace",
+  "https://stignace.com/attractions/bridge-view-park/",
+  "Park information ↗"
+ ],
+ [
+  "Straits State Park",
+  "St. Ignace",
+  "https://www.michigan.gov/recsearch/parks/straits",
+  "DNR park information ↗"
+ ],
+ [
+  "Alexander Henry Park",
+  "Mackinaw City",
+  "https://www.mackinawcity.org/services/parks-recreation",
+  "Village park information ↗"
+ ],
+ [
+  "Wawatam Park",
+  "Mackinaw City",
+  "https://www.michiganwatertrails.org/location.asp?aid=1781&ait=av",
+  "Public access information ↗"
+ ]
+];
+async function checkPublicParkLinks(region){
+ assert.equal(await region.getByRole('link',{name:/^View in Google Maps:/}).count(),publicParkLinks.length);
+ assert.equal(await region.locator('a[href*="/maps/dir/"]').count(),0);
+ for(const [name,city,official,label] of publicParkLinks){
+  const maps=region.getByRole('link',{name:'View in Google Maps: '+name,exact:true});
+  assert.ok(await maps.isVisible());
+  assert.equal(await maps.getAttribute('href'),placeSearch({role:'public-place',query:name+', '+city+', MI'}));
+  const information=region.getByRole('link',{name:label,exact:true});
+  assert.ok(await information.isVisible());
+  assert.equal(await information.getAttribute('href'),official);
+ }
+}
 const root=path.resolve('public');
 const sample=require('../tests/fixtures/mackinac-noaa-passages.json').cases[1];
 // Shift the same observed geometry by eight hours to exercise daylight without
@@ -64,29 +103,30 @@ const server=http.createServer((req,res)=>{
    assert.match(await page.locator('#mast-watch-plan').innerText(),/Bridge View Park overlook by .*five-minute/);
    await page.getByRole('button',{name:'Show ship on map'}).click();
    assert.equal(await page.locator('.tracker-ship-marker.type-cargo.size-large svg .ship-hull').count(),1);
+   assert.equal(await page.locator('.mackinac-harbor-symbol .ship-glyph svg').count(),1);
+   assert.equal(await page.locator('.mackinac-harbor-symbol .ship-window').first().evaluate(e=>getComputedStyle(e).fill),'rgb(36, 72, 84)');
+   assert.equal(await page.locator('.mackinac-harbor-symbol.is-selected .ship-hull').evaluate(e=>getComputedStyle(e).fill),'rgb(185, 87, 42)');
    assert.equal(await page.locator('#ship-inspector-title').innerText(),current.name);
    assert.equal(await page.locator('div.leaflet-popup-content strong').innerText(),current.name);
-   await page.getByRole('button',{name:/^Center span & park/}).click();
-   assert.equal(await page.locator("#mast-park-map").getAttribute("aria-pressed"),"true");
-   await page.locator('#freighterMap .leaflet-popup').waitFor({state:'detached',timeout:3000});
-   assert.equal(await page.locator('#freighterMap .leaflet-popup').count(),0,'the preset must not open a popup');
-   const labelIssues=await page.locator('#freighterMap').evaluate(map=>{
-    const clip=map.getBoundingClientRect();
-    const controls=[...document.querySelectorAll('#mapRefresh,.leaflet-control-zoom,.leaflet-control-attribution')].map(el=>el.getBoundingClientRect()).filter(r=>r.width&&r.height);
-    return [...map.querySelectorAll('.mast-map-label')].map(el=>{
-     const r=el.getBoundingClientRect();
-     const clipped=r.left<clip.left||r.right>clip.right||r.top<clip.top||r.bottom>clip.bottom;
-     const overlap=controls.some(c=>r.left<c.right&&r.right>c.left&&r.top<c.bottom&&r.bottom>c.top);
-     return {name:el.textContent,clipped,overlap};
-    });
+   await page.getByRole('button',{name:'Show all viewing parks'}).click();
+   assert.equal(await page.locator('#mast-park-map').count(),0);
+   assert.equal(await page.locator('.mast-watch-place-pin').count(),4);
+   const parkBoxes=await page.locator('#freighterMap').evaluate(map=>{
+    const clip=map.getBoundingClientRect(),labels=[...map.querySelectorAll('.mast-pin-label')];
+    return labels.map((el,i)=>{const a=el.getBoundingClientRect();return {name:el.textContent,clipped:a.left<clip.left||a.right>clip.right||a.top<clip.top||a.bottom>clip.bottom,overlap:labels.some((other,k)=>{if(i===k)return false;const b=other.getBoundingClientRect();return a.left<b.right&&a.right>b.left&&a.top<b.bottom&&a.bottom>b.top;})};});
    });
-   assert.deepEqual(labelIssues.map(x=>x.name).sort(),['Bridge View Park','Center span']);
-   assert.ok(labelIssues.every(x=>!x.clipped&&!x.overlap),JSON.stringify(labelIssues));
-   await page.locator('.mast-watch-place-pin').click();
-   await page.locator('div.leaflet-popup-content').filter({hasText:'public shore overlook'}).waitFor();
-   await page.getByRole('button',{name:'Full Straits'}).click();
-   assert.equal(await page.locator('#mast-straits-map').getAttribute('aria-pressed'),'true');
-   assert.equal(await page.locator('#mast-park-map').getAttribute('aria-pressed'),'false');
+   assert.equal(parkBoxes.length,4);
+   assert.ok(parkBoxes.every(p=>!p.clipped&&!p.overlap),JSON.stringify(parkBoxes));
+   for(const [place,name] of [['bridge-view','Bridge View Park'],['straits-state','Straits State Park'],['alexander-henry','Alexander Henry Park'],['wawatam','Wawatam Park']]){
+    await page.locator('[data-mast-place="'+place+'"]').click();
+    assert.equal(await page.locator('[data-mast-place="'+place+'"]').getAttribute('aria-pressed'),'true');
+    await page.locator('#freighterMap .leaflet-popup-content strong').filter({hasText:name}).waitFor();
+    await page.waitForFunction(()=>document.querySelectorAll('#freighterMap .leaflet-popup').length===1);
+    assert.equal(await page.locator('#freighterMap .leaflet-popup-content strong').innerText(),name);
+   }
+   await page.getByRole('button',{name:'Show all viewing parks'}).click();
+   assert.equal(await page.locator('[data-mast-place][aria-pressed=true]').count(),0);
+   await page.locator('#freighterMap .leaflet-popup').waitFor({state:'detached',timeout:3000});
    assert.equal(await page.locator('#mast-video iframe').count(),0);
    const videoRequest=page.waitForRequest(r=>r.url().startsWith('https://www.youtube-nocookie.com/embed/oDDBvHSIBcA'));
    await page.getByRole('button',{name:'Watch live video'}).click();
@@ -147,8 +187,10 @@ const server=http.createServer((req,res)=>{
   await page.getByText('Live passage windows are not available yet',{exact:true}).waitFor();
   assert.equal(await page.locator('#mast-watch-tag').innerText(),'Passage timing unavailable');
   assert.equal(await page.locator('#mast-vessel-map').isVisible(),false);
-  assert.ok(await page.getByRole('button',{name:'Full Straits'}).isVisible());
-  assert.ok(await page.getByRole('button',{name:'Show overlook on map'}).isVisible());
+  assert.ok(await page.getByRole('button',{name:'Show all viewing parks'}).isVisible());
+  assert.equal(await page.locator('[data-mast-place]').count(),4);
+  await checkPublicParkLinks(page.locator('#mast-shore-actions'));
+  assert.equal(await page.locator('#mast-park-map').count(),0);
   assert.ok(await page.getByRole('link',{name:'Official camera #3 ↗'}).isVisible());
   assert.equal(await page.locator('#mast-video iframe').count(),0);
   if(screenshotDir){
@@ -156,6 +198,25 @@ const server=http.createServer((req,res)=>{
    await page.locator('#freighterMap').screenshot({path:path.join(screenshotDir,'mackinac-default-off-map.png')});
   }
   await context.close();
+
+  // Real public base imagery, with historical fixture positions and derivative rights OFF.
+  if(screenshotDir)for(const width of [390,1280]){
+    const real=await browser.newContext({viewport:{width,height:900},reducedMotion:'reduce'});
+    await real.route('**/*',r=>{
+      const u=new URL(r.request().url());
+      if(u.hostname==='tile.openstreetmap.org')return r.continue({headers:{...r.request().headers(),referer:'https://chrisizworski.com/great-lakes-freighter-tracking/'}});
+      if(u.origin!==base)return r.abort();
+      return r.continue();
+    });
+    const rp=await real.newPage();
+    await rp.goto(base+route+'#mackinac');
+    await rp.getByText('Live passage windows are not available yet',{exact:true}).waitFor();
+    await rp.locator('.mast-pin-label').first().waitFor();
+    await rp.waitForFunction(()=>{const all=[...document.querySelectorAll('#freighterMap .leaflet-tile-current')];const tiles=all.length?all:[...document.querySelectorAll('#freighterMap .leaflet-tile-loaded')];return tiles.length>0&&tiles.every(i=>i.complete&&i.naturalWidth>32);},null,{timeout:20000});
+    await rp.locator('#freighterMap').screenshot({path:path.join(screenshotDir,'mackinac-real-map-'+width+'.png')});
+    await rp.locator('#mast-shore-actions').screenshot({path:path.join(screenshotDir,'mackinac-parks-'+width+'.png')});
+    await real.close();
+  }
 
   allowedSources=['other-provider'];
   const unauthorized=await browser.newContext();
@@ -176,12 +237,29 @@ const server=http.createServer((req,res)=>{
   assert.equal(await unauthorizedPage.getByRole('link',{name:'Data: AISHub contributors'}).count(),0);
   await unauthorized.close();
 
+  // The park links also work without Leaflet and without JavaScript.
+  allowedSources=[];
+  const noLeaflet=await browser.newContext({viewport:{width:390,height:900}});
+  await noLeaflet.route('**/*',r=>{
+   const u=new URL(r.request().url());
+   return u.origin===base && u.pathname!=='/vendor/leaflet/leaflet.js'?r.continue():r.abort();
+  });
+  const unmapped=await noLeaflet.newPage();
+  await unmapped.goto(base+route+'#mackinac');
+  await unmapped.getByText('Live passage windows are not available yet',{exact:true}).waitFor();
+  assert.equal(await unmapped.locator('[data-mast-place]:disabled').count(),4);
+  await checkPublicParkLinks(unmapped.locator('#mast-shore-actions'));
+  assert.equal(await unmapped.locator('.mast-watch-place-pin').count(),0);
+  await noLeaflet.close();
+
   const noJs=await browser.newContext({javaScriptEnabled:false});
   await noJs.route('**/*',r=>new URL(r.request().url()).origin===base?r.continue():r.abort());
   const staticPage=await noJs.newPage();
   await staticPage.goto(base+route+'#mackinac');
   assert.equal(await staticPage.getByRole('heading',{name:'Next ship under the Mackinac Bridge'}).count(),0);
   assert.ok(await staticPage.getByRole('link',{name:'the official bridge cameras'}).isVisible());
+  assert.equal(await staticPage.locator('#mast-shore-fallback button').count(),0);
+  await checkPublicParkLinks(staticPage.locator('#mast-shore-fallback'));
   await noJs.close();
   console.log('Mackinac route: 390/1440, trusted capability, two fixes, no additional request, expiry, outage, tab changes and no-JS fallback passed.');
  }finally{await browser.close();server.close();}

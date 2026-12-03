@@ -222,9 +222,21 @@
       storyBox.append(content);storyBox.hidden=false;
     });
   }
+  function syncHarborSelection(){
+    if(activeView!=="mackinac"||!visibleShipMarkers)return;
+    visibleShipMarkers.forEach(function(marker,id){
+      var el=marker.getElement();
+      if(!el?.classList.contains("mackinac-harbor-symbol"))return;
+      var selected=id===selectedMmsi;
+      el.classList.toggle("is-selected",selected);
+      // Revert to the state carried by the marker at its last report.
+      var state=el.dataset.harborMotion;
+      if(state)el.classList.toggle("is-"+state,!selected);
+    });
+  }
   function showShip(v,now){
     if(!inspector)return;
-    selectedMmsi=String(v.mmsi);selectedName=normalizedShipName(v.name);inspector.hidden=false;inspectorTitle.textContent=v.name||("Vessel "+v.mmsi);
+    selectedMmsi=String(v.mmsi);selectedName=normalizedShipName(v.name);syncHarborSelection();inspector.hidden=false;inspectorTitle.textContent=v.name||("Vessel "+v.mmsi);
     renderStory(v);
     inspectorStatus.textContent="Last reported "+Math.max(0,Math.round((now-Date.parse(v.seen))/60000))+" min ago · "+v.source+" · MMSI "+v.mmsi;
     inspectorFacts.replaceChildren();
@@ -236,7 +248,7 @@
       ["Reported length",v.lengthMeters===null?"Not reported":Math.round(v.lengthMeters*3.28084)+" ft"]];
     fields.forEach(function(field){var div=document.createElement("div");div.append(node("dt",field[0]),node("dd",field[1]));inspectorFacts.append(div);});
   }
-  function clearShip(){storyRequest++;selectedMmsi=null;selectedName=null;if(inspector)inspector.hidden=true;if(storyBox){storyBox.hidden=true;storyBox.replaceChildren();storyBox.classList.remove("has-photo");delete storyBox.dataset.storyKey;}}
+  function clearShip(){storyRequest++;selectedMmsi=null;selectedName=null;syncHarborSelection();if(inspector)inspector.hidden=true;if(storyBox){storyBox.hidden=true;storyBox.replaceChildren();storyBox.classList.remove("has-photo");delete storyBox.dataset.storyKey;}}
   if(inspectorClose)inspectorClose.addEventListener("click",function(){
     clearShip();
     if(hubShipDesk){var heading=document.getElementById("hub-map-title");if(heading)heading.focus();}
@@ -259,7 +271,14 @@
     if(t===30)return {kind:"fishing",label:"Fishing vessel"};
     return {kind:"other",label:"Vessel type not shown"};
   }
-  function shipIcon(v) {
+  function shipIcon(v,view,selected=false,zoom=12) {
+    // Mackinac uses Duluth's exact shared AIS glyph family. Other tracker/hub views keep their existing rendering.
+    if(view==='mackinac'&&typeof window!=='undefined'&&window.SeawayVesselIcons){
+      var harborShape=window.SeawayVesselIcons.icon(v,{zoom,selected});
+      var state=selected?'selected':typeof v.speedKnots!=='number'||!Number.isFinite(v.speedKnots)?'motion-unknown':v.speedKnots>.5?'local':'stopped';
+      var [w,h]=harborShape.size;
+      return L.divIcon({className:['tracker-ship-marker','ship-map-marker','soo-ais-symbol','mackinac-harbor-symbol','type-'+harborShape.kind,'size-'+harborShape.band,'is-'+state].join(' '),html:'<span class="ship-glyph" aria-hidden="true">'+harborShape.html+'</span>',iconSize:[w,h],iconAnchor:[Math.round(w/2),Math.round(h/2)],popupAnchor:[0,-Math.round(h/2)]});
+    }
     var shape=vesselShape(v), length=typeof v.lengthMeters==="number"?v.lengthMeters:null;
     var size=length>0?(length>=200?"large":length>=80?"medium":"small"):"unknown";
     var width=size==="large"?60:size==="medium"?50:size==="small"?40:44, height=32;
@@ -346,10 +365,11 @@
         meet.addEventListener("click",function(){meetHubShip(v);});popup.append(meet);
       }
       if(map){
-        var marker=L.marker([v.lat,v.lon],{icon:shipIcon(v),title:name,alt:name,keyboard:true}).addTo(layer).bindTooltip(node("span",name)).bindPopup(popup);
+        var marker=L.marker([v.lat,v.lon],{icon:shipIcon(v,activeView,String(v.mmsi)===selectedMmsi,map.getZoom()),title:name,alt:name,keyboard:true}).addTo(layer).bindTooltip(node("span",name)).bindPopup(popup);
         visibleShipMarkers.set(String(v.mmsi),marker);
         marker.on("click",function(){if(!hubShipDesk){showShip(v,Date.now());if(inspector)inspector.scrollIntoView({block:"nearest",behavior:"smooth"});}});
         var markerElement=marker.getElement();
+        if(markerElement?.classList.contains('mackinac-harbor-symbol'))markerElement.dataset.harborMotion=typeof v.speedKnots!=='number'||!Number.isFinite(v.speedKnots)?'motion-unknown':v.speedKnots>.5?'local':'stopped';
         if(markerElement)markerElement.addEventListener("keydown",function(event){if(event.key==="Enter"||event.key===" "){event.preventDefault();if(!hubShipDesk)showShip(v,Date.now());marker.openPopup();}});
         var button=node("button",name);button.type="button";button.addEventListener("click",function(){if(hubShipDesk){map.setView([v.lat,v.lon],13);meetHubShip(v);return;}showShip(v,Date.now());map.setView([v.lat,v.lon],13);marker.openPopup();if(inspector)inspector.scrollIntoView({block:"nearest",behavior:"smooth"});else mapFrame.scrollIntoView({block:"center",behavior:"smooth"});});item.append(button);
       }else {var fallback=node("button",name);fallback.type="button";fallback.addEventListener("click",function(){if(hubShipDesk)meetHubShip(v);else showShip(v,Date.now());});item.append(fallback);}
@@ -372,7 +392,7 @@
   var bridgeCredits=document.getElementById("mast-watch-credit");
   var bridgePlan=document.getElementById("mast-watch-plan");
   var bridgeVesselButton=document.getElementById("mast-vessel-map");
-  var bridgeParkButton=document.getElementById("mast-park-map");
+  var bridgePlaceButtons=Array.from(document.querySelectorAll("[data-mast-place]"));
   var bridgeVideo=document.getElementById("mast-video");
   var bridgeVideoOpen=document.getElementById("mast-video-open");
   var bridgeVideoClose=document.getElementById("mast-video-close");
@@ -401,13 +421,24 @@
     bridgeVideoClose.focus({preventScroll:true});
   });
   if(bridgeVideoClose)bridgeVideoClose.addEventListener("click",function(){closeBridgeVideo(true);});
-  var bridgeLandmarks=null,bridgeParkMarker=null;
-  function bridgeExtent(name){
-    if(bridgeStraitsButton)bridgeStraitsButton.setAttribute("aria-pressed",String(name==="straits"));
-    if(bridgeParkButton)bridgeParkButton.setAttribute("aria-pressed",String(name==="span"));
-  }
-  // Public overlook reference, not a verified parking or vehicle entrance.
+  var bridgeLandmarks=null,bridgePlaceMarkers=new Map();
+  // Public place references, not parking entrances. Sources in research record.
   var bridgePark=[45.84696,-84.72691];
+  var bridgePlaces=[
+    {id:"bridge-view",name:"Bridge View Park",point:bridgePark,side:"North shore",detail:"Public shore overlook (not a parking pin)"},
+    {id:"straits-state",name:"Straits State Park",point:[45.854132,-84.720086],side:"North shore",detail:"Park reference; use DNR map for the observation platform"},
+    {id:"alexander-henry",name:"Alexander Henry Park",point:[45.786847,-84.727695],side:"South shore",detail:"Public waterfront path; bridge-facing viewpoint"},
+    {id:"wawatam",name:"Wawatam Park",point:[45.78317,-84.72307],side:"South shore",detail:"Public waterfront; park reference, not a parking pin"}
+  ];
+  function bridgeExtent(name){
+    bridgePlaceButtons.forEach(function(b){b.setAttribute("aria-pressed",String(b.dataset.mastPlace===name));});
+  }
+  function showStraits(){
+    if(!map)return;
+    var view=views.mackinac;
+    map.closePopup();map.setView([view.lat,view.lng],view.zoom,{animate:false});
+    bridgeExtent("straits");
+  }
   var bridgeSources=new Set(bridgePanel?.dataset.approvedSources?.split(",") || []);
   var bridgeApproved=bridgeSources.size>0;
   var bridgeWatch=bridgeApproved && window.MackinacShipWindow?.createWatch();
@@ -430,12 +461,20 @@
     if(!bridgeLandmarks){
       var origin=window.MackinacShipWindow.ORIGIN;
       bridgeLandmarks=L.layerGroup();
-      bridgeParkMarker=L.marker(bridgePark,{title:"Bridge View Park public overlook",alt:"Bridge View Park public overlook",keyboard:true,zIndexOffset:500,
-        icon:L.divIcon({className:"mast-watch-place-pin",html:'<span aria-hidden="true">◎</span>',iconSize:[26,26],iconAnchor:[13,13]})})
-        .bindTooltip(node("span","Bridge View Park"),{permanent:true,direction:"left",offset:[-10,0],className:"mast-map-label"})
-        .bindPopup(node("span","Bridge View Park · public shore overlook (not a parking pin)")).addTo(bridgeLandmarks);
-      L.circleMarker([origin.lat,origin.lon],{radius:6,color:"#7b3e13",fillColor:"#fff3cd",fillOpacity:1,weight:3})
-        .bindTooltip(node("span","Center span"),{permanent:true,direction:"right",offset:[8,0],className:"mast-map-label"}).addTo(bridgeLandmarks);
+      bridgePlaces.forEach(function(p,i){
+        var callout=node("span");callout.className="mast-pin-content";
+        var dot=node("span");dot.className="mast-pin-origin";dot.setAttribute("aria-hidden","true");
+        var label=node("span",String(i+1)+". "+p.name);label.className="mast-pin-label "+(i%2===0?"west":"east");
+        callout.append(dot,label);
+        var marker=L.marker(p.point,{title:p.name,alt:p.name,keyboard:true,zIndexOffset:500,
+          icon:L.divIcon({className:"mast-watch-place-pin",html:callout,iconSize:[14,14],iconAnchor:[7,7]})});
+        marker.bindTooltip(node("span",p.name),{direction:"top",className:"mast-map-label"});
+        var popup=node("div");popup.append(node("strong",p.name),node("p",p.side+" · "+p.detail));
+        marker.bindPopup(popup).on("click",function(){bridgeExtent(p.id);}).addTo(bridgeLandmarks);
+        bridgePlaceMarkers.set(p.id,marker);
+      });
+      L.circleMarker([origin.lat,origin.lon],{radius:5,color:"#7b3e13",fillColor:"#fff3cd",fillOpacity:1,weight:2})
+        .bindTooltip(node("span","Mackinac Bridge center span"),{direction:"right",className:"mast-map-label"}).addTo(bridgeLandmarks);
     }
     if(!map.hasLayer(bridgeLandmarks))bridgeLandmarks.addTo(map);
   }
@@ -445,19 +484,20 @@
     mapFrame.focus({preventScroll:true});
   }
   if(bridgeStraitsButton)bridgeStraitsButton.addEventListener("click",function(){
-    if(activeView!=="mackinac"||!map)return;
-    var view=views.mackinac;
-    map.closePopup();map.setView([view.lat,view.lng],view.zoom,{animate:false});
-    bridgeExtent("straits");
+    if(activeView==="mackinac")showStraits();
   });
-  if(bridgeParkButton)bridgeParkButton.addEventListener("click",function(){
-    if(activeView!=="mackinac"||!map||!bridgeParkMarker)return;
-    var origin=window.MackinacShipWindow.ORIGIN;
-    map.closePopup();
-    // Leave room for the map controls; opening a popup here would also pan the landmarks.
-    map.fitBounds([bridgePark,[origin.lat,origin.lon]],{paddingTopLeft:[54,48],paddingBottomRight:[54,78],maxZoom:14,animate:false});
-    bridgeExtent("span");
-    focusBridgeMap();
+  bridgePlaceButtons.forEach(function(button){
+    button.addEventListener("click",function(){
+      if(activeView!=="mackinac"||!map)return;
+      var marker=bridgePlaceMarkers.get(button.dataset.mastPlace);
+      if(!marker)return;
+      // Keep the entire corridor in view. Select a place, do not impose a zoom preset.
+      if(!map.getBounds().contains(marker.getLatLng()))showStraits();
+      bridgeExtent(button.dataset.mastPlace);
+      map.closePopup();
+      marker.openPopup();
+      focusBridgeMap();
+    });
   });
   if(bridgeVesselButton)bridgeVesselButton.addEventListener("click",function(){
     if(activeView!=="mackinac"||!map)return;
@@ -501,7 +541,7 @@
           : "Try the camera for this passage. Park arrival guidance is limited to 10 AM–4 PM local time; those are not park hours.";
     }else if(!bridgeApproved){
       answer="Live passage windows are not available yet";
-      detail="Use the map to find the center span and Bridge View Park; check the cameras below for current conditions.";
+      detail="Follow reported ships across the Straits and choose a viewing park on either shore. Check the cameras for current conditions.";
     }else if(lastFailed || !bridgeWatch){
       answer="Ship passage estimate unavailable";
       detail="Use the camera or try refreshing. A failed update does not mean no ships are coming.";
@@ -518,7 +558,7 @@
     if(bridgePlan.textContent!==plan)bridgePlan.textContent=plan;
     bridgePlan.hidden=!plan;
     bridgeVesselButton.hidden=!next||!map;
-    bridgeParkButton.hidden=!bridgeParkMarker;
+    bridgePlaceButtons.forEach(function(b){b.disabled=!map;});
     if(bridgeCredits.textContent!==credit || (bridgeCredits.firstElementChild?.getAttribute("href")||"")!==creditHref){
       if(creditHref){var anchor=node("a",credit);anchor.href=creditHref;bridgeCredits.replaceChildren(anchor);}
       else bridgeCredits.textContent=credit;
