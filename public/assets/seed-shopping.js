@@ -123,7 +123,7 @@
         var k=id(s.crop,s.name), row=available.get(k), card=node('article',undefined,body);card.className='shopping-item';
         node('h3',s.name+' · '+s.crop.replace(/-/g,' '),card);
         var controls=node('div',undefined,card);controls.className='shopping-controls';
-        var compare=button('Compare listings',controls,function(){config.compare(s.name);});compare.setAttribute('aria-label','Compare listings for '+s.name);
+        var compare=button('View seed',controls,function(){config.compare(s.crop,s.name,compare);});compare.setAttribute('aria-label','View seed: '+s.name+' ('+(s.crop.replace(/-/g,' '))+')');
         var remove=button('Remove',controls,function(){items=items.filter(function(x){return x!==s;});available.delete(k);changes.delete(k);persist();render();panel.querySelector('summary').focus();});remove.setAttribute('aria-label','Remove '+s.name);
         var qtyLabel=node('label','Packs ',card), qty=node('input',undefined,qtyLabel);qty.type='number';qty.min='1';qty.max='99';qty.step='1';qty.value=s.qty;qty.setAttribute('aria-label','Number of packs for '+s.name);
         qty.addEventListener('change',function(){s.qty=quantity(Number(qty.value));qty.value=s.qty;persist();updateSummary();});
