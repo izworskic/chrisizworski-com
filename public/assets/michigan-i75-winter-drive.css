@@ -1,0 +1,18 @@
+.ed-drive{margin-block:3rem;padding:clamp(1rem,4vw,2rem);border:1px solid #aebbbd;background:#f4f7f7;color:#192c33;scroll-margin-top:1rem}
+.ed-drive h2,.ed-drive h3,.ed-drive p{margin:0;overflow-wrap:anywhere}
+.ed-drive h2{font-size:clamp(1.55rem,3.4vw,2.4rem);line-height:1.16;margin:.35rem 0}
+.ed-drive h3{font-size:1.1rem;line-height:1.25}
+.ed-drive a{color:#145567;text-decoration:underline;text-underline-offset:.2em}
+.ed-drive :is(a,button):focus-visible{outline:3px solid #007084;outline-offset:3px}
+.ed-drive-head{display:flex;align-items:start;justify-content:space-between;gap:1rem}
+.ed-drive button{background:#183e49;color:#fff;border:0;border-radius:.22rem;font:inherit;line-height:1.2;padding:.8rem 1rem;min-height:44px;min-width:max-content;cursor:pointer}
+.ed-drive button:disabled{opacity:.72;cursor:wait}
+.ed-drive .drive-status{margin:1rem 0;font-size:.91rem}
+.ed-drive .drive-segments{margin:0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.65rem}
+.ed-drive :is(.drive-segments li,.drive-bridge){background:#fff;padding:.85rem;border:1px solid #c7d0d1}
+.ed-drive .drive-bridge{margin-top:.65rem}
+.ed-drive .drive-reading{margin:.45rem 0 .6rem;display:grid;gap:.3rem;white-space:pre-line}
+.ed-drive .drive-note{margin-top:.9rem;font-size:.88rem}
+@media(max-width:680px){.ed-drive-head{flex-direction:column}.ed-drive .drive-segments{grid-template-columns:1fr}}
+.drive-cover-link a{color:#145567;text-decoration:underline;text-underline-offset:.2em}
+.drive-cover-link a:focus-visible{outline:3px solid #007084;outline-offset:3px}
