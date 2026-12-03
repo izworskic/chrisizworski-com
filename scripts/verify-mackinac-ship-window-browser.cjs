@@ -67,7 +67,13 @@ const server=http.createServer((req,res)=>{
    assert.equal(await page.locator('#ship-inspector-title').innerText(),current.name);
    assert.equal(await page.locator('div.leaflet-popup-content strong').innerText(),current.name);
    await page.getByRole('button',{name:'Show overlook on map'}).click();
+   assert.equal(await page.locator("#mast-park-map").getAttribute("aria-pressed"),"true");
    await page.locator('div.leaflet-popup-content').filter({hasText:'public shore overlook'}).waitFor();
+   assert.ok(await page.locator('.mast-map-label').filter({hasText:'Bridge View Park'}).isVisible());
+   assert.ok(await page.locator('.mast-map-label').filter({hasText:'Center span'}).isVisible());
+   await page.getByRole('button',{name:'Full Straits'}).click();
+   assert.equal(await page.locator('#mast-straits-map').getAttribute('aria-pressed'),'true');
+   assert.equal(await page.locator('#mast-park-map').getAttribute('aria-pressed'),'false');
    assert.equal(await page.locator('#mast-video iframe').count(),0);
    const videoRequest=page.waitForRequest(r=>r.url().startsWith('https://www.youtube-nocookie.com/embed/oDDBvHSIBcA'));
    await page.getByRole('button',{name:'Watch live video'}).click();
@@ -83,6 +89,7 @@ const server=http.createServer((req,res)=>{
    if(screenshotDir)await page.locator('#mackinac-ship-window').screenshot({path:path.join(screenshotDir,'mackinac-window-'+width+'.png')});
    await page.getByRole('tab',{name:'All Great Lakes'}).click();
    assert.equal(await heading.count(),0);
+   assert.equal(await page.locator('#mast-shore-actions').isVisible(),false);
    assert.equal(await page.locator('.mast-watch-place-pin').count(),0);
    await page.getByRole('tab',{name:'Mackinac'}).click();
    assert.equal(await answer.innerText(),current.name);
@@ -125,6 +132,16 @@ const server=http.createServer((req,res)=>{
   const page=await context.newPage();
   await page.goto(base+route+'#mackinac');
   await page.getByText('Live passage windows are not available yet',{exact:true}).waitFor();
+  assert.equal(await page.locator('#mast-watch-tag').innerText(),'Passage timing unavailable');
+  assert.equal(await page.locator('#mast-vessel-map').isVisible(),false);
+  assert.ok(await page.getByRole('button',{name:'Full Straits'}).isVisible());
+  assert.ok(await page.getByRole('button',{name:'Show overlook on map'}).isVisible());
+  assert.ok(await page.getByRole('link',{name:'Official camera #3 ↗'}).isVisible());
+  assert.equal(await page.locator('#mast-video iframe').count(),0);
+  if(screenshotDir){
+   await page.locator('#mackinac-ship-window').screenshot({path:path.join(screenshotDir,'mackinac-default-off.png')});
+   await page.locator('#freighterMap').screenshot({path:path.join(screenshotDir,'mackinac-default-off-map.png')});
+  }
   await context.close();
 
   allowedSources=['other-provider'];

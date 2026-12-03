@@ -288,3 +288,24 @@ button,a{-webkit-tap-highlight-color:transparent}
 .mast-watch .context-actions{margin-top:9px}
 .mast-watch-method summary{cursor:pointer;min-height:32px;display:list-item;padding-top:4px}
 .mast-watch-method p{margin:5px 0}
+
+/* Mackinac only: decision and map first, shore/camera actions after the map. */
+#mackinac-ship-window{padding:12px clamp(12px,2.5vw,20px)}
+#mackinac-ship-window .mast-watch-heading{align-items:center;gap:5px 12px}
+#mackinac-ship-window .mast-watch-tag{font-size:.72rem;background:#fff}
+#mackinac-ship-window .mast-watch-answer{margin:6px 0 2px}
+#mackinac-ship-window #mast-watch-detail{font-size:.91rem;margin:0 0 5px}
+.mast-map-actions{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin-top:7px}
+.mast-map-actions button{min-height:44px;padding:6px 10px}
+.mast-map-actions button[aria-pressed=true]{background:#153248;color:white;border-color:#153248}
+.mast-shore-actions{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px 20px}
+.mast-shore-actions .context-actions{margin-top:0;align-content:start}
+.mast-shore-actions .mast-watch-method{grid-column:1/-1}
+.leaflet-tooltip.mast-map-label{background:#fff;color:#153248;border:1px solid #839dad;font-size:11px;font-weight:700;box-shadow:none;padding:3px 5px}
+@media(max-width:640px){
+ #mackinac-ship-window h3{font-size:1.05rem}
+ #mackinac-ship-window .activity-kicker{font-size:.65rem}
+ #mackinac-ship-window .mast-watch-answer{font-size:1rem}
+ .mast-map-actions button{font-size:.78rem}
+ .mast-shore-actions{grid-template-columns:1fr}
+}
