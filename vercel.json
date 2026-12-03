@@ -113,39 +113,6 @@
   },
   "redirects": [
     {
-      "source": "/mackinac-bridge-tolls",
-      "has": [
-        {
-          "type": "host",
-          "value": "^picturedrocks\\.chrisizworski\\.com$"
-        }
-      ],
-      "destination": "https://chrisizworski.com/mackinac-bridge-tolls/",
-      "permanent": true
-    },
-    {
-      "source": "/mackinac-bridge-tolls/",
-      "has": [
-        {
-          "type": "host",
-          "value": "^picturedrocks\\.chrisizworski\\.com$"
-        }
-      ],
-      "destination": "https://chrisizworski.com/mackinac-bridge-tolls/",
-      "permanent": true
-    },
-    {
-      "source": "/mackinac-bridge-tolls/index.html",
-      "has": [
-        {
-          "type": "host",
-          "value": "^picturedrocks\\.chrisizworski\\.com$"
-        }
-      ],
-      "destination": "https://chrisizworski.com/mackinac-bridge-tolls/",
-      "permanent": true
-    },
-    {
       "source": "/about",
       "destination": "https://chrisizworski.com/chris-izworski/",
       "statusCode": 301

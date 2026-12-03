@@ -9,10 +9,12 @@ const { stripTypeScriptTypes } = require('node:module');
 const middleware = fs.readFileSync('middleware.ts', 'utf8');
 const preview = fs.readFileSync('public/labs/pictured-rocks-planner/index.html', 'utf8');
 
-async function loadMiddleware() {
+async function loadMiddlewareModule() {
   const source = stripTypeScriptTypes(middleware);
-  return (await import('data:text/javascript;base64,' + Buffer.from(source).toString('base64'))).default;
+  return import('data:text/javascript;base64,' + Buffer.from(source).toString('base64'));
 }
+
+async function loadMiddleware() { return (await loadMiddlewareModule()).default; }
 
 test('canonical Pictured Rocks hostname is the only host promoted by middleware', () => {
   assert.match(middleware, /PICTURED_ROCKS_HOST\s*=\s*'picturedrocks\.chrisizworski\.com'/);
@@ -50,6 +52,24 @@ test('main-site flagship routes redirect off the Pictured Rocks hostname', async
   const response = await handler(new Request('https://picturedrocks.chrisizworski.com/mackinac-bridge-live/?source=test'));
   assert.equal(response.status, 308);
   assert.equal(response.headers.get('location'), 'https://chrisizworski.com/mackinac-bridge-live/?source=test');
+});
+
+test('duplicate toll URL redirects only on the Pictured Rocks host and preserves query', async () => {
+  const mod = await loadMiddlewareModule();
+  const alias = 'https://picturedrocks.chrisizworski.com';
+  const owner = 'https://chrisizworski.com';
+  const canonical = '/mackinac-bridge-tolls/';
+  for (const path of ['/mackinac-bridge-tolls', canonical, canonical + 'index.html']) {
+    assert.ok(mod.config.matcher.includes(path), path + ' must invoke middleware in production');
+    for (const query of ['', '?source=legacy&check=a%2Fb']) {
+      const response = await mod.default(new Request(alias + path + query));
+      assert.equal(response.status, 308);
+      assert.equal(response.headers.get('location'), owner + canonical + query);
+      assert.equal(await mod.default(new Request(owner + path + query)), undefined);
+    }
+    assert.equal(await mod.default(new Request('https://other.chrisizworski.com' + path)), undefined);
+  }
+  assert.equal(await mod.default(new Request(alias + canonical + 'other')), undefined);
 });
 
 test('cutover fails closed if the committed preview contract disappears', () => {

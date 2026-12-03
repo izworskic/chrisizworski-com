@@ -30,9 +30,7 @@ test('retired page aliases go directly to canonical content instead of another a
         `${rule.source} external replacement must be a registered canonical tool`);
       continue;
     }
-    // A host-scoped redirect may legally change the host without changing the path.
-    assert.ok(!exactRedirects.some(item => item.source === destination.pathname &&
-      (item.has || []).filter(c => c.type === 'host').every(c => new RegExp(c.value).test(destination.hostname))),
+    assert.ok(!exactRedirects.some(item => item.source === destination.pathname),
       `${rule.source} must not add a redirect chain`);
     const rewrite = config.rewrites.find(item => item.source === destination.pathname);
     const backing = rewrite?.destination || destination.pathname + 'index.html';
@@ -43,29 +41,4 @@ test('retired page aliases go directly to canonical content instead of another a
     assert.ok(!/<meta\b[^>]*\bname=["']robots["'][^>]*\bcontent=["'][^"']*noindex/i.test(html),
       `${rule.source} replacement must remain indexable`);
   }
-});
-
-test('Pictured Rocks host redirects only its duplicate Mackinac toll URLs to the indexed original', () => {
-  const alias = 'picturedrocks.chrisizworski.com';
-  const canonicalHost = 'chrisizworski.com';
-  const canonicalPath = '/mackinac-bridge-tolls/';
-  const canonical = 'https://' + canonicalHost + canonicalPath;
-  const sources = [canonicalPath.slice(0, -1), canonicalPath, canonicalPath + 'index.html'];
-  const rules = config.redirects.filter(rule => rule.destination === canonical || sources.includes(rule.source));
-  assert.deepEqual(rules.map(rule => rule.source).sort(), [...sources].sort());
-  for (const rule of rules) {
-    assert.equal(rule.destination, canonical);
-    assert.equal(rule.permanent, true);
-    assert.deepEqual(rule.has, [{ type: 'host', value: '^picturedrocks\\.chrisizworski\\.com$' }]);
-    const host = new RegExp(rule.has[0].value);
-    assert.ok(host.test(alias));
-    for (const other of [canonicalHost, 'www.' + canonicalHost, 'www.' + alias, alias + '.example', 'picturedrocksxchrisizworskixcom']) {
-      assert.equal(host.test(other), false, other);
-    }
-  }
-  assert.ok(rules.every(rule => !rule.source.startsWith('/mackinac-bridge-live')));
-  const sitemap = fs.readFileSync(path.join(root, 'public', 'sitemap.xml'), 'utf8');
-  assert.ok(sitemap.includes('<loc>' + canonical + '</loc>'));
-  const html = fs.readFileSync(path.join(root, 'public', 'mackinac-bridge-tolls', 'index.html'), 'utf8');
-  assert.ok(html.includes('<link rel="canonical" href="' + canonical + '">'));
 });

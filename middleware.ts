@@ -9,6 +9,8 @@ const FORT_MADISON_PATH = '/national-tools/fort-madison-live';
 const FORT_MADISON_UPSTREAM = 'https://fort-madison-live.vercel.app';
 const PRIMARY_SITE_URL = 'https://chrisizworski.com';
 const PICTURED_ROCKS_HOST = 'picturedrocks.chrisizworski.com';
+const MACKINAC_TOLL_CANONICAL_PATH = '/mackinac-bridge-tolls/';
+const MACKINAC_TOLL_DUPLICATE_PATHS = new Set(['/mackinac-bridge-tolls', '/mackinac-bridge-tolls/', '/mackinac-bridge-tolls/index.html']);
 const PICTURED_ROCKS_SOURCE = '/labs/pictured-rocks-planner/';
 const PICTURED_ROCKS_SITE_URL = 'https://picturedrocks.chrisizworski.com/';
 const PICTURED_ROCKS_SITE_NAME = 'Pictured Rocks Trip Planner';
@@ -216,6 +218,9 @@ export const config = {
     '/eisenhower-lock/:path*',
     '/fall-color/:path*',
     '/mackinac-bridge-live/:path*',
+    '/mackinac-bridge-tolls',
+    '/mackinac-bridge-tolls/',
+    '/mackinac-bridge-tolls/index.html',
     '/great-lakes-beaches/:path*',
     '/great-lakes-freighter-tracking/:path*',
     '/michigan-ice/:path*',
@@ -341,6 +346,12 @@ export default async function middleware(request: Request) {
     (url.pathname === '/' || url.pathname === '/index.html')
   ) {
     return servePicturedRocksCanonical(request);
+  }
+
+  if (host === PICTURED_ROCKS_HOST && MACKINAC_TOLL_DUPLICATE_PATHS.has(url.pathname)) {
+    const canonical = new URL(MACKINAC_TOLL_CANONICAL_PATH, PRIMARY_SITE_URL);
+    canonical.search = url.search;
+    return Response.redirect(canonical, 308);
   }
 
   if (host === PICTURED_ROCKS_HOST && isPicturedRocksMainSiteLeak(url.pathname)) {
