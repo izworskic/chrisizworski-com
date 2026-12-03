@@ -6057,6 +6057,14 @@
       "reason": "The tomato check asks for a soil reading the soil tool supplies."
     },
     {
+      "from": "tomato-planting",
+      "to": "seed-finder",
+      "type": "decision-next",
+      "strength": "optional",
+      "surface": "garden",
+      "reason": "After comparing tomato maturity windows, a gardener who has chosen a variety can compare packets before starting it indoors."
+    },
+    {
       "from": "soil-temperature",
       "to": "national-planting",
       "type": "geographic-handoff",
