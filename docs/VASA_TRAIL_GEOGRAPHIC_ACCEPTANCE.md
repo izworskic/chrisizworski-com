@@ -4,7 +4,7 @@ Intake G-027 | IMPLEMENT | geospatial-intelligence | PROTECT | 2026-11-30
 ## Authority records
 
 - DNR Vasa Pathway page: https://www.michigan.gov/recsearch/trails/vasa-pathway
-- DNR March 2022 map, inspected visually: https://traversetrails.org/wp-content/uploads/2024/07/Vasa-Pathway-Updated-Map-March-2022.pdf
+- DNR March 2022 map, inspected visually: https://traversetrails.org/wp-content/uploads/2026/07/Vasa-Pathway-Updated-Map-March-2022-with-Vasa-and-Supply-Rd-Trailhead-Connection-Highlighted.pdf (TART-hosted annotated copy; source map dated March 2022.)
 - TART: https://traversetrails.org/trails/vasa-pathway/
 - DNR public line layers: https://gisagoegle.state.mi.us/arcgis/rest/services/DNR/DNRTrailsOPENDATA/FeatureServer (5 skiing, 6 snowshoe, 3 biking). Native CRS EPSG:3078; request EPSG:4326 and check returned spatial reference. Fields include OBJECTID, TrailNamePrimary, activity-specific name, SegmentLengthMiles, TrailNetwork, OpenClosedStatusNonmotor, TrailGrooming. Static grooming policy or closure field is not an observation.
 
