@@ -1,0 +1,70 @@
+'use strict';
+// Optional repeatable browser gate: CHROME_PATH=/path/to/chromium NODE_PATH=/path/to/playwright node tests/marquette-ore-dock-browser.cjs
+const http=require('node:http'),fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
+const {chromium}=require('playwright');
+const root=path.resolve(__dirname,'../public/marquette-ore-dock');
+const files=new Set(['index.html','watch.css','watch.mjs','watch-core.mjs','ore-dock-from-presque-isle.webp','replay-2025.json']);
+const types={'.html':'text/html','.css':'text/css','.mjs':'text/javascript','.webp':'image/webp','.json':'application/json'};
+const app=http.createServer((req,res)=>{
+ const pathname=new URL(req.url,'http://localhost').pathname;
+ if(!pathname.startsWith('/marquette-ore-dock/'))return res.writeHead(404).end();
+ const name=pathname.slice('/marquette-ore-dock/'.length)||'index.html';
+ if(!files.has(name))return res.writeHead(404).end();
+ const file=path.join(root,name);
+ res.writeHead(200,{'content-type':types[path.extname(file)]}).end(fs.readFileSync(file));
+});
+(async()=>{
+ await new Promise(r=>app.listen(0,'127.0.0.1',r));
+ const url=`http://127.0.0.1:${app.address().port}/marquette-ore-dock/`;
+ let browser;
+ try{
+  browser=await chromium.launch({executablePath:process.env.CHROME_PATH||undefined,headless:true,args:['--no-sandbox','--disable-dev-shm-usage']});
+  for(const width of [360,390,768,1280,1440]){
+   const ctx=await browser.newContext({viewport:{width,height:900},reducedMotion:'reduce'});
+   const page=await ctx.newPage(), errors=[];
+   page.on('pageerror',e=>errors.push(e.message));
+   await page.goto(url);
+   const status=page.locator('#status-title');
+   assert.equal(await status.textContent(),'Current loading not verified');
+   assert.ok((await status.boundingBox()).y<650,width+' entry answer visible');
+   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true,width+' no overflow');
+   await page.locator('figure img').evaluate(img=>img.decode());
+   assert.equal(await page.locator('figure img').evaluate(i=>i.naturalWidth),1200,'credited local photo loads');
+   if(process.env.SCREENSHOTS&&[390,1280].includes(width)){
+    const dest=String(process.env.SCREENSHOTS);fs.mkdirSync(dest,{recursive:true});await page.screenshot({path:path.join(dest,`first-${width}.png`)});
+   }
+   await page.locator('#replay-workbench').waitFor();
+   assert.match(await page.locator('#vessels').innerText(),/GREAT REPUBLIC.+ore-side/s);
+   await page.locator('#example-other').focus();
+   await page.keyboard.press('Enter');
+   assert.match(await page.locator('#vessels').innerText(),/KAYE E BARKER.+other dock face/s);
+   const val=await page.locator('#replay-time').inputValue();
+   await page.locator('#replay-time').focus();
+   await page.keyboard.press('ArrowRight');
+   assert.equal(Number(await page.locator('#replay-time').inputValue()),Number(val)+1);
+   await page.locator('#replay-day').selectOption('0');
+   assert.match(await page.locator('#vessels').innerText(),/No qualifying report/);
+   assert.equal(await page.locator('#example-other').isDisabled(),true);
+   await page.locator('#replay-day').selectOption('1');
+   assert.match(await page.locator('#vessels').innerText(),/GREAT REPUBLIC.+ore-side/s);
+   assert.equal(await page.locator('#example-other').isEnabled(),true);
+   assert.ok(await page.locator('#dock-plot').isVisible());
+   assert.deepEqual(errors,[]);
+   if(process.env.SCREENSHOTS&&[390,1280].includes(width))await page.locator('#replay').screenshot({path:path.join(process.env.SCREENSHOTS,`replay-${width}.png`)});
+   console.log(`${width}px: answer, photo, layout, keyboard, both faces and reversible quiet day passed`);
+   await ctx.close();
+  }
+  const outage=await browser.newPage();
+  await outage.route('**/replay-2025.json',r=>r.fulfill({status:503,body:'unavailable'}));
+  await outage.goto(url);
+  await outage.getByText('The recorded ship replay is unavailable.',{exact:false}).waitFor();
+  assert.ok(await outage.getByRole('link',{name:/recent Marquette passages/}).isVisible());
+  assert.ok(await outage.getByRole('link',{name:/Check city access/}).isVisible());
+  assert.ok(await outage.locator('#replay-workbench').isHidden());
+  const staticPage=await browser.newPage({javaScriptEnabled:false});
+  await staticPage.goto(url);
+  assert.ok(await staticPage.getByText('The ship replay requires JavaScript.',{exact:false}).isVisible());
+  assert.ok(await staticPage.getByRole('link',{name:/Check city access/}).isVisible());
+  console.log('Outage and no-JS source/park fallback passed');
+ }finally{if(browser)await browser.close();app.close();}
+})().catch(e=>{console.error(e);process.exitCode=1;});

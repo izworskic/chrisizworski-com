@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en-US">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Marquette Ore Dock Ship Watch | Chris Izworski</title>
+<meta name="description" content="See where ore boats berth in Marquette's Upper Harbor, replay real freighter tracks, and find the public Presque Isle Park view.">
+<meta name="robots" content="noindex,follow">
+<meta name="theme-color" content="#142a30">
+<link rel="canonical" href="https://chrisizworski.com/marquette-ore-dock/">
+<link rel="icon" href="/favicon.ico">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Marquette Ore Dock Ship Watch">
+<meta property="og:description" content="Know the working ore dock, the public Presque Isle viewpoint, and what a ship position can actually tell you.">
+<meta property="og:url" content="https://chrisizworski.com/marquette-ore-dock/">
+<meta property="og:image" content="https://chrisizworski.com/marquette-ore-dock/ore-dock-from-presque-isle.webp">
+<link rel="stylesheet" href="./watch.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Person","@id":"https://chrisizworski.com/#person","name":"Chris Izworski","url":"https://chrisizworski.com/"},{"@type":"WebSite","@id":"https://chrisizworski.com/#website","url":"https://chrisizworski.com/","publisher":{"@id":"https://chrisizworski.com/#person"}},{"@type":"WebApplication","@id":"https://chrisizworski.com/marquette-ore-dock/#tool","url":"https://chrisizworski.com/marquette-ore-dock/","name":"Marquette Ore Dock Ship Watch","dateModified":"2026-12-03","applicationCategory":"TravelApplication","isAccessibleForFree":true,"author":{"@id":"https://chrisizworski.com/#person"},"creator":{"@id":"https://chrisizworski.com/#person"},"isPartOf":{"@id":"https://chrisizworski.com/#website"}}]}</script>
+<script type="module" src="./watch.mjs"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to Marquette Ore Dock Ship Watch</a>
+<header class="bar"><nav aria-label="Freighter tools"><a class="brand" href="/freighters/">Freighter Central</a><a href="/great-lakes-freighter-tracking/">Great Lakes ship map ↗</a></nav></header>
+<main id="main">
+<section class="lead" aria-labelledby="title">
+<div class="intro"><p class="overline">LAKE SUPERIOR · MARQUETTE, MICHIGAN</p><h1 id="title">Marquette Ore Dock <em>Ship Watch</em></h1><p>Look across the harbor from Presque Isle Park. The working Upper Harbor dock loads taconite pellets; downtown’s Lower Harbor dock is historic and no longer loads ships.</p></div>
+<aside class="answer" aria-labelledby="status-title"><p class="overline">AT THE ORE DOCK NOW</p><h2 id="status-title">Current loading not verified</h2><p>We don’t have a live dock activity source. A ship at the dock may be waiting, loading, or finished.</p><a class="primary" href="https://ais.boatnerd.com/passage/port/Marquette" data-track-tool="marquette-ore-dock" data-placement="passage-log">Check recent Marquette passages ↗</a><a class="sub" href="#shore-view">Find the public shore view ↓</a><a class="sub" href="#replay">Replay actual ship reports ↓</a></aside>
+</section>
+<section id="shore-view" class="sight" aria-labelledby="shore-title">
+<div class="sight-copy"><p class="overline">01 / THE VIEW FROM SHORE</p><h2 id="shore-title">Start at the park entrance</h2><p>Follow Lakeshore Boulevard to Presque Isle Park. From the public entrance area, look south across the harbor toward the long ore dock. You don’t need the seasonal park loop or the breakwater to make this stop.</p><p>The city says the south portion of Peter White Drive is plowed during park hours in winter. The seasonal loop closes to vehicles. The ore dock and industrial access are not public viewing places.</p><div class="actions"><a href="https://www.google.com/maps/search/?api=1&amp;query=Presque%20Isle%20Park%2C%20Marquette%2C%20Michigan" data-track-tool="marquette-ore-dock" data-placement="park-map">Find Presque Isle Park on Google Maps ↗</a><a href="https://marquettemi.gov/community-services/parks-and-recreation/presque-isle-park/">Check city access and hours ↗</a></div></div>
+<figure><img src="./ore-dock-from-presque-isle.webp" alt="The long, raised ore dock across the water from Presque Isle Park" width="1200" height="900" loading="lazy"><figcaption>Actual view from Presque Isle Park · Sept. 2023, not current. <a href="https://commons.wikimedia.org/wiki/File:Ore_Docks_viewed_from_Presque_Isle_Park,_Marquette,_MI.jpg">Wickanninish</a>, resized · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.</figcaption></figure>
+</section>
+<section class="replay" id="replay" aria-labelledby="replay-title">
+<div class="section-top"><p class="overline">02 / HISTORICAL REPLAY · NOT LIVE</p><h2 id="replay-title">Did that boat go to the ore dock?</h2><p>Step through archived NOAA ship reports. A slow vessel on the ore side is a position match, not proof a chute was open or pellets were moving.</p></div>
+<p id="replay-status" role="status">Preparing the recorded sample days. Today’s dock activity stays unverified.</p>
+<p id="replay-fallback" class="fine">The ship replay requires JavaScript. You can still use the park information above and open the <a href="https://ais.boatnerd.com/passage/port/Marquette">Marquette passage list</a>.</p>
+<div id="replay-workbench" hidden>
+<div class="replay-control"><label>Archive sample <select id="replay-day" data-track-tool="marquette-ore-dock" data-placement="archive-replay"></select></label><label for="replay-time">Time within the sample <output id="clock">—</output></label><input id="replay-time" type="range" min="0" max="95" value="0" step="1"><div class="steps"><button id="earlier" type="button">← 15 min</button><button id="later" type="button">15 min →</button></div></div>
+<div class="examples" role="group" aria-label="Jump to an example in this archive"><button id="example-ore" type="button">Show ore-side example</button><button id="example-other" type="button">Show other-side example</button></div>
+<svg id="dock-plot" viewBox="0 0 600 354" role="img" aria-labelledby="plot-title plot-desc"><title id="plot-title">Upper Harbor vessel plot</title><desc id="plot-desc">Historical reported vessel positions near the working ore berth. An accompanying list gives the same decisions.</desc><rect width="600" height="354" fill="#dbecee"/><g id="plot-reference"></g><g id="plot-ships"></g></svg>
+<ul id="vessels" class="vessels"></ul>
+<p class="fine">Chart is for shore viewing, not navigation. The plot only shows the area around the working dock. A ship with no report in the displayed interval won’t be drawn; it may still be present.</p>
+</div>
+</section>
+<section class="notes" aria-labelledby="sources-title"><p class="overline">03 / READ THE EVIDENCE</p><h2 id="sources-title">Three different things</h2><dl><div><dt>In the harbor</dt><dd>A reported ship nearby can be passing, waiting, or headed for another dock.</dd></div><div><dt>At the ore-side berth</dt><dd>Slow, repeated positions on the northeast face put the ship alongside the likely loading berth. The other face and the nearby merchandise dock are different.</dd></div><div><dt>Loading confirmed</dt><dd>Requires a direct view or a dated report that actually says loading. It never comes from an AIS dot alone.</dd></div></dl><p>Sources: <a href="https://www.nauticalcharts.noaa.gov/publications/coast-pilot/files/cp6/CPB6_WEB.pdf#page=457">NOAA Coast Pilot: Upper Harbor wharves ↗</a> · <a href="https://www.fisheries.noaa.gov/inport/item/77594">NOAA 2025 historical AIS ↗</a> · <a href="https://www.openstreetmap.org/way/216267672">© OpenStreetMap contributors: dock outline ↗</a> (<a href="https://www.openstreetmap.org/copyright">ODbL</a>).</p></section>
+</main>
+<footer class="footer">Built by <a href="/">Chris Izworski</a> <span>·</span> <a href="/freighters/">Great Lakes Freighter Central</a></footer>
+</body>
+</html>
