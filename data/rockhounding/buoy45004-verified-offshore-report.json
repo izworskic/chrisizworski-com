@@ -4,25 +4,24 @@
   "modelGrid": "2p5km",
   "sourceBuoy": "https://www.ndbc.noaa.gov/data/realtime2/45004.txt",
   "sourceModel": "NOAA_GLWU_GRIB2",
-  "asOfISO": "2026-12-02T06:04:10.000Z",
+  "asOfISO": "2026-12-03T10:35:18.000Z",
   "toleranceMinutes": 30,
   "maxLeadHours": 24,
   "observedSamplesAvailable": 2982,
-  "eligibleForecastRows": 444,
-  "totalIssuedForecastCandidates": 846,
-  "supersededForecastCandidates": 402,
+  "eligibleForecastRows": 442,
+  "totalIssuedForecastCandidates": 820,
+  "supersededForecastCandidates": 378,
   "forecastSelectionPolicy": "LATEST_NOMINAL_ISSUE_PER_VALID_HOUR",
   "nominalIssueDoesNotProvePublicationAvailability": true,
-  "matchedPairs": 218,
-  "unmatchedForecastRows": 226,
+  "matchedPairs": 194,
+  "unmatchedForecastRows": 248,
   "distinctModelCells": [
     {
       "cell": "47.578791,-86.573970",
-      "matches": 218
+      "matches": 194
     }
   ],
   "distinctObservationDays": [
-    "2026-11-11",
     "2026-11-12",
     "2026-11-13",
     "2026-11-14",
@@ -34,8 +33,6 @@
     "2026-11-20"
   ],
   "issueCyclesRepresented": [
-    "2026-11-11T18:00:00.000Z",
-    "2026-11-12T06:00:00.000Z",
     "2026-11-12T18:00:00.000Z",
     "2026-11-13T06:00:00.000Z",
     "2026-11-13T18:00:00.000Z",
@@ -63,12 +60,12 @@
   },
   "status": "PRELIMINARY_OFFSHORE_PAIRS_NOT_CALIBRATED",
   "metrics": {
-    "maeM": 0.2167,
-    "rmseM": 0.2771,
-    "meanBiasM": 0.0888
+    "maeM": 0.2132,
+    "rmseM": 0.274,
+    "meanBiasM": 0.1119
   },
-  "matchedPairsInRawPreview": 200,
-  "matchesPreviewTruncated": true,
+  "matchedPairsInRawPreview": 194,
+  "matchesPreviewTruncated": false,
   "stratifiedOffshoreEvidence": {
     "schemaVersion": "offshore-buoy45004-stratified-research-v1",
     "source": "NDBC_45004_ACTUAL_OBSERVED_WAVE_HEIGHT",
@@ -79,9 +76,8 @@
     "elevationIsNotNwsHazardThreshold": true,
     "leadTime": {
       "1-6h": {
-        "pairs": 120,
+        "pairs": 108,
         "distinctDays": [
-          "2026-11-11",
           "2026-11-12",
           "2026-11-13",
           "2026-11-14",
@@ -92,16 +88,15 @@
           "2026-11-19",
           "2026-11-20"
         ],
-        "maeM": 0.1997,
-        "rmseM": 0.2688,
-        "meanBiasM": 0.0828,
+        "maeM": 0.2048,
+        "rmseM": 0.2734,
+        "meanBiasM": 0.1004,
         "canInterpret": true,
         "status": "DESCRIPTIVE_OFFSHORE_SAMPLE_NOT_CALIBRATED"
       },
       "7-12h": {
-        "pairs": 96,
+        "pairs": 84,
         "distinctDays": [
-          "2026-11-12",
           "2026-11-13",
           "2026-11-14",
           "2026-11-15",
@@ -111,9 +106,9 @@
           "2026-11-19",
           "2026-11-20"
         ],
-        "maeM": 0.2381,
-        "rmseM": 0.2883,
-        "meanBiasM": 0.0935,
+        "maeM": 0.224,
+        "rmseM": 0.2758,
+        "meanBiasM": 0.1243,
         "canInterpret": true,
         "status": "DESCRIPTIVE_OFFSHORE_SAMPLE_NOT_CALIBRATED"
       },
@@ -144,9 +139,8 @@
         "status": "DESCRIPTIVE_OFFSHORE_SAMPLE_NOT_CALIBRATED"
       },
       "0.5-to-1m": {
-        "pairs": 43,
+        "pairs": 40,
         "distinctDays": [
-          "2026-11-11",
           "2026-11-14",
           "2026-11-15",
           "2026-11-16",
@@ -154,16 +148,15 @@
           "2026-11-18",
           "2026-11-20"
         ],
-        "maeM": 0.1195,
-        "rmseM": 0.1426,
-        "meanBiasM": -0.0126,
+        "maeM": 0.1242,
+        "rmseM": 0.1465,
+        "meanBiasM": -0.0093,
         "canInterpret": true,
         "status": "DESCRIPTIVE_OFFSHORE_SAMPLE_NOT_CALIBRATED"
       },
       "at-least-1m": {
-        "pairs": 148,
+        "pairs": 127,
         "distinctDays": [
-          "2026-11-11",
           "2026-11-12",
           "2026-11-13",
           "2026-11-14",
@@ -173,33 +166,22 @@
           "2026-11-19",
           "2026-11-20"
         ],
-        "maeM": 0.2609,
-        "rmseM": 0.321,
-        "meanBiasM": 0.1504,
+        "maeM": 0.2591,
+        "rmseM": 0.3209,
+        "meanBiasM": 0.1925,
         "canInterpret": true,
         "status": "DESCRIPTIVE_OFFSHORE_SAMPLE_NOT_CALIBRATED"
       }
     },
     "observedUtcDay": {
-      "2026-11-11": {
-        "pairs": 6,
-        "distinctDays": [
-          "2026-11-11"
-        ],
-        "maeM": 0.2233,
-        "rmseM": 0.2884,
-        "meanBiasM": -0.2233,
-        "canInterpret": true,
-        "status": "DESCRIPTIVE_OFFSHORE_SAMPLE_NOT_CALIBRATED"
-      },
       "2026-11-12": {
-        "pairs": 24,
+        "pairs": 6,
         "distinctDays": [
           "2026-11-12"
         ],
-        "maeM": 0.2333,
-        "rmseM": 0.2801,
-        "meanBiasM": 0.0017,
+        "maeM": 0.1767,
+        "rmseM": 0.1828,
+        "meanBiasM": 0.1767,
         "canInterpret": true,
         "status": "DESCRIPTIVE_OFFSHORE_SAMPLE_NOT_CALIBRATED"
       },
@@ -294,10 +276,10 @@
     },
     "highWaveEpisodes": [
       {
-        "firstAt": "2026-11-11T21:50:00.000Z",
+        "firstAt": "2026-11-12T18:50:00.000Z",
         "lastAt": "2026-11-14T12:50:00.000Z",
-        "matchedHighWaveHours": 64,
-        "peakObservedHeightM": 2.1
+        "matchedHighWaveHours": 43,
+        "peakObservedHeightM": 1.8
       },
       {
         "firstAt": "2026-11-16T16:50:00.000Z",
@@ -307,8 +289,8 @@
       }
     ],
     "evidence": {
-      "matchedPairs": 218,
-      "distinctObservedDays": 10,
+      "matchedPairs": 194,
+      "distinctObservedDays": 9,
       "highWaveObservedThresholdM": 1,
       "separatedElevatedWaveEpisodes": 2,
       "independentlySampledHighWaveEpisodes": 2,
@@ -324,90 +306,6 @@
     "limitations": "High-wave >=1m is a descriptive stratification boundary, NOT a storm-warning or beach safety threshold. Nearby buoy forecasts are not Agate shoreline waves."
   },
   "matches": [
-    {
-      "issueAt": "2026-11-12T06:00:00.000Z",
-      "forecastValidAt": "2026-11-12T13:00:00.000Z",
-      "buoyObservedAt": "2026-11-12T12:50:00.000Z",
-      "buoyStation": "45004",
-      "modelGrid": "2p5km",
-      "modelCell": "47.578791,-86.573970",
-      "modelCellDistanceKm": 1.016,
-      "leadHours": 7,
-      "modelHeightM": 1.71,
-      "observedHeightM": 1.5,
-      "timeOffsetMinutes": -10,
-      "modelMinusObservedM": 0.21
-    },
-    {
-      "issueAt": "2026-11-12T06:00:00.000Z",
-      "forecastValidAt": "2026-11-12T14:00:00.000Z",
-      "buoyObservedAt": "2026-11-12T13:50:00.000Z",
-      "buoyStation": "45004",
-      "modelGrid": "2p5km",
-      "modelCell": "47.578791,-86.573970",
-      "modelCellDistanceKm": 1.016,
-      "leadHours": 8,
-      "modelHeightM": 1.72,
-      "observedHeightM": 1.6,
-      "timeOffsetMinutes": -10,
-      "modelMinusObservedM": 0.12
-    },
-    {
-      "issueAt": "2026-11-12T06:00:00.000Z",
-      "forecastValidAt": "2026-11-12T15:00:00.000Z",
-      "buoyObservedAt": "2026-11-12T14:50:00.000Z",
-      "buoyStation": "45004",
-      "modelGrid": "2p5km",
-      "modelCell": "47.578791,-86.573970",
-      "modelCellDistanceKm": 1.016,
-      "leadHours": 9,
-      "modelHeightM": 1.7,
-      "observedHeightM": 1.4,
-      "timeOffsetMinutes": -10,
-      "modelMinusObservedM": 0.3
-    },
-    {
-      "issueAt": "2026-11-12T06:00:00.000Z",
-      "forecastValidAt": "2026-11-12T16:00:00.000Z",
-      "buoyObservedAt": "2026-11-12T15:50:00.000Z",
-      "buoyStation": "45004",
-      "modelGrid": "2p5km",
-      "modelCell": "47.578791,-86.573970",
-      "modelCellDistanceKm": 1.016,
-      "leadHours": 10,
-      "modelHeightM": 1.67,
-      "observedHeightM": 1.4,
-      "timeOffsetMinutes": -10,
-      "modelMinusObservedM": 0.27
-    },
-    {
-      "issueAt": "2026-11-12T06:00:00.000Z",
-      "forecastValidAt": "2026-11-12T17:00:00.000Z",
-      "buoyObservedAt": "2026-11-12T16:50:00.000Z",
-      "buoyStation": "45004",
-      "modelGrid": "2p5km",
-      "modelCell": "47.578791,-86.573970",
-      "modelCellDistanceKm": 1.016,
-      "leadHours": 11,
-      "modelHeightM": 1.65,
-      "observedHeightM": 1.5,
-      "timeOffsetMinutes": -10,
-      "modelMinusObservedM": 0.15
-    },
-    {
-      "issueAt": "2026-11-12T06:00:00.000Z",
-      "forecastValidAt": "2026-11-12T18:00:00.000Z",
-      "buoyObservedAt": "2026-11-12T17:50:00.000Z",
-      "buoyStation": "45004",
-      "modelGrid": "2p5km",
-      "modelCell": "47.578791,-86.573970",
-      "modelCellDistanceKm": 1.016,
-      "leadHours": 12,
-      "modelHeightM": 1.64,
-      "observedHeightM": 1.4,
-      "timeOffsetMinutes": -10,
-      "modelMinusObservedM": 0.24
-    },
     {
       "issueAt": "2026-11-12T18:00:00.000Z",
       "forecastValidAt": "2026-11-12T19:00:00.000Z",
