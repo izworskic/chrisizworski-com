@@ -267,3 +267,13 @@ button,a{-webkit-tap-highlight-color:transparent}
   [data-analytics-page="great-lakes-freighter-tracker"] .tracker-top{padding:11px 12px}
   [data-analytics-page="great-lakes-freighter-tracker"] .tracker-title-row{margin-bottom:10px}
 }
+
+/* A short, decision-first companion to the existing Straits map preset. */
+.mast-watch[hidden]{display:none}
+.mast-watch{padding:16px clamp(14px,3vw,25px);background:#eef6fa;color:#153248;border-block:1px solid #c5d9e4}
+.mast-watch-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.mast-watch h3{margin:0;font-size:1.25rem;line-height:1.25}
+.mast-watch-tag{border:1px solid #a4c1d2;border-radius:2rem;padding:3px 9px;font-size:.76rem;white-space:nowrap}
+.mast-watch-answer{font-size:1.12rem;font-weight:700;margin:10px 0 4px;overflow-wrap:anywhere}
+#mast-watch-detail{margin:0 0 9px}
+.mast-watch-note{color:#334d5d;margin:7px 0 0;font-size:.84rem}

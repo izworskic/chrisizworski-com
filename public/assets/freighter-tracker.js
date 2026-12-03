@@ -361,14 +361,66 @@
     setStatus((lastFailed?"Refresh unavailable; retained ":"")+vessels.length+" recent reports · "+view.label+" · checked "+new Date(reports.checkedAt).toLocaleTimeString("en-US",{hour:"numeric",minute:"2-digit",timeZone:"America/Detroit",timeZoneName:"short"})+(map?"":" · map unavailable"),lastFailed?"slow":vessels.length?"loaded":"");
     sourceCredits.textContent="Source credits: "+reports.attribution.map(function(a){return a.credit;}).join(" · ");
   }
+  var bridgePanel=document.getElementById("mackinac-ship-window");
+  var bridgeAnswer=document.getElementById("mast-watch-answer");
+  var bridgeDetail=document.getElementById("mast-watch-detail");
+  var bridgeCredits=document.getElementById("mast-watch-credit");
+  var bridgeSources=new Set(bridgePanel?.dataset.approvedSources?.split(",") || []);
+  var bridgeApproved=bridgeSources.size>0;
+  var bridgeWatch=bridgeApproved && window.MackinacShipWindow?.createWatch();
+  // Ingest all local reports as evidence barriers, but evaluate and render only
+  // reports from contributing sources explicitly named by the server policy.
+  function approvedBridgeVessels(vessels) {
+    return vessels.filter(function(v){return typeof v?.source==="string"&&bridgeSources.has(v.source.toLowerCase());});
+  }
+  if(bridgeWatch && reports)bridgeWatch.update(reports.vessels,Date.now());
+  var bridgeTime=new Intl.DateTimeFormat("en-US",{hour:"numeric",minute:"2-digit",timeZone:"America/Detroit",timeZoneName:"short"});
+  function renderBridgeWatch() {
+    if(!bridgePanel)return;
+    bridgePanel.hidden=activeView!=="mackinac";
+    if(bridgePanel.hidden)return;
+    var now=Date.now();
+    var next=reports&&!lastFailed&&bridgeWatch ? bridgeWatch.next(approvedBridgeVessels(reports.vessels),now) : null;
+    var answer,detail,credit="",creditHref="";
+    if(next){
+      answer=next.name;
+      var src=String(next.source).toLowerCase();
+      if(src==="aishub"){credit="Data: AISHub contributors";creditHref="https://www.aishub.net/";}
+      else {var attribution=reports.attribution?.find(function(a){return a.source===next.source;});
+        credit=attribution?.credit||next.source;
+      }
+      detail=next.direction+" · Estimated "+
+        (next.start===now ? "now" : bridgeTime.format(next.start))+" to "+bridgeTime.format(next.end)+
+        " · Position reported "+bridgeTime.format(next.seen);
+    }else if(!bridgeApproved){
+      answer="Live passage windows are not available yet";
+      detail="The official camera and public viewing spot are still available below.";
+    }else if(lastFailed || !bridgeWatch){
+      answer="Ship passage estimate unavailable";
+      detail="Use the camera or try refreshing. A failed update does not mean no ships are coming.";
+    }else if(!reports){
+      answer="Checking recent ship positions…";detail="";
+    }else{
+      answer="No supported bridge passage window yet";
+      detail="Two consistent, recent positions are needed to show a window. Nearby ships can appear on the map before a window is available.";
+    }
+    if(bridgeAnswer.textContent!==answer)bridgeAnswer.textContent=answer;
+    if(bridgeDetail.textContent!==detail)bridgeDetail.textContent=detail;
+    if(bridgeCredits.textContent!==credit){
+      if(creditHref){var anchor=node("a",credit);anchor.href=creditHref;bridgeCredits.replaceChildren(anchor);}
+      else bridgeCredits.textContent=credit;
+    }
+    bridgeCredits.hidden=!credit;
+  }
+
   async function loadVessels() {
     if(busy)return;busy=true;refreshButton.disabled=true;
     try{
       var r=await fetch("/api/freighter-ais",{signal:AbortSignal.timeout(12000)}), data=await r.json();
-      if(!r.ok||!data.ok||!Array.isArray(data.vessels))throw new Error("AIS unavailable");
-      reports=data;lastFailed=false;renderVessels();
+      if(!r.ok||!data.ok||!Array.isArray(data.vessels)||!Array.isArray(data.attribution))throw new Error("AIS unavailable");
+      reports=data;lastFailed=false;if(bridgeWatch)bridgeWatch.update(data.vessels,Date.now());renderVessels();
     }catch(_){lastFailed=true;if(reports)renderVessels();else{publishHubActivity(Date.now());updateHubFleet(null,0,"");if(activityChecked)activityChecked.textContent="AIS unavailable; no corridor counts can be shown.";setStatus("Vessel reports unavailable. Try refresh or the passage links below.","slow");vesselList.replaceChildren(node("li","The feed did not return usable data. This is not a zero-traffic report."));vesselSearchStatus.textContent="Search unavailable: no current AIS reports loaded. Try refresh or the external passage sources."; }}
-    finally{busy=false;refreshButton.disabled=false;}
+    finally{busy=false;refreshButton.disabled=false;renderBridgeWatch();}
   }
 
   function cleanHash(value) {
@@ -520,6 +572,7 @@
     var settings = options || {};
     activeView = key;
     markButtons(key);
+    renderBridgeWatch();
     corridorLabel.textContent = "Current map: " + view.label;
     corridorTitle.textContent = view.label;
     corridorCopy.textContent = view.description;
@@ -599,7 +652,9 @@
   // Seeded reports work immediately, including when the next refresh fails.
   loadVessels();
   function expireReports(){
-    if(!reports || document.hidden)return;
+    if(document.hidden)return;
+    renderBridgeWatch();
+    if(!reports)return;
     var now=Date.now(), fresh=reports.vessels.filter(function(v){return recent(v,now);});
     if(fresh.length!==reports.vessels.length){reports.vessels=fresh;renderVessels();}
     else if(selectedMmsi){var selected=fresh.find(function(v){return String(v.mmsi)===selectedMmsi;});if(selected)showShip(selected,now);}
