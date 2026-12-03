@@ -20,8 +20,8 @@ h1,h2,p{margin:0}h1{font:600 clamp(1.7rem,3.6vw,3.15rem)/1.04 Georgia,serif;lett
 #carto-map{opacity:0;pointer-events:none}.map-frame.carto-active #carto-map{opacity:1;pointer-events:auto}.map-frame.carto-active #dock-plot{visibility:hidden}
 #map-placeholder{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:min(95%,25rem);padding:.8rem;background:#fff;color:var(--ink)}
 .ship-overlay{pointer-events:none;z-index:500}.map-ship{position:absolute;transform:translate(-50%,-50%);display:grid;place-items:center;width:max(44px,var(--icon-width));height:44px;padding:0;border:0;background:none;pointer-events:auto;--hull:#164864;color:#53646a;isolation:isolate}
-.map-ship svg{width:var(--icon-width);height:auto;overflow:visible;transform:translateY(-17px);filter:drop-shadow(0 1px 2px #213a42aa)}.map-ship.type-tanker{--hull:#594674}.map-ship.type-unknown{--hull:#53646a}
-.map-ship .ship-hull{fill:var(--hull);stroke:white;stroke-width:2;stroke-linejoin:round}.map-ship .ship-house,.map-ship .ship-stack,.map-ship .ship-hatch,.map-ship .ship-tank{fill:#f1f5ec;stroke:var(--hull);stroke-width:1.2}.map-ship .ship-window,.map-ship .ship-windows,.map-ship .ship-detail,.map-ship .ship-mast{fill:none;stroke:var(--hull);stroke-width:1.8}
+
+
 .map-ship .fix-dot{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:7px;height:7px;background:#173d57;border:1px solid white;border-radius:50%;box-shadow:0 0 0 1px #173d57}.map-ship .fix-dot::before{content:'';position:absolute;bottom:100%;left:2px;height:8px;border-left:1px solid #173d57}.map-ship[aria-pressed=true]{z-index:3}.map-ship[aria-pressed=true] .fix-dot{box-shadow:0 0 0 2px white,0 0 0 4px #9a5b16}
 .chart-legend,.map-state{padding:.4rem .65rem;color:var(--muted);font-size:.75rem}.chart-legend{display:flex;flex-wrap:wrap;gap:.25rem .8rem}.chart-legend span{display:inline-flex;align-items:center;gap:.25rem}.chart-legend i{width:1rem;height:4px;display:inline-block}.key-northeast{background:var(--ore)}.key-southwest{background:var(--other)}.chart-legend .key-public{width:.6rem;height:.6rem;border-radius:50%;background:var(--park)}.map-state{padding-top:0;min-height:3.15em}
 .rail-date{margin-bottom:.45rem}.instrument-rail .eyebrow{font-size:.67rem}
@@ -35,3 +35,9 @@ h1,h2,p{margin:0}h1{font:600 clamp(1.7rem,3.6vw,3.15rem)/1.04 Georgia,serif;lett
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;scroll-behavior:auto!important}}
 
 .map-ship-name{display:none;pointer-events:none;position:absolute;left:50%;bottom:calc(100% + 3px);transform:translateX(-50%);white-space:nowrap;font:750 10px/1.2 system-ui,sans-serif;color:#173d51;background:white;padding:3px 5px;border:1px solid #789fa5;border-radius:3px;box-shadow:0 1px 2px #173d5122}.map-ship[aria-pressed=true] .map-ship-name{display:block}.vessels li:has(.ship-select[aria-pressed=true])>span{display:none}.vessels li:has(.ship-select[aria-pressed=true]) .ship-select{font-size:.78rem;min-height:38px}#vessel-inspector img{max-height:175px}
+
+/* Duluth harbor marker geometry and state colors. Historical fix dot remains at the exact point. */
+.map-ship .ship-glyph{display:block;width:var(--icon-width);height:auto;transform:translateY(-17px);filter:drop-shadow(0 2px 3px rgba(18,52,64,.38))}
+.map-ship .ship-glyph svg{display:block;width:100%;height:auto;overflow:visible}
+.map-ship.is-local .ship-hull{fill:#567d8b}.map-ship.is-stopped .ship-hull{fill:#8a6a42}.map-ship.is-selected .ship-hull{fill:#b9572a}
+.map-ship.is-selected .ship-glyph{filter:drop-shadow(0 0 6px rgba(185,87,42,.7)) drop-shadow(0 2px 3px rgba(18,52,64,.42))}

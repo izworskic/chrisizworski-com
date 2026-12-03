@@ -46,6 +46,8 @@ const app=http.createServer((req,res)=>{
    assert.match(await page.locator('#vessels').innerText(),/GREAT REPUBLIC/);
    assert.match(await page.locator('#vessel-inspector').innerText(),/GREAT REPUBLIC.+northeast dock side.+193 m/s);
    assert.ok(await page.locator('.map-ship.type-cargo.size-large .ship-hull').first().isVisible());
+   assert.equal(await page.locator('.map-ship.is-selected .ship-hull').first().evaluate(e=>getComputedStyle(e).fill),'rgb(185, 87, 42)');
+   assert.equal(await page.locator('.map-ship.is-selected .ship-window').first().evaluate(e=>getComputedStyle(e).fill),'rgb(36, 72, 84)');
    assert.equal(await page.locator('#dock-plot').evaluate(n=>n.classList.contains('has-shoreline')),true);
    await page.locator('#map-harbor').focus();await page.keyboard.press('Enter');
    assert.equal(await page.locator('#map-harbor').getAttribute('aria-pressed'),'true');

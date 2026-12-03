@@ -60,9 +60,7 @@ function showInspector(){
 function shipIcon(v){
  const icons=window.SeawayVesselIcons;
  const visual=icons?.icon({...v,speedKnots:v.latest?.[3]},{zoom:lens==='dock'?14:10,selected:current?.ships[focused]===v});
- // The shared glyph supplies a type silhouette, not a reported heading. Scale
- // its illustration by actual length within a legible bounded symbol range.
- if(visual&&v.lengthMeters!=null)visual.size=[Math.round(Math.max(42,Math.min(94,44+v.lengthMeters*.20))),visual.size[1]];
+ // Use Duluth's exact shared screen-size bands, not an independent length formula.
  return visual||{kind:'unknown',band:'unknown',label:'Type unknown',size:[44,32]};
 }
 function lengthLabel(v){
@@ -85,14 +83,14 @@ function frameAnnouncement(){
 }
 function choose(index){
  focused=index;photoOpen=true;
- for(const b of document.querySelectorAll('.ship-select, .map-ship'))b.setAttribute('aria-pressed',String(Number(b.dataset.ship)===index));
+ for(const b of document.querySelectorAll('.ship-select, .map-ship')){const selected=Number(b.dataset.ship)===index;b.setAttribute('aria-pressed',String(selected));if(b.classList.contains('map-ship')){b.classList.toggle('is-selected',selected);const v=current?.ships[Number(b.dataset.ship)];b.classList.toggle('is-stopped',!selected&&v?.latest?.[3]<=.5);b.classList.toggle('is-local',!selected&&v?.latest?.[3]>.5);const shape=shipIcon(v);b.style.setProperty('--icon-width',shape.size[0]+'px');}}
  showInspector();
  const boat=current?.ships[index];
  if(boat)announce(boat.name+'. '+message(boat)+'. '+lengthLabel(boat)+'.');
 }
 function hullMarkup(button,shape){
- if(shape.html)button.innerHTML=shape.html; // Only constant SVG from the shared first-party icon renderer.
- else button.append(el('span','◆'));
+ if(shape.html)button.innerHTML='<span class="ship-glyph" aria-hidden="true">'+shape.html+'</span>'; // Shared first-party SVG only.
+ else button.append(el('span','?'));
  const dot=el('span');dot.className='fix-dot';dot.setAttribute('aria-hidden','true');button.append(dot);
 }
 function moveMarkers(){
@@ -136,7 +134,7 @@ function renderPositions(){
   row.append(detail);ships.append(row);
   if(!viewable)return;
   const [x,y]=coords;
-  const b=el('button');b.type='button';b.className='map-ship type-'+icon.kind+' size-'+icon.band;
+  const b=el('button');b.type='button';b.className='map-ship ship-map-marker soo-ais-symbol type-'+icon.kind+' size-'+icon.band+' '+(focused===index?'is-selected':boat.latest?.[3]<=.5?'is-stopped':'is-local');
   b.dataset.ship=String(index);b.style.left=x+'px';b.style.top=y+'px';b.style.setProperty('--icon-width',icon.size[0]+'px');
   b.setAttribute('aria-label',boat.name+', '+icon.label+', '+lengthLabel(boat)+', '+boat.label);
   b.setAttribute('aria-pressed',String(focused===index));b.title=boat.name+' · '+boat.label;hullMarkup(b,icon);
