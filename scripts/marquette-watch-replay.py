@@ -30,8 +30,10 @@ def reduce_vessel(identity, track):
         if minute not in selected_minutes:
             points.append(point)
             selected_minutes.add(minute)
+    types, lengths = track.get("types", set()), track.get("lengths", set())
     return {"name": track["name"] or f"MMSI {identity}", "points": points,
-            "conflicts": conflicts}
+            "conflicts": conflicts, "shipType": next(iter(types)) if len(types) == 1 else None,
+            "lengthMeters": next(iter(lengths)) if len(lengths) == 1 else None}
 
 def record_point(track, point):
     seconds = track["seconds"]
@@ -79,7 +81,10 @@ def sample(path):
                 archive.kill()
                 raise ValueError("Regional input exceeds row cap")
             identity = row["mmsi"]
-            track = tracks.setdefault(identity, {"name": row["vessel_name"].strip(), "seconds": {}})
+            track = tracks.setdefault(identity, {"name": row["vessel_name"].strip(), "seconds": {}, "types": set(), "lengths": set()})
+            track["types"].add(vessel_type)
+            if length <= 500:
+                track["lengths"].add(length)
             point = [int(stamp.timestamp()), lat, lon, speed]
             record_point(track, point)
         if archive.wait() != 0:
@@ -91,6 +96,6 @@ def sample(path):
 if __name__ == "__main__":
     if not 1 <= len(sys.argv[1:]) <= 8:
         raise SystemExit(__doc__)
-    print(json.dumps({"version": 2, "license": "CC0-1.0", "metadata": METADATA,
+    print(json.dumps({"version": 3, "license": "CC0-1.0", "metadata": METADATA,
                       "sampleNote": "Fixed UTC pilot days; not a census of current traffic.",
                       "days": [sample(path) for path in sorted({Path(p) for p in sys.argv[1:]})]}, separators=(",", ":")))

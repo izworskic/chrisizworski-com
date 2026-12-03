@@ -7,7 +7,7 @@ const replay=JSON.parse(fs.readFileSync(p.join(root,'replay-2025.json')));
 const mod=()=>import('../public/marquette-ore-dock/watch-core.mjs');
 test('historic NOAA source is bounded, pinned and independently replayable',()=>{
  assert.equal(replay.license,'CC0-1.0');
- assert.equal(replay.version,2);
+ assert.equal(replay.version,3);
  assert.ok(replay.days.every(day=>day.vessels.every(v=>Array.isArray(v.conflicts))));
  assert.deepEqual(replay.days.map(d=>[d.utcDay,d.inputRows,d.sha256]),[
   ['2025-08-15',8696714,'653af1f277a299ac557b905b283cde351050f8ae28e250f136cbf609eeaefd52'],
@@ -15,6 +15,7 @@ test('historic NOAA source is bounded, pinned and independently replayable',()=>
  ]);
  assert.equal(replay.days[0].vessels.length,0);
  assert.deepEqual(replay.days[1].vessels.map(v=>[v.name,v.points.length]),[['KAYE E BARKER',170],['GREAT REPUBLIC',356]]);
+ assert.deepEqual(replay.days[1].vessels.map(v=>[v.shipType,v.lengthMeters]),[[70,228],[70,193]]);
 });
 test('real ship reports distinguish both sides, wider harbor and empty sample; never says loading',async()=>{
  const {frame,openingFrame}=await mod();
@@ -70,11 +71,31 @@ test('malformed observations and archive dates do not create a result',async()=>
 });
 test('static fallback leads with unknown activity, public park and dated photo; pilot is noindex',()=>{
  const html=fs.readFileSync(p.join(root,'index.html'),'utf8');
- assert.match(html,/Current loading not verified/);
+ assert.match(html,/When should you go/);
+ assert.match(html,/No current ship or loading time verified here/);
+ assert.match(html,/Lower Harbor dock downtown/);
+ assert.doesNotMatch(html,/<iframe/i);
  assert.match(html,/noindex,follow/);
  assert.match(html,/Lakeshore Boulevard/);
  assert.match(html,/creativecommons\.org\/licenses\/by-sa\/4\.0/);
  assert.match(html,/ais\.boatnerd\.com\/passage\/port\/Marquette/);
  assert.match(html,/maps\/search\/\?api=1/);
  assert.doesNotMatch(html,/loading now|dock clear|next arrival in/i);
+});
+
+test('the harbor map uses reproducible Census source geometry and moves real geodetic positions',async()=>{
+ const shoreline=JSON.parse(fs.readFileSync(p.join(root,'shoreline.json')));
+ assert.equal(shoreline.sourceSha256,'045446ec37225959ff5ebba7e1b5dcfdab8149590edf5fd85cb17a13955381ad');
+ assert.equal(shoreline.geometry.type,'MultiPolygon');
+ const {present,project}=await import('../public/marquette-ore-dock/watch-map.mjs');
+ assert.ok(present(46.579,-87.388,'dock'));
+ assert.equal(present(46.58,-87.333,'dock'),false);
+ assert.ok(present(46.58,-87.333,'harbor'));
+ assert.ok(project(46.58,-87.333,'harbor')[0]>project(46.58,-87.346,'harbor')[0]);
+});
+test('malformed or conflicting vessel metadata never becomes confirmed type or size',async()=>{
+ const {intervalForTrack}=await mod();
+ const t=1760493000, point=[t,46.57892,-87.38712,0.2];
+ const v=intervalForTrack({name:'FIXTURE',shipType:'70',lengthMeters:999,points:[point]},t,t+30);
+ assert.equal(v.shipType,null);assert.equal(v.lengthMeters,null);
 });

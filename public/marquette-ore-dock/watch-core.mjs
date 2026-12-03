@@ -4,7 +4,7 @@ export const ORE_FACE = Object.freeze({start:Object.freeze([46.5806475,-87.38947
 export const OTHER_FACE = Object.freeze({start:Object.freeze([46.5805625,-87.3895686]), end:Object.freeze([46.5774832,-87.3858330])});
 export const PLOT = Object.freeze({minLat:46.5745,maxLat:46.5830,minLon:-87.3930,maxLon:-87.3750});
 export const SHORE_VIEW = Object.freeze([46.580989,-87.383867]); // Wikicommons camera point; not a parking coordinate.
-export const LABEL = Object.freeze({ore:'Near the northeast dock side', other:'Near the southwest dock side', harbor:'Reported in Upper Harbor', near:'Reported nearby, outside the dock plot', conflict:'Conflicting latest reports — position withheld'});
+export const LABEL = Object.freeze({ore:'Near the northeast dock side', other:'Near the southwest dock side', harbor:'Reported in Upper Harbor', near:'Reported near the harbor approaches', conflict:'Conflicting latest reports — position withheld'});
 
 function local([lat,lon], [baseLat,baseLon]) {
  return [(lon-baseLon)*111195*Math.cos(baseLat*Math.PI/180),(lat-baseLat)*111195];
@@ -47,7 +47,12 @@ export function intervalForTrack(track, start, end){
  const last=ordered.at(-1);
  if(!last)return null;
  const name=String(track.name||'Unnamed vessel').slice(0,100);
- if(last[1]===null)return {name,state:'conflict',label:LABEL.conflict,latest:null,conflictAt:last[0],reports:0};
+ const identity={
+  name,
+  shipType:Number.isInteger(track.shipType)&&track.shipType>=1&&track.shipType<=99?track.shipType:null,
+  lengthMeters:Number.isInteger(track.lengthMeters)&&track.lengthMeters>0&&track.lengthMeters<=500?track.lengthMeters:null,
+ };
+ if(last[1]===null)return {...identity,state:'conflict',label:LABEL.conflict,latest:null,conflictAt:last[0],reports:0};
  const reports=ordered.slice(ordered.findLastIndex(([,p])=>p===null)+1).map(([,p])=>p);
  const latest=last[1];
  let state=inPlot(latest[1],latest[2])?'harbor':'near';
@@ -59,7 +64,7 @@ export function intervalForTrack(track, start, end){
   for(let i=reports.length-1;i>=0 && faceFor(reports[i])===side;i--)confirmed.push(reports[i]);
   if(confirmed.length>=WATCH_LIMITS.minimumReports && latest[0]-confirmed.at(-1)[0]>=WATCH_LIMITS.minimumSpanSec)state=side;
  }
- return {name, state, label:LABEL[state], latest, reports:reports.length};
+ return {...identity, state, label:LABEL[state], latest, reports:reports.length};
 }
 export function frame(day,index){
  if(!day||!Array.isArray(day.vessels)||!Number.isInteger(index)||index<0||index>95||!/^2025-\d{2}-\d{2}$/.test(day.utcDay))return null;

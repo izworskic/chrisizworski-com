@@ -20,7 +20,13 @@ class ReplayConflictTests(unittest.TestCase):
         for point in [after, early, moved, old, old, early]:
             extractor.record_point(track, point)
         self.assertEqual(extractor.reduce_vessel("123456789", track),
-                         {"name": "FIXTURE", "points": [early, after], "conflicts": [stamp + 25]})
+                         {"name": "FIXTURE", "points": [early, after], "conflicts": [stamp + 25], "shipType": None, "lengthMeters": None})
+
+    def test_metadata_is_used_only_when_consistent(self):
+        track = {"name": "FIXTURE", "seconds": {}, "types": {70}, "lengths": {203, 205}}
+        vessel = extractor.reduce_vessel("123456789", track)
+        self.assertEqual(vessel["shipType"], 70)
+        self.assertIsNone(vessel["lengthMeters"])
 
 if __name__ == "__main__":
     unittest.main()
