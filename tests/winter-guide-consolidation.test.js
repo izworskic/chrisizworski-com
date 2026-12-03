@@ -26,18 +26,14 @@ test('consolidate every source choice exactly once, with real links and qualifie
  assert.equal((html.match(/class="wkd-consolidated-entry"/g)||[]).length,30);
  assert.match(html,/never rely on this guide to establish safe ice/i);
 });
-test('canonical and guide identity preserved; native chapter navigation is before separate editorial sections',()=>{
- const hrefs=['#weekend-desk','#early-snow','#winter-activities','#explore'];
- const hero=html.slice(html.indexOf('<section class="wf-shell wkd-opening"'),html.indexOf('<section class="wf-shell wkd-desk"'));
- for(const href of hrefs)assert.ok(hero.includes('href="'+href+'"'),href);
- assert.ok(html.indexOf('id="weekend-desk"')<html.indexOf('class="wf-shell wkd-winter-scenes"'));
+test('one editorial journey, all canonical fragments and identity preserved',()=>{
+ const nav=html.slice(html.indexOf('<nav class="ed-shell ed-chapter-nav"'),html.indexOf('<section class="ed-shell ed-destinations"'));
+ for(const href of ['#explore','#winter-activities','#early-snow'])assert.ok(nav.includes('href="'+href+'"'),href);
+ assert.match(html,/id="weekend-desk"/);
  assert.ok(html.indexOf('id="explore"')<html.indexOf('id="early-snow"'));
- assert.ok(html.indexOf('id="early-snow"')<html.indexOf('id="doors"'));
- assert.match(html,/<details class="wf-shell wkd-field-notes"/);
- assert.ok(html.indexOf('id="winter-activities"')<html.indexOf('id="doors"'));
+ assert.equal((html.match(/data-base="stop-\d+"/g)||[]).length,12);
+ assert.doesNotMatch(html,/data-door=|data-blueprint=|wkd-ledger-grid|id="wkd-desk-form"/);
  assert.match(html,/rel="canonical" href="https:\/\/chrisizworski\.com\/michigan-winter-weekends\//);
  assert.match(html,/https:\/\/chrisizworski\.com\/#person/);
- assert.equal((html.match(/data-door="/g)||[]).length,4);
- assert.equal((html.match(/data-blueprint="/g)||[]).length,4);
  const ids=[...html.matchAll(/\sid="([^"]+)"/g)].map(m=>m[1]);assert.equal(new Set(ids).size,ids.length);
 });

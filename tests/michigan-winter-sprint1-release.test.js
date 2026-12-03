@@ -4,12 +4,12 @@ import {readFileSync, existsSync} from 'node:fs';
 
 const read = (p) => readFileSync(p, 'utf8');
 
-test('Rank #1 Flagship Michigan Winter Weekend Getaways (/michigan-winter-weekends/) has 12 static weekend bases, 15 verified photos (0 numbered placeholders), four experience doors, and Leaflet map', () => {
+test('Rank #1 Flagship Michigan Winter Weekend Getaways (/michigan-winter-weekends/) has 12 static weekend bases, one cover and 12 credited destination photos, a single editorial index and optional map', () => {
   const html = read('public/michigan-winter-weekends/index.html');
-  const css = read('public/assets/michigan-winter-weekends.css');
-  const js = read('public/assets/michigan-winter-weekends.js');
+  const css = read('public/assets/michigan-winter-editorial.css');
+  const js = read('public/assets/michigan-winter-editorial.js');
 
-  assert.match(html, /<h1\b[^>]*>\s*Michigan winter trips\.\s*<\/h1>/);
+  assert.match(html, /<h1\b[^>]*>Winter<br>\s+in Michigan\.<\/h1>/);
   assert.match(html, /aria-labelledby="winter-trip-heading"/);
   assert.match(html, /<h1\s+id="winter-trip-heading"/);
   assert.match(html, /rel="canonical" href="https:\/\/chrisizworski\.com\/michigan-winter-weekends\/"/);
@@ -23,7 +23,7 @@ test('Rank #1 Flagship Michigan Winter Weekend Getaways (/michigan-winter-weeken
 
   const photos = [...html.matchAll(/<figure class="wf-photo[^]*?<\/figure>/g)];
   const indices = [...html.matchAll(/<div class="wf-story-index"[\s\S]*?<\/div>/g)];
-  assert.equal(photos.length, 15);
+  assert.equal(photos.length, 13);
   assert.equal(indices.length, 0);
 
   for (const [photo] of photos) {
@@ -39,18 +39,16 @@ test('Rank #1 Flagship Michigan Winter Weekend Getaways (/michigan-winter-weeken
     assert.match(b, /target="_blank" rel="noopener noreferrer"/);
   }
 
-  assert.match(html, /id="wkd-blueprint-stage"/);
-  assert.match(html, /id="wf-drive"/);
-  for (const door of ['snow', 'ice', 'stars', 'fleet']) {
-    assert.match(html, new RegExp(`data-door="${door}"`));
-  }
+  assert.match(html, /id="ed-interest"/);
+  assert.match(html, /id="ed-map-disclosure"/);
+  assert.equal((html.match(/data-base="stop-\d+"/g)||[]).length,12);
+  assert.doesNotMatch(html,/data-door=|data-blueprint=|wkd-ledger-grid/);
   assert.ok(html.includes('src="/assets/leaflet-1.9.4.js"'));
   assert.ok(!html.includes('unpkg.com/leaflet'));
-
-  assert.match(js, /doorCards/);
-  assert.match(js, /revealPhotoFallback/);
-  assert.match(js, /groups\s*=\s*new Map/);
-  assert.ok(css.includes('.wkd-blueprint'));
+  assert.match(js,/planner.shortlist/);
+  assert.match(js,/photoFallback/);
+  assert.match(js,/renderMarkers/);
+  assert.ok(css.includes('.ed-cover'));
 });
 
 test('Rank #2 Michigan White Christmas & Christmas-Week Escapes (/michigan-white-christmas-escapes/) has 10 static holiday towns, 13 verified photos (0 numbered placeholders), four holiday choices, and NOAA climatology', () => {
@@ -107,7 +105,7 @@ test('Rank #2 Michigan White Christmas & Christmas-Week Escapes (/michigan-white
 
 test('100% real photograph coverage across all winter field guides with zero .wf-story-index numbered placeholders', () => {
   const guides = [
-    ['public/michigan-winter-weekends/index.html', 15],
+    ['public/michigan-winter-weekends/index.html', 13],
     ['public/michigan-white-christmas-escapes/index.html', 13],
     ['public/michigan-winter-activities/index.html', 19],
     ['public/frozen-michigan/index.html', 12],
