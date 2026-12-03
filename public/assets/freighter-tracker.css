@@ -319,6 +319,8 @@ button,a{-webkit-tap-highlight-color:transparent}
 .mast-park-list button[aria-pressed=true]{color:#78471a}
 .mast-shore-side{font-size:.72rem;text-transform:uppercase;letter-spacing:.05em;color:#425c6a;font-weight:700}
 .mast-park-list p,.mast-park-list a{font-size:.85rem;margin:0 0 4px}
+.mast-park-links{display:flex;flex-wrap:wrap;column-gap:14px}
+.mast-park-links a{display:inline-flex;align-items:center;min-height:44px;color:#174f69;text-decoration:underline;text-underline-offset:3px}
 .mast-shore-actions .context-actions{margin-top:14px}
 
 @media(max-width:520px){.mast-park-list{grid-template-columns:1fr}}

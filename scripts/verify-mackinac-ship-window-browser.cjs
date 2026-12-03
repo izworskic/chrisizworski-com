@@ -5,6 +5,45 @@ const path=require('node:path');
 const http=require('node:http');
 const assert=require('node:assert/strict');
 const {createPageHandler}=require('../lib/freighter-page');
+const {placeSearch}=require('../public/assets/visitor-map-links');
+const publicParkLinks=[
+ [
+  "Bridge View Park",
+  "St. Ignace",
+  "https://stignace.com/attractions/bridge-view-park/",
+  "Park information ↗"
+ ],
+ [
+  "Straits State Park",
+  "St. Ignace",
+  "https://www.michigan.gov/recsearch/parks/straits",
+  "DNR park information ↗"
+ ],
+ [
+  "Alexander Henry Park",
+  "Mackinaw City",
+  "https://www.mackinawcity.org/services/parks-recreation",
+  "Village park information ↗"
+ ],
+ [
+  "Wawatam Park",
+  "Mackinaw City",
+  "https://www.michiganwatertrails.org/location.asp?aid=1781&ait=av",
+  "Public access information ↗"
+ ]
+];
+async function checkPublicParkLinks(region){
+ assert.equal(await region.getByRole('link',{name:/^View in Google Maps:/}).count(),publicParkLinks.length);
+ assert.equal(await region.locator('a[href*="/maps/dir/"]').count(),0);
+ for(const [name,city,official,label] of publicParkLinks){
+  const maps=region.getByRole('link',{name:'View in Google Maps: '+name,exact:true});
+  assert.ok(await maps.isVisible());
+  assert.equal(await maps.getAttribute('href'),placeSearch({role:'public-place',query:name+', '+city+', MI'}));
+  const information=region.getByRole('link',{name:label,exact:true});
+  assert.ok(await information.isVisible());
+  assert.equal(await information.getAttribute('href'),official);
+ }
+}
 const root=path.resolve('public');
 const sample=require('../tests/fixtures/mackinac-noaa-passages.json').cases[1];
 // Shift the same observed geometry by eight hours to exercise daylight without
@@ -150,6 +189,7 @@ const server=http.createServer((req,res)=>{
   assert.equal(await page.locator('#mast-vessel-map').isVisible(),false);
   assert.ok(await page.getByRole('button',{name:'Show all viewing parks'}).isVisible());
   assert.equal(await page.locator('[data-mast-place]').count(),4);
+  await checkPublicParkLinks(page.locator('#mast-shore-actions'));
   assert.equal(await page.locator('#mast-park-map').count(),0);
   assert.ok(await page.getByRole('link',{name:'Official camera #3 ↗'}).isVisible());
   assert.equal(await page.locator('#mast-video iframe').count(),0);
@@ -197,12 +237,29 @@ const server=http.createServer((req,res)=>{
   assert.equal(await unauthorizedPage.getByRole('link',{name:'Data: AISHub contributors'}).count(),0);
   await unauthorized.close();
 
+  // The park links also work without Leaflet and without JavaScript.
+  allowedSources=[];
+  const noLeaflet=await browser.newContext({viewport:{width:390,height:900}});
+  await noLeaflet.route('**/*',r=>{
+   const u=new URL(r.request().url());
+   return u.origin===base && u.pathname!=='/vendor/leaflet/leaflet.js'?r.continue():r.abort();
+  });
+  const unmapped=await noLeaflet.newPage();
+  await unmapped.goto(base+route+'#mackinac');
+  await unmapped.getByText('Live passage windows are not available yet',{exact:true}).waitFor();
+  assert.equal(await unmapped.locator('[data-mast-place]:disabled').count(),4);
+  await checkPublicParkLinks(unmapped.locator('#mast-shore-actions'));
+  assert.equal(await unmapped.locator('.mast-watch-place-pin').count(),0);
+  await noLeaflet.close();
+
   const noJs=await browser.newContext({javaScriptEnabled:false});
   await noJs.route('**/*',r=>new URL(r.request().url()).origin===base?r.continue():r.abort());
   const staticPage=await noJs.newPage();
   await staticPage.goto(base+route+'#mackinac');
   assert.equal(await staticPage.getByRole('heading',{name:'Next ship under the Mackinac Bridge'}).count(),0);
   assert.ok(await staticPage.getByRole('link',{name:'the official bridge cameras'}).isVisible());
+  assert.equal(await staticPage.locator('#mast-shore-fallback button').count(),0);
+  await checkPublicParkLinks(staticPage.locator('#mast-shore-fallback'));
   await noJs.close();
   console.log('Mackinac route: 390/1440, trusted capability, two fixes, no additional request, expiry, outage, tab changes and no-JS fallback passed.');
  }finally{await browser.close();server.close();}
