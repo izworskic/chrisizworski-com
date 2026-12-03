@@ -1,7 +1,7 @@
 'use strict';
 const {test}=require('node:test');
 const assert=require('node:assert/strict');
-const {estimate,createWatch,ORIGIN,MAX_FIX_AGE,project}=require('../public/assets/mackinac-ship-window');
+const {estimate,createWatch,ORIGIN,MAX_FIX_AGE,project,shoreTarget}=require('../public/assets/mackinac-ship-window');
 const {createPageHandler}=require('../lib/freighter-page');
 const sample=require('./fixtures/mackinac-noaa-passages.json');
 const [{prior:westPrior,current:westCurrent}, {prior:eastPrior,current:eastCurrent}]=sample.cases;
@@ -79,4 +79,13 @@ test('an intervening position is a barrier even when only ten seconds earlier',(
  watch.update([eastCurrent],now);
  watch.update([{...eastCurrent,course:280}],now);
  assert.equal(watch.next([eastCurrent],now),null);
+});
+
+test('shore deadline reserves five minutes and is withheld when arrival is too close',()=>{
+ const time=Date.UTC(2025,7,15,12,0,0);
+ assert.equal(shoreTarget({start:time+14*60000+42000},time),time+9*60000);
+ assert.equal(shoreTarget({start:time+10*60000},time),time+5*60000);
+ assert.equal(shoreTarget({start:time+10*60000-1},time),null);
+ assert.equal(shoreTarget({start:time},time),null);
+ assert.equal(shoreTarget(null,time),null);
 });

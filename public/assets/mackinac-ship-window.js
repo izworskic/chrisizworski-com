@@ -101,5 +101,13 @@
       }
     };
   }
-  return Object.freeze({ORIGIN, HALF_GATE_NM, MAX_FIX_AGE, createWatch, estimate, project});
+  // An editorial five-minute settling buffer, not a route or parking forecast.
+  // Only show a time for people already nearby who still have >=5 minutes
+  // before that target. Round towards arriving earlier, never later.
+  function shoreTarget(window, now) {
+    if (!plausible(window?.start) || !plausible(now)) return null;
+    const target = Math.floor((window.start - 5 * 60000) / 60000) * 60000;
+    return target - now >= 5 * 60000 ? target : null;
+  }
+  return Object.freeze({ORIGIN, HALF_GATE_NM, MAX_FIX_AGE, createWatch, estimate, project, shoreTarget});
 });

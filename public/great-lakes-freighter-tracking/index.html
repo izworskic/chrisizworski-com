@@ -25,7 +25,7 @@
 <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48x48.png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="manifest" href="/site.webmanifest">
-<link rel="stylesheet" href="/assets/freighter-tracker.css?v=20261203-straits">
+<link rel="stylesheet" href="/assets/freighter-tracker.css?v=20261203-straits-b">
 <link rel="stylesheet" href="/assets/gazette-latest.css">
 <script type="application/ld+json">{
   "@context": "https://schema.org",
@@ -145,8 +145,8 @@
 <link rel="stylesheet" href="/vendor/leaflet/leaflet.css" integrity="sha256-M3v8pcq9A7OYFbJwD+vis7ft9VkhxZzUn4jssyghIwM=">
 <script defer src="/vendor/leaflet/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="></script>
 <script defer src="/assets/ais-movement.js?v=20261124"></script>
-<script defer src="/assets/mackinac-ship-window.js?v=20261203"></script>
-<script defer src="/assets/freighter-tracker.js?v=20261203-straits"></script>
+<script defer src="/assets/mackinac-ship-window.js?v=20261203b"></script>
+<script defer src="/assets/freighter-tracker.js?v=20261203-straits-b"></script>
 <script defer src="/assets/gazette-latest.js?v=20260920"></script>
 <link rel="stylesheet" href="/assets/detroit-network-teaser.css?v=20260921a">
 <script defer src="/assets/detroit-network-teaser.js?v=20260921a"></script>
@@ -230,18 +230,26 @@
         <div class="mast-watch-heading">
           <div><p class="activity-kicker">STRAITS OF MACKINAC · SHORE WATCH</p>
           <h3 id="mast-watch-title">Next ship under the Mackinac Bridge</h3></div>
-          <span class="mast-watch-tag">Center span</span>
+          <span class="mast-watch-tag">Center span · AIS estimate</span>
         </div>
         <div id="mast-watch-result" aria-live="polite" aria-atomic="true">
           <p class="mast-watch-answer" id="mast-watch-answer">Checking recent ship positions…</p>
           <p id="mast-watch-detail"></p>
+          <p id="mast-watch-plan" class="mast-watch-plan" hidden></p>
           <p id="mast-watch-credit" class="mast-watch-note" hidden></p>
         </div>
         <div class="context-actions">
-          <a class="context-link" href="https://stignace.com/attractions/bridge-view-park/" data-track-tool="ship-tracker" data-placement="mackinac-bridge-view-park">Bridge View Park, St. Ignace ↗</a>
+          <button class="context-link mast-watch-button" id="mast-vessel-map" type="button" aria-label="Show ship on map" hidden>Ship on map</button>
+          <button class="context-link mast-watch-button" id="mast-park-map" type="button" aria-label="Show overlook on map" hidden>Overlook on map</button>
+          <button class="context-link mast-watch-button" id="mast-video-open" type="button" aria-controls="mast-video" aria-expanded="false">Watch live video</button>
           <a class="context-link" href="https://www.mackinacbridge.org/fares-traffic/bridge-cam/" data-track-tool="ship-tracker" data-placement="mackinac-bridge-camera">Official camera #3 ↗</a>
+          <a class="context-link" href="https://stignace.com/attractions/bridge-view-park/" data-track-tool="ship-tracker" data-placement="mackinac-bridge-view-park">Park visitor info ↗</a>
         </div>
-        <p class="mast-watch-note">Shore-viewing estimate, not a schedule. Only cargo ships and tankers with recent position reports lined up with the center span qualify. Missing reports don’t mean the Straits are empty.</p>
+        <details class="mast-watch-note mast-watch-method">
+          <summary>How to read this watch</summary>
+          <p>Camera #3 is a timestamped still from Bridge View Park, not video. Check the image time on the Authority’s site.</p>
+          <p>Shore-viewing estimate, not a schedule. Only cargo ships and tankers with recent position reports lined up with the center span qualify. Missing reports don’t mean the Straits are empty.</p>
+        </details>
       </section>
       <div class="map-stage">
         <div id="freighterMap" role="region" aria-label="Live Great Lakes vessel map"></div>
@@ -250,6 +258,15 @@
         </div>
       </div>
 
+      <section class="mast-watch mast-video" id="mast-video" aria-labelledby="mast-video-title" hidden>
+        <div class="mast-watch-heading">
+          <h3 id="mast-video-title">Mackinac Bridge freighter camera</h3>
+          <button class="context-link mast-watch-button" id="mast-video-close" type="button">Close live video</button>
+        </div>
+        <p class="mast-watch-note">Riviera Motel of Mackinaw City · south shore, looking toward the bridge. The camera may pan, or the stream may be offline.</p>
+        <div id="mast-video-player"></div>
+        <p><a href="https://www.youtube.com/watch?v=oDDBvHSIBcA" target="_blank" rel="noopener">Open the Riviera video on YouTube ↗</a> · <a href="https://www.mackinacbridge.org/fares-traffic/bridge-cam/">Official still camera #3 ↗</a></p>
+      </section>
       <noscript>
         <p class="map-disclaimer">JavaScript is required for corridor switching. You can still use the <a href="https://ais.boatnerd.com/">BoatNerd Great Lakes map</a> or <a href="https://www.myshiptracking.com/">MyShipTracking</a>. For Mackinac, see <a href="https://www.mackinacbridge.org/fares-traffic/bridge-cam/">the official bridge cameras</a>.</p>
       </noscript>
