@@ -65,7 +65,10 @@ test('only native listing activations from Seed Finder count, without retailer m
   assert.equal(h.calls[0][2].page_referrer, '');
   assert.doesNotMatch(JSON.stringify(h.calls), /retailer\.example|secret|private-listing/);
   assert.match(code, /rel="noopener" target="_blank" data-seed-retailer/);
-  assert.equal((read('public/assets/seed-shopping.js').match(/setAttribute\('data-seed-retailer',''\)/g) || []).length, 2);
+  const shopping = read('public/assets/seed-shopping.js');
+  assert.equal((shopping.match(/setAttribute\('data-seed-retailer',''\)/g) || []).length, 3);
+  assert.match(shopping, /node\('a','View packet',li\);link.href=p.href;link.setAttribute\('data-seed-retailer',''\)/);
+  assert.doesNotMatch(shopping, /shipping policy',detail\);src.href=[^;]+;src.setAttribute\('data-seed-retailer'/);
 });
 
 test('missing or broken analytics never prevents saving or a native retailer link', () => {

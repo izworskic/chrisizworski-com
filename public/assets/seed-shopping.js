@@ -179,7 +179,7 @@
           var ul=node('ul',undefined,detail);
           r.lines.forEach(function(line){
             var p=line.pack,li=node('li',line.name+': '+line.qty+' × '+p.label+' ('+(p.count===null?'seed count not stated':p.count+' seeds per pack')+') · '+money(line.qty*p.cents)+' ',ul);
-            var link=node('a','View packet',li);link.href=p.href;
+            var link=node('a','View packet',li);link.href=p.href;link.setAttribute('data-seed-retailer','');
           });
           r.missing.forEach(function(m){node('li',m,ul);});
           var src=node('a','Check '+r.policy.name+' shipping policy',detail);src.href=r.policy.source;
