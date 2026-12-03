@@ -21,12 +21,20 @@ const cases=[
 ];
 const from = process.argv[2];
 if (!from) throw Error('Pass the directory containing YYYY-MM-DD.ndjson files');
+function reviewField(rows,key,min,max,integer=false) {
+  const values=new Set(rows.map(r=>r[key]).filter(n=>typeof n==='number'&&Number.isFinite(n)&&n>=min&&n<=max&&(!integer||Number.isInteger(n))));
+  return values.size===1 ? [...values][0] : null;
+}
 function position(p) { return [p.lat,p.lon]; }
 const samples=cases.map(spec=>{
   const all=spec.dates.flatMap(d=>fs.readFileSync(path.join(from,d+'.ndjson'),'utf8').trim().split('\n').map(JSON.parse))
     .filter(p=>p.mmsi===spec.mmsi && p.type>=70 && p.type<=89).sort((a,b)=>a.t-b.t);
-  const replay=all.filter(p=>p.t>=Date.parse(spec.start)&&p.t<=Date.parse(spec.end))
+  const nearby=all.filter(p=>p.t>=Date.parse(spec.start)&&p.t<=Date.parse(spec.end))
     .map(p=>({...p,loc:c.locate(position(p))})).filter(p=>p.loc&&p.loc.offset<=.24);
+  // Daily NOAA files can overlap at midnight. Deduplicate identical coordinates
+  // and discard a timestamp when its positions conflict, rather than picking one.
+  const fixesByTime=Map.groupBy(nearby,p=>p.t);
+  const replay=[...fixesByTime.values()].filter(group=>group.every(p=>p.lat===group[0].lat&&p.lon===group[0].lon)).map(group=>group[0]);
   if(replay.length<5) throw Error(spec.name+': insufficient fixes');
   let crossing=null;
   for(let i=1;i<replay.length;i++) {
@@ -53,7 +61,9 @@ const samples=cases.map(spec=>{
   }
   if(seq.length>1)lines.push(seq.map(position));
   const {title,result,explanation,mapDescription}=spec;
-  return {title,result,explanation,mapDescription,mmsi:spec.mmsi,sourceDays:spec.dates,crossing,lines,acceptedFixes:replay.length};
+  return {title,result,explanation,mapDescription,mmsi:spec.mmsi,sourceDays:spec.dates,crossing,lines,acceptedFixes:replay.length,
+    vessel:{name:spec.name,shipType:reviewField(replay,'type',1,99,true),lengthMeters:reviewField(replay,'len',1,500)},
+    fixes:replay.map(p=>({seen:new Date(p.t).toISOString(),point:position(p)}))};
 });
-const output={schema:1,source:'NOAA Marine Cadastre 2025 daily AIS data (CC0); source days and guardrails are reproducible',samples};
+const output={schema:2,source:'NOAA Marine Cadastre 2025 daily AIS data (CC0); source days and guardrails are reproducible',samples};
 process.stdout.write(JSON.stringify(output)+'\n');

@@ -17,7 +17,7 @@ test('USACE channel is oriented from bay toward upper river and places selected 
 });
 test('NOAA samples bracket crossing in both directions; missing crossing stays unconfirmed',()=>{
  const [up,lower,down]=archive.samples;
- assert.equal(lower.acceptedFixes,105);
+ assert.equal(lower.acceptedFixes,104);
  assert.equal(lower.crossing,null);
  for (const [s,dir] of [[up,'upstream'],[down,'downstream']]) {
    assert.equal(s.crossing.direction,dir);
@@ -64,4 +64,29 @@ test('pilot discloses historic status, has canonical identity, and fetches no un
  assert.match(html,/Check current passage reports/);
  assert.match(html,/href="https:\/\/chrisizworski\.com\/saginaw-river-ship-watch\//);
  assert.doesNotMatch(js,/freighter-ais|openwaters/);
+});
+
+test('archive ship silhouettes are shaped and sized only from one supported AIS value',()=>{
+ const icons=require('../public/assets/seaway-vessel-icons.js');
+ assert.equal(archive.schema,2);
+ assert.deepEqual(archive.samples.map(s=>s.vessel.lengthMeters),[198,194,207]);
+ for (const sample of archive.samples) {
+   const graphic=icons.icon(sample.vessel,{selected:true});
+   assert.equal(graphic.kind,'cargo');
+   assert.equal(graphic.band,'large');
+   assert.equal(icons.icon({...sample.vessel,shipType:null,lengthMeters:null}).kind,'unknown');
+   assert.equal(icons.icon({...sample.vessel,lengthMeters:null}).band,'unknown');
+   assert.equal(sample.fixes.length,sample.acceptedFixes);
+   assert.ok(sample.fixes.every((f,i)=>i===0||Date.parse(f.seen)>Date.parse(sample.fixes[i-1].seen)));
+   if(sample.crossing) assert.ok(sample.fixes.some(f=>f.seen===sample.crossing.secondFix.seen));
+ }
+});
+test('hydrography and all three public shore labels preserve their evidence boundaries',()=>{
+ const html=fs.readFileSync('public/saginaw-river-ship-watch/index.html','utf8');
+ assert.ok(data.waterAreas[0][0].length>100);
+ assert.equal(data.viewpoints.length,3);
+ assert.ok(data.viewpoints[2].point[0]>data.viewpoints[0].point[0]);
+ assert.match(html,/does <strong>not<\/strong> show Wenonah Park or a downtown crossing/);
+ assert.match(html,/youtube\.com\/watch\?v=zWohYnhiBpg/);
+ assert.doesNotMatch(html,/<iframe/);
 });
