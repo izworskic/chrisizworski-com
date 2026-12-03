@@ -25,12 +25,35 @@
       (available?'<p class="club-wire-groom">'+esc(groom)+'</p>':'<p class="club-wire-groom">The club page could not be retrieved. Check the source directly.</p>')+conflictDetail+condition+
       '<a href="'+esc(r.url)+'" target="_blank" rel="noopener" data-club-wire="'+esc(r.name)+'">Read the club report</a></article>';
  }).join('');
+ const fieldCheck=document.getElementById('keweenawFieldCheck');
+ const actions=new Set(['club_report','dnr_map','staging']);
+ fieldCheck?.addEventListener('click',event=>{
+  const action=event.target?.closest?.('[data-keweenaw-action]')?.getAttribute('data-keweenaw-action');
+  if(actions.has(action))track('snowmobile_keweenaw_field_check',{action});
+ });
+ function fieldBrief(receipt,reports){
+  if(!fieldCheck)return;
+  const groom=document.getElementById('keweenawGrooming'),notice=document.getElementById('keweenawNotice');
+  if(!groom||!notice)return;
+  const i=reports.findIndex(r=>r.kind==='direct-club'&&r.url==='https://www.keweenawsnowmobileclub.com/trail-conditions/');
+  const club=i<0?null:reports[i],verified=receipt?.reports[i];
+  const clean=x=>x&&dateLabel(x.date)!=='Not dated'&&Array.isArray(x.trailIds)&&x.trailIds.length>0&&x.trailIds.length<=30&&
+    x.trailIds.every(s=>typeof s==='string'&&/^\d{1,3}[A-Z]{0,2}$/.test(s));
+  const groomed=club?.numberedGrooming;
+  const close=club?.numberedSeasonNotice;
+  groom.textContent=verified?.state==='RECENT'&&clean(groomed)&&groomed.date===verified.reportedAt?
+   dateLabel(groomed.date)+' club note lists Trail '+groomed.trailIds.join(', ')+' as groomed that day. Listed trails only.':
+   verified?.reportedAt?'No current numbered grooming verified. Last club conditions note: '+dateLabel(verified.reportedAt)+'.':'No current numbered club grooming observation verified.';
+  // The separate, dated whole-season notice is not a DNR closure or a routing input.
+  notice.textContent=receipt&&clean(close)?'Club season closure notice ('+dateLabel(close.date)+'): '+close.trailIds.join(', ')+'. Verify separately with DNR.':'No current-season numbered club closure notice verified. This does not mean trails are open.';
+ }
  let packet=null,lastSignature=null;
  function check(){
   if(!packet)return;
   const receipt=window.SnowmobileComparison?.clubEvidence(packet,region);
   const signature=JSON.stringify(receipt||null);
   if(signature===lastSignature)return;
+  fieldBrief(receipt,packet.reports);
   lastSignature=signature;
   const status=document.getElementById('localClubStatus'),list=document.getElementById('localClubReports');
   if(!status||!list)return;
@@ -65,6 +88,7 @@
    track('snowmobile_club_desk_loaded',{region,monitored:data.reports.length,recent:window.SnowmobileComparison?.clubEvidence(data,region)?.recent||0});
   }catch{
    status.innerHTML='Local club postings could not be checked. Verify conditions directly in the <a href="https://misorva.org/trail-report/" target="_blank" rel="noopener">MISORVA groomer directory</a>'+ (region==='keweenaw-copper-country'?' or the <a href="https://www.keweenawsnowmobileclub.com/trail-conditions/" target="_blank" rel="noopener">Keweenaw Snowmobile Club trail conditions</a>':'') +' and the <a href="https://www.michigan.gov/dnr/things-to-do/snowmobiling/where" target="_blank" rel="noopener">Michigan DNR official map</a>. No local surface evidence has been inferred.';
+   fieldBrief(null,[]);
    list.innerHTML='';track('snowmobile_club_desk_error',{region});
   }finally{clearTimeout(timeout)}
  }

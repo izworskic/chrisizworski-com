@@ -157,12 +157,12 @@ test('the report API requires a known region and never alters main DNR route pay
  }finally{globalThis.fetch=original;api._test.clearCache();}
 });
 test('report-desk client version changes when new source-date safety logic ships',()=>{
- const version='/assets/snowmobile-local-reports.js?v=20261129-freshness-1';
+ const version='20261129-freshness-1';
  const generator=readFileSync(new URL('../scripts/generate-snowmobile-region-pages.mjs',import.meta.url),'utf8');
  assert.ok(generator.includes(version));
  for(const region of Object.keys(desk.CLUBS).filter(key=>key!=='grayling-gaylord')){
    const html=readFileSync(new URL('../public/snowmobile/regions/'+region+'.html',import.meta.url),'utf8');
-   assert.ok(html.includes(version),region+' must load source-date audit client, not the old cached version');
+   assert.ok(html.includes(region==='keweenaw-copper-country'?'20261203-keweenaw-brief-1':version),region+' must load source-date audit client, not the old cached version');
  }
 });
 test('all six generated region pages have a local desk and the original corridor stays unchanged',()=>{
@@ -181,4 +181,30 @@ test('all six generated region pages have a local desk and the original corridor
  assert.ok(!corridor.includes('/assets/snowmobile-local-reports.js'));
  assert.ok(generator.includes('localDeskBlock'));
  assert.ok(!core.includes('localClubDesk'),'legacy rendering and routing untouched');
+});
+
+test('Keweenaw keeps the numeric season notice separate from the conditions date', () => {
+ const parsed=desk.extractKeweenawHtml('<h2>Trail Conditions</h2><p>11/25/26</p><p>Awaiting snow to build a base.</p><h2>Temporary Trail Closures</h2><p>Updated 11/25/26</p><p>Trails 120, 121, 124 and 132W will be closed for the entire season due to trespass.</p><p>Reminders:</p>');
+ assert.deepEqual(parsed.numberedSeasonNotice,{date:'2026-11-25',trailIds:['120','121','124','132W']});
+ assert.equal(parsed.numberedGrooming,undefined);
+ const record={kind:'direct-club',name:'Keweenaw'};
+ assert.deepEqual(desk.buildReport(record,parsed,new Date('2026-12-03T14:00:00Z')).numberedSeasonNotice,parsed.numberedSeasonNotice);
+ assert.equal(desk.buildReport(record,parsed,new Date('2026-12-03T14:00:00Z')).state,'STALE');
+ assert.equal(desk.buildReport(record,parsed,new Date('2027-12-03T14:00:00Z')).numberedSeasonNotice,undefined);
+ assert.equal(desk.buildReport(record,parsed,new Date('2026-11-24T14:00:00Z')).numberedSeasonNotice,undefined);
+});
+test('Keweenaw accepts only explicit numbered, dated, current grooming', () => {
+ const checkedWhen=new Date('2026-12-03T14:00:00Z');
+ const record={kind:'direct-club',name:'Keweenaw'};
+ const html=note=>'<h2>Trail Conditions</h2><p>12/03/26</p><p>'+note+'</p><h2>Temporary Trail Closures</h2>';
+ const yes=desk.extractKeweenawHtml(html('Trails 17 and 3 were groomed today.'));
+ assert.deepEqual(yes.numberedGrooming,{date:'2026-12-03',trailIds:['17','3']});
+ assert.deepEqual(desk.buildReport(record,yes,checkedWhen).numberedGrooming,yes.numberedGrooming);
+ assert.equal(desk.buildReport(record,yes,new Date('2026-12-08T14:00:00Z')).numberedGrooming,undefined);
+ assert.equal(desk.buildReport(record,yes,new Date('2026-12-02T14:00:00Z')).numberedGrooming,undefined);
+ for(const s of ['Trails 17 and 3 were not groomed today.','Trails 17 and 3 will be groomed today.','The groomer passed Trail 17.','All trails were groomed today.']) {
+  assert.equal(desk.extractKeweenawHtml(html(s)).numberedGrooming,undefined,s);
+ }
+ const rule=desk.extractKeweenawHtml(html('No grooming yet.')+'<p>Updated 12/03/26</p><p>Trails 120 and 124 are open for the season.</p>');
+ assert.equal(rule.numberedSeasonNotice,undefined);
 });
