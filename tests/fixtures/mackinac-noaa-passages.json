@@ -1,0 +1,102 @@
+{
+  "kind": "NOAA historical AIS subset; not live",
+  "date": "2025-08-15",
+  "source": "https://noaaocm.blob.core.windows.net/ais/csv2/csv2025/ais-2025-08-15.csv.zst",
+  "etag": "0x8DE89A8EF48CE4E",
+  "cases": [
+    {
+      "name": "INDIANA HARBOR",
+      "prior": {
+        "mmsi": "366938730",
+        "seen": "2025-08-15T02:17:31Z",
+        "lat": 45.81792,
+        "lon": -84.69981,
+        "speedKnots": 11.5,
+        "course": 247.1,
+        "shipType": 70,
+        "name": "INDIANA HARBOR",
+        "source": "NOAA historical"
+      },
+      "current": {
+        "mmsi": "366938730",
+        "seen": "2025-08-15T02:18:36Z",
+        "lat": 45.81695,
+        "lon": -84.70441,
+        "speedKnots": 11.3,
+        "course": 258,
+        "shipType": 70,
+        "name": "INDIANA HARBOR",
+        "source": "NOAA historical"
+      },
+      "before": {
+        "mmsi": "366938730",
+        "seen": "2025-08-15T02:23:07Z",
+        "lat": 45.8155,
+        "lon": -84.72477,
+        "speedKnots": 11.4,
+        "course": 264.9,
+        "shipType": 70,
+        "name": "INDIANA HARBOR",
+        "source": "NOAA historical"
+      },
+      "after": {
+        "mmsi": "366938730",
+        "seen": "2025-08-15T02:24:17Z",
+        "lat": 45.81576,
+        "lon": -84.73012,
+        "speedKnots": 11.4,
+        "course": 277.3,
+        "shipType": 70,
+        "name": "INDIANA HARBOR",
+        "source": "NOAA historical"
+      }
+    },
+    {
+      "name": "STR WILFRED SYKES",
+      "prior": {
+        "mmsi": "367082220",
+        "seen": "2025-08-15T06:57:39Z",
+        "lat": 45.82265,
+        "lon": -84.88381,
+        "speedKnots": 12.2,
+        "course": 93.9,
+        "shipType": 70,
+        "name": "STR WILFRED SYKES",
+        "source": "NOAA historical"
+      },
+      "current": {
+        "mmsi": "367082220",
+        "seen": "2025-08-15T06:58:49Z",
+        "lat": 45.82234,
+        "lon": -84.87814,
+        "speedKnots": 12.2,
+        "course": 94.5,
+        "shipType": 70,
+        "name": "STR WILFRED SYKES",
+        "source": "NOAA historical"
+      },
+      "before": {
+        "mmsi": "367082220",
+        "seen": "2025-08-15T07:28:50Z",
+        "lat": 45.8156,
+        "lon": -84.7319,
+        "speedKnots": 12.3,
+        "course": 92.9,
+        "shipType": 70,
+        "name": "STR WILFRED SYKES",
+        "source": "NOAA historical"
+      },
+      "after": {
+        "mmsi": "367082220",
+        "seen": "2025-08-15T07:29:59Z",
+        "lat": 45.81553,
+        "lon": -84.72635,
+        "speedKnots": 12.2,
+        "course": 88.2,
+        "shipType": 70,
+        "name": "STR WILFRED SYKES",
+        "source": "NOAA historical"
+      }
+    }
+  ]
+}

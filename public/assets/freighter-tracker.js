@@ -103,6 +103,7 @@
 
   var map = typeof L !== "undefined" ? L.map(mapFrame, {scrollWheelZoom:false}).setView([44.8,-84.7],5) : null;
   var layer = map ? L.layerGroup().addTo(map) : null;
+  var visibleShipMarkers = new Map();
   if (map) L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'}).addTo(map);
   else {mapFrame.textContent = "Map unavailable; recent vessel reports are listed below.";mapFrame.parentElement.classList.add("map-stage-unavailable");}
   var reports = null, busy = false, lastFailed = false;
@@ -332,7 +333,7 @@
     if(hubVesselType!=="all")vesselSearchStatus.textContent+=" A vessel-type filter is also active.";
     var selected=vessels.find(function(v){return String(v.mmsi)===selectedMmsi;});
     if(selected)showShip(selected,now);else clearShip();
-    vesselList.replaceChildren(); if(layer) layer.clearLayers();
+    vesselList.replaceChildren(); visibleShipMarkers.clear(); if(layer) layer.clearLayers();
     vessels.forEach(function(v){
       var name=v.name || "Vessel " + v.mmsi;
       var detail=(v.speedKnots===null?"Speed unavailable":(v.speedKnots*1.15078).toFixed(1)+" mph ("+v.speedKnots.toFixed(1)+" kn)")+" · reported "+Math.max(0,Math.round((Date.now()-Date.parse(v.seen))/60000))+" min ago · "+v.source;
@@ -346,6 +347,7 @@
       }
       if(map){
         var marker=L.marker([v.lat,v.lon],{icon:shipIcon(v),title:name,alt:name,keyboard:true}).addTo(layer).bindTooltip(node("span",name)).bindPopup(popup);
+        visibleShipMarkers.set(String(v.mmsi),marker);
         marker.on("click",function(){if(!hubShipDesk){showShip(v,Date.now());if(inspector)inspector.scrollIntoView({block:"nearest",behavior:"smooth"});}});
         var markerElement=marker.getElement();
         if(markerElement)markerElement.addEventListener("keydown",function(event){if(event.key==="Enter"||event.key===" "){event.preventDefault();if(!hubShipDesk)showShip(v,Date.now());marker.openPopup();}});
@@ -361,14 +363,157 @@
     setStatus((lastFailed?"Refresh unavailable; retained ":"")+vessels.length+" recent reports · "+view.label+" · checked "+new Date(reports.checkedAt).toLocaleTimeString("en-US",{hour:"numeric",minute:"2-digit",timeZone:"America/Detroit",timeZoneName:"short"})+(map?"":" · map unavailable"),lastFailed?"slow":vessels.length?"loaded":"");
     sourceCredits.textContent="Source credits: "+reports.attribution.map(function(a){return a.credit;}).join(" · ");
   }
+  var bridgePanel=document.getElementById("mackinac-ship-window");
+  var bridgeAnswer=document.getElementById("mast-watch-answer");
+  var bridgeDetail=document.getElementById("mast-watch-detail");
+  var bridgeCredits=document.getElementById("mast-watch-credit");
+  var bridgePlan=document.getElementById("mast-watch-plan");
+  var bridgeVesselButton=document.getElementById("mast-vessel-map");
+  var bridgeParkButton=document.getElementById("mast-park-map");
+  var bridgeVideo=document.getElementById("mast-video");
+  var bridgeVideoOpen=document.getElementById("mast-video-open");
+  var bridgeVideoClose=document.getElementById("mast-video-close");
+  var bridgeVideoPlayer=document.getElementById("mast-video-player");
+  function closeBridgeVideo(restoreFocus) {
+    if(!bridgeVideo||bridgeVideo.hidden)return;
+    bridgeVideoPlayer.replaceChildren();
+    bridgeVideo.hidden=true;
+    bridgeVideoOpen.setAttribute("aria-expanded","false");
+    if(restoreFocus)bridgeVideoOpen.focus();
+  }
+  if(bridgeVideoOpen)bridgeVideoOpen.addEventListener("click",function(){
+    if(activeView!=="mackinac")return;
+    if(bridgeVideo.hidden){
+      var iframe=document.createElement("iframe");
+      iframe.title="Riviera Motel live Mackinac Bridge freighter camera";
+      iframe.src="https://www.youtube-nocookie.com/embed/oDDBvHSIBcA?autoplay=1&mute=1&playsinline=1&rel=0";
+      iframe.referrerPolicy="strict-origin-when-cross-origin";
+      iframe.allow="autoplay; encrypted-media; picture-in-picture; fullscreen";
+      iframe.allowFullscreen=true;
+      bridgeVideoPlayer.replaceChildren(iframe);
+      bridgeVideo.hidden=false;
+      bridgeVideoOpen.setAttribute("aria-expanded","true");
+    }
+    bridgeVideo.scrollIntoView({block:"start",behavior:"auto"});
+    bridgeVideoClose.focus({preventScroll:true});
+  });
+  if(bridgeVideoClose)bridgeVideoClose.addEventListener("click",function(){closeBridgeVideo(true);});
+  var bridgeLandmarks=null,bridgeParkMarker=null;
+  // Public overlook reference, not a verified parking or vehicle entrance.
+  var bridgePark=[45.84696,-84.72691];
+  var bridgeSources=new Set(bridgePanel?.dataset.approvedSources?.split(",") || []);
+  var bridgeApproved=bridgeSources.size>0;
+  var bridgeWatch=bridgeApproved && window.MackinacShipWindow?.createWatch();
+  // Ingest all local reports as evidence barriers, but evaluate and render only
+  // reports from contributing sources explicitly named by the server policy.
+  function approvedBridgeVessels(vessels) {
+    return vessels.filter(function(v){return typeof v?.source==="string"&&bridgeSources.has(v.source.toLowerCase());});
+  }
+  if(bridgeWatch && reports)bridgeWatch.update(reports.vessels,Date.now());
+  var bridgeTime=new Intl.DateTimeFormat("en-US",{hour:"numeric",minute:"2-digit",timeZone:"America/Detroit",timeZoneName:"short"});
+  function bridgeCandidate(now) {
+    return reports&&!lastFailed&&bridgeWatch ? bridgeWatch.next(approvedBridgeVessels(reports.vessels),now) : null;
+  }
+  function syncBridgeLandmarks(visible) {
+    if(!map||!bridgePanel||!window.MackinacShipWindow)return;
+    if(!visible){
+      if(bridgeLandmarks&&map.hasLayer(bridgeLandmarks))map.removeLayer(bridgeLandmarks);
+      return;
+    }
+    if(!bridgeLandmarks){
+      var origin=window.MackinacShipWindow.ORIGIN;
+      bridgeLandmarks=L.layerGroup();
+      bridgeParkMarker=L.marker(bridgePark,{title:"Bridge View Park public overlook",alt:"Bridge View Park public overlook",keyboard:true,zIndexOffset:500,
+        icon:L.divIcon({className:"mast-watch-place-pin",html:'<span aria-hidden="true">◎</span>',iconSize:[26,26],iconAnchor:[13,13]})})
+        .bindPopup(node("span","Bridge View Park · public shore overlook (not a parking pin)")).addTo(bridgeLandmarks);
+      L.circleMarker([origin.lat,origin.lon],{radius:6,color:"#7b3e13",fillColor:"#fff3cd",fillOpacity:1,weight:3})
+        .bindTooltip(node("span","Mackinac Bridge center span")).addTo(bridgeLandmarks);
+    }
+    if(!map.hasLayer(bridgeLandmarks))bridgeLandmarks.addTo(map);
+  }
+  function focusBridgeMap() {
+    mapFrame.setAttribute("tabindex","-1");
+    mapFrame.scrollIntoView({block:"center",behavior:"auto"});
+    mapFrame.focus({preventScroll:true});
+  }
+  if(bridgeParkButton)bridgeParkButton.addEventListener("click",function(){
+    if(activeView!=="mackinac"||!map||!bridgeParkMarker)return;
+    var origin=window.MackinacShipWindow.ORIGIN;
+    map.fitBounds([bridgePark,[origin.lat,origin.lon]],{padding:[36,36],maxZoom:14,animate:false});
+    bridgeParkMarker.openPopup();
+    focusBridgeMap();
+  });
+  if(bridgeVesselButton)bridgeVesselButton.addEventListener("click",function(){
+    if(activeView!=="mackinac"||!map)return;
+    var now=Date.now(),next=bridgeCandidate(now);
+    if(!next){renderBridgeWatch();return;}
+    var v=approvedBridgeVessels(reports.vessels).find(function(v){return String(v.mmsi)===next.mmsi;});
+    if(!v)return;
+    if(!visibleShipMarkers.has(next.mmsi)&&vesselSearch.value){vesselSearch.value="";renderVessels();}
+    var marker=visibleShipMarkers.get(next.mmsi);
+    if(!marker)return;
+    var origin=window.MackinacShipWindow.ORIGIN;
+    map.fitBounds([[v.lat,v.lon],[origin.lat,origin.lon],bridgePark],{padding:[36,36],maxZoom:14,animate:false});
+    showShip(v,now);
+    marker.openPopup();
+    focusBridgeMap();
+  });
+  function renderBridgeWatch() {
+    if(!bridgePanel)return;
+    bridgePanel.hidden=activeView!=="mackinac";
+    syncBridgeLandmarks(!bridgePanel.hidden);
+    if(bridgePanel.hidden){closeBridgeVideo(false);return;}
+    var now=Date.now();
+    var next=bridgeCandidate(now);
+    var answer,detail,plan="",credit="",creditHref="";
+    if(next){
+      answer=next.name;
+      var src=String(next.source).toLowerCase();
+      if(src==="aishub"){credit="Data: AISHub contributors";creditHref="https://www.aishub.net/";}
+      else {var attribution=reports.attribution?.find(function(a){return a.source===next.source;});
+        credit=attribution?.credit||next.source;
+      }
+      detail=next.direction+" · Estimated "+
+        (next.start===now ? "now" : bridgeTime.format(next.start))+" to "+bridgeTime.format(Math.ceil(next.end / 60000) * 60000)+
+        " · Position reported "+bridgeTime.format(next.seen);
+      var target=window.MackinacShipWindow.shoreTarget(next,now);
+      plan=target!==null ? "Already nearby? Be at the Bridge View Park overlook by "+bridgeTime.format(target)+". Includes a five-minute buffer, not travel or parking time. Check park access first."
+        : window.MackinacShipWindow.daytimeShoreWindow(next)
+          ? "Too close for a reliable arrival target. Check the camera or park access if you’re nearby."
+          : "Try the camera for this passage. Park arrival guidance is limited to 10 AM–4 PM local time; those are not park hours.";
+    }else if(!bridgeApproved){
+      answer="Live passage windows are not available yet";
+      detail="The official camera and public viewing spot are still available below.";
+    }else if(lastFailed || !bridgeWatch){
+      answer="Ship passage estimate unavailable";
+      detail="Use the camera or try refreshing. A failed update does not mean no ships are coming.";
+    }else if(!reports){
+      answer="Checking recent ship positions…";detail="";
+    }else{
+      answer="No supported bridge passage window yet";
+      detail="Two consistent, recent positions are needed to show a window. Nearby ships can appear on the map before a window is available.";
+    }
+    if(bridgeAnswer.textContent!==answer)bridgeAnswer.textContent=answer;
+    if(bridgeDetail.textContent!==detail)bridgeDetail.textContent=detail;
+    if(bridgePlan.textContent!==plan)bridgePlan.textContent=plan;
+    bridgePlan.hidden=!plan;
+    bridgeVesselButton.hidden=!next||!map;
+    bridgeParkButton.hidden=!bridgeParkMarker;
+    if(bridgeCredits.textContent!==credit || (bridgeCredits.firstElementChild?.getAttribute("href")||"")!==creditHref){
+      if(creditHref){var anchor=node("a",credit);anchor.href=creditHref;bridgeCredits.replaceChildren(anchor);}
+      else bridgeCredits.textContent=credit;
+    }
+    bridgeCredits.hidden=!credit;
+  }
+
   async function loadVessels() {
     if(busy)return;busy=true;refreshButton.disabled=true;
     try{
       var r=await fetch("/api/freighter-ais",{signal:AbortSignal.timeout(12000)}), data=await r.json();
-      if(!r.ok||!data.ok||!Array.isArray(data.vessels))throw new Error("AIS unavailable");
-      reports=data;lastFailed=false;renderVessels();
+      if(!r.ok||!data.ok||!Array.isArray(data.vessels)||!Array.isArray(data.attribution))throw new Error("AIS unavailable");
+      reports=data;lastFailed=false;if(bridgeWatch)bridgeWatch.update(data.vessels,Date.now());renderVessels();
     }catch(_){lastFailed=true;if(reports)renderVessels();else{publishHubActivity(Date.now());updateHubFleet(null,0,"");if(activityChecked)activityChecked.textContent="AIS unavailable; no corridor counts can be shown.";setStatus("Vessel reports unavailable. Try refresh or the passage links below.","slow");vesselList.replaceChildren(node("li","The feed did not return usable data. This is not a zero-traffic report."));vesselSearchStatus.textContent="Search unavailable: no current AIS reports loaded. Try refresh or the external passage sources."; }}
-    finally{busy=false;refreshButton.disabled=false;}
+    finally{busy=false;refreshButton.disabled=false;renderBridgeWatch();}
   }
 
   function cleanHash(value) {
@@ -520,6 +665,7 @@
     var settings = options || {};
     activeView = key;
     markButtons(key);
+    renderBridgeWatch();
     corridorLabel.textContent = "Current map: " + view.label;
     corridorTitle.textContent = view.label;
     corridorCopy.textContent = view.description;
@@ -599,7 +745,9 @@
   // Seeded reports work immediately, including when the next refresh fails.
   loadVessels();
   function expireReports(){
-    if(!reports || document.hidden)return;
+    if(document.hidden)return;
+    renderBridgeWatch();
+    if(!reports)return;
     var now=Date.now(), fresh=reports.vessels.filter(function(v){return recent(v,now);});
     if(fresh.length!==reports.vessels.length){reports.vessels=fresh;renderVessels();}
     else if(selectedMmsi){var selected=fresh.find(function(v){return String(v.mmsi)===selectedMmsi;});if(selected)showShip(selected,now);}
