@@ -60,6 +60,12 @@
     if(!map)return;
     for(const area of (d.waterAreas||[]))if(Array.isArray(area)&&area.length&&area.every(r=>Array.isArray(r)&&r.length>2&&r.every(validPoint)))L.polygon(area,{pane:'river',color:'#3d7c92',weight:1,fillColor:'#8ec7d8',fillOpacity:.23,interactive:false}).addTo(mapScene);
     if(Array.isArray(d.channel)&&d.channel.length>1&&d.channel.every(validPoint))L.polyline(d.channel,{pane:'river',color:'#286f8d',weight:1,dashArray:'3 7',interactive:false}).addTo(mapScene);
+    // Commercial terminals are geographic context, not visitor destinations.
+    for(const dock of (d.docks||[])){
+      if(!validPoint(dock.point)||typeof dock.name!=="string")continue;
+      const label=document.createElement("span");label.textContent=dock.name+" · commercial dock, not public";
+      L.circleMarker(dock.point,{radius:4,color:"#fff",weight:1,fillColor:"#78451f",fillOpacity:1}).bindTooltip(label,{direction:"top"}).addTo(mapScene);
+    }
     for(const item of (d.viewpoints||[])){
       if(!placesSafe(item))continue;
       const icon=L.divIcon({className:'river-pin',html:String(item.number),iconSize:[30,30],iconAnchor:[15,15]});
@@ -72,7 +78,7 @@
   function makeMap(){
     if(!window.L){setText('map-source','Map unavailable · shore list and archive still usable');return;}
     try{
-      by('river-map').replaceChildren();map=L.map('river-map',{scrollWheelZoom:false,dragging:!L.Browser.touch,zoomControl:true,maxZoom:16,minZoom:11,maxBounds:[[43.51,-83.98],[43.71,-83.76]],maxBoundsViscosity:1,attributionControl:true,zoomAnimation:false});
+      by('river-map').replaceChildren();map=L.map('river-map',{scrollWheelZoom:false,dragging:true,touchZoom:true,keyboard:true,zoomControl:true,maxZoom:16,minZoom:11,maxBounds:[[43.51,-83.98],[43.71,-83.76]],maxBoundsViscosity:1,attributionControl:true,zoomAnimation:false});
       map.createPane('river');map.getPane('river').style.zIndex='390';mapScene=L.layerGroup().addTo(map);setExtent('downtown');
       L.control.scale({imperial:true,metric:false,maxWidth:110}).addTo(map);
       attachCarto();
@@ -119,6 +125,14 @@
     const v=window.SeawayVesselIcons?.icon(next.vessel);
     setText('ship-stats',(v?.label||'Type not reported')+' · '+(Number.isFinite(next.vessel.lengthMeters)?Math.round(next.vessel.lengthMeters*3.28084)+' ft reported length':'Length not reported'));
     setText('ship-result',next.explanation);by('ship-detail').hidden=false;
+    const crossing=next.crossing;
+    const title=crossing?(crossing.direction==='upstream'?'Passed Wenonah Park upstream':'Passed Wenonah Park downstream'):'No downtown crossing in this replay';
+    setText('decision-title',title);
+    setText('decision-copy',crossing?'The selected historical track contains reported positions on both sides of the downtown crossing.':'The selected historical track stays in the lower river; no downtown crossing is established.');
+    const evidence=by('crossing-evidence');
+    evidence.hidden=false;
+    evidence.textContent=crossing?'Reported crossing bracket: '+stamp(crossing.firstFix.seen)+' – '+stamp(crossing.secondFix.seen):'Recorded lower-river positions: '+stamp(next.fixes[0].seen)+' – '+stamp(next.fixes.at(-1).seen);
+    chooseSpot(crossing?'wenonah':'smith',false);
     const ph=photos[id], image=by('ship-image');
     by('ship-photo').hidden=!ph;if(ph){
       by('ship-photo').hidden=false;image.alt=next.vessel.name+', reference photograph (not this passage)';image.src='/saginaw-river-ship-watch/'+ph[0]+'.webp';
@@ -134,7 +148,8 @@
     renderFix(true);
   }
   function clearShip(){
-    chosen=null;clearShipLayers();by('track-controls').hidden=true;by('ship-detail').hidden=true;
+    chosen=null;clearShipLayers();by('track-controls').hidden=true;by('ship-detail').hidden=true;by('crossing-evidence').hidden=true;
+    setText('decision-title','Downtown or downriver?');setText('decision-copy','A report at an Essexville dock doesn’t mean a ship will reach Wenonah Park.');chooseSpot('wenonah',false);
     document.querySelectorAll('[data-archive]').forEach(b=>b.setAttribute('aria-pressed','false'));
     setText('map-chip','Shore viewpoints · no live vessel overlay');setExtent('downtown');emit('Back to today. No verified live crossing window.');
   }

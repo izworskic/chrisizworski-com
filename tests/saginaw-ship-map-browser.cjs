@@ -51,6 +51,9 @@ async function create(b, width, opts={}) {
    await pg.getByRole('button',{name:/Algoma Intrepid/}).click();
    assert.match(await pg.locator('#map-chip').innerText(),/Historical NOAA AIS/);
    assert.match(await pg.locator('#ship-stats').innerText(),/650 ft reported/);
+   assert.match(await pg.locator('#decision-title').innerText(),/Passed Wenonah Park upstream/);
+   assert.match(await pg.locator('#crossing-evidence').innerText(),/2025/);
+   assert.ok(await pg.locator('#crossing-evidence').isVisible());
    await pg.waitForFunction(()=>document.querySelector('#ship-image').naturalWidth>0);
    assert.equal(await pg.locator('.river-ship svg').count(),1);
    await pg.locator('.river-ship').click();await pg.locator('.river-popup img').waitFor();
@@ -58,11 +61,15 @@ async function create(b, width, opts={}) {
    await pg.locator('.leaflet-popup-close-button').click();
    const one=await pg.locator('.river-ship').getAttribute('style');await pg.getByRole('button',{name:'Next AIS fix'}).click();assert.notEqual(await pg.locator('.river-ship').getAttribute('style'),one);
    await pg.getByRole('button',{name:/American Courage/}).click();assert.match(await pg.locator('#ship-result').innerText(),/does not cross Wenonah Park/);
+   assert.match(await pg.locator('#decision-title').innerText(),/No downtown crossing/);
+   assert.equal(await pg.locator('#spot-name').innerText(),'Smith Park');
    await pg.getByRole('button',{name:/Smith Park/}).click();assert.equal(await pg.locator('#spot-name').innerText(),'Smith Park');
    await pg.getByRole('button',{name:/Algoma Compass/}).click();assert.match(await pg.locator('#ship-stats').innerText(),/679 ft reported/);
    if(process.env.SAGINAW_SCREEN_DIR&&(width===390||width===1280))await pg.screenshot({path:process.env.SAGINAW_SCREEN_DIR+'/selected-'+width+'.png',fullPage:true});
    await pg.getByRole('button',{name:'Return to today'}).click();
    assert.equal(await pg.locator('.river-ship').count(),0);assert.match(await pg.locator('#map-chip').innerText(),/no live vessel overlay/);
+   assert.equal(await pg.locator('#crossing-evidence').isVisible(),false);
+   assert.equal(await pg.locator('#decision-title').innerText(),'Downtown or downriver?');
    await pg.getByRole('button',{name:'Load camera here'}).click();
    await pg.locator('iframe[title*="lower-river"]').waitFor();
    assert.match(await pg.locator('iframe[title*="lower-river"]').getAttribute('src'),/zWohYnhiBpg/);

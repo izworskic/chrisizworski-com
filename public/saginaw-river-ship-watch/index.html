@@ -12,11 +12,11 @@
   <meta property="og:description" content="Will that ship pass downtown or stop downriver? Start with the river, not the port name.">
   <meta property="og:url" content="https://chrisizworski.com/saginaw-river-ship-watch/">
   <link rel="stylesheet" href="/assets/leaflet-1.9.4.css">
-  <link rel="stylesheet" href="/assets/saginaw-ship-watch.css?v=20261203-map-desk">
+  <link rel="stylesheet" href="/assets/saginaw-ship-watch.css?v=20261203-crossing">
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Person","@id":"https://chrisizworski.com/#person","name":"Chris Izworski","url":"https://chrisizworski.com/"},{"@type":"WebSite","@id":"https://chrisizworski.com/#website","url":"https://chrisizworski.com/","publisher":{"@id":"https://chrisizworski.com/#person"}},{"@type":"WebApplication","@id":"https://chrisizworski.com/saginaw-river-ship-watch/#tool","name":"Saginaw River Ship Watch","url":"https://chrisizworski.com/saginaw-river-ship-watch/","isAccessibleForFree":true,"author":{"@id":"https://chrisizworski.com/#person"},"creator":{"@id":"https://chrisizworski.com/#person"},"isPartOf":{"@id":"https://chrisizworski.com/#website"},"publisher":{"@id":"https://chrisizworski.com/#person"},"dateModified":"2026-12-03"}]}</script>
   <script src="/assets/seaway-vessel-icons.js" defer></script>
   <script src="/assets/leaflet-1.9.4.js" defer></script>
-  <script src="/assets/saginaw-ship-watch.js?v=20261203-map-desk" defer></script>
+  <script src="/assets/saginaw-ship-watch.js?v=20261203-crossing" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to the river desk</a>
@@ -26,14 +26,14 @@
   <div class="status" aria-live="polite" id="live-title"><span class="status-indicator" aria-hidden="true"></span><div><strong>No verified live crossing window</strong><p>Check the original vessel reports before heading downtown.</p></div></div>
   <section class="desk" aria-label="Saginaw River map and ship watch">
     <div class="map-stack" id="map-section">
-      <div class="map-toolbar"><h2>River traffic map</h2><div role="group" aria-label="Map view"><button type="button" data-extent="downtown" aria-pressed="true">Downtown</button><button type="button" data-extent="river" aria-pressed="false">Full river</button></div></div>
+      <div class="map-toolbar"><h2>River &amp; dock map</h2><div role="group" aria-label="Map view"><button type="button" data-extent="downtown" aria-pressed="true">Downtown</button><button type="button" data-extent="river" aria-pressed="false">Full river</button></div></div>
       <div class="map-frame">
         <div id="river-map" tabindex="-1" aria-label="Map of the Saginaw River; ship and shore selections also available as buttons"><div class="map-empty">River map unavailable. The shore list and original vessel reports are still below.</div></div>
         <p id="map-chip" class="map-chip">Shore viewpoints · no live vessel overlay</p>
       </div>
-      <p class="map-foot"><span id="map-source" role="status">Loading shore map…</span><span>Shore viewing only · not for navigation</span></p>
+      <p class="map-foot"><span id="map-source" role="status">Loading shore map…</span><span class="dock-key">■ Commercial dock · not public</span><span>Shore viewing only · not for navigation</span></p>
   <section class="timeline" id="archive" aria-labelledby="timeline-title">
-    <div><p class="kicker">NOAA AIS archive · not today</p><h2 id="timeline-title">Follow a real ship through the river</h2></div>
+    <div><p class="kicker">NOAA AIS archive · not today</p><h2 id="timeline-title">Compare three real ship passages</h2></div>
     <div id="ship-choices" role="group" aria-label="Archived ships"></div>
     <div id="track-controls" hidden>
       <button type="button" id="track-back" aria-label="Previous AIS fix">←</button>
@@ -47,17 +47,19 @@
       <p class="kicker">The shore decision</p>
       <h2 id="decision-title">Downtown or downriver?</h2>
       <p id="decision-copy">A report at an Essexville dock doesn’t mean a ship will reach Wenonah Park.</p>
+      <p id="crossing-evidence" class="crossing-evidence" hidden></p>
+      <div id="ship-detail" class="ship-detail" hidden>
+        <p class="kicker">Selected ship · archived report</p><h3 id="ship-name"></h3><p id="ship-result"></p>
+        <figure id="ship-photo" hidden><img id="ship-image" width="760" height="455" decoding="async" alt=""><figcaption id="ship-credit"></figcaption></figure>
+        <p id="ship-stats"></p>
+      </div>
       <div role="group" aria-label="Shore viewpoints" class="spot-buttons">
         <button type="button" data-spot="wenonah" aria-pressed="true"><span>1</span>Wenonah</button>
         <button type="button" data-spot="veterans" aria-pressed="false"><span>2</span>Veterans</button>
         <button type="button" data-spot="smith" aria-pressed="false"><span>3</span>Smith Park</button>
       </div>
       <div id="spot-detail"><h3 id="spot-name">Wenonah Park</h3><p id="spot-description">Downtown east bank. Look across the channel from the public riverwalk. Check city access before leaving.</p><p><a id="spot-directions" href="https://www.google.com/maps/search/?api=1&amp;query=Wenonah%20Park%2C%20Bay%20City%2C%20Michigan">Directions ↗</a> <a id="spot-source" href="https://www.baycitymi.gov/Facilities/Facility/Details/Wenonah-Park-28">Access source ↗</a></p></div>
-      <div id="ship-detail" class="ship-detail" hidden>
-        <p class="kicker">Selected ship · archived report</p><h3 id="ship-name"></h3>
-        <figure id="ship-photo" hidden><img id="ship-image" width="760" height="455" decoding="async" alt=""><figcaption id="ship-credit"></figcaption></figure>
-        <p id="ship-stats"></p><p id="ship-result"></p>
-      </div>
+
     </aside>
   </section>
   <section class="camera" aria-labelledby="camera-title">
