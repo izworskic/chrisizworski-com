@@ -105,3 +105,9 @@ select{width:100%;min-height:38px}
  .map-shore-link{font-size:.72rem}
 }
 @media(max-width:365px){.map-shore-link{margin-left:0}.map-actions{gap:.2rem}}
+
+/* Do not let an asynchronously changing map-credit line move the visitor's
+   viewport or the focused ship row. Keep credit text visible in both states. */
+body{overflow-anchor:none}
+.map-state{min-height:3.15em}
+@media(max-width:730px){.map-state{min-height:4.65em}}
