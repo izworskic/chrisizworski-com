@@ -470,6 +470,7 @@
       // Keep the entire corridor in view. Select a place, do not impose a zoom preset.
       if(!map.getBounds().contains(marker.getLatLng()))showStraits();
       bridgeExtent(button.dataset.mastPlace);
+      map.closePopup();
       marker.openPopup();
       focusBridgeMap();
     });

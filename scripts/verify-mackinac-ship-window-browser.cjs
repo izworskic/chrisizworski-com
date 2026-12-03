@@ -69,10 +69,12 @@ const server=http.createServer((req,res)=>{
    await page.getByRole('button',{name:'Show all viewing parks'}).click();
    assert.equal(await page.locator('#mast-park-map').count(),0);
    assert.equal(await page.locator('.mast-watch-place-pin').count(),4);
-   for(const place of ['bridge-view','straits-state','alexander-henry','wawatam']){
+   for(const [place,name] of [['bridge-view','Bridge View Park'],['straits-state','Straits State Park'],['alexander-henry','Alexander Henry Park'],['wawatam','Wawatam Park']]){
     await page.locator('[data-mast-place="'+place+'"]').click();
     assert.equal(await page.locator('[data-mast-place="'+place+'"]').getAttribute('aria-pressed'),'true');
-    await page.locator('#freighterMap .leaflet-popup').waitFor();
+    await page.locator('#freighterMap .leaflet-popup-content strong').filter({hasText:name}).waitFor();
+    await page.waitForFunction(()=>document.querySelectorAll('#freighterMap .leaflet-popup').length===1);
+    assert.equal(await page.locator('#freighterMap .leaflet-popup-content strong').innerText(),name);
    }
    await page.getByRole('button',{name:'Show all viewing parks'}).click();
    assert.equal(await page.locator('[data-mast-place][aria-pressed=true]').count(),0);
