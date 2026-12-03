@@ -5320,6 +5320,49 @@
         "product": "After live release, compare source and viewing-spot handoffs and scope-controlled repeat use.",
         "privacy": "No stored vessel search terms, device coordinates or user identifiers."
       }
+    },
+    {
+      "id": "marquette-ore-dock",
+      "name": "Marquette Upper Harbor Ore Dock Watch",
+      "canonical": "https://chrisizworski.com/marquette-ore-dock/",
+      "aliases": [],
+      "kind": "source-backed-live-pilot",
+      "cluster": "great-lakes-shipping",
+      "primaryIntent": "Is a ship reported at Marquette’s Upper Harbor ore berth or elsewhere in the harbor?",
+      "seasons": [
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "geographies": [
+        "michigan",
+        "marquette",
+        "lake-superior",
+        "great-lakes"
+      ],
+      "personas": [
+        "ship-watcher",
+        "visitor"
+      ],
+      "networkRole": "supporting-destination",
+      "searchTreatment": {
+        "status": "noindex-pilot",
+        "note": "Preview of historical AIS evidence. No index, sitemap, or broad discovery before live evidence acceptance."
+      },
+      "searchEvidence": {
+        "status": "not-measured",
+        "note": "Offline NOAA position replay distinguishes reported berth side and harbor approach. Active loading and live distribution permission are not verified."
+      },
+      "measurement": {
+        "product": "After live release, compare source and viewing-spot handoffs and scope-controlled repeat use.",
+        "privacy": "No stored vessel search terms, device coordinates or user identifiers."
+      }
     }
   ],
   "relationships": [
@@ -7849,6 +7892,14 @@
       "type": "broader-tracking",
       "strength": "optional",
       "surface": "saginaw-river-ship-watch",
+      "reason": "Historical or location-specific evidence is not a lake-wide live position report. See the existing tracker for broader context."
+    },
+    {
+      "from": "marquette-ore-dock",
+      "to": "ship-tracker",
+      "type": "broader-tracking",
+      "strength": "optional",
+      "surface": "marquette-ore-dock",
       "reason": "Historical or location-specific evidence is not a lake-wide live position report. See the existing tracker for broader context."
     }
   ],
