@@ -11,75 +11,65 @@
   <meta property="og:title" content="Saginaw River Ship Watch, Bay City">
   <meta property="og:description" content="Will that ship pass downtown or stop downriver? Start with the river, not the port name.">
   <meta property="og:url" content="https://chrisizworski.com/saginaw-river-ship-watch/">
-  <link rel="stylesheet" href="/assets/saginaw-ship-watch.css">
+  <link rel="stylesheet" href="/assets/leaflet-1.9.4.css">
+  <link rel="stylesheet" href="/assets/saginaw-ship-watch.css?v=20261203-map-desk">
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Person","@id":"https://chrisizworski.com/#person","name":"Chris Izworski","url":"https://chrisizworski.com/"},{"@type":"WebSite","@id":"https://chrisizworski.com/#website","url":"https://chrisizworski.com/","publisher":{"@id":"https://chrisizworski.com/#person"}},{"@type":"WebApplication","@id":"https://chrisizworski.com/saginaw-river-ship-watch/#tool","name":"Saginaw River Ship Watch","url":"https://chrisizworski.com/saginaw-river-ship-watch/","isAccessibleForFree":true,"author":{"@id":"https://chrisizworski.com/#person"},"creator":{"@id":"https://chrisizworski.com/#person"},"isPartOf":{"@id":"https://chrisizworski.com/#website"},"publisher":{"@id":"https://chrisizworski.com/#person"},"dateModified":"2026-12-03"}]}</script>
-  <script src="/assets/ais-movement.js" defer></script>
-  <script src="/assets/saginaw-ship-evidence.js" defer></script>
   <script src="/assets/seaway-vessel-icons.js" defer></script>
-  <script src="/assets/saginaw-ship-watch.js" defer></script>
+  <script src="/assets/leaflet-1.9.4.js" defer></script>
+  <script src="/assets/saginaw-ship-watch.js?v=20261203-map-desk" defer></script>
 </head>
 <body>
-  <a class="skip" href="#main">Skip to ship watch</a>
-  <header class="mast"><a href="/">Chris Izworski</a><a href="/freighters/">Freighter Central</a></header>
-  <main id="main">
-    <div class="edition"><span>LAKE HURON / FIELD DESK</span><span>01 · SAGINAW RIVER</span></div>
-    <h1>Saginaw River Ship Watch</h1>
-    <p class="lede">Will that freighter pass downtown Bay City, or stop downriver?</p>
-    <section class="callout" aria-labelledby="live-title">
-      <div><span class="eyebrow">TODAY · SOURCE STATUS</span>
-      <h2 id="live-title">Next ship: not verified</h2>
-      <p>No live passage prediction here yet. Before heading to Wenonah Park, check whether a ship is still below downtown.</p></div>
-      <a class="button solid" href="https://ais.boatnerd.com/passage/port/saginaw-river">Check current passage reports&nbsp;↗</a>
-    </section>
-    <section class="planner" aria-labelledby="replay-title">
-      <div class="decision"><span class="eyebrow">THE DOWNTOWN DECISION</span>
-        <h2 id="replay-title">Replay a real freighter passage</h2>
-        <div id="replay-controls" hidden></div>
-        <p id="replay-result" class="result" role="status" aria-atomic="true">A lower-river report is not a downtown sighting.</p>
+<a class="skip" href="#main">Skip to the river desk</a>
+<header class="top"><nav aria-label="Freighter tools"><a href="/freighters/"><strong>Freighter Central</strong></a><a href="/great-lakes-freighter-tracking/#saginaw">Great Lakes tracker ↗</a></nav></header>
+<main id="main">
+  <div class="title-row"><div><p class="kicker">Saginaw River <span aria-hidden="true">/</span> Bay City, Michigan</p><h1>Saginaw River Ship Watch</h1></div><a class="outline report" href="https://ais.boatnerd.com/passage/port/saginaw-river">Current passage reports ↗</a></div>
+  <div class="status" aria-live="polite" id="live-title"><span class="status-indicator" aria-hidden="true"></span><div><strong>No verified live crossing window</strong><p>Check the original vessel reports before heading downtown.</p></div></div>
+  <section class="desk" aria-label="Saginaw River map and ship watch">
+    <div class="map-stack" id="map-section">
+      <div class="map-toolbar"><h2>River traffic map</h2><div role="group" aria-label="Map view"><button type="button" data-extent="downtown" aria-pressed="true">Downtown</button><button type="button" data-extent="river" aria-pressed="false">Full river</button></div></div>
+      <div class="map-frame">
+        <div id="river-map" tabindex="-1" aria-label="Map of the Saginaw River; ship and shore selections also available as buttons"><div class="map-empty">River map unavailable. The shore list and original vessel reports are still below.</div></div>
+        <p id="map-chip" class="map-chip">Shore viewpoints · no live vessel overlay</p>
       </div>
-      <figure>
-        <div class="map" id="ship-map"><p>From the bay: Essexville docks → Independence Bridge area → downtown Bay City and Wenonah Park → upper river docks.</p></div>
-        <figcaption>Historical NOAA AIS fixes, not current ship locations. Ship symbols are enlarged. Numbered pins match the public viewpoints below. Riverbanks: <a href="https://hydro.nationalmap.gov/arcgis/rest/services/nhd/MapServer/9">USGS National Hydrography Dataset</a>. Not for navigation.</figcaption>
-      </figure>
-      <div id="fix-controls" hidden></div>
-    </section>
-    <section class="shore" aria-labelledby="shore-title">
-      <span class="eyebrow">PUBLIC SHORE VIEWS</span>
-      <h2 id="shore-title">Choose your riverbank</h2>
-      <div class="shore-grid">
-        <article id="shore-wenonah">
-          <h3>1 · Wenonah Park</h3><p><strong>East bank, downtown.</strong> Watch the channel just north of Veterans Memorial Bridge. Go here only when a downtown pass is supported.</p>
-          <a href="https://www.baycitymi.gov/Facilities/Facility/Details/Wenonah-Park-28">City park information ↗</a>
-          <a href="https://www.google.com/maps/search/?api=1&amp;query=Wenonah%20Park%2C%20Bay%20City%2C%20Michigan">Directions ↗</a>
-        </article>
-        <article id="shore-veterans">
-          <h3>2 · Veterans Memorial Park</h3><p><strong>West bank, downtown.</strong> Use the public Riverwalk for the opposite view of the downtown channel. A lower-river ship may not reach this park either.</p>
-          <a href="https://www.baycitymi.gov/facilities/facility/details/veteransmemorialpark-23">City park information ↗</a>
-          <a href="https://www.google.com/maps/search/?api=1&amp;query=Veterans%20Memorial%20Park%2C%20Bay%20City%2C%20Michigan">Directions ↗</a>
-        </article>
-        <article id="shore-smith">
-          <h3>3 · Smith Park</h3><p><strong>Essexville, downriver.</strong> Watch the lower reach from the public waterfront without entering a commercial dock or blocking the boat ramp.</p>
-          <a href="https://www.michiganwatertrails.org/location.asp?aid=1554&amp;ait=av">Public launch listing ↗</a>
-          <a href="https://www.google.com/maps/search/?api=1&amp;query=Smith%20Park%20Boat%20Launch%2C%20Essexville%2C%20Michigan">Directions ↗</a>
-        </article>
+      <p class="map-foot"><span id="map-source" role="status">Loading shore map…</span><span>Shore viewing only · not for navigation</span></p>
+  <section class="timeline" id="archive" aria-labelledby="timeline-title">
+    <div><p class="kicker">NOAA AIS archive · not today</p><h2 id="timeline-title">Follow a real ship through the river</h2></div>
+    <div id="ship-choices" role="group" aria-label="Archived ships"></div>
+    <div id="track-controls" hidden>
+      <button type="button" id="track-back" aria-label="Previous AIS fix">←</button>
+      <label for="track-fix">Recorded fix <output id="track-time"></output><input id="track-fix" type="range" min="0" max="0" value="0"></label>
+      <button type="button" id="track-next" aria-label="Next AIS fix">→</button><button type="button" id="track-clear">Return to today</button>
+    </div>
+    <p class="sr-only" id="screen-state" role="status"></p>
+  </section>
+    </div>
+    <aside class="watch-rail" aria-label="Ship and shore information">
+      <p class="kicker">The shore decision</p>
+      <h2 id="decision-title">Downtown or downriver?</h2>
+      <p id="decision-copy">A report at an Essexville dock doesn’t mean a ship will reach Wenonah Park.</p>
+      <div role="group" aria-label="Shore viewpoints" class="spot-buttons">
+        <button type="button" data-spot="wenonah" aria-pressed="true"><span>1</span>Wenonah</button>
+        <button type="button" data-spot="veterans" aria-pressed="false"><span>2</span>Veterans</button>
+        <button type="button" data-spot="smith" aria-pressed="false"><span>3</span>Smith Park</button>
       </div>
-    </section>
-    <section class="shore" aria-labelledby="camera-title">
-      <span class="eyebrow">ON THE WATER · ESSEXVILLE</span>
-      <h2 id="camera-title">Smith Park river camera</h2>
-      <p>The City of Essexville’s camera looks over the Smith Park launch and the lower Saginaw River. It does <strong>not</strong> show Wenonah Park or a downtown crossing.</p>
-      <p id="saginaw-camera-note">Video stays off until you ask. The city's stream may be offline or unavailable in the player.</p>
-      <button type="button" class="button secondary" id="saginaw-camera-toggle" aria-controls="saginaw-camera-player" aria-expanded="false" aria-describedby="saginaw-camera-note" hidden>Load camera here</button>
-      <a class="button solid" href="https://www.youtube.com/watch?v=zWohYnhiBpg">Open the city camera on YouTube ↗</a>
-      <div class="camera-player" id="saginaw-camera-player" hidden></div>
-      <a href="https://essexville.org/">City of Essexville source ↗</a>
-    </section>
-    <details>
-      <summary>What counts as passage evidence?</summary>
-      <p>We compare time-stamped vessel fixes with a cross-section near the park and the documented channel. A position below the park, a reported destination, and a stationary position near a dock are different kinds of evidence. None alone confirms that a ship will pass. AIS can be delayed or missing.</p>
-      <p><a href="https://www.fisheries.noaa.gov/inport/item/77594">NOAA and U.S. Coast Guard AIS archive</a> · <a href="https://www.lrd.usace.army.mil/Missions/Projects/Article/3646249/saginaw-river-michigan/">Army Corps river project</a> · <a href="https://ndclibrary.sec.usace.army.mil/">Army Corps navigation facilities</a> · <a href="/great-lakes-freighter-tracking/#saginaw">Great Lakes tracker, Saginaw Bay view</a></p>
-    </details>
-  </main>
-  <footer>Built by <a href="/">Chris Izworski</a> · <a href="/freighters/">Freighter Central</a></footer>
-</body>
-</html>
+      <div id="spot-detail"><h3 id="spot-name">Wenonah Park</h3><p id="spot-description">Downtown east bank. Look across the channel from the public riverwalk. Check city access before leaving.</p><p><a id="spot-directions" href="https://www.google.com/maps/search/?api=1&amp;query=Wenonah%20Park%2C%20Bay%20City%2C%20Michigan">Directions ↗</a> <a id="spot-source" href="https://www.baycitymi.gov/Facilities/Facility/Details/Wenonah-Park-28">Access source ↗</a></p></div>
+      <div id="ship-detail" class="ship-detail" hidden>
+        <p class="kicker">Selected ship · archived report</p><h3 id="ship-name"></h3>
+        <figure id="ship-photo" hidden><img id="ship-image" width="760" height="455" decoding="async" alt=""><figcaption id="ship-credit"></figcaption></figure>
+        <p id="ship-stats"></p><p id="ship-result"></p>
+      </div>
+    </aside>
+  </section>
+  <section class="camera" aria-labelledby="camera-title">
+    <div><p class="kicker">Essexville · downstream from Bay City</p><h2 id="camera-title">Smith Park river camera</h2><p>This City of Essexville camera shows the lower river. It does <strong>not</strong> show Wenonah Park or a downtown crossing. The stream may be offline.</p></div>
+    <div class="camera-buttons"><button type="button" id="saginaw-camera-toggle" aria-controls="saginaw-camera-player" aria-expanded="false" hidden>Load camera here</button><a href="https://www.youtube.com/watch?v=zWohYnhiBpg">Open camera on YouTube ↗</a></div>
+    <div class="camera-player" id="saginaw-camera-player" hidden></div>
+  </section>
+  <details class="references"><summary>Where the map and ship reports come from</summary>
+    <p>Historical ship positions: <a href="https://www.fisheries.noaa.gov/inport/item/77594">NOAA Marine Cadastre</a>. Riverbanks: <a href="https://hydro.nationalmap.gov/arcgis/rest/services/nhd/MapServer/9">USGS hydrography</a>. Channel: <a href="https://www.lrd.usace.army.mil/Missions/Projects/Article/3646249/saginaw-river-michigan/">U.S. Army Corps of Engineers</a>. Ship symbols represent AIS type and approximate length band, not literal hull size or heading. Recorded fixes have timestamps; a missing fix is not proof no ship passed.</p>
+    <ul><li><a href="https://www.baycitymi.gov/Facilities/Facility/Details/Wenonah-Park-28">Wenonah Park, Bay City</a></li><li><a href="https://www.baycitymi.gov/facilities/facility/details/veteransmemorialpark-23">Veterans Memorial Park, Bay City</a></li><li><a href="https://www.michiganwatertrails.org/location.asp?aid=1554&amp;ait=av">Smith Park public launch</a></li></ul>
+  </details>
+  <noscript><p>Interactive map and archive selections need JavaScript. The passage source, park links and camera link above remain available.</p></noscript>
+</main>
+<footer>Built by <a href="/chris-izworski/" rel="author">Chris Izworski</a> · <a href="/freighters/">Freighter Central</a></footer>
+</body></html>
