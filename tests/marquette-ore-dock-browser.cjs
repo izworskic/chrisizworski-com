@@ -142,6 +142,11 @@ const app=http.createServer((req,res)=>{
   await carto.locator('#map-frame.carto-active').waitFor({timeout:14000});
   assert.ok(requests>0);
   assert.ok(await carto.locator('.leaflet-tile.leaflet-tile-loaded').first().isVisible());
+  assert.equal(await carto.locator('#carto-map').getAttribute('aria-hidden'),'false');
+  assert.ok(await carto.locator('#carto-map .leaflet-control-zoom-in').isVisible());
+  assert.match(await carto.locator('#clock').innerText(),/2025/);
+  assert.ok(await carto.getByText('Working ore dock',{exact:true}).last().isVisible());
+  assert.ok(await carto.getByText('Presque Isle shore',{exact:true}).last().isVisible());
   assert.ok(await carto.locator('.map-ship').first().isVisible());
   assert.match(await carto.locator('#map-state').innerText(),/CARTO/);
   assert.equal(await carto.locator('.map-ship:focus').getAttribute('aria-label',{timeout:1500}),markerLabel);
@@ -149,6 +154,15 @@ const app=http.createServer((req,res)=>{
   assert.equal(await carto.evaluate(()=>window.scrollY),beforeCarto,'tile activation must not scroll the focused ship');
 
   if(real&&process.env.SCREENSHOTS)await carto.screenshot({path:path.join(process.env.SCREENSHOTS,'first-carto-390.png')});
+  const beforeZoom=await carto.locator('.map-ship').first().evaluate(el=>[el.style.left,el.style.top]);
+  await carto.locator('#carto-map .leaflet-control-zoom-in').click();
+  await carto.waitForFunction(before=>{const e=document.querySelector('.map-ship');return e&&(e.style.left!==before[0]||e.style.top!==before[1]);},beforeZoom);
+  await carto.locator('#map-dock').click();
+  await carto.locator('#carto-map').focus();
+  const beforePan=await carto.locator('.map-ship').first().evaluate(el=>el.style.left);
+  await carto.keyboard.press('ArrowLeft');
+  await carto.waitForFunction(before=>document.querySelector('.map-ship')?.style.left!==before,beforePan);
+  await carto.locator('#map-dock').click();
   tileError=true;
   const focusedRow=carto.getByRole('button',{name:'GREAT REPUBLIC',exact:true});
   await focusedRow.focus();

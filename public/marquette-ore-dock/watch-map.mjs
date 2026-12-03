@@ -2,7 +2,7 @@
 // Land/water geometry is a simplified, clipped copy of Census TIGER/Line 2025 AREAWATER.
 import {ORE_FACE,OTHER_FACE,SHORE_VIEW} from './watch-core.mjs';
 export const W=720,H=410;
-const views=Object.freeze({dock:[46.5797,-87.3847,1660],harbor:[46.580,-87.3674,6600]});
+const views=Object.freeze({dock:[46.5796,-87.3866,850],harbor:[46.580,-87.3674,6600]});
 const el=(id)=>document.getElementById(id);
 const ns='http://www.w3.org/2000/svg';
 export function node(tag, attrs, label){
@@ -45,8 +45,8 @@ export function drawMap(data,view){
  const [px,py]=p(SHORE_VIEW,view),[dx,dy]=p(ORE_FACE.end,view);
  const face=(key,style)=>node('polyline',{class:style,points:[key.start,key.end].map(coords=>p(coords,view).join(',')).join(' '),fill:'none'});
  group.append(node('polygon',{class:'dock',points:outline}),face(ORE_FACE,'face-northeast'),face(OTHER_FACE,'face-southwest'), node('circle',{class:'park-dot',cx:px,cy:py,r:view==='dock'?10:8}));
- group.append(node('text',{class:'place',x:px+15,y:py-15},view==='dock'?'Public park view':'Presque Isle Park'));
- group.append(node('text',{class:'place',x:dx+14,y:dy+24},'Working ore dock'));
+ group.append(node('text',{class:'place','text-anchor':'end',x:px-13,y:py-13},view==='dock'?'Presque Isle shore':'Presque Isle Park'));
+ group.append(node('text',{class:'place','text-anchor':'end',x:dx-10,y:dy+27},'Working ore dock'));
  if(data&&view==='harbor'){
   const [lx,ly]=p([46.5873,-87.3560],view);
   group.append(node('text',{class:'lake',x:lx,y:ly},'LAKE SUPERIOR'));

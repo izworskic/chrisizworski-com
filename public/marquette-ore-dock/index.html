@@ -31,31 +31,32 @@
 </div>
 <div class="watch-now"><strong>No live dock report verified</strong><span>Before driving, look for a fresh report naming a ship and the working dock.</span><a href="https://ais.boatnerd.com/passage/port/Marquette" data-track-tool="marquette-ore-dock" data-placement="passage-log">Check Marquette passages ↗</a></div>
 <section id="replay" class="instrument" aria-labelledby="replay-title">
- <div class="instrument-head"><h2 id="replay-title">Upper Harbor vessel map</h2><span class="archive-label">NOAA ARCHIVE · NOT LIVE</span></div>
+ <div class="instrument-head"><h2 id="replay-title">Upper Harbor vessel map</h2><div class="archive-stamp"><span class="archive-label">NOAA ARCHIVE · NOT LIVE</span><output id="clock">Archive not loaded</output></div></div>
  <div id="replay-workbench">
   <div class="chart-column">
    <div class="map-actions" role="group" aria-label="Choose map extent" id="map-actions" hidden>
     <button id="map-dock" type="button" aria-pressed="true">Dock &amp; park</button>
-    <button id="map-harbor" type="button" aria-pressed="false">Harbor approach</button>
+    <button id="map-harbor" type="button" aria-pressed="false">Harbor approach</button><a class="map-shore-link" href="#shore-view">Where to stand ↓</a>
    </div>
    <div class="map-frame" id="map-frame">
     <svg id="dock-plot" viewBox="0 0 720 410" role="img" aria-labelledby="plot-title plot-desc"><title id="plot-title">Marquette Upper Harbor shoreline</title><desc id="plot-desc">The harbor map uses historical ship positions. The nearby public view and vessel reports are also described in text.</desc><rect width="720" height="410" fill="#b8d9db"/><g id="plot-reference"></g></svg>
-    <div id="carto-map" aria-hidden="true"></div>
+    <div id="carto-map" role="region" aria-label="Interactive Upper Harbor map. Use arrow keys to pan and plus or minus to zoom." aria-hidden="true" inert></div>
     <div class="ship-overlay" id="plot-ships" aria-label="Historical vessel map markers"></div>
     <p id="map-placeholder">The map opens with JavaScript. The public park and passage links still work without it.</p>
    </div>
-   <div class="chart-legend" aria-label="Map legend"><span><i class="key-northeast"></i> Northeast · ore side</span><span><i class="key-southwest"></i> Southwest · other side</span><span><i class="key-public"></i> Public viewing area</span></div>
+   <div class="chart-legend" aria-label="Map legend"><span><i class="key-northeast"></i> NE dock face</span><span><i class="key-southwest"></i> SW dock face</span><span><i class="key-public"></i> Public shore</span></div>
    <p id="map-state" class="map-state"></p>
+   <div id="vessel-inspector" aria-label="Selected historical ship" hidden></div>
   </div>
   <aside class="instrument-rail" aria-label="Historical records and vessel selection">
-   <div class="rail-date"><p class="eyebrow">RECORDED WINDOW</p><output id="clock">Archive not loaded</output></div>
+   <div class="rail-date"><p class="eyebrow">EXPLORE THE ARCHIVE</p></div>
    <div id="replay-controls" hidden>
     <label class="sr-only" for="replay-day">Archive sample</label><select id="replay-day"></select>
     <label class="sr-only" for="replay-time">Time within the sample, Eastern</label><input id="replay-time" type="range" min="0" max="95" value="0" step="1">
     <div class="steps"><button id="earlier" type="button">← 15 min</button><button id="later" type="button">15 min →</button></div>
     <div class="examples" role="group" aria-label="Find recorded positions by dock side"><button id="example-ore" type="button">Northeast example</button><button id="example-other" type="button">Southwest example</button></div>
    </div>
-   <div class="reading"><p class="eyebrow">POSITION EVIDENCE</p><p id="watch-evidence"></p><ul id="vessels" class="vessels"></ul><div id="vessel-inspector" hidden></div></div>
+   <div class="reading"><p class="eyebrow">POSITION EVIDENCE</p><p id="watch-evidence"></p><ul id="vessels" class="vessels"></ul></div>
    <p id="replay-status" role="status">The recorded archive may be opened with JavaScript.</p>
    <p id="replay-announcement" class="sr-only" role="status" aria-atomic="true"></p>
   </aside>
@@ -66,7 +67,7 @@
  <div><p class="eyebrow">WATCH FROM SHORE</p><h2 id="shore-title">Presque Isle Park entrance</h2><p>At the public entrance off Lakeshore Boulevard, look south across Upper Harbor. You don’t need the seasonal loop or the breakwater. The dock and industrial access are not public.</p><p>The City says the south part of Peter White Drive is plowed during park hours in winter; the seasonal loop closes to vehicles.</p><div class="shore-actions"><a href="https://www.google.com/maps/search/?api=1&amp;query=Presque%20Isle%20Park%2C%20Marquette%2C%20Michigan" data-track-tool="marquette-ore-dock" data-placement="park-map">Find the public park ↗</a><a href="https://marquettemi.gov/community-services/parks-and-recreation/presque-isle-park/">Check city access and hours ↗</a></div></div>
 </section>
 <details class="sources"><summary>What the chart can prove · sources and cameras</summary><ul>
- <li><strong>Not live.</strong> A map symbol is a historical AIS position, not hull heading or geographic scale. The northeast side is the ore side, but three slow, repeated reports near that mapped face are not proof of a tie-up or loading. A conflict withholds or resets evidence. No qualifying report is not an empty harbor.</li>
+ <li><strong>Not live.</strong> The small dot is the historical AIS position. The ship illustration is a relative-length/type symbol, not geographic scale or heading; this archive does not retain heading. The northeast side is the ore side, but three slow, repeated reports near that mapped face are not proof of a tie-up or loading. A conflict withholds or resets evidence. No qualifying report is not an empty harbor.</li>
  <li><strong>No verified working-berth camera.</strong> <a href="https://superiorwatersheds.org/webcams">Presque Isle Middle Bay ↗</a> is for shoreline conditions; <a href="https://wzmq19.com/weather/cameras/">WZMQ’s waterfront camera ↗</a> shows the historic Lower Harbor dock downtown, not this working dock.</li>
  <li><a href="https://www.fisheries.noaa.gov/inport/item/77594">NOAA AIS archive catalog</a> (<a href="https://coast.noaa.gov/accessais/">CC0 terms</a>) · <a href="https://www.nauticalcharts.noaa.gov/publications/coast-pilot/files/cp6/CPB6_WEB.pdf#page=457">NOAA Coast Pilot: Upper Harbor wharves</a> · <a href="https://www.census.gov/geographies/mapping-files/time-series/geo/tiger-line-file.html">Census/TIGER shoreline fallback</a> · <a href="https://www.openstreetmap.org/way/216267672">Mapped dock outline</a> (<a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors, ODbL</a>). For shore viewing, not navigation.</li>
  </ul></details>

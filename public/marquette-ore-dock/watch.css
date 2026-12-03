@@ -76,3 +76,32 @@ select{width:100%;min-height:38px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;scroll-behavior:auto!important}}
 #dock-plot .face-northeast{stroke:#ae5b08;stroke-width:3;vector-effect:non-scaling-stroke}
 #dock-plot .face-southwest{stroke:#7057a1;stroke-width:3;vector-effect:non-scaling-stroke}
+
+/* Berth-scale viewing: timestamp stays with the map, and the pin is the AIS fix. */
+.archive-stamp{display:flex;flex-direction:column;align-items:flex-end;gap:.08rem;line-height:1.2}
+.archive-stamp #clock{font-size:.76rem;white-space:nowrap}
+.map-actions{align-items:center}
+.map-shore-link{font-size:.78rem;font-weight:700;margin-left:auto;padding:.5rem .1rem}
+.map-frame.carto-active #carto-map{pointer-events:auto}
+#carto-map .leaflet-control-zoom a{color:#183542;background:#fff}
+#carto-map .leaflet-control-scale-line{color:#183542;background:#ffffffe6}
+.leaflet-tooltip.mqt-map-label{font-size:12px;padding:3px 6px}
+.map-ship{transform:translate(-50%,-50%);z-index:1;isolation:isolate}
+.map-ship svg{transform:translateY(-13px)}
+.map-ship .fix-dot{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:7px;height:7px;background:#173d57;border:1px solid white;border-radius:50%;box-shadow:0 0 0 1px #173d57}
+.map-ship .fix-dot::before{content:'';position:absolute;bottom:100%;left:2px;height:8px;border-left:1px solid #173d57}
+.map-ship[aria-pressed=true]{outline:none;z-index:3}
+.map-ship[aria-pressed=true] .fix-dot{box-shadow:0 0 0 2px #fff,0 0 0 4px #9a5b16}
+.map-ship[aria-pressed=true] svg{filter:drop-shadow(0 0 2px #fff) drop-shadow(0 1px 2px #9a5b16)}
+#vessel-inspector{margin:0 .62rem .62rem;min-width:0}
+#vessel-inspector strong{font-size:1.03rem}
+#vessel-inspector small{display:block;margin-top:.3rem;color:var(--muted)}
+#vessel-inspector img{display:block;width:min(100%,330px);height:auto;margin-top:.5rem;object-fit:contain}
+@media(max-width:730px){
+ .map-frame{height:clamp(305px,43vh,365px);aspect-ratio:auto;min-height:0}
+ .map-actions button{font-size:.82rem;padding-inline:.45rem}
+ .instrument-head h2{font-size:.86rem}
+ .archive-stamp #clock{font-size:.72rem}
+ .map-shore-link{font-size:.72rem}
+}
+@media(max-width:365px){.map-shore-link{margin-left:0}.map-actions{gap:.2rem}}

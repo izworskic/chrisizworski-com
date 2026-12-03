@@ -3,12 +3,17 @@ import {W,H,project,drawMap,fetchShoreline} from './watch-map.mjs';
 import {startCarto} from './watch-carto.mjs';
 const byId=id=>document.getElementById(id);
 const status=byId('replay-status'), select=byId('replay-day'), slider=byId('replay-time'), clock=byId('clock'), ships=byId('vessels'), overlay=byId('plot-ships'), earlier=byId('earlier'), later=byId('later');
-const east=new Intl.DateTimeFormat('en-US',{timeZone:'America/Detroit',month:'short',day:'numeric',hour:'numeric',minute:'2-digit',timeZoneName:'short'});
+const east=new Intl.DateTimeFormat('en-US',{timeZone:'America/Detroit',month:'short',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit',timeZoneName:'short'});
 const eastTime=new Intl.DateTimeFormat('en-US',{timeZone:'America/Detroit',hour:'numeric',minute:'2-digit',second:'2-digit',timeZoneName:'short'});
 const dates=new Intl.DateTimeFormat('en-US',{timeZone:'UTC',month:'long',day:'numeric',year:'numeric'});
 const examples={ore:byId('example-ore'),other:byId('example-other')};
 const extent={dock:byId('map-dock'),harbor:byId('map-harbor')};
-let days=[], current=null, geographic=null, lens='dock', focused=null, carto=null;
+let days=[], current=null, geographic=null, lens='dock', focused=null, carto=null, photoOpen=false, inspectorKey='';
+// These exact-vessel reference images are not photographs of the replay interval.
+const photos={
+ 'GREAT REPUBLIC|70|193':['https://thumb.wikimedia.org/wikipedia/commons/thumb/4/40/Duluth_Trip_-_July_2018_-_MV_Great_Republic_(28633412177).jpg/330px-Duluth_Trip_-_July_2018_-_MV_Great_Republic_(28633412177).jpg','https://commons.wikimedia.org/wiki/File:Duluth_Trip_-_July_2018_-_MV_Great_Republic_(28633412177).jpg','Pete Markham, July 2018','https://creativecommons.org/licenses/by-sa/2.0/','CC BY-SA 2.0'],
+ 'KAYE E BARKER|70|228':['https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4c/Kaye_E_Barker.jpg/330px-Kaye_E_Barker.jpg','https://commons.wikimedia.org/wiki/File:Kaye_E_Barker.jpg','p.Gordon, July 2011','https://creativecommons.org/licenses/by/2.0/','CC BY 2.0']
+};
 const stage=byId('map-frame'), inspector=byId('vessel-inspector'), mapStatus=byId('map-state');
 function screenPoint(lat,lon){
  const width=stage.clientWidth,height=stage.clientHeight;
@@ -20,12 +25,14 @@ function screenPoint(lat,lon){
 function reportMap(){
  mapStatus.replaceChildren();
  const credit=(url,label)=>{const a=el('a',label);a.href=url;return a;};
- if(stage.classList.contains('carto-active'))mapStatus.append('Basemap: ',credit('https://carto.com/attributions','CARTO'), ' · ',credit('https://www.openstreetmap.org/copyright','© OpenStreetMap contributors'));
+ if(stage.classList.contains('carto-active'))mapStatus.append('Basemap: ',credit('https://carto.com/attributions','CARTO'), ' · ',credit('https://www.openstreetmap.org/copyright','© OpenStreetMap contributors'), ' · drag or pinch; use +/− or arrow keys. Select a ship for its report.');
  else mapStatus.append(geographic?'Census shoreline fallback':'Shoreline unavailable; geographic references remain', ' · ',credit('https://www.openstreetmap.org/copyright','© OpenStreetMap dock outline'));
 }
 function showInspector(){
- inspector.replaceChildren();
  const v=current?.ships[focused];
+ const key=v?JSON.stringify([current.start,v.name,v.latest,v.state,photoOpen]):'';
+ if(key===inspectorKey)return;
+ inspectorKey=key;inspector.replaceChildren();
  inspector.hidden=!v;
  if(!v)return;
  inspector.append(el('strong',v.name),el('span',message(v)),el('span',shipIcon(v).label+' · '+lengthLabel(v)));
@@ -35,12 +42,27 @@ function showInspector(){
  :v.state==='conflict'?'Position withheld because the newest reports disagree.'
  :'Reported near the harbor; no qualifying dock-side match.';
  inspector.append(el('span',hint));
+ const photo=v.latest&&photos[[v.name,v.shipType,v.lengthMeters].join('|')];
+ if(photo){
+  const credit=el('a','Reference photo: '+photo[2]);credit.href=photo[1];
+  const license=el('a',photo[4]);license.href=photo[3];
+  const attribution=el('small');attribution.append(credit,document.createTextNode(' · '),license,document.createTextNode(' · thumbnail, not this replay.'));
+  if(photoOpen){
+   const image=el('img');image.alt=v.name+' reference photograph';image.width=330;image.height=220;image.loading='lazy';image.referrerPolicy='no-referrer';
+   image.addEventListener('error',()=>{image.remove();attribution.append(document.createTextNode(' Image unavailable; open the source link.'));},{once:true});
+   image.src=photo[0];inspector.append(image);
+  }
+  inspector.append(attribution);
+ }
 }
 
 
 function shipIcon(v){
  const icons=window.SeawayVesselIcons;
  const visual=icons?.icon({...v,speedKnots:v.latest?.[3]},{zoom:lens==='dock'?14:10});
+ // The shared glyph supplies a type silhouette, not a reported heading. Scale
+ // its illustration by actual length within a legible bounded symbol range.
+ if(visual&&v.lengthMeters!=null)visual.size=[Math.round(Math.max(36,Math.min(70,30+v.lengthMeters*.13))),visual.size[1]];
  return visual||{kind:'unknown',band:'unknown',label:'Type unknown',size:[44,32]};
 }
 function lengthLabel(v){
@@ -62,7 +84,7 @@ function frameAnnouncement(){
  announce(east.format(current.start*1000)+'. '+content);
 }
 function choose(index){
- focused=index;
+ focused=index;photoOpen=true;
  for(const b of document.querySelectorAll('.ship-select, .map-ship'))b.setAttribute('aria-pressed',String(Number(b.dataset.ship)===index));
  showInspector();
  const boat=current?.ships[index];
@@ -71,6 +93,15 @@ function choose(index){
 function hullMarkup(button,shape){
  if(shape.html)button.innerHTML=shape.html; // Only constant SVG from the shared first-party icon renderer.
  else button.append(el('span','◆'));
+ const dot=el('span');dot.className='fix-dot';dot.setAttribute('aria-hidden','true');button.append(dot);
+}
+function moveMarkers(){
+ for(const b of overlay.querySelectorAll('button[data-ship]')){
+  const point=current?.ships[Number(b.dataset.ship)]?.latest;if(!point)continue;
+  const [x,y]=screenPoint(point[1],point[2]);
+  b.style.left=x+'px';b.style.top=y+'px';
+  // CSS clips markers at the frame edge; moveend reconciles the visible list.
+ }
 }
 function renderPositions(){
  const active=document.activeElement;
@@ -117,7 +148,10 @@ function render(){
  const i=Number(slider.value);
  current=frame(days[Number(select.value)],i);
  if(!current)return;
- focused=null;
+ focused=current.ships.findIndex(v=>v.latest&&(v.state==='ore'||v.state==='other'));
+ if(focused<0)focused=current.ships.findIndex(v=>v.latest);
+ if(focused<0)focused=null;
+ photoOpen=false;
  clock.textContent=east.format(current.start*1000);
  slider.setAttribute('aria-valuetext',clock.textContent+' — 15-minute historical interval');
  earlier.disabled=i<=0;later.disabled=i>=95;
@@ -149,7 +183,7 @@ byId('map-placeholder').hidden=true;
 setExtent('dock',false);
 const observer=new ResizeObserver(()=>renderPositions());observer.observe(stage);
 const shorelinePromise=fetchShoreline().then(result=>{geographic=result;drawMap(geographic,lens);reportMap();}).catch(()=>reportMap());
-startCarto(byId('carto-map'),onCarto).then(layer=>{carto=layer;carto?.select(lens);onCarto();}).catch(()=>reportMap());
+startCarto(byId('carto-map'),onCarto,moveMarkers).then(layer=>{carto=layer;carto?.select(lens);onCarto();}).catch(()=>reportMap());
 try{
  const response=await fetch(new URL('./replay-2025.json',import.meta.url),{signal:AbortSignal.timeout(5000)});
  if(!response.ok)throw Error('Archive unavailable');
