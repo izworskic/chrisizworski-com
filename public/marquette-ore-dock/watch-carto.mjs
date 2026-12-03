@@ -64,6 +64,13 @@ export async function startCarto(host,display,onMove=()=>{}) {
  const label=(point,word,direction)=>L.circleMarker(point,{interactive:false,radius:0,opacity:0,fillOpacity:0})
   .bindTooltip(word,{permanent:true,direction,offset:direction==='left'?[-8,0]:[8,0],className:'mqt-map-label'}).addTo(map);
  label(ORE_FACE.end,'Working ore dock','left');
+ // The colored faces are the mapped geometry, not measured berth occupancy.
+ const at=(face,t)=>[face.start[0]+(face.end[0]-face.start[0])*t,face.start[1]+(face.end[1]-face.start[1])*t];
+ const faceLabels=L.layerGroup();
+ L.circleMarker(at(ORE_FACE,.30),{radius:0,opacity:0,fillOpacity:0,interactive:false}).bindTooltip('NE face',{permanent:true,direction:'right',offset:[7,0],className:'mqt-map-label'}).addTo(faceLabels);
+ L.circleMarker(at(OTHER_FACE,.50),{radius:0,opacity:0,fillOpacity:0,interactive:false}).bindTooltip('SW face',{permanent:true,direction:'left',offset:[-7,0],className:'mqt-map-label'}).addTo(faceLabels);
+ function syncFaceLabels(){if(lens==='dock'&&map.getZoom()>=14){if(!map.hasLayer(faceLabels))faceLabels.addTo(map);}else if(map.hasLayer(faceLabels))map.removeLayer(faceLabels);}
+ map.on('zoomend moveend',syncFaceLabels);syncFaceLabels();
  const park=L.circleMarker(SHORE_VIEW,{interactive:false,radius:7,weight:2,color:'#fff',fillColor:'#146957',fillOpacity:1}).addTo(map);
  park.bindTooltip('Presque Isle shore',{permanent:true,direction:'left',offset:[-9,0],className:'mqt-map-label'});
  map.on('move zoom',()=>{if(ready)onMove();});

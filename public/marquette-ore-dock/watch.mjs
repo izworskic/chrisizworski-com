@@ -59,10 +59,8 @@ function showInspector(){
 
 function shipIcon(v){
  const icons=window.SeawayVesselIcons;
- const visual=icons?.icon({...v,speedKnots:v.latest?.[3]},{zoom:lens==='dock'?14:10});
- // The shared glyph supplies a type silhouette, not a reported heading. Scale
- // its illustration by actual length within a legible bounded symbol range.
- if(visual&&v.lengthMeters!=null)visual.size=[Math.round(Math.max(36,Math.min(70,30+v.lengthMeters*.13))),visual.size[1]];
+ const visual=icons?.icon({...v,speedKnots:v.latest?.[3]},{zoom:lens==='dock'?14:10,selected:current?.ships[focused]===v});
+ // Use Duluth's exact shared screen-size bands, not an independent length formula.
  return visual||{kind:'unknown',band:'unknown',label:'Type unknown',size:[44,32]};
 }
 function lengthLabel(v){
@@ -85,14 +83,14 @@ function frameAnnouncement(){
 }
 function choose(index){
  focused=index;photoOpen=true;
- for(const b of document.querySelectorAll('.ship-select, .map-ship'))b.setAttribute('aria-pressed',String(Number(b.dataset.ship)===index));
+ for(const b of document.querySelectorAll('.ship-select, .map-ship')){const selected=Number(b.dataset.ship)===index;b.setAttribute('aria-pressed',String(selected));if(b.classList.contains('map-ship')){b.classList.toggle('is-selected',selected);const v=current?.ships[Number(b.dataset.ship)];b.classList.toggle('is-stopped',!selected&&v?.latest?.[3]<=.5);b.classList.toggle('is-local',!selected&&v?.latest?.[3]>.5);const shape=shipIcon(v);b.style.setProperty('--icon-width',shape.size[0]+'px');}}
  showInspector();
  const boat=current?.ships[index];
  if(boat)announce(boat.name+'. '+message(boat)+'. '+lengthLabel(boat)+'.');
 }
 function hullMarkup(button,shape){
- if(shape.html)button.innerHTML=shape.html; // Only constant SVG from the shared first-party icon renderer.
- else button.append(el('span','◆'));
+ if(shape.html)button.innerHTML='<span class="ship-glyph" aria-hidden="true">'+shape.html+'</span>'; // Shared first-party SVG only.
+ else button.append(el('span','?'));
  const dot=el('span');dot.className='fix-dot';dot.setAttribute('aria-hidden','true');button.append(dot);
 }
 function moveMarkers(){
@@ -120,7 +118,7 @@ function renderPositions(){
  if(!current){restore();return;}
  const near=current.ships.filter(v=>v.state==='ore'||v.state==='other');
  byId('watch-evidence').textContent=near.length
-  ?'Recorded: '+near.map(v=>v.name+' — '+v.label.toLowerCase()).join('; ')+'. Loading not verified.'
+  ?'Select a reported vessel to inspect its position. Loading not verified.'
   :current.ships.length?'In this replay window: no repeated dock-side positions. A nearby ship report alone isn’t a reason to expect a dock sighting.'
   :'In this replay window: no qualifying ship report. The harbor may still have had traffic.';
  if(!current.ships.length)ships.append(el('li','No qualifying report in this interval. This is not proof the harbor was empty.'));
@@ -136,10 +134,11 @@ function renderPositions(){
   row.append(detail);ships.append(row);
   if(!viewable)return;
   const [x,y]=coords;
-  const b=el('button');b.type='button';b.className='map-ship type-'+icon.kind+' size-'+icon.band;
+  const b=el('button');b.type='button';b.className='map-ship ship-map-marker soo-ais-symbol type-'+icon.kind+' size-'+icon.band+' '+(focused===index?'is-selected':boat.latest?.[3]<=.5?'is-stopped':'is-local');
   b.dataset.ship=String(index);b.style.left=x+'px';b.style.top=y+'px';b.style.setProperty('--icon-width',icon.size[0]+'px');
   b.setAttribute('aria-label',boat.name+', '+icon.label+', '+lengthLabel(boat)+', '+boat.label);
   b.setAttribute('aria-pressed',String(focused===index));b.title=boat.name+' · '+boat.label;hullMarkup(b,icon);
+  const name=el('span',boat.name);name.className='map-ship-name';name.setAttribute('aria-hidden','true');b.append(name);
   b.addEventListener('click',()=>choose(index));overlay.append(b);
  });
  restore();
@@ -151,7 +150,8 @@ function render(){
  focused=current.ships.findIndex(v=>v.latest&&(v.state==='ore'||v.state==='other'));
  if(focused<0)focused=current.ships.findIndex(v=>v.latest);
  if(focused<0)focused=null;
- photoOpen=false;
+ photoOpen=focused!==null;
+ for(const [side,button] of Object.entries(examples))button.setAttribute('aria-pressed',String(current.ships[focused]?.state===side));
  clock.textContent=east.format(current.start*1000);
  slider.setAttribute('aria-valuetext',clock.textContent+' — 15-minute historical interval');
  earlier.disabled=i<=0;later.disabled=i>=95;
@@ -168,8 +168,10 @@ function prepareDay(notify=false){
  slider.value=openingFrame(day);
  for(const [side,button] of Object.entries(examples)){
   const index=[...Array.from({length:48},(_,i)=>i+48),...Array.from({length:48},(_,i)=>i)].find(i=>frame(day,i)?.ships.some(v=>v.state===side));
+  const matched=index===undefined?null:frame(day,index)?.ships.find(v=>v.state===side);
+  button.textContent=matched?matched.name+' · '+(side==='ore'?'NE face':'SW face'):(side==='ore'?'Northeast example':'Southwest example');
   button.disabled=index===undefined;
-  button.onclick=index===undefined?null:()=>{slider.value=String(index);render();frameAnnouncement();};
+  button.onclick=index===undefined?null:()=>{slider.value=String(index);render();const selected=current.ships.findIndex(v=>v.state===side&&v.latest);if(selected>=0)choose(selected);setExtent('dock',false);frameAnnouncement();};
  }
  render();if(notify)frameAnnouncement();
 }
@@ -196,6 +198,7 @@ try{
  }
  select.value=String(Math.max(0,days.findIndex(d=>d.vessels.length>0)));
  byId('replay-controls').hidden=false;
+ byId('case-selector').hidden=false;
  prepareDay();
  await shorelinePromise;
  status.textContent='15-minute NOAA intervals · Eastern time';

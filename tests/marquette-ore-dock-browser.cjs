@@ -7,6 +7,7 @@ const files=new Set(['index.html','watch.css','watch.mjs','watch-core.mjs','watc
 const types={'.html':'text/html','.css':'text/css','.mjs':'text/javascript','.webp':'image/webp','.json':'application/json'};
 const app=http.createServer((req,res)=>{
  const pathname=new URL(req.url,'http://localhost').pathname;
+ if(pathname==='/assets/soo-vessel-icons.css')return res.writeHead(200,{'content-type':'text/css'}).end(fs.readFileSync(path.join(root,'../assets/soo-vessel-icons.css')));
  if(pathname==='/assets/seaway-vessel-icons.js')return res.writeHead(200,{'content-type':'text/javascript'}).end(fs.readFileSync(path.join(root,'../assets/seaway-vessel-icons.js')));
  if(['/vendor/leaflet/leaflet.js','/vendor/leaflet/leaflet.css'].includes(pathname))return res.writeHead(200,{'content-type':types[path.extname(pathname)]||'text/javascript'}).end(fs.readFileSync(path.join(root,'..',pathname.slice(1))));
  if(!pathname.startsWith('/marquette-ore-dock/'))return res.writeHead(404).end();
@@ -37,12 +38,17 @@ const app=http.createServer((req,res)=>{
     const dest=String(process.env.SCREENSHOTS);fs.mkdirSync(dest,{recursive:true});await page.screenshot({path:path.join(dest,`first-${width}.png`)});
    }
    await page.locator('#replay-controls').waitFor();
+   assert.match(await page.locator('#example-ore').innerText(),/GREAT REPUBLIC/);
+   assert.match(await page.locator('#example-other').innerText(),/KAYE E BARKER/);
    await page.locator('#dock-plot.has-shoreline').waitFor();
    assert.ok((await page.locator('#map-frame').boundingBox()).y<470,width+' map starts in first viewport');
    assert.ok(await page.locator('.face-northeast').isVisible());
    assert.ok(await page.locator('.face-southwest').isVisible());
-   assert.match(await page.locator('#vessels').innerText(),/GREAT REPUBLIC.+northeast dock side.+193 m/s);
+   assert.match(await page.locator('#vessels').innerText(),/GREAT REPUBLIC/);
+   assert.match(await page.locator('#vessel-inspector').innerText(),/GREAT REPUBLIC.+northeast dock side.+193 m/s);
    assert.ok(await page.locator('.map-ship.type-cargo.size-large .ship-hull').first().isVisible());
+   assert.equal(await page.locator('.map-ship.is-selected .ship-hull').first().evaluate(e=>getComputedStyle(e).fill),'rgb(185, 87, 42)');
+   assert.equal(await page.locator('.map-ship.is-selected .ship-window').first().evaluate(e=>getComputedStyle(e).fill),'rgb(36, 72, 84)');
    assert.equal(await page.locator('#dock-plot').evaluate(n=>n.classList.contains('has-shoreline')),true);
    await page.locator('#map-harbor').focus();await page.keyboard.press('Enter');
    assert.equal(await page.locator('#map-harbor').getAttribute('aria-pressed'),'true');
@@ -54,7 +60,9 @@ const app=http.createServer((req,res)=>{
    assert.match(await page.locator('#vessel-inspector').innerText(),/GREAT REPUBLIC.+Northeast ore-loading side.+Visibility and loading not verified/s);
    await page.locator('#example-other').focus();
    await page.keyboard.press('Enter');
-   assert.match(await page.locator('#vessels').innerText(),/KAYE E BARKER.+southwest dock side/s);
+   assert.equal(await page.locator('#example-other').getAttribute('aria-pressed'),'true');
+   assert.match(await page.locator('#vessel-inspector').innerText(),/KAYE E BARKER/);
+   assert.match(await page.locator('#vessel-inspector').innerText(),/KAYE E BARKER.+southwest dock side/s);
    await page.locator('.ship-select').first().click();
    assert.match(await page.locator('#vessel-inspector').innerText(),/Southwest side of the mapped dock.+Visibility and loading not verified/);
    assert.match(await page.locator('#replay-announcement').textContent(),/KAYE E BARKER[.:] Near the southwest dock side/);
@@ -67,7 +75,7 @@ const app=http.createServer((req,res)=>{
    assert.match(await page.locator('#replay-announcement').textContent(),/No qualifying reports/);
    assert.equal(await page.locator('#example-other').isDisabled(),true);
    await page.locator('#replay-day').selectOption('1');
-   assert.match(await page.locator('#vessels').innerText(),/GREAT REPUBLIC.+northeast dock side/s);
+   assert.match(await page.locator('#vessel-inspector').innerText(),/GREAT REPUBLIC.+northeast dock side/s);
    assert.equal(await page.locator('#example-other').isEnabled(),true);
    assert.ok(await page.locator('#dock-plot').isVisible());
    assert.deepEqual(errors,[]);
@@ -148,6 +156,7 @@ const app=http.createServer((req,res)=>{
   assert.ok(await carto.getByText('Working ore dock',{exact:true}).last().isVisible());
   assert.ok(await carto.getByText('Presque Isle shore',{exact:true}).last().isVisible());
   assert.ok(await carto.locator('.map-ship').first().isVisible());
+  assert.match(await carto.locator('.map-ship[aria-pressed=true] .map-ship-name').innerText(),/GREAT REPUBLIC/);
   assert.match(await carto.locator('#map-state').innerText(),/CARTO/);
   assert.equal(await carto.locator('.map-ship:focus').getAttribute('aria-label',{timeout:1500}),markerLabel);
   assert.equal(await carto.locator('.map-ship:focus').getAttribute('aria-pressed'),'true');
