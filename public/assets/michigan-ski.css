@@ -217,7 +217,7 @@ html:not(.ski-js) .ski-operations .js-only{display:none}
 .ski-method{margin:8px 0;font-size:.88rem}
 .ski-method summary,.ski-advanced-comparison>summary,.ski-directory>summary,.photo-reference-panel>summary{font-weight:760;color:#16465f;cursor:pointer;min-height:44px;padding:7px 0}
 .ski-advanced-comparison>summary,.ski-directory>summary,.photo-reference-panel>summary{font-size:1.04rem}
-html:not(.ski-js) .ski-map-explorer{display:none}
+html:has([data-ski-map-noscript]) .ski-map-explorer{display:none}
 @media(max-width:650px){.ski-map-explorer .michigan-point-svg{max-height:320px}.ski-carousel-heading{align-items:flex-start;flex-wrap:wrap}.ski-carousel-arrows{width:100%;justify-content:space-between}.ski-resort-carousel{--ski-card-basis:min(85vw,325px)}}
 @media(prefers-reduced-motion:reduce){.ski-resort-carousel{scroll-behavior:auto}}
 
@@ -240,3 +240,13 @@ html:not(.ski-js) .ski-map-explorer{display:none}
 .ski-operations-summary .ski-operations-jump{font-size:.86rem;line-height:1.35;margin:5px 0 0}
 .ski-map-explorer .map-heading h2{font-size:clamp(1.2rem,2.3vw,1.55rem);letter-spacing:-.025em;margin:0 0 4px}
 .ski-map-explorer .ski-map-key{padding-top:9px}
+
+/* Keep the first-screen map and controls in place during script/data/tile delivery. */
+.ski-map-explorer .ski-point-map{min-height:clamp(360px,52vw,510px)}
+.ski-map-explorer .ski-map-toolbar{min-height:44px}
+.ski-operations-summary .ski-open-count{min-height:2.7em}
+@media(max-width:650px){
+ .ski-map-explorer .ski-point-map{min-height:385px}
+ .ski-map-explorer .ski-map-toolbar{min-height:94px;align-content:start}
+ .ski-operations-summary .ski-open-count{min-height:4.05em}
+}
