@@ -179,7 +179,7 @@
           var ul=node('ul',undefined,detail);
           r.lines.forEach(function(line){
             var p=line.pack,li=node('li',line.name+': '+line.qty+' × '+p.label+' ('+(p.count===null?'seed count not stated':p.count+' seeds per pack')+') · '+money(line.qty*p.cents)+' ',ul);
-            var link=node('a','View packet',li);link.href=p.href;
+            var link=node('a','View packet',li);link.href=p.href;link.setAttribute('data-seed-retailer','');
           });
           r.missing.forEach(function(m){node('li',m,ul);});
           var src=node('a','Check '+r.policy.name+' shipping policy',detail);src.href=r.policy.source;
@@ -235,8 +235,8 @@
         var linkBox=node('p',undefined,card);
         function showSelection(o) {
           linkBox.textContent='';
-          if(o){var a=node('a','Visit '+o.retailer+' listing',linkBox);a.href=o.href;a.target='_blank';a.rel='noopener';}
-          else if(s.snapshot){var a=node('a','Last selected retailer (verify listing)',linkBox);a.href=s.snapshot.href;a.target='_blank';a.rel='noopener';}
+          if(o){var a=node('a','Visit '+o.retailer+' listing',linkBox);a.href=o.href;a.target='_blank';a.rel='noopener';a.setAttribute('data-seed-retailer','');}
+          else if(s.snapshot){var a=node('a','Last selected retailer (verify listing)',linkBox);a.href=s.snapshot.href;a.target='_blank';a.rel='noopener';a.setAttribute('data-seed-retailer','');}
         }
         function last() {return s.snapshot?' Last saved: '+s.snapshot.retailer+', '+s.snapshot.label+', '+money(s.snapshot.cents)+' per pack on '+date(s.snapshot.at)+'.':'';}
         if(!row || row.state!=='ready'){
