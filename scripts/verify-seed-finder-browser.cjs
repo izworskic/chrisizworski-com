@@ -34,7 +34,7 @@ const index=(ageDays)=>({schema:1,generatedAt:new Date(Date.now()-ageDays*864e5)
   browser=await chromium.launch({executablePath:process.env.CHROME_PATH||'/usr/bin/google-chrome',headless:true,args:['--no-sandbox','--disable-dev-shm-usage']});
   fs.mkdirSync(OUT,{recursive:true});
   // Data routes: fixture JSON, optional delay per crop, optional index failure or age.
-  async function open(width,{ageDays=1,failIndex=false,delay={},js=true,query=''}={}){
+  async function open(width,{ageDays=1,failIndex=false,delay={},delayIndex=0,js=true,query=''}={}){
    const ctx=await browser.newContext({viewport:{width,height:900},deviceScaleFactor:1,javaScriptEnabled:js,reducedMotion:'reduce'});
    const page=await ctx.newPage();
    page.on('pageerror',e=>errors.push(`${width}: ${e.message}`));
@@ -42,6 +42,7 @@ const index=(ageDays)=>({schema:1,generatedAt:new Date(Date.now()-ageDays*864e5)
     const url=route.request().url();
     if(url.startsWith(BASE))return route.continue();
     if(url===DATA+'index.json'){
+     if(delayIndex)await new Promise(r=>setTimeout(r,delayIndex));
      if(failIndex)return route.fulfill({status:500,body:'error'});
      return route.fulfill({status:200,contentType:'application/json',body:JSON.stringify(index(ageDays))});
     }
@@ -161,6 +162,59 @@ const index=(ageDays)=>({schema:1,generatedAt:new Date(Date.now()-ageDays*864e5)
    assert.match(await crop.nth(1).innerText(),/No in-stock pack/);
    await page.locator('[data-finder-filter="organic"]').check();
    assert.match(await page.locator('#finder-results').innerText(),/Nothing matches those filters/);
+   await ctx.close();
+  }
+
+  // An index response must not erase a visitor's unsubmitted draft search.
+  for (const failIndex of [false,true]) {
+   const {ctx,page}=await open(390,{delayIndex:1200,failIndex});
+   await page.locator('#finder-q').fill('Cherokee Pur');
+   await page.locator('#finder-status').filter({hasText:failIndex?/did not load/:/Prices read from/}).waitFor();
+   assert.equal(await page.locator('#finder-q').inputValue(),'Cherokee Pur');
+   await ctx.close();
+  }
+
+  // Exercise the existing public guide handoff instead of pinning the q parser's syntax.
+  {
+   const {ctx,page}=await open(390);
+   await page.goto(BASE+'/heirloom-tomatoes-michigan/',{waitUntil:'domcontentloaded'});
+   await page.getByRole('link',{name:'Compare Cherokee Purple seed prices'}).click();
+   await page.locator('#finder-results h3').filter({hasText:/Cherokee Purple Tomato/}).waitFor();
+   assert.equal(new URL(page.url()).searchParams.get('q'),'Cherokee Purple tomato');
+   assert.equal(await page.locator('#finder-results .variety').count(),1);
+   await ctx.close();
+  }
+
+  // Saved identity is crop + variety, not a broad search or a different crop's match.
+  {
+   const {ctx,page}=await open(390,{query:'?q=Cherokee%20Purple'});
+   await page.locator('[data-save-name="Cherokee Purple"]').click();
+   const shopping=page.locator('#seed-shopping');
+   const view=shopping.getByRole('button',{name:'View seed: Cherokee Purple (tomato)'});
+   await view.click();
+   await page.locator('#finder-results h3').filter({hasText:/Cherokee Purple Tomato/}).waitFor();
+   assert.match(page.url(),/q=Cherokee%20Purple&crop=tomato$/);
+   assert.equal(await page.locator('#finder-results .variety').count(),1);
+   assert.equal(await shopping.evaluate(el=>el.open),false);
+   assert.equal(await page.evaluate(()=>document.activeElement.tagName),'H3');
+   await page.screenshot({path:`${OUT}/saved-focus-390.png`,fullPage:false});
+   await page.locator('[data-finder-filter="organic"]').check();
+   await page.waitForFunction(()=>document.querySelectorAll('#finder-results tbody tr').length===1);
+   assert.equal(await page.locator('#finder-results tbody tr').count(),1);
+   assert.match(page.url(),/&crop=tomato$/);
+   await page.reload({waitUntil:'domcontentloaded'});
+   await page.locator('#finder-results .variety').waitFor();
+   assert.equal(await page.locator('#finder-results .variety').count(),1);
+   assert.equal(await shopping.evaluate(el=>el.open),false);
+   await page.getByRole('button',{name:'Back to saved seeds'}).click();
+   assert.equal(await shopping.evaluate(el=>el.open),true);
+   assert.equal(await page.evaluate(()=>document.activeElement.tagName),'SUMMARY');
+   assert.equal(new URL(page.url()).search,'');
+   await view.waitFor();
+   await page.goto(BASE+'/seed-finder/?q=Missing&crop=pepper');
+   await page.getByText('This variety is not in the latest price feed.',{exact:false}).waitFor();
+   assert.equal(await page.locator('#finder-results .variety').count(),0);
+   assert.ok(await page.getByRole('button',{name:'Back to saved seeds'}).isVisible());
    await ctx.close();
   }
 

@@ -7,7 +7,7 @@ test('every guide card carries the specific tomato, not a generic catalog or ano
  const cards=[...html.matchAll(/<div class="variety-card">\s*<div class="variety-name">([^<]+)<\/div>([\s\S]*?)<p class="seed-shopping-link"><a href="([^"]+)" data-track-tool="seed-finder" data-placement="heirloom-tomatoes-variety">([^<]+)<\/a><\/p>/g)];
  assert.equal(cards.length,pairs.length);
  cards.forEach((c,i)=>{assert.equal(c[1],pairs[i][0]);const u=new URL(c[3],'https://chrisizworski.com');assert.equal(u.pathname,'/seed-finder/');assert.equal(u.searchParams.get('q'),pairs[i][1]+' tomato');assert.equal(c[4],'Compare '+pairs[i][0]+' seed prices');assert.match(c[2],/class="fvf-note"/);});
- const finder=read('public/assets/seed-finder.js');assert.match(finder,/new URLSearchParams\(location.search\).get\('q'\)/);assert.match(finder,/if \(q\) run\(q, false\)/);
+ // Seed Finder's browser suite follows the actual guide link and asserts the rendered variety.
 });
 test('canonical, title and measurement integration remain stable',()=>{
  assert.match(html,/<title>Best Heirloom Tomatoes for Michigan \| Chris Izworski<\/title>/);assert.match(html,/rel="canonical" href="https:\/\/chrisizworski.com\/heirloom-tomatoes-michigan\/"/);assert.match(html,/data-analytics-page="heirloom-tomatoes-michigan"/);assert.match(html,/src="\/assets\/tool-engagement.js"/);

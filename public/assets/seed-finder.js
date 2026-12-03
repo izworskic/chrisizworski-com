@@ -143,27 +143,46 @@
   // Each search gets a number. A slow response from an earlier search is dropped, so it can
   // never replace the results of the search the visitor made last.
   var generation = 0;
-  function run(q, push, trigger) {
+  function run(q, push, trigger, exactCrop) {
     var mine = ++generation;
     function current() { return mine === generation; }
     function show(html) {
-      results.innerHTML = html;
+      results.innerHTML = (exactCrop && shopping ? '<button type="button" class="save-variety" data-back-saved>Back to saved seeds</button>' : '') + html;
       if (!trigger || (document.activeElement !== trigger && !results.contains(trigger) && document.activeElement !== document.body)) return;
       var target = results.querySelector('h2, h3, .none');
       if (!target) return;
       target.tabIndex = -1;
-      target.focus();
-      target.scrollIntoView({ block: 'start', behavior: 'instant' });
+      target.focus({ preventScroll: true });
+      (results.querySelector('[data-back-saved]') || target).scrollIntoView({ block: 'start', behavior: 'instant' });
     }
-    function failed() { if (current()) fail(); }
+    function failed() { if (current()) show('<p class="none">The price data did not load. Try again in a minute.</p>'); }
     q = String(q || '').trim();
-    if (push) history.replaceState(null, '', q ? '?q=' + encodeURIComponent(q) : location.pathname);
+    if (push) {
+      var url = q ? '?q=' + encodeURIComponent(q) + (exactCrop ? '&crop=' + encodeURIComponent(exactCrop) : '') : location.pathname;
+      if (exactCrop && location.search !== url) history.pushState(null, '', url);
+      else history.replaceState(null, '', url);
+    }
     input.value = q;
-    if (!index) return;
+    if (!index) {
+      if (exactCrop) show('<p class="none">Current listings are unavailable. Your saved selection has not changed.</p>');
+      return;
+    }
     if (!q) { results.innerHTML = ''; popular.hidden = false; return; }
     popular.hidden = true;
     var nq = norm(q);
     var f = filters();
+    if (exactCrop) {
+      var missing = '<p class="none">This variety is not in the latest price feed. Your saved selection has not changed.</p>';
+      if (!Object.prototype.hasOwnProperty.call(index.cropLabels, exactCrop)) { show(missing); return; }
+      results.innerHTML = '<p class="loading">Loading saved variety…</p>';
+      loadCrop(exactCrop).then(function (d) {
+        if (!current()) return;
+        var variety = d.varieties.find(function (v) { return v.n === q; });
+        show(!variety ? missing : varietyTable(variety, d.label, f, exactCrop) ||
+          '<p class="none">No eligible listings match your filters. Turn off filters or check back after the next price update.</p>');
+      }).catch(failed);
+      return;
+    }
     var crop = index.crops.filter(function (c) { return norm(c.label) === nq || c.crop === nq.replace(/ /g, '-') || norm(c.label) + 's' === nq || norm(c.label) === nq.replace(/e?s$/, ''); })[0];
     results.innerHTML = '<p class="loading">Loading…</p>';
     if (crop) {
@@ -187,7 +206,6 @@
       show(html || '<p class="none">Nothing matches those filters. Turn one off to see more.</p>');
     }).catch(failed);
   }
-  function fail() { results.innerHTML = '<p class="none">The price data did not load. Try again in a minute.</p>'; }
 
   var shoppingPanel = document.getElementById('seed-shopping');
   var shopping = shoppingPanel && window.SeedShopping ? window.SeedShopping.mount({
@@ -205,9 +223,20 @@
         b.textContent = items.some(function (s) { return s.crop === b.getAttribute('data-save-crop') && s.name === b.getAttribute('data-save-name'); }) ? 'Saved to list' : 'Save variety';
       });
     },
-    compare: function (name) { run(name, true); input.focus(); }
+    compare: function (crop, name, button) {
+      shoppingPanel.open = false;
+      run(name, true, button, crop);
+    }
   }) : null;
   if (shopping) results.addEventListener('click', function (e) {
+    if (e.target.closest('[data-back-saved]')) {
+      run('', true);
+      shoppingPanel.open = true;
+      var summary = shoppingPanel.querySelector('summary');
+      summary.focus();
+      summary.scrollIntoView({ block: 'nearest', behavior: 'instant' });
+      return;
+    }
     var b = e.target.closest('[data-save-crop][data-save-name]');
     if (!b || !shopping.add(b.getAttribute('data-save-crop'), b.getAttribute('data-save-name'))) return;
     b.textContent = 'Saved to list';
@@ -215,7 +244,22 @@
   });
 
   form.addEventListener('submit', function (e) { e.preventDefault(); run(input.value, true, document.activeElement); });
-  filterEls.forEach(function (el) { el.addEventListener('change', function () { run(input.value, false); }); });
+  function restoreQuery(initial) {
+    var p = new URLSearchParams(location.search);
+    if (initial && !p.has('q')) return;
+    if (shopping && p.get('crop')) shoppingPanel.open = false;
+    run(p.get('q'), false, null, p.get('crop'));
+  }
+  filterEls.forEach(function (el) {
+    el.addEventListener('change', function () {
+      if (new URLSearchParams(location.search).has('crop')) restoreQuery();
+      else run(input.value, false);
+    });
+  });
+  window.addEventListener('popstate', function () {
+    restoreQuery();
+    if (shopping && !new URLSearchParams(location.search).has('crop')) shoppingPanel.open = true;
+  });
   app.addEventListener('click', function (e) {
     var a = e.target.closest('[data-q]');
     if (!a) return;
@@ -251,7 +295,6 @@
       return '<li><a href="' + esc(s.site) + '" rel="noopener" target="_blank">' + esc(s.name) + '</a>' + (s.state ? ' (' + esc(s.state) + ')' : '') + ': ' + (s.ok ? s.offers.toLocaleString('en-US') + ' seed listings' : 'not read this week') + '</li>';
     }).join('');
     if (shopping) shopping.refresh(d);
-    var q = new URLSearchParams(location.search).get('q');
-    if (q) run(q, false);
-  }).catch(function () { status.textContent = 'The price data did not load. Try again in a minute.'; status.classList.add('stale'); if (shopping) shopping.refresh(null); });
+    restoreQuery(true);
+  }).catch(function () { status.textContent = 'The price data did not load. Try again in a minute.'; status.classList.add('stale'); if (shopping) shopping.refresh(null); restoreQuery(true); });
 })();
