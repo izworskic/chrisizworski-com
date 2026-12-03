@@ -98,6 +98,34 @@ test('Michigan White Christmas duplicate redirects only on the Pictured Rocks ho
   }
 });
 
+test('seven confirmed winter pilot aliases redirect on Pictured Rocks and preserve query', async () => {
+  const mod = await loadMiddlewareModule();
+  const alias = 'https://picturedrocks.chrisizworski.com';
+  const owner = 'https://chrisizworski.com';
+  const cases = [
+    ['/snowmobile/regions/keweenaw-copper-country.html', '/snowmobile/regions/keweenaw-copper-country.html'],
+    ['/michigan-ski-hills', '/michigan-ski-hills/'],
+    ['/michigan-ski-hills/', '/michigan-ski-hills/'],
+    ['/michigan-ski-hills/index.html', '/michigan-ski-hills/'],
+    ['/michigan-winter-weekends', '/michigan-winter-weekends/'],
+    ['/michigan-winter-weekends/', '/michigan-winter-weekends/'],
+    ['/michigan-winter-weekends/index.html', '/michigan-winter-weekends/'],
+  ];
+  for (const [path, canonical] of cases) {
+    assert.ok(mod.config.matcher.includes(path), path + ' must invoke middleware in production');
+    for (const query of ['', '?town=a%2Fb&source=legacy']) {
+      const response = await mod.default(new Request(alias + path + query));
+      assert.equal(response.status, 308);
+      assert.equal(response.headers.get('location'), owner + canonical + query);
+      assert.equal(await mod.default(new Request(owner + path + query)), undefined);
+      assert.equal(await mod.default(new Request('https://other.chrisizworski.com' + path + query)), undefined);
+    }
+  }
+  for (const path of ['/snowmobile/', '/michigan-ski-hills/nubs-nob/', '/michigan-winter-weekends/other']) {
+    assert.equal(await mod.default(new Request(alias + path)), undefined);
+  }
+});
+
 test('cutover fails closed if the committed preview contract disappears', () => {
   assert.match(middleware, /if \(!noindexPattern\.test\(html\)\)/);
   const failureNoindex = middleware.match(/X-Robots-Tag': 'noindex, nofollow'/g) || [];
