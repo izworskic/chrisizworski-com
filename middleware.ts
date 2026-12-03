@@ -13,6 +13,15 @@ const MACKINAC_TOLL_CANONICAL_PATH = '/mackinac-bridge-tolls/';
 const MACKINAC_TOLL_DUPLICATE_PATHS = new Set(['/mackinac-bridge-tolls', '/mackinac-bridge-tolls/', '/mackinac-bridge-tolls/index.html']);
 const MICHIGAN_WHITE_CHRISTMAS_CANONICAL_PATH = '/white-christmas-michigan/';
 const MICHIGAN_WHITE_CHRISTMAS_DUPLICATE_PATHS = new Set(['/white-christmas-michigan', '/white-christmas-michigan/', '/white-christmas-michigan/index.html']);
+const WINTER_PILOT_CANONICAL_BY_ALIAS = new Map([
+  ['/snowmobile/regions/keweenaw-copper-country.html', '/snowmobile/regions/keweenaw-copper-country.html'],
+  ['/michigan-ski-hills', '/michigan-ski-hills/'],
+  ['/michigan-ski-hills/', '/michigan-ski-hills/'],
+  ['/michigan-ski-hills/index.html', '/michigan-ski-hills/'],
+  ['/michigan-winter-weekends', '/michigan-winter-weekends/'],
+  ['/michigan-winter-weekends/', '/michigan-winter-weekends/'],
+  ['/michigan-winter-weekends/index.html', '/michigan-winter-weekends/'],
+]);
 const PICTURED_ROCKS_SOURCE = '/labs/pictured-rocks-planner/';
 const PICTURED_ROCKS_SITE_URL = 'https://picturedrocks.chrisizworski.com/';
 const PICTURED_ROCKS_SITE_NAME = 'Pictured Rocks Trip Planner';
@@ -226,6 +235,13 @@ export const config = {
     '/white-christmas-michigan',
     '/white-christmas-michigan/',
     '/white-christmas-michigan/index.html',
+    '/snowmobile/regions/keweenaw-copper-country.html',
+    '/michigan-ski-hills',
+    '/michigan-ski-hills/',
+    '/michigan-ski-hills/index.html',
+    '/michigan-winter-weekends',
+    '/michigan-winter-weekends/',
+    '/michigan-winter-weekends/index.html',
     '/great-lakes-beaches/:path*',
     '/great-lakes-freighter-tracking/:path*',
     '/michigan-ice/:path*',
@@ -358,7 +374,7 @@ export default async function middleware(request: Request) {
       ? MACKINAC_TOLL_CANONICAL_PATH
       : MICHIGAN_WHITE_CHRISTMAS_DUPLICATE_PATHS.has(url.pathname)
         ? MICHIGAN_WHITE_CHRISTMAS_CANONICAL_PATH
-        : null;
+        : WINTER_PILOT_CANONICAL_BY_ALIAS.get(url.pathname);
     if (canonicalPath) {
       const canonical = new URL(canonicalPath, PRIMARY_SITE_URL);
       canonical.search = url.search;
