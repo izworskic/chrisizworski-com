@@ -24,6 +24,7 @@ function expireOperatorReports(data,now=Date.now()){
 }
 function showUnavailable(expired=false){
  state.data=null;
+ renderOperatorPilot(null);
  if(freshnessTimer!==null)clearTimeout(freshnessTimer);
  freshnessTimer=null;
  const message=expired?'The previous conditions snapshot has expired or its check time is invalid. Refresh before making a trip decision.':'Live conditions unavailable. No operating status can be verified.';
@@ -115,6 +116,28 @@ function operatorOpeningPlans(){
   if(name&&value&&!value.startsWith('Not announced'))plans.set(name,value);
  }
  return plans;
+}
+function pilotFields(r,origin){
+ const o=r?.official;
+ const current=['OPEN_PER_OPERATOR','CLOSED_PER_OPERATOR'].includes(o?.status);
+ const count=(x,label)=>Number.isInteger(x?.open)&&x.open>=0
+  ? x.open+(Number.isInteger(x.total)&&x.total>=x.open?' of '+x.total:'')+' '+label
+  : label.charAt(0).toUpperCase()+label.slice(1)+' not verified';
+ return {
+  status:r?operatingLabel(r):'Operator evidence unavailable',
+  counts:current?count(o.lifts,'lifts')+' · '+count(o.trails,'runs'):'No current counts verified',
+  date:o?.reportUpdatedAt?'Operator report: '+reportStamp(o.reportUpdatedAt):'No operator timestamp verified',
+  trip:r?'Estimated drive from '+(origin==='grandRapids'?'Grand Rapids':'Detroit metro')+': '+minutes(r.driveMinutes?.[origin])+
+   (r.adultDayPrice2026?.sat?' · Published adult ticket: '+ticket(r):' · Check price with resort'):'',
+ };
+}
+function renderOperatorPilot(data){
+ for(const card of document.querySelectorAll('[data-ski-operator-pilot]')){
+  const r=data?.resorts.find(h=>h.slug===card.getAttribute('data-ski-operator-pilot'));
+  for(const [key,value] of Object.entries(pilotFields(r,state.origin))){
+   card.querySelector('[data-ski-pilot-'+key+']').textContent=value;
+  }
+ }
 }
 function operatingBoard(data){
  const count=$('ski-open-count'),host=$('ski-operating-list'),coverage=$('ski-source-coverage'),filter=$('ski-open-filter'),planFilter=$('ski-plan-filter'),result=$('ski-filter-result');
@@ -294,6 +317,7 @@ function render(){
  const info=state.data,stamp=$('updated'),plans=operatorOpeningPlans();
  if(stamp)stamp.textContent='NWS and storm-report snapshot '+new Date(info.generatedAt).toLocaleString('en-US',{timeZone:'America/Detroit',dateStyle:'medium',timeStyle:'short'})+' ET · Published prices dated October 2026 · Drive times estimated.';
  warnings(info);
+ renderOperatorPilot(info);
  operatingBoard(info);
  const target=$('resort-list');if(target){
    const filtered=sortResorts(info.resorts.filter(r=>(state.region==='all'||r.region===state.region)&&(state.planOnly?plans.has(r.name):!state.openOnly||r.official?.status==='OPEN_PER_OPERATOR')));

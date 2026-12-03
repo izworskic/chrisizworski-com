@@ -50,7 +50,7 @@ function person(){return {'@type':'Person','@id':P,name:'Chris Izworski',url:'ht
 function pageShell({title,description,url,h1,subtitle,content,slug=null}){
  if(title.length>60||description.length>158)throw Error('Search snippet length: '+title+' '+description);
  const json=[
- person(),{'@type':'WebPage','@id':url+'#page',url,name:title,description,dateModified:slug?today:'2026-11-24',author:{'@id':P},publisher:{'@id':P},isPartOf:{'@id':'https://chrisizworski.com/#website'}},
+ person(),{'@type':'WebPage','@id':url+'#page',url,name:title,description,dateModified:slug?today:'2026-12-03',author:{'@id':P},publisher:{'@id':P},isPartOf:{'@id':'https://chrisizworski.com/#website'}},
  {'@type':'SoftwareApplication','@id':url+'#tool',name:h1,applicationCategory:'TravelApplication',operatingSystem:'Web',
  url,isAccessibleForFree:true,creator:{'@id':P},offers:{'@type':'Offer',price:0,priceCurrency:'USD'}}
  ];
@@ -80,7 +80,7 @@ function pageShell({title,description,url,h1,subtitle,content,slug=null}){
  content,
  '<footer class="foot"><p>Conditions and ski operations can change quickly. NWS forecast, nearby snow observations, active alerts and resort-reported operations are distinct sources. A warning is never a promise of powder or safe travel.</p>',
  '<p>Built by <a rel="author" href="https://chrisizworski.com/chris-izworski/">Chris Izworski</a> · © 2026 Chris Izworski · <a href="/michigan-ski-hills/">Michigan Ski Hills</a> · <a href="https://www.weather.gov/">National Weather Service</a></p></footer></main>',
- '<script defer src="/assets/michigan-ski.js'+(!slug?'?v=carto-20261130-pins':'')+'"></script><script defer src="/assets/michigan-ski-decision.js'+(!slug?'?v=carto-20261130-pins':'')+'"></script><script defer src="/assets/visitor-map-links.js"></script>'+(!slug?'<script defer src="/assets/leaflet-1.9.4.js"></script><script defer src="/assets/michigan-ski-map.js?v=carto-20261130-pins"></script>':'')+'</body></html>'
+ '<script defer src="/assets/michigan-ski.js'+(!slug?'?v=20261203-operator-pilot':'')+'"></script><script defer src="/assets/michigan-ski-decision.js'+(!slug?'?v=carto-20261130-pins':'')+'"></script><script defer src="/assets/visitor-map-links.js"></script>'+(!slug?'<script defer src="/assets/leaflet-1.9.4.js"></script><script defer src="/assets/michigan-ski-map.js?v=carto-20261130-pins"></script>':'')+'</body></html>'
  ].join('\n');
 }
 function details(r){
@@ -141,6 +141,21 @@ function openingTable(){
  '<p class="small">Operator-published plans checked Nov 24, 2026. A projected opening is weather-dependent, not a confirmation lifts are running. Not announced means no defensible 2026–27 opening date was identified in the referenced operator source.</p>'+
  '<div class="ski-table-scroll"><table><thead><tr><th>Resort</th><th>Opening date / plan</th><th>Source</th><th>Checked</th></tr></thead><tbody>'+rows+'</tbody></table></div></section>';
 }
+function operatorPilot(){
+ const cards=['caberfae-peaks','nubs-nob','ski-brule'].map(slug=>{
+  const r=RESORTS.find(h=>h.slug===slug);
+  return '<div data-ski-operator-pilot="'+esc(slug)+'"><strong>'+esc(r.name)+'</strong>'+
+   '<p data-ski-pilot-status>Report not verified here yet.</p>'+
+   '<p data-ski-pilot-counts></p><p data-ski-pilot-date></p>'+
+   '<p data-ski-pilot-trip></p>'+
+   '<p><a href="'+esc(SOURCES[slug].url)+'" target="_blank" rel="noopener noreferrer">Operator report</a> · '+
+   '<a href="/michigan-ski-hills/'+esc(slug)+'/">Resort details</a></p></div>';
+ }).join('');
+ return '<section aria-labelledby="ski-operator-pilot-title"><h3 id="ski-operator-pilot-title">Three mountains: what’s spinning?</h3>'+
+  '<p class="small">Compare dated lifts and runs before checking the drive and ticket price. This is a three-resort preview; the statewide list is below.</p>'+
+  '<div class="s7-ski-steps">'+cards+'</div>'+
+  '<p class="small">Drive times are estimates, not road conditions. Published ticket references are not checkout quotes. Recheck the operator before you leave.</p></section>';
+}
 function index(){
  const url=base;
  const links=RESORTS.map(r=>{
@@ -153,6 +168,7 @@ function index(){
  '<h2 id="ski-operations-title">Which Michigan ski resorts are open today?</h2>'+
  '<p class="ski-open-count" id="ski-open-count" aria-live="polite">Checking 17 downhill resorts against their official, dated lift reports…</p>'+
  '<div class="ski-status-controls js-only"><button id="ski-open-filter" type="button" aria-controls="ski-operating-list resort-list" aria-pressed="false" class="ski-filter-chip">Open now</button><button id="ski-plan-filter" type="button" aria-controls="ski-operating-list resort-list" aria-pressed="false" class="ski-filter-chip">Opening plans</button><label class="ski-area-label" for="region">Area <select id="region"><option value="all">All Michigan</option><option value="southern-lower">Southern Lower</option><option value="northern-lower">Northern Lower</option><option value="central-up">Central Upper</option><option value="western-up">Western Upper</option></select></label></div>'+
+ operatorPilot()+
  '<p class="small" id="ski-source-coverage">Only operator reports count as opening evidence.</p>'+
  '<p class="ski-filter-result" id="ski-filter-result" role="status" aria-live="polite" aria-atomic="true"></p>'+
  '<div id="ski-operating-list" aria-live="off"><p>Checking published reports. The operator links in the resort directory remain available if reports cannot be retrieved.</p></div>'+
