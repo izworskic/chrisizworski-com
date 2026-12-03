@@ -28,9 +28,12 @@ test('consolidate every source choice exactly once, with real links and qualifie
 });
 test('canonical and guide identity preserved; native chapter navigation is before separate editorial sections',()=>{
  const hrefs=['#weekend-desk','#early-snow','#winter-activities','#explore'];
- const hero=html.slice(html.indexOf('<section class="wf-hero'),html.indexOf('<section class="wf-shell wkd-signpost'));
+ const hero=html.slice(html.indexOf('<section class="wf-shell wkd-opening"'),html.indexOf('<section class="wf-shell wkd-desk"'));
  for(const href of hrefs)assert.ok(hero.includes('href="'+href+'"'),href);
+ assert.ok(html.indexOf('id="weekend-desk"')<html.indexOf('class="wf-shell wkd-winter-scenes"'));
+ assert.ok(html.indexOf('id="explore"')<html.indexOf('id="early-snow"'));
  assert.ok(html.indexOf('id="early-snow"')<html.indexOf('id="doors"'));
+ assert.match(html,/<details class="wf-shell wkd-field-notes"/);
  assert.ok(html.indexOf('id="winter-activities"')<html.indexOf('id="doors"'));
  assert.match(html,/rel="canonical" href="https:\/\/chrisizworski\.com\/michigan-winter-weekends\//);
  assert.match(html,/https:\/\/chrisizworski\.com\/#person/);

@@ -15,13 +15,16 @@ const url='http://127.0.0.1:4173/michigan-winter-weekends/';
    const p=await c.newPage();
    await p.goto(old,{waitUntil:'domcontentloaded'});
    assert.equal(await p.locator('.wf-story').count(),12);
-   assert.equal(await p.locator('#early-snow,#winter-activities').count(),0);
+   assert.equal(await p.locator('#early-snow,#winter-activities').count(),2);
+   const oldControlTop=await p.locator('#wkd-desk-kind').evaluate(el=>el.getBoundingClientRect().top+scrollY);
    await p.screenshot({path:out+'/before-'+width+'.png'});
    await p.goto(url,{waitUntil:'domcontentloaded'});
    assert.equal(await p.locator('.wf-story').count(),12);
    assert.equal(await p.locator('.wkd-consolidated-entry').count(),30);
    assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
-   assert.ok(await p.locator('#wkd-desk-kind').evaluate(el=>el.getBoundingClientRect().top<750),'primary activity choice within initial phone/desktop viewport');
+   const newControlTop=await p.locator('#wkd-desk-kind').evaluate(el=>el.getBoundingClientRect().top+scrollY);
+   assert.ok(newControlTop<750,'primary activity choice within initial phone/desktop viewport');
+   assert.ok(newControlTop<oldControlTop,'primary control appears earlier than consolidated baseline');
    assert.ok(await p.locator('#weekend-desk').evaluate(el=>el.compareDocumentPosition(document.querySelector('.wkd-winter-scenes')) & Node.DOCUMENT_POSITION_FOLLOWING),'photos do not delay planning');
    await p.locator('.wkd-hero-montage .wf-photo[data-media-status="fallback"]').first().waitFor({timeout:15000});
    const media=await p.locator('.wkd-hero-montage .wf-photo[data-media-status="fallback"]').evaluateAll(figs=>figs.map(fig=>{
@@ -57,7 +60,7 @@ const url='http://127.0.0.1:4173/michigan-winter-weekends/';
    assert.ok(await p.locator('#wkd-desk-results a[href="#winter-activities"]').count());
    assert.ok(await p.locator('#wkd-desk-results a[href="#stop-12"]').count());
    assert.ok(await p.locator('#wf-map').evaluate(el=>el.querySelectorAll('.leaflet-marker-icon').length>0));
-   evidence.push({width,before:{baseTowns:12,consolidatedChoices:0},after:{baseTowns:12,consolidatedChoices:30},keyboard:true,deskPreserved:true,mapInitialized:true});
+   evidence.push({width,before:{baseTowns:12,consolidatedChoices:30,controlTop:oldControlTop},after:{baseTowns:12,consolidatedChoices:30,controlTop:newControlTop},keyboard:true,deskPreserved:true,mapInitialized:true});
    await c.close();
   }
   const c=await browser.newContext({javaScriptEnabled:false,viewport:{width:390,height:844}});
