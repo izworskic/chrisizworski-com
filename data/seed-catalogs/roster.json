@@ -1,0 +1,531 @@
+{
+  "schema": 1,
+  "about": "Seed companies that publish a catalog for home gardeners. Every fact below was read from the company's own site or catalog on reviewedOn. The weekly checker (scripts/seed-catalogs/check-catalogs.mjs) only reports whether each request page answers and whether it names the coming season's year; it never edits these facts.",
+  "reviewedOn": "2026-12-01",
+  "companies": [
+    {
+      "id": "baker-creek",
+      "name": "Baker Creek Heirloom Seeds",
+      "state": "MO",
+      "site": "https://www.rareseeds.com/",
+      "requestUrl": "https://www.rareseeds.com/requestcat/catalog",
+      "digitalUrl": null,
+      "print": "free",
+      "printNote": "Free catalog of 100+ pages, sent by bulk mail to US addresses. The 500+ page Whole Seed Catalog is sold separately.",
+      "usOnlyFree": true,
+      "focus": [
+        "heirloom",
+        "rare varieties"
+      ],
+      "michigan": false,
+      "group": "vegetables"
+    },
+    {
+      "id": "johnnys",
+      "name": "Johnny's Selected Seeds",
+      "state": "ME",
+      "site": "https://www.johnnyseeds.com/",
+      "requestUrl": "https://www.johnnyseeds.com/catalog-request/",
+      "digitalUrl": "https://www.johnnyseeds.com/shop-johnnys/online-catalogs.html",
+      "print": "free",
+      "printNote": "Free copy of the latest catalog by request. Digital catalogs are posted on the site.",
+      "usOnlyFree": null,
+      "focus": [
+        "market growers",
+        "disease resistance"
+      ],
+      "michigan": false,
+      "group": "vegetables"
+    },
+    {
+      "id": "seed-savers",
+      "name": "Seed Savers Exchange",
+      "state": "IA",
+      "site": "https://www.seedsavers.org/",
+      "requestUrl": "https://shop.seedsavers.org/request-a-catalog",
+      "digitalUrl": null,
+      "print": "free",
+      "printNote": "Free catalogs ship to US addresses only. Canadian gardeners can buy one.",
+      "usOnlyFree": true,
+      "focus": [
+        "heirloom",
+        "nonprofit"
+      ],
+      "michigan": false,
+      "group": "vegetables"
+    },
+    {
+      "id": "burpee",
+      "name": "Burpee",
+      "state": "PA",
+      "site": "https://www.burpee.com/",
+      "requestUrl": "https://support.burpee.com/support/solutions/articles/60000724984-how-can-i-request-a-catalog-",
+      "digitalUrl": null,
+      "print": "free",
+      "printNote": "Request on the website; signing up keeps you on the mailing list in later years.",
+      "usOnlyFree": null,
+      "focus": [
+        "vegetables",
+        "flowers",
+        "plants"
+      ],
+      "michigan": false,
+      "group": "vegetables"
+    },
+    {
+      "id": "territorial",
+      "name": "Territorial Seed Company",
+      "state": "OR",
+      "site": "https://territorialseed.com/",
+      "requestUrl": "https://territorialseed.com/pages/catalogs",
+      "digitalUrl": "https://territorialseed.com/pages/catalogs",
+      "print": "free",
+      "printNote": "Free Spring catalog and a separate Fall and Winter catalog. Catalogs are mailed within the US only.",
+      "usOnlyFree": true,
+      "focus": [
+        "cool-climate vegetables",
+        "fall and winter growing"
+      ],
+      "michigan": false,
+      "group": "vegetables"
+    },
+    {
+      "id": "botanical-interests",
+      "name": "Botanical Interests",
+      "state": "CO",
+      "site": "https://www.botanicalinterests.com/",
+      "requestUrl": "https://help.botanicalinterests.com/en-US/how-can-i-get-a-catalog-732122",
+      "digitalUrl": null,
+      "print": "limited",
+      "printNote": "Print copies are limited, one per person, with sign-ups opening around November. The digital catalog is available any time.",
+      "usOnlyFree": null,
+      "focus": [
+        "organic",
+        "heirloom",
+        "illustrated packets"
+      ],
+      "michigan": false,
+      "group": "vegetables"
+    },
+    {
+      "id": "fedco",
+      "name": "Fedco Seeds",
+      "state": "ME",
+      "site": "https://www.fedcoseeds.com/",
+      "requestUrl": "https://www.fedcoseeds.com/connect",
+      "digitalUrl": "https://fedcoseeds.com/requests.html",
+      "print": "paid",
+      "printNote": "Print catalog costs $3, returned as a $3 coupon on your order. Current and past catalogs are free to download.",
+      "usOnlyFree": null,
+      "focus": [
+        "cooperative",
+        "cold-hardy",
+        "untreated seed"
+      ],
+      "michigan": false,
+      "group": "vegetables"
+    },
+    {
+      "id": "high-mowing",
+      "name": "High Mowing Organic Seeds",
+      "state": "VT",
+      "site": "https://www.highmowingseeds.com/",
+      "requestUrl": "https://www.highmowingseeds.com/our-seed-catalog",
+      "digitalUrl": "https://www.highmowingseeds.com/our-seed-catalog",
+      "print": "free",
+      "printNote": "Free print catalog by request, with a downloadable copy on the same page.",
+      "usOnlyFree": null,
+      "focus": [
+        "certified organic"
+      ],
+      "michigan": false,
+      "group": "vegetables"
+    },
+    {
+      "id": "southern-exposure",
+      "name": "Southern Exposure Seed Exchange",
+      "state": "VA",
+      "site": "https://www.southernexposure.com/",
+      "requestUrl": "https://www.southernexposure.com/",
+      "digitalUrl": null,
+      "print": "free",
+      "printNote": "Free Catalog and Garden Guide, mailed in December. Bulk mailings go to US addresses; Canadian gardeners ask directly. The catalog is also posted as a PDF.",
+      "usOnlyFree": true,
+      "focus": [
+        "heirloom",
+        "organic",
+        "Southeast-adapted"
+      ],
+      "michigan": false,
+      "group": "vegetables"
+    },
+    {
+      "id": "park-seed",
+      "name": "Park Seed",
+      "state": "SC",
+      "site": "https://parkseed.com/",
+      "requestUrl": "https://www.parkseed.com/catalog-request",
+      "digitalUrl": "https://www.parkseed.com/pages/ecatalog",
+      "print": "free",
+      "printNote": "Free catalog, US requests only; allow about 14 days. The printed and online catalogs match.",
+      "usOnlyFree": true,
+      "focus": [
+        "flowers",
+        "vegetables",
+        "seed-starting gear"
+      ],
+      "michigan": false,
+      "group": "vegetables"
+    },
+    {
+      "id": "rohrer",
+      "name": "Rohrer Seeds",
+      "state": "PA",
+      "site": "https://www.rohrerseeds.com/",
+      "requestUrl": "https://www.rohrerseeds.com/seed-catalog",
+      "digitalUrl": "https://www.rohrerseeds.com/seed-catalog",
+      "print": "free",
+      "printNote": "Free print catalog mailed each December to the mailing list. The catalog can also be flipped through online.",
+      "usOnlyFree": null,
+      "focus": [
+        "vegetables",
+        "farm and garden supply"
+      ],
+      "michigan": false,
+      "group": "vegetables"
+    },
+    {
+      "id": "rupp",
+      "name": "Rupp Seeds",
+      "state": "OH",
+      "site": "https://ruppseeds.com/",
+      "requestUrl": "https://ruppseeds.com/vegetables/catalogs",
+      "digitalUrl": "https://ruppseeds.com/vegetables/catalogs",
+      "print": "free",
+      "printNote": "Printed vegetable catalog by request form, mailed starting mid-November. US and Canadian PDFs are posted. Customers who ordered in the last three years are already on the list.",
+      "usOnlyFree": null,
+      "focus": [
+        "vegetables",
+        "pumpkins",
+        "Midwest"
+      ],
+      "michigan": false,
+      "group": "vegetables"
+    },
+    {
+      "id": "pinetree",
+      "name": "Pinetree Garden Seeds",
+      "state": "ME",
+      "site": "https://www.superseeds.com/",
+      "requestUrl": "https://www.superseeds.com/",
+      "digitalUrl": null,
+      "print": "unconfirmed",
+      "printNote": "Publishes a full catalog each year. How to request this season's print copy was not confirmed on the site.",
+      "usOnlyFree": null,
+      "focus": [
+        "low-cost packets",
+        "1,300+ varieties"
+      ],
+      "michigan": false,
+      "group": "vegetables"
+    },
+    {
+      "id": "victory",
+      "name": "Victory Seed Company",
+      "state": "TX",
+      "site": "https://victoryseeds.com/",
+      "requestUrl": "https://victoryseeds.com/",
+      "digitalUrl": null,
+      "print": "unconfirmed",
+      "printNote": "Open-pollinated and heirloom seed company, family owned and now based in Texas. Print catalog availability not confirmed.",
+      "usOnlyFree": null,
+      "focus": [
+        "open-pollinated",
+        "heirloom"
+      ],
+      "michigan": false,
+      "group": "vegetables"
+    },
+    {
+      "id": "nature-and-nurture",
+      "name": "Nature and Nurture Seeds",
+      "state": "MI",
+      "site": "https://natureandnurtureseeds.com/",
+      "requestUrl": "https://natureandnurtureseeds.com/",
+      "digitalUrl": null,
+      "print": "unconfirmed",
+      "printNote": "Michigan seed company. Sells online; a print catalog was not confirmed.",
+      "usOnlyFree": null,
+      "focus": [
+        "Michigan-grown",
+        "organic"
+      ],
+      "michigan": true,
+      "group": "vegetables"
+    },
+    {
+      "id": "annies-heirloom",
+      "name": "Annie's Heirloom Seeds",
+      "state": "MI",
+      "site": "https://anniesheirloomseeds.com/",
+      "requestUrl": "https://anniesheirloomseeds.com/",
+      "digitalUrl": null,
+      "print": "unconfirmed",
+      "printNote": "Michigan family seed company that sells only heirloom seed and has printed catalogs in past years. This season's print offer was not confirmed.",
+      "usOnlyFree": null,
+      "focus": [
+        "heirloom",
+        "untreated seed"
+      ],
+      "michigan": true,
+      "group": "vegetables"
+    },
+    {
+      "id": "rh-shumway",
+      "name": "R.H. Shumway's",
+      "state": "WI",
+      "site": "https://www.rhshumway.com/",
+      "requestUrl": "https://www.rhshumway.com/faqs",
+      "digitalUrl": "https://www.rhshumway.com/ecatalogs",
+      "print": "free",
+      "printNote": "Free catalog by mail through the request form; the company says its 2027 catalog mails in December 2026. Last season's customers are already on the list.",
+      "usOnlyFree": null,
+      "focus": [
+        "heirloom",
+        "old-time varieties",
+        "farm seed"
+      ],
+      "michigan": false,
+      "group": "vegetables"
+    },
+    {
+      "id": "vermont-bean",
+      "name": "Vermont Bean Seed Company",
+      "state": "WI",
+      "site": "https://www.vermontbean.com/",
+      "requestUrl": "https://www.vermontbean.com/faqs",
+      "digitalUrl": null,
+      "print": "free",
+      "printNote": "Free catalog by mail through the request form; the company says its 2027 catalog mails in November 2026. The complete catalog is also online.",
+      "usOnlyFree": null,
+      "focus": [
+        "beans",
+        "vegetables"
+      ],
+      "michigan": false,
+      "group": "vegetables"
+    },
+    {
+      "id": "totally-tomatoes",
+      "name": "Totally Tomatoes",
+      "state": "WI",
+      "site": "https://www.totallytomato.com/",
+      "requestUrl": "https://www.totallytomato.com/faqs",
+      "digitalUrl": null,
+      "print": "free",
+      "printNote": "Free catalog by mail through the request form. The complete catalog is also online.",
+      "usOnlyFree": null,
+      "focus": [
+        "tomatoes",
+        "peppers"
+      ],
+      "michigan": false,
+      "group": "vegetables"
+    },
+    {
+      "id": "seeds-n-such",
+      "name": "Seeds 'n Such",
+      "state": "GA",
+      "site": "https://www.seedsnsuch.com/",
+      "requestUrl": "https://www.seedsnsuch.com/catalog/",
+      "digitalUrl": "https://www.seedsnsuch.com/catalog/",
+      "print": "request",
+      "printNote": "Digital catalog on the site, with a hard copy available on request.",
+      "usOnlyFree": null,
+      "focus": [
+        "heirloom",
+        "hybrid",
+        "non-GMO"
+      ],
+      "michigan": false,
+      "group": "vegetables"
+    },
+    {
+      "id": "harris",
+      "name": "Harris Seeds",
+      "state": "NY",
+      "site": "https://www.harrisseeds.com/",
+      "requestUrl": "https://www.harrisseeds.com/pages/home-garden-catalog",
+      "digitalUrl": "https://www.harrisseeds.com/pages/home-garden-catalog",
+      "print": "request",
+      "printNote": "Home Garden Catalog in print and digital for US gardeners. The printed edition has been mailed in January, with requests opening in late December.",
+      "usOnlyFree": true,
+      "focus": [
+        "vegetables",
+        "flowers",
+        "transplants"
+      ],
+      "michigan": false,
+      "group": "vegetables"
+    },
+    {
+      "id": "adaptive-seeds",
+      "name": "Adaptive Seeds",
+      "state": "OR",
+      "site": "https://www.adaptiveseeds.com/",
+      "requestUrl": "https://www.adaptiveseeds.com/",
+      "digitalUrl": null,
+      "print": "unconfirmed",
+      "printNote": "Certified organic, farm-based seed company that grows most of what it sells. Ships to the US and Canada. Print catalog not confirmed.",
+      "usOnlyFree": null,
+      "focus": [
+        "organic",
+        "rare varieties",
+        "short-season"
+      ],
+      "michigan": false,
+      "group": "vegetables"
+    },
+    {
+      "id": "siskiyou",
+      "name": "Siskiyou Seeds",
+      "state": "OR",
+      "site": "https://www.siskiyouseeds.com/",
+      "requestUrl": "https://www.siskiyouseeds.com/",
+      "digitalUrl": null,
+      "print": "unconfirmed",
+      "printNote": "Small organic, open-pollinated seed farm that has posted its yearly catalog as a PDF. This season's print offer was not confirmed.",
+      "usOnlyFree": null,
+      "focus": [
+        "organic",
+        "open-pollinated"
+      ],
+      "michigan": false,
+      "group": "vegetables"
+    },
+    {
+      "id": "wild-garden",
+      "name": "Wild Garden Seed",
+      "state": "OR",
+      "site": "https://www.wildgardenseed.com/",
+      "requestUrl": "https://www.wildgardenseed.com/",
+      "digitalUrl": "https://www.wildgardenseed.com/articles/wild-garden-seed-catalogs",
+      "print": "unconfirmed",
+      "printNote": "Organic farm-bred greens, lettuce and flowers. Past catalogs are posted online; the newest one listed there is from 2020.",
+      "usOnlyFree": null,
+      "focus": [
+        "organic",
+        "greens",
+        "lettuce"
+      ],
+      "michigan": false,
+      "group": "vegetables"
+    },
+    {
+      "id": "select-seeds",
+      "name": "Select Seeds",
+      "state": "CT",
+      "site": "https://www.selectseeds.com/",
+      "requestUrl": "https://www.selectseeds.com/",
+      "digitalUrl": null,
+      "print": "unconfirmed",
+      "printNote": "Family-owned flower specialist since 1987, known for heirloom, fragrant and open-pollinated annuals and vines. Print catalog request not confirmed on the site.",
+      "usOnlyFree": null,
+      "focus": [
+        "heirloom flowers",
+        "fragrant flowers",
+        "vines"
+      ],
+      "michigan": false,
+      "group": "flowers-herbs-natives"
+    },
+    {
+      "id": "prairie-moon",
+      "name": "Prairie Moon Nursery",
+      "state": "MN",
+      "site": "https://www.prairiemoon.com/",
+      "requestUrl": "https://www.prairiemoon.com/catalog-request.html",
+      "digitalUrl": "https://www.prairiemoon.com/catalog-request.html",
+      "print": "free",
+      "printNote": "Free color catalog of 700+ wild-type native species, mailed in January to US addresses. The current catalog is also a PDF download.",
+      "usOnlyFree": true,
+      "focus": [
+        "native wildflowers",
+        "native grasses",
+        "Upper Midwest"
+      ],
+      "michigan": false,
+      "group": "flowers-herbs-natives"
+    },
+    {
+      "id": "prairie-nursery",
+      "name": "Prairie Nursery",
+      "state": "WI",
+      "site": "https://www.prairienursery.com/",
+      "requestUrl": "https://www.prairienursery.com/customer-care/catalog-request",
+      "digitalUrl": null,
+      "print": "free",
+      "printNote": "Free catalog of native plants and prairie seed mixes. Current customers are already on the mailing list.",
+      "usOnlyFree": null,
+      "focus": [
+        "native plants",
+        "prairie seed mixes"
+      ],
+      "michigan": false,
+      "group": "flowers-herbs-natives"
+    },
+    {
+      "id": "prairie-restorations",
+      "name": "Prairie Restorations",
+      "state": "MN",
+      "site": "https://www.prairieresto.com/",
+      "requestUrl": "https://www.prairieresto.com/prairie-restorations-product-catalog/",
+      "digitalUrl": "https://www.prairieresto.com/prairie-restorations-product-catalog/",
+      "print": "request",
+      "printNote": "Product catalog as a PDF download, with print copies mailed through the request form on the same page.",
+      "usOnlyFree": null,
+      "focus": [
+        "native wildflowers",
+        "local-ecotype seed",
+        "restoration"
+      ],
+      "michigan": false,
+      "group": "flowers-herbs-natives"
+    },
+    {
+      "id": "strictly-medicinal",
+      "name": "Strictly Medicinal Seeds",
+      "state": "OR",
+      "site": "https://strictlymedicinalseeds.com/",
+      "requestUrl": "https://strictlymedicinalseeds.com/",
+      "digitalUrl": null,
+      "print": "unconfirmed",
+      "printNote": "Certified organic medicinal and culinary herb seeds, formerly Horizon Herbs. Has posted its yearly catalog as a PDF; this season's print offer was not confirmed.",
+      "usOnlyFree": null,
+      "focus": [
+        "medicinal herbs",
+        "culinary herbs",
+        "organic"
+      ],
+      "michigan": false,
+      "group": "flowers-herbs-natives"
+    },
+    {
+      "id": "nichols",
+      "name": "Nichols Garden Nursery",
+      "state": "OR",
+      "site": "https://nicholsgardennursery.com/",
+      "requestUrl": "https://nicholsgardennursery.com/pages/about-us",
+      "digitalUrl": "https://nicholsgardennursery.com/pages/about-us",
+      "print": "request",
+      "printNote": "Family seed company for herbs and rare vegetables. A paper catalog can be requested on the site, and the catalog is also a PDF download.",
+      "usOnlyFree": null,
+      "focus": [
+        "culinary herbs",
+        "rare vegetables"
+      ],
+      "michigan": false,
+      "group": "flowers-herbs-natives"
+    }
+  ]
+}

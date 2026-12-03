@@ -14,7 +14,7 @@
     ice: {label:'Ice curtains & winter waterfalls', ids:['stop-1','stop-2','stop-5'], tool:'/frozen-michigan/',title:'Land-based ice viewing and access'},
     stars: {label:'Dark skies & aurora', ids:['stop-7','stop-4','stop-9','stop-2'], tool:'/northern-lights-michigan/',title:'Aurora and cloud outlook'},
     ships: {label:'Winter ships & shores', ids:['stop-6','stop-3','stop-12','stop-7'], tool:'/great-lakes-freighter-tracking/',title:'Ship positions'},
-    town: {label:'Sheltered town alternatives', ids:['stop-12','stop-10','stop-8','stop-3','stop-7','stop-11'], tool:'/michigan-winter-activities/',title:'Winter activity ideas'}
+    town: {label:'Sheltered town alternatives', ids:['stop-12','stop-10','stop-8','stop-3','stop-7','stop-11'], tool:'#winter-activities',title:'Winter activity ideas'}
   });
   // Editorial activity ideas, not forecasts or a statement of operator access.
   const ACTIVITY_PLANS=Object.freeze({

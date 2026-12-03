@@ -138,3 +138,21 @@
   .wfg-signpost>div{flex-direction:column;gap:1px}
   .wfg-signpost strong{flex:none}
 }
+
+/* Visitor-first harbor choice: local to this guide. */
+.wfg-start{padding:18px 0 24px;border-top:1px solid var(--wf-line)}
+.wfg-start-head{display:flex;align-items:end;justify-content:space-between;gap:18px;margin-bottom:12px}
+.wfg-start-head>p{max-width:420px;font-size:.88rem;color:var(--wf-muted);margin:0}
+.wfg-start-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.wfg-start-grid article{border:1px solid var(--wf-line);border-top:3px solid #8b4522;background:var(--wf-surface);padding:14px;border-radius:6px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.wfg-start-label{font-size:.72rem;font-weight:700;color:#8b4522;margin:0}
+.wfg-start-grid h3{font-size:1.2rem;line-height:1.2;margin:0;color:var(--wf-ink)}
+.wfg-start-grid article>p:not(.wfg-start-label){font-size:.86rem;color:var(--wf-muted);margin:0;line-height:1.5}
+.wfg-start-grid article>div{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:auto;padding-top:4px}
+.wfg-start-grid a{display:inline-flex;align-items:center;min-height:44px;font-weight:700;font-size:.87rem;color:#1b5260;text-decoration:underline;text-underline-offset:3px}
+.wfg-map-actions{display:flex;flex-direction:column;gap:6px}
+#wf-fit-matches{align-self:flex-start;min-height:44px;padding:7px 12px;border:1px solid #245764;background:var(--wf-surface);color:#1b5260;border-radius:5px;font:inherit;font-size:.85rem;font-weight:700}
+#wf-fit-matches[hidden]{display:none}
+#wf-fit-matches:disabled{opacity:.55}
+.wfg-start a:focus-visible,#wf-fit-matches:focus-visible{outline:3px solid #245764;outline-offset:3px}
+@media(max-width:700px){.wfg-start-head{display:block}.wfg-start-head>p{margin-top:8px}.wfg-start-grid{grid-template-columns:1fr}}

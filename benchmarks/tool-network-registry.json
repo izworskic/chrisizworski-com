@@ -1737,6 +1737,34 @@
       }
     },
     {
+      "id": "seed-catalogs",
+      "name": "Seed Catalog Directory",
+      "canonical": "https://chrisizworski.com/seed-catalogs/",
+      "aliases": [],
+      "kind": "directory",
+      "cluster": "gardening",
+      "primaryIntent": "request free seed catalogs from seed companies",
+      "seasons": [
+        11,
+        12,
+        1,
+        2
+      ],
+      "geographies": [
+        "united-states"
+      ],
+      "personas": [
+        "gardener"
+      ],
+      "networkRole": "destination",
+      "searchTreatment": {
+        "status": "active"
+      },
+      "searchEvidence": {
+        "status": "unknown"
+      }
+    },
+    {
       "id": "seed-saving",
       "name": "Heirloom Seed Saving Guide",
       "canonical": "https://chrisizworski.com/heirloom-seed-saving-guide/",
@@ -1817,6 +1845,67 @@
         "gardener"
       ],
       "networkRole": "support",
+      "searchTreatment": {
+        "status": "active"
+      },
+      "searchEvidence": {
+        "status": "unknown"
+      }
+    },
+    {
+      "id": "heirloom-tomatoes-michigan",
+      "name": "Best Heirloom Tomatoes for Michigan",
+      "canonical": "https://chrisizworski.com/heirloom-tomatoes-michigan/",
+      "aliases": [],
+      "kind": "authority-guide",
+      "cluster": "gardening",
+      "primaryIntent": "choose heirloom tomato varieties suited to Michigan gardens",
+      "seasons": [
+        11,
+        12,
+        1,
+        2,
+        3,
+        4
+      ],
+      "geographies": [
+        "michigan-zone-6a"
+      ],
+      "personas": [
+        "gardener",
+        "seed-saver"
+      ],
+      "networkRole": "support",
+      "searchTreatment": {
+        "status": "active"
+      },
+      "searchEvidence": {
+        "status": "known-demand"
+      }
+    },
+    {
+      "id": "seed-finder",
+      "name": "Seed Finder",
+      "canonical": "https://chrisizworski.com/seed-finder/",
+      "aliases": [],
+      "kind": "decision-engine",
+      "cluster": "gardening",
+      "primaryIntent": "compare one seed variety's price across online seed stores",
+      "seasons": [
+        11,
+        12,
+        1,
+        2,
+        3,
+        4
+      ],
+      "geographies": [
+        "united-states"
+      ],
+      "personas": [
+        "gardener"
+      ],
+      "networkRole": "destination",
       "searchTreatment": {
         "status": "active"
       },
@@ -5688,12 +5777,36 @@
       "reason": "Crop-specific timing connects into the full-season calendar."
     },
     {
+      "from": "heirloom-tomatoes-michigan",
+      "to": "seed-finder",
+      "type": "decision-next",
+      "strength": "strong",
+      "surface": "garden",
+      "reason": "A gardener choosing a tomato from the field guide can compare packet listings for that selected variety and build a seed order."
+    },
+    {
       "from": "heirloom-matchmaker",
       "to": "seed-saving",
       "type": "lifecycle-handoff",
       "strength": "strong",
       "surface": "garden",
       "reason": "Variety selection naturally leads to seed-saving instructions later in the season."
+    },
+    {
+      "from": "seed-catalogs",
+      "to": "heirloom-matchmaker",
+      "type": "decision-next",
+      "strength": "strong",
+      "surface": "garden",
+      "reason": "Once catalogs arrive, the matchmaker narrows them to a few varieties that fit the garden."
+    },
+    {
+      "from": "heirloom-matchmaker",
+      "to": "seed-catalogs",
+      "type": "decision-next",
+      "strength": "optional",
+      "surface": "garden",
+      "reason": "Chosen varieties need a seed company; the directory shows whose catalog to request."
     },
     {
       "from": "seed-starting",
@@ -7654,6 +7767,22 @@
       "strength": "optional",
       "surface": "activity-card-wildlife",
       "reason": "The Saginaw Bay eagle card opens the eagle field guide."
+    },
+    {
+      "from": "heirloom-matchmaker",
+      "to": "seed-finder",
+      "type": "decision-next",
+      "strength": "strong",
+      "surface": "garden",
+      "reason": "Once a variety is chosen, the finder shows which stores sell it and what each charges per seed."
+    },
+    {
+      "from": "seed-finder",
+      "to": "seed-starting",
+      "type": "decision-next",
+      "strength": "optional",
+      "surface": "garden",
+      "reason": "Seeds bought, the next decision is when to start them indoors."
     }
   ],
   "cannibalizationGroups": [

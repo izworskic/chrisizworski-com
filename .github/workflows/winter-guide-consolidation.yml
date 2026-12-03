@@ -1,0 +1,44 @@
+name: Michigan winter guide consolidation browser QA
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - public/michigan-winter-weekends/**
+      - public/assets/michigan-winter-weekends.css
+      - public/assets/michigan-winter-weekend-desk.js
+      - tests/winter-guide-consolidation.test.js
+      - scripts/check-winter-guide-consolidation.cjs
+      - .github/workflows/winter-guide-consolidation.yml
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test tests/winter-guide-consolidation.test.js tests/winter-weekend-sprint6.test.js
+      - name: Install isolated pinned browser dependency
+        run: |
+          npm install --prefix /tmp/winter-guide-browser --no-save --ignore-scripts playwright@1.58.2
+          echo "NODE_PATH=/tmp/winter-guide-browser/node_modules" >> "$GITHUB_ENV"
+          echo "CHROME_PATH=$(command -v google-chrome || command -v chromium-browser || command -v chromium)" >> "$GITHUB_ENV"
+      - name: Serve original and consolidated guide
+        run: |
+          git worktree add --detach /tmp/winter-guide-before 8e7d891b5952facfdc8df1f2fe82bbcd495d58c5
+          python3 -m http.server 4173 --directory public >/tmp/winter-guide-after.log 2>&1 &
+          python3 -m http.server 4174 --directory /tmp/winter-guide-before/public >/tmp/winter-guide-before.log 2>&1 &
+          sleep 2
+      - run: node scripts/check-winter-guide-consolidation.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: winter-guide-consolidation
+          path: artifacts/winter-guide-consolidation
+          retention-days: 14

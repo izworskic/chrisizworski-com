@@ -90,3 +90,15 @@ test('search UI never sends typed text to analytics or innerHTML',()=>{
   assert.doesNotMatch(ui,/innerHTML/);
   for(const call of ui.match(/gtag\([^)]*\)/g)||[])assert.doesNotMatch(call,/\bq\b|query|value/);
 });
+
+
+test('garden seed shopping tools sit together and catalog search reaches the directory',()=>{
+  const html=read('public/michigan-gardening/index.html');
+  const section=html.match(/<section class="garden-question" data-garden-category><p class="garden-question-number">03 \/ CHOOSE &amp; GROW[\s\S]*?<\/section>/)?.[0];
+  assert.ok(section);
+  for(const href of ['/seed-catalogs/','/heirloom-variety-matchmaker/','/seed-finder/']){
+    assert.equal(section.split('href="'+href+'"').length-1,1);
+    assert.equal(corpus.garden.filter(x=>x.href===href).length,1);
+  }
+  assert.ok(search('garden','free seed catalogs').ids.includes('/seed-catalogs/'));
+});

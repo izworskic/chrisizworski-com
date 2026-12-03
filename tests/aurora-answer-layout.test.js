@@ -104,3 +104,17 @@ test('changing regions with no live data updates the degraded label and clears t
   assert.equal(p.node('localHeadline').textContent,'Nighttime signal unavailable');
   assert.equal(p.node('tonightBestTime').textContent,'Time unavailable');
 });
+
+
+test('regional viewing advice separates a strong Kp signal from cloud-obscured or unknown viewing', () => {
+  const p = page();
+  p.context.periods = [{time_tag:'2026-10-12T03:00:00Z',kp:7}];
+  for (const [percent, expected] of [[100,/fully overcast/],[null,/cloud forecast is unavailable/],[20,/check for a break in the clouds/]]) {
+    p.context.region = {...region(7),sky_cover:{periods:[{start_time:'2026-10-12T02:00:00Z',end_time:'2026-10-12T08:00:00Z',percent}]}};
+    p.run('renderTonightWindow(periods, region)');
+    assert.match(p.node('localDetail').textContent,expected);
+    assert.equal(p.context.window.__auroraDecision.state,'monitor');
+    assert.equal(p.context.window.__auroraDecision.bestTime,percent===20?'2026-10-12T03:00:00.000Z':null);
+    if(percent!==20) assert.doesNotMatch(p.node('localDetail').textContent,/look low over/);
+  }
+});

@@ -2576,3 +2576,21 @@ This is an operational journal, not a record of proven ranking lift unless measu
 ## 2026-11-30: Vasa trail geographic intelligence (G-027)
 - Owner-directed PROTECT pilot, lead geospatial-intelligence. DNR March 2022 map published by TART explicitly prints Bartlett Road (44.7508115, -85.4941096) and Supply Road (44.7013359, -85.4835056) as parking/trailhead locations. Match the DNR and TART address/approach descriptions; these are authority-mapped points, not surveyed driveway centers or verified current parking. Preserve shared regional weather coordinates. Independent map action, marker and source link; no route geometry invented. TART stacked snowshoe loops and approximate 2.5-mi whole system documented; TART 15 km versus NMMBA about 25 mi groomed network remain unreconciled. TART archive latest listed publication March 30, 2026 is a season wrap-up, not an observed grooming timestamp. Current grooming and road/lot state unknown. No new API, cron, dependency, tile provider or ad change. Commercial outcomes NOT MEASURED.
 - PR #2090; dedicated browser pilot and live public tile probe, exact-head CI/review and production replay remain pending.
+
+
+## 2026-12-01: Michigan aurora regional answer (G-006)
+- Public competitor comparison: Aurora Hunt (local city estimates), GalaxOS (direct tonight verdict), AuroraHour (local timing and sky cover). Our existing regional forecasts, saved regions and park planning already address these needs. Avoid duplicating tools or inventing a sighting probability.
+- Preserve pinned search title, metadata, canonical, identity and all forecast calculations. Correct static Kp guidance to match existing regional thresholds; distinguish signal time from a viewing recommendation, and omit the share/calendar viewing time when cloud evidence is missing or fully overcast. No new requests, routes, dependencies or ads. Commercial outcome NOT MEASURED.
+- PR #2097 claimed. CI, independent review, browser and production verification pending.
+
+## 2026-12-02: Michigan Snow Totals observed season answer (G-004)
+- Private finalized search evidence indicates first-snow intent and weak conversion. Preserve existing title, saved towns, map and requests. Bring dated measurable snowfall proof above the map; missing observations never prove no snow. Update only Snow Totals description and source date; ski hills remains follow-on. Commercial outcome NOT MEASURED.
+- PR #2103 claimed; seven targeted synthetic decision fixtures passed in authoring isolate. Full Node/browser CI, independent review and production acceptance pending. Review after merge plus 28 days.
+
+## 2026-12-01: Holiday travel seasonal default (G-003)
+- Correct the bare URL to select Christmas after Thanksgiving Monday through year-end; preserve shared holiday and year selections. Evergreen description reflects the existing historical flight records for both holidays. No new provider, route, dependency, ads, or risk-calculation change. Commercial outcome NOT MEASURED.
+- PR #2096 claimed. Full CI, independent review, browser acceptance and production replay pending.
+
+## 2026-12-02: Heirloom tomato seed-shopping handoff (G-028)
+- Existing guide has strong search demand; preserve its title, description, author, field notes and canonical. Add one contextual link per tomato using Seed Finder's existing query parameter and existing anonymous tool-open event. Registry records the single guide-to-finder relationship. Latest weekly index and tomato catalog contain all referenced variety names with matching observation timestamp; individual current price-quality eligibility and real browser replay NOT VERIFIED. No new requests to price sources, route, ads, dependency or service. Commercial outcome NOT MEASURED.
+- PR #2104 claimed; targeted source and context guards added, full CI, independent review and production acceptance pending. Review after merge plus 28 days.
