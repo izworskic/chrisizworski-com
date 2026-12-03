@@ -21,6 +21,8 @@ const url='http://127.0.0.1:4173/michigan-winter-weekends/';
    assert.equal(await p.locator('.wf-story').count(),12);
    assert.equal(await p.locator('.wkd-consolidated-entry').count(),30);
    assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+   assert.ok(await p.locator('#wkd-desk-kind').evaluate(el=>el.getBoundingClientRect().top<750),'primary activity choice within initial phone/desktop viewport');
+   assert.ok(await p.locator('#weekend-desk').evaluate(el=>el.compareDocumentPosition(document.querySelector('.wkd-winter-scenes')) & Node.DOCUMENT_POSITION_FOLLOWING),'photos do not delay planning');
    await p.locator('.wkd-hero-montage .wf-photo[data-media-status="fallback"]').first().waitFor({timeout:15000});
    const media=await p.locator('.wkd-hero-montage .wf-photo[data-media-status="fallback"]').evaluateAll(figs=>figs.map(fig=>{
      const f=fig.getBoundingClientRect(),panel=fig.querySelector('.wf-photo-unavailable').getBoundingClientRect(),credit=fig.querySelector('figcaption').getBoundingClientRect();
