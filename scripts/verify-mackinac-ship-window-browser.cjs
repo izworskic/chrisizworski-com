@@ -68,6 +68,7 @@ const server=http.createServer((req,res)=>{
    assert.equal(await page.locator('div.leaflet-popup-content strong').innerText(),current.name);
    await page.getByRole('button',{name:/^Center span & park/}).click();
    assert.equal(await page.locator("#mast-park-map").getAttribute("aria-pressed"),"true");
+   await page.locator('#freighterMap .leaflet-popup').waitFor({state:'detached',timeout:3000});
    assert.equal(await page.locator('#freighterMap .leaflet-popup').count(),0,'the preset must not open a popup');
    const labelIssues=await page.locator('#freighterMap').evaluate(map=>{
     const clip=map.getBoundingClientRect();
