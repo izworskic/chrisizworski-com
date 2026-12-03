@@ -2,7 +2,7 @@
 const assert = require('node:assert/strict');
 const test = require('node:test');
 const fs = require('node:fs');
-const { readWeather, readBridge, expiry } = require('../public/assets/michigan-i75-winter-drive.js');
+const { readWeather, readBridge, displayDeadline, expiry } = require('../public/assets/michigan-i75-winter-drive.js');
 
 const now = Date.parse('2026-12-03T17:00:00Z');
 const current = new Date(now).toISOString();
@@ -56,11 +56,20 @@ test('severe verified alerts sort ahead of later lesser alerts; duplicate identi
 
 test('bridge report requires explicit fresh official status and original issue text', () => {
   assert.match(readBridge(official,now).message,/escort/);
-  assert.equal(readBridge(official,now+expiry+1),null);
+  assert.equal(readBridge(official,now+expiry),null);
   assert.equal(readBridge({...official,official:{...official.official,level:'unknown'}},now),null);
   assert.equal(readBridge({...official,official:{...official.official,available:false}},now),null);
   assert.equal(readBridge({...official,official:{...official.official,updated_text:null}},now),null);
   assert.equal(readBridge({fetched_at:current,current_wind:{gust_mph:64}},now),null);
+});
+
+test('the check expires at the earliest shown source deadline, never a fresh five minutes for cached evidence', () => {
+  const west=segment(readWeather(pack(fixture('near',['MIZ035'],{expires:new Date(now+30_000).toISOString()})),now),'west');
+  const cached=readBridge({...official,fetched_at:new Date(now-4*60_000).toISOString()},now);
+  assert.equal(displayDeadline(null,cached,now),now+60_000);
+  assert.equal(displayDeadline([west],cached,now),now+30_000);
+  assert.equal(displayDeadline([west],null,now),now+30_000);
+  assert.equal(displayDeadline(null,null,now),now+expiry);
 });
 
 test('canonical, byline and official links remain crawlable before JS; no safe-route claim', () => {

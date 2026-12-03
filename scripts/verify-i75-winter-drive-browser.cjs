@@ -82,6 +82,33 @@ async function run() {
       console.log(width+'px: one direct hero link, four separate road links, scoped bulletin and bridge restriction, stale/outage fail closed');
       await p.close();
     }
+    for (const reason of ['bulletin','bridge']) {
+      const p=await browser.newPage({viewport:{width:390,height:900}});
+      await p.addInitScript(({when}) => { window.pilotTestNow = new Date(when).getTime(); Date.now = () => window.pilotTestNow; },{when});
+      const scoped = JSON.parse(JSON.stringify(alerts));
+      if (reason === 'bulletin') scoped.features[0].properties.expires='2026-12-03T17:00:30Z';
+      const memo = {...bridge,fetched_at:reason === 'bridge' ? '2026-12-03T16:56:00Z' : when};
+      await p.route('**/*',async r => {
+        const u=new URL(r.request().url());
+        if (u.hostname==='api.weather.gov') return r.fulfill({headers:{'access-control-allow-origin':'*'},json:scoped});
+        if (u.pathname==='/api/mackinac') return r.fulfill({json:memo});
+        return u.origin===url ? r.continue() : r.abort();
+      });
+      await p.goto(url+route);
+      await p.getByRole('button',{name:'Check live alerts'}).click();
+      const panel=p.locator('#i75-winter-drive');
+      await panel.getByText('Escort required',{exact:true}).waitFor();
+      await panel.getByText('Winter Storm Warning',{exact:true}).waitFor();
+      await p.evaluate(reason => {
+        window.pilotTestNow += reason === 'bulletin' ? 30_000 : 60_000;
+        document.dispatchEvent(new Event('visibilitychange'));
+      },reason);
+      await panel.getByText('This check expired.',{exact:false}).waitFor();
+      assert.equal(await panel.getByText('Escort required',{exact:true}).count(),0);
+      assert.equal(await panel.getByText('Winter Storm Warning',{exact:true}).count(),0);
+      console.log(reason+' deadline: stale status is removed before the local five-minute cap');
+      await p.close();
+    }
     const c=await browser.newContext({javaScriptEnabled:false});
     const p=await c.newPage();
     await p.route('**/*',r=>r.request().url().startsWith(url + '/') ? r.continue() : r.abort());

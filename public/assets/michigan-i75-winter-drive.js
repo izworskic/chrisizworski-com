@@ -72,11 +72,20 @@
   function readBridge(raw, now) {
     const f = time(raw?.fetched_at);
     const p = raw?.official;
-    if (!Number.isFinite(f) || f > now + 60_000 || now - f > expiry || p?.available !== true ||
+    if (!Number.isFinite(f) || f > now + 60_000 || now - f >= expiry || p?.available !== true ||
         !['open','advisory','escort','partial','closed'].includes(p.level) || !clean(p.title) ||
         !clean(p.message) || !clean(p.updated_text)) return null;
     return { title:clean(p.title).slice(0,160), message:clean(p.message).slice(0,1400),
       issued:clean(p.updated_text).slice(0,180), fetched:f };
+  }
+
+  function displayDeadline(weather, bridge, now) {
+    let earliest = now + expiry;
+    if (bridge) earliest = Math.min(earliest, bridge.fetched + expiry);
+    for (const report of weather || []) {
+      for (const item of report.alerts.slice(0,4)) earliest = Math.min(earliest,item.cutoff);
+    }
+    return earliest;
   }
 
   function formatStamp(n) {
@@ -96,7 +105,7 @@
     const status = root.querySelector('[data-drive-status]');
     const bridge = root.querySelector('[data-drive-bridge]');
     const button = root.querySelector('[data-drive-refresh]');
-    let checked = null, timer = null, active = false;
+    let deadline = null, timer = null, active = false;
     const once = new Set();
     function measure(event) {
       if (once.has(event) || typeof window.gtag !== 'function') return;
@@ -116,10 +125,12 @@
       bridge.textContent = 'Open the Bridge Authority report for vehicle restrictions.';
     }
     function stale() {
-      if (checked !== null && Date.now() - checked >= expiry) {
-        checked = null;
-        reset('This check expired. Refresh or use the official links.');
-      }
+      if (deadline === null) return;
+      clearTimeout(timer);
+      const remaining = deadline - Date.now();
+      if (remaining > 0) { timer = setTimeout(stale, remaining); return; }
+      deadline = null;
+      reset('This check expired. Refresh or use the official links.');
     }
     button.hidden = false;
     button.addEventListener('click', async () => {
@@ -127,7 +138,7 @@
       active = true;
       measure('i75_winter_drive_check');
       button.disabled = true;
-      checked = null;
+      deadline = null;
       clearTimeout(timer);
       reset('Checking National Weather Service alerts and the latest Bridge Authority report…');
       const controller = new AbortController();
@@ -164,7 +175,8 @@
           'Live weather and bridge evidence is unavailable. Use the official links.';
         if (w || b) {
           measure(w && b ? 'i75_winter_drive_report' : 'i75_winter_drive_partial');
-          checked = now; timer = setTimeout(stale,expiry + 10);
+          deadline = displayDeadline(w,b,now);
+          stale();
         }
       } finally {
         clearTimeout(timeout);
@@ -176,7 +188,7 @@
     window.addEventListener('pageshow',stale);
   }
 
-  if (typeof module === 'object' && module.exports) module.exports = { readWeather, readBridge, segments, expiry };
+  if (typeof module === 'object' && module.exports) module.exports = { readWeather, readBridge, displayDeadline, segments, expiry };
   if (typeof document === 'object') {
     const root = document.getElementById('i75-winter-drive');
     if (root) mount(root);
