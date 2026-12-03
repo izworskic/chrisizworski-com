@@ -309,3 +309,16 @@ button,a{-webkit-tap-highlight-color:transparent}
  .mast-map-actions button{font-size:.78rem}
  .mast-shore-actions{grid-template-columns:1fr}
 }
+
+/* Shore atlas: one corridor, four numbered place references; no forced close preset. */
+.mast-shore-actions{display:block}
+.mast-shore-intro{margin-bottom:12px}
+.mast-park-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 22px;border-top:1px solid #c5d9e4}
+.mast-park-list article{padding:11px 0;border-bottom:1px solid #c5d9e4;min-width:0}
+.mast-park-list button{display:block;text-align:left;border:0;background:none;color:#174f69;padding:3px 0;font:inherit;font-weight:750;min-height:44px;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.mast-park-list button[aria-pressed=true]{color:#78471a}
+.mast-shore-side{font-size:.72rem;text-transform:uppercase;letter-spacing:.05em;color:#425c6a;font-weight:700}
+.mast-park-list p,.mast-park-list a{font-size:.85rem;margin:0 0 4px}
+.mast-shore-actions .context-actions{margin-top:14px}
+.mast-watch-place-pin{font-size:13px;background:#173d51;color:white;border:2px solid white}
+@media(max-width:520px){.mast-park-list{grid-template-columns:1fr}}

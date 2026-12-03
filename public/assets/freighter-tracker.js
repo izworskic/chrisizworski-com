@@ -372,7 +372,7 @@
   var bridgeCredits=document.getElementById("mast-watch-credit");
   var bridgePlan=document.getElementById("mast-watch-plan");
   var bridgeVesselButton=document.getElementById("mast-vessel-map");
-  var bridgeParkButton=document.getElementById("mast-park-map");
+  var bridgePlaceButtons=Array.from(document.querySelectorAll("[data-mast-place]"));
   var bridgeVideo=document.getElementById("mast-video");
   var bridgeVideoOpen=document.getElementById("mast-video-open");
   var bridgeVideoClose=document.getElementById("mast-video-close");
@@ -401,13 +401,24 @@
     bridgeVideoClose.focus({preventScroll:true});
   });
   if(bridgeVideoClose)bridgeVideoClose.addEventListener("click",function(){closeBridgeVideo(true);});
-  var bridgeLandmarks=null,bridgeParkMarker=null;
-  function bridgeExtent(name){
-    if(bridgeStraitsButton)bridgeStraitsButton.setAttribute("aria-pressed",String(name==="straits"));
-    if(bridgeParkButton)bridgeParkButton.setAttribute("aria-pressed",String(name==="span"));
-  }
-  // Public overlook reference, not a verified parking or vehicle entrance.
+  var bridgeLandmarks=null,bridgePlaceMarkers=new Map();
+  // Public place references, not parking entrances. Sources in research record.
   var bridgePark=[45.84696,-84.72691];
+  var bridgePlaces=[
+    {id:"bridge-view",name:"Bridge View Park",point:bridgePark,side:"North shore",detail:"Public shore overlook (not a parking pin)"},
+    {id:"straits-state",name:"Straits State Park",point:[45.854132,-84.720086],side:"North shore",detail:"Park reference; use DNR map for the observation platform"},
+    {id:"alexander-henry",name:"Alexander Henry Park",point:[45.786847,-84.727695],side:"South shore",detail:"Public waterfront path; bridge-facing viewpoint"},
+    {id:"wawatam",name:"Wawatam Park",point:[45.78317,-84.72307],side:"South shore",detail:"Public waterfront; park reference, not a parking pin"}
+  ];
+  function bridgeExtent(name){
+    bridgePlaceButtons.forEach(function(b){b.setAttribute("aria-pressed",String(b.dataset.mastPlace===name));});
+  }
+  function showStraits(){
+    if(!map)return;
+    var view=views.mackinac;
+    map.closePopup();map.setView([view.lat,view.lng],view.zoom,{animate:false});
+    bridgeExtent("straits");
+  }
   var bridgeSources=new Set(bridgePanel?.dataset.approvedSources?.split(",") || []);
   var bridgeApproved=bridgeSources.size>0;
   var bridgeWatch=bridgeApproved && window.MackinacShipWindow?.createWatch();
@@ -430,12 +441,16 @@
     if(!bridgeLandmarks){
       var origin=window.MackinacShipWindow.ORIGIN;
       bridgeLandmarks=L.layerGroup();
-      bridgeParkMarker=L.marker(bridgePark,{title:"Bridge View Park public overlook",alt:"Bridge View Park public overlook",keyboard:true,zIndexOffset:500,
-        icon:L.divIcon({className:"mast-watch-place-pin",html:'<span aria-hidden="true">◎</span>',iconSize:[26,26],iconAnchor:[13,13]})})
-        .bindTooltip(node("span","Bridge View Park"),{permanent:true,direction:"left",offset:[-10,0],className:"mast-map-label"})
-        .bindPopup(node("span","Bridge View Park · public shore overlook (not a parking pin)")).addTo(bridgeLandmarks);
-      L.circleMarker([origin.lat,origin.lon],{radius:6,color:"#7b3e13",fillColor:"#fff3cd",fillOpacity:1,weight:3})
-        .bindTooltip(node("span","Center span"),{permanent:true,direction:"right",offset:[8,0],className:"mast-map-label"}).addTo(bridgeLandmarks);
+      bridgePlaces.forEach(function(p,i){
+        var marker=L.marker(p.point,{title:p.name,alt:p.name,keyboard:true,zIndexOffset:500,
+          icon:L.divIcon({className:"mast-watch-place-pin",html:String(i+1),iconSize:[30,30],iconAnchor:[15,15]})});
+        marker.bindTooltip(node("span",p.name),{direction:"top",className:"mast-map-label"});
+        var popup=node("div");popup.append(node("strong",p.name),node("p",p.side+" · "+p.detail));
+        marker.bindPopup(popup).on("click",function(){bridgeExtent(p.id);}).addTo(bridgeLandmarks);
+        bridgePlaceMarkers.set(p.id,marker);
+      });
+      L.circleMarker([origin.lat,origin.lon],{radius:5,color:"#7b3e13",fillColor:"#fff3cd",fillOpacity:1,weight:2})
+        .bindTooltip(node("span","Mackinac Bridge center span"),{direction:"right",className:"mast-map-label"}).addTo(bridgeLandmarks);
     }
     if(!map.hasLayer(bridgeLandmarks))bridgeLandmarks.addTo(map);
   }
@@ -445,19 +460,19 @@
     mapFrame.focus({preventScroll:true});
   }
   if(bridgeStraitsButton)bridgeStraitsButton.addEventListener("click",function(){
-    if(activeView!=="mackinac"||!map)return;
-    var view=views.mackinac;
-    map.closePopup();map.setView([view.lat,view.lng],view.zoom,{animate:false});
-    bridgeExtent("straits");
+    if(activeView==="mackinac")showStraits();
   });
-  if(bridgeParkButton)bridgeParkButton.addEventListener("click",function(){
-    if(activeView!=="mackinac"||!map||!bridgeParkMarker)return;
-    var origin=window.MackinacShipWindow.ORIGIN;
-    map.closePopup();
-    // Leave room for the map controls; opening a popup here would also pan the landmarks.
-    map.fitBounds([bridgePark,[origin.lat,origin.lon]],{paddingTopLeft:[54,48],paddingBottomRight:[54,78],maxZoom:14,animate:false});
-    bridgeExtent("span");
-    focusBridgeMap();
+  bridgePlaceButtons.forEach(function(button){
+    button.addEventListener("click",function(){
+      if(activeView!=="mackinac"||!map)return;
+      var marker=bridgePlaceMarkers.get(button.dataset.mastPlace);
+      if(!marker)return;
+      // Keep the entire corridor in view. Select a place, do not impose a zoom preset.
+      if(!map.getBounds().contains(marker.getLatLng()))showStraits();
+      bridgeExtent(button.dataset.mastPlace);
+      marker.openPopup();
+      focusBridgeMap();
+    });
   });
   if(bridgeVesselButton)bridgeVesselButton.addEventListener("click",function(){
     if(activeView!=="mackinac"||!map)return;
@@ -501,7 +516,7 @@
           : "Try the camera for this passage. Park arrival guidance is limited to 10 AM–4 PM local time; those are not park hours.";
     }else if(!bridgeApproved){
       answer="Live passage windows are not available yet";
-      detail="Use the map to find the center span and Bridge View Park; check the cameras below for current conditions.";
+      detail="Follow reported ships across the Straits and choose a viewing park on either shore. Check the cameras for current conditions.";
     }else if(lastFailed || !bridgeWatch){
       answer="Ship passage estimate unavailable";
       detail="Use the camera or try refreshing. A failed update does not mean no ships are coming.";
@@ -518,7 +533,7 @@
     if(bridgePlan.textContent!==plan)bridgePlan.textContent=plan;
     bridgePlan.hidden=!plan;
     bridgeVesselButton.hidden=!next||!map;
-    bridgeParkButton.hidden=!bridgeParkMarker;
+    bridgePlaceButtons.forEach(function(b){b.disabled=!map;});
     if(bridgeCredits.textContent!==credit || (bridgeCredits.firstElementChild?.getAttribute("href")||"")!==creditHref){
       if(creditHref){var anchor=node("a",credit);anchor.href=creditHref;bridgeCredits.replaceChildren(anchor);}
       else bridgeCredits.textContent=credit;
