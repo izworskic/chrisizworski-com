@@ -145,7 +145,7 @@
           const report = w?.find(row => row.id === s.id);
           if (!report) { add(box,'p','NWS alert coverage unavailable. Check the official weather map.'); continue; }
           if (report.partial) add(box,'p','Some alert details could not be verified. Check the official weather map.');
-          if (!report.alerts.length && !report.partial) add(box,'p','No matching weather alerts listed. This does not report pavement conditions.');
+          if (!report.alerts.length && !report.partial) add(box,'p','No matching NWS alerts listed.');
           for (const item of report.alerts.slice(0,4)) {
             add(box,'strong',item.event);
             add(box,'p',(item.headline ? item.headline + ' · ' : '') + 'Issued ' + formatStamp(item.sent) +
