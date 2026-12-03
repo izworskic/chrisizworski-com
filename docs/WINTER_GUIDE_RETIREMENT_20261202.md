@@ -1,0 +1,7 @@
+# Winter guide consolidation: retirement phase
+
+Owner authorization: retire First Snow Adventures and Winter Activities after the consolidated replacement is verified. Phase 1 #2108 merged as 8e7d891b5952facfdc8df1f2fe82bbcd495d58c5; Vercel deployment reports success. Public retrieval in the agent returned a cached pre-release document; fresh public browser evidence remains required. Lead release/SEO migration, not a new design investment.
+
+Scope: redirect each old canonical and slash/index aliases to its appropriate chapter in /michigan-winter-weekends/. Remove two duplicate discovery entries from homepage, Tools, Guides, registry and winter sitemap; reconcile related links and test assertions that formerly required three separate guide URLs. Preserve unrelated tool functionality, identity, ads and analytics. Keep source recoverable in git; no old page is intended to remain independently indexable. Existing fragment URLs in site navigation should point to exact replacement entry IDs, and external old URL fragments will land at the corresponding chapter because fragments are not sent to the server. Avoid invented links and redirect loops.
+
+Acceptance: a real public browser on the deployed replacement must prove both chapters, all 30 choices, original trip desk, loaded image and map evidence (or explicit failure, not pass); migration CI and exact-head independent review; production redirect and public catalog checks after merge. Formal Experience OS scoring has not been certified. GA4 availability never blocks release. No new infrastructure.
