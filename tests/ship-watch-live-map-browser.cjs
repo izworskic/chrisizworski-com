@@ -53,6 +53,13 @@ const server=http.createServer((req,res)=>{const p=new URL(req.url,'http://local
   blocked=true;await page.getByRole('button',{name:'Refresh vessels'}).click();await page.getByText('Live AIS unavailable on this page',{exact:true}).waitFor();assert.equal(await page.locator('.live-vessel-marker').count(),0);assert.equal(await page.locator('#live-inspector').isVisible(),false);assert.deepEqual(errors,[]);
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
   if(!real&&route.includes('saginaw')&&width===390){
+   const notice=page.getByRole('link',{name:/Read the Coast Guard notice/});
+   const contrast=await notice.evaluate(a=>{
+    const luminance=rgb=>rgb.match(/\d+/g).slice(0,3).map(Number).map(x=>x/255).map(x=>x<=0.04045?x/12.92:((x+0.055)/1.055)**2.4).reduce((sum,x,i)=>sum+x*[0.2126,0.7152,0.0722][i],0);
+    const c=luminance(getComputedStyle(a).color),bg=luminance(getComputedStyle(a.closest('.rule-card')).backgroundColor);
+    return (Math.max(c,bg)+0.05)/(Math.min(c,bg)+0.05);
+   });
+   assert.ok(contrast>=4.5,'the Coast Guard notice link meets normal text contrast');
    blocked=false;empty=false;fail=false;
    await page.reload();
    const riverShip=page.locator('#river-now-body').getByRole('button',{name:'Show on map: TEST LOCAL'});

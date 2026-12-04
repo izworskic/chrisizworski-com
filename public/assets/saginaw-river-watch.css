@@ -70,6 +70,8 @@ h2.sh{font-size:22px;font-weight:normal;color:#2c5f2d;margin:38px 0 12px;border-
 .rule-card p{color:#e8f1f5!important;margin:0 0 6px!important;font-size:15px!important}
 .rule-card .rule-date{font:600 12px system-ui,sans-serif!important;letter-spacing:.06em;text-transform:uppercase;color:#a8c8d8!important}
 .rule-card .rule-head{font-size:20px!important;color:#fff!important}
+.rule-card a,.rule-card a:visited{color:#def2ff;text-decoration:underline}
+.rule-card a:focus-visible{outline-color:#f9d38c}
 .table-scroll{overflow-x:auto;margin:6px 0 12px;-webkit-overflow-scrolling:touch}
 table.data{width:100%;border-collapse:collapse;font:14px/1.45 system-ui,sans-serif;background:#fff;border:1px solid #e0dbd2}
 table.data caption{text-align:left;font:600 13px system-ui,sans-serif;color:#4a4a4a;padding:0 0 6px}
