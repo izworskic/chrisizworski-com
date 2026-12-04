@@ -38,7 +38,11 @@ function plans(){
  return out;
 }
 let resorts=[],outline=null,outlineFailed=false,selected=null,visible=[],scrollFrame=0,lastScrollLeft=0;
-let filters={region:'all',openOnly:false,planOnly:false},unavailable=false;
+let filters={region:'all',openOnly:false,planOnly:false},unavailable=false,savedSlugs=new Set();
+try{
+ if(window.CizMemory)savedSlugs=new Set(window.CizMemory.parse(localStorage.getItem('ciz:michigan-ski-hills:hills:v1')).map(x=>x.id));
+ else{const raw=JSON.parse(localStorage.getItem('ciz:michigan-ski-hills:hills:v1')||'[]');if(Array.isArray(raw))savedSlugs=new Set(raw.map(x=>x?.id).filter(Boolean));}
+}catch(_){}
 const mapStatus=document.getElementById('ski-map-status'),resetMap=document.getElementById('ski-map-reset'),zoomSelected=document.getElementById('ski-map-selected'),dragToggle=document.getElementById('ski-map-drag');
 const retryMap=document.getElementById('ski-map-retry');
 const forecastNote=document.getElementById('ski-map-forecast-note');
@@ -190,7 +194,10 @@ function cardFor(r){
   maps.target='_blank';maps.rel='noopener noreferrer';maps.setAttribute('aria-label','View '+r.name+' in Google Maps');
   links.append(maps);
  }
- links.append(compare);
+ const save=html('button','ski-carousel-save',savedSlugs.has(r.slug)?'Saved':'Save hill');
+ save.type='button';save.dataset.carouselSave=r.slug;save.setAttribute('aria-pressed',String(savedSlugs.has(r.slug)));
+ save.addEventListener('click',()=>document.dispatchEvent(new CustomEvent('michigan-ski:toggle-save',{detail:{slug:r.slug}})));
+ links.append(compare,save);
  card.append(heading,location,weather,operating,date);
  if(alerts.length)card.append(html('p','event','NWS winter warning: check travel conditions'));
  if(filters.planOnly){
@@ -299,4 +306,15 @@ document.addEventListener('michigan-ski:error',()=>{
  if(prev)prev.disabled=true;if(next)next.disabled=true;
 });
 document.getElementById('ski-day')?.addEventListener('change',refresh);
+document.addEventListener('michigan-ski:focus-hill',e=>{
+ const s=e.detail?.slug;if(s&&visible.some(r=>r.slug===s))pick(s);
+});
+document.addEventListener('michigan-ski:saved-change',e=>{
+ savedSlugs=new Set(Array.isArray(e.detail?.slugs)?e.detail.slugs:[]);
+ for(const btn of track.querySelectorAll('.ski-carousel-save')){
+  const on=savedSlugs.has(btn.dataset.carouselSave);
+  btn.setAttribute('aria-pressed',String(on));
+  btn.textContent=on?'Saved':'Save hill';
+ }
+});
 })();
