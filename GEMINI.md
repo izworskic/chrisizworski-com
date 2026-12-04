@@ -1,0 +1,3 @@
+# Gemini project instructions
+
+Read AGENTS.md and AGENT_CAPABILITY_POLICY.md in full, then docs/PORTFOLIO_CONSTITUTION.md, docs/PRODUCT_ENGINEERING_OS.md and docs/UNIVERSAL_AGENT_EXECUTION.md. Use .agents/skills as the shared skill library; if discovery is unavailable read relevant SKILL.md directly. Preserve all existing source, SEO, name-SERP, privacy, ads, cost and release rules. Penpot, REA, Stitch and Agent Browser remain explicit-only. Never push main, edit another agent's branch without approval or merge without owner approval. Recover actual PR head, checks, review and evidence before resuming. Never claim unavailable capabilities or tests passed.

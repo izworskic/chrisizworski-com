@@ -4,7 +4,9 @@
 
 **Which process runs a given task:** use the *Start here* table at the top of [AGENTS.md](../AGENTS.md). It points each job to the process and documents that run it, and restates no requirement.
 
-One operating manual for the chrisizworski.com product network, shared by every coding agent (ChatGPT/Codex, Claude, Copilot).
+One operating manual for the chrisizworski.com product network, shared by every coding agent (ChatGPT/Codex, Claude, Gemini, Copilot).
+
+[Portfolio constitution](PORTFOLIO_CONSTITUTION.md) and [universal execution](UNIVERSAL_AGENT_EXECUTION.md) are candidate extensions pending qualification. Preserve Part A ordering and Part B gates. No automatic delegation, merge or new cost is authorized.
 
 Status: ACTIVE v2.0, 2026-11-30, owner-directed. **Part A** sets the goal and decides what to work on. **Part B** keeps the v1.0 engineering rules, gates and the 46-skill catalog in force unchanged, except where Part A says otherwise. When they conflict about *what to do next*, Part A wins. When they conflict about *how to ship safely*, Part B and AGENTS.md win.
 
@@ -120,11 +122,11 @@ When something breaks, or a PR finds a failure, the fix includes a test, check o
 
 ## Two agents, one queue
 
-ChatGPT/Codex and Claude work from the same entry point (AGENTS.md, then this document), the same queue and the same rules.
+ChatGPT/Codex, Claude, Gemini and Copilot work from the same entry point (AGENTS.md and AGENT_CAPABILITY_POLICY.md, then this document), queue and rules. Historical heading retained for compatibility.
 
 - Whoever is running takes the highest unclaimed queue item. Check open PRs first; an item with an open `[G-###]` PR is taken.
 - Never push to another agent's branch without the owner's approval. Comment on its PR with the fix instead.
-- Either agent may review the other's PR under Part B's provider-neutral review. The PR's author fixes its failing checks unless the owner says otherwise.
+- An eligible independent agent may review another agent's PR under Part B's provider-neutral review. The PR's author fixes its failing checks unless the owner says otherwise.
 - Merge only when the owner says merge, after checks pass; then verify live.
 - End every session with the queue row and one session-log line, so the other agent can pick up cold.
 

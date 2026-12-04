@@ -101,7 +101,14 @@
     "build:john-day-map-tiles": "esbuild lib/john-day-map-ais.js --bundle --platform=browser --format=iife --global-name=JohnDayMapTiles --outfile=public/assets/john-day-map-tiles.js --minify --legal-comments=eof",
     "generate:seaway": "node scripts/generate-seaway.mjs",
     "build:sleeping-giant": "node scripts/build-sleeping-giant-site.mjs",
-    "verify:nyc-python": "python3 -m unittest scripts/test_nyc_departure_intelligence.py -v && python3 scripts/nyc_departure_intelligence.py audit-tolls"
+    "verify:nyc-python": "python3 -m unittest scripts/test_nyc_departure_intelligence.py -v && python3 scripts/nyc_departure_intelligence.py audit-tolls",
+    "os:doctor": "node ops/agent-execution/cli.cjs doctor",
+    "os:route": "node ops/agent-execution/cli.cjs route",
+    "os:score": "node ops/agent-execution/cli.cjs score",
+    "os:handoff": "node ops/agent-execution/cli.cjs handoff",
+    "os:resume": "node ops/agent-execution/cli.cjs resume",
+    "os:status": "node ops/agent-execution/cli.cjs status",
+    "os:verify": "node ops/agent-execution/cli.cjs verify"
   },
   "dependencies": {
     "@mapbox/vector-tile": "^2.0.4",

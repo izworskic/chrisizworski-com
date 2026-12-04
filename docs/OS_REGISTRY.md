@@ -40,6 +40,8 @@ These are registered to avoid redundant general-purpose frameworks. A parent rel
 
 Other personal or professional operating frameworks outside the website network are out of scope for this public repository. Maintain their inventory separately in an appropriate owner-authorized private location; do not import unrelated project details.
 
+| PE-004 Portfolio constitution and universal execution | Candidate; schema 1 | [Constitution](PORTFOLIO_CONSTITUTION.md), [execution](UNIVERSAL_AGENT_EXECUTION.md), [utilities](../ops/agent-execution/) | Shared strategic priorities and provider-neutral records under PE-001; no separate OS or authority | Structural tests proposed; provider qualification and actual adoption NOT VERIFIED. Existing privacy and release gates remain. |
+
 ## 3. Lifecycle, evidence and maintenance
 
 - Classification: master, canonical subsystem, separately owned operational system, supporting capability, domain implementation, candidate, retired, or out-of-scope. Activation: active (scope stated), conditional, proposed, retired, or NOT VERIFIED. Never infer activation from a folder name.

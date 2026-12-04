@@ -1,0 +1,130 @@
+{
+  "schemaVersion": 1,
+  "weights": {
+    "visitor": 25,
+    "commercial": 20,
+    "differentiation": 15,
+    "search": 15,
+    "repeat": 10,
+    "authority": 10,
+    "sustainability": 5
+  },
+  "tiers": [
+    "PROTECT",
+    "SEASON",
+    "CTR_RANK",
+    "DEPTH_RETURN",
+    "YIELD",
+    "EXPAND"
+  ],
+  "modes": [
+    "FIX",
+    "REVIEW",
+    "PROPOSE",
+    "IMPLEMENT",
+    "MEASURE",
+    "SKILL GOVERNANCE",
+    "RELEASE"
+  ],
+  "requiredFiles": [
+    "AGENTS.md",
+    "AGENT_CAPABILITY_POLICY.md",
+    "CLAUDE.md",
+    "GEMINI.md",
+    "docs/PORTFOLIO_CONSTITUTION.md",
+    "docs/OS_REGISTRY.md",
+    "docs/PRODUCT_ENGINEERING_OS.md",
+    ".agents/skills/change-intake/SKILL.md"
+  ],
+  "routes": {
+    "incident": {
+      "systems": [
+        "PE-001",
+        "OP-001"
+      ],
+      "lead": "incident-rollback"
+    },
+    "freshness": {
+      "systems": [
+        "PE-001",
+        "OP-001"
+      ],
+      "lead": "freshness-watch"
+    },
+    "growth": {
+      "systems": [
+        "PE-001",
+        "PE-002",
+        "CI-001",
+        "SE-001"
+      ],
+      "lead": "search-demand"
+    },
+    "newTool": {
+      "systems": [
+        "PE-001",
+        "PE-002",
+        "EX-001",
+        "SE-001"
+      ],
+      "lead": "experience-investment"
+    },
+    "redesign": {
+      "systems": [
+        "PE-001",
+        "EX-001",
+        "EX-002"
+      ],
+      "lead": "experience-investment"
+    },
+    "analytical": {
+      "systems": [
+        "PE-001",
+        "PY-001"
+      ],
+      "lead": "domain-specific intelligence skill"
+    },
+    "small": {
+      "systems": [
+        "PE-001"
+      ],
+      "lead": "task-specific narrow skill"
+    },
+    "governance": {
+      "systems": [
+        "PE-001"
+      ],
+      "lead": "change-intake"
+    },
+    "skill": {
+      "systems": [
+        "PE-001"
+      ],
+      "lead": "skill-eval"
+    }
+  },
+  "hardConstraints": [
+    "accuracy",
+    "sourceRights",
+    "privacy",
+    "security",
+    "accessibility",
+    "identitySearch",
+    "ads",
+    "cost",
+    "ownership",
+    "reliability"
+  ],
+  "baseGates": [
+    "intake",
+    "scope",
+    "identitySearch",
+    "privacy",
+    "cost",
+    "sourceRights",
+    "ads",
+    "fullCI",
+    "review",
+    "ownerApproval"
+  ]
+}
