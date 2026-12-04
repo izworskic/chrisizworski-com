@@ -5,28 +5,78 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="robots" content="noindex,follow">
   <title>Saginaw River Ship Watch, Bay City | Chris Izworski</title>
-  <meta name="description" content="Explore recent AIS vessel reports on the Saginaw River, Saginaw Bay and Great Lakes. Select a ship and find public viewing parks.">
+  <meta name="description" content="Which freighter is on the Saginaw River now, which Bay City drawbridges it still has to pass, and where to watch it from shore.">
   <link rel="canonical" href="https://chrisizworski.com/saginaw-river-ship-watch/">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Saginaw River Ship Watch, Bay City">
-  <meta property="og:description" content="Will that ship pass downtown or stop downriver? Start with the river, not the port name.">
+  <meta property="og:description" content="Is a freighter on the Saginaw River, and will it reach downtown Bay City? Live ship positions by river mile, the six drawbridges and where to watch.">
   <meta property="og:url" content="https://chrisizworski.com/saginaw-river-ship-watch/">
   <link rel="stylesheet" href="/assets/leaflet-1.9.4.css">
   <link rel="stylesheet" href="/assets/soo-vessel-icons.css">
-  <link rel="stylesheet" href="/assets/saginaw-ship-watch.css?v=20261203-duluth-symbol">
-  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Person","@id":"https://chrisizworski.com/#person","name":"Chris Izworski","url":"https://chrisizworski.com/"},{"@type":"WebSite","@id":"https://chrisizworski.com/#website","url":"https://chrisizworski.com/","publisher":{"@id":"https://chrisizworski.com/#person"}},{"@type":"WebApplication","@id":"https://chrisizworski.com/saginaw-river-ship-watch/#tool","name":"Saginaw River Ship Watch","url":"https://chrisizworski.com/saginaw-river-ship-watch/","isAccessibleForFree":true,"author":{"@id":"https://chrisizworski.com/#person"},"creator":{"@id":"https://chrisizworski.com/#person"},"isPartOf":{"@id":"https://chrisizworski.com/#website"},"publisher":{"@id":"https://chrisizworski.com/#person"},"dateModified":"2026-12-03"}]}</script>
+  <link rel="stylesheet" href="/assets/ship-watch-live-map.css?v=20261203-map-detail">
+  <link rel="stylesheet" href="/assets/saginaw-river-watch.css?v=20261204-bridge-notice">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Person","@id":"https://chrisizworski.com/#person","name":"Chris Izworski","url":"https://chrisizworski.com/"},{"@type":"WebSite","@id":"https://chrisizworski.com/#website","url":"https://chrisizworski.com/","publisher":{"@id":"https://chrisizworski.com/#person"}},{"@type":"WebApplication","@id":"https://chrisizworski.com/saginaw-river-ship-watch/#tool","name":"Saginaw River Ship Watch","url":"https://chrisizworski.com/saginaw-river-ship-watch/","isAccessibleForFree":true,"author":{"@id":"https://chrisizworski.com/#person"},"creator":{"@id":"https://chrisizworski.com/#person"},"isPartOf":{"@id":"https://chrisizworski.com/#website"},"publisher":{"@id":"https://chrisizworski.com/#person"},"dateModified":"2026-12-04"},{"@type":"BreadcrumbList","@id":"https://chrisizworski.com/saginaw-river-ship-watch/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://chrisizworski.com/"},{"@type":"ListItem","position":2,"name":"Freighters","item":"https://chrisizworski.com/freighters/"},{"@type":"ListItem","position":3,"name":"Saginaw River Ship Watch","item":"https://chrisizworski.com/saginaw-river-ship-watch/"}]},{"@type":"FAQPage","@id":"https://chrisizworski.com/saginaw-river-ship-watch/#faq","mainEntity":[{"@type":"Question","name":"Is there a freighter on the Saginaw River today?","acceptedAnswer":{"@type":"Answer","text":"The top of this page reads the latest AIS position reports and lists any vessel on the river with its river mile, direction and the drawbridges still ahead of it. AIS reports can be up to 30 minutes old and a missing report does not prove the river is empty."}},{"@type":"Question","name":"When do the Bay City drawbridges open for freighters?","acceptedAnswer":{"@type":"Answer","text":"Under 33 CFR 117.647 the six drawbridges open on signal for most of the year. From January 1 through March 31 they open only with at least 12 hours' advance notice. During weekday daytime hours from April 15 to November 1, except federal holidays, recreational openings at four road bridges follow a schedule. Commercial ships are not held to that recreational schedule. Check the current Coast Guard notices for exceptions."}},{"@type":"Question","name":"Where is the best place to watch freighters in Bay City?","acceptedAnswer":{"@type":"Answer","text":"Smith Park in Essexville, at about river mile 2.5, sees ships headed for the Bay City docks. Wenonah Park and Veterans Memorial Park downtown, near mile 5.5, only see ships continuing upriver past the downtown bridges."}},{"@type":"Question","name":"Why didn't the freighter come downtown?","acceptedAnswer":{"@type":"Answer","text":"Every dock on this page's lower-river map sits below Wenonah Park, between river miles 0.3 and 4.6. A ship unloading at one of them turns around without reaching downtown."}},{"@type":"Question","name":"When does the Saginaw River shipping season end?","acceptedAnswer":{"@type":"Answer","text":"The U.S. Coast Guard describes large commercial vessel traffic on the river as usually running from the beginning of April to the end of December."}},{"@type":"Question","name":"What do ships carry on the Saginaw River?","acceptedAnswer":{"@type":"Answer","text":"Bulk cargo. The U.S. Army Corps of Engineers deepening study lists limestone, coal, petroleum products, gypsum, salt, cement, grain, potash and fertilizer."}}]}]}</script>
   <script src="/assets/seaway-vessel-icons.js" defer></script>
   <script src="/assets/leaflet-1.9.4.js" defer></script>
   <script defer src="/assets/ais-movement.js?v=20261124"></script>
-<script defer src="/assets/ship-watch-live-map.js?v=20261203-policy-guard"></script>
-<link rel="stylesheet" href="/assets/ship-watch-live-map.css?v=20261203-map-detail">
-<noscript><style>.live-watch[data-ship-watch],[data-live-park]{display:none!important}</style></noscript>
+  <script defer src="/assets/saginaw-ship-evidence.js?v=20261204"></script>
+  <script defer src="/assets/saginaw-river-line.js?v=20261204-bridge-notice"></script>
+  <script defer src="/assets/saginaw-river-watch.js?v=20261204-bridge-notice"></script>
+  <script defer src="/assets/ship-watch-live-map.js?v=20261204-river-line"></script>
+<noscript><style>.live-watch[data-ship-watch],[data-live-park],[data-js-only]{display:none!important}</style></noscript>
 </head>
-<body>
-<a class="skip" href="#main">Skip to the river desk</a>
-<header class="top"><nav aria-label="Freighter tools"><a href="/freighters/"><strong>Freighter Central</strong></a><a href="/great-lakes-freighter-tracking/#saginaw">Great Lakes tracker ↗</a></nav></header>
-<main id="main">
-  <div class="title-row"><div><p class="kicker">Saginaw River <span aria-hidden="true">/</span> Bay City, Michigan</p><h1>Saginaw River Ship Watch</h1></div><a class="outline report" href="https://ais.boatnerd.com/passage/port/saginaw-river">Current passage reports ↗</a></div>
+<body data-analytics-page="saginaw-river-ship-watch">
+<a class="skip" href="#main">Skip to the river</a>
+<div class="header"><p class="site-title"><a href="/">Chris Izworski</a></p></div>
+<nav class="nav" aria-label="Site"><a href="/">Home</a><a href="/about/">About</a><a href="/tools/">Tools</a><a href="/guides/">Guides</a><a href="/great-lakes/">Great Lakes</a><a href="/freighters/">Freighters</a><a href="/blog/">Blog</a></nav>
+<div class="live-strip" id="river-strip"><span class="live-label">Saginaw River freighter season</span><span class="live-status" id="river-strip-status">usually April to December</span></div>
+<main id="main" class="body">
+<div class="breadcrumb"><a href="/">Home</a> &rsaquo; <a href="/freighters/">Freighters</a> &rsaquo; Saginaw River</div>
+<h1 class="page-title">Saginaw River Ship Watch</h1>
+<p class="sub">Bay City and Essexville. Which ship is on the river right now, which drawbridges are ahead on its reported course, and whether its latest position is below or past downtown.</p>
+
+<section class="river-now" id="river-now" aria-labelledby="river-now-title" aria-live="polite" data-no-ads>
+  <p class="river-kicker">On the Saginaw River now</p>
+  <h2 id="river-now-title">Ships on the Saginaw River</h2>
+  <div id="river-now-body"><p>This reads the latest vessel position reports from the bay mouth to the Lafayette Street Bridge and places each ship on the river line below. <noscript>Live reports need JavaScript. Use the <a href="https://ais.boatnerd.com/passage/port/saginaw-river">current Saginaw River passage reports</a> instead.</noscript></p></div>
+  <p class="river-actions"><a class="outline report" href="https://ais.boatnerd.com/passage/port/saginaw-river">Current passage reports ↗</a> <a href="#live-map">Live map</a> <a href="#watch">Where to watch</a></p>
+</section>
+
+<section class="river-line-wrap" id="river-line-section" aria-labelledby="river-line-title">
+  <h2 class="sh" id="river-line-title">The river from the bay to downtown</h2>
+  <p class="lede">Read it top to bottom the way a ship travels upriver. River miles are the U.S. Coast Guard's, counted from the mouth. Spacing is by order, not to scale. <span data-js-only>Ships appear in place as reports arrive.</span></p>
+  <div class="river-legend" aria-hidden="true"><span class="lg bridge">Drawbridge</span><span class="lg dock">Dock</span><span class="lg park">Public park</span><span class="lg ship" data-js-only>Ship (reported)</span></div>
+  <ol class="river-line" id="river-line">
+    <li class="stop end" data-mile="0"><span class="mi">0</span><span class="mark" aria-hidden="true"></span><div><strong>Saginaw Bay</strong><span>The river mouth. The federal channel runs about 14 miles out into the bay to deep water.</span></div></li>
+    <li class="stop dock" data-mile="0.33"><span class="mi">0.3</span><span class="mark" aria-hidden="true"></span><div><strong>Essexville outer wharf</strong><span>Dock</span></div></li>
+    <li class="stop dock" data-mile="2.12"><span class="mi">2.1</span><span class="mark" aria-hidden="true"></span><div><strong>Bay Aggregates</strong><span>Dock</span></div></li>
+    <li class="stop dock" data-mile="2.2"><span class="mi">2.2</span><span class="mark" aria-hidden="true"></span><div><strong>Essexville cement dock</strong><span>Dock</span></div></li>
+    <li class="stop park" data-mile="2.51"><span class="mi">2.5</span><span class="mark" aria-hidden="true"></span><div><strong>Smith Park, Essexville</strong><span>Public launch and river camera. Sees ships bound for any dock above here.</span></div></li>
+    <li class="stop dock" data-mile="2.64"><span class="mi">2.6</span><span class="mark" aria-hidden="true"></span><div><strong>Port Fisher Terminal</strong><span>Dock</span></div></li>
+    <li class="stop dock" data-mile="2.74"><span class="mi">2.7</span><span class="mark" aria-hidden="true"></span><div><strong>Sand and Stone Dock</strong><span>Dock</span></div></li>
+    <li class="stop bridge" data-mile="3.1" data-bridge="lake-state"><span class="mi">3.1</span><span class="mark" aria-hidden="true"></span><div><strong>Lake State Railway Bridge</strong><span>Swing span · 7 ft when closed</span></div></li>
+    <li class="stop dock" data-mile="3.45"><span class="mi">3.5</span><span class="mark" aria-hidden="true"></span><div><strong>Bay City terminal wharf</strong><span>Dock</span></div></li>
+    <li class="stop bridge" data-mile="3.88" data-bridge="independence"><span class="mi">3.9</span><span class="mark" aria-hidden="true"></span><div><strong>Independence Bridge</strong><span>Bascule · 22 ft when closed</span></div></li>
+    <li class="stop dock" data-mile="4.11"><span class="mi">4.1</span><span class="mark" aria-hidden="true"></span><div><strong>Bay City Stone Dock</strong><span>Dock</span></div></li>
+    <li class="stop dock" data-mile="4.61"><span class="mi">4.6</span><span class="mark" aria-hidden="true"></span><div><strong>Fletcher Marine Terminal</strong><span>Dock · the last dock on this map below downtown</span></div></li>
+    <li class="stop bridge" data-mile="4.94" data-bridge="cmr"><span class="mi">4.9</span><span class="mark" aria-hidden="true"></span><div><strong>Central Michigan Railroad Bridge</strong><span>Swing span · 8 ft when closed</span></div></li>
+    <li class="stop bridge" data-mile="4.99" data-bridge="liberty"><span class="mi">5.0</span><span class="mark" aria-hidden="true"></span><div><strong>Liberty Street Bridge</strong><span>Bascule · 25 ft when closed</span></div></li>
+    <li class="stop park downtown" data-mile="5.49"><span class="mi">5.5</span><span class="mark" aria-hidden="true"></span><div><strong>Wenonah Park, downtown</strong><span>East bank. Only ships going on upriver pass here.</span></div></li>
+    <li class="stop bridge downtown" data-mile="5.6" data-bridge="veterans"><span class="mi">5.6</span><span class="mark" aria-hidden="true"></span><div><strong>Veterans Memorial Bridge</strong><span>Bascule · 15 ft when closed · M-25</span></div></li>
+    <li class="stop park downtown" data-mile="5.7"><span class="mi">5.7</span><span class="mark" aria-hidden="true"></span><div><strong>Veterans Memorial Park</strong><span>West bank, opposite Wenonah Park.</span></div></li>
+    <li class="stop bridge" data-mile="6.78" data-bridge="lafayette"><span class="mi">6.8</span><span class="mark" aria-hidden="true"></span><div><strong>Lafayette Street Bridge</strong><span>Bascule · 20 ft when closed · the last drawbridge in Bay City</span></div></li>
+    <li class="stop end" data-mile="22"><span class="mi">&rarr;</span><span class="mark" aria-hidden="true"></span><div><strong>Upriver toward Saginaw</strong><span>The river runs 22 miles in all. Docks above Bay City are outside this map.</span></div></li>
+  </ol>
+</section>
+
+<section class="bridge-today" id="bridges-today" aria-labelledby="bridges-today-title">
+  <h2 class="sh" id="bridges-today-title">Bay City bridge rules and notices</h2>
+  <div class="rule-card"><p class="rule-date" id="bridge-rule-date">Rules from 33 CFR 117.647</p><p class="rule-head" id="bridge-rule-head">Usual opening rules, subject to Coast Guard notices</p><p id="bridge-rule-detail">From January 1 through March 31 they open only with at least 12 hours&rsquo; notice. On weekdays from April 15 to November 1, recreational boats wait for scheduled openings; commercial ships do not.</p></div>
+  <div class="rule-card" aria-label="Temporary Lafayette Street Bridge rules"><p id="lafayette-notice-status">Lafayette Street Bridge construction notice</p><p>The Coast Guard lists 3-hour advance notice for openings December 1–31, 2026, and no openings for masted navigation January 1–March 27, 2027. Notice checked December 4, 2026. <a href="https://navcen.uscg.gov/broadcast-notice-to-mariners-message?guid=70446223">Read the Coast Guard notice and verify current restrictions ↗</a></p></div>
+  <p>There is no live bridge-status feed here. The river line shows the bridges ahead on a ship’s reported course, not when or whether a bridge will open.</p>
+</section>
+
+<h2 class="sh" id="live-map">Live map</h2>
 <noscript><p id="live-no-js" class="live-source-link">The interactive ship map needs JavaScript. <a href="https://ais.boatnerd.com/passage/port/saginaw-river">Current Saginaw River passage reports ↗</a>.</p></noscript>
 <section class="live-watch" data-ship-watch="saginaw" aria-label="Recent AIS ship map">
   <div class="live-toolbar"><div><strong id="live-status" role="status">Checking current AIS reports…</strong><p id="live-checked"></p></div><button id="live-refresh" type="button">Refresh vessels</button></div>
@@ -36,19 +86,101 @@
     <aside class="live-side" aria-label="Vessel details and visible reports"><div id="live-inspector" hidden></div><h2 id="live-list-title">Ships in this map view</h2><p id="live-list-note">Waiting for current AIS reports.</p><ul id="live-vessels"></ul></aside>
   </div>
 </section>
-<section class="live-shore" aria-labelledby="shore-parks"><h2 id="shore-parks">Where to watch from shore</h2><div class="live-park-list">
-<article><h3>Wenonah Park</h3><p>Downtown east bank. A ship stopping downriver may not pass here.</p><button data-live-park="wenonah" type="button">Show on map</button> <a href="https://www.google.com/maps/search/?api=1&amp;query=Wenonah%20Park%2C%20Bay%20City%2C%20Michigan">Find park ↗</a> · <a href="https://www.baycitymi.gov/Facilities/Facility/Details/Wenonah-Park-28">Access ↗</a></article>
-<article><h3>Veterans Memorial Park</h3><p>Downtown west bank, opposite the channel.</p><button data-live-park="veterans" type="button">Show on map</button> <a href="https://www.google.com/maps/search/?api=1&amp;query=Veterans%20Memorial%20Park%2C%20Bay%20City%2C%20Michigan">Find park ↗</a> · <a href="https://www.baycitymi.gov/facilities/facility/details/veteransmemorialpark-23">Access ↗</a></article>
-<article><h3>Smith Park</h3><p>Lower river at Essexville, near the public launch.</p><button data-live-park="smith" type="button">Show on map</button> <a href="https://www.google.com/maps/search/?api=1&amp;query=Smith%20Park%20Boat%20Launch%2C%20Essexville%2C%20Michigan">Find park ↗</a> · <a href="https://www.michiganwatertrails.org/location.asp?aid=1554&amp;ait=av">Access ↗</a></article></div></section>
-  <section class="camera" aria-labelledby="camera-title">
-    <div><p class="kicker">Essexville · downstream from Bay City</p><h2 id="camera-title">Smith Park river camera</h2><p>This City of Essexville camera shows the lower river. It does <strong>not</strong> show Wenonah Park or a downtown crossing. The stream may be offline.</p></div>
-    <div class="camera-buttons"><button type="button" id="saginaw-camera-toggle" aria-controls="saginaw-camera-player" aria-expanded="false" hidden>Load camera here</button><a href="https://www.youtube.com/watch?v=zWohYnhiBpg">Open camera on YouTube ↗</a></div>
-    <div class="camera-player" id="saginaw-camera-player" hidden></div>
-  </section>
-  <details class="references"><summary>Where the map and ship reports come from</summary>
+
+<section class="live-shore" id="watch" aria-labelledby="shore-parks"><h2 class="sh" id="shore-parks">Where to watch from shore</h2>
+<p>Pick the park by where the ship is going, not by where it is now. Every dock on the map above sits between river miles 0.3 and 4.6, below downtown. A ship unloading at one of them turns around without reaching Wenonah Park.</p>
+<div class="live-park-list">
+<article><h3>Wenonah Park</h3><p class="park-mile">River mile 5.5 · downtown east bank</p><p>Downtown east bank. A ship stopping downriver may not pass here. When one does come through, Veterans Memorial Bridge lifts right beside you.</p><button data-live-park="wenonah" type="button">Show on map</button> <a href="https://www.google.com/maps/search/?api=1&amp;query=Wenonah%20Park%2C%20Bay%20City%2C%20Michigan">Find park ↗</a> · <a href="https://www.baycitymi.gov/Facilities/Facility/Details/Wenonah-Park-28">Access ↗</a></article>
+<article><h3>Veterans Memorial Park</h3><p class="park-mile">River mile 5.7 · downtown west bank</p><p>Downtown west bank, opposite the channel. Same ships as Wenonah Park, seen from the other side.</p><button data-live-park="veterans" type="button">Show on map</button> <a href="https://www.google.com/maps/search/?api=1&amp;query=Veterans%20Memorial%20Park%2C%20Bay%20City%2C%20Michigan">Find park ↗</a> · <a href="https://www.baycitymi.gov/facilities/facility/details/veteransmemorialpark-23">Access ↗</a></article>
+<article><h3>Smith Park</h3><p class="park-mile">River mile 2.5 · Essexville</p><p>Lower river at Essexville, near the public launch. Ships bound for Port Fisher and every dock upriver of it pass here; the two Essexville docks at mile 2.1 to 2.2 are just below it.</p><button data-live-park="smith" type="button">Show on map</button> <a href="https://www.google.com/maps/search/?api=1&amp;query=Smith%20Park%20Boat%20Launch%2C%20Essexville%2C%20Michigan">Find park ↗</a> · <a href="https://www.michiganwatertrails.org/location.asp?aid=1554&amp;ait=av">Access ↗</a></article></div></section>
+
+<section class="camera" aria-labelledby="camera-title">
+  <div><p class="river-kicker">Essexville · downstream from Bay City</p><h2 id="camera-title">Smith Park river camera</h2><p>This City of Essexville camera shows the lower river. It does <strong>not</strong> show Wenonah Park or a downtown crossing. The stream may be offline.</p></div>
+  <div class="camera-buttons"><button type="button" id="saginaw-camera-toggle" aria-controls="saginaw-camera-player" aria-expanded="false" hidden>Load camera here</button><a href="https://www.youtube.com/watch?v=zWohYnhiBpg">Open camera on YouTube ↗</a></div>
+  <div class="camera-player" id="saginaw-camera-player" hidden></div>
+</section>
+
+<section aria-labelledby="bridges-title">
+  <h2 class="sh" id="bridges-title">The six drawbridges</h2>
+  <p>Sixteen bridges cross the Saginaw River in the Bay City area. Six of them in Bay City move for ships: four highway bascule bridges and two railroad swing spans. A vessel that cannot clear a closed span needs an opening. These are charted reference clearances, not current water-level or construction clearances.</p>
+  <div class="table-scroll"><table class="data">
+    <caption>Saginaw River drawbridges in Bay City, from the mouth upriver</caption>
+    <thead><tr><th scope="col">River mile</th><th scope="col">Bridge</th><th scope="col">Type</th><th scope="col">Clearance closed</th><th scope="col">Recreational schedule (weekdays, Apr 15&ndash;Nov 1)</th></tr></thead>
+    <tbody>
+      <tr><td>3.10</td><th scope="row">Lake State Railway Bridge</th><td>Swing span</td><td>7 ft</td><td>On signal</td></tr>
+      <tr><td>3.88</td><th scope="row">Independence Bridge</th><td>Bascule</td><td>22 ft</td><td>Within 3 min of :00 and :30</td></tr>
+      <tr><td>4.94</td><th scope="row">Central Michigan Railroad Bridge</th><td>Swing span</td><td>8 ft</td><td>On signal</td></tr>
+      <tr><td>4.99</td><th scope="row">Liberty Street Bridge</th><td>Bascule</td><td>25 ft</td><td>Within 3 min of :15 and :45</td></tr>
+      <tr><td>5.60</td><th scope="row">Veterans Memorial Bridge</th><td>Bascule</td><td>15 ft</td><td>Within 3 min of :00 and :30</td></tr>
+      <tr><td>6.78</td><th scope="row">Lafayette Street Bridge</th><td>Bascule</td><td>20 ft</td><td>Within 3 min of :15 and :45</td></tr>
+    </tbody>
+  </table></div>
+  <p class="note">River miles and opening rules: <a href="https://www.law.cornell.edu/cfr/text/33/117.647">33 CFR 117.647</a>. Types and charted closed clearances: <a href="https://nauticalcharts.noaa.gov/publications/coast-pilot/files/cp6/CPB6_C10_WEB.pdf#page=13">NOAA U.S. Coast Pilot 6, chapter 10</a>. NOAA calls the bridge at mile 4.94 the Huron and Eastern Railroad bridge; the federal rule lists Central Michigan Railroad. The bridge count: U.S. Coast Guard, <a href="https://public-inspection.federalregister.gov/2023-27385.pdf">docket USCG-2023-0912</a>. Temporary deviations for construction can change these rules; the Coast Guard publishes them in the Federal Register and Local Notice to Mariners.</p>
+</section>
+
+<section aria-labelledby="cargo-title">
+  <h2 class="sh" id="cargo-title">What the ships carry, and where they stop</h2>
+  <p>The Saginaw River forms where the Tittabawassee and Shiawassee rivers meet and flows 22 miles north into Saginaw Bay. A federally maintained channel runs from deep water about 14 miles out in the bay, through the mouth and up the river. The cargo is bulk: the U.S. Army Corps of Engineers' deepening study lists limestone, coal, petroleum products, gypsum, salt, cement, grain, potash and fertilizer. It describes the shipping channel as 22 to 27 feet deep.</p>
+  <p>The lower-river docks on this page come from the Corps' navigation facilities register. A ship stopped near one is a reported position, not a confirmed berth or delivery.</p>
+  <div class="table-scroll"><table class="data">
+    <caption>Lower Saginaw River docks on this map</caption>
+    <thead><tr><th scope="col">River mile</th><th scope="col">Dock</th><th scope="col">Passes Smith Park?</th><th scope="col">Reaches downtown?</th></tr></thead>
+    <tbody>
+      <tr><td>0.3</td><th scope="row">Essexville outer wharf</th><td>No</td><td>No</td></tr>
+      <tr><td>2.1</td><th scope="row">Bay Aggregates</th><td>No</td><td>No</td></tr>
+      <tr><td>2.2</td><th scope="row">Essexville cement dock</th><td>No</td><td>No</td></tr>
+      <tr><td>2.6</td><th scope="row">Port Fisher Terminal</th><td>Yes</td><td>No</td></tr>
+      <tr><td>2.7</td><th scope="row">Sand and Stone Dock</th><td>Yes</td><td>No</td></tr>
+      <tr><td>3.5</td><th scope="row">Bay City terminal wharf</th><td>Yes</td><td>No</td></tr>
+      <tr><td>4.1</td><th scope="row">Bay City Stone Dock</th><td>Yes</td><td>No</td></tr>
+      <tr><td>4.6</td><th scope="row">Fletcher Marine Terminal</th><td>Yes</td><td>No</td></tr>
+    </tbody>
+  </table></div>
+  <p class="note">Sources: <a href="https://www.dvidshub.net/news/372453/multiple-river-dredging-contracts-awarded">USACE Detroit District, 2020</a> (river length and course); <a href="https://www.dvidshub.net/publication/issues/69053">USACE Lower Saginaw River review plan</a> (channel extent); <a href="https://www.waterwaysjournal.net/?p=13987">Waterways Journal on the Corps deepening study</a> (cargo and depth); <a href="https://services7.arcgis.com/n1YM8pTrFmm7L4hs/ArcGIS/rest/services/Docks/FeatureServer/0">USACE navigation facilities</a> (docks). River miles for docks are computed by projecting each dock onto the surveyed channel.</p>
+</section>
+
+<section aria-labelledby="season-title">
+  <h2 class="sh" id="season-title">Shipping season</h2>
+  <div class="season-grid">
+    <div><p class="big">Apr&ndash;Dec</p><p>Large commercial ships, usually</p></div>
+    <div><p class="big">Apr 15&ndash;Nov 1</p><p>Recreational boating season on the river</p></div>
+    <div><p class="big">Jan 1&ndash;Mar 31</p><p>Drawbridges need 12 hours&rsquo; notice</p></div>
+  </div>
+  <p>The U.S. Coast Guard describes large commercial vessel traffic on the Saginaw River as usually running from the beginning of April to the end of December, with recreational and small commercial traffic from April 15 to November 1, busier on weekends. In winter the bridges move to advance-notice openings; a ship moving then is rare enough that the notice rule rarely matters.</p>
+  <p class="note">Source: U.S. Coast Guard, <a href="https://s3.amazonaws.com/public-inspection.federalregister.gov/2011-31456.pdf">76 FR 76637</a>. For ships that winter in port, see the <a href="/great-lakes-freighter-winter-layup/">winter layup atlas</a>.</p>
+</section>
+
+<section class="faq" aria-labelledby="faq-title">
+  <h2 class="sh" id="faq-title">Common questions</h2>
+  <h3>Is there a freighter on the Saginaw River today?</h3>
+  <p>The top of this page reads the latest AIS position reports and lists any vessel on the river with its river mile, direction and the drawbridges still ahead of it. AIS reports can be up to 30 minutes old, and a missing report does not prove the river is empty. For a named passage list, check the <a href="https://ais.boatnerd.com/passage/port/saginaw-river">BoatNerd Saginaw River reports</a>.</p>
+  <h3>When do the Bay City drawbridges open for freighters?</h3>
+  <p>The six Bay City drawbridges normally open on signal, subject to Coast Guard notices. From January 1 through March 31 the standard rule calls for 12 hours&rsquo; advance notice. During weekday daytime hours from April 15 to November 1, except federal holidays, recreational openings at four road bridges follow a schedule. Commercial ships are not held to that recreational schedule. Check the current Coast Guard notices for exceptions.</p>
+  <h3>Where is the best place to watch freighters in Bay City?</h3>
+  <p>Smith Park in Essexville, at about river mile 2.5, sees ships headed for the Bay City docks. Wenonah Park and Veterans Memorial Park downtown, near mile 5.5, only see ships continuing upriver past the downtown bridges.</p>
+  <h3>Why didn&rsquo;t the freighter come downtown?</h3>
+  <p>Every dock on this page&rsquo;s lower-river map sits below Wenonah Park, between river miles 0.3 and 4.6. A ship unloading at one of them turns around without reaching downtown.</p>
+  <h3>When does the Saginaw River shipping season end?</h3>
+  <p>The U.S. Coast Guard describes large commercial vessel traffic on the river as usually running from the beginning of April to the end of December.</p>
+  <h3>What do ships carry on the Saginaw River?</h3>
+  <p>Bulk cargo. The U.S. Army Corps of Engineers deepening study lists limestone, coal, petroleum products, gypsum, salt, cement, grain, potash and fertilizer.</p>
+</section>
+
+<details class="references"><summary>Where the map and ship reports come from</summary>
     <p>Recent reports: <a href="https://openwaters.io/ais/">Open Waters AIS</a>, when authorized. Individual provider attribution accompanies the map. Riverbanks: <a href="https://hydro.nationalmap.gov/arcgis/rest/services/nhd/MapServer/9">USGS hydrography</a>. Channel: <a href="https://www.lrd.usace.army.mil/Missions/Projects/Article/3646249/saginaw-river-michigan/">U.S. Army Corps of Engineers</a>. Ship symbols represent AIS type and approximate length band, not literal hull size or heading. AIS reports have timestamps; a missing report does not mean the river is empty. No downtown arrival prediction is verified.</p>
+    <p>River miles: a ship's position is projected onto the surveyed USACE channel line. That line starts about 0.45 km upriver of the Coast Guard's mile 0. Published coordinates for the Independence, Liberty and Veterans Memorial bridges land within 40 m of their regulation miles this way. Direction compares the reported course with the channel at that point; a ship reporting 0.5 knots or less is shown as stopped. No arrival time is estimated.</p>
     <ul><li><a href="https://www.baycitymi.gov/Facilities/Facility/Details/Wenonah-Park-28">Wenonah Park, Bay City</a> · <a href="https://www.google.com/maps/search/?api=1&amp;query=Wenonah%20Park%2C%20Bay%20City%2C%20Michigan">Find Wenonah Park on Google Maps ↗</a></li><li><a href="https://www.baycitymi.gov/facilities/facility/details/veteransmemorialpark-23">Veterans Memorial Park, Bay City</a> · <a href="https://www.google.com/maps/search/?api=1&amp;query=Veterans%20Memorial%20Park%2C%20Bay%20City%2C%20Michigan">Find Veterans Memorial Park on Google Maps ↗</a></li><li><a href="https://www.michiganwatertrails.org/location.asp?aid=1554&amp;ait=av">Smith Park public launch</a> · <a href="https://www.google.com/maps/search/?api=1&amp;query=Smith%20Park%20Boat%20Launch%2C%20Essexville%2C%20Michigan">Find Smith Park on Google Maps ↗</a></li></ul>
   </details>
+
+<section class="related" aria-labelledby="related-title">
+  <h2 class="sh" id="related-title">Follow the ship beyond Bay City</h2>
+  <ul class="related-list">
+    <li><a href="/soo-locks/">Soo Locks Schedule Today</a><span>Which ship is heading for the locks, and when to be on the platform.</span></li>
+    <li><a href="/great-lakes-freighter-tracking/">Great Lakes Ship Tracker</a><span>Every reporting freighter across the five lakes.</span></li>
+    <li><a href="/great-lakes-ship-watching-spots/">Great Lakes ship-watching spots</a><span>The best shore viewpoints around the lakes.</span></li>
+    <li><a href="/freighters/">Freighter Central</a><span>All of the site's ship tools in one place.</span></li>
+  </ul>
+</section>
 </main>
-<footer>Built by <a href="/chris-izworski/" rel="author">Chris Izworski</a> · <a href="/freighters/">Freighter Central</a></footer>
+<div class="footer">Bay City, Michigan &middot; Built by <a href="/chris-izworski/" rel="author">Chris Izworski</a> &middot; Updated December 2026 &middot; <a href="/freighters/">Freighter Central</a></div>
 </body></html>
