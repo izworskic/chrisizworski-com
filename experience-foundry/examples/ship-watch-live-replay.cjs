@@ -21,7 +21,7 @@ const server=http.createServer((req,res)=>{const u=new URL(req.url,'http://local
  const browser=await chromium.launch({...(process.env.CHROME_PATH?{executablePath:process.env.CHROME_PATH}:{channel:'chrome'}),headless:true,args:['--no-sandbox','--disable-dev-shm-usage']});
  try{
  const context=await browser.newContext({viewport:{width:390,height:900},reducedMotion:'reduce'});await context.route('**/*',r=>new URL(r.request().url()).origin===base?r.continue():r.abort());
- const page=await context.newPage();page.setDefaultTimeout(3500);const errors=[];page.on('pageerror',e=>errors.push(e.message));await page.clock.setFixedTime(new Date(now));await page.goto(base+route+(mack?'#mackinac':''));await page.waitForLoadState('networkidle');
+ const page=await context.newPage();page.setDefaultTimeout(3500);const errors=[];page.on('pageerror',e=>errors.push(e.message));await page.clock.install({time:new Date(now)});await page.goto(base+route+(mack?'#mackinac':''));await page.waitForLoadState('networkidle');
  const marker=n=>page.locator(mack?'.tracker-ship-marker[title="'+n+'"]':'.live-vessel-marker[title="'+n+'"]');
  const detail=page.locator(mack?'#ship-inspector':'#live-inspector');
  const before={requests:calls,localMarkers:await marker('TEST LOCAL').count(),expired:await marker('TEST EXPIRED').count(),distant:await marker('TEST DISTANT').count()};
@@ -32,8 +32,8 @@ const server=http.createServer((req,res)=>{const u=new URL(req.url,'http://local
  const host=page.locator(mack?'#freighterMap':site==='saginaw'?'#live-ship-map, #river-map':'#live-ship-map, #carto-map');
  const zoom=host.locator('.leaflet-control-zoom-out').first();let zooms=0;
  const inMap=async n=>{const q=marker(n);if(!(await q.count())||!(await q.isVisible())||!(await host.isVisible()))return false;const [a,b]=await Promise.all([q.boundingBox(),host.boundingBox()]);return !!a&&!!b&&a.x+a.width/2>b.x+8&&a.x+a.width/2<b.x+b.width-8&&a.y+a.height/2>b.y+8&&a.y+a.height/2<b.y+b.height-8;};
- const closePopup=page.locator('.leaflet-popup-close-button').first();if(await closePopup.count()&&await closePopup.isVisible())await closePopup.click();
- if(await zoom.count()&&await zoom.isVisible()){for(let i=0;i<7;i++){if(await zoom.getAttribute('aria-disabled')==='true')break;await zoom.click();zooms++;await page.waitForTimeout(350);if(await inMap('TEST DISTANT'))break;}}
+ const closePopup=page.locator('.leaflet-popup-close-button').first();if(localSelected&&await closePopup.count()&&await closePopup.isVisible()){await page.clock.runFor(500);await closePopup.click();}
+ if(await zoom.count()&&await zoom.isVisible()){for(let i=0;i<7;i++){if(await zoom.getAttribute('aria-disabled')==='true')break;await zoom.click();zooms++;await page.clock.runFor(500);if(await inMap('TEST DISTANT'))break;}}
  let distantSelected=false,reportedDestination=false;
  if(await inMap('TEST DISTANT')){await marker('TEST DISTANT').click();const content=await detail.innerText();distantSelected=content.includes('TEST DISTANT');reportedDestination=content.includes('TEST REPORTED DESTINATION');}
  add('distant-current-report',distantSelected&&reportedDestination,{zooms,requests:calls,distantSelected,reportedDestination,route:page.url().includes(route)});

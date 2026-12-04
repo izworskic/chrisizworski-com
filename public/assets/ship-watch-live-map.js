@@ -53,7 +53,7 @@ function popup(v){const box=node('div');box.append(node('strong',name(v)),node('
 function syncMarkers(){
  if(!map)return;
  const current=new Map(fresh().filter(matches).map(v=>[String(v.mmsi),v]));
- for(const [id,m] of markers)if(!current.has(id)){m.marker.remove();markers.delete(id);}
+ for(const [id,m] of markers)if(!current.has(id)){layer.removeLayer(m.marker);markers.delete(id);}
  for(const [id,v] of current){
   const g=icon(v);let entry=markers.get(id);
   if(!entry){const marker=L.marker([v.lat,v.lon],{icon:g.icon,title:name(v),alt:name(v),keyboard:true,zIndexOffset:id===selected?500:0}).addTo(layer);
@@ -64,18 +64,22 @@ function syncMarkers(){
 }
 function renderDetail(){
  const v=fresh().find(x=>String(x.mmsi)===selected);
- detail.replaceChildren();detail.hidden=!v;if(!v){selected=null;return;}
+ const hadFocus=detail.contains(document.activeElement);
+ detail.replaceChildren();detail.hidden=!v;if(!v){selected=null;if(hadFocus)search.focus({preventScroll:true});return;}
  const top=node('div');top.className='live-inspector-head';const close=node('button','Close');close.type='button';close.addEventListener('click',()=>{selected=null;map?.closePopup();renderDetail();syncMarkers();renderList();});top.append(node('h2',name(v)),close);
  const facts=node('dl');for(const [k,val] of [['Reported position',v.lat.toFixed(4)+', '+v.lon.toFixed(4)],['Speed',speed(v)],['Course',numeric(v.course,0,359.9)?Math.round(v.course)+'°':'Not reported'],['Destination',v.destination||'Not reported'],['Type',icons?.icon(v).label||'Not reported'],['Length',numeric(v.lengthMeters,1,500)?Math.round(v.lengthMeters*3.28084)+' ft':'Not reported'],['AIS report',stamp(v.seen)],['Source',v.source||'Unknown'],['MMSI',String(v.mmsi)]]){facts.append(node('dt',k),node('dd',val));}
  detail.append(top,facts,node('p','Reported destination and movement do not guarantee a port call or passage time.'));
+ if(hadFocus)close.focus({preventScroll:true});
 }
 function select(id,focus){selected=id;renderDetail();syncMarkers();renderList();const entry=markers.get(id);if(entry&&focus){map.panTo([entry.v.lat,entry.v.lon],{animate:false});entry.marker.openPopup();}else if(entry)entry.marker.openPopup();}
 function renderList(){
  if(!list)return;const querying=Boolean(search.value.trim());const visible=fresh().filter(matches).filter(v=>querying||!map||map.getBounds().contains([v.lat,v.lon]));
  text('live-list-title',querying?'Matching Great Lakes ships':'Ships in this map view');
+ const focused=list.contains(document.activeElement)?document.activeElement.dataset.mmsi:null;
  list.replaceChildren();
  text('live-list-note',blocked?'Current reports cannot be displayed here. Open the existing Great Lakes tracker above.':failed&&!data?'Current reports unavailable.':!data?'Waiting for current AIS reports.':visible.length+' recent '+(visible.length===1?'report':'reports')+(querying?' matching search':' in view')+(!visible.length?'; this does not establish an empty waterway.':'.'));
- for(const v of visible){const b=node('button',name(v));b.type='button';b.setAttribute('aria-pressed',String(String(v.mmsi)===selected));b.addEventListener('click',()=>select(String(v.mmsi),true));const li=node('li');li.append(b,node('small',speed(v)+' · '+(v.destination||'Destination not reported')));list.append(li);}
+ for(const v of visible){const b=node('button',name(v));b.type='button';b.dataset.mmsi=String(v.mmsi);b.setAttribute('aria-pressed',String(String(v.mmsi)===selected));b.addEventListener('click',()=>select(String(v.mmsi),true));const li=node('li');li.append(b,node('small',speed(v)+' · '+(v.destination||'Destination not reported')));list.append(li);}
+ if(focused){const replacement=[...list.querySelectorAll('button')].find(b=>b.dataset.mmsi===focused);(replacement||search).focus({preventScroll:true});}
 }
 function update(){
  const count=fresh().length;

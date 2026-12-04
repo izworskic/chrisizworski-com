@@ -176,7 +176,7 @@ const server=http.createServer((req,res)=>{
   assert.match(await broadPage.locator('#freighterMap .leaflet-popup-content').innerText(),/TEST DISTANT VESSEL/);
   await broad.close();
   // The genuine observed passage timestamps put the window before dawn.
-  seedFix=nightPrior;
+  allowedSources=['aishub'];seedFix=nightPrior;
   let nightFix=nightPrior;
   const night=await browser.newContext({viewport:{width:390,height:900}});
   await night.route('**/*',r=>{
