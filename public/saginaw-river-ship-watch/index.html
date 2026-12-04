@@ -14,14 +14,14 @@
   <link rel="stylesheet" href="/assets/leaflet-1.9.4.css">
   <link rel="stylesheet" href="/assets/soo-vessel-icons.css">
   <link rel="stylesheet" href="/assets/ship-watch-live-map.css?v=20261203-map-detail">
-  <link rel="stylesheet" href="/assets/saginaw-river-watch.css?v=20261204-bridge-notice">
+  <link rel="stylesheet" href="/assets/saginaw-river-watch.css?v=20261204-river-horizontal">
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Person","@id":"https://chrisizworski.com/#person","name":"Chris Izworski","url":"https://chrisizworski.com/"},{"@type":"WebSite","@id":"https://chrisizworski.com/#website","url":"https://chrisizworski.com/","publisher":{"@id":"https://chrisizworski.com/#person"}},{"@type":"WebApplication","@id":"https://chrisizworski.com/saginaw-river-ship-watch/#tool","name":"Saginaw River Ship Watch","url":"https://chrisizworski.com/saginaw-river-ship-watch/","isAccessibleForFree":true,"author":{"@id":"https://chrisizworski.com/#person"},"creator":{"@id":"https://chrisizworski.com/#person"},"isPartOf":{"@id":"https://chrisizworski.com/#website"},"publisher":{"@id":"https://chrisizworski.com/#person"},"dateModified":"2026-12-04"},{"@type":"BreadcrumbList","@id":"https://chrisizworski.com/saginaw-river-ship-watch/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://chrisizworski.com/"},{"@type":"ListItem","position":2,"name":"Freighters","item":"https://chrisizworski.com/freighters/"},{"@type":"ListItem","position":3,"name":"Saginaw River Ship Watch","item":"https://chrisizworski.com/saginaw-river-ship-watch/"}]},{"@type":"FAQPage","@id":"https://chrisizworski.com/saginaw-river-ship-watch/#faq","mainEntity":[{"@type":"Question","name":"Is there a freighter on the Saginaw River today?","acceptedAnswer":{"@type":"Answer","text":"The top of this page reads the latest AIS position reports and lists any vessel on the river with its river mile, direction and the drawbridges still ahead of it. AIS reports can be up to 30 minutes old and a missing report does not prove the river is empty."}},{"@type":"Question","name":"When do the Bay City drawbridges open for freighters?","acceptedAnswer":{"@type":"Answer","text":"Under 33 CFR 117.647 the six drawbridges open on signal for most of the year. From January 1 through March 31 they open only with at least 12 hours' advance notice. During weekday daytime hours from April 15 to November 1, except federal holidays, recreational openings at four road bridges follow a schedule. Commercial ships are not held to that recreational schedule. Check the current Coast Guard notices for exceptions."}},{"@type":"Question","name":"Where is the best place to watch freighters in Bay City?","acceptedAnswer":{"@type":"Answer","text":"Smith Park in Essexville, at about river mile 2.5, sees ships headed for the Bay City docks. Wenonah Park and Veterans Memorial Park downtown, near mile 5.5, only see ships continuing upriver past the downtown bridges."}},{"@type":"Question","name":"Why didn't the freighter come downtown?","acceptedAnswer":{"@type":"Answer","text":"Every dock on this page's lower-river map sits below Wenonah Park, between river miles 0.3 and 4.6. A ship unloading at one of them turns around without reaching downtown."}},{"@type":"Question","name":"When does the Saginaw River shipping season end?","acceptedAnswer":{"@type":"Answer","text":"The U.S. Coast Guard describes large commercial vessel traffic on the river as usually running from the beginning of April to the end of December."}},{"@type":"Question","name":"What do ships carry on the Saginaw River?","acceptedAnswer":{"@type":"Answer","text":"Bulk cargo. The U.S. Army Corps of Engineers deepening study lists limestone, coal, petroleum products, gypsum, salt, cement, grain, potash and fertilizer."}}]}]}</script>
   <script src="/assets/seaway-vessel-icons.js" defer></script>
   <script src="/assets/leaflet-1.9.4.js" defer></script>
   <script defer src="/assets/ais-movement.js?v=20261124"></script>
   <script defer src="/assets/saginaw-ship-evidence.js?v=20261204"></script>
   <script defer src="/assets/saginaw-river-line.js?v=20261204-bridge-notice"></script>
-  <script defer src="/assets/saginaw-river-watch.js?v=20261204-bridge-notice"></script>
+  <script defer src="/assets/saginaw-river-watch.js?v=20261204-river-horizontal"></script>
   <script defer src="/assets/ship-watch-live-map.js?v=20261204-river-line"></script>
 <noscript><style>.live-watch[data-ship-watch],[data-live-park],[data-js-only]{display:none!important}</style></noscript>
 </head>
@@ -44,8 +44,9 @@
 
 <section class="river-line-wrap" id="river-line-section" aria-labelledby="river-line-title">
   <h2 class="sh" id="river-line-title">The river from the bay to downtown</h2>
-  <p class="lede">Read it top to bottom the way a ship travels upriver. River miles are the U.S. Coast Guard's, counted from the mouth. Spacing is by order, not to scale. <span data-js-only>Ships appear in place as reports arrive.</span></p>
+  <p class="lede">Read it left to right, the way a ship travels upriver. River miles are the U.S. Coast Guard's, counted from the mouth. Spacing is by order, not to scale. If it runs past the edge of your screen, scroll it sideways. <span data-js-only>Ships appear in place as reports arrive.</span></p>
   <div class="river-legend" aria-hidden="true"><span class="lg bridge">Drawbridge</span><span class="lg dock">Dock</span><span class="lg park">Public park</span><span class="lg ship" data-js-only>Ship (reported)</span></div>
+  <div class="river-scroll" tabindex="0" role="region" aria-label="River line, Saginaw Bay to the Lafayette Street Bridge">
   <ol class="river-line" id="river-line">
     <li class="stop end" data-mile="0"><span class="mi">0</span><span class="mark" aria-hidden="true"></span><div><strong>Saginaw Bay</strong><span>The river mouth. The federal channel runs about 14 miles out into the bay to deep water.</span></div></li>
     <li class="stop dock" data-mile="0.33"><span class="mi">0.3</span><span class="mark" aria-hidden="true"></span><div><strong>Essexville outer wharf</strong><span>Dock</span></div></li>
@@ -67,6 +68,7 @@
     <li class="stop bridge" data-mile="6.78" data-bridge="lafayette"><span class="mi">6.8</span><span class="mark" aria-hidden="true"></span><div><strong>Lafayette Street Bridge</strong><span>Bascule · 20 ft when closed · the last drawbridge in Bay City</span></div></li>
     <li class="stop end" data-mile="22"><span class="mi">&rarr;</span><span class="mark" aria-hidden="true"></span><div><strong>Upriver toward Saginaw</strong><span>The river runs 22 miles in all. Docks above Bay City are outside this map.</span></div></li>
   </ol>
+  </div>
 </section>
 
 <section class="bridge-today" id="bridges-today" aria-labelledby="bridges-today-title">
