@@ -52,6 +52,7 @@ function route(x) {
     lead: r.lead,
     prerequisites: [...(r.prerequisites || [])],
     liveData,
+    interactive: x.interactive === true,
     gates: [...gates],
     explicitOnly: 'NOT AUTHORIZED',
     status: 'ADVISORY_CONFIRM_POLICY'

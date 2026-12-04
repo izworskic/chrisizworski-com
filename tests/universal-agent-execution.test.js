@@ -224,3 +224,30 @@ test('CLI reports diagnostic error message on invalid input', () => {
   }
   a.match(stderr, /Invalid or incomplete input: classify task/);
 });
+
+test('small interactive fix preserves interactive flag from route into inspect', () => {
+  const routed = route({ kind: 'small', mode: 'FIX', interactive: true });
+  a.equal(routed.interactive, true);
+  a.ok(routed.gates.includes('browser'));
+  const head = 'a'.repeat(40);
+  const r = {
+    schemaVersion: 1,
+    task: 'small interactive fix',
+    scope: 'map button',
+    ownerRepo: 'example/test',
+    branch: 'agent/small-interactive',
+    pr: 5,
+    head,
+    mode: routed.mode,
+    kind: routed.kind,
+    interactive: routed.interactive,
+    risk: 'low',
+    systems: routed.systems,
+    lead: routed.lead,
+    next: 'verify browser',
+    gates: passGates(routed.gates.filter(g => g !== 'browser'), head)
+  };
+  const missingBrowser = inspect(r, head);
+  a.equal(missingBrowser.status, 'INCOMPLETE');
+  a.deepEqual(missingBrowser.outstanding, ['browser']);
+});
