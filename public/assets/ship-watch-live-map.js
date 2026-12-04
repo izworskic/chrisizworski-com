@@ -88,6 +88,7 @@ function update(){
  if(data){const credit=by('live-credits');credit.replaceChildren(node('span','Source credits: '));for(const [i,a] of data.attribution.entries()){if(i)credit.append(' · ');if(String(a.source).toLowerCase()==='aishub'){const link=node('a','Data: AISHub contributors');link.href='https://www.aishub.net/';credit.append(link);}else credit.append(node('span',String(a.credit||a.source)));}}
  else text('live-credits','');
  renderDetail();syncMarkers();renderList();
+ document.dispatchEvent(new CustomEvent('shipwatch:update',{detail:{site,data,failed,blocked}}));
 }
 async function load(){
  if(busy)return;busy=true;refresh.disabled=true;
@@ -99,6 +100,7 @@ async function load(){
  }catch{failed=true;}finally{busy=false;refresh.disabled=false;update();}
 }
 refresh.addEventListener('click',load);
+document.addEventListener('shipwatch:select',e=>{const id=String(e.detail?.mmsi||'');if(!fresh().some(v=>String(v.mmsi)===id))return;search.value='';select(id,true);host.scrollIntoView({block:'center',behavior:'auto'});});
 search.addEventListener('input',()=>{if(selected&&!fresh().some(v=>String(v.mmsi)===selected&&matches(v)))selected=null;renderDetail();syncMarkers();renderList();});
 document.querySelectorAll('[data-live-extent]').forEach(b=>b.addEventListener('click',()=>chooseExtent(b.dataset.liveExtent)));
 document.querySelectorAll('[data-live-park]').forEach(b=>b.addEventListener('click',()=>{const p=parks.get(b.dataset.livePark);if(!p)return;map.setView(p.getLatLng(),14,{animate:false});p.openPopup();host.scrollIntoView({block:'center',behavior:'auto'});}));

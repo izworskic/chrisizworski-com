@@ -1,0 +1,115 @@
+/* Marquette Ore Dock Ship Watch. Site shell matches /soo-locks/ (same rules as the Bay City page); dial and dock sections are page-specific. */
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:Georgia,'Times New Roman',serif;background:#faf9f6;color:#2c2c2c;line-height:1.7}
+a{color:#2c5f2d}
+p>a:not([class]),.note a,.footer a,.breadcrumb a{text-decoration:underline;text-underline-offset:2px}
+[hidden]{display:none!important}
+.skip{position:absolute;left:-999px;top:0}.skip:focus{left:8px;z-index:3000;background:#fff;padding:8px}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid #ac5913;outline-offset:2px}
+.header{text-align:center;padding:28px 20px 20px;border-bottom:1px solid #e8e4dc}
+.header .site-title{font-size:22px;letter-spacing:1px}.header .site-title a{text-decoration:none}
+.nav{text-align:center;padding:10px 20px;border-bottom:1px solid #e8e4dc;font-size:14px;display:flex;flex-wrap:wrap;justify-content:center;gap:4px 0}
+.nav a{color:#5a5a5a;text-decoration:none;margin:4px 10px;letter-spacing:.4px;white-space:nowrap}.nav a:hover{color:#2c5f2d}
+.live-strip{padding:10px 16px;background:#0d3545;color:#a8c8d8;font-size:12px;letter-spacing:.4px;display:flex;flex-wrap:wrap;justify-content:center;gap:4px 10px}
+.live-strip .live-label{text-transform:uppercase}.live-strip .live-status{color:#fff;font-weight:bold}
+.body{max-width:860px;margin:0 auto;padding:30px 20px 56px}
+.breadcrumb{font-size:13px;color:#6b6b6b;margin-bottom:18px}.breadcrumb a{color:#6b6b6b}
+h1.page-title{font-size:34px;font-weight:normal;line-height:1.2;margin-bottom:8px}
+.sub{font-size:16px;color:#5f5f5f;font-style:italic;margin-bottom:22px;border-bottom:1px solid #e8e4dc;padding-bottom:16px}
+.body p:not(.live-watch *){font-size:16px;margin-bottom:14px;color:#3a3a3a}
+h2.sh{font-size:22px;font-weight:normal;color:#2c5f2d;margin:38px 0 12px;border-bottom:1px solid #e8e4dc;padding-bottom:6px}
+.body h3{font-size:17px;color:#2c5f2d;margin:18px 0 6px}
+.note{font-size:13px!important;color:#5f5f5f!important}
+.lede{color:#4a4a4a}
+
+.kicker,.eyebrow{font:700 12px/1.4 system-ui,sans-serif!important;letter-spacing:.09em;text-transform:uppercase;color:#1a5269!important;margin-bottom:4px!important}
+
+/* Answer */
+.dock-now{background:#fff;border:1px solid #d6e2d6;border-left:4px solid #0d3545;border-radius:0 5px 5px 0;padding:16px 20px;margin:0 0 8px}
+.dock-now h2{font-size:23px;font-weight:normal;line-height:1.25;color:#173c2c;margin-bottom:8px}
+.dock-ships{list-style:none;margin:6px 0 10px}
+.dock-ships li{border-top:1px solid #e8e4dc;padding:10px 0}
+.dock-ships li strong{font-size:17px}
+.dock-ships .meta,.dial-list .meta{font:14px system-ui,sans-serif;color:#4c616a}
+.dock-ships p{font-size:15px;margin:4px 0 6px}
+.fine{font-size:13px!important;color:#5f5f5f!important;margin-bottom:6px!important}
+.actions{font:14px system-ui,sans-serif;display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:8px 0 0!important}
+.outline{display:inline-flex;align-items:center;min-height:40px;padding:0 12px;border:1px solid #2c5f2d;border-radius:3px;background:#2c5f2d;color:#fff!important;font-weight:700;text-decoration:none}
+.show-map{font:600 13px system-ui,sans-serif;min-height:36px;padding:5px 10px;border:1px solid #9bb4bd;border-radius:4px;background:#fff;color:#174f67;cursor:pointer;margin-top:4px}
+.show-map:hover{background:#eef5f7}
+
+/* Approach dial */
+.dial-wrap{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:18px;align-items:start;margin:6px 0 8px}
+.dial{width:100%;height:auto;display:block;font-family:system-ui,sans-serif;overflow:visible}
+.dial .dial-face{fill:#e4eef2;stroke:#9fbccb;stroke-width:1.5}
+.dial .ring{fill:none;stroke:#9fbccb;stroke-dasharray:3 4}
+.dial .ring-label{font-size:11px;fill:#4c616a}
+.dial .tick{stroke:#4c616a;stroke-width:2}
+.dial .card{font-size:13px;font-weight:700;fill:#173c2c;text-anchor:middle}
+.dial .place-tick{stroke:#0d3545;stroke-width:3}
+.dial .place{font-size:12px;font-weight:700;fill:#0d3545}
+.dial .place-mi{font-size:11px;fill:#4c616a}
+.dial .dock-dot{fill:#2c5f2d;stroke:#fff;stroke-width:3}
+.dial .dock-label{font-size:12px;font-weight:700;fill:#2c5f2d}
+.dial-ship{cursor:pointer}
+.dial-ship path,.dial-ship circle{stroke:#fff;stroke-width:1.5}
+.dial-ship.inbound path,.dial-ship.inbound circle{fill:#b9572a}
+.dial-ship.at-dock path,.dial-ship.at-dock circle{fill:#2c7a4b}
+.dial-ship.other path,.dial-ship.other circle{fill:#7b8a90}
+.dial-ship text{font-size:11.5px;font-weight:700;fill:#3a2414;paint-order:stroke;stroke:#e4eef2;stroke-width:3px}
+.dial-ship:focus-visible{outline:none}.dial-ship:focus-visible path,.dial-ship:focus-visible circle{stroke:#ac5913;stroke-width:3}
+.dial-key{list-style:none;display:flex;flex-wrap:wrap;gap:6px 14px;font:13px system-ui,sans-serif;margin:2px 0 10px}
+.dial-key li{display:inline-flex;align-items:center;gap:6px}.dial-key li::before{content:"";width:11px;height:11px;border-radius:50%}
+.k-dock::before{background:#2c7a4b}.k-in::before{background:#b9572a}.k-other::before{background:#7b8a90}
+.dial-list{list-style:none;margin:0 0 10px;font:15px system-ui,sans-serif}
+.dial-list li{padding:6px 0;border-top:1px solid #e8e4dc}
+.dial-list li.inbound strong{color:#8a3a14}.dial-list li.at-dock strong{color:#1f5e3a}
+
+/* Shore section (kept from the previous page) */
+.shore{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:6px 22px;align-items:start;margin:0 0 8px}
+.shore .shore-sh{grid-column:1/-1}
+.shore figure img{width:100%;height:auto;display:block;border-radius:4px}
+.shore figcaption{font:12.5px/1.45 system-ui,sans-serif;color:#5f5f5f;margin-top:5px}
+.shore h2#shore-title{font-size:20px;font-weight:normal;color:#2c5f2d;margin:2px 0 8px}
+.shore p{font-size:15.5px}
+.shore button{min-height:44px;border:1px solid #9bb4bd;border-radius:4px;background:#fff;color:#174f67;font:650 14px system-ui,sans-serif;padding:7px 12px;cursor:pointer;margin:0 0 10px}
+.shore-actions{display:flex;flex-wrap:wrap;gap:8px 14px;font:14px system-ui,sans-serif}
+.shore-actions a{white-space:nowrap}
+.live-watch{border-radius:4px;font-family:system-ui,sans-serif}
+.live-watch p{margin:0}
+.live-source-link{font:14px system-ui,sans-serif!important}
+
+/* Bridge rule card and tables */
+.table-scroll{overflow-x:auto;margin:6px 0 12px;-webkit-overflow-scrolling:touch}
+table.data{width:100%;border-collapse:collapse;font:14px/1.45 system-ui,sans-serif;background:#fff;border:1px solid #e0dbd2}
+table.data caption{text-align:left;font:600 13px system-ui,sans-serif;color:#4a4a4a;padding:0 0 6px}
+table.data th,table.data td{padding:8px 10px;border-bottom:1px solid #ece7de;text-align:left;vertical-align:top}
+table.data thead th{background:#f4f1ea;font-weight:650;color:#2c2c2c}
+table.data tbody th{font-weight:600}
+table.data td:first-child{font-variant-numeric:tabular-nums;white-space:nowrap}
+
+.stat-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:4px 0 14px}
+.stat-grid.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.stat-grid>div{background:#fff;border:1px solid #e0dbd2;border-radius:4px;padding:12px 14px}
+.stat-grid .big{font-size:21px!important;color:#0d3545!important;margin:0 0 2px!important}
+.stat-grid p{font-size:14px!important;margin:0!important}
+.sources{background:#fff;border:1px solid #e0dbd2;border-radius:4px;padding:12px 16px;margin:30px 0 0;font:14px/1.55 system-ui,sans-serif}
+.sources summary{cursor:pointer;font-weight:650}
+.sources li{margin:8px 0 8px 18px}
+.faq h3{font-size:17px}
+.related-list{list-style:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.related-list li{background:#fff;border:1px solid #e0dbd2;border-radius:4px;padding:12px 14px}
+.related-list a{font-size:17px}
+.related-list span{display:block;font:14px system-ui,sans-serif;color:#5f5f5f;margin-top:2px}
+.footer{text-align:center;padding:24px 20px 36px;border-top:1px solid #e8e4dc;font-size:13px;color:#6b6b6b}
+
+@media(max-width:700px){
+  .body{padding:22px 14px 44px}
+  h1.page-title{font-size:28px}
+  .dock-now{padding:14px}
+  .dock-now h2{font-size:20px}
+  .dial-wrap,.shore{grid-template-columns:1fr}
+  .stat-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .stat-grid.three{grid-template-columns:1fr}
+  .related-list{grid-template-columns:1fr}
+}
