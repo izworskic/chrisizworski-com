@@ -94,7 +94,7 @@ async function load(){
  try{const response=await fetch('/api/freighter-ais?shipWatch=1',{signal:AbortSignal.timeout(12000)});
   const payload=await response.json();
   if(response.status===403&&payload.code==='AIS_DISPLAY_NOT_AUTHORIZED'){blocked=true;failed=false;data=null;selected=null;return;}
-  if(!response.ok||!payload.ok||!Array.isArray(payload.vessels)||!Array.isArray(payload.attribution)||!Number.isFinite(Date.parse(payload.checkedAt)))throw Error('AIS unavailable');
+  if(!response.ok||!payload.ok||payload.displayPolicy!=='authorized-ship-watch-v1'||!Array.isArray(payload.vessels)||!Array.isArray(payload.attribution)||!Number.isFinite(Date.parse(payload.checkedAt)))throw Error('AIS unavailable');
   data=payload;failed=false;blocked=false;
  }catch{failed=true;}finally{busy=false;refresh.disabled=false;update();}
 }

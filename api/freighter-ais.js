@@ -49,6 +49,7 @@ module.exports = async function handler(req, res) {
       data.vessels = data.vessels.filter(v=>approved.has(String(v.source).toLowerCase()));
       const used=new Set(data.vessels.map(v=>v.source));
       data.attribution=data.attribution.filter(a=>used.has(a.source));
+      data.displayPolicy='authorized-ship-watch-v1';
       // Avoid retaining authorized reports in a shared cache after rights are revoked.
       res.setHeader('Cache-Control','no-store');return res.status(200).json(data);
     }

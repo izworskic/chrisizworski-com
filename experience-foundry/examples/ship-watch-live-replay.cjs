@@ -13,7 +13,7 @@ const old={...near,mmsi:'345678901',name:'TEST EXPIRED',seen:new Date(now-31*600
 const cases=[],add=(id,passed,observed)=>cases.push({id,passed:Boolean(passed),observed:JSON.stringify(observed)});
 let calls=0;
 const server=http.createServer((req,res)=>{const u=new URL(req.url,'http://local');
- if(u.pathname==='/api/freighter-ais'){calls++;res.setHeader('content-type','application/json');return res.end(JSON.stringify({ok:true,checkedAt:new Date(now).toISOString(),vessels:[near,far,old],attribution:[{source:'fixture',credit:'TEST FIXTURE ONLY'}]}));}
+ if(u.pathname==='/api/freighter-ais'){calls++;res.setHeader('content-type','application/json');return res.end(JSON.stringify({ok:true,...(u.searchParams.get('shipWatch')==='1'?{displayPolicy:'authorized-ship-watch-v1'}:{}),checkedAt:new Date(now).toISOString(),vessels:[near,far,old],attribution:[{source:'fixture',credit:'TEST FIXTURE ONLY'}]}));}
  if(u.pathname.startsWith('/api/'))return res.writeHead(503,{'content-type':'application/json'}).end('{}');
  let file=path.resolve(source,'.'+u.pathname);if(!file.startsWith(source+path.sep))return res.writeHead(403).end();try{if(fs.statSync(file).isDirectory())file=path.join(file,'index.html');res.setHeader('content-type',({'.html':'text/html','.css':'text/css','.js':'text/javascript','.mjs':'text/javascript','.json':'application/json'})[path.extname(file)]||'application/octet-stream');res.end(fs.readFileSync(file));}catch{res.writeHead(404).end();}
 });

@@ -13,7 +13,7 @@ test('new ship watch display fails closed without explicit commercial and per-so
  let x=await ask({shipWatch:'1'});assert.equal(x.code,403);assert.equal(x.body.code,'AIS_DISPLAY_NOT_AUTHORIZED');assert.equal(calls,0);
  process.env.SHIP_WATCH_AIS_DISPLAY_APPROVED='true';x=await ask({shipWatch:'1'});assert.equal(x.code,403);assert.equal(calls,0);
  process.env.SHIP_WATCH_AIS_APPROVED_SOURCES='aishub,unknown';x=await ask({shipWatch:'1'});
- assert.equal(x.code,200);assert.deepEqual(x.body.vessels.map(v=>v.source),['aishub']);assert.deepEqual(x.body.attribution.map(a=>a.source),['aishub']);assert.equal(x.headers['Cache-Control'],'no-store');assert.equal(calls,1);
- x=await ask({});assert.equal(x.code,200);assert.equal(x.body.vessels.length,3);assert.equal(calls,2);
+ assert.equal(x.code,200);assert.equal(x.body.displayPolicy,'authorized-ship-watch-v1');assert.deepEqual(x.body.vessels.map(v=>v.source),['aishub']);assert.deepEqual(x.body.attribution.map(a=>a.source),['aishub']);assert.equal(x.headers['Cache-Control'],'no-store');assert.equal(calls,1);
+ x=await ask({});assert.equal(x.code,200);assert.equal(x.body.displayPolicy,undefined);assert.equal(x.body.vessels.length,3);assert.equal(calls,2);
  delete process.env.SHIP_WATCH_AIS_DISPLAY_APPROVED;x=await ask({shipWatch:'1'});assert.equal(x.code,403);assert.equal(calls,2);
 });
