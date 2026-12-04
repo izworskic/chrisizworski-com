@@ -166,8 +166,9 @@ const server=http.createServer((req,res)=>{
   const broadPage=await broad.newPage();await broadPage.clock.install({time:new Date(firstTime+60000)});
   await broadPage.goto(base+route+'#mackinac');
   await broadPage.locator('.tracker-ship-marker[title="TEST LOCAL VESSEL"]').waitFor();
+  await broadPage.clock.runFor(1000);
   assert.equal(await broadPage.locator('.tracker-ship-marker[title="TEST DISTANT VESSEL"]').count(),0);
-  for(let i=0;i<5;i++)await broadPage.locator('#freighterMap .leaflet-control-zoom-out').click();
+  for(let i=0;i<5;i++){await broadPage.locator('#freighterMap .leaflet-control-zoom-out').click();await broadPage.clock.runFor(500);}
   await broadPage.locator('.tracker-ship-marker[title="TEST DISTANT VESSEL"]').waitFor();
   await broadPage.locator('.tracker-ship-marker[title="TEST DISTANT VESSEL"]').click();
   assert.equal(await broadPage.locator('#ship-inspector-title').innerText(),'TEST DISTANT VESSEL');

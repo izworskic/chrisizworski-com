@@ -71,14 +71,15 @@ function renderDetail(){
 }
 function select(id,focus){selected=id;renderDetail();syncMarkers();renderList();const entry=markers.get(id);if(entry&&focus){map.panTo([entry.v.lat,entry.v.lon],{animate:false});entry.marker.openPopup();}else if(entry)entry.marker.openPopup();}
 function renderList(){
- if(!list)return;const visible=fresh().filter(matches).filter(v=>!map||map.getBounds().contains([v.lat,v.lon]));
+ if(!list)return;const querying=Boolean(search.value.trim());const visible=fresh().filter(matches).filter(v=>querying||!map||map.getBounds().contains([v.lat,v.lon]));
+ text('live-list-title',querying?'Matching Great Lakes ships':'Ships in this map view');
  list.replaceChildren();
- text('live-list-note',blocked?'Live display authorization has not been verified. Use the existing Great Lakes tracker.':failed&&!data?'Current reports unavailable.':!data?'Waiting for current AIS reports.':visible.length+' recent '+(visible.length===1?'report':'reports')+' in view'+(!visible.length?'; this does not establish an empty waterway.':'.'));
+ text('live-list-note',blocked?'Current reports cannot be displayed here. Open the existing Great Lakes tracker above.':failed&&!data?'Current reports unavailable.':!data?'Waiting for current AIS reports.':visible.length+' recent '+(visible.length===1?'report':'reports')+(querying?' matching search':' in view')+(!visible.length?'; this does not establish an empty waterway.':'.'));
  for(const v of visible){const b=node('button',name(v));b.type='button';b.setAttribute('aria-pressed',String(String(v.mmsi)===selected));b.addEventListener('click',()=>select(String(v.mmsi),true));const li=node('li');li.append(b,node('small',speed(v)+' · '+(v.destination||'Destination not reported')));list.append(li);}
 }
 function update(){
  const count=fresh().length;
- text('live-status',blocked?'Live AIS display not authorized':failed?(data?'Refresh failed · retained recent reports':'Live AIS unavailable'):data?count+' recent Great Lakes AIS '+(count===1?'report':'reports'):'Checking current AIS reports…');
+ text('live-status',blocked?'Live AIS unavailable on this page':failed?(data?'Refresh failed · retained recent reports':'Live AIS unavailable'):data?count+' recent Great Lakes AIS '+(count===1?'report':'reports'):'Checking current AIS reports…');
  text('live-checked',data?'Feed checked '+stamp(data.checkedAt)+' · reports up to 30 minutes old':'');
  if(data){const credit=by('live-credits');credit.replaceChildren(node('span','Source credits: '));for(const [i,a] of data.attribution.entries()){if(i)credit.append(' · ');if(String(a.source).toLowerCase()==='aishub'){const link=node('a','Data: AISHub contributors');link.href='https://www.aishub.net/';credit.append(link);}else credit.append(node('span',String(a.credit||a.source)));}}
  else text('live-credits','');
