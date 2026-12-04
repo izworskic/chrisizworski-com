@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Marquette Ore Dock Ship Watch | Chris Izworski</title>
-<meta name="description" content="Check when to go to Marquette’s working ore dock, replay real freighter positions, and find the public view from Presque Isle Park.">
+<meta name="description" content="Explore recent AIS vessel reports near Marquette’s working ore dock and across Lake Superior. Select a ship and find the public Presque Isle viewpoint.">
 <meta name="robots" content="noindex,follow">
 <meta name="theme-color" content="#f8f6f1">
 <link rel="canonical" href="https://chrisizworski.com/marquette-ore-dock/">
@@ -20,7 +20,9 @@
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Person","@id":"https://chrisizworski.com/#person","name":"Chris Izworski","url":"https://chrisizworski.com/"},{"@type":"WebSite","@id":"https://chrisizworski.com/#website","url":"https://chrisizworski.com/","publisher":{"@id":"https://chrisizworski.com/#person"}},{"@type":"WebApplication","@id":"https://chrisizworski.com/marquette-ore-dock/#tool","url":"https://chrisizworski.com/marquette-ore-dock/","name":"Marquette Ore Dock Ship Watch","dateModified":"2026-12-03","applicationCategory":"TravelApplication","isAccessibleForFree":true,"author":{"@id":"https://chrisizworski.com/#person"},"creator":{"@id":"https://chrisizworski.com/#person"},"isPartOf":{"@id":"https://chrisizworski.com/#website"}}]}</script>
 <script defer src="/vendor/leaflet/leaflet.js"></script>
 <script defer src="/assets/seaway-vessel-icons.js"></script>
-<script type="module" src="./watch.mjs?v=duluth-symbol-20261203"></script>
+<script defer src="/assets/ais-movement.js?v=20261124"></script>
+<script defer src="/assets/ship-watch-live-map.js?v=20261203-live"></script>
+<link rel="stylesheet" href="/assets/ship-watch-live-map.css?v=20261203-live">
 </head>
 <body>
 <a class="skip" href="#main">Skip to Marquette Ore Dock Ship Watch</a>
@@ -30,50 +32,23 @@
  <div><p class="eyebrow">LAKE SUPERIOR / MARQUETTE, MI</p><h1>Marquette Ore Dock Ship Watch</h1></div>
  <a class="shore-jump" href="#shore-view">Presque Isle viewing area ↓</a>
 </div>
-<div class="watch-now"><strong>No live dock report verified</strong><span>Check the original passage report before leaving.</span><a href="https://ais.boatnerd.com/passage/port/Marquette" data-track-tool="marquette-ore-dock" data-placement="passage-log">Check Marquette passages ↗</a></div>
-<section id="replay" class="instrument" aria-labelledby="replay-title">
- <div class="instrument-head"><h2 id="replay-title">The working ore dock</h2><div class="archive-stamp"><span class="archive-label">NOAA ARCHIVE · NOT LIVE</span><output id="clock">Archive not loaded</output></div></div>
- <div class="case-selector" id="case-selector" hidden><p>Explore two recorded ships</p><div class="examples" role="group" aria-label="Find recorded positions by dock side"><button id="example-ore" type="button" aria-pressed="false">Northeast example</button><button id="example-other" type="button" aria-pressed="false">Southwest example</button></div></div>
- <div id="replay-workbench">
-  <div class="chart-column">
-   <div class="map-actions" role="group" aria-label="Choose map extent" id="map-actions" hidden>
-    <button id="map-dock" type="button" aria-pressed="true">Ore dock</button>
-    <button id="map-harbor" type="button" aria-pressed="false">All Upper Harbor</button>
-   </div>
-   <div class="map-frame" id="map-frame">
-    <svg id="dock-plot" viewBox="0 0 720 410" role="img" aria-labelledby="plot-title plot-desc"><title id="plot-title">Marquette Upper Harbor shoreline</title><desc id="plot-desc">The harbor map uses historical ship positions. The nearby public view and vessel reports are also described in text.</desc><rect width="720" height="410" fill="#b8d9db"/><g id="plot-reference"></g></svg>
-    <div id="carto-map" role="region" aria-label="Interactive Upper Harbor map. Use arrow keys to pan and plus or minus to zoom." aria-hidden="true" inert></div>
-    <div class="ship-overlay" id="plot-ships" aria-label="Historical vessel map markers"></div>
-    <p id="map-placeholder">The map opens with JavaScript. The public park and passage links still work without it.</p>
-   </div>
-   <div class="chart-legend" aria-label="Map legend"><span><i class="key-northeast"></i> NE dock face</span><span><i class="key-southwest"></i> SW dock face</span><span><i class="key-public"></i> Public shore</span></div>
-   <p id="map-state" class="map-state"></p>
-
+<p class="live-source-link"><a href="https://ais.boatnerd.com/passage/port/Marquette">Current Marquette passage reports ↗</a> · <a href="/great-lakes-freighter-tracking/">Great Lakes ship map ↗</a></p>
+<section class="live-watch" data-ship-watch="marquette" aria-label="Recent AIS ship map">
+  <div class="live-toolbar"><div><strong id="live-status" role="status">Checking current AIS reports…</strong><p id="live-checked"></p></div><button id="live-refresh" type="button">Refresh vessels</button></div>
+  <div class="live-controls"><div role="group" aria-label="Map extent"><button type="button" data-live-extent="local">Working ore dock</button><button type="button" data-live-extent="region">Lake Superior</button><button type="button" data-live-extent="lakes">Great Lakes</button></div><label class="live-search">Find a ship <input id="live-search" type="search" placeholder="Name or MMSI"></label></div>
+  <div class="live-workbench">
+    <div><div id="live-ship-map" aria-label="Interactive AIS ship map. Pan or zoom to explore; select a vessel for details."><p>Interactive map requires JavaScript. Use the current ship map link above.</p></div><p id="live-map-note">AIS positions are reported, not continuous GPS tracks. For shore viewing, not navigation.</p><p id="live-credits"></p></div>
+    <aside class="live-side" aria-label="Vessel details and visible reports"><div id="live-inspector" hidden></div><h2 id="live-list-title">Ships in this map view</h2><p id="live-list-note">Waiting for current AIS reports.</p><ul id="live-vessels"></ul></aside>
   </div>
-  <aside class="instrument-rail" aria-label="Historical records and vessel selection">
-   <div class="rail-date"><p class="eyebrow">SELECTED VESSEL · HISTORICAL</p></div>
-   <div id="vessel-inspector" aria-label="Selected historical ship" hidden></div>
-   <div class="reading"><p class="eyebrow">REPORTS IN THIS INTERVAL</p><p id="watch-evidence"></p><ul id="vessels" class="vessels"></ul></div>
-   <div id="replay-controls" hidden><p class="eyebrow archive-timeline-heading">Explore the recorded timeline</p>
-    <label class="sr-only" for="replay-day">Archive sample</label><select id="replay-day"></select>
-    <label class="sr-only" for="replay-time">Time within the sample, Eastern</label><input id="replay-time" type="range" min="0" max="95" value="0" step="1">
-    <div class="steps"><button id="earlier" type="button">← 15 min</button><button id="later" type="button">15 min →</button></div>
-
-   </div>
-
-   <p id="replay-status" role="status">The recorded archive may be opened with JavaScript.</p>
-   <p id="replay-announcement" class="sr-only" role="status" aria-atomic="true"></p>
-  </aside>
- </div>
 </section>
 <section id="shore-view" class="shore" aria-labelledby="shore-title">
  <figure><img src="./ore-dock-from-presque-isle.webp" alt="Ore boat and the working ore dock viewed from the public shoreline at Presque Isle Park" width="1200" height="900" loading="lazy"><figcaption>Actual Presque Isle shore view · Sept. 2023, not current. <a href="https://commons.wikimedia.org/wiki/File:Ore_Docks_viewed_from_Presque_Isle_Park,_Marquette,_MI.jpg">Wickanninish</a>, resized · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.</figcaption></figure>
- <div><p class="eyebrow">THE VIEW FROM SHORE</p><h2 id="shore-title">Presque Isle Park entrance</h2><p>At the public entrance off Lakeshore Boulevard, look south across Upper Harbor. You don’t need the seasonal loop or the breakwater. The dock and industrial access are not public.</p><p>The City says the south part of Peter White Drive is plowed during park hours in winter; the seasonal loop closes to vehicles.</p><div class="shore-actions"><a href="https://www.google.com/maps/search/?api=1&amp;query=Presque%20Isle%20Park%2C%20Marquette%2C%20Michigan" data-track-tool="marquette-ore-dock" data-placement="park-map">Find the public park ↗</a><a href="https://marquettemi.gov/community-services/parks-and-recreation/presque-isle-park/">Check city access and hours ↗</a></div></div>
+ <div><p class="eyebrow">THE VIEW FROM SHORE</p><h2 id="shore-title">Presque Isle Park entrance</h2><button type="button" data-live-park="presque">Show on map</button><p>At the public entrance off Lakeshore Boulevard, look south across Upper Harbor. You don’t need the seasonal loop or the breakwater. The dock and industrial access are not public.</p><p>The City says the south part of Peter White Drive is plowed during park hours in winter; the seasonal loop closes to vehicles.</p><div class="shore-actions"><a href="https://www.google.com/maps/search/?api=1&amp;query=Presque%20Isle%20Park%2C%20Marquette%2C%20Michigan" data-track-tool="marquette-ore-dock" data-placement="park-map">Find the public park ↗</a><a href="https://marquettemi.gov/community-services/parks-and-recreation/presque-isle-park/">Check city access and hours ↗</a></div></div>
 </section>
-<details class="sources"><summary>What the chart can prove · sources and cameras</summary><ul>
- <li><strong>Not live.</strong> The small dot is the historical AIS position. The ship illustration is a relative-length/type symbol, not geographic scale or heading; this archive does not retain heading. The northeast side is the ore side, but three slow, repeated reports near that mapped face are not proof of a tie-up or loading. A conflict withholds or resets evidence. No qualifying report is not an empty harbor.</li>
+<details class="sources"><summary>Map sources and cameras</summary><ul>
+ <li>Recent AIS positions are supplied by <a href="https://openwaters.io/ais/">Open Waters AIS</a> when authorized. The vessel symbol represents type and screen-size band, not literal hull size or heading. A reported position near the dock does not verify loading, berthing or an arrival time. No recent reports does not establish an empty harbor.</li>
  <li><strong>No verified working-berth camera.</strong> <a href="https://superiorwatersheds.org/webcams">Presque Isle Middle Bay ↗</a> is for shoreline conditions; <a href="https://wzmq19.com/weather/cameras/">WZMQ’s waterfront camera ↗</a> shows the historic Lower Harbor dock downtown, not this working dock.</li>
- <li><a href="https://www.fisheries.noaa.gov/inport/item/77594">NOAA AIS archive catalog</a> (<a href="https://coast.noaa.gov/accessais/">CC0 terms</a>) · <a href="https://www.nauticalcharts.noaa.gov/publications/coast-pilot/files/cp6/CPB6_WEB.pdf#page=457">NOAA Coast Pilot: Upper Harbor wharves</a> · <a href="https://www.census.gov/geographies/mapping-files/time-series/geo/tiger-line-file.html">Census/TIGER shoreline fallback</a> · <a href="https://www.openstreetmap.org/way/216267672">Mapped dock outline</a> (<a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors, ODbL</a>). For shore viewing, not navigation.</li>
+ <li><a href="https://www.nauticalcharts.noaa.gov/publications/coast-pilot/files/cp6/CPB6_WEB.pdf#page=457">NOAA Coast Pilot: Upper Harbor wharves</a> · <a href="https://www.census.gov/geographies/mapping-files/time-series/geo/tiger-line-file.html">Census/TIGER shoreline fallback</a> · <a href="https://www.openstreetmap.org/way/216267672">Mapped dock outline</a> (<a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors, ODbL</a>). For shore viewing, not navigation.</li>
  </ul></details>
 </main>
 <footer class="footer">Built by <a href="/">Chris Izworski</a> <span>·</span> <a href="/freighters/">Great Lakes Freighter Central</a></footer>

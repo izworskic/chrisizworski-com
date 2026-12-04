@@ -39,8 +39,19 @@ module.exports = async function handler(req, res) {
     return res.status(400).json({ok:false,error:'Unknown AIS region'});
   }
   const isRegional = region !== undefined;
+  const shipWatch = req.query && req.query.shipWatch === '1';
+  // Additional commercial displays are opt-in. An API token or the existing public tracker is not a license grant.
+  const approved = shipWatch && process.env.SHIP_WATCH_AIS_DISPLAY_APPROVED === 'true' ? new Set(String(process.env.SHIP_WATCH_AIS_APPROVED_SOURCES || '').split(',').map(s=>s.trim().toLowerCase()).filter(s=>/^[a-z0-9][a-z0-9_-]{0,39}$/.test(s)&&s!=='unknown')) : new Set();
+  if (shipWatch && (!approved.size || isRegional)) {res.setHeader('Cache-Control','no-store');return res.status(403).json({ok:false,code:'AIS_DISPLAY_NOT_AUTHORIZED'});}
   try {
     const data = isRegional ? await loadRegionalFeed(region) : await loadFreighterFeed();
+    if (shipWatch) {
+      data.vessels = data.vessels.filter(v=>approved.has(String(v.source).toLowerCase()));
+      const used=new Set(data.vessels.map(v=>v.source));
+      data.attribution=data.attribution.filter(a=>used.has(a.source));
+      // Avoid retaining authorized reports in a shared cache after rights are revoked.
+      res.setHeader('Cache-Control','no-store');return res.status(200).json(data);
+    }
 
     // Detroit Outdoors asks a narrower question than the lake-wide tracker:
     // "is a freighter actually passing Detroit now?" A nearby ship that is

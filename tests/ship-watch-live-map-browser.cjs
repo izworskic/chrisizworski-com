@@ -1,0 +1,40 @@
+'use strict';
+const {chromium}=require('playwright'),fs=require('node:fs'),path=require('node:path'),http=require('node:http'),assert=require('node:assert/strict');
+const root=path.resolve('public');
+const server=http.createServer((req,res)=>{const p=new URL(req.url,'http://local').pathname;let file=path.resolve(root,'.'+p);if(!file.startsWith(root+path.sep))return res.writeHead(403).end();try{if(fs.statSync(file).isDirectory())file=path.join(file,'index.html');res.setHeader('content-type',({'.html':'text/html','.css':'text/css','.js':'text/javascript','.json':'application/json','.webp':'image/webp'})[path.extname(file)]||'application/octet-stream');res.end(fs.readFileSync(file));}catch{res.writeHead(404).end();}});
+(async()=>{await new Promise(r=>server.listen(0,'127.0.0.1',r));const base='http://127.0.0.1:'+server.address().port;
+ const browser=await chromium.launch({executablePath:process.env.CHROME_PATH||undefined,headless:true,args:['--no-sandbox','--disable-dev-shm-usage']});
+ try{for(const route of ['/saginaw-river-ship-watch/','/marquette-ore-dock/'])for(const width of [390,1280]){
+  const context=await browser.newContext({viewport:{width,height:900},reducedMotion:'reduce'});let fail=false,blocked=false,empty=false,calls=0,offset=0;const now=Date.now();
+  const v=(mmsi,name,lat,lon)=>({mmsi,name,lat,lon,seen:new Date(now-60000).toISOString(),speedKnots:9,course:100,shipType:70,lengthMeters:210,source:'fixture',destination:'Reported port'});
+  const local=route.includes('saginaw')?v('123456789','TEST LOCAL',43.6,-83.89):v('123456789','TEST LOCAL',46.58,-87.38);
+  const distant=v('234567890','TEST DISTANT',45.83,-84.75);
+  const expired={...v('345678901','TEST EXPIRED',local.lat,local.lon),seen:new Date(now-31*60000).toISOString()};
+  await context.route('**/*',r=>{const u=new URL(r.request().url());if(u.pathname==='/api/freighter-ais'){calls++;assert.equal(u.searchParams.get('shipWatch'),'1');return r.fulfill({status:blocked?403:fail?502:200,json:blocked?{code:'AIS_DISPLAY_NOT_AUTHORIZED'}:fail?{}:{ok:true,checkedAt:new Date(now).toISOString(),vessels:empty?[]:[{...local,lat:local.lat+offset},distant,expired],attribution:[{source:'fixture',credit:'TEST FIXTURE ONLY'}]}});}if(u.pathname==='/api/carto-basemap-config')return r.fulfill({status:503,json:{}});if(u.origin===base)return r.continue();if(u.hostname==='tile.openstreetmap.org'&&process.env.SHIP_WATCH_REAL_TILES==='1')return r.continue({headers:{...r.request().headers(),referer:'https://chrisizworski.com'+route}});return r.abort();});
+  const page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));await page.goto(base+route);await page.getByText('2 recent Great Lakes AIS reports',{exact:true}).waitFor();
+  assert.equal(await page.locator('#archive,#replay-controls,#case-selector').count(),0);
+  assert.equal(await page.locator('.live-vessel-marker').count(),2);
+  assert.equal(await page.locator('#live-vessels').getByRole('button',{name:'TEST LOCAL'}).count(),1);
+  assert.equal(await page.locator('#live-vessels').getByRole('button',{name:'TEST DISTANT'}).count(),0);
+  await page.getByRole('button',{name:'Great Lakes',exact:true}).click();
+  await page.locator('#live-vessels').getByRole('button',{name:'TEST DISTANT'}).waitFor();
+  await page.locator('.live-vessel-marker[title="TEST DISTANT"]').click();
+  await page.locator('#live-inspector').getByRole('heading',{name:'TEST DISTANT'}).waitFor();
+  assert.match(await page.locator('#live-inspector').innerText(),/Reported port/);
+  assert.equal(await page.locator('.live-vessel-marker.is-selected .ship-hull').evaluate(e=>getComputedStyle(e).fill),'rgb(185, 87, 42)');
+  const map=page.locator('#live-ship-map'),before=await map.locator('.leaflet-map-pane').getAttribute('style');
+  const b=await map.boundingBox();await page.mouse.move(b.x+b.width/2,b.y+b.height/2);await page.mouse.down();await page.mouse.move(b.x+b.width/2+75,b.y+b.height/2+40,{steps:8});await page.mouse.up();
+  assert.notEqual(await map.locator('.leaflet-map-pane').getAttribute('style'),before);
+  await map.locator('.leaflet-control-zoom-out').click();
+  await page.locator('#live-search').fill('TEST DISTANT');assert.equal(await page.locator('.live-vessel-marker').count(),1);
+  await page.locator('#live-search').fill('');offset=.001;await page.getByRole('button',{name:'Refresh vessels'}).click();await page.waitForFunction(()=>!document.getElementById('live-refresh').disabled);
+  assert.equal(calls,2);assert.match(await page.locator('#live-inspector').innerText(),/TEST DISTANT/);
+  if(process.env.SHIP_WATCH_REAL_TILES==='1'){await page.waitForFunction(()=>[...document.querySelectorAll('#live-ship-map .leaflet-tile-loaded')].some(i=>i.naturalWidth>32),null,{timeout:20000});}
+  if(process.env.SCREENSHOTS){fs.mkdirSync(process.env.SCREENSHOTS,{recursive:true});await page.screenshot({path:path.join(process.env.SCREENSHOTS,route.split('/')[1]+'-'+width+'.png'),fullPage:true});}
+  fail=true;await page.getByRole('button',{name:'Refresh vessels'}).click();await page.getByText('Refresh failed · retained recent reports',{exact:true}).waitFor();assert.equal(await page.locator('.live-vessel-marker').count(),2);
+  fail=false;empty=true;await page.getByRole('button',{name:'Refresh vessels'}).click();await page.getByText('0 recent Great Lakes AIS reports',{exact:true}).waitFor();assert.equal(await page.locator('.live-vessel-marker').count(),0);
+  blocked=true;await page.getByRole('button',{name:'Refresh vessels'}).click();await page.getByText('Live AIS display not authorized',{exact:true}).waitFor();assert.equal(await page.locator('.live-vessel-marker').count(),0);assert.equal(await page.locator('#live-inspector').isVisible(),false);assert.deepEqual(errors,[]);
+  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);await context.close();
+  console.log(route+' '+width+' pan, zoom, selection, refresh, empty, stale, auth and outage passed');
+ }}finally{await browser.close();server.close();}
+})().catch(e=>{console.error(e);server.close();process.exitCode=1;});
