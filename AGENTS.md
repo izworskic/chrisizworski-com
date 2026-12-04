@@ -39,6 +39,18 @@ A task with two parts follows one row per part, for example Python Intelligence 
 
 Read [AGENT_CAPABILITY_POLICY.md](AGENT_CAPABILITY_POLICY.md) in full; all prior capability and privacy rules remain in force.
 
+## Direct capability discovery (mandatory companion supplies full rules)
+
+- EXPERIENCE_OS_V1: automatically use [Experience OS](design-systems/experience-os-v1/AGENTS.md) and `experience-investment` for substantial new tools and redesigns; Foundry for existing-tool improvements. One canonical main package, latest compatible 1.2.x release (1.2.1); see [VERSION_RESOLUTION.md](design-systems/experience-os-v1/docs/VERSION_RESOLUTION.md). Use `scripts/new-experience-os-v1.2.mjs` and the existing release checks when applicable.
+- Playwright: [.agents/skills/playwright-browser-qa/SKILL.md](.agents/skills/playwright-browser-qa/SKILL.md) for significant interactive/map work; actual browser proof, not static tests alone.
+- Agent Browser is opt-in: [.agents/skills/agent-browser-qa/SKILL.md](.agents/skills/agent-browser-qa/SKILL.md); no automatic installation.
+- Penpot design: on-demand only. Only when Penpot is explicitly requested, consult its skill and workflow; no default invocation.
+- REA: explicit owner request only for the named investigation. Read `.agents/skills/rea/SKILL.md` or `.claude/skills/rea/SKILL.md`; never auto-install or run.
+- Opt-in specialist skills: editorial-diagrams, design-reconnaissance, interactive-2d-scenes, public-data-scout, stitch-concept-review. Stitch remains explicit-only.
+- HUGGING_FACE_CAPABILITIES: ml-justification and hf-hub-research; bounded research only.
+- Web quality: web-quality-audit, web-quality-performance, web-quality-core-web-vitals, web-quality-accessibility, web-quality-seo, web-quality-best-practices. Select relevant checks.
+- Full mandatory policy for these and all other capabilities remains in AGENT_CAPABILITY_POLICY.md. In particular, read its **Private growth data for agents** section before any authorized analytics task.
+
 # Working agreement for coding agents
 
 ## Search growth / revenue / Chris Izworski SERP handoff — October 9, 2026

@@ -38,9 +38,9 @@ These are registered to avoid redundant general-purpose frameworks. A parent rel
 | SE-003 Domain growth systems | Unversioned domain playbooks, not global OSs | [Outdoors Now](OUTDOORS_NOW_GROWTH_SYSTEM.md), [Detroit pilot](DETROIT_DISCOVERY_PILOT.md), [wine map](TC_WINE_MAP_GROWTH_SYSTEM.md) | Product-specific acquisition; PE-002/SE-001 | Verify each domain's active scope and comparable search/visitor outcomes; historical pilot docs do not prove ongoing activation. |
 | EX-007 Domain journey and guide systems | Domain-specific; Seaway Python document v1.0 | [Field Guide Network](FIELD_GUIDE_ROADMAP.md), [Seaway Journey](SEAWAY_JOURNEY_OS_2026_11_05.md), [Seaway Python Intelligence](SEAWAY_PYTHON_INTELLIGENCE_OS_2026_11_05.md) | Apply EX-001/PY-001 to specific products, not parallel general frameworks | Product-specific source and journey receipts only; verify current applicability before reuse. |
 
-Other personal or professional operating frameworks outside the website network are out of scope for this public repository. Maintain their inventory separately in an appropriate owner-authorized private location; do not import unrelated project details.
-
 | PE-004 Portfolio constitution and universal execution | Candidate; schema 1 | [Constitution](PORTFOLIO_CONSTITUTION.md), [execution](UNIVERSAL_AGENT_EXECUTION.md), [utilities](../ops/agent-execution/) | Shared strategic priorities and provider-neutral records under PE-001; no separate OS or authority | Structural tests proposed; provider qualification and actual adoption NOT VERIFIED. Existing privacy and release gates remain. |
+
+Other personal or professional operating frameworks outside the website network are out of scope for this public repository. Maintain their inventory separately in an appropriate owner-authorized private location; do not import unrelated project details.
 
 ## 3. Lifecycle, evidence and maintenance
 

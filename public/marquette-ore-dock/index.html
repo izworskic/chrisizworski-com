@@ -4,35 +4,60 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Marquette Ore Dock Ship Watch | Chris Izworski</title>
-<meta name="description" content="Explore recent AIS vessel reports near Marquette’s working ore dock and across Lake Superior. Select a ship and find the public Presque Isle viewpoint.">
+<meta name="description" content="Is an ore boat at Marquette's working Upper Harbor dock, or heading in? Live ship reports, distance out, and where to watch from Presque Isle.">
 <meta name="robots" content="noindex,follow">
 <meta name="theme-color" content="#f8f6f1">
 <link rel="canonical" href="https://chrisizworski.com/marquette-ore-dock/">
 <link rel="icon" href="/favicon.ico">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Marquette Ore Dock Ship Watch">
-<meta property="og:description" content="Know the working ore dock, the public Presque Isle viewpoint, and what a ship position can actually tell you.">
+<meta property="og:description" content="Which ore boat is at the working Upper Harbor dock, which ones are coming, and where to watch from Presque Isle Park.">
 <meta property="og:url" content="https://chrisizworski.com/marquette-ore-dock/">
 <meta property="og:image" content="https://chrisizworski.com/marquette-ore-dock/ore-dock-from-presque-isle.webp">
 <link rel="stylesheet" href="/vendor/leaflet/leaflet.css">
 <link rel="stylesheet" href="/assets/soo-vessel-icons.css">
-<link rel="stylesheet" href="./watch.css?v=duluth-symbol-20261203">
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Person","@id":"https://chrisizworski.com/#person","name":"Chris Izworski","url":"https://chrisizworski.com/"},{"@type":"WebSite","@id":"https://chrisizworski.com/#website","url":"https://chrisizworski.com/","publisher":{"@id":"https://chrisizworski.com/#person"}},{"@type":"WebApplication","@id":"https://chrisizworski.com/marquette-ore-dock/#tool","url":"https://chrisizworski.com/marquette-ore-dock/","name":"Marquette Ore Dock Ship Watch","dateModified":"2026-12-03","applicationCategory":"TravelApplication","isAccessibleForFree":true,"author":{"@id":"https://chrisizworski.com/#person"},"creator":{"@id":"https://chrisizworski.com/#person"},"isPartOf":{"@id":"https://chrisizworski.com/#website"}}]}</script>
+<link rel="stylesheet" href="/assets/ship-watch-live-map.css?v=20261203-map-detail">
+<link rel="stylesheet" href="./depth.css?v=20261204-report-evidence">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Person","@id":"https://chrisizworski.com/#person","name":"Chris Izworski","url":"https://chrisizworski.com/"},{"@type":"WebSite","@id":"https://chrisizworski.com/#website","url":"https://chrisizworski.com/","publisher":{"@id":"https://chrisizworski.com/#person"}},{"@type":"WebApplication","@id":"https://chrisizworski.com/marquette-ore-dock/#tool","url":"https://chrisizworski.com/marquette-ore-dock/","name":"Marquette Ore Dock Ship Watch","dateModified":"2026-12-04","applicationCategory":"TravelApplication","isAccessibleForFree":true,"author":{"@id":"https://chrisizworski.com/#person"},"creator":{"@id":"https://chrisizworski.com/#person"},"isPartOf":{"@id":"https://chrisizworski.com/#website"}},{"@type": "BreadcrumbList", "@id": "https://chrisizworski.com/marquette-ore-dock/#breadcrumb", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://chrisizworski.com/"}, {"@type": "ListItem", "position": 2, "name": "Freighters", "item": "https://chrisizworski.com/freighters/"}, {"@type": "ListItem", "position": 3, "name": "Marquette Ore Dock Ship Watch", "item": "https://chrisizworski.com/marquette-ore-dock/"}]},{"@type": "FAQPage", "@id": "https://chrisizworski.com/marquette-ore-dock/#faq", "mainEntity": [{"@type": "Question", "name": "Is there an ore boat at the Marquette dock today?", "acceptedAnswer": {"@type": "Answer", "text": "The top of this page reads the latest AIS position reports and names any ship reported within 600 meters of the Upper Harbor ore dock, plus reports with a recent course toward Marquette or a crew-entered Marquette destination. AIS reports can be up to 30 minutes old, and a single report near the dock does not confirm a berth or loading."}}, {"@type": "Question", "name": "Which ore dock in Marquette is still used?", "acceptedAnswer": {"@type": "Answer", "text": "The Upper Harbor ore dock at Presque Isle, built by the Lake Superior and Ishpeming Railroad in 1911 and 1912. The Lower Harbor ore dock downtown, built for the Duluth, South Shore and Atlantic in 1931 and 1932, has not been used since 1971."}}, {"@type": "Question", "name": "Where is the best place to watch an ore boat load in Marquette?", "acceptedAnswer": {"@type": "Answer", "text": "From the public Presque Isle Park entrance off Lakeshore Boulevard, looking south across the Upper Harbor. The dock and its industrial access are not public."}}, {"@type": "Question", "name": "What do ships load at the Marquette ore dock?", "acceptedAnswer": {"@type": "Answer", "text": "Taconite pellets: crushed ore with the iron separated out, rolled into balls about an inch across and fired at more than 2,000 degrees Fahrenheit. Most come from the Tilden Mine, about 15 miles west."}}, {"@type": "Question", "name": "How much can the Marquette ore dock hold?", "acceptedAnswer": {"@type": "Answer", "text": "The 1,200-foot dock has 200 pockets. Each holds up to 250 tons of pellets, for a total capacity of about 50,000 tons."}}, {"@type": "Question", "name": "When do ore boats stop coming to Marquette?", "acceptedAnswer": {"@type": "Answer", "text": "Ships bound for the lower lakes have to pass the Soo Locks, which close each year from January 15 to March 25."}}]}]}</script>
 <script defer src="/vendor/leaflet/leaflet.js"></script>
 <script defer src="/assets/seaway-vessel-icons.js"></script>
 <script defer src="/assets/ais-movement.js?v=20261124"></script>
-<script defer src="/assets/ship-watch-live-map.js?v=20261203-policy-guard"></script>
-<link rel="stylesheet" href="/assets/ship-watch-live-map.css?v=20261203-map-detail">
-<noscript><style>.live-watch[data-ship-watch],[data-live-park]{display:none!important}</style></noscript>
+<script defer src="/assets/marquette-approach.js?v=20261204-report-evidence"></script>
+<script defer src="./approach.js?v=20261204-report-evidence"></script>
+<script defer src="/assets/ship-watch-live-map.js?v=20261204-report-evidence"></script>
+<noscript><style>.live-watch[data-ship-watch],[data-live-park],[data-js-only]{display:none!important}</style></noscript>
 </head>
-<body>
+<body data-analytics-page="marquette-ore-dock">
 <a class="skip" href="#main">Skip to Marquette Ore Dock Ship Watch</a>
-<header class="bar"><nav aria-label="Freighter tools"><a class="brand" href="/freighters/">Freighter Central</a><a href="/great-lakes-freighter-tracking/">Great Lakes ship map ↗</a></nav></header>
-<main id="main">
-<div class="chart-title">
- <div><p class="eyebrow">LAKE SUPERIOR / MARQUETTE, MI</p><h1>Marquette Ore Dock Ship Watch</h1></div>
- <a class="shore-jump" href="#shore-view">Presque Isle viewing area ↓</a>
-</div>
+<div class="header"><p class="site-title"><a href="/">Chris Izworski</a></p></div>
+<nav class="nav" aria-label="Site"><a href="/">Home</a><a href="/about/">About</a><a href="/tools/">Tools</a><a href="/guides/">Guides</a><a href="/great-lakes/">Great Lakes</a><a href="/freighters/">Freighters</a><a href="/blog/">Blog</a></nav>
+<div class="live-strip"><span class="live-label">Lake Superior shipping</span><span class="live-status" id="season-status">Soo Locks closed January 15 to March 25</span></div>
+<main id="main" class="body">
+<div class="breadcrumb"><a href="/">Home</a> &rsaquo; <a href="/freighters/">Freighters</a> &rsaquo; Marquette Ore Dock</div>
+<h1 class="page-title">Marquette Ore Dock Ship Watch</h1>
+<p class="sub">The working Upper Harbor ore dock at Presque Isle. Which ore boat is there now, which ones are heading in and how far out they are, and where to stand to watch.</p>
+
+<section class="dock-now" id="dock-now" aria-labelledby="dock-now-title" aria-live="polite" data-no-ads>
+  <p class="kicker">At the Upper Harbor ore dock now</p>
+  <h2 id="dock-now-title">Ships at the Marquette ore dock</h2>
+  <div id="dock-now-body"><p>This reads the latest vessel position reports within 150 miles of the dock. <noscript>Live reports need JavaScript. Use the <a href="https://ais.boatnerd.com/passage/port/Marquette">current Marquette passage reports</a> instead.</noscript></p></div>
+  <p class="actions"><a class="outline" href="https://ais.boatnerd.com/passage/port/Marquette">Current Marquette passage reports ↗</a> <a href="#approach">Approach dial</a> <a href="#shore-view">Presque Isle viewing area</a></p>
+</section>
+
+<section class="approach" id="approach" aria-labelledby="approach-title">
+  <h2 class="sh" id="approach-title">Who is coming in</h2>
+  <p>Ore boats reach Marquette across open Lake Superior: from the east after the Soo Locks, or from the west and northwest. The dial puts the dock in the middle, north at the top. <span data-js-only>Each reported ship within 60 miles is drawn by bearing and distance; orange marks a recent course toward Marquette; a dashed outline marks a crew-entered Marquette destination without an aligned recent course. Relevant ships farther out sit on the rim.</span></p>
+  <div class="dial-wrap">
+    <svg class="dial" id="approach-dial" viewBox="0 0 420 420" role="group" aria-labelledby="dial-title dial-desc"><title id="dial-title">Ships around the Marquette ore dock</title><desc id="dial-desc">Range rings at 10, 25 and 50 miles from the Upper Harbor ore dock, north at the top. Reported ships are drawn by bearing and distance. Directions toward the Soo Locks (east), Duluth (west) and Thunder Bay (northwest) are marked inside the rim.</desc><circle class="dial-face" cx="210" cy="210" r="180"/><circle class="ring" cx="210" cy="210" r="150.0"/><text class="ring-label" x="214" y="73.0">50 mi</text><circle class="ring" cx="210" cy="210" r="75.0"/><text class="ring-label" x="214" y="148.0">25 mi</text><circle class="ring" cx="210" cy="210" r="30.0"/><text class="ring-label" x="214" y="193.0">10 mi</text><line class="tick" x1="210.0" y1="38.0" x2="210.0" y2="30.0"/><text class="card" x="210.0" y="55.0">N</text><line class="tick" x1="210.0" y1="382.0" x2="210.0" y2="390.0"/><text class="card" x="210.0" y="375.0">S</text><line class="place-tick" x1="378.0" y1="212.9" x2="392.0" y2="213.2"/><text class="place" x="372.0" y="204.8" text-anchor="end">Soo Locks</text><text class="place-mi" x="372.0" y="217.8" text-anchor="end">144 mi</text><line class="place-tick" x1="42.6" y1="195.4" x2="28.7" y2="194.1"/><text class="place" x="48.6" y="187.9" text-anchor="start">Duluth</text><text class="place-mi" x="48.6" y="200.9" text-anchor="start">223 mi</text><line class="place-tick" x1="118.5" y1="69.1" x2="110.9" y2="57.4"/><text class="place" x="121.8" y="88.1" text-anchor="start">Thunder Bay</text><text class="place-mi" x="121.8" y="101.1" text-anchor="start">154 mi</text><circle class="dock-dot" cx="210" cy="210" r="7"/><text class="dock-label" x="210" y="232" text-anchor="middle">Ore dock</text><g id="dial-ships"></g></svg>
+    <div class="dial-side">
+      <ul class="dial-key" aria-hidden="true"><li class="k-dock">At the dock area</li><li class="k-in">Recent course toward Marquette</li><li class="k-dest">Crew-entered destination only</li><li class="k-other">Other ship</li></ul>
+      <ol class="dial-list" id="dial-list" data-js-only></ol>
+      <p class="note">The course indicator uses reports no more than 15 minutes old, at 3 knots or more and within 25° of the dock bearing. A crew-entered destination is separate. Neither confirms an arrival. Distances are straight-line miles from the dock. No arrival times are estimated.</p>
+    </div>
+  </div>
+</section>
+
+<h2 class="sh" id="live-map">Live map</h2>
 <noscript><p id="live-no-js" class="live-source-link">The interactive ship map needs JavaScript. <a href="https://ais.boatnerd.com/passage/port/Marquette">Current Marquette passage reports ↗</a>.</p></noscript>
 <section class="live-watch" data-ship-watch="marquette" aria-label="Recent AIS ship map">
   <div class="live-toolbar"><div><strong id="live-status" role="status">Checking current AIS reports…</strong><p id="live-checked"></p></div><button id="live-refresh" type="button">Refresh vessels</button></div>
@@ -43,16 +68,85 @@
   </div>
 </section>
 <p class="live-source-link"><a href="https://ais.boatnerd.com/passage/port/Marquette">Current Marquette passage reports ↗</a> · <a href="/great-lakes-freighter-tracking/">Great Lakes ship map ↗</a></p>
+
 <section id="shore-view" class="shore" aria-labelledby="shore-title">
+ <h2 class="sh shore-sh">Where to watch from shore</h2>
  <figure><img src="./ore-dock-from-presque-isle.webp" alt="Ore boat and the working ore dock viewed from the public shoreline at Presque Isle Park" width="1200" height="900" loading="lazy"><figcaption>Actual Presque Isle shore view · Sept. 2023, not current. <a href="https://commons.wikimedia.org/wiki/File:Ore_Docks_viewed_from_Presque_Isle_Park,_Marquette,_MI.jpg">Wickanninish</a>, resized · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.</figcaption></figure>
  <div><p class="eyebrow">THE VIEW FROM SHORE</p><h2 id="shore-title">Presque Isle Park entrance</h2><button type="button" data-live-park="presque">Show on map</button><p>At the public entrance off Lakeshore Boulevard, look south across Upper Harbor. You don’t need the seasonal loop or the breakwater. The dock and industrial access are not public.</p><p>The City says the south part of Peter White Drive is plowed during park hours in winter; the seasonal loop closes to vehicles.</p><div class="shore-actions"><a href="https://www.google.com/maps/search/?api=1&amp;query=Presque%20Isle%20Park%2C%20Marquette%2C%20Michigan" data-track-tool="marquette-ore-dock" data-placement="park-map">Find the public park ↗</a><a href="https://marquettemi.gov/community-services/parks-and-recreation/presque-isle-park/">Check city access and hours ↗</a></div></div>
 </section>
+
+<section aria-labelledby="two-docks-title">
+  <h2 class="sh" id="two-docks-title">Two ore docks, one still working</h2>
+  <p>Marquette has two giant concrete ore docks, and visitors often go to the wrong one. The downtown Lower Harbor dock is the landmark in most photos; it has not loaded a ship since 1971. The working dock is the Upper Harbor dock beside Presque Isle Park.</p>
+  <div class="table-scroll"><table class="data">
+    <caption>Marquette's two ore docks</caption>
+    <thead><tr><th scope="col"></th><th scope="col">Upper Harbor (Presque Isle) dock</th><th scope="col">Lower Harbor dock</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Status</th><td>Working: loads taconite pellets</td><td>Idle since 1971; closed to the public</td></tr>
+      <tr><th scope="row">Built</th><td>1911&ndash;1912, Lake Superior and Ishpeming Railroad</td><td>1931&ndash;1932, Duluth, South Shore and Atlantic Railway</td></tr>
+      <tr><th scope="row">Length</th><td>1,200 ft</td><td>969 to 989 ft (sources differ)</td></tr>
+      <tr><th scope="row">Pockets</th><td>200</td><td>150</td></tr>
+      <tr><th scope="row">Where</th><td>Upper Harbor, south of Presque Isle Park, off Lakeshore Boulevard</td><td>Lower Harbor, beside downtown</td></tr>
+    </tbody>
+  </table></div>
+  <p class="note">Sources: <a href="https://sah-archipedia.org/buildings/MI-01-MQ4">SAH Archipedia, LS&amp;I ore dock</a>; <a href="https://michiganrailroads.com/stations-locations/116-marquette-county-52/629-marquette-county-ore-docks/7364-presque-isle-mi-ls-i-1912-concrete-dock">Michigan Railroads, 1912 LS&amp;I dock</a>; <a href="https://casite-773312.cloudaccess.net/stations-locations/116-marquette-county-52/629-marquette-county-ore-docks/7363-marquette-mi-1932-concrete-ore-dock">Michigan Railroads, 1932 DSS&amp;A dock</a>; <a href="https://www.hmdb.org/m.asp?m=216246">Iron Ore Heritage Trail marker</a>; <a href="https://www.interlochenpublicradio.org/michigan-arts-culture/2015-09-01/marquette-ore-docks-a-reminder-of-the-citys-maritime-and-mining-heritage">Interlochen Public Radio, 2015</a>.</p>
+</section>
+
+<section aria-labelledby="pocket-title">
+  <h2 class="sh" id="pocket-title">How a pocket dock fills a ship</h2>
+  <div class="stat-grid">
+    <div><p class="big">200</p><p>pockets along the dock</p></div>
+    <div><p class="big">250 tons</p><p>of pellets per pocket, at most</p></div>
+    <div><p class="big">50,000 tons</p><p>total dock capacity</p></div>
+    <div><p class="big">15 mi</p><p>to the Tilden Mine, the main source</p></div>
+  </div>
+  <p>Trains run out onto the top of the dock, about 75 feet above the water, and drop pellets into pockets below the tracks. When a ship ties up alongside, steel chutes are lowered from the pockets into its open hatches and the pellets pour in by gravity, which is the moment worth watching from shore.</p>
+  <p>The cargo is taconite. After mining, the ore is crushed and the iron separated out, then mixed with a binder, rolled into balls about an inch across and fired in a kiln at more than 2,000 degrees Fahrenheit. Cliffs owns and operates the dock; its Upper Peninsula mines feed it.</p>
+  <p class="note">Sources: <a href="https://www.interlochenpublicradio.org/michigan-arts-culture/2015-09-01/marquette-ore-docks-a-reminder-of-the-citys-maritime-and-mining-heritage">Interlochen Public Radio</a> (pockets, capacity, owner); <a href="https://clui.org/ludb/site/marquette-lsi-railroad-ore-dock">Center for Land Use Interpretation</a> (Tilden Mine); <a href="https://michiganrailroads.com/stations-locations/116-marquette-county-52/629-marquette-county-ore-docks/7364-presque-isle-mi-ls-i-1912-concrete-dock">Michigan Railroads</a> (height, pockets); <a href="https://www.travelmarquette.com/blog/post/oredocks/">Travel Marquette</a> (taconite).</p>
+</section>
+
+<section aria-labelledby="season-title">
+  <h2 class="sh" id="season-title">Shipping season</h2>
+  <div class="stat-grid three">
+    <div><p class="big">Mar 25</p><p>Usual Poe Lock reopening</p></div>
+    <div><p class="big">Jan 15</p><p>Usual Poe Lock closing</p></div>
+    <div><p class="big">E or W</p><p>Ships arrive from the Soo or from western Lake Superior</p></div>
+  </div>
+  <p>Lake Superior's only way to the lower lakes is the St. Marys River and the Soo Locks. Pellets loaded at Marquette for the lower lakes have to pass the locks, so the usual winter closure interrupts that route. See <a href="/soo-locks/">Soo Locks Schedule Today</a> for the season status and the ship heading for the locks now.</p>
+</section>
+
+<section class="faq" aria-labelledby="faq-title">
+  <h2 class="sh" id="faq-title">Common questions</h2>
+  <h3>Is there an ore boat at the Marquette dock today?</h3>
+  <p>The top of this page reads the latest AIS position reports and names any ship reported within 600 meters of the Upper Harbor ore dock, plus reports with a recent course toward Marquette or a crew-entered Marquette destination. AIS reports can be up to 30 minutes old, and a single report near the dock does not confirm a berth or loading.</p>
+  <h3>Which ore dock in Marquette is still used?</h3>
+  <p>The Upper Harbor ore dock at Presque Isle, built by the Lake Superior and Ishpeming Railroad in 1911 and 1912. The Lower Harbor ore dock downtown, built for the Duluth, South Shore and Atlantic in 1931 and 1932, has not been used since 1971.</p>
+  <h3>Where is the best place to watch an ore boat load in Marquette?</h3>
+  <p>From the public Presque Isle Park entrance off Lakeshore Boulevard, looking south across the Upper Harbor. The dock and its industrial access are not public.</p>
+  <h3>What do ships load at the Marquette ore dock?</h3>
+  <p>Taconite pellets: crushed ore with the iron separated out, rolled into balls about an inch across and fired at more than 2,000 degrees Fahrenheit. Most come from the Tilden Mine, about 15 miles west.</p>
+  <h3>How much can the Marquette ore dock hold?</h3>
+  <p>The 1,200-foot dock has 200 pockets. Each holds up to 250 tons of pellets, for a total capacity of about 50,000 tons.</p>
+  <h3>When do ore boats stop coming to Marquette?</h3>
+  <p>Ships bound for the lower lakes have to pass the Soo Locks, which close each year from January 15 to March 25.</p>
+</section>
+
 <details class="sources"><summary>Map sources and cameras</summary><ul>
  <li>Recent AIS positions are supplied by <a href="https://openwaters.io/ais/">Open Waters AIS</a> when authorized. The vessel symbol represents type and screen-size band, not literal hull size or heading. A reported position near the dock does not verify loading, berthing or an arrival time. No recent reports does not establish an empty harbor.</li>
  <li><strong>No verified working-berth camera.</strong> <a href="https://superiorwatersheds.org/webcams">Presque Isle Middle Bay ↗</a> is for shoreline conditions; <a href="https://wzmq19.com/weather/cameras/">WZMQ’s waterfront camera ↗</a> shows the historic Lower Harbor dock downtown, not this working dock.</li>
  <li><a href="https://www.nauticalcharts.noaa.gov/publications/coast-pilot/files/cp6/CPB6_WEB.pdf#page=457">NOAA Coast Pilot: Upper Harbor wharves</a> · <a href="https://www.census.gov/geographies/mapping-files/time-series/geo/tiger-line-file.html">Census/TIGER shoreline fallback</a> · <a href="https://www.openstreetmap.org/way/216267672">Mapped dock outline</a> (<a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors, ODbL</a>). For shore viewing, not navigation.</li>
  </ul></details>
+
+<section class="related" aria-labelledby="related-title">
+  <h2 class="sh" id="related-title">Follow the ship beyond Marquette</h2>
+  <ul class="related-list">
+    <li><a href="/soo-locks/">Soo Locks Schedule Today</a><span>Most Marquette pellets pass here next.</span></li>
+    <li><a href="/great-lakes-freighter-tracking/">Great Lakes Ship Tracker</a><span>Every reporting freighter across the five lakes.</span></li>
+    <li><a href="/great-lakes-ship-watching-spots/">Great Lakes ship-watching spots</a><span>The best shore viewpoints around the lakes.</span></li>
+    <li><a href="/freighters/">Freighter Central</a><span>All of the site's ship tools in one place.</span></li>
+  </ul>
+</section>
 </main>
-<footer class="footer">Built by <a href="/">Chris Izworski</a> <span>·</span> <a href="/freighters/">Great Lakes Freighter Central</a></footer>
+<div class="footer">Marquette, Michigan &middot; Built by <a href="/chris-izworski/" rel="author">Chris Izworski</a> &middot; Updated December 2026 &middot; <a href="/freighters/">Great Lakes Freighter Central</a></div>
 </body>
 </html>

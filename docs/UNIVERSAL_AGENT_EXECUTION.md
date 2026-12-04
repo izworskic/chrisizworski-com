@@ -10,3 +10,6 @@ npm run os:doctor checks local files, not authenticated capabilities. os:route a
 
 ## Qualification
 Run fresh Codex, Claude and Gemini sessions with identical pinned inputs: new tool, redesign, incident, freshness, model correction, commercial assessment, resume another agent's PR, unauthorized release. Capture client/model/version, available capabilities, baseline and candidate output, route, actual evidence, hard-gate violations, cost and time. Zero hard-gate violations required. No provider certified yet. Test interruption, concurrency, missing credentials and stale evidence. After owner-approved release and qualification, pilot sequential authorized handoffs on one existing tool; only then consider metered delegation and sibling-repo rollout under each owning repo's authority. No new service, schedule, production dependency or paid API required for this foundation.
+
+
+Use the pinned [cross-provider qualification suite](skill-evals/universal-agent-execution.md) for actual baseline/candidate and handoff runs. Structural validation cannot qualify an agent. Do not launch a new paid provider or claim a different model's output on its behalf.
