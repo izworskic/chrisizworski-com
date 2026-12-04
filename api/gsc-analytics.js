@@ -36,7 +36,8 @@ module.exports = async (req, res) => {
     if (view === 'collect') {
       const { report, stored } = await collectGscAnalytics();
       console.log(JSON.stringify(compactLogSummary(report)));
-      res.status(200).json({ ok: true, generatedAt: report.generatedAt, stored, totals: report.totals.current, breakoutCount: report.pages.breakout.length });
+      // The scheduled workflow prints this body into a public GitHub Actions log: no Search Console figures here.
+      res.status(200).json({ ok: true, generatedAt: report.generatedAt, stored, breakoutCount: report.pages.breakout.length });
       return;
     }
     if (view === 'report') {
