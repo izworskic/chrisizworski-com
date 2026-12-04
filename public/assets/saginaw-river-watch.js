@@ -52,7 +52,7 @@
     for (const s of river) {
       const li = node('li', null, 'stop ship ' + s.direction);
       li.dataset.mile = String(s.mile);
-      const mi = node('span', s.mile.toFixed(1), 'mi'), mark = node('span', s.direction === 'upriver' ? '↓' : s.direction === 'downriver' ? '↑' : '●', 'mark');
+      const mi = node('span', s.mile.toFixed(1), 'mi'), mark = node('span', s.direction === 'upriver' ? '→' : s.direction === 'downriver' ? '←' : '●', 'mark');
       mark.setAttribute('aria-hidden', 'true');
       const text = node('div');
       text.append(node('strong', s.name), node('span', DIR[s.direction] + ' · ' + (s.speed != null ? s.speed.toFixed(1) + ' kn' : 'speed not reported') + ' · ' + age(s.ageMinutes)));
