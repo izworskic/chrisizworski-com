@@ -21,8 +21,8 @@
 <script defer src="/vendor/leaflet/leaflet.js"></script>
 <script defer src="/assets/seaway-vessel-icons.js"></script>
 <script defer src="/assets/ais-movement.js?v=20261124"></script>
-<script defer src="/assets/ship-watch-live-map.js?v=20261203-os-review"></script>
-<link rel="stylesheet" href="/assets/ship-watch-live-map.css?v=20261203-live">
+<script defer src="/assets/ship-watch-live-map.js?v=20261203-map-detail"></script>
+<link rel="stylesheet" href="/assets/ship-watch-live-map.css?v=20261203-map-detail">
 </head>
 <body>
 <a class="skip" href="#main">Skip to Marquette Ore Dock Ship Watch</a>
@@ -32,7 +32,6 @@
  <div><p class="eyebrow">LAKE SUPERIOR / MARQUETTE, MI</p><h1>Marquette Ore Dock Ship Watch</h1></div>
  <a class="shore-jump" href="#shore-view">Presque Isle viewing area ↓</a>
 </div>
-<p class="live-source-link"><a href="https://ais.boatnerd.com/passage/port/Marquette">Current Marquette passage reports ↗</a> · <a href="/great-lakes-freighter-tracking/">Great Lakes ship map ↗</a></p>
 <section class="live-watch" data-ship-watch="marquette" aria-label="Recent AIS ship map">
   <div class="live-toolbar"><div><strong id="live-status" role="status">Checking current AIS reports…</strong><p id="live-checked"></p></div><button id="live-refresh" type="button">Refresh vessels</button></div>
   <div class="live-controls"><div role="group" aria-label="Map extent"><button type="button" data-live-extent="local">Upper Harbor</button><button type="button" data-live-extent="region">Harbor approaches</button><button type="button" data-live-extent="lakes">Great Lakes</button></div><label class="live-search">Find a ship <input id="live-search" type="search" placeholder="Name or MMSI"></label></div>
@@ -41,6 +40,7 @@
     <aside class="live-side" aria-label="Vessel details and visible reports"><div id="live-inspector" hidden></div><h2 id="live-list-title">Ships in this map view</h2><p id="live-list-note">Waiting for current AIS reports.</p><ul id="live-vessels"></ul></aside>
   </div>
 </section>
+<p class="live-source-link"><a href="https://ais.boatnerd.com/passage/port/Marquette">Current Marquette passage reports ↗</a> · <a href="/great-lakes-freighter-tracking/">Great Lakes ship map ↗</a></p>
 <section id="shore-view" class="shore" aria-labelledby="shore-title">
  <figure><img src="./ore-dock-from-presque-isle.webp" alt="Ore boat and the working ore dock viewed from the public shoreline at Presque Isle Park" width="1200" height="900" loading="lazy"><figcaption>Actual Presque Isle shore view · Sept. 2023, not current. <a href="https://commons.wikimedia.org/wiki/File:Ore_Docks_viewed_from_Presque_Isle_Park,_Marquette,_MI.jpg">Wickanninish</a>, resized · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.</figcaption></figure>
  <div><p class="eyebrow">THE VIEW FROM SHORE</p><h2 id="shore-title">Presque Isle Park entrance</h2><button type="button" data-live-park="presque">Show on map</button><p>At the public entrance off Lakeshore Boulevard, look south across Upper Harbor. You don’t need the seasonal loop or the breakwater. The dock and industrial access are not public.</p><p>The City says the south part of Peter White Drive is plowed during park hours in winter; the seasonal loop closes to vehicles.</p><div class="shore-actions"><a href="https://www.google.com/maps/search/?api=1&amp;query=Presque%20Isle%20Park%2C%20Marquette%2C%20Michigan" data-track-tool="marquette-ore-dock" data-placement="park-map">Find the public park ↗</a><a href="https://marquettemi.gov/community-services/parks-and-recreation/presque-isle-park/">Check city access and hours ↗</a></div></div>

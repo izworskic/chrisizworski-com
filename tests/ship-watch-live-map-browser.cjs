@@ -22,7 +22,7 @@ const server=http.createServer((req,res)=>{const p=new URL(req.url,'http://local
   assert.equal(await page.locator('#live-vessels').getByRole('button',{name:'TEST DISTANT'}).count(),0);
   const map=page.locator('#live-ship-map');
   const tileZoom=async()=>{await page.waitForFunction(()=>!!document.querySelector('#live-ship-map .leaflet-tile[src]'));return map.locator('.leaflet-tile[src]').last().evaluate(e=>Number(new URL(e.src).pathname.split('/').at(-3)));};
-  const localZoom=await tileZoom();assert.ok(localZoom>=11&&localZoom<=14,'Unexpected local opening zoom '+localZoom);
+  const localZoom=await tileZoom();assert.ok(localZoom>=(route.includes('marquette')?12:11)&&localZoom<=14,'Unexpected local opening zoom '+localZoom);
   // Verify both shore/harbor scale and the opening selected vessel without moving the map.
   assert.ok(await map.locator('.live-vessel-marker[title="TEST LOCAL"]').isVisible());
   if(real)await page.waitForFunction(()=>document.getElementById('live-map-note').textContent.startsWith('CARTO ·')&&[...document.querySelectorAll('#live-ship-map .leaflet-tile-loaded')].some(i=>i.naturalWidth>32),null,{timeout:20000});

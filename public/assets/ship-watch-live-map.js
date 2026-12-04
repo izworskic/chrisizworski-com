@@ -4,7 +4,7 @@ const root=document.querySelector('[data-ship-watch]');if(!root)return;
 const by=id=>document.getElementById(id), E=window.GreatLakesAisEvidence, icons=window.SeawayVesselIcons;
 const site=root.dataset.shipWatch, bay=site==='saginaw';
 const cfg=bay?{local:[[43.586,-83.913],[43.655,-83.825]],region:[[43.58,-84.02],[44.18,-83.05]],park:[['wenonah','Wenonah Park',[43.597778,-83.89222]],['veterans','Veterans Memorial Park',[43.595755127707,-83.8986283315992]],['smith','Smith Park',[43.615587961123,-83.8461971282959]]]}:
-{local:[[46.560,-87.404],[46.604,-87.342]],region:[[46.37,-87.8],[47.1,-86.15]],park:[['presque','Presque Isle public shore',[46.580989,-87.383867]]]};
+{local:[[46.5705,-87.400],[46.5905,-87.372]],region:[[46.37,-87.8],[47.1,-86.15]],park:[['presque','Presque Isle public shore',[46.580989,-87.383867]]]};
 const lakeBounds=[[41,-93],[49,-76]], host=by('live-ship-map'),list=by('live-vessels'),search=by('live-search'),detail=by('live-inspector'),refresh=by('live-refresh');
 const node=(tag,value)=>{const e=document.createElement(tag);if(value!==undefined)e.textContent=value;return e;};
 const text=(id,value)=>{by(id).textContent=value;};
@@ -39,7 +39,7 @@ function initMap(){
    if(Array.isArray(d.channel)&&d.channel.length>1&&d.channel.every(coords))L.polyline(d.channel,{weight:1,color:'#497e94',dashArray:'4 7',interactive:false}).addTo(map);
    for(const p of d.docks||[])if(coords(p.point)&&typeof p.name==='string')L.circleMarker(p.point,{radius:3,color:'#fff',weight:1,fillColor:'#78451f',fillOpacity:1}).bindTooltip(node('span',p.name+' · commercial dock')).addTo(map);
  }).catch(()=>{});
- else{const ne=[[46.5806475,-87.3894793],[46.5775844,-87.3856410]],sw=[[46.5805625,-87.3895686],[46.5774832,-87.3858330]];L.polygon([...ne,...sw.slice().reverse()],{color:'#233d48',weight:2,fillOpacity:.85}).bindTooltip('Working ore dock').addTo(map);}
+ else{const ne=[[46.5806475,-87.3894793],[46.5775844,-87.3856410]],sw=[[46.5805625,-87.3895686],[46.5774832,-87.3858330]];L.polygon([...ne,...sw.slice().reverse()],{color:'#233d48',weight:2,fillOpacity:.85}).bindTooltip('Working ore dock').addTo(map);L.polyline(ne,{color:'#a35c22',weight:3,interactive:false}).addTo(map);}
  map.on('moveend',renderList);map.on('zoomend',()=>{syncMarkers();renderList();});
  // Enable wheel zoom only when the map has focus; the page remains scrollable.
  host.addEventListener('focusin',()=>map.scrollWheelZoom.enable());host.addEventListener('focusout',e=>{if(!host.contains(e.relatedTarget))map.scrollWheelZoom.disable();});
@@ -49,7 +49,7 @@ function fresh(){const now=Date.now();return data&&E?data.vessels.filter(v=>E.po
 function matches(v){const q=search.value.trim().toLowerCase();return !q||name(v).toLowerCase().includes(q)||String(v.mmsi).includes(q);}
 function icon(v){const picked=String(v.mmsi)===selected,g=icons.icon(v,{zoom:map.getZoom(),selected:picked}),m=E.motion(v,Date.now()),state=picked?'selected':m.state==='moving'?'local':m.state==='low-reported-speed'?'stopped':'motion-unknown';return {key:g.key+state,icon:L.divIcon({className:'live-vessel-marker ship-map-marker soo-ais-symbol type-'+g.kind+' size-'+g.band+' is-'+state,html:'<span class="ship-glyph" aria-hidden="true">'+g.html+'</span>',iconSize:g.size,iconAnchor:g.size.map(n=>Math.round(n/2)),popupAnchor:[0,-Math.round(g.size[1]/2)]})};}
 function speed(v){return numeric(v.speedKnots,0,102.1)?v.speedKnots.toFixed(1)+' kn':'Not reported';}
-function popup(v){const box=node('div');box.append(node('strong',name(v)),node('p',speed(v)+' · '+(v.destination||'Destination not reported')),node('p','Reported '+stamp(v.seen)));return box;}
+function popup(v){const box=node('div');box.append(node('strong',name(v)),node('p',speed(v)+' · '+(v.destination||'Destination not reported')),node('p','Course '+(numeric(v.course,0,359.9)?Math.round(v.course)+'°':'not reported')+' · '+(numeric(v.lengthMeters,1,500)?Math.round(v.lengthMeters*3.28084)+' ft':'Length not reported')),node('p','Reported '+stamp(v.seen)+' · '+(v.source||'Unknown source')));return box;}
 function syncMarkers(){
  if(!map)return;
  const current=new Map(fresh().filter(matches).map(v=>[String(v.mmsi),v]));

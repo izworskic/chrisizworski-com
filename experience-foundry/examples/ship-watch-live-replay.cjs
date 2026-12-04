@@ -31,9 +31,11 @@ const server=http.createServer((req,res)=>{const u=new URL(req.url,'http://local
  // Same action on the original map if it provides controls, otherwise record the missing interaction.
  const host=page.locator(mack?'#freighterMap':site==='saginaw'?'#live-ship-map, #river-map':'#live-ship-map, #carto-map');
  const zoom=host.locator('.leaflet-control-zoom-out').first();let zooms=0;
- if(await zoom.count()&&await zoom.isVisible()){for(let i=0;i<7;i++){if(await zoom.getAttribute('aria-disabled')==='true')break;await zoom.click();zooms++;await page.waitForTimeout(350);if(await marker('TEST DISTANT').count()&&await marker('TEST DISTANT').isVisible())break;}}
+ const inMap=async n=>{const q=marker(n);if(!(await q.count())||!(await q.isVisible())||!(await host.isVisible()))return false;const [a,b]=await Promise.all([q.boundingBox(),host.boundingBox()]);return !!a&&!!b&&a.x+a.width/2>b.x+8&&a.x+a.width/2<b.x+b.width-8&&a.y+a.height/2>b.y+8&&a.y+a.height/2<b.y+b.height-8;};
+ const closePopup=page.locator('.leaflet-popup-close-button').first();if(await closePopup.count()&&await closePopup.isVisible())await closePopup.click();
+ if(await zoom.count()&&await zoom.isVisible()){for(let i=0;i<7;i++){if(await zoom.getAttribute('aria-disabled')==='true')break;await zoom.click();zooms++;await page.waitForTimeout(350);if(await inMap('TEST DISTANT'))break;}}
  let distantSelected=false,reportedDestination=false;
- if(await marker('TEST DISTANT').count()&&await marker('TEST DISTANT').isVisible()){await marker('TEST DISTANT').click();const content=await detail.innerText();distantSelected=content.includes('TEST DISTANT');reportedDestination=content.includes('TEST REPORTED DESTINATION');}
+ if(await inMap('TEST DISTANT')){await marker('TEST DISTANT').click();const content=await detail.innerText();distantSelected=content.includes('TEST DISTANT');reportedDestination=content.includes('TEST REPORTED DESTINATION');}
  add('distant-current-report',distantSelected&&reportedDestination,{zooms,requests:calls,distantSelected,reportedDestination,route:page.url().includes(route)});
  // Old maps can have deliberate absence of current data, but a script exception is never a baseline gain.
  assert.deepEqual(errors,[]);await context.close();

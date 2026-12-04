@@ -34,6 +34,7 @@ jobs:
       - name: Live map interaction and fail-closed browser evidence
         run: SHIP_WATCH_SITE=saginaw node tests/ship-watch-live-map-browser.cjs
       - name: Three scoped Foundry before-after proofs
+        if: always()
         run: |
           node experience-foundry/examples/ship-watch-live-improvement.mjs
           for slug in bay-city-current-ships marquette-current-ships mackinac-viewport-ships; do
@@ -42,6 +43,7 @@ jobs:
             node scripts/experience-foundry.mjs assess --run "experience-foundry/drafts/$slug/run.json" --proof "build/experience-foundry/$slug/proof.json"
           done
       - name: Real CARTO base map and labeled fixture screenshots
+        if: always()
         run: |
           mkdir -p artifacts/ship-watch-live
           SHIP_WATCH_SITE=saginaw SHIP_WATCH_REAL_TILES=1 SCREENSHOTS="$PWD/artifacts/ship-watch-live" node tests/ship-watch-live-map-browser.cjs

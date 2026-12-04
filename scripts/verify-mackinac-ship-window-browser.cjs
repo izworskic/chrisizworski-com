@@ -170,6 +170,7 @@ const server=http.createServer((req,res)=>{
   assert.equal(await broadPage.locator('.tracker-ship-marker[title="TEST DISTANT VESSEL"]').count(),0);
   for(let i=0;i<5;i++){await broadPage.locator('#freighterMap .leaflet-control-zoom-out').click();await broadPage.clock.runFor(500);}
   await broadPage.locator('.tracker-ship-marker[title="TEST DISTANT VESSEL"]').waitFor();
+  assert.equal(await broadPage.locator('.mast-watch-place-pin').count(),0,'Wide-scale shore labels must not cover ship markers');
   await broadPage.locator('.tracker-ship-marker[title="TEST DISTANT VESSEL"]').click();
   assert.equal(await broadPage.locator('#ship-inspector-title').innerText(),'TEST DISTANT VESSEL');
   assert.match(await broadPage.locator('#freighterMap .leaflet-popup-content').innerText(),/TEST DISTANT VESSEL/);

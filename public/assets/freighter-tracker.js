@@ -456,19 +456,20 @@
   }
   function syncBridgeLandmarks(visible) {
     if(!map||!bridgePanel||!window.MackinacShipWindow)return;
-    if(!visible){
+    if(!visible||map.getZoom()<10){
       if(bridgeLandmarks&&map.hasLayer(bridgeLandmarks))map.removeLayer(bridgeLandmarks);
       return;
     }
     if(!bridgeLandmarks){
       var origin=window.MackinacShipWindow.ORIGIN;
       bridgeLandmarks=L.layerGroup();
+      if(!map.getPane("mackinacShore"))map.createPane("mackinacShore").style.zIndex="590";
       bridgePlaces.forEach(function(p,i){
         var callout=node("span");callout.className="mast-pin-content";
         var dot=node("span");dot.className="mast-pin-origin";dot.setAttribute("aria-hidden","true");
         var label=node("span",String(i+1)+". "+p.name);label.className="mast-pin-label "+(i%2===0?"west":"east");
         callout.append(dot,label);
-        var marker=L.marker(p.point,{title:p.name,alt:p.name,keyboard:true,zIndexOffset:500,
+        var marker=L.marker(p.point,{title:p.name,alt:p.name,keyboard:true,zIndexOffset:500,pane:"mackinacShore",
           icon:L.divIcon({className:"mast-watch-place-pin",html:callout,iconSize:[14,14],iconAnchor:[7,7]})});
         marker.bindTooltip(node("span",p.name),{direction:"top",className:"mast-map-label"});
         var popup=node("div");popup.append(node("strong",p.name),node("p",p.side+" · "+p.detail));
@@ -494,7 +495,7 @@
       var marker=bridgePlaceMarkers.get(button.dataset.mastPlace);
       if(!marker)return;
       // Keep the entire corridor in view. Select a place, do not impose a zoom preset.
-      if(!map.getBounds().contains(marker.getLatLng()))showStraits();
+      if(!map.hasLayer(bridgeLandmarks)||!map.getBounds().contains(marker.getLatLng()))showStraits();
       bridgeExtent(button.dataset.mastPlace);
       map.closePopup();
       marker.openPopup();
@@ -807,6 +808,7 @@
   });
 
   if(map){mapFrame.addEventListener("focusin",function(){if(activeView==="mackinac")map.scrollWheelZoom.enable();});mapFrame.addEventListener("focusout",function(e){if(!mapFrame.contains(e.relatedTarget))map.scrollWheelZoom.disable();});}
+  if(map)map.on("zoomend",function(){if(activeView==="mackinac")syncBridgeLandmarks(true);});
   if(map)map.on("moveend",function(){if(activeView==="mackinac"&&reports){var visible=reports.vessels.filter(v=>recent(v,Date.now())&&map.getBounds().contains([v.lat,v.lon])&&vesselMatchesSearch(v,vesselSearch.value.trim()));var ids=filterFleet(visible,hubVesselType).map(v=>String(v.mmsi));if(ids.length!==visibleShipMarkers.size||ids.some(id=>!visibleShipMarkers.has(id)))renderVessels();}});
   selectView(selectedFromHash(), { updateHash: false, track: false });
   // Seeded reports work immediately, including when the next refresh fails.
