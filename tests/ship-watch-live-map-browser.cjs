@@ -3,6 +3,10 @@ const {chromium}=require('playwright'),fs=require('node:fs'),path=require('node:
 const root=path.resolve('public');
 const server=http.createServer((req,res)=>{const p=new URL(req.url,'http://local').pathname;let file=path.resolve(root,'.'+p);if(!file.startsWith(root+path.sep))return res.writeHead(403).end();try{if(fs.statSync(file).isDirectory())file=path.join(file,'index.html');res.setHeader('content-type',({'.html':'text/html','.css':'text/css','.js':'text/javascript','.json':'application/json','.webp':'image/webp'})[path.extname(file)]||'application/octet-stream');res.end(fs.readFileSync(file));}catch{res.writeHead(404).end();}});
 (async()=>{await new Promise(r=>server.listen(0,'127.0.0.1',r));const base='http://127.0.0.1:'+server.address().port;
+ const real=process.env.SHIP_WATCH_REAL_TILES==='1';
+ const cli=require('node:util').promisify(require('node:child_process').execFile),opts={encoding:'buffer',maxBuffer:600000};
+ const key=real?JSON.parse((await cli('curl',['-fsSL','--max-time','12','-H','Origin: https://chrisizworski.com','https://chrisizworski.com/api/carto-basemap-config'],opts)).stdout).key:null;
+ if(real)assert.ok(key,'Existing CARTO configuration unavailable');
  const browser=await chromium.launch({executablePath:process.env.CHROME_PATH||undefined,headless:true,args:['--no-sandbox','--disable-dev-shm-usage']});
  try{for(const route of ['/saginaw-river-ship-watch/','/marquette-ore-dock/'].filter(p=>!process.env.SHIP_WATCH_SITE||p.includes(process.env.SHIP_WATCH_SITE)))for(const width of [390,1280]){
   const context=await browser.newContext({viewport:{width,height:900},reducedMotion:'reduce'});let fail=false,blocked=false,empty=false,calls=0,offset=0;const now=Date.now();
@@ -10,7 +14,7 @@ const server=http.createServer((req,res)=>{const p=new URL(req.url,'http://local
   const local=route.includes('saginaw')?v('123456789','TEST LOCAL',43.6,-83.89):v('123456789','TEST LOCAL',46.58,-87.38);
   const distant=v('234567890','TEST DISTANT',45.83,-84.75);
   const expired={...v('345678901','TEST EXPIRED',local.lat,local.lon),seen:new Date(now-31*60000).toISOString()};
-  await context.route('**/*',r=>{const u=new URL(r.request().url());if(u.pathname==='/api/freighter-ais'){calls++;assert.equal(u.searchParams.get('shipWatch'),'1');return r.fulfill({status:blocked?403:fail?502:200,json:blocked?{code:'AIS_DISPLAY_NOT_AUTHORIZED'}:fail?{}:{ok:true,checkedAt:new Date(now).toISOString(),vessels:empty?[]:[{...local,lat:local.lat+offset},distant,expired],attribution:[{source:'fixture',credit:'TEST FIXTURE ONLY'}]}});}if(u.pathname==='/api/carto-basemap-config')return r.fulfill({status:503,json:{}});if(u.origin===base)return r.continue();if(u.hostname==='tile.openstreetmap.org'&&process.env.SHIP_WATCH_REAL_TILES==='1')return r.continue({headers:{...r.request().headers(),referer:'https://chrisizworski.com'+route}});return r.abort();});
+  await context.route('**/*',r=>{const u=new URL(r.request().url());if(u.pathname==='/api/freighter-ais'){calls++;assert.equal(u.searchParams.get('shipWatch'),'1');return r.fulfill({status:blocked?403:fail?502:200,json:blocked?{code:'AIS_DISPLAY_NOT_AUTHORIZED'}:fail?{}:{ok:true,checkedAt:new Date(now).toISOString(),vessels:empty?[]:[{...local,lat:local.lat+offset},distant,expired],attribution:[{source:'fixture',credit:'TEST FIXTURE ONLY'}]}});}if(u.pathname==='/api/carto-basemap-config')return r.fulfill(real?{json:{provider:'CARTO',key}}:{status:503,json:{}});if(u.origin===base)return r.continue();if(real&&u.hostname.endsWith('cartocdn.com')){try{const {stdout}=await cli('curl',['-fsSL','--max-time','12','-H','Referer: https://chrisizworski.com'+route,u.href],opts);if(stdout.subarray(1,4).toString()!=='PNG')return r.abort();return r.fulfill({status:200,contentType:'image/png',body:stdout});}catch{return r.abort();}}return r.abort();});
   const page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));await page.goto(base+route);await page.getByText('2 recent Great Lakes AIS reports',{exact:true}).waitFor();
   assert.equal(await page.locator('#archive,#replay-controls,#case-selector').count(),0);
   assert.equal(await page.locator('.live-vessel-marker').count(),2);
@@ -21,6 +25,7 @@ const server=http.createServer((req,res)=>{const p=new URL(req.url,'http://local
   const localZoom=await tileZoom();assert.ok(localZoom>=11&&localZoom<=14,'Unexpected local opening zoom '+localZoom);
   // Verify both shore/harbor scale and the opening selected vessel without moving the map.
   assert.ok(await map.locator('.live-vessel-marker[title="TEST LOCAL"]').isVisible());
+  if(real)await page.waitForFunction(()=>document.getElementById('live-map-note').textContent.startsWith('CARTO ·')&&[...document.querySelectorAll('#live-ship-map .leaflet-tile-loaded')].some(i=>i.naturalWidth>32),null,{timeout:20000});
   if(process.env.SCREENSHOTS){fs.mkdirSync(process.env.SCREENSHOTS,{recursive:true});await page.screenshot({path:path.join(process.env.SCREENSHOTS,route.split('/')[1]+'-opening-'+width+'.png'),fullPage:true});}
   await map.locator('.leaflet-control-zoom-out').click();
   await page.waitForFunction(z=>[...document.querySelectorAll('#live-ship-map .leaflet-tile[src]')].some(e=>Number(new URL(e.src).pathname.split('/').at(-3))===z-1),localZoom);
@@ -39,7 +44,7 @@ const server=http.createServer((req,res)=>{const p=new URL(req.url,'http://local
   await page.locator('#live-search').fill('TEST DISTANT');assert.equal(await page.locator('.live-vessel-marker').count(),1);
   await page.locator('#live-search').fill('');await page.getByRole('button',{name:'Great Lakes',exact:true}).click();await page.locator('#live-vessels').getByRole('button',{name:'TEST DISTANT'}).click();offset=.001;await page.getByRole('button',{name:'Refresh vessels'}).click();await page.waitForFunction(()=>!document.getElementById('live-refresh').disabled);
   assert.equal(calls,2);assert.match(await page.locator('#live-inspector').innerText(),/TEST DISTANT/);
-  if(process.env.SHIP_WATCH_REAL_TILES==='1'){await page.waitForFunction(()=>[...document.querySelectorAll('#live-ship-map .leaflet-tile-loaded')].some(i=>i.naturalWidth>32),null,{timeout:20000});}
+  if(real){await page.waitForFunction(()=>document.getElementById('live-map-note').textContent.startsWith('CARTO ·')&&[...document.querySelectorAll('#live-ship-map .leaflet-tile-loaded')].some(i=>i.naturalWidth>32),null,{timeout:20000});}
   if(process.env.SCREENSHOTS){fs.mkdirSync(process.env.SCREENSHOTS,{recursive:true});await page.screenshot({path:path.join(process.env.SCREENSHOTS,route.split('/')[1]+'-'+width+'.png'),fullPage:true});}
   fail=true;await page.getByRole('button',{name:'Refresh vessels'}).click();await page.getByText('Refresh failed · retained recent reports',{exact:true}).waitFor();assert.equal(await page.locator('.live-vessel-marker').count(),2);
   fail=false;empty=true;await page.getByRole('button',{name:'Refresh vessels'}).click();await page.getByText('0 recent Great Lakes AIS reports',{exact:true}).waitFor();assert.equal(await page.locator('.live-vessel-marker').count(),0);

@@ -35,7 +35,7 @@ jobs:
           echo "CHROME_PATH=$(command -v google-chrome || command -v chromium)" >> "$GITHUB_ENV"
       - name: Live map interaction and fail-closed browser evidence
         run: SHIP_WATCH_SITE=marquette node tests/ship-watch-live-map-browser.cjs
-      - name: Real base map and labeled fixture screenshots
+      - name: Real CARTO base map and labeled fixture screenshots
         run: |
           mkdir -p artifacts/ship-watch-live
           SHIP_WATCH_SITE=marquette SHIP_WATCH_REAL_TILES=1 SCREENSHOTS="$PWD/artifacts/ship-watch-live" node tests/ship-watch-live-map-browser.cjs

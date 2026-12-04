@@ -160,11 +160,12 @@ const server=http.createServer((req,res)=>{
   // These explicitly synthetic fixtures exercise the UI, not current traffic.
   allowedSources=[];seedFix=prior;
   const broad=await browser.newContext({viewport:{width:390,height:900},reducedMotion:'reduce'});
+  const near={...current,mmsi:'234567890',name:'TEST LOCAL VESSEL',lat:45.817,lon:-84.74};
   const far={...current,mmsi:'123456789',name:'TEST DISTANT VESSEL',lat:45.85,lon:-86.05};
-  await broad.route('**/*',r=>{const u=new URL(r.request().url());if(u.origin!==base)return r.abort();if(u.pathname==='/api/freighter-ais')return r.fulfill({json:{...feed(current),vessels:[current,far]}});if(u.pathname.startsWith('/api/'))return r.fulfill({status:503,json:{}});return r.continue();});
+  await broad.route('**/*',r=>{const u=new URL(r.request().url());if(u.origin!==base)return r.abort();if(u.pathname==='/api/freighter-ais')return r.fulfill({json:{...feed(current),vessels:[near,far]}});if(u.pathname.startsWith('/api/'))return r.fulfill({status:503,json:{}});return r.continue();});
   const broadPage=await broad.newPage();await broadPage.clock.install({time:new Date(firstTime+60000)});
   await broadPage.goto(base+route+'#mackinac');
-  await broadPage.locator('.tracker-ship-marker').first().waitFor();
+  await broadPage.locator('.tracker-ship-marker[title="TEST LOCAL VESSEL"]').waitFor();
   assert.equal(await broadPage.locator('.tracker-ship-marker[title="TEST DISTANT VESSEL"]').count(),0);
   for(let i=0;i<5;i++)await broadPage.locator('#freighterMap .leaflet-control-zoom-out').click();
   await broadPage.locator('.tracker-ship-marker[title="TEST DISTANT VESSEL"]').waitFor();
