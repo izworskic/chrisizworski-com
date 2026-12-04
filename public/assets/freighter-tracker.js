@@ -507,11 +507,12 @@
     if(!next){renderBridgeWatch();return;}
     var v=approvedBridgeVessels(reports.vessels).find(function(v){return String(v.mmsi)===next.mmsi;});
     if(!v)return;
-    if(!visibleShipMarkers.has(next.mmsi)&&vesselSearch.value){vesselSearch.value="";renderVessels();}
-    var marker=visibleShipMarkers.get(next.mmsi);
-    if(!marker)return;
+    if(vesselSearch.value)vesselSearch.value="";
     var origin=window.MackinacShipWindow.ORIGIN;
     map.fitBounds([[v.lat,v.lon],[origin.lat,origin.lon],bridgePark],{padding:[36,36],maxZoom:14,animate:false});
+    if(!visibleShipMarkers.has(next.mmsi))renderVessels();
+    var marker=visibleShipMarkers.get(next.mmsi);
+    if(!marker)return;
     bridgeExtent("ship");
     showShip(v,now);
     marker.openPopup();

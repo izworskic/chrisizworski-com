@@ -34,11 +34,11 @@ jobs:
           echo "NODE_PATH=/tmp/marquette-browser/node_modules" >> "$GITHUB_ENV"
           echo "CHROME_PATH=$(command -v google-chrome || command -v chromium)" >> "$GITHUB_ENV"
       - name: Live map interaction and fail-closed browser evidence
-        run: node tests/ship-watch-live-map-browser.cjs
+        run: SHIP_WATCH_SITE=marquette node tests/ship-watch-live-map-browser.cjs
       - name: Real base map and labeled fixture screenshots
         run: |
           mkdir -p artifacts/ship-watch-live
-          SHIP_WATCH_REAL_TILES=1 SCREENSHOTS="$PWD/artifacts/ship-watch-live" node tests/ship-watch-live-map-browser.cjs
+          SHIP_WATCH_SITE=marquette SHIP_WATCH_REAL_TILES=1 SCREENSHOTS="$PWD/artifacts/ship-watch-live" node tests/ship-watch-live-map-browser.cjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:

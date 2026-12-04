@@ -59,7 +59,7 @@ function syncMarkers(){
   if(!entry){const marker=L.marker([v.lat,v.lon],{icon:g.icon,title:name(v),alt:name(v),keyboard:true,zIndexOffset:id===selected?500:0}).addTo(layer);
    marker.bindTooltip(node('span',name(v))).bindPopup(popup(v),{autoPan:false});marker.on('click',()=>select(id,false));marker.on('keypress',()=>select(id,false));
    entry={marker,key:g.key,v};markers.set(id,entry);
-  }else{entry.marker.setLatLng([v.lat,v.lon]);if(entry.key!==g.key){entry.marker.setIcon(g.icon);entry.key=g.key;}entry.marker.setZIndexOffset(id===selected?500:0);entry.marker.setPopupContent(popup(v));entry.v=v;}
+  }else{if(entry.v.lat!==v.lat||entry.v.lon!==v.lon)entry.marker.setLatLng([v.lat,v.lon]);if(entry.key!==g.key){entry.marker.setIcon(g.icon);entry.key=g.key;}entry.marker.setZIndexOffset(id===selected?500:0);if(entry.v!==v)entry.marker.setPopupContent(popup(v));entry.v=v;}
  }
 }
 function renderDetail(){
@@ -73,7 +73,7 @@ function select(id,focus){selected=id;renderDetail();syncMarkers();renderList();
 function renderList(){
  if(!list)return;const visible=fresh().filter(matches).filter(v=>!map||map.getBounds().contains([v.lat,v.lon]));
  list.replaceChildren();
- text('live-list-note',blocked?'Live display authorization has not been verified. Use the existing Great Lakes tracker.':failed&&!data?'Current reports unavailable.':visible.length+' recent '+(visible.length===1?'report':'reports')+' in view'+(!visible.length?'; this does not establish an empty waterway.':'.'));
+ text('live-list-note',blocked?'Live display authorization has not been verified. Use the existing Great Lakes tracker.':failed&&!data?'Current reports unavailable.':!data?'Waiting for current AIS reports.':visible.length+' recent '+(visible.length===1?'report':'reports')+' in view'+(!visible.length?'; this does not establish an empty waterway.':'.'));
  for(const v of visible){const b=node('button',name(v));b.type='button';b.setAttribute('aria-pressed',String(String(v.mmsi)===selected));b.addEventListener('click',()=>select(String(v.mmsi),true));const li=node('li');li.append(b,node('small',speed(v)+' · '+(v.destination||'Destination not reported')));list.append(li);}
 }
 function update(){

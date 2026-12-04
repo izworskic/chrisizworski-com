@@ -4,7 +4,7 @@ const root=path.resolve('public');
 const server=http.createServer((req,res)=>{const p=new URL(req.url,'http://local').pathname;let file=path.resolve(root,'.'+p);if(!file.startsWith(root+path.sep))return res.writeHead(403).end();try{if(fs.statSync(file).isDirectory())file=path.join(file,'index.html');res.setHeader('content-type',({'.html':'text/html','.css':'text/css','.js':'text/javascript','.json':'application/json','.webp':'image/webp'})[path.extname(file)]||'application/octet-stream');res.end(fs.readFileSync(file));}catch{res.writeHead(404).end();}});
 (async()=>{await new Promise(r=>server.listen(0,'127.0.0.1',r));const base='http://127.0.0.1:'+server.address().port;
  const browser=await chromium.launch({executablePath:process.env.CHROME_PATH||undefined,headless:true,args:['--no-sandbox','--disable-dev-shm-usage']});
- try{for(const route of ['/saginaw-river-ship-watch/','/marquette-ore-dock/'])for(const width of [390,1280]){
+ try{for(const route of ['/saginaw-river-ship-watch/','/marquette-ore-dock/'].filter(p=>!process.env.SHIP_WATCH_SITE||p.includes(process.env.SHIP_WATCH_SITE)))for(const width of [390,1280]){
   const context=await browser.newContext({viewport:{width,height:900},reducedMotion:'reduce'});let fail=false,blocked=false,empty=false,calls=0,offset=0;const now=Date.now();
   const v=(mmsi,name,lat,lon)=>({mmsi,name,lat,lon,seen:new Date(now-60000).toISOString(),speedKnots:9,course:100,shipType:70,lengthMeters:210,source:'fixture',destination:'Reported port'});
   const local=route.includes('saginaw')?v('123456789','TEST LOCAL',43.6,-83.89):v('123456789','TEST LOCAL',46.58,-87.38);
@@ -23,11 +23,12 @@ const server=http.createServer((req,res)=>{const p=new URL(req.url,'http://local
   assert.match(await page.locator('#live-inspector').innerText(),/Reported port/);
   assert.equal(await page.locator('.live-vessel-marker.is-selected .ship-hull').evaluate(e=>getComputedStyle(e).fill),'rgb(185, 87, 42)');
   const map=page.locator('#live-ship-map'),before=await map.locator('.leaflet-map-pane').getAttribute('style');
-  const b=await map.boundingBox();await page.mouse.move(b.x+b.width/2,b.y+b.height/2);await page.mouse.down();await page.mouse.move(b.x+b.width/2+75,b.y+b.height/2+40,{steps:8});await page.mouse.up();
+  await page.locator('#live-inspector').getByRole('button',{name:'Close'}).click();
+  const b=await map.boundingBox();await page.mouse.move(b.x+b.width*.28,b.y+b.height*.72);await page.mouse.down();await page.mouse.move(b.x+b.width*.28+75,b.y+b.height*.72-40,{steps:8});await page.mouse.up();
   assert.notEqual(await map.locator('.leaflet-map-pane').getAttribute('style'),before);
   await map.locator('.leaflet-control-zoom-out').click();
   await page.locator('#live-search').fill('TEST DISTANT');assert.equal(await page.locator('.live-vessel-marker').count(),1);
-  await page.locator('#live-search').fill('');offset=.001;await page.getByRole('button',{name:'Refresh vessels'}).click();await page.waitForFunction(()=>!document.getElementById('live-refresh').disabled);
+  await page.locator('#live-search').fill('');await page.getByRole('button',{name:'Great Lakes',exact:true}).click();await page.locator('#live-vessels').getByRole('button',{name:'TEST DISTANT'}).click();offset=.001;await page.getByRole('button',{name:'Refresh vessels'}).click();await page.waitForFunction(()=>!document.getElementById('live-refresh').disabled);
   assert.equal(calls,2);assert.match(await page.locator('#live-inspector').innerText(),/TEST DISTANT/);
   if(process.env.SHIP_WATCH_REAL_TILES==='1'){await page.waitForFunction(()=>[...document.querySelectorAll('#live-ship-map .leaflet-tile-loaded')].some(i=>i.naturalWidth>32),null,{timeout:20000});}
   if(process.env.SCREENSHOTS){fs.mkdirSync(process.env.SCREENSHOTS,{recursive:true});await page.screenshot({path:path.join(process.env.SCREENSHOTS,route.split('/')[1]+'-'+width+'.png'),fullPage:true});}

@@ -156,6 +156,22 @@ const server=http.createServer((req,res)=>{
    assert.deepEqual(errors,[]);
    await context.close();
   }
+  // The viewport, not the corridor radius, controls visibility of real-time reports.
+  // These explicitly synthetic fixtures exercise the UI, not current traffic.
+  allowedSources=[];seedFix=prior;
+  const broad=await browser.newContext({viewport:{width:390,height:900},reducedMotion:'reduce'});
+  const far={...current,mmsi:'123456789',name:'TEST DISTANT VESSEL',lat:45.85,lon:-86.05};
+  await broad.route('**/*',r=>{const u=new URL(r.request().url());if(u.origin!==base)return r.abort();if(u.pathname==='/api/freighter-ais')return r.fulfill({json:{...feed(current),vessels:[current,far]}});if(u.pathname.startsWith('/api/'))return r.fulfill({status:503,json:{}});return r.continue();});
+  const broadPage=await broad.newPage();await broadPage.clock.install({time:new Date(firstTime+60000)});
+  await broadPage.goto(base+route+'#mackinac');
+  await broadPage.locator('.tracker-ship-marker').first().waitFor();
+  assert.equal(await broadPage.locator('.tracker-ship-marker[title="TEST DISTANT VESSEL"]').count(),0);
+  for(let i=0;i<5;i++)await broadPage.locator('#freighterMap .leaflet-control-zoom-out').click();
+  await broadPage.locator('.tracker-ship-marker[title="TEST DISTANT VESSEL"]').waitFor();
+  await broadPage.locator('.tracker-ship-marker[title="TEST DISTANT VESSEL"]').click();
+  assert.equal(await broadPage.locator('#ship-inspector-title').innerText(),'TEST DISTANT VESSEL');
+  assert.match(await broadPage.locator('#freighterMap .leaflet-popup-content').innerText(),/TEST DISTANT VESSEL/);
+  await broad.close();
   // The genuine observed passage timestamps put the window before dawn.
   seedFix=nightPrior;
   let nightFix=nightPrior;
