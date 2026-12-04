@@ -16,14 +16,20 @@
   try {
     const p = Object.fromEntries(new Intl.DateTimeFormat('en-US', {timeZone: 'America/Detroit', month: 'numeric', day: 'numeric'}).formatToParts(new Date()).filter(x => x.type !== 'literal').map(x => [x.type, +x.value]));
     const md = p.month * 100 + p.day, closed = md >= 115 && md < 325;
-    by('season-status').textContent = closed ? 'Soo Locks closed until March 25; lower-lakes ore traffic paused' : 'Soo Locks open until January 15';
+    by('season-status').textContent = closed ? 'Poe Lock winter maintenance typically ends March 25 · check current Soo status' : 'Poe Lock usually operates through January 15 · check current Soo status';
   } catch (e) { /* keep static text */ }
 
   const select = s => document.dispatchEvent(new CustomEvent('shipwatch:select', {detail: {mmsi: s.mmsi}}));
-  function mapButton(s) { const b = node('button', 'Show on map', 'show-map'); b.type = 'button'; b.addEventListener('click', () => select(s)); return b; }
+  function mapButton(s) {
+    const b = node('button', 'Show on map', 'show-map');
+    b.type = 'button'; b.dataset.dockShip = s.mmsi;
+    b.setAttribute('aria-label', 'Show on map: ' + s.name);
+    b.addEventListener('click', () => select(s));
+    return b;
+  }
 
   function sentence(s) {
-    if (s.status === 'dock') return (s.stopped ? 'Reporting little or no speed ' : 'Moving ') + (s.side ? SIDE[s.side] : 'within 600 m of the dock') + '. One report is a position, not a confirmed berth or loading.';
+    if (s.status === 'dock') return (s.stopped ? 'Reporting little or no speed ' : s.motion === 'moving' ? 'Reporting movement ' : 'Position reported ') + (s.side ? SIDE[s.side] : 'within 600 m of the dock') + '. One report is a position, not a confirmed berth or loading.';
     if (s.status === 'harbor') return 'In or just off the Upper Harbor, ' + s.miles.toFixed(1) + ' mi from the dock' + (s.stopped ? ', reporting little or no speed.' : '.');
     const where = s.miles.toFixed(0) + ' mi ' + s.direction + ' of the dock';
     if (s.status === 'inbound') return where + ', course pointed at Marquette' + (s.reportsMarquette ? ' and destination "' + s.destination + '"' : '') + '.';
@@ -35,12 +41,12 @@
     for (const s of ships) {
       const r = Math.min(s.miles, A.DIAL_MILES) / A.DIAL_MILES * R, a = s.fromDock * Math.PI / 180;
       const x = C + r * Math.sin(a), y = C - r * Math.cos(a);
-      const cls = s.status === 'dock' || s.status === 'harbor' ? 'at-dock' : s.status === 'other' ? 'other' : 'inbound';
-      const g = svg('g', {class: 'dial-ship ' + cls + (s.miles > A.DIAL_MILES ? ' beyond' : ''), transform: 'translate(' + x.toFixed(1) + ' ' + y.toFixed(1) + ')', tabindex: 0, role: 'button', 'aria-label': s.name + ', ' + sentence(s) + ' Show on map'});
+      const cls = s.status === 'dock' || s.status === 'harbor' ? 'at-dock' : s.status;
+      const g = svg('g', {class: 'dial-ship ' + cls + (s.miles > A.DIAL_MILES ? ' beyond' : ''), transform: 'translate(' + x.toFixed(1) + ' ' + y.toFixed(1) + ')', tabindex: 0, role: 'button', 'data-dock-ship': s.mmsi, 'aria-label': 'Show on map: ' + s.name + ', ' + sentence(s)});
       const t = svg('title', {}); t.textContent = s.name + ' · ' + s.miles.toFixed(0) + ' mi'; g.append(t);
       if (s.course !== null && !s.stopped) g.append(svg('path', {d: 'M0,-11 L6,7 L0,3 L-6,7 Z', transform: 'rotate(' + Math.round(s.course) + ')'}));
       else g.append(svg('circle', {r: 6}));
-      if (cls === 'inbound') { const right = x > C + 40; const label = svg('text', {x: right ? -10 : 10, y: -8, 'text-anchor': right ? 'end' : 'start'}); label.textContent = s.name; g.append(label); }
+      if (cls === 'inbound' || cls === 'destination') { const right = x > C + 40; const label = svg('text', {x: right ? -10 : 10, y: -8, 'text-anchor': right ? 'end' : 'start'}); label.textContent = s.name; g.append(label); }
       g.addEventListener('click', () => select(s));
       g.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); select(s); } });
       shipsLayer.append(g);
@@ -57,7 +63,19 @@
     }
   }
 
-  function render({data, failed, blocked}) {
+  function render(state) {
+    const active = document.activeElement;
+    const focusScope = body.contains(active) ? body : shipsLayer.contains(active) ? shipsLayer : null;
+    const mmsi = active?.getAttribute('data-dock-ship');
+    renderReports(state);
+    if (focusScope && mmsi && !active.isConnected) {
+      const next = [...focusScope.querySelectorAll('[data-dock-ship]')].find(el => el.getAttribute('data-dock-ship') === mmsi);
+      if (next) next.focus({preventScroll:true});
+      else { title.tabIndex = -1; title.focus({preventScroll:true}); }
+    }
+  }
+
+  function renderReports({data, failed, blocked}) {
     body.replaceChildren();
     if (blocked || (failed && !data)) {
       title.textContent = 'Live ship reports are unavailable right now';
@@ -70,7 +88,7 @@
     const atDock = dock.filter(s => s.status === 'dock');
     if (atDock.length) title.textContent = atDock.length === 1 ? atDock[0].name + ' is reported at the ore dock' : atDock.length + ' ships reported at the ore dock';
     else if (dock.length) title.textContent = dock[0].name + ' is in the Upper Harbor';
-    else if (coming.length) title.textContent = 'No ship at the dock; ' + coming[0].name + ' is ' + coming[0].miles.toFixed(0) + ' mi out' + (coming[0].status === 'inbound' ? ' and heading in' : '');
+    else if (coming.length) title.textContent = 'No ship reported at the dock; ' + coming[0].name + ' is ' + coming[0].miles.toFixed(0) + ' mi out' + (coming[0].status === 'inbound' ? ' with a reported course toward Marquette' : '');
     else title.textContent = 'No ship reported at the Marquette ore dock right now';
     const shown = [...dock, ...coming].slice(0, 6);
     if (shown.length) {

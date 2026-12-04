@@ -64,3 +64,12 @@ test('page keeps the honest wording rules and the working-versus-idle dock disti
   assert.match(html, /id="dock-now"/);
   assert.ok(html.indexOf('id="dock-now"') < html.indexOf('id="live-ship-map"'));
 });
+
+test('positions up to 30 minutes remain visible, but expired motion is not used for course or inbound status', () => {
+  const v = ship({lat: 46.62, lon: -86.70, course: 268, seen: seen(20)});
+  assert.deepEqual([A.describe(v, now).status, A.describe(v, now).motion, A.describe(v, now).course], ['other', 'unknown', null]);
+  assert.equal(A.describe({...v,destination:'MARQUETTE'}, now).status, 'destination');
+  assert.equal(A.describe({...v,seen:seen(15)}, now).status, 'inbound');
+  const dock = ship({lat: A.DOCK[0],lon: A.DOCK[1],speedKnots:null});
+  assert.deepEqual([A.describe(dock, now).status,A.describe(dock, now).motion,A.describe(dock, now).stopped], ['dock','unknown',false]);
+});

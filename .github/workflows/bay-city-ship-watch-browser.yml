@@ -9,6 +9,10 @@ on:
       - 'api/freighter-ais.js'
       - 'public/saginaw-river-ship-watch/**'
       - 'public/assets/saginaw-ship-watch.*'
+      - 'public/assets/saginaw-river-*'
+      - 'tests/saginaw-river-line.test.js'
+      - 'experience-foundry/examples/bay-city-river-line*'
+      - 'experience-foundry/drafts/bay-city-river-line/**'
       - 'tests/saginaw-ship-map-browser.cjs'
       - '.github/workflows/bay-city-ship-watch-browser.yml'
 permissions:
@@ -37,7 +41,8 @@ jobs:
         if: always()
         run: |
           node experience-foundry/examples/ship-watch-live-improvement.mjs
-          for slug in bay-city-current-ships marquette-current-ships mackinac-viewport-ships; do
+          node experience-foundry/examples/bay-city-river-line.mjs
+          for slug in bay-city-current-ships marquette-current-ships mackinac-viewport-ships bay-city-river-line; do
             node scripts/experience-foundry.mjs assess --run "experience-foundry/drafts/$slug/run.json"
             node scripts/experience-foundry.mjs prove --run "experience-foundry/drafts/$slug/run.json" --out "build/experience-foundry/$slug"
             node scripts/experience-foundry.mjs assess --run "experience-foundry/drafts/$slug/run.json" --proof "build/experience-foundry/$slug/proof.json"
@@ -55,9 +60,11 @@ jobs:
             experience-foundry/drafts/bay-city-current-ships/
             experience-foundry/drafts/marquette-current-ships/
             experience-foundry/drafts/mackinac-viewport-ships/
+            experience-foundry/drafts/bay-city-river-line/
             build/experience-foundry/bay-city-current-ships/
             build/experience-foundry/marquette-current-ships/
             build/experience-foundry/mackinac-viewport-ships/
+            build/experience-foundry/bay-city-river-line/
           if-no-files-found: warn
           retention-days: 7
       - uses: actions/upload-artifact@v4

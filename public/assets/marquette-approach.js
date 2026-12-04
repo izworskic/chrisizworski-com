@@ -54,10 +54,10 @@
     const p = [v.lat, v.lon], dist = miles(p, DOCK), km = dist * 1.609344;
     if (dist > WATCH_MILES) return null;
     const speed = finite(v.speedKnots) && v.speedKnots >= 0 && v.speedKnots < 102.2 ? v.speedKnots : null;
-    const course = finite(v.course) && v.course >= 0 && v.course < 360 ? v.course : null;
+    const motion = ais.motion(v, now), course = motion.courseOverGround;
     const destination = typeof v.destination === 'string' ? v.destination.trim().slice(0, 40) : '';
     const toDock = bearing(p, DOCK), fromDock = bearing(DOCK, p);
-    const pointed = speed !== null && speed >= MOVING_KNOTS && course !== null && angle(course, toDock) <= ALIGN_DEG;
+    const pointed = motion.approachEligible && speed !== null && speed >= MOVING_KNOTS && course !== null && angle(course, toDock) <= ALIGN_DEG;
     const reportsMarquette = MARQUETTE_DESTINATION.test(destination);
     let status;
     if (km <= DOCK_AREA_KM) status = 'dock';
@@ -67,7 +67,7 @@
     else status = 'other';
     return {mmsi: String(v.mmsi), name: typeof v.name === 'string' && v.name.trim() ? v.name.trim().slice(0, 60) : 'Unnamed vessel',
       point: p, miles: Math.round(dist * 10) / 10, fromDock: Math.round(fromDock), direction: compass(fromDock), course, speed,
-      stopped: speed !== null && speed <= 0.5, side: status === 'dock' ? dockSide(p) : null, destination, reportsMarquette, pointed,
+      motion: motion.state, stopped: motion.state === 'low-reported-speed', side: status === 'dock' ? dockSide(p) : null, destination, reportsMarquette, pointed,
       status, ageMinutes: Math.floor(age / 60000)};
   }
 
