@@ -3,6 +3,10 @@ on:
   pull_request:
     branches: [main]
     paths:
+      - 'public/assets/ship-watch-live-map.*'
+      - 'tests/ship-watch-live-map-browser.cjs'
+      - 'experience-foundry/examples/ship-watch-live-*'
+      - 'api/freighter-ais.js'
       - 'public/saginaw-river-ship-watch/**'
       - 'public/assets/saginaw-ship-watch.*'
       - 'tests/saginaw-ship-map-browser.cjs'
@@ -12,7 +16,7 @@ permissions:
 jobs:
   browser:
     runs-on: ubuntu-latest
-    timeout-minutes: 12
+    timeout-minutes: 18
     steps:
       - uses: actions/checkout@v4
         with:
@@ -27,16 +31,39 @@ jobs:
           npm install --prefix /tmp/saginaw-browser --no-save --ignore-scripts playwright@1.58.2
           echo "NODE_PATH=/tmp/saginaw-browser/node_modules" >> "$GITHUB_ENV"
           echo "CHROME_PATH=$(command -v google-chrome || command -v chromium)" >> "$GITHUB_ENV"
-      - name: Controlled interaction and outage regression
-        run: node tests/saginaw-ship-map-browser.cjs
-      - name: Real CARTO render and screenshots
+      - name: Live map interaction and fail-closed browser evidence
+        run: SHIP_WATCH_SITE=saginaw node tests/ship-watch-live-map-browser.cjs
+      - name: Three scoped Foundry before-after proofs
+        if: always()
         run: |
-          mkdir -p artifacts/bay-city
-          SAGINAW_REAL_CARTO=1 SAGINAW_SCREEN_DIR="$PWD/artifacts/bay-city" node tests/saginaw-ship-map-browser.cjs
+          node experience-foundry/examples/ship-watch-live-improvement.mjs
+          for slug in bay-city-current-ships marquette-current-ships mackinac-viewport-ships; do
+            node scripts/experience-foundry.mjs assess --run "experience-foundry/drafts/$slug/run.json"
+            node scripts/experience-foundry.mjs prove --run "experience-foundry/drafts/$slug/run.json" --out "build/experience-foundry/$slug"
+            node scripts/experience-foundry.mjs assess --run "experience-foundry/drafts/$slug/run.json" --proof "build/experience-foundry/$slug/proof.json"
+          done
+      - name: Real CARTO base map and labeled fixture screenshots
+        if: always()
+        run: |
+          mkdir -p artifacts/ship-watch-live
+          SHIP_WATCH_SITE=saginaw SHIP_WATCH_REAL_TILES=1 SCREENSHOTS="$PWD/artifacts/ship-watch-live" node tests/ship-watch-live-map-browser.cjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: bay-city-browser-evidence
-          path: artifacts/bay-city/
+          name: three-ship-watch-foundry-proofs
+          path: |
+            experience-foundry/drafts/bay-city-current-ships/
+            experience-foundry/drafts/marquette-current-ships/
+            experience-foundry/drafts/mackinac-viewport-ships/
+            build/experience-foundry/bay-city-current-ships/
+            build/experience-foundry/marquette-current-ships/
+            build/experience-foundry/mackinac-viewport-ships/
+          if-no-files-found: warn
+          retention-days: 7
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: bay-city-live-map-evidence
+          path: artifacts/ship-watch-live/
           if-no-files-found: error
           retention-days: 7

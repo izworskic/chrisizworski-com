@@ -337,3 +337,6 @@ button,a{-webkit-tap-highlight-color:transparent}
 .tracker-ship-marker.mackinac-harbor-symbol.is-motion-unknown .ship-hull{fill:#68797f}
 .tracker-ship-marker.mackinac-harbor-symbol.is-selected .ship-hull{fill:#b9572a}
 .mackinac-harbor-symbol.is-selected .ship-glyph{filter:drop-shadow(0 0 6px rgba(185,87,42,.7)) drop-shadow(0 2px 3px rgba(18,52,64,.42))}
+
+/* Wide-scale vessel exploration must not be obstructed by fixed-size park callouts. */
+.mast-pin-label{pointer-events:none}

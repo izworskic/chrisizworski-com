@@ -56,14 +56,16 @@ test('mismatched identities, same-time fixes, crosswise COG and gaps never infer
    assert.notEqual(c.inspect(q,old,t).state,'passed-upstream');
  assert.notEqual(c.inspect({...q,course:91},p,t).state,'passed-upstream');
 });
-test('pilot discloses historic status, has canonical identity, and fetches no unapproved live AIS feed',()=>{
+test('pilot has a live-first map and keeps source authorization server-side',()=>{
  const html=fs.readFileSync('public/saginaw-river-ship-watch/index.html','utf8');
  const js=fs.readFileSync('public/assets/saginaw-ship-watch.js','utf8');
  assert.match(html,/name="robots" content="noindex,follow"/);
- assert.match(html,/No verified live crossing window/);
+ assert.match(html,/Checking current AIS reports/);
  assert.match(html,/Current passage reports/);
  assert.match(html,/href="https:\/\/chrisizworski\.com\/saginaw-river-ship-watch\//);
- assert.doesNotMatch(js,/freighter-ais|openwaters/);
+ assert.doesNotMatch(js,/freighter-ais|openwaters/); // retained offline research helper, not loaded
+ assert.match(html,/ship-watch-live-map\.js/);
+ assert.doesNotMatch(html,/id="archive"|track-controls|saginaw-ship-watch\.js/);
 });
 
 test('archive ship silhouettes are shaped and sized only from one supported AIS value',()=>{
@@ -91,11 +93,11 @@ test('hydrography and all three public shore labels preserve their evidence boun
  assert.doesNotMatch(html,/<iframe/);
 });
 
-test('map desk leads with existing Leaflet/CARTO and keeps historical ship photos lazy by selection',()=>{
+test('map desk leads with existing Leaflet and live shared renderer; archive evidence remains offline',()=>{
  const html=fs.readFileSync('public/saginaw-river-ship-watch/index.html','utf8');
  const js=fs.readFileSync('public/assets/saginaw-ship-watch.js','utf8');
- assert.ok(html.indexOf('id="live-title"')<html.indexOf('id="river-map"'));
- assert.ok(html.indexOf('id="river-map"')<html.indexOf('id="archive"'));
+ assert.ok(html.indexOf('id="live-status"')<html.indexOf('id="live-ship-map"'));
+ assert.ok(html.indexOf('id="live-ship-map"')<html.indexOf('id="shore-parks"'));
  assert.match(html,/\/assets\/leaflet-1\.9\.4\.js/);
  assert.match(js,/fetch\('\/api\/carto-basemap-config'/);
  assert.match(js,/Local USGS riverbanks/);

@@ -337,7 +337,9 @@
     var initialCheck=document.getElementById("freighterInitialCheck");
     if(initialCheck)initialCheck.hidden=true;
     var view=views[activeView], now=Date.now();
-    var current=reports.vessels.filter(function(v){return recent(v,now) && (activeView === "overview" || inCorridor(v,activeView));});
+    var viewLabel=activeView==="mackinac"&&map?"current map view":view.label;
+    var viewport=activeView==="mackinac"&&map ? map.getBounds() : null;
+    var current=reports.vessels.filter(function(v){return recent(v,now) && (activeView === "overview" || (viewport?viewport.contains([v.lat,v.lon]):inCorridor(v,activeView)));});
     updateActivity(now);
     publishHubActivity(now);
     var query=vesselSearch.value.trim();
@@ -347,7 +349,7 @@
     if(query){
       vesselSearchStatus.textContent=matches.length+" of "+current.length+" recent "+view.label+" AIS reports match “"+query+"”. Search only includes reports received within 30 minutes.";
     }else{
-      vesselSearchStatus.textContent=current.length+" recent AIS reports available in "+view.label+". Enter a ship name or MMSI to narrow the map.";
+      vesselSearchStatus.textContent=current.length+" recent AIS reports available in "+viewLabel+". Enter a ship name or MMSI to narrow the map.";
     }
     if(hubVesselType!=="all")vesselSearchStatus.textContent+=" A vessel-type filter is also active.";
     var selected=vessels.find(function(v){return String(v.mmsi)===selectedMmsi;});
@@ -365,13 +367,28 @@
         meet.addEventListener("click",function(){meetHubShip(v);});popup.append(meet);
       }
       if(map){
-        var marker=L.marker([v.lat,v.lon],{icon:shipIcon(v,activeView,String(v.mmsi)===selectedMmsi,map.getZoom()),title:name,alt:name,keyboard:true}).addTo(layer).bindTooltip(node("span",name)).bindPopup(popup);
+        var marker=L.marker([v.lat,v.lon],{icon:shipIcon(v,activeView,String(v.mmsi)===selectedMmsi,map.getZoom()),title:name,alt:name,keyboard:true}).addTo(layer).bindTooltip(node("span",name)).bindPopup(popup,activeView==="mackinac"?{autoPan:true,autoPanPadding:[14,14],maxWidth:240,maxHeight:120}:{});
         visibleShipMarkers.set(String(v.mmsi),marker);
-        marker.on("click",function(){if(!hubShipDesk){showShip(v,Date.now());if(inspector)inspector.scrollIntoView({block:"nearest",behavior:"smooth"});}});
+        marker.on("click",function(){if(!hubShipDesk){showShip(v,Date.now());if(inspector&&activeView!=="mackinac")inspector.scrollIntoView({block:"nearest",behavior:"smooth"});}});
         var markerElement=marker.getElement();
         if(markerElement?.classList.contains('mackinac-harbor-symbol'))markerElement.dataset.harborMotion=typeof v.speedKnots!=='number'||!Number.isFinite(v.speedKnots)?'motion-unknown':v.speedKnots>.5?'local':'stopped';
         if(markerElement)markerElement.addEventListener("keydown",function(event){if(event.key==="Enter"||event.key===" "){event.preventDefault();if(!hubShipDesk)showShip(v,Date.now());marker.openPopup();}});
-        var button=node("button",name);button.type="button";button.addEventListener("click",function(){if(hubShipDesk){map.setView([v.lat,v.lon],13);meetHubShip(v);return;}showShip(v,Date.now());map.setView([v.lat,v.lon],13);marker.openPopup();if(inspector)inspector.scrollIntoView({block:"nearest",behavior:"smooth"});else mapFrame.scrollIntoView({block:"center",behavior:"smooth"});});item.append(button);
+        var button=node("button",name);button.type="button";button.addEventListener("click",function(){
+          if(hubShipDesk){map.setView([v.lat,v.lon],13);meetHubShip(v);return;}
+          showShip(v,Date.now());
+          if(activeView==="mackinac"){
+            var fromFocus=document.activeElement===button;
+            map.setView([v.lat,v.lon],13,{animate:false});
+            // A viewport change can rebuild the vessel layer synchronously.
+            var selectedMarker=visibleShipMarkers.get(String(v.mmsi));
+            selectedMarker?.openPopup();
+            if(fromFocus&&!button.isConnected)selectedMarker?.getElement()?.focus({preventScroll:true});
+          }else{
+            map.setView([v.lat,v.lon],13);
+            marker.openPopup();
+          }
+          if(inspector)inspector.scrollIntoView({block:"nearest",behavior:"smooth"});else mapFrame.scrollIntoView({block:"center",behavior:"smooth"});
+        });item.append(button);
       }else {var fallback=node("button",name);fallback.type="button";fallback.addEventListener("click",function(){if(hubShipDesk)meetHubShip(v);else showShip(v,Date.now());});item.append(fallback);}
       item.append(node("span",detail));vesselList.append(item);
     });
@@ -380,7 +397,7 @@
       : query
       ? "No matching recent AIS reports in "+view.label+". Try All Great Lakes, a different name, or the passage source below. A missing report is not evidence the ship is absent."
       : "No recent reports returned for this view. This does not mean there are no ships; check the passage source below."));
-    setStatus((lastFailed?"Refresh unavailable; retained ":"")+vessels.length+" recent reports · "+view.label+" · checked "+new Date(reports.checkedAt).toLocaleTimeString("en-US",{hour:"numeric",minute:"2-digit",timeZone:"America/Detroit",timeZoneName:"short"})+(map?"":" · map unavailable"),lastFailed?"slow":vessels.length?"loaded":"");
+    setStatus((lastFailed?"Refresh unavailable; retained ":"")+vessels.length+" recent reports · "+viewLabel+" · checked "+new Date(reports.checkedAt).toLocaleTimeString("en-US",{hour:"numeric",minute:"2-digit",timeZone:"America/Detroit",timeZoneName:"short"})+(map?"":" · map unavailable"),lastFailed?"slow":vessels.length?"loaded":"");
     sourceCredits.textContent="Source credits: "+reports.attribution.map(function(a){return a.credit;}).join(" · ");
   }
   var bridgePanel=document.getElementById("mackinac-ship-window");
@@ -454,19 +471,20 @@
   }
   function syncBridgeLandmarks(visible) {
     if(!map||!bridgePanel||!window.MackinacShipWindow)return;
-    if(!visible){
+    if(!visible||map.getZoom()<10){
       if(bridgeLandmarks&&map.hasLayer(bridgeLandmarks))map.removeLayer(bridgeLandmarks);
       return;
     }
     if(!bridgeLandmarks){
       var origin=window.MackinacShipWindow.ORIGIN;
       bridgeLandmarks=L.layerGroup();
+      if(!map.getPane("mackinacShore"))map.createPane("mackinacShore").style.zIndex="590";
       bridgePlaces.forEach(function(p,i){
         var callout=node("span");callout.className="mast-pin-content";
         var dot=node("span");dot.className="mast-pin-origin";dot.setAttribute("aria-hidden","true");
         var label=node("span",String(i+1)+". "+p.name);label.className="mast-pin-label "+(i%2===0?"west":"east");
         callout.append(dot,label);
-        var marker=L.marker(p.point,{title:p.name,alt:p.name,keyboard:true,zIndexOffset:500,
+        var marker=L.marker(p.point,{title:p.name,alt:p.name,keyboard:true,zIndexOffset:500,pane:"mackinacShore",
           icon:L.divIcon({className:"mast-watch-place-pin",html:callout,iconSize:[14,14],iconAnchor:[7,7]})});
         marker.bindTooltip(node("span",p.name),{direction:"top",className:"mast-map-label"});
         var popup=node("div");popup.append(node("strong",p.name),node("p",p.side+" · "+p.detail));
@@ -492,7 +510,7 @@
       var marker=bridgePlaceMarkers.get(button.dataset.mastPlace);
       if(!marker)return;
       // Keep the entire corridor in view. Select a place, do not impose a zoom preset.
-      if(!map.getBounds().contains(marker.getLatLng()))showStraits();
+      if(!map.hasLayer(bridgeLandmarks)||!map.getBounds().contains(marker.getLatLng()))showStraits();
       bridgeExtent(button.dataset.mastPlace);
       map.closePopup();
       marker.openPopup();
@@ -505,11 +523,12 @@
     if(!next){renderBridgeWatch();return;}
     var v=approvedBridgeVessels(reports.vessels).find(function(v){return String(v.mmsi)===next.mmsi;});
     if(!v)return;
-    if(!visibleShipMarkers.has(next.mmsi)&&vesselSearch.value){vesselSearch.value="";renderVessels();}
-    var marker=visibleShipMarkers.get(next.mmsi);
-    if(!marker)return;
+    if(vesselSearch.value)vesselSearch.value="";
     var origin=window.MackinacShipWindow.ORIGIN;
     map.fitBounds([[v.lat,v.lon],[origin.lat,origin.lon],bridgePark],{padding:[36,36],maxZoom:14,animate:false});
+    if(!visibleShipMarkers.has(next.mmsi))renderVessels();
+    var marker=visibleShipMarkers.get(next.mmsi);
+    if(!marker)return;
     bridgeExtent("ship");
     showShip(v,now);
     marker.openPopup();
@@ -724,6 +743,7 @@
     var view = views[key] || views.overview;
     var settings = options || {};
     activeView = key;
+    if(map&&key!=="mackinac")map.scrollWheelZoom.disable();
     if(key==="mackinac")bridgeExtent("straits");
     markButtons(key);
     renderBridgeWatch();
@@ -802,6 +822,9 @@
     if (key !== activeView) selectView(key, { updateHash: false, track: false });
   });
 
+  if(map){mapFrame.addEventListener("focusin",function(){if(activeView==="mackinac")map.scrollWheelZoom.enable();});mapFrame.addEventListener("focusout",function(e){if(!mapFrame.contains(e.relatedTarget))map.scrollWheelZoom.disable();});}
+  if(map)map.on("zoomend",function(){if(activeView==="mackinac")syncBridgeLandmarks(true);});
+  if(map)map.on("moveend",function(){if(activeView==="mackinac"&&reports){var visible=reports.vessels.filter(v=>recent(v,Date.now())&&map.getBounds().contains([v.lat,v.lon])&&vesselMatchesSearch(v,vesselSearch.value.trim()));var ids=filterFleet(visible,hubVesselType).map(v=>String(v.mmsi));if(ids.length!==visibleShipMarkers.size||ids.some(id=>!visibleShipMarkers.has(id))){var open=visibleShipMarkers.get(selectedMmsi)?.isPopupOpen()?selectedMmsi:null;renderVessels();var marker=open&&visibleShipMarkers.get(open);if(marker){var popup=marker.getPopup();popup.options.autoPan=false;marker.openPopup();popup.options.autoPan=true;}}}});
   selectView(selectedFromHash(), { updateHash: false, track: false });
   // Seeded reports work immediately, including when the next refresh fails.
   loadVessels();

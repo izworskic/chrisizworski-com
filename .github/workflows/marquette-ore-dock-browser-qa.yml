@@ -3,6 +3,9 @@ on:
   pull_request:
     branches: [main]
     paths:
+      - 'public/assets/ship-watch-live-map.*'
+      - 'tests/ship-watch-live-map-browser.cjs'
+      - 'api/freighter-ais.js'
       - 'public/marquette-ore-dock/**'
       - 'tests/marquette-ore-dock-browser.cjs'
       - 'tests/marquette-comparison-browser.cjs'
@@ -30,22 +33,16 @@ jobs:
           npm install --prefix /tmp/marquette-browser --no-save --ignore-scripts playwright@1.58.2
           echo "NODE_PATH=/tmp/marquette-browser/node_modules" >> "$GITHUB_ENV"
           echo "CHROME_PATH=$(command -v google-chrome || command -v chromium)" >> "$GITHUB_ENV"
-      - name: Run real-provider and controlled-outage browser cases
+      - name: Live map interaction and fail-closed browser evidence
+        run: SHIP_WATCH_SITE=marquette node tests/ship-watch-live-map-browser.cjs
+      - name: Real CARTO base map and labeled fixture screenshots
         run: |
-          mkdir -p artifacts/marquette-regression
-          SCREENSHOTS="$PWD/artifacts/marquette-regression" CARTO_VERIFY_REAL=1 node tests/marquette-ore-dock-browser.cjs
-      - name: Compare exact old and new pilots with public reference tools
-        if: always()
-        run: |
-          git worktree add --detach /tmp/marquette-before 66d9601064ba71059b6c900ba03aad1ef3358329
-          git worktree add --detach /tmp/bay-city-reference dc03410c8233d5c77138251524d95e0d49dcad0d
-          MARQUETTE_BEFORE=/tmp/marquette-before BAY_CITY_REFERENCE=/tmp/bay-city-reference node tests/marquette-comparison-browser.cjs
+          mkdir -p artifacts/ship-watch-live
+          SHIP_WATCH_SITE=marquette SHIP_WATCH_REAL_TILES=1 SCREENSHOTS="$PWD/artifacts/ship-watch-live" node tests/ship-watch-live-map-browser.cjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: marquette-browser-evidence
-          path: |
-            artifacts/marquette-regression/
-            artifacts/marquette-comparison/
+          name: marquette-live-map-evidence
+          path: artifacts/ship-watch-live/
           if-no-files-found: error
           retention-days: 7
