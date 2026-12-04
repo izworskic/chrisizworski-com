@@ -12,17 +12,18 @@
   try {
     const rule = L.bridgeRules(Date.now());
     const day = new Intl.DateTimeFormat('en-US', {timeZone: 'America/Detroit', weekday: 'long', month: 'long', day: 'numeric'}).format(new Date());
-    by('bridge-rule-date').textContent = 'Today · ' + day + ' · from 33 CFR 117.647';
+    by('bridge-rule-date').textContent = 'Standing rule · ' + day + ' · 33 CFR 117.647';
     by('bridge-rule-head').textContent = rule.headline;
     by('bridge-rule-detail').textContent = rule.detail;
-    by('river-strip-status').textContent = 'usually April to December · bridges: ' + (rule.season === 'winter-notice' ? '12-hour notice' : 'open on signal');
+    const notice = L.lafayetteNotice(Date.now());
+    if (notice) by('lafayette-notice-status').textContent = notice;
   } catch (e) { /* keep the static rule text */ }
 
   title.textContent = 'Checking AIS reports on the river\u2026';
-  let model = null, pending = null;
+  let model = null, pending = null, geometryFailed = false;
   fetch('./corridor.json', {signal: AbortSignal.timeout(6000)}).then(r => { if (!r.ok) throw Error('geometry'); return r.json(); })
     .then(d => { model = L.model(d); if (pending) render(pending); })
-    .catch(() => { if (pending) render(pending); });
+    .catch(() => { geometryFailed = true; render(pending || {}); });
 
   const fmtMile = m => 'mile ' + m.toFixed(1);
   const age = m => m < 1 ? 'reported just now' : 'reported ' + m + ' min ago';
@@ -40,6 +41,8 @@
   function shipButton(s) {
     const b = node('button', 'Show on map', 'show-map');
     b.type = 'button';
+    b.dataset.riverShip = s.mmsi;
+    b.setAttribute('aria-label', 'Show on map: ' + s.name);
     b.addEventListener('click', () => document.dispatchEvent(new CustomEvent('shipwatch:select', {detail: {mmsi: s.mmsi}})));
     return b;
   }
@@ -61,12 +64,29 @@
   }
 
   function render(state) {
+    const active = document.activeElement;
+    const focusScope = body.contains(active) ? body : line.contains(active) ? line : null;
+    const focusShip = active?.dataset?.riverShip;
+    renderReports(state);
+    if (focusScope && focusShip && !active.isConnected) {
+      const next = [...focusScope.querySelectorAll('[data-river-ship]')].find(b => b.dataset.riverShip === focusShip);
+      if (next) next.focus({preventScroll:true});
+      else { title.tabIndex = -1; title.focus({preventScroll:true}); }
+    }
+  }
+  function renderReports(state) {
     pending = state;
     const {data, failed, blocked} = state;
     body.replaceChildren();
     if (blocked || (failed && !data)) {
       title.textContent = 'Live ship reports are unavailable right now';
       body.append(node('p', 'The feed did not return usable reports. That does not mean the river is empty. Use the current passage reports, or check the bridge rules and parks below.'));
+      placeOnLine([]);
+      return;
+    }
+    if (geometryFailed) {
+      title.textContent = 'River-mile details are unavailable';
+      body.append(node('p', 'The river map reference did not load. Use the live map or current passage reports; the bridge and shore references below are still available.'));
       placeOnLine([]);
       return;
     }
@@ -85,7 +105,7 @@
       body.append(list);
     } else {
       title.textContent = 'No ship reported on the Saginaw River right now';
-      body.append(node('p', inbound.length ? 'Coming in from the bay:' : bay.length ? 'Nothing in Saginaw Bay reports a Saginaw River destination. ' + bay.length + ' other vessel' + (bay.length === 1 ? ' is' : 's are') + ' in the bay.' : 'Nothing in Saginaw Bay reports a Saginaw River destination either.'));
+      body.append(node('p', inbound.length ? 'Reports in the bay naming a river destination:' : bay.length ? 'Nothing in Saginaw Bay reports a Saginaw River destination. ' + bay.length + ' other vessel' + (bay.length === 1 ? ' is' : 's are') + ' in the bay.' : 'Nothing in Saginaw Bay reports a Saginaw River destination either.'));
     }
     if (inbound.length) {
       const list = node('ul', null, 'river-ships inbound');
@@ -94,7 +114,7 @@
         li.append(node('strong', s.name), node('span', ' · in Saginaw Bay · destination "' + s.destination + '" · ' + age(s.ageMinutes), 'meta'), node('p', 'A reported destination is typed in by the crew and is not a confirmed arrival.'), shipButton(s));
         list.append(li);
       }
-      if (river.length) body.append(node('p', 'Also coming in from the bay:'));
+      if (river.length) body.append(node('p', 'Also in the bay, with a reported river destination:'));
       body.append(list);
     }
     body.append(node('p', (failed ? 'Refresh failed; showing the last reports received. ' : '') + 'AIS reports can be up to 30 minutes old. A missing report does not prove the river is empty.', 'fine'));

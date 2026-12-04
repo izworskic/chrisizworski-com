@@ -51,7 +51,21 @@ const server=http.createServer((req,res)=>{const p=new URL(req.url,'http://local
   fail=true;await page.getByRole('button',{name:'Refresh vessels'}).click();await page.getByText('Refresh failed · retained recent reports',{exact:true}).waitFor();assert.equal(await page.locator('.live-vessel-marker').count(),2);
   fail=false;empty=true;await page.getByRole('button',{name:'Refresh vessels'}).click();await page.getByText('0 recent Great Lakes AIS reports',{exact:true}).waitFor();assert.equal(await page.locator('.live-vessel-marker').count(),0);
   blocked=true;await page.getByRole('button',{name:'Refresh vessels'}).click();await page.getByText('Live AIS unavailable on this page',{exact:true}).waitFor();assert.equal(await page.locator('.live-vessel-marker').count(),0);assert.equal(await page.locator('#live-inspector').isVisible(),false);assert.deepEqual(errors,[]);
-  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);await context.close();
+  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+  if(!real&&route.includes('saginaw')&&width===390){
+   blocked=false;empty=false;fail=false;
+   await page.reload();
+   const riverShip=page.locator('#river-now-body').getByRole('button',{name:'Show on map: TEST LOCAL'});
+   await riverShip.waitFor();await riverShip.focus();
+   await page.clock.install();await page.clock.runFor(16000);
+   assert.equal(await riverShip.evaluate(e=>document.activeElement===e),true,'river updates preserve the focused vessel');
+   await page.route('**/saginaw-river-ship-watch/corridor.json',r=>r.fulfill({status:503,body:'{}'}));
+   await page.reload();
+   await page.getByRole('heading',{name:'River-mile details are unavailable'}).waitFor();
+   assert.ok(await page.getByRole('link',{name:'Current passage reports ↗'}).first().isVisible());
+   assert.ok(await page.locator('#river-line').isVisible());
+  }
+  await context.close();
   console.log(route+' '+width+' pan, zoom, selection, refresh, empty, stale, auth and outage passed');
   if(!real&&(width===390||width===1440)){
    const staticContext=await browser.newContext({javaScriptEnabled:false,viewport:{width,height:900}});

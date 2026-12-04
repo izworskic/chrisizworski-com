@@ -8,7 +8,7 @@
   // The USACE channel line in corridor.json starts about 0.45 km upriver of mile 0: published coordinates
   // for Independence, Liberty and Veterans Memorial project 0.47, 0.43 and 0.44 km short of their CFR miles.
   const KM_PER_MILE = 1.609344, CHANNEL_START_KM = 0.45;
-  // Closed vertical clearances: USCG NPRM, 76 FR 76637 (Dec 8, 2011). Types: same document.
+  // Types and charted closed clearances: NOAA U.S. Coast Pilot 6, chapter 10 (Nov 22, 2026).
   const BRIDGES = Object.freeze([
     {id: 'lake-state', name: 'Lake State Railway Bridge', mile: 3.10, kind: 'rail', type: 'Swing span', clearanceFt: 7},
     {id: 'independence', name: 'Independence Bridge', mile: 3.88, kind: 'road', type: 'Bascule', clearanceFt: 22, recreational: 'half-hour'},
@@ -106,17 +106,24 @@
     return {year: +parts.year, month: +parts.month, day: +parts.day, weekday: parts.weekday, minutes: (+parts.hour % 24) * 60 + +parts.minute};
   }
 
-  // Applies 33 CFR 117.647 to a date. Federal holidays are named in the text rather than computed.
+  // Standing rule only. Temporary restrictions are listed independently; holiday and live status aren't inferred.
+  // USCG District 9 BNM 0156-26, November 16, 2026, checked December 4.
+  function lafayetteNotice(now) {
+    const p = localParts(now), day = p.year * 10000 + p.month * 100 + p.day;
+    if (day >= 20261201 && day <= 20261231) return 'Lafayette Street Bridge: the Coast Guard lists a 3-hour notice requirement for openings, December 1–31, 2026.';
+    if (day >= 20270101 && day <= 20270327) return 'Lafayette Street Bridge: the Coast Guard lists no openings for masted navigation, January 1–March 27, 2027. Check the latest notice.';
+    return null;
+  }
   function bridgeRules(now) {
     const p = localParts(now), md = p.month * 100 + p.day;
-    if (md >= 101 && md <= 331) return {season: 'winter-notice', headline: 'All six drawbridges need 12 hours’ notice to open',
-      detail: 'From January 1 through March 31 every drawbridge on the river opens on signal only if at least 12 hours’ advance notice is given. Freighter traffic is rare in this window.'};
+    if (md >= 101 && md <= 331) return {season: 'winter-notice', headline: 'Standing winter rule: 12 hours’ advance notice',
+      detail: 'The standing January 1–March 31 rule for these six bridges calls for at least 12 hours’ advance notice. Temporary Coast Guard restrictions can supersede it.'};
     const weekday = !['Sat', 'Sun'].includes(p.weekday), recSeason = md >= 415 && md <= 1101, recHours = p.minutes >= 390 && p.minutes < 1140;
-    if (recSeason && weekday && recHours) return {season: 'recreational-schedule', headline: 'Drawbridges open on signal for ships; boats wait for scheduled openings',
+    if (recSeason && weekday && recHours) return {season: 'recreational-schedule', headline: 'Standing weekday daytime rule, except federal holidays',
       detail: 'Weekdays from 6:30 a.m. to 7 p.m., April 15 to November 1 (federal holidays excepted), recreational boats get Independence and Veterans Memorial openings within three minutes of the hour and half-hour, and Liberty and Lafayette openings within three minutes of the quarter and three-quarter hour. Commercial ships are not held to that schedule.'};
-    return {season: 'on-signal', headline: 'All six drawbridges open on signal today',
-      detail: 'Outside January through March the drawbridges open when a vessel signals for them. That is why a freighter can lift a downtown bridge at any hour.'};
+    return {season: 'on-signal', headline: 'Standing rule: open on signal unless a notice says otherwise',
+      detail: 'The standard opening rule is on signal outside the winter notice period and the weekday recreational timetable. Check Coast Guard notices for current exceptions.'};
   }
 
-  return Object.freeze({KM_PER_MILE, CHANNEL_START_KM, BRIDGES, SAGINAW_DESTINATION, model, bridgeRules, localParts});
+  return Object.freeze({KM_PER_MILE, CHANNEL_START_KM, BRIDGES, SAGINAW_DESTINATION, model, bridgeRules, lafayetteNotice, localParts});
 });

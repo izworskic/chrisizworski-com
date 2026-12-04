@@ -80,3 +80,15 @@ test('33 CFR 117.647 rules by Detroit date and weekday', () => {
   assert.equal(at('2026-11-02T15:00:00Z'), 'on-signal');
   assert.equal(at('2027-01-01T04:30:00Z'), 'on-signal'); // still Dec 31 in Detroit
 });
+
+test('dated Lafayette notice is independent of the standing rule and expires in Detroit time', () => {
+  const notice = s => L.lafayetteNotice(Date.parse(s));
+  assert.equal(notice('2026-12-01T04:59:00Z'), null);
+  assert.match(notice('2026-12-01T05:00:00Z'), /3-hour/);
+  assert.match(notice('2027-01-01T04:59:00Z'), /3-hour/);
+  assert.match(notice('2027-01-01T05:00:00Z'), /no openings for masted navigation/);
+  assert.match(notice('2027-03-28T03:59:00Z'), /no openings for masted navigation/);
+  assert.equal(notice('2027-03-28T04:00:00Z'), null);
+  assert.doesNotMatch(L.bridgeRules(now).headline, /open on signal today/);
+  assert.match(fs.readFileSync('public/saginaw-river-ship-watch/index.html','utf8'), /broadcast-notice-to-mariners-message\?guid=70446223/);
+});
