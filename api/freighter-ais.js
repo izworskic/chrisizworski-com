@@ -40,8 +40,16 @@ module.exports = async function handler(req, res) {
   }
   const isRegional = region !== undefined;
   const shipWatch = req.query && req.query.shipWatch === '1';
-  // Additional commercial displays are opt-in. An API token or the existing public tracker is not a license grant.
-  const approved = shipWatch && process.env.SHIP_WATCH_AIS_DISPLAY_APPROVED === 'true' ? new Set(String(process.env.SHIP_WATCH_AIS_APPROVED_SOURCES || '').split(',').map(s=>s.trim().toLowerCase()).filter(s=>/^[a-z0-9][a-z0-9_-]{0,39}$/.test(s)&&s!=='unknown')) : new Set();
+  // Owner confirmed commercial display authorization for the existing Open Waters
+  // service on 2026-12-03. Reviewed configuration, not a credential or new provider.
+  // Explicit environment settings can revoke or narrow this bounded authorization,
+  // never extend it to an unreviewed source.
+  const policy = require('../data/ship-watch-ais-display-policy.json');
+  const flag = process.env.SHIP_WATCH_AIS_DISPLAY_APPROVED;
+  const enabled = policy.approved === true && (flag === undefined || flag === 'true');
+  const scope = new Set(policy.sources);
+  const configured = process.env.SHIP_WATCH_AIS_APPROVED_SOURCES;
+  const approved = shipWatch && enabled ? new Set((configured === undefined ? policy.sources : configured.split(',').map(s=>s.trim().toLowerCase())).filter(s=>scope.has(s))) : new Set();
   if (shipWatch && (!approved.size || isRegional)) {res.setHeader('Cache-Control','no-store');return res.status(403).json({ok:false,code:'AIS_DISPLAY_NOT_AUTHORIZED'});}
   try {
     const data = isRegional ? await loadRegionalFeed(region) : await loadFreighterFeed();
