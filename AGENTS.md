@@ -1,22 +1,32 @@
-## Start here: which system leads this task (2026-12-03)
+## Start here: where each job starts (2026-12-03, v3)
 
-This repository has many folders and documents that call themselves an OS. A task has **one lead**. Find the row that matches the job and follow that lead's process step by step. Every other system in this file is a guardrail for that job: respect its hard gates, but do not run its process or load its full docs. The inventory of every system is [`docs/OS_REGISTRY.md`](docs/OS_REGISTRY.md); detailed routing is Part B section 2 of [`docs/PRODUCT_ENGINEERING_OS.md`](docs/PRODUCT_ENGINEERING_OS.md). This table summarizes those rules and changes no gate.
+Many folders here call themselves an OS. This table is **navigation only**: for each job it names where to start reading and whose process runs it. It does not restate, shorten or replace any requirement. Each linked document says in full what it requires, and every gate in Part B *Proportionality*, `change-intake` and this file still applies. Inventory: [`docs/OS_REGISTRY.md`](docs/OS_REGISTRY.md). Detailed routing: Part B sections 2 and 6 of [`docs/PRODUCT_ENGINEERING_OS.md`](docs/PRODUCT_ENGINEERING_OS.md).
 
-| The job | Lead (follow its process) | Guardrails only | Do not load |
-| --- | --- | --- | --- |
-| Production is broken | `incident-rollback` skill | AGENTS.md release rules | Any design or growth process |
-| Choosing what to work on for traffic or revenue | Growth OS: Part A of `docs/PRODUCT_ENGINEERING_OS.md` and `docs/GROWTH_QUEUE.md` | Part B gates, private figures rule | Experience OS research, Foundry |
-| Choosing which new tool to build | `opportunity-scout` skill, with `search-demand` for evidence | Growth OS EXPAND rules | Any build process |
-| Building a new tool, or reworking an existing tool's main journey | `experience-investment` skill | Experience OS v1.2.1 QA scorecard and distinctiveness gate; Foundry `prove` for before/after on an existing tool; Playwright | Field Guide, Journey Atlas, Visual V1 unless the job clearly fits |
-| Substantial improvement to an existing tool that keeps its overall design (new section or mode, changed answer, new source) | Experience Foundry `improve`, `assess`, `prove` | Experience OS v1.2.1 scorecard, Playwright | A second full concept study |
-| Forecast, model, GIS, simulation, data reconciliation, or an answer that is numerically wrong | Python Intelligence OS (`design-systems/python-intelligence-os-v1/`) plus the one matching specialist skill | `data-contract-validation`; Foundry `prove` if the visitor-facing answer changes | Experience OS research unless the interface also changes substantially |
-| Small change: a fix, copy, metadata, one control; no new route, engine, model or source; primary answer unchanged | Part B Proportionality, "Small" | Targeted tests, phone and desktop render, `verify:all` | Experience OS brief, Foundry run, Experience Investment |
-| Measuring results | MEASURE mode and *Private growth data for agents* below | Never commit figures | Build processes |
-| Field Guide V1, Journey Atlas V1, Visual V1, Penpot, REA, Stitch, Agent Browser | Only when the owner names them or the job clearly fits their stated use | Everything above | By default |
+**First, for every job that changes the repository:** run the `change-intake` skill before any other work (it covers a red `main`, open PRs on the same tool and the PR caps); check who owns the code (section 0 below); then size the change with Part B *Proportionality* (Small or Substantial).
 
-When a task has two parts, each part gets its own lead: a new tool with a forecast engine uses Python Intelligence OS for the engine and Experience Investment for the visitor design. When unsure whether a change is small or substantial, start small and escalate the moment it crosses a substantial line.
+| The job | Start with | Then read |
+| --- | --- | --- |
+| A live page, API or tool broke after a deploy | `incident-rollback` skill | Part A *Guards* |
+| A page loads but its live data stopped updating | `freshness-watch` skill | Part A PROTECT play |
+| `main` is red (CI, or a failed deployment) | AGENTS section 1b, in its own authorized scope | Part A *Guards* (a red deployment is an incident) |
+| Choosing what to work on for traffic or revenue | The October 9 handoff note below (read the playbook and session log first), then Part A *The weekly loop* and `docs/GROWTH_QUEUE.md` | The Ship step follows the rows below for its size |
+| A new tool, whether proposed, chosen or requested by name | Part A stop rules and EXPAND, then `opportunity-scout`, then the `experience-investment` skill (PROPOSE for a proposal) | `search-demand`; Experience OS v1.2.1 `AGENTS.md` work order; section 1c registration; Python Intelligence OS for any engine |
+| A new page or guide that is not a tool | Part A EXPAND criteria | The *Search strategy operating system* section below (new canonical URLs) |
+| Refreshing, redesigning or substantially improving an existing tool | `experience-investment` skill, which hands existing-tool execution to Experience Foundry `improve`, `assess`, `prove` | Experience OS v1.2.1 `AGENTS.md`; section 6 *Additive by default* |
+| Analytical work: forecast, model, GIS, simulation, data reconciliation | Python Intelligence OS `AGENTS.md` | Part B section 6 recipes (examples, not mandatory packs) |
+| An answer that is numerically wrong | Part B *Decision routing*: fix the engine or source contract first, select the matching intelligence skill and compare an actual baseline | Python Intelligence OS when the fix is substantial analytical work |
+| A Small change | Part B *Proportionality*, Small, as written there | Playwright for any interactive or map change; the *Search strategy operating system* section below for any search-facing change |
+| Reviewing a pull request | `change-intake` skill, section 3 (risk-tiered review, exact-head receipt) | Part B *Provider-neutral review* |
+| Design review or proposal, no build | Part B section 2, REVIEW or PROPOSE mode | `experience-investment` REVIEW or PROPOSE for substantial work |
+| Merging or releasing, once the owner says merge | Part B section 2, RELEASE mode | Part A *Two agents, one queue* (merge only on the owner's word, then verify live) |
+| Measuring results | Part B section 2, MEASURE mode | *Private growth data for agents* below |
+| Writing or editing an agent skill | `skill-eval` skill | *Skill lint* section below |
+| Changing an OS or governance document | `docs/OS_REGISTRY.md` section 3 | Update the registry in the same PR when a system changes |
+| Field Guide V1, Journey Atlas V1 | Their `AGENTS.md`, used inside the lead process when the visitor job fits | They never replace the lead process |
+| Visual V1 | A Snow Totals pilot, not a default skin | CLAUDE.md |
+| Penpot, REA, Stitch, Agent Browser | Explicit owner request only | Their skill files, and workflow docs where they exist |
 
-**Every task, no matter which row:** `change-intake` before a PR, `npm run verify:all`, the creator-identity/name checkpoint, Auto ads, the private figures rule, and no auto-merge. These never scale down.
+A task with two parts follows one row per part, for example Python Intelligence OS for a new tool's forecast engine and `experience-investment` for its visitor design. "Use every skill" means screen the catalog for relevance (Part B section 2), not run every skill.
 
 ## Product Engineering OS: task routing and 46-skill index (2026-11-25)
 
@@ -208,7 +218,7 @@ and holistic search-authority portfolio governance gates.
 them fails, fix the cause or explain why the expectation itself should change —
 do not merge past a red gate.
 
-The gate runs all 50 steps and prints every failure at the end, so one run gives you the
+The gate runs every step and prints every failure at the end, so one run gives you the
 complete list; fix them all, then rerun once. (`npm run verify:all -- --fail-fast` stops at
 the first failure if you want the old behaviour.) The step list is the `verify:all` script
 in `package.json`; several benchmarks check that they are still named there, so add steps
