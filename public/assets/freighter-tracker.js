@@ -373,7 +373,22 @@
         var markerElement=marker.getElement();
         if(markerElement?.classList.contains('mackinac-harbor-symbol'))markerElement.dataset.harborMotion=typeof v.speedKnots!=='number'||!Number.isFinite(v.speedKnots)?'motion-unknown':v.speedKnots>.5?'local':'stopped';
         if(markerElement)markerElement.addEventListener("keydown",function(event){if(event.key==="Enter"||event.key===" "){event.preventDefault();if(!hubShipDesk)showShip(v,Date.now());marker.openPopup();}});
-        var button=node("button",name);button.type="button";button.addEventListener("click",function(){if(hubShipDesk){map.setView([v.lat,v.lon],13);meetHubShip(v);return;}showShip(v,Date.now());map.setView([v.lat,v.lon],13);marker.openPopup();if(inspector)inspector.scrollIntoView({block:"nearest",behavior:"smooth"});else mapFrame.scrollIntoView({block:"center",behavior:"smooth"});});item.append(button);
+        var button=node("button",name);button.type="button";button.addEventListener("click",function(){
+          if(hubShipDesk){map.setView([v.lat,v.lon],13);meetHubShip(v);return;}
+          showShip(v,Date.now());
+          if(activeView==="mackinac"){
+            var fromFocus=document.activeElement===button;
+            map.setView([v.lat,v.lon],13,{animate:false});
+            // A viewport change can rebuild the vessel layer synchronously.
+            var selectedMarker=visibleShipMarkers.get(String(v.mmsi));
+            selectedMarker?.openPopup();
+            if(fromFocus&&!button.isConnected)selectedMarker?.getElement()?.focus({preventScroll:true});
+          }else{
+            map.setView([v.lat,v.lon],13);
+            marker.openPopup();
+          }
+          if(inspector)inspector.scrollIntoView({block:"nearest",behavior:"smooth"});else mapFrame.scrollIntoView({block:"center",behavior:"smooth"});
+        });item.append(button);
       }else {var fallback=node("button",name);fallback.type="button";fallback.addEventListener("click",function(){if(hubShipDesk)meetHubShip(v);else showShip(v,Date.now());});item.append(fallback);}
       item.append(node("span",detail));vesselList.append(item);
     });

@@ -178,6 +178,20 @@ const server=http.createServer((req,res)=>{
   await broadPage.locator('.tracker-ship-marker[title="TEST DISTANT VESSEL"]').click();
   assert.equal(await broadPage.locator('#ship-inspector-title').innerText(),'TEST DISTANT VESSEL');
   assert.match(await broadPage.locator('#freighterMap .leaflet-popup-content').innerText(),/TEST DISTANT VESSEL/);
+  await broadPage.locator('#freighterMap .leaflet-popup-close-button').click();
+  await broadPage.clock.runFor(350);
+  await broadPage.locator('#freighterMap .leaflet-popup').waitFor({state:'detached'});
+  const vesselList=broadPage.locator('#freighterVessels');
+  assert.equal(await vesselList.getByRole('button',{name:far.name,exact:true}).count(),1);
+  const localListButton=vesselList.getByRole('button',{name:near.name,exact:true});
+  await localListButton.focus();
+  await broadPage.keyboard.press('Enter');
+  await broadPage.clock.runFor(600);
+  assert.equal(await vesselList.getByRole('button',{name:far.name,exact:true}).count(),0,'Selecting a list ship zooms in and removes out-of-viewport reports');
+  assert.equal(await broadPage.locator('#ship-inspector-title').innerText(),near.name);
+  assert.match(await broadPage.locator('#freighterMap .leaflet-popup-content').innerText(),/TEST LOCAL VESSEL/);
+  const focusTitle=await broadPage.evaluate(()=>document.activeElement.title);
+  assert.equal(focusTitle,near.name,'Keyboard focus follows the selected ship marker if zoom rebuilds the list');
   await broad.close();
   // The genuine observed passage timestamps put the window before dawn.
   allowedSources=['aishub'];seedFix=nightPrior;
