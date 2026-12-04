@@ -26,6 +26,15 @@
     "SKILL GOVERNANCE",
     "RELEASE"
   ],
+  "proposalModes": [
+    "REVIEW",
+    "PROPOSE"
+  ],
+  "implementationOnlyGates": [
+    "fullCI",
+    "browser",
+    "foundry"
+  ],
   "requiredFiles": [
     "AGENTS.md",
     "AGENT_CAPABILITY_POLICY.md",
@@ -49,7 +58,12 @@
         "PE-001",
         "OP-001"
       ],
-      "lead": "freshness-watch"
+      "lead": "freshness-watch",
+      "liveData": true,
+      "gates": [
+        "freshness",
+        "sentinel"
+      ]
     },
     "growth": {
       "systems": [
@@ -67,7 +81,13 @@
         "EX-001",
         "SE-001"
       ],
-      "lead": "experience-investment"
+      "lead": "experience-investment",
+      "prerequisites": [
+        "opportunity-scout"
+      ],
+      "gates": [
+        "opportunityScout"
+      ]
     },
     "redesign": {
       "systems": [

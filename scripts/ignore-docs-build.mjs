@@ -8,6 +8,7 @@ const AGENT_INSTRUCTION = /^(\.agents\/skills|\.claude\/skills|\.github\/skills)
 export function documentationOnly(paths) {
   return paths.length > 0 && paths.every(file =>
     file === 'README.md' || file === 'AGENTS.md' || file === 'CLAUDE.md' ||
+    file === 'AGENT_CAPABILITY_POLICY.md' || file === 'GEMINI.md' ||
     file === '.github/copilot-instructions.md' ||
     /^docs\/.+\.md$/.test(file) || AGENT_INSTRUCTION.test(file));
 }
