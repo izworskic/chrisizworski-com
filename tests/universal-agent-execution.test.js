@@ -251,3 +251,30 @@ test('small interactive fix preserves interactive flag from route into inspect',
   a.equal(missingBrowser.status, 'INCOMPLETE');
   a.deepEqual(missingBrowser.outstanding, ['browser']);
 });
+
+test('route preserves requireImplementationGates override for REVIEW and PROPOSE handoffs', () => {
+  const routed = route({ kind: 'redesign', mode: 'REVIEW', requireImplementationGates: true });
+  a.equal(routed.requireImplementationGates, true);
+  for (const g of ['fullCI', 'browser', 'foundry']) a.ok(routed.gates.includes(g), g);
+  const head = 'a'.repeat(40);
+  const r = {
+    schemaVersion: 1,
+    task: 'audit redesign with implementation gates',
+    scope: 'redesign review',
+    ownerRepo: 'example/test',
+    branch: 'agent/redesign-review',
+    pr: 6,
+    head,
+    mode: routed.mode,
+    kind: routed.kind,
+    requireImplementationGates: routed.requireImplementationGates,
+    risk: 'high',
+    systems: routed.systems,
+    lead: routed.lead,
+    next: 'complete implementation gates',
+    gates: passGates(routed.gates.filter(g => !['fullCI', 'browser', 'foundry'].includes(g)), head)
+  };
+  const missingImpl = inspect(r, head);
+  a.equal(missingImpl.status, 'INCOMPLETE');
+  for (const g of ['fullCI', 'browser', 'foundry']) a.ok(missingImpl.outstanding.includes(g), g);
+});

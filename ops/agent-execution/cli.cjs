@@ -53,6 +53,7 @@ function route(x) {
     prerequisites: [...(r.prerequisites || [])],
     liveData,
     interactive: x.interactive === true,
+    requireImplementationGates: x.requireImplementationGates === true,
     gates: [...gates],
     explicitOnly: 'NOT AUTHORIZED',
     status: 'ADVISORY_CONFIRM_POLICY'
