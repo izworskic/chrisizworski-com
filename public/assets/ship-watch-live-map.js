@@ -2,8 +2,8 @@
 'use strict';
 const root=document.querySelector('[data-ship-watch]');if(!root)return;
 const by=id=>document.getElementById(id), E=window.GreatLakesAisEvidence, icons=window.SeawayVesselIcons;
-const site=root.dataset.shipWatch, bay=site==='saginaw';
-const cfg=bay?{local:[[43.586,-83.913],[43.655,-83.825]],region:[[43.58,-84.02],[44.18,-83.05]],park:[['wenonah','Wenonah Park',[43.597778,-83.89222]],['veterans','Veterans Memorial Park',[43.595755127707,-83.8986283315992]],['smith','Smith Park',[43.615587961123,-83.8461971282959]]]}:
+const site=root.dataset.shipWatch, bay=site==='saginaw', mack=site==='mackinac';
+const cfg=mack?{local:[[45.772,-84.80],[45.862,-84.645]],region:[[45.6,-85.45],[46.05,-84.25]],park:[['bridge-view','Bridge View Park',[45.84696,-84.72691]],['straits-state','Straits State Park',[45.854132,-84.720086]],['alexander-henry','Alexander Henry Park',[45.786847,-84.727695]],['wawatam','Wawatam Park',[45.78317,-84.72307]]]}:bay?{local:[[43.586,-83.913],[43.655,-83.825]],region:[[43.58,-84.02],[44.18,-83.05]],park:[['wenonah','Wenonah Park',[43.597778,-83.89222]],['veterans','Veterans Memorial Park',[43.595755127707,-83.8986283315992]],['smith','Smith Park',[43.615587961123,-83.8461971282959]]]}:
 {local:[[46.5705,-87.400],[46.5905,-87.372]],region:[[46.37,-87.8],[47.1,-86.15]],park:[['presque','Presque Isle public shore',[46.580989,-87.383867]]]};
 const lakeBounds=[[41,-93],[49,-76]], host=by('live-ship-map'),list=by('live-vessels'),search=by('live-search'),detail=by('live-inspector'),refresh=by('live-refresh');
 const node=(tag,value)=>{const e=document.createElement(tag);if(value!==undefined)e.textContent=value;return e;};
@@ -39,6 +39,7 @@ function initMap(){
    if(Array.isArray(d.channel)&&d.channel.length>1&&d.channel.every(coords))L.polyline(d.channel,{weight:1,color:'#497e94',dashArray:'4 7',interactive:false}).addTo(map);
    for(const p of d.docks||[])if(coords(p.point)&&typeof p.name==='string')L.circleMarker(p.point,{radius:3,color:'#fff',weight:1,fillColor:'#78451f',fillOpacity:1}).bindTooltip(node('span',p.name+' · commercial dock')).addTo(map);
  }).catch(()=>{});
+ else if(mack)L.circleMarker([45.815306,-84.728028],{radius:6,color:'#fff',weight:2,fillColor:'#0d3545',fillOpacity:1}).bindTooltip('Mackinac Bridge center span').addTo(map);
  else{const ne=[[46.5806475,-87.3894793],[46.5775844,-87.3856410]],sw=[[46.5805625,-87.3895686],[46.5774832,-87.3858330]];L.polygon([...ne,...sw.slice().reverse()],{color:'#233d48',weight:2,fillOpacity:.85}).bindTooltip('Working ore dock').addTo(map);L.polyline(ne,{color:'#a35c22',weight:3,interactive:false}).addTo(map);}
  map.on('moveend',renderList);map.on('zoomend',()=>{syncMarkers();renderList();});
  // Enable wheel zoom only when the map has focus; the page remains scrollable.

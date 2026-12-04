@@ -8,11 +8,11 @@ const server=http.createServer((req,res)=>{const p=new URL(req.url,'http://local
  const key=real?JSON.parse((await cli('curl',['-fsSL','--max-time','12','-H','Origin: https://chrisizworski.com','https://chrisizworski.com/api/carto-basemap-config'],opts)).stdout).key:null;
  if(real)assert.ok(key,'Existing CARTO configuration unavailable');
  const browser=await chromium.launch({executablePath:process.env.CHROME_PATH||undefined,headless:true,args:['--no-sandbox','--disable-dev-shm-usage']});
- try{for(const route of ['/saginaw-river-ship-watch/','/marquette-ore-dock/'].filter(p=>!process.env.SHIP_WATCH_SITE||p.includes(process.env.SHIP_WATCH_SITE)))for(const width of (real?[390,1440]:[360,390,768,1440])){
+ try{for(const route of ['/saginaw-river-ship-watch/','/marquette-ore-dock/','/mackinac-bridge-ship-watch/'].filter(p=>!process.env.SHIP_WATCH_SITE||p.includes(process.env.SHIP_WATCH_SITE)))for(const width of (real?[390,1440]:[360,390,768,1440])){
   const context=await browser.newContext({viewport:{width,height:900},reducedMotion:'reduce'});let fail=false,blocked=false,empty=false,calls=0,offset=0;const now=Date.now();
   const v=(mmsi,name,lat,lon)=>({mmsi,name,lat,lon,seen:new Date(now-60000).toISOString(),speedKnots:9,course:100,shipType:70,lengthMeters:210,source:'fixture',destination:'Reported port'});
-  const local=route.includes('saginaw')?v('123456789','TEST LOCAL',43.6,-83.89):v('123456789','TEST LOCAL',46.58,-87.38);
-  const distant=v('234567890','TEST DISTANT',45.83,-84.75);
+  const local=route.includes('saginaw')?v('123456789','TEST LOCAL',43.6,-83.89):route.includes('mackinac')?v('123456789','TEST LOCAL',45.80,-84.76):v('123456789','TEST LOCAL',46.58,-87.38);
+  const distant=route.includes('mackinac')?v('234567890','TEST DISTANT',47.5,-87.0):v('234567890','TEST DISTANT',45.83,-84.75);
   const expired={...v('345678901','TEST EXPIRED',local.lat,local.lon),seen:new Date(now-31*60000).toISOString()};
   await context.route('**/*',async r=>{const u=new URL(r.request().url());if(u.pathname==='/api/freighter-ais'){calls++;assert.equal(u.searchParams.get('shipWatch'),'1');return r.fulfill({status:blocked?403:fail?502:200,json:blocked?{code:'AIS_DISPLAY_NOT_AUTHORIZED'}:fail?{}:{ok:true,displayPolicy:'authorized-ship-watch-v1',checkedAt:new Date(now).toISOString(),vessels:empty?[]:[{...local,lat:local.lat+offset},distant,expired],attribution:[{source:'fixture',credit:'TEST FIXTURE ONLY'}]}});}if(u.pathname==='/api/carto-basemap-config')return r.fulfill(real?{json:{provider:'CARTO',key}}:{status:503,json:{}});if(u.origin===base)return r.continue();if(real&&u.hostname.endsWith('cartocdn.com')){try{const {stdout}=await cli('curl',['-fsSL','--max-time','12','-H','Referer: https://chrisizworski.com'+route,u.href],opts);if(stdout.subarray(1,4).toString()!=='PNG')return r.abort();return r.fulfill({status:200,contentType:'image/png',body:stdout});}catch{return r.abort();}}return r.abort();});
   const page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));await page.goto(base+route);await page.getByText('2 recent Great Lakes AIS reports',{exact:true}).waitFor();
@@ -79,9 +79,9 @@ const server=http.createServer((req,res)=>{const p=new URL(req.url,'http://local
    let apiRequests=0;
    await staticContext.route('**/*',r=>{const u=new URL(r.request().url());if(u.pathname.startsWith('/api/')){apiRequests++;return r.abort();}return u.origin===base?r.continue():r.abort();});
    const bare=await staticContext.newPage();await bare.goto(base+route);
-   const fallback=bare.locator('#live-no-js'),saginaw=route.includes('saginaw');
+   const fallback=bare.locator('#live-no-js'),saginaw=route.includes('saginaw'),mackinac=route.includes('mackinac');
    assert.ok(await fallback.isVisible());
-   assert.equal(await fallback.getByRole('link',{name:/Current .+ passage reports/}).getAttribute('href'),'https://ais.boatnerd.com/passage/port/'+(saginaw?'saginaw-river':'Marquette'));
+   assert.equal(await fallback.getByRole('link',{name:/Current .+ passage reports/}).getAttribute('href'),'https://ais.boatnerd.com/passage/port/'+(saginaw?'saginaw-river':mackinac?'straits-of-mackinac':'Marquette'));
    assert.equal(await bare.getByText('Checking current AIS reports…',{exact:true}).isVisible(),false);
    assert.equal(await bare.getByRole('button',{name:'Refresh vessels'}).count(),0);
    assert.equal(await bare.locator('#live-ship-map').isVisible(),false);
@@ -90,6 +90,9 @@ const server=http.createServer((req,res)=>{const p=new URL(req.url,'http://local
    if(saginaw){
     assert.equal(await bare.getByRole('link',{name:'Find park ↗',exact:true}).count(),3);
     assert.ok(await bare.getByRole('link',{name:'Open camera on YouTube ↗'}).isVisible());
+   }else if(mackinac){
+    assert.equal(await bare.getByRole('link',{name:'Find park ↗',exact:true}).count(),4);
+    assert.ok(await bare.getByRole('link',{name:'Official camera #3 ↗'}).isVisible());
    }else{
     assert.ok(await bare.getByRole('link',{name:'Find the public park ↗'}).isVisible());
     assert.ok(await bare.getByRole('link',{name:'Check city access and hours ↗'}).isVisible());
