@@ -99,6 +99,25 @@ test('CizMemory survives blocked/failing storage, corrupt stored values, and cle
   assert.deepEqual(quotaStore.clear(), []);
   assert.deepEqual(quotaStore.read(), []);
 
+  // QuotaExceededError when storage ALREADY has an older entry retains in-memory updates
+  let existingRaw = JSON.stringify([{ id: 'boyne-mountain', savedAt: '2026-12-04T11:00:00Z', lastCheckedAt: '2026-12-04T11:00:00Z', baseline: null }]);
+  let allowWrites = false;
+  const midQuotaStore = CizMemory.createSavedList({
+    key: 'ciz:michigan-ski-hills:hills:v1',
+    validIds,
+    storage: {
+      getItem: () => existingRaw,
+      setItem: (_k, v) => {
+        if (!allowWrites) { const e = new Error('QuotaExceededError'); e.name = 'QuotaExceededError'; throw e; }
+        existingRaw = v;
+      },
+      removeItem: () => { if (!allowWrites) throw new Error('QuotaExceededError'); existingRaw = null; },
+    },
+  });
+  assert.equal(midQuotaStore.read().length, 1);
+  midQuotaStore.save('caberfae-peaks', '2026-12-04T12:00:00Z', { status: 'OPEN_PER_OPERATOR' });
+  assert.deepEqual(midQuotaStore.read().map(x => x.id), ['caberfae-peaks', 'boyne-mountain']);
+
   // SecurityError on all storage calls still works in memory
   const secStore = CizMemory.createSavedList({
     key: 'ciz:michigan-ski-hills:hills:v1',
@@ -224,6 +243,22 @@ test('CizDelta enforces time windows, 36h operator verification, and all delta s
   const d7 = CizDelta.compareResortDelta(savedOpen, sameOpen, t0 + 8 * 864e5);
   assert.equal(d7.status, 'beyond');
   assert.match(d7.text, /more than 7 days ago/);
+
+  // 8. Visit time vs cached snapshotAt: visiting 19m into a cached snapshot and reloading 12m later stays quiet (< 30m)
+  const snapAt0 = new Date(t0).toISOString();
+  const visitAt19m = new Date(t0 + 19 * 60e3).toISOString();
+  const baseWithSnap = CizDelta.extractResortBaseline(sameOpen, t0, snapAt0);
+  assert.equal(baseWithSnap.snapshotAt, snapAt0);
+  const savedCached = { id: 'caberfae-peaks', savedAt: visitAt19m, lastCheckedAt: visitAt19m, baseline: baseWithSnap };
+  assert.equal(CizDelta.compareResortDelta(savedCached, sameOpen, t0 + 31 * 60e3, { snapshotAt: new Date(t0 + 30 * 60e3).toISOString() }), null);
+  // And an NWS report filed between snapshotAt (12:00) and visitAt (12:19) still counts on a later eligible visit (13:00)
+  const snowBetweenSnapAndVisit = {
+    ...sameOpen,
+    weather: { report24: { reportedAt: new Date(t0 + 10 * 60e3).toISOString(), inches: 2.5, distanceMiles: 5 } },
+  };
+  const d8 = CizDelta.compareResortDelta(savedCached, snowBetweenSnapAndVisit, t0 + 60 * 60e3, { snapshotAt: new Date(t0 + 55 * 60e3).toISOString() });
+  assert.equal(d8.status, 'changed');
+  assert.match(d8.text, /2\.5 in\. of snow 5 mi away/);
 
   // Hard guard on forbidden words and banned browser APIs
   const memSrc = fs.readFileSync(path.join(root, 'public/assets/ciz-memory.js'), 'utf8');

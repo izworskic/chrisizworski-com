@@ -46,7 +46,7 @@ function createSavedList(o){
  try{st='storage'in o?o.storage:(typeof window!=='undefined'?window.localStorage:null);}catch(_){st=null;}
  const rm=()=>{try{st.removeItem(key);}catch(_){}};
  function read(){
-  if(!st)return mem.slice();
+  if(!st||fail)return mem.slice();
   try{
    const r=st.getItem(key);
    if(r==null)return fail?mem.slice():(mem=[]);

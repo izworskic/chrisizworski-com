@@ -18,9 +18,11 @@ function isVerifiedOperator(o,now){
  if(Number.isFinite(now)){const t=Date.parse(o.reportUpdatedAt);if(!Number.isFinite(t)||now-t<-108e5||now-t>OPERATOR_MAX_AGE_MS)return false;}
  return true;
 }
-function extractResortBaseline(res,now){
- const o=res?.official||{},v=isVerifiedOperator(o,now),r=res?.weather?.report24||null;
+function extractResortBaseline(res,now,snapshotAt){
+ const sMs=Number.isFinite(Date.parse(snapshotAt||''))?Date.parse(snapshotAt):now;
+ const o=res?.official||{},v=isVerifiedOperator(o,sMs),r=res?.weather?.report24||null;
  return {
+  snapshotAt:typeof snapshotAt==='string'&&Number.isFinite(Date.parse(snapshotAt))?snapshotAt:null,
   status:v?o.status:'UNVERIFIED',reportUpdatedAt:v?o.reportUpdatedAt:null,
   liftsOpen:v?iOr(o.lifts?.open):null,liftsTotal:v?iOr(o.lifts?.total):null,
   trailsOpen:v?iOr(o.trails?.open):null,trailsTotal:v?iOr(o.trails?.total):null,
@@ -34,9 +36,10 @@ function compareResortDelta(saved,res,now,opts){
  const w=windowCheck(saved.lastCheckedAt,now,opts);
  if(w.status==='invalid'||w.status==='quiet')return null;
  if(w.status==='beyond')return {status:'beyond',text:'Your last check for '+res.name+' was more than 7 days ago. Showing the latest resort evidence.'};
- const p=saved.baseline||null,o=res.official||{},cV=isVerifiedOperator(o,now),pV=Boolean(p&&isV(p.status)&&p.reportUpdatedAt);
- const r=res.weather?.report24,rMs=Date.parse(r?.reportedAt||''),pMs=Date.parse(saved.lastCheckedAt);
- const snow=Boolean(r&&Number.isFinite(rMs)&&rMs>pMs&&rMs<=now+36e5&&r.reportedAt!==p?.report24At&&Number.isFinite(r.inches));
+ const p=saved.baseline||null,o=res.official||{},sMs=Number.isFinite(Date.parse(opts?.snapshotAt||''))?Date.parse(opts.snapshotAt):now;
+ const cV=isVerifiedOperator(o,sMs),pV=Boolean(p&&isV(p.status)&&p.reportUpdatedAt);
+ const r=res.weather?.report24,rMs=Date.parse(r?.reportedAt||''),pSnapMs=Date.parse(p?.snapshotAt||''),pMs=Number.isFinite(pSnapMs)?pSnapMs:Date.parse(saved.lastCheckedAt);
+ const snow=Boolean(r&&Number.isFinite(rMs)&&rMs>pMs&&rMs<=sMs+36e5&&r.reportedAt!==p?.report24At&&Number.isFinite(r.inches));
  const dist=Number.isFinite(r?.distanceMiles)?r.distanceMiles+' mi':'nearby';
  if(!cV){
   return snow

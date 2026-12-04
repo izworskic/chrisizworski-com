@@ -368,8 +368,8 @@ function toggleSave(targetSlug){
  }else{
   const fresh=state.data&&snapshotFresh(state.data);
   const r=fresh?state.data.resorts.find(x=>x.slug===targetSlug):null;
-  const baseline=r&&window.CizDelta?window.CizDelta.extractResortBaseline(r,Date.parse(state.data.generatedAt)):null;
-  const nowIso=fresh?state.data.generatedAt:new Date().toISOString();
+  const baseline=r&&window.CizDelta?window.CizDelta.extractResortBaseline(r,Date.parse(state.data.generatedAt),state.data.generatedAt):null;
+  const nowIso=new Date().toISOString();
   hillStore.save(targetSlug,nowIso,baseline);
   if(!slug)state.activeHill=targetSlug;
   track('Ski Hills Save',{action:'save'});
@@ -390,18 +390,18 @@ function maybeRecordCheck(r){
  const k=state.data.generatedAt+'|'+r.slug;
  if(checkRecorded.has(k))return;
  checkRecorded.add(k);
- const base=window.CizDelta?window.CizDelta.extractResortBaseline(r,Date.parse(state.data.generatedAt)):null;
- hillStore.recordCheck(r.slug,state.data.generatedAt,base);
+ const base=window.CizDelta?window.CizDelta.extractResortBaseline(r,Date.parse(state.data.generatedAt),state.data.generatedAt):null;
+ hillStore.recordCheck(r.slug,new Date().toISOString(),base);
 }
 function renderMyHillDelta(host,r){
  if(!state.data||!snapshotFresh(state.data)||!initialSaved.has(r.slug)||!window.CizDelta)return;
- const delta=window.CizDelta.compareResortDelta(initialSaved.get(r.slug),r,Date.parse(state.data.generatedAt));
+ const delta=window.CizDelta.compareResortDelta(initialSaved.get(r.slug),r,Date.now(),{snapshotAt:state.data.generatedAt});
  if(!delta)return;
  const p=node('p','my-hill-delta',delta.text);p.id='myHillDelta';p.setAttribute('data-delta-status',delta.status);
  host.append(p);
  if(!deltaTracked.has(r.slug)){deltaTracked.add(r.slug);track('Ski Hills Return Line',{status:delta.status});}
 }
-function renderMyHills(){
+function renderMyHills(focusSlug=null){
  const host=$('myHills');
  if(!host)return;
  const saved=hillStore.read(),fresh=Boolean(state.data&&snapshotFresh(state.data));
@@ -444,7 +444,7 @@ function renderMyHills(){
   const pill=node('button','my-hill-pill',label);pill.type='button';
   pill.setAttribute('data-my-hill',item.id);pill.setAttribute('aria-pressed',String(item.id===state.activeHill));
   pill.addEventListener('click',()=>{
-   state.activeHill=item.id;track('Ski Hills Switch');renderMyHills();
+   state.activeHill=item.id;track('Ski Hills Switch');renderMyHills(item.id);
    dispatch('michigan-ski:focus-hill',{slug:item.id});
   });
   bar.append(pill);
@@ -460,7 +460,7 @@ function renderMyHills(){
   fgt.addEventListener('click',()=>{
    const cur=state.activeHill;hillStore.forget(cur);track('Ski Hills Save',{action:'forget'});
    state.activeHill=hillStore.read()[0]?.id||queryHill||null;
-   emitSavedChange();renderMyHills();syncSaveButtons();
+   emitSavedChange();renderMyHills(state.activeHill);syncSaveButtons();
   });
   bar.append(fgt);
  }
@@ -510,6 +510,10 @@ function renderMyHills(){
   host.append(actions);
  }else if(saved.length){
   host.append(node('p','small','Loading saved hill conditions…'));
+ }
+ if(focusSlug&&typeof focusSlug==='string'){
+  const nextPill=host.querySelector('[data-my-hill="'+focusSlug+'"]');
+  if(nextPill&&typeof nextPill.focus==='function')nextPill.focus({preventScroll:true});
  }
 }
 function render(){

@@ -99,4 +99,9 @@ test('all 18 resorts resolve to valid Michigan places in SnowCore.findTown and a
     assert.ok(rule, `vercel.json header rule for ${srcPath}`);
     assert.ok(rule.headers.some(h => h.key === 'Cache-Control' && h.value.includes('no-store')), srcPath);
   }
+
+  const skiJs = read('public/assets/michigan-ski.js');
+  assert.match(skiJs, /renderMyHills\(item\.id\)/, 'restores focus to selected pill after re-render');
+  assert.match(skiJs, /nextPill\.focus\(\{preventScroll:true\}\)/, 'focuses replacement pill without jumping scroll');
+  assert.match(skiJs, /hillStore\.recordCheck\(r\.slug,new Date\(\)\.toISOString\(\),base\)/, 'records actual visit timestamp separately from snapshot generatedAt');
 });
