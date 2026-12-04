@@ -3,8 +3,8 @@
 const root=document.querySelector('[data-ship-watch]');if(!root)return;
 const by=id=>document.getElementById(id), E=window.GreatLakesAisEvidence, icons=window.SeawayVesselIcons;
 const site=root.dataset.shipWatch, bay=site==='saginaw';
-const cfg=bay?{local:[[43.587,-83.907],[43.605,-83.886]],region:[[43.58,-84.02],[44.18,-83.05]],park:[['wenonah','Wenonah Park',[43.597778,-83.89222]],['veterans','Veterans Memorial Park',[43.595755127707,-83.8986283315992]],['smith','Smith Park',[43.615587961123,-83.8461971282959]]]}:
-{local:[[46.57705,-87.39015],[46.58165,-87.38305]],region:[[46.37,-87.8],[47.1,-86.15]],park:[['presque','Presque Isle public shore',[46.580989,-87.383867]]]};
+const cfg=bay?{local:[[43.586,-83.913],[43.655,-83.825]],region:[[43.58,-84.02],[44.18,-83.05]],park:[['wenonah','Wenonah Park',[43.597778,-83.89222]],['veterans','Veterans Memorial Park',[43.595755127707,-83.8986283315992]],['smith','Smith Park',[43.615587961123,-83.8461971282959]]]}:
+{local:[[46.560,-87.404],[46.604,-87.342]],region:[[46.37,-87.8],[47.1,-86.15]],park:[['presque','Presque Isle public shore',[46.580989,-87.383867]]]};
 const lakeBounds=[[41,-93],[49,-76]], host=by('live-ship-map'),list=by('live-vessels'),search=by('live-search'),detail=by('live-inspector'),refresh=by('live-refresh');
 const node=(tag,value)=>{const e=document.createElement(tag);if(value!==undefined)e.textContent=value;return e;};
 const text=(id,value)=>{by(id).textContent=value;};
@@ -28,12 +28,12 @@ function tiles(){
   tile.addTo(map);
  }).catch(osm);
 }
-function chooseExtent(key){if(!map)return;const bounds=key==='lakes'?lakeBounds:cfg[key];if(!bounds)return;map.fitBounds(bounds,{padding:[20,20],animate:false,maxZoom:key==='local'?16:12});}
+function chooseExtent(key){if(!map)return;const bounds=key==='lakes'?lakeBounds:cfg[key];if(!bounds)return;map.fitBounds(bounds,{padding:[20,20],animate:false,maxZoom:key==='local'?14:12});}
 function addPark(id,label,p){if(!map||!coords(p))return;const m=L.circleMarker(p,{radius:7,color:'#fff',weight:2,fillColor:'#216751',fillOpacity:1}).bindTooltip(node('span',label),{direction:'top'}).bindPopup(node('strong',label),{autoPan:false}).addTo(map);parks.set(id,m);}
 function initMap(){
  if(!window.L||!icons||!E){baseState='Interactive map unavailable';note();return;}
  host.replaceChildren();map=L.map(host,{scrollWheelZoom:false,dragging:true,touchZoom:true,keyboard:true,doubleClickZoom:true,zoomControl:true,minZoom:4,maxZoom:19,zoomAnimation:false,fadeAnimation:false});
- layer=L.layerGroup().addTo(map);chooseExtent('region');L.control.scale({imperial:true,metric:false}).addTo(map);
+ layer=L.layerGroup().addTo(map);chooseExtent('local');L.control.scale({imperial:true,metric:false}).addTo(map);
  for(const p of cfg.park)addPark(...p);
  if(bay)fetch('./corridor.json',{signal:AbortSignal.timeout(5000)}).then(r=>{if(!r.ok)throw Error('geometry');return r.json();}).then(d=>{
    if(Array.isArray(d.channel)&&d.channel.length>1&&d.channel.every(coords))L.polyline(d.channel,{weight:1,color:'#497e94',dashArray:'4 7',interactive:false}).addTo(map);

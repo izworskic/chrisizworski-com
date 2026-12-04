@@ -16,16 +16,25 @@ const server=http.createServer((req,res)=>{const p=new URL(req.url,'http://local
   assert.equal(await page.locator('.live-vessel-marker').count(),2);
   assert.equal(await page.locator('#live-vessels').getByRole('button',{name:'TEST LOCAL'}).count(),1);
   assert.equal(await page.locator('#live-vessels').getByRole('button',{name:'TEST DISTANT'}).count(),0);
+  const map=page.locator('#live-ship-map');
+  const tileZoom=async()=>{await page.waitForFunction(()=>!!document.querySelector('#live-ship-map .leaflet-tile[src]'));return map.locator('.leaflet-tile[src]').last().evaluate(e=>Number(new URL(e.src).pathname.split('/').at(-3)));};
+  const localZoom=await tileZoom();assert.ok(localZoom>=11&&localZoom<=14,'Unexpected local opening zoom '+localZoom);
+  // Verify both shore/harbor scale and the opening selected vessel without moving the map.
+  assert.ok(await map.locator('.live-vessel-marker[title="TEST LOCAL"]').isVisible());
+  if(process.env.SCREENSHOTS){fs.mkdirSync(process.env.SCREENSHOTS,{recursive:true});await page.screenshot({path:path.join(process.env.SCREENSHOTS,route.split('/')[1]+'-opening-'+width+'.png'),fullPage:true});}
+  await map.locator('.leaflet-control-zoom-out').click();
+  await page.waitForFunction(z=>[...document.querySelectorAll('#live-ship-map .leaflet-tile[src]')].some(e=>Number(new URL(e.src).pathname.split('/').at(-3))===z-1),localZoom);
   await page.getByRole('button',{name:'Great Lakes',exact:true}).click();
   await page.locator('#live-vessels').getByRole('button',{name:'TEST DISTANT'}).waitFor();
   await page.locator('.live-vessel-marker[title="TEST DISTANT"]').click();
   await page.locator('#live-inspector').getByRole('heading',{name:'TEST DISTANT'}).waitFor();
   assert.match(await page.locator('#live-inspector').innerText(),/Reported port/);
   assert.equal(await page.locator('.live-vessel-marker.is-selected .ship-hull').evaluate(e=>getComputedStyle(e).fill),'rgb(185, 87, 42)');
-  const map=page.locator('#live-ship-map'),before=await map.locator('.leaflet-map-pane').getAttribute('style');
+  const before=await map.locator('.leaflet-map-pane').getAttribute('style');
   await page.locator('#live-inspector').getByRole('button',{name:'Close'}).click();
-  const b=await map.boundingBox();await page.mouse.move(b.x+b.width*.28,b.y+b.height*.72);await page.mouse.down();await page.mouse.move(b.x+b.width*.28+75,b.y+b.height*.72-40,{steps:8});await page.mouse.up();
+  await map.scrollIntoViewIfNeeded();const b=await map.boundingBox();await page.mouse.move(b.x+b.width*.28,b.y+b.height*.72);await page.mouse.down();await page.mouse.move(b.x+b.width*.28+75,b.y+b.height*.72-40,{steps:8});await page.mouse.up();
   assert.notEqual(await map.locator('.leaflet-map-pane').getAttribute('style'),before);
+  await map.locator('.leaflet-control-zoom-in').click();
   await map.locator('.leaflet-control-zoom-out').click();
   await page.locator('#live-search').fill('TEST DISTANT');assert.equal(await page.locator('.live-vessel-marker').count(),1);
   await page.locator('#live-search').fill('');await page.getByRole('button',{name:'Great Lakes',exact:true}).click();await page.locator('#live-vessels').getByRole('button',{name:'TEST DISTANT'}).click();offset=.001;await page.getByRole('button',{name:'Refresh vessels'}).click();await page.waitForFunction(()=>!document.getElementById('live-refresh').disabled);

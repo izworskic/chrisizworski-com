@@ -21,7 +21,7 @@
 <script defer src="/vendor/leaflet/leaflet.js"></script>
 <script defer src="/assets/seaway-vessel-icons.js"></script>
 <script defer src="/assets/ais-movement.js?v=20261124"></script>
-<script defer src="/assets/ship-watch-live-map.js?v=20261203-live"></script>
+<script defer src="/assets/ship-watch-live-map.js?v=20261203-local-view"></script>
 <link rel="stylesheet" href="/assets/ship-watch-live-map.css?v=20261203-live">
 </head>
 <body>
@@ -35,7 +35,7 @@
 <p class="live-source-link"><a href="https://ais.boatnerd.com/passage/port/Marquette">Current Marquette passage reports ↗</a> · <a href="/great-lakes-freighter-tracking/">Great Lakes ship map ↗</a></p>
 <section class="live-watch" data-ship-watch="marquette" aria-label="Recent AIS ship map">
   <div class="live-toolbar"><div><strong id="live-status" role="status">Checking current AIS reports…</strong><p id="live-checked"></p></div><button id="live-refresh" type="button">Refresh vessels</button></div>
-  <div class="live-controls"><div role="group" aria-label="Map extent"><button type="button" data-live-extent="local">Working ore dock</button><button type="button" data-live-extent="region">Lake Superior</button><button type="button" data-live-extent="lakes">Great Lakes</button></div><label class="live-search">Find a ship <input id="live-search" type="search" placeholder="Name or MMSI"></label></div>
+  <div class="live-controls"><div role="group" aria-label="Map extent"><button type="button" data-live-extent="local">Upper Harbor</button><button type="button" data-live-extent="region">Harbor approaches</button><button type="button" data-live-extent="lakes">Great Lakes</button></div><label class="live-search">Find a ship <input id="live-search" type="search" placeholder="Name or MMSI"></label></div>
   <div class="live-workbench">
     <div><div id="live-ship-map" aria-label="Interactive AIS ship map. Pan or zoom to explore; select a vessel for details."><p>Interactive map requires JavaScript. Use the current ship map link above.</p></div><p id="live-map-note">AIS positions are reported, not continuous GPS tracks. For shore viewing, not navigation.</p><p id="live-credits"></p></div>
     <aside class="live-side" aria-label="Vessel details and visible reports"><div id="live-inspector" hidden></div><h2 id="live-list-title">Ships in this map view</h2><p id="live-list-note">Waiting for current AIS reports.</p><ul id="live-vessels"></ul></aside>

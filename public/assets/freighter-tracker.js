@@ -727,6 +727,7 @@
     var view = views[key] || views.overview;
     var settings = options || {};
     activeView = key;
+    if(map&&key!=="mackinac")map.scrollWheelZoom.disable();
     if(key==="mackinac")bridgeExtent("straits");
     markButtons(key);
     renderBridgeWatch();
@@ -805,6 +806,7 @@
     if (key !== activeView) selectView(key, { updateHash: false, track: false });
   });
 
+  if(map){mapFrame.addEventListener("focusin",function(){if(activeView==="mackinac")map.scrollWheelZoom.enable();});mapFrame.addEventListener("focusout",function(e){if(!mapFrame.contains(e.relatedTarget))map.scrollWheelZoom.disable();});}
   if(map)map.on("moveend",function(){if(activeView==="mackinac"&&reports){var visible=reports.vessels.filter(v=>recent(v,Date.now())&&map.getBounds().contains([v.lat,v.lon])&&vesselMatchesSearch(v,vesselSearch.value.trim()));var ids=filterFleet(visible,hubVesselType).map(v=>String(v.mmsi));if(ids.length!==visibleShipMarkers.size||ids.some(id=>!visibleShipMarkers.has(id)))renderVessels();}});
   selectView(selectedFromHash(), { updateHash: false, track: false });
   // Seeded reports work immediately, including when the next refresh fails.
