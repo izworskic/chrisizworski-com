@@ -367,7 +367,7 @@
         meet.addEventListener("click",function(){meetHubShip(v);});popup.append(meet);
       }
       if(map){
-        var marker=L.marker([v.lat,v.lon],{icon:shipIcon(v,activeView,String(v.mmsi)===selectedMmsi,map.getZoom()),title:name,alt:name,keyboard:true}).addTo(layer).bindTooltip(node("span",name)).bindPopup(popup,{autoPan:activeView!=="mackinac"});
+        var marker=L.marker([v.lat,v.lon],{icon:shipIcon(v,activeView,String(v.mmsi)===selectedMmsi,map.getZoom()),title:name,alt:name,keyboard:true}).addTo(layer).bindTooltip(node("span",name)).bindPopup(popup,activeView==="mackinac"?{autoPan:true,autoPanPadding:[14,14],maxWidth:240,maxHeight:120}:{});
         visibleShipMarkers.set(String(v.mmsi),marker);
         marker.on("click",function(){if(!hubShipDesk){showShip(v,Date.now());if(inspector&&activeView!=="mackinac")inspector.scrollIntoView({block:"nearest",behavior:"smooth"});}});
         var markerElement=marker.getElement();
@@ -809,7 +809,7 @@
 
   if(map){mapFrame.addEventListener("focusin",function(){if(activeView==="mackinac")map.scrollWheelZoom.enable();});mapFrame.addEventListener("focusout",function(e){if(!mapFrame.contains(e.relatedTarget))map.scrollWheelZoom.disable();});}
   if(map)map.on("zoomend",function(){if(activeView==="mackinac")syncBridgeLandmarks(true);});
-  if(map)map.on("moveend",function(){if(activeView==="mackinac"&&reports){var visible=reports.vessels.filter(v=>recent(v,Date.now())&&map.getBounds().contains([v.lat,v.lon])&&vesselMatchesSearch(v,vesselSearch.value.trim()));var ids=filterFleet(visible,hubVesselType).map(v=>String(v.mmsi));if(ids.length!==visibleShipMarkers.size||ids.some(id=>!visibleShipMarkers.has(id)))renderVessels();}});
+  if(map)map.on("moveend",function(){if(activeView==="mackinac"&&reports){var visible=reports.vessels.filter(v=>recent(v,Date.now())&&map.getBounds().contains([v.lat,v.lon])&&vesselMatchesSearch(v,vesselSearch.value.trim()));var ids=filterFleet(visible,hubVesselType).map(v=>String(v.mmsi));if(ids.length!==visibleShipMarkers.size||ids.some(id=>!visibleShipMarkers.has(id))){var open=visibleShipMarkers.get(selectedMmsi)?.isPopupOpen()?selectedMmsi:null;renderVessels();var marker=open&&visibleShipMarkers.get(open);if(marker){var popup=marker.getPopup();popup.options.autoPan=false;marker.openPopup();popup.options.autoPan=true;}}}});
   selectView(selectedFromHash(), { updateHash: false, track: false });
   // Seeded reports work immediately, including when the next refresh fails.
   loadVessels();
