@@ -66,7 +66,7 @@ module.exports = async function growthCommandCenter(req, res) {
       const written = await storeGrowthSnapshot(snapshot);
       return res.status(200).json({
         ok: true, collectedAt: written.collectedAt,
-        sources: written.statuses, stored: written.stored,
+        sources: written.statuses, reasons: written.reasons, stored: written.stored,
       });
     } catch (error) {
       console.error("growth_collect_error", error?.code || "collector-failure");
