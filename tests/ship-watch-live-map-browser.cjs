@@ -53,5 +53,32 @@ const server=http.createServer((req,res)=>{const p=new URL(req.url,'http://local
   blocked=true;await page.getByRole('button',{name:'Refresh vessels'}).click();await page.getByText('Live AIS unavailable on this page',{exact:true}).waitFor();assert.equal(await page.locator('.live-vessel-marker').count(),0);assert.equal(await page.locator('#live-inspector').isVisible(),false);assert.deepEqual(errors,[]);
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);await context.close();
   console.log(route+' '+width+' pan, zoom, selection, refresh, empty, stale, auth and outage passed');
+  if(!real&&(width===390||width===1440)){
+   const staticContext=await browser.newContext({javaScriptEnabled:false,viewport:{width,height:900}});
+   let apiRequests=0;
+   await staticContext.route('**/*',r=>{const u=new URL(r.request().url());if(u.pathname.startsWith('/api/')){apiRequests++;return r.abort();}return u.origin===base?r.continue():r.abort();});
+   const bare=await staticContext.newPage();await bare.goto(base+route);
+   const fallback=bare.locator('#live-no-js'),saginaw=route.includes('saginaw');
+   assert.ok(await fallback.isVisible());
+   assert.equal(await fallback.getByRole('link',{name:/Current .+ passage reports/}).getAttribute('href'),'https://ais.boatnerd.com/passage/port/'+(saginaw?'saginaw-river':'Marquette'));
+   assert.equal(await bare.getByText('Checking current AIS reports…',{exact:true}).isVisible(),false);
+   assert.equal(await bare.getByRole('button',{name:'Refresh vessels'}).count(),0);
+   assert.equal(await bare.locator('#live-ship-map').isVisible(),false);
+   assert.equal(await bare.getByRole('button',{name:'Show on map'}).count(),0);
+   assert.equal(await bare.getByRole('searchbox').count(),0);
+   if(saginaw){
+    assert.equal(await bare.getByRole('link',{name:'Find park ↗',exact:true}).count(),3);
+    assert.ok(await bare.getByRole('link',{name:'Open camera on YouTube ↗'}).isVisible());
+   }else{
+    assert.ok(await bare.getByRole('link',{name:'Find the public park ↗'}).isVisible());
+    assert.ok(await bare.getByRole('link',{name:'Check city access and hours ↗'}).isVisible());
+    await bare.getByText('Map sources and cameras',{exact:true}).click();
+    assert.ok(await bare.getByRole('link',{name:'Presque Isle Middle Bay ↗'}).isVisible());
+    assert.ok(await bare.getByRole('link',{name:'WZMQ’s waterfront camera ↗'}).isVisible());
+   }
+   assert.equal(apiRequests,0);
+   await staticContext.close();
+   console.log(route+' '+width+' no-JavaScript passage, shore and camera links passed');
+  }
  }}finally{await browser.close();server.close();}
 })().catch(e=>{console.error(e);server.close();process.exitCode=1;});

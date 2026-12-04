@@ -20,12 +20,14 @@
   <script defer src="/assets/ais-movement.js?v=20261124"></script>
 <script defer src="/assets/ship-watch-live-map.js?v=20261203-policy-guard"></script>
 <link rel="stylesheet" href="/assets/ship-watch-live-map.css?v=20261203-map-detail">
+<noscript><style>.live-watch[data-ship-watch],[data-live-park]{display:none!important}</style></noscript>
 </head>
 <body>
 <a class="skip" href="#main">Skip to the river desk</a>
 <header class="top"><nav aria-label="Freighter tools"><a href="/freighters/"><strong>Freighter Central</strong></a><a href="/great-lakes-freighter-tracking/#saginaw">Great Lakes tracker ↗</a></nav></header>
 <main id="main">
   <div class="title-row"><div><p class="kicker">Saginaw River <span aria-hidden="true">/</span> Bay City, Michigan</p><h1>Saginaw River Ship Watch</h1></div><a class="outline report" href="https://ais.boatnerd.com/passage/port/saginaw-river">Current passage reports ↗</a></div>
+<noscript><p id="live-no-js" class="live-source-link">The interactive ship map needs JavaScript. <a href="https://ais.boatnerd.com/passage/port/saginaw-river">Current Saginaw River passage reports ↗</a>.</p></noscript>
 <section class="live-watch" data-ship-watch="saginaw" aria-label="Recent AIS ship map">
   <div class="live-toolbar"><div><strong id="live-status" role="status">Checking current AIS reports…</strong><p id="live-checked"></p></div><button id="live-refresh" type="button">Refresh vessels</button></div>
   <div class="live-controls"><div role="group" aria-label="Map extent"><button type="button" data-live-extent="local">Bay City river</button><button type="button" data-live-extent="region">Saginaw Bay</button><button type="button" data-live-extent="lakes">Great Lakes</button></div><label class="live-search">Find a ship <input id="live-search" type="search" placeholder="Name or MMSI"></label></div>
@@ -47,7 +49,6 @@
     <p>Recent reports: <a href="https://openwaters.io/ais/">Open Waters AIS</a>, when authorized. Individual provider attribution accompanies the map. Riverbanks: <a href="https://hydro.nationalmap.gov/arcgis/rest/services/nhd/MapServer/9">USGS hydrography</a>. Channel: <a href="https://www.lrd.usace.army.mil/Missions/Projects/Article/3646249/saginaw-river-michigan/">U.S. Army Corps of Engineers</a>. Ship symbols represent AIS type and approximate length band, not literal hull size or heading. AIS reports have timestamps; a missing report does not mean the river is empty. No downtown arrival prediction is verified.</p>
     <ul><li><a href="https://www.baycitymi.gov/Facilities/Facility/Details/Wenonah-Park-28">Wenonah Park, Bay City</a> · <a href="https://www.google.com/maps/search/?api=1&amp;query=Wenonah%20Park%2C%20Bay%20City%2C%20Michigan">Find Wenonah Park on Google Maps ↗</a></li><li><a href="https://www.baycitymi.gov/facilities/facility/details/veteransmemorialpark-23">Veterans Memorial Park, Bay City</a> · <a href="https://www.google.com/maps/search/?api=1&amp;query=Veterans%20Memorial%20Park%2C%20Bay%20City%2C%20Michigan">Find Veterans Memorial Park on Google Maps ↗</a></li><li><a href="https://www.michiganwatertrails.org/location.asp?aid=1554&amp;ait=av">Smith Park public launch</a> · <a href="https://www.google.com/maps/search/?api=1&amp;query=Smith%20Park%20Boat%20Launch%2C%20Essexville%2C%20Michigan">Find Smith Park on Google Maps ↗</a></li></ul>
   </details>
-  <noscript><p>Interactive map and vessel selection need JavaScript. The passage source, park links and camera link above remain available.</p></noscript>
 </main>
 <footer>Built by <a href="/chris-izworski/" rel="author">Chris Izworski</a> · <a href="/freighters/">Freighter Central</a></footer>
 </body></html>

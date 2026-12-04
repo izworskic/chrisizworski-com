@@ -23,6 +23,7 @@
 <script defer src="/assets/ais-movement.js?v=20261124"></script>
 <script defer src="/assets/ship-watch-live-map.js?v=20261203-policy-guard"></script>
 <link rel="stylesheet" href="/assets/ship-watch-live-map.css?v=20261203-map-detail">
+<noscript><style>.live-watch[data-ship-watch],[data-live-park]{display:none!important}</style></noscript>
 </head>
 <body>
 <a class="skip" href="#main">Skip to Marquette Ore Dock Ship Watch</a>
@@ -32,6 +33,7 @@
  <div><p class="eyebrow">LAKE SUPERIOR / MARQUETTE, MI</p><h1>Marquette Ore Dock Ship Watch</h1></div>
  <a class="shore-jump" href="#shore-view">Presque Isle viewing area ↓</a>
 </div>
+<noscript><p id="live-no-js" class="live-source-link">The interactive ship map needs JavaScript. <a href="https://ais.boatnerd.com/passage/port/Marquette">Current Marquette passage reports ↗</a>.</p></noscript>
 <section class="live-watch" data-ship-watch="marquette" aria-label="Recent AIS ship map">
   <div class="live-toolbar"><div><strong id="live-status" role="status">Checking current AIS reports…</strong><p id="live-checked"></p></div><button id="live-refresh" type="button">Refresh vessels</button></div>
   <div class="live-controls"><div role="group" aria-label="Map extent"><button type="button" data-live-extent="local">Upper Harbor</button><button type="button" data-live-extent="region">Harbor approaches</button><button type="button" data-live-extent="lakes">Great Lakes</button></div><label class="live-search">Find a ship <input id="live-search" type="search" placeholder="Name or MMSI"></label></div>
