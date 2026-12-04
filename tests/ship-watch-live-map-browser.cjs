@@ -11,7 +11,7 @@ const server=http.createServer((req,res)=>{const p=new URL(req.url,'http://local
  try{for(const route of ['/saginaw-river-ship-watch/','/marquette-ore-dock/'].filter(p=>!process.env.SHIP_WATCH_SITE||p.includes(process.env.SHIP_WATCH_SITE)))for(const width of (real?[390,1440]:[360,390,768,1440])){
   const context=await browser.newContext({viewport:{width,height:900},reducedMotion:'reduce'});let fail=false,blocked=false,empty=false,calls=0,offset=0;const now=Date.now();
   const v=(mmsi,name,lat,lon)=>({mmsi,name,lat,lon,seen:new Date(now-60000).toISOString(),speedKnots:9,course:100,shipType:70,lengthMeters:210,source:'fixture',destination:'Reported port'});
-  const local=route.includes('saginaw')?v('123456789','TEST LOCAL',43.6,-83.89):v('123456789','TEST LOCAL',46.58,-87.38);
+  const local=route.includes('saginaw')?v('123456789','TEST LOCAL',43.6,-83.89):v('123456789','TEST LOCAL',46.57965,-87.38720);
   const distant=v('234567890','TEST DISTANT',45.83,-84.75);
   const expired={...v('345678901','TEST EXPIRED',local.lat,local.lon),seen:new Date(now-31*60000).toISOString()};
   await context.route('**/*',async r=>{const u=new URL(r.request().url());if(u.pathname==='/api/freighter-ais'){calls++;assert.equal(u.searchParams.get('shipWatch'),'1');return r.fulfill({status:blocked?403:fail?502:200,json:blocked?{code:'AIS_DISPLAY_NOT_AUTHORIZED'}:fail?{}:{ok:true,displayPolicy:'authorized-ship-watch-v1',checkedAt:new Date(now).toISOString(),vessels:empty?[]:[{...local,lat:local.lat+offset},distant,expired],attribution:[{source:'fixture',credit:'TEST FIXTURE ONLY'}]}});}if(u.pathname==='/api/carto-basemap-config')return r.fulfill(real?{json:{provider:'CARTO',key}}:{status:503,json:{}});if(u.origin===base)return r.continue();if(real&&u.hostname.endsWith('cartocdn.com')){try{const {stdout}=await cli('curl',['-fsSL','--max-time','12','-H','Referer: https://chrisizworski.com'+route,u.href],opts);if(stdout.subarray(1,4).toString()!=='PNG')return r.abort();return r.fulfill({status:200,contentType:'image/png',body:stdout});}catch{return r.abort();}}return r.abort();});
@@ -23,6 +23,29 @@ const server=http.createServer((req,res)=>{const p=new URL(req.url,'http://local
   const map=page.locator('#live-ship-map');
   const tileZoom=async()=>{await page.waitForFunction(()=>!!document.querySelector('#live-ship-map .leaflet-tile[src]'));return map.locator('.leaflet-tile[src]').last().evaluate(e=>Number(new URL(e.src).pathname.split('/').at(-3)));};
   const localZoom=await tileZoom();assert.ok(localZoom>=(route.includes('marquette')?12:11)&&localZoom<=14,'Unexpected local opening zoom '+localZoom);
+  if(!real&&route.includes('marquette')&&width===390){
+   const dial=page.locator('#dial-ships [data-dock-ship="123456789"]');
+   const answer=page.locator('#dock-now-body').getByRole('button',{name:'Show on map: TEST LOCAL'});
+   await dial.waitFor();await answer.waitFor();
+   // Actual pointer hit-test: the dock dot cannot cover the ship marker.
+   await dial.locator('path,circle').first().click();
+   await page.locator('#live-inspector').getByRole('heading',{name:'TEST LOCAL'}).waitFor();
+   await page.locator('#live-inspector').getByRole('button',{name:'Close'}).click();
+   const render=async (vessels)=>page.evaluate(vessels=>document.dispatchEvent(new CustomEvent('shipwatch:update',{detail:{site:'marquette',data:{vessels}}})),vessels);
+   await answer.focus();await render([local,distant]);
+   assert.ok(await answer.evaluate(el=>document.activeElement===el),'answer action retains focus on refresh');
+   await dial.focus();await render([local,distant]);
+   assert.ok(await dial.evaluate(el=>document.activeElement===el),'dial marker retains focus on refresh');
+   await render([{...local,speedKnots:null}]);
+   assert.match(await page.locator('#dock-now-body').innerText(),/Position reported/i);
+   assert.equal(await dial.locator('path').count(),0,'unknown motion is not drawn as a directional arrow');
+   await render([{...distant,lat:46.62,lon:-86.70,course:268}]);
+   assert.match(await page.locator('#dock-now-title').innerText(),/^No ship reported at the dock/);
+   assert.equal(await page.locator('#dock-now-title').evaluate(el=>document.activeElement===el),true,'expired selected ship has a stable focus target');
+   await render([local,distant]);
+   await page.getByRole("button",{name:"Upper Harbor",exact:true}).click();
+   await page.waitForFunction(z=>[...document.querySelectorAll("#live-ship-map .leaflet-tile[src]")].some(e=>Number(new URL(e.src).pathname.split("/").at(-3))===z),localZoom);
+  }
   // Verify both shore/harbor scale and the opening selected vessel without moving the map.
   assert.ok(await map.locator('.live-vessel-marker[title="TEST LOCAL"]').isVisible());
   if(real)await page.waitForFunction(()=>document.getElementById('live-map-note').textContent.startsWith('CARTO ·')&&[...document.querySelectorAll('#live-ship-map .leaflet-tile-loaded')].some(i=>i.naturalWidth>32),null,{timeout:20000});
