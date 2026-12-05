@@ -8,8 +8,8 @@ let selected='shore',map=null,markers=new Map(),layer=null;
 function select(id,pan){
  const p=places.find(x=>x.id===id);if(!p)return;
  selected=id;buttons.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.place===id)));
- const a=node('a','Location source ↗');a.href=p.source;detail.replaceChildren(node('h3',p.name),node('p',p.kind),node('p',p.detail),a);
- if(map){for(const [key,m] of markers)m.setStyle({weight:key===id?4:2,radius:key===id?9:6});if(pan){map.panTo(p.point,{animate:false});markers.get(id)?.openTooltip();}}
+ const a=node('a','Location source ↗');a.href=p.source;detail.replaceChildren(node('h3',p.name),node('p',p.kind),node('p',p.detail),a);if(id==='shore'){const external=node('a','Find the public waterfront on Google Maps ↗');external.href='https://www.google.com/maps/search/?api=1&query=Agate%20Bay%20waterfront%2C%20Two%20Harbors%2C%20Minnesota';const line=node('p');line.append(external);detail.append(line);}
+ if(map){for(const [key,m] of markers){m.closeTooltip();m.setStyle({weight:key===id?4:2,radius:key===id?9:6});}if(pan){map.panTo(p.point,{animate:false});}}
 }
 buttons.forEach(b=>{b.disabled=false;b.addEventListener('click',()=>select(b.dataset.place,true));});
 function note(s){status.textContent=s+' · Geographic references and recent reported vessel positions. Not for navigation.';}
@@ -17,10 +17,10 @@ function startMap(){
  if(!window.L){note('Interactive map unavailable; use the landmark descriptions');return;}
  try{
  host.replaceChildren();map=L.map(host,{scrollWheelZoom:false,keyboard:true,dragging:true,touchZoom:true,zoomAnimation:false,fadeAnimation:false,maxZoom:19});
- map.fitBounds(places.map(p=>p.point),{padding:[32,32],maxZoom:15,animate:false});L.control.scale({imperial:true,metric:false}).addTo(map);
+ map.fitBounds([...places.map(p=>p.point),...(window.TwoHarborsEvidence?.OUTLINES.flat()||[])],{padding:[32,32],maxZoom:15,animate:false});L.control.scale({imperial:true,metric:false}).addTo(map);
  for(const p of places){const m=L.circleMarker(p.point,{radius:6,weight:2,color:'#fff',fillColor:p.kind.startsWith('Industrial')?'#955728':'#216751',fillOpacity:1}).addTo(map);
  const label=node('span',p.name);m.bindTooltip(label,{permanent:false,direction:'top'});m.on('click',()=>select(p.id,false));markers.set(p.id,m);}
- if(window.TwoHarborsEvidence)window.TwoHarborsEvidence.OUTLINES.forEach((points,i)=>{const shape=L.polygon(points,{color:'#78451f',weight:2,fillColor:'#b88950',fillOpacity:.38,interactive:true});shape.bindTooltip('Ore Dock '+(i+1));shape.on('click',()=>select('dock'+(i+1),false));shape.addTo(map);});
+ if(window.TwoHarborsEvidence)window.TwoHarborsEvidence.OUTLINES.forEach((points,i)=>{const shape=L.polygon(points,{color:'#78451f',weight:2,fillColor:'#b88950',fillOpacity:.38,interactive:true});shape.on('click',()=>select('dock'+(i+1),false));shape.addTo(map);});
  select(selected,false);
  host.addEventListener('focusin',()=>map.scrollWheelZoom.enable());host.addEventListener('focusout',e=>{if(!host.contains(e.relatedTarget))map.scrollWheelZoom.disable();});
  const fail=()=>note('Base map unavailable or incomplete; landmark references and descriptions remain');
