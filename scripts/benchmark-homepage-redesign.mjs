@@ -29,6 +29,8 @@ let css = '';
 let js = '';
 try { css = await read('public/assets/home-almanac.css'); } catch {}
 try { js = await read('public/assets/home-almanac.js'); } catch {}
+let atlasHtml = '';
+try { atlasHtml = await read('public/michigan-atlas/index.html'); } catch {}
 
 // Normalize whitespace for verbatim paragraph checking while requiring every word in sequence
 const norm = (str) =>
@@ -252,10 +254,12 @@ scoreItem('V_entry', 6, combinedCss.includes('Fraunces') && combinedCss.includes
 const primaryNavMatch = html.match(/<nav[^>]*aria-label="Primary[^"]*"[^>]*>([\s\S]*?)<\/nav>/i);
 const primaryNavLinks = primaryNavMatch ? (primaryNavMatch[1].match(/<a\b/gi) || []).length : 99;
 scoreItem('V_entry', 6, primaryNavLinks >= 5 && primaryNavLinks <= 7 && html.includes('aria-label="Verified entity and press dossier"'), `Two-Tier Masthead Navigation (Primary reader nav has ${primaryNavLinks} focused items + Secondary entity dossier strip)`);
-scoreItem('V_entry', 8, html.includes('id="living-atlas-map"') && html.includes('/assets/leaflet-1.9.4.js') && js.includes('ATLAS_PINS') && (html.match(/data-atlas-region=/g) || []).length >= 6, 'Interactive Leaflet + CARTO/OSM "Living Atlas" map with 14 GPS stations & 6 clickable corridors above the fold');
+// Owner decision 2026-12-05: the Living Atlas map moved to its own page, /michigan-atlas/, linked from the homepage.
+scoreItem('V_entry', 8, html.includes('href="/michigan-atlas/"') && atlasHtml.includes('id="living-atlas-map"') && atlasHtml.includes('/assets/leaflet-1.9.4.js') && js.includes('ATLAS_PINS') && (atlasHtml.match(/data-atlas-region=/g) || []).length >= 6, 'Interactive Leaflet "Living Atlas" (14 stations, 6 corridors) on /michigan-atlas/, linked from the homepage');
 
 // Dimension 4: V_media (15 pts) — Interactive Storytelling, Gazette Wire & Verified Photography
-scoreItem('V_media', 6, (html.match(/data-intent-filter=/g) || []).length >= 6 && (html.match(/data-dossier-tab=/g) || []).length >= 3 && js.length > 1500, 'Interactive Intent/Condition Switcher + Interactive Dossier Explorer powered by progressive JS');
+// Owner decision 2026-12-05: the intent filter bar gave way to the live strip and swipeable shelves.
+scoreItem('V_media', 6, html.includes('data-live-track') && (html.match(/data-shelf[\s>]/g) || []).length >= 5 && (html.match(/data-dossier-tab=/g) || []).length >= 3 && js.length > 1500, 'Live strip + swipeable shelves + Interactive Dossier Explorer powered by progressive JS');
 scoreItem('V_media', 5, html.includes('data-gazette-latest') && html.includes('id="publication-network"'), 'Live Great Lakes Gazette wire + Independent Publication Network masthead grid');
 scoreItem('V_media', 4, (html.match(/data-photo-provenance="verified"/g) || []).length >= 4, '4+ verified Wikimedia/NPS regional photographs with license attribution');
 

@@ -1468,4 +1468,10 @@
   <url><loc>https://chrisizworski.com/saginaw-river-ship-watch/</loc><lastmod>2026-12-05</lastmod></url>
   <url><loc>https://chrisizworski.com/marquette-ore-dock/</loc><lastmod>2026-12-05</lastmod></url>
   <url><loc>https://chrisizworski.com/mackinac-bridge-ship-watch/</loc><lastmod>2026-12-05</lastmod></url>
+  <url>
+    <loc>https://chrisizworski.com/michigan-atlas/</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
 </urlset>
