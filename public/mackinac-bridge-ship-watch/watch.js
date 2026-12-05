@@ -1,11 +1,11 @@
 (function () {
   'use strict';
-  // Fills the "Under the center span" answer and places ships on the Straits strip.
+  // Fills the "Under the center span" answer.
   // Reads the feed response the shared live map already fetched (shipwatch:update); adds no API request.
   const S = window.MackinacStraits;
   const by = id => document.getElementById(id);
-  const title = by('span-now-title'), body = by('span-now-body'), lane = by('strip-ships'), list = by('strip-list');
-  if (!S || !title || !body || !lane) return;
+  const title = by('span-now-title'), body = by('span-now-body');
+  if (!S || !title || !body) return;
   const node = (tag, text, cls) => { const n = document.createElement(tag); if (text != null) n.textContent = text; if (cls) n.className = cls; return n; };
   const age = m => m < 1 ? 'reported just now' : 'reported ' + m + ' min ago';
   const select = s => document.dispatchEvent(new CustomEvent('shipwatch:select', {detail: {mmsi: s.mmsi}}));
@@ -22,49 +22,12 @@
     return where(s) + '; its course does not line up with the Straits, so its direction is unclear.';
   }
 
-  // Keep each button centered on its plotted distance except where its own width would clip.
-  function layoutStrip() {
-    const width = lane.clientWidth;
-    for (const b of lane.children) {
-      const inset = Math.min(width / 2, b.offsetWidth / 2 + 6);
-      const x = width * Number(b.dataset.stripPercent) / 100;
-      b.style.left = Math.max(inset, Math.min(width - inset, x)) + 'px';
-    }
-  }
-  if (typeof ResizeObserver === 'function') new ResizeObserver(layoutStrip).observe(lane);
   function focusedShip(container, key) {
     const active = document.activeElement;
     return container.contains(active) ? active.dataset[key] : null;
   }
   function restoreFocus(container, mmsi, key, heading) {
     if (mmsi) ([...container.querySelectorAll('button')].find(b => b.dataset[key] === mmsi) || heading)?.focus({preventScroll:true});
-  }
-
-  function drawStrip(ships) {
-    const focused = focusedShip(lane, 'stripShip');
-    lane.replaceChildren();
-    const near = ships.filter(s => s.miles <= S.STRIP_MILES || s.status === 'approaching');
-    near.forEach((s, i) => {
-      const cls = s.status === 'under' || s.status === 'approaching' ? 'coming' : 'other';
-      const b = node('button', null, 'strip-ship ' + cls + (s.miles > S.STRIP_MILES ? ' beyond' : ''));
-      b.type = 'button';
-      b.dataset.stripPercent = S.stripPercent(s.milesEast).toFixed(2);
-      b.dataset.stripShip = s.mmsi;
-      b.style.top = (18 + (i % 3) * 26) + '%';
-      b.setAttribute('aria-label', s.name + ': ' + sentence(s) + ' Show on map.');
-      b.append(node('span', s.heading === 'east' ? '→' : s.heading === 'west' ? '←' : '●', 'arrow'), node('span', s.name, 'label'));
-      b.addEventListener('click', () => select(s));
-      lane.append(b);
-    });
-    layoutStrip();
-    restoreFocus(lane, focused, 'stripShip', by('straits-title'));
-    if (!list) return;
-    list.replaceChildren();
-    for (const s of near) {
-      const li = node('li', null, s.status === 'under' || s.status === 'approaching' ? 'coming' : 'other');
-      li.append(node('strong', s.name), node('span', ' · ' + where(s) + (s.heading === 'east' || s.heading === 'west' ? ' · heading ' + s.heading : ''), 'meta'));
-      list.append(li);
-    }
   }
 
   function render({data, failed, blocked}) {
@@ -74,13 +37,11 @@
     if (blocked || (failed && !data)) {
       title.textContent = 'Live ship reports are unavailable right now';
       body.append(node('p', 'The feed did not return usable reports. That does not mean the Straits are empty. Use the Straits passage reports, or the viewing parks below.'));
-      drawStrip([]);
       restoreFocus(body, focused, 'spanShip', title);
       return;
     }
     if (!data) return;
     const {all, under, approaching} = S.classify(data.vessels, Date.now());
-    drawStrip(all);
     if (under.length) title.textContent = under.length === 1 ? under[0].name + ' reported near the center span' : under.length + ' ships reported near the center span';
     else if (approaching.length) title.textContent = approaching[0].name + ' is ' + approaching[0].miles.toFixed(1) + ' mi ' + approaching[0].side + ' of the bridge, heading for it';
     else if (all.length) title.textContent = 'No recent report shows a ship heading for the bridge';

@@ -10,7 +10,7 @@
   const AREA = Object.freeze({south: 45.55, north: 46.15, west: -85.9, east: -83.9});
   // MBA: the navigation channel beneath the bridge is 3,000 ft wide.
   // The longitudinal window labels an observation near the span, not a witnessed crossing.
-  const STRIP_MILES = 30, NEAR_SPAN_MILES = 0.6, HALF_CHANNEL_NM = 1500 * 0.3048 / 1852;
+  const NEAR_SPAN_MILES = 0.6, HALF_CHANNEL_NM = 1500 * 0.3048 / 1852;
   const EAST = 97, WEST = 277; // perpendicular to the bridge axis
   // Public parks from the existing tracker atlas (public/assets/freighter-tracker.js).
   const PARKS = Object.freeze([
@@ -65,7 +65,5 @@
       .sort((a, b) => ORDER[a.status] - ORDER[b.status] || a.miles - b.miles);
     return {all, under: all.filter(s => s.status === 'under'), approaching: all.filter(s => s.status === 'approaching'), others: all.filter(s => !['under', 'approaching'].includes(s.status))};
   }
-  // Horizontal strip position, 0 (30 mi west) to 100 (30 mi east), bridge at 50.
-  const stripPercent = milesE => Math.max(0, Math.min(100, 50 + milesE / STRIP_MILES * 50));
-  return Object.freeze({CENTER, AXIS_DEG, PARKS, STRIP_MILES, project, milesEast, describe, classify, stripPercent});
+  return Object.freeze({CENTER, AXIS_DEG, PARKS, project, milesEast, describe, classify});
 });

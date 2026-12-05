@@ -42,14 +42,6 @@ test('passenger ferries, stale, future, malformed and out-of-area reports are le
     ship({lat: '45.8', lon: -84.9}), ship({lat: 44.8, lon: -84.9})]) assert.equal(S.describe(bad, now), null);
 });
 
-test('strip positions put the bridge in the middle and clamp at 30 miles', () => {
-  assert.equal(S.stripPercent(0), 50);
-  assert.equal(S.stripPercent(-15), 25);
-  assert.equal(S.stripPercent(45), 100);
-  const html = fs.readFileSync('public/mackinac-bridge-ship-watch/index.html', 'utf8');
-  for (const [m, left] of [[-30, '0.00'], [-10, '33.33'], [20, '83.33']]) assert.match(html, new RegExp('left:' + left + '%"><span>' + Math.abs(m)));
-});
-
 test('page: noindex pilot, live answer before the map, honest wording, tracker handoff', () => {
   const html = fs.readFileSync('public/mackinac-bridge-ship-watch/index.html', 'utf8');
   const js = fs.readFileSync('public/mackinac-bridge-ship-watch/watch.js', 'utf8');
@@ -57,6 +49,10 @@ test('page: noindex pilot, live answer before the map, honest wording, tracker h
   assert.match(html, /rel="canonical" href="https:\/\/chrisizworski\.com\/mackinac-bridge-ship-watch\/"/);
   assert.match(html, /data-ship-watch="mackinac"/);
   assert.ok(html.indexOf('id="span-now"') < html.indexOf('id="live-ship-map"'));
+  assert.match(html, /id="span-now"[\s\S]+?<\/section>\s*<h2[^>]+id="live-map">Live map/);
+  assert.doesNotMatch(html + js, /id="(?:straits-strip|strip-ships|strip-list)"|drawStrip/);
+  assert.ok(html.indexOf('id="live-ship-map"') < html.indexOf('id="watch"'));
+  assert.ok(html.indexOf('id="watch"') < html.indexOf('id="camera-title"'));
   assert.doesNotMatch(html + js, /next arrival in|\bETA\b|arrives at \d/i);
   assert.match(html, /155 feet of clearance/);
   assert.doesNotMatch(html, /<iframe/i);
