@@ -344,6 +344,30 @@
   },
   {
     "page": "tools",
+    "q": "mackinac bridge ship watch",
+    "expect": [
+      "mackinac-bridge-ship-watch"
+    ],
+    "top": 1
+  },
+  {
+    "page": "tools",
+    "q": "bay city ship watch",
+    "expect": [
+      "saginaw-river-ship-watch"
+    ],
+    "top": 1
+  },
+  {
+    "page": "tools",
+    "q": "marquette ore dock",
+    "expect": [
+      "marquette-ore-dock"
+    ],
+    "top": 1
+  },
+  {
+    "page": "tools",
     "q": "wineries",
     "expect": [
       "tc-wine",

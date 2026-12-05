@@ -24,6 +24,11 @@ for (const slug of routes) test(slug+' has one canonical listing and standard Au
   assert.equal(entry.length, 1);
   assert.equal(entry[0].match(/<lastmod>([^<]+)<\/lastmod>/)?.[1], html.match(/"dateModified"\s*:\s*"([^"]+)"/)?.[1]);
   assert.equal(directory.split('data-tool-id="'+slug+'"').length-1, 1);
+  const card = directory.match(new RegExp('<div class="tool-card"[^>]+data-tool-id="'+slug+'"[^>]+data-tags="([^"]+)"'));
+  assert.ok(card, 'Ship Watch has a directory card with topic tags');
+  for (const topic of ['boating', 'planning']) {
+    assert.ok(card[1].split(/\s+/).includes(topic), 'Ship Watch appears in the '+topic+' topic');
+  }
   assert.equal(itemList.filter(row=>row.item?.url===url).length, 1);
   const built = ads.applyAdSettings(html, '/'+slug+'/');
   const twice = ads.applyAdSettings(built, '/'+slug+'/');
