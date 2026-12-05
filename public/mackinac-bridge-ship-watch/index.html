@@ -14,13 +14,14 @@
 <link rel="stylesheet" href="/assets/leaflet-1.9.4.css">
 <link rel="stylesheet" href="/assets/soo-vessel-icons.css">
 <link rel="stylesheet" href="/assets/ship-watch-live-map.css?v=20261203-map-detail">
-<link rel="stylesheet" href="./watch.css?v=20261205-map-first">
+<link rel="stylesheet" href="./watch.css?v=20261205-cameras">
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Person","@id":"https://chrisizworski.com/#person","name":"Chris Izworski","url":"https://chrisizworski.com/"},{"@type":"WebSite","@id":"https://chrisizworski.com/#website","url":"https://chrisizworski.com/","publisher":{"@id":"https://chrisizworski.com/#person"}},{"@type":"WebApplication","@id":"https://chrisizworski.com/mackinac-bridge-ship-watch/#tool","url":"https://chrisizworski.com/mackinac-bridge-ship-watch/","name":"Mackinac Bridge Ship Watch","dateModified":"2026-12-05","applicationCategory":"TravelApplication","isAccessibleForFree":true,"author":{"@id":"https://chrisizworski.com/#person"},"creator":{"@id":"https://chrisizworski.com/#person"},"isPartOf":{"@id":"https://chrisizworski.com/#website"},"publisher":{"@id":"https://chrisizworski.com/#person"}},{"@type": "BreadcrumbList", "@id": "https://chrisizworski.com/mackinac-bridge-ship-watch/#breadcrumb", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://chrisizworski.com/"}, {"@type": "ListItem", "position": 2, "name": "Freighters", "item": "https://chrisizworski.com/freighters/"}, {"@type": "ListItem", "position": 3, "name": "Mackinac Bridge Ship Watch", "item": "https://chrisizworski.com/mackinac-bridge-ship-watch/"}]},{"@type": "FAQPage", "@id": "https://chrisizworski.com/mackinac-bridge-ship-watch/#faq", "mainEntity": [{"@type": "Question", "name": "Is a freighter going under the Mackinac Bridge today?", "acceptedAnswer": {"@type": "Answer", "text": "The top of this page reads the latest AIS position reports and names any cargo ship or tanker under the center span or approaching it, with which side it is on, which lake it is heading for and how far out it is. AIS reports can be up to 30 minutes old, and a missing report does not prove the Straits are empty."}}, {"@type": "Question", "name": "Where is the best place to watch ships go under the Mackinac Bridge?", "acceptedAnswer": {"@type": "Answer", "text": "From St. Ignace, Bridge View Park and Straits State Park look at the bridge from the north shore. From Mackinaw City, Alexander Henry Park and Wawatam Park look at it from the south shore. All four are within about half a mile of the bridge's line."}}, {"@type": "Question", "name": "How much room do ships have under the Mackinac Bridge?", "acceptedAnswer": {"@type": "Answer", "text": "The Mackinac Bridge Authority gives 155 feet of vertical clearance at midspan, and 3,800 feet between the main towers. The roadway at midspan is 199 feet above the water."}}, {"@type": "Question", "name": "Which way are ships going under the bridge?", "acceptedAnswer": {"@type": "Answer", "text": "Every ship between Lake Michigan and Lake Huron passes the Straits. An eastbound ship is heading for Lake Huron; a westbound ship is heading for Lake Michigan."}}, {"@type": "Question", "name": "Do ships pass the Mackinac Bridge in winter?", "acceptedAnswer": {"@type": "Answer", "text": "The Coast Guard's Operation Taconite icebreaking covers the Straits of Mackinac, and the heavy icebreaker Mackinaw is homeported in nearby Cheboygan. Winter traffic depends on ice and on which ports are open."}}, {"@type": "Question", "name": "Why aren’t ferries listed in the ship answer?", "acceptedAnswer": {"@type": "Answer", "text": "The ship answer lists cargo ships and tankers by their reported AIS type. Use the live map to see recent reports from ferries and other vessels."}}]}]}</script>
 <script defer src="/assets/seaway-vessel-icons.js"></script>
 <script defer src="/assets/leaflet-1.9.4.js"></script>
 <script defer src="/assets/ais-movement.js?v=20261124"></script>
 <script defer src="/assets/mackinac-straits.js?v=20261205-map-first"></script>
 <script defer src="./watch.js?v=20261205-map-first"></script>
+<script defer src="./bridge-cameras.js?v=20261205"></script>
 <script defer src="/assets/ship-watch-live-map.js?v=20261204-straits"></script>
 <noscript><style>.live-watch[data-ship-watch],[data-live-park],[data-js-only]{display:none!important}</style></noscript>
 </head>
@@ -62,9 +63,29 @@
 <article><p class="park-mile">Mackinaw City · south shore</p><h3>Wawatam Park</h3><p>Waterfront east of the bridge, with views toward the Straits and Mackinac Island.</p><button data-live-park="wawatam" type="button">Show on map</button> <a href="https://www.google.com/maps/search/?api=1&amp;query=Wawatam%20Park%2C%20Mackinaw%20City%2C%20MI">Find park ↗</a> · <a href="https://www.michiganwatertrails.org/location.asp?aid=1781&amp;ait=av">Public access information ↗</a></article>
 </div></section>
 
-<section class="camera" aria-labelledby="camera-title">
-  <div><p class="kicker">Cameras on the bridge</p><h2 id="camera-title">Check the bridge before you go</h2><p>The Mackinac Bridge Authority's camera #3 is a timestamped still from Bridge View Park, not video; check the image time. The Riviera Motel's YouTube stream looks at the bridge from the south shore, may pan and may be offline.</p></div>
-  <div class="camera-buttons"><a href="https://www.mackinacbridge.org/fares-traffic/bridge-cam/">Official camera #3 ↗</a> <a href="https://www.youtube.com/watch?v=oDDBvHSIBcA">Riviera video on YouTube ↗</a></div>
+<section class="camera" id="bridge-cameras" aria-labelledby="camera-title">
+  <p class="kicker">Views from both shores</p>
+  <h2 id="camera-title">Mackinac Bridge cameras</h2>
+  <p>Start with Bridge View Park for a look across the Straits. These are timestamped stills, not video. Check the time printed on the image before relying on it.</p>
+  <div id="bridge-camera-carousel" hidden aria-roledescription="carousel" role="region" aria-label="Bridge Authority camera views">
+    <div class="camera-controls">
+      <button id="bridge-camera-prev" type="button" aria-label="Previous bridge camera">‹</button>
+      <div class="camera-picker"><label for="bridge-camera-select">Camera view</label><select id="bridge-camera-select"></select></div>
+      <button id="bridge-camera-next" type="button" aria-label="Next bridge camera">›</button>
+    </div>
+    <p id="bridge-camera-position" class="camera-position"></p>
+    <div id="bridge-camera-frame" class="camera-frame" hidden></div>
+    <p id="bridge-camera-status" class="camera-status" role="status"></p>
+    <button id="bridge-camera-load" type="button">Load this camera</button>
+  </div>
+  <ul id="bridge-camera-sources" class="camera-sources">
+    <li><a href="https://www.mackinacbridge.org/fares-traffic/bridge-cam/#cam3" data-camera-image="https://www.mackinacbridge.org/wp-content/camimages/MacBridge_image3_medium.jpg">Bridge View Park</a></li>
+    <li><a href="https://www.mackinacbridge.org/fares-traffic/bridge-cam/#cam4" data-camera-image="https://www.mackinacbridge.org/wp-content/camimages/MacBridge_image4_medium.jpg">Mackinaw City shore</a></li>
+    <li><a href="https://www.mackinacbridge.org/fares-traffic/bridge-cam/#cam2" data-camera-image="https://www.mackinacbridge.org/wp-content/camimages/MacBridge_image2_large.jpg">St. Ignace dock</a></li>
+    <li><a href="https://www.mackinacbridge.org/fares-traffic/bridge-cam/#cam1" data-camera-image="https://www.mackinacbridge.org/wp-content/camimages/MacBridge_image1_medium.jpg">Administration Building</a></li>
+    <li><a href="https://www.mackinacbridge.org/fares-traffic/bridge-cam/#cam5" data-camera-image="https://www.mackinacbridge.org/wp-content/camimages/MacBridge_image5_large.jpg">I-75 / US-2 approach</a></li>
+  </ul>
+  <div class="camera-buttons"><a id="bridge-camera-official" href="https://www.mackinacbridge.org/fares-traffic/bridge-cam/">Official Bridge Authority cameras ↗</a> <a href="https://www.youtube.com/watch?v=oDDBvHSIBcA">Riviera video on YouTube ↗</a></div>
 </section>
 
 <section aria-labelledby="bridge-title">

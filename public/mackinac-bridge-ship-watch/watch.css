@@ -46,10 +46,26 @@ h2.sh{font-size:22px;font-weight:normal;color:#2c5f2d;margin:38px 0 12px;border-
 .live-park-list{grid-template-columns:repeat(2,minmax(0,1fr))!important}
 .live-park-list article p{font-size:14.5px}
 .live-park-list a{font:14px system-ui,sans-serif;white-space:nowrap}
-.camera{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:8px 20px;align-items:center;background:#fff;border:1px solid #e0dbd2;border-radius:4px;padding:16px 18px;margin:28px 0 8px}
+.camera{background:#fff;border:1px solid #e0dbd2;border-radius:4px;padding:16px 18px;margin:28px 0 8px}
 .camera h2{font-size:20px;font-weight:normal;color:#2c5f2d;margin-bottom:6px}
 .camera p{font-size:15px;margin:0}
 .camera-buttons{display:flex;flex-wrap:wrap;gap:8px 14px;font:14px system-ui,sans-serif}
+.camera-buttons,.camera-sources{margin-top:12px}
+.camera-sources{padding-left:20px;font:14px/1.55 system-ui,sans-serif}
+.camera-controls{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;gap:8px;align-items:end;margin-top:12px}
+.camera-picker{display:grid;gap:4px;min-width:0}
+.camera-picker label,.camera .camera-position,.camera .camera-status{font:14px/1.4 system-ui,sans-serif}
+.camera-controls button,.camera-controls select,#bridge-camera-load{min-height:44px;color:#0d3545;background:#fff;border:1px solid #879ca3;border-radius:4px;font:600 14px system-ui,sans-serif}
+.camera-controls button{font-size:26px;cursor:pointer}
+.camera-controls select{min-width:0;width:100%;padding:0 7px}
+.camera-controls select:focus-visible{outline:3px solid #ac5913;outline-offset:2px}
+#bridge-camera-load{padding:0 12px;cursor:pointer}
+#bridge-camera-load[aria-disabled=true]{opacity:.7;cursor:wait}
+.camera .camera-position,.camera .camera-status{margin:6px 0;color:#455964}
+.camera-frame{aspect-ratio:16/9;margin-top:8px;background:#edf2f4;border-radius:4px}
+.camera-frame img{display:block;width:100%;height:100%;object-fit:contain;border-radius:inherit}
+.camera-frame[hidden],.camera-frame img[hidden]{display:none}
+
 .live-watch{border-radius:4px;font-family:system-ui,sans-serif}
 .live-watch p{margin:0}
 .live-source-link{font:14px system-ui,sans-serif!important}
@@ -85,5 +101,5 @@ table.data td:first-child{font-variant-numeric:tabular-nums;white-space:nowrap}
   .span-now{padding:14px}
   .span-now h2{font-size:20px}
   .stat-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .related-list,.camera,.live-park-list{grid-template-columns:1fr!important}
+  .related-list,.live-park-list{grid-template-columns:1fr!important}
 }
