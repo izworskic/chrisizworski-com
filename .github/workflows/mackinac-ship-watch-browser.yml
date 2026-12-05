@@ -1,0 +1,58 @@
+name: Mackinac Bridge ship watch browser evidence
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'public/assets/ship-watch-live-map.*'
+      - 'tests/ship-watch-live-map-browser.cjs'
+      - 'api/freighter-ais.js'
+      - 'public/mackinac-bridge-ship-watch/**'
+      - 'public/assets/mackinac-straits.js'
+      - 'tests/mackinac-bridge-ship-watch.test.js'
+      - 'experience-foundry/examples/mackinac-ship-watch*'
+      - '.github/workflows/mackinac-ship-watch-browser.yml'
+permissions:
+  contents: read
+concurrency:
+  group: mackinac-browser-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install isolated pinned browser harness
+        run: |
+          npm install --prefix /tmp/mackinac-browser --no-save --ignore-scripts playwright@1.58.2
+          echo "NODE_PATH=/tmp/mackinac-browser/node_modules" >> "$GITHUB_ENV"
+          echo "CHROME_PATH=$(command -v google-chrome || command -v chromium)" >> "$GITHUB_ENV"
+      - name: Live map interaction and fail-closed browser evidence
+        run: SHIP_WATCH_SITE=mackinac node tests/ship-watch-live-map-browser.cjs
+      - name: Foundry before-after proof
+        run: |
+          node experience-foundry/examples/mackinac-ship-watch.mjs
+          node scripts/experience-foundry.mjs assess --run experience-foundry/drafts/mackinac-ship-watch/run.json
+          node scripts/experience-foundry.mjs prove --run experience-foundry/drafts/mackinac-ship-watch/run.json --out build/experience-foundry/mackinac-ship-watch
+          node scripts/experience-foundry.mjs assess --run experience-foundry/drafts/mackinac-ship-watch/run.json --proof build/experience-foundry/mackinac-ship-watch/proof.json
+      - name: Real CARTO base map and labeled fixture screenshots
+        run: |
+          mkdir -p artifacts/ship-watch-live
+          SHIP_WATCH_SITE=mackinac SHIP_WATCH_REAL_TILES=1 SCREENSHOTS="$PWD/artifacts/ship-watch-live" node tests/ship-watch-live-map-browser.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mackinac-ship-watch-evidence
+          path: |
+            artifacts/ship-watch-live/
+            experience-foundry/drafts/mackinac-ship-watch/
+            build/experience-foundry/mackinac-ship-watch/
+          if-no-files-found: warn
+          retention-days: 7

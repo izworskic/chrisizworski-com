@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en-US">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mackinac Bridge Ship Watch | Chris Izworski</title>
+<meta name="description" content="Is a freighter going under the Mackinac Bridge, or coming? Live ship reports, which lake it is heading for, distance out and where to watch.">
+<meta name="robots" content="noindex,follow">
+<link rel="canonical" href="https://chrisizworski.com/mackinac-bridge-ship-watch/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Mackinac Bridge Ship Watch">
+<meta property="og:description" content="Which freighter is under the Mackinac Bridge or heading for it, which lake it is bound for, and where to watch from St. Ignace or Mackinaw City.">
+<meta property="og:url" content="https://chrisizworski.com/mackinac-bridge-ship-watch/">
+<link rel="stylesheet" href="/assets/leaflet-1.9.4.css">
+<link rel="stylesheet" href="/assets/soo-vessel-icons.css">
+<link rel="stylesheet" href="/assets/ship-watch-live-map.css?v=20261203-map-detail">
+<link rel="stylesheet" href="./watch.css?v=20261204-straits">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Person","@id":"https://chrisizworski.com/#person","name":"Chris Izworski","url":"https://chrisizworski.com/"},{"@type":"WebSite","@id":"https://chrisizworski.com/#website","url":"https://chrisizworski.com/","publisher":{"@id":"https://chrisizworski.com/#person"}},{"@type":"WebApplication","@id":"https://chrisizworski.com/mackinac-bridge-ship-watch/#tool","url":"https://chrisizworski.com/mackinac-bridge-ship-watch/","name":"Mackinac Bridge Ship Watch","dateModified":"2026-12-04","applicationCategory":"TravelApplication","isAccessibleForFree":true,"author":{"@id":"https://chrisizworski.com/#person"},"creator":{"@id":"https://chrisizworski.com/#person"},"isPartOf":{"@id":"https://chrisizworski.com/#website"},"publisher":{"@id":"https://chrisizworski.com/#person"}},{"@type": "BreadcrumbList", "@id": "https://chrisizworski.com/mackinac-bridge-ship-watch/#breadcrumb", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://chrisizworski.com/"}, {"@type": "ListItem", "position": 2, "name": "Freighters", "item": "https://chrisizworski.com/freighters/"}, {"@type": "ListItem", "position": 3, "name": "Mackinac Bridge Ship Watch", "item": "https://chrisizworski.com/mackinac-bridge-ship-watch/"}]},{"@type": "FAQPage", "@id": "https://chrisizworski.com/mackinac-bridge-ship-watch/#faq", "mainEntity": [{"@type": "Question", "name": "Is a freighter going under the Mackinac Bridge today?", "acceptedAnswer": {"@type": "Answer", "text": "The top of this page reads the latest AIS position reports and names any cargo ship or tanker under the center span or approaching it, with which side it is on, which lake it is heading for and how far out it is. AIS reports can be up to 30 minutes old, and a missing report does not prove the Straits are empty."}}, {"@type": "Question", "name": "Where is the best place to watch ships go under the Mackinac Bridge?", "acceptedAnswer": {"@type": "Answer", "text": "From St. Ignace, Bridge View Park and Straits State Park look at the bridge from the north shore. From Mackinaw City, Alexander Henry Park and Wawatam Park look at it from the south shore. All four are within about half a mile of the bridge's line."}}, {"@type": "Question", "name": "How much room do ships have under the Mackinac Bridge?", "acceptedAnswer": {"@type": "Answer", "text": "The Mackinac Bridge Authority gives 155 feet of vertical clearance at midspan, and 3,800 feet between the main towers. The roadway at midspan is 199 feet above the water."}}, {"@type": "Question", "name": "Which way are ships going under the bridge?", "acceptedAnswer": {"@type": "Answer", "text": "Every ship between Lake Michigan and Lake Huron passes the Straits. An eastbound ship is heading for Lake Huron; a westbound ship is heading for Lake Michigan."}}, {"@type": "Question", "name": "Do ships pass the Mackinac Bridge in winter?", "acceptedAnswer": {"@type": "Answer", "text": "The Coast Guard's Operation Taconite icebreaking covers the Straits of Mackinac, and the heavy icebreaker Mackinaw is homeported in nearby Cheboygan. Winter traffic depends on ice and on which ports are open."}}, {"@type": "Question", "name": "Why are ferries not shown?", "acceptedAnswer": {"@type": "Answer", "text": "The answer and the strip count only cargo ships and tankers by their AIS type. Mackinac Island ferries and other passenger boats would otherwise crowd them out; the live map still shows every reported vessel."}}]}]}</script>
+<script defer src="/assets/seaway-vessel-icons.js"></script>
+<script defer src="/assets/leaflet-1.9.4.js"></script>
+<script defer src="/assets/ais-movement.js?v=20261124"></script>
+<script defer src="/assets/mackinac-straits.js?v=20261204-straits"></script>
+<script defer src="./watch.js?v=20261204-straits"></script>
+<script defer src="/assets/ship-watch-live-map.js?v=20261204-straits"></script>
+<noscript><style>.live-watch[data-ship-watch],[data-live-park],[data-js-only]{display:none!important}</style></noscript>
+</head>
+<body data-analytics-page="mackinac-bridge-ship-watch">
+<a class="skip" href="#main">Skip to Mackinac Bridge Ship Watch</a>
+<div class="header"><p class="site-title"><a href="/">Chris Izworski</a></p></div>
+<nav class="nav" aria-label="Site"><a href="/">Home</a><a href="/about/">About</a><a href="/tools/">Tools</a><a href="/guides/">Guides</a><a href="/great-lakes/">Great Lakes</a><a href="/freighters/">Freighters</a><a href="/blog/">Blog</a></nav>
+<div class="live-strip"><span class="live-label">Straits of Mackinac</span><span class="live-status">Lake Michigan to the west · Lake Huron to the east</span></div>
+<main id="main" class="body">
+<div class="breadcrumb"><a href="/">Home</a> &rsaquo; <a href="/freighters/">Freighters</a> &rsaquo; Mackinac Bridge Ship Watch</div>
+<h1 class="page-title">Mackinac Bridge Ship Watch</h1>
+<p class="sub">St. Ignace and Mackinaw City. Which freighter is under the bridge or heading for it, which lake it is bound for, how far out it is, and which shore to watch from.</p>
+
+<section class="span-now" id="span-now" aria-labelledby="span-now-title" aria-live="polite" data-no-ads>
+  <p class="kicker">Under the center span</p>
+  <h2 id="span-now-title" tabindex="-1">Ships at the Mackinac Bridge</h2>
+  <div id="span-now-body"><p>This reads the latest position reports for cargo ships and tankers across the Straits, from western Lake Michigan approaches to northern Lake Huron. <noscript>Live reports need JavaScript. Use the <a href="https://ais.boatnerd.com/passage/port/straits-of-mackinac">current Straits passage reports</a> instead.</noscript></p></div>
+  <p class="actions"><a class="outline" href="https://ais.boatnerd.com/passage/port/straits-of-mackinac">Straits passage reports ↗</a> <a href="#straits">The Straits strip</a> <a href="#watch">Where to watch</a></p>
+</section>
+
+<section class="straits" id="straits" aria-labelledby="straits-title">
+  <h2 class="sh" id="straits-title" tabindex="-1">Across the Straits, west to east</h2>
+  <p>The bridge sits in the middle, Lake Michigan to the left and Lake Huron to the right. Distance is measured across the bridge's line, in miles. <span data-js-only>Each reported cargo ship or tanker within 30 miles is placed where it is; the arrow shows which way it is going. Ships heading for the bridge are orange.</span></p>
+  <div class="strip" id="straits-strip" role="group" aria-label="Strip of the Straits of Mackinac from 30 miles west of the Mackinac Bridge to 30 miles east, with reported ships placed by distance from the bridge.">
+    <span class="lake west">&larr; Lake Michigan</span><span class="lake east">Lake Huron &rarr;</span>
+    <span class="shore north">St. Ignace</span><span class="shore south">Mackinaw City</span>
+    <div class="water" id="strip-ships"></div>
+    <span class="bridge"><span>Mackinac Bridge</span></span>
+    <div class="ticks"><span class="tick" style="left:0.00%"><span>30 mi</span></span><span class="tick" style="left:16.67%"><span>20</span></span><span class="tick" style="left:33.33%"><span>10</span></span><span class="tick" style="left:66.67%"><span>10</span></span><span class="tick" style="left:83.33%"><span>20</span></span><span class="tick" style="left:100.00%"><span>30 mi</span></span></div>
+  </div>
+  <ol class="strip-list" id="strip-list" data-js-only></ol>
+  <p class="note">Only cargo ships and tankers, by AIS type, are counted; ferries and other passenger boats are left out. Heading east or west compares the reported course with the line through the bridge. The near-span label needs a recent ship report within 0.6 mile east or west of the bridge and within the navigation channel's width along the bridge. Reports older than 15 minutes show the last position only. These are observations, not confirmed passages or arrival times.</p>
+</section>
+
+<h2 class="sh" id="live-map">Live map</h2>
+<noscript><p id="live-no-js" class="live-source-link">The interactive ship map needs JavaScript. <a href="https://ais.boatnerd.com/passage/port/straits-of-mackinac">Current Straits passage reports ↗</a>.</p></noscript>
+<section class="live-watch" data-ship-watch="mackinac" aria-label="Recent AIS ship map">
+  <div class="live-toolbar"><div><strong id="live-status" role="status">Checking current AIS reports…</strong><p id="live-checked"></p></div><button id="live-refresh" type="button">Refresh vessels</button></div>
+  <div class="live-controls"><div role="group" aria-label="Map extent"><button type="button" data-live-extent="local">The bridge</button><button type="button" data-live-extent="region">The Straits</button><button type="button" data-live-extent="lakes">Great Lakes</button></div><label class="live-search">Find a ship <input id="live-search" type="search" placeholder="Name or MMSI"></label></div>
+  <div class="live-workbench">
+    <div><div id="live-ship-map" aria-label="Interactive AIS ship map. Pan or zoom to explore; select a vessel for details."><p>Interactive map requires JavaScript. Use the current ship map link above.</p></div><p id="live-map-note">AIS positions are reported, not continuous GPS tracks. For shore viewing, not navigation.</p><p id="live-credits"></p></div>
+    <aside class="live-side" aria-label="Vessel details and visible reports"><div id="live-inspector" hidden></div><h2 id="live-list-title">Ships in this map view</h2><p id="live-list-note">Waiting for current AIS reports.</p><ul id="live-vessels"></ul></aside>
+  </div>
+</section>
+
+<section class="live-shore" id="watch" aria-labelledby="shore-parks"><h2 class="sh" id="shore-parks">Where to watch from shore</h2>
+<p>Pick a shore you can reach without crossing the bridge. All four are shoreline viewpoints near the bridge. These are public park reference points, not surveyed parking entrances or guaranteed sightlines; check access before going.</p>
+<div class="live-park-list">
+<article><p class="park-mile">St. Ignace · north shore</p><h3>Bridge View Park</h3><p>Near the north bridge approach; public shoreline and bridge views.</p><button data-live-park="bridge-view" type="button">Show on map</button> <a href="https://www.google.com/maps/search/?api=1&amp;query=Bridge%20View%20Park%2C%20St.%20Ignace%2C%20MI">Find park ↗</a> · <a href="https://stignace.com/attractions/bridge-view-park/">Park information ↗</a></article>
+<article><p class="park-mile">St. Ignace · north shore</p><h3>Straits State Park</h3><p>Day-use observation platform and Lake Huron shoreline; check DNR access and passport requirements.</p><button data-live-park="straits-state" type="button">Show on map</button> <a href="https://www.google.com/maps/search/?api=1&amp;query=Straits%20State%20Park%2C%20St.%20Ignace%2C%20MI">Find park ↗</a> · <a href="https://www.michigan.gov/recsearch/parks/straits">DNR park information ↗</a></article>
+<article><p class="park-mile">Mackinaw City · south shore</p><h3>Alexander Henry Park</h3><p>Waterfront walkway near the lighthouse, looking north toward the bridge.</p><button data-live-park="alexander-henry" type="button">Show on map</button> <a href="https://www.google.com/maps/search/?api=1&amp;query=Alexander%20Henry%20Park%2C%20Mackinaw%20City%2C%20MI">Find park ↗</a> · <a href="https://www.mackinawcity.org/services/parks-recreation">Village park information ↗</a></article>
+<article><p class="park-mile">Mackinaw City · south shore</p><h3>Wawatam Park</h3><p>Waterfront east of the bridge, with views toward the Straits and Mackinac Island.</p><button data-live-park="wawatam" type="button">Show on map</button> <a href="https://www.google.com/maps/search/?api=1&amp;query=Wawatam%20Park%2C%20Mackinaw%20City%2C%20MI">Find park ↗</a> · <a href="https://www.michiganwatertrails.org/location.asp?aid=1781&amp;ait=av">Public access information ↗</a></article>
+</div></section>
+
+<section class="camera" aria-labelledby="camera-title">
+  <div><p class="kicker">Cameras on the bridge</p><h2 id="camera-title">Check the bridge before you go</h2><p>The Mackinac Bridge Authority's camera #3 is a timestamped still from Bridge View Park, not video; check the image time. The Riviera Motel's YouTube stream looks at the bridge from the south shore, may pan and may be offline.</p></div>
+  <div class="camera-buttons"><a href="https://www.mackinacbridge.org/fares-traffic/bridge-cam/">Official camera #3 ↗</a> <a href="https://www.youtube.com/watch?v=oDDBvHSIBcA">Riviera video on YouTube ↗</a></div>
+</section>
+
+<section aria-labelledby="bridge-title">
+  <h2 class="sh" id="bridge-title">The bridge from a ship's point of view</h2>
+  <div class="stat-grid">
+    <div><p class="big">155 ft</p><p>clearance at midspan</p></div>
+    <div><p class="big">3,800 ft</p><p>between the main towers</p></div>
+    <div><p class="big">295 ft</p><p>deepest water at midspan</p></div>
+    <div><p class="big">552 ft</p><p>towers above the water</p></div>
+  </div>
+  <p>Every ship moving between Lake Michigan and Lake Huron passes through the Straits and under the suspension span. The roadway at midspan is 199 feet above the water, which leaves 155 feet of clearance at the center of the navigation channel. The bridge is 26,372 feet long in all and opened on November 1, 1957. The center span is marked with a fog signal in the Coast Guard Light List, which this page uses as the bridge's point for measuring distance.</p>
+  <p class="note">Source: <a href="https://www.mackinacbridge.org/facts-figures/">Mackinac Bridge Authority, facts and figures</a>, and <a href="https://www.mackinacbridge.org/about-the-bridge/">navigation channel dimensions</a>; center span position: U.S. Coast Guard Light List No. 12640.</p>
+</section>
+
+<section aria-labelledby="season-title">
+  <h2 class="sh" id="season-title">Shipping season and winter ice</h2>
+  <p>The Straits are a winter icebreaking priority. The Coast Guard's Operation Taconite covers Lakes Superior and Michigan, northern Lake Huron, the St. Marys River and the Straits of Mackinac, and the heavy icebreaker Mackinaw is homeported in Cheboygan, east of the bridge. Its predecessor, also named Mackinaw, was based in Cheboygan for its entire career and now sits in Mackinaw City as a museum ship.</p>
+  <p>The Soo Locks close from January 15 to March 25, which stops Lake Superior traffic through the Straits, but ships between Lake Michigan and Lake Huron ports can keep moving as ice allows. See <a href="/soo-locks/">Soo Locks Schedule Today</a> for the locks' season.</p>
+  <p class="note">Sources: <a href="https://www.marinelink.com/news/maritime/cutter-mackinaw">MarineLink on Operation Taconite</a>; <a href="https://www.atlanticarea.uscg.mil/Our-Organization/Great-Lakes-District/Staff/Prevention-Division/Cutters/MACKINAW/">U.S. Coast Guard, Cutter Mackinaw</a>; <a href="https://www.wikipedia.org/wiki/USCGC_Mackinaw_(WAGB-83)">USCGC Mackinaw (WAGB-83)</a>.</p>
+</section>
+
+<section class="faq" aria-labelledby="faq-title">
+  <h2 class="sh" id="faq-title">Common questions</h2>
+  <h3>Is a freighter going under the Mackinac Bridge today?</h3>
+  <p>The top of this page reads the latest AIS position reports and names any cargo ship or tanker under the center span or approaching it, with which side it is on, which lake it is heading for and how far out it is. AIS reports can be up to 30 minutes old, and a missing report does not prove the Straits are empty.</p>
+  <h3>Where is the best place to watch ships go under the Mackinac Bridge?</h3>
+  <p>From St. Ignace, Bridge View Park and Straits State Park look at the bridge from the north shore. From Mackinaw City, Alexander Henry Park and Wawatam Park look at it from the south shore. All four are within about half a mile of the bridge's line.</p>
+  <h3>How much room do ships have under the Mackinac Bridge?</h3>
+  <p>The Mackinac Bridge Authority gives 155 feet of vertical clearance at midspan, and 3,800 feet between the main towers. The roadway at midspan is 199 feet above the water.</p>
+  <h3>Which way are ships going under the bridge?</h3>
+  <p>Every ship between Lake Michigan and Lake Huron passes the Straits. An eastbound ship is heading for Lake Huron; a westbound ship is heading for Lake Michigan.</p>
+  <h3>Do ships pass the Mackinac Bridge in winter?</h3>
+  <p>The Coast Guard's Operation Taconite icebreaking covers the Straits of Mackinac, and the heavy icebreaker Mackinaw is homeported in nearby Cheboygan. Winter traffic depends on ice and on which ports are open.</p>
+  <h3>Why are ferries not shown?</h3>
+  <p>The answer and the strip count only cargo ships and tankers by their AIS type. Mackinac Island ferries and other passenger boats would otherwise crowd them out; the live map still shows every reported vessel.</p>
+</section>
+
+<details class="sources"><summary>Where the ship reports come from</summary>
+  <p>Recent reports: <a href="https://openwaters.io/ais/">Open Waters AIS</a>, when authorized. Individual provider attribution accompanies the map. AIS reports have timestamps; a missing report does not mean the Straits are empty. Ship symbols on the map represent AIS type and approximate length band, not literal hull size or heading. For shore viewing, not navigation.</p>
+  <p>Distances: each report is projected onto the line through the bridge's center span, using the Coast Guard Light List position and the bridge's local axis. Park positions are the public reference points used by the <a href="/great-lakes-freighter-tracking/">Great Lakes Ship Tracker</a>'s Mackinac view.</p>
+</details>
+
+<section class="related" aria-labelledby="related-title">
+  <h2 class="sh" id="related-title">Follow the ship beyond the Straits</h2>
+  <ul class="related-list">
+    <li><a href="/mackinac-bridge-live/">Mackinac Bridge Live</a><span>Driving across? Bridge status, wind and traffic.</span></li>
+    <li><a href="/soo-locks/">Soo Locks Schedule Today</a><span>Which ship is heading for the locks next.</span></li>
+    <li><a href="/great-lakes-freighter-tracking/">Great Lakes Ship Tracker</a><span>Every reporting freighter across the five lakes.</span></li>
+    <li><a href="/freighters/">Freighter Central</a><span>All of the site's ship tools in one place.</span></li>
+  </ul>
+</section>
+</main>
+<div class="footer">Straits of Mackinac &middot; Built by <a href="/chris-izworski/" rel="author">Chris Izworski</a> &middot; Updated December 2026 &middot; <a href="/freighters/">Great Lakes Freighter Central</a></div>
+</body>
+</html>

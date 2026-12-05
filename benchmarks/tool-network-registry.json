@@ -5363,6 +5363,52 @@
         "product": "After live release, compare source and viewing-spot handoffs and scope-controlled repeat use.",
         "privacy": "No stored vessel search terms, device coordinates or user identifiers."
       }
+    },
+    {
+      "id": "mackinac-bridge-ship-watch",
+      "name": "Mackinac Bridge Ship Watch",
+      "canonical": "https://chrisizworski.com/mackinac-bridge-ship-watch/",
+      "aliases": [],
+      "kind": "source-backed-live-pilot",
+      "cluster": "great-lakes-shipping",
+      "primaryIntent": "Is a freighter under the Mackinac Bridge or heading for it, which lake is it bound for, and where should I watch from?",
+      "seasons": [
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        1
+      ],
+      "geographies": [
+        "michigan",
+        "straits-of-mackinac",
+        "st-ignace",
+        "mackinaw-city",
+        "great-lakes"
+      ],
+      "personas": [
+        "ship-watcher",
+        "visitor"
+      ],
+      "networkRole": "supporting-destination",
+      "searchTreatment": {
+        "status": "noindex-pilot",
+        "note": "Dedicated Straits ship watch split out of the tracker's Mackinac tab on owner direction. No index, sitemap, or broad discovery before owner indexing decision."
+      },
+      "searchEvidence": {
+        "status": "not-measured",
+        "note": "Live AIS display uses the existing authorized ship-watch feed. No arrival-time prediction is shown."
+      },
+      "measurement": {
+        "product": "Compare viewing-park and map handoffs and scope-controlled repeat use after any indexing decision.",
+        "privacy": "No stored vessel search terms, device coordinates or user identifiers."
+      }
     }
   ],
   "relationships": [
@@ -7901,6 +7947,30 @@
       "strength": "optional",
       "surface": "marquette-ore-dock",
       "reason": "Historical or location-specific evidence is not a lake-wide live position report. See the existing tracker for broader context."
+    },
+    {
+      "from": "mackinac-bridge-ship-watch",
+      "to": "ship-tracker",
+      "type": "broader-tracking",
+      "strength": "optional",
+      "surface": "mackinac-bridge-ship-watch",
+      "reason": "Straits-specific passage context is not a lake-wide live position report. See the existing tracker for broader context."
+    },
+    {
+      "from": "ship-tracker",
+      "to": "mackinac-bridge-ship-watch",
+      "type": "regional-handoff",
+      "strength": "strong",
+      "surface": "mackinac-view",
+      "reason": "A tracker visitor on the Mackinac view can continue to the dedicated bridge ship watch with viewing parks and Straits context."
+    },
+    {
+      "from": "mackinac-bridge-ship-watch",
+      "to": "mackinac-bridge",
+      "type": "related-tool",
+      "strength": "optional",
+      "surface": "mackinac-bridge-ship-watch",
+      "reason": "Ship watchers who will drive across get bridge status, wind and traffic on Mackinac Bridge Live."
     }
   ],
   "cannibalizationGroups": [
