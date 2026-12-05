@@ -117,3 +117,8 @@ a.hf-card:hover, a.hf-card:focus-visible, .hf-card:focus-within { box-shadow: va
 @media (prefers-reduced-motion: no-preference) {
   .hf-shelf__track, .hf-live__track { scroll-behavior: smooth; }
 }
+
+.hf-group-head { padding-top: var(--v-space-32); }
+.hf-group-head h2 { margin: 0 0 var(--v-space-8); font-size: var(--v-type-28); color: var(--v-ink); }
+.hf-group-head p { margin: 0; color: var(--v-muted); font-size: var(--v-type-16); }
+.hf-head h3 { margin: 0; font-size: var(--v-type-22); line-height: 1.25; color: var(--v-ink); }
