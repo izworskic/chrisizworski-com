@@ -12,6 +12,11 @@ def attempt(name,fn):
     except Exception as e: result={"state":"NOT_VERIFIED","error":str(e)}
     (out/(name+".json")).write_text(json.dumps(result,indent=2))
     print(name,json.dumps(result)[:2200],flush=True)
+# NOAA VesselTypeCodes2018: AIS cargo 70-79 plus documented freight classes.
+def cargo_type(code):
+    return 70<=code<80 or code in (1003,1004,1016)
+assert all(cargo_type(x) for x in (70,79,1003,1004,1016))
+assert not any(cargo_type(x) for x in (0,69,80,1002,1015))
 def archive():
     day="2025-01-21";url=f"https://noaaocm.blob.core.windows.net/ais/csv2/csv2025/ais-{day}.csv.zst";file=pathlib.Path("/tmp")/f"ais-{day}.csv.zst"
     h=hashlib.sha256();size=0
@@ -30,7 +35,7 @@ def archive():
                 lat,lon=float(row["latitude"]),float(row["longitude"])
                 if not (44.75<=lat<=44.95 and -87.55<=lon<=-87.24): continue
                 typ=int(row["vessel_type"]);speed=float(row["sog"]);course=float(row["cog"])
-                if not 70<=typ<80 or not (0<=speed<=40 and 0<=course<360): continue
+                if not cargo_type(typ) or not (0<=speed<=40 and 0<=course<360): continue
                 stamp=dt.datetime.strptime(row["base_date_time"],"%Y-%m-%d %H:%M:%S").replace(tzinfo=dt.timezone.utc)
                 if stamp.date().isoformat()!=day: continue
                 ident=row["mmsi"];key=(ident,stamp.isoformat());p=[lat,lon,speed,course,row.get("vessel_name","")]
