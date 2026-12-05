@@ -1,0 +1,34 @@
+# Two Harbors Ship Schedule & Ore Dock Watch — implementation pilot, 2026-12-05
+
+Intake: checked 0 open PRs; overlaps: none. Main combined status success at 55bdf753d44224e01eed1ff22a272b1d230f3c80. Mode IMPLEMENT, substantial, Experience Investment lead. Owner-directed EXPAND exception to growth stop rule. Commercial Intelligence NOT MEASURED. New noindex pilot, not public search launch. Existing Duluth and Marquette remain unchanged.
+
+## Visitor job and concepts
+A person on the North Shore wants to see a freighter at Agate Bay without a wasted trip. The Deep Research report verified a working ore port, two operating docks per Minorca technical filing, a public east breakwater, existing forecasts and cameras. Harbor Lookout forecasts arrivals/departures; BoatNerd records passages; neither gives permission to reproduce its schedule. Sources: https://harborlookout.com/ and https://ais.boatnerd.com/passage/port/two-harbors (checked 2026-12-05). DNR provides public access, USACE breakwater infrastructure, NWS marine zones and Duluth Harbor Cam camera pages. Existing Duluth owns canal passage timing; Marquette owns its single ore-dock approach. Two Harbors uniquely combines two operating industrial structures with public shore and entrance orientation and two cameras.
+
+Concept A: vessel timeline-first like Duluth, rejected until schedule rights and validated arrival model exist. Concept B: compact next-ship source handoff, harbor map with separate industrial references and public shore/entrance landmarks, selectable details, camera switcher and marine forecast choices, selected as a source-backed harbor decision desk. No redundant diagram above the map. The answer and action precede the map, rather than Marquette's approach dial; dock references are distinguishable rather than claiming berth occupancy. Visual distinctiveness still requires actual comparison with Duluth/Marquette mobile and desktop.
+
+## Evidence and source boundaries
+* USACE https://www.lrd.usace.army.mil/Missions/Projects/Article/3639864/two-harbors-minnesota/ describes public east breakwater and harbor geometry. DNR https://www.dnr.state.mn.us/water_access/harbors/two_harbors.html describes public access and parking. DNR's published approximate coordinate differs from other mapped boat landing evidence; don't offer a precise parking pin. MPCA station https://waterqualitydata.epa.gov/provider/STORET/MNPCA/MNPCA-16-0001-00-B039/ (47.01593,-91.66618) is the shore reference, explicitly not a parking coordinate. East light position is approximate NOAA Coast Pilot 6 chapter 13 (47°00'38"N 91°40'10"W); a landmark, not an access verdict.
+* Dock centers from OSM ways 1382019814 and 1382019815 as reported by https://mapcarta.com/W1382019814 and https://mapcarta.com/W1382019815; ODbL attribution. Not berth polygons. https://www.sec.gov/Archives/edgar/data/764065/000076406522000033/a20220211-8xkxex962.htm identifies two operating docks, dated 2022.
+* Original camera references https://www.duluthharborcam.com/p/two-harbors-boat.html and https://www.duluthharborcam.com/p/two-harbors-depot-cam.html; original YouTube player IDs sThx7mQM3Uc and rCec9HDbFwA, latter corroborated by provider iframe redirect. Boat launch provider page was unavailable during check; owner channel video exists. Both actual playable live streams and embedding terms acceptance remain NOT VERIFIED. No re-streaming, recording, autoplay or proxy. Direct source links remain.
+* NWS https://www.weather.gov/marine/dlhmz zones LSZ143/144 and NDBC 45219 https://www.ndbc.noaa.gov/station_page.php?station=45219 (seasonal). Link out only; no false closure/safety verdict and no claim of fetched current forecast.
+* Existing data/ship-watch-ais-display-policy.json explicitly restricts authorization to Bay City and Marquette. Do not use /api/freighter-ais?shipWatch=1 for this port until explicit entitlement scope reviewed and recorded. AISStream termination risk is an additional dependency. No schedule scraping, new provider or paid service. No invented ship or time.
+
+## Stack fit / source protection
+Keep static HTML/CSS, vanilla JS, existing Leaflet and CARTO config. No new Node API, dependency, database, scheduled job, Redis, Rust/Java/Python runtime, alerts subscriptions or notifications. Existing map/config usage may consume quota; no new contracted cost asserted. No changes to current ads, shared AIS, nav or source rights. Roll back by reverting this PR. Keep noindex and omit sitemap/Tools directory until explicit approval and acceptance; registry links are outgoing only. No creator entity changes to existing pages.
+
+## State matrix
+| State | Visible answer | Action |
+|---|---|---|
+| Initial / no JS | Schedule not local, occupancy unknown | Source links, DNR, NWS and original cameras |
+| Select dock 1 / dock 2 / shore | Named approximate reference with specific limits | Map selection and readable details |
+| Map unavailable or tile error | Explicit unavailable/incomplete | Landmark descriptions, sources |
+| Camera A → B → A | One selected original player | Old iframe removed, direct links |
+| Close camera | Player removed | Focus returns to prior button |
+| Quiet or missing AIS | No local AIS display, no occupancy assertion | External source only |
+| Winter or hazardous conditions | Marine source and posted access check | Both zones; no inferred open/closed |
+
+## Commercial and release
+Distinct local intent, network fit, original access/dock context and multiple independent sources support a bounded pilot; actual search demand and scoring NOT MEASURED (rights block full live utility). After live source and index approval, 28-day and 90-day reviews: qualified search impressions/clicks, CTR, map/shore/camera handoffs and repeat visits using existing analytics privately; no causal claim. If differentiated utility and demand are absent at 90 days, consolidate/retire rather than expand. No private figures in Git.
+
+Remaining release sequence: confirm source entitlement and AIS coverage, compare AIS reports with independent observed calls, validate dock geometry and classifier via Python Intelligence OS offline replay if needed; do not treat course or position as loading. Add source-specific freshness and local Central time only after data gate. Register live feed in Portfolio Sentinel separately before enabling it. Experience OS browser matrix 360/390/768/1280/1440, no JS, map failure, actual tiles, camera playback, keyboard, focus and no overflow; compare two existing tools, inspect screenshots, formal weighted scorecard and release evidence record. Full CI, independent exact-head review, explicit owner merge authorization and live verification required. No release acceptance claimed.
