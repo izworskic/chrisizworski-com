@@ -3,8 +3,40 @@ const $=id=>document.getElementById(id),root=document.querySelector('[data-ski-p
 if(!root)return;
 const slug=root.getAttribute('data-resort');
 document.documentElement.classList.add('ski-js');
-const state={data:null,origin:'detroit',region:'all',openOnly:false,planOnly:false};
+const state={data:null,loadFailed:false,origin:'detroit',region:'all',openOnly:false,planOnly:false,activeHill:slug||null};
 let freshnessTimer=null;
+const RESORT_META={
+ 'boyne-mountain':{name:'Boyne Mountain',location:'Boyne Falls',snow:'https://www.boynemountain.com/'},
+ 'the-highlands':{name:'The Highlands (formerly Boyne Highlands)',location:'Harbor Springs',snow:'https://www.highlandsharborsprings.com/mountain-report'},
+ 'crystal-mountain':{name:'Crystal Mountain',location:'Thompsonville',snow:'https://www.crystalmountain.com/ski/cams-conditions/mountain-report'},
+ 'nubs-nob':{name:"Nub's Nob",location:'Harbor Springs',snow:'https://www.nubsnob.com/'},
+ 'shanty-creek':{name:'Shanty Creek (Schuss Mountain)',location:'Mancelona',snow:'https://www.shantycreek.com/ski/'},
+ 'caberfae-peaks':{name:'Caberfae Peaks',location:'Cadillac',snow:'https://caberfaepeaks.com/'},
+ 'treetops':{name:'Treetops Resort',location:'Gaylord',snow:'https://www.treetops.com/'},
+ 'garland-lodge':{name:'Garland Lodge Nordic Center',location:'Lewiston',snow:'https://golfgarland.com/winter/nordic-center/'},
+ 'mt-holly':{name:'Mt. Holly',location:'Holly',snow:'https://skimtholly.com/'},
+ 'pine-knob':{name:'Pine Knob',location:'Clarkston',snow:'https://skipineknob.com/'},
+ 'alpine-valley':{name:'Alpine Valley',location:'White Lake',snow:'https://skialpinevalley.com/'},
+ 'cannonsburg':{name:'Cannonsburg',location:'Belmont',snow:'https://cannonsburg.com/'},
+ 'mt-bohemia':{name:'Mount Bohemia',location:'Lac La Belle',snow:'https://www.mtbohemia.com/'},
+ 'marquette-mountain':{name:'Marquette Mountain',location:'Marquette',snow:'https://www.marquettemountain.com/'},
+ 'big-powderhorn':{name:'Big Powderhorn',location:'Bessemer',snow:'https://bigpowderhorn.net/'},
+ 'snowriver':{name:'Snowriver Mountain Resort',location:'Wakefield',snow:'https://www.snowriver.com/'},
+ 'ski-brule':{name:'Ski Brule',location:'Iron River',snow:'https://skibrule.com/brule-mountain/snow-conditions/'},
+ 'porcupine-mountains':{name:'Porcupine Mountains Winter Sports Complex',location:'Ontonagon',snow:'https://www.michigan.gov/skitheporkies/the-mountain'}
+};
+const VALID_SLUGS=Object.keys(RESORT_META);
+const SNOW_TOWN_BY_SLUG={'pine-knob':'Village of Clarkston','mt-bohemia':'Copper Harbor'};
+function snowTown(r){return SNOW_TOWN_BY_SLUG[r.slug]||r.location;}
+function dispatch(name,detail){try{if(typeof document.dispatchEvent==='function'&&typeof CustomEvent==='function')document.dispatchEvent(new CustomEvent(name,{detail}));}catch(_){}}
+function track(name,data){try{if(typeof window.va==='function')window.va('event',{name,data:data||{}});}catch(_){}}
+const hillStore=(typeof window!=='undefined'&&window.CizMemory)?window.CizMemory.createSavedList({key:'ciz:michigan-ski-hills:hills:v1',maxItems:5,validIds:VALID_SLUGS}):{read:()=>[],save:()=>[],forget:()=>[],clear:()=>[],recordCheck:()=>[],has:()=>false,subscribe:()=>()=>{}};
+const initialSaved=new Map(hillStore.read().map(x=>[x.id,x]));
+const rawHillParam=typeof location!=='undefined'?new URLSearchParams(location.search||'').get('hill'):null;
+const normHillParam=rawHillParam?rawHillParam.trim().toLowerCase():'';
+const queryHill=!slug&&VALID_SLUGS.includes(normHillParam)?normHillParam:null;
+if(!slug)state.activeHill=queryHill||hillStore.read()[0]?.id||null;
+const deltaTracked=new Set(),checkRecorded=new Set();
 // Reuse the existing shortlist's two-hour snapshot limit and operator's
 // 36-hour report limit. A check time does not renew the operator's report.
 function snapshotFresh(data,now=Date.now()){
@@ -24,7 +56,9 @@ function expireOperatorReports(data,now=Date.now()){
 }
 function showUnavailable(expired=false){
  state.data=null;
+ state.loadFailed=true;
  renderOperatorPilot(null);
+ renderMyHills();
  if(freshnessTimer!==null)clearTimeout(freshnessTimer);
  freshnessTimer=null;
  const message=expired?'The previous conditions snapshot has expired or its check time is invalid. Refresh before making a trip decision.':'Live conditions unavailable. No operating status can be verified.';
@@ -43,7 +77,7 @@ function showUnavailable(expired=false){
   'count':'Current comparison unavailable.'
  }))if($(id))$(id).textContent=copy;
  for(const id of ['ski-open-filter','ski-plan-filter'])if($(id)){$(id).disabled=true;$(id).setAttribute('aria-pressed','false');}
- document.dispatchEvent(new CustomEvent('michigan-ski:error'));
+ dispatch('michigan-ski:error');
 }
 function scheduleFreshness(){
  if(freshnessTimer!==null)clearTimeout(freshnessTimer);
@@ -58,7 +92,7 @@ function checkFreshness(){
  if(!snapshotFresh(state.data)){showUnavailable(true);return;}
  if(expireOperatorReports(state.data)){
   render();
-  document.dispatchEvent(new CustomEvent('michigan-ski:data',{detail:state.data}));
+  if(typeof document.dispatchEvent==='function'&&typeof CustomEvent==='function')document.dispatchEvent(new CustomEvent('michigan-ski:data',{detail:state.data}));
  }
  scheduleFreshness();
 }
@@ -181,7 +215,12 @@ function operatingBoard(data){
   const row=node('div','ski-operation-row'),head=node('div','ski-operation-heading');
   const title=node('strong'),link=node('a',null,r.name);link.href='/michigan-ski-hills/'+r.slug+'/';add(title,link);
   const status=node('span','ski-evidence-status '+(r.official?.status==='OPEN_PER_OPERATOR'?'evidence-open':r.official?.status==='CLOSED_PER_OPERATOR'?'evidence-closed':'evidence-uncertain'),operatingLabel(r));
-  add(head,title,status);
+  const isSaved=hillStore.has(hillStore.read(),r.slug);
+  const saveBtn=node('button','ski-save-btn',isSaved?'Saved in My hills':'Save hill');
+  saveBtn.type='button';saveBtn.setAttribute('data-save-hill',r.slug);saveBtn.setAttribute('aria-pressed',String(isSaved));
+  saveBtn.addEventListener('click',()=>toggleSave(r.slug));
+  const right=node('span','ski-op-actions');add(right,status,saveBtn);
+  add(head,title,right);
   const info=node('p','small'),lifts=r.official?.lifts,trail=r.official?.trails;
   const confirmed=['OPEN_PER_OPERATOR','CLOSED_PER_OPERATOR'].includes(r.official?.status);
   const liftText=confirmed&&lifts?.open!=null?lifts.open+' of '+(lifts.total??'?')+' lifts confirmed by the dated report':
@@ -308,6 +347,175 @@ function warnings(data){
 function sortResorts(arr){
  return arr.slice().sort((a,b)=>(score(b)??-1)-(score(a)??-1)||a.name.localeCompare(b.name));
 }
+function emitSavedChange(){
+ dispatch('michigan-ski:saved-change',{slugs:hillStore.read().map(x=>x.id)});
+}
+function syncSaveButtons(){
+ const saved=hillStore.read();
+ for(const btn of document.querySelectorAll('[data-save-hill]')){
+  const on=hillStore.has(saved,btn.getAttribute('data-save-hill'));
+  btn.setAttribute('aria-pressed',String(on));
+  btn.textContent=on?'Saved in My hills':'Save hill';
+ }
+}
+function toggleSave(targetSlug){
+ if(!VALID_SLUGS.includes(targetSlug))return;
+ const saved=hillStore.read();
+ if(hillStore.has(saved,targetSlug)){
+  hillStore.forget(targetSlug);
+  track('Ski Hills Save',{action:'forget'});
+  if(state.activeHill===targetSlug)state.activeHill=hillStore.read()[0]?.id||queryHill||null;
+ }else{
+  const fresh=state.data&&snapshotFresh(state.data);
+  const r=fresh?state.data.resorts.find(x=>x.slug===targetSlug):null;
+  const baseline=r&&window.CizDelta?window.CizDelta.extractResortBaseline(r,Date.parse(state.data.generatedAt),state.data.generatedAt):null;
+  const nowIso=new Date().toISOString();
+  hillStore.save(targetSlug,nowIso,baseline);
+  if(!slug)state.activeHill=targetSlug;
+  track('Ski Hills Save',{action:'save'});
+ }
+ emitSavedChange();
+ renderMyHills();
+ syncSaveButtons();
+}
+function trackedLink(label,href,tool,placement){
+ const a=node('a',null,label);a.href=href;
+ a.setAttribute('data-track-tool',tool);a.setAttribute('data-placement',placement);
+ return a;
+}
+function maybeRecordCheck(r){
+ if(!state.data||!snapshotFresh(state.data))return;
+ const saved=hillStore.read();
+ if(!hillStore.has(saved,r.slug))return;
+ const k=state.data.generatedAt+'|'+r.slug;
+ if(checkRecorded.has(k))return;
+ checkRecorded.add(k);
+ const base=window.CizDelta?window.CizDelta.extractResortBaseline(r,Date.parse(state.data.generatedAt),state.data.generatedAt):null;
+ hillStore.recordCheck(r.slug,new Date().toISOString(),base);
+}
+function renderMyHillDelta(host,r){
+ if(!state.data||!snapshotFresh(state.data)||!initialSaved.has(r.slug)||!window.CizDelta)return;
+ const delta=window.CizDelta.compareResortDelta(initialSaved.get(r.slug),r,Date.now(),{snapshotAt:state.data.generatedAt});
+ if(!delta)return;
+ const p=node('p','my-hill-delta',delta.text);p.id='myHillDelta';p.setAttribute('data-delta-status',delta.status);
+ host.append(p);
+ if(!deltaTracked.has(r.slug)){deltaTracked.add(r.slug);track('Ski Hills Return Line',{status:delta.status});}
+}
+function renderMyHills(focusSlug=null){
+ const host=$('myHills');
+ if(!host)return;
+ const saved=hillStore.read(),fresh=Boolean(state.data&&snapshotFresh(state.data));
+ if(slug){
+  host.hidden=false;host.replaceChildren();
+  const bar=node('div','my-hills-bar'),isSaved=hillStore.has(saved,slug);
+  add(bar,node('span','my-hills-label','My ski hills'));
+  const saveBtn=node('button','ski-save-btn',isSaved?'Saved in My ski hills ✓':'Save to My ski hills');
+  saveBtn.type='button';saveBtn.id='saveCurrentHill';saveBtn.setAttribute('aria-pressed',String(isSaved));
+  saveBtn.addEventListener('click',()=>toggleSave(slug));
+  bar.append(saveBtn);
+  for(const item of saved){
+   if(item.id===slug)continue;
+   const a=node('a','my-hill-pill my-hill-jump',RESORT_META[item.id]?.name||item.id);
+   a.href='/michigan-ski-hills/'+item.id+'/';bar.append(a);
+  }
+  if(saved.length){
+   const clr=node('button','my-hills-link','Clear my hills');clr.type='button';clr.id='clearMyHills';
+   clr.addEventListener('click',()=>{hillStore.clear();track('Ski Hills Save',{action:'clear'});emitSavedChange();renderMyHills();});
+   bar.append(clr);
+  }
+  host.append(bar);
+  if(fresh){
+   const r=state.data.resorts.find(x=>x.slug===slug);
+   if(r){renderMyHillDelta(host,r);maybeRecordCheck(r);}
+  }
+  return;
+ }
+ if(!saved.length&&!queryHill){host.hidden=true;host.replaceChildren();return;}
+ if(!state.activeHill||(!saved.some(x=>x.id===state.activeHill)&&state.activeHill!==queryHill)){
+  state.activeHill=saved[0]?.id||queryHill||null;
+ }
+ host.hidden=false;host.replaceChildren();
+ const bar=node('div','my-hills-bar');
+ add(bar,node('span','my-hills-label','My ski hills'));
+ for(const item of saved){
+  const r=fresh?state.data.resorts.find(x=>x.slug===item.id):null;
+  const meta=RESORT_META[item.id]||{name:item.id};
+  const label=(r?r.name:meta.name)+(r&&r.official?.status==='OPEN_PER_OPERATOR'?' · Open':'');
+  const pill=node('button','my-hill-pill',label);pill.type='button';
+  pill.setAttribute('data-my-hill',item.id);pill.setAttribute('aria-pressed',String(item.id===state.activeHill));
+  pill.addEventListener('click',()=>{
+   state.activeHill=item.id;track('Ski Hills Switch');renderMyHills(item.id);
+   dispatch('michigan-ski:focus-hill',{slug:item.id});
+  });
+  bar.append(pill);
+ }
+ if(queryHill&&!saved.some(x=>x.id===queryHill)){
+  const saveQ=node('button','ski-save-btn','Save '+(RESORT_META[queryHill]?.name||queryHill));
+  saveQ.type='button';saveQ.setAttribute('data-save-hill',queryHill);saveQ.setAttribute('aria-pressed','false');
+  saveQ.addEventListener('click',()=>toggleSave(queryHill));
+  bar.append(saveQ);
+ }
+ if(saved.some(x=>x.id===state.activeHill)){
+  const fgt=node('button','my-hills-link','Forget hill');fgt.type='button';fgt.id='forgetMyHill';
+  fgt.addEventListener('click',()=>{
+   const cur=state.activeHill;hillStore.forget(cur);track('Ski Hills Save',{action:'forget'});
+   state.activeHill=hillStore.read()[0]?.id||queryHill||null;
+   emitSavedChange();renderMyHills(state.activeHill);syncSaveButtons();
+  });
+  bar.append(fgt);
+ }
+ if(saved.length){
+  const clr=node('button','my-hills-link','Clear my hills');clr.type='button';clr.id='clearMyHills';
+  clr.addEventListener('click',()=>{
+   hillStore.clear();track('Ski Hills Save',{action:'clear'});
+   state.activeHill=queryHill||null;emitSavedChange();renderMyHills();syncSaveButtons();
+  });
+  bar.append(clr);
+ }
+ host.append(bar);
+ if(fresh){
+  const r=state.data.resorts.find(x=>x.slug===state.activeHill);
+  if(r){
+   renderMyHillDelta(host,r);
+   maybeRecordCheck(r);
+   const box=node('div','my-hill-card');box.id='myHillConditions';
+   const head=node('div','my-hill-card-head'),title=node('strong'),link=node('a',null,r.name);
+   link.href='/michigan-ski-hills/'+r.slug+'/';title.append(link);
+   const badge=node('span','ski-evidence-status '+(r.official?.status==='OPEN_PER_OPERATOR'?'evidence-open':r.official?.status==='CLOSED_PER_OPERATOR'?'evidence-closed':'evidence-uncertain'),operatingLabel(r));
+   add(head,title,badge);
+   const confirmed=['OPEN_PER_OPERATOR','CLOSED_PER_OPERATOR'].includes(r.official?.status);
+   const liftInfo=confirmed&&r.official?.lifts?.open!=null
+    ?(r.official.lifts.open+' of '+(r.official.lifts.total??'?')+' lifts'+(r.official.trails?.open!=null?' · '+r.official.trails.open+' of '+(r.official.trails.total??'?')+' runs':'')+' · Operator report: '+reportStamp(r.official.reportUpdatedAt))
+    :evidenceNote(r);
+   const planInfo='Sat '+fmt(r.weather?.skiDays?.saturday?.snowInches,'″')+' · Sun '+fmt(r.weather?.skiDays?.sunday?.snowInches,'″')+' NWS forecast · Drive ('+(state.origin==='grandRapids'?'Grand Rapids':'Detroit')+'): '+minutes(r.driveMinutes?.[state.origin]);
+   const actions=node('div','my-hill-actions');
+   const guide=node('a',null,'Resort guide');guide.href='/michigan-ski-hills/'+r.slug+'/';
+   add(actions,
+    external('Read operator report ↗',r.official?.url||r.snow),
+    guide,
+    trackedLink('Snow reports near '+r.location,'/michigan-snow-totals/?town='+encodeURIComponent(snowTown(r)),'michigan-snow-totals','ski-my-hills'),
+    trackedLink('Winter weekend backup','/michigan-winter-weekends/#weekend-desk','michigan-winter-weekends','ski-my-hills')
+   );
+   add(box,head,node('p','small',liftInfo),node('p','small',planInfo),actions);
+   host.append(box);
+  }
+ }else if(state.loadFailed&&saved.length){
+  host.append(node('p','my-hill-fallback','Live conditions unavailable. Open your saved hill\u2019s official report directly:'));
+  const actions=node('div','my-hill-actions');
+  for(const item of saved){
+   const meta=RESORT_META[item.id]||{name:item.id,snow:'/michigan-ski-hills/'+item.id+'/'};
+   const guide=node('a',null,meta.name+' guide');guide.href='/michigan-ski-hills/'+item.id+'/';
+   add(actions,external(meta.name+' report ↗',meta.snow),guide);
+  }
+  host.append(actions);
+ }else if(saved.length){
+  host.append(node('p','small','Loading saved hill conditions…'));
+ }
+ if(focusSlug&&typeof focusSlug==='string'){
+  const nextPill=host.querySelector('[data-my-hill="'+focusSlug+'"]');
+  if(nextPill&&typeof nextPill.focus==='function')nextPill.focus({preventScroll:true});
+ }
+}
 function render(){
  if(!state.data)return;
  if(!snapshotFresh(state.data)){showUnavailable(true);return;}
@@ -316,6 +524,7 @@ function render(){
  if($('region'))state.region=$('region').value;
  const info=state.data,stamp=$('updated'),plans=operatorOpeningPlans();
  if(stamp)stamp.textContent='NWS and storm-report snapshot '+new Date(info.generatedAt).toLocaleString('en-US',{timeZone:'America/Detroit',dateStyle:'medium',timeStyle:'short'})+' ET · Published prices dated October 2026 · Drive times estimated.';
+ renderMyHills();
  warnings(info);
  renderOperatorPilot(info);
  operatingBoard(info);
@@ -325,7 +534,7 @@ function render(){
    if(!filtered.length)add(target,node('p','event',state.planOnly?'No resort in this area has an operator-announced opening date. Clear the filter to see other hills.':'No resorts here have verified operating lifts. Clear “Open now” to inspect other sources.'));
    if($('count'))$('count').textContent=filtered.length+' destinations · '+filtered.filter(x=>x.kind==='downhill').length+' downhill hills'+(state.planOnly?' with published opening plans':state.openOnly?' with confirmed lifts':'')+'. The index ranks planning conditions, not lift operations.';
  }
- if(!slug)document.dispatchEvent(new CustomEvent('michigan-ski:filters',{detail:{region:state.region,openOnly:state.openOnly,planOnly:state.planOnly}}));
+ if(!slug)dispatch('michigan-ski:filters',{region:state.region,openOnly:state.openOnly,planOnly:state.planOnly});
  const one=$('hill-live');
  if(one){one.replaceChildren();const r=info.resorts.find(x=>x.slug===slug);
    if(r){add(one,card(r,0,true));const comments=node('p','note','* Index is a provisional conditions-and-value comparison, not a confirmed go/no-go. Base depth, operating lifts and resort-specific 24/48h snowfall remain unverified. NWS point forecasts use approximate resort coordinates.');
@@ -344,6 +553,8 @@ function render(){
  }
 }
 async function load(){
+ state.loadFailed=false;
+ renderMyHills();
  if($('updated'))$('updated').textContent='Checking NWS forecasts and reported snow…';
  const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),45000);
  try{
@@ -351,10 +562,23 @@ async function load(){
    if(!res.ok)throw Error('The live report is temporarily unavailable');
    const data=await res.json();if(!data.ok||!Array.isArray(data.resorts)||data.resorts.length!==18)throw Error('Incomplete report');
    if(!snapshotFresh(data)){showUnavailable(true);return;}
-   state.data=data;render();document.dispatchEvent(new CustomEvent('michigan-ski:data',{detail:data}));scheduleFreshness();
+   state.data=data;render();
+   if(typeof document.dispatchEvent==='function'&&typeof CustomEvent==='function')document.dispatchEvent(new CustomEvent('michigan-ski:data',{detail:data}));
+   if(!slug&&state.activeHill)dispatch('michigan-ski:focus-hill',{slug:state.activeHill});
+   scheduleFreshness();
  }catch(e){showUnavailable();
  }finally{clearTimeout(tm);}
 }
+document.addEventListener('michigan-ski:toggle-save',e=>{
+ const s=e.detail?.slug;if(s&&VALID_SLUGS.includes(s))toggleSave(s);
+});
+hillStore.subscribe(()=>{
+ const saved=hillStore.read();
+ if(!slug&&(!state.activeHill||(!saved.some(x=>x.id===state.activeHill)&&state.activeHill!==queryHill))){
+  state.activeHill=saved[0]?.id||queryHill||null;
+ }
+ emitSavedChange();renderMyHills();syncSaveButtons();
+});
 if($('origin'))$('origin').addEventListener('change',render);
 if($('region'))$('region').addEventListener('change',render);
 if($('ski-open-filter'))$('ski-open-filter').addEventListener('click',()=>{

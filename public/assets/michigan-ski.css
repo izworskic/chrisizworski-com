@@ -250,3 +250,27 @@ html:has([data-ski-map-noscript]) .ski-map-explorer{display:none}
  .ski-map-explorer .ski-map-toolbar{min-height:94px;align-content:start}
  .ski-operations-summary .ski-open-count{min-height:4.05em}
 }
+
+/* My Ski Hills: device-only saved hills and return deltas (G-019). */
+html:not(.ski-js) .js-only{display:none}
+.my-hills{margin-top:12px;padding-top:11px;border-top:1px solid #d6e2e9;max-width:100%}
+.my-hills[hidden]{display:none}
+.my-hills-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.my-hills-label{font-size:.8rem;font-weight:800;color:#274e63;text-transform:uppercase;letter-spacing:.05em;margin-right:2px}
+.my-hill-pill{display:inline-flex;align-items:center;min-height:40px;padding:6px 14px;border-radius:999px;border:1.5px solid #8eb1c2;background:#fff;color:#143c57;font:700 .86rem/1.2 system-ui,sans-serif;cursor:pointer;text-decoration:none;max-width:100%}
+.my-hill-pill[aria-pressed="true"]{background:#143c57;color:#fff;border-color:#143c57}
+.my-hill-pill:hover{border-color:#08788b}
+.my-hills-link{min-height:36px;padding:4px 6px;border:0;background:transparent;color:#0c597c;font:700 .83rem system-ui,sans-serif;text-decoration:underline;cursor:pointer}
+.my-hill-delta{margin:10px 0 0;padding:10px 13px;background:#eef6f8;border-left:3px solid #08788b;border-radius:0 7px 7px 0;font-size:.88rem;line-height:1.45;color:var(--ink)}
+.my-hill-card{margin-top:10px;padding:12px 14px;background:#f7fbfd;border:1px solid #c9dce5;border-radius:10px;min-width:0}
+.my-hill-card-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:4px}
+.my-hill-card-head strong a{color:#143c57;text-decoration:none;font-size:1.02rem}
+.my-hill-card-head strong a:hover{text-decoration:underline}
+.my-hill-card p{margin:4px 0}
+.my-hill-actions{display:flex;flex-wrap:wrap;gap:8px 14px;margin-top:8px}
+.my-hill-actions a{display:inline-flex;align-items:center;min-height:38px;font-size:.85rem;font-weight:700}
+.my-hill-fallback{margin:10px 0 4px;font-size:.86rem;font-weight:650;color:#784116}
+.ski-op-actions{display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap}
+.ski-save-btn{min-height:36px;padding:5px 11px;border-radius:999px;border:1px solid #8eb1c2;background:#fff;color:#143c57;font:700 .8rem/1.2 system-ui,sans-serif;cursor:pointer}
+.ski-save-btn[aria-pressed="true"]{background:#143c57;color:#fff;border-color:#143c57}
+.ski-carousel-save[aria-pressed="true"]{color:#175139;text-decoration:underline}

@@ -97,7 +97,7 @@ test('preserve original canonical pages and truthful release dates',()=>{
   assert.ok(winterMap.includes('<loc>https://chrisizworski.com'+url+'</loc><lastmod>'+stamp+'</lastmod>'),url);
  }
  const skiStamp=(ski.match(/"dateModified":"(\d{4}-\d{2}-\d{2})"/)||[])[1];
- assert.equal(skiStamp,'2026-12-03','pilot stamp on the materially changed ski hub');
+ assert.equal(skiStamp,'2026-12-04','pilot stamp on the materially changed ski hub');
  assert.ok(mainMap.includes('<loc>https://chrisizworski.com/michigan-ski-hills/</loc><lastmod>'+skiStamp+'</lastmod>'));
  assert.ok(skiGen.includes("dateModified:slug?today:'"+skiStamp+"'"),'generated ski hub matches source and sitemaps');
  assert.equal((ski.match(/data-ski-operator-pilot=/g)||[]).length,3,'static ski fallback contains the three operator links');
