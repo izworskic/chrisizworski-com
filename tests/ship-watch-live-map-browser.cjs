@@ -135,7 +135,7 @@ const server=http.createServer((req,res)=>{const p=new URL(req.url,'http://local
     assert.ok(await bare.getByRole('link',{name:'Open camera on YouTube ↗'}).isVisible());
    }else if(mackinac){
     assert.equal(await bare.getByRole('link',{name:'Find park ↗',exact:true}).count(),4);
-    assert.ok(await bare.getByRole('link',{name:'Official camera #3 ↗'}).isVisible());
+    assert.ok(await bare.getByRole('link',{name:'Official Bridge Authority cameras ↗'}).isVisible());
    }else{
     assert.ok(await bare.getByRole('link',{name:'Find the public park ↗'}).isVisible());
     assert.ok(await bare.getByRole('link',{name:'Check city access and hours ↗'}).isVisible());

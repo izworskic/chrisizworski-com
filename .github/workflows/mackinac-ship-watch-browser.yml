@@ -9,6 +9,7 @@ on:
       - 'public/mackinac-bridge-ship-watch/**'
       - 'public/assets/mackinac-straits.js'
       - 'tests/mackinac-bridge-ship-watch.test.js'
+      - 'tests/mackinac-camera-carousel-browser.cjs'
       - 'experience-foundry/examples/mackinac-ship-watch*'
       - '.github/workflows/mackinac-ship-watch-browser.yml'
 permissions:
@@ -36,12 +37,19 @@ jobs:
           echo "CHROME_PATH=$(command -v google-chrome || command -v chromium)" >> "$GITHUB_ENV"
       - name: Live map interaction and fail-closed browser evidence
         run: SHIP_WATCH_SITE=mackinac node tests/ship-watch-live-map-browser.cjs
+      - name: On-demand camera carousel and publisher fallback
+        run: node tests/mackinac-camera-carousel-browser.cjs
       - name: Foundry before-after proof
         run: |
           node experience-foundry/examples/mackinac-ship-watch.mjs
           node scripts/experience-foundry.mjs assess --run experience-foundry/drafts/mackinac-ship-watch/run.json
           node scripts/experience-foundry.mjs prove --run experience-foundry/drafts/mackinac-ship-watch/run.json --out build/experience-foundry/mackinac-ship-watch
           node scripts/experience-foundry.mjs assess --run experience-foundry/drafts/mackinac-ship-watch/run.json --proof build/experience-foundry/mackinac-ship-watch/proof.json
+      - name: Paired camera before-after proof
+        run: |
+          node experience-foundry/examples/mackinac-ship-watch-cameras.mjs
+          node scripts/experience-foundry.mjs prove --run experience-foundry/drafts/mackinac-ship-watch-cameras/run.json --out build/experience-foundry/mackinac-ship-watch-cameras
+          node scripts/experience-foundry.mjs assess --run experience-foundry/drafts/mackinac-ship-watch-cameras/run.json --proof build/experience-foundry/mackinac-ship-watch-cameras/proof.json
       - name: Real CARTO base map and labeled fixture screenshots
         run: |
           mkdir -p artifacts/ship-watch-live
@@ -54,5 +62,6 @@ jobs:
             artifacts/ship-watch-live/
             experience-foundry/drafts/mackinac-ship-watch/
             build/experience-foundry/mackinac-ship-watch/
+            build/experience-foundry/mackinac-ship-watch-cameras/
           if-no-files-found: warn
           retention-days: 7
