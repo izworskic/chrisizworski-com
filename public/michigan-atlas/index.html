@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en-US">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Michigan &amp; Great Lakes Living Atlas | Chris Izworski</title>
+<meta name="description" content="Interactive map of 14 Michigan and Great Lakes field stations and six regional corridors, each linked to live conditions tools and field guides.">
+<link rel="canonical" href="https://chrisizworski.com/michigan-atlas/">
+<meta property="og:title" content="Michigan &amp; Great Lakes Living Atlas">
+<meta property="og:description" content="Interactive map of 14 Michigan and Great Lakes field stations and six regional corridors, each linked to live conditions tools and field guides.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://chrisizworski.com/michigan-atlas/">
+<meta property="og:image" content="https://chrisizworski.com/assets/search/chris-izworski-profile.png">
+<meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
+<meta name="google-adsense-account" content="ca-pub-8222782620788075">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8222782620788075" crossorigin="anonymous"></script>
+<script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Person",
+      "@id": "https://chrisizworski.com/#person",
+      "name": "Chris Izworski",
+      "url": "https://chrisizworski.com/"
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://chrisizworski.com/#website",
+      "name": "Chris Izworski",
+      "url": "https://chrisizworski.com/"
+    },
+    {
+      "@type": "WebPage",
+      "@id": "https://chrisizworski.com/michigan-atlas/",
+      "url": "https://chrisizworski.com/michigan-atlas/",
+      "name": "Michigan & Great Lakes Living Atlas",
+      "description": "Interactive map of 14 Michigan and Great Lakes field stations and six regional corridors, each linked to live conditions tools and field guides.",
+      "isPartOf": {"@id": "https://chrisizworski.com/#website"},
+      "author": {"@id": "https://chrisizworski.com/#person"},
+      "publisher": {"@id": "https://chrisizworski.com/#person"},
+      "dateModified": "2026-12-05",
+      "inLanguage": "en-US"
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {"@type": "ListItem", "position": 1, "name": "Chris Izworski", "item": "https://chrisizworski.com/"},
+        {"@type": "ListItem", "position": 2, "name": "Michigan & Great Lakes Living Atlas", "item": "https://chrisizworski.com/michigan-atlas/"}
+      ]
+    }
+  ]
+}</script>
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<link rel="stylesheet" href="/assets/vendor/leaflet-1.9.4.css">
+<link rel="stylesheet" href="/assets/home-almanac.css?v=20261029b">
+<link rel="stylesheet" href="/assets/visual-v1-tokens.css">
+<link rel="stylesheet" href="/assets/home-front.css?v=20261205">
+<script defer src="/_vercel/insights/script.js"></script>
+<script defer src="/assets/tool-engagement.js"></script>
+<script defer src="/assets/leaflet-1.9.4.js"></script>
+<script defer src="/assets/home-almanac.js?v=20261029b"></script>
+</head>
+<body class="hm-page" data-analytics-page="michigan-atlas">
+<a href="#main-content" class="hm-skip">Skip to main content</a>
+<header class="hm-masthead">
+  <div class="hm-shell hm-masthead__inner">
+    <div class="hm-brand-group">
+      <img class="hm-brand-avatar" src="/assets/search/chris-izworski-profile.png" alt="Chris Izworski" width="42" height="42" decoding="async">
+      <div class="hm-brand-copy">
+        <p class="hm-brand-title"><a href="/">Chris Izworski</a></p>
+        <p class="hm-brand-sub">Great Lakes and outdoor tools &middot; Public safety technology &middot; Bay City, Michigan</p>
+      </div>
+    </div>
+    <nav class="hm-primary-nav" aria-label="Primary publication navigation">
+      <a href="/">Home</a>
+      <a href="/tools/">Michigan &amp; Great Lakes</a>
+      <a href="/national-tools/" data-track-tool="national-tools" data-placement="home-nav">U.S. Tools</a>
+      <a href="/michigan-gardening/">Gardening Tools</a>
+      <a href="/guides/">Guides</a>
+      <a href="/start-here/">Start Here</a>
+      <a href="/chris-izworski/" class="hm-nav-cta">About Chris</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main-content">
+  <section class="hf-section">
+    <div class="hm-shell">
+      <div class="hf-head">
+        <h1>Michigan &amp; Great Lakes Living Atlas</h1>
+        <p class="hf-head__note">By <a href="/chris-izworski/">Chris Izworski</a> &middot; Bay City, Michigan</p>
+      </div>
+      <p class="hf-intro__lede">Fourteen field stations across Lake Superior, Lake Michigan, Lake Huron, the Straits and Saginaw Bay, grouped into six regional corridors. Each stop links to the live tools and field guides that cover it. Without JavaScript, the corridor links below still work.</p>
+        <!-- RIGHT STAGE: INTERACTIVE GREAT LAKES "LIVING ATLAS" SVG MAP -->
+        <div class="hm-atlas-panel">
+          <div class="hm-atlas-panel__head">
+            <div>
+              <p class="hm-eyebrow">Interactive Corridor Explorer</p>
+              <p class="hf-atlas-sub">Pick a pin or a corridor to see its live tools and field guides.</p>
+            </div>
+            <button type="button" id="atlas-reset-btn" class="hm-atlas-reset">Show All Regions</button>
+          </div>
+
+          <div class="hm-atlas-stage">
+            <div id="living-atlas-map" class="hm-atlas-map-canvas" role="region" aria-label="Interactive map of Michigan and the Great Lakes">
+              <p class="hm-atlas-map-fallback">Loading interactive Michigan &amp; Great Lakes map (14 field stations across Superior, Michigan, Huron, the Straits &amp; Saginaw Bay)…</p>
+            </div>
+            <div class="hm-atlas-map-meta">
+              <span id="atlas-map-status">Interactive CARTO &amp; OpenStreetMap &middot; 14 Michigan &amp; Great Lakes stations</span>
+              <span>Click any map pin or corridor pill below</span>
+            </div>
+
+            <div class="hm-atlas-readout" aria-live="polite">
+              <p id="atlas-readout-kicker" class="hm-atlas-readout__kicker">Interactive Great Lakes &amp; Michigan Living Atlas</p>
+              <h3 id="atlas-readout-title" class="hm-atlas-readout__title">Click any map pin or corridor pill below</h3>
+              <p id="atlas-readout-desc" class="hm-atlas-readout__desc">Explore 14 Michigan &amp; Great Lakes field stations on the interactive map—or select a corridor below to fly to that region and spotlight its live tools and field guides.</p>
+              <div id="atlas-readout-links" class="hm-atlas-readout__links">
+                <a href="/tools/">All 45+ Free Tools &nearr;</a>
+                <a href="/michigan-destinations/">Michigan Adventure Finder &nearr;</a>
+                <a href="/national-tools/">U.S. National Tools &nearr;</a>
+                <a href="https://gazette.chrisizworski.com" target="_blank" rel="noopener">Great Lakes Gazette &nearr;</a>
+              </div>
+            </div>
+          </div>
+
+          <div class="hm-atlas-pills" role="group" aria-label="Quick regional corridor selector">
+            <button type="button" class="hm-atlas-pill" data-atlas-pill="keweenaw-western-up" data-atlas-region="keweenaw-western-up" aria-pressed="false">1. Keweenaw &amp; West U.P.</button>
+            <button type="button" class="hm-atlas-pill" data-atlas-pill="pictured-rocks-central-up" data-atlas-region="pictured-rocks-central-up" aria-pressed="false">2. Pictured Rocks &amp; Central U.P.</button>
+            <button type="button" class="hm-atlas-pill" data-atlas-pill="straits-mackinac-soo" data-atlas-region="straits-mackinac-soo" aria-pressed="false">3. Mackinac &amp; Soo Locks</button>
+            <button type="button" class="hm-atlas-pill" data-atlas-pill="traverse-leelanau-nw" data-atlas-region="traverse-leelanau-nw" aria-pressed="false">4. Traverse, Sleeping Bear &amp; Wine</button>
+            <button type="button" class="hm-atlas-pill" data-atlas-pill="high-country-ausable" data-atlas-region="high-country-ausable" aria-pressed="false">5. Au Sable, Trout &amp; Pines</button>
+            <button type="button" class="hm-atlas-pill" data-atlas-pill="saginaw-detroit-shore" data-atlas-region="saginaw-detroit-shore" aria-pressed="false">6. Saginaw Bay &amp; Borders</button>
+          </div>
+        </div>
+      <p id="atlas-live-status" class="hf-head__note" aria-live="polite"></p>
+      <nav class="hf-intro__links" aria-label="Corridor tools without the map">
+        <a href="/northern-lights-michigan/">Northern lights</a> &middot; <a href="/frozen-michigan/">Frozen Michigan</a> &middot; <a href="/mackinac-bridge-live/">Mackinac Bridge</a> &middot; <a href="/soo-locks/">Soo Locks</a> &middot; <a href="/michigan-wine-cider-spirits/">Wine, cider and spirits</a> &middot; <a href="/au-sable-river/">Au Sable River</a> &middot; <a href="/michigan-border-wait-times/">Border wait times</a> &middot; <a href="/tools/">All tools</a>
+      </nav>
+    </div>
+  </section>
+</main>
+
+<footer class="hm-footer">
+  <div class="hm-shell hm-footer__inner">
+    <span>&copy; 2026 Chris Izworski &middot; Bay City, Michigan</span>
+    <span><a href="/">Home</a> &middot; <a href="/tools/">All Tools</a> &middot; <a href="/chris-izworski/">About Chris Izworski</a></span>
+  </div>
+</footer>
+</body>
+</html>

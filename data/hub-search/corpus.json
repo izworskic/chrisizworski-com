@@ -1109,7 +1109,7 @@
    "place": "",
    "kind": "Live data",
    "description": "Interactive live AIS vessel map at the Soo Locks in Sault Ste. Marie, Michigan. Real-time navigation season status, lock dimensions and history, the Poe replacement lock under construction, vessel category identification, and the visitor guide for watching transits at the busiest commercial lock complex in the world.",
-   "months": "3,4,5,6,7,8,9,10,11,12",
+   "months": "1,3,4,5,6,7,8,9,10,11,12",
    "href": "/soo-locks/"
   },
   {

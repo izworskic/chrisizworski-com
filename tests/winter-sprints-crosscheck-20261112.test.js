@@ -51,6 +51,10 @@ test('edited sprint pages retain their indexable canonicals, truthful review dat
 });
 
 test('homepage November 11 edits have truthful matching JSON-LD and sitemap dates',()=>{
- assert.ok(homepage.includes('"dateModified": "2026-11-11"'));
- for(const map of [sitemap,reputationSitemap])assert.ok(map.includes('<loc>https://chrisizworski.com/</loc>\n    <lastmod>2026-11-11</lastmod>'));
+ // Asserts the property (page date and both sitemaps agree) rather than the literal 2026-11-11,
+ // which broke on the next legitimate homepage edit (December 5 redesign).
+ const stamp=homepage.match(/"dateModified": "(\d{4}-\d{2}-\d{2})"/);
+ assert.ok(stamp,'homepage dateModified present');
+ assert.ok(stamp[1]>='2026-11-11','homepage date never moves backwards');
+ for(const map of [sitemap,reputationSitemap])assert.ok(map.includes('<loc>https://chrisizworski.com/</loc>\n    <lastmod>'+stamp[1]+'</lastmod>'));
 });

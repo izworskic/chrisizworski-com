@@ -571,7 +571,7 @@ const committedDriftHashEntries = [
   ["/great-lakes-beaches/whitefish-point/", "74db52b313c7f5ed7d0e48da942e2a00bcf26806cad3fcfe5e174fd1f68e9dd4"],
   ["/great-lakes-beaches/wilderness-state-park/", "5caea63bf19bea813d01fa935317acd020edfcd0c8e41357af67c1dc35c9802e"],
   // Nov. 12 owner-approved homepage dateModified/lastmod correction updates the exact reputation sitemap SHA-256; retain strict parity protection, not an exemption.
-  ["/sitemap-reputation.xml", "2a4595494b15680fa4fde24102a89c96803f24e7cb078888a9675c34848ede2a"],
+  ["/sitemap-reputation.xml", "e071c8b4c308931a56d96ae50f967fc2c02e89d8b05a3bec712e757809b747ee"],
   ["/zone-6a-planting-calendar/", "3b34180a82558e2df887dc238ad31dc8d1995e465b3e5d81972ddec260414565"],
   ["/great-lakes-beaches/ludington-state-park/", "0bf715840798576ecf6dec3cc4cbeb5a0d895dc619f57b6160f809d31606ec5e"],
   ["/great-lakes-beaches/holland-state-park/", "7b992f5c0a18855ff2d98adacaed67aef89d031f11101ac010f44ddd9cf57f92"],
