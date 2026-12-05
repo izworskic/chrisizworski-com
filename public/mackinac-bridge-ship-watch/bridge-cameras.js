@@ -13,7 +13,7 @@
   const cameras = [...sources.querySelectorAll('a[data-camera-image]')];
   if (!cameras.length || !select || !frame || !status || !position || !official || !load) return;
   let index = 0, started = false, generation = 0;
-  let timeout;
+  let timeout, observer;
   cameras.forEach((camera, n) => {
     const option = new Option(camera.textContent.trim(), String(n));
     select.add(option);
@@ -27,6 +27,7 @@
   }
   function show() {
     started = true;
+    observer?.disconnect();
     const id = ++generation;
     clearTimeout(timeout);
     const camera = cameras[index];
@@ -74,4 +75,12 @@
   update();
   sources.hidden = true;
   carousel.hidden = false;
+  // No camera traffic while people use the ship map. Load once on reaching
+  // the carousel; older browsers can still use the manual Load button.
+  if (typeof IntersectionObserver === 'function') {
+    observer = new IntersectionObserver(entries => {
+      if (!started && entries.some(entry => entry.isIntersecting && entry.intersectionRatio >= 0.1)) show();
+    }, {threshold: 0.1});
+    observer.observe(carousel);
+  }
 })();

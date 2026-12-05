@@ -41,18 +41,17 @@ const server=http.createServer((req,res)=>{
    const pick=c.getByRole('combobox',{name:'Camera view'});
    await pick.waitFor();
    assert.equal(await pick.locator('option').count(),5);
-   assert.deepEqual(seen,[],'no frames fetched before visitor requests one');
+   assert.deepEqual(seen,[],'no frames fetched while the camera area is below the map');
    assert.match(await pick.locator('option:checked').innerText(),/Bridge View Park/);
    const next=c.getByRole('button',{name:'Next bridge camera'});
    const prev=c.getByRole('button',{name:'Previous bridge camera'});
-   await prev.focus();await p.keyboard.press('Enter');
-   assert.equal(await pick.inputValue(),'4','keyboard wraps from first to last');
-   assert.deepEqual(seen,[]);
-   await next.click();
-   await c.getByRole('button',{name:'Load this camera'}).click();
+   await c.scrollIntoViewIfNeeded();
    await c.getByText('Official still image.',{exact:false}).waitFor();
-   assert.deepEqual(seen,[3]);
+   assert.deepEqual(seen,[3],'Bridge View Park loads on scroll with no click');
    assert.ok(await c.locator('img').evaluate(e=>e.complete&&e.naturalWidth>0));
+   await p.evaluate(()=>scrollTo(0,0));
+   await c.scrollIntoViewIfNeeded();
+   assert.deepEqual(seen,[3],'reentering the camera area does not trigger another load');
    if(real){
     for(const [i,n] of [[1,4],[2,2],[3,1],[4,5]]){
       await pick.selectOption(String(i));await c.getByText('Official still image.',{exact:false}).waitFor();
@@ -68,11 +67,35 @@ const server=http.createServer((req,res)=>{
     // The test route may retain a previous failure in the minute cache. Move to a new camera.
     await next.click();await c.getByText('Official still image.',{exact:false}).waitFor();
     assert.equal(seen.at(-1),2);
+    await pick.selectOption('0');await c.getByText('Official still image.',{exact:false}).waitFor();
+    await prev.focus();await p.keyboard.press('Enter');
+    await c.getByText('Official still image.',{exact:false}).waitFor();
+    assert.equal(await pick.inputValue(),'4','keyboard wraps from first to last');
+    assert.ok(await prev.evaluate(el=>document.activeElement===el));
    }
    assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
    assert.deepEqual(errors,[]);
    await context.close();
    console.log(width+' carousel, one selected feed, keyboard and '+(real?'real image delivery':'outage')+' verified');
+  }
+  if(!real){
+   const legacy=await b.newContext({viewport:{width:390,height:850}});
+   await legacy.addInitScript(()=>{ delete window.IntersectionObserver; });
+   let frames=0;
+   await legacy.route('**/*',r=>{
+    const u=new URL(r.request().url());
+    if(u.origin===base)return r.continue();
+    if(u.hostname==='www.mackinacbridge.org'&&u.pathname.includes('/camimages/')){frames++;return r.fulfill({contentType:'image/png',body:pix});}
+    return r.abort();
+   });
+   const fallback=await legacy.newPage();await fallback.goto(base+'/mackinac-bridge-ship-watch/#bridge-cameras');
+   const card=fallback.getByRole('region',{name:'Bridge Authority camera views'});
+   await card.scrollIntoViewIfNeeded();
+   assert.equal(frames,0);
+   await card.getByRole('button',{name:'Load this camera'}).click();
+   await card.getByText('Official still image.',{exact:false}).waitFor();
+   assert.equal(frames,1);
+   await legacy.close();
   }
   const ctx=await b.newContext({javaScriptEnabled:false});
   await ctx.route('**/*',r=>new URL(r.request().url()).origin===base?r.continue():r.abort());

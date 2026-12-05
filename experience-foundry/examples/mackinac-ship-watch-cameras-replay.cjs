@@ -38,7 +38,7 @@ const server=http.createServer((req,res)=>{
   let comparison=false, failed=false;
   if(await c.count()){
    const initial=requested.length;
-   await c.getByRole('button',{name:'Load this camera'}).click();
+   await c.scrollIntoViewIfNeeded();
    await c.getByText('Official still image.',{exact:false}).waitFor();
    const next=c.getByRole('button',{name:'Next bridge camera'});
    await next.focus();await p.keyboard.press('Enter');
@@ -48,7 +48,7 @@ const server=http.createServer((req,res)=>{
    await c.getByText('This view is unavailable here.',{exact:false}).waitFor();
    failed=await c.locator('img').count()===0&&/#cam2$/.test(await p.locator('#bridge-camera-official').getAttribute('href'));
   }
-  add('compare-angles-on-page',comparison,comparison?'On demand, Camera 3 then 4, with retained keyboard focus.':'Baseline has publisher link, not an embedded selector.');
+  add('compare-angles-on-page',comparison,comparison?'Camera 3 loaded on reaching the carousel; Camera 4 followed a keyboard switch without losing focus.':'Baseline has publisher link, not an embedded selector.');
   add('camera-outage-fallback',failed,failed?'A failed Camera 2 removed the old image and kept the exact publisher link.':'No on-page camera load and failure UI.');
   if(errors.length)throw Error(errors.join('; '));
   const staticPage=await b.newPage({javaScriptEnabled:false});
