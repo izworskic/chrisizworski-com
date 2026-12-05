@@ -314,7 +314,7 @@
   </url>
   <url>
     <loc>https://chrisizworski.com/guides/</loc>
-    <lastmod>2026-11-18</lastmod>
+    <lastmod>2026-12-05</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
@@ -329,6 +329,12 @@
     <lastmod>2026-11-13</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://chrisizworski.com/heirloom-peppers-michigan/</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
   </url>
   <url>
     <loc>https://chrisizworski.com/heirloom-tomatoes-michigan/</loc>
