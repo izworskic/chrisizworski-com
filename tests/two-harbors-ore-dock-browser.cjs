@@ -50,10 +50,38 @@ for(const partial of [false,true]){
   assert.equal(retained,true,'failed tile remains buffered but no longer visible');
   console.log('PASS: buffered offscreen tile failure does not prevent viewport recovery');
  }
- if(!partial){await tp.locator('.leaflet-control-zoom-in').click();await tp.waitForFunction(()=>document.querySelector('#map-status').textContent.startsWith('CARTO base map'));assert.ok(await tp.locator('#harbor-map .leaflet-tile-loaded').count()>0);}
+ if(!partial){
+  await tp.locator('.leaflet-control-zoom-in').click();await tp.waitForFunction(()=>document.querySelector('#map-status').textContent.startsWith('CARTO base map'));assert.ok(await tp.locator('#harbor-map .leaflet-tile-loaded').count()>0);
+  const minus=tp.locator('.leaflet-control-zoom-out');
+  for(let i=0;i<20;i++){if(await minus.getAttribute('aria-disabled')==='true')break;await minus.click();await tp.waitForFunction(()=>document.querySelector('#map-status').textContent.startsWith('CARTO base map'));}
+  assert.equal(await minus.getAttribute('aria-disabled'),'true','minimum world zoom reached');
+  assert.equal(await tp.locator('#map-status').evaluate(el=>el.textContent.startsWith('CARTO base map')),true);
+  console.log('PASS: world zoom does not require invalid polar tile rows');
+ }
  await tc.close();
 }
 // Real-provider smoke uses the existing public config endpoint only. Never print key, URL or raw config.
 const live=await b.newContext({viewport:{width:390,height:844},reducedMotion:'reduce'});const lp=await live.newPage();let realState='NOT_VERIFIED',stage='public config';try{const conf=await live.request.get('https://chrisizworski.com/api/carto-basemap-config',{timeout:12000});if(!conf.ok())throw Error('public CARTO configuration unavailable');const config=await conf.json();if(config.provider!=='CARTO'||typeof config.key!=='string'||!config.key.trim())throw Error('CARTO config invalid');stage='tile render';await live.route('**/*',async r=>{const u=new URL(r.request().url());if(u.pathname==='/api/carto-basemap-config'&&u.origin===base)return r.fulfill({json:config});if(u.pathname==='/api/freighter-ais'&&u.origin===base)return r.fulfill({status:503,json:{}});if(u.origin===base||u.hostname==='a.basemaps.cartocdn.com')return r.continue();return r.abort();});await lp.goto(base+route);await lp.waitForFunction(()=>document.querySelector('#map-status').textContent.startsWith('CARTO base map'),{},{timeout:18000});await lp.locator('.leaflet-control-zoom-in').click();await lp.waitForFunction(()=>document.querySelector('#map-status').textContent.startsWith('CARTO base map'),{},{timeout:18000});const tiles=await lp.locator('#harbor-map .leaflet-tile-loaded').evaluateAll(ts=>ts.length>0&&ts.every(t=>t.complete&&t.naturalWidth>0));if(!tiles)throw Error('tile images not fully decoded');realState='LIVE_CARTO_TILES_RENDERED';await lp.screenshot({path:path.join(out,'real-carto-390.png'),fullPage:true});}catch{realState='NOT_VERIFIED at '+stage;}finally{console.log('Two Harbors real CARTO browser:',realState);await live.close();}
-console.log('PASS: five-width fixture browser, selection reversal, map failure, camera switch/close, feed failure/empty/revocation and no JS. No real tile or camera playback certified.');
+// Bounded independent video playback observation; a reachable embed is not playback.
+const cc=await b.newContext({viewport:{width:390,height:844},reducedMotion:'reduce'});const cp=await cc.newPage();
+try{
+ await cc.route('**/*',async r=>{const u=new URL(r.request().url());if(u.origin===base&&['/api/carto-basemap-config','/api/freighter-ais'].includes(u.pathname))return r.fulfill({status:503,json:{}});return r.continue();});
+ await cp.goto(base+route);
+ for(const key of ['launch','depot']){
+  let result='NOT_VERIFIED';
+  try{
+   await cp.locator('[data-camera="'+key+'"]').click();
+   const f=cp.frameLocator('#camera-player iframe'),player=f.locator('video').first();
+   await f.locator('.ytp-large-play-button').click({timeout:10000});
+   await player.waitFor({state:'attached',timeout:10000});
+   const initial=await player.evaluate(v=>v.currentTime);
+   await player.evaluate(v=>{v.muted=true;});
+   await player.evaluate(v=>new Promise((resolve,reject)=>{const start=v.currentTime,deadline=Date.now()+10000;function check(){if(!v.paused&&v.readyState>=2&&v.currentTime>start+0.5)return resolve(true);if(Date.now()>deadline)return reject(Error('no advancing video'));setTimeout(check,200);}check();}));
+   const final=await player.evaluate(v=>({time:v.currentTime,width:v.videoWidth}));if(final.width>0&&final.time>initial+0.5){result='LIVE_VIDEO_ADVANCING';await cp.screenshot({path:path.join(out,'real-camera-'+key+'.png'),fullPage:true});}
+  }catch{}
+  console.log('Two Harbors provider camera '+key+': '+result);
+  await cp.locator('#close-camera').click();
+ }
+}finally{await cc.close();}
+console.log('PASS: five-width fixture browser, selection reversal, map failure, camera switch/close, feed failure/empty/revocation and no JS. Actual provider results are separately reported.');
 }finally{await b.close();server.close();}})().catch(e=>{console.error(e);server.close();process.exitCode=1;});

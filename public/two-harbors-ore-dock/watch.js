@@ -36,7 +36,12 @@ function startMap(){
   const range=[zoom,minX,maxX,minY,maxY].join(':');
   if(range!==lastRange){clearTimeout(timer);timer=null;timedOut=false;lastRange=range;}
   const records=new Map(Object.values(layer._tiles||{}).map(t=>[[t.coords.x,t.coords.y,t.coords.z].join(':'),t.el])),tiles=[];
-  for(let x=minX;x<=maxX;x++)for(let y=minY;y<=maxY;y++)tiles.push(records.get([x,y,zoom].join(':')));
+  for(let x=minX;x<=maxX;x++)for(let y=minY;y<=maxY;y++){
+   const coords=L.point(x,y);coords.z=zoom;
+   // Use the pinned Leaflet layer's own validity rules, including its
+   // non-wrapping latitude limits and wrapping longitude at world zoom.
+   if(layer._isValidTile(coords))tiles.push(records.get([x,y,zoom].join(':')));
+  }
   if(tiles.length&&tiles.every(t=>t&&t.classList.contains('leaflet-tile-loaded')&&t.complete&&t.naturalWidth>0)){
    clearTimeout(timer);timer=null;timedOut=false;note('CARTO base map');return;
   }
