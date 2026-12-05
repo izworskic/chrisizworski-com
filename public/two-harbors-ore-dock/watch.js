@@ -27,8 +27,25 @@ function startMap(){
  fetch('/api/carto-basemap-config',{signal:AbortSignal.timeout(5000)}).then(r=>{if(!r.ok)throw Error('config');return r.json();}).then(c=>{
  if(c.provider!=='CARTO'||typeof c.key!=='string'||!c.key.trim())throw Error('config');
  layer=L.tileLayer('https://a.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png?key='+encodeURIComponent(c.key.trim()),{maxZoom:19,keepBuffer:1,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>'});
- let timeout;layer.on('loading',()=>{clearTimeout(timeout);note('Loading CARTO base map');timeout=setTimeout(fail,6500);});layer.on('tileerror',()=>{clearTimeout(timeout);fail();});layer.on('load',()=>{clearTimeout(timeout);// Leaflet 1.9.4 keeps current viewport membership in its tile records, not a DOM class.
- const tiles=Object.values(layer._tiles||{}).filter(t=>t.current);if(tiles.length&&tiles.every(({el})=>el.classList.contains('leaflet-tile-loaded')&&el.complete&&el.naturalWidth>0))note('CARTO base map');else fail();});layer.addTo(map);}).catch(fail);
+ // Leaflet 1.9.4 retains buffered tiles marked current. Compute required tiles from
+ // the actual viewport at the active tile zoom; buffered errors must not poison it.
+ let timer=null,raf=null,lastRange='',timedOut=false;
+ function assessTiles(){
+  const zoom=map.getZoom(),bounds=map.getPixelBounds(),size=layer.getTileSize();
+  const minX=Math.floor(bounds.min.x/size.x),maxX=Math.ceil(bounds.max.x/size.x)-1,minY=Math.floor(bounds.min.y/size.y),maxY=Math.ceil(bounds.max.y/size.y)-1;
+  const range=[zoom,minX,maxX,minY,maxY].join(':');
+  if(range!==lastRange){clearTimeout(timer);timer=null;timedOut=false;lastRange=range;}
+  const records=new Map(Object.values(layer._tiles||{}).map(t=>[[t.coords.x,t.coords.y,t.coords.z].join(':'),t.el])),tiles=[];
+  for(let x=minX;x<=maxX;x++)for(let y=minY;y<=maxY;y++)tiles.push(records.get([x,y,zoom].join(':')));
+  if(tiles.length&&tiles.every(t=>t&&t.classList.contains('leaflet-tile-loaded')&&t.complete&&t.naturalWidth>0)){
+   clearTimeout(timer);timer=null;timedOut=false;note('CARTO base map');return;
+  }
+  if(timedOut||tiles.some(t=>t&&t.complete&&t.naturalWidth===0)){clearTimeout(timer);timer=null;fail();return;}
+  note('Loading CARTO base map');
+  if(timer===null)timer=setTimeout(()=>{timer=null;timedOut=true;scheduleTiles();},6500);
+ }
+ function scheduleTiles(){if(raf!==null)return;raf=requestAnimationFrame(()=>{raf=null;assessTiles();});}
+ layer.on('loading tileloadstart tileload tileerror load',scheduleTiles);map.on('moveend zoomend resize',scheduleTiles);layer.addTo(map);scheduleTiles();}).catch(fail);
  }catch{note('Interactive map unavailable; use the landmark descriptions');}
 }
 const panel=by('camera-player'),close=by('close-camera'),cameraNote=by('camera-note'),cameraButtons=[...document.querySelectorAll('[data-camera]')];
@@ -51,7 +68,7 @@ const label=v=>v.name||'Vessel '+v.mmsi;
 function describe(v){return (v.local?'Near Agate Bay':v.distanceNm.toFixed(1)+' nautical miles from entrance')+' · '+(Number.isFinite(v.speedKnots)?v.speedKnots.toFixed(1)+' kn':'Speed not reported')+' · '+(Number.isFinite(v.lengthMeters)?Math.round(v.lengthMeters*3.28084)+' ft':'Length unknown')+' · Reported '+stamp.format(new Date(v.seen));}
 function selectShip(id,pan){selectedShip=id;drawVessels(false);const v=ships.find(x=>String(x.mmsi)===id);if(v&&map&&pan)map.panTo([v.lat,v.lon],{animate:false});}
 function drawVessels(rebuild=true){
- const active=document.activeElement,focused=active?.dataset?.ship;
+ const active=document.activeElement,focusedMarker=active?.dataset?.shipMarker,focused=active?.dataset?.ship||focusedMarker;
  if(rebuild){const now=Date.now(),age=now-Date.parse(payload?.checkedAt);ships=E&&payload&&Number.isFinite(age)&&age>=-60000&&age<=30*60000?E.classify(payload.vessels,now):[];}
  if(!ships.some(v=>String(v.mmsi)===selectedShip))selectedShip=null;
  const local=ships.filter(v=>v.local),approach=ships.filter(v=>v.approach),visible=[...local,...approach.filter(v=>!v.local)];
@@ -62,8 +79,8 @@ function drawVessels(rebuild=true){
  vesselList.replaceChildren();for(const v of visible){const b=node('button',label(v));b.type='button';b.dataset.ship=String(v.mmsi);b.setAttribute('aria-pressed',String(selectedShip===String(v.mmsi)));b.addEventListener('click',()=>selectShip(String(v.mmsi),true));const li=node('li');li.append(b,node('small',describe(v)));vesselList.append(li);}
  if(!visible.length)vesselList.append(node('li','No qualifying current report; the harbor may still have traffic.'));
  vesselDetail.replaceChildren();const v=ships.find(x=>String(x.mmsi)===selectedShip);if(v)vesselDetail.append(node('h3',label(v)),node('p',describe(v)),node('p','Crew-entered destination: '+(v.destination||'Not reported')+'. A position cannot confirm loading.'));
- if(map&&icons){if(!shipLayer)shipLayer=L.layerGroup().addTo(map);shipLayer.clearLayers();for(const x of visible){const g=icons.icon(x,{zoom:map.getZoom(),selected:String(x.mmsi)===selectedShip});const marker=L.marker([x.lat,x.lon],{icon:L.divIcon({className:'live-vessel-marker ship-map-marker soo-ais-symbol type-'+g.kind+' size-'+g.band+(String(x.mmsi)===selectedShip?' is-selected':''),html:'<span class="ship-glyph" aria-hidden="true">'+g.html+'</span>',iconSize:g.size,iconAnchor:g.size.map(n=>n/2)}),title:label(x)}).addTo(shipLayer);marker.bindTooltip(node('span',label(x)));marker.on('click',()=>selectShip(String(x.mmsi),false));}}
- if(focused&&active&&!active.isConnected){const replacement=[...vesselList.querySelectorAll('button')].find(b=>b.dataset.ship===focused);(replacement||refresh).focus({preventScroll:true});}
+ if(map&&icons){if(!shipLayer)shipLayer=L.layerGroup().addTo(map);shipLayer.clearLayers();for(const x of visible){const g=icons.icon(x,{zoom:map.getZoom(),selected:String(x.mmsi)===selectedShip});const marker=L.marker([x.lat,x.lon],{icon:L.divIcon({className:'live-vessel-marker ship-map-marker soo-ais-symbol type-'+g.kind+' size-'+g.band+(String(x.mmsi)===selectedShip?' is-selected':''),html:'<span class="ship-glyph" aria-hidden="true">'+g.html+'</span>',iconSize:g.size,iconAnchor:g.size.map(n=>n/2)}),title:label(x)}).addTo(shipLayer);marker.getElement().dataset.shipMarker=String(x.mmsi);marker.bindTooltip(node('span',label(x)));marker.on('click',()=>selectShip(String(x.mmsi),false));}}
+ if(focused&&active&&!active.isConnected){const replacement=focusedMarker&&[...host.querySelectorAll('[data-ship-marker]')].find(b=>b.dataset.shipMarker===focusedMarker),listButton=[...vesselList.querySelectorAll('button')].find(b=>b.dataset.ship===focused);(replacement||listButton||refresh).focus({preventScroll:true});}
 }
 async function loadShips(){if(busy||!E)return;busy=true;refresh.disabled=true;try{const r=await fetch('/api/freighter-ais?shipWatch=1',{signal:AbortSignal.timeout(12000),cache:'no-store'});const p=await r.json();if(r.status===403){blocked=true;failed=false;payload=null;return;}if(!r.ok||!p.ok||p.displayPolicy!=='authorized-ship-watch-v1'||!Array.isArray(p.vessels)||!Array.isArray(p.attribution)||!Number.isFinite(Date.parse(p.checkedAt)))throw Error('Invalid feed');payload=p;failed=false;blocked=false;}catch{failed=true;}finally{busy=false;refresh.disabled=false;drawVessels();}}
 refresh.addEventListener('click',loadShips);refresh.disabled=!E;loadShips();setInterval(()=>{if(!document.hidden&&!blocked)loadShips();},60000);setInterval(()=>{if(!document.hidden&&payload)drawVessels();},15000);document.addEventListener('visibilitychange',()=>{if(!document.hidden){drawVessels();if(!blocked)loadShips();}});

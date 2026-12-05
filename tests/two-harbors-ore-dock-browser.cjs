@@ -11,6 +11,13 @@ for(const width of [360,390,768,1280,1440]){
  const local=v('123456789','FIXTURE DOCK',47.01547,-91.67412,{speedKnots:.2}),approach=v('234567890','FIXTURE APPROACH',46.85,-91.672168),stale=v('345678901','FIXTURE EXPIRED',47.01613,-91.67534,{seen:new Date(Date.now()-31*60000).toISOString()});
  await context.route('**/*',async r=>{const u=new URL(r.request().url());if(u.pathname==='/api/freighter-ais')return r.fulfill(state==='blocked'?{status:403,json:{code:'AIS_DISPLAY_NOT_AUTHORIZED'}}:state==='fail'?{status:502,json:{}}:{json:{ok:true,displayPolicy:'authorized-ship-watch-v1',checkedAt:new Date().toISOString(),vessels:state==='empty'?[]:[local,approach,stale],attribution:[{source:'fixture',credit:'TEST FIXTURE ONLY'}]}});if(u.pathname==='/api/carto-basemap-config')return r.fulfill({status:503,json:{}});if(u.origin===base)return r.continue();return r.abort();});
  const p=await context.newPage(),errors=[];p.on('pageerror',e=>errors.push(e.message));await p.goto(base+route);await p.locator('#ais-vessels').getByRole('button',{name:'FIXTURE DOCK'}).waitFor();assert.equal(await p.locator('.live-vessel-marker').count(),2);
+ if(width===390){
+  const marker=p.locator('[data-ship-marker="123456789"]');await marker.focus();
+  await p.evaluate(()=>{window.__twoHarborsFocusedFixture=document.activeElement;});
+  await p.waitForFunction(()=>document.activeElement!==window.__twoHarborsFocusedFixture&&document.activeElement?.dataset.shipMarker==='123456789',{},{timeout:22000});
+  assert.equal(await marker.evaluate(el=>el===document.activeElement),true);
+  console.log('PASS: keyboard vessel-marker focus survives periodic redraw');
+ }
  assert.match(await p.locator('#dock-evidence').innerText(),/berth and loading unconfirmed/);assert.equal(await p.locator('#ais-vessels').getByText('FIXTURE EXPIRED').count(),0);
  await p.locator('#ais-vessels').getByRole('button',{name:'FIXTURE APPROACH'}).click();assert.match(await p.locator('#ais-detail').innerText(),/FIXTURE APPROACH/);
  await p.locator('#ais-vessels').getByRole('button',{name:'FIXTURE DOCK'}).click();assert.match(await p.locator('#ais-detail').innerText(),/FIXTURE DOCK/);
@@ -34,6 +41,15 @@ for(const partial of [false,true]){
  await tp.goto(base+route);
  await tp.waitForFunction(()=>document.querySelectorAll('#harbor-map .leaflet-tile').length>0&&[...document.querySelectorAll('#harbor-map .leaflet-tile')].every(t=>t.complete));
  await tp.waitForFunction(partial=>document.querySelector('#map-status').textContent.startsWith(partial?'Base map unavailable':'CARTO base map'),partial);
+ if(partial){
+  const pan=await tp.evaluate(()=>{const map=document.querySelector('#harbor-map').getBoundingClientRect(),tile=document.querySelector('#harbor-map .leaflet-tile:not(.leaflet-tile-loaded)'),r=tile.getBoundingClientRect();const choices=[['ArrowRight',r.right-map.left],['ArrowLeft',map.right-r.left],['ArrowDown',r.bottom-map.top],['ArrowUp',map.bottom-r.top]].sort((a,b)=>a[1]-b[1]);return {key:choices[0][0],steps:Math.max(1,Math.ceil((choices[0][1]+4)/80)),src:tile.src};});
+  await tp.locator('#harbor-map').focus();
+  for(let i=0;i<pan.steps;i++){await tp.keyboard.press(pan.key);await tp.waitForTimeout(400);}
+  await tp.waitForFunction(()=>document.querySelector('#map-status').textContent.startsWith('CARTO base map'));
+  const retained=await tp.locator('#harbor-map .leaflet-tile').evaluateAll((ts,src)=>ts.some(t=>t.src===src&&!t.naturalWidth),pan.src);
+  assert.equal(retained,true,'failed tile remains buffered but no longer visible');
+  console.log('PASS: buffered offscreen tile failure does not prevent viewport recovery');
+ }
  if(!partial){await tp.locator('.leaflet-control-zoom-in').click();await tp.waitForFunction(()=>document.querySelector('#map-status').textContent.startsWith('CARTO base map'));assert.ok(await tp.locator('#harbor-map .leaflet-tile-loaded').count()>0);}
  await tc.close();
 }
