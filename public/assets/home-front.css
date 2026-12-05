@@ -6,17 +6,17 @@
  */
 
 .hf-intro { padding: var(--v-space-32) 0 var(--v-space-16); }
-.hf-intro__inner { display: grid; gap: var(--v-space-16); max-width: 860px; }
-.hf-intro__lede { margin: 0; font-size: var(--v-type-18); line-height: 1.55; color: var(--v-ink); }
+.hf-intro__inner { display: grid; gap: var(--v-space-16); }
+.hf-intro__lede { margin: 0; max-width: 860px; font-size: var(--v-type-18); line-height: 1.55; color: var(--v-ink); }
 .hf-intro__actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--v-space-12) var(--v-space-24); }
 .hf-intro__links { margin: 0; font-size: var(--v-type-14); color: var(--v-muted); }
-.hf-intro__links a { color: inherit; }
-.hf-button {
+.hm-page .hf-intro__links a { color: inherit; }
+.hm-page .hf-button {
   display: inline-flex; align-items: center; min-height: 44px; padding: 0 var(--v-space-24);
   border-radius: 999px; background: var(--v-accent-5); color: #fff; font-weight: 600;
   font-size: var(--v-type-16); text-decoration: none;
 }
-.hf-button:hover, .hf-button:focus-visible { background: var(--v-accent-4); }
+.hm-page .hf-button:hover, .hm-page .hf-button:focus-visible { background: var(--v-accent-4); color: #fff; }
 
 .hf-section { padding: var(--v-space-32) 0; }
 .hf-head {
@@ -89,7 +89,7 @@ a.hf-card:hover, a.hf-card:focus-visible, .hf-card:focus-within { box-shadow: va
 #home-season .winter-path { margin-top: var(--v-space-24); }
 
 /* Atlas card */
-.hf-atlas-card {
+.hm-page .hf-atlas-card {
   display: grid; gap: var(--v-space-8); padding: var(--v-space-24); border-radius: var(--v-radius-card);
   background: var(--v-accent-5); color: #fff; text-decoration: none; box-shadow: var(--v-shadow-card);
 }
@@ -122,3 +122,11 @@ a.hf-card:hover, a.hf-card:focus-visible, .hf-card:focus-within { box-shadow: va
 .hf-group-head h2 { margin: 0 0 var(--v-space-8); font-size: var(--v-type-28); color: var(--v-ink); }
 .hf-group-head p { margin: 0; color: var(--v-muted); font-size: var(--v-type-16); }
 .hf-head h3 { margin: 0; font-size: var(--v-type-22); line-height: 1.25; color: var(--v-ink); }
+
+/* Whole-card links end with a quiet action line so cards of different lengths still read as one row */
+a.hf-card:not(.hf-card--more)::after {
+  content: "Open \2192"; margin-top: auto; padding-top: var(--v-space-8);
+  font-size: var(--v-type-14); font-weight: 600; color: var(--v-accent-5);
+}
+.hf-card--photo img { max-height: 150px; }
+.hf-card--photo .hf-credit { margin-top: 0; }

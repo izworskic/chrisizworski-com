@@ -30,6 +30,9 @@
 
   function cToF(c) { return Math.round(c * 9 / 5 + 32); }
 
+  // isFinite(null) is true in JavaScript, so a missing reading would read as zero. Require a real number.
+  function num(x) { return typeof x === 'number' && isFinite(x); }
+
   // ---------- Live card rules. Each returns null (hide) or a card description. ----------
 
   var RULES = {
@@ -74,7 +77,7 @@
         };
       }
       var w = d.current_wind;
-      if (!w || w.stale || !isFinite(w.wind_mph)) return null;
+      if (!w || w.stale || !num(w.wind_mph)) return null;
       var band = (d.thresholds || []).filter(function (t) {
         return w.wind_mph >= t.min_mph && (t.max_mph == null || w.wind_mph < t.max_mph);
       })[0];
@@ -82,7 +85,7 @@
       return {
         score: calmWind ? 10 : 90,
         title: 'Mackinac Bridge wind',
-        value: Math.round(w.wind_mph) + ' mph' + (isFinite(w.gust_mph) ? ', gusts ' + Math.round(w.gust_mph) : ''),
+        value: Math.round(w.wind_mph) + ' mph' + (num(w.gust_mph) ? ', gusts ' + Math.round(w.gust_mph) : ''),
         detail: (band ? band.label : 'Wind reading') + ' at ' + w.station_name,
         tone: calmWind ? 'good' : 'caution',
         at: w.observed_at
@@ -91,7 +94,7 @@
     snow: function (d, now) {
       if (!d || !d.ok || !d.windows || !fresh(d.generatedAt, now)) return null;
       var w = d.windows['72h'];
-      if (!w || !w.reportCount || !w.largest) return null;
+      if (!w || !w.reportCount || !w.largest || !num(w.largest.inches)) return null;
       return {
         score: 70 + Math.min(20, w.largest.inches || 0),
         title: 'New snow, last 72 hours',
@@ -103,7 +106,7 @@
     water: function (d, now) {
       if (!d || !Array.isArray(d.stations)) return null;
       var live = d.stations.filter(function (s) {
-        return s.observation_source === 'latest' && isFinite(s.water_t) && fresh(s.obs_time, now);
+        return s.observation_source === 'latest' && num(s.water_t) && fresh(s.obs_time, now);
       }).sort(function (a, b) { return Date.parse(b.obs_time) - Date.parse(a.obs_time); });
       if (!live.length) return null;
       var s = live[0];

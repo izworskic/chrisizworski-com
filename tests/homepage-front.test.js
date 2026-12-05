@@ -129,6 +129,9 @@ test('live cards hide when their data shows nothing happening', () => {
   assert.equal(R.water({ stations: [{ observation_source: 'snapshot', water_t: 20, obs_time: recent, lake: 'Erie' }] }, now), null);
   assert.equal(R.water({ stations: [{ observation_source: 'latest', water_t: 8, obs_time: old, lake: 'Huron' }] }, now), null);
   assert.ok(R.water({ stations: [{ observation_source: 'latest', water_t: 8, obs_time: recent, lake: 'Huron' }] }, now));
+  // A missing reading must not become 32°F: isFinite(null) is true in JavaScript.
+  assert.equal(R.water({ stations: [{ observation_source: 'latest', water_t: null, obs_time: recent, lake: 'Huron' }] }, now), null);
+  assert.equal(R.mackinac({ official: { available: false }, current_wind: { stale: false, wind_mph: null, observed_at: recent } }, now), null);
 
   assert.equal(R.mackinac({ official: { available: false }, current_wind: { stale: true, wind_mph: 10 } }, now), null);
   assert.ok(R.mackinac({ official: { available: false }, current_wind: { stale: false, wind_mph: 12, gust_mph: 15, station_name: 'Mackinaw City', observed_at: recent }, thresholds: [{ min_mph: 0, max_mph: 20, level: 'normal', label: 'No wind restriction' }] }, now));
