@@ -29,18 +29,19 @@ const server = http.createServer((req, res) => {
     const page = await context.newPage(); page.setDefaultTimeout(3500); const errors = []; page.on('pageerror', e => errors.push(e.message));
     await page.clock.install({time: new Date(now)});
     const response = await page.goto(base + route); const exists = response && response.ok();
-    let answer = '', stripShips = 0, ferryShown = 0, selected = false;
+    let answer = '', mapNext = false, duplicate = 0, ferryShown = 0, selected = false;
     if (exists) {
       await page.waitForLoadState('networkidle'); await page.clock.runFor(1500);
       answer = await page.locator('#span-now').innerText();
-      stripShips = await page.locator('#strip-ships .strip-ship').count();
-      ferryShown = await page.locator('#span-now, #strip-ships').filter({hasText: 'TEST FERRY'}).count();
+      mapNext = await page.locator('#span-now').evaluate(el => el.nextElementSibling?.id === 'live-map');
+      duplicate = await page.locator('#straits-strip, #strip-ships, #strip-list').count();
+      ferryShown = await page.locator('#span-now').filter({hasText: 'TEST FERRY'}).count();
       // The ship is 10 mi out, beyond the opening bridge view; the answer's Show on map pans to it.
       const show = page.locator('#span-now .show-map').first();
       if (await show.count()) { await show.click(); await page.clock.runFor(300); selected = (await page.locator('#live-inspector').innerText()).includes('TEST EASTBOUND') && await page.locator('.live-vessel-marker[title="TEST EASTBOUND"]').isVisible(); }
     }
     add('approach-answer', /TEST EASTBOUND is 10\.\d mi west of the bridge, heading for it/.test(answer) && /on to Lake Huron/.test(answer), {page: !!exists, namesShip: /TEST EASTBOUND/.test(answer)});
-    add('straits-strip', stripShips === 1 && ferryShown === 0, {stripShips, ferryShown});
+    add('map-follows-answer', mapNext && duplicate === 0 && ferryShown === 0, {mapNext, duplicate, ferryShown});
     add('dedicated-map-selection', selected, {selected});
     assert.deepEqual(errors, []); await context.close();
     const staticContext = await browser.newContext({javaScriptEnabled: false}); await staticContext.route('**/*', r => new URL(r.request().url()).origin === base ? r.continue() : r.abort());

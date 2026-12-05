@@ -49,31 +49,19 @@ const server=http.createServer((req,res)=>{const p=new URL(req.url,'http://local
   }
   if(!real&&mackinac){
    const answer=page.locator('#span-now-body').getByRole('button',{name:'Show on map: TEST LOCAL'});
-   const strip=page.locator('#strip-ships [data-strip-ship="123456789"]');
    const render=async vessels=>page.evaluate(vessels=>document.dispatchEvent(new CustomEvent('shipwatch:update',{detail:{site:'mackinac',data:{vessels}}})),vessels);
    await answer.waitFor();
-   await strip.focus();await render([local]);
-   assert.ok(await strip.evaluate(el=>document.activeElement===el),'strip retains keyboard focus');
+   assert.ok(await page.locator('#span-now').evaluate(el=>el.nextElementSibling?.id==='live-map'),'live map immediately follows the ship answer');
+   assert.equal(await page.locator('#straits-strip,#strip-ships,#strip-list').count(),0);
+   await answer.focus();await render([local]);
+   assert.ok(await answer.evaluate(el=>document.activeElement===el),'answer retains keyboard focus');
    await page.keyboard.press('Enter');
    await page.locator('#live-inspector').getByRole('heading',{name:'TEST LOCAL'}).waitFor();
    await page.locator('#live-inspector').getByRole('button',{name:'Close'}).click();
-   await strip.focus();await render([]);
-   assert.ok(await page.locator('#straits-title').evaluate(el=>document.activeElement===el),'removed strip ship falls back to its heading');
-   await render([local]);await answer.focus();await render([local]);
-   assert.ok(await answer.evaluate(el=>document.activeElement===el),'answer retains keyboard focus');
-   const west=v('445678901','TEST LONG WEST ENDPOINT NAME',45.80,-85.55);
-   const east={...v('545678902','TEST LONG EAST ENDPOINT NAME',45.82,-84.0),course:278};
-   await render([west,east,{...local,lat:45.8153,lon:-84.728,seen:new Date(now-29*60000).toISOString()}]);
+   await render([{...local,lat:45.8153,lon:-84.728,seen:new Date(now-29*60000).toISOString()}]);
    assert.match(await page.locator('#span-now-body').innerText(),/Current movement is unknown/);
    assert.ok(!/center span/.test(await page.locator('#span-now-title').innerText()));
-   assert.equal(await strip.locator('.arrow').innerText(),'●');
-   assert.ok(await page.locator('#strip-ships').evaluate(lane=>{
-     const bounds=lane.getBoundingClientRect(), endpoints=[...lane.querySelectorAll('.beyond')];
-     return endpoints.length===2 && endpoints.every(button=>{
-       const b=button.getBoundingClientRect();return b.left>=bounds.left && b.right<=bounds.right;
-     });
-   }),'both long endpoint buttons fit inside the strip');
-   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'no overflow with endpoint ships visible');
+   await render([local,distant]);
    await answer.focus();await render([]);
    assert.ok(await page.locator('#span-now-title').evaluate(el=>document.activeElement===el),'removed answer ship falls back to its heading');
    await render([local,distant]);
