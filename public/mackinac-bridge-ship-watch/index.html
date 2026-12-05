@@ -36,15 +36,15 @@
 
 <section class="span-now" id="span-now" aria-labelledby="span-now-title" aria-live="polite" data-no-ads>
   <p class="kicker">Under the center span</p>
-  <h2 id="span-now-title">Ships at the Mackinac Bridge</h2>
+  <h2 id="span-now-title" tabindex="-1">Ships at the Mackinac Bridge</h2>
   <div id="span-now-body"><p>This reads the latest position reports for cargo ships and tankers across the Straits, from western Lake Michigan approaches to northern Lake Huron. <noscript>Live reports need JavaScript. Use the <a href="https://ais.boatnerd.com/passage/port/straits-of-mackinac">current Straits passage reports</a> instead.</noscript></p></div>
   <p class="actions"><a class="outline" href="https://ais.boatnerd.com/passage/port/straits-of-mackinac">Straits passage reports ↗</a> <a href="#straits">The Straits strip</a> <a href="#watch">Where to watch</a></p>
 </section>
 
 <section class="straits" id="straits" aria-labelledby="straits-title">
-  <h2 class="sh" id="straits-title">Across the Straits, west to east</h2>
+  <h2 class="sh" id="straits-title" tabindex="-1">Across the Straits, west to east</h2>
   <p>The bridge sits in the middle, Lake Michigan to the left and Lake Huron to the right. Distance is measured across the bridge's line, in miles. <span data-js-only>Each reported cargo ship or tanker within 30 miles is placed where it is; the arrow shows which way it is going. Ships heading for the bridge are orange.</span></p>
-  <div class="strip" id="straits-strip" role="img" aria-label="Strip of the Straits of Mackinac from 30 miles west of the Mackinac Bridge to 30 miles east, with reported ships placed by distance from the bridge.">
+  <div class="strip" id="straits-strip" role="group" aria-label="Strip of the Straits of Mackinac from 30 miles west of the Mackinac Bridge to 30 miles east, with reported ships placed by distance from the bridge.">
     <span class="lake west">&larr; Lake Michigan</span><span class="lake east">Lake Huron &rarr;</span>
     <span class="shore north">St. Ignace</span><span class="shore south">Mackinaw City</span>
     <div class="water" id="strip-ships"></div>
@@ -52,7 +52,7 @@
     <div class="ticks"><span class="tick" style="left:0.00%"><span>30 mi</span></span><span class="tick" style="left:16.67%"><span>20</span></span><span class="tick" style="left:33.33%"><span>10</span></span><span class="tick" style="left:66.67%"><span>10</span></span><span class="tick" style="left:83.33%"><span>20</span></span><span class="tick" style="left:100.00%"><span>30 mi</span></span></div>
   </div>
   <ol class="strip-list" id="strip-list" data-js-only></ol>
-  <p class="note">Only cargo ships and tankers, by AIS type, are counted; ferries and other passenger boats are left out. Heading east or west compares the reported course with the line through the bridge. A ship within 0.6 mile of that line and moving east or west counts as under the span. No arrival times are estimated.</p>
+  <p class="note">Only cargo ships and tankers, by AIS type, are counted; ferries and other passenger boats are left out. Heading east or west compares the reported course with the line through the bridge. The near-span label needs a recent ship report within 0.6 mile east or west of the bridge and within the navigation channel's width along the bridge. Reports older than 15 minutes show the last position only. These are observations, not confirmed passages or arrival times.</p>
 </section>
 
 <h2 class="sh" id="live-map">Live map</h2>
@@ -67,7 +67,7 @@
 </section>
 
 <section class="live-shore" id="watch" aria-labelledby="shore-parks"><h2 class="sh" id="shore-parks">Where to watch from shore</h2>
-<p>Pick a shore you can reach without crossing the bridge. All four parks sit within about half a mile of the bridge's line, so a ship under the center span passes in front of any of them. These are public park reference points, not surveyed parking entrances or guaranteed sightlines; check access before going.</p>
+<p>Pick a shore you can reach without crossing the bridge. All four are shoreline viewpoints near the bridge. These are public park reference points, not surveyed parking entrances or guaranteed sightlines; check access before going.</p>
 <div class="live-park-list">
 <article><p class="park-mile">St. Ignace · north shore</p><h3>Bridge View Park</h3><p>Near the north bridge approach; public shoreline and bridge views.</p><button data-live-park="bridge-view" type="button">Show on map</button> <a href="https://www.google.com/maps/search/?api=1&amp;query=Bridge%20View%20Park%2C%20St.%20Ignace%2C%20MI">Find park ↗</a> · <a href="https://stignace.com/attractions/bridge-view-park/">Park information ↗</a></article>
 <article><p class="park-mile">St. Ignace · north shore</p><h3>Straits State Park</h3><p>Day-use observation platform and Lake Huron shoreline; check DNR access and passport requirements.</p><button data-live-park="straits-state" type="button">Show on map</button> <a href="https://www.google.com/maps/search/?api=1&amp;query=Straits%20State%20Park%2C%20St.%20Ignace%2C%20MI">Find park ↗</a> · <a href="https://www.michigan.gov/recsearch/parks/straits">DNR park information ↗</a></article>
@@ -88,8 +88,8 @@
     <div><p class="big">295 ft</p><p>deepest water at midspan</p></div>
     <div><p class="big">552 ft</p><p>towers above the water</p></div>
   </div>
-  <p>Every ship moving between Lake Michigan and Lake Huron passes through the Straits and under the suspension span. The roadway at midspan is 199 feet above the water, which leaves 155 feet of clearance for a ship's masts. The bridge is 26,372 feet long in all and opened on November 1, 1957. The center span is marked with a fog signal in the Coast Guard Light List, which this page uses as the bridge's point for measuring distance.</p>
-  <p class="note">Source: <a href="https://www.mackinacbridge.org/history/facts-figures/">Mackinac Bridge Authority, facts and figures</a>; center span position: U.S. Coast Guard Light List No. 12640.</p>
+  <p>Every ship moving between Lake Michigan and Lake Huron passes through the Straits and under the suspension span. The roadway at midspan is 199 feet above the water, which leaves 155 feet of clearance at the center of the navigation channel. The bridge is 26,372 feet long in all and opened on November 1, 1957. The center span is marked with a fog signal in the Coast Guard Light List, which this page uses as the bridge's point for measuring distance.</p>
+  <p class="note">Source: <a href="https://www.mackinacbridge.org/facts-figures/">Mackinac Bridge Authority, facts and figures</a>, and <a href="https://www.mackinacbridge.org/about-the-bridge/">navigation channel dimensions</a>; center span position: U.S. Coast Guard Light List No. 12640.</p>
 </section>
 
 <section aria-labelledby="season-title">

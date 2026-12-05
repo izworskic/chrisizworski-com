@@ -5,7 +5,7 @@ a{color:#2c5f2d}
 p>a:not([class]),.note a,.footer a,.breadcrumb a{text-decoration:underline;text-underline-offset:2px}
 [hidden]{display:none!important}
 .skip{position:absolute;left:-999px;top:0}.skip:focus{left:8px;z-index:3000;background:#fff;padding:8px}
-a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid #ac5913;outline-offset:2px}
+a:focus-visible,button:focus-visible,summary:focus-visible,#span-now-title:focus-visible,#straits-title:focus-visible{outline:3px solid #ac5913;outline-offset:2px}
 .header{text-align:center;padding:28px 20px 20px;border-bottom:1px solid #e8e4dc}
 .header .site-title{font-size:22px;letter-spacing:1px}.header .site-title a{text-decoration:none}
 .nav{text-align:center;padding:10px 20px;border-bottom:1px solid #e8e4dc;font-size:14px;display:flex;flex-wrap:wrap;justify-content:center;gap:4px 0}
@@ -59,7 +59,7 @@ h2.sh{font-size:22px;font-weight:normal;color:#2c5f2d;margin:38px 0 12px;border-
 .strip-ship .arrow{font-size:15px;line-height:1}
 .strip-ship.coming{background:#b9572a;color:#fff}
 .strip-ship.other{background:#fff;color:#3d4a4f;border-color:#9fbccb}
-.strip-ship.beyond{opacity:.85;border-style:dashed}
+.strip-ship.beyond{border-style:dashed}
 .strip-ship:focus-visible{outline:3px solid #ac5913;outline-offset:2px}
 .strip-list{list-style:none;margin:6px 0 10px;font:15px system-ui,sans-serif}
 .strip-list li{padding:6px 0;border-top:1px solid #e8e4dc}

@@ -63,3 +63,17 @@ test('page: noindex pilot, live answer before the map, honest wording, tracker h
   const tracker = fs.readFileSync('public/great-lakes-freighter-tracking/index.html', 'utf8');
   assert.match(tracker, /href="\/mackinac-bridge-ship-watch\/"/);
 });
+
+test('span window bounds both axes and only recent AIS motion supplies course', () => {
+  const center = ship({...S.CENTER, seen: seen(15)});
+  assert.equal(S.describe(center, now).status, 'under');
+  for (const lat of [45.84, 45.79]) {
+    assert.equal(S.describe(ship({lat, lon: -84.7237}), now).status, 'off-span');
+  }
+  for (const seenAt of [new Date(now - 15 * 60000 - 1).toISOString(), seen(29), seen(30)]) {
+    const position = S.describe({...center, seen: seenAt}, now);
+    assert.deepEqual([position.status, position.heading, position.course, position.speed, position.toward], ['position', 'unknown', null, null, null]);
+  }
+  assert.equal(S.describe({...center, speedKnots: 102.2}, now).status, 'position');
+  assert.equal(S.describe({...center, speedKnots: 1.4}, now).status, 'unclear');
+});

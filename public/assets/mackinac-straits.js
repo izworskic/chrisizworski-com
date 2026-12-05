@@ -8,7 +8,9 @@
   const CENTER = Object.freeze({lat: 45 + 48 / 60 + 55.1 / 3600, lon: -(84 + 43 / 60 + 40.9 / 3600)});
   const AXIS_DEG = 7, RAD = Math.PI / 180, MI_PER_NM = 1.150779;
   const AREA = Object.freeze({south: 45.55, north: 46.15, west: -85.9, east: -83.9});
-  const STRIP_MILES = 30, UNDER_MILES = 0.6, STOP_KNOTS = 0.5;
+  // MBA: the navigation channel beneath the bridge is 3,000 ft wide.
+  // The longitudinal window labels an observation near the span, not a witnessed crossing.
+  const STRIP_MILES = 30, NEAR_SPAN_MILES = 0.6, HALF_CHANNEL_NM = 1500 * 0.3048 / 1852;
   const EAST = 97, WEST = 277; // perpendicular to the bridge axis
   // Public parks from the existing tracker atlas (public/assets/freighter-tracker.js).
   const PARKS = Object.freeze([
@@ -33,16 +35,21 @@
     const t = ais.utcMs(v.seen), age = now - t;
     if (!Number.isFinite(t) || age < 0 || age > ais.MAX_AGE_MS) return null;
     if (v.lat < AREA.south || v.lat > AREA.north || v.lon < AREA.west || v.lon > AREA.east) return null;
-    const east = milesEast(v.lat, v.lon), dist = Math.abs(east);
-    const speed = finite(v.speedKnots) && v.speedKnots >= 0 && v.speedKnots < 102.2 ? v.speedKnots : null;
-    const course = finite(v.course) && v.course >= 0 && v.course < 360 ? v.course : null;
+    const {along, cross} = project(v.lat, v.lon);
+    const east = along * MI_PER_NM, dist = Math.abs(east);
+    const motion = ais.motion(v, now);
+    const speed = motion.state === 'unknown' ? null : v.speedKnots;
+    const course = motion.courseOverGround;
     let heading = 'unknown';
-    if (speed !== null && speed <= STOP_KNOTS) heading = 'stopped';
-    else if (speed !== null && course !== null) heading = angle(course, EAST) <= 60 ? 'east' : angle(course, WEST) <= 60 ? 'west' : 'unknown';
+    if (motion.state === 'low-reported-speed') heading = 'stopped';
+    else if (motion.approachEligible) heading = angle(course, EAST) <= 60 ? 'east' : angle(course, WEST) <= 60 ? 'west' : 'unknown';
     const side = east < 0 ? 'west' : 'east';
+    const nearSpan = dist <= NEAR_SPAN_MILES;
     let status;
-    if (heading === 'stopped') status = 'stopped';
-    else if (dist <= UNDER_MILES && heading !== 'unknown') status = 'under';
+    if (motion.state === 'unknown') status = 'position';
+    else if (heading === 'stopped') status = 'stopped';
+    else if (nearSpan && Math.abs(cross) > HALF_CHANNEL_NM) status = 'off-span';
+    else if (nearSpan && heading !== 'unknown') status = 'under';
     else if ((side === 'west' && heading === 'east') || (side === 'east' && heading === 'west')) status = 'approaching';
     else if (heading === 'east' || heading === 'west') status = 'leaving';
     else status = 'unclear';
@@ -52,7 +59,7 @@
       destination: typeof v.destination === 'string' ? v.destination.trim().slice(0, 40) : '', ageMinutes: Math.floor(age / 60000)};
   }
 
-  const ORDER = {under: 0, approaching: 1, stopped: 2, leaving: 3, unclear: 4};
+  const ORDER = {under: 0, approaching: 1, stopped: 2, leaving: 3, unclear: 4, 'off-span': 4, position: 5};
   function classify(vessels, now) {
     const all = ais.latestReports(Array.isArray(vessels) ? vessels : []).map(v => describe(v, now)).filter(Boolean)
       .sort((a, b) => ORDER[a.status] - ORDER[b.status] || a.miles - b.miles);

@@ -212,3 +212,33 @@ test("commercial GA4 report refuses thresholded, sampled, duplicated and truncat
     assert.ok(a.records.every(r=>r.activeUsers===null&&r.returningUsers===null&&r.ownedToolHandoffs===null));
   }
 });
+
+test("collector names why a source failed, without figures, for the public workflow log", async () => {
+  const { createGrowthSnapshot, storeGrowthSnapshot } = await load();
+  const today = new Date("2026-11-09T17:00:00Z");
+  const native = { siteUrl: "sc-domain:chrisizworski.com", generatedAt: today.toISOString(),
+    windows: { current: { startDate: "2026-10-11", endDate: "2026-11-07" } },
+    totals: { current: { clicks: 100, impressions: 5000 } },
+    pages: { top: [{ page: page("soo-locks"), clicks: 50, impressions: 1000, position: 6, previous: { clicks: 10, impressions: 600, position: 9 } }] } };
+  const snapshot = await createGrowthSnapshot({
+    now: today, readGsc: async () => native,
+    ga4Collector: async () => { throw Error("fetch failed for https://example.invalid/?key=secret"); },
+    adsenseCollector: async () => { throw Error("adsense-report-incomplete"); },
+  });
+  assert.equal(snapshot.status.adsense.code, "adsense-report-incomplete");
+  assert.equal(snapshot.status.ga4.code, "ga4-unavailable", "free-form error text must never pass through");
+  const outcome = await storeGrowthSnapshot(snapshot, { stateCommandImpl: async () => "OK" });
+  assert.deepEqual(outcome.statuses, { gsc: "ok", ga4: "unavailable", adsense: "unavailable" });
+  assert.deepEqual(outcome.reasons, { ga4: "ga4-unavailable", adsense: "adsense-report-incomplete" });
+  assert.doesNotMatch(JSON.stringify({ statuses: outcome.statuses, reasons: outcome.reasons }), /\d{2,}/,
+    "no figures in the collector's public response");
+});
+
+test("public workflow log never receives Search Console figures", () => {
+  const root = join(__dirname, "..");
+  const gscApi = readFileSync(join(root, "api/gsc-analytics.js"), "utf8");
+  const api = readFileSync(join(root, "api/growth-command-center.js"), "utf8");
+  const collectResponse = gscApi.slice(gscApi.indexOf("view === 'collect'"), gscApi.indexOf("view === 'report'"));
+  assert.doesNotMatch(collectResponse, /totals/);
+  assert.match(api, /reasons: written\.reasons/);
+});
