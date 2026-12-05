@@ -42,10 +42,10 @@ test('passenger ferries, stale, future, malformed and out-of-area reports are le
     ship({lat: '45.8', lon: -84.9}), ship({lat: 44.8, lon: -84.9})]) assert.equal(S.describe(bad, now), null);
 });
 
-test('page: noindex pilot, live answer before the map, honest wording, tracker handoff', () => {
+test('page: live answer before the map, honest wording, tracker handoff', () => {
   const html = fs.readFileSync('public/mackinac-bridge-ship-watch/index.html', 'utf8');
   const js = fs.readFileSync('public/mackinac-bridge-ship-watch/watch.js', 'utf8');
-  assert.match(html, /name="robots" content="noindex,follow"/);
+  assert.doesNotMatch(html, /<meta[^>]+content="noindex(?:,follow)?"/i);
   assert.match(html, /rel="canonical" href="https:\/\/chrisizworski\.com\/mackinac-bridge-ship-watch\/"/);
   assert.match(html, /data-ship-watch="mackinac"/);
   assert.ok(html.indexOf('id="span-now"') < html.indexOf('id="live-ship-map"'));

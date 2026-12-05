@@ -5314,7 +5314,7 @@
       "name": "Saginaw River Ship Watch",
       "canonical": "https://chrisizworski.com/saginaw-river-ship-watch/",
       "aliases": [],
-      "kind": "source-backed-live-pilot",
+      "kind": "focused-live-acquisition",
       "cluster": "great-lakes-shipping",
       "primaryIntent": "Will a commercial ship pass Wenonah Park in downtown Bay City or stop downriver?",
       "seasons": [
@@ -5340,12 +5340,12 @@
       ],
       "networkRole": "supporting-destination",
       "searchTreatment": {
-        "status": "noindex-pilot",
-        "note": "Preview of historical AIS evidence. No index, sitemap, or broad discovery before live evidence acceptance."
+        "status": "active",
+        "note": "The owner approved public discovery and standard Auto ads. Owns the Bay City downtown vs. downriver viewing decision."
       },
       "searchEvidence": {
         "status": "not-measured",
-        "note": "Offline NOAA records show both downtown crossings and downriver-only cargo/tow observations. Live distribution permission and prediction validation are not yet verified."
+        "note": "Live AIS shows reported positions and approach evidence; no confirmed downtown passage forecast."
       },
       "measurement": {
         "product": "After live release, compare source and viewing-spot handoffs and scope-controlled repeat use.",
@@ -5357,7 +5357,7 @@
       "name": "Marquette Upper Harbor Ore Dock Watch",
       "canonical": "https://chrisizworski.com/marquette-ore-dock/",
       "aliases": [],
-      "kind": "source-backed-live-pilot",
+      "kind": "focused-live-acquisition",
       "cluster": "great-lakes-shipping",
       "primaryIntent": "Is a ship reported at Marquette’s Upper Harbor ore berth or elsewhere in the harbor?",
       "seasons": [
@@ -5383,12 +5383,12 @@
       ],
       "networkRole": "supporting-destination",
       "searchTreatment": {
-        "status": "noindex-pilot",
-        "note": "Preview of historical AIS evidence. No index, sitemap, or broad discovery before live evidence acceptance."
+        "status": "active",
+        "note": "The owner approved public discovery and standard Auto ads. Owns the Upper Harbor berth and shore-viewing decision."
       },
       "searchEvidence": {
         "status": "not-measured",
-        "note": "Offline NOAA position replay distinguishes reported berth side and harbor approach. Active loading and live distribution permission are not verified."
+        "note": "Live AIS distinguishes reported position near the berth from nearby traffic; it does not confirm loading activity."
       },
       "measurement": {
         "product": "After live release, compare source and viewing-spot handoffs and scope-controlled repeat use.",
@@ -5400,7 +5400,7 @@
       "name": "Mackinac Bridge Ship Watch",
       "canonical": "https://chrisizworski.com/mackinac-bridge-ship-watch/",
       "aliases": [],
-      "kind": "source-backed-live-pilot",
+      "kind": "focused-live-acquisition",
       "cluster": "great-lakes-shipping",
       "primaryIntent": "Is a freighter under the Mackinac Bridge or heading for it, which lake is it bound for, and where should I watch from?",
       "seasons": [
@@ -5429,12 +5429,12 @@
       ],
       "networkRole": "supporting-destination",
       "searchTreatment": {
-        "status": "noindex-pilot",
-        "note": "Dedicated Straits ship watch split out of the tracker's Mackinac tab on owner direction. No index, sitemap, or broad discovery before owner indexing decision."
+        "status": "active",
+        "note": "The owner approved public discovery and standard Auto ads. Owns the center-span ship-viewing decision, not driving conditions."
       },
       "searchEvidence": {
         "status": "not-measured",
-        "note": "Live AIS display uses the existing authorized ship-watch feed. No arrival-time prediction is shown."
+        "note": "Live AIS shows reported positions and course; there is no arrival-time prediction."
       },
       "measurement": {
         "product": "Compare viewing-park and map handoffs and scope-controlled repeat use after any indexing decision.",
