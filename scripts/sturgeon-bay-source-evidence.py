@@ -46,3 +46,15 @@ def archive():
     return {"state":"ARCHIVE_EXTRACTED","namedVessels":sorted({v["name"] for v in local}),"tregurthaPoints":sum("TREGURTHA" in v["name"].upper() for v in local),"url":url,"etag":etag,"sha256":h.hexdigest(),"bytes":size,"inputRows":count,"regionPoints":len(data),"harborPoints":len(local),"harborVessels":len({v["mmsi"] for v in local}),"conflictingPoints":len(conflicts),"limitation":"One pilot date chosen from canonical 2024-25 Paul R. Tregurtha reported arrival. No survey-verified passage lines or independent exact crossing timestamps; no ETA or live coverage inference."}
 
 attempt("archive",archive)
+
+def live():
+    data,_=get("https://chrisizworski.com/api/freighter-ais?shipWatch=1")
+    if data.get("ok") is not True or data.get("displayPolicy")!="authorized-ship-watch-v1": raise ValueError("authorization or feed unavailable")
+    now=dt.datetime.now(dt.timezone.utc);rows=[]
+    for v in data.get("vessels",[]):
+        try:
+            age=(now-dt.datetime.fromisoformat(v["seen"].replace("Z","+00:00"))).total_seconds()
+            if 0<=age<=1800 and 44.79<=v["lat"]<=44.86 and -87.41<=v["lon"]<=-87.30 and v.get("source") in ("aishub","aisstream"): rows.append({k:v.get(k) for k in ("name","seen","source","lat","lon","shipType")})
+        except (ValueError,TypeError,KeyError): continue
+    return {"state":"LOCAL_REPORT_OBSERVED" if rows else "LOCAL_COVERAGE_NOT_ESTABLISHED","checkedAt":now.isoformat(),"feedCheckedAt":data.get("checkedAt"),"localReports":rows,"limitation":"Single snapshot only; not coverage reliability or verified passage."}
+attempt("live-coverage",live)

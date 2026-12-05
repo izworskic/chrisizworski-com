@@ -5522,7 +5522,7 @@
       "networkRole": "supporting-destination",
       "searchTreatment": {
         "status": "noindex-pilot",
-        "note": "Bridge rules, public waterfront and canonical winter evidence pilot. Local AIS authorization and coverage, camera rights, official geometry and release acceptance pending."
+        "note": "Owner-authorized AIS position pilot; repeated local coverage, geography, visual acceptance and release gates pending. No sitemap or broad discovery."
       },
       "searchEvidence": {
         "status": "not-measured",
