@@ -1,10 +1,10 @@
 {
   "schemaVersion": "rockhounding-glos-offshore-event-history-v1",
   "source": "GLOS_SEAGULL_OBS_140_SPOT_1361",
-  "calculatedAtUTC": "2026-12-05T09:07:20.573Z",
-  "recordCount": 5731,
+  "calculatedAtUTC": "2026-12-05T21:17:35.961Z",
+  "recordCount": 5706,
   "latestObservedAt": "2026-12-04T23:46:10Z",
-  "latestAgeHours": 9.35,
+  "latestAgeHours": 21.52,
   "sourceStatus": "STALE_OBSERVATIONS",
   "thresholdM": 1,
   "thresholdMeaning": "DESCRIPTIVE_OFFSHORE_GROUPING_NOT_NWS_HAZARD",
@@ -426,7 +426,7 @@
   "canClaimBeachSafety": false,
   "canInferHarborWaveHeight": false,
   "hazardSnapshot": {
-    "checkedAtUTC": "2026-12-05T09:07:20.573Z",
+    "checkedAtUTC": "2026-12-05T21:17:35.961Z",
     "status": "ACTIVE",
     "matchedAlertEvents": [
       {
@@ -435,19 +435,9 @@
         "expiresAtUTC": "2026-12-07T10:00:00-05:00"
       },
       {
-        "event": "Small Craft Advisory",
-        "severity": "Minor",
-        "expiresAtUTC": "2026-12-05T15:00:00-05:00"
-      },
-      {
         "event": "Gale Watch",
         "severity": "Moderate",
         "expiresAtUTC": "2026-12-07T13:00:00-05:00"
-      },
-      {
-        "event": "Small Craft Advisory",
-        "severity": "Minor",
-        "expiresAtUTC": "2026-12-05T15:00:00-05:00"
       }
     ],
     "sources": [
@@ -460,10 +450,10 @@
   },
   "photoFreeLakePulse": {
     "schemaVersion": "rockhounding-photo-free-offshore-pulse-v1",
-    "computedAtUTC": "2026-12-05T09:07:20.573Z",
+    "computedAtUTC": "2026-12-05T21:17:35.961Z",
     "station": "SPOT-1361",
-    "sourceRows": 5731,
-    "originalWaveSampleFromUTC": "2026-08-07T09:16:01Z",
+    "sourceRows": 5706,
+    "originalWaveSampleFromUTC": "2026-08-07T21:46:01Z",
     "originalWaveSampleThroughUTC": "2026-12-04T23:46:10Z",
     "observationFreshness": "STALE_OBSERVATIONS",
     "currentOffshoreObservedStatus": "STALE_OFFSHORE_DATA",
@@ -1020,11 +1010,11 @@
     "canPublishCollectingWindow": false,
     "canTransferIntoBayshoreHarbor": false
   },
-  "sourceQueryStartUTC": "2026-12-01T09:07:20Z",
-  "sourceQueryEndUTC": "2026-12-05T09:07:20Z",
-  "sourceRecordCount": 174,
+  "sourceQueryStartUTC": "2026-12-01T21:17:35Z",
+  "sourceQueryEndUTC": "2026-12-05T21:17:35Z",
+  "sourceRecordCount": 149,
   "rejectedOriginalRows": 0,
-  "originalCsvSha256": "a8d3c8a806febf3c282e61ee7ed3cd139bc599e58d108737016b5f9d00f1bb8a",
+  "originalCsvSha256": "1bb332d5f112371a34c71614298a04f2f2103cd9546ca726dcf6d4c544433c0c",
   "sourceUrl": "https://seagull-erddap.glos.org/erddap/tabledap/obs_140.csv",
   "observedWaveEventsNotModeledForecasts": true,
   "dailyObservationsNotIndependentStorms": true,
