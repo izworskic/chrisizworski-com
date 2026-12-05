@@ -63,3 +63,18 @@ def live():
         except (ValueError,TypeError,KeyError): continue
     return {"state":"LOCAL_REPORT_OBSERVED" if rows else "LOCAL_COVERAGE_NOT_ESTABLISHED","checkedAt":now.isoformat(),"feedCheckedAt":data.get("checkedAt"),"localReports":rows,"limitation":"Single snapshot only; not coverage reliability or verified passage."}
 attempt("live-coverage",live)
+
+# NOAA ENC Direct to GIS, Harbor.Bridge_line layer 87 and Bridge_area 141.
+# Exact official chart geometry for review only; not yet a published crossing line.
+def bridge_geometry():
+    import urllib.parse
+    base="https://gis.charttools.noaa.gov/arcgis/rest/services/encdirect/enc_harbour/MapServer"
+    params={"where":"1=1","geometry":"-87.40,44.80,-87.34,44.85","geometryType":"esriGeometryEnvelope","inSR":4326,"spatialRel":"esriSpatialRelIntersects","outFields":"*","returnGeometry":"true","outSR":4326,"f":"json"}
+    results=[]
+    for layer in (87,141):
+        url=f"{base}/{layer}/query?"+urllib.parse.urlencode(params)
+        data,etag=get(url)
+        if data.get("error") or not isinstance(data.get("features"),list) or data.get("exceededTransferLimit"): raise ValueError("ENC query failed or incomplete")
+        results.append({"layer":layer,"url":url,"etag":etag,"features":data["features"],"spatialReference":data.get("spatialReference")})
+    return {"state":"ENC_GEOMETRY_RETRIEVED","checkedAt":dt.datetime.now(dt.timezone.utc).isoformat(),"layers":results,"limitation":"Requires match to three named bridges and official channel limits before passage-line use. Not for navigation."}
+attempt("bridge-geometry",bridge_geometry)
