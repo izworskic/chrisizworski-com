@@ -27,7 +27,8 @@ function startMap(){
  fetch('/api/carto-basemap-config',{signal:AbortSignal.timeout(5000)}).then(r=>{if(!r.ok)throw Error('config');return r.json();}).then(c=>{
  if(c.provider!=='CARTO'||typeof c.key!=='string'||!c.key.trim())throw Error('config');
  layer=L.tileLayer('https://a.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png?key='+encodeURIComponent(c.key.trim()),{maxZoom:19,keepBuffer:1,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>'});
- let timeout;layer.on('loading',()=>{clearTimeout(timeout);note('Loading CARTO base map');timeout=setTimeout(fail,6500);});layer.on('tileerror',()=>{clearTimeout(timeout);fail();});layer.on('load',()=>{clearTimeout(timeout);const tiles=[...host.querySelectorAll('.leaflet-tile-current')];if(tiles.length&&tiles.every(t=>t.complete&&t.naturalWidth>0))note('CARTO base map');else fail();});layer.addTo(map);}).catch(fail);
+ let timeout;layer.on('loading',()=>{clearTimeout(timeout);note('Loading CARTO base map');timeout=setTimeout(fail,6500);});layer.on('tileerror',()=>{clearTimeout(timeout);fail();});layer.on('load',()=>{clearTimeout(timeout);// Leaflet 1.9.4 keeps current viewport membership in its tile records, not a DOM class.
+ const tiles=Object.values(layer._tiles||{}).filter(t=>t.current);if(tiles.length&&tiles.every(({el})=>el.classList.contains('leaflet-tile-loaded')&&el.complete&&el.naturalWidth>0))note('CARTO base map');else fail();});layer.addTo(map);}).catch(fail);
  }catch{note('Interactive map unavailable; use the landmark descriptions');}
 }
 const panel=by('camera-player'),close=by('close-camera'),cameraNote=by('camera-note'),cameraButtons=[...document.querySelectorAll('[data-camera]')];
