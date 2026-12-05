@@ -5484,6 +5484,54 @@
         "product": "Compare viewing-park and map handoffs and scope-controlled repeat use after any indexing decision.",
         "privacy": "No stored vessel search terms, device coordinates or user identifiers."
       }
+    },
+    {
+      "id": "sturgeon-bay-ship-watch",
+      "name": "Sturgeon Bay Ship & Bridge Watch",
+      "canonical": "https://chrisizworski.com/sturgeon-bay-ship-watch/",
+      "aliases": [],
+      "kind": "source-backed-live-pilot",
+      "cluster": "great-lakes-shipping",
+      "primaryIntent": "Which ships and bridge rules matter for watching the Sturgeon Bay canal and winter fleet, and where can I watch from public land?",
+      "seasons": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "geographies": [
+        "wisconsin",
+        "door-county",
+        "sturgeon-bay",
+        "lake-michigan",
+        "green-bay",
+        "great-lakes"
+      ],
+      "personas": [
+        "ship-watcher",
+        "visitor"
+      ],
+      "networkRole": "supporting-destination",
+      "searchTreatment": {
+        "status": "noindex-pilot",
+        "note": "Bridge rules, public waterfront and canonical winter evidence pilot. Local AIS authorization and coverage, camera rights, official geometry and release acceptance pending."
+      },
+      "searchEvidence": {
+        "status": "not-measured",
+        "note": "Distinct bridge, local ship watching and winter-fleet intent; GSC demand not measured."
+      },
+      "measurement": {
+        "product": "After approved indexing, assess 28/90-day search, engagement, return and revenue privately.",
+        "privacy": "No stored personal data or device coordinates."
+      }
     }
   ],
   "relationships": [
@@ -8070,6 +8118,22 @@
       "strength": "optional",
       "surface": "mackinac-bridge-ship-watch",
       "reason": "Ship watchers who will drive across get bridge status, wind and traffic on Mackinac Bridge Live."
+    },
+    {
+      "from": "sturgeon-bay-ship-watch",
+      "to": "winter-layup",
+      "type": "related-tool",
+      "strength": "optional",
+      "surface": "sturgeon-bay-ship-watch",
+      "reason": "Open the canonical Great Lakes winter fleet ledger and vessel stories."
+    },
+    {
+      "from": "sturgeon-bay-ship-watch",
+      "to": "ship-tracker",
+      "type": "broader-tracking",
+      "strength": "optional",
+      "surface": "sturgeon-bay-ship-watch",
+      "reason": "Open the authorized existing Great Lakes ship tracker."
     }
   ],
   "cannibalizationGroups": [
