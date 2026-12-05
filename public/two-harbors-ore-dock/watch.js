@@ -12,7 +12,7 @@ function select(id,pan){
  if(map){for(const [key,m] of markers)m.setStyle({weight:key===id?4:2,radius:key===id?9:6});if(pan){map.panTo(p.point,{animate:false});markers.get(id)?.openTooltip();}}
 }
 buttons.forEach(b=>{b.disabled=false;b.addEventListener('click',()=>select(b.dataset.place,true));});
-function note(s){status.textContent=s+' · Geographic references, not vessel positions. Not for navigation.';}
+function note(s){status.textContent=s+' · Geographic references and recent reported vessel positions. Not for navigation.';}
 function startMap(){
  if(!window.L){note('Interactive map unavailable; use the landmark descriptions');return;}
  try{
@@ -40,4 +40,30 @@ function camera(key){
 cameraButtons.forEach(b=>{b.disabled=false;b.setAttribute('aria-pressed','false');b.addEventListener('click',()=>camera(b.dataset.camera));});
 close.addEventListener('click',()=>{const previous=cameraButtons.find(b=>b.getAttribute('aria-pressed')==='true');camera(null);previous?.focus();});
 startMap();
+
+// Reuse the approved lake-wide feed, shared freshness rules and shared vessel glyphs.
+const E=window.TwoHarborsEvidence, icons=window.SeawayVesselIcons, stamp=new Intl.DateTimeFormat('en-US',{timeZone:'America/Chicago',month:'short',day:'numeric',hour:'numeric',minute:'2-digit',timeZoneName:'short'});
+const vesselList=by('ais-vessels'),vesselDetail=by('ais-detail'),refresh=by('ais-refresh');
+let payload=null,failed=false,blocked=false,busy=false,selectedShip=null,shipLayer=null,ships=[];
+const label=v=>v.name||'Vessel '+v.mmsi;
+function describe(v){return (v.local?'Near Agate Bay':v.distanceNm.toFixed(1)+' nautical miles from entrance')+' · '+(Number.isFinite(v.speedKnots)?v.speedKnots.toFixed(1)+' kn':'Speed not reported')+' · '+(Number.isFinite(v.lengthMeters)?Math.round(v.lengthMeters*3.28084)+' ft':'Length unknown')+' · Reported '+stamp.format(new Date(v.seen));}
+function selectShip(id,pan){selectedShip=id;drawVessels(false);const v=ships.find(x=>String(x.mmsi)===id);if(v&&map&&pan)map.panTo([v.lat,v.lon],{animate:false});}
+function drawVessels(rebuild=true){
+ const active=document.activeElement,focused=active?.dataset?.ship;
+ if(rebuild){const now=Date.now(),age=now-Date.parse(payload?.checkedAt);ships=E&&payload&&Number.isFinite(age)&&age>=-60000&&age<=30*60000?E.classify(payload.vessels,now):[];}
+ if(!ships.some(v=>String(v.mmsi)===selectedShip))selectedShip=null;
+ const local=ships.filter(v=>v.local),approach=ships.filter(v=>v.approach),visible=[...local,...approach.filter(v=>!v.local)];
+ by('ais-status').textContent=blocked?'AIS display authorization unavailable.':failed?'Refresh failed; only unexpired last reports are shown.':payload?'Feed checked '+stamp.format(new Date(payload.checkedAt))+' · '+local.length+' recent harbor-area reports. Local coverage is not established by a successful lake-wide response.':'AIS reports unavailable.';
+ by('ais-answer').textContent=blocked||!payload||failed&&!ships.length?'Current AIS evidence unavailable. Dock occupancy is unknown, not empty.':local.length?local.length+' recent vessel report'+(local.length===1?'':'s')+' near Agate Bay. Exact berth occupancy is unknown.':approach.length?label(approach[0])+' reports Two Harbors as destination and a course toward the entrance. Arrival is not confirmed.':'No qualifying harbor or approach report. Dock occupancy is unknown, not empty.';
+ by('ais-credit').textContent=payload?'Source: '+payload.attribution.map(a=>String(a.credit||a.source)).join(' · '):'';
+ const docks=by('dock-evidence');docks.replaceChildren();for(const id of ['dock1','dock2']){const near=ships.filter(v=>v.dock===id);docks.append(node('p',(id==='dock1'?'Dock 1: ':'Dock 2: ')+(near.length?near.map(label).join(', ')+' — low-speed report near mapped center; berth and loading unconfirmed.':'Occupancy unknown; no qualifying center-proximity report.')));}
+ vesselList.replaceChildren();for(const v of visible){const b=node('button',label(v));b.type='button';b.dataset.ship=String(v.mmsi);b.setAttribute('aria-pressed',String(selectedShip===String(v.mmsi)));b.addEventListener('click',()=>selectShip(String(v.mmsi),true));const li=node('li');li.append(b,node('small',describe(v)));if(v.scenario)li.append(node('small','Speed scenario (±20%): '+stamp.format(new Date(v.scenario.earliest))+' – '+stamp.format(new Date(v.scenario.latest))+'; straight-line, not a validated ETA.'));vesselList.append(li);}
+ if(!visible.length)vesselList.append(node('li','No qualifying current report; the harbor may still have traffic.'));
+ vesselDetail.replaceChildren();const v=ships.find(x=>String(x.mmsi)===selectedShip);if(v)vesselDetail.append(node('h3',label(v)),node('p',describe(v)),node('p','Crew-entered destination: '+(v.destination||'Not reported')+'. A position cannot confirm loading.'));
+ if(map&&icons){if(!shipLayer)shipLayer=L.layerGroup().addTo(map);shipLayer.clearLayers();for(const x of visible){const g=icons.icon(x,{zoom:map.getZoom(),selected:String(x.mmsi)===selectedShip});const marker=L.marker([x.lat,x.lon],{icon:L.divIcon({className:'live-vessel-marker ship-map-marker soo-ais-symbol type-'+g.kind+' size-'+g.band+(String(x.mmsi)===selectedShip?' is-selected':''),html:'<span class="ship-glyph" aria-hidden="true">'+g.html+'</span>',iconSize:g.size,iconAnchor:g.size.map(n=>n/2)}),title:label(x)}).addTo(shipLayer);marker.bindTooltip(node('span',label(x)));marker.on('click',()=>selectShip(String(x.mmsi),false));}}
+ if(focused&&active&&!active.isConnected){const replacement=[...vesselList.querySelectorAll('button')].find(b=>b.dataset.ship===focused);(replacement||refresh).focus({preventScroll:true});}
+}
+async function loadShips(){if(busy||!E)return;busy=true;refresh.disabled=true;try{const r=await fetch('/api/freighter-ais?shipWatch=1',{signal:AbortSignal.timeout(12000),cache:'no-store'});const p=await r.json();if(r.status===403){blocked=true;failed=false;payload=null;return;}if(!r.ok||!p.ok||p.displayPolicy!=='authorized-ship-watch-v1'||!Array.isArray(p.vessels)||!Array.isArray(p.attribution)||!Number.isFinite(Date.parse(p.checkedAt)))throw Error('Invalid feed');payload=p;failed=false;blocked=false;}catch{failed=true;}finally{busy=false;refresh.disabled=false;drawVessels();}}
+refresh.addEventListener('click',loadShips);refresh.disabled=!E;loadShips();setInterval(()=>{if(!document.hidden&&!blocked)loadShips();},60000);setInterval(()=>{if(!document.hidden&&payload)drawVessels();},15000);document.addEventListener('visibilitychange',()=>{if(!document.hidden){drawVessels();if(!blocked)loadShips();}});
+
 })();

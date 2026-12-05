@@ -5385,7 +5385,7 @@
       "networkRole": "supporting-destination",
       "searchTreatment": {
         "status": "noindex-pilot",
-        "note": "Source-backed harbor viewing pilot; live AIS authorization, schedule and visual acceptance pending. No sitemap or broad discovery."
+        "note": "Owner-authorized AIS position pilot; local coverage, berth geometry, schedule and visual acceptance pending. No sitemap or broad discovery."
       },
       "searchEvidence": {
         "status": "not-measured",
