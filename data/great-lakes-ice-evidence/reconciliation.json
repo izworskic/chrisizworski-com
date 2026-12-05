@@ -1,17 +1,17 @@
 {
-  "as_of": "2026-12-04T11:08:43.121088Z",
+  "as_of": "2026-12-05T03:43:00.518344Z",
   "forecast_states": {
-    "INVENTORY_ONLY": 51,
+    "INVENTORY_ONLY": 57,
     "MISSING_FORECAST": 8,
-    "NOT_YET_DUE": 944,
-    "PROVISIONAL_FIELD": 13
+    "NOT_YET_DUE": 936,
+    "PROVISIONAL_FIELD": 15
   },
   "outcome_states": {
-    "DATE_MATCHED_UNQUALIFIED": 40,
-    "NOT_YET_DUE": 976
+    "DATE_MATCHED_UNQUALIFIED": 48,
+    "NOT_YET_DUE": 968
   },
   "quarantined_receipts": [],
-  "raw_receipts": 372,
+  "raw_receipts": 420,
   "reason": "Date-only outcome time, domain masks and prospective independent validation remain unqualified.",
   "rejected_observations": [],
   "release_eligible": false,
@@ -28,7 +28,7 @@
       "outcome_state": "DATE_MATCHED_UNQUALIFIED",
       "outcomes": {
         "Superior": {
-          "evidence_count": 3,
+          "evidence_count": 4,
           "first_seen_at": "2026-11-29T03:08:12.576918Z",
           "first_sha256": "4b5890c90ed52c4e52bfcb774cf3decdbbee0b3385d2daa431cb4c6caf8a6f21",
           "first_value_pct": 0.01,
@@ -58,7 +58,7 @@
       "outcome_state": "DATE_MATCHED_UNQUALIFIED",
       "outcomes": {
         "Superior": {
-          "evidence_count": 1,
+          "evidence_count": 2,
           "first_seen_at": "2026-12-04T11:08:39.476544Z",
           "first_sha256": "edf3f86c5425d28698925b647d10c685749938668621683dba74c4ce54e64e06",
           "first_value_pct": 0.0,
@@ -88,7 +88,7 @@
       "outcome_state": "DATE_MATCHED_UNQUALIFIED",
       "outcomes": {
         "Huron": {
-          "evidence_count": 3,
+          "evidence_count": 4,
           "first_seen_at": "2026-11-29T03:08:12.576918Z",
           "first_sha256": "4b5890c90ed52c4e52bfcb774cf3decdbbee0b3385d2daa431cb4c6caf8a6f21",
           "first_value_pct": 0.0,
@@ -104,143 +104,7 @@
           ]
         },
         "Michigan": {
-          "evidence_count": 3,
-          "first_seen_at": "2026-11-29T03:08:12.576918Z",
-          "first_sha256": "4b5890c90ed52c4e52bfcb774cf3decdbbee0b3385d2daa431cb4c6caf8a6f21",
-          "first_value_pct": 0.0,
-          "revised": false,
-          "state": "DATE_MATCHED_UNQUALIFIED",
-          "time_precision": "calendar date, not exact-hour outcome",
-          "versions": [
-            {
-              "pct": 0.0,
-              "seen_at": "2026-11-29T03:08:12.576918Z",
-              "sha256": "4b5890c90ed52c4e52bfcb774cf3decdbbee0b3385d2daa431cb4c6caf8a6f21"
-            }
-          ]
-        }
-      },
-      "provisional_domain_pct": null,
-      "score_eligible": false,
-      "valid_at": "2026-11-28T12:00:00Z"
-    },
-    {
-      "cycle_at": "2026-11-25T12:00:00Z",
-      "decision_cutoff": "2026-11-26T12:00:00Z",
-      "forecast_state": "INVENTORY_ONLY",
-      "lead_hours": 120,
-      "model": "lmhofs",
-      "mos_captured": true,
-      "outcome_state": "DATE_MATCHED_UNQUALIFIED",
-      "outcomes": {
-        "Huron": {
-          "evidence_count": 1,
-          "first_seen_at": "2026-12-04T11:08:39.476544Z",
-          "first_sha256": "edf3f86c5425d28698925b647d10c685749938668621683dba74c4ce54e64e06",
-          "first_value_pct": 0.0,
-          "revised": false,
-          "state": "DATE_MATCHED_UNQUALIFIED",
-          "time_precision": "calendar date, not exact-hour outcome",
-          "versions": [
-            {
-              "pct": 0.0,
-              "seen_at": "2026-12-04T11:08:39.476544Z",
-              "sha256": "edf3f86c5425d28698925b647d10c685749938668621683dba74c4ce54e64e06"
-            }
-          ]
-        },
-        "Michigan": {
-          "evidence_count": 1,
-          "first_seen_at": "2026-12-04T11:08:39.476544Z",
-          "first_sha256": "edf3f86c5425d28698925b647d10c685749938668621683dba74c4ce54e64e06",
-          "first_value_pct": 0.0,
-          "revised": false,
-          "state": "DATE_MATCHED_UNQUALIFIED",
-          "time_precision": "calendar date, not exact-hour outcome",
-          "versions": [
-            {
-              "pct": 0.0,
-              "seen_at": "2026-12-04T11:08:39.476544Z",
-              "sha256": "edf3f86c5425d28698925b647d10c685749938668621683dba74c4ce54e64e06"
-            }
-          ]
-        }
-      },
-      "provisional_domain_pct": null,
-      "score_eligible": false,
-      "valid_at": "2026-11-30T12:00:00Z"
-    },
-    {
-      "cycle_at": "2026-11-25T12:00:00Z",
-      "decision_cutoff": "2026-11-26T12:00:00Z",
-      "forecast_state": "PROVISIONAL_FIELD",
-      "lead_hours": 72,
-      "model": "leofs",
-      "mos_captured": true,
-      "outcome_state": "DATE_MATCHED_UNQUALIFIED",
-      "outcomes": {
-        "Erie": {
-          "evidence_count": 3,
-          "first_seen_at": "2026-11-29T03:08:12.576918Z",
-          "first_sha256": "4b5890c90ed52c4e52bfcb774cf3decdbbee0b3385d2daa431cb4c6caf8a6f21",
-          "first_value_pct": 0.0,
-          "revised": false,
-          "state": "DATE_MATCHED_UNQUALIFIED",
-          "time_precision": "calendar date, not exact-hour outcome",
-          "versions": [
-            {
-              "pct": 0.0,
-              "seen_at": "2026-11-29T03:08:12.576918Z",
-              "sha256": "4b5890c90ed52c4e52bfcb774cf3decdbbee0b3385d2daa431cb4c6caf8a6f21"
-            }
-          ]
-        }
-      },
-      "provisional_domain_pct": 0.0,
-      "score_eligible": false,
-      "valid_at": "2026-11-28T12:00:00Z"
-    },
-    {
-      "cycle_at": "2026-11-25T12:00:00Z",
-      "decision_cutoff": "2026-11-26T12:00:00Z",
-      "forecast_state": "INVENTORY_ONLY",
-      "lead_hours": 120,
-      "model": "leofs",
-      "mos_captured": true,
-      "outcome_state": "DATE_MATCHED_UNQUALIFIED",
-      "outcomes": {
-        "Erie": {
-          "evidence_count": 1,
-          "first_seen_at": "2026-12-04T11:08:39.476544Z",
-          "first_sha256": "edf3f86c5425d28698925b647d10c685749938668621683dba74c4ce54e64e06",
-          "first_value_pct": 0.0,
-          "revised": false,
-          "state": "DATE_MATCHED_UNQUALIFIED",
-          "time_precision": "calendar date, not exact-hour outcome",
-          "versions": [
-            {
-              "pct": 0.0,
-              "seen_at": "2026-12-04T11:08:39.476544Z",
-              "sha256": "edf3f86c5425d28698925b647d10c685749938668621683dba74c4ce54e64e06"
-            }
-          ]
-        }
-      },
-      "provisional_domain_pct": null,
-      "score_eligible": false,
-      "valid_at": "2026-11-30T12:00:00Z"
-    },
-    {
-      "cycle_at": "2026-11-25T12:00:00Z",
-      "decision_cutoff": "2026-11-26T12:00:00Z",
-      "forecast_state": "INVENTORY_ONLY",
-      "lead_hours": 72,
-      "model": "loofs",
-      "mos_captured": true,
-      "outcome_state": "DATE_MATCHED_UNQUALIFIED",
-      "outcomes": {
-        "Ontario": {
-          "evidence_count": 3,
+          "evidence_count": 4,
           "first_seen_at": "2026-11-29T03:08:12.576918Z",
           "first_sha256": "4b5890c90ed52c4e52bfcb774cf3decdbbee0b3385d2daa431cb4c6caf8a6f21",
           "first_value_pct": 0.0,
@@ -265,12 +129,148 @@
       "decision_cutoff": "2026-11-26T12:00:00Z",
       "forecast_state": "INVENTORY_ONLY",
       "lead_hours": 120,
+      "model": "lmhofs",
+      "mos_captured": true,
+      "outcome_state": "DATE_MATCHED_UNQUALIFIED",
+      "outcomes": {
+        "Huron": {
+          "evidence_count": 2,
+          "first_seen_at": "2026-12-04T11:08:39.476544Z",
+          "first_sha256": "edf3f86c5425d28698925b647d10c685749938668621683dba74c4ce54e64e06",
+          "first_value_pct": 0.0,
+          "revised": false,
+          "state": "DATE_MATCHED_UNQUALIFIED",
+          "time_precision": "calendar date, not exact-hour outcome",
+          "versions": [
+            {
+              "pct": 0.0,
+              "seen_at": "2026-12-04T11:08:39.476544Z",
+              "sha256": "edf3f86c5425d28698925b647d10c685749938668621683dba74c4ce54e64e06"
+            }
+          ]
+        },
+        "Michigan": {
+          "evidence_count": 2,
+          "first_seen_at": "2026-12-04T11:08:39.476544Z",
+          "first_sha256": "edf3f86c5425d28698925b647d10c685749938668621683dba74c4ce54e64e06",
+          "first_value_pct": 0.0,
+          "revised": false,
+          "state": "DATE_MATCHED_UNQUALIFIED",
+          "time_precision": "calendar date, not exact-hour outcome",
+          "versions": [
+            {
+              "pct": 0.0,
+              "seen_at": "2026-12-04T11:08:39.476544Z",
+              "sha256": "edf3f86c5425d28698925b647d10c685749938668621683dba74c4ce54e64e06"
+            }
+          ]
+        }
+      },
+      "provisional_domain_pct": null,
+      "score_eligible": false,
+      "valid_at": "2026-11-30T12:00:00Z"
+    },
+    {
+      "cycle_at": "2026-11-25T12:00:00Z",
+      "decision_cutoff": "2026-11-26T12:00:00Z",
+      "forecast_state": "PROVISIONAL_FIELD",
+      "lead_hours": 72,
+      "model": "leofs",
+      "mos_captured": true,
+      "outcome_state": "DATE_MATCHED_UNQUALIFIED",
+      "outcomes": {
+        "Erie": {
+          "evidence_count": 4,
+          "first_seen_at": "2026-11-29T03:08:12.576918Z",
+          "first_sha256": "4b5890c90ed52c4e52bfcb774cf3decdbbee0b3385d2daa431cb4c6caf8a6f21",
+          "first_value_pct": 0.0,
+          "revised": false,
+          "state": "DATE_MATCHED_UNQUALIFIED",
+          "time_precision": "calendar date, not exact-hour outcome",
+          "versions": [
+            {
+              "pct": 0.0,
+              "seen_at": "2026-11-29T03:08:12.576918Z",
+              "sha256": "4b5890c90ed52c4e52bfcb774cf3decdbbee0b3385d2daa431cb4c6caf8a6f21"
+            }
+          ]
+        }
+      },
+      "provisional_domain_pct": 0.0,
+      "score_eligible": false,
+      "valid_at": "2026-11-28T12:00:00Z"
+    },
+    {
+      "cycle_at": "2026-11-25T12:00:00Z",
+      "decision_cutoff": "2026-11-26T12:00:00Z",
+      "forecast_state": "INVENTORY_ONLY",
+      "lead_hours": 120,
+      "model": "leofs",
+      "mos_captured": true,
+      "outcome_state": "DATE_MATCHED_UNQUALIFIED",
+      "outcomes": {
+        "Erie": {
+          "evidence_count": 2,
+          "first_seen_at": "2026-12-04T11:08:39.476544Z",
+          "first_sha256": "edf3f86c5425d28698925b647d10c685749938668621683dba74c4ce54e64e06",
+          "first_value_pct": 0.0,
+          "revised": false,
+          "state": "DATE_MATCHED_UNQUALIFIED",
+          "time_precision": "calendar date, not exact-hour outcome",
+          "versions": [
+            {
+              "pct": 0.0,
+              "seen_at": "2026-12-04T11:08:39.476544Z",
+              "sha256": "edf3f86c5425d28698925b647d10c685749938668621683dba74c4ce54e64e06"
+            }
+          ]
+        }
+      },
+      "provisional_domain_pct": null,
+      "score_eligible": false,
+      "valid_at": "2026-11-30T12:00:00Z"
+    },
+    {
+      "cycle_at": "2026-11-25T12:00:00Z",
+      "decision_cutoff": "2026-11-26T12:00:00Z",
+      "forecast_state": "INVENTORY_ONLY",
+      "lead_hours": 72,
       "model": "loofs",
       "mos_captured": true,
       "outcome_state": "DATE_MATCHED_UNQUALIFIED",
       "outcomes": {
         "Ontario": {
-          "evidence_count": 1,
+          "evidence_count": 4,
+          "first_seen_at": "2026-11-29T03:08:12.576918Z",
+          "first_sha256": "4b5890c90ed52c4e52bfcb774cf3decdbbee0b3385d2daa431cb4c6caf8a6f21",
+          "first_value_pct": 0.0,
+          "revised": false,
+          "state": "DATE_MATCHED_UNQUALIFIED",
+          "time_precision": "calendar date, not exact-hour outcome",
+          "versions": [
+            {
+              "pct": 0.0,
+              "seen_at": "2026-11-29T03:08:12.576918Z",
+              "sha256": "4b5890c90ed52c4e52bfcb774cf3decdbbee0b3385d2daa431cb4c6caf8a6f21"
+            }
+          ]
+        }
+      },
+      "provisional_domain_pct": null,
+      "score_eligible": false,
+      "valid_at": "2026-11-28T12:00:00Z"
+    },
+    {
+      "cycle_at": "2026-11-25T12:00:00Z",
+      "decision_cutoff": "2026-11-26T12:00:00Z",
+      "forecast_state": "INVENTORY_ONLY",
+      "lead_hours": 120,
+      "model": "loofs",
+      "mos_captured": true,
+      "outcome_state": "DATE_MATCHED_UNQUALIFIED",
+      "outcomes": {
+        "Ontario": {
+          "evidence_count": 2,
           "first_seen_at": "2026-12-04T11:08:39.476544Z",
           "first_sha256": "edf3f86c5425d28698925b647d10c685749938668621683dba74c4ce54e64e06",
           "first_value_pct": 0.0,
@@ -300,7 +300,7 @@
       "outcome_state": "DATE_MATCHED_UNQUALIFIED",
       "outcomes": {
         "Superior": {
-          "evidence_count": 2,
+          "evidence_count": 3,
           "first_seen_at": "2026-11-30T03:36:32.816006Z",
           "first_sha256": "938e8884fb5f8d02c8957fcca5175b60f14e0e0892261dd0788ece0c844055ed",
           "first_value_pct": 0.0,
@@ -330,7 +330,7 @@
       "outcome_state": "DATE_MATCHED_UNQUALIFIED",
       "outcomes": {
         "Superior": {
-          "evidence_count": 1,
+          "evidence_count": 2,
           "first_seen_at": "2026-12-04T11:08:39.476544Z",
           "first_sha256": "edf3f86c5425d28698925b647d10c685749938668621683dba74c4ce54e64e06",
           "first_value_pct": 0.0,
@@ -360,7 +360,7 @@
       "outcome_state": "DATE_MATCHED_UNQUALIFIED",
       "outcomes": {
         "Huron": {
-          "evidence_count": 2,
+          "evidence_count": 3,
           "first_seen_at": "2026-11-30T03:36:32.816006Z",
           "first_sha256": "938e8884fb5f8d02c8957fcca5175b60f14e0e0892261dd0788ece0c844055ed",
           "first_value_pct": 0.0,
@@ -376,7 +376,7 @@
           ]
         },
         "Michigan": {
-          "evidence_count": 2,
+          "evidence_count": 3,
           "first_seen_at": "2026-11-30T03:36:32.816006Z",
           "first_sha256": "938e8884fb5f8d02c8957fcca5175b60f14e0e0892261dd0788ece0c844055ed",
           "first_value_pct": 0.0,
@@ -406,7 +406,7 @@
       "outcome_state": "DATE_MATCHED_UNQUALIFIED",
       "outcomes": {
         "Huron": {
-          "evidence_count": 1,
+          "evidence_count": 2,
           "first_seen_at": "2026-12-04T11:08:39.476544Z",
           "first_sha256": "edf3f86c5425d28698925b647d10c685749938668621683dba74c4ce54e64e06",
           "first_value_pct": 0.0,
@@ -422,7 +422,7 @@
           ]
         },
         "Michigan": {
-          "evidence_count": 1,
+          "evidence_count": 2,
           "first_seen_at": "2026-12-04T11:08:39.476544Z",
           "first_sha256": "edf3f86c5425d28698925b647d10c685749938668621683dba74c4ce54e64e06",
           "first_value_pct": 0.0,
@@ -452,7 +452,7 @@
       "outcome_state": "DATE_MATCHED_UNQUALIFIED",
       "outcomes": {
         "Erie": {
-          "evidence_count": 2,
+          "evidence_count": 3,
           "first_seen_at": "2026-11-30T03:36:32.816006Z",
           "first_sha256": "938e8884fb5f8d02c8957fcca5175b60f14e0e0892261dd0788ece0c844055ed",
           "first_value_pct": 0.0,
@@ -482,7 +482,7 @@
       "outcome_state": "DATE_MATCHED_UNQUALIFIED",
       "outcomes": {
         "Erie": {
-          "evidence_count": 1,
+          "evidence_count": 2,
           "first_seen_at": "2026-12-04T11:08:39.476544Z",
           "first_sha256": "edf3f86c5425d28698925b647d10c685749938668621683dba74c4ce54e64e06",
           "first_value_pct": 0.0,
@@ -512,7 +512,7 @@
       "outcome_state": "DATE_MATCHED_UNQUALIFIED",
       "outcomes": {
         "Ontario": {
-          "evidence_count": 2,
+          "evidence_count": 3,
           "first_seen_at": "2026-11-30T03:36:32.816006Z",
           "first_sha256": "938e8884fb5f8d02c8957fcca5175b60f14e0e0892261dd0788ece0c844055ed",
           "first_value_pct": 0.0,
@@ -542,7 +542,7 @@
       "outcome_state": "DATE_MATCHED_UNQUALIFIED",
       "outcomes": {
         "Ontario": {
-          "evidence_count": 1,
+          "evidence_count": 2,
           "first_seen_at": "2026-12-04T11:08:39.476544Z",
           "first_sha256": "edf3f86c5425d28698925b647d10c685749938668621683dba74c4ce54e64e06",
           "first_value_pct": 0.0,
@@ -572,7 +572,7 @@
       "outcome_state": "DATE_MATCHED_UNQUALIFIED",
       "outcomes": {
         "Superior": {
-          "evidence_count": 1,
+          "evidence_count": 2,
           "first_seen_at": "2026-12-04T11:08:39.476544Z",
           "first_sha256": "edf3f86c5425d28698925b647d10c685749938668621683dba74c4ce54e64e06",
           "first_value_pct": 0.0,
@@ -602,7 +602,7 @@
       "outcome_state": "DATE_MATCHED_UNQUALIFIED",
       "outcomes": {
         "Superior": {
-          "evidence_count": 1,
+          "evidence_count": 2,
           "first_seen_at": "2026-12-04T11:08:39.476544Z",
           "first_sha256": "edf3f86c5425d28698925b647d10c685749938668621683dba74c4ce54e64e06",
           "first_value_pct": 0.0,
@@ -632,7 +632,7 @@
       "outcome_state": "DATE_MATCHED_UNQUALIFIED",
       "outcomes": {
         "Huron": {
-          "evidence_count": 1,
+          "evidence_count": 2,
           "first_seen_at": "2026-12-04T11:08:39.476544Z",
           "first_sha256": "edf3f86c5425d28698925b647d10c685749938668621683dba74c4ce54e64e06",
           "first_value_pct": 0.0,
@@ -648,7 +648,7 @@
           ]
         },
         "Michigan": {
-          "evidence_count": 1,
+          "evidence_count": 2,
           "first_seen_at": "2026-12-04T11:08:39.476544Z",
           "first_sha256": "edf3f86c5425d28698925b647d10c685749938668621683dba74c4ce54e64e06",
           "first_value_pct": 0.0,
@@ -678,7 +678,7 @@
       "outcome_state": "DATE_MATCHED_UNQUALIFIED",
       "outcomes": {
         "Huron": {
-          "evidence_count": 1,
+          "evidence_count": 2,
           "first_seen_at": "2026-12-04T11:08:39.476544Z",
           "first_sha256": "edf3f86c5425d28698925b647d10c685749938668621683dba74c4ce54e64e06",
           "first_value_pct": 0.0,
@@ -694,7 +694,7 @@
           ]
         },
         "Michigan": {
-          "evidence_count": 1,
+          "evidence_count": 2,
           "first_seen_at": "2026-12-04T11:08:39.476544Z",
           "first_sha256": "edf3f86c5425d28698925b647d10c685749938668621683dba74c4ce54e64e06",
           "first_value_pct": 0.0,
@@ -724,7 +724,7 @@
       "outcome_state": "DATE_MATCHED_UNQUALIFIED",
       "outcomes": {
         "Erie": {
-          "evidence_count": 1,
+          "evidence_count": 2,
           "first_seen_at": "2026-12-04T11:08:39.476544Z",
           "first_sha256": "edf3f86c5425d28698925b647d10c685749938668621683dba74c4ce54e64e06",
           "first_value_pct": 0.0,
@@ -754,7 +754,7 @@
       "outcome_state": "DATE_MATCHED_UNQUALIFIED",
       "outcomes": {
         "Erie": {
-          "evidence_count": 1,
+          "evidence_count": 2,
           "first_seen_at": "2026-12-04T11:08:39.476544Z",
           "first_sha256": "edf3f86c5425d28698925b647d10c685749938668621683dba74c4ce54e64e06",
           "first_value_pct": 0.0,
@@ -784,7 +784,7 @@
       "outcome_state": "DATE_MATCHED_UNQUALIFIED",
       "outcomes": {
         "Ontario": {
-          "evidence_count": 1,
+          "evidence_count": 2,
           "first_seen_at": "2026-12-04T11:08:39.476544Z",
           "first_sha256": "edf3f86c5425d28698925b647d10c685749938668621683dba74c4ce54e64e06",
           "first_value_pct": 0.0,
@@ -814,7 +814,7 @@
       "outcome_state": "DATE_MATCHED_UNQUALIFIED",
       "outcomes": {
         "Ontario": {
-          "evidence_count": 1,
+          "evidence_count": 2,
           "first_seen_at": "2026-12-04T11:08:39.476544Z",
           "first_sha256": "edf3f86c5425d28698925b647d10c685749938668621683dba74c4ce54e64e06",
           "first_value_pct": 0.0,
@@ -844,7 +844,7 @@
       "outcome_state": "DATE_MATCHED_UNQUALIFIED",
       "outcomes": {
         "Superior": {
-          "evidence_count": 1,
+          "evidence_count": 2,
           "first_seen_at": "2026-12-04T11:08:39.476544Z",
           "first_sha256": "edf3f86c5425d28698925b647d10c685749938668621683dba74c4ce54e64e06",
           "first_value_pct": 0.0,
@@ -874,7 +874,7 @@
       "outcome_state": "DATE_MATCHED_UNQUALIFIED",
       "outcomes": {
         "Superior": {
-          "evidence_count": 1,
+          "evidence_count": 2,
           "first_seen_at": "2026-12-04T11:08:39.476544Z",
           "first_sha256": "edf3f86c5425d28698925b647d10c685749938668621683dba74c4ce54e64e06",
           "first_value_pct": 0.0,
@@ -904,7 +904,7 @@
       "outcome_state": "DATE_MATCHED_UNQUALIFIED",
       "outcomes": {
         "Huron": {
-          "evidence_count": 1,
+          "evidence_count": 2,
           "first_seen_at": "2026-12-04T11:08:39.476544Z",
           "first_sha256": "edf3f86c5425d28698925b647d10c685749938668621683dba74c4ce54e64e06",
           "first_value_pct": 0.0,
@@ -920,7 +920,7 @@
           ]
         },
         "Michigan": {
-          "evidence_count": 1,
+          "evidence_count": 2,
           "first_seen_at": "2026-12-04T11:08:39.476544Z",
           "first_sha256": "edf3f86c5425d28698925b647d10c685749938668621683dba74c4ce54e64e06",
           "first_value_pct": 0.0,
@@ -950,7 +950,7 @@
       "outcome_state": "DATE_MATCHED_UNQUALIFIED",
       "outcomes": {
         "Huron": {
-          "evidence_count": 1,
+          "evidence_count": 2,
           "first_seen_at": "2026-12-04T11:08:39.476544Z",
           "first_sha256": "edf3f86c5425d28698925b647d10c685749938668621683dba74c4ce54e64e06",
           "first_value_pct": 0.0,
@@ -966,7 +966,7 @@
           ]
         },
         "Michigan": {
-          "evidence_count": 1,
+          "evidence_count": 2,
           "first_seen_at": "2026-12-04T11:08:39.476544Z",
           "first_sha256": "edf3f86c5425d28698925b647d10c685749938668621683dba74c4ce54e64e06",
           "first_value_pct": 0.0,
@@ -996,7 +996,7 @@
       "outcome_state": "DATE_MATCHED_UNQUALIFIED",
       "outcomes": {
         "Erie": {
-          "evidence_count": 1,
+          "evidence_count": 2,
           "first_seen_at": "2026-12-04T11:08:39.476544Z",
           "first_sha256": "edf3f86c5425d28698925b647d10c685749938668621683dba74c4ce54e64e06",
           "first_value_pct": 0.0,
@@ -1026,7 +1026,7 @@
       "outcome_state": "DATE_MATCHED_UNQUALIFIED",
       "outcomes": {
         "Erie": {
-          "evidence_count": 1,
+          "evidence_count": 2,
           "first_seen_at": "2026-12-04T11:08:39.476544Z",
           "first_sha256": "edf3f86c5425d28698925b647d10c685749938668621683dba74c4ce54e64e06",
           "first_value_pct": 0.0,
@@ -1056,7 +1056,7 @@
       "outcome_state": "DATE_MATCHED_UNQUALIFIED",
       "outcomes": {
         "Ontario": {
-          "evidence_count": 1,
+          "evidence_count": 2,
           "first_seen_at": "2026-12-04T11:08:39.476544Z",
           "first_sha256": "edf3f86c5425d28698925b647d10c685749938668621683dba74c4ce54e64e06",
           "first_value_pct": 0.0,
@@ -1086,7 +1086,7 @@
       "outcome_state": "DATE_MATCHED_UNQUALIFIED",
       "outcomes": {
         "Ontario": {
-          "evidence_count": 1,
+          "evidence_count": 2,
           "first_seen_at": "2026-12-04T11:08:39.476544Z",
           "first_sha256": "edf3f86c5425d28698925b647d10c685749938668621683dba74c4ce54e64e06",
           "first_value_pct": 0.0,
@@ -1116,7 +1116,7 @@
       "outcome_state": "DATE_MATCHED_UNQUALIFIED",
       "outcomes": {
         "Superior": {
-          "evidence_count": 1,
+          "evidence_count": 2,
           "first_seen_at": "2026-12-04T11:08:39.476544Z",
           "first_sha256": "edf3f86c5425d28698925b647d10c685749938668621683dba74c4ce54e64e06",
           "first_value_pct": 0.0,
@@ -1143,8 +1143,25 @@
       "lead_hours": 120,
       "model": "lsofs",
       "mos_captured": true,
-      "outcome_state": "NOT_YET_DUE",
-      "outcomes": {},
+      "outcome_state": "DATE_MATCHED_UNQUALIFIED",
+      "outcomes": {
+        "Superior": {
+          "evidence_count": 1,
+          "first_seen_at": "2026-12-05T03:42:51.645449Z",
+          "first_sha256": "baa0341f4ede6875043203b4708acaeb097156ebd36afda8868a86385bebd5cf",
+          "first_value_pct": 0.0,
+          "revised": false,
+          "state": "DATE_MATCHED_UNQUALIFIED",
+          "time_precision": "calendar date, not exact-hour outcome",
+          "versions": [
+            {
+              "pct": 0.0,
+              "seen_at": "2026-12-05T03:42:51.645449Z",
+              "sha256": "baa0341f4ede6875043203b4708acaeb097156ebd36afda8868a86385bebd5cf"
+            }
+          ]
+        }
+      },
       "provisional_domain_pct": null,
       "score_eligible": false,
       "valid_at": "2026-12-04T12:00:00Z"
@@ -1159,7 +1176,7 @@
       "outcome_state": "DATE_MATCHED_UNQUALIFIED",
       "outcomes": {
         "Huron": {
-          "evidence_count": 1,
+          "evidence_count": 2,
           "first_seen_at": "2026-12-04T11:08:39.476544Z",
           "first_sha256": "edf3f86c5425d28698925b647d10c685749938668621683dba74c4ce54e64e06",
           "first_value_pct": 0.0,
@@ -1175,7 +1192,7 @@
           ]
         },
         "Michigan": {
-          "evidence_count": 1,
+          "evidence_count": 2,
           "first_seen_at": "2026-12-04T11:08:39.476544Z",
           "first_sha256": "edf3f86c5425d28698925b647d10c685749938668621683dba74c4ce54e64e06",
           "first_value_pct": 0.0,
@@ -1202,8 +1219,41 @@
       "lead_hours": 120,
       "model": "lmhofs",
       "mos_captured": true,
-      "outcome_state": "NOT_YET_DUE",
-      "outcomes": {},
+      "outcome_state": "DATE_MATCHED_UNQUALIFIED",
+      "outcomes": {
+        "Huron": {
+          "evidence_count": 1,
+          "first_seen_at": "2026-12-05T03:42:51.645449Z",
+          "first_sha256": "baa0341f4ede6875043203b4708acaeb097156ebd36afda8868a86385bebd5cf",
+          "first_value_pct": 0.0,
+          "revised": false,
+          "state": "DATE_MATCHED_UNQUALIFIED",
+          "time_precision": "calendar date, not exact-hour outcome",
+          "versions": [
+            {
+              "pct": 0.0,
+              "seen_at": "2026-12-05T03:42:51.645449Z",
+              "sha256": "baa0341f4ede6875043203b4708acaeb097156ebd36afda8868a86385bebd5cf"
+            }
+          ]
+        },
+        "Michigan": {
+          "evidence_count": 1,
+          "first_seen_at": "2026-12-05T03:42:51.645449Z",
+          "first_sha256": "baa0341f4ede6875043203b4708acaeb097156ebd36afda8868a86385bebd5cf",
+          "first_value_pct": 0.0,
+          "revised": false,
+          "state": "DATE_MATCHED_UNQUALIFIED",
+          "time_precision": "calendar date, not exact-hour outcome",
+          "versions": [
+            {
+              "pct": 0.0,
+              "seen_at": "2026-12-05T03:42:51.645449Z",
+              "sha256": "baa0341f4ede6875043203b4708acaeb097156ebd36afda8868a86385bebd5cf"
+            }
+          ]
+        }
+      },
       "provisional_domain_pct": null,
       "score_eligible": false,
       "valid_at": "2026-12-04T12:00:00Z"
@@ -1218,7 +1268,7 @@
       "outcome_state": "DATE_MATCHED_UNQUALIFIED",
       "outcomes": {
         "Erie": {
-          "evidence_count": 1,
+          "evidence_count": 2,
           "first_seen_at": "2026-12-04T11:08:39.476544Z",
           "first_sha256": "edf3f86c5425d28698925b647d10c685749938668621683dba74c4ce54e64e06",
           "first_value_pct": 0.0,
@@ -1245,8 +1295,25 @@
       "lead_hours": 120,
       "model": "leofs",
       "mos_captured": true,
-      "outcome_state": "NOT_YET_DUE",
-      "outcomes": {},
+      "outcome_state": "DATE_MATCHED_UNQUALIFIED",
+      "outcomes": {
+        "Erie": {
+          "evidence_count": 1,
+          "first_seen_at": "2026-12-05T03:42:51.645449Z",
+          "first_sha256": "baa0341f4ede6875043203b4708acaeb097156ebd36afda8868a86385bebd5cf",
+          "first_value_pct": 0.0,
+          "revised": false,
+          "state": "DATE_MATCHED_UNQUALIFIED",
+          "time_precision": "calendar date, not exact-hour outcome",
+          "versions": [
+            {
+              "pct": 0.0,
+              "seen_at": "2026-12-05T03:42:51.645449Z",
+              "sha256": "baa0341f4ede6875043203b4708acaeb097156ebd36afda8868a86385bebd5cf"
+            }
+          ]
+        }
+      },
       "provisional_domain_pct": 0.0,
       "score_eligible": false,
       "valid_at": "2026-12-04T12:00:00Z"
@@ -1261,7 +1328,7 @@
       "outcome_state": "DATE_MATCHED_UNQUALIFIED",
       "outcomes": {
         "Ontario": {
-          "evidence_count": 1,
+          "evidence_count": 2,
           "first_seen_at": "2026-12-04T11:08:39.476544Z",
           "first_sha256": "edf3f86c5425d28698925b647d10c685749938668621683dba74c4ce54e64e06",
           "first_value_pct": 0.0,
@@ -1288,8 +1355,25 @@
       "lead_hours": 120,
       "model": "loofs",
       "mos_captured": true,
-      "outcome_state": "NOT_YET_DUE",
-      "outcomes": {},
+      "outcome_state": "DATE_MATCHED_UNQUALIFIED",
+      "outcomes": {
+        "Ontario": {
+          "evidence_count": 1,
+          "first_seen_at": "2026-12-05T03:42:51.645449Z",
+          "first_sha256": "baa0341f4ede6875043203b4708acaeb097156ebd36afda8868a86385bebd5cf",
+          "first_value_pct": 0.0,
+          "revised": false,
+          "state": "DATE_MATCHED_UNQUALIFIED",
+          "time_precision": "calendar date, not exact-hour outcome",
+          "versions": [
+            {
+              "pct": 0.0,
+              "seen_at": "2026-12-05T03:42:51.645449Z",
+              "sha256": "baa0341f4ede6875043203b4708acaeb097156ebd36afda8868a86385bebd5cf"
+            }
+          ]
+        }
+      },
       "provisional_domain_pct": null,
       "score_eligible": false,
       "valid_at": "2026-12-04T12:00:00Z"
@@ -1304,7 +1388,7 @@
       "outcome_state": "DATE_MATCHED_UNQUALIFIED",
       "outcomes": {
         "Superior": {
-          "evidence_count": 1,
+          "evidence_count": 2,
           "first_seen_at": "2026-12-04T11:08:39.476544Z",
           "first_sha256": "edf3f86c5425d28698925b647d10c685749938668621683dba74c4ce54e64e06",
           "first_value_pct": 0.0,
@@ -1347,7 +1431,7 @@
       "outcome_state": "DATE_MATCHED_UNQUALIFIED",
       "outcomes": {
         "Huron": {
-          "evidence_count": 1,
+          "evidence_count": 2,
           "first_seen_at": "2026-12-04T11:08:39.476544Z",
           "first_sha256": "edf3f86c5425d28698925b647d10c685749938668621683dba74c4ce54e64e06",
           "first_value_pct": 0.0,
@@ -1363,7 +1447,7 @@
           ]
         },
         "Michigan": {
-          "evidence_count": 1,
+          "evidence_count": 2,
           "first_seen_at": "2026-12-04T11:08:39.476544Z",
           "first_sha256": "edf3f86c5425d28698925b647d10c685749938668621683dba74c4ce54e64e06",
           "first_value_pct": 0.0,
@@ -1406,7 +1490,7 @@
       "outcome_state": "DATE_MATCHED_UNQUALIFIED",
       "outcomes": {
         "Erie": {
-          "evidence_count": 1,
+          "evidence_count": 2,
           "first_seen_at": "2026-12-04T11:08:39.476544Z",
           "first_sha256": "edf3f86c5425d28698925b647d10c685749938668621683dba74c4ce54e64e06",
           "first_value_pct": 0.0,
@@ -1449,7 +1533,7 @@
       "outcome_state": "DATE_MATCHED_UNQUALIFIED",
       "outcomes": {
         "Ontario": {
-          "evidence_count": 1,
+          "evidence_count": 2,
           "first_seen_at": "2026-12-04T11:08:39.476544Z",
           "first_sha256": "edf3f86c5425d28698925b647d10c685749938668621683dba74c4ce54e64e06",
           "first_value_pct": 0.0,
@@ -1489,8 +1573,25 @@
       "lead_hours": 72,
       "model": "lsofs",
       "mos_captured": false,
-      "outcome_state": "NOT_YET_DUE",
-      "outcomes": {},
+      "outcome_state": "DATE_MATCHED_UNQUALIFIED",
+      "outcomes": {
+        "Superior": {
+          "evidence_count": 1,
+          "first_seen_at": "2026-12-05T03:42:51.645449Z",
+          "first_sha256": "baa0341f4ede6875043203b4708acaeb097156ebd36afda8868a86385bebd5cf",
+          "first_value_pct": 0.0,
+          "revised": false,
+          "state": "DATE_MATCHED_UNQUALIFIED",
+          "time_precision": "calendar date, not exact-hour outcome",
+          "versions": [
+            {
+              "pct": 0.0,
+              "seen_at": "2026-12-05T03:42:51.645449Z",
+              "sha256": "baa0341f4ede6875043203b4708acaeb097156ebd36afda8868a86385bebd5cf"
+            }
+          ]
+        }
+      },
       "provisional_domain_pct": null,
       "score_eligible": false,
       "valid_at": "2026-12-04T12:00:00Z"
@@ -1515,8 +1616,41 @@
       "lead_hours": 72,
       "model": "lmhofs",
       "mos_captured": false,
-      "outcome_state": "NOT_YET_DUE",
-      "outcomes": {},
+      "outcome_state": "DATE_MATCHED_UNQUALIFIED",
+      "outcomes": {
+        "Huron": {
+          "evidence_count": 1,
+          "first_seen_at": "2026-12-05T03:42:51.645449Z",
+          "first_sha256": "baa0341f4ede6875043203b4708acaeb097156ebd36afda8868a86385bebd5cf",
+          "first_value_pct": 0.0,
+          "revised": false,
+          "state": "DATE_MATCHED_UNQUALIFIED",
+          "time_precision": "calendar date, not exact-hour outcome",
+          "versions": [
+            {
+              "pct": 0.0,
+              "seen_at": "2026-12-05T03:42:51.645449Z",
+              "sha256": "baa0341f4ede6875043203b4708acaeb097156ebd36afda8868a86385bebd5cf"
+            }
+          ]
+        },
+        "Michigan": {
+          "evidence_count": 1,
+          "first_seen_at": "2026-12-05T03:42:51.645449Z",
+          "first_sha256": "baa0341f4ede6875043203b4708acaeb097156ebd36afda8868a86385bebd5cf",
+          "first_value_pct": 0.0,
+          "revised": false,
+          "state": "DATE_MATCHED_UNQUALIFIED",
+          "time_precision": "calendar date, not exact-hour outcome",
+          "versions": [
+            {
+              "pct": 0.0,
+              "seen_at": "2026-12-05T03:42:51.645449Z",
+              "sha256": "baa0341f4ede6875043203b4708acaeb097156ebd36afda8868a86385bebd5cf"
+            }
+          ]
+        }
+      },
       "provisional_domain_pct": null,
       "score_eligible": false,
       "valid_at": "2026-12-04T12:00:00Z"
@@ -1541,8 +1675,25 @@
       "lead_hours": 72,
       "model": "leofs",
       "mos_captured": false,
-      "outcome_state": "NOT_YET_DUE",
-      "outcomes": {},
+      "outcome_state": "DATE_MATCHED_UNQUALIFIED",
+      "outcomes": {
+        "Erie": {
+          "evidence_count": 1,
+          "first_seen_at": "2026-12-05T03:42:51.645449Z",
+          "first_sha256": "baa0341f4ede6875043203b4708acaeb097156ebd36afda8868a86385bebd5cf",
+          "first_value_pct": 0.0,
+          "revised": false,
+          "state": "DATE_MATCHED_UNQUALIFIED",
+          "time_precision": "calendar date, not exact-hour outcome",
+          "versions": [
+            {
+              "pct": 0.0,
+              "seen_at": "2026-12-05T03:42:51.645449Z",
+              "sha256": "baa0341f4ede6875043203b4708acaeb097156ebd36afda8868a86385bebd5cf"
+            }
+          ]
+        }
+      },
       "provisional_domain_pct": null,
       "score_eligible": false,
       "valid_at": "2026-12-04T12:00:00Z"
@@ -1567,8 +1718,25 @@
       "lead_hours": 72,
       "model": "loofs",
       "mos_captured": false,
-      "outcome_state": "NOT_YET_DUE",
-      "outcomes": {},
+      "outcome_state": "DATE_MATCHED_UNQUALIFIED",
+      "outcomes": {
+        "Ontario": {
+          "evidence_count": 1,
+          "first_seen_at": "2026-12-05T03:42:51.645449Z",
+          "first_sha256": "baa0341f4ede6875043203b4708acaeb097156ebd36afda8868a86385bebd5cf",
+          "first_value_pct": 0.0,
+          "revised": false,
+          "state": "DATE_MATCHED_UNQUALIFIED",
+          "time_precision": "calendar date, not exact-hour outcome",
+          "versions": [
+            {
+              "pct": 0.0,
+              "seen_at": "2026-12-05T03:42:51.645449Z",
+              "sha256": "baa0341f4ede6875043203b4708acaeb097156ebd36afda8868a86385bebd5cf"
+            }
+          ]
+        }
+      },
       "provisional_domain_pct": null,
       "score_eligible": false,
       "valid_at": "2026-12-04T12:00:00Z"
@@ -1797,10 +1965,10 @@
     {
       "cycle_at": "2026-12-04T12:00:00Z",
       "decision_cutoff": "2026-12-05T12:00:00Z",
-      "forecast_state": "NOT_YET_DUE",
+      "forecast_state": "INVENTORY_ONLY",
       "lead_hours": 72,
       "model": "lsofs",
-      "mos_captured": false,
+      "mos_captured": true,
       "outcome_state": "NOT_YET_DUE",
       "outcomes": {},
       "provisional_domain_pct": null,
@@ -1810,10 +1978,10 @@
     {
       "cycle_at": "2026-12-04T12:00:00Z",
       "decision_cutoff": "2026-12-05T12:00:00Z",
-      "forecast_state": "NOT_YET_DUE",
+      "forecast_state": "INVENTORY_ONLY",
       "lead_hours": 120,
       "model": "lsofs",
-      "mos_captured": false,
+      "mos_captured": true,
       "outcome_state": "NOT_YET_DUE",
       "outcomes": {},
       "provisional_domain_pct": null,
@@ -1823,10 +1991,10 @@
     {
       "cycle_at": "2026-12-04T12:00:00Z",
       "decision_cutoff": "2026-12-05T12:00:00Z",
-      "forecast_state": "NOT_YET_DUE",
+      "forecast_state": "INVENTORY_ONLY",
       "lead_hours": 72,
       "model": "lmhofs",
-      "mos_captured": false,
+      "mos_captured": true,
       "outcome_state": "NOT_YET_DUE",
       "outcomes": {},
       "provisional_domain_pct": null,
@@ -1836,10 +2004,10 @@
     {
       "cycle_at": "2026-12-04T12:00:00Z",
       "decision_cutoff": "2026-12-05T12:00:00Z",
-      "forecast_state": "NOT_YET_DUE",
+      "forecast_state": "INVENTORY_ONLY",
       "lead_hours": 120,
       "model": "lmhofs",
-      "mos_captured": false,
+      "mos_captured": true,
       "outcome_state": "NOT_YET_DUE",
       "outcomes": {},
       "provisional_domain_pct": null,
@@ -1849,36 +2017,36 @@
     {
       "cycle_at": "2026-12-04T12:00:00Z",
       "decision_cutoff": "2026-12-05T12:00:00Z",
-      "forecast_state": "NOT_YET_DUE",
+      "forecast_state": "PROVISIONAL_FIELD",
       "lead_hours": 72,
       "model": "leofs",
-      "mos_captured": false,
+      "mos_captured": true,
       "outcome_state": "NOT_YET_DUE",
       "outcomes": {},
-      "provisional_domain_pct": null,
+      "provisional_domain_pct": 0.0,
       "score_eligible": false,
       "valid_at": "2026-12-07T12:00:00Z"
     },
     {
       "cycle_at": "2026-12-04T12:00:00Z",
       "decision_cutoff": "2026-12-05T12:00:00Z",
-      "forecast_state": "NOT_YET_DUE",
+      "forecast_state": "PROVISIONAL_FIELD",
       "lead_hours": 120,
       "model": "leofs",
-      "mos_captured": false,
+      "mos_captured": true,
       "outcome_state": "NOT_YET_DUE",
       "outcomes": {},
-      "provisional_domain_pct": null,
+      "provisional_domain_pct": 0.0,
       "score_eligible": false,
       "valid_at": "2026-12-09T12:00:00Z"
     },
     {
       "cycle_at": "2026-12-04T12:00:00Z",
       "decision_cutoff": "2026-12-05T12:00:00Z",
-      "forecast_state": "NOT_YET_DUE",
+      "forecast_state": "INVENTORY_ONLY",
       "lead_hours": 72,
       "model": "loofs",
-      "mos_captured": false,
+      "mos_captured": true,
       "outcome_state": "NOT_YET_DUE",
       "outcomes": {},
       "provisional_domain_pct": null,
@@ -1888,10 +2056,10 @@
     {
       "cycle_at": "2026-12-04T12:00:00Z",
       "decision_cutoff": "2026-12-05T12:00:00Z",
-      "forecast_state": "NOT_YET_DUE",
+      "forecast_state": "INVENTORY_ONLY",
       "lead_hours": 120,
       "model": "loofs",
-      "mos_captured": false,
+      "mos_captured": true,
       "outcome_state": "NOT_YET_DUE",
       "outcomes": {},
       "provisional_domain_pct": null,
