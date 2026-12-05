@@ -1,0 +1,53 @@
+name: Two Harbors release evidence
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'public/two-harbors-ore-dock/**'
+      - 'tests/two-harbors-ore-dock*'
+      - 'scripts/two-harbors-source-evidence.py'
+      - '.github/workflows/two-harbors-release-evidence.yml'
+permissions:
+  contents: read
+concurrency:
+  group: two-harbors-evidence-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          npm install --prefix /tmp/two-harbors-browser --no-save --ignore-scripts playwright@1.58.2
+          echo "NODE_PATH=/tmp/two-harbors-browser/node_modules" >> "$GITHUB_ENV"
+          echo "CHROME_PATH=$(command -v google-chrome || command -v chromium)" >> "$GITHUB_ENV"
+      - run: node --test tests/two-harbors-ore-dock.test.js
+      - run: node tests/two-harbors-ore-dock-browser.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: two-harbors-browser-evidence
+          path: artifacts/two-harbors
+          retention-days: 7
+  source-evidence:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - run: python3 scripts/two-harbors-source-evidence.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: two-harbors-source-evidence
+          path: artifacts/two-harbors
+          retention-days: 7
