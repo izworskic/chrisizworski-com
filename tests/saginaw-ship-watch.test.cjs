@@ -56,10 +56,10 @@ test('mismatched identities, same-time fixes, crosswise COG and gaps never infer
    assert.notEqual(c.inspect(q,old,t).state,'passed-upstream');
  assert.notEqual(c.inspect({...q,course:91},p,t).state,'passed-upstream');
 });
-test('pilot has a live-first map and keeps source authorization server-side',()=>{
+test('page has a live-first map and keeps source authorization server-side',()=>{
  const html=fs.readFileSync('public/saginaw-river-ship-watch/index.html','utf8');
  const js=fs.readFileSync('public/assets/saginaw-ship-watch.js','utf8');
- assert.match(html,/name="robots" content="noindex,follow"/);
+ assert.doesNotMatch(html, /<meta[^>]+content="noindex(?:,follow)?"/i);
  assert.match(html,/Checking current AIS reports/);
  assert.match(html,/Current passage reports/);
  assert.match(html,/href="https:\/\/chrisizworski\.com\/saginaw-river-ship-watch\//);

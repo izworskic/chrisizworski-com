@@ -69,14 +69,14 @@ test('malformed observations and archive dates do not create a result',async()=>
  assert.equal(intervalForTrack({points:[[1,null,-87.38,0],[2,46.58,-87.38,null]]},1,2),null);
  assert.equal(intervalForTrack({points:[[1,46.58,-87.38,0]]},1,1000),null);
 });
-test('static fallback leads with unknown activity, public park and dated photo; pilot is noindex',()=>{
+test('static fallback leads with unknown activity, public park and dated photo',()=>{
  const html=fs.readFileSync(p.join(root,'index.html'),'utf8');
  assert.match(html,/Checking current AIS reports/);
  assert.match(html,/ship-watch-live-map\.js/);
  assert.doesNotMatch(html,/NOAA ARCHIVE|replay-controls|case-selector/);
  assert.match(html,/historic Lower Harbor dock/);
  assert.doesNotMatch(html,/<iframe/i);
- assert.match(html,/noindex,follow/);
+ assert.doesNotMatch(html, /<meta[^>]+content="noindex(?:,follow)?"/i);
  assert.match(html,/Lakeshore Boulevard/);
  assert.match(html,/creativecommons\.org\/licenses\/by-sa\/4\.0/);
  assert.match(html,/ais\.boatnerd\.com\/passage\/port\/Marquette/);

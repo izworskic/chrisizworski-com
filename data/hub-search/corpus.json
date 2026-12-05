@@ -933,6 +933,36 @@
    "href": "/welland-canal/"
   },
   {
+   "id": "saginaw-river-ship-watch",
+   "title": "Saginaw River Ship Watch",
+   "tags": "boating planning freighters ship watch great-lakes ais michigan bay city saginaw river",
+   "place": "",
+   "kind": "River ship watch",
+   "description": "See which ships are reported on the Saginaw River, what is between the bay and downtown, and where to watch near Wenonah Park.",
+   "months": "4,5,6,7,8,9,10,11,12",
+   "href": "/saginaw-river-ship-watch/"
+  },
+  {
+   "id": "marquette-ore-dock",
+   "title": "Marquette Upper Harbor Ore Dock Watch",
+   "tags": "boating planning freighters ship watch great-lakes ais michigan marquette upper harbor lake superior",
+   "place": "",
+   "kind": "Ore dock watch",
+   "description": "Check recent ship reports at or approaching the Upper Harbor ore dock and find a public view from Presque Isle.",
+   "months": "4,5,6,7,8,9,10,11,12",
+   "href": "/marquette-ore-dock/"
+  },
+  {
+   "id": "mackinac-bridge-ship-watch",
+   "title": "Mackinac Bridge Ship Watch",
+   "tags": "boating planning freighters ship watch great-lakes ais michigan mackinac bridge straits mackinaw city st ignace",
+   "place": "",
+   "kind": "Bridge ship watch",
+   "description": "See recent freighter reports near the center span, switch between official camera views and pick a park on either shore.",
+   "months": "4,5,6,7,8,9,10,11,12",
+   "href": "/mackinac-bridge-ship-watch/"
+  },
+  {
    "id": "calumet-river-watch",
    "title": "Chicago Calumet River Freighter & Bridge Watch",
    "tags": "boating planning ships river bridge watching chicago calumet industrial great-lakes",
@@ -995,9 +1025,9 @@
   {
    "id": "mackinac-bridge",
    "title": "Mackinac Bridge Conditions Live, Cameras, Wind Context, Traffic, and RV Guidance",
-   "tags": "boating planning",
+   "tags": "boating planning mackinac bridge crossing traffic tolls",
    "place": "",
-   "kind": "Live data",
+   "kind": "Mackinac Bridge crossing",
    "description": "The official Mackinac Bridge Authority crossing status comes first, with separate northbound and southbound cameras, NWS Straits radar, clearly labeled off-bridge NOAA observations, an hourly Mackinaw City approach forecast, RV and trailer rules, nearby Mi Drive events, driver assistance, tolls, shareable crossing reports, and a vehicle-specific Crossing Confidence label.",
    "months": "1,2,3,4,5,6,7,8,9,10,11,12",
    "href": "/mackinac-bridge-live/"
