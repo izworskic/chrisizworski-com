@@ -154,3 +154,15 @@ test('the Living Atlas has its own page and the homepage links to it', () => {
   assert.ok(atlas.includes('<link rel="canonical" href="https://chrisizworski.com/michigan-atlas/">'));
   assert.ok(!home.includes('leaflet-1.9.4.js'), 'homepage should no longer load Leaflet');
 });
+
+test('the homepage masthead scrolls away instead of staying pinned', () => {
+  const css = read('public/assets/home-front.css');
+  const rule = css.match(/\.hm-page \.hm-masthead\s*\{([^}]*)\}/);
+  assert.ok(rule, 'home-front.css overrides the masthead position');
+  assert.match(rule[1], /position:\s*relative/);
+  assert.doesNotMatch(css, /position:\s*(sticky|fixed)/, 'nothing in home-front.css pins to the viewport');
+  assert.match(home, /href="\/assets\/home-front\.css[^"]*"/, 'the homepage loads home-front.css');
+  const almanac = home.indexOf('/assets/home-almanac.css');
+  const frontCss = home.indexOf('/assets/home-front.css');
+  assert.ok(almanac > -1 && frontCss > almanac, 'home-front.css loads after home-almanac.css so the override wins');
+});

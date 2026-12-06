@@ -130,3 +130,8 @@ a.hf-card:not(.hf-card--more)::after {
 }
 .hf-card--photo img { max-height: 150px; }
 .hf-card--photo .hf-credit { margin-top: 0; }
+
+/* The masthead scrolls away with the page here instead of staying pinned to the top
+   (owner report 2026-12-06: navigation stayed locked at the top of the homepage).
+   home-almanac.css keeps its sticky masthead for the other pages that use it. */
+.hm-page .hm-masthead { position: relative; top: auto; }
