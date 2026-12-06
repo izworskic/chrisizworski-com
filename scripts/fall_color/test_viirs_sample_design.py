@@ -17,9 +17,12 @@ def fixture():
 
 class GridTests(unittest.TestCase):
     def test_fixed_geometry(self):
-        self.assertEqual(len(candidates()),72)
-        self.assertEqual(len(set(candidates().values())),72)
-        self.assertEqual(candidates()["cen:n+0:e+0"],(43.62,-84.1))
+        self.assertEqual(len(candidates()),136)
+        self.assertEqual(len(set(candidates().values())),136)
+        self.assertEqual(candidates()["cen:n+0:e+0"],(43.80,-84.65))
+        self.assertEqual(candidates()["wup:n+0:e+0"],(46.8,-89.73))
+        for region in ("cen","nwl","swl","sel"):
+            self.assertEqual(sum(k.startswith(region+":") for k in candidates()),25)
     def test_gate_and_missing_not_zero(self):
         result=aggregate(fixture())
         cen=next(r for r in result["regions"] if r["regionId"]=="cen")
