@@ -18,6 +18,7 @@ for (const [slug, [asset, width, height, alt]] of Object.entries(routes)) {
     assert.match(head, /<meta name="robots" content="max-image-preview:large">/);
     assert.match(head, new RegExp('rel="canonical" href="' + root + '/' + slug + '/"'));
     assert.deepEqual(values('og:image'), [root + asset]);
+    assert.deepEqual(values('og:image:type'), [asset.endsWith('.webp') ? 'image/webp' : 'image/jpeg']);
     assert.deepEqual(values('og:image:width'), [String(width)]);
     assert.deepEqual(values('og:image:height'), [String(height)]);
     assert.match(values('og:image:alt')[0], alt);

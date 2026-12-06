@@ -4,13 +4,13 @@
   "auditDate": "2026-11-25",
   "status": "inventory-and-framework-evaluated-per-skill-not-verified",
   "inventory": {
-    "logicalSkills": 46,
-    "mirrorFiles": 135,
-    "codex": 46,
-    "claude": 46,
-    "copilot": 43,
+    "logicalSkills": 47,
+    "mirrorFiles": 138,
+    "codex": 47,
+    "claude": 47,
+    "copilot": 44,
     "mirrorBlobMismatches": 0,
-    "dedicatedCaseSuites": 46,
+    "dedicatedCaseSuites": 47,
     "withoutDedicatedCasesLocated": 0,
     "behaviorallyEvaluated": 0,
     "provenByPairedEvidence": 0
@@ -1033,6 +1033,29 @@
         ".github/skills/custom-basemap/SKILL.md"
       ],
       "caseSuite": "docs/skill-evals/custom-basemap.md",
+      "caseCoverage": "dedicated",
+      "behavioralEvidence": {
+        "status": "NOT_VERIFIED",
+        "runs": [],
+        "decision": "retain-pending-evidence"
+      },
+      "implementationEvidence": []
+    },
+    {
+      "id": "search-image-preview",
+      "family": "Search and discovery",
+      "scope": "Large thumbnails on approved public canonicals for Google Search and Discover",
+      "expectedOutput": "Representative image, scoped metadata, protected noindex controls and measurement plan",
+      "routing": "When large search thumbnails or a scoped Google image pilot are requested",
+      "authorization": "relevant-authorized-task",
+      "documentedState": "candidate",
+      "auditedSkillBlob": "e57e66b72732a264db9aba091f698d8f76cb546e",
+      "mirrors": [
+        ".agents/skills/search-image-preview/SKILL.md",
+        ".claude/skills/search-image-preview/SKILL.md",
+        ".github/skills/search-image-preview/SKILL.md"
+      ],
+      "caseSuite": "docs/skill-evals/search-image-preview.md",
       "caseCoverage": "dedicated",
       "behavioralEvidence": {
         "status": "NOT_VERIFIED",
