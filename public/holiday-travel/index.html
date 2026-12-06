@@ -521,8 +521,8 @@ function renderDashboard(){
  else deskState('dashboard-recovery','Recovery estimate unavailable','neutral','Confirm rebooking options with the airline.');
  notifyReturnBridge();
 }
-function setDashboardWeather(state,label,tone,detail,checkedAt){
- dashboardWeather={state:state,label:label,tone:tone,detail:detail,checkedAt:checkedAt||null};
+function setDashboardWeather(state,label,tone,detail,checkedAt,partial){
+ dashboardWeather={state:state,label:label,tone:tone,detail:detail,checkedAt:checkedAt||null,partial:Boolean(partial)};
  renderDashboard();
  if(typeof window!=='undefined'){
   if(weatherExpiry)clearTimeout(weatherExpiry);
@@ -727,7 +727,7 @@ function renderLive(p,my){
   }).join('');
   var r=eng.evaluate(p);
   var stamps=list.map(function(x){return x.checkedAt}).filter(Number.isFinite),checked=new Date(stamps.length?Math.min.apply(null,stamps):Date.now()).toISOString(),suffix=partial?' '+partial+' airport(s) have incomplete coverage.':'';
-  setDashboardWeather('done',anySevere?'Significant weather warning':anyFlag?'Weather hazard in forecast':!reported?'NWS unavailable':partial?'Incomplete forecast coverage':'No named hazards in available forecast',anySevere||anyFlag||partial?'alert':'neutral','Retrieved '+faaStamp(checked)+'.'+suffix+' Not a flight delay forecast.',checked);
+  setDashboardWeather('done',anySevere?'Significant weather warning':anyFlag?'Weather hazard in forecast':!reported?'NWS unavailable':partial?'Incomplete forecast coverage':'No named hazards in available forecast',anySevere||anyFlag||partial?'alert':'neutral','Retrieved '+faaStamp(checked)+'.'+suffix+' Not a flight delay forecast.',checked,partial>0||!reported);
   var note=anySevere?'A significant winter or tropical hazard overlaps your travel day. Expect odds closer to the worst past season ('+band(r?r.worst:null)+') than the typical one. Check your airline for a travel waiver: they often allow free changes before a big storm.':anyFlag?'Some weather in the forecast. The typical-season odds may understate risk; keep an eye on updates.':partial?'Some airport weather coverage is missing. No clear-weather conclusion is possible.':'Nothing notable in the forecast for your airports that day.';if(partial&&(anySevere||anyFlag))note+=' Some airport weather coverage is missing.';
   panel.innerHTML='<h3>Live weather check · '+pretty(dateFor(depDay))+'</h3><ul>'+rows+'</ul><p class="'+(anySevere?'warn':'')+'">'+note+'</p><p class="fine">Source: <a href="https://www.weather.gov/" rel="noopener noreferrer">National Weather Service</a>, retrieved '+esc(faaStamp(checked))+'. On the day, use <a href="/flight-tracker/" data-track-tool="flight-tracker" data-placement="holiday-live">Where Is My Plane?</a> to follow your inbound aircraft.</p>';
  });

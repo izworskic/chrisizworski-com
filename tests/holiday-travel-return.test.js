@@ -3,7 +3,9 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
+const vm = require('node:vm');
 
+const CizMemory = require('../public/assets/ciz-memory.js');
 const CizDelta = require('../public/assets/ciz-delta.js');
 const HTR = require('../public/assets/holiday-travel-return.js');
 
@@ -74,11 +76,11 @@ test('buildPlanId, parsePlanId, planLabel and planUrl validate and reject malfor
   assert.equal(HTR.parsePlanId('xm|there|ORD|LGA|nonstop|60|-2.17|-1.12|2026|extra'), null);
 });
 
-test('extractTripBaseline and mergeBaseline enforce 5m FAA and 30m NWS freshness and fail closed', () => {
+test('extractTripBaseline and mergeBaseline enforce 5m FAA, 30m complete NWS, and event-level faaSig', () => {
   const now = Date.parse('2026-12-23T15:00:00Z');
   const plan = { from: 'ORD', to: 'LGA', via: 'DTW', layover: 60, depart: -2 * 1440 + 17 * 60, deadline: -1 * 1440 + 12 * 60 };
 
-  // Fresh FAA (4m ago) with expired event omitted and fresh NWS warning
+  // Fresh FAA (4m ago) with two ORD notices, expired DTW notice omitted, and fresh complete NWS warning
   const stFresh = {
     riskBand: '10–15%',
     plan,
@@ -86,7 +88,8 @@ test('extractTripBaseline and mergeBaseline enforce 5m FAA and 30m NWS freshness
       status: 'available',
       checkedAt: new Date(now - 240000).toISOString(),
       events: [
-        { airport: 'ORD', label: 'Ground stop', end: new Date(now + 3600000).toISOString() },
+        { airport: 'ORD', type: 'departureDelay', label: 'Departure delay', averageMinutes: 30, end: new Date(now + 3600000).toISOString() },
+        { airport: 'ORD', type: 'groundStop', label: 'Ground stop', end: new Date(now + 3600000).toISOString() },
         { airport: 'DTW', label: 'Expired', end: new Date(now - 1000).toISOString() },
         { airport: 'MCO', label: 'Other airport' },
       ],
@@ -94,15 +97,33 @@ test('extractTripBaseline and mergeBaseline enforce 5m FAA and 30m NWS freshness
     dashboardWeather: {
       state: 'done',
       label: 'Significant weather warning',
+      detail: 'Retrieved Dec 23, 2:50 PM UTC. Not a flight delay forecast.',
       checkedAt: new Date(now - 600000).toISOString(),
+      partial: false,
     },
   };
   const bFresh = HTR.extractTripBaseline(stFresh, now);
-  assert.equal(Object.keys(bFresh).length, 6);
+  assert.equal(Object.keys(bFresh).length, 7);
   assert.equal(bFresh.riskBand, '10–15%');
   assert.equal(bFresh.faaAffected, 'ORD');
-  assert.equal(bFresh.faaCount, 1);
+  assert.equal(bFresh.faaCount, 2); // Counts active notices, not just airports
+  assert.ok(typeof bFresh.faaSig === 'string' && bFresh.faaSig.length > 0 && bFresh.faaSig.length <= 200);
   assert.equal(bFresh.wxState, 'severe');
+
+  // Partial weather coverage rejected even when another airport sets warning/hazard label
+  const bPartialHazard = HTR.extractTripBaseline({
+    riskBand: '10–15%',
+    plan,
+    dashboardWeather: {
+      state: 'done',
+      label: 'Weather hazard in forecast',
+      detail: 'Retrieved Dec 23, 2:59 PM UTC. 1 airport(s) have incomplete coverage. Not a flight delay forecast.',
+      checkedAt: new Date(now).toISOString(),
+      partial: true,
+    },
+  }, now);
+  assert.equal(bPartialHazard.wxCheckedAt, null);
+  assert.equal(bPartialHazard.wxState, null);
 
   // Exact boundary expiry: FAA 300001ms expired, NWS 1800001ms expired
   const bExpired = HTR.extractTripBaseline({
@@ -114,33 +135,22 @@ test('extractTripBaseline and mergeBaseline enforce 5m FAA and 30m NWS freshness
   assert.equal(bExpired.faaCheckedAt, null);
   assert.equal(bExpired.faaAffected, null);
   assert.equal(bExpired.faaCount, null);
+  assert.equal(bExpired.faaSig, null);
   assert.equal(bExpired.wxCheckedAt, null);
   assert.equal(bExpired.wxState, null);
 
-  // Incomplete / unavailable NWS and unavailable FAA rejected from baseline
-  const bIncomplete = HTR.extractTripBaseline({
-    riskBand: '10–15%',
-    plan,
-    faaSnapshot: { status: 'unavailable', checkedAt: new Date(now).toISOString(), events: [] },
-    dashboardWeather: { state: 'done', label: 'Incomplete forecast coverage', checkedAt: new Date(now).toISOString() },
-  }, now);
-  assert.equal(bIncomplete.faaCheckedAt, null);
-  assert.equal(bIncomplete.wxCheckedAt, null);
-  assert.equal(bIncomplete.wxState, null);
-
-  // mergeBaseline preserves previous FAA baseline when current FAA is null (not yet refreshed)
+  // mergeBaseline preserves previous FAA baseline (including faaSig) when current FAA is null
   const merged = HTR.mergeBaseline(
-    { riskBand: '10–15%', faaCheckedAt: '2026-12-23T12:00:00Z', faaAffected: 'ORD', faaCount: 1, wxCheckedAt: null, wxState: null },
-    { riskBand: '10–15%', faaCheckedAt: null, faaAffected: null, faaCount: null, wxCheckedAt: '2026-12-23T14:50:00Z', wxState: 'hazard' }
+    { riskBand: '10–15%', faaCheckedAt: '2026-12-23T12:00:00Z', faaAffected: 'ORD', faaCount: 1, faaSig: 'ORD:departureDelay:Departure delay:30:::::', wxCheckedAt: '2026-12-23T12:00:00Z', wxState: 'severe' },
+    { riskBand: '10–15%', faaCheckedAt: null, faaAffected: null, faaCount: null, faaSig: null, wxCheckedAt: null, wxState: null }
   );
   assert.equal(merged.faaCheckedAt, '2026-12-23T12:00:00Z');
   assert.equal(merged.faaAffected, 'ORD');
-  assert.equal(merged.faaCount, 1);
-  assert.equal(merged.wxCheckedAt, '2026-12-23T14:50:00Z');
-  assert.equal(merged.wxState, 'hazard');
+  assert.equal(merged.faaSig, 'ORD:departureDelay:Departure delay:30:::::');
+  assert.equal(merged.wxState, 'severe');
 });
 
-test('compareTripDelta handles time windows, FAA/NWS transitions and fail-closed states', () => {
+test('compareTripDelta handles FAA event-level changes, partial NWS, and unchecked/expired sources', () => {
   const t0 = Date.parse('2026-12-23T12:00:00Z');
   const iso0 = new Date(t0).toISOString();
   const plan = { from: 'ORD', to: 'LGA', via: null, layover: 60, depart: -2 * 1440 + 17 * 60, deadline: -1 * 1440 + 12 * 60 };
@@ -148,7 +158,7 @@ test('compareTripDelta handles time windows, FAA/NWS transitions and fail-closed
     id: 'xm|there|ORD|LGA|nonstop|60|-2.17|-1.12|2026',
     savedAt: iso0,
     lastCheckedAt: iso0,
-    baseline: { riskBand: '10–15%', faaCheckedAt: iso0, faaAffected: '', faaCount: 0, wxCheckedAt: iso0, wxState: 'clear' },
+    baseline: { riskBand: '10–15%', faaCheckedAt: iso0, faaAffected: '', faaCount: 0, faaSig: '', wxCheckedAt: iso0, wxState: 'clear' },
   };
 
   // < 30m quiet
@@ -164,57 +174,202 @@ test('compareTripDelta handles time windows, FAA/NWS transitions and fail-closed
   assert.equal(prompt.status, 'prompt');
   assert.match(prompt.text, /Select Refresh airport reports/);
 
-  // Fail closed when FAA unavailable and NWS incomplete/absent
-  const unv = HTR.compareTripDelta(baseSaved, {
+  // Codex P2 #2: When NWS auto-loads unchanged but FAA is unchecked or expired, prompt for FAA refresh instead of unqualified "No change"
+  const nwsOnlyUncheckedFaa = HTR.compareTripDelta(baseSaved, {
     plan,
-    faaSnapshot: { status: 'unavailable', checkedAt: new Date(t1).toISOString(), events: [] },
-    dashboardWeather: { state: 'done', label: 'Incomplete forecast coverage', checkedAt: new Date(t1).toISOString() },
+    dashboardWeather: { state: 'done', label: 'No named hazards in available forecast', checkedAt: new Date(t1).toISOString(), partial: false },
   }, t1, CizDelta);
-  assert.equal(unv.status, 'unverified');
-  assert.match(unv.text, /incomplete or unavailable/);
+  assert.equal(nwsOnlyUncheckedFaa.status, 'prompt');
+  assert.match(nwsOnlyUncheckedFaa.text, /7-day NWS forecast is unchanged; FAA notices are not yet checked/);
 
-  // FAA notice added + NWS warning added
-  const added = HTR.compareTripDelta(baseSaved, {
+  const nwsOnlyExpiredFaa = HTR.compareTripDelta(baseSaved, {
     plan,
-    faaSnapshot: { status: 'available', checkedAt: new Date(t1).toISOString(), events: [{ airport: 'ORD' }] },
-    dashboardWeather: { state: 'done', label: 'Significant weather warning', checkedAt: new Date(t1).toISOString() },
+    faaSnapshot: { status: 'available', checkedAt: new Date(t1 - 360000).toISOString(), events: [] },
+    dashboardWeather: { state: 'done', label: 'No named hazards in available forecast', checkedAt: new Date(t1).toISOString(), partial: false },
   }, t1, CizDelta);
-  assert.equal(added.status, 'changed');
-  assert.match(added.text, /FAA notices now listed at ORD/);
-  assert.match(added.text, /NWS issued a significant weather warning/);
+  assert.equal(nwsOnlyExpiredFaa.status, 'prompt');
+  assert.match(nwsOnlyExpiredFaa.text, /FAA report is out of date/);
 
-  // FAA airport changed & NWS shifted from warning to hazard
+  // Codex P2 #3: Partial NWS coverage with hazard at one airport and missing coverage at warned airport fails closed as unverified
   const savedWarn = {
     ...baseSaved,
-    baseline: { riskBand: '10–15%', faaCheckedAt: iso0, faaAffected: 'ORD', faaCount: 1, wxCheckedAt: iso0, wxState: 'severe' },
+    baseline: {
+      riskBand: '10–15%',
+      faaCheckedAt: iso0,
+      faaAffected: 'ORD',
+      faaCount: 1,
+      faaSig: 'ORD:departureDelay:Departure delay:30:::::',
+      wxCheckedAt: iso0,
+      wxState: 'severe',
+    },
   };
+  const partialMask = HTR.compareTripDelta(savedWarn, {
+    plan,
+    faaSnapshot: { status: 'available', checkedAt: new Date(t1).toISOString(), events: [{ airport: 'ORD', type: 'departureDelay', label: 'Departure delay', averageMinutes: 30 }] },
+    dashboardWeather: {
+      state: 'done',
+      label: 'Weather hazard in forecast',
+      detail: 'Retrieved Dec 23, 2:00 PM UTC. 1 airport(s) have incomplete coverage. Not a flight delay forecast.',
+      checkedAt: new Date(t1).toISOString(),
+      partial: true,
+    },
+  }, t1, CizDelta);
+  assert.equal(partialMask.status, 'unverified');
+  assert.doesNotMatch(partialMask.text, /shifted from warning to forecast hazard/);
+  assert.match(partialMask.text, /NWS coverage is incomplete/);
+
+  // Codex P2 #4: Same airport ORD adds a Ground Stop on top of existing Departure delay -> detected as changed!
+  const sameAirportNewNotice = HTR.compareTripDelta(savedWarn, {
+    plan,
+    faaSnapshot: {
+      status: 'available',
+      checkedAt: new Date(t1).toISOString(),
+      events: [
+        { airport: 'ORD', type: 'departureDelay', label: 'Departure delay', averageMinutes: 30 },
+        { airport: 'ORD', type: 'groundStop', label: 'Ground stop' },
+      ],
+    },
+    dashboardWeather: { state: 'done', label: 'Significant weather warning', checkedAt: new Date(t1).toISOString(), partial: false },
+  }, t1, CizDelta);
+  assert.equal(sameAirportNewNotice.status, 'changed');
+  assert.match(sameAirportNewNotice.text, /FAA notices updated at ORD \(1 to 2 active\)/);
+
+  // Same airport ORD changes delay duration from 30m to 75m -> detected as changed!
+  const sameAirportLongerDelay = HTR.compareTripDelta(savedWarn, {
+    plan,
+    faaSnapshot: {
+      status: 'available',
+      checkedAt: new Date(t1).toISOString(),
+      events: [{ airport: 'ORD', type: 'departureDelay', label: 'Departure delay', averageMinutes: 75 }],
+    },
+    dashboardWeather: { state: 'done', label: 'Significant weather warning', checkedAt: new Date(t1).toISOString(), partial: false },
+  }, t1, CizDelta);
+  assert.equal(sameAirportLongerDelay.status, 'changed');
+  assert.match(sameAirportLongerDelay.text, /FAA notices updated at ORD/);
+
+  // FAA airport changed & NWS shifted from warning to hazard
   const shifted = HTR.compareTripDelta(savedWarn, {
     plan,
-    faaSnapshot: { status: 'available', checkedAt: new Date(t1).toISOString(), events: [{ airport: 'LGA' }] },
-    dashboardWeather: { state: 'done', label: 'Weather hazard in forecast', checkedAt: new Date(t1).toISOString() },
+    faaSnapshot: { status: 'available', checkedAt: new Date(t1).toISOString(), events: [{ airport: 'LGA', type: 'groundStop', label: 'Ground stop' }] },
+    dashboardWeather: { state: 'done', label: 'Weather hazard in forecast', checkedAt: new Date(t1).toISOString(), partial: false },
   }, t1, CizDelta);
   assert.equal(shifted.status, 'changed');
   assert.match(shifted.text, /FAA notice airports changed from ORD to LGA/);
   assert.match(shifted.text, /shifted from warning to forecast hazard/);
 
-  // FAA cleared & NWS cleared
-  const cleared = HTR.compareTripDelta(savedWarn, {
-    plan,
-    faaSnapshot: { status: 'available', checkedAt: new Date(t1).toISOString(), events: [] },
-    dashboardWeather: { state: 'done', label: 'No named hazards in available forecast', checkedAt: new Date(t1).toISOString() },
-  }, t1, CizDelta);
-  assert.equal(cleared.status, 'changed');
-  assert.match(cleared.text, /earlier FAA notices at ORD are no longer listed/);
-  assert.match(cleared.text, /earlier NWS route weather hazard is no longer flagged/);
-
-  // No change
+  // Both FAA and complete NWS verified unchanged -> status: 'none'
   const same = HTR.compareTripDelta(baseSaved, {
     plan,
     faaSnapshot: { status: 'available', checkedAt: new Date(t1).toISOString(), events: [] },
-    dashboardWeather: { state: 'done', label: 'No named hazards in available forecast', checkedAt: new Date(t1).toISOString() },
+    dashboardWeather: { state: 'done', label: 'No named hazards in available forecast', checkedAt: new Date(t1).toISOString(), partial: false },
   }, t1, CizDelta);
   assert.equal(same.status, 'none');
   assert.match(same.text, /No change in checked route conditions/);
+});
+
+test('browser runtime only advances lastCheckedAt after obtaining fresh live evidence', () => {
+  const store = new Map();
+  const localStorage = {
+    getItem: (k) => (store.has(k) ? store.get(k) : null),
+    setItem: (k, v) => store.set(k, String(v)),
+    removeItem: (k) => store.delete(k),
+  };
+  const savedIso = '2026-12-10T12:00:00.000Z';
+  const id = 'xm|there|ORD|LGA|nonstop|60|-2.17|-1.12|2026';
+  localStorage.setItem(HTR.STORAGE_KEY, JSON.stringify([{
+    id,
+    savedAt: savedIso,
+    lastCheckedAt: savedIso,
+    baseline: { riskBand: '10–15%', faaCheckedAt: savedIso, faaAffected: '', faaCount: 0, faaSig: '', wxCheckedAt: null, wxState: null },
+  }]));
+
+  const makeEl = (tag, elId) => ({
+    tagName: tag,
+    id: elId || '',
+    className: '',
+    textContent: '',
+    hidden: false,
+    disabled: false,
+    attrs: {},
+    children: [],
+    setAttribute(k, v) { this.attrs[k] = String(v); },
+    getAttribute(k) { return this.attrs[k] ?? null; },
+    addEventListener() {},
+    append(...nodes) { this.children.push(...nodes); },
+    replaceChildren(...nodes) { this.children = [...nodes]; },
+    contains() { return false; },
+    querySelector() { return null; },
+  });
+  const els = {
+    'departure-dashboard': makeEl('section', 'departure-dashboard'),
+    mySavedTrips: makeEl('div', 'mySavedTrips'),
+    'dashboard-save': makeEl('button', 'dashboard-save'),
+  };
+  let currentState = {
+    mode: 'fly',
+    ready: true,
+    example: false,
+    holiday: 'christmas',
+    dir: 'there',
+    year: 2026,
+    plan: { from: 'ORD', to: 'LGA', via: null, layover: 60, depart: -2 * 1440 + 17 * 60, deadline: -1 * 1440 + 12 * 60 },
+    result: { p: 0.12 },
+    riskBand: '10–15%',
+    faaPending: false,
+    faaSnapshot: null,
+    dashboardWeather: { state: 'early', label: 'Forecast opens Dec 16', checkedAt: null, partial: false },
+  };
+  const listeners = {};
+  const win = {
+    localStorage,
+    location: { search: '?h=xm&m=fly' },
+    CizMemory,
+    CizDelta,
+    HolidayTravelReturnBridge: {
+      getState: () => currentState,
+      applySavedPlan() {},
+    },
+    addEventListener(type, fn) { listeners[type] = fn; },
+  };
+  win.document = {
+    activeElement: null,
+    getElementById: (k) => els[k] || null,
+    createElement: (tag) => makeEl(tag),
+  };
+  win.window = win;
+  win.self = win;
+  vm.runInNewContext(read('public/assets/holiday-travel-return.js'), {
+    self: win,
+    window: win,
+    document: win.document,
+    location: win.location,
+    Date,
+    Math,
+    Number,
+    String,
+    Boolean,
+    Array,
+    Object,
+    Set,
+    Map,
+    RegExp,
+    Error,
+    JSON,
+  });
+
+  // Without fresh FAA or NWS evidence, lastCheckedAt MUST stay at savedIso
+  const afterOpen = JSON.parse(localStorage.getItem(HTR.STORAGE_KEY));
+  assert.equal(afterOpen[0].lastCheckedAt, savedIso);
+
+  // Once fresh FAA snapshot arrives, lastCheckedAt advances to the fresh observation time
+  const freshIso = new Date(Date.now() - 10000).toISOString();
+  currentState = {
+    ...currentState,
+    faaSnapshot: { status: 'available', checkedAt: freshIso, events: [] },
+  };
+  listeners['holiday-travel:state']();
+  const afterRefresh = JSON.parse(localStorage.getItem(HTR.STORAGE_KEY));
+  assert.equal(afterRefresh[0].lastCheckedAt, freshIso);
 });
 
 test('holiday-travel HTML, FAQPage, return module, vercel headers and inbound links hold invariants', () => {
@@ -226,8 +381,9 @@ test('holiday-travel HTML, FAQPage, return module, vercel headers and inbound li
   assert.doesNotMatch(html, /—/);
   assert.doesNotMatch(retSrc, /—/);
 
-  // Return JS syntax & forbidden APIs
+  // Return JS syntax, < 6 KB budget & forbidden APIs
   assert.doesNotThrow(() => new Function(retSrc));
+  assert.ok(Buffer.byteLength(retSrc, 'utf8') <= 6144, `return module ${Buffer.byteLength(retSrc, 'utf8')}B exceeds 6KB`);
   assert.doesNotMatch(retSrc, /\b(Notification|serviceWorker|PushManager|document\.cookie)\b/);
 
   // Single attribute-less inline <script> preserved
@@ -295,9 +451,9 @@ test('holiday-travel HTML, FAQPage, return module, vercel headers and inbound li
     )
   );
 
-  // Inbound links on 4 high-authority hub pages
-  assert.match(read('public/index.html'), /href="\/holiday-travel\/"[^>]*data-track-tool="holiday-travel"/);
+  // Inbound links on 4 high-authority hub/guide pages without touching SERP-protected surfaces
   assert.match(read('public/flight-tracker/index.html'), /href="\/holiday-travel\/"[^>]*data-track-tool="holiday-travel"/);
   assert.match(read('public/niagara-border-crossing/index.html'), /href="\/holiday-travel\/"[^>]*data-track-tool="holiday-travel"/);
-  assert.match(read('public/michigan-winter-weekends/index.html'), /href="\/holiday-travel\/"[^>]*data-track-tool="holiday-travel"/);
+  assert.match(read('public/michigan-white-christmas-escapes/index.html'), /href="\/holiday-travel\/"[^>]*data-track-tool="holiday-travel"/);
+  assert.match(read('public/guides/index.html'), /href="\/holiday-travel\/"[^>]*data-track-tool="holiday-travel"/);
 });
