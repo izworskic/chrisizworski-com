@@ -64,6 +64,8 @@ async function main(){
   const listing=await lookup(entry);
   const downloadResult=download?await retrieve(entry,listing,dir,token):{status:"NOT_ATTEMPTED"};
   results.push({...entry,listing,download:downloadResult});
+  // Only allowlisted status fields; never print authorization headers, response bodies or tokens.
+  console.log(JSON.stringify({product:entry.product,tile:entry.tile,nominalDate:entry.nominalDate,listing:listing.status,indexHttp:listing.http??null,download:downloadResult.status,downloadHttp:downloadResult.http??null,bytes:downloadResult.bytes??null,sha256:downloadResult.sha256??null}));
  }
  const output={schema:"fall-color-viirs-qualification-v1",generatedAt:new Date().toISOString(),nominalDate:day,scope:"anchor tiles only; not calibrated or extracted",results};
  const stamp=new Date().toISOString().replace(/[:.]/g,"-");
