@@ -52,13 +52,18 @@ async function retrieve(entry,listing,dir,token){
  const filename=path.join(dir,entry.filename);
  try{await fs.access(filename);return {status:"NOT_ATTEMPTED",reason:"already-present"};}catch(e){if(e.code!=="ENOENT")throw e;}
  const url=new URL(entry.index+entry.filename);
- url.pathname=url.pathname.replace(/^\/archive\//,"/api/v2/content/archives/");
+ // Use the exact direct archive URL documented by NASA for bearer-token downloads.
  return runTransfer(url.toString(),filename,token);
 }
 async function main(){
  const [day,dir,flag,...rest]=process.argv.slice(2);
  if(!day||!dir||rest.length||(flag&&flag!=="--download"))throw Error("usage: node scripts/qualify-fall-color-viirs.cjs YYYY-MM-DD LOCAL_OUTPUT_DIR [--download]");
- const download=flag==="--download",token=process.env.EARTHDATA_TOKEN;
+ const download=flag==="--download",token=process.env.EARTHDATA_TOKEN?.trim();
+ if(download&&token){
+  const diagnostic={present:true,containsWhitespace:/\s/.test(token),hasBearerPrefix:/^Bearer\s/i.test(token),jwtShape:token.split(".").length===3,expiration:"unknown"};
+  if(diagnostic.jwtShape){try{const claims=JSON.parse(Buffer.from(token.split(".")[1],"base64url").toString("utf8"));if(Number.isFinite(claims.exp))diagnostic.expiration=claims.exp*1000<=Date.now()?"expired":"not-expired";}catch{diagnostic.jwtShape=false;}}
+  console.log(JSON.stringify({credentialDiagnostic:diagnostic}));
+ }
  if(download&&!token)throw Error("EARTHDATA_TOKEN is required for explicit download");
  const entries=planNrt(day,REGIONS);
  await fs.mkdir(dir,{recursive:true});
