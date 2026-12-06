@@ -37,45 +37,23 @@ async function lookup(entry,token){
   return {status:hits.length===1&&sizes[0]>0?"LISTED":hits.length>1?"AMBIGUOUS":"NOT_LISTED",filename:entry.filename,downloadUrl:hits.length===1&&sizes[0]>0?entry.index+entry.filename:null,pixelEvidence:false,indexEntries:rows.length,matchingTileNames:rows.filter(x=>typeof x?.name==="string"&&x.name.includes("."+entry.tile+".")).slice(0,4).map(x=>x.name.replace(/[^A-Za-z0-9._-]/g,"").slice(0,150))};
  }catch{return {status:"INDEX_UNAVAILABLE_OR_INVALID_JSON",pixelEvidence:false};}
 }
+async function runTransfer(url,output,token,probe=false){
+ const {execFile}=require("node:child_process");
+ const {promisify}=require("node:util");
+ try{
+  const args=[path.join(__dirname,"fall_color","viirs_transfer.py"),url,output];
+  if(probe)args.push("--probe");
+  const {stdout}=await promisify(execFile)("python3",args,{env:{...process.env,EARTHDATA_TOKEN:token},timeout:190000,maxBuffer:65536});
+  return JSON.parse(stdout);
+ }catch{return {status:"TRANSFER_HELPER_FAILURE"};}
+}
 async function retrieve(entry,listing,dir,token){
  if(listing.status!=="LISTED")return {status:"NOT_ATTEMPTED",reason:"not-listed"};
- const filename=path.join(dir,entry.filename),temporary=filename+".partial";
- // Refuse to overwrite prior bytes, even if a later provider revision exists.
+ const filename=path.join(dir,entry.filename);
  try{await fs.access(filename);return {status:"NOT_ATTEMPTED",reason:"already-present"};}catch(e){if(e.code!=="ENOENT")throw e;}
- let file,created=false;
- try{
-  file=await fs.open(temporary,"wx");created=true;
-  // Use the official LANCE content API, not the browser archive route.
-  let url=new URL(entry.index+entry.filename);
-  url.pathname=url.pathname.replace(/^\/archive\//,"/api/v2/content/archives/");
-  const allowed=new Set(["https://nrt3.modaps.eosdis.nasa.gov","https://nrt4.modaps.eosdis.nasa.gov"]);
-  const signal=AbortSignal.timeout(180000);
-  let r;
-  for(let i=0;i<4;i++){
-   if(!allowed.has(url.origin)||url.username||url.password)return {status:"REDIRECT_BLOCKED"};
-   r=await fetch(url,{headers:{Authorization:"Bearer "+token},redirect:"manual",signal});
-   if(![301,302,303,307,308].includes(r.status))break;
-   const next=r.headers.get("location");
-   await r.body?.cancel();
-   if(!next)return {status:"REDIRECT_MISSING_LOCATION",http:r.status};
-   const target=new URL(next,url);
-   if(!allowed.has(target.origin))return {status:"REDIRECT_BLOCKED",http:r.status,redirectHost:target.hostname};
-   if(i===3)return {status:"REDIRECT_LIMIT",http:r.status};
-   url=target;
-  }
-  if(!r.ok)return {status:"DOWNLOAD_HTTP_ERROR",http:r.status};
-  const hash=crypto.createHash("sha256");let prefix=Buffer.alloc(0);
-  const bytes=await readBounded(r,LIMIT,async chunk=>{
-   hash.update(chunk);
-   if(prefix.length<8)prefix=Buffer.concat([prefix,Buffer.from(chunk)]).subarray(0,8);
-   await file.writeFile(chunk);
-  });
-  if(!prefix.equals(Buffer.from([137,72,68,70,13,10,26,10])))return {status:"INVALID_HDF5_SIGNATURE"};
-  await file.sync();await file.close();file=null;
-  await fs.link(temporary,filename);
-  return {status:"BYTES_RETRIEVED",filename:entry.filename,bytes,sha256:hash.digest("hex"),retrievedAt:new Date().toISOString(),etag:r.headers.get("etag"),pixelEvidence:false};
- }catch(e){return {status:"DOWNLOAD_UNAVAILABLE",errorKind:e?.name==="TimeoutError"?"timeout":e?.name==="TypeError"?"transport":"local-or-transfer"};}
- finally{if(file)await file.close().catch(()=>{});if(created)await fs.unlink(temporary).catch(()=>{});}
+ const url=new URL(entry.index+entry.filename);
+ url.pathname=url.pathname.replace(/^\/archive\//,"/api/v2/content/archives/");
+ return runTransfer(url.toString(),filename,token);
 }
 async function main(){
  const [day,dir,flag,...rest]=process.argv.slice(2);
@@ -85,6 +63,8 @@ async function main(){
  const entries=planNrt(day,REGIONS);
  await fs.mkdir(dir,{recursive:true});
  const results=[];
+ const credentialProbe=download?await runTransfer('https://nrt3.modaps.eosdis.nasa.gov/archive/geoMetaMODIS/README',path.join(dir,'probe-unused'),token,true):null;
+ if(credentialProbe)console.log(JSON.stringify({credentialProbe}));
  // At most four downloads, sequential, no retries.
  for(const entry of entries){
   // Lookup each exact candidate independently; bounded, at most four requests.
@@ -99,9 +79,9 @@ async function main(){
   const downloadResult=download?await retrieve(selected,listing,dir,token):{status:"NOT_ATTEMPTED"};
   results.push({...selected,primary,listing,download:downloadResult});
   // Only allowlisted status fields; never print authorization headers, response bodies or tokens.
-  console.log(JSON.stringify({product:entry.product,tile:entry.tile,nominalDate:entry.nominalDate,indexHost:new URL(selected.index).hostname,primary,listing:listing.status,indexHttp:listing.http??null,indexEntries:listing.indexEntries??null,matchingTileNames:listing.matchingTileNames??[],download:downloadResult.status,downloadHttp:downloadResult.http??null,redirectHost:downloadResult.redirectHost??null,errorKind:downloadResult.errorKind??null,bytes:downloadResult.bytes??null,sha256:downloadResult.sha256??null}));
+  console.log(JSON.stringify({product:entry.product,tile:entry.tile,nominalDate:entry.nominalDate,indexHost:new URL(selected.index).hostname,primary,listing:listing.status,indexHttp:listing.http??null,indexEntries:listing.indexEntries??null,matchingTileNames:listing.matchingTileNames??[],download:downloadResult.status,downloadHttp:downloadResult.http??null,redirectHost:downloadResult.redirectHost??null,errorKind:downloadResult.errorKind??null,trace:downloadResult.trace??[],bytes:downloadResult.bytes??null,sha256:downloadResult.sha256??null}));
  }
- const output={schema:"fall-color-viirs-qualification-v1",generatedAt:new Date().toISOString(),nominalDate:day,scope:"anchor tiles only; not calibrated or extracted",results};
+ const output={schema:"fall-color-viirs-qualification-v1",generatedAt:new Date().toISOString(),nominalDate:day,credentialProbe,scope:"anchor tiles only; not calibrated or extracted",results};
  const stamp=new Date().toISOString().replace(/[:.]/g,"-");
  const report=path.join(dir,"viirs-"+day+"-"+stamp+".json");
  await fs.writeFile(report,JSON.stringify(output,null,2)+"\n",{flag:"wx"});
