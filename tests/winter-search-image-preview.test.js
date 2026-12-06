@@ -36,3 +36,14 @@ test('preview opt-in does not reach the protected deployment, APIs or Two Harbor
   assert.match(pilot, /name="robots" content="noindex,follow"/);
   assert.doesNotMatch(pilot, /max-image-preview:large/);
 });
+
+test('the generated ice preview belongs only to the hub, not its child pages', () => {
+  const dir = 'public/michigan-ice';
+  const children = fs.readdirSync(dir, { recursive: true })
+    .filter(p => p.endsWith('.html') && p !== 'index.html');
+  assert.ok(children.length > 0);
+  for (const file of children) {
+    const head = read(dir + '/' + file).split('</head>')[0];
+    assert.doesNotMatch(head, /max-image-preview:large|michigan-ice-cover-historical-2025-02-21/);
+  }
+});
