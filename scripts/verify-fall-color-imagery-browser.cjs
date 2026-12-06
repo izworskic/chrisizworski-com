@@ -52,7 +52,9 @@ async function main(){
       assert.equal(await status.isVisible(),false);
       async function choose(name){
         const control=page.locator("#map .leaflet-control-layers");
-        if(!(await control.getAttribute("class")).includes("leaflet-control-layers-expanded"))await control.locator(".leaflet-control-layers-toggle").click();
+        // Leaflet expands on mouseenter, hiding the toggle before a desktop click can land.
+        await control.hover();
+        await control.getByText(name,{exact:true}).waitFor({state:"visible"});
         await control.getByText(name,{exact:true}).click();
       }
       async function waitText(value){await page.waitForFunction(v=>document.getElementById("fallSatelliteStatus")?.textContent.includes(v),value);}
