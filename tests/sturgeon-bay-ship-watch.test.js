@@ -30,3 +30,15 @@ test('one creator credit and a place search for each public watching spot',()=>{
  assert.match(html,/<footer>Built by <a href="https:\/\/chrisizworski\.com\/chris-izworski\/">Chris Izworski<\/a><\/footer>/);
  for(const place of ['Door%20County%20Maritime%20Museum','West%20Waterfront%20Promenade','Canal%20County%20Park'])assert.match(html,new RegExp('google\\.com/maps/search/\\?api=1&amp;query='+place));
 });
+test('harbor camera viewer: City streams only, no iframe until requested, no-JS links, answer jumps to it',()=>{
+ const cams=fs.readFileSync(path.join(__dirname,'../public/sturgeon-bay-ship-watch/harbor-cameras.js'),'utf8');
+ const section=html.match(/<section class="cams" id="harbor-cameras"[\s\S]*?<\/section>/)[0];
+ assert.match(html,/<script defer src="\.\/harbor-cameras\.js"><\/script>/);
+ assert.deepEqual([...section.matchAll(/data-camera-video="([^"]+)"/g)].map(m=>m[1]),['ZYKB7IqxMZ4','bUomNllBJRU']);
+ for(const id of ['ZYKB7IqxMZ4','bUomNllBJRU'])assert.match(section,new RegExp('href="https://www\\.youtube\\.com/watch\\?v='+id+'"'));
+ assert.match(section,/data-no-ads/);assert.match(section,/<div id="cam-carousel" hidden>/);assert.doesNotMatch(html,/<iframe/i);
+ assert.match(section,/dcmm\.org\/live-video-feeds/);assert.doesNotMatch(section,/wetmet/i);
+ assert.match(html,/<a class="primary" href="#harbor-cameras">/);
+ assert.match(cams,/youtube-nocookie\.com\/embed\//);assert.match(cams,/IntersectionObserver/);assert.doesNotMatch(cams,/setInterval|fetch\(/);
+ assert.ok(html.indexOf('id="harbor-cameras"')>html.indexOf('id="atlas-title"')&&html.indexOf('id="harbor-cameras"')<html.indexOf('id="rules-title"'),'cameras follow the map');
+});
