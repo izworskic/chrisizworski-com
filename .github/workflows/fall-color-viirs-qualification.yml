@@ -28,19 +28,24 @@ jobs:
         run: |
           node --test tests/fall-color-viirs-qualification.test.js
           python -m unittest discover -s scripts/fall_color -p 'test_viirs_extract.py' -v
-      - name: Retrieve bounded recent sample via documented archive URLs
+      - name: Verify single protected granule after owner browser authorization
         env:
           EARTHDATA_TOKEN: ${{ secrets.NASA_EARTH_DATA }}
         run: |
-          mkdir -p "$RUNNER_TEMP/viirs-evidence"
-          if [[ -z "$EARTHDATA_TOKEN" ]]; then
-            echo "::warning::Repository Actions secret NASA_EARTH_DATA is unavailable to this run; collecting public listing evidence only."
-            node scripts/qualify-fall-color-viirs.cjs 2026-12-03 "$RUNNER_TEMP/viirs-evidence" || true
-            echo "::error::Authenticated download not attempted: repository Actions secret NASA_EARTH_DATA is missing or out of scope."
-            exit 1
-          fi
-          echo "Earthdata credential available (value not logged)."
-          node scripts/qualify-fall-color-viirs.cjs 2026-12-03 "$RUNNER_TEMP/viirs-evidence" --download
+          set -eu
+          dir="$RUNNER_TEMP/viirs-evidence"
+          mkdir -p "$dir"
+          file="VJ213A4N.A2026337.h11v04.002.h5"
+          test -n "$EARTHDATA_TOKEN"
+          for host in nrt3.modaps.eosdis.nasa.gov nrt4.modaps.eosdis.nasa.gov; do
+            python scripts/fall_color/viirs_transfer.py "https://$host/archive/allData/5200/VJ213A4N/2026/337/$file" "$dir/$file" > "$dir/$host.json"
+            cat "$dir/$host.json"
+            if python -c 'import json,sys; sys.exit(json.load(open(sys.argv[1]))["status"]!="BYTES_RETRIEVED")' "$dir/$host.json"; then
+              exit 0
+            fi
+          done
+          echo "::error::Protected granule transfer failed on both approved LANCE hosts."
+          exit 1
       - name: Inspect any downloaded scientific files
         if: always()
         run: |
