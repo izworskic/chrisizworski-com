@@ -33,7 +33,14 @@ jobs:
           EARTHDATA_TOKEN: ${{ secrets.EARTHDATA_TOKEN }}
         run: |
           mkdir -p "$RUNNER_TEMP/viirs-evidence"
-          node scripts/qualify-fall-color-viirs.cjs 2026-09-26 "$RUNNER_TEMP/viirs-evidence" --download
+          if [[ -z "$EARTHDATA_TOKEN" ]]; then
+            echo "::warning::Repository Actions secret EARTHDATA_TOKEN is unavailable to this run; collecting public listing evidence only."
+            node scripts/qualify-fall-color-viirs.cjs 2026-11-11 "$RUNNER_TEMP/viirs-evidence" || true
+            echo "::error::Authenticated download not attempted: repository Actions secret EARTHDATA_TOKEN is missing or out of scope."
+            exit 1
+          fi
+          echo "Earthdata credential available (value not logged)."
+          node scripts/qualify-fall-color-viirs.cjs 2026-11-11 "$RUNNER_TEMP/viirs-evidence" --download
       - name: Inspect any downloaded scientific files
         if: always()
         run: |
