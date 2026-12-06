@@ -142,3 +142,27 @@ Historical archive after owner authorization: all six VJ113A1 standard granules 
 Historical samples were mixed-land diagnostics, NOT forest-masked backtests. The earliest source/data access blockers are now resolved. No known additional owner credential action required.
 
 Next pilot predeclares 72 fixed candidate footprints (3x3 grid around each existing anchor; 20km approximate offset, 21x21 native pixels; reject tile-edge clips). This is an exploratory sampling design, not administrative region polygons or scientifically representative sampling. Diagnostic gate requires 20 eligible forest pixels per site, 20 valid pixels and 20% valid fraction per usable site, >=3 forest sites and >=100 forest pixels per region, >=3 usable sites; thresholds are hypotheses, not validated forecast acceptance. Equal-site-weighted summaries retain site IDs and missingness; same-landcover geometry across all cohorts checked by source window and mask hashes. New script runs 18 standard granules (DOY 257/273/289 for each of 2024/25/26); distinct cohorts, not rolling overlap, no prediction or calibration claim. Branch-specific one-off workflow at 2180928f3c9e450f49f82d641e932a2eb169e338 initiates the historical grid pilot, with raw bytes temporary and receipts retained. No new production dependency or scheduled job. True peak-date model comparison requires independent dated ground outcomes, frozen candidate model, and honest as-of data availability; no production forecast change or release gate waiver.
+
+
+## Historical fixed-grid pilot completed, expanded geography and independent observations
+
+Run 47661894544 (https://github.com/izworskic/chrisizworski-com/actions/runs/47661894544) passed 14 targeted tests and all nine historical cohorts (18 raw granules); aggregate and per-site receipts artifact 15992617748, retained 7 days. Regional evidence:
+
+| Region | Forest sites | Eligible forest pixels | Usable windows |
+| --- | ---: | ---: | ---: |
+| wup | 5 | 1458 | 8/9 |
+| eup | 5 | 441 | 8/9 |
+| tip | 4 | 436 | 9/9 |
+| nwl | 2 | 155 | 0/9 |
+| nel | 8 | 552 | 9/9 |
+| cen | 0 | 0 | 0/9 |
+| swl | 1 | 22 | 0/9 |
+| sel | 1 | 26 | 0/9 |
+
+Pilot demonstrates feasibility and failure modes. West and East U.P. each lack a usable DOY 273 2026 window; all four initially weak regions fail forest geometry or minimum site count, despite some valid satellite pixels. Do not weaken thresholds or fill missing values. Site-mean NDVI across changing usable sites cannot be interpreted as same-site changes without matched-cohort analysis. NDVI is greenness, not visual leaf color.
+
+V2 design keeps the original nine candidate sites in each of wup/eup/tip/nel, replaces the four weak-region grids with 25 sites each (136 total), using exploratory research centers for Manistee, Gladwin/Clare, Allegan/Barry and Waterloo/Irish Hills/Oakland forest belts. These are authored geographic search centers, not verified region boundaries, park coordinates or representative statewide samples. Michigan DNR forest legacy context: https://storymaps.arcgis.com/stories/36ba6b7a31c445ab90a8f6a8721f25c0 and https://www.michigan.gov/dnr/things-to-do/hunting/where/state-wildlife-game-areas-list. No NDVI-based optimization or threshold changes. Run 47664914273 initiated for actual V2 evaluation, same nine retrospective standard cohorts. V2 source and design is selected after V1 coverage analysis, so 2026 is not an untouched holdout for geographic design; future prospective validation remains required.
+
+Independent ground evidence qualification run 47665055354: USA-NPN Status and Intensity observations, Michigan, colored leaves phenophase 498, September 1–30, October 1–30, November 1–15 (October 31 explicitly outside this probe) for 2024–26. API bounded to 24 MiB per response, attribution and query/hash receipts, counts of independently observed target hardwood site-days and within-4-km candidate footprint coverage, observed intensity category inventory; no raw observer records logged or retained in artifacts. Endpoint https://services.usanpn.org/npn_portal/observations/getObservations.json with request_src, climate_data, state[1], phenophase_id[1], start_date/end_date documented in https://rdrr.io/cran/rnpn/src/R/npn_data_download.R. Source documentation https://nau-ecoinfo.github.io/INF550-textbook/introduction-to-usa-npn-its-data.html (ID 498). Source rights https://www.usanpn.org/about/terms (CC BY 4.0). Data were provided by the USA National Phenology Network and the many participants who contribute to its Nature's Notebook program. Dataset DOI https://doi.org/10.5066/F78S4N1V. No claim that actual NPN records have been received yet; ground truth coverage and schema pending. Presence of colored leaves is not a peak-date observation; intensity semantics, spatial/temporal match, species and observation frequency must be qualified before scoring. No email/contact submitted, no new credentials or paid service.
+
+Accuracy gate: freeze benchmark and challenger before scoring; use observed outcomes (not existing model values); require as-of issue date and production lag, no future data, paired spatial/temporal cohorts and report abstentions. Standard 16-day observations cannot recreate historic NRT availability; any results from standard archives are retrospective proxy characterization, not operational NRT forecasts. No full current model replay, peak accuracy, production release or independent review certified.
