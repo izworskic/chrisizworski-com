@@ -58,3 +58,22 @@ Michigan fall-color source qualification and shadow model first. Parallel urgenc
 ## Current handoff
 
 Intake and official product identification complete; branch created. Full-history execution environment, actual numeric downloads, source sample extraction, model calibration, CI, independent review, browser acceptance, Sentinel registration and production verification outstanding. This record does not activate a live source, make a forecast claim, or certify the release. No production change, new key, route, scheduled workflow or paid infrastructure.
+
+## Source qualification increment (2026-12-06)
+
+NASA also documents NOAA-20 VJ113A4N.002 as a daily rolling eight-day 500 m NRT product: https://data.nasa.gov/dataset/viirs-jpss1-vegetation-indices-8-day-l3-global-500m-sin-grid. This is the operational redundancy candidate; retain VJ113A1.002 as the distinct standard historical product. Neither fallback nor calibration is activated.
+
+For the eight existing regional anchors, the sinusoidal discovery calculation gives h11v04 (wup, nwl, nel, cen, swl, sel) and h12v04 (eup, tip). This is anchor coverage only, not a verified representative forest footprint. A polygon may require additional tiles. Four candidate files per day across both satellites. NASA indexed VJ213A4N.A2026269.h11v04.002.h5 at 99.17 MB, with archive listing timestamp September 27 02:03 (timezone not established): https://nrt3.modaps.eosdis.nasa.gov/archive/allData/5200/VJ213A4N/2026/269/. Other observed listings include h12v04 for day 270 at 77.07 MB and day 314 at 83.80 MB. These are metadata evidence, not extracted pixels or a complete same-date coverage claim.
+
+Implemented lib/fall-color/viirs-qualification.js, tests/fall-color-viirs-qualification.test.js and scripts/qualify-fall-color-viirs.cjs. The module plans candidate granules, validates exact listed filenames, rejects invalid dates, units, QA/mask mismatches, provenance, insufficient forest coverage and duplicate observations. Even AVAILABLE observations remain shadow-only; no forecast eligibility. The script permits bounded, explicit, sequential retrieval, rejects redirects/oversize files/invalid HDF5 signatures, refuses overwrite, and records original file SHA-256 and retrieval time. It does not parse HDF5 science layers or validate pixel QA itself. The policy values in tests are synthetic, not validated acceptance thresholds.
+
+Run in an authorized internet-enabled checkout with an existing Earthdata credential, never print the token or commit files:
+
+```sh
+node --test tests/fall-color-viirs-qualification.test.js
+node scripts/qualify-fall-color-viirs.cjs 2026-09-26 /tmp/viirs-evidence
+# only after authorized token is securely present in EARTHDATA_TOKEN:
+node scripts/qualify-fall-color-viirs.cjs 2026-09-26 /tmp/viirs-evidence --download
+```
+
+Thirteen direct JS checks against the authored functions passed in the connector execution isolate. Committed Node test suite, retrieval CLI, full gate, actual downloads, extraction and calibration NOT VERIFIED. The local runtime DNS could not resolve github.com or cmr.earthdata.nasa.gov. No credential was read, created or disclosed. NASA index pages did not open directly through web retrieval; search-indexed listings are the limited evidence above. No production consumers, cron, routes or dependencies changed. Next: execute retrieval and inspect actual HDF5 schema and pixel QA; qualify representative masks and source-specific timing before implementing extraction; run full-history verification before opening PR per AGENTS.md.
