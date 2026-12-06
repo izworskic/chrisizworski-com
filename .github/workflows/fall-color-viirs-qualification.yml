@@ -1,0 +1,53 @@
+name: Fall color VIIRS source qualification (one-off)
+on:
+  push:
+    branches: [chatgpt/fall-color-satellite-continuity]
+    paths: ['.github/workflows/fall-color-viirs-qualification.yml']
+permissions:
+  contents: read
+concurrency:
+  group: fall-color-viirs-source-qualification
+  cancel-in-progress: false
+jobs:
+  qualify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install diagnostic-only dependencies
+        run: python -m pip install --disable-pip-version-check 'numpy==2.2.6' 'h5py==3.12.1'
+      - name: Run targeted regression tests
+        run: |
+          node --test tests/fall-color-viirs-qualification.test.js
+          python -m unittest discover -s scripts/fall_color -p 'test_viirs_extract.py' -v
+      - name: Retrieve bounded historical sample
+        env:
+          EARTHDATA_TOKEN: ${{ secrets.EARTHDATA_TOKEN }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/viirs-evidence"
+          node scripts/qualify-fall-color-viirs.cjs 2026-09-26 "$RUNNER_TEMP/viirs-evidence" --download
+      - name: Inspect any downloaded scientific files
+        if: always()
+        run: |
+          dir="$RUNNER_TEMP/viirs-evidence"
+          mkdir -p "$dir"
+          shopt -s nullglob
+          for file in "$dir"/*.h5; do
+            python scripts/fall_color/viirs_extract.py "$file" > "$file.inventory.json" || exit 1
+          done
+      - name: Retain compact source receipts only
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: fall-color-viirs-source-qualification
+          path: ${{ runner.temp }}/viirs-evidence/*.json
+          if-no-files-found: warn
+          retention-days: 7
