@@ -28,7 +28,7 @@ jobs:
         run: |
           node --test tests/fall-color-viirs-qualification.test.js
           python -m unittest discover -s scripts/fall_color -p 'test_viirs*.py' -v
-      - name: Characterize fixed forest grid across nine historical cohorts
+      - name: Characterize expanded 136-site forest-belt grid across nine historical cohorts
         env:
           EARTHDATA_TOKEN: ${{ secrets.NASA_EARTH_DATA }}
         run: |
