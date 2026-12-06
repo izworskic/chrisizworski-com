@@ -2621,3 +2621,7 @@ This is an operational journal, not a record of proven ranking lift unless measu
 - The page went live on Dec 5 as a noindex pilot, so it could not rank or load ads. This PR removes noindex and adds the sitemap, Tools card, ItemList, registry and search-index entries the --check-site gate requires; the standard Auto ads loader follows from build-time eligibility, with no ad layout change.
 - Five self-contained questions (winter bridge notice, summer bridge cadence, where to watch, webcams, winter fleet) restate only the federal rule, official camera and park pages, and dated winter fleet records already on the page. Evidence: Search Console demand NOT MEASURED for this new URL.
 - Next: after the owner merges, verify the live page has no robots noindex, one ad loader and the questions rendered; review on merge + 28 days.
+
+### 2026-12-06 | G-032 follow-up: Sturgeon Bay visitor needs and harbor cameras
+- #2156 merged and verified live (indexable, one standard Auto ads loader, questions rendered). Review on 2027-01-03.
+- Owner asked for the harbor cameras in a carousel and a full visitor-needs review. The first screen now answers ships now, winter fleet and bridges today; past arrivals show on a December to March strip from dated arrival events; the two City tower streams play on the page. The winter fleet answer from #2156 used record as-of dates and is corrected to the arrival event dates. Outcomes NOT MEASURED.
