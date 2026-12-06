@@ -9,6 +9,7 @@ on:
       - 'data/ship-watch-ais-display-policy.json'
       - 'tests/ship-watch-live-feed.test.js'
       - 'scripts/rogers-city-source-evidence.cjs'
+      - 'scripts/rogers-city-focused-evidence.cjs'
       - '.github/workflows/rogers-city-release-evidence.yml'
 permissions:
   contents: read
@@ -60,6 +61,13 @@ jobs:
           ref: ${{ github.event.pull_request.head.sha }}
           persist-credentials: false
       - run: node scripts/rogers-city-source-evidence.cjs
+      # Reuse the existing Seaway coverage logger credential, never expose it or
+      # use it for fork PRs. A bounded offline diagnostic, not a production deploy.
+      - name: Paired Calcite provider evidence (existing authorized credential)
+        if: github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.head.ref == 'scout/rogers-city-calcite-watch'
+        env:
+          OPEN_WATERS_API_TOKEN: ${{ secrets.OPEN_WATERS_API_TOKEN }}
+        run: node scripts/rogers-city-focused-evidence.cjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
