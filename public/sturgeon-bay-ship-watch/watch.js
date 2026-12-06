@@ -52,6 +52,9 @@ function showOnMap(point,zoom){if(!map)return;map.setView(point,zoom||16);$('map
 document.querySelectorAll('[data-spot]').forEach(b=>b.addEventListener('click',()=>{const p=places.get(b.dataset.spot);if(p)showOnMap(p.point,16);}));
 
 // Ships
+const icons=window.SeawayVesselIcons;
+// Same side-view ship glyphs as the Soo Locks, Saginaw River and Great Lakes tracker maps; the number ties each one to the answer card.
+function glyph(v,opts){if(!icons)return null;return icons.icon({...v,speedKnots:v.moving?v.speedKnots:0},opts||{});}
 const clock=new Intl.DateTimeFormat('en-US',{timeZone:'America/Chicago',hour:'numeric',minute:'2-digit',timeZoneName:'short'});
 const STOP_X=[3,33,62,72,97];
 const xOf=pos=>{const i=Math.max(0,Math.min(3,Math.floor(pos)));return STOP_X[i]+(STOP_X[i+1]-STOP_X[i])*(pos-i);};
@@ -76,13 +79,13 @@ function render(){
  }
  // Canal line
  const lane=$('canal-ships');lane.replaceChildren();let last=-99,stack=0;
- ships.forEach((v,i)=>{if(!v.canal)return;const x=xOf(v.canal.pos);stack=x-last<4?stack+1:0;last=x;const dot=make('span',String(i+1),'ship-dot'+(v.moving?'':' stopped'));dot.style.setProperty('--x',x+'%');dot.style.setProperty('--stack',String(stack));dot.title=nameOf(v)+': '+whereLine(v);if(v.dir)dot.append(make('i',undefined,v.dir==='west'?'e':'w'));lane.append(dot);});
+ ships.forEach((v,i)=>{if(!v.canal)return;const x=xOf(v.canal.pos);stack=x-last<5?stack+1:0;last=x;const g=glyph(v,{zoom:13});const dot=make('span',undefined,'ship-dot'+(v.moving?'':' stopped')+(g?' soo-ais-symbol type-'+g.kind+(v.dir==='east'?' to-east':''):' no-glyph'));dot.style.setProperty('--x',x+'%');dot.style.setProperty('--stack',String(stack));dot.title=nameOf(v)+': '+whereLine(v);if(g){const art=make('span',undefined,'ship-glyph');art.innerHTML=g.html;dot.append(art);}dot.append(make('b',String(i+1),'ship-num'));if(v.dir)dot.append(make('i',undefined,v.dir==='west'?'e':'w'));lane.append(dot);});
  // Map and chips
  $('ais-status').textContent=obs?(ships.length?ships.length+' ship'+(ships.length===1?'':'s')+' reported':'No ships reported')+' · checked '+clock.format(new Date(payload.checkedAt)):state==='loading'?'Checking recent ship reports…':'Ship reports unavailable';
  $('ais-credit').textContent=ships.length?'Positions: '+[...new Set(ships.map(v=>v.credit))].join(' · '):'';
  const list=$('ais-vessels');list.replaceChildren();
  ships.forEach((v,i)=>{const b=make('button');b.type='button';b.setAttribute('aria-pressed',String(v.mmsi===selected));b.append(make('b',String(i+1)),document.createTextNode(nameOf(v)));b.addEventListener('click',()=>{selected=v.mmsi;render();if(map)map.setView([v.lat,v.lon],15);});const li=make('li');li.append(b);list.append(li);});
- if(map&&shipLayer){shipLayer.clearLayers();ships.forEach((v,i)=>{const sel=v.mmsi===selected;const marker=L.marker([v.lat,v.lon],{icon:L.divIcon({className:'map-ship'+(v.moving?'':' stopped')+(sel?' sel':''),html:'<span>'+(i+1)+'</span>',iconSize:[26,26],iconAnchor:[13,13]}),title:nameOf(v),keyboard:true,zIndexOffset:sel?1000:500});marker.addTo(shipLayer).bindTooltip((i+1)+'. '+nameOf(v)+(feet(v)?' · '+feet(v):''),{direction:'top',className:'sb-label',offset:[0,-12],permanent:sel});marker.on('click',()=>{selected=v.mmsi;render();});});}
+ if(map&&shipLayer){shipLayer.clearLayers();ships.forEach((v,i)=>{const sel=v.mmsi===selected,g=glyph(v,{zoom:map.getZoom(),selected:sel});const icon=g?L.divIcon({className:'live-vessel-marker map-vessel soo-ais-symbol '+g.className+(sel?' sel':''),html:'<span class="ship-glyph" aria-hidden="true">'+g.html+'</span><b class="ship-num">'+(i+1)+'</b>',iconSize:g.size,iconAnchor:g.size.map(n=>Math.round(n/2))}):L.divIcon({className:'map-ship'+(v.moving?'':' stopped')+(sel?' sel':''),html:'<span>'+(i+1)+'</span>',iconSize:[26,26],iconAnchor:[13,13]});const marker=L.marker([v.lat,v.lon],{icon,title:nameOf(v),keyboard:true,zIndexOffset:sel?1000:500});marker.addTo(shipLayer).bindTooltip((i+1)+'. '+nameOf(v)+(feet(v)?' · '+feet(v):''),{direction:'top',className:'sb-label',offset:[0,-14],permanent:sel});marker.on('click',()=>{selected=v.mmsi;render();});});}
 }
 async function loadShips(){if(busy)return;busy=true;const btn=$('ais-refresh');btn.disabled=true;try{const r=await fetch('/api/freighter-ais?shipWatch=1',{cache:'no-store',signal:AbortSignal.timeout(12000)});const p=await r.json();if(!r.ok||E.observations(p,Date.now())===null)throw Error('feed');payload=p;state='ok';}catch{state='failed';}finally{busy=false;btn.disabled=false;render();}}
 $('ais-refresh').addEventListener('click',loadShips);
