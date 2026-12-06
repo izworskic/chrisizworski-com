@@ -23,11 +23,11 @@ jobs:
         with:
           python-version: '3.12'
       - name: Install diagnostic-only dependencies
-        run: python -m pip install --disable-pip-version-check 'numpy==2.2.6' 'h5py==3.12.1'
+        run: python -m pip install --disable-pip-version-check 'numpy==2.2.6' 'h5py==3.12.1' 'rasterio==1.4.3'
       - name: Run targeted regression tests
         run: |
           node --test tests/fall-color-viirs-qualification.test.js
-          python -m unittest discover -s scripts/fall_color -p 'test_viirs_extract.py' -v
+          python -m unittest discover -s scripts/fall_color -p 'test_viirs*.py' -v
       - name: Retrieve four qualified Michigan anchor tiles
         env:
           EARTHDATA_TOKEN: ${{ secrets.NASA_EARTH_DATA }}
@@ -45,6 +45,22 @@ jobs:
             python scripts/fall_color/viirs_extract.py "$file" --anchors > "$file.anchors.json" || exit 1
             cat "$file.anchors.json"
           done
+      - name: Extract exploratory NLCD-masked observations
+        if: always()
+        run: |
+          dir="$RUNNER_TEMP/viirs-evidence"
+          mkdir -p "$dir"
+          shopt -s nullglob
+          for file in "$dir"/*.h5; do
+            python scripts/fall_color/viirs_extract.py "$file" --forest > "$file.forest.json" || exit 1
+            cat "$file.forest.json"
+          done
+      - name: Qualify standard historical archive sample (2024–2026)
+        if: always()
+        env:
+          EARTHDATA_TOKEN: ${{ secrets.NASA_EARTH_DATA }}
+        run: |
+          python scripts/fall_color/viirs_historical_probe.py "$RUNNER_TEMP/viirs-evidence"
       - name: Retain compact source receipts only
         if: always()
         uses: actions/upload-artifact@v4
