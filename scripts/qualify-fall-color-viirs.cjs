@@ -45,7 +45,24 @@ async function retrieve(entry,listing,dir,token){
  let file,created=false;
  try{
   file=await fs.open(temporary,"wx");created=true;
-  const r=await fetch(entry.index+entry.filename,{headers:{Authorization:"Bearer "+token},redirect:"error",signal:AbortSignal.timeout(180000)});
+  // Use the official LANCE content API, not the browser archive route.
+  let url=new URL(entry.index+entry.filename);
+  url.pathname=url.pathname.replace(/^\/archive\//,"/api/v2/content/archives/");
+  const allowed=new Set(["https://nrt3.modaps.eosdis.nasa.gov","https://nrt4.modaps.eosdis.nasa.gov"]);
+  const signal=AbortSignal.timeout(180000);
+  let r;
+  for(let i=0;i<4;i++){
+   if(!allowed.has(url.origin)||url.username||url.password)return {status:"REDIRECT_BLOCKED"};
+   r=await fetch(url,{headers:{Authorization:"Bearer "+token},redirect:"manual",signal});
+   if(![301,302,303,307,308].includes(r.status))break;
+   const next=r.headers.get("location");
+   await r.body?.cancel();
+   if(!next)return {status:"REDIRECT_MISSING_LOCATION",http:r.status};
+   const target=new URL(next,url);
+   if(!allowed.has(target.origin))return {status:"REDIRECT_BLOCKED",http:r.status,redirectHost:target.hostname};
+   if(i===3)return {status:"REDIRECT_LIMIT",http:r.status};
+   url=target;
+  }
   if(!r.ok)return {status:"DOWNLOAD_HTTP_ERROR",http:r.status};
   const hash=crypto.createHash("sha256");let prefix=Buffer.alloc(0);
   const bytes=await readBounded(r,LIMIT,async chunk=>{
@@ -57,7 +74,7 @@ async function retrieve(entry,listing,dir,token){
   await file.sync();await file.close();file=null;
   await fs.link(temporary,filename);
   return {status:"BYTES_RETRIEVED",filename:entry.filename,bytes,sha256:hash.digest("hex"),retrievedAt:new Date().toISOString(),etag:r.headers.get("etag"),pixelEvidence:false};
- }catch{return {status:"DOWNLOAD_UNAVAILABLE"};}
+ }catch(e){return {status:"DOWNLOAD_UNAVAILABLE",errorKind:e?.name==="TimeoutError"?"timeout":e?.name==="TypeError"?"transport":"local-or-transfer"};}
  finally{if(file)await file.close().catch(()=>{});if(created)await fs.unlink(temporary).catch(()=>{});}
 }
 async function main(){
@@ -82,7 +99,7 @@ async function main(){
   const downloadResult=download?await retrieve(selected,listing,dir,token):{status:"NOT_ATTEMPTED"};
   results.push({...selected,primary,listing,download:downloadResult});
   // Only allowlisted status fields; never print authorization headers, response bodies or tokens.
-  console.log(JSON.stringify({product:entry.product,tile:entry.tile,nominalDate:entry.nominalDate,indexHost:new URL(selected.index).hostname,primary,listing:listing.status,indexHttp:listing.http??null,indexEntries:listing.indexEntries??null,matchingTileNames:listing.matchingTileNames??[],download:downloadResult.status,downloadHttp:downloadResult.http??null,bytes:downloadResult.bytes??null,sha256:downloadResult.sha256??null}));
+  console.log(JSON.stringify({product:entry.product,tile:entry.tile,nominalDate:entry.nominalDate,indexHost:new URL(selected.index).hostname,primary,listing:listing.status,indexHttp:listing.http??null,indexEntries:listing.indexEntries??null,matchingTileNames:listing.matchingTileNames??[],download:downloadResult.status,downloadHttp:downloadResult.http??null,redirectHost:downloadResult.redirectHost??null,errorKind:downloadResult.errorKind??null,bytes:downloadResult.bytes??null,sha256:downloadResult.sha256??null}));
  }
  const output={schema:"fall-color-viirs-qualification-v1",generatedAt:new Date().toISOString(),nominalDate:day,scope:"anchor tiles only; not calibrated or extracted",results};
  const stamp=new Date().toISOString().replace(/[:.]/g,"-");
