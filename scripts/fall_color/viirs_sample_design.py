@@ -38,6 +38,9 @@ def aggregate(granules):
     expected=candidates()
     by_site={s:[] for s in expected}
     for g in granules:
+        row_ids=[r["regionId"] for r in g["rows"]]
+        if len(row_ids)!=len(expected) or set(row_ids)!=set(expected):
+            raise ValueError("incomplete or duplicate candidate ledger")
         for row in g["rows"]:
             site=row["regionId"]
             if site not in by_site: raise ValueError("unexpected site")
@@ -52,6 +55,9 @@ def aggregate(granules):
             if len(rows)>1: raise ValueError("duplicate site in tile cohort")
             if not rows: missing.append(s); continue
             row=rows[0]
+            mask=row.get("mask",{})
+            if mask.get("destinationShape")!=[21,21] or len(mask.get("forestFractionSha256",""))!=64:
+                raise ValueError("unqualified site mask receipt")
             n=row["forestPixels"]; valid=row["validPixels"]
             if not 0<=valid<=n<=441 or row["samplePixels"]!=441:
                 raise ValueError("invalid site counts")
