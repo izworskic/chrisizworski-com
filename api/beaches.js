@@ -88,10 +88,13 @@ async function fetchBeachGuardAlerts() {
 
 // NWS gridpoint forecast for each beach (public domain, free for any use). The
 // Open-Meteo free API this replaced is for non-commercial sites only.
+const WEATHER_BUDGET_MS = 16_000;
 async function fetchWeather(beaches, { fetchFn = fetch, now = new Date() } = {}) {
   const nowMs = now.getTime();
   const today = gov.localDate(nowMs);
   const dates = [today, gov.addDays(today, 1), gov.addDays(today, 2)];
+  // 16 s budget for all beaches inside the 25 s function limit: whatever has not
+  // answered by then is left out, so alerts and buoys still return.
   const rows = await gov.mapLimit(beaches, 10, async (beach) => {
     const { props } = await gov.grid(beach.lat, beach.lng, { fetchFn, now: nowMs });
     const hours = gov.hourlyFromGrid(props, nowMs - 12 * gov.HOUR, nowMs + 4 * gov.DAY);
@@ -127,7 +130,7 @@ async function fetchWeather(beaches, { fetchFn = fetch, now = new Date() } = {})
       today: forecast[0] || null,
       forecast,
     };
-  });
+  }, { deadlineMs: WEATHER_BUDGET_MS });
   if (!rows.some((row) => row.status === "fulfilled")) {
     throw new Error("NWS forecast unavailable: " + String(rows[0]?.reason?.message || "no beaches returned").slice(0, 80));
   }

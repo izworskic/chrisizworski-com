@@ -157,3 +157,54 @@ test('Detroit regional discovery reads today from the NWS point forecast', async
   assert.match(src, /gov\.grid\(/);
   assert.match(src, /sourceUrl:"https:\/\/www\.weather\.gov\/documentation\/services-web-api"/);
 });
+
+test('a strong current wind with no direction never reaches the rockhounding engine', async () => {
+  gov._caches.pointCache.clear(); gov._caches.stationCache.clear();
+  const now = Date.parse('2026-12-06T18:00:00Z');
+  const fetchFn = async (url) => {
+    url = String(url);
+    if (url.includes('/points/')) return fx.json(fx.pointPayload(45, -84));
+    if (url.endsWith('/stations')) return fx.json(fx.stationsPayload(45, -84, ['KDIR']));
+    // The newest 4 hours (NWS lists newest first) report 50 km/h with the direction rejected by QC.
+    const payload = fx.observationsPayload({endMs: now, hours: 74, windKmh: (i) => (i < 4 ? 50 : 10)});
+    for (const f of payload.features.slice(0, 4)) f.properties.windDirection = {unitCode: 'wmoUnit:degree_(angle)', value: 999, qualityControl: 'X'};
+    return fx.json(payload);
+  };
+  const obs = await gov.observedHourly(45, -84, {hours: 72, minHours: 54, requireVector: true, fetchFn, now});
+  assert.equal(obs, null, 'latest usable vector is over two hours old, so the station is refused');
+  gov._caches.pointCache.clear(); gov._caches.stationCache.clear();
+  const loose = await gov.observedHourly(45, -84, {hours: 72, minHours: 54, fetchFn, now});
+  assert.ok(loose, 'temperature-only callers can still use the station');
+});
+
+test('a slow upstream cannot run past the batch budget, and finished rows are kept', async () => {
+  const started = Date.now();
+  const rows = await gov.mapLimit([1, 2, 3], 3, (n) => (n === 2 ? new Promise(() => {}) : Promise.resolve(n * 10)), {deadlineMs: 50});
+  assert.ok(Date.now() - started < 1000);
+  assert.deepEqual(rows.map((r) => r.status), ['fulfilled', 'rejected', 'fulfilled']);
+  assert.equal(rows[2].value, 30);
+  assert.match(rows[1].reason.message, /DEADLINE/);
+});
+
+test('fall color leaves today\'s low empty when the station missed the overnight hours', async (t) => {
+  gov._caches.pointCache.clear(); gov._caches.stationCache.clear();
+  const now = Date.parse('2026-10-08T18:00:00Z'); // 2 PM in Detroit
+  const days = Array.from({length: 14}, (_, i) => gov.addDays('2026-10-08', i - 14));
+  t.mock.method(globalThis, 'fetch', async (url) => {
+    url = String(url);
+    if (url.includes('rcc-acis')) return new Response(JSON.stringify({data: days.map((d) => [d, 62, 40])}));
+    if (url.includes('/points/')) { const [la, lo] = url.split('/points/')[1].split(',').map(Number); return new Response(JSON.stringify(fx.pointPayload(la, lo, 'APX', Math.round(la * 100), Math.round(-lo * 100)))); }
+    if (url.endsWith('/stations')) { const [x, y] = url.split('/APX/')[1].split('/')[0].split(',').map(Number); return new Response(JSON.stringify(fx.stationsPayload(x / 100, -y / 100, ['KGAP']))); }
+    if (url.includes('/observations')) {
+      // Reports only from 10 AM to 2 PM local (14:00 to 18:00 UTC).
+      const p = fx.observationsPayload({endMs: now, hours: 4, tempC: 12});
+      return new Response(JSON.stringify(p));
+    }
+    if (url.includes('/gridpoints/')) return new Response(JSON.stringify(fx.gridPayload({startMs: now - 6 * H, hours: 200, tempC: 12, updateMs: now})));
+    throw new Error('unexpected ' + url);
+  });
+  const {getWeatherAll} = require('../lib/fall-color/data.js');
+  const rows = await getWeatherAll(now);
+  assert.ok(rows.every((r) => r.summary === null), 'no overnight evidence, no 15-day summary');
+  assert.ok(rows.every((r) => Array.isArray(r.forecast) && r.forecast.length === 7), 'the forecast still shows');
+});

@@ -32,7 +32,7 @@ async function siteWeather(site, {fetchFn, now}) {
 
 async function siteWeatherAt(lat, lon, {fetchFn, now}) {
   const [obs, fc] = await Promise.allSettled([
-    gov.observedHourly(lat, lon, {hours: 72, minHours: 54, tries: 3, fetchFn, now}),
+    gov.observedHourly(lat, lon, {hours: 72, minHours: 54, tries: 3, requireVector: true, fetchFn, now}),
     gov.grid(lat, lon, {fetchFn, now})
   ]);
   if (obs.status !== 'fulfilled' || !obs.value) return null;
