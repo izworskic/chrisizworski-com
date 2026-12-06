@@ -56,13 +56,13 @@
       "limitation": "Temporary notices and actual bridge position not integrated."
     },
     {
-      "id": "camera-source-only",
+      "id": "camera-embed",
       "kind": "official-reference",
       "subject": "other",
       "state": "SUPPORTED",
       "sourceUrl": "https://dcmm.org/live-video-feeds/",
-      "checkedDate": "2026-12-05",
-      "limitation": "Original camera links only; no playback or commercial embedding rights assertion."
+      "checkedDate": "2026-12-06",
+      "limitation": "The two City of Sturgeon Bay tower streams play one at a time in YouTube's privacy-enhanced player, the same video IDs the museum embeds; loaded only when the viewer is reached. WFRV's camera stays a source link. Stream uptime is not verified."
     },
     {
       "id": "historical-archive",
@@ -129,7 +129,7 @@
   "failures": {
     "no-js": "Static museum, bridge rules and official camera and fleet links remain available.",
     "no-tiles": "Show map failure and retain landmark selection and source links.",
-    "no-image": "No destination photos or embedded cameras are used; original camera source links remain available.",
+    "no-image": "No destination photos are used. If a camera stream is offline or YouTube is blocked, the viewer keeps the YouTube and museum source links; without JavaScript the two stream links show as a list.",
     "stale-data": "Remove expired AIS, show unavailable or empty report state, retain independent historical evidence."
   },
   "qa": {
