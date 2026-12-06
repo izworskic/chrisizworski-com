@@ -242,7 +242,7 @@ Share semantic type roles, spacing, focus, source/time/status vocabulary, select
 
 Eight standard responsibilities already mapped to existing authorities (not eight new skills): visual design and art direction (Experience OS candidate); interaction and geography (Experience OS and existing Google Maps standard); editorial voice (plain-voice and interpretive guidance); data presentation (source contracts and visual-data-storytelling candidate); scientific engineering (Python Intelligence OS); performance and accessibility (web quality and Playwright); evidence and release (Foundry and owning-repo gates). These should eventually share the proven component library, not duplicate rules in each skill.
 
-## 5. Skill catalog: all 46 documented capabilities
+## 5. Skill catalog: 47 documented capabilities
 
 The linked SKILL.md is the actual method. This index describes routing and expected output, not a substitute for reading it. Candidate means independent behavioral validation is pending; documented or available does not mean proven. Do not infer maturity from a file's presence. For a major multidisciplinary review, web-quality-audit coordinates only the necessary specialists; performance owns resource/load budgets, core-web-vitals owns LCP/INP/CLS measurement, accessibility owns accessible interaction, SEO owns index integrity, and best-practices owns browser security/privacy/resilience. Search-demand owns query demand evidence; opportunity-scout owns new-tool selection; Experience Investment owns design of the selected tool. Photo-sourcing owns photo provenance and rights; custom-basemap owns basemap presentation and hosting decisions, while geospatial-intelligence owns spatial correctness. Visual-data-storytelling owns quantitative charts (Observable Plot by default), not mechanism diagrams. Freshness-watch owns ongoing feed monitoring, data-contract-validation owns ingestion validity, and incident-rollback owns production recovery. Share-and-embed owns external sharing and embeds; tool-handoffs owns internal registry-backed next decisions; my-spots-offline owns local saved state. Answer-feedback owns answer-success instrumentation; return-metrics owns repeat-visit measurement. These boundaries select one lead for each job, with narrow supporting methods as needed. Mirror copies remain governed by skill-lint; experience-investment, penpot-design and rea are explicitly exempt from a Copilot folder copy (Copilot can reference the Codex files through its instructions).
 
@@ -326,7 +326,7 @@ Added 2026-11-25 for running the agent crew and keeping shipped tools alive. Cas
 | [incident-rollback](../.agents/skills/incident-rollback/SKILL.md) | Production broken after a deploy, rollback or revert requests | Prepared rollback or revert, live verification, postmortem entry | When production is affected; owner runs rollback and merge |
 | [tool-handoffs](../.agents/skills/tool-handoffs/SKILL.md) | Cross-tool links, shared place IDs, carrying place and date between tools | Registry-backed handoffs with state parameters and a measurement plan | When a tool should send visitors to another tool; one tool per PR |
 
-### Search and discovery (3)
+### Search and discovery (4)
 
 Added 2026-11-25 for choosing what to build and helping visitors find and pass on tools. Cases and pressure results in [skill evals](skill-evals/) (one file per skill); behavioral evaluation pending.
 
@@ -335,6 +335,7 @@ Added 2026-11-25 for choosing what to build and helping visitors find and pass o
 | [search-demand](../.agents/skills/search-demand/SKILL.md) | Choosing pages or tools from Search Console evidence, 404s, sitemap errors | Ranked evidence table with actions, or NOT MEASURED | When search demand, 404s or sitemap health is in question; read-only |
 | [opportunity-scout](../.agents/skills/opportunity-scout/SKILL.md) | Choosing the next tool or vetting a new tool idea | Existing-answer check, then three briefs scored using the registry bestFitScoring or a rejection | Before experience-investment on any new tool |
 | [share-and-embed](../.agents/skills/share-and-embed/SKILL.md) | Share links with state, Open Graph images, embeddable widgets | Stateful links, static share images, noindex embed with ads exception | When external sharing or embedding is useful; not internal handoffs |
+| [search-image-preview](../.agents/skills/search-image-preview/SKILL.md) | Large Google Search or Discover thumbnails for approved public canonicals | Representative image, page-only metadata, noindex controls and measurement plan | Candidate; [fresh-context evaluation](skill-evals/search-image-preview.md) pending, not a new mandatory gate |
 
 ## 6. Practical routing recipes (examples, not mandatory packs)
 
