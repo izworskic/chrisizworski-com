@@ -61,11 +61,18 @@ async function main(){
  // At most four downloads, sequential, no retries.
  for(const entry of entries){
   // Lookup each exact candidate independently; bounded, at most four requests.
-  const listing=await lookup(entry);
-  const downloadResult=download?await retrieve(entry,listing,dir,token):{status:"NOT_ATTEMPTED"};
-  results.push({...entry,listing,download:downloadResult});
+  let selected=entry;
+  let listing=await lookup(entry);
+  const primary={status:listing.status,http:listing.http??null};
+  // NASA documents nrt3 and nrt4 as standalone systems. Never forward a token to an arbitrary host.
+  if(listing.status!=="LISTED"){
+   const backup={...entry,index:entry.index.replace("https://nrt3.modaps.eosdis.nasa.gov/","https://nrt4.modaps.eosdis.nasa.gov/")};
+   selected=backup; listing=await lookup(backup);
+  }
+  const downloadResult=download?await retrieve(selected,listing,dir,token):{status:"NOT_ATTEMPTED"};
+  results.push({...selected,primary,listing,download:downloadResult});
   // Only allowlisted status fields; never print authorization headers, response bodies or tokens.
-  console.log(JSON.stringify({product:entry.product,tile:entry.tile,nominalDate:entry.nominalDate,listing:listing.status,indexHttp:listing.http??null,download:downloadResult.status,downloadHttp:downloadResult.http??null,bytes:downloadResult.bytes??null,sha256:downloadResult.sha256??null}));
+  console.log(JSON.stringify({product:entry.product,tile:entry.tile,nominalDate:entry.nominalDate,indexHost:new URL(selected.index).hostname,primary,listing:listing.status,indexHttp:listing.http??null,download:downloadResult.status,downloadHttp:downloadResult.http??null,bytes:downloadResult.bytes??null,sha256:downloadResult.sha256??null}));
  }
  const output={schema:"fall-color-viirs-qualification-v1",generatedAt:new Date().toISOString(),nominalDate:day,scope:"anchor tiles only; not calibrated or extracted",results};
  const stamp=new Date().toISOString().replace(/[:.]/g,"-");
