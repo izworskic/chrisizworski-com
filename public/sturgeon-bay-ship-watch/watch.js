@@ -1,56 +1,115 @@
-(function(){'use strict';const E=window.SturgeonEvidence;if(!E)return;const $=id=>document.getElementById(id),make=(tag,t)=>{const el=document.createElement(tag);if(t!==undefined)el.textContent=t;return el;},link=(t,url)=>{const a=make('a',t);a.href=url;return a;};const buttons=[...document.querySelectorAll('[data-place]')];let map=null,selected='museum',markers=new Map();
-function select(id,pan){const p=E.places.find(x=>x.id===id);if(!p)return;selected=id;buttons.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.place===id)));const d=$('place-detail');d.replaceChildren(make('h3',p.name),make('p',p.kind),make('p',p.detail),link('Location source ↗',p.source));if(p.maps){d.append(make('p'));d.lastChild.append(link('Find the museum ↗','https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(p.maps)));}if(map){markers.forEach((m,k)=>m.setStyle({radius:k===id?9:6,weight:k===id?4:2}));if(pan)map.panTo(p.point,{animate:false});}}
-buttons.forEach(b=>{b.disabled=false;b.addEventListener('click',()=>select(b.dataset.place,true))});
-function startMap(){if(!window.L){$('map-status').textContent='Map unavailable. Choose a landmark below.';return;}try{const host=$('harbor-map');host.replaceChildren();map=L.map(host,{scrollWheelZoom:false,zoomAnimation:false,fadeAnimation:false,maxZoom:19});map.fitBounds(E.places.map(p=>p.point),{padding:[28,28],maxZoom:14});L.control.scale({imperial:true,metric:false}).addTo(map);for(const p of E.places){const m=L.circleMarker(p.point,{radius:6,color:'#fff',weight:2,fillOpacity:1,fillColor:p.id==='museum'?'#14664e':p.id==='yard'?'#94602e':'#116875'}).addTo(map);m.bindTooltip(make('span',p.name),{direction:'top'});m.on('click',()=>select(p.id,false));markers.set(p.id,m);}for(const s of E.spans){L.polygon(s.ring,{color:'#235b75',weight:2,fillOpacity:.25,interactive:false}).addTo(map);}select(selected,false);const fail=()=>{$('map-status').textContent='Basemap unavailable or incomplete. Landmark list remains usable; approximate references only.';};fetch('/api/carto-basemap-config',{signal:AbortSignal.timeout(5000)}).then(r=>{if(!r.ok)throw Error();return r.json();}).then(c=>{if(c.provider!=='CARTO'||typeof c.key!=='string'||!c.key.trim())throw Error();const tile=L.tileLayer('https://a.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png?key='+encodeURIComponent(c.key.trim()),{maxZoom:19,keepBuffer:1,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>'});let timer=null,raf=null,lastRange='',timedOut=false;
- function assessTiles(){
-  const zoom=map.getZoom(),bounds=map.getPixelBounds(),size=tile.getTileSize();
-  const minX=Math.floor(bounds.min.x/size.x),maxX=Math.ceil(bounds.max.x/size.x)-1,minY=Math.floor(bounds.min.y/size.y),maxY=Math.ceil(bounds.max.y/size.y)-1;
-  const range=[zoom,minX,maxX,minY,maxY].join(':');
-  if(range!==lastRange){clearTimeout(timer);timer=null;timedOut=false;lastRange=range;}
-  const records=new Map(Object.values(tile._tiles||{}).map(t=>[[t.coords.x,t.coords.y,t.coords.z].join(':'),t.el])),tiles=[];
-  for(let x=minX;x<=maxX;x++)for(let y=minY;y<=maxY;y++){
-   const coords=L.point(x,y);coords.z=zoom;
-   // Use the pinned Leaflet layer's own validity rules, including its
-   // non-wrapping latitude limits and wrapping longitude at world zoom.
-   if(tile._isValidTile(coords))tiles.push(records.get([x,y,zoom].join(':')));
-  }
-  if(tiles.length&&tiles.every(t=>t&&t.classList.contains('leaflet-tile-loaded')&&t.complete&&t.naturalWidth>0)){
-   clearTimeout(timer);timer=null;timedOut=false;$('map-status').textContent='CARTO base map · charted bridge spans and approximate other landmarks; not for navigation.';return;
-  }
-  if(timedOut||tiles.some(t=>t&&t.complete&&t.naturalWidth===0)){clearTimeout(timer);timer=null;fail();return;}
-  $('map-status').textContent='Loading basemap…';
-  if(timer===null)timer=setTimeout(()=>{timer=null;timedOut=true;scheduleTiles();},6500);
- }
- function scheduleTiles(){if(raf!==null)return;raf=requestAnimationFrame(()=>{raf=null;assessTiles();});}
- tile.on('loading tileloadstart tileload tileerror load',scheduleTiles);map.on('moveend zoomend resize',scheduleTiles);tile.addTo(map);scheduleTiles();}).catch(fail);}catch{$('map-status').textContent='Map unavailable. Choose a landmark below.';}}
-const date=$('rule-date');date.value=E.localDay();date.disabled=false;function showRules(){const r=E.rules(date.value);if(!r){$('rule-context').textContent='Choose a valid date; no rule calculated.';for(const id of ['bayview','maple','michigan'])$('rule-'+id).textContent='Date unavailable';$('bridge-short').textContent='Date unavailable';$('bridge-answer').textContent='Choose a valid date to see the standing rules. Actual openings are not shown.';return;}r.bridges.forEach(b=>$('rule-'+b.id).textContent=b.label);$('bridge-answer').textContent=E.bridgeSummary(date.value);const [bay,maple]=r.bridges;$('bridge-short').textContent=maple.advanceHours?'All three: 12-hour notice · rule only':bay.advanceHours?'Bayview: 12-hour notice; downtown on request · rule only':'Downtown: scheduled requests; Bayview on signal · rule only';$('rule-context').textContent='Standing rules for '+r.day+' (Central Time). Temporary notices not verified; actual span positions unknown.';}date.addEventListener('change',showRules);showRules();startMap();
-// Winter fleet answer: this winter's ledger state plus dated arrivals from past winters; never inferred.
-let fleetState='loading',fleetEvents=[],pastArrivals=[];function fleetAnswer(){if(fleetState==='loading')return;const t=E.fleetSummary(E.localDay(),fleetState==='ok'?fleetEvents:null,pastArrivals);if(t){$('fleet-answer').textContent=t;$('fleet-short').textContent=fleetState!=='ok'?'Winter reports unavailable':fleetEvents.length?fleetEvents.length+' dated report'+(fleetEvents.length===1?'':'s')+' this winter':t.startsWith('No Sturgeon Bay')?'No arrivals reported yet':'Outside the winter season';}}
-function timeline(past){const fig=$('fleet-timeline'),track=$('tl-track'),list=$('tl-list');if(!fig||!track||!list||!past.length)return;const pos=d=>Math.max(0,Math.min(100,E.seasonDay(d)/90*100)),marks=[],stack=new Map();const soo=make('i');soo.style.setProperty('--x','50%');marks.push(soo);const today=E.localDay(),td=E.seasonDay(today);if(td!==null&&td>=0&&td<=90){const t=make('i');t.className='today';t.style.setProperty('--x',pos(today)+'%');t.append(make('span','Today'));marks.push(t);}
- past.forEach((a,n)=>{const k=stack.get(a.date)||0;stack.set(a.date,k+1);const b=make('b',String(n+1));if(!a.confirmed)b.className='reported';b.style.setProperty('--x',pos(a.date)+'%');b.style.bottom=(-11+k*22)+'px';marks.push(b);});track.style.height=(34+22*(Math.max(...stack.values())-1))+'px';track.replaceChildren(...marks);
- list.replaceChildren(...past.map(a=>{const li=make('li');li.append(make('strong',a.name),document.createTextNode(' '+(a.confirmed?'arrived':'reported arriving')+' '+new Date(a.date+'T12:00:00Z').toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric',timeZone:'UTC'})+' · '),link(a.publisher+' ↗',a.url));return li;}));fig.hidden=false;}
-async function get(path){const r=await fetch(path,{cache:'no-cache',signal:AbortSignal.timeout(8000)});if(!r.ok)throw Error();return r.json();}
-function eventRow(e){const li=make('li');li.append(make('strong',e.vessel.name+' · '+e.date+' · '+e.kind.replaceAll('_',' ')+' ('+e.confidence+')'),make('p',typeof e.summary==='string'?e.summary:'Dated ledger event.'),link(e.source.publisher+' ↗',E.safeUrl(e.source.url)));return li;}
-get('/assets/freighter-layup-live-season.json').then(d=>{const season=E.season(E.localDay()),events=E.localEvents(d,season);if(!events)throw Error();fleetState='ok';fleetEvents=events;fleetAnswer();$('fleet-status').textContent=events.length?'Winter '+season+' · Dated Sturgeon Bay events, not a current vessel census. Ledger updated: '+(typeof d.updatedAt==='string'&&Number.isFinite(Date.parse(d.updatedAt))?new Date(d.updatedAt).toLocaleString('en-US',{timeZone:'America/Chicago',timeZoneName:'short'}):'not reported'):'Winter '+season+' · No local events recorded in the current ledger. Actual fleet presence unknown.';$('fleet-events').replaceChildren(...events.map(eventRow));}).catch(()=>{fleetState='failed';fleetAnswer();$('fleet-status').textContent='Current-season evidence unavailable or out of season. Actual fleet presence unknown.';});
-get('/assets/freighter-layup-history.json').then(d=>{const seasons=E.history(d);if(!seasons||!seasons.length)throw Error();pastArrivals=E.arrivals(seasons);timeline(pastArrivals);fleetAnswer();const control=$('history-season');control.replaceChildren(...seasons.map(s=>{const o=make('option',s.id);o.value=s.id;return o;}));control.disabled=false;const render=()=>{const s=seasons.find(x=>x.id===control.value);if(!s)return;$('history-status').textContent=s.id+' · '+s.vessels.length+' curated records, not a complete fleet census.';$('history-events').replaceChildren(...s.vessels.map(v=>{const li=make('li');li.append(make('strong',v.name),make('p',v.status.replaceAll('_',' ')+' · as of '+v.asOf),link(v.source.publisher||'Historical evidence ↗',E.safeUrl(v.source.url)));return li;}));};control.addEventListener('change',render);render();}).catch(()=>{$('history-status').textContent='Historical evidence unavailable. Use the full winter fleet tracker.';});
+(function(){
+'use strict';
+// Sturgeon Bay Ship Watch: one AIS request feeds the answer card, the canal line and the harbor map.
+// Bridge lines come from the standing federal rule for the visitor's Central Time date; winter fleet lines
+// come from dated ledger and history records. Nothing here claims a live bridge position, berth or arrival time.
+const E=window.SturgeonEvidence;if(!E)return;
+const $=id=>document.getElementById(id);
+const make=(tag,text,cls)=>{const el=document.createElement(tag);if(text!==undefined&&text!==null)el.textContent=text;if(cls)el.className=cls;return el;};
+const link=(text,url)=>{const a=make('a',text);a.href=url;return a;};
+const today=E.localDay();
 
-// Recent reports only; no route projection, ETA, berth or span state.
-const icons=window.SeawayVesselIcons,stamp=new Intl.DateTimeFormat('en-US',{timeZone:'America/Chicago',month:'short',day:'numeric',hour:'numeric',minute:'2-digit',timeZoneName:'short'}),refresh=$('ais-refresh'),list=$('ais-vessels');
-let payload=null,blocked=false,busy=false,failed=false,ships=[],selectedShip=null,shipLayer=null;
-const vesselName=v=>typeof v.name==='string'&&v.name.trim()?v.name:'Vessel '+v.mmsi;
-function describe(v){const speed=v.motion.state==='unknown'?'Motion unknown':v.motion.state==='low-reported-speed'?'Low reported speed':v.speedKnots.toFixed(1)+' kn';return 'Reported '+stamp.format(new Date(v.seen))+' · '+speed+' · '+(Number.isFinite(v.lengthMeters)&&v.lengthMeters>0?Math.round(v.lengthMeters*3.28084)+' ft':'Length unknown');}
-function chooseShip(id,pan){selectedShip=id;drawShips();const v=ships.find(x=>x.mmsi===id);if(v&&map&&pan)map.panTo([v.lat,v.lon],{animate:false});}
-function drawShips(){
- const active=document.activeElement,focusMarker=active?.dataset?.shipMarker,focusId=active?.dataset?.ship||focusMarker;const reports=E.observations(payload,Date.now());ships=reports||[];if(!ships.some(v=>v.mmsi===selectedShip))selectedShip=null;
- $('ais-status').textContent=blocked?'AIS display authorization unavailable.':failed?'Refresh failed; only unexpired reports remain.':reports?'Feed checked '+stamp.format(new Date(payload.checkedAt))+' · Local coverage reliability unverified.':'Recent AIS evidence unavailable or expired.';
- $('ais-answer').textContent=reports&&ships.length?ships.length+' recent vessel report'+(ships.length===1?'':'s')+' in the area. Actual bridge openings are not verified.':'No verified recent local reports. Actual ship activity unknown.';
- $('ais-credit').textContent=ships.length?'Source: '+[...new Set(ships.map(v=>v.credit))].join(' · '):'';
- list.replaceChildren();for(const v of ships){const b=make('button',vesselName(v));b.type='button';b.dataset.ship=v.mmsi;b.setAttribute('aria-pressed',String(v.mmsi===selectedShip));b.addEventListener('click',()=>chooseShip(v.mmsi,true));const li=make('li');li.append(b,make('small',describe(v)));list.append(li);}
- if(!ships.length)list.append(make('li','No qualifying report. This does not mean the harbor is empty.'));
- const v=ships.find(x=>x.mmsi===selectedShip),d=$('ais-detail');d.replaceChildren();if(v)d.append(make('h3',vesselName(v)),make('p',describe(v)),make('p','Crew-entered destination: '+(typeof v.destination==='string'&&v.destination?v.destination:'Not reported')+'. No confirmed passage or berth.'));
- if(map&&icons){if(!shipLayer)shipLayer=L.layerGroup().addTo(map);shipLayer.clearLayers();for(const x of ships){const g=icons.icon({...x,speedKnots:x.motion.state==='unknown'?null:x.speedKnots},{zoom:map.getZoom(),selected:x.mmsi===selectedShip});const marker=L.marker([x.lat,x.lon],{icon:L.divIcon({className:'live-vessel-marker ship-map-marker soo-ais-symbol '+g.className,html:'<span class="ship-glyph" aria-hidden="true">'+g.html+'</span>',iconSize:g.size,iconAnchor:g.size.map(n=>n/2)}),title:vesselName(x)}).addTo(shipLayer);marker.getElement().dataset.shipMarker=x.mmsi;marker.bindTooltip(make('span',vesselName(x)));marker.on('click',()=>chooseShip(x.mmsi,false));}}
- if(focusId&&active&&!active.isConnected){const repl=focusMarker?[...document.querySelectorAll('[data-ship-marker]')].find(b=>b.dataset.shipMarker===focusId):[...list.querySelectorAll('[data-ship]')].find(b=>b.dataset.ship===focusId);(repl||[...list.querySelectorAll('[data-ship]')].find(b=>b.dataset.ship===focusId)||refresh).focus({preventScroll:true});}
+// Bridges today
+const RULES={
+ winter:{strip:'All three need 12 hours\' notice until March 14',head:'All three bridges need 12 hours\' notice',detail:'Until March 14, every opening of the Bayview, Maple-Oregon and Michigan Street bridges has to be arranged at least 12 hours ahead. A ship coming in now has called ahead.',col:2},
+ december:{strip:'Bayview needs 12 hours\' notice · downtown on schedule',head:'Bayview needs 12 hours\' notice. Downtown bridges still open on schedule.',detail:'Through December 31, Maple-Oregon opens for boats at :15 and :45 and Michigan Street at :00 and :30, and the two open together for larger ships as needed. From January 1 the downtown bridges need 12 hours\' notice too.',col:1},
+ open:{strip:'Open on signal and on schedule',head:'Bridges open on signal and on schedule',detail:'Bayview opens on signal. Maple-Oregon opens for boats at :15 and :45, Michigan Street at :00 and :30, and the two open together for larger ships as needed. Winter notice starts at Bayview on December 1.',col:0}
+};
+function ruleKey(day){const r=E.rules(day);if(!r)return null;const [bay,maple]=r.bridges;return maple.advanceHours?'winter':bay.advanceHours?'december':'open';}
+const rk=ruleKey(today);
+if(rk){const R=RULES[rk];
+ $('strip-status').textContent=R.strip;
+ $('ans-bridges').textContent=R.head+' Standing rule, not live bridge status.';
+ $('rule-date').textContent='Today, '+new Date(today+'T12:00:00Z').toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',timeZone:'UTC'})+' · 33 CFR 117.1101';
+ $('rule-head').textContent=R.head;$('rule-detail').textContent=R.detail;
+ for(const id of ['bayview','maple','michigan']){const cells=$('row-'+id)?.querySelectorAll('td');if(cells&&cells[R.col])cells[R.col].classList.add('today');}
+ const th=document.querySelectorAll('table.data thead th')[R.col+1];if(th)th.append(make('span',' · today','sans'));
 }
-async function loadShips(){if(busy)return;busy=true;refresh.disabled=true;try{const r=await fetch('/api/freighter-ais?shipWatch=1',{cache:'no-store',signal:AbortSignal.timeout(12000)});if(r.status===403){payload=null;blocked=true;failed=false;return;}const p=await r.json();if(!r.ok||E.observations(p,Date.now())===null)throw Error();payload=p;blocked=false;failed=false;}catch{failed=true;}finally{busy=false;refresh.disabled=false;drawShips();}}
-refresh.disabled=false;refresh.addEventListener('click',loadShips);loadShips();setInterval(()=>{if(!document.hidden&&!blocked)loadShips();},60000);setInterval(()=>{if(!document.hidden&&payload)drawShips();},15000);document.addEventListener('visibilitychange',()=>{if(!document.hidden){drawShips();if(!blocked)loadShips();}});
+
+// Harbor map
+let map=null,shipLayer=null;const places=new Map(E.places.map(p=>[p.id,p]));
+function startMap(){
+ const host=$('harbor-map');if(!window.L||!host)return;
+ try{
+  host.replaceChildren();
+  map=L.map(host,{scrollWheelZoom:false,zoomSnap:0.25,maxZoom:18});
+  map.fitBounds([[44.793,-87.392],[44.845,-87.311]],{padding:[8,8]});
+  L.control.scale({imperial:true,metric:false}).addTo(map);
+  for(const s of E.spans)L.polygon(s.ring,{color:'#0d3545',weight:3,fillOpacity:.6,interactive:false}).addTo(map);
+  const label={bayview:['Bayview Bridge','top'],maple:['Maple-Oregon','left'],michigan:['Michigan St','right']};
+  for(const [id,[name,dir]] of Object.entries(label)){const p=places.get(id);L.circleMarker(p.point,{radius:5,color:'#fff',weight:2,fillColor:'#0d3545',fillOpacity:1}).addTo(map).bindTooltip(name,{permanent:true,direction:dir,className:'sb-label',offset:dir==='left'?[-6,0]:dir==='right'?[6,0]:[0,-6]});}
+  const museum=places.get('museum');L.circleMarker(museum.point,{radius:7,color:'#fff',weight:2,fillColor:'#2c7a4b',fillOpacity:1}).addTo(map).bindTooltip('Maritime Museum tower',{direction:'left',className:'sb-label'});
+  const osm=()=>L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'}).addTo(map);
+  fetch('/api/carto-basemap-config',{signal:AbortSignal.timeout(5000)}).then(r=>{if(!r.ok)throw Error('config');return r.json();}).then(c=>{
+   if(c.provider!=='CARTO'||typeof c.key!=='string'||!c.key.trim())throw Error('config');
+   const tile=L.tileLayer('https://a.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png?key='+encodeURIComponent(c.key.trim()),{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>'});
+   let swapped=false;tile.on('tileerror',()=>{if(swapped)return;swapped=true;map.removeLayer(tile);osm();});tile.addTo(map);
+  }).catch(osm);
+  shipLayer=L.layerGroup().addTo(map);
+ }catch{map=null;host.replaceChildren(make('p','The map could not load. The canal line and the ship list above still work.'));}
+}
+function showOnMap(point,zoom){if(!map)return;map.setView(point,zoom||16);$('map-title').scrollIntoView({behavior:'smooth',block:'start'});}
+document.querySelectorAll('[data-spot]').forEach(b=>b.addEventListener('click',()=>{const p=places.get(b.dataset.spot);if(p)showOnMap(p.point,16);}));
+
+// Ships
+const clock=new Intl.DateTimeFormat('en-US',{timeZone:'America/Chicago',hour:'numeric',minute:'2-digit',timeZoneName:'short'});
+const STOP_X=[3,33,62,72,97];
+const xOf=pos=>{const i=Math.max(0,Math.min(3,Math.floor(pos)));return STOP_X[i]+(STOP_X[i+1]-STOP_X[i])*(pos-i);};
+let payload=null,state='loading',busy=false,ships=[],selected=null;
+const nameOf=v=>typeof v.name==='string'&&v.name.trim()?v.name.trim():'Vessel '+v.mmsi;
+const feet=v=>Number.isFinite(v.lengthMeters)&&v.lengthMeters>0?Math.round(v.lengthMeters*3.28084)+' ft':null;
+function enrich(list){return list.map(v=>{const c=E.canalPosition(v.lat,v.lon),moving=v.motion?.state==='moving',dir=moving?E.heading(v.motion.courseOverGround,c?.bearing):null;return {...v,canal:c,moving,dir,ahead:E.nextBridge(c?.pos,dir)};}).sort((a,b)=>(a.canal?.pos??9)-(b.canal?.pos??9));}
+function whereLine(v){const zone=E.canalZone(v.canal?.pos);if(!v.moving)return (v.motion?.state==='low-reported-speed'?'Stopped ':'Reported ')+(zone||'in the harbor')+'.';const toward=v.dir==='east'?'east toward Lake Michigan':v.dir==='west'?(v.canal.pos<3?'west toward downtown':'west toward Green Bay'):'';return 'Moving'+(toward?' '+toward:'')+' at '+v.speedKnots.toFixed(1)+' knots, '+(zone||'in the harbor')+'.';}
+function render(){
+ const now=Date.now(),obs=payload?E.observations(payload,now):null;
+ ships=obs?enrich(obs):[];if(!ships.some(v=>v.mmsi===selected))selected=null;
+ const h=$('now-title'),box=$('now-ships');box.replaceChildren();
+ if(state==='loading'&&!obs){h.textContent='Checking the latest ship reports';}
+ else if(!obs){h.textContent='Ship reports are unavailable right now';box.append(make('p','The position feed did not answer or its reports are too old to show. Try Refresh ships on the map, or check the harbor cameras.'));}
+ else if(!ships.length){h.textContent='No ships reported in the harbor right now';box.append(make('p','The latest reports show nothing between the Lake Michigan entrance and the bay west of downtown. Reception here can miss a ship, so the cameras are the quickest second check.'));}
+ else{
+  const m=ships.filter(v=>v.moving).length,n=ships.length;
+  h.textContent=m?(m===1?'A ship is moving in the canal':m+' ships are moving in the canal')+(n>m?', '+(n-m)+' more stopped':''):(n===1?'One ship in the harbor, stopped':n+' ships in the harbor, all stopped');
+  const ul=make('ul',undefined,'now-ships');
+  ships.forEach((v,i)=>{const li=make('li',undefined,v.moving?'moving':'stopped');li.append(make('span',String(i+1),'num'));const d=make('div');d.append(make('strong',nameOf(v)),make('p',whereLine(v),'where'));if(v.ahead)d.append(make('p','Next bridge on its heading: '+v.ahead,'ahead'));d.append(make('p',[feet(v),'reported '+clock.format(new Date(v.seen))].filter(Boolean).join(' · '),'meta'));li.append(d);ul.append(li);});
+  box.append(ul);
+ }
+ // Canal line
+ const lane=$('canal-ships');lane.replaceChildren();let last=-99,stack=0;
+ ships.forEach((v,i)=>{if(!v.canal)return;const x=xOf(v.canal.pos);stack=x-last<4?stack+1:0;last=x;const dot=make('span',String(i+1),'ship-dot'+(v.moving?'':' stopped'));dot.style.setProperty('--x',x+'%');dot.style.setProperty('--stack',String(stack));dot.title=nameOf(v)+': '+whereLine(v);if(v.dir)dot.append(make('i',undefined,v.dir==='west'?'e':'w'));lane.append(dot);});
+ // Map and chips
+ $('ais-status').textContent=obs?(ships.length?ships.length+' ship'+(ships.length===1?'':'s')+' reported':'No ships reported')+' · checked '+clock.format(new Date(payload.checkedAt)):state==='loading'?'Checking recent ship reports…':'Ship reports unavailable';
+ $('ais-credit').textContent=ships.length?'Positions: '+[...new Set(ships.map(v=>v.credit))].join(' · '):'';
+ const list=$('ais-vessels');list.replaceChildren();
+ ships.forEach((v,i)=>{const b=make('button');b.type='button';b.setAttribute('aria-pressed',String(v.mmsi===selected));b.append(make('b',String(i+1)),document.createTextNode(nameOf(v)));b.addEventListener('click',()=>{selected=v.mmsi;render();if(map)map.setView([v.lat,v.lon],15);});const li=make('li');li.append(b);list.append(li);});
+ if(map&&shipLayer){shipLayer.clearLayers();ships.forEach((v,i)=>{const sel=v.mmsi===selected;const marker=L.marker([v.lat,v.lon],{icon:L.divIcon({className:'map-ship'+(v.moving?'':' stopped')+(sel?' sel':''),html:'<span>'+(i+1)+'</span>',iconSize:[26,26],iconAnchor:[13,13]}),title:nameOf(v),keyboard:true,zIndexOffset:sel?1000:500});marker.addTo(shipLayer).bindTooltip((i+1)+'. '+nameOf(v)+(feet(v)?' · '+feet(v):''),{direction:'top',className:'sb-label',offset:[0,-12],permanent:sel});marker.on('click',()=>{selected=v.mmsi;render();});});}
+}
+async function loadShips(){if(busy)return;busy=true;const btn=$('ais-refresh');btn.disabled=true;try{const r=await fetch('/api/freighter-ais?shipWatch=1',{cache:'no-store',signal:AbortSignal.timeout(12000)});const p=await r.json();if(!r.ok||E.observations(p,Date.now())===null)throw Error('feed');payload=p;state='ok';}catch{state='failed';}finally{busy=false;btn.disabled=false;render();}}
+$('ais-refresh').addEventListener('click',loadShips);
+startMap();render();loadShips();
+setInterval(()=>{if(!document.hidden)loadShips();},60000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)loadShips();});
+
+// Winter fleet
+const longDate=d=>new Date(d+'T12:00:00Z').toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric',timeZone:'UTC'});
+let fleetEvents=undefined,past=[];
+function fleet(){
+ if(fleetEvents===undefined)return;
+ const t=E.fleetSummary(today,fleetEvents,past);if(!t)return;
+ $('fleet-answer').textContent=t;$('ans-fleet').textContent=t;
+ const ul=$('fleet-events');ul.replaceChildren(...(fleetEvents||[]).map(e=>{const li=make('li');li.append(make('strong',e.vessel.name),document.createTextNode(' '+e.kind.replaceAll('_',' ')+(e.confidence==='reported'?' (reported)':'')+' '+longDate(e.date)+' · '));const u=E.safeUrl(e.source.url);if(u)li.append(link(e.source.publisher+' ↗',u));return li;}));
+}
+function timeline(){
+ const fig=$('fleet-timeline'),track=$('tl-track'),list=$('tl-list');if(!past.length)return;
+ const pos=d=>Math.max(0,Math.min(100,E.seasonDay(d)/90*100)),marks=[],stack=new Map();
+ const soo=make('i');soo.style.setProperty('--x','50%');marks.push(soo);
+ const td=E.seasonDay(today);if(td!==null&&td>=0&&td<=90){const t=make('i',undefined,'today');t.style.setProperty('--x',pos(today)+'%');t.append(make('span','Today'));marks.push(t);}
+ past.forEach((a,n)=>{const k=stack.get(a.date)||0;stack.set(a.date,k+1);const b=make('b',String(n+1),a.confirmed?'':'reported');b.style.setProperty('--x',pos(a.date)+'%');b.style.bottom=(-12+k*24)+'px';marks.push(b);});
+ track.style.height=(36+24*(Math.max(...stack.values())-1))+'px';track.replaceChildren(...marks);
+ list.replaceChildren(...past.map(a=>{const li=make('li');li.append(make('strong',a.name),document.createTextNode(' '+(a.confirmed?'arrived':'reported arriving')+' '+longDate(a.date)+' · '),link(a.publisher+' ↗',a.url));return li;}));
+ fig.hidden=false;
+}
+async function getJson(path){const r=await fetch(path,{cache:'no-cache',signal:AbortSignal.timeout(8000)});if(!r.ok)throw Error(path);return r.json();}
+getJson('/assets/freighter-layup-live-season.json').then(d=>{fleetEvents=E.localEvents(d,E.season(today));}).catch(()=>{fleetEvents=null;}).finally(fleet);
+getJson('/assets/freighter-layup-history.json').then(d=>{const s=E.history(d);if(s&&s.length){past=E.arrivals(s);timeline();fleet();}}).catch(()=>{});
 })();
