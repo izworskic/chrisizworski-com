@@ -66,7 +66,9 @@
       "selected place detail",
       "local vessel list",
       "destination list",
-      "selected vessel detail"
+      "selected vessel detail",
+      "fresh report counts and unknown state",
+      "closest other reported Calcite destination"
     ],
     "unavailableBehavior": "Preserve static access sources and remove expired or revoked AIS; no empty harbor implication."
   },
@@ -123,8 +125,8 @@
       1440
     ],
     "browserStatus": "PENDING",
-    "browserRun": "https://github.com/izworskic/chrisizworski-com/actions/runs/47598566756",
-    "scopeNote": "Prior browser and real CARTO passed; this candidate requires exact-head recheck."
+    "browserRun": "https://github.com/izworskic/chrisizworski-com/actions/runs/47644370689",
+    "scopeNote": "Prior exact head 4210316 passed all workflows; inspected 390/1280 screenshots. This bounded decision and keyboard improvement requires fresh exact-head browser and source checks."
   },
   "photos": [],
   "release": {
@@ -146,5 +148,5 @@
       "status": "NOT_MEASURED"
     }
   },
-  "verificationLimit": "Draft commercial candidate; structural discovery checks do not establish local reception, independent acceptance, production or commercial outcomes."
+  "verificationLimit": "Draft commercial candidate; exact-head review, scorecard and local reception pending. No production or visitor outcome claim."
 }
