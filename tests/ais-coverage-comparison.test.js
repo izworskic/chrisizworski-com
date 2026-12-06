@@ -1,0 +1,6 @@
+const {test}=require('node:test'),assert=require('node:assert/strict'),{compare}=require('../lib/ais-coverage-comparison');const now=Date.parse('2026-12-06T12:00:00Z'),seen=new Date(now-60000).toISOString(),v={mmsi:'366938780',lat:45.4,lon:-83.7,seen,source:'aishub'},p=vessels=>({ok:true,displayPolicy:'authorized-ship-watch-v1',checkedAt:seen,attribution:[{source:'aishub',credit:'fixture'}],vessels}),base={bbox:[45,-84,46,-83],now,approvedSources:['aishub']};
+test('focused-only within shared region',()=>assert.equal(compare({...base,wide:p([]),focused:p([v])}).state,'FOCUSED_ONLY_OBSERVED'));
+test('empty is not failure',()=>assert.equal(compare({...base,wide:p([]),focused:p([])}).state,'NO_QUALIFYING_OBSERVATIONS'));
+test('unauthorized fails closed',()=>assert.equal(compare({...base,wide:p([]),focused:{...p([v]),displayPolicy:null}}).state,'NOT_VERIFIED'));
+test('outside, stale and uncredited excluded',()=>assert.equal(compare({...base,wide:p([]),focused:p([{...v,lat:42},{...v,mmsi:'367480260',seen:new Date(now-31*60000).toISOString()},{...v,mmsi:'123456789',source:'unknown'}])}).focusedCount,0));
+test('unpaired timestamps rejected',()=>assert.equal(compare({...base,wide:p([]),focused:{...p([v]),checkedAt:new Date(now-180000).toISOString()}}).state,'NOT_PAIRED'));
