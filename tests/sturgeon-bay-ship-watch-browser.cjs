@@ -13,8 +13,11 @@ for(const width of [360,390,768,1280,1440]){
  await p.waitForFunction(()=>/^No Sturgeon Bay arrivals reported yet this winter\.|^The winter fleet is not in season\./.test(document.querySelector('#fleet-answer').textContent));assert.match(await p.locator('#fleet-answer').textContent(),/Recorded arrivals in past winters came Jan 5 to Jan 21\./);
  assert.match(await p.locator('#bridge-answer').textContent(),/Rule only; actual openings are not shown\./);assert.equal(await p.locator('#fleet-timeline').isVisible(),true);assert.equal(await p.locator('#tl-list li').count(),4);assert.equal(await p.locator('#tl-track b').count(),4);assert.match(await p.locator('#tl-list li').first().innerText(),/James R\. Barker arrived Jan 5, 2026/);
  // Waterfront hierarchy: map within the first screen, with accessible shortcuts and public viewing destinations.
- const mapTop=await p.locator('#harbor-map').evaluate(el=>el.getBoundingClientRect().top);
- assert.ok(mapTop<(width<=390?600:900),'map begins early in initial viewport at width '+width);
+ await p.evaluate(()=>scrollTo(0,0));
+ const mapTop=await p.locator('#harbor-map').evaluate(el=>Math.round(el.getBoundingClientRect().top));
+ console.log('MAP_START width='+width+' top='+mapTop);
+ await p.screenshot({path:path.join(out,'first-screen-'+width+'.png')});
+ assert.ok(mapTop<(width<=390?600:900),'map begins early in initial viewport at width '+width+'; actual top='+mapTop);
  assert.match(await p.locator('#fleet-short').innerText(),/No arrivals reported yet|Outside the winter season/);
  assert.match(await p.locator('#bridge-short').innerText(),/rule only/);
  for(const id of ['fleet','bridge']){const summary=p.locator('#'+id+'-short');await summary.focus();await summary.press('Enter');assert.equal(await p.locator('#'+id+'-answer').isVisible(),true);assert.ok((await p.locator('#'+id+'-answer').innerText()).length>20,'disclosure exposes actual evidence');await summary.press('Enter');assert.equal(await p.locator('#'+id+'-answer').isVisible(),false);}
