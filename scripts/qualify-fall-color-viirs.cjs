@@ -1,0 +1,76 @@
+#!/usr/bin/env node
+"use strict";
+// Explicit offline evidence run; no schedule, deployment integration or runtime consumer.
+const fs=require("node:fs/promises"), path=require("node:path"), crypto=require("node:crypto");
+const {REGIONS}=require("../lib/fall-color/regions");
+const {planNrt,inspectIndex}=require("../lib/fall-color/viirs-qualification");
+const LIMIT=160*1024*1024, INDEX_LIMIT=8*1024*1024;
+async function readBounded(response,limit,onChunk){
+ const declared=response.headers.get("content-length");
+ if(declared!==null&&(!/^\d+$/.test(declared)||Number(declared)>limit))throw Error("size-limit");
+ if(!response.body)throw Error("missing-body");
+ let size=0;
+ for await(const chunk of response.body){
+  size+=chunk.length;
+  if(size>limit)throw Error("size-limit");
+  await onChunk(chunk);
+ }
+ if(!size)throw Error("empty-body");
+ return size;
+}
+async function lookup(entry){
+ try{
+  const r=await fetch(entry.index,{redirect:"error",signal:AbortSignal.timeout(30000)});
+  if(!r.ok)return {status:"INDEX_HTTP_ERROR",http:r.status,pixelEvidence:false};
+  const chunks=[];
+  await readBounded(r,INDEX_LIMIT,chunk=>chunks.push(Buffer.from(chunk)));
+  return inspectIndex(Buffer.concat(chunks).toString("utf8"),entry);
+ }catch{return {status:"INDEX_UNAVAILABLE",pixelEvidence:false};}
+}
+async function retrieve(entry,listing,dir,token){
+ if(listing.status!=="LISTED")return {status:"NOT_ATTEMPTED",reason:"not-listed"};
+ const filename=path.join(dir,entry.filename),temporary=filename+".partial";
+ // Refuse to overwrite prior bytes, even if a later provider revision exists.
+ try{await fs.access(filename);return {status:"NOT_ATTEMPTED",reason:"already-present"};}catch(e){if(e.code!=="ENOENT")throw e;}
+ let file,created=false;
+ try{
+  file=await fs.open(temporary,"wx");created=true;
+  const r=await fetch(entry.index+entry.filename,{headers:{Authorization:"Bearer "+token},redirect:"error",signal:AbortSignal.timeout(180000)});
+  if(!r.ok)return {status:"DOWNLOAD_HTTP_ERROR",http:r.status};
+  const hash=crypto.createHash("sha256");let prefix=Buffer.alloc(0);
+  const bytes=await readBounded(r,LIMIT,async chunk=>{
+   hash.update(chunk);
+   if(prefix.length<8)prefix=Buffer.concat([prefix,Buffer.from(chunk)]).subarray(0,8);
+   await file.writeFile(chunk);
+  });
+  if(!prefix.equals(Buffer.from([137,72,68,70,13,10,26,10])))return {status:"INVALID_HDF5_SIGNATURE"};
+  await file.sync();await file.close();file=null;
+  await fs.link(temporary,filename);
+  return {status:"BYTES_RETRIEVED",filename:entry.filename,bytes,sha256:hash.digest("hex"),retrievedAt:new Date().toISOString(),etag:r.headers.get("etag"),pixelEvidence:false};
+ }catch{return {status:"DOWNLOAD_UNAVAILABLE"};}
+ finally{if(file)await file.close().catch(()=>{});if(created)await fs.unlink(temporary).catch(()=>{});}
+}
+async function main(){
+ const [day,dir,flag,...rest]=process.argv.slice(2);
+ if(!day||!dir||rest.length||(flag&&flag!=="--download"))throw Error("usage: node scripts/qualify-fall-color-viirs.cjs YYYY-MM-DD LOCAL_OUTPUT_DIR [--download]");
+ const download=flag==="--download",token=process.env.EARTHDATA_TOKEN;
+ if(download&&!token)throw Error("EARTHDATA_TOKEN is required for explicit download");
+ const entries=planNrt(day,REGIONS);
+ await fs.mkdir(dir,{recursive:true});
+ const results=[];
+ // At most four downloads, sequential, no retries.
+ for(const entry of entries){
+  // Lookup each exact candidate independently; bounded, at most four requests.
+  const listing=await lookup(entry);
+  const downloadResult=download?await retrieve(entry,listing,dir,token):{status:"NOT_ATTEMPTED"};
+  results.push({...entry,listing,download:downloadResult});
+ }
+ const output={schema:"fall-color-viirs-qualification-v1",generatedAt:new Date().toISOString(),nominalDate:day,scope:"anchor tiles only; not calibrated or extracted",results};
+ const stamp=new Date().toISOString().replace(/[:.]/g,"-");
+ const report=path.join(dir,"viirs-"+day+"-"+stamp+".json");
+ await fs.writeFile(report,JSON.stringify(output,null,2)+"\n",{flag:"wx"});
+ console.log(JSON.stringify({report,listed:results.filter(r=>r.listing.status==="LISTED").length,retrieved:results.filter(r=>r.download.status==="BYTES_RETRIEVED").length,pixelEvidence:false}));
+ if(results.some(r=>r.listing.status!=="LISTED"||(download&&r.download.status!=="BYTES_RETRIEVED")))process.exitCode=2;
+}
+if(require.main===module)main().catch(e=>{console.error(e.message);process.exitCode=1;});
+module.exports={readBounded};
