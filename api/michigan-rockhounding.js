@@ -20,9 +20,19 @@ function sitePoint(site) { return site.shore ? [site.shore.lat, site.shore.lon] 
 // observed hours up to now, forecast hours after. A site without enough observed
 // hours gets no series at all, so a storm load is never computed from a partial past.
 async function siteWeather(site, {fetchFn, now}) {
-  const [lat, lon] = sitePoint(site);
+  // The beach's shore point first, then its map pin: a point right at the water
+  // can fall outside the NWS land grid or have no station with enough hours.
+  const points = [sitePoint(site), site.pin].filter((p, i, a) => p && a.findIndex(q => q && q[0] === p[0] && q[1] === p[1]) === i);
+  for (const [lat, lon] of points) {
+    const result = await siteWeatherAt(lat, lon, {fetchFn, now}).catch(() => null);
+    if (result) return result;
+  }
+  return null;
+}
+
+async function siteWeatherAt(lat, lon, {fetchFn, now}) {
   const [obs, fc] = await Promise.allSettled([
-    gov.observedHourly(lat, lon, {hours: 72, minHours: 54, fetchFn, now}),
+    gov.observedHourly(lat, lon, {hours: 72, minHours: 54, tries: 3, fetchFn, now}),
     gov.grid(lat, lon, {fetchFn, now})
   ]);
   if (obs.status !== 'fulfilled' || !obs.value) return null;
