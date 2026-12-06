@@ -30,13 +30,13 @@ jobs:
           python -m unittest discover -s scripts/fall_color -p 'test_viirs_extract.py' -v
       - name: Retrieve bounded recent sample
         env:
-          EARTHDATA_TOKEN: ${{ secrets.EARTHDATA_TOKEN }}
+          EARTHDATA_TOKEN: ${{ secrets.NASA_EARTH_DATA }}
         run: |
           mkdir -p "$RUNNER_TEMP/viirs-evidence"
           if [[ -z "$EARTHDATA_TOKEN" ]]; then
-            echo "::warning::Repository Actions secret EARTHDATA_TOKEN is unavailable to this run; collecting public listing evidence only."
+            echo "::warning::Repository Actions secret NASA_EARTH_DATA is unavailable to this run; collecting public listing evidence only."
             node scripts/qualify-fall-color-viirs.cjs 2026-12-03 "$RUNNER_TEMP/viirs-evidence" || true
-            echo "::error::Authenticated download not attempted: repository Actions secret EARTHDATA_TOKEN is missing or out of scope."
+            echo "::error::Authenticated download not attempted: repository Actions secret NASA_EARTH_DATA is missing or out of scope."
             exit 1
           fi
           echo "Earthdata credential available (value not logged)."
