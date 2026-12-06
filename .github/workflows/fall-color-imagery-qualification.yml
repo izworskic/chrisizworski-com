@@ -1,0 +1,28 @@
+name: Fall color operational imagery qualification (one-off)
+on:
+  push:
+    branches: [chatgpt/fall-color-satellite-continuity]
+    paths: ['.github/workflows/fall-color-imagery-qualification.yml']
+permissions:
+  contents: read
+jobs:
+  qualify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Verify real NASA NOAA-21 and NOAA-20 imagery tiles
+        run: python scripts/fall_color/viirs_gibs_probe.py "$RUNNER_TEMP/gibs-evidence/imagery.json"
+      - name: Retain source receipts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: fall-color-gibs-qualification
+          path: ${{ runner.temp }}/gibs-evidence/*.json
+          retention-days: 7
+          if-no-files-found: warn
