@@ -336,6 +336,8 @@ Added 2026-11-25 for choosing what to build and helping visitors find and pass o
 | [opportunity-scout](../.agents/skills/opportunity-scout/SKILL.md) | Choosing the next tool or vetting a new tool idea | Existing-answer check, then three briefs scored using the registry bestFitScoring or a rejection | Before experience-investment on any new tool |
 | [share-and-embed](../.agents/skills/share-and-embed/SKILL.md) | Share links with state, Open Graph images, embeddable widgets | Stateful links, static share images, noindex embed with ads exception | When external sharing or embedding is useful; not internal handoffs |
 
+For an approved search thumbnail pilot, see the [search-image-preview candidate](../.agents/skills/search-image-preview/SKILL.md). Its [fresh-context evaluation](skill-evals/search-image-preview.md) remains pending; this is not a new mandatory gate.
+
 ## 6. Practical routing recipes (examples, not mandatory packs)
 
 | Task | Lead and select as justified | Do not automatically select |
