@@ -69,6 +69,10 @@ def fractions(src, x, y, spacing):
                "meanDeciduousFraction":float(deciduous.mean()),"meanMixedFraction":float(mixed.mean())}
     return forest,receipt
 
+def is_tiff(blob):
+    # Classic TIFF 42 and BigTIFF 43, either byte order.
+    return blob[:4] in tuple(bytes.fromhex(h) for h in ("49492a00","4d4d002a","49492b00","4d4d002b"))
+
 class ForestSource:
     def __enter__(self):
         self.cache={}
@@ -103,7 +107,7 @@ class ForestSource:
             if urllib.parse.urlsplit(response.geturl()).hostname not in {"www.mrlc.gov","dmsdata.cr.usgs.gov"}:
                 raise ValueError("unexpected MRLC response host")
             blob=response.read(8*1024*1024+1)
-        if len(blob)>8*1024*1024 or blob[:4] not in (b"II*\\x00",b"MM\\x00*"):
+        if len(blob)>8*1024*1024 or not is_tiff(blob):
             raise ValueError("invalid or oversized MRLC GeoTIFF")
         with MemoryFile(blob) as mem:
             with mem.open() as src:
@@ -123,8 +127,9 @@ class PublicCogSource:
         with urllib.request.urlopen(request,timeout=20) as response:
             if response.status!=206 or not response.headers.get("Content-Range","").startswith("bytes 0-15/"):
                 raise ValueError("public COG range access not established")
-            if response.read(16)[:4] not in (b"II*\\x00",b"MM\\x00*"):
-                raise ValueError("public COG not a GeoTIFF")
+            header=response.read(16)
+            if not is_tiff(header):
+                raise ValueError("public COG not a GeoTIFF; signature="+header[:4].hex())
             self.etag=response.headers.get("ETag")
         self.env=rasterio.Env(GDAL_DISABLE_READDIR_ON_OPEN="EMPTY_DIR",
             CPL_VSIL_CURL_ALLOWED_EXTENSIONS=".tif",GDAL_HTTP_TIMEOUT="20",GDAL_HTTP_MAX_RETRY="0",
