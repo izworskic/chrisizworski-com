@@ -64,9 +64,9 @@ test('winter fleet arrivals come from dated arrival events, not record as-of dat
  for(const a of past.slice(0,2))assert.ok(faq.includes(a.name+' arriving on '+new Date(a.date+'T12:00:00Z').toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric',timeZone:'UTC'})),a.name);
  assert.doesNotMatch(html,/January 8, 2026|January 21, 2026/);
 });
-test('first screen carries ships, winter fleet and bridges lines with truthful no-JS defaults',()=>{
- const answer=html.match(/<section class="answer"[\s\S]*?<\/section>/)[0];
- for(const id of ['ais-answer','fleet-answer','bridge-answer'])assert.match(answer,new RegExp('id="'+id+'"'));
- assert.match(answer,/actual bridge openings are not verified/i);assert.match(answer,/No public shipyard arrival schedule was identified/);assert.match(answer,/href="#fleet-title"/);
+test('first screen gives vessel evidence; dedicated fleet and bridge chapters preserve truthful no-JS defaults',()=>{
+ const answer=html.match(/<section class="answer atlas"[\s\S]*?<\/section>/)[0];
+ assert.match(answer,/id="ais-answer"/);assert.doesNotMatch(answer,/id="(?:fleet-answer|bridge-answer)"/);for(const id of ['fleet-answer','bridge-answer'])assert.match(html,new RegExp('id="'+id+'"'));
+ assert.match(answer,/actual bridge openings are not verified/i);assert.match(html,/No public shipyard arrival schedule was identified/);assert.match(html,/href="#fleet-title"/);assert.match(html,/href="#rules-title"/);assert.match(html,/class="landmark-drawer"/);
  assert.match(html,/<figure id="fleet-timeline" class="fleet-timeline" hidden>/);
 });
