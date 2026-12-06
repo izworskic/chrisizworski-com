@@ -1,6 +1,7 @@
 const catalog = require("../data/beaches.json");
 const fallbackBuoys = require("../data/buoy-fallback.json");
-const { sourceUtc, beachConditions } = require("../lib/shorefeel/beach-network.js");
+const { beachConditions } = require("../lib/shorefeel/beach-network.js");
+const gov = require("../lib/gov-weather.cjs");
 const { mergeLatestWithStationMetadata, parseLatestObservations } = require("../lib/ndbc");
 const {
   chooseNearestStation,
@@ -85,78 +86,52 @@ async function fetchBeachGuardAlerts() {
   return normalizeBeachGuardAlerts(payload);
 }
 
-async function fetchWeather(beaches) {
-  const params = new URLSearchParams({
-    latitude: beaches.map((beach) => beach.lat).join(","),
-    longitude: beaches.map((beach) => beach.lng).join(","),
-    current: [
-      "temperature_2m",
-      "apparent_temperature",
-      "weather_code",
-      "wind_speed_10m",
-      "wind_direction_10m",
-      "wind_gusts_10m",
-      "precipitation",
-    ].join(","),
-    daily: [
-      "temperature_2m_max",
-      "temperature_2m_min",
-      "apparent_temperature_max",
-      "precipitation_probability_max",
-      "weather_code",
-      "sunshine_duration",
-      "wind_gusts_10m_max",
-      "sunrise",
-      "sunset",
-    ].join(","),
-    temperature_unit: "fahrenheit",
-    wind_speed_unit: "mph",
-    precipitation_unit: "inch",
-    timezone: "America/Detroit",
-    forecast_days: "3",
-  });
-  const response = await fetchWithTimeout("https://api.open-meteo.com/v1/forecast?" + params.toString(), {
-    headers: { "User-Agent": USER_AGENT },
-  });
-  if (!response.ok) throw new Error("Open-Meteo returned " + response.status);
-  const payload = await response.json();
-  const locations = Array.isArray(payload) ? payload : [payload];
-
-  return beaches.map((beach, index) => {
-    const location = locations[index];
-    if (!location?.daily) return null;
-    const daily = location.daily;
-    const forecast = (daily.time || []).map((date, dayIndex) => ({
-      date,
-      temperature_max_f: daily.temperature_2m_max?.[dayIndex] ?? null,
-      temperature_min_f: daily.temperature_2m_min?.[dayIndex] ?? null,
-      apparent_temperature_max_f: daily.apparent_temperature_max?.[dayIndex] ?? null,
-      precipitation_probability_max: daily.precipitation_probability_max?.[dayIndex] ?? null,
-      weather_code: daily.weather_code?.[dayIndex] ?? null,
-      sunshine_hours:
-        daily.sunshine_duration?.[dayIndex] == null
-          ? null
-          : Math.round((daily.sunshine_duration[dayIndex] / 3600) * 10) / 10,
-      wind_gusts_max_mph: daily.wind_gusts_10m_max?.[dayIndex] ?? null,
-      sunrise: daily.sunrise?.[dayIndex] ?? null,
-      sunset: daily.sunset?.[dayIndex] ?? null,
+// NWS gridpoint forecast for each beach (public domain, free for any use). The
+// Open-Meteo free API this replaced is for non-commercial sites only.
+async function fetchWeather(beaches, { fetchFn = fetch, now = new Date() } = {}) {
+  const nowMs = now.getTime();
+  const today = gov.localDate(nowMs);
+  const dates = [today, gov.addDays(today, 1), gov.addDays(today, 2)];
+  const rows = await gov.mapLimit(beaches, 10, async (beach) => {
+    const { props } = await gov.grid(beach.lat, beach.lng, { fetchFn, now: nowMs });
+    const hours = gov.hourlyFromGrid(props, nowMs - 12 * gov.HOUR, nowMs + 4 * gov.DAY);
+    const days = gov.dailyFromGrid(props, hours, dates, { lat: beach.lat, lon: beach.lng });
+    // The forecast hour that contains "now" stands in for current conditions,
+    // as the replaced model's current block did. It is a forecast, not a reading.
+    const hourStart = Math.floor(nowMs / gov.HOUR) * gov.HOUR;
+    const current = hours.find((h) => h.t === hourStart) || null;
+    const forecast = days.map((day) => ({
+      date: day.date,
+      temperature_max_f: day.hi,
+      temperature_min_f: day.lo,
+      apparent_temperature_max_f: day.apparentHi,
+      precipitation_probability_max: day.popMax,
+      weather_code: day.code,
+      sunshine_hours: null,
+      wind_gusts_max_mph: day.gustMax,
+      sunrise: day.sunrise == null ? null : gov.localStamp(day.sunrise),
+      sunset: day.sunset == null ? null : gov.localStamp(day.sunset),
     }));
     return {
       current: {
-        observed_at: location.current?.time || null,
-        valid_at_utc: sourceUtc(location.current?.time, location.utc_offset_seconds),
-        temperature_f: location.current?.temperature_2m ?? null,
-        apparent_temperature_f: location.current?.apparent_temperature ?? null,
-        weather_code: location.current?.weather_code ?? null,
-        wind_mph: location.current?.wind_speed_10m ?? null,
-        wind_from_deg: location.current?.wind_direction_10m ?? null,
-        wind_gust_mph: location.current?.wind_gusts_10m ?? null,
-        precipitation_in: location.current?.precipitation ?? null,
+        observed_at: current ? gov.localStamp(current.t) : null,
+        valid_at_utc: current ? new Date(current.t).toISOString() : null,
+        temperature_f: current?.tempF ?? null,
+        apparent_temperature_f: current?.apparentF ?? null,
+        weather_code: current?.code ?? null,
+        wind_mph: current?.windMph ?? null,
+        wind_from_deg: current?.dirDeg ?? null,
+        wind_gust_mph: current?.gustMph ?? null,
+        precipitation_in: current?.precipIn ?? null,
       },
       today: forecast[0] || null,
       forecast,
     };
   });
+  if (!rows.some((row) => row.status === "fulfilled")) {
+    throw new Error("NWS forecast unavailable: " + String(rows[0]?.reason?.message || "no beaches returned").slice(0, 80));
+  }
+  return rows.map((row) => (row.status === "fulfilled" ? row.value : null));
 }
 
 async function fetchBuoys() {
@@ -288,7 +263,7 @@ module.exports = async function handler(req, res) {
   const now = new Date();
   const [beachGuardResult, weatherResult, buoyResult, nwsResult, swimRiskResult] = await Promise.allSettled([
     fetchBeachGuardAlerts(),
-    fetchWeather(beaches),
+    fetchWeather(beaches, { now }),
     fetchBuoys(),
     fetchNwsAlerts(),
     fetchNwsSwimRisks(now),
@@ -371,8 +346,8 @@ module.exports = async function handler(req, res) {
         truth_rule: "No active alert is not the same as a recent test or a guarantee of safe water.",
       },
       weather: {
-        ...sourceState(weatherResult, "Open-Meteo forecast"),
-        official_url: "https://open-meteo.com/en/docs",
+        ...sourceState(weatherResult, "National Weather Service point forecast"),
+        official_url: "https://www.weather.gov/documentation/services-web-api",
       },
       buoys: {
         ...sourceState(buoyResult, "NOAA National Data Buoy Center observations"),

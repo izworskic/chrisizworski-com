@@ -82,22 +82,22 @@
   const summary=$('retreat-summary'),holder=$('retreat-chart');
   holder.replaceChildren();
   if(!trend||trend.status==='unavailable'||!Array.isArray(trend.days)||!trend.days.length){
-   summary.textContent='Snow retreat history unavailable: '+(trend?.reason||'The model feed did not return valid completed days')+'. This cannot be interpreted as bare ground.';
-   holder.textContent='No defensible 14-day model history. NOAA latest snow and your local observation remain separate.';
+   summary.textContent='Snow retreat history unavailable: '+(trend?.reason||'The station feed did not return valid completed days')+'. This cannot be interpreted as bare ground.';
+   holder.textContent='No defensible 14-day station history. NOAA latest snow and your local observation remain separate.';
    return;
   }
-  const labels={persistently_bare:'Modeled bare for at least seven days',recent_retreat:'Recent modeled snow retreat',possible_brief_thaw:'Bare in one recent model snapshot — persistence unverified',thinning:'Modeled snow is thinning',covered:'Modeled snow remains'};
-  summary.textContent=(labels[trend.status]||'Modeled history')+' · through '+trend.throughDate+'. '+trend.reason+' No observed ground condition or antler timing is inferred.';
+  const labels={persistently_bare:'Station bare for at least seven days',recent_retreat:'Recent snow retreat at the station',possible_brief_thaw:'Bare in one recent station reading — persistence unverified',thinning:'Station snow is thinning',covered:'Station still reports snow'};
+  summary.textContent=(labels[trend.status]||'Station history')+' · through '+trend.throughDate+(trend.station?.name?' · '+trend.station.name+', '+trend.station.km+' km away':'')+'. '+trend.reason+' No field condition or antler timing is inferred.';
   const disagreement=(noaa?.status==='modeled-cover'&&['persistently_bare','recent_retreat','possible_brief_thaw'].includes(trend.status))||
    (noaa?.status==='modeled-bare'&&['covered','thinning'].includes(trend.status));
-  if(disagreement)summary.textContent+=' Current NOAA analysis and the separate historical model disagree. Treat the ground as unknown and inspect locally.';
+  if(disagreement)summary.textContent+=' Current NOAA analysis and the station history disagree. Treat the ground as unknown and inspect locally.';
   const max=Math.max(.025,...trend.days.map(d=>d.depthM));
   for(const d of trend.days){
    const column=document.createElement('div');column.className='retreat-col';column.dataset.bare=String(d.depthM<=.005);
-   const val=document.createElement('span');val.className='retreat-magnitude';val.textContent=d.depthM<=.005?'≈0':(d.depthM*100).toFixed(0)+' cm';
+   const val=document.createElement('span');val.className='retreat-magnitude';val.textContent=d.depthM<=.005?'≈0':Math.round(d.depthM/.0254)+' in';
    const rail=document.createElement('div');rail.className='retreat-bar-space';
    const bar=document.createElement('div');bar.className='retreat-bar';bar.style.height=Math.max(3,Math.round(96*d.depthM/max))+'px';
-   bar.title=d.date+' · modeled snow depth '+(d.depthM*100).toFixed(1)+' cm';
+   bar.title=d.date+' · measured station snow depth '+Math.round(d.depthM/.0254)+' in';
    rail.append(bar);
    const time=document.createElement('time');time.dateTime=d.date;time.textContent=fmt(d.date);
    column.append(val,rail,time);holder.append(column);
@@ -105,7 +105,7 @@
  }
  async function loadForecast(){
   const id=++state.request;const region=state.site;
-  state.data=null;state.day=0;clearForecastMetrics();$('noaa-summary').textContent='NOAA modeled snow: loading regional analysis…';$('retreat-summary').textContent='Checking model history…';$('retreat-chart').textContent='Waiting for model samples…';setStatus('Loading NWS forecast…');$('decision').textContent='Checking NWS…';
+  state.data=null;state.day=0;clearForecastMetrics();$('noaa-summary').textContent='NOAA modeled snow: loading regional analysis…';$('retreat-summary').textContent='Checking station history…';$('retreat-chart').textContent='Waiting for station readings…';setStatus('Loading NWS forecast…');$('decision').textContent='Checking NWS…';
   const controller=new AbortController();const timer=setTimeout(()=>controller.abort(),18000);
   try{
    const r=await fetch('/api/shed-antlers?mode=forecast&site='+encodeURIComponent(region),{signal:controller.signal,headers:{'Accept':'application/json'}});
