@@ -5532,6 +5532,49 @@
         "product": "After approved indexing, assess 28/90-day search, engagement, return and revenue privately.",
         "privacy": "No stored personal data or device coordinates."
       }
+    },
+    {
+      "id": "rogers-city-freighter-watch",
+      "name": "Rogers City Freighter & Calcite Watch",
+      "canonical": "https://chrisizworski.com/rogers-city-freighter-watch/",
+      "aliases": [],
+      "kind": "focused-live-acquisition",
+      "cluster": "great-lakes-shipping",
+      "primaryIntent": "Are recent commercial ship reports near Calcite worth a trip to Harbor View Park, or should I visit Quarry View?",
+      "seasons": [
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "geographies": [
+        "michigan",
+        "rogers-city",
+        "lake-huron",
+        "great-lakes"
+      ],
+      "personas": [
+        "ship-watcher",
+        "visitor"
+      ],
+      "networkRole": "supporting-destination",
+      "searchTreatment": {
+        "status": "active",
+        "note": "Commercial release candidate. Do not merge before independent acceptance. Distinct Calcite destination and public viewpoint decision; local reception and berth occupancy unverified."
+      },
+      "searchEvidence": {
+        "status": "not-measured",
+        "note": "Distinct port and two-viewpoint intent; private query demand not measured."
+      },
+      "measurement": {
+        "product": "Compare search, engagement, repeat visits and revenue privately after indexing at 28/60/90 days.",
+        "privacy": "No stored vessel searches, personal identifiers or device coordinates."
+      }
     }
   ],
   "relationships": [
@@ -8134,6 +8177,22 @@
       "strength": "optional",
       "surface": "sturgeon-bay-ship-watch",
       "reason": "Open the authorized existing Great Lakes ship tracker."
+    },
+    {
+      "from": "rogers-city-freighter-watch",
+      "to": "ship-tracker",
+      "type": "related-tool",
+      "strength": "optional",
+      "surface": "rogers-city-freighter-watch",
+      "reason": "Follow ships across the Great Lakes."
+    },
+    {
+      "from": "rogers-city-freighter-watch",
+      "to": "marquette-ore-dock",
+      "type": "related-tool",
+      "strength": "optional",
+      "surface": "rogers-city-freighter-watch",
+      "reason": "Compare limestone loading and iron ore loading from public shore."
     }
   ],
   "cannibalizationGroups": [
