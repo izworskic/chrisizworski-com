@@ -28,19 +28,19 @@ jobs:
         run: |
           node --test tests/fall-color-viirs-qualification.test.js
           python -m unittest discover -s scripts/fall_color -p 'test_viirs_extract.py' -v
-      - name: Retrieve bounded historical sample
+      - name: Retrieve bounded recent sample
         env:
           EARTHDATA_TOKEN: ${{ secrets.EARTHDATA_TOKEN }}
         run: |
           mkdir -p "$RUNNER_TEMP/viirs-evidence"
           if [[ -z "$EARTHDATA_TOKEN" ]]; then
             echo "::warning::Repository Actions secret EARTHDATA_TOKEN is unavailable to this run; collecting public listing evidence only."
-            node scripts/qualify-fall-color-viirs.cjs 2026-11-11 "$RUNNER_TEMP/viirs-evidence" || true
+            node scripts/qualify-fall-color-viirs.cjs 2026-12-03 "$RUNNER_TEMP/viirs-evidence" || true
             echo "::error::Authenticated download not attempted: repository Actions secret EARTHDATA_TOKEN is missing or out of scope."
             exit 1
           fi
           echo "Earthdata credential available (value not logged)."
-          node scripts/qualify-fall-color-viirs.cjs 2026-11-11 "$RUNNER_TEMP/viirs-evidence" --download
+          node scripts/qualify-fall-color-viirs.cjs 2026-12-03 "$RUNNER_TEMP/viirs-evidence" --download
       - name: Inspect any downloaded scientific files
         if: always()
         run: |
