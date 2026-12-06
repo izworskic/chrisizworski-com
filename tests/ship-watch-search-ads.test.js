@@ -7,7 +7,7 @@ const audit = require('../lib/adsense-audit');
 const registry = require('../benchmarks/tool-network-registry.json');
 
 const host = 'https://chrisizworski.com';
-const routes = ['saginaw-river-ship-watch', 'marquette-ore-dock', 'mackinac-bridge-ship-watch'];
+const routes = ['saginaw-river-ship-watch', 'marquette-ore-dock', 'mackinac-bridge-ship-watch', 'sturgeon-bay-ship-watch'];
 const sitemap = fs.readFileSync('public/sitemap.xml', 'utf8');
 const directory = fs.readFileSync('public/tools/index.html', 'utf8');
 const schema = JSON.parse(directory.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]);

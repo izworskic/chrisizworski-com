@@ -29,7 +29,7 @@ jobs:
           npm install --prefix /tmp/sturgeon-bay-browser --no-save --ignore-scripts playwright@1.58.2
           echo "NODE_PATH=/tmp/sturgeon-bay-browser/node_modules" >> "$GITHUB_ENV"
           echo "CHROME_PATH=$(command -v google-chrome || command -v chromium)" >> "$GITHUB_ENV"
-      - run: node scripts/verify-experience-os-v1.2.mjs docs/experience-briefs/sturgeon-bay-ship-watch.release.json
+      - run: node scripts/verify-experience-os-v1.2.mjs docs/experience-briefs/sturgeon-bay-ship-watch.release.json --check-site
       - run: node --test tests/sturgeon-bay-ship-watch.test.js
       - run: node tests/sturgeon-bay-ship-watch-browser.cjs
       - uses: actions/upload-artifact@v4

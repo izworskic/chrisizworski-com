@@ -167,5 +167,5 @@
       "status": "NOT_MEASURED"
     }
   },
-  "verificationLimit": "Noindex pilot; public discovery/card/ItemList/sitemap and production smoke intentionally not certified. Do not run --check-site as a pass for a non-discovery pilot; require it when indexing is authorized."
+  "verificationLimit": "Search-eligible graduation on the owner's merge: canonical, Tools card, ItemList, sitemap and registry are checked by --check-site in the release evidence workflow. Production smoke, live Auto ads rendering and visitor outcomes remain NOT VERIFIED until checked after deployment."
 }

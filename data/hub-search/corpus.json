@@ -963,6 +963,16 @@
    "href": "/mackinac-bridge-ship-watch/"
   },
   {
+   "id": "sturgeon-bay-ship-watch",
+   "title": "Sturgeon Bay Ship & Bridge Watch",
+   "tags": "boating planning freighters ship watch great-lakes ais wisconsin door county sturgeon bay lake michigan green bay winter fleet layup bridge webcam",
+   "place": "",
+   "kind": "Bridge and winter fleet watch",
+   "description": "Check recent ship reports, the drawbridge rules for any date and dated winter fleet arrivals, then pick a public waterfront spot or camera.",
+   "months": "1,2,3,4,5,6,7,8,9,10,11,12",
+   "href": "/sturgeon-bay-ship-watch/"
+  },
+  {
    "id": "calumet-river-watch",
    "title": "Chicago Calumet River Freighter & Bridge Watch",
    "tags": "boating planning ships river bridge watching chicago calumet industrial great-lakes",
