@@ -1,10 +1,15 @@
 """Exploratory regional forest fractions from 30 m USGS NLCD, aligned to VIIRS.
-The public mirror is a retrospective 2021 land cover snapshot (C1V1, released
-after the 2024 season). Not proof of representative regional forest coverage,
+The official MRLC coverage service serves its current collection; the fixed
+2021 land-cover year is retrospective, not an immutable pre-2024 release. Not proof of representative regional forest coverage,
 and not a prospective 2024 replay input. No runtime or production consumer.
 """
 import hashlib
 import json
+import math
+import urllib.parse
+import urllib.request
+import urllib.error
+from rasterio.io import MemoryFile
 import numpy as np
 import rasterio
 from rasterio.transform import from_origin, array_bounds
@@ -12,9 +17,8 @@ from rasterio.windows import from_bounds, Window
 from rasterio.warp import transform_bounds, reproject, Resampling
 from rasterio.crs import CRS
 
-SOURCE = ("https://us-west-2.opendata.source.coop/kylebarron/usgs-landcover/"
-          "annual-nlcd/c1/v1/cu/mosaic/Annual_NLCD_LndCov_2021_CU_C1V1.tif")
-MASK_VERSION = "nlcd-2021-c1v1-anchor-21x21-v1"
+SOURCE = "https://www.mrlc.gov/geoserver/mrlc_Land-Cover-Native_conus_year_data/wcs"
+MASK_VERSION = "nlcd-2021-mrlc-current-anchor-21x21-v2"
 SINUSOIDAL = CRS.from_string("+proj=sinu +R=6371007.181 +lon_0=0 +x_0=0 +y_0=0 +units=m +no_defs")
 CLASSES = {11,12,21,22,23,24,31,41,42,43,52,71,81,82,90,95}
 
@@ -67,18 +71,45 @@ def fractions(src, x, y, spacing):
 
 class ForestSource:
     def __enter__(self):
-        self.env = rasterio.Env(GDAL_DISABLE_READDIR_ON_OPEN="EMPTY_DIR",
-            CPL_VSIL_CURL_ALLOWED_EXTENSIONS=".tif",GDAL_HTTP_TIMEOUT="20",
-            GDAL_HTTP_MAX_RETRY="0",CPL_VSIL_CURL_USE_HEAD="YES")
-        self.env.__enter__()
-        try:
-            self.src = rasterio.open(SOURCE)
-        except Exception:
-            self.env.__exit__(None,None,None)
-            raise
+        self.cache={}
         return self
     def __exit__(self,*args):
-        self.src.close()
-        self.env.__exit__(*args)
+        self.cache.clear()
     def __call__(self,x,y,spacing):
-        return fractions(self.src,x,y,spacing)
+        key=(float(x[0]),float(y[0]),len(x),len(y),spacing)
+        if key in self.cache:
+            return self.cache[key]
+        # USGS native CONUS Albers, 30m. Pad the request to cover the actual
+        # sinusoidal footprints and the additional native-cell crop padding.
+        shape=(len(y),len(x))
+        if not all(1<=n<=21 for n in shape):
+            raise ValueError("sample exceeds bounded footprint")
+        transform=from_origin(float(x[0])-spacing/2,float(y[0])+spacing/2,spacing,spacing)
+        crs=CRS.from_epsg(5070)
+        bounds=transform_bounds(SINUSOIDAL,crs,*array_bounds(*shape,transform),densify_pts=21)
+        loX,loY,hiX,hiY=bounds
+        bbox=(math.floor((loX-300)/30)*30,math.floor((loY-300)/30)*30,
+              math.ceil((hiX+300)/30)*30,math.ceil((hiY+300)/30)*30)
+        if (bbox[2]-bbox[0])*(bbox[3]-bbox[1])/(30*30)>4000000:
+            raise ValueError("coverage exceeds request budget")
+        params={"service":"WCS","version":"1.0.0","request":"GetCoverage",
+                "coverage":"mrlc_Land-Cover-Native_conus_year_data:Land-Cover-Native_conus_year_data",
+                "CRS":"EPSG:5070","BBOX":",".join(map(str,bbox)),
+                "time":"2021-01-01T00:00:00.000Z","format":"image/geotiff","resx":30,"resy":30}
+        url=SOURCE+"?"+urllib.parse.urlencode(params)
+        req=urllib.request.Request(url,headers={"User-Agent":"chrisizworski.com scientific source qualification"})
+        # No bearer or credentials are supplied to USGS.
+        with urllib.request.urlopen(req,timeout=45) as response:
+            if urllib.parse.urlsplit(response.geturl()).hostname not in {"www.mrlc.gov","dmsdata.cr.usgs.gov"}:
+                raise ValueError("unexpected MRLC response host")
+            blob=response.read(8*1024*1024+1)
+        if len(blob)>8*1024*1024 or blob[:4] not in (b"II*\\x00",b"MM\\x00*"):
+            raise ValueError("invalid or oversized MRLC GeoTIFF")
+        with MemoryFile(blob) as mem:
+            with mem.open() as src:
+                result,receipt=fractions(src,x,y,spacing)
+        receipt.update({"sourceRequest":url,"sourceBytes":len(blob),
+                        "sourceTiffSha256":hashlib.sha256(blob).hexdigest(),
+                        "landCoverYear":2021,"collectionStatus":"CURRENT_SERVICE_NOT_IMMUTABLE"})
+        self.cache[key]=(result,receipt)
+        return result,receipt
