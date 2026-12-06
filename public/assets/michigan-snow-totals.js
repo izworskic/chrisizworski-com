@@ -26,7 +26,7 @@
   var fromSaved = !params.town && Boolean(savedTown());
   if (fromSaved) params.town = savedTown();
   var state = {
-    data: null, season: null, places: null, placesPromise: null,
+    data: null, season: null, outlook: null, outlookGrid: null, places: null, placesPromise: null,
     window: params.window || '24h', windowChosen: Boolean(params.window), region: params.region, town: params.town,
     geo: null, shareRow: null, tableLimit: TABLE_STEP, map: null, layer: null, markers: {}, mapUnavailable: false, dataStale: false, selectedReportKey: ''
   };
@@ -380,6 +380,46 @@
     return '<p>No snow reports within ' + radius + ' miles of ' + (label ? '<strong>' + esc(label) + '</strong>' : 'you') + ' in ' + esc(windowLabel()) + '. Try a longer window.</p>';
   }
   // keepMap: a region or window change owns the map view; the town answer does not pan it.
+  // ---- Two-week outlook (ECMWF ensemble forecast, never a report) ----
+  var O = window.SnowOutlook;
+  function outlookReady() { return Boolean(O && state.outlook && state.outlookGrid && O.isFresh(state.outlook, Date.now())); }
+  function outlookEnd(w) { return C.when(w.ends).replace(/,[^,]*$/, ''); }
+  function outlookLine(lat, lon) {
+    if (!outlookReady()) return '';
+    var o = O.at(state.outlookGrid, lat, lon); if (!o) return '';
+    var v = state.outlook, w7 = v.windows[0], w15 = v.windows[1];
+    return '<p class="season-line outlook-line"><strong>Snow outlook (forecast, not a report):</strong> ' +
+      esc(O.windowText(o.d7, v.members, outlookEnd(w7), v.cap)) + '. ' + esc(O.windowText(o.d15, v.members, outlookEnd(w15), v.cap)) +
+      '. <a href="#outlook">How to read the outlook</a></p>';
+  }
+  function outlookCell(w, members, cap) {
+    if (!w) return 'n/a';
+    return '<strong>' + esc(w.ge1) + ' of ' + esc(members) + '</strong> bring 1 in.+' + (w.ge6 ? ', ' + esc(w.ge6) + ' bring 6 in.+' : '') +
+      '<span class="rm">most runs ' + esc(O.amount(w, cap)) + '</span>';
+  }
+  function renderOutlook() {
+    var v = state.outlook, sum = $('outlookSummary'), box = $('outlookBox');
+    if (!sum || !box) return;
+    if (!outlookReady()) {
+      box.hidden = true;
+      sum.textContent = v && v.reason === 'not_published' ? 'The two-week snow outlook is not published yet.' : 'The two-week snow outlook is unavailable or out of date right now. Snow reports and season totals above are unaffected.';
+      return;
+    }
+    var w7 = v.windows[0], w15 = v.windows[1];
+    var rows = (v.stations || []).filter(function (st) { return !state.region || st.region === state.region; })
+      .sort(function (a, b) { return (b.d15.p50 - a.d15.p50) || (b.d15.ge1 - a.d15.ge1); });
+    var top = rows[0];
+    sum.innerHTML = 'A forecast, not a report, from the ECMWF run of ' + esc(C.when(v.run)) + '. ' +
+      (top ? 'Snowiest outlook in ' + esc(regionLabel()) + ': <strong>' + esc(top.name) + '</strong>, where ' + esc(O.windowText(top.d15, v.members, outlookEnd(w15), v.cap)) + '.' : '');
+    $('outlookHead7').textContent = 'Through ' + outlookEnd(w7);
+    $('outlookHead15').textContent = 'Through ' + outlookEnd(w15);
+    $('outlookCaption').textContent = 'Two-week snow outlook, ' + regionLabel() + ' (runs out of ' + v.members + ')';
+    $('outlookTable').querySelector('tbody').innerHTML = rows.map(function (st) {
+      return '<tr><td>' + esc(st.name) + '</td><td>' + outlookCell(st.d7, v.members, v.cap) + '</td><td>' + outlookCell(st.d15, v.members, v.cap) + '</td></tr>';
+    }).join('');
+    box.hidden = !rows.length;
+  }
+
   function renderTown(keepMap) {
     var box = $('townResult'), share = $('shareBtn');
     state.shareRow = null;
@@ -393,7 +433,7 @@
     if (state.geo) {
       var near = C.nearest(state.geo.lat, state.geo.lon, rows, 3, 40);
       html = near.length ? '<p><strong>Nearest reports to you</strong> in ' + esc(windowLabel()) + ':</p>' + nearLines(near) : emptyNote(40, '');
-      html += stationLines(state.geo.lat, state.geo.lon);
+      html += stationLines(state.geo.lat, state.geo.lon) + outlookLine(state.geo.lat, state.geo.lon);
       if (near.length) { state.shareRow = near[0].row; if (!keepMap) focusRow(near[0].row); }
     } else {
       result = C.findTown(state.town, rows, state.places);
@@ -415,7 +455,7 @@
       } else if (result.kind === 'unknown') {
         html = state.places ? '<p>Could not find "' + esc(result.label) + '" in Michigan. Try a nearby town or the county name.</p>' : '<p>Loading the town list.</p>';
       }
-      if (result.place) html += stationLines(result.place.lat, result.place.lon);
+      if (result.place) html += stationLines(result.place.lat, result.place.lon) + outlookLine(result.place.lat, result.place.lon);
       if (state.shareRow && !keepMap) focusRow(state.shareRow);
     }
     // A checked town becomes an editable origin on the separate depth tool.
@@ -595,7 +635,7 @@
   });
   $('regionChips').addEventListener('click', function (e) {
     var b = e.target.closest('button'); if (!b) return;
-    state.selectedReportKey = ''; state.region = b.getAttribute('data-region') || null; state.tableLimit = TABLE_STEP; render(true); renderSeason();
+    state.selectedReportKey = ''; state.region = b.getAttribute('data-region') || null; state.tableLimit = TABLE_STEP; render(true); renderSeason(); renderOutlook();
   });
   $('showAll').addEventListener('click', function () { checkFreshness(); if (state.dataStale) return; state.tableLimit = 100000; renderTable(visibleRows()); });
   $('townForm').addEventListener('submit', function (e) {
@@ -661,4 +701,12 @@
     .then(function (r) { return r.json(); })
     .then(function (s) { state.season = s; seasonExpired = !seasonIsFresh(s); renderSeason(); if (state.data) renderTown(); checkFreshness(); })
     .catch(function () { $('seasonFirstAnswer').textContent = 'Current-season station data did not load.'; $('seasonSummary').textContent = 'Current season station data did not load. Last winter\'s final totals remain available below.'; });
+  fetch('/api/michigan-snow-totals?view=outlook', { headers: { Accept: 'application/json' } })
+    .then(function (r) { return r.json(); })
+    .then(function (v) {
+      state.outlook = v;
+      try { state.outlookGrid = v && v.available && O ? O.decodePayload(v.outlook) : null; } catch (_) { state.outlookGrid = null; }
+      renderOutlook(); if (state.data) renderTown();
+    })
+    .catch(function () { state.outlook = null; renderOutlook(); });
 })();
