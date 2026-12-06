@@ -24,6 +24,13 @@ for(const width of [360,390,768,1280,1440]){
  const drawer=p.locator('.landmark-drawer summary');assert.equal(await p.locator('.bridge-list').isVisible(),false);await drawer.focus();await drawer.press('Enter');assert.equal(await p.locator('.bridge-list').isVisible(),true);await drawer.press('Enter');assert.equal(await p.locator('.bridge-list').isVisible(),false);await drawer.press('Enter');
  for(const [label,id] of [['Cameras','harbor-cameras'],['Winter fleet','fleet-title'],['Bridge openings','rules-title'],['Where to watch','shore-title']]){await p.locator('.watch-nav').getByRole('link',{name:label,exact:true}).click();assert.equal(new URL(p.url()).hash,'#'+id);assert.ok(await p.locator('#'+id).evaluate(el=>el.getBoundingClientRect().top>=0&&el.getBoundingClientRect().top<innerHeight));}
  
+ await p.locator('#cam-carousel').waitFor({state:'visible'});
+ const cameraSize=await p.locator('#cam-frame').evaluate(el=>{const b=el.getBoundingClientRect(),s=document.querySelector('#harbor-cameras').getBoundingClientRect();return {width:Math.round(b.width),height:Math.round(b.height),sectionWidth:Math.round(s.width)}});
+ console.log('CAMERA_SIZE width='+width+' player='+cameraSize.width+'x'+cameraSize.height+' section='+cameraSize.sectionWidth);
+ assert.ok(cameraSize.width>=cameraSize.sectionWidth-2,'camera spans full chapter width');
+ assert.ok(Math.abs(cameraSize.width/cameraSize.height-16/9)<.03,'camera retains 16:9');
+ if(width>=1280)assert.ok(cameraSize.width>=1100,'desktop camera is a large viewing surface');
+ if(width<=390)assert.ok(cameraSize.width>=width-32,'mobile camera uses available width');
  await p.evaluate(()=>scrollTo(0,0));
  assert.equal(await p.locator('.viewing-links a').count(),3);
  for(const anchor of ['promenade','museum-view','canal-park']){assert.equal(await p.locator('.viewing-links a[href="#'+anchor+'"]').count(),1);assert.equal(await p.locator('#'+anchor).count(),1);}
