@@ -75,7 +75,7 @@ ANCHORS = {"wup": (46.8,-89.73), "eup": (46.58,-85.22), "tip": (45.5,-84.99),
            "nwl": (44.84,-86.02), "nel": (44.66,-84.71), "cen": (43.62,-84.1),
            "swl": (43,-86.1), "sel": (42.28,-83.74)}
 
-def anchor_diagnostics(path):
+def anchor_diagnostics(path, forest_source=None):
     with h5py.File(path, 'r') as f:
         def attr(key):
             return f.attrs[key].decode()
@@ -113,15 +113,25 @@ def anchor_diagnostics(path):
             valid=((raw>=-10000)&(raw<=10000)&(rank>=0)&(rank<=1)&(qa!=65535)
                    &((qa&3)==0)&(((qa>>2)&15)<=10)&(((qa>>6)&3)!=3)&(((qa>>11)&7)==1)
                    &((qa&((1<<8)|(1<<10)|(1<<14)|(1<<15)))==0)&np.isin(doy,list(days)))
+            mask_info = {}
+            if forest_source is not None:
+                forest, receipt = forest_source(x[s[1]],y[s[0]],abs(float(x[1]-x[0])))
+                if forest.shape!=raw.shape:
+                    raise ValueError('forest mask alignment failed')
+                mask_info = {'mask':receipt,'forestPixels':int((forest>=.8).sum()),'thresholdSensitivity':{}}
+                for threshold in (.6,.8,.9):
+                    accepted = valid & (forest>=threshold)
+                    mask_info['thresholdSensitivity'][str(threshold)] = {'validPixels':int(accepted.sum()),'meanNdvi':float(raw[accepted].mean()*.0001) if accepted.any() else None}
+                valid &= forest>=.8
             values=raw[valid]; dates=sorted({days[int(v)] for v in doy[valid]})
             rows.append({'regionId':region,'status':'DIAGNOSTIC_ONLY' if values.size else 'UNAVAILABLE',
                          'validPixels':int(values.size),'samplePixels':int(raw.size),
                          'meanNdvi':float(values.mean()*.0001) if values.size else None,
-                         'oldestPixelDay':dates[0] if dates else None,'newestPixelDay':dates[-1] if dates else None})
+                         'oldestPixelDay':dates[0] if dates else None,'newestPixelDay':dates[-1] if dates else None,**mask_info})
         return {'product':product,'platform':platform,'windowStart':start.isoformat(),'windowEnd':end.isoformat(),
                 'tile':'h'+attr('HORIZONTALTILENUMBER')+'v'+attr('VERTICALTILENUMBER'),
                 'productionTime':attr('ProductionTime'),'sha256':digest(path),'pixelSpacingM':abs(float(x[1]-x[0])),
-                'forestMaskStatus':'UNVERIFIED','forecastEligible':False,'rows':rows}
+                'forestMaskStatus':'EXPLORATORY_ALIGNED' if forest_source is not None else 'UNVERIFIED','forecastEligible':False,'rows':rows}
 
 
 def main():
@@ -129,10 +139,15 @@ def main():
     p.add_argument('granule', type=Path)
     p.add_argument('--manifest', type=Path)
     p.add_argument('--anchors', action='store_true')
+    p.add_argument('--forest', action='store_true', help='Exploratory aligned NLCD mask')
     a = p.parse_args()
-    if a.anchors and a.manifest:
+    if sum(bool(v) for v in (a.anchors,a.forest,a.manifest))>1:
         p.error('choose one diagnostic mode')
-    if a.anchors:
+    if a.forest:
+        from viirs_forest_mask import ForestSource
+        with ForestSource() as source:
+            result = anchor_diagnostics(a.granule, source)
+    elif a.anchors:
         result = anchor_diagnostics(a.granule)
     elif a.manifest:
         m = json.loads(a.manifest.read_text())
