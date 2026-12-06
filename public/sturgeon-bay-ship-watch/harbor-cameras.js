@@ -19,7 +19,7 @@
   function update() {
     const camera = cameras[index];
     select.value = String(index);
-    position.textContent = 'Camera ' + (index + 1) + ' of ' + cameras.length;
+    position.textContent = 'Camera ' + (index + 1) + ' of ' + cameras.length + ': ' + name(camera);
     source.href = camera.href;
     source.textContent = 'Open ' + name(camera) + ' on YouTube ↗';
   }
@@ -33,11 +33,10 @@
     player.referrerPolicy = 'strict-origin-when-cross-origin';
     player.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
     player.allowFullscreen = true;
-    player.loading = 'eager';
+    player.loading = 'lazy';
+    // The frame keeps its 16:9 space before and after loading, so nothing below it moves.
     frame.replaceChildren(player);
-    frame.hidden = false;
     load.textContent = 'Reload camera';
-    status.textContent = name(camera) + ', streamed live by the City of Sturgeon Bay. If YouTube says the stream is offline, try the other view.';
   }
   function choose(n) {
     index = (n + cameras.length) % cameras.length;

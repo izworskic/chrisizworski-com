@@ -39,7 +39,7 @@ test('harbor camera viewer: City streams only, no iframe until requested, no-JS 
  assert.match(section,/data-no-ads/);assert.match(section,/<div id="cam-carousel" hidden>/);assert.doesNotMatch(html,/<iframe/i);
  assert.match(section,/dcmm\.org\/live-video-feeds/);assert.doesNotMatch(section,/wetmet/i);
  assert.match(html,/<a class="primary" href="#harbor-cameras">/);
- assert.match(cams,/youtube-nocookie\.com\/embed\//);assert.match(cams,/IntersectionObserver/);assert.doesNotMatch(cams,/setInterval|fetch\(/);
+ assert.match(cams,/youtube-nocookie\.com\/embed\//);assert.match(cams,/loading = 'lazy'/);assert.doesNotMatch(cams,/eager/);assert.doesNotMatch(section,/id="cam-frame"[^>]*hidden/);assert.match(cams,/IntersectionObserver/);assert.doesNotMatch(cams,/setInterval|fetch\(/);
  assert.ok(html.indexOf('id="harbor-cameras"')>html.indexOf('id="atlas-title"')&&html.indexOf('id="harbor-cameras"')<html.indexOf('id="rules-title"'),'cameras follow the map');
 });
 test('first-screen bridge line follows the federal rule by date and never claims a live opening',()=>{
