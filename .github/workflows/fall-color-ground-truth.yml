@@ -8,7 +8,7 @@ permissions:
 jobs:
   qualify:
     runs-on: ubuntu-latest
-    timeout-minutes: 18
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
         with:
@@ -17,9 +17,25 @@ jobs:
         with:
           python-version: '3.12'
       - name: Install isolated diagnostic dependencies
-        run: python -m pip install --disable-pip-version-check 'numpy==2.2.6' 'h5py==3.12.1'
-      - name: Qualify independent observed colored leaves across three autumns
-        run: python scripts/fall_color/viirs_ground_truth_probe.py "$RUNNER_TEMP/npn-evidence"
+        run: python -m pip install --disable-pip-version-check 'numpy==2.2.6' 'h5py==3.12.1' 'rasterio==1.4.3'
+      - name: Test independent observation benchmark
+        run: python -m unittest discover -s scripts/fall_color -p 'test_viirs*.py' -v
+      - name: Audit southeastern sampling using land cover only
+        env:
+          EARTHDATA_TOKEN: ${{ secrets.NASA_EARTH_DATA }}
+        run: |
+          dir="$RUNNER_TEMP/npn-evidence"
+          mkdir -p "$dir"
+          file="VJ113A1.A2024273.h11v04.002.2024289194309.h5"
+          python scripts/fall_color/viirs_transfer.py "https://ladsweb.modaps.eosdis.nasa.gov/archive/allData/5200/VJ113A1/2024/273/$file" "$dir/$file" > "$dir/sel-transfer.json"
+          python -c 'import json,sys; assert json.load(open(sys.argv[1]))["status"]=="BYTES_RETRIEVED"' "$dir/sel-transfer.json"
+          python scripts/fall_color/viirs_southeast_design.py "$dir/$file" "$dir/sel-design.json"
+          rm "$dir/$file"
+      - name: Match independent observed color to previously produced VIIRS composites
+        if: always()
+        env:
+          EARTHDATA_TOKEN: ${{ secrets.NASA_EARTH_DATA }}
+        run: python scripts/fall_color/viirs_local_benchmark.py "$RUNNER_TEMP/npn-evidence"
       - name: Retain aggregate coverage receipts
         if: always()
         uses: actions/upload-artifact@v4
