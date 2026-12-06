@@ -2,9 +2,9 @@
   "version": 1,
   "approved": true,
   "approvedOn": "2026-12-03",
-  "basis": "Owner confirmation of authorization for existing Open Waters AIS service in ship-watch release discussion; no independent provider entitlement receipt. Owner explicitly extended existing provider authorization to Two Harbors on 2026-12-05; independent entitlement receipt and local coverage remain unverified. Owner explicitly authorized extending the existing display scope to Sturgeon Bay on 2026-12-05; provider entitlement and repeated local reception remain independently unverified.",
+  "basis": "Owner confirmation of authorization for existing Open Waters AIS service in ship-watch release discussion; no independent provider entitlement receipt. Owner explicitly extended existing provider authorization to Two Harbors on 2026-12-05; independent entitlement receipt and local coverage remain unverified. Owner explicitly authorized extending the existing display scope to Sturgeon Bay on 2026-12-05; provider entitlement and repeated local reception remain independently unverified. Owner requested Rogers City integration into the existing authorized ship-watch infrastructure on 2026-12-05; independent provider entitlement and local reception remain unverified.",
   "provider": "Open Waters",
-  "scope": "Recent position displays for Bay City, Marquette, Two Harbors and Sturgeon Bay via the existing lake-wide feed; Two Harbors owner-approved derived proximity and speed scenarios, not confirmed berth occupancy or calibrated forecasts; Sturgeon Bay recent reported positions only, no passage forecasts, berth occupancy or bridge telemetry; no additional provider.",
+  "scope": "Recent position displays for Bay City, Marquette, Two Harbors and Sturgeon Bay via the existing lake-wide feed; Two Harbors owner-approved derived proximity and speed scenarios, not confirmed berth occupancy or calibrated forecasts; Sturgeon Bay recent reported positions only, no passage forecasts, berth occupancy or bridge telemetry; no additional provider. Rogers City: recent reported positions and explicit destination/course evidence only; no inferred loading, berth occupancy or arrival forecast.",
   "sources": [
     "aishub",
     "aisstream"

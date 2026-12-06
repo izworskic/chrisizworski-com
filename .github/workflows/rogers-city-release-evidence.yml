@@ -1,0 +1,53 @@
+name: Rogers City release evidence
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'public/rogers-city-freighter-watch/**'
+      - 'tests/rogers-city-freighter-watch*'
+      - 'scripts/rogers-city-source-evidence.cjs'
+      - '.github/workflows/rogers-city-release-evidence.yml'
+permissions:
+  contents: read
+concurrency:
+  group: rogers-city-evidence-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          npm install --prefix /tmp/rogers-browser --no-save --ignore-scripts playwright@1.58.2
+          echo "NODE_PATH=/tmp/rogers-browser/node_modules" >> "$GITHUB_ENV"
+          echo "CHROME_PATH=$(command -v google-chrome || command -v chromium)" >> "$GITHUB_ENV"
+      - run: node --test tests/rogers-city-freighter-watch.test.js
+      - run: node tests/rogers-city-freighter-watch-browser.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: rogers-city-browser-evidence
+          path: artifacts/rogers-city
+          retention-days: 7
+  source-evidence:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - run: node scripts/rogers-city-source-evidence.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: rogers-city-source-evidence
+          path: artifacts/rogers-city
+          retention-days: 7
