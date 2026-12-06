@@ -80,14 +80,15 @@ def anchor_diagnostics(path, forest_source=None):
         def attr(key):
             return f.attrs[key].decode()
         product, platform = attr('ShortName'), attr('PlatformShortName')
-        if (product, platform) not in {('VJ213A4N','JPSS-2'), ('VJ113A4N','JPSS-1')} or attr('VersionID') != '002':
+        if (product, platform) not in {('VJ213A4N','JPSS-2'), ('VJ113A4N','JPSS-1'), ('VJ113A1','JPSS-1'), ('VJ213A1','JPSS-2')} or attr('VersionID') != '002':
             raise ValueError('unexpected product or platform')
         start, end = map(date.fromisoformat, (attr('RangeBeginningDate'), attr('RangeEndingDate')))
-        if (end-start).days != 7:
+        window_days = 8 if product.endswith('A4N') else 16
+        if (end-start).days != window_days-1:
             raise ValueError('unexpected observation window')
-        days = { (start+timedelta(days=i)).timetuple().tm_yday: (start+timedelta(days=i)).isoformat() for i in range(8)}
-        g = f['HDFEOS/GRIDS/VIIRS_Grid_8Day_VI_500m']; d = g['Data Fields']
-        pre = '500 m 8 days '
+        days = { (start+timedelta(days=i)).timetuple().tm_yday: (start+timedelta(days=i)).isoformat() for i in range(window_days)}
+        g = f[f'HDFEOS/GRIDS/VIIRS_Grid_{window_days}Day_VI_500m']; d = g['Data Fields']
+        pre = f'500 m {window_days} days '
         x,y = g['XDim'][:],g['YDim'][:]
         projection = d['Projection'].attrs
         radius = float(np.asarray(projection['earth_radius']).item())
