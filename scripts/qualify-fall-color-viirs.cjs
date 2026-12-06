@@ -18,14 +18,24 @@ async function readBounded(response,limit,onChunk){
  if(!size)throw Error("empty-body");
  return size;
 }
-async function lookup(entry){
+async function lookup(entry,token){
  try{
-  const r=await fetch(entry.index,{redirect:"error",signal:AbortSignal.timeout(30000)});
+  const origin=new URL(entry.index).origin;
+  if(!["https://nrt3.modaps.eosdis.nasa.gov","https://nrt4.modaps.eosdis.nasa.gov"].includes(origin))throw Error("unapproved-host");
+  // NASA documents machine-readable directory listings using the .json suffix.
+  const url=entry.index.replace(/\/$/,"")+".json";
+  const headers=token?{Authorization:"Bearer "+token,Accept:"application/json"}:{Accept:"application/json"};
+  const r=await fetch(url,{headers,redirect:"error",signal:AbortSignal.timeout(30000)});
   if(!r.ok)return {status:"INDEX_HTTP_ERROR",http:r.status,pixelEvidence:false};
   const chunks=[];
   await readBounded(r,INDEX_LIMIT,chunk=>chunks.push(Buffer.from(chunk)));
-  return inspectIndex(Buffer.concat(chunks).toString("utf8"),entry);
- }catch{return {status:"INDEX_UNAVAILABLE",pixelEvidence:false};}
+  const j=JSON.parse(Buffer.concat(chunks).toString("utf8"));
+  const rows=Array.isArray(j)?j:j.content;
+  if(!Array.isArray(rows))return {status:"INDEX_SCHEMA_UNKNOWN",pixelEvidence:false};
+  const hits=rows.filter(x=>x&&x.name===entry.filename);
+  const sizes=hits.map(x=>Number(x.size));
+  return {status:hits.length===1&&sizes[0]>0?"LISTED":hits.length>1?"AMBIGUOUS":"NOT_LISTED",filename:entry.filename,downloadUrl:hits.length===1&&sizes[0]>0?entry.index+entry.filename:null,pixelEvidence:false,indexEntries:rows.length,matchingTileNames:rows.filter(x=>typeof x?.name==="string"&&x.name.includes("."+entry.tile+".")).slice(0,4).map(x=>x.name.replace(/[^A-Za-z0-9._-]/g,"").slice(0,150))};
+ }catch{return {status:"INDEX_UNAVAILABLE_OR_INVALID_JSON",pixelEvidence:false};}
 }
 async function retrieve(entry,listing,dir,token){
  if(listing.status!=="LISTED")return {status:"NOT_ATTEMPTED",reason:"not-listed"};
@@ -62,17 +72,17 @@ async function main(){
  for(const entry of entries){
   // Lookup each exact candidate independently; bounded, at most four requests.
   let selected=entry;
-  let listing=await lookup(entry);
+  let listing=await lookup(entry,token);
   const primary={status:listing.status,http:listing.http??null};
   // NASA documents nrt3 and nrt4 as standalone systems. Never forward a token to an arbitrary host.
   if(listing.status!=="LISTED"){
    const backup={...entry,index:entry.index.replace("https://nrt3.modaps.eosdis.nasa.gov/","https://nrt4.modaps.eosdis.nasa.gov/")};
-   selected=backup; listing=await lookup(backup);
+   selected=backup; listing=await lookup(backup,token);
   }
   const downloadResult=download?await retrieve(selected,listing,dir,token):{status:"NOT_ATTEMPTED"};
   results.push({...selected,primary,listing,download:downloadResult});
   // Only allowlisted status fields; never print authorization headers, response bodies or tokens.
-  console.log(JSON.stringify({product:entry.product,tile:entry.tile,nominalDate:entry.nominalDate,indexHost:new URL(selected.index).hostname,primary,listing:listing.status,indexHttp:listing.http??null,download:downloadResult.status,downloadHttp:downloadResult.http??null,bytes:downloadResult.bytes??null,sha256:downloadResult.sha256??null}));
+  console.log(JSON.stringify({product:entry.product,tile:entry.tile,nominalDate:entry.nominalDate,indexHost:new URL(selected.index).hostname,primary,listing:listing.status,indexHttp:listing.http??null,indexEntries:listing.indexEntries??null,matchingTileNames:listing.matchingTileNames??[],download:downloadResult.status,downloadHttp:downloadResult.http??null,bytes:downloadResult.bytes??null,sha256:downloadResult.sha256??null}));
  }
  const output={schema:"fall-color-viirs-qualification-v1",generatedAt:new Date().toISOString(),nominalDate:day,scope:"anchor tiles only; not calibrated or extracted",results};
  const stamp=new Date().toISOString().replace(/[:.]/g,"-");
