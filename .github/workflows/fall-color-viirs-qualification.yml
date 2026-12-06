@@ -45,22 +45,24 @@ jobs:
             python scripts/fall_color/viirs_extract.py "$file" --anchors > "$file.anchors.json" || exit 1
             cat "$file.anchors.json"
           done
-      - name: Extract exploratory NLCD-masked observations
+      - name: Qualify official MRLC forest masks for both satellites
         if: always()
         run: |
-          dir="$RUNNER_TEMP/viirs-evidence"
-          mkdir -p "$dir"
-          shopt -s nullglob
-          for file in "$dir"/*.h5; do
-            python scripts/fall_color/viirs_extract.py "$file" --forest > "$file.forest.json" || exit 1
-            cat "$file.forest.json"
-          done
-      - name: Qualify standard historical archive sample (2024–2026)
-        if: always()
-        env:
-          EARTHDATA_TOKEN: ${{ secrets.NASA_EARTH_DATA }}
-        run: |
-          python scripts/fall_color/viirs_historical_probe.py "$RUNNER_TEMP/viirs-evidence"
+          python - "$RUNNER_TEMP/viirs-evidence" <<'PY'
+          import sys,json
+          from pathlib import Path
+          sys.path.insert(0,"scripts/fall_color")
+          from viirs_extract import anchor_diagnostics
+          from viirs_forest_mask import ForestSource
+          folder=Path(sys.argv[1])
+          files=sorted(folder.glob("*.h5"))
+          if len(files)!=4: raise SystemExit("four granules required")
+          with ForestSource() as source:
+              for file in files:
+                  result=anchor_diagnostics(file,source)
+                  (folder/(file.name+".forest.json")).write_text(json.dumps(result,allow_nan=False))
+                  print(json.dumps(result,allow_nan=False),flush=True)
+          PY
       - name: Retain compact source receipts only
         if: always()
         uses: actions/upload-artifact@v4
