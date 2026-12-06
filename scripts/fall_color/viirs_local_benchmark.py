@@ -134,7 +134,7 @@ def main():
     print(json.dumps({"groundSiteDaysByYear":{str(y):cohort([p for p in points if p["date"].year==y]) for y in (2024,2025,2026)},"queries":receipts}),flush=True)
     token=os.environ.get("EARTHDATA_TOKEN","").strip()
     if not token: raise ValueError("EARTHDATA_TOKEN missing")
-    observations=defaultdict(list); transfers=[]
+    observations=defaultdict(list); transfers=[]; mask_identities={}
     # 24 granules maximum; skip years with no label coverage. Fixed prior
     # non-overlapping composite windows, not selected on satellite outcome.
     with PublicCogSource() as source:
@@ -157,6 +157,10 @@ def main():
                                 if available<end:raise ValueError("invalid production date")
                                 n=0
                                 for s in data["rows"]:
+                                    if "mask" in s:
+                                        identity=tuple(s["mask"][k] for k in ("forestFractionSha256","sourceWindowSha256","sourceEtag"))
+                                        if s["regionId"] in mask_identities and identity!=mask_identities[s["regionId"]]:raise ValueError("mask changed")
+                                        mask_identities[s["regionId"]]=identity
                                     if s.get("forestPixels",0)<20 or s.get("validPixels",0)<20 or s["validPixels"]/s["forestPixels"]<.2:continue
                                     oldest=date.fromisoformat(s["oldestPixelDay"])
                                     observations[s["regionId"]].append({"available":available,"oldest":oldest,"ndvi":s["meanNdvi"]})
@@ -167,6 +171,9 @@ def main():
                     transfers.append(row);print(json.dumps(row,allow_nan=False),flush=True)
     matched,missing=match(points,observations,coords)
     result=evaluate(matched)
+    if not transfers or any(not r.get("parsed") for r in transfers):
+        result.pop("scores",None)
+        result["status"]="INCOMPLETE_SOURCE_COHORT"
     result.update(source="USA-NPN status and intensity, DOI 10.5066/F78S4N1V",acknowledgment=ACK,
                   sourceReceipts=receipts,transferReceipts=transfers,unmatched=missing,
                   retrospectiveProxy=True,actualHistoricalDeliveryVerified=False,
