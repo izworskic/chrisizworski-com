@@ -45,7 +45,7 @@ jobs:
             python scripts/fall_color/viirs_extract.py "$file" --anchors > "$file.anchors.json" || exit 1
             cat "$file.anchors.json"
           done
-      - name: Qualify official MRLC forest masks for both satellites
+      - name: Qualify public NLCD COG forest masks for both satellites
         if: always()
         run: |
           python - "$RUNNER_TEMP/viirs-evidence" <<'PY'
@@ -53,11 +53,11 @@ jobs:
           from pathlib import Path
           sys.path.insert(0,"scripts/fall_color")
           from viirs_extract import anchor_diagnostics
-          from viirs_forest_mask import ForestSource
+          from viirs_forest_mask import PublicCogSource
           folder=Path(sys.argv[1])
           files=sorted(folder.glob("*.h5"))
           if len(files)!=4: raise SystemExit("four granules required")
-          with ForestSource() as source:
+          with PublicCogSource() as source:
               for file in files:
                   result=anchor_diagnostics(file,source)
                   (folder/(file.name+".forest.json")).write_text(json.dumps(result,allow_nan=False))
