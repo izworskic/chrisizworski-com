@@ -2,9 +2,15 @@ import unittest
 import numpy as np
 from rasterio.io import MemoryFile
 from rasterio.transform import from_origin
-from viirs_forest_mask import fractions, SINUSOIDAL
+from viirs_forest_mask import fractions, SINUSOIDAL, is_tiff
 
 class ForestFractionTests(unittest.TestCase):
+    def test_classic_and_big_tiff_headers(self):
+        for sig in ("49492a00","4d4d002a","49492b00","4d4d002b"):
+            self.assertTrue(is_tiff(bytes.fromhex(sig)))
+        for sig in (b"",b"II*"+bytes([92])+b"x00",b"<html>"):
+            self.assertFalse(is_tiff(sig))
+
     def test_native_alignment_and_unknown(self):
         # Four 480m destination cells; 16x16 source cells per footprint.
         a=np.full((64,64),41,dtype=np.uint8)
