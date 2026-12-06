@@ -13,8 +13,7 @@ const SOURCES=['aishub','aisstream'];
 const within=(v,b)=>v.lat>=b[0]&&v.lat<=b[2]&&v.lon>=b[1]&&v.lon<=b[3];
 const intersection=v=>within(v,BBOX)&&WIDE.some(b=>within(v,b));
 const out='artifacts/rogers-city';
-fs.mkdirSync(out,{recursive:true});
-function publish(e){fs.writeFileSync(out+'/focused-ais.json',JSON.stringify(e,null,2));console.log(JSON.stringify(e));}
+function publish(e){fs.mkdirSync(out,{recursive:true});fs.writeFileSync(out+'/focused-ais.json',JSON.stringify(e,null,2));console.log(JSON.stringify(e));}
 async function ask(query){
  const start=Date.now(),r={code:0,body:null,setHeader(){},status(code){this.code=code;return this;},json(body){this.body=body;return this;}};
  await handler({method:'GET',query,headers:{}},r);
@@ -29,17 +28,25 @@ function verified(r,now,scope){
 }
 function rows(p,now){return p.vessels.filter(v=>typeof v.mmsi==='string'&&/^\d{9}$/.test(v.mmsi)&&SOURCES.includes(v.source)&&A.positionFresh(v,now)&&Math.abs(v.lat)<=90&&Math.abs(v.lon)<=180);}
 const summarize=v=>({mmsi:v.mmsi,name:v.name,source:v.source,seen:v.seen,lat:v.lat,lon:v.lon,shipType:v.shipType,destination:v.destination,distanceNm:E.nm([v.lat,v.lon],E.PORT)});
+// Normalized handler output has already deduplicated across sources. Compare
+// identity sets, not supposed provider-specific absence; source counts descriptive only.
 function compare(w,f){
- const result={};for(const source of SOURCES){
-  const a=w.filter(v=>v.source===source&&intersection(v)),b=f.filter(v=>v.source===source&&intersection(v));
-  const am=new Map(a.map(v=>[v.mmsi,v])),bm=new Map(b.map(v=>[v.mmsi,v]));
-  const conflicts=a.filter(v=>{const x=bm.get(v.mmsi);return x&&A.utcMs(x.seen)===A.utcMs(v.seen)&&['lat','lon','speedKnots','course','heading'].some(k=>x[k]!==v[k]);}).map(v=>v.mmsi);
-  const state=conflicts.length?'CONFLICT':!a.length||!b.length?'SAME_SOURCE_PAIR_INSUFFICIENT':'SAME_SOURCE_REPORTS_PRESENT';
-  result[source]={state,wideCount:a.length,focusedCount:b.length,shared:state==='SAME_SOURCE_REPORTS_PRESENT'?a.filter(v=>bm.has(v.mmsi)).length:null,focusedOnly:state==='SAME_SOURCE_REPORTS_PRESENT'?b.filter(v=>!am.has(v.mmsi)).map(v=>v.mmsi):null,wideOnly:state==='SAME_SOURCE_REPORTS_PRESENT'?a.filter(v=>!bm.has(v.mmsi)).map(v=>v.mmsi):null,conflicts};
- }return result;
+ const byFix=new Map(),conflicted=new Set();
+ for(const v of [...w,...f]){
+  const key=v.mmsi+'|'+A.utcMs(v.seen),prior=byFix.get(key);
+  if(prior&&['lat','lon','speedKnots','course','heading'].some(k=>prior[k]!==v[k]))conflicted.add(v.mmsi);
+  else if(!prior)byFix.set(key,v);
+ }
+ const a=w.filter(v=>!conflicted.has(v.mmsi)&&intersection(v)),b=f.filter(v=>!conflicted.has(v.mmsi)&&intersection(v));
+ const ai=new Set(a.map(v=>v.mmsi)),bi=new Set(b.map(v=>v.mmsi));
+ return {state:'NORMALIZED_IDENTITY_COMPARISON',conflicts:[...conflicted],wideCount:ai.size,focusedCount:bi.size,
+ shared:[...ai].filter(id=>bi.has(id)).length,focusedOnly:[...bi].filter(id=>!ai.has(id)),wideOnly:[...ai].filter(id=>!bi.has(id)),
+ sourceProvenance:'SOURCE_ONLY_INDETERMINATE_AFTER_CROSS_SOURCE_DEDUPLICATION',
+ sourceCounts:Object.fromEntries(SOURCES.map(source=>[source,{wide:a.filter(v=>v.source===source).length,focused:b.filter(v=>v.source===source).length}]))};
 }
-(async()=>{
- const evidence={kind:'CALCITE_GITHUB_RUNNER_PAIRED_PROVIDER',checkedAt:new Date().toISOString(),candidateSha:process.env.GITHUB_SHA||null,scope:BBOX,wideComponentBoxes:WIDE,limitation:'Candidate handler executed in CI using existing Seaway logger credential, not a deployed endpoint. Credential presence and HTTP success do not independently establish commercial entitlement. One paired observation is not continuous coverage or arrival/berth evidence.'};
+module.exports={compare};
+if(require.main===module)(async()=>{
+ const evidence={kind:'CALCITE_GITHUB_RUNNER_PAIRED_PROVIDER',checkedAt:new Date().toISOString(),candidateSha:require('node:child_process').execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim(),scope:BBOX,wideComponentBoxes:WIDE,limitation:'Candidate handler executed in CI using existing Seaway logger credential, not a deployed endpoint. Credential presence and HTTP success do not independently establish commercial entitlement. One paired observation is not continuous coverage or arrival/berth evidence.'};
  if(!String(process.env.OPEN_WATERS_API_TOKEN||'').trim()){publish({...evidence,state:'EXISTING_CREDENTIAL_NOT_AVAILABLE'});return;}
  // Sequential, at most two provider requests. Neither uses anonymous access.
  const w=await ask({shipWatch:'1'}),f=await ask({shipWatch:'1',region:'calcite'}),now=Date.now();
@@ -56,7 +63,7 @@ function compare(w,f){
  evidence.wide.localCommercial=local(wp,wr);evidence.focused.localCommercial=local(fp,fr);
  evidence.comparison=compare(wr,fr);
  evidence.focusedOutsideWideFootprintCount=fr.filter(v=>!intersection(v)).length;
- const conflicted=new Set(Object.values(evidence.comparison).flatMap(v=>v.conflicts));
+ const conflicted=new Set(evidence.comparison.conflicts);
  const localVerified=[...evidence.wide.localCommercial,...evidence.focused.localCommercial].filter(v=>!conflicted.has(v.mmsi));
  evidence.state=localVerified.length?'LOCAL_COMMERCIAL_REPORT_OBSERVED':'LOCAL_COVERAGE_NOT_ESTABLISHED';
  publish(evidence);
