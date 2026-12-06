@@ -23,7 +23,7 @@ jobs:
           npm install --prefix /tmp/fall-color-imagery-qa --no-save --ignore-scripts --package-lock=false playwright@1.58.2 leaflet@1.9.4
           echo "NODE_PATH=/tmp/fall-color-imagery-qa/node_modules" >> "$GITHUB_ENV"
           echo "CHROME_PATH=$(command -v google-chrome || command -v chromium-browser || command -v chromium)" >> "$GITHUB_ENV"
-      - name: Verify actual page, source switching and failure recovery
+      - name: Verify actual Leaflet hover, source switching and failure recovery
         run: node scripts/verify-fall-color-imagery-browser.cjs
       - name: Retain browser acceptance evidence
         if: always()
