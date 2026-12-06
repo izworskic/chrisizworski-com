@@ -41,6 +41,8 @@ For a new central-site canonical verify the actual **visible Tools card ↔ JSON
 
 16. **Purposeful motion (v1.2):** when motion is used, it communicates a genuine source-backed state change, not a generic decorative effect; the selected time/place and verified evidence remain synchronized. Reduced-motion, manual controls, rapid scrub/race, unknown data, keyboard, mobile and no-JS fallbacks must pass. No extra dependency without measured justification. See [motion contract](PURPOSEFUL_MOTION.md). Absence of motion is **not** a defect.
 
+17. **Action discoverability (owner-approved):** Primary visitor actions must have unmistakable button or selectable-card affordances, not bare inline hypertext. Use native buttons for state changes and real anchors styled as buttons for navigation; keep editorial citations as links. Provide visible focus, selected and disabled states where applicable, meaningful labels, minimum 44 CSS px primary touch targets, and no clipping at 360/390/768/1440px. Inspect rendered first-screen action hierarchy and exercise keyboard activation and selection reversal. Missing evidence is NOT MEASURED; a hidden or ambiguous primary action fails acceptance. Apply within existing decision, interaction and accessibility scores without changing weights or imposing a common skin.
+
 ## Three mandatory scenario examples
 
 - **Destination explorer:** choose two real trailheads; map/cards/featured detail all reflect the same place, with directions **only when independently verified**; unavailable route geometry explicitly says so. Tiles fail → source-linked alternative remains. A→B→A and a slow/failed photo must not show the wrong place.

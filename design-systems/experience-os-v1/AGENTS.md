@@ -20,6 +20,8 @@ When a task in an adopting repository creates a visitor-facing tool, materially 
 
 **Purposeful motion rule (v1.2):** Read [PURPOSEFUL_MOTION.md](docs/PURPOSEFUL_MOTION.md) for any animation, time-progression or new connected interaction. Motion is optional, never standardized across tools, must be tied to verified data and disabled as animation for reduced-motion users, and must preserve native manual controls and no-JS fallbacks. Test rapid state changes and A→B→A, without inventing a continuous forecast from discrete samples.
 
+**Action discoverability:** Apply QA scorecard hard gate 17 to new tools and changed visitor interactions. Primary actions use visible button/card affordances; editorial references remain links. Verify touch targets, keyboard focus and rendered hierarchy before release.
+
 ## Mandatory work order
 
 1. **Locate:** current production URL, owning repo, generated versus source files, visitor journeys, current baseline, sources, and SEO/ads contracts. Read existing `FIELD_GUIDE_V1` / `JOURNEY_ATLAS_V1` where relevant.
