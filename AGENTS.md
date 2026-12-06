@@ -4,6 +4,15 @@ Many folders here call themselves an OS. This table is **navigation only**: for 
 
 **First, for every job that changes the repository:** run the `change-intake` skill before any other work (it covers a red `main`, open PRs on the same tool and the PR caps); check who owns the code (section 0 below); then size the change with Part B *Proportionality* (Small or Substantial).
 
+### Build, improve or continue a visitor tool
+
+Route the requested visitor outcome even when the owner never mentions an OS. After change intake and ownership checks, use the matching row below to **start work**. In the existing intake sentence, name the visitor's decision, task mode, size and first evidence to inspect. Put subsequent evidence in the existing brief, operating record or PR.
+
+- **“Build a ship watch for this port.”** Use IMPLEMENT for a build request. Check the new-tool row and Part A stop rules first, including whether an existing tool already answers the question. If the investment qualifies, open [Experience Investment](.agents/skills/experience-investment/SKILL.md) and follow the [Experience OS work order](design-systems/experience-os-v1/AGENTS.md) before choosing the interface. Carry the brief through implementation, scoring and verification. A request for ideas or a review alone stays in PROPOSE or REVIEW.
+- **“Make this watch help me decide where to stand.”** Inspect the existing visitor journey on phone and desktop. If the primary answer or interaction mode changes, use Experience Investment, Experience OS and [Foundry](experience-foundry/README.md). Use the same visitor scenario for the baseline and the improved tool through improve, assess and prove. For example, can someone choose a public viewpoint from the available vessel evidence?
+- **“Fix the camera button label.”** Apply Part B proportionality. A bounded control or copy fix with the same primary answer takes the Small route and its relevant tests and render checks. For stale feeds, incidents or wrong answers, start with the corresponding row below.
+- **“Continue the build” or “finish it.”** Recover the identified tool, owning branch or PR, accepted brief and last verified evidence. Resume at its first unfinished step, including CI or review when implementation is complete. If the active context identifies multiple plausible tools, resolve the target before editing. Merge still requires the owner's explicit authorization.
+
 | The job | Start with | Then read |
 | --- | --- | --- |
 | A live page, API or tool broke after a deploy | `incident-rollback` skill | Part A *Guards* |
