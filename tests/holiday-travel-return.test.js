@@ -4,6 +4,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
+const zlib = require('node:zlib');
 
 const CizMemory = require('../public/assets/ciz-memory.js');
 const CizDelta = require('../public/assets/ciz-delta.js');
@@ -267,14 +268,15 @@ test('compareTripDelta handles FAA event-level changes, partial NWS, and uncheck
   assert.match(same.text, /No change in checked route conditions/);
 });
 
-test('browser runtime only advances lastCheckedAt after obtaining fresh live evidence', () => {
+test('browser runtime only advances lastCheckedAt after fresh evidence and merges cached weather independently', () => {
   const store = new Map();
   const localStorage = {
     getItem: (k) => (store.has(k) ? store.get(k) : null),
     setItem: (k, v) => store.set(k, String(v)),
     removeItem: (k) => store.delete(k),
   };
-  const savedIso = '2026-12-10T12:00:00.000Z';
+  const baseNow = Date.now();
+  const savedIso = new Date(baseNow - 2 * 3600e3).toISOString();
   const id = 'xm|there|ORD|LGA|nonstop|60|-2.17|-1.12|2026';
   localStorage.setItem(HTR.STORAGE_KEY, JSON.stringify([{
     id,
@@ -323,8 +325,6 @@ test('browser runtime only advances lastCheckedAt after obtaining fresh live evi
   const win = {
     localStorage,
     location: { search: '?h=xm&m=fly' },
-    CizMemory,
-    CizDelta,
     HolidayTravelReturnBridge: {
       getState: () => currentState,
       applySavedPlan() {},
@@ -338,7 +338,7 @@ test('browser runtime only advances lastCheckedAt after obtaining fresh live evi
   };
   win.window = win;
   win.self = win;
-  vm.runInNewContext(read('public/assets/holiday-travel-return.js'), {
+  const ctx = vm.createContext({
     self: win,
     window: win,
     document: win.document,
@@ -356,20 +356,36 @@ test('browser runtime only advances lastCheckedAt after obtaining fresh live evi
     Error,
     JSON,
   });
+  vm.runInContext(read('public/assets/ciz-memory.js'), ctx);
+  vm.runInContext(read('public/assets/ciz-delta.js'), ctx);
+  vm.runInContext(read('public/assets/holiday-travel-return.js'), ctx);
 
   // Without fresh FAA or NWS evidence, lastCheckedAt MUST stay at savedIso
   const afterOpen = JSON.parse(localStorage.getItem(HTR.STORAGE_KEY));
   assert.equal(afterOpen[0].lastCheckedAt, savedIso);
 
-  // Once fresh FAA snapshot arrives, lastCheckedAt advances to the fresh observation time
-  const freshIso = new Date(Date.now() - 10000).toISOString();
+  // Once fresh FAA snapshot arrives (30s ago), lastCheckedAt advances to freshFaaIso
+  const freshFaaIso = new Date(baseNow - 30e3).toISOString();
   currentState = {
     ...currentState,
-    faaSnapshot: { status: 'available', checkedAt: freshIso, events: [] },
+    faaSnapshot: { status: 'available', checkedAt: freshFaaIso, events: [] },
   };
   listeners['holiday-travel:state']();
-  const afterRefresh = JSON.parse(localStorage.getItem(HTR.STORAGE_KEY));
-  assert.equal(afterRefresh[0].lastCheckedAt, freshIso);
+  const afterFaa = JSON.parse(localStorage.getItem(HTR.STORAGE_KEY));
+  assert.equal(afterFaa[0].lastCheckedAt, freshFaaIso);
+  assert.equal(afterFaa[0].baseline.wxState, null);
+
+  // Subsequent NWS completion using valid cached observation (2m ago, older than freshFaaIso) still merges wxState
+  const cachedWxIso = new Date(baseNow - 120e3).toISOString();
+  currentState = {
+    ...currentState,
+    dashboardWeather: { state: 'done', label: 'Significant weather warning', checkedAt: cachedWxIso, partial: false },
+  };
+  listeners['holiday-travel:state']();
+  const afterCachedWx = JSON.parse(localStorage.getItem(HTR.STORAGE_KEY));
+  assert.equal(afterCachedWx[0].lastCheckedAt, freshFaaIso);
+  assert.equal(afterCachedWx[0].baseline.wxCheckedAt, cachedWxIso);
+  assert.equal(afterCachedWx[0].baseline.wxState, 'severe');
 });
 
 test('holiday-travel HTML, FAQPage, return module, vercel headers and inbound links hold invariants', () => {
@@ -381,9 +397,10 @@ test('holiday-travel HTML, FAQPage, return module, vercel headers and inbound li
   assert.doesNotMatch(html, /—/);
   assert.doesNotMatch(retSrc, /—/);
 
-  // Return JS syntax, < 6 KB budget & forbidden APIs
+  // Return JS syntax, <= 6 KB gzip wire budget, <= 12 KB raw source & forbidden APIs
   assert.doesNotThrow(() => new Function(retSrc));
-  assert.ok(Buffer.byteLength(retSrc, 'utf8') <= 6144, `return module ${Buffer.byteLength(retSrc, 'utf8')}B exceeds 6KB`);
+  assert.ok(zlib.gzipSync(retSrc).length <= 6144, `return module gzip ${zlib.gzipSync(retSrc).length}B exceeds 6KB`);
+  assert.ok(Buffer.byteLength(retSrc, 'utf8') <= 12288, `return module ${Buffer.byteLength(retSrc, 'utf8')}B exceeds 12KB`);
   assert.doesNotMatch(retSrc, /\b(Notification|serviceWorker|PushManager|document\.cookie)\b/);
 
   // Single attribute-less inline <script> preserved

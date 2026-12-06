@@ -63,7 +63,7 @@ function compareTripDelta(sv,st,nowMs,cd){
 }
 if(typeof window!='undefined'&&window.document&&document.getElementById('departure-dashboard')&&window.CizMemory&&window.CizDelta){
  const W=window,D=document,g=id=>D.getElementById(id),st0=W.CizMemory.createSavedList({key:STORAGE_KEY,maxItems:5,normalizeId:s=>String(s||'').trim()});
- const rv=()=>st0.read().filter(x=>parsePlanId(x.id)),init=new Map(rv().map(x=>[x.id,x])),host=g('mySavedTrips'),btn=g('dashboard-save'),dT=new Set(),cR=new Set(),B=()=>W.HolidayTravelReturnBridge;
+ const rv=()=>st0.read().filter(x=>parsePlanId(x.id)),init=new Map(rv().map(x=>[x.id,x])),host=g('mySavedTrips'),btn=g('dashboard-save'),dT=new Set(),B=()=>W.HolidayTravelReturnBridge;
  let auto=false,foc=null;if(btn)btn.hidden=false;
  const sa=(n,k,v)=>n.setAttribute(k,String(v)),va=(n,d)=>{try{W.va?.('event',{name:'Holiday Trips '+n,data:d||{}});}catch(_){}};
  const mk=(t,c,x,id,fn)=>{const n=D.createElement(t);c&&(n.className=c);x!=null&&(n.textContent=x);id&&(n.id=id);t=='button'&&(n.type='button',fn&&n.addEventListener('click',fn));return n;};
@@ -80,7 +80,7 @@ if(typeof window!='undefined'&&window.document&&document.getElementById('departu
    bar.append(mk('button','my-trips-link','Clear my trips','clearSavedTrips',()=>act(()=>st0.clear(),'clear','__s__')));
    host.append(bar);
    if(id&&init.has(id)){const dl=compareTripDelta(init.get(id),st,Dt.now(),W.CizDelta);if(dl){const p=mk('p','my-trip-delta',dl.text,'myTripDelta');sa(p,'data-delta-status',dl.status);host.append(p);dT.has(id)||(dT.add(id),va('Return Line',{status:dl.status}));}}
-   if(id&&st.ready&&st.plan&&st.result&&!st.faaPending&&st.dashboardWeather?.state!='loading'){const ex=sv.find(x=>x.id==id),now=Dt.now(),cur=extractTripBaseline(st,now),obs=M.max(cur[FC]?dp(cur[FC]):0,cur[WC]?dp(cur[WC]):0),sig=id+'|'+(cur[FC]||'')+'|'+(cur[WC]||'');ex&&obs>(dp(ex.lastCheckedAt)||0)&&!cR.has(sig)&&(cR.add(sig),st0.recordCheck(id,new Dt(obs).toISOString(),mergeBaseline(ex.baseline,cur)));}
+   if(id&&st.ready&&st.plan&&st.result&&!st.faaPending&&st.dashboardWeather?.state!='loading'){const ex=sv.find(x=>x.id==id),now=Dt.now(),cur=extractTripBaseline(st,now),eb=ex?.baseline||{},fN=Boolean(cur[FC]&&dp(cur[FC])>(dp(eb[FC])||0)),wN=Boolean(cur[WC]&&dp(cur[WC])>(dp(eb[WC])||0));if(ex&&(fN||wN)){const nx=M.max(dp(ex.lastCheckedAt)||0,fN?dp(cur[FC]):0,wN?dp(cur[WC]):0);st0.recordCheck(id,new Dt(nx).toISOString(),mergeBaseline(eb,cur));}}
   }
   const want=foc||inHost;
   if(want){const t=want=='__s__'?btn:(host.querySelector(`[data-saved-trip="${want}"]`)||g(want));if(foc&&(id||!sv.length||foc=='__s__'))foc=null;t?.focus?.({preventScroll:true});}
