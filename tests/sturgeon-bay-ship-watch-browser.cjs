@@ -14,7 +14,11 @@ for(const width of [360,390,768,1280,1440]){
  assert.match(await p.locator('#bridge-answer').innerText(),/Rule only; actual openings are not shown\./);assert.equal(await p.locator('#fleet-timeline').isVisible(),true);assert.equal(await p.locator('#tl-list li').count(),4);assert.equal(await p.locator('#tl-track b').count(),4);assert.match(await p.locator('#tl-list li').first().innerText(),/James R\. Barker arrived Jan 5, 2026/);
  // Waterfront hierarchy: map within the first screen, with accessible shortcuts and public viewing destinations.
  const mapTop=await p.locator('#harbor-map').evaluate(el=>el.getBoundingClientRect().top);
- assert.ok(mapTop<900,'map begins within initial viewport at width '+width);
+ assert.ok(mapTop<(width<=390?600:900),'map begins early in initial viewport at width '+width);
+ assert.match(await p.locator('#fleet-short').innerText(),/No arrivals reported yet|Outside the winter season/);
+ assert.match(await p.locator('#bridge-short').innerText(),/rule only/);
+ for(const id of ['fleet','bridge']){const summary=p.locator('#'+id+'-short');await summary.focus();await summary.press('Enter');assert.equal(await p.locator('#'+id+'-answer').isVisible(),true);await summary.press('Enter');assert.equal(await p.locator('#'+id+'-answer').isVisible(),false);}
+ await p.evaluate(()=>scrollTo(0,0));
  assert.equal(await p.locator('.viewing-links a').count(),3);
  for(const anchor of ['promenade','museum-view','canal-park']){assert.equal(await p.locator('.viewing-links a[href="#'+anchor+'"]').count(),1);assert.equal(await p.locator('#'+anchor).count(),1);}
  assert.equal(await p.locator('.atlas-grid > .ais-panel').count(),1);
