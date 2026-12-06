@@ -7,7 +7,12 @@ regional estimates are production-qualified.
 import math
 from viirs_extract import ANCHORS
 
-GRID_VERSION="anchor-compass-grid-20km-v1"
+GRID_VERSION="regional-forest-belt-grid-20km-v2"
+# Deliberately chosen geographic research centers, not park coordinates.
+# Wider search footprints target Manistee, Gladwin/Clare, Allegan/Barry,
+# and Waterloo/Irish Hills/Oakland forest landscapes. No NDVI-based site selection.
+FOREST_BELT_CENTERS={"nwl":(44.25,-85.95),"cen":(43.80,-84.65),
+                     "swl":(42.65,-85.75),"sel":(42.50,-83.95)}
 FOREST_THRESHOLD=.8
 MIN_FOREST_PER_SITE=20
 MIN_VALID_PER_SITE=20
@@ -18,8 +23,13 @@ MIN_REGION_FOREST=100
 def candidates():
     result={}
     for region,(lat,lon) in ANCHORS.items():
-        for north in (-1,0,1):
-            for east in (-1,0,1):
+        if region in FOREST_BELT_CENTERS:
+            lat,lon=FOREST_BELT_CENTERS[region]
+            offsets=range(-2,3)
+        else:
+            offsets=range(-1,2)
+        for north in offsets:
+            for east in offsets:
                 # Approximate 20 km offsets in geographic coordinates. Each
                 # sample is a complete 21x21 native pixel footprint (~9.73 km).
                 # These are exploratory sites, not claimed visitor locations.
