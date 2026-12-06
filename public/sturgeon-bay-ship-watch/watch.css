@@ -100,3 +100,19 @@ section.faq{max-width:80ch}
  section.cams,section.rules,section.fleet,section.shore,section.faq{margin-top:25px;padding-top:16px}
 }
 @media(max-width:375px){.actions{gap:0 8px}.actions a{font-size:.72rem}}
+
+/* Visual acceptance round: let the map, not the regulation prose, own the first screen. */
+.waterfront-heading h1{max-width:none;font-size:clamp(2rem,4vw,3.1rem)}
+.today-disclosure{border:0;padding:0;margin:0;min-width:0}
+.today-disclosure summary{font-size:inherit;line-height:inherit;min-height:44px;padding:6px 0;color:var(--accent);font-weight:650}
+.today-disclosure[open] summary{margin-bottom:4px}
+.today-disclosure span{display:block;margin-bottom:5px}
+.today-disclosure a{display:inline-block;padding:6px 0}
+@media(max-width:740px){
+ .waterfront-heading h1{font-size:clamp(1.75rem,7vw,2.4rem)}
+ .today-disclosure summary{min-height:44px;display:list-item;padding:4px 0}
+ .today li{align-items:start}
+ .actions{gap:0 12px}
+ .actions .primary{white-space:normal}
+ .atlas-heading h2{font-size:1.22rem}
+}
