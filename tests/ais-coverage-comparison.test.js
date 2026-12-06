@@ -4,3 +4,12 @@ test('empty is not failure',()=>assert.equal(compare({...base,wide:p([]),focused
 test('unauthorized fails closed',()=>assert.equal(compare({...base,wide:p([]),focused:{...p([v]),displayPolicy:null}}).state,'NOT_VERIFIED'));
 test('outside, stale and uncredited excluded',()=>assert.equal(compare({...base,wide:p([]),focused:p([{...v,lat:42},{...v,mmsi:'367480260',seen:new Date(now-31*60000).toISOString()},{...v,mmsi:'123456789',source:'unknown'}])}).focusedCount,0));
 test('unpaired timestamps rejected',()=>assert.equal(compare({...base,wide:p([]),focused:{...p([v]),checkedAt:new Date(now-180000).toISOString()}}).state,'NOT_PAIRED'));
+
+test('same-time contradictory fixes excluded',()=>assert.equal(compare({...base,wide:p([]),focused:p([v,{...v,lat:45.5}])}).focusedCount,0));
+test('duplicate fixes count once',()=>assert.equal(compare({...base,wide:p([v,v]),focused:p([v,v])}).shared,1));
+test('future fixes excluded',()=>assert.equal(compare({...base,wide:p([]),focused:p([{...v,seen:new Date(now+1).toISOString()}])}).focusedCount,0));
+test('exact 30 minute boundary',()=>assert.equal(compare({...base,wide:p([]),focused:p([{...v,seen:new Date(now-1800000).toISOString()}])}).focusedCount,1));
+test('invalid geographic scope rejected',()=>assert.throws(()=>compare({...base,bbox:[-91,-84,46,-83],wide:p([]),focused:p([])})));
+test('numeric identity rejected',()=>assert.equal(compare({...base,wide:p([]),focused:p([{...v,mmsi:366938780}])}).focusedCount,0));
+test('provider failure cannot become empty',()=>assert.equal(compare({...base,wide:p([]),focused:null}).state,'NOT_VERIFIED'));
+test('deterministic load 10000 duplicate observations',()=>assert.equal(compare({...base,wide:p(Array(10000).fill(v)),focused:p([v])}).shared,1));

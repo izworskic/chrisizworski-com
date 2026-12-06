@@ -1,0 +1,24 @@
+name: AIS coverage intelligence benchmark
+on:
+  pull_request:
+    paths:
+      - 'lib/ais-coverage-comparison.js'
+      - 'tests/ais-coverage-comparison.test.js'
+      - '.github/workflows/ais-coverage-benchmark.yml'
+permissions:
+  contents: read
+jobs:
+  adversarial:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - run: node --test tests/ais-coverage-comparison.test.js
+      - name: Existing authorized feed baseline
+        run: |
+          node - <<'NODE'
+          (async()=>{const start=Date.now();const r=await fetch('https://chrisizworski.com/api/freighter-ais?shipWatch=1',{signal:AbortSignal.timeout(20000),cache:'no-store'});const p=await r.json();if(!r.ok||p.displayPolicy!=='authorized-ship-watch-v1'||!Array.isArray(p.vessels))throw Error('Baseline not verified');const A=require('./public/assets/ais-movement');const now=Date.now();const credits=new Set((p.attribution||[]).filter(a=>['aishub','aisstream'].includes(a.source)&&a.credit).map(a=>a.source));const rows=A.latestReports(p.vessels.filter(v=>v&&typeof v.mmsi==='string'&&/^\d{9}$/.test(v.mmsi)&&credits.has(v.source))).filter(v=>A.positionFresh(v,now));console.log(JSON.stringify({checkedAt:p.checkedAt,receivedAt:new Date(now).toISOString(),http:r.status,latencyMs:now-start,freshCount:rows.length,sourceCounts:Object.fromEntries([...credits].map(s=>[s,rows.filter(v=>v.source===s).length])),limitation:'Existing authorized baseline only; focused and St Lawrence authorization not established'}));})().catch(e=>{console.error(e);process.exitCode=1});
+          NODE
