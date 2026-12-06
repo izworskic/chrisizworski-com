@@ -1,0 +1,60 @@
+# Satellite continuity investment: Fall Color Intelligence 2.0
+
+Opened 2026-12-06; owner directed. Status: SOURCE QUALIFICATION / NOT RELEASED.
+Intake: checked one open PR (#2157); overlaps: none with the Michigan fall-color implementation. Latest inspected main 9e4cf8460ab7770050e875be57bbdd9d1a305427 Agent branch verification succeeded.
+Visitor decision: choose which Michigan region to visit on a particular date using the freshest defensible evidence. Mode IMPLEMENT, substantial, high-risk scientific source change. Lead: freshness-watch / PROTECT; analytical work through Python Intelligence OS and relevant data-contract, environmental and calibrated-prediction skills. Experience OS and Foundry govern any changed visitor journey. No new OS is proposed.
+
+## Observed dependency inventory (initial, not exhaustive)
+
+| Surface | Owner | Evidence | Disposition |
+| --- | --- | --- | --- |
+| Michigan fall color numerical evidence | hub | lib/fall-color/data.js, MOD13Q1 ORNL subset | replace live source only after validation |
+| Michigan fall color map | hub | public/fall-color/index.html, VIIRS_SNPP_CorrectedReflectance_TrueColor | qualify NOAA-21/20 imagery, explicit dates and failure fallback |
+| Winter Hike and Snowshoe Lab | hub | public/winter-hike-snowshoe-lab/satellite.js; Terra true color and NDSI, related tests | separate urgent winter continuity change |
+| National Ice-Out | ownership to confirm | public/national-tools/ice-out/index.html; legacy sensor selections | separate change; retain dated historical choices |
+| National fall color, regional pages, Blue Ridge | izworskic/national-fall-color | api/national-fall-color.js, api/blue-ridge-fall-color.js, regional generator; USA-NPN MODIS mid-green-down 2001–2017 | retain historical baseline; consider current VIIRS evidence separately in owner repo |
+
+Complete inventory across owning repositories and generated source, APIs, workers, tests, imagery, product IDs and Sentinel registry; classify historical vs operational vs display-only. Never modify a deployment mirror's business logic.
+
+## Source register and open questions
+
+- NOAA Suomi NPP delivery ended November 2, 2026: https://www.nesdis.noaa.gov/news/update-4-cessation-of-suomi-national-polar-orbiting-partnership-s-npp-data-users-november-02-2026-1540-utc-and-decommissioning-issued-november-2-2026-1800-utc
+- NASA Terra new observations ceased December 1, 2026: https://firms.modaps.eosdis.nasa.gov/content/notifications/firms/news.html
+- Primary candidate VJ213A4N.002, NOAA-21, 500 m rolling eight-day vegetation indices, daily publication, numerical NDVI/EVI/EVI2 and quality layers. DOI 10.5067/VIIRS/VJ213A4N.002; CMR concept C4247068844-LANCEMODIS. https://catalog.data.gov/dataset/viirs-jpss2vegetation-indices-8-day-l3-global-500m-sin-grid. Catalog temporal start July 15, 2026; do not assume 2024–25 or complete 2026 NRT archive availability.
+- Historical/secondary candidate NOAA-20 VJ113A1.002, 500 m 16-day vegetation indices: https://data.nasa.gov/dataset/viirs-jpss1-vegetation-indices-16-day-l3-global-500m-sin-grid-v002-07c2c. Not an equivalent eight-day fallback. Verify publication latency and separate calibration.
+- Display candidates VIIRS_NOAA21_CorrectedReflectance_TrueColor and VIIRS_NOAA20_CorrectedReflectance_TrueColor (NASA Worldview). Confirm GIBS capabilities, tile matrix, dates, real tiles and coverage, not just HTTP success. GIBS rendered color pixels are not quantitative NDVI.
+- NASA LANCE HTTPS numerical downloads require Earthdata login/token: https://nrt3.modaps.eosdis.nasa.gov/help/. Public data access does not imply anonymous downloads. Inspect existing authorized credentials without revealing values; no new credentials or services without owner authorization. Verify licensing, attribution, retention and bytes/runtime.
+- PhenoCam, Open-Meteo and historical climatology remain separate sources. NDVI measures greenness, not visual leaf color. No invented percent-peak labels.
+- Direct CMR query and local full-history clone were inaccessible during intake. Live granules, pixel QA, rights for exact pipeline and operating cost NOT VERIFIED.
+
+## Architecture decision to test
+
+A: existing request-time JS/ORNL subset, low code cost but historical 65–75 day lag and retired Terra; reject as primary live source.
+B: bounded scheduled Python extraction from authoritative granules, compact versioned regional JSON artifact, existing JS model as shadow consumer. Preferred candidate subject to measured access, data volume and existing workflow budget. Reuse current writer and existing storage/artifact pattern; no new route, cron, paid API, Redis, Supabase or request-time scientific compute in initial scope.
+C: request-time granule retrieval and Python processing; reject absent demonstrated need and budget.
+HTML/CSS/JS remain presentation; no Rust/WASM or Java unless a measured constraint justifies it. No redesign for its own sake. Final technology choice after real granule and browser evidence.
+
+## First implementation sequence
+
+1. Read full Python Intelligence OS quality gates, relevant skills, current tests, model and daily-writer workflow. Read Experience OS and Foundry before selecting visitor changes. Capture baseline phone and desktop scenario and original regional predictions. Inventory current source status and preserve history.
+2. Qualify numerical VJ213A4N and VJ113A1 granules covering all eight Michigan regions. Inspect acquisition/composite dates, actual pixel dates where provided, projection, scale/fill, QA definitions, geolocation, collection version, publish latency, bytes, credentials and cost. Retrieve immutable sample checksums and source metadata. Do not use catalog update as observation date. No claim of live coverage until actual pixels extracted.
+3. Version an observation contract: region ID, source/platform/product/version, observation window start/end, acquisition-day evidence if available, publication/retrieval timestamps, geometry/mask version, NDVI units, valid/total forest pixels, quality rules, status, provenance and immutable artifact checksum. Keep source-native observations separate from harmonized outputs. Explicit unavailable/partial/stale; do not silently replace good history. Define thresholds from sample evidence, not guessed equivalence.
+4. Replace centroid boxes with validated representative deciduous/mixed forest samples; reject water, snow, clouds, bad QA, agriculture where inappropriate, inadequate coverage and misalignment. Record pixel coverage by region and mask version. Do not count overlapping daily rolling composites as independent observations.
+5. Backtest 2024–2026 using available standard MODIS/VIIRS archives; compare identical-date and matched footprint observations, account for orbit, resolution and composite period, use independent dated PhenoCam/Nature's Notebook or official field reports as applicable. Keep training and held-out years separate; avoid future data and post-season normalization. Compare climatology-only, weather/camera baseline, and candidate model on peak timing/decision outcomes where defensible ground truth exists. NRT 2026 only where actual archived data exist; otherwise label standard product replay, not NRT replay. Reject candidate if insufficient coverage or no evidence of better decision quality.
+6. Run shadow mode, not live numerical cutover, until independent review and scientific evidence. Preserve season rollover and no-restart guards, API compatibility and existing links. Map replacement may be a bounded part of this same tool change after real tiles and dates verify; use meaningful basemap fallback and show selected platform/date.
+7. Visitor scenario: choose between Western UP, Tip of the Mitt and Northwest Lower on a specified weekend; compare current source evidence and missing/stale cases on mobile/desktop. Keep historical guidance distinct from current readings, retain existing action buttons, canonical, Person, attribution and Auto ads behavior.
+8. Full gate, browser evidence, exact-head independent review, owner merge, production data/browser check, separate Sentinel owner-repo PR and verification. No auto-merge.
+
+## Draft freshness and release contract
+
+Numerical feed: existing /api/fall-color, final source-field paths to be verified against API and writer; observation-window end and available actual pixel acquisition dates, not updated. Daily NRT cadence; provisional max 72h since window end for operational eligibility, subject to measured publication lag and separate max age for individual accepted pixels. 16-day historical/secondary data has its own age contract and cannot masquerade as NRT. Missing QA or coverage: PARTIAL/UNAVAILABLE, no false current signal. No old archived data presented as live. Map dates and layer IDs explicit; stale or missing scenes fall back to basemap. Sentinel must probe source timestamps, coverage, status and recovery, not just page HTML or API checkedAt. Separate Sentinel registration/update after inspecting current feed and repo gates.
+
+Acceptance: real numerical source and representative coverage; calibrated retrospective evidence; adversarial tests for stale/future/duplicate/fill/cloud/snow/missing QA, wrong units/geometry, conflicting sensors, outages and recovery; no post-peak restart; full verify:all and exact-head CI; independent scientific review; browser checks; creator/canonical/ads unchanged; no incremental paid infrastructure; rollback to honest climatology/weather/cameras without dead live-source claims. Commercial outcomes NOT MEASURED; compare equivalent seasonal periods privately, with search demand and site traffic context. No private analytics in public commits.
+
+## Release order
+
+Michigan fall-color source qualification and shadow model first. Parallel urgency assessment for active winter tools; if actual broken source is verified, use incident/freshness routing and distinct PRs. National historical MODIS remains valid; national live augmentation separately owned. Expand to other satellite consumers only after the inventory and ownership check. No sitewide replacement string operation.
+
+## Current handoff
+
+Intake and official product identification complete; branch created. Full-history execution environment, actual numeric downloads, source sample extraction, model calibration, CI, independent review, browser acceptance, Sentinel registration and production verification outstanding. This record does not activate a live source, make a forecast claim, or certify the release. No production change, new key, route, scheduled workflow or paid infrastructure.
