@@ -116,3 +116,19 @@ section.faq{max-width:80ch}
  .actions .primary{white-space:normal}
  .atlas-heading h2{font-size:1.22rem}
 }
+
+/* Small phone: no generic introduction or duplicate section label ahead of the map. */
+@media(max-width:440px){
+ .waterfront-heading .lede{display:none}
+ .waterfront-heading h1{font-size:1.7rem;margin-bottom:0}
+ .waterfront-heading{padding-bottom:10px}
+ .answer{margin-bottom:10px;padding:8px 0 6px}
+ .today li,.today li:first-child,.today li:last-child{grid-template-columns:4.7rem minmax(0,1fr);padding:3px 0;gap:2px 7px}
+ .today-disclosure summary{padding:3px 0;min-height:44px}
+ .actions{display:flex;flex-wrap:nowrap;gap:12px;margin-top:2px}
+ .actions a{font-size:.82rem}
+ .atlas-heading .eyebrow{display:none}
+ .atlas-heading{margin-bottom:7px}
+ .atlas-heading h2{font-size:1.15rem;line-height:1.2}
+ .atlas-heading>a{max-width:none;white-space:nowrap;font-size:.73rem}
+}
