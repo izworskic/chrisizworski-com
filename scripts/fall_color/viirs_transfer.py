@@ -9,7 +9,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
-DATA_HOSTS = {"nrt3.modaps.eosdis.nasa.gov", "nrt4.modaps.eosdis.nasa.gov"}
+DATA_HOSTS = {"nrt3.modaps.eosdis.nasa.gov", "nrt4.modaps.eosdis.nasa.gov", "ladsweb.modaps.eosdis.nasa.gov"}
 AUTH_HOST = "urs.earthdata.nasa.gov"
 REDIRECTS = {301, 302, 303, 307, 308}
 HDF5 = b"\x89HDF\r\n\x1a\n"
@@ -28,7 +28,7 @@ def host_for(url):
 
 def transfer(url, output, token, probe=False):
     if host_for(url) not in DATA_HOSTS:
-        raise ValueError("initial destination must be LANCE")
+        raise ValueError("initial destination must be approved NASA archive")
     opener = urllib.request.build_opener(NoRedirect(), urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar()))
     trace = []
     limit = 65536 if probe else MAX_BYTES
