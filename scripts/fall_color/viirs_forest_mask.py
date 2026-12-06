@@ -113,3 +113,39 @@ class ForestSource:
                         "landCoverYear":2021,"collectionStatus":"CURRENT_SERVICE_NOT_IMMUTABLE"})
         self.cache[key]=(result,receipt)
         return result,receipt
+
+# Public Source Cooperative data proxy (the underlying S3 bucket name is not
+# an HTTPS endpoint). Explicitly select this fixed C1V1 copy for this run.
+COG_SOURCE="https://data.source.coop/kylebarron/usgs-landcover/annual-nlcd/c1/v1/cu/mosaic/Annual_NLCD_LndCov_2021_CU_C1V1.tif"
+class PublicCogSource:
+    def __enter__(self):
+        request=urllib.request.Request(COG_SOURCE,headers={"Range":"bytes=0-15","Accept-Encoding":"identity"})
+        with urllib.request.urlopen(request,timeout=20) as response:
+            if response.status!=206 or not response.headers.get("Content-Range","").startswith("bytes 0-15/"):
+                raise ValueError("public COG range access not established")
+            if response.read(16)[:4] not in (b"II*\\x00",b"MM\\x00*"):
+                raise ValueError("public COG not a GeoTIFF")
+            self.etag=response.headers.get("ETag")
+        self.env=rasterio.Env(GDAL_DISABLE_READDIR_ON_OPEN="EMPTY_DIR",
+            CPL_VSIL_CURL_ALLOWED_EXTENSIONS=".tif",GDAL_HTTP_TIMEOUT="20",GDAL_HTTP_MAX_RETRY="0",
+            CPL_VSIL_CURL_USE_HEAD="YES")
+        self.env.__enter__()
+        try:
+            self.src=rasterio.open(COG_SOURCE)
+        except Exception:
+            self.env.__exit__(None,None,None)
+            raise
+        self.cache={}
+        return self
+    def __exit__(self,*args):
+        self.src.close()
+        self.env.__exit__(*args)
+    def __call__(self,x,y,spacing):
+        key=(float(x[0]),float(y[0]),len(x),len(y),spacing)
+        if key not in self.cache:
+            result,receipt=fractions(self.src,x,y,spacing)
+            receipt.update({"source":COG_SOURCE,"maskVersion":"nlcd-2021-c1v1-anchor-21x21-v1",
+                            "sourceEtag":self.etag,"landCoverYear":2021,
+                            "collectionStatus":"PUBLIC_MIRROR_C1V1_RETROSPECTIVE"})
+            self.cache[key]=(result,receipt)
+        return self.cache[key]
