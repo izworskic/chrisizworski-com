@@ -22,6 +22,7 @@ jobs:
         with:
           ref: ${{ github.event.pull_request.head.sha }}
           persist-credentials: false
+          fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
@@ -31,7 +32,18 @@ jobs:
           echo "CHROME_PATH=$(command -v google-chrome || command -v chromium)" >> "$GITHUB_ENV"
       - run: node scripts/verify-experience-os-v1.2.mjs docs/experience-briefs/sturgeon-bay-ship-watch.release.json --check-site
       - run: node --test tests/sturgeon-bay-ship-watch.test.js
+      - run: |
+          node experience-foundry/examples/sturgeon-bay-clean-sheet.mjs
+          node scripts/experience-foundry.mjs assess --run experience-foundry/drafts/sturgeon-bay-clean-sheet/run.json
+          node scripts/experience-foundry.mjs prove --run experience-foundry/drafts/sturgeon-bay-clean-sheet/run.json --out build/experience-foundry/sturgeon-bay-clean-sheet-proof
+          node scripts/experience-foundry.mjs assess --run experience-foundry/drafts/sturgeon-bay-clean-sheet/run.json --proof build/experience-foundry/sturgeon-bay-clean-sheet-proof/proof.json
       - run: node tests/sturgeon-bay-ship-watch-browser.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: sturgeon-bay-foundry-proof
+          path: build/experience-foundry/sturgeon-bay-clean-sheet-proof
+          retention-days: 7
       - uses: actions/upload-artifact@v4
         if: always()
         with:
