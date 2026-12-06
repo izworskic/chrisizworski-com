@@ -28,7 +28,9 @@ jobs:
           npm install --prefix /tmp/rogers-browser --no-save --ignore-scripts playwright@1.58.2
           echo "NODE_PATH=/tmp/rogers-browser/node_modules" >> "$GITHUB_ENV"
           echo "CHROME_PATH=$(command -v google-chrome || command -v chromium)" >> "$GITHUB_ENV"
-      - run: node --test tests/rogers-city-freighter-watch.test.js
+      - run: node scripts/verify-experience-os-v1.2.mjs docs/experience-briefs/rogers-city-freighter-watch.release.json --check-site
+      - run: python3 scripts/build-seasonal-discovery.py --check
+      - run: node --test tests/rogers-city-freighter-watch.test.js tests/ship-watch-search-ads.test.js
       - run: node tests/rogers-city-freighter-watch-browser.cjs
       - uses: actions/upload-artifact@v4
         if: always()

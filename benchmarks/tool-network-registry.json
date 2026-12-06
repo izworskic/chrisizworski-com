@@ -5538,7 +5538,7 @@
       "name": "Rogers City Freighter & Calcite Watch",
       "canonical": "https://chrisizworski.com/rogers-city-freighter-watch/",
       "aliases": [],
-      "kind": "source-backed-live-pilot",
+      "kind": "focused-live-acquisition",
       "cluster": "great-lakes-shipping",
       "primaryIntent": "Are recent commercial ship reports near Calcite worth a trip to Harbor View Park, or should I visit Quarry View?",
       "seasons": [
@@ -5564,8 +5564,8 @@
       ],
       "networkRole": "supporting-destination",
       "searchTreatment": {
-        "status": "noindex-pilot",
-        "note": "Owner-directed source and coverage pilot; promote with standard Auto ads, sitemap, Tools card and full acceptance only after verification."
+        "status": "active",
+        "note": "Commercial release candidate. Do not merge before independent acceptance. Distinct Calcite destination and public viewpoint decision; local reception and berth occupancy unverified."
       },
       "searchEvidence": {
         "status": "not-measured",
