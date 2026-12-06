@@ -10,8 +10,21 @@ for(const width of [360,390,768,1280,1440]){
  const p=await c.newPage(),errors=[];p.on('pageerror',e=>errors.push(e.message));await p.goto(base+route);await p.waitForFunction(()=>document.querySelector('#map-status').textContent.includes('Basemap unavailable'));
  await p.waitForFunction(()=>document.querySelector('#fleet-status').textContent.includes('Actual fleet presence unknown'));
  await p.locator('#history-season').locator('option[value="2025-26"]').waitFor({state:'attached'});
- await p.waitForFunction(()=>/^No Sturgeon Bay arrivals reported yet this winter\.|^The winter fleet is not in season\./.test(document.querySelector('#fleet-answer').textContent));assert.match(await p.locator('#fleet-answer').innerText(),/Recorded arrivals in past winters came Jan 5 to Jan 21\./);
- assert.match(await p.locator('#bridge-answer').innerText(),/Rule only; actual openings are not shown\./);assert.equal(await p.locator('#fleet-timeline').isVisible(),true);assert.equal(await p.locator('#tl-list li').count(),4);assert.equal(await p.locator('#tl-track b').count(),4);assert.match(await p.locator('#tl-list li').first().innerText(),/James R\. Barker arrived Jan 5, 2026/);
+ await p.waitForFunction(()=>/^No Sturgeon Bay arrivals reported yet this winter\.|^The winter fleet is not in season\./.test(document.querySelector('#fleet-answer').textContent));assert.match(await p.locator('#fleet-answer').textContent(),/Recorded arrivals in past winters came Jan 5 to Jan 21\./);
+ assert.match(await p.locator('#bridge-answer').textContent(),/Rule only; actual openings are not shown\./);assert.equal(await p.locator('#fleet-timeline').isVisible(),true);assert.equal(await p.locator('#tl-list li').count(),4);assert.equal(await p.locator('#tl-track b').count(),4);assert.match(await p.locator('#tl-list li').first().innerText(),/James R\. Barker arrived Jan 5, 2026/);
+ // Waterfront hierarchy: map within the first screen, with accessible shortcuts and public viewing destinations.
+ await p.evaluate(()=>scrollTo(0,0));
+ const mapTop=await p.locator('#harbor-map').evaluate(el=>Math.round(el.getBoundingClientRect().top));
+ console.log('MAP_START width='+width+' top='+mapTop);
+ await p.screenshot({path:path.join(out,'first-screen-'+width+'.png')});
+ assert.ok(mapTop<(width<=390?600:900),'map begins early in initial viewport at width '+width+'; actual top='+mapTop);
+ assert.match(await p.locator('#fleet-short').innerText(),/No arrivals reported yet|Outside the winter season/);
+ assert.match(await p.locator('#bridge-short').innerText(),/rule only/);
+ for(const id of ['fleet','bridge']){const summary=p.locator('#'+id+'-short');await summary.focus();await summary.press('Enter');assert.equal(await p.locator('#'+id+'-answer').isVisible(),true);assert.ok((await p.locator('#'+id+'-answer').innerText()).length>20,'disclosure exposes actual evidence');await summary.press('Enter');assert.equal(await p.locator('#'+id+'-answer').isVisible(),false);}
+ await p.evaluate(()=>scrollTo(0,0));
+ assert.equal(await p.locator('.viewing-links a').count(),3);
+ for(const anchor of ['promenade','museum-view','canal-park']){assert.equal(await p.locator('.viewing-links a[href="#'+anchor+'"]').count(),1);assert.equal(await p.locator('#'+anchor).count(),1);}
+ assert.equal(await p.locator('.atlas-grid > .ais-panel').count(),1);
  assert.equal(await p.locator('#harbor-map path.leaflet-interactive').count(),6);assert.equal(await p.locator('#harbor-map .leaflet-overlay-pane path:not(.leaflet-interactive)').count(),3);
  for(const id of ['maple','michigan','maple','museum']){await p.locator('[data-place="'+id+'"]').click();assert.equal(await p.locator('[data-place="'+id+'"]').getAttribute('aria-pressed'),'true');assert.ok(await p.locator('#place-detail h3').innerText());}
  assert.equal(await p.locator('#place-detail a[href*="google.com/maps/search"]').count(),1);
