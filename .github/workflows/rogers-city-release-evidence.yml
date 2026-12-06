@@ -32,6 +32,16 @@ jobs:
       - run: python3 scripts/build-seasonal-discovery.py --check
       - run: node --test tests/rogers-city-freighter-watch.test.js tests/ship-watch-search-ads.test.js
       - run: node tests/rogers-city-freighter-watch-browser.cjs
+      - uses: actions/checkout@v4
+        with:
+          ref: 4210316c58c35e906dac88daa304e9c6c6e82afd
+          path: .calcite-baseline
+          persist-credentials: false
+          sparse-checkout: |
+            public/rogers-city-freighter-watch
+            public/assets
+            public/vendor/leaflet
+      - run: node tests/rogers-city-freighter-watch-performance.cjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
