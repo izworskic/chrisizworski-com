@@ -26,8 +26,8 @@ const fixture=mode=>{const now=new Date().toISOString();const vessels=mode==='em
    const first=await p.locator('.now-ships li').first().innerText();
    assert.match(first,/FIXTURE INBOUND/);assert.match(first,/Moving west toward downtown at 6\.4 knots, in the ship canal, east of the Bayview Bridge/);assert.match(first,/Next bridge on its heading: Bayview Bridge/);
    assert.match(await p.locator('.now-ships li').nth(1).innerText(),/Stopped just past the Michigan Street Bridge/);
-   assert.equal(await p.locator('#canal-ships .ship-dot').count(),2);
-   assert.equal(await p.locator('#harbor-map .map-ship').count(),2);
+   assert.equal(await p.locator('#canal-ships .ship-dot .ship-glyph svg').count(),2);assert.equal(await p.locator('#canal-ships .ship-dot.to-east').count(),0);
+   assert.equal(await p.locator('#harbor-map .map-vessel .ship-glyph svg').count(),2);
    assert.match(await p.locator('#ans-bridges').innerText(),/not live bridge status\.$/);
    assert.equal(await p.locator('table.data td.today').count(),3);
    await p.waitForFunction(()=>!document.querySelector('#fleet-timeline').hidden);assert.equal(await p.locator('#tl-list li').count(),4);
