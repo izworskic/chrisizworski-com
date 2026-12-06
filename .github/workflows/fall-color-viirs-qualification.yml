@@ -28,7 +28,7 @@ jobs:
         run: |
           node --test tests/fall-color-viirs-qualification.test.js
           python -m unittest discover -s scripts/fall_color -p 'test_viirs_extract.py' -v
-      - name: Retrieve bounded recent sample using NASA JSON listings
+      - name: Retrieve bounded recent sample using NASA content API
         env:
           EARTHDATA_TOKEN: ${{ secrets.NASA_EARTH_DATA }}
         run: |
