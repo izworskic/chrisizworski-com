@@ -706,7 +706,8 @@
     .then(function (v) {
       state.outlook = v;
       try { state.outlookGrid = v && v.available && O ? O.decodePayload(v.outlook) : null; } catch (_) { state.outlookGrid = null; }
-      renderOutlook(); if (state.data) renderTown();
+      // Add the outlook line to an open town answer without moving the map.
+      renderOutlook(); if (state.data && outlookReady()) renderTown(true);
     })
     .catch(function () { state.outlook = null; renderOutlook(); });
 })();
