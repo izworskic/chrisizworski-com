@@ -42,3 +42,31 @@ test('harbor camera viewer: City streams only, no iframe until requested, no-JS 
  assert.match(cams,/youtube-nocookie\.com\/embed\//);assert.match(cams,/IntersectionObserver/);assert.doesNotMatch(cams,/setInterval|fetch\(/);
  assert.ok(html.indexOf('id="harbor-cameras"')>html.indexOf('id="atlas-title"')&&html.indexOf('id="harbor-cameras"')<html.indexOf('id="rules-title"'),'cameras follow the map');
 });
+test('first-screen bridge line follows the federal rule by date and never claims a live opening',()=>{
+ assert.match(E.bridgeSummary('2027-01-10'),/^All three bridges open only with 12 hours' notice until March 14\./);
+ assert.match(E.bridgeSummary('2026-12-06'),/^Bayview Bridge needs 12 hours' notice\. Downtown bridges open for recreational boats on request at :15 and :45 \(Maple-Oregon\) and :00 and :30 \(Michigan Street\)/);
+ assert.match(E.bridgeSummary('2026-06-15'),/^Bayview Bridge opens on signal\./);
+ for(const d of ['2026-03-14','2026-03-15','2026-11-30','2026-12-01','2026-12-31'])assert.match(E.bridgeSummary(d),/Rule only; actual openings are not shown\.$/);
+ assert.equal(E.bridgeSummary('2026-02-30'),null);
+ assert.match(E.bridgeSummary('2026-03-14'),/^All three/);assert.match(E.bridgeSummary('2026-03-15'),/^Bayview Bridge opens on signal/);assert.match(E.bridgeSummary('2026-11-30'),/^Bayview Bridge opens on signal/);
+});
+test('winter fleet arrivals come from dated arrival events, not record as-of dates',()=>{
+ const past=E.arrivals(E.history(require('../public/assets/freighter-layup-history.json')));
+ assert.deepEqual(past.map(a=>[a.name,a.date,a.confirmed]),[['James R. Barker','2026-01-05',true],['Edgar B. Speer','2026-01-18',true],['Manitoulin','2026-01-18',false],['Paul R. Tregurtha','2025-01-21',false]]);
+ assert.ok(past.every(a=>/^https:\/\//.test(a.url)));
+ assert.equal(E.seasonDay('2026-12-01'),0);assert.equal(E.seasonDay('2027-01-15'),45);assert.equal(E.seasonDay('2027-03-01'),90);
+ assert.equal(E.fleetSummary('2026-12-06',[],past),'No Sturgeon Bay arrivals reported yet this winter. Recorded arrivals in past winters came Jan 5 to Jan 21. No public arrival schedule was identified.');
+ assert.match(E.fleetSummary('2026-07-01',[],past),/^The winter fleet is not in season\./);
+ assert.match(E.fleetSummary('2026-12-06',null,past),/^Current winter reports are unavailable or out of season\./);
+ const ev=[{vessel:{name:'X'},kind:'arrival',date:'2027-01-02'},{vessel:{name:'Y'},kind:'arrival',date:'2026-12-28'}];
+ assert.equal(E.fleetSummary('2027-01-03',ev,past),'2 dated Sturgeon Bay reports this winter; latest: X, arrival Jan 2.');
+ const faq=html.match(/<h3>Which freighters spend the winter in Sturgeon Bay\?<\/h3><p>([^<]+)/)[1];
+ for(const a of past.slice(0,2))assert.ok(faq.includes(a.name+' arriving on '+new Date(a.date+'T12:00:00Z').toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric',timeZone:'UTC'})),a.name);
+ assert.doesNotMatch(html,/January 8, 2026|January 21, 2026/);
+});
+test('first screen carries ships, winter fleet and bridges lines with truthful no-JS defaults',()=>{
+ const answer=html.match(/<section class="answer"[\s\S]*?<\/section>/)[0];
+ for(const id of ['ais-answer','fleet-answer','bridge-answer'])assert.match(answer,new RegExp('id="'+id+'"'));
+ assert.match(answer,/actual bridge openings are not verified/i);assert.match(answer,/No public shipyard arrival schedule was identified/);assert.match(answer,/href="#fleet-title"/);
+ assert.match(html,/<figure id="fleet-timeline" class="fleet-timeline" hidden>/);
+});
