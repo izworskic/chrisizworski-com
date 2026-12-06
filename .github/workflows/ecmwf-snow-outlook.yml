@@ -1,0 +1,65 @@
+name: ECMWF Michigan snow outlook
+
+# Twice a day, November through April, read snowfall from the newest ECMWF
+# 15-day ensemble run on the public mirrors and publish a ~4 KB file as a
+# release asset for Michigan Snow Totals (?view=outlook). Publishing to a
+# release, not a commit, means no Vercel build and no push to main.
+on:
+  schedule:
+    # The 15-day step of the 00z run lands on AWS around 07:45 UTC; the 12z run about 12 hours later.
+    - cron: "50 8,20 * 11,12,1,2,3,4 *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: ecmwf-snow-outlook
+  cancel-in-progress: false
+
+env:
+  RELEASE_TAG: ecmwf-snow-outlook
+  ASSET: michigan-snow-outlook.json.gz
+
+jobs:
+  publish:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      # The ECMWF reader lives in the White Christmas repository; use it at a pinned commit instead of copying it.
+      - uses: actions/checkout@v4
+        with:
+          repository: izworskic/national-white-christmas
+          ref: 25c3e408cc2ad9f999667a640636c27053e38b1a
+          path: .ecmwf-reader
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install the GRIB decoder
+        run: python -m pip install --disable-pip-version-check eccodes==2.50.0 "numpy>=2,<3"
+      - name: Build the Michigan snow outlook
+        id: build
+        run: |
+          python scripts/build-ecmwf-snow-outlook.py "out/${ASSET}" --reader .ecmwf-reader/scripts | tee build.json
+          if [ -s "out/${ASSET}" ]; then echo "publish=true" >> "$GITHUB_OUTPUT"; else echo "publish=false" >> "$GITHUB_OUTPUT"; fi
+      - name: Check the file the site will read
+        if: steps.build.outputs.publish == 'true'
+        run: node scripts/check-snow-outlook-file.cjs "out/${ASSET}"
+      - name: Publish to the forecast-data release
+        if: steps.build.outputs.publish == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if ! gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
+            gh release create "$RELEASE_TAG" --prerelease --latest=false \
+              --title "ECMWF Michigan snow outlook (auto-updated data)" \
+              --notes "Data file for the Michigan Snow Totals two-week outlook, replaced twice a day from November to April by .github/workflows/ecmwf-snow-outlook.yml. Contains modified ECMWF open data (IFS ensemble forecast), CC BY 4.0."
+          fi
+          gh release upload "$RELEASE_TAG" "out/${ASSET}" --clobber
+      - name: Summary
+        if: always()
+        run: |
+          echo '### ECMWF Michigan snow outlook' >> "$GITHUB_STEP_SUMMARY"
+          cat build.json >> "$GITHUB_STEP_SUMMARY" 2>/dev/null || echo 'no build output' >> "$GITHUB_STEP_SUMMARY"

@@ -180,8 +180,8 @@ h2{font-size:var(--v-type-28);letter-spacing:-.025em}
 .storm-pulse-list span{font-size:var(--v-type-14);line-height:1.45}
 .storm-pulse-list button:hover,.storm-pulse-list button:focus-visible{background:var(--v-accent-1);box-shadow:inset 0 0 0 2px var(--v-accent-4)}
 .report-table-disclosure{border:0;background:var(--v-surface);border-radius:var(--v-radius-card);box-shadow:var(--v-shadow-card);padding:var(--v-space-16)}
-.report-table-disclosure>summary,.season-data>summary{font-size:var(--v-type-18);font-weight:800;cursor:pointer;color:var(--v-accent-5);padding:var(--v-space-12)}
-.report-table-disclosure[open]>summary,.season-data[open]>summary{margin-bottom:var(--v-space-12)}
+.report-table-disclosure>summary,.season-data>summary,.outlook-data>summary{font-size:var(--v-type-18);font-weight:800;cursor:pointer;color:var(--v-accent-5);padding:var(--v-space-12)}
+.report-table-disclosure[open]>summary,.season-data[open]>summary,.outlook-data[open]>summary{margin-bottom:var(--v-space-12)}
 .report-table-disclosure .table-wrap{margin:0;max-width:100%;overflow-x:auto}
 #showAll{margin-top:var(--v-space-12)}
 table{font-size:var(--v-type-14)}
@@ -204,7 +204,7 @@ td.in{font-size:var(--v-type-18)}
 .season{margin:var(--v-space-48) 0 0;padding:var(--v-space-24);border-radius:var(--v-radius-card);background:var(--v-surface);box-shadow:var(--v-shadow-card)}
 .season h2{margin:0 0 var(--v-space-12);font-size:var(--v-type-28)}
 .season .summary{font-size:var(--v-type-16);max-width:76ch}
-.season-data{margin:var(--v-space-24) 0;border-radius:var(--v-radius-sm);background:var(--v-paper);padding:var(--v-space-8)}
+.season-data,.outlook-data{margin:var(--v-space-24) 0;border-radius:var(--v-radius-sm);background:var(--v-paper);padding:var(--v-space-8)}
 .season-bars{margin:var(--v-space-24) 0;display:grid;gap:var(--v-space-16)}
 .season-bars h3{font-size:var(--v-type-22);line-height:1.25;margin:0}
 .season-bars p{font-size:var(--v-type-14);color:var(--v-muted);margin:0}

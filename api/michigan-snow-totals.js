@@ -17,6 +17,7 @@
 
 const core = require('../public/assets/snow-totals-core.js');
 const climo = require('../data/michigan-snow-climatology.json');
+const outlook = require('../lib/snow-outlook-ecmwf.js');
 
 const IEM_LSR = 'https://mesonet.agron.iastate.edu/geojson/lsr.php';
 const NWS_ALERTS = 'https://api.weather.gov/alerts/active?area=MI';
@@ -215,6 +216,20 @@ module.exports = async function handler(req, res) {
   }
   const nowMs = Date.now();
   const view = (req.query && req.query.view) || new URL(req.url || '/', 'https://chrisizworski.com').searchParams.get('view');
+
+  // ?view=outlook is the ECMWF two-week snow outlook: a labeled model forecast,
+  // kept out of the report and season answers above.
+  if (view === 'outlook') {
+    let body;
+    try {
+      const loaded = await outlook.load({ nowMs });
+      body = outlook.view(loaded, climo.stations, nowMs);
+    } catch {
+      body = { ok: true, generatedAt: new Date(nowMs).toISOString(), kind: 'forecast', available: false, reason: 'source_error' };
+    }
+    res.setHeader('Cache-Control', body.available ? 's-maxage=1800, stale-while-revalidate=3600' : 's-maxage=600, stale-while-revalidate=1800');
+    return res.status(200).json(body);
+  }
 
   if (view === 'season') {
     const body = await seasonView(nowMs);
