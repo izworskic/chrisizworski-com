@@ -28,24 +28,12 @@ jobs:
         run: |
           node --test tests/fall-color-viirs-qualification.test.js
           python -m unittest discover -s scripts/fall_color -p 'test_viirs_extract.py' -v
-      - name: Verify single protected granule after owner browser authorization
+      - name: Retrieve four qualified Michigan anchor tiles
         env:
           EARTHDATA_TOKEN: ${{ secrets.NASA_EARTH_DATA }}
         run: |
-          set -eu
-          dir="$RUNNER_TEMP/viirs-evidence"
-          mkdir -p "$dir"
-          file="VJ213A4N.A2026337.h11v04.002.h5"
-          test -n "$EARTHDATA_TOKEN"
-          for host in nrt3.modaps.eosdis.nasa.gov nrt4.modaps.eosdis.nasa.gov; do
-            python scripts/fall_color/viirs_transfer.py "https://$host/archive/allData/5200/VJ213A4N/2026/337/$file" "$dir/$file" > "$dir/$host.json"
-            cat "$dir/$host.json"
-            if python -c 'import json,sys; sys.exit(json.load(open(sys.argv[1]))["status"]!="BYTES_RETRIEVED")' "$dir/$host.json"; then
-              exit 0
-            fi
-          done
-          echo "::error::Protected granule transfer failed on both approved LANCE hosts."
-          exit 1
+          mkdir -p "$RUNNER_TEMP/viirs-evidence"
+          node scripts/qualify-fall-color-viirs.cjs 2026-12-03 "$RUNNER_TEMP/viirs-evidence" --download
       - name: Inspect any downloaded scientific files
         if: always()
         run: |
@@ -54,6 +42,8 @@ jobs:
           shopt -s nullglob
           for file in "$dir"/*.h5; do
             python scripts/fall_color/viirs_extract.py "$file" > "$file.inventory.json" || exit 1
+            python scripts/fall_color/viirs_extract.py "$file" --anchors > "$file.anchors.json" || exit 1
+            cat "$file.anchors.json"
           done
       - name: Retain compact source receipts only
         if: always()
