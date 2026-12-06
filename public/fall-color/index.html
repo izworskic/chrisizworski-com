@@ -610,6 +610,7 @@
       <p>Select a region to see its color stage. Check the reading date before you travel.</p>
     </div>
     <div id="map"></div>
+    <p id="fallSatelliteStatus" class="small muted" role="status" hidden></p>
 
     <div class="card pad fall-season-scrubber" style="margin-bottom:16px">
       <div class="row" style="align-items:baseline">
@@ -1075,16 +1076,38 @@ function buildMap(){
   // Full street map with maximum road and place detail, for when you want it.
   const streets=L.tileLayer("https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png?key=cb1_2y8f_1_1ee5e3a872c91d0ebf5d7b88",{maxZoom:15,subdomains:"abcd"}).addTo(map);
   const gibsDate=new Date(Date.now()-2*86400000).toISOString().slice(0,10);
-  const sat=L.tileLayer(
-    "https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/VIIRS_SNPP_CorrectedReflectance_TrueColor/default/"+gibsDate+"/GoogleMapsCompatible_Level9/{z}/{y}/{x}.jpg",
-    {maxNativeZoom:9,maxZoom:15});
+  // True-color imagery is a separate reference layer, never a leaf-color measurement.
+  const satelliteStatus=document.getElementById("fallSatelliteStatus");
+  const satelliteLayers={};
+  function makeSatellite(platform,alternate){
+    const layer=L.tileLayer(
+      "https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/VIIRS_"+platform.replace("-","")+"_CorrectedReflectance_TrueColor/default/"+gibsDate+"/GoogleMapsCompatible_Level9/{z}/{y}/{x}.jpg",
+      {maxNativeZoom:9,maxZoom:15});
+    const label="Satellite ("+platform+")";
+    const detail="NASA GIBS "+platform+" true-color imagery, requested date "+gibsDate+" UTC. Clouds or gaps may obscure the surface. Not a direct measurement of fall color.";
+    satelliteLayers[label]={layer,detail};
+    layer.on("tileerror",function(){
+      if(map.hasLayer(layer)){
+        satelliteStatus.hidden=false;
+        satelliteStatus.textContent=detail+" Some tiles could not be loaded. Try Satellite ("+alternate+") or Streets.";
+      }
+    });
+    return layer;
+  }
+  const sat21=makeSatellite("NOAA-21","NOAA-20");
+  const sat20=makeSatellite("NOAA-20","NOAA-21");
+  map.on("baselayerchange",function(event){
+    const source=satelliteLayers[event.name];
+    satelliteStatus.hidden=!source;
+    satelliteStatus.textContent=source?source.detail:"";
+  });
   // Washed underneath the markers: three concentric rings per region, no stroke, so
   // neighbouring regions bleed into each other and the state reads as one gradient
   // rather than eight discs. Added to the map first so it sits below everything.
   washLayer=L.layerGroup().addTo(map);
   regionLayer=L.layerGroup().addTo(map);
   canoeLayer=L.layerGroup().addTo(map);
-  L.control.layers({"Map":dark,"Streets":streets,"Satellite":sat},{"Color wash":washLayer,"Color by region":regionLayer,"Rivers":canoeLayer},{collapsed:true}).addTo(map);
+  L.control.layers({"Map":dark,"Streets":streets,"Satellite (NOAA-21)":sat21,"Satellite (NOAA-20)":sat20},{"Color wash":washLayer,"Color by region":regionLayer,"Rivers":canoeLayer},{collapsed:true}).addTo(map);
   drawMarkers();
 }
 // How strongly a region tints the map. Green is a whisper, peak is the loudest the
