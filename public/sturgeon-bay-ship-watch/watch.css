@@ -39,4 +39,7 @@ section.cams,section.fleet,section.rules,section.shore,section.faq{margin-top:52
  .canal-explorer{grid-template-columns:1fr;gap:8px;padding-top:16px}.explorer-copy p{margin-bottom:3px}
  section.cams,section.fleet,section.rules,section.shore,section.faq{margin-top:35px;padding-top:20px}.section-head{align-items:start;flex-wrap:wrap;gap:8px}.rule-grid{grid-template-columns:1fr;gap:5px}.rule-grid article{padding:8px 0}.shore{grid-template-columns:1fr;gap:24px}.viewing-links{gap:8px}.viewing-links strong{font-size:.83rem}.viewing-links span{font-size:.72rem}.fleet-timeline{padding:12px 10px}
 }
+@media(max-width:390px){
+ main{padding-top:12px}.waterfront-heading{padding-bottom:5px}.waterfront-heading .eyebrow{margin-bottom:4px}.watch-nav{margin-bottom:9px}.live-line{padding-top:3px;padding-bottom:6px}
+}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
