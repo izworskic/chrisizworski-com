@@ -37,7 +37,7 @@ test('spring awakening guide and browse index offer accessible cross-links', () 
 
 test('no new canonical route, and existing advertising and document freshness remain intact', () => {
   assert.match(page, /<link rel="canonical" href="https:\/\/chrisizworski\.com\/guides\/">/);
-  assert.match(page, /"dateModified": "2026-12-05"/);
+  assert.match(page, /"dateModified": "2026-12-06"/);
   assert.match(page, /pagead2\.googlesyndication\.com\/pagead\/js\/adsbygoogle\.js/);
-  assert.match(sitemap, /<loc>https:\/\/chrisizworski\.com\/guides\/<\/loc>\s*<lastmod>2026-12-05<\/lastmod>/);
+  assert.match(sitemap, /<loc>https:\/\/chrisizworski\.com\/guides\/<\/loc>\s*<lastmod>2026-12-06<\/lastmod>/);
 });
