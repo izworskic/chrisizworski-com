@@ -75,7 +75,7 @@ ANCHORS = {"wup": (46.8,-89.73), "eup": (46.58,-85.22), "tip": (45.5,-84.99),
            "nwl": (44.84,-86.02), "nel": (44.66,-84.71), "cen": (43.62,-84.1),
            "swl": (43,-86.1), "sel": (42.28,-83.74)}
 
-def anchor_diagnostics(path, forest_source=None):
+def anchor_diagnostics(path, forest_source=None, anchors=None, require_full_window=False):
     with h5py.File(path, 'r') as f:
         def attr(key):
             return f.attrs[key].decode()
@@ -104,11 +104,13 @@ def anchor_diagnostics(path, forest_source=None):
         if not math.isclose(float(np.asarray(a.attrs['scale_factor']).item()),.0001,rel_tol=1e-6) or float(np.asarray(a.attrs['add_offset']).item())!=0:
             raise ValueError('unexpected scale')
         rows=[]
-        for region,(lat,lon) in ANCHORS.items():
+        for region,(lat,lon) in (ANCHORS if anchors is None else anchors).items():
             xx=radius*math.radians(lon)*math.cos(math.radians(lat)); yy=radius*math.radians(lat)
             ix=int(np.argmin(abs(x-xx))); iy=int(np.argmin(abs(y-yy)))
             if abs(x[ix]-xx)>abs(x[1]-x[0])/2 or abs(y[iy]-yy)>abs(y[1]-y[0])/2:
                 rows.append({'regionId':region,'status':'OUTSIDE_TILE'}); continue
+            if require_full_window and (iy<10 or ix<10 or iy+10>=len(y) or ix+10>=len(x)):
+                rows.append({'regionId':region,'status':'CLIPPED_TILE_EDGE'}); continue
             s=(slice(max(0,iy-10),min(len(y),iy+11)),slice(max(0,ix-10),min(len(x),ix+11)))
             raw=a[s]; qa=q[s]; rank=r[s]; doy=day[s]
             valid=((raw>=-10000)&(raw<=10000)&(rank>=0)&(rank<=1)&(qa!=65535)
