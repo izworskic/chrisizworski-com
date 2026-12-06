@@ -2616,3 +2616,8 @@ This is an operational journal, not a record of proven ranking lift unless measu
 - Product benchmark: club reports and mapped trail closures answer different questions; operator-reported run/lift status is not a snowfall estimate; corridor weather alerts are not a road-open or safety verdict. Compare these visitor tasks on phone and desktop against the existing pages and first-party competitors. Use private finalized Search Console and GA4 windows held outside this public repo. Acquisition, useful actions, and earned page RPM remain separate; do not claim traffic or revenue uplift at ship time.
 - Target remains sustainable ad revenue without a new paid service or ad placement in this change. Scoped route regression tests passed; hosted gates and production rollout not yet verified.
 - Next: complete exact-head release gates, then confirm one-hop aliases across the three existing canonicals in production.
+
+### 2026-12-06 | G-032 Sturgeon Bay Ship & Bridge Watch graduation
+- The page went live on Dec 5 as a noindex pilot, so it could not rank or load ads. This PR removes noindex and adds the sitemap, Tools card, ItemList, registry and search-index entries the --check-site gate requires; the standard Auto ads loader follows from build-time eligibility, with no ad layout change.
+- Five self-contained questions (winter bridge notice, summer bridge cadence, where to watch, webcams, winter fleet) restate only the federal rule, official camera and park pages, and dated winter fleet records already on the page. Evidence: Search Console demand NOT MEASURED for this new URL.
+- Next: after the owner merges, verify the live page has no robots noindex, one ad loader and the questions rendered; review on merge + 28 days.

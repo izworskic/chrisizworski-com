@@ -5490,7 +5490,7 @@
       "name": "Sturgeon Bay Ship & Bridge Watch",
       "canonical": "https://chrisizworski.com/sturgeon-bay-ship-watch/",
       "aliases": [],
-      "kind": "source-backed-live-pilot",
+      "kind": "focused-live-acquisition",
       "cluster": "great-lakes-shipping",
       "primaryIntent": "Which ships and bridge rules matter for watching the Sturgeon Bay canal and winter fleet, and where can I watch from public land?",
       "seasons": [
@@ -5521,8 +5521,8 @@
       ],
       "networkRole": "supporting-destination",
       "searchTreatment": {
-        "status": "noindex-pilot",
-        "note": "Owner-authorized AIS position pilot; repeated local coverage, geography, visual acceptance and release gates pending. No sitemap or broad discovery."
+        "status": "active",
+        "note": "Graduated from the noindex pilot to public discovery and standard Auto ads on the owner's merge. Owns the Sturgeon Bay bridge-rule, winter-fleet and public viewing decision, not navigation or live bridge position."
       },
       "searchEvidence": {
         "status": "not-measured",
