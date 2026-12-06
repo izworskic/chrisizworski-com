@@ -1,4 +1,5 @@
 const test = require("node:test");
+const govFixtures = require("./helpers/gov-weather-fixtures.cjs");
 const assert = require("node:assert/strict");
 
 const beachesHandler = require("../api/beaches");
@@ -331,11 +332,12 @@ $$`,
     if (value.includes("/ss/explorersites")) {
       return new Response(JSON.stringify({ insertUpdateList: [{ id: "a1", siteId: "s1", siteName: "Caseville County Park Beach", geographyWKT: "POINT(-83.2719 43.9469)", color: "#FF0000" }] }), { status: 200 });
     }
-    if (value.includes("open-meteo.com")) {
-      return new Response(JSON.stringify({
-        current: { time: "2026-07-31T12:00", temperature_2m: 81, apparent_temperature: 82, weather_code: 0, wind_speed_10m: 6, wind_gusts_10m: 9, precipitation: 0 },
-        daily: { time: ["2026-07-31"], temperature_2m_max: [84], temperature_2m_min: [65], apparent_temperature_max: [85], precipitation_probability_max: [5], weather_code: [0], sunshine_duration: [36000], wind_gusts_10m_max: [10], sunrise: ["2026-07-31T06:15"], sunset: ["2026-07-31T21:00"] },
-      }), { status: 200 });
+    if (value.includes("api.weather.gov/points/")) {
+      return new Response(JSON.stringify(govFixtures.pointPayload(43.9469, -83.2719, "DTX", 70, 90)), { status: 200 });
+    }
+    if (value.includes("api.weather.gov/gridpoints/DTX/70,90")) {
+      const start = Date.parse("2026-07-31T10:00:00Z");
+      return new Response(JSON.stringify(govFixtures.gridPayload({ startMs: start, hours: 96, tempC: 27, windKmh: 10, gustKmh: 15, pop: 5, sky: 5 })), { status: 200 });
     }
     if (value.includes("latest_obs.txt")) return new Response(latest, { status: 200 });
     if (value.includes("/zones/forecast")) {

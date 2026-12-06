@@ -72,7 +72,7 @@
     return make('maple','wait','Weak freeze/thaw setup','Current forecast does not show a strong sap-weather pattern.','Watch for another overnight-freeze/daytime-thaw cycle.',source,when,place);
   }
   function rock(data,now=Date.now()){
-    const source='Open-Meteo past 72h wind + NOAA NDBC + NWS shore alerts';
+    const source='NWS station wind past 72h + NOAA NDBC + NWS shore alerts';
     const when=data?.generatedAt||null,scope='Michigan shorelines · statewide';
     if(!data||data.error||!fresh(when,now,120))return make('rock','unavailable','Beach evidence unavailable','Weather or source timestamp cannot be verified.','Refresh the rockhounding conditions tool.',source,when,scope);
     if(data.sources?.wind?.status!=='live'||data.sources?.alerts?.status!=='live')return make('rock','unavailable','Safety or wind data missing','A reliable shore recommendation requires current wind and alert coverage.','Check local NWS beach/marine warnings directly.',source,when,scope);

@@ -511,7 +511,7 @@
     set("method", value === null ? "Area weather unavailable"
       : finite(feel.apparentF) ? "Modeled apparent temperature near the beach"
       : "Modeled air temperature near the beach");
-    set("time", current && feel.validAt ? "Open-Meteo forecast valid " +
+    set("time", current && feel.validAt ? "NWS forecast valid " +
       formatDate(feel.validAt) : "No verified recent weather-model timestamp");
     set("heading", feel.heading || "Beach conditions unavailable");
     set("narrative", (feel.narrative || "Check a recent official weather forecast before your visit.") +

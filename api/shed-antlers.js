@@ -7,6 +7,7 @@ const SOURCES={
  nws:'https://www.weather.gov/documentation/services-web-api',
  noaaSnow:'https://www.nohrsc.noaa.gov/nsa/',
  noaaRaster:'https://mapservices.weather.noaa.gov/raster/rest/services/snow/NOHRSC_Snow_Analysis/MapServer',
+ acis:RETREAT.SOURCE,
  deer:'https://www.michigan.gov/dnr/managing-resources/wildlife/deer/deer-wintering-complexes'
 };
 async function json(url){
@@ -58,12 +59,9 @@ async function noaaSnow(site){
  }
 }
 
-async function modeledSnowHistory(site){
- try{
-  const r=await fetch(RETREAT.sourceUrl(site),{headers:{Accept:'application/json','User-Agent':UA},signal:AbortSignal.timeout(6500)});
-  if(!r.ok)throw Error('History source unavailable');
-  return RETREAT.analyze(await r.json());
- }catch{return RETREAT.missing('Recent model-depth history cannot be verified right now.');}
+async function stationSnowHistory(site){
+ try{return await RETREAT.history(site);}
+ catch{return RETREAT.missing('Recent station snow-depth history cannot be verified right now.');}
 }
 
 module.exports=async function handler(req,res){
@@ -78,7 +76,7 @@ module.exports=async function handler(req,res){
  if(!site)return res.status(400).json({error:'Unknown forecast location'});
  const season=E.phase();
  try{
-  const [forecast,snowAnalysis,snowTrend]=await Promise.all([nwsHourly(site),noaaSnow(site),modeledSnowHistory(site)]);
+  const [forecast,snowAnalysis,snowTrend]=await Promise.all([nwsHourly(site),noaaSnow(site),stationSnowHistory(site)]);
   const daily=E.dailyFromHourly(forecast.periods);
   if(daily.length<3)throw new Error('Too few complete forecast days');
   return res.status(200).json({
@@ -87,7 +85,7 @@ module.exports=async function handler(req,res){
    sources:{...SOURCES,nwsForecast:forecast.url},
    snowDepth:{...snowAnalysis,valueInches:null},
    snowTrend,
-   caveat:'NWS forecast is weather only. Open-Meteo model-history and NOAA current snow analysis are independent grids, never a measured field history. Snow on the ground must be checked locally. This does not predict antler shedding, deer location, or odds of finding a shed.'
+   caveat:'NWS forecast is weather only. The 14-day trend is measured at the nearest reporting station and NOAA current snow analysis is a separate grid; neither is a measured field history. Snow on the ground must be checked locally. This does not predict antler shedding, deer location, or odds of finding a shed.'
   });
  }catch(err){
   return res.status(503).json({error:'NWS forecast unavailable',location:site,season,detail:'Do not infer field conditions from unavailable data.',sources:SOURCES});
