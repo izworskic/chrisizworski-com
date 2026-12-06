@@ -43,6 +43,18 @@ test('outlook core decodes the grid and answers the nearest land point, skipping
   assert.equal(O.windowText(o.d7, 50, 'Sat, Dec 12', 89), '31 of 50 runs bring 1 in. or more by Sat, Dec 12 (most runs 0 to 9 in.), 2 bring 6 in. or more');
 });
 
+test('outlook core picks the nearest land point in miles, not the first ring with land', () => {
+  // 3 x 5 grid; only a one-cell diagonal (ge1 11) and a two-cell east point (ge1 22) are land.
+  const cells = Array(15).fill(null); cells[1] = 11; cells[9] = 22;
+  const f = { ge1: enc(cells), ge6: enc(cells.map(v => (v == null ? null : 0))), p10: enc(cells.map(v => (v == null ? null : 0))),
+    p50: enc(cells.map(v => (v == null ? null : 1))), p90: enc(cells.map(v => (v == null ? null : 2))) };
+  const grid = O.decodePayload(payload({ grid: { name: 't', north: 46.5, south: 46, west: -87.5, east: -86.5, dlat: 0.25, dlon: 0.25, nlat: 3, nlon: 5 },
+    windows: [{ id: 'd7', step_hours: 168, ends: '2026-12-13T00:00:00Z' }], fields: { d7: f } }));
+  const o = O.at(grid, 46.25, -86.88);
+  assert.equal(o.d7.ge1, 22);
+  assert.deepEqual([o.point.lat, o.point.lon], [46.25, -86.5]);
+});
+
 test('outlook core refuses malformed files', () => {
   assert.throws(() => O.decodePayload(payload({ schema: 'x' })), /schema/);
   const bad = payload(); bad.fields.d7.ge1 = '##';
@@ -103,6 +115,14 @@ test('the page labels the outlook as a forecast and credits ECMWF', () => {
   assert.match(html, /\/assets\/snow-outlook-core\.js/);
   const js = fs.readFileSync(path.join(ROOT, 'public/assets/michigan-snow-totals.js'), 'utf8');
   assert.match(js, /Snow outlook \(forecast, not a report\)/);
+});
+
+test('the page drops a shown outlook once its run passes the age limit', () => {
+  const js = fs.readFileSync(path.join(ROOT, 'public/assets/michigan-snow-totals.js'), 'utf8');
+  assert.match(js, /outlookShown && state\.outlook && window\.SnowOutlook\) deadlines\.push\(Date\.parse\(state\.outlook\.run\) \+ window\.SnowOutlook\.MAX_RUN_AGE_HOURS/);
+  assert.match(js, /if \(outlookShown && !outlookReady\(\)\) \{ outlookShown = false; renderOutlook\(\); renderTown\(true\); \}/);
+  const wf = fs.readFileSync(path.join(ROOT, '.github/workflows/ecmwf-snow-outlook.yml'), 'utf8');
+  assert.match(wf, /id: build\n(?:.*\n)*?\s+shell: bash\n/);
 });
 
 test('the outlook adds no Vercel function and publishes outside main', () => {

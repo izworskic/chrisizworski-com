@@ -62,7 +62,7 @@
   }
   // Every current-season consumer uses the same packet eligibility rule.
   function seasonIsFresh(s) { return Boolean(s && s.ok === true && !olderThan(s.generatedAt, 36)); }
-  var freshnessTimer = null, seasonExpired = false;
+  var freshnessTimer = null, seasonExpired = false, outlookShown = false;
   // Expire the evidence in memory; never poll or silently spend another API call.
   function scheduleFreshness() {
     if (freshnessTimer !== null) clearTimeout(freshnessTimer);
@@ -70,6 +70,7 @@
     var deadlines = [];
     if (state.data && state.data.ok && !state.dataStale) deadlines.push(Date.parse(state.data.generatedAt) + 2 * 3600e3);
     if (state.season && seasonIsFresh(state.season) && !seasonExpired) deadlines.push(Date.parse(state.season.generatedAt) + 36 * 3600e3);
+    if (outlookShown && state.outlook && window.SnowOutlook) deadlines.push(Date.parse(state.outlook.run) + window.SnowOutlook.MAX_RUN_AGE_HOURS * 3600e3);
     if (deadlines.length) freshnessTimer = setTimeout(checkFreshness, Math.max(1, Math.min(60000, Math.min.apply(null, deadlines) - Date.now() + 1)));
   }
   function addRefresh(el) {
@@ -104,6 +105,8 @@
       seasonExpired = true;
       renderSeason(); renderTown(true);
     }
+    // An outlook that ages past its run limit leaves the table and the town answer.
+    if (outlookShown && !outlookReady()) { outlookShown = false; renderOutlook(); renderTown(true); }
     scheduleFreshness();
   }
   function dataNow() { return state.data ? Date.parse(state.data.generatedAt) : Date.now(); }
@@ -707,7 +710,9 @@
       state.outlook = v;
       try { state.outlookGrid = v && v.available && O ? O.decodePayload(v.outlook) : null; } catch (_) { state.outlookGrid = null; }
       // Add the outlook line to an open town answer without moving the map.
-      renderOutlook(); if (state.data && outlookReady()) renderTown(true);
+      renderOutlook(); outlookShown = outlookReady();
+      if (state.data && outlookShown) renderTown(true);
+      scheduleFreshness();
     })
     .catch(function () { state.outlook = null; renderOutlook(); });
 })();

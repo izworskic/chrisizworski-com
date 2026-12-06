@@ -53,26 +53,24 @@
     if (!ids.length) return null;
     var probe = grid.fields[ids[0]].ge1;
     var j0 = Math.round((grid.north - lat) / grid.dlat), i0 = Math.round((lon - grid.west) / grid.dlon);
-    for (var r = 0; r <= SEARCH_RINGS; r++) {
-      var best = null;
-      for (var j = j0 - r; j <= j0 + r; j++) for (var i = i0 - r; i <= i0 + r; i++) {
-        if (j < 0 || i < 0 || j >= grid.nlat || i >= grid.nlon) continue;
-        var k = j * grid.nlon + i;
-        if (probe[k] == null) continue;
-        var plat = grid.north - j * grid.dlat, plon = grid.west + i * grid.dlon, d = miles(lat, lon, plat, plon);
-        if (!best || d < best.miles) best = { k: k, lat: plat, lon: plon, miles: d };
-      }
-      if (best) {
-        var out = { point: { lat: best.lat, lon: best.lon, miles: Math.round(best.miles * 10) / 10 } };
-        ids.forEach(function (id) {
-          var f = grid.fields[id], o = {};
-          FIELDS.forEach(function (key) { o[key] = f[key][best.k]; });
-          out[id] = o;
-        });
-        return out;
-      }
+    // Compare every land point within SEARCH_RINGS. A point two cells away along a
+    // short longitude step can be nearer in miles than a diagonal one cell away.
+    var best = null;
+    for (var j = j0 - SEARCH_RINGS; j <= j0 + SEARCH_RINGS; j++) for (var i = i0 - SEARCH_RINGS; i <= i0 + SEARCH_RINGS; i++) {
+      if (j < 0 || i < 0 || j >= grid.nlat || i >= grid.nlon) continue;
+      var k = j * grid.nlon + i;
+      if (probe[k] == null) continue;
+      var plat = grid.north - j * grid.dlat, plon = grid.west + i * grid.dlon, d = miles(lat, lon, plat, plon);
+      if (!best || d < best.miles) best = { k: k, lat: plat, lon: plon, miles: d };
     }
-    return null;
+    if (!best) return null;
+    var out = { point: { lat: best.lat, lon: best.lon, miles: Math.round(best.miles * 10) / 10 } };
+    ids.forEach(function (id) {
+      var f = grid.fields[id], o = {};
+      FIELDS.forEach(function (key) { o[key] = f[key][best.k]; });
+      out[id] = o;
+    });
+    return out;
   }
 
   function isFresh(view, nowMs) {
