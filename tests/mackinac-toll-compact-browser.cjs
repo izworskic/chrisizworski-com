@@ -36,7 +36,7 @@ async function calculatorLabelContrast(page) {
   });
 }
 (async()=>{fs.mkdirSync(out,{recursive:true});let s,b;const rows=[],key=[];try{s=await serve();b=await chromium.launch({executablePath:process.env.CHROME_PATH||undefined,headless:true,args:['--no-sandbox']});const head=cp.execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim();
-for(const kind of kinds){const label='T'+crypto.randomBytes(5).toString('hex');key.push({label,kind});for(const [width,height] of [[360,800],[390,844],[768,1024],[1280,900],[1440,900]]){const p=await b.newPage({viewport:{width,height},reducedMotion:'reduce'});try{await p.route('https://**/*',r=>r.abort());await p.goto('http://127.0.0.1:'+s.address().port+route+'?experiment='+kind);const read=async()=>Promise.all(['guideTollTotal','guideRoundTripTotal','guideCardOne','guideCardReturn'].map(id=>p.locator('#'+id).innerText()));assert.deepEqual(await read(),['$4.00','$8.00','$4.09','$8.18']);const first=label+'-'+width+'.png';await p.screenshot({path:path.join(out,first)});assert.equal(await p.locator('#calculator').count(),1);const labelContrast=await calculatorLabelContrast(p);assert.equal(labelContrast.length,3);for(const {label,ratio} of labelContrast)assert.ok(ratio>=4.5,`Insufficient contrast at ${width}px: "${label}" (${ratio.toFixed(2)}:1)`);assert.equal(await p.locator('link[rel=canonical]').getAttribute('href'),'https://chrisizworski.com/mackinac-bridge-tolls/');const geometry=await p.evaluate(()=>{const top=id=>Math.round(document.getElementById(id).getBoundingClientRect().top);return {calculatorTop:top('calculator'),answerTop:top('guideTollTotal'),vehicleInputTop:top('guideTollClass'),roundTripBottom:Math.ceil(document.getElementById('guideRoundTripTotal').getBoundingClientRect().bottom), towedAxlesBottom:Math.ceil(document.getElementById('guideTowedAxles').getBoundingClientRect().bottom),paymentBottom:Math.ceil(document.getElementById('guideCardReturn').getBoundingClientRect().bottom),overflow:document.documentElement.scrollWidth>innerWidth};});
+for(const kind of kinds){const label='T'+crypto.randomBytes(5).toString('hex');key.push({label,kind});for(const [width,height] of [[360,800],[390,844],[768,1024],[1280,900],[1440,900]]){const p=await b.newPage({viewport:{width,height},reducedMotion:'reduce'});try{await p.route('https://**/*',r=>r.abort());await p.goto('http://127.0.0.1:'+s.address().port+route+'?experiment='+kind);await p.locator('#tollFields').waitFor({state:'visible'});assert.equal(await p.locator('#tollStaticFallback').isVisible(),false);const read=async()=>Promise.all(['guideTollTotal','guideRoundTripTotal','guideCardOne','guideCardReturn'].map(id=>p.locator('#'+id).innerText()));assert.deepEqual(await read(),['$4.00','$8.00','$4.09','$8.18']);const first=label+'-'+width+'.png';await p.screenshot({path:path.join(out,first)});assert.equal(await p.locator('#calculator').count(),1);const labelContrast=await calculatorLabelContrast(p);assert.equal(labelContrast.length,3);for(const {label,ratio} of labelContrast)assert.ok(ratio>=4.5,`Insufficient contrast at ${width}px: "${label}" (${ratio.toFixed(2)}:1)`);assert.equal(await p.locator('link[rel=canonical]').getAttribute('href'),'https://chrisizworski.com/mackinac-bridge-tolls/');const geometry=await p.evaluate(()=>{const top=id=>Math.round(document.getElementById(id).getBoundingClientRect().top);return {calculatorTop:top('calculator'),answerTop:top('guideTollTotal'),vehicleInputTop:top('guideTollClass'),roundTripBottom:Math.ceil(document.getElementById('guideRoundTripTotal').getBoundingClientRect().bottom), towedAxlesBottom:Math.ceil(document.getElementById('guideTowedAxles').getBoundingClientRect().bottom),paymentBottom:Math.ceil(document.getElementById('guideCardReturn').getBoundingClientRect().bottom),overflow:document.documentElement.scrollWidth>innerWidth};});
 assert.ok(geometry.answerTop<650&&geometry.vehicleInputTop<800);
 assert.ok(geometry.roundTripBottom<height&&geometry.towedAxlesBottom<height,'Both standard prices and all axle inputs should fit in the first view');
 assert.ok(geometry.paymentBottom<height,'Card comparison prices should fit in the first view');
@@ -54,19 +54,95 @@ await p.locator('#guideTollClass').focus(); await p.keyboard.press('Tab');
 assert.equal(await p.evaluate(()=>document.activeElement.id),'guideLeadAxles');
 await p.keyboard.press('Tab');
 assert.equal(await p.evaluate(()=>document.activeElement.id),'guideTowedAxles');
-await p.locator('#guideTowedAxles').fill('2');assert.deepEqual(await read(),['$8.00','$16.00','$8.18','$16.36']);await p.locator('#guideTollClass').selectOption('other');assert.deepEqual(await read(),['$20.00','$40.00','$20.46','$40.92']);await p.locator('#guideMotorhomeAuto').check();assert.deepEqual(await read(),['$14.00','$28.00','$14.32','$28.64']);const changed=label+'-'+width+'-rv.png';await p.screenshot({path:path.join(out,changed),fullPage:true});await p.locator('#guideTollClass').selectOption('passenger');await p.locator('#guideTowedAxles').fill('0');assert.deepEqual(await read(),['$4.00','$8.00','$4.09','$8.18']);assert.equal(await p.locator('#guideMotorhomeAuto').isChecked(),false);assert.match(await p.locator('#guideMacPassExample').innerText(),/qualify/);
+await p.locator('#guideTowedAxles').fill('2');assert.deepEqual(await read(),['$8.00','$16.00','$8.18','$16.36']);await p.locator('#guideTollClass').selectOption('other');assert.deepEqual(await read(),['$20.00','$40.00','$20.46','$40.92']);await p.locator('#guideMotorhomeAuto').check();assert.deepEqual(await read(),['$14.00','$28.00','$14.32','$28.64']);
+const exception=p.locator('#guideMotorhomeAuto'), towedEdit=p.locator('#guideTowedAxles');
+await towedEdit.fill('');
+assert.equal(await exception.isDisabled(),true);
+assert.equal(await exception.isChecked(),true,'A temporary blank does not erase the motorhome exception');
+assert.deepEqual(await read(),['—','—','—','—']);
+await towedEdit.fill('3');
+assert.equal(await exception.isEnabled(),true);
+assert.equal(await exception.isChecked(),true);
+assert.deepEqual(await read(),['$16.00','$32.00','$16.37','$32.74']);
+await towedEdit.fill('2');
+assert.deepEqual(await read(),['$14.00','$28.00','$14.32','$28.64']);
+const changed=label+'-'+width+'-rv.png';await p.screenshot({path:path.join(out,changed),fullPage:true});await p.locator('#guideTollClass').selectOption('passenger');await p.locator('#guideTowedAxles').fill('0');assert.deepEqual(await read(),['$4.00','$8.00','$4.09','$8.18']);assert.equal(await p.locator('#guideMotorhomeAuto').isChecked(),false);assert.match(await p.locator('#guideMacPassExample').innerText(),/qualify/);
+// Edits in progress and invalid axle counts are not treated as a real fare.
+const lead=p.locator('#guideLeadAxles'), tow=p.locator('#guideTowedAxles');
+await lead.fill('');
+assert.equal(await lead.inputValue(),'','Do not overwrite a field the visitor is editing');
+assert.equal(await lead.getAttribute('aria-invalid'),'true');
+assert.equal(await p.locator('#tollInputHint').isVisible(),true);
+assert.deepEqual(await read(),['—','—','—','—']);
+await lead.fill('1');
+assert.equal(await lead.getAttribute('aria-invalid'),'true');
+await lead.fill('2.5');
+assert.deepEqual(await read(),['—','—','—','—']);
+await lead.fill('2');
+await tow.fill('13');
+assert.equal(await tow.getAttribute('aria-invalid'),'true');
+assert.deepEqual(await read(),['—','—','—','—']);
+await tow.fill('0');
+assert.equal(await p.locator('#tollInputHint').isVisible(),false);
+assert.equal(await tow.getAttribute('aria-invalid'),null);
+assert.deepEqual(await read(),['$4.00','$8.00','$4.09','$8.18']);
 rows.push({label,width,height,first,firstSha256:hash(path.join(out,first)),changed,changedSha256:hash(path.join(out,changed)),geometry,labelContrast,task:'AUTOMATED_PASS'});
 }finally{await p.close();}}}
+const url='http://127.0.0.1:'+s.address().port+route;
+const scriptPattern='**/assets/mackinac-toll-calculator.js?*';
+const totals=page=>Promise.all(['guideTollTotal','guideRoundTripTotal','guideCardOne','guideCardReturn'].map(id=>page.locator('#'+id).innerText()));
+const standalone=async page=>{
+  assert.equal(await page.locator('#guideTollClass').isVisible(),false,'Do not present inactive controls');
+  assert.equal(await page.locator('#guideTollClass').isDisabled(),true);
+  assert.deepEqual(await totals(page),['$4.00','$8.00','$4.09','$8.18']);
+  const fallback=page.locator('#tollStaticFallback');
+  assert.match(await fallback.innerText(),/Passenger-car prices are shown/);
+  const rates=fallback.getByRole('link',{name:'use the published rates'});
+  assert.equal(await rates.getAttribute('href'),'https://www.mackinacbridge.org/fares-traffic/fare-schedule/');
+  assert.equal(await rates.isVisible(),true);
+};
 const noJs=await b.newPage({javaScriptEnabled:false,viewport:{width:390,height:844}});
 try {
   await noJs.route('https://**/*',r=>r.abort());
-  await noJs.goto('http://127.0.0.1:'+s.address().port+route);
-  assert.equal(await noJs.locator('#guideTollClass').isVisible(),false,'Do not present inert calculation controls');
-  assert.deepEqual(await Promise.all(['guideTollTotal','guideRoundTripTotal','guideCardOne','guideCardReturn'].map(id=>noJs.locator('#'+id).innerText())),['$4.00','$8.00','$4.09','$8.18']);
-  assert.match(await noJs.locator('.ticket-noscript').innerText(),/standard two-axle passenger car/);
-  assert.equal(await noJs.locator('.ticket-noscript a').getAttribute('href'),'#ratesHeading');
-  assert.equal(await noJs.getByRole('link',{name:'Official fare schedule',exact:true}).isVisible(),true);
+  await noJs.goto(url);
+  await standalone(noJs);
   await noJs.screenshot({path:path.join(out,'fare-ticket-390-no-js.png')});
 }finally{await noJs.close();}
-fs.writeFileSync(path.join(out,'coordinator-only.json'),JSON.stringify({head,key,rows},null,2));fs.writeFileSync(path.join(out,'reviewer-packet.json'),JSON.stringify({head,task:'Find the one-way and round-trip car price, calculate a passenger car towing two axles, then a two-axle motorhome towing a two-axle auto. Identify card fees and conditional MacPass rules. Which experience is simplest without sacrificing correctness? Screenshots do not prove human outcomes.',variants:rows.map(({geometry,task,...r})=>r)},null,2));console.log('Production candidate: '+rows.length+' viewport combinations; fare arithmetic and reversal passed; creative preference not measured.');
+const blocked=await b.newPage({viewport:{width:390,height:844}});
+try {
+  await blocked.route('https://**/*',r=>r.abort());
+  await blocked.route(scriptPattern,r=>r.abort());
+  await blocked.goto(url+'?state=script-blocked');
+  await standalone(blocked);
+  await blocked.screenshot({path:path.join(out,'fare-ticket-390-script-blocked.png')});
+  await blocked.unroute(scriptPattern);
+  await blocked.locator('#tollStaticFallback').getByRole('link',{name:'reload this page'}).click();
+  await blocked.locator('#tollFields').waitFor({state:'visible'});
+  assert.equal(await blocked.locator('#tollStaticFallback').isVisible(),false);
+  await blocked.locator('#guideTowedAxles').fill('2');
+  assert.deepEqual(await totals(blocked),['$8.00','$16.00','$8.18','$16.36']);
+  await blocked.screenshot({path:path.join(out,'fare-ticket-390-recovered.png')});
+}finally{await blocked.close();}
+const slow=await b.newPage({viewport:{width:390,height:844}});
+let releaseScript;
+const heldScript=new Promise(resolve=>{releaseScript=resolve;});
+try {
+  await slow.route('https://**/*',r=>r.abort());
+  await slow.route(scriptPattern,async r=>{await heldScript;await r.continue();});
+  await slow.goto(url+'?state=script-slow',{waitUntil:'commit'});
+  await slow.locator('#tollStaticFallback').waitFor({state:'visible'});
+  await standalone(slow);
+  // The held deferred script intentionally keeps the document loading. The
+  // same static pixel state is recorded in the no-JS and blocked screenshots.
+  releaseScript();
+  await slow.locator('#tollFields').waitFor({state:'visible'});
+  assert.equal(await slow.locator('#tollStaticFallback').isVisible(),false);
+  await slow.locator('#guideTollClass').focus();
+  await slow.keyboard.press('Tab');
+  assert.equal(await slow.evaluate(()=>document.activeElement.id),'guideLeadAxles');
+  await slow.locator('#guideLeadAxles').fill('3');
+  assert.deepEqual(await totals(slow),['$6.00','$12.00','$6.14','$12.28']);
+}finally{releaseScript();await slow.close();}
+
+fs.writeFileSync(path.join(out,'coordinator-only.json'),JSON.stringify({head,key,rows},null,2));fs.writeFileSync(path.join(out,'reviewer-packet.json'),JSON.stringify({head,task:'Find the one-way and round-trip car price, calculate a passenger car towing two axles, then a two-axle motorhome towing a two-axle auto. Identify card fees and conditional MacPass rules. Which experience is simplest without sacrificing correctness? Screenshots do not prove human outcomes.',variants:rows.map(({geometry,task,...r})=>r)},null,2));console.log('Production candidate: '+rows.length+' viewports; fare arithmetic, invalid-input recovery, and absent/delayed-script recovery passed. Creative preference not measured.');
 }finally{try{if(b)await b.close();}finally{if(s)s.close();}}})().catch(e=>{console.error(e);process.exitCode=1;});

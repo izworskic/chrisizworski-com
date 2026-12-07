@@ -48,17 +48,31 @@
     var exceptionInput = byId("guideMotorhomeAuto");
     if (!classInput || !leadInput || !towedInput || !exceptionInput) return;
 
-    var result = calculateToll(
-      classInput.value,
-      leadInput.value,
-      towedInput.value,
-      exceptionInput.checked,
-    );
-    leadInput.value = String(result.leadAxles);
-    towedInput.value = String(result.towedAxles);
-    exceptionInput.disabled = classInput.value !== "other" || result.towedAxles === 0;
-    if (exceptionInput.disabled) exceptionInput.checked = false;
+    var hint = byId("tollInputHint");
+    function validCount(input) {
+      var valid = input.value !== "" && input.validity.valid && Number.isInteger(input.valueAsNumber);
+      if (valid) input.removeAttribute("aria-invalid");
+      else input.setAttribute("aria-invalid", "true");
+      return valid;
+    }
+    var leadValid = validCount(leadInput);
+    var towedValid = validCount(towedInput);
+    if (hint) hint.hidden = leadValid && towedValid;
+    var resetException = classInput.value !== "other" || (towedValid && towedInput.valueAsNumber === 0);
+    exceptionInput.disabled = resetException || !towedValid;
+    if (resetException) exceptionInput.checked = false;
+    if (!leadValid || !towedValid) {
+      ["guideTollTotal", "guideRoundTripTotal", "guideCardOne", "guideCardReturn"].forEach(function (id) {
+        var output = byId(id);
+        if (output) output.textContent = "—";
+      });
+      byId("guideTollFormula").textContent = "Enter valid axle counts for an estimate.";
+      var macPass = byId("guideMacPassExample");
+      if (macPass) macPass.textContent = "Enter valid axle counts to check this trip.";
+      return;
+    }
 
+    var result = calculateToll(classInput.value, leadInput.value, towedInput.value, exceptionInput.checked);
     byId("guideTollTotal").textContent = "$" + result.total.toFixed(2);
     var standardReturn = byId("guideRoundTripTotal");
     if (standardReturn) standardReturn.textContent = "$" + (2 * result.total).toFixed(2);
@@ -79,12 +93,26 @@
   }
 
   function init() {
-    ["guideTollClass", "guideLeadAxles", "guideTowedAxles", "guideMotorhomeAuto"].forEach(function (id) {
-      var input = byId(id);
+    var fields = byId("tollFields");
+    var fallback = byId("tollStaticFallback");
+    var inputs = ["guideTollClass", "guideLeadAxles", "guideTowedAxles", "guideMotorhomeAuto"].map(byId);
+    if (!fields || !fallback || inputs.some(function (input) { return !input; })) return;
+    inputs.forEach(function (input) {
       input.addEventListener("input", render);
       input.addEventListener("change", render);
     });
-    render();
+
+    // A disabled fieldset suppresses native validity checks until enabled.
+    // Keep it hidden until successful setup, and fail back to the static answer.
+    fields.disabled = false;
+    try {
+      render();
+    } catch (error) {
+      fields.disabled = true;
+      throw error;
+    }
+    fallback.hidden = true;
+    fields.hidden = false;
   }
 
   if (document.readyState === "loading") {

@@ -28,7 +28,7 @@ test('Price-led toll search result preserves the tool and publisher, without key
 
 test('Official rate proof and callable calculator remain in server-rendered page', () => {
   assert.match(html, /<h1>Mackinac Bridge Toll 2026: \$4 for a Passenger Car<\/h1>/);
-  assert.match(html, /a normal round trip is \$8 in 2026/);
+  assert.ok(html.includes(toll.treatment.firstAnswer), "The approved one-way/round-trip answer remains in server-rendered HTML");
   assert.match(html, /Passenger vehicles are \$2 per axle/);
   assert.match(html, /Motorhomes and other vehicles outside the passenger classification are \$5 per axle/);
   assert.match(html, /id="guideTollClass"/);
@@ -38,7 +38,7 @@ test('Official rate proof and callable calculator remain in server-rendered page
   assert.match(html, /id="guideCardOne"/);
   assert.match(html, /id="guideCardReturn"/);
   assert.match(html, /id="guideMacPassExample"/);
-  assert.match(html, /src="\/assets\/mackinac-toll-calculator\.js\?v=20261124"/);
+  assert.match(html, /src="\/assets\/mackinac-toll-calculator\.js\?v=20261207-ticket"/);
   assert.match(html, /https:\/\/www\.mackinacbridge\.org\/fares-traffic\/fare-schedule\//);
   assert.match(html, /MacPass passenger vehicles not towing a trailer can qualify for a \$0 return crossing/);
 });
