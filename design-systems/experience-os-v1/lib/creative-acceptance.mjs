@@ -7,7 +7,9 @@ const hasEvidence=x=>Array.isArray(x)&&x.length>0&&x.every(nonempty);
 const normalize=x=>typeof x==='string'?x.trim().toLowerCase():'';
 const array=x=>Array.isArray(x)?x:[];
 const uniqueStrings=x=>new Set(x.map(normalize).filter(Boolean)).size;
-const httpsUrl=x=>{try{return typeof x==='string'&&new URL(x).protocol==='https:';}catch{return false;}};
+const documentUrl=x=>{try{if(typeof x!=='string')return null;const u=new URL(x);if(u.protocol!=='https:'||u.username||u.password)return null;u.hash='';return u.href;}catch{return null;}};
+// Scores are decimal hundredths, converted to integer units before weighting.
+const scoreUnits=x=>{if(typeof x!=='number'||!Number.isFinite(x)||x<0||x>100)return null;const n=Math.round(x*100);return n/100===x?n:null;};
 // Context must be obtained outside the submitted receipt by the release operator.
 // This checker does not authenticate identities, evidence, or owner approval.
 export function assessCreative(record,context={}){
@@ -25,27 +27,27 @@ export function assessCreative(record,context={}){
  const screens=array(record?.screens);
  for(const width of policy.benchmarks.viewports)need(screens.some(x=>x?.width===width&&x?.head===head&&x?.inspected===true&&nonempty(x?.evidence)),'inspected rendered screen missing '+width);
  const refs=array(record?.references);
- need(new Set(refs.filter(x=>x?.kind==='external'&&nonempty(x?.evidence)&&nonempty(x?.principle)).map(x=>x.url).filter(httpsUrl)).size>=policy.minimumExternalReferences,'two externally evidenced references required');
- need(new Set(refs.filter(x=>x?.kind==='internal'&&nonempty(x?.evidence)&&nonempty(x?.principle)).map(x=>x.url).filter(httpsUrl)).size>=policy.minimumInternalComparisons,'two internally evidenced comparisons required');
+ need(new Set(refs.filter(x=>x?.kind==='external'&&nonempty(x?.evidence)&&nonempty(x?.principle)).map(x=>documentUrl(x.url)).filter(Boolean)).size>=policy.minimumExternalReferences,'two externally evidenced references required');
+ need(new Set(refs.filter(x=>x?.kind==='internal'&&nonempty(x?.evidence)&&nonempty(x?.principle)).map(x=>documentUrl(x.url)).filter(Boolean)).size>=policy.minimumInternalComparisons,'two internally evidenced comparisons required');
  const concepts=array(record?.concepts);
  need(concepts.length>=policy.requiredConcepts&&concepts.every(x=>nonempty(x?.id))&&uniqueStrings(concepts.map(x=>x.id))===concepts.length,'unique nonempty concept identifiers required');
  need(new Set(concepts.filter(x=>nonempty(x?.artifact)&&nonempty(x?.composition)&&nonempty(x?.tradeoffs)).map(x=>x.composition)).size>=policy.requiredConcepts,'three distinct tangible concepts required');
  need(concepts.some(x=>x?.id===record?.selectedConcept&&nonempty(x?.artifact))&&nonempty(record?.selectionRationale),'selection rationale required');
  const five=record?.fiveSecond;
  need(five?.head===head&&five?.blind===true&&nonempty(five?.evaluator)&&normalize(five.evaluator)!==normalize(record?.implementer)&&policy.evidenceKinds.includes(five?.kind)&&Array.isArray(five?.answers)&&five.answers.length===5&&five.answers.every(nonempty)&&uniqueStrings(five.answers)===5&&five?.status==='PASS'&&hasEvidence(five?.evidence),'blind five-second review required');
- let total=0,complete=true;
+ let numerator=0,complete=true;
  for(const [id,weight] of Object.entries(policy.dimensions)){
-  const row=scores[id],valid=typeof row?.score==='number'&&Number.isFinite(row.score)&&row.score>=0&&row.score<=100&&hasEvidence(row?.evidence)&&nonempty(row?.reason);
+  const row=scores[id],units=scoreUnits(row?.score),valid=units!==null&&hasEvidence(row?.evidence)&&nonempty(row?.reason);
   if(!valid){complete=false;errors.push('dimension not measured: '+id);continue;}
-  total+=row.score*weight/100;
+  numerator+=units*weight;
   need(row.score>=policy.dimensionMinimum,'dimension below minimum: '+id);
  }
- if(complete)need(total>=policy.overallMinimum,'EVS below minimum');
+ if(complete)need(numerator>=policy.overallMinimum*10000,'EVS below minimum');
  for(const v of policy.vetoes){
   const row=vetoes[v.id];
   need(hasEvidence(row?.evidence)&&nonempty(row?.reason)&&(row?.status==='CLEAR'||(v.allowNotApplicable&&row?.status==='NOT_APPLICABLE')),'veto not cleared: '+v.id);
  }
  need(Array.isArray(record?.behavior)&&record.behavior.length>=3&&uniqueStrings(record.behavior.map(x=>x?.scenario))===record.behavior.length&&record.behavior.every(x=>x?.head===head&&policy.evidenceKinds.includes(x?.kind)&&x?.status==='PASS'&&nonempty(x?.scenario)&&hasEvidence(x?.evidence)),'at least three evidenced passing behavior scenarios required');
  need(context?.ownerAuthorizationVerified===true,'owner release authorization must be checked outside the receipt');
- return {status:errors.length?'HOLD':'STRUCTURALLY_COMPLETE',evs:complete?total:null,errors,limitation:'Receipt structure only; authenticate evidence, identities, independent sessions, owner authorization and all engineering/release gates outside this checker. Never use this status as release approval.'};
+ return {status:errors.length?'HOLD':'STRUCTURALLY_COMPLETE',evs:complete?numerator/10000:null,errors,limitation:'Receipt structure only; authenticate evidence, identities, independent sessions, owner authorization and all engineering/release gates outside this checker. Never use this status as release approval.'};
 }
