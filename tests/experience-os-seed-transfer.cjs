@@ -12,7 +12,7 @@ const css=`
 .variety{margin-top:12px;padding-top:12px}.vsum{line-height:1.4}
 @media(max-width:640px){.wrap{padding:12px 14px 40px}.search{flex-direction:row}.search button{width:auto}.search input{font-size:15px;padding-inline:8px}.search button{font-size:14px;padding-inline:11px}.answer{font-size:14px}.pop{grid-template-columns:1fr}.filters label{min-height:44px}.filters legend{float:none}}
 `;
-function transform(html,kind){
+function transform(html,kind,css){
  if(kind==='baseline')return html;
  if(kind==='overbuilt')return html.replace('<div id="finder" hidden>','<section style="padding:32px;background:#e7e9d9;min-height:420px"><h2>Explore the world of gardening</h2><p>Discover seed stories, seasonal inspiration, growing advice and retailers before comparing prices.</p>'+Array.from({length:5},(_,i)=>'<p style="padding:12px;border:1px solid #aaa">Explore inspiration '+(i+1)+'</p>').join('')+'</section><div id="finder" hidden>');
  return html.replace('Every online seed store that sells it shows up in one table: packet price, seeds in the packet, price per seed, organic, heirloom or hybrid, and days to maturity.','Compare listings from the stores in the dated feed, including packet price, seed count and price per seed.').replace('</head>','<style>'+css+'</style></head>');
@@ -27,15 +27,14 @@ for(const kind of kinds){
  const anchor="if(url.startsWith(BASE))return route.continue();";
  if(!source.includes(anchor))throw Error('fixture router contract changed');
  const transformSource=transform.toString();
- let injected=source.replace(anchor,`if(url.startsWith(BASE)&&route.request().resourceType()==='document'&&new URL(url).pathname==='/seed-finder/')return route.fulfill({status:200,contentType:'text/html',body:(${transformSource})(fs.readFileSync('public/seed-finder/index.html','utf8'),${JSON.stringify(kind)})});\n    ${anchor}`)
- .replace("OUT='artifacts/seed-finder-browser'","OUT="+JSON.stringify(path.join(out,label)))
- .replace("const PORT=8766","const css="+JSON.stringify(css)+";\nconst PORT=8766");
+ let injected=source.replace(anchor,`if(url.startsWith(BASE)&&route.request().resourceType()==='document'&&new URL(url).pathname==='/seed-finder/')return route.fulfill({status:200,contentType:'text/html',body:(${transformSource})(fs.readFileSync('public/seed-finder/index.html','utf8'),${JSON.stringify(kind)},${JSON.stringify(css)})});\n    ${anchor}`)
+ ;
  // Capture actual first-screen geometry before the existing assertion (including negative control).
  const geometryAnchor="const box=await page.locator('#finder-q').boundingBox();";
  if(!injected.includes(geometryAnchor))throw Error('geometry anchor missing');
  injected=injected.replace(geometryAnchor,geometryAnchor+`\n   await page.screenshot({path:OUT+'/entry-'+width+'.png'});fs.appendFileSync(OUT+'/geometry.jsonl',JSON.stringify({width,searchTop:box?.y,searchBottom:box?box.y+box.height:null,firstScreen:!!box&&box.y+box.height<=900})+'\\n');`);
  const temp=path.join('scripts','.seed-transfer-'+label+'.cjs');fs.writeFileSync(temp,injected);
- try{cp.execFileSync(process.execPath,[temp],{stdio:'inherit',timeout:240000});rows.push({label,kind,status:'PASS',...collect(label)});}
+ try{cp.execFileSync(process.execPath,[temp],{stdio:'inherit',timeout:240000,env:{...process.env,SEED_FINDER_BROWSER_OUTPUT:path.join(out,label)}});rows.push({label,kind,status:'PASS',...collect(label)});}
  catch(e){rows.push({label,kind,status:'FAIL',reason:String(e.message),...collect(label)});console.error('Variant failed existing fixture contract: '+kind);}
  finally{fs.unlinkSync(temp);}
 }
