@@ -76,7 +76,8 @@
     const p = raw?.official;
     const v = p?.verification;
     const checked = time(v?.checked_at);
-    const until = Math.min(time(v?.fresh_until), checked + 6 * 60_000);
+    const stated = time(v?.fresh_until);
+    const until = Number.isFinite(stated) ? Math.min(stated, checked + 6 * 60_000) : checked + 6 * 60_000;
     if (!Number.isFinite(f) || f > now + 60_000 || now - f >= expiry || p?.available !== true ||
         v?.state !== 'verified' || !Number.isFinite(checked) || !Number.isFinite(until) ||
         checked > now + 60_000 || now > until ||

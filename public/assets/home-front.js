@@ -174,6 +174,7 @@
     if (!track || typeof fetch !== 'function') return;
     var status = document.querySelector('[data-live-status]');
     var plainLinks = track.cloneNode(true);
+    var plainStatus = status ? status.textContent : '';
     Promise.all(FEEDS.map(function (f) { return getJson(f.url); })).then(function (data) {
       var now = Date.now(); // after the fetch, so a window is never judged against an earlier time
       var cards = [];
@@ -191,7 +192,7 @@
       track.appendChild(frag);
       var setCount = function () {
         var n = track.querySelectorAll('[data-live-card]').length;
-        if (status) status.textContent = n ? n + (n === 1 ? ' reading' : ' readings') + ' changing now' : '';
+        if (status) status.textContent = n ? n + (n === 1 ? ' reading' : ' readings') + ' changing now' : plainStatus;
       };
       setCount();
       // A card with a validity window (the bridge status) leaves the strip when it ends; the plain links

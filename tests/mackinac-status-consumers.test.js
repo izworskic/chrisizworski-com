@@ -108,10 +108,11 @@ function extractBlock(src, startMarker) {
 
 test('publisher widget: the status label is the verified title or "unconfirmed", never a reference report', () => {
   const src = read('public/publisher-widget.js');
-  const fnSrc = extractBlock(src.slice(src.indexOf('ORIGIN + "/api/mackinac"')), 'liveLabel: function (data)').replace(/^liveLabel: /, '');
+  const fnSrc = extractBlock(src.slice(src.indexOf('ORIGIN + "/api/mackinac"')), 'liveLabel: function (data, now)').replace(/^liveLabel: /, '');
   // The helpers the label uses, taken from the same file.
   const helpers = extractBlock(src, 'function bridgeCheck(o, now)') + '\n' + extractBlock(src, 'function detroitTime(ms)');
   const label = vm.runInNewContext(helpers + '\n(' + fnSrc + ')', { Date: FixedDate, Math, isFinite, Number, String, Intl });
+  assert.equal(label(CASES.verified, NOW + 5 * MIN + 1), 'Bridge status unconfirmed · Nearby wind 41 mph, gust 52 (not on the bridge)', 'label and timer share one instant');
   assert.match(label(CASES.verified), /^Wind Escort \(verified 5:39 PM E[SD]T\) · Nearby wind 41 mph, gust 52 \(not on the bridge\)$/);
   const gustOnly = { ...CASES.verified, current_wind: { wind_mph: null, gust_mph: 30 } };
   assert.doesNotMatch(label(gustOnly), /0 mph/, 'a missing wind reading never becomes 0 mph');
@@ -152,7 +153,9 @@ test('edge cases match the bridge page rule on every surface', () => {
   assert.equal(homeShown(at(-61_000, NOW + 10 * MIN)), false);
   assert.equal(homeShown(at(-30_000, NOW + 10 * MIN)), true);
   assert.equal(RULES.mackinac(at(MIN), NOW).until, NOW + 5 * MIN, 'the card carries its expiry');
-  // I-75 needs a stated window as well (it shows the Authority report time and our check time).
+  // I-75 applies the same rule, including the fallback and the cap.
+  assert.equal(readBridge(at(MIN), NOW).until, NOW + 5 * MIN);
+  assert.equal(readBridge(at(MIN, null), NOW).until, NOW + 5 * MIN);
   assert.equal(readBridge(at(6 * MIN + 1000, NOW + 60 * MIN), NOW), null);
 });
 

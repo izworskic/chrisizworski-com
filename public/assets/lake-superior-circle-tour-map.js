@@ -386,13 +386,17 @@ async function hydrateGatewayPopup() {
       : "Wind reading unavailable · open full tool for vehicle-specific restrictions";
     live.replaceChildren(strong, detail);
     live.dataset.state = verified ? "live" : "degraded";
-    // A popup left open past the window stops showing the status as current.
+    // A popup left open past the window stops showing the status as current (timer, plus a re-check when
+    // the tab is shown again, because background tabs throttle timers).
     if (verified) {
-      setTimeout(() => {
-        if (!live.isConnected) return;
+      const expire = () => {
+        if (!live.isConnected || Date.now() <= until) return;
         strong.textContent = "Current bridge status unconfirmed";
         live.dataset.state = "degraded";
-      }, Math.max(0, until - Date.now()) + 250);
+        document.removeEventListener("visibilitychange", expire);
+      };
+      setTimeout(expire, Math.max(0, until - Date.now()) + 250);
+      document.addEventListener("visibilitychange", expire);
     }
   } catch (_error) {
     const strong = document.createElement("strong");

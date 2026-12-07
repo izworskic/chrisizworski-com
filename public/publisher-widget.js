@@ -47,10 +47,10 @@
       // Only a verified Bridge Authority check inside its window is shown as the status (the
       // /mackinac-bridge-live/ rule); anything else says unconfirmed rather than show an older report.
       // liveUntil tells the widget when to relabel, because a host page can stay open for hours.
-      liveLabel: function (data) {
+      liveLabel: function (data, now) {
         var parts = [];
         var o = data && data.official;
-        var check = bridgeCheck(o, Date.now());
+        var check = bridgeCheck(o, now == null ? Date.now() : now);
         parts.push(check && o.title
           ? String(o.title) + " (verified " + detroitTime(check.checked) + ")"
           : "Bridge status unconfirmed");
@@ -65,8 +65,8 @@
         }
         return parts.join(" · ");
       },
-      liveUntil: function (data) {
-        var check = bridgeCheck(data && data.official, Date.now());
+      liveUntil: function (data, now) {
+        var check = bridgeCheck(data && data.official, now == null ? Date.now() : now);
         return check ? check.until : null;
       }
     },
@@ -220,11 +220,12 @@
         })
         .then(function (data) {
           var render = function () {
-            var label = cfg.liveLabel(data);
+            var now = Date.now(); // one instant for the label and its timer
+            var label = cfg.liveLabel(data, now);
             live.textContent = label || "";
             live.hidden = !label;
             if (typeof cfg.liveUntil !== "function") return;
-            var until = cfg.liveUntil(data);
+            var until = cfg.liveUntil(data, now);
             clearTimeout(timer);
             if (until) timer = setTimeout(render, Math.max(0, until - Date.now()) + 250);
           };
