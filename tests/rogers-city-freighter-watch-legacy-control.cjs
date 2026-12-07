@@ -1,7 +1,6 @@
 'use strict';
 // Offline comparison only. No changes to public pages, APIs, or data permissions.
 const {chromium}=require('playwright'),fs=require('node:fs'),path=require('node:path'),http=require('node:http'),assert=require('node:assert/strict'),crypto=require('node:crypto'),cp=require('node:child_process');
-const {dualTask}=require('./rogers-city-freighter-watch-dual-task.cjs');
 const oldRoot=path.resolve('.calcite-control-base/public'),newRoot=path.resolve('public'),out=path.resolve('artifacts/rogers-city/paired-review');
 const legacyCss=`
 /* 1.2.1 proxy: compact operational answer and connected public-viewpoint atlas.
@@ -50,7 +49,7 @@ function legacyControl(html){
  html=html.replace('</head>','<style>'+legacyCss+'</style></head>');
  return html;
 }
-function serve(kind){const root=['challenger','dual-task'].includes(kind)?newRoot:oldRoot;const s=http.createServer((req,res)=>{try{let f=path.resolve(root,'.'+new URL(req.url,'http://local').pathname);if(!f.startsWith(root+path.sep))return res.writeHead(403).end();if(fs.statSync(f).isDirectory())f=path.join(f,'index.html');res.setHeader('content-type',({'.html':'text/html','.css':'text/css','.js':'text/javascript','.png':'image/png','.jpg':'image/jpeg','.svg':'image/svg+xml','.webp':'image/webp'})[path.extname(f)]||'application/octet-stream');let bytes=fs.readFileSync(f);if(kind==='legacy-proxy'&&f.endsWith('/rogers-city-freighter-watch/index.html'))bytes=legacyControl(bytes.toString('utf8'));if(kind==='dual-task'&&f.endsWith('/rogers-city-freighter-watch/index.html'))bytes=dualTask(bytes.toString('utf8'));res.end(bytes);}catch{res.writeHead(404).end();}});return new Promise(resolve=>s.listen(0,'127.0.0.1',()=>resolve({s,origin:'http://127.0.0.1:'+s.address().port})));}
+function serve(kind){const root=['challenger','dual-task'].includes(kind)?newRoot:oldRoot;const s=http.createServer((req,res)=>{try{let f=path.resolve(root,'.'+new URL(req.url,'http://local').pathname);if(!f.startsWith(root+path.sep))return res.writeHead(403).end();if(fs.statSync(f).isDirectory())f=path.join(f,'index.html');res.setHeader('content-type',({'.html':'text/html','.css':'text/css','.js':'text/javascript','.png':'image/png','.jpg':'image/jpeg','.svg':'image/svg+xml','.webp':'image/webp'})[path.extname(f)]||'application/octet-stream');let bytes=fs.readFileSync(f);if(kind==='legacy-proxy'&&f.endsWith('/rogers-city-freighter-watch/index.html'))bytes=legacyControl(bytes.toString('utf8'));if(kind==='challenger'&&f.endsWith('/rogers-city-freighter-watch/index.html'))bytes=fs.readFileSync('tests/fixtures/rogers-city-experience-os-2-challenger.html');res.end(bytes);}catch{res.writeHead(404).end();}});return new Promise(resolve=>s.listen(0,'127.0.0.1',()=>resolve({s,origin:'http://127.0.0.1:'+s.address().port})));}
 const digest=f=>crypto.createHash('sha256').update(fs.readFileSync(f)).digest('hex');
 const kinds=['baseline','legacy-proxy','challenger','dual-task'];
 (async()=>{fs.mkdirSync(out,{recursive:true});const servers={};let browser;try{for(const k of kinds)servers[k]=await serve(k);browser=await chromium.launch({executablePath:process.env.CHROME_PATH||undefined,headless:true,args:['--no-sandbox']});
