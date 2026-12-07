@@ -143,3 +143,6 @@ h1{font-size:clamp(2.1rem,4.1vw,3.65rem);max-width:1000px;letter-spacing:-.045em
  .view-section .dual-watch[data-observed=true]{gap:3px}
  .view-section .dual-watch[data-observed=true] .signal-actions{grid-template-columns:1fr 1fr}
 }
+
+/* A geographic orientation fallback, not a substitute for a loaded basemap. */
+.calcite-orientation{display:block;width:100%;max-width:420px;height:auto;margin:6px 0;color:#405d61}.calcite-orientation text{font:600 11px system-ui,sans-serif;fill:currentColor}.calcite-orientation .orientation-point{color:#536e6b}.calcite-orientation .orientation-point circle{fill:#fff;stroke:currentColor;stroke-width:2}.calcite-orientation .orientation-light{color:#4d626b}.calcite-orientation .orientation-light circle{fill:currentColor;stroke:#fff;stroke-width:1.5}#map-fallback[data-view=harbor] [data-orientation=harbor],#map-fallback[data-view=quarry] [data-orientation=quarry]{color:#174c54}#map-fallback[data-view=harbor] [data-orientation=harbor] circle,#map-fallback[data-view=quarry] [data-orientation=quarry] circle{fill:#174c54;stroke:#fff;stroke-width:2.5}#map-fallback .orientation-caption{font-size:.73rem;color:var(--muted);margin:0 0 7px}#map-fallback>p:not(.orientation-caption){font-size:.8rem}#map-fallback>strong{font-family:Georgia,serif;font-size:1.15rem;font-weight:500}
