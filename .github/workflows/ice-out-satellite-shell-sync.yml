@@ -1,0 +1,46 @@
+name: Ice-out shell sync preflight (one-off)
+on:
+  push:
+    branches: [chatgpt/ice-out-satellite-shell-sync]
+    paths: ['.github/workflows/ice-out-satellite-shell-sync.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - run: npm run verify:all
+  owner-production:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Check deployed owner pages, source resolver and mobile controls
+        run: |
+          node - <<'JS'
+          const assert=require('node:assert/strict');
+          const origin='https://lspp-ice-out.vercel.app';
+          async function get(path){const r=await fetch(origin+path,{signal:AbortSignal.timeout(20000)});assert.equal(r.status,200,path);return await r.text();}
+          (async()=>{
+            const [park,na,source,app,css]=await Promise.all(['/', '/north-america/', '/north-america/satellite-source.js?v=1','/north-america/app.js?v=satellite-continuity-v1','/north-america/styles.css?v=satellite-continuity-v1'].map(get));
+            for(const [path,html] of [['/',park],['/north-america/',na]]){
+              assert.match(html,/satellite-source\.js\?v=1/);
+              for(const id of ['auto','noaa21','noaa20','modis','viirs','aqua'])assert.ok(html.includes('value="'+id+'"'),path+' '+id);
+            }
+            assert.match(source,/NOAA21/);assert.match(source,/NOAA20/);assert.match(source,/2026-11-30/);
+            assert.match(app,/IceOutSatellite/);assert.match(css,/\.map-date\{display:flex/);assert.doesNotMatch(css,/\.map-date\{display:none/);
+            console.log(JSON.stringify({ownerPages:2,assets:3,passed:true,productionOrigin:origin}));
+          })().catch(e=>{console.error(e);process.exitCode=1});
+          JS
