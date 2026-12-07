@@ -35,6 +35,5 @@ module.exports = async function handler(req, res) {
   if (RETIRED_ACTIONS.has(action)) {
     return json(res, 410, { ok: false, code: 'push-watch-removed', message: 'Background bridge alerts were removed. Page alerts work while the tool is open.' });
   }
-  res.setHeader('Allow', 'GET');
   return json(res, 404, { ok: false, code: 'unknown-action' });
 };

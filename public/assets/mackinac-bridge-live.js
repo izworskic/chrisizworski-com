@@ -1315,9 +1315,19 @@
       "Notification" in window &&
       Notification.permission === "granted"
     ) {
-      new Notification("Mackinac Bridge status changed", {
-        body: official.title + ". Open the tool for the full condition report.",
-      });
+      showPageNotification("Mackinac Bridge status changed", official.title + ". Open the tool for the full condition report.");
+    }
+  }
+
+  // Chrome for Android throws when Notification is constructed directly (it allows them only from a service worker,
+  // and this tool no longer has one). A throw here used to escape into loadData's catch and replace a real
+  // status change with "The latest check failed". The on-page notice is shown either way.
+  function showPageNotification(title, body) {
+    try {
+      new Notification(title, { body: body });
+      return true;
+    } catch (_error) {
+      return false;
     }
   }
 
@@ -1348,9 +1358,9 @@
     if (permission === "granted") {
       storageSet(ALERT_KEY, "on");
       updateAlertButton();
-      new Notification("Mackinac Bridge page alerts are on", {
-        body: "Keep this page open and you will be notified when the official restriction status changes.",
-      });
+      if (!showPageNotification("Mackinac Bridge page alerts are on", "Keep this page open and you will be notified when the official restriction status changes.")) {
+        setText("alertExplainer", "This browser can't show page notifications from here, so status changes appear as a notice on this page while it is open.");
+      }
       track("page-alerts", { enabled: true });
     } else {
       storageSet(ALERT_KEY, "off");

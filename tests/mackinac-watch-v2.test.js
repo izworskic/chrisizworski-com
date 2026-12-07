@@ -93,11 +93,28 @@ test('cron sends nothing and clears the retired push-watch keys', async () => {
   assert.doesNotMatch(src, /webPush|sendPush|vapidJwt|deriveVapidKeys|createWatch|encryptPushPayload/, 'no push code remains in the cron');
 });
 
+test('the retired-key cleanup stops after its end date', async () => {
+  const db = fakeStore();
+  const after = watch.RETIRED_KEYS_UNTIL;
+  await watch.runCron(after, { env, command: db.command, getOfficial: async () => good, clock: () => after });
+  assert.equal(db.log.includes('DEL'), false);
+  assert.equal(watch.RETIRED_KEYS_UNTIL, Date.parse('2026-12-21T00:00:00Z'));
+});
+
+test('a failing cleanup changes nothing; a failed record write still releases the lock', async () => {
+  const db = fakeStore();
+  const delFails = async cmd => { if (cmd[0] === 'DEL') throw new Error('store hiccup'); return db.command(cmd); };
+  assert.deepEqual(await watch.runCron(NOW, { env, command: delFails, getOfficial: async () => good, clock: () => NOW }),
+    { ok: true, state: 'recorded', level: 'escort', recorded: true });
+  assert.equal(db.values.has('mackinac:watch:v2:cron-lock'), false);
+});
+
 test('a store write failure is reported, and a second run waits for the lock', async () => {
   const db = fakeStore();
   const command = async cmd => { if (cmd[0] === 'ZADD') throw new Error('store down'); return db.command(cmd); };
   const out = await watch.runCron(NOW, { env, command, getOfficial: async () => good, clock: () => NOW });
   assert.equal(out.recorded, false);
+  assert.equal(db.values.has('mackinac:watch:v2:cron-lock'), false, 'the lock is released even when the record write fails');
   db.values.set('mackinac:watch:v2:cron-lock', 'someone-else');
   assert.deepEqual(await watch.runCron(NOW, { env, command: db.command, getOfficial: async () => good }), { ok: true, state: 'already-running' });
 });
@@ -144,6 +161,9 @@ test('the page keeps its live features and page alerts, with no background push 
   assert.match(v2, /wind >= 65/);
   assert.doesNotMatch(v2, /pushManager\.subscribe|serviceWorker\.register|vapid/i);
   assert.match(v2, /function retireOldWatch\(\)/);
+  assert.match(v2, /if \(!ownScope \|\| !ownScript\) return;/, 'cleanup only touches the retired bridge worker');
+  assert.equal((js.match(/new Notification\(/g) || []).length, 1, 'one constructor call, inside the guarded helper');
+  assert.match(js, /function showPageNotification\(title, body\) \{\n\s*try \{\n\s*new Notification\(title/);
   for (const link of ['border', 'fall-color', 'aurora']) assert.match(page, new RegExp('data-bridge-v2-link="' + link + '"'));
 });
 

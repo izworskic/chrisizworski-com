@@ -80,7 +80,13 @@
     try { localStorage.removeItem(STORE); } catch (_) { /* storage can be disabled */ }
     if (!('serviceWorker' in navigator) || typeof navigator.serviceWorker.getRegistration !== 'function') return;
     navigator.serviceWorker.getRegistration('/mackinac-bridge-live/').then(function (registration) {
+      // getRegistration returns the closest matching scope, which could be another tool's root-scoped
+      // worker. Only touch the retired bridge worker itself.
       if (!registration) return;
+      var worker = registration.active || registration.waiting || registration.installing;
+      var ownScope = registration.scope === new URL('/mackinac-bridge-live/', location.href).href;
+      var ownScript = worker && /\/mackinac-bridge-sw\.js(?:$|\?)/.test(worker.scriptURL || '');
+      if (!ownScope || !ownScript) return;
       var sub = registration.pushManager ? registration.pushManager.getSubscription() : Promise.resolve(null);
       return sub.then(function (subscription) { return subscription ? subscription.unsubscribe() : null; })
         .catch(function () { return null; })
