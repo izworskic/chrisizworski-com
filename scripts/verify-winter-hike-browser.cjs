@@ -136,7 +136,7 @@ async function run(){
    const screenshotDir=path.resolve('artifacts/winter-hike-browser');
    fs.mkdirSync(screenshotDir,{recursive:true});
    await page.screenshot({path:path.join(screenshotDir,names[i]+'.png'),fullPage:false});
-   const passed=first.routes===50&&first.noindex.includes('noindex')&&
+   const passed=first.routes===52&&first.noindex.includes('noindex')&&
     first.viewport+4>=first.docWidth&&first.layerToggle&&first.missingDirection&&
     next==='2025-02-16'&&!unchecked&&
     img1.length>0&&img2.length>0&&primary.length>0&&backup.length>0&&exceptions.length===0;
@@ -169,9 +169,9 @@ async function run(){
     body:fs.readFileSync(require.resolve('maplibre-gl/dist/maplibre-gl.js'))}));
    await page.route('https://unpkg.com/maplibre-gl@5.16.0/dist/maplibre-gl.css',r=>r.fulfill({
     status:200,contentType:'text/css',
-    body:fs.readFileSync(path.resolve('node_modules/maplibre-gl/dist/maplibre-gl.css'))}));
+    body:fs.readFileSync(require.resolve('maplibre-gl/dist/maplibre-gl.css'))}));
    await page.goto(url,{waitUntil:'domcontentloaded',timeout:35000});
-   await page.waitForFunction(()=>document.querySelectorAll('.route-card').length===50,null,{timeout:12000});
+   await page.waitForFunction(()=>document.querySelectorAll('.route-card').length===52,null,{timeout:12000});
    let cartoReady=false;
    try {
     await page.waitForFunction(()=>document.getElementById('map-status')?.textContent.startsWith('CARTO map ·'),
