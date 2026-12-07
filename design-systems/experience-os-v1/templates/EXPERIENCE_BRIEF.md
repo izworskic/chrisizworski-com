@@ -28,10 +28,12 @@ Who arrives, what precise real-world decision do they need to make, and what is 
 
 Relevant EXPERIENCE_OS_V1 pattern IDs: [P02, P06]; local system: [FIELD_GUIDE_V1/JOURNEY_ATLAS_V1/not applicable]. Anti-pattern IDs to avoid: [A01, ...].
 
-## 4. Two genuinely different design concepts
+## 4. Three genuinely different design concepts
 
 - Concept A: [layout, primary action, map/data/photo interaction, advantages/tradeoffs]
 - Concept B: [different layout and interaction model, advantages/tradeoffs]
+- Concept C: [third distinct credible composition, interaction, advantages/tradeoffs]
+- Tangible prototype links for all three: [evidence]
 - Selection and reason: [visitor value, testability, cost, evidence]
 
 ### Non-negotiable originality review — "Standardize the quality. Never standardize away the imagination."

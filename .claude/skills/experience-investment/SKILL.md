@@ -19,7 +19,7 @@ This skill is an orchestration and judgment layer, not a page template, theme ge
 ## Mandatory read order
 
 1. Read the owning repository's AGENTS.md and relevant tests **before** deciding where or what to change. Identify the real source, generated outputs, canonical URL, existing PRs, overlapping work, owner and current baseline. Deployment mirrors are not source owners.
-2. Read design-systems/experience-os-v1/AGENTS.md, docs/ANTI_PATTERNS.md, docs/QA_SCORECARD.md, docs/INSPIRATION_LIBRARY.md, docs/INTERACTION_PATTERN_LIBRARY.md and docs/TECHNOLOGY_DECISIONS.md. Use v1.2 operating kit and release evidence for substantial implementation.
+2. Read design-systems/experience-os-v1/AGENTS.md, docs/ANTI_PATTERNS.md, docs/QA_SCORECARD.md, docs/INSPIRATION_LIBRARY.md, docs/INTERACTION_PATTERN_LIBRARY.md and docs/TECHNOLOGY_DECISIONS.md. Read docs/EXPERIENCE_OS_2.md and experience-value.json first; keep the v1.2 structural evidence kit.
 3. Read experience-foundry/README.md and docs/IMPROVEMENT_CYCLE.md for existing-tool execution, proof and replay. Reuse field-guide-v1 or journey-atlas-v1 **only where the visitor job warrants it**.
 4. Read the decision and review references at .agents/skills/experience-investment/references/DECISION_LENSES.md and .agents/skills/experience-investment/references/REVIEW_AND_DELIVERY.md.
 5. Read .agents/skills/experience-investment/references/TECHNOLOGY_FIT_REVIEW.md **before selecting a stack**. Produce a documented accept/reject judgment for HTML/CSS, browser JS/TS, existing backend, Python, Rust and Java. No language is mandatory.
@@ -34,7 +34,7 @@ For new tools, first determine whether the job is already solved by an existing 
 
 Use DECISION_LENSES.md to choose the primary interaction and visual grammar based on the job: e.g. condition dashboard, geographic explorer, interpretive story, comparison bench, event timeline, route planner, or explanatory working model. Families are hypotheses, not presets. A tool may require a new form not in the list.
 
-Produce **two materially different concepts**, each with its first-phone-screen answer, decisive user action, desktop spatial organization, primary evidence visualization, failure state and implementation cost. Compare with the **two closest existing tools**. Reject concepts whose first screen and interaction could be recreated by swapping Snow Totals labels, photos or colors. If neither concept has an observable user benefit, improve the underlying utility first or recommend no redesign.
+Produce **three materially different concepts**, each with its first-phone-screen answer, decisive user action, desktop spatial organization, primary evidence visualization, failure state and implementation cost. Compare with the **two closest existing tools**. Reject concepts whose first screen and interaction could be recreated by swapping Snow Totals labels, photos or colors. If no concept has an observable user benefit, improve the underlying utility first or recommend no redesign.
 
 Choose deliberately. Favor legible type hierarchy, restrained but subject-appropriate color, intelligent whitespace, meaningful charts, exact-place credited imagery when useful, and interactions that change an answer. Do not force the Snow Totals 56px number, full-width map, inline bars, light header, five-step blue ramp, or universal cards on unrelated tools. Its visual-v1 tokens are an opt-in reference for appropriate components, not permission to roll out the pilot.
 
@@ -50,7 +50,7 @@ For existing tools, use the Foundry improve → assess → prove workflow when a
 
 ## Step 4: Prove function and distinctiveness
 
-Review at 360, 390, 768, 1280 and 1440px, with before/after at 390 and 1280 for redesigns. Inspect actual screenshots and changed states, not just generated filenames. Verify first answer and next action, keyboard/focus/touch, WCAG AA contrast, no-JS path, reduced motion, narrow overflow, slow/offline/source-stale behavior, loaded photos and license credits, map tiles and meaningful fallback, and A→B→A state consistency as applicable. Run targeted tests, the owning repository's full gate and verify exact CI status. No test/CI/browser access means NOT VERIFIED, not passed. Use the Experience OS weighted QA scorecard, including its separate distinctiveness veto. Include links to evidence, actual test output, PR, and exact unresolved items.
+Review at 360, 390, 768, 1280 and 1440px, with before/after at 390 and 1280 for redesigns. Inspect actual screenshots and changed states, not just generated filenames. Verify first answer and next action, keyboard/focus/touch, WCAG AA contrast, no-JS path, reduced motion, narrow overflow, slow/offline/source-stale behavior, loaded photos and license credits, map tiles and meaningful fallback, and A→B→A state consistency as applicable. Run targeted tests, the owning repository's full gate and verify exact CI status. No test/CI/browser access means NOT VERIFIED, not passed. Use independent 2.0 EVS >=90 and every dimension >=85, all applicable vetoes, blind first-screen evidence and separate engineering acceptance. No self approval. Include links to evidence, actual test output, PR, and exact unresolved items.
 
 ## Output contract
 

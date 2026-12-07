@@ -10,7 +10,7 @@ const read = (p) => fs.readFileSync(path.join(root, p), 'utf8');
 test('EXPERIENCE_OS_V1 manifest and all required source-only docs resolve', () => {
   const manifest = JSON.parse(read('design-systems/experience-os-v1/manifest.json'));
   assert.equal(manifest.id, 'EXPERIENCE_OS_V1');
-  assert.match(manifest.version, /^1\.2\./, 'Experience OS v1.2 must be discoverable');
+  assert.match(manifest.version, /^2\.0\./, 'Experience OS 2.0 must be discoverable');
   assert.equal(manifest.noPublicRoute, true);
   for (const relative of ['README.md', ...manifest.requiredDocs, ...manifest.templates]) {
     const file = path.join(dir, relative);
@@ -25,8 +25,8 @@ test('entrypoints trigger automatically and scope instruction properly', () => {
   const osAgents = read('design-systems/experience-os-v1/AGENTS.md');
   const claude = read('CLAUDE.md');
   const copilot = read('.github/copilot-instructions.md');
-  for (const content of [rootAgents, claude, copilot]) {
-    assert.match(content, /EXPERIENCE_OS_V1/);
+  for (const content of [rootAgents, claude, copilot,read('GEMINI.md')]) {
+    assert.match(content, /EXPERIENCE_OS_V1|Experience OS 2\.0/);
     assert.match(content, /design-systems\/experience-os-v1/);
   }
   assert.match(osAgents, /without requiring the owner to name it/);
@@ -48,7 +48,7 @@ test('pattern, failure and release catalogs remain substantive', () => {
   const qa = read('design-systems/experience-os-v1/docs/QA_SCORECARD.md');
   for (let i = 1; i <= 23; i++) assert.match(patterns, new RegExp('P' + String(i).padStart(2, '0')));
   for (let i = 1; i <= 30; i++) assert.match(failures, new RegExp('A' + String(i).padStart(2, '0')));
-  const scoringRows = qa.split('\n').filter(line => /^\|[^|]+\|\s*(25|15|10|5)\s*\|/.test(line));
+  const scoringRows = qa.split('\n').filter(line => /^\|[^|]+\|\s*(25|20|15|10)\s*\|/.test(line));
   const weights = scoringRows.map(line => Number(line.split('|')[2].trim()));
   assert.equal(weights.reduce((a,b) => a+b,0),100);
   assert.match(qa, /NOT MEASURED/);
@@ -65,7 +65,7 @@ test('visitor outcomes and original architecture take precedence over effects', 
   assert.match(tech, /No dependency requirement/);
   assert.match(workflow, /two external/i);
   assert.match(workflow, /three different user journeys/i);
-  for(const h of ['Visitor question', 'Inputs, evidence', 'Two genuinely different', 'Interaction contract', 'Acceptance and release']) assert.ok(brief.includes(h), h);
+  for(const h of ['Visitor question', 'Inputs, evidence', 'Three genuinely different', 'Interaction contract', 'Acceptance and release']) assert.ok(brief.includes(h), h);
 });
 
 test('v1.2 introduces a reusable connected-state contract grounded in two real pilots', () => {
@@ -94,7 +94,7 @@ test('v1.2 introduces a reusable connected-state contract grounded in two real p
   assert.match(readme,/PILOT_LESSONS_V1_2/);
 });
 
-test('v1.2 strengthens QA without changing score weights or silently changing the published site', () => {
+test('2.0 creative score weights total 100 while preserving engineering gates', () => {
   const manifest=JSON.parse(read('design-systems/experience-os-v1/manifest.json'));
   assert.equal(manifest.noPublicRoute,true);
   assert.equal(manifest.releaseThreshold,90);
@@ -108,16 +108,16 @@ test('v1.2 strengthens QA without changing score weights or silently changing th
   assert.match(lifecycle,/NOT VERIFIED/);
   assert.match(review,/Independently fetched canonical public HTML/);
   assert.match(review,/Source units, conversion/);
-  const weights=qa.split('\n').filter(line=>/^\|[^|]+\|\s*(25|15|10|5)\s*\|/.test(line))
+  const weights=qa.split('\n').filter(line=>/^\|[^|]+\|\s*(25|20|15|10)\s*\|/.test(line))
     .map(line=>Number(line.split('|')[2].trim()));
   assert.equal(weights.reduce((a,b)=>a+b,0),100);
 });
 
-test('v1.2.1 keeps one backward-compatible operational source of truth and working entrypoints',()=>{
+test('2.0 keeps backward-compatible operational evidence and working entrypoints',()=>{
  const manifest=JSON.parse(read('design-systems/experience-os-v1/manifest.json'));
  const agents=read('AGENTS.md');
  const readme=read('design-systems/experience-os-v1/README.md');
- assert.equal(manifest.version,'1.2.1');
+ assert.equal(manifest.version,'2.0.0');
  assert.equal(manifest.id,'EXPERIENCE_OS_V1');
  assert.equal(manifest.noPublicRoute,true);
  for(const required of ['docs/V1_2_OPERATING_KIT.md','docs/GOOSEBERRY_PILOT_20261031.md'])assert.ok(manifest.requiredDocs.includes(required));
@@ -132,23 +132,25 @@ test('v1.2.1 keeps one backward-compatible operational source of truth and worki
 });
 
 
-test('v1.2 name resolves to one canonical mainline package for compatible agents', () => {
+test('historical v1.2 and active 2.0 resolve to one canonical package', () => {
   const manifest=JSON.parse(read('design-systems/experience-os-v1/manifest.json'));
-  assert.match(manifest.version,/^1\.2\./);
+  assert.match(manifest.version,/^2\.0\./);
   assert.equal(manifest.id,'EXPERIENCE_OS_V1');
   const version=read('design-systems/experience-os-v1/docs/VERSION_RESOLUTION.md');
   const agents=read('AGENTS.md');
   const packageAgents=read('design-systems/experience-os-v1/AGENTS.md');
   const readme=read('design-systems/experience-os-v1/README.md');
   const adopt=read('design-systems/experience-os-v1/docs/MULTI_REPO_ADOPTION.md');
-  for(const text of [version,agents,packageAgents,readme,adopt]){
+  for(const text of [version,packageAgents,readme,adopt]){
     assert.match(text,/1\.2\.1/);
     assert.match(text,/main/);
     assert.match(text,/1\.2/);
   }
-  assert.match(version,/latest released 1\.2\.x/i);
+  assert.match(version,/active released version from `main`/i);
   assert.match(version,/owning repository/i);
   assert.match(version,/in-flight/i);
   assert.match(version,/not automatically injected/i);
   for(const text of [agents,packageAgents,readme,adopt]) assert.match(text,/VERSION_RESOLUTION\.md/);
 });
+
+test('all agent entrypoints route to one 2.0 creative authority and hold broad migration',()=>{const m=JSON.parse(read('design-systems/experience-os-v1/manifest.json'));const p=JSON.parse(read('design-systems/experience-os-v1/experience-value.json'));assert.equal(m.version,p.version);assert.equal(m.creativeAuthority.dimensionMinimum,p.dimensionMinimum);assert.equal(m.creativeAuthority.portfolioMigration,'hold-pending-independent-comparative-evidence');for(const f of ['AGENTS.md','CLAUDE.md','GEMINI.md','.github/copilot-instructions.md']){const s=read(f);assert.match(s,/EXPERIENCE_OS_2\.md/);assert.match(s,/each dimension >=85/);assert.match(s,/no portfolio-wide redesign/i);}});
