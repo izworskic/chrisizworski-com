@@ -133,6 +133,30 @@ details ul{margin:4px 0 0 16px;font-size:13.5px}
 .filters{gap:0 12px;margin:0}.filters label{font-size:13px}
 .shopping{padding:6px 12px;margin:8px 0}.shopping>summary{padding:8px 0}.status{margin-top:5px}
 .variety{margin-top:12px;padding-top:12px}.vsum{line-height:1.4}
+.offer-field-label{display:none}
+.pack-label,.retailer-action{display:block;font-size:12px;line-height:1.35;color:var(--fvfu-muted);white-space:normal}
+.finder-retry{min-height:44px;border:1px solid var(--fvfu-pine);border-radius:6px;background:#fff;color:var(--fvfu-pine);padding:6px 12px;font:inherit;font-weight:650;cursor:pointer}
+.finder-retry:focus-visible{outline:3px solid var(--fvfu-pine);outline-offset:2px}
+.finder-retry-row{display:flex;align-items:center;flex-wrap:wrap;gap:9px;margin:6px 0}
+.finder-retry-row a,.finder-recovery a{color:var(--fvfu-pine);text-underline-offset:3px}
+.finder-recovery{display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin:8px 0 18px}
+.finder-recovery .none{margin:0;width:100%}
+.finder-retry-row[hidden]{display:none}
+@media(max-width:850px){
+  .offer-wrap{overflow:visible}
+  .offer-table{display:block;min-width:0}
+  .offer-table thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+  .offer-table tbody{display:grid;gap:9px}
+  .offer-table tbody tr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));overflow-wrap:anywhere;border:1px solid var(--fvfu-line);border-radius:8px;padding:10px;background:var(--fvfu-paper)}
+  .offer-table tbody th,.offer-table tbody td{position:static;z-index:auto;min-width:0;max-width:none;box-shadow:none;white-space:normal;padding:6px 4px 0;border:0;text-align:left}
+  .offer-table tbody th{grid-column:1/-1;padding:0 4px 7px;border-bottom:1px solid var(--fvfu-line)}
+  .offer-table tbody th a,.offer-table summary{display:inline-flex;align-items:center;min-height:44px}
+  .offer-table tbody td.offer-extra{grid-column:span 2}
+  .offer-table .offer-field-label{display:block;color:var(--fvfu-muted);font-size:11.5px;font-weight:650;line-height:1.3}
+  .offer-table .na{font-size:13px}
+  .offer-table details ul{overflow-wrap:anywhere}
+  .variety .save-variety{position:sticky;top:8px;z-index:2}
+}
 @media(max-width:640px){.wrap{padding:12px 14px 40px}.search{flex-direction:row}.search button{width:auto}.search input{font-size:15px;padding-inline:8px}.search button{font-size:14px;padding-inline:11px}.answer{font-size:14px}.pop{grid-template-columns:1fr}.filters label{min-height:44px}.filters legend{float:none}}
 </style></head>
 <body class="fvfu">
@@ -172,7 +196,11 @@ details ul{margin:4px 0 0 16px;font-size:13.5px}
       <label><input type="checkbox" data-finder-filter="instock"> In stock</label>
       <label><input type="checkbox" data-finder-filter="counted"> Seed count stated</label>
     </fieldset>
-    <p class="status" id="finder-status" aria-live="polite">Loading this week's prices&hellip;</p>
+    <p class="status" id="finder-status" aria-live="polite">Loading the latest price read&hellip;</p>
+    <div class="finder-retry-row" id="finder-index-recovery" hidden>
+      <button type="button" class="finder-retry" id="finder-retry-index">Retry prices</button>
+      <a href="#finder-stores-heading">Browse retailer websites</a>
+    </div>
     <details class="shopping" id="seed-shopping" hidden>
       <summary>My Seed Shopping List <span data-shopping-count></span></summary>
       <p>Save varieties, choose a retailer and exact pack size, and keep track of orders. Costs use the dated weekly feed, not live checkout prices.</p>
@@ -184,7 +212,7 @@ details ul{margin:4px 0 0 16px;font-size:13.5px}
     <div id="finder-popular"></div>
     <div id="finder-results" aria-live="polite"></div>
   </div>
-  <p id="finder-fallback">The finder needs JavaScript to search the weekly price data. The stores it reads are listed below.</p>
+  <p id="finder-fallback">Enable JavaScript to compare prices, or <a href="#finder-stores-heading">check retailer websites directly</a>.</p>
 
   <section class="how" aria-labelledby="how-h">
     <h2 id="how-h">Where the numbers come from</h2>
@@ -194,7 +222,8 @@ details ul{margin:4px 0 0 16px;font-size:13.5px}
       <li><strong>Matching</strong> lines up the same variety name across stores. Spelling differences can split one variety into two rows, and two stores can use one name for slightly different selections.</li>
       <li><strong>Not included yet:</strong> stores that block automated reads or publish no product data, such as Park Seed, Seed Savers Exchange, High Mowing, Southern Exposure and Fedco. Johnny's is read for tomatoes, peppers, cucumbers and beans.</li>
     </ul>
-    <h3>Stores in this week's data</h3>
+    <h3 id="finder-stores-heading">Retailer websites</h3>
+    <p>These links go to retailer sites. Check each store for current prices and stock.</p>
     <ul class="stores" id="finder-stores">
       <li><a href="https://www.rareseeds.com/" rel="noopener" target="_blank">Baker Creek</a> (MO)</li>
       <li><a href="https://www.johnnyseeds.com/" rel="noopener" target="_blank">Johnny&#39;s</a> (ME)</li>
@@ -222,6 +251,6 @@ details ul{margin:4px 0 0 16px;font-size:13.5px}
 </main>
 <style>.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}</style>
 <script src="/assets/seed-shopping.js" defer></script>
-<script src="/assets/seed-finder.js" defer></script>
+<script src="/assets/seed-finder.js?v=20261207-responsive-offers" defer></script>
 </body>
 </html>

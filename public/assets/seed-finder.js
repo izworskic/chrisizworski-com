@@ -11,6 +11,8 @@
   var list = document.getElementById('finder-names');
   var results = document.getElementById('finder-results');
   var status = document.getElementById('finder-status');
+  var indexRecovery = document.getElementById('finder-index-recovery');
+  var indexRetry = document.getElementById('finder-retry-index');
   var chips = document.getElementById('finder-crops');
   var popular = document.getElementById('finder-popular');
   var storesEl = document.getElementById('finder-stores');
@@ -104,13 +106,17 @@
     var sizes = o.z.length > 1 ? '<details><summary>' + o.z.length + ' sizes</summary><ul>' + o.z.map(function (z) {
       return '<li>' + esc(z[0]) + ': ' + money(z[1]) + (z[2] ? ' (' + cents(z[1] / z[2]) + ' per seed)' : '') + (z[3] === 0 ? ', sold out' : '') + '</li>';
     }).join('') + '</ul></details>' : '';
-    return '<tr' + (o.a === 0 ? ' class="sold"' : '') + '>' +
-      '<th scope="row"><a href="' + esc(o.u) + '" rel="noopener" target="_blank" data-seed-retailer>' + esc(store.name) + '</a>' + (o.b ? '<span class="brand">' + esc(o.b) + ' packet</span>' : '') + '<span class="listing">' + esc(o.t) + '</span></th>' +
-      '<td class="num">' + money(o.p) + '</td>' +
-      '<td class="num">' + (o.sd ? Number(o.sd).toLocaleString('en-US') : '<span class="na">not stated</span>') + '</td>' +
-      '<td class="num per">' + (o.ps != null ? cents(o.ps) : '<span class="na">n/a</span>') + (o.bp != null ? '<span class="bulk">' + cents(o.bp) + ' in bulk</span>' : '') + '</td>' +
-      '<td class="num">' + (o.d ? (o.d[0] === o.d[1] ? o.d[0] : o.d[0] + '–' + o.d[1]) : '') + '</td>' +
-      '<td>' + tags.join(', ') + sizes + '</td></tr>';
+    var smallest = o.z.find(function (z) {
+      return z[1] === o.p && (z[2] || 0) === (o.sd || 0) && (o.a === 0 || z[3] !== 0);
+    });
+    function label(name) { return '<span class="offer-field-label" aria-hidden="true">' + name + '</span>'; }
+    return '<tr role="row"' + (o.a === 0 ? ' class="sold"' : '') + '>' +
+      '<th scope="row" role="rowheader"><a href="' + esc(o.u) + '" rel="noopener" target="_blank" data-seed-retailer aria-label="' + esc(store.name) + ' retailer listing">' + esc(store.name) + '</a><span class="retailer-action" aria-hidden="true">Retailer listing</span>' + (o.b ? '<span class="brand">' + esc(o.b) + ' packet</span>' : '') + '<span class="listing">' + esc(o.t) + '</span></th>' +
+      '<td class="num" role="cell">' + label('Smallest pack') + money(o.p) + (smallest ? '<span class="pack-label">' + esc(smallest[0]) + '</span>' : '') + '</td>' +
+      '<td class="num" role="cell">' + label('Seed count') + (o.sd ? Number(o.sd).toLocaleString('en-US') : '<span class="na">not stated</span>') + '</td>' +
+      '<td class="num per" role="cell">' + label('Per seed') + (o.ps != null ? cents(o.ps) : '<span class="na">n/a</span>') + (o.bp != null ? '<span class="bulk">' + cents(o.bp) + ' in bulk</span>' : '') + '</td>' +
+      '<td class="num" role="cell">' + label('Days') + (o.d ? (o.d[0] === o.d[1] ? o.d[0] : o.d[0] + '–' + o.d[1]) : '<span class="na">not stated</span>') + '</td>' +
+      '<td class="offer-extra" role="cell">' + (tags.length || sizes ? label('Options and notes') + tags.join(', ') + sizes : '') + '</td></tr>';
   }
 
   function listingCount(offers) {
@@ -145,7 +151,7 @@
       (shopping ? '<button type="button" class="save-variety" data-save-crop="' + esc(cropId) + '" data-save-name="' + esc(v.n) + '">' + (shopping.has(cropId, v.n) ? 'Saved to list' : 'Save variety') + '</button>' : '') +
       packetAnswer(offers) +
       '<p class="vsum">' + listingCount(offers) + ' ' + spread + '</p>' +
-      '<div class="tablewrap"><table><thead><tr><th scope="col">Store</th><th scope="col" class="num">Smallest pack</th><th scope="col" class="num">Seeds</th><th scope="col" class="num">Per seed</th><th scope="col" class="num">Days</th><th scope="col">Notes</th></tr></thead><tbody>' +
+      '<div class="tablewrap offer-wrap"><table class="offer-table" role="table" aria-label="Retailer offers for ' + esc(v.n) + '"><thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Store</th><th scope="col" role="columnheader" class="num">Smallest pack</th><th scope="col" role="columnheader" class="num">Seeds</th><th scope="col" role="columnheader" class="num">Per seed</th><th scope="col" role="columnheader" class="num">Days</th><th scope="col" role="columnheader">Notes</th></tr></thead><tbody role="rowgroup">' +
       offers.map(offerRow).join('') + '</tbody></table></div></section>';
   }
 
@@ -171,8 +177,10 @@
   // Each search gets a number. A slow response from an earlier search is dropped, so it can
   // never replace the results of the search the visitor made last.
   var generation = 0;
+  var retrySearch = null;
   function run(q, push, trigger, exactCrop) {
     var mine = ++generation;
+    retrySearch = null;
     function current() { return mine === generation; }
     function show(html) {
       results.innerHTML = (exactCrop && shopping ? '<button type="button" class="save-variety" data-back-saved>Back to saved seeds</button>' : '') + html;
@@ -183,7 +191,11 @@
       target.focus({ preventScroll: true });
       (results.querySelector('[data-back-saved]') || target).scrollIntoView({ block: 'start', behavior: 'instant' });
     }
-    function failed() { if (current()) show('<p class="none">The price data did not load. Try again in a minute.</p>'); }
+    function failed() {
+      if (!current()) return;
+      retrySearch = function (button) { run(q, false, button, exactCrop); };
+      show('<div class="finder-recovery"><p class="none">The price data did not load for this search.</p><button type="button" class="finder-retry" data-finder-retry-search>Retry this search</button><a href="#finder-stores-heading">Browse retailer websites</a></div>');
+    }
     q = String(q || '').trim();
     if (push) {
       var url = q ? '?q=' + encodeURIComponent(q) + (exactCrop ? '&crop=' + encodeURIComponent(exactCrop) : '') : location.pathname;
@@ -302,13 +314,22 @@
   });
 
   app.addEventListener('click', function (e) {
+    var retry = e.target.closest('[data-finder-retry-search]');
+    if (retry && retrySearch) { retrySearch(retry); return; }
     var a = e.target.closest('[data-q]');
     if (!a) return;
     e.preventDefault();
     run(a.getAttribute('data-q'), true, a);
   });
 
-  fetch(DATA + 'index.json').then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).then(function (d) {
+  var loadingIndex = false;
+  function fetchIndex() {
+    if (loadingIndex) return;
+    loadingIndex = true;
+    if (indexRecovery) indexRecovery.hidden = true;
+    status.classList.remove('stale');
+    status.textContent = 'Loading the latest price read…';
+    fetch(DATA + 'index.json').then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).then(function (d) {
     index = d;
     index.cropLabels = {};
     d.crops.forEach(function (c) { index.cropLabels[c.crop] = c.label; });
@@ -333,9 +354,21 @@
     }).join('') + '</ul>';
     list.innerHTML = d.names.filter(function (n) { return n[2] > 1; }).slice(0, 3000).map(function (n) { return '<option value="' + esc(n[0]) + '">'; }).join('');
     storesEl.innerHTML = d.stores.map(function (s) {
-      return '<li><a href="' + esc(s.site) + '" rel="noopener" target="_blank">' + esc(s.name) + '</a>' + (s.state ? ' (' + esc(s.state) + ')' : '') + ': ' + (s.ok ? s.offers.toLocaleString('en-US') + ' seed listings' : 'not read this week') + '</li>';
+      return '<li><a href="' + esc(s.site) + '" rel="noopener" target="_blank">' + esc(s.name) + '</a>' + (s.state ? ' (' + esc(s.state) + ')' : '') + ': ' + (s.ok ? s.offers.toLocaleString('en-US') + ' seed listings' : 'not checked in this update') + '</li>';
     }).join('');
     if (shopping) shopping.refresh(d);
     restoreQuery(true);
-  }).catch(function () { status.textContent = 'The price data did not load. Try again in a minute.'; status.classList.add('stale'); if (shopping) shopping.refresh(null); restoreQuery(true); });
+    }).catch(function () {
+      status.textContent = 'The price data did not load. Check retailer websites for current prices.';
+      status.classList.add('stale');
+      if (indexRecovery) indexRecovery.hidden = false;
+      if (shopping) shopping.refresh(null);
+      restoreQuery(true);
+    }).finally(function () { loadingIndex = false; });
+  }
+  if (indexRetry) indexRetry.addEventListener('click', function () {
+    input.focus({ preventScroll: true });
+    fetchIndex();
+  });
+  fetchIndex();
 })();

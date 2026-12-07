@@ -6,7 +6,7 @@
 // Run: NODE_PATH=<dir with playwright> CHROME_PATH=/usr/bin/google-chrome node scripts/verify-seed-finder-browser.cjs
 const {chromium}=require('playwright'),{spawn}=require('node:child_process'),fs=require('node:fs');
 const assert=require('node:assert/strict');
-const PORT=8766,BASE=`http://127.0.0.1:${PORT}`,OUT='artifacts/seed-finder-browser';
+const PORT=Number(process.env.SEED_FINDER_BROWSER_PORT || 8766),BASE=`http://127.0.0.1:${PORT}`,OUT=process.env.SEED_FINDER_BROWSER_OUTPUT || 'artifacts/seed-finder-browser';
 const DATA='https://raw.githubusercontent.com/izworskic/chrisizworski-com/seed-finder-data/seed-finder/';
 
 const offer=(s,o)=>({s,n:o.n||'Cherokee Purple',t:o.t||'Cherokee Purple Tomato',u:`https://example.com/${s}`,p:o.p,sd:o.sd,ps:o.sd?Math.round(o.p/o.sd*1e4)/1e4:undefined,z:o.z||[['Packet',o.p,o.sd??null]],d:o.d,o:o.o,h:o.h,e:o.e,op:o.op,a:o.a});
@@ -34,7 +34,7 @@ const index=(ageDays,now=Date.now())=>({schema:1,generatedAt:new Date(now-ageDay
   browser=await chromium.launch({executablePath:process.env.CHROME_PATH||'/usr/bin/google-chrome',headless:true,args:['--no-sandbox','--disable-dev-shm-usage']});
   fs.mkdirSync(OUT,{recursive:true});
   // Data routes: fixture JSON, optional delay per crop, optional index failure or age.
-  async function open(width,{ageDays=1,failIndex=false,delay={},delayIndex=0,js=true,query='',now}={}){
+  async function open(width,{ageDays=1,failIndex=false,failCrop=false,delay={},delayIndex=0,js=true,query='',now}={}){
    const ctx=await browser.newContext({viewport:{width,height:900},deviceScaleFactor:1,javaScriptEnabled:js,reducedMotion:'reduce'});
    const page=await ctx.newPage();
    if(now)await page.clock.setFixedTime(now);
@@ -44,11 +44,12 @@ const index=(ageDays,now=Date.now())=>({schema:1,generatedAt:new Date(now-ageDay
     if(url.startsWith(BASE))return route.continue();
     if(url===DATA+'index.json'){
      if(delayIndex)await new Promise(r=>setTimeout(r,delayIndex));
-     if(failIndex)return route.fulfill({status:500,body:'error'});
+     if(typeof failIndex==='function'?failIndex():failIndex)return route.fulfill({status:500,body:'error'});
      return route.fulfill({status:200,contentType:'application/json',body:JSON.stringify(index(ageDays,now))});
     }
     const m=url.match(/crops\/([a-z-]+)\.json$/);
     if(url.startsWith(DATA)&&m&&crops[m[1]]){
+     if(typeof failCrop==='function'?failCrop(m[1]):failCrop)return route.fulfill({status:500,body:'error'});
      if(delay[m[1]])await new Promise(r=>setTimeout(r,delay[m[1]]));
      return route.fulfill({status:200,contentType:'application/json',body:JSON.stringify(crops[m[1]])});
     }
@@ -89,6 +90,27 @@ const index=(ageDays,now=Date.now())=>({schema:1,generatedAt:new Date(now-ageDay
    await rows.nth(1).locator('summary').click();
    assert.match(await rows.nth(1).locator('details').innerText(),/100 seeds: \$14\.95 \(15¢ per seed\), sold out/);
    await page.screenshot({path:`${OUT}/variety-${width}.png`,fullPage:true});
+   if(width<=768){
+    const table=page.getByRole('table',{name:'Retailer offers for Cherokee Purple'});
+    const listing=rows.nth(1);
+    const packFields=listing.getByRole('cell');
+    assert.equal(await table.count(),1);
+    assert.equal(await table.getByRole('columnheader').count(),6,'header associations remain exposed on mobile');
+    assert.match(await listing.getByRole('link',{name:'Territorial Seed retailer listing'}).getAttribute('href'),/example\.com\/territorial/);
+    assert.match(await packFields.nth(0).innerText(),/Smallest pack\s+\$4\.95\s+20 seeds/);
+    assert.match(await packFields.nth(1).innerText(),/Seed count\s+20/);
+    assert.match(await packFields.nth(2).innerText(),/Per seed\s+25¢/);
+    await listing.scrollIntoViewIfNeeded();
+    const sameView=await listing.evaluate(row=>{
+     const save=row.closest('.variety').querySelector('.save-variety').getBoundingClientRect();
+     const link=row.querySelector('[data-seed-retailer]').getBoundingClientRect();
+     const visible=[link,...[...row.querySelectorAll('td')].slice(0,3).map(x=>x.getBoundingClientRect())];
+     return save.top>=0 && save.bottom<=innerHeight && visible.every(r=>r.top>=save.bottom && r.bottom<=innerHeight&&r.left>=0&&r.right<=innerWidth) &&
+      row.closest('.offer-wrap').scrollWidth <= row.closest('.offer-wrap').clientWidth+1;
+    });
+    assert.equal(sameView,true,`retailer, price, count, unit price and Save variety fit together at ${width}`);
+    await page.screenshot({path:`${OUT}/complete-offer-${width}.png`});
+   }
    // Saved list: exact pack, quantity, subtotals, persistence and ordered state.
    await page.locator('[data-save-name="Cherokee Purple"]').click();
    const shopping=page.locator('#seed-shopping');
@@ -172,6 +194,37 @@ const index=(ageDays,now=Date.now())=>({schema:1,generatedAt:new Date(now-ageDay
    await page.locator('#finder-q').fill('Cherokee Pur');
    await page.locator('#finder-status').filter({hasText:failIndex?/did not load/:/Prices read from/}).waitFor();
    assert.equal(await page.locator('#finder-q').inputValue(),'Cherokee Pur');
+   await ctx.close();
+  }
+
+  // A transient feed failure has an actionable fallback without a page reload.
+  {
+   let attempts=0;
+   const {ctx,page}=await open(360,{failIndex:()=>++attempts===1,delayIndex:180});
+   await page.locator('#finder-q').fill('Cherry');
+   const retry=page.getByRole('button',{name:'Retry prices'});
+   await retry.waitFor();
+   assert.equal(await page.getByRole('link',{name:'Browse retailer websites'}).getAttribute('href'),'#finder-stores-heading');
+   await page.screenshot({path:`${OUT}/index-retry-360.png`});
+   await retry.click();
+   await page.locator('#finder-status').filter({hasText:/Prices read from/}).waitFor();
+   assert.equal(await page.locator('#finder-q').inputValue(),'Cherry');
+   assert.equal(await retry.isVisible(),false);
+   assert.equal(attempts,2);
+   await ctx.close();
+  }
+  {
+   let attempts=0;
+   const {ctx,page}=await open(390,{failCrop:crop=>crop==='tomato'&&++attempts===1});
+   await page.locator('#finder-status').filter({hasText:/Prices read from/}).waitFor();
+   await search(page,'Cherokee Purple');
+   await page.getByRole('button',{name:'Retry this search'}).waitFor();
+   await page.screenshot({path:`${OUT}/search-retry-390.png`});
+   await page.getByRole('button',{name:'Retry this search'}).click();
+   await page.getByRole('table',{name:'Retailer offers for Cherokee Purple'}).waitFor();
+   assert.equal(await page.evaluate(()=>document.activeElement.tagName),'H3');
+   assert.equal(attempts,2);
+   assert.match(page.url(),/q=Cherokee%20Purple$/);
    await ctx.close();
   }
 
