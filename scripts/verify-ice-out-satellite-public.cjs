@@ -4,23 +4,26 @@ const assert=require("node:assert/strict"),fs=require("node:fs"),path=require("n
 const {chromium}=require("playwright");
 const origin="https://chrisizworski.com",owner="https://lspp-ice-out.vercel.app",root="/national-tools/ice-out/";
 const slugs=["","lake-vermilion-minnesota/","mille-lacs-minnesota/","leech-lake-minnesota/","houghton-lake-michigan/","lake-winnipesaukee-new-hampshire/","moosehead-lake-maine/","lake-simcoe-ontario/","lake-of-the-woods/"];
-async function get(url){const r=await fetch(url,{signal:AbortSignal.timeout(25000),cache:"no-store"});assert.equal(r.status,200,url);return {url:r.url,text:await r.text()};}
+async function get(url){const r=await fetch(url,{signal:AbortSignal.timeout(25000),cache:"no-store"});assert.equal(r.status,200,url);return {url:r.url,text:await r.text(),cache:r.headers.get("x-vercel-cache"),age:r.headers.get("age"),etag:r.headers.get("etag")};}
 async function main(){
  const out=path.join(process.env.RUNNER_TEMP||"artifacts","ice-out-public-proof");fs.mkdirSync(out,{recursive:true});
- const pages=await Promise.all(slugs.map(async slug=>{
+ const settled=await Promise.allSettled(slugs.map(async slug=>{
   const url=origin+root+slug,p=await get(url);
-  assert.equal(p.url,url,"canonical redirect "+url);
-  assert.ok(p.text.includes('href="'+url+'"'),"canonical absent "+url);
-  const source=p.text.indexOf('src="'+owner+'/north-america/satellite-source.js?v=1"');
-  const app=p.text.indexOf('src="'+owner+'/north-america/app.js?v=satellite-continuity-v1"');
-  assert.ok(source>=0&&app>source,"client script order "+url);
-  assert.ok(p.text.includes("styles.css?v=satellite-continuity-v1"),"mobile css "+url);
-  for(const key of ["auto","noaa21","noaa20","modis","viirs","aqua"])assert.ok(p.text.includes('<option value="'+key+'">'),url+" "+key);
+  const scripts=[...p.text.matchAll(/<script\b[^>]*\bsrc=["']([^"']+)["']/gi)].map(m=>m[1]).filter(s=>s.includes("/north-america/"));
+  const source=scripts.indexOf(owner+"/north-america/satellite-source.js?v=1");
+  const app=scripts.indexOf(owner+"/north-america/app.js?v=satellite-continuity-v1");
   const schema=[...p.text.matchAll(/<script[^>]*type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/g)].map(m=>JSON.parse(m[1])).find(x=>x["@type"]==="WebApplication");
-  assert.equal(schema.url,url);
-  return {url,bytes:p.text.length,dateModified:schema.dateModified};
+  const failures=[];
+  if(p.url!==url||!p.text.includes('href="'+url+'"')||schema?.url!==url)failures.push("canonical");
+  if(source<0||app<=source)failures.push("client script order");
+  if(!p.text.includes("styles.css?v=satellite-continuity-v1"))failures.push("mobile css");
+  for(const key of ["auto","noaa21","noaa20","modis","viirs","aqua"])if(!p.text.includes('<option value="'+key+'">'))failures.push("sensor "+key);
+  return {url,bytes:p.text.length,dateModified:schema?.dateModified,cache:p.cache,age:p.age,etag:p.etag,scripts,failures,passed:failures.length===0};
  }));
- console.log(JSON.stringify({publicPages:pages.length,pages,passed:true}));
+ const pages=settled.map((r,i)=>r.status==="fulfilled"?r.value:{url:origin+root+slugs[i],passed:false,error:String(r.reason)});
+ console.log(JSON.stringify({publicPages:pages.length,pages,passed:pages.every(p=>p.passed)}));
+ fs.writeFileSync(path.join(out,"public-pages.json"),JSON.stringify(pages,null,2));
+ assert.ok(pages.every(p=>p.passed),"one or more public page contracts failed");
  const browser=await chromium.launch({channel:"chrome",headless:true,args:["--no-sandbox"]});
  const results=[];
  try{
