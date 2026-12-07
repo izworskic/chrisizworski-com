@@ -1,7 +1,59 @@
-(function(){'use strict';const E=window.CalciteEvidence;if(!E)return;const $=id=>document.getElementById(id),make=(tag,t)=>{const el=document.createElement(tag);if(t!==undefined)el.textContent=t;return el;},link=(t,url,primary=false)=>{const a=make('a',t);a.href=url;a.className='action-link'+(primary?' action-primary':'');return a;};const buttons=[...document.querySelectorAll('[data-place]')];let map=null,selected='harbor',markers=new Map(),mapScope='harbor';
-function select(id,pan){const p=E.places.find(x=>x.id===id);if(!p)return;selected=id;buttons.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.place===id)));const d=$('place-detail');d.replaceChildren(make('p','SELECTED VIEWPOINT'),make('h3',p.name),make('p',p.kind),make('p',p.detail),link('Official visitor information ↗',p.source));const row=make('p');row.className='place-action';row.append(link('Find '+p.name+' on map ↗','https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(p.maps),true));d.append(row);if(map){markers.forEach((m,k)=>m.setStyle({radius:k===id?9:6,weight:k===id?4:2}));if(pan){setScope('harbor');map.panTo(p.point,{animate:false});}}}
+(function(){'use strict';const E=window.CalciteEvidence;if(!E)return;const $=id=>document.getElementById(id),make=(tag,t)=>{const el=document.createElement(tag);if(t!==undefined)el.textContent=t;return el;};const buttons=[...document.querySelectorAll('[data-place]')],mapHost=$('harbor-map'),mapStage=$('map-stage'),mapFallback=$('map-fallback'),mapControls=$('map-controls'),viewAccess=$('view-access-link'),viewOfficial=$('view-access-official');if(!viewOfficial||!mapHost||!mapStage||!mapFallback||!mapControls||!viewAccess||!$('ais-passages')||!$('ais-vessel-details'))return;let map=null,selected='harbor',markers=new Map(),mapScope='harbor';
+const viewContext=document.querySelector('.view-context'),viewPhoto=document.querySelector('.view-photo');
+function setViewContext(id){
+ if(!viewContext||!viewPhoto)return;
+ viewContext.dataset.view=id;
+ const photo=viewPhoto.querySelector('[data-view-photo="'+id+'"]');
+ if(!photo)return;
+ for(const image of viewPhoto.querySelectorAll('[data-view-photo]'))image.hidden=image!==photo;
+ for(const caption of viewPhoto.querySelectorAll('[data-view-caption]'))caption.hidden=caption.dataset.viewCaption!==id;
+ function setMedia(state){
+  photo.dataset.media=state;
+  if(viewContext.dataset.view===id)viewPhoto.dataset.media=state;
+ }
+ viewPhoto.dataset.media=photo.dataset.media;
+ if(photo.dataset.media!=='idle')return;
+ requestAnimationFrame(()=>{
+  if(viewContext.dataset.view!==id||photo.dataset.media!=='idle')return;
+  setMedia('pending');
+  photo.addEventListener('load',async()=>{try{await photo.decode();setMedia('loaded');}catch{setMedia('unavailable');}},{once:true});
+  photo.addEventListener('error',()=>setMedia('unavailable'),{once:true});
+  photo.src=photo.dataset.source;
+ });
+}
+function harborFrame(scope){
+ if(scope!=='harbor'||selected!=='quarry'||mapHost.clientWidth>=550)return {padding:[28,28],maxZoom:14,animate:false};
+ const box=mapHost.getBoundingClientRect();
+ // Fit both stops into the visible upper map when practical, not by moving the document.
+ const visibleHeight=Math.max(76,Math.min(box.height-28,innerHeight-box.top-24));
+ return {paddingTopLeft:[26,18],paddingBottomRight:[26,Math.max(28,Math.round(box.height-visibleHeight))],maxZoom:14,animate:false};
+}
+function select(id,pan){const p=E.places.find(x=>x.id===id);if(!p)return;selected=id;setViewContext(id);
+for(const item of document.querySelectorAll('[data-map-place]')){
+ if(item.dataset.mapPlace===id)item.setAttribute('aria-current','location');
+ else item.removeAttribute('aria-current');
+}
+const mapsUrl='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(p.maps);
+$('view-access-name').textContent=p.name;$('view-access-note').textContent=id==='harbor'?'Public platform overlooking the loading docks.':'Public roadside turnout overlooking the quarry.';
+viewOfficial.href=p.source;viewOfficial.setAttribute('aria-label','Official visitor info for '+p.name);
+viewAccess.href=mapsUrl;viewAccess.setAttribute('aria-label','Open '+p.name+' in Google Maps');
+buttons.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.place===id)));const d=$('place-detail');d.replaceChildren(make('p','YOUR VIEWPOINT'),make('h3',p.name),make('p',p.kind),make('p',p.detail));if(map){markers.forEach((m,k)=>{
+ const active=k===id;
+ m.setStyle({radius:active?9:6,weight:active?4:2});
+ m.getTooltip()?.getElement()?.classList.toggle('selected-overlook',active);
+});if(pan)setScope('harbor');}}
 buttons.forEach(b=>{b.disabled=false;b.addEventListener('click',()=>select(b.dataset.place,true));});
-function startMap(){if(!window.L){$('map-status').textContent='Map unavailable. Choose a landmark below.';return;}try{const host=$('harbor-map');host.replaceChildren();map=L.map(host,{scrollWheelZoom:false,zoomAnimation:false,fadeAnimation:false,maxZoom:19});map.fitBounds([...E.places.map(p=>p.point),E.PORT],{padding:[28,28],maxZoom:14});L.control.scale({imperial:true,metric:false}).addTo(map);for(const p of E.places){const m=L.circleMarker(p.point,{radius:6,color:'#fff',weight:2,fillOpacity:1,fillColor:p.id==='harbor'?'#14664e':'#94602e'}).addTo(map);m.bindTooltip(make('span',p.name),{direction:'top'});m.on('click',()=>select(p.id,false));markers.set(p.id,m);}L.circleMarker(E.PORT,{radius:6,color:'#fff',weight:2,fillColor:'#94602e',fillOpacity:1}).addTo(map).bindTooltip('Calcite Breakwater Light 2; industrial landmark, not public access');select(selected,false);const fail=()=>{$('map-status').textContent='Basemap unavailable or incomplete. Landmark list remains usable; approximate references only.';};fetch('/api/carto-basemap-config',{signal:AbortSignal.timeout(5000)}).then(r=>{if(!r.ok)throw Error();return r.json();}).then(c=>{if(c.provider!=='CARTO'||typeof c.key!=='string'||!c.key.trim())throw Error();const tile=L.tileLayer('https://a.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png?key='+encodeURIComponent(c.key.trim()),{maxZoom:19,keepBuffer:1,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>'});let timer=null,raf=null,lastRange='',timedOut=false;
+function showBasemap(state,status){
+ const unavailable=state==='fallback';
+ if(unavailable&&(mapHost.contains(document.activeElement)||mapControls.contains(document.activeElement)))viewOfficial.focus({preventScroll:true});
+ mapStage.dataset.basemap=state;
+ mapHost.inert=state!=='ready';
+ mapControls.hidden=state!=='ready';
+ mapFallback.hidden=!unavailable;
+ $('map-status').textContent=status;
+}
+function showMapFallback(){showBasemap('fallback','Basemap unavailable. The notes above are orientation, not navigation.');}
+function startMap(){if(!window.L){showMapFallback();return;}try{showBasemap('loading','Loading basemap…');map=L.map(mapHost,{scrollWheelZoom:false,zoomAnimation:false,fadeAnimation:false,maxZoom:19});map.fitBounds([...E.places.map(p=>p.point),E.PORT],{padding:[28,28],maxZoom:14});L.control.scale({imperial:true,metric:false}).addTo(map);for(const p of E.places){const m=L.circleMarker(p.point,{radius:6,color:'#fff',weight:2,fillOpacity:1,fillColor:p.id==='harbor'?'#14664e':'#94602e'}).addTo(map);m.bindTooltip(make('span',p.name),{direction:p.id==='harbor'?'left':'right',offset:[p.id==='harbor'?-8:8,0],className:'public-overlook-label',opacity:1,permanent:true});m.on('click',()=>select(p.id,false));markers.set(p.id,m);}L.circleMarker(E.PORT,{radius:4,color:'#fff',weight:2,fillColor:'#546d7a',fillOpacity:1}).addTo(map).bindTooltip('Calcite Breakwater Light 2; industrial landmark, not public access');select(selected,false);fetch('/api/carto-basemap-config',{signal:AbortSignal.timeout(5000)}).then(r=>{if(!r.ok)throw Error();return r.json();}).then(c=>{if(c.provider!=='CARTO'||typeof c.key!=='string'||!c.key.trim())throw Error();const tile=L.tileLayer('https://a.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png?key='+encodeURIComponent(c.key.trim()),{maxZoom:19,keepBuffer:1,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>'});let timer=null,raf=null,lastRange='',timedOut=false;
  function assessTiles(){
   const zoom=map.getZoom(),bounds=map.getPixelBounds(),size=tile.getTileSize();
   const minX=Math.floor(bounds.min.x/size.x),maxX=Math.ceil(bounds.max.x/size.x)-1,minY=Math.floor(bounds.min.y/size.y),maxY=Math.ceil(bounds.max.y/size.y)-1;
@@ -15,31 +67,49 @@ function startMap(){if(!window.L){$('map-status').textContent='Map unavailable. 
    if(tile._isValidTile(coords))tiles.push(records.get([x,y,zoom].join(':')));
   }
   if(tiles.length&&tiles.every(t=>t&&t.classList.contains('leaflet-tile-loaded')&&t.complete&&t.naturalWidth>0)){
-   clearTimeout(timer);timer=null;timedOut=false;$('map-status').textContent='CARTO base map · approximate landmarks; not for navigation.';return;
+   clearTimeout(timer);timer=null;timedOut=false;showBasemap('ready','CARTO base map · approximate landmarks; not for navigation.');return;
   }
-  if(timedOut||tiles.some(t=>t&&t.complete&&t.naturalWidth===0)){clearTimeout(timer);timer=null;fail();return;}
-  $('map-status').textContent='Loading basemap…';
+  if(timedOut||tiles.some(t=>t&&t.complete&&t.naturalWidth===0)){clearTimeout(timer);timer=null;showMapFallback();return;}
+  if(mapStage.dataset.basemap!=='fallback')$('map-status').textContent='Loading basemap…';
   if(timer===null)timer=setTimeout(()=>{timer=null;timedOut=true;scheduleTiles();},6500);
  }
  function scheduleTiles(){if(raf!==null)return;raf=requestAnimationFrame(()=>{raf=null;assessTiles();});}
- tile.on('loading tileloadstart tileload tileerror load',scheduleTiles);map.on('moveend zoomend resize',scheduleTiles);tile.addTo(map);scheduleTiles();}).catch(fail);}catch{$('map-status').textContent='Map unavailable. Choose a landmark below.';}}
+ tile.on('loading tileloadstart tileload tileerror load',scheduleTiles);map.on('moveend zoomend resize',scheduleTiles);tile.addTo(map);scheduleTiles();}).catch(showMapFallback);}catch{showMapFallback();}}
 
 startMap();
 const harborButton=$('map-harbor'),destinationButton=$('map-destinations');
-function setScope(scope){mapScope=scope;harborButton.setAttribute('aria-pressed',String(scope==='harbor'));destinationButton.setAttribute('aria-pressed',String(scope==='destinations'));if(!map)return;const points=[...E.places.map(p=>p.point),E.PORT];if(scope==='destinations')for(const v of ships)points.push([v.lat,v.lon]);map.fitBounds(points,{padding:[28,28],maxZoom:14,animate:false});}
+function setScope(scope){mapScope=scope;mapHost.dataset.mapScope=scope;harborButton.setAttribute('aria-pressed',String(scope==='harbor'));destinationButton.setAttribute('aria-pressed',String(scope==='destinations'));if(!map)return;const points=[...E.places.map(p=>p.point),E.PORT];if(scope==='destinations')for(const v of ships)points.push([v.lat,v.lon]);map.fitBounds(points,harborFrame(scope));}
 harborButton.disabled=!map;harborButton.addEventListener('click',()=>setScope('harbor'));destinationButton.addEventListener('click',()=>setScope('destinations'));
 const icons=window.SeawayVesselIcons,stamp=new Intl.DateTimeFormat('en-US',{timeZone:'America/Detroit',month:'short',day:'numeric',hour:'numeric',minute:'2-digit',timeZoneName:'short'}),refresh=$('ais-refresh'),list=$('ais-vessels');let payload=null,blocked=false,busy=false,failed=false,ships=[],selectedShip=null,shipLayer=null;
+const passages=$('ais-passages'),vesselDetails=$('ais-vessel-details'),signal=passages.closest('.signal');
+function presentShipAction(hasShips){
+ const usePassages=!hasShips||failed;
+ signal.dataset.answer=usePassages?'passages':'reports';
+ signal.dataset.hasShips=String(hasShips);
+ signal.dataset.observed=String(hasShips);
+ vesselDetails.classList.toggle('action-primary',!usePassages);
+ if(!hasShips&&document.activeElement===vesselDetails)passages.focus({preventScroll:true});
+ vesselDetails.hidden=!hasShips;
+}
 const name=v=>typeof v.name==='string'&&v.name.trim()?v.name:'Vessel '+v.mmsi;
 function describe(v){return v.kind+' · '+(v.local?'Near Calcite area':v.approach?'Possible approach':'Reported Calcite destination')+' · '+v.distance.toFixed(1)+' nm straight-line from Calcite · '+(v.motion.state==='unknown'?'Motion unknown':v.motion.state==='low-reported-speed'?'Low reported speed':v.speedKnots.toFixed(1)+' kn')+' · '+(Number.isFinite(v.lengthMeters)&&v.lengthMeters>0?Math.round(v.lengthMeters*3.28084)+' ft':'Length unknown')+' · Reported '+stamp.format(new Date(v.seen));}
 function chooseShip(id,pan){selectedShip=id;draw();const v=ships.find(x=>x.mmsi===id);if(v&&map&&pan){setScope(v.local?'harbor':'destinations');map.panTo([v.lat,v.lon],{animate:false});}}
-function draw(){const active=document.activeElement,focusMarker=active?.dataset?.shipMarker,focusId=active?.dataset?.ship||focusMarker;const now=Date.now(),reports=E.observations(payload,now),destinations=E.destinationReports(payload,now)||[];ships=[...(reports||[]),...destinations];if(!ships.some(v=>v.mmsi===selectedShip))selectedShip=null;const local=ships.filter(v=>v.local),approach=ships.filter(v=>v.approach);
-$('signal-title').textContent=blocked?'Ship reports not authorized':local.length?local.length+' recent commercial ship report'+(local.length===1?'':'s')+' near Calcite':approach.length?'Possible inbound ship report':destinations.length?'Calcite destination reported; no local ship verified':'Ship activity is not verified';
-$('ais-answer').textContent=local.length?'Consider Harbor View if access permits. Nearby reports do not confirm berth occupancy, barge attachment or loading.':approach.length?name(approach[0])+' reports Calcite as destination and a course toward the port. No arrival time or loading is confirmed.':destinations.length?'Check the reported destinations below before planning a trip. These are not confirmed arrivals.':reports===null?'Current ship activity is unknown. Check the original passage reports before traveling.':'No qualifying recent report. The harbor may still have ships; Quarry View is an alternative when access permits.';
+function draw(){const active=document.activeElement,focusMarker=active?.dataset?.shipMarker,focusId=active?.dataset?.ship||focusMarker;const now=Date.now(),reports=E.observations(payload,now),destinations=E.destinationReports(payload,now)||[];ships=[...(reports||[]),...destinations];if(!ships.some(v=>v.mmsi===selectedShip))selectedShip=null;const local=ships.filter(v=>v.local),approach=ships.filter(v=>v.approach);presentShipAction(ships.length>0);
+const tripAdvice=$('ship-trip-advice');
+if(tripAdvice){
+ const recommendation=!failed&&local.length
+  ?'A ship was reported nearby. Check access first; no sighting is guaranteed.'
+  :'Check passages before a ship-only trip.';
+ if(tripAdvice.textContent!==recommendation)tripAdvice.textContent=recommendation;
+}
+
+$('signal-title').textContent=local.length?local.length+' recent commercial ship report'+(local.length===1?'':'s')+' near Calcite':approach.length?'Possible inbound ship report':destinations.length?'Calcite destination reported; no local ship verified':reports===null?'Ship reports unavailable':'No qualifying recent ship reports';
+$('ais-answer').textContent=local.length?'A nearby position is not proof of a berth, barge attachment or loading.':approach.length?name(approach[0])+' reports Calcite as destination and a course toward the port. No arrival time or loading is confirmed.':destinations.length?'Check the reported destinations below before planning a trip. These are not confirmed arrivals.':reports===null?'For a ship-watching trip, check BoatNerd’s Calcite passage reports. Current activity here is unknown.':'The harbor may still have ships. Check BoatNerd’s passage reports, or choose Quarry View if access permits.';
 $('ais-status').textContent=blocked?'Display authorization unavailable.':failed?(reports===null?'Refresh failed; no unexpired report set is available.':'Refresh failed; showing the last unexpired report set.'):reports?'Feed checked '+stamp.format(new Date(payload.checkedAt))+' · Continuous local reception unverified.':'Recent AIS evidence unavailable or expired.';
 $('ais-credit').textContent=ships.length?'Source: '+[...new Set(ships.map(v=>v.credit))].join(' · '):'';
 for(const [id,count] of [['count-local',local.length],['count-approach',approach.length],['count-destinations',destinations.length]])$(id).textContent=reports===null?'—':String(count);
 const closest=destinations.slice().sort((a,b)=>a.distance-b.distance)[0];$('destination-summary').textContent=closest?'Closest other reported Calcite destination: '+name(closest)+' · '+closest.distance.toFixed(0)+' nm straight-line. No arrival time implied.':'';destinationButton.disabled=!map||!ships.some(v=>!v.local);if(mapScope==='destinations'&&destinationButton.disabled)setScope('harbor');
-const destinationList=$('destination-vessels');list.replaceChildren();destinationList.replaceChildren();for(const v of ships){const b=make('button',name(v));b.type='button';b.dataset.ship=v.mmsi;b.setAttribute('aria-pressed',String(v.mmsi===selectedShip));b.addEventListener('click',()=>chooseShip(v.mmsi,true));const li=make('li');li.append(b,make('small',describe(v)));(v.local||v.approach?list:destinationList).append(li);}if(!reports?.length)list.append(make('li','No qualifying report; this is not an empty-port finding.'));if(!destinations.length)destinationList.append(make('li','No additional qualifying Calcite destination report.'));
+const destinationList=$('destination-vessels');list.replaceChildren();destinationList.replaceChildren();for(const v of ships){const b=make('button',name(v));b.type='button';b.dataset.ship=v.mmsi;b.setAttribute('aria-pressed',String(v.mmsi===selectedShip));b.addEventListener('click',()=>chooseShip(v.mmsi,true));const li=make('li');li.append(b,make('small',describe(v)));(v.local||v.approach?list:destinationList).append(li);}if(reports===null){list.append(make('li','Recent local reports are unavailable here. Check the BoatNerd passages above.'));destinationList.append(make('li','Recent Calcite destination reports are unavailable.'));}else{if(!reports.length)list.append(make('li','No qualifying report; this is not an empty-port finding.'));if(!destinations.length)destinationList.append(make('li','No additional qualifying Calcite destination report.'));}
 const v=ships.find(x=>x.mmsi===selectedShip),d=$('ais-detail');d.replaceChildren();if(v)d.append(make('h3',name(v)),make('p',describe(v)),make('p','Crew-entered destination: '+(v.destination||'Not reported')+'. No verified loading or berth.'));
 if(map&&icons){if(!shipLayer)shipLayer=L.layerGroup().addTo(map);shipLayer.clearLayers();for(const x of ships){const g=icons.icon({...x,speedKnots:x.motion.state==='unknown'?null:x.speedKnots},{zoom:map.getZoom(),selected:x.mmsi===selectedShip});const marker=L.marker([x.lat,x.lon],{icon:L.divIcon({className:'live-vessel-marker ship-map-marker soo-ais-symbol '+g.className,html:'<span class="ship-glyph" aria-hidden="true">'+g.html+'</span>',iconSize:g.size,iconAnchor:g.size.map(n=>n/2)}),title:name(x)}).addTo(shipLayer);marker.getElement().dataset.shipMarker=x.mmsi;marker.bindTooltip(make('span',name(x)));marker.on('click',()=>chooseShip(x.mmsi,false));}}
 if(focusId&&active&&!active.isConnected){const repl=focusMarker?[...document.querySelectorAll('[data-ship-marker]')].find(b=>b.dataset.shipMarker===focusId):[...document.querySelectorAll('[data-ship]')].find(b=>b.dataset.ship===focusId);(repl||[...document.querySelectorAll('[data-ship]')].find(b=>b.dataset.ship===focusId)||refresh).focus({preventScroll:true});}}

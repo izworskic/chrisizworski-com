@@ -113,7 +113,7 @@
   "failures": {
     "no-js": "Static viewpoint advice and original passage links remain usable.",
     "no-tiles": "Keep selected details and explicit map-unavailable status.",
-    "no-image": "No embedded cameras or photos used; original source links remain available.",
+    "no-image": "Historical image area collapses if load or decode fails; original photograph link and credit remain. Static decision remains available.",
     "stale-data": "Remove expired or revoked reports and retain static evidence."
   },
   "qa": {
@@ -125,10 +125,20 @@
       1440
     ],
     "browserStatus": "PENDING",
-    "browserRun": "https://github.com/izworskic/chrisizworski-com/actions/runs/47644370689",
-    "scopeNote": "Prior exact head 4210316 passed all workflows; inspected 390/1280 screenshots. This bounded decision and keyboard improvement requires fresh exact-head browser and source checks."
+    "browserRun": "https://github.com/izworskic/chrisizworski-com/actions/runs/47729890892",
+    "scopeNote": "All five viewport interaction checks, live CARTO and comparison jobs passed at 5c137408; photo naturalWidth confirmed but screenshot blank. New decode and in-viewport paint capture require exact-head verification. Independent creative review remains pending."
   },
-  "photos": [],
+  "photos": [
+    {
+      "depictedSubject": "Calcite quarry at Rogers City in July 2007",
+      "author": "Matt Bower",
+      "license": "CC BY-SA 2.0",
+      "sourceUrl": "https://upload.wikimedia.org/wikipedia/commons/e/e5/Michigan_Limestone_and_Chemical_quarry.jpg",
+      "creditUrl": "https://commons.wikimedia.org/wiki/File:Michigan_Limestone_and_Chemical_quarry.jpg",
+      "subjectMatch": "contextual",
+      "disclosure": "Historical view, not current conditions."
+    }
+  ],
   "release": {
     "implemented": {
       "status": "CONFIRMED",
@@ -148,5 +158,5 @@
       "status": "NOT_MEASURED"
     }
   },
-  "verificationLimit": "Draft commercial candidate; exact-head review, scorecard and local reception pending. No production or visitor outcome claim."
+  "verificationLimit": "Do not certify creative acceptance, photo painting, or production deployment from green CI; current gate remains pending. Local AIS coverage and historical arrival cohort remain unverified."
 }
