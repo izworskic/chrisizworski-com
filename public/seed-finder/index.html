@@ -116,6 +116,28 @@ details ul{margin:4px 0 0 16px;font-size:13.5px}
 .shopping button,.save-variety{min-height:44px;border:1px solid var(--fvfu-pine);border-radius:6px;background:white;color:var(--fvfu-pine);font:inherit;font-weight:600;padding:6px 12px;cursor:pointer}
 .shopping button:focus-visible,.save-variety:focus-visible,.shopping select:focus-visible,.shopping input:focus-visible{outline:3px solid #24523b;outline-offset:2px}
 .shopping-source{color:var(--fvfu-muted)}
+
+/* A miniature field notebook makes the packet-versus-unit-price tradeoff visible
+   without fetching a crop or showing a historical observation as a live quote. */
+.packet-ledger{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.45fr);gap:10px 18px;max-width:880px;margin:10px 0 4px;padding:13px 16px 10px;border-radius:6px;background:#153d32;color:#f9f4e4}
+.packet-ledger[hidden]{display:none}
+.packet-ledger-heading{min-width:0;align-self:center}.packet-ledger-heading p{margin:0;font-size:12px;color:#ebe3cd}
+.packet-ledger-heading .packet-ledger-kicker{color:#ffdc9a;font-size:10px;letter-spacing:.105em;font-weight:800}
+body.fvfu .packet-ledger-heading h2{margin:2px 0;font-family:var(--fvfu-display,Georgia,serif);font-size:clamp(19px,4.4vw,24px);line-height:1.07;color:#fff7e4}
+.packet-ledger-packs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0}
+.packet-ledger-packs>div{border-radius:3px;border-top:3px solid #d7a851;padding:5px 9px 6px;background:#f7eed9;color:#1d342b;min-width:0}
+.packet-ledger-packs>div+div{border-color:#a6be82}
+.packet-ledger-packs dt{font-weight:800;font-size:12px;line-height:1.25}
+.packet-ledger-packs dd{margin:0;font-size:12px;line-height:1.3;font-variant-numeric:tabular-nums}
+.packet-ledger-packs dd strong{font-size:19px;font-weight:800}
+.packet-ledger-packs dd b{color:#163e30}
+.packet-ledger .packet-ledger-note{grid-column:1/-1;margin:0;color:#f6ecd5;font-size:12px;line-height:1.3}
+@media(max-width:640px){
+ .packet-ledger{grid-template-columns:1fr;gap:6px;padding:9px}
+ .packet-ledger-heading{display:grid;gap:2px}body.fvfu .packet-ledger-heading h2{margin:0}
+ .packet-ledger-packs>div{padding:4px 6px}
+ .packet-ledger-packs dd strong{font-size:17px}
+}
 .finder-example{max-width:760px;border-left:3px solid var(--fvfu-pine);padding:0 10px;margin:8px 0 10px;background:var(--fvfu-mist)}
 .finder-example summary{min-height:44px;padding-block:9px;font-size:14px;font-weight:700}
 .finder-example summary span{display:inline;color:var(--fvfu-muted);font-size:12px;font-weight:500;margin-left:4px}
@@ -127,7 +149,7 @@ details ul{margin:4px 0 0 16px;font-size:13.5px}
   body.fvfu.seed-finder-page .site-header .fvfu-wordmark{font-size:clamp(18px,5vw,23px)}
   body.fvfu.seed-finder-page .site-header .site-title{font-size:12px;margin-top:1px}
   body.fvfu.seed-finder-page .site-nav{padding:0 6px;gap:0;font-size:12px;letter-spacing:0;text-transform:none;font-weight:650}
-  body.fvfu.seed-finder-page .site-nav a{padding:0 6px;min-height:44px}
+  body.fvfu.seed-finder-page .site-nav a{padding:0 5px;min-height:44px;white-space:nowrap}
   body.fvfu.seed-finder-page .site-nav a span{margin-left:3px}
 }
 .finder-example p{font-size:14px;margin:0 0 5px;overflow-wrap:anywhere}
@@ -196,10 +218,10 @@ details ul{margin:4px 0 0 16px;font-size:13.5px}
 </header>
 <nav class="site-nav" aria-label="Garden tools and farm">
   <a href="/michigan-gardening/" aria-label="Garden tools">Garden</a>
-  <a href="/seed-catalogs/">Seed catalogs</a>
+  <a href="/seed-catalogs/" aria-label="Seed catalogs">Catalogs</a>
   <a href="/heirloom-variety-matchmaker/" aria-label="Heirloom variety matchmaker">Matchmaker</a>
   <a href="/seed-starting-guide/">Seed starting</a>
-  <a href="https://freighterviewfarms.com" target="_blank" rel="noopener" aria-label="Farm site (Freighter View Farms, opens in a new tab)">Farm site <span aria-hidden="true">&#x2197;</span></a>
+  <a href="https://freighterviewfarms.com" target="_blank" rel="noopener" aria-label="Farm site (Freighter View Farms, opens in a new tab)">Farm</a>
 </nav>
 <main class="wrap">
   <p class="kicker">Seed Finder</p>
@@ -213,8 +235,28 @@ details ul{margin:4px 0 0 16px;font-size:13.5px}
       <datalist id="finder-names"></datalist>
       <button type="submit">Compare</button>
     </form>
+    <section class="packet-ledger" id="packet-ledger" aria-labelledby="packet-ledger-title">
+      <div class="packet-ledger-heading">
+        <p class="packet-ledger-kicker">FROM THE SEED BENCH</p>
+        <h2 id="packet-ledger-title">Same tomato, different value</h2>
+        <p>Cherokee Purple · Past example, <time datetime="2026-12-01">Dec 1, 2026</time></p>
+      </div>
+      <dl class="packet-ledger-packs">
+        <div>
+          <dt>MIgardener</dt>
+          <dd><strong>$2.20</strong> <span>for 25 seeds</span></dd>
+          <dd><b>8.8¢</b> per seed</dd>
+        </div>
+        <div>
+          <dt>Burpee</dt>
+          <dd><strong>$7.95</strong> <span>for 100 seeds</span></dd>
+          <dd><b>7.95¢</b> per seed</dd>
+        </div>
+      </dl>
+      <p class="packet-ledger-note">Small pack: lower total. Large pack: lower cost per seed. Past prices, before shipping and tax.</p>
+    </section>
     <details class="finder-example" id="finder-example">
-      <summary>Try Cherokee Purple <span>Pack and per-seed prices</span></summary>
+      <summary>Check latest Cherokee Purple prices</summary>
       <p id="finder-example-status" aria-live="polite">Checking which prices are available from the latest store read…</p>
       <ul class="example-offers" id="finder-example-offers" hidden></ul>
       <a class="example-compare" id="finder-example-compare" href="?q=Cherokee%20Purple" data-q="Cherokee Purple" hidden>Compare Cherokee Purple</a>
@@ -283,6 +325,6 @@ details ul{margin:4px 0 0 16px;font-size:13.5px}
 </main>
 <style>.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}</style>
 <script src="/assets/seed-shopping.js?v=20261207-offer-first" defer></script>
-<script src="/assets/seed-finder.js?v=20261207-first-useful" defer></script>
+<script src="/assets/seed-finder.js?v=20261207-packet-ledger" defer></script>
 </body>
 </html>

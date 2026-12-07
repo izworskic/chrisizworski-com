@@ -16,6 +16,7 @@
   var chips = document.getElementById('finder-crops');
   var popular = document.getElementById('finder-popular');
   var example = document.getElementById('finder-example');
+  var packetLedger = document.getElementById('packet-ledger');
   var exampleStatus = document.getElementById('finder-example-status');
   var exampleLink = document.getElementById('finder-example-compare');
   var exampleOffers = document.getElementById('finder-example-offers');
@@ -28,6 +29,7 @@
   // may restore committed results, but must not replace a visitor's draft.
   var initialQuery = new URLSearchParams(location.search).get('q');
   if (initialQuery !== null) input.value = initialQuery.trim();
+  if (packetLedger) packetLedger.hidden = !!input.value;
   app.hidden = false;
   var noscript = document.getElementById('finder-fallback');
   if (noscript) noscript.hidden = true;
@@ -246,6 +248,7 @@
     }
     if (!preserveDraft) input.value = q;
     if (example) example.hidden = !!q;
+    if (packetLedger) packetLedger.hidden = !!q;
     if (!index) {
       if (exactCrop) show('<p class="none">Current listings are unavailable. Your saved selection has not changed.</p>');
       return;

@@ -194,7 +194,7 @@ const index=(ageDays,now=Date.now())=>({schema:1,generatedAt:new Date(now-ageDay
    await page.locator('#finder-status').filter({hasText:/Prices read from/}).waitFor();
    const example=page.locator('#finder-example');
    assert.equal(await example.evaluate(el=>el.compareDocumentPosition(document.querySelector('.filters'))&Node.DOCUMENT_POSITION_FOLLOWING),4);
-   assert.match(await example.locator('summary').innerText(),/pack and per-seed prices/i);
+   assert.match(await example.locator('summary').innerText(),/check latest Cherokee Purple prices/i);
    assert.equal(cropReads,0,'opening the tool does not fetch the example crop');
    await example.locator('summary').click();
    const exampleOffers=example.locator('#finder-example-offers');
@@ -283,16 +283,23 @@ const index=(ageDays,now=Date.now())=>({schema:1,generatedAt:new Date(now-ageDay
   for(const width of [360,390]){
    let cropReads=0;
    const {ctx,page}=await open(width,{saveData:true,delayIndex:420,delay:{tomato:560},failCrop:()=>{++cropReads;return false;}});
-   const field=page.locator('#finder-q'), example=page.locator('#finder-example');
+   const field=page.locator('#finder-q'), example=page.locator('#finder-example'), ledger=page.locator('#packet-ledger');
    await field.waitFor();
    assert.equal(await page.evaluate(()=>navigator.connection.saveData),true);
+   await ledger.getByRole('heading',{name:'Same tomato, different value'}).waitFor();
+   const initialLedger=await ledger.innerText();
+   assert.match(initialLedger,/Past example, Dec 1, 2026/);
+   assert.match(initialLedger,/MIgardener\s+\$2\.20 for 25 seeds\s+8\.8¢ per seed/);
+   assert.match(initialLedger,/Burpee\s+\$7\.95 for 100 seeds\s+7\.95¢ per seed/);
+   assert.match(initialLedger,/Past prices, before shipping and tax/);
+
    assert.equal(await page.locator('nav[aria-label="Garden tools and farm"] a').count(),5,'all useful navigation links remain available');
    const ready=await page.evaluate(()=>{
-    const field=document.querySelector('#finder-q').getBoundingClientRect(), proof=document.querySelector('#finder-example').getBoundingClientRect();
-    return field.top<350&&field.bottom<proof.top&&proof.bottom<500&&document.documentElement.scrollWidth<=innerWidth&&
+    const field=document.querySelector('#finder-q').getBoundingClientRect(), proof=document.querySelector('#packet-ledger').getBoundingClientRect(), facts=document.querySelector('.packet-ledger-packs').getBoundingClientRect();
+    return field.top<350&&field.bottom<proof.top&&facts.bottom<500&&proof.bottom<540&&document.documentElement.scrollWidth<=innerWidth&&
      Array.from(document.querySelectorAll('.site-nav a')).every(link=>link.getBoundingClientRect().height>=44);
    });
-   assert.equal(ready,true,'search first and early example cue remain visible at '+width);
+   assert.equal(ready,true,'search and actual dated example facts are visible early at '+width);
    await page.locator('#finder-status').filter({hasText:/Prices read from/}).waitFor();
    assert.equal(cropReads,0,'cold start on Save Data never reads the example crop');
    assert.equal(await example.locator('#finder-example-offers').isVisible(),false);
@@ -300,7 +307,9 @@ const index=(ageDays,now=Date.now())=>({schema:1,generatedAt:new Date(now-ageDay
    await search(page,'Tomato');
    await page.locator('#finder-results h2',{hasText:'Tomato'}).waitFor();
    assert.equal(cropReads,1);
+   assert.equal(await ledger.isVisible(),false,'historical example does not compete with current results');
    await search(page,'');
+   assert.equal(await ledger.innerText(),initialLedger);
    await example.getByText(/14¢\/seed/).waitFor();
    assert.equal(cropReads,1,'showing validated offers from a successfully loaded crop is cache-only');
    await page.screenshot({path:OUT+'/cached-proof-'+width+'.png'});
@@ -327,6 +336,7 @@ const index=(ageDays,now=Date.now())=>({schema:1,generatedAt:new Date(now-ageDay
   {
    const {ctx,page}=await open(390,{ageDays:30});
    await page.locator('#finder-status.stale').waitFor();
+   assert.match(await page.locator('#packet-ledger').innerText(),/Past prices, before shipping and tax/);
    const example=page.locator('#finder-example');
    await example.locator('summary').click();
    await example.getByText(/A current example is not available/).waitFor();
