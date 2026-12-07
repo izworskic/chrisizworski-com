@@ -1,0 +1,81 @@
+'use strict';
+// Offline comparison only. No changes to public pages, APIs, or data permissions.
+const {chromium}=require('playwright'),fs=require('node:fs'),path=require('node:path'),http=require('node:http'),assert=require('node:assert/strict'),crypto=require('node:crypto'),cp=require('node:child_process');
+const oldRoot=path.resolve('.calcite-control-base/public'),newRoot=path.resolve('public'),out=path.resolve('artifacts/rogers-city/paired-review');
+const legacyCss=`
+/* 1.2.1 proxy: compact operational answer and connected public-viewpoint atlas.
+   Retain the existing evidence contract and all controls. */
+main{max-width:1240px;padding:20px 24px 40px}
+h1{font-size:clamp(2rem,4vw,3rem);line-height:1.1;margin-bottom:6px}
+.lede{max-width:850px}
+.signal{margin:14px 0 16px;padding:12px 15px;grid-template-columns:minmax(0,1fr) auto;gap:12px}
+.signal h2{font-size:1.3rem}.signal p{margin:4px 0}
+.signal .eyebrow{margin-bottom:4px}.report-summary{margin:6px 0;padding:5px 0}
+.report-summary dd{font-size:1.35rem}.signal-actions{min-width:185px;gap:5px}
+.signal-actions .action-link{font-size:.85rem}
+.choice{margin:9px 0;gap:10px}.choice button{padding:10px 12px}
+.choice strong{font-size:clamp(1.2rem,2vw,1.65rem)}
+.atlas{grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:16px}
+#harbor-map{height:clamp(400px,49vh,520px)}
+#place-detail{padding:14px}.ships{margin-top:12px}
+.legacy-status-detail{border:0;padding:0;margin:3px 0 0}
+.legacy-status-detail summary{font-size:.8rem;min-height:44px;display:flex;align-items:center}
+#ais-credit:empty,#destination-summary:empty{display:none}
+.legacy-visit{font-size:.85rem;color:var(--muted);margin-top:8px}
+@media(max-width:740px){
+ main{padding:12px 14px 32px}
+ h1{font-size:clamp(1.95rem,7.2vw,2.5rem)}
+ .lede{font-size:.9rem;margin-bottom:5px}
+ .signal{display:block;margin:9px 0 12px;padding:9px 10px}
+ .signal .eyebrow{font-size:.64rem}.signal h2{font-size:1.15rem}
+ #ais-answer{font-size:.83rem}
+ .signal-actions{display:flex;flex-direction:row;flex-wrap:wrap;align-items:center;gap:5px}
+ .signal-actions button,.signal-actions .action-link{width:auto;flex:1 1 100px;font-size:.75rem;min-height:44px;padding:5px}
+ .choice strong{font-size:1.12rem}.choice small{font-size:.73rem}
+ .atlas{grid-template-columns:1fr;gap:10px}#harbor-map{height:340px}
+ .map-controls{margin:5px 0 8px}.map-controls button{flex:1;font-size:.8rem;padding:5px}
+}
+`;
+function legacyControl(html){
+ // Keep current user task, exact legacy engine, schema, all IDs and official links.
+ const counts=html.match(/<dl class="report-summary"[\s\S]*?<\/dl>/)?.[0];
+ const status=html.match(/<p id="ais-status"[\s\S]*?<\/p>/)?.[0];
+ const credit=html.match(/<p id="ais-credit"[\s\S]*?<\/p>/)?.[0];
+ if(!counts||!status||!credit)throw Error('legacy control source changed');
+ html=html.replace(counts,'').replace(status,'').replace(credit,'');
+ html=html.replace('<p id="destination-summary"', '<details class="legacy-status-detail"><summary>Report counts and source details</summary>'+counts+status+credit+'</details><p id="destination-summary"');
+ html=html.replace('Ship activity is not yet verified','Recent vessel reports').replace('Check the reports before making a freighter-only trip. A missing report does not mean the harbor is empty.','Choose a public viewpoint and check the most recent reports before traveling.');
+ html=html.replace('<h2 id="view-heading">Choose your view</h2>','<h2 id="view-heading">Find your viewing spot</h2>');
+ html=html.replace('</head>','<style>'+legacyCss+'</style></head>');
+ return html;
+}
+function serve(kind){const root=kind==='challenger'?newRoot:oldRoot;const s=http.createServer((req,res)=>{try{let f=path.resolve(root,'.'+new URL(req.url,'http://local').pathname);if(!f.startsWith(root+path.sep))return res.writeHead(403).end();if(fs.statSync(f).isDirectory())f=path.join(f,'index.html');res.setHeader('content-type',({'.html':'text/html','.css':'text/css','.js':'text/javascript','.png':'image/png','.jpg':'image/jpeg','.svg':'image/svg+xml','.webp':'image/webp'})[path.extname(f)]||'application/octet-stream');let bytes=fs.readFileSync(f);if(kind==='legacy-proxy'&&f.endsWith('/rogers-city-freighter-watch/index.html'))bytes=legacyControl(bytes.toString('utf8'));res.end(bytes);}catch{res.writeHead(404).end();}});return new Promise(resolve=>s.listen(0,'127.0.0.1',()=>resolve({s,origin:'http://127.0.0.1:'+s.address().port})));}
+const digest=f=>crypto.createHash('sha256').update(fs.readFileSync(f)).digest('hex');
+const kinds=['baseline','legacy-proxy','challenger'];
+(async()=>{fs.mkdirSync(out,{recursive:true});const servers=Object.fromEntries(await Promise.all(kinds.map(async k=>[k,await serve(k)])));const browser=await chromium.launch({executablePath:process.env.CHROME_PATH||undefined,headless:true,args:['--no-sandbox']});
+const head=cp.execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim(),baseline=cp.execFileSync('git',['-C','.calcite-control-base','rev-parse','HEAD'],{encoding:'utf8'}).trim(),key=[],rows=[];
+try{
+assert.equal(baseline,'75db2d05ad6d415ea20edb72a36d4305122493be');
+const ordered=kinds.slice();for(let i=ordered.length-1;i>0;i--){let j=crypto.randomInt(i+1);[ordered[i],ordered[j]]=[ordered[j],ordered[i]];}
+for(const kind of ordered){const label='P'+crypto.randomBytes(5).toString('hex');key.push({label,kind});for(const width of [390,1440])for(const state of ['unavailable','reported']){
+const p=await browser.newPage({viewport:{width,height:900},reducedMotion:'reduce'});try{
+await p.route('https://**/*',r=>r.abort());
+await p.route('**/api/carto-basemap-config',r=>r.fulfill({status:503,json:{}}));
+await p.route('**/api/freighter-ais?*',r=>{const seen=new Date(Date.now()-60000).toISOString();return state==='unavailable'?r.fulfill({status:503,json:{}}):r.fulfill({json:{ok:true,displayPolicy:'authorized-ship-watch-v1',checkedAt:seen,attribution:[{source:'aishub',credit:'Synthetic comparison fixture'}],vessels:[{mmsi:'123456789',name:'Fixture cargo',seen,source:'aishub',lat:45.4173,lon:-83.7733,shipType:70,speedKnots:0,course:0}]}});});
+await p.goto(servers[kind].origin+'/rogers-city-freighter-watch/');
+await p.locator('#map-status').filter({hasText:'Basemap unavailable'}).waitFor();
+if(state==='reported')await p.locator('#signal-title').filter({hasText:'1 recent commercial ship report'}).waitFor();else await p.waitForFunction(()=>document.querySelector('#ais-refresh')&&!document.querySelector('#ais-refresh').disabled&&document.querySelector('#ais-status').textContent.includes('Refresh failed'));
+const first=label+'-'+width+'-'+state+'.png',full=label+'-'+width+'-'+state+'-full.png';
+await p.screenshot({path:path.join(out,first)});await p.screenshot({path:path.join(out,full),fullPage:true});
+const measure=await p.evaluate(()=>{const top=s=>Math.round(document.querySelector(s).getBoundingClientRect().top);return {mapTop:top('#harbor-map'),statusTop:top('.signal'),choiceTop:top('.choice'),overflow:document.documentElement.scrollWidth>innerWidth};});
+assert.equal(measure.overflow,false);
+await p.locator('[data-place=quarry]').click();assert.match(await p.locator('#place-detail').innerText(),/Quarry View/);assert.match(await p.locator('#place-detail .action-primary').getAttribute('href'),/Quarry%20View/);
+await p.locator('[data-place=harbor]').click();assert.match(await p.locator('#place-detail').innerText(),/Harbor View/);
+if(state==='reported'){await p.locator('#ais-vessels button').click();assert.match(await p.locator('#ais-detail').innerText(),/Fixture cargo/);}
+const changed=label+'-'+width+'-'+state+'-changed.png';await p.screenshot({path:path.join(out,changed),fullPage:true});
+rows.push({label,width,state,first,firstSha256:digest(path.join(out,first)),full,fullSha256:digest(path.join(out,full)),changed,changedSha256:digest(path.join(out,changed)),measure,task:'AUTOMATED_PASS'});
+}finally{await p.close();}}}
+fs.writeFileSync(path.join(out,'reviewer-packet.json'),JSON.stringify({head,baseline,conditions:'All variants use matched synthetic AIS states and blocked external resources. Map/media delivery, human outcomes and independent creative scores remain unmeasured. One variant is a same-agent legacy method proxy, not an independent matched-budget control.',task:'Choose a public overlook for the quarry, find directions, return to Harbor View, distinguish a nearby report from confirmed loading. Assess first impression before full view. Record preference and evidence separately for each width/state; do not guess interaction from screenshots.',variants:rows.map(({measure,task,...row})=>row)},null,2));
+fs.writeFileSync(path.join(out,'coordinator-only.json'),JSON.stringify({head,baseline,key,rows,warning:'Do not provide answer key or structural results to blinded reviewers.'},null,2));
+console.log('Rendered '+rows.length+' matched variant/width/state comparisons. Automated connected-selection checks passed; independent preference NOT MEASURED.');
+}finally{await browser.close();for(const {s} of Object.values(servers))s.close();}})().catch(e=>{console.error(e);process.exitCode=1;});
