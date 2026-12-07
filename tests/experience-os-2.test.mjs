@@ -44,3 +44,6 @@ for(const v of policy.vetoes)test('noncompensable veto: '+v.id,()=>{const x=good
 test('valid no-map product is structurally eligible',()=>{const x=good();x.vetoes['map-afterthought'].status='NOT_APPLICABLE';assert.equal(assessCreative(x).status,'STRUCTURALLY_COMPLETE');});
 test('limited coverage or low feature count is not itself a penalty',()=>{const x=good();x.coverage='incomplete but truthfully disclosed';x.featureCount=1;assert.equal(assessCreative(x).status,'STRUCTURALLY_COMPLETE');});
 test('nested policy weights and vetoes cannot be mutated',()=>{assert.throws(()=>{policy.dimensions.U=0;},TypeError);assert.throws(()=>{policy.vetoes[0].allowNotApplicable=true;},TypeError);});
+
+test('exact decimal threshold and no rounding of overprecision',()=>{const x=good();[85,85,89,97,96,98].forEach((n,i)=>x.scores[Object.keys(policy.dimensions)[i]].score=n);assert.equal(assessCreative(x).evs,90);assert.equal(assessCreative(x).status,'STRUCTURALLY_COMPLETE');x.scores.R.score=97.99;assert.equal(assessCreative(x).status,'HOLD');x.scores.R.score=98.001;assert.equal(assessCreative(x).evs,null);});
+test('fragment aliases are one document, not two examples',()=>{for(const kind of ['external','internal']){const x=good();x.references.filter(r=>r.kind===kind).forEach((r,i)=>r.url='https://'+kind+'.example/#'+i);assert.equal(assessCreative(x).status,'HOLD');}});
