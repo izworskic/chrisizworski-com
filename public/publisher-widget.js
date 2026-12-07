@@ -4,6 +4,24 @@
   var ORIGIN = "https://chrisizworski.com";
   var CAMPAIGN = "chris_tool_widget";
 
+  // /api/mackinac verification contract (same rule as /mackinac-bridge-live/): verified, checked no more
+  // than 60 s ahead, and now <= min(fresh_until, checked + 6 min). Returns {checked, until} or null.
+  function bridgeCheck(o, now) {
+    var v = o && o.verification;
+    if (!o || o.available !== true || !v || v.state !== "verified") return null;
+    var checked = Date.parse(v.checked_at);
+    if (!isFinite(checked) || checked > now + 60000) return null;
+    var until = checked + 6 * 60000;
+    var stated = Date.parse(v.fresh_until);
+    if (isFinite(stated)) until = Math.min(until, stated);
+    return now <= until ? { checked: checked, until: until } : null;
+  }
+  function detroitTime(ms) {
+    try {
+      return new Intl.DateTimeFormat("en-US", { hour: "numeric", minute: "2-digit", timeZone: "America/Detroit", timeZoneName: "short" }).format(ms);
+    } catch (_) { return new Date(ms).toISOString().slice(11, 16) + " UTC"; }
+  }
+
   var TOOLS = {
     aurora: {
       title: "Northern Lights Michigan",
@@ -26,26 +44,30 @@
       eyebrow: "Straits conditions",
       description: "Official bridge status, current wind and approach-road context.",
       endpoint: ORIGIN + "/api/mackinac",
+      // Only a verified Bridge Authority check inside its window is shown as the status (the
+      // /mackinac-bridge-live/ rule); anything else says unconfirmed rather than show an older report.
+      // liveUntil tells the widget when to relabel, because a host page can stay open for hours.
       liveLabel: function (data) {
         var parts = [];
-        // Only a verified Bridge Authority check inside its window is shown as the status (the
-        // /mackinac-bridge-live/ rule); anything else says unconfirmed rather than show an older report.
         var o = data && data.official;
-        var v = o && o.verification;
-        var checked = v ? Date.parse(v.checked_at) : NaN;
-        var until = v ? Math.min(Date.parse(v.fresh_until), checked + 6 * 60000) : NaN;
-        var now = Date.now();
-        var verified = o && o.available === true && v && v.state === "verified" && isFinite(checked) &&
-          checked <= now + 60000 && now <= until;
-        parts.push(verified && o.title ? String(o.title) : "Bridge status unconfirmed");
-        var wind = Number(data && data.current_wind && data.current_wind.wind_mph);
-        var gust = Number(data && data.current_wind && data.current_wind.gust_mph);
-        if (Number.isFinite(wind)) {
-          var windText = "Wind " + Math.round(wind) + " mph";
-          if (Number.isFinite(gust) && gust > wind) windText += ", gust " + Math.round(gust);
-          parts.push(windText);
+        var check = bridgeCheck(o, Date.now());
+        parts.push(check && o.title
+          ? String(o.title) + " (verified " + detroitTime(check.checked) + ")"
+          : "Bridge status unconfirmed");
+        var w = data && data.current_wind;
+        var fresh = w && !w.stale;
+        var wind = fresh && typeof w.wind_mph === "number" && isFinite(w.wind_mph) ? w.wind_mph : null;
+        var gust = fresh && typeof w.gust_mph === "number" && isFinite(w.gust_mph) ? w.gust_mph : null;
+        if (wind != null) {
+          var windText = "Nearby wind " + Math.round(wind) + " mph";
+          if (gust != null && gust > wind) windText += ", gust " + Math.round(gust);
+          parts.push(windText + " (not on the bridge)");
         }
         return parts.join(" · ");
+      },
+      liveUntil: function (data) {
+        var check = bridgeCheck(data && data.official, Date.now());
+        return check ? check.until : null;
       }
     },
     buoys: {
@@ -197,10 +219,21 @@
           return response.json();
         })
         .then(function (data) {
-          var label = cfg.liveLabel(data);
-          if (!label) return;
-          live.textContent = label;
-          live.hidden = false;
+          var render = function () {
+            var label = cfg.liveLabel(data);
+            live.textContent = label || "";
+            live.hidden = !label;
+            if (typeof cfg.liveUntil !== "function") return;
+            var until = cfg.liveUntil(data);
+            clearTimeout(timer);
+            if (until) timer = setTimeout(render, Math.max(0, until - Date.now()) + 250);
+          };
+          var timer = null;
+          render();
+          if (typeof cfg.liveUntil === "function") {
+            document.addEventListener("visibilitychange", function () { if (document.visibilityState !== "hidden") render(); });
+            window.addEventListener("pageshow", render);
+          }
         })
         .catch(function () {
           live.hidden = true;

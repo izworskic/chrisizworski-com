@@ -46,26 +46,45 @@ test('I-75 Winter Drive: a verified check only, with the Authority report time a
   assert.match(read('public/assets/michigan-i75-winter-drive.js'), /Authority report time: ' \+ b\.issued \+ ' · verified with the Authority at '/);
 });
 
-async function runUpNorth(bridge) {
+function upNorthHarness(bridge, clock) {
   const elements = {};
+  const timers = [];
+  const listeners = {};
   const el = id => (elements[id] ||= { attrs: {}, textContent: '', setAttribute(k, v) { this.attrs[k] = v; } });
+  class ClockDate extends Date {
+    constructor(...a) { super(...(a.length ? a : [clock.now])); }
+    static now() { return clock.now; }
+  }
   const context = {
-    Date: FixedDate, Math, isFinite, String, Number, Promise, Error,
-    document: { getElementById: el, querySelector: () => null, querySelectorAll: () => [] },
+    Date: ClockDate, Math, isFinite, String, Number, Promise, Error, Intl,
+    setTimeout: (fn, ms) => { timers.push({ fn, at: clock.now + ms }); return timers.length; },
+    clearTimeout: id => { if (timers[id - 1]) timers[id - 1].fn = null; },
+    document: {
+      visibilityState: 'visible',
+      getElementById: el, querySelector: () => null, querySelectorAll: () => [],
+      addEventListener: (type, fn) => { (listeners[type] ||= []).push(fn); },
+    },
     fetch: async url => ({ ok: true, json: async () => (String(url).startsWith('/api/mackinac') ? bridge : {}) }),
     console: { log() {}, warn() {}, error() {} },
   };
-  context.window = context;
+  context.window = { addEventListener: (type, fn) => { (listeners[type] ||= []).push(fn); } };
   vm.runInNewContext(read('public/assets/up-north.js'), context);
-  await new Promise(r => setTimeout(r, 20));
-  return { state: el('v-bridge').attrs['data-state'], text: el('v-bridge').textContent, detail: el('d-bridge').textContent };
+  const view = () => ({ state: el('v-bridge').attrs['data-state'], text: el('v-bridge').textContent, detail: el('d-bridge').textContent });
+  const runDueTimers = () => { for (const t of timers) if (t.fn && t.at <= clock.now) { const fn = t.fn; t.fn = null; fn(); } };
+  return { view, runDueTimers, listeners, settle: () => new Promise(r => setTimeout(r, 20)) };
+}
+async function runUpNorth(bridge) {
+  const h = upNorthHarness(bridge, { now: NOW });
+  await h.settle();
+  return h.view();
 }
 
 test('Up North: verified status only; nearby wind is labelled off-bridge and never becomes the status', async () => {
   const ok = await runUpNorth(CASES.verified);
   assert.equal(ok.state, 'watch');
   assert.equal(ok.text, 'wind escort');
-  assert.match(ok.detail, /Nearby wind at Mackinaw City, not on the bridge, is about 41 mph/);
+  assert.match(ok.detail, /Verified with the Bridge Authority at 5:39 PM\./);
+  assert.match(ok.detail, /Nearby wind at Mackinaw City, not on the bridge, is about 41 mph/, 'names the station the reading came from');
   for (const name of ['reference', 'expired', 'noContract', 'unavailable']) {
     const out = await runUpNorth(CASES[name]);
     assert.equal(out.text, 'unconfirmed', name);
@@ -90,8 +109,12 @@ function extractBlock(src, startMarker) {
 test('publisher widget: the status label is the verified title or "unconfirmed", never a reference report', () => {
   const src = read('public/publisher-widget.js');
   const fnSrc = extractBlock(src.slice(src.indexOf('ORIGIN + "/api/mackinac"')), 'liveLabel: function (data)').replace(/^liveLabel: /, '');
-  const label = vm.runInNewContext('(' + fnSrc + ')', { Date: FixedDate, Math, isFinite, Number, String });
-  assert.equal(label(CASES.verified), 'Wind Escort · Wind 41 mph, gust 52');
+  // The helpers the label uses, taken from the same file.
+  const helpers = extractBlock(src, 'function bridgeCheck(o, now)') + '\n' + extractBlock(src, 'function detroitTime(ms)');
+  const label = vm.runInNewContext(helpers + '\n(' + fnSrc + ')', { Date: FixedDate, Math, isFinite, Number, String, Intl });
+  assert.match(label(CASES.verified), /^Wind Escort \(verified 5:39 PM E[SD]T\) · Nearby wind 41 mph, gust 52 \(not on the bridge\)$/);
+  const gustOnly = { ...CASES.verified, current_wind: { wind_mph: null, gust_mph: 30 } };
+  assert.doesNotMatch(label(gustOnly), /0 mph/, 'a missing wind reading never becomes 0 mph');
   for (const name of ['reference', 'expired', 'noContract', 'unavailable']) {
     assert.match(label(CASES[name]), /^Bridge status unconfirmed/, name);
     assert.doesNotMatch(label(CASES[name]), /All Clear/, name);
@@ -110,4 +133,43 @@ test('Circle Tour gateway: the verified title or "unconfirmed"; the live state f
     assert.deepEqual(decide(CASES[name]), { title: 'Current bridge status unconfirmed', verified: false }, name);
   }
   assert.match(src, /live\.dataset\.state = verified \? "live" : "degraded";/);
+});
+
+test('edge cases match the bridge page rule on every surface', () => {
+  const { RULES } = require('../public/assets/home-front.js');
+  const { readBridge } = require('../public/assets/michigan-i75-winter-drive.js');
+  const at = (checkedAgo, freshUntil) => response({ ...report, retrieval: 'authority-scheduled', verification: {
+    state: 'verified', checked_at: new Date(NOW - checkedAgo).toISOString(),
+    ...(freshUntil === undefined ? {} : { fresh_until: freshUntil === null ? 'not a date' : new Date(freshUntil).toISOString() }) } });
+  const homeShown = d => RULES.mackinac(d, NOW) !== null;
+  // Missing or invalid fresh_until: the page falls back to the check + 6 minutes; so does the home card.
+  assert.equal(homeShown(at(MIN)), true);
+  assert.equal(homeShown(at(MIN, null)), true);
+  // fresh_until later than the check + 6 minutes is capped at 6 minutes.
+  assert.equal(homeShown(at(6 * MIN + 1000, NOW + 60 * MIN)), false);
+  assert.equal(homeShown(at(6 * MIN, NOW + 60 * MIN)), true, 'the exact boundary is still inside');
+  // A check more than 60 s in the future is not trusted.
+  assert.equal(homeShown(at(-61_000, NOW + 10 * MIN)), false);
+  assert.equal(homeShown(at(-30_000, NOW + 10 * MIN)), true);
+  assert.equal(RULES.mackinac(at(MIN), NOW).until, NOW + 5 * MIN, 'the card carries its expiry');
+  // I-75 needs a stated window as well (it shows the Authority report time and our check time).
+  assert.equal(readBridge(at(6 * MIN + 1000, NOW + 60 * MIN), NOW), null);
+});
+
+test('Up North: a verified status turns "unconfirmed" by itself when its window ends, and on return to the tab', async () => {
+  const clock = { now: NOW };
+  const h = upNorthHarness(CASES.verified, clock);
+  await h.settle();
+  assert.equal(h.view().text, 'wind escort');
+  clock.now = NOW + 5 * MIN + 1000; // past fresh_until (NOW + 5 min)
+  h.runDueTimers();
+  assert.equal(h.view().text, 'unconfirmed');
+  assert.match(h.view().detail, /Current bridge status unconfirmed/);
+  // A throttled background tab: no timer fired, but showing the tab re-checks.
+  const clock2 = { now: NOW };
+  const h2 = upNorthHarness(CASES.verified, clock2);
+  await h2.settle();
+  clock2.now = NOW + 30 * MIN;
+  for (const fn of h2.listeners.visibilitychange || []) fn();
+  assert.equal(h2.view().text, 'unconfirmed');
 });
