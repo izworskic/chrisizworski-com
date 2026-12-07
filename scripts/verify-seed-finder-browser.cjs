@@ -268,7 +268,7 @@ const index=(ageDays,now=Date.now())=>({schema:1,generatedAt:new Date(now-ageDay
    assert.equal(await territorial.evaluate(el=>document.activeElement===el),true);
    assert.match(await exact.innerText(),/25 seeds · \$3\.50 per pack/,'cancel keeps the original pack and cost');
    await territorial.click();
-   await territorialRow.getByRole('button',{name:'Replace with 20-seed pack from Territorial Seed'}).click();
+   await territorialRow.getByRole('button',{name:'Replace saved pack with 20-seed pack from Territorial Seed'}).click();
    await exact.getByText(/20 seeds · \$4\.95 per pack/).waitFor();
    assert.match(await exact.innerText(),/Territorial Seed/);
    assert.match(await territorialRow.getByRole('status').innerText(),/Saved 20-seed pack/);
@@ -302,6 +302,7 @@ const index=(ageDays,now=Date.now())=>({schema:1,generatedAt:new Date(now-ageDay
    assert.equal(ready,true,'search and actual dated example facts are visible early at '+width);
    await page.locator('#finder-status').filter({hasText:/Prices read from/}).waitFor();
    assert.equal(cropReads,0,'cold start on Save Data never reads the example crop');
+   assert.ok(await page.getByRole('group',{name:'Browse by crop',exact:true}).getByRole('button',{name:'Tomato',exact:true}).isVisible());
    assert.equal(await example.locator('#finder-example-offers').isVisible(),false);
    // Explicit navigation wins; there is precisely one search crop request.
    await search(page,'Tomato');
@@ -542,6 +543,7 @@ const index=(ageDays,now=Date.now())=>({schema:1,generatedAt:new Date(now-ageDay
    await page.route(DATA+'index.json',route=>route.fulfill({status:500,body:'error'}));
    await page.reload({waitUntil:'domcontentloaded'});
    await page.locator('#finder-status',{hasText:/did not load/}).waitFor();
+   assert.equal(await page.locator('#finder-example').isVisible(),false,'an unavailable example stays hidden on deep-linked saved results');
    assert.match(await shopping.locator('[data-shopping-summary]').innerText(),/Current prices unavailable/);
    assert.equal(await shopping.locator('[data-shopping-selected-pack]').count(),0,'no false current identity when the feed fails');
    assert.match(await shopping.locator('[data-shopping-body]').innerText(),/Last saved:/);
@@ -616,6 +618,7 @@ const index=(ageDays,now=Date.now())=>({schema:1,generatedAt:new Date(now-ageDay
    const {ctx,page}=await open(390,{ageDays:30});
    await page.locator('#finder-status.stale').waitFor();
    assert.match(await page.locator('#finder-status').innerText(),/30 days old/);
+   await page.locator('#finder-example summary').filter({hasText:/Why latest prices aren’t available.*Older read:/}).waitFor();
    await page.screenshot({path:`${OUT}/stale-390.png`,fullPage:false});
    await ctx.close();
   }
@@ -623,6 +626,7 @@ const index=(ageDays,now=Date.now())=>({schema:1,generatedAt:new Date(now-ageDay
   {
    const {ctx,page}=await open(390,{failIndex:true});
    await page.locator('#finder-status',{hasText:/did not load/}).waitFor();
+   await page.locator('#finder-example summary').filter({hasText:/Why latest prices aren’t available.*Store read unavailable/}).waitFor();
    assert.ok(await page.locator('#finder-stores li').count()>=19,'static store list survives a data failure');
    await page.screenshot({path:`${OUT}/failed-390.png`,fullPage:false});
    await ctx.close();

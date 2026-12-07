@@ -18,6 +18,8 @@
   var example = document.getElementById('finder-example');
   var packetLedger = document.getElementById('packet-ledger');
   var exampleStatus = document.getElementById('finder-example-status');
+  var exampleAction = document.getElementById('finder-example-action');
+  var exampleRead = document.getElementById('finder-example-read');
   var exampleLink = document.getElementById('finder-example-compare');
   var exampleOffers = document.getElementById('finder-example-offers');
   var storesEl = document.getElementById('finder-stores');
@@ -77,6 +79,13 @@
     filterEls.forEach(function (el) { f[el.getAttribute('data-finder-filter')] = el.checked; });
     return f;
   }
+  function updateReadCue(state, label) {
+    if (!example || !exampleAction || !exampleRead) return;
+    example.dataset.read = state;
+    exampleAction.textContent = state === 'unavailable' ? 'Why latest prices aren’t available' : 'Check latest Cherokee Purple prices';
+    exampleRead.textContent = label;
+  }
+
   function held(o) {
     if (!index || index.priceHistorySchema !== 1) return false;
     var q = index.priceQuality;
@@ -192,9 +201,9 @@
     var priced = buyableOffers(offers).filter(function (o) { return Number.isFinite(o.ps); }).map(function (o) { return o.ps; });
     var spread = priced.length > 1 ? 'Price per seed runs from ' + cents(Math.min.apply(null, priced)) + ' to ' + cents(Math.max.apply(null, priced)) + '.' : '';
     return '<section class="variety"><h3>' + esc(v.n) + ' <span class="crop">' + esc(cropLabel) + '</span></h3>' +
+      '<div class="compare-decision"><p class="compare-decision-kicker">COMPARE &amp; SAVE</p>' + packetAnswer(offers) +
       (shopping ? '<button type="button" class="save-variety" data-save-crop="' + esc(cropId) + '" data-save-name="' + esc(v.n) + '">' + (shopping.has(cropId, v.n) ? 'Saved to list' : 'Save variety') + '</button>' : '') +
-      packetAnswer(offers) +
-      '<p class="vsum">' + listingCount(offers) + ' ' + spread + '</p>' +
+      '</div><p class="vsum">' + listingCount(offers) + ' ' + spread + '</p>' +
       '<div class="tablewrap offer-wrap"><table class="offer-table" role="table" aria-label="Retailer offers for ' + esc(v.n) + '"><thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Store</th><th scope="col" role="columnheader" class="num">Smallest pack</th><th scope="col" role="columnheader" class="num">Seeds</th><th scope="col" role="columnheader" class="num">Per seed</th><th scope="col" role="columnheader" class="num">Days</th><th scope="col" role="columnheader">Notes</th></tr></thead><tbody role="rowgroup">' +
       offers.map(function(o){return offerRow(o,v,cropId);}).join('') + '</tbody></table></div></section>';
   }
@@ -349,7 +358,7 @@
         } else if(receipt.status==='replace') {
           exact.setAttribute('data-replace-pack',receipt.previous);
           exact.textContent='Replace saved pack';
-          exact.setAttribute('aria-label','Replace with '+exact.getAttribute('data-pack-description'));
+          exact.setAttribute('aria-label','Replace saved pack with '+exact.getAttribute('data-pack-description'));
           action.querySelector('[data-pack-cancel]').hidden=false;
           message.textContent='Replace '+receipt.oldPack+' with '+receipt.newPack+'? Your pack quantity will stay the same.';
         } else {
@@ -457,6 +466,7 @@
     if (indexRecovery) indexRecovery.hidden = true;
     status.classList.remove('stale');
     status.textContent = 'Loading the latest price read…';
+    updateReadCue('loading', 'Checking store read…');
     fetch(DATA + 'index.json').then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).then(function (d) {
     index = d;
     index.cropLabels = {};
@@ -475,6 +485,13 @@
         : ' Price-quality evidence unavailable; current comparisons withheld.';
     }
     if (ageDays > 14) status.classList.add('stale');
+    var ranked = d.priceHistorySchema !== 1 || (q && q.observedAt===d.generatedAt && Array.isArray(q.heldStores) && Array.isArray(q.heldPackets) && Array.isArray(q.quarantinedStores));
+    if (!window.SeedShopping || !window.SeedShopping.recentFeed(d) || !ranked) {
+      updateReadCue('unavailable', ranked && Number.isFinite(ageDays) && ageDays > 14 ? 'Older read: '+day(d.generatedAt) : 'No verified recent read');
+    } else {
+      updateReadCue('available', 'Last read: '+day(d.generatedAt));
+    }
+
     chips.innerHTML = d.crops.slice(0, 16).map(function (c) { return '<button type="button" data-q="' + esc(c.label) + '">' + esc(c.label) + '</button>'; }).join('');
     var top = d.names.slice().sort(function (a, b) { return b[2] - a[2]; }).slice(0, 14);
     popular.innerHTML = '<h2>Sold by the most stores</h2><p class="vsum">The varieties you can compare most widely right now.</p><ul class="pop">' + top.map(function (n) {
@@ -489,6 +506,7 @@
     restoreQuery(true, true);
     }).catch(function () {
       status.textContent = 'The price data did not load. Check retailer websites for current prices.';
+      updateReadCue('unavailable', 'Store read unavailable');
       status.classList.add('stale');
       if (indexRecovery) indexRecovery.hidden = false;
       if (shopping) shopping.refresh(null);
