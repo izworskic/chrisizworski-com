@@ -43,8 +43,10 @@ function extractPierBaseline(data,pierId,nowMs){
 
 function mergePierBaseline(prev,cur){
  const p=prev||{},c=cur||{},out={};
- for(const k of FC_KEYS)out[k]=c.fcCheckedAt!=null?c[k]:(p[k]??null);
- for(const k of AL_KEYS)out[k]=c.alertCheckedAt!=null?c[k]:(p[k]??null);
+ const useFc=Boolean(c.fcCheckedAt&&(!p.fcCheckedAt||dp(c.fcCheckedAt)>=dp(p.fcCheckedAt)));
+ const useAl=Boolean(c.alertCheckedAt&&(!p.alertCheckedAt||dp(c.alertCheckedAt)>=dp(p.alertCheckedAt)));
+ for(const k of FC_KEYS)out[k]=useFc?c[k]:(p[k]??null);
+ for(const k of AL_KEYS)out[k]=useAl?c[k]:(p[k]??null);
  return out;
 }
 
@@ -56,12 +58,15 @@ function comparePierDelta(savedItem,data,pierId,nowMs,cizDelta){
  if(!win||win.status==='invalid'||win.status==='quiet')return null;
  if(win.status==='beyond')return {status:'beyond',text:'Your last check for this light was more than 7 days ago. Review the current 72-hour weather signal and official NWS marine forecasts below.'};
  const cur=extractPierBaseline(data,pierId,now),prev=savedItem.baseline||{};
- const fcMissing=!cur.fcCheckedAt,alMissing=!cur.alertCheckedAt;
+ const fcOlder=Boolean(cur.fcCheckedAt&&prev.fcCheckedAt&&dp(cur.fcCheckedAt)<dp(prev.fcCheckedAt));
+ const alOlder=Boolean(cur.alertCheckedAt&&prev.alertCheckedAt&&dp(cur.alertCheckedAt)<dp(prev.alertCheckedAt));
+ const fcOk=Boolean(cur.fcCheckedAt&&!fcOlder),alOk=Boolean(cur.alertCheckedAt&&!alOlder);
+ const fcMissing=!fcOk,alMissing=!alOk;
  if(fcMissing&&alMissing){
-  return {status:'unverified',text:`Since you last checked ${win.sinceLabel}: current 72-hour weather or NWS marine warning coverage for this light is incomplete or unavailable. Check official NWS marine forecasts directly.`};
+  return {status:'unverified',text:`Since you last checked ${win.sinceLabel}: current 72-hour weather or NWS marine warning coverage for this light is incomplete, unavailable, or older than your saved check. Check official NWS marine forecasts directly.`};
  }
  const ch=[],nt=[];
- if(cur.fcCheckedAt){
+ if(fcOk){
   if(prev.sprayState==null){
    nt.push(cur.sprayState==='spray'?`72-hour forecast shows ${cur.sprayHours} possible spray hour(s) (peak signal ${cur.peakScore}/100)`:'72-hour forecast shows no freezing-spray window');
   }else if(prev.sprayState!==cur.sprayState){
@@ -72,7 +77,7 @@ function comparePierDelta(savedItem,data,pierId,nowMs,cizDelta){
    if(Math.abs((cur.peakScore||0)-(prev.peakScore||0))>=15)ch.push(`peak spray signal moved from ${prev.peakScore}/100 to ${cur.peakScore}/100`);
   }
  }
- if(cur.alertCheckedAt){
+ if(alOk){
   const lbl=cur.alertLabel||'active marine warning';
   if(prev.alertSig==null){
    cur.alertCount>0?ch.push(`NWS marine alert active (${lbl})`):nt.push('no active NWS freezing-spray alert listed');
@@ -80,14 +85,16 @@ function comparePierDelta(savedItem,data,pierId,nowMs,cizDelta){
    ch.push(!prev.alertSig?`NWS issued marine alert: ${lbl}`:!cur.alertSig?'earlier NWS marine alert is no longer listed':prev.alertLabel===cur.alertLabel?`NWS marine alert updated (${lbl})`:`NWS marine alerts updated to ${lbl}`);
   }
  }
+ const fcGap=fcOlder?'72-hour forecast predates your saved check':'72-hour forecast has missing hourly readings';
+ const alGap=alOlder?'marine alert observation predates your saved check':'NWS marine warning coverage is incomplete';
  if(ch.length>0){
-  if(fcMissing)nt.push('72-hour forecast has missing hourly readings');
-  if(alMissing)nt.push('marine zone alert check incomplete');
+  if(fcMissing)nt.push(fcGap);
+  if(alMissing)nt.push(alGap);
   return {status:'changed',text:`Changed since you last checked ${win.sinceLabel}: ${ch.concat(nt).join('; ')}. Weather signals do not confirm ice on the tower.`};
  }
  if(fcMissing||alMissing){
-  const okPart=cur.fcCheckedAt?(prev.sprayState==null?`${nt[0]||'72-hour forecast checked'} (no prior forecast baseline)`:'72-hour spray signal is unchanged'):(prev.alertSig!=null?'NWS marine alert status is unchanged':`${nt[0]||'NWS marine alerts checked'} (no prior alert baseline)`);
-  const badPart=fcMissing?'72-hour forecast has missing hourly readings':'NWS marine warning coverage is incomplete';
+  const okPart=fcOk?(prev.sprayState==null?`${nt[0]||'72-hour forecast checked'} (no prior forecast baseline)`:'72-hour spray signal is unchanged'):(prev.alertSig!=null?'NWS marine alert status is unchanged':`${nt[0]||'NWS marine alerts checked'} (no prior alert baseline)`);
+  const badPart=fcMissing?fcGap:alGap;
   return {status:'unverified',text:`Since you last checked ${win.sinceLabel}: ${okPart}, but ${badPart}. Check official NWS marine forecasts directly.`};
  }
  const hadFc=prev.sprayState!=null,hadAl=prev.alertSig!=null;

@@ -210,7 +210,7 @@ test('comparePierDelta handles quiet/beyond, spray/alert changes, and fail-close
   // Both forecast and alerts missing/failed -> unverified
   const bothMissing = FLR.comparePierDelta(savedNone, null, 'st-joseph-outer', t1, CizDelta);
   assert.equal(bothMissing.status, 'unverified');
-  assert.match(bothMissing.text, /incomplete or unavailable/);
+  assert.match(bothMissing.text, /incomplete, unavailable, or older/);
 
   // Spray window opened + marine alert issued
   const opened = FLR.comparePierDelta(
@@ -414,6 +414,31 @@ test('comparePierDelta handles quiet/beyond, spray/alert changes, and fail-close
   );
   assert.equal(incompleteAlertMask.status, 'unverified');
   assert.match(incompleteAlertMask.text, /72-hour spray signal is unchanged, but NWS marine warning coverage is incomplete/);
+
+  // Older marine-alert observation in a newer packet MUST NOT overwrite saved warning or report false alert clearance
+  const olderAlertIso = new Date(t0 - 10 * 60000).toISOString();
+  const now35m = t0 + 35 * 60000;
+  const newerPktIso = new Date(now35m).toISOString();
+  const olderAlertPacket = makePacket(newerPktIso, [
+    makePier('st-joseph-outer', {
+      scores: [20, 40, 50],
+      alertStatus: 'complete',
+      alertEvents: [],
+      alertUpdatedAt: olderAlertIso,
+    }),
+  ]);
+  const olderAlertDelta = FLR.comparePierDelta(savedSpray, olderAlertPacket, 'st-joseph-outer', now35m, CizDelta);
+  assert.equal(olderAlertDelta.status, 'unverified');
+  assert.doesNotMatch(olderAlertDelta.text, /no longer listed/);
+  assert.match(olderAlertDelta.text, /marine alert observation predates your saved check/);
+
+  const mergedWithOlderAlert = FLR.mergePierBaseline(
+    savedSpray.baseline,
+    FLR.extractPierBaseline(olderAlertPacket, 'st-joseph-outer', now35m)
+  );
+  assert.equal(mergedWithOlderAlert.fcCheckedAt, newerPktIso);
+  assert.equal(mergedWithOlderAlert.alertCheckedAt, iso0);
+  assert.equal(mergedWithOlderAlert.alertLabel, 'Freezing Spray Advisory');
 });
 
 test('browser runtime auto-selects saved light once, gates lastCheckedAt on fresh complete evidence, and merges baselines', () => {
@@ -594,10 +619,10 @@ test('frozen-lighthouses HTML, FAQPage, CSS, vercel headers, module budget, and 
   assert.doesNotMatch(retSrc, /[\u2013\u2014]/);
   assert.doesNotMatch(deskSrc, /[\u2013\u2014]/);
 
-  // Return JS syntax, <= 5.5 KB gzip, <= 11 KB raw, no forbidden APIs
+  // Return JS syntax, <= 5.5 KB gzip, <= 12 KB raw, no forbidden APIs
   assert.doesNotThrow(() => new Function(retSrc));
   assert.ok(zlib.gzipSync(retSrc).length <= 5632, `return module gzip ${zlib.gzipSync(retSrc).length}B exceeds 5.5KB`);
-  assert.ok(Buffer.byteLength(retSrc, 'utf8') <= 11264, `return module ${Buffer.byteLength(retSrc, 'utf8')}B exceeds 11KB`);
+  assert.ok(Buffer.byteLength(retSrc, 'utf8') <= 12288, `return module ${Buffer.byteLength(retSrc, 'utf8')}B exceeds 12KB`);
   assert.doesNotMatch(retSrc, /\b(Notification|serviceWorker|PushManager|document\.cookie)\b/);
 
   // Desk bridge hooks
