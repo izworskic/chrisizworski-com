@@ -17,7 +17,7 @@ Use this for **new tools and substantial interaction changes**. For a one-line d
 
 ## Stage 2 — Make an experience brief
 
-Use `templates/EXPERIENCE_BRIEF.md` with **two substantially different approaches**; state the visitor's decision, one most useful action, causal input/output change, source evidence, conditions and unknowns, responsive composition and failure states.
+Use `templates/EXPERIENCE_BRIEF.md` with **three substantially different approaches**; state the visitor's decision, one most useful action, causal input/output change, source evidence, conditions and unknowns, responsive composition and failure states.
 
 Every proposed interactive control must pass a simple test: **"If the user changes X, what meaningfully changes in the answer?"** If nothing, remove it.
 
@@ -41,7 +41,7 @@ Select one anchor interaction and a coherent visual hierarchy. Do not graft on a
 - Assert verified facts and IDs exactly, but test descriptive captions semantically; preserve real “not mapped” and “unverified” text instead of rewriting it to satisfy a brittle assertion.
 - Confirm source units remain authoritative while displayed units round correctly for users, including total round trips and mode segments.
 - Measure lab CWV and compare to baseline if available. Record field data separately; never claim lab checks equal real-user p75.
-- Complete QA scorecard with evidence; run owning-repo full verification and actual production smoke **after** allowed release.
+- Complete independent 2.0 creative acceptance, blind review and separate QA hard gates with evidence; run owning-repo full verification and actual production smoke **after** allowed release.
 
 ## Stage 5 — Deliver responsibly
 

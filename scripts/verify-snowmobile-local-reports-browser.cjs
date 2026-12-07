@@ -144,6 +144,71 @@ const fixture={region:'eastern-up',checkedAt:'2026-11-13T21:00:00Z',reports,tota
    assert.equal(await live.locator('#localClubReports a').count(),3,'Dated report links survive expiry');
    assert.deepEqual([regionCalls,clubCalls],initial,'Local expiry adds no API requests');
    assert.deepEqual(expiryErrors,[]);
+   // Keweenaw only: the first pre-drive decision surface separates numbered
+   // operator dates from legal DNR records and staging, including source loss.
+   const field=await ctx.newPage(),fieldErrors=[];
+   field.on('pageerror',e=>fieldErrors.push(e.message));
+   const fieldNow='2026-12-03T14:00:00Z';
+   const fieldKey='keweenaw-copper-country';
+   await field.clock.install({time:new Date(fieldNow)});
+   let mode='fresh',fieldClubCalls=0;
+   const official={...region,key:fieldKey,hubTown:'Houghton',route:{band:'UNKNOWN',legalVerification:'CURRENT_LAYER_CHECKED'},
+     closures:{verified:true,matched:{features:[feature('official-closure',[[-84.5,46.3],[-84.4,46.4]])]}}};
+   let fieldRegionCalls=0;
+   await field.route('**/api/snowmobile?**',route=>{
+    fieldRegionCalls++;
+    return mode==='missing'?route.fulfill({status:503,json:{error:'fixture'}}):
+     route.fulfill({status:200,json:{...bundle,generatedAt:fieldNow,region:official}});
+   });
+   await field.route('**/api/snowmobile-local-reports**',route=>{
+    fieldClubCalls++;
+    return mode==='missing'?route.fulfill({status:503,json:{error:'fixture'}}):route.fulfill({status:200,json:{
+     region:fieldKey,checkedAt:mode==='stale'?'2026-12-03T13:00:00Z':fieldNow,
+     reports:[{kind:'direct-club',name:'Keweenaw Snowmobile Club',url:'https://www.keweenawsnowmobileclub.com/trail-conditions/',state:'RECENT',reportedAt:'2026-12-03',
+      numberedGrooming:{date:'2026-12-03',trailIds:['17']},numberedSeasonNotice:{date:'2026-11-25',trailIds:['120','132W']}}]
+    }});
+   });
+   for(const file of ['leaflet.js','leaflet.css'])await field.route('https://unpkg.com/leaflet@1.9.4/dist/'+file,route=>route.fulfill({status:200,
+    contentType:file.endsWith('.js')?'text/javascript':'text/css',body:fs.readFileSync(require.resolve('leaflet/dist/'+file),'utf8')}));
+   await field.route('https://tile.openstreetmap.org/**',route=>route.abort());
+   await field.route('https://www.googletagmanager.com/**',route=>route.abort());
+   await field.route('https://pagead2.googlesyndication.com/**',route=>route.abort());
+   const fieldUrl=url.replace('eastern-up',fieldKey);
+   await field.goto(fieldUrl,{waitUntil:'domcontentloaded'});
+   await field.waitForFunction(()=>document.querySelector('#keweenawGrooming').textContent.includes('17 as groomed'));
+   await field.waitForFunction(()=>document.querySelector('#closureVerify').textContent.includes('1 record matched'));
+   assert.match(await field.locator('#keweenawGrooming').innerText(),/Dec 3, 2026.*Trail 17.*Listed trails only/);
+   assert.match(await field.locator('#keweenawNotice').innerText(),/Nov 25, 2026.*120, 132W.*Verify separately with DNR/);
+   const geometry=await field.evaluate(()=>{
+    const h=document.getElementById('keweenaw-field-title').getBoundingClientRect();
+    const m=document.getElementById('map').getBoundingClientRect();
+    const brief=document.getElementById('keweenawFieldCheck').getBoundingClientRect();
+    return {heading:h.top,map:m.top,height:brief.height,viewport:innerHeight,width:innerWidth,scroll:document.documentElement.scrollWidth};
+   });
+   assert.ok(geometry.heading<geometry.viewport&&geometry.heading<geometry.map,name+' field check must precede map on first screen');
+   assert.ok(geometry.height<=440&&geometry.map<=geometry.viewport+395,name+' compact check must keep the next map easily reachable: '+JSON.stringify(geometry));
+   assert.ok(geometry.scroll<=geometry.width+3,name+' field check must not add horizontal overflow');
+   assert.deepEqual([fieldClubCalls,fieldRegionCalls],[1,1],'field check adds no source request');
+   const mapLink=field.getByRole('link',{name:'Jump to trail map'});
+   assert.ok((await mapLink.boundingBox()).y<geometry.viewport,name+' map shortcut must be on the first screen');
+   await mapLink.focus();await mapLink.press('Enter');
+   assert.ok(field.url().endsWith('#map'));
+   const staging=field.locator('[data-keweenaw-action="staging"]');
+   await staging.focus();await staging.press('Enter');
+   assert.ok(field.url().endsWith('#parkingPlanner'));
+   const actions=await field.evaluate(()=>window.dataLayer.filter(x=>x[1]==='snowmobile_keweenaw_field_check').map(x=>x[2]));
+   assert.deepEqual(actions,[{action:'map'},{action:'staging'}],'only fixed action value is reported');
+   mode='stale';await field.reload({waitUntil:'domcontentloaded'});
+   await field.waitForFunction(()=>document.querySelector('#localClubStatus').textContent.includes('expired'));
+   assert.doesNotMatch(await field.locator('#keweenawGrooming').innerText(),/groomed that day/);
+   assert.doesNotMatch(await field.locator('#keweenawNotice').innerText(),/132W/);
+   mode='missing';await field.reload({waitUntil:'domcontentloaded'});
+   await field.waitForFunction(()=>document.querySelector('#keweenawNotice').textContent.includes('does not mean trails are open'));
+   assert.match(await field.locator('#keweenawGrooming').innerText(),/No current numbered club grooming observation verified/);
+   assert.match(await field.locator('#closureVerify').innerText(),/not checked|unavailable|not confirmed/i);
+   assert.deepEqual(fieldErrors,[]);
+   await field.close();
+
    await live.close();
    console.log('PASS '+name+' separate route, region, club and calendar clocks; real Leaflet layer removal; no polling');
    console.log('PASS '+name+' local-source report dates, offseason/stale suppression, source outage, route independence, responsive layout');

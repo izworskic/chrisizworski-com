@@ -54,7 +54,7 @@
       "author": {
         "@id": "https://chrisizworski.com/#person"
       },
-      "dateModified": "2026-11-24",
+      "dateModified": "2026-12-01",
       "inLanguage": "en-US",
       "publisher": {
         "@id": "https://chrisizworski.com/#person"
@@ -429,7 +429,7 @@ html{scroll-behavior:smooth;scroll-padding-top:20px}
     <a id="comparisonGuide" class="region-deep-guide" data-growth-cta="aurora-comparison-to-guide" hidden>Explore the viewing guide</a>
   </details>
   <div class="decision-factors" aria-live="polite">
-    <div class="decision-factor"><span>When to check the sky · ET</span><strong id="tonightBestTime">Checking...</strong></div>
+    <div class="decision-factor"><span>Forecast signal time · ET</span><strong id="tonightBestTime">Checking...</strong></div>
     <div class="decision-factor"><span>NWS forecast clouds</span><strong id="selectedCloud">Checking...</strong></div>
     <div class="decision-factor"><span>Moon near the Straits · USNO</span><strong id="selectedMoon">Checking...</strong></div>
   </div>
@@ -475,7 +475,7 @@ html{scroll-behavior:smooth;scroll-padding-top:20px}
       <div class="hero-info">
         <div class="tonight-label">Michigan · next 24 hours</div>
         <h3 class="tonight-headline" id="tonightHeadline">Checking tonight's live NOAA aurora forecast</h3>
-        <div class="tonight-detail" id="tonightDetail">Until the update completes: Kp 5 to 6 favors dark Upper Peninsula locations; Kp 7 or higher can reach farther south when skies are clear.</div>
+        <div class="tonight-detail" id="tonightDetail">Until the update completes: Kp 4 to 5 is a planning signal for parts of the Upper Peninsula; Kp 6 for the northern Lower Peninsula and Kp 7 or higher farther south. Clear skies and darkness still matter.</div>
         <div class="tonight-detail" id="tonightWindow">Calculating tonight's dark window and the best hours to be outside.</div>
       </div>
     </div>
@@ -503,7 +503,7 @@ html{scroll-behavior:smooth;scroll-padding-top:20px}
 <nav class="forecast-nav" aria-label="Explore the aurora forecast"><a href="#regional-outlook">Compare regions</a><a href="#viewing-locations">Viewing map</a><a href="#aurora-guide">How to read this forecast</a><a href="#aurora-sky-sim">Preview your sky</a></nav>
 
 <details class="forecast-guide" id="aurora-guide"><summary>How to read this Michigan aurora forecast</summary>
-<div class="static-answer" id="aurora-static-answer"><strong>Use this Michigan guide while the live NOAA verdict updates:</strong> Kp below 5 usually means low odds; Kp 5 to 6 favors dark northern Upper Peninsula locations; Kp 7 or higher can bring the aurora farther into the Lower Peninsula when skies are clear. Check cloud cover and the official NOAA watch before driving, and never treat a forecast as a visibility guarantee.</div>
+<div class="static-answer" id="aurora-static-answer"><strong>Use this Michigan guide while the live NOAA verdict updates:</strong> This guide uses Kp 4 for Keweenaw, Marquette and Munising, Kp 5 for Sault Ste. Marie and the Straits, Kp 6 for Traverse City, and Kp 7 for Bay City and southern Michigan as conservative planning thresholds, not guarantees of visibility. Check cloud cover and the official NOAA watch before driving, and never treat a forecast as a visibility guarantee.</div>
 
 <p>Michigan aurora visibility changes sharply by latitude, darkness, cloud cover, and the strength and timing of each geomagnetic disturbance. The Upper Peninsula has the best odds, while Lower Peninsula viewing usually requires a stronger event and an unobstructed northern horizon.</p>
 
@@ -1649,14 +1649,18 @@ function renderLocalPlanningAnswer(region, choice) {
     : kp >= threshold-1 ? 'Borderline aurora signal tonight'
     : 'Low aurora signal tonight';
   const when = michiganClock(new Date(choice.row.time_tag))+' ET';
-  const action = kp >= threshold
-    ? 'Around '+when+', check for a break in the clouds and look low over a dark northern horizon.'
-    : kp >= threshold-1 ? 'If you are already near a dark shoreline, take a look around '+when+'. Check again before making a drive.'
-    : 'Keep tonight close to home. Even around '+when+', the strongest dark hours fall short of the usual signal here.';
+  const cloudKnown = Number.isFinite(choice.cloud) && choice.cloud>=0 && choice.cloud<=100;
+  const cloudLimited = !cloudKnown || choice.cloud===100;
+  const cloudNote = !cloudKnown ? ' The cloud forecast is unavailable for this hour.' : choice.cloud===100 ? ' NWS forecasts fully overcast skies for this hour.' : '';
+  const action = kp < threshold-1
+    ? 'Keep tonight close to home. Even around '+when+', the strongest dark hours fall short of the usual signal here.'+cloudNote
+    : cloudLimited ? 'The signal around '+when+' is worth checking, but a viewing window is not established.'+cloudNote+' Recheck local skies and NOAA before making a drive.'
+    : kp >= threshold ? 'Around '+when+', check for a break in the clouds and look low over a dark northern horizon.'
+    : 'If you are already near a dark shoreline, take a look around '+when+'. Check again before making a drive.';
   detail.textContent = action+' NOAA forecasts Kp '+kp.toFixed(1)+' against a regional planning threshold of Kp '+threshold+'.';
   announceAuroraDecision({regionId: selectedRegionId, regionLabel: name,
     state: kp >= threshold ? 'monitor' : kp >= threshold-1 ? 'borderline' : 'low',
-    headline: headline.textContent, kp: kp, threshold: threshold, bestTime: choice.row.time_tag});
+    headline: headline.textContent, kp: kp, threshold: threshold, bestTime: cloudLimited || kp < threshold-1 ? null : choice.row.time_tag});
 
 }
 

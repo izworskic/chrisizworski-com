@@ -48,7 +48,8 @@ test("priority search pages preserve canonicals, direct answers, and internal de
 
 test("Aurora and Soo answers remain useful and source-safe before or outside client data", () => {
   const aurora = read("public/northern-lights-michigan/index.html");
-  assert.ok(aurora.includes("Kp below 5 usually means low odds"));
+  assert.ok(aurora.includes("Kp 4 for Keweenaw, Marquette and Munising"));
+  assert.ok(aurora.includes("conservative planning thresholds, not guarantees of visibility"));
   assert.ok(aurora.includes("never treat a forecast as a visibility guarantee"));
   assert.ok(aurora.includes("Michigan aurora forecast by region tonight"));
   assert.ok(aurora.includes("fetch('/api/aurora'"));

@@ -55,7 +55,7 @@ const evaluators = {
     has(api, /NWS_SURF_OFFICES/),
     has(api, /products\/types\/SRF/),
     has(api, /NDBC_LATEST/),
-    has(api, /open-meteo\.com/),
+    has(api, /gov-weather\.cjs/),
   ),
   catalog_depth: () => catalog.beaches.length >= 50 && new Set(catalog.beaches.map((beach) => beach.slug)).size === catalog.beaches.length,
   exploration_tools: () => all(

@@ -11,9 +11,13 @@ module.exports = async function growthCommandCenter(req, res) {
   const view = String(req.query?.view || "report");
   const method = String(req.method || "GET").toUpperCase();
 
-  if (method === "GET" && ["report", "health"].includes(view)) {
+  if (method === "GET" && ["report", "health", "preliminary"].includes(view)) {
     if (!requireOwner(req, res)) return;
     try {
+      if (view === "preliminary") {
+        const { collectPreliminaryGsc } = await import("../lib/gsc/preliminary.mjs");
+        return res.status(200).json(await collectPreliminaryGsc());
+      }
       if (view === "health") {
         return res.status(200).json({ ok: true,
           collectorConfigured: stateReady(),
@@ -62,7 +66,7 @@ module.exports = async function growthCommandCenter(req, res) {
       const written = await storeGrowthSnapshot(snapshot);
       return res.status(200).json({
         ok: true, collectedAt: written.collectedAt,
-        sources: written.statuses, stored: written.stored,
+        sources: written.statuses, reasons: written.reasons, stored: written.stored,
       });
     } catch (error) {
       console.error("growth_collect_error", error?.code || "collector-failure");

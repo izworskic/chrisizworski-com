@@ -16,7 +16,14 @@ ICE_ROOT_DATE_MODIFIED = "2026-11-23" # Region descriptions revised for current-
 # only corrects stamps FORWARD, so an overstated date would never be walked back.
 ICE_SUBPAGE_DATE_MODIFIED = "2026-10-24"
 ICE_HISTORY_DATE_MODIFIED = "2026-11-25"  # Only the history page changes this date.
-ICE_HUB_DATE_MODIFIED = "2026-11-23"  # Hub history handoff changed; region stamps untouched.
+ICE_HUB_DATE_MODIFIED = "2026-12-06"  # Hub historical search preview; region stamps untouched.
+ICE_HUB_SEARCH_PREVIEW = {
+    "url": "https://chrisizworski.com/assets/search/michigan-ice-cover-historical-2025-02-21.jpg",
+    "type": "image/jpeg",
+    "width": 1280,
+    "height": 720,
+    "alt": "Historical NOAA Great Lakes ice-cover comparison, February 21, 2025. Not current conditions.",
+}
 
 REGIONS = [
     dict(
@@ -434,7 +441,7 @@ def build_index():
         "Michigan Ice Report: Ice Cover Today | Chris Izworski",
         "Michigan ice report today for Saginaw Bay, Houghton Lake, Lake St. Clair and three more waters: "
         "season cold vs normal, NOAA ice cover and live wind.",
-        url, ld) + body)
+        url, ld, search_preview=ICE_HUB_SEARCH_PREVIEW) + body)
 
 
 def build_safety():

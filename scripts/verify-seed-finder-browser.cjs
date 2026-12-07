@@ -2,11 +2,11 @@
 // Browser acceptance for /seed-finder/: real Chrome, fixture data served in place of the
 // seed-finder-data branch so every scenario is deterministic. Covers the first answer,
 // crop and variety searches, filters, A to B to A, a slow earlier search (the race fixed in
-// #2093), stale and failed data, no-JS, keyboard and four widths.
+// #2093), stale and failed data, no-JS, keyboard and five widths.
 // Run: NODE_PATH=<dir with playwright> CHROME_PATH=/usr/bin/google-chrome node scripts/verify-seed-finder-browser.cjs
 const {chromium}=require('playwright'),{spawn}=require('node:child_process'),fs=require('node:fs');
 const assert=require('node:assert/strict');
-const PORT=8766,BASE=`http://127.0.0.1:${PORT}`,OUT='artifacts/seed-finder-browser';
+const PORT=Number(process.env.SEED_FINDER_BROWSER_PORT || 8766),BASE=`http://127.0.0.1:${PORT}`,OUT=process.env.SEED_FINDER_BROWSER_OUTPUT || 'artifacts/seed-finder-browser';
 const DATA='https://raw.githubusercontent.com/izworskic/chrisizworski-com/seed-finder-data/seed-finder/';
 
 const offer=(s,o)=>({s,n:o.n||'Cherokee Purple',t:o.t||'Cherokee Purple Tomato',u:`https://example.com/${s}`,p:o.p,sd:o.sd,ps:o.sd?Math.round(o.p/o.sd*1e4)/1e4:undefined,z:o.z||[['Packet',o.p,o.sd??null]],d:o.d,o:o.o,h:o.h,e:o.e,op:o.op,a:o.a});
@@ -19,7 +19,7 @@ const crops={
   {n:'Sungold',k:'sungold',c:2,o:[offer('johnnys',{n:'Sungold',t:'Sungold Tomato',p:5.95,sd:15,h:1,d:[57,57]}),offer('territorial',{n:'Sungold',t:'Sungold F1',p:6.25,sd:10,h:1})]}]},
  pepper:{crop:'pepper',label:'Pepper',varieties:[
   {n:'Jimmy Nardello',k:'jimmy nardello',c:2,o:[offer('baker-creek',{n:'Jimmy Nardello',t:'Jimmy Nardello Pepper',p:3.75,sd:25,e:1,op:1}),offer('johnnys',{n:'Jimmy Nardello',t:'Jimmy Nardello',p:5.25,sd:30,o:1,op:1})]}]}};
-const index=(ageDays)=>({schema:1,generatedAt:new Date(Date.now()-ageDays*864e5).toISOString(),
+const index=(ageDays,now=Date.now())=>({schema:1,generatedAt:new Date(now-ageDays*864e5).toISOString(),
  stores:[['baker-creek','Baker Creek Heirloom Seeds','MO'],['johnnys',"Johnny's Selected Seeds",'ME'],['territorial','Territorial Seed','OR'],['nichols','Nichols Garden Nursery','OR']].map(([id,name,state])=>({id,name,state,site:`https://example.com/${id}`,offers:100,ok:true})),
  crops:[{crop:'tomato',label:'Tomato',varieties:2,offers:5},{crop:'pepper',label:'Pepper',varieties:1,offers:2}],
  names:[['Cherokee Purple','tomato',3],['Sungold','tomato',2],['Jimmy Nardello','pepper',2]]});
@@ -34,19 +34,23 @@ const index=(ageDays)=>({schema:1,generatedAt:new Date(Date.now()-ageDays*864e5)
   browser=await chromium.launch({executablePath:process.env.CHROME_PATH||'/usr/bin/google-chrome',headless:true,args:['--no-sandbox','--disable-dev-shm-usage']});
   fs.mkdirSync(OUT,{recursive:true});
   // Data routes: fixture JSON, optional delay per crop, optional index failure or age.
-  async function open(width,{ageDays=1,failIndex=false,delay={},js=true,query=''}={}){
+  async function open(width,{ageDays=1,failIndex=false,failCrop=false,delay={},delayIndex=0,js=true,query='',now,saveData=false}={}){
    const ctx=await browser.newContext({viewport:{width,height:900},deviceScaleFactor:1,javaScriptEnabled:js,reducedMotion:'reduce'});
    const page=await ctx.newPage();
+   if(saveData)await page.addInitScript(()=>Object.defineProperty(navigator,'connection',{configurable:true,value:{saveData:true,effectiveType:'3g',downlink:0.4,rtt:400}}));
+   if(now)await page.clock.setFixedTime(now);
    page.on('pageerror',e=>errors.push(`${width}: ${e.message}`));
    await page.route('**/*',async route=>{
     const url=route.request().url();
     if(url.startsWith(BASE))return route.continue();
     if(url===DATA+'index.json'){
-     if(failIndex)return route.fulfill({status:500,body:'error'});
-     return route.fulfill({status:200,contentType:'application/json',body:JSON.stringify(index(ageDays))});
+     if(delayIndex)await new Promise(r=>setTimeout(r,delayIndex));
+     if(typeof failIndex==='function'?failIndex():failIndex)return route.fulfill({status:500,body:'error'});
+     return route.fulfill({status:200,contentType:'application/json',body:JSON.stringify(index(ageDays,now))});
     }
     const m=url.match(/crops\/([a-z-]+)\.json$/);
     if(url.startsWith(DATA)&&m&&crops[m[1]]){
+     if(typeof failCrop==='function'?failCrop(m[1]):failCrop)return route.fulfill({status:500,body:'error'});
      if(delay[m[1]])await new Promise(r=>setTimeout(r,delay[m[1]]));
      return route.fulfill({status:200,contentType:'application/json',body:JSON.stringify(crops[m[1]])});
     }
@@ -58,7 +62,7 @@ const index=(ageDays)=>({schema:1,generatedAt:new Date(Date.now()-ageDays*864e5)
   const overflow=page=>page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth);
   const search=async(page,q)=>{await page.locator('#finder-q').fill(q);await page.locator('#finder-q').press('Enter');};
 
-  for(const width of [360,390,768,1440]){
+  for(const width of [360,390,768,1280,1440]){
    const {ctx,page}=await open(width);
    // First answer: status names the store count and date, search box is in the first screen.
    await page.locator('#finder-status').filter({hasText:/Prices read from 4 seed stores/}).waitFor();
@@ -73,7 +77,13 @@ const index=(ageDays)=>({schema:1,generatedAt:new Date(Date.now()-ageDays*864e5)
    await page.locator('#finder-results .variety').waitFor();
    const rows=page.locator('#finder-results .variety tbody tr');
    assert.equal(await rows.count(),3);
-   assert.match(await page.locator('#finder-results .vsum').first().innerText(),/3 stores\. Price per seed runs from 14¢ to 25¢\./);
+   assert.match(await page.locator('#finder-results .vsum:not([data-packet-answer])').first().innerText(),/3 stores\. Price per seed runs from 14¢ to 25¢\./);
+   const answer=page.locator('[data-packet-answer]').first();
+   assert.equal(await page.evaluate(()=>document.activeElement.tagName),'H3','submitted search moves focus to its answer');
+   assert.ok(await answer.evaluate(el=>el.getBoundingClientRect().top<innerHeight),'summary is on screen after submitting');
+   assert.match(await answer.innerText(),/Lowest packet price: \$3\.50 at Baker Creek/);
+   assert.match(await answer.innerText(),/Lowest per seed: 14¢ at Baker Creek/);
+   assert.match(await answer.innerText(),/shipping and tax not included/);
    assert.match(await rows.nth(1).innerText(),/Territorial/);
    assert.match(await rows.nth(2).innerText(),/Sold out/);
    assert.match(page.url(),/\?q=cherokee%20purple$/);
@@ -81,17 +91,63 @@ const index=(ageDays)=>({schema:1,generatedAt:new Date(Date.now()-ageDays*864e5)
    await rows.nth(1).locator('summary').click();
    assert.match(await rows.nth(1).locator('details').innerText(),/100 seeds: \$14\.95 \(15¢ per seed\), sold out/);
    await page.screenshot({path:`${OUT}/variety-${width}.png`,fullPage:true});
+   if(width<=768){
+    const table=page.getByRole('table',{name:'Retailer offers for Cherokee Purple'});
+    const listing=rows.nth(1);
+    const packFields=listing.getByRole('cell');
+    assert.equal(await table.count(),1);
+    assert.equal(await table.getByRole('columnheader').count(),6,'header associations remain exposed on mobile');
+    assert.match(await listing.getByRole('link',{name:'Territorial Seed retailer listing'}).getAttribute('href'),/example\.com\/territorial/);
+    assert.match(await packFields.nth(0).innerText(),/Smallest pack\s+\$4\.95\s+20 seeds/);
+    assert.match(await packFields.nth(1).innerText(),/Seed count\s+20/);
+    assert.match(await packFields.nth(2).innerText(),/Per seed\s+25¢/);
+    await listing.scrollIntoViewIfNeeded();
+    const sameView=await listing.evaluate(row=>{
+     const controls=[row.querySelector('[data-seed-retailer]'),...Array.from(row.querySelectorAll('td')).slice(0,3),row.querySelector('[data-save-pack]')];
+     return controls.every(el=>{
+      const r=el.getBoundingClientRect(), hit=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);
+      return r.top>=0 && r.bottom<=innerHeight && r.left>=0 && r.right<=innerWidth && el.contains(hit);
+     }) && row.closest('.offer-wrap').scrollWidth <= row.closest('.offer-wrap').clientWidth+1;
+    });
+    assert.equal(sameView,true,`retailer, price, count, unit price and that exact pack’s Save action fit together at ${width}`);
+    await page.screenshot({path:`${OUT}/complete-offer-${width}.png`});
+   }
    // Saved list: exact pack, quantity, subtotals, persistence and ordered state.
    await page.locator('[data-save-name="Cherokee Purple"]').click();
    const shopping=page.locator('#seed-shopping');
    const retailer=shopping.getByRole('combobox',{name:/Retailer and pack size for Cherokee Purple/});
    await retailer.waitFor();
    assert.equal(await retailer.locator('option').count(),3,'only the two available pack sizes and placeholder');
+   const selectedPack=shopping.locator('[data-shopping-selected-pack]');
+   assert.equal(await selectedPack.textContent(),'','no selected-pack confirmation before choosing');
+   await retailer.focus();
    await retailer.selectOption({index:1});
+   assert.equal(await retailer.getAttribute('aria-describedby'),await selectedPack.getAttribute('id'));
+   assert.match(await selectedPack.innerText(),/Baker Creek Heirloom Seeds · Packet/);
+   assert.match(await selectedPack.innerText(),/25 seeds · \$3\.50 per pack/);
+   assert.equal(await retailer.evaluate(el=>document.activeElement===el),true,'native select retains focus after changing');
+   if(width===360||width===390){
+    await retailer.selectOption({index:2});
+    assert.match(await selectedPack.innerText(),/Territorial Seed · 20 seeds/);
+    assert.match(await selectedPack.innerText(),/20 seeds · \$4\.95 per pack/);
+    assert.doesNotMatch(await selectedPack.innerText(),/Baker Creek|100 seeds/,'replaces old selection and excludes sold-out pack');
+    const packFits=await selectedPack.evaluate(p=>{
+     const select=p.previousElementSibling.querySelector('select');
+     const b=p.getBoundingClientRect(), native=select.getBoundingClientRect();
+     const textFits=[...p.children].every(child=>{
+      const range=document.createRange();range.selectNodeContents(child);
+      return [...range.getClientRects()].every(l=>l.left>=b.left-1&&l.right<=b.right+1);
+     });
+     return b.top>=native.bottom && b.top-native.bottom<=16 && b.left>=0 && b.right<=innerWidth && textFits;
+    });
+    assert.equal(packFits,true,'entire wrapped confirmation fits next to the native picker');
+    await retailer.selectOption({index:1});
+   }
    await shopping.getByRole('spinbutton',{name:/Number of packs/}).fill('3');
    await shopping.getByRole('spinbutton',{name:/Number of packs/}).press('Tab');
    assert.match(await shopping.locator('[data-shopping-summary]').innerText(),/Selected seed subtotal: \$10\.50/);
    assert.match(await shopping.locator('[data-shopping-summary]').innerText(),/Baker Creek.*3 packs/);
+   assert.match(await selectedPack.innerText(),/25 seeds · \$3\.50 per pack/,'quantity changes do not change per-pack identity or price');
    await page.screenshot({path:`${OUT}/shopping-${width}.png`,fullPage:true});
    assert.ok(await overflow(page)<=1,'shopping list fits viewport');
    await page.reload({waitUntil:'domcontentloaded'});
@@ -109,6 +165,8 @@ const index=(ageDays)=>({schema:1,generatedAt:new Date(Date.now()-ageDays*864e5)
    await page.locator('[data-finder-filter="organic"]').check();
    assert.equal(await rows.count(),1);
    assert.match(await rows.first().innerText(),/Territorial/);
+   assert.match(await answer.innerText(),/Lowest packet price: \$4\.95 at Territorial/);
+   assert.doesNotMatch(await answer.innerText(),/Baker Creek/);
    await page.locator('[data-finder-filter="organic"]').uncheck();
    await page.locator('[data-finder-filter="instock"]').uncheck();
    assert.equal(await rows.count(),3);
@@ -129,6 +187,337 @@ const index=(ageDays)=>({schema:1,generatedAt:new Date(Date.now()-ageDays*864e5)
    await ctx.close();
   }
 
+  // Facts first: lazy verified example -> compare -> exact save -> cancel/confirm replacement.
+  for (const width of [360,390,768]) {
+   let cropReads=0;
+   const {ctx,page}=await open(width,{failCrop:()=>{++cropReads;return false;}});
+   await page.locator('#finder-status').filter({hasText:/Prices read from/}).waitFor();
+   const example=page.locator('#finder-example');
+   assert.equal(await example.evaluate(el=>el.compareDocumentPosition(document.querySelector('.filters'))&Node.DOCUMENT_POSITION_FOLLOWING),4);
+   assert.match(await example.locator('summary').innerText(),/check latest Cherokee Purple prices/i);
+   assert.equal(cropReads,0,'opening the tool does not fetch the example crop');
+   await example.locator('summary').click();
+   const exampleOffers=example.locator('#finder-example-offers');
+   await exampleOffers.getByText(/25 seeds · \$3\.50\/pack · 14¢\/seed/).waitFor();
+   assert.match(await exampleOffers.innerText(),/Territorial Seed · 20 seeds · \$4\.95\/pack · 25¢\/seed/);
+   assert.equal(await exampleOffers.locator('li').count(),2);
+   assert.equal(cropReads,1);
+   await page.screenshot({path:OUT+'/promotion-example-'+width+'.png'});
+   await example.getByRole('link',{name:'Compare Cherokee Purple'}).click();
+   const table=page.getByRole('table',{name:'Retailer offers for Cherokee Purple'});
+   await table.waitFor();
+   assert.equal(await example.isVisible(),false);
+   assert.equal(new URL(page.url()).searchParams.get('q'),'Cherokee Purple');
+   assert.equal(cropReads,1,'the Compare link reuses the validated crop');
+   assert.equal(await table.getByRole('button',{name:/^Save .*seed pack from/}).count(),2,'only current, counted, available packs have direct save');
+   const baker=table.getByRole('button',{name:'Save 25-seed pack from Baker Creek Heirloom Seeds'});
+   const bakerAction=baker.locator('..');
+   assert.equal(await baker.evaluate(button=>{
+    const unit=button.closest('tr').querySelector('td.per');
+    return (unit.compareDocumentPosition(button)&Node.DOCUMENT_POSITION_FOLLOWING)===Node.DOCUMENT_POSITION_FOLLOWING&&
+      unit.getBoundingClientRect().top<=button.getBoundingClientRect().top;
+   }),true,'merchant price/count/unit facts are before the action in DOM and render');
+   await baker.click();
+   const feedback=table.getByRole('row').filter({hasText:'Baker Creek Heirloom Seeds'}).getByRole('status');
+   await feedback.filter({hasText:'Saved 25-seed pack on this browser.'}).waitFor();
+   assert.equal(await feedback.evaluate(el=>document.activeElement===el),true,'focus follows the non-button saved status');
+   assert.equal(await baker.count(),0,'saved state is not an enabled lookalike button');
+   assert.equal(await feedback.getAttribute('data-saved-pack-status'),'');
+   await feedback.scrollIntoViewIfNeeded();
+   await page.screenshot({path:OUT+'/promotion-saved-'+width+'.png'});
+   await feedback.locator('..').getByRole('link',{name:'Open saved packets'}).click();
+   const shop=page.locator('#seed-shopping'), exact=shop.locator('[data-shopping-selected-pack]');
+   await exact.getByText(/25 seeds · \$3\.50 per pack/).waitFor();
+   assert.match(await exact.innerText(),/Baker Creek Heirloom Seeds · Packet/);
+   const territorial=table.getByRole('button',{name:'Save 20-seed pack from Territorial Seed'});
+   await territorial.click();
+   const territorialRow=table.getByRole('row').filter({hasText:'Territorial Seed'});
+   const replacement=territorialRow.getByRole('status');
+   await replacement.filter({hasText:/Replace 25-seed Packet from Baker Creek Heirloom Seeds with 20 seeds from Territorial Seed\?/}).waitFor();
+   assert.match(await exact.innerText(),/25 seeds · \$3\.50 per pack/,'opening replacement has no write side effect');
+   await replacement.scrollIntoViewIfNeeded();
+   // Put the previous retailer's price where the old sticky generic Save covered it.
+   // Both price strings and the exact replacement action must remain readable/hittable.
+   const unobstructed=await table.evaluate(el=>{
+    const previous=Array.from(el.tBodies[0].rows).find(row=>row.cells[0].textContent.includes('Baker Creek Heirloom Seeds'));
+    const selected=Array.from(el.tBodies[0].rows).find(row=>row.cells[0].textContent.includes('Territorial Seed'));
+    const amount=(row,price)=>{
+     const cell=row.cells[1];
+     const text=Array.from(cell.childNodes).find(n=>n.nodeType===Node.TEXT_NODE&&n.textContent.trim()===price);
+     if(!text)return null;
+     const range=document.createRange();range.selectNodeContents(text);
+     return {el:cell,range};
+    };
+    const old=amount(previous,'$3.50'), next=amount(selected,'$4.95');
+    const replace=selected.querySelector('[data-replace-pack]');
+    if(!old||!next||!replace)return false;
+    window.scrollBy({top:old.range.getBoundingClientRect().top-17,behavior:'instant'});
+    const hit=(node,r)=>r.top>=0&&r.bottom<=innerHeight&&r.left>=0&&r.right<=innerWidth&&
+     node.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2));
+    const oldRect=old.range.getBoundingClientRect(), nextRect=next.range.getBoundingClientRect();
+    const replaceRect=replace.getBoundingClientRect();
+    const generic=el.closest('.variety').querySelector('.save-variety').getBoundingClientRect();
+    const overlaps=(r,s)=>r.left<s.right&&s.left<r.right&&r.top<s.bottom&&s.top<r.bottom;
+    return Math.abs(oldRect.top-17)<2&&hit(old.el,oldRect)&&hit(next.el,nextRect)&&hit(replace,replaceRect)&&
+     [oldRect,nextRect,replaceRect].every(r=>!overlaps(r,generic));
+   });
+   assert.equal(unobstructed,true,'Baker Creek $3.50, Territorial $4.95 and exact replacement remain unobstructed during scroll at '+width);
+   await page.screenshot({path:OUT+'/nonoverlap-replace-'+width+'.png'});
+   await territorialRow.getByRole('button',{name:'Keep saved pack'}).click();
+   await replacement.filter({hasText:'Kept the pack already saved.'}).waitFor();
+   assert.equal(await territorial.evaluate(el=>document.activeElement===el),true);
+   assert.match(await exact.innerText(),/25 seeds · \$3\.50 per pack/,'cancel keeps the original pack and cost');
+   await territorial.click();
+   await territorialRow.getByRole('button',{name:'Replace saved pack with 20-seed pack from Territorial Seed'}).click();
+   await exact.getByText(/20 seeds · \$4\.95 per pack/).waitFor();
+   assert.match(await exact.innerText(),/Territorial Seed/);
+   assert.match(await territorialRow.getByRole('status').innerText(),/Saved 20-seed pack/);
+   assert.equal(await baker.count(),1,'the previous selected offer is again offered as a save action');
+   assert.match(await shop.locator('[data-shopping-summary]').innerText(),/1 saved variety/);
+   assert.ok(await overflow(page)<=1);
+   await page.reload({waitUntil:'domcontentloaded'});
+   await exact.getByText(/20 seeds · \$4\.95 per pack/).waitFor();
+   await ctx.close();
+  }
+  // Compact layout and opt-in data budget under a simulated constrained phone.
+  for(const width of [360,390]){
+   let cropReads=0;
+   const {ctx,page}=await open(width,{saveData:true,delayIndex:420,delay:{tomato:560},failCrop:()=>{++cropReads;return false;}});
+   const field=page.locator('#finder-q'), example=page.locator('#finder-example'), ledger=page.locator('#packet-ledger');
+   await field.waitFor();
+   assert.equal(await page.evaluate(()=>navigator.connection.saveData),true);
+   await ledger.getByRole('heading',{name:'Same tomato, different value'}).waitFor();
+   const initialLedger=await ledger.innerText();
+   assert.match(initialLedger,/Past example, Dec 1, 2026/);
+   assert.match(initialLedger,/MIgardener\s+\$2\.20 for 25 seeds\s+8\.8¢ per seed/);
+   assert.match(initialLedger,/Burpee\s+\$7\.95 for 100 seeds\s+7\.95¢ per seed/);
+   assert.match(initialLedger,/Past prices, before shipping and tax/);
+
+   assert.equal(await page.locator('nav[aria-label="Garden tools and farm"] a').count(),5,'all useful navigation links remain available');
+   const ready=await page.evaluate(()=>{
+    const field=document.querySelector('#finder-q').getBoundingClientRect(), proof=document.querySelector('#packet-ledger').getBoundingClientRect(), facts=document.querySelector('.packet-ledger-packs').getBoundingClientRect();
+    return field.top<350&&field.bottom<proof.top&&facts.bottom<500&&proof.bottom<540&&document.documentElement.scrollWidth<=innerWidth&&
+     Array.from(document.querySelectorAll('.site-nav a')).every(link=>link.getBoundingClientRect().height>=44);
+   });
+   assert.equal(ready,true,'search and actual dated example facts are visible early at '+width);
+   await page.locator('#finder-status').filter({hasText:/Prices read from/}).waitFor();
+   assert.equal(cropReads,0,'cold start on Save Data never reads the example crop');
+   assert.ok(await page.getByRole('group',{name:'Browse by crop',exact:true}).getByRole('button',{name:'Tomato',exact:true}).isVisible());
+   assert.equal(await example.locator('#finder-example-offers').isVisible(),false);
+   // Explicit navigation wins; there is precisely one search crop request.
+   await search(page,'Tomato');
+   await page.locator('#finder-results h2',{hasText:'Tomato'}).waitFor();
+   assert.equal(cropReads,1);
+   assert.equal(await ledger.isVisible(),false,'historical example does not compete with current results');
+   await search(page,'');
+   assert.equal(await ledger.innerText(),initialLedger);
+   await example.getByText(/14¢\/seed/).waitFor();
+   assert.equal(cropReads,1,'showing validated offers from a successfully loaded crop is cache-only');
+   await page.screenshot({path:OUT+'/cached-proof-'+width+'.png'});
+   await ctx.close();
+  }
+
+  // One verified example is enough, but not an excuse to list an unknown-count or sold-out comparable.
+  {
+   const {ctx,page}=await open(390);
+   const oneOption={...crops.tomato,varieties:crops.tomato.varieties.map(v=>v.n==='Cherokee Purple'?{...v,o:v.o.map(o=>o.s==='territorial'?{...o,a:0}:o.s==='nichols'?{...o,a:undefined}:o)}:v)};
+   await page.route(DATA+'crops/tomato.json',route=>route.fulfill({json:oneOption}));
+   await page.locator('#finder-status').filter({hasText:/Prices read from/}).waitFor();
+   const example=page.locator('#finder-example');
+   await example.locator('summary').click();
+   await example.getByText(/14¢\/seed/).waitFor();
+   assert.equal(await example.locator('#finder-example-offers li').count(),1);
+   await example.getByRole('link',{name:'Compare Cherokee Purple'}).click();
+   const table=page.getByRole('table',{name:'Retailer offers for Cherokee Purple'});
+   await table.waitFor();
+   assert.equal(await table.getByRole('row').count(),4,'unpriced-by-seed and sold-out listings remain visible');
+   assert.equal(await table.getByRole('button',{name:/^Save .*seed pack from/}).count(),1,'neither unknown count nor sold-out pack receives direct save');
+   await ctx.close();
+  }
+  {
+   const {ctx,page}=await open(390,{ageDays:30});
+   await page.locator('#finder-status.stale').waitFor();
+   assert.match(await page.locator('#packet-ledger').innerText(),/Past prices, before shipping and tax/);
+   const example=page.locator('#finder-example');
+   await example.locator('summary').click();
+   await example.getByText(/A current example is not available/).waitFor();
+   assert.equal(await example.getByRole('link',{name:/Compare Cherokee Purple/}).isVisible(),false);
+   assert.equal(await example.locator('#finder-example-offers').isVisible(),false);
+   await search(page,'Cherokee Purple');
+   await page.getByRole('table',{name:'Retailer offers for Cherokee Purple'}).waitFor();
+   assert.equal(await page.locator('[data-save-pack]').count(),0,'historical data cannot open direct save');
+   await ctx.close();
+  }
+
+  // Decision edge case: the cheapest packet and lowest per seed can be different.
+  // A sold-out bargain and duplicate listings must not masquerade as another store.
+  {
+   const {ctx,page}=await open(390);
+   const special={crop:'tomato',label:'Tomato',varieties:[
+    {n:'Cherokee Purple',o:[
+     offer('nichols',{p:0.50,sd:100,a:0}),
+     offer('baker-creek',{p:2,sd:10}),
+     offer('baker-creek',{p:3,sd:10}),
+     offer('territorial',{p:4,sd:100})]},
+    {n:'Sungold',o:[offer('johnnys',{p:1,sd:20,a:0})]}]};
+   await page.route(DATA+'crops/tomato.json',route=>route.fulfill({json:special}));
+   await page.locator('#finder-status').filter({hasText:/Prices read from/}).waitFor();
+   await search(page,'Cherokee Purple');
+   const answer=page.locator('[data-packet-answer]').first();
+   assert.match(await answer.innerText(),/Lowest packet price: \$2\.00 at Baker Creek/);
+   assert.match(await answer.innerText(),/Lowest per seed: 4\.0¢ at Territorial/);
+   assert.doesNotMatch(await answer.innerText(),/Nichols/);
+   await search(page,'Tomato');
+   const crop=page.locator('.crop-table tbody tr');
+   assert.deepEqual(await crop.first().locator('td').allTextContents(),['3','$2.00–$4.00','4.0¢']);
+   assert.match(await crop.nth(1).innerText(),/No in-stock pack/);
+   await page.locator('[data-finder-filter="organic"]').check();
+   assert.match(await page.locator('#finder-results').innerText(),/Nothing matches those filters/);
+   await ctx.close();
+  }
+
+  // An index response must not erase a visitor's unsubmitted draft search.
+  for (const failIndex of [false,true]) {
+   const {ctx,page}=await open(390,{delayIndex:1200,failIndex});
+   await page.locator('#finder-q').fill('Cherokee Pur');
+   await page.locator('#finder-status').filter({hasText:failIndex?/did not load/:/Prices read from/}).waitFor();
+   assert.equal(await page.locator('#finder-q').inputValue(),'Cherokee Pur');
+   await ctx.close();
+  }
+
+  // A transient feed failure has an actionable fallback without a page reload.
+  {
+   let attempts=0;
+   const {ctx,page}=await open(360,{failIndex:()=>++attempts===1,delayIndex:180});
+   await page.locator('#finder-q').fill('Cherry');
+   const retry=page.getByRole('button',{name:'Retry prices'});
+   await retry.waitFor();
+   assert.equal(await page.getByRole('link',{name:'Browse retailer websites'}).getAttribute('href'),'#finder-stores-heading');
+   await page.screenshot({path:`${OUT}/index-retry-360.png`});
+   await retry.click();
+   await page.locator('#finder-status').filter({hasText:/Prices read from/}).waitFor();
+   assert.equal(await page.locator('#finder-q').inputValue(),'Cherry');
+   assert.equal(await retry.isVisible(),false);
+   assert.equal(attempts,2);
+   await ctx.close();
+  }
+  {
+   let attempts=0;
+   const {ctx,page}=await open(390,{failCrop:crop=>crop==='tomato'&&++attempts===1});
+   await page.locator('#finder-status').filter({hasText:/Prices read from/}).waitFor();
+   await search(page,'Cherokee Purple');
+   await page.getByRole('button',{name:'Retry this search'}).waitFor();
+   await page.screenshot({path:`${OUT}/search-retry-390.png`});
+   await page.getByRole('button',{name:'Retry this search'}).click();
+   await page.getByRole('table',{name:'Retailer offers for Cherokee Purple'}).waitFor();
+   assert.equal(await page.evaluate(()=>document.activeElement.tagName),'H3');
+   assert.equal(attempts,2);
+   assert.match(page.url(),/q=Cherokee%20Purple$/);
+   await ctx.close();
+  }
+
+  // Hydrate the saved URL query once; background index recovery cannot overwrite a draft.
+  {
+   let attempts=0;
+   const {ctx,page}=await open(390,{query:'?q=Tomato',failIndex:()=>++attempts<3,delayIndex:550});
+   const input=page.locator('#finder-q');
+   const retry=page.getByRole('button',{name:'Retry prices'});
+   const status=page.locator('#finder-status');
+   await input.fill('Pepper');
+   await retry.waitFor();
+   assert.equal(await input.inputValue(),'Pepper','initial failed deep-link load must retain an edited draft');
+   await retry.click();
+   await status.filter({hasText:/Loading the latest price read/}).waitFor();
+   await input.fill('Pepper N');
+   await retry.waitFor();
+   assert.equal(await input.inputValue(),'Pepper N','a failed retry must retain edits typed during the request');
+   assert.equal(await input.evaluate(el=>document.activeElement===el),true,'failed background recovery preserves focus');
+   assert.equal(new URL(page.url()).searchParams.get('q'),'Tomato');
+   await retry.click();
+   await status.filter({hasText:/Loading the latest price read/}).waitFor();
+   await input.fill('Pepper Jimmy');
+   await input.press('Home');
+   await page.locator('#finder-results h2',{hasText:'Tomato'}).waitFor();
+   assert.equal(await input.inputValue(),'Pepper Jimmy','successful retry restores committed results without replacing the draft');
+   assert.deepEqual(await input.evaluate(el=>[document.activeElement===el,el.selectionStart]),[true,0],'recovery preserves native focus and caret');
+   assert.equal(new URL(page.url()).searchParams.get('q'),'Tomato');
+   assert.equal(attempts,3);
+   await input.press('Enter');
+   await page.locator('#finder-results h3',{hasText:'Jimmy Nardello'}).waitFor();
+   assert.equal(new URL(page.url()).searchParams.get('q'),'Pepper Jimmy','only explicit submission commits the draft');
+   await ctx.close();
+  }
+
+  // Exercise the existing public guide handoff instead of pinning the q parser's syntax.
+  {
+   const {ctx,page}=await open(390);
+   await page.goto(BASE+'/heirloom-tomatoes-michigan/',{waitUntil:'domcontentloaded'});
+   await page.getByRole('link',{name:'Compare Cherokee Purple seed prices'}).click();
+   await page.locator('#finder-results h3').filter({hasText:/Cherokee Purple Tomato/}).waitFor();
+   assert.equal(new URL(page.url()).searchParams.get('q'),'Cherokee Purple tomato');
+   assert.equal(await page.locator('#finder-results .variety').count(),1);
+   await ctx.close();
+  }
+
+  // Saved identity is crop + variety, not a broad search or a different crop's match.
+  {
+   const {ctx,page}=await open(390,{query:'?q=Cherokee%20Purple'});
+   await page.locator('[data-save-name="Cherokee Purple"]').click();
+   const shopping=page.locator('#seed-shopping');
+   const view=shopping.getByRole('button',{name:'View seed: Cherokee Purple (tomato)'});
+   await view.click();
+   await page.locator('#finder-results h3').filter({hasText:/Cherokee Purple Tomato/}).waitFor();
+   assert.match(page.url(),/q=Cherokee%20Purple&crop=tomato$/);
+   assert.equal(await page.locator('#finder-results .variety').count(),1);
+   assert.equal(await shopping.evaluate(el=>el.open),false);
+   assert.equal(await page.evaluate(()=>document.activeElement.tagName),'H3');
+   await page.screenshot({path:`${OUT}/saved-focus-390.png`,fullPage:false});
+   await page.locator('[data-finder-filter="organic"]').check();
+   await page.waitForFunction(()=>document.querySelectorAll('#finder-results tbody tr').length===1);
+   assert.equal(await page.locator('#finder-results tbody tr').count(),1);
+   assert.match(page.url(),/&crop=tomato$/);
+   await page.reload({waitUntil:'domcontentloaded'});
+   await page.locator('#finder-results .variety').waitFor();
+   assert.equal(await page.locator('#finder-results .variety').count(),1);
+   assert.equal(await shopping.evaluate(el=>el.open),false);
+   await page.getByRole('button',{name:'Back to saved seeds'}).click();
+   assert.equal(await shopping.evaluate(el=>el.open),true);
+   assert.equal(await page.evaluate(()=>document.activeElement.tagName),'SUMMARY');
+   assert.equal(new URL(page.url()).search,'');
+   await view.waitFor();
+   await page.goto(BASE+'/seed-finder/?q=Missing&crop=pepper');
+   await page.getByText('This variety is not in the latest price feed.',{exact:false}).waitFor();
+   assert.equal(await page.locator('#finder-results .variety').count(),0);
+   assert.ok(await page.getByRole('button',{name:'Back to saved seeds'}).isVisible());
+   await ctx.close();
+  }
+
+  // Saved list: destination opt-in, shipping-inclusive answer, and missing store coverage.
+  for(const width of [390,1280]) {
+   const {ctx,page}=await open(width,{query:'?q=Cherokee%20Purple',now:Date.parse('2026-12-04')});
+   await page.locator('[data-save-name="Cherokee Purple"]').click();
+   const shopping=page.locator('#seed-shopping');
+   await shopping.getByText('Compare one retailer',{exact:true}).click();
+   const destination=shopping.getByRole('checkbox',{name:/Shipping to the contiguous U.S./});
+   assert.equal(await destination.isChecked(),false);
+   assert.equal(await shopping.getByText(/Lowest estimate shown/).count(),0);
+   await destination.check();
+   await shopping.getByText('Lowest estimate shown: Baker Creek · $3.50',{exact:true}).waitFor();
+   await shopping.getByText('Baker Creek · $3.50',{exact:true}).click();
+   await shopping.getByText(/Seeds \$3.50 \+ standard shipping \$0.00/).waitFor();
+   await shopping.getByRole('link',{name:'Check Baker Creek shipping policy'}).waitFor();
+   await shopping.getByText("Johnny's · Not ranked",{exact:true}).click();
+   await shopping.getByText(/Cherokee Purple · tomato: no eligible in-stock packet/).waitFor();
+   await page.screenshot({path:`${OUT}/single-retailer-${width}.png`,fullPage:false});
+   const qty=shopping.getByRole('spinbutton',{name:/Number of packs/});
+   await qty.fill('2');await qty.press('Tab');
+   await shopping.getByText('Lowest estimate shown: Baker Creek · $7.00',{exact:true}).waitFor();
+   assert.ok(await overflow(page)<=1);
+   await shopping.getByRole('checkbox',{name:/Mark Cherokee Purple ordered/}).check();
+   assert.equal(await shopping.getByText('Compare one retailer',{exact:true}).isVisible(),false);
+   await ctx.close();
+  }
+
   // Multi-retailer planning and return: compare two varieties, then reject stale or failed feeds.
   {
    const {ctx,page}=await open(390,{query:'?q=Cherokee%20Purple'});
@@ -145,12 +534,18 @@ const index=(ageDays)=>({schema:1,generatedAt:new Date(Date.now()-ageDays*864e5)
    await page.reload({waitUntil:'domcontentloaded'});
    await shopping.getByText(/Price feed is stale or undated/).first().waitFor();
    assert.match(await shopping.locator('[data-shopping-summary]').innerText(),/No confirmed subtotal yet/);
+   const staleAnswer=page.locator('[data-packet-answer]').first();
+   assert.match(await staleAnswer.innerText(),/for reference only/);
+   assert.doesNotMatch(await staleAnswer.innerText(),/Lowest packet price/);
    assert.equal(await shopping.getByRole('combobox').count(),0);
+   assert.equal(await shopping.locator('[data-shopping-selected-pack]').count(),0,'stale options do not imply a current selection');
    assert.match(await shopping.locator('[data-shopping-body]').innerText(),/Last saved:.*\$3\.50/);
    await page.route(DATA+'index.json',route=>route.fulfill({status:500,body:'error'}));
    await page.reload({waitUntil:'domcontentloaded'});
    await page.locator('#finder-status',{hasText:/did not load/}).waitFor();
+   assert.equal(await page.locator('#finder-example').isVisible(),false,'an unavailable example stays hidden on deep-linked saved results');
    assert.match(await shopping.locator('[data-shopping-summary]').innerText(),/Current prices unavailable/);
+   assert.equal(await shopping.locator('[data-shopping-selected-pack]').count(),0,'no false current identity when the feed fails');
    assert.match(await shopping.locator('[data-shopping-body]').innerText(),/Last saved:/);
    await page.screenshot({path:`${OUT}/shopping-unavailable.png`,fullPage:true});
    page.on('dialog',d=>d.accept());
@@ -223,6 +618,7 @@ const index=(ageDays)=>({schema:1,generatedAt:new Date(Date.now()-ageDays*864e5)
    const {ctx,page}=await open(390,{ageDays:30});
    await page.locator('#finder-status.stale').waitFor();
    assert.match(await page.locator('#finder-status').innerText(),/30 days old/);
+   await page.locator('#finder-example summary').filter({hasText:/Why latest prices aren’t available.*Older read:/}).waitFor();
    await page.screenshot({path:`${OUT}/stale-390.png`,fullPage:false});
    await ctx.close();
   }
@@ -230,6 +626,7 @@ const index=(ageDays)=>({schema:1,generatedAt:new Date(Date.now()-ageDays*864e5)
   {
    const {ctx,page}=await open(390,{failIndex:true});
    await page.locator('#finder-status',{hasText:/did not load/}).waitFor();
+   await page.locator('#finder-example summary').filter({hasText:/Why latest prices aren’t available.*Store read unavailable/}).waitFor();
    assert.ok(await page.locator('#finder-stores li').count()>=19,'static store list survives a data failure');
    await page.screenshot({path:`${OUT}/failed-390.png`,fullPage:false});
    await ctx.close();
@@ -244,7 +641,7 @@ const index=(ageDays)=>({schema:1,generatedAt:new Date(Date.now()-ageDays*864e5)
    await ctx.close();
   }
   assert.deepEqual(errors,[],'no page errors');
-  console.log('Seed Finder browser scenarios passed at 360, 390, 768 and 1440 pixels, plus race, deep link, keyboard, stale, failed and no-JS states.');
+  console.log('Seed Finder browser scenarios passed at 360, 390, 768, 1280 and 1440 pixels, plus race, deep link, keyboard, stale, failed and no-JS states.');
  }finally{
   if(browser)await browser.close();
   server.kill();

@@ -1,0 +1,1603 @@
+{
+  "status": "RESEARCH_ONLY",
+  "source": "USGS 3DEP",
+  "method": "Three geodesic sample rays 315, 0, 45 degrees, 10–5000 m; 1.7 m eye height, curvature correction, no refraction. These park/page reference points are not verified visitor observing locations; no vegetation/buildings or continuous sightline certification.",
+  "evidence": [
+    {
+      "name": "Glen Haven NPS page reference",
+      "reference": [
+        44.9045,
+        -86.0257
+      ],
+      "request": "https://elevation.nationalmap.gov/arcgis/rest/services/3DEPElevation/ImageServer/getSamples?geometry=%7B%22points%22%3A%5B%5B-86.0257%2C44.9045%5D%2C%5B-86.0257898%2C44.9045636%5D%2C%5B-86.0259245%2C44.904659%5D%2C%5B-86.0261489%2C44.904818%5D%2C%5B-86.0265978%2C44.9051359%5D%2C%5B-86.0274957%2C44.9057718%5D%2C%5B-86.0301894%2C44.9076795%5D%2C%5B-86.0346792%2C44.9108588%5D%2C%5B-86.0436605%2C44.9172169%5D%2C%5B-86.0706161%2C44.936287%5D%2C%5B-86.0257%2C44.9045899%5D%2C%5B-86.0257%2C44.9047248%5D%2C%5B-86.0257%2C44.9049497%5D%2C%5B-86.0257%2C44.9053993%5D%2C%5B-86.0257%2C44.9062986%5D%2C%5B-86.0257%2C44.9089966%5D%2C%5B-86.0257%2C44.9134932%5D%2C%5B-86.0257%2C44.9224864%5D%2C%5B-86.0257%2C44.949466%5D%2C%5B-86.0256102%2C44.9045636%5D%2C%5B-86.0254755%2C44.904659%5D%2C%5B-86.0252511%2C44.904818%5D%2C%5B-86.0248022%2C44.9051359%5D%2C%5B-86.0239043%2C44.9057718%5D%2C%5B-86.0212106%2C44.9076795%5D%2C%5B-86.0167208%2C44.9108588%5D%2C%5B-86.0077395%2C44.9172169%5D%2C%5B-85.9807839%2C44.936287%5D%5D%2C%22spatialReference%22%3A%7B%22wkid%22%3A4326%7D%7D&geometryType=esriGeometryMultipoint&returnFirstValueOnly=true&f=pjson",
+      "response": {
+        "samples": [
+          {
+            "location": {
+              "x": -86.0257,
+              "y": 44.9045,
+              "spatialReference": {
+                "wkid": 4326,
+                "latestWkid": 4326
+              }
+            },
+            "locationId": 0,
+            "value": "178.556808472",
+            "rasterId": 47552,
+            "resolution": 1
+          },
+          {
+            "location": {
+              "x": -86.0257898,
+              "y": 44.9045636,
+              "spatialReference": {
+                "wkid": 4326,
+                "latestWkid": 4326
+              }
+            },
+            "locationId": 1,
+            "value": "178.347930908",
+            "rasterId": 47552,
+            "resolution": 1
+          },
+          {
+            "location": {
+              "x": -86.0259245,
+              "y": 44.904659,
+              "spatialReference": {
+                "wkid": 4326,
+                "latestWkid": 4326
+              }
+            },
+            "locationId": 2,
+            "value": "177.716308594",
+            "rasterId": 47552,
+            "resolution": 1
+          },
+          {
+            "location": {
+              "x": -86.0261489,
+              "y": 44.904818,
+              "spatialReference": {
+                "wkid": 4326,
+                "latestWkid": 4326
+              }
+            },
+            "locationId": 3,
+            "value": "177.393417358",
+            "rasterId": 47552,
+            "resolution": 1
+          },
+          {
+            "location": {
+              "x": -86.0265978,
+              "y": 44.9051359,
+              "spatialReference": {
+                "wkid": 4326,
+                "latestWkid": 4326
+              }
+            },
+            "locationId": 4,
+            "value": "177.379745483",
+            "rasterId": 47552,
+            "resolution": 1
+          },
+          {
+            "location": {
+              "x": -86.0274957,
+              "y": 44.9057718,
+              "spatialReference": {
+                "wkid": 4326,
+                "latestWkid": 4326
+              }
+            },
+            "locationId": 5,
+            "value": "176.259750366",
+            "rasterId": 47552,
+            "resolution": 1
+          },
+          {
+            "location": {
+              "x": -86.0301894,
+              "y": 44.9076795,
+              "spatialReference": {
+                "wkid": 4326,
+                "latestWkid": 4326
+              }
+            },
+            "locationId": 6,
+            "value": "176.259750366",
+            "rasterId": 47552,
+            "resolution": 1
+          },
+          {
+            "location": {
+              "x": -86.0346792,
+              "y": 44.9108588,
+              "spatialReference": {
+                "wkid": 4326,
+                "latestWkid": 4326
+              }
+            },
+            "locationId": 7,
+            "value": "176.259750366",
+            "rasterId": 47552,
+            "resolution": 1
+          },
+          {
+            "location": {
+              "x": -86.0257,
+              "y": 44.9045899,
+              "spatialReference": {
+                "wkid": 4326,
+                "latestWkid": 4326
+              }
+            },
+            "locationId": 10,
+            "value": "177.602111816",
+            "rasterId": 47552,
+            "resolution": 1
+          },
+          {
+            "location": {
+              "x": -86.0257,
+              "y": 44.9047248,
+              "spatialReference": {
+                "wkid": 4326,
+                "latestWkid": 4326
+              }
+            },
+            "locationId": 11,
+            "value": "177.268096924",
+            "rasterId": 47552,
+            "resolution": 1
+          },
+          {
+            "location": {
+              "x": -86.0257,
+              "y": 44.9049497,
+              "spatialReference": {
+                "wkid": 4326,
+                "latestWkid": 4326
+              }
+            },
+            "locationId": 12,
+            "value": "176.259750366",
+            "rasterId": 47552,
+            "resolution": 1
+          },
+          {
+            "location": {
+              "x": -86.0257,
+              "y": 44.9053993,
+              "spatialReference": {
+                "wkid": 4326,
+                "latestWkid": 4326
+              }
+            },
+            "locationId": 13,
+            "value": "176.259750366",
+            "rasterId": 47552,
+            "resolution": 1
+          },
+          {
+            "location": {
+              "x": -86.0257,
+              "y": 44.9062986,
+              "spatialReference": {
+                "wkid": 4326,
+                "latestWkid": 4326
+              }
+            },
+            "locationId": 14,
+            "value": "176.259750366",
+            "rasterId": 47552,
+            "resolution": 1
+          },
+          {
+            "location": {
+              "x": -86.0257,
+              "y": 44.9089966,
+              "spatialReference": {
+                "wkid": 4326,
+                "latestWkid": 4326
+              }
+            },
+            "locationId": 15,
+            "value": "176.259750366",
+            "rasterId": 47552,
+            "resolution": 1
+          },
+          {
+            "location": {
+              "x": -86.0256102,
+              "y": 44.9045636,
+              "spatialReference": {
+                "wkid": 4326,
+                "latestWkid": 4326
+              }
+            },
+            "locationId": 19,
+            "value": "177.547286987",
+            "rasterId": 47552,
+            "resolution": 1
+          },
+          {
+            "location": {
+              "x": -86.0254755,
+              "y": 44.904659,
+              "spatialReference": {
+                "wkid": 4326,
+                "latestWkid": 4326
+              }
+            },
+            "locationId": 20,
+            "value": "176.869415283",
+            "rasterId": 47552,
+            "resolution": 1
+          },
+          {
+            "location": {
+              "x": -86.0252511,
+              "y": 44.904818,
+              "spatialReference": {
+                "wkid": 4326,
+                "latestWkid": 4326
+              }
+            },
+            "locationId": 21,
+            "value": "176.259750366",
+            "rasterId": 47552,
+            "resolution": 1
+          },
+          {
+            "location": {
+              "x": -86.0248022,
+              "y": 44.9051359,
+              "spatialReference": {
+                "wkid": 4326,
+                "latestWkid": 4326
+              }
+            },
+            "locationId": 22,
+            "value": "176.259750366",
+            "rasterId": 47552,
+            "resolution": 1
+          },
+          {
+            "location": {
+              "x": -86.0239043,
+              "y": 44.9057718,
+              "spatialReference": {
+                "wkid": 4326,
+                "latestWkid": 4326
+              }
+            },
+            "locationId": 23,
+            "value": "176.259750366",
+            "rasterId": 47552,
+            "resolution": 1
+          },
+          {
+            "location": {
+              "x": -86.0212106,
+              "y": 44.9076795,
+              "spatialReference": {
+                "wkid": 4326,
+                "latestWkid": 4326
+              }
+            },
+            "locationId": 24,
+            "value": "176.259750366",
+            "rasterId": 47552,
+            "resolution": 1
+          },
+          {
+            "location": {
+              "x": -85.9807839,
+              "y": 44.936287,
+              "spatialReference": {
+                "wkid": 4326,
+                "latestWkid": 4326
+              }
+            },
+            "locationId": 27,
+            "value": "176.988800049",
+            "rasterId": 4617,
+            "resolution": 0.00009259259341472414
+          },
+          {
+            "location": {
+              "x": -86.0436605,
+              "y": 44.9172169,
+              "spatialReference": {
+                "wkid": 4326,
+                "latestWkid": 4326
+              }
+            },
+            "locationId": 8,
+            "value": "176.993804932",
+            "rasterId": 4940,
+            "resolution": 0.00009259259341472414
+          },
+          {
+            "location": {
+              "x": -86.0706161,
+              "y": 44.936287,
+              "spatialReference": {
+                "wkid": 4326,
+                "latestWkid": 4326
+              }
+            },
+            "locationId": 9,
+            "value": "176.993804932",
+            "rasterId": 4940,
+            "resolution": 0.00009259259341472414
+          },
+          {
+            "location": {
+              "x": -86.0257,
+              "y": 44.9134932,
+              "spatialReference": {
+                "wkid": 4326,
+                "latestWkid": 4326
+              }
+            },
+            "locationId": 16,
+            "value": "176.993804932",
+            "rasterId": 4940,
+            "resolution": 0.00009259259341472414
+          },
+          {
+            "location": {
+              "x": -86.0257,
+              "y": 44.9224864,
+              "spatialReference": {
+                "wkid": 4326,
+                "latestWkid": 4326
+              }
+            },
+            "locationId": 17,
+            "value": "176.993804932",
+            "rasterId": 4940,
+            "resolution": 0.00009259259341472414
+          },
+          {
+            "location": {
+              "x": -86.0257,
+              "y": 44.949466,
+              "spatialReference": {
+                "wkid": 4326,
+                "latestWkid": 4326
+              }
+            },
+            "locationId": 18,
+            "value": "176.993804932",
+            "rasterId": 4940,
+            "resolution": 0.00009259259341472414
+          },
+          {
+            "location": {
+              "x": -86.0167208,
+              "y": 44.9108588,
+              "spatialReference": {
+                "wkid": 4326,
+                "latestWkid": 4326
+              }
+            },
+            "locationId": 25,
+            "value": "176.993804932",
+            "rasterId": 4940,
+            "resolution": 0.00009259259341472414
+          },
+          {
+            "location": {
+              "x": -86.0077395,
+              "y": 44.9172169,
+              "spatialReference": {
+                "wkid": 4326,
+                "latestWkid": 4326
+              }
+            },
+            "locationId": 26,
+            "value": "176.993804932",
+            "rasterId": 4940,
+            "resolution": 0.00009259259341472414
+          }
+        ]
+      },
+      "analysis": [
+        {
+          "bearing": 315,
+          "maxTerrainAngleDeg": -0.05987425357390684,
+          "samples": [
+            {
+              "distanceM": 10,
+              "elevationM": 178.347930908
+            },
+            {
+              "distanceM": 25,
+              "elevationM": 177.716308594
+            },
+            {
+              "distanceM": 50,
+              "elevationM": 177.393417358
+            },
+            {
+              "distanceM": 100,
+              "elevationM": 177.379745483
+            },
+            {
+              "distanceM": 200,
+              "elevationM": 176.259750366
+            },
+            {
+              "distanceM": 500,
+              "elevationM": 176.259750366
+            },
+            {
+              "distanceM": 1000,
+              "elevationM": 176.259750366
+            },
+            {
+              "distanceM": 2000,
+              "elevationM": 176.993804932
+            },
+            {
+              "distanceM": 5000,
+              "elevationM": 176.993804932
+            }
+          ]
+        },
+        {
+          "bearing": 0,
+          "maxTerrainAngleDeg": -0.05987425357390684,
+          "samples": [
+            {
+              "distanceM": 10,
+              "elevationM": 177.602111816
+            },
+            {
+              "distanceM": 25,
+              "elevationM": 177.268096924
+            },
+            {
+              "distanceM": 50,
+              "elevationM": 176.259750366
+            },
+            {
+              "distanceM": 100,
+              "elevationM": 176.259750366
+            },
+            {
+              "distanceM": 200,
+              "elevationM": 176.259750366
+            },
+            {
+              "distanceM": 500,
+              "elevationM": 176.259750366
+            },
+            {
+              "distanceM": 1000,
+              "elevationM": 176.993804932
+            },
+            {
+              "distanceM": 2000,
+              "elevationM": 176.993804932
+            },
+            {
+              "distanceM": 5000,
+              "elevationM": 176.993804932
+            }
+          ]
+        },
+        {
+          "bearing": 45,
+          "maxTerrainAngleDeg": -0.05993160524578832,
+          "samples": [
+            {
+              "distanceM": 10,
+              "elevationM": 177.547286987
+            },
+            {
+              "distanceM": 25,
+              "elevationM": 176.869415283
+            },
+            {
+              "distanceM": 50,
+              "elevationM": 176.259750366
+            },
+            {
+              "distanceM": 100,
+              "elevationM": 176.259750366
+            },
+            {
+              "distanceM": 200,
+              "elevationM": 176.259750366
+            },
+            {
+              "distanceM": 500,
+              "elevationM": 176.259750366
+            },
+            {
+              "distanceM": 1000,
+              "elevationM": 176.993804932
+            },
+            {
+              "distanceM": 2000,
+              "elevationM": 176.993804932
+            },
+            {
+              "distanceM": 5000,
+              "elevationM": 176.988800049
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Platte Point NPS page reference",
+      "reference": [
+        44.7319,
+        -86.1538
+      ],
+      "request": "https://elevation.nationalmap.gov/arcgis/rest/services/3DEPElevation/ImageServer/getSamples?geometry=%7B%22points%22%3A%5B%5B-86.1538%2C44.7319%5D%2C%5B-86.1538895%2C44.7319636%5D%2C%5B-86.1540238%2C44.732059%5D%2C%5B-86.1542476%2C44.732218%5D%2C%5B-86.1546952%2C44.7325359%5D%2C%5B-86.1555903%2C44.7331718%5D%2C%5B-86.158276%2C44.7350795%5D%2C%5B-86.1627524%2C44.7382588%5D%2C%5B-86.1717068%2C44.7446169%5D%2C%5B-86.1985817%2C44.763687%5D%2C%5B-86.1538%2C44.7319899%5D%2C%5B-86.1538%2C44.7321248%5D%2C%5B-86.1538%2C44.7323497%5D%2C%5B-86.1538%2C44.7327993%5D%2C%5B-86.1538%2C44.7336986%5D%2C%5B-86.1538%2C44.7363966%5D%2C%5B-86.1538%2C44.7408932%5D%2C%5B-86.1538%2C44.7498864%5D%2C%5B-86.1538%2C44.776866%5D%2C%5B-86.1537105%2C44.7319636%5D%2C%5B-86.1535762%2C44.732059%5D%2C%5B-86.1533524%2C44.732218%5D%2C%5B-86.1529048%2C44.7325359%5D%2C%5B-86.1520097%2C44.7331718%5D%2C%5B-86.149324%2C44.7350795%5D%2C%5B-86.1448476%2C44.7382588%5D%2C%5B-86.1358932%2C44.7446169%5D%2C%5B-86.1090183%2C44.763687%5D%5D%2C%22spatialReference%22%3A%7B%22wkid%22%3A4326%7D%7D&geometryType=esriGeometryMultipoint&returnFirstValueOnly=true&f=pjson",
+      "response": {
+        "samples": [
+          {
+            "location": {
+              "x": -86.1538,
+              "y": 44.7319,
+              "spatialReference": {
+                "wkid": 4326,
+                "latestWkid": 4326
+              }
+            },
+            "locationId": 0,
+            "value": "178.157653809",
+            "rasterId": 45627,
+            "resolution": 1
+          },
+          {
+            "location": {
+              "x": -86.1538895,
+              "y": 44.7319636,
+              "spatialReference": {
+                "wkid": 4326,
+                "latestWkid": 4326
+              }
+            },
+            "locationId": 1,
+            "value": "177.058227539",
+            "rasterId": 45627,
+            "resolution": 1
+          },
+          {
+            "location": {
+              "x": -86.1540238,
+              "y": 44.732059,
+              "spatialReference": {
+                "wkid": 4326,
+                "latestWkid": 4326
+              }
+            },
+            "locationId": 2,
+            "value": "176.326797485",
+            "rasterId": 45627,
+            "resolution": 1
+          },
+          {
+            "location": {
+              "x": -86.1542476,
+              "y": 44.732218,
+              "spatialReference": {
+                "wkid": 4326,
+                "latestWkid": 4326
+              }
+            },
+            "locationId": 3,
+            "value": "176.343719482",
+            "rasterId": 45627,
+            "resolution": 1
+          },
+          {
+            "location": {
+              "x": -86.1546952,
+              "y": 44.7325359,
+              "spatialReference": {
+                "wkid": 4326,
+                "latestWkid": 4326
+              }
+            },
+            "locationId": 4,
+            "value": "176.859664917",
+            "rasterId": 45627,
+            "resolution": 1
+          },
+          {
+            "location": {
+              "x": -86.1555903,
+              "y": 44.7331718,
+              "spatialReference": {
+                "wkid": 4326,
+                "latestWkid": 4326
+              }
+            },
+            "locationId": 5,
+            "value": "176.320693970",
+            "rasterId": 45627,
+            "resolution": 1
+          },
+          {
+            "location": {
+              "x": -86.158276,
+              "y": 44.7350795,
+              "spatialReference": {
+                "wkid": 4326,
+                "latestWkid": 4326
+              }
+            },
+            "locationId": 6,
+            "value": "176.320693970",
+            "rasterId": 45627,
+            "resolution": 1
+          },
+          {
+            "location": {
+              "x": -86.1538,
+              "y": 44.7319899,
+              "spatialReference": {
+                "wkid": 4326,
+                "latestWkid": 4326
+              }
+            },
+            "locationId": 10,
+            "value": "176.808959961",
+            "rasterId": 45627,
+            "resolution": 1
+          },
+          {
+            "location": {
+              "x": -86.1538,
+              "y": 44.7321248,
+              "spatialReference": {
+                "wkid": 4326,
+                "latestWkid": 4326
+              }
+            },
+            "locationId": 11,
+            "value": "176.320693970",
+            "rasterId": 45627,
+            "resolution": 1
+          },
+          {
+            "location": {
+              "x": -86.1538,
+              "y": 44.7323497,
+              "spatialReference": {
+                "wkid": 4326,
+                "latestWkid": 4326
+              }
+            },
+            "locationId": 12,
+            "value": "176.320693970",
+            "rasterId": 45627,
+            "resolution": 1
+          },
+          {
+            "location": {
+              "x": -86.1538,
+              "y": 44.7327993,
+              "spatialReference": {
+                "wkid": 4326,
+                "latestWkid": 4326
+              }
+            },
+            "locationId": 13,
+            "value": "176.320693970",
+            "rasterId": 45627,
+            "resolution": 1
+          },
+          {
+            "location": {
+              "x": -86.1538,
+              "y": 44.7336986,
+              "spatialReference": {
+                "wkid": 4326,
+                "latestWkid": 4326
+              }
+            },
+            "locationId": 14,
+            "value": "176.320693970",
+            "rasterId": 45627,
+            "resolution": 1
+          },
+          {
+            "location": {
+              "x": -86.1537105,
+              "y": 44.7319636,
+              "spatialReference": {
+                "wkid": 4326,
+                "latestWkid": 4326
+              }
+            },
+            "locationId": 19,
+            "value": "177.104629517",
+            "rasterId": 45627,
+            "resolution": 1
+          },
+          {
+            "location": {
+              "x": -86.1535762,
+              "y": 44.732059,
+              "spatialReference": {
+                "wkid": 4326,
+                "latestWkid": 4326
+              }
+            },
+            "locationId": 20,
+            "value": "176.320693970",
+            "rasterId": 45627,
+            "resolution": 1
+          },
+          {
+            "location": {
+              "x": -86.1533524,
+              "y": 44.732218,
+              "spatialReference": {
+                "wkid": 4326,
+                "latestWkid": 4326
+              }
+            },
+            "locationId": 21,
+            "value": "176.320693970",
+            "rasterId": 45627,
+            "resolution": 1
+          },
+          {
+            "location": {
+              "x": -86.1529048,
+              "y": 44.7325359,
+              "spatialReference": {
+                "wkid": 4326,
+                "latestWkid": 4326
+              }
+            },
+            "locationId": 22,
+            "value": "176.320693970",
+            "rasterId": 45627,
+            "resolution": 1
+          },
+          {
+            "location": {
+              "x": -86.1520097,
+              "y": 44.7331718,
+              "spatialReference": {
+                "wkid": 4326,
+                "latestWkid": 4326
+              }
+            },
+            "locationId": 23,
+            "value": "176.320693970",
+            "rasterId": 45627,
+            "resolution": 1
+          },
+          {
+            "location": {
+              "x": -86.149324,
+              "y": 44.7350795,
+              "spatialReference": {
+                "wkid": 4326,
+                "latestWkid": 4326
+              }
+            },
+            "locationId": 24,
+            "value": "176.320693970",
+            "rasterId": 45627,
+            "resolution": 1
+          },
+          {
+            "location": {
+              "x": -86.1627524,
+              "y": 44.7382588,
+              "spatialReference": {
+                "wkid": 4326,
+                "latestWkid": 4326
+              }
+            },
+            "locationId": 7,
+            "value": "176.984802246",
+            "rasterId": 4940,
+            "resolution": 0.00009259259341472414
+          },
+          {
+            "location": {
+              "x": -86.1717068,
+              "y": 44.7446169,
+              "spatialReference": {
+                "wkid": 4326,
+                "latestWkid": 4326
+              }
+            },
+            "locationId": 8,
+            "value": "176.984802246",
+            "rasterId": 4940,
+            "resolution": 0.00009259259341472414
+          },
+          {
+            "location": {
+              "x": -86.1985817,
+              "y": 44.763687,
+              "spatialReference": {
+                "wkid": 4326,
+                "latestWkid": 4326
+              }
+            },
+            "locationId": 9,
+            "value": "176.917007446",
+            "rasterId": 4940,
+            "resolution": 0.00009259259341472414
+          },
+          {
+            "location": {
+              "x": -86.1538,
+              "y": 44.7363966,
+              "spatialReference": {
+                "wkid": 4326,
+                "latestWkid": 4326
+              }
+            },
+            "locationId": 15,
+            "value": "176.984802246",
+            "rasterId": 4940,
+            "resolution": 0.00009259259341472414
+          },
+          {
+            "location": {
+              "x": -86.1538,
+              "y": 44.7408932,
+              "spatialReference": {
+                "wkid": 4326,
+                "latestWkid": 4326
+              }
+            },
+            "locationId": 16,
+            "value": "176.984802246",
+            "rasterId": 4940,
+            "resolution": 0.00009259259341472414
+          },
+          {
+            "location": {
+              "x": -86.1538,
+              "y": 44.7498864,
+              "spatialReference": {
+                "wkid": 4326,
+                "latestWkid": 4326
+              }
+            },
+            "locationId": 17,
+            "value": "176.960006714",
+            "rasterId": 4940,
+            "resolution": 0.00009259259341472414
+          },
+          {
+            "location": {
+              "x": -86.1538,
+              "y": 44.776866,
+              "spatialReference": {
+                "wkid": 4326,
+                "latestWkid": 4326
+              }
+            },
+            "locationId": 18,
+            "value": "176.917007446",
+            "rasterId": 4940,
+            "resolution": 0.00009259259341472414
+          },
+          {
+            "location": {
+              "x": -86.1448476,
+              "y": 44.7382588,
+              "spatialReference": {
+                "wkid": 4326,
+                "latestWkid": 4326
+              }
+            },
+            "locationId": 25,
+            "value": "176.984802246",
+            "rasterId": 4940,
+            "resolution": 0.00009259259341472414
+          },
+          {
+            "location": {
+              "x": -86.1358932,
+              "y": 44.7446169,
+              "spatialReference": {
+                "wkid": 4326,
+                "latestWkid": 4326
+              }
+            },
+            "locationId": 26,
+            "value": "176.984802246",
+            "rasterId": 4940,
+            "resolution": 0.00009259259341472414
+          },
+          {
+            "location": {
+              "x": -86.1090183,
+              "y": 44.763687,
+              "spatialReference": {
+                "wkid": 4326,
+                "latestWkid": 4326
+              }
+            },
+            "locationId": 27,
+            "value": "176.989807129",
+            "rasterId": 4940,
+            "resolution": 0.00009259259341472414
+          }
+        ]
+      },
+      "analysis": [
+        {
+          "bearing": 315,
+          "maxTerrainAngleDeg": -0.05618031621648022,
+          "samples": [
+            {
+              "distanceM": 10,
+              "elevationM": 177.058227539
+            },
+            {
+              "distanceM": 25,
+              "elevationM": 176.326797485
+            },
+            {
+              "distanceM": 50,
+              "elevationM": 176.343719482
+            },
+            {
+              "distanceM": 100,
+              "elevationM": 176.859664917
+            },
+            {
+              "distanceM": 200,
+              "elevationM": 176.32069397
+            },
+            {
+              "distanceM": 500,
+              "elevationM": 176.32069397
+            },
+            {
+              "distanceM": 1000,
+              "elevationM": 176.984802246
+            },
+            {
+              "distanceM": 2000,
+              "elevationM": 176.984802246
+            },
+            {
+              "distanceM": 5000,
+              "elevationM": 176.917007446
+            }
+          ]
+        },
+        {
+          "bearing": 0,
+          "maxTerrainAngleDeg": -0.05618031621648022,
+          "samples": [
+            {
+              "distanceM": 10,
+              "elevationM": 176.808959961
+            },
+            {
+              "distanceM": 25,
+              "elevationM": 176.32069397
+            },
+            {
+              "distanceM": 50,
+              "elevationM": 176.32069397
+            },
+            {
+              "distanceM": 100,
+              "elevationM": 176.32069397
+            },
+            {
+              "distanceM": 200,
+              "elevationM": 176.32069397
+            },
+            {
+              "distanceM": 500,
+              "elevationM": 176.984802246
+            },
+            {
+              "distanceM": 1000,
+              "elevationM": 176.984802246
+            },
+            {
+              "distanceM": 2000,
+              "elevationM": 176.960006714
+            },
+            {
+              "distanceM": 5000,
+              "elevationM": 176.917007446
+            }
+          ]
+        },
+        {
+          "bearing": 45,
+          "maxTerrainAngleDeg": -0.05534609408952808,
+          "samples": [
+            {
+              "distanceM": 10,
+              "elevationM": 177.104629517
+            },
+            {
+              "distanceM": 25,
+              "elevationM": 176.32069397
+            },
+            {
+              "distanceM": 50,
+              "elevationM": 176.32069397
+            },
+            {
+              "distanceM": 100,
+              "elevationM": 176.32069397
+            },
+            {
+              "distanceM": 200,
+              "elevationM": 176.32069397
+            },
+            {
+              "distanceM": 500,
+              "elevationM": 176.32069397
+            },
+            {
+              "distanceM": 1000,
+              "elevationM": 176.984802246
+            },
+            {
+              "distanceM": 2000,
+              "elevationM": 176.984802246
+            },
+            {
+              "distanceM": 5000,
+              "elevationM": 176.989807129
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Headlands DarkSky park reference",
+      "reference": [
+        45.77536,
+        -84.78278
+      ],
+      "request": "https://elevation.nationalmap.gov/arcgis/rest/services/3DEPElevation/ImageServer/getSamples?geometry=%7B%22points%22%3A%5B%5B-84.78278%2C45.77536%5D%2C%5B-84.7828712%2C45.7754236%5D%2C%5B-84.7830079%2C45.775519%5D%2C%5B-84.7832359%2C45.775678%5D%2C%5B-84.7836918%2C45.7759959%5D%2C%5B-84.7846035%2C45.7766318%5D%2C%5B-84.787339%2C45.7785395%5D%2C%5B-84.7918985%2C45.7817188%5D%2C%5B-84.801019%2C45.7880769%5D%2C%5B-84.8283931%2C45.8071467%5D%2C%5B-84.78278%2C45.7754499%5D%2C%5B-84.78278%2C45.7755848%5D%2C%5B-84.78278%2C45.7758097%5D%2C%5B-84.78278%2C45.7762593%5D%2C%5B-84.78278%2C45.7771586%5D%2C%5B-84.78278%2C45.7798566%5D%2C%5B-84.78278%2C45.7843532%5D%2C%5B-84.78278%2C45.7933464%5D%2C%5B-84.78278%2C45.820326%5D%2C%5B-84.7826888%2C45.7754236%5D%2C%5B-84.7825521%2C45.775519%5D%2C%5B-84.7823241%2C45.775678%5D%2C%5B-84.7818682%2C45.7759959%5D%2C%5B-84.7809565%2C45.7766318%5D%2C%5B-84.778221%2C45.7785395%5D%2C%5B-84.7736615%2C45.7817188%5D%2C%5B-84.764541%2C45.7880769%5D%2C%5B-84.7371669%2C45.8071467%5D%5D%2C%22spatialReference%22%3A%7B%22wkid%22%3A4326%7D%7D&geometryType=esriGeometryMultipoint&returnFirstValueOnly=true&f=pjson",
+      "response": {
+        "samples": [
+          {
+            "location": {
+              "x": -84.7371669,
+              "y": 45.8071467,
+              "spatialReference": {
+                "wkid": 4326,
+                "latestWkid": 4326
+              }
+            },
+            "locationId": 27,
+            "value": "176.762985229",
+            "rasterId": 131575,
+            "resolution": 1
+          },
+          {
+            "location": {
+              "x": -84.78278,
+              "y": 45.77536,
+              "spatialReference": {
+                "wkid": 4326,
+                "latestWkid": 4326
+              }
+            },
+            "locationId": 0,
+            "value": "187.534271240",
+            "rasterId": 43061,
+            "resolution": 1
+          },
+          {
+            "location": {
+              "x": -84.7828712,
+              "y": 45.7754236,
+              "spatialReference": {
+                "wkid": 4326,
+                "latestWkid": 4326
+              }
+            },
+            "locationId": 1,
+            "value": "187.474395752",
+            "rasterId": 43061,
+            "resolution": 1
+          },
+          {
+            "location": {
+              "x": -84.7830079,
+              "y": 45.775519,
+              "spatialReference": {
+                "wkid": 4326,
+                "latestWkid": 4326
+              }
+            },
+            "locationId": 2,
+            "value": "187.414047241",
+            "rasterId": 43061,
+            "resolution": 1
+          },
+          {
+            "location": {
+              "x": -84.7832359,
+              "y": 45.775678,
+              "spatialReference": {
+                "wkid": 4326,
+                "latestWkid": 4326
+              }
+            },
+            "locationId": 3,
+            "value": "187.443359375",
+            "rasterId": 43061,
+            "resolution": 1
+          },
+          {
+            "location": {
+              "x": -84.7836918,
+              "y": 45.7759959,
+              "spatialReference": {
+                "wkid": 4326,
+                "latestWkid": 4326
+              }
+            },
+            "locationId": 4,
+            "value": "187.835357666",
+            "rasterId": 43061,
+            "resolution": 1
+          },
+          {
+            "location": {
+              "x": -84.7846035,
+              "y": 45.7766318,
+              "spatialReference": {
+                "wkid": 4326,
+                "latestWkid": 4326
+              }
+            },
+            "locationId": 5,
+            "value": "188.178527832",
+            "rasterId": 43061,
+            "resolution": 1
+          },
+          {
+            "location": {
+              "x": -84.787339,
+              "y": 45.7785395,
+              "spatialReference": {
+                "wkid": 4326,
+                "latestWkid": 4326
+              }
+            },
+            "locationId": 6,
+            "value": "201.319656372",
+            "rasterId": 43061,
+            "resolution": 1
+          },
+          {
+            "location": {
+              "x": -84.7918985,
+              "y": 45.7817188,
+              "spatialReference": {
+                "wkid": 4326,
+                "latestWkid": 4326
+              }
+            },
+            "locationId": 7,
+            "value": "177.391159058",
+            "rasterId": 43061,
+            "resolution": 1
+          },
+          {
+            "location": {
+              "x": -84.78278,
+              "y": 45.7754499,
+              "spatialReference": {
+                "wkid": 4326,
+                "latestWkid": 4326
+              }
+            },
+            "locationId": 10,
+            "value": "187.327880859",
+            "rasterId": 43061,
+            "resolution": 1
+          },
+          {
+            "location": {
+              "x": -84.78278,
+              "y": 45.7755848,
+              "spatialReference": {
+                "wkid": 4326,
+                "latestWkid": 4326
+              }
+            },
+            "locationId": 11,
+            "value": "188.096633911",
+            "rasterId": 43061,
+            "resolution": 1
+          },
+          {
+            "location": {
+              "x": -84.78278,
+              "y": 45.7758097,
+              "spatialReference": {
+                "wkid": 4326,
+                "latestWkid": 4326
+              }
+            },
+            "locationId": 12,
+            "value": "188.557937622",
+            "rasterId": 43061,
+            "resolution": 1
+          },
+          {
+            "location": {
+              "x": -84.78278,
+              "y": 45.7762593,
+              "spatialReference": {
+                "wkid": 4326,
+                "latestWkid": 4326
+              }
+            },
+            "locationId": 13,
+            "value": "191.281295776",
+            "rasterId": 43061,
+            "resolution": 1
+          },
+          {
+            "location": {
+              "x": -84.78278,
+              "y": 45.7771586,
+              "spatialReference": {
+                "wkid": 4326,
+                "latestWkid": 4326
+              }
+            },
+            "locationId": 14,
+            "value": "201.114135742",
+            "rasterId": 43061,
+            "resolution": 1
+          },
+          {
+            "location": {
+              "x": -84.78278,
+              "y": 45.7798566,
+              "spatialReference": {
+                "wkid": 4326,
+                "latestWkid": 4326
+              }
+            },
+            "locationId": 15,
+            "value": "211.217391968",
+            "rasterId": 43061,
+            "resolution": 1
+          },
+          {
+            "location": {
+              "x": -84.78278,
+              "y": 45.7843532,
+              "spatialReference": {
+                "wkid": 4326,
+                "latestWkid": 4326
+              }
+            },
+            "locationId": 16,
+            "value": "206.015930176",
+            "rasterId": 43061,
+            "resolution": 1
+          },
+          {
+            "location": {
+              "x": -84.7826888,
+              "y": 45.7754236,
+              "spatialReference": {
+                "wkid": 4326,
+                "latestWkid": 4326
+              }
+            },
+            "locationId": 19,
+            "value": "187.394500732",
+            "rasterId": 43061,
+            "resolution": 1
+          },
+          {
+            "location": {
+              "x": -84.7825521,
+              "y": 45.775519,
+              "spatialReference": {
+                "wkid": 4326,
+                "latestWkid": 4326
+              }
+            },
+            "locationId": 20,
+            "value": "187.951614380",
+            "rasterId": 43061,
+            "resolution": 1
+          },
+          {
+            "location": {
+              "x": -84.7823241,
+              "y": 45.775678,
+              "spatialReference": {
+                "wkid": 4326,
+                "latestWkid": 4326
+              }
+            },
+            "locationId": 21,
+            "value": "188.665496826",
+            "rasterId": 43061,
+            "resolution": 1
+          },
+          {
+            "location": {
+              "x": -84.7818682,
+              "y": 45.7759959,
+              "spatialReference": {
+                "wkid": 4326,
+                "latestWkid": 4326
+              }
+            },
+            "locationId": 22,
+            "value": "191.892623901",
+            "rasterId": 43061,
+            "resolution": 1
+          },
+          {
+            "location": {
+              "x": -84.7809565,
+              "y": 45.7766318,
+              "spatialReference": {
+                "wkid": 4326,
+                "latestWkid": 4326
+              }
+            },
+            "locationId": 23,
+            "value": "199.406524658",
+            "rasterId": 43061,
+            "resolution": 1
+          },
+          {
+            "location": {
+              "x": -84.778221,
+              "y": 45.7785395,
+              "spatialReference": {
+                "wkid": 4326,
+                "latestWkid": 4326
+              }
+            },
+            "locationId": 24,
+            "value": "202.939208984",
+            "rasterId": 43061,
+            "resolution": 1
+          },
+          {
+            "location": {
+              "x": -84.7736615,
+              "y": 45.7817188,
+              "spatialReference": {
+                "wkid": 4326,
+                "latestWkid": 4326
+              }
+            },
+            "locationId": 25,
+            "value": "199.668090820",
+            "rasterId": 43061,
+            "resolution": 1
+          },
+          {
+            "location": {
+              "x": -84.764541,
+              "y": 45.7880769,
+              "spatialReference": {
+                "wkid": 4326,
+                "latestWkid": 4326
+              }
+            },
+            "locationId": 26,
+            "value": "176.387771606",
+            "rasterId": 43061,
+            "resolution": 1
+          },
+          {
+            "location": {
+              "x": -84.801019,
+              "y": 45.7880769,
+              "spatialReference": {
+                "wkid": 4326,
+                "latestWkid": 4326
+              }
+            },
+            "locationId": 8,
+            "value": "176.970001221",
+            "rasterId": 5093,
+            "resolution": 0.00009259259341472414
+          },
+          {
+            "location": {
+              "x": -84.8283931,
+              "y": 45.8071467,
+              "spatialReference": {
+                "wkid": 4326,
+                "latestWkid": 4326
+              }
+            },
+            "locationId": 9,
+            "value": "176.970001221",
+            "rasterId": 5093,
+            "resolution": 0.00009259259341472414
+          },
+          {
+            "location": {
+              "x": -84.78278,
+              "y": 45.7933464,
+              "spatialReference": {
+                "wkid": 4326,
+                "latestWkid": 4326
+              }
+            },
+            "locationId": 17,
+            "value": "176.970001221",
+            "rasterId": 5093,
+            "resolution": 0.00009259259341472414
+          },
+          {
+            "location": {
+              "x": -84.78278,
+              "y": 45.820326,
+              "spatialReference": {
+                "wkid": 4326,
+                "latestWkid": 4326
+              }
+            },
+            "locationId": 18,
+            "value": "176.970001221",
+            "rasterId": 5093,
+            "resolution": 0.00009259259341472414
+          }
+        ]
+      },
+      "analysis": [
+        {
+          "bearing": 315,
+          "maxTerrainAngleDeg": 1.3823665329452155,
+          "samples": [
+            {
+              "distanceM": 10,
+              "elevationM": 187.474395752
+            },
+            {
+              "distanceM": 25,
+              "elevationM": 187.414047241
+            },
+            {
+              "distanceM": 50,
+              "elevationM": 187.443359375
+            },
+            {
+              "distanceM": 100,
+              "elevationM": 187.835357666
+            },
+            {
+              "distanceM": 200,
+              "elevationM": 188.178527832
+            },
+            {
+              "distanceM": 500,
+              "elevationM": 201.319656372
+            },
+            {
+              "distanceM": 1000,
+              "elevationM": 177.391159058
+            },
+            {
+              "distanceM": 2000,
+              "elevationM": 176.970001221
+            },
+            {
+              "distanceM": 5000,
+              "elevationM": 176.970001221
+            }
+          ]
+        },
+        {
+          "bearing": 0,
+          "maxTerrainAngleDeg": 3.3984401448659654,
+          "samples": [
+            {
+              "distanceM": 10,
+              "elevationM": 187.327880859
+            },
+            {
+              "distanceM": 25,
+              "elevationM": 188.096633911
+            },
+            {
+              "distanceM": 50,
+              "elevationM": 188.557937622
+            },
+            {
+              "distanceM": 100,
+              "elevationM": 191.281295776
+            },
+            {
+              "distanceM": 200,
+              "elevationM": 201.114135742
+            },
+            {
+              "distanceM": 500,
+              "elevationM": 211.217391968
+            },
+            {
+              "distanceM": 1000,
+              "elevationM": 206.015930176
+            },
+            {
+              "distanceM": 2000,
+              "elevationM": 176.970001221
+            },
+            {
+              "distanceM": 5000,
+              "elevationM": 176.970001221
+            }
+          ]
+        },
+        {
+          "bearing": 45,
+          "maxTerrainAngleDeg": 2.9107300084928376,
+          "samples": [
+            {
+              "distanceM": 10,
+              "elevationM": 187.394500732
+            },
+            {
+              "distanceM": 25,
+              "elevationM": 187.95161438
+            },
+            {
+              "distanceM": 50,
+              "elevationM": 188.665496826
+            },
+            {
+              "distanceM": 100,
+              "elevationM": 191.892623901
+            },
+            {
+              "distanceM": 200,
+              "elevationM": 199.406524658
+            },
+            {
+              "distanceM": 500,
+              "elevationM": 202.939208984
+            },
+            {
+              "distanceM": 1000,
+              "elevationM": 199.66809082
+            },
+            {
+              "distanceM": 2000,
+              "elevationM": 176.387771606
+            },
+            {
+              "distanceM": 5000,
+              "elevationM": 176.762985229
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -538,6 +538,74 @@
       ]
     },
     {
+      "source": "/assets/ciz-memory.js",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-store, max-age=0, must-revalidate"
+        },
+        {
+          "key": "CDN-Cache-Control",
+          "value": "no-store"
+        },
+        {
+          "key": "Vercel-CDN-Cache-Control",
+          "value": "no-store"
+        }
+      ]
+    },
+    {
+      "source": "/assets/ciz-delta.js",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-store, max-age=0, must-revalidate"
+        },
+        {
+          "key": "CDN-Cache-Control",
+          "value": "no-store"
+        },
+        {
+          "key": "Vercel-CDN-Cache-Control",
+          "value": "no-store"
+        }
+      ]
+    },
+    {
+      "source": "/assets/holiday-travel-return.js",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-store, max-age=0, must-revalidate"
+        },
+        {
+          "key": "CDN-Cache-Control",
+          "value": "no-store"
+        },
+        {
+          "key": "Vercel-CDN-Cache-Control",
+          "value": "no-store"
+        }
+      ]
+    },
+    {
+      "source": "/assets/frozen-lighthouse-return.js",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-store, max-age=0, must-revalidate"
+        },
+        {
+          "key": "CDN-Cache-Control",
+          "value": "no-store"
+        },
+        {
+          "key": "Vercel-CDN-Cache-Control",
+          "value": "no-store"
+        }
+      ]
+    },
+    {
       "source": "/assets/michigan-ski-decision.js",
       "headers": [
         {
@@ -926,11 +994,11 @@
       "destination": "https://national-outdoor-tools-hub.vercel.app/national-tools/dark-sky/"
     },
     {
-      "source": "/national-tools/dark-sky/:slug(midwest|michigan|wisconsin|minnesota|illinois|indiana|ohio)/",
+      "source": "/national-tools/dark-sky/:slug(midwest|michigan|wisconsin|minnesota|illinois|indiana|ohio|utah)/",
       "destination": "https://national-outdoor-tools-hub.vercel.app/national-tools/dark-sky/:slug/index.html"
     },
     {
-      "source": "/national-tools/dark-sky/:slug(midwest|michigan|wisconsin|minnesota|illinois|indiana|ohio)",
+      "source": "/national-tools/dark-sky/:slug(midwest|michigan|wisconsin|minnesota|illinois|indiana|ohio|utah)",
       "destination": "https://national-outdoor-tools-hub.vercel.app/national-tools/dark-sky/:slug/index.html"
     },
     {

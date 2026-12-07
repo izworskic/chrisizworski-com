@@ -9,7 +9,11 @@ const CUYAHOGA_SCOPE = 'cuyahoga-regional-openwaters';
 // St. Clair River + Lake St. Clair + Detroit River corridor, for the passage-window pages.
 // The bbox is the reviewed corridor bounding box (data/passage-corridors/st-clair-detroit.json).
 const ST_CLAIR_DETROIT_BBOX = Object.freeze(require('../data/passage-corridors/st-clair-detroit.json').bbox.slice());
+// Calcite's 45 nm decision envelope, padded to cover the full radius.
+// This is a query rectangle, not berth geometry or a navigable route.
+const CALCITE_BBOX = Object.freeze([44.65, -84.89, 46.19, -82.65]);
 const REGIONS = Object.freeze({
+  calcite: { bbox: CALCITE_BBOX, scope: 'calcite-regional-openwaters', agent: 'CalciteShipWatch/1.0 (+https://chrisizworski.com/rogers-city-freighter-watch/)' },
   cuyahoga: { bbox: CUYAHOGA_BBOX, scope: CUYAHOGA_SCOPE, agent: 'CuyahogaRiverWatch/1.0 (+https://chrisizworski.com/cuyahoga-freighter-watch/)' },
   'st-clair-detroit': { bbox: ST_CLAIR_DETROIT_BBOX, scope: 'st-clair-detroit-regional-openwaters', agent: 'StClairRiverShipWatch/1.0 (+https://chrisizworski.com/st-clair-river-ships/)' }
 });
@@ -39,8 +43,37 @@ module.exports = async function handler(req, res) {
     return res.status(400).json({ok:false,error:'Unknown AIS region'});
   }
   const isRegional = region !== undefined;
+  const shipWatch = req.query && req.query.shipWatch === '1';
+  // Owner confirmed commercial display authorization for the existing Open Waters
+  // service on 2026-12-03. Reviewed configuration, not a credential or new provider.
+  // Explicit environment settings can revoke or narrow this bounded authorization,
+  // never extend it to an unreviewed source.
+  const policy = require('../data/ship-watch-ais-display-policy.json');
+  const flag = process.env.SHIP_WATCH_AIS_DISPLAY_APPROVED;
+  const enabled = policy.approved === true && (flag === undefined || flag === 'true');
+  const scope = new Set(policy.sources);
+  const configured = process.env.SHIP_WATCH_AIS_APPROVED_SOURCES;
+  const approved = shipWatch && enabled ? new Set((configured === undefined ? policy.sources : configured.split(',').map(s=>s.trim().toLowerCase())).filter(s=>scope.has(s))) : new Set();
+  const calciteRegional = region === 'calcite';
+  // Calcite is the sole regional mode admitted to this reviewed display contract.
+  // Never expose the unfiltered regional payload or widen existing source rights.
+  if ((calciteRegional && !shipWatch) || (shipWatch && (!approved.size || (isRegional && !calciteRegional)))) {res.setHeader('Cache-Control','no-store');return res.status(403).json({ok:false,code:'AIS_DISPLAY_NOT_AUTHORIZED'});}
+  // Open Waters anonymous/personal access is non-commercial. Do not introduce a
+  // new anonymous request for this advertising-supported tool if its existing
+  // provider credential is not configured. Presence alone is not entitlement proof.
+  if (calciteRegional && !String(process.env.OPEN_WATERS_API_TOKEN || '').trim()) {
+    res.setHeader('Cache-Control','no-store');return res.status(503).json({ok:false,code:'AIS_REGIONAL_ENTITLEMENT_NOT_VERIFIED'});
+  }
   try {
     const data = isRegional ? await loadRegionalFeed(region) : await loadFreighterFeed();
+    if (shipWatch) {
+      data.vessels = data.vessels.filter(v=>approved.has(String(v.source).toLowerCase()));
+      const used=new Set(data.vessels.map(v=>v.source));
+      data.attribution=data.attribution.filter(a=>used.has(a.source));
+      data.displayPolicy='authorized-ship-watch-v1';
+      // Avoid retaining authorized reports in a shared cache after rights are revoked.
+      res.setHeader('Cache-Control','no-store');return res.status(200).json(data);
+    }
 
     // Detroit Outdoors asks a narrower question than the lake-wide tracker:
     // "is a freighter actually passing Detroit now?" A nearby ship that is

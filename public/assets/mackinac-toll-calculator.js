@@ -41,6 +41,82 @@
     };
   }
 
+  var shareKeys = ["vehicle", "lead", "towed", "motorhome"];
+  var shareUrl = "";
+  var shareRevision = 0;
+
+  function readShareSetup(query) {
+    var params = new URLSearchParams(query);
+    if (!shareKeys.every(function (key) { return params.getAll(key).length === 1; })) return null;
+    var vehicle = params.get("vehicle");
+    var lead = params.get("lead");
+    var towed = params.get("towed");
+    var motorhome = params.get("motorhome");
+    if ((vehicle !== "passenger" && vehicle !== "other") ||
+        !/^(?:[2-9]|1[0-2])$/.test(lead) || !/^(?:[0-9]|1[0-2])$/.test(towed) ||
+        !/^[01]$/.test(motorhome) ||
+        (motorhome === "1" && (vehicle !== "other" || towed === "0"))) return null;
+    return {vehicle:vehicle, lead:lead, towed:towed, motorhome:motorhome === "1"};
+  }
+
+  function buildShareUrl(vehicle, lead, towed, motorhome) {
+    var url = new URL("https://chrisizworski.com/mackinac-bridge-tolls/");
+    url.searchParams.set("vehicle", vehicle);
+    url.searchParams.set("lead", lead);
+    url.searchParams.set("towed", towed);
+    url.searchParams.set("motorhome", motorhome ? "1" : "0");
+    return url.href;
+  }
+
+  function updateShareState(url) {
+    byId("tollShareButton").disabled = !url;
+    if (shareUrl === url) return;
+    shareUrl = url;
+    shareRevision += 1;
+    byId("tollShareUrl").value = "";
+    byId("tollShareResult").hidden = true;
+    byId("tollShareStatus").textContent = "";
+  }
+
+  function shareSetup() {
+    if (!shareUrl) return;
+    var url = shareUrl;
+    var revision = shareRevision;
+    var status = byId("tollShareStatus");
+    byId("tollShareUrl").value = url;
+    byId("tollShareResult").hidden = false;
+    status.textContent = "Trip link ready. Select it to copy.";
+    if (typeof navigator === "undefined" || !navigator.clipboard || !navigator.clipboard.writeText) return;
+    try {
+      navigator.clipboard.writeText(url).then(function () {
+        if (revision === shareRevision) status.textContent = "Trip link copied.";
+      }, function () { /* The visible link remains available for manual copy. */ });
+    } catch (error) {
+      // Browser policy can deny clipboard access. The visible link is still usable.
+    }
+  }
+
+  function restoreShareSetup(inputs, query) {
+    var params = new URLSearchParams(query);
+    if (!shareKeys.some(function (key) { return params.has(key); })) return;
+    var setup = readShareSetup(params);
+    var notice = byId("tollRestoredSetup");
+    var cls = inputs[0], lead = inputs[1], towed = inputs[2], motorhome = inputs[3];
+    var defaultOption = Array.prototype.find.call(cls.options, function (option) { return option.defaultSelected; }) || cls.options[0];
+    var pristine = cls.value === defaultOption.value && lead.value === lead.defaultValue &&
+      towed.value === towed.defaultValue && motorhome.checked === motorhome.defaultChecked;
+    if (setup && pristine) {
+      cls.value = setup.vehicle;
+      lead.value = setup.lead;
+      towed.value = setup.towed;
+      motorhome.checked = setup.motorhome;
+      notice.textContent = "Trip setup loaded. Fares are recalculated using the rates shown here.";
+    } else {
+      notice.textContent = setup ? "Your existing vehicle setup was kept." : "That trip link could not be loaded. Check the vehicle setup below.";
+    }
+    notice.hidden = false;
+  }
+
   function render() {
     var classInput = byId("guideTollClass");
     var leadInput = byId("guideLeadAxles");
@@ -48,17 +124,33 @@
     var exceptionInput = byId("guideMotorhomeAuto");
     if (!classInput || !leadInput || !towedInput || !exceptionInput) return;
 
-    var result = calculateToll(
-      classInput.value,
-      leadInput.value,
-      towedInput.value,
-      exceptionInput.checked,
-    );
-    leadInput.value = String(result.leadAxles);
-    towedInput.value = String(result.towedAxles);
-    exceptionInput.disabled = classInput.value !== "other" || result.towedAxles === 0;
-    if (exceptionInput.disabled) exceptionInput.checked = false;
+    var hint = byId("tollInputHint");
+    function validCount(input) {
+      var valid = input.value !== "" && input.validity.valid && Number.isInteger(input.valueAsNumber);
+      if (valid) input.removeAttribute("aria-invalid");
+      else input.setAttribute("aria-invalid", "true");
+      return valid;
+    }
+    var leadValid = validCount(leadInput);
+    var towedValid = validCount(towedInput);
+    if (hint) hint.hidden = leadValid && towedValid;
+    var resetException = classInput.value !== "other" || (towedValid && towedInput.valueAsNumber === 0);
+    exceptionInput.disabled = resetException || !towedValid;
+    if (resetException) exceptionInput.checked = false;
+    if (!leadValid || !towedValid) {
+      updateShareState("");
+      ["guideTollTotal", "guideRoundTripTotal", "guideCardOne", "guideCardReturn"].forEach(function (id) {
+        var output = byId(id);
+        if (output) output.textContent = "—";
+      });
+      byId("guideTollFormula").textContent = "Enter valid axle counts for an estimate.";
+      var macPass = byId("guideMacPassExample");
+      if (macPass) macPass.textContent = "Enter valid axle counts to check this trip.";
+      return;
+    }
 
+    var result = calculateToll(classInput.value, leadInput.value, towedInput.value, exceptionInput.checked);
+    updateShareState(buildShareUrl(classInput.value, result.leadAxles, result.towedAxles, result.exceptionApplied));
     byId("guideTollTotal").textContent = "$" + result.total.toFixed(2);
     var standardReturn = byId("guideRoundTripTotal");
     if (standardReturn) standardReturn.textContent = "$" + (2 * result.total).toFixed(2);
@@ -79,12 +171,32 @@
   }
 
   function init() {
-    ["guideTollClass", "guideLeadAxles", "guideTowedAxles", "guideMotorhomeAuto"].forEach(function (id) {
-      var input = byId(id);
+    var fields = byId("tollFields");
+    var fallback = byId("tollStaticFallback");
+    var inputs = ["guideTollClass", "guideLeadAxles", "guideTowedAxles", "guideMotorhomeAuto"].map(byId);
+    var share = byId("tollShare");
+    var button = byId("tollShareButton");
+    if (!fields || !fallback || !share || !button || inputs.some(function (input) { return !input; })) return;
+    inputs.forEach(function (input) {
       input.addEventListener("input", render);
       input.addEventListener("change", render);
     });
-    render();
+
+    // A disabled fieldset suppresses native validity checks until enabled.
+    // Keep it hidden until successful setup, and fail back to the static answer.
+    fields.disabled = false;
+    try {
+      restoreShareSetup(inputs, window.location.search);
+      render();
+    } catch (error) {
+      fields.disabled = true;
+      throw error;
+    }
+    button.addEventListener("click", shareSetup);
+    byId("tollTicketHeading").textContent = "Your Mackinac crossing";
+    fallback.hidden = true;
+    fields.hidden = false;
+    share.hidden = false;
   }
 
   if (document.readyState === "loading") {

@@ -1,7 +1,9 @@
 /*
  * Visual V1: shared source tokens.
  * Deployment mirror: public/assets/visual-v1-tokens.css
- * Pilot owner: Michigan Snow Totals only. Do not apply to other tools.
+ * Pilot owner: Michigan Snow Totals. Second user: the homepage front sections
+ * (public/assets/home-front.css), approved by the owner on 2026-12-05.
+ * Do not apply to other tools without owner approval.
  */
 :root {
   --v-type-14: 14px;

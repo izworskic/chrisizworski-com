@@ -5,7 +5,8 @@ This subsystem replaces the paid GSC Wizard dependency for first-party Search Co
 ## What it does
 
 - Reads `sc-domain:chrisizworski.com` through the Google Search Console Search Analytics API.
-- Uses finalized data with a two-day lag by default.
+- Uses finalized data with a two-day lag by default for certified comparisons.
+- Independently collects a rolling seven-day awareness report including today using Google dataState=all. Missing rows are unavailable, not zero. Google's first_incomplete_date is used when present; otherwise completeness remains unconfirmed. Page rows are capped at 140 per date (980 total), non-exhaustive, with independent daily requests so older observations cannot crowd out newer dates. One property request and seven date-scoped page requests run concurrently with eight-second timeouts; per-date page coverage is explicit. The stored awareness payload drops page rows above 512 KB. This report is not used for certified comparisons.
 - Compares current 28 days, previous 28 days, same period one year ago, current 7 days, and previous 7 days.
 - Retrieves page and query rows with Search Console pagination.
 - Classifies pages as `BREAKOUT`, `EMERGING`, `STABLE`, `DECAYING`, `SEASONAL`, or `NEW_UNPROVEN`.
@@ -17,7 +18,7 @@ This subsystem replaces the paid GSC Wizard dependency for first-party Search Co
 
 ## Security
 
-Raw Search Console data is never written to the public repository or a public endpoint. `/api/gsc-analytics?view=report` and `view=collect` require either the existing `CRON_SECRET` bearer token or a verified short-lived GitHub OIDC token from the exact GSC analytics workflow on the repository's `main` branch. The health view exposes only readiness booleans.
+Raw Search Console data is never written to the public repository or a public endpoint. `/api/gsc-analytics?view=report` and `view=collect` and `view=preliminary` require either the existing `CRON_SECRET` bearer token or a verified short-lived GitHub OIDC token from the exact GSC analytics workflow on the repository's `main` branch. The health view exposes only readiness booleans.
 
 The Google credential must be stored as a Vercel secret, never committed.
 
@@ -46,7 +47,10 @@ The deployment uses:
 
 - `GET /api/gsc-analytics?view=health` — readiness only.
 - `GET /api/gsc-analytics?view=collect` — protected collection run.
-- `GET /api/gsc-analytics?view=report` — protected latest full report.
+- `GET /api/gsc-analytics?view=report` — protected latest full report, including preliminary observations from the existing daily collection.
+- `GET /api/gsc-analytics?view=preliminary` — protected on-demand awareness report, no persistence.
+
+The owner-authenticated Growth Command Center includes an on-demand recent-observations section. Its private stored snapshot and authorized read-only agent summary also carry awareness observations separately from certified comparisons. Priority-page rows are non-exhaustive; missing rows do not establish zero traffic.
 
 ## Local/manual run
 

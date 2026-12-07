@@ -148,8 +148,8 @@
   let map = null;
   let markers = [];
   let tiles = null;
-  let userZoomed = false;
-  let fitOnce = false;
+  const fitButton = document.getElementById('wf-fit-matches');
+  let matchingPoints = [];
 
   const setStatus = (msg, state) => {
     if (!statusNode) return;
@@ -200,7 +200,7 @@
         : 'No winter harbor hubs match that exact combination. Reset filters or select a wider basin.';
     }
     if (emptyNode) emptyNode.hidden = n > 0;
-    refreshPins(false);
+    refreshPins();
   }
 
   function resetFilters() {
@@ -228,6 +228,8 @@
       applyFilters();
       const exploreEl = document.getElementById('explore');
       if (exploreEl && activeTag !== 'all') {
+        const heading = exploreEl.querySelector('h2');
+        if (heading) heading.focus({ preventScroll: true });
         exploreEl.scrollIntoView({
           behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
           block: 'start',
@@ -247,7 +249,48 @@
   document.getElementById('wf-reset')?.addEventListener('click', resetFilters);
   document.getElementById('wf-show-all')?.addEventListener('click', resetFilters);
 
-  function refreshPins(initial) {
+  function fitMatches() {
+    if (!map || !matchingPoints.length) return;
+    // Cancel prior zoom/pan transitions so rapid filter changes cannot leave stale bounds.
+    map.stop();
+    map.invalidateSize({ pan: false, animate: false });
+    if (matchingPoints.length > 1) map.fitBounds(matchingPoints, { padding: [28, 28], maxZoom: 6, animate: false });
+    else map.setView(matchingPoints[0], 7, { animate: false });
+  }
+
+  fitButton?.addEventListener('click', fitMatches);
+
+  function revealLinkedHarbor() {
+    const id = window.location.hash.slice(1);
+    const card = stories.find((story) => story.id === id);
+    if (!card || !card.hidden) return;
+    resetFilters();
+    card.scrollIntoView({ block: 'start', behavior: 'auto' });
+  }
+  // Resolve native harbor clicks synchronously; a queued hashchange must
+  // not undo the next deliberate filter selection.
+  let handledNativeHash = null;
+  window.addEventListener('hashchange', (event) => {
+    const next = new URL(event.newURL).hash;
+    if (handledNativeHash === next) {
+      handledNativeHash = null;
+      return;
+    }
+    handledNativeHash = null;
+    revealLinkedHarbor();
+  });
+  document.querySelectorAll('.wfg-start a[href^="#stop-"]').forEach((link) => {
+    link.addEventListener('click', (event) => {
+      if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || event.button !== 0) return;
+      const hash = link.getAttribute('href');
+      const card = stories.find((story) => '#' + story.id === hash);
+      if (!card) return;
+      if (card.hidden) resetFilters();
+      handledNativeHash = hash !== window.location.hash ? hash : null;
+    });
+  });
+
+  function refreshPins() {
     if (!map || !window.L) return;
     markers.forEach((m) => map.removeLayer(m));
     markers = [];
@@ -313,11 +356,9 @@
       );
       points.push([group.lat, group.lng]);
     }
-    if (initial || (!userZoomed && !fitOnce)) {
-      if (points.length > 1) map.fitBounds(points, { padding: [24, 24], maxZoom: 6 });
-      else if (points.length) map.setView(points[0], 7);
-      fitOnce = true;
-    }
+    matchingPoints = points;
+    if (fitButton) { fitButton.hidden = false; fitButton.disabled = !points.length; }
+    fitMatches();
   }
 
   function showTiles(url, provider) {
@@ -389,14 +430,15 @@
     try {
       mapNode.textContent = '';
       map = window.L.map(mapNode, { scrollWheelZoom: false }).setView([44.6, -84.8], 5);
-      map.on('dragstart zoomstart', () => {
-        userZoomed = true;
-      });
-      refreshPins(true);
+      refreshPins();
       if (typeof ResizeObserver !== 'undefined') {
-        new ResizeObserver(() => map?.invalidateSize({ pan: false })).observe(mapNode);
+        new ResizeObserver(() => {
+          if (!map) return;
+          const size = map.getSize();
+          if (size.x !== mapNode.clientWidth || size.y !== mapNode.clientHeight) fitMatches();
+        }).observe(mapNode);
       }
-      requestAnimationFrame(() => map?.invalidateSize({ pan: false }));
+      requestAnimationFrame(fitMatches);
       connectTiles();
     } catch {
       setStatus('Map could not start. Every winter harbor hub remains readable.', 'error');
@@ -404,6 +446,7 @@
   }
 
   applyFilters();
+  revealLinkedHarbor();
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', initMap, { once: true });
   } else {

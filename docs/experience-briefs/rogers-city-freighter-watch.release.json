@@ -1,0 +1,162 @@
+{
+  "schemaVersion": "1.2",
+  "recordStatus": "draft",
+  "project": {
+    "slug": "rogers-city-freighter-watch",
+    "ownerRepo": "izworskic/chrisizworski-com",
+    "canonical": "https://chrisizworski.com/rogers-city-freighter-watch/",
+    "pageFile": "public/rogers-city-freighter-watch/index.html",
+    "visitorDecision": "Decide whether reported ship activity warrants a visit to Harbor View or choose Quarry View for limestone scenery.",
+    "primaryAction": "Check fresh ship evidence, choose a public overlook and open the original access source."
+  },
+  "claims": [
+    {
+      "id": "public-harbor-view",
+      "kind": "official-reference",
+      "subject": "other",
+      "state": "SUPPORTED",
+      "sourceUrl": "https://www.rogerscity.com/harbor-view.html",
+      "checkedDate": "2026-12-05",
+      "limitation": "Viewpoint description does not establish current access or loading."
+    },
+    {
+      "id": "quarry-view-landmark",
+      "kind": "official-reference",
+      "subject": "other",
+      "state": "SUPPORTED",
+      "sourceUrl": "https://www.downtownrogerscity.com/things-to-do/area-attractions/",
+      "checkedDate": "2026-12-05",
+      "limitation": "Separate quarry overlook, not surveyed parking."
+    },
+    {
+      "id": "access-and-hours",
+      "kind": "unverified",
+      "subject": "park-access",
+      "state": "UNVERIFIED",
+      "sourceUrl": "https://www.rogerscity.com/harbor-view.html",
+      "checkedDate": "2026-12-05",
+      "limitation": "Current seasonal hours and exact parking entrances unverified."
+    },
+    {
+      "id": "local-reception",
+      "kind": "unverified",
+      "subject": "other",
+      "state": "UNVERIFIED",
+      "sourceUrl": "https://github.com/izworskic/chrisizworski-com/actions/runs/47598566756",
+      "checkedDate": "2026-12-05",
+      "limitation": "Three fresh checks observed regional and destination reports but no positions within 2.5 nautical miles."
+    },
+    {
+      "id": "historical-arrival",
+      "kind": "unverified",
+      "subject": "other",
+      "state": "UNVERIFIED",
+      "sourceUrl": "https://coast.noaa.gov/accessais/",
+      "checkedDate": "2026-12-05",
+      "limitation": "No matched historical AIS and port-call cohort or calibrated arrival forecast."
+    }
+  ],
+  "decisionState": {
+    "selectedIdField": "place.id or vessel.mmsi in independent viewpoint and vessel selections",
+    "sourceOfTruth": "CalciteEvidence and shared authorized AIS contracts, city public viewpoint descriptions",
+    "linkedSurfaces": [
+      "answer",
+      "viewpoint buttons",
+      "map or unavailable state",
+      "selected place detail",
+      "local vessel list",
+      "destination list",
+      "selected vessel detail",
+      "fresh report counts and unknown state",
+      "closest other reported Calcite destination"
+    ],
+    "unavailableBehavior": "Preserve static access sources and remove expired or revoked AIS; no empty harbor implication."
+  },
+  "scenarios": [
+    {
+      "kind": "initial",
+      "input": "Harbor View with a fresh local report",
+      "expectedVisibleAnswer": "Local ship report; consider Harbor View if access permits.",
+      "sourceAndSafety": "No inferred berth, loading or access guarantee."
+    },
+    {
+      "kind": "alternative",
+      "input": "Select distant reported Calcite destination",
+      "expectedVisibleAnswer": "Separate destination record and straight-line distance with wider map.",
+      "sourceAndSafety": "No confirmed arrival or sailing route."
+    },
+    {
+      "kind": "reverse",
+      "input": "Harbor to Quarry to Harbor; wide map to harbor",
+      "expectedVisibleAnswer": "Viewpoint details and map restore corresponding selection.",
+      "sourceAndSafety": "Same mapped landmark, not a surveyed parking route."
+    },
+    {
+      "kind": "no-js",
+      "input": "Disable JavaScript",
+      "expectedVisibleAnswer": "Static ship and quarry viewing descriptions and original sources.",
+      "sourceAndSafety": "No dynamic ship claim."
+    },
+    {
+      "kind": "no-tiles",
+      "input": "Block CARTO",
+      "expectedVisibleAnswer": "Map unavailable, landmark and ship lists usable.",
+      "sourceAndSafety": "No claim of successful map rendering."
+    },
+    {
+      "kind": "stale-data",
+      "input": "Expire or revoke AIS",
+      "expectedVisibleAnswer": "Remove expired and unauthorized reports, activity unknown.",
+      "sourceAndSafety": "No empty harbor inference."
+    }
+  ],
+  "failures": {
+    "no-js": "Static viewpoint advice and original passage links remain usable.",
+    "no-tiles": "Keep selected details and explicit map-unavailable status.",
+    "no-image": "Historical image area collapses if load or decode fails; original photograph link and credit remain. Static decision remains available.",
+    "stale-data": "Remove expired or revoked reports and retain static evidence."
+  },
+  "qa": {
+    "viewports": [
+      360,
+      390,
+      768,
+      1280,
+      1440
+    ],
+    "browserStatus": "PENDING",
+    "browserRun": "https://github.com/izworskic/chrisizworski-com/actions/runs/47729890892",
+    "scopeNote": "All five viewport interaction checks, live CARTO and comparison jobs passed at 5c137408; photo naturalWidth confirmed but screenshot blank. New decode and in-viewport paint capture require exact-head verification. Independent creative review remains pending."
+  },
+  "photos": [
+    {
+      "depictedSubject": "Calcite quarry at Rogers City in July 2007",
+      "author": "Matt Bower",
+      "license": "CC BY-SA 2.0",
+      "sourceUrl": "https://upload.wikimedia.org/wikipedia/commons/e/e5/Michigan_Limestone_and_Chemical_quarry.jpg",
+      "creditUrl": "https://commons.wikimedia.org/wiki/File:Michigan_Limestone_and_Chemical_quarry.jpg",
+      "subjectMatch": "contextual",
+      "disclosure": "Historical view, not current conditions."
+    }
+  ],
+  "release": {
+    "implemented": {
+      "status": "CONFIRMED",
+      "checkedDate": "2026-12-05",
+      "evidenceUrl": "https://github.com/izworskic/chrisizworski-com/pull/2157"
+    },
+    "verified": {
+      "status": "PENDING"
+    },
+    "deployed": {
+      "status": "NOT_VERIFIED"
+    },
+    "live": {
+      "status": "NOT_VERIFIED"
+    },
+    "measured": {
+      "status": "NOT_MEASURED"
+    }
+  },
+  "verificationLimit": "Do not certify creative acceptance, photo painting, or production deployment from green CI; current gate remains pending. Local AIS coverage and historical arrival cohort remain unverified."
+}

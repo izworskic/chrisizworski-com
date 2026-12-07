@@ -27,7 +27,7 @@ test("bridge status and bridge toll paths retain distinct jobs and verifiable of
   assert.match(status, /href="\/mackinac-bridge-tolls\/" data-growth-cta="mackinac-conditions-to-toll-calculator"/);
   assert.match(status, /Toll prices do not indicate whether the bridge is open/);
   assert.match(toll, /Mackinac Bridge Toll: \$4 Car \| Calculator \| Chris Izworski/);
-  assert.match(toll, /a normal round trip is \$8 in 2026/);
+  assert.match(toll, /The Mackinac Bridge toll is \$4 one way for a standard two-axle passenger car in 2026, or \$8 round trip at the standard rate\./);
   assert.match(toll, /2\.3% fee/);
   assert.match(toll, /href="\/mackinac-bridge-live\/"/);
   assert.match(toll, /https:\/\/www\.mackinacbridge\.org\/fares-traffic\/fare-schedule\//);

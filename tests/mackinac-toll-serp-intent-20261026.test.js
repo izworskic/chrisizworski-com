@@ -28,7 +28,7 @@ test('Price-led toll search result preserves the tool and publisher, without key
 
 test('Official rate proof and callable calculator remain in server-rendered page', () => {
   assert.match(html, /<h1>Mackinac Bridge Toll 2026: \$4 for a Passenger Car<\/h1>/);
-  assert.match(html, /a normal round trip is \$8 in 2026/);
+  assert.ok(html.includes(toll.treatment.firstAnswer), "The approved one-way/round-trip answer remains in server-rendered HTML");
   assert.match(html, /Passenger vehicles are \$2 per axle/);
   assert.match(html, /Motorhomes and other vehicles outside the passenger classification are \$5 per axle/);
   assert.match(html, /id="guideTollClass"/);
@@ -38,7 +38,7 @@ test('Official rate proof and callable calculator remain in server-rendered page
   assert.match(html, /id="guideCardOne"/);
   assert.match(html, /id="guideCardReturn"/);
   assert.match(html, /id="guideMacPassExample"/);
-  assert.match(html, /src="\/assets\/mackinac-toll-calculator\.js\?v=20261124"/);
+  assert.match(html, /src="\/assets\/mackinac-toll-calculator\.js\?v=20261207-quote"/);
   assert.match(html, /https:\/\/www\.mackinacbridge\.org\/fares-traffic\/fare-schedule\//);
   assert.match(html, /MacPass passenger vehicles not towing a trailer can qualify for a \$0 return crossing/);
 });
@@ -47,11 +47,13 @@ test('Canonical, creator identity, structured data and sitemap stay aligned', ()
   assert.match(html, /<link rel="canonical" href="https:\/\/chrisizworski\.com\/mackinac-bridge-tolls\/">/);
   assert.match(html, /https:\/\/chrisizworski\.com\/#person/);
   assert.match(html, /<a href="https:\/\/chrisizworski\.com\/chris-izworski\/">Chris Izworski<\/a>/);
-  assert.match(html, /"dateModified":"2026-11-24"/);
+  const pageDate = html.match(/"dateModified"\s*:\s*"(\d{4}-\d{2}-\d{2})"/)?.[1];
+  assert.ok(pageDate && pageDate >= '2026-12-06', 'page date must include the calculator-first revision');
   assert.match(html, /"@type":"FAQPage"/);
   assert.match(html, /"name":"Mackinac Bridge Toll: \$4 Car \| Calculator \| Chris Izworski"/);
   const sitemap = read('public/sitemap.xml');
-  assert.match(sitemap, /<loc>https:\/\/chrisizworski\.com\/mackinac-bridge-tolls\/<\/loc>\s*<lastmod>2026-11-24<\/lastmod>/);
+  const sitemapDate = sitemap.match(/<loc>https:\/\/chrisizworski\.com\/mackinac-bridge-tolls\/<\/loc>\s*<lastmod>(\d{4}-\d{2}-\d{2})<\/lastmod>/)?.[1];
+  assert.equal(sitemapDate, pageDate, 'canonical sitemap lastmod must equal the source date');
 });
 
 test('Toll-specific production smoke is scoped and confirms clean plus cache-busted traffic', () => {

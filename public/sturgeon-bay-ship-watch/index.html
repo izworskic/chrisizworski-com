@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en-US">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sturgeon Bay Ship Watch &amp; Bridge Openings | Chris Izworski</title>
+<meta name="description" content="Sturgeon Bay ship watch: recent vessel reports, drawbridge opening rules, winter fleet records, harbor webcams and public waterfront viewpoints.">
+<link rel="canonical" href="https://chrisizworski.com/sturgeon-bay-ship-watch/">
+<meta property="og:title" content="Sturgeon Bay Ship &amp; Bridge Watch">
+<meta property="og:description" content="Recent vessel reports, drawbridge rules, winter fleet records and harbor webcams.">
+<meta property="og:url" content="https://chrisizworski.com/sturgeon-bay-ship-watch/">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="/favicon.ico">
+<link rel="stylesheet" href="/vendor/leaflet/leaflet.css">
+<link rel="stylesheet" href="/assets/soo-vessel-icons.css">
+<link rel="stylesheet" href="./watch.css?v=20261206b">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Person","@id":"https://chrisizworski.com/#person","name":"Chris Izworski","url":"https://chrisizworski.com/"},{"@type":"WebSite","@id":"https://chrisizworski.com/#website","url":"https://chrisizworski.com/","publisher":{"@id":"https://chrisizworski.com/#person"}},{"@type":"WebApplication","@id":"https://chrisizworski.com/sturgeon-bay-ship-watch/#tool","url":"https://chrisizworski.com/sturgeon-bay-ship-watch/","name":"Sturgeon Bay Ship & Bridge Watch","applicationCategory":"TravelApplication","isAccessibleForFree":true,"dateModified":"2026-12-05","author":{"@id":"https://chrisizworski.com/#person"},"creator":{"@id":"https://chrisizworski.com/#person"},"publisher":{"@id":"https://chrisizworski.com/#person"},"isPartOf":{"@id":"https://chrisizworski.com/#website"}},{"@type":"BreadcrumbList","@id":"https://chrisizworski.com/sturgeon-bay-ship-watch/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://chrisizworski.com/"},{"@type":"ListItem","position":2,"name":"Freighters","item":"https://chrisizworski.com/freighters/"},{"@type":"ListItem","position":3,"name":"Sturgeon Bay Ship & Bridge Watch","item":"https://chrisizworski.com/sturgeon-bay-ship-watch/"}]},{"@type":"FAQPage","@id":"https://chrisizworski.com/sturgeon-bay-ship-watch/#faq","mainEntity":[{"@type":"Question","name":"Do the Sturgeon Bay bridges open in winter?","acceptedAnswer":{"@type":"Answer","text":"Yes, with advance notice. Under the federal drawbridge rule for the Sturgeon Bay Ship Canal, 33 CFR 117.1101, the Bayview Bridge at canal mile 3.0 opens on signal from December 1 through March 14 only when a vessel gives at least 12 hours' notice. The two downtown bridges, Maple-Oregon at mile 4.17 and Michigan Street at mile 4.3, follow the same 12-hour notice rule from January 1 through March 14. A tender at the Maple-Oregon Bridge operates the other two bridges remotely. These are standing rules, not live bridge status, and temporary Coast Guard notices can change them, so check current notices before counting on an opening."}},{"@type":"Question","name":"What is the Sturgeon Bay bridge schedule for boats in summer?","acceptedAnswer":{"@type":"Answer","text":"From March 15 through December 31, the Maple-Oregon Bridge opens for recreational boats on the quarter and three-quarter hour, and the Michigan Street Bridge opens on the hour and half hour, 24 hours a day when a boat is waiting. Larger commercial vessels get both downtown bridges opened together as needed. If more than 10 vessels have gathered at a bridge, or boats are seeking shelter from severe weather, the downtown bridges open on signal. The Bayview Bridge, closer to Lake Michigan, opens on signal outside its December 1 to March 14 notice period. All of this comes from the federal drawbridge rule, 33 CFR 117.1101, and is not a live opening schedule."}},{"@type":"Question","name":"Where is the best place to watch ships in Sturgeon Bay?","acceptedAnswer":{"@type":"Answer","text":"Start on the downtown west waterfront. The public West Waterfront Promenade runs near the Michigan Street and Maple-Oregon bridges and faces the Fincantieri Bay Shipbuilding harbor area across the channel, where Great Lakes freighters tie up for winter layup and repairs. The Door County Maritime Museum at 120 N Madison Avenue has the Jim Kress Maritime Lighthouse Tower, which overlooks the working waterfront; admission and seasonal hours apply. Canal County Park, at North 2501 Canal Road, sits along the ship canal, and Door County describes its sweeping canal views. The shipyard is private industrial property, so watch only from public land and stay off ice and exposed structures in winter."}},{"@type":"Question","name":"Is there a live webcam of the Sturgeon Bay waterfront?","acceptedAnswer":{"@type":"Answer","text":"Yes, three. The City of Sturgeon Bay runs two cameras on the observation deck of the Jim Kress Maritime Lighthouse Tower at the Door County Maritime Museum, called Tower View North and Tower View South, and both stream on YouTube. WFRV's Sky View camera shows the channel and the working waterfront. The museum lists all three on its live video feeds page. Checking them before you drive in is the fastest way to see the weather, the ice and any ship moving on the waterfront. This tool plays the two tower cameras one at a time in YouTube's privacy-enhanced player and links WFRV's view at its source, and it cannot confirm that a stream is running at a given moment."}},{"@type":"Question","name":"Which freighters spend the winter in Sturgeon Bay?","acceptedAnswer":{"@type":"Answer","text":"It changes every winter, so go by dated reports. Fincantieri Bay Shipbuilding in Sturgeon Bay is one of the main Great Lakes winter layup and repair yards. In the 2025-26 winter, the Wisconsin Marine Historical Society reported the thousand-foot freighters James R. Barker arriving on January 5, 2026 and Edgar B. Speer arriving on January 18, 2026, and community observers reported the Manitoulin arriving on January 18, 2026. In the 2024-25 winter, Boatnerd's winter layup roster lists the Paul R. Tregurtha arriving on January 21, 2025. All of those arrivals came in January, around the Soo Locks' January 15 closing. This tool lists the current winter's dated reports as they are published; no public shipyard arrival schedule was identified."}}]}]}</script>
+<script defer src="/vendor/leaflet/leaflet.js"></script>
+<script defer src="/assets/ais-movement.js"></script>
+<script defer src="/assets/seaway-vessel-icons.js"></script>
+<script defer src="./evidence.js?v=20261206b"></script>
+<script defer src="./watch.js?v=20261206b"></script>
+<script defer src="./harbor-cameras.js?v=20261206b"></script>
+<noscript><style>[data-js-only]{display:none!important}</style></noscript>
+</head>
+<body data-analytics-page="sturgeon-bay-ship-watch">
+<a class="skip" href="#main">Skip to ship watch</a>
+<div class="header"><p class="site-title"><a href="/">Chris Izworski</a></p></div>
+<nav class="nav" aria-label="Site"><a href="/">Home</a><a href="/about/">About</a><a href="/tools/">Tools</a><a href="/guides/">Guides</a><a href="/great-lakes/">Great Lakes</a><a href="/freighters/">Freighters</a><a href="/blog/">Blog</a></nav>
+<div class="live-strip"><span class="live-label">Sturgeon Bay drawbridges</span><span class="live-status" id="strip-status">Winter notice rules run December 1 to March 14</span></div>
+<main id="main" class="body">
+<div class="breadcrumb"><a href="/">Home</a> &rsaquo; <a href="/freighters/">Freighters</a> &rsaquo; Sturgeon Bay</div>
+<h1 class="page-title">Sturgeon Bay Ship Watch</h1>
+<p class="sub">Door County, Wisconsin. Which ships are in the harbor right now, which drawbridge they come to next, the winter fleet at Bay Shipbuilding, and the two harbor cameras.</p>
+
+<section class="now" id="now" data-no-ads aria-labelledby="now-title">
+<p class="kicker">In Sturgeon Bay now</p>
+<h2 id="now-title">Checking the latest ship reports</h2>
+<div id="now-ships"><p>This reads the latest vessel position reports between the Lake Michigan entrance and the bay west of downtown. <noscript>Live reports need JavaScript. The bridge rules, cameras and viewpoints below work without it.</noscript></p></div>
+<dl class="now-facts">
+<div><dt>Bridges today</dt><dd id="ans-bridges">Bayview needs 12 hours' notice December 1 to March 14; the downtown bridges need it January 1 to March 14. Standing rule, not live bridge status.</dd></div>
+<div><dt>Winter fleet</dt><dd id="ans-fleet">Freighters arrive for winter layup at Bay Shipbuilding, mostly in January. No public arrival schedule exists.</dd></div>
+</dl>
+<p class="actions"><a class="btn" href="#harbor-cameras">Watch the harbor cameras</a> <a href="#harbor-map">Harbor map</a> <a href="#bridges-title">Bridge rules</a> <a href="#shore-title">Where to watch</a></p>
+</section>
+
+<section class="canal-wrap" aria-labelledby="canal-title">
+<h2 class="sh" id="canal-title">The canal from Lake Michigan to downtown</h2>
+<p class="lede">In the order a ship meets them coming in from Lake Michigan. Miles are the Coast Guard's canal miles. Spacing is by order, not to scale. <span data-js-only>Ships appear on the line as reports arrive.</span></p>
+<div class="legend" aria-hidden="true"><span class="lg bridge">Drawbridge</span><span class="lg park">Public viewpoint</span><span class="lg yard">Shipyard</span><span class="lg ship" data-js-only>Ship (reported)</span></div>
+<div class="canal-scroll" tabindex="0" role="region" aria-label="Canal line, Lake Michigan entrance to Sturgeon Bay" data-no-ads>
+<div class="canal" id="canal">
+<div class="water" aria-hidden="true"></div>
+<div class="downtown" aria-hidden="true"></div>
+<ol class="stops">
+<li class="stop end" style="--x:3%"><span class="mark"></span><div class="lbl up"><strong>Lake Michigan</strong><span>Canal entrance and pierhead lights</span></div></li>
+<li class="stop bridge" style="--x:33%"><span class="mark"></span><div class="lbl up"><strong>Bayview Bridge</strong><span>Mile 3.0 &middot; Highway 42/57</span></div></li>
+<li class="stop bridge" style="--x:62%"><span class="mark"></span><div class="lbl up"><strong>Maple-Oregon Bridge</strong><span>Mile 4.17 &middot; tender runs all three</span></div></li>
+<li class="stop bridge" style="--x:72%"><span class="mark"></span><div class="lbl down"><strong>Michigan Street Bridge</strong><span>Mile 4.3 &middot; historic downtown span</span></div></li>
+<li class="stop yard" style="--x:84%"><span class="mark"></span><div class="lbl up"><strong>Bay Shipbuilding</strong><span>Winter layup yard &middot; private</span></div></li>
+<li class="stop end" style="--x:97%"><span class="mark"></span><div class="lbl down"><strong>Sturgeon Bay</strong><span>Open water to Green Bay</span></div></li>
+<li class="stop park" style="--x:52%"><span class="mark"></span><div class="lbl down"><strong>Museum tower &amp; West Waterfront</strong><span>Public viewpoints by the downtown bridges</span></div></li>
+</ol>
+<div class="ships" id="canal-ships"></div>
+</div>
+</div>
+</section>
+
+<section class="cams" id="harbor-cameras" data-no-ads aria-labelledby="cams-title">
+<h2 class="sh" id="cams-title">Harbor cameras</h2>
+<p>Two City of Sturgeon Bay cameras on the Jim Kress Maritime Lighthouse Tower at the Door County Maritime Museum look over the bridges and the working waterfront. A third view, WFRV's Sky View, plays on the <a href="https://dcmm.org/live-video-feeds/">museum's camera page &#8599;</a>.</p>
+<div id="cam-viewer" class="cam-viewer" hidden>
+<div class="cam-tabs" role="group" aria-label="Choose a camera" id="cam-tabs"></div>
+<div id="cam-frame" class="cam-frame"><button type="button" id="cam-load" class="cam-load">Play <span id="cam-name">Tower View North</span></button></div>
+<p class="fine" id="cam-status">Live video from the City of Sturgeon Bay. If YouTube says a stream is offline, try the other camera. <a id="cam-source" href="https://www.youtube.com/watch?v=ZYKB7IqxMZ4">Open on YouTube &#8599;</a></p>
+</div>
+<ul id="cam-sources">
+<li><a data-camera-video="ZYKB7IqxMZ4" data-camera-name="Tower View North" href="https://www.youtube.com/watch?v=ZYKB7IqxMZ4">Tower View North on YouTube &#8599;</a></li>
+<li><a data-camera-video="bUomNllBJRU" data-camera-name="Tower View South" href="https://www.youtube.com/watch?v=bUomNllBJRU">Tower View South on YouTube &#8599;</a></li>
+</ul>
+</section>
+
+<section class="map-wrap" aria-labelledby="map-title">
+<h2 class="sh" id="map-title">Harbor map</h2>
+<div class="map-box" data-no-ads>
+<div class="map-top"><p id="ais-status" role="status">Checking recent ship reports&hellip;</p><button id="ais-refresh" type="button" disabled>Refresh ships</button></div>
+<div id="harbor-map" aria-label="Map of the Sturgeon Bay ship canal with the three drawbridges and recently reported ships"><p>The map needs JavaScript. The canal line, bridge rules and viewpoints on this page work without it.</p></div>
+<div class="map-list"><ul id="ais-vessels"></ul><p class="fine" id="ais-credit"></p></div>
+</div>
+<p class="note">Bridge spans are drawn from NOAA chart data. Ship positions are AIS reports, not continuous tracks, and a stopped ship is not a confirmed berth. For shore viewing, not navigation. Every reporting freighter on the lakes is on the <a href="/great-lakes-freighter-tracking/">Great Lakes ship tracker</a>.</p>
+</section>
+
+<section class="bridges" aria-labelledby="bridges-title">
+<h2 class="sh" id="bridges-title">When the bridges open</h2>
+<div class="rule-card" data-no-ads><p class="rule-date" id="rule-date">Rules from 33 CFR 117.1101</p><p class="rule-head" id="rule-head">Opening rules change with the season</p><p id="rule-detail">Bayview needs 12 hours' notice from December 1 through March 14. The two downtown bridges need 12 hours' notice from January 1 through March 14. The rest of the year they open for boats on a schedule and for larger ships as needed.</p></div>
+<div class="table-scroll"><table class="data">
+<caption>The three Sturgeon Bay drawbridges, from Lake Michigan in</caption>
+<thead><tr><th scope="col">Bridge</th><th scope="col">Mar 15 to Nov 30</th><th scope="col">December</th><th scope="col">Jan 1 to Mar 14</th></tr></thead>
+<tbody>
+<tr id="row-bayview"><th scope="row">Bayview<span>Mile 3.0</span></th><td>On signal</td><td>12 hours' notice</td><td>12 hours' notice</td></tr>
+<tr id="row-maple"><th scope="row">Maple-Oregon<span>Mile 4.17</span></th><td>Boats at :15 and :45</td><td>Boats at :15 and :45</td><td>12 hours' notice</td></tr>
+<tr id="row-michigan"><th scope="row">Michigan Street<span>Mile 4.3</span></th><td>Boats at :00 and :30</td><td>Boats at :00 and :30</td><td>12 hours' notice</td></tr>
+</tbody></table></div>
+<p>From March 15 through December 31 the two downtown bridges open together, as needed, for larger commercial ships. They also open on signal when more than 10 vessels have gathered or boats are seeking shelter from severe weather. The tender at the Maple-Oregon Bridge runs all three spans. There is no public live bridge-status feed, and temporary Coast Guard notices can change these rules.</p>
+<p class="note"><a href="https://www.law.cornell.edu/cfr/text/33/117.1101">33 CFR 117.1101</a> &middot; <a href="https://navcen.uscg.gov/msi">Current Coast Guard notices</a></p>
+</section>
+
+<section class="fleet" aria-labelledby="fleet-title">
+<h2 class="sh" id="fleet-title">The winter fleet</h2>
+<p>Fincantieri Bay Shipbuilding is one of the main winter layup and repair yards on the Great Lakes. Thousand-footers tie up across the channel from the west waterfront, and most arrive in January around the Soo Locks' January 15 closing.</p>
+<p class="fleet-now" id="fleet-answer">This winter's arrivals are listed here as dated reports come in. No public shipyard arrival schedule exists.</p>
+<ul class="fleet-events" id="fleet-events"></ul>
+<figure id="fleet-timeline" class="fleet-timeline" hidden data-no-ads>
+<figcaption>When freighters arrived in past winters</figcaption>
+<div class="tl-track" id="tl-track" aria-hidden="true"></div>
+<div class="tl-axis" aria-hidden="true"><span>Dec 1</span><span>Jan 15 &middot; Soo Locks close</span><span>Mar 1</span></div>
+<ol id="tl-list" class="tl-list"></ol>
+</figure>
+<p class="note"><a href="/great-lakes-freighter-winter-layup/">Winter layup tracker for every Great Lakes port</a> &middot; <a href="https://fincantierimarinegroup.com/about-us/us-shipyards/bay-shipbuilding/">About Bay Shipbuilding</a></p>
+</section>
+
+<section class="shore" aria-labelledby="shore-title">
+<h2 class="sh" id="shore-title">Where to watch</h2>
+<p>Start downtown on the west side of the channel. The bridges and the shipyard are both in view, and the museum tower gives the high angle. The shipyard is private industrial property, so watch from public land and stay off ice and exposed piers in winter.</p>
+<div class="spots">
+<article><h3>West Waterfront Promenade</h3><p class="spot-tag">Downtown west bank &middot; free</p><p>Public waterfront beside the Michigan Street and Maple-Oregon bridges, facing the Bay Shipbuilding harbor across the channel. The closest public view of a downtown bridge lift.</p><p class="spot-links"><button type="button" data-spot="michigan" data-js-only>Show on map</button> <a href="https://www.google.com/maps/search/?api=1&amp;query=West%20Waterfront%20Promenade%2C%20Sturgeon%20Bay%2C%20Wisconsin">Directions &#8599;</a> <a href="https://knowlesnelson.org/sturgeon-bay-celebrates-opening-of-west-waterfront-promenade/">About &#8599;</a></p></article>
+<article><h3>Door County Maritime Museum</h3><p class="spot-tag">120 N Madison Ave &middot; admission</p><p>The Jim Kress Maritime Lighthouse Tower looks down on the working waterfront and both downtown bridges. The harbor cameras on this page are mounted on it. Check seasonal hours before going.</p><p class="spot-links"><button type="button" data-spot="museum" data-js-only>Show on map</button> <a href="https://www.google.com/maps/search/?api=1&amp;query=Door%20County%20Maritime%20Museum%2C%20Sturgeon%20Bay">Directions &#8599;</a> <a href="https://dcmm.org/explore/hours-admissions/">Hours &#8599;</a></p></article>
+<article><h3>Canal County Park</h3><p class="spot-tag">N2501 Canal Road &middot; county park</p><p>Out along the ship canal toward Lake Michigan, away from downtown, with wide views of the canal itself. Use the county's park information and stay off restricted areas.</p><p class="spot-links"><a href="https://www.google.com/maps/search/?api=1&amp;query=Canal%20County%20Park%2C%20Sturgeon%20Bay%2C%20Wisconsin">Directions &#8599;</a> <a href="https://www.co.door.wi.gov/1392/Canal-County-Park">Park info &#8599;</a></p></article>
+</div>
+<p class="note">Lake conditions at the canal entrance: <a href="https://www.weather.gov/marine/grbmz">NWS marine forecast, zones LMZ541 and LMZ542</a> &middot; <a href="https://tidesandcurrents.noaa.gov/waterlevels.html?id=9087072">NOAA water level station 9087072</a></p>
+</section>
+
+<section class="faq" aria-labelledby="faq-title">
+<h2 class="sh" id="faq-title">Sturgeon Bay ship watching questions</h2>
+<h3>Do the Sturgeon Bay bridges open in winter?</h3><p>Yes, with advance notice. Under the federal drawbridge rule for the Sturgeon Bay Ship Canal, 33 CFR 117.1101, the Bayview Bridge at canal mile 3.0 opens on signal from December 1 through March 14 only when a vessel gives at least 12 hours' notice. The two downtown bridges, Maple-Oregon at mile 4.17 and Michigan Street at mile 4.3, follow the same 12-hour notice rule from January 1 through March 14. A tender at the Maple-Oregon Bridge operates the other two bridges remotely. These are standing rules, not live bridge status, and temporary Coast Guard notices can change them, so check current notices before counting on an opening.</p>
+<h3>What is the Sturgeon Bay bridge schedule for boats in summer?</h3><p>From March 15 through December 31, the Maple-Oregon Bridge opens for recreational boats on the quarter and three-quarter hour, and the Michigan Street Bridge opens on the hour and half hour, 24 hours a day when a boat is waiting. Larger commercial vessels get both downtown bridges opened together as needed. If more than 10 vessels have gathered at a bridge, or boats are seeking shelter from severe weather, the downtown bridges open on signal. The Bayview Bridge, closer to Lake Michigan, opens on signal outside its December 1 to March 14 notice period. All of this comes from the federal drawbridge rule, 33 CFR 117.1101, and is not a live opening schedule.</p>
+<h3>Where is the best place to watch ships in Sturgeon Bay?</h3><p>Start on the downtown west waterfront. The public West Waterfront Promenade runs near the Michigan Street and Maple-Oregon bridges and faces the Fincantieri Bay Shipbuilding harbor area across the channel, where Great Lakes freighters tie up for winter layup and repairs. The Door County Maritime Museum at 120 N Madison Avenue has the Jim Kress Maritime Lighthouse Tower, which overlooks the working waterfront; admission and seasonal hours apply. Canal County Park, at North 2501 Canal Road, sits along the ship canal, and Door County describes its sweeping canal views. The shipyard is private industrial property, so watch only from public land and stay off ice and exposed structures in winter.</p>
+<h3>Is there a live webcam of the Sturgeon Bay waterfront?</h3><p>Yes, three. The City of Sturgeon Bay runs two cameras on the observation deck of the Jim Kress Maritime Lighthouse Tower at the Door County Maritime Museum, called Tower View North and Tower View South, and both stream on YouTube. WFRV's Sky View camera shows the channel and the working waterfront. The museum lists all three on its live video feeds page. Checking them before you drive in is the fastest way to see the weather, the ice and any ship moving on the waterfront. This tool plays the two tower cameras one at a time in YouTube's privacy-enhanced player and links WFRV's view at its source, and it cannot confirm that a stream is running at a given moment.</p>
+<h3>Which freighters spend the winter in Sturgeon Bay?</h3><p>It changes every winter, so go by dated reports. Fincantieri Bay Shipbuilding in Sturgeon Bay is one of the main Great Lakes winter layup and repair yards. In the 2025-26 winter, the Wisconsin Marine Historical Society reported the thousand-foot freighters James R. Barker arriving on January 5, 2026 and Edgar B. Speer arriving on January 18, 2026, and community observers reported the Manitoulin arriving on January 18, 2026. In the 2024-25 winter, Boatnerd's winter layup roster lists the Paul R. Tregurtha arriving on January 21, 2025. All of those arrivals came in January, around the Soo Locks' January 15 closing. This tool lists the current winter's dated reports as they are published; no public shipyard arrival schedule was identified.</p>
+</section>
+
+<details class="references">
+<summary>Sources and limitations</summary>
+<p>Research reviewed December 5, 2026. The Army Corps describes about 8.5 miles of federal channel (<a href="https://www.lrd.usace.army.mil/Missions/Projects/Article/3638423/sturgeon-bay-lake-michigan-ship-canal/">USACE project</a>). Bridge locations use published mile markers and <a href="https://nauticalcharts.noaa.gov/data/gis-data-and-services.html">NOAA electronic navigation chart movable-span footprints</a> (retrieved December 5, 2026). Ship positions come from AIS reports through Open Waters AIS, AISHub and aisstream.io; local reception is not guaranteed, and a ship missing from the list is not proof the harbor is empty. Bridge positions, temporary notices and camera uptime are not checked live. No arrival times are estimated. Winter fleet dates come from the Wisconsin Marine Historical Society, Boatnerd and other dated reports linked in the list.</p>
+<p><a href="https://coast.noaa.gov/accessais/">NOAA historical AIS</a> &middot; <a href="https://www.openstreetmap.org/copyright">Map data attribution</a></p>
+</details>
+
+<section class="related" aria-labelledby="related-title">
+<h2 class="sh" id="related-title">More ship watching</h2>
+<ul class="related-list">
+<li><a href="/soo-locks/">Soo Locks Schedule Today</a><span>Which ship is heading for the locks, and when to be on the platform.</span></li>
+<li><a href="/saginaw-river-ship-watch/">Saginaw River Ship Watch</a><span>Bay City's freighters and six drawbridges.</span></li>
+<li><a href="/mackinac-bridge-ship-watch/">Mackinac Bridge Ship Watch</a><span>Ships under the bridge, with the official cameras.</span></li>
+<li><a href="/freighters/">Freighter Central</a><span>All of the site's ship tools in one place.</span></li>
+</ul>
+</section>
+</main>
+<footer>Built by <a href="https://chrisizworski.com/chris-izworski/">Chris Izworski</a></footer>
+</body>
+</html>

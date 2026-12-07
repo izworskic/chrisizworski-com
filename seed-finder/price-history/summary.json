@@ -1,32 +1,2226 @@
 {
   "schema": 1,
-  "from": "2026-12-02T00:52:51.396Z",
-  "to": "2026-12-02T01:15:56.483Z",
-  "events": 2,
+  "from": "2026-12-02T01:15:56.483Z",
+  "to": "2026-12-07T23:37:51.750Z",
+  "events": 4999,
   "alerts": [
+    {
+      "store": "territorial",
+      "type": "coverage-drop",
+      "before": 962,
+      "after": 53
+    },
     {
       "store": "adaptive-seeds",
       "type": "store-read-failed"
+    },
+    {
+      "id": "[\"nature-and-nurture\",\"https://natureandnurtureseeds.com/products/french-breakfast\",\"Pkt(Approx 220 seeds) / Certified Organic\"]",
+      "store": "nature-and-nurture",
+      "type": "large-price-change",
+      "before": 199,
+      "after": 499
+    },
+    {
+      "id": "[\"nature-and-nurture\",\"https://natureandnurtureseeds.com/products/solar-flare-tomato\",\"Pkt(Approx 25 seeds) / Certified Organic\"]",
+      "store": "nature-and-nurture",
+      "type": "large-price-change",
+      "before": 199,
+      "after": 499
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/buy-cubanelle-sweet-pepper-seeds-online-from-usa\",\"Large Pack (Appx. 80 seeds)\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 699,
+      "after": 349
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/buy-cubanelle-sweet-pepper-seeds-online-from-usa\",\"Sampler Pack (Appx. 10 seeds)\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 299,
+      "after": 149
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/buy-poppy-wildflowers-scatter-garden-seed-mix\",\"Covers appx. 1,000 sq. ft.\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 499,
+      "after": 999
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/buy-poppy-wildflowers-scatter-garden-seed-mix\",\"Covers appx. 100 sq ft.\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 249,
+      "after": 499
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/chervil\",\"Large Pack (Appx. 450 seeds)\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 999,
+      "after": 499
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/chervil\",\"Sampler Pack (Appx. 100 seeds)\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 399,
+      "after": 199
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/cilantro-slow-bolt\",\"Large Pack (Appx. 500 seeds!)\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 899,
+      "after": 449
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/cilantro-slow-bolt\",\"Sampler Pack (Appx. 80 seeds)\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 399,
+      "after": 199
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/corn-salad-dutch\",\"Large Pack (Appx. 720 seeds)\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 999,
+      "after": 499
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/corn-salad-dutch\",\"Sampler Pack (Appx. 200 seeds)\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 399,
+      "after": 199
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/corn-salad-french\",\"Large Pack (Appx. 1,135 seeds)\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 999,
+      "after": 499
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/corn-salad-french\",\"Sampler Pack (Appx. 200 seeds)\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 399,
+      "after": 199
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/flowers-cosmos-orange-carpet-sulphur\",\"Large pack (Appx. 1,000 seeds)\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 999,
+      "after": 499
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/flowers-cosmos-orange-carpet-sulphur\",\"Sampler pack (Appx. 100 seeds)\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 399,
+      "after": 199
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/flowers-cosmos-sensation-mix\",\"Large pack (Appx. 500 seeds)\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 999,
+      "after": 499
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/flowers-cosmos-sensation-mix\",\"Sampler pack (Appx. 100 seeds)\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 399,
+      "after": 199
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/flowers-cosmos-yellow\",\"Large pack (Appx. 1,000 seeds)\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 999,
+      "after": 499
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/flowers-cosmos-yellow\",\"Sampler pack (Appx. 100 seeds)\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 399,
+      "after": 199
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/flowers-zinnia-california-giants-mix\",\"Large Pack (Appx. 100 seeds)\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 499,
+      "after": 999
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/flowers-zinnia-california-giants-mix\",\"Sampler Pack (Appx. 20 seeds)\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 199,
+      "after": 399
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/flowers-zinnia-canary-bird\",\"Large Pack (Appx. 100 seeds)\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 499,
+      "after": 999
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/flowers-zinnia-canary-bird\",\"Sampler Pack (Appx. 20 seeds)\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 199,
+      "after": 399
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/flowers-zinnia-cherry-queen\",\"Large Pack (Appx. 100 seeds)\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 499,
+      "after": 999
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/flowers-zinnia-cherry-queen\",\"Sampler Pack (Appx. 20 seeds)\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 199,
+      "after": 399
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/flowers-zinnia-luminosa\",\"Large Pack (Appx. 100 seeds)\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 499,
+      "after": 999
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/flowers-zinnia-luminosa\",\"Sampler Pack (Appx. 20 seeds)\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 199,
+      "after": 399
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/kohlrabi-delicatesse-blue\",\"Large Pack (Appx. 400 seeds)\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 899,
+      "after": 449
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/kohlrabi-delicatesse-blue\",\"Sampler Pack (Appx. 50 seeds)\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 399,
+      "after": 199
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/kohlrabi-delicatesse-white\",\"Large Pack( Appx. 400 seeds)\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 899,
+      "after": 449
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/kohlrabi-delicatesse-white\",\"Sampler Pack (Appx. 50 seeds)\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 399,
+      "after": 199
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/kohlrabi-purple-vienna\",\"Large Pack (Appx. 900 seeds)\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 999,
+      "after": 499
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/kohlrabi-purple-vienna\",\"Sampler Pack (Appx. 50 seeds)\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 399,
+      "after": 199
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/kohlrabi\",\"Large Pack (Appx. 800 seeds)\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 999,
+      "after": 499
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/kohlrabi\",\"Sampler Pack (Appx. 50 seeds)\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 399,
+      "after": 199
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/microgreens-cilantro\",\"1 lb. Mylar Bag\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 2999,
+      "after": 1499
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/microgreens-cilantro\",\"1/2 lb. Bag (Appx. 1 Cup)\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 1499,
+      "after": 749
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/microgreens-cilantro\",\"Big Sampler Pack (Appx. 500 seeds!)\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 499,
+      "after": 249
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/microgreens-cilantro\",\"Large Pack (Appx. 2,000 seeds!)\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 999,
+      "after": 499
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/microgreens-garlic-chives\",\"1 Lb. Bag\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 3999,
+      "after": 1999
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/microgreens-garlic-chives\",\"1/2 lb Bag (Appx. 1 Cup)\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 1999,
+      "after": 999
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/microgreens-garlic-chives\",\"Big Sampler Pack (Appx. 2,340 seeds!)\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 499,
+      "after": 249
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/pepper-bhut-jolokia-ghost-pepper\",\"Large Pack (Appx. 25 seeds)\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 999,
+      "after": 499
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/pepper-bhut-jolokia-ghost-pepper\",\"Sampler Pack (Appx. 5 seeds)\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 499,
+      "after": 249
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/pepper-cayenne-purple\",\"Large Pack (Appx. 145 Seeds)\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 799,
+      "after": 399
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/pepper-cayenne-purple\",\"Sampler Pack (Appx. 10 seeds)\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 299,
+      "after": 149
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/pepper-chocolate\",\"Large Pack (Appx. 60 seeds)\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 499,
+      "after": 249
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/pepper-chocolate\",\"Sampler Pack (Appx. 10 seeds)\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 299,
+      "after": 149
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/pepper-devil-yellow\",\"Large Pack (Appx. 45 Seeds)\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 699,
+      "after": 349
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/pepper-devil-yellow\",\"Sampler Pack (Appx. 10 seeds)\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 299,
+      "after": 149
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/pepper-emerald-giant\",\"Large Pack (Appx. 45 Seeds)\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 499,
+      "after": 249
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/pepper-emerald-giant\",\"Sampler Pack (Appx. 15 seeds)\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 299,
+      "after": 149
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/pepper-firecracker\",\"Large Pack (Appx. 100 seeds)\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 699,
+      "after": 349
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/pepper-firecracker\",\"Sampler Pack (Appx. 10 seeds)\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 299,
+      "after": 149
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/pepper-fresno-chili\",\"Large Pack (Appx. 100 seeds)\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 899,
+      "after": 449
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/pepper-fresno-chili\",\"Sampler Pack (Appx. 20 seeds)\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 399,
+      "after": 199
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/pepper-habanero-white\",\"Large Packet (Appx. 100 seeds)\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 899,
+      "after": 449
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/pepper-habanero-white\",\"Sampler Pack (Appx. 15 seeds)\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 399,
+      "after": 199
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/pepper-holiday-marbles\",\"Large Pack!\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 699,
+      "after": 349
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/pepper-holiday-marbles\",\"Sampler Pack (Appx. 10 seeds)\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 299,
+      "after": 149
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/pepper-horizon-orange\",\"Large Pack (Appx. 30 Seeds)\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 599,
+      "after": 299
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/pepper-horizon-orange\",\"Sampler Pack (Appx. 5 seeds)\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 299,
+      "after": 149
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/pepper-hot-anaheim-chili\",\"Large Pack (Appx. 200 seeds)\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 799,
+      "after": 399
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/pepper-hot-anaheim-chili\",\"Sampler Pack (Appx. 10 seeds)\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 299,
+      "after": 149
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/pepper-hot-ancho-grande\",\"Large Pack (Appx. 140 seeds)\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 799,
+      "after": 399
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/pepper-hot-ancho-grande\",\"Sampler Pack (Appx. 10 seeds)\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 299,
+      "after": 149
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/pepper-hot-big-jim\",\"Large Pack (Appx. 140 seeds)\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 799,
+      "after": 399
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/pepper-hot-big-jim\",\"Sampler Pack (Appx. 15 seeds)\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 299,
+      "after": 149
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/pepper-hot-birds-eye-1\",\"Large Pack (Appx. 100 seeds)\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 999,
+      "after": 499
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/pepper-hot-birds-eye-1\",\"Sampler Pack (Appx. 10 seeds)\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 399,
+      "after": 199
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/pepper-hot-caloro\",\"Large Pack (Appx. 200 seeds)\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 999,
+      "after": 499
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/pepper-hot-caloro\",\"Sampler Pack (Appx. 10 seeds)\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 399,
+      "after": 199
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/pepper-hot-cayenne-long-thin\",\"Large Pack (Appx. 145 Seeds)\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 799,
+      "after": 399
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/pepper-hot-cayenne-long-thin\",\"Sampler Pack (Appx. 10 seeds)\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 299,
+      "after": 149
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/pepper-hot-early-jalapeno\",\"Large Pack (Appx. 200 seeds)\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 699,
+      "after": 349
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/pepper-hot-early-jalapeno\",\"Sampler Pack (Appx. 15 seeds)\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 299,
+      "after": 149
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/pepper-hot-habanero-chocolate-1\",\"Large Pack (Appx. 100 seeds)\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 999,
+      "after": 499
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/pepper-hot-habanero-chocolate-1\",\"Sampler Pack (Appx. 15 seeds)\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 499,
+      "after": 249
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/pepper-hot-habanero-lemon\",\"Large Pack (Appx. 100 seeds)\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 899,
+      "after": 449
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/pepper-hot-habanero-lemon\",\"Sampler Pack (Appx. 10 seeds)\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 399,
+      "after": 199
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/pepper-hot-habanero-orange\",\"Large Pack (Appx. 100 seeds)\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 899,
+      "after": 449
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/pepper-hot-habanero-orange\",\"Sampler Pack (Appx. 15 seeds)\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 399,
+      "after": 199
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/pepper-hot-habanero-red-caribbean\",\"Large Packet (Appx. 100 seeds)\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 899,
+      "after": 449
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/pepper-hot-habanero-red-caribbean\",\"Sampler Pack (Appx. 10 seeds)\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 399,
+      "after": 199
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/pepper-hot-hungarian-hot-wax\",\"Large Pack (Appx. 200 Seeds)\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 899,
+      "after": 449
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/pepper-hot-hungarian-hot-wax\",\"Sampler Pack (Appx. 10 seeds)\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 299,
+      "after": 149
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/pepper-hot-italian-pepperoncini\",\"Large Pack (Appx. 115 Seeds)\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 699,
+      "after": 349
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/pepper-hot-italian-pepperoncini\",\"Sampler Pack (Appx. 15 seeds)\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 299,
+      "after": 149
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/pepper-hot-mushroom-pasillo-beijio\",\"Large Pack (Appx. 145 Seeds)\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 599,
+      "after": 299
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/pepper-hot-mushroom-pasillo-beijio\",\"Sampler Pack (Appx. 10 seeds)\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 299,
+      "after": 149
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/pepper-hot-mushroom-red\",\"Large Pack (Appx. 145 Seeds)\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 799,
+      "after": 399
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/pepper-hot-mushroom-red\",\"Sampler Pack (Appx. 10 seeds)\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 299,
+      "after": 149
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/pepper-hot-mushroom-yellow\",\"Large Pack (Appx. 145 Seeds)\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 799,
+      "after": 399
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/pepper-hot-mushroom-yellow\",\"Sampler Pack (Appx. 10 seeds)\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 299,
+      "after": 149
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/pepper-hot-red-hot-cherry\",\"Large Packet (Appx. 110 seeds)\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 699,
+      "after": 349
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/pepper-hot-red-hot-cherry\",\"Sampler Pack (Appx. 15 seeds)\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 299,
+      "after": 149
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/pepper-hot-santa-fe-grande\",\"Large Packet (Appx. 150 seeds)\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 699,
+      "after": 349
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/pepper-hot-santa-fe-grande\",\"Sampler Pack (Appx. 10 seeds)\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 299,
+      "after": 149
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/pepper-hot-serrano-tampiqueno\",\"Large Pack (Appx. 200 seeds)\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 699,
+      "after": 349
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/pepper-hot-serrano-tampiqueno\",\"Sampler Pack (Appx. 35 seeds)\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 299,
+      "after": 149
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/pepper-hot-tabasco\",\"Large Pack (Appx. 60 seeds)\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 499,
+      "after": 249
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/pepper-hot-tabasco\",\"Sampler Pack (Appx. 15 seeds)\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 299,
+      "after": 149
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/pepper-large-red-cherry-sweet\",\"Large Pack (Appx. 100 seeds)\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 599,
+      "after": 299
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/pepper-large-red-cherry-sweet\",\"Sampler Pack (Appx. 5 seeds)\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 299,
+      "after": 149
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/pepper-nu-mex-twilight\",\"Large Pack\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 899,
+      "after": 449
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/pepper-nu-mex-twilight\",\"Sampler Pack (Appx. 15 seeds)\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 399,
+      "after": 199
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/pepper-poblano\",\"Large Pack (Appx. 40 seeds)\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 499,
+      "after": 249
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/pepper-poblano\",\"Sampler Pack (Appx. 15 seeds)\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 299,
+      "after": 149
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/pepper-pretty-purple-hot\",\"Large Pack (Appx. 50 seeds)\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 499,
+      "after": 249
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/pepper-pretty-purple-hot\",\"Sampler Pack (Appx. 15 seeds)\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 299,
+      "after": 149
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/pepper-purple-tiger\",\"Large Pack (Appx. 50 seeds)\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 499,
+      "after": 249
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/pepper-purple-tiger\",\"Sampler Pack (Appx. 10 seeds)\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 299,
+      "after": 149
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/pepper-scotch-bonnet-red\",\"Large Pack (Appx. 45 seeds)\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 699,
+      "after": 349
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/pepper-scotch-bonnet-red\",\"Sampler Pack (Appx. 10 seeds)\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 399,
+      "after": 199
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/pepper-scotch-bonnet-yellow\",\"Large Pack (Appx. 45 seeds)\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 699,
+      "after": 349
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/pepper-scotch-bonnet-yellow\",\"Sampler Pack (Appx. 10 seeds)\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 399,
+      "after": 199
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/pepper-sweet-california-wonder-bell-pepper\",\"Large Pack (Appx. 240 Seeds)\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 799,
+      "after": 399
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/pepper-sweet-california-wonder-bell-pepper\",\"Sampler Pack (Appx. 15 seeds)\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 299,
+      "after": 149
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/pepper-sweet-marconi-golden\",\"Large Pack (Appx. 60 seeds)\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 599,
+      "after": 299
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/pepper-sweet-marconi-golden\",\"Sampler Pack (Appx. 10 seeds)\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 299,
+      "after": 149
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/pepper-sweet-marconi-red\",\"Large Pack (Appx. 60 seeds)\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 599,
+      "after": 299
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/pepper-sweet-marconi-red\",\"Sampler Pack (Appx. 10 seeds)\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 299,
+      "after": 149
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/pepper-sweet-orange-king-bell-pepper\",\"Large Pack (Appx. 100 seeds)\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 599,
+      "after": 299
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/pepper-sweet-orange-king-bell-pepper\",\"Sampler Pack (Appx. 10 seeds)\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 299,
+      "after": 149
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/pepper-sweet-purple-beauty\",\"Large Pack (Appx. 60 Seeds)\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 699,
+      "after": 349
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/pepper-sweet-purple-beauty\",\"Sampler Pack (Appx. 10 seeds)\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 399,
+      "after": 199
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/pepper-sweet-sun-bright-yellow\",\"Large Pack (Appx. 175 Seeds)\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 699,
+      "after": 349
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/pepper-sweet-sun-bright-yellow\",\"Sampler Pack (Appx. 20 seeds)\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 299,
+      "after": 149
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/pepper-sweet-sweet-pimento\",\"Large Pack (Appx. 40 seeds)\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 499,
+      "after": 249
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/pepper-sweet-sweet-pimento\",\"Sampler Pack (Appx. 15 seeds)\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 299,
+      "after": 149
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/pepper-sweet-yellow-banana\",\"Large Pack (Appx. 50 seeds)\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 699,
+      "after": 349
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/pepper-sweet-yellow-banana\",\"Sampler Pack (Appx. 10 seeds)\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 399,
+      "after": 199
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/pepper-sweet-yolo-wonder-l\",\"Large Pack (Appx. 240 seeds)\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 799,
+      "after": 399
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/pepper-sweet-yolo-wonder-l\",\"Sampler Pack (Appx. 15 seeds)\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 299,
+      "after": 149
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/pepper-tepin\",\"Large Pack (Appx. 35 seeds)\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 299,
+      "after": 149
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/pepper-tepin\",\"Sampler Pack (Appx. 10 seeds)\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 299,
+      "after": 149
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/pepper-thai\",\"Large Pack (Appx. 60 seeds)\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 599,
+      "after": 299
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/pepper-thai\",\"Sampler Pack (Appx. 10 seeds)\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 299,
+      "after": 149
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/pepper-white-cloud-bell\",\"Large Pack (Appx. 60 seeds)\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 599,
+      "after": 299
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/pepper-white-cloud-bell\",\"Sampler Pack (Appx. 10 seeds)\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 299,
+      "after": 149
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/tomatillo-classic-large-fruited\",\"Large Pack (Appx. 140 seeds)\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 449,
+      "after": 899
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/tomatillo-classic-large-fruited\",\"Sampler Pack (Appx. 10 seeds)\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 199,
+      "after": 399
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/tomatillo-ground-cherry\",\"Large Pack (Appx. 140 seeds)\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 449,
+      "after": 899
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/tomatillo-ground-cherry\",\"Sampler Pack (Appx. 10 seeds)\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 199,
+      "after": 399
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/tomato-abraham-abe-lincoln\",\"Large Pack (Appx. 100 seeds)\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 349,
+      "after": 699
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/tomato-abraham-abe-lincoln\",\"Sampler Pack (Appx. 15 seeds)\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 149,
+      "after": 299
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/tomato-ace55\",\"Large Pack (Appx. 700 seeds!!!!)\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 499,
+      "after": 999
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/tomato-ace55\",\"Sampler Pack (Appx. 15 seeds)\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 149,
+      "after": 299
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/tomato-atkinson\",\"Large Pack (Appx. 65 seeds)\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 349,
+      "after": 699
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/tomato-atkinson\",\"Sampler Pack (Appx. 15 seeds)\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 149,
+      "after": 299
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/tomato-beefsteak-pink\",\"Large Pack (Appx. 50 seeds)\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 349,
+      "after": 699
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/tomato-beefsteak-pink\",\"Sampler Pack (Appx. 15 seeds)\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 149,
+      "after": 299
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/tomato-beefsteak-ponderosa-red\",\"Large Pack (Appx. 300 seeds)\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 499,
+      "after": 999
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/tomato-beefsteak-ponderosa-red\",\"Sampler Pack (Appx. 15 seeds)\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 149,
+      "after": 299
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/tomato-beefsteak-yellow\",\"Large Pack (Appx. 50 seeds)\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 349,
+      "after": 699
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/tomato-beefsteak-yellow\",\"Sampler Pack (Appx. 15 seeds)\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 149,
+      "after": 299
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/tomato-big-rainbow\",\"Large Pack (Appx. 50 seeds)\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 349,
+      "after": 699
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/tomato-big-rainbow\",\"Sampler Pack (Appx. 10 seeds)\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 149,
+      "after": 299
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/tomato-black-cherry\",\"Large Pack (Appx. 80 seeds)\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 349,
+      "after": 699
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/tomato-black-cherry\",\"Sampler Pack (Appx. 15 seeds)\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 149,
+      "after": 299
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/tomato-black-krim\",\"Large Pack (Appx. 40 seeds)\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 349,
+      "after": 699
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/tomato-black-krim\",\"Sampler Pack (Appx. 15 seeds)\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 149,
+      "after": 299
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/tomato-bonny-best\",\"Large Pack (Appx. 120 Seeds)\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 399,
+      "after": 799
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/tomato-bonny-best\",\"Sampler Pack (Appx. 15 seeds)\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 149,
+      "after": 299
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/tomato-bradley\",\"Large Pack (Appx. 95 seeds)\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 399,
+      "after": 799
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/tomato-bradley\",\"Sampler Pack (Appx. 15 seeds)\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 149,
+      "after": 299
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/tomato-brandywine-yellow\",\"Large Pack (Appx. 40 seeds)\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 349,
+      "after": 699
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/tomato-brandywine-yellow\",\"Sampler Pack (Appx. 15 seeds)\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 149,
+      "after": 299
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/tomato-calypso\",\"Large Pack (Appx. 60 seeds)\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 349,
+      "after": 699
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/tomato-calypso\",\"Sampler Pack (Appx. 10 seeds)\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 149,
+      "after": 299
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/tomato-caribe\",\"Large Pack (Appx. 100 seeds)\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 399,
+      "after": 799
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/tomato-caribe\",\"Sampler Pack (Appx. 15 seeds)\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 199,
+      "after": 399
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/tomato-cherokee-purple\",\"Large Pack (Appx. 50 seeds)\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 349,
+      "after": 699
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/tomato-cherokee-purple\",\"Sampler Pack (Appx. 10 seeds)\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 149,
+      "after": 299
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/tomato-cherry-chocolate\",\"Large Pack (Appx. 50 seeds)\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 349,
+      "after": 699
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/tomato-cherry-chocolate\",\"Sampler Pack (Appx. 15 seeds)\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 149,
+      "after": 299
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/tomato-cherry-red-small\",\"Large Pack (Appx. 185 Seeds)\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 399,
+      "after": 799
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/tomato-cherry-red-small\",\"Sampler Pack (Appx. 15 seeds)\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 149,
+      "after": 299
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/tomato-cherry-white\",\"Large Pack (Appx. 70 seeds)\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 349,
+      "after": 699
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/tomato-cherry-white\",\"Sampler Pack (Appx. 15 seeds)\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 149,
+      "after": 299
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/tomato-creole\",\"Large Pack (Appx. 100 seeds)\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 349,
+      "after": 699
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/tomato-creole\",\"Sampler Pack (Appx. 15 seeds)\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 149,
+      "after": 299
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/tomato-delicious-1\",\"Large Pack (Appx. 250 Seeds)\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 449,
+      "after": 899
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/tomato-delicious-1\",\"Sampler Pack (Appx. 15 seeds)\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 199,
+      "after": 399
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/tomato-egg-1\",\"Large Pack (Appx. 300 Seeds)\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 449,
+      "after": 899
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/tomato-egg-1\",\"Sampler Pack (Appx. 15 seeds)\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 149,
+      "after": 299
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/tomato-floradade\",\"Large Pack (Appx. 100 seeds)\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 399,
+      "after": 799
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/tomato-floradade\",\"Sampler Pack (Appx. 15 seeds)\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 199,
+      "after": 399
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/tomato-gardeners-delight\",\"Large Pack (Appx. 100 seeds)\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 349,
+      "after": 699
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/tomato-gardeners-delight\",\"Sampler Pack (Appx. 15 seeds)\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 199,
+      "after": 399
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/tomato-golden-sunray\",\"Large Pack (Appx. 40 seeds)\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 349,
+      "after": 699
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/tomato-golden-sunray\",\"Sampler Pack (Appx. 10 seeds)\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 149,
+      "after": 299
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/tomato-green-grape\",\"Large Pack (Appx. 100 seeds)\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 349,
+      "after": 699
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/tomato-green-grape\",\"Sampler Pack (Appx. 15 seeds)\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 149,
+      "after": 299
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/tomato-green-striped-zebra\",\"Large Pack (Appx. 40 seeds)\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 349,
+      "after": 699
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/tomato-green-striped-zebra\",\"Sampler Pack (Appx. 10 seeds)\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 149,
+      "after": 299
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/tomato-heritage-rainbow-mix\",\"Large Pack (Appx. 50 seeds)\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 349,
+      "after": 699
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/tomato-heritage-rainbow-mix\",\"Sampler Pack (Appx. 10 seeds)\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 199,
+      "after": 399
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/tomato-homestead\",\"Large Pack (Appx. 230 seeds)\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 349,
+      "after": 699
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/tomato-homestead\",\"Sampler Pack (Appx. 15 seeds)\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 199,
+      "after": 399
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/tomato-jubilee\",\"Large Pack (Appx. 150 seeds)\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 399,
+      "after": 799
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/tomato-jubilee\",\"Sampler Pack (Appx. 10 seeds)\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 149,
+      "after": 299
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/tomato-large-red-cherry\",\"Large Pack (Appx. 120 Seeds)\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 399,
+      "after": 799
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/tomato-large-red-cherry\",\"Sampler Pack (Appx. 15 seeds)\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 199,
+      "after": 399
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/tomato-manitoba\",\"Large Pack (Appx. 40 seeds)\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 349,
+      "after": 699
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/tomato-manitoba\",\"Sampler Pack (Appx. 15 seeds)\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 149,
+      "after": 299
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/tomato-marglobe-improved-indeterminate-copy\",\"Large Pack (Appx. 50 seeds)\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 349,
+      "after": 699
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/tomato-marglobe-improved-indeterminate-copy\",\"Sampler Pack (Appx. 10 seeds)\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 149,
+      "after": 299
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/tomato-marglobe-supreme\",\"Large Pack (Appx. 50 seeds)\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 349,
+      "after": 699
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/tomato-marglobe-supreme\",\"Sampler Pack (Appx. 10 seeds)\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 149,
+      "after": 299
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/tomato-marion\",\"Large Pack (Appx. 100 seeds)\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 399,
+      "after": 799
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/tomato-marion\",\"Sampler Pack (Appx. 15 seeds)\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 149,
+      "after": 299
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/tomato-money-maker\",\"Large Pack (Appx. 100 seeds)\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 399,
+      "after": 799
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/tomato-money-maker\",\"Sampler Pack (Appx. 15 seeds)\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 149,
+      "after": 299
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/tomato-mortgage-lifter\",\"Large Pack (Appx. 100 seeds)\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 399,
+      "after": 799
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/tomato-mortgage-lifter\",\"Sampler Pack (Appx. 15 seeds)\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 149,
+      "after": 299
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/tomato-mr-stripey\",\"Large Pack (Appx. 100 seeds)\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 399,
+      "after": 799
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/tomato-mr-stripey\",\"Sampler Pack (Appx. 10 seeds)\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 149,
+      "after": 299
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/tomato-oxheart-orange\",\"Large Pack (Appx. 40 seeds)\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 349,
+      "after": 699
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/tomato-oxheart-orange\",\"Sampler Pack (Appx. 15 seeds)\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 149,
+      "after": 299
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/tomato-oxheart-pink\",\"Large Pack (Appx. 100 seeds)\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 349,
+      "after": 699
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/tomato-oxheart-pink\",\"Sampler Pack (Appx. 15 seeds)\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 149,
+      "after": 299
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/tomato-rio-grande\",\"Large Pack (Appx. 150 seeds)\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 399,
+      "after": 799
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/tomato-rio-grande\",\"Sampler Pack (Appx. 15 seeds)\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 149,
+      "after": 299
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/tomato-rutgers\",\"Large Pack (Appx. 150 seeds)\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 349,
+      "after": 699
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/tomato-rutgers\",\"Sampler Pack (Appx. 15 seeds)\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 149,
+      "after": 299
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/tomato-sub-arctic-plenty-early\",\"Large Pack (Appx. 50 seeds)\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 349,
+      "after": 699
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/tomato-sub-arctic-plenty-early\",\"Sampler Pack (Appx. 15 seeds)\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 149,
+      "after": 299
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/tomato-sunray-indeterminate\",\"Large Pack\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 349,
+      "after": 699
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/tomato-sunray-indeterminate\",\"Sampler Pack (Appx. 10 seeds)\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 149,
+      "after": 299
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/tomato-thessaloniki\",\"Large Pack (Appx. 300 Seeds)\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 349,
+      "after": 699
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/tomato-thessaloniki\",\"Sampler Pack (Appx. 15 seeds)\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 149,
+      "after": 299
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/tomato-tigerella\",\"Large Pack (Appx. 100 seeds)\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 349,
+      "after": 699
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/tomato-tigerella\",\"Sampler Pack (Appx. 10 seeds)\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 149,
+      "after": 299
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/tomato-tiny-tim\",\"Large Pack (Appx. 80 seeds)\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 349,
+      "after": 699
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/tomato-tiny-tim\",\"Sampler Pack (Appx. 15 seeds)\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 149,
+      "after": 299
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/tomato-vr-moscow\",\"Large Pack (Appx. 130 Seeds)\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 349,
+      "after": 699
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/tomato-vr-moscow\",\"Sampler Pack (Appx. 15 seeds)\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 149,
+      "after": 299
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/turnip-golden-globe\",\"Large Pack (Appx. 1,000 seeds)\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 499,
+      "after": 999
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/turnip-golden-globe\",\"Sampler Pack (Appx. 140 seeds)\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 199,
+      "after": 399
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/turnip-purple-top-white-globe\",\"Large Pack (Appx. 1,000 seeds)\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 499,
+      "after": 999
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/turnip-purple-top-white-globe\",\"Sampler Pack (Appx. 130 seeds)\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 199,
+      "after": 399
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/watermelon-crimson-sweet\",\"Large Pack!\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 499,
+      "after": 999
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/watermelon-crimson-sweet\",\"Sampler Pack (Appx. 10 seeds)\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 199,
+      "after": 399
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/watermelon-georgia-rattlesnake\",\"Large Pack!\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 499,
+      "after": 999
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/watermelon-georgia-rattlesnake\",\"Sampler Pack (Appx. 10 seeds)\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 199,
+      "after": 399
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/watermelon-jubilee\",\"Large Pack (Appx. 70 seeds)\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 449,
+      "after": 899
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/watermelon-jubilee\",\"Sampler Pack (Appx. 10 seeds)\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 199,
+      "after": 399
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/watermelon-moon-stars-yellow-flesh\",\"Large Pack (Appx. 100 seeds)\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 499,
+      "after": 999
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/watermelon-moon-stars-yellow-flesh\",\"Sampler Pack (Appx. 10 seeds)\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 199,
+      "after": 399
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/watermelon-sugarbaby\",\"Large Pack (Appx. 185 seeds)\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 499,
+      "after": 999
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/watermelon-sugarbaby\",\"Sampler Pack (Appx. 10 seeds)\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 199,
+      "after": 399
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/watermelon-tom-watson\",\"Large Packet (Appx. 90 seeds)\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 349,
+      "after": 699
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/watermelon-tom-watson\",\"Sampler Pack (Appx. 10 seeds)\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 149,
+      "after": 299
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/wildflowers-cosmos-flower-scatter-garden-seed-mix\",\"Covers appx. 1,000 sq. ft.\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 999,
+      "after": 499
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/wildflowers-cosmos-flower-scatter-garden-seed-mix\",\"Covers appx. 100 sq ft.\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 499,
+      "after": 249
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/zinnia-polar-bear\",\"Large Pack (Appx. 100 seeds)\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 499,
+      "after": 999
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/zinnia-polar-bear\",\"Sampler Pack (Appx. 20 seeds)\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 199,
+      "after": 399
     }
   ],
   "quarantinedStores": [
-    "adaptive-seeds"
+    "adaptive-seeds",
+    "territorial"
   ],
-  "heldStores": [],
+  "heldStores": [
+    "territorial"
+  ],
   "heldPackets": [
+    "[\"annies-heirloom\",\"https://anniesheirloomseeds.com/products/champion-collard-greens-brassica-oleracea\",\"Packet\"]",
+    "[\"annies-heirloom\",\"https://anniesheirloomseeds.com/products/chirimen-hakarashi-mustard-greens-brassica-juncea\",\"Packet\"]",
+    "[\"annies-heirloom\",\"https://anniesheirloomseeds.com/products/early-mizuna-mustard-greens-brassica-juncea\",\"Packet\"]",
+    "[\"annies-heirloom\",\"https://anniesheirloomseeds.com/products/florida-broadleaf-mustard-greens-brassica-juncea\",\"Packet\"]",
+    "[\"annies-heirloom\",\"https://anniesheirloomseeds.com/products/georgia-southern-collards-brassica-oleracea\",\"Packet\"]",
+    "[\"annies-heirloom\",\"https://anniesheirloomseeds.com/products/giant-red-mustard-greens-brassica-juncea\",\"Packet\"]",
+    "[\"annies-heirloom\",\"https://anniesheirloomseeds.com/products/green-wave-mustard-greens-brassica-juncea\",\"Packet\"]",
+    "[\"annies-heirloom\",\"https://anniesheirloomseeds.com/products/morris-heading-collard-greens-brassica-oleracea\",\"Packet\"]",
+    "[\"annies-heirloom\",\"https://anniesheirloomseeds.com/products/old-fashioned-mustard-greens-brassica-juncea\",\"Packet\"]",
+    "[\"annies-heirloom\",\"https://anniesheirloomseeds.com/products/organic-champion-collard-greens-brassica-oleracea\",\"Packet\"]",
+    "[\"annies-heirloom\",\"https://anniesheirloomseeds.com/products/organic-early-mizuna-mustard-greens-brassica-juncea\",\"Packet\"]",
+    "[\"annies-heirloom\",\"https://anniesheirloomseeds.com/products/organic-giant-red-mustard-greens-brassica-juncea\",\"Packet\"]",
+    "[\"annies-heirloom\",\"https://anniesheirloomseeds.com/products/organic-green-wave-mustard-greens-brassica-juncea\",\"Packet\"]",
+    "[\"annies-heirloom\",\"https://anniesheirloomseeds.com/products/organic-purple-mizuna-mustard-greens-brassica-juncea\",\"Packet\"]",
+    "[\"annies-heirloom\",\"https://anniesheirloomseeds.com/products/organic-southern-giant-curled-mustard-greens-brassica-juncea\",\"Packet\"]",
+    "[\"annies-heirloom\",\"https://anniesheirloomseeds.com/products/organic-tendergreen-mustard-greens-brassica-juncea\",\"Packet\"]",
+    "[\"annies-heirloom\",\"https://anniesheirloomseeds.com/products/organic-wasabina-mustard-greens-brassica-juncea\",\"Packet\"]",
+    "[\"annies-heirloom\",\"https://anniesheirloomseeds.com/products/ruby-streaks-mustard-greens-brassica-juncea\",\"Packet\"]",
+    "[\"annies-heirloom\",\"https://anniesheirloomseeds.com/products/southern-giant-curled-mustard-greens-brassica-juncea\",\"Packet\"]",
+    "[\"annies-heirloom\",\"https://anniesheirloomseeds.com/products/tendergreen-mustard-greens-brassica-juncea\",\"Packet\"]",
+    "[\"annies-heirloom\",\"https://anniesheirloomseeds.com/products/vates-collard-greens-brassica-oleracea\",\"Packet\"]",
     "[\"baker-creek\",\"https://www.rareseeds.com/products/bean-beurre-de-rocquencourt\",\"Packet\"]",
+    "[\"baker-creek\",\"https://www.rareseeds.com/products/garbanzo-bean-kabouli-black\",\"Packet\"]",
     "[\"baker-creek\",\"https://www.rareseeds.com/products/onion-zebrune-shallot\",\"Packet\"]",
+    "[\"baker-creek\",\"https://www.rareseeds.com/products/pea-kelvedon-wonder-garden\",\"Packet\"]",
+    "[\"baker-creek\",\"https://www.rareseeds.com/products/pea-little-marvel-garden\",\"Packet\"]",
+    "[\"baker-creek\",\"https://www.rareseeds.com/products/rosso-della-murgia-italian-red-chickpea\",\"Packet\"]",
     "[\"botanical-interests\",\"https://www.botanicalinterests.com/products/zebrune-shallot-onion-seeds\",\"Packet\"]",
+    "[\"burpee\",\"https://www.burpee.com/products/sweet-american-dream-hybrid-corn-prod600517\",\"100 Seeds\"]",
+    "[\"johnnys\",\"https://www.johnnyseeds.com/vegetables/tomatoes/slicing-tomatoes/rubee-dawn-f1-tomato-seed-4733.11.html\",\"Packet, 15 seeds\"]",
+    "[\"johnnys\",\"https://www.johnnyseeds.com/vegetables/tomatoes/specialty-tomatoes/ginfiz-organic-f1-tomato-seed-4605G.11.html\",\"Packet, 15 seeds\"]",
     "[\"migardener\",\"https://migardener.com/products/zebrune-shallot\",\"Packet\"]",
+    "[\"nature-and-nurture\",\"https://natureandnurtureseeds.com/products/french-breakfast\",\"Pkt(Approx 220 seeds) / Certified Organic\"]",
+    "[\"nature-and-nurture\",\"https://natureandnurtureseeds.com/products/solar-flare-tomato\",\"Pkt(Approx 25 seeds) / Certified Organic\"]",
     "[\"rohrer\",\"https://www.rohrerseeds.com/products/zebrune-shallot-onion-pkt\",\"Packet\"]",
     "[\"seeds-n-such\",\"https://www.seedsnsuch.com/products/zebrune-shallot-seeds\",\"Packet - 200 Seeds\"]",
     "[\"seeds-n-such\",\"https://www.seedsnsuch.com/products/zebrune-shallot-seeds\",\"PakPlus - 800 Seeds\"]",
     "[\"seeds-n-such\",\"https://www.seedsnsuch.com/products/zebrune-shallot-seeds\",\"ProPak - 1600 Seeds\"]",
-    "[\"siskiyou\",\"https://www.siskiyouseeds.com/products/broccoli-nutribud\",\"Packet\"]"
+    "[\"seeds-now\",\"https://seedsnow.com/products/buy-cubanelle-sweet-pepper-seeds-online-from-usa\",\"Large Pack (Appx. 80 seeds)\"]",
+    "[\"seeds-now\",\"https://seedsnow.com/products/buy-cubanelle-sweet-pepper-seeds-online-from-usa\",\"Sampler Pack (Appx. 10 seeds)\"]",
+    "[\"seeds-now\",\"https://seedsnow.com/products/buy-poppy-wildflowers-scatter-garden-seed-mix\",\"Covers appx. 1,000 sq. ft.\"]",
+    "[\"seeds-now\",\"https://seedsnow.com/products/buy-poppy-wildflowers-scatter-garden-seed-mix\",\"Covers appx. 100 sq ft.\"]",
+    "[\"seeds-now\",\"https://seedsnow.com/products/chervil\",\"Large Pack (Appx. 450 seeds)\"]",
+    "[\"seeds-now\",\"https://seedsnow.com/products/chervil\",\"Sampler Pack (Appx. 100 seeds)\"]",
+    "[\"seeds-now\",\"https://seedsnow.com/products/cilantro-slow-bolt\",\"Large Pack (Appx. 500 seeds!)\"]",
+    "[\"seeds-now\",\"https://seedsnow.com/products/cilantro-slow-bolt\",\"Sampler Pack (Appx. 80 seeds)\"]",
+    "[\"seeds-now\",\"https://seedsnow.com/products/corn-salad-dutch\",\"Large Pack (Appx. 720 seeds)\"]",
+    "[\"seeds-now\",\"https://seedsnow.com/products/corn-salad-dutch\",\"Sampler Pack (Appx. 200 seeds)\"]",
+    "[\"seeds-now\",\"https://seedsnow.com/products/corn-salad-french\",\"Large Pack (Appx. 1,135 seeds)\"]",
+    "[\"seeds-now\",\"https://seedsnow.com/products/corn-salad-french\",\"Sampler Pack (Appx. 200 seeds)\"]",
+    "[\"seeds-now\",\"https://seedsnow.com/products/flowers-cosmos-orange-carpet-sulphur\",\"Large pack (Appx. 1,000 seeds)\"]",
+    "[\"seeds-now\",\"https://seedsnow.com/products/flowers-cosmos-orange-carpet-sulphur\",\"Sampler pack (Appx. 100 seeds)\"]",
+    "[\"seeds-now\",\"https://seedsnow.com/products/flowers-cosmos-sensation-mix\",\"Large pack (Appx. 500 seeds)\"]",
+    "[\"seeds-now\",\"https://seedsnow.com/products/flowers-cosmos-sensation-mix\",\"Sampler pack (Appx. 100 seeds)\"]",
+    "[\"seeds-now\",\"https://seedsnow.com/products/flowers-cosmos-yellow\",\"Large pack (Appx. 1,000 seeds)\"]",
+    "[\"seeds-now\",\"https://seedsnow.com/products/flowers-cosmos-yellow\",\"Sampler pack (Appx. 100 seeds)\"]",
+    "[\"seeds-now\",\"https://seedsnow.com/products/flowers-zinnia-california-giants-mix\",\"Large Pack (Appx. 100 seeds)\"]",
+    "[\"seeds-now\",\"https://seedsnow.com/products/flowers-zinnia-california-giants-mix\",\"Sampler Pack (Appx. 20 seeds)\"]",
+    "[\"seeds-now\",\"https://seedsnow.com/products/flowers-zinnia-canary-bird\",\"Large Pack (Appx. 100 seeds)\"]",
+    "[\"seeds-now\",\"https://seedsnow.com/products/flowers-zinnia-canary-bird\",\"Sampler Pack (Appx. 20 seeds)\"]",
+    "[\"seeds-now\",\"https://seedsnow.com/products/flowers-zinnia-cherry-queen\",\"Large Pack (Appx. 100 seeds)\"]",
+    "[\"seeds-now\",\"https://seedsnow.com/products/flowers-zinnia-cherry-queen\",\"Sampler Pack (Appx. 20 seeds)\"]",
+    "[\"seeds-now\",\"https://seedsnow.com/products/flowers-zinnia-luminosa\",\"Large Pack (Appx. 100 seeds)\"]",
+    "[\"seeds-now\",\"https://seedsnow.com/products/flowers-zinnia-luminosa\",\"Sampler Pack (Appx. 20 seeds)\"]",
+    "[\"seeds-now\",\"https://seedsnow.com/products/kohlrabi\",\"Large Pack (Appx. 800 seeds)\"]",
+    "[\"seeds-now\",\"https://seedsnow.com/products/kohlrabi\",\"Sampler Pack (Appx. 50 seeds)\"]",
+    "[\"seeds-now\",\"https://seedsnow.com/products/kohlrabi-delicatesse-blue\",\"Large Pack (Appx. 400 seeds)\"]",
+    "[\"seeds-now\",\"https://seedsnow.com/products/kohlrabi-delicatesse-blue\",\"Sampler Pack (Appx. 50 seeds)\"]",
+    "[\"seeds-now\",\"https://seedsnow.com/products/kohlrabi-delicatesse-white\",\"Large Pack( Appx. 400 seeds)\"]",
+    "[\"seeds-now\",\"https://seedsnow.com/products/kohlrabi-delicatesse-white\",\"Sampler Pack (Appx. 50 seeds)\"]",
+    "[\"seeds-now\",\"https://seedsnow.com/products/kohlrabi-purple-vienna\",\"Large Pack (Appx. 900 seeds)\"]",
+    "[\"seeds-now\",\"https://seedsnow.com/products/kohlrabi-purple-vienna\",\"Sampler Pack (Appx. 50 seeds)\"]",
+    "[\"seeds-now\",\"https://seedsnow.com/products/microgreens-cilantro\",\"1 lb. Mylar Bag\"]",
+    "[\"seeds-now\",\"https://seedsnow.com/products/microgreens-cilantro\",\"1/2 lb. Bag (Appx. 1 Cup)\"]",
+    "[\"seeds-now\",\"https://seedsnow.com/products/microgreens-cilantro\",\"Big Sampler Pack (Appx. 500 seeds!)\"]",
+    "[\"seeds-now\",\"https://seedsnow.com/products/microgreens-cilantro\",\"Large Pack (Appx. 2,000 seeds!)\"]",
+    "[\"seeds-now\",\"https://seedsnow.com/products/microgreens-garlic-chives\",\"1 Lb. Bag\"]",
+    "[\"seeds-now\",\"https://seedsnow.com/products/microgreens-garlic-chives\",\"1/2 lb Bag (Appx. 1 Cup)\"]",
+    "[\"seeds-now\",\"https://seedsnow.com/products/microgreens-garlic-chives\",\"Big Sampler Pack (Appx. 2,340 seeds!)\"]",
+    "[\"seeds-now\",\"https://seedsnow.com/products/pepper-bhut-jolokia-ghost-pepper\",\"Large Pack (Appx. 25 seeds)\"]",
+    "[\"seeds-now\",\"https://seedsnow.com/products/pepper-bhut-jolokia-ghost-pepper\",\"Sampler Pack (Appx. 5 seeds)\"]",
+    "[\"seeds-now\",\"https://seedsnow.com/products/pepper-cayenne-purple\",\"Large Pack (Appx. 145 Seeds)\"]",
+    "[\"seeds-now\",\"https://seedsnow.com/products/pepper-cayenne-purple\",\"Sampler Pack (Appx. 10 seeds)\"]",
+    "[\"seeds-now\",\"https://seedsnow.com/products/pepper-chocolate\",\"Large Pack (Appx. 60 seeds)\"]",
+    "[\"seeds-now\",\"https://seedsnow.com/products/pepper-chocolate\",\"Sampler Pack (Appx. 10 seeds)\"]",
+    "[\"seeds-now\",\"https://seedsnow.com/products/pepper-devil-yellow\",\"Large Pack (Appx. 45 Seeds)\"]",
+    "[\"seeds-now\",\"https://seedsnow.com/products/pepper-devil-yellow\",\"Sampler Pack (Appx. 10 seeds)\"]",
+    "[\"seeds-now\",\"https://seedsnow.com/products/pepper-emerald-giant\",\"Large Pack (Appx. 45 Seeds)\"]",
+    "[\"seeds-now\",\"https://seedsnow.com/products/pepper-emerald-giant\",\"Sampler Pack (Appx. 15 seeds)\"]",
+    "[\"seeds-now\",\"https://seedsnow.com/products/pepper-firecracker\",\"Large Pack (Appx. 100 seeds)\"]",
+    "[\"seeds-now\",\"https://seedsnow.com/products/pepper-firecracker\",\"Sampler Pack (Appx. 10 seeds)\"]",
+    "[\"seeds-now\",\"https://seedsnow.com/products/pepper-fresno-chili\",\"Large Pack (Appx. 100 seeds)\"]",
+    "[\"seeds-now\",\"https://seedsnow.com/products/pepper-fresno-chili\",\"Sampler Pack (Appx. 20 seeds)\"]",
+    "[\"seeds-now\",\"https://seedsnow.com/products/pepper-habanero-white\",\"Large Packet (Appx. 100 seeds)\"]",
+    "[\"seeds-now\",\"https://seedsnow.com/products/pepper-habanero-white\",\"Sampler Pack (Appx. 15 seeds)\"]",
+    "[\"seeds-now\",\"https://seedsnow.com/products/pepper-holiday-marbles\",\"Large Pack!\"]",
+    "[\"seeds-now\",\"https://seedsnow.com/products/pepper-holiday-marbles\",\"Sampler Pack (Appx. 10 seeds)\"]",
+    "[\"seeds-now\",\"https://seedsnow.com/products/pepper-horizon-orange\",\"Large Pack (Appx. 30 Seeds)\"]",
+    "[\"seeds-now\",\"https://seedsnow.com/products/pepper-horizon-orange\",\"Sampler Pack (Appx. 5 seeds)\"]",
+    "[\"seeds-now\",\"https://seedsnow.com/products/pepper-hot-anaheim-chili\",\"Large Pack (Appx. 200 seeds)\"]",
+    "[\"seeds-now\",\"https://seedsnow.com/products/pepper-hot-anaheim-chili\",\"Sampler Pack (Appx. 10 seeds)\"]",
+    "[\"seeds-now\",\"https://seedsnow.com/products/pepper-hot-ancho-grande\",\"Large Pack (Appx. 140 seeds)\"]",
+    "[\"seeds-now\",\"https://seedsnow.com/products/pepper-hot-ancho-grande\",\"Sampler Pack (Appx. 10 seeds)\"]",
+    "[\"seeds-now\",\"https://seedsnow.com/products/pepper-hot-big-jim\",\"Large Pack (Appx. 140 seeds)\"]",
+    "[\"seeds-now\",\"https://seedsnow.com/products/pepper-hot-big-jim\",\"Sampler Pack (Appx. 15 seeds)\"]",
+    "[\"seeds-now\",\"https://seedsnow.com/products/pepper-hot-birds-eye-1\",\"Large Pack (Appx. 100 seeds)\"]",
+    "[\"seeds-now\",\"https://seedsnow.com/products/pepper-hot-birds-eye-1\",\"Sampler Pack (Appx. 10 seeds)\"]",
+    "[\"seeds-now\",\"https://seedsnow.com/products/pepper-hot-caloro\",\"Large Pack (Appx. 200 seeds)\"]",
+    "[\"seeds-now\",\"https://seedsnow.com/products/pepper-hot-caloro\",\"Sampler Pack (Appx. 10 seeds)\"]",
+    "[\"seeds-now\",\"https://seedsnow.com/products/pepper-hot-cayenne-long-thin\",\"Large Pack (Appx. 145 Seeds)\"]",
+    "[\"seeds-now\",\"https://seedsnow.com/products/pepper-hot-cayenne-long-thin\",\"Sampler Pack (Appx. 10 seeds)\"]",
+    "[\"seeds-now\",\"https://seedsnow.com/products/pepper-hot-early-jalapeno\",\"Large Pack (Appx. 200 seeds)\"]",
+    "[\"seeds-now\",\"https://seedsnow.com/products/pepper-hot-early-jalapeno\",\"Sampler Pack (Appx. 15 seeds)\"]",
+    "[\"seeds-now\",\"https://seedsnow.com/products/pepper-hot-habanero-chocolate-1\",\"Large Pack (Appx. 100 seeds)\"]",
+    "[\"seeds-now\",\"https://seedsnow.com/products/pepper-hot-habanero-chocolate-1\",\"Sampler Pack (Appx. 15 seeds)\"]",
+    "[\"seeds-now\",\"https://seedsnow.com/products/pepper-hot-habanero-lemon\",\"Large Pack (Appx. 100 seeds)\"]",
+    "[\"seeds-now\",\"https://seedsnow.com/products/pepper-hot-habanero-lemon\",\"Sampler Pack (Appx. 10 seeds)\"]",
+    "[\"seeds-now\",\"https://seedsnow.com/products/pepper-hot-habanero-orange\",\"Large Pack (Appx. 100 seeds)\"]",
+    "[\"seeds-now\",\"https://seedsnow.com/products/pepper-hot-habanero-orange\",\"Sampler Pack (Appx. 15 seeds)\"]",
+    "[\"seeds-now\",\"https://seedsnow.com/products/pepper-hot-habanero-red-caribbean\",\"Large Packet (Appx. 100 seeds)\"]",
+    "[\"seeds-now\",\"https://seedsnow.com/products/pepper-hot-habanero-red-caribbean\",\"Sampler Pack (Appx. 10 seeds)\"]",
+    "[\"seeds-now\",\"https://seedsnow.com/products/pepper-hot-hungarian-hot-wax\",\"Large Pack (Appx. 200 Seeds)\"]",
+    "[\"seeds-now\",\"https://seedsnow.com/products/pepper-hot-hungarian-hot-wax\",\"Sampler Pack (Appx. 10 seeds)\"]",
+    "[\"seeds-now\",\"https://seedsnow.com/products/pepper-hot-italian-pepperoncini\",\"Large Pack (Appx. 115 Seeds)\"]",
+    "[\"seeds-now\",\"https://seedsnow.com/products/pepper-hot-italian-pepperoncini\",\"Sampler Pack (Appx. 15 seeds)\"]",
+    "[\"seeds-now\",\"https://seedsnow.com/products/pepper-hot-mushroom-pasillo-beijio\",\"Large Pack (Appx. 145 Seeds)\"]",
+    "[\"seeds-now\",\"https://seedsnow.com/products/pepper-hot-mushroom-pasillo-beijio\",\"Sampler Pack (Appx. 10 seeds)\"]",
+    "[\"seeds-now\",\"https://seedsnow.com/products/pepper-hot-mushroom-red\",\"Large Pack (Appx. 145 Seeds)\"]",
+    "[\"seeds-now\",\"https://seedsnow.com/products/pepper-hot-mushroom-red\",\"Sampler Pack (Appx. 10 seeds)\"]",
+    "[\"seeds-now\",\"https://seedsnow.com/products/pepper-hot-mushroom-yellow\",\"Large Pack (Appx. 145 Seeds)\"]",
+    "[\"seeds-now\",\"https://seedsnow.com/products/pepper-hot-mushroom-yellow\",\"Sampler Pack (Appx. 10 seeds)\"]",
+    "[\"seeds-now\",\"https://seedsnow.com/products/pepper-hot-red-hot-cherry\",\"Large Packet (Appx. 110 seeds)\"]",
+    "[\"seeds-now\",\"https://seedsnow.com/products/pepper-hot-red-hot-cherry\",\"Sampler Pack (Appx. 15 seeds)\"]",
+    "[\"seeds-now\",\"https://seedsnow.com/products/pepper-hot-santa-fe-grande\",\"Large Packet (Appx. 150 seeds)\"]",
+    "[\"seeds-now\",\"https://seedsnow.com/products/pepper-hot-santa-fe-grande\",\"Sampler Pack (Appx. 10 seeds)\"]",
+    "[\"seeds-now\",\"https://seedsnow.com/products/pepper-hot-serrano-tampiqueno\",\"Large Pack (Appx. 200 seeds)\"]",
+    "[\"seeds-now\",\"https://seedsnow.com/products/pepper-hot-serrano-tampiqueno\",\"Sampler Pack (Appx. 35 seeds)\"]",
+    "[\"seeds-now\",\"https://seedsnow.com/products/pepper-hot-tabasco\",\"Large Pack (Appx. 60 seeds)\"]",
+    "[\"seeds-now\",\"https://seedsnow.com/products/pepper-hot-tabasco\",\"Sampler Pack (Appx. 15 seeds)\"]",
+    "[\"seeds-now\",\"https://seedsnow.com/products/pepper-large-red-cherry-sweet\",\"Large Pack (Appx. 100 seeds)\"]",
+    "[\"seeds-now\",\"https://seedsnow.com/products/pepper-large-red-cherry-sweet\",\"Sampler Pack (Appx. 5 seeds)\"]",
+    "[\"seeds-now\",\"https://seedsnow.com/products/pepper-nu-mex-twilight\",\"Large Pack\"]",
+    "[\"seeds-now\",\"https://seedsnow.com/products/pepper-nu-mex-twilight\",\"Sampler Pack (Appx. 15 seeds)\"]",
+    "[\"seeds-now\",\"https://seedsnow.com/products/pepper-poblano\",\"Large Pack (Appx. 40 seeds)\"]",
+    "[\"seeds-now\",\"https://seedsnow.com/products/pepper-poblano\",\"Sampler Pack (Appx. 15 seeds)\"]",
+    "[\"seeds-now\",\"https://seedsnow.com/products/pepper-pretty-purple-hot\",\"Large Pack (Appx. 50 seeds)\"]",
+    "[\"seeds-now\",\"https://seedsnow.com/products/pepper-pretty-purple-hot\",\"Sampler Pack (Appx. 15 seeds)\"]",
+    "[\"seeds-now\",\"https://seedsnow.com/products/pepper-purple-tiger\",\"Large Pack (Appx. 50 seeds)\"]",
+    "[\"seeds-now\",\"https://seedsnow.com/products/pepper-purple-tiger\",\"Sampler Pack (Appx. 10 seeds)\"]",
+    "[\"seeds-now\",\"https://seedsnow.com/products/pepper-scotch-bonnet-red\",\"Large Pack (Appx. 45 seeds)\"]",
+    "[\"seeds-now\",\"https://seedsnow.com/products/pepper-scotch-bonnet-red\",\"Sampler Pack (Appx. 10 seeds)\"]",
+    "[\"seeds-now\",\"https://seedsnow.com/products/pepper-scotch-bonnet-yellow\",\"Large Pack (Appx. 45 seeds)\"]",
+    "[\"seeds-now\",\"https://seedsnow.com/products/pepper-scotch-bonnet-yellow\",\"Sampler Pack (Appx. 10 seeds)\"]",
+    "[\"seeds-now\",\"https://seedsnow.com/products/pepper-sweet-california-wonder-bell-pepper\",\"Large Pack (Appx. 240 Seeds)\"]",
+    "[\"seeds-now\",\"https://seedsnow.com/products/pepper-sweet-california-wonder-bell-pepper\",\"Sampler Pack (Appx. 15 seeds)\"]",
+    "[\"seeds-now\",\"https://seedsnow.com/products/pepper-sweet-marconi-golden\",\"Large Pack (Appx. 60 seeds)\"]",
+    "[\"seeds-now\",\"https://seedsnow.com/products/pepper-sweet-marconi-golden\",\"Sampler Pack (Appx. 10 seeds)\"]",
+    "[\"seeds-now\",\"https://seedsnow.com/products/pepper-sweet-marconi-red\",\"Large Pack (Appx. 60 seeds)\"]",
+    "[\"seeds-now\",\"https://seedsnow.com/products/pepper-sweet-marconi-red\",\"Sampler Pack (Appx. 10 seeds)\"]",
+    "[\"seeds-now\",\"https://seedsnow.com/products/pepper-sweet-orange-king-bell-pepper\",\"Large Pack (Appx. 100 seeds)\"]",
+    "[\"seeds-now\",\"https://seedsnow.com/products/pepper-sweet-orange-king-bell-pepper\",\"Sampler Pack (Appx. 10 seeds)\"]",
+    "[\"seeds-now\",\"https://seedsnow.com/products/pepper-sweet-purple-beauty\",\"Large Pack (Appx. 60 Seeds)\"]",
+    "[\"seeds-now\",\"https://seedsnow.com/products/pepper-sweet-purple-beauty\",\"Sampler Pack (Appx. 10 seeds)\"]",
+    "[\"seeds-now\",\"https://seedsnow.com/products/pepper-sweet-sun-bright-yellow\",\"Large Pack (Appx. 175 Seeds)\"]",
+    "[\"seeds-now\",\"https://seedsnow.com/products/pepper-sweet-sun-bright-yellow\",\"Sampler Pack (Appx. 20 seeds)\"]",
+    "[\"seeds-now\",\"https://seedsnow.com/products/pepper-sweet-sweet-pimento\",\"Large Pack (Appx. 40 seeds)\"]",
+    "[\"seeds-now\",\"https://seedsnow.com/products/pepper-sweet-sweet-pimento\",\"Sampler Pack (Appx. 15 seeds)\"]",
+    "[\"seeds-now\",\"https://seedsnow.com/products/pepper-sweet-yellow-banana\",\"Large Pack (Appx. 50 seeds)\"]",
+    "[\"seeds-now\",\"https://seedsnow.com/products/pepper-sweet-yellow-banana\",\"Sampler Pack (Appx. 10 seeds)\"]",
+    "[\"seeds-now\",\"https://seedsnow.com/products/pepper-sweet-yolo-wonder-l\",\"Large Pack (Appx. 240 seeds)\"]",
+    "[\"seeds-now\",\"https://seedsnow.com/products/pepper-sweet-yolo-wonder-l\",\"Sampler Pack (Appx. 15 seeds)\"]",
+    "[\"seeds-now\",\"https://seedsnow.com/products/pepper-tepin\",\"Large Pack (Appx. 35 seeds)\"]",
+    "[\"seeds-now\",\"https://seedsnow.com/products/pepper-tepin\",\"Sampler Pack (Appx. 10 seeds)\"]",
+    "[\"seeds-now\",\"https://seedsnow.com/products/pepper-thai\",\"Large Pack (Appx. 60 seeds)\"]",
+    "[\"seeds-now\",\"https://seedsnow.com/products/pepper-thai\",\"Sampler Pack (Appx. 10 seeds)\"]",
+    "[\"seeds-now\",\"https://seedsnow.com/products/pepper-white-cloud-bell\",\"Large Pack (Appx. 60 seeds)\"]",
+    "[\"seeds-now\",\"https://seedsnow.com/products/pepper-white-cloud-bell\",\"Sampler Pack (Appx. 10 seeds)\"]",
+    "[\"seeds-now\",\"https://seedsnow.com/products/tomatillo-classic-large-fruited\",\"Large Pack (Appx. 140 seeds)\"]",
+    "[\"seeds-now\",\"https://seedsnow.com/products/tomatillo-classic-large-fruited\",\"Sampler Pack (Appx. 10 seeds)\"]",
+    "[\"seeds-now\",\"https://seedsnow.com/products/tomatillo-ground-cherry\",\"Large Pack (Appx. 140 seeds)\"]",
+    "[\"seeds-now\",\"https://seedsnow.com/products/tomatillo-ground-cherry\",\"Sampler Pack (Appx. 10 seeds)\"]",
+    "[\"seeds-now\",\"https://seedsnow.com/products/tomato-abraham-abe-lincoln\",\"Large Pack (Appx. 100 seeds)\"]",
+    "[\"seeds-now\",\"https://seedsnow.com/products/tomato-abraham-abe-lincoln\",\"Sampler Pack (Appx. 15 seeds)\"]",
+    "[\"seeds-now\",\"https://seedsnow.com/products/tomato-ace55\",\"Large Pack (Appx. 700 seeds!!!!)\"]",
+    "[\"seeds-now\",\"https://seedsnow.com/products/tomato-ace55\",\"Sampler Pack (Appx. 15 seeds)\"]",
+    "[\"seeds-now\",\"https://seedsnow.com/products/tomato-atkinson\",\"Large Pack (Appx. 65 seeds)\"]",
+    "[\"seeds-now\",\"https://seedsnow.com/products/tomato-atkinson\",\"Sampler Pack (Appx. 15 seeds)\"]",
+    "[\"seeds-now\",\"https://seedsnow.com/products/tomato-beefsteak-pink\",\"Large Pack (Appx. 50 seeds)\"]",
+    "[\"seeds-now\",\"https://seedsnow.com/products/tomato-beefsteak-pink\",\"Sampler Pack (Appx. 15 seeds)\"]",
+    "[\"seeds-now\",\"https://seedsnow.com/products/tomato-beefsteak-ponderosa-red\",\"Large Pack (Appx. 300 seeds)\"]",
+    "[\"seeds-now\",\"https://seedsnow.com/products/tomato-beefsteak-ponderosa-red\",\"Sampler Pack (Appx. 15 seeds)\"]",
+    "[\"seeds-now\",\"https://seedsnow.com/products/tomato-beefsteak-yellow\",\"Large Pack (Appx. 50 seeds)\"]",
+    "[\"seeds-now\",\"https://seedsnow.com/products/tomato-beefsteak-yellow\",\"Sampler Pack (Appx. 15 seeds)\"]",
+    "[\"seeds-now\",\"https://seedsnow.com/products/tomato-big-rainbow\",\"Large Pack (Appx. 50 seeds)\"]",
+    "[\"seeds-now\",\"https://seedsnow.com/products/tomato-big-rainbow\",\"Sampler Pack (Appx. 10 seeds)\"]",
+    "[\"seeds-now\",\"https://seedsnow.com/products/tomato-black-cherry\",\"Large Pack (Appx. 80 seeds)\"]",
+    "[\"seeds-now\",\"https://seedsnow.com/products/tomato-black-cherry\",\"Sampler Pack (Appx. 15 seeds)\"]",
+    "[\"seeds-now\",\"https://seedsnow.com/products/tomato-black-krim\",\"Large Pack (Appx. 40 seeds)\"]",
+    "[\"seeds-now\",\"https://seedsnow.com/products/tomato-black-krim\",\"Sampler Pack (Appx. 15 seeds)\"]",
+    "[\"seeds-now\",\"https://seedsnow.com/products/tomato-bonny-best\",\"Large Pack (Appx. 120 Seeds)\"]",
+    "[\"seeds-now\",\"https://seedsnow.com/products/tomato-bonny-best\",\"Sampler Pack (Appx. 15 seeds)\"]",
+    "[\"seeds-now\",\"https://seedsnow.com/products/tomato-bradley\",\"Large Pack (Appx. 95 seeds)\"]",
+    "[\"seeds-now\",\"https://seedsnow.com/products/tomato-bradley\",\"Sampler Pack (Appx. 15 seeds)\"]",
+    "[\"seeds-now\",\"https://seedsnow.com/products/tomato-brandywine-yellow\",\"Large Pack (Appx. 40 seeds)\"]",
+    "[\"seeds-now\",\"https://seedsnow.com/products/tomato-brandywine-yellow\",\"Sampler Pack (Appx. 15 seeds)\"]",
+    "[\"seeds-now\",\"https://seedsnow.com/products/tomato-calypso\",\"Large Pack (Appx. 60 seeds)\"]",
+    "[\"seeds-now\",\"https://seedsnow.com/products/tomato-calypso\",\"Sampler Pack (Appx. 10 seeds)\"]",
+    "[\"seeds-now\",\"https://seedsnow.com/products/tomato-caribe\",\"Large Pack (Appx. 100 seeds)\"]",
+    "[\"seeds-now\",\"https://seedsnow.com/products/tomato-caribe\",\"Sampler Pack (Appx. 15 seeds)\"]",
+    "[\"seeds-now\",\"https://seedsnow.com/products/tomato-cherokee-purple\",\"Large Pack (Appx. 50 seeds)\"]",
+    "[\"seeds-now\",\"https://seedsnow.com/products/tomato-cherokee-purple\",\"Sampler Pack (Appx. 10 seeds)\"]",
+    "[\"seeds-now\",\"https://seedsnow.com/products/tomato-cherry-chocolate\",\"Large Pack (Appx. 50 seeds)\"]",
+    "[\"seeds-now\",\"https://seedsnow.com/products/tomato-cherry-chocolate\",\"Sampler Pack (Appx. 15 seeds)\"]",
+    "[\"seeds-now\",\"https://seedsnow.com/products/tomato-cherry-red-small\",\"Large Pack (Appx. 185 Seeds)\"]",
+    "[\"seeds-now\",\"https://seedsnow.com/products/tomato-cherry-red-small\",\"Sampler Pack (Appx. 15 seeds)\"]",
+    "[\"seeds-now\",\"https://seedsnow.com/products/tomato-cherry-white\",\"Large Pack (Appx. 70 seeds)\"]",
+    "[\"seeds-now\",\"https://seedsnow.com/products/tomato-cherry-white\",\"Sampler Pack (Appx. 15 seeds)\"]",
+    "[\"seeds-now\",\"https://seedsnow.com/products/tomato-creole\",\"Large Pack (Appx. 100 seeds)\"]",
+    "[\"seeds-now\",\"https://seedsnow.com/products/tomato-creole\",\"Sampler Pack (Appx. 15 seeds)\"]",
+    "[\"seeds-now\",\"https://seedsnow.com/products/tomato-delicious-1\",\"Large Pack (Appx. 250 Seeds)\"]",
+    "[\"seeds-now\",\"https://seedsnow.com/products/tomato-delicious-1\",\"Sampler Pack (Appx. 15 seeds)\"]",
+    "[\"seeds-now\",\"https://seedsnow.com/products/tomato-egg-1\",\"Large Pack (Appx. 300 Seeds)\"]",
+    "[\"seeds-now\",\"https://seedsnow.com/products/tomato-egg-1\",\"Sampler Pack (Appx. 15 seeds)\"]",
+    "[\"seeds-now\",\"https://seedsnow.com/products/tomato-floradade\",\"Large Pack (Appx. 100 seeds)\"]",
+    "[\"seeds-now\",\"https://seedsnow.com/products/tomato-floradade\",\"Sampler Pack (Appx. 15 seeds)\"]",
+    "[\"seeds-now\",\"https://seedsnow.com/products/tomato-gardeners-delight\",\"Large Pack (Appx. 100 seeds)\"]",
+    "[\"seeds-now\",\"https://seedsnow.com/products/tomato-gardeners-delight\",\"Sampler Pack (Appx. 15 seeds)\"]",
+    "[\"seeds-now\",\"https://seedsnow.com/products/tomato-golden-sunray\",\"Large Pack (Appx. 40 seeds)\"]",
+    "[\"seeds-now\",\"https://seedsnow.com/products/tomato-golden-sunray\",\"Sampler Pack (Appx. 10 seeds)\"]",
+    "[\"seeds-now\",\"https://seedsnow.com/products/tomato-green-grape\",\"Large Pack (Appx. 100 seeds)\"]",
+    "[\"seeds-now\",\"https://seedsnow.com/products/tomato-green-grape\",\"Sampler Pack (Appx. 15 seeds)\"]",
+    "[\"seeds-now\",\"https://seedsnow.com/products/tomato-green-striped-zebra\",\"Large Pack (Appx. 40 seeds)\"]",
+    "[\"seeds-now\",\"https://seedsnow.com/products/tomato-green-striped-zebra\",\"Sampler Pack (Appx. 10 seeds)\"]",
+    "[\"seeds-now\",\"https://seedsnow.com/products/tomato-heritage-rainbow-mix\",\"Large Pack (Appx. 50 seeds)\"]",
+    "[\"seeds-now\",\"https://seedsnow.com/products/tomato-heritage-rainbow-mix\",\"Sampler Pack (Appx. 10 seeds)\"]",
+    "[\"seeds-now\",\"https://seedsnow.com/products/tomato-homestead\",\"Large Pack (Appx. 230 seeds)\"]",
+    "[\"seeds-now\",\"https://seedsnow.com/products/tomato-homestead\",\"Sampler Pack (Appx. 15 seeds)\"]",
+    "[\"seeds-now\",\"https://seedsnow.com/products/tomato-jubilee\",\"Large Pack (Appx. 150 seeds)\"]",
+    "[\"seeds-now\",\"https://seedsnow.com/products/tomato-jubilee\",\"Sampler Pack (Appx. 10 seeds)\"]",
+    "[\"seeds-now\",\"https://seedsnow.com/products/tomato-large-red-cherry\",\"Large Pack (Appx. 120 Seeds)\"]",
+    "[\"seeds-now\",\"https://seedsnow.com/products/tomato-large-red-cherry\",\"Sampler Pack (Appx. 15 seeds)\"]",
+    "[\"seeds-now\",\"https://seedsnow.com/products/tomato-manitoba\",\"Large Pack (Appx. 40 seeds)\"]",
+    "[\"seeds-now\",\"https://seedsnow.com/products/tomato-manitoba\",\"Sampler Pack (Appx. 15 seeds)\"]",
+    "[\"seeds-now\",\"https://seedsnow.com/products/tomato-marglobe-improved-indeterminate-copy\",\"Large Pack (Appx. 50 seeds)\"]",
+    "[\"seeds-now\",\"https://seedsnow.com/products/tomato-marglobe-improved-indeterminate-copy\",\"Sampler Pack (Appx. 10 seeds)\"]",
+    "[\"seeds-now\",\"https://seedsnow.com/products/tomato-marglobe-supreme\",\"Large Pack (Appx. 50 seeds)\"]",
+    "[\"seeds-now\",\"https://seedsnow.com/products/tomato-marglobe-supreme\",\"Sampler Pack (Appx. 10 seeds)\"]",
+    "[\"seeds-now\",\"https://seedsnow.com/products/tomato-marion\",\"Large Pack (Appx. 100 seeds)\"]",
+    "[\"seeds-now\",\"https://seedsnow.com/products/tomato-marion\",\"Sampler Pack (Appx. 15 seeds)\"]",
+    "[\"seeds-now\",\"https://seedsnow.com/products/tomato-money-maker\",\"Large Pack (Appx. 100 seeds)\"]",
+    "[\"seeds-now\",\"https://seedsnow.com/products/tomato-money-maker\",\"Sampler Pack (Appx. 15 seeds)\"]",
+    "[\"seeds-now\",\"https://seedsnow.com/products/tomato-mortgage-lifter\",\"Large Pack (Appx. 100 seeds)\"]",
+    "[\"seeds-now\",\"https://seedsnow.com/products/tomato-mortgage-lifter\",\"Sampler Pack (Appx. 15 seeds)\"]",
+    "[\"seeds-now\",\"https://seedsnow.com/products/tomato-mr-stripey\",\"Large Pack (Appx. 100 seeds)\"]",
+    "[\"seeds-now\",\"https://seedsnow.com/products/tomato-mr-stripey\",\"Sampler Pack (Appx. 10 seeds)\"]",
+    "[\"seeds-now\",\"https://seedsnow.com/products/tomato-oxheart-orange\",\"Large Pack (Appx. 40 seeds)\"]",
+    "[\"seeds-now\",\"https://seedsnow.com/products/tomato-oxheart-orange\",\"Sampler Pack (Appx. 15 seeds)\"]",
+    "[\"seeds-now\",\"https://seedsnow.com/products/tomato-oxheart-pink\",\"Large Pack (Appx. 100 seeds)\"]",
+    "[\"seeds-now\",\"https://seedsnow.com/products/tomato-oxheart-pink\",\"Sampler Pack (Appx. 15 seeds)\"]",
+    "[\"seeds-now\",\"https://seedsnow.com/products/tomato-rio-grande\",\"Large Pack (Appx. 150 seeds)\"]",
+    "[\"seeds-now\",\"https://seedsnow.com/products/tomato-rio-grande\",\"Sampler Pack (Appx. 15 seeds)\"]",
+    "[\"seeds-now\",\"https://seedsnow.com/products/tomato-rutgers\",\"Large Pack (Appx. 150 seeds)\"]",
+    "[\"seeds-now\",\"https://seedsnow.com/products/tomato-rutgers\",\"Sampler Pack (Appx. 15 seeds)\"]",
+    "[\"seeds-now\",\"https://seedsnow.com/products/tomato-sub-arctic-plenty-early\",\"Large Pack (Appx. 50 seeds)\"]",
+    "[\"seeds-now\",\"https://seedsnow.com/products/tomato-sub-arctic-plenty-early\",\"Sampler Pack (Appx. 15 seeds)\"]",
+    "[\"seeds-now\",\"https://seedsnow.com/products/tomato-sunray-indeterminate\",\"Large Pack\"]",
+    "[\"seeds-now\",\"https://seedsnow.com/products/tomato-sunray-indeterminate\",\"Sampler Pack (Appx. 10 seeds)\"]",
+    "[\"seeds-now\",\"https://seedsnow.com/products/tomato-thessaloniki\",\"Large Pack (Appx. 300 Seeds)\"]",
+    "[\"seeds-now\",\"https://seedsnow.com/products/tomato-thessaloniki\",\"Sampler Pack (Appx. 15 seeds)\"]",
+    "[\"seeds-now\",\"https://seedsnow.com/products/tomato-tigerella\",\"Large Pack (Appx. 100 seeds)\"]",
+    "[\"seeds-now\",\"https://seedsnow.com/products/tomato-tigerella\",\"Sampler Pack (Appx. 10 seeds)\"]",
+    "[\"seeds-now\",\"https://seedsnow.com/products/tomato-tiny-tim\",\"Large Pack (Appx. 80 seeds)\"]",
+    "[\"seeds-now\",\"https://seedsnow.com/products/tomato-tiny-tim\",\"Sampler Pack (Appx. 15 seeds)\"]",
+    "[\"seeds-now\",\"https://seedsnow.com/products/tomato-vr-moscow\",\"Large Pack (Appx. 130 Seeds)\"]",
+    "[\"seeds-now\",\"https://seedsnow.com/products/tomato-vr-moscow\",\"Sampler Pack (Appx. 15 seeds)\"]",
+    "[\"seeds-now\",\"https://seedsnow.com/products/turnip-golden-globe\",\"Large Pack (Appx. 1,000 seeds)\"]",
+    "[\"seeds-now\",\"https://seedsnow.com/products/turnip-golden-globe\",\"Sampler Pack (Appx. 140 seeds)\"]",
+    "[\"seeds-now\",\"https://seedsnow.com/products/turnip-purple-top-white-globe\",\"Large Pack (Appx. 1,000 seeds)\"]",
+    "[\"seeds-now\",\"https://seedsnow.com/products/turnip-purple-top-white-globe\",\"Sampler Pack (Appx. 130 seeds)\"]",
+    "[\"seeds-now\",\"https://seedsnow.com/products/watermelon-crimson-sweet\",\"Large Pack!\"]",
+    "[\"seeds-now\",\"https://seedsnow.com/products/watermelon-crimson-sweet\",\"Sampler Pack (Appx. 10 seeds)\"]",
+    "[\"seeds-now\",\"https://seedsnow.com/products/watermelon-georgia-rattlesnake\",\"Large Pack!\"]",
+    "[\"seeds-now\",\"https://seedsnow.com/products/watermelon-georgia-rattlesnake\",\"Sampler Pack (Appx. 10 seeds)\"]",
+    "[\"seeds-now\",\"https://seedsnow.com/products/watermelon-jubilee\",\"Large Pack (Appx. 70 seeds)\"]",
+    "[\"seeds-now\",\"https://seedsnow.com/products/watermelon-jubilee\",\"Sampler Pack (Appx. 10 seeds)\"]",
+    "[\"seeds-now\",\"https://seedsnow.com/products/watermelon-moon-stars-yellow-flesh\",\"Large Pack (Appx. 100 seeds)\"]",
+    "[\"seeds-now\",\"https://seedsnow.com/products/watermelon-moon-stars-yellow-flesh\",\"Sampler Pack (Appx. 10 seeds)\"]",
+    "[\"seeds-now\",\"https://seedsnow.com/products/watermelon-sugarbaby\",\"Large Pack (Appx. 185 seeds)\"]",
+    "[\"seeds-now\",\"https://seedsnow.com/products/watermelon-sugarbaby\",\"Sampler Pack (Appx. 10 seeds)\"]",
+    "[\"seeds-now\",\"https://seedsnow.com/products/watermelon-tom-watson\",\"Large Packet (Appx. 90 seeds)\"]",
+    "[\"seeds-now\",\"https://seedsnow.com/products/watermelon-tom-watson\",\"Sampler Pack (Appx. 10 seeds)\"]",
+    "[\"seeds-now\",\"https://seedsnow.com/products/wildflowers-cosmos-flower-scatter-garden-seed-mix\",\"Covers appx. 1,000 sq. ft.\"]",
+    "[\"seeds-now\",\"https://seedsnow.com/products/wildflowers-cosmos-flower-scatter-garden-seed-mix\",\"Covers appx. 100 sq ft.\"]",
+    "[\"seeds-now\",\"https://seedsnow.com/products/zinnia-polar-bear\",\"Large Pack (Appx. 100 seeds)\"]",
+    "[\"seeds-now\",\"https://seedsnow.com/products/zinnia-polar-bear\",\"Sampler Pack (Appx. 20 seeds)\"]",
+    "[\"siskiyou\",\"https://www.siskiyouseeds.com/products/broccoli-nutribud\",\"Packet\"]",
+    "[\"true-leaf\",\"https://www.trueleafmarket.com/products/dun-pea-sprouting-seed\",\"1 lb Bag\"]",
+    "[\"true-leaf\",\"https://www.trueleafmarket.com/products/dun-pea-sprouting-seed\",\"18 Gram Packet\"]",
+    "[\"true-leaf\",\"https://www.trueleafmarket.com/products/dun-pea-sprouting-seed\",\"2.5 lb Bag\"]",
+    "[\"true-leaf\",\"https://www.trueleafmarket.com/products/dun-pea-sprouting-seed\",\"35 lb Bucket\"]",
+    "[\"true-leaf\",\"https://www.trueleafmarket.com/products/dun-pea-sprouting-seed\",\"5 lb Can\"]",
+    "[\"urban-farmer\",\"https://www.ufseeds.com/products/american-flag-organic-leek-seeds\",\"1 Ounce\"]",
+    "[\"urban-farmer\",\"https://www.ufseeds.com/products/american-flag-organic-leek-seeds\",\"1 Pound\"]",
+    "[\"urban-farmer\",\"https://www.ufseeds.com/products/american-flag-organic-leek-seeds\",\"1/4 Ounce\"]",
+    "[\"urban-farmer\",\"https://www.ufseeds.com/products/american-flag-organic-leek-seeds\",\"1/4 Pound\"]",
+    "[\"urban-farmer\",\"https://www.ufseeds.com/products/american-flag-organic-leek-seeds\",\"5 Pounds\"]",
+    "[\"urban-farmer\",\"https://www.ufseeds.com/products/american-flag-organic-leek-seeds\",\"Packet\"]",
+    "[\"urban-farmer\",\"https://www.ufseeds.com/products/calabrese-organic-broccoli-seeds\",\"1 Ounce\"]",
+    "[\"urban-farmer\",\"https://www.ufseeds.com/products/calabrese-organic-broccoli-seeds\",\"1 Pound\"]",
+    "[\"urban-farmer\",\"https://www.ufseeds.com/products/calabrese-organic-broccoli-seeds\",\"1/4 Pound\"]",
+    "[\"urban-farmer\",\"https://www.ufseeds.com/products/calabrese-organic-broccoli-seeds\",\"25 Pounds\"]",
+    "[\"urban-farmer\",\"https://www.ufseeds.com/products/calabrese-organic-broccoli-seeds\",\"5 Pounds\"]",
+    "[\"urban-farmer\",\"https://www.ufseeds.com/products/calabrese-organic-broccoli-seeds\",\"50 Pounds\"]",
+    "[\"urban-farmer\",\"https://www.ufseeds.com/products/calabrese-organic-broccoli-seeds\",\"Packet\"]",
+    "[\"urban-farmer\",\"https://www.ufseeds.com/products/colorful-garden-blend-bean-seeds\",\"1 Ounce\"]",
+    "[\"urban-farmer\",\"https://www.ufseeds.com/products/colorful-garden-blend-bean-seeds\",\"1 Pound\"]",
+    "[\"urban-farmer\",\"https://www.ufseeds.com/products/colorful-garden-blend-bean-seeds\",\"1/4 Pound\"]",
+    "[\"urban-farmer\",\"https://www.ufseeds.com/products/colorful-garden-blend-bean-seeds\",\"25 Pounds\"]",
+    "[\"urban-farmer\",\"https://www.ufseeds.com/products/colorful-garden-blend-bean-seeds\",\"5 Pounds\"]",
+    "[\"urban-farmer\",\"https://www.ufseeds.com/products/colorful-garden-blend-bean-seeds\",\"50 Pounds\"]",
+    "[\"urban-farmer\",\"https://www.ufseeds.com/products/large-leaf-organic-basil-seeds\",\"1 Ounce\"]",
+    "[\"urban-farmer\",\"https://www.ufseeds.com/products/large-leaf-organic-basil-seeds\",\"1 Pound\"]",
+    "[\"urban-farmer\",\"https://www.ufseeds.com/products/large-leaf-organic-basil-seeds\",\"1/4 Pound\"]",
+    "[\"urban-farmer\",\"https://www.ufseeds.com/products/large-leaf-organic-basil-seeds\",\"5 Pounds\"]",
+    "[\"urban-farmer\",\"https://www.ufseeds.com/products/large-leaf-organic-basil-seeds\",\"Packet\"]"
   ],
   "changedCrops": [
+    "amaranth",
+    "artichoke",
+    "arugula",
+    "basil",
+    "bean",
+    "beet",
+    "broccoli",
+    "brussels-sprouts",
+    "cabbage",
+    "calendula",
+    "carrot",
+    "cauliflower",
+    "celery",
+    "celosia",
+    "chard",
+    "chives",
+    "cilantro",
+    "collards",
     "corn",
-    "squash"
+    "cosmos",
+    "cucumber",
+    "dill",
+    "eggplant",
+    "fennel",
+    "gourd",
+    "ground-cherry",
+    "kale",
+    "kohlrabi",
+    "lavender",
+    "leek",
+    "lettuce",
+    "marigold",
+    "melon",
+    "mustard",
+    "nasturtium",
+    "okra",
+    "onion",
+    "oregano",
+    "parsley",
+    "parsnip",
+    "pea",
+    "pepper",
+    "poppy",
+    "pumpkin",
+    "radish",
+    "rutabaga",
+    "sage",
+    "snapdragon",
+    "spinach",
+    "squash",
+    "sunflower",
+    "sweet-pea",
+    "thyme",
+    "tomatillo",
+    "tomato",
+    "turnip",
+    "watermelon",
+    "zinnia"
   ],
   "source": "weekly harvest; not checkout or promotion verification"
 }

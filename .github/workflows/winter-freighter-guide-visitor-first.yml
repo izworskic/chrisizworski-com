@@ -1,0 +1,42 @@
+name: Winter Freighter Guide visitor decision browser QA
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - public/great-lakes-winter-freighter-guide/**
+      - public/assets/great-lakes-winter-freighter-guide.*
+      - scripts/check-winter-freighter-guide-visitor-first.cjs
+      - .github/workflows/winter-freighter-guide-visitor-first.yml
+permissions:
+  contents: read
+jobs:
+  guide-browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install isolated pinned browser dependency
+        run: |
+          npm install --prefix /tmp/wfg-browser --no-save --ignore-scripts playwright@1.58.2
+          echo "NODE_PATH=/tmp/wfg-browser/node_modules" >> "$GITHUB_ENV"
+          echo "CHROME_PATH=$(command -v google-chrome || command -v chromium-browser || command -v chromium)" >> "$GITHUB_ENV"
+      - name: Start pinned before and changed after servers
+        run: |
+          git worktree add --detach /tmp/wfg-before 03cba9b52105c62fcf461ab78b4cabaf028684de
+          python3 -m http.server 4173 --directory public >/tmp/wfg-after.log 2>&1 &
+          python3 -m http.server 4174 --directory /tmp/wfg-before/public >/tmp/wfg-before.log 2>&1 &
+          sleep 2
+      - run: node --test tests/winter-freighter-guide-evidence.test.js
+      - run: node scripts/check-winter-freighter-guide-visitor-first.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: winter-freighter-guide-visitor-first
+          path: artifacts/winter-freighter-guide-visitor-first
+          retention-days: 14

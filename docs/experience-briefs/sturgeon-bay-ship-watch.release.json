@@ -1,0 +1,171 @@
+{
+  "schemaVersion": "1.2",
+  "recordStatus": "draft",
+  "project": {
+    "slug": "sturgeon-bay-ship-watch",
+    "ownerRepo": "izworskic/chrisizworski-com",
+    "canonical": "https://chrisizworski.com/sturgeon-bay-ship-watch/",
+    "pageFile": "public/sturgeon-bay-ship-watch/index.html",
+    "visitorDecision": "Know what is in Sturgeon Bay right now, which drawbridge a moving ship comes to next, whether the bridges need notice today, and where to watch from public land.",
+    "primaryAction": "Read the answer card, then open the harbor cameras or a public viewpoint before driving in."
+  },
+  "claims": [
+    {
+      "id": "bridge-rules",
+      "kind": "official-reference",
+      "subject": "other",
+      "state": "SUPPORTED",
+      "sourceUrl": "https://www.law.cornell.edu/cfr/text/33/117.1101",
+      "checkedDate": "2026-12-05",
+      "limitation": "Seasonal rules, not present bridge openings or verified current notices."
+    },
+    {
+      "id": "charted-bridge-spans",
+      "kind": "official-reference",
+      "subject": "other",
+      "state": "SUPPORTED",
+      "sourceUrl": "https://nauticalcharts.noaa.gov/data/gis-data-and-services.html",
+      "checkedDate": "2026-12-05",
+      "limitation": "NOAA layer 141 footprints; not surveyed crossing lines or navigation."
+    },
+    {
+      "id": "public-museum",
+      "kind": "official-reference",
+      "subject": "other",
+      "state": "SUPPORTED",
+      "sourceUrl": "https://dcmm.org/explore/hours-admissions/",
+      "checkedDate": "2026-12-05",
+      "limitation": "Public visitor destination subject to published hours and admission."
+    },
+    {
+      "id": "live-coverage-limit",
+      "kind": "unverified",
+      "subject": "other",
+      "state": "UNVERIFIED",
+      "sourceUrl": "https://chrisizworski.com/api/freighter-ais?shipWatch=1",
+      "checkedDate": "2026-12-05",
+      "limitation": "Repeated local reports observed; sustained moving commercial coverage and independent provider entitlement unverified."
+    },
+    {
+      "id": "bridge-notice-limit",
+      "kind": "unverified",
+      "subject": "other",
+      "state": "UNVERIFIED",
+      "sourceUrl": "https://navcen.uscg.gov/msi",
+      "checkedDate": "2026-12-05",
+      "limitation": "Temporary notices and actual bridge position not integrated."
+    },
+    {
+      "id": "camera-embed",
+      "kind": "official-reference",
+      "subject": "other",
+      "state": "SUPPORTED",
+      "sourceUrl": "https://dcmm.org/live-video-feeds/",
+      "checkedDate": "2026-12-06",
+      "limitation": "The two City of Sturgeon Bay tower streams play one at a time in YouTube's privacy-enhanced player, the same video IDs the museum embeds; loaded only when the viewer is reached. WFRV's camera stays a source link. Stream uptime is not verified."
+    },
+    {
+      "id": "historical-archive",
+      "kind": "official-reference",
+      "subject": "other",
+      "state": "SUPPORTED",
+      "sourceUrl": "https://coast.noaa.gov/accessais/",
+      "checkedDate": "2026-12-05",
+      "limitation": "Historical 2025-01-21 sample, not current coverage or a validated bridge transit cohort."
+    }
+  ],
+  "decisionState": {
+    "selectedIdField": "place.id or vessel.mmsi, with independent local date and archived winter selections",
+    "sourceOfTruth": "SturgeonEvidence and canonical winter evidence assets, shared AIS observation freshness contract",
+    "linkedSurfaces": [
+      "answer",
+      "place list",
+      "map or unavailable",
+      "selected detail",
+      "bridge rule date",
+      "vessel list and markers",
+      "historical roster"
+    ],
+    "unavailableBehavior": "Preserve official links and standing rules, remove expired or unauthorized reports, no empty harbor inference."
+  },
+  "scenarios": [
+    {
+      "kind": "initial",
+      "input": "Choose Maritime Museum and current date",
+      "expectedVisibleAnswer": "Public museum address and standing seasonal bridge rules; recent local reports if valid.",
+      "sourceAndSafety": "No present opening or access guarantee."
+    },
+    {
+      "kind": "alternative",
+      "input": "Select Maple-Oregon; March 15",
+      "expectedVisibleAnswer": "Map selects charted bridge and recreational quarter-hour cadence.",
+      "sourceAndSafety": "Regulation only; temporary notices not checked."
+    },
+    {
+      "kind": "reverse",
+      "input": "Maple to Michigan to Maple; March 14 to 15 to 14",
+      "expectedVisibleAnswer": "Selection and details restored; advance notice returned.",
+      "sourceAndSafety": "No inferred live position."
+    },
+    {
+      "kind": "no-js",
+      "input": "Disable JS",
+      "expectedVisibleAnswer": "Readable bridge rules, museum and camera source links.",
+      "sourceAndSafety": "No current AIS or weather claim."
+    },
+    {
+      "kind": "no-tiles",
+      "input": "Block map provider",
+      "expectedVisibleAnswer": "Landmark list and official access sources remain usable.",
+      "sourceAndSafety": "No claim of displayed map."
+    },
+    {
+      "kind": "stale-data",
+      "input": "Expired, unavailable or revoked AIS",
+      "expectedVisibleAnswer": "Clear expired reports; unavailable or empty explicitly not an empty harbor.",
+      "sourceAndSafety": "No ETA, extrapolation or berth inference."
+    }
+  ],
+  "failures": {
+    "no-js": "Static museum, bridge rules and official camera and fleet links remain available.",
+    "no-tiles": "Show map failure and retain landmark selection and source links.",
+    "no-image": "No destination photos are used. If a camera stream is offline or YouTube is blocked, the viewer keeps the YouTube and museum source links; without JavaScript the two stream links show as a list.",
+    "stale-data": "Remove expired AIS, show unavailable or empty report state, retain independent historical evidence."
+  },
+  "qa": {
+    "viewports": [
+      360,
+      390,
+      768,
+      1280,
+      1440
+    ],
+    "browserStatus": "PENDING",
+    "browserRun": "https://github.com/izworskic/chrisizworski-com/actions/runs/47587335279",
+    "screenshotEvidence": [
+      "https://github.com/izworskic/chrisizworski-com/actions/runs/47587335279/artifacts/15960219917"
+    ],
+    "scopeNote": "Previous exact head 532898d browser and real mobile tiles passed; latest code requires recheck including desktop real tiles, throttled touch and side-by-side captures. No real-user CWV claim."
+  },
+  "photos": [],
+  "release": {
+    "implemented": {
+      "status": "CONFIRMED",
+      "checkedDate": "2026-12-05",
+      "evidenceUrl": "https://github.com/izworskic/chrisizworski-com/pull/2153"
+    },
+    "verified": {
+      "status": "PENDING"
+    },
+    "deployed": {
+      "status": "NOT_VERIFIED"
+    },
+    "live": {
+      "status": "NOT_VERIFIED"
+    },
+    "measured": {
+      "status": "NOT_MEASURED"
+    }
+  },
+  "verificationLimit": "Search-eligible graduation on the owner's merge: canonical, Tools card, ItemList, sitemap and registry are checked by --check-site in the release evidence workflow. Production smoke, live Auto ads rendering and visitor outcomes remain NOT VERIFIED until checked after deployment."
+}

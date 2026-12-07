@@ -304,6 +304,7 @@ test("Mackinac endpoint fails safe when the official status source is unavailabl
   };
 
   try {
+    mackinacHandler.fetchOfficialConditions._resetLastGood(); // an earlier test's good read must not be held over
     const response = responseRecorder();
     await mackinacHandler({ method: "GET" }, response);
     assert.equal(response.statusCode, 200);
@@ -402,6 +403,7 @@ test("official REST failure uses only the Authority's dated report block", async
    assert.equal(status.updated_text,"Monday, Jul 27 - 9:43 AM");
    assert.equal(calls.length,2);
    global.fetch=async url=>new Response(String(url).includes("wp-json")?'{"content":{"rendered":"<h3 class=\"status\">Unrecognized</h3>"}}':'<aside><span class="status">All Clear</span></aside><main>Generic page</main>');
+   mackinacHandler.fetchOfficialConditions._resetLastGood();
    const unknown=await mackinacHandler.fetchOfficialConditions();
    assert.equal(unknown.level,"unknown");
    assert.equal(unknown.available,false);
@@ -420,7 +422,7 @@ test("a recognized official REST report never makes a second request", async()=>
  }finally{global.fetch=original;}
 });
 
-test("official fallback reserves a combined eight-second network budget", async () => {
+test("official reads are hedged: REST first, HTML after 2.5 s or on REST failure, 5.5 s each", async () => {
   const originalFetch = global.fetch;
   const originalTimeout = AbortSignal.timeout;
   const budgets = [];
@@ -431,9 +433,92 @@ test("official fallback reserves a combined eight-second network budget", async 
       : new Response("<main>" + officialHighWind.content.rendered + "</main>");
     const result = await mackinacHandler.fetchOfficialConditions();
     assert.equal(result.retrieval, "authority-html");
-    assert.deepEqual(budgets, [4000, 4000]);
+    assert.deepEqual(budgets.slice(0, 2), [5500, 5500]);
   } finally {
     global.fetch = originalFetch;
     AbortSignal.timeout = originalTimeout;
   }
+});
+
+test("a slow Authority REST read no longer blanks the status: the HTML read wins", async () => {
+  const f = mackinacHandler.fetchOfficialConditions;
+  f._resetLastGood();
+  const order = [];
+  const slowRest = () => new Promise((_, reject) => { order.push("rest"); setTimeout(() => reject(new Error("timeout")), 200); });
+  const html = async () => { order.push("html"); return { available: true, level: "escort", title: "Wind Escort", updated_text: "Monday, Dec 07 - 6:14 AM", message: "m", retrieval: "authority-html" }; };
+  const started = Date.now();
+  const status = await f({ rest: slowRest, html, shared: async () => null, hedgeMs: 50 });
+  assert.equal(status.retrieval, "authority-html");
+  assert.equal(status.level, "escort");
+  assert.deepEqual(order, ["rest", "html"]);
+  assert.ok(Date.now() - started < 190, "HTML hedge answered before the slow REST read gave up");
+});
+
+test("a fast REST read never starts the HTML read", async () => {
+  const f = mackinacHandler.fetchOfficialConditions;
+  let htmlCalls = 0;
+  const rest = async () => ({ available: true, level: "open", title: "All Clear", updated_text: "t", message: "m", retrieval: "authority-rest" });
+  const status = await f({ rest, html: async () => { htmlCalls++; throw new Error("no"); }, shared: async () => { htmlCalls++; return null; }, hedgeMs: 30 });
+  assert.equal(status.retrieval, "authority-rest");
+  await new Promise(r => setTimeout(r, 60));
+  assert.equal(htmlCalls, 0);
+});
+
+test("this instance's own earlier read is reference only: it never verifies, and is dropped after 30 minutes", async () => {
+  const f = mackinacHandler.fetchOfficialConditions;
+  f._resetLastGood();
+  let now = Date.parse("2026-12-07T11:14:00Z");
+  const good = async () => ({ available: true, level: "escort", title: "Wind Escort", updated_text: "Monday, Dec 07 - 6:14 AM", message: "m", retrieval: "authority-rest" });
+  const fail = async () => { throw new Error("down"); };
+  const noStore = async () => { throw new Error("store down"); };
+  const first = await f({ rest: good, html: fail, scheduled: noStore, hedgeMs: 10, nowMs: () => now });
+  assert.equal(first.verification.state, "verified");
+  assert.equal(first.verification.source, "direct");
+  now += 2 * 60_000;
+  const held = await f({ rest: fail, html: fail, scheduled: noStore, hedgeMs: 10, nowMs: () => now });
+  assert.equal(held.verification.state, "unconfirmed", "a remembered read is not a new check");
+  assert.equal(held.verification.reason, "store-unavailable");
+  assert.equal(held.retrieval, "authority-last-good");
+  assert.equal(held.read_at, "2026-12-07T11:14:00.000Z");
+  now += 29 * 60_000;
+  const gone = await f({ rest: fail, html: fail, scheduled: noStore, hedgeMs: 10, nowMs: () => now });
+  assert.equal(gone.retrieval, "unavailable");
+  assert.equal(gone.available, false);
+  f._resetLastGood();
+});
+
+test("the cron records attempts under the key the visitor endpoint reads", () => {
+  const watch = require("../lib/mackinac-watch");
+  const checks = require("../lib/mackinac-official-checks");
+  assert.equal(watch.KEY_CHECKS, checks.KEY_CHECKS);
+  const src = require("node:fs").readFileSync(require("node:path").join(__dirname, "../api/mackinac.js"), "utf8");
+  assert.match(src, /checks\.readChecks\(/);
+  assert.doesNotMatch(src, /mackinac:official:last-good/);
+});
+
+test("unconfirmed answers are cached at the edge for 15 seconds; verified ones never past their window", async () => {
+  const originalFetch = global.fetch;
+  global.fetch = async () => { throw new Error("simulated outage"); };
+  try {
+    mackinacHandler.fetchOfficialConditions._resetLastGood();
+    const res = responseRecorder();
+    await mackinacHandler({ method: "GET" }, res);
+    assert.equal(res.body.official.verification.state, "unconfirmed");
+    assert.equal(res.body.degraded, true);
+    assert.equal(res.headers["cache-control"], "public, s-maxage=15, stale-while-revalidate=15");
+  } finally { global.fetch = originalFetch; }
+  const cc = mackinacHandler.cacheControlFor;
+  const now = Date.parse("2026-12-07T20:00:00Z");
+  const verified = untilS => ({ verification: { state: "verified", fresh_until: new Date(now + untilS * 1000).toISOString() } });
+  assert.equal(cc(verified(300), now), "public, s-maxage=60, stale-while-revalidate=30");
+  assert.equal(cc(verified(20), now), "public, s-maxage=20, stale-while-revalidate=20", "fresh no longer than the window; a stale serve can run up to the same again, which the page rejects on its own clock");
+  assert.equal(cc(verified(0), now), "public, s-maxage=0, must-revalidate");
+  assert.equal(cc(verified(-5), now), "public, s-maxage=0, must-revalidate");
+  assert.equal(cc({ verification: { state: "unconfirmed" } }, now), "public, s-maxage=15, stale-while-revalidate=15");
+  assert.equal(cc(undefined, now), "public, s-maxage=15, stale-while-revalidate=15");
+  const page = require("node:fs").readFileSync(require("node:path").join(__dirname, "../public/assets/mackinac-bridge-live.js"), "utf8");
+  assert.match(page, /Verified with the Authority at /);
+  assert.match(page, /Authority report time: /);
+  assert.match(page, /Last report read .+Not current/);
+  assert.match(page, /Current status unconfirmed/);
 });

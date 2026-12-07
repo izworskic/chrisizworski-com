@@ -241,11 +241,12 @@ test('automatically rolls between 2026 and future holidays without editing page 
   assert.match(app.get('yearly-source-note').textContent, /2018, 2019, 2022–2025/);
 
   const afterThanksgiving = await launch('2026-12-28');
-  assert.equal(afterThanksgiving.get('holiday-stat').textContent, 'Thanksgiving 2027');
-  assert.match(afterThanksgiving.get('date-stat').textContent, /Thursday, November 25, 2027/);
-  await afterThanksgiving.click('christmas');
   assert.equal(afterThanksgiving.get('holiday-stat').textContent, 'Christmas 2026');
   assert.match(afterThanksgiving.get('date-stat').textContent, /Friday, December 25, 2026/);
+  assert.equal(afterThanksgiving.get('christmas')['aria-pressed'], 'true');
+  await afterThanksgiving.click('thanksgiving');
+  assert.equal(afterThanksgiving.get('holiday-stat').textContent, 'Thanksgiving 2027');
+  assert.match(afterThanksgiving.get('date-stat').textContent, /Thursday, November 25, 2027/);
 
   const nextJanuary = await launch('2027-01-02');
   await nextJanuary.click('christmas');
@@ -443,4 +444,21 @@ test('dashboard never calls missing weather data clear and can restore a pinned 
  const reopened=await launch('2027-01-02',{search:'?h=th&m=fly&d=there&from=ORD&to=LGA&via=nonstop&lay=60&dep=-1.17&due=-1.23&y=2026'});
  assert.equal(reopened.get('holiday-stat').textContent,'Thanksgiving 2026');
  assert.equal(reopened.get('dashboard-weather').textContent,'Past departure date');
+});
+
+
+test('bare holiday planner follows the active season without overriding shared plans', async () => {
+  const before = await launch('2026-11-30');
+  assert.equal(before.get('holiday-stat').textContent, 'Thanksgiving 2026');
+  const december = await launch('2026-12-01');
+  assert.equal(december.get('holiday-stat').textContent, 'Christmas 2026');
+  assert.equal(december.get('christmas')['aria-pressed'], 'true');
+  assert.match(december.get('calendar-days').innerHTML, /Sat, Dec 26/);
+  assert.equal(december.urls.length, 0);
+  const end = await launch('2026-12-31');
+  assert.equal(end.get('holiday-stat').textContent, 'Christmas 2026');
+  const january = await launch('2027-01-01');
+  assert.equal(january.get('holiday-stat').textContent, 'Thanksgiving 2027');
+  const saved = await launch('2026-12-01', { search: '?h=th&y=2026' });
+  assert.equal(saved.get('holiday-stat').textContent, 'Thanksgiving 2026');
 });

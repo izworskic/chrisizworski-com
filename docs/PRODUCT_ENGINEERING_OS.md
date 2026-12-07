@@ -1,5 +1,9 @@
 # Product Engineering OS
 
+**Canonical system inventory:** [Operating System Registry](OS_REGISTRY.md). Use it to resolve system ownership, versions, activation and dependencies; update affected entries with any OS lifecycle change. Prefer consolidation over another general-purpose OS. Existing task routing, authority and release gates remain unchanged.
+
+**Which process runs a given task:** use the *Start here* table at the top of [AGENTS.md](../AGENTS.md). It points each job to the process and documents that run it, and restates no requirement.
+
 One operating manual for the chrisizworski.com product network, shared by every coding agent (ChatGPT/Codex, Claude, Copilot).
 
 Status: ACTIVE v2.0, 2026-11-30, owner-directed. **Part A** sets the goal and decides what to work on. **Part B** keeps the v1.0 engineering rules, gates and the 46-skill catalog in force unchanged, except where Part A says otherwise. When they conflict about *what to do next*, Part A wins. When they conflict about *how to ship safely*, Part B and AGENTS.md win.
@@ -102,6 +106,19 @@ When something breaks, or a PR finds a failure, the fix includes a test, check o
 | A change to a file in the live snapshot is declared | #2070 failed four checks on an undeclared shared script | `intentionalChanges` in `scripts/verify-source.mjs` |
 | Agents do not push to another agent's branch without owner approval | Nov 30 coordination | Comment on the PR instead |
 
+## Satellite source lifecycle (PROTECT)
+
+Use the existing freshness-watch and data-contract-validation methods for any satellite-dependent tool, and when a mission, archive or product is retired. This is a capability of Product Engineering OS, not another independent operating system.
+
+- Inventory exact product IDs and owning repositories before changing sources. Distinguish contextual imagery, derived scientific observations and calibrated prediction inputs. Do not update generated mirrors independently of their owners.
+- Record operational, announced-retirement, archive-only and replacement status; conservative date coverage and product availability; the official source evidence, its date, and the impacted tool routes. Maintain the monitoring inventory in [Portfolio Sentinel satellite lifecycle registry](https://github.com/izworskic/portfolio-sentinel/blob/main/satellite-lifecycle.js) after its reviewed release (initial candidate PR #87). Do not duplicate a competing inventory here.
+- Keep valid historical observations and original provenance. Never request a retired source for current observations; never quietly relabel a substitute product as equivalent. Missing imagery is unavailable, not evidence of absence of snow, ice, smoke or color.
+- Require exact layer/product contracts and real dated data checks for each primary and alternate source, including format, resolution/zoom, relevant geography, and archive versus recent boundaries. Advertised catalogue dates and successful image responses are not verified observation times or valid pixels. Verify scientific equivalence and predictive accuracy independently before changing a numerical model; release a qualified imagery-only replacement separately when possible.
+- Reuse the existing Sentinel sweep and incident ledger. Register stable product IDs and affected owners, classify delayed catalogue dates, missing layers, transport/format failures, archives, and deferred checks separately; do not close an incident on unverified recovery. No additional schedule or paid service.
+- Release each owning tool through its existing CI, review, browser and public verification gates. Source selection and requested date must be visible, with working alternatives. Retain canonical URLs, ads, creator identity and model safety. Record the production receipts and update the registry release mapping.
+
+Initial qualification: [NASA source catalogue and dated imagery checks](https://github.com/izworskic/chrisizworski-com/actions/runs/47718336236). NOAA-21 primary and NOAA-20 alternative for operational true-color and NDSI imagery; Terra and Suomi NPP archive-only for current-use policy; Aqua remains a qualified alternative only within actual advertised availability. Michigan numerical fall-color research remains separate and unvalidated. Do not claim Sentinel activation until its PR is merged and the production sweep is read back.
+
 ## Data: read it, never commit it
 
 - **Read.** An agent with `GROWTH_AGENT_TOKEN` in its environment reads `GET https://chrisizworski.com/api/growth-command-center?view=agent` with `Authorization: Bearer $GROWTH_AGENT_TOKEN`, under the authorization rules in AGENTS.md *Private growth data for agents*. Today that means an owner-authorized measurement task; the owner may extend it to every growth task by changing AGENTS.md. It reads the stored daily snapshot and never calls Google. Map its fields to plays: `fallers` to PROTECT, `ctrGaps` to CTR, `topImpressions` to RANK and SEASON, `topEarners` to PROTECT and DEPTH, `risers` to more of what worked.
@@ -153,7 +170,7 @@ Create original, useful, trusted digital products for real visitor decisions. De
 | Product Engineering OS (this document) | Proposed routing and evidence index | Decide which process and capabilities a task actually needs. Do not invent another release rubric. |
 | Repository governance | [AGENTS.md](../AGENTS.md), [CLAUDE.md](../CLAUDE.md), [.github/copilot-instructions.md](../.github/copilot-instructions.md) and the actual owning repo | Ownership, user intent, protected contracts, scope and approval |
 | Experience OS | [Experience OS instructions](../design-systems/experience-os-v1/AGENTS.md) | Visitor task, research, design, accessibility and acceptance; resolve current canonical version |
-| Experience Investment | [Skill](../.agents/skills/experience-investment/SKILL.md) | Choose which investment and compare two credible concepts |
+| Experience Investment | [Skill](../.agents/skills/experience-investment/SKILL.md) | Choose which investment and compare three credible concepts |
 | Python Intelligence OS | [README](../design-systems/python-intelligence-os-v1/README.md) | Scientific and analytical engineering, model/source validation, smallest capable stack |
 | Experience Foundry | [README](../experience-foundry/README.md), [improvement cycle](../experience-foundry/docs/IMPROVEMENT_CYCLE.md) | Implement the selected existing-tool improvement and demonstrate it with replay |
 | Production Design Standard | [Candidate standard](PRODUCTION_DESIGN_STANDARD_DRAFT.md), [reference lab](../design-systems/production-design-pilot/README.md) | Proposed art direction, reusable component contracts, visual continuity, anti-slop and visual evidence |
@@ -208,9 +225,9 @@ The change-intake skill is authoritative for risk-tiered review and exact-head r
 1. Locate: authoritative source, canonical, generated outputs, open PRs, existing engines/components, source age, main verification and scope.
 2. Diagnose: visitor question, first useful answer, observed friction, baseline and uncertainty; distinguish bug, design debt, source failure and opportunity.
 3. Route: select only necessary skills from the catalog. State why and name material near misses rejected. Candidate methods require evaluation, and explicit capabilities require permission.
-4. Design: compare two credible concepts for substantial work. For substantial current-tool investments examine at least three opportunities under Foundry. Record purpose-driven differences from two related site tools. Choose the least complex technology that solves the problem; compare existing HTML/CSS/JS, backend, Python, Rust and Java as required by Experience Investment.
+4. Design: compare three credible concepts for substantial work. For substantial current-tool investments examine at least three opportunities under Foundry. Record purpose-driven differences from two related site tools. Choose the least complex technology that solves the problem; compare existing HTML/CSS/JS, backend, Python, Rust and Java as required by Experience Investment.
 5. Build: reuse authoritative engines and tested components, change smallest coherent scope. Do not clone layouts or introduce dependencies, APIs, paid services, new build steps, cron, Redis or unapproved infrastructure. Maintain useful static answers, source links, privacy, SEO/Person and Auto ads. Evaluate candidate design guidance only within its approved pilot until activated.
-6. Prove: same before/after scenario or holdout, targeted tests, actual render, failure states, full owner CI. For substantial work, Foundry replay must demonstrate at least one gain with preservation; structural evidence is not behavioral proof. Inspect browser screenshots rather than counting them. Existing Experience OS >=90/100, every area >=4/5, and all hard gates remain authoritative for substantial releases.
+6. Prove: same before/after scenario or holdout, targeted tests, actual render, failure states, full owner CI. For substantial work, Foundry replay must demonstrate at least one gain with preservation; structural evidence is not behavioral proof. Inspect browser screenshots rather than counting them. Experience OS 2.0 independent EVS >=90/100, every dimension >=85/100, all creative vetoes, and separate engineering acceptance including all existing hard gates remain authoritative for substantial releases.
 7. Release and learn: separate committed, PR open, full checks passed, merged, matching deployment READY, live verified and measured visitor outcome. Do not infer any stage from another. Open PR, no auto-merge. Capture proven reusable component or lesson; do not claim traffic, revenue or retention uplift without comparable evidence.
 
 ### Permanent search and creator-identity checkpoint
@@ -238,7 +255,7 @@ Share semantic type roles, spacing, focus, source/time/status vocabulary, select
 
 Eight standard responsibilities already mapped to existing authorities (not eight new skills): visual design and art direction (Experience OS candidate); interaction and geography (Experience OS and existing Google Maps standard); editorial voice (plain-voice and interpretive guidance); data presentation (source contracts and visual-data-storytelling candidate); scientific engineering (Python Intelligence OS); performance and accessibility (web quality and Playwright); evidence and release (Foundry and owning-repo gates). These should eventually share the proven component library, not duplicate rules in each skill.
 
-## 5. Skill catalog: all 46 documented capabilities
+## 5. Skill catalog: 47 documented capabilities
 
 The linked SKILL.md is the actual method. This index describes routing and expected output, not a substitute for reading it. Candidate means independent behavioral validation is pending; documented or available does not mean proven. Do not infer maturity from a file's presence. For a major multidisciplinary review, web-quality-audit coordinates only the necessary specialists; performance owns resource/load budgets, core-web-vitals owns LCP/INP/CLS measurement, accessibility owns accessible interaction, SEO owns index integrity, and best-practices owns browser security/privacy/resilience. Search-demand owns query demand evidence; opportunity-scout owns new-tool selection; Experience Investment owns design of the selected tool. Photo-sourcing owns photo provenance and rights; custom-basemap owns basemap presentation and hosting decisions, while geospatial-intelligence owns spatial correctness. Visual-data-storytelling owns quantitative charts (Observable Plot by default), not mechanism diagrams. Freshness-watch owns ongoing feed monitoring, data-contract-validation owns ingestion validity, and incident-rollback owns production recovery. Share-and-embed owns external sharing and embeds; tool-handoffs owns internal registry-backed next decisions; my-spots-offline owns local saved state. Answer-feedback owns answer-success instrumentation; return-metrics owns repeat-visit measurement. These boundaries select one lead for each job, with narrow supporting methods as needed. Mirror copies remain governed by skill-lint; experience-investment, penpot-design and rea are explicitly exempt from a Copilot folder copy (Copilot can reference the Codex files through its instructions).
 
@@ -246,7 +263,7 @@ The linked SKILL.md is the actual method. This index describes routing and expec
 
 | Skill | Select when | Required output | Routing |
 | --- | --- | --- | --- |
-| [experience-investment](../.agents/skills/experience-investment/SKILL.md) | Substantial visitor tool, UX review or redesign | Visitor job, two real concepts, design/technology choice, evidence | Automatic for major visitor work |
+| [experience-investment](../.agents/skills/experience-investment/SKILL.md) | Substantial visitor tool, UX review or redesign | Visitor job, three real concepts, design/technology choice, evidence | Automatic for major visitor work |
 | [design-reconnaissance](../.agents/skills/design-reconnaissance/SKILL.md) | Compare external design approaches | Dated observations and original alternatives | When relevant; external tools opt-in |
 | [editorial-diagrams](../.agents/skills/editorial-diagrams/SKILL.md) | Explain real physical mechanisms | Accessible sourced diagram and static equivalent | When relevant |
 | [interactive-2d-scenes](../.agents/skills/interactive-2d-scenes/SKILL.md) | Motion genuinely teaches or changes an answer | Smallest capable rendering stack and fallback | When relevant |
@@ -322,7 +339,7 @@ Added 2026-11-25 for running the agent crew and keeping shipped tools alive. Cas
 | [incident-rollback](../.agents/skills/incident-rollback/SKILL.md) | Production broken after a deploy, rollback or revert requests | Prepared rollback or revert, live verification, postmortem entry | When production is affected; owner runs rollback and merge |
 | [tool-handoffs](../.agents/skills/tool-handoffs/SKILL.md) | Cross-tool links, shared place IDs, carrying place and date between tools | Registry-backed handoffs with state parameters and a measurement plan | When a tool should send visitors to another tool; one tool per PR |
 
-### Search and discovery (3)
+### Search and discovery (4)
 
 Added 2026-11-25 for choosing what to build and helping visitors find and pass on tools. Cases and pressure results in [skill evals](skill-evals/) (one file per skill); behavioral evaluation pending.
 
@@ -331,6 +348,7 @@ Added 2026-11-25 for choosing what to build and helping visitors find and pass o
 | [search-demand](../.agents/skills/search-demand/SKILL.md) | Choosing pages or tools from Search Console evidence, 404s, sitemap errors | Ranked evidence table with actions, or NOT MEASURED | When search demand, 404s or sitemap health is in question; read-only |
 | [opportunity-scout](../.agents/skills/opportunity-scout/SKILL.md) | Choosing the next tool or vetting a new tool idea | Existing-answer check, then three briefs scored using the registry bestFitScoring or a rejection | Before experience-investment on any new tool |
 | [share-and-embed](../.agents/skills/share-and-embed/SKILL.md) | Share links with state, Open Graph images, embeddable widgets | Stateful links, static share images, noindex embed with ads exception | When external sharing or embedding is useful; not internal handoffs |
+| [search-image-preview](../.agents/skills/search-image-preview/SKILL.md) | Large Google Search or Discover thumbnails for approved public canonicals | Representative image, page-only metadata, noindex controls and measurement plan | Candidate; [fresh-context evaluation](skill-evals/search-image-preview.md) pending, not a new mandatory gate |
 
 ## 6. Practical routing recipes (examples, not mandatory packs)
 
@@ -357,7 +375,7 @@ Baseline SHA and existing PR / main status:
 Selected capabilities and reasons:
 Rejected near misses / explicit-only permissions:
 Relevant existing components and engines:
-Two concepts / selected design and technology:
+Three credible concepts / selected design and technology:
 Three opportunities (Foundry when applicable):
 Source and data contract / uncertainty / failure path:
 Protected facts, SEO, creator identity/name-SERP evidence, ads, privacy, cost, scope:

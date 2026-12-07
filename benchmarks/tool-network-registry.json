@@ -1,6 +1,6 @@
 {
   "version": "1.4.0",
-  "updated": "2026-11-23",
+  "updated": "2026-12-03",
   "objective": "Maintain one source of truth for how Chris Izworski tools own search intent, connect into visitor journeys, avoid cannibalization, and qualify future builds.",
   "rules": {
     "catalogCoverage": "Every first-party tool card on /tools/ must have a registry node.",
@@ -1850,6 +1850,68 @@
       },
       "searchEvidence": {
         "status": "unknown"
+      }
+    },
+    {
+      "id": "heirloom-tomatoes-michigan",
+      "name": "Best Heirloom Tomatoes for Michigan",
+      "canonical": "https://chrisizworski.com/heirloom-tomatoes-michigan/",
+      "aliases": [],
+      "kind": "authority-guide",
+      "cluster": "gardening",
+      "primaryIntent": "choose heirloom tomato varieties suited to Michigan gardens",
+      "seasons": [
+        11,
+        12,
+        1,
+        2,
+        3,
+        4
+      ],
+      "geographies": [
+        "michigan-zone-6a"
+      ],
+      "personas": [
+        "gardener",
+        "seed-saver"
+      ],
+      "networkRole": "support",
+      "searchTreatment": {
+        "status": "active"
+      },
+      "searchEvidence": {
+        "status": "known-demand"
+      }
+    },
+    {
+      "id": "heirloom-peppers-michigan",
+      "name": "Best Heirloom Peppers for Michigan",
+      "canonical": "https://chrisizworski.com/heirloom-peppers-michigan/",
+      "aliases": [],
+      "kind": "authority-guide",
+      "cluster": "gardening",
+      "primaryIntent": "choose heirloom pepper varieties suited to Michigan gardens",
+      "seasons": [
+        11,
+        12,
+        1,
+        2,
+        3,
+        4
+      ],
+      "geographies": [
+        "michigan-zone-6a"
+      ],
+      "personas": [
+        "gardener",
+        "seed-saver"
+      ],
+      "networkRole": "support",
+      "searchTreatment": {
+        "status": "new-canonical"
+      },
+      "searchEvidence": {
+        "status": "new-no-GSC"
       }
     },
     {
@@ -5246,6 +5308,273 @@
         "product": "Anonymous click handoffs from Great Lakes hub, tools directory and Freighter Central; inspect coverage/accuracy before expansion.",
         "privacy": "No visitor position or AIS free text tracked; only destination IDs."
       }
+    },
+    {
+      "id": "saginaw-river-ship-watch",
+      "name": "Saginaw River Ship Watch",
+      "canonical": "https://chrisizworski.com/saginaw-river-ship-watch/",
+      "aliases": [],
+      "kind": "focused-live-acquisition",
+      "cluster": "great-lakes-shipping",
+      "primaryIntent": "Will a commercial ship pass Wenonah Park in downtown Bay City or stop downriver?",
+      "seasons": [
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "geographies": [
+        "michigan",
+        "saginaw-river",
+        "bay-city",
+        "great-lakes"
+      ],
+      "personas": [
+        "ship-watcher",
+        "visitor"
+      ],
+      "networkRole": "supporting-destination",
+      "searchTreatment": {
+        "status": "active",
+        "note": "The owner approved public discovery and standard Auto ads. Owns the Bay City downtown vs. downriver viewing decision."
+      },
+      "searchEvidence": {
+        "status": "not-measured",
+        "note": "Live AIS shows reported positions and approach evidence; no confirmed downtown passage forecast."
+      },
+      "measurement": {
+        "product": "After live release, compare source and viewing-spot handoffs and scope-controlled repeat use.",
+        "privacy": "No stored vessel search terms, device coordinates or user identifiers."
+      }
+    },
+    {
+      "id": "two-harbors-ore-dock",
+      "name": "Two Harbors Ship Schedule & Ore Dock Watch",
+      "canonical": "https://chrisizworski.com/two-harbors-ore-dock/",
+      "aliases": [],
+      "kind": "source-backed-live-pilot",
+      "cluster": "great-lakes-shipping",
+      "primaryIntent": "Which ship might visit the Two Harbors ore docks, and where can I watch from Agate Bay?",
+      "seasons": [
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        1
+      ],
+      "geographies": [
+        "minnesota",
+        "two-harbors",
+        "lake-superior",
+        "great-lakes"
+      ],
+      "personas": [
+        "ship-watcher",
+        "visitor"
+      ],
+      "networkRole": "supporting-destination",
+      "searchTreatment": {
+        "status": "noindex-pilot",
+        "note": "Owner-authorized AIS position pilot; local coverage, berth geometry, schedule and visual acceptance pending. No sitemap or broad discovery."
+      },
+      "searchEvidence": {
+        "status": "not-measured",
+        "note": "Distinct Two Harbors schedule, dock and viewing intent; no measured query demand yet."
+      },
+      "measurement": {
+        "product": "After approved indexing, compare source and camera handoffs, repeat visits and search outcomes at 28 and 90 days.",
+        "privacy": "No stored vessel searches, device coordinates or user identifiers."
+      }
+    },
+    {
+      "id": "marquette-ore-dock",
+      "name": "Marquette Upper Harbor Ore Dock Watch",
+      "canonical": "https://chrisizworski.com/marquette-ore-dock/",
+      "aliases": [],
+      "kind": "focused-live-acquisition",
+      "cluster": "great-lakes-shipping",
+      "primaryIntent": "Is a ship reported at Marquette’s Upper Harbor ore berth or elsewhere in the harbor?",
+      "seasons": [
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "geographies": [
+        "michigan",
+        "marquette",
+        "lake-superior",
+        "great-lakes"
+      ],
+      "personas": [
+        "ship-watcher",
+        "visitor"
+      ],
+      "networkRole": "supporting-destination",
+      "searchTreatment": {
+        "status": "active",
+        "note": "The owner approved public discovery and standard Auto ads. Owns the Upper Harbor berth and shore-viewing decision."
+      },
+      "searchEvidence": {
+        "status": "not-measured",
+        "note": "Live AIS distinguishes reported position near the berth from nearby traffic; it does not confirm loading activity."
+      },
+      "measurement": {
+        "product": "After live release, compare source and viewing-spot handoffs and scope-controlled repeat use.",
+        "privacy": "No stored vessel search terms, device coordinates or user identifiers."
+      }
+    },
+    {
+      "id": "mackinac-bridge-ship-watch",
+      "name": "Mackinac Bridge Ship Watch",
+      "canonical": "https://chrisizworski.com/mackinac-bridge-ship-watch/",
+      "aliases": [],
+      "kind": "focused-live-acquisition",
+      "cluster": "great-lakes-shipping",
+      "primaryIntent": "Is a freighter under the Mackinac Bridge or heading for it, which lake is it bound for, and where should I watch from?",
+      "seasons": [
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        1
+      ],
+      "geographies": [
+        "michigan",
+        "straits-of-mackinac",
+        "st-ignace",
+        "mackinaw-city",
+        "great-lakes"
+      ],
+      "personas": [
+        "ship-watcher",
+        "visitor"
+      ],
+      "networkRole": "supporting-destination",
+      "searchTreatment": {
+        "status": "active",
+        "note": "The owner approved public discovery and standard Auto ads. Owns the center-span ship-viewing decision, not driving conditions."
+      },
+      "searchEvidence": {
+        "status": "not-measured",
+        "note": "Live AIS shows reported positions and course; there is no arrival-time prediction."
+      },
+      "measurement": {
+        "product": "Compare viewing-park and map handoffs and scope-controlled repeat use after any indexing decision.",
+        "privacy": "No stored vessel search terms, device coordinates or user identifiers."
+      }
+    },
+    {
+      "id": "sturgeon-bay-ship-watch",
+      "name": "Sturgeon Bay Ship & Bridge Watch",
+      "canonical": "https://chrisizworski.com/sturgeon-bay-ship-watch/",
+      "aliases": [],
+      "kind": "focused-live-acquisition",
+      "cluster": "great-lakes-shipping",
+      "primaryIntent": "Which ships and bridge rules matter for watching the Sturgeon Bay canal and winter fleet, and where can I watch from public land?",
+      "seasons": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "geographies": [
+        "wisconsin",
+        "door-county",
+        "sturgeon-bay",
+        "lake-michigan",
+        "green-bay",
+        "great-lakes"
+      ],
+      "personas": [
+        "ship-watcher",
+        "visitor"
+      ],
+      "networkRole": "supporting-destination",
+      "searchTreatment": {
+        "status": "active",
+        "note": "Graduated from the noindex pilot to public discovery and standard Auto ads on the owner's merge. Owns the Sturgeon Bay bridge-rule, winter-fleet and public viewing decision, not navigation or live bridge position."
+      },
+      "searchEvidence": {
+        "status": "not-measured",
+        "note": "Distinct bridge, local ship watching and winter-fleet intent; GSC demand not measured."
+      },
+      "measurement": {
+        "product": "After approved indexing, assess 28/90-day search, engagement, return and revenue privately.",
+        "privacy": "No stored personal data or device coordinates."
+      }
+    },
+    {
+      "id": "rogers-city-freighter-watch",
+      "name": "Rogers City Freighter & Calcite Watch",
+      "canonical": "https://chrisizworski.com/rogers-city-freighter-watch/",
+      "aliases": [],
+      "kind": "focused-live-acquisition",
+      "cluster": "great-lakes-shipping",
+      "primaryIntent": "Are recent commercial ship reports near Calcite worth a trip to Harbor View Park, or should I visit Quarry View?",
+      "seasons": [
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "geographies": [
+        "michigan",
+        "rogers-city",
+        "lake-huron",
+        "great-lakes"
+      ],
+      "personas": [
+        "ship-watcher",
+        "visitor"
+      ],
+      "networkRole": "supporting-destination",
+      "searchTreatment": {
+        "status": "active",
+        "note": "Commercial release candidate. Do not merge before independent acceptance. Distinct Calcite destination and public viewpoint decision; local reception and berth occupancy unverified."
+      },
+      "searchEvidence": {
+        "status": "not-measured",
+        "note": "Distinct port and two-viewpoint intent; private query demand not measured."
+      },
+      "measurement": {
+        "product": "Compare search, engagement, repeat visits and revenue privately after indexing at 28/60/90 days.",
+        "privacy": "No stored vessel searches, personal identifiers or device coordinates."
+      }
     }
   ],
   "relationships": [
@@ -5738,12 +6067,36 @@
       "reason": "A frost-date answer should hand off into a complete planting schedule."
     },
     {
+      "from": "frost-dates",
+      "to": "seed-finder",
+      "type": "decision-next",
+      "strength": "optional",
+      "surface": "garden",
+      "reason": "After a gardener turns their local frost date into a crop plan, they can compare seed packets for those chosen crops."
+    },
+    {
       "from": "tomato-planting",
       "to": "planting-calendar",
       "type": "authority-handoff",
       "strength": "strong",
       "surface": "garden",
       "reason": "Crop-specific timing connects into the full-season calendar."
+    },
+    {
+      "from": "heirloom-tomatoes-michigan",
+      "to": "seed-finder",
+      "type": "decision-next",
+      "strength": "strong",
+      "surface": "garden",
+      "reason": "A gardener choosing a tomato from the field guide can compare packet listings for that selected variety and build a seed order."
+    },
+    {
+      "from": "heirloom-peppers-michigan",
+      "to": "seed-finder",
+      "type": "decision-next",
+      "strength": "strong",
+      "surface": "garden",
+      "reason": "A gardener choosing a pepper from the field guide can compare packet listings for that selected variety and build a seed order."
     },
     {
       "from": "heirloom-matchmaker",
@@ -6016,6 +6369,14 @@
       "strength": "optional",
       "surface": "garden",
       "reason": "The tomato check asks for a soil reading the soil tool supplies."
+    },
+    {
+      "from": "tomato-planting",
+      "to": "seed-finder",
+      "type": "decision-next",
+      "strength": "optional",
+      "surface": "garden",
+      "reason": "After comparing tomato maturity windows, a gardener who has chosen a variety can compare packets before starting it indoors."
     },
     {
       "from": "soil-temperature",
@@ -7744,6 +8105,94 @@
       "strength": "optional",
       "surface": "garden",
       "reason": "Seeds bought, the next decision is when to start them indoors."
+    },
+    {
+      "from": "saginaw-river-ship-watch",
+      "to": "ship-tracker",
+      "type": "broader-tracking",
+      "strength": "optional",
+      "surface": "saginaw-river-ship-watch",
+      "reason": "Historical or location-specific evidence is not a lake-wide live position report. See the existing tracker for broader context."
+    },
+    {
+      "from": "two-harbors-ore-dock",
+      "to": "duluth-canal-park",
+      "type": "related-tool",
+      "strength": "optional",
+      "surface": "two-harbors-ore-dock",
+      "reason": "Compare watching at Two Harbors with Duluth's canal passage planner."
+    },
+    {
+      "from": "two-harbors-ore-dock",
+      "to": "ship-tracker",
+      "type": "broader-tracking",
+      "strength": "optional",
+      "surface": "two-harbors-ore-dock",
+      "reason": "Open the existing lake-wide ship tracker rather than presenting unapproved AIS reports here."
+    },
+    {
+      "from": "marquette-ore-dock",
+      "to": "ship-tracker",
+      "type": "broader-tracking",
+      "strength": "optional",
+      "surface": "marquette-ore-dock",
+      "reason": "Historical or location-specific evidence is not a lake-wide live position report. See the existing tracker for broader context."
+    },
+    {
+      "from": "mackinac-bridge-ship-watch",
+      "to": "ship-tracker",
+      "type": "broader-tracking",
+      "strength": "optional",
+      "surface": "mackinac-bridge-ship-watch",
+      "reason": "Straits-specific passage context is not a lake-wide live position report. See the existing tracker for broader context."
+    },
+    {
+      "from": "ship-tracker",
+      "to": "mackinac-bridge-ship-watch",
+      "type": "regional-handoff",
+      "strength": "strong",
+      "surface": "mackinac-view",
+      "reason": "A tracker visitor on the Mackinac view can continue to the dedicated bridge ship watch with viewing parks and Straits context."
+    },
+    {
+      "from": "mackinac-bridge-ship-watch",
+      "to": "mackinac-bridge",
+      "type": "related-tool",
+      "strength": "optional",
+      "surface": "mackinac-bridge-ship-watch",
+      "reason": "Ship watchers who will drive across get bridge status, wind and traffic on Mackinac Bridge Live."
+    },
+    {
+      "from": "sturgeon-bay-ship-watch",
+      "to": "winter-layup",
+      "type": "related-tool",
+      "strength": "optional",
+      "surface": "sturgeon-bay-ship-watch",
+      "reason": "Open the canonical Great Lakes winter fleet ledger and vessel stories."
+    },
+    {
+      "from": "sturgeon-bay-ship-watch",
+      "to": "ship-tracker",
+      "type": "broader-tracking",
+      "strength": "optional",
+      "surface": "sturgeon-bay-ship-watch",
+      "reason": "Open the authorized existing Great Lakes ship tracker."
+    },
+    {
+      "from": "rogers-city-freighter-watch",
+      "to": "ship-tracker",
+      "type": "related-tool",
+      "strength": "optional",
+      "surface": "rogers-city-freighter-watch",
+      "reason": "Follow ships across the Great Lakes."
+    },
+    {
+      "from": "rogers-city-freighter-watch",
+      "to": "marquette-ore-dock",
+      "type": "related-tool",
+      "strength": "optional",
+      "surface": "rogers-city-freighter-watch",
+      "reason": "Compare limestone loading and iron ore loading from public shore."
     }
   ],
   "cannibalizationGroups": [

@@ -245,3 +245,98 @@ button,a{-webkit-tap-highlight-color:transparent}
 
 /* The shared catalog can contain verified text-only profiles. Do not reserve a photo column for those. */
 .ship-story:not(.has-photo){grid-template-columns:1fr}.ship-story .ship-profile-specs{display:grid;grid-template-columns:repeat(auto-fit,minmax(105px,1fr));gap:7px;margin:10px 0}.ship-story .ship-profile-specs div{background:#edf7f6;padding:8px;border-radius:4px;min-width:0}.ship-story .ship-profile-specs dt{font-size:.72rem;color:#46636a}.ship-story .ship-profile-specs dd{margin:3px 0 0;font-size:.86rem;font-weight:750;overflow-wrap:anywhere}
+
+
+/* Dedicated map entry only; Freighter Central shares this stylesheet. */
+[data-analytics-page="great-lakes-freighter-tracker"] .map-stage{overflow:hidden;isolation:isolate}
+[data-analytics-page="great-lakes-freighter-tracker"] .tracker-view-label{margin:0;font-size:1rem;font-weight:700}
+[data-analytics-page="great-lakes-freighter-tracker"] .map-key{margin:0;padding:10px 15px;border-bottom:1px solid #cdd9da;color:#294e54;font-size:.8rem;line-height:1.45}
+@media(max-width:700px){
+  [data-analytics-page="great-lakes-freighter-tracker"] .live-strip{display:none}
+  [data-analytics-page="great-lakes-freighter-tracker"] .main{padding-top:18px}
+  [data-analytics-page="great-lakes-freighter-tracker"] .hero-inner{padding:22px 18px 20px;gap:14px}
+  [data-analytics-page="great-lakes-freighter-tracker"] .hero h1{font-size:clamp(28px,8vw,38px)}
+  [data-analytics-page="great-lakes-freighter-tracker"] .hero-lead{margin-top:9px;font-size:15px;line-height:1.4}
+  [data-analytics-page="great-lakes-freighter-tracker"] .hero-actions{display:flex;gap:6px 10px;margin-top:10px}
+  [data-analytics-page="great-lakes-freighter-tracker"] .hero-actions a{min-height:44px;padding:7px 10px;font-size:.83rem}
+  [data-analytics-page="great-lakes-freighter-tracker"] .hero-actions .primary-button{width:100%}
+  [data-analytics-page="great-lakes-freighter-tracker"] .hero-actions .secondary-button{width:calc(50% - 5px);text-align:center}
+  [data-analytics-page="great-lakes-freighter-tracker"] .first-answer{padding:0;border:0;box-shadow:none;background:transparent}
+  [data-analytics-page="great-lakes-freighter-tracker"] .first-answer .first-answer-label{display:none}
+  [data-analytics-page="great-lakes-freighter-tracker"] .first-answer p{font-size:.78rem;line-height:1.42}
+  [data-analytics-page="great-lakes-freighter-tracker"] .tracker-top{padding:11px 12px}
+  [data-analytics-page="great-lakes-freighter-tracker"] .tracker-title-row{margin-bottom:10px}
+}
+
+/* A short, decision-first companion to the existing Straits map preset. */
+.mast-watch[hidden]{display:none}
+.mast-watch{padding:16px clamp(14px,3vw,25px);background:#eef6fa;color:#153248;border-block:1px solid #c5d9e4}
+.mast-watch-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.mast-watch h3{margin:0;font-size:1.25rem;line-height:1.25}
+.mast-watch-tag{border:1px solid #a4c1d2;border-radius:2rem;padding:3px 9px;font-size:.76rem;white-space:nowrap}
+.mast-watch-answer{font-size:1.12rem;font-weight:700;margin:10px 0 4px;overflow-wrap:anywhere}
+#mast-watch-detail{margin:0 0 9px}
+.mast-watch-note{color:#334d5d;margin:7px 0 0;font-size:.84rem}
+.mast-watch-plan{background:#fff;border-left:3px solid #38719a;padding:7px 9px;margin:7px 0;font-size:.91rem}
+.mast-watch-button{font:inherit;font-weight:700;font-size:.88rem;cursor:pointer}
+.mast-watch-button[hidden],.mast-watch-plan[hidden]{display:none}
+.mast-watch-place-pin{background:none;border:0;overflow:visible}.mast-pin-content{position:relative;display:block;width:14px;height:14px}.mast-pin-origin{position:absolute;left:3px;top:3px;width:8px;height:8px;border-radius:50%;background:#173d51;border:1px solid white;box-shadow:0 0 0 1px #173d51}.mast-pin-label{position:absolute;top:50%;transform:translateY(-50%);white-space:nowrap;color:#153248;background:white;border:1px solid #7993a0;border-radius:3px;padding:3px 5px;font:700 11px/1.2 system-ui,sans-serif;box-shadow:0 1px 2px #173d5122}.mast-pin-label.west{right:18px}.mast-pin-label.east{left:18px}.mast-pin-label::after{content:"";position:absolute;top:50%;width:14px;border-top:1px solid #173d51}.mast-pin-label.west::after{left:100%}.mast-pin-label.east::after{right:100%}.mast-watch-place-pin:focus-visible .mast-pin-label{outline:2px solid #9a4b15;outline-offset:2px}@media(max-width:420px){.mast-pin-label{font-size:10px;padding:3px 4px}}
+.mast-video[hidden]{display:none}
+.mast-video{scroll-margin-top:1rem}
+#mast-video-player{margin-top:12px;max-width:880px}
+#mast-video-player iframe{display:block;aspect-ratio:16/9;width:100%;height:auto;border:0;background:#102b3e}
+.mast-watch .context-actions{margin-top:9px}
+.mast-watch-method summary{cursor:pointer;min-height:32px;display:list-item;padding-top:4px}
+.mast-watch-method p{margin:5px 0}
+
+/* Mackinac only: decision and map first, shore/camera actions after the map. */
+#mackinac-ship-window{padding:12px clamp(12px,2.5vw,20px)}
+#mackinac-ship-window .mast-watch-heading{align-items:center;gap:5px 12px}
+#mackinac-ship-window .mast-watch-tag{font-size:.72rem;background:#fff}
+#mackinac-ship-window .mast-watch-answer{margin:6px 0 2px}
+#mackinac-ship-window #mast-watch-detail{font-size:.91rem;margin:0 0 5px}
+.mast-map-actions{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin-top:7px}
+.mast-map-actions button{min-height:44px;padding:6px 10px}
+.mast-map-actions button[aria-pressed=true]{background:#153248;color:white;border-color:#153248}
+.mast-shore-actions{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px 20px}
+.mast-shore-actions .context-actions{margin-top:0;align-content:start}
+.mast-shore-actions .mast-watch-method{grid-column:1/-1}
+.leaflet-tooltip.mast-map-label{background:#fff;color:#153248;border:1px solid #839dad;font-size:11px;font-weight:700;box-shadow:none;padding:3px 5px}
+@media(max-width:640px){
+ #mackinac-ship-window h3{font-size:1.05rem}
+ #mackinac-ship-window .activity-kicker{font-size:.65rem}
+ #mackinac-ship-window .mast-watch-answer{font-size:1rem}
+ .mast-map-actions button{font-size:.78rem}
+ .mast-shore-actions{grid-template-columns:1fr}
+}
+
+/* Shore atlas: one corridor, four numbered place references; no forced close preset. */
+.mast-shore-actions{display:block}
+.mast-shore-intro{margin-bottom:12px}
+.mast-park-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 22px;border-top:1px solid #c5d9e4}
+.mast-park-list article{padding:11px 0;border-bottom:1px solid #c5d9e4;min-width:0}
+.mast-park-list button{display:block;text-align:left;border:0;background:none;color:#174f69;padding:3px 0;font:inherit;font-weight:750;min-height:44px;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.mast-park-list button[aria-pressed=true]{color:#78471a}
+.mast-shore-side{font-size:.72rem;text-transform:uppercase;letter-spacing:.05em;color:#425c6a;font-weight:700}
+.mast-park-list p,.mast-park-list a{font-size:.85rem;margin:0 0 4px}
+.mast-park-links{display:flex;flex-wrap:wrap;column-gap:14px}
+.mast-park-links a{display:inline-flex;align-items:center;min-height:44px;color:#174f69;text-decoration:underline;text-underline-offset:3px}
+.mast-shore-actions .context-actions{margin-top:14px}
+
+@media(max-width:520px){.mast-park-list{grid-template-columns:1fr}}
+
+/* Mackinac adopts Duluth's SVG state colors and shared Soo shape styles; do not affect other tracker views. */
+.tracker-ship-marker.mackinac-harbor-symbol{background:transparent;border:0}
+.mackinac-harbor-symbol .ship-glyph{display:block;width:100%;height:100%;filter:drop-shadow(0 2px 3px rgba(18,52,64,.38))}
+.tracker-ship-marker.mackinac-harbor-symbol svg{filter:none}
+.tracker-ship-marker.mackinac-harbor-symbol .ship-house{fill:#f6f8f4;stroke:var(--vessel-color);stroke-width:1}
+.tracker-ship-marker.mackinac-harbor-symbol .ship-stack{fill:#e4ebe5;stroke:none}
+.tracker-ship-marker.mackinac-harbor-symbol .ship-detail{fill:none;stroke:#f1f5f1;stroke-width:1.7}
+.tracker-ship-marker.mackinac-harbor-symbol.is-local .ship-hull{fill:#567d8b}
+.tracker-ship-marker.mackinac-harbor-symbol.is-stopped .ship-hull{fill:#8a6a42}
+.tracker-ship-marker.mackinac-harbor-symbol.is-motion-unknown .ship-hull{fill:#68797f}
+.tracker-ship-marker.mackinac-harbor-symbol.is-selected .ship-hull{fill:#b9572a}
+.mackinac-harbor-symbol.is-selected .ship-glyph{filter:drop-shadow(0 0 6px rgba(185,87,42,.7)) drop-shadow(0 2px 3px rgba(18,52,64,.42))}
+
+/* Wide-scale vessel exploration must not be obstructed by fixed-size park callouts. */
+.mast-pin-label{pointer-events:none}

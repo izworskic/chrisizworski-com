@@ -1,0 +1,32 @@
+name: Mackinac toll calculator browser acceptance
+on:
+  pull_request:
+    paths:
+      - 'public/mackinac-bridge-tolls/**'
+      - 'tests/mackinac-toll-compact-browser.cjs'
+      - '.github/workflows/mackinac-toll-compact-browser.yml'
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          npm install --prefix /tmp/toll-browser --no-save --ignore-scripts playwright@1.58.2
+          echo "NODE_PATH=/tmp/toll-browser/node_modules" >> "$GITHUB_ENV"
+          echo "CHROME_PATH=$(command -v google-chrome || command -v chromium)" >> "$GITHUB_ENV"
+      - run: node tests/mackinac-toll-compact-browser.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: toll-compact-actual-candidate
+          path: artifacts/experience-os-toll
+          retention-days: 7

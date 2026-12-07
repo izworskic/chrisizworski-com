@@ -61,7 +61,7 @@ async function run(){
    page.on('console',m=>{if(m.type()==='error')logs.push(m.text().slice(0,260))});
    page.on('response',response=>{
     if(response.url().includes('gibs.earthdata.nasa.gov/wmts/')&&
-       response.url().includes('MODIS_Terra_'))tiles.push({status:response.status(),url:response.url(),
+       /MODIS_Terra_|VIIRS_NOAA(?:20|21)_/.test(response.url()))tiles.push({status:response.status(),url:response.url(),
          contentType:response.headers()['content-type']||''});
    });
    page.on('requestfailed',r=>{
@@ -74,7 +74,7 @@ async function run(){
     await route.fulfill({status:200,contentType:'application/javascript',body:bytes});
    });
    await page.route('https://unpkg.com/maplibre-gl@5.16.0/dist/maplibre-gl.css',async route=>{
-    const bytes=fs.readFileSync(path.resolve('node_modules/maplibre-gl/dist/maplibre-gl.css'));
+    const bytes=fs.readFileSync(require.resolve('maplibre-gl/dist/maplibre-gl.css'));
     await route.fulfill({status:200,contentType:'text/css',body:bytes});
    });
    const initial=await page.goto(url,{waitUntil:'domcontentloaded',timeout:35000});
@@ -120,17 +120,28 @@ async function run(){
    const img2=tiles.filter(x=>x.status===200&&x.contentType.startsWith('image/')&&x.url.includes('NDSI_Snow_Cover'));
    await page.locator('#sat-next').click();
    const next=await page.locator('#sat-date').inputValue();
+   // Exercise each operational snow layer on the already-qualified Dec 4 date.
+   await page.locator('#sat-date').fill('2026-12-04');
+   await page.locator('#sat-date').dispatchEvent('change');
+   await page.locator('#sat-mode').selectOption('snowCover');
+   await page.waitForFunction(()=>document.getElementById('sat-status').textContent.includes('NOAA-21'),null,{timeout:10000});
+   await page.waitForTimeout(4500);
+   const primary=tiles.filter(x=>x.status===200&&x.contentType.startsWith('image/')&&x.url.includes('VIIRS_NOAA21_NDSI_Snow_Cover'));
+   await page.locator('#sat-mode').selectOption('snowCover20');
+   await page.waitForFunction(()=>document.getElementById('sat-status').textContent.includes('NOAA-20'),null,{timeout:10000});
+   await page.waitForTimeout(4500);
+   const backup=tiles.filter(x=>x.status===200&&x.contentType.startsWith('image/')&&x.url.includes('VIIRS_NOAA20_NDSI_Snow_Cover'));
    await page.locator('#sat-show').uncheck();
    const unchecked=await page.locator('#sat-show').isChecked();
    const screenshotDir=path.resolve('artifacts/winter-hike-browser');
    fs.mkdirSync(screenshotDir,{recursive:true});
    await page.screenshot({path:path.join(screenshotDir,names[i]+'.png'),fullPage:false});
-   const passed=first.routes===50&&first.noindex.includes('noindex')&&
+   const passed=first.routes===52&&first.noindex.includes('noindex')&&
     first.viewport+4>=first.docWidth&&first.layerToggle&&first.missingDirection&&
     next==='2025-02-16'&&!unchecked&&
-    img1.length>0&&img2.length>0&&exceptions.length===0;
+    img1.length>0&&img2.length>0&&primary.length>0&&backup.length>0&&exceptions.length===0;
    const row={viewport:names[i],passed,map:first,tiles:tiles.slice(0,12),successfulRealNASA:{trueColor:img1.length,
-    snow:img2.length},dateAfterNext:next,exceptions,logs:logs.slice(0,12)};
+    snow:img2.length,primary:primary.length,backup:backup.length},dateAfterNext:next,exceptions,logs:logs.slice(0,12)};
    report.push(row);
    console.log('BROWSER MOBILE MAP RESULT '+JSON.stringify(row));
    await context.close();
@@ -158,9 +169,9 @@ async function run(){
     body:fs.readFileSync(require.resolve('maplibre-gl/dist/maplibre-gl.js'))}));
    await page.route('https://unpkg.com/maplibre-gl@5.16.0/dist/maplibre-gl.css',r=>r.fulfill({
     status:200,contentType:'text/css',
-    body:fs.readFileSync(path.resolve('node_modules/maplibre-gl/dist/maplibre-gl.css'))}));
+    body:fs.readFileSync(require.resolve('maplibre-gl/dist/maplibre-gl.css'))}));
    await page.goto(url,{waitUntil:'domcontentloaded',timeout:35000});
-   await page.waitForFunction(()=>document.querySelectorAll('.route-card').length===50,null,{timeout:12000});
+   await page.waitForFunction(()=>document.querySelectorAll('.route-card').length===52,null,{timeout:12000});
    let cartoReady=false;
    try {
     await page.waitForFunction(()=>document.getElementById('map-status')?.textContent.startsWith('CARTO map ·'),

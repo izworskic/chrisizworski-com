@@ -1,0 +1,57 @@
+name: Marquette berth-scale browser evidence
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'public/assets/ship-watch-live-map.*'
+      - 'tests/ship-watch-live-map-browser.cjs'
+      - 'api/freighter-ais.js'
+      - 'public/marquette-ore-dock/**'
+      - 'tests/marquette-ore-dock-browser.cjs'
+      - 'tests/marquette-comparison-browser.cjs'
+      - 'public/assets/marquette-approach.js'
+      - 'tests/marquette-approach.test.js'
+      - 'experience-foundry/examples/marquette-approach*'
+      - '.github/workflows/marquette-ore-dock-browser-qa.yml'
+permissions:
+  contents: read
+concurrency:
+  group: marquette-browser-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install isolated pinned browser harness
+        run: |
+          npm install --prefix /tmp/marquette-browser --no-save --ignore-scripts playwright@1.58.2
+          echo "NODE_PATH=/tmp/marquette-browser/node_modules" >> "$GITHUB_ENV"
+          echo "CHROME_PATH=$(command -v google-chrome || command -v chromium)" >> "$GITHUB_ENV"
+      - name: Live map interaction and fail-closed browser evidence
+        run: SHIP_WATCH_SITE=marquette node tests/ship-watch-live-map-browser.cjs
+      - name: Foundry approach answer before-after proof
+        run: |
+          node experience-foundry/examples/marquette-approach.mjs
+          node scripts/experience-foundry.mjs assess --run experience-foundry/drafts/marquette-approach/run.json
+          node scripts/experience-foundry.mjs prove --run experience-foundry/drafts/marquette-approach/run.json --out build/experience-foundry/marquette-approach
+          node scripts/experience-foundry.mjs assess --run experience-foundry/drafts/marquette-approach/run.json --proof build/experience-foundry/marquette-approach/proof.json
+      - name: Real CARTO base map and labeled fixture screenshots
+        run: |
+          mkdir -p artifacts/ship-watch-live
+          SHIP_WATCH_SITE=marquette SHIP_WATCH_REAL_TILES=1 SCREENSHOTS="$PWD/artifacts/ship-watch-live" node tests/ship-watch-live-map-browser.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: marquette-live-map-evidence
+          path: artifacts/ship-watch-live/
+          if-no-files-found: error
+          retention-days: 7

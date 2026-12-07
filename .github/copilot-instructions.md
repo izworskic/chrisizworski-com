@@ -1,6 +1,10 @@
 # Repository-level coding instructions
 
-Read the repository root `AGENTS.md` before any change, and route tasks and single-lead skills via `docs/PRODUCT_ENGINEERING_OS.md` (`change-intake` before opening a PR). Preserve authoritative extracted-tool repositories, SEO/canonical/Person identity, existing ad configuration, source accuracy, no-Redis policy and all owning-repo test gates.
+**Experience OS 2.0 activation:** On every new visitor tool, substantial redesign or meaningful interaction, resolve `design-systems/experience-os-v1/manifest.json` on `main` and read `design-systems/experience-os-v1/docs/EXPERIENCE_OS_2.md` before choosing a design. Follow its three credible concepts, measured visitor decisions, independent creative acceptance (EVS >=90, each dimension >=85), vetoes and separate engineering gates. Do not use the retired 1.2.1 score as a second creative vote. Small repairs stay proportionate; no portfolio-wide redesign, automatic merge or unmeasured benefit claim. Report the resolved version and evidence; do not assume separate repositories or chats loaded these instructions.
+
+For an ordinary request to build, improve or continue a tool, apply [the root tool workflow](../AGENTS.md#build-improve-or-continue-a-visitor-tool) before editing.
+
+Read the repository root `AGENTS.md` before any change, starting with its **Start here: where each job starts** table (navigation only; the linked documents keep every requirement), and route tasks and single-lead skills via `docs/PRODUCT_ENGINEERING_OS.md` (`change-intake` before opening a PR). Preserve authoritative extracted-tool repositories, SEO/canonical/Person identity, existing ad configuration, source accuracy, no-Redis policy and all owning-repo test gates.
 
 **Growth figures stay private:** never put Search Console, GA4 or AdSense figures (clicks, impressions, CTR, position, earnings, RPM, views, sessions) in commits, PRs, reviews, comments, issues or docs. Cite page paths and direction only (AGENTS.md, Private growth data for agents).
 

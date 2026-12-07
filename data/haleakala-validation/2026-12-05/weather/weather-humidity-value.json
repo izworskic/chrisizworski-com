@@ -1,0 +1,26 @@
+[
+  {
+    "TimeStamp": "2026/12/05 16:15:00",
+    "Value": 76.75455,
+    "ValueString": "",
+    "TimeStampMeasured": "2026/12/05 16:15:00"
+  },
+  {
+    "TimeStamp": "2026/12/05 16:30:00",
+    "Value": 72.33846,
+    "ValueString": "",
+    "TimeStampMeasured": "2026/12/05 16:30:00"
+  },
+  {
+    "TimeStamp": "2026/12/05 16:45:00",
+    "Value": 73.27857,
+    "ValueString": "",
+    "TimeStampMeasured": "2026/12/05 16:45:00"
+  },
+  {
+    "TimeStamp": "2026/12/05 17:00:00",
+    "Value": 72.21429,
+    "ValueString": "",
+    "TimeStampMeasured": "2026/12/05 17:00:00"
+  }
+]
