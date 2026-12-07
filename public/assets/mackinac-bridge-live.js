@@ -7,6 +7,18 @@
   var ALERT_KEY = "mackinac-bridge-live:page-alerts:v1";
   var HISTORY_KEY = "mackinac-bridge-live:status-history:v1";
   var DETROIT_ZONE = "America/Detroit";
+  // Mirrors lib/mackinac-official-checks.js: a check verifies the status for 6 minutes (the 5-minute
+  // scheduled cadence plus its 25 s read and scheduler slack). An earlier report may be shown for
+  // reference, dated, for 30 minutes. Both are measured from the check time the endpoint reports, never
+  // from when this page received the response, so a cached response can only end verification.
+  var VERIFY_MAX_AGE_MS = 6 * 60_000;
+  var REFERENCE_MAX_AGE_MS = 30 * 60_000;
+  var UNCONFIRMED_REASONS = {
+    "latest-check-failed": "Our latest check with the Bridge Authority did not get a report.",
+    "check-too-old": "Our last successful check with the Bridge Authority is more than 6 minutes old.",
+    "store-unavailable": "We could not confirm a recent check with the Bridge Authority.",
+    "no-recent-check": "We have no recent check with the Bridge Authority.",
+  };
   var FALLBACK_CAMERAS = [
     {
       id: "north",
@@ -39,6 +51,9 @@
   var state = {
     data: null,
     savedOfficial: null,
+    verification: null,
+    unconfirmed: null,
+    expiryTimer: null,
     vehicle: "car",
     direction: "northbound",
     camera: "north",
@@ -163,8 +178,20 @@
     return value;
   }
 
+  function unconfirmedReason() {
+    return UNCONFIRMED_REASONS[state.unconfirmed?.reason] || UNCONFIRMED_REASONS["no-recent-check"];
+  }
+
   function currentConfidence() {
     var official = state.data?.official;
+    if (state.unconfirmed) {
+      return {
+        code: "VERIFY",
+        label: "Current status unconfirmed",
+        level: "unknown",
+        basis: unconfirmedReason() + " This tool will not give a crossing answer from an older report.",
+      };
+    }
     if (!official?.available) {
       return {
         code: "VERIFY",
@@ -267,24 +294,39 @@
     statusCard.classList.remove("is-loading");
     statusCard.dataset.level = level;
 
+    var checkTime = function (ms) {
+      return new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit", timeZone: DETROIT_ZONE, timeZoneName: "short" }).format(ms);
+    };
+    var verified = state.verification;
     setText("ribbonStatus", official?.title || "Official status unavailable");
-    setText("ribbonTime", official?.updated_text ? "• " + official.updated_text : "");
+    setText("ribbonTime", verified ? "• verified " + formatDetroitTime(verified.checkedAt, { hour: "numeric", minute: "2-digit" }) : "");
     byId("liveDot").className = "live-dot " + level;
     setText("officialPill", "OFFICIAL " + meta.ribbon);
     var saved = state.savedOfficial;
     var savedRead = Date.parse(saved?.read_at || "");
-    var savedTime = Number.isFinite(savedRead)
-      ? new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit", timeZone: "America/Detroit", timeZoneName: "short" }).format(savedRead)
-      : null;
+    var savedTime = Number.isFinite(savedRead) ? checkTime(savedRead) : null;
+    // Our check time and the Authority's own report time are always shown as two separate values.
     setText(
       "officialUpdated",
-      savedTime ? "Last report read " + savedTime + " • Not current" : (official?.updated_text || "Current report time unavailable"),
+      verified
+        ? "Verified with the Authority at " + checkTime(verified.checkedAt)
+        : savedTime
+          ? "Last report read " + savedTime + " • Not current"
+          : state.unconfirmed ? "Current status unconfirmed" : "Current report time unavailable",
     );
-    setText("officialStatusHeading", saved ? "Last available report: " + saved.title : (official?.title || "Verify the official bridge status"));
+    var reportTime = verified ? official?.updated_text : saved?.updated_text;
+    setText(
+      "officialReportTime",
+      reportTime ? "Authority report time: " + reportTime + (verified ? "" : " (reference only)") : "",
+    );
+    setText(
+      "officialStatusHeading",
+      saved ? "Last available report: " + saved.title : (official?.title || "Verify the official bridge status"),
+    );
     setText(
       "officialMessage",
-      saved
-        ? "The Bridge Authority did not return a current report. Check the official report before crossing." + (saved.message ? " Saved report: " + saved.message : "")
+      state.unconfirmed
+        ? unconfirmedReason() + " Check the official report before crossing." + (saved?.message ? " Earlier report, for reference only: " + saved.message : "")
         : official?.message || "The live Bridge Authority report could not be read. Open the official source before traveling.",
     );
 
@@ -317,7 +359,7 @@
     }
 
     var notes = official?.traffic_notes || [];
-    setText("laneSummary", notes[0] || "No lane note posted");
+    setText("laneSummary", verified ? notes[0] || "No lane note posted" : "Lane notes unconfirmed");
   }
 
   function renderConfidence() {
@@ -451,9 +493,10 @@
 
   function renderCurrentAnswer() {
     var official = state.data?.official || { level: "unknown", title: "Status unavailable" };
-    var copy = state.savedOfficial ? {
+    var copy = state.unconfirmed ? {
       headline: "Current status unconfirmed",
-      detail: "The last available report is below. Check the Bridge Authority for current conditions before you cross.",
+      detail: unconfirmedReason() + (state.savedOfficial ? " The last available report is below for reference." : "") +
+        " Check the Bridge Authority for current conditions before you cross.",
     } : currentAnswerCopy(official.level);
     if (state.assistance) {
       if (official.level === "closed") {
@@ -475,9 +518,9 @@
     }
     var answer = byId("personalAnswer");
     answer.dataset.level = official.level || "unknown";
-    setText("planningMode", state.savedOfficial ? "STATUS UNCONFIRMED" : "RIGHT NOW");
+    setText("planningMode", state.unconfirmed ? "STATUS UNCONFIRMED" : "RIGHT NOW");
     setText("answerIcon", STATUS_META[official.level]?.icon || "?");
-    setText("answerOverline", state.savedOfficial ? "VERIFY CURRENT STATUS" : (STATUS_META[official.level]?.ribbon || "VERIFY STATUS") + " • RIGHT NOW");
+    setText("answerOverline", state.unconfirmed ? "VERIFY CURRENT STATUS" : (STATUS_META[official.level]?.ribbon || "VERIFY STATUS") + " • RIGHT NOW");
     setText("answerHeadline", copy.headline);
     setText("answerDetail", copy.detail);
 
@@ -566,7 +609,7 @@
     setText(
       "answerDetail",
       "This is a weather estimate for the Mackinaw City approach. " +
-        (state.savedOfficial ? "Current bridge status is unconfirmed. " : "Current official status: " + (state.data?.official?.title || "unavailable") + ". ") +
+        (state.unconfirmed ? "Current bridge status is unconfirmed. " : "Current official status: " + (state.data?.official?.title || "unavailable") + ". ") +
         "This forecast cannot predict the Bridge Authority's future decision.",
     );
 
@@ -645,22 +688,24 @@
       .slice(-12);
   }
 
-  function recordStatusObservation(official) {
-    if (!official?.available) return;
-    var now = Date.now();
+  // Only a verified check enters history, stamped with its check time. A response that carries the same
+  // or an older check (an edge-cached copy, or one that arrives out of order) changes nothing.
+  function recordStatusObservation(official, checkedAt) {
+    if (!official?.available || !Number.isFinite(checkedAt)) return;
     var history = currentStatusHistory();
     var signature = [official.level, official.title].join("|");
     var latest = history[history.length - 1];
+    if (latest && checkedAt <= Number(latest.lastSeen)) return;
 
     if (latest?.signature === signature) {
-      latest.lastSeen = now;
+      latest.lastSeen = checkedAt;
     } else {
       history.push({
         signature: signature,
         level: official.level || "unknown",
         title: official.title || "Official status",
-        firstSeen: now,
-        lastSeen: now,
+        firstSeen: checkedAt,
+        lastSeen: checkedAt,
       });
     }
     storageSet(HISTORY_KEY, JSON.stringify(history.slice(-12)));
@@ -1062,6 +1107,9 @@
 
   function renderUnavailable(message) {
     state.savedOfficial = null;
+    state.verification = null;
+    state.unconfirmed = null;
+    window.clearTimeout(state.expiryTimer);
     var official = {
       available: false,
       level: "unknown",
@@ -1095,8 +1143,61 @@
     renderUnavailable(message);
   }
 
+  // Verified only when the endpoint says so AND its check time is still inside the window on this
+  // page's clock. The window runs from the check, not from receipt, so a copy served late by the edge
+  // or the browser can never extend it.
+  function verificationOf(official, now) {
+    var v = official?.verification;
+    if (!official?.available || v?.state !== "verified") return null;
+    var checked = Date.parse(v.checked_at || "");
+    if (!Number.isFinite(checked) || checked > now + 60_000) return null;
+    var until = checked + VERIFY_MAX_AGE_MS;
+    var stated = Date.parse(v.fresh_until || "");
+    if (Number.isFinite(stated)) until = Math.min(until, stated);
+    return now <= until ? { checkedAt: checked, until: until, source: v.source || "scheduled" } : null;
+  }
+
+  // Turn a report that does not verify into an unconfirmed current status. The report is kept, dated,
+  // for reference only. History, alerts, the crossing answer and other listeners never see it.
+  function demoteToUnconfirmed(data, now, fallbackReason) {
+    var report = data.official || {};
+    var v = report.verification || {};
+    var reason = v.state === "unconfirmed" && v.reason ? v.reason : fallbackReason || "no-recent-check";
+    var readAt = Date.parse(report.read_at || (v.state === "verified" ? v.checked_at : "") || "");
+    state.verification = null;
+    window.clearTimeout(state.expiryTimer);
+    state.savedOfficial =
+      report.available && Number.isFinite(readAt) && readAt <= now + 60_000 && now - readAt <= REFERENCE_MAX_AGE_MS
+        ? Object.assign({}, report, { read_at: new Date(readAt).toISOString() })
+        : null;
+    state.unconfirmed = { reason: reason, lastAttemptAt: v.last_attempt_at || null };
+    data.official = {
+      available: false,
+      level: "unknown",
+      title: "Current status unconfirmed",
+      message: "Check the official Bridge Authority report before crossing.",
+      updated_text: null,
+      traffic_notes: [],
+    };
+    byId("statusChangeToast").hidden = true;
+  }
+
+  function expireVerification() {
+    if (!state.verification || Date.now() <= state.verification.until || !state.data) return;
+    demoteToUnconfirmed(state.data, Date.now(), "check-too-old");
+    window.dispatchEvent(new CustomEvent('mackinac:official-data', { detail: state.data }));
+    renderAll();
+  }
+
+  function scheduleVerificationExpiry() {
+    window.clearTimeout(state.expiryTimer);
+    if (!state.verification) return;
+    state.expiryTimer = window.setTimeout(expireVerification, Math.max(0, state.verification.until - Date.now()) + 250);
+  }
+
   async function loadData(options) {
-    if (state.data?.official?.available && !snapshotFresh(state.data, Date.now())) {
+    expireVerification();
+    if (state.data && !snapshotFresh(state.data, Date.now()) && (state.data.official?.available || state.unconfirmed)) {
       invalidateStatus("The previous check has expired. Open the official Bridge Authority report before traveling.");
     }
     if (state.loading) return;
@@ -1129,25 +1230,21 @@
         state.selectedHour=selectedStart?data.forecast.hours.findIndex(h=>h.start_time===selectedStart):null;
         if(state.selectedHour===-1)state.selectedHour=null;
       }
-      state.savedOfficial = null;
-      if (data.official?.retrieval === "authority-last-good") {
-        // Keep the dated report for display only. History, alerts, forecasts and
-        // other listeners all receive an unconfirmed current status.
-        var heldRead = Date.parse(data.official.read_at || "");
-        var checked = Date.now();
-        if (data.official.available && Number.isFinite(heldRead) &&
-            heldRead <= checked + 60_000 && checked - heldRead <= 30 * 60_000) {
-          state.savedOfficial = data.official;
-        }
-        data.official = {
-          available: false,
-          level: "unknown",
-          title: "Current status unconfirmed",
-          message: "The Bridge Authority did not return a current report. Check the official report before crossing.",
-          traffic_notes: [],
-        };
-        byId("statusChangeToast").hidden = true;
+      var receivedAt = Date.now();
+      var verified = verificationOf(data.official, receivedAt);
+      // Out of order: a response whose evidence is older than the verified check already on screen (a
+      // late or cached copy) is ignored. A "store unavailable" answer has no attempt time and is applied.
+      if (state.verification) {
+        var evidence = verified
+          ? verified.checkedAt
+          : Date.parse(data.official?.verification?.last_attempt_at || "");
+        if (Number.isFinite(evidence) && evidence < state.verification.checkedAt) return;
       }
+      state.savedOfficial = null;
+      state.unconfirmed = null;
+      state.verification = verified;
+      if (!verified) demoteToUnconfirmed(data, receivedAt, data.official?.verification?.state === "verified" ? "check-too-old" : "no-recent-check");
+      scheduleVerificationExpiry();
       state.data = data;
       window.dispatchEvent(new CustomEvent('mackinac:official-data', { detail: data }));
       if (
@@ -1156,8 +1253,10 @@
       ) {
         state.selectedHour = null;
       }
-      recordStatusObservation(data.official);
-      checkRestrictionChange(data.official);
+      if (verified) {
+        recordStatusObservation(data.official, verified.checkedAt);
+        checkRestrictionChange(data.official, verified.checkedAt);
+      }
       renderAll();
       if (manual) track("manual-refresh", { status: data.official?.level || "unknown" });
     } catch (_error) {
@@ -1169,14 +1268,27 @@
     }
   }
 
-  function checkRestrictionChange(official) {
-    if (!official?.available || !["open", "advisory", "escort", "partial", "closed"].includes(official.level)) return;
+  function readLastRestriction() {
+    var raw = storageGet(STATUS_KEY);
+    if (!raw) return null;
+    try {
+      var parsed = JSON.parse(raw);
+      if (parsed && typeof parsed.level === "string") return { level: parsed.level, checkedAt: Number(parsed.checkedAt) || 0 };
+    } catch (_error) {}
+    // Older storage held "level" or "level|title" with no check time.
+    return { level: String(raw).split("|")[0], checkedAt: 0 };
+  }
+
+  // Alerts follow verified checks only, in check-time order: a repeated or older check never alerts.
+  function checkRestrictionChange(official, checkedAt) {
+    var levels = ["open", "advisory", "escort", "partial", "closed"];
+    if (!official?.available || !levels.includes(official.level) || !Number.isFinite(checkedAt)) return;
     var signature = official.level;
-    var previous = storageGet(STATUS_KEY);
-    storageSet(STATUS_KEY, signature);
-    // Old storage included the title. Title-only editorial changes are not restriction transitions.
-    if (!previous || previous.split("|")[0] === signature ||
-        !["open", "advisory", "escort", "partial", "closed"].includes(previous.split("|")[0])) return;
+    var previous = readLastRestriction();
+    if (previous && checkedAt <= previous.checkedAt) return;
+    storageSet(STATUS_KEY, JSON.stringify({ level: signature, checkedAt: checkedAt }));
+    // Title-only editorial changes are not restriction transitions.
+    if (!previous || previous.level === signature || !levels.includes(previous.level)) return;
 
     var toast = byId("statusChangeToast");
     toast.hidden = false;
@@ -1381,7 +1493,9 @@
     loadData();
     window.setInterval(loadData, 60_000);
     document.addEventListener("visibilitychange", function () {
-      if (document.visibilityState === "visible" && !snapshotFresh(state.data, Date.now())) loadData();
+      if (document.visibilityState !== "visible") return;
+      expireVerification();
+      if (!snapshotFresh(state.data, Date.now())) loadData();
     });
     window.setInterval(refreshCamera, 60_000);
     window.setInterval(refreshRadar, 300_000);
