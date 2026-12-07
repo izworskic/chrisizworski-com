@@ -34,6 +34,8 @@
 <style>
 :root {--night:#142e38;--night-light:#203f46;--fog:#f8f7f1;--linework:#c3ccca;--ticket:#e6edce;--mint:#c6d99e}
 body {background:#edf1ee;color:var(--night)}
+.skip-link {transform:none;opacity:0;pointer-events:none;max-inline-size:calc(100% - 16px)}
+.skip-link:focus {opacity:1;pointer-events:auto;color:#fff}
 .guide-shell {width:min(calc(100% - 32px),1040px);padding:14px 0 48px}
 .site-header {min-height:55px;padding:9px clamp(16px,4vw,48px)}
 .site-nav {gap:7px 13px;font-size:10px}
@@ -111,7 +113,7 @@ body {background:#edf1ee;color:var(--night)}
 </style>
 </head>
 <body>
-<a class="skip-link" href="#main">Skip to toll calculator</a>
+<a class="skip-link" href="#calculator">Skip to toll calculator</a>
 <header class="site-header">
   <a class="site-name" href="/">Chris Izworski</a>
   <nav class="site-nav" aria-label="Primary navigation">
@@ -137,7 +139,7 @@ body {background:#edf1ee;color:var(--night)}
       <p class="trip-intro">The Mackinac Bridge toll is $4 one way for a standard two-axle passenger car in 2026, or $8 round trip at the standard rate.</p>
     </header>
 
-    <section id="calculator" aria-labelledby="calculatorHeading">
+    <section id="calculator" tabindex="-1" aria-labelledby="calculatorHeading">
           <h2 id="calculatorHeading">Your crossing</h2>
           <p id="tollRestoredSetup" class="quote-restored" role="status" hidden></p>
           <div class="toll-calculator">

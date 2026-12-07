@@ -155,6 +155,18 @@ try {
     }});
   });
   await share.goto(url+'?tracking_source=example');
+  const skip=share.getByRole('link',{name:'Skip to toll calculator',exact:true});
+  assert.equal(await skip.evaluate(el=>getComputedStyle(el).opacity),'0');
+  await share.keyboard.press('Tab');
+  assert.equal(await skip.evaluate(el=>document.activeElement===el),true,'Skip is the first keyboard stop');
+  assert.equal(await skip.evaluate(el=>{
+    const r=el.getBoundingClientRect();
+    return getComputedStyle(el).opacity==='1' && r.top>=0 && r.left>=0 && r.bottom<=innerHeight && r.right<=innerWidth;
+  }),true,'Focused skip link is fully visible');
+  await share.keyboard.press('Enter');
+  assert.equal(await share.evaluate(()=>document.activeElement.id),'calculator','Skip targets the calculator section');
+  await share.keyboard.press('Tab');
+  assert.equal(await share.evaluate(()=>document.activeElement.id),'guideTollClass','Next Tab enters the calculator');
   const shareButton=share.getByRole('button',{name:'Share trip setup',exact:true});
   const shareInput=share.getByRole('textbox',{name:'Trip link',exact:true});
   await shareButton.waitFor({state:'visible'});
@@ -175,6 +187,15 @@ try {
   assert.equal(sharedUrl.pathname,route);
   assert.deepEqual([...sharedUrl.searchParams],[['vehicle','other'],['lead','3'],['towed','2'],['motorhome','1']]);
   assert.equal(new URL(share.url()).search,'?tracking_source=example','Do not mutate the visitor’s URL');
+  assert.equal(await skip.evaluate(el=>getComputedStyle(el).opacity),'0','Unfocused skip link does not paint into the share view');
+  assert.equal(await share.locator('#tollShareStatus').getAttribute('role'),'status');
+  await share.keyboard.press('Tab');
+  assert.equal(await share.locator('#tollShare').getByRole('link',{name:'Check live bridge status'}).evaluate(el=>document.activeElement===el),true);
+  await share.keyboard.press('Tab');
+  assert.equal(await shareInput.evaluate(el=>document.activeElement===el),true,'Manual copy input is keyboard reachable');
+  await share.keyboard.press('Control+a');
+  assert.equal(await shareInput.evaluate(el=>el.selectionStart===0 && el.selectionEnd===el.value.length),true);
+  assert.match(await share.locator('#tollShareStatus').innerText(),/Select it to copy/,'Denied clipboard does not announce success');
   await share.screenshot({path:path.join(out,'fare-ticket-390-share-link.png'),fullPage:true});
   await share.locator('#guideTowedAxles').fill('');
   assert.equal(await shareButton.isDisabled(),true);
@@ -192,6 +213,31 @@ try {
   assert.match(await share.locator('#tollRestoredSetup').innerText(),/could not be loaded/);
   assert.deepEqual(await totals(share),['$4.00','$8.00','$4.09','$8.18']);
 }finally{await share.close();}
+const clipboardContext=await b.newContext({viewport:{width:390,height:844},permissions:['clipboard-read','clipboard-write']});
+try {
+  const page=await clipboardContext.newPage();
+  await page.route('https://**/*',r=>r.abort());
+  await page.goto(url);
+  await page.bringToFront();
+  const action=page.getByRole('button',{name:'Share trip setup',exact:true});
+  await action.focus();
+  await page.keyboard.press('Enter');
+  await page.locator('#tollShareStatus').filter({hasText:'Trip link copied.'}).waitFor();
+  const shared=await page.locator('#tollShareUrl').inputValue();
+  assert.equal(await page.evaluate(()=>navigator.clipboard.readText()),shared,'Native clipboard holds the exact setup link');
+  const devtools=await clipboardContext.newCDPSession(page);
+  const doc=await devtools.send('DOM.getDocument');
+  async function ax(selector){
+    const {nodeId}=await devtools.send('DOM.querySelector',{nodeId:doc.root.nodeId,selector});
+    return (await devtools.send('Accessibility.getPartialAXTree',{nodeId,fetchRelatives:false})).nodes[0];
+  }
+  const buttonAx=await ax('#tollShareButton'), linkAx=await ax('#tollShareUrl'), statusAx=await ax('#tollShareStatus');
+  assert.equal(buttonAx.name.value,'Share trip setup');
+  assert.equal(buttonAx.description.value,'Link saves your vehicle setup, not prices.');
+  assert.equal(linkAx.name.value,'Trip link');
+  assert.ok(linkAx.properties.some(p=>p.name==='readonly' && p.value.value===true));
+  assert.equal(statusAx.role.value,'status');
+}finally{await clipboardContext.close();}
 const restored=await b.newPage({viewport:{width:390,height:844}});
 try {
   await restored.route('https://**/*',r=>r.abort());
