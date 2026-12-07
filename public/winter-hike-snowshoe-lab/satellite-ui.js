@@ -36,10 +36,10 @@
    }
    const day=$('sat-date').value,mode=$('sat-mode').value;
    const scene=S.scene(mode,day);
-   if(!scene){status('Choose a valid historical date, earlier than today. No satellite claim is available.');return;}
+   if(!scene){status('Selected product is unavailable for this date. Choose the automatic source or another past date; no satellite claim is available.');return;}
    state.scene=scene;state.tileFailures=0;
    map.addSource(id,{type:'raster',tiles:[scene.tile],tileSize:scene.tileSize,
-    minzoom:0,maxzoom:scene.maxzoom,attribution:'NASA GIBS / NASA ESDIS · MODIS Terra'});
+    minzoom:0,maxzoom:scene.maxzoom,attribution:scene.provenance});
    map.addLayer({id,type:'raster',source:id,
     paint:{'raster-opacity':Number($('sat-opacity').value)/100,
       'raster-fade-duration':200}},'winter-area-ring');
@@ -98,7 +98,7 @@
   });
   $('sat-focus').disabled=true;
   resetDate($('sat-date').value);
-  $('sat-show').checked=false;status('Historical scene selected. Turn on MODIS imagery to inspect a past winter.');
+  $('sat-show').checked=false;status('Historical scene selected. Turn on NASA imagery to inspect a past winter.');
  }
  function attach(map){
   state.map=map;
@@ -118,7 +118,7 @@
   if(!S.validHistoricalDay(day))return false;
   if(!state.initialised)init();
   if(!state.initialised)return false;
-  if(S.MODES[mode])$('sat-mode').value=mode;
+  if(Object.hasOwn(S.MODES,mode))$('sat-mode').value=mode;
   const ok=resetDate(day);
   if(ok&&state.map&&state.selectedPoint){
    state.map.easeTo({center:[state.selectedPoint.lon,state.selectedPoint.lat],
