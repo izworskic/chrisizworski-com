@@ -20,6 +20,7 @@ function transform(html,kind){
 const head=cp.execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim();
 fs.mkdirSync(out,{recursive:true});
 const key=[],rows=[];
+const collect=label=>{const dir=path.join(out,label);if(!fs.existsSync(dir))return {screens:[],geometry:[]};return {screens:fs.readdirSync(dir).filter(x=>x.endsWith('.png')).map(file=>({file:label+'/'+file,sha256:crypto.createHash('sha256').update(fs.readFileSync(path.join(dir,file))).digest('hex')})),geometry:fs.existsSync(path.join(dir,'geometry.jsonl'))?fs.readFileSync(path.join(dir,'geometry.jsonl'),'utf8').trim().split('\n').map(JSON.parse):[]};};
 for(const kind of kinds){
  const label='S'+crypto.randomBytes(5).toString('hex');key.push({label,kind});
  // Execute the exact existing browser suite against each isolated HTML transform via its existing router.
@@ -29,11 +30,15 @@ for(const kind of kinds){
  let injected=source.replace(anchor,`if(url.startsWith(BASE)&&route.request().resourceType()==='document'&&new URL(url).pathname==='/seed-finder/')return route.fulfill({status:200,contentType:'text/html',body:(${transformSource})(fs.readFileSync('public/seed-finder/index.html','utf8'),${JSON.stringify(kind)})});\n    ${anchor}`)
  .replace("OUT='artifacts/seed-finder-browser'","OUT="+JSON.stringify(path.join(out,label)))
  .replace("const PORT=8766","const css="+JSON.stringify(css)+";\nconst PORT=8766");
- if(kind==='overbuilt')injected=injected.replace('assert.ok(box&&box.y+box.height<=900,','assert.ok(box,');\n const temp=path.join('scripts','.seed-transfer-'+label+'.cjs');fs.writeFileSync(temp,injected);
- try{cp.execFileSync(process.execPath,[temp],{stdio:'inherit',timeout:240000});rows.push({label,kind,status:'PASS',screens:fs.readdirSync(path.join(out,label)).filter(x=>x.endsWith('.png')).map(file=>({file:label+'/'+file,sha256:crypto.createHash('sha256').update(fs.readFileSync(path.join(out,label,file))).digest('hex')}))});}
- catch(e){rows.push({label,kind,status:'FAIL',reason:String(e.message)});console.error('Variant failed existing fixture contract: '+kind);}
+ // Capture actual first-screen geometry before the existing assertion (including negative control).
+ const geometryAnchor="const box=await page.locator('#finder-q').boundingBox();";
+ if(!injected.includes(geometryAnchor))throw Error('geometry anchor missing');
+ injected=injected.replace(geometryAnchor,geometryAnchor+`\n   await page.screenshot({path:OUT+'/entry-'+width+'.png'});fs.appendFileSync(OUT+'/geometry.jsonl',JSON.stringify({width,searchTop:box?.y,searchBottom:box?box.y+box.height:null,firstScreen:!!box&&box.y+box.height<=900})+'\\n');`);
+ const temp=path.join('scripts','.seed-transfer-'+label+'.cjs');fs.writeFileSync(temp,injected);
+ try{cp.execFileSync(process.execPath,[temp],{stdio:'inherit',timeout:240000});rows.push({label,kind,status:'PASS',...collect(label)});}
+ catch(e){rows.push({label,kind,status:'FAIL',reason:String(e.message),...collect(label)});console.error('Variant failed existing fixture contract: '+kind);}
  finally{fs.unlinkSync(temp);}
 }
 fs.writeFileSync(path.join(out,'coordinator-only.json'),JSON.stringify({head,key,rows},null,2));
-fs.writeFileSync(path.join(out,'reviewer-packet.json'),JSON.stringify({head,task:'Compare Cherokee Purple across stores, distinguish packet and per-seed prices, save an exact pack, return to the variety, compare shipping where known and recognize stale or unavailable price data. Judge ease and usefulness; do not infer actual human behavior from fixtures.',variants:rows.map(({label,screens,status})=>({label,screens,status}))},null,2));
+fs.writeFileSync(path.join(out,'reviewer-packet.json'),JSON.stringify({head,task:'Compare Cherokee Purple across stores, distinguish packet and per-seed prices, save an exact pack, return to the variety, compare shipping where known and recognize stale or unavailable price data. Judge ease and usefulness; do not infer actual human behavior from fixtures.',variants:rows.map(({label,screens})=>({label,screens}))},null,2));
 assert.equal(rows.filter(r=>r.kind!=='overbuilt'&&r.status==='PASS').length,2,'baseline and challenger must preserve existing functional contracts; negative control may fail discoverability');
