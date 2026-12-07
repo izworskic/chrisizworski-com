@@ -1,5 +1,5 @@
 (function(){'use strict';const E=window.CalciteEvidence;if(!E)return;const $=id=>document.getElementById(id),make=(tag,t)=>{const el=document.createElement(tag);if(t!==undefined)el.textContent=t;return el;};const buttons=[...document.querySelectorAll('[data-place]')],mapHost=$('harbor-map'),mapStage=$('map-stage'),mapFallback=$('map-fallback'),mapControls=$('map-controls'),viewAccess=$('view-access-link'),viewOfficial=$('view-access-official');if(!viewOfficial||!mapHost||!mapStage||!mapFallback||!mapControls||!viewAccess||!$('ais-passages')||!$('ais-vessel-details'))return;let map=null,selected='harbor',markers=new Map(),mapScope='harbor';
-const viewContext=document.querySelector('.view-context'),viewPhoto=viewContext?.querySelector('.view-photo');
+const viewContext=document.querySelector('.view-context'),viewPhoto=document.querySelector('.view-photo');
 function setViewContext(id){
  if(!viewContext||!viewPhoto)return;
  viewContext.dataset.view=id;

@@ -100,24 +100,22 @@ h1{font-size:clamp(2.1rem,4.1vw,3.65rem);max-width:1000px;letter-spacing:-.045em
 
 /* The two public places are the decision; AIS is supporting evidence. */
 .view-section .choice button{min-width:0;min-height:96px}
-.view-context{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);align-items:stretch;gap:8px;margin:0 0 8px}
+.view-context{margin:0 0 8px}
 .view-context .view-access{display:grid;justify-content:stretch;align-content:start;gap:5px;margin:0}
 .view-context .trip-decision{border-top:1px solid var(--line);margin:2px 0 0;padding-top:5px;font-size:.78rem;line-height:1.3;color:var(--muted)}
 .view-context .trip-decision strong{display:inline;color:var(--ink);font:inherit;font-weight:750}
 .view-context .trip-decision span{display:inline;margin:0}
 .view-context[data-view=quarry] .trip-decision{display:none}
-.view-context>.dual-watch{grid-column:1/-1;grid-row:2}
-.view-context>.view-photo{grid-column:2;grid-row:1}
-.view-context .view-photo{margin:0;padding:6px 8px;grid-template-columns:minmax(96px,.8fr) minmax(0,1fr);gap:8px;min-height:88px;background:#eee9dc;border:1px solid #d2c6aa;border-radius:5px}
+.atlas .view-photo{margin:0;padding:8px;grid-template-columns:1fr;gap:8px;background:#eee9dc;border:1px solid #d2c6aa;border-radius:5px}
 .view-photo [hidden]{display:none!important}
-.view-photo .photo-frame{height:82px;aspect-ratio:4/3;width:100%;background:#e5dcc9;border-radius:3px;overflow:hidden}
+.view-photo .photo-frame{height:clamp(95px,14vw,160px);width:100%;background:#e5dcc9;border-radius:3px;overflow:hidden}
 .view-photo .photo-frame img{width:100%;height:100%;object-fit:cover;display:none}
 .view-photo[data-media=loaded] .photo-frame img:not([hidden]){display:block}
 .view-photo[data-media=unavailable]{grid-template-columns:1fr}
 .view-photo[data-media=unavailable] .photo-frame{display:none}
-.view-context .dual-photo figcaption{font-size:.74rem}
-.view-context .dual-photo figcaption strong{font-size:1.02rem;line-height:1.15}
-.view-context .dual-photo .photo-credit{display:block;margin-bottom:2px}
+.atlas .dual-photo figcaption{font-size:.74rem}
+.atlas .dual-photo figcaption strong{font-size:1.02rem;line-height:1.15}
+.atlas .dual-photo .photo-credit{display:block;margin-bottom:2px}
 .leaflet-tooltip.public-overlook-label.selected-overlook{background:#163d39;color:#fff;border-color:#163d39}
 #map-key [aria-current=location]{font-weight:850}
 #map-key [aria-current=location]::after{content:' · selected';font-weight:650}
@@ -131,17 +129,15 @@ h1{font-size:clamp(2.1rem,4.1vw,3.65rem);max-width:1000px;letter-spacing:-.045em
 .watch-tools #ais-refresh{border-radius:4px;border-color:#b1c4bb;background:#fff;color:var(--green)}
 @media(max-width:740px){
  .view-section .choice button{min-height:82px}
- .view-context{display:block}
  .view-context .view-access{margin-bottom:6px}
  .view-context .view-access p:first-child span:last-child{display:inline;margin:0}
  .view-context .view-access p:first-child span:last-child::before{content:" "}
- .view-context .view-photo{min-height:75px}
- .view-context .view-photo .photo-frame{max-height:64px}
- .view-context .view-photo .photo-frame{height:78px}
+ .atlas .view-photo:not([data-media=unavailable]){grid-template-columns:minmax(100px,.8fr) minmax(0,1fr)}
+ .atlas .view-photo .photo-frame{height:90px}
  .view-context[data-view=quarry] .dual-watch[data-observed=true] #ais-answer,
  .view-context[data-view=quarry] .dual-watch[data-observed=true] #destination-summary{display:none}
- .view-context .dual-photo figcaption strong{font-size:.94rem}
- .view-context .dual-photo figcaption{font-size:.72rem;line-height:1.3}
+ .atlas .dual-photo figcaption strong{font-size:.94rem}
+ .atlas .dual-photo figcaption{font-size:.72rem;line-height:1.3}
  .view-section .dual-watch[data-observed=false] h2{font-size:.76rem}
  .view-section .dual-watch[data-observed=false] #ais-passages{white-space:nowrap}
  .view-section .dual-watch[data-observed=true]{gap:3px}
