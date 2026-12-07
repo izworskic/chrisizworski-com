@@ -4,10 +4,10 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Seed Finder: Compare Seed Prices | Chris Izworski</title>
-<meta name="description" content="Search a seed variety or crop and compare every online seed store's listing: packet price, seeds per packet, price per seed, organic, heirloom and days.">
+<meta name="description" content="Search a seed variety or crop and compare packet prices, seeds per packet, and price per seed from the online seed stores in the latest weekly feed.">
 <link rel="canonical" href="https://chrisizworski.com/seed-finder/">
 <meta property="og:title" content="Seed Finder: Compare Seed Prices | Chris Izworski">
-<meta property="og:description" content="One search, every online seed store: packet price, seeds per packet and price per seed side by side.">
+<meta property="og:description" content="Compare packet prices, seeds per packet, and price per seed side by side for seed stores in the latest weekly feed.">
 <meta property="og:url" content="https://chrisizworski.com/seed-finder/">
 <meta property="og:type" content="website">
 <meta property="og:image" content="https://chrisizworski.com/assets/search/chris-izworski-gardening.jpg">
@@ -45,7 +45,7 @@
       "author": {"@id": "https://chrisizworski.com/#person"},
       "publisher": {"@id": "https://chrisizworski.com/#person"},
       "datePublished": "2026-12-01",
-      "dateModified": "2026-12-01"
+      "dateModified": "2026-12-07"
     }
   ]
 }
@@ -116,6 +116,61 @@ details ul{margin:4px 0 0 16px;font-size:13.5px}
 .shopping button,.save-variety{min-height:44px;border:1px solid var(--fvfu-pine);border-radius:6px;background:white;color:var(--fvfu-pine);font:inherit;font-weight:600;padding:6px 12px;cursor:pointer}
 .shopping button:focus-visible,.save-variety:focus-visible,.shopping select:focus-visible,.shopping input:focus-visible{outline:3px solid #24523b;outline-offset:2px}
 .shopping-source{color:var(--fvfu-muted)}
+
+/* A miniature field notebook makes the packet-versus-unit-price tradeoff visible
+   without fetching a crop or showing a historical observation as a live quote. */
+.packet-ledger{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.45fr);gap:10px 18px;max-width:880px;margin:10px 0 4px;padding:13px 16px 10px;border-radius:6px;background:#153d32;color:#f9f4e4}
+.packet-ledger[hidden]{display:none}
+.packet-ledger-heading{min-width:0;align-self:center}.packet-ledger-heading p{margin:0;font-size:12px;color:#ebe3cd}
+.packet-ledger-heading .packet-ledger-kicker{color:#ffdc9a;font-size:10px;letter-spacing:.105em;font-weight:800}
+body.fvfu .packet-ledger-heading h2{margin:2px 0;font-family:var(--fvfu-display,Georgia,serif);font-size:clamp(19px,4.4vw,24px);line-height:1.07;color:#fff7e4}
+.packet-ledger-packs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0}
+.packet-ledger-packs>div{border-radius:3px;border-top:3px solid #d7a851;padding:5px 9px 6px;background:#f7eed9;color:#1d342b;min-width:0}
+.packet-ledger-packs>div+div{border-color:#a6be82}
+.packet-ledger-packs dt{font-weight:800;font-size:12px;line-height:1.25}
+.packet-ledger-packs dd{margin:0;font-size:12px;line-height:1.3;font-variant-numeric:tabular-nums}
+.packet-ledger-packs dd strong{font-size:19px;font-weight:800}
+.packet-ledger-packs dd b{color:#163e30}
+.packet-ledger .packet-ledger-note{grid-column:1/-1;margin:0;color:#f6ecd5;font-size:12px;line-height:1.3}
+@media(max-width:640px){
+ .packet-ledger{grid-template-columns:1fr;gap:6px;padding:9px}
+ .packet-ledger-heading{display:grid;gap:2px}body.fvfu .packet-ledger-heading h2{margin:0}
+ .packet-ledger-packs>div{padding:4px 6px}
+ .packet-ledger-packs dd strong{font-size:17px}
+}
+.finder-example{max-width:760px;border-left:3px solid var(--fvfu-pine);padding:0 10px;margin:8px 0 10px;background:var(--fvfu-mist)}
+.finder-example summary{min-height:44px;padding-block:9px;font-size:14px;font-weight:700}
+.finder-example summary .store-read-state{display:inline-block;margin-left:6px;color:#355448;font-size:12px;font-weight:650}
+.finder-example[data-read="unavailable"]{border-left-color:#915315;background:#fbefdd}
+.finder-example[data-read="unavailable"] .store-read-state{color:#6f3b14}
+.compare-decision{margin:8px 0 12px;padding:11px 12px 8px;border-left:3px solid #3f6850;background:#edf2e9;border-radius:0 5px 5px 0}
+.compare-decision .compare-decision-kicker{margin:0;color:#365446;font-size:11px;font-weight:800;letter-spacing:.09em}
+.compare-decision .vsum{margin:3px 0 6px;color:#263f34}
+.compare-decision .save-variety{margin:2px 0 0}
+.finder-example summary:focus-visible{outline:3px solid var(--fvfu-pine);outline-offset:2px}
+@media(max-width:640px){
+  body.fvfu.seed-finder-page .fvfu-place{padding:4px 8px;font-size:11px}
+  body.fvfu.seed-finder-page .site-header{padding:4px 12px;gap:8px}
+  body.fvfu.seed-finder-page .fvfu-seal,body.fvfu.seed-finder-page .fvfu-seal img{width:44px;height:44px}
+  body.fvfu.seed-finder-page .site-header .fvfu-wordmark{font-size:clamp(18px,5vw,23px)}
+  body.fvfu.seed-finder-page .site-header .site-title{font-size:12px;margin-top:1px}
+  body.fvfu.seed-finder-page .site-nav{padding:0 6px;gap:0;font-size:12px;letter-spacing:0;text-transform:none;font-weight:650}
+  body.fvfu.seed-finder-page .site-nav a{padding:0 5px;min-height:44px;white-space:nowrap}
+  body.fvfu.seed-finder-page .site-nav a span{margin-left:3px}
+}
+.finder-example p{font-size:14px;margin:0 0 5px;overflow-wrap:anywhere}
+.example-offers{list-style:none;margin:0;font-size:13.5px;line-height:1.35}
+.example-offers li+li{border-top:1px solid var(--fvfu-line);margin-top:4px;padding-top:4px}
+.finder-example .example-compare,.view-saved{display:inline-flex;align-items:center;min-height:44px;font-weight:650;color:var(--fvfu-pine)}
+.finder-example .example-compare[hidden],.view-saved[hidden]{display:none}
+.save-pack{display:block;min-height:44px;padding:6px 10px;border:1px solid var(--fvfu-pine);border-radius:6px;background:#fff;color:var(--fvfu-pine);font:inherit;font-size:14px;font-weight:700;margin:5px 0 0;max-width:100%;white-space:normal;cursor:pointer}
+.save-pack:focus-visible,.pack-cancel:focus-visible,.example-compare:focus-visible,.view-saved:focus-visible{outline:3px solid var(--fvfu-teal);outline-offset:2px}
+.save-pack-feedback:not(:empty){font-size:14px;margin:5px 0 0;line-height:1.4}
+.save-pack-feedback[data-saved-pack-status]{color:#24523b;font-weight:700}
+.pack-cancel{min-height:44px;margin:4px 0;padding:4px 7px;border:0;background:transparent;color:var(--fvfu-pine);text-decoration:underline;font:inherit;cursor:pointer}
+.save-pack[hidden],.pack-cancel[hidden],.example-offers[hidden]{display:none}
+.shopping-item .shopping-selected-pack{margin:0;min-width:0;white-space:normal;overflow-wrap:anywhere;line-height:1.4}
+.shopping-pack-facts{display:block}
 .shopping [data-shopping-note]{margin-top:12px}
 .save-variety{margin:4px 0 8px}
 
@@ -126,8 +181,39 @@ details ul{margin:4px 0 0 16px;font-size:13.5px}
   .search button{width:100%}
 }
 </style>
-</head>
-<body class="fvfu">
+<style>
+.wrap{padding-top:16px;max-width:1040px}.kicker{margin-bottom:4px}h1{font-size:clamp(24px,4vw,34px);line-height:1.15}
+.answer{font-size:15px;line-height:1.4}.search{margin:10px 0 6px}.search input{min-width:0}.search button{padding-inline:16px}
+.crops{margin:4px 0 5px;gap:5px}.crops button{font-size:14px;padding-inline:11px}
+.filters{gap:0 12px;margin:0}.filters label{font-size:13px}
+.shopping{padding:6px 12px;margin:8px 0}.shopping>summary{padding:8px 0}.status{margin-top:5px}
+.variety{margin-top:12px;padding-top:12px}.vsum{line-height:1.4}
+.offer-field-label{display:none}
+.pack-label,.retailer-action{display:block;font-size:12px;line-height:1.35;color:var(--fvfu-muted);white-space:normal}
+.finder-retry{min-height:44px;border:1px solid var(--fvfu-pine);border-radius:6px;background:#fff;color:var(--fvfu-pine);padding:6px 12px;font:inherit;font-weight:650;cursor:pointer}
+.finder-retry:focus-visible{outline:3px solid var(--fvfu-pine);outline-offset:2px}
+.finder-retry-row{display:flex;align-items:center;flex-wrap:wrap;gap:9px;margin:6px 0}
+.finder-retry-row a,.finder-recovery a{color:var(--fvfu-pine);text-underline-offset:3px}
+.finder-recovery{display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin:8px 0 18px}
+.finder-recovery .none{margin:0;width:100%}
+.finder-retry-row[hidden]{display:none}
+@media(max-width:850px){
+  .offer-wrap{overflow:visible}
+  .offer-table{display:block;min-width:0}
+  .offer-table thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+  .offer-table tbody{display:grid;gap:9px}
+  .offer-table tbody tr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));overflow-wrap:anywhere;border:1px solid var(--fvfu-line);border-radius:8px;padding:10px;background:var(--fvfu-paper)}
+  .offer-table tbody th,.offer-table tbody td{position:static;z-index:auto;min-width:0;max-width:none;box-shadow:none;white-space:normal;padding:6px 4px 0;border:0;text-align:left}
+  .offer-table tbody th{grid-column:1/-1;padding:0 4px 7px;border-bottom:1px solid var(--fvfu-line)}
+  .offer-table tbody th a,.offer-table summary{display:inline-flex;align-items:center;min-height:44px}
+  .offer-table tbody td.offer-extra{grid-column:span 2}
+  .offer-table .offer-field-label{display:block;color:var(--fvfu-muted);font-size:11.5px;font-weight:650;line-height:1.3}
+  .offer-table .na{font-size:13px}
+  .offer-table details ul{overflow-wrap:anywhere}
+}
+@media(max-width:640px){.wrap{padding:12px 14px 40px}.search{flex-direction:row}.search button{width:auto}.search input{font-size:15px;padding-inline:8px}.search button{font-size:14px;padding-inline:11px}.answer{font-size:14px}.pop{grid-template-columns:1fr}.filters label{min-height:44px}.filters legend{float:none}}
+</style></head>
+<body class="fvfu seed-finder-page">
 <p class="fvfu-place">Bay City &middot; Zone 6a &middot; Saginaw Bay</p>
 <header class="site-header">
 <a class="fvfu-seal" href="/michigan-gardening/" aria-label="Freighter View Farms garden tools"><img src="/assets/garden-tools/freighter-view-farms-seal.webp" width="60" height="60" alt="" decoding="async"></a>
@@ -136,26 +222,56 @@ details ul{margin:4px 0 0 16px;font-size:13.5px}
 <p class="site-title">Garden tools by <a href="/">Chris Izworski</a></p>
 </div>
 </header>
-<nav class="site-nav">
-  <a href="/michigan-gardening/">Gardening</a>
-  <a href="/seed-catalogs/">Seed catalogs</a>
-  <a href="/heirloom-variety-matchmaker/">Variety matchmaker</a>
+<nav class="site-nav" aria-label="Garden tools and farm">
+  <a href="/michigan-gardening/" aria-label="Garden tools">Garden</a>
+  <a href="/seed-catalogs/" aria-label="Seed catalogs">Catalogs</a>
+  <a href="/heirloom-variety-matchmaker/" aria-label="Heirloom variety matchmaker">Matchmaker</a>
   <a href="/seed-starting-guide/">Seed starting</a>
-  <a href="https://freighterviewfarms.com" target="_blank" rel="noopener">Freighter View Farms &#x2197;</a>
+  <a href="https://freighterviewfarms.com" target="_blank" rel="noopener" aria-label="Farm site (Freighter View Farms, opens in a new tab)">Farm</a>
 </nav>
 <main class="wrap">
   <p class="kicker">Seed Finder</p>
-  <h1>Compare one seed variety across every seed store</h1>
-  <p class="answer">Search a variety like <strong>Cherokee Purple</strong> or a crop like <strong>pepper</strong>. Every online seed store that sells it shows up in one table: packet price, seeds in the packet, price per seed, organic, heirloom or hybrid, and days to maturity.</p>
+  <h1>Compare seed prices across stores</h1>
+  <p class="answer">Compare packet price, seed count and cost per seed from dated store listings.</p>
 
   <div id="finder" hidden>
     <form class="search" id="finder-form" role="search">
       <label for="finder-q" class="sr-only">Seed variety or crop</label>
-      <input id="finder-q" name="q" type="search" list="finder-names" autocomplete="off" placeholder="Cherokee Purple, Jimmy Nardello, carrot&hellip;">
+      <input id="finder-q" name="q" type="search" list="finder-names" autocomplete="off" placeholder="Cherokee Purple, pepper&hellip;">
       <datalist id="finder-names"></datalist>
       <button type="submit">Compare</button>
     </form>
-    <div class="crops" id="finder-crops" aria-label="Browse by crop"></div>
+    <section class="packet-ledger" id="packet-ledger" aria-labelledby="packet-ledger-title">
+      <div class="packet-ledger-heading">
+        <p class="packet-ledger-kicker">FROM THE SEED BENCH</p>
+        <h2 id="packet-ledger-title">Same tomato, different value</h2>
+        <p>Cherokee Purple · Past example, <time datetime="2026-12-01">Dec 1, 2026</time></p>
+      </div>
+      <dl class="packet-ledger-packs">
+        <div>
+          <dt>MIgardener</dt>
+          <dd><strong>$2.20</strong> <span>for 25 seeds</span></dd>
+          <dd><b>8.8¢</b> per seed</dd>
+        </div>
+        <div>
+          <dt>Burpee</dt>
+          <dd><strong>$7.95</strong> <span>for 100 seeds</span></dd>
+          <dd><b>7.95¢</b> per seed</dd>
+        </div>
+      </dl>
+      <p class="packet-ledger-note">Small pack: lower total. Large pack: lower cost per seed. Past prices, before shipping and tax.</p>
+    </section>
+    <details class="finder-example" id="finder-example">
+      <summary><strong id="finder-example-action">Check latest Cherokee Purple prices</strong> <span class="store-read-state" id="finder-example-read">Checking store read…</span></summary>
+      <p id="finder-example-status" aria-live="polite">Checking which prices are available from the latest store read…</p>
+      <ul class="example-offers" id="finder-example-offers" hidden></ul>
+      <a class="example-compare" id="finder-example-compare" href="?q=Cherokee%20Purple" data-q="Cherokee Purple" hidden>Compare Cherokee Purple</a>
+    </details>
+    <div class="finder-retry-row" id="finder-index-recovery" hidden>
+      <button type="button" class="finder-retry" id="finder-retry-index">Retry prices</button>
+      <a href="#finder-stores-heading">Browse retailer websites</a>
+    </div>
+    <div class="crops" id="finder-crops" role="group" aria-label="Browse by crop"></div>
     <fieldset class="filters">
       <legend>Only show</legend>
       <label><input type="checkbox" data-finder-filter="organic"> Organic</label>
@@ -164,7 +280,7 @@ details ul{margin:4px 0 0 16px;font-size:13.5px}
       <label><input type="checkbox" data-finder-filter="instock"> In stock</label>
       <label><input type="checkbox" data-finder-filter="counted"> Seed count stated</label>
     </fieldset>
-    <p class="status" id="finder-status" aria-live="polite">Loading this week's prices&hellip;</p>
+    <p class="status" id="finder-status" aria-live="polite">Loading the latest price read&hellip;</p>
     <details class="shopping" id="seed-shopping" hidden>
       <summary>My Seed Shopping List <span data-shopping-count></span></summary>
       <p>Save varieties, choose a retailer and exact pack size, and keep track of orders. Costs use the dated weekly feed, not live checkout prices.</p>
@@ -176,7 +292,7 @@ details ul{margin:4px 0 0 16px;font-size:13.5px}
     <div id="finder-popular"></div>
     <div id="finder-results" aria-live="polite"></div>
   </div>
-  <p id="finder-fallback">The finder needs JavaScript to search the weekly price data. The stores it reads are listed below.</p>
+  <p id="finder-fallback">Enable JavaScript to compare prices, or <a href="#finder-stores-heading">check retailer websites directly</a>.</p>
 
   <section class="how" aria-labelledby="how-h">
     <h2 id="how-h">Where the numbers come from</h2>
@@ -186,7 +302,8 @@ details ul{margin:4px 0 0 16px;font-size:13.5px}
       <li><strong>Matching</strong> lines up the same variety name across stores. Spelling differences can split one variety into two rows, and two stores can use one name for slightly different selections.</li>
       <li><strong>Not included yet:</strong> stores that block automated reads or publish no product data, such as Park Seed, Seed Savers Exchange, High Mowing, Southern Exposure and Fedco. Johnny's is read for tomatoes, peppers, cucumbers and beans.</li>
     </ul>
-    <h3>Stores in this week's data</h3>
+    <h3 id="finder-stores-heading">Retailer websites</h3>
+    <p>These links go to retailer sites. Check each store for current prices and stock.</p>
     <ul class="stores" id="finder-stores">
       <li><a href="https://www.rareseeds.com/" rel="noopener" target="_blank">Baker Creek</a> (MO)</li>
       <li><a href="https://www.johnnyseeds.com/" rel="noopener" target="_blank">Johnny&#39;s</a> (ME)</li>
@@ -213,7 +330,7 @@ details ul{margin:4px 0 0 16px;font-size:13.5px}
   <p class="byline">Built by <a href="/">Chris Izworski</a> at Freighter View Farms in Bay City, Michigan, who orders from Johnny's, Baker Creek and many others every winter and wanted one place to compare them.</p>
 </main>
 <style>.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}</style>
-<script src="/assets/seed-shopping.js" defer></script>
-<script src="/assets/seed-finder.js" defer></script>
+<script src="/assets/seed-shopping.js?v=20261207-offer-first" defer></script>
+<script src="/assets/seed-finder.js?v=20261207-dated-comparison" defer></script>
 </body>
 </html>

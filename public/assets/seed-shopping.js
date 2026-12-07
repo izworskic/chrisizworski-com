@@ -7,6 +7,10 @@
   function id(crop, name) { return JSON.stringify([crop, name]); }
   function quantity(v) { return Number.isInteger(v) && v >= 1 && v <= 99 ? v : 1; }
   function price(v) { return typeof v === 'number' && Number.isFinite(v) && v >= 0 && v <= 100000 ? Math.round(v * 100) : null; }
+  function recentFeed(index) {
+    var time=Date.parse(index && index.generatedAt), age=Date.now()-time;
+    return Number.isFinite(time)&&age>=-3600000&&age<=14*86400000;
+  }
   function optionKey(store, href, label, count) { return JSON.stringify([store, href, label, count]); }
   function options(variety, stores, held) {
     var out = [], seen = new Set();
@@ -138,6 +142,7 @@
     var panel=config.panel, body=panel.querySelector('[data-shopping-body]'), summary=panel.querySelector('[data-shopping-summary]'), note=panel.querySelector('[data-shopping-note]');
     var countEl=panel.querySelector('[data-shopping-count]');
     var storage; try { storage=root.localStorage; } catch (_) {}
+    var packRequest=0;
     var saved=read(storage), items=saved.items, storageOK=saved.ok, available=new Map(), feed=null, token=0, changes=new Map();
     function node(tag, value, parent) { var e=document.createElement(tag); if(value!==undefined)e.textContent=value; if(parent)parent.appendChild(e); return e; }
     function button(label, parent, fn) { var b=node('button',label,parent);b.type='button';b.addEventListener('click',fn);return b; }
@@ -221,12 +226,12 @@
       body.textContent='';
       updateSummary();
       if(!items.length){node('p','Search a variety and choose “Save variety” to start your shopping list.',body);return;}
-      items.forEach(function(s) {
+      items.forEach(function(s, position) {
         var k=id(s.crop,s.name), row=available.get(k), card=node('article',undefined,body);card.className='shopping-item';
         node('h3',s.name+' · '+s.crop.replace(/-/g,' '),card);
         var controls=node('div',undefined,card);controls.className='shopping-controls';
         var compare=button('View seed',controls,function(){config.compare(s.crop,s.name,compare);});compare.setAttribute('aria-label','View seed: '+s.name+' ('+(s.crop.replace(/-/g,' '))+')');
-        var remove=button('Remove',controls,function(){items=items.filter(function(x){return x!==s;});available.delete(k);changes.delete(k);persist();render();panel.querySelector('summary').focus();});remove.setAttribute('aria-label','Remove '+s.name);
+        var remove=button('Remove',controls,function(){++packRequest;items=items.filter(function(x){return x!==s;});available.delete(k);changes.delete(k);persist();render();panel.querySelector('summary').focus();});remove.setAttribute('aria-label','Remove '+s.name);
         var qtyLabel=node('label','Packs ',card), qty=node('input',undefined,qtyLabel);qty.type='number';qty.min='1';qty.max='99';qty.step='1';qty.value=s.qty;qty.setAttribute('aria-label','Number of packs for '+s.name);
         qty.addEventListener('change',function(){s.qty=quantity(Number(qty.value));qty.value=s.qty;persist();updateSummary();});
         var orderedLabel=node('label',undefined,card), ordered=node('input',undefined,orderedLabel);ordered.type='checkbox';ordered.checked=s.ordered;orderedLabel.appendChild(document.createTextNode(' Ordered'));ordered.setAttribute('aria-label','Mark '+s.name+' ordered');
@@ -244,6 +249,13 @@
           showSelection(null);return;
         }
         var label=node('label','Retailer and pack size ',card), select=node('select',undefined,label);select.setAttribute('aria-label','Retailer and pack size for '+s.name);
+        var selectedPack=node('p',undefined,card);
+        selectedPack.className='shopping-selected-pack';
+        selectedPack.id='seed-shopping-selected-pack-'+position;
+        selectedPack.setAttribute('data-shopping-selected-pack','');
+        selectedPack.setAttribute('aria-live','polite');
+        selectedPack.setAttribute('aria-atomic','true');
+        select.setAttribute('aria-describedby',selectedPack.id);
         var none=node('option',s.choice?'Previous selection unavailable — choose again':'Choose a retailer and pack',select);none.value='';
         row.options.forEach(function(o){var opt=node('option',o.retailer+' · '+o.label+' · '+money(o.cents)+(o.count?' · '+o.count+' seeds':' · seed count not stated'),select);opt.value=o.key;});
         var chosen=row.options.find(function(o){return o.key===s.choice;});
@@ -256,6 +268,12 @@
           return ' Previous selection is not confirmed in this harvest; it may be unavailable or under review.';
         }
         function describe(o) {
+          selectedPack.textContent='';
+          if(o){
+            node('strong','Selected pack: ',selectedPack);
+            node('span',o.retailer+' · '+o.label,selectedPack).className='shopping-pack-identity';
+            node('span',(o.count===null?'Seed count not stated':o.count.toLocaleString('en-US')+' seeds')+' · '+money(o.cents)+' per pack',selectedPack).className='shopping-pack-facts';
+          }
           detail.textContent=o?'Price read '+date(feed.generatedAt)+'. '+money(o.cents)+' per pack.'+changeText():(row.options.length?'Choose a listed pack to calculate cost.':'No available packs in participating stores this week.')+last()+changeText();
           showSelection(o);
         }
@@ -286,9 +304,10 @@
           historyOutput=node('div',undefined,historyBox);
         }
         select.addEventListener('change',function(){
+          ++packRequest;
           var o=row.options.find(function(x){return x.key===select.value;});
           s.choice=o?o.key:'';s.snapshot=o?{cents:o.cents,at:feed.generatedAt,retailer:o.retailer,label:o.label,href:o.href}:null;
-          changes.delete(k);if(historyButton){++historyRequest;historyOutput.textContent='';historyButton.disabled=!s.choice;}persist();describe(o);updateSummary();
+          changes.delete(k);if(historyButton){++historyRequest;historyOutput.textContent='';historyButton.disabled=!s.choice;}persist();describe(o);updateSummary();if(config.onChange)config.onChange(items);
         });
       });
     }
@@ -296,8 +315,7 @@
       feed=index||null;
       var mine=++token, requested=items.slice();
       if(!feed){available.clear();items.forEach(function(s){available.set(id(s.crop,s.name),{state:'unavailable'});});render();return;}
-      var time=Date.parse(feed.generatedAt), age=Date.now()-time;
-      if(!Number.isFinite(time)||age< -3600000||age>14*86400000){
+      if(!recentFeed(feed)){
         available.clear();items.forEach(function(s){available.set(id(s.crop,s.name),{state:'stale'});});render();return;
       }
       return Promise.all(requested.map(function(s){
@@ -321,15 +339,59 @@
     }
     panel.querySelector('[data-shopping-clear]').addEventListener('click',function(){
       if(!items.length||!root.confirm('Clear all saved seed varieties on this browser?'))return;
-      ++token;items=[];available.clear();changes.clear();persist();render();
+      ++token;++packRequest;items=[];available.clear();changes.clear();persist();render();
     });
+    function savePack(crop, name, key, replacement) {
+      // Revalidate the displayed option against the mounted feed and the current crop.
+      // No HTML-provided price, count or URL is trusted for the stored choice.
+      var source=feed, mine=++packRequest;
+      if(!recentFeed(source)||!source.crops.some(function(c){return c.crop===crop;}))
+        return Promise.resolve({status:'unavailable'});
+      return config.loadCrop(crop).then(function(d){
+        if(mine!==packRequest||source!==feed||!recentFeed(feed)||!d||d.crop!==crop||!Array.isArray(d.varieties)) return {status:'unavailable'};
+        var variety=d.varieties.find(function(v){return v.n===name;});
+        var ready=options(variety,config.stores,config.held);
+        var selected=ready.find(function(o){return o.key===key&&o.count!==null;});
+        if(!selected)return {status:'unavailable'};
+        var item=items.find(function(s){return s.crop===crop&&s.name===name;});
+        if(item&&item.choice===key) return {status:'saved',existing:true};
+        if(item&&item.ordered)return {status:'ordered'};
+        if(item&&item.choice&&item.choice!==replacement){
+          var old=ready.find(function(o){return o.key===item.choice;});
+          function packName(o) {
+            var count=o.count===null?'':o.count.toLocaleString('en-US');
+            var exact=!count||o.label.trim().toLowerCase()===count+' seeds'?o.label:count+'-seed '+o.label;
+            return exact+' from '+o.retailer;
+          }
+          return {status:'replace',previous:item.choice,
+            oldPack:old?packName(old):item.snapshot?item.snapshot.label+' from '+item.snapshot.retailer+' (last saved, not rechecked)':'the last saved pack',
+            newPack:packName(selected)};
+        }
+        var added=!item;
+        if(added){
+          if(items.length>=LIMIT)return {status:'full'};
+          item={crop:crop,name:name,qty:1,choice:'',ordered:false,snapshot:null};
+          items.push(item);
+        }
+        item.choice=selected.key;
+        item.snapshot={cents:selected.cents,at:source.generatedAt,retailer:selected.retailer,label:selected.label,href:selected.href};
+        changes.delete(id(crop,name));
+        ++token; // discard any earlier refresh of the just-updated notebook
+        available.set(id(crop,name),{state:'ready',options:ready});
+        persist();render();refresh(feed);
+        return {status:'saved',added:added};
+      }).catch(function(){return {status:'unavailable'};});
+    }
     if(items.length)panel.open=true;
     render();
-    return {has:function(crop,name){return items.some(function(s){return s.crop===crop&&s.name===name;});},add:function(crop,name){
+    return {savePack:savePack,selectedPack:function(crop,name){
+      var savedItem=items.find(function(s){return s.crop===crop&&s.name===name;});
+      return savedItem?savedItem.choice:'';
+    },has:function(crop,name){return items.some(function(s){return s.crop===crop&&s.name===name;});},add:function(crop,name){
       if(!/^[a-z0-9-]{1,80}$/.test(crop)||typeof name!=='string'||!name.trim()||name.length>200)return false;
       if(!this.has(crop,name)){if(items.length>=LIMIT){note.textContent='Your list holds up to '+LIMIT+' varieties. Remove one to add another.';panel.open=true;return false;}items.push({crop:crop,name:name,qty:1,choice:'',ordered:false,snapshot:null});persist();}
       panel.open=true;render();refresh(feed);return true;
     },refresh:refresh};
   }
-  root.SeedShopping={id:id,options:options,clean:clean,read:read,write:write,totals:totals,savedChange:savedChange,historicalObservation:historicalObservation,orderComparison:orderComparison,mount:mount};
+  root.SeedShopping={id:id,recentFeed:recentFeed,options:options,clean:clean,read:read,write:write,totals:totals,savedChange:savedChange,historicalObservation:historicalObservation,orderComparison:orderComparison,mount:mount};
 })(typeof window==='undefined'?globalThis:window);
