@@ -2,6 +2,9 @@
 
 This package is **research and quality governance, not a public-page template**.
 
+## Experience OS 2.0 replacement candidate (owner directive 2026-12-06)
+The [2.0 governing specification](docs/EXPERIENCE_OS_2.md), [value policy](experience-value.json), [calibration library](docs/benchmark-calibration.md) and executable [creative receipt validator](lib/creative-acceptance.mjs) are in this canonical package. For the Rogers City pilot, use the new three-concept, independent visitor-value process, and keep all existing engineering and structural gates. Do not declare 2.0 released or waive a legacy requirement until the owner-approved migration reconciles the old active scorecard, tests and agent entrypoints. Historical 1.2.1 receipts cannot certify 2.0 creative quality.
+
 ## Version resolution — one active framework
 
 For “Experience OS”, “EXPERIENCE_OS_V1”, “use v1.2” or “Experience OS v1.2”, use the canonical `main` manifest's latest released **1.2.x** (currently **1.2.1**), not an old feature branch or an alternative `v1.2` folder. Before editing, check current PRs and the tool's authoritative owning-repo instructions. Read [VERSION_RESOLUTION.md](docs/VERSION_RESOLUTION.md) for exact version/historic requests and cross-repository limits.
