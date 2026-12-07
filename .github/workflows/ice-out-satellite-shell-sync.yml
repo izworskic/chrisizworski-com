@@ -27,7 +27,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: Check deployed owner pages, source resolver and mobile controls
+      - name: Check deployed owner assets and canonical redirect; repeat synchronized sitemap gate
         run: |
           node - <<'JS'
           const assert=require('node:assert/strict');
