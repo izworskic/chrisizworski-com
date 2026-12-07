@@ -200,7 +200,8 @@ test("failed or stale refresh replaces previous open verdict, not merely the rib
     retrieval:"authority-last-good",read_at:new Date(now-120000).toISOString(),
     verification:{state:"unconfirmed",reason:"latest-check-failed",last_attempt_at:new Date(now-10000).toISOString(),last_attempt_ok:false}}};
   const expired = {...good,fetched_at:new Date(now-300001).toISOString()};
-  const state = {data:good,loading:false,selectedHour:null,verification:null,unconfirmed:null,expiryTimer:null,savedOfficial:null};
+  const goodNew = {...good,official:{...good.official,verification:{...good.official.verification,checked_at:new Date(now-5000).toISOString()}}};
+  const state = {data:good,loading:false,selectedHour:null,verification:null,unconfirmed:null,expiryTimer:null,savedOfficial:null,latestEvidenceAt:null};
   const button = {disabled:false};
   let mode = "error",events = [],invalidations = 0,observations = 0,cleared = 0,timeoutDelay = 0;
   const fakeWindow = {
@@ -217,7 +218,7 @@ test("failed or stale refresh replaces previous open verdict, not merely the rib
     fetch:async (_url,options)=>{
       assert.ok(options.signal);
       if(mode==="error")throw Error("offline");
-      return {ok:true,json:async()=>JSON.parse(JSON.stringify(mode==="stale"?expired:mode==="saved"?saved:good))};
+      return {ok:true,json:async()=>JSON.parse(JSON.stringify(mode==="stale"?expired:mode==="saved"?saved:mode==="good-new"?goodNew:good))};
     },
     renderUnavailable:()=>{invalidations++;state.data={official:{available:false,level:"unknown"}};},
     recordStatusObservation:()=>{observations++;},
@@ -238,8 +239,12 @@ test("failed or stale refresh replaces previous open verdict, not merely the rib
   assert.equal(state.data.official.level,"unknown","a reference-only report never becomes the verdict");
   assert.equal(state.savedOfficial.level,"closed");
   assert.equal(observations,1,"a reference-only report never enters history");
+  // Out of order (review F1): the older 17:59:00 verified copy arrives after the 17:59:50 failure.
   mode="good";await load();
-  assert.equal(state.data.official.level,"open");
+  assert.equal(state.data.official.level,"unknown","an older success cannot undo a newer failure");
+  assert.equal(observations,1);
+  mode="good-new";await load();
+  assert.equal(state.data.official.level,"open","a newer successful check restores verification");
   mode="stale";await load();
   assert.equal(state.data.official.level,"unknown");
   assert.equal(observations,2);

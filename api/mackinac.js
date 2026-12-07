@@ -114,6 +114,16 @@ async function fetchOfficialConditions({rest = readRest, html = readHtml, schedu
   }
 }
 fetchOfficialConditions._resetLastGood = () => { lastDirect = null; };
+
+// Edge cache. Unconfirmed: 15 s. Verified: at most 60 s and never past the check's own window. A
+// failure recorded while a verified copy is cached can stay hidden for that long; the page re-checks
+// the check time itself, so this bounds staleness, it does not extend verification.
+function cacheControlFor(official, nowMs) {
+  if (official?.verification?.state !== "verified") return "public, s-maxage=15, stale-while-revalidate=15";
+  const left = Math.floor((Date.parse(official.verification.fresh_until) - nowMs) / 1000);
+  if (!(left > 0)) return "public, s-maxage=0, must-revalidate";
+  return `public, s-maxage=${Math.min(60, left)}, stale-while-revalidate=${Math.min(30, left)}`;
+}
 function sourceState(result, name, url) {
   return {
     name,
@@ -158,12 +168,7 @@ module.exports = async function handler(req, res) {
   // An unconfirmed answer must not be served from the edge for minutes; retry soon. A verified one is
   // never cached past its own freshness window. The page re-checks checked_at itself, so a stale edge
   // copy can only ever end verification, never renew it.
-  if (official.verification?.state !== "verified") {
-    res.setHeader("Cache-Control", "public, s-maxage=15, stale-while-revalidate=15");
-  } else {
-    const left = Math.floor((Date.parse(official.verification.fresh_until) - Date.now()) / 1000);
-    res.setHeader("Cache-Control", `public, s-maxage=${Math.max(5, Math.min(60, left))}, stale-while-revalidate=30`);
-  }
+  res.setHeader("Cache-Control", cacheControlFor(official, Date.now()));
 
   const stations = [
     {
@@ -265,3 +270,4 @@ module.exports = async function handler(req, res) {
 };
 
 module.exports.fetchOfficialConditions = fetchOfficialConditions;
+module.exports.cacheControlFor = cacheControlFor;

@@ -507,8 +507,15 @@ test("unconfirmed answers are cached at the edge for 15 seconds; verified ones n
     assert.equal(res.body.degraded, true);
     assert.equal(res.headers["cache-control"], "public, s-maxage=15, stale-while-revalidate=15");
   } finally { global.fetch = originalFetch; }
-  const src = require("node:fs").readFileSync(require("node:path").join(__dirname, "../api/mackinac.js"), "utf8");
-  assert.match(src, /s-maxage=\$\{Math\.max\(5, Math\.min\(60, left\)\)\}/);
+  const cc = mackinacHandler.cacheControlFor;
+  const now = Date.parse("2026-12-07T20:00:00Z");
+  const verified = untilS => ({ verification: { state: "verified", fresh_until: new Date(now + untilS * 1000).toISOString() } });
+  assert.equal(cc(verified(300), now), "public, s-maxage=60, stale-while-revalidate=30");
+  assert.equal(cc(verified(20), now), "public, s-maxage=20, stale-while-revalidate=20", "never cached past the window");
+  assert.equal(cc(verified(0), now), "public, s-maxage=0, must-revalidate");
+  assert.equal(cc(verified(-5), now), "public, s-maxage=0, must-revalidate");
+  assert.equal(cc({ verification: { state: "unconfirmed" } }, now), "public, s-maxage=15, stale-while-revalidate=15");
+  assert.equal(cc(undefined, now), "public, s-maxage=15, stale-while-revalidate=15");
   const page = require("node:fs").readFileSync(require("node:path").join(__dirname, "../public/assets/mackinac-bridge-live.js"), "utf8");
   assert.match(page, /Verified with the Authority at /);
   assert.match(page, /Authority report time: /);

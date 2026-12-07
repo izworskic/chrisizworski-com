@@ -54,6 +54,7 @@
     verification: null,
     unconfirmed: null,
     expiryTimer: null,
+    latestEvidenceAt: null,
     vehicle: "car",
     direction: "northbound",
     camera: "north",
@@ -327,7 +328,9 @@
       "officialMessage",
       state.unconfirmed
         ? unconfirmedReason() + " Check the official report before crossing." + (saved?.message ? " Earlier report, for reference only: " + saved.message : "")
-        : official?.message || "The live Bridge Authority report could not be read. Open the official source before traveling.",
+        : official?.message
+          ? official.message + (official.message_shortened ? " Read the full report on the Bridge Authority site." : "")
+          : "The live Bridge Authority report could not be read. Open the official source before traveling.",
     );
 
     var wind = state.data?.current_wind;
@@ -1232,19 +1235,24 @@
       }
       var receivedAt = Date.now();
       var verified = verificationOf(data.official, receivedAt);
-      // Out of order: a response whose evidence is older than the verified check already on screen (a
-      // late or cached copy) is ignored. A "store unavailable" answer has no attempt time and is applied.
-      if (state.verification) {
-        var evidence = verified
-          ? verified.checkedAt
-          : Date.parse(data.official?.verification?.last_attempt_at || "");
-        if (Number.isFinite(evidence) && evidence < state.verification.checkedAt) return;
+      // Out of order: the newest attempt this page has seen, successful or failed, is the evidence to
+      // beat. A response whose status rests on an older attempt (a late or cached copy) cannot replace
+      // it: an older success cannot undo a newer failure, and an older failure cannot undo a newer
+      // success. Its other panels (wind, forecast, approach roads) are still taken. A "store unavailable"
+      // answer has no attempt time and is applied, because it can only lower confidence.
+      var evidence = verified ? verified.checkedAt : Date.parse(data.official?.verification?.last_attempt_at || "");
+      var stale = Number.isFinite(evidence) && Number.isFinite(state.latestEvidenceAt) && evidence < state.latestEvidenceAt;
+      if (stale && state.data?.official) {
+        data.official = state.data.official;
+        verified = null;
+      } else {
+        if (Number.isFinite(evidence)) state.latestEvidenceAt = Math.max(Number.isFinite(state.latestEvidenceAt) ? state.latestEvidenceAt : evidence, evidence);
+        state.savedOfficial = null;
+        state.unconfirmed = null;
+        state.verification = verified;
+        if (!verified) demoteToUnconfirmed(data, receivedAt, data.official?.verification?.state === "verified" ? "check-too-old" : "no-recent-check");
+        scheduleVerificationExpiry();
       }
-      state.savedOfficial = null;
-      state.unconfirmed = null;
-      state.verification = verified;
-      if (!verified) demoteToUnconfirmed(data, receivedAt, data.official?.verification?.state === "verified" ? "check-too-old" : "no-recent-check");
-      scheduleVerificationExpiry();
       state.data = data;
       window.dispatchEvent(new CustomEvent('mackinac:official-data', { detail: data }));
       if (

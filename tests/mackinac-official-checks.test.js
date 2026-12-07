@@ -224,31 +224,81 @@ test('sequence with a saved "open" report: the reference never alerts or changes
   h.store.values.set('mackinac:watch:v2:official', JSON.stringify({ level: 'escort' }));
   await h.cron(T0, async () => ESCORT);
   assert.equal((await h.visitor(T0 + MIN)).verification.state, 'verified');
-  // An open report is held only as this instance's reference (for example from a read the visitor saw
-  // before the restriction): it is newer than nothing the record knows, and still never verifies.
-  await h.cron(T0 + 5 * MIN, h.timeout);
+  // A visitor's own direct read at 20:03 sees "open". It is a real direct check, so that response is
+  // verified, and this instance keeps the report in memory. Visitor reads never alert or change state.
   api.fetchOfficialConditions._resetLastGood();
-  const v = await api.fetchOfficialConditions({
-    rest: h.timeout, html: h.timeout, hedgeMs: 1, nowMs: () => T0 + 6 * MIN,
-    scheduled: async () => { throw new Error('store down'); },
+  const sawOpen = await api.fetchOfficialConditions({
+    rest: async () => ({ ...OPEN, retrieval: 'authority-rest' }), html: h.timeout, hedgeMs: 1, nowMs: () => T0 + 3 * MIN,
+    scheduled: now => checks.readChecks(h.store.command, now),
   });
-  assert.equal(v.verification.state, 'unconfirmed');
-  assert.equal(h.pushes.length, 0);
-  // Fresh verified reopening, then repeats: exactly one alert.
+  assert.equal(sawOpen.verification.source, 'direct');
+  // The 20:05 scheduled check fails. Same instance, direct read times out: the saved "open" report is
+  // the newest good one, so it is shown dated, for reference only.
+  await h.cron(T0 + 5 * MIN, h.timeout);
+  const saved = await api.fetchOfficialConditions({
+    rest: h.timeout, html: h.timeout, hedgeMs: 1, nowMs: () => T0 + 6 * MIN,
+    scheduled: now => checks.readChecks(h.store.command, now),
+  });
+  assert.equal(saved.verification.state, 'unconfirmed');
+  assert.equal(saved.verification.reason, 'latest-check-failed');
+  assert.equal(saved.retrieval, 'authority-last-good');
+  assert.equal(saved.level, 'open');
+  assert.equal(saved.read_at, new Date(T0 + 3 * MIN).toISOString());
+  assert.equal(h.pushes.length, 0, 'a saved report never alerts');
+  assert.equal(JSON.parse(h.store.values.get('mackinac:watch:v2:official')).level, 'escort', 'a saved report never changes state');
+  // Fresh verified reopening by the scheduled check, then repeats and a failure: exactly one alert.
   await h.cron(T0 + 10 * MIN, async () => OPEN);
   await h.cron(T0 + 15 * MIN, async () => OPEN);
   await h.cron(T0 + 20 * MIN, h.timeout);
   await h.cron(T0 + 25 * MIN, async () => OPEN);
   assert.equal(h.pushes.length, 1);
+  assert.match(h.pushes[0], /reopened/);
+  api.fetchOfficialConditions._resetLastGood();
 });
 
-test('unavailable store during a cron run: the visitor answer is unconfirmed, not verified from old data', async () => {
+test('endpoint: a failed scheduled check, then a successful direct read, restores verification', async () => {
+  const h = harness();
+  await h.cron(T0, async () => ESCORT);
+  await h.cron(T0 + 5 * MIN, h.timeout);
+  assert.equal((await h.visitor(T0 + 6 * MIN)).verification.reason, 'latest-check-failed');
+  const restored = await h.visitor(T0 + 7 * MIN, { rest: async () => ({ ...OPEN, retrieval: 'authority-rest' }), html: h.timeout });
+  assert.equal(restored.verification.state, 'verified');
+  assert.equal(restored.verification.source, 'direct');
+  assert.equal(restored.verification.checked_at, new Date(T0 + 7 * MIN).toISOString());
+  assert.equal(h.pushes.length, 0, 'a visitor read never alerts; only the scheduled check does');
+});
+
+test('store down during a cron run: nothing is recorded, and visitors see the older success lapse', async () => {
   const h = harness();
   await h.cron(T0, async () => ESCORT);
   h.store.setDown(true);
-  const v = await h.visitor(T0 + 2 * MIN);
-  assert.equal(v.verification.state, 'unconfirmed');
-  assert.equal(v.verification.reason, 'store-unavailable');
+  await assert.rejects(h.cron(T0 + 5 * MIN, async () => OPEN), /tool state failed/);
+  const down = await h.visitor(T0 + 5 * MIN + 30_000);
+  assert.equal(down.verification.reason, 'store-unavailable');
   h.store.setDown(false);
-  assert.equal((await h.visitor(T0 + 3 * MIN)).verification.state, 'verified');
+  assert.equal((await h.visitor(T0 + 5 * MIN + 40_000)).verification.state, 'verified', 'still inside the 20:00 window');
+  const lapsed = await h.visitor(T0 + 7 * MIN);
+  assert.equal(lapsed.verification.reason, 'check-too-old');
+  assert.equal(lapsed.level, 'escort', 'reference is the last recorded success, not the unrecorded read');
+  assert.equal(h.pushes.length, 0);
+});
+
+test('records stay under the store index row limit; a shortened message is flagged, never silent', () => {
+  const long = { ...ESCORT, message: 'x'.repeat(5000), traffic_notes: ['n'.repeat(900), 'b', 'c', 'd'] };
+  const r = checks.checkRecord({ startedAt: T0, completedAt: T0, status: long });
+  assert.ok(r.ok);
+  assert.ok(Buffer.byteLength(JSON.stringify(r)) < 2400, 'fits the 2.7 KB btree row limit even uncompressed');
+  assert.equal(r.report.message_shortened, true);
+  assert.match(r.report.message, /\.\.\.$/);
+  assert.equal(r.report.traffic_notes.length, 3);
+  const normal = checks.checkRecord({ startedAt: T0, completedAt: T0, status: ESCORT });
+  assert.equal(normal.report.message, ESCORT.message);
+  assert.equal(normal.report.message_shortened, undefined);
+});
+
+test('a failed prune does not count as a failed record', async () => {
+  const store = fakeStore();
+  const command = async cmd => { if (cmd[0] === 'ZREMRANGEBYSCORE') throw new Error('prune failed'); return store.command(cmd); };
+  await checks.recordCheck(command, checks.checkRecord({ startedAt: T0, completedAt: T0, status: ESCORT }));
+  assert.equal((await checks.readChecks(store.command, T0 + MIN)).length, 1);
 });

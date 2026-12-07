@@ -15,7 +15,7 @@ const server=http.createServer(async(req,res)=>{
 // Every response carries the endpoint's verification contract: a check time, and the Authority's own report
 // time as a separate value. Fixture modes describe what the endpoint said; none is a real condition.
 const MIN=60000;
-let clock={openCheck:null};
+let clock={openCheck:null,failAt:null};
 function fixture(mode){
  const now=Date.now();
  const report=(level,title,time)=>({available:true,level,title,message:'TEST FIXTURE ONLY',updated_text:'Fixture report '+time,traffic_notes:[],wind_related:false});
@@ -28,15 +28,17 @@ function fixture(mode){
  if(mode==='open')official=verified(open,now-MIN);
  else if(mode==='closed')official=verified(closed,now-30000);
  else if(mode==='stale'){official=verified(open,now-6*MIN);fetched=now-301000;}
- else if(mode==='saved-open')official=unconfirmed({...open,traffic_notes:['Fixture saved lane note']},now-12*MIN,'latest-check-failed',now-10000);
+ else if(mode==='saved-open'){clock.failAt=now-10000;official=unconfirmed({...open,traffic_notes:['Fixture saved lane note']},now-12*MIN,'latest-check-failed',clock.failAt);}
+ else if(mode==='older-verified')official=verified(open,clock.failAt-5000);
  else if(mode==='saved-expired')official=unconfirmed(null,0,'latest-check-failed',now-10000);
  else if(mode==='cdn-stale'){official=verified(closed,now-6.5*MIN);fetched=now-90000;}
- else if(mode==='open-fresh'){clock.openCheck=now-20000;official=verified(open,clock.openCheck);}
+ else if(mode==='open-fresh'){clock.openCheck=now-2000;official=verified(open,clock.openCheck);}
  else if(mode==='open-same')official=verified(open,clock.openCheck);
  else if(mode==='replay-closed')official=verified(closed,clock.openCheck-3*MIN);
  else if(mode==='expiring')official=verified(open,now-6*MIN+2500);
  else if(mode==='store-down')official=unconfirmed(null,0,'store-unavailable',null);
- return {fetched_at:new Date(fetched).toISOString(),official,current_wind:null,forecast:{hours:[]},approach_traffic:{available:false,complete:false,events:[]}};
+ const wind=mode==='older-verified'?{station_id:'MACM4',station_name:'Fixture station',observed_at:new Date(now-5*MIN).toISOString(),age_minutes:5,stale:false,wind_mph:12.3,gust_mph:17.4,wind_direction_degrees:270,is_bridge_gauge:false}:null;
+ return {fetched_at:new Date(fetched).toISOString(),official,current_wind:wind,forecast:{hours:[]},approach_traffic:{available:false,complete:false,events:[]}};
 }
 (async()=>{
  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
@@ -134,6 +136,13 @@ function fixture(mode){
    assert.doesNotMatch(await text('answerList'),/fixture saved lane note/i);
    assert.deepEqual(await restrictionState(),freshClosure,'saved report must not enter history or alter alerts');
    await page.locator('#statusCard').screenshot({path:path.join(out,'bridge-'+width+'-saved.png'),animations:'disabled'});
+   // Out of order: a verified copy whose check is older than the failure just shown cannot restore
+   // "verified", write history or alert. Its other panels (here, nearby wind) are still applied.
+   await refresh('older-verified','unknown','VERIFY');
+   await expectUnconfirmed(/latest check with the Bridge Authority did not get a report/i);
+   assert.match(await text('officialStatusHeading'),/last available report: fixture: open/i);
+   assert.match(await text('nearbyWind'),/12\.3 mph/);
+   assert.deepEqual(await restrictionState(),freshClosure,'an older verified copy must not renew history or alert');
    // 3. The reference report has expired.
    await refresh('saved-expired','unknown','VERIFY');
    await expectUnconfirmed(/latest check/i);
@@ -177,7 +186,7 @@ function fixture(mode){
    assert.deepEqual((await restrictionState()).notifications,0,'reload resets the test counter; expiry never alerts');
    assert.deepEqual(errors,[],'uncaught script errors');
    await page.locator('#statusCard').screenshot({path:path.join(out,'bridge-'+width+'-expired.png'),animations:'disabled'});
-   console.log('MACKINAC_STATUS_BROWSER_PASS',width,'verified/offline/stale/verified-closed/failed+saved-open/expired/cdn-stale/store-down/fresh-open/same/replay/auto-expiry; first answer, card and confidence agree; history and alerts accurate; fixture only');
+   console.log('MACKINAC_STATUS_BROWSER_PASS',width,'verified/offline/stale/verified-closed/failed+saved-open/older-verified-ignored/expired/cdn-stale/store-down/fresh-open/same/replay/auto-expiry; first answer, card and confidence agree; history and alerts accurate; fixture only');
    await page.goto(base+'/mackinac-bridge-tolls/',{waitUntil:'domcontentloaded'});
    const price=async(cash,round,card,cardRound,eligible)=>{
     for(const [id,value] of Object.entries({guideTollTotal:cash,guideRoundTripTotal:round,guideCardOne:card,guideCardReturn:cardRound})){
