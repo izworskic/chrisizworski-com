@@ -36,6 +36,7 @@ jobs:
       - run: python3 scripts/build-seasonal-discovery.py --check
       - run: node --test tests/rogers-city-freighter-watch.test.js tests/ship-watch-search-ads.test.js tests/ship-watch-live-feed.test.js tests/soo-ais.test.js tests/rogers-city-focused-evidence.test.js
       - run: node tests/rogers-city-freighter-watch-browser.cjs
+      - run: node tests/rogers-city-freighter-watch-red-team.cjs
       - uses: actions/checkout@v4
         with:
           ref: 4210316c58c35e906dac88daa304e9c6c6e82afd
