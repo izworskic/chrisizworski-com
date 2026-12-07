@@ -4,6 +4,9 @@
 **Status:** Development infrastructure. No public route, new canonical, ad modification, direct external fetch, content publication, or cross-repository mutation.  
 **Standards:** The canonical [Experience OS v1.2.1](../design-systems/experience-os-v1/README.md), [Tool Network Registry](../docs/TOOL_NETWORK_REGISTRY.md), and applicable Python Intelligence OS.
 
+## Experience OS 2.0 pilot
+[Creative authority and work order](../design-systems/experience-os-v1/docs/EXPERIENCE_OS_2.md) introduces three competing compositions, tangible prototype artifacts, blind first-screen review and separate creative/engineering evidence. [Rogers City concepts](pilots/rogers-city-experience-os-2-concepts.svg) and [pilot work record](pilots/rogers-city-experience-os-2.md) are initial candidate artifacts, not acceptance evidence. Existing improve/assess/prove and owner safeguards remain mandatory until the new governing standard is released.
+
 ## Purpose
 
 Create *different* user experiences around real visitor decisions while reusing existing evidence, quality gates, and tool relationships. A wildlife journal should not look or behave like a freighter passage ledger. The Foundry shares validators and offline discovery but **does not share a compulsory page skin**.
