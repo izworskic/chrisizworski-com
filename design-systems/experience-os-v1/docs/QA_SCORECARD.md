@@ -1,23 +1,21 @@
-# Experience release scorecard — 100 points, evidence or "not measured"
+# Experience release scorecard — 2.0 visitor value and separate engineering evidence
 
-Grade each category from 0–5 only after observing real behavior. Weighted contribution = (category score / 5) × weight.
+Use [EXPERIENCE_OS_2.md](EXPERIENCE_OS_2.md) and the machine-readable value policy. Historical 1.2.1 grades are not converted. The only active creative weights are:
 
-| Area | Weight | A five means |
+| Dimension | Weight | Evidence |
 | --- | ---: | --- |
-| The visitor can answer the real decision | 25 | Direct answer + next action, clear alternatives, three journeys work |
-| Distinct editorial/visual composition | 15 | Real sense of place or event; purposeful hierarchy; no generic repeated template |
-| Interaction has causal utility | 15 | Meaningful input → changed output; map, cards, chart, detail synchronized and reversible |
-| Truth, provenance, status and access | 15 | Source/issue/checked timestamps; verified rights/access; unknown/stale safe and explicit |
-| Visual execution and photography | 10 | Appropriate compact hero, exact-source image, readable typography and contrast |
-| Mobile, keyboard and accessibility | 10 | Tested 360/390/768/desktop, touch, focus, no-JS, reduced motion and assistive labels |
-| Performance and resilience | 5 | Measured versus baseline; no heavy first-answer dependency, live/API/map failure fallback |
-| Integration and site integrity | 5 | No unexpected ad, person schema, canonical, internal-nav or owning-repo regression |
+| Utility (U) | 25 | Useful decision and completed visitor action |
+| Decision clarity (D) | 20 | Immediate comprehension and proportionate uncertainty |
+| Visual and emotional quality (V) | 20 | Actual rendered craft and meaningful identity |
+| Interaction (I) | 15 | Causal, accessible, reversible behavior |
+| Communication (C) | 10 | Cognitive efficiency and clear language |
+| Return value and distinctiveness (R) | 10 | Meaningful differentiated value and reason to return |
 
-**Release expectation:** >=90/100 **AND** every category >=4/5 **AND** all hard gates passed. **Distinctiveness is a separate veto, not compensable by a high score:** compare the proposed first screen and primary interaction to the two closest existing tools; record evidence of at least two meaningful, user-justified differences in decision, hierarchy, interaction or editorial/visual character. A reused shell with merely different photos, colors, headings or topic is a **FAIL**; do not merge until reworked. Reuse shared QA, accessibility, data/source, map and SEO conventions freely. No assumed grade: unrun browser checks = **NOT MEASURED**, not a pass. In v1.2 a green syntax test or screenshot alone cannot prove interaction, live-public deployment or real user benefit.
+Each score 0–100; weighted EVS >=90, each >=85; no rounding up, all applicable vetoes cleared, independent creative and separate engineering acceptance. NOT MEASURED remains ungraded. No points for engineering effort or test count. All 17 hard gates below remain mandatory and noncompensable; never merge while red. No approval from structural checks alone.
 
 ## Ambitious design and proportionate uncertainty
 
-Apply the [governing standard](../AGENTS.md#governing-standard-ambitious-design-proportionate-uncertainty-owner-decision-2026-12-06) within existing score weights. Inspect actual first screens and changed states: available observations lead with the useful answer and action; valid empty, stale and unavailable states are distinct, concise and retain useful alternatives; detailed limitations are secondary unless essential to the decision or safety. Review visual craft, purposeful hierarchy, map legibility, clear button affordances and distinctive interactions, not just passing tests. Incomplete external coverage alone does not fail acceptance when the verified product promise remains useful and truthful. Unrun checks, unsupported claims, missing permissions, misleading empty states and unsafe omissions still fail or remain NOT MEASURED. Record the actual evidence; no score or hard gate is waived.
+Apply the [governing standard](../AGENTS.md#governing-standard-ambitious-design-proportionate-uncertainty-owner-decision-2026-12-06) within the 2.0 creative dimensions. Inspect actual first screens and changed states: available observations lead with the useful answer and action; valid empty, stale and unavailable states are distinct, concise and retain useful alternatives; detailed limitations are secondary unless essential to the decision or safety. Review visual craft, purposeful hierarchy, map legibility, clear button affordances and distinctive interactions, not just passing tests. Incomplete external coverage alone does not fail acceptance when the verified product promise remains useful and truthful. Unrun checks, unsupported claims, missing permissions, misleading empty states and unsafe omissions still fail or remain NOT MEASURED. Record the actual evidence; no score or hard gate is waived.
 
 ## V1.2.1 machine-checkable review supplement
 
@@ -45,7 +43,7 @@ For a new central-site canonical verify the actual **visible Tools card ↔ JSON
 
 16. **Purposeful motion (v1.2):** when motion is used, it communicates a genuine source-backed state change, not a generic decorative effect; the selected time/place and verified evidence remain synchronized. Reduced-motion, manual controls, rapid scrub/race, unknown data, keyboard, mobile and no-JS fallbacks must pass. No extra dependency without measured justification. See [motion contract](PURPOSEFUL_MOTION.md). Absence of motion is **not** a defect.
 
-17. **Action discoverability (owner-approved):** Primary visitor actions must have unmistakable button or selectable-card affordances, not bare inline hypertext. Use native buttons for state changes and real anchors styled as buttons for navigation; keep editorial citations as links. Provide visible focus, selected and disabled states where applicable, meaningful labels, minimum 44 CSS px primary touch targets, and no clipping at 360/390/768/1440px. Inspect rendered first-screen action hierarchy and exercise keyboard activation and selection reversal. Missing evidence is NOT MEASURED; a hidden or ambiguous primary action fails acceptance. Apply within existing decision, interaction and accessibility scores without changing weights or imposing a common skin.
+17. **Action discoverability (owner-approved):** Primary visitor actions must have unmistakable button or selectable-card affordances, not bare inline hypertext. Use native buttons for state changes and real anchors styled as buttons for navigation; keep editorial citations as links. Provide visible focus, selected and disabled states where applicable, meaningful labels, minimum 44 CSS px primary touch targets, and no clipping at 360/390/768/1440px. Inspect rendered first-screen action hierarchy and exercise keyboard activation and selection reversal. Missing evidence is NOT MEASURED; a hidden or ambiguous primary action fails acceptance. Apply within the applicable creative dimensions and separate engineering accessibility gate or imposing a common skin.
 
 ## Three mandatory scenario examples
 

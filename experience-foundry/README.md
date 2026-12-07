@@ -2,10 +2,10 @@
 
 **Owner:** `izworskic/chrisizworski-com`  
 **Status:** Development infrastructure. No public route, new canonical, ad modification, direct external fetch, content publication, or cross-repository mutation.  
-**Standards:** The canonical [Experience OS v1.2.1](../design-systems/experience-os-v1/README.md), [Tool Network Registry](../docs/TOOL_NETWORK_REGISTRY.md), and applicable Python Intelligence OS.
+**Standards:** The canonical [Experience OS 2.0](../design-systems/experience-os-v1/README.md), [Tool Network Registry](../docs/TOOL_NETWORK_REGISTRY.md), and applicable Python Intelligence OS.
 
-## Experience OS 2.0 pilot
-[Creative authority and work order](../design-systems/experience-os-v1/docs/EXPERIENCE_OS_2.md) introduces three competing compositions, tangible prototype artifacts, blind first-screen review and separate creative/engineering evidence. [Rogers City concepts](pilots/rogers-city-experience-os-2-concepts.svg) and [pilot work record](pilots/rogers-city-experience-os-2.md) are initial candidate artifacts, not acceptance evidence. Existing improve/assess/prove and owner safeguards remain mandatory until the new governing standard is released.
+## Experience OS 2.0 creative authority
+[Creative authority and work order](../design-systems/experience-os-v1/docs/EXPERIENCE_OS_2.md) introduces three competing compositions, tangible prototype artifacts, blind first-screen review and separate creative/engineering evidence. [Rogers City concepts](pilots/rogers-city-experience-os-2-concepts.svg) and [pilot work record](pilots/rogers-city-experience-os-2.md) are initial candidate artifacts, not acceptance evidence. Existing improve/assess/prove and owner safeguards remain mandatory alongside the independent 2.0 creative acceptance.
 
 ## Purpose
 
@@ -81,7 +81,7 @@ node scripts/experience-foundry.mjs plan --slug seaway-next-passage \
   --owner st-lawrence-seaway
 ```
 
-This produces `plan.json`, `discovery.json`, `brief.md`, `state-matrix.md` and `IMPLEMENT.md` in an isolated draft folder. The packet includes the selected canonical owner and its existing network relationships, but leaves the implementation repository unverified until inspected. Omit `--owner` if ownership is unresolved. Omit `--recipe` for a custom experience: the two renderers are demonstrations, not the boundaries of what agents can build. The agent reads `IMPLEMENT.md`, completes research and compares two concepts, then implements in the authoritative repo under its release rules. This CLI does not run an AI agent itself.
+This produces `plan.json`, `discovery.json`, `brief.md`, `state-matrix.md` and `IMPLEMENT.md` in an isolated draft folder. The packet includes the selected canonical owner and its existing network relationships, but leaves the implementation repository unverified until inspected. Omit `--owner` if ownership is unresolved. Omit `--recipe` for a custom experience: the two renderers are demonstrations, not the boundaries of what agents can build. The agent reads `IMPLEMENT.md`, completes research and compares three credible concepts for substantial work, then implements in the authoritative repo under its release rules. This CLI does not run an AI agent itself.
 
 ## Run (Node 22; core CLI needs no install or infrastructure)
 
@@ -144,7 +144,7 @@ Every preview records its two closest comparators and at least two visitor-servi
 ## Extending the Foundry
 
 1. Research a new decision and identify its owning tool repository and original data contracts. Check the central registry and active experiments. Use two relevant external experiences as design research.
-2. Compare two genuinely different interaction concepts and build one **new purpose-specific renderer** in `experience-foundry/recipes/`. Register it in `lib/foundry.mjs` only after user-decision and originality review.
+2. Compare three genuinely different interaction concepts and build one **new purpose-specific renderer** in `experience-foundry/recipes/`. Register it in `lib/foundry.mjs` only after user-decision and originality review.
 3. Add a source adapter in the **authoritative owning repository**, only with compatible rights and timestamps. Prefer its existing Python/Node engine and output artifacts. Do not duplicate modeling logic, add Redis/Supabase, or scrape restricted feeds.
 4. Add tests for missing/stale/conflicting records, injection, reversibility, and screen-reader/keyboard/no-JS use. Do a visual Playwright review at 360, 390, 768 and 1440px, and log failures. Do not describe structural tests as browser QA.
 5. Where a real release is requested, implement in the owning repo under Experience OS, register discovery/SEO exactly once, pass full CI, inspect production, and measure comparable search/visitor outcomes. **Generated `index.html` is never automatically promoted.**

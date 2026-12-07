@@ -82,11 +82,11 @@
       "id": "experience-investment",
       "family": "Experience and research",
       "scope": "Substantial visitor tool, UX review or redesign",
-      "expectedOutput": "Visitor job, two real concepts, design/technology choice, evidence",
+      "expectedOutput": "Visitor job, three real concepts, design/technology choice, independent creative and separate engineering evidence",
       "routing": "Automatic for major visitor work",
       "authorization": "relevant-authorized-task",
       "documentedState": "documented",
-      "auditedSkillBlob": "e5e60a3925cf2f62a4e3bb1e3cd4344fa39a26a4",
+      "auditedSkillBlob": "a38add1693acf34f450a948af2be6c3ead31f70f",
       "mirrors": [
         ".agents/skills/experience-investment/SKILL.md",
         ".claude/skills/experience-investment/SKILL.md"
@@ -104,7 +104,9 @@
           "ref": "https://github.com/izworskic/chrisizworski-com/pull/1918",
           "note": "Duluth scoped pilot; no causal skill comparison."
         }
-      ]
+      ],
+      "previousAuditedSkillBlob": "e5e60a3925cf2f62a4e3bb1e3cd4344fa39a26a4",
+      "auditNote": "2026-12-06 structural reconciliation of owner-authorized 2.0 routing; previous blob retained; no fresh-context skill behavioral evidence or maturity promotion."
     },
     {
       "id": "design-reconnaissance",

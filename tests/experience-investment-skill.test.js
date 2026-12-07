@@ -13,10 +13,12 @@ test('experience-investment skill is discoverable by Codex and Claude Code with 
   const claude = read('.claude/skills/experience-investment/SKILL.md');
   assert.equal(codex, claude);
   assert.match(codex, /^---\nname: experience-investment\ndescription: "[^\n]+"\n---/);
-  for (const marker of ['PROPOSE', 'REVIEW', 'IMPLEMENT', 'visitor', 'two materially different concepts', 'two closest existing tools', 'first', 'no-JS', 'Penpot', 'NOT VERIFIED']) {
+  for (const marker of ['PROPOSE', 'REVIEW', 'IMPLEMENT', 'visitor', 'three materially different concepts', 'two closest existing tools', 'first', 'no-JS', 'Penpot', 'NOT VERIFIED']) {
     assert.ok(codex.includes(marker), marker);
   }
   assert.match(codex, /do not stop at a generic plan/);
+  assert.match(codex, /independent 2\.0 EVS >=90 and every dimension >=85/);
+  assert.match(codex, /No self approval/);
   assert.match(codex, /do not edit production/i);
   assert.match(codex, /Preserve.*canonical.*Person.*ads/i);
 });

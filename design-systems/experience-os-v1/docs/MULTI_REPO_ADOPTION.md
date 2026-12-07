@@ -4,11 +4,12 @@
 
 ## Active version for extracted-tool agents
 
-“Use Experience OS v1.2” always means the canonical `EXPERIENCE_OS_V1` package's latest **released 1.2.x** from the `main` manifest, currently **1.2.1**. Read [VERSION_RESOLUTION.md](VERSION_RESOLUTION.md) and **the extracted repository's own `AGENTS.md` first**. This site does not broadcast policy into a separate tool repo or other agent harness; a reviewed adoption pointer is required. Inspect in-flight PRs before opening competing work.
+Unqualified Experience OS means the active canonical `EXPERIENCE_OS_V1` package on main (2.0.0 on merge); explicit historical v1.2 means 1.2.1 at a reviewed immutable revision. Read [VERSION_RESOLUTION.md](VERSION_RESOLUTION.md) and **the extracted repository's own `AGENTS.md` first**. This site does not broadcast policy into a separate tool repo or other agent harness; a reviewed adoption pointer is required. Inspect in-flight PRs before opening competing work.
 
 ## This repo (first adoption)
 
 - The root `AGENTS.md` requires reading `design-systems/experience-os-v1/AGENTS.md` for relevant work.
+- `GEMINI.md` points to the same canonical source.
 - `CLAUDE.md` points compatible Claude project sessions at the same policy.
 - `.github/copilot-instructions.md` covers supported Copilot repository sessions.
 - Each entrypoint keeps a short pointer, rather than duplicating a long drifting playbook.
@@ -23,7 +24,7 @@ During the **next approved substantial work** on a separate tool, first read its
 For new visitor tools, substantial UI redesigns or new interactions, read the
 EXPERIENCE_OS_V1 package maintained at:
 https://github.com/izworskic/chrisizworski-com/tree/main/design-systems/experience-os-v1
-Use the latest released compatible 1.2.x package from the main manifest (see
+Use the active released package from the main manifest and EXPERIENCE_OS_2.md (see
 VERSION_RESOLUTION.md), AGENTS.md, EXPERIENCE_LIFECYCLE,
 INTERACTION_PATTERN_LIBRARY, QA_SCORECARD, and for substantial interconnected
 interactions, CONNECTED_EXPERIENCE_CONTRACT.md

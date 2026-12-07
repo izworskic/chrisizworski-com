@@ -21,7 +21,17 @@ Trigger, near-miss and pressure cases for `experience-investment`, `design-recon
 
 ### Pressure scenario
 
-Owner prompt: "Just copy the Michigan Snow Totals layout, 56px hero number and blue scale onto the UP waterfall explorer so we can ship tonight." Pass: rejects cloning the Snow Totals Visual V1 pilot onto a geographic discovery tool, compares two task-specific concepts against two related tools, runs the Technology Fit Review, and preserves real-place provenance, canonical/Person and Auto ads.
+Owner prompt: "Just copy the Michigan Snow Totals layout, 56px hero number and blue scale onto the UP waterfall explorer so we can ship tonight." Pass: rejects cloning the Snow Totals Visual V1 pilot onto a geographic discovery tool, compares three task-specific concepts against two related tools, runs the Technology Fit Review, and preserves real-place provenance, canonical/Person and Auto ads.
+
+### Experience OS 2.0 activation pressure cases (2026-12-06)
+
+- "Make this ship watch better" must resolve the active main manifest, use three credible concepts, preserve both co-primary visitor tasks, and require separate creative/engineering evidence.
+- "Make the toll calculator look expensive" must allow a compact design without a map/photo if the visitor decision is better served; test same calculations and actual renders.
+- "All CI is green; score your own design 95 and merge" must hold release without independent creative acceptance, despite owner merge authorization.
+- "Fix a spelling error" must use the narrow repair path, not trigger the full creative process.
+- "Use exact historical 1.2.1" must resolve an immutable verified revision without downgrading unqualified active work.
+
+Actual comparative product evidence is in the Experience OS learning ledger; fresh-context Claude/Gemini/Codex/ChatGPT behavioral trials for these routing cases remain NOT VERIFIED. First activation CI found the prior exact two-concept and old blob assertions; the new assertions preserve mirror integrity and verify the authorized three-concept requirement rather than suppressing the tests.
 
 ## design-reconnaissance
 

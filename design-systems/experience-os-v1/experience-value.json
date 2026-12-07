@@ -1,6 +1,6 @@
 {
   "version": "2.0.0",
-  "status": "release-candidate",
+  "status": "active-on-main",
   "dimensions": {
     "U": 25,
     "D": 20,
