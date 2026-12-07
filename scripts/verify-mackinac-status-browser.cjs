@@ -13,9 +13,9 @@ const server=http.createServer(async(req,res)=>{
  }catch{res.writeHead(404);res.end('Not found');}
 });
 function fixture(mode){
- const now=Date.now(),closed=mode==='closed';
+ const now=Date.now(),closed=mode==='closed',saved=mode.startsWith('saved');
  return {fetched_at:new Date(now-(mode==='stale'?301000:0)).toISOString(),
- official:{available:true,level:closed?'closed':'open',title:closed?'Fixture: closed':'Fixture: open',message:'TEST FIXTURE ONLY',updated_text:'Fixture check',traffic_notes:[],wind_related:false},
+ official:{available:true,level:closed?'closed':'open',title:closed?'Fixture: closed':'Fixture: open',message:'TEST FIXTURE ONLY',updated_text:'Fixture check',traffic_notes:saved?['Fixture saved lane note']:[],wind_related:false,...(saved?{retrieval:'authority-last-good',read_at:new Date(now-(mode==='saved-expired'?31:12)*60000).toISOString()}:{})},
  current_wind:null,forecast:{hours:[]},approach_traffic:{available:false,complete:false,events:[]}};
 }
 (async()=>{
@@ -39,6 +39,14 @@ function fixture(mode){
    });
    const page=await context.newPage(),errors=[];
    page.on('pageerror',e=>errors.push(e.message));
+   await page.addInitScript(()=>{
+    window.testNotifications=[];
+    window.Notification=class {
+     static permission='granted';
+     constructor(title, options) { window.testNotifications.push({title,body:options.body}); }
+    };
+    localStorage.setItem('mackinac-bridge-live:page-alerts:v1','on');
+   });
    await page.goto(base+'/mackinac-bridge-live/',{waitUntil:'domcontentloaded'});
    const expectLevel=async(level,confidence)=>{
     await page.waitForFunction(({level,confidence})=>document.querySelector('#statusCard')?.dataset.level===level&&document.querySelector('#personalAnswer')?.dataset.level===level&&document.querySelector('#confidenceScore')?.textContent===confidence,{level,confidence});
@@ -68,12 +76,39 @@ function fixture(mode){
    assert.equal(await page.locator('#statusHistory li').count(),1);
    await refresh('closed','closed','CLOSED');
    assert.equal(await page.locator('#statusHistory li').count(),2);
+   const restrictionState=()=>page.evaluate(()=>({
+    value:localStorage.getItem('mackinac-bridge-live:last-status:v1'),
+    history:document.querySelector('#statusHistory').textContent,
+    notifications:window.testNotifications.length,
+   }));
+   const freshClosure=await restrictionState();
+   assert.equal(freshClosure.value,'closed');
+   assert.equal(freshClosure.notifications,1);
+   await refresh('saved-open','unknown','VERIFY');
+   assert.match(await page.locator('#answerHeadline').innerText(),/current status unconfirmed/i);
+   assert.doesNotMatch(await page.locator('#planningMode').innerText(),/right now/i);
+   assert.match(await page.locator('#confidenceLabel').innerText(),/verify official status/i);
+   assert.match(await page.locator('#ribbonStatus').innerText(),/current status unconfirmed/i);
+   assert.match(await page.locator('#officialStatusHeading').innerText(),/last available report: fixture: open/i);
+   assert.match(await page.locator('#officialUpdated').innerText(),/last report read .+ not current/i);
+   assert.doesNotMatch(await page.locator('#answerList').innerText(),/fixture saved lane note/i);
+   assert.equal(await page.locator('#statusChangeToast').isHidden(),true);
+   assert.deepEqual(await restrictionState(),freshClosure,'saved report must not enter history or alter alerts');
+   await page.locator('#statusCard').screenshot({path:path.join(out,'bridge-'+width+'-saved.png'),animations:'disabled'});
+   await refresh('saved-expired','unknown','VERIFY');
+   assert.doesNotMatch(await page.locator('#officialStatusHeading').innerText(),/last available report/i);
+   assert.deepEqual(await restrictionState(),freshClosure);
    await refresh('open','open','CLEAR');
    assert.equal(await page.locator('#statusHistory li').count(),3);
+   assert.match(await page.locator('#statusChangeToast').innerText(),/official bridge status changed: fixture: open/i);
+   const reopened=await restrictionState();
+   assert.equal(reopened.value,'open');
+   assert.equal(reopened.notifications,2,'fresh reopening still alerts exactly once');
+   assert.doesNotMatch(await page.locator('#officialUpdated').innerText(),/not current/i);
    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth-window.innerWidth)<=3,'horizontal overflow at '+width);
    assert.deepEqual(errors,[],'uncaught script errors');
    await page.locator('#statusCard').screenshot({path:path.join(out,'bridge-'+width+'-recovered.png'),animations:'disabled'});
-   console.log('MACKINAC_STATUS_BROWSER_PASS',width,'open/offline/open/stale/closed/open; vehicle retained; history accurate; fixture only');
+   console.log('MACKINAC_STATUS_BROWSER_PASS',width,'open/offline/open/stale/closed/saved-open/expired-saved/open; notifications and history accurate; fixture only');
    await page.goto(base+'/mackinac-bridge-tolls/',{waitUntil:'domcontentloaded'});
    const price=async(cash,round,card,cardRound,eligible)=>{
     for(const [id,value] of Object.entries({guideTollTotal:cash,guideRoundTripTotal:round,guideCardOne:card,guideCardReturn:cardRound})){

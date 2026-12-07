@@ -131,3 +131,31 @@ test('additive page retains live features and labels planning risk', () => {
   assert.ok(config.crons.some(x => x.path === '/api/mackinac-watch?action=cron' && x.schedule === '*/5 * * * *'));
   assert.equal(config.functions['api/mackinac-watch.js'].maxDuration, 60);
 });
+
+test('cron keeps the last usable Authority report for the visitor endpoint, 30 minutes, and never an unusable one', async () => {
+  const db = fakeRedis();
+  const sets = [];
+  const command = async cmd => { if (cmd[0] === 'SET') sets.push(cmd); return db.command(cmd); };
+  const good = { level: 'escort', available: true, title: 'Wind Escort', updated_text: 'Monday, Dec 07 - 7:20 AM', message: 'm' };
+  await watch.runCron(NOW, { env, command, getOfficial: async () => good, send: async () => ({ ok: true }) });
+  const saved = JSON.parse(db.values.get(watch.KEY_LAST_GOOD));
+  assert.equal(saved.status.title, 'Wind Escort');
+  assert.equal(saved.readAt, new Date(NOW).toISOString());
+  const set = sets.find(c => c[1] === watch.KEY_LAST_GOOD);
+  assert.deepEqual(set.slice(3), ['EX', 1800]);
+  // Unchanged level still refreshes the stored report time.
+  db.values.delete('mackinac:watch:v2:cron-lock');
+  await watch.runCron(NOW + 300000, { env, command, getOfficial: async () => good, send: async () => ({ ok: true }) });
+  assert.equal(JSON.parse(db.values.get(watch.KEY_LAST_GOOD)).readAt, new Date(NOW + 300000).toISOString());
+  // A failed or undated read never overwrites it.
+  db.values.delete('mackinac:watch:v2:cron-lock');
+  await watch.runCron(NOW + 600000, { env, command, getOfficial: async () => { throw new Error('timeout'); }, send: async () => ({ ok: true }) });
+  db.values.delete('mackinac:watch:v2:cron-lock');
+  await watch.runCron(NOW + 900000, { env, command, getOfficial: async () => ({ ...good, updated_text: '' }), send: async () => ({ ok: true }) });
+  assert.equal(JSON.parse(db.values.get(watch.KEY_LAST_GOOD)).readAt, new Date(NOW + 300000).toISOString());
+});
+
+test('cron reads the Authority with a 25 second budget (it has 60 s; visitors have 10 s)', () => {
+  const src = fs.readFileSync(path.join(__dirname, '../lib/mackinac-watch.js'), 'utf8');
+  assert.match(src, /signal: AbortSignal\.timeout\(25000\)/);
+});

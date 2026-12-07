@@ -44,8 +44,9 @@ async function fetchSource(url, type, timeoutMs = 8_000) {
 // LAST_GOOD_MS is returned, marked "authority-last-good" with the time it was read, so the page
 // can say so. Nothing is ever inferred from wind or another provider.
 const HEDGE_MS = 2_500;
-const READ_MS = 6_000;
+const READ_MS = 5_500; // hedge 2.5 s + 5.5 s = 8 s worst case, inside the 10 s function limit
 const LAST_GOOD_MS = 15 * 60_000;
+const SHARED_LAST_GOOD_MS = 30 * 60_000;
 let lastGood = null;
 
 const usableStatus = status => status.available && status.level !== "unknown" &&
@@ -67,20 +68,40 @@ async function readHtml() {
   return {...status, retrieval:"authority-html"};
 }
 
-async function fetchOfficialConditions({rest = readRest, html = readHtml, hedgeMs = HEDGE_MS, nowMs = Date.now} = {}) {
+// The 5-minute cron in lib/mackinac-watch.js reads the Authority with a 25 s budget and stores its last
+// usable report under this key for 30 minutes. Visitors fall back to it when their own read times out.
+const SHARED_LAST_GOOD_KEY = "mackinac:official:last-good";
+async function readSharedLastGood() {
+  const { stateReady, stateCommand } = require("../lib/tool-state");
+  if (!stateReady()) return null;
+  const raw = await stateCommand(["GET", SHARED_LAST_GOOD_KEY], { timeoutMs: 1500 });
+  if (!raw) return null;
+  const saved = JSON.parse(raw);
+  const readAt = Date.parse(saved?.readAt);
+  if (!saved?.status || !Number.isFinite(readAt) || !usableStatus(saved.status)) return null;
+  return { status: saved.status, readAt };
+}
+
+async function fetchOfficialConditions({rest = readRest, html = readHtml, shared = readSharedLastGood, hedgeMs = HEDGE_MS, nowMs = Date.now} = {}) {
   let startHtml;
   const htmlGate = new Promise(resolve => { startHtml = resolve; });
   const timer = setTimeout(startHtml, hedgeMs);
   const restRead = rest().catch(err => { startHtml(); throw err; });
   const htmlRead = htmlGate.then(() => html());
+  // The cron's stored report is fetched alongside the HTML read so a total failure costs no extra wait.
+  const sharedRead = htmlGate.then(() => shared()).catch(() => null);
   try {
     const status = await Promise.any([restRead, htmlRead]);
     lastGood = {status, readAt: nowMs()};
     return status;
   } catch {
     const now = nowMs();
-    if (lastGood && now - lastGood.readAt <= LAST_GOOD_MS) {
-      return {...lastGood.status, retrieval:"authority-last-good", read_at:new Date(lastGood.readAt).toISOString()};
+    let held = lastGood && now - lastGood.readAt <= LAST_GOOD_MS ? lastGood : null;
+    const fromCron = await sharedRead;
+    if (fromCron && now - fromCron.readAt <= SHARED_LAST_GOOD_MS && fromCron.readAt <= now + 60_000 &&
+        (!held || fromCron.readAt > held.readAt)) held = fromCron;
+    if (held) {
+      return {...held.status, retrieval:"authority-last-good", read_at:new Date(held.readAt).toISOString()};
     }
     return {...parseOfficialConditions(""),retrieval:"unavailable"};
   } finally {

@@ -38,6 +38,7 @@
 
   var state = {
     data: null,
+    savedOfficial: null,
     vehicle: "car",
     direction: "northbound",
     camera: "north",
@@ -270,21 +271,21 @@
     setText("ribbonTime", official?.updated_text ? "• " + official.updated_text : "");
     byId("liveDot").className = "live-dot " + level;
     setText("officialPill", "OFFICIAL " + meta.ribbon);
-    var lastGoodRead = official?.retrieval === "authority-last-good" && Date.parse(official.read_at || "");
+    var saved = state.savedOfficial;
+    var savedRead = Date.parse(saved?.read_at || "");
+    var savedTime = Number.isFinite(savedRead)
+      ? new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit", timeZone: "America/Detroit", timeZoneName: "short" }).format(savedRead)
+      : null;
     setText(
       "officialUpdated",
-      (official?.updated_text || "Current report time unavailable") +
-        (lastGoodRead
-          ? " · The Authority's site didn't answer this check; this is its report as read at " +
-            new Date(lastGoodRead).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", timeZone: "America/Detroit" }) +
-            ". Check again before you cross."
-          : ""),
+      savedTime ? "Last report read " + savedTime + " • Not current" : (official?.updated_text || "Current report time unavailable"),
     );
-    setText("officialStatusHeading", official?.title || "Verify the official bridge status");
+    setText("officialStatusHeading", saved ? "Last available report: " + saved.title : (official?.title || "Verify the official bridge status"));
     setText(
       "officialMessage",
-      official?.message ||
-        "The live Bridge Authority report could not be read. Open the official source before traveling.",
+      saved
+        ? "The Bridge Authority did not return a current report. Check the official report before crossing." + (saved.message ? " Saved report: " + saved.message : "")
+        : official?.message || "The live Bridge Authority report could not be read. Open the official source before traveling.",
     );
 
     var wind = state.data?.current_wind;
@@ -450,7 +451,10 @@
 
   function renderCurrentAnswer() {
     var official = state.data?.official || { level: "unknown", title: "Status unavailable" };
-    var copy = currentAnswerCopy(official.level);
+    var copy = state.savedOfficial ? {
+      headline: "Current status unconfirmed",
+      detail: "The last available report is below. Check the Bridge Authority for current conditions before you cross.",
+    } : currentAnswerCopy(official.level);
     if (state.assistance) {
       if (official.level === "closed") {
         copy = {
@@ -471,9 +475,9 @@
     }
     var answer = byId("personalAnswer");
     answer.dataset.level = official.level || "unknown";
-    setText("planningMode", "RIGHT NOW");
+    setText("planningMode", state.savedOfficial ? "STATUS UNCONFIRMED" : "RIGHT NOW");
     setText("answerIcon", STATUS_META[official.level]?.icon || "?");
-    setText("answerOverline", (STATUS_META[official.level]?.ribbon || "VERIFY STATUS") + " • RIGHT NOW");
+    setText("answerOverline", state.savedOfficial ? "VERIFY CURRENT STATUS" : (STATUS_META[official.level]?.ribbon || "VERIFY STATUS") + " • RIGHT NOW");
     setText("answerHeadline", copy.headline);
     setText("answerDetail", copy.detail);
 
@@ -561,9 +565,9 @@
     setText("answerHeadline", headline);
     setText(
       "answerDetail",
-      "This is a weather estimate for the Mackinaw City approach. The current official status is " +
-        (state.data?.official?.title || "unavailable") +
-        ", and it cannot predict the Bridge Authority's future decision.",
+      "This is a weather estimate for the Mackinaw City approach. " +
+        (state.savedOfficial ? "Current bridge status is unconfirmed. " : "Current official status: " + (state.data?.official?.title || "unavailable") + ". ") +
+        "This forecast cannot predict the Bridge Authority's future decision.",
     );
 
     var list = byId("answerList");
@@ -1057,6 +1061,7 @@
   }
 
   function renderUnavailable(message) {
+    state.savedOfficial = null;
     var official = {
       available: false,
       level: "unknown",
@@ -1123,6 +1128,25 @@
         data.forecast.hours=(data.forecast.hours||[]).filter(h=>Number.isFinite(Date.parse(h.start_time))&&Date.parse(h.end_time)>Date.now()&&Date.parse(h.end_time)>Date.parse(h.start_time));
         state.selectedHour=selectedStart?data.forecast.hours.findIndex(h=>h.start_time===selectedStart):null;
         if(state.selectedHour===-1)state.selectedHour=null;
+      }
+      state.savedOfficial = null;
+      if (data.official?.retrieval === "authority-last-good") {
+        // Keep the dated report for display only. History, alerts, forecasts and
+        // other listeners all receive an unconfirmed current status.
+        var heldRead = Date.parse(data.official.read_at || "");
+        var checked = Date.now();
+        if (data.official.available && Number.isFinite(heldRead) &&
+            heldRead <= checked + 60_000 && checked - heldRead <= 30 * 60_000) {
+          state.savedOfficial = data.official;
+        }
+        data.official = {
+          available: false,
+          level: "unknown",
+          title: "Current status unconfirmed",
+          message: "The Bridge Authority did not return a current report. Check the official report before crossing.",
+          traffic_notes: [],
+        };
+        byId("statusChangeToast").hidden = true;
       }
       state.data = data;
       window.dispatchEvent(new CustomEvent('mackinac:official-data', { detail: data }));
