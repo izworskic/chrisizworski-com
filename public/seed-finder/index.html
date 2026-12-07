@@ -126,7 +126,15 @@ details ul{margin:4px 0 0 16px;font-size:13.5px}
   .search button{width:100%}
 }
 </style>
-</head>
+<style>
+.wrap{padding-top:16px;max-width:1040px}.kicker{margin-bottom:4px}h1{font-size:clamp(24px,4vw,34px);line-height:1.15}
+.answer{font-size:15px;line-height:1.4}.search{margin:10px 0 6px}.search input{min-width:0}.search button{padding-inline:16px}
+.crops{margin:4px 0 5px;gap:5px}.crops button{font-size:14px;padding-inline:11px}
+.filters{gap:0 12px;margin:0}.filters label{font-size:13px}
+.shopping{padding:6px 12px;margin:8px 0}.shopping>summary{padding:8px 0}.status{margin-top:5px}
+.variety{margin-top:12px;padding-top:12px}.vsum{line-height:1.4}
+@media(max-width:640px){.wrap{padding:12px 14px 40px}.search{flex-direction:row}.search button{width:auto}.search input{font-size:15px;padding-inline:8px}.search button{font-size:14px;padding-inline:11px}.answer{font-size:14px}.pop{grid-template-columns:1fr}.filters label{min-height:44px}.filters legend{float:none}}
+</style></head>
 <body class="fvfu">
 <p class="fvfu-place">Bay City &middot; Zone 6a &middot; Saginaw Bay</p>
 <header class="site-header">
@@ -146,7 +154,7 @@ details ul{margin:4px 0 0 16px;font-size:13.5px}
 <main class="wrap">
   <p class="kicker">Seed Finder</p>
   <h1>Compare one seed variety across every seed store</h1>
-  <p class="answer">Search a variety like <strong>Cherokee Purple</strong> or a crop like <strong>pepper</strong>. Every online seed store that sells it shows up in one table: packet price, seeds in the packet, price per seed, organic, heirloom or hybrid, and days to maturity.</p>
+  <p class="answer">Search a variety like <strong>Cherokee Purple</strong> or a crop like <strong>pepper</strong>. Compare listings from the stores in the dated feed, including packet price, seed count and price per seed.</p>
 
   <div id="finder" hidden>
     <form class="search" id="finder-form" role="search">
