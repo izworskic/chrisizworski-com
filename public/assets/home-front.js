@@ -33,6 +33,16 @@
   // isFinite(null) is true in JavaScript, so a missing reading would read as zero. Require a real number.
   function num(x) { return typeof x === 'number' && isFinite(x); }
 
+  // /api/mackinac verification contract: verified, checked no more than 60 s in the future, and still
+  // inside both its stated fresh_until and 6 minutes from the check. Returns the check time or null.
+  function bridgeVerifiedAt(o, now) {
+    var v = o && o.verification;
+    if (!o || o.available !== true || !v || v.state !== 'verified') return null;
+    var checked = Date.parse(v.checked_at), until = Date.parse(v.fresh_until);
+    if (!isFinite(checked) || !isFinite(until) || checked > now + 60000) return null;
+    return now <= Math.min(until, checked + 6 * 60000) ? checked : null;
+  }
+
   // ---------- Live card rules. Each returns null (hide) or a card description. ----------
 
   var RULES = {
@@ -62,33 +72,22 @@
         at: d.checkedAt
       };
     },
+    // Only a verified Bridge Authority check inside its 6-minute window is shown (the same rule as
+    // /mackinac-bridge-live/). An unconfirmed or reference-only report, and nearby wind, never stand in
+    // for the bridge status: the card is left out instead.
     mackinac: function (d, now) {
       if (!d) return null;
       var o = d.official || {};
-      if (o.available && o.title) {
-        var calm = o.level === 'normal' && !o.wind_related;
-        return {
-          score: calm ? 10 : 90,
-          title: 'Mackinac Bridge',
-          value: o.title,
-          detail: 'Official Mackinac Bridge Authority report',
-          tone: calm ? 'good' : 'alert',
-          at: d.fetched_at
-        };
-      }
-      var w = d.current_wind;
-      if (!w || w.stale || !num(w.wind_mph)) return null;
-      var band = (d.thresholds || []).filter(function (t) {
-        return w.wind_mph >= t.min_mph && (t.max_mph == null || w.wind_mph < t.max_mph);
-      })[0];
-      var calmWind = !band || band.level === 'normal';
+      var checked = bridgeVerifiedAt(o, now);
+      if (checked == null || !o.title) return null;
+      var calm = o.level === 'open';
       return {
-        score: calmWind ? 10 : 90,
-        title: 'Mackinac Bridge wind',
-        value: Math.round(w.wind_mph) + ' mph' + (num(w.gust_mph) ? ', gusts ' + Math.round(w.gust_mph) : ''),
-        detail: (band ? band.label : 'Wind reading') + ' at ' + w.station_name,
-        tone: calmWind ? 'good' : 'caution',
-        at: w.observed_at
+        score: calm ? 10 : 90,
+        title: 'Mackinac Bridge',
+        value: o.title,
+        detail: 'Verified with the Mackinac Bridge Authority',
+        tone: calm ? 'good' : 'alert',
+        at: new Date(checked).toISOString()
       };
     },
     snow: function (d, now) {

@@ -28,7 +28,16 @@
       endpoint: ORIGIN + "/api/mackinac",
       liveLabel: function (data) {
         var parts = [];
-        if (data && data.official && data.official.title) parts.push(String(data.official.title));
+        // Only a verified Bridge Authority check inside its window is shown as the status (the
+        // /mackinac-bridge-live/ rule); anything else says unconfirmed rather than show an older report.
+        var o = data && data.official;
+        var v = o && o.verification;
+        var checked = v ? Date.parse(v.checked_at) : NaN;
+        var until = v ? Math.min(Date.parse(v.fresh_until), checked + 6 * 60000) : NaN;
+        var now = Date.now();
+        var verified = o && o.available === true && v && v.state === "verified" && isFinite(checked) &&
+          checked <= now + 60000 && now <= until;
+        parts.push(verified && o.title ? String(o.title) : "Bridge status unconfirmed");
         var wind = Number(data && data.current_wind && data.current_wind.wind_mph);
         var gust = Number(data && data.current_wind && data.current_wind.gust_mph);
         if (Number.isFinite(wind)) {

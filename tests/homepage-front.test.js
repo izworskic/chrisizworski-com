@@ -134,7 +134,21 @@ test('live cards hide when their data shows nothing happening', () => {
   assert.equal(R.mackinac({ official: { available: false }, current_wind: { stale: false, wind_mph: null, observed_at: recent } }, now), null);
 
   assert.equal(R.mackinac({ official: { available: false }, current_wind: { stale: true, wind_mph: 10 } }, now), null);
-  assert.ok(R.mackinac({ official: { available: false }, current_wind: { stale: false, wind_mph: 12, gust_mph: 15, station_name: 'Mackinaw City', observed_at: recent }, thresholds: [{ min_mph: 0, max_mph: 20, level: 'normal', label: 'No wind restriction' }] }, now));
+  // Nearby wind is not the bridge status: with no verified Authority check the card is left out.
+  assert.equal(R.mackinac({ official: { available: false }, current_wind: { stale: false, wind_mph: 12, gust_mph: 15, station_name: 'Mackinaw City', observed_at: recent }, thresholds: [{ min_mph: 0, max_mph: 20, level: 'normal', label: 'No wind restriction' }] }, now), null);
+  const nowMs = typeof now === 'number' ? now : Date.parse(now);
+  const verified = (level, title, checkedAgoMs, extra) => ({ official: { available: true, level, title, updated_text: 't',
+    verification: { state: 'verified', checked_at: new Date(nowMs - checkedAgoMs).toISOString(), fresh_until: new Date(nowMs - checkedAgoMs + 360000).toISOString() }, ...extra } });
+  const clear = R.mackinac(verified('open', 'All Clear', 60000), nowMs);
+  assert.equal(clear.value, 'All Clear');
+  assert.equal(clear.tone, 'good', 'an open bridge is calm (the old check looked for a level that never exists)');
+  assert.equal(clear.at, new Date(nowMs - 60000).toISOString(), 'the card is dated by the Authority check, not the response');
+  assert.equal(R.mackinac(verified('escort', 'Wind Escort', 60000), nowMs).tone, 'alert');
+  assert.equal(R.mackinac(verified('open', 'All Clear', 361000), nowMs), null, 'a check past its 6-minute window is not shown');
+  // A dated reference report from an unconfirmed answer is never shown as the current status.
+  assert.equal(R.mackinac({ official: { available: true, level: 'open', title: 'All Clear', updated_text: 't', retrieval: 'authority-last-good',
+    read_at: new Date(nowMs - 120000).toISOString(), verification: { state: 'unconfirmed', reason: 'latest-check-failed' } } }, nowMs), null);
+  assert.equal(R.mackinac({ official: { available: true, level: 'open', title: 'All Clear', updated_text: 't' } }, nowMs), null, 'no verification block, no card');
   assert.equal(R.snow(null, now), null);
 });
 

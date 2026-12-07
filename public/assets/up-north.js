@@ -63,20 +63,25 @@
 
   // Bridge. The advisory matters more than the wind speed, because the Authority's own restriction
   // is what actually stops a trailer crossing.
+  // Only a verified Authority check inside its 6-minute window counts (the /mackinac-bridge-live/ rule).
+  // Nearby wind is from Mackinaw City, not the bridge, and never stands in for the Authority's status.
   get("/api/mackinac").then(function (m) {
     var off = m && m.official;
     var wind = m && m.current_wind ? m.current_wind : null;
-    var mph = wind && wind.speed_mph != null ? Math.round(wind.speed_mph) : null;
-    if (off && off.available && off.title) {
-      var restrictive = /warning|restrict|closed|advisory/i.test(off.title);
+    var mph = wind && typeof wind.wind_mph === "number" && isFinite(wind.wind_mph) && !wind.stale ? Math.round(wind.wind_mph) : null;
+    var windNote = mph != null ? " Nearby wind at Mackinaw City, not on the bridge, is about " + mph + " mph." : "";
+    var v = off && off.verification;
+    var now = Date.now();
+    var checked = v && v.state === "verified" ? Date.parse(v.checked_at) : NaN;
+    var until = v ? Math.min(Date.parse(v.fresh_until), checked + 6 * 60000) : NaN;
+    if (off && off.available === true && off.title && isFinite(checked) && checked <= now + 60000 && now <= until) {
+      var restrictive = off.level !== "open";
       setState("bridge", restrictive ? "watch" : "go", restrictive ? off.title.toLowerCase() : "open",
-        (off.message ? String(off.message).slice(0, 190) : off.title) +
-        (mph != null ? " Wind at the bridge is about " + mph + " mph." : ""));
+        (off.message ? String(off.message).slice(0, 190) : off.title) + windNote);
       return;
     }
-    if (mph == null) return out("bridge", "Could not read bridge conditions just now.");
-    setState("bridge", mph >= 35 ? "watch" : "go", mph >= 35 ? "high wind" : "no advisory",
-      "No restriction posted. Wind at the bridge is about " + mph + " mph.");
+    setState("bridge", "watch", "unconfirmed",
+      "Current bridge status unconfirmed. Check the Bridge Authority before crossing." + windNote);
   }).catch(function () { out("bridge", "Could not reach the bridge feed just now."); });
 
   // Water. One number that answers "can I get a boat out", taken from the roughest reporting buoy,

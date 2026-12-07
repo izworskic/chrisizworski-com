@@ -367,7 +367,14 @@ async function hydrateGatewayPopup() {
     const data = await response.json();
     const official = data?.official;
     const wind = data?.current_wind;
-    const title = official?.available && official?.title ? String(official.title) : "Official status unavailable";
+    // Only a verified Bridge Authority check inside its window is shown (the /mackinac-bridge-live/ rule);
+    // a reference-only report from an unconfirmed answer is never presented as current.
+    const v = official?.verification;
+    const checked = Date.parse(v?.checked_at || "");
+    const until = Math.min(Date.parse(v?.fresh_until || ""), checked + 6 * 60000);
+    const verified = official?.available === true && v?.state === "verified" && Number.isFinite(checked) &&
+      checked <= Date.now() + 60000 && Date.now() <= until;
+    const title = verified && official?.title ? String(official.title) : "Current bridge status unconfirmed";
     const windValue = Number(wind?.speed_mph ?? wind?.wind_mph);
     const strong = document.createElement("strong");
     strong.textContent = title;
@@ -376,7 +383,7 @@ async function hydrateGatewayPopup() {
       ? `Nearby wind about ${Math.round(windValue)} mph · open full tool for vehicle-specific restrictions`
       : "Wind reading unavailable · open full tool for vehicle-specific restrictions";
     live.replaceChildren(strong, detail);
-    live.dataset.state = official?.available ? "live" : "degraded";
+    live.dataset.state = verified ? "live" : "degraded";
   } catch (_error) {
     const strong = document.createElement("strong");
     strong.textContent = "Live bridge read unavailable";
