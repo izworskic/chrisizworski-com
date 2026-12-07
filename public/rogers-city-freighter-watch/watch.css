@@ -72,15 +72,27 @@ h1{font-size:clamp(2.1rem,4.1vw,3.65rem);max-width:1000px;letter-spacing:-.045em
 .view-access{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:0 0 8px;padding:6px 9px;background:#e8ede8;border:1px solid #c0cdc3;border-radius:5px}
 .view-access p{margin:0;line-height:1.32;font-size:.84rem}
 .view-access p span{display:block;color:var(--muted);margin-top:2px}
-.view-access .action-link{flex:0 1 auto;font-size:.82rem;padding:6px 9px}
+.view-access-actions{display:flex;gap:6px}.view-access .action-link{flex:0 1 auto;font-size:.82rem;padding:6px 9px}
+.leaflet-tooltip.public-overlook-label{background:#fffdf5;color:#173d34;border-color:#6b887b;padding:3px 6px;font:750 .75rem/1.2 system-ui,sans-serif;box-shadow:0 1px 4px #193d3655}
+#harbor-map[data-map-scope=destinations] .public-overlook-label{display:none}
 #map-stage,#harbor-map{position:relative}
+#map-key{display:none;position:absolute;z-index:2;top:8px;right:8px;gap:2px;list-style:none;margin:0;padding:4px 7px;background:#fffdf5;border:1px solid #6b887b;border-radius:4px;color:#173d34;font:750 .68rem/1.35 system-ui,sans-serif;pointer-events:none}
+#map-stage[data-basemap=ready]:has(#harbor-map:not([data-map-scope=destinations])) #map-key{display:grid}
+#map-key li{white-space:nowrap}
+#map-key li::before{content:'';display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:5px;background:#14664e}
+#map-key .map-key-quarry::before{background:#94602e}
 #map-stage[data-basemap=fallback] #harbor-map{position:absolute;inset:0 0 auto;visibility:hidden;pointer-events:none}
 #map-fallback{padding:10px 12px;background:#edf1ed;border:1px solid var(--line);border-left:3px solid var(--green);border-radius:5px}
 #map-fallback strong{display:block;color:var(--ink);margin:0 0 4px}
 #map-fallback p{margin:0;font-size:.85rem;line-height:1.38}
 #map-fallback p+p{margin-top:5px}
 @media(max-width:740px){
- .view-access{padding:5px 7px;gap:6px}
+ .dual-watch[data-has-ships=true] .signal-actions{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .dual-watch[data-has-ships=true] .signal-actions #ais-passages,
+ .dual-watch[data-has-ships=true] .signal-actions #ais-vessel-details{grid-column:auto;grid-row:auto}
+ .view-access{display:block;padding:6px 7px}
  .view-access p,.view-access .action-link{font-size:.77rem}
- .view-access .action-link{width:min(48%,210px)}
+ .view-access-actions{display:grid;grid-template-columns:1fr 1fr;margin-top:4px}
+ .view-access .action-link{width:100%}
+ .leaflet-tooltip.public-overlook-label{font-size:.68rem}
 }
