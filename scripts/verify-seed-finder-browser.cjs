@@ -253,6 +253,38 @@ const index=(ageDays,now=Date.now())=>({schema:1,generatedAt:new Date(now-ageDay
    await ctx.close();
   }
 
+  // Hydrate the saved URL query once; background index recovery cannot overwrite a draft.
+  {
+   let attempts=0;
+   const {ctx,page}=await open(390,{query:'?q=Tomato',failIndex:()=>++attempts<3,delayIndex:550});
+   const input=page.locator('#finder-q');
+   const retry=page.getByRole('button',{name:'Retry prices'});
+   const status=page.locator('#finder-status');
+   await input.fill('Pepper');
+   await retry.waitFor();
+   assert.equal(await input.inputValue(),'Pepper','initial failed deep-link load must retain an edited draft');
+   await retry.click();
+   await status.filter({hasText:/Loading the latest price read/}).waitFor();
+   await input.fill('Pepper N');
+   await retry.waitFor();
+   assert.equal(await input.inputValue(),'Pepper N','a failed retry must retain edits typed during the request');
+   assert.equal(await input.evaluate(el=>document.activeElement===el),true,'failed background recovery preserves focus');
+   assert.equal(new URL(page.url()).searchParams.get('q'),'Tomato');
+   await retry.click();
+   await status.filter({hasText:/Loading the latest price read/}).waitFor();
+   await input.fill('Pepper Jimmy');
+   await input.press('Home');
+   await page.locator('#finder-results h2',{hasText:'Tomato'}).waitFor();
+   assert.equal(await input.inputValue(),'Pepper Jimmy','successful retry restores committed results without replacing the draft');
+   assert.deepEqual(await input.evaluate(el=>[document.activeElement===el,el.selectionStart]),[true,0],'recovery preserves native focus and caret');
+   assert.equal(new URL(page.url()).searchParams.get('q'),'Tomato');
+   assert.equal(attempts,3);
+   await input.press('Enter');
+   await page.locator('#finder-results h3',{hasText:'Jimmy Nardello'}).waitFor();
+   assert.equal(new URL(page.url()).searchParams.get('q'),'Pepper Jimmy','only explicit submission commits the draft');
+   await ctx.close();
+  }
+
   // Exercise the existing public guide handoff instead of pinning the q parser's syntax.
   {
    const {ctx,page}=await open(390);

@@ -20,6 +20,10 @@
   var index = null;
   var stores = {};
   var cropCache = {};
+  // Hydrate a shared query before exposing the input. Later background loads
+  // may restore committed results, but must not replace a visitor's draft.
+  var initialQuery = new URLSearchParams(location.search).get('q');
+  if (initialQuery !== null) input.value = initialQuery.trim();
   app.hidden = false;
   var noscript = document.getElementById('finder-fallback');
   if (noscript) noscript.hidden = true;
@@ -178,7 +182,7 @@
   // never replace the results of the search the visitor made last.
   var generation = 0;
   var retrySearch = null;
-  function run(q, push, trigger, exactCrop) {
+  function run(q, push, trigger, exactCrop, preserveDraft) {
     var mine = ++generation;
     retrySearch = null;
     function current() { return mine === generation; }
@@ -202,7 +206,7 @@
       if (exactCrop && location.search !== url) history.pushState(null, '', url);
       else history.replaceState(null, '', url);
     }
-    input.value = q;
+    if (!preserveDraft) input.value = q;
     if (!index) {
       if (exactCrop) show('<p class="none">Current listings are unavailable. Your saved selection has not changed.</p>');
       return;
@@ -288,11 +292,11 @@
   });
 
   form.addEventListener('submit', function (e) { e.preventDefault(); run(input.value, true, document.activeElement); });
-  function restoreQuery(initial) {
+  function restoreQuery(initial, preserveDraft) {
     var p = new URLSearchParams(location.search);
     if (initial && !p.has('q')) return;
     if (shopping && p.get('crop')) shoppingPanel.open = false;
-    run(p.get('q'), false, null, p.get('crop'));
+    run(p.get('q'), false, null, p.get('crop'), preserveDraft);
   }
   filterEls.forEach(function (el) {
     el.addEventListener('change', function () {
@@ -357,13 +361,13 @@
       return '<li><a href="' + esc(s.site) + '" rel="noopener" target="_blank">' + esc(s.name) + '</a>' + (s.state ? ' (' + esc(s.state) + ')' : '') + ': ' + (s.ok ? s.offers.toLocaleString('en-US') + ' seed listings' : 'not checked in this update') + '</li>';
     }).join('');
     if (shopping) shopping.refresh(d);
-    restoreQuery(true);
+    restoreQuery(true, true);
     }).catch(function () {
       status.textContent = 'The price data did not load. Check retailer websites for current prices.';
       status.classList.add('stale');
       if (indexRecovery) indexRecovery.hidden = false;
       if (shopping) shopping.refresh(null);
-      restoreQuery(true);
+      restoreQuery(true, true);
     }).finally(function () { loadingIndex = false; });
   }
   if (indexRetry) indexRetry.addEventListener('click', function () {
