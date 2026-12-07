@@ -8,8 +8,19 @@ const watch = require('../lib/mackinac-watch');
 const env = { TOOL_STATE_URL: 'https://fake-state.example', VERCEL_OIDC_TOKEN: 'unit-test', CRON_SECRET: 'unit-test-vapid-seed' };
 const NOW = Date.parse('2026-10-11T14:00:00Z');
 function fakeRedis() {
+  // Key-aware: the watch index and the official check record are separate sorted sets in production.
   const values = new Map();
-  const sorted = new Map();
+  const zsets = new Map();
+  const sorted = new Map(); // the watch index, exposed for the existing tests
+  zsets.set('mackinac:watch:v2:index', sorted);
+  const zset = key => { if (!zsets.has(key)) zsets.set(key, new Map()); return zsets.get(key); };
+  const bound = (raw, fallback) => {
+    const text = String(raw);
+    if (text === '+inf') return { v: Infinity, ex: false };
+    if (text === '-inf') return { v: -Infinity, ex: false };
+    return text.startsWith('(') ? { v: Number(text.slice(1)), ex: true } : { v: Number(text), ex: false };
+  };
+  const inRange = (score, lo, hi) => (lo.ex ? score > lo.v : score >= lo.v) && (hi.ex ? score < hi.v : score <= hi.v);
   const command = async ([op, key, ...args]) => {
     if (op === 'SET') {
       if (args.includes('NX') && values.has(key)) return null;
@@ -17,20 +28,23 @@ function fakeRedis() {
     }
     if (op === 'GET') return values.get(key) || null;
     if (op === 'DEL') { values.delete(key); return 1; }
-    if (op === 'ZADD') { sorted.set(args[1], Number(args[0])); return 1; }
-    if (op === 'ZREM') { sorted.delete(args[0]); return 1; }
+    if (op === 'ZADD') { zset(key).set(args[1], Number(args[0])); return 1; }
+    if (op === 'ZREM') { zset(key).delete(args[0]); return 1; }
     if (op === 'ZREMRANGEBYSCORE') {
-      const until = Number(args[1]); for (const [id, expiry] of sorted) if (expiry <= until) sorted.delete(id); return 1;
+      const lo = bound(args[0]), hi = bound(args[1]);
+      for (const [m, score] of zset(key)) if (inRange(score, lo, hi)) zset(key).delete(m); return 1;
     }
-    if (op === 'ZRANGEBYSCORE') return [...sorted]
-      .filter(([, score]) => score > Number(String(args[0]).replace('(', '')))
-      .map(([id]) => id);
+    if (op === 'ZRANGEBYSCORE') {
+      const lo = bound(args[0]), hi = bound(args[1]);
+      return [...zset(key)].filter(([, score]) => inRange(score, lo, hi)).sort((a, b) => a[1] - b[1]).map(([m]) => m);
+    }
     throw Error('Unknown Redis command: ' + op);
   };
-  return { values, sorted, command };
+  return { values, sorted, zsets, command };
 }
 function report(level, wind = false) {
-  return { level, wind_related: wind, available: level !== 'unknown' };
+  // A valid official report carries the Authority's heading and date line.
+  return { level, wind_related: wind, available: level !== 'unknown', title: 'Fixture ' + level, updated_text: 'Fixture time', message: 'fixture' };
 }
 test('watch requires durable storage and a signing secret', () => {
   assert.equal(watch.ready({}), false);
@@ -132,30 +146,47 @@ test('additive page retains live features and labels planning risk', () => {
   assert.equal(config.functions['api/mackinac-watch.js'].maxDuration, 60);
 });
 
-test('cron keeps the last usable Authority report for the visitor endpoint, 30 minutes, and never an unusable one', async () => {
+test('cron records every completed attempt, failures included, and never lets an unusable report count', async () => {
+  const checks = require('../lib/mackinac-official-checks');
   const db = fakeRedis();
-  const sets = [];
-  const command = async cmd => { if (cmd[0] === 'SET') sets.push(cmd); return db.command(cmd); };
   const good = { level: 'escort', available: true, title: 'Wind Escort', updated_text: 'Monday, Dec 07 - 7:20 AM', message: 'm' };
-  await watch.runCron(NOW, { env, command, getOfficial: async () => good, send: async () => ({ ok: true }) });
-  const saved = JSON.parse(db.values.get(watch.KEY_LAST_GOOD));
-  assert.equal(saved.status.title, 'Wind Escort');
-  assert.equal(saved.readAt, new Date(NOW).toISOString());
-  const set = sets.find(c => c[1] === watch.KEY_LAST_GOOD);
-  assert.deepEqual(set.slice(3), ['EX', 1800]);
-  // Unchanged level still refreshes the stored report time.
-  db.values.delete('mackinac:watch:v2:cron-lock');
-  await watch.runCron(NOW + 300000, { env, command, getOfficial: async () => good, send: async () => ({ ok: true }) });
-  assert.equal(JSON.parse(db.values.get(watch.KEY_LAST_GOOD)).readAt, new Date(NOW + 300000).toISOString());
-  // A failed or undated read never overwrites it.
-  db.values.delete('mackinac:watch:v2:cron-lock');
-  await watch.runCron(NOW + 600000, { env, command, getOfficial: async () => { throw new Error('timeout'); }, send: async () => ({ ok: true }) });
-  db.values.delete('mackinac:watch:v2:cron-lock');
-  await watch.runCron(NOW + 900000, { env, command, getOfficial: async () => ({ ...good, updated_text: '' }), send: async () => ({ ok: true }) });
-  assert.equal(JSON.parse(db.values.get(watch.KEY_LAST_GOOD)).readAt, new Date(NOW + 300000).toISOString());
+  const run = (at, getOfficial) => {
+    db.values.delete('mackinac:watch:v2:cron-lock');
+    return watch.runCron(at, { env, command: db.command, getOfficial, clock: () => at + 9000, send: async () => ({ ok: true }) });
+  };
+  await run(NOW, async () => good);
+  await run(NOW + 300000, async () => { const e = new Error('The operation was aborted due to timeout'); e.name = 'TimeoutError'; throw e; });
+  await run(NOW + 600000, async () => ({ ...good, updated_text: '' }));
+  const out = await run(NOW + 900000, async () => { throw new Error('ECONNRESET'); });
+  assert.equal(out.state, 'official-unavailable');
+  assert.equal(out.recorded, true);
+  const recorded = await checks.readChecks(db.command, NOW + 900000);
+  assert.deepEqual(recorded.map(r => [r.startedAt, r.ok, r.failure]), [
+    [new Date(NOW).toISOString(), true, null],
+    [new Date(NOW + 300000).toISOString(), false, 'timeout'],
+    [new Date(NOW + 600000).toISOString(), false, 'unrecognized-report'],
+    [new Date(NOW + 900000).toISOString(), false, 'read-failed'],
+  ]);
+  assert.equal(recorded[0].completedAt, new Date(NOW + 9000).toISOString());
+  assert.equal(recorded[0].report.title, 'Wind Escort');
+  // Records older than two hours are pruned on the next write.
+  await run(NOW + 3 * 3600000, async () => good);
+  assert.equal(db.zsets.get(checks.KEY_CHECKS).size, 1);
+  // Recording never touches the push index.
+  assert.equal(db.sorted.size, 0);
+});
+
+test('a store write failure never blocks the transition logic', async () => {
+  const db = fakeRedis();
+  db.values.set('mackinac:watch:v2:official', JSON.stringify({ level: 'escort' }));
+  const command = async cmd => { if (cmd[0] === 'ZADD') throw new Error('store down'); return db.command(cmd); };
+  const out = await watch.runCron(NOW, { env, command, getOfficial: async () => ({ ...report('open'), title: 'All Clear', updated_text: 't' }), send: async () => ({ ok: true }) });
+  assert.equal(out.state, 'transition');
+  assert.equal(out.recorded, false);
 });
 
 test('cron reads the Authority with a 25 second budget (it has 60 s; visitors have 10 s)', () => {
   const src = fs.readFileSync(path.join(__dirname, '../lib/mackinac-watch.js'), 'utf8');
-  assert.match(src, /signal: AbortSignal\.timeout\(25000\)/);
+  assert.match(src, /signal: AbortSignal\.timeout\(checks\.CRON_READ_MS\)/);
+  assert.equal(require('../lib/mackinac-official-checks').CRON_READ_MS, 25000);
 });

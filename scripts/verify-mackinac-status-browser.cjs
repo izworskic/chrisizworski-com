@@ -12,11 +12,33 @@ const server=http.createServer(async(req,res)=>{
   const bytes=await fs.promises.readFile(file);res.writeHead(200,{'Content-Type':mime[path.extname(file)]||'application/octet-stream'});res.end(bytes);
  }catch{res.writeHead(404);res.end('Not found');}
 });
+// Every response carries the endpoint's verification contract: a check time, and the Authority's own report
+// time as a separate value. Fixture modes describe what the endpoint said; none is a real condition.
+const MIN=60000;
+let clock={openCheck:null,failAt:null};
 function fixture(mode){
- const now=Date.now(),closed=mode==='closed',saved=mode.startsWith('saved');
- return {fetched_at:new Date(now-(mode==='stale'?301000:0)).toISOString(),
- official:{available:true,level:closed?'closed':'open',title:closed?'Fixture: closed':'Fixture: open',message:'TEST FIXTURE ONLY',updated_text:'Fixture check',traffic_notes:saved?['Fixture saved lane note']:[],wind_related:false,...(saved?{retrieval:'authority-last-good',read_at:new Date(now-(mode==='saved-expired'?31:12)*60000).toISOString()}:{})},
- current_wind:null,forecast:{hours:[]},approach_traffic:{available:false,complete:false,events:[]}};
+ const now=Date.now();
+ const report=(level,title,time)=>({available:true,level,title,message:'TEST FIXTURE ONLY',updated_text:'Fixture report '+time,traffic_notes:[],wind_related:false});
+ const verified=(rep,checkedAt,source)=>({...rep,retrieval:'authority-scheduled',verification:{state:'verified',source:source||'scheduled',checked_at:new Date(checkedAt).toISOString(),fresh_until:new Date(checkedAt+6*MIN).toISOString()}});
+ const unconfirmed=(rep,readAt,reason,lastAttempt)=>({...(rep||{available:false,level:'unknown',title:'Official bridge status unavailable',message:'x',updated_text:null,traffic_notes:[]}),
+  retrieval:rep?'authority-last-good':'unavailable',...(rep?{read_at:new Date(readAt).toISOString()}:{}),
+  verification:{state:'unconfirmed',reason,last_attempt_at:lastAttempt?new Date(lastAttempt).toISOString():null,last_attempt_ok:lastAttempt?false:null}});
+ const open=report('open','Fixture: open','3:05 PM'),closed=report('closed','Fixture: closed','3:00 PM');
+ let official,fetched=now;
+ if(mode==='open')official=verified(open,now-MIN);
+ else if(mode==='closed')official=verified(closed,now-30000);
+ else if(mode==='stale'){official=verified(open,now-6*MIN);fetched=now-301000;}
+ else if(mode==='saved-open'){clock.failAt=now-10000;official=unconfirmed({...open,traffic_notes:['Fixture saved lane note']},now-12*MIN,'latest-check-failed',clock.failAt);}
+ else if(mode==='older-verified')official=verified(open,clock.failAt-5000);
+ else if(mode==='saved-expired')official=unconfirmed(null,0,'latest-check-failed',now-10000);
+ else if(mode==='cdn-stale'){official=verified(closed,now-6.5*MIN);fetched=now-90000;}
+ else if(mode==='open-fresh'){clock.openCheck=now-2000;official=verified(open,clock.openCheck);}
+ else if(mode==='open-same')official=verified(open,clock.openCheck);
+ else if(mode==='replay-closed')official=verified(closed,clock.openCheck-3*MIN);
+ else if(mode==='expiring')official=verified(open,now-6*MIN+2500);
+ else if(mode==='store-down')official=unconfirmed(null,0,'store-unavailable',null);
+ const wind=mode==='older-verified'?{station_id:'MACM4',station_name:'Fixture station',observed_at:new Date(now-5*MIN).toISOString(),age_minutes:5,stale:false,wind_mph:12.3,gust_mph:17.4,wind_direction_degrees:270,is_bridge_gauge:false}:null;
+ return {fetched_at:new Date(fetched).toISOString(),official,current_wind:wind,forecast:{hours:[]},approach_traffic:{available:false,complete:false,events:[]}};
 }
 (async()=>{
  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
@@ -60,55 +82,112 @@ function fixture(mode){
     assert.ok(requests>before);
     await expectLevel(level,confidence);
    };
+   const text=id=>page.locator('#'+id).innerText();
+   const restrictionState=()=>page.evaluate(()=>({
+    value:(()=>{try{return JSON.parse(localStorage.getItem('mackinac-bridge-live:last-status:v1')).level;}catch(e){return localStorage.getItem('mackinac-bridge-live:last-status:v1');}})(),
+    history:document.querySelector('#statusHistory').textContent,
+    entries:document.querySelectorAll('#statusHistory li').length,
+    notifications:window.testNotifications.length,
+   }));
+   // The first answer, status card, ribbon and confidence label must all say the same thing.
+   const expectUnconfirmed=async reason=>{
+    await expectLevel('unknown','VERIFY');
+    for(const id of ['answerHeadline','ribbonStatus','confidenceLabel'])assert.match(await text(id),/current status unconfirmed/i,id+' at '+width);
+    assert.match(await text('planningMode'),/status unconfirmed/i);
+    assert.doesNotMatch(await text('officialUpdated'),/verified/i);
+    if(reason)assert.match(await text('officialMessage'),reason);
+    assert.match(await text('laneSummary'),/unconfirmed/i);
+    assert.equal(await page.locator('#statusChangeToast').isHidden(),true);
+   };
+   const expectVerified=async()=>{
+    assert.match(await text('officialUpdated'),/^Verified with the Authority at /);
+    assert.match(await text('officialReportTime'),/^Authority report time: Fixture report /);
+    assert.match(await text('ribbonTime'),/verified/i);
+   };
    await expectLevel('open','CLEAR');
+   await expectVerified();
    await page.locator('[data-vehicle="rv"]').click();
    assert.equal(await page.locator('[data-vehicle="rv"]').getAttribute('aria-pressed'),'true');
    await refresh('offline','unknown','VERIFY');
-   assert.match(await page.locator('#officialMessage').innerText(),/previous crossing verdict is no longer current/i);
-   assert.match(await page.locator('#answerHeadline').innerText(),/check the official report/i);
-   assert.match(await page.locator('#ribbonStatus').innerText(),/unavailable/i);
+   assert.match(await text('officialMessage'),/previous crossing verdict is no longer current/i);
+   assert.match(await text('answerHeadline'),/check the official report/i);
+   assert.match(await text('ribbonStatus'),/unavailable/i);
    assert.equal(await page.locator('#statusHistory li').count(),1);
    await page.locator('#statusCard').screenshot({path:path.join(out,'bridge-'+width+'-offline.png'),animations:'disabled'});
    await refresh('open','open','CLEAR');
    assert.equal(await page.locator('[data-vehicle="rv"]').getAttribute('aria-pressed'),'true');
    await refresh('stale','unknown','VERIFY');
-   assert.match(await page.locator('#officialMessage').innerText(),/too old/i);
+   assert.match(await text('officialMessage'),/too old/i);
    assert.equal(await page.locator('#statusHistory li').count(),1);
+   // 1. Verified restriction.
    await refresh('closed','closed','CLOSED');
-   assert.equal(await page.locator('#statusHistory li').count(),2);
-   const restrictionState=()=>page.evaluate(()=>({
-    value:localStorage.getItem('mackinac-bridge-live:last-status:v1'),
-    history:document.querySelector('#statusHistory').textContent,
-    notifications:window.testNotifications.length,
-   }));
+   await expectVerified();
    const freshClosure=await restrictionState();
    assert.equal(freshClosure.value,'closed');
+   assert.equal(freshClosure.entries,2);
    assert.equal(freshClosure.notifications,1);
+   await page.locator('#statusCard').screenshot({path:path.join(out,'bridge-'+width+'-verified.png'),animations:'disabled'});
+   // 2. Latest check failed; an earlier "open" report is held for reference only.
    await refresh('saved-open','unknown','VERIFY');
-   assert.match(await page.locator('#answerHeadline').innerText(),/current status unconfirmed/i);
-   assert.doesNotMatch(await page.locator('#planningMode').innerText(),/right now/i);
-   assert.match(await page.locator('#confidenceLabel').innerText(),/verify official status/i);
-   assert.match(await page.locator('#ribbonStatus').innerText(),/current status unconfirmed/i);
-   assert.match(await page.locator('#officialStatusHeading').innerText(),/last available report: fixture: open/i);
-   assert.match(await page.locator('#officialUpdated').innerText(),/last report read .+ not current/i);
-   assert.doesNotMatch(await page.locator('#answerList').innerText(),/fixture saved lane note/i);
-   assert.equal(await page.locator('#statusChangeToast').isHidden(),true);
+   await expectUnconfirmed(/latest check with the Bridge Authority did not get a report/i);
+   assert.match(await text('officialStatusHeading'),/last available report: fixture: open/i);
+   assert.match(await text('officialUpdated'),/last report read .+ not current/i);
+   assert.match(await text('officialReportTime'),/reference only/i);
+   assert.doesNotMatch(await text('answerList'),/fixture saved lane note/i);
    assert.deepEqual(await restrictionState(),freshClosure,'saved report must not enter history or alter alerts');
    await page.locator('#statusCard').screenshot({path:path.join(out,'bridge-'+width+'-saved.png'),animations:'disabled'});
+   // Out of order: a verified copy whose check is older than the failure just shown cannot restore
+   // "verified", write history or alert. Its other panels (here, nearby wind) are still applied.
+   await refresh('older-verified','unknown','VERIFY');
+   await expectUnconfirmed(/latest check with the Bridge Authority did not get a report/i);
+   assert.match(await text('officialStatusHeading'),/last available report: fixture: open/i);
+   assert.match(await text('nearbyWind'),/12\.3 mph/);
+   assert.deepEqual(await restrictionState(),freshClosure,'an older verified copy must not renew history or alert');
+   // 3. The reference report has expired.
    await refresh('saved-expired','unknown','VERIFY');
-   assert.doesNotMatch(await page.locator('#officialStatusHeading').innerText(),/last available report/i);
+   await expectUnconfirmed(/latest check/i);
+   assert.doesNotMatch(await text('officialStatusHeading'),/last available report/i);
+   assert.equal(await text('officialReportTime'),'');
    assert.deepEqual(await restrictionState(),freshClosure);
-   await refresh('open','open','CLEAR');
-   assert.equal(await page.locator('#statusHistory li').count(),3);
-   assert.match(await page.locator('#statusChangeToast').innerText(),/official bridge status changed: fixture: open/i);
+   // Stale edge copy: claims "verified" but its check is past the window on this page's clock.
+   // It rests on a check older than the failure already shown, so it changes nothing, not even the reason.
+   await refresh('cdn-stale','unknown','VERIFY');
+   await expectUnconfirmed(/latest check with the Bridge Authority did not get a report/i);
+   assert.deepEqual(await restrictionState(),freshClosure,'a stale verified copy must not renew history or alert');
+   // Store unavailable.
+   await refresh('store-down','unknown','VERIFY');
+   await expectUnconfirmed(/could not confirm a recent check/i);
+   assert.deepEqual(await restrictionState(),freshClosure);
+   // 4. Fresh verified reopening: exactly one alert.
+   await refresh('open-fresh','open','CLEAR');
+   await expectVerified();
+   assert.match(await text('statusChangeToast'),/official bridge status changed: fixture: open/i);
    const reopened=await restrictionState();
    assert.equal(reopened.value,'open');
-   assert.equal(reopened.notifications,2,'fresh reopening still alerts exactly once');
-   assert.doesNotMatch(await page.locator('#officialUpdated').innerText(),/not current/i);
+   assert.equal(reopened.entries,3);
+   assert.equal(reopened.notifications,2,'fresh reopening alerts exactly once');
+   // The same check served again (edge cache) changes nothing.
+   await refresh('open-same','open','CLEAR');
+   assert.deepEqual(await restrictionState(),reopened);
+   // An older check arriving late cannot replace the newer one on screen, in history or in alerts.
+   await refresh('replay-closed','open','CLEAR');
+   assert.deepEqual(await restrictionState(),reopened);
    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth-window.innerWidth)<=3,'horizontal overflow at '+width);
    assert.deepEqual(errors,[],'uncaught script errors');
    await page.locator('#statusCard').screenshot({path:path.join(out,'bridge-'+width+'-recovered.png'),animations:'disabled'});
-   console.log('MACKINAC_STATUS_BROWSER_PASS',width,'open/offline/open/stale/closed/saved-open/expired-saved/open; notifications and history accurate; fixture only');
+   // Missed scheduled run: a verified answer ends on its own when its window passes, with no new response.
+   mode='expiring';
+   await page.reload({waitUntil:'domcontentloaded'});
+   await expectLevel('open','CLEAR');
+   const afterLoad=requests;
+   await page.waitForFunction(()=>document.querySelector('#confidenceScore')?.textContent==='VERIFY',null,{timeout:8000});
+   assert.equal(requests,afterLoad,'expiry happened without a new request');
+   await expectUnconfirmed(/more than 6 minutes old/i);
+   assert.match(await text('officialStatusHeading'),/last available report: fixture: open/i);
+   assert.deepEqual((await restrictionState()).notifications,0,'reload resets the test counter; expiry never alerts');
+   assert.deepEqual(errors,[],'uncaught script errors');
+   await page.locator('#statusCard').screenshot({path:path.join(out,'bridge-'+width+'-expired.png'),animations:'disabled'});
+   console.log('MACKINAC_STATUS_BROWSER_PASS',width,'verified/offline/stale/verified-closed/failed+saved-open/older-verified-ignored/expired/cdn-stale/store-down/fresh-open/same/replay/auto-expiry; first answer, card and confidence agree; history and alerts accurate; fixture only');
    await page.goto(base+'/mackinac-bridge-tolls/',{waitUntil:'domcontentloaded'});
    const price=async(cash,round,card,cardRound,eligible)=>{
     for(const [id,value] of Object.entries({guideTollTotal:cash,guideRoundTripTotal:round,guideCardOne:card,guideCardReturn:cardRound})){
