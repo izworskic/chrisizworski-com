@@ -1310,13 +1310,7 @@
       toast.hidden = true;
     }, 12_000);
 
-    var backgroundActive = false;
-    try {
-      var savedWatch = JSON.parse(storageGet("mackinac:watch:v2:local") || "null");
-      backgroundActive = Boolean(savedWatch && Date.parse(savedWatch.expiresAt) > Date.now());
-    } catch (_error) {}
     if (
-      !backgroundActive &&
       storageGet(ALERT_KEY) === "on" &&
       "Notification" in window &&
       Notification.permission === "granted"
