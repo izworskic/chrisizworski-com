@@ -43,7 +43,8 @@
  .toll-output strong{font-size:34px;line-height:1.1}.toll-output .roundtrip-total{font-size:26px}
  .toll-output .roundtrip-label{margin-top:6px;padding-top:5px;font-size:10px}.toll-output small{font-size:11px}
  #calculator .fact-grid{margin-top:8px;grid-template-columns:repeat(2,minmax(0,1fr))}#calculator .fact-card{padding:10px;border-radius:4px}
- #calculator .fact-card span{font-size:10px}#calculator .callout{font-size:12px;padding:10px}
+ #calculator > .eyebrow{color:#80521b}
+ #calculator .fact-card span{font-size:10px;color:#36564f}#calculator .callout{font-size:12px;padding:10px}
  .answer-card{margin:16px 0;width:100%;box-shadow:none}.content-grid{margin-top:20px}
  @media(max-width:650px){.site-header{gap:6px}.site-nav{font-size:9px}.guide-hero{padding:10px 12px}.guide-hero h1{font-size:25px}
  .guide-hero .lede{font-size:12px}.hero-actions{margin-top:0}.hero-actions .button{width:auto;font-size:10px}
@@ -117,7 +118,7 @@
             </div>
             
           </div>
-          <div class="fact-grid" aria-live="polite" aria-label="Estimated payment comparison">
+          <div class="fact-grid" role="group" aria-live="polite" aria-label="Estimated payment comparison">
             <article class="fact-card"><span>Credit/debit card, one crossing</span><strong id="guideCardOne">$4.09</strong><p>Includes the 2.3% card fee, rounded to cents.</p></article>
             <article class="fact-card"><span>Credit/debit card, two crossings</span><strong id="guideCardReturn">$8.18</strong><p>Assumes the same vehicle and fee on each crossing.</p></article>
           </div>
