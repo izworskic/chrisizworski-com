@@ -34,9 +34,10 @@ const index=(ageDays,now=Date.now())=>({schema:1,generatedAt:new Date(now-ageDay
   browser=await chromium.launch({executablePath:process.env.CHROME_PATH||'/usr/bin/google-chrome',headless:true,args:['--no-sandbox','--disable-dev-shm-usage']});
   fs.mkdirSync(OUT,{recursive:true});
   // Data routes: fixture JSON, optional delay per crop, optional index failure or age.
-  async function open(width,{ageDays=1,failIndex=false,failCrop=false,delay={},delayIndex=0,js=true,query='',now}={}){
+  async function open(width,{ageDays=1,failIndex=false,failCrop=false,delay={},delayIndex=0,js=true,query='',now,saveData=false}={}){
    const ctx=await browser.newContext({viewport:{width,height:900},deviceScaleFactor:1,javaScriptEnabled:js,reducedMotion:'reduce'});
    const page=await ctx.newPage();
+   if(saveData)await page.addInitScript(()=>Object.defineProperty(navigator,'connection',{configurable:true,value:{saveData:true,effectiveType:'3g',downlink:0.4,rtt:400}}));
    if(now)await page.clock.setFixedTime(now);
    page.on('pageerror',e=>errors.push(`${width}: ${e.message}`));
    await page.route('**/*',async route=>{
@@ -193,7 +194,7 @@ const index=(ageDays,now=Date.now())=>({schema:1,generatedAt:new Date(now-ageDay
    await page.locator('#finder-status').filter({hasText:/Prices read from/}).waitFor();
    const example=page.locator('#finder-example');
    assert.equal(await example.evaluate(el=>el.compareDocumentPosition(document.querySelector('.filters'))&Node.DOCUMENT_POSITION_FOLLOWING),4);
-   assert.match(await example.locator('summary').innerText(),/pack and per-seed prices/);
+   assert.match(await example.locator('summary').innerText(),/pack and per-seed prices/i);
    assert.equal(cropReads,0,'opening the tool does not fetch the example crop');
    await example.locator('summary').click();
    const exampleOffers=example.locator('#finder-example-offers');
@@ -278,6 +279,34 @@ const index=(ageDays,now=Date.now())=>({schema:1,generatedAt:new Date(now-ageDay
    await exact.getByText(/20 seeds · \$4\.95 per pack/).waitFor();
    await ctx.close();
   }
+  // Compact layout and opt-in data budget under a simulated constrained phone.
+  for(const width of [360,390]){
+   let cropReads=0;
+   const {ctx,page}=await open(width,{saveData:true,delayIndex:420,delay:{tomato:560},failCrop:()=>{++cropReads;return false;}});
+   const field=page.locator('#finder-q'), example=page.locator('#finder-example');
+   await field.waitFor();
+   assert.equal(await page.evaluate(()=>navigator.connection.saveData),true);
+   assert.equal(await page.locator('nav[aria-label="Garden tools and farm"] a').count(),5,'all useful navigation links remain available');
+   const ready=await page.evaluate(()=>{
+    const field=document.querySelector('#finder-q').getBoundingClientRect(), proof=document.querySelector('#finder-example').getBoundingClientRect();
+    return field.top<350&&field.bottom<proof.top&&proof.bottom<500&&document.documentElement.scrollWidth<=innerWidth&&
+     Array.from(document.querySelectorAll('.site-nav a')).every(link=>link.getBoundingClientRect().height>=44);
+   });
+   assert.equal(ready,true,'search first and early example cue remain visible at '+width);
+   await page.locator('#finder-status').filter({hasText:/Prices read from/}).waitFor();
+   assert.equal(cropReads,0,'cold start on Save Data never reads the example crop');
+   assert.equal(await example.locator('#finder-example-offers').isVisible(),false);
+   // Explicit navigation wins; there is precisely one search crop request.
+   await search(page,'Tomato');
+   await page.locator('#finder-results h2',{hasText:'Tomato'}).waitFor();
+   assert.equal(cropReads,1);
+   await search(page,'');
+   await example.getByText(/14¢\/seed/).waitFor();
+   assert.equal(cropReads,1,'showing validated offers from a successfully loaded crop is cache-only');
+   await page.screenshot({path:OUT+'/cached-proof-'+width+'.png'});
+   await ctx.close();
+  }
+
   // One verified example is enough, but not an excuse to list an unknown-count or sold-out comparable.
   {
    const {ctx,page}=await open(390);

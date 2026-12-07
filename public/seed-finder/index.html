@@ -117,7 +117,19 @@ details ul{margin:4px 0 0 16px;font-size:13.5px}
 .shopping button:focus-visible,.save-variety:focus-visible,.shopping select:focus-visible,.shopping input:focus-visible{outline:3px solid #24523b;outline-offset:2px}
 .shopping-source{color:var(--fvfu-muted)}
 .finder-example{max-width:760px;border-left:3px solid var(--fvfu-pine);padding:0 10px;margin:8px 0 10px;background:var(--fvfu-mist)}
-.finder-example summary{min-height:44px;padding-block:11px;font-size:14px;font-weight:700}
+.finder-example summary{min-height:44px;padding-block:9px;font-size:14px;font-weight:700}
+.finder-example summary span{display:inline;color:var(--fvfu-muted);font-size:12px;font-weight:500;margin-left:4px}
+.finder-example summary:focus-visible{outline:3px solid var(--fvfu-pine);outline-offset:2px}
+@media(max-width:640px){
+  body.fvfu.seed-finder-page .fvfu-place{padding:4px 8px;font-size:11px}
+  body.fvfu.seed-finder-page .site-header{padding:4px 12px;gap:8px}
+  body.fvfu.seed-finder-page .fvfu-seal,body.fvfu.seed-finder-page .fvfu-seal img{width:44px;height:44px}
+  body.fvfu.seed-finder-page .site-header .fvfu-wordmark{font-size:clamp(18px,5vw,23px)}
+  body.fvfu.seed-finder-page .site-header .site-title{font-size:12px;margin-top:1px}
+  body.fvfu.seed-finder-page .site-nav{padding:0 6px;gap:0;font-size:12px;letter-spacing:0;text-transform:none;font-weight:650}
+  body.fvfu.seed-finder-page .site-nav a{padding:0 6px;min-height:44px}
+  body.fvfu.seed-finder-page .site-nav a span{margin-left:3px}
+}
 .finder-example p{font-size:14px;margin:0 0 5px;overflow-wrap:anywhere}
 .example-offers{list-style:none;margin:0;font-size:13.5px;line-height:1.35}
 .example-offers li+li{border-top:1px solid var(--fvfu-line);margin-top:4px;padding-top:4px}
@@ -173,7 +185,7 @@ details ul{margin:4px 0 0 16px;font-size:13.5px}
 }
 @media(max-width:640px){.wrap{padding:12px 14px 40px}.search{flex-direction:row}.search button{width:auto}.search input{font-size:15px;padding-inline:8px}.search button{font-size:14px;padding-inline:11px}.answer{font-size:14px}.pop{grid-template-columns:1fr}.filters label{min-height:44px}.filters legend{float:none}}
 </style></head>
-<body class="fvfu">
+<body class="fvfu seed-finder-page">
 <p class="fvfu-place">Bay City &middot; Zone 6a &middot; Saginaw Bay</p>
 <header class="site-header">
 <a class="fvfu-seal" href="/michigan-gardening/" aria-label="Freighter View Farms garden tools"><img src="/assets/garden-tools/freighter-view-farms-seal.webp" width="60" height="60" alt="" decoding="async"></a>
@@ -182,32 +194,32 @@ details ul{margin:4px 0 0 16px;font-size:13.5px}
 <p class="site-title">Garden tools by <a href="/">Chris Izworski</a></p>
 </div>
 </header>
-<nav class="site-nav">
-  <a href="/michigan-gardening/">Gardening</a>
+<nav class="site-nav" aria-label="Garden tools and farm">
+  <a href="/michigan-gardening/" aria-label="Garden tools">Garden</a>
   <a href="/seed-catalogs/">Seed catalogs</a>
-  <a href="/heirloom-variety-matchmaker/">Variety matchmaker</a>
+  <a href="/heirloom-variety-matchmaker/" aria-label="Heirloom variety matchmaker">Matchmaker</a>
   <a href="/seed-starting-guide/">Seed starting</a>
-  <a href="https://freighterviewfarms.com" target="_blank" rel="noopener">Freighter View Farms &#x2197;</a>
+  <a href="https://freighterviewfarms.com" target="_blank" rel="noopener" aria-label="Farm site (Freighter View Farms, opens in a new tab)">Farm site <span aria-hidden="true">&#x2197;</span></a>
 </nav>
 <main class="wrap">
   <p class="kicker">Seed Finder</p>
   <h1>Compare seed prices across stores</h1>
-  <p class="answer">Search a variety like <strong>Cherokee Purple</strong> or a crop like <strong>pepper</strong>. Compare listings from the stores in the dated feed, including packet price, seed count and price per seed.</p>
+  <p class="answer">Compare packet price, seed count and cost per seed from dated store listings.</p>
 
   <div id="finder" hidden>
     <form class="search" id="finder-form" role="search">
       <label for="finder-q" class="sr-only">Seed variety or crop</label>
-      <input id="finder-q" name="q" type="search" list="finder-names" autocomplete="off" placeholder="Cherokee Purple, Jimmy Nardello, carrot&hellip;">
+      <input id="finder-q" name="q" type="search" list="finder-names" autocomplete="off" placeholder="Cherokee Purple, pepper&hellip;">
       <datalist id="finder-names"></datalist>
       <button type="submit">Compare</button>
     </form>
-    <div class="crops" id="finder-crops" aria-label="Browse by crop"></div>
     <details class="finder-example" id="finder-example">
-      <summary>See Cherokee Purple pack and per-seed prices</summary>
-      <p id="finder-example-status" aria-live="polite">See a named pack and its price from the latest available store read.</p>
+      <summary>Try Cherokee Purple <span>Pack and per-seed prices</span></summary>
+      <p id="finder-example-status" aria-live="polite">Checking which prices are available from the latest store read…</p>
       <ul class="example-offers" id="finder-example-offers" hidden></ul>
       <a class="example-compare" id="finder-example-compare" href="?q=Cherokee%20Purple" data-q="Cherokee Purple" hidden>Compare Cherokee Purple</a>
     </details>
+    <div class="crops" id="finder-crops" aria-label="Browse by crop"></div>
     <fieldset class="filters">
       <legend>Only show</legend>
       <label><input type="checkbox" data-finder-filter="organic"> Organic</label>
@@ -271,6 +283,6 @@ details ul{margin:4px 0 0 16px;font-size:13.5px}
 </main>
 <style>.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}</style>
 <script src="/assets/seed-shopping.js?v=20261207-offer-first" defer></script>
-<script src="/assets/seed-finder.js?v=20261207-offer-first" defer></script>
+<script src="/assets/seed-finder.js?v=20261207-first-useful" defer></script>
 </body>
 </html>

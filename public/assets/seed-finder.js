@@ -250,7 +250,13 @@
       if (exactCrop) show('<p class="none">Current listings are unavailable. Your saved selection has not changed.</p>');
       return;
     }
-    if (!q) { results.innerHTML = ''; popular.hidden = false; return; }
+    if (!q) {
+      results.innerHTML = ''; popular.hidden = false;
+      // After an intentional comparison, surface the dated example on return
+      // using cached data only. A cold landing never makes a preview request.
+      if (example && cropCache.tomato && window.SeedShopping && window.SeedShopping.recentFeed(index)) example.open=true;
+      return;
+    }
     popular.hidden = true;
     var nq = norm(q);
     var f = filters();
@@ -419,8 +425,12 @@
     loadCrop('tomato').then(function(d){
       if(source!==index || !example.open)return;
       var variety=d.varieties.find(function(v){return v.n==='Cherokee Purple';});
-      var verified=window.SeedShopping.options(variety,stores,held).filter(function(p){return p.count!==null;});
-      var first=verified[0], second=first&&verified.find(function(p){return p.store!==first.store;});
+      var verified=window.SeedShopping.options(variety,stores,held).filter(function(p){
+        return p.count!==null&&!/\b(?:approx(?:imately)?|appx|about|avg|average|minimum|min)\b/i.test(p.label);
+      });
+      var first=verified[0];
+      var second=first&&(verified.find(function(p){return p.store!==first.store&&p.count===first.count;})||
+        verified.find(function(p){return p.store!==first.store;}));
       if(!first || !window.SeedShopping.recentFeed(index)){
         exampleStatus.textContent='No comparable example pack was reported. Search for a variety instead.';return;
       }
