@@ -106,6 +106,19 @@ When something breaks, or a PR finds a failure, the fix includes a test, check o
 | A change to a file in the live snapshot is declared | #2070 failed four checks on an undeclared shared script | `intentionalChanges` in `scripts/verify-source.mjs` |
 | Agents do not push to another agent's branch without owner approval | Nov 30 coordination | Comment on the PR instead |
 
+## Satellite source lifecycle (PROTECT)
+
+Use the existing freshness-watch and data-contract-validation methods for any satellite-dependent tool, and when a mission, archive or product is retired. This is a capability of Product Engineering OS, not another independent operating system.
+
+- Inventory exact product IDs and owning repositories before changing sources. Distinguish contextual imagery, derived scientific observations and calibrated prediction inputs. Do not update generated mirrors independently of their owners.
+- Record operational, announced-retirement, archive-only and replacement status; conservative date coverage and product availability; the official source evidence, its date, and the impacted tool routes. Maintain the monitoring inventory in [Portfolio Sentinel satellite lifecycle registry](https://github.com/izworskic/portfolio-sentinel/blob/main/satellite-lifecycle.js) after its reviewed release (initial candidate PR #87). Do not duplicate a competing inventory here.
+- Keep valid historical observations and original provenance. Never request a retired source for current observations; never quietly relabel a substitute product as equivalent. Missing imagery is unavailable, not evidence of absence of snow, ice, smoke or color.
+- Require exact layer/product contracts and real dated data checks for each primary and alternate source, including format, resolution/zoom, relevant geography, and archive versus recent boundaries. Advertised catalogue dates and successful image responses are not verified observation times or valid pixels. Verify scientific equivalence and predictive accuracy independently before changing a numerical model; release a qualified imagery-only replacement separately when possible.
+- Reuse the existing Sentinel sweep and incident ledger. Register stable product IDs and affected owners, classify delayed catalogue dates, missing layers, transport/format failures, archives, and deferred checks separately; do not close an incident on unverified recovery. No additional schedule or paid service.
+- Release each owning tool through its existing CI, review, browser and public verification gates. Source selection and requested date must be visible, with working alternatives. Retain canonical URLs, ads, creator identity and model safety. Record the production receipts and update the registry release mapping.
+
+Initial qualification: [NASA source catalogue and dated imagery checks](https://github.com/izworskic/chrisizworski-com/actions/runs/47718336236). NOAA-21 primary and NOAA-20 alternative for operational true-color and NDSI imagery; Terra and Suomi NPP archive-only for current-use policy; Aqua remains a qualified alternative only within actual advertised availability. Michigan numerical fall-color research remains separate and unvalidated. Do not claim Sentinel activation until its PR is merged and the production sweep is read back.
+
 ## Data: read it, never commit it
 
 - **Read.** An agent with `GROWTH_AGENT_TOKEN` in its environment reads `GET https://chrisizworski.com/api/growth-command-center?view=agent` with `Authorization: Bearer $GROWTH_AGENT_TOKEN`, under the authorization rules in AGENTS.md *Private growth data for agents*. Today that means an owner-authorized measurement task; the owner may extend it to every growth task by changing AGENTS.md. It reads the stored daily snapshot and never calls Google. Map its fields to plays: `fallers` to PROTECT, `ctrGaps` to CTR, `topImpressions` to RANK and SEASON, `topEarners` to PROTECT and DEPTH, `risers` to more of what worked.
