@@ -15,7 +15,7 @@ The skill applies automatically for a new substantive visitor-facing experience,
 
 ## Example prompts
 
-**New proposal:** "Use experience-investment to propose a visitor-focused Rideau Canal lock experience. Research what visitors actually want to know and compare two designs. Don't code yet."
+**New proposal:** "Use experience-investment to propose a visitor-focused Rideau Canal lock experience. Research what visitors actually want to know and compare three credible designs. Don't code yet."
 
 **Review:** "Run experience-investment on the UP Waterfalls explorer. Inspect the actual 390px and desktop page, compare it to the closest existing tools, and rank the best visual and functional investments. Don't change source."
 
@@ -37,7 +37,7 @@ Every substantial PROPOSE, REVIEW or IMPLEMENT decision must include a [Technolo
 
 ## Integration with current systems
 
-- Experience OS v1.2.1 remains the research, interaction-truth and release-quality authority: design-systems/experience-os-v1/.
+- Experience OS 2.0 is the creative authority (effective on main), with independent acceptance and separate engineering gates: design-systems/experience-os-v1/. Historical 1.2.1 receipts remain intact.
 - Experience Foundry 0.3 remains the existing-tool improvement and proof infrastructure: experience-foundry/.
 - Visual V1 tokens are scoped to the approved Snow Totals pilot unless a later per-tool design deliberately adopts compatible tokens: design-systems/visual-v1/tokens.css.
 - The on-demand Penpot skill retains its **explicit request only** rule; this skill does not automatically open or edit Penpot.

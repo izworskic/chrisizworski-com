@@ -375,7 +375,7 @@ Baseline SHA and existing PR / main status:
 Selected capabilities and reasons:
 Rejected near misses / explicit-only permissions:
 Relevant existing components and engines:
-Two concepts / selected design and technology:
+Three credible concepts / selected design and technology:
 Three opportunities (Foundry when applicable):
 Source and data contract / uncertainty / failure path:
 Protected facts, SEO, creator identity/name-SERP evidence, ads, privacy, cost, scope:
