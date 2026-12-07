@@ -193,9 +193,14 @@ test("failed or stale refresh replaces previous open verdict, not merely the rib
   const end = js.indexOf("\n  function checkRestrictionChange", start);
   assert.ok(start >= 0 && end > start);
   const now = Date.parse("2026-11-24T18:00:00Z");
-  const good = {fetched_at:new Date(now).toISOString(),official:{available:true,level:"open"}};
+  // The endpoint now states verification; only a verified, in-window check may set the verdict.
+  const good = {fetched_at:new Date(now).toISOString(),official:{available:true,level:"open",title:"Open",updated_text:"t",
+    verification:{state:"verified",source:"scheduled",checked_at:new Date(now-60000).toISOString(),fresh_until:new Date(now+300000).toISOString()}}};
+  const saved = {fetched_at:new Date(now).toISOString(),official:{available:true,level:"closed",title:"Closed",updated_text:"t",
+    retrieval:"authority-last-good",read_at:new Date(now-120000).toISOString(),
+    verification:{state:"unconfirmed",reason:"latest-check-failed",last_attempt_at:new Date(now-10000).toISOString(),last_attempt_ok:false}}};
   const expired = {...good,fetched_at:new Date(now-300001).toISOString()};
-  const state = {data:good,loading:false,selectedHour:null};
+  const state = {data:good,loading:false,selectedHour:null,verification:null,unconfirmed:null,expiryTimer:null,savedOfficial:null};
   const button = {disabled:false};
   let mode = "error",events = [],invalidations = 0,observations = 0,cleared = 0,timeoutDelay = 0;
   const fakeWindow = {
@@ -205,19 +210,20 @@ test("failed or stale refresh replaces previous open verdict, not merely the rib
   };
   const deps = {
     window:fakeWindow, state, API_URL:"/api/mackinac", byId:()=>button,
+    VERIFY_MAX_AGE_MS:6*60000, REFERENCE_MAX_AGE_MS:30*60000,
     Date:class extends Date {static now(){return now;}},
     AbortController:class {constructor(){this.signal={};} abort(){}},
     CustomEvent:class {constructor(_name,options){this.detail=options.detail;}},
     fetch:async (_url,options)=>{
       assert.ok(options.signal);
       if(mode==="error")throw Error("offline");
-      return {ok:true,json:async()=>mode==="stale"?expired:good};
+      return {ok:true,json:async()=>JSON.parse(JSON.stringify(mode==="stale"?expired:mode==="saved"?saved:good))};
     },
     renderUnavailable:()=>{invalidations++;state.data={official:{available:false,level:"unknown"}};},
     recordStatusObservation:()=>{observations++;},
     checkRestrictionChange:()=>{},renderAll:()=>{},track:()=>{}
   };
-  const load = new Function(...Object.keys(deps),js.slice(start,end)+"; return loadData;")(...Object.values(deps));
+  const load = new Function(...Object.keys(deps),js.slice(start,end)+"\n; return loadData;")(...Object.values(deps));
   await load();
   assert.equal(state.data.official.level,"unknown");
   assert.deepEqual(events,[null]);
@@ -228,9 +234,15 @@ test("failed or stale refresh replaces previous open verdict, not merely the rib
   mode="good";await load();
   assert.equal(state.data.official.level,"open");
   assert.equal(observations,1);
+  mode="saved";await load();
+  assert.equal(state.data.official.level,"unknown","a reference-only report never becomes the verdict");
+  assert.equal(state.savedOfficial.level,"closed");
+  assert.equal(observations,1,"a reference-only report never enters history");
+  mode="good";await load();
+  assert.equal(state.data.official.level,"open");
   mode="stale";await load();
   assert.equal(state.data.official.level,"unknown");
-  assert.equal(observations,1);
+  assert.equal(observations,2);
   assert.equal(invalidations,2);
   assert.equal(events.at(-1),null);
   assert.equal(button.disabled,false);
