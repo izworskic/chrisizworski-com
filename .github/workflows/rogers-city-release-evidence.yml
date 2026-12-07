@@ -57,6 +57,13 @@ jobs:
             public/assets
             public/vendor/leaflet
       - run: node tests/rogers-city-freighter-watch-legacy-control.cjs
+      - run: node tests/experience-os-toll-simplicity.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: experience-os-toll-transfer
+          path: artifacts/experience-os-toll
+          retention-days: 7
       - uses: actions/upload-artifact@v4
         if: always()
         with:
