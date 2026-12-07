@@ -439,6 +439,64 @@ test('comparePierDelta handles quiet/beyond, spray/alert changes, and fail-close
   assert.equal(mergedWithOlderAlert.fcCheckedAt, newerPktIso);
   assert.equal(mergedWithOlderAlert.alertCheckedAt, iso0);
   assert.equal(mergedWithOlderAlert.alertLabel, 'Freezing Spray Advisory');
+
+  // >7-day-old alert baseline retained across a recent forecast-only check MUST report expired comparison, never false clearance
+  const stale16dIso = new Date(t1 - 16 * 86400000).toISOString();
+  const savedWithStaleAlert = {
+    ...savedSpray,
+    lastCheckedAt: iso0,
+    baseline: {
+      ...savedSpray.baseline,
+      fcCheckedAt: iso0,
+      alertCheckedAt: stale16dIso,
+    },
+  };
+  const staleAlertResult = FLR.comparePierDelta(
+    savedWithStaleAlert,
+    makePacket(iso1, [
+      makePier('st-joseph-outer', {
+        scores: [20, 40, 50],
+        alertStatus: 'complete',
+        alertEvents: [],
+        alertUpdatedAt: iso1,
+      }),
+    ]),
+    'st-joseph-outer',
+    t1,
+    CizDelta
+  );
+  assert.equal(staleAlertResult.status, 'unverified');
+  assert.doesNotMatch(staleAlertResult.text, /no longer listed/);
+  assert.match(staleAlertResult.text, /prior marine-alert baseline is more than 7 days old/);
+
+  // 2-day-old alert baseline retained across a 2-hour-ago forecast check attributes alert clearance to the 2-day-old alert timestamp
+  const twoDaysAgoIso = new Date(t1 - 2 * 86400000).toISOString();
+  const expectedAlSince = CizDelta.windowCheck(twoDaysAgoIso, t1).sinceLabel;
+  const savedSplitAges = {
+    ...savedSpray,
+    lastCheckedAt: iso0,
+    baseline: {
+      ...savedSpray.baseline,
+      fcCheckedAt: iso0,
+      alertCheckedAt: twoDaysAgoIso,
+    },
+  };
+  const splitAgeCleared = FLR.comparePierDelta(
+    savedSplitAges,
+    makePacket(iso1, [
+      makePier('st-joseph-outer', {
+        scores: [20, 40, 50],
+        alertStatus: 'complete',
+        alertEvents: [],
+        alertUpdatedAt: iso1,
+      }),
+    ]),
+    'st-joseph-outer',
+    t1,
+    CizDelta
+  );
+  assert.equal(splitAgeCleared.status, 'changed');
+  assert.ok(splitAgeCleared.text.includes(expectedAlSince), `expected ${expectedAlSince} in ${splitAgeCleared.text}`);
 });
 
 test('browser runtime auto-selects saved light once, gates lastCheckedAt on fresh complete evidence, and merges baselines', () => {
