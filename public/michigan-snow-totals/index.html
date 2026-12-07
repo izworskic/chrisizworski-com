@@ -24,7 +24,7 @@
 <link rel="manifest" href="/site.webmanifest">
 <link rel="stylesheet" href="/assets/leaflet-1.9.4.css">
 <link rel="stylesheet" href="/assets/visual-v1-tokens.css">
-<link rel="stylesheet" href="/assets/michigan-snow-totals.css?v=20261130-mytowns1">
+<link rel="stylesheet" href="/assets/michigan-snow-totals.css?v=20261206-outlook1">
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -294,6 +294,22 @@
     <p class="stamp">Source: NOAA Regional Climate Centers ACIS, daily snowfall at NWS cooperative and airport climate stations, with 1991-2020 normals. Daily figures are filed the next morning, so the season runs through yesterday. Percent of normal is withheld until the normal to date reaches 2 inches, and for stations missing more than five snow-season days.</p>
   </section>
 
+  <section class="season outlook" id="outlook" aria-labelledby="outlook-title" data-no-ads>
+    <h2 id="outlook-title">Snow outlook for the next two weeks</h2>
+    <p id="outlookSummary" class="summary">A forecast, not a report: how many of the 50 runs in the ECMWF 15-day ensemble bring new snow to each climate station over the next 7 and 15 days. The outlook has not loaded yet.</p>
+    <details class="outlook-data" id="outlookBox" hidden>
+      <summary>Show the two-week snow outlook station by station</summary>
+      <div class="table-wrap" tabindex="0">
+        <table id="outlookTable">
+          <caption id="outlookCaption">Snow outlook</caption>
+          <thead><tr><th scope="col">Station</th><th scope="col" id="outlookHead7">Next 7 days</th><th scope="col" id="outlookHead15">Next 15 days</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </details>
+    <p class="stamp" id="outlookStamp">Forecast source: ECMWF open data, IFS 15-day ensemble. Counts use the nearest land grid point, about 15 miles across. Snowfall is converted at 10 inches of snow per inch of water; lake-effect snow is often fluffier, so real totals can run higher. Forecasts 8 to 15 days out often change a lot. Contains modified ECMWF open data (IFS ensemble forecast). © European Centre for Medium-Range Weather Forecasts (ECMWF). Licensed under <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>.</p>
+  </section>
+
   <section class="guide" aria-labelledby="read-title">
     <h2 id="read-title">How to read a snow report</h2>
     <ul class="read">
@@ -413,6 +429,7 @@
 
 <script src="/assets/leaflet-1.9.4.js" defer></script>
 <script src="/assets/snow-totals-core.js?v=20261130-mytowns1" defer></script>
-<script src="/assets/michigan-snow-totals.js?v=20261202-season-answer1" defer></script>
+<script src="/assets/snow-outlook-core.js?v=20261206-outlook2" defer></script>
+<script src="/assets/michigan-snow-totals.js?v=20261207-outlook3" defer></script>
 </body>
 </html>
