@@ -22,9 +22,9 @@ The last color is tamarack, a conifer that turns gold and drops its needles in n
 ## How the live color is measured
 
 - Canopy cameras: PhenoCam green chromatic coordinate at two anchor sites, used to shift the climatology curve when the year runs early or late
-- Satellite (only when a recent composite exists): NASA MODIS 16 day NDVI canopy greenness, compared to each region's summer maximum to estimate how far the canopy has turned.
+- Satellite: dated NOAA-21/NOAA-20 VIIRS imagery is visual context only; the retired Terra numerical live input is disabled.
 - Weather: National Weather Service forecasts and NOAA Regional Climate Center daily temperatures, which pull the peak earlier after a run of cold nights.
-- A regional climatology model sets the typical timing, and the live satellite and weather readings adjust it from there.
+- A regional climatology model sets the typical timing, and weather adjusts the map; available PhenoCam anchors also inform the daily report.
 - A short daily color note is written through the season.
 
 ## Rivers to paddle through the color
