@@ -299,10 +299,17 @@ test('browser lifecycle: zero writes before opt-in, save/update/cap-at-5/switch/
   assert.equal(dom.byId.get('mySavedPassChecks').hidden, true);
   assert.equal(dom.storeMap.has(EIR.STORAGE_KEY), false);
 
-  // Fail-closed when browser storage throws on write
+  // Fail-closed when browser storage throws on write: failed save never leaks into subsequent renders
   const blockedDom = createMiniDom({ throwingSet: true });
   blockedDom.byId.get('save-plan').click();
   assert.match(blockedDom.byId.get('save-plan-note').textContent, /Browser storage is unavailable/);
+  assert.equal(blockedDom.byId.get('mySavedPassChecks').hidden, true);
+  blockedDom.setState({ date: '2027-01-09', usedDays: '1' });
+  assert.equal(blockedDom.byId.get('mySavedPassChecks').hidden, true);
+  assert.equal(blockedDom.byId.get('mySavedPassChecks').querySelectorAll('[data-open-plan]').length, 0);
+  blockedDom.setState({ date: '2026-12-31', usedDays: '' });
+  assert.equal(blockedDom.byId.get('save-plan').textContent, 'Save check on device');
+  assert.equal(blockedDom.byId.get('save-plan').getAttribute('aria-pressed'), 'false');
 });
 
 test('HTML, self-contained 134-167w FAQs, outbound handoffs, vercel no-store header, return contract, and 5 inbound hubs hold invariants', () => {

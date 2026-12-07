@@ -160,7 +160,7 @@ if(typeof window!=='undefined'&&window.document&&document.getElementById('calcul
  const W=window,D=document,E=W.PassDecoder,V=W.EpicIkonV3||null,g=id=>D.getElementById(id);
  const store=W.CizMemory.createSavedList({key:STORAGE_KEY,maxItems:MAX_SAVED_PLANS,maxIdLength:96,normalizeId:makeIdNormalizer(E)});
  const host=g('mySavedPassChecks'),btn=g('save-plan'),note=g('save-plan-note'),app=()=>W.EpicIkonApp;
- let autoRestored=false,focusTarget=null;
+ let persisted=store.read(),autoRestored=false,focusTarget=null;
  const sa=(n,k,v)=>n.setAttribute(k,String(v));
  const track=(name,data)=>{
   try{W.va?.('event',{name:'Epic Ikon '+name,data:data||{}});}catch(_){}
@@ -168,9 +168,20 @@ if(typeof window!=='undefined'&&window.document&&document.getElementById('calcul
  };
  const mk=(t,c,x,id,fn)=>{const n=D.createElement(t);if(c)n.className=c;if(x!=null)n.textContent=x;if(id)n.id=id;if(t==='button'){n.type='button';if(fn)n.addEventListener('click',fn);}return n;};
 
+ function persistList(nextList){
+  const prev=persisted.slice();
+  const res=store.write(nextList);
+  if(res.ok){
+   persisted=res.list.slice();
+   return true;
+  }
+  store.write(prev);
+  return false;
+ }
+
  function readValid(){
   const out=[];
-  for(const rec of store.read()){
+  for(const rec of persisted){
    const plan=recordToPlan(rec,E,V);
    if(plan)out.push({rec,plan,id:planIdentity(plan)});
   }
@@ -209,18 +220,18 @@ if(typeof window!=='undefined'&&window.document&&document.getElementById('calcul
    titleWrap.append(mk('strong',null,'Saved pass checks on this device ('+saved.length+'/'+MAX_SAVED_PLANS+')'),mk('span','small muted',' · 2026–27 policy only, not live lift or account status'));
    const actions=mk('div','saved-checks-actions');
    if(match)actions.append(mk('button','saved-checks-link','Forget check','forgetCurrentPassCheck',()=>{
-    const res=store.write(store.remove(store.read(),match.id));
-    if(!res.ok&&note)note.textContent='Browser storage could not be updated on this device.';
+    const ok=persistList(store.remove(persisted,match.id));
+    if(!ok&&note)note.textContent='Browser storage could not be updated on this device.';
     else if(note)note.textContent='';
-    track('forget',{resort:match.plan.resort,pass:match.plan.pass});
+    if(ok)track('forget',{resort:match.plan.resort,pass:match.plan.pass});
     focusTarget=readValid()[0]?.id||'__save__';
     renderSaved();
    }));
    actions.append(mk('button','saved-checks-link','Clear all','clearSavedPassChecks',()=>{
-    const res=store.write([]);
-    if(!res.ok&&note)note.textContent='Browser storage could not be cleared on this device.';
+    const ok=persistList([]);
+    if(!ok&&note)note.textContent='Browser storage could not be cleared on this device.';
     else if(note)note.textContent='';
-    track('clear',{count:saved.length});
+    if(ok)track('clear',{count:saved.length});
     focusTarget='__save__';
     renderSaved();
    }));
@@ -244,10 +255,10 @@ if(typeof window!=='undefined'&&window.document&&document.getElementById('calcul
     const badge=mk('span','saved-check-badge',verdict.status);
     openBtn.append(lbl,badge);
     const rmBtn=mk('button','saved-check-forget','×',null,()=>{
-     const res=store.write(store.remove(store.read(),id));
-     if(!res.ok&&note)note.textContent='Browser storage could not be updated on this device.';
+     const ok=persistList(store.remove(persisted,id));
+     if(!ok&&note)note.textContent='Browser storage could not be updated on this device.';
      else if(note)note.textContent='';
-     track('forget',{resort:plan.resort,pass:plan.pass});
+     if(ok)track('forget',{resort:plan.resort,pass:plan.pass});
      focusTarget=readValid()[0]?.id||'__save__';
      renderSaved();
     });
@@ -277,19 +288,22 @@ if(typeof window!=='undefined'&&window.document&&document.getElementById('calcul
   const id=planIdentity(cur),now=new Date().toISOString();
   const saved=readValid(),match=saved.find(x=>x.id===id);
   if(match&&plansEqual(match.plan,cur)){
-   const res=store.write(store.remove(store.read(),id));
-   if(!res.ok){if(note)note.textContent='Browser storage is unavailable on this device; use Copy this plan to keep a link.';return;}
+   if(!persistList(store.remove(persisted,id))){
+    if(note)note.textContent='Browser storage is unavailable on this device; use Copy this plan to keep a link.';
+    renderSaved();
+    return;
+   }
    if(note)note.textContent='Removed from saved checks on this device.';
    track('forget',{resort:cur.resort,pass:cur.pass});
    renderSaved();
    return;
   }
   const bl=planToBaseline(cur,E,V);
-  const added=store.add(store.read(),id,now,bl);
+  const added=store.add(persisted,id,now,bl);
   const updated=store.markChecked(added,id,now,bl);
-  const res=store.write(updated);
-  if(!res.ok){
+  if(!persistList(updated)){
    if(note)note.textContent='Browser storage is unavailable on this device; use Copy this plan to keep a link.';
+   renderSaved();
    return;
   }
   if(note)note.textContent=match?'Updated saved check on this device.':'Saved on this device (no sign-in or pass number stored).';
@@ -309,7 +323,7 @@ if(typeof window!=='undefined'&&window.document&&document.getElementById('calcul
  }
 
  W.addEventListener('epicikon:rendered',renderSaved);
- store.subscribe(renderSaved);
+ store.subscribe(list=>{persisted=list.slice();renderSaved();});
  boot();
 }
 
