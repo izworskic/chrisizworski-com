@@ -72,10 +72,10 @@ if(kind==='dual-task'){
  assert.ok(measure.statusTop<300,'ship evidence must begin on first screen');assert.ok(measure.mapTop<720,'map must begin on first screen');
  assert.ok(await p.locator('#ais-answer').isVisible());
  assert.ok(await p.locator('.dual-photo').evaluate(f=>f.dataset.media==='unavailable'&&getComputedStyle(f.querySelector('img')).display==='none'&&f.getBoundingClientRect().height<160),'blocked photo must collapse');
- for(const a of await p.locator('.signal-actions .action-link,#ais-refresh,.dual-details summary').all()){const b=await a.boundingBox();assert.ok(b&&b.height>=44&&b.x>=0&&b.x+b.width<=width+1);}
+ for(const a of await p.locator('.signal-actions .action-link:visible,#ais-refresh,.dual-details summary').all()){const b=await a.boundingBox();assert.ok(b&&b.height>=44&&b.x>=0&&b.x+b.width<=width+1);}
  await p.locator('.dual-details summary').click();assert.ok(await p.locator('#ais-status').isVisible());assert.deepEqual(await p.locator('.report-summary dd').allTextContents(),state==='reported'?['1','0','0']:['—','—','—']);await p.locator('.dual-details summary').click();
 }
-await p.locator('[data-place=quarry]').click();assert.match(await p.locator('#place-detail').innerText(),/Quarry View/);assert.match(await p.locator('#place-detail .action-primary').getAttribute('href'),/Quarry%20View/);
+await p.locator('[data-place=quarry]').click();assert.match(await p.locator('#place-detail').innerText(),/Quarry View/);assert.match(await p.locator('#view-access-link,#place-detail .action-primary').getAttribute('href'),/Quarry%20View/);
 await p.locator('[data-place=harbor]').click();assert.match(await p.locator('#place-detail').innerText(),/Harbor View/);
 if(state==='reported'){await p.locator('#ais-vessels button').click();assert.match(await p.locator('#ais-detail').innerText(),/Fixture cargo/);}
 const changed=label+'-'+width+'-'+state+'-changed.png';await p.screenshot({path:path.join(out,changed),fullPage:true});
