@@ -47,7 +47,7 @@ test('weather-only browser contract remains usable; total outage stays unavailab
  const weather={throughDate:'2027-10-01',coolNights:5,lowestRecent:37,frostRecent:false,hardFreezeRecent:false};
  const payload={updated:'2027-10-01T16:00:00Z',regions:[{id,weather,ndvi:null}]};
  assert.ok(select(payload,[id],t)[id]);
- assert.equal(select({...payload,regions:[{id,weather:null,ndvi:null}]},[id],t),null);
+ assert.deepEqual(select({...payload,regions:[{id,weather:null,ndvi:null}]},[id],t),{});
 });
 test('live ingestion has no retired Terra requests; numerical input remains explicitly absent',()=>{
  const src=fs.readFileSync('lib/fall-color/data.js','utf8');
