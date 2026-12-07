@@ -5,6 +5,8 @@ const path = require('node:path');
 const doc = require('../data/rockhounding/michigan-hunt-sites.json');
 const {assessSite, assessAll, parseLatestObs, onshore, fetchFactor, matchAlerts} = require('../lib/rockhounding/hunt-conditions.cjs');
 const handler = require('../api/michigan-rockhounding.js');
+const gov = require('../lib/gov-weather.cjs');
+const fx = require('./helpers/gov-weather-fixtures.cjs');
 
 const NOW = Date.UTC(2026, 9, 16, 18) / 1000;
 const site = id => doc.sites.find(s => s.id === id);
@@ -124,21 +126,33 @@ test('NDBC latest observations parse wave height, period and direction', () => {
   assert.equal(b['45002'].wvhtM, null);
 });
 
-test('API: three keyless upstream calls, noindex header, ranked output, graceful when wind is down', async () => {
+test('API: government sources only, noindex header, ranked output, graceful when wind is down', async () => {
+  gov._caches.pointCache.clear(); gov._caches.stationCache.clear();
   const calls = [];
+  const kmh = mph => mph * 1.609344;
   const fetchFn = async url => {
-    calls.push(String(url));
-    if (url.includes('open-meteo')) return {ok: true, json: async () => doc.sites.map(() => ({hourly: hourly(blowThenCalm), daily: {sunrise: [NOW + 3600]}}))};
+    url = String(url); calls.push(url);
+    // Each site gets its own grid cell; the cell number carries the site's position so
+    // the station list can sit next to it.
+    if (url.includes('/points/')) { const [la, lo] = url.split('/points/')[1].split(',').map(Number); return fx.json(fx.pointPayload(la, lo, 'APX', Math.round(la * 100), Math.round(-lo * 100))); }
+    if (url.endsWith('/stations')) { const [x, y] = url.split('/APX/')[1].split('/')[0].split(',').map(Number); return fx.json(fx.stationsPayload(x / 100, -y / 100, ['KERY'])); }
+    if (url.includes('/stations/KERY/observations')) return fx.json(fx.observationsPayload({endMs: NOW * 1000, hours: 74,
+      windKmh: i => kmh(blowThenCalm(-i)[0]), dirDeg: i => blowThenCalm(-i)[1], tempC: 7}));
+    if (url.includes('/gridpoints/')) return fx.json(fx.gridPayload({startMs: NOW * 1000, hours: 96, tempC: 7, windKmh: kmh(8), dirDeg: 200}));
     if (url.includes('ndbc')) return {ok: true, text: async () => '#h\n'};
-    return {ok: true, json: async () => ({features: []})};
+    return fx.json({features: []});
   };
   const r = await handler._test.report({fetchFn, now: NOW * 1000});
-  assert.equal(calls.length, 3);
-  assert.ok(calls[0].includes('past_days=3') && calls[0].split('latitude=')[1].split('&')[0].split('%2C').length === 15);
+  assert.ok(calls.every(u => /^https:\/\/(api\.weather\.gov|www\.ndbc\.noaa\.gov)\//.test(u)), 'only NWS and NDBC are called');
+  assert.ok(!calls.some(u => u.includes('open-meteo')));
+  assert.equal(r.sources.wind.status, 'live');
+  assert.match(r.sources.wind.label, /NWS/);
   assert.equal(r.sites.length, 15);
   assert.equal(r.ranked.length, 15);
   assert.equal(r.sites.find(s => s.id === r.ranked[0]).verdict.code, 'PRIME');
-  const down = await handler._test.report({fetchFn: async url => { if (url.includes('open-meteo')) throw new Error('x'); return fetchFn(url); }, now: NOW * 1000});
+  assert.equal(r.sites.find(s => s.id === 'agate-beach-grand-marais').windSource.station, 'KERY');
+  gov._caches.pointCache.clear(); gov._caches.stationCache.clear();
+  const down = await handler._test.report({fetchFn: async url => { if (String(url).includes('/observations')) throw new Error('x'); return fetchFn(url); }, now: NOW * 1000});
   assert.equal(down.sources.wind.status, 'unavailable');
   assert.ok(down.sites.filter(s => !doc.sites.find(d => d.id === s.id).inland).every(s => s.verdict.code === 'UNAVAILABLE'));
 

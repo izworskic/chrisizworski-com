@@ -48,7 +48,7 @@ export function adoptionInstruction() {
     "For new tools and substantial visitor-facing redesigns, consult the central",
     "EXPERIENCE_OS_V1 package: " + OS_URL,
     "and Experience Investment: " + INVESTMENT_URL,
-    "Use the latest released compatible 1.2.x Experience OS manifest, without",
+    "Use the active released Experience OS manifest on main and its current governing specification, without",
     "copying a generic layout. The owning repository's safety, access, data,",
     "canonical, advertising, and CI requirements remain authoritative.",
     "For tiny fixes, apply directly relevant guardrails only. Never auto-merge.",

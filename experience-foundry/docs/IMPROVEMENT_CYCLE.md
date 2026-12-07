@@ -12,7 +12,7 @@ Acceptance now requires the selected mission or place to produce a **visible, so
 
 Start with the actual unfinished visitor task. Read the source, use the existing experience, inspect current PRs and identify reusable intelligence. Record dated evidence, including uncertainty. Investigate at least three opportunities; name the changed outcome, existing capabilities, effort and risks for each. Select using an explicit tradeoff, not invented traffic estimates or a numerical score with no measured basis.
 
-Compare two **credible** designs for the selected opportunity. Both must be feasible and useful. A deliberately misleading GO indicator is not a credible alternative to a cautious link. Review what a visitor sees first, what choice they make, what changes in response, what they can finish and why the design fits this particular tool. The structural checker catches missing and duplicate descriptions; it cannot certify imagination or detect a sophisticated strawman. The agent must perform and record the substantive review required by Experience OS.
+Compare at least three **credible** designs for the selected opportunity under Experience OS 2.0. All must be feasible and useful. A deliberately misleading GO indicator is not a credible alternative to a cautious link. Review what a visitor sees first, what choice they make, what changes in response, what they can finish and why the design fits this particular tool. The structural checker catches missing and duplicate descriptions; it cannot certify imagination or detect a sophisticated strawman. The agent must perform and record the substantive review required by Experience OS.
 
 ## Commands and files
 
@@ -39,7 +39,7 @@ The eight-file packet includes the existing five planning files plus `run.json`,
 | `diagnosis.evidence[]` | Unique `id`, `kind`, `observation`; source or external reference below |
 | `opportunities[]` | At least three unique `id`, `outcome`, `evidenceIds`, `reuse`, `effort`, `risk` |
 | `selection` | `opportunityId` and reasoned `rationale` |
-| `concepts[]` | At least two unique `id`, selected `opportunityId`, `firstScreen`, `interaction`, `completedAction`, `feasibility`, `tradeoff`, `evidenceIds` |
+| `concepts[]` | At least three unique `id` for 2.0 creative work (legacy structural minimum remains two; not creative acceptance), selected `opportunityId`, `firstScreen`, `interaction`, `completedAction`, `feasibility`, `tradeoff`, `evidenceIds` |
 | `design` | Selected `conceptId`, `reviewer`, substantive `rationale` |
 | `scenarios[]` | Unique `id`, `role` (`improvement` or `preservation`), `journey`, `input`, observable `expected` |
 | `measurement` | `event`, `distinguishingProperty`, `completionSignal`, actual `baseline` or explicit reason it is unavailable |

@@ -63,7 +63,7 @@ test('all historical satellite UI assets remain noindex, optional and accessible
  assert.match(html,/name="robots" content="noindex,nofollow"/);
  for(const key of ['sat-show','sat-mode','sat-date','sat-preset','sat-prev','sat-next','sat-opacity','sat-focus','sat-status'])
   assert.ok(html.includes('id="'+key+'"'),'missing control '+key);
- assert.ok(html.includes('satellite.js?v=1')&&html.includes('satellite-ui.js?v=1'));
+ assert.ok(html.includes('satellite.js?v=2')&&html.includes('satellite-ui.js?v=2'));
  assert.match(js,/WinterHikeSatelliteUI\?\.attach\(map\)/);
  assert.match(js,/WinterHikeSatelliteUI\?\.selected\(route\)/);
  assert.match(js,/WinterHikeSatelliteUI\?\.init\(\)/);
@@ -136,4 +136,22 @@ test('historical WMTS UI changes date, overlay and opacity without enabling navi
  ui.reportTileError();
  assert.match(controls['sat-status'].textContent,/unavailable|could not be retrieved/);
  assert.equal('directionsUrl' in ui,false);
+});
+
+test('post-retirement requests use operational NOAA VIIRS while archive and backup retain provenance',()=>{
+ const clock=Date.parse('2026-12-06T13:00:00Z');
+ for(const [mode,layer,ext,zoom] of [['trueColor','CorrectedReflectance_TrueColor','jpg',9],['snowCover','NDSI_Snow_Cover','png',8]]){
+  const older=S.scene(mode,'2026-11-30',clock);
+  assert.match(older.tile,/MODIS_Terra_/);
+  for(const [key,platform] of [[mode,'21'],[mode+'20','20']]){
+   const s=S.scene(key,'2026-12-04',clock);
+   assert.equal(s.tile,'https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/VIIRS_NOAA'+platform+'_'+layer+'/default/2026-12-04/GoogleMapsCompatible_Level'+zoom+'/{z}/{y}/{x}.'+ext);
+   assert.match(s.provenance,new RegExp('NOAA-'+platform));
+   assert.equal(s.parkingVerified,false);assert.equal(s.routeAccessVerified,false);
+   assert.equal(s.snowMeasurement,false);
+  }
+  assert.equal(S.scene(mode+'20','2005-01-01',clock),null);
+ }
+ assert.equal(S.scene('constructor','2026-12-04',clock),null);
+ assert.equal(S.scene('snowCover','2026-12-06',clock),null);
 });

@@ -43,7 +43,8 @@
   const el=element('div','desk-reading'),name=element('dt','',label),v=element('dd','',value);
   el.append(name,v);return el;
  };
- const state={data:null,id:null,time:null};
+ const state={data:null,id:null,time:null,failed:false};
+ function notifyReturnBridge(){try{window.dispatchEvent(new CustomEvent('frozen-lighthouse:state'));}catch(_){}}
  const params=new URLSearchParams(window.location.search);
  const requested=params.get('light');
  const savedTime=Date.parse(params.get('at')||'');
@@ -209,6 +210,7 @@
   }
   provenance.append(element('p','desk-caution','Watch from shore and stay off icy or wave-swept piers. A weather signal cannot tell you whether the pier is safe.'));
   if(updateUrl)fixUrl();
+  notifyReturnBridge();
  }
  function selectHour(index){
   const pier=selected();
@@ -232,7 +234,7 @@
   const incoming=event.detail;
   if(!incoming||!Array.isArray(incoming.piers))return;
   const priorId=state.id||requested;
-  state.data=incoming;
+  state.data=incoming;state.failed=false;
   state.id=incoming.piers.some(p=>p.id===priorId)?priorId:
    incoming.piers.find(p=>p.id==='st-joseph-outer')?.id||incoming.piers[0]?.id||null;
   if(!state.id)return;
@@ -240,7 +242,7 @@
   panel.classList.add('desk-loaded');
  });
  window.addEventListener('frozen-lighthouse-failed',()=>{
-  state.data=null;
+  state.data=null;state.failed=true;
   list.replaceChildren(element('p','desk-empty','We could not get the latest weather readings.'));
   title.textContent='Weather forecast unavailable';
   outcome.textContent='No trustworthy forecast available right now';
@@ -249,5 +251,14 @@
   slider.disabled=true;previous.disabled=true;next.disabled=true;
   readings.replaceChildren();chart.replaceChildren();chartAxis.replaceChildren();provenance.replaceChildren();
   maps.removeAttribute('href');
+  notifyReturnBridge();
  });
+ window.FrozenLighthouseDeskBridge={
+  getState:()=>({data:state.data,id:state.id,failed:Boolean(state.failed),hasUrlLight:Boolean(requested&&VALID_LIGHT(requested))}),
+  selectLight:(id,updateUrl)=>{
+   if(!VALID_LIGHT(id))return false;
+   state.id=id;render(Boolean(updateUrl));return true;
+  }
+ };
+ function VALID_LIGHT(id){return Boolean(id&&state.data?.piers?.some(p=>p.id===id));}
 })();

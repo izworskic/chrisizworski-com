@@ -1,0 +1,48 @@
+name: Winter satellite continuity preflight (one-off)
+on:
+  push:
+    branches: [chatgpt/winter-satellite-continuity]
+    paths: ['.github/workflows/winter-satellite-preflight.yml']
+permissions:
+  contents: read
+jobs:
+  full-repository:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - run: npm run verify:all
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify historic and operational source selection
+        run: node --test tests/winter-hike-satellite.test.js
+      - name: Install isolated browser tooling
+        run: |
+          npm install --prefix /tmp/winter-satellite-qa --no-save --ignore-scripts --package-lock=false playwright@1.58.2 maplibre-gl@5.16.0
+          echo "NODE_PATH=/tmp/winter-satellite-qa/node_modules" >> "$GITHUB_ENV"
+          /tmp/winter-satellite-qa/node_modules/.bin/playwright install --with-deps chromium
+      - name: Verify actual NASA imagery with current 52-route catalog
+        run: node scripts/verify-winter-hike-browser.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: winter-satellite-browser
+          path: artifacts/winter-hike-browser/
+          retention-days: 7
+          if-no-files-found: warn

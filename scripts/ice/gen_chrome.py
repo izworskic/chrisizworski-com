@@ -1,4 +1,5 @@
 import hashlib
+from html import escape
 from pathlib import Path
 
 def _git_blob_id(filename):
@@ -115,8 +116,20 @@ NAV = [
 ]
 
 
-def head(title, desc, canonical, ld_json):
+def head(title, desc, canonical, ld_json, *, search_preview=None):
     import json as _j
+    preview_tags = ""
+    if search_preview is not None and canonical == SITE + "/":
+        preview_tags = '<meta name="robots" content="max-image-preview:large">' + "".join(
+            f'<meta property="og:image{suffix}" content="{escape(str(value), quote=True)}">'
+            for suffix, value in (
+                ("", search_preview["url"]),
+                (":type", search_preview["type"]),
+                (":width", search_preview["width"]),
+                (":height", search_preview["height"]),
+                (":alt", search_preview["alt"]),
+            )
+        )
     return (
         '<!DOCTYPE html><html lang="en"><head>'
         '<meta charset="utf-8">'
@@ -128,6 +141,7 @@ def head(title, desc, canonical, ld_json):
         f'<meta property="og:title" content="{title}">'
         f'<meta property="og:description" content="{desc}">'
         f'<meta property="og:url" content="{canonical}">'
+        f'{preview_tags}'
         '<meta property="og:type" content="website">'
         '<meta property="og:site_name" content="Michigan Ice Report">'
         '<meta name="twitter:card" content="summary">'

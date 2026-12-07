@@ -4,38 +4,49 @@ const fs=require('node:fs'),path=require('node:path');
 const R=require('../lib/shed-snow-retreat.cjs');
 const E=require('../public/assets/this-week-engine.js');
 const now=new Date('2027-03-15T19:00:00Z'),nowMs=+now;
-function snow(values,unit='m'){
- const time=values.map((_,i)=>'2027-03-'+String(i+1).padStart(2,'0')+'T12:00');
- return {hourly_units:{snow_depth:unit},hourly:{time,snow_depth:values}};
+// One synthetic station record: 14 completed days (Mar 1 to 14) of snow depth in inches.
+function snow(values,{km=12,name='Test COOP station'}={}){
+ return [{name,sid:'TEST1',km,values:values.map((v,i)=>({date:'2027-03-'+String(i+1).padStart(2,'0'),depthIn:v}))}];
 }
-test('history request only uses supported model snow variable, Detroit clock, 14 past days',()=>{
- const x=R.sourceUrl({lat:43.5945,lon:-83.8889}),url=new URL(x);
- assert.equal(url.hostname,'api.open-meteo.com');
- assert.equal(url.searchParams.get('hourly'),'snow_depth');
- assert.equal(url.searchParams.get('past_days'),'14');
- assert.equal(url.searchParams.get('timezone'),'America/Detroit');
+test('history request asks NOAA ACIS for station snow depth over the 14 completed days before today',async()=>{
+ let seen=null;
+ const fetchFn=async url=>{seen=new URL(String(url));return {ok:true,json:async()=>({data:[]})};};
+ const x=await R.history({lat:43.5945,lon:-83.8889},{fetchFn,now});
+ assert.equal(seen.hostname,'data.rcc-acis.org');
+ assert.equal(seen.pathname,'/MultiStnData');
+ const params=JSON.parse(seen.searchParams.get('params'));
+ assert.deepEqual(params.elems,[{name:'snwd'}]);
+ assert.equal(params.sdate,'2027-03-01');assert.equal(params.edate,'2027-03-14');
+ assert.equal(x.status,'unavailable');
 });
-test('seven consecutive past noon model-zero depths are a persistent model signal only',()=>{
- const x=R.analyze(snow([.2,.17,.09,.06,.03,.02,.01,0,0,0,0,0,0,0]),now);
+test('seven straight bare station days are a persistent station signal only',()=>{
+ const x=R.analyze(snow([8,7,4,2,1,1,'T',0,0,0,0,0,0,0].map(v=>v==='T'?0:v)),now);
  assert.equal(x.status,'persistently_bare');assert.equal(x.days.length,14);
- assert.match(x.interpretation,/not measured/i);
+ assert.match(x.interpretation,/not snow at your field/i);
  assert.equal(x.throughDate,'2027-03-14');
+ assert.equal(x.station.name,'Test COOP station');
 });
 test('two days bare following snow is recent retreat, one day is not confirmed persistence',()=>{
- const good=R.analyze(snow([.2,.2,.2,.18,.18,.15,.15,.12,.1,.09,.07,.05,0,0]),now);
+ const good=R.analyze(snow([8,8,8,7,7,6,6,5,4,3,3,2,0,0]),now);
  assert.equal(good.status,'recent_retreat');assert.notEqual(good.status,'persistently_bare');
- const brief=R.analyze(snow([.2,.2,.15,.14,.13,.12,.11,.10,.10,.09,.07,.03,.03,0]),now);
+ const brief=R.analyze(snow([8,8,6,5,5,4,4,4,4,3,3,1,1,0]),now);
  assert.equal(brief.status,'possible_brief_thaw');
 });
-test('a thinner still covered model cell is never declared bare',()=>{
- const x=R.analyze(snow([.2,.2,.18,.18,.15,.15,.14,.14,.12,.1,.09,.08,.07,.06]),now);
+test('a thinner still covered station is never declared bare',()=>{
+ const x=R.analyze(snow([8,8,7,7,6,6,5,5,5,4,4,3,3,2]),now);
  assert.equal(x.status,'thinning');assert.ok(x.latestDepthM>0);
 });
-test('history sources with missing values, incorrect units, or missing valid dates cannot imply zero snow',()=>{
+test('missing readings, distant stations, stale records or bad payloads cannot imply zero snow',()=>{
  assert.equal(R.analyze(snow(Array(14).fill(null)),now).status,'unavailable');
- assert.equal(R.analyze(snow(Array(14).fill(0),'cm'),now).status,'unavailable');
+ assert.equal(R.analyze(snow(Array(14).fill(0),{km:80}),now).status,'unavailable');
  assert.equal(R.analyze(snow(Array(8).fill(0)),now).status,'unavailable');
+ assert.equal(R.analyze(snow([...Array(11).fill(0),null,null,null]),now).status,'unavailable');
  assert.equal(R.analyze({},now).status,'unavailable');
+});
+test('ACIS station values parse trace as bare and M as missing',()=>{
+ const gov=require('../lib/gov-weather.cjs');
+ assert.equal(gov.acisNumber('T'),0);assert.equal(gov.acisNumber(['3']),3);
+ assert.equal(gov.acisNumber('M'),null);assert.equal(gov.acisNumber('-999'),null);
 });
 test('weekly shed adapter never promotes persistent model-bare to safe go or predicted antlers',()=>{
  const data={season:'SEARCH_SEASON',forecastUpdatedAt:'2027-03-15T18:00:00Z',

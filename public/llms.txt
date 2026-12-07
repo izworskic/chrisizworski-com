@@ -190,7 +190,7 @@ Current role: Solutions Consultant at Prepared.
 - Primary notice source: https://mienviro.michigan.gov/nsite/beach/map/results
 - Beach-hazard source: https://www.weather.gov/greatlakes/beachhazards
 - Lake-observation source: https://www.ndbc.noaa.gov/
-- Forecast source: https://open-meteo.com/en/docs
+- Forecast source: https://www.weather.gov/documentation/services-web-api
 - Season rule: The daily ranking runs May 15 through September 15. Search, map, forecasts, lake observations, and official-notice checks remain available all year.
 - Truth rule: “No active EGLE alert found” does not mean a recent sample exists and is not a guarantee of water quality. Official closures, contamination advisories, and matching beach hazards override the planning score and exclude a location from daily picks.
 

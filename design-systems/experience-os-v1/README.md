@@ -1,10 +1,10 @@
 # EXPERIENCE_OS_V1 — research-led interactive experience operating system
 
-**Version:** 1.2.1 (V1.2 operational kit) · **Research reviewed:** 2026-10-31 · **Status:** source-only governance; no public route, production component, or deployment change.
+**Version:** 2.0.0 (effective on merge to main) · **Status:** source-only governance; no automatic portfolio migration. Historical 1.2.1 evidence remains intact.
 
-## Which version is “Experience OS v1.2”?
+## Which version is Experience OS?
 
-**One canonical system:** `EXPERIENCE_OS_V1` at `design-systems/experience-os-v1/`. A request for “Experience OS v1.2” means the **latest released 1.2.x on `main`**, presently **1.2.1**. The older 1.2.0 and operating-kit development branches are historical, not parallel frameworks. The package identifier and folder retain `v1` for compatibility. See [VERSION_RESOLUTION.md](docs/VERSION_RESOLUTION.md), including how to pin an exact historical commit and how to apply this in separately owned tool repositories.
+**One canonical system:** `EXPERIENCE_OS_V1` at `design-systems/experience-os-v1/`. Resolve the active version from `main` manifest. The [2.0 specification](docs/EXPERIENCE_OS_2.md) is the creative authority; explicit historical v1.2 requests resolve to an immutable 1.2.1 revision. See [VERSION_RESOLUTION.md](docs/VERSION_RESOLUTION.md). Preserve engineering hard gates and separate independent acceptance. No blanket rollout.
 
 ## Why this exists
 
@@ -15,7 +15,7 @@ The site already has `FIELD_GUIDE_V1` (photo-led editorial quality) and `JOURNEY
 ## Mandatory reading sequence
 
 1. Read the owning repository's `AGENTS.md`, identify the original implementation and canonical URL, and honor existing production/SEO gates.
-2. Read [this package's AGENTS.md](AGENTS.md), [lifecycle](docs/EXPERIENCE_LIFECYCLE.md), [pattern library](docs/INTERACTION_PATTERN_LIBRARY.md), [connected experience contract](docs/CONNECTED_EXPERIENCE_CONTRACT.md), [pilot evidence ledger](docs/PILOT_LESSONS_V1_2.md), [interpretive voice for parks](docs/INTERPRETIVE_VOICE_FOR_PLACES.md), [inspiration library](docs/INSPIRATION_LIBRARY.md), [technology choices](docs/TECHNOLOGY_DECISIONS.md), [anti-patterns](docs/ANTI_PATTERNS.md), and [scorecard](docs/QA_SCORECARD.md).
+2. Read [Experience OS 2.0](docs/EXPERIENCE_OS_2.md) and [this package's AGENTS.md](AGENTS.md), [lifecycle](docs/EXPERIENCE_LIFECYCLE.md), [pattern library](docs/INTERACTION_PATTERN_LIBRARY.md), [connected experience contract](docs/CONNECTED_EXPERIENCE_CONTRACT.md), [pilot evidence ledger](docs/PILOT_LESSONS_V1_2.md), [interpretive voice for parks](docs/INTERPRETIVE_VOICE_FOR_PLACES.md), [inspiration library](docs/INSPIRATION_LIBRARY.md), [technology choices](docs/TECHNOLOGY_DECISIONS.md), [anti-patterns](docs/ANTI_PATTERNS.md), and [scorecard](docs/QA_SCORECARD.md).
 3. Examine prior `FIELD_GUIDE_V1` and `JOURNEY_ATLAS_V1` specs **when applicable**, not as compulsory page templates.
 4. For substantial work, research appropriate external examples and fresh source evidence, write an experience brief from [template](templates/EXPERIENCE_BRIEF.md), then implement, test, and record the outcome. Minor bug fixes are not burdened with a new brief.
 

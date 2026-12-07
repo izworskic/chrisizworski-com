@@ -4,13 +4,13 @@
   "auditDate": "2026-11-25",
   "status": "inventory-and-framework-evaluated-per-skill-not-verified",
   "inventory": {
-    "logicalSkills": 46,
-    "mirrorFiles": 135,
-    "codex": 46,
-    "claude": 46,
-    "copilot": 43,
+    "logicalSkills": 47,
+    "mirrorFiles": 138,
+    "codex": 47,
+    "claude": 47,
+    "copilot": 44,
     "mirrorBlobMismatches": 0,
-    "dedicatedCaseSuites": 46,
+    "dedicatedCaseSuites": 47,
     "withoutDedicatedCasesLocated": 0,
     "behaviorallyEvaluated": 0,
     "provenByPairedEvidence": 0
@@ -82,11 +82,11 @@
       "id": "experience-investment",
       "family": "Experience and research",
       "scope": "Substantial visitor tool, UX review or redesign",
-      "expectedOutput": "Visitor job, two real concepts, design/technology choice, evidence",
+      "expectedOutput": "Visitor job, three real concepts, design/technology choice, independent creative and separate engineering evidence",
       "routing": "Automatic for major visitor work",
       "authorization": "relevant-authorized-task",
       "documentedState": "documented",
-      "auditedSkillBlob": "e5e60a3925cf2f62a4e3bb1e3cd4344fa39a26a4",
+      "auditedSkillBlob": "a38add1693acf34f450a948af2be6c3ead31f70f",
       "mirrors": [
         ".agents/skills/experience-investment/SKILL.md",
         ".claude/skills/experience-investment/SKILL.md"
@@ -104,7 +104,9 @@
           "ref": "https://github.com/izworskic/chrisizworski-com/pull/1918",
           "note": "Duluth scoped pilot; no causal skill comparison."
         }
-      ]
+      ],
+      "previousAuditedSkillBlob": "e5e60a3925cf2f62a4e3bb1e3cd4344fa39a26a4",
+      "auditNote": "2026-12-06 structural reconciliation of owner-authorized 2.0 routing; previous blob retained; no fresh-context skill behavioral evidence or maturity promotion."
     },
     {
       "id": "design-reconnaissance",
@@ -1033,6 +1035,29 @@
         ".github/skills/custom-basemap/SKILL.md"
       ],
       "caseSuite": "docs/skill-evals/custom-basemap.md",
+      "caseCoverage": "dedicated",
+      "behavioralEvidence": {
+        "status": "NOT_VERIFIED",
+        "runs": [],
+        "decision": "retain-pending-evidence"
+      },
+      "implementationEvidence": []
+    },
+    {
+      "id": "search-image-preview",
+      "family": "Search and discovery",
+      "scope": "Large thumbnails on approved public canonicals for Google Search and Discover",
+      "expectedOutput": "Representative image, scoped metadata, protected noindex controls and measurement plan",
+      "routing": "When large search thumbnails or a scoped Google image pilot are requested",
+      "authorization": "relevant-authorized-task",
+      "documentedState": "candidate",
+      "auditedSkillBlob": "e57e66b72732a264db9aba091f698d8f76cb546e",
+      "mirrors": [
+        ".agents/skills/search-image-preview/SKILL.md",
+        ".claude/skills/search-image-preview/SKILL.md",
+        ".github/skills/search-image-preview/SKILL.md"
+      ],
+      "caseSuite": "docs/skill-evals/search-image-preview.md",
       "caseCoverage": "dedicated",
       "behavioralEvidence": {
         "status": "NOT_VERIFIED",

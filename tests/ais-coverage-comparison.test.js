@@ -2,7 +2,7 @@ const {test}=require('node:test'),assert=require('node:assert/strict'),{compare}
 test('focused-only within shared region',()=>assert.equal(compare({...base,wide:p([]),focused:p([v])}).state,'FOCUSED_ONLY_OBSERVED'));
 test('empty is not failure',()=>assert.equal(compare({...base,wide:p([]),focused:p([])}).state,'NO_QUALIFYING_OBSERVATIONS'));
 test('unauthorized fails closed',()=>assert.equal(compare({...base,wide:p([]),focused:{...p([v]),displayPolicy:null}}).state,'NOT_VERIFIED'));
-test('outside, stale and uncredited excluded',()=>assert.equal(compare({...base,wide:p([]),focused:p([{...v,lat:42},{...v,mmsi:'367480260',seen:new Date(now-31*60000).toISOString()},{...v,mmsi:'123456789',source:'unknown'}])}).focusedCount,0));
+test('outside and stale reports are excluded',()=>assert.equal(compare({...base,wide:p([]),focused:p([{...v,lat:42},{...v,mmsi:'367480260',seen:new Date(now-31*60000).toISOString()}])}).focusedCount,0));
 test('unpaired timestamps rejected',()=>assert.equal(compare({...base,wide:p([]),focused:{...p([v]),checkedAt:new Date(now-180000).toISOString()}}).state,'NOT_PAIRED'));
 
 test('same-time contradictory fixes excluded',()=>assert.equal(compare({...base,wide:p([]),focused:p([v,{...v,lat:45.5}])}).focusedCount,0));
@@ -20,3 +20,27 @@ test('no shared footprint',()=>assert.equal(compare({...base,wideFootprints:[[40
 test('different sources cannot be paired',()=>assert.equal(compare({...base,wide:p([]),focused:{...p([{...v,source:'aisstream'}]),attribution:[{source:'aisstream',credit:'fixture'}]}}).state,'ATTRIBUTION_NOT_VERIFIED'));
 test('missing attribution is not empty',()=>assert.equal(compare({...base,wide:{...p([v]),attribution:[]},focused:p([])}).state,'ATTRIBUTION_NOT_VERIFIED'));
 test('cross-response contradiction',()=>assert.equal(compare({...base,wide:p([v]),focused:p([{...v,lat:45.8}])}).state,'CONTRADICTORY_PAIR'));
+
+test('a feed credit cannot authenticate unattributed rows',()=>{
+ for(const source of [null,undefined,'unknown']){
+  assert.deepEqual(compare({...base,wide:p([{...v,source}]),focused:p([])}),{state:'ATTRIBUTION_NOT_VERIFIED'});
+  assert.deepEqual(compare({...base,wide:p([{...v,source}]),focused:p([v])}),{state:'ATTRIBUTION_NOT_VERIFIED'});
+ }
+});
+test('other sources qualify only as attributed inputs, not selected-source observations',()=>{
+ const mixed=()=>({...p([{...v,source:'aisstream'}]),attribution:[...p([]).attribution,{source:'aisstream',credit:'fixture'}]});
+ assert.equal(compare({...base,wide:mixed(),focused:p([])}).state,'ATTRIBUTION_NOT_VERIFIED');
+ assert.equal(compare({...base,approvedSources:['aishub','aisstream'],wide:mixed(),focused:p([])}).state,'NO_QUALIFYING_OBSERVATIONS');
+});
+test('a newer fix outside the intersection does not erase a shared in-box observation',()=>{
+ const outside={...v,lat:46.01,seen:new Date(now-30000).toISOString()};
+ const result=compare({...base,wide:p([v,outside]),focused:p([v])});
+ assert.deepEqual([result.state,result.shared,result.focusedOnly],['OBSERVATIONS_PRESENT',1,[]]);
+});
+test('same-time conflict straddling the border is not counted as focused-only',()=>{
+ const result=compare({...base,wide:p([{...v,lat:46.01}]),focused:p([v])});
+ assert.deepEqual(result,{state:'CONTRADICTORY_PAIR',conflicts:[v.mmsi]});
+});
+test('same-response same-time contradiction straddling the border is excluded',()=>{
+ assert.equal(compare({...base,wide:p([]),focused:p([v,{...v,lat:46.01}])}).focusedCount,0);
+});

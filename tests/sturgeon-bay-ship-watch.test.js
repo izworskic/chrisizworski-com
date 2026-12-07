@@ -30,17 +30,17 @@ test('one creator credit and a place search for each public watching spot',()=>{
  assert.match(html,/<footer>Built by <a href="https:\/\/chrisizworski\.com\/chris-izworski\/">Chris Izworski<\/a><\/footer>/);
  for(const place of ['Door%20County%20Maritime%20Museum','West%20Waterfront%20Promenade','Canal%20County%20Park'])assert.match(html,new RegExp('google\\.com/maps/search/\\?api=1&amp;query='+place));
 });
-test('harbor camera viewer: City streams only, no iframe until requested, no-JS links, answer jumps to it',()=>{
+test('harbor camera viewer: City streams only, no iframe until reached or chosen, no-JS links, answer jumps to it',()=>{
  const cams=fs.readFileSync(path.join(__dirname,'../public/sturgeon-bay-ship-watch/harbor-cameras.js'),'utf8');
  const section=html.match(/<section class="cams" id="harbor-cameras"[\s\S]*?<\/section>/)[0];
- assert.match(html,/<script defer src="\.\/harbor-cameras\.js"><\/script>/);
+ assert.match(html,/<script defer src="\.\/harbor-cameras\.js(?:\?v=[\w-]+)?"><\/script>/);
  assert.deepEqual([...section.matchAll(/data-camera-video="([^"]+)"/g)].map(m=>m[1]),['ZYKB7IqxMZ4','bUomNllBJRU']);
  for(const id of ['ZYKB7IqxMZ4','bUomNllBJRU'])assert.match(section,new RegExp('href="https://www\\.youtube\\.com/watch\\?v='+id+'"'));
- assert.match(section,/data-no-ads/);assert.match(section,/<div id="cam-carousel" hidden>/);assert.doesNotMatch(html,/<iframe/i);
+ assert.match(section,/data-no-ads/);assert.match(section,/<div id="cam-viewer" class="cam-viewer" hidden>/);assert.doesNotMatch(html,/<iframe/i);
  assert.match(section,/dcmm\.org\/live-video-feeds/);assert.doesNotMatch(section,/wetmet/i);
- assert.match(html,/<a class="primary" href="#harbor-cameras">/);
- assert.match(cams,/youtube-nocookie\.com\/embed\//);assert.match(cams,/loading = 'lazy'/);assert.doesNotMatch(cams,/eager/);assert.doesNotMatch(section,/id="cam-frame"[^>]*hidden/);assert.match(cams,/IntersectionObserver/);assert.doesNotMatch(cams,/setInterval|fetch\(/);
- assert.ok(html.indexOf('id="harbor-cameras"')>html.indexOf('id="atlas-title"')&&html.indexOf('id="harbor-cameras"')<html.indexOf('id="rules-title"'),'cameras follow the map');
+ assert.match(html,/<a class="btn" href="#harbor-cameras">/);
+ assert.match(cams,/youtube-nocookie\.com\/embed\//);assert.match(cams,/loading = 'lazy'/);assert.doesNotMatch(cams,/eager/);assert.match(cams,/IntersectionObserver/);assert.doesNotMatch(cams,/setInterval|fetch\(/);
+ assert.ok(html.indexOf('id="harbor-cameras"')>html.indexOf('id="canal-title"')&&html.indexOf('id="harbor-cameras"')<html.indexOf('id="map-title"'),'cameras follow the canal line and precede the map');
 });
 test('first-screen bridge line follows the federal rule by date and never claims a live opening',()=>{
  assert.match(E.bridgeSummary('2027-01-10'),/^All three bridges open only with 12 hours' notice until March 14\./);
@@ -64,9 +64,31 @@ test('winter fleet arrivals come from dated arrival events, not record as-of dat
  for(const a of past.slice(0,2))assert.ok(faq.includes(a.name+' arriving on '+new Date(a.date+'T12:00:00Z').toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric',timeZone:'UTC'})),a.name);
  assert.doesNotMatch(html,/January 8, 2026|January 21, 2026/);
 });
-test('first screen carries ships, winter fleet and bridges lines with truthful no-JS defaults',()=>{
- const answer=html.match(/<section class="answer"[\s\S]*?<\/section>/)[0];
- for(const id of ['ais-answer','fleet-answer','bridge-answer'])assert.match(answer,new RegExp('id="'+id+'"'));
- assert.match(answer,/actual bridge openings are not verified/i);assert.match(answer,/No public shipyard arrival schedule was identified/);assert.match(answer,/href="#fleet-title"/);
- assert.match(html,/<figure id="fleet-timeline" class="fleet-timeline" hidden>/);
+test('house shell, answer first, then canal line, cameras, map, bridges, fleet and viewpoints, with truthful no-JS defaults',()=>{
+ for(const id of ['now-title','canal-title','cams-title','map-title','bridges-title','fleet-title','shore-title','faq-title'])assert.match(html,new RegExp('id="'+id+'"'),id);
+ const order=['id="now"','id="canal-title"','id="harbor-cameras"','id="map-title"','id="bridges-title"','id="fleet-title"','id="shore-title"','id="faq-title"'].map(k=>html.indexOf(k));
+ assert.deepEqual(order,[...order].sort((x,y)=>x-y),'chapters in visitor order');
+ assert.match(html,/<div class="header"><p class="site-title"><a href="\/">Chris Izworski<\/a><\/p><\/div>/);assert.match(html,/<nav class="nav" aria-label="Site">/);assert.match(html,/class="breadcrumb"/);
+ const answer=html.match(/<section class="now" id="now" data-no-ads[\s\S]*?<\/section>/)[0];
+ for(const id of ['now-ships','ans-bridges','ans-fleet'])assert.match(answer,new RegExp('id="'+id+'"'));
+ assert.match(answer,/not live bridge status/);assert.match(answer,/No public arrival schedule exists/);
+ assert.match(html,/class="canal-scroll"[^>]*data-no-ads/);assert.equal((html.match(/class="stop bridge"/g)||[]).length,3);
+ assert.match(html,/There is no public live bridge-status feed/);assert.match(html,/No public shipyard arrival schedule exists/);
+ assert.match(html,/<figure id="fleet-timeline" class="fleet-timeline" hidden/);
+ assert.doesNotMatch(html,/watch-nav|landmark-drawer|atlas-grid/,'rejected workspace layout is gone');
+ const css=fs.readFileSync(path.join(__dirname,'../public/sturgeon-bay-ship-watch/watch.css'),'utf8');
+ assert.doesNotMatch(css,/(?:^|\})\s*(?:main|\.body|section)\s*\{[^}]*display:\s*(?:grid|flex)/,'page sections stay in block flow so Auto ads sit at full width');
+});
+test('canal line places reported positions in order and names the next bridge only from a moving heading',()=>{
+ assert.deepEqual(E.canal.map(c=>E.canalPosition(...c.point).pos),[0,1,2,3,4]);
+ assert.equal(E.canalZone(0.05),'at the Lake Michigan entrance to the ship canal');
+ assert.equal(E.canalZone(0.6),'in the ship canal, east of the Bayview Bridge');
+ assert.equal(E.canalZone(1.5),'between the Bayview Bridge and downtown');
+ assert.equal(E.canalZone(2.5),'by the downtown bridges');
+ assert.equal(E.canalZone(3.9),'in Sturgeon Bay, west of downtown toward Green Bay');
+ const mid=E.canalPosition(44.808,-87.333);assert.ok(mid.pos>0.3&&mid.pos<0.8,'mid-canal position '+mid.pos);
+ assert.equal(E.heading(308,mid.bearing),'west');assert.equal(E.heading(128,mid.bearing),'east');assert.equal(E.heading(40,mid.bearing),null);assert.equal(E.heading(null,mid.bearing),null);
+ assert.equal(E.nextBridge(0.5,'west'),'Bayview Bridge');assert.equal(E.nextBridge(1.5,'west'),'Maple-Oregon Bridge');assert.equal(E.nextBridge(2.5,'west'),'Michigan Street Bridge');assert.equal(E.nextBridge(3.5,'west'),null);
+ assert.equal(E.nextBridge(3.5,'east'),'Michigan Street Bridge');assert.equal(E.nextBridge(1.5,'east'),'Bayview Bridge');assert.equal(E.nextBridge(0.5,'east'),null);assert.equal(E.nextBridge(1.5,null),null);
+ assert.equal(E.canalPosition(NaN,-87.3),null);
 });

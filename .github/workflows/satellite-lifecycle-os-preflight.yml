@@ -1,0 +1,63 @@
+name: Satellite lifecycle OS governance preflight (one-off)
+on:
+  push:
+    branches: [chatgpt/satellite-lifecycle-os]
+    paths: ['.github/workflows/satellite-lifecycle-os-preflight.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - run: npm run verify:all
+  public-verification:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify production HTML and served satellite scripts
+        run: |
+          node - <<'JS'
+          const assert=require('node:assert/strict');
+          async function get(url){
+            const r=await fetch(url,{cache:'no-store',signal:AbortSignal.timeout(25000)});
+            assert.equal(r.status,200,url);
+            return {url:r.url,text:await r.text()};
+          }
+          (async()=>{
+            for(const [route,files] of [
+              ['/fall-color/national/',['map-ui.js']],
+              ['/fall-color/colorado-aspens/',['regional-map-ui.js']],
+              ['/winter-hike-snowshoe-lab/',['satellite.js','satellite-ui.js']]
+            ]){
+              const page=await get('https://chrisizworski.com'+route);
+              const scripts=[...page.text.matchAll(/<script\b[^>]*\bsrc=["']([^"']+)["']/gi)].map(m=>m[1]);
+              const receipts=[];
+              for(const file of files){
+                const src=scripts.find(s=>s.split('?')[0].endsWith('/'+file)||s.split('?')[0]===file);
+                assert.ok(src,route+' missing '+file);
+                const asset=await get(new URL(src,page.url));
+                if(file==='satellite-ui.js')assert.match(asset.text,/scene\.provenance/);
+                else{
+                  assert.match(asset.text,/NOAA-21/);assert.match(asset.text,/NOAA-20/);
+                  if(file==='satellite.js')assert.match(asset.text,/2026-11-30/);
+                  else assert.doesNotMatch(asset.text,/VIIRS_SNPP_CorrectedReflectance_TrueColor/);
+                }
+                receipts.push({file,url:asset.url,bytes:asset.text.length});
+              }
+              console.log(JSON.stringify({route,servedAssets:receipts,passed:true}));
+            }
+          })().catch(e=>{console.error(e);process.exitCode=1});
+          JS

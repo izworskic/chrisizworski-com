@@ -314,7 +314,7 @@
   </url>
   <url>
     <loc>https://chrisizworski.com/guides/</loc>
-    <lastmod>2026-12-05</lastmod>
+    <lastmod>2026-12-06</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
@@ -524,7 +524,7 @@
   </url>
   <url>
     <loc>https://chrisizworski.com/great-lakes-beaches/</loc>
-    <lastmod>2026-11-24</lastmod>
+    <lastmod>2026-12-06</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
   </url>
@@ -662,7 +662,7 @@
   </url>
   <url>
     <loc>https://chrisizworski.com/michigan-ice/</loc>
-    <lastmod>2026-11-23</lastmod>
+    <lastmod>2026-12-06</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.85</priority>
   </url>
@@ -722,7 +722,7 @@
   </url>
   <url>
     <loc>https://chrisizworski.com/fall-color/</loc>
-    <lastmod>2026-11-29</lastmod>
+    <lastmod>2026-12-06</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.8</priority>
   </url>
@@ -973,7 +973,7 @@
   <url><loc>https://chrisizworski.com/national-tools/white-christmas/cities/oklahoma-city-ok/</loc><lastmod>2026-09-25</lastmod></url>
   <url><loc>https://chrisizworski.com/national-tools/white-christmas/cities/boise-id/</loc><lastmod>2026-09-25</lastmod></url>
   <url><loc>https://chrisizworski.com/national-tools/white-christmas/cities/reno-nv/</loc><lastmod>2026-09-25</lastmod></url>
-  <url><loc>https://chrisizworski.com/national-tools/ice-out/</loc><lastmod>2026-10-24</lastmod></url>
+  <url><loc>https://chrisizworski.com/national-tools/ice-out/</loc><lastmod>2026-12-06</lastmod></url>
   <url><loc>https://chrisizworski.com/national-tools/waterfalls/</loc></url>
   <url><loc>https://chrisizworski.com/national-tools/niagara-rainbow/</loc><lastmod>2026-10-13</lastmod></url>
   <url>
@@ -1097,7 +1097,7 @@
   </url>
   <url>
     <loc>https://chrisizworski.com/flight-tracker/</loc>
-    <lastmod>2026-10-08</lastmod>
+    <lastmod>2026-12-06</lastmod>
     <changefreq>hourly</changefreq>
     <priority>0.9</priority>
   </url>
@@ -1344,14 +1344,14 @@
   <url><loc>https://chrisizworski.com/michigan-maple-sap-run/</loc><lastmod>2026-11-28</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
   <url>
     <loc>https://chrisizworski.com/michigan-rockhounding/</loc>
-    <lastmod>2026-10-29</lastmod>
+    <lastmod>2026-12-06</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
   </url>
   <url><loc>https://chrisizworski.com/winter-eagle-watching/</loc><lastmod>2026-11-28</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
   <url>
     <loc>https://chrisizworski.com/michigan-shed-antlers/</loc>
-    <lastmod>2026-11-28</lastmod>
+    <lastmod>2026-12-06</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
@@ -1390,7 +1390,7 @@
   <url><loc>https://chrisizworski.com/michigan-ski-hills/porcupine-mountains/</loc><lastmod>2026-11-11</lastmod><changefreq>daily</changefreq><priority>0.6</priority></url>
   <url>
     <loc>https://chrisizworski.com/holiday-travel/</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-06</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -1469,6 +1469,7 @@
   <url><loc>https://chrisizworski.com/marquette-ore-dock/</loc><lastmod>2026-12-05</lastmod></url>
   <url><loc>https://chrisizworski.com/mackinac-bridge-ship-watch/</loc><lastmod>2026-12-05</lastmod></url>
   <url><loc>https://chrisizworski.com/sturgeon-bay-ship-watch/</loc><lastmod>2026-12-05</lastmod></url>
+  <url><loc>https://chrisizworski.com/rogers-city-freighter-watch/</loc><lastmod>2026-12-05</lastmod></url>
   <url>
     <loc>https://chrisizworski.com/michigan-atlas/</loc>
     <lastmod>2026-12-05</lastmod>

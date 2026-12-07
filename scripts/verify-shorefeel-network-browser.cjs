@@ -32,7 +32,7 @@ const locations=[
  {slug:'miners-beach',name:'Miners Beach',lake:'Lake Superior',swimming:true}
 ];
 const sources=Object.fromEntries(['beachguard','weather','buoys','hazards','swim_risk'].map(k=>[k,{
- label:k==='weather'?'Open-Meteo forecast':'Official source',status:k==='weather'?'live':'unavailable',
+ label:k==='weather'?'National Weather Service point forecast':'Official source',status:k==='weather'?'live':'unavailable',
  active_alert_count:null
 }]));
 function payload(place,mode){

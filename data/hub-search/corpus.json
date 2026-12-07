@@ -973,6 +973,16 @@
    "href": "/sturgeon-bay-ship-watch/"
   },
   {
+   "id": "rogers-city-freighter-watch",
+   "title": "Rogers City Freighter & Calcite Watch",
+   "tags": "boating planning freighters ship watch great-lakes ais michigan rogers city calcite lake huron quarry limestone harbor view",
+   "place": "",
+   "kind": "Limestone port ship watch",
+   "description": "Check recent Calcite-area ship reports and other vessels reporting Calcite as destination, then choose Harbor View Park or Quarry View.",
+   "months": "4,5,6,7,8,9,10,11,12",
+   "href": "/rogers-city-freighter-watch/"
+  },
+  {
    "id": "calumet-river-watch",
    "title": "Chicago Calumet River Freighter & Bridge Watch",
    "tags": "boating planning ships river bridge watching chicago calumet industrial great-lakes",
@@ -1097,8 +1107,8 @@
    "title": "Great Lakes Ship Tracker Live, Freighters and AIS Map",
    "tags": "boating freighters ships tracking ais vessel great-lakes",
    "place": "",
-   "kind": "Live data",
-   "description": "A live lake-wide AIS vessel map with one-tap views for the Soo Locks, Mackinac, Duluth, Port Huron, Detroit, and Saginaw Bay, plus nearby NOAA conditions and named passage links.",
+   "kind": "Lake-wide freighter tracker",
+   "description": "A live lake-wide AIS map of freighters with one-tap views for the Soo Locks, Mackinac, Duluth, Port Huron, Detroit, and Saginaw Bay, plus nearby NOAA conditions and named passage links.",
    "months": "4,5,6,7,8,9,10,11",
    "href": "/great-lakes-freighter-tracking/"
   },

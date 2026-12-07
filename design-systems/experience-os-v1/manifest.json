@@ -1,7 +1,7 @@
 {
   "id": "EXPERIENCE_OS_V1",
-  "version": "1.2.1",
-  "reviewedAt": "2026-10-31",
+  "version": "2.0.0",
+  "reviewedAt": "2026-12-06",
   "status": "source-only",
   "root": "design-systems/experience-os-v1",
   "extends": [
@@ -28,7 +28,11 @@
     "docs/PILOT_LESSONS_V1_2.md",
     "docs/V1_2_OPERATING_KIT.md",
     "docs/GOOSEBERRY_PILOT_20261031.md",
-    "docs/PURPOSEFUL_MOTION.md"
+    "docs/PURPOSEFUL_MOTION.md",
+    "docs/VERSION_RESOLUTION.md",
+    "docs/EXPERIENCE_OS_2.md",
+    "docs/ADVERSARIAL_VALIDATION_PROGRAM.md",
+    "docs/benchmark-calibration.md"
   ],
   "templates": [
     "templates/EXPERIENCE_BRIEF.md",
@@ -50,5 +54,14 @@
     "example": "design-systems/experience-os-v1/examples/gooseberry-release-record.json",
     "notes": "Strictly source-only; do not equate passing record checks with browser/production/live or visitor outcome verification"
   },
-  "purposefulMotion": "Optional verified-data-bound interaction; see docs/PURPOSEFUL_MOTION.md; requires reduced-motion/manual/data-failure tests"
+  "purposefulMotion": "Optional verified-data-bound interaction; see docs/PURPOSEFUL_MOTION.md; requires reduced-motion/manual/data-failure tests",
+  "previousVersion": "1.2.1",
+  "creativeAuthority": {
+    "spec": "docs/EXPERIENCE_OS_2.md",
+    "policy": "experience-value.json",
+    "validator": "lib/creative-acceptance.mjs",
+    "mode": "active-on-main",
+    "portfolioMigration": "hold-pending-independent-comparative-evidence",
+    "dimensionMinimum": 85
+  }
 }

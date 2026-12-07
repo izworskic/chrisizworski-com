@@ -1,57 +1,68 @@
 'use strict';
+// Real-browser check of Sturgeon Bay Ship Watch against fixture data: answer card, canal line, map,
+// cameras, bridge rule card, fleet timeline, outage and empty states, no-JS fallback and layout overflow.
 const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),http=require('node:http');
 const root=path.resolve('public'),out=path.resolve('artifacts/sturgeon-bay-browser');fs.mkdirSync(out,{recursive:true});
-const server=http.createServer((req,res)=>{let file=path.resolve(root,'.'+new URL(req.url,'http://local').pathname);if(!file.startsWith(root+path.sep))return res.writeHead(403).end();try{if(fs.statSync(file).isDirectory())file=path.join(file,'index.html');res.setHeader('content-type',({'.html':'text/html','.css':'text/css','.js':'text/javascript','.json':'application/json','.png':'image/png'})[path.extname(file)]||'application/octet-stream');res.end(fs.readFileSync(file));}catch{res.writeHead(404).end();}});
-(async()=>{await new Promise(r=>server.listen(0,'127.0.0.1',r));const base='http://127.0.0.1:'+server.address().port,route='/sturgeon-bay-ship-watch/';const b=await chromium.launch({executablePath:process.env.CHROME_PATH||undefined,headless:true,args:['--no-sandbox','--disable-dev-shm-usage']});
-try{
-for(const width of [360,390,768,1280,1440]){
- const c=await b.newContext({viewport:{width,height:900},reducedMotion:'reduce'});let state='fresh';const season=require('../public/sturgeon-bay-ship-watch/evidence.js').season(require('../public/sturgeon-bay-ship-watch/evidence.js').localDay());
- await c.route('**/*',r=>{const u=new URL(r.request().url());if(u.pathname==='/api/freighter-ais')return r.fulfill(state==='blocked'?{status:403,json:{}}:state==='fail'?{status:502,json:{}}:{json:{ok:true,displayPolicy:'authorized-ship-watch-v1',checkedAt:new Date().toISOString(),attribution:[{source:'aishub',credit:'TEST FIXTURE ONLY'}],vessels:state==='empty'?[]:[{mmsi:'123456789',name:'FIXTURE SHIP',lat:44.83,lon:-87.38,seen:new Date(Date.now()-60000).toISOString(),speedKnots:5,course:90,shipType:70,lengthMeters:305,source:'aishub'}]}});if(u.pathname==='/assets/freighter-layup-live-season.json')return r.fulfill({json:{schemaVersion:1,season,events:[]}});if(u.pathname==='/api/carto-basemap-config')return r.fulfill({status:503,json:{}});return u.origin===base?r.continue():r.abort();});
- const p=await c.newPage(),errors=[];p.on('pageerror',e=>errors.push(e.message));await p.goto(base+route);await p.waitForFunction(()=>document.querySelector('#map-status').textContent.includes('Basemap unavailable'));
- await p.waitForFunction(()=>document.querySelector('#fleet-status').textContent.includes('Actual fleet presence unknown'));
- await p.locator('#history-season').locator('option[value="2025-26"]').waitFor({state:'attached'});
- await p.waitForFunction(()=>/^No Sturgeon Bay arrivals reported yet this winter\.|^The winter fleet is not in season\./.test(document.querySelector('#fleet-answer').textContent));assert.match(await p.locator('#fleet-answer').innerText(),/Recorded arrivals in past winters came Jan 5 to Jan 21\./);
- assert.match(await p.locator('#bridge-answer').innerText(),/Rule only; actual openings are not shown\./);assert.equal(await p.locator('#fleet-timeline').isVisible(),true);assert.equal(await p.locator('#tl-list li').count(),4);assert.equal(await p.locator('#tl-track b').count(),4);assert.match(await p.locator('#tl-list li').first().innerText(),/James R\. Barker arrived Jan 5, 2026/);
- assert.equal(await p.locator('#harbor-map path.leaflet-interactive').count(),6);assert.equal(await p.locator('#harbor-map .leaflet-overlay-pane path:not(.leaflet-interactive)').count(),3);
- for(const id of ['maple','michigan','maple','museum']){await p.locator('[data-place="'+id+'"]').click();assert.equal(await p.locator('[data-place="'+id+'"]').getAttribute('aria-pressed'),'true');assert.ok(await p.locator('#place-detail h3').innerText());}
- assert.equal(await p.locator('#place-detail a[href*="google.com/maps/search"]').count(),1);
- const date=p.locator('#rule-date');for(const [d,bv,mp] of [['2026-03-14','12-hour','12-hour'],['2026-03-15','On signal',':15 and :45'],['2026-12-01','12-hour',':15 and :45']]){await date.fill(d);assert.ok((await p.locator('#rule-bayview').innerText()).includes(bv));assert.ok((await p.locator('#rule-maple').innerText()).includes(mp));}
- await p.getByText('Explore past winter records',{exact:true}).click();await p.locator('#history-season').selectOption('2025-26');assert.match(await p.locator('#history-events').innerText(),/James R. Barker/);await p.locator('#history-season').selectOption('2024-25');assert.match(await p.locator('#history-events').innerText(),/Paul R. Tregurtha/);await p.locator('#history-season').selectOption('2025-26');
- assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);await p.locator('#ais-vessels').getByRole('button',{name:'FIXTURE SHIP'}).waitFor();await p.locator('#ais-vessels button').focus();await p.locator('#ais-vessels button').press('Enter');assert.equal(await p.locator('#ais-vessels button').evaluate(el=>document.activeElement===el),true);assert.match(await p.locator('#ais-detail').innerText(),/FIXTURE SHIP/);assert.equal(await p.locator('.live-vessel-marker').count(),1);state='fail';await p.locator('#ais-refresh').click();await p.waitForFunction(()=>document.querySelector('#ais-status').textContent.includes('Refresh failed'));assert.equal(await p.locator('.live-vessel-marker').count(),1);state='empty';await p.locator('#ais-refresh').click();await p.waitForFunction(()=>document.querySelector('#ais-vessels').textContent.includes('No qualifying'));assert.equal(await p.locator('.live-vessel-marker').count(),0);state='fresh';await p.locator('#ais-refresh').click();await p.locator('#ais-vessels button').waitFor();state='blocked';await p.locator('#ais-refresh').click();await p.waitForFunction(()=>document.querySelector('#ais-status').textContent.includes('authorization unavailable'));assert.equal(await p.locator('.live-vessel-marker').count(),0);assert.deepEqual(errors,[]);
- await p.evaluate(()=>scrollTo(0,0));await p.screenshot({path:path.join(out,'fixture-'+width+'.png'),fullPage:true});await c.close();
-}
-for(const mode of ['populated','unavailable']){
- const c=await b.newContext(),season=require('../public/sturgeon-bay-ship-watch/evidence.js').season(require('../public/sturgeon-bay-ship-watch/evidence.js').localDay()),day=require('../public/sturgeon-bay-ship-watch/evidence.js').localDay();
- await c.route('**/*',r=>{const u=new URL(r.request().url());if(u.pathname==='/assets/freighter-layup-live-season.json')return r.fulfill(mode==='unavailable'?{status:503,json:{}}:{json:{schemaVersion:1,season,updatedAt:new Date().toISOString(),events:[{vessel:{name:'FIXTURE WINTER SHIP',key:'fixture-winter-ship'},harborId:'sturgeon-bay',kind:'arrival',date:day,confidence:'reported',source:{url:'https://example.com/evidence',publisher:'Fixture source'}}]}});if(u.pathname.startsWith('/api/'))return r.fulfill({status:503,json:{}});return u.origin===base?r.continue():r.abort();});
- const p=await c.newPage();await p.goto(base+route);if(mode==='populated'){await p.locator('#fleet-events').getByText(/FIXTURE WINTER SHIP/).waitFor();await p.waitForFunction(()=>document.querySelector('#fleet-answer').textContent.includes('1 dated Sturgeon Bay report this winter; latest: FIXTURE WINTER SHIP'));assert.match(await p.locator('#fleet-status').innerText(),/not a current vessel census/);}else{await p.waitForFunction(()=>document.querySelector('#fleet-status').textContent.includes('evidence unavailable'));await p.waitForFunction(()=>document.querySelector('#fleet-answer').textContent.startsWith('Current winter reports are unavailable'));}await c.close();
-}
-// Harbor camera viewer: no player request before the viewer is reached, one player at a time, wrap, select, keyboard.
-{const c=await b.newContext({viewport:{width:390,height:844},reducedMotion:'reduce'});const camRequests=[];await c.route('**/*',r=>{const u=new URL(r.request().url());if(u.hostname==='www.youtube-nocookie.com'){camRequests.push(u.href);return r.fulfill({status:200,contentType:'text/html',body:'<!doctype html><title>fixture player</title>'});}if(u.pathname.startsWith('/api/'))return r.fulfill({status:503,json:{}});return u.origin===base?r.continue():r.abort();});
- const p=await c.newPage(),errors=[];p.on('pageerror',e=>errors.push(e.message));await p.goto(base+route);await p.locator('#cam-carousel').waitFor({state:'visible'});assert.equal(await p.locator('#cam-sources').isHidden(),true);
- await p.waitForTimeout(400);assert.equal(await p.locator('#cam-frame iframe').count(),0);assert.deepEqual(camRequests,[]);
- const src=()=>p.locator('#cam-frame iframe').getAttribute('src'),rulesTop=()=>p.locator('#rules-title').evaluate(el=>el.getBoundingClientRect().top+scrollY);const before=await rulesTop();await p.locator('#cam-carousel').scrollIntoViewIfNeeded();await p.locator('#cam-frame iframe').waitFor();assert.equal(await rulesTop(),before,'camera load does not move the page');assert.equal(await p.locator('#cam-frame iframe').getAttribute('loading'),'lazy');
- assert.match(await src(),/^https:\/\/www\.youtube-nocookie\.com\/embed\/ZYKB7IqxMZ4\?/);assert.match(await p.locator('#cam-position').innerText(),/Camera 1 of 2/);
- await p.locator('#cam-next').click();assert.match(await src(),/bUomNllBJRU/);assert.equal(await p.locator('#cam-frame iframe').count(),1);assert.match(await p.locator('#cam-source').getAttribute('href'),/bUomNllBJRU/);
- await p.locator('#cam-next').click();assert.match(await src(),/ZYKB7IqxMZ4/);await p.locator('#cam-prev').click();assert.match(await src(),/bUomNllBJRU/);
- await p.locator('#cam-select').selectOption('0');assert.match(await src(),/ZYKB7IqxMZ4/);await p.locator('#cam-next').focus();await p.keyboard.press('Enter');assert.equal(await p.locator('#cam-next').evaluate(el=>document.activeElement===el),true);assert.match(await src(),/bUomNllBJRU/);
- assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);assert.deepEqual(errors,[]);await p.locator('#harbor-cameras').screenshot({path:path.join(out,'harbor-cameras-390.png')});await c.close();}
-const no=await b.newContext({javaScriptEnabled:false});const p=await no.newPage();await p.goto(base+route);assert.match(await p.locator('body').innerText(),/actual bridge openings are not verified/i);assert.equal(await p.locator('#cam-sources a[data-camera-video]').count(),2);assert.equal(await p.locator('#cam-carousel').isHidden(),true);assert.equal(await p.locator('#place-detail a[href*="google.com/maps/search"]').count(),1);await no.close();
-// Low/slow scenario: bounded Chromium emulation, no external data needed for first answer.
-const slow=await b.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,deviceScaleFactor:1,reducedMotion:'reduce'});const sp=await slow.newPage();const cdp=await slow.newCDPSession(sp);await cdp.send('Emulation.setCPUThrottlingRate',{rate:4});await slow.route('**/*',async r=>{const u=new URL(r.request().url());if(u.origin!==base)return r.abort();if(u.pathname.startsWith('/api/'))return r.fulfill({status:503,json:{}});if(/\.(js|json|css)$/.test(u.pathname))await new Promise(resolve=>setTimeout(resolve,650));return r.continue();});
-const start=Date.now();await sp.goto(base+route,{waitUntil:'commit'});await sp.locator('#answer-title').waitFor({state:'visible',timeout:12000});const firstAnswerMs=Date.now()-start;assert.ok(firstAnswerMs<12000);await sp.waitForFunction(()=>document.querySelector('#map-status').textContent.includes('Basemap unavailable'));await sp.locator('[data-place="maple"]').tap();assert.match(await sp.locator('#place-detail h3').innerText(),/Maple-Oregon/);await sp.locator('[data-place="museum"]').tap();assert.match(await sp.locator('#place-detail h3').innerText(),/Maritime Museum/);assert.equal(await sp.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);await sp.evaluate(()=>scrollTo(0,0));await sp.screenshot({path:path.join(out,'slow-touch-390.png'),fullPage:true});console.log('LOW_SLOW_TOUCH_PASS firstAnswerMs='+firstAnswerMs+' (local throttled fixture, not real-user CWV)');await slow.close();
-// Actual provider tiles at two zoom levels on mobile and desktop, independent of AIS or winter data.
-for(const width of [390,1440]){
- const live=await b.newContext({viewport:{width,height:844}});let stage='config';try{
- const resp=await live.request.get('https://chrisizworski.com/api/carto-basemap-config',{timeout:12000});if(!resp.ok())throw Error('Map config unavailable');const cfg=await resp.json();if(cfg.provider!=='CARTO'||!cfg.key)throw Error('Map config invalid');
- await live.route('**/*',r=>{const u=new URL(r.request().url());if(u.origin===base&&u.pathname==='/api/carto-basemap-config')return r.fulfill({json:cfg});return u.origin===base||u.hostname==='a.basemaps.cartocdn.com'?r.continue():r.abort();});
- const page=await live.newPage();stage='tiles initial';await page.goto(base+route);await page.waitForFunction(()=>document.querySelector('#map-status').textContent.startsWith('CARTO base map'),null,{timeout:18000});
- await page.screenshot({path:path.join(out,'actual-carto-initial-'+width+'.png'),fullPage:true});stage='tiles zoom';const oldSrc=await page.locator('.leaflet-tile-loaded').first().getAttribute('src');await page.locator('.leaflet-control-zoom-in').click();
- await page.waitForFunction(old=>{const host=document.querySelector('#harbor-map'),box=host.getBoundingClientRect(),tiles=[...host.querySelectorAll('.leaflet-tile-loaded')].filter(t=>{const r=t.getBoundingClientRect();return r.right>box.left&&r.left<box.right&&r.bottom>box.top&&r.top<box.bottom});return document.querySelector('#map-status').textContent.startsWith('CARTO base map')&&tiles.length>0&&tiles.some(t=>t.getAttribute('src')!==old)&&tiles.every(t=>t.complete&&t.naturalWidth>0);},oldSrc,{timeout:18000});
- await page.screenshot({path:path.join(out,'actual-carto-'+width+'.png'),fullPage:true});console.log('LIVE_CARTO_TILES_RENDERED width='+width);
- }catch(e){throw Error('Real CARTO '+width+' failed at '+stage);}finally{await live.close();}
-}
-// Source-backed neighboring product comparison screenshots, fixture state (not public production).
-const compare=await b.newContext({viewport:{width:1440,height:900},reducedMotion:'reduce'});await compare.route('**/*',r=>{const u=new URL(r.request().url());if(u.origin===base&&u.pathname.startsWith('/api/'))return r.fulfill({status:503,json:{}});return u.origin===base?r.continue():r.abort();});
-for(const name of ['marquette-ore-dock','two-harbors-ore-dock','sturgeon-bay-ship-watch']){const p=await compare.newPage();await p.goto(base+'/'+name+'/',{waitUntil:'domcontentloaded'});await p.locator('h1').waitFor({state:'visible'});await p.screenshot({path:path.join(out,'comparison-'+name+'.png')});await p.close();}await compare.close();
-console.log('PASS: five viewport fixture, map fallback, selection reversal, date boundaries, canonical history, AIS selection, outage, empty, revocation, no-JS. Real provider reported separately.');
-}finally{await b.close();server.close();}})().catch(e=>{console.error(e);server.close();process.exitCode=1;});
+const types={'.html':'text/html','.css':'text/css','.js':'text/javascript','.json':'application/json','.png':'image/png','.svg':'image/svg+xml'};
+const server=http.createServer((req,res)=>{let file=path.resolve(root,'.'+new URL(req.url,'http://local').pathname);if(!file.startsWith(root+path.sep))return res.writeHead(403).end();try{if(fs.statSync(file).isDirectory())file=path.join(file,'index.html');res.setHeader('content-type',types[path.extname(file)]||'application/octet-stream');res.end(fs.readFileSync(file));}catch{res.writeHead(404).end();}});
+const fixture=mode=>{const now=new Date().toISOString();const vessels=mode==='empty'?[]:[
+ {mmsi:'111111111',name:'FIXTURE INBOUND',lat:44.808,lon:-87.333,seen:now,speedKnots:6.4,course:308,source:'aishub',lengthMeters:305},
+ {mmsi:'222222222',name:'FIXTURE MOORED',lat:44.8409,lon:-87.3827,seen:now,speedKnots:0,course:330,source:'aishub',lengthMeters:68}];
+ return {ok:true,displayPolicy:'authorized-ship-watch-v1',checkedAt:now,attribution:[{source:'aishub',credit:'TEST FIXTURE ONLY'}],vessels};};
+(async()=>{
+ await new Promise(r=>server.listen(0,'127.0.0.1',r));const base='http://127.0.0.1:'+server.address().port,route=base+'/sturgeon-bay-ship-watch/';
+ const b=await chromium.launch({executablePath:process.env.CHROME_PATH||undefined,headless:true,args:['--no-sandbox','--disable-dev-shm-usage']});
+ try{
+  for(const width of [360,390,768,1280,1440]){
+   const c=await b.newContext({viewport:{width,height:900},reducedMotion:'reduce'});const cams=[];
+   await c.route('**/*',r=>{const u=new URL(r.request().url());
+    if(u.pathname==='/api/freighter-ais')return r.fulfill({json:fixture('ships')});
+    if(u.pathname==='/api/carto-basemap-config')return r.fulfill({status:503,json:{}});
+    if(u.hostname==='www.youtube-nocookie.com'){cams.push(u.href);return r.fulfill({status:200,contentType:'text/html',body:'<!doctype html><title>fixture player</title>'});}
+    return u.origin===base?r.continue():r.abort();});
+   const p=await c.newPage(),errors=[];p.on('pageerror',e=>errors.push(e.message));await p.goto(route);
+   await p.waitForFunction(()=>document.querySelector('#now-title').textContent.includes('moving'));
+   assert.equal(await p.locator('#now-title').innerText(),'A ship is moving in the canal, 1 more stopped');
+   const first=await p.locator('.now-ships li').first().innerText();
+   assert.match(first,/FIXTURE INBOUND/);assert.match(first,/Moving west toward downtown at 6\.4 knots, in the ship canal, east of the Bayview Bridge/);assert.match(first,/Next bridge on its heading: Bayview Bridge/);
+   assert.match(await p.locator('.now-ships li').nth(1).innerText(),/Stopped just past the Michigan Street Bridge/);
+   assert.equal(await p.locator('#canal-ships .ship-dot .ship-glyph svg').count(),2);assert.equal(await p.locator('#canal-ships .ship-dot.to-east').count(),0);
+   assert.equal(await p.locator('#harbor-map .map-vessel .ship-glyph svg').count(),2);
+   assert.match(await p.locator('#ans-bridges').innerText(),/not live bridge status\.$/);
+   assert.equal(await p.locator('table.data td.today').count(),3);
+   await p.waitForFunction(()=>!document.querySelector('#fleet-timeline').hidden);assert.equal(await p.locator('#tl-list li').count(),4);
+   assert.match(await p.locator('#fleet-answer').innerText(),/Recorded arrivals in past winters came Jan 5 to Jan 21\.|^\d+ dated Sturgeon Bay report/);
+   assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true,'no page-level sideways scroll at '+width);
+   // Dots sit inside the canal strip on every width
+   const inside=await p.evaluate(()=>{const box=document.querySelector('#canal').getBoundingClientRect();return [...document.querySelectorAll('#canal-ships .ship-dot')].every(d=>{const r=d.getBoundingClientRect();return r.left>=box.left-20&&r.right<=box.right+20&&r.top>=box.top-20&&r.bottom<=box.bottom+20;});});
+   assert.ok(inside,'ship dots inside the canal line at '+width);
+   assert.deepEqual(cams,[],'no camera request before the viewer is reached');
+   await p.screenshot({path:path.join(out,'first-screen-'+width+'.png')});
+   const below=()=>p.locator('#map-title').evaluate(el=>el.getBoundingClientRect().top+scrollY);const before=await below();
+   await p.locator('#cam-frame').scrollIntoViewIfNeeded();await p.locator('#cam-frame iframe').waitFor();
+   assert.equal(await below(),before,'camera load does not move the page');
+   assert.match(await p.locator('#cam-frame iframe').getAttribute('src'),/embed\/ZYKB7IqxMZ4\?/);
+   await p.getByRole('button',{name:'Tower View South'}).click();assert.match(await p.locator('#cam-frame iframe').getAttribute('src'),/bUomNllBJRU/);assert.equal(await p.locator('#cam-frame iframe').count(),1);
+   assert.equal(await p.getByRole('button',{name:'Tower View South'}).getAttribute('aria-pressed'),'true');
+   const size=await p.locator('#cam-frame').evaluate(el=>{const r=el.getBoundingClientRect();return r.width/r.height;});assert.ok(Math.abs(size-16/9)<.03,'camera 16:9');
+   await p.locator('#ais-vessels button').first().click();assert.equal(await p.locator('#ais-vessels button').first().getAttribute('aria-pressed'),'true');
+   assert.deepEqual(errors,[]);
+   await p.screenshot({path:path.join(out,'page-'+width+'.png'),fullPage:true});await c.close();
+  }
+  for(const mode of ['empty','fail']){
+   const c=await b.newContext({viewport:{width:390,height:844}});
+   await c.route('**/*',r=>{const u=new URL(r.request().url());if(u.pathname==='/api/freighter-ais')return r.fulfill(mode==='fail'?{status:502,json:{}}:{json:fixture('empty')});return u.origin===base?r.continue():r.abort();});
+   const p=await c.newPage();await p.goto(route);
+   const want=mode==='fail'?'Ship reports are unavailable right now':'No ships reported in the harbor right now';
+   await p.waitForFunction(t=>document.querySelector('#now-title').textContent===t,want);
+   assert.equal(await p.locator('#canal-ships .ship-dot').count(),0);await c.close();
+  }
+  const no=await b.newContext({javaScriptEnabled:false});const p=await no.newPage();await p.goto(route);
+  const body=await p.locator('body').innerText();
+  assert.match(body,/not live bridge status/);assert.match(body,/No public arrival schedule exists/);
+  assert.equal(await p.locator('#cam-sources a[data-camera-video]').count(),2);assert.equal(await p.locator('#cam-viewer').isHidden(),true);
+  assert.equal(await p.locator('[data-js-only]').first().isHidden(),true);
+  await p.screenshot({path:path.join(out,'no-js.png'),fullPage:true});await no.close();
+  console.log('PASS: five widths with fixture ships, canal placement, map markers, camera on reach and switch, empty, outage and no-JS.');
+ }finally{await b.close();server.close();}
+})().catch(e=>{console.error(e);server.close();process.exitCode=1;});

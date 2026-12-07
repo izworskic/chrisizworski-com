@@ -35,7 +35,13 @@ test('the production generator emits nine distinct, crawlable pages with one cre
   for (const page of iceOutPages) {
     const html = await fs.readFile(path.join(directory, page.slug, 'index.html'), 'utf8');
     assert.equal((html.match(/Built by <a href="https:\/\/chrisizworski\.com\/chris-izworski\/">/g) || []).length, 1);
-    assert.match(html, /src="https:\/\/lspp-ice-out\.vercel\.app\/north-america\/app\.js\?v=lake-search-v4"/);
+    assert.match(html, /src="https:\/\/lspp-ice-out\.vercel\.app\/north-america\/app\.js\?v=satellite-continuity-v1"/);
+    const source=html.indexOf('src="https://lspp-ice-out.vercel.app/north-america/satellite-source.js?v=1"');
+    const app=html.indexOf('src="https://lspp-ice-out.vercel.app/north-america/app.js?v=satellite-continuity-v1"');
+    assert.ok(source>=0&&source<app,'shared source must load before app');
+    assert.match(html,/styles\.css\?v=satellite-continuity-v1/);
+    for(const sensor of ['auto','noaa21','noaa20','modis','viirs','aqua'])assert.ok(html.includes('<option value="'+sensor+'">'));
+    assert.doesNotMatch(html,/lake-search-v4/);
   }
 });
 
