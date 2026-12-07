@@ -26,19 +26,17 @@
 
 ## Scoring
 
-| Category | Weight | Observed score 0–5 or NOT MEASURED | Evidence |
+| Dimension | Weight | Observed score 0–100 or NOT MEASURED | Evidence |
 | --- | ---: | --- | --- |
-| Visitor decision | 25 | | |
-| Distinct experience | 15 | | |
-| Causal interactions | 15 | | |
-| Truth and provenance | 15 | | |
-| Visual / photography | 10 | | |
-| Mobile and accessibility | 10 | | |
-| Performance and failure | 5 | | |
-| Integration / SEO / ads | 5 | | |
+| U Utility | 25 | | |
+| D Decision clarity | 20 | | |
+| V Visual/emotional quality | 20 | | |
+| I Interaction | 15 | | |
+| C Communication | 10 | | |
+| R Return/distinctiveness | 10 | | |
 
-Weighted total: [not measured until all categories observed]; any category below 4/5? [yes/no/unknown].
-All `QA_SCORECARD.md` hard gates pass? [yes/no/unknown]. Merge allowed? [yes/no; owner CI takes precedence].
+Weighted total: [not measured until all categories observed]; any dimension below 85/100? [yes/no/unknown].
+Independent exact-head creative reviewer, blind five-second receipt, veto evidence and separate engineering reviewer: [links / NOT MEASURED]. Validate creative receipt against externally resolved head and owner authorization. All `QA_SCORECARD.md` hard gates pass? [yes/no/unknown]. Merge allowed? [yes/no; owner CI takes precedence].
 
 ## Fallback checks
 

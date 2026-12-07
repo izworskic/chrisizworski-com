@@ -170,7 +170,7 @@ Create original, useful, trusted digital products for real visitor decisions. De
 | Product Engineering OS (this document) | Proposed routing and evidence index | Decide which process and capabilities a task actually needs. Do not invent another release rubric. |
 | Repository governance | [AGENTS.md](../AGENTS.md), [CLAUDE.md](../CLAUDE.md), [.github/copilot-instructions.md](../.github/copilot-instructions.md) and the actual owning repo | Ownership, user intent, protected contracts, scope and approval |
 | Experience OS | [Experience OS instructions](../design-systems/experience-os-v1/AGENTS.md) | Visitor task, research, design, accessibility and acceptance; resolve current canonical version |
-| Experience Investment | [Skill](../.agents/skills/experience-investment/SKILL.md) | Choose which investment and compare two credible concepts |
+| Experience Investment | [Skill](../.agents/skills/experience-investment/SKILL.md) | Choose which investment and compare three credible concepts |
 | Python Intelligence OS | [README](../design-systems/python-intelligence-os-v1/README.md) | Scientific and analytical engineering, model/source validation, smallest capable stack |
 | Experience Foundry | [README](../experience-foundry/README.md), [improvement cycle](../experience-foundry/docs/IMPROVEMENT_CYCLE.md) | Implement the selected existing-tool improvement and demonstrate it with replay |
 | Production Design Standard | [Candidate standard](PRODUCTION_DESIGN_STANDARD_DRAFT.md), [reference lab](../design-systems/production-design-pilot/README.md) | Proposed art direction, reusable component contracts, visual continuity, anti-slop and visual evidence |
@@ -225,9 +225,9 @@ The change-intake skill is authoritative for risk-tiered review and exact-head r
 1. Locate: authoritative source, canonical, generated outputs, open PRs, existing engines/components, source age, main verification and scope.
 2. Diagnose: visitor question, first useful answer, observed friction, baseline and uncertainty; distinguish bug, design debt, source failure and opportunity.
 3. Route: select only necessary skills from the catalog. State why and name material near misses rejected. Candidate methods require evaluation, and explicit capabilities require permission.
-4. Design: compare two credible concepts for substantial work. For substantial current-tool investments examine at least three opportunities under Foundry. Record purpose-driven differences from two related site tools. Choose the least complex technology that solves the problem; compare existing HTML/CSS/JS, backend, Python, Rust and Java as required by Experience Investment.
+4. Design: compare three credible concepts for substantial work. For substantial current-tool investments examine at least three opportunities under Foundry. Record purpose-driven differences from two related site tools. Choose the least complex technology that solves the problem; compare existing HTML/CSS/JS, backend, Python, Rust and Java as required by Experience Investment.
 5. Build: reuse authoritative engines and tested components, change smallest coherent scope. Do not clone layouts or introduce dependencies, APIs, paid services, new build steps, cron, Redis or unapproved infrastructure. Maintain useful static answers, source links, privacy, SEO/Person and Auto ads. Evaluate candidate design guidance only within its approved pilot until activated.
-6. Prove: same before/after scenario or holdout, targeted tests, actual render, failure states, full owner CI. For substantial work, Foundry replay must demonstrate at least one gain with preservation; structural evidence is not behavioral proof. Inspect browser screenshots rather than counting them. Existing Experience OS >=90/100, every area >=4/5, and all hard gates remain authoritative for substantial releases.
+6. Prove: same before/after scenario or holdout, targeted tests, actual render, failure states, full owner CI. For substantial work, Foundry replay must demonstrate at least one gain with preservation; structural evidence is not behavioral proof. Inspect browser screenshots rather than counting them. Experience OS 2.0 independent EVS >=90/100, every dimension >=85/100, all creative vetoes, and separate engineering acceptance including all existing hard gates remain authoritative for substantial releases.
 7. Release and learn: separate committed, PR open, full checks passed, merged, matching deployment READY, live verified and measured visitor outcome. Do not infer any stage from another. Open PR, no auto-merge. Capture proven reusable component or lesson; do not claim traffic, revenue or retention uplift without comparable evidence.
 
 ### Permanent search and creator-identity checkpoint
@@ -263,7 +263,7 @@ The linked SKILL.md is the actual method. This index describes routing and expec
 
 | Skill | Select when | Required output | Routing |
 | --- | --- | --- | --- |
-| [experience-investment](../.agents/skills/experience-investment/SKILL.md) | Substantial visitor tool, UX review or redesign | Visitor job, two real concepts, design/technology choice, evidence | Automatic for major visitor work |
+| [experience-investment](../.agents/skills/experience-investment/SKILL.md) | Substantial visitor tool, UX review or redesign | Visitor job, three real concepts, design/technology choice, evidence | Automatic for major visitor work |
 | [design-reconnaissance](../.agents/skills/design-reconnaissance/SKILL.md) | Compare external design approaches | Dated observations and original alternatives | When relevant; external tools opt-in |
 | [editorial-diagrams](../.agents/skills/editorial-diagrams/SKILL.md) | Explain real physical mechanisms | Accessible sourced diagram and static equivalent | When relevant |
 | [interactive-2d-scenes](../.agents/skills/interactive-2d-scenes/SKILL.md) | Motion genuinely teaches or changes an answer | Smallest capable rendering stack and fallback | When relevant |
@@ -375,7 +375,7 @@ Baseline SHA and existing PR / main status:
 Selected capabilities and reasons:
 Rejected near misses / explicit-only permissions:
 Relevant existing components and engines:
-Two concepts / selected design and technology:
+Three credible concepts / selected design and technology:
 Three opportunities (Foundry when applicable):
 Source and data contract / uncertainty / failure path:
 Protected facts, SEO, creator identity/name-SERP evidence, ads, privacy, cost, scope:
