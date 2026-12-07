@@ -1,0 +1,142 @@
+{
+  "version": "2.0.0",
+  "status": "release-candidate",
+  "dimensions": {
+    "U": 25,
+    "D": 20,
+    "V": 20,
+    "I": 15,
+    "C": 10,
+    "R": 10
+  },
+  "overallMinimum": 90,
+  "dimensionMinimum": 85,
+  "calibration": [
+    [
+      0,
+      39,
+      "deficient"
+    ],
+    [
+      40,
+      59,
+      "functional but poor"
+    ],
+    [
+      60,
+      74,
+      "ordinary"
+    ],
+    [
+      75,
+      84,
+      "good professional"
+    ],
+    [
+      85,
+      89,
+      "very good"
+    ],
+    [
+      90,
+      94,
+      "exceptional"
+    ],
+    [
+      95,
+      97,
+      "reference-quality"
+    ],
+    [
+      98,
+      100,
+      "rare outstanding"
+    ]
+  ],
+  "vetoes": [
+    {
+      "id": "purpose",
+      "allowNotApplicable": false
+    },
+    {
+      "id": "primary-task-buried",
+      "allowNotApplicable": false
+    },
+    {
+      "id": "missing-data-dominance",
+      "allowNotApplicable": false
+    },
+    {
+      "id": "technical-first",
+      "allowNotApplicable": false
+    },
+    {
+      "id": "generic-identity",
+      "allowNotApplicable": false
+    },
+    {
+      "id": "map-afterthought",
+      "allowNotApplicable": true
+    },
+    {
+      "id": "action-discoverability",
+      "allowNotApplicable": false
+    },
+    {
+      "id": "inferior-mobile",
+      "allowNotApplicable": false
+    },
+    {
+      "id": "decorative-visuals",
+      "allowNotApplicable": true
+    },
+    {
+      "id": "false-geography",
+      "allowNotApplicable": true
+    },
+    {
+      "id": "misleading-certainty",
+      "allowNotApplicable": false
+    },
+    {
+      "id": "accessibility-safety-privacy-source",
+      "allowNotApplicable": false
+    },
+    {
+      "id": "code-only-review",
+      "allowNotApplicable": false
+    },
+    {
+      "id": "unsupported-evaluation",
+      "allowNotApplicable": false
+    }
+  ],
+  "benchmarks": {
+    "purposeSeconds": 5,
+    "primaryActionSeconds": 5,
+    "firstUsefulSeconds": 3,
+    "representativeTaskCompletionPercent": 95,
+    "primaryTouchTargetPx": 44,
+    "horizontalOverflowPx": 0,
+    "criticalAccessibilityDefects": 0,
+    "viewports": [
+      360,
+      390,
+      768,
+      1440
+    ],
+    "emptyState": "primary journey remains available",
+    "sourceComprehension": "material distinctions understood",
+    "visualDistinctiveness": "independent reviewer can identify meaningful identity"
+  },
+  "evidenceKinds": [
+    "automated",
+    "expert",
+    "synthetic",
+    "human"
+  ],
+  "requiredConcepts": 3,
+  "minimumExternalReferences": 2,
+  "minimumInternalComparisons": 2,
+  "engineeringAcceptanceSeparate": true
+}
