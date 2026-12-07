@@ -1,0 +1,183 @@
+((r,f)=>{'use strict';const a=f(r);if(typeof module==='object'&&module.exports)module.exports=a;else r.FrozenLighthouseReturn=a;})(typeof self!=='undefined'?self:this,root=>{
+'use strict';
+const STORAGE_KEY='ciz:frozen-lighthouses:lights:v1';
+const VALID_IDS=['st-joseph-outer','st-joseph-inner','south-haven','holland','grand-haven','muskegon','ludington','manistee','frankfort'];
+const LIGHT_LABELS={'st-joseph-outer':'St. Joseph Outer','st-joseph-inner':'St. Joseph Inner','south-haven':'South Haven','holland':'Holland (Big Red)','grand-haven':'Grand Haven','muskegon':'Muskegon','ludington':'Ludington','manistee':'Manistee','frankfort':'Frankfort'};
+const FC_KEYS=['fcCheckedAt','sprayState','windowCount','sprayHours','peakScore'];
+const AL_KEYS=['alertCheckedAt','alertCount','alertSig'];
+const FRESH_MS=90*60000,FUTURE_MS=-60000;
+const nf=Number.isFinite,dp=s=>Date.parse(s||'');
+const fnv=s=>{let h=2166136261;for(let i=0;i<s.length;i++)h=Math.imul(h^s.charCodeAt(i),16777619);return (h>>>0).toString(16);};
+
+function lightUrl(id){
+ return VALID_IDS.includes(id)?'https://chrisizworski.com/frozen-lighthouses-michigan/?light='+id+'#forecast-desk':null;
+}
+
+function extractPierBaseline(data,pierId,nowMs){
+ const now=nf(nowMs)?nowMs:Date.now();
+ const genMs=dp(data?.generatedAt);
+ const pktOk=Boolean(data&&Array.isArray(data.piers)&&nf(genMs)&&now-genMs>=FUTURE_MS&&now-genMs<=FRESH_MS);
+ const pier=pktOk?data.piers.find(p=>p?.id===pierId):null;
+ const fcOk=Boolean(pier&&pier.available&&Array.isArray(pier.hours)&&pier.hours.length>0&&pier.hours.every(h=>h&&nf(h.score)));
+ let fcCheckedAt=null,sprayState=null,windowCount=null,sprayHours=null,peakScore=null;
+ if(fcOk){
+  sprayHours=pier.hours.filter(h=>h.score>0).length;
+  peakScore=pier.hours.reduce((m,h)=>h.score>m?h.score:m,0);
+  windowCount=Array.isArray(pier.windows)?pier.windows.length:(sprayHours>0?1:0);
+  sprayState=sprayHours>0?'spray':'none';
+  fcCheckedAt=data.generatedAt;
+ }
+ const alMs=dp(pier?.alerts?.updatedAt);
+ const alOk=Boolean(pier&&pier.alerts?.status==='complete'&&Array.isArray(pier.alerts.events)&&nf(alMs)&&now-alMs>=FUTURE_MS&&now-alMs<=FRESH_MS);
+ let alertCheckedAt=null,alertCount=null,alertSig=null;
+ if(alOk){
+  alertCheckedAt=pier.alerts.updatedAt;
+  alertCount=pier.alerts.events.length;
+  const rawAl=pier.alerts.events.map(e=>String(e?.name||'').trim()).filter(Boolean).sort().join('|');
+  alertSig=rawAl.length>180?rawAl.slice(0,180)+'#'+fnv(rawAl):rawAl;
+ }
+ return {fcCheckedAt,sprayState,windowCount,sprayHours,peakScore,alertCheckedAt,alertCount,alertSig};
+}
+
+function mergePierBaseline(prev,cur){
+ const p=prev||{},c=cur||{},out={};
+ for(const k of FC_KEYS)out[k]=c.fcCheckedAt!=null?c[k]:(p[k]??null);
+ for(const k of AL_KEYS)out[k]=c.alertCheckedAt!=null?c[k]:(p[k]??null);
+ return out;
+}
+
+function comparePierDelta(savedItem,data,pierId,nowMs,cizDelta){
+ const dl=cizDelta||root.CizDelta;
+ if(!savedItem||!dl)return null;
+ const now=nf(nowMs)?nowMs:Date.now();
+ const win=dl.windowCheck(savedItem?.lastCheckedAt,now);
+ if(!win||win.status==='invalid'||win.status==='quiet')return null;
+ if(win.status==='beyond')return {status:'beyond',text:'Your last check for this light was more than 7 days ago. Review the current 72-hour weather signal and official NWS marine forecasts below.'};
+ const cur=extractPierBaseline(data,pierId,now),prev=savedItem.baseline||{};
+ const fcMissing=!cur.fcCheckedAt,alMissing=!cur.alertCheckedAt;
+ if(fcMissing&&alMissing){
+  return {status:'unverified',text:`Since you last checked ${win.sinceLabel}: current 72-hour weather or NWS marine warning coverage for this light is incomplete or unavailable. Check official NWS marine forecasts directly.`};
+ }
+ const ch=[],nt=[];
+ if(cur.fcCheckedAt){
+  if(prev.sprayState==null){
+   nt.push(cur.sprayState==='spray'?`72-hour forecast shows ${cur.sprayHours} possible spray hour(s) (peak signal ${cur.peakScore}/100)`:'72-hour forecast shows no freezing-spray window');
+  }else if(prev.sprayState!==cur.sprayState){
+   ch.push(cur.sprayState==='spray'?`72-hour freezing-spray window opened (${cur.sprayHours} hour(s), peak signal ${cur.peakScore}/100)`:'earlier 72-hour freezing-spray window is no longer in the forecast');
+  }else if(cur.sprayState==='spray'){
+   if(nf(prev.windowCount)&&nf(cur.windowCount)&&prev.windowCount!==cur.windowCount)ch.push(`separate spray stretches changed from ${prev.windowCount} to ${cur.windowCount}`);
+   if(Math.abs((cur.sprayHours||0)-(prev.sprayHours||0))>=2)ch.push(`forecast spray hours shifted from ${prev.sprayHours} to ${cur.sprayHours}`);
+   if(Math.abs((cur.peakScore||0)-(prev.peakScore||0))>=15)ch.push(`peak spray signal moved from ${prev.peakScore}/100 to ${cur.peakScore}/100`);
+  }
+ }
+ if(cur.alertCheckedAt){
+  if(prev.alertSig==null){
+   cur.alertCount>0?ch.push(`NWS marine alert active (${cur.alertSig})`):nt.push('no active NWS freezing-spray alert listed');
+  }else if(prev.alertSig!==cur.alertSig){
+   ch.push(!prev.alertSig?`NWS issued marine alert: ${cur.alertSig}`:!cur.alertSig?'earlier NWS marine alert is no longer listed':`NWS marine alerts updated to ${cur.alertSig}`);
+  }
+ }
+ if(ch.length>0){
+  if(fcMissing)nt.push('72-hour forecast has missing hourly readings');
+  if(alMissing)nt.push('marine zone alert check incomplete');
+  return {status:'changed',text:`Changed since you last checked ${win.sinceLabel}: ${ch.concat(nt).join('; ')}. Weather signals do not confirm ice on the tower.`};
+ }
+ if(fcMissing||alMissing){
+  const okPart=cur.fcCheckedAt?(prev.sprayState==null?nt[0]||'72-hour forecast checked':'72-hour spray signal is unchanged'):(prev.alertSig!=null?'NWS marine alert status is unchanged':nt[0]||'NWS marine alerts checked');
+  const badPart=fcMissing?'72-hour forecast has missing hourly readings':'NWS marine warning coverage is incomplete';
+  return {status:'unverified',text:`Since you last checked ${win.sinceLabel}: ${okPart}, but ${badPart}. Check official NWS marine forecasts directly.`};
+ }
+ const hadPrior=prev.sprayState!=null||prev.alertSig!=null;
+ return {status:'none',text:hadPrior?`No change in 72-hour spray-weather or marine-alert status since ${win.sinceLabel}.`:`Checked since you saved this light ${win.sinceLabel}: ${nt.join('; ')}.`};
+}
+
+if(typeof window!=='undefined'&&window.document&&document.getElementById('forecast-desk')&&window.CizMemory&&window.CizDelta){
+ const W=window,D=document,g=id=>D.getElementById(id);
+ const store=W.CizMemory.createSavedList({key:STORAGE_KEY,maxItems:5,validIds:VALID_IDS});
+ const init=new Map(store.read().map(x=>[x.id,x])),host=g('myHarborLights'),btn=g('desk-save-light'),dT=new Set(),B=()=>W.FrozenLighthouseDeskBridge;
+ let autoDone=false,foc=null;
+ const sa=(n,k,v)=>n.setAttribute(k,String(v)),va=(n,d)=>{try{W.va?.('event',{name:'Lighthouse Watch '+n,data:d||{}});}catch(_){}};
+ const mk=(t,c,x,id,fn)=>{const n=D.createElement(t);if(c)n.className=c;if(x!=null)n.textContent=x;if(id)n.id=id;if(t==='button'){n.type='button';if(fn)n.addEventListener('click',fn);}return n;};
+ const act=(fn,a,nx)=>{fn();va('Save',{action:a});foc=typeof nx==='function'?nx():nx;render();};
+
+ function render(){
+  const bridge=B(),st=bridge?.getState();
+  if(!bridge||!host)return;
+  const ae=D.activeElement,inHost=ae&&host.contains(ae)?(ae.getAttribute('data-saved-light')||ae.id):null;
+  const sv=store.read(),id=st?.id&&VALID_IDS.includes(st.id)?st.id:null,on=Boolean(id&&store.has(sv,id));
+  if(btn){
+   btn.hidden=false;
+   btn.disabled=!st?.data||Boolean(st.failed)||!id;
+   sa(btn,'aria-pressed',on);
+   btn.textContent=on?'Saved in My lights':'Save light on this device';
+  }
+  if(!sv.length){
+   host.hidden=true;host.replaceChildren();
+  }else{
+   host.hidden=false;host.replaceChildren();
+   const bar=mk('div','my-lights-bar');
+   bar.append(mk('span','my-lights-label','My saved lights'));
+   sv.forEach(it=>{
+    const pl=mk('button','my-light-pill',LIGHT_LABELS[it.id]||it.id,null,()=>{foc=it.id;va('Switch',{light:it.id});bridge.selectLight(it.id,true);});
+    sa(pl,'data-saved-light',it.id);
+    sa(pl,'aria-pressed',it.id===id);
+    bar.append(pl);
+   });
+   if(id&&on)bar.append(mk('button','my-lights-link','Forget light','forgetSavedLight',()=>act(()=>store.forget(id),'forget',()=>store.read()[0]?.id||'__s__')));
+   bar.append(mk('button','my-lights-link','Clear my lights','clearSavedLights',()=>act(()=>store.clear(),'clear','__s__')));
+   host.append(bar);
+   if(id&&init.has(id)){
+    const dl=comparePierDelta(init.get(id),st?.data||null,id,Date.now(),W.CizDelta);
+    if(dl){
+     const p=mk('p','my-light-delta',dl.text,'myLightDelta');
+     sa(p,'data-delta-status',dl.status);
+     host.append(p);
+     if(!dT.has(id)){dT.add(id);va('Return Line',{status:dl.status});}
+    }
+   }
+   if(id&&st?.data&&!st.failed){
+    const ex=sv.find(x=>x.id===id);
+    if(ex){
+     const cur=extractPierBaseline(st.data,id,Date.now()),eb=ex.baseline||{};
+     const fcN=Boolean(cur.fcCheckedAt&&dp(cur.fcCheckedAt)>(dp(eb.fcCheckedAt)||0));
+     const alN=Boolean(cur.alertCheckedAt&&dp(cur.alertCheckedAt)>(dp(eb.alertCheckedAt)||0));
+     if(fcN||alN){
+      const nx=Math.max(dp(ex.lastCheckedAt)||0,fcN?dp(cur.fcCheckedAt):0,alN?dp(cur.alertCheckedAt):0);
+      store.recordCheck(id,new Date(nx).toISOString(),mergePierBaseline(eb,cur));
+     }
+    }
+   }
+  }
+  const want=foc||inHost;
+  if(want){
+   const t=want==='__s__'?btn:(host.querySelector(`[data-saved-light="${want}"]`)||g(want));
+   if(foc&&(id||!sv.length||foc==='__s__'))foc=null;
+   t?.focus?.({preventScroll:true});
+  }
+ }
+
+ function onS(){
+  const bridge=B(),st=bridge?.getState();
+  if(!bridge)return;
+  if(!autoDone&&st?.data&&!st.hasUrlLight){
+   const sv=store.read();
+   autoDone=true;
+   if(sv.length&&sv[0].id!==st.id&&bridge.selectLight(sv[0].id,false))return;
+  }
+  render();
+ }
+
+ btn?.addEventListener('click',()=>{
+  const st=B()?.getState(),id=st?.id;
+  if(!st?.data||st.failed||!id||!VALID_IDS.includes(id))return;
+  const now=Date.now();
+  store.has(store.read(),id)?act(()=>store.forget(id),'forget'):act(()=>store.save(id,new Date(now).toISOString(),extractPierBaseline(st.data,id,now)),'save');
+ });
+
+ W.addEventListener('frozen-lighthouse:state',onS);
+ store.subscribe(render);
+ onS();
+}
+
+return {STORAGE_KEY,VALID_IDS,LIGHT_LABELS,lightUrl,extractPierBaseline,mergePierBaseline,comparePierDelta};
+});
