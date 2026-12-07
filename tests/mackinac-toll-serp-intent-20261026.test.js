@@ -47,11 +47,13 @@ test('Canonical, creator identity, structured data and sitemap stay aligned', ()
   assert.match(html, /<link rel="canonical" href="https:\/\/chrisizworski\.com\/mackinac-bridge-tolls\/">/);
   assert.match(html, /https:\/\/chrisizworski\.com\/#person/);
   assert.match(html, /<a href="https:\/\/chrisizworski\.com\/chris-izworski\/">Chris Izworski<\/a>/);
-  assert.match(html, /"dateModified":"2026-11-24"/);
+  const pageDate = html.match(/"dateModified"\s*:\s*"(\d{4}-\d{2}-\d{2})"/)?.[1];
+  assert.ok(pageDate && pageDate >= '2026-12-06', 'page date must include the calculator-first revision');
   assert.match(html, /"@type":"FAQPage"/);
   assert.match(html, /"name":"Mackinac Bridge Toll: \$4 Car \| Calculator \| Chris Izworski"/);
   const sitemap = read('public/sitemap.xml');
-  assert.match(sitemap, /<loc>https:\/\/chrisizworski\.com\/mackinac-bridge-tolls\/<\/loc>\s*<lastmod>2026-11-24<\/lastmod>/);
+  const sitemapDate = sitemap.match(/<loc>https:\/\/chrisizworski\.com\/mackinac-bridge-tolls\/<\/loc>\s*<lastmod>(\d{4}-\d{2}-\d{2})<\/lastmod>/)?.[1];
+  assert.equal(sitemapDate, pageDate, 'canonical sitemap lastmod must equal the source date');
 });
 
 test('Toll-specific production smoke is scoped and confirms clean plus cache-busted traffic', () => {
