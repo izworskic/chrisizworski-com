@@ -47,6 +47,16 @@ jobs:
             public/assets
             public/vendor/leaflet
       - run: node tests/rogers-city-freighter-watch-performance.cjs
+      - uses: actions/checkout@v4
+        with:
+          ref: 75db2d05ad6d415ea20edb72a36d4305122493be
+          path: .calcite-control-base
+          persist-credentials: false
+          sparse-checkout: |
+            public/rogers-city-freighter-watch
+            public/assets
+            public/vendor/leaflet
+      - run: node tests/rogers-city-freighter-watch-legacy-control.cjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
