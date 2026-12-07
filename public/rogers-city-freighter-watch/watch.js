@@ -22,6 +22,7 @@ function setViewContext(id){
  });
 }
 function harborFrame(scope){
+ if((scope==='destinations'&&ships.length)||(scope==='harbor'&&ships.some(v=>v.local)))return {paddingTopLeft:[38,58],paddingBottomRight:[38,36],maxZoom:14,animate:false};
  if(scope!=='harbor'||selected!=='quarry'||mapHost.clientWidth>=550)return {padding:[28,28],maxZoom:14,animate:false};
  const box=mapHost.getBoundingClientRect();
  // Fit both stops into the visible upper map when practical, not by moving the document.
