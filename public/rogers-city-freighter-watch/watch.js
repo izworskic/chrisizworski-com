@@ -1,23 +1,47 @@
 (function(){'use strict';const E=window.CalciteEvidence;if(!E)return;const $=id=>document.getElementById(id),make=(tag,t)=>{const el=document.createElement(tag);if(t!==undefined)el.textContent=t;return el;};const buttons=[...document.querySelectorAll('[data-place]')],mapHost=$('harbor-map'),mapStage=$('map-stage'),mapFallback=$('map-fallback'),mapControls=$('map-controls'),viewAccess=$('view-access-link'),viewOfficial=$('view-access-official');if(!viewOfficial||!mapHost||!mapStage||!mapFallback||!mapControls||!viewAccess||!$('ais-passages')||!$('ais-vessel-details'))return;let map=null,selected='harbor',markers=new Map(),mapScope='harbor';
-const viewContext=document.querySelector('.view-context'),quarryPhoto=viewContext?.querySelector('.dual-photo');
+const viewContext=document.querySelector('.view-context'),viewPhoto=viewContext?.querySelector('.view-photo');
 function setViewContext(id){
- if(!viewContext||!quarryPhoto)return;
+ if(!viewContext||!viewPhoto)return;
  viewContext.dataset.view=id;
- quarryPhoto.hidden=id!=='quarry';
- if(id!=='quarry'||quarryPhoto.dataset.media!=='idle')return;
- const photo=quarryPhoto.querySelector('img');
- if(!photo||!photo.dataset.source)return;
- quarryPhoto.dataset.media='pending';
- photo.addEventListener('load',async()=>{try{await photo.decode();quarryPhoto.dataset.media='loaded';}catch{quarryPhoto.dataset.media='unavailable';}},{once:true});
- photo.addEventListener('error',()=>{quarryPhoto.dataset.media='unavailable';},{once:true});
- photo.src=photo.dataset.source;
+ const photo=viewPhoto.querySelector('[data-view-photo="'+id+'"]');
+ if(!photo)return;
+ for(const image of viewPhoto.querySelectorAll('[data-view-photo]'))image.hidden=image!==photo;
+ for(const caption of viewPhoto.querySelectorAll('[data-view-caption]'))caption.hidden=caption.dataset.viewCaption!==id;
+ function setMedia(state){
+  photo.dataset.media=state;
+  if(viewContext.dataset.view===id)viewPhoto.dataset.media=state;
+ }
+ viewPhoto.dataset.media=photo.dataset.media;
+ if(photo.dataset.media!=='idle')return;
+ requestAnimationFrame(()=>{
+  if(viewContext.dataset.view!==id||photo.dataset.media!=='idle')return;
+  setMedia('pending');
+  photo.addEventListener('load',async()=>{try{await photo.decode();setMedia('loaded');}catch{setMedia('unavailable');}},{once:true});
+  photo.addEventListener('error',()=>setMedia('unavailable'),{once:true});
+  photo.src=photo.dataset.source;
+ });
+}
+function harborFrame(scope){
+ if(scope!=='harbor'||selected!=='quarry'||mapHost.clientWidth>=550)return {padding:[28,28],maxZoom:14,animate:false};
+ const box=mapHost.getBoundingClientRect();
+ // Fit both stops into the visible upper map when practical, not by moving the document.
+ const visibleHeight=Math.max(76,Math.min(box.height-28,innerHeight-box.top-24));
+ return {paddingTopLeft:[26,18],paddingBottomRight:[26,Math.max(28,Math.round(box.height-visibleHeight))],maxZoom:14,animate:false};
 }
 function select(id,pan){const p=E.places.find(x=>x.id===id);if(!p)return;selected=id;setViewContext(id);
+for(const item of document.querySelectorAll('[data-map-place]')){
+ if(item.dataset.mapPlace===id)item.setAttribute('aria-current','location');
+ else item.removeAttribute('aria-current');
+}
 const mapsUrl='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(p.maps);
 $('view-access-name').textContent=p.name;$('view-access-note').textContent=id==='harbor'?'Public platform overlooking the loading docks.':'Public roadside turnout overlooking the quarry.';
 viewOfficial.href=p.source;viewOfficial.setAttribute('aria-label','Official visitor information for '+p.name);
 viewAccess.href=mapsUrl;viewAccess.setAttribute('aria-label','Open '+p.name+' in Google Maps');
-buttons.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.place===id)));const d=$('place-detail');d.replaceChildren(make('p','YOUR VIEWPOINT'),make('h3',p.name),make('p',p.kind),make('p',p.detail));if(map){markers.forEach((m,k)=>m.setStyle({radius:k===id?9:6,weight:k===id?4:2}));if(pan)setScope('harbor');}}
+buttons.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.place===id)));const d=$('place-detail');d.replaceChildren(make('p','YOUR VIEWPOINT'),make('h3',p.name),make('p',p.kind),make('p',p.detail));if(map){markers.forEach((m,k)=>{
+ const active=k===id;
+ m.setStyle({radius:active?9:6,weight:active?4:2});
+ m.getTooltip()?.getElement()?.classList.toggle('selected-overlook',active);
+});if(pan)setScope('harbor');}}
 buttons.forEach(b=>{b.disabled=false;b.addEventListener('click',()=>select(b.dataset.place,true));});
 function showBasemap(state,status){
  const unavailable=state==='fallback';
@@ -54,7 +78,7 @@ function startMap(){if(!window.L){showMapFallback();return;}try{showBasemap('loa
 
 startMap();
 const harborButton=$('map-harbor'),destinationButton=$('map-destinations');
-function setScope(scope){mapScope=scope;mapHost.dataset.mapScope=scope;harborButton.setAttribute('aria-pressed',String(scope==='harbor'));destinationButton.setAttribute('aria-pressed',String(scope==='destinations'));if(!map)return;const points=[...E.places.map(p=>p.point),E.PORT];if(scope==='destinations')for(const v of ships)points.push([v.lat,v.lon]);map.fitBounds(points,{padding:[28,28],maxZoom:14,animate:false});}
+function setScope(scope){mapScope=scope;mapHost.dataset.mapScope=scope;harborButton.setAttribute('aria-pressed',String(scope==='harbor'));destinationButton.setAttribute('aria-pressed',String(scope==='destinations'));if(!map)return;const points=[...E.places.map(p=>p.point),E.PORT];if(scope==='destinations')for(const v of ships)points.push([v.lat,v.lon]);map.fitBounds(points,harborFrame(scope));}
 harborButton.disabled=!map;harborButton.addEventListener('click',()=>setScope('harbor'));destinationButton.addEventListener('click',()=>setScope('destinations'));
 const icons=window.SeawayVesselIcons,stamp=new Intl.DateTimeFormat('en-US',{timeZone:'America/Detroit',month:'short',day:'numeric',hour:'numeric',minute:'2-digit',timeZoneName:'short'}),refresh=$('ais-refresh'),list=$('ais-vessels');let payload=null,blocked=false,busy=false,failed=false,ships=[],selectedShip=null,shipLayer=null;
 const passages=$('ais-passages'),vesselDetails=$('ais-vessel-details'),signal=passages.closest('.signal');

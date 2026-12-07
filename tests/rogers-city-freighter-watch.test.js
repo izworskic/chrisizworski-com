@@ -8,3 +8,23 @@ test('distinct landmarks and strict destination aliases',()=>{assert.notDeepEqua
 test('towing reports are not mislabeled as cargo or attached barge',()=>{for(const t of [31,32,52]){const r=E.observations({...p,vessels:[{...v,shipType:t}]},now);assert.equal(r[0].kind,'Towing/tug');assert.equal(r[0].barge,undefined);}assert.equal(E.observations(p,now)[0].kind,'Cargo');});
 
 test('distant explicit destination reports do not become approach or port evidence',()=>{const far={...v,lat:42.33,lon:-83,course:180,speedKnots:12},near={...v,lat:E.PORT[0]+.1,course:180,speedKnots:10};assert.deepEqual(E.observations({...p,vessels:[far]},now),[]);const a=E.destinationReports({...p,vessels:[far]},now);assert.equal(a.length,1);assert.equal(a[0].calciteDestination,true);assert.equal(a[0].approach,false);assert.ok(a[0].distance>45);assert.equal(a[0].eta,undefined);assert.deepEqual(E.destinationReports({...p,vessels:[near]},now),[]);assert.deepEqual(E.destinationReports({...p,vessels:[v]},now),[]);assert.deepEqual(E.destinationReports({...p,vessels:[{...far,destination:'OTHER'}]},now),[]);assert.equal(E.destinationReports({...p,displayPolicy:'revoked'},now),null);assert.deepEqual(E.destinationReports({...p,vessels:[{...far,seen:new Date(now-1800001).toISOString()}]},now),[]);});
+
+test('both historical view images have bounded local WebP bytes and complete Creative Commons credit', () => {
+  const fs = require('node:fs');
+  const path = require('node:path');
+  const crypto = require('node:crypto');
+  const dir = path.resolve(__dirname, '../public/rogers-city-freighter-watch');
+  const html = fs.readFileSync(path.join(dir, 'index.html'), 'utf8');
+  const credits = JSON.parse(fs.readFileSync(path.join(dir, 'photo-credits.json'), 'utf8'));
+  assert.deepEqual(credits.map(x => x.viewpoint), ['harbor', 'quarry']);
+  for (const credit of credits) {
+    const bytes = fs.readFileSync(path.join(dir, credit.file));
+    assert.ok(bytes.length > 0 && bytes.length <= 80 * 1024);
+    assert.equal(bytes.length, credit.assetBytes);
+    assert.equal(bytes.subarray(8, 12).toString(), 'WEBP');
+    assert.equal(crypto.createHash('sha256').update(bytes).digest('hex'), credit.assetSha256);
+    assert.ok(html.includes('data-source="./'+credit.file+'"'));
+    assert.ok(html.includes(credit.source) && html.includes(credit.creator) && html.includes(credit.photographed) && html.includes(credit.license));
+    assert.match(credit.alterations, /Resized without cropping.*WebP/);
+  }
+});

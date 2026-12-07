@@ -65,6 +65,7 @@ const ordered=kinds.slice();for(let i=ordered.length-1;i>0;i--){let j=crypto.ran
 for(const kind of ordered){const label='P'+crypto.randomBytes(5).toString('hex');key.push({label,kind});for(const width of [390,1440])for(const state of ['unavailable','reported']){
 const p=await browser.newPage({viewport:{width,height:900},reducedMotion:'reduce'});try{
 await p.route('https://**/*',r=>r.abort());
+if(kind==='dual-task')await p.route(/\/rogers-city-freighter-watch\/(?:harbor-nancy-anne-2020|calcite-quarry-2007)\.webp$/,r=>r.abort());
 await p.route('**/api/carto-basemap-config',r=>r.fulfill({status:503,json:{}}));
 await p.route('**/api/freighter-ais?*',r=>{const seen=new Date(Date.now()-60000).toISOString();return state==='unavailable'?r.fulfill({status:503,json:{}}):r.fulfill({json:{ok:true,displayPolicy:'authorized-ship-watch-v1',checkedAt:seen,attribution:[{source:'aishub',credit:'Synthetic comparison fixture'}],vessels:[{mmsi:'123456789',name:'Fixture cargo',seen,source:'aishub',lat:45.4173,lon:-83.7733,shipType:70,speedKnots:0,course:0}]}});});
 await p.goto(servers[kind].origin+'/rogers-city-freighter-watch/');
@@ -78,12 +79,13 @@ if(kind==='dual-task'){
  assert.ok(measure.choiceTop<320&&measure.accessTop<measure.statusTop,'public viewpoints and access must precede the ship evidence');assert.ok(measure.mapTop<720,'map must begin on first screen');
  if(state==='unavailable'){assert.ok(measure.signalHeight<=52,'unavailable ship evidence must remain an inline note');assert.ok(await p.locator('#ais-passages').isVisible());}
  else assert.ok(await p.locator('#ais-answer').isVisible());
- assert.ok(await p.locator('.dual-photo').evaluate(f=>f.hidden&&f.dataset.media==='idle'&&!f.querySelector('img').hasAttribute('src')),'archive image must not load before quarry selection');
+ await p.waitForFunction(()=>document.querySelector('.dual-photo').dataset.media==='unavailable');
+ assert.equal(await p.locator('[data-view-photo=quarry]').getAttribute('src'),null,'Quarry image must not load before quarry selection');
  for(const a of await p.locator('.signal-actions .action-link:visible,#ais-refresh,.dual-details summary').all()){const b=await a.boundingBox();assert.ok(b&&b.height>=44&&b.x>=0&&b.x+b.width<=width+1);}
  await p.locator('.dual-details summary').click();assert.ok(await p.locator('#ais-status').isVisible());assert.deepEqual(await p.locator('.report-summary dd').allTextContents(),state==='reported'?['1','0','0']:['—','—','—']);await p.locator('.dual-details summary').click();
 }
 await p.locator('[data-place=quarry]').click();assert.match(await p.locator('#place-detail').innerText(),/Quarry View/);assert.match(await p.locator('#view-access-link,#place-detail .action-primary').getAttribute('href'),/Quarry%20View/);
-if(kind==='dual-task'){await p.waitForFunction(()=>document.querySelector('.dual-photo').dataset.media==='unavailable');assert.ok(await p.locator('.dual-photo').evaluate(f=>!f.hidden&&getComputedStyle(f.querySelector('img')).display==='none'&&f.getBoundingClientRect().height<160),'blocked archive image must retain a concise credit without a blank image');}
+if(kind==='dual-task'){await p.waitForFunction(()=>document.querySelector('[data-view-photo=quarry]').dataset.media==='unavailable');assert.ok(await p.locator('.dual-photo').evaluate(f=>getComputedStyle(f.querySelector('.photo-frame')).display==='none'&&f.getBoundingClientRect().height<160),'blocked archive image must retain a concise credit without a blank image');}
 await p.locator('[data-place=harbor]').click();assert.match(await p.locator('#place-detail').innerText(),/Harbor View/);
 if(state==='reported'){await p.locator('#ais-vessels button').click();assert.match(await p.locator('#ais-detail').innerText(),/Fixture cargo/);}
 const changed=label+'-'+width+'-'+state+'-changed.png';await p.screenshot({path:path.join(out,changed),fullPage:true});
@@ -95,21 +97,29 @@ for(const width of [360,390,768,1440]){
  const p=await browser.newPage({viewport:{width,height:900},reducedMotion:'reduce'});
  try{
  await p.route('https://**/*',r=>r.abort());
- await p.route('https://upload.wikimedia.org/wikipedia/commons/e/e5/Michigan_Limestone_and_Chemical_quarry.jpg',r=>r.continue());
  await p.route('**/api/freighter-ais?*',r=>r.fulfill({status:503,json:{}}));
  await p.route('**/api/carto-basemap-config',async r=>{try{const response=await fetch('https://chrisizworski.com/api/carto-basemap-config',{signal:AbortSignal.timeout(10000)});return r.fulfill({status:response.status,json:await response.json()});}catch{return r.fulfill({status:503,json:{}});}});
  // Let real CARTO tile requests through only for the separate live-source render.
  await p.route(/^https:\/\/[a-d]\.basemaps\.cartocdn\.com\/rastertiles\/voyager\//,r=>r.continue());
- await p.goto(servers['dual-task'].origin+'/rogers-city-freighter-watch/',{waitUntil:'domcontentloaded'});await p.locator('[data-place=quarry]').click();
- await p.waitForFunction(()=>['loaded','unavailable'].includes(document.querySelector('.dual-photo').dataset.media),{},{timeout:20000}).catch(()=>{});
- const row=await p.locator('.dual-photo').evaluate(f=>({state:f.dataset.media,naturalWidth:f.querySelector('img').naturalWidth,visible:getComputedStyle(f.querySelector('img')).display!=='none',height:Math.round(f.getBoundingClientRect().height)}));
- if(row.state==='loaded'){assert.ok(row.naturalWidth>0&&row.visible);const photo=p.locator('.dual-photo img');await photo.scrollIntoViewIfNeeded();await photo.evaluate(async i=>{await i.decode();await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));});const photoFile='dual-task-photo-painted-'+width+'.png';await photo.screenshot({path:path.join(out,photoFile)});row.photoPaintEvidence={file:photoFile,sha256:digest(path.join(out,photoFile))};await p.evaluate(()=>scrollTo(0,0));}else assert.ok(!row.visible&&row.height<160);
+ await p.goto(servers['dual-task'].origin+'/rogers-city-freighter-watch/',{waitUntil:'domcontentloaded'});const localPhotos={};
+ for(const place of ['harbor','quarry']){
+  await p.locator('[data-place='+place+']').click();
+  await p.waitForFunction(id=>document.querySelector('[data-view-photo='+id+']').dataset.media==='loaded',place);
+  const image=p.locator('[data-view-photo='+place+']');
+  assert.equal(await image.evaluate(el=>el.naturalWidth),960);
+  const file='dual-task-'+place+'-archive-painted-'+width+'.png';
+  await image.screenshot({path:path.join(out,file)});
+  localPhotos[place]={file,sha256:digest(path.join(out,file)),naturalWidth:960};
+ }
+ await p.evaluate(()=>scrollTo(0,0));
+ const row=await p.locator('.dual-photo').evaluate(f=>({state:f.dataset.media,naturalWidth:f.querySelector('img:not([hidden])').naturalWidth,visible:getComputedStyle(f.querySelector('img:not([hidden])')).display!=='none',height:Math.round(f.getBoundingClientRect().height)}));
+ if(row.state==='loaded'){assert.ok(row.naturalWidth>0&&row.visible);const photo=p.locator('.dual-photo img:not([hidden])');await photo.scrollIntoViewIfNeeded();await photo.evaluate(async i=>{await i.decode();await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));});const photoFile='dual-task-photo-painted-'+width+'.png';await photo.screenshot({path:path.join(out,photoFile)});row.photoPaintEvidence={file:photoFile,sha256:digest(path.join(out,photoFile))};await p.evaluate(()=>scrollTo(0,0));}else assert.ok(!row.visible&&row.height<160);
  await p.locator('#map-status').filter({hasText:'CARTO base map'}).waitFor({timeout:20000}).catch(()=>{});
- row.mapStatus=await p.locator('#map-status').innerText();row.loadedTiles=await p.locator('.leaflet-tile-loaded').count();row.mapDelivery=row.mapStatus.includes('CARTO base map')&&row.loadedTiles>0?'VERIFIED':'NOT_VERIFIED';
+ row.localPhotos=localPhotos;row.mapStatus=await p.locator('#map-status').innerText();row.loadedTiles=await p.locator('.leaflet-tile-loaded').count();row.mapDelivery=row.mapStatus.includes('CARTO base map')&&row.loadedTiles>0?'VERIFIED':'NOT_VERIFIED';
  const file='dual-task-real-source-'+width+'.png';await p.screenshot({path:path.join(out,file),fullPage:true});media.push({width,file,sha256:digest(path.join(out,file)),...row});
  }finally{await p.close();}
 }
-fs.writeFileSync(path.join(out,'dual-task-real-source.json'),JSON.stringify({head,photoSource:'https://commons.wikimedia.org/wiki/File:Michigan_Limestone_and_Chemical_quarry.jpg',kind:'real delivery attempt; unavailable is not successful delivery',media},null,2));
+fs.writeFileSync(path.join(out,'dual-task-real-source.json'),JSON.stringify({head,photoSources:['https://commons.wikimedia.org/wiki/File:Tugboat_Nancy_Anne.jpg','https://commons.wikimedia.org/wiki/File:Michigan_Limestone_and_Chemical_quarry.jpg'],kind:'real delivery attempt; unavailable is not successful delivery',media},null,2));
 fs.writeFileSync(path.join(out,'reviewer-packet.json'),JSON.stringify({head,baseline,conditions:'All variants use matched synthetic AIS states and blocked external resources. Map/media delivery, human outcomes and independent creative scores remain unmeasured. The legacy method proxy and fourth synthesis are same-agent experiments, not independent matched-budget controls. Real-source screenshots are separate, not part of the blind comparison.',task:'Choose a public overlook for the quarry, find directions, return to Harbor View, distinguish a nearby report from confirmed loading. Assess first impression before full view. Record preference and evidence separately for each width/state; do not guess interaction from screenshots.',variants:rows.map(({measure,task,...row})=>row)},null,2));
 fs.writeFileSync(path.join(out,'coordinator-only.json'),JSON.stringify({head,baseline,key,rows,warning:'Do not provide answer key or structural results to blinded reviewers.'},null,2));
 console.log('Rendered '+rows.length+' matched variant/width/state comparisons. Automated connected-selection checks passed; independent preference NOT MEASURED.');

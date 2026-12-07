@@ -1,0 +1,36 @@
+[
+  {
+    "viewpoint": "harbor",
+    "file": "harbor-nancy-anne-2020.webp",
+    "width": 960,
+    "height": 720,
+    "assetSha256": "ec768133fe789bd6adb29679b3a35b56ea3a06d79bb2ac70d5c14359a2b0ca4b",
+    "assetBytes": 74530,
+    "originalTitle": "Tugboat Nancy Anne.jpg",
+    "creator": "GuavaTrain",
+    "photographed": "2020-07-22",
+    "source": "https://commons.wikimedia.org/wiki/File:Tugboat_Nancy_Anne.jpg",
+    "originalFile": "https://upload.wikimedia.org/wikipedia/commons/2/2a/Tugboat_Nancy_Anne.jpg",
+    "originalSha1": "8a614fca6293500bf46a4d71a91452f49eb8debd",
+    "license": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "alterations": "Resized without cropping to 960 px wide, re-encoded as WebP, embedded camera metadata removed. In-page thumbnails may be framed by the layout.",
+    "scope": "Historical location context only; neither source establishes the public overlook camera position, current conditions, current vessel presence, or present-day access."
+  },
+  {
+    "viewpoint": "quarry",
+    "file": "calcite-quarry-2007.webp",
+    "width": 960,
+    "height": 640,
+    "assetSha256": "028fb2ea20382a97f40fd9e0353565e0325b4e00daee9ba29607055550785ce7",
+    "assetBytes": 68734,
+    "originalTitle": "Michigan Limestone and Chemical quarry.jpg",
+    "creator": "Matt Bower",
+    "photographed": "2007-07-17",
+    "source": "https://commons.wikimedia.org/wiki/File:Michigan_Limestone_and_Chemical_quarry.jpg",
+    "originalFile": "https://upload.wikimedia.org/wikipedia/commons/e/e5/Michigan_Limestone_and_Chemical_quarry.jpg",
+    "originalSha1": "363897e093a1420b837ec1c57ca182811e69c455",
+    "license": "https://creativecommons.org/licenses/by-sa/2.0/",
+    "alterations": "Resized without cropping to 960 px wide, re-encoded as WebP, embedded camera metadata removed. In-page thumbnails may be framed by the layout.",
+    "scope": "Historical location context only; neither source establishes the public overlook camera position, current conditions, current vessel presence, or present-day access."
+  }
+]
