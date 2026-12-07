@@ -1,4 +1,9 @@
-const {test}=require('node:test'),assert=require('node:assert/strict'),{compare}=require('../lib/ais-coverage-comparison');const now=Date.parse('2026-12-06T12:00:00Z'),seen=new Date(now-60000).toISOString(),v={mmsi:'366938780',lat:45.4,lon:-83.7,seen,source:'aishub'},p=vessels=>({ok:true,displayPolicy:'authorized-ship-watch-v1',checkedAt:seen,attribution:[{source:'aishub',credit:'fixture'}],vessels}),base={bbox:[45,-84,46,-83],now,approvedSources:['aishub'],source:'aishub',wideFootprints:[[45,-84,46,-83]],focusedFootprints:[[45,-84,46,-83]]};
+const {test}=require('node:test'),assert=require('node:assert/strict'),{compare:compareExact}=require('../lib/ais-coverage-comparison');const now=Date.parse('2026-12-06T12:00:00Z'),seen=new Date(now-60000).toISOString(),v={mmsi:'366938780',lat:45.4,lon:-83.7,seen,source:'aishub'},p=vessels=>({ok:true,displayPolicy:'authorized-ship-watch-v1',checkedAt:seen,attribution:[{source:'aishub',credit:'fixture'}],vessels}),base={bbox:[45,-84,46,-83],now,approvedSources:['aishub'],source:'aishub',wideFootprints:[[45,-84,46,-83]],focusedFootprints:[[45,-84,46,-83]]};
+const queryFixture=(scope,footprints)=>({kind:'authenticated-provider-query-v1',scope,source:'aishub',
+ requestId:'fixture-'+scope,requestedAt:new Date(now-70000).toISOString(),completedAt:seen,footprints});
+const compare=args=>compareExact({queryEvidence:{
+ wide:queryFixture('wide',args.wideFootprints),focused:queryFixture('focused',args.focusedFootprints)
+ },...args});
 test('focused-only within shared region',()=>assert.equal(compare({...base,wide:p([]),focused:p([v])}).state,'FOCUSED_ONLY_OBSERVED'));
 test('empty is not failure',()=>assert.equal(compare({...base,wide:p([]),focused:p([])}).state,'NO_QUALIFYING_OBSERVATIONS'));
 test('unauthorized fails closed',()=>assert.equal(compare({...base,wide:p([]),focused:{...p([v]),displayPolicy:null}}).state,'NOT_VERIFIED'));
@@ -43,4 +48,26 @@ test('same-time conflict straddling the border is not counted as focused-only',(
 });
 test('same-response same-time contradiction straddling the border is excluded',()=>{
  assert.equal(compare({...base,wide:p([]),focused:p([v,{...v,lat:46.01}])}).focusedCount,0);
+});
+
+test('observed display credits are not required for provider-verified empty responses',()=>{
+ const empty={...p([]),attribution:[]};
+ assert.equal(compare({...base,wide:empty,focused:empty}).state,'NO_QUALIFYING_OBSERVATIONS');
+ assert.equal(compare({...base,wide:empty,focused:p([v])}).state,'FOCUSED_ONLY_OBSERVED');
+ assert.equal(compareExact({...base,wide:empty,focused:empty}).state,'NOT_VERIFIED');
+ assert.equal(compareExact({...base,wide:p([]),focused:p([])}).state,'NOT_VERIFIED');
+});
+test('query attestation must be present for both sides and bound to source, scope, region and completion',()=>{
+ const wide=queryFixture('wide',base.wideFootprints),focused=queryFixture('focused',base.focusedFootprints);
+ const empty={...p([]),attribution:[]};
+ for(const altered of [undefined,{...focused,kind:'assumed'}, {...focused,source:'aisstream'}, {...focused,scope:'wide'},
+  {...focused,footprints:[[44,-84,46,-83]]},{...focused,completedAt:new Date(now-59000).toISOString()},
+  {...focused,requestedAt:new Date(now-1).toISOString()},
+  {...focused,requestedAt:new Date(now-180000).toISOString()},{...focused,requestId:wide.requestId}]){
+  assert.equal(compareExact({...base,wide:empty,focused:empty,queryEvidence:{wide,focused:altered}}).state,'NOT_VERIFIED');
+ }
+});
+test('a query attestation cannot replace nonempty per-vessel observation credits',()=>{
+ const wide={...p([v]),attribution:[]},focused={...p([]),attribution:[]};
+ assert.equal(compare({...base,wide,focused}).state,'ATTRIBUTION_NOT_VERIFIED');
 });
