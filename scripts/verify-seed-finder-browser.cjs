@@ -102,13 +102,13 @@ const index=(ageDays,now=Date.now())=>({schema:1,generatedAt:new Date(now-ageDay
     assert.match(await packFields.nth(2).innerText(),/Per seed\s+25¢/);
     await listing.scrollIntoViewIfNeeded();
     const sameView=await listing.evaluate(row=>{
-     const save=row.closest('.variety').querySelector('.save-variety').getBoundingClientRect();
-     const link=row.querySelector('[data-seed-retailer]').getBoundingClientRect();
-     const visible=[link,...[...row.querySelectorAll('td')].slice(0,3).map(x=>x.getBoundingClientRect())];
-     return save.top>=0 && save.bottom<=innerHeight && visible.every(r=>r.top>=save.bottom && r.bottom<=innerHeight&&r.left>=0&&r.right<=innerWidth) &&
-      row.closest('.offer-wrap').scrollWidth <= row.closest('.offer-wrap').clientWidth+1;
+     const controls=[row.querySelector('[data-seed-retailer]'),...Array.from(row.querySelectorAll('td')).slice(0,3),row.querySelector('[data-save-pack]')];
+     return controls.every(el=>{
+      const r=el.getBoundingClientRect(), hit=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);
+      return r.top>=0 && r.bottom<=innerHeight && r.left>=0 && r.right<=innerWidth && el.contains(hit);
+     }) && row.closest('.offer-wrap').scrollWidth <= row.closest('.offer-wrap').clientWidth+1;
     });
-    assert.equal(sameView,true,`retailer, price, count, unit price and Save variety fit together at ${width}`);
+    assert.equal(sameView,true,`retailer, price, count, unit price and that exact pack’s Save action fit together at ${width}`);
     await page.screenshot({path:`${OUT}/complete-offer-${width}.png`});
    }
    // Saved list: exact pack, quantity, subtotals, persistence and ordered state.
@@ -235,7 +235,33 @@ const index=(ageDays,now=Date.now())=>({schema:1,generatedAt:new Date(now-ageDay
    await replacement.filter({hasText:/Replace 25-seed Packet from Baker Creek Heirloom Seeds with 20 seeds from Territorial Seed\?/}).waitFor();
    assert.match(await exact.innerText(),/25 seeds · \$3\.50 per pack/,'opening replacement has no write side effect');
    await replacement.scrollIntoViewIfNeeded();
-   await page.screenshot({path:OUT+'/promotion-replace-'+width+'.png'});
+   // Put the previous retailer's price where the old sticky generic Save covered it.
+   // Both price strings and the exact replacement action must remain readable/hittable.
+   const unobstructed=await table.evaluate(el=>{
+    const previous=Array.from(el.tBodies[0].rows).find(row=>row.cells[0].textContent.includes('Baker Creek Heirloom Seeds'));
+    const selected=Array.from(el.tBodies[0].rows).find(row=>row.cells[0].textContent.includes('Territorial Seed'));
+    const amount=(row,price)=>{
+     const cell=row.cells[1];
+     const text=Array.from(cell.childNodes).find(n=>n.nodeType===Node.TEXT_NODE&&n.textContent.trim()===price);
+     if(!text)return null;
+     const range=document.createRange();range.selectNodeContents(text);
+     return {el:cell,range};
+    };
+    const old=amount(previous,'$3.50'), next=amount(selected,'$4.95');
+    const replace=selected.querySelector('[data-replace-pack]');
+    if(!old||!next||!replace)return false;
+    window.scrollBy({top:old.range.getBoundingClientRect().top-17,behavior:'instant'});
+    const hit=(node,r)=>r.top>=0&&r.bottom<=innerHeight&&r.left>=0&&r.right<=innerWidth&&
+     node.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2));
+    const oldRect=old.range.getBoundingClientRect(), nextRect=next.range.getBoundingClientRect();
+    const replaceRect=replace.getBoundingClientRect();
+    const generic=el.closest('.variety').querySelector('.save-variety').getBoundingClientRect();
+    const overlaps=(r,s)=>r.left<s.right&&s.left<r.right&&r.top<s.bottom&&s.top<r.bottom;
+    return Math.abs(oldRect.top-17)<2&&hit(old.el,oldRect)&&hit(next.el,nextRect)&&hit(replace,replaceRect)&&
+     [oldRect,nextRect,replaceRect].every(r=>!overlaps(r,generic));
+   });
+   assert.equal(unobstructed,true,'Baker Creek $3.50, Territorial $4.95 and exact replacement remain unobstructed during scroll at '+width);
+   await page.screenshot({path:OUT+'/nonoverlap-replace-'+width+'.png'});
    await territorialRow.getByRole('button',{name:'Keep saved pack'}).click();
    await replacement.filter({hasText:'Kept the pack already saved.'}).waitFor();
    assert.equal(await territorial.evaluate(el=>document.activeElement===el),true);
