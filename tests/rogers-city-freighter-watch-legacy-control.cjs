@@ -83,7 +83,7 @@ rows.push({label,width,state,first,firstSha256:digest(path.join(out,first)),full
 }finally{await p.close();}}}
 // Separate real-source photograph evidence, excluded from blinded matched comparison.
 const media=[];
-for(const width of [390,1440]){
+for(const width of [360,390,768,1440]){
  const p=await browser.newPage({viewport:{width,height:900},reducedMotion:'reduce'});
  try{
  await p.route('https://**/*',r=>r.abort());
@@ -95,7 +95,7 @@ for(const width of [390,1440]){
  await p.goto(servers['dual-task'].origin+'/rogers-city-freighter-watch/',{waitUntil:'domcontentloaded'});
  await p.waitForFunction(()=>['loaded','unavailable'].includes(document.querySelector('.dual-photo').dataset.media),{},{timeout:20000}).catch(()=>{});
  const row=await p.locator('.dual-photo').evaluate(f=>({state:f.dataset.media,naturalWidth:f.querySelector('img').naturalWidth,visible:getComputedStyle(f.querySelector('img')).display!=='none',height:Math.round(f.getBoundingClientRect().height)}));
- if(row.state==='loaded')assert.ok(row.naturalWidth>0&&row.visible);else assert.ok(!row.visible&&row.height<160);
+ if(row.state==='loaded'){assert.ok(row.naturalWidth>0&&row.visible);const photo=p.locator('.dual-photo img');await photo.scrollIntoViewIfNeeded();await photo.evaluate(async i=>{await i.decode();await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));});const photoFile='dual-task-photo-painted-'+width+'.png';await photo.screenshot({path:path.join(out,photoFile)});row.photoPaintEvidence={file:photoFile,sha256:digest(path.join(out,photoFile))};await p.evaluate(()=>scrollTo(0,0));}else assert.ok(!row.visible&&row.height<160);
  await p.locator('#map-status').filter({hasText:'CARTO base map'}).waitFor({timeout:20000}).catch(()=>{});
  row.mapStatus=await p.locator('#map-status').innerText();row.loadedTiles=await p.locator('.leaflet-tile-loaded').count();row.mapDelivery=row.mapStatus.includes('CARTO base map')&&row.loadedTiles>0?'VERIFIED':'NOT_VERIFIED';
  const file='dual-task-real-source-'+width+'.png';await p.screenshot({path:path.join(out,file),fullPage:true});media.push({width,file,sha256:digest(path.join(out,file)),...row});
