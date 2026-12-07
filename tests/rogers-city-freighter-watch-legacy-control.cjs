@@ -92,13 +92,13 @@ for(const width of [390,1440]){
  await p.route('**/api/freighter-ais?*',r=>r.fulfill({status:503,json:{}}));
  await p.route('**/api/carto-basemap-config',async r=>{try{const response=await fetch('https://chrisizworski.com/api/carto-basemap-config',{signal:AbortSignal.timeout(10000)});return r.fulfill({status:response.status,json:await response.json()});}catch{return r.fulfill({status:503,json:{}});}});
  // Let real CARTO tile requests through only for the separate live-source render.
- await p.route(/https:\/\/[^/]*carto\.com\//,r=>r.continue());
+ await p.route(/^https:\/\/[a-d]\.basemaps\.cartocdn\.com\/rastertiles\/voyager\//,r=>r.continue());
  await p.goto(servers['dual-task'].origin+'/rogers-city-freighter-watch/',{waitUntil:'domcontentloaded'});
  await p.waitForFunction(()=>['loaded','unavailable'].includes(document.querySelector('.dual-photo').dataset.media),{},{timeout:20000}).catch(()=>{});
  const row=await p.locator('.dual-photo').evaluate(f=>({state:f.dataset.media,naturalWidth:f.querySelector('img').naturalWidth,visible:getComputedStyle(f.querySelector('img')).display!=='none',height:Math.round(f.getBoundingClientRect().height)}));
  if(row.state==='loaded')assert.ok(row.naturalWidth>0&&row.visible);else assert.ok(!row.visible&&row.height<160);
  await p.locator('#map-status').filter({hasText:'CARTO base map'}).waitFor({timeout:20000}).catch(()=>{});
- row.mapStatus=await p.locator('#map-status').innerText();row.loadedTiles=await p.locator('.leaflet-tile-loaded').count();
+ row.mapStatus=await p.locator('#map-status').innerText();row.loadedTiles=await p.locator('.leaflet-tile-loaded').count();row.mapDelivery=row.mapStatus.includes('CARTO base map')&&row.loadedTiles>0?'VERIFIED':'NOT_VERIFIED';
  const file='dual-task-real-source-'+width+'.png';await p.screenshot({path:path.join(out,file),fullPage:true});media.push({width,file,sha256:digest(path.join(out,file)),...row});
  }finally{await p.close();}
 }
