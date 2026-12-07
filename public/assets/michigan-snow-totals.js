@@ -140,8 +140,15 @@
       var body = $('snowTable').querySelector('tbody');
       body.innerHTML = '<tr><td colspan="5">The latest reports are unavailable. Use the linked NWS archive for source reports.</td></tr>';
     }
-    if (state.map) { var oldMap = state.map; state.map = null; state.layer = null; state.markers = {}; oldMap.remove(); }
+    if (state.map) { var oldMap = state.map; state.map = null; state.layer = null; state.markers = {}; removeMap(oldMap); }
     if (state.data && state.data.ok && !state.dataStale) renderSelectedReport(visibleRows());
+  }
+  // Leaflet 1.9.4 finishes an animated zoom on a 250 ms timer that reads the map
+  // pane, so removing the map mid-zoom throws when that timer fires. The map is
+  // already hidden here; let the zoom finish, then remove it.
+  function removeMap(map) {
+    if (map.snowZooming) map.once('moveend', function () { map.remove(); });
+    else map.remove();
   }
   function initMap() {
     if (state.map || state.mapUnavailable) return;
@@ -149,6 +156,8 @@
     try {
       var loaded = 0, failed = 0;
       var map = state.map = L.map('snowMap', { scrollWheelZoom: false }).setView([44.9, -85.9], 6);
+      map.on('zoomanim', function () { map.snowZooming = true; });
+      map.on('zoomend', function () { map.snowZooming = false; });
       state.layer = L.layerGroup().addTo(map);
       var status = $('snowMapStatus');
       status.hidden = false; status.textContent = 'Loading map background…';

@@ -42,3 +42,15 @@ test('empty chips, unavailable searches and historical map respect selected scop
  assert.match(src,/var historical = quiet && !state\.region/);
  assert.match(src,/Historical map: last archived report day/);
 });
+test('map teardown waits for an in-flight Leaflet zoom instead of breaking it',()=>{
+ const start=src.indexOf('  function removeMap(map)'),end=src.indexOf('\n  function initMap()',start);
+ assert.ok(start>=0&&end>start);
+ const removeMap=vm.runInNewContext('('+src.slice(start,end).trim()+')');
+ const fake=zooming=>{const m={snowZooming:zooming,removed:0,handlers:{},once(ev,fn){this.handlers[ev]=fn;},remove(){this.removed++;}};return m;};
+ const idle=fake(false);removeMap(idle);assert.equal(idle.removed,1);
+ const busy=fake(true);removeMap(busy);assert.equal(busy.removed,0,'not removed while Leaflet still owes its zoom-end timer');
+ busy.handlers.moveend();assert.equal(busy.removed,1);
+ assert.match(src,/map\.on\('zoomanim', function \(\) \{ map\.snowZooming = true; \}\);/);
+ assert.match(src,/map\.on\('zoomend', function \(\) \{ map\.snowZooming = false; \}\);/);
+ assert.match(src,/state\.markers = \{\}; removeMap\(oldMap\); \}/);
+});
