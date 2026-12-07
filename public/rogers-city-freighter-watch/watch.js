@@ -35,7 +35,7 @@ for(const item of document.querySelectorAll('[data-map-place]')){
 }
 const mapsUrl='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(p.maps);
 $('view-access-name').textContent=p.name;$('view-access-note').textContent=id==='harbor'?'Public platform overlooking the loading docks.':'Public roadside turnout overlooking the quarry.';
-viewOfficial.href=p.source;viewOfficial.setAttribute('aria-label','Official visitor information for '+p.name);
+viewOfficial.href=p.source;viewOfficial.setAttribute('aria-label','Official visitor info for '+p.name);
 viewAccess.href=mapsUrl;viewAccess.setAttribute('aria-label','Open '+p.name+' in Google Maps');
 buttons.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.place===id)));const d=$('place-detail');d.replaceChildren(make('p','YOUR VIEWPOINT'),make('h3',p.name),make('p',p.kind),make('p',p.detail));if(map){markers.forEach((m,k)=>{
  const active=k===id;
