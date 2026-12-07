@@ -521,5 +521,6 @@ test("a failed or last-good official read is cached at the edge for 15 seconds, 
   assert.match(src, /if \(!official\.available \|\| official\.retrieval === "authority-last-good"\) \{\n\s*res\.setHeader\("Cache-Control", "public, s-maxage=15, stale-while-revalidate=15"\)/);
   const page = require("node:fs").readFileSync(require("node:path").join(__dirname, "../public/assets/mackinac-bridge-live.js"), "utf8");
   assert.match(page, /authority-last-good/);
-  assert.match(page, /didn't answer this check; this is its report as read at/);
+  assert.match(page, /Last report read .+Not current/);
+  assert.match(page, /Current status unconfirmed/);
 });
