@@ -49,10 +49,70 @@ test('outlook core picks the nearest land point in miles, not the first ring wit
   const f = { ge1: enc(cells), ge6: enc(cells.map(v => (v == null ? null : 0))), p10: enc(cells.map(v => (v == null ? null : 0))),
     p50: enc(cells.map(v => (v == null ? null : 1))), p90: enc(cells.map(v => (v == null ? null : 2))) };
   const grid = O.decodePayload(payload({ grid: { name: 't', north: 46.5, south: 46, west: -87.5, east: -86.5, dlat: 0.25, dlon: 0.25, nlat: 3, nlon: 5 },
-    windows: [{ id: 'd7', step_hours: 168, ends: '2026-12-13T00:00:00Z' }], fields: { d7: f } }));
+    fields: { d7: f, d15: f } }));
   const o = O.at(grid, 46.25, -86.88);
   assert.equal(o.d7.ge1, 22);
   assert.deepEqual([o.point.lat, o.point.lon], [46.25, -86.5]);
+});
+
+test('outlook core refuses run times and window end dates that do not agree', () => {
+  const w = (d7, d15) => [{ id: 'd7', step_hours: 168, ends: d7 }, { id: 'd15', step_hours: 360, ends: d15 }];
+  assert.doesNotThrow(() => O.decodePayload(payload()));
+  assert.throws(() => O.decodePayload(payload({ windows: w('2026-12-14T00:00:00Z', '2026-12-21T00:00:00Z') })), /d7 end date/);
+  assert.throws(() => O.decodePayload(payload({ windows: w('2026-12-13T00:00:00Z', '2026-12-20T12:00:00Z') })), /d15 end date/);
+  assert.throws(() => O.decodePayload(payload({ windows: w('2026-12-13', '2026-12-21T00:00:00Z') })), /d7 end date/);
+  assert.throws(() => O.decodePayload(payload({ windows: w('not a date', 'not a date') })), /end date/);
+  assert.throws(() => O.decodePayload(payload({ windows: [{ id: 'd15', step_hours: 360, ends: '2026-12-21T00:00:00Z' }, { id: 'd7', step_hours: 168, ends: '2026-12-13T00:00:00Z' }] })), /must be d7/);
+  assert.throws(() => O.decodePayload(payload({ windows: [{ id: 'd7', step_hours: 168, ends: '2026-12-13T00:00:00Z' }] })), /d7 and d15/);
+  assert.throws(() => O.decodePayload(payload({ windows: [{ id: 'd7', step_hours: 120, ends: '2026-12-11T00:00:00Z' }, { id: 'd15', step_hours: 360, ends: '2026-12-21T00:00:00Z' }] })), /d7 at 168 h/);
+  assert.throws(() => O.decodePayload(payload({ run: '2026-12-06T06:00:00Z' })), /00z or 12z/);
+  assert.throws(() => O.decodePayload(payload({ run: 'soon' })), /00z or 12z/);
+  assert.throws(() => O.decodePayload(payload({ members: 0 })), /member count/);
+});
+
+test('a future-dated run is never shown by the API or the page', () => {
+  const future = '2027-01-10T00:00:00Z';
+  const loaded = lib.parse(gz(payload({ run: future, windows: [{ id: 'd7', step_hours: 168, ends: '2027-01-17T00:00:00Z' }, { id: 'd15', step_hours: 360, ends: '2027-01-25T00:00:00Z' }] })));
+  const now = Date.parse(RUN) + 10 * 3600e3;
+  const v = lib.view(loaded, stations, now);
+  assert.equal(v.available, false);
+  assert.equal(v.reason, 'future_run');
+  assert.equal(v.stations, undefined);
+  assert.equal(O.isFresh({ available: true, run: future }, now), false);
+  // Clock skew of a few minutes is tolerated; an hour is not.
+  assert.equal(O.runAge(RUN, Date.parse(RUN) - 10 * 60e3), 'ok');
+  assert.equal(O.runAge(RUN, Date.parse(RUN) - 60 * 60e3), 'future_run');
+  assert.equal(O.runAge(RUN, Date.parse(RUN) + 42 * 3600e3), 'ok');
+  assert.equal(O.runAge(RUN, Date.parse(RUN) + 43 * 3600e3), 'stale_run');
+});
+
+test('the publish check refuses future-dated, stale and mis-dated files and passes a good one', t => {
+  const { spawnSync } = require('node:child_process');
+  const os = require('node:os');
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'snow-outlook-'));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  // Every climate station needs a land point, so give the fixture a land grid over all of Michigan.
+  const nlat = 33, nlon = 49, n = nlat * nlon, all = v => enc(Array(n).fill(v));
+  const big = over => payload({ grid: { name: 'mi', north: 48.5, south: 40.5, west: -91, east: -79, dlat: 0.25, dlon: 0.25, nlat, nlon },
+    fields: { d7: { ge1: all(31), ge6: all(2), p10: all(0), p50: all(2), p90: all(9) }, d15: { ge1: all(48), ge6: all(20), p10: all(0), p50: all(6), p90: all(9) } }, ...over });
+  const run = (name, p, now) => {
+    const file = path.join(dir, name + '.json.gz');
+    fs.writeFileSync(file, gz(p));
+    return spawnSync(process.execPath, [path.join(ROOT, 'scripts/check-snow-outlook-file.cjs'), file], { env: { ...process.env, SNOW_OUTLOOK_CHECK_NOW: now }, encoding: 'utf8' });
+  };
+  const now = new Date(Date.parse(RUN) + 8 * 3600e3).toISOString();
+  const good = run('good', big(), now);
+  assert.equal(good.status, 0, good.stderr);
+  assert.match(good.stdout, /"ok":true/);
+  const future = run('future', big({ run: '2026-12-08T00:00:00Z', windows: [{ id: 'd7', step_hours: 168, ends: '2026-12-15T00:00:00Z' }, { id: 'd15', step_hours: 360, ends: '2026-12-23T00:00:00Z' }] }), now);
+  assert.notEqual(future.status, 0);
+  assert.match(future.stderr, /future_run/);
+  const stale = run('stale', big(), new Date(Date.parse(RUN) + 50 * 3600e3).toISOString());
+  assert.notEqual(stale.status, 0);
+  assert.match(stale.stderr, /stale_run/);
+  const misdated = run('misdated', big({ windows: [{ id: 'd7', step_hours: 168, ends: '2026-12-13T00:00:00Z' }, { id: 'd15', step_hours: 360, ends: '2027-12-21T00:00:00Z' }] }), now);
+  assert.notEqual(misdated.status, 0);
+  assert.match(misdated.stderr, /d15 end date/);
 });
 
 test('outlook core refuses malformed files', () => {

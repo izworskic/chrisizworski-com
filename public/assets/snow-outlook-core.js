@@ -11,6 +11,36 @@
   var FIELDS = ['ge1', 'ge6', 'p10', 'p50', 'p90'];
   var MAX_RUN_AGE_HOURS = 42;
   var SEARCH_RINGS = 2; // nearest land grid point within 0.5 degree
+  // The only windows the page shows, in this order, each ending exactly step hours after the run.
+  var WINDOWS = [{ id: 'd7', step: 168 }, { id: 'd15', step: 360 }];
+  // A run can't be published before it starts; allow a little clock skew and nothing more.
+  var MAX_FUTURE_MS = 30 * 60e3;
+  var ISO_RUN = /^\d{4}-\d{2}-\d{2}T(?:00|12):00:00Z$/;
+  var ISO_TIME = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/;
+
+  // Run time and window end dates must agree with each other. Throws on anything else.
+  function checkRun(p) {
+    var t = typeof p.run === 'string' && ISO_RUN.test(p.run) ? Date.parse(p.run) : NaN;
+    if (!Number.isFinite(t)) throw new Error('outlook run time is not a 00z or 12z UTC time');
+    var w = p.windows;
+    if (!Array.isArray(w) || w.length !== WINDOWS.length) throw new Error('outlook windows must be d7 and d15');
+    WINDOWS.forEach(function (want, n) {
+      var got = w[n] || {};
+      if (got.id !== want.id || got.step_hours !== want.step) throw new Error('outlook window ' + (n + 1) + ' must be ' + want.id + ' at ' + want.step + ' h');
+      var end = typeof got.ends === 'string' && ISO_TIME.test(got.ends) ? Date.parse(got.ends) : NaN;
+      if (end !== t + want.step * 3600e3) throw new Error('outlook window ' + want.id + ' end date does not match the run');
+    });
+    if (!(Number.isInteger(p.members) && p.members > 0 && p.members <= 100)) throw new Error('outlook member count missing');
+    return t;
+  }
+
+  // 'ok', 'future_run' or 'stale_run' for a run time against the clock.
+  function runAge(run, nowMs) {
+    var t = typeof run === 'string' && ISO_RUN.test(run) ? Date.parse(run) : NaN;
+    if (!Number.isFinite(t) || !Number.isFinite(nowMs)) return 'stale_run';
+    if (t - nowMs > MAX_FUTURE_MS) return 'future_run';
+    return (nowMs - t) / 3600e3 <= MAX_RUN_AGE_HOURS ? 'ok' : 'stale_run';
+  }
 
   function decodeText(text, alphabet, nullChar) {
     var map = {}, out = new Array(text.length), i;
@@ -22,6 +52,7 @@
   // Published file -> grid with plain integer arrays. Throws on a malformed file.
   function decodePayload(p) {
     if (!p || p.schema !== 'mi-ecmwf-ens-snowfall/1' || p.status !== 'ok') throw new Error('unexpected outlook schema');
+    checkRun(p);
     var g = p.grid, enc = p.encoding || {}, n = g && g.nlat * g.nlon;
     if (!n || typeof enc.alphabet !== 'string' || typeof enc.null !== 'string') throw new Error('outlook grid missing');
     var fields = {};
@@ -74,8 +105,7 @@
   }
 
   function isFresh(view, nowMs) {
-    var t = Date.parse(view && view.run);
-    return Boolean(view && view.available === true && Number.isFinite(t) && (nowMs - t) / 3600e3 <= MAX_RUN_AGE_HOURS);
+    return Boolean(view && view.available === true && runAge(view.run, nowMs) === 'ok');
   }
 
   function amount(w, cap) {
@@ -91,5 +121,5 @@
       (w.ge6 ? ', ' + w.ge6 + ' bring 6 in. or more' : '');
   }
 
-  return { FIELDS: FIELDS, MAX_RUN_AGE_HOURS: MAX_RUN_AGE_HOURS, decodePayload: decodePayload, at: at, isFresh: isFresh, amount: amount, windowText: windowText, miles: miles };
+  return { FIELDS: FIELDS, WINDOWS: WINDOWS, MAX_RUN_AGE_HOURS: MAX_RUN_AGE_HOURS, MAX_FUTURE_MS: MAX_FUTURE_MS, checkRun: checkRun, runAge: runAge, decodePayload: decodePayload, at: at, isFresh: isFresh, amount: amount, windowText: windowText, miles: miles };
 });
