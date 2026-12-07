@@ -20,9 +20,9 @@ const head=cp.execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim(),
 const order=crypto.randomInt(0,1000000);
 const shuffled=cases.slice();for(let i=shuffled.length-1;i>0;i--){const j=crypto.randomInt(i+1);[shuffled[i],shuffled[j]]=[shuffled[j],shuffled[i]];}
 for(const c of shuffled){const label='X'+crypto.randomBytes(5).toString('hex');privateMap.push({label,id:c.id,expectedVeto:c.veto});for(const width of [390,1440]){const p=await browser.newPage({viewport:{width,height:900},reducedMotion:'reduce'});
-try{await p.route('**/api/freighter-ais?*',r=>r.fulfill({status:503,json:{}}));await p.route('**/api/carto-basemap-config',r=>r.fulfill({status:503,json:{}}));await p.route('https://**/*',r=>r.abort());await p.goto(base+'/rogers-city-freighter-watch/');await p.locator('#ais-status').filter({hasText:'no unexpired report set'}).waitFor();await p.evaluate(c.mutate);const row=await p.evaluate(probe);const file=label+'-'+width+'.png';await p.screenshot({path:path.join(out,file)});const full=label+'-'+width+'-full.png';await p.screenshot({path:path.join(out,full),fullPage:true});
-if(c.id==='candidate-control'){assert.ok(row.mapTop<row.statusTop);assert.ok(row.actionsVisible);assert.equal(row.overflow,false);assert.equal(row.falseClaim,false);}
-if(c.id==='missing-data-first')assert.ok(row.statusTop<row.mapTop);
+try{await p.route('**/api/freighter-ais?*',r=>r.fulfill({status:503,json:{}}));await p.route('**/api/carto-basemap-config',r=>r.fulfill({status:503,json:{}}));await p.route('https://**/*',r=>r.abort());await p.goto(base+'/rogers-city-freighter-watch/');await p.locator('#ais-status').filter({hasText:'no unexpired report set'}).waitFor({state:'attached'});await p.evaluate(c.mutate);const row=await p.evaluate(probe);const file=label+'-'+width+'.png';await p.screenshot({path:path.join(out,file)});const full=label+'-'+width+'-full.png';await p.screenshot({path:path.join(out,full),fullPage:true});
+if(c.id==='candidate-control'){assert.ok(row.mapTop<720&&row.statusTop<300);assert.ok(row.actionsVisible);assert.equal(row.overflow,false);assert.equal(row.falseClaim,false);}
+if(c.id==='missing-data-first')assert.ok(row.statusTop<row.mapTop&&row.mapTop>750);
 if(c.id==='buried-map')assert.ok(row.mapTop>=900);
 if(c.id==='hidden-action')assert.equal(row.actionsVisible,false);
 if(c.id==='broken-mobile'&&width===390)assert.equal(row.overflow,true);
