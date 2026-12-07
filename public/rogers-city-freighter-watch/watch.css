@@ -8,3 +8,54 @@
 
 /* Selection and keyboard focus are distinct: persistent border/inset versus external focus ring. */
 .choice button[aria-pressed=true]:focus-visible{outline:3px solid #a14e20;outline-offset:3px}.report-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:12px 0;gap:0;border-top:1px solid #b9ccc3;border-bottom:1px solid #b9ccc3;padding:8px 0}.report-summary div{min-width:0;padding:0 10px;border-right:1px solid #b9ccc3;display:flex;flex-direction:column-reverse;justify-content:flex-end}.report-summary div:first-child{padding-left:0}.report-summary div:last-child{border-right:0}.report-summary dd{margin:0;font-size:1.8rem;line-height:1.15;font-weight:750;font-variant-numeric:tabular-nums}.report-summary dt{font-size:.75rem;font-weight:650;line-height:1.25;color:var(--muted)}#ais-credit:empty,#destination-summary:empty{display:none}#destination-summary{font-size:.9rem;line-height:1.4}.signal-actions{min-width:230px}@media(max-width:740px){.signal-actions{grid-template-columns:1fr 1fr;min-width:0;gap:7px}.signal-actions #ais-refresh{grid-column:1/-1}.signal-actions .action-link{font-size:.86rem;padding:7px;line-height:1.2}.signal h2{font-size:1.3rem}.signal p{margin-bottom:6px}.report-summary{margin:8px 0;padding:7px 0}.report-summary dd{font-size:1.55rem}.report-summary dt{font-size:.72rem}.lede{font-size:.94rem}}
+
+/* Experience OS 2.0 candidate: limestone atlas. Map and public visit are primary;
+   vessel evidence remains independently available below. */
+:root{--ink:#142f3b;--muted:#465f65;--paper:#f9f7f0;--green:#174c54;--line:#c6d1cd;--stone:#e9dfcc}
+body{font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+header{background:#12323e;color:#fff;border:0;padding-block:13px}
+header a{color:#fff;text-decoration:none}header a:hover{text-decoration:underline}
+main{max-width:1300px;padding:28px 28px 52px}
+.port-intro{position:relative;padding:0 0 20px;border-bottom:1px solid var(--line)}
+.port-intro .eyebrow,.watch-heading .eyebrow{color:#7c4e27;letter-spacing:.15em}
+h1{font-size:clamp(2.1rem,4.1vw,3.65rem);max-width:1000px;letter-spacing:-.045em}
+.lede{font-size:1.04rem;max-width:800px;color:var(--muted)}
+.port-jump{display:inline-flex;align-items:center;gap:10px;font-weight:650;min-height:44px}
+.atlas-heading{display:flex;gap:12px;align-items:baseline;flex-wrap:wrap;padding-top:20px}
+.atlas-heading h2{margin:0}.atlas-heading p{font-size:.92rem;color:var(--muted);margin:0}
+.choice{gap:12px;margin:14px 0 10px}
+.choice button{background:#f4eee1;border:1px solid #cbbba1;border-top:3px solid #9b764e;border-radius:3px;padding:12px 16px;gap:3px}
+.choice button:first-child{background:#e1ebea;border-top-color:#174c54}
+.choice button[aria-pressed=true]{border-color:var(--green);box-shadow:inset 0 0 0 1px var(--green)}
+.choice strong{font-size:clamp(1.22rem,2.4vw,1.85rem)}.choice span{letter-spacing:.055em}
+.map-controls{margin:0 0 10px}.map-controls button{border-radius:3px}
+.atlas{grid-template-columns:minmax(0,2.4fr) minmax(245px,1fr);gap:20px;align-items:start}
+#harbor-map{height:clamp(420px,52vh,560px);border:1px solid #b0c4c4;border-radius:4px;background:#dce9e7}
+#map-status{margin:6px 0 0;font-size:.8rem}
+#place-detail{border:0;border-top:4px solid var(--green);background:#fff;padding:16px 17px;box-shadow:0 3px 15px #12323e0b}
+#place-detail h3{font-family:Georgia,serif;font-weight:400;font-size:1.65rem}
+#place-detail>p:first-child{font-weight:750;letter-spacing:.08em;font-size:.7rem;color:var(--muted)}
+#place-detail .action-primary{border-radius:3px}
+.visit-note{color:var(--muted);font-size:.82rem;margin:10px 0 14px}
+.quarry-photo{margin:0;background:#ece5d7}.quarry-photo img{display:block;width:100%;height:auto;aspect-ratio:3/2;object-fit:contain;color:var(--ink)}
+.quarry-photo figcaption{font-size:.72rem;line-height:1.4;padding:7px 9px;color:var(--muted)}
+.watch-heading{margin-top:35px;border-top:2px solid var(--green);padding-top:22px}
+.watch-heading p:last-child{color:var(--muted);max-width:750px}
+.signal{background:#e9eeea;border-top:0;border-left:3px solid var(--green);margin:12px 0 0;padding:18px}
+.signal h2{font-size:1.45rem}.signal-actions{align-self:start}
+.ships{margin-top:0;padding:18px 0 0;border:0}
+.ships h3{font-family:Georgia,serif;font-size:1.3rem;font-weight:400}
+.story{border-top:1px solid var(--line);gap:40px}.story h2{font-size:1.8rem}
+@media(max-width:740px){
+ main{padding:15px 14px 36px}.port-intro{padding-bottom:8px}
+ h1{font-size:clamp(2rem,7.4vw,2.65rem);line-height:1.04;margin-bottom:8px}
+ .lede{font-size:.9rem;line-height:1.4;margin-bottom:0}.port-jump{font-size:.86rem}
+ .atlas-heading{padding-top:12px;gap:2px}.atlas-heading h2{font-size:1.5rem}.atlas-heading p{font-size:.83rem}
+ .choice{gap:7px;margin:9px 0}.choice button{padding:8px 9px;gap:2px}
+ .choice span{font-size:.59rem;letter-spacing:.035em}.choice strong{font-size:1.15rem;line-height:1.1}.choice small{font-size:.76rem}
+ .map-controls{gap:6px;margin-bottom:7px}.map-controls button{padding:6px 8px;font-size:.83rem;flex:1 1 110px}
+ .atlas{grid-template-columns:1fr;gap:12px}#harbor-map{height:clamp(300px,43vh,395px)}
+ .quarry-photo{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);align-items:center}
+ .quarry-photo figcaption{padding:9px}.watch-heading{margin-top:24px;padding-top:15px}
+ .signal{padding:11px;margin:8px 0 0}.story{gap:20px}
+}
