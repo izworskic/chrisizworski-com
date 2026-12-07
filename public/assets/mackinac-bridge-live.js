@@ -329,7 +329,7 @@
       state.unconfirmed
         ? unconfirmedReason() + " Check the official report before crossing." + (saved?.message ? " Earlier report, for reference only: " + saved.message : "")
         : official?.message
-          ? official.message + (official.message_shortened ? " Read the full report on the Bridge Authority site." : "")
+          ? official.message + (official.shortened ? " Read the full report on the Bridge Authority site." : "")
           : "The live Bridge Authority report could not be read. Open the official source before traveling.",
     );
 
@@ -1240,7 +1240,12 @@
       // it: an older success cannot undo a newer failure, and an older failure cannot undo a newer
       // success. Its other panels (wind, forecast, approach roads) are still taken. A "store unavailable"
       // answer has no attempt time and is applied, because it can only lower confidence.
-      var evidence = verified ? verified.checkedAt : Date.parse(data.official?.verification?.last_attempt_at || "");
+      // A response that says "verified" rests on its check time even when that check is already past the
+      // window here, so an expired older copy cannot swap in an older reference report either.
+      var stated = data.official?.verification;
+      var evidence = verified
+        ? verified.checkedAt
+        : Date.parse((stated?.state === "verified" ? stated.checked_at : stated?.last_attempt_at) || "");
       var stale = Number.isFinite(evidence) && Number.isFinite(state.latestEvidenceAt) && evidence < state.latestEvidenceAt;
       if (stale && state.data?.official) {
         data.official = state.data.official;

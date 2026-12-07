@@ -150,8 +150,9 @@ function fixture(mode){
    assert.equal(await text('officialReportTime'),'');
    assert.deepEqual(await restrictionState(),freshClosure);
    // Stale edge copy: claims "verified" but its check is past the window on this page's clock.
+   // It rests on a check older than the failure already shown, so it changes nothing, not even the reason.
    await refresh('cdn-stale','unknown','VERIFY');
-   await expectUnconfirmed(/more than 6 minutes old/i);
+   await expectUnconfirmed(/latest check with the Bridge Authority did not get a report/i);
    assert.deepEqual(await restrictionState(),freshClosure,'a stale verified copy must not renew history or alert');
    // Store unavailable.
    await refresh('store-down','unknown','VERIFY');

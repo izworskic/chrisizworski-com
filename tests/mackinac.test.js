@@ -511,7 +511,7 @@ test("unconfirmed answers are cached at the edge for 15 seconds; verified ones n
   const now = Date.parse("2026-12-07T20:00:00Z");
   const verified = untilS => ({ verification: { state: "verified", fresh_until: new Date(now + untilS * 1000).toISOString() } });
   assert.equal(cc(verified(300), now), "public, s-maxage=60, stale-while-revalidate=30");
-  assert.equal(cc(verified(20), now), "public, s-maxage=20, stale-while-revalidate=20", "never cached past the window");
+  assert.equal(cc(verified(20), now), "public, s-maxage=20, stale-while-revalidate=20", "fresh no longer than the window; a stale serve can run up to the same again, which the page rejects on its own clock");
   assert.equal(cc(verified(0), now), "public, s-maxage=0, must-revalidate");
   assert.equal(cc(verified(-5), now), "public, s-maxage=0, must-revalidate");
   assert.equal(cc({ verification: { state: "unconfirmed" } }, now), "public, s-maxage=15, stale-while-revalidate=15");

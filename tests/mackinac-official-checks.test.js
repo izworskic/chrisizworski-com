@@ -288,12 +288,14 @@ test('records stay under the store index row limit; a shortened message is flagg
   const r = checks.checkRecord({ startedAt: T0, completedAt: T0, status: long });
   assert.ok(r.ok);
   assert.ok(Buffer.byteLength(JSON.stringify(r)) < 2400, 'fits the 2.7 KB btree row limit even uncompressed');
-  assert.equal(r.report.message_shortened, true);
+  assert.equal(r.report.shortened, true);
   assert.match(r.report.message, /\.\.\.$/);
   assert.equal(r.report.traffic_notes.length, 3);
   const normal = checks.checkRecord({ startedAt: T0, completedAt: T0, status: ESCORT });
   assert.equal(normal.report.message, ESCORT.message);
-  assert.equal(normal.report.message_shortened, undefined);
+  assert.equal(normal.report.shortened, undefined);
+  const longNote = checks.checkRecord({ startedAt: T0, completedAt: T0, status: { ...ESCORT, traffic_notes: ['n'.repeat(250)] } });
+  assert.equal(longNote.report.shortened, true, 'a shortened lane note is flagged too');
 });
 
 test('a failed prune does not count as a failed record', async () => {
