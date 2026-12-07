@@ -28,7 +28,7 @@
 <script defer src="/_vercel/insights/script.js"></script>
 <script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)};</script>
 <script defer src="/_vercel/speed-insights/script.js"></script>
-<script defer src="/assets/mackinac-toll-calculator.js?v=20261207-ticket"></script>
+<script defer src="/assets/mackinac-toll-calculator.js?v=20261207-quote"></script>
 <meta property="og:site_name" content="Chris Izworski">
 <link rel="stylesheet" href="/assets/mackinac-tool-cluster.css?v=20261014">
 <style>
@@ -74,6 +74,19 @@ body {background:#edf1ee;color:var(--night)}
 .ticket-validation {grid-column:1/-1;margin:0;color:#8b3d16;font-size:13px;font-weight:650}
 .card-comparison {margin-top:12px}
 .card-comparison-note {margin:0 0 6px;font-size:13px;color:#36564f}
+.quote-share {margin:14px 0 8px;border-top:1px solid var(--linework);padding-top:9px}
+.quote-share-actions {display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px}
+.quote-share button {min-height:44px;padding:9px 13px;background:#fffdf8;border:1px solid #587561;border-radius:6px;color:#123f36;font:700 13px/1.2 system-ui,sans-serif;cursor:pointer}
+.quote-share button:disabled {opacity:.65;cursor:default}
+.quote-share .quote-status-link {min-height:44px;display:inline-flex;align-items:center;font-size:13px;font-weight:650}
+.quote-share :focus-visible {outline:3px solid #8b3d16;outline-offset:2px}
+.quote-share-note,.quote-status,.quote-restored {font-size:13px;line-height:1.4;margin:0;color:#36564f}
+.quote-restored {margin:0 0 8px;font-weight:650}
+.quote-share-note {margin-top:5px}
+.quote-share-result {margin-top:8px}
+.quote-share-result label {display:grid;gap:4px;font-size:13px;font-weight:650}
+.quote-share-result input {width:100%;min-height:44px;padding:7px 9px;border:1px solid #587561;border-radius:5px;background:#fffdf8;color:#142e38;font:400 16px/1.2 system-ui,sans-serif}
+.quote-status:not(:empty) {margin-top:5px}
 @media(max-width:660px) {
   .site-header{padding:6px 12px;gap:6px;align-items:flex-start;flex-direction:column;min-height:0}
   .site-name{font-size:17px;line-height:1.05;flex:0 0 auto}
@@ -126,9 +139,10 @@ body {background:#edf1ee;color:var(--night)}
 
     <section id="calculator" aria-labelledby="calculatorHeading">
           <h2 id="calculatorHeading">Your crossing</h2>
+          <p id="tollRestoredSetup" class="quote-restored" role="status" hidden></p>
           <div class="toll-calculator">
             <div class="ticket-fallback" id="tollStaticFallback">
-              <p><strong>Passenger-car prices are shown.</strong> If the calculator doesn’t load, <a href="/mackinac-bridge-tolls/">reload this page</a> or <a href="https://www.mackinacbridge.org/fares-traffic/fare-schedule/">use the published rates</a> for a different vehicle.</p>
+              <p><strong>Passenger-car prices are shown.</strong> If the calculator doesn’t load, <a href="">reload this page</a> or <a href="https://www.mackinacbridge.org/fares-traffic/fare-schedule/">use the published rates</a> for a different vehicle.</p>
             </div>
             <fieldset class="toll-fields" id="tollFields" aria-label="Vehicle and axles" disabled hidden>
               <label>
@@ -155,7 +169,7 @@ body {background:#edf1ee;color:var(--night)}
             </fieldset>
 
             <div class="toll-output" role="group" aria-labelledby="tollTicketHeading" aria-live="polite" aria-atomic="true">
-              <p class="ticket-title" id="tollTicketHeading">Bridge fare estimate</p>
+              <p class="ticket-title" id="tollTicketHeading">Standard passenger fare</p>
               <div class="ticket-prices">
                 <div><span>One crossing</span><strong id="guideTollTotal">$4.00</strong><small id="guideTollFormula">2 lead axles × $2.00</small></div>
                 <div><span>Round trip</span><strong class="roundtrip-total" id="guideRoundTripTotal">$8.00</strong><small>Both crossings, before any MacPass discount</small></div>
@@ -168,6 +182,17 @@ body {background:#edf1ee;color:var(--night)}
               <article class="fact-card"><span>One crossing</span><strong id="guideCardOne">$4.09</strong></article>
               <article class="fact-card"><span>Round trip</span><strong id="guideCardReturn">$8.18</strong></article>
             </div>
+          </div>
+          <div class="quote-share" id="tollShare" hidden>
+            <div class="quote-share-actions">
+              <button type="button" id="tollShareButton" disabled aria-describedby="tollShareHint">Share trip setup</button>
+              <a class="quote-status-link" href="/mackinac-bridge-live/">Check live bridge status</a>
+            </div>
+            <p id="tollShareHint" class="quote-share-note">Link saves your vehicle setup, not prices.</p>
+            <div class="quote-share-result" id="tollShareResult" hidden>
+              <label>Trip link <input type="url" id="tollShareUrl" readonly></label>
+            </div>
+            <p id="tollShareStatus" class="quote-status" role="status"></p>
           </div>
           <p class="callout"><strong>Already have MacPass?</strong> <span id="guideMacPassExample">If your existing MacPass account, vehicle and return trip qualify: $4.00 for both crossings.</span> Eligible MacPass passenger vehicles may qualify only when the same two-axle vehicle (no trailer) and tag cross in both directions within 36 hours. Some pickups and vans are excluded. <a href="https://macpass.mackinacbridge.org/api/Account/AccountAgreement" target="_blank" rel="noopener">Check the official account agreement</a>. Account setup, deposits, funding fees and any driver assistance are not included.</p>
           <p class="trip-next"><a href="https://www.mackinacbridge.org/fares-traffic/fare-schedule/">Official fare schedule</a></p>

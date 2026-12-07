@@ -94,6 +94,8 @@ const totals=page=>Promise.all(['guideTollTotal','guideRoundTripTotal','guideCar
 const standalone=async page=>{
   assert.equal(await page.locator('#guideTollClass').isVisible(),false,'Do not present inactive controls');
   assert.equal(await page.locator('#guideTollClass').isDisabled(),true);
+  assert.equal(await page.locator('#tollShare').isVisible(),false,'Do not advertise a live setup link until ready');
+  assert.match(await page.locator('#tollTicketHeading').innerText(),/Standard passenger fare/i);
   assert.deepEqual(await totals(page),['$4.00','$8.00','$4.09','$8.18']);
   const fallback=page.locator('#tollStaticFallback');
   assert.match(await fallback.innerText(),/Passenger-car prices are shown/);
@@ -144,5 +146,66 @@ try {
   assert.deepEqual(await totals(slow),['$6.00','$12.00','$6.14','$12.28']);
 }finally{releaseScript();await slow.close();}
 
-fs.writeFileSync(path.join(out,'coordinator-only.json'),JSON.stringify({head,key,rows},null,2));fs.writeFileSync(path.join(out,'reviewer-packet.json'),JSON.stringify({head,task:'Find the one-way and round-trip car price, calculate a passenger car towing two axles, then a two-axle motorhome towing a two-axle auto. Identify card fees and conditional MacPass rules. Which experience is simplest without sacrificing correctness? Screenshots do not prove human outcomes.',variants:rows.map(({geometry,task,...r})=>r)},null,2));console.log('Production candidate: '+rows.length+' viewports; fare arithmetic, invalid-input recovery, and absent/delayed-script recovery passed. Creative preference not measured.');
+const share=await b.newPage({viewport:{width:390,height:844}});
+try {
+  await share.route('https://**/*',r=>r.abort());
+  await share.addInitScript(() => {
+    Object.defineProperty(navigator,'clipboard',{configurable:true,value:{
+      writeText:()=>Promise.reject(new Error('Clipboard not available in this test'))
+    }});
+  });
+  await share.goto(url+'?tracking_source=example');
+  const shareButton=share.getByRole('button',{name:'Share trip setup',exact:true});
+  const shareInput=share.getByRole('textbox',{name:'Trip link',exact:true});
+  await shareButton.waitFor({state:'visible'});
+  assert.equal(await shareInput.isVisible(),false,'The visitor must explicitly request the link');
+  assert.equal(await share.locator('#tollShare').getByRole('link',{name:'Check live bridge status'}).getAttribute('href'),'/mackinac-bridge-live/');
+  assert.match(await share.locator('#tollTicketHeading').innerText(),/Your Mackinac crossing/i);
+  await share.locator('#guideTollClass').selectOption('other');
+  await share.locator('#guideLeadAxles').fill('3');
+  await share.locator('#guideTowedAxles').fill('2');
+  await share.locator('#guideMotorhomeAuto').check();
+  assert.deepEqual(await totals(share),['$19.00','$38.00','$19.44','$38.88']);
+  await shareButton.click();
+  assert.equal(await shareInput.isVisible(),true);
+  assert.equal(await shareInput.getAttribute('readonly'),'');
+  assert.match(await share.locator('#tollShareStatus').innerText(),/Select it to copy/);
+  const sharedUrl=new URL(await shareInput.inputValue());
+  assert.equal(sharedUrl.origin,'https://chrisizworski.com');
+  assert.equal(sharedUrl.pathname,route);
+  assert.deepEqual([...sharedUrl.searchParams],[['vehicle','other'],['lead','3'],['towed','2'],['motorhome','1']]);
+  assert.equal(new URL(share.url()).search,'?tracking_source=example','Do not mutate the visitor’s URL');
+  await share.screenshot({path:path.join(out,'fare-ticket-390-share-link.png'),fullPage:true});
+  await share.locator('#guideTowedAxles').fill('');
+  assert.equal(await shareButton.isDisabled(),true);
+  assert.equal(await shareInput.isVisible(),false);
+  await share.locator('#guideTowedAxles').fill('3');
+  assert.equal(await shareButton.isEnabled(),true);
+  await shareButton.click();
+  assert.equal(new URL(await shareInput.inputValue()).searchParams.get('towed'),'3','Build a fresh link after edits');
+  await share.goto(url+sharedUrl.search);
+  assert.deepEqual(await totals(share),['$19.00','$38.00','$19.44','$38.88']);
+  assert.match(await share.locator('#tollRestoredSetup').innerText(),/Fares are recalculated/);
+  assert.equal(await share.locator('link[rel=canonical]').getAttribute('href'),'https://chrisizworski.com/mackinac-bridge-tolls/');
+  await share.screenshot({path:path.join(out,'fare-ticket-390-shared-setup.png'),fullPage:true});
+  await share.goto(url+sharedUrl.search+'&lead=8');
+  assert.match(await share.locator('#tollRestoredSetup').innerText(),/could not be loaded/);
+  assert.deepEqual(await totals(share),['$4.00','$8.00','$4.09','$8.18']);
+}finally{await share.close();}
+const restored=await b.newPage({viewport:{width:390,height:844}});
+try {
+  await restored.route('https://**/*',r=>r.abort());
+  await restored.addInitScript(()=>{
+    // Simulate a value the browser restores before the deferred calculator executes.
+    document.addEventListener('readystatechange',()=>{
+      if(document.readyState==='interactive')document.getElementById('guideLeadAxles').value='5';
+    });
+  });
+  await restored.goto(url+'?vehicle=other&lead=3&towed=2&motorhome=1');
+  assert.match(await restored.locator('#tollRestoredSetup').innerText(),/existing vehicle setup was kept/);
+  assert.equal(await restored.locator('#guideLeadAxles').inputValue(),'5');
+  assert.equal(await restored.locator('#guideTollClass').inputValue(),'passenger');
+  assert.deepEqual(await totals(restored),['$10.00','$20.00','$10.23','$20.46']);
+}finally{await restored.close();}
+fs.writeFileSync(path.join(out,'coordinator-only.json'),JSON.stringify({head,key,rows},null,2));fs.writeFileSync(path.join(out,'reviewer-packet.json'),JSON.stringify({head,task:'Find the one-way and round-trip car price, calculate a passenger car towing two axles, then a two-axle motorhome towing a two-axle auto. Identify card fees and conditional MacPass rules. Which experience is simplest without sacrificing correctness? Screenshots do not prove human outcomes.',variants:rows.map(({geometry,task,...r})=>r)},null,2));console.log('Production candidate: '+rows.length+' viewports; fare arithmetic, invalid-input recovery, absent/delayed-script recovery, and setup-link round trips passed. Creative preference not measured.');
 }finally{try{if(b)await b.close();}finally{if(s)s.close();}}})().catch(e=>{console.error(e);process.exitCode=1;});

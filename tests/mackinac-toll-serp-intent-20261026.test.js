@@ -38,7 +38,7 @@ test('Official rate proof and callable calculator remain in server-rendered page
   assert.match(html, /id="guideCardOne"/);
   assert.match(html, /id="guideCardReturn"/);
   assert.match(html, /id="guideMacPassExample"/);
-  assert.match(html, /src="\/assets\/mackinac-toll-calculator\.js\?v=20261207-ticket"/);
+  assert.match(html, /src="\/assets\/mackinac-toll-calculator\.js\?v=20261207-quote"/);
   assert.match(html, /https:\/\/www\.mackinacbridge\.org\/fares-traffic\/fare-schedule\//);
   assert.match(html, /MacPass passenger vehicles not towing a trailer can qualify for a \$0 return crossing/);
 });
