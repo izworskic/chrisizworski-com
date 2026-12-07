@@ -16,7 +16,7 @@
 <link rel="preconnect" href="https://gibs.earthdata.nasa.gov" />
 <link rel="preconnect" href="https://lspp-ice-out.vercel.app" crossorigin />
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
-<link rel="stylesheet" href="https://lspp-ice-out.vercel.app/north-america/styles.css?v=workspace-v1" />
+<link rel="stylesheet" href="https://lspp-ice-out.vercel.app/north-america/styles.css?v=satellite-continuity-v1" />
 <link rel="stylesheet" href="https://lspp-ice-out.vercel.app/north-america/registry.css" />
 <link rel="stylesheet" href="/assets/ice-network.css" />
 <link rel="stylesheet" href="https://lspp-ice-out.vercel.app/north-america/portfolio-type.css?v=portfolio-type-v1" />
@@ -48,7 +48,7 @@
         <div id="map"></div>
         <div class="maptools">
           <label class="control map-date">Imagery <input id="imageryDate" type="date" /></label>
-          <select class="control" id="sensor" aria-label="Satellite sensor"><option value="modis">MODIS Terra</option><option value="viirs">VIIRS SNPP</option><option value="aqua">MODIS Aqua</option></select>
+          <select class="control" id="sensor" aria-label="Satellite sensor"><option value="auto">Automatic · archive / NOAA-21</option><option value="noaa21">VIIRS NOAA-21</option><option value="noaa20">VIIRS NOAA-20</option><option value="modis">MODIS Terra archive</option><option value="viirs">Suomi NPP archive</option><option value="aqua">MODIS Aqua</option></select>
           <button class="control" id="ndsiBtn">NDSI ice/snow</button>
           <button class="control" id="fitBtn">Selected lake</button>
         </div>
@@ -126,7 +126,8 @@
 </footer>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
 <script src="https://lspp-ice-out.vercel.app/north-america/lakes.js"></script>
-<script src="https://lspp-ice-out.vercel.app/north-america/app.js?v=lake-search-v4"></script>
+<script src="https://lspp-ice-out.vercel.app/north-america/satellite-source.js?v=1"></script>
+<script src="https://lspp-ice-out.vercel.app/north-america/app.js?v=satellite-continuity-v1"></script>
 <script src="https://lspp-ice-out.vercel.app/north-america/ux.js?v=workspace-v1"></script>
 </body>
 </html>
