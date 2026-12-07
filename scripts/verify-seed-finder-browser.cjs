@@ -117,11 +117,36 @@ const index=(ageDays,now=Date.now())=>({schema:1,generatedAt:new Date(now-ageDay
    const retailer=shopping.getByRole('combobox',{name:/Retailer and pack size for Cherokee Purple/});
    await retailer.waitFor();
    assert.equal(await retailer.locator('option').count(),3,'only the two available pack sizes and placeholder');
+   const selectedPack=shopping.locator('[data-shopping-selected-pack]');
+   assert.equal(await selectedPack.textContent(),'','no selected-pack confirmation before choosing');
+   await retailer.focus();
    await retailer.selectOption({index:1});
+   assert.equal(await retailer.getAttribute('aria-describedby'),await selectedPack.getAttribute('id'));
+   assert.match(await selectedPack.innerText(),/Baker Creek Heirloom Seeds · Packet/);
+   assert.match(await selectedPack.innerText(),/25 seeds · \$3\.50 per pack/);
+   assert.equal(await retailer.evaluate(el=>document.activeElement===el),true,'native select retains focus after changing');
+   if(width===360||width===390){
+    await retailer.selectOption({index:2});
+    assert.match(await selectedPack.innerText(),/Territorial Seed · 20 seeds/);
+    assert.match(await selectedPack.innerText(),/20 seeds · \$4\.95 per pack/);
+    assert.doesNotMatch(await selectedPack.innerText(),/Baker Creek|100 seeds/,'replaces old selection and excludes sold-out pack');
+    const packFits=await selectedPack.evaluate(p=>{
+     const select=p.previousElementSibling.querySelector('select');
+     const b=p.getBoundingClientRect(), native=select.getBoundingClientRect();
+     const textFits=[...p.children].every(child=>{
+      const range=document.createRange();range.selectNodeContents(child);
+      return [...range.getClientRects()].every(l=>l.left>=b.left-1&&l.right<=b.right+1);
+     });
+     return b.top>=native.bottom && b.top-native.bottom<=16 && b.left>=0 && b.right<=innerWidth && textFits;
+    });
+    assert.equal(packFits,true,'entire wrapped confirmation fits next to the native picker');
+    await retailer.selectOption({index:1});
+   }
    await shopping.getByRole('spinbutton',{name:/Number of packs/}).fill('3');
    await shopping.getByRole('spinbutton',{name:/Number of packs/}).press('Tab');
    assert.match(await shopping.locator('[data-shopping-summary]').innerText(),/Selected seed subtotal: \$10\.50/);
    assert.match(await shopping.locator('[data-shopping-summary]').innerText(),/Baker Creek.*3 packs/);
+   assert.match(await selectedPack.innerText(),/25 seeds · \$3\.50 per pack/,'quantity changes do not change per-pack identity or price');
    await page.screenshot({path:`${OUT}/shopping-${width}.png`,fullPage:true});
    assert.ok(await overflow(page)<=1,'shopping list fits viewport');
    await page.reload({waitUntil:'domcontentloaded'});
@@ -318,11 +343,13 @@ const index=(ageDays,now=Date.now())=>({schema:1,generatedAt:new Date(now-ageDay
    assert.match(await staleAnswer.innerText(),/for reference only/);
    assert.doesNotMatch(await staleAnswer.innerText(),/Lowest packet price/);
    assert.equal(await shopping.getByRole('combobox').count(),0);
+   assert.equal(await shopping.locator('[data-shopping-selected-pack]').count(),0,'stale options do not imply a current selection');
    assert.match(await shopping.locator('[data-shopping-body]').innerText(),/Last saved:.*\$3\.50/);
    await page.route(DATA+'index.json',route=>route.fulfill({status:500,body:'error'}));
    await page.reload({waitUntil:'domcontentloaded'});
    await page.locator('#finder-status',{hasText:/did not load/}).waitFor();
    assert.match(await shopping.locator('[data-shopping-summary]').innerText(),/Current prices unavailable/);
+   assert.equal(await shopping.locator('[data-shopping-selected-pack]').count(),0,'no false current identity when the feed fails');
    assert.match(await shopping.locator('[data-shopping-body]').innerText(),/Last saved:/);
    await page.screenshot({path:`${OUT}/shopping-unavailable.png`,fullPage:true});
    page.on('dialog',d=>d.accept());

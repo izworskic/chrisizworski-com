@@ -221,7 +221,7 @@
       body.textContent='';
       updateSummary();
       if(!items.length){node('p','Search a variety and choose “Save variety” to start your shopping list.',body);return;}
-      items.forEach(function(s) {
+      items.forEach(function(s, position) {
         var k=id(s.crop,s.name), row=available.get(k), card=node('article',undefined,body);card.className='shopping-item';
         node('h3',s.name+' · '+s.crop.replace(/-/g,' '),card);
         var controls=node('div',undefined,card);controls.className='shopping-controls';
@@ -244,6 +244,13 @@
           showSelection(null);return;
         }
         var label=node('label','Retailer and pack size ',card), select=node('select',undefined,label);select.setAttribute('aria-label','Retailer and pack size for '+s.name);
+        var selectedPack=node('p',undefined,card);
+        selectedPack.className='shopping-selected-pack';
+        selectedPack.id='seed-shopping-selected-pack-'+position;
+        selectedPack.setAttribute('data-shopping-selected-pack','');
+        selectedPack.setAttribute('aria-live','polite');
+        selectedPack.setAttribute('aria-atomic','true');
+        select.setAttribute('aria-describedby',selectedPack.id);
         var none=node('option',s.choice?'Previous selection unavailable — choose again':'Choose a retailer and pack',select);none.value='';
         row.options.forEach(function(o){var opt=node('option',o.retailer+' · '+o.label+' · '+money(o.cents)+(o.count?' · '+o.count+' seeds':' · seed count not stated'),select);opt.value=o.key;});
         var chosen=row.options.find(function(o){return o.key===s.choice;});
@@ -256,6 +263,12 @@
           return ' Previous selection is not confirmed in this harvest; it may be unavailable or under review.';
         }
         function describe(o) {
+          selectedPack.textContent='';
+          if(o){
+            node('strong','Selected pack: ',selectedPack);
+            node('span',o.retailer+' · '+o.label,selectedPack).className='shopping-pack-identity';
+            node('span',(o.count===null?'Seed count not stated':o.count.toLocaleString('en-US')+' seeds')+' · '+money(o.cents)+' per pack',selectedPack).className='shopping-pack-facts';
+          }
           detail.textContent=o?'Price read '+date(feed.generatedAt)+'. '+money(o.cents)+' per pack.'+changeText():(row.options.length?'Choose a listed pack to calculate cost.':'No available packs in participating stores this week.')+last()+changeText();
           showSelection(o);
         }
