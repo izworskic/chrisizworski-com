@@ -186,6 +186,103 @@ const index=(ageDays,now=Date.now())=>({schema:1,generatedAt:new Date(now-ageDay
    await ctx.close();
   }
 
+  // Facts first: lazy verified example -> compare -> exact save -> cancel/confirm replacement.
+  for (const width of [360,390,768]) {
+   let cropReads=0;
+   const {ctx,page}=await open(width,{failCrop:()=>{++cropReads;return false;}});
+   await page.locator('#finder-status').filter({hasText:/Prices read from/}).waitFor();
+   const example=page.locator('#finder-example');
+   assert.equal(await example.evaluate(el=>el.compareDocumentPosition(document.querySelector('.filters'))&Node.DOCUMENT_POSITION_FOLLOWING),4);
+   assert.match(await example.locator('summary').innerText(),/pack and per-seed prices/);
+   assert.equal(cropReads,0,'opening the tool does not fetch the example crop');
+   await example.locator('summary').click();
+   const exampleOffers=example.locator('#finder-example-offers');
+   await exampleOffers.getByText(/25 seeds · \$3\.50\/pack · 14¢\/seed/).waitFor();
+   assert.match(await exampleOffers.innerText(),/Territorial Seed · 20 seeds · \$4\.95\/pack · 25¢\/seed/);
+   assert.equal(await exampleOffers.locator('li').count(),2);
+   assert.equal(cropReads,1);
+   await page.screenshot({path:OUT+'/promotion-example-'+width+'.png'});
+   await example.getByRole('link',{name:'Compare Cherokee Purple'}).click();
+   const table=page.getByRole('table',{name:'Retailer offers for Cherokee Purple'});
+   await table.waitFor();
+   assert.equal(await example.isVisible(),false);
+   assert.equal(new URL(page.url()).searchParams.get('q'),'Cherokee Purple');
+   assert.equal(cropReads,1,'the Compare link reuses the validated crop');
+   assert.equal(await table.getByRole('button',{name:/^Save .*seed pack from/}).count(),2,'only current, counted, available packs have direct save');
+   const baker=table.getByRole('button',{name:'Save 25-seed pack from Baker Creek Heirloom Seeds'});
+   const bakerAction=baker.locator('..');
+   assert.equal(await baker.evaluate(button=>{
+    const unit=button.closest('tr').querySelector('td.per');
+    return (unit.compareDocumentPosition(button)&Node.DOCUMENT_POSITION_FOLLOWING)===Node.DOCUMENT_POSITION_FOLLOWING&&
+      unit.getBoundingClientRect().top<=button.getBoundingClientRect().top;
+   }),true,'merchant price/count/unit facts are before the action in DOM and render');
+   await baker.click();
+   const feedback=table.getByRole('row').filter({hasText:'Baker Creek Heirloom Seeds'}).getByRole('status');
+   await feedback.filter({hasText:'Saved 25-seed pack on this browser.'}).waitFor();
+   assert.equal(await feedback.evaluate(el=>document.activeElement===el),true,'focus follows the non-button saved status');
+   assert.equal(await baker.count(),0,'saved state is not an enabled lookalike button');
+   assert.equal(await feedback.getAttribute('data-saved-pack-status'),'');
+   await feedback.scrollIntoViewIfNeeded();
+   await page.screenshot({path:OUT+'/promotion-saved-'+width+'.png'});
+   await feedback.locator('..').getByRole('link',{name:'Open saved packets'}).click();
+   const shop=page.locator('#seed-shopping'), exact=shop.locator('[data-shopping-selected-pack]');
+   await exact.getByText(/25 seeds · \$3\.50 per pack/).waitFor();
+   assert.match(await exact.innerText(),/Baker Creek Heirloom Seeds · Packet/);
+   const territorial=table.getByRole('button',{name:'Save 20-seed pack from Territorial Seed'});
+   await territorial.click();
+   const territorialRow=table.getByRole('row').filter({hasText:'Territorial Seed'});
+   const replacement=territorialRow.getByRole('status');
+   await replacement.filter({hasText:/Replace 25-seed Packet from Baker Creek Heirloom Seeds with 20 seeds from Territorial Seed\?/}).waitFor();
+   assert.match(await exact.innerText(),/25 seeds · \$3\.50 per pack/,'opening replacement has no write side effect');
+   await replacement.scrollIntoViewIfNeeded();
+   await page.screenshot({path:OUT+'/promotion-replace-'+width+'.png'});
+   await territorialRow.getByRole('button',{name:'Keep saved pack'}).click();
+   await replacement.filter({hasText:'Kept the pack already saved.'}).waitFor();
+   assert.equal(await territorial.evaluate(el=>document.activeElement===el),true);
+   assert.match(await exact.innerText(),/25 seeds · \$3\.50 per pack/,'cancel keeps the original pack and cost');
+   await territorial.click();
+   await territorialRow.getByRole('button',{name:'Replace with 20-seed pack from Territorial Seed'}).click();
+   await exact.getByText(/20 seeds · \$4\.95 per pack/).waitFor();
+   assert.match(await exact.innerText(),/Territorial Seed/);
+   assert.match(await territorialRow.getByRole('status').innerText(),/Saved 20-seed pack/);
+   assert.equal(await baker.count(),1,'the previous selected offer is again offered as a save action');
+   assert.match(await shop.locator('[data-shopping-summary]').innerText(),/1 saved variety/);
+   assert.ok(await overflow(page)<=1);
+   await page.reload({waitUntil:'domcontentloaded'});
+   await exact.getByText(/20 seeds · \$4\.95 per pack/).waitFor();
+   await ctx.close();
+  }
+  // One verified example is enough, but not an excuse to list an unknown-count or sold-out comparable.
+  {
+   const {ctx,page}=await open(390);
+   const oneOption={...crops.tomato,varieties:crops.tomato.varieties.map(v=>v.n==='Cherokee Purple'?{...v,o:v.o.map(o=>o.s==='territorial'?{...o,a:0}:o.s==='nichols'?{...o,a:undefined}:o)}:v)};
+   await page.route(DATA+'crops/tomato.json',route=>route.fulfill({json:oneOption}));
+   await page.locator('#finder-status').filter({hasText:/Prices read from/}).waitFor();
+   const example=page.locator('#finder-example');
+   await example.locator('summary').click();
+   await example.getByText(/14¢\/seed/).waitFor();
+   assert.equal(await example.locator('#finder-example-offers li').count(),1);
+   await example.getByRole('link',{name:'Compare Cherokee Purple'}).click();
+   const table=page.getByRole('table',{name:'Retailer offers for Cherokee Purple'});
+   await table.waitFor();
+   assert.equal(await table.getByRole('row').count(),4,'unpriced-by-seed and sold-out listings remain visible');
+   assert.equal(await table.getByRole('button',{name:/^Save .*seed pack from/}).count(),1,'neither unknown count nor sold-out pack receives direct save');
+   await ctx.close();
+  }
+  {
+   const {ctx,page}=await open(390,{ageDays:30});
+   await page.locator('#finder-status.stale').waitFor();
+   const example=page.locator('#finder-example');
+   await example.locator('summary').click();
+   await example.getByText(/A current example is not available/).waitFor();
+   assert.equal(await example.getByRole('link',{name:/Compare Cherokee Purple/}).isVisible(),false);
+   assert.equal(await example.locator('#finder-example-offers').isVisible(),false);
+   await search(page,'Cherokee Purple');
+   await page.getByRole('table',{name:'Retailer offers for Cherokee Purple'}).waitFor();
+   assert.equal(await page.locator('[data-save-pack]').count(),0,'historical data cannot open direct save');
+   await ctx.close();
+  }
+
   // Decision edge case: the cheapest packet and lowest per seed can be different.
   // A sold-out bargain and duplicate listings must not masquerade as another store.
   {

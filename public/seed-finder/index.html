@@ -116,6 +116,19 @@ details ul{margin:4px 0 0 16px;font-size:13.5px}
 .shopping button,.save-variety{min-height:44px;border:1px solid var(--fvfu-pine);border-radius:6px;background:white;color:var(--fvfu-pine);font:inherit;font-weight:600;padding:6px 12px;cursor:pointer}
 .shopping button:focus-visible,.save-variety:focus-visible,.shopping select:focus-visible,.shopping input:focus-visible{outline:3px solid #24523b;outline-offset:2px}
 .shopping-source{color:var(--fvfu-muted)}
+.finder-example{max-width:760px;border-left:3px solid var(--fvfu-pine);padding:0 10px;margin:8px 0 10px;background:var(--fvfu-mist)}
+.finder-example summary{min-height:44px;padding-block:11px;font-size:14px;font-weight:700}
+.finder-example p{font-size:14px;margin:0 0 5px;overflow-wrap:anywhere}
+.example-offers{list-style:none;margin:0;font-size:13.5px;line-height:1.35}
+.example-offers li+li{border-top:1px solid var(--fvfu-line);margin-top:4px;padding-top:4px}
+.finder-example .example-compare,.view-saved{display:inline-flex;align-items:center;min-height:44px;font-weight:650;color:var(--fvfu-pine)}
+.finder-example .example-compare[hidden],.view-saved[hidden]{display:none}
+.save-pack{display:block;min-height:44px;padding:6px 10px;border:1px solid var(--fvfu-pine);border-radius:6px;background:#fff;color:var(--fvfu-pine);font:inherit;font-size:14px;font-weight:700;margin:5px 0 0;max-width:100%;white-space:normal;cursor:pointer}
+.save-pack:focus-visible,.pack-cancel:focus-visible,.example-compare:focus-visible,.view-saved:focus-visible{outline:3px solid var(--fvfu-teal);outline-offset:2px}
+.save-pack-feedback:not(:empty){font-size:14px;margin:5px 0 0;line-height:1.4}
+.save-pack-feedback[data-saved-pack-status]{color:#24523b;font-weight:700}
+.pack-cancel{min-height:44px;margin:4px 0;padding:4px 7px;border:0;background:transparent;color:var(--fvfu-pine);text-decoration:underline;font:inherit;cursor:pointer}
+.save-pack[hidden],.pack-cancel[hidden],.example-offers[hidden]{display:none}
 .shopping-item .shopping-selected-pack{margin:0;min-width:0;white-space:normal;overflow-wrap:anywhere;line-height:1.4}
 .shopping-pack-facts{display:block}
 .shopping [data-shopping-note]{margin-top:12px}
@@ -190,6 +203,12 @@ details ul{margin:4px 0 0 16px;font-size:13.5px}
       <button type="submit">Compare</button>
     </form>
     <div class="crops" id="finder-crops" aria-label="Browse by crop"></div>
+    <details class="finder-example" id="finder-example">
+      <summary>See Cherokee Purple pack and per-seed prices</summary>
+      <p id="finder-example-status" aria-live="polite">See a named pack and its price from the latest available store read.</p>
+      <ul class="example-offers" id="finder-example-offers" hidden></ul>
+      <a class="example-compare" id="finder-example-compare" href="?q=Cherokee%20Purple" data-q="Cherokee Purple" hidden>Compare Cherokee Purple</a>
+    </details>
     <fieldset class="filters">
       <legend>Only show</legend>
       <label><input type="checkbox" data-finder-filter="organic"> Organic</label>
@@ -252,7 +271,7 @@ details ul{margin:4px 0 0 16px;font-size:13.5px}
   <p class="byline">Built by <a href="/">Chris Izworski</a> at Freighter View Farms in Bay City, Michigan, who orders from Johnny's, Baker Creek and many others every winter and wanted one place to compare them.</p>
 </main>
 <style>.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}</style>
-<script src="/assets/seed-shopping.js?v=20261207-pack-confirmation" defer></script>
-<script src="/assets/seed-finder.js?v=20261207-retry-draft" defer></script>
+<script src="/assets/seed-shopping.js?v=20261207-offer-first" defer></script>
+<script src="/assets/seed-finder.js?v=20261207-offer-first" defer></script>
 </body>
 </html>

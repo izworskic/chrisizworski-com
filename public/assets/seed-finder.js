@@ -15,6 +15,10 @@
   var indexRetry = document.getElementById('finder-retry-index');
   var chips = document.getElementById('finder-crops');
   var popular = document.getElementById('finder-popular');
+  var example = document.getElementById('finder-example');
+  var exampleStatus = document.getElementById('finder-example-status');
+  var exampleLink = document.getElementById('finder-example-compare');
+  var exampleOffers = document.getElementById('finder-example-offers');
   var storesEl = document.getElementById('finder-stores');
   var filterEls = Array.prototype.slice.call(document.querySelectorAll('[data-finder-filter]'));
   var index = null;
@@ -99,7 +103,39 @@
     }).then(function (d) { if (index && index.priceHistorySchema === 1 && d.generatedAt !== index.generatedAt) throw new Error('Price observation mismatch'); cropCache[crop] = d; return d; });
   }
 
-  function offerRow(o) {
+  function describePack(label, count, separator) {
+    var countLabel=count.toLocaleString('en-US')+' seeds';
+    return label.trim().toLowerCase()===countLabel.toLowerCase()?label:label+separator+countLabel;
+  }
+  function exactOfferButton(option, v, cropId) {
+    if (!option || option.count===null) return '';
+    var countLabel=option.count.toLocaleString('en-US')+'-seed pack';
+    var description=countLabel+' from '+option.retailer;
+    var saved=shopping.selectedPack(cropId,v.n)===option.key;
+    return '<div class="pack-action"><button type="button" class="save-pack" data-save-pack="' + esc(option.key) + '" data-pack-variety="' + esc(v.n) + '" data-pack-crop="' + esc(cropId) +
+      '" data-pack-count-label="'+esc(countLabel)+'" data-pack-description="'+esc(description)+'" aria-label="Save '+esc(description)+'"'+(saved?' hidden':'')+'>Save '+esc(countLabel)+'</button>' +
+      '<p class="save-pack-feedback" role="status" tabindex="-1" data-pack-feedback'+(saved?' data-saved-pack-status':'')+'>'+(saved?'Saved '+esc(countLabel)+' on this browser.':'')+'</p>' +
+      '<button type="button" class="pack-cancel" data-pack-cancel hidden>Keep saved pack</button><a class="view-saved" href="#seed-shopping"'+(saved?'':' hidden')+' data-pack-notebook>Open saved packets</a></div>';
+  }
+  function packActionState(button, chosen, note) {
+    var action=button.closest('.pack-action'), message=action.querySelector('[data-pack-feedback]');
+    var countLabel=button.getAttribute('data-pack-count-label');
+    button.hidden=chosen;
+    button.textContent='Save '+countLabel;
+    button.setAttribute('aria-label','Save '+button.getAttribute('data-pack-description'));
+    button.removeAttribute('data-replace-pack');
+    action.querySelector('[data-pack-cancel]').hidden=true;
+    action.querySelector('[data-pack-notebook]').hidden=!chosen;
+    if(chosen)message.setAttribute('data-saved-pack-status','');
+    else message.removeAttribute('data-saved-pack-status');
+    var text=chosen?'Saved '+countLabel+' on this browser.':note||'';
+    if(message.textContent!==text)message.textContent=text;
+  }
+  function offerRow(o, v, cropId) {
+    var eligible=shopping && window.SeedShopping.recentFeed(index) ? window.SeedShopping.options({o:[o]},stores,held) : [];
+    function optionFor(z) {
+      return z && eligible.find(function(p){return p.label===z[0] && p.count===z[2] && p.cents===Math.round(z[1]*100) && z[3]!==0;});
+    }
     var store = stores[o.s] || { name: o.s };
     var tags = [];
     if (o.o) tags.push('Organic');
@@ -107,8 +143,10 @@
     else if (o.e) tags.push('Heirloom');
     else if (o.op) tags.push('Open-pollinated');
     if (o.a === 0) tags.push('Sold out');
+    var mainOption=eligible.find(function(p){return p.count===o.sd&&p.cents===Math.round(o.p*100);});
+    var mainLabel=mainOption && mainOption.label;
     var sizes = o.z.length > 1 ? '<details><summary>' + o.z.length + ' sizes</summary><ul>' + o.z.map(function (z) {
-      return '<li>' + esc(z[0]) + ': ' + money(z[1]) + (z[2] ? ' (' + cents(z[1] / z[2]) + ' per seed)' : '') + (z[3] === 0 ? ', sold out' : '') + '</li>';
+      return '<li>' + esc(z[0]) + ': ' + money(z[1]) + (z[2] ? ' (' + cents(z[1] / z[2]) + ' per seed)' : '') + (z[3] === 0 ? ', sold out' : '') + (z[0] !== mainLabel || z[2] !== o.sd || z[1] !== o.p ? exactOfferButton(optionFor(z),v,cropId) : '') + '</li>';
     }).join('') + '</ul></details>' : '';
     var smallest = o.z.find(function (z) {
       return z[1] === o.p && (z[2] || 0) === (o.sd || 0) && (o.a === 0 || z[3] !== 0);
@@ -120,7 +158,7 @@
       '<td class="num" role="cell">' + label('Seed count') + (o.sd ? Number(o.sd).toLocaleString('en-US') : '<span class="na">not stated</span>') + '</td>' +
       '<td class="num per" role="cell">' + label('Per seed') + (o.ps != null ? cents(o.ps) : '<span class="na">n/a</span>') + (o.bp != null ? '<span class="bulk">' + cents(o.bp) + ' in bulk</span>' : '') + '</td>' +
       '<td class="num" role="cell">' + label('Days') + (o.d ? (o.d[0] === o.d[1] ? o.d[0] : o.d[0] + '–' + o.d[1]) : '<span class="na">not stated</span>') + '</td>' +
-      '<td class="offer-extra" role="cell">' + (tags.length || sizes ? label('Options and notes') + tags.join(', ') + sizes : '') + '</td></tr>';
+      '<td class="offer-extra" role="cell">' + (tags.length || sizes ? label('Options and notes') + tags.join(', ') : '') + exactOfferButton(mainOption,v,cropId) + sizes + '</td></tr>';
   }
 
   function listingCount(offers) {
@@ -156,7 +194,7 @@
       packetAnswer(offers) +
       '<p class="vsum">' + listingCount(offers) + ' ' + spread + '</p>' +
       '<div class="tablewrap offer-wrap"><table class="offer-table" role="table" aria-label="Retailer offers for ' + esc(v.n) + '"><thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Store</th><th scope="col" role="columnheader" class="num">Smallest pack</th><th scope="col" role="columnheader" class="num">Seeds</th><th scope="col" role="columnheader" class="num">Per seed</th><th scope="col" role="columnheader" class="num">Days</th><th scope="col" role="columnheader">Notes</th></tr></thead><tbody role="rowgroup">' +
-      offers.map(offerRow).join('') + '</tbody></table></div></section>';
+      offers.map(function(o){return offerRow(o,v,cropId);}).join('') + '</tbody></table></div></section>';
   }
 
   function cropList(d, f) {
@@ -207,6 +245,7 @@
       else history.replaceState(null, '', url);
     }
     if (!preserveDraft) input.value = q;
+    if (example) example.hidden = !!q;
     if (!index) {
       if (exactCrop) show('<p class="none">Current listings are unavailable. Your saved selection has not changed.</p>');
       return;
@@ -266,6 +305,10 @@
       Array.prototype.forEach.call(results.querySelectorAll('[data-save-crop][data-save-name]'), function (b) {
         b.textContent = items.some(function (s) { return s.crop === b.getAttribute('data-save-crop') && s.name === b.getAttribute('data-save-name'); }) ? 'Saved to list' : 'Save variety';
       });
+      Array.prototype.forEach.call(results.querySelectorAll('[data-save-pack]'), function (b) {
+        var chosen=items.some(function(s){return s.crop===b.getAttribute('data-pack-crop') && s.name===b.getAttribute('data-pack-variety') && s.choice===b.getAttribute('data-save-pack');});
+        packActionState(b,chosen);
+      });
     },
     compare: function (crop, name, button) {
       shoppingPanel.open = false;
@@ -273,6 +316,40 @@
     }
   }) : null;
   if (shopping) results.addEventListener('click', function (e) {
+    var cancel=e.target.closest('[data-pack-cancel]');
+    if(cancel){
+      var cancelled=cancel.closest('.pack-action').querySelector('[data-save-pack]');
+      if(cancelled.getAttribute('aria-disabled')==='true')return;
+      packActionState(cancelled,false,'Kept the pack already saved.');
+      cancelled.focus({preventScroll:true});
+      return;
+    }
+    var exact = e.target.closest('[data-save-pack]');
+    if (exact) {
+      if(exact.hidden||exact.getAttribute('aria-disabled')==='true')return;
+      var hadFocus=document.activeElement===exact;
+      var action=exact.closest('.pack-action'), message=action.querySelector('[data-pack-feedback]');
+      exact.setAttribute('aria-disabled','true');
+      shopping.savePack(exact.getAttribute('data-pack-crop'),exact.getAttribute('data-pack-variety'),exact.getAttribute('data-save-pack'),exact.getAttribute('data-replace-pack')).then(function(receipt){
+        if(!exact.isConnected)return;
+        exact.removeAttribute('aria-disabled');
+        if(receipt.status==='saved'){
+          packActionState(exact,true);
+          if(hadFocus&&(document.activeElement===exact||document.activeElement===document.body))message.focus({preventScroll:true});
+          if(receipt.added)measureJourney('seed_finder_variety_saved');
+        } else if(receipt.status==='replace') {
+          exact.setAttribute('data-replace-pack',receipt.previous);
+          exact.textContent='Replace saved pack';
+          exact.setAttribute('aria-label','Replace with '+exact.getAttribute('data-pack-description'));
+          action.querySelector('[data-pack-cancel]').hidden=false;
+          message.textContent='Replace '+receipt.oldPack+' with '+receipt.newPack+'? Your pack quantity will stay the same.';
+        } else {
+          message.textContent=receipt.status==='ordered'?'This variety is marked ordered. Uncheck Ordered in your saved list before changing packs.':receipt.status==='full'?'Your saved list is full. Remove a variety before saving another.':'This exact pack could not be verified in the current read. Nothing was changed.';
+        }
+      });
+      return;
+    }
+    if (e.target.closest('[data-pack-notebook]')) shoppingPanel.open=true;
     if (e.target.closest('[data-back-saved]')) {
       run('', true);
       shoppingPanel.open = true;
@@ -326,6 +403,40 @@
     run(a.getAttribute('data-q'), true, a);
   });
 
+  function showExample() {
+    if (!example || !example.open) return;
+    exampleLink.hidden=true;
+    exampleOffers.hidden=true;
+    exampleOffers.textContent='';
+    if (!window.SeedShopping || !window.SeedShopping.recentFeed(index)) {
+      exampleStatus.textContent='A current example is not available. You can still search by variety or browse retailer sites.';
+      return;
+    }
+    var source=index;
+    var known=source.names.some(function(n){return n[0]==='Cherokee Purple'&&n[1]==='tomato';});
+    if (!known) { exampleStatus.textContent='This example variety is not in the latest feed. Try searching for a variety.'; return; }
+    exampleStatus.textContent='Reading the example pack…';
+    loadCrop('tomato').then(function(d){
+      if(source!==index || !example.open)return;
+      var variety=d.varieties.find(function(v){return v.n==='Cherokee Purple';});
+      var verified=window.SeedShopping.options(variety,stores,held).filter(function(p){return p.count!==null;});
+      var first=verified[0], second=first&&verified.find(function(p){return p.store!==first.store;});
+      if(!first || !window.SeedShopping.recentFeed(index)){
+        exampleStatus.textContent='No comparable example pack was reported. Search for a variety instead.';return;
+      }
+      exampleStatus.textContent='Cherokee Purple tomato · Prices read '+day(source.generatedAt)+'.';
+      (second?[first,second]:[first]).forEach(function(pack){
+        var row=document.createElement('li'), merchant=document.createElement('strong');
+        merchant.textContent=pack.retailer;
+        row.appendChild(merchant);
+        row.appendChild(document.createTextNode(' · '+describePack(pack.label,pack.count,' · ')+' · '+money(pack.cents/100)+'/pack · '+cents(pack.cents/100/pack.count)+'/seed'));
+        exampleOffers.appendChild(row);
+      });
+      exampleOffers.hidden=false;
+      exampleLink.hidden=false;
+    }).catch(function(){exampleStatus.textContent='The example did not load. Search again or check retailer sites for current prices.';});
+  }
+  if (example) example.addEventListener('toggle',showExample);
   var loadingIndex = false;
   function fetchIndex() {
     if (loadingIndex) return;
@@ -361,6 +472,7 @@
       return '<li><a href="' + esc(s.site) + '" rel="noopener" target="_blank">' + esc(s.name) + '</a>' + (s.state ? ' (' + esc(s.state) + ')' : '') + ': ' + (s.ok ? s.offers.toLocaleString('en-US') + ' seed listings' : 'not checked in this update') + '</li>';
     }).join('');
     if (shopping) shopping.refresh(d);
+    if (example && example.open) showExample();
     restoreQuery(true, true);
     }).catch(function () {
       status.textContent = 'The price data did not load. Check retailer websites for current prices.';
