@@ -1,0 +1,31 @@
+name: Public ice-out satellite verification (one-off)
+on:
+  push:
+    branches: [chatgpt/ice-out-satellite-public-proof]
+    paths: ['.github/workflows/ice-out-public-proof.yml']
+permissions:
+  contents: read
+jobs:
+  public-proof:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          npm install --prefix /tmp/ice-proof --no-save --ignore-scripts --package-lock=false playwright@1.58.2 leaflet@1.9.4
+          echo "NODE_PATH=/tmp/ice-proof/node_modules" >> "$GITHUB_ENV"
+          command -v google-chrome
+      - name: Verify public nine-page family and real imagery interaction
+        run: node scripts/verify-ice-out-satellite-public.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: public-ice-out-proof
+          path: ${{ runner.temp }}/ice-out-public-proof/
+          if-no-files-found: warn
+          retention-days: 7
