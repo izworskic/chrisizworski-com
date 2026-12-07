@@ -270,7 +270,16 @@
     setText("ribbonTime", official?.updated_text ? "• " + official.updated_text : "");
     byId("liveDot").className = "live-dot " + level;
     setText("officialPill", "OFFICIAL " + meta.ribbon);
-    setText("officialUpdated", official?.updated_text || "Current report time unavailable");
+    var lastGoodRead = official?.retrieval === "authority-last-good" && Date.parse(official.read_at || "");
+    setText(
+      "officialUpdated",
+      (official?.updated_text || "Current report time unavailable") +
+        (lastGoodRead
+          ? " · The Authority's site didn't answer this check; this is its report as read at " +
+            new Date(lastGoodRead).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", timeZone: "America/Detroit" }) +
+            ". Check again before you cross."
+          : ""),
+    );
     setText("officialStatusHeading", official?.title || "Verify the official bridge status");
     setText(
       "officialMessage",

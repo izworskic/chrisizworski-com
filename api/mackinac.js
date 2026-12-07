@@ -36,23 +36,61 @@ async function fetchSource(url, type, timeoutMs = 8_000) {
 // response. Retry only if the primary cannot provide a recognized dated status.
 // Bound both attempts to eight seconds total, below the browser's 15-second deadline.
 // Never infer status from wind, banners, navigation or a different provider.
-async function fetchOfficialConditions() {
-  const usable = status => status.available && status.level !== "unknown" &&
-    Boolean(status.updated_text) && !/could not be read/i.test(status.message);
-  try {
-    const status = parseOfficialConditions(await fetchSource(URLS.official, "json", 4_000));
-    if (usable(status)) return {...status, retrieval:"authority-rest"};
-  } catch {}
-  try {
-    const html = await fetchSource(URLS.officialPage, "html", 4_000);
-    // Scope to the actual report, not repeated status badges in the page header.
-    const main = html.match(/<main\b[^>]*>([\s\S]*?)<\/main>/i)?.[1] || "";
-    const report = main.match(/<h3\b[^>]*class=["'][^"']*\bstatus\b[^"']*["'][^>]*>[\s\S]*?<div\b[^>]*class=["'][^"']*\bcondition-description\b[^"']*["'][^>]*>[\s\S]*?<\/div>/i)?.[0] || "";
-    const status = parseOfficialConditions(report);
-    if (usable(status)) return {...status, retrieval:"authority-html"};
-  } catch {}
-  return {...parseOfficialConditions(""),retrieval:"unavailable"};
+//
+// Dec 7 2026: the Authority's site sometimes answers slowly. The old sequential 4 s + 4 s reads
+// both failed during a slow minute and every visitor saw "unavailable". Now the REST read starts
+// at once, the HTML read joins after HEDGE_MS (or as soon as REST fails), each gets READ_MS, and
+// the first usable report wins. If both fail, a report this instance read in the last
+// LAST_GOOD_MS is returned, marked "authority-last-good" with the time it was read, so the page
+// can say so. Nothing is ever inferred from wind or another provider.
+const HEDGE_MS = 2_500;
+const READ_MS = 6_000;
+const LAST_GOOD_MS = 15 * 60_000;
+let lastGood = null;
+
+const usableStatus = status => status.available && status.level !== "unknown" &&
+  Boolean(status.updated_text) && !/could not be read/i.test(status.message);
+
+async function readRest() {
+  const status = parseOfficialConditions(await fetchSource(URLS.official, "json", READ_MS));
+  if (!usableStatus(status)) throw new Error("REST report not usable");
+  return {...status, retrieval:"authority-rest"};
 }
+
+async function readHtml() {
+  const html = await fetchSource(URLS.officialPage, "html", READ_MS);
+  // Scope to the actual report, not repeated status badges in the page header.
+  const main = html.match(/<main\b[^>]*>([\s\S]*?)<\/main>/i)?.[1] || "";
+  const report = main.match(/<h3\b[^>]*class=["'][^"']*\bstatus\b[^"']*["'][^>]*>[\s\S]*?<div\b[^>]*class=["'][^"']*\bcondition-description\b[^"']*["'][^>]*>[\s\S]*?<\/div>/i)?.[0] || "";
+  const status = parseOfficialConditions(report);
+  if (!usableStatus(status)) throw new Error("HTML report not usable");
+  return {...status, retrieval:"authority-html"};
+}
+
+async function fetchOfficialConditions({rest = readRest, html = readHtml, hedgeMs = HEDGE_MS, nowMs = Date.now} = {}) {
+  let startHtml;
+  const htmlGate = new Promise(resolve => { startHtml = resolve; });
+  const timer = setTimeout(startHtml, hedgeMs);
+  const restRead = rest().catch(err => { startHtml(); throw err; });
+  const htmlRead = htmlGate.then(() => html());
+  try {
+    const status = await Promise.any([restRead, htmlRead]);
+    lastGood = {status, readAt: nowMs()};
+    return status;
+  } catch {
+    const now = nowMs();
+    if (lastGood && now - lastGood.readAt <= LAST_GOOD_MS) {
+      return {...lastGood.status, retrieval:"authority-last-good", read_at:new Date(lastGood.readAt).toISOString()};
+    }
+    return {...parseOfficialConditions(""),retrieval:"unavailable"};
+  } finally {
+    // If REST won before the hedge, the HTML read never starts.
+    clearTimeout(timer);
+    // Settle the losing read quietly.
+    restRead.catch(() => {}); htmlRead.catch(() => {});
+  }
+}
+fetchOfficialConditions._resetLastGood = () => { lastGood = null; };
 function sourceState(result, name, url) {
   return {
     name,
@@ -94,6 +132,10 @@ module.exports = async function handler(req, res) {
     officialResult.status === "fulfilled"
       ? officialResult.value
       : {...parseOfficialConditions(""),retrieval:"unavailable"};
+  // A failed or last-good read must not be served from the edge for minutes; retry soon.
+  if (!official.available || official.retrieval === "authority-last-good") {
+    res.setHeader("Cache-Control", "public, s-maxage=15, stale-while-revalidate=15");
+  }
 
   const stations = [
     {
