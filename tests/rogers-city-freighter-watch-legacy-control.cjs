@@ -1,6 +1,7 @@
 'use strict';
 // Offline comparison only. No changes to public pages, APIs, or data permissions.
 const {chromium}=require('playwright'),fs=require('node:fs'),path=require('node:path'),http=require('node:http'),assert=require('node:assert/strict'),crypto=require('node:crypto'),cp=require('node:child_process');
+const {dualTask}=require('./rogers-city-freighter-watch-dual-task.cjs');
 const oldRoot=path.resolve('.calcite-control-base/public'),newRoot=path.resolve('public'),out=path.resolve('artifacts/rogers-city/paired-review');
 const legacyCss=`
 /* 1.2.1 proxy: compact operational answer and connected public-viewpoint atlas.
@@ -49,9 +50,9 @@ function legacyControl(html){
  html=html.replace('</head>','<style>'+legacyCss+'</style></head>');
  return html;
 }
-function serve(kind){const root=kind==='challenger'?newRoot:oldRoot;const s=http.createServer((req,res)=>{try{let f=path.resolve(root,'.'+new URL(req.url,'http://local').pathname);if(!f.startsWith(root+path.sep))return res.writeHead(403).end();if(fs.statSync(f).isDirectory())f=path.join(f,'index.html');res.setHeader('content-type',({'.html':'text/html','.css':'text/css','.js':'text/javascript','.png':'image/png','.jpg':'image/jpeg','.svg':'image/svg+xml','.webp':'image/webp'})[path.extname(f)]||'application/octet-stream');let bytes=fs.readFileSync(f);if(kind==='legacy-proxy'&&f.endsWith('/rogers-city-freighter-watch/index.html'))bytes=legacyControl(bytes.toString('utf8'));res.end(bytes);}catch{res.writeHead(404).end();}});return new Promise(resolve=>s.listen(0,'127.0.0.1',()=>resolve({s,origin:'http://127.0.0.1:'+s.address().port})));}
+function serve(kind){const root=['challenger','dual-task'].includes(kind)?newRoot:oldRoot;const s=http.createServer((req,res)=>{try{let f=path.resolve(root,'.'+new URL(req.url,'http://local').pathname);if(!f.startsWith(root+path.sep))return res.writeHead(403).end();if(fs.statSync(f).isDirectory())f=path.join(f,'index.html');res.setHeader('content-type',({'.html':'text/html','.css':'text/css','.js':'text/javascript','.png':'image/png','.jpg':'image/jpeg','.svg':'image/svg+xml','.webp':'image/webp'})[path.extname(f)]||'application/octet-stream');let bytes=fs.readFileSync(f);if(kind==='legacy-proxy'&&f.endsWith('/rogers-city-freighter-watch/index.html'))bytes=legacyControl(bytes.toString('utf8'));if(kind==='dual-task'&&f.endsWith('/rogers-city-freighter-watch/index.html'))bytes=dualTask(bytes.toString('utf8'));res.end(bytes);}catch{res.writeHead(404).end();}});return new Promise(resolve=>s.listen(0,'127.0.0.1',()=>resolve({s,origin:'http://127.0.0.1:'+s.address().port})));}
 const digest=f=>crypto.createHash('sha256').update(fs.readFileSync(f)).digest('hex');
-const kinds=['baseline','legacy-proxy','challenger'];
+const kinds=['baseline','legacy-proxy','challenger','dual-task'];
 (async()=>{fs.mkdirSync(out,{recursive:true});const servers=Object.fromEntries(await Promise.all(kinds.map(async k=>[k,await serve(k)])));const browser=await chromium.launch({executablePath:process.env.CHROME_PATH||undefined,headless:true,args:['--no-sandbox']});
 const head=cp.execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim(),baseline=cp.execFileSync('git',['-C','.calcite-control-base','rev-parse','HEAD'],{encoding:'utf8'}).trim(),key=[],rows=[];
 try{
@@ -69,13 +70,41 @@ const first=label+'-'+width+'-'+state+'.png',full=label+'-'+width+'-'+state+'-fu
 await p.screenshot({path:path.join(out,first)});await p.screenshot({path:path.join(out,full),fullPage:true});
 const measure=await p.evaluate(()=>{const top=s=>Math.round(document.querySelector(s).getBoundingClientRect().top);return {mapTop:top('#harbor-map'),statusTop:top('.signal'),choiceTop:top('.choice'),overflow:document.documentElement.scrollWidth>innerWidth};});
 assert.equal(measure.overflow,false);
+if(kind==='dual-task'){
+ assert.ok(measure.statusTop<300,'ship evidence must begin on first screen');assert.ok(measure.mapTop<720,'map must begin on first screen');
+ assert.ok(await p.locator('#ais-answer').isVisible());
+ assert.ok(await p.locator('.dual-photo').evaluate(f=>f.dataset.media==='unavailable'&&getComputedStyle(f.querySelector('img')).display==='none'&&f.getBoundingClientRect().height<160),'blocked photo must collapse');
+ for(const a of await p.locator('.signal-actions .action-link,#ais-refresh,.dual-details summary').all()){const b=await a.boundingBox();assert.ok(b&&b.height>=44&&b.x>=0&&b.x+b.width<=width+1);}
+ await p.locator('.dual-details summary').click();assert.ok(await p.locator('#ais-status').isVisible());assert.deepEqual(await p.locator('.report-summary dd').allTextContents(),state==='reported'?['1','0','0']:['—','—','—']);await p.locator('.dual-details summary').click();
+}
 await p.locator('[data-place=quarry]').click();assert.match(await p.locator('#place-detail').innerText(),/Quarry View/);assert.match(await p.locator('#place-detail .action-primary').getAttribute('href'),/Quarry%20View/);
 await p.locator('[data-place=harbor]').click();assert.match(await p.locator('#place-detail').innerText(),/Harbor View/);
 if(state==='reported'){await p.locator('#ais-vessels button').click();assert.match(await p.locator('#ais-detail').innerText(),/Fixture cargo/);}
 const changed=label+'-'+width+'-'+state+'-changed.png';await p.screenshot({path:path.join(out,changed),fullPage:true});
 rows.push({label,width,state,first,firstSha256:digest(path.join(out,first)),full,fullSha256:digest(path.join(out,full)),changed,changedSha256:digest(path.join(out,changed)),measure,task:'AUTOMATED_PASS'});
 }finally{await p.close();}}}
-fs.writeFileSync(path.join(out,'reviewer-packet.json'),JSON.stringify({head,baseline,conditions:'All variants use matched synthetic AIS states and blocked external resources. Map/media delivery, human outcomes and independent creative scores remain unmeasured. One variant is a same-agent legacy method proxy, not an independent matched-budget control.',task:'Choose a public overlook for the quarry, find directions, return to Harbor View, distinguish a nearby report from confirmed loading. Assess first impression before full view. Record preference and evidence separately for each width/state; do not guess interaction from screenshots.',variants:rows.map(({measure,task,...row})=>row)},null,2));
+// Separate real-source photograph evidence, excluded from blinded matched comparison.
+const media=[];
+for(const width of [390,1440]){
+ const p=await browser.newPage({viewport:{width,height:900},reducedMotion:'reduce'});
+ try{
+ await p.route('https://**/*',r=>r.abort());
+ await p.route('https://upload.wikimedia.org/wikipedia/commons/e/e5/Michigan_Limestone_and_Chemical_quarry.jpg',r=>r.continue());
+ await p.route('**/api/freighter-ais?*',r=>r.fulfill({status:503,json:{}}));
+ await p.route('**/api/carto-basemap-config',async r=>{try{const response=await fetch('https://chrisizworski.com/api/carto-basemap-config',{signal:AbortSignal.timeout(10000)});return r.fulfill({status:response.status,json:await response.json()});}catch{return r.fulfill({status:503,json:{}});}});
+ // Let real CARTO tile requests through only for the separate live-source render.
+ await p.route(/https:\/\/[^/]*carto\.com\//,r=>r.continue());
+ await p.goto(servers['dual-task'].origin+'/rogers-city-freighter-watch/',{waitUntil:'domcontentloaded'});
+ await p.waitForFunction(()=>['loaded','unavailable'].includes(document.querySelector('.dual-photo').dataset.media),{},{timeout:20000}).catch(()=>{});
+ const row=await p.locator('.dual-photo').evaluate(f=>({state:f.dataset.media,naturalWidth:f.querySelector('img').naturalWidth,visible:getComputedStyle(f.querySelector('img')).display!=='none',height:Math.round(f.getBoundingClientRect().height)}));
+ if(row.state==='loaded')assert.ok(row.naturalWidth>0&&row.visible);else assert.ok(!row.visible&&row.height<160);
+ await p.locator('#map-status').filter({hasText:'CARTO base map'}).waitFor({timeout:20000}).catch(()=>{});
+ row.mapStatus=await p.locator('#map-status').innerText();row.loadedTiles=await p.locator('.leaflet-tile-loaded').count();
+ const file='dual-task-real-source-'+width+'.png';await p.screenshot({path:path.join(out,file),fullPage:true});media.push({width,file,sha256:digest(path.join(out,file)),...row});
+ }finally{await p.close();}
+}
+fs.writeFileSync(path.join(out,'dual-task-real-source.json'),JSON.stringify({head,photoSource:'https://commons.wikimedia.org/wiki/File:Michigan_Limestone_and_Chemical_quarry.jpg',kind:'real delivery attempt; unavailable is not successful delivery',media},null,2));
+fs.writeFileSync(path.join(out,'reviewer-packet.json'),JSON.stringify({head,baseline,conditions:'All variants use matched synthetic AIS states and blocked external resources. Map/media delivery, human outcomes and independent creative scores remain unmeasured. The legacy method proxy and fourth synthesis are same-agent experiments, not independent matched-budget controls. Real-source screenshots are separate, not part of the blind comparison.',task:'Choose a public overlook for the quarry, find directions, return to Harbor View, distinguish a nearby report from confirmed loading. Assess first impression before full view. Record preference and evidence separately for each width/state; do not guess interaction from screenshots.',variants:rows.map(({measure,task,...row})=>row)},null,2));
 fs.writeFileSync(path.join(out,'coordinator-only.json'),JSON.stringify({head,baseline,key,rows,warning:'Do not provide answer key or structural results to blinded reviewers.'},null,2));
 console.log('Rendered '+rows.length+' matched variant/width/state comparisons. Automated connected-selection checks passed; independent preference NOT MEASURED.');
 }finally{await browser.close();for(const {s} of Object.values(servers))s.close();}})().catch(e=>{console.error(e);process.exitCode=1;});
