@@ -14,11 +14,30 @@ For every new visitor-facing tool or substantial redesign, compare the proposed 
 
 **Hard stop:** if a substantive tool is a lookalike of existing tools without a justified, purpose-built visitor experience, the design fails acceptance regardless of total QA score, attractive styling, passing code tests, or reused components. Redesign and re-review before merge. Legitimate shared controls, data contracts, accessibility patterns and consistent navigation remain encouraged.
 
+## Governing standard: ambitious design, proportionate uncertainty (owner decision 2026-12-06)
+
+Experience OS must design exceptional products, not merely achieve technical compliance. A tool can pass every engineering test and still be a mediocre product.
+
+- **Design for the visitor's decision.** Make the answer immediately useful.
+- **Lead with what we know.** Present actual observations confidently without overstating them.
+- **Design exceptional experiences.** Beautiful maps, strong visual hierarchy, intuitive buttons, meaningful interactions and distinctive layouts.
+- **Handle missing data gracefully.** Unavailable information should not dominate the experience.
+- **Keep technical limitations secondary.** Make them accessible without cluttering the interface.
+- **Release useful products.** Imperfect data coverage is not a defect. Incorrect or misleading presentation is.
+
+Lead with the best available answer and next action, not a generic disclaimer. Show observed values and relevant timestamps; distinguish no recent reports, stale reports and unavailable feeds. For example: "No recent ship reports near Calcite" is not "No ships at Calcite." Put detailed coverage, methodology and provenance in secondary accessible content. Keep material uncertainty or safety restrictions adjacent to the decision whenever omitting them would mislead or risk harm.
+
+Incomplete external coverage alone is not a release veto when the supported visitor decision remains useful and the actual source contract, permissions, freshness, failure behavior and presentation are verified. Do not claim unmeasured coverage, substitute fixtures for live evidence, or conceal a failed required check. If the core answer cannot be supported, narrow the product promise or hold that functionality. Do not activate an unverified optional source.
+
+**The 90/100 design acceptance threshold remains. Perfection of external data coverage does not.** Every area must still score at least 4/5, distinctiveness remains a veto, and all applicable engineering, safety, source-truth and release gates remain mandatory.
+
 ## Trigger automatically
 
 When a task in an adopting repository creates a visitor-facing tool, materially changes user interaction, or redesigns an existing tool, **consult EXPERIENCE_OS_V1 without requiring the owner to name it**. For a tiny defect fix, use only directly relevant guardrails. Apply the owning repository's `AGENTS.md`, release gates, and canonical ownership first.
 
 **Purposeful motion rule (v1.2):** Read [PURPOSEFUL_MOTION.md](docs/PURPOSEFUL_MOTION.md) for any animation, time-progression or new connected interaction. Motion is optional, never standardized across tools, must be tied to verified data and disabled as animation for reduced-motion users, and must preserve native manual controls and no-JS fallbacks. Test rapid state changes and A→B→A, without inventing a continuous forecast from discrete samples.
+
+**Action discoverability:** Apply QA scorecard hard gate 17 to new tools and changed visitor interactions. Primary actions use visible button/card affordances; editorial references remain links. Verify touch targets, keyboard focus and rendered hierarchy before release.
 
 ## Mandatory work order
 

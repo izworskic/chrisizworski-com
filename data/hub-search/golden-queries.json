@@ -474,5 +474,21 @@
       "rideau-canal"
     ],
     "top": 1
+  },
+  {
+    "page": "tools",
+    "q": "rogers city calcite",
+    "expect": [
+      "rogers-city-freighter-watch"
+    ],
+    "top": 1
+  },
+  {
+    "page": "tools",
+    "q": "calcite freighters",
+    "expect": [
+      "rogers-city-freighter-watch"
+    ],
+    "top": 1
   }
 ]
