@@ -4,7 +4,7 @@ const STORAGE_KEY='ciz:frozen-lighthouses:lights:v1';
 const VALID_IDS=['st-joseph-outer','st-joseph-inner','south-haven','holland','grand-haven','muskegon','ludington','manistee','frankfort'];
 const LIGHT_LABELS={'st-joseph-outer':'St. Joseph Outer','st-joseph-inner':'St. Joseph Inner','south-haven':'South Haven','holland':'Holland (Big Red)','grand-haven':'Grand Haven','muskegon':'Muskegon','ludington':'Ludington','manistee':'Manistee','frankfort':'Frankfort'};
 const FC_KEYS=['fcCheckedAt','sprayState','windowCount','sprayHours','peakScore'];
-const AL_KEYS=['alertCheckedAt','alertCount','alertSig'];
+const AL_KEYS=['alertCheckedAt','alertCount','alertLabel','alertSig'];
 const FRESH_MS=90*60000,FUTURE_MS=-60000;
 const nf=Number.isFinite,dp=s=>Date.parse(s||'');
 const fnv=s=>{let h=2166136261;for(let i=0;i<s.length;i++)h=Math.imul(h^s.charCodeAt(i),16777619);return (h>>>0).toString(16);};
@@ -29,14 +29,16 @@ function extractPierBaseline(data,pierId,nowMs){
  }
  const alMs=dp(pier?.alerts?.updatedAt);
  const alOk=Boolean(pier&&pier.alerts?.status==='complete'&&Array.isArray(pier.alerts.events)&&nf(alMs)&&now-alMs>=FUTURE_MS&&now-alMs<=FRESH_MS);
- let alertCheckedAt=null,alertCount=null,alertSig=null;
+ let alertCheckedAt=null,alertCount=null,alertLabel=null,alertSig=null;
  if(alOk){
   alertCheckedAt=pier.alerts.updatedAt;
   alertCount=pier.alerts.events.length;
-  const rawAl=pier.alerts.events.map(e=>String(e?.name||'').trim()).filter(Boolean).sort().join('|');
+  const names=[...new Set(pier.alerts.events.map(e=>String(e?.name||'').trim()).filter(Boolean))].sort().join(', ');
+  alertLabel=names.slice(0,180);
+  const rawAl=pier.alerts.events.map(e=>[String(e?.name||'').trim(),String(e?.endsAt||'').trim(),String(e?.uri||'').trim(),String(e?.headline||'').trim()].join(':')).sort().join('|');
   alertSig=rawAl.length>180?rawAl.slice(0,180)+'#'+fnv(rawAl):rawAl;
  }
- return {fcCheckedAt,sprayState,windowCount,sprayHours,peakScore,alertCheckedAt,alertCount,alertSig};
+ return {fcCheckedAt,sprayState,windowCount,sprayHours,peakScore,alertCheckedAt,alertCount,alertLabel,alertSig};
 }
 
 function mergePierBaseline(prev,cur){
@@ -71,10 +73,11 @@ function comparePierDelta(savedItem,data,pierId,nowMs,cizDelta){
   }
  }
  if(cur.alertCheckedAt){
+  const lbl=cur.alertLabel||'active marine warning';
   if(prev.alertSig==null){
-   cur.alertCount>0?ch.push(`NWS marine alert active (${cur.alertSig})`):nt.push('no active NWS freezing-spray alert listed');
+   cur.alertCount>0?ch.push(`NWS marine alert active (${lbl})`):nt.push('no active NWS freezing-spray alert listed');
   }else if(prev.alertSig!==cur.alertSig){
-   ch.push(!prev.alertSig?`NWS issued marine alert: ${cur.alertSig}`:!cur.alertSig?'earlier NWS marine alert is no longer listed':`NWS marine alerts updated to ${cur.alertSig}`);
+   ch.push(!prev.alertSig?`NWS issued marine alert: ${lbl}`:!cur.alertSig?'earlier NWS marine alert is no longer listed':prev.alertLabel===cur.alertLabel?`NWS marine alert updated (${lbl})`:`NWS marine alerts updated to ${lbl}`);
   }
  }
  if(ch.length>0){
@@ -83,12 +86,14 @@ function comparePierDelta(savedItem,data,pierId,nowMs,cizDelta){
   return {status:'changed',text:`Changed since you last checked ${win.sinceLabel}: ${ch.concat(nt).join('; ')}. Weather signals do not confirm ice on the tower.`};
  }
  if(fcMissing||alMissing){
-  const okPart=cur.fcCheckedAt?(prev.sprayState==null?nt[0]||'72-hour forecast checked':'72-hour spray signal is unchanged'):(prev.alertSig!=null?'NWS marine alert status is unchanged':nt[0]||'NWS marine alerts checked');
+  const okPart=cur.fcCheckedAt?(prev.sprayState==null?`${nt[0]||'72-hour forecast checked'} (no prior forecast baseline)`:'72-hour spray signal is unchanged'):(prev.alertSig!=null?'NWS marine alert status is unchanged':`${nt[0]||'NWS marine alerts checked'} (no prior alert baseline)`);
   const badPart=fcMissing?'72-hour forecast has missing hourly readings':'NWS marine warning coverage is incomplete';
   return {status:'unverified',text:`Since you last checked ${win.sinceLabel}: ${okPart}, but ${badPart}. Check official NWS marine forecasts directly.`};
  }
- const hadPrior=prev.sprayState!=null||prev.alertSig!=null;
- return {status:'none',text:hadPrior?`No change in 72-hour spray-weather or marine-alert status since ${win.sinceLabel}.`:`Checked since you saved this light ${win.sinceLabel}: ${nt.join('; ')}.`};
+ const hadFc=prev.sprayState!=null,hadAl=prev.alertSig!=null;
+ if(hadFc&&hadAl)return {status:'none',text:`No change in 72-hour spray-weather or marine-alert status since ${win.sinceLabel}.`};
+ if(!hadFc&&!hadAl)return {status:'unverified',text:`Since you saved this light ${win.sinceLabel}: ${nt.join('; ')} (prior baseline was unavailable, so change comparison is unavailable).`};
+ return {status:'unverified',text:`Since you last checked ${win.sinceLabel}: ${hadFc?'72-hour spray signal is unchanged':'NWS marine alert status is unchanged'}; ${nt.join('; ')} (prior ${hadFc?'marine-alert':'72-hour forecast'} baseline was unavailable for comparison).`};
 }
 
 if(typeof window!=='undefined'&&window.document&&document.getElementById('forecast-desk')&&window.CizMemory&&window.CizDelta){

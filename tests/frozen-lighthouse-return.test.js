@@ -69,23 +69,25 @@ test('extractPierBaseline and mergePierBaseline enforce 90m freshness and comple
     makePier('holland', {
       scores: [0, 35, 65, 40],
       alertStatus: 'complete',
-      alertEvents: [{ name: 'Heavy Freezing Spray Warning' }, { name: 'Gale Warning' }],
+      alertEvents: [
+        { name: 'Heavy Freezing Spray Warning', endsAt: '2026-12-07T06:00:00Z', uri: 'https://api.weather.gov/alerts/1', headline: 'Heavy spray tonight' },
+        { name: 'Gale Warning', endsAt: '2026-12-07T03:00:00Z', uri: 'https://api.weather.gov/alerts/2', headline: 'Gales tonight' },
+      ],
       alertUpdatedAt: freshIso,
       windows: [{ hours: 3 }],
     }),
   ]);
   const b = FLR.extractPierBaseline(pkt, 'holland', now);
-  assert.equal(Object.keys(b).length, 8);
-  assert.deepEqual(b, {
-    fcCheckedAt: freshIso,
-    sprayState: 'spray',
-    windowCount: 1,
-    sprayHours: 3,
-    peakScore: 65,
-    alertCheckedAt: freshIso,
-    alertCount: 2,
-    alertSig: 'Gale Warning|Heavy Freezing Spray Warning',
-  });
+  assert.equal(Object.keys(b).length, 9);
+  assert.equal(b.fcCheckedAt, freshIso);
+  assert.equal(b.sprayState, 'spray');
+  assert.equal(b.windowCount, 1);
+  assert.equal(b.sprayHours, 3);
+  assert.equal(b.peakScore, 65);
+  assert.equal(b.alertCheckedAt, freshIso);
+  assert.equal(b.alertCount, 2);
+  assert.equal(b.alertLabel, 'Gale Warning, Heavy Freezing Spray Warning');
+  assert.match(b.alertSig, /2026-12-07T06:00:00Z/);
 
   // Exact 90m boundary accepted; 90m+1ms and future >60s rejected
   const pktBoundary = makePacket(boundaryOkIso, [
@@ -243,7 +245,8 @@ test('comparePierDelta handles quiet/beyond, spray/alert changes, and fail-close
       peakScore: 50,
       alertCheckedAt: iso0,
       alertCount: 1,
-      alertSig: 'Freezing Spray Advisory',
+      alertLabel: 'Freezing Spray Advisory',
+      alertSig: 'Freezing Spray Advisory:2026-12-06T18:00:00Z:https://api.weather.gov/alerts/a1:Advisory until 6 PM',
     },
   };
   const shifted = FLR.comparePierDelta(
@@ -252,7 +255,7 @@ test('comparePierDelta handles quiet/beyond, spray/alert changes, and fail-close
       makePier('st-joseph-outer', {
         scores: [20, 40, 60, 75, 55],
         alertStatus: 'complete',
-        alertEvents: [{ name: 'Heavy Freezing Spray Warning' }],
+        alertEvents: [{ name: 'Heavy Freezing Spray Warning', endsAt: '2026-12-07T12:00:00Z', uri: 'https://api.weather.gov/alerts/a2', headline: 'Heavy spray warning' }],
         alertUpdatedAt: iso1,
       }),
     ]),
@@ -265,6 +268,24 @@ test('comparePierDelta handles quiet/beyond, spray/alert changes, and fail-close
   assert.match(shifted.text, /peak spray signal moved from 50\/100 to 75\/100/);
   assert.match(shifted.text, /NWS marine alerts updated to Heavy Freezing Spray Warning/);
 
+  // Codex P2 #2: Extending an active warning of the same type (new endsAt/uri/headline) is surfaced as changed
+  const extendedSameAlert = FLR.comparePierDelta(
+    savedSpray,
+    makePacket(iso1, [
+      makePier('st-joseph-outer', {
+        scores: [20, 40, 50],
+        alertStatus: 'complete',
+        alertEvents: [{ name: 'Freezing Spray Advisory', endsAt: '2026-12-07T18:00:00Z', uri: 'https://api.weather.gov/alerts/a3', headline: 'Extended 24 hours' }],
+        alertUpdatedAt: iso1,
+      }),
+    ]),
+    'st-joseph-outer',
+    t1,
+    CizDelta
+  );
+  assert.equal(extendedSameAlert.status, 'changed');
+  assert.match(extendedSameAlert.text, /NWS marine alert updated \(Freezing Spray Advisory\)/);
+
   // Separate spray stretches (windowCount) change is surfaced even when sprayHours stays within 1h
   const stretchSplit = FLR.comparePierDelta(
     savedSpray,
@@ -273,7 +294,7 @@ test('comparePierDelta handles quiet/beyond, spray/alert changes, and fail-close
         scores: [40, 50, 0, 52],
         windows: [{ hours: 2 }, { hours: 1 }],
         alertStatus: 'complete',
-        alertEvents: [{ name: 'Freezing Spray Advisory' }],
+        alertEvents: [{ name: 'Freezing Spray Advisory', endsAt: '2026-12-06T18:00:00Z', uri: 'https://api.weather.gov/alerts/a1', headline: 'Advisory until 6 PM' }],
         alertUpdatedAt: iso1,
       }),
     ]),
@@ -284,14 +305,14 @@ test('comparePierDelta handles quiet/beyond, spray/alert changes, and fail-close
   assert.equal(stretchSplit.status, 'changed');
   assert.match(stretchSplit.text, /separate spray stretches changed from 1 to 2/);
 
-  // Sub-threshold shift (< 2h, same windowCount, and < 15 pt) + same alert -> status: 'none'
+  // Sub-threshold shift (< 2h, same windowCount, and < 15 pt) + identical alert signature -> status: 'none'
   const minorSame = FLR.comparePierDelta(
     savedSpray,
     makePacket(iso1, [
       makePier('st-joseph-outer', {
         scores: [20, 40, 60, 55],
         alertStatus: 'complete',
-        alertEvents: [{ name: 'Freezing Spray Advisory' }],
+        alertEvents: [{ name: 'Freezing Spray Advisory', endsAt: '2026-12-06T18:00:00Z', uri: 'https://api.weather.gov/alerts/a1', headline: 'Advisory until 6 PM' }],
         alertUpdatedAt: iso1,
       }),
     ]),
@@ -301,6 +322,42 @@ test('comparePierDelta handles quiet/beyond, spray/alert changes, and fail-close
   );
   assert.equal(minorSame.status, 'none');
   assert.match(minorSame.text, /No change in 72-hour spray-weather or marine-alert status/);
+
+  // Codex P2 #1: Saved when forecast was unavailable (sprayState: null) while alerts succeeded -> returning with spray forecast MUST NOT claim "No change"
+  const savedMissingFcBaseline = {
+    id: 'st-joseph-outer',
+    savedAt: iso0,
+    lastCheckedAt: iso0,
+    baseline: {
+      fcCheckedAt: null,
+      sprayState: null,
+      windowCount: null,
+      sprayHours: null,
+      peakScore: null,
+      alertCheckedAt: iso0,
+      alertCount: 0,
+      alertLabel: '',
+      alertSig: '',
+    },
+  };
+  const noPriorFc = FLR.comparePierDelta(
+    savedMissingFcBaseline,
+    makePacket(iso1, [
+      makePier('st-joseph-outer', {
+        scores: [0, 45, 70],
+        alertStatus: 'complete',
+        alertEvents: [],
+        alertUpdatedAt: iso1,
+      }),
+    ]),
+    'st-joseph-outer',
+    t1,
+    CizDelta
+  );
+  assert.equal(noPriorFc.status, 'unverified');
+  assert.doesNotMatch(noPriorFc.text, /^No change/);
+  assert.match(noPriorFc.text, /72-hour forecast shows 2 possible spray hour\(s\) \(peak signal 70\/100\)/);
+  assert.match(noPriorFc.text, /prior 72-hour forecast baseline was unavailable/);
 
   // Spray closed + alert cleared
   const closed = FLR.comparePierDelta(
@@ -328,7 +385,7 @@ test('comparePierDelta handles quiet/beyond, spray/alert changes, and fail-close
       makePier('st-joseph-outer', {
         scores: [0, null, 0],
         alertStatus: 'complete',
-        alertEvents: [{ name: 'Freezing Spray Advisory' }],
+        alertEvents: [{ name: 'Freezing Spray Advisory', endsAt: '2026-12-06T18:00:00Z', uri: 'https://api.weather.gov/alerts/a1', headline: 'Advisory until 6 PM' }],
         alertUpdatedAt: iso1,
       }),
     ]),
@@ -521,7 +578,8 @@ test('browser runtime auto-selects saved light once, gates lastCheckedAt on fres
   const afterAlerts = JSON.parse(localStorage.getItem(FLR.STORAGE_KEY));
   assert.equal(afterAlerts[0].lastCheckedAt, freshFcIso);
   assert.equal(afterAlerts[0].baseline.alertCheckedAt, olderAlertIso);
-  assert.equal(afterAlerts[0].baseline.alertSig, 'Heavy Freezing Spray Warning');
+  assert.equal(afterAlerts[0].baseline.alertLabel, 'Heavy Freezing Spray Warning');
+  assert.match(afterAlerts[0].baseline.alertSig, /^Heavy Freezing Spray Warning:/);
   assert.ok(vaEvents.some((e) => e.name === 'Lighthouse Watch Return Line'));
 });
 
