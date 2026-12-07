@@ -102,7 +102,25 @@ async function probe({token,fetcher=fetch,now=Date.now}={}){
  }
  return {provider:'Open Waters',state:'BOUNDED_PROBE_COMPLETE',requestBudget:4,regions:results};
 }
-module.exports={probe,readPayload};
-if(require.main===module)probe({token:process.env.OPEN_WATERS_API_TOKEN})
+const PORTFOLIO=[
+ {id:'bay-city',focused:[[43.50,-84.15,44.35,-83.25]]},
+ {id:'marquette',focused:[[46.49,-87.58,46.74,-87.19]]},
+ {id:'mackinac',focused:[[45.77,-84.93,45.88,-84.50]]}
+];
+async function probePortfolio({token,fetcher=fetch,now=Date.now}={}){
+ const meta={provider:'Open Waters',benchmark:'great-lakes-portfolio',requestBudget:4};
+ if(typeof token!=='string'||!token.trim()||/[\r\n]/.test(token))return {...meta,state:'CREDENTIAL_NOT_AVAILABLE',regions:[]};
+ const wide=REGIONS[0].wide;
+ const broad=await query('wide',wide,token.trim(),fetcher,now);
+ if(!broad.payload)return {...meta,state:'WIDE_NOT_VERIFIED',wide:summary(broad),regions:[]};
+ const paired=await Promise.all(PORTFOLIO.map(async region=>{
+   const focus=await query('focused',region.focused,token.trim(),fetcher,now);
+   const evidence={...region,wide};
+   return {id:region.id,focused:summary(focus),sources:Object.fromEntries(SOURCES.map(source=>[source,positiveEvidence(broad,focus,evidence,source,now())]))};
+ }));
+ return {...meta,state:'BOUNDED_PROBE_COMPLETE',wide:summary(broad),regions:paired};
+}
+module.exports={probe,probePortfolio,readPayload};
+if(require.main===module)(process.argv[2]==='--portfolio'?probePortfolio:probe)({token:process.env.OPEN_WATERS_API_TOKEN})
  .then(result=>console.log(JSON.stringify(result)))
  .catch(()=>{console.error('AIS paired probe failed without sending raw data');process.exitCode=1;});

@@ -31,4 +31,4 @@ jobs:
         if: github.repository == 'izworskic/chrisizworski-com' && github.event.pull_request.number == 2164 && github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.head.ref == 'scout/great-lakes-ais-coverage-intelligence'
         env:
           OPEN_WATERS_API_TOKEN: ${{ secrets.OPEN_WATERS_API_TOKEN }}
-        run: node scripts/ais-coverage-paired-probe.cjs
+        run: node scripts/ais-coverage-paired-probe.cjs --portfolio

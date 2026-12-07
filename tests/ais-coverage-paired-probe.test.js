@@ -63,3 +63,33 @@ test('conflicting peers survive per-feature normalization but do not leak identi
  assert.deepEqual(p.regions[0].sources.aishub,{state:'CONTRADICTORY_PAIR',conflictCount:1});
  assert.doesNotMatch(JSON.stringify(p),/900000001|NOT_FOR_REPORTING/);
 });
+
+test('portfolio uses one wide and three fixed local queries, without exporting raw fixes',async()=>{
+ const {probePortfolio}=require('../scripts/ais-coverage-paired-probe.cjs');
+ const scopes=[];
+ const f=feature(-83.9);
+ f.geometry.coordinates[1]=43.6;
+ const p=await probePortfolio({token:'test',now:()=>now,fetcher:(url,options)=>{
+   assert.equal(new URL(url).hostname,'ais.openwaters.io');
+   assert.equal(options.redirect,'error');
+   const b=new URL(url).searchParams.getAll('bbox');
+   scopes.push(b);
+   return response(collection(b.length===3||b[0].startsWith('43.5,')?[f]:[]));
+ }});
+ assert.equal(scopes.length,4);
+ assert.equal(scopes[0].length,3);
+ assert.ok(scopes.slice(1).every(x=>x.length===1));
+ assert.equal(p.regions[0].sources.aishub.sharedExactFixVessels,1);
+ assert.equal(p.regions[1].sources.aishub.state,'UPSTREAM_INCLUSION_NOT_VERIFIED');
+ assert.doesNotMatch(JSON.stringify(p),/900000001|NOT_FOR_REPORTING/);
+});
+test('portfolio makes no local requests when wide authentication is refused',async()=>{
+ const {probePortfolio}=require('../scripts/ais-coverage-paired-probe.cjs');
+ let count=0;
+ const p=await probePortfolio({token:'test',now:()=>now,fetcher:()=>{
+   count++;return {ok:false,status:403,json:()=>assert.fail('unexpected rejection body read')};
+ }});
+ assert.equal(count,1);
+ assert.equal(p.wide.state,'CREDENTIAL_REJECTED');
+ assert.equal(p.regions.length,0);
+});
