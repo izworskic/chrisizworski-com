@@ -72,16 +72,18 @@ await p.locator('#map-status').filter({hasText:'Basemap unavailable'}).waitFor()
 if(state==='reported')await p.locator('#signal-title').filter({hasText:'1 recent commercial ship report'}).waitFor();else await p.waitForFunction(()=>document.querySelector('#ais-refresh')&&!document.querySelector('#ais-refresh').disabled&&document.querySelector('#ais-status').textContent.includes('Refresh failed'));
 const first=label+'-'+width+'-'+state+'.png',full=label+'-'+width+'-'+state+'-full.png';
 await p.screenshot({path:path.join(out,first)});await p.screenshot({path:path.join(out,full),fullPage:true});
-const measure=await p.evaluate(()=>{const top=s=>Math.round(document.querySelector(s).getBoundingClientRect().top);return {mapTop:top('#harbor-map'),statusTop:top('.signal'),choiceTop:top('.choice'),overflow:document.documentElement.scrollWidth>innerWidth};});
+const measure=await p.evaluate(()=>{const top=s=>Math.round(document.querySelector(s).getBoundingClientRect().top);return {mapTop:top('#harbor-map'),statusTop:top('.signal'),choiceTop:top('.choice'),accessTop:document.querySelector('#view-access-official')?top('#view-access-official'):null,signalHeight:Math.round(document.querySelector('.signal').getBoundingClientRect().height),overflow:document.documentElement.scrollWidth>innerWidth};});
 assert.equal(measure.overflow,false);
 if(kind==='dual-task'){
- assert.ok(measure.statusTop<300,'ship evidence must begin on first screen');assert.ok(measure.mapTop<720,'map must begin on first screen');
- assert.ok(await p.locator('#ais-answer').isVisible());
- assert.ok(await p.locator('.dual-photo').evaluate(f=>f.dataset.media==='unavailable'&&getComputedStyle(f.querySelector('img')).display==='none'&&f.getBoundingClientRect().height<160),'blocked photo must collapse');
+ assert.ok(measure.choiceTop<320&&measure.accessTop<measure.statusTop,'public viewpoints and access must precede the ship evidence');assert.ok(measure.mapTop<720,'map must begin on first screen');
+ if(state==='unavailable'){assert.ok(measure.signalHeight<=52,'unavailable ship evidence must remain an inline note');assert.ok(await p.locator('#ais-passages').isVisible());}
+ else assert.ok(await p.locator('#ais-answer').isVisible());
+ assert.ok(await p.locator('.dual-photo').evaluate(f=>f.hidden&&f.dataset.media==='idle'&&!f.querySelector('img').hasAttribute('src')),'archive image must not load before quarry selection');
  for(const a of await p.locator('.signal-actions .action-link:visible,#ais-refresh,.dual-details summary').all()){const b=await a.boundingBox();assert.ok(b&&b.height>=44&&b.x>=0&&b.x+b.width<=width+1);}
  await p.locator('.dual-details summary').click();assert.ok(await p.locator('#ais-status').isVisible());assert.deepEqual(await p.locator('.report-summary dd').allTextContents(),state==='reported'?['1','0','0']:['—','—','—']);await p.locator('.dual-details summary').click();
 }
 await p.locator('[data-place=quarry]').click();assert.match(await p.locator('#place-detail').innerText(),/Quarry View/);assert.match(await p.locator('#view-access-link,#place-detail .action-primary').getAttribute('href'),/Quarry%20View/);
+if(kind==='dual-task'){await p.waitForFunction(()=>document.querySelector('.dual-photo').dataset.media==='unavailable');assert.ok(await p.locator('.dual-photo').evaluate(f=>!f.hidden&&getComputedStyle(f.querySelector('img')).display==='none'&&f.getBoundingClientRect().height<160),'blocked archive image must retain a concise credit without a blank image');}
 await p.locator('[data-place=harbor]').click();assert.match(await p.locator('#place-detail').innerText(),/Harbor View/);
 if(state==='reported'){await p.locator('#ais-vessels button').click();assert.match(await p.locator('#ais-detail').innerText(),/Fixture cargo/);}
 const changed=label+'-'+width+'-'+state+'-changed.png';await p.screenshot({path:path.join(out,changed),fullPage:true});
@@ -98,7 +100,7 @@ for(const width of [360,390,768,1440]){
  await p.route('**/api/carto-basemap-config',async r=>{try{const response=await fetch('https://chrisizworski.com/api/carto-basemap-config',{signal:AbortSignal.timeout(10000)});return r.fulfill({status:response.status,json:await response.json()});}catch{return r.fulfill({status:503,json:{}});}});
  // Let real CARTO tile requests through only for the separate live-source render.
  await p.route(/^https:\/\/[a-d]\.basemaps\.cartocdn\.com\/rastertiles\/voyager\//,r=>r.continue());
- await p.goto(servers['dual-task'].origin+'/rogers-city-freighter-watch/',{waitUntil:'domcontentloaded'});
+ await p.goto(servers['dual-task'].origin+'/rogers-city-freighter-watch/',{waitUntil:'domcontentloaded'});await p.locator('[data-place=quarry]').click();
  await p.waitForFunction(()=>['loaded','unavailable'].includes(document.querySelector('.dual-photo').dataset.media),{},{timeout:20000}).catch(()=>{});
  const row=await p.locator('.dual-photo').evaluate(f=>({state:f.dataset.media,naturalWidth:f.querySelector('img').naturalWidth,visible:getComputedStyle(f.querySelector('img')).display!=='none',height:Math.round(f.getBoundingClientRect().height)}));
  if(row.state==='loaded'){assert.ok(row.naturalWidth>0&&row.visible);const photo=p.locator('.dual-photo img');await photo.scrollIntoViewIfNeeded();await photo.evaluate(async i=>{await i.decode();await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));});const photoFile='dual-task-photo-painted-'+width+'.png';await photo.screenshot({path:path.join(out,photoFile)});row.photoPaintEvidence={file:photoFile,sha256:digest(path.join(out,photoFile))};await p.evaluate(()=>scrollTo(0,0));}else assert.ok(!row.visible&&row.height<160);

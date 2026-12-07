@@ -1,5 +1,18 @@
 (function(){'use strict';const E=window.CalciteEvidence;if(!E)return;const $=id=>document.getElementById(id),make=(tag,t)=>{const el=document.createElement(tag);if(t!==undefined)el.textContent=t;return el;};const buttons=[...document.querySelectorAll('[data-place]')],mapHost=$('harbor-map'),mapStage=$('map-stage'),mapFallback=$('map-fallback'),mapControls=$('map-controls'),viewAccess=$('view-access-link'),viewOfficial=$('view-access-official');if(!viewOfficial||!mapHost||!mapStage||!mapFallback||!mapControls||!viewAccess||!$('ais-passages')||!$('ais-vessel-details'))return;let map=null,selected='harbor',markers=new Map(),mapScope='harbor';
-function select(id,pan){const p=E.places.find(x=>x.id===id);if(!p)return;selected=id;
+const viewContext=document.querySelector('.view-context'),quarryPhoto=viewContext?.querySelector('.dual-photo');
+function setViewContext(id){
+ if(!viewContext||!quarryPhoto)return;
+ viewContext.dataset.view=id;
+ quarryPhoto.hidden=id!=='quarry';
+ if(id!=='quarry'||quarryPhoto.dataset.media!=='idle')return;
+ const photo=quarryPhoto.querySelector('img');
+ if(!photo||!photo.dataset.source)return;
+ quarryPhoto.dataset.media='pending';
+ photo.addEventListener('load',async()=>{try{await photo.decode();quarryPhoto.dataset.media='loaded';}catch{quarryPhoto.dataset.media='unavailable';}},{once:true});
+ photo.addEventListener('error',()=>{quarryPhoto.dataset.media='unavailable';},{once:true});
+ photo.src=photo.dataset.source;
+}
+function select(id,pan){const p=E.places.find(x=>x.id===id);if(!p)return;selected=id;setViewContext(id);
 const mapsUrl='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(p.maps);
 $('view-access-name').textContent=p.name;$('view-access-note').textContent=id==='harbor'?'Public platform overlooking the loading docks.':'Public roadside turnout overlooking the quarry.';
 viewOfficial.href=p.source;viewOfficial.setAttribute('aria-label','Official visitor information for '+p.name);
@@ -49,7 +62,7 @@ function presentShipAction(hasShips){
  const usePassages=!hasShips||failed;
  signal.dataset.answer=usePassages?'passages':'reports';
  signal.dataset.hasShips=String(hasShips);
- passages.classList.toggle('action-primary',usePassages);
+ signal.dataset.observed=String(hasShips);
  vesselDetails.classList.toggle('action-primary',!usePassages);
  if(!hasShips&&document.activeElement===vesselDetails)passages.focus({preventScroll:true});
  vesselDetails.hidden=!hasShips;
@@ -58,8 +71,8 @@ const name=v=>typeof v.name==='string'&&v.name.trim()?v.name:'Vessel '+v.mmsi;
 function describe(v){return v.kind+' · '+(v.local?'Near Calcite area':v.approach?'Possible approach':'Reported Calcite destination')+' · '+v.distance.toFixed(1)+' nm straight-line from Calcite · '+(v.motion.state==='unknown'?'Motion unknown':v.motion.state==='low-reported-speed'?'Low reported speed':v.speedKnots.toFixed(1)+' kn')+' · '+(Number.isFinite(v.lengthMeters)&&v.lengthMeters>0?Math.round(v.lengthMeters*3.28084)+' ft':'Length unknown')+' · Reported '+stamp.format(new Date(v.seen));}
 function chooseShip(id,pan){selectedShip=id;draw();const v=ships.find(x=>x.mmsi===id);if(v&&map&&pan){setScope(v.local?'harbor':'destinations');map.panTo([v.lat,v.lon],{animate:false});}}
 function draw(){const active=document.activeElement,focusMarker=active?.dataset?.shipMarker,focusId=active?.dataset?.ship||focusMarker;const now=Date.now(),reports=E.observations(payload,now),destinations=E.destinationReports(payload,now)||[];ships=[...(reports||[]),...destinations];if(!ships.some(v=>v.mmsi===selectedShip))selectedShip=null;const local=ships.filter(v=>v.local),approach=ships.filter(v=>v.approach);presentShipAction(ships.length>0);
-$('signal-title').textContent=local.length?local.length+' recent commercial ship report'+(local.length===1?'':'s')+' near Calcite':approach.length?'Possible inbound ship report':destinations.length?'Calcite destination reported; no local ship verified':reports===null?'Recent ship reports unavailable':'No qualifying recent ship reports';
-$('ais-answer').textContent=local.length?'Consider Harbor View if access permits. Nearby reports do not confirm berth occupancy, barge attachment or loading.':approach.length?name(approach[0])+' reports Calcite as destination and a course toward the port. No arrival time or loading is confirmed.':destinations.length?'Check the reported destinations below before planning a trip. These are not confirmed arrivals.':reports===null?'For a ship-watching trip, check BoatNerd’s Calcite passage reports. Current activity here is unknown.':'The harbor may still have ships. Check BoatNerd’s passage reports, or choose Quarry View if access permits.';
+$('signal-title').textContent=local.length?local.length+' recent commercial ship report'+(local.length===1?'':'s')+' near Calcite':approach.length?'Possible inbound ship report':destinations.length?'Calcite destination reported; no local ship verified':reports===null?'Ship reports unavailable':'No qualifying recent ship reports';
+$('ais-answer').textContent=local.length?'A nearby position is not proof of a berth, barge attachment or loading.':approach.length?name(approach[0])+' reports Calcite as destination and a course toward the port. No arrival time or loading is confirmed.':destinations.length?'Check the reported destinations below before planning a trip. These are not confirmed arrivals.':reports===null?'For a ship-watching trip, check BoatNerd’s Calcite passage reports. Current activity here is unknown.':'The harbor may still have ships. Check BoatNerd’s passage reports, or choose Quarry View if access permits.';
 $('ais-status').textContent=blocked?'Display authorization unavailable.':failed?(reports===null?'Refresh failed; no unexpired report set is available.':'Refresh failed; showing the last unexpired report set.'):reports?'Feed checked '+stamp.format(new Date(payload.checkedAt))+' · Continuous local reception unverified.':'Recent AIS evidence unavailable or expired.';
 $('ais-credit').textContent=ships.length?'Source: '+[...new Set(ships.map(v=>v.credit))].join(' · '):'';
 for(const [id,count] of [['count-local',local.length],['count-approach',approach.length],['count-destinations',destinations.length]])$(id).textContent=reports===null?'—':String(count);
