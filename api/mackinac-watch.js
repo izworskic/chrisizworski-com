@@ -1,7 +1,9 @@
 'use strict';
+// Scheduled Mackinac Bridge Authority check (vercel.json: "/api/mackinac-watch?action=cron", every 5 minutes).
+// The background Web Push watch that also lived here was removed in Dec 2026; its former actions answer
+// 410 Gone so an old cached page gets a clear answer instead of a silent failure.
 const crypto = require('crypto');
 const watch = require('../lib/mackinac-watch');
-const { deriveVapidKeys } = require('../lib/flight-v3').webPush;
 
 function json(res, status, body) {
   res.setHeader('Cache-Control', 'no-store');
@@ -15,20 +17,10 @@ function cronAuthorized(req) {
   if (!secret || provided.length !== expected.length) return false;
   return crypto.timingSafeEqual(Buffer.from(provided), Buffer.from(expected));
 }
-function browserOriginAllowed(req) {
-  const origin = String(req.headers?.origin || '');
-  const host = String(req.headers?.host || '');
-  const fetchSite = String(req.headers?.['sec-fetch-site'] || '');
-  if (fetchSite === 'cross-site') return false;
-  return Boolean(host && origin && origin === 'https://' + host);
-}
+const RETIRED_ACTIONS = new Set(['vapid-key', 'subscribe', 'unsubscribe', 'status']);
+
 module.exports = async function handler(req, res) {
   const action = String(Array.isArray(req.query?.action) ? req.query.action[0] : req.query?.action || '');
-  if (req.method === 'GET' && action === 'vapid-key') {
-    const available = watch.ready();
-    const keys = available ? deriveVapidKeys(watch.pushEnv()) : null;
-    return json(res, available ? 200 : 503, { ok: Boolean(keys), publicKey: keys?.publicKeyString || null });
-  }
   if (req.method === 'GET' && action === 'cron') {
     if (!cronAuthorized(req)) return json(res, 401, { ok: false, code: 'unauthorized' });
     try {
@@ -40,33 +32,8 @@ module.exports = async function handler(req, res) {
       return json(res, 503, { ok: false, code: 'temporarily-unavailable' });
     }
   }
-  if (req.method !== 'POST') {
-    res.setHeader('Allow', 'GET, POST');
-    return json(res, 405, { ok: false, code: 'method-not-allowed' });
+  if (RETIRED_ACTIONS.has(action)) {
+    return json(res, 410, { ok: false, code: 'push-watch-removed', message: 'Background bridge alerts were removed. Page alerts work while the tool is open.' });
   }
-  if (!browserOriginAllowed(req)) return json(res, 403, { ok: false, code: 'forbidden' });
-  const size = Number(req.headers?.['content-length'] || 0);
-  if (size > 8192) return json(res, 413, { ok: false, code: 'request-too-large' });
-  const body = typeof req.body === 'object' ? req.body : (() => {
-    try { return JSON.parse(req.body || '{}'); } catch { return {}; }
-  })();
-  try {
-    if (action === 'status') {
-      if (!watch.ready()) return json(res, 503, { ok: false, code: 'unavailable' });
-      const item = await watch.getWatch(body.watchId, body.manageToken);
-      return json(res, 200, { ok: true, active: Boolean(item && item.expiresAt > Date.now()), expiresAt: item ? new Date(item.expiresAt).toISOString() : null });
-    }
-    if (action === 'subscribe') {
-      const result = await watch.createWatch(body.subscription);
-      return json(res, result.ok ? 200 : result.code === 'invalid-subscription' ? 400 : 503, result);
-    }
-    if (action === 'unsubscribe') {
-      const result = await watch.stopWatch(body.watchId, body.manageToken);
-      return json(res, result.ok ? 200 : 404, result);
-    }
-    return json(res, 404, { ok: false, code: 'unknown-action' });
-  } catch (err) {
-    console.error(JSON.stringify({ event: 'mackinac-watch-api-error', action, message: String(err?.message || err) }));
-    return json(res, 503, { ok: false, code: 'temporarily-unavailable' });
-  }
+  return json(res, 404, { ok: false, code: 'unknown-action' });
 };

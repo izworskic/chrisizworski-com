@@ -1,28 +1,14 @@
 'use strict';
-self.addEventListener('push', function (event) {
-  let data = {};
-  try { data = event.data ? event.data.json() : {}; } catch { /* ignore invalid payloads */ }
-  const body = String(data.body || 'The official bridge conditions have changed.');
-  event.waitUntil(self.registration.showNotification('Mackinac Bridge restriction update', {
-    body: body,
-    icon: '/favicon.ico',
-    badge: '/favicon.ico',
-    tag: 'mackinac-bridge-' + Date.now(),
-    data: { url: '/mackinac-bridge-live/' }
-  }));
-});
-self.addEventListener('notificationclick', function (event) {
-  event.notification.close();
+// Retired Dec 2026: background Web Push for Mackinac Bridge Live was removed (no push notifications on
+// these tools). A browser that still has this worker registered fetches this file on its next update
+// check, then removes itself. It never shows a notification.
+self.addEventListener('install', function () { self.skipWaiting(); });
+self.addEventListener('activate', function (event) {
   event.waitUntil((async function () {
-    const target = self.location.origin + '/mackinac-bridge-live/';
-    const windows = await clients.matchAll({ type: 'window', includeUncontrolled: true });
-    for (const client of windows) {
-      if (client.url.startsWith(target)) {
-        await client.focus();
-        if ('navigate' in client) await client.navigate(target);
-        return;
-      }
-    }
-    await clients.openWindow(target);
+    try {
+      const subscription = self.registration.pushManager ? await self.registration.pushManager.getSubscription() : null;
+      if (subscription) await subscription.unsubscribe();
+    } catch (_) { /* nothing to unsubscribe */ }
+    await self.registration.unregister();
   })());
 });

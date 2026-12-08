@@ -22,7 +22,12 @@ function setViewContext(id){
  });
 }
 function harborFrame(scope){
- if((scope==='destinations'&&ships.length)||(scope==='harbor'&&ships.some(v=>v.local)))return {paddingTopLeft:[38,58],paddingBottomRight:[38,36],maxZoom:14,animate:false};
+ if((scope==='destinations'&&ships.length)||(scope==='harbor'&&ships.some(v=>v.local))){
+  // Match the CSS tooltip width cap; include its horizontal padding/border and marker clearance.
+  const labelHalf=Math.ceil(Math.min(220,innerWidth*.55)/2)+16;
+  const horizontal=Math.min(labelHalf,Math.floor(mapHost.clientWidth/2)-20);
+  return {paddingTopLeft:[horizontal,58],paddingBottomRight:[horizontal,36],maxZoom:14,animate:false};
+ }
  if(scope!=='harbor'||selected!=='quarry'||mapHost.clientWidth>=550)return {padding:[28,28],maxZoom:14,animate:false};
  const box=mapHost.getBoundingClientRect();
  // Fit both stops into the visible upper map when practical, not by moving the document.
