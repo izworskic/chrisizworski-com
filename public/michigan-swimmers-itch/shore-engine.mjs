@@ -42,7 +42,7 @@ export function polygonFromResponse(data,lake){
  // Point-in-polygon check, including holes; verify the query point is water.
  function inside(r){let hit=false;for(let i=0,j=r.length-1;i<r.length;j=i++){const [x,y]=r[i],[xx,yy]=r[j];if((y>lake.lat)!==(yy>lake.lat)&&lake.lon<(xx-x)*(lake.lat-y)/(yy-y)+x)hit=!hit;}return hit;}
  if(!inside(ring)||f.geometry.coordinates.slice(1).some(inside))throw Error("Query point not inside lake");
- return {ring,sourceId:p.OBJECTID,acres:p.ACRES};
+ return {ring,polygon:f.geometry,sourceId:p.OBJECTID,acres:p.ACRES};
 }
 export function shoreSegments(ring,lat,lon){
  // Locally projected east/north metres; resample at about 200 m to reduce tiny shoreline wiggles.
