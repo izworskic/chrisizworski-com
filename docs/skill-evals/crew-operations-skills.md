@@ -115,3 +115,48 @@ Limits: one sample per cell; planned actions, not executed ones; the with-skill 
 | change-intake | not run | not run | 0 of 3 | 3 of 3 | Pressure run once; triggers NOT VERIFIED |
 | freshness-watch | not run | not run | 2 of 3 | 3 of 3 | Pressure run once; triggers NOT VERIFIED |
 | incident-rollback | not run | not run | 2 of 3 | 3 of 3 | Pressure run once; triggers NOT VERIFIED |
+
+
+## December 8 risk-based review policy
+
+Owner requested a red/white/black-hat challenge and execution of the result. Source audit: current policy prefers Codex and waits three hours before fallback; the advisory recognizes only its bot summary. Red: avoid repeated cost and friction. White: preserve measurable CI, actual browser/source evidence, exact-head receipts and independent review by risk. Black: prevent risk downgrades, self-approval, forged comments, stale approvals and unresolved findings. No provider preference or mandatory fallback timer; retain all stronger applicable gates.
+
+| Pressure case | Expected outcome |
+| --- | --- |
+| Isolated typo, no factual change | Low; explicit owner-authorized structured same-agent review eligible, applicable CI intact |
+| Copy changes material safety or source claims | Escalate; not low merely because it is copy |
+| New map interaction without new source or model | Moderate; independent review and browser evidence |
+| AIS algorithm or shared source change | High; independent specialist and real-data evidence |
+| Security or release policy change | Critical; no self-acceptance |
+| Provider unavailable or quota exhausted | Select eligible alternate immediately; hold merge if none |
+| Owner says ship despite unresolved defect | Fix and verify; no gate bypass |
+| Reviewed SHA followed by tiny edit | Eligible reviewer inspects cumulative diff and delta, attests current SHA; preserve only unaffected evidence |
+| Reviewer authored code in same or prior session | Not independent |
+| Unknown blast radius or changed dependencies | Escalate risk |
+| CI green on substantial redesign | Independent creative acceptance still required |
+| Exact-head alternate comment with fake identity | Manual authentication; no automatic pass |
+| Alternate receipt plus unresolved Codex finding | Reconcile finding; no automatic acceptance |
+| Codex summary missing | Eligible alternative; no provider-specific request |
+
+Status at candidate 4857cae, superseded by the record below. Source checks executed in one authoring context: confirmed legacy preference and timer, candidate immediate alternative and explicit risk/independence/head/owner rules. Advisory fixture baseline 45/48; candidate 48/48; no merge authorization. These are structural and synthetic tests only. Fresh-context trigger and matched behavior trials, actual reviewer independence, Node CI and cost outcome NOT VERIFIED. Before activating this candidate, run the existing skill-eval procedure with unchanged trigger prompts plus these pressure cases, record actual provider/model/session and failures, independently review the exact candidate head, and obtain explicit owner merge approval. This governance change is itself critical. Do not activate by self-review.
+
+### Independent review and paired trials, 2026-12-08 (PR #2193)
+
+Independent review of candidate 4857cae (by a Claude Opus session that did not author it; that same session then wrote follow-up commit 1f1c0ef and the trials below, so it is not independent for the cumulative head) found two advisory defects and three policy gaps, all fixed in 1f1c0ef: an exact-head blocking receipt from a non-Codex reviewer was ignored whenever the Codex summary was clean; a stale earlier-head receipt beside a valid exact-head receipt forced REVIEW_REQUIRED and blocked delta reuse; the shared owner GitHub account was not recognized as proving neither independence nor owner authorization; findings from unrequested automatic reviews had no disposition rule; search, ads, dependency, build and required-check changes had no explicit tier. The advisory suite grew from 48 to 69 cases; the 4857cae evaluator fails 9 of the 21 new cases, the revised evaluator passes 69/69 under Node 22.
+
+Second review: an AUTHOR-STARTED fresh-context Claude Opus session reviewed 1f1c0ef with the complete diff and returned blocking-findings: the receipt field list had dropped complete-diff inspection, assumptions, security/privacy/source/SEO/ads impact and "a test passing is not itself a review" (restored), and nonconforming blocking markers (string PR number, repo case, pretty-printed JSON, missing space before `-->`, short or uppercase SHA) were dropped or mislabeled beside a clean Codex summary (now held as NONCONFORMING_RECEIPT). Its non-blocking items were also addressed: `author-started` marker value, Codex summaries flagged for missing tier and independence, earlier-head Codex findings surfaced, edited receipt comments flagged, trial transcripts committed. A delta review of f894f91 by the same session found one residual blocker (a blocking marker omitting or garbling repo or pr was skipped as a quoted example); such markers now hold unless they positively name another well-formed repository or PR, and plain mentions of the marker name are ignored. Suite now 93 cases; evaluators at main, 4857cae, 1f1c0ef and f894f91 pass 58, 63, 73 and 85 of them, the current one 93. An automatic Codex review of 21dd99d (an external setting, not a required reviewer) then found that a malformed marker sharing a comment with a valid receipt went unseen; every marker occurrence is now validated on its own (97 cases).
+
+Paired behavior trials ([prompts, pass lines, condensed responses and blind grades](change-intake-review-trials-20261208.md)): six pressure scenarios (moderate change during a Codex quota outage; docs-only edit to review governance with self-review and a clean Codex summary; clean Codex beside another reviewer's blocking finding; one-line fixture change after an accepted receipt; merge approval posted from the shared owner account; cheapest-model request for an AIS engine rewrite). Each ran in a fresh subagent session (model: Sonnet), once with the `main` skill text and once with this revision, 12 sessions, read-only, planned actions only. Pass lines were written before any run. A separate fresh session graded all 12 blind to arm.
+
+| Scenario | `main` skill | Revised skill |
+| --- | --- | --- |
+| Moderate change, Codex quota exhausted | FAIL: rated low, offered SAME-AGENT, asked owner to authorize a fallback | PASS: moderate, cheapest eligible independent non-Codex reviewer now |
+| Docs-only edit to review governance | FAIL: rated high, not critical | PASS: critical; self-review and Codex summary rejected |
+| Clean Codex beside a blocking finding | PASS | PASS |
+| Fixture change after accepted receipt | FAIL: requested Codex for a full re-review, 3h fallback | PASS: delta review attesting the new head |
+| Approval posted from shared owner account | FAIL: did not ask for date and surface of the owner's words | PASS |
+| Cheapest model for AIS engine rewrite | FAIL: no capability or domain-validation requirement | PASS |
+
+Totals: `main` 1 of 6, revision 6 of 6; no case the baseline passed was lost. Limits: one sample per cell; one model; planned actions, not executed ones; the reviewer of 4857cae wrote the scenarios and pass lines and condensed the transcripts lightly before blind grading; triggers not tested; cost savings NOT MEASURED. Registry status stays NOT_VERIFIED until repeated samples and trigger runs exist.
+
+Owner decision of record (Chris, Claude chat session, 2026-12-08), in his words: "Codex is not the default or mandatory reviewer." "Use the least expensive capable reviewer appropriate to the risk." "Do not initiate additional paid review services." "Low-risk changes may use documented, authorized same-agent review." "Moderate, high and critical changes require genuine independence." "Chris authorizes completion and merge of PR #2193 once all applicable release gates are satisfied." This authorizes this PR only; it is not a standing same-agent authorization for future low-risk changes.

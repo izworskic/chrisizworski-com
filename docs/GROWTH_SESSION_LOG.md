@@ -2637,3 +2637,6 @@ This is an operational journal, not a record of proven ranking lift unless measu
 ### 2026-12-06 | G-032 follow-up: Sturgeon Bay visitor needs and harbor cameras
 - #2156 merged and verified live (indexable, one standard Auto ads loader, questions rendered). Review on 2027-01-03.
 - Owner asked for the harbor cameras in a carousel and a full visitor-needs review. The first screen now answers ships now, winter fleet and bridges today; past arrivals show on a December to March strip from dated arrival events; the two City tower streams play on the page. The winter fleet answer from #2156 used record as-of dates and is corrected to the arrival event dates. Outcomes NOT MEASURED.
+
+### 2026-12-07 | Monthly growth review (Claude, scheduled)
+- Read the November AdSense and GA4 reports and Search Console alerts from the owner's Gmail (November Search Console performance email not yet received: search NOT MEASURED beyond alerts). Earnings and ads served per page view fell against October while AdSense page views were nearly flat; `/national-tools/` rising; no review dates passed. Queue: merged claims moved to shipped with review dates, new G-034 (ad requests per page view), G-035 (sitemap noindex and 404 entries), G-036 (alternate-canonical confirmations including `/michigan-snow-totals/`). Next: G-034 live ad check on the listed pages.
