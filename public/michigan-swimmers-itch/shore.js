@@ -2,6 +2,7 @@ import {LAKES,HOUR,localSeason,distanceMiles,hourlyWind,polygonFromResponse,shor
 import {SITES,siteLink,lakeNotices} from "./source-adapters.mjs";
 const $=id=>document.getElementById(id),put=(id,text)=>$(id).textContent=text;
 const SVG="http://www.w3.org/2000/svg",format=t=>new Intl.DateTimeFormat("en-US",{timeZone:"America/Detroit",month:"short",day:"numeric",hour:"numeric",minute:"2-digit",timeZoneName:"short"}).format(t);
+const monitors={crystal:{url:"https://crystallakewatershed.org/lake-level-monitoring/",label:"View hourly Crystal Lake monitor"},glen:{url:"https://www.glenlakeassociation.org/water-levels/#water-temperature-data",label:"View Glen Lake Narrows temperature graph"},little:{url:"https://www.glenlakeassociation.org/water-levels/#water-temperature-data",label:"View shared Narrows temperature graph (not Little Glen beach)"}};
 const directions=["N","NE","E","SE","S","SW","W","NW"],windArrows=["↓","↙","←","↖","↑","↗","→","↘"];
 let run=0,controller=null,segments=null,live=null,selected=null,currentComparison=null,geometryInfo=null,scenarioActive=false;
 const el=(tag,attrs={},txt=null)=>{const n=document.createElementNS(SVG,tag);for(const [k,v] of Object.entries(attrs))n.setAttribute(k,v);if(txt!==null)n.textContent=txt;return n;};
@@ -129,6 +130,7 @@ async function load(){
  $("refresh").disabled=true;$("try").disabled=true;put("mapname",lake.name+" · "+lake.county);put("access",lake.access);$("accesslink").href=lake.accessUrl;$("local").href=lake.local;
  put("season",season?"June–August · recent wind comparison":"Off-season · June–August live comparison");
  put("mode",season?"Checking recent wind":"Off-season · shoreline explorer");put("answer","Explore "+lake.name+".");put("reason","Loading official shoreline"+(season?" and recent station observations.":" geometry."));put("status","");showRanks(null);showWind(null);clearMap("Loading official shoreline…");
+ const monitor=monitors[key];$("temp-monitor").hidden=!monitor;if(monitor){$("temp-monitor-link").href=monitor.url;$("temp-monitor-link").textContent=monitor.label;}
  $("temp-site").href=siteLink(SITES[key]);$("temp-local").href=SITES[key].local;put("temp-title","Checking samples");put("temp-summary","Looking for a dated shallow-water observation.");put("notice-summary","Checking official notices.");$("notice-list").replaceChildren();$("notice-list").hidden=true;
  const geoPromise=getGeometry(lake,signal);
  json("/api/beaches?view=inland-temperature&lake="+encodeURIComponent(key),signal,16000).then(data=>{if(id===run)renderTemperature(data,key);}).catch(()=>{if(id===run)renderTemperature(null,key);});
