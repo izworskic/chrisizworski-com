@@ -5,6 +5,7 @@ on:
     paths:
       - 'public/toledo-freighter-watch/**'
       - 'tests/toledo-freighter-watch*'
+      - 'scripts/toledo-source-evidence.cjs'
       - '.github/workflows/toledo-release-evidence.yml'
 permissions:
   contents: read
@@ -34,4 +35,22 @@ jobs:
         with:
           name: toledo-browser-evidence
           path: artifacts/toledo
+          retention-days: 7
+  source-evidence:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node scripts/toledo-source-evidence.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: toledo-source-evidence
+          path: artifacts/toledo-source
           retention-days: 7
