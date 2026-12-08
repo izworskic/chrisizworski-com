@@ -20,7 +20,7 @@ function collect(n){
   const p=pr(api("/pulls/"+n));
   const c=api("/commits/"+p.head+"/check-runs?filter=latest&per_page=100");
   if(!Array.isArray(c.check_runs)||c.total_count!==c.check_runs.length||c.check_runs.length>=100) throw Error("Incomplete check collection.");
-  const comments=bounded("/issues/"+n+"/comments").map(x=>({author:x.user?.login,body:x.body,url:x.html_url}));
+  const comments=bounded("/issues/"+n+"/comments").map(x=>({author:x.user?.login,body:x.body,url:x.html_url,edited:typeof x.updated_at==="string"&&x.updated_at!==x.created_at}));
   const openPRs=bounded("/pulls?state=open").map(x=>x.number);
   const recheck=pr(api("/pulls/"+n));
   const mainAfter=api("/commits/main").sha;
