@@ -367,16 +367,37 @@ async function hydrateGatewayPopup() {
     const data = await response.json();
     const official = data?.official;
     const wind = data?.current_wind;
-    const title = official?.available && official?.title ? String(official.title) : "Official status unavailable";
-    const windValue = Number(wind?.speed_mph ?? wind?.wind_mph);
+    // Only a verified Bridge Authority check inside its window is shown (the /mackinac-bridge-live/ rule:
+    // verified, checked no more than 60 s ahead, now <= min(fresh_until, checked + 6 min)); a
+    // reference-only report from an unconfirmed answer is never presented as current.
+    const v = official?.verification;
+    const checked = Date.parse(v?.checked_at || "");
+    const stated = Date.parse(v?.fresh_until || "");
+    const until = Number.isFinite(stated) ? Math.min(stated, checked + 6 * 60000) : checked + 6 * 60000;
+    const verified = official?.available === true && v?.state === "verified" && Number.isFinite(checked) &&
+      checked <= Date.now() + 60000 && Date.now() <= until;
+    const title = verified && official?.title ? String(official.title) : "Current bridge status unconfirmed";
+    const windValue = wind && !wind.stale && typeof wind.wind_mph === "number" && Number.isFinite(wind.wind_mph) ? wind.wind_mph : null;
     const strong = document.createElement("strong");
     strong.textContent = title;
     const detail = document.createElement("span");
-    detail.textContent = Number.isFinite(windValue)
-      ? `Nearby wind about ${Math.round(windValue)} mph · open full tool for vehicle-specific restrictions`
+    detail.textContent = windValue != null
+      ? `Nearby wind about ${Math.round(windValue)} mph, not on the bridge · open full tool for vehicle-specific restrictions`
       : "Wind reading unavailable · open full tool for vehicle-specific restrictions";
     live.replaceChildren(strong, detail);
-    live.dataset.state = official?.available ? "live" : "degraded";
+    live.dataset.state = verified ? "live" : "degraded";
+    // A popup left open past the window stops showing the status as current (timer, plus a re-check when
+    // the tab is shown again, because background tabs throttle timers).
+    if (verified) {
+      const expire = () => {
+        if (!live.isConnected || Date.now() <= until) return;
+        strong.textContent = "Current bridge status unconfirmed";
+        live.dataset.state = "degraded";
+        document.removeEventListener("visibilitychange", expire);
+      };
+      setTimeout(expire, Math.max(0, until - Date.now()) + 250);
+      document.addEventListener("visibilitychange", expire);
+    }
   } catch (_error) {
     const strong = document.createElement("strong");
     strong.textContent = "Live bridge read unavailable";
