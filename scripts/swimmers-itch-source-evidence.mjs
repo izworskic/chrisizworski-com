@@ -1,6 +1,7 @@
 import { LAKES, polygonFromResponse, shoreSegments, hourlyWind, distanceMiles, HOUR } from "../public/michigan-swimmers-itch/shore-engine.mjs";
 import { SITES, temperatureUrl, csvRows, sampleTemperature, lakeNotices } from "../public/michigan-swimmers-itch/source-adapters.mjs";
 import beaches from "../api/beaches.js";
+import { discoveryUrls, selectCandidates } from "./inland-lake-usgs-discovery.mjs";
 import { mkdir, writeFile } from "node:fs/promises";
 const now=Date.now(),ua="ChrisIzworskiSourceEvidence/1.0 (+https://chrisizworski.com/michigan-swimmers-itch/)";
 async function request(url,accept="application/json"){
@@ -33,11 +34,17 @@ async function advisory(){
  let status=200,body;await beaches({method:"GET",query:{view:"advisories"}},{setHeader(){},status(s){status=s;return this;},json(b){body=b;return b;}});
  if(status!==200)throw Error("BeachGuard narrow view returned "+status);return {body};
 }
+async function usgs(ring){
+ const urls=discoveryUrls(ring);
+ const [locations,observations]=await Promise.all(Object.values(urls).map(async u=>(await request(u)).json()));
+ return selectCandidates(locations,observations,ring,now);
+}
 const alert=await record(advisory),results={};
 for(const [key,lake] of Object.entries(LAKES)){
  const [g,w,t]=await Promise.all([record(()=>geo(lake)),record(()=>wind(lake)),record(()=>temp(key))]);
+ const continuous=g.ok?await record(()=>usgs(g.result.ring)):{ok:false,error:"Geometry unavailable"};
  const n=g.ok&&alert.ok?lakeNotices(alert.body,g.result.ring,Date.now()):{status:"unavailable",notices:[]};
- results[key]={geometry:g.ok?{ok:true,sourceId:g.result.sourceId,acres:g.result.acres,vertices:g.result.ring.length,segments:g.segments}:g,wind:w,temperature:t,advisory:{status:n.status,count:n.notices.length}};
+ results[key]={geometry:g.ok?{ok:true,sourceId:g.result.sourceId,acres:g.result.acres,vertices:g.result.ring.length,segments:g.segments}:g,wind:w,temperature:t,usgsDiscovery:continuous,advisory:{status:n.status,count:n.notices.length}};
 }
 const report={checked_at:new Date().toISOString(),advisory:alert.ok?{ok:true,noticeCount:alert.body.active_alerts.length}:alert,lakes:results};
 await mkdir("build/swimmers-itch-evidence",{recursive:true});await writeFile("build/swimmers-itch-evidence/sources.json",JSON.stringify(report,null,2)+"\n");console.log(JSON.stringify(report,null,2));
