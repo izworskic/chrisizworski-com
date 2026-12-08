@@ -8,7 +8,7 @@ export const SITES=Object.freeze({
 });
 const DAY=86400000;
 export const siteLink=site=>"https://waterqualitydata.epa.gov/provider/STORET/21MICH_MICORPS/"+encodeURIComponent(site.id)+"/";
-const localDate=now=>new Intl.DateTimeFormat("en-CA",{timeZone:"America/Detroit",year:"numeric",month:"2-digit",day:"2-digit"}).format(now);
+const localDate=now=>{const p=Object.fromEntries(new Intl.DateTimeFormat("en-US",{timeZone:"America/Detroit",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(now).map(x=>[x.type,x.value]));return p.year+"-"+p.month+"-"+p.day;};
 export function temperatureUrl(site,now=Date.now()){
  if(!Object.values(SITES).some(s=>s.id===site.id))throw Error("Unknown sample site");
  const d=new Date(now-120*DAY),start=String(d.getUTCMonth()+1).padStart(2,"0")+"-"+String(d.getUTCDate()).padStart(2,"0")+"-"+d.getUTCFullYear();
@@ -39,9 +39,9 @@ function depth(r){
   const unit=(r[prefix+"DepthHeightMeasure/MeasureUnitCode"]??"").toLowerCase();
   const ref=(r[prefix+"DepthAltitudeReferencePointText"]??"").toLowerCase();
   if(v!==null){const m=["m","meter","meters"].includes(unit)?v:["ft","feet","foot"].includes(unit)?v*.3048:null;
-   if(m===null||m<0||m>2||!/surface/.test(ref))return null;return m;}
+   if(m===null||m<0||m>2||! /^(water surface|lake surface|surface|below (water |lake )?surface)$/.test(ref))return null;return m;}
  }
- return /^(surface|near surface)$/i.test(r.ActivityRelativeDepthName??"")?0:null;
+ return /^(surface|near surface)$/i.test(r.ActivityRelativeDepthName??"")?-1:null;
 }
 export function sampleTemperature(rows,site,now=Date.now()){
  const today=localDate(now),valid=[];
@@ -60,7 +60,7 @@ export function sampleTemperature(rows,site,now=Date.now()){
  const first=valid[0],same=valid.filter(r=>r.date===first.date&&r.depthM===first.depthM);
  if(same.some(r=>Math.abs(r.c-first.c)>.25))return {status:"conflicting-samples"};
  const days=Math.round((Date.parse(today)-Date.parse(first.date))/DAY);
- return {status:days<=7?"recent-sample":"older-sample",date:first.date,depthM:first.depthM,f:first.c*9/5+32,days};
+ return {status:days<=7?"recent-sample":"older-sample",date:first.date,depthM:first.depthM<0?null:first.depthM,depthLabel:first.depthM<0?"Surface / near surface (reported)":null,f:first.c*9/5+32,days};
 }
 function distanceToRing(lat,lon,ring){
  const k=111.32*Math.cos(lat*Math.PI/180),points=ring.map(([x,y])=>[(x-lon)*k,(y-lat)*111.32]);let best=Infinity;
