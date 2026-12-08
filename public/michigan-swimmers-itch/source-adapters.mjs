@@ -1,11 +1,7 @@
 /* Source adapters: observed samples and official notices, not parasite predictions. */
 export const BEACHGUARD="https://mienviro.michigan.gov/nsite/beach/map/results";
-export const SITES=Object.freeze({
- crystal:{id:"21MICH_MICORPS-100066",label:"Crystal Lake central basin",local:"https://crystallakewatershed.org/water-quality-monitoring/"},
- torch:{id:"21MICH_MICORPS-050055",label:"Torch Lake north basin",local:"https://watershedcouncil.org/waterbody/torch-lake/"},
- glen:{id:"21MICH_MICORPS-450049",label:"Glen Lake north-central basin",local:"https://www.glenlakeassociation.org/water-quality/"},
- little:{id:"21MICH_MICORPS-450050",label:"Little Glen Lake southeast basin",local:"https://www.glenlakeassociation.org/water-quality/"}
-});
+import {LAKES} from "./shore-engine.mjs";
+export const SITES=Object.freeze(Object.fromEntries(Object.entries(LAKES).filter(([,lake])=>lake.wqp).map(([key,lake])=>[key,lake.wqp])));
 const DAY=86400000;
 export const siteLink=site=>"https://waterqualitydata.epa.gov/provider/STORET/21MICH_MICORPS/"+encodeURIComponent(site.id)+"/";
 const localDate=now=>{const p=Object.fromEntries(new Intl.DateTimeFormat("en-US",{timeZone:"America/Detroit",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(now).map(x=>[x.type,x.value]));return p.year+"-"+p.month+"-"+p.day;};
