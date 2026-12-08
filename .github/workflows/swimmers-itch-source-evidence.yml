@@ -6,6 +6,8 @@ on:
       - 'api/beaches.js'
       - 'tests/swimmers-itch*.test.js'
       - 'scripts/swimmers-itch-source-evidence.mjs'
+      - 'scripts/inland-lake-usgs-discovery.mjs'
+      - 'tests/inland-lake-usgs-discovery.test.js'
       - '.github/workflows/swimmers-itch-source-evidence.yml'
   workflow_dispatch:
 permissions:
@@ -23,7 +25,7 @@ jobs:
         with:
           node-version: '22'
       - name: Focused regression tests
-        run: node --test tests/swimmers-itch-shore.test.js tests/swimmers-itch-sources.test.js
+        run: node --test tests/swimmers-itch-shore.test.js tests/swimmers-itch-sources.test.js tests/inland-lake-usgs-discovery.test.js
       - name: Probe real source contracts
         run: node scripts/swimmers-itch-source-evidence.mjs
       - uses: actions/upload-artifact@v4
