@@ -1,11 +1,12 @@
 import {LAKES,HOUR,localSeason,distanceMiles,hourlyWind,polygonFromResponse,shoreSegments,compareShore} from "./shore-engine.mjs";
+import {SITES,siteLink,lakeNotices} from "./source-adapters.mjs";
 const $=id=>document.getElementById(id),put=(id,text)=>$(id).textContent=text;
 const SVG="http://www.w3.org/2000/svg",format=t=>new Intl.DateTimeFormat("en-US",{timeZone:"America/Detroit",month:"short",day:"numeric",hour:"numeric",minute:"2-digit",timeZoneName:"short"}).format(t);
 const directions=["N","NE","E","SE","S","SW","W","NW"],windArrows=["↓","↙","←","↖","↑","↗","→","↘"];
 let run=0,controller=null,segments=null,live=null,selected=null,currentComparison=null,geometryInfo=null,scenarioActive=false;
 const el=(tag,attrs={},txt=null)=>{const n=document.createElementNS(SVG,tag);for(const [k,v] of Object.entries(attrs))n.setAttribute(k,v);if(txt!==null)n.textContent=txt;return n;};
-async function json(url,signal){
- const response=await fetch(url,{signal:AbortSignal.any([signal,AbortSignal.timeout(12000)]),headers:{Accept:"application/json"}});
+async function json(url,signal,timeout=12000){
+ const response=await fetch(url,{signal:AbortSignal.any([signal,AbortSignal.timeout(timeout)]),headers:{Accept:"application/json"}});
  if(!response.ok)throw Error("Source unavailable: "+response.status);
  return response.json();
 }
@@ -93,13 +94,46 @@ function present(wind,scenario=false){
  else if(geometryInfo)put("status","Michigan GIS feature "+geometryInfo.sourceId+" · "+(wind?wind.status+" wind coverage":"no wind history in this view"));
  else put("status","Source unavailable; try Refresh or use local guidance.");
 }
+let noticeCache=null;
+async function fetchNotices(signal){
+ if(noticeCache&&Date.now()-noticeCache.at<5*60000)return noticeCache.data;
+ const data=await json("/api/beaches?view=advisories",signal,19000);
+ if(data?.sources?.beachguard?.status==="live")noticeCache={at:Date.now(),data};
+ return data;
+}
+function renderNotices(result){
+ const list=$("notice-list");list.replaceChildren();list.hidden=true;
+ if(result.status==="unavailable"){put("notice-summary","Current official notices could not be checked for this shoreline. Check BeachGuard directly.");return;}
+ if(result.status==="no-nearby-notices"){put("notice-summary","No active public-beach notices returned within 1 km of this shoreline. Not a safety clearance or recent test. Checked "+format(result.generated)+".");return;}
+ put("notice-summary",result.notices.length+" official notice(s) near this lake. Confirm the exact beach and waterbody before swimming. Checked "+format(result.generated)+".");
+ for(const n of result.notices){
+  const li=document.createElement("li"),a=document.createElement("a");a.href=n.url;a.textContent=(n.state==="closure"?"Closure: ":"Advisory: ")+n.name;li.append(a);list.append(li);
+ }
+ list.hidden=false;
+}
+function renderTemperature(payload,key){
+ const site=SITES[key],sample=payload?.sample,now=Date.now(),generated=Date.parse(payload?.generated_at);
+ if(payload?.version!==1||payload?.lake!==key||payload?.site_id!==site.id||!Number.isFinite(generated)||generated>now+60000||now-generated>8*HOUR){
+  put("temp-title","Not available");put("temp-summary","A current source response was not available. See local monitoring.");return;
+ }
+ if(!["recent-sample","older-sample"].includes(sample?.status)||!Number.isFinite(sample.f)||sample.f<32||sample.f>104||!/^\d{4}-\d{2}-\d{2}$/.test(sample.date??"")||!Number.isInteger(sample.days)||sample.days<0||sample.days>121||!(Number.isFinite(sample.depthM)&&sample.depthM>=0&&sample.depthM<=2||sample.depthM===null&&sample.depthLabel==="Surface / near surface (reported)")){
+  put("temp-title","Not available");put("temp-summary",sample?.status==="conflicting-samples"?"The source returned conflicting shallow-water samples.":"No qualifying shallow-water sample was returned in the last 120 days.");return;
+ }
+ const depth=sample.depthM===null?sample.depthLabel:sample.depthM.toFixed(2).replace(/0+$/,"").replace(/\.$/,"")+" m depth";
+ put("temp-title",Math.round(sample.f)+"°F · "+(sample.days<=7?"Recent sample":"Historical sample"));
+ put("temp-summary",site.label+" · "+sample.date+" · "+depth+". Measured sample, not today's live temperature.");
+}
 async function load(){
- const id=++run;controller?.abort();controller=new AbortController();const signal=controller.signal,lake=LAKES[$("lake").value]??LAKES.crystal,season=localSeason(new Date());
+ const id=++run;controller?.abort();controller=new AbortController();const signal=controller.signal,key=Object.hasOwn(LAKES,$("lake").value)?$("lake").value:"crystal",lake=LAKES[key],season=localSeason(new Date());
  scenarioActive=false;segments=null;live=null;selected=null;geometryInfo=null;currentComparison=null;
  $("refresh").disabled=true;$("try").disabled=true;put("mapname",lake.name+" · "+lake.county);put("access",lake.access);$("accesslink").href=lake.accessUrl;$("local").href=lake.local;
  put("season",season?"June–August · recent wind comparison":"Off-season · June–August live comparison");
  put("mode",season?"Checking recent wind":"Off-season · shoreline explorer");put("answer","Explore "+lake.name+".");put("reason","Loading official shoreline"+(season?" and recent station observations.":" geometry."));put("status","");showRanks(null);showWind(null);clearMap("Loading official shoreline…");
- const [geo,wind]=await Promise.allSettled([getGeometry(lake,signal),season?getWind(lake,signal):Promise.resolve(null)]);
+ $("temp-site").href=siteLink(SITES[key]);$("temp-local").href=SITES[key].local;put("temp-title","Checking samples");put("temp-summary","Looking for a dated shallow-water observation.");put("notice-summary","Checking official notices.");$("notice-list").replaceChildren();$("notice-list").hidden=true;
+ const geoPromise=getGeometry(lake,signal);
+ json("/api/beaches?view=inland-temperature&lake="+encodeURIComponent(key),signal,16000).then(data=>{if(id===run)renderTemperature(data,key);}).catch(()=>{if(id===run)renderTemperature(null,key);});
+ Promise.allSettled([geoPromise,fetchNotices(signal)]).then(([g,n])=>{if(id===run)renderNotices(g.status==="fulfilled"&&n.status==="fulfilled"?lakeNotices(n.value,g.value.ring):{status:"unavailable"});});
+ const [geo,wind]=await Promise.allSettled([geoPromise,season?getWind(lake,signal):Promise.resolve(null)]);
  if(id!==run)return;
  if(geo.status==="fulfilled"){try{segments=shoreSegments(geo.value.ring,lake.lat,lake.lon);geometryInfo=geo.value;}catch{segments=null;}}
  if(wind.status==="fulfilled")live=wind.value;
