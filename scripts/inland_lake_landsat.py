@@ -71,8 +71,12 @@ def summarize(raw, pixel_qa, temp_qa, interior):
     import numpy as np
     # Landsat 8/9 QA_PIXEL bits 0-5: fill, dilated cloud, cirrus, cloud,
     # cloud shadow, snow. Bit 7: water. ST_QA units 0.01 K.
+    # Keep geometric coverage independent of nodata in any aligned raster.
+    arrays = (raw, pixel_qa, temp_qa)
+    available = np.logical_and.reduce([~np.ma.getmaskarray(a) for a in arrays])
+    raw, pixel_qa, temp_qa = (np.ma.getdata(a) for a in arrays)
     celsius = raw.astype("float64")*0.00341802+149.0-273.15
-    valid = (interior & (raw > 0) & ((pixel_qa & 63) == 0)
+    valid = (interior & available & (raw > 0) & ((pixel_qa & 63) == 0)
              & ((pixel_qa & 128) != 0) & (temp_qa >= 0) & (temp_qa <= 250)
              & (celsius >= 0) & (celsius <= 40))
     count, total = int(valid.sum()), int(interior.sum())
@@ -112,10 +116,7 @@ def extract(polygon, item):
         win=Window(x,y,w,h)
         mask=geometry_mask([mapping(interior)],out_shape=(h,w),transform=ref.window_transform(win),invert=True)
         arrays=[d.read(1,window=win,masked=True) for d in ds]
-        import numpy as np
-        for a in arrays:
-            mask &= ~np.ma.getmaskarray(a)
-        return summarize(*(a.data for a in arrays),mask)
+        return summarize(*arrays,mask)
 
 def run(polygons, end):
     output={}
