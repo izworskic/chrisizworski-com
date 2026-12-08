@@ -3,8 +3,7 @@ export const HOUR=3600000;
 export const LAKES=Object.freeze({
  crystal:{state:"MI",windStationHints:["KFKS"],sourceId:23272,wqp:{id:"21MICH_MICORPS-100066",label:"Crystal Lake central basin",local:"https://crystallakewatershed.org/water-quality-monitoring/"},name:"Crystal Lake",county:"Benzie County",lat:44.66,lon:-86.17,names:["crystal lake"],acres:[8000,12000],access:"Beulah Municipal Park and Beach",accessUrl:"https://www.bldhd.org/beach-monitoring/",local:"https://crystallakewatershed.org/swimmers-itch/"},
  torch:{state:"MI",sourceId:20766,wqp:{id:"21MICH_MICORPS-050055",label:"Torch Lake north basin",local:"https://watershedcouncil.org/waterbody/torch-lake/"},name:"Torch Lake",county:"Antrim / Kalkaska counties",lat:44.97,lon:-85.31,names:["torch lake"],acres:[15000,22000],access:"Torch Lake Township Day Park (designated swimming area)",accessUrl:"https://torchlakedaypark.org/",local:"https://conservetorch.org/having-fun/swimming/"},
- glen:{state:"MI",wqp:{id:"21MICH_MICORPS-450049",label:"Glen Lake north-central basin",local:"https://www.glenlakeassociation.org/water-quality/"},name:"Big Glen Lake",county:"Leelanau County",lat:44.87,lon:-85.98,names:["glen lake","big glen lake"],acres:[3500,6000],access:"Old Settler’s Park (public access; confirm swimming designation)",accessUrl:"https://www.visitglenarbor.com/things-to-do/beaches-boating/",local:"https://www.glenlakeassociation.org/swimmers-itch/"},
- little:{state:"MI",wqp:{id:"21MICH_MICORPS-450050",label:"Little Glen Lake southeast basin",local:"https://www.glenlakeassociation.org/water-quality/"},name:"Little Glen Lake",county:"Leelanau County",lat:44.875,lon:-86.025,names:["little glen lake","glen lake"],acres:[1000,2200],access:"Little Glen Lake Picnic Area (water access; not a designated swimming recommendation)",accessUrl:"https://www.nps.gov/places/000/little-glen-lake-picnic-area.htm",local:"https://www.glenlakeassociation.org/swimmers-itch/"}
+ glen:{state:"MI",windStationHints:["KFKS"],sourceId:21919,requiredPoints:[[44.875,-86.025]],wqp:{id:"21MICH_MICORPS-450049",label:"Glen Lake north-central basin",local:"https://www.glenlakeassociation.org/water-quality/"},name:"Glen Lake (Big and Little)",county:"Leelanau County",lat:44.87,lon:-85.98,names:["glen lake"],acres:[6000,6600],access:"Old Settler’s Park and Little Glen Lake Picnic Area (check swimming designation and access)",accessUrl:"https://www.visitglenarbor.com/things-to-do/beaches-boating/",local:"https://www.glenlakeassociation.org/swimmers-itch/",scope:"Official connected Glen Lake shoreline; not a separate Big/Little basin comparison."}
 });
 const radians=x=>x*Math.PI/180;
 const norm=x=>(x%360+360)%360;
@@ -40,8 +39,8 @@ export function polygonFromResponse(data,lake){
  const ring=f.geometry.coordinates?.[0];
  if(!Array.isArray(ring)||ring.length<10||ring.length>50000||!ring.every(a=>Array.isArray(a)&&Number.isFinite(a[0])&&Number.isFinite(a[1])&&Math.abs(a[0]-lake.lon)<0.45&&Math.abs(a[1]-lake.lat)<0.45)||ring[0][0]!==ring.at(-1)[0]||ring[0][1]!==ring.at(-1)[1])throw Error("Invalid shoreline coordinates");
  // Point-in-polygon check, including holes; verify the query point is water.
- function inside(r){let hit=false;for(let i=0,j=r.length-1;i<r.length;j=i++){const [x,y]=r[i],[xx,yy]=r[j];if((y>lake.lat)!==(yy>lake.lat)&&lake.lon<(xx-x)*(lake.lat-y)/(yy-y)+x)hit=!hit;}return hit;}
- if(!inside(ring)||f.geometry.coordinates.slice(1).some(inside))throw Error("Query point not inside lake");
+ function inside(r,lat,lon){let hit=false;for(let i=0,j=r.length-1;i<r.length;j=i++){const [x,y]=r[i],[xx,yy]=r[j];if((y>lat)!==(yy>lat)&&lon<(xx-x)*(lat-y)/(yy-y)+x)hit=!hit;}return hit;}
+ for(const [lat,lon] of [[lake.lat,lake.lon],...(lake.requiredPoints??[])]){if(!inside(ring,lat,lon)||f.geometry.coordinates.slice(1).some(h=>inside(h,lat,lon)))throw Error("Catalog reference point not inside lake");}
  return {ring,polygon:f.geometry,sourceId:p.OBJECTID,acres:p.ACRES};
 }
 export function shoreSegments(ring,lat,lon){
