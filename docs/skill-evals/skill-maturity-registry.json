@@ -886,11 +886,11 @@
       "id": "change-intake",
       "family": "Network operations",
       "scope": "Opening or starting any PR, overlapping PRs, review-provider outage",
-      "expectedOutput": "Intake line, overlap/cap compliance, eligible exact-head review path; independent review for high-risk changes",
+      "expectedOutput": "Intake line, overlap/cap compliance, risk-tiered provider-neutral exact-head review path; independent review for moderate, high and critical changes",
       "routing": "Before any PR in this repository",
       "authorization": "relevant-authorized-task",
       "documentedState": "documented",
-      "auditedSkillBlob": "39c302692b639cf9e18f3a5c91dcf0bbe8263223",
+      "auditedSkillBlob": "b7d46163cc5c7175f7dc25e04d7e21471c2d767f",
       "mirrors": [
         ".agents/skills/change-intake/SKILL.md",
         ".claude/skills/change-intake/SKILL.md",

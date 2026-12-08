@@ -24,22 +24,37 @@ export function assess(s) {
   if(s.checks.some(c=>c.status!=="completed")||required.some(n=>out.requiredChecks[n]!=="success"))return stop("CI_PENDING","Re-read the same PR and exact-head checks; do not create a duplicate PR.");
   const summaries=s.comments.filter(c=>c&&c.author==="chatgpt-codex-connector[bot]"&&typeof c.body==="string"&&c.body.includes("<!-- codex-pull-request-review-summary -->"));
   if(summaries.length===1){const match=summaries[0].body.match(/<!-- codex-review-state:v1 (\{[^\n]*\}) -->/);try{const review=match&&JSON.parse(match[1]).code_review;if(review?.commit_sha===p.head&&review.status==="completed"){out.review=review.has_any_findings===false&&review.has_unresolved_findings===false?"EXACT_HEAD_NO_FINDINGS":review.has_unresolved_findings===true?"UNRESOLVED_FINDINGS":"NOT_VERIFIED";if(out.review!=="NOT_VERIFIED")out.evidence.review=summaries[0].url??null}else if(review?.commit_sha===p.head&&review.status==="running")out.review="RUNNING";else if(review?.commit_sha&&review.commit_sha!==p.head)out.review="STALE"}catch{}}
-  // A structured alternate receipt is a locator, not authenticated review approval.
-  // Unresolved or ambiguous Codex findings must never be hidden by another comment.
-  if(out.review!=="EXACT_HEAD_NO_FINDINGS"&&out.review!=="UNRESOLVED_FINDINGS"&&summaries.length<=1){
-    const receipts=s.comments.filter(c=>c&&typeof c.author==="string"&&c.author.trim()&&typeof c.url==="string"&&c.url.startsWith(`https://github.com/${p.repo}/pull/${p.number}#issuecomment-`)&&typeof c.body==="string"&&c.body.includes("<!-- engineering-review:v1 "));
-    if(receipts.length===1){
-      const match=receipts[0].body.match(/<!-- engineering-review:v1 (\{[^\n]*\}) -->/);
-      try{
-        const receipt=match&&JSON.parse(match[1]);
-        if(receipt?.repo===p.repo&&receipt.pr===p.number&&receipt.head===p.head&&["low","moderate","high","critical"].includes(receipt.risk)&&["independent","same-agent"].includes(receipt.independence)&&(receipt.risk==="low"||receipt.independence==="independent")&&receipt.verdict==="no-blocking-findings"){
-          out.review="ALTERNATIVE_RECEIPT_UNVERIFIED";
-          out.evidence.review=receipts[0].url;
-          return stop("REVIEW_RECEIPT_NEEDS_VERIFICATION","Authenticate the alternate reviewer and substantive exact-head receipt, classify the cumulative diff, reconcile findings and all owner/OS gates manually. Do not request Codex solely because its summary is absent.","Candidate receipt is not certified review or merge authorization.");
-        }
-      }catch{}
+  // Structured receipts from any reviewer are locators, never approval. Exact-head blocking
+  // findings from any reviewer block, even when another provider reports none.
+  const receipts=[],warnings=[];
+  for(const c of s.comments){
+    if(!c||typeof c.body!=="string"||!c.body.includes("<!-- engineering-review:v1 "))continue;
+    const trusted=typeof c.author==="string"&&c.author.trim()!==""&&typeof c.url==="string"&&c.url.startsWith(`https://github.com/${p.repo}/pull/${p.number}#issuecomment-`);
+    for(const m of c.body.matchAll(/<!-- engineering-review:v1 (\{[^\n]*?\}) -->/g)){
+      let r;try{r=JSON.parse(m[1])}catch{warnings.push("Malformed engineering-review marker"+(trusted?" at "+c.url:"")+"; reconcile manually.");continue}
+      if(!r||r.repo!==p.repo||r.pr!==p.number)continue;
+      if(!trusted){warnings.push("Receipt marker without a verifiable comment URL was ignored.");continue}
+      receipts.push({author:c.author,url:c.url,head:r.head,risk:r.risk,independence:r.independence,verdict:r.verdict});
     }
   }
+  const exact=receipts.filter(r=>r.head===p.head);
+  const priorBlocking=receipts.filter(r=>r.head!==p.head&&r.verdict!=="no-blocking-findings");
+  if(priorBlocking.length)warnings.push("Earlier-head receipt reported findings ("+priorBlocking.map(r=>r.url).join(", ")+"); confirm each is resolved in the current head.");
+  const blocking=exact.filter(r=>r.verdict!=="no-blocking-findings");
+  if(blocking.length){out.review="EXACT_HEAD_BLOCKING_FINDINGS";out.evidence.review=blocking[0].url;out.blockers.push(...warnings);return stop("REVIEW_REQUIRED","Fix and verify the exact-head findings from every reviewer, then obtain review of the new head.",blocking.map(r=>r.url).join(", "))}
+  if(out.review==="UNRESOLVED_FINDINGS"||summaries.length>1){out.blockers.push(...warnings);return stop("REVIEW_REQUIRED","Obtain or reconcile an eligible exact-head review receipt under change-intake.",out.review)}
+  const qualifying=exact.filter(r=>["low","moderate","high","critical"].includes(r.risk)&&["independent","same-agent"].includes(r.independence)&&(r.risk==="low"||r.independence==="independent"));
+  if(out.review!=="EXACT_HEAD_NO_FINDINGS"&&qualifying.length){
+    if(new Set(qualifying.map(r=>r.url)).size!==qualifying.length){out.blockers.push(...warnings);return stop("REVIEW_REQUIRED","Inspect duplicated receipt evidence; do not count one comment twice.","Duplicate receipt evidence.")}
+    const codexRunning=out.review==="RUNNING";
+    out.review="ALTERNATIVE_RECEIPT_UNVERIFIED";out.evidence.review=qualifying[0].url;
+    out.receipts=qualifying.map(r=>({author:r.author,url:r.url,declaredRisk:r.risk,declaredIndependence:r.independence}));
+    if(qualifying.some(r=>r.independence==="same-agent"))warnings.push("SAME-AGENT receipt is valid only for verified low risk with explicit owner authorization.");
+    if(codexRunning)warnings.push("An automatic Codex review is still running at this head; reconcile any findings it posts before merge. It is not required.");
+    out.blockers.push(...warnings);
+    return stop("REVIEW_RECEIPT_NEEDS_VERIFICATION","Authenticate each reviewer and substantive exact-head receipt, classify the cumulative diff yourself (declared risk and independence are self-reported; the shared owner GitHub account proves neither), reconcile findings and all owner/OS gates manually. Do not request Codex solely because its summary is absent.","Candidate receipt is not certified review or merge authorization.");
+  }
+  out.blockers.push(...warnings);
   if(out.review!=="EXACT_HEAD_NO_FINDINGS")return stop("REVIEW_REQUIRED","Obtain or reconcile an eligible exact-head review receipt under change-intake.",out.review);
   return stop("MANUAL_GATE_REVIEW","Check scope-specific gates, review independence/risk, skipped checks, creator identity, preview/no-deploy scope and explicit owner merge approval. Re-read head before any separate manual merge.","This advisory cannot grant approval or certify all release requirements.");
 }

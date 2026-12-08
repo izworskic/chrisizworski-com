@@ -7,7 +7,7 @@ function cases(){
  const check=(name,status="completed",conclusion="success",app="github-actions",head=h)=>({name,status,conclusion,app,head});
  const review=(commit=h,status="completed",findings=false,author="chatgpt-codex-connector[bot]")=>({author,body:"<!-- codex-pull-request-review-summary -->\n<!-- codex-review-state:v1 "+JSON.stringify({code_review:{commit_sha:commit,status,has_any_findings:findings,has_unresolved_findings:findings}})+" -->"});
  const make=()=>({complete:true,pr:{...p},recheck:{...p},mainBefore:b,mainAfter:b,checks:[check("verify"),check("public-audit / build-and-audit"),check("protect-existing-winners"),check("optional","completed","skipped")],comments:[review()],openPRs:[42]});
- const tests=[];const add=(name,change,expected)=>{const s=make();change(s);tests.push({name,s,expected})};
+ const tests=[];const add=(name,change,expected,check)=>{const s=make();change(s);tests.push({name,s,expected,check})};
  add("green never grants merge",()=>{},"MANUAL_GATE_REVIEW");
  add("interrupted read",s=>s.complete=false,"UNKNOWN");
  add("head changed",s=>s.recheck.head=m,"UNKNOWN");
@@ -57,6 +57,29 @@ function cases(){
  add("alternate while Codex pending",s=>s.comments=[review(h,"running"),alternate()],"REVIEW_RECEIPT_NEEDS_VERIFICATION");
  add("alternate cannot bypass red CI",s=>{s.comments=[alternate()];s.checks[0].conclusion="failure"},"CI_FAILED");
  add("alternate cannot bypass stale head collection",s=>{s.comments=[alternate()];s.recheck.head=m},"UNKNOWN");
+ // 2026-12-08 independent review additions: provider-neutral blocking, delta reuse, quoted examples and forgery.
+ const alt=(id,opts={})=>({...alternate(opts),url:`https://github.com/${repo}/pull/42#issuecomment-${id}`});
+ add("alternate blocking findings override clean Codex",s=>s.comments=[review(),alt(2,{verdict:"blocking-findings"})],"REVIEW_REQUIRED");
+ add("clean Codex plus clean alternate stays manual gate",s=>s.comments=[review(),alt(2)],"MANUAL_GATE_REVIEW");
+ add("stale receipt does not block exact-head delta receipt",s=>s.comments=[alt(1,{head:m}),alt(2)],"REVIEW_RECEIPT_NEEDS_VERIFICATION");
+ add("prior-head blocking receipt is surfaced, not hidden",s=>s.comments=[alt(1,{head:m,verdict:"blocking-findings"}),alt(2)],"REVIEW_RECEIPT_NEEDS_VERIFICATION",r=>r.blockers.some(b=>/Earlier-head/.test(b)));
+ add("two distinct reviewers at exact head",s=>s.comments=[alt(1),alt(2,{risk:"critical"})],"REVIEW_RECEIPT_NEEDS_VERIFICATION",r=>r.receipts.length===2);
+ add("one blocking among exact-head receipts blocks",s=>s.comments=[alt(1),alt(2,{verdict:"blocking-findings"})],"REVIEW_REQUIRED");
+ add("unknown verdict is not a pass",s=>s.comments=[alt(1,{verdict:"approved"})],"REVIEW_REQUIRED");
+ add("quoted documentation example ignored",s=>s.comments=[{...alt(1),body:'<!-- engineering-review:v1 {"repo":"owner/repo","pr":42,"head":"40-character SHA","risk":"moderate","independence":"independent","verdict":"no-blocking-findings"} -->'}],"REVIEW_REQUIRED");
+ add("quoted example beside a real receipt",s=>s.comments=[{...alt(1),body:'<!-- engineering-review:v1 {"repo":"owner/repo","pr":42,"head":"x","risk":"low","independence":"same-agent","verdict":"no-blocking-findings"} -->'},alt(2)],"REVIEW_RECEIPT_NEEDS_VERIFICATION");
+ add("malformed marker is reported",s=>s.comments=[{...alt(1),body:"<!-- engineering-review:v1 {not json} -->"},alt(2)],"REVIEW_RECEIPT_NEEDS_VERIFICATION",r=>r.blockers.some(b=>/Malformed/.test(b)));
+ add("string PR number not accepted",s=>s.comments=[alt(1,{pr:"42"})],"REVIEW_REQUIRED");
+ add("missing author not accepted",s=>s.comments=[{...alt(1),author:" "}],"REVIEW_REQUIRED");
+ add("declared fields are reported as self-declared",s=>s.comments=[alt(1,{risk:"high"})],"REVIEW_RECEIPT_NEEDS_VERIFICATION",r=>r.receipts[0].declaredRisk==="high"&&/self-reported/.test(r.nextAction));
+ add("same-agent low receipt flags owner authorization",s=>s.comments=[alt(1,{risk:"low",independence:"same-agent"})],"REVIEW_RECEIPT_NEEDS_VERIFICATION",r=>r.blockers.some(b=>/owner authorization/.test(b)));
+ add("running Codex is noted but not awaited",s=>s.comments=[review(h,"running"),alt(2)],"REVIEW_RECEIPT_NEEDS_VERIFICATION",r=>r.blockers.some(b=>/not required/.test(b)));
+ add("high self review not located",s=>s.comments=[alt(1,{risk:"high",independence:"same-agent"})],"REVIEW_REQUIRED");
+ add("unknown risk not located",s=>s.comments=[alt(1,{risk:"trivial"})],"REVIEW_REQUIRED");
+ add("receipt cannot bypass draft",s=>{s.comments=[alt(1)];s.pr.draft=s.recheck.draft=true},"DRAFT");
+ add("receipt cannot bypass pending CI",s=>{s.comments=[alt(1)];s.checks[1].status="in_progress";s.checks[1].conclusion=null},"CI_PENDING");
+ add("receipt cannot bypass base drift",s=>{s.comments=[alt(1)];s.mainBefore=s.mainAfter=m},"BASE_DRIFT");
+ add("Codex absent is not a failure",s=>s.comments=[alt(1)],"REVIEW_RECEIPT_NEEDS_VERIFICATION",r=>!/Codex/.test(r.blockers.join(" ")));
  return tests;
 }
-for (const c of cases()) test(c.name,()=>{ const r=assess(c.s); assert.equal(r.phase,c.expected); assert.equal(r.mergeAuthorized,false); });
+for (const c of cases()) test(c.name,()=>{ const r=assess(c.s); assert.equal(r.phase,c.expected); assert.equal(r.mergeAuthorized,false); if(c.check)assert.ok(c.check(r),"case-specific assertion"); });
