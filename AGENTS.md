@@ -30,7 +30,7 @@ Route the requested visitor outcome even when the owner never mentions an OS. Af
 | Analytical work: forecast, model, GIS, simulation, data reconciliation | Python Intelligence OS `AGENTS.md` | Part B section 6 recipes (examples, not mandatory packs) |
 | An answer that is numerically wrong | Part B *Decision routing*: fix the engine or source contract first, select the matching intelligence skill and compare an actual baseline | Python Intelligence OS when the fix is substantial analytical work |
 | A Small change | Part B *Proportionality*, Small, as written there | Playwright for any interactive or map change; the *Search strategy operating system* section below for any search-facing change |
-| Reviewing a pull request | `change-intake` skill, section 3 (risk-tiered review, exact-head receipt) | Part B *Provider-neutral review* |
+| Reviewing a pull request | `change-intake` skill, section 3 (risk-tiered, provider-neutral review; exact-head receipt; no default or mandatory Codex review) | Part B *Provider-neutral review* |
 | Design review or proposal, no build | Part B section 2, REVIEW or PROPOSE mode | `experience-investment` REVIEW or PROPOSE for substantial work |
 | Merging or releasing, once the owner says merge | Part B section 2, RELEASE mode | Part A *Two agents, one queue* (merge only on the owner's word, then verify live) |
 | Measuring results | Part B section 2, MEASURE mode | *Private growth data for agents* below |
@@ -61,7 +61,7 @@ Ten narrowly scoped candidate skills in `.agents/skills`, `.claude/skills` and `
 Three single-purpose skills in `.agents/skills`, `.claude/skills` and `.github/skills`. `skill-eval`: trigger evals and with-skill versus baseline runs before any new skill or skill edit; cases live in `docs/skill-evals/`. `plain-voice`: remove generated-sounding patterns from visible copy without changing any fact, number, source or pinned title. `vercel-cost-guard`: every PR that adds a route, cron, rewrite, middleware, build step or scheduled commit states what it adds to builds, functions and billed features. Sources: anthropics/skills skill-creator (Apache-2.0), obra/superpowers writing-skills (MIT), blader/humanizer (MIT), vercel-labs/agent-skills vercel-optimize (MIT), referenced, not vendored. Do not auto-merge.
 ## Crew operations skills: change-intake, freshness-watch, incident-rollback (2026-11-25)
 
-Three single-purpose skills in `.agents/skills`, `.claude/skills` and `.github/skills`. `change-intake`: before opening or starting any PR, check open PRs; one open PR per tool, extend or supersede instead of duplicating, and preserve the owner-confirmed caps of 1 per tool and 5 open agent PRs. Owner decision 2026-11-29 supersedes the Codex-specific development freeze: continue development and CI during review outages, require an exact-head provider-neutral review receipt before merging, allow explicitly labeled same-agent structured review only for bounded low-risk changes with owner authorization, and require independent review for high-risk changes. See change-intake section 3; all other gates and owner merge approval remain. `freshness-watch`: every live or scheduled-data tool declares its data age contract and is registered with the existing `izworskic/portfolio-sentinel` feed registry through that repository's own PR; probe data, not page bytes. `incident-rollback`: confirm on the live site, prepare Vercel Instant Rollback or a revert PR for the owner, remember that production stays pinned after a rollback until a deployment is promoted, and log a postmortem in `docs/INCIDENTS.md`. Cases in `docs/skill-evals/crew-operations-skills.md`; behavioral evaluation NOT VERIFIED. They add no route, function, cron or dependency. Do not auto-merge.
+Three single-purpose skills in `.agents/skills`, `.claude/skills` and `.github/skills`. `change-intake`: before opening or starting any PR, check open PRs; one open PR per tool, extend or supersede instead of duplicating, and preserve the owner-confirmed caps of 1 per tool and 5 open agent PRs. The provider-neutral review rule in change-intake section 3 (owner decision 2026-12-08, active from the owner-authorized merge of PR #2193) has no vendor preference and no mandatory fallback wait: choose review by cumulative risk and capability, use explicitly authorized same-agent review only for bounded low-risk changes, require genuine independence for moderate and higher risk, and keep all applicable exact-head gates. See change-intake section 3; all other gates and owner merge approval remain. `freshness-watch`: every live or scheduled-data tool declares its data age contract and is covered by the existing `izworskic/portfolio-sentinel` feed registry; probe data, not page bytes. Reuse an existing verified contract only if the endpoint, semantics, cadence, freshness rules and affected owner are actually covered; no duplicate registration or sweep for unchanged coverage. New or changed coverage still needs the Sentinel repository's own reviewed change until a reviewed discovery mechanism is active. `incident-rollback`: confirm on the live site, prepare Vercel Instant Rollback or a revert PR for the owner, remember that production stays pinned after a rollback until a deployment is promoted, and log a postmortem in `docs/INCIDENTS.md`. Cases in `docs/skill-evals/crew-operations-skills.md`; behavioral evaluation NOT VERIFIED. They add no route, function, cron or dependency. Do not auto-merge.
 
 ## Skills expansion: waves 2 to 4 (2026-11-25)
 
@@ -218,11 +218,13 @@ tool-specific business logic into the mirror.
 The current public paths remain canonical during the migration. Repo extraction is an
 implementation boundary, not permission to change URLs.
 
-## 1. Run the full gate before you open a PR
+## 1. Full verification, once per release revision
 
 ```
 npm run verify:all
 ```
+
+For this repository, `Agent branch verification` runs this command on the PR head. Open a draft after targeted local checks (or state which cannot run); use exact-head GitHub CI as the authoritative full verification instead of mandating the same full local run before opening a PR. Do not mark release-ready or merge until all required checks pass. If GitHub CI cannot run, local results alone do not replace required GitHub checks. A full local run remains available for diagnosing failures, offline development or materially different environments; never repeat a successful equivalent run merely for another receipt.
 
 That runs the repository tests, source verification, and every product/search
 benchmark registered in `package.json`, including the site-wide search strategy
@@ -544,10 +546,10 @@ wrong answer more often than it looks.
 
 ## 7. Open a PR, do not push to main
 
-Merges are Chris's call. Put the gate results in the PR body.
+Merges are Chris's call. Link exact-head CI and the applicable acceptance evidence in one PR record (body or a clearly linked conversation comment); do not transcribe successful logs or duplicate the same receipt.
 
 A push to `main` skips the PR gate: CI only reports after the change has already deployed
-to production. Open a PR, include the `verify:all` result in the body, and let the owner
+to production. Open a PR, link the exact-head `verify:all` CI result in the release record, and let the owner
 merge. Most recent commits on `main` at the time this was written were direct pushes
 rather than PR merges.
 
