@@ -34,9 +34,13 @@ export function assess(s) {
     if(!c||typeof c.body!=="string"||!/<!--\s*engineering-review:v1/.test(c.body))continue;
     const trusted=typeof c.author==="string"&&c.author.trim()!==""&&typeof c.url==="string"&&c.url.startsWith(`https://github.com/${p.repo}/pull/${p.number}#issuecomment-`);
     if(!trusted){warnings.push("Receipt marker without a verifiable comment URL was ignored.");continue}
-    const markers=[...c.body.matchAll(/<!--\s*engineering-review:v1\s*(\{[\s\S]*?\})\s*-->/g)];
-    if(!markers.length){nonconforming.push(c.url);continue}
-    for(const m of markers){
+    // Validate every marker occurrence on its own: each must run to its own "-->" and hold one JSON object.
+    const starts=[...c.body.matchAll(/<!--\s*engineering-review:v1/g)].map(m=>m.index);
+    for(let i=0;i<starts.length;i++){
+      const close=c.body.indexOf("-->",starts[i]);
+      if(close<0||(i+1<starts.length&&close>starts[i+1])){nonconforming.push(c.url);continue}
+      const m=c.body.slice(starts[i],close+3).match(/^<!--\s*engineering-review:v1\s*(\{[\s\S]*\})\s*-->$/);
+      if(!m){nonconforming.push(c.url);continue}
       let r;try{r=JSON.parse(m[1])}catch{nonconforming.push(c.url);continue}
       if(!r||typeof r!=="object"){nonconforming.push(c.url);continue}
       // Skip only markers that positively name another well-formed repository or PR (quoted examples).

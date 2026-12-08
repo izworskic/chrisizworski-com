@@ -99,6 +99,11 @@ function cases(){
  add("hash pr holds",s=>s.comments=[review(),raw(2,{pr:"#42"})],"REVIEW_REQUIRED");
  add("well-formed other PR in same repo is skipped",s=>s.comments=[raw(1,{pr:43}),alt(2)],"REVIEW_RECEIPT_NEEDS_VERIFICATION");
  add("edited earlier-head receipt flagged",s=>s.comments=[{...alt(1,{head:m}),edited:true},alt(2)],"REVIEW_RECEIPT_NEEDS_VERIFICATION",r=>r.blockers.some(b=>/edit history/.test(b)));
+ // Codex review of 21dd99d (P2): every marker occurrence in a comment is validated on its own.
+ add("valid receipt plus malformed marker in one comment holds",s=>s.comments=[{...alt(1),body:alt(1).body+"\n<!-- engineering-review:v1 blocking, see thread -->"}],"REVIEW_REQUIRED",r=>r.review==="NONCONFORMING_RECEIPT");
+ add("malformed marker before a valid receipt in one comment holds",s=>s.comments=[{...alt(1),body:"<!-- engineering-review:v1 blocking -->\n"+alt(1).body}],"REVIEW_REQUIRED");
+ add("unterminated marker before a valid receipt holds",s=>s.comments=[{...alt(1),body:"<!-- engineering-review:v1 {\"verdict\":\"blocking-findings\"}\n"+alt(1).body}],"REVIEW_REQUIRED");
+ add("two valid receipts in one comment are counted once each",s=>s.comments=[{...alt(1),body:alt(1).body+"\n"+alt(1,{verdict:"blocking-findings"}).body}],"REVIEW_REQUIRED",r=>r.review==="EXACT_HEAD_BLOCKING_FINDINGS");
  add("author-started receipt is located",s=>s.comments=[alt(1,{risk:"critical",independence:"author-started"})],"REVIEW_RECEIPT_NEEDS_VERIFICATION",r=>r.receipts[0].declaredIndependence==="author-started");
  add("clean Codex still lists alternate receipts",s=>s.comments=[review(),alt(2)],"MANUAL_GATE_REVIEW",r=>r.receipts.length===1);
  add("clean Codex flags missing tier and independence",s=>s.comments=[review()],"MANUAL_GATE_REVIEW",r=>r.blockers.some(b=>/no risk tier/.test(b)));
