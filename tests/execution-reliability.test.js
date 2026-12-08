@@ -114,3 +114,20 @@ function cases(){
  return tests;
 }
 for (const c of cases()) test(c.name,()=>{ const r=assess(c.s); assert.equal(r.phase,c.expected); assert.equal(r.mergeAuthorized,false); if(c.check)assert.ok(c.check(r),"case-specific assertion"); });
+
+ 
+// Transport-independent collection and compact report tests; no network or credentials.
+import { collectExecution, formatExecution } from "../scripts/execution-snapshot.mjs";
+const fixtureRepo="izworskic/chrisizworski-com", fixtureHead="a".repeat(40), fixtureBase="b".repeat(40);
+function collectionFixture(overrides={}) {
+ const ref={repo:{full_name:fixtureRepo},ref:"main",sha:fixtureBase};
+ const pr={number:42,base:ref,head:{...ref,ref:"candidate",sha:fixtureHead},state:"open",merged:false,draft:false,mergeable:true,merge_commit_sha:null};
+ const data={"/commits/main":{sha:fixtureBase},"/pulls/42":pr,["/commits/"+fixtureHead+"/check-runs?filter=latest&per_page=100"]:{total_count:0,check_runs:[]},"/issues/42/comments?per_page=100":[],"/pulls?state=open&per_page=100":[{number:42}],...overrides};
+ const calls=[];return {calls,api:async path=>{calls.push(path);if(!(path in data))throw Error("Unexpected read");return data[path]}};
+}
+test("collector binds exact PR/head and rereads main and PR",async()=>{const f=collectionFixture();const s=await collectExecution(f.api,fixtureRepo,42);assert.equal(s.pr.head,fixtureHead);assert.equal(s.mainAfter,fixtureBase);assert.equal(f.calls.length,7);assert.equal(f.calls.filter(x=>x==="/pulls/42").length,2);assert.equal(f.calls.filter(x=>x==="/commits/main").length,2);});
+test("collector rejects incomplete check pagination",async()=>{const f=collectionFixture({["/commits/"+fixtureHead+"/check-runs?filter=latest&per_page=100"]:{total_count:1,check_runs:[]}});await assert.rejects(()=>collectExecution(f.api,fixtureRepo,42));});
+test("collector rejects ambiguous comment page limit",async()=>{const f=collectionFixture({"/issues/42/comments?per_page=100":Array(100).fill({})});await assert.rejects(()=>collectExecution(f.api,fixtureRepo,42));});
+test("collector rejects wrong PR",async()=>{const f=collectionFixture({"/pulls/42":{number:43}});await assert.rejects(()=>collectExecution(f.api,fixtureRepo,42));});
+test("collector rejects nonnumeric PR",async()=>{const f=collectionFixture();await assert.rejects(()=>collectExecution(f.api,fixtureRepo,"42"));assert.equal(f.calls.length,0);});
+test("compact report retains every warning and field",()=>{const report={phase:"REVIEW_REQUIRED",mergeAuthorized:false,blockers:["one","two"],receipts:[{url:"example"}]};assert.deepEqual(JSON.parse(formatExecution(report,true)),report);assert.ok(formatExecution(report,true).length<formatExecution(report,false).length);});
