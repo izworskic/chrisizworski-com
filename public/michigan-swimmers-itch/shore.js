@@ -1,4 +1,5 @@
 import {LAKES,HOUR,localSeason,distanceMiles,hourlyWind,polygonFromResponse,shoreSegments,compareShore} from "./shore-engine.mjs";
+import {acquireGeometry,acquireWind} from "./lake-io.mjs";
 import {SITES,siteLink,lakeNotices} from "./source-adapters.mjs";
 const $=id=>document.getElementById(id),put=(id,text)=>$(id).textContent=text;
 const SVG="http://www.w3.org/2000/svg",format=t=>new Intl.DateTimeFormat("en-US",{timeZone:"America/Detroit",month:"short",day:"numeric",hour:"numeric",minute:"2-digit",timeZoneName:"short"}).format(t);
@@ -11,34 +12,8 @@ async function json(url,signal,timeout=12000){
  if(!response.ok)throw Error("Source unavailable: "+response.status);
  return response.json();
 }
-async function getGeometry(lake,signal){
- const params=new URLSearchParams({where:"1=1",geometry:lake.lon+","+lake.lat,geometryType:"esriGeometryPoint",inSR:"4326",outSR:"4326",spatialRel:"esriSpatialRelIntersects",outFields:"OBJECTID,NAME,ACRES",returnGeometry:"true",f:"geojson"});
- return polygonFromResponse(await json("https://gisagocss.state.mi.us/arcgis/rest/services/OpenData/hydro/MapServer/17/query?"+params,signal),lake);
-}
-function nwsUrl(raw){const u=new URL(raw);if(u.protocol!=="https:"||u.hostname!=="api.weather.gov"||u.port||u.username||u.password)throw Error("Unexpected weather source");return u;}
-async function getWind(lake,signal){
- const point=await json("https://api.weather.gov/points/"+lake.lat+","+lake.lon,signal);
- const stations=await json(nwsUrl(point.properties.observationStations),signal);
- const choices=(stations.features??[]).flatMap(f=>{
-  const p=f.properties??{},c=f.geometry?.coordinates;
-  if(!Array.isArray(c)||!Number.isFinite(c[0])||!Number.isFinite(c[1])||!/^\w{3,12}$/.test(p.stationIdentifier??""))return [];
-  return [{id:p.stationIdentifier,name:String(p.name??p.stationIdentifier),miles:distanceMiles(lake.lat,lake.lon,c[1],c[0])}];
- }).filter(s=>s.miles<=25).sort((a,b)=>a.miles-b.miles).slice(0,3);
- if(!choices.length)throw Error("No nearby station found");
- const now=Date.now(),params=new URLSearchParams({start:new Date(now-24*HOUR).toISOString(),end:new Date(now).toISOString(),limit:"500"});
- let partial=null;
- for(const station of choices){
-  if(signal.aborted)throw Error("Cancelled");
-  try{
-   const response=await json("https://api.weather.gov/stations/"+station.id+"/observations?"+params,signal);
-   const wind={...hourlyWind(response.features,now),station,now};
-   if(wind.status==="available")return wind;
-   if(!partial||wind.valid>partial.valid)partial=wind;
-  }catch(e){if(signal.aborted)throw e;}
- }
- if(partial)return partial;
- throw Error("Station observations unavailable");
-}
+async function getGeometry(lake,signal){return acquireGeometry(lake,url=>json(url,signal));}
+async function getWind(lake,signal){const w=await acquireWind(lake,url=>json(url,signal));if(!w.station)throw Error(w.reason);return w;}
 function clearMap(message){
  const map=$("map");map.replaceChildren(el("title",{id:"maptitle"},"Lake shoreline map"),el("desc",{id:"mapdesc"},message),el("text",{x:320,y:195,"text-anchor":"middle",fill:"#365d68","font-size":16},message));map.setAttribute("aria-labelledby","maptitle mapdesc");
 }
@@ -113,7 +88,7 @@ function renderNotices(result){
  list.hidden=false;
 }
 function renderTemperature(payload,key){
- const site=SITES[key],sample=payload?.sample,now=Date.now(),generated=Date.parse(payload?.generated_at);
+ const site=SITES[key];if(!site){put("temp-title","Not available");put("temp-summary","No verified sample station is configured for this lake.");return;}const sample=payload?.sample,now=Date.now(),generated=Date.parse(payload?.generated_at);
  if(payload?.version!==1||payload?.lake!==key||payload?.site_id!==site.id||!Number.isFinite(generated)||generated>now+60000||now-generated>8*HOUR){
   put("temp-title","Not available");put("temp-summary","A current source response was not available. See local monitoring.");return;
  }
@@ -131,9 +106,9 @@ async function load(){
  put("season",season?"June–August · recent wind comparison":"Off-season · June–August live comparison");
  put("mode",season?"Checking recent wind":"Off-season · shoreline explorer");put("answer","Explore "+lake.name+".");put("reason","Loading official shoreline"+(season?" and recent station observations.":" geometry."));put("status","");showRanks(null);showWind(null);clearMap("Loading official shoreline…");
  const monitor=monitors[key];$("temp-monitor").hidden=!monitor;if(monitor){$("temp-monitor-link").href=monitor.url;$("temp-monitor-link").textContent=monitor.label;}
- $("temp-site").href=siteLink(SITES[key]);$("temp-local").href=SITES[key].local;put("temp-title","Checking samples");put("temp-summary","Looking for a dated shallow-water observation.");put("notice-summary","Checking official notices.");$("notice-list").replaceChildren();$("notice-list").hidden=true;
+ const site=SITES[key];$("temp-site").hidden=!site;$("temp-local").href=site?.local??lake.local;if(site)$("temp-site").href=siteLink(site);put("temp-title","Checking samples");put("temp-summary","Looking for a dated shallow-water observation.");put("notice-summary","Checking official notices.");$("notice-list").replaceChildren();$("notice-list").hidden=true;
  const geoPromise=getGeometry(lake,signal);
- json("/api/beaches?view=inland-temperature&lake="+encodeURIComponent(key),signal,16000).then(data=>{if(id===run)renderTemperature(data,key);}).catch(()=>{if(id===run)renderTemperature(null,key);});
+ (site?json("/api/beaches?view=inland-temperature&lake="+encodeURIComponent(key),signal,16000):Promise.resolve(null)).then(data=>{if(id===run)renderTemperature(data,key);}).catch(()=>{if(id===run)renderTemperature(null,key);});
  Promise.allSettled([geoPromise,fetchNotices(signal)]).then(([g,n])=>{if(id===run)renderNotices(g.status==="fulfilled"&&n.status==="fulfilled"?lakeNotices(n.value,g.value.ring):{status:"unavailable"});});
  const [geo,wind]=await Promise.allSettled([geoPromise,season?getWind(lake,signal):Promise.resolve(null)]);
  if(id!==run)return;
@@ -141,6 +116,9 @@ async function load(){
  if(wind.status==="fulfilled")live=wind.value;
  $("refresh").disabled=false;$("try").disabled=!segments;present(live);
 }
+const lakeSelect=$("lake"),initial=lakeSelect.value;
+lakeSelect.replaceChildren(...Object.entries(LAKES).map(([key,lake])=>{const option=document.createElement("option");option.value=key;option.textContent=lake.name+" · "+lake.county;return option;}));
+if(Object.hasOwn(LAKES,initial))lakeSelect.value=initial;
 $("lake").addEventListener("change",load);$("refresh").addEventListener("click",load);
 $("try").addEventListener("click",()=>{if(!segments)return;scenarioActive=true;const from=Number($("scenario").value);present({status:"available",bins:Array.from({length:24},()=>({from,mph:6}))},true);$("answer").scrollIntoView({block:"nearest"});});
 $("reset").addEventListener("click",()=>{if(scenarioActive){scenarioActive=false;present(live);}});
