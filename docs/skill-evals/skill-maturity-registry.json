@@ -890,7 +890,7 @@
       "routing": "Before any PR in this repository",
       "authorization": "relevant-authorized-task",
       "documentedState": "documented",
-      "auditedSkillBlob": "133f9d7636217691ee6469f84bfba1061c414a6b",
+      "auditedSkillBlob": "39c302692b639cf9e18f3a5c91dcf0bbe8263223",
       "mirrors": [
         ".agents/skills/change-intake/SKILL.md",
         ".claude/skills/change-intake/SKILL.md",

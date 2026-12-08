@@ -41,6 +41,22 @@ function cases(){
  add("closed not merged",s=>s.pr.state=s.recheck.state="closed","CLOSED");
  add("malformed checks",s=>s.checks=[null],"UNKNOWN");
  add("missing merge SHA",s=>{s.pr.state=s.recheck.state="closed";s.pr.merged=s.recheck.merged=true},"UNKNOWN");
+ const alternate=(opts={})=>({author:"reviewer-example",url:`https://github.com/${repo}/pull/42#issuecomment-1`,body:"<!-- engineering-review:v1 "+JSON.stringify({repo,pr:42,head:h,risk:"moderate",independence:"independent",verdict:"no-blocking-findings",...opts})+" -->"});
+ add("alternate exact-head candidate only routes to manual verification",s=>s.comments=[alternate()],"REVIEW_RECEIPT_NEEDS_VERIFICATION");
+ add("alternate with stale head",s=>s.comments=[alternate({head:m})],"REVIEW_REQUIRED");
+ add("alternate with wrong PR",s=>s.comments=[alternate({pr:43})],"REVIEW_REQUIRED");
+ add("alternate with wrong repo",s=>s.comments=[alternate({repo:"other/repo"})],"REVIEW_REQUIRED");
+ add("alternate moderate self review",s=>s.comments=[alternate({independence:"same-agent"})],"REVIEW_REQUIRED");
+ add("alternate critical self review",s=>s.comments=[alternate({risk:"critical",independence:"same-agent"})],"REVIEW_REQUIRED");
+ add("alternate low self review still needs manual owner authorization",s=>s.comments=[alternate({risk:"low",independence:"same-agent"})],"REVIEW_RECEIPT_NEEDS_VERIFICATION");
+ add("alternate forged link",s=>s.comments=[{...alternate(),url:"https://example.com/review"}],"REVIEW_REQUIRED");
+ add("alternate with blocking findings",s=>s.comments=[alternate({verdict:"blocking-findings"})],"REVIEW_REQUIRED");
+ add("alternate duplicate receipts",s=>s.comments=[alternate(),alternate()],"REVIEW_REQUIRED");
+ add("alternate cannot hide unresolved Codex findings",s=>s.comments=[review(h,"completed",true),alternate()],"REVIEW_REQUIRED");
+ add("alternate cannot hide ambiguous Codex summaries",s=>s.comments=[review(),review(),alternate()],"REVIEW_REQUIRED");
+ add("alternate while Codex pending",s=>s.comments=[review(h,"running"),alternate()],"REVIEW_RECEIPT_NEEDS_VERIFICATION");
+ add("alternate cannot bypass red CI",s=>{s.comments=[alternate()];s.checks[0].conclusion="failure"},"CI_FAILED");
+ add("alternate cannot bypass stale head collection",s=>{s.comments=[alternate()];s.recheck.head=m},"UNKNOWN");
  return tests;
 }
 for (const c of cases()) test(c.name,()=>{ const r=assess(c.s); assert.equal(r.phase,c.expected); assert.equal(r.mergeAuthorized,false); });

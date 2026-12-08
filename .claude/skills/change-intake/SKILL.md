@@ -26,20 +26,28 @@ Run this skill before any other work on a change. Check the current open PRs and
 | An open PR already covers this tool | Push to that branch if your session owns it; otherwise comment the proposal on it. Do not open a second PR. |
 | Your change replaces an open PR | Write `Supersedes #N` in the new PR body and ask in the same body for #N to be closed. Never leave both open without that line. |
 | The repository is at the open agent PR cap | Do not open another. Extend, consolidate or report instead. |
-| Preferred review provider is unavailable | Continue bounded development, PR creation and CI. Select and document an eligible review path before merge. See section 3. |
+| A review provider is unavailable or too costly | Continue bounded development, PR creation and CI. Immediately select and document an eligible review path before merge. See section 3. |
 | `main` is red | Fix `main` first in its own PR (AGENTS.md 1b). Exempt from the caps. |
 | Production is broken | Follow incident-rollback. Its fix or revert PR is exempt from the caps. |
 
-## 3. Provider-neutral review gate (owner decision 2026-11-29)
+## 3. Provider-neutral review gate (owner decision 2026-11-29; proposed revision 2026-12-08)
 
-Codex independent review is preferred, not mandatory. A quota error, outage, or three hours without a review response triggers fallback selection, not a freeze on development. Continue the one-PR-per-tool and five-open-agent-PR limits. Do not treat an unavailable review as a passed review.
+Select review effort by risk and demonstrated capability, not provider preference. Codex is not the default, a required vendor, or a fallback timer. Use the least expensive eligible reviewer available at intake or review time; do not spend extra credits or invoke a premium specialist without a documented need and owner authorization for additional spend. A quota error, outage or delay triggers immediate alternate selection. Continue bounded development and CI; never treat an unavailable review as a passed review.
 
-- Routine, bounded, low-risk changes: preferred independent review; when unavailable, an accountable structured review by GPT-6.2 or another capable reviewer is acceptable with owner authorization. A reviewer that authored the code must label the review SAME-AGENT, not independent.
-- High-risk changes: independent reviewer in a separate agent session or qualified human is mandatory. Examples: authentication, secrets, access control, sensitive data, destructive migrations, persistent user data integrity, safety-critical decisions, consequential architecture or source/scientific model changes. If no independent reviewer is available, continue preparation and CI but hold the merge. Do not lower risk to bypass this gate.
-- Exact-head receipt: reviewer and independence status, PR and SHA, risk classification and rationale, inspected complete diff, assumptions and failure cases, security/privacy/source/SEO/ads impact as applicable, tests and actual evidence, findings with resolution and limitations. Re-review after code changes. A test passing is not itself a review.
-- All existing full CI, browser, data/source, creator identity, ads, cost and production verification requirements remain. No automatic merge or direct main push. Explicit owner authorization remains mandatory.
+- Low: bounded, reversible change with unchanged primary answer, sources, engine, permissions, protected search/identity surfaces, data contracts and release controls. Examples: a typo or isolated nonfunctional style fix. Full applicable deterministic checks plus a structured exact-head same-agent review are eligible only under explicit owner authorization (a reviewed owner-approved standing rule or PR-specific authorization). Label SAME-AGENT; never independent. An existing stricter owning-repository or OS gate prevails.
+- Moderate: meaningful product behavior or interface change without high-risk effects, including a new interaction or ordinary tool enhancement. Require an independent capable agent in a separate review session or qualified human, plus applicable browser and acceptance evidence. No provider-specific default.
+- High: consequential architecture, shared engines, new or changed source contracts, scientific or geographic models, predictions, routes, or material persistent-data integrity. Require a genuinely independent technically qualified reviewer and relevant source/domain validation.
+- Critical: authentication, secrets, access control, sensitive data, destructive migrations, safety-critical decisions, and changes to release or review governance itself. Require rigorous independent review and relevant security, safety or governance evidence. Never substitute self-review. If an eligible reviewer is unavailable, hold merge, not development.
 
-When a receipt is missing, report review NOT VERIFIED and keep the PR open. When a provider fails, record the actual failure and choose an eligible alternative; never relabel a same-agent review as independent.
+Classify the complete cumulative diff at intake and again at release, using the highest applicable risk. Unknown scope or consequence escalates; file count, a docs-only label, an owner request for speed, and a low-cost reviewer do not lower risk. Preserve independent Experience OS creative acceptance and separate engineering acceptance when required. Reviewers must not have authored or substantially directed the implementation; a separate perspective in the builder's session is not independence.
+
+Exact-head receipt: record PR, repository, full SHA, risk and rationale, reviewer identity, provider/model/session or human role, independence, reviewed scope, evidence and applicable checks, failure cases, findings and resolution, and limitations. Reconcile every new head. A delta review may carry forward explicitly identified unchanged evidence from a prior accepted head only after an eligible reviewer examines the cumulative diff, the intervening changes and dependency/contract effects and attests to the current head. Changed risk, material behavior or invalidated evidence requires renewed relevant review and tests; never accept a stale receipt automatically. Fix blocking findings and verify the fix.
+
+For the read-only execution advisory, a non-Codex review may be located using a PR comment marker: `<!-- engineering-review:v1 {"repo":"owner/repo","pr":42,"head":"40-character SHA","risk":"moderate","independence":"independent","verdict":"no-blocking-findings"} -->`. Include the substantive receipt in the comment or a linked evidence record. The marker only locates a candidate; the release operator must authenticate the reviewer, provenance, scope, findings, independence, owner authorization and exact head. It is not approval and cannot override unresolved findings.
+
+All existing mandatory CI, browser, data/source, creator identity, ads, cost, privacy and production verification requirements remain. Preserve overlap and PR caps. No automatic merge or direct main push. Explicit owner merge authorization remains mandatory. Track review attempts, repeated rounds, time to eligible review, confirmed defects and escaped regressions in existing private working records when available; never invent savings or commit private usage/cost figures. No new paid service, scheduled job or dashboard.
+
+When a receipt is missing or insufficient, report review NOT VERIFIED and keep the PR open. Select another eligible reviewer immediately if the first is unavailable; never relabel a same-agent review as independent.
 
 ## 4. Shape of a change
 
@@ -53,7 +61,7 @@ Owner-confirmed defaults (2026-11-25):
 
 - Open PRs per tool: 1.
 - Open agent PRs across the repository: 5.
-- Review response fallback window: 3 hours (not a development freeze).
+- Review selection: immediate risk-appropriate alternate when unavailable; no mandatory fallback timer.
 
 ## Output
 
@@ -65,7 +73,7 @@ This skill never closes, merges or force-pushes someone else's PR; it asks. AGEN
 
 ## Historical context
 
-The November 25, 2026 provider-specific freeze was superseded by the owner on November 29. Overlap limits remain. Historical review availability is not evidence of current status.
+The November 25, 2026 provider-specific freeze was superseded by the owner on November 29. The December 8 candidate removes provider preference and the fallback timer on reviewed activation. Overlap limits remain. Historical review availability is not evidence of current status.
 
 ## Sources
 
