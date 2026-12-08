@@ -89,7 +89,16 @@ function cases(){
  add("trailing comma marker beside clean Codex holds",s=>s.comments=[review(),{...raw(2,{}),body:'<!-- engineering-review:v1 {"repo":"'+repo+'","pr":42,} -->'}],"REVIEW_REQUIRED");
  add("short SHA marker holds, not mislabeled earlier-head",s=>s.comments=[review(),raw(2,{head:h.slice(0,7)})],"REVIEW_REQUIRED",r=>r.review==="NONCONFORMING_RECEIPT");
  add("uppercase SHA marker holds",s=>s.comments=[review(),raw(2,{head:h.toUpperCase()})],"REVIEW_REQUIRED");
- add("marker prefix without a parseable marker holds",s=>s.comments=[{...raw(2,{}),body:"engineering-review:v1 blocking, see thread"}],"REVIEW_REQUIRED");
+ add("marker prefix without a parseable marker holds",s=>s.comments=[{...raw(2,{}),body:"<!-- engineering-review:v1 blocking, see thread -->"}],"REVIEW_REQUIRED");
+ add("plain mention of the marker name is ignored",s=>s.comments=[{...alt(1),body:"Please post an engineering-review:v1 marker"},alt(2)],"REVIEW_RECEIPT_NEEDS_VERIFICATION");
+ add("omitted repo beside clean Codex holds",s=>s.comments=[review(),raw(2,{repo:undefined})],"REVIEW_REQUIRED");
+ add("omitted pr beside clean Codex holds",s=>s.comments=[review(),raw(2,{pr:undefined})],"REVIEW_REQUIRED");
+ add("repo without owner holds",s=>s.comments=[review(),raw(2,{repo:"chrisizworski-com"})],"REVIEW_REQUIRED");
+ add("repo with trailing space holds",s=>s.comments=[review(),raw(2,{repo:repo+" "})],"REVIEW_REQUIRED");
+ add("repo as URL holds",s=>s.comments=[review(),raw(2,{repo:"https://github.com/"+repo})],"REVIEW_REQUIRED");
+ add("hash pr holds",s=>s.comments=[review(),raw(2,{pr:"#42"})],"REVIEW_REQUIRED");
+ add("well-formed other PR in same repo is skipped",s=>s.comments=[raw(1,{pr:43}),alt(2)],"REVIEW_RECEIPT_NEEDS_VERIFICATION");
+ add("edited earlier-head receipt flagged",s=>s.comments=[{...alt(1,{head:m}),edited:true},alt(2)],"REVIEW_RECEIPT_NEEDS_VERIFICATION",r=>r.blockers.some(b=>/edit history/.test(b)));
  add("author-started receipt is located",s=>s.comments=[alt(1,{risk:"critical",independence:"author-started"})],"REVIEW_RECEIPT_NEEDS_VERIFICATION",r=>r.receipts[0].declaredIndependence==="author-started");
  add("clean Codex still lists alternate receipts",s=>s.comments=[review(),alt(2)],"MANUAL_GATE_REVIEW",r=>r.receipts.length===1);
  add("clean Codex flags missing tier and independence",s=>s.comments=[review()],"MANUAL_GATE_REVIEW",r=>r.blockers.some(b=>/no risk tier/.test(b)));

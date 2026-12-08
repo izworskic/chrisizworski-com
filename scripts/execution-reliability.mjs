@@ -31,7 +31,7 @@ export function assess(s) {
   const independents=["independent","author-started"];
   if(summaries.length===1){const m=summaries[0].body.match(/<!-- codex-review-state:v1 (\{[^\n]*\}) -->/);try{const r=m&&JSON.parse(m[1]).code_review;if(r?.commit_sha&&r.commit_sha!==p.head&&r.has_unresolved_findings===true)warnings.push("An earlier-head Codex summary reported unresolved findings; confirm each is resolved in the current head.")}catch{}}
   for(const c of s.comments){
-    if(!c||typeof c.body!=="string"||!/engineering-review:v1/.test(c.body))continue;
+    if(!c||typeof c.body!=="string"||!/<!--\s*engineering-review:v1/.test(c.body))continue;
     const trusted=typeof c.author==="string"&&c.author.trim()!==""&&typeof c.url==="string"&&c.url.startsWith(`https://github.com/${p.repo}/pull/${p.number}#issuecomment-`);
     if(!trusted){warnings.push("Receipt marker without a verifiable comment URL was ignored.");continue}
     const markers=[...c.body.matchAll(/<!--\s*engineering-review:v1\s*(\{[\s\S]*?\})\s*-->/g)];
@@ -39,8 +39,10 @@ export function assess(s) {
     for(const m of markers){
       let r;try{r=JSON.parse(m[1])}catch{nonconforming.push(c.url);continue}
       if(!r||typeof r!=="object"){nonconforming.push(c.url);continue}
-      const samePR=typeof r.repo==="string"&&r.repo.toLowerCase()===p.repo.toLowerCase()&&Number(r.pr)===p.number;
-      if(!samePR)continue; // quoted example or another PR
+      // Skip only markers that positively name another well-formed repository or PR (quoted examples).
+      const wellRepo=typeof r.repo==="string"&&/^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/.test(r.repo),wellPR=Number.isInteger(Number(r.pr))&&Number(r.pr)>0&&String(Number(r.pr))===String(r.pr).trim();
+      if(wellRepo&&r.repo.toLowerCase()!==p.repo.toLowerCase())continue;
+      if(wellRepo&&wellPR&&Number(r.pr)!==p.number)continue;
       if(r.repo!==p.repo||r.pr!==p.number||typeof r.head!=="string"||!/^[0-9a-f]{40}$/.test(r.head)){nonconforming.push(c.url);continue}
       receipts.push({author:c.author,url:c.url,head:r.head,risk:r.risk,independence:r.independence,verdict:r.verdict,edited:c.edited===true});
     }
@@ -49,7 +51,7 @@ export function assess(s) {
   const exact=receipts.filter(r=>r.head===p.head);
   const priorBlocking=receipts.filter(r=>r.head!==p.head&&r.verdict!=="no-blocking-findings");
   if(priorBlocking.length)warnings.push("Earlier-head receipt reported findings ("+priorBlocking.map(r=>r.url).join(", ")+"); confirm each is resolved in the current head.");
-  if(exact.some(r=>r.edited))warnings.push("A receipt comment was edited after posting; check its edit history before relying on it.");
+  if(receipts.some(r=>r.edited))warnings.push("A receipt comment was edited after posting; check its edit history before relying on it.");
   const blocking=exact.filter(r=>r.verdict!=="no-blocking-findings");
   if(blocking.length){out.review="EXACT_HEAD_BLOCKING_FINDINGS";out.evidence.review=blocking[0].url;out.blockers.push(...warnings);return stop("REVIEW_REQUIRED","Fix and verify the exact-head findings from every reviewer, then obtain review of the new head.",blocking.map(r=>r.url).join(", "))}
   if(out.review==="UNRESOLVED_FINDINGS"||summaries.length>1){out.blockers.push(...warnings);return stop("REVIEW_REQUIRED","Obtain or reconcile an eligible exact-head review receipt under change-intake.",out.review)}
