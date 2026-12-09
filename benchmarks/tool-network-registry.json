@@ -1915,6 +1915,37 @@
       }
     },
     {
+      "id": "heirloom-melons-michigan",
+      "name": "Best Heirloom Melons for Michigan",
+      "canonical": "https://chrisizworski.com/heirloom-melons-michigan/",
+      "aliases": [],
+      "kind": "authority-guide",
+      "cluster": "gardening",
+      "primaryIntent": "choose heirloom melon and watermelon varieties that ripen in a Michigan season",
+      "seasons": [
+        11,
+        12,
+        1,
+        2,
+        3,
+        4
+      ],
+      "geographies": [
+        "michigan-zone-6a"
+      ],
+      "personas": [
+        "gardener",
+        "seed-saver"
+      ],
+      "networkRole": "support",
+      "searchTreatment": {
+        "status": "new-canonical"
+      },
+      "searchEvidence": {
+        "status": "new-no-GSC"
+      }
+    },
+    {
       "id": "seed-finder",
       "name": "Seed Finder",
       "canonical": "https://chrisizworski.com/seed-finder/",
@@ -8264,6 +8295,46 @@
       "strength": "optional",
       "surface": "rogers-city-freighter-watch",
       "reason": "Compare limestone loading and iron ore loading from public shore."
+    },
+    {
+      "from": "heirloom-melons-michigan",
+      "to": "seed-finder",
+      "type": "decision-next",
+      "strength": "strong",
+      "surface": "gardening",
+      "reason": "A chosen melon variety opens its packet listings and prices."
+    },
+    {
+      "from": "heirloom-tomatoes-michigan",
+      "to": "heirloom-melons-michigan",
+      "type": "sibling-discovery",
+      "strength": "optional",
+      "surface": "gardening",
+      "reason": "Tomato growers planning a Zone 6a garden often add melons; the melon guide picks varieties that ripen in time."
+    },
+    {
+      "from": "heirloom-peppers-michigan",
+      "to": "heirloom-melons-michigan",
+      "type": "sibling-discovery",
+      "strength": "optional",
+      "surface": "gardening",
+      "reason": "Heat-loving pepper growers can add the earliest melons to the same warm beds."
+    },
+    {
+      "from": "heirloom-melons-michigan",
+      "to": "heirloom-tomatoes-michigan",
+      "type": "sibling-discovery",
+      "strength": "optional",
+      "surface": "gardening",
+      "reason": "Melon growers choosing short-season varieties can do the same for tomatoes."
+    },
+    {
+      "from": "heirloom-melons-michigan",
+      "to": "soil-temperature",
+      "type": "evidence-next",
+      "strength": "optional",
+      "surface": "gardening",
+      "reason": "Melons stall in cold ground; the soil reading tells when beds are warm enough to plant."
     }
   ],
   "cannibalizationGroups": [
