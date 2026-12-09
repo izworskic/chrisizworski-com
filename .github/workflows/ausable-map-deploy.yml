@@ -1,0 +1,43 @@
+name: Au Sable map deploy
+
+# Run by hand only. Deploys tool-sources/ausable-river-map/index.html to the
+# separate ausable-river-map Vercel project; every other file is reused by hash.
+# Preview by default; production only when chosen. No schedule, no build step.
+on:
+  workflow_dispatch:
+    inputs:
+      target:
+        description: 'Where to deploy'
+        type: choice
+        options:
+          - preview
+          - production
+        default: preview
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ausable-map-deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    # The token is used only with the reviewed main revision, never PR code.
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Check the page before deploying
+        run: node --test tests/ausable-recovery.test.js tests/ausable-weather-and-ads.test.js tests/ausable-deploy.test.js
+      - name: Deploy
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          TARGET: ${{ inputs.target }}
+        run: node scripts/deploy-ausable-map.mjs --target "$TARGET"

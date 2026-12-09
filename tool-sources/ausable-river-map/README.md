@@ -43,3 +43,12 @@ Neither change reaches production until this page is redeployed to the
 `ausable-river-map` Vercel project as described above (only `index.html`
 replaced). A merge here does not deploy it.
 
+## Deploying
+
+Run the **Au Sable map deploy** workflow by hand from `main` (Actions tab).
+It needs the `VERCEL_TOKEN` repository secret. It checks the page with the
+Au Sable tests, reads every kept file back from Vercel and checks its SHA-1,
+uploads only `index.html`, and creates a **preview** unless `production` is
+chosen. It then checks that the new deployment serves this exact page. It has
+no schedule and no build step (`scripts/deploy-ausable-map.mjs`).
+
