@@ -97,7 +97,7 @@ async function buildBeachForecast(placeKey,cells,now){
   const leadGrids=await Promise.allSettled(targets.map(t=>t.leadH===0?Promise.resolve(nowGrid):modelBox(cycle,hoursSince(cycle,t.when),box)));
   const leads=targets.map((t,k)=>({leadH:t.leadH,startsAt:new Date(cycle.time.getTime()+hoursSince(cycle,t.when)*3600000).toISOString(),
     grid:leadGrids[k].status==='fulfilled'?leadGrids[k].value:null})).filter(l=>l.grid&&Object.keys(l.grid).length);
-  // The model's state when the level was observed, so change is measured from the right moment.
+  // The GLSEA analysis reference date is not a per-pixel satellite observation time.
   const refCache=new Map();
   const refFor=async iso=>{
     if(!refCache.has(iso)){
@@ -109,8 +109,9 @@ async function buildBeachForecast(placeKey,cells,now){
   for(const b of beaches){
     const m=cells?.[b.satKey];
     if(!m||!Number.isFinite(m.tempF))continue;
-    const level={kind:'satellite',tempF:m.tempF,observedAt:m.observedAt};
-    const f=BF.beachForecast(b,level,await refFor(m.observedAt),leads);
+    const level={kind:'satellite',tempF:m.tempF,analysisAt:m.analysisAt,observationAt:null,observationTimeAvailable:false,
+      timeSemantics:'GLSEA daily analysis reference time; per-pixel acquisition time unavailable'};
+    const f=BF.beachForecast(b,level,await refFor(m.analysisAt),leads);
     if(f)out.push(f);
   }
   if(!out.length)return {status:'unavailable',reason:'No beach had both a recent measured level and a model reference',cycle:cycle.time.toISOString()};
