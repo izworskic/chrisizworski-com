@@ -78,7 +78,7 @@ try{
   assert.equal(await page.getByRole("link",{name:"DNR list of state parks with buoyed swimming areas"}).getAttribute("href"),"https://www.michigan.gov/dnr/education/safety-info/beach-safety");
   await page.waitForFunction(()=>!document.querySelector("#refresh").disabled);
   await page.locator("#lake-search").fill("Higgins Lake");await page.locator("#lake-search").focus();await page.keyboard.press("Tab");
-  assert.ok(await page.evaluate(()=>document.activeElement.tagName==="BUTTON"&&document.activeElement.textContent.trim()==="Find lake"),"primary search action must be keyboard reachable");await page.keyboard.press("Enter");
+  assert.ok(await page.evaluate(()=>document.activeElement.tagName==="BUTTON"&&document.activeElement.textContent.trim()==="Find lake"),"primary search action must be keyboard reachable");await page.keyboard.press("Shift+Tab");await page.keyboard.press("Enter");
   await page.waitForFunction(()=>document.querySelectorAll(".lake-result").length===1);await page.locator(".lake-result").first().focus();await page.keyboard.press("Enter");
   await page.waitForFunction(()=>document.querySelector("#mapname").textContent.includes("Higgins Lake")&&!document.querySelector("#refresh").disabled);
   const touchHeights=await page.evaluate(()=>[document.querySelector("#lake-search").getBoundingClientRect().height,document.querySelector("#lake-search-form button").getBoundingClientRect().height]);assert.ok(touchHeights.every(h=>h>=44),"primary search touch targets must be at least 44px");
