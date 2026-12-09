@@ -67,7 +67,8 @@ test('committed browser catalog is identical to the normalized registry and dete
  };
  const diff=firstDiff(asset,actual); if(diff)console.error('SHOREFEEL_CATALOG_DIFF '+JSON.stringify(diff));
  assert.deepEqual(asset,actual,'First generated-catalog mismatch: '+JSON.stringify(diff));
- assert.deepEqual(mapCatalog(buildRegistry()),asset);
+ const rebuilt=mapCatalog(buildRegistry()); const rebuiltDiff=firstDiff(asset,rebuilt); if(rebuiltDiff)console.error('SHOREFEEL_CATALOG_REBUILD_DIFF '+JSON.stringify(rebuiltDiff));
+ assert.deepEqual(rebuilt,asset,'Rebuild mismatch: '+JSON.stringify(rebuiltDiff));
 });
 
 test('Port Crescent Saginaw Bay is Lake Huron and uses an explicit DNR source-confirmed park-scale exception',()=>{
