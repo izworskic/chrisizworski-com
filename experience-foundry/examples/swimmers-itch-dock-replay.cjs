@@ -53,7 +53,7 @@ async function main(){
     }
   }finally{await browser.close();}
   const prevention=viewportMetrics.length===4&&viewportMetrics.every(m=>m.actionFound&&m.insidePreventionDock&&m.preventionBeforeHistory&&m.preventionVisibleBeforeScroll);
-  const pickMetrics=viewportMetrics.filter(m=>m.width===360||m.width===1440);
+  const pickMetrics=viewportMetrics;
   const quickPicks=pickMetrics.length===2&&pickMetrics.every(m=>m.quickPicks.length===4&&m.quickPicks.every(p=>p.lines===1&&p.scrollWidth<=p.clientWidth+1&&p.height>=44));
   const match=js.match(/function syncSearchSelection\(\)\s*\{[\s\S]*?\n\}/);
   let searchSync=false,searchState=null;

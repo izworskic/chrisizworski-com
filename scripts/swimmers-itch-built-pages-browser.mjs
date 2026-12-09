@@ -24,7 +24,9 @@ const sitemap=fs.readFileSync(path.join(root,'sitemap.xml'),'utf8');
 const robots=fs.readFileSync(path.join(root,'robots.txt'),'utf8');
 const directory=fs.readFileSync(path.join(root,'michigan-swimmers-itch/index.html'),'utf8');
 const robotGroup=(robots.match(/User-agent:\s*\*([\s\S]*?)(?:\n\n|$)/i)||[])[1]||'';
-const globalRobotsAllow=!/^Disallow:\s*\/\s*$/im.test(robotGroup)&&/^Allow:\s*\/\s*$/im.test(robotGroup);
+const robotDirectives=robotGroup.split(/\r?\n/).map(line=>line.trim()).filter(Boolean);
+const globalRobotsAllow=robotDirectives.some(line=>/^Allow:\s*\/\s*$/i.test(line))&&!robotDirectives.some(line=>/^Disallow:\s*\/\s*$/i.test(line));
+const pathAllowed=pathname=>!robotDirectives.some(line=>{const match=line.match(/^Disallow:\s*(\S+)/i);return match&&match[1]!=='/'&&pathname.startsWith(match[1]);});
 const mime={'.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8','.js':'text/javascript; charset=utf-8','.mjs':'text/javascript; charset=utf-8','.json':'application/json','.svg':'image/svg+xml','.png':'image/png','.jpg':'image/jpeg','.jpeg':'image/jpeg','.webp':'image/webp','.xml':'application/xml','.txt':'text/plain; charset=utf-8','.woff2':'font/woff2'};
 const server=http.createServer((request,response)=>{
   let pathname;
@@ -48,8 +50,8 @@ const results=[];
 try{
   for(const [width,height] of [[390,844],[1440,900]]){
     const context=await browser.newContext({viewport:{width,height},ignoreHTTPSErrors:true});
-    const page=await context.newPage();
     for(const [slug,lake] of slugs){
+      const page=await context.newPage();
       const url='https://chrisizworski.com/michigan-swimmers-itch/'+slug+'/';
       const localUrl=base+'/michigan-swimmers-itch/'+slug+'/';
       const errors=[];
@@ -76,7 +78,7 @@ try{
           indexFollow:/\bindex\b/i.test(meta.robots)&&/\bfollow\b/i.test(meta.robots)&&!/\bnoindex\b/i.test(meta.robots),
           sitemap:sitemap.includes('<loc>'+expectedCanonical+'</loc>'),
           directory:directory.includes('href="/michigan-swimmers-itch/'+slug+'/"'),
-          robotsAllows:globalRobotsAllow,
+          robotsAllows:globalRobotsAllow&&pathAllowed('/michigan-swimmers-itch/'+slug+'/'),
           heading:meta.h1.toLowerCase().includes(lake.toLowerCase()),
           rendered:meta.h1Visible&&meta.bodyTextLength>100,
           noHorizontalOverflow:!meta.horizontalOverflow
@@ -88,7 +90,7 @@ try{
       }catch(e){
         error=String(e.message||e);
         results.push({slug,lake,width,status:'NOT_MEASURED',httpStatus:status,error,pageErrors:errors});
-      }
+      }finally{await page.close();}
     }
     await context.close();
   }

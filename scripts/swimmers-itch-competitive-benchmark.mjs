@@ -14,7 +14,7 @@ const references=[
     fit:'Direct swimmer-itch education and community case reporting.',
     limit:'Community reports are not verified parasite measurements or a shoreline-wind assessment.'},
   {id:'michigan-beachguard',name:'Michigan BeachGuard',url:'https://www.michigan.gov/egle/maps-data/mienviroportal/beachguard',
-    action:'Check for beach closures and advisories',decision:'If the beach you are looking for is not listed in BeachGuard',
+    action:'Check for beach closures and advisories',decision:"If the beach you're looking for is not listed in BeachGuard",
     fit:'Official Michigan beach closures and water-quality advisories.',
     limit:'Beach water-quality notices do not measure swimmer-itch parasites or local wind alignment.'},
   {id:'glen-lake-association',name:'Glen Lake Association',url:'https://www.glenlakeassociation.org/swimmers-itch/',
