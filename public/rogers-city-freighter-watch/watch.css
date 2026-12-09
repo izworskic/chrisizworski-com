@@ -218,3 +218,36 @@ h1{font-size:clamp(2.1rem,4.1vw,3.65rem);max-width:1000px;letter-spacing:-.045em
  .map-workspace .map-controls button{flex:1 1 0;min-width:0;min-height:44px;padding:6px 5px;line-height:1.2}
  .visit-rail .dual-watch[data-observed=false] .signal-actions{min-width:0}
 }
+
+/* Level 5 refinement: give the actual geographic evidence more room, not more UI.
+   Keep the selected place, access caution, report timestamp and attribution readable. */
+@media(max-width:740px){
+ .visit-rail .view-context .view-access p:first-child span{display:inline;margin:0}
+ .visit-rail .view-context .view-access p:first-child span::before{content:' '}
+ .visit-rail .view-context .view-access p:first-child strong::after{content:none}
+ .visit-rail .view-context .view-access p:first-child span:last-child::before{content:' '}
+ .visit-rail .view-context .view-access .trip-decision{padding-top:4px}
+ .visit-rail .view-context .view-access-actions{margin-top:1px}
+ .visit-rail .view-context .view-access p:first-child{line-height:1.35}
+}
+@media(max-width:1023px){
+ .visit-rail .view-context[data-view=harbor] .dual-watch[data-observed=true]:has(#destination-summary:empty) #ais-answer,
+ .visit-rail .view-context[data-view=harbor] .dual-watch[data-observed=true]:has(#destination-summary:empty) #ais-credit:not(:empty){display:inline}
+ .visit-rail .view-context[data-view=harbor] .dual-watch[data-observed=true]:has(#destination-summary:empty) #ais-credit:not(:empty){font-size:.76rem}
+ .visit-rail .view-context[data-view=harbor] .dual-watch[data-observed=true]:has(#destination-summary:empty) #ais-credit:not(:empty)::before{content:' · '}
+}
+@media(min-width:741px) and (max-width:1023px){
+ .visit-rail .dual-watch[data-observed=true]{grid-template-columns:minmax(0,1fr) minmax(190px,230px);gap:10px}
+ .visit-rail .dual-watch[data-observed=true] .signal-actions{grid-template-columns:1fr}
+ .visit-rail .dual-watch[data-observed=true] .signal-actions #ais-passages,
+ .visit-rail .dual-watch[data-observed=true] .signal-actions #ais-vessel-details{grid-column:1}
+}
+@media(min-width:1280px){
+ .map-workspace #map-fallback{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:4px 18px;align-items:start;padding:14px 16px}
+ .map-workspace #map-fallback>strong{grid-column:1/-1;font-size:1.3rem}
+ .map-workspace #map-fallback .calcite-orientation{grid-column:1;grid-row:2 / span 2;max-width:none;margin:0}
+ .map-workspace #map-fallback .orientation-caption{grid-column:1;grid-row:4;margin:2px 0 0}
+ .map-workspace #map-fallback>p:nth-of-type(2){grid-column:2;grid-row:2}
+ .map-workspace #map-fallback>p:nth-of-type(3){grid-column:2;grid-row:3;margin:0}
+ .map-workspace #map-fallback>p:not(.orientation-caption){font-size:.89rem;line-height:1.45}
+}
