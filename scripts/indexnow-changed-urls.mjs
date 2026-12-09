@@ -9,6 +9,9 @@
 //
 // Usage:
 //   node scripts/indexnow-changed-urls.mjs --base <sha> --head <sha> [--live] [--out file]
+//   node scripts/indexnow-changed-urls.mjs --urls "<url> <url>" --live [--out file]
+// The --urls form sends pages on request (manual workflow run); each must be in a
+// live hub sitemap, and any that are not are listed and left out.
 // Without --live the committed sitemaps at --head stand in for the live ones
 // (used by tests and local dry runs). Prints the IndexNow payload as JSON.
 
@@ -84,6 +87,22 @@ export function selectChangedUrls({ changedFiles = [], baseSitemaps = {}, headSi
   return [...urls].sort().slice(0, MAX_URLS);
 }
 
+export function selectRequestedUrls(requested = [], liveUrls = []) {
+  const live = new Map();
+  for (const url of liveUrls) if (isHubUrl(url)) live.set(pathKey(url), url);
+  const accepted = new Set();
+  const rejected = [];
+  for (const raw of requested) {
+    const url = String(raw).trim();
+    if (!url) continue;
+    let key = null;
+    try { if (isHubUrl(url)) key = pathKey(url); } catch { key = null; }
+    if (key && live.has(key)) accepted.add(live.get(key));
+    else rejected.push(url);
+  }
+  return { accepted: [...accepted].sort().slice(0, MAX_URLS), rejected };
+}
+
 export function buildPayload(urlList) {
   return { host: HOST, key: KEY, keyLocation: KEY_LOCATION, urlList };
 }
@@ -137,19 +156,29 @@ export async function fetchLiveUrls(fetchImpl = fetch, { attempts = 3, wait = ms
 
 async function main(argv) {
   const arg = name => { const index = argv.indexOf(name); return index >= 0 ? argv[index + 1] : undefined; };
-  const base = arg('--base');
-  const head = arg('--head');
   const out = arg('--out');
-  if (!base || !head) throw new Error('--base and --head are required');
-  const committed = readCommitted({ base, head });
-  const liveUrls = argv.includes('--live')
-    ? await fetchLiveUrls()
-    : Object.values(committed.headSitemaps).flatMap(xml => parseSitemapEntries(xml).map(entry => entry.loc));
-  const urlList = selectChangedUrls({ ...committed, liveUrls });
+  const requested = arg('--urls');
+  let urlList;
+  if (requested !== undefined) {
+    if (!argv.includes('--live')) throw new Error('--urls needs --live');
+    const { accepted, rejected } = selectRequestedUrls(requested.split(/[\s,]+/), await fetchLiveUrls());
+    for (const url of rejected) console.error(`Left out (not a page in a live chrisizworski.com sitemap): ${url}`);
+    urlList = accepted;
+    console.error(`IndexNow: ${urlList.length} requested URL(s) accepted.`);
+  } else {
+    const base = arg('--base');
+    const head = arg('--head');
+    if (!base || !head) throw new Error('--base and --head are required');
+    const committed = readCommitted({ base, head });
+    const liveUrls = argv.includes('--live')
+      ? await fetchLiveUrls()
+      : Object.values(committed.headSitemaps).flatMap(xml => parseSitemapEntries(xml).map(entry => entry.loc));
+    urlList = selectChangedUrls({ ...committed, liveUrls });
+    console.error(`IndexNow: ${urlList.length} changed URL(s) between ${base.slice(0, 7)} and ${head.slice(0, 7)}.`);
+  }
   const json = JSON.stringify(buildPayload(urlList));
   if (out) writeFileSync(out, json);
   else process.stdout.write(`${json}\n`);
-  console.error(`IndexNow: ${urlList.length} changed URL(s) between ${base.slice(0, 7)} and ${head.slice(0, 7)}.`);
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
