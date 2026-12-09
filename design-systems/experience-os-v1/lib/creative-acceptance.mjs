@@ -21,9 +21,12 @@ export function assessCreative(record,context={}){
  need(sha(head)&&sha(context?.expectedHead)&&head===context.expectedHead,'receipt must match externally resolved exact head');
  need(nonempty(record?.implementer),'implementer required');
  const creative=record?.creativeReview;
- need(creative?.head===head&&creative?.independence==='INDEPENDENT'&&nonempty(creative?.reviewer)&&normalize(creative.reviewer)!==normalize(record?.implementer)&&creative?.status==='ACCEPTED'&&hasEvidence(creative?.evidence),'independent exact-head creative review required');
+ const validHats=r=>['white','black','red'].every(h=>{const p=r?.hats?.[h];return nonempty(p?.findings)&&hasEvidence(p?.evidence)&&['CLEAR','RESOLVED'].includes(p?.disposition);});
+ const independentCreative=creative?.independence==='INDEPENDENT'&&normalize(creative?.reviewer)!==normalize(record?.implementer);
+ const sameAgentCreative=creative?.independence==='SAME-AGENT'&&normalize(creative?.reviewer)===normalize(record?.implementer)&&creative?.method==='three-hat-v1'&&['low','moderate','high'].includes(context?.creativeRisk)&&creative?.risk===context.creativeRisk&&context?.sameAgentCreativeEligible===true&&nonempty(creative?.riskRationale)&&validHats(creative);
+ need(creative?.head===head&&nonempty(creative?.reviewer)&&creative?.status==='ACCEPTED'&&hasEvidence(creative?.evidence)&&(independentCreative||sameAgentCreative),'eligible exact-head adversarial creative review required');
  const eng=record?.engineeringReview;
- const commonEngineering=eng?.head===head&&eng?.status==='ACCEPTED'&&nonempty(eng?.reviewer)&&normalize(eng.reviewer)!==normalize(creative?.reviewer)&&hasEvidence(eng?.evidence);
+ const commonEngineering=eng?.head===head&&eng?.status==='ACCEPTED'&&nonempty(eng?.reviewer)&&(normalize(eng.reviewer)!==normalize(creative?.reviewer)||(sameAgentCreative&&eng?.independence==='SAME-AGENT'))&&hasEvidence(eng?.evidence);
  const independentEngineering=eng?.independence==='INDEPENDENT'&&normalize(eng.reviewer)!==normalize(record?.implementer);
  // Context is externally checked, not a claim copied from the submitted receipt.
  const sameAgentEngineering=eng?.independence==='SAME-AGENT'&&normalize(eng.reviewer)===normalize(record?.implementer)&&eng?.method==='three-hat-v1'&&['low','moderate','high'].includes(context?.engineeringRisk)&&eng?.risk===context.engineeringRisk&&context?.sameAgentEngineeringEligible===true&&nonempty(eng?.riskRationale)&&['white','black','red'].every(h=>{const p=eng?.hats?.[h];return nonempty(p?.findings)&&hasEvidence(p?.evidence)&&['CLEAR','RESOLVED'].includes(p?.disposition);});
@@ -38,7 +41,7 @@ export function assessCreative(record,context={}){
  need(new Set(concepts.filter(x=>nonempty(x?.artifact)&&nonempty(x?.composition)&&nonempty(x?.tradeoffs)).map(x=>x.composition)).size>=policy.requiredConcepts,'three distinct tangible concepts required');
  need(concepts.some(x=>x?.id===record?.selectedConcept&&nonempty(x?.artifact))&&nonempty(record?.selectionRationale),'selection rationale required');
  const five=record?.fiveSecond;
- need(five?.head===head&&five?.blind===true&&nonempty(five?.evaluator)&&normalize(five.evaluator)!==normalize(record?.implementer)&&policy.evidenceKinds.includes(five?.kind)&&Array.isArray(five?.answers)&&five.answers.length===5&&five.answers.every(nonempty)&&uniqueStrings(five.answers)===5&&five?.status==='PASS'&&hasEvidence(five?.evidence),'blind five-second review required');
+ need(five?.head===head&&nonempty(five?.evaluator)&&((five?.blind===true&&normalize(five.evaluator)!==normalize(record?.implementer)&&policy.evidenceKinds.includes(five?.kind))||(sameAgentCreative&&five?.blind===false&&normalize(five.evaluator)===normalize(record?.implementer)&&['expert','synthetic'].includes(five?.kind)))&&Array.isArray(five?.answers)&&five.answers.length===5&&five.answers.every(nonempty)&&uniqueStrings(five.answers)===5&&five?.status==='PASS'&&hasEvidence(five?.evidence),'evidenced first-screen assessment required; same-agent assessment is not blind or human evidence');
  let numerator=0,complete=true;
  for(const [id,weight] of Object.entries(policy.dimensions)){
   const row=scores[id],units=scoreUnits(row?.score),valid=units!==null&&hasEvidence(row?.evidence)&&nonempty(row?.reason);

@@ -1,10 +1,10 @@
 # EXPERIENCE_OS_V1 — research-led interactive experience operating system
 
-**Version:** 2.0.0 (effective on merge to main) · **Status:** source-only governance; no automatic portfolio migration. Historical 1.2.1 evidence remains intact.
+**Version:** 2.1.0 (effective on merge to main) · **Status:** source-only governance; no automatic portfolio migration. Historical 1.2.1 evidence remains intact.
 
 ## Which version is Experience OS?
 
-**One canonical system:** `EXPERIENCE_OS_V1` at `design-systems/experience-os-v1/`. Resolve the active version from `main` manifest. The [2.0 specification](docs/EXPERIENCE_OS_2.md) is the creative authority; explicit historical v1.2 requests resolve to an immutable 1.2.1 revision. See [VERSION_RESOLUTION.md](docs/VERSION_RESOLUTION.md). Preserve engineering hard gates and separate independent acceptance. No blanket rollout.
+**One canonical system:** `EXPERIENCE_OS_V1` at `design-systems/experience-os-v1/`. Resolve the active version from `main` manifest. The [2.1 specification](docs/EXPERIENCE_OS_2.md) is the creative authority; explicit historical v1.2 requests resolve to an immutable 1.2.1 revision. See [VERSION_RESOLUTION.md](docs/VERSION_RESOLUTION.md). Preserve engineering hard gates and separate adversarial acceptance. No blanket rollout.
 
 ## Why this exists
 

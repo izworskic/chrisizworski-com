@@ -36,7 +36,7 @@
 | R Return/distinctiveness | 10 | | |
 
 Weighted total: [not measured until all categories observed]; any dimension below 85/100? [yes/no/unknown].
-Independent exact-head creative reviewer, blind five-second receipt, veto evidence and separate engineering acceptance (risk, exact-head three-hat receipt or independent escalation, externally checked eligibility): [links / NOT MEASURED]. Validate creative receipt against externally resolved head and owner authorization. All `QA_SCORECARD.md` hard gates pass? [yes/no/unknown]. Merge allowed? [yes/no; owner CI takes precedence].
+Exact-head adversarial creative reviewer, accurately classified five-second receipt, veto evidence and separate engineering acceptance (risk, exact-head three-hat receipt or independent escalation, externally checked eligibility): [links / NOT MEASURED]. Validate creative receipt against externally resolved head and owner authorization. All `QA_SCORECARD.md` hard gates pass? [yes/no/unknown]. Merge allowed? [yes/no; owner CI takes precedence].
 
 ## Fallback checks
 
