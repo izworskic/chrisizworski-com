@@ -78,7 +78,7 @@ test('Without a loaded season the Welland band falls back to typical dates and s
 });
 
 test('Welland page wires the season band, FAQ answer and engine without new requests', () => {
-  assert.match(html, /<div class="notice welland-season" id="wellandSeason" data-seaway-season/);
+  assert.match(html, /<aside class="notice welland-season" id="wellandSeason" data-seaway-season/);
   for (const attr of ['data-season-kicker', 'data-season-headline', 'data-season-detail', 'data-season-source', 'data-season-source-label']) {
     assert.ok(html.includes(attr), attr);
   }
