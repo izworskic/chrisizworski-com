@@ -85,7 +85,7 @@ test('Port Crescent day-use point is the documented Saginaw Bay / Lake Huron sho
 test('GLSEA pixel exposes daily analysis time without inventing a per-pixel observation time',()=>{
  const {parseGLSEAGridCsv}=require('../lib/shorefeel/engine.js');
  const now=new Date('2026-12-09T12:00:00Z');
- const csv='time,latitude,longitude,sst\\nUTC,degrees_north,degrees_east,degree_C\\n2026-12-09T12:00:00Z,43,-86,18.0';
+ const csv='time,latitude,longitude,sst\nUTC,degrees_north,degrees_east,degree_C\n2026-12-09T12:00:00Z,43,-86,18.0';
  const parsed=parseGLSEAGridCsv(csv,[{key:'shore',lat:43,lon:-86,maxKm:4}],now).shore;
  assert.equal(parsed.analysisAt,'2026-12-09T12:00:00.000Z');
  assert.equal(parsed.observationAt,null);
