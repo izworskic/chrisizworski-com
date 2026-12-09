@@ -121,7 +121,18 @@ async function mapLimit(items,limit,fn){
  // Serialize ArcGIS requests to avoid rate-limit bursts; query() applies
  // bounded Retry-After-aware exponential backoff.
  const primaryResults=await mapLimit(all,1,primary);
- const regionalResults=await mapLimit(all.filter(r=>r.region!=='us'),1,regional);
+ const regionalRaw=await mapLimit(all.filter(r=>r.region!=='us'),1,regional);
+ const primaryById=new Map(primaryResults.map(r=>[r.id,r]));
+ // A secondary DNR assessment-unit polygon can include an adjacent basin near
+ // the Straits. If the authoritative NHD Great Lakes shoreline layer passes,
+ // retain the DNR disagreement as REVIEW rather than overriding primary basin
+ // identity. Preserve the conflicting source label and explain the conflict.
+ const regionalResults=regionalRaw.map(r=>{
+  const p=primaryById.get(r.id);
+  if(p?.status==='pass'&&r.status==='wrong-basin')return {...r,status:'review',
+   note:'Secondary regional assessment-unit layer conflicts with the passing primary Great Lakes shoreline geometry; retained for manual review and not treated as basin authority.'};
+  return r;
+ });
  const byId=new Map(regionalResults.map(r=>[r.id,r]));
  const combined=primaryResults.map(p=>({...p,regional:byId.get(p.id)||{status:'not-applicable'}}));
  const summary={total:combined.length,primaryPass:combined.filter(x=>x.status==='pass').length,
@@ -132,7 +143,7 @@ async function mapLimit(items,limit,fn){
   primarySourceError:combined.filter(x=>x.status==='source-error'||x.status==='invalid-reference').length,
   primarySourceConfirmed:combined.filter(x=>x.status==='source-confirmed').length,
   regionalPass:regionalResults.filter(x=>x.status==='pass').length,
-  regionalReview:regionalResults.filter(x=>x.status==='no-match').length,
+  regionalReview:regionalResults.filter(x=>x.status==='no-match'||x.status==='review').length,
   regionalWrong:regionalResults.filter(x=>['wrong-basin','ambiguous','source-error'].includes(x.status)).length,
   nonSwimming:combined.filter(x=>!x.swimming).map(x=>({id:x.id,name:x.name,lake:x.lake,status:x.status,radiusM:x.radiusM}))};
  const report={generatedAt:new Date().toISOString(),sources:{
