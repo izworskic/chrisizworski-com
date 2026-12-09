@@ -1,3 +1,7 @@
+### 2026-12-09 | Visual Discovery Soo Locks raster evidence
+- Actual checked-in historical source rendered via the offline cropper, both optimized social and Discover JPEGs verified against the size and dimension contracts and independently hash-reconstructed. Six actual thumbnails inspected, all pass scoped visual review; no platform or visitor study claimed. One-time branch-only runner removed; no permanent workflow or paid service. Private outcome data NOT MEASURED; no page activation, deployment or uplift claimed.
+- Next action: complete exact-head cumulative release review of the existing draft capability PR and seek owner approval only after all applicable gates clear.
+
 ### 2026-12-09 | Visual Discovery commercial reprioritization
 - November Search Console monthly email received December 8 and December 8 site report inspected privately. Soo Locks leads; heirloom tomatoes and Welland are rising top performers; White Christmas is seasonally rising, and Snow Totals shows seasonal interest. Current daily protected snapshot, full page-level CTR/impressions and revenue attribution NOT MEASURED. No private figures published. Updated draft cohort; no deployment or uplift claimed.
 - Next action: correct Soo Locks image metadata and produce its exact source-backed share crop under the existing cap.

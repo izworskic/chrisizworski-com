@@ -27,7 +27,10 @@
             135,
             1200,
             765
-          ]
+          ],
+          "path": "/assets/visual-discovery/soo-locks-social.jpg",
+          "bytes": 143859,
+          "sha256": "9a797197078ce88fca0996c5d2d824e23f7f150663f21c8b1f769899800bc47a"
         },
         "discover": {
           "size": [
@@ -39,10 +42,27 @@
             112,
             1200,
             787
-          ]
+          ],
+          "path": "/assets/visual-discovery/soo-locks-discover.jpg",
+          "bytes": 139786,
+          "sha256": "cfa87b4f37450b65690dba325549b4c6ae6197d362c367f3d00d5004042d6729"
         }
       },
-      "notes": "Source candidate verified, not owner approval or release acceptance. 1200px original source derivative; no artificial enlargement. Historical photo, not current positions. Crop boxes provisional until actual rendered inspection."
+      "notes": "Source-backed derivatives rendered using the offline cropper and inspected at 160, 390 and 600 px widths. Historical photo, not current vessel positions. Crop acceptance passed (same-agent non-blind expert); publication and final release review not approved.",
+      "sourceSha256": "5393f99137d771eaa869078abef435110aad9a7b26b579ec88fcc1830bbf24e2",
+      "evidence": {
+        "workflow": "https://github.com/izworskic/chrisizworski-com/actions/runs/48322765180",
+        "renderer": "Pillow 11.3.0",
+        "renderHead": "76dfe4f383aa15e31c2755177fdc3f94ed8a8af7",
+        "thumbnailWidths": [
+          160,
+          390,
+          600
+        ],
+        "thumbnailReview": "pass",
+        "reviewType": "same-agent non-blind expert",
+        "publication": "not approved"
+      }
     },
     {
       "id": "heirloom-tomatoes-michigan",

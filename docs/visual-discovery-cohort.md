@@ -30,7 +30,7 @@ The images below are existing source evidence, not newly released share images. 
 | **Welland** | **Mackinac** |
 | ![Existing Welland photo](../public/assets/welland/photos/hero-algoberta.jpg) | ![Existing bridge photo](../public/assets/search/mackinac-bridge-live.jpg) |
 
-Next action: fix the Soo Locks declared but unavailable image first, using the existing source-backed historical vessel photograph and verifying the exact social crop; then proceed through the cohort using one page PR per tool and the existing cap. Before/after final crops, private ranking, raw live heads, source rights for new assets, noindex controls, browser and CI acceptance are NOT VERIFIED. No SEO/ads/runtime changes are included.
+Next action: complete exact-head release review of this capability and its first accepted raster assets. Page metadata activation remains a separately governed, one-tool change; no search/revenue outcome is asserted.
 
 ## Soo Locks: first source-backed candidate
 
@@ -38,4 +38,27 @@ The existing declared [share image](https://chrisizworski.com/soo-locks/og-card.
 
 ![Candidate source photograph, historical](../public/assets/soo-locks/saltie.jpg)
 
-The source has been visually inspected, not the final crops. [Catalog](../config/visual-discovery.json) and [offline cropper](../scripts/render-visual-discovery.py) define exact 1200 x 630 social and 1200 x 675 Discover derivatives; no enlargement, no runtime service. Explicitly run `python scripts/render-visual-discovery.py` in a checkout with the existing Pillow tooling. The cropper passed local synthetic image dimensions and invalid-aspect rejection checks; real repository source bytes were inaccessible from the local raster runtime, so actual derivative files and crop acceptance remain NOT VERIFIED. No page metadata has been modified. The open PR cap reached five while this work was in progress; do not open an additional page PR until a slot is available. No merge or release approval implied.
+## Final Soo Locks raster evidence (2026-12-09)
+
+The [one-time repository-native run](https://github.com/izworskic/chrisizworski-com/actions/runs/48322765180) executed the existing offline cropper on the checked-in source at `76dfe4f383aa15e31c2755177fdc3f94ed8a8af7` using Pillow 11.3.0. Both actual outputs decoded successfully as JPEG, exactly matched the specified dimensions, and passed the 300 KiB ceiling without enlargement. Independent reconstruction from the runner logs reproduced the SHA-256 of the source and both output images. The one-time branch-only workflow is removed in the evidence commit; no permanent build step, cron, service, or runtime dependency is added.
+
+| Asset | Dimensions | Bytes | SHA-256 |
+| --- | --- | ---: | --- |
+| [Social](../public/assets/visual-discovery/soo-locks-social.jpg) | 1200 x 630 | 143859 | `9a797197078ce88fca0996c5d2d824e23f7f150663f21c8b1f769899800bc47a` |
+| [Discover](../public/assets/visual-discovery/soo-locks-discover.jpg) | 1200 x 675 | 139786 | `cfa87b4f37450b65690dba325549b4c6ae6197d362c367f3d00d5004042d6729` |
+
+Source SHA-256: `5393f99137d771eaa869078abef435110aad9a7b26b579ec88fcc1830bbf24e2`. Source attribution: Michelle Hill, USACE Detroit District, May 30, 2012, public domain US federal work, also listed CC BY-SA 2.0 at the linked original. Both derivatives are centered crops of the existing rights-cleared source and are historical photography, not a live observation. The catalog retains source URL, creator, rights, date, alt, crop boxes, dimensions, byte count and digests.
+
+### Actual thumbnail review
+
+| Social | Discover |
+| --- | --- |
+| 600 px desktop: ![Actual 600px social crop](visual-discovery-evidence/soo-locks/social-600.jpg) | 600 px desktop: ![Actual 600px Discover crop](visual-discovery-evidence/soo-locks/discover-600.jpg) |
+| 390 px mobile: ![Actual 390px social crop](visual-discovery-evidence/soo-locks/social-390.jpg) | 390 px mobile: ![Actual 390px Discover crop](visual-discovery-evidence/soo-locks/discover-390.jpg) |
+| 160 px compact: ![Actual 160px social crop](visual-discovery-evidence/soo-locks/social-160.jpg) | 160 px compact: ![Actual 160px Discover crop](visual-discovery-evidence/soo-locks/discover-160.jpg) |
+
+Same-agent, non-blind expert visual inspection of six actual raster thumbnails (not a browser platform simulator or human visitor study): PASS on both crops at all three widths. At 600 px both bow profiles, lock approach and central infrastructure remain visible; names are partially legible, not a design requirement. At 390 px both freighters and waterway remain distinguishable without clipped primary subjects. At 160 px the two vessel silhouettes remain distinct, although names and detail cannot be read; there is no essential embedded text. The central lamp/post and muted historical palette are minor limitations, not crop failures. The image communicates maritime watching, not the literal schedule interface; paired title/description must convey scheduling. No live timestamp, AIS data or safety rating is fabricated.
+
+### Release disposition
+
+Image production and standalone thumbnail acceptance complete. Full PR cumulative engineering/governance acceptance and exact-head CI remain separate; no owner merge authorization, page metadata activation, production crawlability, platform-specific social card rendering, or commercial uplift is claimed. Preserve the draft until the remaining gates clear. Five open PRs at intake means no sixth PR, not a prohibition on finishing or merging this existing PR once otherwise authorized. No page HTML, robots, ads, canonical or runtime changes made.
