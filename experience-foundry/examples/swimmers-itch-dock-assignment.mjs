@@ -106,6 +106,6 @@ if(isVisual){
   ];
   run.measurement={event:'first-screen-lake-selection-guidance',distinguishingProperty:'Prevention is visible before scrolling and the search query always agrees with the selected lake.',completionSignal:'Prevention precedes history and conditions, selection clears stale search state, and the map plus eight history pages remain intact.',baseline:'Paired baseline 167703055cb96eb1a4f3471b0e0a4439ee0bdfd7: prevention followed history and conditions, and no dedicated syncSearchSelection reset existed.'};
 }
-run.verifier='experience-foundry/examples/swimmers-itch-dock-replay.cjs';
+run.verifier=isVisual?'experience-foundry/examples/swimmers-itch-visual-replay.cjs':'experience-foundry/examples/swimmers-itch-dock-replay.cjs';
 fs.writeFileSync(runPath,JSON.stringify(run,null,2)+'\n');
 console.log('Configured '+run.slug+' with '+run.scenarios.length+' paired scenarios and '+evidence.length+' evidence records.');
