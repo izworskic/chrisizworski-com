@@ -33,6 +33,12 @@ on:
       - 'scripts/generate-shorefeel-details.mjs'
       - 'public/assets/shorefeel-beach-detail.*'
       - 'scripts/verify-shorefeel-every-beach-browser.cjs'
+      - 'scripts/verify-shorefeel-96-geometry.mjs'
+      - 'data/beaches.json'
+      - 'data/shorefeel-us-coast.json'
+      - 'data/shorefeel-canada-ontario.json'
+      - 'lib/shorefeel/nearshore-noaa.js'
+      - 'lib/shorefeel/visit-planner.js'
       - 'tests/shorefeel-every-beach.test.js'
       - 'public/sitemap-shorefeel-beaches.xml'
       - 'public/sitemap-index.xml'
@@ -129,6 +135,6 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: shorefeel-beach-qa
-          path: artifacts/shorefeel-beach-qa/
+          path: artifacts/shorefeel-beach-qa/\n            artifacts/shorefeel-geo/
           if-no-files-found: ignore
           retention-days: 7
