@@ -23,6 +23,22 @@ function fixture(slug,missing=false){
   heading:'The breeze across the shoreline',note:'A cooler breeze near the water.',
   isUpcoming:false,scope:'City forecast not an on-sand measurement'};
 }
+async function waitForForecast(page,expected,diagnostic){
+ try{
+  await page.waitForFunction(expected=>document.querySelector('#report-forecast-mount .sf-day-primary-metric strong')?.textContent===expected,expected,{timeout:14000});
+ }catch(error){
+  const snapshot=await page.evaluate(()=>({
+   url:location.href,name:document.querySelector('#report-name')?.textContent,
+   mount:document.querySelector('#report-forecast-mount')?.outerHTML?.slice(0,6000),
+   scope:document.querySelector('#report-scope')?.textContent,
+   scripts:[...document.scripts].map(s=>s.src).filter(Boolean),
+   list:document.querySelectorAll('.shore-stop').length
+  })).catch(()=>null);
+  console.error('SHOREFEEL_CANADA_FORECAST_DIAGNOSTIC',JSON.stringify({diagnostic,snapshot}));
+  await page.screenshot({path:path.join(OUT,'canada-forecast-failure.png'),fullPage:true}).catch(()=>{});
+  throw error;
+ }
+}
 async function main(){
  await new Promise(done=>server.listen(0,'127.0.0.1',done));
  const origin='http://127.0.0.1:'+server.address().port;
@@ -37,10 +53,12 @@ async function main(){
    return route.fulfill({status:200,contentType:'application/json',body:JSON.stringify(fixture(slug))});
   });
   await ctx.route('https://**/*',route=>route.abort());
-  const page=await ctx.newPage(),errors=[];
+  const page=await ctx.newPage(),errors=[],diagnostic={width,errors,console:[],localResponses:[]};
   page.on('pageerror',err=>errors.push(String(err)));
+  page.on('console',msg=>{if(msg.type()==='error'&&diagnostic.console.length<30)diagnostic.console.push(msg.text());});
+  page.on('response',response=>{const u=new URL(response.url());if(u.origin===origin&&(/shorefeel|canada/.test(u.pathname)))diagnostic.localResponses.push({path:u.pathname,status:response.status(),type:response.headers()['content-type']});});
   await page.goto(origin+'/great-lakes-beaches/canada/',{waitUntil:'domcontentloaded'});
-  await page.waitForFunction(()=>document.querySelector('#report-forecast-mount .sf-day-primary-metric strong')?.textContent==='2°C',{timeout:14000});
+  await waitForForecast(page,'2°C',diagnostic);
   const select=page.locator('#report-forecast-mount select');
   assert.equal(await select.locator('option').count(),2);
   await select.selectOption({index:1});assert.equal(await page.locator('#report-forecast-mount .sf-day-primary-metric strong').innerText(),'4°C');
@@ -60,7 +78,7 @@ async function main(){
   await page.waitForFunction(()=>document.querySelector('#report-name')?.textContent?.includes('Agawa Bay'));
   assert.equal(await page.locator('.shore-stop:visible').count(),30);
   assert.match(await page.locator('#report-name').innerText(),/Agawa Bay/);
-  await page.waitForFunction(()=>document.querySelector('#report-scope')?.textContent?.includes('20 km'),{timeout:14000});
+  await page.waitForFunction(()=>document.querySelector('#report-scope')?.textContent?.includes('20 km'),null,{timeout:14000});
   assert.match(await page.locator('#report-scope').innerText(),/20 km/);
   assert.match(await page.locator('#report-advisory').getAttribute('href'),/ontarioparks.ca\/beachresults/);
   await page.locator('[data-select="batchawana-bay"]').click();
@@ -85,8 +103,8 @@ async function main(){
   assert.match(await page.locator('#report-guide').innerText(),/Select a U.S. public beach/);
   assert.match(await page.locator('#report-park').getAttribute('href'),/around-the-lakes/);
   await page.getByRole('button',{name:'Superior',exact:true}).click();
-  await page.waitForFunction(()=>document.querySelector('#report-forecast-mount .sf-day-primary-metric strong')?.textContent==='2°C');
-  await page.waitForFunction(()=>document.querySelector('#map-fallback')?.hidden===false,{timeout:14000});
+  await waitForForecast(page,'2°C',diagnostic);
+  await page.waitForFunction(()=>document.querySelector('#map-fallback')?.hidden===false,null,{timeout:14000});
   const metrics=await page.evaluate(()=>({
    view:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth,
    font:parseFloat(getComputedStyle(document.querySelector('.shore-stop-name')).fontSize),
@@ -125,8 +143,8 @@ async function main(){
  });
  const zoomPage=await zoomCtx.newPage();
  await zoomPage.goto(origin+'/great-lakes-beaches/canada/',{waitUntil:'domcontentloaded'});
- await zoomPage.waitForFunction(()=>document.querySelector('#report-forecast-mount .sf-day-primary-metric strong')?.textContent==='2°C');
- await zoomPage.waitForFunction(()=>document.querySelector('#shore-map .leaflet-tile-loaded')!==null,{timeout:14000});
+ await waitForForecast(zoomPage,'2°C',{stage:'working-map'});
+ await zoomPage.waitForFunction(()=>document.querySelector('#shore-map .leaflet-tile-loaded')!==null,null,{timeout:14000});
  assert.equal(await zoomPage.locator('#map-fallback').isVisible(),false,'working tile layer must remain available');
  assert.equal(await zoomPage.locator('#shore-map .leaflet-popup').count(),0,
   'Map must not auto-open a popup that blocks phone gestures');
@@ -183,7 +201,7 @@ async function main(){
  // Start from a fresh map so higher-zoom tiles left by the +/- control
  // animation cannot be mistaken for the pinch gesture's initial zoom.
  await zoomPage.reload({waitUntil:'domcontentloaded'});
- await zoomPage.waitForFunction(()=>document.querySelector('#shore-map img.leaflet-tile-loaded')!==null,{timeout:14000});
+ await zoomPage.waitForFunction(()=>document.querySelector('#shore-map img.leaflet-tile-loaded')!==null,null,{timeout:14000});
  await zoomPage.waitForTimeout(400);
  // Record touch and pointer events so a failed gesture can be diagnosed.
  await zoomPage.evaluate(()=>{
