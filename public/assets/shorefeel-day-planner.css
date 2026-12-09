@@ -36,3 +36,7 @@
 
 /* When the unified planner is active, remove the superseded field-note scaffolding. */
 .shorefeel-primary.shorefeel-unified-active>.shorefeel-intro,.shorefeel-primary.shorefeel-unified-active>.shorefeel-water{display:none!important}
+
+/* Reclaim the duplicated page-shell/section spacing after the unified card becomes primary. */
+body.shorefeel-unified-detail .page-shell{padding-top:24px}
+body.shorefeel-unified-detail .shorefeel-primary.shorefeel-unified-active{margin-top:0;padding:12px}

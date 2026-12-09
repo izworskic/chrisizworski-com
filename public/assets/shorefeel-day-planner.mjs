@@ -131,7 +131,7 @@ export async function mountRegistered(container,id,options={}){
  if(!container||!container.isConnected)return null;
  const finish=panel=>{
   const section=container.closest('.shorefeel-primary');
-  if(section&&panel){section.classList.add('shorefeel-unified-active');const label=panel.getAttribute('aria-labelledby');if(label)section.setAttribute('aria-labelledby',label);}
+  if(section&&panel){section.classList.add('shorefeel-unified-active');document.body.classList.add('shorefeel-unified-detail');const label=panel.getAttribute('aria-labelledby');if(label)section.setAttribute('aria-labelledby',label);}
   return panel;
  };
  if(id==='mi:wenonah-park')return finish(mountInto(container,{status:'unavailable',provider:'NWS',reason:'Wenonah Park is a riverfront park, not a Great Lakes swimming beach. The beach-day forecast is not applicable here.'},{...options,title:'Waterfront weather'}));
