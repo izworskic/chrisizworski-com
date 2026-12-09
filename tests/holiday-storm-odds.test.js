@@ -119,6 +119,12 @@ test('an empty, failed, malformed or old NOAA run is never shown as low odds', a
   const truncated = fakeNoaa();
   const cut = async (url, init) => url === runQuery() ? truncated.fetcher(url, init) : { ok: true, json: async () => ({ features: [], exceededTransferLimit: true }) };
   assert.deepEqual((await collectStormOdds(['ORD'], now, cut)).airports[0].errors, ['WSSI_AIRPORT_UNAVAILABLE']);
+  // NOAA mid-update: the run list already names 18Z, but this airport's layer still holds 12Z contours.
+  const behind = fakeNoaa({ run: [{ attributes: { inittime: '18Z 2026/12/09' } }], point: () => [feature(40, 66)] });
+  const lagging = await collectStormOdds(['ORD'], now, behind.fetcher);
+  assert.equal(lagging.status, 'available');
+  assert.deepEqual(lagging.airports[0].errors, ['WSSI_AIRPORT_UNAVAILABLE'], 'older-run contours are not read as under 5%');
+  assert.throws(() => contours({ features: [feature(40, 66)] }, RUN + 6 * HOUR), /WSSI_RUN_MISMATCH/);
   const old = await collectStormOdds(['ORD'], new Date(RUN + 40 * HOUR), fakeNoaa().fetcher);
   assert.equal(old.status, 'stale');
   assert.deepEqual(old.airports, []);
