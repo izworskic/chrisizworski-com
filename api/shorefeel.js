@@ -97,7 +97,7 @@ async function buildBeachForecast(placeKey,cells,now){
   const leadGrids=await Promise.allSettled(targets.map(t=>t.leadH===0?Promise.resolve(nowGrid):modelBox(cycle,hoursSince(cycle,t.when),box)));
   const leads=targets.map((t,k)=>({leadH:t.leadH,startsAt:new Date(cycle.time.getTime()+hoursSince(cycle,t.when)*3600000).toISOString(),
     grid:leadGrids[k].status==='fulfilled'?leadGrids[k].value:null})).filter(l=>l.grid&&Object.keys(l.grid).length);
-  // The GLSEA analysis reference date is not a per-pixel satellite observation time.
+  // GLSEA's daily analysis date is not a per-pixel acquisition timestamp; do not downscale it into hourly water observations.
   const refCache=new Map();
   const refFor=async iso=>{
     if(!refCache.has(iso)){
