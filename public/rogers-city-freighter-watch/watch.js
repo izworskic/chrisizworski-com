@@ -108,14 +108,14 @@ function draw(){const active=document.activeElement,focusMarker=active?.dataset?
 const tripAdvice=$('ship-trip-advice');
 if(tripAdvice){
  const recommendation=!failed&&local.length
-  ?'Check access first; a nearby report does not guarantee a sighting.'
+  ?'Ship reported nearby; no sighting is guaranteed. Check access.'
   :'Check passages before a ship-only trip.';
  if(tripAdvice.textContent!==recommendation)tripAdvice.textContent=recommendation;
 }
 
 const closest=destinations.slice().sort((a,b)=>a.distance-b.distance)[0];
 $('signal-title').textContent=(failed&&ships.length?'Last available: ':'')+(local.length?local.length+' recent commercial ship report'+(local.length===1?'':'s')+' near Calcite':approach.length?'Possible inbound ship report':closest?name(closest)+' reports Calcite as destination':reports===null?'Ship reports unavailable':'No qualifying recent ship reports');
-$('ais-answer').textContent=local.length?name(local[0])+' · '+local[0].distance.toFixed(1)+' nm from the breakwater light · '+stamp.format(new Date(local[0].seen))+'. Dock or sighting not confirmed.':approach.length?name(approach[0])+' reports Calcite as destination and a course toward the port. No arrival time or loading is confirmed.':destinations.length?'No recent local ship report. A reported destination is not a confirmed arrival.':reports===null?'For a ship-watching trip, check BoatNerd’s Calcite passage reports. Current activity here is unknown.':'The harbor may still have ships. Check BoatNerd’s passage reports, or choose Quarry View if access permits.';
+$('ais-answer').textContent=local.length?name(local[0])+' · '+local[0].distance.toFixed(1)+' nm from the breakwater light · reported '+stamp.format(new Date(local[0].seen))+'. Position, not a confirmed dock or sighting.':approach.length?name(approach[0])+' reports Calcite as destination and a course toward the port. No arrival time or loading is confirmed.':destinations.length?'No recent local ship report. A reported destination is not a confirmed arrival.':reports===null?'For a ship-watching trip, check BoatNerd’s Calcite passage reports. Current activity here is unknown.':'The harbor may still have ships. Check BoatNerd’s passage reports, or choose Quarry View if access permits.';
 $('ais-status').textContent=blocked?'Display authorization unavailable.':failed?(reports===null?'Refresh failed; no unexpired report set is available.':'Refresh failed; showing the last unexpired report set.'):reports?'Feed checked '+stamp.format(new Date(payload.checkedAt))+' · Continuous local reception unverified.':'Recent AIS evidence unavailable or expired.';
 $('ais-credit').textContent=ships.length?'Source: '+[...new Set(ships.map(v=>v.credit))].join(' · '):'';
 for(const [id,count] of [['count-local',local.length],['count-approach',approach.length],['count-destinations',destinations.length]])$(id).textContent=reports===null?'—':String(count);

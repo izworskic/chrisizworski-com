@@ -231,7 +231,7 @@ h1{font-size:clamp(2.1rem,4.1vw,3.65rem);max-width:1000px;letter-spacing:-.045em
  .visit-rail .view-context .view-access p:first-child{line-height:1.35}
 }
 /* Keep live observation, qualification and attribution separate readable blocks.
-   Combining them into one large inline text region delays the primary paint. */
+   Keep the observed report independent of its separately attributed source. */
 @media(max-width:1023px){
  .visit-rail .dual-watch[data-observed=true] #ais-answer{display:block;margin-bottom:2px}
  .visit-rail .dual-watch[data-observed=true] #ais-credit:not(:empty){display:block;font-size:.72rem;line-height:1.25;margin:0}
