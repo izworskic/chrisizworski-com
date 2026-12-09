@@ -37,7 +37,23 @@ const median=a=>a.slice().sort((x,y)=>x-y)[Math.floor(a.length/2)];
    const p=await browser.newPage({viewport:{width,height:900},reducedMotion:'reduce'});try{await p.route('**/api/**',r=>r.fulfill({status:503,json:{}}));await p.route('https://**/*',r=>r.abort());await p.goto(servers.candidate.url+'/'+slug+'/',{waitUntil:'domcontentloaded'});await p.waitForTimeout(600);await p.screenshot({path:out+'/compare-'+slug+'-'+width+'.png'});}finally{await p.close();}
   }
   const medians={};for(const key of Object.keys(roots)){const subset=results.filter(r=>r.key===key);medians[key]={};for(const metric of ['answerMs','fcpMs','lcpMs','mapTop','transferredBytes']){const values=subset.map(r=>r[metric]).filter(Number.isFinite);medians[key][metric]=values.length?median(values):null;}}
-  const evidence={baseline:'4210316c58c35e906dac88daa304e9c6c6e82afd',conditions:'Three paired cold contexts; 390px touch, 4x CPU, 150ms latency, 1.6Mbps down, 0.6Mbps up. Local HTTP source files, external requests blocked, deliberate fresh AIS fixture, map unavailable. Not field metrics, production network or ad-serving evidence.',results,medians};
+  // Matched source-rendered first screens against the pre-redesign main. No production claims.
+  const firstScreens=[];
+  for(const width of [360,390,768,1280,1440])for(const key of ['baseline','candidate']){
+    const p=await browser.newPage({viewport:{width,height:900},reducedMotion:'reduce'});
+    try{
+      await p.route('**/api/**',r=>r.fulfill({status:503,json:{}}));
+      await p.route('https://**/*',r=>r.abort());
+      await p.goto(servers[key].url+route,{waitUntil:'domcontentloaded'});
+      await p.locator('#map-status').filter({hasText:'Basemap unavailable'}).waitFor();
+      await p.locator('#ais-status').filter({hasText:'no unexpired report set'}).waitFor({state:'attached'});
+      const row=await p.evaluate(()=>{const rect=s=>document.querySelector(s).getBoundingClientRect();return {choiceTop:Math.round(rect('.choice').top),accessBottom:Math.round(rect('#view-access-official').bottom),mapStageTop:Math.round(rect('#map-stage').top),signalHeight:Math.round(rect('.signal').height),overflow:document.documentElement.scrollWidth>innerWidth};});
+      assert.equal(row.overflow,false);
+      const file='level5-'+key+'-'+width+'.png';await p.screenshot({path:out+'/'+file});
+      firstScreens.push({key,width,file,...row});
+    }finally{await p.close();}
+  }
+  const evidence={baseline:'a6a9b53101b9e9d07f01355e8fc8b9fc672ad09d',firstScreens,conditions:'Three paired cold contexts; 390px touch, 4x CPU, 150ms latency, 1.6Mbps down, 0.6Mbps up. Local HTTP source files, external requests blocked, deliberate fresh AIS fixture, map unavailable. Not field metrics, production network or ad-serving evidence.',results,medians};
   fs.writeFileSync(out+'/performance-comparison.json',JSON.stringify(evidence,null,2));console.log(JSON.stringify(evidence));console.log('Slow-device comparative evidence and touch reversal completed; assess actual measured changes before awarding score.');
  }finally{await browser.close();for(const s of Object.values(servers))s.server.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});
