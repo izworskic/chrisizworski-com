@@ -69,6 +69,7 @@ try{
   assert.ok(await page.locator("#map .dim").count()>0);
   await page.locator("#section-next").click();assert.match(await page.locator("#section-detail").textContent(),/section 1 of/);assert.equal(await page.locator(".section-active").count(),1);await page.locator("#section-next").click();assert.match(await page.locator("#section-detail").textContent(),/section 2 of/);
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),"horizontal overflow");
+  if(width<=680){const order=await page.evaluate(()=>{const top=id=>document.getElementById(id).getBoundingClientRect().top;return {answer:top("answer"),map:top("shoreline-map"),notices:top("beach-notices"),mapHeight:document.getElementById("map").getBoundingClientRect().height};});assert.ok(order.answer<order.map&&order.map<order.notices&&order.mapHeight>=190,"mobile decision and map before details");assert.ok(order.map-order.answer<=380,"map should immediately follow answer");}
   await page.screenshot({path:screenshots+"/crystal-"+width+".png",fullPage:true});
   await page.locator("#lake").selectOption("glen");
   await page.waitForFunction(()=>!document.querySelector("#refresh").disabled);
