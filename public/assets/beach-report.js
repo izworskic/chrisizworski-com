@@ -529,14 +529,14 @@
     var container = document.querySelector("[data-beach-live]");
     if (!container || !state.beaches.length) return;
     var beach = state.beaches[0];
-    renderShoreFeel(beach);
+    // The shared source-dated Beach Day Forecast owns the primary reading.
     var quality = beach.water_quality || {};
     var swimRisk = beach.swim_risk || {};
     var postedFlag = beach.posted_flag || {};
     var today = beach.weather && beach.weather.today ? beach.weather.today : {};
     var lake = beach.lake_conditions || {};
     var metrics = [
-      ["Beach Day Score", scoreMetricText(beach)],
+      ["Day-trip score (not swim safety)", scoreMetricText(beach)],
       ["Today’s high", formatMetric(today.temperature_max_f, "°F", "—")],
       ["Rain chance", formatMetric(today.precipitation_probability_max, "%", "—")],
       ["Water temperature", lake.fresh ? formatMetric(lake.water_temp_f, "°F", "—") : "Not current"],
@@ -547,7 +547,7 @@
     var hazardMarkup = (beach.hazards || []).map(function (hazard) {
       return '<li><a href="' + escapeHtml(hazard.official_url) + '" target="_blank" rel="noopener">' + escapeHtml(hazard.headline || hazard.event) + '</a></li>';
     }).join("");
-    container.innerHTML = '<h2>Conditions today</h2><p class="detail-summary">' + escapeHtml(beach.rating.label) + '. Updated ' + escapeHtml(formatDate(state.data.generated_at)) + '.</p>' +
+    container.innerHTML = '<h2>Beach safety and water reports</h2><p class="detail-summary">Official water-quality, swim-risk and posted-flag sources are separate from the Beach Day Forecast. Updated ' + escapeHtml(formatDate(state.data.generated_at)) + '.</p>' +
       '<div class="truth-stack">' + safetyTruthMarkup(quality, "Official water-quality status unavailable") + safetyTruthMarkup(swimRisk, "NWS swim risk unavailable") + safetyTruthMarkup(postedFlag, "Posted flag: check on arrival") + '</div>' +
       '<div class="metric-grid">' + metrics.map(function (metric) { return '<div class="metric"><span>' + escapeHtml(metric[0]) + '</span><strong>' + escapeHtml(metric[1]) + '</strong></div>'; }).join("") + '</div>' +
       '<h3>What is shaping this result</h3><ul class="reason-list">' + (beach.rating.reasons || []).map(function (reason) { return '<li>' + escapeHtml(reason) + '</li>'; }).join("") + hazardMarkup + '</ul>' +
