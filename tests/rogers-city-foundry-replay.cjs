@@ -98,10 +98,14 @@ async function caseResult(id,fn){
       const page=await makePage(browser,origin,'down','down');
       try{
         await page.locator('#map-status').filter({hasText:'Basemap unavailable'}).waitFor({timeout:10000});
-        await page.locator('#ais-status').filter({hasText:'no unexpired report set'}).waitFor({timeout:10000});
+        await page.waitForFunction(()=>document.querySelector('#ais-status')?.textContent.includes('no unexpired report set'));
         assert.ok(await page.locator('#map-fallback').isVisible());
         assert.ok(await page.locator('#ais-passages').isVisible());
         assert.ok(await page.locator('#view-access-official').isVisible());
+        assert.ok(await page.locator('#signal-title').isVisible());
+        assert.ok(await page.locator('#ais-answer').isVisible());
+        assert.match(await page.locator('#signal-title').innerText(),/Ship reports unavailable/);
+        assert.match(await page.locator('#ais-answer').innerText(),/Current activity here is unknown/);
         assert.match(await page.locator('#ship-trip-advice').innerText(),/Check passages before a ship-only trip/);
         const answer=((await page.locator('#signal-title').innerText())+' '+(await page.locator('#ais-answer').innerText())).toLowerCase();
         assert.doesNotMatch(answer,/harbor is empty|port is empty|no ships will arrive/);
@@ -111,8 +115,11 @@ async function caseResult(id,fn){
     cases.push(await caseResult('revoked-authorization',async()=>{
       const page=await makePage(browser,origin,'revoked','down');
       try{
-        await page.locator('#ais-status').filter({hasText:'Display authorization unavailable'}).waitFor({timeout:10000});
+        /* #ais-status is a visually hidden accessibility live region by design. */
+        await page.waitForFunction(()=>document.querySelector('#ais-status')?.textContent.includes('Display authorization unavailable'));
         assert.ok(await page.locator('#ais-passages').isVisible());
+        assert.ok(await page.locator('#signal-title').isVisible());
+        assert.ok(await page.locator('#ais-answer').isVisible());
         assert.equal(await page.locator('#ais-vessel-details').isVisible(),false);
         assert.equal((await page.locator('#ais-credit').innerText()).trim(),'');
         if(await page.locator('#map-report').count())assert.equal(await page.locator('#map-report').isVisible(),false);
