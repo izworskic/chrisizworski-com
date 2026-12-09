@@ -4,6 +4,8 @@ import datetime as dt
 import io
 import json
 import math
+import time
+import re
 from pathlib import Path
 import urllib.parse
 import urllib.request
@@ -13,6 +15,8 @@ from shapely.ops import transform
 ROOT=Path("build/swimmers-itch-evidence")
 EGLE="https://gisagoegle.state.mi.us/arcgis/rest/services/EGLE/AUID2024OpenData/MapServer/0/query"
 WQP="https://waterqualitydata.us/data/Station/search"
+DNR="https://services3.arcgis.com/Jdnp1TjADvSDxMAX/ArcGIS/rest/services/DNRRecreationSearchPointsOPENDATA/FeatureServer/0/query"
+GIS="https://gisagocss.state.mi.us/arcgis/rest/services/OpenData/hydro/MapServer/23/query"
 RTMA="https://nomads.ncep.noaa.gov/cgi-bin/filter_rtma2p5.pl"
 UA="InlandLakeSourceResearch/1.0 (+https://chrisizworski.com/michigan-swimmers-itch/)"
 def query(base,params):
@@ -71,9 +75,10 @@ def beach_candidates(payload,p):
                     "official_directory":"https://mienviro.michigan.gov/nsite/beach/map/results"})
     return out
 
-def station_url(p,now):
+def station_url(p,now,days=120):
+    if days not in (120,1095): raise ValueError("Unsupported discovery window")
     return query(WQP,{"bBox":",".join(str(v) for v in p.bounds),"siteType":"Lake, Reservoir, Impoundment",
-                      "characteristicName":"Temperature, water","startDateLo":(now-dt.timedelta(days=120)).strftime("%m-%d-%Y"),
+                      "characteristicName":"Temperature, water","startDateLo":(now-dt.timedelta(days=days)).strftime("%m-%d-%Y"),
                       "mimeType":"csv","zip":"no"})
 def station_candidates(text,p):
     reader=csv.DictReader(io.StringIO(text.lstrip("\ufeff")))
@@ -93,6 +98,56 @@ def station_candidates(text,p):
         seen.add(site);out.append({"id":site,"name":r["MonitoringLocationName"],"coordinates":[x,y],"temperature_status":"sample not validated"})
     return out
 
+def dnr_url(p):
+    x0,y0,x1,y1=p.bounds
+    return query(DNR,{"where":"ActivitiesTags LIKE '%Swimming%'","geometry":f"{x0-.02},{y0-.02},{x1+.02},{y1+.02}",
+                      "geometryType":"esriGeometryEnvelope","inSR":"4326","outSR":"4326",
+                      "spatialRel":"esriSpatialRelIntersects","resultRecordCount":100,
+                      "outFields":"OBJECTID,ID,Title,ActivitiesTags,LocationTypeTags,PageURL","returnGeometry":"true","f":"geojson"})
+
+def dnr_candidates(payload,p,beaches):
+    if payload.get("type")!="FeatureCollection" or payload.get("exceededTransferLimit") or not isinstance(payload.get("features"),list) or len(payload["features"])>=100:
+        raise ValueError("Incomplete recreation search response")
+    project=meters(p);shore=project(p.boundary);out=[]
+    def tokens(v):return set(re.findall(r"[a-z0-9]+",str(v).lower()))
+    for f in payload["features"]:
+        a=f.get("properties",{});g=f.get("geometry") or {}
+        if g.get("type")!="Point" or not isinstance(g.get("coordinates"),list) or len(g["coordinates"])!=2:continue
+        x,y=g["coordinates"]
+        if not all(isinstance(v,(int,float)) and math.isfinite(v) for v in (x,y)):continue
+        tags={t.strip().lower() for t in str(a.get("ActivitiesTags") or "").split(",")}
+        types={t.strip().lower() for t in str(a.get("LocationTypeTags") or "").split(",")}
+        if "swimming" not in tags or "state park" not in types:continue
+        title=a.get("Title")
+        if not isinstance(title,str) or not title.strip() or not isinstance(a.get("OBJECTID"),int):continue
+        url=urllib.parse.urljoin("https://www.michigan.gov",str(a.get("PageURL") or ""))
+        u=urllib.parse.urlparse(url)
+        if u.scheme!="https" or u.netloc not in ("www.michigan.gov","michigan.gov") or "/recsearch/parks/" not in u.path.lower():continue
+        distance=shore.distance(project(Point(x,y)))
+        if distance>2000:continue
+        # Park pin is NOT a beach point. Require name corroboration from EGLE, not just proximity.
+        name=tokens(title)-{"lake","state","park","beach","recreation","area"}
+        matches=[b["id"] for b in beaches if name and name.issubset(tokens(b["waterbody"]+" "+str(b.get("description") or "")))]
+        out.append({"id":a["OBJECTID"],"title":title,"park_url":url,"swimming_tag":True,
+                    "park_point_distance_m":round(distance),"egle_name_candidates":matches,
+                    "status":"park-level swimming listing; beach location and current access not verified"})
+    return out
+
+def catalog_geometry_probe():
+    u=query(GIS,{"where":"ACRES_GIS >= 10 AND ACRES_GIS <= 100","outFields":"OBJECTID,NAME,LAKE_NAME,COUNTY,ACRES_GIS",
+                 "orderByFields":"OBJECTID ASC","returnGeometry":"true","outSR":"4326","resultRecordCount":15,"f":"geojson"})
+    data=json.loads(download(u,4_000_000))
+    if data.get("type")!="FeatureCollection" or not isinstance(data.get("features"),list) or len(data["features"])>15:
+        raise ValueError("Unexpected catalog sample")
+    results=[]
+    for f in data["features"]:
+        a=f.get("properties",{});g=f.get("geometry") or {}
+        result=attempt(lambda:component_report(g))
+        results.append({"id":a.get("OBJECTID"),"name":a.get("LAKE_NAME") or a.get("NAME"),"acres":a.get("ACRES_GIS"),
+                        "geometry_type":g.get("type"),"components":result})
+    return {"sample_kind":"first 15 eligible records by ID; nonrepresentative","records":results,
+            "multipart_count":sum(r["geometry_type"]=="MultiPolygon" for r in results)}
+
 def rtma_url(cycle):
     return query(RTMA,{"file":cycle.strftime("rtma2p5.t%Hz.2dvaranl_ndfd.grb2_wexp"),
                        "dir":cycle.strftime("/rtma2p5.%Y%m%d"),"var_WIND":"on","var_WDIR":"on",
@@ -100,9 +155,10 @@ def rtma_url(cycle):
 def grid_contract(tags,cycle):
     try: stamp=int(tags["GRIB_VALID_TIME"].split()[0])
     except (KeyError,ValueError,IndexError): return False
-    return stamp==int(cycle.timestamp()) and tags.get("GRIB_ELEMENT") in ("WIND","WDIR") and tags.get("GRIB_SHORT_NAME")=="10-HTGL"
+    return stamp==int(cycle.timestamp()) and tags.get("GRIB_SHORT_NAME")=="10-HTGL" and {"WIND":"[m/s]","WDIR":"[deg true]"}.get(tags.get("GRIB_ELEMENT"))==tags.get("GRIB_UNIT") and tags.get("GRIB_ELEMENT") in ("WIND","WDIR")
 def grid_probe(cycle,points):
     import rasterio
+    import numpy as np
     from rasterio.io import MemoryFile
     from rasterio.warp import transform as reproject
     b=download(rtma_url(cycle),8_000_000)
@@ -118,10 +174,10 @@ def grid_probe(cycle,points):
             row,col=ds.index(xs[0],ys[0])
             if not (0<=row<ds.height and 0<=col<ds.width): continue
             raw=next(ds.sample([(xs[0],ys[0])],masked=True))
-            if any(v is __import__("numpy").ma.masked or not math.isfinite(float(v)) for v in raw): continue
+            if np.ma.getmaskarray(raw).any() or not np.isfinite(raw).all(): continue
             vals={t["GRIB_ELEMENT"]:float(v) for t,v in zip(tags,raw)}
-            # Record native values and units for review; do not normalize without verifying metadata.
-            values.append({"lake":name,"grid_index":[row,col],"native":vals})
+            if not (0<=vals["WIND"]<=50 and 0<=vals["WDIR"]<=360):continue
+            values.append({"lake":name,"grid_index":[row,col],"native":vals,"mph":round(vals["WIND"]*2.236936,2),"from_deg":vals["WDIR"]%360 if vals["WIND"]>.22352 else None})
         return {"status":"one-cycle-analysis-candidate","valid_at":cycle.isoformat(),"bytes":len(b),"shape":[ds.height,ds.width],
                 "variables":[{k:t.get(k) for k in ["GRIB_ELEMENT","GRIB_UNIT","GRIB_SHORT_NAME","GRIB_VALID_TIME","GRIB_REF_TIME"]} for t in tags],"samples":values}
 
@@ -137,13 +193,24 @@ def main():
     geoms.update({k:v["geometry"]["polygon"] for k,v in found.items() if v["ok"]})
     report={"kind":"research-only","checked_at":now.isoformat(),"lakes":{}}
     points={}
-    # Five acquired lakes, one regional weather request, no retries or per-visitor reads.
+    # Five acquired lakes, four regional cycles, no retries or per-visitor reads.
     for name,g in list(geoms.items())[:5]:
         p,_=polygon_parts(g);pt=p.representative_point();points[name]=(pt.x,pt.y)
-        report["lakes"][name]={"geometry":component_report(g),
-            "beaches":attempt(lambda:beach_candidates(json.loads(download(beach_url(p))),p)),
-            "wqp_stations":attempt(lambda:station_candidates(download(station_url(p,now)).decode("utf-8-sig"),p))}
-    report["rtma"]=attempt(lambda:grid_probe(cycle,points))
+        beaches=attempt(lambda:beach_candidates(json.loads(download(beach_url(p))),p))
+        report["lakes"][name]={"geometry":component_report(g),"beaches":beaches,
+            "dnr_swimming":attempt(lambda:dnr_candidates(json.loads(download(dnr_url(p))),p,beaches.get("result",[]))),
+            "wqp_stations":attempt(lambda:station_candidates(download(station_url(p,now)).decode("utf-8-sig"),p)),
+            "wqp_historical_stations":attempt(lambda:station_candidates(download(station_url(p,now,1095)).decode("utf-8-sig"),p))}
+    report["catalog_geometry_sample"]=attempt(catalog_geometry_probe)
+    cycles=[]
+    for i in range(4):
+        if i:time.sleep(10)
+        stamp=cycle-dt.timedelta(hours=i)
+        cycles.append({"requested_at":stamp.isoformat(),**attempt(lambda:grid_probe(stamp,points))})
+    report["rtma"]=cycles[0]
+    report["rtma_window"]={"status":"research-only four-cycle check","cycles":cycles,
+                            "successful_cycles":sum(c["ok"] for c in cycles),
+                            "valid_hours_by_lake":{k:sum(any(v["lake"]==k for v in c.get("result",{}).get("samples",[])) for c in cycles) for k in points}}
     (ROOT/"expansion-research.json").write_text(json.dumps(report,indent=2)+"\n")
     print(json.dumps(report,indent=2))
 
