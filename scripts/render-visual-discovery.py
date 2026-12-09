@@ -45,8 +45,14 @@ def _safe_output_path(public, spec):
     if relative.suffix.lower() != ".jpg":
         raise ValueError("Output path must use the .jpg extension")
 
-    output_root = (public / "assets/visual-discovery").resolve()
-    destination = public.joinpath(*relative.parts).resolve()
+    output_root_path = public / "assets/visual-discovery"
+    output_root = output_root_path.resolve()
+    destination_path = public.joinpath(*relative.parts)
+    destination = destination_path.resolve()
+    if output_root != output_root_path or not output_root.is_relative_to(public):
+        raise ValueError("Output directory must not resolve through symlinks")
+    if destination != destination_path:
+        raise ValueError("Output path must not traverse symlinks")
     if destination == output_root or not destination.is_relative_to(output_root):
         raise ValueError("Output path must resolve inside /assets/visual-discovery/")
     return destination

@@ -81,6 +81,19 @@ class VisualDiscoveryRendererTests(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     renderer.render(root, catalog)
 
+    def test_rejects_symlinked_output_directory(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            catalog, _ = make_fixture(root)
+            public = root / "public"
+            outside = root / "outside"
+            outside.mkdir()
+            output_root = public / "assets/visual-discovery"
+            output_root.symlink_to(outside, target_is_directory=True)
+            with self.assertRaisesRegex(ValueError, "symlinks"):
+                renderer.render(root, catalog)
+            self.assertFalse((outside / "custom/share-card.jpg").exists())
+
     def test_rejects_duplicate_manifest_destinations_before_writing(self):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
