@@ -16,7 +16,7 @@ test('all original records resolve exactly once, including all original guides a
  assert.equal(new Set(registry.entries.map(e=>e.id)).size,registry.entries.length);
  for(const key of expected)assert.ok(resolve(registry,key),key);
  for(const e of registry.entries)for(const ref of e.refs){
-  assert.match(ref.guide,/^\\/great-lakes-beaches\\//);
+   assert.ok(ref.guide.startsWith('/great-lakes-beaches/'));
   assert.ok(['mi','us','ca'].includes(ref.forecast.adapter));
   assert.equal(typeof ref.forecast.key,'string');
   assert.ok(Number.isFinite(ref.point.lat)&&Number.isFinite(ref.point.lon));
