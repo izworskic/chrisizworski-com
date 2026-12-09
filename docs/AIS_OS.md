@@ -37,6 +37,21 @@ Before adding or extending display or derived claims, record provider terms/vers
 
 Use bounded timeouts, backoff and jitter, request coalescing/caching only where rights allow, allowlisted region parameters, bounded payloads, stable error states and existing server infrastructure. Compute incremental request and build costs and evaluate existing caches before adding a cron/function; no new infrastructure by default. Never accept a user-supplied upstream URL. Redact query secrets, auth, headers and raw licensed reports in receipts.
 
+## Read-only unified diagnostic (v1)
+
+Use the existing command for first-pass endpoint diagnosis when building, activating or repairing one of its supported watches. No new provider access or production switch is granted.
+
+```sh
+npm run ais:diagnose -- --port calcite --live
+npm run ais:diagnose -- --port toledo --live
+npm run ais:diagnose -- --port soo-locks --live
+npm run ais:diagnose -- --port calcite --input replay.json
+```
+
+Live mode makes at most two GETs to existing public site endpoints, no retries, no direct upstream queries, no credential handling and no new infrastructure. Calcite compares the existing lake-wide and focused endpoints within their common query footprint; Toledo uses the existing lake-wide endpoint; Soo uses the existing local map endpoint, with regional count explicitly unavailable. Reuse the existing local port evidence definitions. These are broad observation windows, not waterway navigation geometry. The command emits redacted aggregate JSON only: transport, endpoint-reported display policy, unverified provider entitlement, observation ages and local/regional eligible counts, exclusions and conflicts visible at the normalized endpoint, paired comparison where possible, limitations and next action. It does not establish direct upstream query inclusion, raw rejection counts, actual commercial entitlement, exhaustive coverage, arrivals or activation. Exit zero means a report was produced, not that coverage passed; inspect the state. Invalid invocation or unreadable input exits nonzero.
+
+Replay mode is offline and must include `assessedAt` (explicit UTC timestamp) and `records` keyed by `wide` and/or `focused` with `{http,payload}` (the normalized endpoint response). Use only synthetic or authorized retained evidence; never publish raw licensed rows. Replay is not current evidence. The command has no fixture mode masquerading as live, no environment fallback, no automatic invocation or scheduled poll. For authenticated source-level paired experiments reuse the existing coverage benchmark, subject to its own approval and limits. Add a new port only by reviewing its existing endpoint, local observation zone, footprint and data/rights contract, not by accepting an arbitrary URL.
+
 ## 4. Coverage: the practical activation test
 A successful API call is transport evidence, not a vessel-coverage certificate. Query the actual production endpoint and authorized upstream when possible. If it is a regional extension, compare the established lake-wide feed and regional candidate at matched UTC times, applying identical source and freshness eligibility. Inspect whether lake-wide query tiles actually include the waterway; the global normalization bbox does not prove query coverage.
 
