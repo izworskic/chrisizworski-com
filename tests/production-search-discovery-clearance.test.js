@@ -8,7 +8,7 @@ test('heirloom tomato preview declares JPEG for its verified gardening JPEG', as
   const type = html.match(/<meta property="og:image:type" content="([^"]+)">/);
   assert.ok(image, 'missing Open Graph image');
   assert.ok(type, 'missing Open Graph image MIME');
-  assert.equal(new URL(image[1]).pathname, '/assets/garden/chris-izworski-heirloom-tomato-harvest.jpg');
+  assert.equal(new URL(image[1]).pathname, '/assets/garden/chris-izworski-fresh-harvested-tomatoes.jpg');
   assert.equal(type[1], 'image/jpeg');
 });
 
@@ -62,7 +62,7 @@ const gardenPreviewCases = [
   ['/heirloom-seed-saving-guide/', '../public/heirloom-seed-saving-guide/index.html', 'https://chrisizworski.com/assets/garden/chris-izworski-seed-saving-garden-3.jpg', 'image/jpeg'],
   ['/heirloom-melons-michigan/', '../public/heirloom-melons-michigan/index.html', 'https://chrisizworski.com/assets/garden/chris-izworski-botanical-art-watermelon-illustration-garden.jpg', 'image/jpeg'],
   ['/heirloom-peppers-michigan/', '../public/heirloom-peppers-michigan/index.html', 'https://chrisizworski.com/assets/garden/chris-izworski-shishito-peppers-harvested-from-the-garden.jpg', 'image/jpeg'],
-  ['/heirloom-tomatoes-michigan/', '../public/heirloom-tomatoes-michigan/index.html', 'https://chrisizworski.com/assets/garden/chris-izworski-garden-scene.jpg', 'image/jpeg'],
+  ['/heirloom-tomatoes-michigan/', '../public/heirloom-tomatoes-michigan/index.html', 'https://chrisizworski.com/assets/garden/chris-izworski-fresh-harvested-tomatoes.jpg', 'image/jpeg'],
   ['/heirloom-vs-hybrid-seeds/', '../public/heirloom-vs-hybrid-seeds/index.html', 'https://chrisizworski.com/assets/garden/chris-izworski-seed-saving-garden-6.jpg', 'image/jpeg'],
   ['/herbs-michigan/', '../public/herbs-michigan/index.html', 'https://chrisizworski.com/assets/garden/chris-izworski-fresh-basil-growing-in-the-garden-saginaw.jpg', 'image/jpeg'],
   ['/michigan-frost-dates/', '../public/michigan-frost-dates/index.html', 'https://chrisizworski.com/assets/garden/chris-izworski-seeds-sprouting-garden-bay-city-michigan.jpg', 'image/jpeg'],

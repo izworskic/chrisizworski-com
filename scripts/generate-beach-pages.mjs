@@ -71,7 +71,7 @@ function detailPage(beach) {
   const title = detailTitle(beach.name);
   // ShoreFeel interpretive content was materially updated November 21, 2026.
   // Keep page and sitemap dates aligned; stamp-freshness owns later revisions.
-  const detailModified = "2026-11-22";
+  const detailModified = beach.slug === "grand-haven-state-park" ? "2026-12-09" : "2026-11-22";
   const nearby = nearbyBeaches(beach);
   const waterEvidence = shorelineNetwork.waterEvidenceLink(beach);
   const isGrandHaven = beach.slug === "grand-haven-state-park";
@@ -167,7 +167,7 @@ function detailPage(beach) {
   <meta property="og:description" content="${html(description)}">
   <meta property="og:url" content="${canonical}">
   <meta property="og:image" content="${pagePhoto.url}">
-  <meta property="og:image:alt" content="${html(pagePhoto.alt)}">
+  <meta property="og:image:alt" content="${html(isGrandHaven ? pagePhoto.alt : "Lake Michigan shoreline at Sleeping Bear Dunes National Lakeshore")}">
 ${pagePhotoPreviewMetadata}  <meta name="twitter:card" content="summary_large_image">
   <meta name="theme-color" content="#064b59">
   <link rel="icon" href="/favicon.ico" sizes="any">
@@ -332,7 +332,7 @@ const urls = [
     loc: `https://chrisizworski.com/great-lakes-beaches/${beach.slug}/`,
     priority: "0.7",
     changefreq: "daily",
-    lastmod: "2026-11-22",
+    lastmod: beach.slug === "grand-haven-state-park" ? "2026-12-09" : "2026-11-22",
   })),
 ];
 const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
