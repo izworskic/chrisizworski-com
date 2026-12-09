@@ -4,7 +4,12 @@
 // The high-resolution source is an NHD 1:24,000-derived Great Lakes water polygon.
 // This verifies named-basin proximity, not surveyed beach access, a shoreline normal,
 // swimming safety, or beach-scale microclimate.
-const fs=require('node:fs'),path=require('node:path');
+import fs from 'node:fs';
+import path from 'node:path';
+import {fileURLToPath} from 'node:url';
+import {createRequire} from 'node:module';
+const require=createRequire(import.meta.url);
+const __dirname=path.dirname(fileURLToPath(import.meta.url));
 const {normalizeLake}=require('../lib/shorefeel/nearshore-noaa.js');
 const ROOT=path.resolve(__dirname,'..'),OUT=path.join(ROOT,'artifacts/shorefeel-geo');
 const HIGH='https://services.arcgis.com/uHAHKfH1Z5ye1Oe0/ArcGIS/rest/services/Great_Lakes_High_Resolution_Shorelines_1/FeatureServer/0/query';

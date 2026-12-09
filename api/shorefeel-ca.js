@@ -17,8 +17,11 @@ async function lookup(beach,now=new Date(),options={}){
   const url=bboxUrl(beach);
   if(!url)return empty(beach,'This location has no approved ECCC source reference.');
   try{
+    // Start the licensed ECCC forecast request first; NOAA is optional context.
+    // Keep the primary Canadian API contract stable even when both sources run concurrently.
+    const forecastPromise=(options.read||retrieve)(url);
     const waterPromise=options.includeWater===false?Promise.resolve(null):nearbyWater(beach,now).then(w=>verifyWaterPixel(w,beach.lake,now));
-    const [forecast,water]=await Promise.all([(options.read||retrieve)(url),waterPromise]);
+    const [forecast,water]=await Promise.all([forecastPromise,waterPromise]);
     const answer=interpret(beach,forecast,now,water);answer.lake=beach.lake;
     if(options.includeWater!==false&&answer.status==='forecast-based')answer.hours=require('../lib/shorefeel/visit-planner.js').attachHourEvidence(
       require('../lib/shorefeel/canada.js').forecastHours(beach,forecast,now),beach,answer.shorelineRealFeel?.water,now);
