@@ -169,7 +169,6 @@ function detailPage(beach) {
   <meta property="og:image" content="${pagePhoto.url}">
   <meta property="og:image:alt" content="${html(pagePhoto.alt)}">
 ${pagePhotoPreviewMetadata}  <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:card" content="summary_large_image">
   <meta name="theme-color" content="#064b59">
   <link rel="icon" href="/favicon.ico" sizes="any">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
