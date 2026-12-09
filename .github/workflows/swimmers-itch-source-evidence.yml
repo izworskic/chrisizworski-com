@@ -8,6 +8,8 @@ on:
       - 'scripts/swimmers-itch-source-evidence.mjs'
       - 'scripts/inland-lake-usgs-discovery.mjs'
       - 'scripts/inland_lake_landsat.py'
+      - 'scripts/inland_lake_wind_fetch.py'
+      - 'tests/inland_lake_wind_fetch.test.py'
       - 'scripts/swimmers-itch-browser-evidence.mjs'
       - 'tests/inland_lake_landsat.test.py'
       - 'tests/inland-lake-usgs-discovery.test.js'
@@ -42,6 +44,13 @@ jobs:
       - name: Satellite extraction unit tests
         if: always()
         run: python tests/inland_lake_landsat.test.py
+      - name: Direct wind-fetch research regression tests
+        if: always()
+        run: python tests/inland_lake_wind_fetch.test.py
+      - name: Evaluate fetch geometry against acquired lake polygons
+        if: always()
+        timeout-minutes: 2
+        run: python scripts/inland_lake_wind_fetch.py
       - name: Acquire Landsat research evidence
         if: always()
         timeout-minutes: 4
