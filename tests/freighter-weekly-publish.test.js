@@ -6,7 +6,7 @@ const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 
 const publisher = path.resolve(__dirname, '../scripts/publish-freighter-weekly.mjs');
-test('weekly publishing keeps the map first, retains four valid episodes, and rejects duplicates without writes', (t) => {
+test('weekly publishing keeps the map first, retains every episode, and rejects duplicates without writes', (t) => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'freighter-weekly-'));
   t.after(() => fs.rmSync(root, { recursive: true, force: true }));
   const page = path.join(root, 'public/great-lakes-freighter-tracking/index.html');
@@ -29,12 +29,12 @@ test('weekly publishing keeps the map first, retains four valid episodes, and re
     assert.equal(r.status, 0, r.stderr);
   }
   const list = JSON.parse(fs.readFileSync(manifest, 'utf8'));
-  assert.deepEqual(list.map(e => e.date), ['2026-12-05', '2026-12-04', '2026-12-03', '2026-12-02']);
+  assert.deepEqual(list.map(e => e.date), ['2026-12-05', '2026-12-04', '2026-12-03', '2026-12-02', '2026-12-01']);
   const html = fs.readFileSync(page, 'utf8');
   assert.ok(html.indexOf('id="live-map"') < html.indexOf('id="freighter-weekly"'));
   assert.equal((html.match(/freighter-weekly:start/g) || []).length, 1);
-  assert.equal(html.includes('2026-12-01-episode-1'), false);
-  assert.equal(fs.readdirSync(assets).length, 8);
+  assert.equal(html.includes('2026-12-01-episode-1'), true);
+  assert.equal(fs.readdirSync(assets).length, 10);
   for (const e of list) for (const url of [e.audio, e.transcript]) {
     assert.ok(html.includes(url));
     assert.ok(fs.existsSync(path.join(assets, path.basename(url))));
