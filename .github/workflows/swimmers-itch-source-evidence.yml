@@ -17,6 +17,11 @@ on:
       - 'tests/inland-lake-usgs-discovery.test.js'
       - '.github/workflows/swimmers-itch-source-evidence.yml'
   workflow_dispatch:
+    inputs:
+      full_day:
+        description: 'Run the full 24-hour regional scientific acquisition instead of the four-hour smoke'
+        type: boolean
+        default: false
 permissions:
   contents: read
 concurrency:
@@ -68,7 +73,14 @@ jobs:
       - name: Acquire bounded wind, beach and temperature discovery evidence
         if: always()
         timeout-minutes: 16
-        run: python scripts/inland_lake_expansion_research.py
+        env:
+          FULL_DAY: ${{ github.event_name == 'workflow_dispatch' && inputs.full_day }}
+        run: |
+          if [ "$FULL_DAY" = true ]; then
+            python scripts/inland_lake_expansion_research.py --hours 24
+          else
+            python scripts/inland_lake_expansion_research.py --hours 4
+          fi
       - name: Install browser for research QA
         if: always()
         run: |

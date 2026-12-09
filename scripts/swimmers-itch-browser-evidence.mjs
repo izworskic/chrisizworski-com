@@ -56,6 +56,7 @@ try{
    return route.abort();
   });
   await page.goto(url);
+  assert.equal(await page.getByRole("link",{name:"DNR list of state parks with buoyed swimming areas"}).getAttribute("href"),"https://www.michigan.gov/dnr/education/safety-info/beach-safety");
   await page.waitForFunction(()=>!document.querySelector("#refresh").disabled);
   assert.equal(await page.locator("#lake option").count(),Object.keys(LAKES).length);
   assert.ok(await page.locator("#map .shore").count()>20,"verified Crystal geometry required");

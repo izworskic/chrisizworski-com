@@ -1,6 +1,7 @@
 import datetime as dt
 import sys
 import unittest
+from urllib.parse import urlparse, parse_qs
 from pathlib import Path
 from shapely.geometry import Polygon, MultiPolygon, mapping
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"scripts"))
@@ -70,6 +71,21 @@ class Tests(unittest.TestCase):
         feature={"type":"Feature","properties":{"OBJECTID":9,"Title":"Example Lake State Park","ActivitiesTags":"Hiking;Swimming","LocationTypeTags":"State park","PageURL":"/recsearch/parks/example"},"geometry":{"type":"Point","coordinates":[-86.2,44.61]}}
         result=dnr_inventory({"type":"FeatureCollection","features":[feature]},p,[])
         self.assertEqual(result["returned"],1)
-        self.assertEqual(len(result["qualifying"]),1)
+        self.assertEqual(len(result["qualifying"]),0)
         self.assertEqual(result["source_tag_examples"][0]["OBJECTID"],9)
+    def test_current_dnr_path_and_lake_corroboration(self):
+        a={"OBJECTID":3645,"Title":"South Higgins Lake State Park","ActivitiesTags":"Swimming, Hiking","LocationTypeTags":"State park","PageURL":"/recsearch/data/locations/parks/south-higgins-lake-state-park"}
+        def f(a):return {"type":"Feature","properties":a,"geometry":{"type":"Point","coordinates":[-86.2,44.61]}}
+        beaches=[{"id":216,"waterbody":"HIGGINS LAKE SOUTH HIGGINS STATE PARK BEACH"}]
+        self.assertEqual(len(dnr_candidates({"type":"FeatureCollection","features":[f(a)]},p,beaches)),1)
+        self.assertEqual(dnr_candidates({"type":"FeatureCollection","features":[f(a)]},p,[]),[])
+        self.assertEqual(dnr_candidates({"type":"FeatureCollection","features":[f({**a,"PageURL":"/recsearch/data/locations/parks/../other"})]},p,beaches),[])
+    def test_alternate_lake_type_and_wqx3_contract(self):
+        stamp=dt.datetime(2026,7,4,12,tzinfo=dt.timezone.utc)
+        u=urlparse(station_url(p,stamp,1095,"wqx3"))
+        self.assertEqual(u.path,"/wqx3/Station/search")
+        self.assertEqual(set(parse_qs(u.query)["siteType"]),{"Lake","Lake, Reservoir, Impoundment"})
+        hdr="MonitoringLocationIdentifier,MonitoringLocationName,MonitoringLocationTypeName,LatitudeMeasure,LongitudeMeasure,HorizontalCoordinateReferenceSystemDatumName\n"
+        rows=hdr+"A,Example,Lake,44.605,-86.19,NAD83\nB,Stream,Stream,44.605,-86.19,NAD83\n"
+        self.assertEqual([r["id"] for r in station_candidates(rows,p)],["A"])
 if __name__=="__main__":unittest.main()

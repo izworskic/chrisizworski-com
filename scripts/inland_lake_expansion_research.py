@@ -1,5 +1,6 @@
 """Bounded source feasibility research. Never a production swim/safety/temperature feed."""
 import csv
+import argparse
 import datetime as dt
 import io
 import json
@@ -16,12 +17,14 @@ from shapely.ops import transform
 ROOT=Path("build/swimmers-itch-evidence")
 EGLE="https://gisagoegle.state.mi.us/arcgis/rest/services/EGLE/AUID2024OpenData/MapServer/0/query"
 WQP="https://waterqualitydata.us/data/Station/search"
+WQX3="https://waterqualitydata.us/wqx3/Station/search"
+LAKE_SITE_TYPES=("Lake, Reservoir, Impoundment","Lake")
 DNR="https://services3.arcgis.com/Jdnp1TjADvSDxMAX/ArcGIS/rest/services/DNRRecreationSearchPointsOPENDATA/FeatureServer/0/query"
 GIS="https://gisagocss.state.mi.us/arcgis/rest/services/OpenData/hydro/MapServer/23/query"
 RTMA="https://nomads.ncep.noaa.gov/cgi-bin/filter_rtma2p5.pl"
 UA="InlandLakeSourceResearch/1.0 (+https://chrisizworski.com/michigan-swimmers-itch/)"
 def query(base,params):
-    return base+"?"+urllib.parse.urlencode(params)
+    return base+"?"+urllib.parse.urlencode(params,doseq=True)
 def download(url,limit=2_000_000):
     with urllib.request.urlopen(urllib.request.Request(url,headers={"User-Agent":UA}),timeout=20) as r:
         b=r.read(limit+1)
@@ -51,7 +54,8 @@ def meters(p):
 def component_report(geometry):
     p,parts=polygon_parts(geometry);project=meters(p)
     return [{"component":i+1,"area_m2":round(project(g).area),"outer_perimeter_m":round(project(g.exterior).length),
-             "islands":len(g.interiors),"water_reference":[g.representative_point().x,g.representative_point().y]}
+             "islands":len(g.interiors),"water_reference":[g.representative_point().x,g.representative_point().y],
+             "comparison_area_eligible":project(g).area>=10000}
             for i,g in enumerate(parts)]
 
 def beach_url(p):
@@ -76,9 +80,10 @@ def beach_candidates(payload,p):
                     "official_directory":"https://mienviro.michigan.gov/nsite/beach/map/results"})
     return out
 
-def station_url(p,now,days=120):
+def station_url(p,now,days=120,version="legacy"):
+    if version not in ("legacy","wqx3"):raise ValueError("Unsupported station API version")
     if days not in (120,1095): raise ValueError("Unsupported discovery window")
-    return query(WQP,{"bBox":",".join(str(v) for v in p.bounds),"siteType":"Lake, Reservoir, Impoundment",
+    return query(WQP if version=="legacy" else WQX3,{"bBox":",".join(str(v) for v in p.bounds),"siteType":LAKE_SITE_TYPES,
                       "characteristicName":"Temperature, water","startDateLo":(now-dt.timedelta(days=days)).strftime("%m-%d-%Y"),
                       "mimeType":"csv","zip":"no"})
 def station_candidates(text,p):
@@ -89,7 +94,7 @@ def station_candidates(text,p):
     out=[];seen=set()
     for i,r in enumerate(reader):
         if i>=500: raise ValueError("Station response exceeds research record limit")
-        if r["MonitoringLocationTypeName"]!="Lake, Reservoir, Impoundment": continue
+        if r["MonitoringLocationTypeName"] not in LAKE_SITE_TYPES: continue
         if r["HorizontalCoordinateReferenceSystemDatumName"] not in ("WGS84","WGS 84","NAD83","NAD 83"): continue
         try: x,y=float(r["LongitudeMeasure"]),float(r["LatitudeMeasure"])
         except (TypeError,ValueError): continue
@@ -124,12 +129,13 @@ def dnr_candidates(payload,p,beaches):
         if not isinstance(title,str) or not title.strip() or not isinstance(a.get("OBJECTID"),int):continue
         url=urllib.parse.urljoin("https://www.michigan.gov",str(a.get("PageURL") or ""))
         u=urllib.parse.urlparse(url)
-        if u.scheme!="https" or u.netloc not in ("www.michigan.gov","michigan.gov") or "/recsearch/parks/" not in u.path.lower():continue
+        if u.scheme!="https" or u.netloc not in ("www.michigan.gov","michigan.gov") or not re.fullmatch(r"/recsearch/(?:parks|data/locations/parks)/[a-z0-9-]+/?",u.path.lower()) or u.query or u.fragment:continue
         distance=shore.distance(project(Point(x,y)))
         if distance>2000:continue
         # Park pin is NOT a beach point. Require name corroboration from EGLE, not just proximity.
         name=tokens(title)-{"lake","state","park","beach","recreation","area"}
         matches=[b["id"] for b in beaches if name and name.issubset(tokens(b["waterbody"]+" "+str(b.get("description") or "")))]
+        if not matches:continue
         out.append({"id":a["OBJECTID"],"title":title,"park_url":url,"swimming_tag":True,
                     "park_point_distance_m":round(distance),"egle_name_candidates":matches,
                     "status":"park-level swimming listing; beach location and current access not verified"})
@@ -236,6 +242,9 @@ def attempt(fn):
     except Exception as exc: return {"ok":False,"reason":str(exc)[:300]}
 
 def main():
+    parser=argparse.ArgumentParser(description="Bounded research-only source probes")
+    parser.add_argument("--hours",type=int,choices=(4,24),default=4)
+    args=parser.parse_args()
     now=dt.datetime.now(dt.timezone.utc);cycle=(now-dt.timedelta(hours=1)).replace(minute=0,second=0,microsecond=0)
     curated=json.loads((ROOT/"polygons.json").read_text())
     found=json.loads((ROOT/"discovery.json").read_text())["discovery"]
@@ -243,7 +252,7 @@ def main():
     geoms.update({k:v["geometry"]["polygon"] for k,v in found.items() if v["ok"]})
     report={"kind":"research-only","checked_at":now.isoformat(),"lakes":{}}
     points={}
-    # Five acquired lakes, one bounded 24-hour regional window; never per-visitor reads.
+    # Five acquired lakes; four-hour PR smoke or explicit 24-hour research, never per-visitor reads.
     for name,g in list(geoms.items())[:5]:
         p,_=polygon_parts(g);pt=p.representative_point();points[name]=(pt.x,pt.y)
         beaches=attempt(lambda:beach_candidates(json.loads(download(beach_url(p))),p))
@@ -251,20 +260,21 @@ def main():
             "dnr_swimming":attempt(lambda:dnr_inventory(json.loads(download(dnr_url(p))),p,beaches.get("result",[]))),
             "wqp_metadata_inventory":attempt(lambda:station_inventory(download(station_inventory_url(p)).decode("utf-8-sig"),p)),
             "wqp_stations":attempt(lambda:station_candidates(download(station_url(p,now)).decode("utf-8-sig"),p)),
-            "wqp_historical_stations":attempt(lambda:station_candidates(download(station_url(p,now,1095)).decode("utf-8-sig"),p))}
+            "wqp_historical_stations":attempt(lambda:station_candidates(download(station_url(p,now,1095)).decode("utf-8-sig"),p)),
+            "wqx3_historical_stations":attempt(lambda:station_candidates(download(station_url(p,now,1095,"wqx3")).decode("utf-8-sig"),p))}
     report["catalog_geometry_sample"]=attempt(catalog_geometry_probe)
     cycles=[]
-    for i in range(24):
+    for i in range(args.hours):
         if i:time.sleep(10)
         stamp=cycle-dt.timedelta(hours=i)
         cycles.append({"requested_at":stamp.isoformat(),**attempt(lambda:grid_probe(stamp,points))})
     report["rtma"]=cycles[0]
     checked=dt.datetime.now(dt.timezone.utc)
-    report["rtma_window"]={"status":"research-only 24 consecutive requested cycles","cycles":cycles,
+    report["rtma_window"]={"status":f"research-only {args.hours} consecutive requested cycles","cycles":cycles,
                             "successful_cycles":sum(c["ok"] for c in cycles),
                             "downloaded_bytes":sum(c.get("result",{}).get("bytes",0) for c in cycles),
                             "checked_at":checked.isoformat(),
-                            "coverage_by_lake":{k:coverage_for_lake(cycles,k,checked) for k in points}}
+                            "coverage_by_lake":{k:coverage_for_lake(cycles,k,checked) if args.hours==24 else {"valid_hours":sum(any(v.get("lake")==k for v in c.get("result",{}).get("samples",[])) for c in cycles),"coverage_only_qualified":False,"status":"four-hour smoke; full-day coverage not evaluated"} for k in points}}
     (ROOT/"expansion-research.json").write_text(json.dumps(report,indent=2)+"\n")
     print(json.dumps(report,indent=2))
 
