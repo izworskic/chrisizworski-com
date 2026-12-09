@@ -57,9 +57,10 @@ jobs:
           node scripts/experience-foundry.mjs assess --run experience-foundry/drafts/rogers-city-level5-visit-desk/run.json
           export FOUNDRY_FIXTURE_NOW="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
           node scripts/experience-foundry.mjs prove --run experience-foundry/drafts/rogers-city-level5-visit-desk/run.json --out build/experience-foundry/rogers-city-level5-visit-desk-proof
-          node scripts/experience-foundry.mjs assess --run experience-foundry/drafts/rogers-city-level5-visit-desk/run.json --proof build/experience-foundry/rogers-city-level5-visit-desk-proof/proof.json
           mkdir -p ../artifacts/rogers-city/foundry
           cp -R build/experience-foundry/rogers-city-level5-visit-desk-proof ../artifacts/rogers-city/foundry/
+          cat build/experience-foundry/rogers-city-level5-visit-desk-proof/proof.json
+          node scripts/experience-foundry.mjs assess --run experience-foundry/drafts/rogers-city-level5-visit-desk/run.json --proof build/experience-foundry/rogers-city-level5-visit-desk-proof/proof.json
       - run: node scripts/verify-experience-os-v1.2.mjs docs/experience-briefs/rogers-city-freighter-watch.release.json --check-site
       - run: python3 scripts/build-seasonal-discovery.py --check
       - run: node --test tests/rogers-city-freighter-watch.test.js tests/ship-watch-search-ads.test.js tests/ship-watch-live-feed.test.js tests/soo-ais.test.js tests/rogers-city-focused-evidence.test.js
