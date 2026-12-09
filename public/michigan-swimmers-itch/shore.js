@@ -2,6 +2,7 @@ import {LAKES,HOUR,localSeason,distanceMiles,hourlyWind,polygonFromResponse,shor
 import {acquireGeometry,acquireWind} from "./lake-io.mjs";
 import {searchLakes,acquireDiscoveredLake,lakeReference,parseLakeReference,lookupLakeReference} from "./lake-discovery.mjs";
 import {SITES,siteLink,lakeNotices} from "./source-adapters.mjs";
+import {EVIDENCE,evidenceFor,latestWind} from "./decision-evidence.mjs";
 const $=id=>document.getElementById(id),put=(id,text)=>$(id).textContent=text;
 const SVG="http://www.w3.org/2000/svg",format=t=>new Intl.DateTimeFormat("en-US",{timeZone:"America/Detroit",month:"short",day:"numeric",hour:"numeric",minute:"2-digit",timeZoneName:"short"}).format(t);
 const discovered=new Map();
@@ -10,7 +11,18 @@ const monitors={crystal:{url:"https://crystallakewatershed.org/lake-level-monito
 const directions=["N","NE","E","SE","S","SW","W","NW"],windArrows=["↓","↙","←","↖","↑","↗","→","↘"];
 let run=0,controller=null,segments=null,live=null,selected=null,currentComparison=null,geometryInfo=null,scenarioActive=false,sectionIndex=null;
 let browseMap=null,browsePin=null,browsePoint=null,browseLoading=false,leafletPromise=null;
-const savedKey="ciz:swimmers-itch:spots:v1";
+const savedKey="ciz:swimmers-itch:spots:v1",lastKey="ciz:swimmers-itch:last:v1";
+let browseOrigin=null,locationRequest=0;
+function renderHistory(lake,verified){
+ put("guide-lake",lake.name+" · "+lake.county);const r=verified?evidenceFor(lake.name,lake.county):null;
+ put("guide-history",!verified?"Checking lake identity; historical evidence not yet matched.":r?r.kind+": "+r.summary:"No documented research located in this guide. That does not mean swimmer’s itch is absent.");
+ $("guide-evidence-link").hidden=!r;if(r)$("guide-evidence-link").href="/michigan-swimmers-itch/"+r.slug+"/";
+}
+function renderDockWind(wind){const b=latestWind(wind);put("guide-wind",b?"Wind: "+(b.direction==="Calm"?"Calm":b.direction+" "+b.mph+" mph")+" · "+b.stationId+" · "+format(b.timestamp)+(b.coverage!=="available"?" · incomplete 24-hour history":"")+". Nearby station, not the dock.":"Wind: recent observation unavailable.");}
+function renderDockTemp(){put("guide-temp","Water: "+$("temp-title").textContent+". "+$("temp-summary").textContent);}
+function renderLast(){let last;try{last=JSON.parse(localStorage.getItem(lastKey)||"null");}catch{}const valid=typeof last?.ref==="string"&&last.ref.length<=300&&typeof last?.label==="string"&&last.label.length<=160;$("last-lake").hidden=!valid;$("forget-last").hidden=!valid;if(valid)$("last-lake").textContent="Last lake: "+last.label;return valid?last:null;}
+function rememberLast(){const ref=currentReference();if(!ref)return;try{localStorage.setItem(lastKey,JSON.stringify({ref,label:lakeSelect.selectedOptions[0].textContent}));}catch{}renderLast();}
+
 const el=(tag,attrs={},txt=null)=>{const n=document.createElementNS(SVG,tag);for(const [k,v] of Object.entries(attrs))n.setAttribute(k,v);if(txt!==null)n.textContent=txt;return n;};
 async function json(url,signal,timeout=12000){
  const response=await fetch(url,{signal:AbortSignal.any([signal,AbortSignal.timeout(timeout)]),headers:{Accept:"application/json"}});
@@ -33,7 +45,7 @@ function paintMap(comparison){
  map.replaceChildren(el("title",{id:"maptitle"},"North-up lake shoreline"),el("desc",{id:"mapdesc"},description),el("path",{d:path,fill:"#c7e4e7","fill-rule":"evenodd",stroke:"#6d9398","stroke-width":1.5}));
  for(const [index,s] of lines.entries()){
   const [x1,y1]=project(s.a),[x2,y2]=project(s.b),v=s.value;
-  const color=v===null||v===undefined?"#72999c":v<0.25?"#237b83":v<0.55?"#8b8577":"#b45b26";
+  const color=v===null||v===undefined?"#72999c":v<0.25?"#719bad":v<0.55?"#386d88":"#173f58";
   const line=el("line",{x1,y1,x2,y2,stroke:color,class:"shore"+(selected&&selected!==s.sector?" dim":"")+(sectionIndex===index?" section-active":"")});
   map.append(line);
   if(comparison){const hit=el("line",{x1,y1,x2,y2,class:"section-hit","data-section":index});hit.addEventListener("click",()=>chooseSection(index));map.append(hit);}
@@ -51,7 +63,7 @@ function chooseSection(index){
 function showSection(){
  const lines=currentComparison?.lines,s=sectionIndex===null?null:lines?.[sectionIndex];
  $("section-controls").hidden=!lines?.length;
- $("section-detail").textContent=s?s.sector+" shore · section "+(sectionIndex+1)+" of "+lines.length+" · "+(s.value<.25?"Lower":s.value<.55?"Moderate":"Higher")+" wind exposure · "+Math.round(s.value*100)+"% alignment index. Not a measure of illness risk.":"Select a shoreline section on the map, or use the arrows.";
+ $("section-detail").textContent=s?s.sector+" shore · section "+(sectionIndex+1)+" of "+lines.length+" · "+(s.value<.25?"Lower":s.value<.55?"Moderate":"Higher")+" onshore wind alignment. Not a measure of illness risk.":"Select a shoreline section on the map, or use the arrows.";
  $("section-prev").disabled=!lines?.length;$("section-next").disabled=!lines?.length;
 }
 function showRanks(comparison){
@@ -81,7 +93,7 @@ function showWind(wind,scenario=false){
  });
 }
 function present(wind,scenario=false){
- selected=null;showWind(wind,scenario);let cmp=null;
+ selected=null;showWind(wind,scenario);if(!scenario)renderDockWind(wind);let cmp=null;
  if(segments&&wind?.status==="available")cmp=compareShore(segments,wind.bins);
  showRanks(cmp);paintMap(cmp);
  put("mode",scenario?"Hypothetical wind · not current":localSeason(new Date())?"Recent wind exposure":"Off-season · shoreline explorer");
@@ -100,6 +112,7 @@ async function fetchNotices(signal){
  return data;
 }
 function renderNotices(result){
+ put("guide-notice",result.status==="unavailable"?"Official notices: unavailable. Follow posted warnings.":result.status==="no-nearby-notices"?"No nearby notices returned; not clearance.":"Official notice(s) nearby. Check the exact beach and obey posted warnings.");
  const list=$("notice-list");list.replaceChildren();list.hidden=true;
  if(result.status==="unavailable"){put("notice-summary","Current official notices could not be checked for this shoreline. Check BeachGuard directly.");return;}
  if(result.status==="no-nearby-notices"){put("notice-summary","No active public-beach notices returned within 1 km of this shoreline. Not a safety clearance or recent test. Checked "+format(result.generated)+".");return;}
@@ -124,19 +137,21 @@ function renderTemperature(payload,key){
 async function load(){
  const id=++run;controller?.abort();controller=new AbortController();const signal=controller.signal,key=$("lake").value,item=discovered.get(key),lake=LAKES[key]??(item?{name:item.name,county:item.county?item.county+" County":"Michigan",scope:"Michigan Lake Polygons · selecting official geometry",access:"Public swimming access has not been verified for this lake.",accessUrl:"https://mienviro.michigan.gov/nsite/beach/map/results",local:"https://www.cdc.gov/swimmers-itch/about/"}:LAKES.crystal),season=localSeason(new Date());
  scenarioActive=false;segments=null;live=null;selected=null;geometryInfo=null;currentComparison=null;
+ renderHistory(lake,!item&&Object.hasOwn(LAKES,key));put("guide-wind",season?"Wind: checking nearby observations.":"Wind: recent comparison runs June–August.");put("guide-temp","Water: checking dated samples.");put("guide-notice","Official notices: checking. Follow posted warnings.");
  $("refresh").disabled=true;$("try").disabled=true;$("lake-memory").hidden=true;$("lake-share-url").hidden=true;$("lake-share-url").value="";put("memory-status","");put("mapname",lake.name+" · "+lake.county);$("lake-map-link").hidden=true;$("map-scope").hidden=!lake.scope;put("map-scope",lake.scope??"");put("access",lake.access);$("accesslink").href=lake.accessUrl;$("local").href=lake.local;
  put("season",season?"June–August · recent wind comparison":"Off-season · June–August live comparison");
  put("mode",season?"Checking recent wind":"Off-season · shoreline explorer");put("answer","Explore "+lake.name+".");put("reason","Loading official shoreline"+(season?" and recent station observations.":" geometry."));put("status","");showRanks(null);showWind(null);clearMap("Loading official shoreline…");
  const monitor=monitors[key];$("temp-monitor").hidden=!monitor;if(monitor){$("temp-monitor-link").href=monitor.url;$("temp-monitor-link").textContent=monitor.label;}
  const site=SITES[key];$("temp-site").hidden=!site;$("temp-local").href=site?.local??lake.local;if(site)$("temp-site").href=siteLink(site);put("temp-title","Checking samples");put("temp-summary","Looking for a dated shallow-water observation.");put("notice-summary","Checking official notices.");$("notice-list").replaceChildren();$("notice-list").hidden=true;
  const geoPromise=item?acquireDiscoveredLake(item,url=>json(url,signal)):getGeometry(lake,signal);
- (site?json("/api/beaches?view=inland-temperature&lake="+encodeURIComponent(key),signal,16000):Promise.resolve(null)).then(data=>{if(id===run)renderTemperature(data,key);}).catch(()=>{if(id===run)renderTemperature(null,key);});
+ (site?json("/api/beaches?view=inland-temperature&lake="+encodeURIComponent(key),signal,16000):Promise.resolve(null)).then(data=>{if(id===run){renderTemperature(data,key);renderDockTemp();}}).catch(()=>{if(id===run){renderTemperature(null,key);renderDockTemp();}});
  Promise.allSettled([geoPromise,fetchNotices(signal)]).then(([g,n])=>{if(id===run)renderNotices(g.status==="fulfilled"&&n.status==="fulfilled"?lakeNotices(n.value,g.value.ring):{status:"unavailable"});});
  const [geo,wind]=await Promise.allSettled([geoPromise,season?(item?geoPromise.then(g=>getWind(g.lake,signal)):getWind(lake,signal)):Promise.resolve(null)]);
  if(id!==run)return;
- if(geo.status==="fulfilled"){try{const resolved=geo.value.lake??lake;segments=shoreSegments(geo.value.ring,resolved.lat,resolved.lon);geometryInfo=geo.value;$("lake-map-link").href="https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(resolved.lat+","+resolved.lon);$("lake-map-link").hidden=false;if(item){put("map-scope",resolved.scope);$("map-scope").hidden=false;}}catch{segments=null;}}
+ if(geo.status==="fulfilled"){try{const resolved=geo.value.lake??lake;segments=shoreSegments(geo.value.ring,resolved.lat,resolved.lon);geometryInfo=geo.value;$("lake-map-link").href="https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(resolved.lat+","+resolved.lon);$("lake-map-link").hidden=false;if(item){put("map-scope",resolved.scope);$("map-scope").hidden=false;renderHistory(resolved,true);}rememberLast();}catch{segments=null;}}
  if(wind.status==="fulfilled")live=wind.value;
- $("refresh").disabled=false;$("try").disabled=!segments;present(live);$("lake-memory").hidden=!geometryInfo;renderSaved();
+ if(item&&!geometryInfo){put("guide-history","Lake identity could not be verified. No historical evidence attached to this selection.");$("guide-evidence-link").hidden=true;}
+ $("refresh").disabled=false;$("try").disabled=!segments;present(live);if(!season)put("guide-wind","Wind: comparison runs June–August; no current comparison shown.");$("lake-memory").hidden=!geometryInfo;renderSaved();
 }
 const lakeSelect=$("lake"),initial=lakeSelect.value;
 lakeSelect.replaceChildren(...Object.entries(LAKES).map(([key,lake])=>{const option=document.createElement("option");option.value=key;option.textContent=lake.name+" · "+lake.county;return option;}));
@@ -182,14 +197,14 @@ function ensureLeaflet(){
 }
 async function openBrowseMap(){
  if(!$("browse-lakes").open||browseLoading)return;
- if(browseMap){browseMap.invalidateSize();return;}
+ if(browseMap){browseMap.invalidateSize();if(browseOrigin)browseMap.setView(browseOrigin,12);return;}
  browseLoading=true;
  try{
   await ensureLeaflet();
   const config=await fetch("/api/carto-basemap-config",{signal:AbortSignal.timeout(5000)}),c=await config.json();
   if(!config.ok||c.provider!=="CARTO"||typeof c.key!=="string"||!c.key.trim())throw Error("Basemap unavailable");
   if(!$("browse-lakes").open)return;
-  browseMap=L.map("lake-browser-map",{scrollWheelZoom:false,zoomAnimation:false,fadeAnimation:false,maxZoom:19}).setView([44.8,-85.2],6);
+  browseMap=L.map("lake-browser-map",{scrollWheelZoom:false,zoomAnimation:false,fadeAnimation:false,maxZoom:19}).setView(browseOrigin??[44.8,-85.2],browseOrigin?12:6);
   const tile=L.tileLayer("https://a.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png?key="+encodeURIComponent(c.key.trim()),{maxZoom:19,keepBuffer:1,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>'});
   tile.on("tileerror",()=>put("browse-status","Some map tiles are unavailable. Use the lake-name or coordinate search if you cannot locate the water."));
   tile.addTo(browseMap);
@@ -241,6 +256,25 @@ $("save-lake").addEventListener("click",()=>{
 });
 $("saved-lake").addEventListener("click",()=>{const saved=getSaved();if(saved)restoreReference(saved.ref);});
 $("clear-lake").addEventListener("click",()=>{try{localStorage.removeItem(savedKey);put("memory-status","Saved lake removed.");renderSaved();}catch{put("memory-status","Device storage unavailable.");}});
-renderSaved();
-const initialRef=location.hash.slice(1);
-if(new URLSearchParams(initialRef).has("lake"))restoreReference(initialRef);else load();
+function pickGuide(key){
+ const entry=EVIDENCE.find(r=>r.key===key);if(!entry)return;
+ if(Object.hasOwn(LAKES,key)){lakeSelect.value=key;lakeSelect.dispatchEvent(new Event("change"));return;}
+ $("lake-search").value=entry.query;$("lake-search-form").requestSubmit();$("lake-search").focus();
+}
+for(const b of $("frequent-lakes").querySelectorAll("button"))b.addEventListener("click",()=>pickGuide(b.dataset.guide));
+$("last-lake").addEventListener("click",()=>{const last=renderLast();if(last)restoreReference(last.ref);});
+$("forget-last").addEventListener("click",()=>{try{localStorage.removeItem(lastKey);}catch{}renderLast();});
+$("near-me").addEventListener("click",()=>{
+ if(!navigator.geolocation){put("search-status","Location unavailable; enter a lake name or use the map.");return;}
+ const token=++locationRequest;put("search-status","Requesting your location to center the lake map.");
+ navigator.geolocation.getCurrentPosition(({coords})=>{
+  if(token!==locationRequest)return;
+  const lat=coords.latitude,lon=coords.longitude;if(!Number.isFinite(lat)||!Number.isFinite(lon)||lat<41.6||lat>48.4||lon< -90.6||lon> -82.1){put("search-status","Location is outside Michigan; use lake search.");return;}
+  browseOrigin=[lat,lon];$("browse-lakes").open=true;openBrowseMap();put("search-status","Map centered near you. Select a point on the lake; your location is not saved.");
+ },()=>{if(token===locationRequest)put("search-status","Location not available. Use lake search or the map.");},{timeout:8000,maximumAge:0});
+});
+renderSaved();renderLast();
+const initialRef=location.hash.slice(1),initialParams=new URLSearchParams(initialRef);
+if(initialParams.has("lake"))restoreReference(initialRef);else {load();if(initialParams.has("guide"))pickGuide(initialParams.get("guide"));}
+if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("/michigan-swimmers-itch/offline.js",{scope:"/michigan-swimmers-itch/"}).catch(()=>{});
+

@@ -23,6 +23,37 @@
   },
   "tools": [
     {
+      "id": "michigan-swimmers-itch",
+      "name": "Michigan Swimmer’s Itch Guide",
+      "canonical": "https://chrisizworski.com/michigan-swimmers-itch/",
+      "aliases": [],
+      "kind": "authority-explorer",
+      "cluster": "great-lakes-recreation",
+      "primaryIntent": "Michigan inland lake swimmer’s itch documentation and shoreline wind interpretation",
+      "seasons": [
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "geographies": [
+        "michigan-statewide"
+      ],
+      "personas": [
+        "beachgoer",
+        "family",
+        "swimmer"
+      ],
+      "networkRole": "destination",
+      "searchTreatment": {
+        "status": "active"
+      },
+      "searchEvidence": {
+        "status": "new"
+      }
+    },
+    {
       "id": "winter-layup",
       "name": "Great Lakes Freighter Winter Layup Tracker",
       "canonical": "https://chrisizworski.com/great-lakes-freighter-winter-layup/",
@@ -5625,6 +5656,14 @@
     }
   ],
   "relationships": [
+    {
+      "from": "michigan-swimmers-itch",
+      "to": "beach-report",
+      "type": "decision-next",
+      "strength": "strong",
+      "surface": "great-lakes-recreation",
+      "reason": "The inland lake evidence guide links to official notices; Michigan Beach Report owns Great Lakes beach conditions."
+    },
     {
       "from": "winter-layup",
       "to": "ship-tracker",

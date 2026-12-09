@@ -73,6 +73,7 @@ try{
    return route.abort();
   });
   await page.goto(url);
+  await page.screenshot({path:screenshots+"/first-screen-"+width+".png"});
   assert.equal(await page.getByRole("link",{name:"DNR list of state parks with buoyed swimming areas"}).getAttribute("href"),"https://www.michigan.gov/dnr/education/safety-info/beach-safety");
   await page.waitForFunction(()=>!document.querySelector("#refresh").disabled);
   await page.locator("#lake-search").fill("Higgins Lake");await page.locator("#lake-search").focus();await page.keyboard.press("Tab");
@@ -82,6 +83,7 @@ try{
   const touchHeights=await page.evaluate(()=>[document.querySelector("#lake-search").getBoundingClientRect().height,document.querySelector("#lake-search-form button").getBoundingClientRect().height]);assert.ok(touchHeights.every(h=>h>=44),"primary search touch targets must be at least 44px");
   await page.locator("#lake").selectOption("crystal");await page.waitForFunction(()=>!document.querySelector("#refresh").disabled);
   assert.ok(await page.locator("#lake option").count()>=Object.keys(LAKES).length,"curated lake choices remain available after discovery");assert.equal(await page.locator("#lake").inputValue(),"crystal");
+  assert.match(await page.locator("#guide-history").textContent(),/Laboratory detection/);assert.match(await page.locator("#guide-temp").textContent(),/Water:/);assert.match(await page.locator("#last-lake").textContent(),/Crystal Lake/);assert.ok(await page.locator("#near-me").isVisible());
   assert.ok(await page.locator("#map .shore").count()>20,"verified Crystal geometry required");
   assert.equal(await page.locator("#try").isEnabled(),true);
   await page.locator("#try").click();
@@ -126,6 +128,7 @@ try{
   assert.equal(await page.locator("#try").isEnabled(),false);
   assert.equal(await page.locator(".rank").count(),0);
   assert.match(await page.locator("#answer").textContent(),/unavailable/i);
+  assert.match(await page.locator("#guide-history").textContent(),/Laboratory detection/);assert.match(await page.locator("#guide-notice").textContent(),/unavailable/);await page.screenshot({path:screenshots+"/degraded-"+width+".png",fullPage:true});failed=false;await page.locator("#refresh").click();await page.waitForFunction(()=>!document.querySelector("#refresh").disabled);assert.ok(await page.locator("#map .shore").count()>20,"geometry recovers after failure");await page.screenshot({path:screenshots+"/recovered-"+width+".png",fullPage:true});
   assert.equal(errors.length,0,errors.join(";"));
   assert.ok(Object.values(discovered.discovery).length===3&&Object.values(discovered.discovery).every(x=>x.ok&&x.pointVerified),"live Higgins, Houghton and Long Lake source/point roundtrips required");assert.ok(discovered.unsupportedGeometry?.ok&&discovered.unsupportedGeometry.rejected,"known self-touching source geometry must fail closed");
   reports.push({width,sourceGeometry:"actual acquisition artifact",weatherAndAdvisory:"synthetic behavioral fixtures",scenario:true,connectedState:true,statewideSearch:true,duplicateChoice:true,higginsGeometryRoundtrip:true,houghtonGeometryRoundtrip:true,longLakeGeometryRoundtrip:true,livePointRoundtrips:true,unsupportedGeometryFailClosed:true,mapPointSelection:true,sectionSelection:true,savedLake:true,shareRoundtrip:true,staleShareCleared:true,savedSelectionRace:true,coordinateFixtureConstrained:true,basemap:width===390?"actual CARTO raster tile loaded on the map; other responses remain replayed":"synthetic tile fixture",gisBrowserSource:"live-acquired geometry fixture",sourceFailure:true,overflow:false,keyboard:true,touchTargets:true,pageErrors:errors});
