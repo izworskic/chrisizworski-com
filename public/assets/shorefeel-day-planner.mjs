@@ -3,6 +3,7 @@
 const HOUR=3600000;
 const finite=(v,min,max)=>typeof v==='number'&&Number.isFinite(v)&&v>=min&&v<=max;
 const directions=/^(N|NNE|NE|ENE|E|ESE|SE|SSE|S|SSW|SW|WSW|W|WNW|NW|NNW)$/;
+const normalizeLake=value=>{const s=String(value||'').toLowerCase();if(s.includes('superior'))return 'Lake Superior';if(/michigan|green bay|grand traverse bay|little traverse bay|sturgeon bay/.test(s))return 'Lake Michigan';if(/huron|saginaw bay|georgian bay|thunder bay|north channel/.test(s))return 'Lake Huron';if(/erie|maumee bay|sandusky bay|presque isle bay/.test(s))return 'Lake Erie';if(/ontario|bay of quinte|hamilton harbour|toronto harbour|presqu.?ile bay/.test(s))return 'Lake Ontario';return null;};
 let serial=0;
 export function legacyRow(region,a){
  if(a?.status!=='forecast-based')return {status:'unavailable',provider:region==='ca'?'ECCC':'NWS',reason:a?.reason||'The source did not return a current forecast.'};
@@ -117,9 +118,9 @@ export function mountInto(container,row,{unit='F',title='Beach Day Forecast',sel
 }
 function waterNote(w,unit){
  const n=el('p','');n.className='sf-day-water';
- n.append(el('strong','NOAA GLSEA water pixel: '+temp(w.tempF,unit)),
+ n.append(el('strong','NOAA GLSEA '+w.waterbody+' water pixel: '+temp(w.tempF,unit)),
   document.createTextNode(' · '+Number(w.distanceKm).toFixed(1)+' km from the shoreline reference · observed '+utc(w.observedAt)+
-   '. This is a dated satellite water pixel, not a beach-shallows or swimming-area reading; no local air-temperature effect is inferred.'));
+   '. Lake identity checked against NHD-derived Great Lakes shoreline geometry. This is not a beach-shallows or swimming-area reading; no local air-temperature effect is inferred.'));
  return n;
 }
 export function clear(container){if(container?.isConnected)container.replaceChildren();}

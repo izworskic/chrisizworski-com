@@ -1,6 +1,6 @@
 'use strict';
 const {bySlug,bboxUrl,interpret,empty}=require('../lib/shorefeel/canada.js');
-const {nearbyWater}=require('../lib/shorefeel/nearshore-noaa.js');
+const {nearbyWater,verifyWaterPixel}=require('../lib/shorefeel/nearshore-noaa.js');
 // ECCC GeoMet's licensed public collection is served by the Government of Canada.
 async function retrieve(url){
   if(typeof url!=='string'||!url.startsWith('https://api.weather.gc.ca/collections/citypageweather-realtime/items?bbox='))
@@ -17,8 +17,9 @@ async function lookup(beach,now=new Date(),options={}){
   const url=bboxUrl(beach);
   if(!url)return empty(beach,'This location has no approved ECCC source reference.');
   try{
-    const [forecast,water]=await Promise.all([(options.read||retrieve)(url),options.includeWater===false?Promise.resolve(null):nearbyWater(beach,now)]);
-    const answer=interpret(beach,forecast,now,water);
+    const waterPromise=options.includeWater===false?Promise.resolve(null):nearbyWater(beach,now).then(w=>verifyWaterPixel(w,beach.lake,now));
+    const [forecast,water]=await Promise.all([(options.read||retrieve)(url),waterPromise]);
+    const answer=interpret(beach,forecast,now,water);answer.lake=beach.lake;
     if(options.includeWater!==false&&answer.status==='forecast-based')answer.hours=require('../lib/shorefeel/visit-planner.js').attachHourEvidence(
       require('../lib/shorefeel/canada.js').forecastHours(beach,forecast,now),beach,answer.shorelineRealFeel?.water,now);
     return answer;

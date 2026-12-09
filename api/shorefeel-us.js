@@ -2,7 +2,7 @@
 // NWS-only expansion outside Michigan. No Open-Meteo free API, no location
 // inference from the request, no fabricated bathing-water observations.
 const {bySlug,validLocation,officialNwsUrl,interpret,unavailable}=require('../lib/shorefeel/us-coast.js');
-const {nearbyWater}=require('../lib/shorefeel/nearshore-noaa.js');
+const {nearbyWater,verifyWaterPixel}=require('../lib/shorefeel/nearshore-noaa.js');
 const HEADERS={'User-Agent':'ChrisIzworski-ShoreFeel/2.0 (https://chrisizworski.com/great-lakes-beaches/around-the-lakes/)',
   Accept:'application/geo+json, application/json'};
 async function nws(url){
@@ -45,13 +45,14 @@ async function lookup(beach,now=new Date(),options={}){
   try{
     // NOAA is optional and runs concurrently with the official NWS fetch.
     // A NOAA outage may not replace or invent the NWS air answer.
-    const waterPromise=options.includeWater===false?Promise.resolve(null):nearbyWater(beach,now);
+    const waterPromise=options.includeWater===false?Promise.resolve(null):nearbyWater(beach,now).then(w=>verifyWaterPixel(w,beach.lake,now));
     const selected=await landPointFor(beach,options);
     if(!selected)return unavailable(beach,'NWS could not confirm a land-area forecast sufficiently close to this shoreline.');
     const url=officialNwsUrl(selected.point.properties.forecastHourly);
     if(!url)return unavailable(beach,'No validated official NWS hourly forecast endpoint was provided.');
     const hourly=await (options.read||nws)(url);
     const answer=interpret(beach,selected.point,hourly,now,await waterPromise);
+    answer.lake=beach.lake;
     if((beach.epaId||options.unified)&&answer.status==='forecast-based'){
       answer.reference={...selected.reference};
       if(beach.epaId)answer.epaRecord={beachId:beach.epaId,inventoryYear:2025};
