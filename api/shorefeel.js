@@ -13,7 +13,7 @@ const {observations:NOAA_SNAPSHOT}=require('../data/shorefeel/last-verified-noaa
 const GLSEA_CSV='https://apps.glerl.noaa.gov/erddap/tabledap/glsea_avgtemps_3.csv?Year%2CDay%2CSup%2CMich%2CHuron%2CErie%2COnt&Year%3E%3D2026';
 const LT_AVG='https://apps.glerl.noaa.gov/erddap/tabledap/glerlLTAvgTemp.csv?lake%2CdayOfYear%2Ctemperature&dayOfYear=';
 const GRID={dataset:'GLSEA_ACSPO_GCS',graph:'https://apps.glerl.noaa.gov/erddap/griddap/GLSEA_ACSPO_GCS.graph',
-  source:'NOAA GLSEA ACSPO satellite-derived surface analysis (about 1.4 km pixels, daily)'};
+  source:'NOAA GLSEA ACSPO daily analyzed surface-temperature product (about 1.4 km pixels); analysis date is not per-pixel acquisition time'};
 // One small box per destination covering all of its cells, last four daily grids.
 // ERDDAP's [last-3:1:last] is an INDEX range (four days); [(last-3)] would be seconds.
 function gridUrl(place){
@@ -244,7 +244,7 @@ module.exports=async function handler(req,res){
   const decisionWindows=place?Object.fromEntries(['swim','family','paddle','relax'].map(a=>[a,decisionWindow(periods,a,now,forecast.status==='fulfilled'?forecast.value?.issuedAt:null)])):null;
   return res.status(200).json({
     product:'ShoreFeel',generatedAt:now.toISOString(),
-    source:{name:'NOAA GLERL GLSEA 3',url:analysisUrl,mode:analysisMode,method:'Daily satellite-derived whole-lake surface mean; some pixels may use historical nearby passes or smoothing.'},
+    source:{name:'NOAA GLERL GLSEA 3',url:analysisUrl,mode:analysisMode,method:'Daily analyzed surface product. NOAA documents a ±10-day input window, a ±2-day fallback when a bracketing pair is unavailable, and spatial/temporal fill. The analysis date is not a per-pixel satellite acquisition time.'},
     lake:requested,lakes,normal,beachForecast,
     water:water?{...water,beach:place.beach.name}:null,
     beachFeel:shorelineFeel,shorelinePhysics:physicalScenarios,
@@ -252,7 +252,7 @@ module.exports=async function handler(req,res){
     hourlyAirComparison:shorelineHourlyComparison,
     local,regionalSatellite:satellite,weatherNow:current,assessments,
     weatherWindow:windows?.relax||null,weatherWindows:windows,decisionWindows,
-    limitations:['Lakewide surface average is not a beach temperature and is never used as one.','A buoy reading represents its stated location and depth, not nearby sand or harbor water.','A satellite pixel is a daily offshore surface estimate, not a beach thermometer.','Comfort descriptions are qualitative and are not swim-safety determinations.'],
+    limitations:['Lakewide surface average is not a beach temperature and is never used as one.','A buoy reading represents its stated location and depth, not nearby sand or harbor water.','A satellite pixel is a daily offshore surface analysis, not a beach thermometer or time-stamped per-pixel acquisition. NOAA may use source imagery within ±10 days and fill missing pixels.','Daily water analysis cannot resolve sub-daily lake-breeze onset or arrival.','Comfort descriptions are qualitative and are not swim-safety determinations.'],
     links:{buoys:'/great-lakes-buoys/',beaches:'/great-lakes-beaches/'}
   });
 };
