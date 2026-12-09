@@ -20,7 +20,11 @@ function renderHistory(lake,verified){
 }
 function renderDockWind(wind){const b=latestWind(wind);put("guide-wind",b?"Wind: "+(b.direction==="Calm"?"Calm":b.direction+" "+b.mph+" mph")+" · "+b.stationId+" · "+format(b.timestamp)+(b.coverage!=="available"?" · incomplete 24-hour history":"")+". Nearby station, not the dock.":"Wind: recent observation unavailable.");}
 function renderDockTemp(){const title=$("temp-title").textContent.trim(),summary=$("temp-summary").textContent.trim();const unavailable=/no qualifying|no recent|unavailable|not available/i.test(summary);put("guide-temp","Water: "+(unavailable?"No recent qualifying shallow-water sample.":title+"."));put("guide-temp-detail","Water: "+title+". "+summary);}
-function renderLast(){let last;try{last=JSON.parse(localStorage.getItem(lastKey)||"null");}catch{}const valid=typeof last?.ref==="string"&&last.ref.length<=300&&typeof last?.label==="string"&&last.label.length<=160;$("last-lake").hidden=!valid;$("forget-last").hidden=!valid;if(valid)$("last-lake").textContent="Last lake: "+last.label;return valid?last:null;}
+function renderLast(){let last;try{last=JSON.parse(localStorage.getItem(lastKey)||"null");}catch{}const valid=typeof last?.ref==="string"&&last.ref.length<=300&&typeof last?.label==="string"&&last.label.length<=160;$("last-lake").hidden=!valid;$("forget-last").hidden=!valid;if(valid){$("last-lake").textContent="Last: "+last.label;$("last-lake").title="Open last lake: "+last.label;$("last-lake").setAttribute("aria-label","Open last lake: "+last.label);}return valid?last:null;}
+function syncSearchSelection(){
+ // Keep one selected-lake label. Search is a new query, not stale selected state.
+ $("lake-search").value="";$("lake-search").placeholder="Search another lake";$("lake-results").replaceChildren();$("lake-more").hidden=true;put("search-status","");
+}
 function rememberLast(){const ref=currentReference();if(!ref)return;try{localStorage.setItem(lastKey,JSON.stringify({ref,label:lakeSelect.selectedOptions[0].textContent}));}catch{}renderLast();}
 
 const el=(tag,attrs={},txt=null)=>{const n=document.createElementNS(SVG,tag);for(const [k,v] of Object.entries(attrs))n.setAttribute(k,v);if(txt!==null)n.textContent=txt;return n;};
@@ -137,6 +141,7 @@ function renderTemperature(payload,key){
 async function load({remember=false}={}){
  const id=++run;controller?.abort();controller=new AbortController();const signal=controller.signal,key=$("lake").value,item=discovered.get(key),lake=LAKES[key]??(item?{name:item.name,county:item.county?item.county+" County":"Michigan",scope:"Michigan Lake Polygons · selecting official geometry",access:"Public swimming access has not been verified for this lake.",accessUrl:"https://mienviro.michigan.gov/nsite/beach/map/results",local:"https://www.cdc.gov/swimmers-itch/about/"}:LAKES.crystal),season=localSeason(new Date());
  scenarioActive=false;segments=null;live=null;selected=null;geometryInfo=null;currentComparison=null;
+ if(remember)syncSearchSelection();
  renderHistory(lake,!item&&Object.hasOwn(LAKES,key));put("guide-wind",season?"Wind: checking nearby observations.":"Wind: recent comparison runs June–August.");put("guide-temp","Water: checking dated samples.");put("guide-notice","Official notices: checking. Follow posted warnings.");
  $("refresh").disabled=true;$("try").disabled=true;$("lake-memory").hidden=true;$("lake-share-url").hidden=true;$("lake-share-url").value="";put("memory-status","");put("mapname",lake.name+" · "+lake.county);$("lake-map-link").hidden=true;$("map-scope").hidden=!lake.scope;put("map-scope",lake.scope??"");put("access",lake.access);$("accesslink").href=lake.accessUrl;$("local").href=lake.local;
  put("season",season?"June–August · recent wind comparison":"Off-season · June–August live comparison");
@@ -162,7 +167,7 @@ function chooseDiscovered(item){
  discovered.clear();discovered.set(key,item);
  for(const opt of [...lakeSelect.options])if(opt.value.startsWith("gis:"))opt.remove();
  const option=document.createElement("option");option.value=key;option.textContent=item.name+(item.county?" · "+item.county:"");lakeSelect.append(option);lakeSelect.value=key;
- searchController?.abort();searchRun++;$("lake-more").hidden=true;$("lake-results").replaceChildren();put("search-status","Selected "+item.name+(item.county?" · "+item.county:"")+".");locationRequest++;$("guide-lake").focus();load({remember:true});
+ searchController?.abort();searchRun++;$("lake-more").hidden=true;$("lake-results").replaceChildren();locationRequest++;load({remember:true});$("guide-lake").focus({preventScroll:true});
 }
 async function fetchLakePage(value,offset){
  const id=++searchRun;searchController?.abort();searchController=new AbortController();const signal=searchController.signal;

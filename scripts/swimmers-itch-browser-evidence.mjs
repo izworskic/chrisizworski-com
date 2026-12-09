@@ -24,7 +24,7 @@ assert.ok(liveConfigResponse.ok,"public basemap configuration must be available"
 const liveConfig=await liveConfigResponse.json();assert.equal(liveConfig.provider,"CARTO");assert.ok(typeof liveConfig.key==="string"&&liveConfig.key.trim().length>0,"basemap key available");
 try{
  for(const width of [360,390,768,1440]){
-  const context=await browser.newContext({viewport:{width,height:900},reducedMotion:"reduce"});
+  const context=await browser.newContext({viewport:{width,height:width<=390?844:900},reducedMotion:"reduce"});
   const page=await context.newPage(),errors=[];page.on("pageerror",e=>errors.push(e.message));
   await page.clock.setFixedTime(new Date(fixed));let failed=false,holdSaved=false,savedRequested=false,releaseSaved;
   await context.route("**/*",async route=>{
@@ -72,15 +72,16 @@ try{
    if(u.hostname==="127.0.0.1")return route.continue();
    return route.abort();
   });
-  const taskStarted=Date.now();
+  const taskStarted=performance.now();
   await page.goto(url);
   await page.waitForFunction(()=>["#guide-lake","#guide-history","#guide-wind","#guide-temp","#guide-action-summary"].every(id=>document.querySelector(id)&&document.querySelector(id).textContent.trim().length>0));
-  const recognitionMs=Date.now()-taskStarted;assert.ok(recognitionMs<=5000,"first-screen recognition content must be available within 5 seconds; got "+recognitionMs+"ms");
+  const recognitionMs=Math.round(performance.now()-taskStarted);assert.ok(recognitionMs<=5000,"first-screen recognition content must be available within 5 seconds; got "+recognitionMs+"ms");
   const hierarchy=await page.evaluate(()=>{const root=document.querySelector("#main-answer"),answer=root?.querySelector(":scope > .decision"),map=root?.querySelector(":scope > .maparea"),details=root?.querySelector(":scope > .comparison-details");return {answerBeforeMap:!!answer&&answer.nextElementSibling===map,mapBeforeDetails:!!map&&map.nextElementSibling===details,summaryHasEvidence:!!answer?.querySelector("#guide-history"),summaryHasConditions:!!answer?.querySelector("#guide-wind")&&!!answer?.querySelector("#guide-temp"),summaryHasAction:!!answer?.querySelector("#guide-action-summary"),detailsHaveEvidence:!!details?.querySelector("#guide-temp-detail")&&!!details?.querySelector("#guide-notice")&&!!details?.querySelector("#guide-action")};});
   assert.ok(hierarchy.answerBeforeMap&&hierarchy.mapBeforeDetails&&hierarchy.summaryHasEvidence&&hierarchy.summaryHasConditions&&hierarchy.summaryHasAction&&hierarchy.detailsHaveEvidence,"mobile order must be answer → actual shoreline map → supporting details");
   await page.waitForFunction(()=>!document.querySelector("#refresh").disabled&&!document.querySelector("#guide-wind").textContent.toLowerCase().includes("checking")&&!document.querySelector("#guide-temp").textContent.toLowerCase().includes("checking"));
-  const decisionGuidanceMs=Date.now()-taskStarted;assert.ok(decisionGuidanceMs<=15000,"three-layer decision guidance must be available within 15 seconds; got "+decisionGuidanceMs+"ms");
-  await page.screenshot({path:screenshots+"/first-screen-"+width+".png"});
+  const decisionGuidanceMs=Math.round(performance.now()-taskStarted);assert.ok(decisionGuidanceMs<=15000,"three-layer decision guidance must be available within 15 seconds; got "+decisionGuidanceMs+"ms");
+  const assertFold=async()=>{await page.evaluate(()=>window.scrollTo(0,0));const fold=await page.evaluate(()=>{const ids=["guide-lake","guide-action-summary","guide-history","guide-wind","guide-temp","lake-search"];return {height:innerHeight,items:Object.fromEntries(ids.map(id=>{const r=document.getElementById(id).getBoundingClientRect();return [id,{top:Math.round(r.top),bottom:Math.round(r.bottom),height:Math.round(r.height)}]}))}});for(const [id,b] of Object.entries(fold.items))assert.ok(b.top>=0&&b.bottom<=fold.height&&b.height>0,`${width}px ${id} outside first viewport: ${JSON.stringify(fold)}`);return fold;};
+  const firstFold=await assertFold();await page.screenshot({path:screenshots+"/first-screen-"+width+".png"});
   assert.equal(await page.getByRole("link",{name:"DNR list of state parks with buoyed swimming areas"}).getAttribute("href"),"https://www.michigan.gov/dnr/education/safety-info/beach-safety");
   await page.waitForFunction(()=>!document.querySelector("#refresh").disabled);
   await page.locator("#lake-search").fill("Higgins Lake");await page.locator("#lake-search").focus();await page.keyboard.press("Tab");
@@ -89,7 +90,7 @@ try{
   await page.waitForFunction(()=>document.querySelector("#mapname").textContent.includes("Higgins Lake")&&!document.querySelector("#refresh").disabled);
   const touchHeights=await page.evaluate(()=>[document.querySelector("#lake-search").getBoundingClientRect().height,document.querySelector("#lake-search-form button").getBoundingClientRect().height]);assert.ok(touchHeights.every(h=>h>=44),"primary search touch targets must be at least 44px");
   await page.locator("#lake").selectOption("crystal");await page.waitForFunction(()=>!document.querySelector("#refresh").disabled);
-  assert.ok(await page.locator("#lake option").count()>=Object.keys(LAKES).length,"curated lake choices remain available after discovery");assert.equal(await page.locator("#lake").inputValue(),"crystal");
+  assert.ok(await page.locator("#lake option").count()>=Object.keys(LAKES).length,"curated lake choices remain available after discovery");assert.equal(await page.locator("#lake").inputValue(),"crystal");assert.equal(await page.locator("#lake-search").inputValue(),"","selected lake clears the previous query");const rememberedFold=await assertFold();await page.screenshot({path:screenshots+"/remembered-first-screen-"+width+".png"});
   assert.match(await page.locator("#guide-history").textContent(),/Laboratory detection/);assert.match(await page.locator("#guide-temp").textContent(),/Water:/);assert.match(await page.locator("#last-lake").textContent(),/Crystal Lake/);assert.ok(await page.locator("#near-me").isVisible());
   assert.ok(await page.locator("#map .shore").count()>20,"verified Crystal geometry required");
   assert.equal(await page.locator("#try").isEnabled(),true);
@@ -101,13 +102,13 @@ try{
   assert.ok(await page.locator("#map .dim").count()>0);
   await page.locator("#section-next").click();assert.match(await page.locator("#section-detail").textContent(),/section 1 of/);assert.equal(await page.locator(".section-active").count(),1);await page.locator("#section-next").click();assert.match(await page.locator("#section-detail").textContent(),/section 2 of/);
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),"horizontal overflow");
-  if(width<=680){const order=await page.evaluate(()=>{const top=id=>document.getElementById(id).getBoundingClientRect().top;return {answer:top("answer"),map:top("shoreline-map"),notices:top("beach-notices"),mapHeight:document.getElementById("map").getBoundingClientRect().height};});assert.ok(order.answer<order.map&&order.map<order.notices&&order.mapHeight>=190,"mobile decision and map before details");assert.ok(order.map-order.answer<=380,"map should immediately follow answer");}
+  if(width<=680){const order=await page.evaluate(()=>{const top=id=>document.getElementById(id).getBoundingClientRect().top;return {answer:top("dock-guide"),answerBottom:document.getElementById("dock-guide").getBoundingClientRect().bottom,map:top("shoreline-map"),notices:top("beach-notices"),mapHeight:document.getElementById("map").getBoundingClientRect().height};});assert.ok(order.answer<order.map&&order.map<order.notices&&order.mapHeight>=190,"mobile decision and map before details");assert.ok(order.map-order.answerBottom<=180,"map should immediately follow answer");}
   await page.screenshot({path:screenshots+"/crystal-"+width+".png",fullPage:true});
   await page.locator("#lake").selectOption("glen");
   await page.waitForFunction(()=>!document.querySelector("#refresh").disabled);
   assert.ok(await page.locator("#map .shore").count()>20,"verified combined Glen geometry required");
   assert.match(await page.locator("#map-scope").textContent(),/connected Glen Lake/);
-  await page.goto(url);await page.waitForFunction(()=>!document.querySelector("#refresh").disabled);assert.match(await page.locator("#last-lake").textContent(),/Glen Lake/,"default load must not replace last explicit lake");await page.locator("#last-lake").click();await page.waitForFunction(()=>!document.querySelector("#refresh").disabled);assert.equal(await page.locator("#lake").inputValue(),"glen");
+  await page.goto(url);await page.waitForFunction(()=>!document.querySelector("#refresh").disabled);assert.match(await page.locator("#last-lake").textContent(),/Glen Lake/,"default load must not replace last explicit lake");await page.locator("#last-lake").click();await page.waitForFunction(()=>!document.querySelector("#refresh").disabled);assert.equal(await page.locator("#lake").inputValue(),"glen");assert.equal(await page.locator("#lake-search").inputValue(),"","remembered lake clears previous query");
   await page.locator("#try").click();
   await page.screenshot({path:screenshots+"/glen-"+width+".png",fullPage:true});
   await page.locator("#lake-search").fill("Long Lake");await page.getByRole("button",{name:"Find lake",exact:true}).click();await page.waitForFunction(()=>document.querySelectorAll(".lake-result").length>1);assert.equal(await page.locator("#lake").inputValue(),"glen");const firstCount=await page.locator(".lake-result").count();await page.locator("#lake-more").click();await page.waitForFunction(n=>document.querySelectorAll(".lake-result").length>n,firstCount);
@@ -139,7 +140,7 @@ try{
   assert.match(await page.locator("#guide-history").textContent(),/Laboratory detection/);assert.match(await page.locator("#guide-notice").textContent(),/unavailable/);await page.screenshot({path:screenshots+"/degraded-"+width+".png",fullPage:true});failed=false;await page.locator("#refresh").click();await page.waitForFunction(()=>!document.querySelector("#refresh").disabled);assert.ok(await page.locator("#map .shore").count()>20,"geometry recovers after failure");await page.screenshot({path:screenshots+"/recovered-"+width+".png",fullPage:true});
   assert.equal(errors.length,0,errors.join(";"));
   assert.ok(Object.values(discovered.discovery).length===3&&Object.values(discovered.discovery).every(x=>x.ok&&x.pointVerified),"live Higgins, Houghton and Long Lake source/point roundtrips required");assert.ok(discovered.unsupportedGeometry?.ok&&discovered.unsupportedGeometry.rejected,"known self-touching source geometry must fail closed");
-  reports.push({width,firstScreenAvailableMs:recognitionMs,decisionGuidanceAvailableMs:decisionGuidanceMs,answerMapDetailsOrder:true,timingMethod:"synthetic Playwright DOM/content availability; not human comprehension",sourceGeometry:"actual acquisition artifact",weatherAndAdvisory:"synthetic behavioral fixtures",scenario:true,connectedState:true,statewideSearch:true,duplicateChoice:true,higginsGeometryRoundtrip:true,houghtonGeometryRoundtrip:true,longLakeGeometryRoundtrip:true,livePointRoundtrips:true,unsupportedGeometryFailClosed:true,mapPointSelection:true,sectionSelection:true,savedLake:true,shareRoundtrip:true,staleShareCleared:true,savedSelectionRace:true,coordinateFixtureConstrained:true,basemap:width===390?"actual CARTO raster tile loaded on the map; other responses remain replayed":"synthetic tile fixture",gisBrowserSource:"live-acquired geometry fixture",sourceFailure:true,overflow:false,keyboard:true,touchTargets:true,pageErrors:errors});
+  reports.push({width,firstFold,rememberedFold,firstScreenAvailableMs:recognitionMs,decisionGuidanceAvailableMs:decisionGuidanceMs,answerMapDetailsOrder:true,timingMethod:"synthetic Playwright DOM/content availability; not human comprehension",sourceGeometry:"actual acquisition artifact",weatherAndAdvisory:"synthetic behavioral fixtures",scenario:true,connectedState:true,statewideSearch:true,duplicateChoice:true,higginsGeometryRoundtrip:true,houghtonGeometryRoundtrip:true,longLakeGeometryRoundtrip:true,livePointRoundtrips:true,unsupportedGeometryFailClosed:true,mapPointSelection:true,sectionSelection:true,savedLake:true,shareRoundtrip:true,staleShareCleared:true,savedSelectionRace:true,coordinateFixtureConstrained:true,basemap:width===390?"actual CARTO raster tile loaded on the map; other responses remain replayed":"synthetic tile fixture",gisBrowserSource:"live-acquired geometry fixture",sourceFailure:true,overflow:false,keyboard:true,touchTargets:true,pageErrors:errors});
   await context.close();
  }
  const liveContext=await browser.newContext({viewport:{width:1440,height:900},reducedMotion:"reduce"}),livePage=await liveContext.newPage();
