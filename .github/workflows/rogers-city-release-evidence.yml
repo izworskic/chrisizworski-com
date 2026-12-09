@@ -41,7 +41,7 @@ jobs:
       - run: node tests/rogers-city-freighter-watch-red-team.cjs
       - uses: actions/checkout@v4
         with:
-          ref: 4210316c58c35e906dac88daa304e9c6c6e82afd
+          ref: a6a9b53101b9e9d07f01355e8fc8b9fc672ad09d
           path: .calcite-baseline
           persist-credentials: false
           sparse-checkout: |
