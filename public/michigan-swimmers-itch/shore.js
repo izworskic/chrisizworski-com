@@ -15,12 +15,24 @@ const savedKey="ciz:swimmers-itch:spots:v1",lastKey="ciz:swimmers-itch:last:v1";
 let browseOrigin=null,locationRequest=0;
 function renderHistory(lake,verified){
  put("guide-lake",lake.name+" · "+lake.county);const r=verified?evidenceFor(lake.name,lake.county):null;
- put("guide-history",!verified?"Checking lake identity; historical evidence not yet matched.":r?r.kind+": "+r.summary:"No documented research located in this guide. That does not mean swimmer’s itch is absent.");
+ put("guide-history",r?"Historical record on file":"No matched history");
+ put("guide-history-detail",!verified?"This lake is selected from the statewide GIS catalog, but no lake-specific historical research is matched in this guide. That is not evidence of absence.":r?r.kind+": "+r.summary:"No documented research located in this guide. That does not mean swimmer’s itch is absent.");
  $("guide-evidence-link").hidden=!r;if(r)$("guide-evidence-link").href="/michigan-swimmers-itch/"+r.slug+"/";
 }
-function renderDockWind(wind){const b=latestWind(wind);put("guide-wind",b?"Wind: "+(b.direction==="Calm"?"Calm":b.direction+" "+b.mph+" mph")+" · "+b.stationId+" · "+format(b.timestamp)+(b.coverage!=="available"?" · incomplete 24-hour history":"")+". Nearby station, not the dock.":"Wind: recent observation unavailable.");}
-function renderDockTemp(){const title=$("temp-title").textContent.trim(),summary=$("temp-summary").textContent.trim();const unavailable=/no qualifying|no recent|unavailable|not available/i.test(summary);put("guide-temp","Water: "+(unavailable?"No recent qualifying shallow-water sample.":title+"."));put("guide-temp-detail","Water: "+title+". "+summary);}
-function renderLast(){let last;try{last=JSON.parse(localStorage.getItem(lastKey)||"null");}catch{}const valid=typeof last?.ref==="string"&&last.ref.length<=300&&typeof last?.label==="string"&&last.label.length<=160;$("last-lake").hidden=!valid;$("forget-last").hidden=!valid;if(valid){$("last-lake").textContent="Last: "+last.label;$("last-lake").title="Open last lake: "+last.label;$("last-lake").setAttribute("aria-label","Open last lake: "+last.label);}return valid?last:null;}
+function renderDockWind(wind){
+ const b=latestWind(wind);
+ const direction=b?(b.direction==="Calm"?"Calm":b.direction+" "+b.mph+" mph"):"No recent reading";
+ const date=b?new Intl.DateTimeFormat("en-US",{timeZone:"America/Detroit",month:"short",day:"numeric"}).format(b.timestamp):"";
+ put("guide-wind",b?direction+" · "+date:direction);
+ put("guide-wind-detail",b?"Nearby station "+b.station+" ("+b.stationId+"), "+b.miles.toFixed(1)+" miles from the lake reference point. Latest observation "+format(b.timestamp)+(b.coverage!=="available"?"; 24-hour coverage is incomplete":"")+". This is not a measurement at the dock.":"Nearby station wind observations are unavailable. No shoreline comparison is shown.");
+}
+function renderDockTemp(){
+ const title=$("temp-title").textContent.trim(),summary=$("temp-summary").textContent.trim();
+ const unavailable=/no qualifying|no recent|unavailable|not available/i.test(summary);
+ put("guide-temp",unavailable?"No recent shallow-water sample":title);
+ put("guide-temp-detail","Water sample: "+title+". "+summary);
+}
+function renderLast(){let last;try{last=JSON.parse(localStorage.getItem(lastKey)||"null");}catch{}const valid=typeof last?.ref==="string"&&last.ref.length<=300&&typeof last?.label==="string"&&last.label.length<=160;$("last-lake").hidden=!valid;$("forget-last").hidden=!valid;if(valid){$("last-lake").textContent="Last lake · "+last.label;$("last-lake").title="Open last lake: "+last.label;$("last-lake").setAttribute("aria-label","Open last lake: "+last.label);}return valid?last:null;}
 function syncSearchSelection(){
  // Keep one selected-lake label. Search is a new query, not stale selected state.
  $("lake-search").value="";$("lake-search").placeholder="Search another lake";$("lake-results").replaceChildren();$("lake-more").hidden=true;put("search-status","");
@@ -142,7 +154,7 @@ async function load({remember=false}={}){
  const id=++run;controller?.abort();controller=new AbortController();const signal=controller.signal,key=$("lake").value,item=discovered.get(key),lake=LAKES[key]??(item?{name:item.name,county:item.county?item.county+" County":"Michigan",scope:"Michigan Lake Polygons · selecting official geometry",access:"Public swimming access has not been verified for this lake.",accessUrl:"https://mienviro.michigan.gov/nsite/beach/map/results",local:"https://www.cdc.gov/swimmers-itch/about/"}:LAKES.crystal),season=localSeason(new Date());
  scenarioActive=false;segments=null;live=null;selected=null;geometryInfo=null;currentComparison=null;
  if(remember)syncSearchSelection();
- renderHistory(lake,!item&&Object.hasOwn(LAKES,key));put("guide-wind",season?"Wind: checking nearby observations.":"Wind: recent comparison runs June–August.");put("guide-temp","Water: checking dated samples.");put("guide-notice","Official notices: checking. Follow posted warnings.");
+ renderHistory(lake,!item&&Object.hasOwn(LAKES,key));put("guide-wind",season?"Checking nearby wind":"Off-season · no recent comparison");put("guide-wind-detail","Nearby station observations are not measurements at the dock.");put("guide-temp","Checking dated samples");put("guide-temp-detail","Water temperature is context only; no live lake-wide or beach reading is implied.");put("guide-notice","Official notices: checking. Follow posted warnings.");
  $("refresh").disabled=true;$("try").disabled=true;$("lake-memory").hidden=true;$("lake-share-url").hidden=true;$("lake-share-url").value="";put("memory-status","");put("mapname",lake.name+" · "+lake.county);$("lake-map-link").hidden=true;$("map-scope").hidden=!lake.scope;put("map-scope",lake.scope??"");put("access",lake.access);$("accesslink").href=lake.accessUrl;$("local").href=lake.local;
  put("season",season?"June–August · recent wind comparison":"Off-season · June–August live comparison");
  put("mode",season?"Checking recent wind":"Off-season · shoreline explorer");put("answer","Explore "+lake.name+".");put("reason","Loading official shoreline"+(season?" and recent station observations.":" geometry."));put("status","");showRanks(null);showWind(null);clearMap("Loading official shoreline…");
