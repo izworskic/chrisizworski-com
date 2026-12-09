@@ -1,3 +1,7 @@
+### 2026-12-09 | Visual Discovery commercial reprioritization
+- November Search Console monthly email received December 8 and December 8 site report inspected privately. Soo Locks leads; heirloom tomatoes and Welland are rising top performers; White Christmas is seasonally rising, and Snow Totals shows seasonal interest. Current daily protected snapshot, full page-level CTR/impressions and revenue attribution NOT MEASURED. No private figures published. Updated draft cohort; no deployment or uplift claimed.
+- Next action: correct Soo Locks image metadata and produce its exact source-backed share crop under the existing cap.
+
 ### 2026-12-09 | Visual Discovery capability draft
 - Owner-requested integration of Experience OS and Commercial Intelligence with existing share-and-embed and search-image-preview guidance; provisional ten-tool cohort and source-evidence gallery. Existing two-page winter pilot retained. No public metadata, assets, ads or production change. Private current ranking and outcomes NOT MEASURED. No regression or deployment claimed. Draft capability review pending.
 - Next action: build and inspect the first deficient canonical's source-backed raster preview after private ranking reconciliation, respecting the open PR cap.
