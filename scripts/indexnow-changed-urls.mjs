@@ -1,0 +1,151 @@
+#!/usr/bin/env node
+// Lists the chrisizworski.com pages that changed between two production commits,
+// for an IndexNow submission after each production deploy.
+//
+// A URL is submitted only when it is in a live sitemap on chrisizworski.com (so
+// noindex and redirected pages never go out) and either:
+//   - its committed HTML file under public/ changed between the two commits, or
+//   - its <lastmod> in a committed sitemap changed, or it was newly added there.
+//
+// Usage:
+//   node scripts/indexnow-changed-urls.mjs --base <sha> --head <sha> [--live] [--out file]
+// Without --live the committed sitemaps at --head stand in for the live ones
+// (used by tests and local dry runs). Prints the IndexNow payload as JSON.
+
+import { execFileSync } from 'node:child_process';
+import { writeFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+
+export const HOST = 'chrisizworski.com';
+export const KEY = 'b7f82e4d6c3a49a1bd6f7e2085c94e13';
+export const KEY_LOCATION = `https://${HOST}/${KEY}.txt`;
+export const MAX_URLS = 10000; // IndexNow limit per request
+
+const decode = value => value.replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&apos;/g, "'");
+
+export function parseSitemapEntries(xml = '') {
+  const entries = [];
+  for (const [, block] of String(xml).matchAll(/<url\b[^>]*>([\s\S]*?)<\/url>/g)) {
+    const loc = block.match(/<loc>\s*([^<]+?)\s*<\/loc>/);
+    if (!loc) continue;
+    const lastmod = block.match(/<lastmod>\s*([^<]+?)\s*<\/lastmod>/);
+    entries.push({ loc: decode(loc[1]), lastmod: lastmod ? lastmod[1] : '' });
+  }
+  return entries;
+}
+
+export function parseSitemapIndex(xml = '') {
+  return [...String(xml).matchAll(/<sitemap\b[^>]*>[\s\S]*?<loc>\s*([^<]+?)\s*<\/loc>[\s\S]*?<\/sitemap>/g)].map(match => decode(match[1]));
+}
+
+export function isHubUrl(url) {
+  try {
+    const parsed = new URL(url);
+    return parsed.protocol === 'https:' && parsed.hostname === HOST;
+  } catch {
+    return false;
+  }
+}
+
+// public/foo/index.html -> /foo/ (and /foo); public/foo/bar.html -> /foo/bar.html (and /foo/bar)
+export function pathCandidatesForFile(file) {
+  if (!file.startsWith('public/') || !file.endsWith('.html')) return [];
+  const rel = file.slice('public'.length);
+  if (rel === '/index.html') return ['/'];
+  if (rel.endsWith('/index.html')) {
+    const dir = rel.slice(0, -'index.html'.length);
+    return [dir, dir.slice(0, -1)];
+  }
+  return [rel, rel.slice(0, -'.html'.length)];
+}
+
+const pathKey = url => {
+  const parsed = new URL(url);
+  return parsed.pathname + parsed.search;
+};
+
+export function selectChangedUrls({ changedFiles = [], baseSitemaps = {}, headSitemaps = {}, liveUrls = [] }) {
+  const live = new Map();
+  for (const url of liveUrls) if (isHubUrl(url)) live.set(pathKey(url), url);
+
+  const changedPaths = new Set();
+  for (const file of changedFiles) for (const candidate of pathCandidatesForFile(file)) changedPaths.add(candidate);
+
+  for (const [name, xml] of Object.entries(headSitemaps)) {
+    const before = new Map(parseSitemapEntries(baseSitemaps[name] || '').map(entry => [entry.loc, entry.lastmod]));
+    for (const entry of parseSitemapEntries(xml)) {
+      if (!isHubUrl(entry.loc)) continue;
+      if (!before.has(entry.loc) || before.get(entry.loc) !== entry.lastmod) changedPaths.add(pathKey(entry.loc));
+    }
+  }
+
+  const urls = new Set();
+  for (const path of changedPaths) if (live.has(path)) urls.add(live.get(path));
+  return [...urls].sort().slice(0, MAX_URLS);
+}
+
+export function buildPayload(urlList) {
+  return { host: HOST, key: KEY, keyLocation: KEY_LOCATION, urlList };
+}
+
+const git = (args, cwd) => execFileSync('git', args, { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], maxBuffer: 64 * 1024 * 1024 });
+
+export function committedSitemapFiles(ref, cwd) {
+  return git(['ls-tree', '-r', '--name-only', ref, '--', 'public'], cwd)
+    .split('\n')
+    .filter(file => /(^|\/)[^/]*sitemap[^/]*\.xml$/.test(file) && !/image-sitemap/.test(file) && !/sitemap-index\.xml$/.test(file));
+}
+
+function showFile(ref, file, cwd) {
+  try { return git(['show', `${ref}:${file}`], cwd); } catch { return ''; }
+}
+
+export function readCommitted({ base, head, cwd = process.cwd() }) {
+  const changedFiles = git(['diff', '--name-only', base, head, '--', 'public'], cwd).split('\n').filter(Boolean);
+  const headSitemaps = {};
+  const baseSitemaps = {};
+  for (const file of committedSitemapFiles(head, cwd)) {
+    headSitemaps[file] = showFile(head, file, cwd);
+    baseSitemaps[file] = showFile(base, file, cwd);
+  }
+  return { changedFiles, headSitemaps, baseSitemaps };
+}
+
+export async function fetchLiveUrls(fetchImpl = fetch) {
+  const get = async url => {
+    const response = await fetchImpl(url, { headers: { 'user-agent': 'chrisizworski-indexnow/1.0' } });
+    if (!response.ok) throw new Error(`${url} returned ${response.status}`);
+    return response.text();
+  };
+  const children = parseSitemapIndex(await get(`https://${HOST}/sitemap-index.xml`)).filter(isHubUrl);
+  const urls = [];
+  for (const child of children) {
+    try {
+      for (const entry of parseSitemapEntries(await get(child))) urls.push(entry.loc);
+    } catch (error) {
+      console.error(`Skipping sitemap ${child}: ${error.message}`);
+    }
+  }
+  return urls;
+}
+
+async function main(argv) {
+  const arg = name => { const index = argv.indexOf(name); return index >= 0 ? argv[index + 1] : undefined; };
+  const base = arg('--base');
+  const head = arg('--head');
+  const out = arg('--out');
+  if (!base || !head) throw new Error('--base and --head are required');
+  const committed = readCommitted({ base, head });
+  const liveUrls = argv.includes('--live')
+    ? await fetchLiveUrls()
+    : Object.values(committed.headSitemaps).flatMap(xml => parseSitemapEntries(xml).map(entry => entry.loc));
+  const urlList = selectChangedUrls({ ...committed, liveUrls });
+  const json = JSON.stringify(buildPayload(urlList));
+  if (out) writeFileSync(out, json);
+  else process.stdout.write(`${json}\n`);
+  console.error(`IndexNow: ${urlList.length} changed URL(s) between ${base.slice(0, 7)} and ${head.slice(0, 7)}.`);
+}
+
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  main(process.argv.slice(2)).catch(error => { console.error(error.message); process.exit(1); });
+}
