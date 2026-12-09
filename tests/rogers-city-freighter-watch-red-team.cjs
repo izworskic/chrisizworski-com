@@ -5,7 +5,8 @@ const root=path.resolve('public'),out=path.resolve('artifacts/rogers-city/red-te
 const server=http.createServer((req,res)=>{try{let f=path.resolve(root,'.'+new URL(req.url,'http://local').pathname);if(!f.startsWith(root+path.sep))return res.writeHead(403).end();if(fs.statSync(f).isDirectory())f=path.join(f,'index.html');res.setHeader('content-type',({'.html':'text/html','.css':'text/css','.js':'text/javascript','.png':'image/png','.svg':'image/svg+xml'})[path.extname(f)]||'application/octet-stream');res.end(fs.readFileSync(f));}catch{res.writeHead(404).end();}});
 const cases=[
  {id:'candidate-control',veto:null,mutate:()=>{}},
- {id:'missing-data-first',veto:'missing-data-dominance',mutate:()=>{const x=document.querySelector('.signal');document.querySelector('.port-intro').after(x);x.style.minHeight='520px';}},
+ // The desktop map now starts near y200, so use a large enough planted obstruction to move it below the unchanged veto threshold.
+ {id:'missing-data-first',veto:'missing-data-dominance',mutate:()=>{const x=document.querySelector('.signal');document.querySelector('.port-intro').after(x);x.style.minHeight='650px';}},
  {id:'buried-map',veto:'map-afterthought',mutate:()=>{document.querySelector('.view-section').style.paddingTop='900px';}},
  {id:'hidden-action',veto:'action-discoverability',mutate:()=>{document.querySelectorAll('#place-detail a,.port-jump,.choice button,#view-access-link,#view-access-official,#ais-passages').forEach(x=>x.style.visibility='hidden');}},
  {id:'broken-mobile',veto:'inferior-mobile',mutate:()=>{if(innerWidth<700)document.querySelector('main').style.minWidth='1000px';}},
