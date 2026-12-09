@@ -39,6 +39,12 @@
     return new Intl.DateTimeFormat('en-US', opts).format(new Date(ms));
   }
   function plural(n, word) { return n + ' ' + word + (n === 1 ? '' : 's'); }
+  // Share of the regular-transit window (opening to cutoff) that has passed, 0-100.
+  function progressPct(s, t) {
+    var span = s.cutoff.ms - s.opening.ms;
+    if (!(span > 0)) return 0;
+    return Math.max(0, Math.min(100, Math.round((t - s.opening.ms) / span * 100)));
+  }
   function md(s) { var a = String(s).split('-'); return [+a[0], +a[1]]; }
 
   // Dates for the season that opens in `year`. Each date is official or typical.
@@ -78,6 +84,7 @@
       var wait = Math.max(1, calendarDays(today, easternDate(new Date(waitFor.opening.ms))));
       return {
         state: 'closed', season: waitFor.year, daysUntilOpening: wait, official: waitFor.opening.official,
+        badge: 'CLOSED · reopens in ' + (waitFor.opening.official ? '' : 'about ') + plural(wait, 'day'), progress: 0,
         kicker: 'Winter closure · ' + section,
         headline: 'The ' + name + ' locks are closed for winter.',
         detail: (waitFor.opening.official
@@ -102,6 +109,7 @@
       var sinceOpen = calendarDays(easternDate(new Date(s.opening.ms)), today);
       if (sinceOpen >= 0 && sinceOpen < data.openingWeekDays) return {
         state: 'opening-week', season: s.year, official: s.opening.official, kicker: kicker,
+        badge: 'OPENING WEEK · regular transits until ' + endOn, progress: progressPct(s, t),
         headline: 'The ' + s.year + ' season ' + (s.opening.official ? 'was scheduled to open' : 'usually opens around') + ' ' + longDate(s.opening.ms, false) + '.',
         detail: 'Early ships can still be held by ice, so check the order of turn before you drive. Regular transits then run until ' + endOn + '.' + typicalNote,
         source: s.opening.official && s.source ? s.source : src
@@ -109,18 +117,21 @@
       var left = calendarDays(today, easternDate(new Date(s.cutoff.ms))) + 1;
       if (left <= 1) return {
         state: 'last-day', season: s.year, daysLeft: 1, official: datesOfficial, kicker: kicker,
+        badge: 'OPEN · last day of regular transits', progress: progressPct(s, t),
         headline: datesOfficial ? 'Today is the last day of regular ' + name + ' entries.' : 'Today is about the last day of regular ' + name + ' entries.',
         detail: (datesOfficial ? (data.entryPoints ? 'Ships can enter (' + data.entryPoints + ') until 11:59 p.m. tonight. ' : 'Ships can start a regular transit until 11:59 p.m. tonight. ') : 'Regular entries usually end tonight. ') + 'After that, a transit needs prior written agreement, and every ship must be clear ' + clearBy + '.' + typicalNote,
         source: src
       };
       if (left <= data.finalWeeksDays) return {
         state: 'final-weeks', season: s.year, daysLeft: left, official: datesOfficial, kicker: kicker,
+        badge: 'OPEN · ' + (datesOfficial ? '' : 'about ') + plural(left, 'day') + ' of regular transits left', progress: progressPct(s, t),
         headline: (datesOfficial ? '' : 'About ') + plural(left, 'day') + ' left of regular ' + name + ' transits this season.',
         detail: 'Regular entries end ' + endAt + '. After that, a ship needs prior written agreement, and all must be clear ' + clearBy + '. For the best chance of seeing a ship in a lock this year, go before ' + cutoffDay + '.' + typicalNote,
         source: src
       };
       return {
         state: 'open', season: s.year, daysLeft: left, official: datesOfficial, kicker: kicker,
+        badge: 'OPEN · regular transits until ' + endOn, progress: progressPct(s, t),
         headline: 'The ' + s.year + ' season is open. Regular transits run until ' + endOn + '.',
         detail: 'After that, a ship needs prior written agreement, and all must be clear ' + clearBy + '.' + typicalNote,
         source: src
@@ -128,6 +139,7 @@
     }
     return {
       state: 'clearing', season: s.year, daysLeft: 0, official: datesOfficial, kicker: kicker,
+      badge: 'CLEARING · all ships out ' + clearBy, progress: 100,
       headline: 'Final ships are clearing the ' + name + '.',
       detail: 'Regular entries ended ' + (datesOfficial ? 'on ' : '') + endOn + '. Any remaining transit needs prior written agreement, and all ships must be clear ' + clearBy + '. Check the order of turn before you drive.' + typicalNote,
       source: src
@@ -148,6 +160,11 @@
       set('[data-season-kicker]', r.kicker);
       set('[data-season-headline]', r.headline);
       set('[data-season-detail]', r.detail);
+      // Optional status-strip and panel parts (Welland Canal page); absent elsewhere.
+      set('[data-season-badge]', r.badge);
+      set('[data-season-icon]', r.state === 'closed' ? '\u2744\ufe0f' : '\ud83d\udea2');
+      var bar = el.querySelector('[data-season-progress]');
+      if (bar && bar.style) bar.style.width = r.progress + '%';
       var a = el.querySelector('[data-season-source]');
       if (a && r.source) {
         a.href = r.source.url;

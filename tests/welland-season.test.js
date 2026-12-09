@@ -78,8 +78,10 @@ test('Without a loaded season the Welland band falls back to typical dates and s
 });
 
 test('Welland page wires the season band, FAQ answer and engine without new requests', () => {
-  assert.match(html, /<aside class="notice welland-season" id="wellandSeason" data-seaway-season/);
-  for (const attr of ['data-season-kicker', 'data-season-headline', 'data-season-detail', 'data-season-source', 'data-season-source-label']) {
+  assert.match(html, /<aside class="welland-season-panel" id="wellandSeason" data-seaway-season/);
+  assert.match(html, /<div class="welland-season-strip" data-seaway-season>[\s\S]*?data-season-badge[\s\S]*?href="#wellandSeason"/);
+  assert.ok(html.indexOf('class="welland-season-strip"') < html.indexOf('<main id="main">'));
+  for (const attr of ['data-season-icon', 'data-season-progress', 'data-season-badge', 'data-season-kicker', 'data-season-headline', 'data-season-detail', 'data-season-source', 'data-season-source-label']) {
     assert.ok(html.includes(attr), attr);
   }
   // Static fallback (no JS, crawlers) states the dated official facts.
@@ -88,4 +90,41 @@ test('Welland page wires the season band, FAQ answer and engine without new requ
   assert.match(html, /<script defer src="\/assets\/seaway-season\.js\?v=[^"]+"><\/script>/);
   assert.ok(html.indexOf('id="seawaySeasonData"') < html.indexOf('/assets/seaway-season.js'));
   assert.ok(html.indexOf('id="wellandSeason"') > html.indexOf('id="welland-ship-schedule-title"'));
+});
+
+test('Soo-style strip badge, icon and progress follow the season state', () => {
+  const open = at('2026-12-09T09:00:00-05:00');
+  assert.equal(open.badge, 'OPEN · 18 days of regular transits left');
+  assert.ok(open.progress > 90 && open.progress < 100, String(open.progress));
+  assert.equal(at('2026-03-22T09:00:00-04:00').progress, 0);
+  assert.equal(at('2026-12-26T12:00:00-05:00').badge, 'OPEN · last day of regular transits');
+  const clearing = at('2026-12-28T09:00:00-05:00');
+  assert.equal(clearing.badge, 'CLEARING · all ships out by noon on January 10, 2027');
+  assert.equal(clearing.progress, 100);
+  const closed = at('2027-02-01T09:00:00-05:00');
+  assert.equal(closed.badge, 'CLOSED · reopens in 49 days');
+  assert.equal(closed.progress, 0);
+  assert.match(at('2029-02-01T09:00:00-05:00').badge, /^CLOSED · reopens in about \d+ days$/);
+  assert.match(at('2028-12-01T09:00:00-05:00').badge, /^OPEN · about \d+ days of regular transits left$/);
+});
+
+test('mount fills the strip and panel parts on the shipped markup', () => {
+  const { mount } = require('../public/assets/seaway-season.js');
+  const fake = () => ({ textContent: '', style: {}, attrs: {}, setAttribute(k, v) { this.attrs[k] = v; } });
+  const host = (selectors) => {
+    const kids = Object.fromEntries(selectors.map((a) => [a, fake()]));
+    return { kids, attrs: {}, setAttribute(k, v) { this.attrs[k] = v; }, querySelector: (sel) => kids[sel.slice(1, -1)] || null };
+  };
+  const strip = host(['data-season-badge']);
+  const panel = host(['data-season-icon', 'data-season-kicker', 'data-season-headline', 'data-season-detail', 'data-season-progress', 'data-season-source', 'data-season-source-label']);
+  const doc = { getElementById: (id) => (id === 'seawaySeasonData' ? { textContent: block[1] } : null), querySelectorAll: () => [strip, panel] };
+  mount(doc, new Date('2027-02-01T09:00:00-05:00'));
+  assert.equal(strip.attrs['data-season-state'], 'closed');
+  assert.equal(strip.kids['data-season-badge'].textContent, 'CLOSED · reopens in 49 days');
+  assert.equal(panel.kids['data-season-icon'].textContent, '\u2744\ufe0f');
+  assert.equal(panel.kids['data-season-progress'].style.width, '0%');
+  mount(doc, new Date('2026-12-09T09:00:00-05:00'));
+  assert.equal(panel.kids['data-season-icon'].textContent, '\ud83d\udea2');
+  assert.match(panel.kids['data-season-progress'].style.width, /^9\d%$/);
+  assert.match(panel.kids['data-season-source'].href, NOTICE_9);
 });
