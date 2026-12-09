@@ -30,6 +30,9 @@ try{
   await context.route("**/*",async route=>{
    const u=new URL(route.request().url()),p=u.pathname,reply=json=>route.fulfill({json,headers:{"Access-Control-Allow-Origin":"*"}});
    if(u.hostname==="gisagocss.state.mi.us"&&p.includes("/23/query")){
+     // At 390px, exercise real browser CORS and the live layer 23 query/geometry contract.
+     // Other widths use the exact live-acquired geometry artifact for deterministic layout checks.
+     if(width===390)return route.continue();
     const records=Object.values(discovered.discovery).filter(x=>x.ok),attrs=item=>({OBJECTID:item.id,NAME:item.alternate,LAKE_NAME:item.primary,COUNTY:item.county,ACRES_GIS:item.acres});
     const selected=records.find(x=>String(x.item.id)===u.searchParams.get("objectIds"));
     if(selected){
@@ -121,7 +124,7 @@ try{
   assert.match(await page.locator("#answer").textContent(),/unavailable/i);
   assert.equal(errors.length,0,errors.join(";"));
   assert.ok(Object.values(discovered.discovery).length===3&&Object.values(discovered.discovery).every(x=>x.ok&&x.pointVerified),"live Higgins, Houghton and Long Lake source/point roundtrips required");
-  reports.push({width,sourceGeometry:"actual acquisition artifact",weatherAndAdvisory:"synthetic behavioral fixtures",scenario:true,connectedState:true,statewideSearch:true,duplicateChoice:true,higginsGeometryRoundtrip:true,houghtonGeometryRoundtrip:true,longLakeGeometryRoundtrip:true,livePointRoundtrips:true,mapPointSelection:true,sectionSelection:true,savedLake:true,shareRoundtrip:true,staleShareCleared:true,savedSelectionRace:true,coordinateFixtureConstrained:true,basemap:width===390?"actual CARTO raster tile loaded on the map; other responses remain replayed":"synthetic tile fixture",sourceFailure:true,overflow:false,pageErrors:errors});
+  reports.push({width,sourceGeometry:"actual acquisition artifact",weatherAndAdvisory:"synthetic behavioral fixtures",scenario:true,connectedState:true,statewideSearch:true,duplicateChoice:true,higginsGeometryRoundtrip:true,houghtonGeometryRoundtrip:true,longLakeGeometryRoundtrip:true,livePointRoundtrips:true,mapPointSelection:true,sectionSelection:true,savedLake:true,shareRoundtrip:true,staleShareCleared:true,savedSelectionRace:true,coordinateFixtureConstrained:true,basemap:width===390?"actual CARTO raster tile loaded on the map; other responses remain replayed":"synthetic tile fixture",gisBrowserSource:width===390?"live cross-origin layer 23":"live-acquired geometry fixture",sourceFailure:true,overflow:false,pageErrors:errors});
   await context.close();
  }
  const context=await browser.newContext({javaScriptEnabled:false,viewport:{width:390,height:844}});
