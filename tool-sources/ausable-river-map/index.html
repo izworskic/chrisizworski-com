@@ -30,7 +30,7 @@
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css"/>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/MarkerCluster.min.css"/>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/MarkerCluster.Default.min.css"/>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="dns-prefetch" href="https://basemaps.cartocdn.com"><link rel="dns-prefetch" href="https://basemap.nationalmap.gov"><link rel="dns-prefetch" href="https://server.arcgisonline.com"><link rel="dns-prefetch" href="https://api.open-meteo.com"><link rel="dns-prefetch" href="https://waterservices.usgs.gov"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="dns-prefetch" href="https://basemaps.cartocdn.com"><link rel="dns-prefetch" href="https://basemap.nationalmap.gov"><link rel="dns-prefetch" href="https://server.arcgisonline.com"><link rel="dns-prefetch" href="https://api.weather.gov"><link rel="dns-prefetch" href="https://waterservices.usgs.gov"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Spectral:ital,wght@0,400;0,500;0,600;0,700;1,400&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 :root{--ink:#15201D;--ink2:#1C2823;--panel:#20302A;--line:#34453E;--line2:#465a52;
@@ -2093,6 +2093,42 @@ function loadFlow(){var sites=[["04136000","Upper river (near Red Oak)"],["04136
 loadFlow();
 </script>
 <script>
+// Weather from the National Weather Service (api.weather.gov, public domain, browser CORS allowed).
+// One /points lookup per location, then the hourly forecast period that holds now.
+// Day length is computed locally with NOAA's sunrise equation, so it needs no request.
+window.AUSWX=(function(){
+ var pts={},hrs={};
+ function j(u){return fetch(u,{headers:{Accept:"application/geo+json"}}).then(function(r){if(!r.ok)throw new Error("nws "+r.status);return r.json();});}
+ function hourlyUrl(lat,lng){var k=(+lat).toFixed(4)+","+(+lng).toFixed(4);
+  if(!pts[k]){pts[k]=j("https://api.weather.gov/points/"+k).then(function(d){var u=d&&d.properties&&d.properties.forecastHourly;if(!/^https:\/\/api\.weather\.gov\/gridpoints\/[A-Z]{3}\/\d+,\d+\/forecast\/hourly$/.test(String(u||"")))throw new Error("nws point");return u;});
+   pts[k].catch(function(){delete pts[k];});}
+  return pts[k];}
+ function now(lat,lng){return hourlyUrl(lat,lng).then(function(u){
+   if(!hrs[u]||Date.now()-hrs[u].at>15*60000){var e={at:Date.now(),p:j(u)};hrs[u]=e;e.p.catch(function(){if(hrs[u]===e)delete hrs[u];});}
+   return hrs[u].p;}).then(function(d){
+   var ps=(d&&d.properties&&d.properties.periods)||[],t=Date.now(),cur=null;
+   for(var i=0;i<ps.length;i++){var a=Date.parse(ps[i].startTime),b=Date.parse(ps[i].endTime);if(a<=t&&t<b){cur=ps[i];break;}}
+   if(!cur)throw new Error("nws stale");
+   var tf=+cur.temperature;if(cur.temperatureUnit==="C")tf=tf*9/5+32;
+   var w=String(cur.windSpeed||"").match(/\d+/g);var mph=w?Math.max.apply(null,w.map(Number)):null;
+   return {tempF:isFinite(tf)&&cur.temperature!=null?Math.round(tf):null,text:label(cur.shortForecast),windMph:mph};});}
+ function label(f){var s=String(f||"").toLowerCase(),c=/^(slight chance|chance|isolated|scattered)\b/.test(s),l;
+  if(/thunder|t-storm/.test(s))l="Storms";else if(/freezing|sleet|wintry|rain and snow|snow and rain/.test(s))l="Wintry mix";
+  else if(/snow shower/.test(s))l="Snow showers";else if(/snow|flurr/.test(s))l="Snow";else if(/shower/.test(s))l="Showers";
+  else if(/rain|drizzle/.test(s))l="Rain";else if(/fog/.test(s))l="Fog";else if(/haze|smoke/.test(s))l="Haze";
+  else if(/partly|mostly sunny|mostly clear/.test(s))l="Partly cloudy";else if(/cloudy|overcast/.test(s))l="Cloudy";
+  else if(/sunny|clear|fair/.test(s))l="Clear";else return s?String(f).slice(0,24):"--";
+  return c?"Chance of "+l.toLowerCase():l;}
+ function ymd(ms){var p={};new Intl.DateTimeFormat("en-CA",{timeZone:"America/Detroit",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date(ms)).forEach(function(x){p[x.type]=x.value;});return p.year+"-"+p.month+"-"+p.day;}
+ function dayLen(date,lat,lon){var rad=Math.PI/180,DAY=864e5,jd0=Date.parse(date+"T00:00:00Z")/DAY+2440587.5,n=Math.ceil(jd0-2451545+0.0008),js=n-lon/360,
+  M=((357.5291+0.98560028*js)%360+360)%360,C=1.9148*Math.sin(M*rad)+0.02*Math.sin(2*M*rad)+0.0003*Math.sin(3*M*rad),L=((M+C+180+102.9372)%360+360)%360,
+  dec=Math.asin(Math.sin(L*rad)*Math.sin(23.4397*rad)),cosH=(Math.sin(-0.833*rad)-Math.sin(lat*rad)*Math.sin(dec))/(Math.cos(lat*rad)*Math.cos(dec));
+  if(!(cosH>=-1&&cosH<=1))return null;return 2*Math.acos(cosH)/rad/360*86400;}
+ function daylight(lat,lon,at){var t=at||Date.now(),a=dayLen(ymd(t-864e5),lat,lon),b=dayLen(ymd(t),lat,lon);return (a==null||b==null)?null:{today:b,deltaMin:Math.round((b-a)/60)};}
+ return {now:now,label:label,daylight:daylight};
+})();
+</script>
+<script>
 (function(){
  if(typeof buildCard!=="function") return;
  var GAUGE=[["04136000","Upper river",30],["04136500","Mio",45],["04137005","Lower river",78]];
@@ -2105,14 +2141,12 @@ loadFlow();
    .catch(function(){var lc=document.getElementById("livechip");if(lc)lc.textContent="Au Sable River";});}
  loadFlowData();
  var WX={};
- function wxText(c){c=+c;if(c===0)return"Clear";if(c<=3)return"Partly cloudy";if(c<=48)return"Fog";if(c<=67)return"Rain";if(c<=77)return"Snow";if(c<=82)return"Showers";if(c<=86)return"Snow showers";if(c<=99)return"Storms";return"--";}
  function loadWX(p){var el=document.getElementById("lwx");if(!el)return;if(WX[p._id]){el.innerHTML=WX[p._id];return;}
-  var u="https://api.open-meteo.com/v1/forecast?latitude="+p.lat+"&longitude="+p.lng+"&current=temperature_2m,weather_code,wind_speed_10m&temperature_unit=fahrenheit&wind_speed_unit=mph&timezone=America%2FNew_York";
-  fetch(u).then(function(r){return r.json();}).then(function(j){var c=j.current||{};var t=Math.round(c.temperature_2m);var w=Math.round(c.wind_speed_10m);var h="<b>"+t+"°<span>F</span></b><i>"+wxText(c.weather_code)+(w?(", "+w+" mph"):"")+"</i>";WX[p._id]=h;el.innerHTML=h;}).catch(function(){el.innerHTML="<b>--</b><i>weather</i>";});}
+  var id=p._id;window.AUSWX.now(p.lat,p.lng).then(function(c){if(c.tempF==null)throw new Error("no temp");var h="<b>"+c.tempF+"°<span>F</span></b><i>"+c.text+(c.windMph?(", "+c.windMph+" mph"):"")+"</i>";WX[id]=h;var e=document.getElementById("lwx");if(e&&e.dataset.pt===String(id))e.innerHTML=h;}).catch(function(){var e=document.getElementById("lwx");if(e&&e.dataset.pt===String(id))e.innerHTML="<b>--</b><i>weather</i>";});}
  function setFlow(p){var g=nearestGauge(p.rm);function fill(){var el=document.getElementById("lflow");if(!el)return;if(window.__flow&&window.__flow[g[0]])el.innerHTML="<b>"+Math.round(window.__flow[g[0]].cfs).toLocaleString()+" <span>cfs</span></b><i>"+g[1]+"</i>";else el.innerHTML="<b>flow</b><i>"+g[1]+"</i>";}fill();if(!window.__flow)setTimeout(fill,1600);}
  var orig=buildCard;
  buildCard=function(p){orig(p);var live=document.getElementById("dLive");if(!live)return;
-  live.innerHTML='<span class="lchip" id="lwx"><b>--</b><i>weather</i></span>'+(p.rm!=null?'<span class="lchip" id="lflow"><b>--</b><i>nearest flow</i></span>':'');
+  live.innerHTML='<span class="lchip" id="lwx" data-pt="'+p._id+'"><b>--</b><i>weather</i></span>'+(p.rm!=null?'<span class="lchip" id="lflow"><b>--</b><i>nearest flow</i></span>':'');
   loadWX(p);if(p.rm!=null)setFlow(p);};
 })();
 </script>
@@ -2123,17 +2157,14 @@ loadFlow();
 
  // live season / phenology panel, computed from the same public sources the phenology site uses
  var GLAT=44.6614, GLNG=-84.7148; // Grayling, central headwaters
- function wxT(c){c=+c;if(c===0)return"clear";if(c<=3)return"partly cloudy";if(c<=48)return"fog";if(c<=67)return"rain";if(c<=77)return"snow";if(c<=82)return"showers";if(c<=86)return"snow showers";if(c<=99)return"storms";return"";}
  function set(id,h){var el=document.getElementById(id);if(el)el.innerHTML=h;}
- // air + daylight
- fetch("https://api.open-meteo.com/v1/forecast?latitude="+GLAT+"&longitude="+GLNG+"&current=temperature_2m,weather_code&daily=daylight_duration&past_days=1&forecast_days=1&temperature_unit=fahrenheit&timezone=America%2FNew_York")
-  .then(function(r){return r.json();}).then(function(j){
-   var c=j.current||{};if(c.temperature_2m!=null)set("sAir",Math.round(c.temperature_2m)+"\u00b0<span>F</span>");
-   var dl=(j.daily&&j.daily.daylight_duration)||[];
-   if(dl.length){var today=dl[dl.length-1]/3600;var hrs=Math.floor(today),mins=Math.round((today-hrs)*60);var trend="";
-    if(dl.length>1){var dmin=Math.round((dl[dl.length-1]-dl[0])/60);trend=(dmin>=0?"+":"")+dmin+" min";}
-    set("sLight",hrs+"h "+mins+"m<span> "+(trend?("/ "+trend):"")+"</span>");}
-  }).catch(function(){});
+ // air (NWS hourly forecast for this hour) + daylight (computed locally)
+ if(window.AUSWX){
+  window.AUSWX.now(GLAT,GLNG).then(function(c){if(c.tempF!=null)set("sAir",c.tempF+"\u00b0<span>F</span>");}).catch(function(){});
+  var dl=window.AUSWX.daylight(GLAT,GLNG);
+  if(dl){var mt=Math.round(dl.today/60),hrs=Math.floor(mt/60),mins=mt%60;var trend=(dl.deltaMin>=0?"+":"")+dl.deltaMin+" min";
+   set("sLight",hrs+"h "+mins+"m<span> / "+trend+"</span>");}
+ }
  // water temp (USGS 00010, prefer Mio) + Mio flow
  fetch("https://waterservices.usgs.gov/nwis/iv/?format=json&sites=04136500,04136000,04137005&parameterCd=00010&siteStatus=all")
   .then(function(r){return r.json();}).then(function(j){
