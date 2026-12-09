@@ -33,7 +33,7 @@ const median=a=>a.slice().sort((x,y)=>x-y)[Math.floor(a.length/2)];
   }
   // Capture the same failure-state first screen for the candidate and two neighboring tools.
   // These are source-rendered screenshots, not evidence of real provider or camera delivery.
-  for(const width of [390,1280])for(const slug of ['rogers-city-freighter-watch','sturgeon-bay-ship-watch','marquette-ore-dock']){
+  for(const width of [360,390,768,1280,1440])for(const slug of ['rogers-city-freighter-watch','sturgeon-bay-ship-watch','marquette-ore-dock']){
    const p=await browser.newPage({viewport:{width,height:900},reducedMotion:'reduce'});try{await p.route('**/api/**',r=>r.fulfill({status:503,json:{}}));await p.route('https://**/*',r=>r.abort());await p.goto(servers.candidate.url+'/'+slug+'/',{waitUntil:'domcontentloaded'});await p.waitForTimeout(600);await p.screenshot({path:out+'/compare-'+slug+'-'+width+'.png'});}finally{await p.close();}
   }
   const medians={};for(const key of Object.keys(roots)){const subset=results.filter(r=>r.key===key);medians[key]={};for(const metric of ['answerMs','fcpMs','lcpMs','mapTop','transferredBytes']){const values=subset.map(r=>r[metric]).filter(Number.isFinite);medians[key][metric]=values.length?median(values):null;}}
