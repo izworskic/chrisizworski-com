@@ -2,7 +2,7 @@
 
 This package is **research and quality governance, not a public-page template**.
 
-## Experience OS 2.0 — governing creative authority (effective on merge)
+## Experience OS 2.1 — governing creative authority (effective on merge)
 Read [EXPERIENCE_OS_2.md](docs/EXPERIENCE_OS_2.md), [value policy](experience-value.json), and [calibration](docs/benchmark-calibration.md). For all substantial visitor work use three genuinely distinct concepts, actual renders, evidenced first-screen and three-hat creative review, EVS >=90 with every dimension >=85 and all vetoes cleared. Run [creative receipt validator](lib/creative-acceptance.mjs) with externally resolved exact head and owner authorization; structural completion is not approval. Engineering retains separate all-hard-gate acceptance under change-intake; eligible active-agent three-hat receipts replace routine outside review in both disciplines. No forced portfolio migration; 1.2.1 historical receipts remain immutable.
 
 ## Version resolution — one active framework
