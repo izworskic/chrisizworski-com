@@ -5534,6 +5534,53 @@
       }
     },
     {
+      "id": "toledo-freighter-watch",
+      "name": "Toledo Maumee River Freighter Watch",
+      "canonical": "https://chrisizworski.com/toledo-freighter-watch/",
+      "aliases": [],
+      "kind": "focused-live-acquisition",
+      "cluster": "great-lakes-shipping",
+      "primaryIntent": "Check recent commercial ship reports around Toledo and Maumee Bay and choose a documented public waterfront viewpoint along the Maumee River.",
+      "seasons": [
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "geographies": [
+        "ohio",
+        "toledo",
+        "maumee-river",
+        "maumee-bay",
+        "lake-erie",
+        "great-lakes"
+      ],
+      "personas": [
+        "ship-watcher",
+        "visitor",
+        "bridge-enthusiast"
+      ],
+      "networkRole": "supporting-destination",
+      "searchTreatment": {
+        "status": "active",
+        "note": "Publication candidate subject to independent acceptance and owner approval. Distinct Toledo river viewing intent; continuous local AIS reception not established, no navigation or arrival forecast."
+      },
+      "searchEvidence": {
+        "status": "not-measured",
+        "note": "Distinct port and public waterfront decision; query demand and search outcomes not measured."
+      },
+      "measurement": {
+        "product": "After approved indexing, assess search discovery, engagement, repeat visits and revenue privately at 28/60/90 days.",
+        "privacy": "No stored personal identifiers, device coordinates or vessel searches."
+      }
+    },
+    {
       "id": "rogers-city-freighter-watch",
       "name": "Rogers City Freighter & Calcite Watch",
       "canonical": "https://chrisizworski.com/rogers-city-freighter-watch/",
@@ -8177,6 +8224,30 @@
       "strength": "optional",
       "surface": "sturgeon-bay-ship-watch",
       "reason": "Open the authorized existing Great Lakes ship tracker."
+    },
+    {
+      "from": "ship-tracker",
+      "to": "toledo-freighter-watch",
+      "type": "regional-handoff",
+      "strength": "strong",
+      "surface": "great-lakes-shipping",
+      "reason": "Choose documented public waterfront viewing places and inspect recent Toledo ship reports."
+    },
+    {
+      "from": "toledo-freighter-watch",
+      "to": "ship-tracker",
+      "type": "broader-tracking",
+      "strength": "optional",
+      "surface": "toledo-freighter-watch",
+      "reason": "Follow vessels elsewhere in the Great Lakes."
+    },
+    {
+      "from": "toledo-freighter-watch",
+      "to": "cuyahoga-river-watch",
+      "type": "sibling-river-watch",
+      "strength": "optional",
+      "surface": "toledo-freighter-watch",
+      "reason": "Compare Toledo and Cleveland working-river viewing decisions."
     },
     {
       "from": "rogers-city-freighter-watch",
