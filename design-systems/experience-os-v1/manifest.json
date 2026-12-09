@@ -64,5 +64,17 @@
     "portfolioMigration": "hold-pending-independent-comparative-evidence",
     "dimensionMinimum": 85,
     "acceptance": "three-hat-v1; active agent by default, independent escalation"
+  },
+  "visualDiscovery": {
+    "contract": "../../docs/VISUAL_DISCOVERY.md",
+    "activation": [
+      "new indexable public tool",
+      "substantial redesign",
+      "explicit preview-image work",
+      "seasonal search conversion investment"
+    ],
+    "commercialOwner": "CI-001",
+    "status": "owner-requested; effective on reviewed merge",
+    "preservesExistingGates": true
   }
 }
