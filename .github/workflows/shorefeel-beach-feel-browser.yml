@@ -82,7 +82,7 @@ jobs:
             --slug "shorefeel-${GITHUB_SHA:0:12}" \
             --owner shorefeel \
             --question "Can a visitor choose a useful visit hour for a named Great Lakes beach while understanding source-dated forecast wind and daily water context without mistaking either for a beach measurement or safety verdict?" \
-            --files "public/assets/shorefeel-beach-detail.js,public/assets/beach-report.js,public/assets/shorefeel-cross-border-map.js,scripts/verify-shorefeel-every-beach-browser.cjs,public/great-lakes-beaches/index.html,public/great-lakes-beaches/bay-city-state-park/index.html,public/great-lakes-beaches/around-the-lakes/park-point-beach-house/index.html,public/great-lakes-beaches/canada/agawa-bay/index.html,package.json,data/beaches.json,lib/shorefeel/nearshore-noaa.js,lib/shorefeel/engine.js,lib/shorefeel/unified-conditions.js" \
+            --files "public/assets/shorefeel-beach-detail.js,public/assets/beach-report.js,public/assets/shorefeel-cross-border-map.js,scripts/verify-shorefeel-every-beach-browser.cjs,public/great-lakes-beaches/index.html,public/great-lakes-beaches/around-the-lakes/index.html,public/great-lakes-beaches/bay-city-state-park/index.html,public/great-lakes-beaches/around-the-lakes/park-point-beach-house/index.html,public/great-lakes-beaches/canada/agawa-bay/index.html,package.json,data/beaches.json,lib/shorefeel/nearshore-noaa.js,lib/shorefeel/engine.js,lib/shorefeel/unified-conditions.js" \
             --add-files "public/assets/shorefeel-day-planner.mjs,public/assets/shorefeel-day-planner.css" \
             --baseline "daadefdd86da70c443b22d958f4e395bd7808dd2" \
             --out "$FOUNDRY_RUN"
