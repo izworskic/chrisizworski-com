@@ -1,13 +1,11 @@
 #!/usr/bin/env node
 'use strict';
-// Render every curated shoreline detail page (50 Michigan + 16 U.S. + 30 Ontario)
-// at all required widths. Synthetic responses test the client contract and interaction,
-// not upstream weather accuracy or the physical skill of any forecast model.
+// Render all 96 curated shoreline detail pages at four widths. Synthetic fixtures
+// validate the client contract and interactions, not upstream forecast accuracy.
 const assert=require('node:assert/strict');
 const fs=require('node:fs'),path=require('node:path'),http=require('node:http');
 const {chromium}=require(process.env.SHORE_PW_MODULE||'playwright');
-const root=path.resolve(__dirname,'../public');
-const dataRoot=path.resolve(__dirname,'../data');
+const root=path.resolve(__dirname,'../public'),dataRoot=path.resolve(__dirname,'../data');
 const output=path.resolve(process.env.SHORE_QA_OUTPUT||'artifacts/shorefeel-beach-qa');
 const NOW=Date.parse('2026-07-15T12:30:00Z'),H=3600000,NOW_ISO=new Date(NOW).toISOString();
 fs.mkdirSync(output,{recursive:true});
@@ -15,31 +13,28 @@ const mime={'.html':'text/html; charset=utf-8','.js':'application/javascript; ch
 const mi=JSON.parse(fs.readFileSync(path.join(dataRoot,'beaches.json'),'utf8')).beaches;
 const us=JSON.parse(fs.readFileSync(path.join(dataRoot,'shorefeel-us-coast.json'),'utf8')).beaches;
 const ca=JSON.parse(fs.readFileSync(path.join(dataRoot,'shorefeel-canada-ontario.json'),'utf8')).locations;
-function loc(b,region){return region==='ca'?b.reference:region==='mi'?{lat:b.lat,lon:b.lng}:{lat:b.lat,lon:b.lon};}
+function coords(b,region){return region==='ca'?b.reference:region==='mi'?{lat:b.lat,lon:b.lng}:{lat:b.lat,lon:b.lon};}
 const cases=[
- ...mi.map(b=>({region:'mi',slug:b.slug,name:b.name,lake:b.lake,swimming:b.swimming!==false,...loc(b,'mi'),path:'/great-lakes-beaches/'+b.slug+'/'})),
- ...us.map(b=>({region:'us',slug:b.slug,name:b.name,lake:b.lake,swimming:true,...loc(b,'us'),path:'/great-lakes-beaches/around-the-lakes/'+b.slug+'/'})),
- ...ca.map(b=>({region:'ca',slug:b.slug,name:b.name,lake:b.lake,swimming:true,...loc(b,'ca'),path:'/great-lakes-beaches/canada/'+b.slug+'/'}))
+ ...mi.map(b=>({region:'mi',slug:b.slug,name:b.name,lake:b.lake,swimming:b.swimming!==false,...coords(b,'mi'),path:'/great-lakes-beaches/'+b.slug+'/'})),
+ ...us.map(b=>({region:'us',slug:b.slug,name:b.name,lake:b.lake,swimming:true,...coords(b,'us'),path:'/great-lakes-beaches/around-the-lakes/'+b.slug+'/'})),
+ ...ca.map(b=>({region:'ca',slug:b.slug,name:b.name,lake:b.lake,swimming:true,...coords(b,'ca'),path:'/great-lakes-beaches/canada/'+b.slug+'/'}))
 ];
-assert.equal(mi.length,50,'Michigan detail catalog');
-assert.equal(us.length,16,'U.S. curated detail catalog');
-assert.equal(ca.length,30,'Ontario detail catalog');
-assert.equal(cases.length,96,'all 96 curated shoreline pages');
-assert.equal(new Set(cases.map(x=>x.path)).size,96,'unique detail routes');
+assert.equal(mi.length,50,'Michigan detail catalog');assert.equal(us.length,16,'U.S. detail catalog');assert.equal(ca.length,30,'Ontario detail catalog');
+assert.equal(cases.length,96,'all 96 curated shoreline pages');assert.equal(new Set(cases.map(x=>x.path)).size,96,'unique detail routes');
 const bySlug=new Map(cases.map(c=>[c.slug,c]));
 let activeCase=cases[0],mode='normal';
-const directions=['W','WSW','SW','S','SE','E','NE','N'];
+function hashId(id){return [...String(id)].reduce((n,c)=>n+c.charCodeAt(0),0)%17;}
 function waterFor(c){
  if(mode==='water-missing')return null;
  const lat=Number.isFinite(c?.lat)?c.lat:44,lon=Number.isFinite(c?.lon)?c.lon:-84;
  return {kind:'satellite',dataset:'GLSEA_ACSPO_GCS',tempF:62,observedAt:new Date(NOW-6*H).toISOString(),distanceKm:1.2,sampleLat:lat+.002,sampleLon:lon+.002};
 }
-function hoursFor(){
- return Array.from({length:12},(_,i)=>({validAt:new Date(NOW+(i+1)*H).toISOString(),airF:60+i,feelsLikeF:58+i,method:'Source forecast apparent temperature',windMph:3+Math.abs(5-i)*1.2,windFrom:directions[i%directions.length]}));
+function hoursFor(offset=0){
+ return Array.from({length:12},(_,i)=>({validAt:new Date(NOW+(i+1)*H).toISOString(),airF:60+offset+i,feelsLikeF:58+offset+i,method:'Source forecast apparent temperature',windMph:3+Math.abs(5-i)*1.2,windFrom:['W','WSW','SW','S','SE','E','NE','N'][i%8]}));
 }
 function issueFor(provider){return new Date(NOW-(mode==='stale'?(provider==='ECCC'?26:20):.5)*H).toISOString();}
 function rowFor(id,c=bySlug.get(String(id).split(':').slice(1).join(':'))){
- const provider=String(id).startsWith('ca:')?'ECCC':'NWS',hours=hoursFor();
+ const provider=c?.region==='ca'||String(id).startsWith('ca:')?'ECCC':'NWS',offset=hashId(id),hours=hoursFor(offset);
  return {id,status:mode==='upcoming'&&provider==='ECCC'?'upcoming':'forecast-based',provider,
   issuedAt:issueFor(provider),validAt:hours[0].validAt,airF:hours[0].airF,feelsLikeF:hours[0].feelsLikeF,
   windMph:hours[0].windMph,windFrom:hours[0].windFrom,method:provider==='ECCC'?'ECCC apparent temperature':'NWS apparent temperature',
@@ -71,8 +66,7 @@ function beachReport(c){
    lake_conditions:{fresh:false,water_temp_f:null,wave_height_ft:null},
    water_quality:{state:'unavailable',status:'unavailable',official_url:'https://mienviro.michigan.gov/nsite/beach/map/results'},
    swim_risk:{state:'unavailable',status:'unavailable',official_url:'https://www.weather.gov/greatlakes/beachhazards'},
-   posted_flag:{state:'unknown',status:'unknown',label:'Check posted flag on arrival',official_url:'https://www.michigan.gov/dnr/education/safety-info/beach-safety'},
-   hazards:[]}]};
+   posted_flag:{state:'unknown',status:'unknown',label:'Check posted flag on arrival',official_url:'https://www.michigan.gov/dnr/education/safety-info/beach-safety'},hazards:[]}]};
 }
 async function fulfill(route,data,status=200){return route.fulfill({status,contentType:'application/json; charset=utf-8',body:JSON.stringify(data)});}
 const server=http.createServer((req,res)=>{
@@ -85,15 +79,14 @@ const server=http.createServer((req,res)=>{
 (async()=>{
  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
  const origin='http://127.0.0.1:'+server.address().port,browser=await chromium.launch({headless:true,args:['--no-sandbox']});
- const widths=[360,390,768,1440],report={totalPages:cases.length,widths,rendered:0,interactions:[],degraded:[],screenshots:[],errors:[]};
+ const widths=[360,390,768,1440],report={totalPages:cases.length,widths,rendered:0,interactions:[],degraded:[],screenshots:[]};
  const miRep=cases.find(c=>c.region==='mi'&&c.slug==='bay-city-state-park')||cases.find(c=>c.region==='mi'&&c.swimming);
  const usRep=cases.find(c=>c.region==='us'),caRep=cases.find(c=>c.region==='ca');
  try{
   for(const width of widths){
    const context=await browser.newContext({viewport:{width,height:900},reducedMotion:'reduce',serviceWorkers:'block'});
    const page=await context.newPage();let pageErrors=[];
-   page.on('pageerror',e=>pageErrors.push(String(e)));
-   await page.clock.install({time:new Date(NOW)});
+   page.on('pageerror',e=>pageErrors.push(String(e)));await page.clock.install({time:new Date(NOW)});
    await page.route('**/api/beaches**',route=>fulfill(route,beachReport(activeCase)));
    await page.route('**/api/shorefeel-us**',async route=>{
     const u=new URL(route.request().url()),id=u.searchParams.get('id'),ids=u.searchParams.get('ids'),slug=u.searchParams.get('beach');
@@ -129,53 +122,43 @@ const server=http.createServer((req,res)=>{
     }
     const overflow=await page.evaluate(()=>({width:document.documentElement.scrollWidth,viewport:document.documentElement.clientWidth}));
     assert.ok(overflow.width<=overflow.viewport+2,c.path+' horizontal overflow at '+width);
-    assert.deepEqual(pageErrors,[],c.path+' browser runtime errors');
-    report.rendered++;
+    assert.deepEqual(pageErrors,[],c.path+' browser runtime errors');report.rendered++;
     if(c===miRep||c===usRep||c===caRep){
      if(c.slug!=='wenonah-park'){
       const select=panel.locator('select'),options=await select.locator('option').evaluateAll(nodes=>nodes.map(n=>n.value));
+      const firstValue=await panel.locator('.sf-day-primary-metric strong').innerText();
+      await page.screenshot({path:path.join(output,'beach-day-'+c.region+'-'+width+'.png'),fullPage:true});
       await select.selectOption(options[1]);
-      const afterSecond=await panel.locator('.sf-day-primary-metric strong').innerText();
-      assert.notEqual(afterSecond,'58°F',c.path+' selected-hour readout changes');
-      await panel.locator('.sf-day-actions button').nth(0).click();
-      assert.equal(await select.inputValue(),options[11],c.path+' warmest-air quick pick');
-      await panel.locator('.sf-day-actions button').nth(1).click();
-      assert.equal(await select.inputValue(),options[5],c.path+' lightest-wind quick pick');
+      assert.notEqual(await panel.locator('.sf-day-primary-metric strong').innerText(),firstValue,c.path+' selected-hour readout changes');
+      await panel.locator('.sf-day-actions button').nth(0).click();assert.equal(await select.inputValue(),options[11],c.path+' warmest-air quick pick');
+      await panel.locator('.sf-day-actions button').nth(1).click();assert.equal(await select.inputValue(),options[5],c.path+' lightest-wind quick pick');
       report.interactions.push({region:c.region,slug:c.slug,width,selection:true,warmest:true,lightest:true});
+      report.screenshots.push('beach-day-'+c.region+'-'+width+'.png');
      }
-     const shot=path.join(output,'beach-day-'+c.region+'-'+width+'.png');
-     await page.screenshot({path:shot,fullPage:true});report.screenshots.push(path.basename(shot));
     }
    }
    await context.close();
   }
-  // Missing water must not remove a valid independent forecast.
   activeCase=usRep;mode='water-missing';
   const context=await browser.newContext({viewport:{width:390,height:900},reducedMotion:'reduce',serviceWorkers:'block'});
   const page=await context.newPage();await page.clock.install({time:new Date(NOW)});
-  await page.route('**/api/beaches**',route=>fulfill(route,beachReport(activeCase)));
   await page.route('**/api/shorefeel-us**',route=>{const u=new URL(route.request().url()),slug=u.searchParams.get('beach');return fulfill(route,legacyUS(slug,activeCase));});
-  await page.route('**/api/shorefeel-ca**',route=>{const u=new URL(route.request().url()),slug=u.searchParams.get('beach');return fulfill(route,legacyCA(slug,activeCase));});
   await page.route('https://**/*',route=>route.abort());
   await page.goto(origin+usRep.path,{waitUntil:'domcontentloaded'});await page.waitForSelector('[data-sf-day-planner] select');
   assert.match(await page.locator('.sf-day-water').innerText(),/No recent, qualified NOAA GLSEA water pixel/);
   assert.equal(await page.locator('.sf-day select').count(),1,'forecast remains usable without water');
-  report.degraded.push('water-missing: independent forecast retained; water context explicitly unknown');
-  await context.close();
-  // A source outage must not leave a stale forecast visible.
+  report.degraded.push('water-missing: independent forecast retained; water context explicitly unknown');await context.close();
   activeCase=caRep;mode='outage';
   const outContext=await browser.newContext({viewport:{width:390,height:900},reducedMotion:'reduce',serviceWorkers:'block'});
   const outPage=await outContext.newPage();await outPage.clock.install({time:new Date(NOW)});
-  await outPage.route('**/api/shorefeel-us**',route=>fulfill(route,{error:'synthetic outage'},503));
   await outPage.route('**/api/shorefeel-ca**',route=>fulfill(route,{error:'synthetic outage'},503));
   await outPage.route('https://**/*',route=>route.abort());
   await outPage.goto(origin+caRep.path,{waitUntil:'domcontentloaded'});await outPage.waitForSelector('[data-sf-day-planner]');
   assert.match(await outPage.locator('.sf-day-empty').innerText(),/could not be verified|unavailable/i);
   assert.equal(await outPage.locator('.sf-day select').count(),0,'no stale hourly values during outage');
-  report.degraded.push('source-outage: stale forecast cleared; official links retained');
-  await outContext.close();
-  // The atlas selection must not retain A's forecast after selecting B and returning to A.
-  activeCase=miRep;mode='normal';
+  report.degraded.push('source-outage: stale forecast cleared; official links retained');await outContext.close();
+  // A→B→A: selecting another shoreline cannot leave the first forecast attached to it.
+  mode='normal';
   const atlasContext=await browser.newContext({viewport:{width:390,height:900},reducedMotion:'reduce',serviceWorkers:'block'});
   const atlas=await atlasContext.newPage();await atlas.clock.install({time:new Date(NOW)});
   await atlas.route('**/api/shorefeel-us**',async route=>{
@@ -185,24 +168,25 @@ const server=http.createServer((req,res)=>{
   });
   await atlas.route('https://**/*',route=>route.abort());
   await atlas.goto(origin+'/great-lakes-beaches/around-the-lakes/',{waitUntil:'domcontentloaded'});
-  await atlas.waitForFunction(()=>document.querySelectorAll('#gl-results button[data-id]').length>=2,{timeout:20000});
-  const buttons=atlas.locator('#gl-results button[data-id]'),ids=await buttons.evaluateAll(nodes=>nodes.slice(0,2).map(n=>n.dataset.id));
-  await buttons.nth(0).click();await atlas.waitForSelector('#gl-forecast-mount [data-sf-day-planner]');
+  await atlas.waitForFunction(()=>document.querySelectorAll('#gl-results button[data-id]').length>=2,null,{timeout:20000});
+  const buttons=atlas.locator('#gl-results button[data-id]');
+  const entries=await buttons.evaluateAll(nodes=>nodes.map(n=>({id:n.dataset.id,name:n.querySelector('strong')?.textContent||n.textContent})));
+  const firstIndex=0,first=entries[firstIndex],secondIndex=entries.findIndex((x,i)=>i>0&&hashId(x.id)!==hashId(first.id));
+  assert.ok(secondIndex>0,'atlas offers two distinct forecast identities');
+  await buttons.nth(firstIndex).click();await atlas.waitForSelector('#gl-forecast-mount [data-sf-day-planner]');
   const firstName=await atlas.locator('#gl-name').innerText(),firstValue=await atlas.locator('#gl-forecast-mount .sf-day-primary-metric strong').innerText();
-  await buttons.nth(1).click();await atlas.waitForFunction(name=>document.querySelector('#gl-name')?.textContent!==name,firstName);
-  await atlas.waitForSelector('#gl-forecast-mount [data-sf-day-planner]');
-  await buttons.nth(0).click();await atlas.waitForFunction(name=>document.querySelector('#gl-name')?.textContent===name,firstName);
-  await atlas.waitForSelector('#gl-forecast-mount [data-sf-day-planner]');
-  assert.equal(await atlas.locator('#gl-forecast-mount .sf-day-primary-metric strong').innerText(),firstValue,'A→B→A restores the correct forecast');
-  report.interactions.push({region:'atlas',sequence:ids,verified:'A-B-A'});
-  await atlas.screenshot({path:path.join(output,'atlas-a-b-a-390.png'),fullPage:true});
-  report.screenshots.push('atlas-a-b-a-390.png');
+  await buttons.nth(secondIndex).click();
+  await atlas.waitForFunction(({name,value})=>document.querySelector('#gl-name')?.textContent!==name&&document.querySelector('#gl-forecast-mount .sf-day-primary-metric strong')?.textContent!==value,{name:firstName,value:firstValue},{timeout:15000});
+  const secondName=await atlas.locator('#gl-name').innerText();
+  await buttons.nth(firstIndex).click();
+  await atlas.waitForFunction(({name,value})=>document.querySelector('#gl-name')?.textContent===name&&document.querySelector('#gl-forecast-mount .sf-day-primary-metric strong')?.textContent===value,{name:firstName,value:firstValue},{timeout:15000});
+  assert.notEqual(firstName,secondName);
+  report.interactions.push({region:'atlas',sequence:[first.id,entries[secondIndex].id,first.id],verified:'A-B-A'});
+  await atlas.screenshot({path:path.join(output,'atlas-a-b-a-390.png'),fullPage:true});report.screenshots.push('atlas-a-b-a-390.png');
   await atlasContext.close();
-  report.errors=[];
   fs.writeFileSync(path.join(output,'report.json'),JSON.stringify(report,null,2)+'\n');
   process.stdout.write(JSON.stringify({totalPages:report.totalPages,viewports:widths,rendered:report.rendered,interactions:report.interactions,degraded:report.degraded,screenshots:report.screenshots.length})+'\n');
  }catch(error){
-  fs.writeFileSync(path.join(output,'report.json'),JSON.stringify({...report,error:String(error),stack:error.stack},null,2)+'\n');
-  throw error;
+  fs.writeFileSync(path.join(output,'report.json'),JSON.stringify({...report,error:String(error),stack:error.stack},null,2)+'\n');throw error;
  }finally{await browser.close();server.close();}
 })().catch(error=>{process.stderr.write(error.stack+'\n');process.exitCode=1;});
