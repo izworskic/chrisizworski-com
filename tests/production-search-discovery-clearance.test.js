@@ -57,26 +57,27 @@ test('production audit follows submitted root maps, dedupes probes and fails clo
 
 const gardenPreviewCases = [
   ['/blog/', '../public/blog/index.html', 'https://chrisizworski.com/assets/search/chris-izworski-public-safety.png', 'image/png'],
-  ['/chris-izworski-freighter-view-farms/', '../public/chris-izworski-freighter-view-farms/index.html', 'https://chrisizworski.com/assets/garden/chris-izworski-small-scale-heirloom-farm-august-2024-bay.jpg', 'image/jpeg'],
+  ['/chris-izworski-freighter-view-farms/', '../public/chris-izworski-freighter-view-farms/index.html', 'https://chrisizworski.com/assets/garden/chris-izworski-backyard-garden-flowers-summer-saginaw-bay.jpg', 'image/jpeg'],
   ['/companion-planting-zone-6a/', '../public/companion-planting-zone-6a/index.html', 'https://chrisizworski.com/assets/garden/chris-izworski-bees-pollinating-flowers-in-the-garden.jpg', 'image/jpeg'],
-  ['/heirloom-seed-saving-guide/', '../public/heirloom-seed-saving-guide/index.html', 'https://chrisizworski.com/assets/garden/chris-izworski-seed-saving-garden-2.jpg', 'image/jpeg'],
+  ['/heirloom-seed-saving-guide/', '../public/heirloom-seed-saving-guide/index.html', 'https://chrisizworski.com/assets/garden/chris-izworski-seed-saving-garden-3.jpg', 'image/jpeg'],
   ['/heirloom-melons-michigan/', '../public/heirloom-melons-michigan/index.html', 'https://chrisizworski.com/assets/garden/chris-izworski-botanical-art-watermelon-illustration-garden.jpg', 'image/jpeg'],
   ['/heirloom-peppers-michigan/', '../public/heirloom-peppers-michigan/index.html', 'https://chrisizworski.com/assets/garden/chris-izworski-shishito-peppers-harvested-from-the-garden.jpg', 'image/jpeg'],
-  ['/heirloom-tomatoes-michigan/', '../public/heirloom-tomatoes-michigan/index.html', 'https://chrisizworski.com/assets/garden/chris-izworski-heirloom-tomato-harvest.jpg', 'image/jpeg'],
-  ['/heirloom-vs-hybrid-seeds/', '../public/heirloom-vs-hybrid-seeds/index.html', 'https://chrisizworski.com/assets/garden/chris-izworski-botanical-art-sunflower-illustration-seed-collection.jpg', 'image/jpeg'],
+  ['/heirloom-tomatoes-michigan/', '../public/heirloom-tomatoes-michigan/index.html', 'https://chrisizworski.com/assets/garden/chris-izworski-garden-scene.jpg', 'image/jpeg'],
+  ['/heirloom-vs-hybrid-seeds/', '../public/heirloom-vs-hybrid-seeds/index.html', 'https://chrisizworski.com/assets/garden/chris-izworski-seed-saving-garden-6.jpg', 'image/jpeg'],
   ['/herbs-michigan/', '../public/herbs-michigan/index.html', 'https://chrisizworski.com/assets/garden/chris-izworski-fresh-basil-growing-in-the-garden-saginaw.jpg', 'image/jpeg'],
   ['/michigan-frost-dates/', '../public/michigan-frost-dates/index.html', 'https://chrisizworski.com/assets/garden/chris-izworski-seeds-sprouting-garden-bay-city-michigan.jpg', 'image/jpeg'],
-  ['/michigan-gardening/', '../public/michigan-gardening/index.html', 'https://chrisizworski.com/assets/garden/chris-izworski-zone-6a-garden-june-2023-bay-city.jpg', 'image/jpeg'],
-  ['/michigan-last-spring-freeze/', '../public/michigan-last-spring-freeze/index.html', 'https://chrisizworski.com/assets/garden/chris-izworski-capillary-mat-seedlings.png', 'image/png'],
-  ['/michigan-native-plants/', '../public/michigan-native-plants/index.html', 'https://chrisizworski.com/assets/garden/chris-izworski-colorful-garden-flowers.jpg', 'image/jpeg'],
-  ['/michigan-seed-libraries/', '../public/michigan-seed-libraries/index.html', 'https://chrisizworski.com/assets/garden/chris-izworski-tomoato-seed-packets.jpg', 'image/jpeg'],
+  ['/michigan-gardening/', '../public/michigan-gardening/index.html', 'https://chrisizworski.com/assets/garden/chris-izworski-garden-3.jpg', 'image/jpeg'],
+  ['/michigan-last-spring-freeze/', '../public/michigan-last-spring-freeze/index.html', 'https://chrisizworski.com/assets/garden-notebook/seedlings.webp', 'image/webp'],
+  ['/michigan-native-plants/', '../public/michigan-native-plants/index.html', 'https://chrisizworski.com/assets/garden/chris-izworski-yellow-garden-blooms-close-up.jpg', 'image/jpeg'],
+  ['/michigan-seed-libraries/', '../public/michigan-seed-libraries/index.html', 'https://chrisizworski.com/assets/garden-notebook/seed-packets.webp', 'image/webp'],
   ['/seed-starting-guide/', '../public/seed-starting-guide/index.html', 'https://chrisizworski.com/assets/garden/chris-izworski-vegetable-seedlings-under-grow-lights-bay-city.jpg', 'image/jpeg'],
   ['/tools/', '../public/tools/index.html', 'https://chrisizworski.com/assets/search/chris-izworski-great-lakes.jpg', 'image/jpeg'],
-  ['/when-to-plant-tomatoes-michigan/', '../public/when-to-plant-tomatoes-michigan/index.html', 'https://chrisizworski.com/assets/garden/chris-izworski-fresh-harvested-tomatoes.jpg', 'image/jpeg'],
-  ['/zone-6a-planting-calendar/', '../public/zone-6a-planting-calendar/index.html', 'https://chrisizworski.com/assets/garden/chris-izworski-zone-6a-garden-september-2023-bay-city.jpg', 'image/jpeg'],
+  ['/when-to-plant-tomatoes-michigan/', '../public/when-to-plant-tomatoes-michigan/index.html', 'https://chrisizworski.com/assets/garden/chris-izworski-garden-scene.jpg', 'image/jpeg'],
+  ['/zone-6a-planting-calendar/', '../public/zone-6a-planting-calendar/index.html', 'https://chrisizworski.com/assets/garden/chris-izworski-zone-6a-garden-october-2024-bay-city.jpg', 'image/jpeg'],
+  ['/chris-izworski-photos/', '../public/chris-izworski-photos/index.html', 'https://chrisizworski.com/assets/garden/chris-izworski-monte-gusto-pole-bean-trellis.jpg', 'image/jpeg'],
 ];
 
-test('18 page previews use distinct topic-specific images and match the image sitemap', async () => {
+test('19 page previews use distinct topic-specific images and match the image sitemap', async () => {
   const sitemap = await readFile(new URL('../public/image-sitemap.xml', import.meta.url), 'utf8');
   const seen = new Set();
   for (const [route, file, expectedImage, expectedType] of gardenPreviewCases) {
@@ -96,7 +97,7 @@ test('18 page previews use distinct topic-specific images and match the image si
     assert.ok(block && block.includes('<image:loc>' + expectedImage + '</image:loc>'), route + ' image sitemap parity');
     await readFile(new URL('../public/' + expectedImage.replace('https://chrisizworski.com/', ''), import.meta.url));
   }
-  assert.equal(seen.size, 18);
+  assert.equal(seen.size, 19);
   const generic = [...sitemap.matchAll(/<image:loc>https:\/\/chrisizworski\.com\/assets\/search\/chris-izworski-gardening\.jpg<\/image:loc>/g)];
-  assert.equal(generic.length, 1, 'the generic image remains only as a single gallery item');
+  assert.equal(generic.length, 0, 'the generic gardening image must not appear in the image sitemap');
 });
