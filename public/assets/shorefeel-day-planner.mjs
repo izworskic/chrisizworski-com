@@ -129,13 +129,18 @@ function waterNote(w,unit){
 export function clear(container){if(container?.isConnected)container.replaceChildren();}
 export async function mountRegistered(container,id,options={}){
  if(!container||!container.isConnected)return null;
- if(id==='mi:wenonah-park')return mountInto(container,{status:'unavailable',provider:'NWS',reason:'Wenonah Park is a riverfront park, not a Great Lakes swimming beach. The beach-day forecast is not applicable here.'},{...options,title:'Waterfront weather'});
+ const finish=panel=>{
+  const section=container.closest('.shorefeel-primary');
+  if(section&&panel){section.classList.add('shorefeel-unified-active');const label=panel.getAttribute('aria-labelledby');if(label)section.setAttribute('aria-labelledby',label);}
+  return panel;
+ };
+ if(id==='mi:wenonah-park')return finish(mountInto(container,{status:'unavailable',provider:'NWS',reason:'Wenonah Park is a riverfront park, not a Great Lakes swimming beach. The beach-day forecast is not applicable here.'},{...options,title:'Waterfront weather'}));
  try{
   const response=await fetch('/api/shorefeel-us?id='+encodeURIComponent(id),{headers:{Accept:'application/json'},signal:AbortSignal.timeout(11000)});
   if(!response.ok)throw Error('Forecast unavailable');
   const packet=await response.json(),guide=id.startsWith('mi:')?'/great-lakes-beaches/'+id.slice(3)+'/':null;
   const row=Array.isArray(packet.results)?packet.results.find(x=>x.id===id||(guide&&x.guide===guide)):null;
   if(packet.version!=='shorefeel-2.0'||packet.mode!=='detail'||packet.results?.length!==1||!row)throw Error('Unexpected forecast contract');
-  return mountInto(container,row,options);
- }catch{return mountInto(container,{status:'unavailable',provider:'NWS',reason:'The shared NWS hourly forecast could not be retrieved. Use the official weather and beach-advisory links below.'},options);}
+  return finish(mountInto(container,row,options));
+ }catch{return finish(mountInto(container,{status:'unavailable',provider:'NWS',reason:'The shared NWS hourly forecast could not be retrieved. Use the official weather and beach-advisory links below.'},options));}
 }

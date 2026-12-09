@@ -33,3 +33,6 @@
 .sf-day[data-compact="false"] .sf-day-primary-metric strong{font-size:clamp(60px,5vw,80px)}
 .sf-day .sf-day-intro{font-size:14px}
 .sf-day-controls>div{min-width:0}
+
+/* When the unified planner is active, remove the superseded field-note scaffolding. */
+.shorefeel-primary.shorefeel-unified-active>.shorefeel-intro,.shorefeel-primary.shorefeel-unified-active>.shorefeel-about-source,.shorefeel-primary.shorefeel-unified-active>.shorefeel-water,.shorefeel-primary.shorefeel-unified-active>.shorefeel-explain{display:none!important}
