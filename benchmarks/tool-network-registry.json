@@ -1946,6 +1946,38 @@
       }
     },
     {
+      "id": "herbs-michigan",
+      "name": "Best Herbs to Grow in Michigan",
+      "canonical": "https://chrisizworski.com/herbs-michigan/",
+      "aliases": [],
+      "kind": "authority-guide",
+      "cluster": "gardening",
+      "primaryIntent": "choose kitchen herbs that come back after a Michigan winter and know which to replant each spring",
+      "seasons": [
+        11,
+        12,
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "geographies": [
+        "michigan-statewide"
+      ],
+      "personas": [
+        "gardener",
+        "seed-saver"
+      ],
+      "networkRole": "support",
+      "searchTreatment": {
+        "status": "new-canonical"
+      },
+      "searchEvidence": {
+        "status": "new-no-GSC"
+      }
+    },
+    {
       "id": "seed-finder",
       "name": "Seed Finder",
       "canonical": "https://chrisizworski.com/seed-finder/",
@@ -8335,6 +8367,62 @@
       "strength": "optional",
       "surface": "gardening",
       "reason": "Melons stall in cold ground; the soil reading tells when beds are warm enough to plant."
+    },
+    {
+      "from": "herbs-michigan",
+      "to": "seed-finder",
+      "type": "decision-next",
+      "strength": "strong",
+      "surface": "gardening",
+      "reason": "A chosen herb opens its packet listings and prices."
+    },
+    {
+      "from": "herbs-michigan",
+      "to": "frost-dates",
+      "type": "evidence-next",
+      "strength": "optional",
+      "surface": "gardening",
+      "reason": "Basil and the tender herbs go out after the local last frost, which moves by weeks across Michigan."
+    },
+    {
+      "from": "herbs-michigan",
+      "to": "seed-saving",
+      "type": "crop-depth",
+      "strength": "optional",
+      "surface": "gardening",
+      "reason": "Basil, dill, cilantro, fennel and parsley set seed the guide sends readers to save."
+    },
+    {
+      "from": "heirloom-tomatoes-michigan",
+      "to": "herbs-michigan",
+      "type": "sibling-discovery",
+      "strength": "optional",
+      "surface": "gardening",
+      "reason": "Tomato growers plant basil at the base of their cages; the herb guide covers it and the rest of the herb bed."
+    },
+    {
+      "from": "heirloom-peppers-michigan",
+      "to": "herbs-michigan",
+      "type": "sibling-discovery",
+      "strength": "optional",
+      "surface": "gardening",
+      "reason": "Pepper growers starting seed under lights can start basil and parsley at the same time."
+    },
+    {
+      "from": "heirloom-melons-michigan",
+      "to": "herbs-michigan",
+      "type": "sibling-discovery",
+      "strength": "optional",
+      "surface": "gardening",
+      "reason": "Gardeners planning the warm-season beds can add the herbs that come back every year."
+    },
+    {
+      "from": "herbs-michigan",
+      "to": "heirloom-tomatoes-michigan",
+      "type": "sibling-discovery",
+      "strength": "optional",
+      "surface": "gardening",
+      "reason": "Basil growers usually grow tomatoes alongside; the tomato guide picks the varieties."
     },
     {
       "from": "seed-finder",
