@@ -154,3 +154,48 @@ h1{font-size:clamp(2.1rem,4.1vw,3.65rem);max-width:1000px;letter-spacing:-.045em
 
 /* Keep the viewpoint key out of the geography and ship-label layer. */
 #map-key{position:static;border:0;border-radius:0;background:transparent;padding:4px 2px;gap:4px 12px;pointer-events:auto;z-index:auto}#map-stage[data-basemap=ready]:has(#harbor-map:not([data-map-scope=destinations])) #map-key{display:flex;flex-wrap:wrap}#map-key li{white-space:normal}.leaflet-tooltip.calcite-vessel-label{white-space:nowrap;width:max-content;max-width: min(220px, 55vw);overflow:hidden;text-overflow:ellipsis;line-height:1.25}
+
+/* Calcite visit desk: the visitor's choice and the geography are one workspace.
+   Keep the DOM, keyboard order and all existing map/data states intact. */
+.visit-rail,.map-workspace{min-width:0}
+.visit-rail .view-context .view-access{background:#f0ede3;border-color:#cbbfa7}
+.visit-rail .view-access-actions{gap:6px}
+.visit-rail .dual-watch #ais-credit{font-size:.74rem;line-height:1.35;margin:4px 0 0}
+.visit-rail .dual-watch #ais-credit:empty{display:none}
+.map-workspace #map-stage{isolation:isolate}
+@media(min-width:1024px){
+ .view-section{display:grid;grid-template-columns:minmax(280px, .72fr) minmax(0, 1.8fr);gap:clamp(20px,3vw,40px);align-items:start;padding-top:20px}
+ .visit-rail .atlas-heading{padding-top:0;display:block}
+ .visit-rail .atlas-heading h2{font-size:clamp(1.55rem,2.4vw,2rem)}
+ .visit-rail .atlas-heading p{margin-top:5px}
+ .visit-rail .choice{grid-template-columns:1fr;gap:8px;margin:12px 0}
+ .visit-rail .choice button{min-height:74px;padding:9px 12px;gap:1px}
+ .visit-rail .choice strong{font-size:1.42rem}
+ .visit-rail .choice small{font-size:.82rem}
+ .visit-rail .view-context .view-access{padding:10px;gap:7px}
+ .visit-rail .view-access-actions{display:grid;grid-template-columns:1fr 1fr}
+ .visit-rail .view-access-actions .action-link{width:100%}
+ .visit-rail .dual-watch[data-observed=true]{grid-template-columns:1fr;gap:8px}
+ .visit-rail .dual-watch[data-observed=true] .signal-actions{display:grid;grid-template-columns:1fr 1fr;min-width:0}
+ .visit-rail .dual-watch[data-observed=false]{min-width:0;align-items:center}
+ .visit-rail .dual-watch .signal-actions{min-width:0}
+ .map-workspace .atlas{display:grid;grid-template-columns:1fr;gap:12px}
+ .map-workspace #harbor-map{height:clamp(410px,54vh,560px)}
+ .map-workspace .atlas aside{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start;gap:0 12px}
+ .map-workspace .atlas aside #place-detail{grid-column:1;grid-row:1}
+ .map-workspace .atlas aside .visit-note{grid-column:1;grid-row:2}
+ .map-workspace .atlas aside .view-photo{grid-column:2;grid-row:1 / span 2}
+ .map-workspace .atlas .view-photo .photo-frame{height:clamp(96px,13vw,160px)}
+}
+@media(max-width:740px){
+ .port-intro .lede{max-width:none}
+ .visit-rail .atlas-heading{padding-top:9px}
+ .visit-rail .choice{margin:7px 0;gap:6px}
+ .visit-rail .choice button{min-height:76px;padding:7px 8px}
+ .visit-rail .view-context .view-access{padding:5px 7px}
+ .visit-rail .view-context{margin-bottom:4px}
+ .visit-rail .dual-watch[data-observed=true]{padding:6px 8px;margin:6px 0}
+ .visit-rail .dual-watch[data-observed=true] #ais-answer{font-size:.83rem;line-height:1.35;margin-bottom:3px}
+ .visit-rail .dual-watch #ais-credit{font-size:.69rem;margin-top:2px}
+ .map-workspace .map-controls{margin-bottom:5px}
+}
