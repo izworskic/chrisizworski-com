@@ -36,17 +36,24 @@ async function query(base,lat,lon,radiusM,outFields){
   distance:String(radiusM),units:'esriSRUnit_Meter',spatialRel:'esriSpatialRelIntersects',
   outFields,returnGeometry:'false',f:'json'});
  let last;
- for(let attempt=0;attempt<3;attempt++){
+ for(let attempt=0;attempt<7;attempt++){
   try{
-   const response=await fetch(base+'?'+params.toString(),{headers:{Accept:'application/json','User-Agent':'ShoreFeel-Geographic-Verification/1.0'},signal:AbortSignal.timeout(15000)});
-   if(response.status===429||response.status>=500)throw new Error('HTTP '+response.status);
+   const response=await fetch(base+'?'+params.toString(),{headers:{Accept:'application/json','User-Agent':'ShoreFeel-Geographic-Verification/1.0'},signal:AbortSignal.timeout(20000)});
+   if(response.status===429||response.status>=500){
+    const retry=response.headers?.get?.('retry-after');
+    const retryMs=retry&&Number.isFinite(Number(retry))?Number(retry)*1000:0;
+    throw Object.assign(new Error('HTTP '+response.status),{retryMs});
+   }
    if(!response.ok)throw new Error('HTTP '+response.status);
    const body=await response.json();if(body.error)throw new Error(body.error.message||'ArcGIS query error');
    if(!Array.isArray(body.features)||body.features.length>100)throw new Error('Unexpected ArcGIS feature collection');
    return body.features;
-  }catch(error){last=String(error);if(attempt<2)await wait(500*(2**attempt));}
+  }catch(error){last=String(error);if(attempt<6){
+   const exponential=Math.min(30000,1000*(2**attempt));
+   await wait(Math.max(exponential,Math.min(60000,error.retryMs||0)));
+  }}
  }
- throw new Error(last||'ArcGIS query failed');
+ throw new Error(last||'ArcGIS query failed after seven attempts');
 }
 function classify(rawNames,expected){
  const names=[...new Set(rawNames.map(normalizeLake).filter(Boolean))];
@@ -56,6 +63,7 @@ function classify(rawNames,expected){
  return {status:'no-match',matched:names};
 }
 async function primary(record){
+ if(record.swimming===false)return {...record,expected:null,status:'not-applicable-non-swimming',radiusM:null,names:[],note:'Non-swimming riverfront; no Great Lakes water-context claim.'};
  const expected=normalizeLake(record.lake);
  if(!expected||!Number.isFinite(record.lat)||!Number.isFinite(record.lon)||
   record.lat<40||record.lat>50||record.lon< -93||record.lon> -75)
@@ -74,6 +82,7 @@ async function primary(record){
  }catch(error){return {...record,expected,status:'source-error',radiusM:null,names:[],error:String(error)};}
 }
 async function regional(record){
+ if(record.swimming===false)return {...record,status:'not-applicable-non-swimming',source:null,names:[],note:'Non-swimming riverfront; Great Lakes context is not assigned.'};
  if(record.region==='us')return {...record,status:'not-applicable',source:null,names:[]};
  const source=record.region==='mi'?MI:ON,field=record.region==='mi'?'AUID_NAME':'OFFICIAL_NAME_LABEL';
  try{
@@ -92,8 +101,10 @@ async function mapLimit(items,limit,fn){
  fs.mkdirSync(OUT,{recursive:true});
  const all=records();
  if(all.length!==96)throw new Error('Expected 96 curated records, found '+all.length);
- const primaryResults=await mapLimit(all,3,primary);
- const regionalResults=await mapLimit(all.filter(r=>r.region!=='us'),3,regional);
+ // Serialize ArcGIS requests to avoid rate-limit bursts; query() applies
+ // bounded Retry-After-aware exponential backoff.
+ const primaryResults=await mapLimit(all,1,primary);
+ const regionalResults=await mapLimit(all.filter(r=>r.region!=='us'),1,regional);
  const byId=new Map(regionalResults.map(r=>[r.id,r]));
  const combined=primaryResults.map(p=>({...p,regional:byId.get(p.id)||{status:'not-applicable'}}));
  const summary={total:combined.length,primaryPass:combined.filter(x=>x.status==='pass').length,

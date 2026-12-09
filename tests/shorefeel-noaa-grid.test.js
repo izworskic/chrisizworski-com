@@ -73,3 +73,5 @@ test('NWS points grid identity and NOAA SBLM4 sensor have honest API provenance'
   assert.equal(blocked.local.forecastStatus,'unavailable');
  }finally{global.fetch=original;}
 });
+
+test('lake normalizer ignores jurisdiction metadata before Great Lakes basin matching',()=>{const {normalizeLake}=require('../lib/shorefeel/nearshore-noaa.js');assert.equal(normalizeLake('Lake Huron (Michigan jurisdiction)'),'Lake Huron');assert.equal(normalizeLake('Lake Erie - Michigan jurisdiction'),'Lake Erie');assert.equal(normalizeLake('Lake Michigan (Michigan jurisdiction)'),'Lake Michigan');});
