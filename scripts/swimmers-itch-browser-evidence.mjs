@@ -17,6 +17,11 @@ const url="http://127.0.0.1:"+server.address().port+"/michigan-swimmers-itch/";
 const browser=await chromium.launch({executablePath:process.env.CHROME_PATH||undefined,headless:true,args:["--no-sandbox"]});
 const screenshots=evidence+"/browser";await mkdir(screenshots,{recursive:true});
 const reports=[];
+// Use the same already-authorized public basemap configuration as the live tool.
+// Never print the returned key or persist it in evidence.
+const liveConfigResponse=await fetch("https://chrisizworski.com/api/carto-basemap-config",{signal:AbortSignal.timeout(10000)});
+assert.ok(liveConfigResponse.ok,"public basemap configuration must be available");
+const liveConfig=await liveConfigResponse.json();assert.equal(liveConfig.provider,"CARTO");assert.ok(typeof liveConfig.key==="string"&&liveConfig.key.trim().length>0,"basemap key available");
 try{
  for(const width of [360,390,768,1440]){
   const context=await browser.newContext({viewport:{width,height:900},reducedMotion:"reduce"});
@@ -55,7 +60,8 @@ try{
     if(p.includes("/observations"))return reply({features:Array.from({length:24},(_,i)=>({properties:{timestamp:new Date(fixed-i*HOUR).toISOString(),windSpeed:{value:10,unitCode:"wmoUnit:km_h-1"},windDirection:{value:0}}}))});
     return reply({features:[]});
    }
-   if(u.hostname==="127.0.0.1"&&p==="/api/carto-basemap-config")return reply({provider:"CARTO",key:"synthetic-browser-fixture"});
+   if(u.hostname==="127.0.0.1"&&p==="/api/carto-basemap-config")return reply(width===390?liveConfig:{provider:"CARTO",key:"synthetic-browser-fixture"});
+   if(u.hostname==="a.basemaps.cartocdn.com"&&width===390)return route.continue();
    if(u.hostname==="a.basemaps.cartocdn.com")return route.fulfill({contentType:"image/png",body:Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAACklEQVR4nGNgAAAAAgABSK+kcQAAAABJRU5ErkJggg==","base64")});
    if(u.hostname==="127.0.0.1"&&p==="/api/beaches"){
     if(u.searchParams.get("view")==="advisories")return reply({generated_at:new Date(fixed).toISOString(),sources:{beachguard:{status:"live",active_alert_count:0}},active_alerts:[]});
@@ -93,7 +99,8 @@ try{
   await page.locator("#share-lake").click();await page.locator("#lake").selectOption("glen");await page.waitForFunction(()=>!document.querySelector("#refresh").disabled);assert.equal(await page.locator("#lake-share-url").isVisible(),false);assert.equal(await page.locator("#lake-share-url").inputValue(),"");
   holdSaved=true;await page.locator("#saved-lake").click();for(let i=0;i<100&&!savedRequested;i++)await new Promise(r=>setTimeout(r,20));assert.ok(savedRequested,"delayed saved request reached fixture");await page.locator("#lake").selectOption("crystal");releaseSaved();holdSaved=false;await page.waitForFunction(()=>!document.querySelector("#refresh").disabled);await new Promise(r=>setTimeout(r,150));assert.equal(await page.locator("#lake").inputValue(),"crystal");
   await page.locator("#clear-lake").click();assert.equal(await page.locator("#saved-lake").isVisible(),false);
-  await page.locator("#browse-lakes summary").click();await page.waitForFunction(()=>document.querySelector("#lake-browser-map.leaflet-container"));const target=discovered.discovery["Higgins Lake"].geometry.lake;
+  await page.locator("#browse-lakes summary").click();await page.waitForFunction(()=>document.querySelector("#lake-browser-map.leaflet-container"));if(width===390){await page.waitForFunction(()=>[...document.querySelectorAll("#lake-browser-map .leaflet-tile-loaded")].some(img=>img.complete&&img.naturalWidth>=256),{},{timeout:25000});await page.locator("#browse-lakes").screenshot({path:screenshots+"/real-browse-map-390.png"});}
+  const target=discovered.discovery["Higgins Lake"].geometry.lake;
   const point=await page.locator("#lake-browser-map").evaluate((node,target)=>{
    const crs=window.L.CRS.EPSG3857,center=crs.latLngToPoint(window.L.latLng(44.8,-85.2),6).round(),p=crs.latLngToPoint(window.L.latLng(target.lat,target.lon),6).round();
    return {x:node.clientWidth/2+p.x-center.x,y:node.clientHeight/2+p.y-center.y};
@@ -107,7 +114,7 @@ try{
   assert.equal(await page.locator(".rank").count(),0);
   assert.match(await page.locator("#answer").textContent(),/unavailable/i);
   assert.equal(errors.length,0,errors.join(";"));
-  reports.push({width,sourceGeometry:"actual acquisition artifact",weatherAndAdvisory:"synthetic behavioral fixtures",scenario:true,connectedState:true,statewideSearch:true,duplicateChoice:true,mapPointSelection:true,sectionSelection:true,savedLake:true,shareRoundtrip:true,staleShareCleared:true,savedSelectionRace:true,coordinateFixtureConstrained:true,basemap:"synthetic tile fixture; actual tile availability not measured",sourceFailure:true,overflow:false,pageErrors:errors});
+  reports.push({width,sourceGeometry:"actual acquisition artifact",weatherAndAdvisory:"synthetic behavioral fixtures",scenario:true,connectedState:true,statewideSearch:true,duplicateChoice:true,mapPointSelection:true,sectionSelection:true,savedLake:true,shareRoundtrip:true,staleShareCleared:true,savedSelectionRace:true,coordinateFixtureConstrained:true,basemap:width===390?"actual CARTO raster tile loaded on the map; other responses remain replayed":"synthetic tile fixture",sourceFailure:true,overflow:false,pageErrors:errors});
   await context.close();
  }
  const context=await browser.newContext({javaScriptEnabled:false,viewport:{width:390,height:844}});
