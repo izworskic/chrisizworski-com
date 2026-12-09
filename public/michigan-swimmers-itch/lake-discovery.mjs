@@ -76,3 +76,8 @@ export function resolveLake(item,payload){
  return {lake,ring,polygon:f.geometry,sourceId:actual.id,acres:actual.acres,segmentCount,sourceLayer:23};
 }
 export async function acquireDiscoveredLake(item,getJson){return resolveLake(item,await getJson(lakeGeometryUrl(item)));}
+
+// Source-qualified references include identity metadata to detect reassigned IDs.
+export function lakeReference(item){return new URLSearchParams({lake:"mi23:"+item.id,name:item.name,county:item.county}).toString();}
+export function parseLakeReference(value){const p=new URLSearchParams(value),m=/^mi23:([1-9]\d{0,14})$/.exec(p.get("lake")??"");if(!m||!p.get("name")||p.get("name").length>70||!p.has("county")||p.get("county").length>70)return null;return {id:Number(m[1]),name:p.get("name"),county:p.get("county")};}
+export async function lookupLakeReference(ref,getJson){if(!ref||!oid(ref.id))throw Error("Invalid lake reference");const u=LAKE_LAYER+"/query?"+new URLSearchParams({objectIds:String(ref.id),outFields:fields,returnGeometry:"false",f:"json"});const p=await getJson(u);if(p?.error||p?.features?.length!==1)throw Error("Saved lake no longer available");const item=row(p.features[0].attributes);if(item.id!==ref.id||norm(item.name)!==norm(ref.name)||norm(item.county)!==norm(ref.county))throw Error("Lake identity changed; search again");return item;}

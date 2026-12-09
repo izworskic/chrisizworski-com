@@ -4,3 +4,5 @@
 #lake-more{background:white;color:var(--ink);margin-bottom:8px}#lake-more[hidden]{display:none}
 
 #browse-lakes{margin:10px 0 16px}#lake-browser-map{height:300px;min-height:220px;background:#e7eeeb;border:1px solid #c9d5d1;border-radius:8px;margin:10px 0}#browse-find{margin-top:8px}#section-controls{padding:12px;border:1px solid #c9d5d1;border-radius:8px;margin-top:12px}#section-controls p{font-size:.92rem;margin:6px 0}#section-controls small{display:block;margin-top:7px}#section-controls button{font-size:.85rem}#map .section-hit{stroke:transparent;stroke-width:12;pointer-events:stroke;cursor:pointer}#map .section-active{stroke:#172f35!important;stroke-width:5;opacity:1}
+
+.skip-link{position:absolute;left:12px;top:-100px;padding:12px;background:#fff;color:var(--ink);z-index:9999}.skip-link:focus{top:12px}.saved-actions{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.saved-actions button,#lake-memory button{background:white;color:var(--ink);font-size:.85rem}#lake-memory{margin-top:12px}#lake-share-url:not([hidden]){display:block;width:100%;margin-top:8px;min-height:44px;font:inherit}button[hidden],#lake-memory[hidden]{display:none}
