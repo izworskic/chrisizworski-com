@@ -289,3 +289,37 @@
   #main-answer .maparea{grid-area:map}
   #main-answer .comparison-details{grid-area:details}
 }
+
+
+/* 360px first-screen budget: compact the map heading without removing evidence.
+   Keep the SVG at the browser gate's 160px minimum while bringing it directly
+   below the decision panel. */
+@media(max-width:680px){
+  #main-answer .maparea{padding-top:0}
+  #main-answer .maparea .maphead{
+    height:14px;
+    min-height:14px;
+    padding:0 2px;
+    gap:4px;
+    line-height:1;
+    flex-wrap:nowrap;
+  }
+  #main-answer .maparea .maphead:before{
+    font-size:.55rem;
+    letter-spacing:.03em;
+    line-height:1;
+    white-space:nowrap;
+  }
+  #main-answer .maparea .maphead strong{
+    font-size:.82rem;
+    line-height:1;
+    white-space:nowrap;
+  }
+  #main-answer .maparea .map-tools{
+    gap:4px;
+    font-size:.68rem;
+    line-height:1;
+    white-space:nowrap;
+  }
+  #main-answer .maparea #map{height:160px;min-height:0}
+}
