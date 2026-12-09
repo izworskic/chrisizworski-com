@@ -104,7 +104,7 @@ jobs:
         timeout-minutes: 8
         run: |
           if test -s build/swimmers-itch-evidence/browser/report.json; then
-            PLAYWRIGHT_MODULE="$RUNNER_TEMP/swimmer-browser/node_modules/playwright" node scripts/swimmers-itch-competitive-benchmark.mjs
+            PLAYWRIGHT_MODULE="$RUNNER_TEMP/swimmer-browser/node_modules/playwright/index.js" node scripts/swimmers-itch-competitive-benchmark.mjs
           else
             echo "No local browser timing evidence; competitive benchmark not measured"
             exit 1
