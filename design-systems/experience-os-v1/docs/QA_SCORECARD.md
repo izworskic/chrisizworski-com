@@ -11,7 +11,7 @@ Use [EXPERIENCE_OS_2.md](EXPERIENCE_OS_2.md) and the machine-readable value poli
 | Communication (C) | 10 | Cognitive efficiency and clear language |
 | Return value and distinctiveness (R) | 10 | Meaningful differentiated value and reason to return |
 
-Each score 0–100; weighted EVS >=90, each >=85; no rounding up, all applicable vetoes cleared, independent creative and separate risk-tiered engineering acceptance under change-intake (three-hat default, independent escalation as required). NOT MEASURED remains ungraded. No points for engineering effort or test count. All 17 hard gates below remain mandatory and noncompensable; never merge while red. No approval from structural checks alone.
+Each score 0–100; weighted EVS >=90, each >=85; no rounding up, all applicable vetoes cleared, adversarial creative and separate risk-tiered engineering acceptance under change-intake (three-hat default, independent escalation as required). NOT MEASURED remains ungraded. No points for engineering effort or test count. All 17 hard gates below remain mandatory and noncompensable; never merge while red. No approval from structural checks alone.
 
 ## Ambitious design and proportionate uncertainty
 

@@ -75,3 +75,26 @@ for(const [name,mut,c] of [
  ['missing creative score',x=>{delete x.scores.U;}],
  ['owner not authorized',()=>{},{...hatContext,ownerAuthorizationVerified:false}]
 ])test('three-hat attack: '+name,()=>{const x=threeHat();mut(x);assert.equal(assessCreative(x,c??hatContext).status,'HOLD');});
+
+// 2.1: separately evidenced same-agent creative and engineering reviews.
+const creativeContext={...hatContext,creativeRisk:'moderate',sameAgentCreativeEligible:true};
+function creativeHats(){const x=threeHat();x.creativeReview={...x.engineeringReview,hats:Object.fromEntries(['white','black','red'].map(h=>[h,{findings:h+' creative fixture',evidence,disposition:'CLEAR'}]))};x.fiveSecond={...x.fiveSecond,evaluator:'builder',blind:false,kind:'synthetic'};return x;}
+test('both three-hat disciplines can use active agent',()=>assert.equal(assessCreative(creativeHats(),creativeContext).status,'STRUCTURALLY_COMPLETE'));
+test('same-agent creative plus independent engineering',()=>{const x=creativeHats();x.engineeringReview=good().engineeringReview;assert.equal(assessCreative(x,creativeContext).status,'STRUCTURALLY_COMPLETE');});
+for(const [name,mut,c] of [
+ ['no external creative eligibility',()=>{},hatContext],
+ ['false eligibility',()=>{},{...creativeContext,sameAgentCreativeEligible:false}],
+ ['critical risk',x=>{x.creativeReview.risk='critical';},{...creativeContext,creativeRisk:'critical'}],
+ ['risk downgrade',x=>{x.creativeReview.risk='low';}],
+ ['unresolved veto',x=>{x.vetoes.purpose.status='VIOLATION';}],
+ ['missing score evidence',x=>{x.scores.V.evidence=[];}],
+ ['missing hat',x=>{delete x.creativeReview.hats.black;}],
+ ['unresolved hat',x=>{x.creativeReview.hats.red.disposition='BLOCKING';}],
+ ['missing hat evidence',x=>{x.creativeReview.hats.white.evidence=[];}],
+ ['wrong reviewer',x=>{x.creativeReview.reviewer='other';}],
+ ['forged blind test',x=>{x.fiveSecond.blind=true;}],
+ ['forged human test',x=>{x.fiveSecond.kind='human';}],
+ ['stale creative head',x=>{x.creativeReview.head='b'.repeat(40);}],
+ ['missing engineering evidence',x=>{x.engineeringReview.evidence=[];}],
+ ['owner not authorized',()=>{},{...creativeContext,ownerAuthorizationVerified:false}]
+])test('creative three-hat attack: '+name,()=>{const x=creativeHats();mut(x);assert.equal(assessCreative(x,c??creativeContext).status,'HOLD');});

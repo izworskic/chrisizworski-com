@@ -87,3 +87,5 @@ The November 25, 2026 provider-specific freeze was superseded by the owner on No
 ## Sources
 
 GitHub Agentic Workflows (github/gh-aw, MIT) rate-limiting controls: concurrency groups, per-user run caps and a daily AI credit ceiling. Reference only: none of them caps open PRs, and they govern only agents run as gh-aw workflows.
+
+**Experience OS creative acceptance:** Active-agent white/black/red three-hat review is the default for eligible low/moderate/high creative risk; independent escalation for critical risk, unresolved material uncertainty, insufficient evidence/competence or stricter owning-repo requirements. Separate creative and engineering judgments may share the agent and evidence. Same-agent first-screen assessment is not blind. Keep applicable EVS/vetoes, real browser/source evidence, exact-head receipts, CI and owner merge authorization; critical governance cannot approve itself.
