@@ -10,7 +10,7 @@ export function legacyRow(region,a){
  const ca=region==='ca';
  return {
   status:ca&&a.isUpcoming?'upcoming':'forecast-based',provider:ca?'ECCC':'NWS',
-  validAt:ca?a.validAt:a.asOf,issuedAt:ca?a.forecastIssueAt:a.issuedAt,
+  validAt:ca?a.validAt:a.asOf,issuedAt:ca?a.forecastIssueAt:a.issuedAt,lake:a.lake||null,
   airF:ca&&finite(a.temperatureC,-60,55)?a.temperatureC*9/5+32:a.airF,
   feelsLikeF:ca&&finite(a.apparentC,-70,60)?a.apparentC*9/5+32:a.feelsLikeF,
   windMph:ca&&finite(a.windKmh,0,180)?a.windKmh/1.609344:a.windMph,
@@ -27,9 +27,10 @@ export function plannerModel(row,now=Date.now()){
  const ready=['forecast-based','upcoming'].includes(row?.status)&&['NWS','ECCC'].includes(row?.provider)&&
   Number.isFinite(issued)&&issued<=now+HOUR&&issued>=now-limit*HOUR;
  const water=row?.water,age=(now-Date.parse(water?.observedAt||''))/HOUR;
- const qualified=water?.kind==='satellite'&&water.dataset==='GLSEA_ACSPO_GCS'&&
-  finite(water.tempF,28.4,96.8)&&finite(water.distanceKm,.1,4)&&finite(age,0,36)&&
-  finite(water.sampleLat,40,50)&&finite(water.sampleLon,-93,-75)?water:null;
+ const expectedLake=normalizeLake(row?.lake);
+ const qualified=water?.kind==='satellite'&&water.dataset==='GLSEA_ACSPO_GCS'&&water.waterbodyVerified===true&&
+  expectedLake&&normalizeLake(water.waterbody)===expectedLake&&finite(water.tempF,28.4,96.8)&&
+  finite(water.distanceKm,0,4)&&finite(age,0,36)&&finite(water.sampleLat,40,50)&&finite(water.sampleLon,-93,-75)?water:null;
  const seen=new Set(),hours=[];
  if(ready&&Array.isArray(row.hours))for(const h of [...row.hours].sort((a,b)=>Date.parse(a?.validAt)-Date.parse(b?.validAt))){
   const t=Date.parse(h?.validAt||'');
