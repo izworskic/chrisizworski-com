@@ -8,7 +8,8 @@ const discovered=new Map();
 let searchRun=0,searchController=null,searchValue="",searchOffset=0,searchSeen=new Set();
 const monitors={crystal:{url:"https://crystallakewatershed.org/lake-level-monitoring/",label:"View hourly Crystal Lake monitor"},glen:{url:"https://www.glenlakeassociation.org/water-levels/#water-temperature-data",label:"View Glen Lake Narrows temperature graph"}};
 const directions=["N","NE","E","SE","S","SW","W","NW"],windArrows=["↓","↙","←","↖","↑","↗","→","↘"];
-let run=0,controller=null,segments=null,live=null,selected=null,currentComparison=null,geometryInfo=null,scenarioActive=false;
+let run=0,controller=null,segments=null,live=null,selected=null,currentComparison=null,geometryInfo=null,scenarioActive=false,sectionIndex=null;
+let browseMap=null,browsePin=null,browsePoint=null,browseLoading=false;
 const el=(tag,attrs={},txt=null)=>{const n=document.createElementNS(SVG,tag);for(const [k,v] of Object.entries(attrs))n.setAttribute(k,v);if(txt!==null)n.textContent=txt;return n;};
 async function json(url,signal,timeout=12000){
  const response=await fetch(url,{signal:AbortSignal.any([signal,AbortSignal.timeout(timeout)]),headers:{Accept:"application/json"}});
@@ -29,16 +30,31 @@ function paintMap(comparison){
  const path=ref&&Array.isArray(rings)?rings.map(r=>r.map(([lon,lat],i)=>(i?"L":"M")+project([(lon-ref.lon)*111320*Math.cos(ref.lat*Math.PI/180),(lat-ref.lat)*111320]).join(",")).join(" ")+" Z").join(" "):segments.map((s,i)=>(i?"L":"M")+project(s.a).join(",")).join(" ")+" Z";
  const description=comparison?"Official outer shoreline with relative onshore wind alignment. A text comparison follows the same values.":"Official outer shoreline; no exposure overlay.";
  map.replaceChildren(el("title",{id:"maptitle"},"North-up lake shoreline"),el("desc",{id:"mapdesc"},description),el("path",{d:path,fill:"#c7e4e7","fill-rule":"evenodd",stroke:"#6d9398","stroke-width":1.5}));
- for(const s of lines){
+ for(const [index,s] of lines.entries()){
   const [x1,y1]=project(s.a),[x2,y2]=project(s.b),v=s.value;
   const color=v===null||v===undefined?"#72999c":v<0.25?"#237b83":v<0.55?"#8b8577":"#b45b26";
-  map.append(el("line",{x1,y1,x2,y2,stroke:color,class:"shore"+(selected&&selected!==s.sector?" dim":"")}));
+  const line=el("line",{x1,y1,x2,y2,stroke:color,class:"shore"+(selected&&selected!==s.sector?" dim":"")+(sectionIndex===index?" section-active":"")});
+  map.append(line);
+  if(comparison){const hit=el("line",{x1,y1,x2,y2,class:"section-hit","data-section":index});hit.addEventListener("click",()=>chooseSection(index));map.append(hit);}
  }
  const bar=1000*scale;if(bar<220){map.append(el("line",{x1:30,y1:365,x2:30+bar,y2:365,stroke:"#15373d","stroke-width":2}),el("text",{x:30,y:355,fill:"#15373d","font-size":12},"1 km"));}
  map.append(el("text",{x:605,y:30,"text-anchor":"middle",fill:"#15373d","font-weight":"bold","font-size":15},"N"),el("path",{d:"M605 35 L599 51 L605 47 L611 51 Z",fill:"#15373d"}));
 }
+function chooseSection(index){
+ const lines=currentComparison?.lines;
+ if(!lines?.length)return;
+ sectionIndex=(index+lines.length)%lines.length;selected=null;
+ for(const button of $("ranks").querySelectorAll("button"))button.setAttribute("aria-pressed","false");
+ paintMap(currentComparison);showSection();
+}
+function showSection(){
+ const lines=currentComparison?.lines,s=sectionIndex===null?null:lines?.[sectionIndex];
+ $("section-controls").hidden=!lines?.length;
+ $("section-detail").textContent=s?s.sector+" shore · section "+(sectionIndex+1)+" of "+lines.length+" · "+(s.value<.25?"Lower":s.value<.55?"Moderate":"Higher")+" wind exposure · "+Math.round(s.value*100)+"% alignment index. Not a measure of illness risk.":"Select a shoreline section on the map, or use the arrows.";
+ $("section-prev").disabled=!lines?.length;$("section-next").disabled=!lines?.length;
+}
 function showRanks(comparison){
- currentComparison=comparison;$("ranks").replaceChildren();
+ currentComparison=comparison;sectionIndex=null;$("ranks").replaceChildren();showSection();
  if(!comparison)return;
  for(const s of comparison.sectors){
   const btn=document.createElement("button");btn.type="button";btn.className="rank";btn.setAttribute("aria-pressed",String(selected===s.name));
@@ -47,7 +63,7 @@ function showRanks(comparison){
   const bar=document.createElement("b");bar.style.width=(s.value*100)+"%";track.append(bar);
   const value=document.createElement("small");value.textContent=s.value<.25?"Less":s.value<.55?"Mixed":"More";
   btn.setAttribute("aria-label",s.name+" shore: "+value.textContent+" directional exposure. Highlight on map.");
-  btn.append(name,track,value);btn.addEventListener("click",()=>{selected=selected===s.name?null:s.name;for(const b of $("ranks").children)b.setAttribute("aria-pressed",String(b===btn&&selected!==null));paintMap(currentComparison);});$("ranks").append(btn);
+  btn.append(name,track,value);btn.addEventListener("click",()=>{sectionIndex=null;showSection();selected=selected===s.name?null:s.name;for(const b of $("ranks").children)b.setAttribute("aria-pressed",String(b===btn&&selected!==null));paintMap(currentComparison);});$("ranks").append(btn);
  }
 }
 function showWind(wind,scenario=false){
@@ -149,6 +165,37 @@ $("lake-search-form").addEventListener("submit",event=>{
  event.preventDefault();searchValue=$("lake-search").value;searchSeen=new Set();$("lake-results").replaceChildren();fetchLakePage(searchValue,0);
 });
 $("lake-more").addEventListener("click",()=>fetchLakePage(searchValue,searchOffset+25));
+$("section-prev").addEventListener("click",()=>chooseSection(sectionIndex===null?0:sectionIndex-1));
+$("section-next").addEventListener("click",()=>chooseSection(sectionIndex===null?0:sectionIndex+1));
+async function openBrowseMap(){
+ if(!$("browse-lakes").open||browseLoading)return;
+ if(browseMap){browseMap.invalidateSize();return;}
+ browseLoading=true;
+ try{
+  if(!window.L)throw Error("Map library unavailable");
+  const config=await fetch("/api/carto-basemap-config",{signal:AbortSignal.timeout(5000)}),c=await config.json();
+  if(!config.ok||c.provider!=="CARTO"||typeof c.key!=="string"||!c.key.trim())throw Error("Basemap unavailable");
+  if(!$("browse-lakes").open)return;
+  browseMap=L.map("lake-browser-map",{scrollWheelZoom:false,zoomAnimation:false,fadeAnimation:false,maxZoom:19}).setView([44.8,-85.2],6);
+  const tile=L.tileLayer("https://a.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png?key="+encodeURIComponent(c.key.trim()),{maxZoom:19,keepBuffer:1,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>'});
+  tile.on("tileerror",()=>put("browse-status","Some map tiles are unavailable. Use the lake-name or coordinate search if you cannot locate the water."));
+  tile.addTo(browseMap);
+  browseMap.on("click",e=>{
+   browsePoint=e.latlng;
+   if(browsePin)browsePin.setLatLng(browsePoint);else browsePin=L.circleMarker(browsePoint,{radius:8,color:"#184c52",fillColor:"#fff",fillOpacity:1}).addTo(browseMap);
+   $("browse-find").disabled=false;put("browse-status","Point selected: "+browsePoint.lat.toFixed(5)+", "+browsePoint.lng.toFixed(5)+". Find lakes at this point.");
+  });
+  put("browse-status","Zoom in, then select a point on the lake.");
+ }catch{put("browse-status","Map unavailable. Use the name or coordinate search above.");}
+ finally{browseLoading=false;}
+}
+$("browse-lakes").addEventListener("toggle",openBrowseMap);
+$("browse-find").addEventListener("click",()=>{
+ if(!browsePoint)return;
+ $("lake-search").value=browsePoint.lat.toFixed(6)+", "+browsePoint.lng.toFixed(6);
+ $("browse-lakes").open=false;$("lake-search-form").requestSubmit();
+ $("lake-search").focus();
+});
 $("lake").addEventListener("change",load);$("refresh").addEventListener("click",load);
 $("try").addEventListener("click",()=>{if(!segments)return;scenarioActive=true;const from=Number($("scenario").value);present({status:"available",bins:Array.from({length:24},()=>({from,mph:6}))},true);$("answer").scrollIntoView({block:"nearest"});});
 $("reset").addEventListener("click",()=>{if(scenarioActive){scenarioActive=false;present(live);}});

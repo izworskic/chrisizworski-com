@@ -7,10 +7,10 @@ import {LAKES,HOUR} from "../public/michigan-swimmers-itch/shore-engine.mjs";
 const require=createRequire(import.meta.url),{chromium}=require(process.env.PLAYWRIGHT_MODULE||"playwright");
 const evidence="build/swimmers-itch-evidence",polygons=JSON.parse(await readFile(evidence+"/polygons.json","utf8")),source=JSON.parse(await readFile(evidence+"/sources.json","utf8"));
 const discovered=JSON.parse(await readFile(evidence+"/discovery.json","utf8"));
-const root=resolve("public/michigan-swimmers-itch"),fixed=Date.parse("2026-07-15T15:00:00Z");
+const vendorRoot=resolve("public/vendor/leaflet"),root=resolve("public/michigan-swimmers-itch"),fixed=Date.parse("2026-07-15T15:00:00Z");
 const types={".html":"text/html",".css":"text/css",".js":"text/javascript",".mjs":"text/javascript"};
 const server=createServer(async(req,res)=>{
- try{const name=new URL(req.url,"http://localhost").pathname.replace(/^\/mic[h]igan-swimmers-itch\/?/,"")||"index.html",path=resolve(root,name);if(!path.startsWith(root+sep))throw Error("invalid");res.writeHead(200,{"Content-Type":types[extname(path)]||"application/octet-stream"});res.end(await readFile(path));}catch{res.writeHead(404);res.end();}
+ try{const name=new URL(req.url,"http://localhost").pathname.replace(/^\/mic[h]igan-swimmers-itch\/?/,"")||"index.html",path=name.startsWith("/vendor/leaflet/")?resolve(vendorRoot,name.slice("/vendor/leaflet/".length)):resolve(root,name);if(!path.startsWith(root+sep)&&!path.startsWith(vendorRoot+sep))throw Error("invalid");res.writeHead(200,{"Content-Type":types[extname(path)]||"application/octet-stream"});res.end(await readFile(path));}catch{res.writeHead(404);res.end();}
 });
 await new Promise(r=>server.listen(0,"127.0.0.1",r));
 const url="http://127.0.0.1:"+server.address().port+"/michigan-swimmers-itch/";
@@ -29,6 +29,7 @@ try{
     const selected=records.find(x=>String(x.item.id)===u.searchParams.get("objectIds"));
     if(selected)return reply({type:"FeatureCollection",features:[{type:"Feature",properties:attrs(selected.item),geometry:selected.geometry.polygon}]});
     if(u.searchParams.has("objectIds"))return route.fulfill({status:503,body:"unavailable"});
+    if(u.searchParams.has("geometry"))return reply({features:records.filter(x=>x.item.name==="Higgins Lake").map(x=>({attributes:attrs(x.item)}))});
     const q=u.searchParams.get("where")??"",second=u.searchParams.get("resultOffset")==="25",page=second?discovered.duplicatePage:discovered.duplicate,items=q.includes("LONG LAKE")?page.matches:records.filter(x=>q.includes(x.item.name.toUpperCase())).map(x=>x.item);
     return reply({features:items.map(item=>({attributes:attrs(item)})),exceededTransferLimit:q.includes("LONG LAKE")&&page.more===true});
    }
@@ -44,6 +45,8 @@ try{
     if(p.includes("/observations"))return reply({features:Array.from({length:24},(_,i)=>({properties:{timestamp:new Date(fixed-i*HOUR).toISOString(),windSpeed:{value:10,unitCode:"wmoUnit:km_h-1"},windDirection:{value:0}}}))});
     return reply({features:[]});
    }
+   if(u.hostname==="127.0.0.1"&&p==="/api/carto-basemap-config")return reply({provider:"CARTO",key:"synthetic-browser-fixture"});
+   if(u.hostname==="a.basemaps.cartocdn.com")return route.fulfill({contentType:"image/png",body:Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAACklEQVR4nGNgAAAAAgABSK+kcQAAAABJRU5ErkJggg==","base64")});
    if(u.hostname==="127.0.0.1"&&p==="/api/beaches"){
     if(u.searchParams.get("view")==="advisories")return reply({generated_at:new Date(fixed).toISOString(),sources:{beachguard:{status:"live",active_alert_count:0}},active_alerts:[]});
     const key=u.searchParams.get("lake");
@@ -63,6 +66,7 @@ try{
   await page.locator(".rank").first().click();
   assert.equal(await page.locator(".rank").first().getAttribute("aria-pressed"),"true");
   assert.ok(await page.locator("#map .dim").count()>0);
+  await page.locator("#section-next").click();assert.match(await page.locator("#section-detail").textContent(),/section 1 of/);assert.equal(await page.locator(".section-active").count(),1);await page.locator("#section-next").click();assert.match(await page.locator("#section-detail").textContent(),/section 2 of/);
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),"horizontal overflow");
   await page.screenshot({path:screenshots+"/crystal-"+width+".png",fullPage:true});
   await page.locator("#lake").selectOption("glen");
@@ -73,6 +77,7 @@ try{
   await page.screenshot({path:screenshots+"/glen-"+width+".png",fullPage:true});
   await page.locator("#lake-search").fill("Long Lake");await page.getByRole("button",{name:"Find lake",exact:true}).click();await page.waitForFunction(()=>document.querySelectorAll(".lake-result").length>1);assert.equal(await page.locator("#lake").inputValue(),"glen");const firstCount=await page.locator(".lake-result").count();await page.locator("#lake-more").click();await page.waitForFunction(n=>document.querySelectorAll(".lake-result").length>n,firstCount);
   await page.locator("#lake-search").fill("Higgins Lake");await page.getByRole("button",{name:"Find lake",exact:true}).click();await page.waitForFunction(()=>document.querySelectorAll(".lake-result").length===1);await page.locator(".lake-result").first().click();await page.waitForFunction(()=>!document.querySelector("#refresh").disabled);assert.match(await page.locator("#mapname").textContent(),/Higgins Lake/i);assert.ok(await page.locator("#map .shore").count()>0);assert.equal(await page.locator("#lake-map-link").isVisible(),true);assert.equal(await page.locator("#try").isEnabled(),true);await page.locator("#try").click();assert.ok(await page.locator(".rank").count()>0);await page.screenshot({path:screenshots+"/discovered-"+width+".png",fullPage:true});
+  await page.locator("#browse-lakes summary").click();await page.waitForFunction(()=>document.querySelector("#lake-browser-map.leaflet-container"));await page.locator("#lake-browser-map").click({position:{x:120,y:100}});assert.equal(await page.locator("#browse-find").isEnabled(),true);await page.locator("#browse-find").click();await page.waitForFunction(()=>document.querySelectorAll(".lake-result").length===1);assert.match(await page.locator("#lake-search").inputValue(),/^-?\d+\.\d+, -?\d+\.\d+$/);await page.locator(".lake-result").first().click();await page.waitForFunction(()=>!document.querySelector("#refresh").disabled);assert.match(await page.locator("#mapname").textContent(),/Higgins Lake/);
   await page.locator("#lake").selectOption("glen");await page.waitForFunction(()=>!document.querySelector("#refresh").disabled);
   failed=true;
   await page.locator("#refresh").click();
@@ -81,7 +86,7 @@ try{
   assert.equal(await page.locator(".rank").count(),0);
   assert.match(await page.locator("#answer").textContent(),/unavailable/i);
   assert.equal(errors.length,0,errors.join(";"));
-  reports.push({width,sourceGeometry:"actual acquisition artifact",weatherAndAdvisory:"synthetic behavioral fixtures",scenario:true,connectedState:true,statewideSearch:true,duplicateChoice:true,sourceFailure:true,overflow:false,pageErrors:errors});
+  reports.push({width,sourceGeometry:"actual acquisition artifact",weatherAndAdvisory:"synthetic behavioral fixtures",scenario:true,connectedState:true,statewideSearch:true,duplicateChoice:true,mapPointSelection:true,sectionSelection:true,basemap:"synthetic tile fixture; actual tile availability not measured",sourceFailure:true,overflow:false,pageErrors:errors});
   await context.close();
  }
  const context=await browser.newContext({javaScriptEnabled:false,viewport:{width:390,height:844}});
