@@ -85,4 +85,5 @@ try{
 }catch(error){add('waterfront-exception',false,'Could not verify the Wenonah non-swimming exception: '+error.message);}
 const output={schemaVersion:1,cases:results};
 process.stdout.write(JSON.stringify(output)+'\n');
-if(results.some(c=>!c.passed))process.exitCode=1;
+// A failed scenario is an expected baseline/candidate observation, not an adapter crash.
+// Foundry evaluates each case from the emitted JSON; the adapter exits nonzero only on execution failure.
