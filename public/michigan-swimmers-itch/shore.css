@@ -167,9 +167,9 @@
   .desk .decision,#dock-guide{display:contents}
   #guide-lake{order:1;margin:0 12px 8px;padding-top:12px}
   .dock-prevention{order:2;margin:0 12px 8px}
-  .guide-limit{order:3;margin:0 12px 9px}
-  .maparea{order:4}
-  .dock-facts{order:5;margin:0 12px}
+  .dock-facts{order:3;margin:0 12px}
+  .guide-limit{order:4;margin:0 12px 9px}
+  .maparea{order:5}
   .comparison-details{order:6}
   .dock-picks{display:flex;grid-template-columns:none;align-items:center;gap:5px}
   .dock-picks .frequent-label{display:block;flex:0 0 50px;margin:0;font-size:.62rem;line-height:1.05;letter-spacing:.02em}
@@ -210,6 +210,9 @@
   .dock-fact p:not(.guide-label){font-size:.84rem;line-height:1.32}
   .maparea{padding-inline:11px}
   .maparea #map{height:166px}
+}
+@media(max-width:360px){
+  .maparea #map{height:144px;min-height:0}
 }
 @media(min-width:681px) and (max-width:950px){
   .desk{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"answer map" "details map";grid-template-rows:auto 1fr;align-items:stretch}
