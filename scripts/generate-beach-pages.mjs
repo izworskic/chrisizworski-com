@@ -177,7 +177,7 @@ ${cameraStylesheet}  <script type="application/ld+json">${json(schema)}</script>
         <h2 id="shorefeel-heading">${beach.swimming === false ? "What will it feel like on the waterfront?" : "What will it feel like at the beach?"}</h2>
 
       </div>
-      <div class="shorefeel-field-reading" data-shorefeel role="group" aria-label="Weather forecast and water evidence for ${html(beach.name)}">
+      <div class="shorefeel-field-reading" data-shorefeel data-shorefeel-mount role="group" aria-label="Weather forecast and water evidence for ${html(beach.name)}">
         <div class="shorefeel-main">
           <span class="shorefeel-overline">${beach.swimming === false ? "Modeled waterfront air comfort" : "Modeled air comfort near the beach"}</span>
           <strong data-shorefeel-value aria-live="polite">Checking forecast</strong>
@@ -185,15 +185,15 @@ ${cameraStylesheet}  <script type="application/ld+json">${json(schema)}</script>
           <span class="shorefeel-time" data-shorefeel-time>Awaiting a recent source timestamp</span>
         </div>
         <div class="shorefeel-interpretation">
-          <h3 data-shorefeel-heading>Listen for the lake breeze</h3>
-          <p data-shorefeel-narrative>Air coming across a Great Lake can change what the day feels like along the sand. Check the wind and water before leaving.</p>
+          <h3 data-shorefeel-heading>Local wind and shelter</h3>
+          <p data-shorefeel-narrative>Wind and shelter can vary along this shore. The area forecast is not a measurement on the sand.</p>
           <p class="shorefeel-wind" data-shorefeel-wind>Wind: checking</p>
         </div>
       </div>
       <div class="shorefeel-about-source">
         <p>${html(fieldNotes[beach.slug])}</p>
       </div>
-      <p class="shorefeel-water" data-shorefeel-water>Nearby NOAA lake temperature is being checked. It will not be mistaken for swimming-area water.</p>
+      <p class="shorefeel-water" data-shorefeel-water>A nearby NOAA GLSEA water pixel, when available, is separate from the water in the swimming area.</p>
       <p class="shorefeel-evidence-link"><a href="${html(waterEvidence.href)}">${html(waterEvidence.label)}</a> <span>${html(waterEvidence.note)}</span></p>
       <details class="shorefeel-explain">
         <summary>Where does this beach outlook come from?</summary>

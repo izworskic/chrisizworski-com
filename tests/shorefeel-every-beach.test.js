@@ -47,11 +47,15 @@ test('shared US and Ontario ShoreFeel layout removes oval and displays source-ba
  const css=read('public/assets/shorefeel-beach-detail.css');
  const js=read('public/assets/shorefeel-beach-detail.js');
  assert.doesNotMatch(css,/\.shore-answer-inner:after\{content:""/,'No decorative oval on answer');
- assert.match(css,/\.shore-value\{font-size:clamp\(4\.1rem/,'large actual modeled comfort');
+ assert.match(css,/\.shore-value\{font-size:clamp\(4\.1rem/,'legacy fallback keeps a readable no-JS value');
+ assert.match(read('public/assets/shorefeel-day-planner.css'),/\.sf-day-primary-metric strong/,'shared primary answer has a single large value');
+ assert.match(read('public/assets/shorefeel-day-planner.css'),/min-height:44px/,'controls meet touch target minimum');
  assert.match(css,/data-status="unavailable"/,'clear distinct no-data sizing');
- assert.match(js,/Forecast hour \(UTC\)/,'unambiguous source time');
+ assert.match(js,/mountInto\(mount,m\.legacyRow\(region,data\)/,'shared primary forecast mount');
+ assert.match(js,/data\.status!=='forecast-based'/,'source status must be explicit');
  assert.match(js,/shorefeel-us\?beach=/);
  assert.match(js,/shorefeel-ca\?beach=/);
+ assert.match(js,/mountInto/);
  for(const region of ['around-the-lakes','canada']){
   for(const b of region==='canada'?ca:us){
    const h=read('public/great-lakes-beaches/'+region+'/'+b.slug+'/index.html');
