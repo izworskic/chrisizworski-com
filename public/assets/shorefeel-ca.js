@@ -17,9 +17,10 @@
  let current=null,lake='All',query='',controller=null,map=null,mapReady=false,markers=new Map(),tilesLoaded=false,tileErrors=0;
  function time(s){const t=Date.parse(s||'');return Number.isFinite(t)?new Intl.DateTimeFormat('en-CA',
   {timeZone:'America/Toronto',month:'short',day:'numeric',hour:'numeric',minute:'2-digit',timeZoneName:'short'}).format(new Date(t)):'Time unavailable';}
- function clearPlanner(){const anchor=$('report-lake-effect');if(anchor?.nextElementSibling?.hasAttribute('data-sf-day-planner'))anchor.nextElementSibling.remove();}
+ function clearPlanner(){const target=$('report-forecast-mount');if(target)target.replaceChildren();}
  function unavailable(reason){
   clearPlanner();
+  import('/assets/shorefeel-day-planner.mjs').then(m=>m.mountInto($('report-forecast-mount'),{status:'unavailable',provider:'ECCC',reason},{unit:'C'})).catch(()=>{});
   tell('report-temp','Forecast unavailable');
   tell('report-method','No recent, sufficiently close ECCC hourly forecast');
   tell('report-wind','Wind unavailable');
@@ -47,6 +48,7 @@
   link('report-detail','/great-lakes-beaches/canada/'+d.slug+'/','Read the complete field note');
   if(controller)controller.abort();
   const signal=new AbortController();controller=signal;
+  import('/assets/shorefeel-day-planner.mjs').then(m=>{if(!signal.signal.aborted&&current===d.slug)m.mountInto($('report-forecast-mount'),{status:'loading',provider:'ECCC',reason:'Checking the nearby ECCC hourly forecast.'},{unit:'C'});}).catch(()=>{});
   fetch('/api/shorefeel-ca?beach='+encodeURIComponent(d.slug),{signal:signal.signal,headers:{Accept:'application/json'}})
    .then(r=>{if(!r.ok)throw new Error('ECCC proxy unavailable');return r.json();})
    .then(a=>{
@@ -63,7 +65,7 @@
     tell('report-lake-effect',influence?.explanation
       ?influence.label+'. '+influence.explanation+' The primary temperature remains ECCC forecast comfort, not a beach thermometer.'
       :'No nearby NOAA offshore water sample verified; actual shoreline warming or cooling remains unknown.');
-    import('/assets/shorefeel-day-planner.mjs').then(m=>{if(!signal.signal.aborted&&current===d.slug)m.mountAfter($('report-lake-effect'),m.legacyRow('ca',a),{unit:'C'});}).catch(()=>{});
+    import('/assets/shorefeel-day-planner.mjs').then(m=>{if(!signal.signal.aborted&&current===d.slug)m.mountInto($('report-forecast-mount'),m.legacyRow('ca',a),{unit:'C'});}).catch(()=>{});
     tell('report-scope','ECCC forecast for '+a.forecastPlace+' about '+a.forecastDistanceKm+
       ' km from this shoreline. This is not an on-sand air measurement or calibrated coastal correction. Beach water test results and safety flags have not been checked.');
    })

@@ -40,35 +40,16 @@
   const u=new URL(location.href);u.searchParams.delete('id');u.searchParams.delete('beach');history.replaceState(null,'',u);
  }
  let plannerRevision=0;
- function renderHours(row){
-  const revision=++plannerRevision,anchor=$('gl-hour-section');
-  if(anchor.nextElementSibling?.hasAttribute('data-sf-day-planner'))anchor.nextElementSibling.remove();
-  if(row?.hours?.length)import('/assets/shorefeel-day-planner.mjs').then(m=>{
-   if(revision===plannerRevision&&selected)m.mountAfter(anchor,row,{unit:units});
-  }).catch(()=>{});
-  const target=$('gl-hours');target.replaceChildren();
-  const rows=(row.hours||[]).filter(h=>Number.isFinite(h.feelsLikeF)&&Number.isFinite(Date.parse(h.validAt))&&Date.parse(h.validAt)+3600000>now());
-  $('gl-hour-section').hidden=!rows.length;
-  for(const h of rows){
-   const div=document.createElement('div'),stamp=document.createElement('span'),v=document.createElement('strong');
-   stamp.textContent=time(h.validAt);v.textContent=fmt(h.feelsLikeF);div.append(stamp,v);target.append(div);
-  }
- }
  function renderDetail(row){
-  if(!selected)return;
-  const current=row?.status==='forecast-based'&&geometry.temperature(row,now())!==null;
-  const upcoming=row?.status==='upcoming'&&Date.parse(row.validAt)>now()&&Number.isFinite(row.feelsLikeF);
-  text('gl-feel',current||upcoming?fmt(row.feelsLikeF):row?'Unavailable':'Checking…');
-  text('gl-feel-label',upcoming?'Upcoming forecast':'ShoreFeel near the beach');
-  text('gl-air',current||upcoming?fmt(row.airF):'—');
-  text('gl-wind',(current||upcoming)&&Number.isFinite(row.windMph)?(units==='F'?Math.round(row.windMph)+' mph':Math.round(row.windMph*1.609344)+' km/h')+(row.windFrom?' '+row.windFrom:''):'—');
-  const water=row?.water,waterOK=water&&Number.isFinite(water.tempF)&&now()-Date.parse(water.observedAt)>=0&&now()-Date.parse(water.observedAt)<=36*3600000;
-  text('gl-water',waterOK?fmt(water.tempF):'—');
-  text('gl-water-note',waterOK?'NOAA offshore analysis · '+water.distanceKm+' km away · '+time(water.observedAt):'No verified nearby offshore reading');
-  const source=current||upcoming?row.method+' · valid '+time(row.validAt)+' · issued '+time(row.issuedAt)+(row.forecastReference?.kind==='city-area'?' · '+row.forecastReference.name+' ('+row.forecastReference.distanceKm+' km away)':''):(row?.reason||(row?'The previous forecast has expired. Select the beach again to refresh.':'Checking the official forecast.'));
-  text('gl-source',source);
-  text('gl-influence',waterOK&&row?.lakeEffect?.explanation?row.lakeEffect.explanation:'Water and wind can influence the air at the shore. No measured or calibrated beach-air correction is available.');
-  renderHours(current||upcoming?row:{});
+  const revision=++plannerRevision,target=$('gl-forecast-mount');
+  if(!target)return;
+  const selectedAt=target.querySelector('select')?.value||null;
+  import('/assets/shorefeel-day-planner.mjs').then(m=>{
+   if(revision!==plannerRevision||!selected)return;
+   m.mountInto(target,row||{status:'loading',provider:'NWS',reason:'Checking the source-dated hourly forecast.'},{unit:units,selectedAt,compact:true});
+  }).catch(()=>{
+   if(revision===plannerRevision){target.replaceChildren();const p=document.createElement('p');p.textContent='The hourly forecast panel could not be loaded. Official beach and advisory links remain available.';target.append(p);}
+  });
  }
  async function select(b,focusMap=false,userAction=false){
   if(!b)return;
