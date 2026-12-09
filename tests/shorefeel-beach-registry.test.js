@@ -53,6 +53,9 @@ test('cross-border map has five lakes, eight states and Ontario; unknowns and no
   assert.ok(Number.isFinite(b.lat)&&Number.isFinite(b.lon));
  }
  assert.equal(map.beaches.length,registry.stats.mapEntries);
+ assert.equal(registry.stats.unknownLake,map.beaches.filter(b=>b.lake===null).length);
+});
+
 test('committed browser catalog is identical to the normalized registry and deterministic',()=>{
  const actual=mapCatalog(registry);
  const firstDiff=(a,b,p='')=>{
