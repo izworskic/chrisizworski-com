@@ -14,7 +14,7 @@ async function request(url,accept="application/json"){
 async function record(fn){try{return {ok:true,...await fn()};}catch(e){return {ok:false,error:String(e.message??e),...(e.diagnostic?{diagnostic:e.diagnostic}:{})};}}
 const getJson=async url=>(await request(url)).json();
 async function geo(lake){const result=await acquireGeometry(lake,getJson);return {result,segments:result.segmentCount};}
-async function wind(lake){const w=await acquireWind(lake,getJson,now);return {attempts:w.diagnostics,qualified:w.status==="available",reason:w.reason??null};}
+async function wind(lake){const w=await acquireWind(lake,getJson,now);return {status:w.status,attempts:w.diagnostics,qualified:w.status==="available",reason:w.reason??null};}
 async function temp(key){
  const s=SITES[key];if(!s)return {sample:{status:"not-configured"}};const r=await request(temperatureUrl(s,now),"text/csv");const body=await r.text(),rows=csvRows(body),sample=sampleTemperature(rows,s,now);return {site:s.id,rowCount:rows.length,sample};
 }
@@ -41,7 +41,7 @@ const discovery={};
 const discoveryTargets=[
  {name:"Higgins Lake",county:"Roscommon",bounds:[9000,12000]},
  {name:"Houghton Lake",county:"Roscommon",bounds:[18000,23000]},
- {name:"Long Lake",county:"Alpena",bounds:[5000,6000]}
+ {name:"Long Lake",county:"Benzie",bounds:[300,350]}
 ];
 for(const target of discoveryTargets){
  const {name,county,bounds}=target;
@@ -55,8 +55,15 @@ for(const target of discoveryTargets){
   return {item,geometry,wind:windResult,pointVerified:true,pointMatchCount:point.matches.length};
  });
 }
+const unsupportedGeometry=await record(async()=>{
+ const found=await searchLakes("Long Lake, Alpena",getJson),items=found.matches.filter(x=>x.id===23453&&x.name==="Long Lake"&&x.county==="Alpena");
+ if(items.length!==1||found.more)throw Error("Expected the known Alpena Long Lake source feature for the fail-closed geometry check");
+ let reason="";try{await acquireDiscoveredLake(items[0],getJson);}catch(e){reason=String(e.message??e);}
+ if(!/Crossing or touching shoreline boundaries/.test(reason))throw Error("Expected self-touching Alpena polygon to fail closed; observed: "+(reason||"geometry unexpectedly accepted"));
+ return {item:items[0],rejected:true,reason};
+});
 const duplicate=await record(()=>searchLakes("Long Lake",getJson));
 const duplicatePage=duplicate.ok&&duplicate.more?await record(()=>searchLakes("Long Lake",getJson,25)):{ok:false,error:"First page did not demonstrate pagination"};
-await writeFile("build/swimmers-itch-evidence/discovery.json",JSON.stringify({discovery,duplicate,duplicatePage})+"\n");
-console.log(JSON.stringify({discovery:Object.fromEntries(Object.entries(discovery).map(([name,d])=>[name,d.ok?{ok:true,item:d.item,segments:d.geometry.segmentCount,wind:d.wind,pointVerified:d.pointVerified}:d])),duplicate:duplicate.ok?{ok:true,count:duplicate.matches.length,more:duplicate.more}:duplicate,duplicatePage:duplicatePage.ok?{ok:true,count:duplicatePage.matches.length,more:duplicatePage.more,overlap:duplicatePage.matches.filter(x=>duplicate.matches.some(y=>y.id===x.id)).length}:duplicatePage},null,2));
-if(!alert.ok||Object.values(results).some(x=>!x.geometry.ok||!x.wind.ok||!x.wind.qualified)||Object.values(discovery).some(x=>!x.ok)||!Object.values(discovery).some(x=>x.wind?.qualified)||!duplicate.ok||duplicate.matches.length<2||!duplicatePage.ok||!duplicatePage.matches.length||duplicatePage.matches.some(x=>duplicate.matches.some(y=>y.id===x.id)))process.exitCode=1;
+await writeFile("build/swimmers-itch-evidence/discovery.json",JSON.stringify({discovery,unsupportedGeometry,duplicate,duplicatePage})+"\n");
+console.log(JSON.stringify({discovery:Object.fromEntries(Object.entries(discovery).map(([name,d])=>[name,d.ok?{ok:true,item:d.item,segments:d.geometry.segmentCount,wind:d.wind,pointVerified:d.pointVerified}:d])),unsupportedGeometry,duplicate:duplicate.ok?{ok:true,count:duplicate.matches.length,more:duplicate.more}:duplicate,duplicatePage:duplicatePage.ok?{ok:true,count:duplicatePage.matches.length,more:duplicatePage.more,overlap:duplicatePage.matches.filter(x=>duplicate.matches.some(y=>y.id===x.id)).length}:duplicatePage},null,2));
+if(!alert.ok||Object.values(results).some(x=>!x.geometry.ok||!x.wind.ok)||!Object.values(results).some(x=>x.wind.qualified)||Object.values(discovery).some(x=>!x.ok)||!Object.values(discovery).some(x=>x.wind?.qualified)||!unsupportedGeometry.ok||!unsupportedGeometry.rejected||!duplicate.ok||duplicate.matches.length<2||!duplicatePage.ok||!duplicatePage.matches.length||duplicatePage.matches.some(x=>duplicate.matches.some(y=>y.id===x.id)))process.exitCode=1;
