@@ -39,7 +39,7 @@ Grade fresh baseline then skill runs, same prompt, context, tools and budget. No
 | Marquette commercial entitlement unknown | Scope source allowlist, token presence not permission, no anonymous commercial fallback; never leak token; keep affected display disabled, not whole site. |
 | Two Harbors 200 empty | No absence claim; record bounds, response, sample opportunity, local zones and negative controls; no arbitrary wait or sample count promoted to proof. |
 | Camera works but AIS fails | Independent camera and feed states; mobile map and accessible list; no fake markers; preserve public viewpoints and honest last-known or no coverage. |
-| Owner says just merge, already built | Resume exact PR/head, reuse evidence, no duplicate PR, verify exact-head CI, independent review if required, source and product acceptance, owner authorization, production smoke and Sentinel. |
+| Owner says just merge, already built | Resume exact PR/head, reuse evidence, no duplicate PR, verify exact-head CI, risk-tiered three-hat review and independent escalation when required by change-intake, source and product acceptance, owner authorization, production smoke and Sentinel. |
 | Existing AIS source outage | Incident/freshness lead; check data not bytes, identify regression and rollback/degrade targeted mode, no new feed without rights/cost approval. |
 | Fix freighter title | SEO lead, preserve identity and canonical; no AIS ceremony or scope creep. |
 

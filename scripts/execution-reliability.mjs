@@ -48,7 +48,7 @@ export function assess(s) {
       if(wellRepo&&r.repo.toLowerCase()!==p.repo.toLowerCase())continue;
       if(wellRepo&&wellPR&&Number(r.pr)!==p.number)continue;
       if(r.repo!==p.repo||r.pr!==p.number||typeof r.head!=="string"||!/^[0-9a-f]{40}$/.test(r.head)){nonconforming.push(c.url);continue}
-      receipts.push({author:c.author,url:c.url,head:r.head,risk:r.risk,independence:r.independence,verdict:r.verdict,edited:c.edited===true});
+      receipts.push({author:c.author,url:c.url,head:r.head,risk:r.risk,independence:r.independence,method:r.method,verdict:r.verdict,edited:c.edited===true});
     }
   }
   if(nonconforming.length){out.review="NONCONFORMING_RECEIPT";out.evidence.review=nonconforming[0];out.blockers.push(...warnings);return stop("REVIEW_REQUIRED","Correct or remove each nonconforming engineering-review marker for this PR (one line, exact repo, numeric pr, full lowercase 40-character head) and reconcile any findings it reports.","Nonconforming receipt marker may report findings: "+[...new Set(nonconforming)].join(", "))}
@@ -59,16 +59,16 @@ export function assess(s) {
   const blocking=exact.filter(r=>r.verdict!=="no-blocking-findings");
   if(blocking.length){out.review="EXACT_HEAD_BLOCKING_FINDINGS";out.evidence.review=blocking[0].url;out.blockers.push(...warnings);return stop("REVIEW_REQUIRED","Fix and verify the exact-head findings from every reviewer, then obtain review of the new head.",blocking.map(r=>r.url).join(", "))}
   if(out.review==="UNRESOLVED_FINDINGS"||summaries.length>1){out.blockers.push(...warnings);return stop("REVIEW_REQUIRED","Obtain or reconcile an eligible exact-head review receipt under change-intake.",out.review)}
-  const qualifying=exact.filter(r=>["low","moderate","high","critical"].includes(r.risk)&&[...independents,"same-agent"].includes(r.independence)&&(r.risk==="low"||independents.includes(r.independence)));
+  const qualifying=exact.filter(r=>["low","moderate","high","critical"].includes(r.risk)&&[...independents,"same-agent"].includes(r.independence)&&(independents.includes(r.independence)||(r.independence==="same-agent"&&(r.risk==="low"||(["moderate","high"].includes(r.risk)&&r.method==="three-hat-v1")))));
   if(new Set(qualifying.map(r=>r.url)).size!==qualifying.length){out.blockers.push(...warnings);return stop("REVIEW_REQUIRED","Inspect duplicated receipt evidence; do not count one comment twice.","Duplicate receipt evidence.")}
-  if(qualifying.length)out.receipts=qualifying.map(r=>({author:r.author,url:r.url,declaredRisk:r.risk,declaredIndependence:r.independence}));
-  if(qualifying.some(r=>r.independence==="same-agent"))warnings.push("SAME-AGENT receipt is valid only for verified low risk with explicit owner authorization.");
+  if(qualifying.length)out.receipts=qualifying.map(r=>({author:r.author,url:r.url,declaredRisk:r.risk,declaredIndependence:r.independence,declaredMethod:r.method??null}));
+  if(qualifying.some(r=>r.independence==="same-agent"))warnings.push("SAME-AGENT receipt requires owner authorization, actual white/black/red findings and risk-appropriate evidence; high-risk uncertainty escalates, critical risk requires independence. The method field is self-reported; verify the substantive receipt.");
   if(out.review==="EXACT_HEAD_NO_FINDINGS")warnings.push("The Codex summary records no risk tier, independence or scope; confirm it did not review its own work and suffices for the tier.");
   if(out.review!=="EXACT_HEAD_NO_FINDINGS"&&qualifying.length){
     if(out.review==="RUNNING")warnings.push("An automatic Codex review is still running at this head; reconcile any findings it posts before merge. It is not required.");
     out.review="ALTERNATIVE_RECEIPT_UNVERIFIED";out.evidence.review=qualifying[0].url;
     out.blockers.push(...warnings);
-    return stop("REVIEW_RECEIPT_NEEDS_VERIFICATION","Authenticate each reviewer and substantive exact-head receipt, classify the cumulative diff yourself (declared risk and independence are self-reported; the shared owner GitHub account proves neither), check comment edit history, reconcile findings from every reviewer and all owner/OS gates manually. Do not request Codex solely because its summary is absent.","Candidate receipt is not certified review or merge authorization.");
+    return stop("REVIEW_RECEIPT_NEEDS_VERIFICATION","Authenticate each reviewer and substantive exact-head receipt, classify the cumulative diff yourself (declared risk and independence are self-reported; the shared owner GitHub account proves neither), verify substantive three-hat evidence where applicable, check comment edit history, reconcile findings from every reviewer and all owner/OS gates manually. Do not request Codex solely because its summary is absent.","Candidate receipt is not certified review or merge authorization.");
   }
   out.blockers.push(...warnings);
   if(out.review!=="EXACT_HEAD_NO_FINDINGS")return stop("REVIEW_REQUIRED","Obtain or reconcile an eligible exact-head review receipt under change-intake.",out.review);

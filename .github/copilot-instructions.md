@@ -6,7 +6,7 @@ For an ordinary request to build, improve or continue a tool, apply [the root to
 
 Read the repository root `AGENTS.md` before any change, starting with its **Start here: where each job starts** table (navigation only; the linked documents keep every requirement), and route tasks and single-lead skills via `docs/PRODUCT_ENGINEERING_OS.md` (`change-intake` before opening a PR). Preserve authoritative extracted-tool repositories, SEO/canonical/Person identity, existing ad configuration, source accuracy, no-Redis policy and all owning-repo test gates.
 
-**Pull request review:** choose review by cumulative risk under `change-intake` section 3. There is no default or mandatory Codex review: use the least expensive capable eligible reviewer, independent review for moderate, high and critical risk, exact-head receipts, and the owner's explicit merge authorization.
+**Pull request review:** choose review by cumulative risk under `change-intake` section 3. There is no default or mandatory Codex review: use the active agent's three-hat stress test by default for low/moderate/high risk, escalate unresolved high risk, retain independent critical review, exact-head receipts, and the owner's explicit merge authorization.
 
 **Growth figures stay private:** never put Search Console, GA4 or AdSense figures (clicks, impressions, CTR, position, earnings, RPM, views, sessions) in commits, PRs, reviews, comments, issues or docs. Cite page paths and direction only (AGENTS.md, Private growth data for agents).
 

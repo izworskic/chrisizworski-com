@@ -47,3 +47,31 @@ test('nested policy weights and vetoes cannot be mutated',()=>{assert.throws(()=
 
 test('exact decimal threshold and no rounding of overprecision',()=>{const x=good();[85,85,89,97,96,98].forEach((n,i)=>x.scores[Object.keys(policy.dimensions)[i]].score=n);assert.equal(assessCreative(x).evs,90);assert.equal(assessCreative(x).status,'STRUCTURALLY_COMPLETE');x.scores.R.score=97.99;assert.equal(assessCreative(x).status,'HOLD');x.scores.R.score=98.001;assert.equal(assessCreative(x).evs,null);});
 test('fragment aliases are one document, not two examples',()=>{for(const kind of ['external','internal']){const x=good();x.references.filter(r=>r.kind===kind).forEach((r,i)=>r.url='https://'+kind+'.example/#'+i);assert.equal(assessCreative(x).status,'HOLD');}});
+
+// Three-hat engineering is separate from independent creative acceptance.
+// Synthetic records exercise structure only; they do not establish actual eligibility.
+const hatContext={...context,engineeringRisk:'moderate',sameAgentEngineeringEligible:true};
+function threeHat(){const x=good();x.engineeringReview={head,reviewer:x.implementer,independence:'SAME-AGENT',method:'three-hat-v1',risk:'moderate',riskRationale:'fixture',status:'ACCEPTED',evidence,hats:Object.fromEntries(['white','black','red'].map(h=>[h,{findings:h+' fixture',evidence,disposition:'CLEAR'}]))};return x;}
+test('eligible three-hat engineering retains independent creative acceptance',()=>{assert.equal(assessCreative(threeHat(),hatContext).status,'STRUCTURALLY_COMPLETE');});
+test('eligible high-risk three-hat requires externally resolved eligibility',()=>{const x=threeHat();x.engineeringReview.risk='high';assert.equal(assessCreative(x,{...hatContext,engineeringRisk:'high'}).status,'STRUCTURALLY_COMPLETE');assert.equal(assessCreative(x,{...hatContext,engineeringRisk:'high',sameAgentEngineeringEligible:false}).status,'HOLD');});
+test('eligible low-risk three-hat',()=>{const x=threeHat();x.engineeringReview.risk='low';assert.equal(assessCreative(x,{...hatContext,engineeringRisk:'low'}).status,'STRUCTURALLY_COMPLETE');});
+for(const [name,mut,c] of [
+ ['missing external risk',()=>{},context],
+ ['critical self-review',x=>{x.engineeringReview.risk='critical';},{...hatContext,engineeringRisk:'critical'}],
+ ['mismatched declared risk',x=>{x.engineeringReview.risk='low';}],
+ ['unknown eligibility',()=>{},{...hatContext,sameAgentEngineeringEligible:undefined}],
+ ['false eligibility',()=>{},{...hatContext,sameAgentEngineeringEligible:false}],
+ ['receipt cannot self-authorize',x=>{x.sameAgentEngineeringEligible=true;},context],
+ ['no method',x=>{delete x.engineeringReview.method;}],
+ ['no risk rationale',x=>{delete x.engineeringReview.riskRationale;}],
+ ['missing white hat',x=>{delete x.engineeringReview.hats.white;}],
+ ['missing black evidence',x=>{x.engineeringReview.hats.black.evidence=[];}],
+ ['unresolved red finding',x=>{x.engineeringReview.hats.red.disposition='BLOCKING';}],
+ ['empty findings',x=>{x.engineeringReview.hats.red.findings=' ';}],
+ ['incorrect reviewer identity',x=>{x.engineeringReview.reviewer='another';}],
+ ['stale engineering review',x=>{x.engineeringReview.head='b'.repeat(40);}],
+ ['creative self-review',x=>{x.creativeReview.reviewer=x.implementer;}],
+ ['failed creative veto',x=>{x.vetoes.purpose.status='VIOLATION';}],
+ ['missing creative score',x=>{delete x.scores.U;}],
+ ['owner not authorized',()=>{},{...hatContext,ownerAuthorizationVerified:false}]
+])test('three-hat attack: '+name,()=>{const x=threeHat();mut(x);assert.equal(assessCreative(x,c??hatContext).status,'HOLD');});
