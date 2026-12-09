@@ -54,6 +54,11 @@ jobs:
           node scripts/experience-foundry.mjs assess --run experience-foundry/drafts/swimmers-itch-quick-pick-repair/run.json
           node scripts/experience-foundry.mjs prove --run experience-foundry/drafts/swimmers-itch-quick-pick-repair/run.json --out build/experience-foundry/swimmers-itch-quick-pick-repair-proof
           node scripts/experience-foundry.mjs assess --run experience-foundry/drafts/swimmers-itch-quick-pick-repair/run.json --proof build/experience-foundry/swimmers-itch-quick-pick-repair-proof/proof.json
+          node scripts/experience-foundry.mjs improve --slug swimmers-itch-visual-hierarchy-repair --owner michigan-swimmers-itch --question "Can a dockside visitor see a concise lake decision and its actual shoreline on the first phone screen, with a balanced tablet layout, full remembered-lake label and accessible source details?" --files "$FILES" --baseline 6461c8f7ee9686caa89fd7e66936305e64ce31df --out experience-foundry/drafts/swimmers-itch-visual-hierarchy-repair
+          node experience-foundry/examples/swimmers-itch-dock-assignment.mjs experience-foundry/drafts/swimmers-itch-visual-hierarchy-repair/run.json
+          node scripts/experience-foundry.mjs assess --run experience-foundry/drafts/swimmers-itch-visual-hierarchy-repair/run.json
+          node scripts/experience-foundry.mjs prove --run experience-foundry/drafts/swimmers-itch-visual-hierarchy-repair/run.json --out build/experience-foundry/swimmers-itch-visual-hierarchy-repair-proof
+          node scripts/experience-foundry.mjs assess --run experience-foundry/drafts/swimmers-itch-visual-hierarchy-repair/run.json --proof build/experience-foundry/swimmers-itch-visual-hierarchy-repair-proof/proof.json
       - uses: actions/upload-artifact@v4
         if: always()
         with:
