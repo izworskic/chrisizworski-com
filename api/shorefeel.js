@@ -114,7 +114,7 @@ async function buildBeachForecast(placeKey,cells,now){
     const f=BF.beachForecast(b,level,await refFor(m.analysisAt),leads);
     if(f)out.push(f);
   }
-  if(!out.length)return {status:'unavailable',reason:'No beach had both a recent measured level and a model reference',cycle:cycle.time.toISOString()};
+  if(!out.length)return {status:'unavailable',reason:'No beach had both an eligible recent GLSEA analysis and a model reference',cycle:cycle.time.toISOString()};
   return {status:'available',cycle:cycle.time.toISOString(),beaches:out,
     source:{name:'NOAA Lake Michigan-Huron Operational Forecast System (LMHOFS)',url:'https://tidesandcurrents.noaa.gov/ofs/lmhofs/lmhofs.html'},
     method:'Measured level (NOAA satellite pixel) plus the lake model\'s own forecast change. The model\'s absolute temperature is not used: it ran about 3.8°F off buoys.',
