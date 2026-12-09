@@ -25,5 +25,5 @@ test('all detail and explorer renderers use the same primary mount API',()=>{
  }
  const module=fs.readFileSync(path.join(__dirname,'../public/assets/shorefeel-day-planner.mjs'),'utf8');
  assert.match(module,/export function mountInto/);assert.doesNotMatch(module,/export function mountAfter/);
- assert.match(module,/Source-area wind, not surveyed beach exposure/);assert.match(module,/analysis date/);assert.match(module,/acquisition time/);assert.match(module,/offshore analysis/);assert.doesNotMatch(module,/onshore wind|offshore wind|alongshore wind|wind.{0,40}(?:onshore|offshore|alongshore)/i);
+ assert.match(module,/Source-area wind, not surveyed beach exposure/);assert.match(module,/analysis date/);assert.match(module,/acquisition time/);assert.match(module,/Offshore context only/);assert.match(module,/±10 days/);assert.doesNotMatch(module,/onshore wind|offshore wind|alongshore wind|wind.{0,40}(?:onshore|offshore|alongshore)/i);
 });
