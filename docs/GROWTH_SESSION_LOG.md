@@ -2654,3 +2654,7 @@ This is an operational journal, not a record of proven ranking lift unless measu
 - Each run starts from the commit of the workflow's last successful run, so pages from a failed run (IndexNow error, sitemap outage after retries) go out with the next deploy.
 - Known gap: a page whose HTML is produced only at build and whose source change does not touch its committed HTML or sitemap `lastmod` is not sent. Bing indexing outcomes NOT MEASURED.
 - Review: same-agent (Claude). Next: after the owner merges, confirm the first production run's log shows the expected URLs and an HTTP 200 or 202 from IndexNow.
+
+### 2026-12-09 | IndexNow manual send
+- #2210 merged; its first production run worked and had no changed pages to send. The owner asked to send the Welland Canal and Two Harbors pages, which went live before the workflow existed. This adds a manual run with a `urls` input to the same workflow; only pages in a live hub sitemap are sent, and manual runs never become the base for the automatic diff. No Vercel function, cron or build.
+- Next: after the owner merges, run it once with `/welland-canal/` and `/two-harbors-ore-dock/` and confirm HTTP 200 or 202.

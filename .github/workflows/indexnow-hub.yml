@@ -4,8 +4,17 @@ name: IndexNow hub changes
 # production deploy. Only URLs listed in a live hub sitemap are sent. Runs on GitHub
 # Actions only: no Vercel function, cron or extra build. The key file is public by
 # design (IndexNow verifies ownership by fetching it from the site).
+# A manual run (Actions > IndexNow hub changes > Run workflow) sends the pages you list,
+# for example pages that went live before this workflow existed; only pages in a live
+# hub sitemap are sent.
 on:
   deployment_status:
+  workflow_dispatch:
+    inputs:
+      urls:
+        description: Full chrisizworski.com page URLs to send, separated by spaces or commas
+        required: true
+        type: string
 
 permissions:
   contents: read
@@ -18,9 +27,10 @@ concurrency:
 jobs:
   submit:
     if: >-
+      github.event_name == 'workflow_dispatch' || (
       github.event.deployment_status.state == 'success' &&
       github.event.deployment.environment == 'Production' &&
-      github.event.deployment.creator.login == 'vercel[bot]'
+      github.event.deployment.creator.login == 'vercel[bot]')
     runs-on: ubuntu-latest
     timeout-minutes: 10
     env:
@@ -31,13 +41,19 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ${{ github.event.deployment.sha }}
+          ref: ${{ github.event.deployment.sha || github.sha }}
           fetch-depth: 1
           persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: List the requested pages that are in live sitemaps
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          REQUESTED_URLS: ${{ inputs.urls }}
+        run: node scripts/indexnow-changed-urls.mjs --urls "$REQUESTED_URLS" --live --out /tmp/indexnow.json
       - name: Find the last commit already processed
+        if: github.event_name == 'deployment_status'
         id: base
         shell: bash
         run: |
@@ -64,12 +80,12 @@ jobs:
           fi
           echo "sha=$BASE" >> "$GITHUB_OUTPUT"
       - name: List changed pages in live sitemaps
-        if: steps.base.outputs.sha != '' && steps.base.outputs.sha != github.event.deployment.sha
+        if: github.event_name == 'deployment_status' && steps.base.outputs.sha != '' && steps.base.outputs.sha != github.event.deployment.sha
         env:
           BASE_SHA: ${{ steps.base.outputs.sha }}
         run: node scripts/indexnow-changed-urls.mjs --base "$BASE_SHA" --head "$HEAD_SHA" --live --out /tmp/indexnow.json
       - name: Submit to IndexNow
-        if: steps.base.outputs.sha != '' && steps.base.outputs.sha != github.event.deployment.sha
+        if: github.event_name == 'workflow_dispatch' || (steps.base.outputs.sha != '' && steps.base.outputs.sha != github.event.deployment.sha)
         shell: bash
         run: |
           set -euo pipefail

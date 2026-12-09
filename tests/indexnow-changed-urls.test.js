@@ -6,7 +6,7 @@ import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import {
   KEY, KEY_LOCATION, MAX_URLS, buildPayload, fetchLiveUrls, parseSitemapEntries, parseSitemapIndex,
-  pathCandidatesForFile, readCommitted, selectChangedUrls,
+  pathCandidatesForFile, readCommitted, selectChangedUrls, selectRequestedUrls,
 } from '../scripts/indexnow-changed-urls.mjs';
 
 const sitemap = entries => `<?xml version="1.0"?><urlset>${entries.map(([loc, lastmod]) => `<url><loc>${loc}</loc>${lastmod ? `<lastmod>${lastmod}</lastmod>` : ''}</url>`).join('\n')}</urlset>`;
@@ -49,6 +49,14 @@ test('nothing changed means nothing is submitted, and the list is capped', () =>
   const many = Array.from({ length: MAX_URLS + 5 }, (_, i) => `${H}/p${i}/`);
   const capped = selectChangedUrls({ headSitemaps: { s: sitemap(many.map(loc => [loc, '2026-12-09'])) }, liveUrls: many });
   assert.equal(capped.length, MAX_URLS);
+});
+
+test('requested pages are sent only when they are in a live hub sitemap', () => {
+  const live = [`${H}/welland-canal/`, `${H}/two-harbors-ore-dock/`, 'https://picturedrocks.chrisizworski.com/'];
+  assert.deepEqual(selectRequestedUrls([`${H}/welland-canal/`, ` ${H}/two-harbors-ore-dock/ `, '', `${H}/welland-canal/`, `${H}/noindex-pilot/`, 'https://picturedrocks.chrisizworski.com/', 'not a url', `http://chrisizworski.com/welland-canal/`], live), {
+    accepted: [`${H}/two-harbors-ore-dock/`, `${H}/welland-canal/`],
+    rejected: [`${H}/noindex-pilot/`, 'https://picturedrocks.chrisizworski.com/', 'not a url', 'http://chrisizworski.com/welland-canal/'],
+  });
 });
 
 test('payload uses the hub host, the committed key and its live location', () => {
@@ -116,6 +124,11 @@ test('workflow runs only after a successful Vercel production deploy and adds no
   assert.doesNotMatch(workflow, /contents: write|secrets\./);
   assert.match(workflow, /scripts\/indexnow-changed-urls\.mjs/);
   assert.match(workflow, /--live/);
+  // A manual run sends listed pages; its input reaches the shell only through an environment variable.
+  assert.match(triggers, /\n\s+workflow_dispatch:/);
+  assert.match(workflow, /REQUESTED_URLS: \$\{\{ inputs\.urls \}\}/);
+  assert.match(workflow, /--urls "\$REQUESTED_URLS"/);
+  assert.doesNotMatch(workflow.replace(/REQUESTED_URLS: \$\{\{ inputs\.urls \}\}/, ''), /inputs\.urls/);
   // Base is the last commit this workflow fully processed, so a failed run's pages are retried next time.
   assert.match(workflow, /actions\/workflows\/indexnow-hub\.yml\/runs\?event=deployment_status&status=success/);
   assert.match(workflow, new RegExp(KEY));
