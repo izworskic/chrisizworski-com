@@ -281,11 +281,12 @@ The linked SKILL.md is the actual method. This index describes routing and expec
 | [photo-sourcing](../.agents/skills/photo-sourcing/SKILL.md) | Real-place photos for a tool, unknown photo source or license, photo QA | Credit record, place confirmation and license verdict per photo | When a page needs or reviews real-place photos |
 | [custom-basemap](../.agents/skills/custom-basemap/SKILL.md) | Tool maps that look stock or depend on third-party tiles | Regional extract, host decision with range test, shared style and one pilot | When building or redesigning a tool map |
 
-### Scientific and analytical intelligence (11)
+### Scientific and analytical intelligence (12)
 
 | Skill | Select when | Required output | Routing |
 | --- | --- | --- | --- |
 | [environmental-intelligence](../.agents/skills/environmental-intelligence/SKILL.md) | Weather, ice, wind or shoreline calculations | Source and units ledger, held-out comparison | Candidate; evaluate first |
+| [shoreline-microclimate-validation](../.agents/skills/shoreline-microclimate-validation/SKILL.md) | Shoreline wind exposure, waterbody geometry and beach-air microclimate claims | Source/time ledger, geometry review, explicit abstention and held-out paired validation before numeric correction | Candidate; [trigger/paired eval](skill-evals/shoreline-microclimate-validation.md) required |
 | [ais-os](../.agents/skills/ais-os/SKILL.md) | Ship/freighter watch, AIS activation, coverage, source or passage data | [AIS lifecycle](AIS_OS.md), shared adapter reuse, bounded rights/coverage, claim-scoped release and monitoring | Candidate; [trigger/paired eval](skill-evals/ais-os.md) required; domain method, not a replacement for incident, design or release leads |
 | [movement-intelligence](../.agents/skills/movement-intelligence/SKILL.md) | Time-stamped tracks or AIS movement | Validated trajectory, observed/inferred/forecast separation | Candidate; evaluate first |
 | [calibrated-prediction](../.agents/skills/calibrated-prediction/SKILL.md) | Forecasts, dates, ETAs, probabilities | Out-of-time validation, naive baseline and uncertainty | Candidate; evaluate first |

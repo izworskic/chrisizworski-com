@@ -5,6 +5,7 @@ Added as draft adoption candidates on 2026-11-24. These workflows extend Python 
 | Skill | Proposed first pilot | Upstream sources |
 | --- | --- | --- |
 | [environmental-intelligence](../.agents/skills/environmental-intelligence/SKILL.md) | Beach Real Feel | [Unidata/MetPy](https://github.com/Unidata/MetPy), [blaylockbk/Herbie](https://github.com/blaylockbk/Herbie), [pydata/xarray](https://github.com/pydata/xarray) |
+| [shoreline-microclimate-validation](../.agents/skills/shoreline-microclimate-validation/SKILL.md) | ShoreFeel shoreline wind exposure and microclimate claims | Existing NWS, ECCC, GLSEA and independently held-out shoreline observations |
 | [movement-intelligence](../.agents/skills/movement-intelligence/SKILL.md) | Freighter Central | [movingpandas/movingpandas](https://github.com/movingpandas/movingpandas), [turfjs/turf](https://github.com/turfjs/turf) |
 | [calibrated-prediction](../.agents/skills/calibrated-prediction/SKILL.md) | Soo Locks arrival windows | [Nixtla/statsforecast](https://github.com/Nixtla/statsforecast), [scikit-learn-contrib/MAPIE](https://github.com/scikit-learn-contrib/MAPIE), [online-ml/river](https://github.com/online-ml/river) |
 | [geospatial-intelligence](../.agents/skills/geospatial-intelligence/SKILL.md) | Michigan Snowmobile | [turfjs/turf](https://github.com/turfjs/turf), [maplibre/maplibre-gl-js](https://github.com/maplibre/maplibre-gl-js), [protomaps/PMTiles](https://github.com/protomaps/PMTiles) |

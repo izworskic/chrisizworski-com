@@ -1,16 +1,16 @@
 {
   "schema": 1,
-  "auditedRevision": "0e42ef28fffb7ab8bb9653b4e02a8ca1c7561faa",
-  "auditDate": "2026-11-25",
-  "status": "inventory-and-framework-evaluated-per-skill-not-verified",
+  "auditedRevision": "5d84624d68a4119c24ea0cf631bb94b7ea0b76e7",
+  "auditDate": "2026-12-09",
+  "status": "inventory-current-behavior-not-verified",
   "inventory": {
-    "logicalSkills": 48,
-    "mirrorFiles": 141,
-    "codex": 48,
-    "claude": 48,
-    "copilot": 45,
+    "logicalSkills": 49,
+    "mirrorFiles": 144,
+    "codex": 49,
+    "claude": 49,
+    "copilot": 46,
     "mirrorBlobMismatches": 0,
-    "dedicatedCaseSuites": 48,
+    "dedicatedCaseSuites": 49,
     "withoutDedicatedCasesLocated": 0,
     "behaviorallyEvaluated": 0,
     "provenByPairedEvidence": 0
@@ -954,6 +954,29 @@
       "implementationEvidence": []
     },
     {
+      "id": "shoreline-microclimate-validation",
+      "family": "Scientific and analytical intelligence",
+      "scope": "Shoreline-specific waterbody geometry, wind exposure and beach-air microclimate claims",
+      "expectedOutput": "Source-time and wind ledger, waterbody/shoreline geometry review, explicit abstention and held-out paired validation before numerical correction",
+      "routing": "Candidate; evaluate first; not for ordinary weather API transport",
+      "authorization": "relevant-authorized-task",
+      "documentedState": "candidate",
+      "auditedSkillBlob": "8c4c777139457c4a47e93bb3ebf7dcbcc49fcde7",
+      "mirrors": [
+        ".agents/skills/shoreline-microclimate-validation/SKILL.md",
+        ".claude/skills/shoreline-microclimate-validation/SKILL.md",
+        ".github/skills/shoreline-microclimate-validation/SKILL.md"
+      ],
+      "caseSuite": "docs/skill-evals/shoreline-microclimate-validation.md",
+      "caseCoverage": "dedicated",
+      "behavioralEvidence": {
+        "status": "NOT_VERIFIED",
+        "runs": [],
+        "decision": "retain-pending-evidence"
+      },
+      "implementationEvidence": []
+    },
+    {
       "id": "skill-eval",
       "family": "Agent governance and editorial",
       "scope": "Skill creation, edits, audit or suspected misrouting",
@@ -1401,6 +1424,17 @@
         "calibrated-prediction"
       ],
       "boundary": "AIS OS orchestrates maritime activation and source rights/coverage; the general specialists own trajectory, spatial, ingestion, ongoing monitoring and calibrated forecasting methods. Incident, experience and release leads remain authoritative.",
+      "disposition": "evaluate-routing-overlap"
+    },
+    {
+      "skills": [
+        "shoreline-microclimate-validation",
+        "environmental-intelligence",
+        "geospatial-intelligence",
+        "data-contract-validation",
+        "calibrated-prediction"
+      ],
+      "boundary": "Shoreline microclimate validates waterbody/shoreline geometry and wind exposure claims; environmental-intelligence owns general weather and thermodynamics; geospatial-intelligence owns general spatial correctness; data-contract-validation owns upstream schemas and freshness; calibrated-prediction owns forecast skill. Candidate shoreline method does not grant numerical beach-air calibration.",
       "disposition": "evaluate-routing-overlap"
     }
   ]
