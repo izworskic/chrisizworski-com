@@ -68,7 +68,8 @@ export function mountInto(container,row,{unit='F',title='Beach Day Forecast',sel
  const top=el('div',undefined,'sf-day-head');
  const left=el('div');left.append(el('p',title.toUpperCase(),'sf-day-eyebrow'),heading,
   el('p','Compare source-dated forecast hours for air comfort and wind. This is not a thermometer on the sand.','sf-day-intro'));
- const provider=el('span',row?.provider==='ECCC'?'Environment Canada · '+(row.status==='upcoming'?'Upcoming forecast':'Hourly forecast'):row?.provider==='NWS'?'National Weather Service · Hourly forecast':'Forecast status unavailable','sf-day-provider');
+ const providerLabel=row?.status==='loading'?'Checking source':(!model.ready||!model.hours.length)?'Forecast unavailable':row.provider==='ECCC'?'Environment and Climate Change Canada · '+(row.status==='upcoming'?'Upcoming forecast':'Hourly forecast'):'National Weather Service · Hourly forecast';
+ const provider=el('span',providerLabel,'sf-day-provider');
  top.append(left,provider);panel.append(top);
  if(!model.ready||!model.hours.length){
   const empty=el('div',undefined,'sf-day-empty');

@@ -157,6 +157,34 @@ const server=http.createServer((req,res)=>{
   assert.match(await outPage.locator('.sf-day-empty').innerText(),/could not be verified|unavailable/i);
   assert.equal(await outPage.locator('.sf-day select').count(),0,'no stale hourly values during outage');
   report.degraded.push('source-outage: stale forecast cleared; official links retained');await outContext.close();
+  // An upcoming ECCC hour is labeled as upcoming, not current observation.
+  activeCase=caRep;mode='upcoming';
+  const upcomingContext=await browser.newContext({viewport:{width:390,height:900},reducedMotion:'reduce',serviceWorkers:'block'});
+  const upcomingPage=await upcomingContext.newPage();await upcomingPage.clock.install({time:new Date(NOW)});
+  await upcomingPage.route('**/api/shorefeel-ca**',route=>{const u=new URL(route.request().url()),slug=u.searchParams.get('beach');return fulfill(route,legacyCA(slug,activeCase));});
+  await upcomingPage.route('https://**/*',route=>route.abort());
+  await upcomingPage.goto(origin+caRep.path,{waitUntil:'domcontentloaded'});await upcomingPage.waitForSelector('[data-sf-day-planner] select');
+  assert.match(await upcomingPage.locator('.sf-day-provider').innerText(),/Upcoming forecast/);
+  report.degraded.push('ECCC upcoming forecast explicitly labeled');await upcomingContext.close();
+  // A stale issue time invalidates the hourly panel instead of displaying old values.
+  activeCase=usRep;mode='stale';
+  const staleContext=await browser.newContext({viewport:{width:390,height:900},reducedMotion:'reduce',serviceWorkers:'block'});
+  const stalePage=await staleContext.newPage();await stalePage.clock.install({time:new Date(NOW)});
+  await stalePage.route('**/api/shorefeel-us**',route=>{const u=new URL(route.request().url()),slug=u.searchParams.get('beach');return fulfill(route,legacyUS(slug,activeCase));});
+  await stalePage.route('https://**/*',route=>route.abort());
+  await stalePage.goto(origin+usRep.path,{waitUntil:'domcontentloaded'});await stalePage.waitForSelector('[data-sf-day-planner]');
+  assert.equal(await stalePage.locator('.sf-day select').count(),0);
+  assert.match(await stalePage.locator('.sf-day-provider').innerText(),/Forecast unavailable/);
+  report.degraded.push('stale issue time: forecast hours withheld');await staleContext.close();
+  // No-script pages retain official links and disclose that the live forecast needs JavaScript.
+  for(const c of [miRep,usRep,caRep]){
+   const nojs=await browser.newContext({viewport:{width:390,height:900},javaScriptEnabled:false});
+   const noPage=await nojs.newPage();await noPage.goto(origin+c.path,{waitUntil:'domcontentloaded'});
+   assert.match(await noPage.locator('body').innerText(),/JavaScript/i,c.path+' no-JS disclosure');
+   assert.ok(await noPage.locator('a[href^="https://"]').count()>0,c.path+' official source links without JavaScript');
+   await nojs.close();
+  }
+  report.degraded.push('no-JS: live-forecast limitation and official source links remain visible');
   // A→B→A: selecting another shoreline cannot leave the first forecast attached to it.
   mode='normal';
   const atlasContext=await browser.newContext({viewport:{width:390,height:900},reducedMotion:'reduce',serviceWorkers:'block'});
@@ -174,6 +202,7 @@ const server=http.createServer((req,res)=>{
   const firstIndex=0,first=entries[firstIndex],secondIndex=entries.findIndex((x,i)=>i>0&&hashId(x.id)!==hashId(first.id));
   assert.ok(secondIndex>0,'atlas offers two distinct forecast identities');
   await buttons.nth(firstIndex).click();await atlas.waitForSelector('#gl-forecast-mount [data-sf-day-planner]');
+  await atlas.waitForSelector('#gl-forecast-mount .sf-day-primary-metric strong');
   const firstName=await atlas.locator('#gl-name').innerText(),firstValue=await atlas.locator('#gl-forecast-mount .sf-day-primary-metric strong').innerText();
   await buttons.nth(secondIndex).click();
   await atlas.waitForFunction(({name,value})=>document.querySelector('#gl-name')?.textContent!==name&&document.querySelector('#gl-forecast-mount .sf-day-primary-metric strong')?.textContent!==value,{name:firstName,value:firstValue},{timeout:15000});
