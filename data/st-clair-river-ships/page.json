@@ -2,7 +2,7 @@
   "slug": "st-clair-river-ships",
   "title": "Port Huron & St. Clair River Ship Times | Chris Izworski",
   "description": "When will the next freighter pass Port Huron, St. Clair, Marine City or Algonac? Live ship reports turned into tested passage windows, plus where to watch.",
-  "dateModified": "2026-11-27",
+  "dateModified": "2026-12-09",
   "name": "St. Clair River Ship Watch",
   "eyebrow": "Port Huron · Marysville · St. Clair · Marine City · Algonac",
   "h1": "St. Clair River Ship Watch",
@@ -21,6 +21,7 @@
       "description": "Where Lake Huron becomes the St. Clair River under the Blue Water Bridges, with benches and open views. Ships turn close to shore here.",
       "address": "2200 Thomas Edison Parkway, Port Huron",
       "mapUrl": "https://www.openstreetmap.org/?mlat=42.9993&mlon=-82.4237#map=17/42.9993/-82.4237",
+      "googleMapsQuery": "Thomas Edison Park, Port Huron, MI",
       "source": "https://www.porthuronrec.com/parks",
       "sourceLabel": "Port Huron parks"
     },
@@ -31,6 +32,7 @@
       "description": "A riverfront park at the north end of Marysville's riverwalk, beside Marysville City Park.",
       "address": "Marysville riverfront, off River Road",
       "mapUrl": "https://www.openstreetmap.org/way/755919824",
+      "googleMapsQuery": "Chrysler Beach, Marysville, MI",
       "source": "https://bridgetobay.org/",
       "sourceLabel": "Bridge to Bay Trail"
     },
@@ -41,6 +43,7 @@
       "description": "The city's half-mile riverfront boardwalk beside downtown, with a self-guided Freighter Walk of marked plaques.",
       "address": "201 N. Riverside Ave., St. Clair",
       "mapUrl": "https://www.openstreetmap.org/way/572118013",
+      "googleMapsQuery": "Palmer Park, St. Clair, MI",
       "source": "https://www.michigan.org/city/saint-clair",
       "sourceLabel": "Pure Michigan"
     },
@@ -51,6 +54,7 @@
       "description": "Eight walkable waterfront parks along Water Street between Bridge and Pearl streets.",
       "address": "301 S. Water St., Marine City",
       "mapUrl": "https://www.openstreetmap.org/?mlat=42.716&mlon=-82.493#map=17/42.716/-82.493",
+      "googleMapsQuery": "301 S. Water St., Marine City, MI",
       "source": "https://www.michigan.org/city/marine-city",
       "sourceLabel": "Pure Michigan"
     },
@@ -61,6 +65,7 @@
       "description": "A half-mile boardwalk on the river in town; Algonac State Park's riverfront is a few miles north.",
       "address": "Algonac riverfront, St. Clair River Drive",
       "mapUrl": "https://www.openstreetmap.org/relation/16660231",
+      "googleMapsQuery": "Algonac Riverfront Park, Algonac, MI",
       "source": "https://bridgetobay.org/",
       "sourceLabel": "Bridge to Bay Trail"
     }
