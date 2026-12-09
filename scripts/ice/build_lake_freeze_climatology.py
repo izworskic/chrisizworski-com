@@ -19,7 +19,7 @@ name AND location.
 Run:  python3 -I scripts/ice/build_lake_freeze_climatology.py OUTDIR
 Needs pyshp (pip install pyshp).
 """
-import csv, io, json, math, os, statistics, sys, urllib.request, zipfile
+import csv, io, json, math, os, statistics, sys, time, urllib.error, urllib.request, zipfile
 
 SPATIAL_ITEM = "57d97341e4b090824ffb0e6f"
 METRICS_ITEM = "57d9e887e4b090824ffb1098"
@@ -30,18 +30,32 @@ BOX = dict(lat_min=41.6, lat_max=48.4, lon_min=-90.5, lon_max=-82.1)
 UA = {"User-Agent": "lake-ice-climatology-build/1.0"}
 
 
-def get(url):
-    return urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=900)
+def get(url, tries=6):
+    """Open a URL, retrying ScienceBase's intermittent 5xx answers. A list of
+    URLs is tried in turn on each attempt (downloadUri, then url)."""
+    urls = url if isinstance(url, (list, tuple)) else [url]
+    last = None
+    for attempt in range(tries):
+        for u in urls:
+            if not u:
+                continue
+            try:
+                return urllib.request.urlopen(urllib.request.Request(u, headers=UA), timeout=900)
+            except (urllib.error.HTTPError, urllib.error.URLError, TimeoutError) as e:
+                last = e
+                print(f"retry {attempt + 1}/{tries} {u}: {e}", flush=True)
+        time.sleep(15 * (attempt + 1))
+    raise last
 
 
 def files(item):
     meta = json.load(get(SB.format(item)))
     out = {}
     for f in meta.get("files", []) or []:
-        out[f["name"]] = f.get("downloadUri") or f.get("url")
+        out[f["name"]] = [f.get("downloadUri"), f.get("url")]
     for facet in meta.get("facets", []) or []:
         for g in facet.get("files", []) or []:
-            out.setdefault(g["name"], g.get("downloadUri") or g.get("url"))
+            out.setdefault(g["name"], [g.get("downloadUri"), g.get("url")])
     return out
 
 
