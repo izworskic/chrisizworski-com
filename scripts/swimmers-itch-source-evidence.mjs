@@ -1,0 +1,39 @@
+import { LAKES, polygonFromResponse, shoreSegments, hourlyWind, distanceMiles, HOUR } from "../public/michigan-swimmers-itch/shore-engine.mjs";
+import { SITES, temperatureUrl, csvRows, sampleTemperature, lakeNotices } from "../public/michigan-swimmers-itch/source-adapters.mjs";
+import beaches from "../api/beaches.js";
+import {acquireGeometry,acquireWind} from "../public/michigan-swimmers-itch/lake-io.mjs";
+import { discoveryUrls, selectCandidates } from "./inland-lake-usgs-discovery.mjs";
+import { mkdir, writeFile } from "node:fs/promises";
+const now=Date.now(),ua="ChrisIzworskiSourceEvidence/1.0 (+https://chrisizworski.com/michigan-swimmers-itch/)";
+async function request(url,accept="application/json"){
+ const r=await fetch(url,{headers:{"User-Agent":ua,Accept:accept},signal:AbortSignal.timeout(15000)});
+ if(!r.ok)throw Error("HTTP "+r.status+" from "+new URL(url).hostname);
+ return r;
+}
+async function record(fn){try{return {ok:true,...await fn()};}catch(e){return {ok:false,error:String(e.message??e),...(e.diagnostic?{diagnostic:e.diagnostic}:{})};}}
+const getJson=async url=>(await request(url)).json();
+async function geo(lake){const result=await acquireGeometry(lake,getJson);return {result,segments:result.segmentCount};}
+async function wind(lake){const w=await acquireWind(lake,getJson,now);return {attempts:w.diagnostics,qualified:w.status==="available",reason:w.reason??null};}
+async function temp(key){
+ const s=SITES[key];if(!s)return {sample:{status:"not-configured"}};const r=await request(temperatureUrl(s,now),"text/csv");const body=await r.text(),rows=csvRows(body),sample=sampleTemperature(rows,s,now);return {site:s.id,rowCount:rows.length,sample};
+}
+async function advisory(){
+ let status=200,body;await beaches({method:"GET",query:{view:"advisories"}},{setHeader(){},status(s){status=s;return this;},json(b){body=b;return b;}});
+ if(status!==200)throw Error("BeachGuard narrow view returned "+status);return {body};
+}
+async function usgs(ring){
+ const urls=discoveryUrls(ring);
+ const [locations,observations]=await Promise.all(Object.values(urls).map(async u=>(await request(u)).json()));
+ return selectCandidates(locations,observations,ring,now);
+}
+const alert=await record(advisory),results={},polygons={};
+for(const [key,lake] of Object.entries(LAKES)){
+ const [g,w,t]=await Promise.all([record(()=>geo(lake)),record(()=>wind(lake)),record(()=>temp(key))]);
+ if(g.ok)polygons[key]={name:lake.name,sourceId:g.result.sourceId,geometry:g.result.polygon};
+ const continuous=g.ok?await record(()=>usgs(g.result.ring)):{ok:false,error:"Geometry unavailable"};
+ const n=g.ok&&alert.ok?lakeNotices(alert.body,g.result.ring,Date.now()):{status:"unavailable",notices:[]};
+ results[key]={geometry:g.ok?{ok:true,sourceId:g.result.sourceId,acres:g.result.acres,vertices:g.result.ring.length,segments:g.segments}:g,wind:w,temperature:t,usgsDiscovery:continuous,advisory:{status:n.status,count:n.notices.length}};
+}
+const report={checked_at:new Date().toISOString(),advisory:alert.ok?{ok:true,noticeCount:alert.body.active_alerts.length}:alert,lakes:results};
+await mkdir("build/swimmers-itch-evidence",{recursive:true});await writeFile("build/swimmers-itch-evidence/sources.json",JSON.stringify(report,null,2)+"\n");await writeFile("build/swimmers-itch-evidence/polygons.json",JSON.stringify(polygons)+"\n");console.log(JSON.stringify(report,null,2));
+if(!alert.ok||Object.values(results).some(x=>!x.geometry.ok||!x.wind.ok||!x.wind.qualified))process.exitCode=1;

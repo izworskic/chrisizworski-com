@@ -1,0 +1,73 @@
+name: Swimmer itch source evidence
+on:
+  pull_request:
+    paths:
+      - 'public/michigan-swimmers-itch/**'
+      - 'api/beaches.js'
+      - 'tests/swimmers-itch*.test.js'
+      - 'scripts/swimmers-itch-source-evidence.mjs'
+      - 'scripts/inland-lake-usgs-discovery.mjs'
+      - 'scripts/inland_lake_landsat.py'
+      - 'scripts/swimmers-itch-browser-evidence.mjs'
+      - 'tests/inland_lake_landsat.test.py'
+      - 'tests/inland-lake-usgs-discovery.test.js'
+      - '.github/workflows/swimmers-itch-source-evidence.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: swimmer-itch-source-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+jobs:
+  source-evidence:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Focused regression tests
+        run: node --test tests/swimmers-itch-shore.test.js tests/swimmers-itch-sources.test.js tests/inland-lake-usgs-discovery.test.js tests/swimmers-itch-lake-io.test.js
+      - name: Probe real source contracts
+        run: node scripts/swimmers-itch-source-evidence.mjs
+      - uses: actions/setup-python@v5
+        if: always()
+        with:
+          python-version: '3.12'
+      - name: Prepare research-only raster dependencies
+        if: always()
+        run: python -m pip install --only-binary=:all: numpy==2.2.6 rasterio==1.4.3 shapely==2.1.1
+      - name: Satellite extraction unit tests
+        if: always()
+        run: python tests/inland_lake_landsat.test.py
+      - name: Acquire Landsat research evidence
+        if: always()
+        timeout-minutes: 4
+        run: |
+          if test -s build/swimmers-itch-evidence/polygons.json; then
+            python scripts/inland_lake_landsat.py
+          else
+            echo "No verified geometry available for satellite acquisition"
+          fi
+      - name: Install browser for research QA
+        if: always()
+        run: |
+          npm install --prefix "$RUNNER_TEMP/swimmer-browser" --no-save playwright@1.56.1
+          "$RUNNER_TEMP/swimmer-browser/node_modules/.bin/playwright" install --with-deps chromium
+      - name: Browser evidence at 360, 390, 768 and 1440
+        if: always()
+        timeout-minutes: 4
+        run: |
+          if test -s build/swimmers-itch-evidence/polygons.json; then
+            PLAYWRIGHT_MODULE="$RUNNER_TEMP/swimmer-browser/node_modules/playwright" node scripts/swimmers-itch-browser-evidence.mjs
+          else
+            echo "No acquired geometry; browser acceptance not measured"
+            exit 1
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: swimmers-itch-source-evidence
+          path: build/swimmers-itch-evidence/
+          if-no-files-found: warn

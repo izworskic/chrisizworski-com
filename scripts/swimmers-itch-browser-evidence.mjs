@@ -1,0 +1,78 @@
+import {createServer} from "node:http";
+import {readFile,mkdir} from "node:fs/promises";
+import {resolve,extname,sep} from "node:path";
+import {createRequire} from "node:module";
+import assert from "node:assert/strict";
+import {LAKES,HOUR} from "../public/michigan-swimmers-itch/shore-engine.mjs";
+const require=createRequire(import.meta.url),{chromium}=require(process.env.PLAYWRIGHT_MODULE||"playwright");
+const evidence="build/swimmers-itch-evidence",polygons=JSON.parse(await readFile(evidence+"/polygons.json","utf8")),source=JSON.parse(await readFile(evidence+"/sources.json","utf8"));
+const root=resolve("public/michigan-swimmers-itch"),fixed=Date.parse("2026-07-15T15:00:00Z");
+const types={".html":"text/html",".css":"text/css",".js":"text/javascript",".mjs":"text/javascript"};
+const server=createServer(async(req,res)=>{
+ try{const name=new URL(req.url,"http://localhost").pathname.replace(/^\/mic[h]igan-swimmers-itch\/?/,"")||"index.html",path=resolve(root,name);if(!path.startsWith(root+sep))throw Error("invalid");res.writeHead(200,{"Content-Type":types[extname(path)]||"application/octet-stream"});res.end(await readFile(path));}catch{res.writeHead(404);res.end();}
+});
+await new Promise(r=>server.listen(0,"127.0.0.1",r));
+const url="http://127.0.0.1:"+server.address().port+"/michigan-swimmers-itch/";
+const browser=await chromium.launch({headless:true});
+const screenshots=evidence+"/browser";await mkdir(screenshots,{recursive:true});
+const reports=[];
+try{
+ for(const width of [360,390,768,1440]){
+  const context=await browser.newContext({viewport:{width,height:900},reducedMotion:"reduce"});
+  const page=await context.newPage(),errors=[];page.on("pageerror",e=>errors.push(e.message));
+  await page.clock.setFixedTime(new Date(fixed));let failed=false;
+  await context.route("**/*",async route=>{
+   const u=new URL(route.request().url()),p=u.pathname,reply=json=>route.fulfill({json,headers:{"Access-Control-Allow-Origin":"*"}});
+   if(u.hostname==="gisagocss.state.mi.us"){
+    const lakeKey=Object.keys(LAKES).find(k=>u.searchParams.get("geometry")===LAKES[k].lon+","+LAKES[k].lat),g=polygons[lakeKey],meta=source.lakes[lakeKey]?.geometry;
+    if(failed||!g||!meta?.ok)return route.fulfill({status:503,body:"unavailable",headers:{"Access-Control-Allow-Origin":"*"}});
+    return reply({type:"FeatureCollection",features:[{type:"Feature",properties:{OBJECTID:g.sourceId,NAME:LAKES[lakeKey].names[0],ACRES:meta.acres},geometry:g.geometry}]});
+   }
+   if(u.hostname==="api.weather.gov"){
+    if(p.startsWith("/points/"))return reply({properties:{observationStations:"https://api.weather.gov/gridpoints/APX/1,1/stations"}});
+    if(p.startsWith("/gridpoints/")||p==="/stations")return reply({features:[]});
+    if(p.endsWith("/stations/KFKS"))return reply({geometry:{type:"Point",coordinates:[-86.20,44.625]},properties:{stationIdentifier:"KFKS",name:"Fixture airport"}});
+    if(p.includes("/observations"))return reply({features:Array.from({length:24},(_,i)=>({properties:{timestamp:new Date(fixed-i*HOUR).toISOString(),windSpeed:{value:10,unitCode:"wmoUnit:km_h-1"},windDirection:{value:0}}}))});
+    return reply({features:[]});
+   }
+   if(u.hostname==="127.0.0.1"&&p==="/api/beaches"){
+    if(u.searchParams.get("view")==="advisories")return reply({generated_at:new Date(fixed).toISOString(),sources:{beachguard:{status:"live",active_alert_count:0}},active_alerts:[]});
+    const key=u.searchParams.get("lake");
+    return reply({version:1,lake:key,site_id:LAKES[key]?.wqp?.id,generated_at:new Date(fixed).toISOString(),sample:{status:"no-recent-sample"}});
+   }
+   if(u.hostname==="127.0.0.1")return route.continue();
+   return route.abort();
+  });
+  await page.goto(url);
+  await page.waitForFunction(()=>!document.querySelector("#refresh").disabled);
+  assert.equal(await page.locator("#lake option").count(),Object.keys(LAKES).length);
+  assert.ok(await page.locator("#map .shore").count()>20,"verified Crystal geometry required");
+  assert.equal(await page.locator("#try").isEnabled(),true);
+  await page.locator("#try").click();
+  assert.match(await page.locator("#mode").textContent(),/Hypothetical/);
+  assert.ok(await page.locator(".rank").count()>0);
+  await page.locator(".rank").first().click();
+  assert.equal(await page.locator(".rank").first().getAttribute("aria-pressed"),"true");
+  assert.ok(await page.locator("#map .dim").count()>0);
+  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),"horizontal overflow");
+  await page.screenshot({path:screenshots+"/crystal-"+width+".png",fullPage:true});
+  await page.locator("#lake").selectOption("glen");
+  await page.waitForFunction(()=>!document.querySelector("#refresh").disabled);
+  assert.ok(await page.locator("#map .shore").count()>20,"verified combined Glen geometry required");
+  assert.match(await page.locator("#map-scope").textContent(),/connected Glen Lake/);
+  await page.locator("#try").click();
+  await page.screenshot({path:screenshots+"/glen-"+width+".png",fullPage:true});
+  failed=true;
+  await page.locator("#refresh").click();
+  await page.waitForFunction(()=>!document.querySelector("#refresh").disabled);
+  assert.equal(await page.locator("#try").isEnabled(),false);
+  assert.equal(await page.locator(".rank").count(),0);
+  assert.match(await page.locator("#answer").textContent(),/unavailable/i);
+  assert.equal(errors.length,0,errors.join(";"));
+  reports.push({width,sourceGeometry:"actual acquisition artifact",weatherAndAdvisory:"synthetic behavioral fixtures",scenario:true,connectedState:true,sourceFailure:true,overflow:false,pageErrors:errors});
+  await context.close();
+ }
+ const context=await browser.newContext({javaScriptEnabled:false,viewport:{width:390,height:844}});
+ const page=await context.newPage();await page.goto(url);assert.ok(await page.locator("noscript").isVisible());await context.close();
+ await (await import("node:fs/promises")).writeFile(screenshots+"/report.json",JSON.stringify({evidenceKind:"automated",results:reports,noJS:true,creativeAcceptance:"NOT MEASURED"},null,2)+"\n");
+}finally{await browser.close();server.close();}

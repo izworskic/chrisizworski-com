@@ -40,9 +40,9 @@ function cookieHeader(response) {
   return values.map((value) => value.split(";")[0]).filter(Boolean).join("; ");
 }
 
-async function fetchBeachGuardAlerts() {
+async function fetchBeachGuardAlerts({ strict = false } = {}) {
   const headers = { Referer: BEACHGUARD_PAGE, "User-Agent": USER_AGENT };
-  const settingsResponse = await fetchWithTimeout(BEACHGUARD_SETTINGS, { headers });
+  const settingsResponse = await fetchWithTimeout(BEACHGUARD_SETTINGS, { headers }, strict ? 7000 : 15000);
   if (!settingsResponse.ok) throw new Error("BeachGuard settings returned " + settingsResponse.status);
   const cookie = cookieHeader(settingsResponse);
   await settingsResponse.text();
@@ -80,10 +80,14 @@ async function fetchBeachGuardAlerts() {
       ...(cookie ? { Cookie: cookie } : {}),
     },
     body: JSON.stringify(body),
-  });
+  }, strict ? 7000 : 15000);
   if (!searchResponse.ok) throw new Error("BeachGuard search returned " + searchResponse.status);
   const payload = await searchResponse.json();
-  return normalizeBeachGuardAlerts(payload);
+  const alerts = normalizeBeachGuardAlerts(payload);
+  if (strict && (!Array.isArray(payload?.insertUpdateList) || payload.insertUpdateList.length !== alerts.length || alerts.some(a => !a.site_id || !a.name || !Number.isFinite(a.lat) || !Number.isFinite(a.lng)))) {
+    throw new Error("BeachGuard response incomplete or unrecognized");
+  }
+  return alerts;
 }
 
 // NWS gridpoint forecast for each beach (public domain, free for any use). The
@@ -254,6 +258,45 @@ module.exports = async function handler(req, res) {
   if (req.method !== "GET" && req.method !== "HEAD") {
     res.setHeader("Allow", "GET, HEAD");
     return res.status(405).json({ error: "Method not allowed" });
+  }
+
+  // Narrow cached read views: reuse the established EGLE connection and avoid
+  // calling every coastal weather/buoy source for an inland lake visitor.
+  const view = req.query?.view;
+  if (view === "advisories") {
+    try {
+      const alerts = await fetchBeachGuardAlerts({ strict: true });
+      return res.status(200).json({
+        generated_at: new Date().toISOString(),
+        sources: { beachguard: { status: "live", active_alert_count: alerts.length, official_url: BEACHGUARD_PAGE } },
+        active_alerts: alerts,
+      });
+    } catch {
+      res.setHeader("Cache-Control", "no-store");
+      return res.status(503).json({ sources: { beachguard: { status: "unavailable", official_url: BEACHGUARD_PAGE } }, active_alerts: [] });
+    }
+  }
+  if (view === "inland-temperature") {
+    const { SITES, temperatureUrl, csvRows, sampleTemperature } = await import("../public/michigan-swimmers-itch/source-adapters.mjs");
+    const lake = req.query?.lake;
+    if (typeof lake !== "string" || !Object.hasOwn(SITES, lake)) {
+      res.setHeader("Cache-Control", "no-store");
+      return res.status(400).json({ error: "Unknown inland lake" });
+    }
+    const site = SITES[lake], now = Date.now();
+    try {
+      const response = await fetchWithTimeout(temperatureUrl(site, now), { headers: { Accept: "text/csv", "User-Agent": USER_AGENT } }, 10000);
+      if (!response.ok) throw new Error("Water Quality Portal unavailable");
+      const length = Number(response.headers.get("content-length"));
+      if (Number.isFinite(length) && length > 1500000) throw new Error("Oversize source response");
+      const rows = csvRows(await response.text());
+      const sample = sampleTemperature(rows, site, now);
+      res.setHeader("Cache-Control", "public, s-maxage=21600, stale-while-revalidate=3600");
+      return res.status(200).json({ version: 1, lake, site_id: site.id, generated_at: new Date(now).toISOString(), sample });
+    } catch {
+      res.setHeader("Cache-Control", "no-store");
+      return res.status(503).json({ version: 1, lake, site_id: site.id, sample: { status: "unavailable" } });
+    }
   }
 
   const rawSlug = Array.isArray(req.query?.slug) ? req.query.slug[0] : req.query?.slug;
