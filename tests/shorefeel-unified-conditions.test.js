@@ -84,10 +84,15 @@ test('detail water context is shown only when a current NOAA pixel matches the n
  const entry=byKey.get('mi:grand-haven-state-park'),d=descriptor(entry);
  const raw=await us.lookup(d.beach,now,{unified:true,includeWater:false,read:async url=>url.includes('/points/')?point:hourly});
  raw.hours=require('../lib/shorefeel/us-coast').forecastHours(hourly,now);
- const water={kind:'satellite',dataset:'GLSEA_ACSPO_GCS',tempF:62,distanceKm:1,observedAt:'2026-07-15T11:00:00Z',
+ const water={kind:'satellite',dataset:'GLSEA_ACSPO_GCS',tempF:62,distanceKm:1,analysisAt:'2026-07-15T11:00:00Z',observationAt:null,observationTimeAvailable:false,
   sampleLat:43.05,sampleLon:-86.2,waterbodyVerified:true,waterbody:'Lake Michigan'};
  raw.shorelineRealFeel.water=water;
  assert.equal(normalize(entry,d,raw,now,true).water.waterbody,'Lake Michigan');
+ assert.equal(normalize(entry,d,raw,now,true).water.analysisAt,'2026-07-15T11:00:00Z');
+ raw.shorelineRealFeel.water={...water,analysisAt:undefined,observedAt:'2026-07-15T11:00:00Z'};
+ assert.equal(normalize(entry,d,raw,now,true).water,null,'A legacy observedAt timestamp cannot qualify a satellite analysis.');
+ raw.shorelineRealFeel.water={...water,analysisAt:'2026-07-13T00:00:00Z'};
+ assert.equal(normalize(entry,d,raw,now,true).water,null,'A stale GLSEA analysis must be withheld.');
  raw.shorelineRealFeel.water={...water,waterbody:'Lake Huron'};
  assert.equal(normalize(entry,d,raw,now,true).water,null);
  raw.shorelineRealFeel.water={...water,waterbodyVerified:false};
