@@ -54,7 +54,7 @@ await refresh(episodesRel);
 await refresh(publishRel);
 
 // Sync any episode audio/transcripts the refreshed episodes.json lists,
-// so the publish script's prune step sees the real roster.
+// so the working copy holds the full archive roster.
 const episodesPath = join(root, episodesRel);
 let episodes = [];
 try {
