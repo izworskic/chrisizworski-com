@@ -178,7 +178,7 @@
       "routing": "Before any PR in this repository",
       "authorization": "relevant-authorized-task",
       "documentedState": "documented",
-      "auditedSkillBlob": "42fca754682d605eafba87fb0c36af9a2db0c565",
+      "auditedSkillBlob": "fe90e76bb635dcd79a9c17aacb5c7f290906436c",
       "mirrors": [
         ".agents/skills/change-intake/SKILL.md",
         ".claude/skills/change-intake/SKILL.md",
@@ -191,7 +191,9 @@
         "runs": [],
         "decision": "retain-pending-evidence"
       },
-      "implementationEvidence": []
+      "implementationEvidence": [],
+      "previousAuditedSkillBlob": "42fca754682d605eafba87fb0c36af9a2db0c565",
+      "auditNote": "2026-12-08 structural reconciliation of owner-authorized creative acceptance policy; actual fresh-context behavior remains NOT_VERIFIED."
     },
     {
       "id": "computed-windows",
@@ -385,7 +387,7 @@
       "routing": "Automatic for major visitor work",
       "authorization": "relevant-authorized-task",
       "documentedState": "documented",
-      "auditedSkillBlob": "a38add1693acf34f450a948af2be6c3ead31f70f",
+      "auditedSkillBlob": "9892a1c456e2e9a1aaafac49caba10852bebdccd",
       "mirrors": [
         ".agents/skills/experience-investment/SKILL.md",
         ".claude/skills/experience-investment/SKILL.md"
@@ -404,8 +406,8 @@
           "note": "Duluth scoped pilot; no causal skill comparison."
         }
       ],
-      "previousAuditedSkillBlob": "e5e60a3925cf2f62a4e3bb1e3cd4344fa39a26a4",
-      "auditNote": "2026-12-06 structural reconciliation of owner-authorized 2.0 routing; previous blob retained; no fresh-context skill behavioral evidence or maturity promotion."
+      "previousAuditedSkillBlob": "a38add1693acf34f450a948af2be6c3ead31f70f",
+      "auditNote": "2026-12-08 structural reconciliation of owner-authorized creative acceptance policy; actual fresh-context behavior remains NOT_VERIFIED."
     },
     {
       "id": "freshness-watch",
