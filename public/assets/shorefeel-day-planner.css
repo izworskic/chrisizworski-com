@@ -38,5 +38,6 @@
 .shorefeel-primary.shorefeel-unified-active>.shorefeel-intro,.shorefeel-primary.shorefeel-unified-active>.shorefeel-water{display:none!important}
 
 /* Reclaim the duplicated page-shell/section spacing after the unified card becomes primary. */
-body.shorefeel-unified-detail .page-shell{padding-top:24px}
+body.shorefeel-unified-detail .live-ribbon{display:none!important}
+body.shorefeel-unified-detail .page-shell{padding-top:0}
 body.shorefeel-unified-detail .shorefeel-primary.shorefeel-unified-active{margin-top:0;padding:12px}
