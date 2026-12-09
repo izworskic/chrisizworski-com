@@ -19,7 +19,7 @@ function renderHistory(lake,verified){
  $("guide-evidence-link").hidden=!r;if(r)$("guide-evidence-link").href="/michigan-swimmers-itch/"+r.slug+"/";
 }
 function renderDockWind(wind){const b=latestWind(wind);put("guide-wind",b?"Wind: "+(b.direction==="Calm"?"Calm":b.direction+" "+b.mph+" mph")+" · "+b.stationId+" · "+format(b.timestamp)+(b.coverage!=="available"?" · incomplete 24-hour history":"")+". Nearby station, not the dock.":"Wind: recent observation unavailable.");}
-function renderDockTemp(){put("guide-temp","Water: "+$("temp-title").textContent+". "+$("temp-summary").textContent);}
+function renderDockTemp(){const title=$("temp-title").textContent.trim(),summary=$("temp-summary").textContent.trim();const unavailable=/no qualifying|no recent|unavailable|not available/i.test(summary);put("guide-temp","Water: "+(unavailable?"No recent qualifying shallow-water sample.":title+"."));put("guide-temp-detail","Water: "+title+". "+summary);}
 function renderLast(){let last;try{last=JSON.parse(localStorage.getItem(lastKey)||"null");}catch{}const valid=typeof last?.ref==="string"&&last.ref.length<=300&&typeof last?.label==="string"&&last.label.length<=160;$("last-lake").hidden=!valid;$("forget-last").hidden=!valid;if(valid)$("last-lake").textContent="Last lake: "+last.label;return valid?last:null;}
 function rememberLast(){const ref=currentReference();if(!ref)return;try{localStorage.setItem(lastKey,JSON.stringify({ref,label:lakeSelect.selectedOptions[0].textContent}));}catch{}renderLast();}
 

@@ -11,7 +11,7 @@ export const EVIDENCE=[
     ],
     "query": "Crystal Lake, Benzie",
     "kind": "Laboratory detection and human reports",
-    "summary": "Parasite DNA was detected in sampled water in 2016; a separate four-summer study at one beach examined reported illness and wind.",
+    "summary": "2016 qPCR samples detected cercarial DNA; a separate beach study linked onshore wind with reported cases.",
     "details": [
       [
         "2016 water samples; published 2018",
@@ -40,7 +40,7 @@ export const EVIDENCE=[
     ],
     "query": "Higgins Lake, Roscommon",
     "kind": "Laboratory detection and intervention",
-    "summary": "A 2016 water-sampling study detected cercarial DNA here. Historical brood relocation and snail infection monitoring are documented.",
+    "summary": "2016 qPCR samples detected cercarial DNA; historical brood relocation and snail surveys are documented.",
     "details": [
       [
         "2016 water samples; published 2018",
@@ -72,7 +72,7 @@ export const EVIDENCE=[
     ],
     "query": "Glen Lake, Leelanau",
     "kind": "Laboratory detection and intervention",
-    "summary": "Glen Lake was sampled in 2017, with published cercarial DNA results. Big and Little Glen were included in subsequent species-specific research.",
+    "summary": "2017 samples detected cercarial DNA; Big and Little Glen appear in historical relocation research.",
     "details": [
       [
         "2017 water samples; published 2018",
@@ -104,7 +104,7 @@ export const EVIDENCE=[
     ],
     "query": "Lake Leelanau, Leelanau",
     "kind": "Laboratory detection and intervention",
-    "summary": "North and South Lake Leelanau have published cercarial DNA sampling history; North Lake Leelanau had a 2017–2018 relocation program.",
+    "summary": "2016–2017 qPCR samples detected cercarial DNA; historical relocation was specific to North Lake.",
     "details": [
       [
         "2016–2017 samples; published 2018",
@@ -128,7 +128,7 @@ export const EVIDENCE=[
     ],
     "query": "Lime Lake, Leelanau",
     "kind": "Laboratory detection and intervention",
-    "summary": "2017 water samples were tested for cercarial DNA; a later study documents a 2017–2018 merganser relocation effort.",
+    "summary": "2017 qPCR samples detected cercarial DNA; a 2017–2018 relocation effort is documented.",
     "details": [
       [
         "2017 water samples; published 2018",
@@ -152,7 +152,7 @@ export const EVIDENCE=[
     ],
     "query": "Douglas Lake, Cheboygan",
     "kind": "Human exposure study",
-    "summary": "A July 2000 study recorded swimmers' water exposure and reported symptoms at Douglas Lake. Shallow-water exposure was associated with reported illness.",
+    "summary": "A July 2000 human-exposure study recorded swimmer reports; this is not a qPCR water test.",
     "details": [
       [
         "July 2000 diaries; published 2004",
@@ -177,7 +177,7 @@ export const EVIDENCE=[
     ],
     "query": "Platte Lake, Benzie",
     "kind": "Association-reported DNA study",
-    "summary": "The Platte Lake Improvement Association reports that a 2019 commissioned investigation found parasite DNA evidence in the lake ecosystem.",
+    "summary": "The lake association reports 2019 parasite-DNA findings; this is local historical evidence, not a live qPCR feed.",
     "details": [
       [
         "2016–2019 investigations",
@@ -201,7 +201,7 @@ export const EVIDENCE=[
     ],
     "query": "Burt Lake, Cheboygan",
     "kind": "Published historical reports",
-    "summary": "A 1991 Michigan scientific review names Burt Lake among recreational lakes with swimmer's itch problems. This is historical reporting, not a qPCR result.",
+    "summary": "A 1991 Michigan review names Burt Lake in historical reports; no modern qPCR result is verified.",
     "details": [
       [
         "Published 1991; Michigan Academician p. 8",
