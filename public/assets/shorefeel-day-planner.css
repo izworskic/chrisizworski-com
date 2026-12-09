@@ -35,4 +35,4 @@
 .sf-day-controls>div{min-width:0}
 
 /* When the unified planner is active, remove the superseded field-note scaffolding. */
-.shorefeel-primary.shorefeel-unified-active>.shorefeel-intro,.shorefeel-primary.shorefeel-unified-active>.shorefeel-about-source,.shorefeel-primary.shorefeel-unified-active>.shorefeel-water,.shorefeel-primary.shorefeel-unified-active>.shorefeel-explain{display:none!important}
+.shorefeel-primary.shorefeel-unified-active>.shorefeel-intro,.shorefeel-primary.shorefeel-unified-active>.shorefeel-water{display:none!important}
