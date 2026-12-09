@@ -43,7 +43,14 @@ test('the index renders every lake server-side with source, limits and no safety
   assert.match(page, /When does Houghton Lake usually freeze\?/);
   // Evergreen copy: no hard-coded current winter.
   const section = page.slice(page.indexOf('id="typical-freeze"'), page.indexOf('id="water-behavior"'));
-  assert.doesNotMatch(section, /\b20(2[6-9]|3\d)\b|this year/i);
+  assert.doesNotMatch(section.replace('May 8, 2026', ''), /\b20(2[6-9]|3\d)\b|this year/i);
+  assert.match(section, /Not current ice conditions, a forecast, or a safety assessment/);
+  assert.match(section, /root mean square error \(RMSE\) of 12\.3 days and a mean absolute error of 8\.0 days/);
+  assert.match(section, /ice breakup had an RMSE of 7\.85 days and a mean absolute error of 5\.7 days/);
+  assert.match(section, /Sanford Lake:[\s\S]*predate the 2020 dam failures and reconstruction[\s\S]*May 8, 2026/);
+  assert.match(section, /Midland County; pre-2020 model/);
+  assert.match(section, /four-lakes-taskforce-mi\.com\/sanford-dam\.html/);
+  assert.doesNotMatch(section, /Usually frozen by now|Usually open water now|days on average/);
   // The creator-attribution scanner tokenizes '<x' as a tag, even inside scripts.
   assert.ok(!section.match(/<script>([\s\S]*?)<\/script>/)[1].includes('<'), 'no < in the inline script');
 });
@@ -80,24 +87,24 @@ test('today vs usual compares the calendar date with each lake window (America/D
   const h = data.lakes[byName['Houghton Lake']];
   // Houghton Lake typical window is late November to early December.
   let out = runInline('2030-09-15T16:00:00Z');
-  assert.match(out.rows[byName['Houghton Lake']].textContent, /Freeze-up season is \d+ days off/);
+  assert.match(out.rows[byName['Houghton Lake']].textContent, /Historical freeze window is \d+ days off/);
   out = runInline('2030-11-20T16:00:00Z');
-  assert.match(out.rows[byName['Houghton Lake']].textContent, /Usual window opens in \d+ days?/);
+  assert.match(out.rows[byName['Houghton Lake']].textContent, /Historical window opens in \d+ days?/);
   out = runInline('2030-12-04T16:00:00Z');
-  assert.equal(out.rows[byName['Houghton Lake']].textContent, 'In the usual freeze-up window');
-  assert.match(out.rows[byName['Houghton Lake']].className, /cold/);
+  assert.equal(out.rows[byName['Houghton Lake']].textContent, 'Within historical freeze window');
+  assert.equal(out.rows[byName['Houghton Lake']].className, 'badge');
   out = runInline('2031-01-20T16:00:00Z');
-  assert.equal(out.rows[byName['Houghton Lake']].textContent, 'Usually frozen by now');
+  assert.equal(out.rows[byName['Houghton Lake']].textContent, 'Between historical freeze and ice-out windows');
   out = runInline('2031-04-01T16:00:00Z');
-  assert.equal(out.rows[byName['Houghton Lake']].textContent, 'In the usual ice-out window');
+  assert.equal(out.rows[byName['Houghton Lake']].textContent, 'Within historical ice-out window');
   out = runInline('2031-06-10T16:00:00Z');
-  assert.equal(out.rows[byName['Houghton Lake']].textContent, 'Usually open water now');
+  assert.equal(out.rows[byName['Houghton Lake']].textContent, 'After historical ice-out window');
   assert.match(out.note, /Calendar comparison only/);
   // Late evening UTC on Nov 30 is still Nov 30 in Michigan; day counting must follow Detroit.
   out = runInline('2030-12-01T03:00:00Z');
   const opens = h.freezeDay.early - 334;
-  if (opens > 0) assert.equal(out.rows[byName['Houghton Lake']].textContent, 'Usual window opens in ' + opens + (opens === 1 ? ' day' : ' days'));
-  else assert.equal(out.rows[byName['Houghton Lake']].textContent, 'In the usual freeze-up window');
+  if (opens > 0) assert.equal(out.rows[byName['Houghton Lake']].textContent, 'Historical window opens in ' + opens + (opens === 1 ? ' day' : ' days'));
+  else assert.equal(out.rows[byName['Houghton Lake']].textContent, 'Within historical freeze window');
   // Leap day maps onto Feb 28 rather than breaking.
   out = runInline('2032-02-29T16:00:00Z');
   assert.ok(out.rows.every(r => r && r.textContent));
