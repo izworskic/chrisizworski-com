@@ -95,3 +95,34 @@ test('snowmobile unpaired and conflicting DNR parking locations do not offer unq
  assert.match(script,/data-parking-location/);
  assert.doesNotMatch(script,/Drive to parking pin/);
 });
+
+test('St. Clair and Detroit River viewing spots offer Google Maps place searches beside OpenStreetMap, never routes to ships',()=>{
+ const pages=[
+  {path:'public/st-clair-river-ships/index.html',ids:['port-huron','marysville','st-clair','marine-city','algonac']},
+  {path:'public/detroit-river-freighters/index.html',ids:['detroit-riverwalk','belle-isle']}
+ ];
+ const page=JSON.parse(read('data/st-clair-river-ships/page.json'));
+ for(const {path,ids} of pages){
+  const html=read(path);
+  const found=[...html.matchAll(/<p class="rsw-links"><a href="([^"]+)"[^>]*data-spot-google="([^"]+)"[^>]*>View in Google Maps ↗<\/a> <span>·<\/span> <a href="https:\/\/www\.openstreetmap\.org\/[^"]+"[^>]*>OpenStreetMap ↗<\/a>/g)];
+  assert.deepEqual(found.map(m=>m[2]),ids,path+' needs one Google Maps search per viewing spot, beside its OpenStreetMap link');
+  for(const [,encoded,id] of found){
+   const url=new URL(encoded.replace(/&amp;/g,'&'));
+   assert.equal(url.origin,'https://www.google.com');
+   assert.equal(url.pathname,'/maps/search/');
+   assert.equal(url.searchParams.get('api'),'1');
+   const query=url.searchParams.get('query');
+   assert.equal(links.placeSearch({role:'public-place',query}),url.href,'not from the shared contract: '+id);
+   assert.doesNotMatch(query,/^-?\d+(\.\d+)?,\s*-?\d+(\.\d+)?$/,'a viewing spot is a named place, not a ship position: '+id);
+   if(path.includes('st-clair'))assert.equal(query,page.viewpoints[id].googleMapsQuery);
+  }
+  assert.ok(!/google\.com\/maps\/dir/.test(html),path+' must not offer driving directions');
+  // The in-app spot choice and the external search name the same spot.
+  for(const id of ids)assert.match(html,path.includes('detroit')?new RegExp('data-rsw-view="'+id+'"'):new RegExp('"'+id+'":\\{"km"'));
+ }
+ for(const script of ['scripts/generate-river-ship-watch.mjs','scripts/add-detroit-next-ships.mjs']){
+  const src=read(script);
+  assert.match(src,/visitor-map-links\.js/);
+  assert.match(src,/role: 'public-place'/);
+ }
+});
