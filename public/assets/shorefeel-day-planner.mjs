@@ -26,7 +26,7 @@ export function plannerModel(row,now=Date.now()){
  const issued=Date.parse(row?.issuedAt||''),limit=row?.provider==='ECCC'?24:18;
  const ready=['forecast-based','upcoming'].includes(row?.status)&&['NWS','ECCC'].includes(row?.provider)&&
   Number.isFinite(issued)&&issued<=now+HOUR&&issued>=now-limit*HOUR;
- const water=row?.water,age=(now-Date.parse(water?.observedAt||''))/HOUR;
+ const water=row?.water,age=(now-Date.parse(water?.analysisAt||''))/HOUR;
  const expectedLake=normalizeLake(row?.lake);
  const qualified=water?.kind==='satellite'&&water.dataset==='GLSEA_ACSPO_GCS'&&water.waterbodyVerified===true&&
   expectedLake&&normalizeLake(water.waterbody)===expectedLake&&finite(water.tempF,28.4,96.8)&&
@@ -106,7 +106,7 @@ export function mountInto(container,row,{unit='F',title='Beach Day Forecast',sel
  }
  select.addEventListener('change',render);panel.append(reading,intro,controls);
  if(model.water)panel.append(waterNote(model.water,unit));
- else panel.append(el('p','No recent, qualified NOAA GLSEA water pixel is available. No beach-water or local cooling estimate is inferred.','sf-day-water'));
+ else panel.append(el('p','No recent, qualified NOAA GLSEA daily analysis is available. No beach-water or local cooling estimate is inferred.','sf-day-water'));
  const source=el('p','');source.className='sf-day-source';
  source.append(document.createTextNode((model.provider==='ECCC'?'ECCC city-area forecast':'NWS land-area forecast')+
   ' · issued '+utc(model.issuedAt)+' · selected forecast valid time shown in '+(model.timezone?'the beach area time zone':'your device time zone')+'. '));
@@ -119,9 +119,9 @@ export function mountInto(container,row,{unit='F',title='Beach Day Forecast',sel
 }
 function waterNote(w,unit){
  const n=el('p','');n.className='sf-day-water';
- n.append(el('strong','NOAA GLSEA '+w.waterbody+' water pixel: '+temp(w.tempF,unit)),
-  document.createTextNode(' · '+Number(w.distanceKm).toFixed(1)+' km from the shoreline reference · observed '+utc(w.observedAt)+
-   '. Lake identity checked against NHD-derived Great Lakes shoreline geometry. This is not a beach-shallows or swimming-area reading; no local air-temperature effect is inferred.'));
+ n.append(el('strong','NOAA GLSEA '+w.waterbody+' daily water analysis: '+temp(w.tempF,unit)),
+  document.createTextNode(' · '+Number(w.distanceKm).toFixed(1)+' km from the shoreline reference · analysis date '+utc(w.analysisAt)+
+   '. The analysis date is not this pixel’s acquisition time: NOAA may use input imagery within ±10 days, a ±2-day fallback, or spatial/temporal filling. This offshore analysis is not a beach-shallows reading and cannot resolve hourly lake-breeze timing. Lake identity is checked against NHD-derived Great Lakes shoreline geometry; no local air correction or swim-safety verdict is inferred.'));
  return n;
 }
 export function clear(container){if(container?.isConnected)container.replaceChildren();}
