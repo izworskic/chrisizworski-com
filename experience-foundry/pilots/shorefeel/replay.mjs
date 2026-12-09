@@ -55,7 +55,8 @@ try{
  }
 }catch(error){add('water-pixel-identity',false,'Verifier could not execute from captured source: '+error.message);}
 const safety=read('public/great-lakes-beaches/index.html');
-add('safety-separation',/No beach is labeled safe, open or recently tested/i.test(safety)&&
+add('safety-separation',/Planning tool, not a water-safety certification/i.test(safety)&&
+ /low NWS risk is not a green posted flag/i.test(safety)&&/Can I use this to decide whether to swim\?/.test(safety)&&
  /weather\.gov\/greatlakes\/beachhazards/.test(safety)&&/mienviro\.michigan\.gov/.test(safety),
  'The beach index retains separate official beach-health and NWS safety sources; weather is not a swim-safety verdict.');
 const noJsPages=['public/great-lakes-beaches/bay-city-state-park/index.html',
@@ -63,7 +64,7 @@ const noJsPages=['public/great-lakes-beaches/bay-city-state-park/index.html',
  'public/great-lakes-beaches/canada/agawa-bay/index.html'];
 const noJs=noJsPages.every(p=>{const h=read(p);return /<noscript/i.test(h)&&/JavaScript/i.test(h)&&/https:\/\//.test(h);});
 add('no-javascript-fallback',noJs,'Michigan, U.S. and Ontario detail pages retain no-JavaScript explanations and official HTTPS links.');
-const canonical=html=>html.match(/<link[^>]*rel=["']canonical["'][^>]*href=["']([^"']+)["']/i)?.[1]||null;
+const canonical=html=>{const tag=html.match(/<link\\b[^>]*>/i)?.[0]||'';const rel=tag.match(/\\brel=[\"']([^\"']+)[\"']/i)?.[1];const href=tag.match(/\\bhref=[\"']([^\"']+)[\"']/i)?.[1];return rel?.toLowerCase()==='canonical'?href||null:null;};
 const atlasPage='public/great-lakes-beaches/around-the-lakes/index.html';
 const canonicalSame=canonical(read(atlasPage))==='https://chrisizworski.com/great-lakes-beaches/around-the-lakes/';
 add('canonical-preservation',canonicalSame,'Atlas canonical matches the established public /great-lakes-beaches/around-the-lakes/ URL.');

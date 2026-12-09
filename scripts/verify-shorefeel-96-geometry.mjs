@@ -14,6 +14,7 @@ const {normalizeLake}=require('../lib/shorefeel/nearshore-noaa.js');
 const ROOT=path.resolve(__dirname,'..'),OUT=path.join(ROOT,'artifacts/shorefeel-geo');
 const HIGH='https://services.arcgis.com/uHAHKfH1Z5ye1Oe0/ArcGIS/rest/services/Great_Lakes_High_Resolution_Shorelines_1/FeatureServer/0/query';
 const MI='https://gisagocss.state.mi.us/arcgis/rest/services/OpenData/hydro/MapServer/27/query';
+const MI_SAGINAW_BAY='https://gisagocss.state.mi.us/arcgis/rest/services/OpenData/hydro/MapServer/14/query'; // DNR Saginaw Bay (Lake Huron) shoreline
 const ON='https://ws.lioservices.lrc.gov.on.ca/arcgis2/rest/services/LIO_OPEN_DATA/LIO_Open01/MapServer/25/query';
 const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 function records(){
@@ -77,6 +78,14 @@ async function primary(record){
   const second=await query(HIGH,record.lat,record.lon,5000,'GNIS_Name');
   const secondNames=second.map(f=>f.attributes?.GNIS_Name).filter(x=>typeof x==='string'&&x.trim());
   const b=classify(secondNames,expected);
+  if(b.status==='no-match'&&record.id==='mi:port-crescent-state-park'){
+   const dnr=await query(MI_SAGINAW_BAY,record.lat,record.lon,2000,'LAKE_NAME');
+   const dnrNames=dnr.map(f=>f.attributes?.LAKE_NAME).filter(x=>typeof x==='string'&&x.trim());
+   const dnrMatch=classify(dnrNames,expected);
+   if(dnrMatch.status==='pass')return {...record,expected,status:'source-confirmed',radiusM:2000,
+    names:secondNames,matched:dnrMatch.matched,fallbackSource:{url:MI_SAGINAW_BAY,layer:'Saginaw Bay (Lake Huron) Shoreline',field:'LAKE_NAME',names:dnrNames},
+    note:'NHD-derived primary layer returned no named feature; Michigan DNR dedicated Saginaw Bay (Lake Huron) shoreline layer independently confirms the expected waterbody.'};
+  }
   return {...record,expected,status:b.status==='pass'?'review':b.status,radiusM:5000,names:secondNames,matched:b.matched,
    note:b.status==='pass'?'Expected lake found only with 5 km tolerance; pin precision needs review.':undefined};
  }catch(error){return {...record,expected,status:'source-error',radiusM:null,names:[],error:String(error)};}
@@ -84,9 +93,11 @@ async function primary(record){
 async function regional(record){
  if(record.swimming===false)return {...record,status:'not-applicable-non-swimming',source:null,names:[],note:'Non-swimming riverfront; Great Lakes context is not assigned.'};
  if(record.region==='us')return {...record,status:'not-applicable',source:null,names:[]};
- const source=record.region==='mi'?MI:ON,field=record.region==='mi'?'AUID_NAME':'OFFICIAL_NAME_LABEL';
+ const portCrescent=record.id==='mi:port-crescent-state-park';
+ const source=record.region==='mi'?(portCrescent?MI_SAGINAW_BAY:MI):ON;
+ const field=record.region==='mi'?(portCrescent?'LAKE_NAME':'AUID_NAME'):'OFFICIAL_NAME_LABEL';
  try{
-  const features=await query(source,record.lat,record.lon,2000,record.region==='mi'?'AUID_NAME':'OFFICIAL_NAME_LABEL,WATERBODY_TYPE');
+  const features=await query(source,record.lat,record.lon,2000,field);
   const raw=features.map(f=>f.attributes?.[field]).filter(x=>typeof x==='string'&&x.trim());
   const c=classify(raw,normalizeLake(record.lake));
   return {...record,status:c.status,source,names:raw,matched:c.matched};
@@ -113,6 +124,7 @@ async function mapLimit(items,limit,fn){
   primaryWrong:combined.filter(x=>x.status==='wrong-basin').length,
   primaryNoMatch:combined.filter(x=>x.status==='no-match').length,
   primarySourceError:combined.filter(x=>x.status==='source-error'||x.status==='invalid-reference').length,
+  primarySourceConfirmed:combined.filter(x=>x.status==='source-confirmed').length,
   regionalPass:regionalResults.filter(x=>x.status==='pass').length,
   regionalReview:regionalResults.filter(x=>x.status==='no-match').length,
   regionalWrong:regionalResults.filter(x=>['wrong-basin','ambiguous','source-error'].includes(x.status)).length,
@@ -120,6 +132,7 @@ async function mapLimit(items,limit,fn){
  const report={generatedAt:new Date().toISOString(),sources:{
   primary:{url:HIGH,layer:'Great Lakes High Resolution Shorelines',basis:'NHD 1:24,000-derived open-water polygons; GNIS_Name',radiusM:[2000,5000]},
   michigan:{url:MI,layer:'Great Lakes Assessment Units (AUID_NAME)',radiusM:2000},
+  michiganSaginawBay:{url:MI_SAGINAW_BAY,layer:'Saginaw Bay (Lake Huron) Shoreline (LAKE_NAME)',radiusM:2000,scope:'Port Crescent only; authoritative fallback, not an NHD primary pass'},
   ontario:{url:ON,layer:'Ontario Hydro Network waterbodies (OFFICIAL_NAME_LABEL)',radiusM:2000}},
   methodology:'Reference points are approximate park/beach vicinity locations, not access points. Primary basin identity must be found within 2 km for PASS. A 5 km-only match is REVIEW. Multiple basins, wrong basins, missing expected basins and source failures are not silently accepted. Regional Michigan/Ontario layers are corroborating checks. This does not certify beach access, shoreline orientation, water quality or swimming safety.',
   summary,results:combined};
@@ -131,5 +144,7 @@ async function mapLimit(items,limit,fn){
   '', '## Method','',report.methodology,''].join('\n');
  fs.writeFileSync(path.join(OUT,'geo-summary.md'),md);
  process.stdout.write(JSON.stringify(summary)+'\n');
+ const exceptions=combined.filter(x=>(x.status!=='pass'&&x.status!=='source-confirmed')||(x.regional.status!=='pass'&&x.regional.status!=='not-applicable'));
+ process.stdout.write(JSON.stringify({exceptions:exceptions.map(x=>({id:x.id,name:x.name,lake:x.lake,lat:x.lat,lon:x.lon,primary:x.status,primaryNames:x.names,primaryFallback:x.fallbackSource||null,regional:x.regional.status,regionalNames:x.regional.names}))})+'\n');
  if(summary.primaryAmbiguous||summary.primaryWrong||summary.primaryNoMatch||summary.primarySourceError||summary.regionalWrong)process.exitCode=1;
 })().catch(error=>{process.stderr.write(error.stack+'\n');process.exitCode=1;});

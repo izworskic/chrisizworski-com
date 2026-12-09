@@ -57,3 +57,14 @@ test('committed browser catalog is identical to the normalized registry and dete
  assert.deepEqual(asset,mapCatalog(registry));
  assert.deepEqual(mapCatalog(buildRegistry()),asset);
 });
+
+test('Port Crescent Saginaw Bay is Lake Huron and uses the dedicated DNR shoreline fallback, never Lake Michigan',()=>{
+ const {normalizeLake}=require('../lib/shorefeel/nearshore-noaa.js');
+ const beach=mi.beaches.find(b=>b.slug==='port-crescent-state-park');
+ assert.equal(beach.lake,'Lake Huron');
+ assert.equal(normalizeLake('Saginaw Bay (Lake Huron)'),'Lake Huron');
+ const audit=require('node:fs').readFileSync(require('node:path').join(__dirname,'../scripts/verify-shorefeel-96-geometry.mjs'),'utf8');
+ assert.match(audit,/MapServer\\/14\\/query/);
+ assert.match(audit,/status:'source-confirmed'/);
+ assert.match(audit,/Saginaw Bay \\(Lake Huron\\) Shoreline/);
+});
