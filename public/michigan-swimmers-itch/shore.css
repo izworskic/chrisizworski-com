@@ -280,3 +280,12 @@
   #main-answer .maparea #map{height:158px}
   #main-answer .dock-fact p:not(.guide-label){font-size:.79rem;line-height:1.23}
 }
+
+/* Keep the decision wrapper measurable; display:contents collapses its box to zero height. */
+@media(max-width:680px){
+  #main-answer.desk{grid-template-areas:"answer" "map" "details";grid-template-rows:auto auto auto}
+  #main-answer .decision{display:block;grid-area:answer;min-width:0}
+  #main-answer #dock-guide{display:block}
+  #main-answer .maparea{grid-area:map}
+  #main-answer .comparison-details{grid-area:details}
+}
