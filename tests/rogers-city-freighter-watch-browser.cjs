@@ -32,6 +32,9 @@ for(const width of [360,1280]){
   assert.ok(await p.locator('#harbor-map').evaluate(map=>{const area=map.getBoundingClientRect();return [...map.querySelectorAll('.public-overlook-label')].every(el=>{const r=el.getBoundingClientRect();return r.width>0&&r.left>=area.left&&r.right<=area.right&&r.top>=area.top&&r.bottom<=area.bottom;});}));
   assert.ok((await p.locator('#map-stage').boundingBox()).height>=300);
   assert.equal(await p.locator('#map-fallback').isVisible(),false);
+  assert.ok(await p.locator('#map-report').isVisible());
+  assert.equal(await p.locator('#map-report').getAttribute('aria-label'),'Locate Fixture distant tug on the map');
+  const locateRect=await p.locator('#map-report').boundingBox();assert.ok(locateRect&&locateRect.height>=44&&locateRect.x>=0&&locateRect.x+locateRect.width<=width+1);
   const beforeSelect=await p.evaluate(()=>scrollY);
   await p.locator('[data-place=quarry]').click();
   await p.locator('.public-overlook-label.selected-overlook').filter({hasText:'Quarry View'}).waitFor();
@@ -41,12 +44,21 @@ for(const width of [360,1280]){
     const active=await p.locator('.public-overlook-label.selected-overlook').boundingBox(),card=await p.locator('#harbor-map').boundingBox();
     assert.ok(active&&card&&active.y>=card.y&&active.y+active.height<=900,'selected Quarry label should be in the narrow viewport');
   }
+  await p.locator('#map-report').click();
+  assert.equal(await p.locator('#map-destinations').getAttribute('aria-pressed'),'true');
+  assert.equal(await p.locator('[data-ship="987654321"]').getAttribute('aria-pressed'),'true');
+  assert.match(await p.locator('#map-ship-detail').innerText(),/Fixture distant tug.*Source: Fixture/s);
+  assert.equal(await p.locator('#map-report').innerText(),'Locate selected');
   await p.locator('#map-destinations').click();
   assert.equal(await p.locator('#map-destinations').getAttribute('aria-pressed'),'true');assert.equal(await p.locator('.public-overlook-label:visible').count(),0);
   await p.locator('#destination-vessels button').click();
   assert.match(await p.locator('#ais-detail').innerText(),/Fixture distant tug/);
   await p.locator('#map-harbor').click();
   assert.equal(await p.locator('#map-harbor').getAttribute('aria-pressed'),'true');
+  await p.unroute('**/api/freighter-ais?*');await p.route('**/api/freighter-ais?*',r=>r.fulfill({status:403,json:{ok:false}}));
+  await p.locator('#ais-refresh').click();await p.locator('#ais-status').filter({hasText:'Display authorization unavailable'}).waitFor({state:'attached'});
+  assert.equal(await p.locator('#map-report').isVisible(),false);assert.equal(await p.locator('#map-ship-detail').isVisible(),false);
+  assert.equal(await p.locator('[data-ship-marker]').count(),0);assert.equal(await p.locator('#ais-credit').textContent(),'');
   await p.close();
 }
 console.log('PASS: five viewport outage cases and two viewport successful-tile fixtures.');
