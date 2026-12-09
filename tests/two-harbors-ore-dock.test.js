@@ -36,5 +36,5 @@ test('visible questions match the FAQ structured data word for word and stand al
  assert.deepEqual(visible,faq.map(q=>[q.name,q.acceptedAnswer.text]));
  for(const [,answer] of visible){assert.doesNotMatch(answer,/\b(?:above|below|this page)\b|[\u2013\u2014]/i);assert.ok(answer.split(/\s+/).length>=60);}
  assert.match(section,/harborlookout|Harbor Lookout/);assert.doesNotMatch(section,/<iframe|data-no-ads/);
- assert.equal(html.match(/<footer>[\s\S]*?<\/footer>/)[0].split('Built by').length-1,1);
+ assert.match(html,/<footer>Built by <a href="https:\/\/chrisizworski\.com\/chris-izworski\/">Chris Izworski<\/a>/);assert.equal(html.split('Built by').length-1,1);
 });
