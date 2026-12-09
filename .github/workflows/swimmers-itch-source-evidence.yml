@@ -9,6 +9,8 @@ on:
       - 'scripts/inland-lake-usgs-discovery.mjs'
       - 'scripts/inland_lake_landsat.py'
       - 'scripts/inland_lake_wind_fetch.py'
+      - 'scripts/inland_lake_expansion_research.py'
+      - 'tests/inland_lake_expansion_research.test.py'
       - 'tests/inland_lake_wind_fetch.test.py'
       - 'scripts/swimmers-itch-browser-evidence.mjs'
       - 'tests/inland_lake_landsat.test.py'
@@ -60,6 +62,13 @@ jobs:
           else
             echo "No verified geometry available for satellite acquisition"
           fi
+      - name: Expansion research contracts
+        if: always()
+        run: python tests/inland_lake_expansion_research.test.py
+      - name: Acquire bounded wind, beach and temperature discovery evidence
+        if: always()
+        timeout-minutes: 5
+        run: python scripts/inland_lake_expansion_research.py
       - name: Install browser for research QA
         if: always()
         run: |
