@@ -12,7 +12,7 @@ const add=(id,passed,observed)=>results.push({id,passed:Boolean(passed),observed
 const now=new Date('2026-07-15T12:30:00Z'),H=3600000;
 const at=h=>new Date(now.getTime()+h*H).toISOString();
 const hours=Array.from({length:12},(_,i)=>({validAt:at(i),airF:60+i,feelsLikeF:62+i,method:'NWS apparent temperature',windMph:Math.max(0,10-i),windFrom:'W'}));
-const water={kind:'satellite',dataset:'GLSEA_ACSPO_GCS',tempF:62,observedAt:at(-1),distanceKm:1,
+const water={kind:'satellite',dataset:'GLSEA_ACSPO_GCS',tempF:62,analysisAt:at(-1),analysisAgeHours:1,observationAt:null,observationTimeAvailable:false,distanceKm:1,
  sampleLat:43.0,sampleLon:-86.0,waterbodyVerified:true,waterbody:'Lake Michigan'};
 const modulePath=path.join(root,'public/assets/shorefeel-day-planner.mjs');
 let planner=null;
@@ -22,7 +22,7 @@ if(planner){
  const m=planner.plannerModel(row,now.getTime());
  add('hourly-selection',m.hours.length===12&&m.warmer?.airF===71&&m.lighter?.windMph===0&&m.water?.waterbody==='Lake Michigan',
   'hours='+m.hours.length+'; warmestAir='+m.warmer?.airF+'F; lightestWind='+m.lighter?.windMph+'mph; verifiedWater='+m.water?.waterbody);
- const stale=planner.plannerModel({...row,issuedAt:at(-20)},now.getTime());
+ const stale=planner.plannerModel({...row,issuedAt:at(-20),water:{...water,analysisAt:at(-37),analysisAgeHours:37}},now.getTime());
  add('stale-forecast-abstention',stale.hours.length===0&&stale.water===null,
   'stale-issuedAt yields '+stale.hours.length+' selectable hours and water='+Boolean(stale.water));
  const us=planner.legacyRow('us',{status:'forecast-based',beach:'us-test',lake:'Superior',asOf:at(0),issuedAt:at(-1),hours});
@@ -46,7 +46,7 @@ try{
  if(typeof identity.verifyWaterPixel!=='function')add('water-pixel-identity',false,'No lake-identity verifier in the source snapshot.');
  else{
   identity.clearIdentityCache();
-  const sample={kind:'satellite',dataset:'GLSEA_ACSPO_GCS',tempF:62,distanceKm:1,observedAt:at(-1),sampleLat:44,sampleLon:-85};
+  const sample={kind:'satellite',dataset:'GLSEA_ACSPO_GCS',tempF:62,distanceKm:1,analysisAt:at(-1),analysisAgeHours:1,observationAt:null,observationTimeAvailable:false,sampleLat:44,sampleLon:-85};
   const mock=name=>async()=>({ok:true,json:async()=>({features:[{attributes:{GNIS_Name:name}}]})});
   const good=await identity.verifyWaterPixel(sample,'Michigan',now,mock('Lake Michigan'));
   const wrong=await identity.verifyWaterPixel({...sample,sampleLat:44.01},'Michigan',now,mock('Lake Huron'));
@@ -65,13 +65,16 @@ const noJs=noJsPages.every(p=>{const h=read(p);return /<noscript/i.test(h)&&/Jav
 add('no-javascript-fallback',noJs,'Michigan, U.S. and Ontario detail pages retain no-JavaScript explanations and official HTTPS links.');
 const canonical=html=>html.match(/<link[^>]*rel=["']canonical["'][^>]*href=["']([^"']+)["']/i)?.[1]||null;
 const atlasPage='public/great-lakes-beaches/around-the-lakes/index.html';
-const canonicalSame=canonical(read(atlasPage))!==null&&canonical(read(atlasPage))===canonical(read(atlasPage));
-add('canonical-preservation',canonicalSame,'Canonical URL remains present and stable in the captured atlas document.');
+const canonicalSame=canonical(read(atlasPage))==='https://chrisizworski.com/great-lakes-beaches/around-the-lakes/';
+add('canonical-preservation',canonicalSame,'Atlas canonical matches the established public /great-lakes-beaches/around-the-lakes/ URL.');
 try{
  const req=createRequire(path.join(root,'package.json'));
  const pkg=req(path.join(root,'package.json'));
+ const expectedDependencies={"@mapbox/vector-tile":"^2.0.4","@vercel/oidc":"3.8.8","national-ballard-locks":"github:izworskic/national-ballard-locks#c0d0db1726dff6922efd059e3bf4da2091c01108","ontario-fishing-lake-finder":"github:izworskic/ontario-fishing-lake-finder#ac39319686010d5a7e3e0f1fd3422cb9a664aba9","pbf":"^4.0.1"};
+ const expectedDevDependencies={esbuild:'^0.25.12'};
  const dependencies=JSON.stringify({dependencies:pkg.dependencies||{},devDependencies:pkg.devDependencies||{}});
- add('dependencies-preservation',dependencies.length>0,'Package dependencies are present; no additional runtime package is required by the planner.');
+ const unchanged=JSON.stringify(pkg.dependencies||{})===JSON.stringify(expectedDependencies)&&JSON.stringify(pkg.devDependencies||{})===JSON.stringify(expectedDevDependencies);
+ add('dependencies-preservation',unchanged,'Runtime and development dependency manifests match the original baseline exactly; no new package is introduced.');
 }catch(error){add('dependencies-preservation',false,'Could not read package dependencies: '+error.message);}
 try{
  const data=JSON.parse(read('data/beaches.json'));

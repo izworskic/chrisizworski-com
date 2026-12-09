@@ -66,7 +66,8 @@ test('NOAA ACSPO bay pixel: source coordinate, Celsius, recency and unavailable 
  const csv='time,latitude,longitude,sst\nUTC,degrees_north,degrees_east,degree_C\n2026-10-11T12:00:00Z,44.792,-85.606,16.5';
  const s=parseGLSEABayGridCsv(csv,q,now);
  assert.equal(s.tempF,61.7);
- assert.equal(s.observedAt,'2026-10-11T12:00:00.000Z');
+ assert.equal(s.analysisAt,'2026-10-11T12:00:00.000Z');
+ assert.equal(s.observedAt,s.analysisAt,'legacy alias is GLSEA analysis time, not acquisition time');
  assert.equal(parseGLSEABayGridCsv(csv,q,new Date('2026-10-17T20:00:00Z')),null);
  assert.equal(parseGLSEABayGridCsv(csv,{lat:45.2,lon:-85.6},now),null);
  assert.equal(parseGLSEABayGridCsv('<html><h1>Access Denied by Anubis</h1></html>',q,now),null);
@@ -101,7 +102,8 @@ test('grid box: nearest VALID water pixel wins, NaN land mask and far pixels are
   '2026-10-12T12:00:00Z,45.1000,-85.6000,14.0'].join('\n'); // far away
  const tc=DESTINATIONS['traverse-city'];
  const cells=parseGLSEAGridCsv(csv,tc.cells,now);
- assert.equal(cells['west-bay'].tempF,60.6);assert.equal(cells['west-bay'].observedAt,'2026-10-12T12:00:00.000Z');
+ assert.equal(cells['west-bay'].tempF,60.6);assert.equal(cells['west-bay'].analysisAt,'2026-10-12T12:00:00.000Z');
+ assert.equal(cells['west-bay'].observedAt,cells['west-bay'].analysisAt);
  assert.equal(cells['east-bay'].tempF,61);
  const w=waterEvidence(tc,null,cells);
  assert.equal(w.kind,'satellite');assert.equal(w.cellKey,'west-bay');assert.match(w.caveat,/not a beach thermometer/);

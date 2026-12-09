@@ -45,12 +45,15 @@ test('all 46 curated U.S. and Ontario shores have a bounded NOAA request without
  }
  assert.equal(gridUrl({reference:{lat:null,lon:-80}}),null);
 });
-test('NOAA water pixel must be close, source-dated, lake-only, plausible, and never a beach thermometer',()=>{
+test('NOAA water pixel must be close, analysis-dated, lake-only, plausible, and never a beach thermometer',()=>{
  const p=decode(pixel(first),first,now);
  assert.equal(p.kind,'satellite');
  assert.equal(p.tempF,57.2);
  assert.ok(p.distanceKm>0&&p.distanceKm<4);
  assert.match(p.scope,/not swimming-area water/);
+ assert.equal(p.analysisAt,'2026-07-15T11:00:00.000Z');
+ assert.equal(p.observationAt,null);assert.equal(p.observationTimeAvailable,false);assert.equal(p.observedAt,undefined);
+ assert.match(p.timeSemantics,/daily analysis/);
  assert.ok(p.sourceUrl.includes('GLSEA_ACSPO_GCS'));
  assert.equal(decode(pixel(first,'2026-07-12T02:00:00Z'),first,now),null);
  assert.equal(decode(pixel(first,'2026-07-15T14:00:00Z'),first,now),null);
@@ -84,6 +87,8 @@ test('same Saginaw engine now interprets lake breeze across U.S. and Ontario wit
  assert.ok(result.waterAirContrastF>8);
  assert.equal(result.temperatureF,88,'the provider air comfort is not silently altered by NOAA water');
  assert.equal(result.calibratedOnSand,false);
+ assert.match(result.lakeEffect.explanation,/analysis date/);
+ assert.match(result.limitation,/cannot resolve hourly lake-breeze onset or arrival/);
  assert.equal(result.beachAirCorrectionF,null);
  const unverified=interpretShoreline({weather:{startsAt:usPeriod.startTime,tempF:86,windMph:9,windDirection:'NE',humidity:43},
   water:sample,beach,lake:first.lake,provider:'NWS',apparentF:88,apparentMethod:'NWS heat index',now});
