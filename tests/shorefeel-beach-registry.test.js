@@ -57,7 +57,7 @@ test('cross-border map has five lakes, eight states and Ontario; unknowns and no
 });
 
 test('committed browser catalog is identical to the normalized registry and deterministic',()=>{
- const actual=mapCatalog(registry);
+ const actual=JSON.parse(JSON.stringify(mapCatalog(registry)));
  const firstDiff=(a,b,p='')=>{
   if(a===b)return null;
   if(!a||!b||typeof a!=='object'||typeof b!=='object')return {path:p,asset:a,normalized:b};
@@ -65,10 +65,10 @@ test('committed browser catalog is identical to the normalized registry and dete
   for(const k of keys){const d=firstDiff(a[k],b[k],p+'.'+k);if(d)return d;}
   return null;
  };
- const diff=firstDiff(asset,actual); if(diff)console.error('SHOREFEEL_CATALOG_DIFF '+JSON.stringify(diff));
+ const diff=firstDiff(asset,actual);
  assert.deepEqual(asset,actual,'First generated-catalog mismatch: '+JSON.stringify(diff));
- const rebuilt=mapCatalog(buildRegistry()); const rebuiltDiff=firstDiff(asset,rebuilt); if(rebuiltDiff)console.error('SHOREFEEL_CATALOG_REBUILD_DIFF '+JSON.stringify(rebuiltDiff));
- assert.deepEqual(rebuilt,asset,'Rebuild mismatch: '+JSON.stringify(rebuiltDiff));
+ const rebuilt=JSON.parse(JSON.stringify(mapCatalog(buildRegistry())));
+ assert.deepEqual(rebuilt,asset,'Rebuild mismatch: '+JSON.stringify(firstDiff(asset,rebuilt)));
 });
 
 test('Port Crescent Saginaw Bay is Lake Huron and uses an explicit DNR source-confirmed park-scale exception',()=>{
