@@ -68,3 +68,6 @@ Never invent live access, open trails, verified routes, measured drive times, sc
 ## Optional Place & Story enhancement
 
 When a user specifically requests richer location photography, sense of place or interpretive narrative, read [Place & Story](docs/PLACE_AND_STORY.md) and the owning tool's photo standards. Curate exact location and license evidence; keep original visitor decisions, source truth, accessibility, canonical/ads and specialist boundaries. This pattern is optional, **not** a required page skin or a reason to add unrelated photos.
+
+## Editorial voice activation
+For every public-facing copy creation or rewrite, including copy-only requests, apply the [editorial personality and voice standard](docs/EXPERIENCE_OS_2.md#editorial-personality-and-voice-standard). Select and record a product-specific voice before drafting; retain proportionate evidence and independent review for meaningful changes. Existing creative and engineering gates remain unchanged.
