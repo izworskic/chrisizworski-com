@@ -25,7 +25,7 @@ concurrency:
 jobs:
   source-evidence:
     runs-on: ubuntu-latest
-    timeout-minutes: 22
+    timeout-minutes: 28
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -67,7 +67,7 @@ jobs:
         run: python tests/inland_lake_expansion_research.test.py
       - name: Acquire bounded wind, beach and temperature discovery evidence
         if: always()
-        timeout-minutes: 9
+        timeout-minutes: 16
         run: python scripts/inland_lake_expansion_research.py
       - name: Install browser for research QA
         if: always()

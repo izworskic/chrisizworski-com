@@ -7,6 +7,7 @@ import math
 import time
 import re
 from pathlib import Path
+from collections import Counter
 import urllib.parse
 import urllib.request
 from shapely.geometry import Point, shape
@@ -100,7 +101,8 @@ def station_candidates(text,p):
 
 def dnr_url(p):
     x0,y0,x1,y1=p.bounds
-    return query(DNR,{"where":"ActivitiesTags LIKE '%Swimming%'","geometry":f"{x0-.02},{y0-.02},{x1+.02},{y1+.02}",
+    # Inventory the bounded area before filtering; source tag conventions may differ.
+    return query(DNR,{"where":"1=1","geometry":f"{x0-.03},{y0-.03},{x1+.03},{y1+.03}",
                       "geometryType":"esriGeometryEnvelope","inSR":"4326","outSR":"4326",
                       "spatialRel":"esriSpatialRelIntersects","resultRecordCount":100,
                       "outFields":"OBJECTID,ID,Title,ActivitiesTags,LocationTypeTags,PageURL","returnGeometry":"true","f":"geojson"})
@@ -115,8 +117,8 @@ def dnr_candidates(payload,p,beaches):
         if g.get("type")!="Point" or not isinstance(g.get("coordinates"),list) or len(g["coordinates"])!=2:continue
         x,y=g["coordinates"]
         if not all(isinstance(v,(int,float)) and math.isfinite(v) for v in (x,y)):continue
-        tags={t.strip().lower() for t in str(a.get("ActivitiesTags") or "").split(",")}
-        types={t.strip().lower() for t in str(a.get("LocationTypeTags") or "").split(",")}
+        tags={t.strip().lower() for t in re.split(r"[,;|]",str(a.get("ActivitiesTags") or ""))}
+        types={t.strip().lower() for t in re.split(r"[,;|]",str(a.get("LocationTypeTags") or ""))}
         if "swimming" not in tags or "state park" not in types:continue
         title=a.get("Title")
         if not isinstance(title,str) or not title.strip() or not isinstance(a.get("OBJECTID"),int):continue
@@ -132,6 +134,54 @@ def dnr_candidates(payload,p,beaches):
                     "park_point_distance_m":round(distance),"egle_name_candidates":matches,
                     "status":"park-level swimming listing; beach location and current access not verified"})
     return out
+
+def dnr_inventory(payload,p,beaches):
+    accepted=dnr_candidates(payload,p,beaches)
+    records=payload["features"]
+    return {"returned":len(records),"qualifying":accepted,
+            "source_tag_examples":[{k:f.get("properties",{}).get(k) for k in ("OBJECTID","Title","ActivitiesTags","LocationTypeTags","PageURL")} for f in records[:12]]}
+
+def station_inventory_url(p):
+    return query(WQP,{"bBox":",".join(str(v) for v in p.bounds),"mimeType":"csv","zip":"no"})
+
+def station_inventory(text,p):
+    # Broad metadata inventory, not a claim that these sites measured temperature.
+    rows=csv.DictReader(io.StringIO(text.lstrip("\ufeff")))
+    fields={"MonitoringLocationIdentifier","MonitoringLocationName","MonitoringLocationTypeName","LatitudeMeasure","LongitudeMeasure","HorizontalCoordinateReferenceSystemDatumName"}
+    if not fields.issubset(rows.fieldnames or []) or len(set(rows.fieldnames))!=len(rows.fieldnames):
+        raise ValueError("Unrecognized station inventory schema")
+    types=Counter();datums=Counter();n=0;inside=0
+    for row in rows:
+        n+=1
+        if n>500:raise ValueError("Station inventory exceeds record limit")
+        types[str(row.get("MonitoringLocationTypeName"))]+=1
+        datums[str(row.get("HorizontalCoordinateReferenceSystemDatumName"))]+=1
+        try:x,y=float(row["LongitudeMeasure"]),float(row["LatitudeMeasure"])
+        except (TypeError,ValueError):continue
+        if all(map(math.isfinite,(x,y))) and p.contains(Point(x,y)):inside+=1
+    return {"returned":n,"coordinate_inside_count":inside,"reported_types":dict(types),"reported_datums":dict(datums),
+            "status":"metadata inventory only; not temperature evidence"}
+
+def coverage_for_lake(cycles,name,checked_at):
+    if len(cycles)!=24:raise ValueError("Expected 24 consecutive requested hours")
+    times=[dt.datetime.fromisoformat(c["requested_at"]) for c in cycles]
+    if any(t.tzinfo is None for t in times) or any(a-b!=dt.timedelta(hours=1) for a,b in zip(times,times[1:])):
+        raise ValueError("Nonconsecutive requested hours")
+    present=[]
+    for c,t in zip(cycles,times):
+        result=c.get("result",{})
+        matches=[v for v in result.get("samples",[]) if v.get("lake")==name]
+        present.append(bool(c.get("ok") and result.get("valid_at")==t.isoformat() and len(matches)==1))
+    valid=sum(present);gap=0;longest=0
+    for flag in present:
+        gap=0 if flag else gap+1
+        longest=max(longest,gap)
+    latest=next((t for t,flag in zip(times,present) if flag),None)
+    age=(checked_at-latest).total_seconds()/3600 if latest else None
+    return {"valid_hours":valid,"max_missing_run":longest,"latest_valid_at":latest.isoformat() if latest else None,
+            "latest_age_hours":round(age,3) if age is not None else None,
+            "coverage_only_qualified":valid>=18 and longest<=3 and age is not None and 0<=age<=2,
+            "status":"coverage research only; not validated as local wind"}
 
 def catalog_geometry_probe():
     u=query(GIS,{"where":"ACRES_GIS >= 10 AND ACRES_GIS <= 100","outFields":"OBJECTID,NAME,LAKE_NAME,COUNTY,ACRES_GIS",
@@ -186,31 +236,35 @@ def attempt(fn):
     except Exception as exc: return {"ok":False,"reason":str(exc)[:300]}
 
 def main():
-    now=dt.datetime.now(dt.timezone.utc);cycle=(now-dt.timedelta(hours=3)).replace(minute=0,second=0,microsecond=0)
+    now=dt.datetime.now(dt.timezone.utc);cycle=(now-dt.timedelta(hours=1)).replace(minute=0,second=0,microsecond=0)
     curated=json.loads((ROOT/"polygons.json").read_text())
     found=json.loads((ROOT/"discovery.json").read_text())["discovery"]
     geoms={k:v["geometry"] for k,v in curated.items()}
     geoms.update({k:v["geometry"]["polygon"] for k,v in found.items() if v["ok"]})
     report={"kind":"research-only","checked_at":now.isoformat(),"lakes":{}}
     points={}
-    # Five acquired lakes, four regional cycles, no retries or per-visitor reads.
+    # Five acquired lakes, one bounded 24-hour regional window; never per-visitor reads.
     for name,g in list(geoms.items())[:5]:
         p,_=polygon_parts(g);pt=p.representative_point();points[name]=(pt.x,pt.y)
         beaches=attempt(lambda:beach_candidates(json.loads(download(beach_url(p))),p))
         report["lakes"][name]={"geometry":component_report(g),"beaches":beaches,
-            "dnr_swimming":attempt(lambda:dnr_candidates(json.loads(download(dnr_url(p))),p,beaches.get("result",[]))),
+            "dnr_swimming":attempt(lambda:dnr_inventory(json.loads(download(dnr_url(p))),p,beaches.get("result",[]))),
+            "wqp_metadata_inventory":attempt(lambda:station_inventory(download(station_inventory_url(p)).decode("utf-8-sig"),p)),
             "wqp_stations":attempt(lambda:station_candidates(download(station_url(p,now)).decode("utf-8-sig"),p)),
             "wqp_historical_stations":attempt(lambda:station_candidates(download(station_url(p,now,1095)).decode("utf-8-sig"),p))}
     report["catalog_geometry_sample"]=attempt(catalog_geometry_probe)
     cycles=[]
-    for i in range(4):
+    for i in range(24):
         if i:time.sleep(10)
         stamp=cycle-dt.timedelta(hours=i)
         cycles.append({"requested_at":stamp.isoformat(),**attempt(lambda:grid_probe(stamp,points))})
     report["rtma"]=cycles[0]
-    report["rtma_window"]={"status":"research-only four-cycle check","cycles":cycles,
+    checked=dt.datetime.now(dt.timezone.utc)
+    report["rtma_window"]={"status":"research-only 24 consecutive requested cycles","cycles":cycles,
                             "successful_cycles":sum(c["ok"] for c in cycles),
-                            "valid_hours_by_lake":{k:sum(any(v["lake"]==k for v in c.get("result",{}).get("samples",[])) for c in cycles) for k in points}}
+                            "downloaded_bytes":sum(c.get("result",{}).get("bytes",0) for c in cycles),
+                            "checked_at":checked.isoformat(),
+                            "coverage_by_lake":{k:coverage_for_lake(cycles,k,checked) for k in points}}
     (ROOT/"expansion-research.json").write_text(json.dumps(report,indent=2)+"\n")
     print(json.dumps(report,indent=2))
 
