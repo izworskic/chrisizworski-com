@@ -36,6 +36,9 @@ Show the best known answer and action; distinguish unavailable, stale, valid emp
 ## Visual and cartographic craft
 Authentic rights-cleared place imagery is first-class when it contributes. Record original creator/source/license, geography, date, changes, crop and performance; don't use unrelated stock or fabricated documentary imagery. Inspect actual mobile crop and failed-photo state. Maps are primary when spatial understanding is the task: choose initial bounds and visible geography, purposeful labels/markers/overlays, selection states, zoom, accessible alternative, coherent map-detail interaction, mobile gestures, tile failure and recovery. No arbitrary decorative maps or forced photos.
 
+## Visual Discovery
+For new indexable tools, substantial redesigns and explicit preview-image work, apply the [Visual Discovery capability](../../../docs/VISUAL_DISCOVERY.md). Design a truthful, distinctive, representative image for the visitor decision; test actual thumbnail crops and preserve source rights and existing creative/engineering gates. This is a normal design deliverable, not a new OS or separate review gate.
+
 ## Foundry and benchmark library
 Foundry owns creative exploration, prototypes, critique and paired evidence, not a documentation factory. Use benchmark-calibration.md, the machine policy and the existing state/release evidence record. For each significant design observe the same task in candidate and baseline. Make real artifacts available to reviewers. Tests measure structure and behavior, not aesthetic judgment. A passing validator proves only receipt structure, not independence, truth or visitor satisfaction.
 

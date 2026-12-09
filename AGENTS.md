@@ -46,6 +46,10 @@ A task with two parts follows one row per part, for example Python Intelligence 
 
 Start every task by routing it through [`docs/PRODUCT_ENGINEERING_OS.md`](docs/PRODUCT_ENGINEERING_OS.md): record one intake sentence (`change-intake` before opening a PR), select the narrowest task mode (`FIX`, `REVIEW`, `PROPOSE`, `IMPLEMENT`, `MEASURE`, `SKILL GOVERNANCE`, `RELEASE`) and single lead skill from the 46-skill catalog, apply the permanent creator-identity/name-SERP checkpoint, and preserve all existing `AGENTS.md`, Experience OS, Python Intelligence OS, Experience Foundry and owning-repo hard gates. Do not auto-merge.
 
+## Visual Discovery (owner-requested capability)
+
+For every new indexable public tool, substantial redesign, explicit preview-image request or seasonal search conversion investment, route the preview deliverable through [Visual Discovery](docs/VISUAL_DISCOVERY.md), Experience OS and Commercial Intelligence. Reuse share-and-embed and search-image-preview for their scoped work. Existing ownership, maturity, evidence, change-intake and release gates apply; no blanket redesign, extra paid review or automatic merge.
+
 ## Private growth data for agents (2026-11-25)
 
 The owner's Search Console, GA4 and AdSense data is private, and this repository is public. **Hard rule:** clicks, impressions, CTR, average position, earnings, RPM, AdSense pageviews and GA4 views, sessions or users never go into commits, PR titles or bodies, PR and issue comments, issues, docs (including `docs/GROWTH_SESSION_LOG.md`), skill files, benchmark files or test fixtures presented as real, whether exact, rounded, as ranges or as percent changes. Cite page paths and direction only: rising, falling, flat, top earner, CTR gap, NOT MEASURED. Figures may be shown to the owner only in the private working session. This overrides any older instruction in the growth playbook, the session log or a skill to record these figures in the repository; historical entries already committed are left as they are.
