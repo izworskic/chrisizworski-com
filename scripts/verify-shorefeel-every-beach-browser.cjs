@@ -136,7 +136,7 @@ const server=http.createServer((req,res)=>{
     assert.ok(readyMs<=5000,c.path+' decision surface ready within 5 seconds (actual '+readyMs+'ms)');
     if(c.swimming!==false){
      const firstScreenPass=firstScreen.heading&&firstScreen.selector&&firstScreen.metric&&firstScreen.provider&&firstScreen.source;
-     assert.ok(firstScreenPass,c.path+' first-screen decision includes heading, hour control, metric, provider and source');
+     assert.ok(firstScreenPass,c.path+' '+width+'px first-screen decision includes heading, hour control, metric, provider and source: '+JSON.stringify(firstScreen));
      const select=panel.locator('select'),options=await select.locator('option').evaluateAll(nodes=>nodes.map(n=>n.value));
      const firstValue=await panel.locator('.sf-day-primary-metric strong').innerText();
      await select.selectOption(options[1]);

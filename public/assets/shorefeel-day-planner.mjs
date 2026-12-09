@@ -113,7 +113,7 @@ export function mountInto(container,row,{unit='F',title='Beach Day Forecast',sel
  if(model.reference?.kind==='city-area'&&typeof model.reference.name==='string'){
   source.append(document.createTextNode(model.reference.name+(finite(model.reference.distanceKm,0,500)?' · '+Math.round(model.reference.distanceKm)+' km from the shoreline reference.':'.')+' '));
  }
- source.append(document.createTextNode('Wind direction is the source-area forecast, not a surveyed beach-facing exposure. No calibrated on-sand air correction or swimming-safety verdict is provided. '));
+ source.append(document.createTextNode('Source-area wind, not surveyed beach exposure. No beach-temperature correction or swim-safety verdict. '));
  const url=officialUrl(model.sourceUrl);if(url){const a=el('a','Official forecast');a.href=url;a.target='_blank';a.rel='noopener';source.append(a);}
  panel.append(source);container.append(panel);render();return panel;
 }
@@ -121,7 +121,7 @@ function waterNote(w,unit){
  const n=el('p','');n.className='sf-day-water';
  n.append(el('strong','NOAA GLSEA '+w.waterbody+' daily water analysis: '+temp(w.tempF,unit)),
   document.createTextNode(' · '+Number(w.distanceKm).toFixed(1)+' km from the shoreline reference · analysis date '+utc(w.analysisAt)+
-   '. The analysis date is not this pixel’s acquisition time: NOAA may use input imagery within ±10 days, a ±2-day fallback, or spatial/temporal filling. This offshore analysis is not a beach-shallows reading and cannot resolve hourly lake-breeze timing. Lake identity is checked against NHD-derived Great Lakes shoreline geometry; no local air correction or swim-safety verdict is inferred.'));
+   '. Not this pixel’s acquisition time: NOAA input imagery may span ±10 days (±2-day fallback or spatial/temporal filling). Offshore context only, not beach-shallows temperature or hourly lake-breeze timing. No local air correction or swim-safety verdict.'));
  return n;
 }
 export function clear(container){if(container?.isConnected)container.replaceChildren();}
