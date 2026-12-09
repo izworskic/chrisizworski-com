@@ -23,6 +23,8 @@ permissions:
 concurrency:
   group: indexnow-hub
   cancel-in-progress: false
+  # Manual requests must not displace a queued production notification.
+  queue: max
 
 jobs:
   submit:
@@ -90,7 +92,7 @@ jobs:
         run: |
           set -euo pipefail
           COUNT="$(node -e 'console.log(JSON.parse(require("fs").readFileSync("/tmp/indexnow.json","utf8")).urlList.length)')"
-          if [ "$COUNT" = "0" ]; then echo "No changed sitemap pages; nothing sent."; exit 0; fi
+          if [ "$COUNT" = "0" ]; then echo "No eligible sitemap pages; nothing sent."; exit 0; fi
           KEY="b7f82e4d6c3a49a1bd6f7e2085c94e13"
           if [ "$(curl -fsSL "https://chrisizworski.com/$KEY.txt" || true)" != "$KEY" ]; then
             echo "IndexNow key file is not live on chrisizworski.com; nothing sent."

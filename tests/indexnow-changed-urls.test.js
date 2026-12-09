@@ -129,6 +129,8 @@ test('workflow runs only after a successful Vercel production deploy and adds no
   assert.match(workflow, /REQUESTED_URLS: \$\{\{ inputs\.urls \}\}/);
   assert.match(workflow, /--urls "\$REQUESTED_URLS"/);
   assert.doesNotMatch(workflow.replace(/REQUESTED_URLS: \$\{\{ inputs\.urls \}\}/, ''), /inputs\.urls/);
+  // Preserve queued production and manual runs while serializing submissions.
+  assert.match(workflow, /concurrency:\s*\n\s+group: indexnow-hub\s*\n\s+cancel-in-progress: false\s*\n\s*# [^\n]*\n\s+queue: max/);
   // Base is the last commit this workflow fully processed, so a failed run's pages are retried next time.
   assert.match(workflow, /actions\/workflows\/indexnow-hub\.yml\/runs\?event=deployment_status&status=success/);
   assert.match(workflow, new RegExp(KEY));
