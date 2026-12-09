@@ -10,7 +10,7 @@ test('source freshness is checked before selecting nearest water pixel',()=>{
  for(const bad of ['2026-07-13T23:00:00Z','2026-07-15T12:30:00Z']){
   const result=decode(csv(row(bad,44.001,10),row(fresh,44.01,20)),beach,now);
   assert.equal(result?.tempF,68);
-  assert.equal(result?.observedAt,'2026-07-15T11:00:00.000Z');
+  assert.equal(result?.analysisAt,'2026-07-15T11:00:00.000Z');
  }
  assert.equal(decode(csv(row('2026-07-14T00:00:00Z',44.01,20)),beach,now)?.tempF,68);
  assert.equal(decode(csv(row('2026-07-13T23:59:59Z',44.01,20)),beach,now),null);
@@ -45,13 +45,13 @@ test('seeded source integrity properties: invalid nearest pixels cannot hide val
   for(let j=rows.length-1;j>0;j--){const k=Math.floor(rand()*(j+1));[rows[j],rows[k]]=[rows[k],rows[j]];}
   const result=decode(csv(...rows),beach,now);
   assert.equal(result?.tempF,Math.round((value*9/5+32)*10)/10,'case '+i);
-  assert.equal(result?.observedAt,'2026-07-15T11:00:00.000Z','case '+i);
+  assert.equal(result?.analysisAt,'2026-07-15T11:00:00.000Z','case '+i);
   assert.ok(result.distanceKm>0&&result.distanceKm<=4);
  }
 });
 
 test('NOAA pixel identity is verified against a named Great Lake and fails closed on mismatch',async()=>{
- const sample={kind:'satellite',dataset:'GLSEA_ACSPO_GCS',tempF:62,distanceKm:1,observedAt:'2026-07-15T11:00:00Z',sampleLat:44,sampleLon:-85};
+ const sample={kind:'satellite',dataset:'GLSEA_ACSPO_GCS',tempF:62,distanceKm:1,analysisAt:'2026-07-15T11:00:00Z',sampleLat:44,sampleLon:-85};
  const fetchWith=names=>async(url,options)=>({ok:true,json:async()=>({features:names.map(name=>({attributes:{GNIS_Name:name}}))})});
  clearIdentityCache();
  const good=await verifyWaterPixel(sample,'Michigan',now,fetchWith(['Lake Michigan']));
@@ -65,12 +65,12 @@ test('NOAA pixel identity is verified against a named Great Lake and fails close
  assert.equal(missing,null);
 });
 test('water identity rejects stale samples and service failures; positive results are cached',async()=>{
- const sample={kind:'satellite',dataset:'GLSEA_ACSPO_GCS',tempF:62,distanceKm:1,observedAt:'2026-07-15T11:00:00Z',sampleLat:44.1,sampleLon:-85.1};
+ const sample={kind:'satellite',dataset:'GLSEA_ACSPO_GCS',tempF:62,distanceKm:1,analysisAt:'2026-07-15T11:00:00Z',sampleLat:44.1,sampleLon:-85.1};
  let calls=0;clearIdentityCache();
  const fetcher=async()=>{calls++;return {ok:true,json:async()=>({features:[{attributes:{GNIS_Name:'Lake Michigan'}}]})};};
  const good=await verifyWaterPixel(sample,'Michigan',now,fetcher);assert.equal(good.waterbodyVerified,true);
  await verifyWaterPixel(sample,'Michigan',now,async()=>{calls++;return {ok:false};});assert.equal(calls,1);
- const stale={...sample,observedAt:'2026-07-13T23:00:00Z',sampleLat:44.2};
+ const stale={...sample,analysisAt:'2026-07-13T23:00:00Z',sampleLat:44.2};
  assert.equal(await verifyWaterPixel(stale,'Michigan',now,fetcher),null);assert.equal(calls,1);
  const failed=await verifyWaterPixel({...sample,sampleLat:44.3},'Michigan',now,async()=>({ok:false}));
  assert.equal(failed,null);
