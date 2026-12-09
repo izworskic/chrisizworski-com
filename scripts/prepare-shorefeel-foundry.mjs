@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 'use strict';
-const fs=require('node:fs'),path=require('node:path');
+import fs from 'node:fs';
+import path from 'node:path';
 const arg=name=>{const i=process.argv.indexOf(name);return i>=0?process.argv[i+1]:null;};
 const runPath=path.resolve(arg('--run')||'');
 if(!arg('--run'))throw new Error('Usage: node scripts/prepare-shorefeel-foundry.mjs --run path/to/run.json');
