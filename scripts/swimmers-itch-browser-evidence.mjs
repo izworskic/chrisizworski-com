@@ -13,7 +13,7 @@ const server=createServer(async(req,res)=>{
 });
 await new Promise(r=>server.listen(0,"127.0.0.1",r));
 const url="http://127.0.0.1:"+server.address().port+"/michigan-swimmers-itch/";
-const browser=await chromium.launch({headless:true});
+const browser=await chromium.launch({executablePath:process.env.CHROME_PATH||undefined,headless:true,args:["--no-sandbox"]});
 const screenshots=evidence+"/browser";await mkdir(screenshots,{recursive:true});
 const reports=[];
 try{
