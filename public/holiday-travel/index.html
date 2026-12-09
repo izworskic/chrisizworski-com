@@ -144,6 +144,7 @@
 <div class="desk-evidence">
 <article><h3>FAA airport operations · now</h3><p class="desk-state" id="dashboard-faa" aria-live="polite">Not checked</p><p id="dashboard-faa-detail">Current notices do not predict future flight status.</p><a href="#faa-panel">Airport disruption details</a></article>
 <article><h3>NWS weather · travel date</h3><p class="desk-state" id="dashboard-weather" aria-live="polite">Not checked</p><p id="dashboard-weather-detail">Available within seven days of departure.</p><a href="#live-panel" id="dashboard-weather-link">Route forecast details</a></article>
+<article><h3>NOAA winter storm odds · travel date</h3><p class="desk-state" id="dashboard-storm" aria-live="polite">Not checked</p><p id="dashboard-storm-detail">Available within seven days of departure, lower 48 states.</p><a href="#live-panel">Storm odds by airport</a></article>
 <article><h3>If your flight is cancelled</h3><p class="desk-state" id="dashboard-recovery">No estimate yet</p><p id="dashboard-recovery-detail">Historical rebooking assumptions, not available seats.</p><a href="#flight-alternatives">Compare alternative itineraries</a></article>
 <article><h3>Track your incoming aircraft</h3><p class="desk-state">Check your flight number</p><p>See whether the aircraft assigned to your flight has reached its departure airport. Confirm flight changes with your airline.</p><a href="/flight-tracker/" data-track-tool="flight-tracker" data-placement="holiday-dashboard">Open flight tracker</a></article>
 </div>
@@ -475,7 +476,7 @@ doc('restore-plan').addEventListener('click',function(){
 });
 // On-demand shared FAA snapshot, never included in the BTS probability model.
 var faaSnapshot=null,faaPlan=null,faaPending=false,faaExpiry=null;
-var dashboardPlan=null,dashboardResult=null,dashboardWeather=null,weatherSeq=0,weatherExpiry=null;
+var dashboardPlan=null,dashboardResult=null,dashboardWeather=null,dashboardStorm=null,weatherSeq=0,weatherExpiry=null;
 function deskState(id,value,tone,detail){
  doc(id).textContent=value;doc(id).setAttribute('data-tone',tone||'neutral');
  if(detail!==undefined)doc(id+'-detail').textContent=detail;
@@ -494,6 +495,7 @@ function renderDashboard(){
   doc('dashboard-timing').innerHTML='<div><small>Departure</small><strong>Unknown</strong></div><div><small>Estimated arrival</small><strong>Unknown</strong></div><div><small>Arrival deadline</small><strong>Unknown</strong></div>';
   deskState('dashboard-faa','Not checked','neutral','Choose a measurable flight route.');
   deskState('dashboard-weather','Not checked','neutral','Available within seven days of departure.');
+  deskState('dashboard-storm','Not checked','neutral','Available within seven days of departure, lower 48 states.');
   deskState('dashboard-recovery','No estimate yet','neutral','Historical rebooking assumptions, not available seats.');
   notifyReturnBridge();return;
  }
@@ -515,6 +517,8 @@ function renderDashboard(){
  if(wx&&wx.checkedAt&&Date.now()-Date.parse(wx.checkedAt)>1800000)deskState('dashboard-weather','Forecast check out of date','alert','Refresh to retrieve the latest available NWS forecast.');
  else if(wx)deskState('dashboard-weather',wx.label,wx.tone,wx.detail);
  else deskState('dashboard-weather',st.past?'Past departure date':st.active?'Checking forecast':'Forecast window not open','neutral',st.active?'Checking selected airports.':st.past?'Current forecasts cannot describe a past trip.':'NWS route forecasts open seven days before departure.');
+ if(dashboardStorm)deskState('dashboard-storm',dashboardStorm.label,dashboardStorm.tone,dashboardStorm.detail);
+ else deskState('dashboard-storm',st.past?'Past departure date':st.active?'Checking storm odds':'Storm odds not open yet','neutral',st.active?'Checking NOAA winter storm odds for your airports.':st.past?'Current forecasts cannot describe a past trip.':'NOAA storm odds open seven days before departure.');
  var ic=r.ifCancelled;
  if(r.tooLate)deskState('dashboard-recovery','Arrival already after deadline','alert','Compare an earlier departure before planning around a cancellation.');
  else if(ic&&Number.isFinite(ic.realisticHours)&&Number.isFinite(ic.overnight))deskState('dashboard-recovery','About '+ic.realisticHours+' hours late if cancelled','neutral',Math.round(ic.overnight*100)+'% of historical modeled recoveries rolled to the next day. Seats and fares are not checked.');
@@ -592,7 +596,7 @@ function requestFaa(){
 }
 doc('faa-refresh').addEventListener('click',requestFaa);
 function renderFly(d,year){
- var my=++renderSeq,results=doc('results');activeFixes=[];dashboardPlan=null;dashboardResult=null;dashboardWeather=null;weatherSeq++;faaPlan=null;renderFaa();
+ var my=++renderSeq,results=doc('results');activeFixes=[];dashboardPlan=null;dashboardResult=null;dashboardWeather=null;dashboardStorm=null;weatherSeq++;faaPlan=null;renderFaa();
  doc('legend').classList.toggle('hidden',true);
  doc('third-stat').setAttribute('data-p','NaN');
  doc('third-label').textContent='Chance you miss your deadline';
@@ -691,20 +695,59 @@ function sharePlan(pin){
 }
 var nwsCacheAge={};
 function nws(url){if(!nwsCache[url]||Date.now()-nwsCacheAge[url]>1800000){nwsCacheAge[url]=Date.now();nwsCache[url]=fetch(url,{headers:{Accept:'application/geo+json'}}).then(function(r){if(!r.ok)throw new Error(String(r.status));return r.json()})}return nwsCache[url]}
+// NOAA WPC probabilistic Winter Storm Severity Index, through our cached edge view.
+// Values are the highest NOAA contour (5% to 95%) containing the airport, shown as its band.
+var STORM_LEVELS=[5,10,20,30,40,50,60,70,80,90,95];
+function stormBand(v){if(!(v>0))return 'under 5%';if(v>=95)return '95% or more';var n=STORM_LEVELS.filter(function(l){return l>v})[0];return v+'–'+n+'%'}
+function stormUrl(codes){return '/api/holiday-airport-weather?view=storm&codes='+codes.filter(function(c,i){return codes.indexOf(c)===i}).sort().join(',')}
+function stormDay(storm,code,date){
+ if(!storm||storm.status!=='available')return {state:storm&&storm.status==='stale'?'stale':'unavailable'};
+ var a=(storm.airports||[]).filter(function(x){return x.code===code})[0];
+ if(!a)return {state:'unavailable'};
+ if(a.coverage===false)return {state:'outside'};
+ if(a.errors&&a.errors.length)return {state:'unavailable'};
+ var d=(a.days||[]).filter(function(x){return x.date===date})[0];
+ return d&&Number.isFinite(d.moderate)&&Number.isFinite(d.major)?{state:'odds',moderate:d.moderate,major:d.major}:{state:'beyond'};
+}
+function stormText(s){
+ if(s.state==='odds')return 'NOAA winter storm odds that day: '+stormBand(s.moderate)+' chance of at least moderate impacts'+(s.major>0?', '+stormBand(s.major)+' major':'')+'.';
+ if(s.state==='outside')return 'NOAA winter storm odds cover the lower 48 states only.';
+ if(s.state==='beyond')return 'NOAA winter storm odds do not reach that day yet.';
+ if(s.state==='stale')return 'NOAA winter storm odds are out of date right now.';
+ return 'NOAA winter storm odds unavailable right now.';
+}
+function stormSummary(storm,codes,date){
+ var rows=codes.map(function(c){return {code:c,s:stormDay(storm,c,date)}}),odds=rows.filter(function(r){return r.s.state==='odds'});
+ var issued=storm&&storm.issuedAt?' NOAA run '+faaStamp(storm.issuedAt)+'.':'';
+ if(!odds.length){
+  if(rows.every(function(r){return r.s.state==='outside'}))return {label:'Not covered outside the lower 48',tone:'neutral',detail:'NOAA storm odds cover the lower 48 states only.'};
+  if(rows.some(function(r){return r.s.state==='beyond'}))return {label:'Storm odds not out yet',tone:'neutral',detail:'NOAA storm odds reach about seven days ahead.'+issued};
+  return {label:rows.some(function(r){return r.s.state==='stale'})?'Storm odds out of date':'Storm odds unavailable',tone:'alert',detail:'See the NOAA link under the route forecast.'};
+ }
+ var top=odds.slice().sort(function(a,b){return b.s.moderate-a.s.moderate||b.s.major-a.s.major})[0],maxMajor=Math.max.apply(null,odds.map(function(r){return r.s.major})),missing=rows.length-odds.length;
+ return {
+  label:top.s.moderate>0?stormBand(top.s.moderate)+' chance of at least moderate storm impacts at '+top.code:'Under 5% chance of at least moderate storm impacts',
+  tone:top.s.moderate>=30||maxMajor>=10?'alert':'neutral',
+  detail:odds.map(function(r){return r.code+' '+stormBand(r.s.moderate)+(r.s.major>0?' (major '+stormBand(r.s.major)+')':'')}).join(', ')+'.'+issued+(missing?' '+missing+' airport(s) without NOAA odds.':'')+' Not a warning or a delay forecast.',
+  top:top
+ };
+}
 function renderLive(p,my){
  var wxRun=++weatherSeq,panel=doc('live-panel'),depDay=Math.floor(p.depart/1440),date=isoFor(depDay),st=Eng.liveState(todayISO(),date);
  var codes=[p.from].concat(p.via?[p.via]:[]).concat([p.to]);
+ dashboardStorm=null;
  if(st.past){panel.innerHTML='<h3>Past departure date</h3><p>NWS current forecasts cannot describe this past trip.</p>';setDashboardWeather('past','Past departure date','neutral','Current forecasts cannot describe a past trip.');return}
  if(!st.active){
   var on=new Date(Date.parse(date+'T12:00:00Z')-7*864e5);
+  dashboardStorm={label:'Storm odds open '+pretty(on),tone:'neutral',detail:'NOAA winter storm odds cover about seven days ahead.'};
   setDashboardWeather('early','Forecast opens '+pretty(on),'neutral','NWS forecasts become available within seven days of departure.');
   panel.innerHTML='<h3>Live weather check</h3><p>Starting '+pretty(on)+', this panel pulls National Weather Service forecasts and warnings for '+codes.join(', ')+' on your travel day. The odds above assume a typical holiday; if a storm is forecast, the worst-season figure is the better guide.</p>';
   return;
  }
  setDashboardWeather('loading','Checking forecast','neutral','Retrieving NWS warnings and forecasts.');
  panel.innerHTML='<h3>Live weather check · '+pretty(dateFor(depDay))+'</h3><p class="fine">Checking National Weather Service forecasts and warnings…</p>';
- var start=date+'T00:00:00',end=isoFor(depDay+1)+'T00:00:00';
- Promise.all(codes.map(function(c){
+ var start=date+'T00:00:00',end=isoFor(depDay+1)+'T00:00:00',stormReq=nws(stormUrl(codes)).catch(function(){return null});
+ Promise.all([Promise.all(codes.map(function(c){
   var a=eng.airport(c);
   if(!a||a.lat===null)return Promise.resolve({code:c,error:true});
   var ll=a.lat+','+a.lon,alertsUrl='https://api.weather.gov/alerts/active?point='+ll,pointsUrl='https://api.weather.gov/points/'+ll,forecastUrl=null;
@@ -715,21 +758,28 @@ function renderLive(p,my){
    var stamps=[x[0]?nwsCacheAge[alertsUrl]:null,x[1]?nwsCacheAge[forecastUrl]:null].filter(Number.isFinite);
    return {code:c,alerts:x[0],forecast:x[1],checkedAt:stamps.length?Math.min.apply(null,stamps):null};
   });
- })).then(function(list){
+ })),stormReq]).then(function(res){
+  var list=res[0],storm=res[1];
   if(my!==renderSeq||wxRun!==weatherSeq)return;
   var anySevere=false,anyFlag=false,partial=0,reported=0;
   var rows=list.map(function(x){
-   if(x.error||(!x.alerts&&!x.forecast)){partial++;return '<li><b>'+esc(x.code)+'</b>: NWS data unavailable right now.</li>'}
+   var so=' '+esc(stormText(stormDay(storm,x.code,date)));
+   if(x.error||(!x.alerts&&!x.forecast)){partial++;return '<li><b>'+esc(x.code)+'</b>: NWS data unavailable right now.'+so+'</li>'}
    var hz=Eng.hazards(x.alerts,start,end),fc=Eng.forecastFor(x.forecast,date);
    if(!x.alerts||!fc.length)partial++;if(x.alerts||fc.length)reported++;
    hz.forEach(function(h){if(h.severe)anySevere=true});fc.forEach(function(f){if(f.flag)anyFlag=true});
-   return '<li><b>'+esc(shortCity(x.code))+'</b>: '+(hz.length?'<span class="warn">'+hz.map(function(h){return esc(h.event)}).join(', ')+'</span>. ':x.alerts?'No active warnings for that day. ':'Warning data unavailable. ')+(fc.length?fc.map(function(f){return esc(f.name)+': '+esc(f.text)}).join('; '):'Forecast does not reach that day yet.')+'</li>';
+   return '<li><b>'+esc(shortCity(x.code))+'</b>: '+(hz.length?'<span class="warn">'+hz.map(function(h){return esc(h.event)}).join(', ')+'</span>. ':x.alerts?'No active warnings for that day. ':'Warning data unavailable. ')+(fc.length?fc.map(function(f){return esc(f.name)+': '+esc(f.text)}).join('; '):'Forecast does not reach that day yet.')+so+'</li>';
   }).join('');
+  dashboardStorm=stormSummary(storm,codes,date);
   var r=eng.evaluate(p);
   var stamps=list.map(function(x){return x.checkedAt}).filter(Number.isFinite),checked=new Date(stamps.length?Math.min.apply(null,stamps):Date.now()).toISOString(),suffix=partial?' '+partial+' airport(s) have incomplete coverage.':'';
   setDashboardWeather('done',anySevere?'Significant weather warning':anyFlag?'Weather hazard in forecast':!reported?'NWS unavailable':partial?'Incomplete forecast coverage':'No named hazards in available forecast',anySevere||anyFlag||partial?'alert':'neutral','Retrieved '+faaStamp(checked)+'.'+suffix+' Not a flight delay forecast.',checked,partial>0||!reported);
   var note=anySevere?'A significant winter or tropical hazard overlaps your travel day. Expect odds closer to the worst past season ('+band(r?r.worst:null)+') than the typical one. Check your airline for a travel waiver: they often allow free changes before a big storm.':anyFlag?'Some weather in the forecast. The typical-season odds may understate risk; keep an eye on updates.':partial?'Some airport weather coverage is missing. No clear-weather conclusion is possible.':'Nothing notable in the forecast for your airports that day.';if(partial&&(anySevere||anyFlag))note+=' Some airport weather coverage is missing.';
-  panel.innerHTML='<h3>Live weather check · '+pretty(dateFor(depDay))+'</h3><ul>'+rows+'</ul><p class="'+(anySevere?'warn':'')+'">'+note+'</p><p class="fine">Source: <a href="https://www.weather.gov/" rel="noopener noreferrer">National Weather Service</a>, retrieved '+esc(faaStamp(checked))+'. On the day, use <a href="/flight-tracker/" data-track-tool="flight-tracker" data-placement="holiday-live">Where Is My Plane?</a> to follow your inbound aircraft.</p>';
+  if(dashboardStorm.tone==='alert'&&dashboardStorm.top){
+   var stormLine='NOAA puts the chance of at least moderate winter storm impacts at '+dashboardStorm.top.code+' that day at '+stormBand(dashboardStorm.top.s.moderate)+'.';
+   note=anySevere||anyFlag||partial?note+' '+stormLine:'The NWS forecast text names no hazard for your airports that day yet, but '+stormLine+' The typical-season odds may understate risk; keep an eye on updates.';
+  }
+  panel.innerHTML='<h3>Live weather check · '+pretty(dateFor(depDay))+'</h3><ul>'+rows+'</ul><p class="'+(anySevere?'warn':'')+'">'+note+'</p><p class="fine">Source: <a href="https://www.weather.gov/" rel="noopener noreferrer">National Weather Service</a>, retrieved '+esc(faaStamp(checked))+'. Winter storm odds: <a href="https://www.wpc.ncep.noaa.gov/wwd/wssi/prob_wssi.php" rel="noopener noreferrer">NOAA Weather Prediction Center</a> probabilistic Winter Storm Severity Index, for about the 24 hours from midnight Central time on your travel date; not a warning or a delay forecast. On the day, use <a href="/flight-tracker/" data-track-tool="flight-tracker" data-placement="holiday-live">Where Is My Plane?</a> to follow your inbound aircraft.</p>';
  });
 }
 
@@ -741,7 +791,7 @@ function render(){
  doc('volume-label').textContent='AAA '+d.year+' travel forecast';doc('volume-stat').textContent=d.total;doc('volume-note').textContent=d.source+' · '+d.car+'; '+d.air+' · not a '+year+' count';
  doc('live-panel').classList.toggle('hidden',mode!=='fly');
  if(mode==='fly'){renderFly(d,year);return}
- renderSeq++;weatherSeq++;dashboardPlan=null;dashboardResult=null;dashboardWeather=null;faaPlan=null;renderFaa();doc('third-stat').setAttribute('data-p','NaN');doc('legend').classList.toggle('hidden',false);
+ renderSeq++;weatherSeq++;dashboardPlan=null;dashboardResult=null;dashboardWeather=null;dashboardStorm=null;faaPlan=null;renderFaa();doc('third-stat').setAttribute('data-p','NaN');doc('legend').classList.toggle('hidden',false);
  var region=doc('region').value,mi=Number(doc('miles').value),mpg=Number(doc('mpg').value);var valid=Number.isFinite(mi)&&mi>0&&mi<=10000&&Number.isFinite(mpg)&&mpg>=5&&mpg<=150;
  doc('third-label').textContent='Estimated one-way fuel';doc('third-stat').textContent=valid?'$'+(mi/mpg*gas[region]).toFixed(2):'Enter valid miles / MPG';doc('third-note').textContent='EIA '+region.replace('us','U.S.')+' regular $'+gas[region].toFixed(3)+'/gal · Oct 12, 2026 (historical price illustration)';
  var offsets=holiday==='thanksgiving'?[-5,-4,-3,-2,-1,0,1,2,3,4,5]:[-6,-5,-4,-3,-2,-1,0,1,2,3,4,5,6];

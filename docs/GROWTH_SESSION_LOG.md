@@ -2646,6 +2646,9 @@ This is an operational journal, not a record of proven ranking lift unless measu
 - Five self-contained questions (schedule sources, where to watch, the ore docks, webcams, the winter season) restate only the schedule, DNR, camera and filing sources already on the page and the Soo Locks season already published on the hub. Arrival times, berth occupancy and local AIS coverage stay unclaimed. Evidence: Search Console demand NOT MEASURED for this URL.
 - Review: same-agent (Claude), no independent review requested. Next: after the owner merges, verify the live page has no robots noindex, one ad loader and the questions rendered; review on merge + 28 days.
 
+### 2026-12-09 | G-038 Holiday Travel NOAA winter storm odds (Claude)
+- Owner chose the storm odds build from the Dec 6 repo scan. The departure dashboard gains a NOAA winter storm odds card and the route check a line per airport, read through a new `?view=storm` key on the existing Holiday Travel edge API (no new function, no cron). Demand NOT MEASURED; review 28 days after merge.
+
 ### 2026-12-09 | IndexNow pings for changed hub pages
 - Owner asked for IndexNow across the hub. Before this, only White Christmas pinged IndexNow (push-triggered, whole WC sitemap). New `indexnow-hub` workflow runs after each successful Vercel production deploy, diffs the live commit against the previous live production commit, and sends only chrisizworski.com URLs that are in a live hub sitemap and whose committed HTML or committed sitemap `lastmod` changed. Reuses the existing public key file; no new key, Vercel function, cron or build. The White Christmas workflow is left as is.
 - Known gap: a page whose HTML is produced only at build and whose source change does not touch its committed HTML or sitemap `lastmod` is not sent. Bing indexing outcomes NOT MEASURED.
