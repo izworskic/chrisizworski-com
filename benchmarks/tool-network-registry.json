@@ -8335,6 +8335,126 @@
       "strength": "optional",
       "surface": "gardening",
       "reason": "Melons stall in cold ground; the soil reading tells when beds are warm enough to plant."
+    },
+    {
+      "from": "seed-finder",
+      "to": "heirloom-tomatoes-michigan",
+      "type": "related-context",
+      "strength": "optional",
+      "surface": "gardening",
+      "reason": "A shopper who has not picked a variety can choose Zone 6a tomatoes before comparing packet prices."
+    },
+    {
+      "from": "seed-finder",
+      "to": "heirloom-peppers-michigan",
+      "type": "related-context",
+      "strength": "optional",
+      "surface": "gardening",
+      "reason": "A shopper who has not picked a pepper can choose Zone 6a varieties before comparing packet prices."
+    },
+    {
+      "from": "heirloom-matchmaker",
+      "to": "heirloom-tomatoes-michigan",
+      "type": "crop-depth",
+      "strength": "strong",
+      "surface": "gardening",
+      "reason": "A matched tomato opens the full Michigan tomato guide with more varieties and field notes."
+    },
+    {
+      "from": "heirloom-matchmaker",
+      "to": "heirloom-peppers-michigan",
+      "type": "crop-depth",
+      "strength": "strong",
+      "surface": "gardening",
+      "reason": "A matched pepper opens the full Michigan pepper guide with more varieties and field notes."
+    },
+    {
+      "from": "seed-catalogs",
+      "to": "seed-finder",
+      "type": "decision-next",
+      "strength": "strong",
+      "surface": "gardening",
+      "reason": "A gardener who already knows the variety can compare packet prices instead of waiting for catalogs."
+    },
+    {
+      "from": "seed-catalogs",
+      "to": "heirloom-tomatoes-michigan",
+      "type": "crop-depth",
+      "strength": "optional",
+      "surface": "gardening",
+      "reason": "Catalog readers choosing tomatoes need to know which ones finish in a Zone 6a season."
+    },
+    {
+      "from": "seed-starting",
+      "to": "seed-finder",
+      "type": "decision-next",
+      "strength": "strong",
+      "surface": "gardening",
+      "reason": "Seeds have to be bought before they can be started; compare packet prices first."
+    },
+    {
+      "from": "seed-starting",
+      "to": "heirloom-tomatoes-michigan",
+      "type": "crop-depth",
+      "strength": "optional",
+      "surface": "gardening",
+      "reason": "Gardeners planning indoor starts still need to choose tomatoes that ripen in a Michigan season."
+    },
+    {
+      "from": "seed-starting",
+      "to": "heirloom-peppers-michigan",
+      "type": "crop-depth",
+      "strength": "optional",
+      "surface": "gardening",
+      "reason": "Peppers are the longest indoor start; the pepper guide lists varieties that finish in Zone 6a."
+    },
+    {
+      "from": "frost-dates",
+      "to": "heirloom-tomatoes-michigan",
+      "type": "crop-depth",
+      "strength": "optional",
+      "surface": "gardening",
+      "reason": "A known frost window narrows which heirloom tomatoes can ripen in time."
+    },
+    {
+      "from": "planting-calendar",
+      "to": "heirloom-tomatoes-michigan",
+      "type": "crop-depth",
+      "strength": "optional",
+      "surface": "gardening",
+      "reason": "Calendar dates set the season; the tomato guide picks varieties that fit inside it."
+    },
+    {
+      "from": "planting-calendar",
+      "to": "heirloom-peppers-michigan",
+      "type": "crop-depth",
+      "strength": "optional",
+      "surface": "gardening",
+      "reason": "Calendar dates set the season; the pepper guide picks varieties that fit inside it."
+    },
+    {
+      "from": "seed-saving",
+      "to": "heirloom-tomatoes-michigan",
+      "type": "crop-depth",
+      "strength": "optional",
+      "surface": "gardening",
+      "reason": "Tomatoes are the easiest first seed to save; the guide names Michigan varieties worth keeping."
+    },
+    {
+      "from": "seed-saving",
+      "to": "heirloom-peppers-michigan",
+      "type": "crop-depth",
+      "strength": "optional",
+      "surface": "gardening",
+      "reason": "Pepper seed saving needs isolation; the guide names Michigan varieties worth keeping."
+    },
+    {
+      "from": "soil-temperature",
+      "to": "heirloom-tomatoes-michigan",
+      "type": "crop-depth",
+      "strength": "optional",
+      "surface": "gardening",
+      "reason": "Warm-soil readings decide tomato planting; the guide covers which varieties to plant."
     }
   ],
   "cannibalizationGroups": [
