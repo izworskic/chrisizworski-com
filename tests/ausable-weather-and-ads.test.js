@@ -103,3 +103,12 @@ test('access point weather chip is written only to the card it was requested for
   assert.match(html, /id="lwx" data-pt="'\+p\._id\+'"/);
   assert.match(html, /e\.dataset\.pt===String\(id\)/);
 });
+
+test('Au Sable map carries exactly one shared network ads loader that the ad audit accepts', () => {
+  const { classify } = require('../lib/adsense-audit.js');
+  assert.equal(classify(html, 'https://ausable.chrisizworski.com/').state, 'network-code');
+  assert.equal(html.split('https://chrisizworski.com/assets/network-ads-v1.js').length - 1, 1);
+  assert.doesNotMatch(html, /pagead2\.googlesyndication\.com\/pagead\/js\/adsbygoogle\.js/);
+  const hosts = JSON.parse(readFileSync(path.join(__dirname, '../config/network-ads-hosts.json'), 'utf8'));
+  assert.ok(hosts.includes('ausable.chrisizworski.com'));
+});

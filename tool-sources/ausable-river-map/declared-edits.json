@@ -23,5 +23,10 @@
     "reason": "Weather moved from Open-Meteo to the National Weather Service (2026-12-09)",
     "original": " function wxT(c){c=+c;if(c===0)return\"clear\";if(c<=3)return\"partly cloudy\";if(c<=48)return\"fog\";if(c<=67)return\"rain\";if(c<=77)return\"snow\";if(c<=82)return\"showers\";if(c<=86)return\"snow showers\";if(c<=99)return\"storms\";return\"\";}\n function set(id,h){var el=document.getElementById(id);if(el)el.innerHTML=h;}\n // air + daylight\n fetch(\"https://api.open-meteo.com/v1/forecast?latitude=\"+GLAT+\"&longitude=\"+GLNG+\"&current=temperature_2m,weather_code&daily=daylight_duration&past_days=1&forecast_days=1&temperature_unit=fahrenheit&timezone=America%2FNew_York\")\n  .then(function(r){return r.json();}).then(function(j){\n   var c=j.current||{};if(c.temperature_2m!=null)set(\"sAir\",Math.round(c.temperature_2m)+\"\\u00b0<span>F</span>\");\n   var dl=(j.daily&&j.daily.daylight_duration)||[];\n   if(dl.length){var today=dl[dl.length-1]/3600;var hrs=Math.floor(today),mins=Math.round((today-hrs)*60);var trend=\"\";\n    if(dl.length>1){var dmin=Math.round((dl[dl.length-1]-dl[0])/60);trend=(dmin>=0?\"+\":\"\")+dmin+\" min\";}\n    set(\"sLight\",hrs+\"h \"+mins+\"m<span> \"+(trend?(\"/ \"+trend):\"\")+\"</span>\");}\n  }).catch(function(){});",
     "replacement": " function set(id,h){var el=document.getElementById(id);if(el)el.innerHTML=h;}\n // air (NWS hourly forecast for this hour) + daylight (computed locally)\n if(window.AUSWX){\n  window.AUSWX.now(GLAT,GLNG).then(function(c){if(c.tempF!=null)set(\"sAir\",c.tempF+\"\\u00b0<span>F</span>\");}).catch(function(){});\n  var dl=window.AUSWX.daylight(GLAT,GLNG);\n  if(dl){var mt=Math.round(dl.today/60),hrs=Math.floor(mt/60),mins=mt%60;var trend=(dl.deltaMin>=0?\"+\":\"\")+dl.deltaMin+\" min\";\n   set(\"sLight\",hrs+\"h \"+mins+\"m<span> / \"+trend+\"</span>\");}\n }"
+  },
+  {
+    "reason": "Shared network Auto ads loader (network-ads-v1), the independent-owner integration in docs/AUTO_ADS_NETWORK.md (2026-12-09)",
+    "original": "</head>",
+    "replacement": "<script defer src=\"https://chrisizworski.com/assets/network-ads-v1.js\"></script>\n</head>"
   }
 ]
