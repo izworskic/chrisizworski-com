@@ -17,6 +17,8 @@ GLSEA time semantics are explicit in the source contract and rendered UI. The ER
 
 Lake-breeze interpretation remains qualitative. Great Lakes lake-breeze fronts evolve over hours and can penetrate far inland; a daily water analysis plus an hourly area wind forecast cannot establish the local front's onset, arrival, or beach-level temperature effect. The product retains provider-reported hourly air/wind, describes onshore/offshore direction as approximate context, does not claim a lake-breeze arrival time, and applies no numeric beach-air correction. The limitation is shown beside the water analysis.
 
+The temporal limitation is supported by the Lake Michigan Ozone Study observations of Wagner et al. (2022): surface instruments were composited at 5-minute resolution around lake-breeze arrival; mean arrival was 1541 UTC at Sheboygan and 1630 UTC at Zion (about 49 minutes apart in local standard time). For the five days with events at both sites, arrival-time correlation was low (r = 0.0935) and not statistically significant; wind speed varied substantially across cases and successive time steps. This is direct evidence against inferring a beach-specific sub-daily front arrival from a daily water analysis or a broad-area hourly forecast. The UI therefore reports source wind and air hours only, keeps lake influence qualitative, and abstains from assigning a front-arrival time or local degree correction.
+
 Primary references checked 2026-12-09:
 
 - NOAA GLSEA algorithm and data source: https://coastwatch.glerl.noaa.gov/satellite-data-products/great-lakes-surface-environmental-analysis-glsea/ (±10-day input window, ±2-day single-observation fallback, spatial/temporal filling).
