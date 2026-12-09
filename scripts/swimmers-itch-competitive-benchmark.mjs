@@ -1,10 +1,11 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import {pathToFileURL} from 'node:url';
+import {createRequire} from 'node:module';
 
 const playwrightPath=process.env.PLAYWRIGHT_MODULE;
 if(!playwrightPath)throw new Error('PLAYWRIGHT_MODULE is required.');
-const {chromium}=await import(pathToFileURL(playwrightPath).href);
+const require=createRequire(import.meta.url);
+const {chromium}=require(playwrightPath);
 const output=path.resolve('build/swimmers-itch-evidence/competitive');
 const browserPath=process.env.CHROME_PATH||undefined;
 fs.mkdirSync(output,{recursive:true});

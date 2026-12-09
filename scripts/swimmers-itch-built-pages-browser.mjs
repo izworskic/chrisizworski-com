@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import http from 'node:http';
 import {createReadStream} from 'node:fs';
-import {pathToFileURL} from 'node:url';
+import {createRequire} from 'node:module';
 
 const args=process.argv.slice(2);
 const rootArg=args[args.indexOf('--root')+1];
@@ -44,7 +44,8 @@ const address=server.address();
 const base='http://127.0.0.1:'+address.port;
 const playwrightPath=process.env.PLAYWRIGHT_MODULE;
 if(!playwrightPath)throw new Error('PLAYWRIGHT_MODULE is required.');
-const {chromium}=await import(pathToFileURL(playwrightPath).href);
+const require=createRequire(import.meta.url);
+const {chromium}=require(playwrightPath);
 const browser=await chromium.launch({headless:true,executablePath:process.env.CHROME_PATH||undefined,args:['--no-sandbox','--disable-dev-shm-usage']});
 const results=[];
 try{
