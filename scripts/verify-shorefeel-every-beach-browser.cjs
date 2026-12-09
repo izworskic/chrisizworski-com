@@ -166,7 +166,7 @@ const server=http.createServer((req,res)=>{
   await page.route('**/api/shorefeel-us**',route=>{const u=new URL(route.request().url()),slug=u.searchParams.get('beach');return fulfill(route,legacyUS(slug,activeCase));});
   await page.route('https://**/*',route=>route.abort());
   await page.goto(origin+usRep.path,{waitUntil:'domcontentloaded'});await page.waitForSelector('[data-sf-day-planner] select');
-  assert.match(await page.locator('.sf-day-water').innerText(),/No recent, qualified NOAA GLSEA water pixel/);
+  assert.match(await page.locator('.sf-day-water').innerText(),/No recent, qualified NOAA GLSEA (?:water pixel|daily analysis)/);
   assert.equal(await page.locator('.sf-day select').count(),1,'forecast remains usable without water');
   report.degraded.push('water-missing: independent forecast retained; water context explicitly unknown');await context.close();
   activeCase=caRep;mode='outage';
