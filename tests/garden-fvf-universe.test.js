@@ -19,6 +19,7 @@ const ADOPTED = [
   'companion-planting-zone-6a',
   'heirloom-tomatoes-michigan',
   'heirloom-peppers-michigan',
+  'heirloom-melons-michigan',
 ];
 
 test('shared garden skin is static, self-hosted and scoped to opted-in pages', () => {

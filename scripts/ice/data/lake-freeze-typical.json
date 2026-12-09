@@ -1,0 +1,579 @@
+{
+ "description": "Typical modeled freeze-up and ice-out dates for selected Michigan inland lakes, summarized from a USGS data release. Day numbers use a fixed non-leap calendar (1 = Jan 1); freeze days above 365 fall in the following January.",
+ "source": {
+  "title": "A large-scale database of modeled contemporary and future water temperature data for 10,774 Michigan, Minnesota and Wisconsin Lakes",
+  "authors": "Winslow, L.A., Hansen, G.J.A., and Read, J.S.",
+  "publisher": "U.S. Geological Survey",
+  "doi": "10.5066/F7DV1H10",
+  "url": "https://doi.org/10.5066/F7DV1H10",
+  "license": "CC0 1.0 (public domain)",
+  "file": "NLDAS_thermal_metrics.tsv (ScienceBase item 57d9e887e4b090824ffb1098); lake names from model_lakes shapefile (item 57d97341e4b090824ffb0e6f)",
+  "years": "1980-2015",
+  "model": "General Lake Model driven by NLDAS-2 observed weather",
+  "validation": "Wisconsin lakes only: ice onset RMSE 12.3 days (modeled about 2.6 days early on average), ice breakup RMSE 7.9 days (Winslow et al. 2017, Scientific Data, doi:10.1038/sdata.2017.53)"
+ },
+ "method": "freezeDay = first ice-covered day (the release's ice_on_date, the last open-water day, plus one); iceOutDay = the release's ice_off_date, the first open-water day. early/typical/late are the 25th, 50th and 75th percentiles across the modeled winters. Built with scripts/ice/build_lake_freeze_climatology.py; lakes picked by name and location.",
+ "generated": "2026-12-09",
+ "lakes": [
+  {
+   "name": "Lake Gogebic",
+   "county": "Gogebic and Ontonagon",
+   "siteId": "nhd_166766588",
+   "lat": 46.5041,
+   "lon": -89.5741,
+   "areaKm2": 52.79,
+   "winters": 36,
+   "freezeDay": {
+    "early": 318,
+    "typical": 323,
+    "late": 328
+   },
+   "iceOutDay": {
+    "early": 112,
+    "typical": 116,
+    "late": 120
+   },
+   "iceDays": 159
+  },
+  {
+   "name": "Otsego Lake",
+   "county": "Otsego",
+   "siteId": "nhd_12951696",
+   "lat": 44.9517,
+   "lon": -84.6935,
+   "areaKm2": 7.95,
+   "winters": 36,
+   "freezeDay": {
+    "early": 320,
+    "typical": 327,
+    "late": 333
+   },
+   "iceOutDay": {
+    "early": 98,
+    "typical": 105,
+    "late": 111
+   },
+   "iceDays": 146
+  },
+  {
+   "name": "Fletcher Pond",
+   "county": "Alpena and Montmorency",
+   "siteId": "nhd_166766796",
+   "lat": 44.9838,
+   "lon": -83.863,
+   "areaKm2": 27.53,
+   "winters": 36,
+   "freezeDay": {
+    "early": 322,
+    "typical": 329,
+    "late": 338
+   },
+   "iceOutDay": {
+    "early": 84,
+    "typical": 89,
+    "late": 93
+   },
+   "iceDays": 127
+  },
+  {
+   "name": "Lake Cadillac",
+   "county": "Wexford",
+   "siteId": "nhd_12129858",
+   "lat": 44.241,
+   "lon": -85.4266,
+   "areaKm2": 4.54,
+   "winters": 36,
+   "freezeDay": {
+    "early": 325,
+    "typical": 331,
+    "late": 340
+   },
+   "iceOutDay": {
+    "early": 91,
+    "typical": 97,
+    "late": 101
+   },
+   "iceDays": 133
+  },
+  {
+   "name": "South Manistique Lake",
+   "county": "Mackinac",
+   "siteId": "nhd_12220020",
+   "lat": 46.1752,
+   "lon": -85.768,
+   "areaKm2": 16.71,
+   "winters": 36,
+   "freezeDay": {
+    "early": 326,
+    "typical": 331,
+    "late": 339
+   },
+   "iceOutDay": {
+    "early": 95,
+    "typical": 102,
+    "late": 107
+   },
+   "iceDays": 137
+  },
+  {
+   "name": "Manistique Lake",
+   "county": "Mackinac and Luce",
+   "siteId": "nhd_12219918",
+   "lat": 46.239,
+   "lon": -85.7833,
+   "areaKm2": 41.86,
+   "winters": 36,
+   "freezeDay": {
+    "early": 329,
+    "typical": 333,
+    "late": 341
+   },
+   "iceOutDay": {
+    "early": 96,
+    "typical": 102,
+    "late": 108
+   },
+   "iceDays": 136
+  },
+  {
+   "name": "Michigamme Reservoir",
+   "county": "Iron",
+   "siteId": "nhd_6830759",
+   "lat": 46.179,
+   "lon": -88.2099,
+   "areaKm2": 22.92,
+   "winters": 36,
+   "freezeDay": {
+    "early": 329,
+    "typical": 333,
+    "late": 336
+   },
+   "iceOutDay": {
+    "early": 106,
+    "typical": 109,
+    "late": 111
+   },
+   "iceDays": 143
+  },
+  {
+   "name": "Lake Mitchell",
+   "county": "Wexford",
+   "siteId": "nhd_12129844",
+   "lat": 44.2471,
+   "lon": -85.4818,
+   "areaKm2": 10.49,
+   "winters": 36,
+   "freezeDay": {
+    "early": 328,
+    "typical": 334,
+    "late": 341
+   },
+   "iceOutDay": {
+    "early": 92,
+    "typical": 98,
+    "late": 102
+   },
+   "iceDays": 132
+  },
+  {
+   "name": "Houghton Lake",
+   "county": "Roscommon",
+   "siteId": "nhd_12128106",
+   "lat": 44.3385,
+   "lon": -84.7263,
+   "areaKm2": 66.91,
+   "winters": 36,
+   "freezeDay": {
+    "early": 329,
+    "typical": 335,
+    "late": 342
+   },
+   "iceOutDay": {
+    "early": 86,
+    "typical": 91,
+    "late": 96
+   },
+   "iceDays": 123
+  },
+  {
+   "name": "Lake Missaukee",
+   "county": "Missaukee",
+   "siteId": "nhd_12129764",
+   "lat": 44.3252,
+   "lon": -85.2372,
+   "areaKm2": 8.3,
+   "winters": 36,
+   "freezeDay": {
+    "early": 332,
+    "typical": 336,
+    "late": 344
+   },
+   "iceOutDay": {
+    "early": 92,
+    "typical": 97,
+    "late": 102
+   },
+   "iceDays": 127
+  },
+  {
+   "name": "Lake St. Helen",
+   "county": "Roscommon",
+   "siteId": "nhd_12954210",
+   "lat": 44.3694,
+   "lon": -84.4585,
+   "areaKm2": 10.09,
+   "winters": 36,
+   "freezeDay": {
+    "early": 331,
+    "typical": 336,
+    "late": 344
+   },
+   "iceOutDay": {
+    "early": 89,
+    "typical": 93,
+    "late": 100
+   },
+   "iceDays": 125
+  },
+  {
+   "name": "Tawas Lake",
+   "county": "Iosco",
+   "siteId": "nhd_12941720",
+   "lat": 44.311,
+   "lon": -83.4896,
+   "areaKm2": 6.56,
+   "winters": 36,
+   "freezeDay": {
+    "early": 334,
+    "typical": 340,
+    "late": 346
+   },
+   "iceOutDay": {
+    "early": 81,
+    "typical": 85,
+    "late": 90
+   },
+   "iceDays": 113
+  },
+  {
+   "name": "Lake Margrethe",
+   "county": "Crawford",
+   "siteId": "nhd_12116192",
+   "lat": 44.6494,
+   "lon": -84.7916,
+   "areaKm2": 7.72,
+   "winters": 36,
+   "freezeDay": {
+    "early": 336,
+    "typical": 341,
+    "late": 345
+   },
+   "iceOutDay": {
+    "early": 96,
+    "typical": 101,
+    "late": 106
+   },
+   "iceDays": 126
+  },
+  {
+   "name": "Elk Lake",
+   "county": "Antrim and Grand Traverse",
+   "siteId": "nhd_13057916",
+   "lat": 44.8479,
+   "lon": -85.3628,
+   "areaKm2": 43.38,
+   "winters": 36,
+   "freezeDay": {
+    "early": 338,
+    "typical": 342,
+    "late": 346
+   },
+   "iceOutDay": {
+    "early": 87,
+    "typical": 92,
+    "late": 97
+   },
+   "iceDays": 119
+  },
+  {
+   "name": "Long Lake",
+   "county": "Alpena and Presque Isle",
+   "siteId": "nhd_12200632",
+   "lat": 45.2047,
+   "lon": -83.4779,
+   "areaKm2": 21.61,
+   "winters": 36,
+   "freezeDay": {
+    "early": 338,
+    "typical": 342,
+    "late": 347
+   },
+   "iceOutDay": {
+    "early": 83,
+    "typical": 88,
+    "late": 93
+   },
+   "iceDays": 115
+  },
+  {
+   "name": "Sanford Lake",
+   "county": "Midland",
+   "siteId": "nhd_13046499",
+   "lat": 43.7104,
+   "lon": -84.3861,
+   "areaKm2": 4.97,
+   "winters": 36,
+   "freezeDay": {
+    "early": 336,
+    "typical": 342,
+    "late": 346
+   },
+   "iceOutDay": {
+    "early": 76,
+    "typical": 83,
+    "late": 87
+   },
+   "iceDays": 108
+  },
+  {
+   "name": "Long Lake",
+   "county": "Grand Traverse",
+   "siteId": "nhd_12227241",
+   "lat": 44.7183,
+   "lon": -85.7498,
+   "areaKm2": 11.64,
+   "winters": 36,
+   "freezeDay": {
+    "early": 341,
+    "typical": 344,
+    "late": 350
+   },
+   "iceOutDay": {
+    "early": 92,
+    "typical": 97,
+    "late": 104
+   },
+   "iceDays": 122
+  },
+  {
+   "name": "Devils Lake",
+   "county": "Lenawee",
+   "siteId": "nhd_166764035",
+   "lat": 41.9825,
+   "lon": -84.291,
+   "areaKm2": 5.12,
+   "winters": 36,
+   "freezeDay": {
+    "early": 342,
+    "typical": 347,
+    "late": 357
+   },
+   "iceOutDay": {
+    "early": 78,
+    "typical": 87,
+    "late": 90
+   },
+   "iceDays": 102
+  },
+  {
+   "name": "Green Lake",
+   "county": "Grand Traverse",
+   "siteId": "nhd_12227565",
+   "lat": 44.612,
+   "lon": -85.7818,
+   "areaKm2": 8.08,
+   "winters": 36,
+   "freezeDay": {
+    "early": 344,
+    "typical": 348,
+    "late": 354
+   },
+   "iceOutDay": {
+    "early": 92,
+    "typical": 98,
+    "late": 104
+   },
+   "iceDays": 119
+  },
+  {
+   "name": "Gun Lake",
+   "county": "Barry and Allegan",
+   "siteId": "nhd_3466553",
+   "lat": 42.6017,
+   "lon": -85.5208,
+   "areaKm2": 10.83,
+   "winters": 36,
+   "freezeDay": {
+    "early": 348,
+    "typical": 352,
+    "late": 360
+   },
+   "iceOutDay": {
+    "early": 80,
+    "typical": 88,
+    "late": 91
+   },
+   "iceDays": 99
+  },
+  {
+   "name": "Lake Fenton",
+   "county": "Genesee",
+   "siteId": "nhd_13029437",
+   "lat": 42.8393,
+   "lon": -83.7171,
+   "areaKm2": 3.41,
+   "winters": 36,
+   "freezeDay": {
+    "early": 348,
+    "typical": 353,
+    "late": 361
+   },
+   "iceOutDay": {
+    "early": 85,
+    "typical": 88,
+    "late": 93
+   },
+   "iceDays": 101
+  },
+  {
+   "name": "Coldwater Lake",
+   "county": "Branch",
+   "siteId": "nhd_12257446",
+   "lat": 41.8212,
+   "lon": -84.9778,
+   "areaKm2": 6.25,
+   "winters": 36,
+   "freezeDay": {
+    "early": 351,
+    "typical": 359,
+    "late": 366
+   },
+   "iceOutDay": {
+    "early": 76,
+    "typical": 84,
+    "late": 87
+   },
+   "iceDays": 92
+  },
+  {
+   "name": "Gull Lake",
+   "county": "Kalamazoo and Barry",
+   "siteId": "nhd_3471541",
+   "lat": 42.4014,
+   "lon": -85.4122,
+   "areaKm2": 8.3,
+   "winters": 36,
+   "freezeDay": {
+    "early": 353,
+    "typical": 359,
+    "late": 366
+   },
+   "iceOutDay": {
+    "early": 81,
+    "typical": 88,
+    "late": 92
+   },
+   "iceDays": 96
+  },
+  {
+   "name": "Cass Lake",
+   "county": "Oakland",
+   "siteId": "nhd_13183738",
+   "lat": 42.6079,
+   "lon": -83.367,
+   "areaKm2": 5.01,
+   "winters": 36,
+   "freezeDay": {
+    "early": 355,
+    "typical": 363,
+    "late": 369
+   },
+   "iceOutDay": {
+    "early": 82,
+    "typical": 88,
+    "late": 91
+   },
+   "iceDays": 92
+  },
+  {
+   "name": "Hubbard Lake",
+   "county": "Alcona",
+   "siteId": "nhd_12961453",
+   "lat": 44.8047,
+   "lon": -83.5635,
+   "areaKm2": 35.36,
+   "winters": 36,
+   "freezeDay": {
+    "early": 358,
+    "typical": 363,
+    "late": 370
+   },
+   "iceOutDay": {
+    "early": 88,
+    "typical": 92,
+    "late": 95
+   },
+   "iceDays": 94
+  },
+  {
+   "name": "Lake Bellaire",
+   "county": "Antrim",
+   "siteId": "nhd_13056972",
+   "lat": 44.953,
+   "lon": -85.2232,
+   "areaKm2": 7.4,
+   "winters": 36,
+   "freezeDay": {
+    "early": 357,
+    "typical": 363,
+    "late": 371
+   },
+   "iceOutDay": {
+    "early": 88,
+    "typical": 92,
+    "late": 98
+   },
+   "iceDays": 97
+  },
+  {
+   "name": "Douglas Lake",
+   "county": "Cheboygan",
+   "siteId": "nhd_12501413",
+   "lat": 45.5808,
+   "lon": -84.6964,
+   "areaKm2": 15.1,
+   "winters": 36,
+   "freezeDay": {
+    "early": 358,
+    "typical": 364,
+    "late": 370
+   },
+   "iceOutDay": {
+    "early": 86,
+    "typical": 93,
+    "late": 98
+   },
+   "iceDays": 96
+  },
+  {
+   "name": "Higgins Lake",
+   "county": "Roscommon and Crawford",
+   "siteId": "nhd_166763879",
+   "lat": 44.4742,
+   "lon": -84.7226,
+   "areaKm2": 41.27,
+   "winters": 36,
+   "freezeDay": {
+    "early": 369,
+    "typical": 375,
+    "late": 382
+   },
+   "iceOutDay": {
+    "early": 92,
+    "typical": 97,
+    "late": 102
+   },
+   "iceDays": 90
+  }
+ ]
+}
