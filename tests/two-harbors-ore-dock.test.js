@@ -1,8 +1,8 @@
 'use strict';
 const {test}=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 const dir=path.join(__dirname,'../public/two-harbors-ore-dock'),html=fs.readFileSync(path.join(dir,'index.html'),'utf8'),js=fs.readFileSync(path.join(dir,'watch.js'),'utf8');
-test('Two Harbors pilot is fail closed and names schedule sources',()=>{
- assert.match(html,/noindex,follow/);assert.match(html,/Dock occupancy is unknown, not empty/);assert.match(html,/harborlookout\.com/);assert.match(html,/ais\.boatnerd\.com\/passage\/port\/two-harbors/);assert.match(js,/freighter-ais\?shipWatch=1/);assert.doesNotMatch(js,/ais\.openwaters\.io|\/api\/duluth-canal/);assert.match(html,/LOCAL TIME \(CT\)/);
+test('Two Harbors is search eligible, fail closed and names schedule sources',()=>{
+ assert.doesNotMatch(html,/<meta[^>]+name="robots"[^>]+noindex/i);assert.match(html,/Dock occupancy is unknown, not empty/);assert.match(html,/harborlookout\.com/);assert.match(html,/ais\.boatnerd\.com\/passage\/port\/two-harbors/);assert.match(js,/freighter-ais\?shipWatch=1/);assert.doesNotMatch(js,/ais\.openwaters\.io|\/api\/duluth-canal/);assert.match(html,/LOCAL TIME \(CT\)/);
 });
 test('Map uses approved existing CARTO config, no parking pin or berth claims',()=>{
  assert.match(js,/\/api\/carto-basemap-config/);assert.match(js,/47\.01593,-91\.66618/);assert.match(js,/47\.0166,-91\.67439/);assert.match(js,/not a berth boundary/);assert.match(html,/no parking pin or walking route is asserted/);assert.match(js,/Base map unavailable/);
@@ -12,7 +12,7 @@ test('Camera players are explicit opt in, original links survive without JS',()=
 });
 test('Creator and source registration remain coherent',()=>{
  const graph=JSON.parse(html.match(/<script type="application\/ld\+json">(.*?)<\/script>/s)[1])['@graph'];assert.ok(graph.some(x=>x['@id']==='https://chrisizworski.com/#person'&&x['@type']==='Person'));
- const reg=require('../benchmarks/tool-network-registry.json'),t=reg.tools.find(x=>x.id==='two-harbors-ore-dock');assert.equal(t.searchTreatment.status,'noindex-pilot');assert.ok(reg.relationships.some(x=>x.from===t.id&&x.to==='duluth-canal-park'));
+ const reg=require('../benchmarks/tool-network-registry.json'),t=reg.tools.find(x=>x.id==='two-harbors-ore-dock');assert.equal(t.searchTreatment.status,'active');assert.ok(reg.relationships.some(x=>x.from===t.id&&x.to==='duluth-canal-park'));
 });
 
 const E=require('../public/two-harbors-ore-dock/evidence.js'), now=Date.parse('2026-12-05T12:00:00Z');
@@ -23,3 +23,18 @@ test('mapped dock-side proximity is not occupancy; ambiguous or moving reports w
 
 test('reject dock interiors, physical edges and nearer-face ambiguity',()=>{for(const p of [[47.0166,-91.67439],[47.01613,-91.67534],E.OUTLINES[0][0],E.OUTLINES[1][0]]){assert.equal(E.faceAt(p),null);assert.equal(E.classify([v({lat:p[0],lon:p[1],speedKnots:.2})],now)[0].dock,null);}});
 test('public waterfront has static and dynamic orientation handoff; no industrial directions',()=>{assert.match(html,/google\.com\/maps\/search/);assert.match(js,/if\(id==='shore'\)/);assert.doesNotMatch(js,/google\.com\/maps\/dir/);});
+
+test('visible questions match the FAQ structured data word for word and stand alone',()=>{
+ assert.equal((html.match(/<script type="application\/ld\+json">/g)||[]).length,1);
+ const graph=JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1])['@graph'];
+ for(const type of ['Person','WebSite','WebApplication','BreadcrumbList','FAQPage'])assert.equal(graph.filter(n=>n['@type']===type).length,1,type);
+ const faq=graph.find(n=>n['@type']==='FAQPage').mainEntity;
+ const section=html.match(/<section class="faq"[\s\S]*?<\/section>/)[0];
+ const decode=t=>t.replace(/&#x27;/g,"'").replace(/&amp;/g,'&');
+ const visible=[...section.matchAll(/<h3>([\s\S]*?)<\/h3><p>([\s\S]*?)<\/p>/g)].map(m=>[decode(m[1]),decode(m[2])]);
+ assert.ok(faq.length>=5);
+ assert.deepEqual(visible,faq.map(q=>[q.name,q.acceptedAnswer.text]));
+ for(const [,answer] of visible){assert.doesNotMatch(answer,/\b(?:above|below|this page)\b|[\u2013\u2014]/i);assert.ok(answer.split(/\s+/).length>=60);}
+ assert.match(section,/harborlookout|Harbor Lookout/);assert.doesNotMatch(section,/<iframe|data-no-ads/);
+ assert.match(html,/<footer>Built by <a href="https:\/\/chrisizworski\.com\/chris-izworski\/">Chris Izworski<\/a>/);assert.equal(html.split('Built by').length-1,1);
+});

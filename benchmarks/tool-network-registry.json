@@ -5357,7 +5357,7 @@
       "name": "Two Harbors Ship Schedule & Ore Dock Watch",
       "canonical": "https://chrisizworski.com/two-harbors-ore-dock/",
       "aliases": [],
-      "kind": "source-backed-live-pilot",
+      "kind": "focused-live-acquisition",
       "cluster": "great-lakes-shipping",
       "primaryIntent": "Which ship might visit the Two Harbors ore docks, and where can I watch from Agate Bay?",
       "seasons": [
@@ -5384,8 +5384,8 @@
       ],
       "networkRole": "supporting-destination",
       "searchTreatment": {
-        "status": "noindex-pilot",
-        "note": "Owner-authorized AIS position pilot; local coverage, berth geometry, schedule and visual acceptance pending. No sitemap or broad discovery."
+        "status": "active",
+        "note": "Graduated from the noindex pilot to public discovery and standard Auto ads on the owner's request. Owns the Two Harbors schedule-source handoff, ore dock context and public viewing decision, not arrival times, berth occupancy or navigation."
       },
       "searchEvidence": {
         "status": "not-measured",
