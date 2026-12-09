@@ -179,7 +179,7 @@
   .dock-facts{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;padding-top:9px}
   .dock-fact{padding:7px 8px 5px;background:#f5f8f5;border:1px solid #d8e2dc;border-radius:5px}
   .dock-fact .guide-label{font-size:.7rem;line-height:1.2;letter-spacing:.045em;margin-bottom:4px}
-  .dock-fact p:not(.guide-label){font-size:.87rem;line-height:1.34;margin:0;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+  .dock-fact p:not(.guide-label){font-size:.87rem;line-height:1.34;margin:0;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:1;overflow:hidden}
   #guide-evidence-link{font-size:.8rem;margin-top:4px}
   .guide-limit{font-size:.8rem;line-height:1.35;margin-top:8px;font-weight:650}
   .maparea{border:0;border-top:1px solid #c4d6d1;padding:10px 13px 12px;background:#e7f0ed}
