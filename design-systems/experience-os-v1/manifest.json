@@ -1,7 +1,7 @@
 {
   "id": "EXPERIENCE_OS_V1",
-  "version": "2.0.0",
-  "reviewedAt": "2026-12-06",
+  "version": "2.1.0",
+  "reviewedAt": "2026-12-08",
   "status": "source-only",
   "root": "design-systems/experience-os-v1",
   "extends": [
@@ -55,13 +55,14 @@
     "notes": "Strictly source-only; do not equate passing record checks with browser/production/live or visitor outcome verification"
   },
   "purposefulMotion": "Optional verified-data-bound interaction; see docs/PURPOSEFUL_MOTION.md; requires reduced-motion/manual/data-failure tests",
-  "previousVersion": "1.2.1",
+  "previousVersion": "2.0.0",
   "creativeAuthority": {
     "spec": "docs/EXPERIENCE_OS_2.md",
     "policy": "experience-value.json",
     "validator": "lib/creative-acceptance.mjs",
     "mode": "active-on-main",
     "portfolioMigration": "hold-pending-independent-comparative-evidence",
-    "dimensionMinimum": 85
+    "dimensionMinimum": 85,
+    "acceptance": "three-hat-v1; active agent by default, independent escalation"
   }
 }

@@ -41,7 +41,7 @@ Select one anchor interaction and a coherent visual hierarchy. Do not graft on a
 - Assert verified facts and IDs exactly, but test descriptive captions semantically; preserve real “not mapped” and “unverified” text instead of rewriting it to satisfy a brittle assertion.
 - Confirm source units remain authoritative while displayed units round correctly for users, including total round trips and mode segments.
 - Measure lab CWV and compare to baseline if available. Record field data separately; never claim lab checks equal real-user p75.
-- Complete independent 2.0 creative acceptance, blind review and separate QA hard gates with evidence; run owning-repo full verification and actual production smoke **after** allowed release.
+- Complete adversarial 2.1 creative acceptance, evidenced first-screen review and separate QA hard gates with evidence; run owning-repo full verification and actual production smoke **after** allowed release.
 
 ## Stage 5 — Deliver responsibly
 

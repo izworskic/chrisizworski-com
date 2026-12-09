@@ -13,7 +13,7 @@
 | "EXPERIENCE_OS_V1" / folder `experience-os-v1` | Stable package ID/path, **not** a downgrade instruction or a separate design system |
 | "v1.2.1 exactly" | The exact release if still on `main`; otherwise use an immutable reviewed commit or version tag that actually exists |
 | "v1.2.0 exactly" or another historical version | Resolve to an existing immutable commit/tag and explicitly name it; do not pretend a stale feature branch is a released version |
-| "v1.3" or "v2" | Resolve explicit v2 to 2.0.0 only when the main manifest confirms it; otherwise report candidate status |
+| "v1.3" or "v2" | Resolve explicit v2 to the current released 2.x main manifest; otherwise report candidate status |
 
 ## Agent workflow (required for new substantial tool work)
 
@@ -32,4 +32,4 @@
 - The folder name `experience-os-v1` and ID `EXPERIENCE_OS_V1` intentionally remain stable for compatibility; **do not rename the folder or introduce a second v1.2 folder**.
 - A new patch version changes the `main` manifest after PR review/tests. Do not edit `manifest.version` just to enforce this selection policy.
 
-**Short answer for any agent:** unqualified Experience OS resolves to the released main manifest. Use 2.0.0 when merged. Historical v1.2 remains reproducible through a verified 1.2.1 commit; do not downgrade current work or apply both scorecards.
+**Short answer for any agent:** unqualified Experience OS resolves to the released main manifest. Use the active main manifest (2.1.0 after reviewed merge). Historical v1.2 remains reproducible through a verified 1.2.1 commit; do not downgrade current work or apply both scorecards.

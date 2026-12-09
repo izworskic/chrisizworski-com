@@ -973,6 +973,16 @@
    "href": "/sturgeon-bay-ship-watch/"
   },
   {
+   "id": "toledo-freighter-watch",
+   "title": "Toledo Maumee River Freighter Watch",
+   "tags": "boating planning freighters ship watch great-lakes ais ohio toledo maumee river bay lake erie bridges",
+   "place": "",
+   "kind": "River ship & bridge watch",
+   "description": "Check recent Toledo and Maumee Bay vessel reports, other ships reporting Toledo as destination, bridge landmarks and three public waterfront viewing spots.",
+   "months": "3,4,5,6,7,8,9,10,11,12",
+   "href": "/toledo-freighter-watch/"
+  },
+  {
    "id": "rogers-city-freighter-watch",
    "title": "Rogers City Freighter & Calcite Watch",
    "tags": "boating planning freighters ship watch great-lakes ais michigan rogers city calcite lake huron quarry limestone harbor view",

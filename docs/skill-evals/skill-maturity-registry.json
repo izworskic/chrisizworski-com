@@ -174,11 +174,11 @@
       "id": "change-intake",
       "family": "Network operations",
       "scope": "Opening or starting any PR, overlapping PRs, review-provider outage",
-      "expectedOutput": "Intake line, overlap/cap compliance, risk-tiered provider-neutral exact-head review path; independent review for moderate, high and critical changes",
+      "expectedOutput": "Intake line, overlap/cap compliance, risk-tiered three-hat exact-head active-agent review; escalate unresolved high risk; independent critical review",
       "routing": "Before any PR in this repository",
       "authorization": "relevant-authorized-task",
       "documentedState": "documented",
-      "auditedSkillBlob": "8d1c013bd5a02370b25982b9f8addcd8809356f3",
+      "auditedSkillBlob": "fe90e76bb635dcd79a9c17aacb5c7f290906436c",
       "mirrors": [
         ".agents/skills/change-intake/SKILL.md",
         ".claude/skills/change-intake/SKILL.md",
@@ -191,7 +191,9 @@
         "runs": [],
         "decision": "retain-pending-evidence"
       },
-      "implementationEvidence": []
+      "implementationEvidence": [],
+      "previousAuditedSkillBlob": "42fca754682d605eafba87fb0c36af9a2db0c565",
+      "auditNote": "2026-12-08 structural reconciliation of owner-authorized creative acceptance policy; actual fresh-context behavior remains NOT_VERIFIED."
     },
     {
       "id": "computed-windows",
@@ -381,11 +383,11 @@
       "id": "experience-investment",
       "family": "Experience and research",
       "scope": "Substantial visitor tool, UX review or redesign",
-      "expectedOutput": "Visitor job, three real concepts, design/technology choice, independent creative and separate engineering evidence",
+      "expectedOutput": "Visitor job, three real concepts, design/technology choice, adversarial creative and separate engineering evidence",
       "routing": "Automatic for major visitor work",
       "authorization": "relevant-authorized-task",
       "documentedState": "documented",
-      "auditedSkillBlob": "a38add1693acf34f450a948af2be6c3ead31f70f",
+      "auditedSkillBlob": "9892a1c456e2e9a1aaafac49caba10852bebdccd",
       "mirrors": [
         ".agents/skills/experience-investment/SKILL.md",
         ".claude/skills/experience-investment/SKILL.md"
@@ -404,8 +406,8 @@
           "note": "Duluth scoped pilot; no causal skill comparison."
         }
       ],
-      "previousAuditedSkillBlob": "e5e60a3925cf2f62a4e3bb1e3cd4344fa39a26a4",
-      "auditNote": "2026-12-06 structural reconciliation of owner-authorized 2.0 routing; previous blob retained; no fresh-context skill behavioral evidence or maturity promotion."
+      "previousAuditedSkillBlob": "a38add1693acf34f450a948af2be6c3ead31f70f",
+      "auditNote": "2026-12-08 structural reconciliation of owner-authorized creative acceptance policy; actual fresh-context behavior remains NOT_VERIFIED."
     },
     {
       "id": "freshness-watch",
