@@ -72,7 +72,7 @@ export function mountInto(container,row,{unit='F',title='Beach Day Forecast',sel
  const primary=container.closest('.shorefeel-primary');if(primary)primary.dataset.status=status;
  const top=el('div',undefined,'sf-day-head');
  const left=el('div');left.append(heading);
- const intro=el('p','Compare source-dated forecast hours for air comfort and wind. This is not a thermometer on the sand.','sf-day-intro');
+ const intro=el('p','Choose a visit hour to compare forecast air comfort and wind.','sf-day-intro');
  const providerLabel=row?.status==='loading'?'Checking source':(!model.ready||!model.hours.length)?'Forecast unavailable':row.provider==='ECCC'?'Environment and Climate Change Canada · '+(row.status==='upcoming'?'Upcoming forecast':'Hourly forecast'):'National Weather Service · Hourly forecast';
  const provider=el('span',providerLabel,'sf-day-provider');
  top.append(left,provider);panel.append(top);
@@ -104,9 +104,7 @@ export function mountInto(container,row,{unit='F',title='Beach Day Forecast',sel
    metric('Forecast air',temp(h.airF,unit),'Valid '+utc(h.validAt)),
    metric('Forecast wind',h.windMph===null?'Unavailable':speed(h.windMph,unit)+(h.windFrom?' from '+h.windFrom:''),'Forecast for the source area; local shoreline exposure is not verified'));
  }
- select.addEventListener('change',render);panel.append(reading,intro,controls);
- if(model.water)panel.append(waterNote(model.water,unit));
- else panel.append(el('p','No recent, qualified NOAA GLSEA daily analysis is available. No beach-water or local cooling estimate is inferred.','sf-day-water'));
+ select.addEventListener('change',render);
  const source=el('p','');source.className='sf-day-source';
  source.append(document.createTextNode((model.provider==='ECCC'?'ECCC city-area forecast':'NWS land-area forecast')+
   ' · issued '+utc(model.issuedAt)+' · selected forecast valid time shown in '+(model.timezone?'the beach area time zone':'your device time zone')+'. '));
@@ -115,7 +113,10 @@ export function mountInto(container,row,{unit='F',title='Beach Day Forecast',sel
  }
  source.append(document.createTextNode('Source-area wind, not surveyed beach exposure. No beach-temperature correction or swim-safety verdict. '));
  const url=officialUrl(model.sourceUrl);if(url){const a=el('a','Official forecast');a.href=url;a.target='_blank';a.rel='noopener';source.append(a);}
- panel.append(source);container.append(panel);render();return panel;
+ const water=model.water?waterNote(model.water,unit):el('p','No recent, qualified NOAA GLSEA daily analysis is available. No beach-water or local cooling estimate is inferred.','sf-day-water');
+ // Put source provenance and the visit-hour control before the readout so the
+ // first screen contains the decision and its limits without scrolling.
+ panel.append(intro,source,controls,reading,water);container.append(panel);render();return panel;
 }
 function waterNote(w,unit){
  const n=el('p','');n.className='sf-day-water';
