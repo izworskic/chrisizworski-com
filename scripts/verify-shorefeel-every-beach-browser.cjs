@@ -80,7 +80,7 @@ const server=http.createServer((req,res)=>{
 (async()=>{
  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
  const origin='http://127.0.0.1:'+server.address().port,browser=await chromium.launch({headless:true,args:['--no-sandbox']});
- const widths=[360,390,768,1440],report={totalPages:cases.length,widths,rendered:0,interactions:[],degraded:[],screenshots:[]};
+ const widths=[360,390,768,1440],report={totalPages:cases.length,widths,rendered:0,interactions:[],degraded:[],screenshots:[],decisionSamples:[]};
  const miRep=cases.find(c=>c.region==='mi'&&c.slug==='bay-city-state-park')||cases.find(c=>c.region==='mi'&&c.swimming);
  const usRep=cases.find(c=>c.region==='us'),caRep=cases.find(c=>c.region==='ca');
  try{
@@ -105,8 +105,10 @@ const server=http.createServer((req,res)=>{
    await page.route('https://**/*',route=>route.abort());
    for(const c of cases){
     activeCase=c;mode='normal';pageErrors=[];
+    const navigationStarted=Date.now();
     await page.goto(origin+c.path,{waitUntil:'domcontentloaded'});
     await page.waitForSelector('[data-sf-day-planner]',{timeout:12000});
+    const readyMs=Date.now()-navigationStarted;
     await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
     const panel=page.locator('[data-sf-day-planner]');
     assert.equal(await panel.count(),1,c.path+' one primary forecast panel');
@@ -124,18 +126,36 @@ const server=http.createServer((req,res)=>{
     const overflow=await page.evaluate(()=>({width:document.documentElement.scrollWidth,viewport:document.documentElement.clientWidth}));
     assert.ok(overflow.width<=overflow.viewport+2,c.path+' horizontal overflow at '+width);
     assert.deepEqual(pageErrors,[],c.path+' browser runtime errors');report.rendered++;
+    const firstScreen=await panel.evaluate(p=>{
+     const fullyVisible=el=>{const r=el?.getBoundingClientRect();return !!r&&r.width>0&&r.height>0&&r.top>=0&&r.bottom<=innerHeight;};
+     const words=[...p.querySelectorAll('h3,p,label,button,strong')].filter(el=>{const r=el.getBoundingClientRect();return r.width>0&&r.height>0&&r.top<innerHeight&&r.bottom>0;}).map(el=>el.innerText||el.textContent||'').join(' ').trim().split(/\s+/).filter(Boolean).length;
+     return {heading:fullyVisible(p.querySelector('h3')),selector:fullyVisible(p.querySelector('select')),
+      metric:fullyVisible(p.querySelector('.sf-day-primary-metric')),provider:fullyVisible(p.querySelector('.sf-day-provider')),
+      source:fullyVisible(p.querySelector('.sf-day-source')),visibleWords:words};
+    });
+    assert.ok(readyMs<=5000,c.path+' decision surface ready within 5 seconds (actual '+readyMs+'ms)');
+    if(c.swimming!==false){
+     const firstScreenPass=firstScreen.heading&&firstScreen.selector&&firstScreen.metric&&firstScreen.provider&&firstScreen.source;
+     assert.ok(firstScreenPass,c.path+' first-screen decision includes heading, hour control, metric, provider and source');
+     const select=panel.locator('select'),options=await select.locator('option').evaluateAll(nodes=>nodes.map(n=>n.value));
+     const firstValue=await panel.locator('.sf-day-primary-metric strong').innerText();
+     await select.selectOption(options[1]);
+     const selectedValue=await panel.locator('.sf-day-primary-metric strong').innerText();
+     assert.notEqual(selectedValue,firstValue,c.path+' selected-hour readout changes');
+     const taskCompletionMs=Date.now()-navigationStarted;
+     assert.ok(taskCompletionMs<=15000,c.path+' visit-hour decision completed within 15 seconds (actual '+taskCompletionMs+'ms)');
+     await panel.locator('.sf-day-actions button').nth(0).click();assert.equal(await select.inputValue(),options[11],c.path+' warmest-air quick pick');
+     await panel.locator('.sf-day-actions button').nth(1).click();assert.equal(await select.inputValue(),options[5],c.path+' lightest-wind quick pick');
+     report.interactions.push({region:c.region,slug:c.slug,width,selection:true,warmest:true,lightest:true});
+     report.decisionSamples.push({region:c.region,slug:c.slug,width,readyMs,taskCompletionMs,firstScreen});
+    }else{
+     assert.equal(await panel.locator('select').count(),0,c.path+' non-swimming waterfront does not present a swim-time selector');
+     report.decisionSamples.push({region:c.region,slug:c.slug,width,readyMs,taskCompletionMs:null,firstScreen,nonSwimmingWaterfront:true});
+    }
     if(c===miRep||c===usRep||c===caRep){
-     if(c.slug!=='wenonah-park'){
-      const select=panel.locator('select'),options=await select.locator('option').evaluateAll(nodes=>nodes.map(n=>n.value));
-      const firstValue=await panel.locator('.sf-day-primary-metric strong').innerText();
-      await page.screenshot({path:path.join(output,'beach-day-'+c.region+'-'+width+'.png'),fullPage:true});
-      await select.selectOption(options[1]);
-      assert.notEqual(await panel.locator('.sf-day-primary-metric strong').innerText(),firstValue,c.path+' selected-hour readout changes');
-      await panel.locator('.sf-day-actions button').nth(0).click();assert.equal(await select.inputValue(),options[11],c.path+' warmest-air quick pick');
-      await panel.locator('.sf-day-actions button').nth(1).click();assert.equal(await select.inputValue(),options[5],c.path+' lightest-wind quick pick');
-      report.interactions.push({region:c.region,slug:c.slug,width,selection:true,warmest:true,lightest:true});
-      report.screenshots.push('beach-day-'+c.region+'-'+width+'.png');
-     }
+     const name='beach-day-'+c.region+'-'+width+'.png';
+     await page.screenshot({path:path.join(output,name),fullPage:true});
+     report.screenshots.push(name);
     }
    }
    await context.close();
@@ -215,7 +235,12 @@ const server=http.createServer((req,res)=>{
   await atlas.screenshot({path:path.join(output,'atlas-a-b-a-390.png'),fullPage:true});report.screenshots.push('atlas-a-b-a-390.png');
   await atlasContext.close();
   fs.writeFileSync(path.join(output,'report.json'),JSON.stringify(report,null,2)+'\n');
-  process.stdout.write(JSON.stringify({totalPages:report.totalPages,viewports:widths,rendered:report.rendered,interactions:report.interactions,degraded:report.degraded,screenshots:report.screenshots.length})+'\n');
+   const swimming=report.decisionSamples.filter(x=>!x.nonSwimmingWaterfront),sorted=a=>a.slice().sort((x,y)=>x-y),median=a=>{const z=sorted(a);return z.length?z[Math.floor(z.length/2)]:null;},p95=a=>{const z=sorted(a);return z.length?z[Math.ceil(z.length*.95)-1]:null;};
+   report.decisionBenchmark={method:'Automated synthetic browser task; not a human comprehension or usability study.',swimmingPageViewportCases:swimming.length,
+    firstScreenPass:swimming.filter(x=>x.firstScreen.heading&&x.firstScreen.selector&&x.firstScreen.metric&&x.firstScreen.provider&&x.firstScreen.source).length,
+    readyWithin5Seconds:swimming.filter(x=>x.readyMs<=5000).length,decisionCompletedWithin15Seconds:swimming.filter(x=>x.taskCompletionMs<=15000).length,
+    medianReadyMs:median(swimming.map(x=>x.readyMs)),p95ReadyMs:p95(swimming.map(x=>x.readyMs)),medianDecisionMs:median(swimming.map(x=>x.taskCompletionMs)),p95DecisionMs:p95(swimming.map(x=>x.taskCompletionMs))};
+  process.stdout.write(JSON.stringify({totalPages:report.totalPages,viewports:widths,rendered:report.rendered,interactions:report.interactions.length,decisionBenchmark:report.decisionBenchmark,degraded:report.degraded,screenshots:report.screenshots.length})+'\n');
  }catch(error){
   fs.writeFileSync(path.join(output,'report.json'),JSON.stringify({...report,error:String(error),stack:error.stack},null,2)+'\n');throw error;
  }finally{await browser.close();server.close();}
