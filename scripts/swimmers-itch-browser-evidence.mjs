@@ -45,7 +45,7 @@ try{
      // Route only the actual acquired lake's near-interior point. Wrong clicks must not return Higgins.
      return reply({features:records.filter(x=>Math.abs(x.geometry.lake.lon-lon)<.03&&Math.abs(x.geometry.lake.lat-lat)<.03).map(x=>({attributes:attrs(x.item)}))});
     }
-    const q=u.searchParams.get("where")??"",second=u.searchParams.get("resultOffset")==="25",page=second?discovered.duplicatePage:discovered.duplicate,county=q.match(/UPPER\\(COUNTY\\)\\s*=\\s*'([^']+)'/i)?.[1],items=q.includes("LONG LAKE")&&county?records.filter(x=>x.item.name==="Long Lake"&&x.item.county.toUpperCase()===county).map(x=>x.item):q.includes("LONG LAKE")?page.matches:records.filter(x=>q.includes(x.item.name.toUpperCase())).map(x=>x.item);
+    const q=u.searchParams.get("where")??"",second=u.searchParams.get("resultOffset")==="25",page=second?discovered.duplicatePage:discovered.duplicate,county=q.match(/UPPER\(COUNTY\)\s*=\s*'([^']+)'/i)?.[1],items=q.includes("LONG LAKE")&&county?records.filter(x=>x.item.name==="Long Lake"&&x.item.county.toUpperCase()===county).map(x=>x.item):q.includes("LONG LAKE")?page.matches:records.filter(x=>q.includes(x.item.name.toUpperCase())).map(x=>x.item);
     return reply({features:items.map(item=>({attributes:attrs(item)})),exceededTransferLimit:q.includes("LONG LAKE")&&!county&&page.more===true});
    }
    if(u.hostname==="gisagocss.state.mi.us"){
