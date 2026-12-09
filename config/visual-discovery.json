@@ -1,0 +1,93 @@
+{
+  "version": 1,
+  "status": "draft source catalog; approved-source-candidate means source may be rendered, not release approved",
+  "entries": [
+    {
+      "id": "soo-locks",
+      "canonical": "/soo-locks/",
+      "status": "approved-source-candidate",
+      "source": "assets/soo-locks/saltie.jpg",
+      "sourceDimensions": [
+        1200,
+        900
+      ],
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Waiting_their_turn_(7314835000).jpg",
+      "rights": "Public domain US federal work; source also lists CC BY-SA 2.0. Preserve existing page credit to USACE Detroit District and photographer Michelle Hill.",
+      "creator": "Michelle Hill, USACE Detroit District",
+      "date": "2012-05-30",
+      "alt": "Historic photograph of Burns Harbor and John J. Boland waiting at the Soo Locks on May 30, 2012; USACE photo by Michelle Hill.",
+      "outputs": {
+        "social": {
+          "size": [
+            1200,
+            630
+          ],
+          "box": [
+            0,
+            135,
+            1200,
+            765
+          ]
+        },
+        "discover": {
+          "size": [
+            1200,
+            675
+          ],
+          "box": [
+            0,
+            112,
+            1200,
+            787
+          ]
+        }
+      },
+      "notes": "Source candidate verified, not owner approval or release acceptance. 1200px original source derivative; no artificial enlargement. Historical photo, not current positions. Crop boxes provisional until actual rendered inspection."
+    },
+    {
+      "id": "heirloom-tomatoes-michigan",
+      "canonical": "/heirloom-tomatoes-michigan/",
+      "status": "queued-source-review"
+    },
+    {
+      "id": "welland-canal",
+      "canonical": "/welland-canal/",
+      "status": "review-existing-image"
+    },
+    {
+      "id": "michigan-snow-totals",
+      "canonical": "/michigan-snow-totals/",
+      "status": "queued-source-review"
+    },
+    {
+      "id": "great-lakes-freighter-tracking",
+      "canonical": "/great-lakes-freighter-tracking/",
+      "status": "queued-source-review"
+    },
+    {
+      "id": "northern-lights-michigan",
+      "canonical": "/northern-lights-michigan/",
+      "status": "queued-source-review"
+    },
+    {
+      "id": "michigan-ski-hills",
+      "canonical": "/michigan-ski-hills/",
+      "status": "queued-source-review"
+    },
+    {
+      "id": "michigan-ice",
+      "canonical": "/michigan-ice/",
+      "status": "review-existing-pilot"
+    },
+    {
+      "id": "frozen-lighthouses-michigan",
+      "canonical": "/frozen-lighthouses-michigan/",
+      "status": "review-existing-pilot"
+    },
+    {
+      "id": "duluth-canal-park",
+      "canonical": "/duluth-canal-park/",
+      "status": "queued-source-review"
+    }
+  ]
+}
