@@ -56,19 +56,16 @@ test('cross-border map has five lakes, eight states and Ontario; unknowns and no
  assert.equal(registry.stats.unknownLake,map.beaches.filter(b=>b.lake===null).length);
 });
 
-test('committed browser catalog is identical to the normalized registry and deterministic',()=>{
- const stable=value=>Array.isArray(value)?value.map(stable):value&&typeof value==='object'
-  ?Object.fromEntries(Object.keys(value).sort().map(key=>[key,stable(value[key])])):value;
- const persisted=value=>JSON.stringify(stable(value));
- const compare=(label,candidate)=>{
-  const left=persisted(asset),right=persisted(candidate);
-  if(left!==right){let i=0;while(i<left.length&&i<right.length&&left[i]===right[i])i++;
-   console.error('SHOREFEEL_CATALOG_DIFF '+JSON.stringify({label,index:i,asset:left.slice(Math.max(0,i-250),i+700),candidate:right.slice(Math.max(0,i-250),i+700),assetLength:left.length,candidateLength:right.length}));
-  }
-  assert.equal(left,right,label+' persisted JSON differs');
- };
- compare('Initial registry',mapCatalog(registry));
- compare('Fresh deterministic rebuild',mapCatalog(buildRegistry()));
+const stable=value=>Array.isArray(value)?value.map(stable):value&&typeof value==='object'
+ ?Object.fromEntries(Object.keys(value).sort().map(key=>[key,stable(value[key])])):value;
+const persisted=value=>JSON.stringify(stable(value));
+
+test('committed browser catalog equals normalized registry JSON',()=>{
+ assert.equal(persisted(asset),persisted(mapCatalog(registry)));
+});
+
+test('fresh registry rebuild produces the same persisted browser catalog',()=>{
+ assert.equal(persisted(asset),persisted(mapCatalog(buildRegistry())));
 });
 test('Port Crescent Saginaw Bay is Lake Huron and uses an explicit DNR source-confirmed park-scale exception',()=>{
  const {normalizeLake}=require('../lib/shorefeel/nearshore-noaa.js');
