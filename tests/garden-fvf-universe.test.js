@@ -20,6 +20,7 @@ const ADOPTED = [
   'heirloom-tomatoes-michigan',
   'heirloom-peppers-michigan',
   'heirloom-melons-michigan',
+  'herbs-michigan',
 ];
 
 test('shared garden skin is static, self-hosted and scoped to opted-in pages', () => {

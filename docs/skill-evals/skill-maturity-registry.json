@@ -1,8 +1,8 @@
 {
   "schema": 1,
-  "auditedRevision": "5d84624d68a4119c24ea0cf631bb94b7ea0b76e7",
-  "auditDate": "2026-12-09",
-  "status": "inventory-current-behavior-not-verified",
+  "auditedRevision": "0e42ef28fffb7ab8bb9653b4e02a8ca1c7561faa",
+  "auditDate": "2026-11-25",
+  "status": "inventory-and-framework-evaluated-per-skill-not-verified",
   "inventory": {
     "logicalSkills": 49,
     "mirrorFiles": 144,
@@ -174,11 +174,11 @@
       "id": "change-intake",
       "family": "Network operations",
       "scope": "Opening or starting any PR, overlapping PRs, review-provider outage",
-      "expectedOutput": "Intake line, overlap/cap compliance, risk-tiered three-hat exact-head active-agent review; escalate unresolved high risk; independent critical review",
+      "expectedOutput": "Intake line, overlap/cap compliance, risk-tiered three-hat exact-head active-agent review; escalate unresolved high risk; independent critical review except the standing owner-authorized Visual Discovery governance review policy",
       "routing": "Before any PR in this repository",
       "authorization": "relevant-authorized-task",
       "documentedState": "documented",
-      "auditedSkillBlob": "fe90e76bb635dcd79a9c17aacb5c7f290906436c",
+      "auditedSkillBlob": "5b2e29555d311d8f5a4cbbd44064dd30ac38bfb5",
       "mirrors": [
         ".agents/skills/change-intake/SKILL.md",
         ".claude/skills/change-intake/SKILL.md",
@@ -192,8 +192,8 @@
         "decision": "retain-pending-evidence"
       },
       "implementationEvidence": [],
-      "previousAuditedSkillBlob": "42fca754682d605eafba87fb0c36af9a2db0c565",
-      "auditNote": "2026-12-08 structural reconciliation of owner-authorized creative acceptance policy; actual fresh-context behavior remains NOT_VERIFIED."
+      "previousAuditedSkillBlob": "fe90e76bb635dcd79a9c17aacb5c7f290906436c",
+      "auditNote": "2026-12-09 structural reconciliation of owner-authorized standing Visual Discovery review policy; substantive in-session governance stress review is release evidence, not a fresh-context paired behavioral evaluation. Actual fresh-context behavior remains NOT_VERIFIED."
     },
     {
       "id": "computed-windows",
@@ -1424,17 +1424,6 @@
         "calibrated-prediction"
       ],
       "boundary": "AIS OS orchestrates maritime activation and source rights/coverage; the general specialists own trajectory, spatial, ingestion, ongoing monitoring and calibrated forecasting methods. Incident, experience and release leads remain authoritative.",
-      "disposition": "evaluate-routing-overlap"
-    },
-    {
-      "skills": [
-        "shoreline-microclimate-validation",
-        "environmental-intelligence",
-        "geospatial-intelligence",
-        "data-contract-validation",
-        "calibrated-prediction"
-      ],
-      "boundary": "Shoreline microclimate validates waterbody/shoreline geometry and wind exposure claims; environmental-intelligence owns general weather and thermodynamics; geospatial-intelligence owns general spatial correctness; data-contract-validation owns upstream schemas and freshness; calibrated-prediction owns forecast skill. Candidate shoreline method does not grant numerical beach-air calibration.",
       "disposition": "evaluate-routing-overlap"
     }
   ]
