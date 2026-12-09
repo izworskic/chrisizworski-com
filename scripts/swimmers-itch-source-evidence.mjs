@@ -38,15 +38,21 @@ for(const [key,lake] of Object.entries(LAKES)){
 const report={checked_at:new Date().toISOString(),advisory:alert.ok?{ok:true,noticeCount:alert.body.active_alerts.length}:alert,lakes:results};
 await mkdir("build/swimmers-itch-evidence",{recursive:true});await writeFile("build/swimmers-itch-evidence/sources.json",JSON.stringify(report,null,2)+"\n");await writeFile("build/swimmers-itch-evidence/polygons.json",JSON.stringify(polygons)+"\n");console.log(JSON.stringify(report,null,2));
 const discovery={};
-for(const name of ["Higgins Lake","Houghton Lake"]){
+const discoveryTargets=[
+ {name:"Higgins Lake",county:"Roscommon",bounds:[9000,12000]},
+ {name:"Houghton Lake",county:"Roscommon",bounds:[18000,23000]},
+ {name:"Long Lake",county:"Alpena",bounds:[5000,6000]}
+];
+for(const target of discoveryTargets){
+ const {name,county,bounds}=target;
  discovery[name]=await record(async()=>{
-  const found=await searchLakes(name+", Roscommon",getJson),bounds=name==="Houghton Lake"?[18000,23000]:[9000,12000];
-  const items=found.matches.filter(x=>(x.primary.toLowerCase()===name.toLowerCase()||x.alternate.toLowerCase()===name.toLowerCase())&&x.county.toLowerCase()==="roscommon"&&x.acres>=bounds[0]&&x.acres<=bounds[1]);
-  if(items.length!==1||found.more)throw Object.assign(Error("Expected unique Roscommon lake with authoritative acreage envelope"),{diagnostic:{matches:found.matches,more:found.more}});
+  const found=await searchLakes(name+", "+county,getJson);
+  const items=found.matches.filter(x=>(x.primary.toLowerCase()===name.toLowerCase()||x.alternate.toLowerCase()===name.toLowerCase())&&x.county.toLowerCase()===county.toLowerCase()&&x.acres>=bounds[0]&&x.acres<=bounds[1]);
+  if(items.length!==1||found.more)throw Object.assign(Error("Expected unique "+county+" lake with authoritative acreage envelope"),{diagnostic:{matches:found.matches,more:found.more}});
   const item=items[0],geometry=await acquireDiscoveredLake(item,getJson),windResult=await wind(geometry.lake);
   const point=await searchLakes(geometry.lake.lat+","+geometry.lake.lon,getJson);
-  if(!point.matches.some(x=>x.id===item.id))throw Error("Coordinate lookup did not recover selected lake");
-  return {item,geometry,wind:windResult,pointVerified:true};
+  if(!point.matches.some(x=>x.id===item.id))throw Error("Coordinate lookup did not recover "+name+" by exact source ID");
+  return {item,geometry,wind:windResult,pointVerified:true,pointMatchCount:point.matches.length};
  });
 }
 const duplicate=await record(()=>searchLakes("Long Lake",getJson));

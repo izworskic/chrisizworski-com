@@ -43,10 +43,10 @@ try{
     if(u.searchParams.has("geometry")){
      const [lon,lat]=u.searchParams.get("geometry").split(",").map(Number);
      // Route only the actual acquired lake's near-interior point. Wrong clicks must not return Higgins.
-     return reply({features:records.filter(x=>x.item.name==="Higgins Lake"&&Math.abs(x.geometry.lake.lon-lon)<.03&&Math.abs(x.geometry.lake.lat-lat)<.03).map(x=>({attributes:attrs(x.item)}))});
+     return reply({features:records.filter(x=>Math.abs(x.geometry.lake.lon-lon)<.03&&Math.abs(x.geometry.lake.lat-lat)<.03).map(x=>({attributes:attrs(x.item)}))});
     }
-    const q=u.searchParams.get("where")??"",second=u.searchParams.get("resultOffset")==="25",page=second?discovered.duplicatePage:discovered.duplicate,items=q.includes("LONG LAKE")?page.matches:records.filter(x=>q.includes(x.item.name.toUpperCase())).map(x=>x.item);
-    return reply({features:items.map(item=>({attributes:attrs(item)})),exceededTransferLimit:q.includes("LONG LAKE")&&page.more===true});
+    const q=u.searchParams.get("where")??"",second=u.searchParams.get("resultOffset")==="25",page=second?discovered.duplicatePage:discovered.duplicate,county=q.match(/UPPER\\(COUNTY\\)\\s*=\\s*'([^']+)'/i)?.[1],items=q.includes("LONG LAKE")&&county?records.filter(x=>x.item.name==="Long Lake"&&x.item.county.toUpperCase()===county).map(x=>x.item):q.includes("LONG LAKE")?page.matches:records.filter(x=>q.includes(x.item.name.toUpperCase())).map(x=>x.item);
+    return reply({features:items.map(item=>({attributes:attrs(item)})),exceededTransferLimit:q.includes("LONG LAKE")&&!county&&page.more===true});
    }
    if(u.hostname==="gisagocss.state.mi.us"){
     const lakeKey=Object.keys(LAKES).find(k=>u.searchParams.get("geometry")===LAKES[k].lon+","+LAKES[k].lat),g=polygons[lakeKey],meta=source.lakes[lakeKey]?.geometry;
@@ -99,6 +99,12 @@ try{
   await page.locator("#share-lake").click();await page.locator("#lake").selectOption("glen");await page.waitForFunction(()=>!document.querySelector("#refresh").disabled);assert.equal(await page.locator("#lake-share-url").isVisible(),false);assert.equal(await page.locator("#lake-share-url").inputValue(),"");
   holdSaved=true;await page.locator("#saved-lake").click();for(let i=0;i<100&&!savedRequested;i++)await new Promise(r=>setTimeout(r,20));assert.ok(savedRequested,"delayed saved request reached fixture");await page.locator("#lake").selectOption("crystal");releaseSaved();holdSaved=false;await page.waitForFunction(()=>!document.querySelector("#refresh").disabled);await new Promise(r=>setTimeout(r,150));assert.equal(await page.locator("#lake").inputValue(),"crystal");
   await page.locator("#clear-lake").click();assert.equal(await page.locator("#saved-lake").isVisible(),false);
+  for(const [lakeName,county] of [["Houghton Lake","Roscommon"],["Long Lake","Alpena"]]){
+   await page.locator("#lake-search").fill(lakeName+", "+county);await page.getByRole("button",{name:"Find lake",exact:true}).click();await page.waitForFunction(()=>document.querySelectorAll(".lake-result").length===1);
+   await page.locator(".lake-result").first().click();await page.waitForFunction(name=>document.querySelector("#mapname").textContent.includes(name)&&!document.querySelector("#refresh").disabled,lakeName);
+   assert.ok(await page.locator("#map .shore").count()>20,lakeName+" actual GIS geometry rendered");await page.locator("#try").click();assert.ok(await page.locator(".rank").count()>0,lakeName+" scenario engine");
+   if(lakeName==="Long Lake"){await page.locator("#share-lake").click();const shared=await page.locator("#lake-share-url").inputValue();assert.match(shared,/lake=mi23:23453/);await page.goto(shared);await page.waitForFunction(()=>document.querySelector("#mapname").textContent.includes("Long Lake")&&!document.querySelector("#refresh").disabled);}
+  }
   await page.locator("#browse-lakes summary").click();await page.waitForFunction(()=>document.querySelector("#lake-browser-map.leaflet-container"));if(width===390){await page.waitForFunction(()=>[...document.querySelectorAll("#lake-browser-map .leaflet-tile-loaded")].some(img=>img.complete&&img.naturalWidth>=256),{},{timeout:25000});await page.locator("#browse-lakes").screenshot({path:screenshots+"/real-browse-map-390.png"});}
   const target=discovered.discovery["Higgins Lake"].geometry.lake;
   const point=await page.locator("#lake-browser-map").evaluate((node,target)=>{
@@ -114,7 +120,8 @@ try{
   assert.equal(await page.locator(".rank").count(),0);
   assert.match(await page.locator("#answer").textContent(),/unavailable/i);
   assert.equal(errors.length,0,errors.join(";"));
-  reports.push({width,sourceGeometry:"actual acquisition artifact",weatherAndAdvisory:"synthetic behavioral fixtures",scenario:true,connectedState:true,statewideSearch:true,duplicateChoice:true,mapPointSelection:true,sectionSelection:true,savedLake:true,shareRoundtrip:true,staleShareCleared:true,savedSelectionRace:true,coordinateFixtureConstrained:true,basemap:width===390?"actual CARTO raster tile loaded on the map; other responses remain replayed":"synthetic tile fixture",sourceFailure:true,overflow:false,pageErrors:errors});
+  assert.ok(Object.values(discovered.discovery).length===3&&Object.values(discovered.discovery).every(x=>x.ok&&x.pointVerified),"live Higgins, Houghton and Long Lake source/point roundtrips required");
+  reports.push({width,sourceGeometry:"actual acquisition artifact",weatherAndAdvisory:"synthetic behavioral fixtures",scenario:true,connectedState:true,statewideSearch:true,duplicateChoice:true,higginsGeometryRoundtrip:true,houghtonGeometryRoundtrip:true,longLakeGeometryRoundtrip:true,livePointRoundtrips:true,mapPointSelection:true,sectionSelection:true,savedLake:true,shareRoundtrip:true,staleShareCleared:true,savedSelectionRace:true,coordinateFixtureConstrained:true,basemap:width===390?"actual CARTO raster tile loaded on the map; other responses remain replayed":"synthetic tile fixture",sourceFailure:true,overflow:false,pageErrors:errors});
   await context.close();
  }
  const context=await browser.newContext({javaScriptEnabled:false,viewport:{width:390,height:844}});
