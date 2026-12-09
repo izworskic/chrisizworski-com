@@ -54,8 +54,10 @@ jobs:
       - name: Install browser for research QA
         if: always()
         run: |
-          npm install --prefix "$RUNNER_TEMP/swimmer-browser" --no-save playwright@1.56.1
-          "$RUNNER_TEMP/swimmer-browser/node_modules/.bin/playwright" install --with-deps chromium
+          npm install --prefix "$RUNNER_TEMP/swimmer-browser" --no-save --ignore-scripts playwright@1.58.2
+          chrome_path="$(command -v google-chrome || command -v chromium)"
+          test -x "$chrome_path"
+          echo "CHROME_PATH=$chrome_path" >> "$GITHUB_ENV"
       - name: Browser evidence at 360, 390, 768 and 1440
         if: always()
         timeout-minutes: 4
