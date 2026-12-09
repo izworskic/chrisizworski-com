@@ -45,11 +45,9 @@ replaced). A merge here does not deploy it.
 
 ## Files recovered into the repo (2026-12-09)
 
-All 49 supporting files are now in this folder, and each one's SHA-1 matches
-`provenance.json` (`node scripts/audit-au-sable-source-recovery.cjs
---require-ready` reports `owner-source-verified`). `vercel.json`, `robots.txt`,
-`sitemap.xml`, the Google verification file, `og.png` and the 44 `og/` share
-images came from the live deployment; `api/share.js` (the `/trip` share route)
-and `api/snapshot.js` (the phenology panel) came from the production
-deployment's source through the Vercel API. The folder can now be deployed
-from git as a whole.
+`vercel.json`, `robots.txt`, `sitemap.xml`, the Google verification file,
+`og.png` and the 44 `og/` share images were copied from the live deployment;
+each one's SHA-1 matches `provenance.json`. `api/share.js` (the `/trip`
+share route) and `api/snapshot.js` (the phenology panel) are now recovered
+too, each one's SHA-1 matching the production deployment's file identifier.
+
