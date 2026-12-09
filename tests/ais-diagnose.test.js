@@ -117,3 +117,26 @@ test('argument parser requires explicit live or replay and allowlisted port',()=
  assert.equal(args(['--port','toledo','--input','fixture.json']).input,'fixture.json');
  for(const a of [[],['--port','calcite'],['--port','__proto__','--live'],['--port','https://example.com','--live'],['--port','calcite','--live','--input','x'],['--port','calcite','--live','--live']])assert.throws(()=>args(a));
 });
+
+test('newer valid fix supersedes older same-time conflict, regardless of order',()=>{
+ const old=fix({seen:iso(NOW-120000)}),oldConflict={...old,lat:45.42},newest=fix();
+ for(const rows of [[old,oldConflict,newest],[newest,oldConflict,old]]){
+  const r=calcite(response(rows),focused([newest]));
+  assert.equal(r.reports.wide.counts.conflictingIdentities,0);
+  assert.equal(r.reports.wide.counts.eligible,1);
+  assert.equal(r.comparison.commonFootprint.shared,1);
+ }
+});
+test('one healthy endpoint cannot conceal the corrective action for its failed pair',()=>{
+ for(const bad of [{http:502},{http:429},focused([], {checkedAt:iso(NOW-1800001)})]){
+  const r=calcite(response([fix()]),bad);
+  assert.equal(r.reports.wide.state,'LOCAL_REPORT_OBSERVED');
+  assert.equal(r.comparison.state,'NOT_VERIFIED');
+  assert.match(r.nextAction,/Investigate the unavailable, invalid or stale endpoint/);
+  assert.equal(r.activation,'NOT_CERTIFIED');
+ }
+});
+test('Soo live-mode cost limitation is explicit even with empty reception',()=>{
+ const r=diagnose('soo-locks',{focused:response() },NOW,'LIVE_PUBLIC_ENDPOINT');
+ assert.ok(r.limitations.some(x=>x.includes('next-ship ranking service')));
+});

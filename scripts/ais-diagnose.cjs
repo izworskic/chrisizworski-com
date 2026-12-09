@@ -27,9 +27,9 @@ function getPort(port){if(!Object.hasOwn(PORTS,port))throw new Error('Unknown po
 function conflicts(rows){
  const byId=new Map();
  for(const v of rows){
-  const key=v.mmsi+'@'+A.utcMs(v.seen),prior=byId.get(key);
-  if(!prior)byId.set(key,{v,conflict:false});
-  else if(fields.some(k=>prior.v[k]!==v[k]))prior.conflict=true;
+  const time=A.utcMs(v.seen),prior=byId.get(v.mmsi);
+  if(!prior||time>prior.time)byId.set(v.mmsi,{v,time,conflict:false});
+  else if(time===prior.time&&fields.some(k=>prior.v[k]!==v[k]))prior.conflict=true;
  }
  return new Set([...byId.values()].filter(x=>x.conflict).map(x=>x.v.mmsi));
 }
@@ -118,12 +118,13 @@ function diagnose(port,records,now=Date.now(),mode='REPLAY'){
  let nextAction='Inspect source response and existing bounded authorization; keep affected claims disabled or degraded.';
  if(states.some(s=>s==='DISPLAY_DENIED'||s==='ENTITLEMENT_NOT_VERIFIED'||s==='DISPLAY_POLICY_NOT_VERIFIED'))nextAction='Resolve existing display permission or provider entitlement; do not switch providers or fall back anonymously.';
  else if(states.some(s=>s==='DEGRADED_RESPONSE')||comparison?.state==='PAIRED_WITH_CONFLICTS')nextAction='Investigate report conflicts, source credits or geography before relying on these observations.';
+ else if(states.some(s=>['UNAVAILABLE','RATE_LIMITED','INVALID_RESPONSE','REGION_NOT_VERIFIED','INVALID_RESPONSE_TIME','STALE_RESPONSE'].includes(s)))nextAction='Investigate the unavailable, invalid or stale endpoint before paired assessment; preserve independently observed valid reports without claiming coverage.';
  else if(states.some(s=>s==='LOCAL_REPORT_OBSERVED'))nextAction='Review the observed local scope and existing rights; repeat against known vessel opportunities before making reliability claims.';
  else if(states.some(s=>['REGIONAL_REPORTS_ONLY','NO_RECENT_LOCAL_REPORTS','NO_LOCAL_REPORTS_RECEIVED'].includes(s)))nextAction='Check known vessel opportunities; empty local reception is not proof of absence. Preserve honest limited-coverage state.';
  return {schema:1,mode,port,assessedAt:iso(now),localScope:cfg.localLabel,regionalScope:cfg.regionalLabel,
   queryFootprints:cfg.regions,reports,comparison,providerEntitlement:'NOT_VERIFIED',
   activation:'NOT_CERTIFIED',nextAction,
-  limitations:['Endpoint observation reports only; no upstream raw rejects or source-inclusion proof.','Bounding rectangles and proximity are not channel, berth or passage proof.','No arrival prediction, absence claim, commercial entitlement verification or automatic activation.',...(mode==='REPLAY'?['Replay is not current live evidence.']:[])]};
+  limitations:['Endpoint observation reports only; no upstream raw rejects or source-inclusion proof.','Bounding rectangles and proximity are not channel, berth or passage proof.',...(port==='soo-locks'?['A live request may invoke the existing Soo next-ship ranking service; do not poll repeatedly.']:[]),'No arrival prediction, absence claim, commercial entitlement verification or automatic activation.',...(mode==='REPLAY'?['Replay is not current live evidence.']:[])]};
 }
 async function readBounded(response){
  const reader=response.body?.getReader();if(!reader)throw new Error('Missing response body');
