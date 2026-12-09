@@ -2648,3 +2648,13 @@ This is an operational journal, not a record of proven ranking lift unless measu
 
 ### 2026-12-09 | G-038 Holiday Travel NOAA winter storm odds (Claude)
 - Owner chose the storm odds build from the Dec 6 repo scan. The departure dashboard gains a NOAA winter storm odds card and the route check a line per airport, read through a new `?view=storm` key on the existing Holiday Travel edge API (no new function, no cron). Demand NOT MEASURED; review 28 days after merge.
+
+### 2026-12-09 | IndexNow pings for changed hub pages
+- Owner asked for IndexNow across the hub. Before this, only White Christmas pinged IndexNow (push-triggered, whole WC sitemap). New `indexnow-hub` workflow runs after each successful Vercel production deploy, diffs the live commit against the previous live production commit, and sends only chrisizworski.com URLs that are in a live hub sitemap and whose committed HTML or committed sitemap `lastmod` changed. Reuses the existing public key file; no new key, Vercel function, cron or build. The White Christmas workflow is left as is.
+- Each run starts from the commit of the workflow's last successful run, so pages from a failed run (IndexNow error, sitemap outage after retries) go out with the next deploy.
+- Known gap: a page whose HTML is produced only at build and whose source change does not touch its committed HTML or sitemap `lastmod` is not sent. Bing indexing outcomes NOT MEASURED.
+- Review: same-agent (Claude). Next: after the owner merges, confirm the first production run's log shows the expected URLs and an HTTP 200 or 202 from IndexNow.
+
+### 2026-12-09 | IndexNow manual send
+- #2210 merged; its first production run worked and had no changed pages to send. The owner asked to send the Welland Canal and Two Harbors pages, which went live before the workflow existed. This adds a manual run with a `urls` input to the same workflow; only pages in a live hub sitemap are sent, and manual runs never become the base for the automatic diff. No Vercel function, cron or build.
+- Next: after the owner merges, run it once with `/welland-canal/` and `/two-harbors-ore-dock/` and confirm HTTP 200 or 202.

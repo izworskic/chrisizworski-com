@@ -1,0 +1,109 @@
+name: IndexNow hub changes
+# After each successful Vercel production deploy, tells IndexNow (Bing and the other
+# IndexNow engines) which chrisizworski.com pages changed since the previous live
+# production deploy. Only URLs listed in a live hub sitemap are sent. Runs on GitHub
+# Actions only: no Vercel function, cron or extra build. The key file is public by
+# design (IndexNow verifies ownership by fetching it from the site).
+# A manual run (Actions > IndexNow hub changes > Run workflow) sends the pages you list,
+# for example pages that went live before this workflow existed; only pages in a live
+# hub sitemap are sent.
+on:
+  deployment_status:
+  workflow_dispatch:
+    inputs:
+      urls:
+        description: Full chrisizworski.com page URLs to send, separated by spaces or commas
+        required: true
+        type: string
+
+permissions:
+  contents: read
+  deployments: read
+
+concurrency:
+  group: indexnow-hub
+  cancel-in-progress: false
+  # Manual requests must not displace a queued production notification.
+  queue: max
+
+jobs:
+  submit:
+    if: >-
+      github.event_name == 'workflow_dispatch' || (
+      github.event.deployment_status.state == 'success' &&
+      github.event.deployment.environment == 'Production' &&
+      github.event.deployment.creator.login == 'vercel[bot]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      HEAD_SHA: ${{ github.event.deployment.sha }}
+      CURRENT_DEPLOYMENT_ID: ${{ github.event.deployment.id }}
+      GH_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.deployment.sha || github.sha }}
+          fetch-depth: 1
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: List the requested pages that are in live sitemaps
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          REQUESTED_URLS: ${{ inputs.urls }}
+        run: node scripts/indexnow-changed-urls.mjs --urls "$REQUESTED_URLS" --live --out /tmp/indexnow.json
+      - name: Find the last commit already processed
+        if: github.event_name == 'deployment_status'
+        id: base
+        shell: bash
+        run: |
+          set -euo pipefail
+          # Start from the commit of this workflow's last successful run, so pages from a
+          # failed run (IndexNow error, sitemap outage) are sent by the next run.
+          BASE="$(gh api "repos/$REPO/actions/workflows/indexnow-hub.yml/runs?event=deployment_status&status=success&per_page=1" --jq '.workflow_runs[0].head_sha // ""')"
+          if [ -z "$BASE" ]; then
+            # First run: fall back to the previous live production deploy.
+            FOUND_CURRENT=0
+            for row in $(gh api "repos/$REPO/deployments?environment=Production&per_page=30" --jq '.[] | "\(.id),\(.sha)"'); do
+              id="${row%%,*}"; sha="${row##*,}"
+              if [ "$id" = "$CURRENT_DEPLOYMENT_ID" ]; then FOUND_CURRENT=1; continue; fi
+              [ "$FOUND_CURRENT" = 1 ] || continue
+              state="$(gh api "repos/$REPO/deployments/$id/statuses?per_page=1" --jq '.[0].state // ""')"
+              if [ "$state" = "success" ]; then BASE="$sha"; break; fi
+            done
+          fi
+          if [ -z "$BASE" ] || [ "$BASE" = "$HEAD_SHA" ]; then
+            echo "No earlier live production deploy with different code; nothing to send."
+          else
+            git fetch --no-tags --depth=1 origin "$BASE"
+            echo "Previous live production commit: $BASE"
+          fi
+          echo "sha=$BASE" >> "$GITHUB_OUTPUT"
+      - name: List changed pages in live sitemaps
+        if: github.event_name == 'deployment_status' && steps.base.outputs.sha != '' && steps.base.outputs.sha != github.event.deployment.sha
+        env:
+          BASE_SHA: ${{ steps.base.outputs.sha }}
+        run: node scripts/indexnow-changed-urls.mjs --base "$BASE_SHA" --head "$HEAD_SHA" --live --out /tmp/indexnow.json
+      - name: Submit to IndexNow
+        if: github.event_name == 'workflow_dispatch' || (steps.base.outputs.sha != '' && steps.base.outputs.sha != github.event.deployment.sha)
+        shell: bash
+        run: |
+          set -euo pipefail
+          COUNT="$(node -e 'console.log(JSON.parse(require("fs").readFileSync("/tmp/indexnow.json","utf8")).urlList.length)')"
+          if [ "$COUNT" = "0" ]; then echo "No eligible sitemap pages; nothing sent."; exit 0; fi
+          KEY="b7f82e4d6c3a49a1bd6f7e2085c94e13"
+          if [ "$(curl -fsSL "https://chrisizworski.com/$KEY.txt" || true)" != "$KEY" ]; then
+            echo "IndexNow key file is not live on chrisizworski.com; nothing sent."
+            exit 1
+          fi
+          node -e 'for (const url of JSON.parse(require("fs").readFileSync("/tmp/indexnow.json","utf8")).urlList) console.log(url)'
+          CODE="$(curl -sS -o /tmp/indexnow-response.txt -w "%{http_code}" -X POST "https://api.indexnow.org/indexnow" -H "Content-Type: application/json; charset=utf-8" --data-binary @/tmp/indexnow.json)"
+          cat /tmp/indexnow-response.txt || true
+          echo
+          echo "IndexNow HTTP status: $CODE for $COUNT URL(s)"
+          case "$CODE" in
+            200|202) exit 0 ;;
+            *) exit 1 ;;
+          esac
