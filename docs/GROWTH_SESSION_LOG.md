@@ -1,3 +1,15 @@
+### 2026-12-09 | Visual Discovery Soo Locks raster evidence
+- Actual checked-in historical source rendered via the offline cropper, both optimized social and Discover JPEGs verified against the size and dimension contracts and independently hash-reconstructed. Six actual thumbnails inspected, all pass scoped visual review; no platform or visitor study claimed. One-time branch-only runner removed; no permanent workflow or paid service. Private outcome data NOT MEASURED; no page activation, deployment or uplift claimed.
+- Next action: complete exact-head cumulative release review of the existing draft capability PR and seek owner approval only after all applicable gates clear.
+
+### 2026-12-09 | Visual Discovery commercial reprioritization
+- November Search Console monthly email received December 8 and December 8 site report inspected privately. Soo Locks leads; heirloom tomatoes and Welland are rising top performers; White Christmas is seasonally rising, and Snow Totals shows seasonal interest. Current daily protected snapshot, full page-level CTR/impressions and revenue attribution NOT MEASURED. No private figures published. Updated draft cohort; no deployment or uplift claimed.
+- Next action: treat the source-backed Soo Locks social and Discover derivatives as complete. Page-specific metadata activation remains a separate one-tool release requiring image-response, crawler, canonical and robots verification plus owner approval.
+
+### 2026-12-09 | Visual Discovery capability draft
+- Owner-requested integration of Experience OS and Commercial Intelligence with existing share-and-embed and search-image-preview guidance; provisional ten-tool cohort and source-evidence gallery. Existing two-page winter pilot retained. No public metadata, assets, ads or production change. Private current ranking and outcomes NOT MEASURED. No regression or deployment claimed. Draft capability review pending.
+- Next action: build and inspect the first deficient canonical's source-backed raster preview after private ranking reconciliation, respecting the open PR cap.
+
 ### 2026-12-06 | Frozen Lighthouse Watch: saved harbor lights, 72-hour spray/alert deltas, self-contained FAQs and winter guide discovery (G-007)
 - Visitor job: save up to five Lake Michigan harbor lights on this device, reopen bare `/frozen-lighthouses-michigan/` directly to the top saved light on `#forecast-desk`, and see what changed in the 72-hour freezing-spray weather signal or NWS marine zone alerts since the previous check.
 - Return contract (`docs/return-contracts/frozen-lighthouses-michigan.md`): device-only storage under `ciz:frozen-lighthouses:lights:v1` (`CizMemory`) restricted to the nine USCG `VALID_IDS`, 30-minute to 7-day return deltas (`CizDelta`), 90-minute freshness plus complete-hour (`score !== null` for all hours) and complete marine-zone (`alerts.status === 'complete'`) gates, `lastCheckedAt` advancing only on fresher verified evidence, `mergePierBaseline` independent preservation, fail-closed `unverified` messaging on partial/unavailable feeds, and one-step `Forget light` / `Clear my lights`.

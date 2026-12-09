@@ -30,6 +30,13 @@
   "expand": {
     "peeping": ["foliage", "color"],
     "fitz": ["fitzgerald"],
+    "shipwreck": ["wreck", "fitzgerald"],
+    "ramp": ["launch"],
+    "sled": ["snowmobile"],
+    "hatch": ["mayfly"],
+    "cold": ["temperature"],
+    "canada": ["border"],
+    "singing": ["chorus"],
     "january": ["m1"],
     "february": ["m2"],
     "march": ["m3"],
