@@ -191,6 +191,9 @@
   .maparea .mapnote{font-size:.76rem;line-height:1.35;margin-top:6px}
   .comparison-details{padding:13px 14px}
 }
+@media(max-width:360px){
+  .maparea #map{height:144px;min-height:0}
+}
 @media(max-width:390px){
   .dock-picks button{font-size:.82rem;padding-inline:8px}
   .desk .decision{padding:11px 12px 9px}
