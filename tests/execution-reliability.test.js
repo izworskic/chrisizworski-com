@@ -74,7 +74,14 @@ function cases(){
  add("declared fields are reported as self-declared",s=>s.comments=[alt(1,{risk:"high"})],"REVIEW_RECEIPT_NEEDS_VERIFICATION",r=>r.receipts[0].declaredRisk==="high"&&/self-reported/.test(r.nextAction));
  add("same-agent low receipt flags owner authorization",s=>s.comments=[alt(1,{risk:"low",independence:"same-agent"})],"REVIEW_RECEIPT_NEEDS_VERIFICATION",r=>r.blockers.some(b=>/owner authorization/.test(b)));
  add("running Codex is noted but not awaited",s=>s.comments=[review(h,"running"),alt(2)],"REVIEW_RECEIPT_NEEDS_VERIFICATION",r=>r.blockers.some(b=>/not required/.test(b)));
- add("high self review not located",s=>s.comments=[alt(1,{risk:"high",independence:"same-agent"})],"REVIEW_REQUIRED");
+ add("high self review without method not located",s=>s.comments=[alt(1,{risk:"high",independence:"same-agent"})],"REVIEW_REQUIRED");
+ add("moderate three-hat receipt located but not approval",s=>s.comments=[alt(1,{risk:"moderate",independence:"same-agent",method:"three-hat-v1"})],"REVIEW_RECEIPT_NEEDS_VERIFICATION",r=>r.receipts[0].declaredMethod==="three-hat-v1");
+ add("high three-hat receipt requires manual escalation check",s=>s.comments=[alt(1,{risk:"high",independence:"same-agent",method:"three-hat-v1"})],"REVIEW_RECEIPT_NEEDS_VERIFICATION",r=>r.blockers.some(b=>/uncertainty escalates/.test(b)));
+ add("critical three-hat self review still ineligible",s=>s.comments=[alt(1,{risk:"critical",independence:"same-agent",method:"three-hat-v1"})],"REVIEW_REQUIRED");
+ add("three-hat typo is not eligible for moderate",s=>s.comments=[alt(1,{risk:"moderate",independence:"same-agent",method:"three-hat"})],"REVIEW_REQUIRED");
+ add("three-hat blocking findings override clean Codex",s=>s.comments=[review(),alt(2,{risk:"high",independence:"same-agent",method:"three-hat-v1",verdict:"blocking-findings"})],"REVIEW_REQUIRED");
+ add("three-hat receipt cannot bypass red CI",s=>{s.comments=[alt(1,{risk:"moderate",independence:"same-agent",method:"three-hat-v1"})];s.checks[0].conclusion="failure"},"CI_FAILED");
+ add("three-hat stale head not located",s=>s.comments=[alt(1,{head:m,risk:"high",independence:"same-agent",method:"three-hat-v1"})],"REVIEW_REQUIRED");
  add("unknown risk not located",s=>s.comments=[alt(1,{risk:"trivial"})],"REVIEW_REQUIRED");
  add("receipt cannot bypass draft",s=>{s.comments=[alt(1)];s.pr.draft=s.recheck.draft=true},"DRAFT");
  add("receipt cannot bypass pending CI",s=>{s.comments=[alt(1)];s.checks[1].status="in_progress";s.checks[1].conclusion=null},"CI_PENDING");

@@ -17,8 +17,10 @@ test('experience-investment skill is discoverable by Codex and Claude Code with 
     assert.ok(codex.includes(marker), marker);
   }
   assert.match(codex, /do not stop at a generic plan/);
-  assert.match(codex, /independent 2\.0 EVS >=90 and every dimension >=85/);
-  assert.match(codex, /No self approval/);
+  assert.match(codex, /adversarial 2\.1 EVS >=90 and every dimension >=85/);
+  assert.match(codex, /no self-authorization of release/);
+  assert.match(codex, /white\/black\/red three-hat review is the default/);
+  assert.match(codex, /critical governance cannot approve itself/);
   assert.match(codex, /do not edit production/i);
   assert.match(codex, /Preserve.*canonical.*Person.*ads/i);
 });
