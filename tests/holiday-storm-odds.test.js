@@ -100,6 +100,7 @@ test('an empty, failed, malformed or old NOAA run is never shown as low odds', a
 
 test('edge API accepts only one canonical route key and caches available odds for an hour', async () => {
   assert.deepEqual(stormCodes('?view=storm&codes=LGA,ORD'), ['LGA', 'ORD']);
+  assert.deepEqual(stormCodes('?view=storm&codes=DTW%2CMSP%2cORD'), ['DTW', 'MSP', 'ORD'], 'encoded commas');
   for (const bad of ['?view=storm', '?view=storm&codes=ORD,LGA', '?view=storm&codes=ORD,ORD', '?view=storm&codes=ord',
     '?view=storm&codes=ATL,DTW,LGA,ORD', '?view=storm&codes=ZZZ', '?view=storm&codes=ORD&x=1']) {
     assert.equal(stormCodes(bad), null, bad);
