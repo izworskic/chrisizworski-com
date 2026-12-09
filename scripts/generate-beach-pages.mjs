@@ -74,6 +74,29 @@ function detailPage(beach) {
   const detailModified = "2026-11-22";
   const nearby = nearbyBeaches(beach);
   const waterEvidence = shorelineNetwork.waterEvidenceLink(beach);
+  const isGrandHaven = beach.slug === "grand-haven-state-park";
+  const pagePhoto = isGrandHaven
+    ? {
+        src: "/assets/beach-report/grand-haven-beach.jpg",
+        url: "https://chrisizworski.com/assets/beach-report/grand-haven-beach.jpg",
+        width: 1600,
+        height: 1200,
+        alt: "Grand Haven State Park beach at sunset, with the pier and lighthouse on Lake Michigan.",
+        figureLabel: "Historical photograph of Grand Haven State Park beach",
+        caption: 'Archival view of Grand Haven State Park beach at sunset (May 2007). Photo by <a href="https://commons.wikimedia.org/wiki/File:Grand_Haven_Beach.jpg" rel="noopener">Sulven (Angela Skeie)</a>, released into the public domain.'
+      }
+    : {
+        src: "/assets/beach-report/sleeping-bear-beach-nps.jpg",
+        url: "https://chrisizworski.com/assets/beach-report/sleeping-bear-beach-nps.jpg",
+        width: 1600,
+        height: 900,
+        alt: "Lake Michigan beach and dunes at Sleeping Bear Dunes National Lakeshore",
+        figureLabel: "Representative Great Lakes shoreline photograph",
+        caption: 'Sleeping Bear Dunes National Lakeshore. Representative Great Lakes photograph, not ' + html(beach.name) + '. <a href="https://www.nps.gov/media/photo/view.htm?id=E0B12B9C-69F2-47E7-9E7F-93F11623B476" rel="noopener">National Park Service, public domain</a>.'
+      };
+  const pagePhotoPreviewMetadata = isGrandHaven
+    ? `  <meta property="og:image:width" content="${pagePhoto.width}">\n  <meta property="og:image:height" content="${pagePhoto.height}">\n  <meta property="og:image:type" content="image/jpeg">\n  <meta name="twitter:image" content="${pagePhoto.url}">\n  <meta name="twitter:image:alt" content="${html(pagePhoto.alt)}">\n`
+    : "";
   const cameraStylesheet = beach.camera ? '  <link rel="stylesheet" href="/assets/field-camera.css">\n' : "";
   const cameraSection = beach.camera ? `    <section class="section" aria-labelledby="camera-heading">
       <div class="section-head"><div><p class="section-kicker">Current shoreline context</p><h2 id="camera-heading">See the water now</h2><p class="section-intro">A live view of the water, updated through the day.</p></div></div>
@@ -143,8 +166,9 @@ function detailPage(beach) {
   <meta property="og:title" content="${html(beach.name)} Conditions Today">
   <meta property="og:description" content="${html(description)}">
   <meta property="og:url" content="${canonical}">
-  <meta property="og:image" content="https://chrisizworski.com/assets/beach-report/sleeping-bear-beach-nps.jpg">
-  <meta property="og:image:alt" content="Lake Michigan shoreline at Sleeping Bear Dunes National Lakeshore">
+  <meta property="og:image" content="${pagePhoto.url}">
+  <meta property="og:image:alt" content="${html(pagePhoto.alt)}">
+${pagePhotoPreviewMetadata}  <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="theme-color" content="#064b59">
   <link rel="icon" href="/favicon.ico" sizes="any">
@@ -215,9 +239,9 @@ ${cameraStylesheet}  <script type="application/ld+json">${json(schema)}</script>
       </aside>
     </div>
 
-${cameraSection}    <figure class="shorefeel-landscape" aria-label="Representative Great Lakes shoreline photograph">
-      <img src="/assets/beach-report/sleeping-bear-beach-nps.jpg" width="1600" height="900" loading="lazy" decoding="async" alt="Lake Michigan beach and dunes at Sleeping Bear Dunes National Lakeshore">
-      <figcaption>Sleeping Bear Dunes National Lakeshore. Representative Great Lakes photograph, not ${html(beach.name)}. <a href="https://www.nps.gov/media/photo/view.htm?id=E0B12B9C-69F2-47E7-9E7F-93F11623B476" rel="noopener">National Park Service, public domain</a>.</figcaption>
+${cameraSection}    <figure class="shorefeel-landscape" aria-label="${html(pagePhoto.figureLabel)}">
+      <img src="${pagePhoto.src}" width="${pagePhoto.width}" height="${pagePhoto.height}" loading="lazy" decoding="async" alt="${html(pagePhoto.alt)}">
+      <figcaption>${pagePhoto.caption}</figcaption>
     </figure>
     <section class="section content-grid" aria-labelledby="about-heading">
       <article class="content-section">
