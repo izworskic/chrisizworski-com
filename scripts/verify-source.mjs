@@ -579,7 +579,7 @@ const committedDriftHashEntries = [
   ["/great-lakes-beaches/bay-city-state-park/", "4fe2fd9892a638f3600339c22464bd9e41678676caff422e1a64a6f8fe8d8c84"],
   ["/great-lakes-beaches/south-haven-north/", "890f82ce0978b02436d69b9ab883c4ff76b6f0706a95b30dbf17f3cf6388adb8"],
   ["/great-lakes-beaches/caseville-state-park/", "907d8d8d2ad224ae0d7f76b47a09af23f253d40caa1d09be4e9b0f5e3383b36f"],
-  ["/assets/beach-report.js", "8a8ca72cfcc983537a644e15a97432e424fa2fb83e22545a45688db17664e12d"],
+  ["/assets/beach-report.js", "8f2006ccb0275f6f5a7805049068907b2258e367b17aabf6f8618f4aac6f3c5e"],
   ["/assets/beach-report.css", "51fb95fa481a84ca6edffb40d57f1d1be2c5fae5e58c8d04a12284265b976502"],
 ];
 

@@ -88,7 +88,7 @@ export function mountInto(container,row,{unit='F',title='Beach Day Forecast',sel
  const actions=el('div',undefined,'sf-day-actions');
  function choice(caption,h){if(!h)return;const b=el('button',caption);b.type='button';b.addEventListener('click',()=>{select.value=h.validAt;render();});actions.append(b);}
  choice('Warmest forecast air',model.warmer);choice('Lightest forecast wind',model.lighter);
- controls.append(label,actions);panel.append(controls);
+ const field=el('div');field.append(label,select);controls.append(field,actions);panel.append(controls);
  const reading=el('div',undefined,'sf-day-reading');reading.setAttribute('aria-live','polite');
  function metric(labelText,value,detail,cls){const n=el('div',undefined,'sf-day-metric'+(cls?' '+cls:''));n.append(el('span',labelText),el('strong',value),el('small',detail||''));return n;}
  function render(){
@@ -125,7 +125,8 @@ export async function mountRegistered(container,id,options={}){
  try{
   const response=await fetch('/api/shorefeel-us?id='+encodeURIComponent(id),{headers:{Accept:'application/json'},signal:AbortSignal.timeout(11000)});
   if(!response.ok)throw Error('Forecast unavailable');
-  const packet=await response.json(),row=packet.results?.find(x=>x.id===id);
+  const packet=await response.json(),guide=id.startsWith('mi:')?'/great-lakes-beaches/'+id.slice(3)+'/':null;
+  const row=Array.isArray(packet.results)?packet.results.find(x=>x.id===id||(guide&&x.guide===guide)):null;
   if(packet.version!=='shorefeel-2.0'||packet.mode!=='detail'||packet.results?.length!==1||!row)throw Error('Unexpected forecast contract');
   return mountInto(container,row,options);
  }catch{return mountInto(container,{status:'unavailable',provider:'NWS',reason:'The shared NWS hourly forecast could not be retrieved. Use the official weather and beach-advisory links below.'},options);}
