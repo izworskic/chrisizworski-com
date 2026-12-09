@@ -1,0 +1,56 @@
+name: Toledo River Passage Board evidence
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'public/toledo-freighter-watch/**'
+      - 'tests/toledo-freighter-watch*'
+      - 'scripts/toledo-source-evidence.cjs'
+      - '.github/workflows/toledo-release-evidence.yml'
+permissions:
+  contents: read
+concurrency:
+  group: toledo-evidence-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          npm install --prefix /tmp/toledo-browser --no-save --ignore-scripts playwright@1.58.2
+          echo "NODE_PATH=/tmp/toledo-browser/node_modules" >> "$GITHUB_ENV"
+          echo "CHROME_PATH=$(command -v google-chrome || command -v chromium)" >> "$GITHUB_ENV"
+      - run: node --test tests/toledo-freighter-watch.test.js
+      - run: node tests/toledo-freighter-watch-browser.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: toledo-browser-evidence
+          path: artifacts/toledo
+          retention-days: 7
+  source-evidence:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node scripts/toledo-source-evidence.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: toledo-source-evidence
+          path: artifacts/toledo-source
+          retention-days: 7
