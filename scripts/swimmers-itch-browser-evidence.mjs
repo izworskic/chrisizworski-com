@@ -6,6 +6,7 @@ import assert from "node:assert/strict";
 import {LAKES,HOUR} from "../public/michigan-swimmers-itch/shore-engine.mjs";
 const require=createRequire(import.meta.url),{chromium}=require(process.env.PLAYWRIGHT_MODULE||"playwright");
 const evidence="build/swimmers-itch-evidence",polygons=JSON.parse(await readFile(evidence+"/polygons.json","utf8")),source=JSON.parse(await readFile(evidence+"/sources.json","utf8"));
+const discovered=JSON.parse(await readFile(evidence+"/discovery.json","utf8"));
 const root=resolve("public/michigan-swimmers-itch"),fixed=Date.parse("2026-07-15T15:00:00Z");
 const types={".html":"text/html",".css":"text/css",".js":"text/javascript",".mjs":"text/javascript"};
 const server=createServer(async(req,res)=>{
@@ -23,6 +24,14 @@ try{
   await page.clock.setFixedTime(new Date(fixed));let failed=false;
   await context.route("**/*",async route=>{
    const u=new URL(route.request().url()),p=u.pathname,reply=json=>route.fulfill({json,headers:{"Access-Control-Allow-Origin":"*"}});
+   if(u.hostname==="gisagocss.state.mi.us"&&p.includes("/23/query")){
+    const records=Object.values(discovered.discovery).filter(x=>x.ok),attrs=item=>({OBJECTID:item.id,NAME:item.alternate,LAKE_NAME:item.primary,COUNTY:item.county,ACRES_GIS:item.acres});
+    const selected=records.find(x=>String(x.item.id)===u.searchParams.get("objectIds"));
+    if(selected)return reply({type:"FeatureCollection",features:[{type:"Feature",properties:attrs(selected.item),geometry:selected.geometry.polygon}]});
+    if(u.searchParams.has("objectIds"))return route.fulfill({status:503,body:"unavailable"});
+    const q=u.searchParams.get("where")??"",items=q.includes("LONG LAKE")?discovered.duplicate.matches:records.filter(x=>q.includes(x.item.name.toUpperCase())).map(x=>x.item);
+    return reply({features:items.map(item=>({attributes:attrs(item)})),exceededTransferLimit:false});
+   }
    if(u.hostname==="gisagocss.state.mi.us"){
     const lakeKey=Object.keys(LAKES).find(k=>u.searchParams.get("geometry")===LAKES[k].lon+","+LAKES[k].lat),g=polygons[lakeKey],meta=source.lakes[lakeKey]?.geometry;
     if(failed||!g||!meta?.ok)return route.fulfill({status:503,body:"unavailable",headers:{"Access-Control-Allow-Origin":"*"}});
@@ -62,6 +71,9 @@ try{
   assert.match(await page.locator("#map-scope").textContent(),/connected Glen Lake/);
   await page.locator("#try").click();
   await page.screenshot({path:screenshots+"/glen-"+width+".png",fullPage:true});
+  await page.locator("#lake-search").fill("Long Lake");await page.getByRole("button",{name:"Find lake",exact:true}).click();await page.waitForFunction(()=>document.querySelectorAll(".lake-result").length>1);assert.equal(await page.locator("#lake").inputValue(),"glen");
+  await page.locator("#lake-search").fill("Higgins Lake");await page.getByRole("button",{name:"Find lake",exact:true}).click();await page.waitForFunction(()=>document.querySelectorAll(".lake-result").length===1);await page.locator(".lake-result").first().click();await page.waitForFunction(()=>!document.querySelector("#refresh").disabled);assert.match(await page.locator("#mapname").textContent(),/Higgins Lake/i);assert.ok(await page.locator("#map .shore").count()>0);assert.equal(await page.locator("#lake-map-link").isVisible(),true);assert.equal(await page.locator("#try").isEnabled(),true);await page.locator("#try").click();assert.ok(await page.locator(".rank").count()>0);await page.screenshot({path:screenshots+"/discovered-"+width+".png",fullPage:true});
+  await page.locator("#lake").selectOption("glen");await page.waitForFunction(()=>!document.querySelector("#refresh").disabled);
   failed=true;
   await page.locator("#refresh").click();
   await page.waitForFunction(()=>!document.querySelector("#refresh").disabled);
@@ -69,7 +81,7 @@ try{
   assert.equal(await page.locator(".rank").count(),0);
   assert.match(await page.locator("#answer").textContent(),/unavailable/i);
   assert.equal(errors.length,0,errors.join(";"));
-  reports.push({width,sourceGeometry:"actual acquisition artifact",weatherAndAdvisory:"synthetic behavioral fixtures",scenario:true,connectedState:true,sourceFailure:true,overflow:false,pageErrors:errors});
+  reports.push({width,sourceGeometry:"actual acquisition artifact",weatherAndAdvisory:"synthetic behavioral fixtures",scenario:true,connectedState:true,statewideSearch:true,duplicateChoice:true,sourceFailure:true,overflow:false,pageErrors:errors});
   await context.close();
  }
  const context=await browser.newContext({javaScriptEnabled:false,viewport:{width:390,height:844}});

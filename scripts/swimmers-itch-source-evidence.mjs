@@ -4,6 +4,7 @@ import beaches from "../api/beaches.js";
 import {acquireGeometry,acquireWind} from "../public/michigan-swimmers-itch/lake-io.mjs";
 import { discoveryUrls, selectCandidates } from "./inland-lake-usgs-discovery.mjs";
 import { mkdir, writeFile } from "node:fs/promises";
+import {searchLakes,acquireDiscoveredLake} from "../public/michigan-swimmers-itch/lake-discovery.mjs";
 const now=Date.now(),ua="ChrisIzworskiSourceEvidence/1.0 (+https://chrisizworski.com/michigan-swimmers-itch/)";
 async function request(url,accept="application/json"){
  const r=await fetch(url,{headers:{"User-Agent":ua,Accept:accept},signal:AbortSignal.timeout(15000)});
@@ -36,4 +37,18 @@ for(const [key,lake] of Object.entries(LAKES)){
 }
 const report={checked_at:new Date().toISOString(),advisory:alert.ok?{ok:true,noticeCount:alert.body.active_alerts.length}:alert,lakes:results};
 await mkdir("build/swimmers-itch-evidence",{recursive:true});await writeFile("build/swimmers-itch-evidence/sources.json",JSON.stringify(report,null,2)+"\n");await writeFile("build/swimmers-itch-evidence/polygons.json",JSON.stringify(polygons)+"\n");console.log(JSON.stringify(report,null,2));
-if(!alert.ok||Object.values(results).some(x=>!x.geometry.ok||!x.wind.ok||!x.wind.qualified))process.exitCode=1;
+const discovery={};
+for(const name of ["Higgins Lake","Houghton Lake"]){
+ discovery[name]=await record(async()=>{
+  const found=await searchLakes(name,getJson),items=found.matches.filter(x=>x.name.toLowerCase()===name.toLowerCase());
+  if(items.length!==1||found.more)throw Error("Expected unique exact-name lake in source");
+  const item=items[0],geometry=await acquireDiscoveredLake(item,getJson),windResult=await wind(geometry.lake);
+  const point=await searchLakes(geometry.lake.lat+","+geometry.lake.lon,getJson);
+  if(!point.matches.some(x=>x.id===item.id))throw Error("Coordinate lookup did not recover selected lake");
+  return {item,geometry,wind:windResult,pointVerified:true};
+ });
+}
+const duplicate=await record(()=>searchLakes("Long Lake",getJson));
+await writeFile("build/swimmers-itch-evidence/discovery.json",JSON.stringify({discovery,duplicate})+"\n");
+console.log(JSON.stringify({discovery:Object.fromEntries(Object.entries(discovery).map(([name,d])=>[name,d.ok?{ok:true,item:d.item,segments:d.geometry.segmentCount,wind:d.wind,pointVerified:d.pointVerified}:d])),duplicate:duplicate.ok?{ok:true,count:duplicate.matches.length,more:duplicate.more}:duplicate},null,2));
+if(!alert.ok||Object.values(results).some(x=>!x.geometry.ok||!x.wind.ok||!x.wind.qualified)||Object.values(discovery).some(x=>!x.ok)||!Object.values(discovery).some(x=>x.wind?.qualified)||!duplicate.ok||duplicate.matches.length<2)process.exitCode=1;
