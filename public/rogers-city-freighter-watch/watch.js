@@ -83,7 +83,7 @@ function startMap(){if(!window.L){showMapFallback();return;}try{showBasemap('loa
  tile.on('loading tileloadstart tileload tileerror load',scheduleTiles);map.on('moveend zoomend resize',scheduleTiles);tile.addTo(map);scheduleTiles();}).catch(showMapFallback);}catch{showMapFallback();}}
 
 startMap();
-const harborButton=$('map-harbor'),destinationButton=$('map-destinations');
+const harborButton=$('map-harbor'),destinationButton=$('map-destinations'),reportButton=$('map-report');
 function setScope(scope){mapScope=scope;mapHost.dataset.mapScope=scope;harborButton.setAttribute('aria-pressed',String(scope==='harbor'));destinationButton.setAttribute('aria-pressed',String(scope==='destinations'));if(!map)return;const points=[...E.places.map(p=>p.point),E.PORT];for(const v of ships)if(scope==='destinations'||v.local)points.push([v.lat,v.lon]);map.fitBounds(points,harborFrame(scope));}
 harborButton.disabled=!map;harborButton.addEventListener('click',()=>setScope('harbor'));destinationButton.addEventListener('click',()=>setScope('destinations'));
 const icons=window.SeawayVesselIcons,stamp=new Intl.DateTimeFormat('en-US',{timeZone:'America/Detroit',month:'short',day:'numeric',hour:'numeric',minute:'2-digit',timeZoneName:'short'}),refresh=$('ais-refresh'),list=$('ais-vessels');let payload=null,blocked=false,busy=false,failed=false,ships=[],selectedShip=null,shipLayer=null;
@@ -98,9 +98,13 @@ function presentShipAction(hasShips){
  vesselDetails.hidden=!hasShips;
 }
 const name=v=>typeof v.name==='string'&&v.name.trim()?v.name:'Vessel '+v.mmsi;
-function describe(v){return v.kind+' · '+(v.local?'Near Calcite area':v.approach?'Possible approach':'Reported Calcite destination')+' · '+v.distance.toFixed(1)+' nm straight-line from Calcite · '+(v.motion.state==='unknown'?'Motion unknown':v.motion.state==='low-reported-speed'?'Low reported speed':v.speedKnots.toFixed(1)+' kn')+' · '+(Number.isFinite(v.lengthMeters)&&v.lengthMeters>0?Math.round(v.lengthMeters*3.28084)+' ft':'Length unknown')+' · Reported '+stamp.format(new Date(v.seen));}
+// The focus action is derived only from the same eligible reports as the list and map.
+function focusCandidate(){return ships.find(v=>v.mmsi===selectedShip)||ships[0]||null;}
+function updateReportAction(){if(!reportButton)return;const v=focusCandidate();if(!v&&document.activeElement===reportButton)(mapControls.hidden?viewOfficial:harborButton).focus({preventScroll:true});reportButton.hidden=!v;reportButton.disabled=!v||!map;reportButton.textContent=selectedShip&&v?'Locate selected ship':'Locate a ship report';reportButton.setAttribute('aria-label',v?'Locate '+name(v)+' on the map':'Locate a ship report');}
+reportButton?.addEventListener('click',()=>{const v=focusCandidate();if(!v||!map||mapControls.hidden)return;chooseShip(v.mmsi,true);});
+function describe(v){return v.kind+' · '+(v.local?'Near Calcite area':v.approach?'Possible approach':'Reported Calcite destination')+' · '+v.distance.toFixed(1)+' nm straight-line from Calcite · '+(v.motion.state==='unknown'?'Motion unknown':v.motion.state==='low-reported-speed'?'Low reported speed':v.speedKnots.toFixed(1)+' kn')+' · '+(Number.isFinite(v.lengthMeters)&&v.lengthMeters>0?Math.round(v.lengthMeters*3.28084)+' ft':'Length unknown')+' · Reported '+stamp.format(new Date(v.seen))+' · Source: '+v.credit;}
 function chooseShip(id,pan){selectedShip=id;draw();const v=ships.find(x=>x.mmsi===id);if(v&&map&&pan){setScope(v.local?'harbor':'destinations');}}
-function draw(){const active=document.activeElement,focusMarker=active?.dataset?.shipMarker,focusId=active?.dataset?.ship||focusMarker;const now=Date.now(),reports=E.observations(payload,now),destinations=E.destinationReports(payload,now)||[];ships=[...(reports||[]),...destinations];if(!ships.some(v=>v.mmsi===selectedShip))selectedShip=null;const local=ships.filter(v=>v.local),approach=ships.filter(v=>v.approach);presentShipAction(ships.length>0);
+function draw(){const active=document.activeElement,focusMarker=active?.dataset?.shipMarker,focusId=active?.dataset?.ship||focusMarker;const now=Date.now(),reports=E.observations(payload,now),destinations=E.destinationReports(payload,now)||[];ships=[...(reports||[]),...destinations];if(!ships.some(v=>v.mmsi===selectedShip))selectedShip=null;const local=ships.filter(v=>v.local),approach=ships.filter(v=>v.approach);presentShipAction(ships.length>0);updateReportAction();
 const tripAdvice=$('ship-trip-advice');
 if(tripAdvice){
  const recommendation=!failed&&local.length
