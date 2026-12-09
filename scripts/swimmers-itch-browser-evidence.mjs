@@ -30,9 +30,7 @@ try{
   await context.route("**/*",async route=>{
    const u=new URL(route.request().url()),p=u.pathname,reply=json=>route.fulfill({json,headers:{"Access-Control-Allow-Origin":"*"}});
    if(u.hostname==="gisagocss.state.mi.us"&&p.includes("/23/query")){
-     // At 390px, exercise real browser CORS and the live layer 23 query/geometry contract.
-     // Other widths use the exact live-acquired geometry artifact for deterministic layout checks.
-     if(width===390)return route.continue();
+     // Local viewport runs use exact live-acquired geometry fixtures; production-origin CORS is tested separately.
     const records=Object.values(discovered.discovery).filter(x=>x.ok),attrs=item=>({OBJECTID:item.id,NAME:item.alternate,LAKE_NAME:item.primary,COUNTY:item.county,ACRES_GIS:item.acres});
     const selected=records.find(x=>String(x.item.id)===u.searchParams.get("objectIds"));
     if(selected){
@@ -130,9 +128,25 @@ try{
   assert.match(await page.locator("#answer").textContent(),/unavailable/i);
   assert.equal(errors.length,0,errors.join(";"));
   assert.ok(Object.values(discovered.discovery).length===3&&Object.values(discovered.discovery).every(x=>x.ok&&x.pointVerified),"live Higgins, Houghton and Long Lake source/point roundtrips required");assert.ok(discovered.unsupportedGeometry?.ok&&discovered.unsupportedGeometry.rejected,"known self-touching source geometry must fail closed");
-  reports.push({width,sourceGeometry:"actual acquisition artifact",weatherAndAdvisory:"synthetic behavioral fixtures",scenario:true,connectedState:true,statewideSearch:true,duplicateChoice:true,higginsGeometryRoundtrip:true,houghtonGeometryRoundtrip:true,longLakeGeometryRoundtrip:true,livePointRoundtrips:true,unsupportedGeometryFailClosed:true,mapPointSelection:true,sectionSelection:true,savedLake:true,shareRoundtrip:true,staleShareCleared:true,savedSelectionRace:true,coordinateFixtureConstrained:true,basemap:width===390?"actual CARTO raster tile loaded on the map; other responses remain replayed":"synthetic tile fixture",gisBrowserSource:width===390?"live cross-origin layer 23":"live-acquired geometry fixture",sourceFailure:true,overflow:false,keyboard:true,touchTargets:true,pageErrors:errors});
+  reports.push({width,sourceGeometry:"actual acquisition artifact",weatherAndAdvisory:"synthetic behavioral fixtures",scenario:true,connectedState:true,statewideSearch:true,duplicateChoice:true,higginsGeometryRoundtrip:true,houghtonGeometryRoundtrip:true,longLakeGeometryRoundtrip:true,livePointRoundtrips:true,unsupportedGeometryFailClosed:true,mapPointSelection:true,sectionSelection:true,savedLake:true,shareRoundtrip:true,staleShareCleared:true,savedSelectionRace:true,coordinateFixtureConstrained:true,basemap:width===390?"actual CARTO raster tile loaded on the map; other responses remain replayed":"synthetic tile fixture",gisBrowserSource:"live-acquired geometry fixture",sourceFailure:true,overflow:false,keyboard:true,touchTargets:true,pageErrors:errors});
   await context.close();
  }
+ const liveContext=await browser.newContext({viewport:{width:1440,height:900},reducedMotion:"reduce"}),livePage=await liveContext.newPage();
+ await livePage.goto("https://chrisizworski.com/michigan-swimmers-itch/",{waitUntil:"domcontentloaded",timeout:45000});
+ const liveGIS=await livePage.evaluate(async targets=>{
+  const endpoint="https://gisagocss.state.mi.us/arcgis/rest/services/OpenData/hydro/MapServer/23/query",fields="OBJECTID,NAME,LAKE_NAME,COUNTY,ACRES_GIS",results=[];
+  async function query(params){const response=await fetch(endpoint+"?"+new URLSearchParams(params),{mode:"cors"});if(!response.ok)throw Error("GIS HTTP "+response.status);const data=await response.json();if(data.error)throw Error("GIS query error "+JSON.stringify(data.error));return data;}
+  for(const t of targets){
+   const where="UPPER(LAKE_NAME) LIKE '%"+t.name.toUpperCase()+"%' AND UPPER(COUNTY) = '"+t.county.toUpperCase()+"'";
+   const search=await query({where,outFields:fields,returnGeometry:"false",resultRecordCount:"25",f:"json"});
+   const geometry=await query({objectIds:String(t.id),outFields:fields,returnGeometry:"true",outSR:"4326",f:"geojson"});
+   const point=await query({geometry:t.lon+","+t.lat,geometryType:"esriGeometryPoint",inSR:"4326",outSR:"4326",spatialRel:"esriSpatialRelIntersects",returnGeometry:"false",outFields:fields,f:"json"});
+   const feature=geometry.features?.[0];results.push({id:t.id,name:t.name,searchMatch:search.features?.some(f=>Number(f.attributes?.OBJECTID)===t.id)===true,geometryType:feature?.geometry?.type,vertexCount:feature?.geometry?.coordinates?.[0]?.length??0,pointMatch:point.features?.some(f=>Number(f.attributes?.OBJECTID)===t.id)===true});
+  }
+  return {origin:location.origin,results};
+ },Object.values(discovered.discovery).map(x=>({id:x.item.id,name:x.item.name,county:x.item.county,lat:x.geometry.lake.lat,lon:x.geometry.lake.lon})));
+ assert.equal(liveGIS.origin,"https://chrisizworski.com");assert.ok(liveGIS.results.length===3&&liveGIS.results.every(x=>x.searchMatch&&x.geometryType==="Polygon"&&x.vertexCount>20&&x.pointMatch),"production-origin browser CORS, search, geometry and point roundtrips");
+ console.log("live production-origin GIS browser evidence",JSON.stringify(liveGIS));await liveContext.close();
  const fallbackContext=await browser.newContext({viewport:{width:390,height:844},reducedMotion:"reduce"});
  await fallbackContext.route("**/api/carto-basemap-config",route=>route.fulfill({json:liveConfig,headers:{"Access-Control-Allow-Origin":"*"}}));
  await fallbackContext.route("https://a.basemaps.cartocdn.com/**",route=>route.abort());
@@ -141,5 +155,5 @@ try{
  assert.ok(await fallbackPage.locator("#lake-search").isVisible());assert.ok(await fallbackPage.getByRole("button",{name:"Find lake",exact:true}).isEnabled());await fallbackContext.close();
  const context=await browser.newContext({javaScriptEnabled:false,viewport:{width:390,height:844}});
  const page=await context.newPage();await page.goto(url);assert.ok(await page.locator("noscript").isVisible());await context.close();
- await (await import("node:fs/promises")).writeFile(screenshots+"/report.json",JSON.stringify({evidenceKind:"automated",results:reports,noJS:true,tileFailureFallback:true,creativeAcceptance:"NOT MEASURED"},null,2)+"\n");
+ await (await import("node:fs/promises")).writeFile(screenshots+"/report.json",JSON.stringify({evidenceKind:"automated",results:reports,noJS:true,tileFailureFallback:true,liveProductionOriginGIS:liveGIS,creativeAcceptance:"NOT MEASURED"},null,2)+"\n");
 }finally{await browser.close();server.close();}
