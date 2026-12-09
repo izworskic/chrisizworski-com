@@ -1,4 +1,5 @@
 import { collectBoard, collectFaaStatus } from '../lib/holiday-travel/airport-weather.mjs';
+import { collectStormOdds, stormCodes } from '../lib/holiday-travel/storm-odds.mjs';
 
 export const config = { runtime: 'edge' };
 
@@ -24,6 +25,26 @@ export default async function handler(request) {
       headers: { ...BASE_HEADERS, 'cache-control': result.status === 'available'
         ? 'public, max-age=0, s-maxage=120, stale-while-revalidate=60'
         : 'public, max-age=0, s-maxage=30' }
+    });
+  }
+  // NOAA winter storm odds for one route: up to three sorted, unique, known airport
+  // codes, so each route has exactly one CDN cache key. Anything else is rejected.
+  if (search.startsWith('?view=storm')) {
+    const codes = stormCodes(search);
+    if (!codes) {
+      return new Response(JSON.stringify({ error: 'UNSUPPORTED_PARAMETERS' }), {
+        status: 400, headers: { ...BASE_HEADERS, 'cache-control': 'no-store' }
+      });
+    }
+    // NOAA refreshes this product every few hours: one hour of CDN cache per complete
+    // route answer, two minutes when NOAA failed for any airport so a blip is not kept.
+    const result = await collectStormOdds(codes);
+    const complete = result.status === 'available' && result.airports.every((a) => a.errors.length === 0);
+    return new Response(JSON.stringify(result), {
+      status: result.status === 'unavailable' ? 503 : 200,
+      headers: { ...BASE_HEADERS, 'cache-control': complete
+        ? 'public, max-age=0, s-maxage=3600, stale-while-revalidate=1800'
+        : 'public, max-age=0, s-maxage=120' }
     });
   }
   if (search) {
