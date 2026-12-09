@@ -43,3 +43,12 @@ Neither change reaches production until this page is redeployed to the
 `ausable-river-map` Vercel project as described above (only `index.html`
 replaced). A merge here does not deploy it.
 
+## Files recovered into the repo (2026-12-09)
+
+`vercel.json`, `robots.txt`, `sitemap.xml`, the Google verification file,
+`og.png` and the 44 `og/` share images were copied from the live deployment;
+each one's SHA-1 matches `provenance.json`. Still missing: `api/share.js`
+(the `/trip` share route) and `api/snapshot.js` (the phenology panel). Until
+both are here with matching SHA-1s, do not link this folder to the Vercel
+project or deploy it from git, because those two functions would be dropped.
+
