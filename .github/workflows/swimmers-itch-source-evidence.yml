@@ -13,6 +13,7 @@ on:
       - 'tests/inland_lake_expansion_research.test.py'
       - 'tests/inland_lake_wind_fetch.test.py'
       - 'scripts/swimmers-itch-browser-evidence.mjs'
+      - 'scripts/swimmers-itch-competitive-benchmark.mjs'
       - 'tests/inland_lake_landsat.test.py'
       - 'tests/inland-lake-usgs-discovery.test.js'
       - '.github/workflows/swimmers-itch-source-evidence.yml'
@@ -96,6 +97,16 @@ jobs:
             PLAYWRIGHT_MODULE="$RUNNER_TEMP/swimmer-browser/node_modules/playwright" node scripts/swimmers-itch-browser-evidence.mjs
           else
             echo "No acquired geometry; browser acceptance not measured"
+            exit 1
+          fi
+      - name: Timed competitive task benchmark against five references
+        if: always()
+        timeout-minutes: 8
+        run: |
+          if test -s build/swimmers-itch-evidence/browser/report.json; then
+            PLAYWRIGHT_MODULE="$RUNNER_TEMP/swimmer-browser/node_modules/playwright" node scripts/swimmers-itch-competitive-benchmark.mjs
+          else
+            echo "No local browser timing evidence; competitive benchmark not measured"
             exit 1
           fi
       - uses: actions/upload-artifact@v4
