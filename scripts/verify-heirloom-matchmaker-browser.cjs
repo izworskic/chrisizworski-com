@@ -18,7 +18,7 @@ const ORIGIN='http://127.0.0.1:8770',path='/heirloom-variety-matchmaker/';
    const verifyHandoffs=async()=>{
     const cards=p.locator('#mmList .mm-card, #mmConditional .mm-card');
     for(const card of await cards.all()){
-     const name=await card.locator('.mm-name').innerText(),type=(await card.locator('.mm-type').innerText()).split(' · ')[0];
+     const name=await card.locator('.mm-name').innerText(),type=(await card.locator('.mm-type').textContent()).split(' · ')[0].trim();
      const next=card.locator('.mm-next'),finder=next.locator('a[data-track-tool="seed-finder"]');
      assert.equal(await finder.count(),1);
      assert.equal(await finder.getAttribute('href'),'/seed-finder/?q='+encodeURIComponent(name));
