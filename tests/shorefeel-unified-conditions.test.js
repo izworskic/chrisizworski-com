@@ -79,3 +79,17 @@ test('a provider outage does not invent temperature or break other beaches',asyn
  const bad=response();await handleUnified({query:{id:'unknown'}},bad,{usLookup:us.lookup,nwsRead:us.nws});
  assert.equal(bad.statusCode,400);
 });
+
+test('detail water context is shown only when a current NOAA pixel matches the named lake',async()=>{
+ const entry=byKey.get('mi:grand-haven-state-park'),d=descriptor(entry);
+ const raw=await us.lookup(d.beach,now,{unified:true,includeWater:false,read:async url=>url.includes('/points/')?point:hourly});
+ raw.hours=require('../lib/shorefeel/us-coast').forecastHours(hourly,now);
+ const water={kind:'satellite',dataset:'GLSEA_ACSPO_GCS',tempF:62,distanceKm:1,observedAt:'2026-07-15T11:00:00Z',
+  sampleLat:43.05,sampleLon:-86.2,waterbodyVerified:true,waterbody:'Lake Michigan'};
+ raw.shorelineRealFeel.water=water;
+ assert.equal(normalize(entry,d,raw,now,true).water.waterbody,'Lake Michigan');
+ raw.shorelineRealFeel.water={...water,waterbody:'Lake Huron'};
+ assert.equal(normalize(entry,d,raw,now,true).water,null);
+ raw.shorelineRealFeel.water={...water,waterbodyVerified:false};
+ assert.equal(normalize(entry,d,raw,now,true).water,null);
+});

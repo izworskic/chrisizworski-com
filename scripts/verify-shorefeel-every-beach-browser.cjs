@@ -24,10 +24,11 @@ assert.equal(cases.length,96,'all 96 curated shoreline pages');assert.equal(new 
 const bySlug=new Map(cases.map(c=>[c.slug,c]));
 let activeCase=cases[0],mode='normal';
 function hashId(id){return [...String(id)].reduce((n,c)=>n+c.charCodeAt(0),0)%17;}
+function canonicalLake(value){const s=String(value||'').toLowerCase();if(s.includes('superior'))return 'Lake Superior';if(/michigan|green bay|grand traverse bay|little traverse bay|sturgeon bay/.test(s))return 'Lake Michigan';if(/huron|saginaw bay|georgian bay|thunder bay|north channel/.test(s))return 'Lake Huron';if(/erie|maumee bay|sandusky bay|presque isle bay/.test(s))return 'Lake Erie';if(/ontario|bay of quinte|hamilton harbour|toronto harbour|presqu.?ile bay/.test(s))return 'Lake Ontario';return null;}
 function waterFor(c){
- if(mode==='water-missing')return null;
+ if(mode==='water-missing'||!c||!canonicalLake(c.lake))return null;
  const lat=Number.isFinite(c?.lat)?c.lat:44,lon=Number.isFinite(c?.lon)?c.lon:-84;
- return {kind:'satellite',dataset:'GLSEA_ACSPO_GCS',tempF:62,observedAt:new Date(NOW-6*H).toISOString(),distanceKm:1.2,sampleLat:lat+.002,sampleLon:lon+.002};
+ return {kind:'satellite',dataset:'GLSEA_ACSPO_GCS',tempF:62,observedAt:new Date(NOW-6*H).toISOString(),distanceKm:1.2,sampleLat:lat+.002,sampleLon:lon+.002,waterbodyVerified:true,waterbody:canonicalLake(c.lake),waterbodySource:'NHD-derived Great Lakes shoreline fixture'};
 }
 function hoursFor(offset=0){
  return Array.from({length:12},(_,i)=>({validAt:new Date(NOW+(i+1)*H).toISOString(),airF:60+offset+2*i,feelsLikeF:58+offset+2*i,method:'Source forecast apparent temperature',windMph:3+Math.abs(5-i)*1.2,windFrom:['W','WSW','SW','S','SE','E','NE','N'][i%8]}));
@@ -35,7 +36,7 @@ function hoursFor(offset=0){
 function issueFor(provider){return new Date(NOW-(mode==='stale'?(provider==='ECCC'?26:20):.5)*H).toISOString();}
 function rowFor(id,c=bySlug.get(String(id).split(':').slice(1).join(':'))){
  const provider=c?.region==='ca'||String(id).startsWith('ca:')?'ECCC':'NWS',offset=hashId(id),hours=hoursFor(offset);
- return {id,status:mode==='upcoming'&&provider==='ECCC'?'upcoming':'forecast-based',provider,
+ return {id,lake:c?.lake||null,status:mode==='upcoming'&&provider==='ECCC'?'upcoming':'forecast-based',provider,
   issuedAt:issueFor(provider),validAt:hours[0].validAt,airF:hours[0].airF,feelsLikeF:hours[0].feelsLikeF,
   windMph:hours[0].windMph,windFrom:hours[0].windFrom,method:provider==='ECCC'?'ECCC apparent temperature':'NWS apparent temperature',
   timezone:provider==='ECCC'?'America/Toronto':'America/Detroit',
@@ -44,12 +45,12 @@ function rowFor(id,c=bySlug.get(String(id).split(':').slice(1).join(':'))){
 }
 function packet(id,c){return {version:'shorefeel-2.0',mode:'detail',results:[rowFor(id,c)]};}
 function legacyUS(slug,c){
- const r=rowFor('us:'+slug,c);return {status:r.status==='upcoming'?'forecast-based':r.status,beach:slug,asOf:r.validAt,issuedAt:r.issuedAt,
+ const r=rowFor('us:'+slug,c);return {status:r.status==='upcoming'?'forecast-based':r.status,beach:slug,lake:c?.lake||r.lake,asOf:r.validAt,issuedAt:r.issuedAt,
   airF:r.airF,feelsLikeF:r.feelsLikeF,windMph:r.windMph,windFrom:r.windFrom,method:r.method,timezone:r.timezone,
   forecastUrl:null,hours:r.hours,shorelineRealFeel:{water:r.water}};
 }
 function legacyCA(slug,c){
- const r=rowFor('ca:'+slug,c);return {status:'forecast-based',beach:slug,validAt:r.validAt,forecastIssueAt:r.issuedAt,
+ const r=rowFor('ca:'+slug,c);return {status:'forecast-based',beach:slug,lake:c?.lake||r.lake,validAt:r.validAt,forecastIssueAt:r.issuedAt,
   temperatureC:(r.airF-32)*5/9,apparentC:(r.feelsLikeF-32)*5/9,windKmh:r.windMph*1.609344,windDirection:r.windFrom,
   method:r.method,timezone:r.timezone,isUpcoming:mode==='upcoming',forecastPlace:'Sault Ste. Marie',forecastDistanceKm:14,
   hours:r.hours,shorelineRealFeel:{water:r.water}};
