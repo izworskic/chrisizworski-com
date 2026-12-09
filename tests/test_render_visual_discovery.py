@@ -94,6 +94,22 @@ class VisualDiscoveryRendererTests(unittest.TestCase):
                 renderer.render(root, catalog)
             self.assertFalse((outside / "custom/share-card.jpg").exists())
 
+    def test_preexisting_temporary_symlink_is_never_followed(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            catalog, _ = make_fixture(root)
+            target = root / "protected.txt"
+            target.write_bytes(b"protected")
+            destination = root / "public/assets/visual-discovery/custom/share-card.jpg"
+            destination.parent.mkdir(parents=True)
+            trap = destination.with_name(f".{destination.name}.tmp")
+            trap.symlink_to(target)
+            renderer.render(root, catalog)
+            self.assertEqual(target.read_bytes(), b"protected")
+            self.assertTrue(trap.is_symlink())
+            self.assertTrue(destination.is_file())
+            self.assertEqual(set(destination.parent.iterdir()), {destination, trap})
+
     def test_rejects_duplicate_manifest_destinations_before_writing(self):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)

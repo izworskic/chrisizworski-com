@@ -4,6 +4,7 @@ import argparse
 import hashlib
 import json
 import re
+import tempfile
 from pathlib import Path, PurePosixPath
 
 from PIL import Image, ImageOps
@@ -137,7 +138,12 @@ def render(root, catalog):
             (width, height), Image.Resampling.LANCZOS
         )
         destination.parent.mkdir(parents=True, exist_ok=True)
-        temporary = destination.with_name(f".{destination.name}.tmp")
+        # Create a unique exclusive temporary file on the destination filesystem.
+        # Never follow a pre-existing predictable .tmp symlink.
+        with tempfile.NamedTemporaryFile(
+            dir=destination.parent, prefix=f".{destination.name}.", suffix=".tmp", delete=False
+        ) as handle:
+            temporary = Path(handle.name)
         try:
             for quality in (88, 82, 76, 70):
                 rendered.save(
