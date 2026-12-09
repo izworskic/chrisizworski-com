@@ -5,6 +5,9 @@ on:
     paths:
       - 'public/rogers-city-freighter-watch/**'
       - 'tests/rogers-city-freighter-watch*'
+      - 'tests/rogers-city-foundry-replay.cjs'
+      - 'experience-foundry/pilots/rogers-city-foundry-complete.mjs'
+      - 'benchmarks/tool-network-registry.json'
       - 'tests/experience-os-toll-simplicity.cjs'
       - 'tests/experience-os-seed-transfer.cjs'
       - 'api/freighter-ais.js'
@@ -34,6 +37,29 @@ jobs:
           npm install --prefix /tmp/rogers-browser --no-save --ignore-scripts playwright@1.58.2
           echo "NODE_PATH=/tmp/rogers-browser/node_modules" >> "$GITHUB_ENV"
           echo "CHROME_PATH=$(command -v google-chrome || command -v chromium)" >> "$GITHUB_ENV"
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          path: .foundry-main
+          persist-credentials: false
+      - name: Foundry improve, assess and prove against current main
+        run: |
+          git -C .foundry-main fetch --no-tags origin a6a9b53101b9e9d07f01355e8fc8b9fc672ad09d
+          cp public/rogers-city-freighter-watch/index.html .foundry-main/public/rogers-city-freighter-watch/index.html
+          cp public/rogers-city-freighter-watch/watch.css .foundry-main/public/rogers-city-freighter-watch/watch.css
+          cp public/rogers-city-freighter-watch/watch.js .foundry-main/public/rogers-city-freighter-watch/watch.js
+          mkdir -p .foundry-main/tests .foundry-main/experience-foundry/pilots
+          cp tests/rogers-city-foundry-replay.cjs .foundry-main/tests/rogers-city-foundry-replay.cjs
+          cp experience-foundry/pilots/rogers-city-foundry-complete.mjs .foundry-main/experience-foundry/pilots/rogers-city-foundry-complete.mjs
+          cd .foundry-main
+          node scripts/experience-foundry.mjs improve --slug rogers-city-level5-visit-desk --owner rogers-city-freighter-watch --question "Help a Rogers City visitor choose Harbor View or Quarry View, verify access, and locate an eligible recent Calcite-area report without implying arrival or local reception." --files "public/rogers-city-freighter-watch/index.html,public/rogers-city-freighter-watch/watch.css,public/rogers-city-freighter-watch/watch.js,public/rogers-city-freighter-watch/evidence.js,public/assets/ais-movement.js,public/assets/seaway-vessel-icons.js,public/assets/soo-vessel-icons.css,public/assets/ship-watch-live-map.css,public/vendor/leaflet/leaflet.css,public/vendor/leaflet/leaflet.js" --add-files "tests/rogers-city-foundry-replay.cjs" --baseline a6a9b53101b9e9d07f01355e8fc8b9fc672ad09d --out experience-foundry/drafts/rogers-city-level5-visit-desk
+          node experience-foundry/pilots/rogers-city-foundry-complete.mjs
+          node scripts/experience-foundry.mjs assess --run experience-foundry/drafts/rogers-city-level5-visit-desk/run.json
+          export FOUNDRY_FIXTURE_NOW="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+          node scripts/experience-foundry.mjs prove --run experience-foundry/drafts/rogers-city-level5-visit-desk/run.json --out build/experience-foundry/rogers-city-level5-visit-desk-proof
+          node scripts/experience-foundry.mjs assess --run experience-foundry/drafts/rogers-city-level5-visit-desk/run.json --proof build/experience-foundry/rogers-city-level5-visit-desk-proof/proof.json
+          mkdir -p ../artifacts/rogers-city/foundry
+          cp -R build/experience-foundry/rogers-city-level5-visit-desk-proof ../artifacts/rogers-city/foundry/
       - run: node scripts/verify-experience-os-v1.2.mjs docs/experience-briefs/rogers-city-freighter-watch.release.json --check-site
       - run: python3 scripts/build-seasonal-discovery.py --check
       - run: node --test tests/rogers-city-freighter-watch.test.js tests/ship-watch-search-ads.test.js tests/ship-watch-live-feed.test.js tests/soo-ais.test.js tests/rogers-city-focused-evidence.test.js
@@ -63,7 +89,8 @@ jobs:
         if: always()
         with:
           name: rogers-city-browser-evidence
-          path: artifacts/rogers-city
+          path: |
+            artifacts/rogers-city
           retention-days: 7
   toll-transfer:
     runs-on: ubuntu-latest
