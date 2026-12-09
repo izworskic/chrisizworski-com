@@ -200,6 +200,12 @@
   .comparison-details{padding:13px 14px}
 }
 @media(max-width:360px){
+  #guide-lake{padding-top:8px;margin-bottom:5px}
+  .dock-prevention{margin-bottom:5px}
+  .dock-facts{gap:4px;padding-top:5px}
+  .guide-limit{line-height:1.25;margin-top:4px;margin-bottom:5px}
+  .maparea{padding-top:5px;padding-bottom:8px}
+  .maparea .maphead{padding-bottom:0}
   .maparea #map{height:144px;min-height:0}
 }
 @media(max-width:390px){
