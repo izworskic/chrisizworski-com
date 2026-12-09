@@ -25,6 +25,8 @@ jobs:
           python-version: "3.12"
       - run: python -m pip install pyshp==2.3.1
       - run: python scripts/ice/build_lake_freeze_climatology.py lake-ice-out
+      # Agent sandboxes cannot download artifacts, so the summary is also printed to the log.
+      - run: sed 's/^/CSV|/' lake-ice-out/michigan_lake_ice_climatology.csv
       - uses: actions/upload-artifact@v4
         if: always()
         with:
