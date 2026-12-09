@@ -5,7 +5,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),http=require('n
 const {chromium}=require(process.env.SHORE_PW_MODULE||'playwright');
 const ROOT=path.resolve(__dirname,'../public'),OUT=path.resolve(process.env.SHORE_QA_OUTPUT||'artifacts/shorefeel-canada-qa');
 fs.mkdirSync(OUT,{recursive:true});
-const MIME={'.html':'text/html; charset=utf-8','.js':'application/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.jpg':'image/jpeg','.png':'image/png','.svg':'image/svg+xml'};
+const MIME={'.html':'text/html; charset=utf-8','.js':'application/javascript; charset=utf-8','.mjs':'application/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.jpg':'image/jpeg','.png':'image/png','.svg':'image/svg+xml'};
 const server=http.createServer((req,res)=>{
  try{let url=new URL(req.url,'http://127.0.0.1'),file=path.resolve(ROOT,'.'+decodeURIComponent(url.pathname));
  if(file!==ROOT&&!file.startsWith(ROOT+path.sep)){res.writeHead(403);return res.end();}
@@ -19,6 +19,7 @@ function fixture(slug,missing=false){
  {status:'forecast-based',beach:slug,temperatureC:5,temperatureF:41,apparentC:2,
   method:'Calculated Canadian wind chill from ECCC forecast',windKmh:21,windDirection:'NW',
   validAt:ts,forecastIssueAt:ts,forecastPlace:'Nearby ECCC town',forecastDistanceKm:20,
+  hours:[{validAt:ts,airF:41,feelsLikeF:35.6,method:'Calculated Canadian wind chill from ECCC forecast',windMph:21/1.609344,windFrom:'NW'},{validAt:new Date(Date.parse(ts)+3600000).toISOString(),airF:44.6,feelsLikeF:39.2,method:'Calculated Canadian wind chill from ECCC forecast',windMph:8,windFrom:'W'}],
   heading:'The breeze across the shoreline',note:'A cooler breeze near the water.',
   isUpcoming:false,scope:'City forecast not an on-sand measurement'};
 }
@@ -39,7 +40,11 @@ async function main(){
   const page=await ctx.newPage(),errors=[];
   page.on('pageerror',err=>errors.push(String(err)));
   await page.goto(origin+'/great-lakes-beaches/canada/',{waitUntil:'domcontentloaded'});
-  await page.waitForFunction(()=>document.querySelector('#report-temp')?.textContent==='2°C',{timeout:14000});
+  await page.waitForFunction(()=>document.querySelector('#report-forecast-mount .sf-day-primary-metric strong')?.textContent==='2°C',{timeout:14000});
+  const select=page.locator('#report-forecast-mount select');
+  assert.equal(await select.locator('option').count(),2);
+  await select.selectOption({index:1});assert.equal(await page.locator('#report-forecast-mount .sf-day-primary-metric strong').innerText(),'4°C');
+  await select.selectOption({index:0});assert.equal(await page.locator('#report-forecast-mount .sf-day-primary-metric strong').innerText(),'2°C');
   assert.equal(await page.locator('.shore-stop').count(),30);
   assert.equal(await page.locator('.shore-stop:visible').count(),30,'all lakes visible on arrival');
   assert.equal(await page.locator('[data-lake-filter="All"]').getAttribute('aria-pressed'),'true');
@@ -61,7 +66,7 @@ async function main(){
   await page.locator('[data-select="batchawana-bay"]').click();
   await page.waitForFunction(()=>document.querySelector('#report-name')?.textContent?.includes('Batchawana Bay'));
   await page.getByRole('button',{name:'Erie',exact:true}).click();
-  await page.waitForFunction(()=>document.querySelector('#report-name')?.textContent?.includes('Port Burwell')&&document.querySelector('#report-temp')?.textContent==='2°C');
+  await page.waitForFunction(()=>document.querySelector('#report-name')?.textContent?.includes('Port Burwell')&&document.querySelector('#report-forecast-mount .sf-day-primary-metric strong')?.textContent==='2°C');
   await page.locator('[data-select="bay-beach-crystal"]').click();
   await page.waitForFunction(()=>document.querySelector('#report-name')?.textContent?.includes('Crystal Beach'));
   assert.match(await page.locator('#report-advisory').getAttribute('href'),/niagararegion.ca/);
@@ -75,10 +80,12 @@ async function main(){
   await page.locator('[data-select="toronto-bluffers-beach"]').click();
   await page.waitForFunction(()=>document.querySelector('#report-name')?.textContent?.includes('Bluffer'));
   await page.getByRole('button',{name:'Michigan',exact:true}).click();
-  assert.equal(await page.locator('#report-temp').innerText(),'Explore the U.S.');
+  assert.equal(await page.locator('#report-forecast-mount .sf-day-primary-metric').count(),0,'U.S. handoff must not retain Canadian forecast');
+  assert.match(await page.locator('#report-name').innerText(),/Lake Michigan: the U.S. shoreline/);
+  assert.match(await page.locator('#report-guide').innerText(),/Select a U.S. public beach/);
   assert.match(await page.locator('#report-park').getAttribute('href'),/around-the-lakes/);
   await page.getByRole('button',{name:'Superior',exact:true}).click();
-  await page.waitForFunction(()=>document.querySelector('#report-temp')?.textContent==='2°C');
+  await page.waitForFunction(()=>document.querySelector('#report-forecast-mount .sf-day-primary-metric strong')?.textContent==='2°C');
   await page.waitForFunction(()=>document.querySelector('#map-fallback')?.hidden===false,{timeout:14000});
   const metrics=await page.evaluate(()=>({
    view:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth,
@@ -118,7 +125,7 @@ async function main(){
  });
  const zoomPage=await zoomCtx.newPage();
  await zoomPage.goto(origin+'/great-lakes-beaches/canada/',{waitUntil:'domcontentloaded'});
- await zoomPage.waitForFunction(()=>document.querySelector('#report-temp')?.textContent==='2°C');
+ await zoomPage.waitForFunction(()=>document.querySelector('#report-forecast-mount .sf-day-primary-metric strong')?.textContent==='2°C');
  await zoomPage.waitForFunction(()=>document.querySelector('#shore-map .leaflet-tile-loaded')!==null,{timeout:14000});
  assert.equal(await zoomPage.locator('#map-fallback').isVisible(),false,'working tile layer must remain available');
  assert.equal(await zoomPage.locator('#shore-map .leaflet-popup').count(),0,
@@ -264,7 +271,9 @@ async function main(){
  await ctx.route('https://**/*',route=>route.abort());
  const page=await ctx.newPage();
  await page.goto(origin+'/great-lakes-beaches/canada/',{waitUntil:'domcontentloaded'});
- await page.waitForFunction(()=>document.querySelector('#report-temp')?.textContent==='Forecast unavailable');
+ await page.waitForFunction(()=>document.querySelector('#report-forecast-mount .sf-day-empty strong')?.textContent==='No current hourly forecast');
+ assert.equal(await page.locator('#report-forecast-mount select').count(),0);
+ assert.equal(await page.locator('#report-forecast-mount .sf-day-primary-metric').count(),0);
  assert.match(await page.locator('#report-scope').innerText(),/No nearest-town air value/);
  await ctx.close();
  const noJs=await browser.newContext({viewport:{width:390,height:850},javaScriptEnabled:false});

@@ -30,7 +30,7 @@ function waterFor(c){
  return {kind:'satellite',dataset:'GLSEA_ACSPO_GCS',tempF:62,observedAt:new Date(NOW-6*H).toISOString(),distanceKm:1.2,sampleLat:lat+.002,sampleLon:lon+.002};
 }
 function hoursFor(offset=0){
- return Array.from({length:12},(_,i)=>({validAt:new Date(NOW+(i+1)*H).toISOString(),airF:60+offset+i,feelsLikeF:58+offset+i,method:'Source forecast apparent temperature',windMph:3+Math.abs(5-i)*1.2,windFrom:['W','WSW','SW','S','SE','E','NE','N'][i%8]}));
+ return Array.from({length:12},(_,i)=>({validAt:new Date(NOW+(i+1)*H).toISOString(),airF:60+offset+2*i,feelsLikeF:58+offset+2*i,method:'Source forecast apparent temperature',windMph:3+Math.abs(5-i)*1.2,windFrom:['W','WSW','SW','S','SE','E','NE','N'][i%8]}));
 }
 function issueFor(provider){return new Date(NOW-(mode==='stale'?(provider==='ECCC'?26:20):.5)*H).toISOString();}
 function rowFor(id,c=bySlug.get(String(id).split(':').slice(1).join(':'))){
@@ -118,7 +118,7 @@ const server=http.createServer((req,res)=>{
      assert.equal(await panel.locator('select').count(),1,c.path+' hourly selector');
      assert.equal(await panel.locator('option').count(),12,c.path+' twelve source forecast hours');
      const provider=await panel.locator('.sf-day-provider').innerText();
-     assert.ok(provider.includes(c.region==='ca'?'Environment Canada':'National Weather Service'),c.path+' correct provider');
+     assert.ok(provider.includes(c.region==='ca'?'Environment and Climate Change Canada':'National Weather Service'),c.path+' correct provider');
     }
     const overflow=await page.evaluate(()=>({width:document.documentElement.scrollWidth,viewport:document.documentElement.clientWidth}));
     assert.ok(overflow.width<=overflow.viewport+2,c.path+' horizontal overflow at '+width);

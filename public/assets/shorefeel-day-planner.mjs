@@ -89,17 +89,17 @@ export function mountInto(container,row,{unit='F',title='Beach Day Forecast',sel
  const actions=el('div',undefined,'sf-day-actions');
  function choice(caption,h){if(!h)return;const b=el('button',caption);b.type='button';b.addEventListener('click',()=>{select.value=h.validAt;render();});actions.append(b);}
  choice('Warmest forecast air',model.warmer);choice('Lightest forecast wind',model.lighter);
- const field=el('div');field.append(label,select);controls.append(field,actions);panel.append(controls);
+ const field=el('div');field.append(label,select);controls.append(field,actions);
  const reading=el('div',undefined,'sf-day-reading');reading.setAttribute('aria-live','polite');
  function metric(labelText,value,detail,cls){const n=el('div',undefined,'sf-day-metric'+(cls?' '+cls:''));n.append(el('span',labelText),el('strong',value),el('small',detail||''));return n;}
  function render(){
   const fresh=plannerModel(row),h=fresh.hours.find(x=>x.validAt===select.value);reading.replaceChildren();
   if(!h){reading.append(el('p','This forecast hour has expired. Reload this page for a fresh outlook.','sf-day-empty'));return;}
   reading.append(metric('Forecast air comfort',temp(h.feelsLikeF,unit),h.method,'sf-day-primary-metric'),
-   metric('Forecast air',temp(h.airF,unit),'Source forecast at this hour'),
+   metric('Forecast air',temp(h.airF,unit),'Valid '+utc(h.validAt)),
    metric('Forecast wind',h.windMph===null?'Unavailable':speed(h.windMph,unit)+(h.windFrom?' from '+h.windFrom:''),'Forecast for the source area; local shoreline exposure is not verified'));
  }
- select.addEventListener('change',render);panel.append(reading);
+ select.addEventListener('change',render);panel.append(reading,controls);
  if(model.water)panel.append(waterNote(model.water,unit));
  else panel.append(el('p','No recent, qualified NOAA GLSEA water pixel is available. No beach-water or local cooling estimate is inferred.','sf-day-water'));
  const source=el('p','');source.className='sf-day-source';
