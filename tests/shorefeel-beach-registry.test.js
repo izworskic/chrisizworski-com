@@ -65,7 +65,8 @@ test('committed browser catalog is identical to the normalized registry and dete
   for(const k of keys){const d=firstDiff(a[k],b[k],p+'.'+k);if(d)return d;}
   return null;
  };
- assert.deepEqual(asset,actual,'First generated-catalog mismatch: '+JSON.stringify(firstDiff(asset,actual)));
+ const diff=firstDiff(asset,actual); if(diff)console.error('SHOREFEEL_CATALOG_DIFF '+JSON.stringify(diff));
+ assert.deepEqual(asset,actual,'First generated-catalog mismatch: '+JSON.stringify(diff));
  assert.deepEqual(mapCatalog(buildRegistry()),asset);
 });
 
