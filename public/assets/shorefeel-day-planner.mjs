@@ -100,9 +100,10 @@ export function mountInto(container,row,{unit='F',title='Beach Day Forecast',sel
  function render(){
   const fresh=plannerModel(row),h=fresh.hours.find(x=>x.validAt===select.value);reading.replaceChildren();
   if(!h){reading.append(el('p','This forecast hour has expired. Reload this page for a fresh outlook.','sf-day-empty'));return;}
-  reading.append(metric('Forecast air comfort',temp(h.feelsLikeF,unit),h.method,'sf-day-primary-metric'),
-   metric('Forecast air',temp(h.airF,unit),'Valid '+utc(h.validAt)),
-   metric('Forecast wind',h.windMph===null?'Unavailable':speed(h.windMph,unit)+(h.windFrom?' from '+h.windFrom:''),'Forecast for the source area; local shoreline exposure is not verified'));
+  reading.append(metric('Forecast air comfort',temp(h.feelsLikeF,unit),h.method,'sf-day-primary-metric'));
+  reading.append(el('p','Forecast air '+temp(h.airF,unit)+' · Forecast wind '+
+   (h.windMph===null?'Unavailable':speed(h.windMph,unit)+(h.windFrom?' from '+h.windFrom:''))+
+   ' · valid '+utc(h.validAt),'sf-day-secondary'));
  }
  select.addEventListener('change',render);
  const source=el('p','');source.className='sf-day-source';
@@ -116,7 +117,7 @@ export function mountInto(container,row,{unit='F',title='Beach Day Forecast',sel
  const water=model.water?waterNote(model.water,unit):el('p','No recent, qualified NOAA GLSEA daily analysis is available. No beach-water or local cooling estimate is inferred.','sf-day-water');
  // Put source provenance and the visit-hour control before the readout so the
  // first screen contains the decision and its limits without scrolling.
- panel.append(intro,source,controls,reading,water);container.append(panel);render();return panel;
+ panel.append(intro,source,reading,controls,water);container.append(panel);render();return panel;
 }
 function waterNote(w,unit){
  const n=el('p','');n.className='sf-day-water';
