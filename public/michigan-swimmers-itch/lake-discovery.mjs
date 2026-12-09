@@ -63,6 +63,44 @@ function interiorPoint(rings){
  if(!best||!inRing(ring,best.lon,best.lat)||rings.slice(1).some(r=>inRing(r,best.lon,best.lat)))throw Error("No verified interior water reference");
  return {lat:best.lat,lon:best.lon};
 }
+// Conservative topology check: reject crossing, overlapping or touching nonadjacent
+// edges, holes outside the water outline, and excessive sweep complexity.
+// No new geometry dependency; fail closed rather than repair an authoritative shape.
+export function validateTopology(rings){
+ const edges=[];
+ for(const [ring,r] of rings.entries()){
+  const n=r.length-1;
+  for(let i=0;i<n;i++){
+   const a=r[i],b=r[i+1];
+   if(a[0]===b[0]&&a[1]===b[1])throw Error("Duplicate shoreline vertex");
+   edges.push({ring,i,n,a,b,minX:Math.min(a[0],b[0]),maxX:Math.max(a[0],b[0]),minY:Math.min(a[1],b[1]),maxY:Math.max(a[1],b[1])});
+  }
+ }
+ const orient=(a,b,c)=>{const p=(b[0]-a[0])*(c[1]-a[1]),q=(b[1]-a[1])*(c[0]-a[0]),v=p-q;return Math.abs(v)<=1e-12*(Math.abs(p)+Math.abs(q))?0:Math.sign(v);};
+ const on=(a,b,c)=>c[0]>=Math.min(a[0],b[0])&&c[0]<=Math.max(a[0],b[0])&&c[1]>=Math.min(a[1],b[1])&&c[1]<=Math.max(a[1],b[1]);
+ const intersects=(a,b,c,d)=>{const u=orient(a,b,c),v=orient(a,b,d),w=orient(c,d,a),z=orient(c,d,b);return u*v<0&&w*z<0||u===0&&on(a,b,c)||v===0&&on(a,b,d)||w===0&&on(c,d,a)||z===0&&on(c,d,b);};
+ let active=[],work=0;
+ for(const e of edges.sort((a,b)=>a.minX-b.minX)){
+  const next=[];
+  for(const f of active){
+   if(++work>2000000)throw Error("Shoreline topology exceeds comparison budget");
+   if(f.maxX<e.minX)continue;
+   next.push(f);
+   if(e.minY>f.maxY||f.minY>e.maxY)continue;
+   const adjacent=e.ring===f.ring&&(Math.abs(e.i-f.i)===1||Math.abs(e.i-f.i)===e.n-1);
+   if(adjacent){
+    const first=(e.i+1)%e.n===f.i?e:f,second=first===e?f:e;
+    if(orient(first.a,first.b,second.b)===0&&((first.a[0]-first.b[0])*(second.b[0]-first.b[0])+(first.a[1]-first.b[1])*(second.b[1]-first.b[1]))>0)throw Error("Overlapping adjacent shoreline edges");
+   }else if(intersects(e.a,e.b,f.a,f.b))throw Error("Crossing or touching shoreline boundaries");
+  }
+  next.push(e);active=next;
+ }
+ for(let i=1;i<rings.length;i++){
+  const [x,y]=rings[i][0];
+  if(!inRing(rings[0],x,y))throw Error("Island boundary outside lake");
+  for(let j=1;j<rings.length;j++)if(i!==j&&inRing(rings[j],x,y))throw Error("Nested island boundary");
+ }
+}
 export function resolveLake(item,payload){
  if(payload?.type!=="FeatureCollection"||payload.features?.length!==1||payload.exceededTransferLimit===true)throw Error("Lake geometry not uniquely resolved");
  const f=payload.features[0],actual=row(f.properties);
@@ -70,6 +108,7 @@ export function resolveLake(item,payload){
  const rings=f.geometry?.coordinates;
  if(f.geometry?.type!=="Polygon"||!Array.isArray(rings)||!rings.length||rings.length>100||rings.reduce((n,r)=>n+(Array.isArray(r)?r.length:50001),0)>50000)throw Error("Unsupported lake geometry");
  for(const r of rings){if(!Array.isArray(r)||r.length<4||!r.every(p=>Array.isArray(p)&&inMI(p[1],p[0]))||r[0][0]!==r.at(-1)[0]||r[0][1]!==r.at(-1)[1])throw Error("Invalid lake boundary");}
+ validateTopology(rings);
  const {lat,lon}=interiorPoint(rings),ring=rings[0];
  const lake={state:"MI",name:actual.name,county:actual.county?actual.county+" County":"Michigan",lat,lon,sourceId:actual.id,scope:"Michigan Lake Polygons layer 23 · outer shoreline only; islands are not compared.",access:"Public swimming access has not been verified for this lake.",accessUrl:"https://mienviro.michigan.gov/nsite/beach/map/results",local:"https://www.cdc.gov/swimmers-itch/about/"};
  const segmentCount=shoreSegments(ring,lat,lon).length;
@@ -80,4 +119,4 @@ export async function acquireDiscoveredLake(item,getJson){return resolveLake(ite
 // Source-qualified references include identity metadata to detect reassigned IDs.
 export function lakeReference(item){return new URLSearchParams({lake:"mi23:"+item.id,name:item.name,county:item.county}).toString();}
 export function parseLakeReference(value){const p=new URLSearchParams(value),m=/^mi23:([1-9]\d{0,14})$/.exec(p.get("lake")??"");if(!m||!p.get("name")||p.get("name").length>70||!p.has("county")||p.get("county").length>70)return null;return {id:Number(m[1]),name:p.get("name"),county:p.get("county")};}
-export async function lookupLakeReference(ref,getJson){if(!ref||!oid(ref.id))throw Error("Invalid lake reference");const u=LAKE_LAYER+"/query?"+new URLSearchParams({objectIds:String(ref.id),outFields:fields,returnGeometry:"false",f:"json"});const p=await getJson(u);if(p?.error||p?.features?.length!==1)throw Error("Saved lake no longer available");const item=row(p.features[0].attributes);if(item.id!==ref.id||norm(item.name)!==norm(ref.name)||norm(item.county)!==norm(ref.county))throw Error("Lake identity changed; search again");return item;}
+export async function lookupLakeReference(ref,getJson){if(!ref||!oid(ref.id))throw Error("Invalid lake reference");const u=LAKE_LAYER+"/query?"+new URLSearchParams({objectIds:String(ref.id),outFields:fields,returnGeometry:"false",f:"json"});const p=await getJson(u);if(p?.error||p?.exceededTransferLimit===true||p?.features?.length!==1)throw Error("Saved lake no longer available");const item=row(p.features[0].attributes);if(item.id!==ref.id||norm(item.name)!==norm(ref.name)||norm(item.county)!==norm(ref.county))throw Error("Lake identity changed; search again");return item;}

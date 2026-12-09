@@ -124,7 +124,7 @@ function renderTemperature(payload,key){
 async function load(){
  const id=++run;controller?.abort();controller=new AbortController();const signal=controller.signal,key=$("lake").value,item=discovered.get(key),lake=LAKES[key]??(item?{name:item.name,county:item.county?item.county+" County":"Michigan",scope:"Michigan Lake Polygons · selecting official geometry",access:"Public swimming access has not been verified for this lake.",accessUrl:"https://mienviro.michigan.gov/nsite/beach/map/results",local:"https://www.cdc.gov/swimmers-itch/about/"}:LAKES.crystal),season=localSeason(new Date());
  scenarioActive=false;segments=null;live=null;selected=null;geometryInfo=null;currentComparison=null;
- $("refresh").disabled=true;$("try").disabled=true;$("lake-memory").hidden=true;put("mapname",lake.name+" · "+lake.county);$("lake-map-link").hidden=true;$("map-scope").hidden=!lake.scope;put("map-scope",lake.scope??"");put("access",lake.access);$("accesslink").href=lake.accessUrl;$("local").href=lake.local;
+ $("refresh").disabled=true;$("try").disabled=true;$("lake-memory").hidden=true;$("lake-share-url").hidden=true;$("lake-share-url").value="";put("memory-status","");put("mapname",lake.name+" · "+lake.county);$("lake-map-link").hidden=true;$("map-scope").hidden=!lake.scope;put("map-scope",lake.scope??"");put("access",lake.access);$("accesslink").href=lake.accessUrl;$("local").href=lake.local;
  put("season",season?"June–August · recent wind comparison":"Off-season · June–August live comparison");
  put("mode",season?"Checking recent wind":"Off-season · shoreline explorer");put("answer","Explore "+lake.name+".");put("reason","Loading official shoreline"+(season?" and recent station observations.":" geometry."));put("status","");showRanks(null);showWind(null);clearMap("Loading official shoreline…");
  const monitor=monitors[key];$("temp-monitor").hidden=!monitor;if(monitor){$("temp-monitor-link").href=monitor.url;$("temp-monitor-link").textContent=monitor.label;}
@@ -209,30 +209,31 @@ $("browse-find").addEventListener("click",()=>{
  $("browse-lakes").open=false;$("lake-search-form").requestSubmit();
  $("lake-search").focus();
 });
-$("lake").addEventListener("change",load);$("refresh").addEventListener("click",load);
+$("lake").addEventListener("change",()=>{searchRun++;searchController?.abort();load();});$("refresh").addEventListener("click",load);
 $("try").addEventListener("click",()=>{if(!segments)return;scenarioActive=true;const from=Number($("scenario").value);present({status:"available",bins:Array.from({length:24},()=>({from,mph:6}))},true);$("answer").scrollIntoView({block:"nearest"});});
 $("reset").addEventListener("click",()=>{if(scenarioActive){scenarioActive=false;present(live);}});
 function currentReference(){
  const key=lakeSelect.value,item=discovered.get(key);
  return item?lakeReference(item):Object.hasOwn(LAKES,key)?new URLSearchParams({lake:key}).toString():null;
 }
-function getSaved(){try{const value=JSON.parse(localStorage.getItem(savedKey)||"null");return typeof value?.ref==="string"&&value.ref.length<=300&&typeof value?.label==="string"?value:null;}catch{return null;}}
+function getSaved(){try{const value=JSON.parse(localStorage.getItem(savedKey)||"null");return typeof value?.ref==="string"&&value.ref.length<=300&&typeof value?.label==="string"&&value.label.length<=160?value:null;}catch{return null;}}
 function renderSaved(){const saved=getSaved();$("saved-lake").hidden=!saved;$("clear-lake").hidden=!saved;if(saved)$("saved-lake").textContent="Open saved lake: "+saved.label;}
 async function restoreReference(value){
+ const token=++searchRun;searchController?.abort();
  const p=new URLSearchParams(value),key=p.get("lake");
  if(Object.hasOwn(LAKES,key)){lakeSelect.value=key;load();return;}
  const ref=parseLakeReference(value);
  if(!ref){put("search-status","Saved lake reference is not recognized. Search for your lake.");load();return;}
- const token=++searchRun;searchController?.abort();searchController=new AbortController();
+ searchController=new AbortController();const signal=searchController.signal;
  put("search-status","Checking saved lake identity…");
- try{const item=await lookupLakeReference(ref,url=>json(url,searchController.signal));if(token===searchRun)chooseDiscovered(item);}
+ try{const item=await lookupLakeReference(ref,url=>json(url,signal));if(token===searchRun)chooseDiscovered(item);}
  catch{if(token===searchRun){put("search-status","Saved lake could not be verified. Search for it again.");load();}}
 }
 $("share-lake").addEventListener("click",async()=>{
- const ref=currentReference();if(!ref)return;
+ const ref=currentReference();if(!ref)return;const version=run;
  const url=new URL(location.href);url.search="";url.hash=ref;
  $("lake-share-url").hidden=false;$("lake-share-url").value=url.href;$("lake-share-url").focus();$("lake-share-url").select();
- try{await navigator.clipboard.writeText(url.href);put("memory-status","Lake link copied. It opens the latest available conditions.");}catch{put("memory-status","Copy the selected link. It opens the latest available conditions.");}
+ try{await navigator.clipboard.writeText(url.href);if(version===run)put("memory-status","Lake link copied. It opens the latest available conditions.");}catch{if(version===run)put("memory-status","Copy the selected link. It opens the latest available conditions.");}
 });
 $("save-lake").addEventListener("click",()=>{
  const ref=currentReference();if(!ref)return;

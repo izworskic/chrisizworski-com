@@ -11,3 +11,16 @@ test("unnamed lake can be selected by coordinates and bad geometry fails closed"
 test("county-qualified search and explicit second page remain bounded",async()=>{const m=await mod,u=new URL(m.lakeSearchUrl("Long Lake, Alpena County",25));assert.match(u.searchParams.get("where"),/UPPER\(COUNTY\) = 'ALPENA'/);assert.equal(u.searchParams.get("resultOffset"),"25");assert.throws(()=>m.lakeSearchUrl("Long Lake, %"));assert.throws(()=>m.lakeSearchUrl("Long Lake",-25));const result=await m.searchLakes("Long Lake",async url=>{assert.equal(new URL(url).searchParams.get("resultOffset"),"25");return {features:[{attributes:p(26)}]};},25);assert.equal(result.offset,25);assert.equal(result.more,false);});
 
 test("share references require source ID and matching identity",async()=>{const m=await mod,{matches:[item]}=await m.searchLakes("Example",async()=>({features:[{attributes:p()}]}));const ref=m.parseLakeReference(m.lakeReference(item));assert.equal(ref.id,1);assert.equal(ref.name,"Example Lake");assert.equal(m.parseLakeReference("lake=mi23:0&name=x&county=y"),null);const resolved=await m.lookupLakeReference(ref,async url=>{assert.equal(new URL(url).searchParams.get("objectIds"),"1");return {features:[{attributes:p()}]};});assert.deepEqual(resolved,item);await assert.rejects(()=>m.lookupLakeReference(ref,async()=>({features:[{attributes:p(1,"Another Lake")}]})));});
+
+test("topology rejects crossings, outside and touching holes, duplicate vertices and overlapping edges",async()=>{const m=await mod;
+ const bow=[[-86.2,44.6],[-86.18,44.62],[-86.18,44.6],[-86.2,44.62],[-86.2,44.6]];
+ assert.throws(()=>m.validateTopology([bow]),/Crossing/);
+ const outside=[[-86.17,44.6],[-86.16,44.6],[-86.16,44.61],[-86.17,44.6]];
+ assert.throws(()=>m.validateTopology([ring,outside]),/outside/);
+ const touch=[[-86.2,44.61],[-86.19,44.607],[-86.19,44.613],[-86.2,44.61]];
+ assert.throws(()=>m.validateTopology([ring,touch]),/touching/);
+ assert.throws(()=>m.validateTopology([[ring[0],...ring]]),/Duplicate/);
+ assert.throws(()=>m.validateTopology([[ring[0],ring[1],[-86.19,44.6],...ring.slice(2)]]),/Overlapping/);
+ assert.doesNotThrow(()=>m.validateTopology([ring]));
+});
+test("saved identity rejects truncated metadata",async()=>{const m=await mod;await assert.rejects(()=>m.lookupLakeReference({id:1,name:"Example Lake",county:"Benzie"},async()=>({features:[{attributes:p()}],exceededTransferLimit:true})));});
