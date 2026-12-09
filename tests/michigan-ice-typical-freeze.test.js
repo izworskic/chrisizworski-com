@@ -44,6 +44,8 @@ test('the index renders every lake server-side with source, limits and no safety
   // Evergreen copy: no hard-coded current winter.
   const section = page.slice(page.indexOf('id="typical-freeze"'), page.indexOf('id="water-behavior"'));
   assert.doesNotMatch(section, /\b20(2[6-9]|3\d)\b|this year/i);
+  // The creator-attribution scanner tokenizes '<x' as a tag, even inside scripts.
+  assert.ok(!section.match(/<script>([\s\S]*?)<\/script>/)[1].includes('<'), 'no < in the inline script');
 });
 
 function runInline(isoDate) {
