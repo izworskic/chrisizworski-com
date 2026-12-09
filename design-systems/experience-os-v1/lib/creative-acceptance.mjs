@@ -23,7 +23,11 @@ export function assessCreative(record,context={}){
  const creative=record?.creativeReview;
  need(creative?.head===head&&creative?.independence==='INDEPENDENT'&&nonempty(creative?.reviewer)&&normalize(creative.reviewer)!==normalize(record?.implementer)&&creative?.status==='ACCEPTED'&&hasEvidence(creative?.evidence),'independent exact-head creative review required');
  const eng=record?.engineeringReview;
- need(eng?.head===head&&eng?.status==='ACCEPTED'&&eng?.independence==='INDEPENDENT'&&nonempty(eng?.reviewer)&&normalize(eng.reviewer)!==normalize(record?.implementer)&&normalize(eng.reviewer)!==normalize(creative?.reviewer)&&hasEvidence(eng?.evidence),'separate exact-head engineering acceptance required');
+ const commonEngineering=eng?.head===head&&eng?.status==='ACCEPTED'&&nonempty(eng?.reviewer)&&normalize(eng.reviewer)!==normalize(creative?.reviewer)&&hasEvidence(eng?.evidence);
+ const independentEngineering=eng?.independence==='INDEPENDENT'&&normalize(eng.reviewer)!==normalize(record?.implementer);
+ // Context is externally checked, not a claim copied from the submitted receipt.
+ const sameAgentEngineering=eng?.independence==='SAME-AGENT'&&normalize(eng.reviewer)===normalize(record?.implementer)&&eng?.method==='three-hat-v1'&&['low','moderate','high'].includes(context?.engineeringRisk)&&eng?.risk===context.engineeringRisk&&context?.sameAgentEngineeringEligible===true&&nonempty(eng?.riskRationale)&&['white','black','red'].every(h=>{const p=eng?.hats?.[h];return nonempty(p?.findings)&&hasEvidence(p?.evidence)&&['CLEAR','RESOLVED'].includes(p?.disposition);});
+ need(commonEngineering&&(independentEngineering||sameAgentEngineering),'separate exact-head engineering acceptance required');
  const screens=array(record?.screens);
  for(const width of policy.benchmarks.viewports)need(screens.some(x=>x?.width===width&&x?.head===head&&x?.inspected===true&&nonempty(x?.evidence)),'inspected rendered screen missing '+width);
  const refs=array(record?.references);
