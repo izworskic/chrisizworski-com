@@ -65,6 +65,11 @@
     var prev = seasonDates(data, year - 1), cur = seasonDates(data, year), next = seasonDates(data, year + 1);
     var notices = { title: 'Seaway notices', url: data.noticesIndex };
     var section = data.section;
+    // Optional per-page wording (the Welland Canal page sets these); defaults keep the
+    // Montreal–Lake Ontario wording byte-for-byte.
+    var name = data.shortName || 'Seaway';
+    var closedNote = typeof data.closedNote === 'string' ? data.closedNote
+      : 'Some ports east of St. Lambert Lock stay open in winter, so a ship on the map near Montreal may be in harbour rather than in the Seaway.';
 
     // The live season, if any; otherwise the opening we are waiting for.
     var s = t < prev.clear.ms ? prev : (t >= cur.opening.ms && t < cur.clear.ms ? cur : null);
@@ -74,11 +79,11 @@
       return {
         state: 'closed', season: waitFor.year, daysUntilOpening: wait, official: waitFor.opening.official,
         kicker: 'Winter closure · ' + section,
-        headline: 'The Seaway locks are closed for winter.',
+        headline: 'The ' + name + ' locks are closed for winter.',
         detail: (waitFor.opening.official
           ? 'Target reopening: ' + longDate(waitFor.opening.ms, true) + ' (' + plural(wait, 'day') + ' away). Ice can delay the first ships.'
           : 'Seaway seasons usually open around ' + longDate(waitFor.opening.ms, false) + ' (about ' + plural(wait, 'day') + ' away). The official ' + waitFor.year + ' date usually comes out in February.') +
-          ' Some ports east of St. Lambert Lock stay open in winter, so a ship on the map near Montreal may be in harbour rather than in the Seaway.',
+          (closedNote ? ' ' + closedNote : ''),
         source: waitFor.opening.official && waitFor.source ? waitFor.source : notices
       };
     }
@@ -104,13 +109,13 @@
       var left = calendarDays(today, easternDate(new Date(s.cutoff.ms))) + 1;
       if (left <= 1) return {
         state: 'last-day', season: s.year, daysLeft: 1, official: datesOfficial, kicker: kicker,
-        headline: datesOfficial ? 'Today is the last day of regular Seaway entries.' : 'Today is about the last day of regular Seaway entries.',
-        detail: (datesOfficial ? 'Ships can enter (' + data.entryPoints + ') until 11:59 p.m. tonight. ' : 'Regular entries usually end tonight. ') + 'After that, a transit needs prior written agreement, and every ship must be clear ' + clearBy + '.' + typicalNote,
+        headline: datesOfficial ? 'Today is the last day of regular ' + name + ' entries.' : 'Today is about the last day of regular ' + name + ' entries.',
+        detail: (datesOfficial ? (data.entryPoints ? 'Ships can enter (' + data.entryPoints + ') until 11:59 p.m. tonight. ' : 'Ships can start a regular transit until 11:59 p.m. tonight. ') : 'Regular entries usually end tonight. ') + 'After that, a transit needs prior written agreement, and every ship must be clear ' + clearBy + '.' + typicalNote,
         source: src
       };
       if (left <= data.finalWeeksDays) return {
         state: 'final-weeks', season: s.year, daysLeft: left, official: datesOfficial, kicker: kicker,
-        headline: (datesOfficial ? '' : 'About ') + plural(left, 'day') + ' left of regular Seaway transits this season.',
+        headline: (datesOfficial ? '' : 'About ') + plural(left, 'day') + ' left of regular ' + name + ' transits this season.',
         detail: 'Regular entries end ' + endAt + '. After that, a ship needs prior written agreement, and all must be clear ' + clearBy + '. For the best chance of seeing a ship in a lock this year, go before ' + cutoffDay + '.' + typicalNote,
         source: src
       };
@@ -123,7 +128,7 @@
     }
     return {
       state: 'clearing', season: s.year, daysLeft: 0, official: datesOfficial, kicker: kicker,
-      headline: 'Final ships are clearing the Seaway.',
+      headline: 'Final ships are clearing the ' + name + '.',
       detail: 'Regular entries ended ' + (datesOfficial ? 'on ' : '') + endOn + '. Any remaining transit needs prior written agreement, and all ships must be clear ' + clearBy + '. Check the order of turn before you drive.' + typicalNote,
       source: src
     };
