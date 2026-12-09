@@ -191,3 +191,11 @@ test('live-route contract wires the official air forecast and NOAA into the same
   assert.match(ecCalls[1],/^https:\/\/apps\.glerl\.noaa\.gov\//,'NOAA remains optional follow-on context');
  }finally{global.fetch=old;}
 });
+
+test('GLSEA daily analysis freshness is distinct from unknown per-pixel acquisition time',()=>{
+ const n=require('../lib/shorefeel/nearshore-noaa.js');
+ assert.equal(n.MAX_ANALYSIS_AGE_HOURS,36);
+ assert.match(n.decode.toString(),/observationAt:null/);
+ assert.match(n.decode.toString(),/observationTimeAvailable:false/);
+ assert.match(n.decode.toString(),/per-pixel acquisition timestamp/);
+});
