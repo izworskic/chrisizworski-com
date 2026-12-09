@@ -4,13 +4,13 @@
   "auditDate": "2026-11-25",
   "status": "inventory-and-framework-evaluated-per-skill-not-verified",
   "inventory": {
-    "logicalSkills": 47,
-    "mirrorFiles": 138,
-    "codex": 47,
-    "claude": 47,
-    "copilot": 44,
+    "logicalSkills": 48,
+    "mirrorFiles": 141,
+    "codex": 48,
+    "claude": 48,
+    "copilot": 45,
     "mirrorBlobMismatches": 0,
-    "dedicatedCaseSuites": 47,
+    "dedicatedCaseSuites": 48,
     "withoutDedicatedCasesLocated": 0,
     "behaviorallyEvaluated": 0,
     "provenByPairedEvidence": 0
@@ -79,34 +79,211 @@
   ],
   "skills": [
     {
-      "id": "experience-investment",
-      "family": "Experience and research",
-      "scope": "Substantial visitor tool, UX review or redesign",
-      "expectedOutput": "Visitor job, three real concepts, design/technology choice, independent creative and separate engineering evidence",
-      "routing": "Automatic for major visitor work",
-      "authorization": "relevant-authorized-task",
+      "id": "agent-browser-qa",
+      "family": "Web and browser quality",
+      "scope": "Authorized iterative browser diagnosis",
+      "expectedOutput": "Observed state, snapshots, console and network",
+      "routing": "Opt-in investigation; not regression replacement",
+      "authorization": "bounded-opt-in",
       "documentedState": "documented",
-      "auditedSkillBlob": "a38add1693acf34f450a948af2be6c3ead31f70f",
+      "auditedSkillBlob": "259caff18e474fb0d6b39c1b8528d09321a0cb4f",
       "mirrors": [
-        ".agents/skills/experience-investment/SKILL.md",
-        ".claude/skills/experience-investment/SKILL.md"
+        ".agents/skills/agent-browser-qa/SKILL.md",
+        ".claude/skills/agent-browser-qa/SKILL.md",
+        ".github/skills/agent-browser-qa/SKILL.md"
       ],
-      "caseSuite": "docs/skill-evals/experience-and-specialist-design-skills.md",
+      "caseSuite": "docs/skill-evals/browser-qa-skills.md",
       "caseCoverage": "dedicated",
       "behavioralEvidence": {
         "status": "NOT_VERIFIED",
         "runs": [],
         "decision": "retain-pending-evidence"
       },
-      "implementationEvidence": [
-        {
-          "type": "product-proof-not-skill-effect",
-          "ref": "https://github.com/izworskic/chrisizworski-com/pull/1918",
-          "note": "Duluth scoped pilot; no causal skill comparison."
-        }
+      "implementationEvidence": []
+    },
+    {
+      "id": "ais-os",
+      "family": "Scientific and analytical intelligence",
+      "scope": "AIS and freighter products, provider rights, coverage, observed movement and activation lifecycle",
+      "expectedOutput": "Scoped AIS source and coverage evidence, reuse decision, claim ceilings, activation and monitoring receipt",
+      "routing": "Candidate domain workflow; fresh-context evaluation required before behavioral acceptance",
+      "authorization": "relevant-authorized-task",
+      "documentedState": "candidate",
+      "auditedSkillBlob": "b35dba06a06df3342a17e861e4c1a882715f7d55",
+      "mirrors": [
+        ".agents/skills/ais-os/SKILL.md",
+        ".claude/skills/ais-os/SKILL.md",
+        ".github/skills/ais-os/SKILL.md"
       ],
-      "previousAuditedSkillBlob": "e5e60a3925cf2f62a4e3bb1e3cd4344fa39a26a4",
-      "auditNote": "2026-12-06 structural reconciliation of owner-authorized 2.0 routing; previous blob retained; no fresh-context skill behavioral evidence or maturity promotion."
+      "caseSuite": "docs/skill-evals/ais-os.md",
+      "caseCoverage": "dedicated",
+      "behavioralEvidence": {
+        "status": "NOT_VERIFIED",
+        "runs": [],
+        "decision": "retain-pending-evidence"
+      },
+      "implementationEvidence": []
+    },
+    {
+      "id": "answer-feedback",
+      "family": "Visitor retention",
+      "scope": "Whether visitors got their answer after a tool ships or changes",
+      "expectedOutput": "One-tap GA4 event and a read-back with sample size, or NOT MEASURED",
+      "routing": "When a new or redesigned tool ships",
+      "authorization": "relevant-authorized-task",
+      "documentedState": "documented",
+      "auditedSkillBlob": "a6f39b33232f5173c753f919f2d4591682fe8d06",
+      "mirrors": [
+        ".agents/skills/answer-feedback/SKILL.md",
+        ".claude/skills/answer-feedback/SKILL.md",
+        ".github/skills/answer-feedback/SKILL.md"
+      ],
+      "caseSuite": "docs/skill-evals/answer-feedback.md",
+      "caseCoverage": "dedicated",
+      "behavioralEvidence": {
+        "status": "NOT_VERIFIED",
+        "runs": [],
+        "decision": "retain-pending-evidence"
+      },
+      "implementationEvidence": []
+    },
+    {
+      "id": "calibrated-prediction",
+      "family": "Scientific and analytical intelligence",
+      "scope": "Forecasts, dates, ETAs, probabilities",
+      "expectedOutput": "Out-of-time validation, naive baseline and uncertainty",
+      "routing": "Candidate; evaluate first",
+      "authorization": "relevant-authorized-task",
+      "documentedState": "candidate",
+      "auditedSkillBlob": "3e9b4339751364ae564eafad348a06955abde614",
+      "mirrors": [
+        ".agents/skills/calibrated-prediction/SKILL.md",
+        ".claude/skills/calibrated-prediction/SKILL.md",
+        ".github/skills/calibrated-prediction/SKILL.md"
+      ],
+      "caseSuite": "docs/skill-evals/calibrated-prediction.md",
+      "caseCoverage": "dedicated",
+      "behavioralEvidence": {
+        "status": "NOT_VERIFIED",
+        "runs": [],
+        "decision": "retain-pending-evidence"
+      },
+      "implementationEvidence": []
+    },
+    {
+      "id": "change-intake",
+      "family": "Network operations",
+      "scope": "Opening or starting any PR, overlapping PRs, review-provider outage",
+      "expectedOutput": "Intake line, overlap/cap compliance, risk-tiered provider-neutral exact-head review path; independent review for moderate, high and critical changes",
+      "routing": "Before any PR in this repository",
+      "authorization": "relevant-authorized-task",
+      "documentedState": "documented",
+      "auditedSkillBlob": "8d1c013bd5a02370b25982b9f8addcd8809356f3",
+      "mirrors": [
+        ".agents/skills/change-intake/SKILL.md",
+        ".claude/skills/change-intake/SKILL.md",
+        ".github/skills/change-intake/SKILL.md"
+      ],
+      "caseSuite": "docs/skill-evals/crew-operations-skills.md",
+      "caseCoverage": "dedicated",
+      "behavioralEvidence": {
+        "status": "NOT_VERIFIED",
+        "runs": [],
+        "decision": "retain-pending-evidence"
+      },
+      "implementationEvidence": []
+    },
+    {
+      "id": "computed-windows",
+      "family": "Visitor retention",
+      "scope": "Astronomical/light windows",
+      "expectedOutput": "Validated local-time calculations",
+      "routing": "When relevant; calendar only if justified",
+      "authorization": "relevant-authorized-task",
+      "documentedState": "documented",
+      "auditedSkillBlob": "9b92182a1edb487b85018e618321c7cd50b78533",
+      "mirrors": [
+        ".agents/skills/computed-windows/SKILL.md",
+        ".claude/skills/computed-windows/SKILL.md",
+        ".github/skills/computed-windows/SKILL.md"
+      ],
+      "caseSuite": "docs/skill-evals/retention-skills.md",
+      "caseCoverage": "dedicated",
+      "behavioralEvidence": {
+        "status": "NOT_VERIFIED",
+        "runs": [],
+        "decision": "retain-pending-evidence"
+      },
+      "implementationEvidence": []
+    },
+    {
+      "id": "condition-alerts",
+      "family": "Visitor retention",
+      "scope": "Supported changing condition or dated event",
+      "expectedOutput": "Existing cached calendar/feed, no subscribers or push",
+      "routing": "Only after valid return contract",
+      "authorization": "relevant-authorized-task",
+      "documentedState": "documented",
+      "auditedSkillBlob": "b539127fc6ed3fe6233f3a459565f9424402b379",
+      "mirrors": [
+        ".agents/skills/condition-alerts/SKILL.md",
+        ".claude/skills/condition-alerts/SKILL.md",
+        ".github/skills/condition-alerts/SKILL.md"
+      ],
+      "caseSuite": "docs/skill-evals/retention-skills.md",
+      "caseCoverage": "dedicated",
+      "behavioralEvidence": {
+        "status": "NOT_VERIFIED",
+        "runs": [],
+        "decision": "retain-pending-evidence"
+      },
+      "implementationEvidence": []
+    },
+    {
+      "id": "custom-basemap",
+      "family": "Experience and research",
+      "scope": "Tool maps that look stock or depend on third-party tiles, shared network map style",
+      "expectedOutput": "Regional extract, host decision with range test, shared style and one pilot",
+      "routing": "When building or redesigning a tool map",
+      "authorization": "relevant-authorized-task",
+      "documentedState": "documented",
+      "auditedSkillBlob": "e2cce8ce4721ca20f632e77b62e5da1563e71d2c",
+      "mirrors": [
+        ".agents/skills/custom-basemap/SKILL.md",
+        ".claude/skills/custom-basemap/SKILL.md",
+        ".github/skills/custom-basemap/SKILL.md"
+      ],
+      "caseSuite": "docs/skill-evals/custom-basemap.md",
+      "caseCoverage": "dedicated",
+      "behavioralEvidence": {
+        "status": "NOT_VERIFIED",
+        "runs": [],
+        "decision": "retain-pending-evidence"
+      },
+      "implementationEvidence": []
+    },
+    {
+      "id": "data-contract-validation",
+      "family": "Scientific and analytical intelligence",
+      "scope": "Source schemas, ingestion, missingness and freshness",
+      "expectedOutput": "Versioned contracts and failure fixtures",
+      "routing": "Candidate; evaluate first",
+      "authorization": "relevant-authorized-task",
+      "documentedState": "candidate",
+      "auditedSkillBlob": "8bd1097a569cf24503fa3507a654d11686306d37",
+      "mirrors": [
+        ".agents/skills/data-contract-validation/SKILL.md",
+        ".claude/skills/data-contract-validation/SKILL.md",
+        ".github/skills/data-contract-validation/SKILL.md"
+      ],
+      "caseSuite": "docs/skill-evals/data-contract-validation.md",
+      "caseCoverage": "dedicated",
+      "behavioralEvidence": {
+        "status": "NOT_VERIFIED",
+        "runs": [],
+        "decision": "retain-pending-evidence"
+      },
+      "implementationEvidence": []
     },
     {
       "id": "design-reconnaissance",
@@ -155,87 +332,20 @@
       "implementationEvidence": []
     },
     {
-      "id": "interactive-2d-scenes",
-      "family": "Experience and research",
-      "scope": "Motion genuinely teaches or changes an answer",
-      "expectedOutput": "Smallest capable rendering stack and fallback",
-      "routing": "When relevant",
+      "id": "engine-property-testing",
+      "family": "Scientific and analytical intelligence",
+      "scope": "Engine invariants and boundary cases",
+      "expectedOutput": "Seeded reproducible counterexamples",
+      "routing": "Candidate; evaluate first",
       "authorization": "relevant-authorized-task",
-      "documentedState": "documented",
-      "auditedSkillBlob": "931192196f85bfc0002f7453bf47fbedc1598e9b",
+      "documentedState": "candidate",
+      "auditedSkillBlob": "2641b5eb32c066c1dec2dfaaee27f73a40bc6019",
       "mirrors": [
-        ".agents/skills/interactive-2d-scenes/SKILL.md",
-        ".claude/skills/interactive-2d-scenes/SKILL.md",
-        ".github/skills/interactive-2d-scenes/SKILL.md"
+        ".agents/skills/engine-property-testing/SKILL.md",
+        ".claude/skills/engine-property-testing/SKILL.md",
+        ".github/skills/engine-property-testing/SKILL.md"
       ],
-      "caseSuite": "docs/skill-evals/experience-and-specialist-design-skills.md",
-      "caseCoverage": "dedicated",
-      "behavioralEvidence": {
-        "status": "NOT_VERIFIED",
-        "runs": [],
-        "decision": "retain-pending-evidence"
-      },
-      "implementationEvidence": []
-    },
-    {
-      "id": "penpot-design",
-      "family": "Experience and research",
-      "scope": "Explicit Penpot request",
-      "expectedOutput": "Verified editable design and review",
-      "routing": "Explicit owner request only",
-      "authorization": "explicit-owner-only",
-      "documentedState": "documented",
-      "auditedSkillBlob": "2a3977fb96aab6c621179ff4a7b6409f4a95d998",
-      "mirrors": [
-        ".agents/skills/penpot-design/SKILL.md",
-        ".claude/skills/penpot-design/SKILL.md"
-      ],
-      "caseSuite": "docs/skill-evals/explicit-only-capabilities.md",
-      "caseCoverage": "dedicated",
-      "behavioralEvidence": {
-        "status": "NOT_VERIFIED",
-        "runs": [],
-        "decision": "retain-pending-evidence"
-      },
-      "implementationEvidence": []
-    },
-    {
-      "id": "stitch-concept-review",
-      "family": "Experience and research",
-      "scope": "Explicit Google Stitch request",
-      "expectedOutput": "Concept comparison, including local alternative",
-      "routing": "Explicit owner request only",
-      "authorization": "explicit-owner-only",
-      "documentedState": "documented",
-      "auditedSkillBlob": "63486f9aa7a22601d7f0bbe293896910421dbf2e",
-      "mirrors": [
-        ".agents/skills/stitch-concept-review/SKILL.md",
-        ".claude/skills/stitch-concept-review/SKILL.md",
-        ".github/skills/stitch-concept-review/SKILL.md"
-      ],
-      "caseSuite": "docs/skill-evals/explicit-only-capabilities.md",
-      "caseCoverage": "dedicated",
-      "behavioralEvidence": {
-        "status": "NOT_VERIFIED",
-        "runs": [],
-        "decision": "retain-pending-evidence"
-      },
-      "implementationEvidence": []
-    },
-    {
-      "id": "rea",
-      "family": "Experience and research",
-      "scope": "Explicit authorized reverse engineering target",
-      "expectedOutput": "Reproducible observations, not copied code/assets",
-      "routing": "Explicit owner request only",
-      "authorization": "explicit-owner-only",
-      "documentedState": "documented",
-      "auditedSkillBlob": "35a988a4fa7f94f808b1ebebe498acc79f44ce68",
-      "mirrors": [
-        ".agents/skills/rea/SKILL.md",
-        ".claude/skills/rea/SKILL.md"
-      ],
-      "caseSuite": "docs/skill-evals/explicit-only-capabilities.md",
+      "caseSuite": "docs/skill-evals/engine-property-testing.md",
       "caseCoverage": "dedicated",
       "behavioralEvidence": {
         "status": "NOT_VERIFIED",
@@ -268,43 +378,50 @@
       "implementationEvidence": []
     },
     {
-      "id": "movement-intelligence",
-      "family": "Scientific and analytical intelligence",
-      "scope": "Time-stamped tracks or AIS movement",
-      "expectedOutput": "Validated trajectory, observed/inferred/forecast separation",
-      "routing": "Candidate; evaluate first",
+      "id": "experience-investment",
+      "family": "Experience and research",
+      "scope": "Substantial visitor tool, UX review or redesign",
+      "expectedOutput": "Visitor job, three real concepts, design/technology choice, independent creative and separate engineering evidence",
+      "routing": "Automatic for major visitor work",
       "authorization": "relevant-authorized-task",
-      "documentedState": "candidate",
-      "auditedSkillBlob": "b6a8be381892610bb82b1b2e76a27f8894ad2942",
+      "documentedState": "documented",
+      "auditedSkillBlob": "a38add1693acf34f450a948af2be6c3ead31f70f",
       "mirrors": [
-        ".agents/skills/movement-intelligence/SKILL.md",
-        ".claude/skills/movement-intelligence/SKILL.md",
-        ".github/skills/movement-intelligence/SKILL.md"
+        ".agents/skills/experience-investment/SKILL.md",
+        ".claude/skills/experience-investment/SKILL.md"
       ],
-      "caseSuite": "docs/skill-evals/movement-intelligence.md",
+      "caseSuite": "docs/skill-evals/experience-and-specialist-design-skills.md",
       "caseCoverage": "dedicated",
       "behavioralEvidence": {
         "status": "NOT_VERIFIED",
         "runs": [],
         "decision": "retain-pending-evidence"
       },
-      "implementationEvidence": []
+      "implementationEvidence": [
+        {
+          "type": "product-proof-not-skill-effect",
+          "ref": "https://github.com/izworskic/chrisizworski-com/pull/1918",
+          "note": "Duluth scoped pilot; no causal skill comparison."
+        }
+      ],
+      "previousAuditedSkillBlob": "e5e60a3925cf2f62a4e3bb1e3cd4344fa39a26a4",
+      "auditNote": "2026-12-06 structural reconciliation of owner-authorized 2.0 routing; previous blob retained; no fresh-context skill behavioral evidence or maturity promotion."
     },
     {
-      "id": "calibrated-prediction",
-      "family": "Scientific and analytical intelligence",
-      "scope": "Forecasts, dates, ETAs, probabilities",
-      "expectedOutput": "Out-of-time validation, naive baseline and uncertainty",
-      "routing": "Candidate; evaluate first",
+      "id": "freshness-watch",
+      "family": "Network operations",
+      "scope": "Live feeds, crons, scheduled commits and silently stale data",
+      "expectedOutput": "Freshness contract table and a portfolio-sentinel feed entry, or NOT MONITORED",
+      "routing": "When a live or scheduled-data tool ships or changes",
       "authorization": "relevant-authorized-task",
-      "documentedState": "candidate",
-      "auditedSkillBlob": "3e9b4339751364ae564eafad348a06955abde614",
+      "documentedState": "documented",
+      "auditedSkillBlob": "51b81c360c69d18fe061cadc19783ef093a6a718",
       "mirrors": [
-        ".agents/skills/calibrated-prediction/SKILL.md",
-        ".claude/skills/calibrated-prediction/SKILL.md",
-        ".github/skills/calibrated-prediction/SKILL.md"
+        ".agents/skills/freshness-watch/SKILL.md",
+        ".claude/skills/freshness-watch/SKILL.md",
+        ".github/skills/freshness-watch/SKILL.md"
       ],
-      "caseSuite": "docs/skill-evals/calibrated-prediction.md",
+      "caseSuite": "docs/skill-evals/crew-operations-skills.md",
       "caseCoverage": "dedicated",
       "behavioralEvidence": {
         "status": "NOT_VERIFIED",
@@ -337,112 +454,20 @@
       "implementationEvidence": []
     },
     {
-      "id": "journey-optimization",
-      "family": "Scientific and analytical intelligence",
-      "scope": "Feasible routes and time windows",
-      "expectedOutput": "Constraints, comparison and infeasible fallback",
-      "routing": "Candidate; evaluate first",
+      "id": "hf-hub-research",
+      "family": "Hugging Face and machine learning",
+      "scope": "Read-only Hub model, dataset, license and revision research; recurring research scripts",
+      "expectedOutput": "Source ledger and an ACCEPT, EXPERIMENT, REJECT or NOT VERIFIED verdict",
+      "routing": "Bounded, opt-in",
       "authorization": "relevant-authorized-task",
-      "documentedState": "candidate",
-      "auditedSkillBlob": "57f798e07ee38e2710b5c2954e9b4b99ffece20c",
+      "documentedState": "documented",
+      "auditedSkillBlob": "eb67e24bf4ee621bae48e3e3d104199908a56d96",
       "mirrors": [
-        ".agents/skills/journey-optimization/SKILL.md",
-        ".claude/skills/journey-optimization/SKILL.md",
-        ".github/skills/journey-optimization/SKILL.md"
+        ".agents/skills/hf-hub-research/SKILL.md",
+        ".claude/skills/hf-hub-research/SKILL.md",
+        ".github/skills/hf-hub-research/SKILL.md"
       ],
-      "caseSuite": "docs/skill-evals/journey-optimization.md",
-      "caseCoverage": "dedicated",
-      "behavioralEvidence": {
-        "status": "NOT_VERIFIED",
-        "runs": [],
-        "decision": "retain-pending-evidence"
-      },
-      "implementationEvidence": []
-    },
-    {
-      "id": "hydrological-intelligence",
-      "family": "Scientific and analytical intelligence",
-      "scope": "Reach, watershed, stage and flow relationships",
-      "expectedOutput": "Gauge provenance and reach validation",
-      "routing": "Candidate; evaluate first",
-      "authorization": "relevant-authorized-task",
-      "documentedState": "candidate",
-      "auditedSkillBlob": "7a455f3a7c7e82ca49cc7ef57614153b18375b97",
-      "mirrors": [
-        ".agents/skills/hydrological-intelligence/SKILL.md",
-        ".claude/skills/hydrological-intelligence/SKILL.md",
-        ".github/skills/hydrological-intelligence/SKILL.md"
-      ],
-      "caseSuite": "docs/skill-evals/hydrological-intelligence.md",
-      "caseCoverage": "dedicated",
-      "behavioralEvidence": {
-        "status": "NOT_VERIFIED",
-        "runs": [],
-        "decision": "retain-pending-evidence"
-      },
-      "implementationEvidence": []
-    },
-    {
-      "id": "engine-property-testing",
-      "family": "Scientific and analytical intelligence",
-      "scope": "Engine invariants and boundary cases",
-      "expectedOutput": "Seeded reproducible counterexamples",
-      "routing": "Candidate; evaluate first",
-      "authorization": "relevant-authorized-task",
-      "documentedState": "candidate",
-      "auditedSkillBlob": "2641b5eb32c066c1dec2dfaaee27f73a40bc6019",
-      "mirrors": [
-        ".agents/skills/engine-property-testing/SKILL.md",
-        ".claude/skills/engine-property-testing/SKILL.md",
-        ".github/skills/engine-property-testing/SKILL.md"
-      ],
-      "caseSuite": "docs/skill-evals/engine-property-testing.md",
-      "caseCoverage": "dedicated",
-      "behavioralEvidence": {
-        "status": "NOT_VERIFIED",
-        "runs": [],
-        "decision": "retain-pending-evidence"
-      },
-      "implementationEvidence": []
-    },
-    {
-      "id": "data-contract-validation",
-      "family": "Scientific and analytical intelligence",
-      "scope": "Source schemas, ingestion, missingness and freshness",
-      "expectedOutput": "Versioned contracts and failure fixtures",
-      "routing": "Candidate; evaluate first",
-      "authorization": "relevant-authorized-task",
-      "documentedState": "candidate",
-      "auditedSkillBlob": "8bd1097a569cf24503fa3507a654d11686306d37",
-      "mirrors": [
-        ".agents/skills/data-contract-validation/SKILL.md",
-        ".claude/skills/data-contract-validation/SKILL.md",
-        ".github/skills/data-contract-validation/SKILL.md"
-      ],
-      "caseSuite": "docs/skill-evals/data-contract-validation.md",
-      "caseCoverage": "dedicated",
-      "behavioralEvidence": {
-        "status": "NOT_VERIFIED",
-        "runs": [],
-        "decision": "retain-pending-evidence"
-      },
-      "implementationEvidence": []
-    },
-    {
-      "id": "visual-data-storytelling",
-      "family": "Scientific and analytical intelligence",
-      "scope": "Scientific charts, history and uncertainty",
-      "expectedOutput": "Legible truthful charts and accessible equivalent",
-      "routing": "Candidate; evaluate first",
-      "authorization": "relevant-authorized-task",
-      "documentedState": "candidate",
-      "auditedSkillBlob": "8c5a81755de21161c32d71062a3a3a4f38349ec6",
-      "mirrors": [
-        ".agents/skills/visual-data-storytelling/SKILL.md",
-        ".claude/skills/visual-data-storytelling/SKILL.md",
-        ".github/skills/visual-data-storytelling/SKILL.md"
-      ],
-      "caseSuite": "docs/skill-evals/visual-data-storytelling.md",
+      "caseSuite": "docs/skill-evals/hf-hub-research.md",
       "caseCoverage": "dedicated",
       "behavioralEvidence": {
         "status": "NOT_VERIFIED",
@@ -475,18 +500,64 @@
       "implementationEvidence": []
     },
     {
-      "id": "public-data-scout",
+      "id": "hydrological-intelligence",
       "family": "Scientific and analytical intelligence",
-      "scope": "New external data feed",
-      "expectedOutput": "Primary-source ledger, rights and failure handling",
+      "scope": "Reach, watershed, stage and flow relationships",
+      "expectedOutput": "Gauge provenance and reach validation",
+      "routing": "Candidate; evaluate first",
+      "authorization": "relevant-authorized-task",
+      "documentedState": "candidate",
+      "auditedSkillBlob": "7a455f3a7c7e82ca49cc7ef57614153b18375b97",
+      "mirrors": [
+        ".agents/skills/hydrological-intelligence/SKILL.md",
+        ".claude/skills/hydrological-intelligence/SKILL.md",
+        ".github/skills/hydrological-intelligence/SKILL.md"
+      ],
+      "caseSuite": "docs/skill-evals/hydrological-intelligence.md",
+      "caseCoverage": "dedicated",
+      "behavioralEvidence": {
+        "status": "NOT_VERIFIED",
+        "runs": [],
+        "decision": "retain-pending-evidence"
+      },
+      "implementationEvidence": []
+    },
+    {
+      "id": "incident-rollback",
+      "family": "Network operations",
+      "scope": "Production broken after a deploy, rollback or revert requests",
+      "expectedOutput": "Prepared rollback or revert, live verification and a postmortem entry",
+      "routing": "When production is affected; owner runs rollback and merge",
+      "authorization": "relevant-authorized-task",
+      "documentedState": "documented",
+      "auditedSkillBlob": "d67a90aa2f48070382a791b156205c6a0e859410",
+      "mirrors": [
+        ".agents/skills/incident-rollback/SKILL.md",
+        ".claude/skills/incident-rollback/SKILL.md",
+        ".github/skills/incident-rollback/SKILL.md"
+      ],
+      "caseSuite": "docs/skill-evals/crew-operations-skills.md",
+      "caseCoverage": "dedicated",
+      "behavioralEvidence": {
+        "status": "NOT_VERIFIED",
+        "runs": [],
+        "decision": "retain-pending-evidence"
+      },
+      "implementationEvidence": []
+    },
+    {
+      "id": "interactive-2d-scenes",
+      "family": "Experience and research",
+      "scope": "Motion genuinely teaches or changes an answer",
+      "expectedOutput": "Smallest capable rendering stack and fallback",
       "routing": "When relevant",
       "authorization": "relevant-authorized-task",
       "documentedState": "documented",
-      "auditedSkillBlob": "ff2c8dd252f80b9f4278ddf86c9c68a9064b4983",
+      "auditedSkillBlob": "931192196f85bfc0002f7453bf47fbedc1598e9b",
       "mirrors": [
-        ".agents/skills/public-data-scout/SKILL.md",
-        ".claude/skills/public-data-scout/SKILL.md",
-        ".github/skills/public-data-scout/SKILL.md"
+        ".agents/skills/interactive-2d-scenes/SKILL.md",
+        ".claude/skills/interactive-2d-scenes/SKILL.md",
+        ".github/skills/interactive-2d-scenes/SKILL.md"
       ],
       "caseSuite": "docs/skill-evals/experience-and-specialist-design-skills.md",
       "caseCoverage": "dedicated",
@@ -498,20 +569,20 @@
       "implementationEvidence": []
     },
     {
-      "id": "return-visit-design",
-      "family": "Visitor retention",
-      "scope": "Substantial new tool/rework or return problem",
-      "expectedOutput": "Return contract, or no meaningful return job",
-      "routing": "Automatic inside major Experience Investment",
+      "id": "journey-optimization",
+      "family": "Scientific and analytical intelligence",
+      "scope": "Feasible routes and time windows",
+      "expectedOutput": "Constraints, comparison and infeasible fallback",
+      "routing": "Candidate; evaluate first",
       "authorization": "relevant-authorized-task",
-      "documentedState": "documented",
-      "auditedSkillBlob": "4b97a69f7e2ad4d945ac84d07b3fc75c5dd1539b",
+      "documentedState": "candidate",
+      "auditedSkillBlob": "57f798e07ee38e2710b5c2954e9b4b99ffece20c",
       "mirrors": [
-        ".agents/skills/return-visit-design/SKILL.md",
-        ".claude/skills/return-visit-design/SKILL.md",
-        ".github/skills/return-visit-design/SKILL.md"
+        ".agents/skills/journey-optimization/SKILL.md",
+        ".claude/skills/journey-optimization/SKILL.md",
+        ".github/skills/journey-optimization/SKILL.md"
       ],
-      "caseSuite": "docs/skill-evals/retention-skills.md",
+      "caseSuite": "docs/skill-evals/journey-optimization.md",
       "caseCoverage": "dedicated",
       "behavioralEvidence": {
         "status": "NOT_VERIFIED",
@@ -521,20 +592,43 @@
       "implementationEvidence": []
     },
     {
-      "id": "condition-alerts",
-      "family": "Visitor retention",
-      "scope": "Supported changing condition or dated event",
-      "expectedOutput": "Existing cached calendar/feed, no subscribers or push",
-      "routing": "Only after valid return contract",
+      "id": "ml-justification",
+      "family": "Hugging Face and machine learning",
+      "scope": "Proposed ML models, embeddings, semantic search, forecast challengers, Transformers.js",
+      "expectedOutput": "Offline three-way comparison against no-model baselines and a go or no-go",
+      "routing": "Bounded, opt-in",
       "authorization": "relevant-authorized-task",
       "documentedState": "documented",
-      "auditedSkillBlob": "b539127fc6ed3fe6233f3a459565f9424402b379",
+      "auditedSkillBlob": "d6507fe5cd3e9c53764bf2f3509dd66bc6c678a0",
       "mirrors": [
-        ".agents/skills/condition-alerts/SKILL.md",
-        ".claude/skills/condition-alerts/SKILL.md",
-        ".github/skills/condition-alerts/SKILL.md"
+        ".agents/skills/ml-justification/SKILL.md",
+        ".claude/skills/ml-justification/SKILL.md",
+        ".github/skills/ml-justification/SKILL.md"
       ],
-      "caseSuite": "docs/skill-evals/retention-skills.md",
+      "caseSuite": "docs/skill-evals/ml-justification.md",
+      "caseCoverage": "dedicated",
+      "behavioralEvidence": {
+        "status": "NOT_VERIFIED",
+        "runs": [],
+        "decision": "retain-pending-evidence"
+      },
+      "implementationEvidence": []
+    },
+    {
+      "id": "movement-intelligence",
+      "family": "Scientific and analytical intelligence",
+      "scope": "Time-stamped tracks or AIS movement",
+      "expectedOutput": "Validated trajectory, observed/inferred/forecast separation",
+      "routing": "Candidate; evaluate first",
+      "authorization": "relevant-authorized-task",
+      "documentedState": "candidate",
+      "auditedSkillBlob": "b6a8be381892610bb82b1b2e76a27f8894ad2942",
+      "mirrors": [
+        ".agents/skills/movement-intelligence/SKILL.md",
+        ".claude/skills/movement-intelligence/SKILL.md",
+        ".github/skills/movement-intelligence/SKILL.md"
+      ],
+      "caseSuite": "docs/skill-evals/movement-intelligence.md",
       "caseCoverage": "dedicated",
       "behavioralEvidence": {
         "status": "NOT_VERIFIED",
@@ -567,20 +661,20 @@
       "implementationEvidence": []
     },
     {
-      "id": "computed-windows",
-      "family": "Visitor retention",
-      "scope": "Astronomical/light windows",
-      "expectedOutput": "Validated local-time calculations",
-      "routing": "When relevant; calendar only if justified",
+      "id": "opportunity-scout",
+      "family": "Search and discovery",
+      "scope": "Choosing the next tool, new tool ideas, before any new tool",
+      "expectedOutput": "Three briefs scored against the tool network registry bestFitScoring, or a rejection",
+      "routing": "Before experience-investment on any new tool",
       "authorization": "relevant-authorized-task",
       "documentedState": "documented",
-      "auditedSkillBlob": "9b92182a1edb487b85018e618321c7cd50b78533",
+      "auditedSkillBlob": "19dcfffef86c3489f926c59a258404c1d1519d8c",
       "mirrors": [
-        ".agents/skills/computed-windows/SKILL.md",
-        ".claude/skills/computed-windows/SKILL.md",
-        ".github/skills/computed-windows/SKILL.md"
+        ".agents/skills/opportunity-scout/SKILL.md",
+        ".claude/skills/opportunity-scout/SKILL.md",
+        ".github/skills/opportunity-scout/SKILL.md"
       ],
-      "caseSuite": "docs/skill-evals/retention-skills.md",
+      "caseSuite": "docs/skill-evals/opportunity-scout.md",
       "caseCoverage": "dedicated",
       "behavioralEvidence": {
         "status": "NOT_VERIFIED",
@@ -590,20 +684,19 @@
       "implementationEvidence": []
     },
     {
-      "id": "return-metrics",
-      "family": "Visitor retention",
-      "scope": "Measure return contract",
-      "expectedOutput": "Comparable GA4 evidence or NOT MEASURED",
-      "routing": "When relevant; read-only",
-      "authorization": "relevant-authorized-task",
+      "id": "penpot-design",
+      "family": "Experience and research",
+      "scope": "Explicit Penpot request",
+      "expectedOutput": "Verified editable design and review",
+      "routing": "Explicit owner request only",
+      "authorization": "explicit-owner-only",
       "documentedState": "documented",
-      "auditedSkillBlob": "bff2f0e8e12471e67a39ce056e65d7053d56c741",
+      "auditedSkillBlob": "2a3977fb96aab6c621179ff4a7b6409f4a95d998",
       "mirrors": [
-        ".agents/skills/return-metrics/SKILL.md",
-        ".claude/skills/return-metrics/SKILL.md",
-        ".github/skills/return-metrics/SKILL.md"
+        ".agents/skills/penpot-design/SKILL.md",
+        ".claude/skills/penpot-design/SKILL.md"
       ],
-      "caseSuite": "docs/skill-evals/retention-skills.md",
+      "caseSuite": "docs/skill-evals/explicit-only-capabilities.md",
       "caseCoverage": "dedicated",
       "behavioralEvidence": {
         "status": "NOT_VERIFIED",
@@ -613,215 +706,20 @@
       "implementationEvidence": []
     },
     {
-      "id": "web-quality-audit",
-      "family": "Web and browser quality",
-      "scope": "Cross-disciplinary audit or major release",
-      "expectedOutput": "Severity-ranked findings with evidence, lab and field separated",
-      "routing": "When relevant",
+      "id": "photo-sourcing",
+      "family": "Experience and research",
+      "scope": "Place photos for new tools and redesigns, unknown photo source or license, photo QA",
+      "expectedOutput": "Credit records, place confirmation and license verdict per photo",
+      "routing": "When a page needs or reviews real-place photos",
       "authorization": "relevant-authorized-task",
       "documentedState": "documented",
-      "auditedSkillBlob": "88f10c38c90e335655961c28fa7a2a1814216ecd",
+      "auditedSkillBlob": "36e6946d8f3971cdd1e45143803afdc9d01ae642",
       "mirrors": [
-        ".agents/skills/web-quality-audit/SKILL.md",
-        ".claude/skills/web-quality-audit/SKILL.md",
-        ".github/skills/web-quality-audit/SKILL.md"
+        ".agents/skills/photo-sourcing/SKILL.md",
+        ".claude/skills/photo-sourcing/SKILL.md",
+        ".github/skills/photo-sourcing/SKILL.md"
       ],
-      "caseSuite": "docs/skill-evals/web-quality-audit.md",
-      "caseCoverage": "dedicated",
-      "behavioralEvidence": {
-        "status": "NOT_VERIFIED",
-        "runs": [],
-        "decision": "retain-pending-evidence"
-      },
-      "implementationEvidence": []
-    },
-    {
-      "id": "web-quality-performance",
-      "family": "Web and browser quality",
-      "scope": "Load, images, JS and requests",
-      "expectedOutput": "Before and after bytes, requests and LCP with each change named",
-      "routing": "When relevant",
-      "authorization": "relevant-authorized-task",
-      "documentedState": "documented",
-      "auditedSkillBlob": "ada9cec8de1bc0f118dcaf809f7c0ee79487f117",
-      "mirrors": [
-        ".agents/skills/web-quality-performance/SKILL.md",
-        ".claude/skills/web-quality-performance/SKILL.md",
-        ".github/skills/web-quality-performance/SKILL.md"
-      ],
-      "caseSuite": "docs/skill-evals/web-quality-performance.md",
-      "caseCoverage": "dedicated",
-      "behavioralEvidence": {
-        "status": "NOT_VERIFIED",
-        "runs": [],
-        "decision": "retain-pending-evidence"
-      },
-      "implementationEvidence": []
-    },
-    {
-      "id": "web-quality-core-web-vitals",
-      "family": "Web and browser quality",
-      "scope": "LCP, INP, CLS",
-      "expectedOutput": "Field and lab values per metric, the responsible element or interaction, and the fix",
-      "routing": "When relevant",
-      "authorization": "relevant-authorized-task",
-      "documentedState": "documented",
-      "auditedSkillBlob": "e2d5c5da25c65e33ec2b24899c1d8e8646df37a4",
-      "mirrors": [
-        ".agents/skills/web-quality-core-web-vitals/SKILL.md",
-        ".claude/skills/web-quality-core-web-vitals/SKILL.md",
-        ".github/skills/web-quality-core-web-vitals/SKILL.md"
-      ],
-      "caseSuite": "docs/skill-evals/web-quality-core-web-vitals.md",
-      "caseCoverage": "dedicated",
-      "behavioralEvidence": {
-        "status": "NOT_VERIFIED",
-        "runs": [],
-        "decision": "retain-pending-evidence"
-      },
-      "implementationEvidence": []
-    },
-    {
-      "id": "web-quality-accessibility",
-      "family": "Web and browser quality",
-      "scope": "Changed map, form or interface",
-      "expectedOutput": "Automated results plus a manual WCAG 2.2 checklist; never a compliance claim",
-      "routing": "When relevant",
-      "authorization": "relevant-authorized-task",
-      "documentedState": "documented",
-      "auditedSkillBlob": "77490e98b350a3532a6308a40b7fb33cfe97db0e",
-      "mirrors": [
-        ".agents/skills/web-quality-accessibility/SKILL.md",
-        ".claude/skills/web-quality-accessibility/SKILL.md",
-        ".github/skills/web-quality-accessibility/SKILL.md"
-      ],
-      "caseSuite": "docs/skill-evals/web-quality-accessibility.md",
-      "caseCoverage": "dedicated",
-      "behavioralEvidence": {
-        "status": "NOT_VERIFIED",
-        "runs": [],
-        "decision": "retain-pending-evidence"
-      },
-      "implementationEvidence": []
-    },
-    {
-      "id": "web-quality-seo",
-      "family": "Web and browser quality",
-      "scope": "Metadata, canonical, schema, indexed answers",
-      "expectedOutput": "Page checks with title and description lengths, canonical, Person and byline status, gate results",
-      "routing": "When relevant",
-      "authorization": "relevant-authorized-task",
-      "documentedState": "documented",
-      "auditedSkillBlob": "b88c80998070741474ca7b30b9e9875236ee306d",
-      "mirrors": [
-        ".agents/skills/web-quality-seo/SKILL.md",
-        ".claude/skills/web-quality-seo/SKILL.md",
-        ".github/skills/web-quality-seo/SKILL.md"
-      ],
-      "caseSuite": "docs/skill-evals/web-quality-seo.md",
-      "caseCoverage": "dedicated",
-      "behavioralEvidence": {
-        "status": "NOT_VERIFIED",
-        "runs": [],
-        "decision": "retain-pending-evidence"
-      },
-      "implementationEvidence": []
-    },
-    {
-      "id": "web-quality-best-practices",
-      "family": "Web and browser quality",
-      "scope": "Storage, embeds, third-party scripts, resilience",
-      "expectedOutput": "Third-party ledger, permission flows, storage, headers and console state with fixes",
-      "routing": "When relevant",
-      "authorization": "relevant-authorized-task",
-      "documentedState": "documented",
-      "auditedSkillBlob": "a608fc3c3a282f0b375cb7f9b7398a53ef7d53e3",
-      "mirrors": [
-        ".agents/skills/web-quality-best-practices/SKILL.md",
-        ".claude/skills/web-quality-best-practices/SKILL.md",
-        ".github/skills/web-quality-best-practices/SKILL.md"
-      ],
-      "caseSuite": "docs/skill-evals/web-quality-best-practices.md",
-      "caseCoverage": "dedicated",
-      "behavioralEvidence": {
-        "status": "NOT_VERIFIED",
-        "runs": [],
-        "decision": "retain-pending-evidence"
-      },
-      "implementationEvidence": []
-    },
-    {
-      "id": "playwright-browser-qa",
-      "family": "Web and browser quality",
-      "scope": "Changed interaction, map or major visual redesign",
-      "expectedOutput": "Actual responsive/keyboard/failure evidence and regression tests",
-      "routing": "Automatic for substantial interface work",
-      "authorization": "relevant-authorized-task",
-      "documentedState": "documented",
-      "auditedSkillBlob": "1c897f975c27a8d5f951de425f0a74b73c45cfb7",
-      "mirrors": [
-        ".agents/skills/playwright-browser-qa/SKILL.md",
-        ".claude/skills/playwright-browser-qa/SKILL.md",
-        ".github/skills/playwright-browser-qa/SKILL.md"
-      ],
-      "caseSuite": "docs/skill-evals/browser-qa-skills.md",
-      "caseCoverage": "dedicated",
-      "behavioralEvidence": {
-        "status": "NOT_VERIFIED",
-        "runs": [],
-        "decision": "retain-pending-evidence"
-      },
-      "implementationEvidence": [
-        {
-          "type": "product-proof-not-skill-effect",
-          "ref": "https://github.com/izworskic/chrisizworski-com/actions/runs/45437543443",
-          "note": "Duluth five-width map acceptance passed."
-        },
-        {
-          "type": "product-proof-not-skill-effect",
-          "ref": "https://github.com/izworskic/chrisizworski-com/actions/runs/45440868602",
-          "note": "Seven visual state comparisons passed."
-        }
-      ]
-    },
-    {
-      "id": "agent-browser-qa",
-      "family": "Web and browser quality",
-      "scope": "Authorized iterative browser diagnosis",
-      "expectedOutput": "Observed state, snapshots, console and network",
-      "routing": "Opt-in investigation; not regression replacement",
-      "authorization": "bounded-opt-in",
-      "documentedState": "documented",
-      "auditedSkillBlob": "259caff18e474fb0d6b39c1b8528d09321a0cb4f",
-      "mirrors": [
-        ".agents/skills/agent-browser-qa/SKILL.md",
-        ".claude/skills/agent-browser-qa/SKILL.md",
-        ".github/skills/agent-browser-qa/SKILL.md"
-      ],
-      "caseSuite": "docs/skill-evals/browser-qa-skills.md",
-      "caseCoverage": "dedicated",
-      "behavioralEvidence": {
-        "status": "NOT_VERIFIED",
-        "runs": [],
-        "decision": "retain-pending-evidence"
-      },
-      "implementationEvidence": []
-    },
-    {
-      "id": "skill-eval",
-      "family": "Agent governance and editorial",
-      "scope": "Skill creation, edits, audit or suspected misrouting",
-      "expectedOutput": "Fresh-context trigger/paired evidence",
-      "routing": "Required for skill changes; not a substitute for CI",
-      "authorization": "relevant-authorized-task",
-      "documentedState": "documented",
-      "auditedSkillBlob": "bb07477cc92a5282ea1ff0bb0e9fac9efb7e854f",
-      "mirrors": [
-        ".agents/skills/skill-eval/SKILL.md",
-        ".claude/skills/skill-eval/SKILL.md",
-        ".github/skills/skill-eval/SKILL.md"
-      ],
-      "caseSuite": "docs/skill-evals/agent-tooling-skills.md",
+      "caseSuite": "docs/skill-evals/photo-sourcing.md",
       "caseCoverage": "dedicated",
       "behavioralEvidence": {
         "status": "NOT_VERIFIED",
@@ -860,20 +758,54 @@
       ]
     },
     {
-      "id": "vercel-cost-guard",
-      "family": "Agent governance and editorial",
-      "scope": "Functions, cron, middleware, rewrites, caching, images or build cost",
-      "expectedOutput": "Actual usage and incremental cost record",
+      "id": "playwright-browser-qa",
+      "family": "Web and browser quality",
+      "scope": "Changed interaction, map or major visual redesign",
+      "expectedOutput": "Actual responsive/keyboard/failure evidence and regression tests",
+      "routing": "Automatic for substantial interface work",
+      "authorization": "relevant-authorized-task",
+      "documentedState": "documented",
+      "auditedSkillBlob": "1c897f975c27a8d5f951de425f0a74b73c45cfb7",
+      "mirrors": [
+        ".agents/skills/playwright-browser-qa/SKILL.md",
+        ".claude/skills/playwright-browser-qa/SKILL.md",
+        ".github/skills/playwright-browser-qa/SKILL.md"
+      ],
+      "caseSuite": "docs/skill-evals/browser-qa-skills.md",
+      "caseCoverage": "dedicated",
+      "behavioralEvidence": {
+        "status": "NOT_VERIFIED",
+        "runs": [],
+        "decision": "retain-pending-evidence"
+      },
+      "implementationEvidence": [
+        {
+          "type": "product-proof-not-skill-effect",
+          "ref": "https://github.com/izworskic/chrisizworski-com/actions/runs/45437543443",
+          "note": "Duluth five-width map acceptance passed."
+        },
+        {
+          "type": "product-proof-not-skill-effect",
+          "ref": "https://github.com/izworskic/chrisizworski-com/actions/runs/45440868602",
+          "note": "Seven visual state comparisons passed."
+        }
+      ]
+    },
+    {
+      "id": "public-data-scout",
+      "family": "Scientific and analytical intelligence",
+      "scope": "New external data feed",
+      "expectedOutput": "Primary-source ledger, rights and failure handling",
       "routing": "When relevant",
       "authorization": "relevant-authorized-task",
       "documentedState": "documented",
-      "auditedSkillBlob": "a4d7d92a7fc4bbbda6e300035f3d3d8192c4f39b",
+      "auditedSkillBlob": "ff2c8dd252f80b9f4278ddf86c9c68a9064b4983",
       "mirrors": [
-        ".agents/skills/vercel-cost-guard/SKILL.md",
-        ".claude/skills/vercel-cost-guard/SKILL.md",
-        ".github/skills/vercel-cost-guard/SKILL.md"
+        ".agents/skills/public-data-scout/SKILL.md",
+        ".claude/skills/public-data-scout/SKILL.md",
+        ".github/skills/public-data-scout/SKILL.md"
       ],
-      "caseSuite": "docs/skill-evals/agent-tooling-skills.md",
+      "caseSuite": "docs/skill-evals/experience-and-specialist-design-skills.md",
       "caseCoverage": "dedicated",
       "behavioralEvidence": {
         "status": "NOT_VERIFIED",
@@ -883,89 +815,65 @@
       "implementationEvidence": []
     },
     {
-      "id": "change-intake",
-      "family": "Network operations",
-      "scope": "Opening or starting any PR, overlapping PRs, review-provider outage",
-      "expectedOutput": "Intake line, overlap/cap compliance, risk-tiered provider-neutral exact-head review path; independent review for moderate, high and critical changes",
-      "routing": "Before any PR in this repository",
-      "authorization": "relevant-authorized-task",
-      "documentedState": "documented",
-      "auditedSkillBlob": "8d1c013bd5a02370b25982b9f8addcd8809356f3",
-      "mirrors": [
-        ".agents/skills/change-intake/SKILL.md",
-        ".claude/skills/change-intake/SKILL.md",
-        ".github/skills/change-intake/SKILL.md"
-      ],
-      "caseSuite": "docs/skill-evals/crew-operations-skills.md",
-      "caseCoverage": "dedicated",
-      "behavioralEvidence": {
-        "status": "NOT_VERIFIED",
-        "runs": [],
-        "decision": "retain-pending-evidence"
-      },
-      "implementationEvidence": []
-    },
-    {
-      "id": "freshness-watch",
-      "family": "Network operations",
-      "scope": "Live feeds, crons, scheduled commits and silently stale data",
-      "expectedOutput": "Freshness contract table and a portfolio-sentinel feed entry, or NOT MONITORED",
-      "routing": "When a live or scheduled-data tool ships or changes",
-      "authorization": "relevant-authorized-task",
-      "documentedState": "documented",
-      "auditedSkillBlob": "51b81c360c69d18fe061cadc19783ef093a6a718",
-      "mirrors": [
-        ".agents/skills/freshness-watch/SKILL.md",
-        ".claude/skills/freshness-watch/SKILL.md",
-        ".github/skills/freshness-watch/SKILL.md"
-      ],
-      "caseSuite": "docs/skill-evals/crew-operations-skills.md",
-      "caseCoverage": "dedicated",
-      "behavioralEvidence": {
-        "status": "NOT_VERIFIED",
-        "runs": [],
-        "decision": "retain-pending-evidence"
-      },
-      "implementationEvidence": []
-    },
-    {
-      "id": "incident-rollback",
-      "family": "Network operations",
-      "scope": "Production broken after a deploy, rollback or revert requests",
-      "expectedOutput": "Prepared rollback or revert, live verification and a postmortem entry",
-      "routing": "When production is affected; owner runs rollback and merge",
-      "authorization": "relevant-authorized-task",
-      "documentedState": "documented",
-      "auditedSkillBlob": "d67a90aa2f48070382a791b156205c6a0e859410",
-      "mirrors": [
-        ".agents/skills/incident-rollback/SKILL.md",
-        ".claude/skills/incident-rollback/SKILL.md",
-        ".github/skills/incident-rollback/SKILL.md"
-      ],
-      "caseSuite": "docs/skill-evals/crew-operations-skills.md",
-      "caseCoverage": "dedicated",
-      "behavioralEvidence": {
-        "status": "NOT_VERIFIED",
-        "runs": [],
-        "decision": "retain-pending-evidence"
-      },
-      "implementationEvidence": []
-    },
-    {
-      "id": "photo-sourcing",
+      "id": "rea",
       "family": "Experience and research",
-      "scope": "Place photos for new tools and redesigns, unknown photo source or license, photo QA",
-      "expectedOutput": "Credit records, place confirmation and license verdict per photo",
-      "routing": "When a page needs or reviews real-place photos",
+      "scope": "Explicit authorized reverse engineering target",
+      "expectedOutput": "Reproducible observations, not copied code/assets",
+      "routing": "Explicit owner request only",
+      "authorization": "explicit-owner-only",
+      "documentedState": "documented",
+      "auditedSkillBlob": "35a988a4fa7f94f808b1ebebe498acc79f44ce68",
+      "mirrors": [
+        ".agents/skills/rea/SKILL.md",
+        ".claude/skills/rea/SKILL.md"
+      ],
+      "caseSuite": "docs/skill-evals/explicit-only-capabilities.md",
+      "caseCoverage": "dedicated",
+      "behavioralEvidence": {
+        "status": "NOT_VERIFIED",
+        "runs": [],
+        "decision": "retain-pending-evidence"
+      },
+      "implementationEvidence": []
+    },
+    {
+      "id": "return-metrics",
+      "family": "Visitor retention",
+      "scope": "Measure return contract",
+      "expectedOutput": "Comparable GA4 evidence or NOT MEASURED",
+      "routing": "When relevant; read-only",
       "authorization": "relevant-authorized-task",
       "documentedState": "documented",
-      "auditedSkillBlob": "36e6946d8f3971cdd1e45143803afdc9d01ae642",
+      "auditedSkillBlob": "bff2f0e8e12471e67a39ce056e65d7053d56c741",
       "mirrors": [
-        ".agents/skills/photo-sourcing/SKILL.md",
-        ".claude/skills/photo-sourcing/SKILL.md",
-        ".github/skills/photo-sourcing/SKILL.md"
+        ".agents/skills/return-metrics/SKILL.md",
+        ".claude/skills/return-metrics/SKILL.md",
+        ".github/skills/return-metrics/SKILL.md"
       ],
-      "caseSuite": "docs/skill-evals/photo-sourcing.md",
+      "caseSuite": "docs/skill-evals/retention-skills.md",
+      "caseCoverage": "dedicated",
+      "behavioralEvidence": {
+        "status": "NOT_VERIFIED",
+        "runs": [],
+        "decision": "retain-pending-evidence"
+      },
+      "implementationEvidence": []
+    },
+    {
+      "id": "return-visit-design",
+      "family": "Visitor retention",
+      "scope": "Substantial new tool/rework or return problem",
+      "expectedOutput": "Return contract, or no meaningful return job",
+      "routing": "Automatic inside major Experience Investment",
+      "authorization": "relevant-authorized-task",
+      "documentedState": "documented",
+      "auditedSkillBlob": "4b97a69f7e2ad4d945ac84d07b3fc75c5dd1539b",
+      "mirrors": [
+        ".agents/skills/return-visit-design/SKILL.md",
+        ".claude/skills/return-visit-design/SKILL.md",
+        ".github/skills/return-visit-design/SKILL.md"
+      ],
+      "caseSuite": "docs/skill-evals/retention-skills.md",
       "caseCoverage": "dedicated",
       "behavioralEvidence": {
         "status": "NOT_VERIFIED",
@@ -989,52 +897,6 @@
         ".github/skills/search-demand/SKILL.md"
       ],
       "caseSuite": "docs/skill-evals/search-demand.md",
-      "caseCoverage": "dedicated",
-      "behavioralEvidence": {
-        "status": "NOT_VERIFIED",
-        "runs": [],
-        "decision": "retain-pending-evidence"
-      },
-      "implementationEvidence": []
-    },
-    {
-      "id": "opportunity-scout",
-      "family": "Search and discovery",
-      "scope": "Choosing the next tool, new tool ideas, before any new tool",
-      "expectedOutput": "Three briefs scored against the tool network registry bestFitScoring, or a rejection",
-      "routing": "Before experience-investment on any new tool",
-      "authorization": "relevant-authorized-task",
-      "documentedState": "documented",
-      "auditedSkillBlob": "19dcfffef86c3489f926c59a258404c1d1519d8c",
-      "mirrors": [
-        ".agents/skills/opportunity-scout/SKILL.md",
-        ".claude/skills/opportunity-scout/SKILL.md",
-        ".github/skills/opportunity-scout/SKILL.md"
-      ],
-      "caseSuite": "docs/skill-evals/opportunity-scout.md",
-      "caseCoverage": "dedicated",
-      "behavioralEvidence": {
-        "status": "NOT_VERIFIED",
-        "runs": [],
-        "decision": "retain-pending-evidence"
-      },
-      "implementationEvidence": []
-    },
-    {
-      "id": "custom-basemap",
-      "family": "Experience and research",
-      "scope": "Tool maps that look stock or depend on third-party tiles, shared network map style",
-      "expectedOutput": "Regional extract, host decision with range test, shared style and one pilot",
-      "routing": "When building or redesigning a tool map",
-      "authorization": "relevant-authorized-task",
-      "documentedState": "documented",
-      "auditedSkillBlob": "e2cce8ce4721ca20f632e77b62e5da1563e71d2c",
-      "mirrors": [
-        ".agents/skills/custom-basemap/SKILL.md",
-        ".claude/skills/custom-basemap/SKILL.md",
-        ".github/skills/custom-basemap/SKILL.md"
-      ],
-      "caseSuite": "docs/skill-evals/custom-basemap.md",
       "caseCoverage": "dedicated",
       "behavioralEvidence": {
         "status": "NOT_VERIFIED",
@@ -1090,6 +952,52 @@
       "implementationEvidence": []
     },
     {
+      "id": "skill-eval",
+      "family": "Agent governance and editorial",
+      "scope": "Skill creation, edits, audit or suspected misrouting",
+      "expectedOutput": "Fresh-context trigger/paired evidence",
+      "routing": "Required for skill changes; not a substitute for CI",
+      "authorization": "relevant-authorized-task",
+      "documentedState": "documented",
+      "auditedSkillBlob": "bb07477cc92a5282ea1ff0bb0e9fac9efb7e854f",
+      "mirrors": [
+        ".agents/skills/skill-eval/SKILL.md",
+        ".claude/skills/skill-eval/SKILL.md",
+        ".github/skills/skill-eval/SKILL.md"
+      ],
+      "caseSuite": "docs/skill-evals/agent-tooling-skills.md",
+      "caseCoverage": "dedicated",
+      "behavioralEvidence": {
+        "status": "NOT_VERIFIED",
+        "runs": [],
+        "decision": "retain-pending-evidence"
+      },
+      "implementationEvidence": []
+    },
+    {
+      "id": "stitch-concept-review",
+      "family": "Experience and research",
+      "scope": "Explicit Google Stitch request",
+      "expectedOutput": "Concept comparison, including local alternative",
+      "routing": "Explicit owner request only",
+      "authorization": "explicit-owner-only",
+      "documentedState": "documented",
+      "auditedSkillBlob": "63486f9aa7a22601d7f0bbe293896910421dbf2e",
+      "mirrors": [
+        ".agents/skills/stitch-concept-review/SKILL.md",
+        ".claude/skills/stitch-concept-review/SKILL.md",
+        ".github/skills/stitch-concept-review/SKILL.md"
+      ],
+      "caseSuite": "docs/skill-evals/explicit-only-capabilities.md",
+      "caseCoverage": "dedicated",
+      "behavioralEvidence": {
+        "status": "NOT_VERIFIED",
+        "runs": [],
+        "decision": "retain-pending-evidence"
+      },
+      "implementationEvidence": []
+    },
+    {
       "id": "tool-handoffs",
       "family": "Network operations",
       "scope": "Cross-tool links, shared place IDs, carrying place and date between tools",
@@ -1113,20 +1021,20 @@
       "implementationEvidence": []
     },
     {
-      "id": "answer-feedback",
-      "family": "Visitor retention",
-      "scope": "Whether visitors got their answer after a tool ships or changes",
-      "expectedOutput": "One-tap GA4 event and a read-back with sample size, or NOT MEASURED",
-      "routing": "When a new or redesigned tool ships",
+      "id": "vercel-cost-guard",
+      "family": "Agent governance and editorial",
+      "scope": "Functions, cron, middleware, rewrites, caching, images or build cost",
+      "expectedOutput": "Actual usage and incremental cost record",
+      "routing": "When relevant",
       "authorization": "relevant-authorized-task",
       "documentedState": "documented",
-      "auditedSkillBlob": "a6f39b33232f5173c753f919f2d4591682fe8d06",
+      "auditedSkillBlob": "a4d7d92a7fc4bbbda6e300035f3d3d8192c4f39b",
       "mirrors": [
-        ".agents/skills/answer-feedback/SKILL.md",
-        ".claude/skills/answer-feedback/SKILL.md",
-        ".github/skills/answer-feedback/SKILL.md"
+        ".agents/skills/vercel-cost-guard/SKILL.md",
+        ".claude/skills/vercel-cost-guard/SKILL.md",
+        ".github/skills/vercel-cost-guard/SKILL.md"
       ],
-      "caseSuite": "docs/skill-evals/answer-feedback.md",
+      "caseSuite": "docs/skill-evals/agent-tooling-skills.md",
       "caseCoverage": "dedicated",
       "behavioralEvidence": {
         "status": "NOT_VERIFIED",
@@ -1136,20 +1044,20 @@
       "implementationEvidence": []
     },
     {
-      "id": "ml-justification",
-      "family": "Hugging Face and machine learning",
-      "scope": "Proposed ML models, embeddings, semantic search, forecast challengers, Transformers.js",
-      "expectedOutput": "Offline three-way comparison against no-model baselines and a go or no-go",
-      "routing": "Bounded, opt-in",
+      "id": "visual-data-storytelling",
+      "family": "Scientific and analytical intelligence",
+      "scope": "Scientific charts, history and uncertainty",
+      "expectedOutput": "Legible truthful charts and accessible equivalent",
+      "routing": "Candidate; evaluate first",
       "authorization": "relevant-authorized-task",
-      "documentedState": "documented",
-      "auditedSkillBlob": "d6507fe5cd3e9c53764bf2f3509dd66bc6c678a0",
+      "documentedState": "candidate",
+      "auditedSkillBlob": "8c5a81755de21161c32d71062a3a3a4f38349ec6",
       "mirrors": [
-        ".agents/skills/ml-justification/SKILL.md",
-        ".claude/skills/ml-justification/SKILL.md",
-        ".github/skills/ml-justification/SKILL.md"
+        ".agents/skills/visual-data-storytelling/SKILL.md",
+        ".claude/skills/visual-data-storytelling/SKILL.md",
+        ".github/skills/visual-data-storytelling/SKILL.md"
       ],
-      "caseSuite": "docs/skill-evals/ml-justification.md",
+      "caseSuite": "docs/skill-evals/visual-data-storytelling.md",
       "caseCoverage": "dedicated",
       "behavioralEvidence": {
         "status": "NOT_VERIFIED",
@@ -1159,20 +1067,135 @@
       "implementationEvidence": []
     },
     {
-      "id": "hf-hub-research",
-      "family": "Hugging Face and machine learning",
-      "scope": "Read-only Hub model, dataset, license and revision research; recurring research scripts",
-      "expectedOutput": "Source ledger and an ACCEPT, EXPERIMENT, REJECT or NOT VERIFIED verdict",
-      "routing": "Bounded, opt-in",
+      "id": "web-quality-accessibility",
+      "family": "Web and browser quality",
+      "scope": "Changed map, form or interface",
+      "expectedOutput": "Automated results plus a manual WCAG 2.2 checklist; never a compliance claim",
+      "routing": "When relevant",
       "authorization": "relevant-authorized-task",
       "documentedState": "documented",
-      "auditedSkillBlob": "eb67e24bf4ee621bae48e3e3d104199908a56d96",
+      "auditedSkillBlob": "77490e98b350a3532a6308a40b7fb33cfe97db0e",
       "mirrors": [
-        ".agents/skills/hf-hub-research/SKILL.md",
-        ".claude/skills/hf-hub-research/SKILL.md",
-        ".github/skills/hf-hub-research/SKILL.md"
+        ".agents/skills/web-quality-accessibility/SKILL.md",
+        ".claude/skills/web-quality-accessibility/SKILL.md",
+        ".github/skills/web-quality-accessibility/SKILL.md"
       ],
-      "caseSuite": "docs/skill-evals/hf-hub-research.md",
+      "caseSuite": "docs/skill-evals/web-quality-accessibility.md",
+      "caseCoverage": "dedicated",
+      "behavioralEvidence": {
+        "status": "NOT_VERIFIED",
+        "runs": [],
+        "decision": "retain-pending-evidence"
+      },
+      "implementationEvidence": []
+    },
+    {
+      "id": "web-quality-audit",
+      "family": "Web and browser quality",
+      "scope": "Cross-disciplinary audit or major release",
+      "expectedOutput": "Severity-ranked findings with evidence, lab and field separated",
+      "routing": "When relevant",
+      "authorization": "relevant-authorized-task",
+      "documentedState": "documented",
+      "auditedSkillBlob": "88f10c38c90e335655961c28fa7a2a1814216ecd",
+      "mirrors": [
+        ".agents/skills/web-quality-audit/SKILL.md",
+        ".claude/skills/web-quality-audit/SKILL.md",
+        ".github/skills/web-quality-audit/SKILL.md"
+      ],
+      "caseSuite": "docs/skill-evals/web-quality-audit.md",
+      "caseCoverage": "dedicated",
+      "behavioralEvidence": {
+        "status": "NOT_VERIFIED",
+        "runs": [],
+        "decision": "retain-pending-evidence"
+      },
+      "implementationEvidence": []
+    },
+    {
+      "id": "web-quality-best-practices",
+      "family": "Web and browser quality",
+      "scope": "Storage, embeds, third-party scripts, resilience",
+      "expectedOutput": "Third-party ledger, permission flows, storage, headers and console state with fixes",
+      "routing": "When relevant",
+      "authorization": "relevant-authorized-task",
+      "documentedState": "documented",
+      "auditedSkillBlob": "a608fc3c3a282f0b375cb7f9b7398a53ef7d53e3",
+      "mirrors": [
+        ".agents/skills/web-quality-best-practices/SKILL.md",
+        ".claude/skills/web-quality-best-practices/SKILL.md",
+        ".github/skills/web-quality-best-practices/SKILL.md"
+      ],
+      "caseSuite": "docs/skill-evals/web-quality-best-practices.md",
+      "caseCoverage": "dedicated",
+      "behavioralEvidence": {
+        "status": "NOT_VERIFIED",
+        "runs": [],
+        "decision": "retain-pending-evidence"
+      },
+      "implementationEvidence": []
+    },
+    {
+      "id": "web-quality-core-web-vitals",
+      "family": "Web and browser quality",
+      "scope": "LCP, INP, CLS",
+      "expectedOutput": "Field and lab values per metric, the responsible element or interaction, and the fix",
+      "routing": "When relevant",
+      "authorization": "relevant-authorized-task",
+      "documentedState": "documented",
+      "auditedSkillBlob": "e2d5c5da25c65e33ec2b24899c1d8e8646df37a4",
+      "mirrors": [
+        ".agents/skills/web-quality-core-web-vitals/SKILL.md",
+        ".claude/skills/web-quality-core-web-vitals/SKILL.md",
+        ".github/skills/web-quality-core-web-vitals/SKILL.md"
+      ],
+      "caseSuite": "docs/skill-evals/web-quality-core-web-vitals.md",
+      "caseCoverage": "dedicated",
+      "behavioralEvidence": {
+        "status": "NOT_VERIFIED",
+        "runs": [],
+        "decision": "retain-pending-evidence"
+      },
+      "implementationEvidence": []
+    },
+    {
+      "id": "web-quality-performance",
+      "family": "Web and browser quality",
+      "scope": "Load, images, JS and requests",
+      "expectedOutput": "Before and after bytes, requests and LCP with each change named",
+      "routing": "When relevant",
+      "authorization": "relevant-authorized-task",
+      "documentedState": "documented",
+      "auditedSkillBlob": "ada9cec8de1bc0f118dcaf809f7c0ee79487f117",
+      "mirrors": [
+        ".agents/skills/web-quality-performance/SKILL.md",
+        ".claude/skills/web-quality-performance/SKILL.md",
+        ".github/skills/web-quality-performance/SKILL.md"
+      ],
+      "caseSuite": "docs/skill-evals/web-quality-performance.md",
+      "caseCoverage": "dedicated",
+      "behavioralEvidence": {
+        "status": "NOT_VERIFIED",
+        "runs": [],
+        "decision": "retain-pending-evidence"
+      },
+      "implementationEvidence": []
+    },
+    {
+      "id": "web-quality-seo",
+      "family": "Web and browser quality",
+      "scope": "Metadata, canonical, schema, indexed answers",
+      "expectedOutput": "Page checks with title and description lengths, canonical, Person and byline status, gate results",
+      "routing": "When relevant",
+      "authorization": "relevant-authorized-task",
+      "documentedState": "documented",
+      "auditedSkillBlob": "b88c80998070741474ca7b30b9e9875236ee306d",
+      "mirrors": [
+        ".agents/skills/web-quality-seo/SKILL.md",
+        ".claude/skills/web-quality-seo/SKILL.md",
+        ".github/skills/web-quality-seo/SKILL.md"
+      ],
+      "caseSuite": "docs/skill-evals/web-quality-seo.md",
       "caseCoverage": "dedicated",
       "behavioralEvidence": {
         "status": "NOT_VERIFIED",
@@ -1365,6 +1388,18 @@
       ],
       "boundary": "change-intake checks PR overlap and review-limit gates before starting work; skill-eval validates skill triggers and paired agent behavior; vercel-cost-guard audits incremental build, function, cron and caching cost.",
       "disposition": "retain-distinct"
+    },
+    {
+      "skills": [
+        "ais-os",
+        "movement-intelligence",
+        "geospatial-intelligence",
+        "data-contract-validation",
+        "freshness-watch",
+        "calibrated-prediction"
+      ],
+      "boundary": "AIS OS orchestrates maritime activation and source rights/coverage; the general specialists own trajectory, spatial, ingestion, ongoing monitoring and calibrated forecasting methods. Incident, experience and release leads remain authoritative.",
+      "disposition": "evaluate-routing-overlap"
     }
   ]
 }
