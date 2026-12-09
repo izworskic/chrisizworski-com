@@ -74,4 +74,10 @@ test('NWS points grid identity and NOAA SBLM4 sensor have honest API provenance'
  }finally{global.fetch=original;}
 });
 
-test('lake normalizer ignores jurisdiction metadata before Great Lakes basin matching',()=>{const {normalizeLake}=require('../lib/shorefeel/nearshore-noaa.js');assert.equal(normalizeLake('Lake Huron (Michigan jurisdiction)'),'Lake Huron');assert.equal(normalizeLake('Lake Erie - Michigan jurisdiction'),'Lake Erie');assert.equal(normalizeLake('Lake Michigan (Michigan jurisdiction)'),'Lake Michigan');});
+test('lake normalizer ignores jurisdiction metadata before Great Lakes basin matching',()=>{const {normalizeLake}=require('../lib/shorefeel/nearshore-noaa.js');assert.equal(normalizeLake('Lake Huron (Michigan jurisdiction)'),'Lake Huron');assert.equal(normalizeLake('Lake Erie - Michigan jurisdiction'),'Lake Erie');assert.equal(normalizeLake('Lake Michigan (Michigan jurisdiction)'),'Lake Michigan');assert.equal(normalizeLake('Saginaw Bay'),'Lake Huron');});
+
+test('Port Crescent day-use point is the documented Saginaw Bay / Lake Huron shoreline, not the campground entrance',()=>{
+ const b=require('../data/beaches.json').beaches.find(x=>x.slug==='port-crescent-state-park');
+ assert.equal(b.lat,44.0018);assert.equal(b.lng,-83.0732);assert.equal(b.lake,'Lake Huron');
+ assert.match(b.coordinateSource,/21MICH_WQX-320262/);assert.match(b.coordinatePrecision,/not a park entrance or campground pin/);
+});

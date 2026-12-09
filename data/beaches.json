@@ -347,8 +347,8 @@
     {
       "slug": "port-crescent-state-park",
       "name": "Port Crescent State Park",
-      "lat": 43.8678,
-      "lng": -83.0594,
+      "lat": 44.0018,
+      "lng": -83.0732,
       "lake": "Lake Huron",
       "region": "The Thumb",
       "county": "Huron",
@@ -363,7 +363,9 @@
         "Port Crescent State Park - Day Use",
         "Port Crescent Day Use Beach"
       ],
-      "summary": "Three miles of sandy Lake Huron shoreline near the tip of Michigan's Thumb."
+      "summary": "Three miles of sandy Lake Huron shoreline near the tip of Michigan's Thumb.",
+      "coordinateSource": "EPA Water Quality Portal, Michigan monitoring location 21MICH_WQX-320262 (NAD83; GPS unspecified), cross-checked against the Michigan DNR Port Crescent park map showing Saginaw Bay on the park's north side.",
+      "coordinatePrecision": "Beach-program day-use monitoring location; no horizontal accuracy metadata; not a park entrance or campground pin."
     },
     {
       "slug": "caseville-county-park",
