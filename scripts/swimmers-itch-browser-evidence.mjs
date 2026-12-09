@@ -100,6 +100,7 @@ try{
   await page.waitForFunction(()=>!document.querySelector("#refresh").disabled);
   assert.ok(await page.locator("#map .shore").count()>20,"verified combined Glen geometry required");
   assert.match(await page.locator("#map-scope").textContent(),/connected Glen Lake/);
+  await page.goto(url);await page.waitForFunction(()=>!document.querySelector("#refresh").disabled);assert.match(await page.locator("#last-lake").textContent(),/Glen Lake/,"default load must not replace last explicit lake");await page.locator("#last-lake").click();await page.waitForFunction(()=>!document.querySelector("#refresh").disabled);assert.equal(await page.locator("#lake").inputValue(),"glen");
   await page.locator("#try").click();
   await page.screenshot({path:screenshots+"/glen-"+width+".png",fullPage:true});
   await page.locator("#lake-search").fill("Long Lake");await page.getByRole("button",{name:"Find lake",exact:true}).click();await page.waitForFunction(()=>document.querySelectorAll(".lake-result").length>1);assert.equal(await page.locator("#lake").inputValue(),"glen");const firstCount=await page.locator(".lake-result").count();await page.locator("#lake-more").click();await page.waitForFunction(n=>document.querySelectorAll(".lake-result").length>n,firstCount);

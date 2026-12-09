@@ -1173,6 +1173,16 @@
    "href": "/great-lakes-buoys/"
   },
   {
+   "id": "michigan-swimmers-itch",
+   "title": "Michigan Swimmer’s Itch Guide",
+   "tags": "planning boating",
+   "place": "",
+   "kind": "Research and shoreline conditions",
+   "description": "Find documented inland lake history, compare observed shoreline winds and review prevention and official notices.",
+   "months": "5,6,7,8,9",
+   "href": "/michigan-swimmers-itch/"
+  },
+  {
    "id": "beach-report",
    "title": "Michigan Beach Report, Live Conditions, Closures, and Daily Summer Ranking",
    "tags": "planning boating",
