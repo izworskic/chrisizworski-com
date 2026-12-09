@@ -323,3 +323,9 @@
   }
   #main-answer .maparea #map{height:160px;min-height:0}
 }
+
+
+/* Recover the final mobile first-screen gap without shrinking the shoreline map. */
+@media(max-width:680px){
+  #main-answer .maparea{margin-top:-23px}
+}
