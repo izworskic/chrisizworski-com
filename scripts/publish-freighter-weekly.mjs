@@ -3,7 +3,13 @@
 // What it does:
 //   1. Copies the episode MP3 to public/audio/freighter-weekly/<slug>.mp3
 //      (or links to an already-uploaded public Blob via --audio-url).
-//      Keeps the four newest episodes and their available assets.
+//      The archive is permanent: every episode stays in episodes.json
+//      and every local MP3 and transcript stays in
+//      public/audio/freighter-weekly/, and the player lists them all
+//      under Past episodes. Nothing is ever pruned, so an old
+//      episode's link never breaks. Cost is about 6 MB of repo per
+//      episode (roughly 300 MB a year); pre-uploaded Blob audio via
+//      --audio-url is the long-term answer when the repo gets heavy.
 //   2. Copies script.txt next to it as <slug>-transcript.txt.
 //   3. Prepends the episode to data/freighter-weekly/episodes.json.
 //   4. Re-renders the player section on
@@ -23,7 +29,7 @@
 //
 // No ad changes, ever. The player has no autoplay and the episode list is
 // plain HTML, so it works with JavaScript disabled.
-import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 
 const args = process.argv.slice(2);
@@ -84,8 +90,8 @@ if (external) {
 const episode = { date, title, slug, durationSeconds, durationLabel: durationLabel(durationSeconds),
   description, audio: audioUrl, transcript: `/audio/freighter-weekly/${slug}-transcript.txt` };
 const sorted = [episode, ...episodes].sort((a, b) => b.date.localeCompare(a.date) || b.slug.localeCompare(a.slug));
-const retained = sorted.slice(0, 4);
-if (!retained.some((e) => e.slug === slug)) fail('episode is outside the four newest dates');
+// Full archive: every episode stays listed, no four-newest cap.
+const retained = sorted;
 const start = '<!-- freighter-weekly:start -->';
 const end = '<!-- freighter-weekly:end -->';
 const anchor = '  <aside class="layup-handoff"';
@@ -117,17 +123,8 @@ cpSync(scriptPath, join(audioDir, `${slug}-transcript.txt`));
 writeFileSync(episodesPath, `${JSON.stringify(retained, null, 2)}\n`);
 writeFileSync(trackerPath, next);
 
-// Prune only recognized local episode assets that are no longer linked.
-// Remote audio is never deleted by this publisher.
-const linked = new Set(retained.flatMap((e) => [e.audio, e.transcript]));
-for (const old of sorted.slice(4)) {
-  for (const asset of [old.audio, old.transcript]) {
-    if (typeof asset === 'string' && asset.startsWith(localPrefix) &&
-        !linked.has(asset) && /^[a-z0-9-]+(?:\.mp3|-transcript\.txt)$/.test(asset.slice(localPrefix.length))) {
-      rmSync(join(audioDir, asset.slice(localPrefix.length)), { force: true });
-    }
-  }
-}
+// No pruning: the archive keeps every episode's audio and transcript.
+// Remote audio is never deleted by this publisher either.
 
 console.log(`published "${title}" (${date}, ${durationLabel(durationSeconds)})`);
 console.log('changed:');
