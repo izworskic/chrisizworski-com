@@ -19,7 +19,7 @@ name AND location.
 Run:  python3 -I scripts/ice/build_lake_freeze_climatology.py OUTDIR
 Needs pyshp (pip install pyshp).
 """
-import csv, io, json, math, os, statistics, sys, time, urllib.error, urllib.request, zipfile
+import csv, datetime, io, json, math, os, statistics, sys, time, urllib.error, urllib.request, zipfile
 
 SPATIAL_ITEM = "57d97341e4b090824ffb0e6f"
 METRICS_ITEM = "57d9e887e4b090824ffb1098"
@@ -119,6 +119,32 @@ def lakes_from_shapefile():
     return lakes
 
 
+def season_day(raw, col):
+    """Return a day number on a fixed non-leap calendar, or None.
+
+    The release documents ice dates as day of year (ice-on in January or
+    February carries +365). Some files store ISO dates instead; those are
+    mapped onto 2001 (Feb 29 becomes Feb 28) so leap years do not shift the
+    typical date, and an ice-on date from January to June gets +365."""
+    s = raw.strip()
+    if not s or s.upper() in ("NA", "NAN", "NULL"):
+        return None
+    try:
+        x = float(s)
+        return x if math.isfinite(x) else None
+    except ValueError:
+        pass
+    try:
+        d = datetime.date.fromisoformat(s[:10])
+    except ValueError:
+        return None
+    day = min(d.day, 28) if d.month == 2 and d.day == 29 else d.day
+    n = datetime.date(2001, d.month, day).timetuple().tm_yday
+    if col == "ice_on_date" and d.month <= 6:
+        n += 365
+    return float(n)
+
+
 def pct(vals, q):
     v = sorted(vals)
     k = (len(v) - 1) * q
@@ -147,6 +173,7 @@ def main(outdir):
     print("site col", header[sid_i], "year col", year_i, "ice cols",
           [header[i] for i in ice_cols], flush=True)
     vals, years, sample, rows = {}, set(), [], {}
+    raw_seen = {i: [] for i in ice_cols}
     for row in reader:
         if len(sample) < 60:
             sample.append(row)
@@ -158,15 +185,15 @@ def main(outdir):
         rows[sid] = rows.get(sid, 0) + 1
         d = vals.setdefault(sid, {i: [] for i in ice_cols})
         for i in ice_cols:
-            try:
-                x = float(row[i])
-            except ValueError:
-                continue
-            if math.isfinite(x):
+            if len(raw_seen[i]) < 8 and row[i].strip():
+                raw_seen[i].append(row[i])
+            x = season_day(row[i], lower[i])
+            if x is not None:
                 d[i].append(x)
     with open(os.path.join(outdir, "metrics_sample.tsv"), "w") as fh:
         for r in [header] + sample:
             fh.write("\t".join(r) + "\n")
+    print("raw ice values:", {header[i]: raw_seen[i] for i in ice_cols}, flush=True)
     ys = sorted(years)
     print("years:", ys[:2], ys[-2:], len(ys), flush=True)
     cols = ["site_id", "name", "gnis_id", "lat", "lon", "area_km2", "rows"]
