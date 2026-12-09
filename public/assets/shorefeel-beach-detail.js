@@ -78,6 +78,7 @@
     if(!data||data.beach!==slug||data.status!=='forecast-based')
       return unavailable(data?.reason||'Current weather source did not return a verified beach-area forecast.');
     if(region==='ca')showCA(data);else showUS(data);
+    import('/assets/shorefeel-day-planner.mjs').then(m=>m.mountAfter($('feel-lake-effect'),m.legacyRow(region,data),{unit:region==='ca'?'C':'F'})).catch(()=>{});
     const report=$('shorefeel-live');if(report)report.dataset.status='forecast';
   }).catch(()=>unavailable('The weather service could not be reached. Official park and beach-advisory links remain available below.'));
 })();

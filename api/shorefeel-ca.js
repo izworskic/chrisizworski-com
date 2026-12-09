@@ -19,7 +19,8 @@ async function lookup(beach,now=new Date(),options={}){
   try{
     const [forecast,water]=await Promise.all([(options.read||retrieve)(url),options.includeWater===false?Promise.resolve(null):nearbyWater(beach,now)]);
     const answer=interpret(beach,forecast,now,water);
-    if(options.unified&&options.includeWater!==false&&answer.status==='forecast-based')answer.hours=require('../lib/shorefeel/canada.js').forecastHours(beach,forecast,now);
+    if(options.includeWater!==false&&answer.status==='forecast-based')answer.hours=require('../lib/shorefeel/visit-planner.js').attachHourEvidence(
+      require('../lib/shorefeel/canada.js').forecastHours(beach,forecast,now),beach,answer.shorelineRealFeel?.water,now);
     return answer;
   }
   catch{return empty(beach,'Environment Canada hourly forecasts could not be retrieved.');}

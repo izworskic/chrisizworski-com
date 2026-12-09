@@ -1,0 +1,13 @@
+.sf-day{box-sizing:border-box;margin:1rem 0;padding:1rem;border:1px solid #8badae;border-radius:.75rem;background:#f2f7f5;color:#183c42;min-width:0;max-width:100%;overflow-wrap:anywhere;text-align:left}
+.sf-day h3{font-size:1.2rem;line-height:1.25;margin:0 0 .5rem;color:#183c42}
+.sf-day p{margin:.55rem 0;line-height:1.5;color:#183c42}
+.sf-day .sf-day-label{display:block;font-weight:650;margin:.75rem 0 .25rem}
+.sf-day select,.sf-day button{box-sizing:border-box;min-height:44px;border:1px solid #386d73;border-radius:.4rem;background:#fff;color:#183c42;font:inherit;padding:.5rem;max-width:100%}
+.sf-day select{width:100%}.sf-day select:focus-visible,.sf-day button:focus-visible{outline:3px solid #174e7c;outline-offset:2px}
+.sf-day-actions{display:flex;gap:.5rem;flex-wrap:wrap;margin:.75rem 0}
+.sf-day-reading{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.5rem}
+.sf-day-metric{display:flex;flex-direction:column;gap:.35rem;padding:.65rem;background:#fff;border-radius:.4rem;min-width:0}
+.sf-day-metric strong{font-size:1.35rem;line-height:1.15;color:#183c42}
+.sf-day-metric span,.sf-day-source,.sf-day-water{font-size:.88rem}
+.sf-day-water{grid-column:1/-1}.sf-day-intro,.sf-day-source,.sf-day-empty{font-size:.9rem}
+@media(max-width:540px){.sf-day-reading{grid-template-columns:repeat(2,minmax(0,1fr))}.sf-day-metric:nth-child(3){grid-column:1/-1}.sf-day{padding:.75rem}.sf-day-actions button{width:100%}}

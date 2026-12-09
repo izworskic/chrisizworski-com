@@ -636,6 +636,12 @@
   async function load() {
     bindControls();
     initializeFromQuery();
+    if (pageType === "detail" && beachSlug) {
+      var plannerAnchor = document.querySelector("[data-shorefeel]");
+      import('/assets/shorefeel-day-planner.mjs').then(function (m) {
+        return m.mountRegistered(plannerAnchor, 'mi:' + beachSlug);
+      }).catch(function () {});
+    }
     try {
       var endpoint = "/api/beaches" + (beachSlug ? "?slug=" + encodeURIComponent(beachSlug) : "");
       var response = await fetch(endpoint, { headers: { Accept: "application/json" } });

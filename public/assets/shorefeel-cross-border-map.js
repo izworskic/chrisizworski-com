@@ -36,10 +36,16 @@
  }
  function clearDetail(){
   if(detailRequest)detailRequest.abort();
-  selected=null;detailRow=null;$('gl-detail').hidden=true;$('gl-select-hint').hidden=false;
+  selected=null;detailRow=null;plannerRevision++;$('gl-detail').hidden=true;$('gl-select-hint').hidden=false;
   const u=new URL(location.href);u.searchParams.delete('id');u.searchParams.delete('beach');history.replaceState(null,'',u);
  }
+ let plannerRevision=0;
  function renderHours(row){
+  const revision=++plannerRevision,anchor=$('gl-hour-section');
+  if(anchor.nextElementSibling?.hasAttribute('data-sf-day-planner'))anchor.nextElementSibling.remove();
+  if(row?.hours?.length)import('/assets/shorefeel-day-planner.mjs').then(m=>{
+   if(revision===plannerRevision&&selected)m.mountAfter(anchor,row,{unit:units});
+  }).catch(()=>{});
   const target=$('gl-hours');target.replaceChildren();
   const rows=(row.hours||[]).filter(h=>Number.isFinite(h.feelsLikeF)&&Number.isFinite(Date.parse(h.validAt))&&Date.parse(h.validAt)+3600000>now());
   $('gl-hour-section').hidden=!rows.length;
