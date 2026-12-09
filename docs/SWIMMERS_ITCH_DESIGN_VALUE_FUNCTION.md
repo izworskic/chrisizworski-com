@@ -26,3 +26,10 @@ Proposed indexable root and eight distinct lake evidence pages, self-canonicals,
 
 ## Acceptance record
 Source review and implementation candidate only. No local checkout available (GitHub DNS blocked in author runtime). Unit/browser/full CI evidence must be read from exact-head workflow results; five-second/15-second recognition, independent EVS, visual benchmark, real users, source rights, Foundry replay and Sentinel unchanged-contract verification NOT MEASURED / NOT VERIFIED. Do not merge.
+
+
+## 2026-12-09 source-provenance audit for the design repair
+
+Primary scientific and prevention references were rechecked against the publisher/agency records: the 2018 Michigan qPCR cercariometry paper (five northern Michigan lakes; sampled DNA is not a live viable-parasite reading), the 2020 Crystal Lake exposure/wind study, the 2024 brood-relocation study, and CDC prevention guidance. The guide links to the original sources rather than reproducing their text. The official hydrography REST service identifies `State of Michigan` as service copyright and exposes layers 17 (Hydrography Polygons) and 23 (Lake Polygons). On 2026-12-09, the two layer `iteminfo` records returned empty `licenseInfo` and `accessInformation` fields. The linked statewide program page documents the program, but no dataset-specific commercial reuse terms for these two layers were located. Therefore the page preserves State of Michigan attribution and links the service, but **commercial reuse permission remains NOT VERIFIED**. Do not infer a license from an `OpenData` service path or public endpoint. This remains a release hold for a commercial site until the owning agency publishes applicable terms or the owner supplies written authorization. This is a source-rights finding, not a claim that the geometry is inaccurate.
+
+Accessibility work adds an automated axe-core WCAG 2.2 A/AA and best-practice scan to all four decision-guide viewports, plus keyboard operation and explicit map/remembered-label geometry checks. Automated zero-violation results do not establish WCAG conformance; screen-reader testing and manual zoom/reflow remain separate checks.
