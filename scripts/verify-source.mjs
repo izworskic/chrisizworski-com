@@ -520,7 +520,8 @@ const committedDriftHashEntries = [
   ["/au-sable-river/", "fa36c47fb8f61618e4f52f8db6ba56e6f3d630e178cc137499f00a6fc4dfef42"],
   // Nov 29: source-reviewed historical corrections and mobile roster; pin exact reviewed content until next clean production crawl.
   ["/edmund-fitzgerald/", "2af9140c52edc709cfbe06a8529c237f5c2f336fb75dab7c63466cb680d9c918"],
-  ["/heirloom-seed-saving-guide/", "2e5d3c53110102a7f6784f3c7f6ac86b1f9be6840f297a515ead80111c1b6e87"],
+  // Dec 9 2026: repinned after the page-specific social preview image correction; page copy is unchanged.
+  ["/heirloom-seed-saving-guide/", "65c71047da25d3e9779b9e4ee6e5b8b1a78ab3c0f5702202d45e4b52e8764c70"],
   ["/michigan-paddling/pere-marquette/", "9f5d099de514fc829c4315ac3487500f8572761596ba797d66ca463d8df00ec2"],
   // Aug 19 2026: stamp-freshness corrected dateModified and the matching sitemap
   // lastmod on these routes to their real last content commit. Verified line by
@@ -572,7 +573,8 @@ const committedDriftHashEntries = [
   ["/great-lakes-beaches/wilderness-state-park/", "5caea63bf19bea813d01fa935317acd020edfcd0c8e41357af67c1dc35c9802e"],
   // Nov. 12 owner-approved homepage dateModified/lastmod correction updates the exact reputation sitemap SHA-256; retain strict parity protection, not an exemption.
   ["/sitemap-reputation.xml", "e071c8b4c308931a56d96ae50f967fc2c02e89d8b05a3bec712e757809b747ee"],
-  ["/zone-6a-planting-calendar/", "3b34180a82558e2df887dc238ad31dc8d1995e465b3e5d81972ddec260414565"],
+  // Dec 9 2026: repinned after the page-specific social preview image correction; page copy is unchanged.
+  ["/zone-6a-planting-calendar/", "bb7b7b8f877bbd848251931a676654cc0a1ceba68d4c3f848c8128013e4fea40"],
   ["/great-lakes-beaches/ludington-state-park/", "0bf715840798576ecf6dec3cc4cbeb5a0d895dc619f57b6160f809d31606ec5e"],
   ["/great-lakes-beaches/holland-state-park/", "7b992f5c0a18855ff2d98adacaed67aef89d031f11101ac010f44ddd9cf57f92"],
   ["/great-lakes-beaches/frankfort-beach/", "6b00763e9e8f17b58cd18844da851f877cd58571be3781e5dc810a96e1dfa6b8"],
