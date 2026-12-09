@@ -36,11 +36,13 @@ export default async function handler(request) {
         status: 400, headers: { ...BASE_HEADERS, 'cache-control': 'no-store' }
       });
     }
-    // NOAA refreshes this product every few hours; one hour of CDN cache per route.
+    // NOAA refreshes this product every few hours: one hour of CDN cache per complete
+    // route answer, two minutes when NOAA failed for any airport so a blip is not kept.
     const result = await collectStormOdds(codes);
+    const complete = result.status === 'available' && result.airports.every((a) => a.errors.length === 0);
     return new Response(JSON.stringify(result), {
       status: result.status === 'unavailable' ? 503 : 200,
-      headers: { ...BASE_HEADERS, 'cache-control': result.status === 'available'
+      headers: { ...BASE_HEADERS, 'cache-control': complete
         ? 'public, max-age=0, s-maxage=3600, stale-while-revalidate=1800'
         : 'public, max-age=0, s-maxage=120' }
     });

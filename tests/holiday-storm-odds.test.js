@@ -15,6 +15,14 @@ const RUN_TEXT = '12Z 2026/12/09';
 const RUN = 1796817600000;
 const feature = (prob, hoursAfterRun, inittime = RUN_TEXT) => ({ attributes: { prob, inittime, validstartdatetime: RUN + hoursAfterRun * HOUR } });
 
+// A run text for the most recent 6-hour cycle, so API tests do not depend on the calendar.
+function currentRun() {
+  const t = Math.floor((Date.now() - HOUR) / (6 * HOUR)) * 6 * HOUR;
+  const d = new Date(t);
+  const p = (n) => String(n).padStart(2, '0');
+  return { text: p(d.getUTCHours()) + 'Z ' + d.getUTCFullYear() + '/' + p(d.getUTCMonth() + 1) + '/' + p(d.getUTCDate()), ms: t };
+}
+
 function fakeNoaa({ point = () => [], run = [{ attributes: { inittime: RUN_TEXT } }], fail = () => false } = {}) {
   const calls = [];
   const fetcher = async (url) => {
@@ -84,6 +92,24 @@ test('collection queries only the route airports, flags gaps and never calls out
   assert.ok(calls.includes(pointQuery(LAYERS.major, AIRPORT_COORDS.ORD[0], AIRPORT_COORDS.ORD[1])));
 });
 
+test('a slow run lookup does not blank odds the point answers already carry', async () => {
+  const now = new Date(RUN + 3 * HOUR);
+  const { fetcher } = fakeNoaa({ point: (layer) => layer === LAYERS.moderate ? [feature(20, 66)] : [], fail: (url) => url === runQuery() });
+  const result = await collectStormOdds(['ORD'], now, fetcher);
+  assert.equal(result.status, 'available');
+  assert.equal(result.issuedAt, '2026-12-09T12:00:00.000Z');
+  assert.equal(result.airports[0].days.find((d) => d.date === '2026-12-12').moderate, 20);
+  // The one-row run lookup is cut off by design; that is not an error.
+  const oneRow = async (url) => url === runQuery()
+    ? { ok: true, json: async () => ({ features: [{ attributes: { inittime: RUN_TEXT } }], exceededTransferLimit: true }) }
+    : { ok: true, json: async () => ({ features: [] }) };
+  const quiet = await collectStormOdds(['ORD'], now, oneRow);
+  assert.equal(quiet.status, 'available');
+  assert.ok(quiet.airports[0].days.every((d) => d.moderate === 0 && d.major === 0), 'no contour anywhere on the route');
+  assert.match(runQuery(), /resultRecordCount=1/);
+  assert.match(runQuery(), /orderByFields=idp_filedate\+DESC/);
+});
+
 test('an empty, failed, malformed or old NOAA run is never shown as low odds', async () => {
   const now = new Date(RUN + 3 * HOUR);
   assert.equal((await collectStormOdds(['ORD'], now, fakeNoaa({ run: [] }).fetcher)).status, 'unavailable');
@@ -108,20 +134,31 @@ test('edge API accepts only one canonical route key and caches available odds fo
     assert.equal(response.status, 400, bad);
     assert.equal(response.headers.get('cache-control'), 'no-store');
   }
+  const run = currentRun();
   const original = globalThis.fetch;
-  globalThis.fetch = fakeNoaa({ point: () => [feature(20, 18)] }).fetcher;
+  const live = (failPoints) => fakeNoaa({
+    run: [{ attributes: { inittime: run.text } }],
+    point: () => [{ attributes: { prob: 20, inittime: run.text, validstartdatetime: run.ms + 24 * HOUR } }],
+    fail: (url) => failPoints && url !== runQuery()
+  }).fetcher;
   try {
-    const response = await handler(new Request('https://example.org/api/holiday-airport-weather?view=storm&codes=LGA,ORD'));
-    const body = await response.json();
+    globalThis.fetch = live(false);
+    let response = await handler(new Request('https://example.org/api/holiday-airport-weather?view=storm&codes=LGA,ORD'));
+    let body = await response.json();
+    assert.equal(response.status, 200);
+    assert.equal(body.status, 'available');
     assert.match(response.headers.get('x-robots-tag'), /noindex/);
-    // Against a real clock this fixture's run may be stale; both states are valid answers.
-    if (body.status === 'available') {
-      assert.equal(response.status, 200);
-      assert.equal(response.headers.get('cache-control'), 'public, max-age=0, s-maxage=3600, stale-while-revalidate=1800');
-    } else {
-      assert.equal(body.status, 'stale');
-      assert.equal(response.headers.get('cache-control'), 'public, max-age=0, s-maxage=120');
-    }
+    assert.equal(response.headers.get('cache-control'), 'public, max-age=0, s-maxage=3600, stale-while-revalidate=1800');
+    globalThis.fetch = live(true);
+    response = await handler(new Request('https://example.org/api/holiday-airport-weather?view=storm&codes=LGA,ORD'));
+    body = await response.json();
+    assert.equal(body.status, 'available');
+    assert.deepEqual(body.airports.map((a) => a.errors.length), [1, 1]);
+    assert.equal(response.headers.get('cache-control'), 'public, max-age=0, s-maxage=120', 'a NOAA blip is not cached for an hour');
+    globalThis.fetch = async () => ({ ok: false, status: 500, json: async () => ({}) });
+    response = await handler(new Request('https://example.org/api/holiday-airport-weather?view=storm&codes=ORD'));
+    assert.equal(response.status, 503);
+    assert.equal(response.headers.get('cache-control'), 'public, max-age=0, s-maxage=120');
   } finally { globalThis.fetch = original; }
   const src = fs.readFileSync('api/holiday-airport-weather.js', 'utf8');
   assert.ok(src.includes("search === '?view=faa'"), 'FAA key unchanged');
