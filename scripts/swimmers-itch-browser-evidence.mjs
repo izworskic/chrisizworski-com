@@ -83,7 +83,7 @@ try{
   await page.waitForFunction(()=>document.querySelector("#mapname").textContent.includes("Higgins Lake")&&!document.querySelector("#refresh").disabled);
   const touchHeights=await page.evaluate(()=>[document.querySelector("#lake-search").getBoundingClientRect().height,document.querySelector("#lake-search-form button").getBoundingClientRect().height]);assert.ok(touchHeights.every(h=>h>=44),"primary search touch targets must be at least 44px");
   await page.locator("#lake").selectOption("crystal");await page.waitForFunction(()=>!document.querySelector("#refresh").disabled);
-  assert.equal(await page.locator("#lake option").count(),Object.keys(LAKES).length);
+  assert.ok(await page.locator("#lake option").count()>=Object.keys(LAKES).length,"curated lake choices remain available after discovery");assert.equal(await page.locator("#lake").inputValue(),"crystal");
   assert.ok(await page.locator("#map .shore").count()>20,"verified Crystal geometry required");
   assert.equal(await page.locator("#try").isEnabled(),true);
   await page.locator("#try").click();
