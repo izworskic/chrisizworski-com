@@ -117,7 +117,7 @@ async function buildBeachForecast(placeKey,cells,now){
   if(!out.length)return {status:'unavailable',reason:'No beach had both an eligible recent GLSEA analysis and a model reference',cycle:cycle.time.toISOString()};
   return {status:'available',cycle:cycle.time.toISOString(),beaches:out,
     source:{name:'NOAA Lake Michigan-Huron Operational Forecast System (LMHOFS)',url:'https://tidesandcurrents.noaa.gov/ofs/lmhofs/lmhofs.html'},
-    method:'Measured level (NOAA satellite pixel) plus the lake model\'s own forecast change. The model\'s absolute temperature is not used: it ran about 3.8°F off buoys.',
+    method:'Daily analyzed NOAA satellite surface temperature plus the lake model\\'s own forecast change. The GLSEA analysis date is not a per-pixel acquisition time. The model\\'s absolute temperature is not used: it ran about 3.8°F off buoys.',
     validation:{period:BACKTEST.period,n24h:BACKTEST.leadResults['24h'].n,
       errorNowF:BACKTEST.satelliteVsBuoyMAE_F,error24hF:BACKTEST.leadResults['24h'].persistencePlusModelChangeMAE_F,error48hF:BACKTEST.leadResults['48h'].persistencePlusModelChangeMAE_F,
       coolingWatch:{caughtRealDrops:BACKTEST.coolingWatch.caught,of:BACKTEST.coolingWatch.realDrops3F,precisionPct:BACKTEST.coolingWatch.precisionPct},
