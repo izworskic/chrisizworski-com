@@ -77,6 +77,12 @@ try{
   await page.goto(url);
   assert.equal(await page.getByRole("link",{name:"DNR list of state parks with buoyed swimming areas"}).getAttribute("href"),"https://www.michigan.gov/dnr/education/safety-info/beach-safety");
   await page.waitForFunction(()=>!document.querySelector("#refresh").disabled);
+  await page.locator("#lake-search").fill("Higgins Lake");await page.locator("#lake-search").focus();await page.keyboard.press("Tab");
+  assert.ok(await page.evaluate(()=>document.activeElement.tagName==="BUTTON"&&document.activeElement.textContent.trim()==="Find lake"),"primary search action must be keyboard reachable");await page.keyboard.press("Enter");
+  await page.waitForFunction(()=>document.querySelectorAll(".lake-result").length===1);await page.locator(".lake-result").first().focus();await page.keyboard.press("Enter");
+  await page.waitForFunction(()=>document.querySelector("#mapname").textContent.includes("Higgins Lake")&&!document.querySelector("#refresh").disabled);
+  const touchHeights=await page.evaluate(()=>[document.querySelector("#lake-search").getBoundingClientRect().height,document.querySelector("#lake-search-form button").getBoundingClientRect().height]);assert.ok(touchHeights.every(h=>h>=44),"primary search touch targets must be at least 44px");
+  await page.locator("#lake").selectOption("crystal");await page.waitForFunction(()=>!document.querySelector("#refresh").disabled);
   assert.equal(await page.locator("#lake option").count(),Object.keys(LAKES).length);
   assert.ok(await page.locator("#map .shore").count()>20,"verified Crystal geometry required");
   assert.equal(await page.locator("#try").isEnabled(),true);
@@ -106,7 +112,7 @@ try{
    await page.locator("#lake-search").fill(lakeName+", "+county);await page.getByRole("button",{name:"Find lake",exact:true}).click();await page.waitForFunction(()=>document.querySelectorAll(".lake-result").length===1);
    await page.locator(".lake-result").first().click();await page.waitForFunction(name=>document.querySelector("#mapname").textContent.includes(name)&&!document.querySelector("#refresh").disabled,lakeName);
    assert.ok(await page.locator("#map .shore").count()>20,lakeName+" actual GIS geometry rendered");await page.locator("#try").click();assert.ok(await page.locator(".rank").count()>0,lakeName+" scenario engine");
-   if(lakeName==="Long Lake"){await page.locator("#share-lake").click();const shared=await page.locator("#lake-share-url").inputValue();assert.match(shared,/lake=mi23:26924/);await page.goto(shared);await page.waitForFunction(()=>document.querySelector("#mapname").textContent.includes("Long Lake")&&!document.querySelector("#refresh").disabled);}
+   if(lakeName==="Long Lake"){await page.locator("#share-lake").click();const shared=await page.locator("#lake-share-url").inputValue();assert.equal(new URLSearchParams(new URL(shared).hash.slice(1)).get("lake"),"mi23:26924");await page.goto(shared);await page.waitForFunction(()=>document.querySelector("#mapname").textContent.includes("Long Lake")&&!document.querySelector("#refresh").disabled);}
   }
   await page.locator("#browse-lakes summary").click();await page.waitForFunction(()=>document.querySelector("#lake-browser-map.leaflet-container"));if(width===390){await page.waitForFunction(()=>[...document.querySelectorAll("#lake-browser-map .leaflet-tile-loaded")].some(img=>img.complete&&img.naturalWidth>=256),{},{timeout:25000});await page.locator("#browse-lakes").screenshot({path:screenshots+"/real-browse-map-390.png"});}
   const target=discovered.discovery["Higgins Lake"].geometry.lake;
@@ -124,10 +130,16 @@ try{
   assert.match(await page.locator("#answer").textContent(),/unavailable/i);
   assert.equal(errors.length,0,errors.join(";"));
   assert.ok(Object.values(discovered.discovery).length===3&&Object.values(discovered.discovery).every(x=>x.ok&&x.pointVerified),"live Higgins, Houghton and Long Lake source/point roundtrips required");assert.ok(discovered.unsupportedGeometry?.ok&&discovered.unsupportedGeometry.rejected,"known self-touching source geometry must fail closed");
-  reports.push({width,sourceGeometry:"actual acquisition artifact",weatherAndAdvisory:"synthetic behavioral fixtures",scenario:true,connectedState:true,statewideSearch:true,duplicateChoice:true,higginsGeometryRoundtrip:true,houghtonGeometryRoundtrip:true,longLakeGeometryRoundtrip:true,livePointRoundtrips:true,unsupportedGeometryFailClosed:true,mapPointSelection:true,sectionSelection:true,savedLake:true,shareRoundtrip:true,staleShareCleared:true,savedSelectionRace:true,coordinateFixtureConstrained:true,basemap:width===390?"actual CARTO raster tile loaded on the map; other responses remain replayed":"synthetic tile fixture",gisBrowserSource:width===390?"live cross-origin layer 23":"live-acquired geometry fixture",sourceFailure:true,overflow:false,pageErrors:errors});
+  reports.push({width,sourceGeometry:"actual acquisition artifact",weatherAndAdvisory:"synthetic behavioral fixtures",scenario:true,connectedState:true,statewideSearch:true,duplicateChoice:true,higginsGeometryRoundtrip:true,houghtonGeometryRoundtrip:true,longLakeGeometryRoundtrip:true,livePointRoundtrips:true,unsupportedGeometryFailClosed:true,mapPointSelection:true,sectionSelection:true,savedLake:true,shareRoundtrip:true,staleShareCleared:true,savedSelectionRace:true,coordinateFixtureConstrained:true,basemap:width===390?"actual CARTO raster tile loaded on the map; other responses remain replayed":"synthetic tile fixture",gisBrowserSource:width===390?"live cross-origin layer 23":"live-acquired geometry fixture",sourceFailure:true,overflow:false,keyboard:true,touchTargets:true,pageErrors:errors});
   await context.close();
  }
+ const fallbackContext=await browser.newContext({viewport:{width:390,height:844},reducedMotion:"reduce"});
+ await fallbackContext.route("**/api/carto-basemap-config",route=>route.fulfill({json:liveConfig,headers:{"Access-Control-Allow-Origin":"*"}}));
+ await fallbackContext.route("https://a.basemaps.cartocdn.com/**",route=>route.abort());
+ const fallbackPage=await fallbackContext.newPage();await fallbackPage.goto(url);await fallbackPage.locator("#browse-lakes summary").click();
+ await fallbackPage.waitForFunction(()=>document.querySelector("#browse-status").textContent.includes("Some map tiles are unavailable."),{},{timeout:20000});
+ assert.ok(await fallbackPage.locator("#lake-search").isVisible());assert.ok(await fallbackPage.getByRole("button",{name:"Find lake",exact:true}).isEnabled());await fallbackContext.close();
  const context=await browser.newContext({javaScriptEnabled:false,viewport:{width:390,height:844}});
  const page=await context.newPage();await page.goto(url);assert.ok(await page.locator("noscript").isVisible());await context.close();
- await (await import("node:fs/promises")).writeFile(screenshots+"/report.json",JSON.stringify({evidenceKind:"automated",results:reports,noJS:true,creativeAcceptance:"NOT MEASURED"},null,2)+"\n");
+ await (await import("node:fs/promises")).writeFile(screenshots+"/report.json",JSON.stringify({evidenceKind:"automated",results:reports,noJS:true,tileFailureFallback:true,creativeAcceptance:"NOT MEASURED"},null,2)+"\n");
 }finally{await browser.close();server.close();}
