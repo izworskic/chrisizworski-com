@@ -230,11 +230,26 @@ h1{font-size:clamp(2.1rem,4.1vw,3.65rem);max-width:1000px;letter-spacing:-.045em
  .visit-rail .view-context .view-access-actions{margin-top:1px}
  .visit-rail .view-context .view-access p:first-child{line-height:1.35}
 }
+/* Keep live observation, qualification and attribution separate readable blocks.
+   Combining them into one large inline text region delays the primary paint. */
 @media(max-width:1023px){
- .visit-rail .view-context[data-view=harbor] .dual-watch[data-observed=true]:has(#destination-summary:empty) #ais-answer,
- .visit-rail .view-context[data-view=harbor] .dual-watch[data-observed=true]:has(#destination-summary:empty) #ais-credit:not(:empty){display:inline}
- .visit-rail .view-context[data-view=harbor] .dual-watch[data-observed=true]:has(#destination-summary:empty) #ais-credit:not(:empty){font-size:.76rem}
- .visit-rail .view-context[data-view=harbor] .dual-watch[data-observed=true]:has(#destination-summary:empty) #ais-credit:not(:empty)::before{content:' · '}
+ .visit-rail .dual-watch[data-observed=true] #ais-answer{display:block;margin-bottom:2px}
+ .visit-rail .dual-watch[data-observed=true] #ais-credit:not(:empty){display:block;font-size:.72rem;line-height:1.25;margin:0}
+}
+@media(min-width:741px) and (max-width:1023px){
+ .visit-rail .atlas-heading p{display:none}
+ .visit-rail .choice{margin:6px 0}
+ .visit-rail .view-context .view-access{padding:7px 10px}
+}
+@media(min-width:1024px){
+ /* In the map outage state, put the dated place interpretation directly
+    underneath the orientation diagram, instead of leaving a vacant column. */
+ .view-section:has(#map-stage[data-basemap=fallback]) .visit-rail{grid-row:1 / span 2}
+ .view-section:has(#map-stage[data-basemap=fallback]) .map-canvas{grid-row:1}
+ .view-section:has(#map-stage[data-basemap=fallback]) .map-workspace .atlas aside{grid-column:2;grid-row:2;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:4px 16px}
+ .view-section:has(#map-stage[data-basemap=fallback]) .map-workspace .atlas aside #place-detail{grid-column:1;grid-row:1}
+ .view-section:has(#map-stage[data-basemap=fallback]) .map-workspace .atlas aside .visit-note{grid-column:1;grid-row:2}
+ .view-section:has(#map-stage[data-basemap=fallback]) .map-workspace .atlas aside .view-photo{grid-column:2;grid-row:1 / span 2}
 }
 @media(min-width:741px) and (max-width:1023px){
  .visit-rail .dual-watch[data-observed=true]{grid-template-columns:minmax(0,1fr) minmax(190px,230px);gap:10px}
