@@ -8,11 +8,20 @@ on:
       - 'scripts/swimmers-itch-source-evidence.mjs'
       - 'scripts/inland-lake-usgs-discovery.mjs'
       - 'scripts/inland_lake_landsat.py'
+      - 'scripts/inland_lake_wind_fetch.py'
+      - 'scripts/inland_lake_expansion_research.py'
+      - 'tests/inland_lake_expansion_research.test.py'
+      - 'tests/inland_lake_wind_fetch.test.py'
       - 'scripts/swimmers-itch-browser-evidence.mjs'
       - 'tests/inland_lake_landsat.test.py'
       - 'tests/inland-lake-usgs-discovery.test.js'
       - '.github/workflows/swimmers-itch-source-evidence.yml'
   workflow_dispatch:
+    inputs:
+      full_day:
+        description: 'Run the full 24-hour regional scientific acquisition instead of the four-hour smoke'
+        type: boolean
+        default: false
 permissions:
   contents: read
 concurrency:
@@ -21,14 +30,14 @@ concurrency:
 jobs:
   source-evidence:
     runs-on: ubuntu-latest
-    timeout-minutes: 18
+    timeout-minutes: 28
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
       - name: Focused regression tests
-        run: node --test tests/swimmers-itch-shore.test.js tests/swimmers-itch-sources.test.js tests/inland-lake-usgs-discovery.test.js tests/swimmers-itch-lake-io.test.js
+        run: node --test tests/swimmers-itch-shore.test.js tests/swimmers-itch-sources.test.js tests/inland-lake-usgs-discovery.test.js tests/swimmers-itch-lake-io.test.js tests/swimmers-itch-discovery.test.js
       - name: Probe real source contracts
         run: node scripts/swimmers-itch-source-evidence.mjs
       - uses: actions/setup-python@v5
@@ -42,6 +51,13 @@ jobs:
       - name: Satellite extraction unit tests
         if: always()
         run: python tests/inland_lake_landsat.test.py
+      - name: Direct wind-fetch research regression tests
+        if: always()
+        run: python tests/inland_lake_wind_fetch.test.py
+      - name: Evaluate fetch geometry against acquired lake polygons
+        if: always()
+        timeout-minutes: 2
+        run: python scripts/inland_lake_wind_fetch.py
       - name: Acquire Landsat research evidence
         if: always()
         timeout-minutes: 4
@@ -50,6 +66,20 @@ jobs:
             python scripts/inland_lake_landsat.py
           else
             echo "No verified geometry available for satellite acquisition"
+          fi
+      - name: Expansion research contracts
+        if: always()
+        run: python tests/inland_lake_expansion_research.test.py
+      - name: Acquire bounded wind, beach and temperature discovery evidence
+        if: always()
+        timeout-minutes: 16
+        env:
+          FULL_DAY: ${{ github.event_name == 'workflow_dispatch' && inputs.full_day }}
+        run: |
+          if [ "$FULL_DAY" = true ]; then
+            python scripts/inland_lake_expansion_research.py --hours 24
+          else
+            python scripts/inland_lake_expansion_research.py --hours 4
           fi
       - name: Install browser for research QA
         if: always()

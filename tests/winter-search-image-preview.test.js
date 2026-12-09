@@ -26,13 +26,13 @@ for (const [slug, [asset, width, height, alt]] of Object.entries(routes)) {
   });
 }
 
-test('preview opt-in does not reach the protected deployment, APIs or Two Harbors pilot', () => {
+test('preview opt-in does not reach the protected deployment, APIs or a noindex pilot', () => {
   const headers = JSON.parse(read('vercel.json')).headers;
   const robotHeaders = r => r.headers.filter(h => h.key.toLowerCase() === 'x-robots-tag').map(h => h.value);
   assert.ok(headers.some(r => r.source === '/api/(.*)' && robotHeaders(r).some(v => /noindex/.test(v))));
   assert.ok(headers.some(r => r.has?.some(h => h.type === 'host' && h.value.includes('vercel')) && robotHeaders(r).some(v => /noindex/.test(v))));
   assert.ok(headers.every(r => robotHeaders(r).every(v => !/max-image-preview:large/.test(v)) || r.source !== '/(.*)'));
-  const pilot = read('public/two-harbors-ore-dock/index.html').split('</head>')[0];
+  const pilot = read('public/cuyahoga-freighter-watch/index.html').split('</head>')[0];
   assert.match(pilot, /name="robots" content="noindex,follow"/);
   assert.doesNotMatch(pilot, /max-image-preview:large/);
 });

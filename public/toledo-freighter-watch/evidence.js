@@ -154,5 +154,14 @@ function reports(p,now){
  const input=p.vessels.filter(v=>v&&typeof v.mmsi==='string'&&/^\d{9}$/.test(v.mmsi)&&allowed.has(v.source));
  return A.latestReports(input).filter(v=>credits.has(v.source)&&A.positionFresh(v,now)&&Math.abs(v.lat)<=90&&Math.abs(v.lon)<=180&&commercial(v.shipType)).map(v=>({...v,credit:credits.get(v.source),zone:inBox(v,AREA)?'area':inBox(v,BAY)?'bay':destination(v.destination)?'destination':'outside',motion:A.motion(v,now)})).filter(v=>v.zone!=='outside').sort((a,b)=>['area','bay','destination'].indexOf(a.zone)-['area','bay','destination'].indexOf(b.zone)||A.utcMs(b.seen)-A.utcMs(a.seen)||a.mmsi.localeCompare(b.mmsi));
 }
-return {places,bridges,terminals,AREA,BAY,destination,reports};
+// Connected components of screen-space proximity, independent of input order.
+// These groups represent landmarks, never vessel positions or a real geographic location.
+function clusterLandmarks(items,project,radius=46){
+ const sorted=items.slice().sort((a,b)=>a.id.localeCompare(b.id)),points=sorted.map(item=>project(item.point)),parents=sorted.map((_,i)=>i);
+ const find=i=>{while(parents[i]!==i){parents[i]=parents[parents[i]];i=parents[i];}return i;};
+ for(let i=0;i<points.length;i++)for(let k=i+1;k<points.length;k++){const dx=points[i].x-points[k].x,dy=points[i].y-points[k].y;if(dx*dx+dy*dy<=radius*radius)parents[find(k)]=find(i);}
+ const groups=new Map();for(let i=0;i<sorted.length;i++){const key=find(i);if(!groups.has(key))groups.set(key,[]);groups.get(key).push(sorted[i]);}
+ return [...groups.values()];
+}
+return {places,bridges,terminals,AREA,BAY,destination,reports,clusterLandmarks};
 });
