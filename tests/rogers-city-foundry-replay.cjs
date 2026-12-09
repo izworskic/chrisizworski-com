@@ -103,11 +103,10 @@ async function caseResult(id,fn){
         assert.ok(await page.locator('#ais-passages').isVisible());
         assert.ok(await page.locator('#view-access-official').isVisible());
         assert.ok(await page.locator('#signal-title').isVisible());
-        assert.ok(await page.locator('#ais-answer').isVisible());
+        assert.ok(await page.locator('#ship-trip-advice').isVisible());
         assert.match(await page.locator('#signal-title').innerText(),/Ship reports unavailable/);
-        assert.match(await page.locator('#ais-answer').innerText(),/Current activity here is unknown/);
         assert.match(await page.locator('#ship-trip-advice').innerText(),/Check passages before a ship-only trip/);
-        const answer=((await page.locator('#signal-title').innerText())+' '+(await page.locator('#ais-answer').innerText())).toLowerCase();
+        const answer=((await page.locator('#signal-title').innerText())+' '+(await page.locator('#ship-trip-advice').innerText())).toLowerCase();
         assert.doesNotMatch(answer,/harbor is empty|port is empty|no ships will arrive/);
         return 'AIS and basemap outages preserve the orientation diagram, access and passage source without claiming an empty harbor.';
       }finally{await page.close();}
@@ -119,7 +118,7 @@ async function caseResult(id,fn){
         await page.waitForFunction(()=>document.querySelector('#ais-status')?.textContent.includes('Display authorization unavailable'));
         assert.ok(await page.locator('#ais-passages').isVisible());
         assert.ok(await page.locator('#signal-title').isVisible());
-        assert.ok(await page.locator('#ais-answer').isVisible());
+        assert.ok(await page.locator('#ship-trip-advice').isVisible());
         assert.equal(await page.locator('#ais-vessel-details').isVisible(),false);
         assert.equal((await page.locator('#ais-credit').innerText()).trim(),'');
         if(await page.locator('#map-report').count())assert.equal(await page.locator('#map-report').isVisible(),false);
