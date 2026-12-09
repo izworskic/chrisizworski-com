@@ -52,7 +52,7 @@ async function benchmark(reference,width,height){
   try{
     const response=await page.goto(reference.url,{waitUntil:'domcontentloaded',timeout:30000});
     status=response?.status()??null;
-    const heading=page.locator('h1').first();
+    const heading=await firstAttached(page.locator('h1'));
     await heading.waitFor({state:'visible',timeout:18000});
     const recognitionMs=round(performance.now()-started);
     const headingText=(await heading.innerText()).trim();
