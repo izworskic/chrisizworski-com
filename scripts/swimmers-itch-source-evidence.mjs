@@ -40,8 +40,9 @@ await mkdir("build/swimmers-itch-evidence",{recursive:true});await writeFile("bu
 const discovery={};
 for(const name of ["Higgins Lake","Houghton Lake"]){
  discovery[name]=await record(async()=>{
-  const found=await searchLakes(name,getJson),items=found.matches.filter(x=>x.name.toLowerCase()===name.toLowerCase());
-  if(items.length!==1||found.more)throw Error("Expected unique exact-name lake in source");
+  const found=await searchLakes(name+", Roscommon",getJson),bounds=name==="Houghton Lake"?[18000,23000]:[9000,12000];
+  const items=found.matches.filter(x=>(x.primary.toLowerCase()===name.toLowerCase()||x.alternate.toLowerCase()===name.toLowerCase())&&x.county.toLowerCase()==="roscommon"&&x.acres>=bounds[0]&&x.acres<=bounds[1]);
+  if(items.length!==1||found.more)throw Object.assign(Error("Expected unique Roscommon lake with authoritative acreage envelope"),{diagnostic:{matches:found.matches,more:found.more}});
   const item=items[0],geometry=await acquireDiscoveredLake(item,getJson),windResult=await wind(geometry.lake);
   const point=await searchLakes(geometry.lake.lat+","+geometry.lake.lon,getJson);
   if(!point.matches.some(x=>x.id===item.id))throw Error("Coordinate lookup did not recover selected lake");
@@ -49,6 +50,7 @@ for(const name of ["Higgins Lake","Houghton Lake"]){
  });
 }
 const duplicate=await record(()=>searchLakes("Long Lake",getJson));
-await writeFile("build/swimmers-itch-evidence/discovery.json",JSON.stringify({discovery,duplicate})+"\n");
-console.log(JSON.stringify({discovery:Object.fromEntries(Object.entries(discovery).map(([name,d])=>[name,d.ok?{ok:true,item:d.item,segments:d.geometry.segmentCount,wind:d.wind,pointVerified:d.pointVerified}:d])),duplicate:duplicate.ok?{ok:true,count:duplicate.matches.length,more:duplicate.more}:duplicate},null,2));
-if(!alert.ok||Object.values(results).some(x=>!x.geometry.ok||!x.wind.ok||!x.wind.qualified)||Object.values(discovery).some(x=>!x.ok)||!Object.values(discovery).some(x=>x.wind?.qualified)||!duplicate.ok||duplicate.matches.length<2)process.exitCode=1;
+const duplicatePage=duplicate.ok&&duplicate.more?await record(()=>searchLakes("Long Lake",getJson,25)):{ok:false,error:"First page did not demonstrate pagination"};
+await writeFile("build/swimmers-itch-evidence/discovery.json",JSON.stringify({discovery,duplicate,duplicatePage})+"\n");
+console.log(JSON.stringify({discovery:Object.fromEntries(Object.entries(discovery).map(([name,d])=>[name,d.ok?{ok:true,item:d.item,segments:d.geometry.segmentCount,wind:d.wind,pointVerified:d.pointVerified}:d])),duplicate:duplicate.ok?{ok:true,count:duplicate.matches.length,more:duplicate.more}:duplicate,duplicatePage:duplicatePage.ok?{ok:true,count:duplicatePage.matches.length,more:duplicatePage.more,overlap:duplicatePage.matches.filter(x=>duplicate.matches.some(y=>y.id===x.id)).length}:duplicatePage},null,2));
+if(!alert.ok||Object.values(results).some(x=>!x.geometry.ok||!x.wind.ok||!x.wind.qualified)||Object.values(discovery).some(x=>!x.ok)||!Object.values(discovery).some(x=>x.wind?.qualified)||!duplicate.ok||duplicate.matches.length<2||!duplicatePage.ok||!duplicatePage.matches.length||duplicatePage.matches.some(x=>duplicate.matches.some(y=>y.id===x.id)))process.exitCode=1;

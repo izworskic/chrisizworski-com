@@ -5,7 +5,7 @@ import {SITES,siteLink,lakeNotices} from "./source-adapters.mjs";
 const $=id=>document.getElementById(id),put=(id,text)=>$(id).textContent=text;
 const SVG="http://www.w3.org/2000/svg",format=t=>new Intl.DateTimeFormat("en-US",{timeZone:"America/Detroit",month:"short",day:"numeric",hour:"numeric",minute:"2-digit",timeZoneName:"short"}).format(t);
 const discovered=new Map();
-let searchRun=0,searchController=null;
+let searchRun=0,searchController=null,searchValue="",searchOffset=0,searchSeen=new Set();
 const monitors={crystal:{url:"https://crystallakewatershed.org/lake-level-monitoring/",label:"View hourly Crystal Lake monitor"},glen:{url:"https://www.glenlakeassociation.org/water-levels/#water-temperature-data",label:"View Glen Lake Narrows temperature graph"}};
 const directions=["N","NE","E","SE","S","SW","W","NW"],windArrows=["↓","↙","←","↖","↑","↗","→","↘"];
 let run=0,controller=null,segments=null,live=null,selected=null,currentComparison=null,geometryInfo=null,scenarioActive=false;
@@ -24,9 +24,11 @@ function paintMap(comparison){
  if(!segments){clearMap("Verified shoreline not available.");return;}
  const map=$("map"),points=segments.flatMap(s=>[s.a,s.b]),minX=Math.min(...points.map(p=>p[0])),maxX=Math.max(...points.map(p=>p[0])),minY=Math.min(...points.map(p=>p[1])),maxY=Math.max(...points.map(p=>p[1]));
  const scale=Math.min(550/(maxX-minX||1),315/(maxY-minY||1)),project=p=>[320+(p[0]-(minX+maxX)/2)*scale,195-(p[1]-(minY+maxY)/2)*scale];
- const lines=comparison?.lines??segments,path=segments.map((s,i)=>(i?"L":"M")+project(s.a).join(",")).join(" ")+" Z";
+ const lines=comparison?.lines??segments,ref=geometryInfo?.lake??LAKES[$("lake").value];
+ const rings=geometryInfo?.polygon?.coordinates;
+ const path=ref&&Array.isArray(rings)?rings.map(r=>r.map(([lon,lat],i)=>(i?"L":"M")+project([(lon-ref.lon)*111320*Math.cos(ref.lat*Math.PI/180),(lat-ref.lat)*111320]).join(",")).join(" ")+" Z").join(" "):segments.map((s,i)=>(i?"L":"M")+project(s.a).join(",")).join(" ")+" Z";
  const description=comparison?"Official outer shoreline with relative onshore wind alignment. A text comparison follows the same values.":"Official outer shoreline; no exposure overlay.";
- map.replaceChildren(el("title",{id:"maptitle"},"North-up lake shoreline"),el("desc",{id:"mapdesc"},description),el("path",{d:path,fill:"#c7e4e7",stroke:"#6d9398","stroke-width":1.5}));
+ map.replaceChildren(el("title",{id:"maptitle"},"North-up lake shoreline"),el("desc",{id:"mapdesc"},description),el("path",{d:path,fill:"#c7e4e7","fill-rule":"evenodd",stroke:"#6d9398","stroke-width":1.5}));
  for(const s of lines){
   const [x1,y1]=project(s.a),[x2,y2]=project(s.b),v=s.value;
   const color=v===null||v===undefined?"#72999c":v<0.25?"#237b83":v<0.55?"#8b8577":"#b45b26";
@@ -128,17 +130,25 @@ function chooseDiscovered(item){
  discovered.clear();discovered.set(key,item);
  for(const opt of [...lakeSelect.options])if(opt.value.startsWith("gis:"))opt.remove();
  const option=document.createElement("option");option.value=key;option.textContent=item.name+(item.county?" · "+item.county:"");lakeSelect.append(option);lakeSelect.value=key;
- $("lake-results").replaceChildren();put("search-status","Selected "+item.name+(item.county?" · "+item.county:"")+".");load();
+ searchController?.abort();searchRun++;$("lake-more").hidden=true;$("lake-results").replaceChildren();put("search-status","Selected "+item.name+(item.county?" · "+item.county:"")+".");lakeSelect.focus();load();
 }
-$("lake-search-form").addEventListener("submit",async event=>{
- event.preventDefault();const value=$("lake-search").value,id=++searchRun;searchController?.abort();searchController=new AbortController();$("lake-results").replaceChildren();put("search-status","Searching Michigan lake records…");
+async function fetchLakePage(value,offset){
+ const id=++searchRun;searchController?.abort();searchController=new AbortController();const signal=searchController.signal;
+ $("lake-more").hidden=true;put("search-status","Searching Michigan lake records…");
  try{
-  const {matches,more}=await searchLakes(value,url=>json(url,searchController.signal));
+  const {matches,more}=await searchLakes(value,url=>json(url,signal),offset);
   if(id!==searchRun)return;
-  put("search-status",matches.length?matches.length+" matching lake record(s). "+(more?"More may exist; refine the name or use coordinates.":"Choose the correct lake below."):"No matching lake record. Try another name or a point on the lake.");
-  for(const item of matches){const button=document.createElement("button");button.type="button";button.className="lake-result";const title=document.createElement("strong"),detail=document.createElement("span");title.textContent=item.name;detail.textContent=[item.county?item.county+" County":"County not recorded",item.acres.toLocaleString(undefined,{maximumFractionDigits:1})+" acres","GIS "+item.id].join(" · ");button.append(title,detail);button.addEventListener("click",()=>chooseDiscovered(item));$("lake-results").append(button);}
+  const fresh=matches.filter(item=>!searchSeen.has(item.id));
+  if(offset&&matches.length&&!fresh.length)throw Error("Search results changed; refine your search and try again.");
+  for(const item of fresh){searchSeen.add(item.id);const button=document.createElement("button");button.type="button";button.className="lake-result";const title=document.createElement("strong"),detail=document.createElement("span");title.textContent=item.name;detail.textContent=[item.county?item.county+" County":"County not recorded",item.acres.toLocaleString(undefined,{maximumFractionDigits:1})+" acres","GIS "+item.id].join(" · ");button.append(title,detail);button.addEventListener("click",()=>chooseDiscovered(item));$("lake-results").append(button);}
+  searchOffset=offset;put("search-status",searchSeen.size?searchSeen.size+" matching lake record(s). "+(more?"Choose a match, show more, or add a county.":"Choose the correct lake below."):"No matching lake record. Try another name or a point on the lake.");
+  $("lake-more").hidden=!more;
  }catch(error){if(id===searchRun)put("search-status",error.message||"Lake search unavailable.");}
+}
+$("lake-search-form").addEventListener("submit",event=>{
+ event.preventDefault();searchValue=$("lake-search").value;searchSeen=new Set();$("lake-results").replaceChildren();fetchLakePage(searchValue,0);
 });
+$("lake-more").addEventListener("click",()=>fetchLakePage(searchValue,searchOffset+25));
 $("lake").addEventListener("change",load);$("refresh").addEventListener("click",load);
 $("try").addEventListener("click",()=>{if(!segments)return;scenarioActive=true;const from=Number($("scenario").value);present({status:"available",bins:Array.from({length:24},()=>({from,mph:6}))},true);$("answer").scrollIntoView({block:"nearest"});});
 $("reset").addEventListener("click",()=>{if(scenarioActive){scenarioActive=false;present(live);}});

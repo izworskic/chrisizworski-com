@@ -11,27 +11,29 @@ const row=p=>{
  if(!oid(id)||!Number.isFinite(acres)||acres<=0)throw Error("Unrecognized lake record");
  return {id,name:primary||alternate||"Unnamed lake",alternate,primary,county,acres};
 };
-export function lakeSearchUrl(value){
+export function lakeSearchUrl(value,offset=0){
+ if(!Number.isSafeInteger(offset)||offset<0||offset>25000||offset%25!==0)throw Error("Invalid search page");
  const q=String(value??"").trim();
  const coords=q.match(/^(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)$/);
- const p={outFields:fields,returnGeometry:"false",resultRecordCount:"25",orderByFields:"LAKE_NAME ASC,OBJECTID ASC",f:"json"};
+ const p={outFields:fields,returnGeometry:"false",resultRecordCount:"25",resultOffset:String(offset),orderByFields:"LAKE_NAME ASC,OBJECTID ASC",f:"json"};
  if(coords){
   const lat=Number(coords[1]),lon=Number(coords[2]);
   if(!inMI(lat,lon))throw Error("Enter coordinates in Michigan (latitude, longitude).");
   Object.assign(p,{where:"1=1",geometry:lon+","+lat,geometryType:"esriGeometryPoint",inSR:"4326",spatialRel:"esriSpatialRelIntersects"});
  }else{
-  if(!/^[\p{L}\p{N} .'’\-]{2,70}$/u.test(q))throw Error("Enter a lake name (2–70 characters) or latitude, longitude.");
-  const s=q.toUpperCase().replace(/'/g,"''");
-  p.where="(UPPER(LAKE_NAME) LIKE '%"+s+"%' OR UPPER(NAME) LIKE '%"+s+"%')";
+  const parts=q.split(",").map(s=>s.trim()),name=parts[0],county=parts[1]?.replace(/\s+county$/i,"");
+  if(parts.length>2||! /^[\p{L}\p{N} .'’\-]{2,70}$/u.test(name)||parts.length===2&&! /^[\p{L} .'’\-]{2,15}$/u.test(county??""))throw Error("Enter a lake name, optional county after a comma, or latitude, longitude.");
+  const sql=s=>s.toUpperCase().replace(/'/g,"''"),s=sql(name);
+  p.where="(UPPER(LAKE_NAME) LIKE '%"+s+"%' OR UPPER(NAME) LIKE '%"+s+"%')"+(county?" AND UPPER(COUNTY) = '"+sql(county)+"'":"");
  }
  return LAKE_LAYER+"/query?"+new URLSearchParams(p);
 }
-export async function searchLakes(value,getJson){
- const p=await getJson(lakeSearchUrl(value));
+export async function searchLakes(value,getJson,offset=0){
+ const p=await getJson(lakeSearchUrl(value,offset));
  if(p?.error||!Array.isArray(p?.features)||p.features.length>25)throw Error("Lake search source unavailable");
  const matches=p.features.map(f=>row(f.attributes)),ids=new Set(matches.map(m=>m.id));
  if(ids.size!==matches.length)throw Error("Ambiguous source records");
- return {matches,more:p.exceededTransferLimit===true||matches.length===25};
+ return {matches,more:offset<25000&&(p.exceededTransferLimit===true||matches.length===25),offset};
 }
 export function lakeGeometryUrl(item){
  if(!oid(item?.id))throw Error("Invalid lake identity");
@@ -49,12 +51,16 @@ function interiorPoint(rings){
  if(maxY-minY>.9||maxX-minX>.9)throw Error("Lake extent exceeds the inland comparison model");
  let best=null;
  for(const fraction of [.5,.25,.75,.125,.375,.625,.875]){
-  const y=minY+(maxY-minY)*fraction,xs=rings.flatMap(r=>intersections(r,y)).sort((a,b)=>a-b);
-  for(let i=1;i<xs.length;i++){const x=(xs[i-1]+xs[i])/2,width=xs[i]-xs[i-1];
-   if(width>0&&(!best||width>best.width)&&inRing(ring,x,y)&&!rings.slice(1).some(r=>inRing(r,x,y)))best={lat:y,lon:x,width};
+  const y=minY+(maxY-minY)*fraction;let holes=0;
+  // Pair crossings per ring and sweep the sorted intervals once.
+  const events=[];
+  for(const [i,r] of rings.entries()){const xs=intersections(r,y);if(xs.length%2)throw Error("Invalid shoreline intersections");for(let j=0;j<xs.length;j++)events.push({x:xs[j],outer:i===0,delta:j%2?-1:1});}
+  events.sort((a,b)=>a.x-b.x);let outer=0;
+  for(let i=0;i<events.length-1;i++){const e=events[i];if(e.outer)outer+=e.delta;else holes+=e.delta;const width=events[i+1].x-e.x;
+   if(outer===1&&holes===0&&width>0&&(!best||width>best.width))best={lat:y,lon:e.x+width/2,width};
   }
  }
- if(!best)throw Error("No verified interior water reference");
+ if(!best||!inRing(ring,best.lon,best.lat)||rings.slice(1).some(r=>inRing(r,best.lon,best.lat)))throw Error("No verified interior water reference");
  return {lat:best.lat,lon:best.lon};
 }
 export function resolveLake(item,payload){
