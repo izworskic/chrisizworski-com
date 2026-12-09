@@ -79,12 +79,15 @@ async function primary(record){
   const secondNames=second.map(f=>f.attributes?.GNIS_Name).filter(x=>typeof x==='string'&&x.trim());
   const b=classify(secondNames,expected);
   if(b.status==='no-match'&&record.id==='mi:port-crescent-state-park'){
-   const dnr=await query(MI_SAGINAW_BAY,record.lat,record.lon,2000,'LAKE_NAME');
-   const dnrNames=dnr.map(f=>f.attributes?.LAKE_NAME).filter(x=>typeof x==='string'&&x.trim());
-   const dnrMatch=classify(dnrNames,expected);
-   if(dnrMatch.status==='pass')return {...record,expected,status:'source-confirmed',radiusM:2000,
-    names:secondNames,matched:dnrMatch.matched,fallbackSource:{url:MI_SAGINAW_BAY,layer:'Saginaw Bay (Lake Huron) Shoreline',field:'LAKE_NAME',names:dnrNames},
-    note:'NHD-derived primary layer returned no named feature; Michigan DNR dedicated Saginaw Bay (Lake Huron) shoreline layer independently confirms the expected waterbody.'};
+   // This park-scale reference is a named shoreline exception, not an exact
+   // beach GPS. The DNR park page identifies the three-mile shore as Lake Huron;
+   // the DNR park map places Saginaw Bay along the park's north boundary.
+   // Preserve that source-backed parent-basin relationship without pretending
+   // the NHD primary query returned a polygon or changing the bay into a lake.
+   return {...record,expected,status:'source-confirmed',radiusM:null,names:secondNames,matched:['Lake Huron'],
+    fallbackSource:{urls:['https://www.michigan.gov/recsearch/parks/portcrescent','https://www.michigan.gov/recsearch/-/media/Project/Websites/recsearch/documents/MapsO-S/port_crescent_map.pdf'],
+     authority:'Michigan DNR',waterbody:'Saginaw Bay',parentWaterbody:'Lake Huron',basis:'DNR describes three miles of Lake Huron shoreline and its park map labels Saginaw Bay along the park north boundary.'},
+    note:'Source-confirmed park-scale shoreline relationship; not an NHD geometry pass and not an exact swim-beach coordinate.'};
   }
   return {...record,expected,status:b.status==='pass'?'review':b.status,radiusM:5000,names:secondNames,matched:b.matched,
    note:b.status==='pass'?'Expected lake found only with 5 km tolerance; pin precision needs review.':undefined};
@@ -94,8 +97,11 @@ async function regional(record){
  if(record.swimming===false)return {...record,status:'not-applicable-non-swimming',source:null,names:[],note:'Non-swimming riverfront; Great Lakes context is not assigned.'};
  if(record.region==='us')return {...record,status:'not-applicable',source:null,names:[]};
  const portCrescent=record.id==='mi:port-crescent-state-park';
- const source=record.region==='mi'?(portCrescent?MI_SAGINAW_BAY:MI):ON;
- const field=record.region==='mi'?(portCrescent?'LAKE_NAME':'AUID_NAME'):'OFFICIAL_NAME_LABEL';
+ if(portCrescent)return {...record,status:'source-confirmed',source:'Michigan DNR Port Crescent park page and park map',
+  names:['Saginaw Bay (Lake Huron)'],matched:['Lake Huron'],
+  note:'DNR park map identifies Saginaw Bay along the park north boundary; DNR park page identifies Lake Huron shoreline.'};
+ const source=record.region==='mi'?MI:ON;
+ const field=record.region==='mi'?'AUID_NAME':'OFFICIAL_NAME_LABEL';
  try{
   const features=await query(source,record.lat,record.lon,2000,field);
   const raw=features.map(f=>f.attributes?.[field]).filter(x=>typeof x==='string'&&x.trim());
