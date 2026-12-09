@@ -35,7 +35,7 @@ async function main(){
         const dock=action?.closest('.dock-prevention')||null;
         const ar=action?.getBoundingClientRect();
         const hr=history?.getBoundingClientRect();
-        const decision=document.querySelector('.decision').getBoundingClientRect(),limit=document.querySelector('#guide-limit').getBoundingClientRect(),mapArea=document.querySelector('.maparea').getBoundingClientRect(),map=document.querySelector('#map').getBoundingClientRect(),last=document.querySelector('#last-lake'),lastRect=last.getBoundingClientRect(),lastStyle=getComputedStyle(last);
+        const decision=document.querySelector('.decision').getBoundingClientRect(),limit=document.querySelector('.guide-limit').getBoundingClientRect(),mapArea=document.querySelector('.maparea').getBoundingClientRect(),map=document.querySelector('#map').getBoundingClientRect(),last=document.querySelector('#last-lake'),lastRect=last.getBoundingClientRect(),lastStyle=getComputedStyle(last);
         const mobile=innerWidth<=680;
         const mapConnected=mobile?Math.abs(mapArea.top-limit.bottom)<=16:Math.abs(mapArea.top-decision.top)<=8;
         const rememberedLabel={text:last.textContent.trim(),width:Math.round(last.clientWidth),scrollWidth:last.scrollWidth,height:Math.round(last.clientHeight),scrollHeight:last.scrollHeight,whiteSpace:lastStyle.whiteSpace,textOverflow:lastStyle.textOverflow};

@@ -167,7 +167,7 @@
   .desk .decision,#dock-guide{display:contents}
   #guide-lake{order:1;margin:0 12px 8px;padding-top:12px}
   .dock-prevention{order:2;margin:0 12px 8px}
-  #guide-limit{order:3;margin:0 12px 9px}
+  .guide-limit{order:3;margin:0 12px 9px}
   .maparea{order:4}
   .dock-facts{order:5;margin:0 12px}
   .comparison-details{order:6}
