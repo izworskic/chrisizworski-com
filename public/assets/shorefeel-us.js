@@ -132,7 +132,7 @@ window.startLegacyShoreFeel=function(){
           ?Math.round(a.windMph)+' mph'+(a.windFrom?' from '+a.windFrom:''):'Wind unavailable');
         put('report-time','NWS hourly period '+isoTime(a.asOf)+' · issued '+isoTime(a.issuedAt));
         put('report-heading',a.heading||'At the beach');
-        put('report-guide',a.guide||'Watch the wind and local beach conditions.');
+        put('report-guide','This nearby NWS area forecast is not a measurement at the beach. Wind direction is reported for the source area; shoreline-facing exposure is not independently verified.');
         const influence=a.shorelineRealFeel?.lakeEffect;
         put('report-lake-effect',influence?.explanation
           ?influence.label+'. '+influence.explanation+' The temperature above remains NWS apparent air, not a measured sand temperature.'

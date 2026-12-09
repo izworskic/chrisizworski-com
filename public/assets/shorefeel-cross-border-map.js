@@ -46,7 +46,7 @@
   const selectedAt=target.querySelector('select')?.value||null;
   import('/assets/shorefeel-day-planner.mjs').then(m=>{
    if(revision!==plannerRevision||!selected)return;
-   m.mountInto(target,row||{status:'loading',provider:'NWS',reason:'Checking the source-dated hourly forecast.'},{unit:units,selectedAt,compact:true});
+   m.mountInto(target,row||{status:'loading',provider:(selected?.country==='CA'||selected?.country==='Canada')?'ECCC':'NWS',reason:'Checking the source-dated hourly forecast.'},{unit:units,selectedAt,compact:true});
   }).catch(()=>{
    if(revision===plannerRevision){target.replaceChildren();const p=document.createElement('p');p.textContent='The hourly forecast panel could not be loaded. Official beach and advisory links remain available.';target.append(p);}
   });

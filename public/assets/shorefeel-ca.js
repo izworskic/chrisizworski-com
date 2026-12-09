@@ -60,7 +60,7 @@
     tell('report-wind',typeof a.windKmh==='number'&&Number.isFinite(a.windKmh)
        ?Math.round(a.windKmh)+' km/h'+(a.windDirection?' from '+a.windDirection:''):'Wind unavailable');
     tell('report-time',(a.isUpcoming?'Upcoming ECCC hour ':'ECCC hour ')+time(a.validAt));
-    tell('report-heading',a.heading||'On the shore');tell('report-guide',a.note||'The wind is worth watching at the waterline.');
+    tell('report-heading','Local shoreline context');tell('report-guide','This nearby ECCC city-area forecast is not a measurement at the beach. Wind direction is reported for the source area; shoreline-facing exposure is not independently verified.');
     const influence=a.shorelineRealFeel?.lakeEffect;
     tell('report-lake-effect',influence?.explanation
       ?influence.label+'. '+influence.explanation+' The primary temperature remains ECCC forecast comfort, not a beach thermometer.'
