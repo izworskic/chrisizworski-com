@@ -111,21 +111,27 @@ export function readCommitted({ base, head, cwd = process.cwd() }) {
   return { changedFiles, headSitemaps, baseSitemaps };
 }
 
-export async function fetchLiveUrls(fetchImpl = fetch) {
+// Reads every hub sitemap listed in the live sitemap index. Each request is retried;
+// a sitemap that still fails makes the whole read fail, so the run fails visibly and
+// the next run starts again from the last commit that was fully processed.
+export async function fetchLiveUrls(fetchImpl = fetch, { attempts = 3, wait = ms => new Promise(resolve => setTimeout(resolve, ms)) } = {}) {
   const get = async url => {
-    const response = await fetchImpl(url, { headers: { 'user-agent': 'chrisizworski-indexnow/1.0' } });
-    if (!response.ok) throw new Error(`${url} returned ${response.status}`);
-    return response.text();
+    let lastError;
+    for (let attempt = 1; attempt <= attempts; attempt += 1) {
+      try {
+        const response = await fetchImpl(url, { headers: { 'user-agent': 'chrisizworski-indexnow/1.0' } });
+        if (response.ok) return await response.text();
+        lastError = new Error(`${url} returned ${response.status}`);
+      } catch (error) {
+        lastError = error;
+      }
+      if (attempt < attempts) await wait(attempt * 5000);
+    }
+    throw lastError;
   };
   const children = parseSitemapIndex(await get(`https://${HOST}/sitemap-index.xml`)).filter(isHubUrl);
   const urls = [];
-  for (const child of children) {
-    try {
-      for (const entry of parseSitemapEntries(await get(child))) urls.push(entry.loc);
-    } catch (error) {
-      console.error(`Skipping sitemap ${child}: ${error.message}`);
-    }
-  }
+  for (const child of children) for (const entry of parseSitemapEntries(await get(child))) urls.push(entry.loc);
   return urls;
 }
 

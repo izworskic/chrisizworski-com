@@ -2651,5 +2651,6 @@ This is an operational journal, not a record of proven ranking lift unless measu
 
 ### 2026-12-09 | IndexNow pings for changed hub pages
 - Owner asked for IndexNow across the hub. Before this, only White Christmas pinged IndexNow (push-triggered, whole WC sitemap). New `indexnow-hub` workflow runs after each successful Vercel production deploy, diffs the live commit against the previous live production commit, and sends only chrisizworski.com URLs that are in a live hub sitemap and whose committed HTML or committed sitemap `lastmod` changed. Reuses the existing public key file; no new key, Vercel function, cron or build. The White Christmas workflow is left as is.
+- Each run starts from the commit of the workflow's last successful run, so pages from a failed run (IndexNow error, sitemap outage after retries) go out with the next deploy.
 - Known gap: a page whose HTML is produced only at build and whose source change does not touch its committed HTML or sitemap `lastmod` is not sent. Bing indexing outcomes NOT MEASURED.
 - Review: same-agent (Claude). Next: after the owner merges, confirm the first production run's log shows the expected URLs and an HTTP 200 or 202 from IndexNow.

@@ -37,20 +37,25 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Find the previous live production deploy
+      - name: Find the last commit already processed
         id: base
         shell: bash
         run: |
           set -euo pipefail
-          BASE=""
-          FOUND_CURRENT=0
-          for row in $(gh api "repos/$REPO/deployments?environment=Production&per_page=30" --jq '.[] | "\(.id),\(.sha)"'); do
-            id="${row%%,*}"; sha="${row##*,}"
-            if [ "$id" = "$CURRENT_DEPLOYMENT_ID" ]; then FOUND_CURRENT=1; continue; fi
-            [ "$FOUND_CURRENT" = 1 ] || continue
-            state="$(gh api "repos/$REPO/deployments/$id/statuses?per_page=1" --jq '.[0].state // ""')"
-            if [ "$state" = "success" ]; then BASE="$sha"; break; fi
-          done
+          # Start from the commit of this workflow's last successful run, so pages from a
+          # failed run (IndexNow error, sitemap outage) are sent by the next run.
+          BASE="$(gh api "repos/$REPO/actions/workflows/indexnow-hub.yml/runs?event=deployment_status&status=success&per_page=1" --jq '.workflow_runs[0].head_sha // ""')"
+          if [ -z "$BASE" ]; then
+            # First run: fall back to the previous live production deploy.
+            FOUND_CURRENT=0
+            for row in $(gh api "repos/$REPO/deployments?environment=Production&per_page=30" --jq '.[] | "\(.id),\(.sha)"'); do
+              id="${row%%,*}"; sha="${row##*,}"
+              if [ "$id" = "$CURRENT_DEPLOYMENT_ID" ]; then FOUND_CURRENT=1; continue; fi
+              [ "$FOUND_CURRENT" = 1 ] || continue
+              state="$(gh api "repos/$REPO/deployments/$id/statuses?per_page=1" --jq '.[0].state // ""')"
+              if [ "$state" = "success" ]; then BASE="$sha"; break; fi
+            done
+          fi
           if [ -z "$BASE" ] || [ "$BASE" = "$HEAD_SHA" ]; then
             echo "No earlier live production deploy with different code; nothing to send."
           else

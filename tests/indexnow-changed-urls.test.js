@@ -55,19 +55,29 @@ test('payload uses the hub host, the committed key and its live location', () =>
   assert.deepEqual(buildPayload([`${H}/a/`]), { host: 'chrisizworski.com', key: KEY, keyLocation: KEY_LOCATION, urlList: [`${H}/a/`] });
 });
 
-test('live sitemap read follows the index, stays on the hub host and survives one bad child', async () => {
+test('live sitemap read follows the index, stays on the hub host and retries a failing sitemap', async () => {
   const pages = {
-    [`${H}/sitemap-index.xml`]: `<sitemapindex><sitemap><loc>${H}/sitemap.xml</loc></sitemap><sitemap><loc>${H}/broken.xml</loc></sitemap><sitemap><loc>https://example.com/evil.xml</loc></sitemap></sitemapindex>`,
+    [`${H}/sitemap-index.xml`]: `<sitemapindex><sitemap><loc>${H}/sitemap.xml</loc></sitemap><sitemap><loc>https://example.com/evil.xml</loc></sitemap></sitemapindex>`,
     [`${H}/sitemap.xml`]: sitemap([[`${H}/welland-canal/`, '2026-12-09']]),
   };
   const requested = [];
-  const fakeFetch = async url => { requested.push(url); return pages[url] ? { ok: true, status: 200, text: async () => pages[url] } : { ok: false, status: 404, text: async () => '' }; };
-  const originalError = console.error;
-  console.error = () => {};
-  try {
-    assert.deepEqual(await fetchLiveUrls(fakeFetch), [`${H}/welland-canal/`]);
-  } finally { console.error = originalError; }
+  let failuresLeft = 2;
+  const fakeFetch = async url => {
+    requested.push(url);
+    if (url.endsWith('/sitemap.xml') && failuresLeft-- > 0) return { ok: false, status: 503, text: async () => '' };
+    return pages[url] ? { ok: true, status: 200, text: async () => pages[url] } : { ok: false, status: 404, text: async () => '' };
+  };
+  assert.deepEqual(await fetchLiveUrls(fakeFetch, { wait: async () => {} }), [`${H}/welland-canal/`]);
+  assert.equal(requested.filter(url => url.endsWith('/sitemap.xml')).length, 3);
   assert.ok(!requested.includes('https://example.com/evil.xml'));
+});
+
+test('a sitemap that keeps failing fails the read instead of silently dropping its pages', async () => {
+  const index = `<sitemapindex><sitemap><loc>${H}/sitemap.xml</loc></sitemap><sitemap><loc>${H}/broken.xml</loc></sitemap></sitemapindex>`;
+  const fakeFetch = async url => url.endsWith('sitemap-index.xml')
+    ? { ok: true, status: 200, text: async () => index }
+    : url.endsWith('/sitemap.xml') ? { ok: true, status: 200, text: async () => sitemap([[`${H}/a/`, '2026-12-09']]) } : { ok: false, status: 503, text: async () => '' };
+  await assert.rejects(fetchLiveUrls(fakeFetch, { wait: async () => {} }), /broken\.xml returned 503/);
 });
 
 test('committed changes are read from git between two commits', () => {
@@ -106,5 +116,7 @@ test('workflow runs only after a successful Vercel production deploy and adds no
   assert.doesNotMatch(workflow, /contents: write|secrets\./);
   assert.match(workflow, /scripts\/indexnow-changed-urls\.mjs/);
   assert.match(workflow, /--live/);
+  // Base is the last commit this workflow fully processed, so a failed run's pages are retried next time.
+  assert.match(workflow, /actions\/workflows\/indexnow-hub\.yml\/runs\?event=deployment_status&status=success/);
   assert.match(workflow, new RegExp(KEY));
 });
