@@ -14,6 +14,8 @@ on:
       - 'tests/inland_lake_wind_fetch.test.py'
       - 'scripts/swimmers-itch-browser-evidence.mjs'
       - 'scripts/swimmers-itch-competitive-benchmark.mjs'
+      - '.github/workflows/swimmers-itch-source-evidence.yml'
+      - 'scripts/swimmers-itch-built-pages-browser.mjs'
       - 'tests/inland_lake_landsat.test.py'
       - 'tests/inland-lake-usgs-discovery.test.js'
       - '.github/workflows/swimmers-itch-source-evidence.yml'

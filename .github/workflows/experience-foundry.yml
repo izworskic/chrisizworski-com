@@ -9,6 +9,10 @@ on:
       - 'tests/experience-foundry*'
       - 'benchmarks/tool-network-registry.json'
       - '.github/workflows/experience-foundry.yml'
+      - 'scripts/swimmers-itch-browser-evidence.mjs'
+      - 'scripts/swimmers-itch-competitive-benchmark.mjs'
+      - 'scripts/swimmers-itch-built-pages-browser.mjs'
+      - '.github/workflows/experience-foundry.yml'
   workflow_dispatch:
 permissions:
   contents: read
