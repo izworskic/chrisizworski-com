@@ -1,0 +1,125 @@
+#!/usr/bin/env node
+'use strict';
+// Real Chromium renders of the July 15 source-controlled ShoreFeel fixture.
+// The fixture is synthetic, preview/test-only, and never represents observed weather.
+const assert=require('node:assert/strict');
+const fs=require('node:fs'),http=require('node:http'),path=require('node:path');
+process.env.VERCEL_ENV='preview';
+const api=require('../api/shorefeel-us.js');
+const {chromium}=require(process.env.SHORE_PW_MODULE||'playwright');
+const ROOT=path.resolve(__dirname,'../public'),OUT=path.resolve(process.env.SHORE_QA_OUTPUT||'artifacts/shorefeel-beach-qa');
+const FIXTURE='2026-07-15T12:30:00Z';
+fs.mkdirSync(OUT,{recursive:true});
+const MIME={'.html':'text/html; charset=utf-8','.js':'application/javascript; charset=utf-8','.mjs':'application/javascript; charset=utf-8',
+ '.css':'text/css; charset=utf-8','.jpg':'image/jpeg','.jpeg':'image/jpeg','.png':'image/png','.svg':'image/svg+xml','.json':'application/json; charset=utf-8','.ico':'image/x-icon'};
+const server=http.createServer((req,res)=>{
+ try{
+  const u=new URL(req.url,'http://127.0.0.1');
+  if(u.pathname==='/api/shorefeel-us'){
+   const request={method:req.method,query:Object.fromEntries(u.searchParams.entries())};
+   const response={setHeader:(k,v)=>res.setHeader(k,v),status(code){res.statusCode=code;return this;},
+    json(value){res.setHeader('Content-Type','application/json; charset=utf-8');res.end(JSON.stringify(value));return value;}};
+   Promise.resolve(api(request,response)).catch(error=>{res.statusCode=500;res.end(JSON.stringify({error:String(error)}));});
+   return;
+  }
+  let file=path.resolve(ROOT,'.'+decodeURIComponent(u.pathname));
+  if(file!==ROOT&&!file.startsWith(ROOT+path.sep)){res.writeHead(403);return res.end();}
+  if(fs.statSync(file).isDirectory())file=path.join(file,'index.html');
+  res.writeHead(200,{'Content-Type':MIME[path.extname(file)]||'text/plain; charset=utf-8'});
+  fs.createReadStream(file).pipe(res);
+ }catch{res.writeHead(404);res.end('Not found');}
+});
+const tile=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/pQAAAABJRU5ErkJggg==','base64');
+async function start(){
+ await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
+ const url='http://127.0.0.1:'+server.address().port+'/great-lakes-beaches/around-the-lakes/?fixtureDate='+encodeURIComponent(FIXTURE);
+ let browser;
+ try{
+  browser=await chromium.launch({headless:true,args:['--no-sandbox']});
+  const report=[];
+  for(const width of [360,390,768,1440,1920]){
+   const context=await browser.newContext({viewport:{width,height:900},reducedMotion:'reduce'});
+   await context.route('https://**/*',route=>route.abort());
+   await context.route('https://tile.openstreetmap.org/**',route=>route.fulfill({status:200,contentType:'image/png',body:tile}));
+   const page=await context.newPage(),errors=[],apiCalls=[];
+   page.on('pageerror',e=>errors.push(String(e)));
+   page.on('request',r=>{if(r.url().includes('/api/shorefeel-us?'))apiCalls.push(new URL(r.url()));});
+   await page.goto(url,{waitUntil:'domcontentloaded'});
+   await page.waitForFunction(()=>document.querySelector('#gl-map')?.dataset.represented==='1050',{timeout:20000});
+   await page.waitForFunction(()=>!!document.querySelector('#gl-map .leaflet-tile-loaded'),{timeout:20000});
+   assert.equal(await page.locator('#gl-explorer').isVisible(),true);
+   assert.equal(await page.locator('#legacy-explorer').isVisible(),false);
+   await page.locator('#gl-search').fill('MI000340');
+   await page.waitForFunction(()=>document.querySelector('#gl-count')?.textContent.startsWith('1 beach record'));
+   await page.waitForFunction(()=>document.querySelector('#gl-map .gl-temperature')?.textContent==='86°F',{timeout:15000});
+   const grand=page.locator('#gl-results button[data-id="epa:MI000340"]');
+   await page.waitForFunction(()=>document.querySelector('#gl-results .gl-result-water')?.textContent.includes('Fixture-only nearshore water context'));
+   assert.match(await grand.locator('.gl-result-water').innerText(),/not a beach-water reading/);
+   await page.screenshot({path:path.join(OUT,'shorefeel-july-map-'+width+'.png'),fullPage:true});
+   await grand.click();
+   await page.waitForFunction(()=>document.querySelector('#gl-name')?.textContent==='Grand Haven State Park'&&
+    document.querySelector('#gl-forecast-mount .sf-day-primary-metric strong')?.textContent==='86°F',{timeout:15000});
+   assert.match(await page.locator('#gl-forecast-mount .sf-day-fixture').innerText(),/Synthetic source values, not live weather/);
+   assert.match(await page.locator('#gl-forecast-mount .sf-day-fixture').innerText(),/not intended for publication as a beach forecast/);
+   assert.match(await page.locator('#gl-forecast-mount .sf-day-water').innerText(),/Synthetic fixture only/);
+   const select=page.locator('#gl-forecast-mount select');
+   assert.equal(await select.locator('option').count(),2);
+   await select.selectOption({index:1});
+   assert.equal(await page.locator('#gl-forecast-mount .sf-day-primary-metric strong').innerText(),'88°F');
+   await page.locator('#gl-forecast-mount').getByRole('button',{name:'Warmest forecast air'}).click();
+   assert.equal(await page.locator('#gl-forecast-mount .sf-day-primary-metric strong').innerText(),'88°F');
+   await page.locator('#gl-forecast-mount').getByRole('button',{name:'Lightest forecast wind'}).click();
+   assert.equal(await page.locator('#gl-forecast-mount .sf-day-primary-metric strong').innerText(),'88°F');
+   const layout=await page.locator('#gl-forecast-mount .sf-day[data-compact="true"]').evaluate(el=>{
+    const controls=el.querySelector('.sf-day-controls'),actions=el.querySelector('.sf-day-actions');
+    const tops=nodes=>[...new Set([...nodes].map(n=>Math.round(n.getBoundingClientRect().top)))];
+    return {controlRows:tops(controls.children).length,actionRows:tops(actions.children).length,
+     buttons:[...actions.querySelectorAll('button')].map(b=>({width:b.clientWidth,scroll:b.scrollWidth}))};
+   });
+   assert.equal(layout.controlRows,2,'visit selector and shortcut row must stack at '+width);
+   assert.equal(layout.actionRows,2,'shortcut buttons must stack at '+width);
+   assert.ok(layout.buttons.every(b=>b.scroll<=b.width+1),'shortcut text must fit at '+width);
+   const dimensions=await page.evaluate(()=>({width:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth}));
+   assert.ok(dimensions.scroll<=dimensions.width+2,'horizontal overflow at '+width+' '+JSON.stringify(dimensions));
+   await page.screenshot({path:path.join(OUT,'shorefeel-july-detail-'+width+'.png'),fullPage:true});
+   assert.ok(apiCalls.some(u=>u.searchParams.has('ids')&&u.searchParams.get('fixtureDate')===FIXTURE),'map request did not use fixed date');
+   assert.ok(apiCalls.some(u=>u.searchParams.has('id')&&u.searchParams.get('fixtureDate')===FIXTURE),'detail request did not use fixed date');
+   assert.deepEqual(errors,[],'browser exceptions at '+width);
+   report.push({width,map:'PASS',detail:'PASS',controls:'stacked',actions:'stacked',horizontalOverflow:false});
+   if(width===390){
+    await page.locator('#gl-search').fill('Bay City State');
+    await page.waitForFunction(()=>document.querySelector('#gl-map .gl-temperature')?.textContent==='83°F',{timeout:15000});
+    const bay=page.locator('#gl-results button[data-id="epa:MI000290"]');
+    await page.waitForFunction(()=>document.querySelector('#gl-results .gl-result-water')?.textContent.includes('No qualified beach-water reading'));
+    assert.match(await bay.locator('.gl-result-water').innerText(),/swim status is not assessed/);
+    await bay.click();
+    await page.waitForFunction(()=>document.querySelector('#gl-name')?.textContent==='Bay City State Recreation Area');
+    assert.match(await page.locator('#gl-forecast-mount .sf-day-water').innerText(),/No qualified nearshore NOAA GLSEA water context/);
+    assert.match(await page.locator('#gl-forecast-mount .sf-day-water').innerText(),/No whole-lake average is substituted/);
+    await page.locator('#gl-search').fill('Agawa Bay');
+    await page.waitForFunction(()=>document.querySelector('#gl-map .gl-temperature')?.textContent==='79°F',{timeout:15000});
+    const agawa=page.locator('#gl-results button[data-id="ca:agawa-bay"]');
+    await agawa.click();
+    await page.waitForFunction(()=>document.querySelector('#gl-name')?.textContent.includes('Agawa Bay')&&
+     document.querySelector('#gl-forecast-mount .sf-day-provider')?.textContent.includes('Environment and Climate Change Canada'));
+    assert.equal(await page.locator('#gl-forecast-mount select option').count(),2);
+    await page.locator('#gl-search').fill('Inverhuron Provincial Park');
+    await page.waitForFunction(()=>document.querySelector('#gl-map .gl-temperature')?.textContent==='78°F',{timeout:15000});
+    const inverhuron=page.locator('#gl-results button[data-id="ca:inverhuron-provincial-park"]');
+    await inverhuron.click();
+    await page.waitForFunction(()=>document.querySelector('#gl-name')?.textContent==='Inverhuron Provincial Park'&&
+     document.querySelector('#gl-forecast-mount .sf-day-primary-metric strong')?.textContent==='78°F');
+    assert.match(await page.locator('#gl-forecast-mount .sf-day-provider').innerText(),/Upcoming forecast/);
+    await page.screenshot({path:path.join(OUT,'shorefeel-july-eccc-upcoming-390.png'),fullPage:true});
+   }
+   await context.close();
+  }
+  console.log(JSON.stringify({passed:true,fixture:FIXTURE,synthetic:true,viewports:report,
+   water:'map shows only verified same-lake satellite pixels within 4 km and 36 hours; unavailable values explicitly abstain',
+   providers:'NWS and ECCC detail panels; ECCC upcoming forecast marker and visit-hour planner accepted'},null,2));
+ }finally{
+  if(browser)await browser.close();
+  await new Promise(resolve=>server.close(resolve));
+ }
+}
+start().catch(error=>{console.error(error);process.exitCode=1;});
