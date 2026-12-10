@@ -116,9 +116,9 @@ export function mountInto(container,row,{unit='F',title='Beach Day Forecast',sel
  source.append(document.createTextNode('Ambient area forecast, not a beach-condition reading. Not corrected for sand, shade, shelter, shoreline orientation or lake-breeze effects. No swim-safety verdict. '));
  const url=officialUrl(model.sourceUrl);if(url){const a=el('a','Official forecast');a.href=url;a.target='_blank';a.rel='noopener';source.append(a);}
  const water=waterNote(model.water,unit,row?.lake,now);
- // Put source provenance and the visit-hour control before the readout so the
- // first screen contains the decision and its limits without scrolling.
- panel.append(intro,source,controls,reading,water);container.append(panel);render();return panel;
+ // Keep source provenance and the primary readout ahead of visit-hour controls;
+ // compact mobile spacing keeps the selector within the first screen.
+ panel.append(intro,source,reading,controls,water);container.append(panel);render();return panel;
 }
 function waterNote(w,unit,lake,now=Date.now()){
  const n=el('p','');n.className='sf-day-water';

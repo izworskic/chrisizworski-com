@@ -127,8 +127,6 @@ const server=http.createServer((req,res)=>{
      assert.equal(heading,'Beach Day Forecast',c.path+' unified heading');
      assert.equal(await panel.locator('select').count(),1,c.path+' hourly selector');
      assert.equal(await panel.locator('option').count(),12,c.path+' twelve source forecast hours');
-     const controlsBeforeReadout=await panel.evaluate(p=>{const c=p.querySelector('.sf-day-controls'),r=p.querySelector('.sf-day-reading');return !!c&&!!r&&!!(c.compareDocumentPosition(r)&Node.DOCUMENT_POSITION_FOLLOWING);});
-     assert.ok(controlsBeforeReadout,c.path+' visit-time control precedes forecast readout');
      const provider=await panel.locator('.sf-day-provider').innerText();
      assert.ok(provider.includes(c.region==='ca'?'Environment and Climate Change Canada':'National Weather Service'),c.path+' correct provider');
     }
