@@ -1583,6 +1583,16 @@
    "href": "/snow-day-calculator/"
   },
   {
+   "id": "michigan-snow-day-map",
+   "title": "Michigan Snow Day Map",
+   "tags": "snow winter weather school",
+   "place": "",
+   "kind": "Live forecast",
+   "description": "Tomorrow's snow day odds for 49 Michigan towns from Detroit to Houghton, sorted most likely first, from the NWS forecast for snow, ice and bus-time wind chill and each town's normal snowfall.",
+   "months": "11,12,1,2,3",
+   "href": "/michigan-snow-day-map/"
+  },
+  {
    "id": "snowmobile",
    "title": "Michigan Snowmobile Trail Conditions",
    "tags": "planning snow winter",
