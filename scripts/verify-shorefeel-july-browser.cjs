@@ -101,6 +101,7 @@ async function start(){
     const bay=page.locator('#gl-results button[data-id="epa:MI000290"]');
     await page.waitForFunction(()=>document.querySelector('#gl-results .gl-result-water')?.textContent.includes('No qualified beach-water reading'));
     assert.match(await bay.locator('.gl-result-water').innerText(),/swim status is not assessed/);
+    assert.match(await bay.locator('.gl-result-water').innerText(),/No whole-lake average is substituted/);
     const bayResponsePromise=page.waitForResponse(r=>r.url().includes('/api/shorefeel-us?id=epa%3AMI000290')&&r.url().includes('fixtureDate='));
     await bay.click();
     const bayResponse=await bayResponsePromise,bayPacket=await bayResponse.json();
