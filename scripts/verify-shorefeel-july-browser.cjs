@@ -101,10 +101,10 @@ async function start(){
     const bay=page.locator('#gl-results button[data-id="epa:MI000290"]');
     await page.waitForFunction(()=>document.querySelector('#gl-results .gl-result-water')?.textContent.includes('No qualified beach-water reading'));
     assert.match(await bay.locator('.gl-result-water').innerText(),/swim status is not assessed/);
-    const bayResponse=await page.waitForResponse(r=>r.url().includes('/api/shorefeel-us?id=epa%3AMI000290')&&r.url().includes('fixtureDate='));
-    const bayPacket=await bayResponse.json();
-    assert.equal(bayPacket.results[0].water,null,'Bay City fixture must not inherit Grand Haven nearshore water');
+    const bayResponsePromise=page.waitForResponse(r=>r.url().includes('/api/shorefeel-us?id=epa%3AMI000290')&&r.url().includes('fixtureDate='));
     await bay.click();
+    const bayResponse=await bayResponsePromise,bayPacket=await bayResponse.json();
+    assert.equal(bayPacket.results[0].water,null,'Bay City fixture must not inherit Grand Haven nearshore water');
     await page.waitForFunction(()=>document.querySelector('#gl-name')?.textContent==='Bay City State Recreation Area'&&
      document.querySelector('#gl-forecast-mount .sf-day-primary-metric strong')?.textContent==='83°F'&&
      document.querySelector('#gl-forecast-mount .sf-day-water')?.textContent.includes('No qualified nearshore NOAA GLSEA water context'),{timeout:15000});
