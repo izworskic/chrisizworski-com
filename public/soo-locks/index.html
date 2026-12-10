@@ -53,7 +53,7 @@
       "author": {
         "@id": "https://chrisizworski.com/#person"
       },
-      "dateModified": "2026-12-02",
+      "dateModified": "2026-12-10",
       "inLanguage": "en-US",
       "publisher": {
         "@id": "https://chrisizworski.com/#person"
@@ -285,6 +285,21 @@ figure.fig.hero{margin:6px 0 28px}
   <p class="next-ship-kicker" id="sooNextKicker">Next ship at the locks</p>
   <h2 id="soo-next-ship-heading">Checking which ship is heading for the locks&hellip;</h2>
   <div id="sooNextBody"><p>This reads the latest AIS reports along the St. Marys River, from Whitefish Bay to DeTour, and estimates when each approaching ship should reach the locks. If it does not load, use the <a href="#live-vessel-activity">live vessel map</a> or the sources below.</p></div>
+</section>
+
+<section class="schedule-answer" id="soo-watchlist" aria-labelledby="soo-watchlist-heading" data-no-ads>
+  <p class="schedule-date">Device-only return watch list</p>
+  <h2 id="soo-watchlist-heading">My Ship Watch List (up to 8 freighters)</h2>
+  <p>Save up to eight Great Lakes freighters on this device. Every time you reopen this page, your list checks the current Soo Locks AIS reports automatically—no account or push alerts required.</p>
+  <form id="sooWatchForm" style="display:flex;flex-wrap:wrap;gap:8px;margin:10px 0">
+    <label for="sooWatchInput" style="position:absolute;left:-9999px">Ship name</label>
+    <input id="sooWatchInput" type="text" maxlength="64" placeholder="Enter ship name (e.g., Hon. James L. Oberstar)" style="flex:1 1 240px;padding:8px 10px;border:1px solid #b5c6b8;border-radius:3px;font:inherit;font-size:14px">
+    <button type="submit" style="background:#2c5f2d;color:#fff;border:1px solid #2c5f2d;border-radius:3px;padding:8px 14px;font:inherit;font-size:13px;font-weight:bold;cursor:pointer">Watch ship</button>
+    <button type="button" id="sooWatchClear" hidden style="background:#fff;color:#2c5f2d;border:1px solid #2c5f2d;border-radius:3px;padding:8px 12px;font:inherit;font-size:13px;font-weight:bold;cursor:pointer">Clear watch list</button>
+  </form>
+  <div id="sooWatchQuick" style="display:flex;flex-wrap:wrap;gap:6px;margin:8px 0"></div>
+  <div id="sooWatchSaved" style="display:flex;flex-wrap:wrap;gap:6px;margin:8px 0"></div>
+  <p id="sooWatchMatch" role="status" aria-live="polite" hidden style="border:1px solid #dbe7ea;border-radius:4px;padding:9px 12px;margin:10px 0 0;font-size:13.5px"></p>
 </section>
 
 <section class="lock-watch" id="soo-lock-watch" aria-labelledby="soo-lock-watch-title" data-no-ads>
@@ -733,6 +748,9 @@ figure.fig.hero{margin:6px 0 28px}
 <script defer src="/assets/field-camera.js"></script>
 <section aria-label="How this tool was built" style="max-width:900px;margin:28px auto;padding:18px;overflow-wrap:anywhere"><p><a href="https://izworskic.github.io/projects/#soo-locks-method">See how channel distance becomes an arrival window</a>, with a worked example and public code. Built by <a href="https://chrisizworski.com/chris-izworski/">Chris Izworski</a>.</p></section>
 <section aria-labelledby="soo-visit-companions" style="max-width:900px;margin:26px auto;padding:18px;border:1px solid #cbdad0;border-radius:8px"><h2 id="soo-visit-companions">Plan a visit around actual vessel activity</h2><p><a href="/soo-locks/plan-your-visit/">Plan your Soo Locks visit</a> with the official Visitor Center season, parking and realistic 45-, 90- and 180-minute itineraries. Or compare <a href="/great-lakes-ship-watching-spots/">Great Lakes freighter-watching viewpoints</a> for a broader shore trip.</p><p>Driving north from Lower Michigan via I-75? <a href="/mackinac-bridge-tolls/">Estimate the Mackinac Bridge toll for your vehicle and return trip</a> before heading to Sault Ste. Marie.</p></section>
+<script defer src="/assets/ciz-memory.js"></script>
+<script defer src="/assets/soo-watchlist-engine.js"></script>
+<script defer src="/assets/soo-watchlist.js"></script>
 <script defer src="/assets/lock-ship-art.js?v=20261019-ships"></script>
 <script defer src="/assets/soo-lock-sim.js?v=20261019-ships"></script>
 </body>

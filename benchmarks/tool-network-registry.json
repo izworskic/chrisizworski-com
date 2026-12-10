@@ -1,6 +1,6 @@
 {
   "version": "1.4.0",
-  "updated": "2026-12-03",
+  "updated": "2026-12-10",
   "objective": "Maintain one source of truth for how Chris Izworski tools own search intent, connect into visitor journeys, avoid cannibalization, and qualify future builds.",
   "rules": {
     "catalogCoverage": "Every first-party tool card on /tools/ must have a registry node.",
@@ -5831,6 +5831,86 @@
       "searchEvidence": {
         "status": "not-measured"
       }
+    },
+    {
+      "id": "national-park-timed-entry",
+      "name": "2027 National Park Timed Entry & Permit Calculator",
+      "canonical": "https://chrisizworski.com/national-park-timed-entry/",
+      "aliases": [],
+      "kind": "focused-live-acquisition",
+      "cluster": "trip-planning",
+      "primaryIntent": "Check which 2027 U.S. National Parks require timed entry, which dropped vehicle reservations, exact Recreation.gov permit release dates, and fees",
+      "seasons": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "geographies": [
+        "united-states"
+      ],
+      "personas": [
+        "trip-planner",
+        "hiker",
+        "driver",
+        "park-visitor"
+      ],
+      "networkRole": "planner",
+      "searchTreatment": {
+        "status": "launch",
+        "note": "G-058 national high-RPM travel acquisition tool. Owns 2027 timed entry permit release calendar intent; links to live park road/weather tools."
+      },
+      "searchEvidence": {
+        "status": "not-measured"
+      }
+    },
+    {
+      "id": "lake-pontchartrain-causeway",
+      "name": "Lake Pontchartrain Causeway Status, Fog & Tolls",
+      "canonical": "https://chrisizworski.com/lake-pontchartrain-causeway/",
+      "aliases": [],
+      "kind": "flagship-live",
+      "cluster": "transportation",
+      "primaryIntent": "Calculate Southbound Mandeville Causeway tolls ($3.40 Tag vs $6 Cash), commuter Tag savings, and check live North vs South Shore NWS visibility and wind",
+      "seasons": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "geographies": [
+        "louisiana-lake-pontchartrain"
+      ],
+      "personas": [
+        "commuter",
+        "driver",
+        "commercial-driver",
+        "trip-planner"
+      ],
+      "networkRole": "bridge",
+      "searchTreatment": {
+        "status": "launch",
+        "note": "G-059 evergreen national bridge/toll acquisition tool. Owns Lake Pontchartrain Causeway toll and NWS visibility/wind context."
+      },
+      "searchEvidence": {
+        "status": "not-measured"
+      }
     }
   ],
   "relationships": [
@@ -8753,6 +8833,38 @@
       "strength": "optional",
       "surface": "after-the-snow",
       "reason": "After the storm, measured snowfall by town."
+    },
+    {
+      "from": "national-park-timed-entry",
+      "to": "holiday-travel",
+      "type": "decision-next",
+      "strength": "optional",
+      "surface": "trip-planning",
+      "reason": "Check holiday flight/driving disruption odds when booking park travel."
+    },
+    {
+      "from": "national-park-timed-entry",
+      "to": "national-fall-color",
+      "type": "decision-next",
+      "strength": "optional",
+      "surface": "trip-planning",
+      "reason": "Check regional fall color timing for autumn park trips."
+    },
+    {
+      "from": "lake-pontchartrain-causeway",
+      "to": "nyc-crossing",
+      "type": "decision-next",
+      "strength": "optional",
+      "surface": "crossing-network",
+      "reason": "Sister U.S. bridge toll and crossing calculator."
+    },
+    {
+      "from": "lake-pontchartrain-causeway",
+      "to": "mackinac-bridge",
+      "type": "decision-next",
+      "strength": "optional",
+      "surface": "crossing-network",
+      "reason": "Sister long-span bridge weather and toll network."
     }
   ],
   "cannibalizationGroups": [

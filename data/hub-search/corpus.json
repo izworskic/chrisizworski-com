@@ -1093,6 +1093,26 @@
    "href": "/holiday-travel/"
   },
   {
+   "id": "national-park-timed-entry",
+   "title": "2027 National Park Timed Entry & Permit Calculator",
+   "tags": "travel planning national parks timed entry permits reservations yosemite arches glacier rocky mountain acadia",
+   "place": "",
+   "kind": "2027 Trip Planner",
+   "description": "Check which 2027 U.S. National Parks require timed entry, which dropped vehicle reservations (Arches, Yosemite, Glacier, Mount Rainier), exact Recreation.gov release dates, fees, and .ics permit alarms.",
+   "months": "1,2,3,4,5,6,7,8,9,10,11,12",
+   "href": "/national-park-timed-entry/"
+  },
+  {
+   "id": "lake-pontchartrain-causeway",
+   "title": "Lake Pontchartrain Causeway Status, Fog & Tolls",
+   "tags": "transportation planning bridge toll fog weather louisiana new orleans mandeville",
+   "place": "",
+   "kind": "Live bridge crossing",
+   "description": "Check Southbound Causeway tolls ($3.40 Toll Tag vs $6 Cash), live North Shore vs. South Shore NWS visibility and wind for fog-convoy risk, commuter Tag savings, and official GNOEC camera links.",
+   "months": "1,2,3,4,5,6,7,8,9,10,11,12",
+   "href": "/lake-pontchartrain-causeway/"
+  },
+  {
    "id": "mackinac-bridge",
    "title": "Mackinac Bridge Conditions Live, Cameras, Wind Context, Traffic, and RV Guidance",
    "tags": "boating planning mackinac bridge crossing traffic tolls",

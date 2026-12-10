@@ -2689,3 +2689,16 @@ This is an operational journal, not a record of proven ranking lift unless measu
 - Owner direction: keep moving page-one pages to position 5 or better. Private archive directions: most impressions sit at positions 6 to 10 with CTR gaps; the answer people searched for was often missing from the page (White Christmas city guides) or from the title (bridges, tunnel camera).
 - Shipped and verified live: national-white-christmas#43 (52 city guides plus hub live 2026 odds), #2240 Skyway, #2241 CBBT, #2242 Detroit-Windsor Tunnel.
 - Exactly one next action: G-052, check the White Christmas snowpack station plausibility before Christmas week.
+
+### 2026-12-10 | Gemini: non-snow CTR/RANK sweep, two national EXPAND tools, and Soo Locks watch list
+- **Owner direction:** grow revenue from existing and new non-snow tools while protecting the Chris Izworski branded SERP and avoiding duplicate work on snow/Christmas tools.
+- **Data:** read the private archive `izworskic/portfolio-analytics` (GSC and GA4 through Dec 6; figures stay private). Directions: non-snow pages with high impressions and CTR/rank gaps include `/chesapeake-bay-bridge-maryland/`, `/rainbow-bridge-wait-times/`, `/epic-ikon-pass/`, and `/national-tools/meteor-shower/`; live sitemap audit across all 21 page sitemaps found zero 404 or noindex URLs; `www.chrisizworski.com` returns 307 to apex (Vercel Domain setting).
+- **Shipped:**
+  - `G-054` (`/chesapeake-bay-bridge-maryland/`): title, description, and H1 lead with open status, wind restrictions, and tolls.
+  - `G-055` (`/rainbow-bridge-wait-times/`): title and description lead with live waits, NFBC cameras, and 24-hour status; added canonical `Person` `#person` JSON-LD while preserving H1.
+  - `G-056` (`/epic-ikon-pass/`): H1 updated to `Epic & Ikon Pass 2026–27 Blackout Dates` with a first-screen jump link to the holiday blackout table.
+  - `G-057` (`/national-tools/meteor-shower/` in `izworskic/national-outdoor-tools-hub` commit `f26ee86`): refreshed title and stale Leonids snippet to Geminids Dec 13–14 and Quadrantids Jan 3–4.
+  - `G-058` (`/national-park-timed-entry/`): new 2027 National Park Timed Entry & Permit Window Calculator covering 16 U.S. parks (active, dropped, and special rules), `.ics` release-day alarms, and device-only saved trip list (90-day kill rule 2027-03-10).
+  - `G-059` (`/lake-pontchartrain-causeway/` + `/api/causeway-status`): new Causeway Southbound toll & commuter savings calculator paired with edge-cached NWS `KASD`/`KNEW`/`GMZ531` shore visibility/wind context (90-day kill rule 2027-03-10).
+  - `G-017` (`/soo-locks/`): device-only `My Ship Watch List` (`ciz:soo-locks:ships:v1` via `CizMemory`) matching live AIS rows without altering protected title/H1/canonical/Person.
+- **Exactly one next action:** owner separates `chrisizworski.com` into its own GA4 measurement stream (`G-044`), changes `www.chrisizworski.com` from 307 to 308/301 in Vercel Domains (`G-008`), and requests Search Console indexing for `/national-park-timed-entry/` and `/lake-pontchartrain-causeway/` ahead of `G-009` premium ad-network application.
