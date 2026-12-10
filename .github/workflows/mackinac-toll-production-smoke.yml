@@ -19,8 +19,8 @@ jobs:
           set -euo pipefail
           BASE='https://chrisizworski.com/mackinac-bridge-tolls/'
           BUST="${BASE}?verify=${GITHUB_SHA}"
-          expected='Mackinac Bridge Toll: $4 Car | Calculator | Chris Izworski'
-          expected_desc='Mackinac Bridge toll 2026: $4 car one-way, $8 round trip. Calculate RV and trailer tolls by axle; see the 2.3% card fee and MacPass 36-hour discount.'
+          expected='Mackinac Bridge Toll Calculator: How to Pay | Chris Izworski'
+          expected_desc='Price a Mackinac Bridge crossing for your car, RV or trailer by axle, with round trip and card fee, and see how to pay: cash, card, Apple Pay or MacPass.'
           canonical='<link rel="canonical" href="https://chrisizworski.com/mackinac-bridge-tolls/">'
           ready=false
 
