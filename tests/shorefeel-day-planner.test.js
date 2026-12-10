@@ -31,7 +31,9 @@ test('all detail and explorer renderers use the same primary mount API',()=>{
  assert.match(module,/satellite daily analysis/);assert.match(module,/verified waterbody matching this lake/);
  assert.match(module,/distance at most 4 km/);assert.match(module,/analysis age at most 36 hours/);
  assert.match(module,/analysis date/);assert.match(module,/acquisition time/);assert.match(module,/Offshore context only/);assert.match(module,/±10 days/);
- assert.match(module,/now=Date\.now\(\)/);assert.match(module,/fixtureDate/);
+ assert.match(module,/now=Date\.now\(\)/);
+ const map=fs.readFileSync(path.join(__dirname,'../public/assets/shorefeel-cross-border-map.js'),'utf8');
+ assert.match(map,/fixtureDate/);
  assert.doesNotMatch(module,/onshore wind|offshore wind|alongshore wind|wind.{0,40}(?:onshore|offshore|alongshore)/i);
  const css=fs.readFileSync(path.join(__dirname,'../public/assets/shorefeel-day-planner.css'),'utf8');
  assert.match(css,/\.sf-day\[data-compact="true"\] \.sf-day-controls\{grid-template-columns:minmax\(0,1fr\)\}/);
