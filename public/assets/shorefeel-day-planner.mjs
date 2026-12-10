@@ -113,7 +113,7 @@ export function mountInto(container,row,{unit='F',title='Beach Day Forecast',sel
  if(model.reference?.kind==='city-area'&&typeof model.reference.name==='string'){
   source.append(document.createTextNode(model.reference.name+(finite(model.reference.distanceKm,0,500)?' · '+Math.round(model.reference.distanceKm)+' km from the shoreline reference.':'.')+' '));
  }
- if(!(consolidatedQualifications&&row?.fixture))source.append(document.createTextNode('Ambient area forecast, not a beach-condition reading. Not corrected for sand, shade, shelter, shoreline orientation or lake-breeze effects. No swim-safety verdict. '));
+ if(!(consolidatedQualifications&&row?.fixture))source.append(document.createTextNode('This forecast describes the surrounding area, not measurements at the beach. It is not adjusted for sand, shade, shelter, the direction the beach faces or breezes off the lake. Swimming safety is not assessed. '));
  const url=officialUrl(model.sourceUrl);if(url){const a=el('a','Official forecast');a.href=url;a.target='_blank';a.rel='noopener';source.append(a);}
  const water=waterNote(model.water,unit,row?.lake,now,consolidatedQualifications&&row?.fixture);
  // Keep source provenance and the primary readout ahead of visit-hour controls;
@@ -127,7 +127,7 @@ function waterNote(w,unit,lake,now=Date.now(),compactFixture=false){
   normalizeLake(w.waterbody)===normalizeLake(lake)&&finite(w.tempF,28.4,96.8)&&
   finite(w.distanceKm,0,4)&&finite(age,0,36)&&finite(w.sampleLat,40,50)&&finite(w.sampleLon,-93,-75);
  if(!qualified){
-  n.textContent=compactFixture?'No qualified water context is available.':'No qualified nearshore NOAA GLSEA water context is available. A value is shown only for a satellite daily analysis with a verified waterbody matching this lake, distance at most 4 km from the shoreline reference, and analysis age at most 36 hours. No whole-lake average is substituted; swim status is not assessed.';
+  n.textContent=compactFixture?'No qualified water context is available.':'No nearby lake-water estimate meets our checks. We only show a daily NOAA satellite report verified for the same lake, within 4 km of the shoreline location and no more than 36 hours old. We never substitute a whole-lake average. Swimming safety is not assessed.';
   return n;
  }
  if(compactFixture&&w.fixture){
@@ -136,8 +136,8 @@ function waterNote(w,unit,lake,now=Date.now(),compactFixture=false){
  }
  n.append(el('strong',(w.fixture?'Deterministic fixture water context: ':'NOAA GLSEA '+w.waterbody+' daily water analysis: ')+temp(w.tempF,unit)),
   document.createTextNode(' · '+Number(w.distanceKm).toFixed(1)+' km from the shoreline reference · analysis date '+utc(w.analysisAt)+
-   (w.fixture?'. Synthetic fixture only, not a live NOAA observation.':' . Not this pixel’s acquisition time: NOAA input imagery may span ±10 days (±2-day fallback or spatial/temporal filling).')+
-   ' Offshore context only, not beach-shallows temperature or hourly lake-breeze timing. No local air correction or swim-safety verdict.'));
+   (w.fixture?'. Synthetic fixture only, not a live NOAA observation.':' . This is the report date, not the time the satellite saw this exact spot. NOAA may use images from up to 10 days before or after that date. It may also use images from within two days or fill gaps using nearby locations or other dates.')+
+   ' This describes lake water away from shore, not shallow water at the beach. It cannot tell when a lake breeze will arrive. We do not adjust the air temperature for this beach or assess swimming safety.'));
  return n;
 }
 export function clear(container){if(container?.isConnected)container.replaceChildren();}
