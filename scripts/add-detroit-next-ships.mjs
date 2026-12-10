@@ -34,7 +34,7 @@ const JS = ['<script src="/assets/river-passage.js?v=20261127a" defer></script>'
   '<script src="/assets/river-ship-map.js?v=20261127c" defer></script>',
   '<script src="/assets/field-camera.js" defer></script>',
   '<script src="/assets/river-cams.js?v=20261127a" defer></script>',
-  '<script src="/assets/detroit-river-page.js?v=20261127a" defer></script>'].join('');
+  '<script src="/assets/detroit-river-page.js?v=20261210a" defer></script>'].join('');
 const OLD_LEDE = '<p class="lede">This page watches the safety-gated Detroit Outdoors engine for fresh named commercial-vessel AIS reports with active movement close enough to create a short-lived riverfront viewing opportunity.</p>';
 const LEDE = '<p class="lede">When will the next freighter pass the Detroit RiverWalk or Belle Isle? Tested arrival windows from live ship reports, a map of every ship on the river, and live cameras, so you can time the trip to the water.</p>';
 
