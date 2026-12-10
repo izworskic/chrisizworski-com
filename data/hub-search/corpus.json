@@ -1113,6 +1113,26 @@
    "href": "/lake-pontchartrain-causeway/"
   },
   {
+   "id": "golden-gate-bridge-tolls",
+   "title": "Golden Gate Bridge Toll Calculator 2026 & Fog Status",
+   "tags": "transportation planning bridge toll fastrak san francisco california fog weather",
+   "place": "",
+   "kind": "Live bridge crossing",
+   "description": "Calculate 2026 Golden Gate Bridge Southbound tolls ($10.25 FasTrak, $10.50 Pay-As-You-Go, $11.25 Invoice, $8.25 Carpool), avoid rental-car invoice fees, and check live Bay NWS visibility and wind.",
+   "months": "1,2,3,4,5,6,7,8,9,10,11,12",
+   "href": "/golden-gate-bridge-tolls/"
+  },
+  {
+   "id": "soil-temperature-crabgrass-timing",
+   "title": "Crabgrass Preventer & Soil Temperature by ZIP",
+   "tags": "gardening lawn soil temperature crabgrass preemergent grass seed planting spring zip",
+   "place": "",
+   "kind": "Lawn & Garden",
+   "description": "Check your local 5-day average topsoil temperature estimate and 7-day trend for crabgrass pre-emergent (50–55°F), cool-season grass seed, and vegetable planting anywhere in the U.S.",
+   "months": "1,2,3,4,5,6,7,8,9,10",
+   "href": "/soil-temperature-crabgrass-timing/"
+  },
+  {
    "id": "mackinac-bridge",
    "title": "Mackinac Bridge Conditions Live, Cameras, Wind Context, Traffic, and RV Guidance",
    "tags": "boating planning mackinac bridge crossing traffic tolls",

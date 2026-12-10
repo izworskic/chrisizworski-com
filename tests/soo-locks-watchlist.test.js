@@ -44,3 +44,14 @@ test('Soo Locks HTML preserves protected title, H1, canonical, and Person JSON-L
   assert.match(html, /id="soo-watchlist"/);
   assert.match(html, /soo-watchlist\.js/);
 });
+
+test('Welland Canal and Freighter Tracking wire shared G-018 ship watchlist without altering SEO identity', () => {
+  const welland = fs.readFileSync(path.join(root, 'public/welland-canal/index.html'), 'utf8');
+  const tracker = fs.readFileSync(path.join(root, 'public/great-lakes-freighter-tracking/index.html'), 'utf8');
+  assert.match(welland, /<title>Welland Canal Ship Tracker &amp; Schedule \| Chris Izworski<\/title>/);
+  assert.match(welland, /data-ship-watchlist data-watch-target="#vesselList"/);
+  assert.match(welland, /ship-watchlist-widget\.js/);
+  assert.match(tracker, /<title>Great Lakes Ship Tracker Live Now \| Chris Izworski<\/title>/);
+  assert.match(tracker, /data-ship-watchlist data-watch-target="#freighterVessels"/);
+  assert.match(tracker, /ship-watchlist-widget\.js/);
+});

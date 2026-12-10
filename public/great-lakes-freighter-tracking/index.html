@@ -152,6 +152,9 @@
 <script defer src="/assets/gazette-latest.js?v=20260920"></script>
 <link rel="stylesheet" href="/assets/detroit-network-teaser.css?v=20260921a">
 <script defer src="/assets/detroit-network-teaser.js?v=20260921a"></script>
+<script defer src="/assets/ciz-memory.js"></script>
+<script defer src="/assets/soo-watchlist-engine.js"></script>
+<script defer src="/assets/ship-watchlist-widget.js"></script>
 <meta property="og:site_name" content="Chris Izworski">
 <noscript><style>body[data-analytics-page="great-lakes-freighter-tracker"] :is(.map-stage,.map-key,.tracker-top,.vessel-search){display:none}</style></noscript>
 </head>
@@ -317,6 +320,7 @@
 
       <div class="vessel-search" role="search" aria-label="Search recent vessel reports"><label for="freighterNameSearch">Ship name or MMSI</label><div class="vessel-search-controls"><input id="freighterNameSearch" type="search" placeholder="e.g., a vessel name or MMSI" autocomplete="off" spellcheck="false"><button type="button" id="freighterSearchAll">Search all five lakes</button><button type="button" id="freighterClearSearch">Clear</button></div><p id="freighterSearchStatus" class="vessel-search-status" role="status" aria-live="polite">Search recent AIS reports; no vessel positions are guaranteed.</p></div>
       <section class="vessel-results" aria-labelledby="vessel-list-heading"><h3 id="vessel-list-heading">Find a Great Lakes freighter by name</h3><p>Search the latest available AIS vessel reports by ship name or MMSI, or choose a corridor above. Tap a name to find that ship on the map. Ship shapes show broad reported vessel types, with size based on reported length when available; they are not scale models or direction indicators. Blue means reported movement, amber means little or no movement, and gray means speed unavailable. Only reports less than 30 minutes old appear. A missing ship does not prove empty water.</p><noscript><p>The reports below are a timestamped snapshot. Reload for newer reports. Enable JavaScript to search, select a ship, or use the map.</p></noscript><ul id="freighterVessels"><li>Waiting for vessel reports…</li></ul><p id="freighterCredits"></p></section>
+      <section data-ship-watchlist data-watch-target="#freighterVessels" data-watch-place="the Great Lakes AIS feed" data-no-ads></section>
       <section class="activity-desk" aria-labelledby="activity-title">
         <div class="activity-head"><div><p class="activity-kicker">THE SHIPPING DESK</p><h3 id="activity-title">Where are ships reporting?</h3></div><span id="activity-checked" role="status">Waiting for recent AIS reports</span></div>
         <p>Choose a corridor to explore nearby reports. Counts include all vessel types in the feed, within the approximate radius shown; coverage can be incomplete and areas can overlap.</p>

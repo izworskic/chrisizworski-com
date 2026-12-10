@@ -5911,6 +5911,83 @@
       "searchEvidence": {
         "status": "not-measured"
       }
+    },
+    {
+      "id": "soil-temperature-crabgrass-timing",
+      "name": "Crabgrass Preventer & Soil Temperature by ZIP",
+      "canonical": "https://chrisizworski.com/soil-temperature-crabgrass-timing/",
+      "aliases": [],
+      "kind": "focused-live-acquisition",
+      "cluster": "gardening",
+      "primaryIntent": "5-day average topsoil temperature estimate and 7-day trend for crabgrass pre-emergent (50-55F), grass seed, and garden planting anywhere in the U.S.",
+      "seasons": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "geographies": [
+        "united-states"
+      ],
+      "personas": [
+        "homeowner",
+        "gardener",
+        "lawn-care"
+      ],
+      "networkRole": "destination",
+      "searchTreatment": {
+        "status": "launch",
+        "note": "G-060 national lawn & garden high-RPM acquisition tool powered by NOAA ACIS + NWS."
+      },
+      "searchEvidence": {
+        "status": "not-measured"
+      }
+    },
+    {
+      "id": "golden-gate-bridge-tolls",
+      "name": "Golden Gate Bridge Toll Calculator 2026 & Fog Status",
+      "canonical": "https://chrisizworski.com/golden-gate-bridge-tolls/",
+      "aliases": [],
+      "kind": "flagship-live",
+      "cluster": "transportation",
+      "primaryIntent": "Calculate Southbound Golden Gate Bridge July 2026 tolls (FasTrak, Pay-As-You-Go, Toll Invoice, Carpool, 2-7+ axles), avoid rental-car invoice fees, and check live Bay NWS fog/wind.",
+      "seasons": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "geographies": [
+        "california-san-francisco-bay"
+      ],
+      "personas": [
+        "driver",
+        "commuter",
+        "traveler",
+        "commercial-driver"
+      ],
+      "networkRole": "bridge",
+      "searchTreatment": {
+        "status": "launch",
+        "note": "G-061 evergreen national bridge toll & travel tool."
+      },
+      "searchEvidence": {
+        "status": "not-measured"
+      }
     }
   ],
   "relationships": [
@@ -8865,6 +8942,38 @@
       "strength": "optional",
       "surface": "crossing-network",
       "reason": "Sister long-span bridge weather and toll network."
+    },
+    {
+      "from": "soil-temperature-crabgrass-timing",
+      "to": "soil-temperature",
+      "type": "decision-next",
+      "strength": "strong",
+      "surface": "michigan-probes",
+      "reason": "Michigan visitors can compare measured MSU Enviroweather soil probes and 11-spring history."
+    },
+    {
+      "from": "soil-temperature-crabgrass-timing",
+      "to": "national-planting",
+      "type": "decision-next",
+      "strength": "optional",
+      "surface": "planting-timing",
+      "reason": "Check local U.S. planting calendar windows alongside soil temperature."
+    },
+    {
+      "from": "golden-gate-bridge-tolls",
+      "to": "lake-pontchartrain-causeway",
+      "type": "decision-next",
+      "strength": "optional",
+      "surface": "crossing-network",
+      "reason": "Sister U.S. long-span bridge toll and NWS weather network."
+    },
+    {
+      "from": "golden-gate-bridge-tolls",
+      "to": "national-park-timed-entry",
+      "type": "decision-next",
+      "strength": "optional",
+      "surface": "muir-woods-trip",
+      "reason": "Visitors crossing the Golden Gate for Muir Woods or Yosemite can check 2027 permit rules."
     }
   ],
   "cannibalizationGroups": [
