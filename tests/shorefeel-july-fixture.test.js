@@ -35,11 +35,31 @@ test('production ignores the historical fixture parameter',async()=>{
  assert.match(res.body.error,/curated Great Lakes list/);
  if(previousNode===undefined)delete process.env.NODE_ENV;else process.env.NODE_ENV=previousNode;
 });
-test('api/shorefeel.js uses the fixed July clock only in preview or tests',()=>{
- const lakeApi=require('../api/shorefeel.js');
- process.env.VERCEL_ENV='preview';
- assert.equal(lakeApi.requestNow({query:{fixtureDate:JULY_FIXTURE_DATE}}).toISOString(),new Date(JULY_FIXTURE_DATE).toISOString());
- process.env.VERCEL_ENV='production';
- assert.notEqual(lakeApi.requestNow({query:{fixtureDate:JULY_FIXTURE_DATE}}).toISOString(),new Date(JULY_FIXTURE_DATE).toISOString());
+test('api/shorefeel.js serves the exact July NOAA research snapshot only in preview/test mode',async()=>{
+ const lakeApi=require('../api/shorefeel.js'),research=require('../research/shorefeel/noaa/2026-07-15-12z.json');
+ const oldFetch=global.fetch,oldNode=process.env.NODE_ENV,oldEnv=process.env.VERCEL_ENV;
+ let fetchCalls=0;global.fetch=async()=>{fetchCalls++;throw Error('live upstream must not be called by a static fixture');};
+ try{
+  process.env.VERCEL_ENV='preview';process.env.NODE_ENV='production';
+  const req={method:'GET',query:{place:'saginaw-bay',lake:'huron',fixtureDate:JULY_FIXTURE_DATE}};
+  const res=response();await lakeApi(req,res);
+  assert.equal(res.statusCode,200);assert.equal(res.headers['X-ShoreFeel-Fixture-Date'],JULY_FIXTURE_DATE);
+  assert.equal(res.headers['Cache-Control'],'no-store');assert.equal(fetchCalls,0);
+  assert.equal(res.body.fixture.kind,'historical-research');assert.equal(res.body.fixture.synthetic,false);
+  assert.equal(res.body.fixture.publicationAuthorized,false);
+  assert.match(res.body.fixture.notice,/not intended for publication as a beach forecast/i);
+  assert.deepEqual(res.body.research,research);
+  assert.equal(res.body.research.calibratedBeachAirEstimateF,null);
+  assert.equal(res.body.research.measuredBeachMinusInlandF,null);
+  assert.equal(res.body.research.archiveAudit.accepted,4);
+  assert.equal(lakeApi.requestNow(req).toISOString(),new Date(JULY_FIXTURE_DATE).toISOString());
+  process.env.VERCEL_ENV='production';
+  assert.equal(lakeApi.julyFixturePayload(req),null);
+  assert.notEqual(lakeApi.requestNow(req).toISOString(),new Date(JULY_FIXTURE_DATE).toISOString());
+ }finally{
+  global.fetch=oldFetch;
+  if(oldNode===undefined)delete process.env.NODE_ENV;else process.env.NODE_ENV=oldNode;
+  if(oldEnv===undefined)delete process.env.VERCEL_ENV;else process.env.VERCEL_ENV=oldEnv;
+ }
 });
 test.after(()=>{if(previous===undefined)delete process.env.VERCEL_ENV;else process.env.VERCEL_ENV=previous;});
