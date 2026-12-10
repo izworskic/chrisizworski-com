@@ -30,21 +30,27 @@ test('all map-eligible identities have a usable official provider descriptor; al
  assert.equal(descriptor(byKey.get('mi:wenonah-park')),null);
  for(const query of [{id:'../../etc/passwd'},{ids:inputs.concat(['unknown','extra']).join(',')},{id:['epa:MI000290']},{id:inputs[0],beach:'x'},{id:inputs[0],ids:inputs[1]}])assert.equal(parseRequest(query,byKey),null);
 });
-test('mixed country map uses one shared grid fetch, no water fanout, same result format',async()=>{
+test('mixed country map shares forecast reads and returns only verified beach-level water context',async()=>{
  let calls=[];
  const read=createReader(async url=>{calls.push(url);return url.includes('/points/')?point:hourly;});
  const canadian=descriptor(byKey.get(inputs[2])).beach;
+ const water={kind:'satellite',dataset:'GLSEA_ACSPO_GCS',tempF:62,distanceKm:1,analysisAt:'2026-07-15T11:00:00Z',
+  observationAt:null,observationTimeAvailable:false,sampleLat:43.05,sampleLon:-86.2};
  const res=response();
  await handleUnified({query:{ids:inputs.join(',')}},res,{usLookup:us.lookup,nwsRead:us.nws},
- {now,nwsReader:read,ecccReader:async()=>ecccFixture(canadian),canada:ca});
+ {now,nwsReader:read,ecccReader:async()=>ecccFixture(canadian),canada:ca,
+  nearbyWater:async beach=>beach.slug==='grand-haven-state-park'?water:null,
+  verifyWaterPixel:async sample=>sample?{...sample,waterbodyVerified:true,waterbody:'Lake Michigan'}:null});
  assert.equal(res.statusCode,200);assert.equal(res.body.mode,'map');
  const [a,b,c]=res.body.results;
  assert.equal(a.id,'epa:MI000340');assert.equal(b.id,'epa:MI000290');assert.equal(c.id,'ca:agawa-bay');
  assert.equal(a.provider,'NWS');assert.equal(c.provider,'ECCC');assert.equal(c.feelsLikeF,86);
  for(const row of [a,b,c]){
   assert.equal(row.status,'forecast-based');assert.equal(typeof row.feelsLikeF,'number');
-  assert.equal(row.water,null);assert.deepEqual(row.hours,[]);assert.equal(row.swimStatus,'unknown');
+  assert.deepEqual(row.hours,[]);assert.equal(row.swimStatus,'unknown');
  }
+ assert.equal(a.water.tempF,62);assert.equal(a.water.waterbody,'Lake Michigan');
+ assert.equal(b.water,null);assert.equal(c.water,null);
  assert.equal(calls.filter(url=>url===grid).length,1);
  assert.equal(calls.length,3);
 });
@@ -80,7 +86,7 @@ test('a provider outage does not invent temperature or break other beaches',asyn
  assert.equal(bad.statusCode,400);
 });
 
-test('detail water context is shown only when a current NOAA pixel matches the named lake',async()=>{
+test('map and detail water context require a current NOAA pixel matching the named lake',async()=>{
  const entry=byKey.get('mi:grand-haven-state-park'),d=descriptor(entry);
  const raw=await us.lookup(d.beach,now,{unified:true,includeWater:false,read:async url=>url.includes('/points/')?point:hourly});
  raw.hours=require('../lib/shorefeel/us-coast').forecastHours(hourly,now);
@@ -89,6 +95,7 @@ test('detail water context is shown only when a current NOAA pixel matches the n
  raw.shorelineRealFeel.water=water;
  assert.equal(normalize(entry,d,raw,now,true).water.waterbody,'Lake Michigan');
  assert.equal(normalize(entry,d,raw,now,true).water.analysisAt,'2026-07-15T11:00:00Z');
+ assert.equal(normalize(entry,d,raw,now,false).water.waterbody,'Lake Michigan','Map mode may show qualified beach-level water while hours remain detail-only.');
  raw.shorelineRealFeel.water={...water,analysisAt:undefined,observedAt:'2026-07-15T11:00:00Z'};
  assert.equal(normalize(entry,d,raw,now,true).water,null,'A legacy observedAt timestamp cannot qualify a satellite analysis.');
  raw.shorelineRealFeel.water={...water,analysisAt:'2026-07-13T00:00:00Z'};
@@ -97,4 +104,11 @@ test('detail water context is shown only when a current NOAA pixel matches the n
  assert.equal(normalize(entry,d,raw,now,true).water,null);
  raw.shorelineRealFeel.water={...water,waterbodyVerified:false};
  assert.equal(normalize(entry,d,raw,now,true).water,null);
+ assert.equal(normalize(entry,d,raw,now,false).water,null);
+ raw.shorelineRealFeel.water={...water,distanceKm:4.1};
+ assert.equal(normalize(entry,d,raw,now,false).water,null);
+ raw.shorelineRealFeel.water={...water,analysisAt:'2026-07-13T23:00:00Z'};
+ assert.equal(normalize(entry,d,raw,now,false).water,null);
+ raw.shorelineRealFeel.water={...water,sampleLat:undefined};
+ assert.equal(normalize(entry,d,raw,now,false).water,null);
 });
