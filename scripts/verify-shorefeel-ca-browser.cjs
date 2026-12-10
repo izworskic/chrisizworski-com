@@ -58,11 +58,14 @@ async function main(){
   page.on('console',msg=>{if(msg.type()==='error'&&diagnostic.console.length<30)diagnostic.console.push(msg.text());});
   page.on('response',response=>{const u=new URL(response.url());if(u.origin===origin&&(/shorefeel|canada/.test(u.pathname)))diagnostic.localResponses.push({path:u.pathname,status:response.status(),type:response.headers()['content-type']});});
   await page.goto(origin+'/great-lakes-beaches/canada/',{waitUntil:'domcontentloaded'});
-  await waitForForecast(page,'2°C',diagnostic);
+  await waitForForecast(page,'4°C',diagnostic);
   const select=page.locator('#report-forecast-mount select');
   assert.equal(await select.locator('option').count(),2);
-  await select.selectOption({index:1});assert.equal(await page.locator('#report-forecast-mount .sf-day-primary-metric strong').innerText(),'4°C');
+  assert.match(await select.locator('option').first().innerText(),/EST|EDT/,'ECCC visit-hour choices use Ontario local time');
+  assert.match(await page.locator('#report-forecast-mount .sf-day-verdict-time').innerText(),/EST|EDT/,'ECCC synthesized verdict uses Ontario local time');
+  assert.match(await page.locator('#report-forecast-mount .sf-day-secondary').innerText(),/EST|EDT/,'ECCC selected-hour answer uses Ontario local time');
   await select.selectOption({index:0});assert.equal(await page.locator('#report-forecast-mount .sf-day-primary-metric strong').innerText(),'2°C');
+  await select.selectOption({index:1});assert.equal(await page.locator('#report-forecast-mount .sf-day-primary-metric strong').innerText(),'4°C');
   assert.equal(await page.locator('.shore-stop').count(),30);
   assert.equal(await page.locator('.shore-stop:visible').count(),30,'all lakes visible on arrival');
   assert.equal(await page.locator('[data-lake-filter="All"]').getAttribute('aria-pressed'),'true');
