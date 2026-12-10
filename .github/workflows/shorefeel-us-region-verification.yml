@@ -1,4 +1,4 @@
-name: ShoreFeel US region full release gate
+name: ShoreFeel US region release checks
 
 on:
   pull_request:
@@ -14,6 +14,8 @@ on:
       - '.github/workflows/shorefeel-us-region-verification.yml'
   workflow_dispatch:
 
+# The full repository gate (npm run verify:all and the production build) runs once per PR in
+# agent-branch-verify.yml. Keep only checks specific to this tool here; do not re-add the full gate.
 permissions:
   contents: read
 concurrency:
@@ -34,8 +36,6 @@ jobs:
           cache: npm
       - name: Install pinned dependencies
         run: npm ci
-      - name: Validate site-wide protected source and freshness
-        run: npm run verify:all
       - name: Build final public output and audit published routes
         run: npm run profile:build -- build-profile-shorefeel-us.json
       - name: Assert regional canonical is in the built sitemap

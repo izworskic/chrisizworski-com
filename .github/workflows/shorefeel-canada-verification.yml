@@ -14,6 +14,8 @@ on:
       - '.github/workflows/shorefeel-canada-verification.yml'
   workflow_dispatch:
 
+# The full repository gate (npm run verify:all and the production build) runs once per PR in
+# agent-branch-verify.yml. Keep only checks specific to this tool here; do not re-add the full gate.
 permissions:
   contents: read
 
@@ -38,8 +40,6 @@ jobs:
         run: npm ci
       - name: Canada source and safety tests
         run: node --test tests/shorefeel-canada.test.js
-      - name: Full source freshness SEO and page protections
-        run: npm run verify:all
       - name: Production build and public output audit
         run: npm run profile:build -- build-profile-shorefeel-canada.json
       - name: Confirm Canada canonical sitemap and generated catalog
