@@ -70,6 +70,10 @@ async function lookup(beach,now=new Date(),options={}){
 async function handler(req,res){
   // Data JSON endpoints must never be indexed as public landing pages.
   res.setHeader('X-Robots-Tag','noindex, nofollow');
+  // Historical fixtures are strictly preview/test-only. Production ignores the parameter.
+  if(req?.query?.fixtureDate==='2026-07-15T12:30:00Z'&&
+     (process.env.VERCEL_ENV==='preview'||process.env.NODE_ENV==='test'))
+    return require('../lib/shorefeel/july-fixture.js').handle(req,res);
   // Additive contract: legacy ?beach= remains unchanged.
   if(req?.query?.id!==undefined||req?.query?.ids!==undefined){
     const {handleUnified}=require('../lib/shorefeel/unified-conditions.js');
