@@ -43,7 +43,21 @@ export function plannerModel(row,now=Date.now()){
  }
  const warmer=hours.reduce((best,h)=>!best||h.airF>best.airF?h:best,null);
  const lighter=hours.filter(h=>h.windMph!==null).reduce((best,h)=>!best||h.windMph<best.windMph?h:best,null);
- return {ready,hours,warmer,lighter,water:qualified,provider:row?.provider,issuedAt:ready?row.issuedAt:null,
+ // Rank the available visit window on two observed forecast dimensions, not on either shortcut alone.
+ // Use within-window relative standing so units and arbitrary comfort thresholds are not invented.
+ const windComplete=hours.length>0&&hours.every(h=>h.windMph!==null);
+ const minFeel=hours.length?Math.min(...hours.map(h=>h.feelsLikeF)):0;
+ const maxFeel=hours.length?Math.max(...hours.map(h=>h.feelsLikeF)):0;
+ const winds=windComplete?hours.map(h=>h.windMph):[];
+ const minWind=winds.length?Math.min(...winds):0,maxWind=winds.length?Math.max(...winds):0;
+ const ranked=hours.map(h=>{
+  const airScore=maxFeel===minFeel?.5:(h.feelsLikeF-minFeel)/(maxFeel-minFeel);
+  const windScore=!windComplete?.5:(maxWind===minWind?.5:(maxWind-h.windMph)/(maxWind-minWind));
+  return {...h,balanceScore:windComplete?(airScore+windScore)/2:airScore};
+ }).sort((a,b)=>b.balanceScore-a.balanceScore||b.feelsLikeF-a.feelsLikeF||
+  (a.windMph??Infinity)-(b.windMph??Infinity)||Date.parse(a.validAt)-Date.parse(b.validAt));
+ const bestBalance=ranked[0]||null;
+ return {ready,hours,warmer,lighter,bestBalance,windComplete,water:qualified,provider:row?.provider,issuedAt:ready?row.issuedAt:null,
   reference:row?.forecastReference,timezone:row?.timezone,sourceUrl:row?.sourceUrl||null,
   reason:row?.reason||'No source-qualified hourly forecast is available.'};
 }
@@ -84,6 +98,12 @@ export function mountInto(container,row,{unit='F',title='Beach Day Forecast',sel
   const source=officialUrl(model.sourceUrl);
   if(source){const a=el('a','Open official forecast');a.href=source;a.target='_blank';a.rel='noopener';empty.append(a);}
   panel.append(empty,intro);
+  const unavailableVerdict=el('section',undefined,'sf-day-verdict');unavailableVerdict.setAttribute('aria-label','ShoreFeel visit verdict');
+  const unavailableBrand=el('div',undefined,'sf-day-brand');unavailableBrand.append(el('span','≈','sf-day-brand-mark'),el('span','SHOREFEEL','sf-day-brand-name'),el('span','AIR / WIND / WATER','sf-day-brand-signals'));
+  unavailableVerdict.append(unavailableBrand,el('h4','No visit-hour verdict yet','sf-day-verdict-heading'),
+   el('p','A current, source-qualified hourly forecast is not available.','sf-day-verdict-reason'));
+  if(row?.fixture)unavailableVerdict.append(el('p','July example · synthetic values, not live weather or observations at this beach.','sf-day-fixture-warning'));
+  panel.append(unavailableVerdict);
   panel.append(el('p','Forecasts describe a nearby area, not conditions measured on the beach.','sf-day-context'));
   panel.append(waterNote(model.water,unit,row?.lake,now,consolidatedQualifications&&row?.fixture,row?.status));
   if(!(consolidatedQualifications&&row?.fixture)){
@@ -93,10 +113,34 @@ export function mountInto(container,row,{unit='F',title='Beach Day Forecast',sel
   }
   container.append(panel);return panel;
  }
+ const verdict=el('section',undefined,'sf-day-verdict');verdict.setAttribute('aria-label','ShoreFeel visit verdict');
+ const brand=el('div',undefined,'sf-day-brand');
+ brand.append(el('span','≈','sf-day-brand-mark'),el('span','SHOREFEEL','sf-day-brand-name'),el('span','AIR / WIND / WATER','sf-day-brand-signals'));
+ verdict.append(brand);
+ if(model.bestBalance){
+  const recommended=model.bestBalance;
+  const time=localTime(recommended.validAt,model.timezone);
+  const heading=el('h4','Best overall visit hour','sf-day-verdict-heading');
+  const timeLabel=el('strong',time,'sf-day-verdict-time');
+  const explanation=el('p',model.windComplete?
+   'Best balance across the available hours: '+temp(recommended.feelsLikeF,unit)+' apparent air with '+speed(recommended.windMph,unit)+(recommended.windFrom?' wind from '+recommended.windFrom:'')+'.':
+   'Best available air-comfort hour. Wind coverage is incomplete, so it is not included in the comparison.','sf-day-verdict-reason');
+  const signals=el('div',undefined,'sf-day-verdict-signals');
+  signals.append(metric('AIR',temp(recommended.feelsLikeF,unit)+' feels-like','At the recommended hour'),
+   metric('WIND',recommended.windMph===null?'Unavailable':speed(recommended.windMph,unit)+(recommended.windFrom?' '+recommended.windFrom:''),'At the recommended hour'),
+   metric('WATER',model.water?temp(model.water.tempF,unit):'Unavailable',model.water?'Daily lake estimate · '+Number(model.water.distanceKm).toFixed(1)+' km from shoreline reference':'No qualified nearby estimate'));
+  verdict.append(heading,timeLabel,explanation,signals);
+  verdict.append(el('p',model.water?'Water is lake context, not a measurement at the beach.':'No qualified water estimate is available; this recommendation uses forecast air and wind only.','sf-day-verdict-water-note'));
+ }else{
+  verdict.append(el('h4','No visit-hour verdict yet','sf-day-verdict-heading'),
+   el('p','A current, source-qualified hourly forecast is not available.','sf-day-verdict-reason'));
+ }
+ if(row?.fixture)verdict.append(el('p','July example · synthetic values, not live weather or observations at this beach.','sf-day-fixture-warning'));
  const controls=el('div',undefined,'sf-day-controls');
  const label=el('label','Visit time','sf-day-label'),select=el('select');select.id=heading.id+'-hour';label.htmlFor=select.id;
  for(const h of model.hours){const o=el('option',localTime(h.validAt,model.timezone)+' · '+temp(h.feelsLikeF,unit)+' apparent');o.value=h.validAt;select.append(o);}
  if(selectedAt&&model.hours.some(h=>h.validAt===selectedAt))select.value=selectedAt;
+ else if(model.bestBalance)select.value=model.bestBalance.validAt;
  const actions=el('div',undefined,'sf-day-actions');
  function choice(caption,h){if(!h)return;const b=el('button',caption);b.type='button';b.addEventListener('click',()=>{select.value=h.validAt;render();});actions.append(b);}
  choice('Warmest forecast air',model.warmer);choice('Lightest forecast wind',model.lighter);
@@ -110,6 +154,7 @@ export function mountInto(container,row,{unit='F',title='Beach Day Forecast',sel
   reading.append(el('p','Forecast air '+temp(h.airF,unit)+' · Forecast wind '+
    (h.windMph===null?'Unavailable':speed(h.windMph,unit)+(h.windFrom?' from '+h.windFrom:''))+
    ' · valid '+localTime(h.validAt,fresh.timezone),'sf-day-secondary'));
+  if(row?.fixture)reading.append(el('p','July example · synthetic values, not live weather or observations at this beach.','sf-day-fixture-warning'));
  }
  select.addEventListener('change',render);
  const source=el('p','');source.className='sf-day-source';
@@ -122,7 +167,7 @@ export function mountInto(container,row,{unit='F',title='Beach Day Forecast',sel
  const provenance=el('details',undefined,'sf-day-method');provenance.append(el('summary','Forecast source and limits'),source);
  if(!(consolidatedQualifications&&row?.fixture))provenance.append(el('p','This is a nearby-area forecast, not a beach measurement. It is not adjusted for sand, shade, shelter, beach direction or lake-breeze effects. Swimming safety is not assessed.'));
  const water=waterNote(model.water,unit,row?.lake,now,consolidatedQualifications&&row?.fixture,row?.status);
- panel.append(intro,controls,reading,el('p','Nearby-area forecast, not a measurement at the beach.','sf-day-context'),water,provenance);container.append(panel);render();return panel;
+ panel.append(intro,verdict,controls,reading,el('p','Nearby-area forecast, not a measurement at the beach.','sf-day-context'),water,provenance);container.append(panel);render();return panel;
 }
 function waterNote(w,unit,lake,now=Date.now(),compactFixture=false,rowStatus=''){
  const wrap=el('div',undefined,'sf-day-water');
