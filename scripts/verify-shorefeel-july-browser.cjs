@@ -84,6 +84,9 @@ async function start(){
    const qualificationNote=page.locator('#gl-qualifications');
    assert.equal(await qualificationNote.count(),1,'one consolidated July qualifications note');
    const qualificationText=await qualificationNote.innerText();
+   const qualificationBox=await qualificationNote.boundingBox(),workspaceBox=await page.locator('.gl-workspace').boundingBox();
+   assert.ok(qualificationBox.y>=workspaceBox.y+workspaceBox.height-1,'qualifications note must sit below the complete map/detail workspace at '+width+'px');
+   assert.ok(qualificationBox.width>=Math.min(width-32,1120)*.95,'qualifications note should use a readable full-width measure at '+width+'px: '+JSON.stringify({qualificationBox,workspaceBox}));
    for(const phrase of [/synthetic source-area values/i,/not live weather, observed beach conditions or beach measurements/i,/internal research, not intended for publication as a beach forecast/i,/beach measurements|shoreline wind exposure is not verified/i,/not corrected for sand, shade, shelter, shoreline orientation or lake-breeze effects/i,/offshore context, not a live NOAA observation, beach-shallows temperature or hourly lake-breeze reading/i,/verified same-lake satellite daily analysis within 4 km and 36 hours/i,/otherwise no value is shown; no whole-lake average is substituted/i,/source-dated area forecasts as context only/i,/no local air correction is applied/i])assert.match(qualificationText,phrase);
    assert.match(await grand.locator('.gl-result-water').innerText(),/Fixture water context 68°F · 1.1 km/);
    assert.doesNotMatch(await grand.locator('.gl-result-water').innerText(),/offshore context|beach-water reading|swim status/i);
