@@ -24,7 +24,7 @@
    Number.isFinite(w.tempF)&&w.tempF>=28.4&&w.tempF<=96.8&&Number.isFinite(w.distanceKm)&&w.distanceKm>=0&&w.distanceKm<=4&&
    Number.isFinite(analysis)&&age>=0&&age<=36&&Number.isFinite(w.sampleLat)&&Number.isFinite(w.sampleLon);
   if(valid)return (w.fixture?'Fixture-only nearshore water context ':'NOAA GLSEA daily nearshore context ')+fmt(w.tempF)+' · '+w.distanceKm.toFixed(1)+' km. Offshore context, not a beach-water reading. Swim status not assessed.';
-  return 'No qualified beach-water reading; swim status is not assessed. Check official advisories and posted signs.';
+  return 'No qualified beach-water reading; swim status is not assessed. No whole-lake average is substituted. Check official advisories and posted signs.';
  }
  const time=iso=>Number.isFinite(Date.parse(iso))?new Intl.DateTimeFormat('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit',timeZoneName:'short',timeZone:'UTC'}).format(new Date(iso)):'Unavailable';
  function link(id,href,caption){const a=$(id);a.hidden=!href;if(href){a.href=href;a.textContent=caption;}else a.removeAttribute('href');}
