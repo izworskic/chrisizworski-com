@@ -7,7 +7,7 @@
  if(!mount)return;
  const hideLegacy=()=>['feel-guide','feel-lake-effect','feel-evidence'].forEach(id=>{const n=document.getElementById(id);if(n)n.closest('p')?.setAttribute('hidden','');});
  function mountUnavailable(reason){
-  import('/assets/shorefeel-day-planner.mjs?v=20261210-evs8').then(m=>{m.mountInto(mount,{status:'unavailable',provider:region==='ca'?'ECCC':'NWS',reason},{unit});hideLegacy();});
+  import('/assets/shorefeel-day-planner.mjs?v=20261210-evs9').then(m=>{m.mountInto(mount,{status:'unavailable',provider:region==='ca'?'ECCC':'NWS',reason},{unit});hideLegacy();});
   if(report)report.dataset.status='unavailable';
  }
  const endpoint=region==='ca'?'/api/shorefeel-ca?beach=':'/api/shorefeel-us?beach=';
@@ -15,7 +15,7 @@
   .then(r=>{if(!r.ok)throw Error('Weather service unavailable');return r.json();})
   .then(data=>{
    if(!data||data.beach!==slug||data.status!=='forecast-based')throw Error(data?.reason||'The source did not return a verified forecast.');
-   return import('/assets/shorefeel-day-planner.mjs?v=20261210-evs8').then(m=>{
+   return import('/assets/shorefeel-day-planner.mjs?v=20261210-evs9').then(m=>{
     m.mountInto(mount,m.legacyRow(region,data),{unit});hideLegacy();if(report)report.dataset.status='forecast';
    });
   }).catch(()=>mountUnavailable('The '+(region==='ca'?'Environment and Climate Change Canada':'National Weather Service')+
