@@ -71,7 +71,7 @@
   const revision=++plannerRevision,target=$('gl-forecast-mount');
   if(!target)return;
   const selectedAt=target.querySelector('select')?.value||null;
-  import('/assets/shorefeel-day-planner.mjs?v=20261210-evs8').then(m=>{
+  import('/assets/shorefeel-day-planner.mjs?v=20261210-evs9').then(m=>{
    if(revision!==plannerRevision||!selected)return;
    m.mountInto(target,row||{status:'loading',provider:(selected?.country==='CA'||selected?.country==='Canada')?'ECCC':'NWS',reason:'Checking the source-dated hourly forecast.'},{unit:units,selectedAt,compact:true,now:now(),consolidatedQualifications:!!row?.fixture});
   }).catch(()=>{
