@@ -111,7 +111,6 @@ async function start(){
      document.querySelector('#gl-forecast-mount .sf-day-water')?.textContent.includes('No qualified nearshore NOAA GLSEA water context'),{timeout:15000});
     assert.match(await page.locator('#gl-forecast-mount .sf-day-water').innerText(),/No whole-lake average is substituted/);
     await page.screenshot({path:path.join(OUT,'shorefeel-july-bay-detail-390.png'),fullPage:true});
-    assert.match(await page.locator('#gl-forecast-mount .sf-day-water').innerText(),/No whole-lake average is substituted/);
     await page.locator('#gl-search').fill('Agawa Bay');
     await page.waitForFunction(()=>document.querySelector('#gl-map .gl-temperature')?.textContent==='79°F',{timeout:15000});
     const agawa=page.locator('#gl-results button[data-id="ca:agawa-bay"]');
