@@ -67,3 +67,4 @@
  .gl-detail h2{font-size:25px}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+.gl-results button .gl-result-water{display:block;margin-top:.25rem;color:#4d6469;font-size:11px;line-height:1.35;font-weight:400}
