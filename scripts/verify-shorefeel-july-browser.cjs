@@ -41,15 +41,15 @@ async function assertMapDetailComposition(page,width,mode){
    panel:{left:Math.round(panel.left),right:Math.round(panel.right),width:Math.round(panel.width)},
    columns:getComputedStyle(el).gridTemplateColumns};
  });
- if(width<=900){
-  assert.ok(layout.detail.top>=layout.map.bottom-1,mode+' tablet/phone detail must stack below map at '+width+'px: '+JSON.stringify(layout));
-  assert.ok(layout.detail.width>=layout.map.width*.98,mode+' stacked detail should use full map width at '+width+'px: '+JSON.stringify(layout));
-  assert.ok(layout.panel.width>=layout.detail.width*.98,mode+' content should use the full detail column at '+width+'px: '+JSON.stringify(layout));
+ if(mode==='map'&&width>900){
+  assert.equal(layout.detail.width,0,'unselected desktop hint column must collapse at '+width+'px: '+JSON.stringify(layout));
+  assert.ok(layout.map.width>=width-80,'unselected desktop map should own the workspace at '+width+'px: '+JSON.stringify(layout));
  }else{
-  assert.ok(layout.detail.left>=layout.map.right-1,mode+' desktop detail should remain beside map at '+width+'px: '+JSON.stringify(layout));
-  assert.ok(layout.detail.width>=220,mode+' desktop detail should retain a readable minimum width at '+width+'px: '+JSON.stringify(layout));
+  assert.ok(layout.detail.top>=layout.map.bottom-1,mode+' selected detail should follow the map at '+width+'px: '+JSON.stringify(layout));
+  assert.ok(layout.detail.width>=layout.map.width*.98,mode+' detail should use the full map width at '+width+'px: '+JSON.stringify(layout));
+  assert.ok(layout.panel.width>=layout.detail.width*.98,mode+' content should use the full detail column at '+width+'px: '+JSON.stringify(layout));
  }
- return {mode,composition:width<=900?'stacked':'split',mapWidth:layout.map.width,detailWidth:layout.detail.width,panelWidth:layout.panel.width};
+ return {mode,composition:mode==='map'&&width>900?'map-only':(width<=900?'stacked':'full-width-below-map'),mapWidth:layout.map.width,detailWidth:layout.detail.width,panelWidth:layout.panel.width};
 }
 async function cardContrast(card){
  return card.evaluate(el=>{
