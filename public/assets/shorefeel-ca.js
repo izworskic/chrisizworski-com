@@ -19,7 +19,7 @@
   {timeZone:'America/Toronto',month:'short',day:'numeric',hour:'numeric',minute:'2-digit',timeZoneName:'short'}).format(new Date(t)):'Time unavailable';}
  function clearPlanner(){const target=$('report-forecast-mount');if(target)target.replaceChildren();}
  function renderForecast(row,signal,slug){
-  return import('/assets/shorefeel-day-planner.mjs').then(m=>{
+  return import('/assets/shorefeel-day-planner.mjs?v=20261210-evs7').then(m=>{
    if(signal.signal.aborted||current!==slug)return;
    m.mountInto($('report-forecast-mount'),row,{unit:'C'});
   }).catch(error=>{
@@ -80,7 +80,7 @@
       :'No nearby NOAA offshore water sample verified; actual shoreline warming or cooling remains unknown.');
     // Normalize the legacy response in the owning module and guard the async result
     // against the selected shoreline and request generation.
-    import('/assets/shorefeel-day-planner.mjs').then(m=>{
+    import('/assets/shorefeel-day-planner.mjs?v=20261210-evs7').then(m=>{
      if(signal.signal.aborted||current!==d.slug)return;
      m.mountInto($('report-forecast-mount'),m.legacyRow('ca',a),{unit:'C'});
     }).catch(error=>{
