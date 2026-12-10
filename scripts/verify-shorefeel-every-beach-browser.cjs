@@ -140,13 +140,13 @@ const server=http.createServer((req,res)=>{
      return {scrollY:Math.round(scrollY),viewport:innerHeight,
       heading:fullyVisible(p.querySelector('h3')),selector:fullyVisible(p.querySelector('select')),
       metric:fullyVisible(p.querySelector('.sf-day-primary-metric')),provider:fullyVisible(p.querySelector('.sf-day-provider')),
-      source:fullyVisible(p.querySelector('.sf-day-source')),selectorRect:rect(p.querySelector('select')),
+      source:fullyVisible(p.querySelector('.sf-day-context')),sourceDisclosure:fullyVisible(p.querySelector('.sf-day-method summary')),selectorRect:rect(p.querySelector('select')),
       metricRect:rect(p.querySelector('.sf-day-primary-metric')),visibleWords:words};
     });
     assert.ok(readyMs<=5000,c.path+' decision surface ready within 5 seconds (actual '+readyMs+'ms)');
     if(c.swimming!==false){
      const firstScreenPass=firstScreen.heading&&firstScreen.selector&&firstScreen.metric&&firstScreen.provider&&firstScreen.source;
-     assert.ok(firstScreenPass,c.path+' '+width+'px first-screen decision includes heading, hour control, metric, provider and source: '+JSON.stringify(firstScreen));
+     assert.ok(firstScreenPass,c.path+' '+width+'px first-screen decision includes heading, hour control, metric, provider and concise source context (detailed methodology is progressively disclosed): '+JSON.stringify(firstScreen));
      const select=panel.locator('select'),options=await select.locator('option').evaluateAll(nodes=>nodes.map(n=>n.value));
      const firstValue=await panel.locator('.sf-day-primary-metric strong').innerText();
      await select.selectOption(options[1]);
