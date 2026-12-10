@@ -45,7 +45,7 @@ No review date has passed as of 2026-12-07. Rows whose PRs had merged while stil
 | G-045 | CTR | `/duluth-canal-park/` | Canal Cam and next-ship search result | agent | shipped | #2236 | 2027-01-07 |
 | G-046 | EXPAND | `/snow-day-calculator/` | New national Snow Day Calculator (NWS forecast, ice, wind chill, local snow normal) plus handoff from Michigan Snow Totals. 90-day kill rule 2027-03-10. | agent | shipped | #2237, #2238 | 2027-01-07 |
 | G-002 | SEASON | `/white-christmas-michigan/` | Live this-year estimates for six Michigan cities; sitemap lastmod updated | agent | shipped | national-white-christmas#42, #2235 | 2027-01-07 |
-| G-048 | RANK | `/national-tools/white-christmas/cities/*`, `/national-tools/white-christmas/` | All 52 city guides answer this year's question with the live 2026 estimate; the calculator hub shows twelve cities' live odds linked to their guides | agent | shipped | national-white-christmas#43 | 2027-01-07 |
+| G-048 | RANK | `/national-tools/white-christmas/cities/*`, `/national-tools/white-christmas/` | All 52 city guides answer this year's question with the live 2026 estimate; the calculator hub shows twelve cities' live odds linked to their guides | agent | shipped | national-white-christmas#43 (recorded in #2243) | 2027-01-07 |
 | G-049 | CTR | `/sunshine-skyway-bridge/` | Status and open lead the title and H1 | agent | shipped | #2240 | 2027-01-07 |
 | G-050 | CTR | `/chesapeake-bay-bridge-tunnel/` | Status and wind restrictions lead the title and description | agent | shipped | #2241 | 2027-01-07 |
 | G-051 | CTR | `/detroit-windsor-tunnel-wait-time/` | Approach camera leads the title, as on Gordie Howe | agent | shipped | #2242 | 2027-01-07 |
