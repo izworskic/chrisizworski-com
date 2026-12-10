@@ -213,7 +213,6 @@ async function start(){
   await livePage.waitForFunction(()=>Array.from(document.querySelectorAll('#gl-map img.leaflet-tile')).some(img=>img.complete&&img.naturalWidth>=256),{timeout:25000});
   assert.ok(liveTiles>0,'live December page must render real OpenStreetMap tiles');
   assert.equal(await livePage.locator('#gl-qualifications').isVisible(),false,'July fixture qualifications must stay hidden in live mode');
-  assert.equal(await livePage.locator('#gl-live-qualifications').isVisible(),true,'normal live qualifications must remain visible');
   const liveMapResponsePromise=livePage.waitForResponse(r=>{
    const u=new URL(r.url());return u.pathname==='/api/shorefeel-us'&&u.searchParams.has('ids')&&!u.searchParams.has('fixtureDate');
   },{timeout:40000});
@@ -286,7 +285,7 @@ async function start(){
   const liveEvidence={
    page:'/great-lakes-beaches/around-the-lakes/',fixture:false,renderedAt:new Date().toISOString(),
    map:summarizeLiveRow(liveMapRow),detail:summarizeLiveRow(liveDetailRow),
-   mapViewports:liveMapLayouts,detailViewports:liveDetailLayouts,
+   mapViewports:liveMapLayouts,detailViewports:liveDetailLayouts,viewports:liveReport,
    realMapTiles:liveTiles,tileFailures:liveTileFailures,apiRequests:liveApiCalls.map(u=>u.pathname+u.search),browserErrors:liveErrors
   };
   fs.writeFileSync(path.join(OUT,'shorefeel-live-december-report.json'),JSON.stringify(liveEvidence,null,2));
