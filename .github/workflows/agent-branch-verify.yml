@@ -109,6 +109,30 @@ jobs:
           retention-days: 14
 
 
+  production-search-discovery-clearance:
+    needs: verify
+    if: github.event_name == 'pull_request' && github.head_ref == 'agents/production-search-discovery-clearance'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Run read-only production sitemap, status, canonical and robots audit
+        run: node scripts/production-search-discovery-clearance.mjs > production-search-discovery-clearance.json
+      - name: Retain complete production clearance report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: production-search-discovery-clearance
+          path: production-search-discovery-clearance.json
+          if-no-files-found: error
+          retention-days: 7
+
+
   michigan-ski-browser-qa:
     needs: verify
     if: github.event_name == 'pull_request' && (github.head_ref == 'feat/michigan-ski-official-open-today' || github.head_ref == 'fix/michigan-ski-evidence-first-status' || github.head_ref == 'experience/michigan-ski-decision-and-quality-20261124' || github.head_ref == 'experience/michigan-ski-map-carousel-dedup-20261124' || github.head_ref == 'fix/ski-operator-status-evidence' || github.head_ref == 'phase9/ski-continuous-freshness' || github.head_ref == 'experience/michigan-ski-carto-explorer' || github.head_ref == 'fix/ski-carto-cache-recovery' || github.head_ref == 'experience/ski-neutral-resort-pins')
