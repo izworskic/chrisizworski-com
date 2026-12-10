@@ -20,7 +20,8 @@ async function lookup(beach,now=new Date(),options={}){
     // Start the licensed ECCC forecast request first; NOAA is optional context.
     // Keep the primary Canadian API contract stable even when both sources run concurrently.
     const forecastPromise=(options.read||retrieve)(url);
-    const waterPromise=options.includeWater===false?Promise.resolve(null):nearbyWater(beach,now).then(w=>verifyWaterPixel(w,beach.lake,now));
+    const waterReader=options.nearbyWater||nearbyWater,waterVerifier=options.verifyWaterPixel||verifyWaterPixel;
+    const waterPromise=options.includeWater===false?Promise.resolve(null):waterReader(beach,now).then(w=>waterVerifier(w,beach.lake,now));
     const [forecast,water]=await Promise.all([forecastPromise,waterPromise]);
     const answer=interpret(beach,forecast,now,water);answer.lake=beach.lake;
     if(options.includeWater!==false&&answer.status==='forecast-based')answer.hours=require('../lib/shorefeel/visit-planner.js').attachHourEvidence(
