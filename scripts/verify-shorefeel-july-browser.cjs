@@ -163,7 +163,8 @@ async function start(){
    assert.equal(await marker.count(),1,'single beach marker is selectable at '+width);
    await marker.click();
    await page.waitForFunction(()=>document.querySelector('#gl-name')?.textContent==='Grand Haven State Park'&&
-    document.querySelector('#gl-forecast-mount select')?.options.length===2&&\n    document.querySelector('#gl-forecast-mount .sf-day-primary-metric strong')?.textContent==='86°F'&&
+    document.querySelector('#gl-forecast-mount select')?.options.length===2&&
+    document.querySelector('#gl-forecast-mount .sf-day-primary-metric strong')?.textContent==='86°F'&&
     document.querySelector('#gl-forecast-mount .sf-day-water')?.textContent.includes('Water context (fixture): 68°F'),{timeout:15000});
    await waitForSettledPlanner(page,width,'July fixture');
    assert.equal(await page.locator('#gl-search').inputValue(),'Grand Haven State Park','search field shows the selected beach name');
@@ -316,7 +317,10 @@ async function start(){
    const water=document.querySelector('#gl-forecast-mount .sf-day-water-answer')?.textContent||'';
    return provider.length>0&&!provider.includes('Checking source')&&!water.includes('Checking nearby lake-water context');
   },{timeout:25000});
-  await waitForSettledPlanner(livePage,390,'live December forecast');\n  assert.match((await livePage.locator('#gl-forecast-mount select option').first().innerText()),/EST/,'December visit-hour options use Grand Haven local time');\n  assert.match(await livePage.locator('#gl-forecast-mount .sf-day-secondary').innerText(),/EST/,'December selected-hour answer uses Grand Haven local time');\n  const settledWater=await livePage.locator('#gl-forecast-mount .sf-day-water').innerText();
+  await waitForSettledPlanner(livePage,390,'live December forecast');
+  assert.match((await livePage.locator('#gl-forecast-mount select option').first().innerText()),/EST/,'December visit-hour options use Grand Haven local time');
+  assert.match(await livePage.locator('#gl-forecast-mount .sf-day-secondary').innerText(),/EST/,'December selected-hour answer uses Grand Haven local time');
+  const settledWater=await livePage.locator('#gl-forecast-mount .sf-day-water').innerText();
   if(liveDetailRow.water){
    assert.match(settledWater,/(?:Nearby lake-water context|Water context).*\d+(?:\.\d+)?°F/,'qualified settled water estimate is shown');
    assert.doesNotMatch(settledWater,/No nearby lake-water estimate passed the checks/,'qualified estimate must not coexist with rejection');
@@ -333,7 +337,8 @@ async function start(){
   for(const width of [360,390,768,1440,1920]){
    await livePage.setViewportSize({width,height:900});
    await livePage.waitForTimeout(250);
-   await waitForSettledPlanner(livePage,width,'live December forecast');\n   if(width<=760)await assertPhoneSelection(livePage,width);
+   await waitForSettledPlanner(livePage,width,'live December forecast');
+   if(width<=760)await assertPhoneSelection(livePage,width);
    await assertContrast(grand);
    const detailLayout=await assertMapDetailComposition(livePage,width,'live December detail');
    const dimensions=await livePage.evaluate(()=>({width:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth}));
