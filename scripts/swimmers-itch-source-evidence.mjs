@@ -19,6 +19,14 @@ async function hydroMetadata(){
   getJson(base+"?f=pjson"),getJson(base+"/17?f=pjson"),getJson(base+"/23?f=pjson"),
   getJson(base+"/17/iteminfo?f=pjson"),getJson(base+"/23/iteminfo?f=pjson")
  ]);
+ const catalogTerms=await Promise.all([
+  [17,"e6f0b7dfb22d4ed49a05969970441f4f"],[23,"b76cee39fbef41f19f2a7a49bdbbc361"]
+ ].map(async ([layer,id])=>{
+  const url="https://www.arcgis.com/sharing/rest/content/items/"+id;
+  const item=await getJson(url+"?f=json");
+  if(item.owner!=="MichiganDNR"||item.url!==base+"/"+layer||!item.licenseInfo?.includes("no restrictions on the use, reproduction, or distribution of this dataset"))throw Error("Dataset identity or use terms require review for layer "+layer);
+  return {layer,url,owner:item.owner,service:item.url,modified:item.modified};
+ }));
  return {
   service:service.mapName??service.name??"Hydro",
   serviceCopyright:service.copyrightText??null,
@@ -26,8 +34,9 @@ async function hydroMetadata(){
    {id:17,name:hydrography.name,geometryType:hydrography.geometryType,copyrightText:hydrography.copyrightText??null,licenseInfo:hydrographyInfo.licenseInfo||null,accessInformation:hydrographyInfo.accessInformation||null},
    {id:23,name:lakes.name,geometryType:lakes.geometryType,copyrightText:lakes.copyrightText??null,licenseInfo:lakesInfo.licenseInfo||null,accessInformation:lakesInfo.accessInformation||null}
   ],
-  rightsStatus:"NOT_DOCUMENTED_IN_LAYER_METADATA",
-  limitation:"The public service identifies State of Michigan copyright, but both layer item-info records leave licenseInfo and accessInformation empty. Public availability and attribution do not establish commercial reuse permission."
+  catalogTerms,
+  rightsStatus:"DOCUMENTED_IN_DNR_CATALOG",
+  limitation:"Dataset terms apply to these polygons. See each catalog entry for the complete terms and exclusions."
  };
 }
 async function geo(lake){const result=await acquireGeometry(lake,getJson);return {result,segments:result.segmentCount};}
@@ -83,4 +92,4 @@ const duplicate=await record(()=>searchLakes("Long Lake",getJson));
 const duplicatePage=duplicate.ok&&duplicate.more?await record(()=>searchLakes("Long Lake",getJson,25)):{ok:false,error:"First page did not demonstrate pagination"};
 await writeFile("build/swimmers-itch-evidence/discovery.json",JSON.stringify({discovery,unsupportedGeometry,duplicate,duplicatePage})+"\n");
 console.log(JSON.stringify({discovery:Object.fromEntries(Object.entries(discovery).map(([name,d])=>[name,d.ok?{ok:true,item:d.item,segments:d.geometry.segmentCount,wind:d.wind,pointVerified:d.pointVerified}:d])),unsupportedGeometry,duplicate:duplicate.ok?{ok:true,count:duplicate.matches.length,more:duplicate.more}:duplicate,duplicatePage:duplicatePage.ok?{ok:true,count:duplicatePage.matches.length,more:duplicatePage.more,overlap:duplicatePage.matches.filter(x=>duplicate.matches.some(y=>y.id===x.id)).length}:duplicatePage},null,2));
-if(!alert.ok||Object.values(results).some(x=>!x.geometry.ok||!x.wind.ok)||!Object.values(results).some(x=>x.wind.qualified)||Object.values(discovery).some(x=>!x.ok)||!Object.values(discovery).some(x=>x.wind?.qualified)||!unsupportedGeometry.ok||!unsupportedGeometry.rejected||!duplicate.ok||duplicate.matches.length<2||!duplicatePage.ok||!duplicatePage.matches.length||duplicatePage.matches.some(x=>duplicate.matches.some(y=>y.id===x.id)))process.exitCode=1;
+if(!alert.ok||!hydroSourceMetadata.ok||Object.values(results).some(x=>!x.geometry.ok||!x.wind.ok)||!Object.values(results).some(x=>x.wind.qualified)||Object.values(discovery).some(x=>!x.ok)||!Object.values(discovery).some(x=>x.wind?.qualified)||!unsupportedGeometry.ok||!unsupportedGeometry.rejected||!duplicate.ok||duplicate.matches.length<2||!duplicatePage.ok||!duplicatePage.matches.length||duplicatePage.matches.some(x=>duplicate.matches.some(y=>y.id===x.id)))process.exitCode=1;
