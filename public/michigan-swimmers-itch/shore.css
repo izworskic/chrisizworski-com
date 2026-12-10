@@ -324,6 +324,13 @@
   #main-answer .maparea #map{height:160px;min-height:0}
 }
 
+@media(max-width:680px){
+  #main-answer .maparea{display:flex;flex-direction:column}
+  #main-answer .maparea #map{order:-1}
+  #main-answer .maparea .maphead:before{content:none}
+  #main-answer .maparea .maphead{height:auto;min-height:18px;flex-wrap:wrap}
+  #main-answer .maparea .maphead strong{white-space:normal}
+}
 @media(max-width:390px){
   #main-answer .decision{padding-block:4px}
   #main-answer #guide-lake{padding-top:0}
