@@ -59,13 +59,35 @@ test('cross-border map has five lakes, eight states and Ontario; unknowns and no
 const stable=value=>Array.isArray(value)?value.map(stable):value&&typeof value==='object'
  ?Object.fromEntries(Object.keys(value).sort().map(key=>[key,stable(value[key])])):value;
 const persisted=value=>JSON.stringify(stable(value));
+const brief=value=>typeof value==='string'&&value.length>240?value.slice(0,240)+'…':value;
+function firstDifference(expected,actual,path=''){
+ if(Object.is(expected,actual))return null;
+ if(Array.isArray(expected)&&Array.isArray(actual)){
+  if(expected.length!==actual.length)return {path:path+'.length',expected:expected.length,actual:actual.length};
+  for(let i=0;i<expected.length;i++){const d=firstDifference(expected[i],actual[i],path+'['+i+']');if(d)return d;}
+  return null;
+ }
+ if(expected&&actual&&typeof expected==='object'&&typeof actual==='object'){
+  for(const key of [...new Set([...Object.keys(expected),...Object.keys(actual)])].sort()){
+   const d=firstDifference(expected[key],actual[key],path?path+'.'+key:key);if(d)return d;
+  }
+  return null;
+ }
+ return {path,expected:brief(expected),actual:brief(actual)};
+}
+function assertCatalogMatches(registryToCompare=registry){
+ const expected=stable(asset),actual=stable(mapCatalog(registryToCompare));
+ const difference=firstDifference(expected,actual);
+ if(difference)console.error('ShoreFeel registry mismatch: '+JSON.stringify(difference));
+ assert.equal(JSON.stringify(expected),JSON.stringify(actual));
+}
 
 test('committed browser catalog equals normalized registry JSON',()=>{
- assert.equal(persisted(asset),persisted(mapCatalog(registry)));
+ assertCatalogMatches();
 });
 
 test('fresh registry rebuild produces the same persisted browser catalog',()=>{
- assert.equal(persisted(asset),persisted(mapCatalog(buildRegistry())));
+ assertCatalogMatches(buildRegistry());
 });
 test('Port Crescent Saginaw Bay is Lake Huron and uses an explicit DNR source-confirmed park-scale exception',()=>{
  const {normalizeLake}=require('../lib/shorefeel/nearshore-noaa.js');
