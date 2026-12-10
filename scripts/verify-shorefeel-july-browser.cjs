@@ -118,6 +118,12 @@ async function start(){
    await page.waitForFunction(()=>document.querySelector('#gl-qualifications')?.hidden===false&&document.querySelector('#gl-results .gl-result-water')?.textContent.includes('Fixture water context'));
    const qualificationNote=page.locator('#gl-qualifications');
    assert.equal(await qualificationNote.count(),1,'one consolidated July qualifications note');
+   const qualificationWarning=qualificationNote.locator('.gl-qualification-warning');
+   assert.equal(await qualificationWarning.isVisible(),true,'essential synthetic-fixture warning stays visible');
+   assert.match(await qualificationWarning.innerText(),/synthetic test data, not live weather or observations at this beach/i);
+   const qualificationDetails=qualificationNote.locator('.gl-qualification-details');
+   assert.equal(await qualificationDetails.evaluate(el=>el.open),false,'six-bullet July methodology starts collapsed on mobile and desktop');
+   await qualificationDetails.locator('summary').click();
    const qualificationText=await qualificationNote.innerText();
    const qualificationBox=await qualificationNote.boundingBox(),workspaceBox=await page.locator('.gl-workspace').boundingBox(),resultsBox=await page.locator('.gl-directory').boundingBox();
    assert.ok(qualificationBox.y>=resultsBox.y+resultsBox.height-1,'qualifications follow results');
@@ -154,6 +160,8 @@ async function start(){
    ])assert.match(qualificationText,phrase);
    assert.doesNotMatch(qualificationText,/synthetic source-area values|NWS hindcast|verified same-lake satellite daily analysis|source-dated area forecasts|no local air correction|shoreline wind exposure is not verified|offshore|lake-breeze effects/i,
     'visitor-facing qualifications should not use internal source jargon');
+   await qualificationDetails.locator('summary').click();
+   assert.equal(await qualificationDetails.evaluate(el=>el.open),false,'detailed July limitations are collapsed before viewport screenshots');
    assert.match(await grand.locator('.gl-result-water').innerText(),/Fixture water context 68°F · 1.1 km/);
    assert.doesNotMatch(await grand.locator('.gl-result-water').innerText(),/offshore context|beach-water reading|swim status/i);
    await assertContrast(grand);
