@@ -40,7 +40,14 @@ async function start(){
   for(const width of [360,390,768,1440,1920]){
    const context=await browser.newContext({viewport:{width,height:900},reducedMotion:'reduce'});
    await context.route('https://**/*',route=>route.abort());
-   await context.route('https://tile.openstreetmap.org/**',route=>route.fulfill({status:200,contentType:'image/png',body:tile}));
+   let realTiles=0,placeholderTiles=0;
+   await context.route('https://tile.openstreetmap.org/**',async route=>{
+    try{
+     const response=await route.fetch({timeout:3500});
+     if(response.ok()){realTiles++;return route.fulfill({response});}
+    }catch{}
+    placeholderTiles++;return route.fulfill({status:200,contentType:'image/png',body:tile});
+   });
    const page=await context.newPage(),errors=[],apiCalls=[];
    page.on('pageerror',e=>errors.push(String(e)));
    page.on('request',r=>{if(r.url().includes('/api/shorefeel-us?'))apiCalls.push(new URL(r.url()));});
@@ -85,7 +92,7 @@ async function start(){
    assert.ok(apiCalls.some(u=>u.searchParams.has('ids')&&u.searchParams.get('fixtureDate')===FIXTURE),'map request did not use fixed date');
    assert.ok(apiCalls.some(u=>u.searchParams.has('id')&&u.searchParams.get('fixtureDate')===FIXTURE),'detail request did not use fixed date');
    assert.deepEqual(errors,[],'browser exceptions at '+width);
-   report.push({width,map:'PASS',detail:'PASS',controls:'stacked',actions:'stacked',horizontalOverflow:false});
+   report.push({width,map:'PASS',detail:'PASS',controls:'stacked',actions:'stacked',horizontalOverflow:false,realMapTiles:realTiles,placeholderTiles});
    if(width===390){
     await page.locator('#gl-search').fill('Bay City State');
     await page.waitForFunction(()=>document.querySelector('#gl-map .gl-temperature')?.textContent==='83°F',{timeout:15000});
@@ -93,7 +100,8 @@ async function start(){
     await page.waitForFunction(()=>document.querySelector('#gl-results .gl-result-water')?.textContent.includes('No qualified beach-water reading'));
     assert.match(await bay.locator('.gl-result-water').innerText(),/swim status is not assessed/);
     await bay.click();
-    await page.waitForFunction(()=>document.querySelector('#gl-name')?.textContent==='Bay City State Recreation Area');
+    await page.waitForFunction(()=>document.querySelector('#gl-name')?.textContent==='Bay City State Recreation Area'&&
+     document.querySelector('#gl-forecast-mount .sf-day-primary-metric strong')?.textContent==='83°F',{timeout:15000});
     assert.match(await page.locator('#gl-forecast-mount .sf-day-water').innerText(),/No qualified nearshore NOAA GLSEA water context/);
     assert.match(await page.locator('#gl-forecast-mount .sf-day-water').innerText(),/No whole-lake average is substituted/);
     await page.locator('#gl-search').fill('Agawa Bay');
@@ -101,6 +109,7 @@ async function start(){
     const agawa=page.locator('#gl-results button[data-id="ca:agawa-bay"]');
     await agawa.click();
     await page.waitForFunction(()=>document.querySelector('#gl-name')?.textContent.includes('Agawa Bay')&&
+     document.querySelector('#gl-forecast-mount .sf-day-primary-metric strong')?.textContent==='79°F'&&
      document.querySelector('#gl-forecast-mount .sf-day-provider')?.textContent.includes('Environment and Climate Change Canada'));
     assert.equal(await page.locator('#gl-forecast-mount select option').count(),2);
     await page.locator('#gl-search').fill('Inverhuron Provincial Park');
@@ -108,7 +117,8 @@ async function start(){
     const inverhuron=page.locator('#gl-results button[data-id="ca:inverhuron-provincial-park"]');
     await inverhuron.click();
     await page.waitForFunction(()=>document.querySelector('#gl-name')?.textContent==='Inverhuron Provincial Park'&&
-     document.querySelector('#gl-forecast-mount .sf-day-primary-metric strong')?.textContent==='78°F');
+     document.querySelector('#gl-forecast-mount .sf-day-primary-metric strong')?.textContent==='78°F'&&
+     document.querySelector('#gl-forecast-mount .sf-day-provider')?.textContent.includes('Upcoming forecast'));
     assert.match(await page.locator('#gl-forecast-mount .sf-day-provider').innerText(),/Upcoming forecast/);
     await page.screenshot({path:path.join(OUT,'shorefeel-july-eccc-upcoming-390.png'),fullPage:true});
    }
