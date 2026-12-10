@@ -15,7 +15,7 @@ test('unified beach forecasts carry the destination civil timezone',()=>{
  assert.equal(timezoneFor({country:'US',region:'OH'}),'America/New_York');
 });
 test('hour evidence preserves forecast wind but never invents a shoreline normal',()=>{
- const got=attachHourEvidence(hours,beach,water,now);assert.equal(got[0].feelsLikeF,82);assert.equal(got[0].windFrom,'W');assert.equal(got[0].windExposure,'unknown');assert.equal(got[0].exposureBasis,null);assert.equal(got[1].windExposure,'unknown');assert.equal(got[1].windMph,0);
+ const got=attachHourEvidence(hours,beach,water,now);assert.equal(got[0].feelsLikeF,82);assert.equal(got[0].windFrom,'W');assert.equal(got[0].windExposure,'unknown');assert.equal(got[0].exposureBasis,null);assert.equal(got[1].windExposure,'unknown');assert.equal(got[1].windMph,3);
  for(const w of [null,{...water,analysisAt:at(-37)},{...water,distanceKm:0},{...water,analysisAt:at(1)}])assert.equal(attachHourEvidence(hours,beach,w,now)[0].windExposure,'unknown');
 });
 test('planner compares reported values only and rejects expired, duplicate and stale hours',async()=>{
