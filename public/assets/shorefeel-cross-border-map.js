@@ -38,7 +38,7 @@
   if(row.fixture)return 'No qualified water context';
   return 'No qualified beach-water reading; swim status is not assessed. No whole-lake average is substituted. Check official advisories and posted signs.';
  }
- const time=iso=>Number.isFinite(Date.parse(iso))?new Intl.DateTimeFormat('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit',timeZoneName:'short',timeZone:'UTC'}).format(new Date(iso)):'Unavailable';
+ const time=(iso,timezone)=>Number.isFinite(Date.parse(iso))?new Intl.DateTimeFormat('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit',timeZoneName:'short',...(timezone?{timeZone:timezone}:{})}).format(new Date(iso)):'Unavailable';
  function link(id,href,caption){const a=$(id);a.hidden=!href;if(href){a.href=href;a.textContent=caption;}else a.removeAttribute('href');}
  function fresh(id){
   const item=cache.get(id);
@@ -81,7 +81,7 @@
  async function select(b,focusMap=false,userAction=false){
   if(!b)return;
   if(detailRequest)detailRequest.abort();
-  selected=b;detailRow=null;host.querySelector('.gl-workspace').classList.add('has-selection');$('gl-detail').hidden=false;$('gl-select-hint').hidden=true;
+  selected=b;detailRow=null;query=b.name;$('gl-search').value=b.name;host.querySelector('.gl-workspace').classList.add('has-selection');$('gl-detail').hidden=false;$('gl-select-hint').hidden=true;
   text('gl-name',b.name);text('gl-place',label(b));text('gl-story',b.story||'Check the wind and nearby forecast before heading to the shore.');
   $('gl-alert').hidden=!b.accessAlert;text('gl-alert',b.accessAlert||'');
   link('gl-guide',b.guide,b.guide?.includes('?beach=')?'Share beach location':'Read the beach guide');
