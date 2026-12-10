@@ -146,7 +146,7 @@ async function main(){
  });
  const zoomPage=await zoomCtx.newPage();
  await zoomPage.goto(origin+'/great-lakes-beaches/canada/',{waitUntil:'domcontentloaded'});
- await waitForForecast(zoomPage,'2°C',{stage:'working-map'});
+ await waitForForecast(zoomPage,'4°C',{stage:'working-map'});
  await zoomPage.waitForFunction(()=>document.querySelector('#shore-map .leaflet-tile-loaded')!==null,null,{timeout:14000});
  assert.equal(await zoomPage.locator('#map-fallback').isVisible(),false,'working tile layer must remain available');
  assert.equal(await zoomPage.locator('#shore-map .leaflet-popup').count(),0,
