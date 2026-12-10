@@ -6,7 +6,11 @@
  const STATES={MI:'Michigan',WI:'Wisconsin',MN:'Minnesota',IL:'Illinois',IN:'Indiana',OH:'Ohio',PA:'Pennsylvania',NY:'New York',ON:'Ontario'};
  const BATCH=4,MAX_VIEW=24,LIST_PAGE=24;
  let beaches=[],matching=[],byKey=new Map(),lake='All',region='All',query='',selected=null,group=null,limit=LIST_PAGE,units='F',map=null,layer=null,pins=new Map(),viewportRequest=null,detailRequest=null,detailRow=null,viewTimer=null,searchTimer=null,tileLoaded=false,tileErrors=0;
- const cache=new Map(),now=()=>Date.now();
+ const pageParams=new URLSearchParams(location.search),requestedFixture=pageParams.get('fixtureDate')==='2026-07-15T12:30:00Z'?pageParams.get('fixtureDate'):null;
+ let fixtureTime=null;
+ const cache=new Map(),now=()=>fixtureTime===null?Date.now():fixtureTime;
+ const apiUrl=params=>{const q=new URLSearchParams(params);if(requestedFixture)q.set('fixtureDate',requestedFixture);return '/api/shorefeel-us?'+q.toString();};
+ function acceptFixture(packet){if(requestedFixture&&packet?.fixture?.dateTime===requestedFixture)fixtureTime=Date.parse(requestedFixture);}
  const text=(id,value)=>{$(id).textContent=value;};
  const norm=s=>String(s||'').normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
  const label=b=>[b.town||b.county&&b.county+' County',STATES[b.region],b.lake?'Lake '+b.lake:'Lake not classified'].filter(Boolean).join(' · ');
@@ -57,7 +61,7 @@
   const selectedAt=target.querySelector('select')?.value||null;
   import('/assets/shorefeel-day-planner.mjs').then(m=>{
    if(revision!==plannerRevision||!selected)return;
-   m.mountInto(target,row||{status:'loading',provider:(selected?.country==='CA'||selected?.country==='Canada')?'ECCC':'NWS',reason:'Checking the source-dated hourly forecast.'},{unit:units,selectedAt,compact:true});
+   m.mountInto(target,row||{status:'loading',provider:(selected?.country==='CA'||selected?.country==='Canada')?'ECCC':'NWS',reason:'Checking the source-dated hourly forecast.'},{unit:units,selectedAt,compact:true,now:now()});
   }).catch(()=>{
    if(revision===plannerRevision){target.replaceChildren();const p=document.createElement('p');p.textContent='The hourly forecast panel could not be loaded. Official beach and advisory links remain available.';target.append(p);}
   });
@@ -79,9 +83,10 @@
   const u=new URL(location.href);u.searchParams.set('id',b.id);u.searchParams.delete('beach');history.replaceState(null,'',u);
   const controller=new AbortController();detailRequest=controller;
   try{
-   const response=await fetch('/api/shorefeel-us?id='+encodeURIComponent(b.id),{signal:controller.signal});
+   const response=await fetch(apiUrl({id:b.id}),{signal:controller.signal});
    if(!response.ok)throw Error('Forecast unavailable');
-   const body=await response.json(),row=body.results?.find(x=>x.id===b.id);
+   const body=await response.json();acceptFixture(body);
+   const row=body.results?.find(x=>x.id===b.id);
    if(controller.signal.aborted||selected?.id!==b.id)return;
    if(body.version!=='shorefeel-2.0'||!row)throw Error('Forecast unavailable');
    detailRow=row;remember(row);renderList();renderDetail(row);refreshPins();
@@ -155,9 +160,9 @@
   for(let i=0;i<ids.length&&!controller.signal.aborted;i+=BATCH){
    const batch=ids.slice(i,i+BATCH);
    try{
-    const r=await fetch('/api/shorefeel-us?ids='+encodeURIComponent(batch.join(',')),{signal:controller.signal});
+    const r=await fetch(apiUrl({ids:batch.join(',')}),{signal:controller.signal});
     if(!r.ok)throw Error('Forecast unavailable');
-    const body=await r.json();if(controller.signal.aborted)return;
+    const body=await r.json();acceptFixture(body);if(controller.signal.aborted)return;
     if(body.version!=='shorefeel-2.0'||!Array.isArray(body.results))throw Error('Forecast unavailable');
     for(const row of body.results)if(batch.includes(row.id))remember(row);
    }catch(e){if(controller.signal.aborted)return;for(const id of batch)remember({id,status:'unavailable'});}
