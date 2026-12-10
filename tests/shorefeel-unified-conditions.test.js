@@ -40,7 +40,8 @@ test('mixed country map shares forecast reads and returns only verified beach-le
  await handleUnified({query:{ids:inputs.join(',')}},res,{usLookup:us.lookup,nwsRead:us.nws},
  {now,nwsReader:read,ecccReader:async()=>ecccFixture(canadian),canada:ca,
   nearbyWater:async()=>water,
-  verifyWaterPixel:async sample=>sample?{...sample,waterbodyVerified:true,waterbody:'Lake Michigan'}:null});
+  verifyWaterPixel:async sample=>sample?{...sample,waterbodyVerified:true,waterbody:'Lake Michigan',
+   waterbodySource:require('../lib/shorefeel/nearshore-noaa.js').IDENTITY_SOURCE}:null});
  assert.equal(res.statusCode,200);assert.equal(res.body.mode,'map');
  const [a,b,c]=res.body.results;
  assert.equal(a.id,'epa:MI000340');assert.equal(b.id,'epa:MI000290');assert.equal(c.id,'ca:agawa-bay');
