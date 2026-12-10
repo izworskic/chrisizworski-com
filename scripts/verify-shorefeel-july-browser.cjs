@@ -68,14 +68,16 @@ async function assertContrast(card){
 async function waitForSettledPlanner(page,width,label){
  await page.waitForFunction(()=>{
   const mount=document.querySelector('#gl-forecast-mount'),panel=mount?.querySelector('.sf-day');
-  const select=panel?.querySelector('select'),answer=panel?.querySelector('.sf-day-primary-metric strong');
+  const select=panel?.querySelector('select'),answer=panel?.querySelector('.sf-day-primary-metric strong'),verdict=panel?.querySelector('.sf-day-verdict-time');
   const provider=panel?.querySelector('.sf-day-provider')?.textContent||'';
-  return mount?.dataset.status==='forecast'&&select?.options.length>0&&answer?.textContent.trim()&&!provider.includes('Checking');
+  return mount?.dataset.status==='forecast'&&select?.options.length>0&&answer?.textContent.trim()&&verdict?.textContent.trim()&&!provider.includes('Checking');
  },{timeout:40000});
  const select=page.locator('#gl-forecast-mount select'),answer=page.locator('#gl-forecast-mount .sf-day-primary-metric strong');
  assert.equal(await select.count(),1,label+' must render the settled visit-hour selector at '+width+'px');
  assert.ok((await select.locator('option').count())>0,label+' must provide selectable forecast hours at '+width+'px');
  assert.ok((await answer.innerText()).trim().length>0,label+' must render the selected-hour answer at '+width+'px');
+ assert.ok((await page.locator('#gl-forecast-mount .sf-day-verdict-time').innerText()).trim().length>0,label+' must render the synthesized visit verdict at '+width+'px');
+ assert.equal(await page.locator('#gl-forecast-mount .sf-day-brand-name').innerText(),'SHOREFEEL',label+' must retain the ShoreFeel identity at '+width+'px');
  assert.doesNotMatch(await page.locator('#gl-forecast-mount').innerText(),/Checking the hourly forecast|Checking source/,'loading copy must be gone at '+width+'px');
 }
 async function assertPhoneSelection(page,width){
@@ -171,14 +173,19 @@ async function start(){
    assert.equal(await marker.count(),1,'single beach marker is selectable at '+width);
    await marker.click();
    await page.waitForFunction(()=>document.querySelector('#gl-name')?.textContent==='Grand Haven State Park'&&
-    document.querySelector('#gl-forecast-mount select')?.options.length===2&&
-    document.querySelector('#gl-forecast-mount .sf-day-primary-metric strong')?.textContent==='86°F'&&
+    document.querySelector('#gl-forecast-mount select')?.options.length===3&&
+    document.querySelector('#gl-forecast-mount .sf-day-primary-metric strong')?.textContent==='85°F'&&
     document.querySelector('#gl-forecast-mount .sf-day-water')?.textContent.includes('Water context (fixture): 68°F'),{timeout:15000});
    await waitForSettledPlanner(page,width,'July fixture');
    assert.equal(await page.locator('#gl-search').inputValue(),'Grand Haven State Park','search field shows the selected beach name');
    assert.match(await page.locator('#gl-forecast-mount select option').first().innerText(),/EDT/,'visit-hour options use Grand Haven local time');
    assert.match(await page.locator('#gl-forecast-mount .sf-day-secondary').innerText(),/EDT/,'selected-hour result uses Grand Haven local time');
    assert.doesNotMatch(await page.locator('#gl-forecast-mount .sf-day-secondary').innerText(),/UTC/,'selected-hour result does not expose UTC');
+   assert.match(await page.locator('#gl-forecast-mount .sf-day-verdict-time').innerText(),/10:00 AM EDT/,'combined verdict selects the compromise hour, not either single-dimension extreme');
+   assert.match(await page.locator('#gl-forecast-mount .sf-day-verdict-reason').innerText(),/Best balance across the available hours/);
+   assert.match(await page.locator('#gl-forecast-mount .sf-day-verdict-signals').innerText(),/AIR[\s\S]*85°F[\s\S]*WIND[\s\S]*4 mph[\s\S]*WATER[\s\S]*68°F/);
+   assert.equal(await page.locator('#gl-forecast-mount .sf-day-fixture-warning').isVisible(),true,'synthetic-data warning must sit beside the July forecast answer');
+   assert.match(await page.locator('#gl-forecast-mount .sf-day-fixture-warning').innerText(),/synthetic values, not live weather or observations at this beach/i);
    await assertPhoneSelection(page,width);
    await assertContrast(grand);
    const detailLayout=await assertMapDetailComposition(page,width,'detail');
@@ -188,13 +195,14 @@ async function start(){
    assert.match(await page.locator('#gl-forecast-mount .sf-day-water').innerText(),/1.1 km from shoreline reference.*analysis date/s);
    assert.doesNotMatch(await page.locator('#gl-forecast-mount .sf-day-source').innerText(),/Ambient area forecast|Not corrected for sand|No swim-safety verdict|not measurements at the beach|not adjusted for sand/);
    const select=page.locator('#gl-forecast-mount select');
-   assert.equal(await select.locator('option').count(),2);
-   await select.selectOption({index:1});
-   assert.equal(await page.locator('#gl-forecast-mount .sf-day-primary-metric strong').innerText(),'88°F');
+   assert.equal(await select.locator('option').count(),3);
+   assert.equal(await select.inputValue(),'2026-07-15T14:00:00.000Z','initial selection is the combined best-balance hour');
    await page.locator('#gl-forecast-mount').getByRole('button',{name:'Warmest forecast air'}).click();
-   assert.equal(await page.locator('#gl-forecast-mount .sf-day-primary-metric strong').innerText(),'88°F');
+   assert.equal(await select.inputValue(),'2026-07-15T12:00:00Z');
+   assert.equal(await page.locator('#gl-forecast-mount .sf-day-primary-metric strong').innerText(),'86°F');
    await page.locator('#gl-forecast-mount').getByRole('button',{name:'Lightest forecast wind'}).click();
-   assert.equal(await page.locator('#gl-forecast-mount .sf-day-primary-metric strong').innerText(),'88°F');
+   assert.equal(await select.inputValue(),'2026-07-15T13:00:00.000Z');
+   assert.equal(await page.locator('#gl-forecast-mount .sf-day-primary-metric strong').innerText(),'82°F');
    const layout=await page.locator('#gl-forecast-mount .sf-day[data-compact="true"]').evaluate(el=>{
     const controls=el.querySelector('.sf-day-controls'),actions=el.querySelector('.sf-day-actions');
     const tops=nodes=>[...new Set([...nodes].map(n=>Math.round(n.getBoundingClientRect().top)))];
@@ -234,7 +242,7 @@ async function start(){
     await page.waitForFunction(()=>document.querySelector('#gl-name')?.textContent.includes('Agawa Bay')&&
      document.querySelector('#gl-forecast-mount .sf-day-primary-metric strong')?.textContent==='79°F'&&
      document.querySelector('#gl-forecast-mount .sf-day-provider')?.textContent.includes('Environment and Climate Change Canada'));
-    assert.equal(await page.locator('#gl-forecast-mount select option').count(),2);
+    assert.equal(await page.locator('#gl-forecast-mount select option').count(),3);
     await page.locator('#gl-search').fill('Inverhuron Provincial Park');
     await page.waitForFunction(()=>document.querySelector('#gl-map .gl-temperature')?.textContent==='78°F',{timeout:15000});
     const inverhuron=page.locator('#gl-results button[data-id="ca:inverhuron-provincial-park"]');
