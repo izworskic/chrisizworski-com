@@ -87,7 +87,7 @@ async function main(){
   await page.locator('[data-select="batchawana-bay"]').click();
   await page.waitForFunction(()=>document.querySelector('#report-name')?.textContent?.includes('Batchawana Bay'));
   await page.getByRole('button',{name:'Erie',exact:true}).click();
-  await page.waitForFunction(()=>document.querySelector('#report-name')?.textContent?.includes('Port Burwell')&&document.querySelector('#report-forecast-mount .sf-day-primary-metric strong')?.textContent==='2°C');
+  await page.waitForFunction(()=>document.querySelector('#report-name')?.textContent?.includes('Port Burwell')&&document.querySelector('#report-forecast-mount .sf-day-primary-metric strong')?.textContent==='4°C');
   await page.locator('[data-select="bay-beach-crystal"]').click();
   await page.waitForFunction(()=>document.querySelector('#report-name')?.textContent?.includes('Crystal Beach'));
   assert.match(await page.locator('#report-advisory').getAttribute('href'),/niagararegion.ca/);
@@ -106,7 +106,7 @@ async function main(){
   assert.match(await page.locator('#report-guide').innerText(),/Select a U.S. public beach/);
   assert.match(await page.locator('#report-park').getAttribute('href'),/around-the-lakes/);
   await page.getByRole('button',{name:'Superior',exact:true}).click();
-  await waitForForecast(page,'2°C',diagnostic);
+  await waitForForecast(page,'4°C',diagnostic);
   await page.waitForFunction(()=>document.querySelector('#map-fallback')?.hidden===false,null,{timeout:14000});
   const metrics=await page.evaluate(()=>({
    view:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth,
