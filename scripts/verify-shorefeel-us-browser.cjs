@@ -194,7 +194,7 @@ async function start(){
   await mp.waitForFunction(()=>document.querySelector('#gl-count')?.textContent.startsWith('1 beach record'));
   await mp.waitForFunction(()=>document.querySelector('#gl-map .gl-temperature')?.textContent==='82°F');
   await surface.locator('.gl-temperature').click();
-  await mp.waitForFunction(()=>document.querySelector('#gl-name')?.textContent==='Bay City State Recreation Area'&&document.querySelector('#gl-forecast-mount .sf-day-primary-metric strong')?.textContent==='84°F');
+  await mp.waitForFunction(()=>document.querySelector('#gl-name')?.textContent==='Bay City State Recreation Area'&&document.querySelector('#gl-forecast-mount .sf-day-primary-metric strong')?.textContent==='82°F');
   assert.match(await mp.locator('#gl-advisory').getAttribute('href'),/michigan.gov/);
   await mp.locator('[data-units="C"]').click();
   await mp.waitForFunction(()=>document.querySelector('#gl-forecast-mount .sf-day-primary-metric strong')?.textContent==='28°C');
