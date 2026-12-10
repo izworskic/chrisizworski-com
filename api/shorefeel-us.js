@@ -70,7 +70,8 @@ async function lookup(beach,now=new Date(),options={}){
 async function handler(req,res){
   // Data JSON endpoints must never be indexed as public landing pages.
   res.setHeader('X-Robots-Tag','noindex, nofollow');
-  // Historical fixtures are strictly preview/test-only. Production ignores the parameter.
+  // The map/detail July fixture is static and source-controlled; only preview/test requests may use it.
+  // Production always falls through to the live NWS/ECCC/NOAA path, even if fixtureDate is supplied.
   if(req?.query?.fixtureDate==='2026-07-15T12:30:00Z'&&
      (process.env.VERCEL_ENV==='preview'||process.env.NODE_ENV==='test'))
     return require('../lib/shorefeel/july-fixture.js').handle(req,res);
