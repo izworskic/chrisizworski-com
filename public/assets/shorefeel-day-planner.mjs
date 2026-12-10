@@ -61,12 +61,12 @@ function style(){
  const n=document.createElement('link');n.id='sf-day-style';n.rel='stylesheet';n.href='/assets/shorefeel-day-planner.css';document.head.append(n);
 }
 function officialUrl(value){try{const u=new URL(value);return ['https:','http:'].includes(u.protocol)?u.href:null;}catch{return null;}}
-export function mountInto(container,row,{unit='F',title='Beach Day Forecast',selectedAt=null,compact=false}={}){
+export function mountInto(container,row,{unit='F',title='Beach Day Forecast',selectedAt=null,compact=false,now=Date.now()}={}){
  if(!container||!container.isConnected)return null;
  style();container.classList.add('sf-day-host');container.setAttribute('data-shorefeel-mount','');container.replaceChildren();
  const panel=el('section',undefined,'sf-day');panel.setAttribute('data-sf-day-planner','');panel.dataset.compact=String(!!compact);
  const heading=el('h3',title);heading.id='sf-day-heading-'+(++serial);panel.setAttribute('aria-labelledby',heading.id);
- const model=plannerModel(row);
+ const model=plannerModel(row,now);
  const status=row?.status==='loading'?'loading':model.ready&&model.hours.length?'forecast':'unavailable';
  container.dataset.status=status;
  const primary=container.closest('.shorefeel-primary');if(primary)primary.dataset.status=status;
@@ -76,6 +76,7 @@ export function mountInto(container,row,{unit='F',title='Beach Day Forecast',sel
  const providerLabel=row?.status==='loading'?'Checking source':(!model.ready||!model.hours.length)?'Forecast unavailable':row.provider==='ECCC'?'Environment and Climate Change Canada · '+(row.status==='upcoming'?'Upcoming forecast':'Hourly forecast'):'National Weather Service · Hourly forecast';
  const provider=el('span',providerLabel,'sf-day-provider');
  top.append(left,provider);panel.append(top);
+ if(row?.fixture)panel.append(el('p','Deterministic July 15, 2026 fixture. Synthetic source values, not live weather or observed beach conditions. The July NWS hindcast research file is not intended for publication as a beach forecast and is not corrected for beach conditions.','sf-day-fixture'));
  if(!model.ready||!model.hours.length){
   const empty=el('div',undefined,'sf-day-empty');
   empty.append(el('strong',row?.status==='loading'?'Checking the hourly forecast': 'No current hourly forecast'),
@@ -83,8 +84,8 @@ export function mountInto(container,row,{unit='F',title='Beach Day Forecast',sel
   const source=officialUrl(model.sourceUrl);
   if(source){const a=el('a','Open official forecast');a.href=source;a.target='_blank';a.rel='noopener';empty.append(a);}
   panel.append(empty,intro);
-  if(model.water)panel.append(waterNote(model.water,unit));
-  panel.append(el('p','Forecast values are not observations at the beach. No local shoreline temperature correction or swimming-safety verdict is inferred.','sf-day-source'));
+  if(model.water)panel.append(waterNote(model.water,unit,row?.lake,now));
+  panel.append(el('p','Ambient area forecast, not a beach-condition reading. Not corrected for sand, shade, shelter, shoreline orientation or lake-breeze effects. No local air correction or swimming-safety verdict is inferred.','sf-day-source'));
   container.append(panel);return panel;
  }
  const controls=el('div',undefined,'sf-day-controls');
@@ -98,7 +99,7 @@ export function mountInto(container,row,{unit='F',title='Beach Day Forecast',sel
  const reading=el('div',undefined,'sf-day-reading');reading.setAttribute('aria-live','polite');
  function metric(labelText,value,detail,cls){const n=el('div',undefined,'sf-day-metric'+(cls?' '+cls:''));n.append(el('span',labelText),el('strong',value),el('small',detail||''));return n;}
  function render(){
-  const fresh=plannerModel(row),h=fresh.hours.find(x=>x.validAt===select.value);reading.replaceChildren();
+  const fresh=plannerModel(row,now),h=fresh.hours.find(x=>x.validAt===select.value);reading.replaceChildren();
   if(!h){reading.append(el('p','This forecast hour has expired. Reload this page for a fresh outlook.','sf-day-empty'));return;}
   reading.append(metric('Forecast air comfort',temp(h.feelsLikeF,unit),h.method,'sf-day-primary-metric'));
   reading.append(el('p','Forecast air '+temp(h.airF,unit)+' · Forecast wind '+
@@ -112,18 +113,27 @@ export function mountInto(container,row,{unit='F',title='Beach Day Forecast',sel
  if(model.reference?.kind==='city-area'&&typeof model.reference.name==='string'){
   source.append(document.createTextNode(model.reference.name+(finite(model.reference.distanceKm,0,500)?' · '+Math.round(model.reference.distanceKm)+' km from the shoreline reference.':'.')+' '));
  }
- source.append(document.createTextNode('Source-area wind, not surveyed beach exposure. No beach-temperature correction or swim-safety verdict. '));
+ source.append(document.createTextNode('Ambient area forecast, not a beach-condition reading. Not corrected for sand, shade, shelter, shoreline orientation or lake-breeze effects. No swim-safety verdict. '));
  const url=officialUrl(model.sourceUrl);if(url){const a=el('a','Official forecast');a.href=url;a.target='_blank';a.rel='noopener';source.append(a);}
- const water=model.water?waterNote(model.water,unit):el('p','No recent, qualified NOAA GLSEA daily analysis is available. No beach-water or local cooling estimate is inferred.','sf-day-water');
+ const water=waterNote(model.water,unit,row?.lake,now);
  // Put source provenance and the visit-hour control before the readout so the
  // first screen contains the decision and its limits without scrolling.
  panel.append(intro,source,reading,controls,water);container.append(panel);render();return panel;
 }
-function waterNote(w,unit){
+function waterNote(w,unit,lake,now=Date.now()){
  const n=el('p','');n.className='sf-day-water';
- n.append(el('strong','NOAA GLSEA '+w.waterbody+' daily water analysis: '+temp(w.tempF,unit)),
+ const analysis=Date.parse(w?.analysisAt||''),age=(now-analysis)/HOUR;
+ const qualified=w?.kind==='satellite'&&w.dataset==='GLSEA_ACSPO_GCS'&&w.waterbodyVerified===true&&
+  normalizeLake(w.waterbody)===normalizeLake(lake)&&finite(w.tempF,28.4,96.8)&&
+  finite(w.distanceKm,0,4)&&finite(age,0,36)&&finite(w.sampleLat,40,50)&&finite(w.sampleLon,-93,-75);
+ if(!qualified){
+  n.textContent='No qualified nearshore NOAA GLSEA water context is available. A value is shown only for a satellite daily analysis with a verified waterbody matching this lake, distance at most 4 km from the shoreline reference, and analysis age at most 36 hours. No whole-lake average is substituted; swim status is not assessed.';
+  return n;
+ }
+ n.append(el('strong',(w.fixture?'Deterministic fixture water context: ':'NOAA GLSEA '+w.waterbody+' daily water analysis: ')+temp(w.tempF,unit)),
   document.createTextNode(' · '+Number(w.distanceKm).toFixed(1)+' km from the shoreline reference · analysis date '+utc(w.analysisAt)+
-   '. Not this pixel’s acquisition time: NOAA input imagery may span ±10 days (±2-day fallback or spatial/temporal filling). Offshore context only, not beach-shallows temperature or hourly lake-breeze timing. No local air correction or swim-safety verdict.'));
+   (w.fixture?'. Synthetic fixture only, not a live NOAA observation.':' . Not this pixel’s acquisition time: NOAA input imagery may span ±10 days (±2-day fallback or spatial/temporal filling).')+
+   ' Offshore context only, not beach-shallows temperature or hourly lake-breeze timing. No local air correction or swim-safety verdict.'));
  return n;
 }
 export function clear(container){if(container?.isConnected)container.replaceChildren();}
