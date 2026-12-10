@@ -244,7 +244,8 @@ async function start(){
     await agawa.click();
     await page.waitForFunction(()=>document.querySelector('#gl-name')?.textContent.includes('Agawa Bay')&&
      document.querySelector('#gl-forecast-mount .sf-day-primary-metric strong')?.textContent==='79°F'&&
-     document.querySelector('#gl-forecast-mount .sf-day-provider')?.textContent.includes('Environment and Climate Change Canada')&&\n     document.querySelector('#gl-forecast-mount .sf-day-verdict-time')?.textContent.trim());
+     document.querySelector('#gl-forecast-mount .sf-day-provider')?.textContent.includes('Environment and Climate Change Canada')&&
+     document.querySelector('#gl-forecast-mount .sf-day-verdict-time')?.textContent.trim());
     assert.equal(await page.locator('#gl-forecast-mount select option').count(),3);
     await page.locator('#gl-search').fill('Inverhuron Provincial Park');
     await page.waitForFunction(()=>document.querySelector('#gl-map .gl-temperature')?.textContent==='78°F',{timeout:15000});
@@ -252,8 +253,10 @@ async function start(){
     await inverhuron.click();
     await page.waitForFunction(()=>document.querySelector('#gl-name')?.textContent==='Inverhuron Provincial Park'&&
      document.querySelector('#gl-forecast-mount .sf-day-primary-metric strong')?.textContent==='78°F'&&
-     document.querySelector('#gl-forecast-mount .sf-day-provider')?.textContent.includes('Upcoming forecast')&&\n     document.querySelector('#gl-forecast-mount .sf-day-verdict-time')?.textContent.trim());
-    await waitForSettledPlanner(page,390,'Inverhuron July upcoming fixture');\n    assert.match(await page.locator('#gl-forecast-mount .sf-day-provider').innerText(),/Upcoming forecast/);
+     document.querySelector('#gl-forecast-mount .sf-day-provider')?.textContent.includes('Upcoming forecast')&&
+     document.querySelector('#gl-forecast-mount .sf-day-verdict-time')?.textContent.trim());
+    await waitForSettledPlanner(page,390,'Inverhuron July upcoming fixture');
+    assert.match(await page.locator('#gl-forecast-mount .sf-day-provider').innerText(),/Upcoming forecast/);
     await page.screenshot({path:path.join(OUT,'shorefeel-july-eccc-upcoming-390.png'),fullPage:true});
    }
    await context.close();
