@@ -1,0 +1,1366 @@
+{
+ "source": "NOAA Regional Climate Centers ACIS (data.rcc-acis.org), seasonal snowfall July to June",
+ "seasons": "1995-96 through 2024-25, seasons with no more than 10 missing days",
+ "builtOn": "2026-12-10",
+ "stations": [
+  {
+   "sid": "DTW",
+   "name": "DETROIT METRO AIRPORT",
+   "state": "MI",
+   "lat": 42.231,
+   "lon": -83.331,
+   "seasons": 30,
+   "normalInches": 43.9
+  },
+  {
+   "sid": "GRR",
+   "name": "GRAND RAPIDS GERALD R FORD INTERNATIONAL AIRPORT",
+   "state": "MI",
+   "lat": 42.882,
+   "lon": -85.523,
+   "seasons": 31,
+   "normalInches": 76.3
+  },
+  {
+   "sid": "LAN",
+   "name": "LANSING CAPITAL CITY AIRPORT",
+   "state": "MI",
+   "lat": 42.776,
+   "lon": -84.6,
+   "seasons": 21,
+   "normalInches": 48.8
+  },
+  {
+   "sid": "FNT",
+   "name": "FLINT FCWOS",
+   "state": "MI",
+   "lat": 42.967,
+   "lon": -83.75,
+   "seasons": 30,
+   "normalInches": 52.1
+  },
+  {
+   "sid": "MBS",
+   "name": "SAGINAW MBS INTERNATIONAL AIRPORT",
+   "state": "MI",
+   "lat": 43.528,
+   "lon": -84.081,
+   "seasons": 31,
+   "normalInches": 49.5
+  },
+  {
+   "sid": "MQT",
+   "name": "MARQUETTE WFO",
+   "state": "MI",
+   "lat": 46.531,
+   "lon": -87.549,
+   "seasons": 31,
+   "normalInches": 197.9
+  },
+  {
+   "sid": "APN",
+   "name": "ALPENA COUNTY REGIONAL AIRPORT",
+   "state": "MI",
+   "lat": 45.072,
+   "lon": -83.565,
+   "seasons": 27,
+   "normalInches": 76.1
+  },
+  {
+   "sid": "HTL",
+   "name": "HOUGHTON LAKE ROSCOMMON COUNTY AIRPORT",
+   "state": "MI",
+   "lat": 44.359,
+   "lon": -84.674,
+   "seasons": 25,
+   "normalInches": 64.4
+  },
+  {
+   "sid": "MKG",
+   "name": "MUSKEGON COUNTY AIRPORT",
+   "state": "MI",
+   "lat": 43.171,
+   "lon": -86.237,
+   "seasons": 27,
+   "normalInches": 77.8
+  },
+  {
+   "sid": "ANJ",
+   "name": "SAULT STE MARIE SANDERSON FIELD",
+   "state": "MI",
+   "lat": 46.48,
+   "lon": -84.358,
+   "seasons": 27,
+   "normalInches": 125.8
+  },
+  {
+   "sid": "CLE",
+   "name": "CLEVELAND-HOPKINS INTERNATIONAL AIRPORT",
+   "state": "OH",
+   "lat": 41.406,
+   "lon": -81.852,
+   "seasons": 31,
+   "normalInches": 58.7
+  },
+  {
+   "sid": "CAK",
+   "name": "AKRON CANTON AIRPORT",
+   "state": "OH",
+   "lat": 40.918,
+   "lon": -81.443,
+   "seasons": 31,
+   "normalInches": 44.1
+  },
+  {
+   "sid": "TOL",
+   "name": "TOLEDO EXPRESS AIRPORT",
+   "state": "OH",
+   "lat": 41.587,
+   "lon": -83.805,
+   "seasons": 31,
+   "normalInches": 33.5
+  },
+  {
+   "sid": "CMH",
+   "name": "JOHN GLENN INTERNATIONAL AIRPORT",
+   "state": "OH",
+   "lat": 39.991,
+   "lon": -82.877,
+   "seasons": 31,
+   "normalInches": 26.3
+  },
+  {
+   "sid": "DAY",
+   "name": "DAYTON INTERNATIONAL AIRPORT",
+   "state": "OH",
+   "lat": 39.906,
+   "lon": -84.219,
+   "seasons": 29,
+   "normalInches": 24
+  },
+  {
+   "sid": "CVG",
+   "name": "CINCINNATI/NORTHERN KENTUCKY INTERNATIONAL AIRPORT",
+   "state": "KY",
+   "lat": 39.044,
+   "lon": -84.672,
+   "seasons": 30,
+   "normalInches": 23.2
+  },
+  {
+   "sid": "YNG",
+   "name": "YOUNGSTOWN-WARREN REGIONAL AIRPORT",
+   "state": "OH",
+   "lat": 41.255,
+   "lon": -80.674,
+   "seasons": 28,
+   "normalInches": 64.9
+  },
+  {
+   "sid": "MFD",
+   "name": "MANSFIELD LAHM REGIONAL AIRPORT",
+   "state": "OH",
+   "lat": 40.82,
+   "lon": -82.518,
+   "seasons": 31,
+   "normalInches": 44.5
+  },
+  {
+   "sid": "IND",
+   "name": "INDIANAPOLIS INTERNATIONAL AIRPORT",
+   "state": "IN",
+   "lat": 39.725,
+   "lon": -86.282,
+   "seasons": 31,
+   "normalInches": 24.1
+  },
+  {
+   "sid": "FWA",
+   "name": "FORT WAYNE INTERNATIONAL AIRPORT",
+   "state": "IN",
+   "lat": 40.972,
+   "lon": -85.206,
+   "seasons": 31,
+   "normalInches": 31.1
+  },
+  {
+   "sid": "SBN",
+   "name": "SOUTH BEND AIRPORT",
+   "state": "IN",
+   "lat": 41.707,
+   "lon": -86.316,
+   "seasons": 30,
+   "normalInches": 61.4
+  },
+  {
+   "sid": "EVV",
+   "name": "EVANSVILLE REGIONAL AIRPORT",
+   "state": "IN",
+   "lat": 38.05,
+   "lon": -87.515,
+   "seasons": 28,
+   "normalInches": 9.6
+  },
+  {
+   "sid": "ORD",
+   "name": "CHICAGO OHARE INTERNATIONAL AIRPORT",
+   "state": "IL",
+   "lat": 41.96,
+   "lon": -87.932,
+   "seasons": 28,
+   "normalInches": 37.7
+  },
+  {
+   "sid": "RFD",
+   "name": "ROCKFORD GREATER ROCKFORD AIRPORT",
+   "state": "IL",
+   "lat": 42.193,
+   "lon": -89.093,
+   "seasons": 28,
+   "normalInches": 35
+  },
+  {
+   "sid": "PIA",
+   "name": "GENERAL WAYNE A. DOWNING INTERNATIONAL AIRPORT",
+   "state": "IL",
+   "lat": 40.667,
+   "lon": -89.684,
+   "seasons": 29,
+   "normalInches": 25.3
+  },
+  {
+   "sid": "SPI",
+   "name": "SPRINGFIELD ABRAHAM LINCOLN CAPITAL AIRPORT",
+   "state": "IL",
+   "lat": 39.845,
+   "lon": -89.684,
+   "seasons": 31,
+   "normalInches": 21.1
+  },
+  {
+   "sid": "MLI",
+   "name": "MOLINE QUAD CITY INTERNATIONAL AIRPORT",
+   "state": "IL",
+   "lat": 41.448,
+   "lon": -90.524,
+   "seasons": 31,
+   "normalInches": 35.5
+  },
+  {
+   "sid": "MKE",
+   "name": "MILWAUKEE MITCHELL AIRPORT",
+   "state": "WI",
+   "lat": 42.955,
+   "lon": -87.904,
+   "seasons": 31,
+   "normalInches": 47
+  },
+  {
+   "sid": "MSN",
+   "name": "MADISON DANE COUNTY REGIONAL AIRPORT",
+   "state": "WI",
+   "lat": 43.141,
+   "lon": -89.345,
+   "seasons": 30,
+   "normalInches": 48.6
+  },
+  {
+   "sid": "GRB",
+   "name": "GREEN BAY A S INTERNATIONAL AIRPORT",
+   "state": "WI",
+   "lat": 44.48,
+   "lon": -88.137,
+   "seasons": 31,
+   "normalInches": 55.2
+  },
+  {
+   "sid": "LSE",
+   "name": "LA CROSSE REGIONAL AIRPORT",
+   "state": "WI",
+   "lat": 43.879,
+   "lon": -91.253,
+   "seasons": 31,
+   "normalInches": 43.9
+  },
+  {
+   "sid": "AUW",
+   "name": "WAUSAU ASOS",
+   "state": "WI",
+   "lat": 44.928,
+   "lon": -89.625,
+   "seasons": 28,
+   "normalInches": 62.4
+  },
+  {
+   "sid": "EAU",
+   "name": "CHIPPEWA VALLEY REGIONAL AIRPORT",
+   "state": "WI",
+   "lat": 44.867,
+   "lon": -91.488,
+   "seasons": 31,
+   "normalInches": 52.9
+  },
+  {
+   "sid": "MSP",
+   "name": "MINNEAPOLIS-ST. PAUL INTERNATIONAL AIRPORT",
+   "state": "MN",
+   "lat": 44.885,
+   "lon": -93.231,
+   "seasons": 31,
+   "normalInches": 50.9
+  },
+  {
+   "sid": "DLH",
+   "name": "DULUTH INTERNATIONAL AIRPORT",
+   "state": "MN",
+   "lat": 46.844,
+   "lon": -92.187,
+   "seasons": 29,
+   "normalInches": 84.3
+  },
+  {
+   "sid": "RST",
+   "name": "ROCHESTER INTERNATIONAL AIRPORT",
+   "state": "MN",
+   "lat": 43.904,
+   "lon": -92.492,
+   "seasons": 31,
+   "normalInches": 49.9
+  },
+  {
+   "sid": "STC",
+   "name": "ST. CLOUD REGIONAL AIRPORT",
+   "state": "MN",
+   "lat": 45.544,
+   "lon": -94.052,
+   "seasons": 30,
+   "normalInches": 47
+  },
+  {
+   "sid": "INL",
+   "name": "INTERNATIONAL FALLS INTERNATIONAL AIRPORT",
+   "state": "MN",
+   "lat": 48.559,
+   "lon": -93.396,
+   "seasons": 29,
+   "normalInches": 70.1
+  },
+  {
+   "sid": "DSM",
+   "name": "DES MOINES INTERNATIONAL AIRPORT",
+   "state": "IA",
+   "lat": 41.534,
+   "lon": -93.653,
+   "seasons": 31,
+   "normalInches": 37.1
+  },
+  {
+   "sid": "DBQ",
+   "name": "DUBUQUE REGIONAL AIRPORT",
+   "state": "IA",
+   "lat": 42.398,
+   "lon": -90.709,
+   "seasons": 31,
+   "normalInches": 41.5
+  },
+  {
+   "sid": "ALO",
+   "name": "WATERLOO MUNICIPAL AIRPORT",
+   "state": "IA",
+   "lat": 42.554,
+   "lon": -92.401,
+   "seasons": 31,
+   "normalInches": 37.7
+  },
+  {
+   "sid": "SUX",
+   "name": "SIOUX CITY AIRPORT",
+   "state": "IA",
+   "lat": 42.392,
+   "lon": -96.379,
+   "seasons": 31,
+   "normalInches": 34
+  },
+  {
+   "sid": "STL",
+   "name": "ST LOUIS LAMBERT INTERNATIONAL AIRPORT",
+   "state": "MO",
+   "lat": 38.752,
+   "lon": -90.373,
+   "seasons": 31,
+   "normalInches": 16
+  },
+  {
+   "sid": "MCI",
+   "name": "KANSAS CITY INTERNATIONAL AIRPORT",
+   "state": "MO",
+   "lat": 39.297,
+   "lon": -94.731,
+   "seasons": 29,
+   "normalInches": 16.9
+  },
+  {
+   "sid": "SGF",
+   "name": "SPRINGFIELD WSO AIRPORT",
+   "state": "MO",
+   "lat": 37.24,
+   "lon": -93.39,
+   "seasons": 29,
+   "normalInches": 12.8
+  },
+  {
+   "sid": "COU",
+   "name": "COLUMBIA REGIONAL AIRPORT",
+   "state": "MO",
+   "lat": 38.817,
+   "lon": -92.215,
+   "seasons": 31,
+   "normalInches": 15.8
+  },
+  {
+   "sid": "BUF",
+   "name": "BUFFALO NIAGARA INTERNATIONAL AIRPORT",
+   "state": "NY",
+   "lat": 42.94,
+   "lon": -78.736,
+   "seasons": 30,
+   "normalInches": 93.6
+  },
+  {
+   "sid": "ROC",
+   "name": "FREDERICK DOUGLASS GREATER ROCHESTER INTERNATIONAL AIRPORT",
+   "state": "NY",
+   "lat": 43.117,
+   "lon": -77.675,
+   "seasons": 31,
+   "normalInches": 95.7
+  },
+  {
+   "sid": "SYR",
+   "name": "SYRACUSE HANCOCK INTERNATIONAL AIRPORT",
+   "state": "NY",
+   "lat": 43.111,
+   "lon": -76.104,
+   "seasons": 31,
+   "normalInches": 116.1
+  },
+  {
+   "sid": "ALB",
+   "name": "ALBANY INTERNATIONAL AIRPORT",
+   "state": "NY",
+   "lat": 42.747,
+   "lon": -73.799,
+   "seasons": 29,
+   "normalInches": 54.8
+  },
+  {
+   "sid": "BGM",
+   "name": "BINGHAMTON (GREATER AP)",
+   "state": "NY",
+   "lat": 42.207,
+   "lon": -75.98,
+   "seasons": 31,
+   "normalInches": 84.4
+  },
+  {
+   "sid": "JFK",
+   "name": "JFK INTERNATIONAL AIRPORT",
+   "state": "NY",
+   "lat": 40.639,
+   "lon": -73.764,
+   "seasons": 31,
+   "normalInches": 24.6
+  },
+  {
+   "sid": "LGA",
+   "name": "LAGUARDIA AIRPORT",
+   "state": "NY",
+   "lat": 40.779,
+   "lon": -73.88,
+   "seasons": 31,
+   "normalInches": 27.6
+  },
+  {
+   "sid": "ISP",
+   "name": "ISLIP-LI MACARTHUR AIRPORT",
+   "state": "NY",
+   "lat": 40.794,
+   "lon": -73.102,
+   "seasons": 31,
+   "normalInches": 31.2
+  },
+  {
+   "sid": "PIT",
+   "name": "PITTSBURGH INTERNATIONAL AIRPORT",
+   "state": "PA",
+   "lat": 40.485,
+   "lon": -80.214,
+   "seasons": 31,
+   "normalInches": 41.4
+  },
+  {
+   "sid": "ERI",
+   "name": "ERIE INTERNATIONAL AIRPORT",
+   "state": "PA",
+   "lat": 42.08,
+   "lon": -80.182,
+   "seasons": 28,
+   "normalInches": 97.1
+  },
+  {
+   "sid": "ABE",
+   "name": "ALLENTOWN LEHIGH VALLEY INTERNATIONAL AIRPORT",
+   "state": "PA",
+   "lat": 40.65,
+   "lon": -75.448,
+   "seasons": 31,
+   "normalInches": 31.6
+  },
+  {
+   "sid": "AVP",
+   "name": "WILKES-BARRE/SCRANTON INTERNATIONAL AIRPORT",
+   "state": "PA",
+   "lat": 41.333,
+   "lon": -75.723,
+   "seasons": 19,
+   "normalInches": 39.3
+  },
+  {
+   "sid": "MDT",
+   "name": "MIDDLETOWN HARRISBURG INT'L AIRPORT",
+   "state": "PA",
+   "lat": 40.196,
+   "lon": -76.772,
+   "seasons": 31,
+   "normalInches": 26.6
+  },
+  {
+   "sid": "IPT",
+   "name": "WILLIAMSPORT REGIONAL AIRPORT",
+   "state": "PA",
+   "lat": 41.243,
+   "lon": -76.922,
+   "seasons": 31,
+   "normalInches": 32.9
+  },
+  {
+   "sid": "PHL",
+   "name": "PHILADELPHIA INTERNATIONAL AIRPORT",
+   "state": "PA",
+   "lat": 39.873,
+   "lon": -75.227,
+   "seasons": 31,
+   "normalInches": 22.1
+  },
+  {
+   "sid": "BOS",
+   "name": "BOSTON LOGAN INTERNATIONAL AIRPORT",
+   "state": "MA",
+   "lat": 42.361,
+   "lon": -71.01,
+   "seasons": 31,
+   "normalInches": 44.6
+  },
+  {
+   "sid": "ORH",
+   "name": "WORCESTER REGIONAL AIRPORT",
+   "state": "MA",
+   "lat": 42.271,
+   "lon": -71.873,
+   "seasons": 31,
+   "normalInches": 69.5
+  },
+  {
+   "sid": "PVD",
+   "name": "RHODE ISLAND T.F. GREEN INTERNATIONAL AIRPORT",
+   "state": "RI",
+   "lat": 41.723,
+   "lon": -71.432,
+   "seasons": 30,
+   "normalInches": 35.9
+  },
+  {
+   "sid": "BDL",
+   "name": "HARTFORD-BRADLEY INTERNATIONAL AIRPORT",
+   "state": "CT",
+   "lat": 41.937,
+   "lon": -72.682,
+   "seasons": 26,
+   "normalInches": 47
+  },
+  {
+   "sid": "BTV",
+   "name": "BURLINGTON INTERNATIONAL AIRPORT",
+   "state": "VT",
+   "lat": 44.468,
+   "lon": -73.15,
+   "seasons": 31,
+   "normalInches": 83
+  },
+  {
+   "sid": "CON",
+   "name": "CONCORD MUNICIPAL AIRPORT",
+   "state": "NH",
+   "lat": 43.205,
+   "lon": -71.503,
+   "seasons": 30,
+   "normalInches": 64.7
+  },
+  {
+   "sid": "PWM",
+   "name": "PORTLAND JETPORT",
+   "state": "ME",
+   "lat": 43.642,
+   "lon": -70.304,
+   "seasons": 30,
+   "normalInches": 63.2
+  },
+  {
+   "sid": "BGR",
+   "name": "BANGOR INTERNATIONAL AIRPORT",
+   "state": "ME",
+   "lat": 44.798,
+   "lon": -68.819,
+   "seasons": 29,
+   "normalInches": 72.3
+  },
+  {
+   "sid": "CAR",
+   "name": "CARIBOU WFO",
+   "state": "ME",
+   "lat": 46.87,
+   "lon": -68.017,
+   "seasons": 29,
+   "normalInches": 120.5
+  },
+  {
+   "sid": "EWR",
+   "name": "NEWARK LIBERTY INTERNATIONAL AIRPORT",
+   "state": "NJ",
+   "lat": 40.683,
+   "lon": -74.169,
+   "seasons": 31,
+   "normalInches": 29.4
+  },
+  {
+   "sid": "ACY",
+   "name": "ATLANTIC CITY INTERNATIONAL AIRPORT",
+   "state": "NJ",
+   "lat": 39.452,
+   "lon": -74.567,
+   "seasons": 31,
+   "normalInches": 17.7
+  },
+  {
+   "sid": "ILG",
+   "name": "WILMINGTON AIRPORT",
+   "state": "DE",
+   "lat": 39.674,
+   "lon": -75.606,
+   "seasons": 31,
+   "normalInches": 19.2
+  },
+  {
+   "sid": "BWI",
+   "name": "BALTIMORE-WASHINGTON INTERNATIONAL AIRPORT",
+   "state": "MD",
+   "lat": 39.173,
+   "lon": -76.684,
+   "seasons": 31,
+   "normalInches": 18.6
+  },
+  {
+   "sid": "IAD",
+   "name": "WASHINGTON DULLES INTERNATIONAL AIRPORT",
+   "state": "VA",
+   "lat": 38.935,
+   "lon": -77.447,
+   "seasons": 31,
+   "normalInches": 19.9
+  },
+  {
+   "sid": "DCA",
+   "name": "WASHINGTON REAGAN NATIONAL AIRPORT",
+   "state": "VA",
+   "lat": 38.847,
+   "lon": -77.035,
+   "seasons": 31,
+   "normalInches": 13.4
+  },
+  {
+   "sid": "RIC",
+   "name": "RICHMOND INTERNATIONAL AIRPORT",
+   "state": "VA",
+   "lat": 37.512,
+   "lon": -77.323,
+   "seasons": 31,
+   "normalInches": 8.7
+  },
+  {
+   "sid": "ORF",
+   "name": "NORFOLK INTERNATIONAL AIRPORT",
+   "state": "VA",
+   "lat": 36.904,
+   "lon": -76.193,
+   "seasons": 31,
+   "normalInches": 5.7
+  },
+  {
+   "sid": "ROA",
+   "name": "ROANOKE-BLACKSBURG REGIONAL AIRPORT",
+   "state": "VA",
+   "lat": 37.317,
+   "lon": -79.974,
+   "seasons": 31,
+   "normalInches": 13.7
+  },
+  {
+   "sid": "LYH",
+   "name": "LYNCHBURG REGIONAL AIRPORT",
+   "state": "VA",
+   "lat": 37.321,
+   "lon": -79.206,
+   "seasons": 31,
+   "normalInches": 12.3
+  },
+  {
+   "sid": "CRW",
+   "name": "CHARLESTON - WEST VIRGINIA INTERNATIONAL YEAGER AIRPORT",
+   "state": "WV",
+   "lat": 38.38,
+   "lon": -81.591,
+   "seasons": 31,
+   "normalInches": 26.5
+  },
+  {
+   "sid": "EKN",
+   "name": "ELKINS- RANDOLPH COUNTY AIRPORT",
+   "state": "WV",
+   "lat": 38.89,
+   "lon": -79.855,
+   "seasons": 31,
+   "normalInches": 62.5
+  },
+  {
+   "sid": "BKW",
+   "name": "BECKLEY RALEIGH COUNTY AIRPORT",
+   "state": "WV",
+   "lat": 37.784,
+   "lon": -81.123,
+   "seasons": 28,
+   "normalInches": 47
+  },
+  {
+   "sid": "SDF",
+   "name": "LOUISVILLE INTERNATIONAL AIRPORT",
+   "state": "KY",
+   "lat": 38.177,
+   "lon": -85.731,
+   "seasons": 30,
+   "normalInches": 12.7
+  },
+  {
+   "sid": "LEX",
+   "name": "LEXINGTON BLUEGRASS AIRPORT",
+   "state": "KY",
+   "lat": 38.034,
+   "lon": -84.611,
+   "seasons": 31,
+   "normalInches": 14.3
+  },
+  {
+   "sid": "BNA",
+   "name": "NASHVILLE INTERNATIONAL AIRPORT",
+   "state": "TN",
+   "lat": 36.111,
+   "lon": -86.688,
+   "seasons": 29,
+   "normalInches": 5
+  },
+  {
+   "sid": "TYS",
+   "name": "KNOXVILLE AIRPORT",
+   "state": "TN",
+   "lat": 35.818,
+   "lon": -83.986,
+   "seasons": 24,
+   "normalInches": 4.7
+  },
+  {
+   "sid": "TRI",
+   "name": "BRISTOL AIRPORT",
+   "state": "TN",
+   "lat": 36.48,
+   "lon": -82.399,
+   "seasons": 31,
+   "normalInches": 8.6
+  },
+  {
+   "sid": "MEM",
+   "name": "MEMPHIS INTERNATIONAL AIRPORT",
+   "state": "TN",
+   "lat": 35.056,
+   "lon": -89.986,
+   "seasons": 27,
+   "normalInches": 3.4
+  },
+  {
+   "sid": "CHA",
+   "name": "CHATTANOOGA AIRPORT",
+   "state": "TN",
+   "lat": 35.034,
+   "lon": -85.2,
+   "seasons": 22,
+   "normalInches": 2.7
+  },
+  {
+   "sid": "CLT",
+   "name": "CHARLOTTE DOUGLAS AIRPORT",
+   "state": "NC",
+   "lat": 35.223,
+   "lon": -80.954,
+   "seasons": 31,
+   "normalInches": 3.4
+  },
+  {
+   "sid": "RDU",
+   "name": "RALEIGH-DURHAM INTERNATIONAL AIRPORT",
+   "state": "NC",
+   "lat": 35.892,
+   "lon": -78.782,
+   "seasons": 31,
+   "normalInches": 5
+  },
+  {
+   "sid": "GSO",
+   "name": "GREENSBORO/PIEDMONT TRIAD INTERNATIONAL AIRPORT",
+   "state": "NC",
+   "lat": 36.097,
+   "lon": -79.943,
+   "seasons": 31,
+   "normalInches": 7
+  },
+  {
+   "sid": "AVL",
+   "name": "ASHEVILLE REGIONAL AIRPORT",
+   "state": "NC",
+   "lat": 35.432,
+   "lon": -82.538,
+   "seasons": 31,
+   "normalInches": 9.3
+  },
+  {
+   "sid": "GSP",
+   "name": "GRNVL SPART INTERNATIONAL AIRPORT",
+   "state": "SC",
+   "lat": 34.906,
+   "lon": -82.213,
+   "seasons": 30,
+   "normalInches": 3.6
+  },
+  {
+   "sid": "CAE",
+   "name": "COLUMBIA METROPOLITAN AIRPORT",
+   "state": "SC",
+   "lat": 33.942,
+   "lon": -81.118,
+   "seasons": 31,
+   "normalInches": 1.2
+  },
+  {
+   "sid": "ATL",
+   "name": "ATLANTA HARTSFIELD-JACKSON INTERNATIONAL AIRPORT",
+   "state": "GA",
+   "lat": 33.63,
+   "lon": -84.442,
+   "seasons": 27,
+   "normalInches": 1.6
+  },
+  {
+   "sid": "BHM",
+   "name": "BIRMINGHAM AIRPORT",
+   "state": "AL",
+   "lat": 33.565,
+   "lon": -86.745,
+   "seasons": 31,
+   "normalInches": 0.9
+  },
+  {
+   "sid": "HSV",
+   "name": "HUNTSVILLE INTNL AIRPORT",
+   "state": "AL",
+   "lat": 34.644,
+   "lon": -86.786,
+   "seasons": 29,
+   "normalInches": 2.1
+  },
+  {
+   "sid": "JAN",
+   "name": "JACKSON INTERNATIONAL AIRPORT",
+   "state": "MS",
+   "lat": 32.32,
+   "lon": -90.078,
+   "seasons": 31,
+   "normalInches": 0.9
+  },
+  {
+   "sid": "DFW",
+   "name": "DAL-FTW WSCMO AIRPORT",
+   "state": "TX",
+   "lat": 32.897,
+   "lon": -97.022,
+   "seasons": 31,
+   "normalInches": 1.9
+  },
+  {
+   "sid": "AMA",
+   "name": "AMARILLO AIRPORT",
+   "state": "TX",
+   "lat": 35.22,
+   "lon": -101.717,
+   "seasons": 30,
+   "normalInches": 17.1
+  },
+  {
+   "sid": "LBB",
+   "name": "LUBBOCK INTERNATIONAL AIRPORT",
+   "state": "TX",
+   "lat": 33.666,
+   "lon": -101.823,
+   "seasons": 31,
+   "normalInches": 6.7
+  },
+  {
+   "sid": "OKC",
+   "name": "OKLAHOMA CITY WILL ROGERS WORLD AIRPORT",
+   "state": "OK",
+   "lat": 35.388,
+   "lon": -97.6,
+   "seasons": 31,
+   "normalInches": 7.2
+  },
+  {
+   "sid": "TUL",
+   "name": "TULSA INTERNATIONAL AIRPORT",
+   "state": "OK",
+   "lat": 36.199,
+   "lon": -95.878,
+   "seasons": 31,
+   "normalInches": 8.6
+  },
+  {
+   "sid": "LIT",
+   "name": "LITTLE ROCK AP ADAMS FIELD",
+   "state": "AR",
+   "lat": 34.727,
+   "lon": -92.236,
+   "seasons": 29,
+   "normalInches": 4.7
+  },
+  {
+   "sid": "ICT",
+   "name": "WICHITA DWIGHT D. EISENHOWER NATIONAL AIRPORT",
+   "state": "KS",
+   "lat": 37.648,
+   "lon": -97.43,
+   "seasons": 31,
+   "normalInches": 13.5
+  },
+  {
+   "sid": "TOP",
+   "name": "TOPEKA ASOS",
+   "state": "KS",
+   "lat": 39.072,
+   "lon": -95.626,
+   "seasons": 31,
+   "normalInches": 16.5
+  },
+  {
+   "sid": "DDC",
+   "name": "DODGE CITY REGIONAL AIRPORT",
+   "state": "KS",
+   "lat": 37.771,
+   "lon": -99.969,
+   "seasons": 31,
+   "normalInches": 18.7
+  },
+  {
+   "sid": "GLD",
+   "name": "GOODLAND RENNER FIELD",
+   "state": "KS",
+   "lat": 39.367,
+   "lon": -101.693,
+   "seasons": 30,
+   "normalInches": 29.4
+  },
+  {
+   "sid": "OMA",
+   "name": "OMAHA EPPLEY AIRFIELD",
+   "state": "NE",
+   "lat": 41.312,
+   "lon": -95.902,
+   "seasons": 28,
+   "normalInches": 26.4
+  },
+  {
+   "sid": "LNK",
+   "name": "LINCOLN AIRPORT",
+   "state": "NE",
+   "lat": 40.848,
+   "lon": -96.765,
+   "seasons": 29,
+   "normalInches": 24.9
+  },
+  {
+   "sid": "GRI",
+   "name": "GRAND ISLAND CENTRAL NE REGIONAL AIRPORT",
+   "state": "NE",
+   "lat": 40.961,
+   "lon": -98.313,
+   "seasons": 29,
+   "normalInches": 26.2
+  },
+  {
+   "sid": "LBF",
+   "name": "NORTH PLATTE REGIONAL AIRPORT",
+   "state": "NE",
+   "lat": 41.122,
+   "lon": -100.669,
+   "seasons": 31,
+   "normalInches": 29.5
+  },
+  {
+   "sid": "FSD",
+   "name": "SIOUX FALLS FOSS FIELD",
+   "state": "SD",
+   "lat": 43.578,
+   "lon": -96.754,
+   "seasons": 31,
+   "normalInches": 42.8
+  },
+  {
+   "sid": "ABR",
+   "name": "ABERDEEN REGIONAL AIRPORT",
+   "state": "SD",
+   "lat": 45.444,
+   "lon": -98.414,
+   "seasons": 31,
+   "normalInches": 40.9
+  },
+  {
+   "sid": "RAP",
+   "name": "RAPID CITY REGIONAL AIRPORT",
+   "state": "SD",
+   "lat": 44.046,
+   "lon": -103.054,
+   "seasons": 15,
+   "normalInches": 47.9
+  },
+  {
+   "sid": "BIS",
+   "name": "BISMARCK MUNICIPAL AIRPORT",
+   "state": "ND",
+   "lat": 46.782,
+   "lon": -100.758,
+   "seasons": 31,
+   "normalInches": 48.6
+  },
+  {
+   "sid": "FAR",
+   "name": "FARGO HECTOR INTERNATIONAL AIRPORT",
+   "state": "ND",
+   "lat": 46.924,
+   "lon": -96.812,
+   "seasons": 31,
+   "normalInches": 48.7
+  },
+  {
+   "sid": "GFK",
+   "name": "GRAND FORKS INTERNATIONAL AIRPORT",
+   "state": "ND",
+   "lat": 47.943,
+   "lon": -97.183,
+   "seasons": 29,
+   "normalInches": 47
+  },
+  {
+   "sid": "DEN",
+   "name": "DENVER INTERNATIONAL AIRPORT",
+   "state": "CO",
+   "lat": 39.847,
+   "lon": -104.656,
+   "seasons": 18,
+   "normalInches": 51.5
+  },
+  {
+   "sid": "COS",
+   "name": "COLORADO SPRINGS MUNICIPAL AIRPORT",
+   "state": "CO",
+   "lat": 38.809,
+   "lon": -104.689,
+   "seasons": 29,
+   "normalInches": 35
+  },
+  {
+   "sid": "PUB",
+   "name": "PUEBLO MEMORIAL AIRPORT",
+   "state": "CO",
+   "lat": 38.289,
+   "lon": -104.506,
+   "seasons": 30,
+   "normalInches": 26.8
+  },
+  {
+   "sid": "GJT",
+   "name": "GRAND JUNCTION WALKER FIELD",
+   "state": "CO",
+   "lat": 39.134,
+   "lon": -108.541,
+   "seasons": 31,
+   "normalInches": 16.9
+  },
+  {
+   "sid": "ALS",
+   "name": "ALAMOSA-BERGMAN FIELD",
+   "state": "CO",
+   "lat": 37.439,
+   "lon": -105.862,
+   "seasons": 31,
+   "normalInches": 26.8
+  },
+  {
+   "sid": "SLC",
+   "name": "SALT LAKE CITY INTERNATIONAL ARPT",
+   "state": "UT",
+   "lat": 40.771,
+   "lon": -111.965,
+   "seasons": 31,
+   "normalInches": 49.4
+  },
+  {
+   "sid": "BOI",
+   "name": "BOISE AIR TERMINAL",
+   "state": "ID",
+   "lat": 43.567,
+   "lon": -116.241,
+   "seasons": 31,
+   "normalInches": 19.2
+  },
+  {
+   "sid": "PIH",
+   "name": "POCATELLO REGIONAL AIRPORT",
+   "state": "ID",
+   "lat": 42.92,
+   "lon": -112.572,
+   "seasons": 31,
+   "normalInches": 38.2
+  },
+  {
+   "sid": "CYS",
+   "name": "CHEYENNE WSFO AIRPORT",
+   "state": "WY",
+   "lat": 41.158,
+   "lon": -104.808,
+   "seasons": 31,
+   "normalInches": 62.1
+  },
+  {
+   "sid": "CPR",
+   "name": "CASPER-NATRONA COUNTY AIRPORT",
+   "state": "WY",
+   "lat": 42.898,
+   "lon": -106.474,
+   "seasons": 27,
+   "normalInches": 74
+  },
+  {
+   "sid": "BIL",
+   "name": "BILLINGS INTERNATIONAL AIRPORT",
+   "state": "MT",
+   "lat": 45.807,
+   "lon": -108.546,
+   "seasons": 31,
+   "normalInches": 57.5
+  },
+  {
+   "sid": "GTF",
+   "name": "GREAT FALLS AIRPORT",
+   "state": "MT",
+   "lat": 47.473,
+   "lon": -111.383,
+   "seasons": 30,
+   "normalInches": 65.7
+  },
+  {
+   "sid": "HLN",
+   "name": "HELENA AIRPORT ASOS",
+   "state": "MT",
+   "lat": 46.604,
+   "lon": -111.989,
+   "seasons": 22,
+   "normalInches": 37.8
+  },
+  {
+   "sid": "MSO",
+   "name": "MISSOULA INTERNATIONAL AIRPORT",
+   "state": "MT",
+   "lat": 46.921,
+   "lon": -114.094,
+   "seasons": 31,
+   "normalInches": 43.4
+  },
+  {
+   "sid": "RNO",
+   "name": "RENO AIRPORT",
+   "state": "NV",
+   "lat": 39.508,
+   "lon": -119.768,
+   "seasons": 21,
+   "normalInches": 20.8
+  },
+  {
+   "sid": "ELY",
+   "name": "ELY AIRPORT",
+   "state": "NV",
+   "lat": 39.295,
+   "lon": -114.847,
+   "seasons": 28,
+   "normalInches": 56.8
+  },
+  {
+   "sid": "FLG",
+   "name": "FLAGSTAFF AIRPORT",
+   "state": "AZ",
+   "lat": 35.144,
+   "lon": -111.666,
+   "seasons": 31,
+   "normalInches": 83.5
+  },
+  {
+   "sid": "ABQ",
+   "name": "ALBUQUERQUE INTERNATIONAL AIRPORT",
+   "state": "NM",
+   "lat": 35.042,
+   "lon": -106.615,
+   "seasons": 29,
+   "normalInches": 7.5
+  },
+  {
+   "sid": "LAS",
+   "name": "HARRY REID INTERNATIONAL AIRPORT",
+   "state": "NV",
+   "lat": 36.072,
+   "lon": -115.163,
+   "seasons": 31,
+   "normalInches": 0.2
+  },
+  {
+   "sid": "SEA",
+   "name": "SEATTLE TACOMA AIRPORT",
+   "state": "WA",
+   "lat": 47.445,
+   "lon": -122.314,
+   "seasons": 21,
+   "normalInches": 6.3
+  },
+  {
+   "sid": "PDX",
+   "name": "PORTLAND INTERNATIONAL AIRPORT",
+   "state": "OR",
+   "lat": 45.596,
+   "lon": -122.609,
+   "seasons": 31,
+   "normalInches": 4.6
+  },
+  {
+   "sid": "GEG",
+   "name": "SPOKANE INTERNATIONAL AIRPORT",
+   "state": "WA",
+   "lat": 47.622,
+   "lon": -117.528,
+   "seasons": 29,
+   "normalInches": 46.3
+  },
+  {
+   "sid": "YKM",
+   "name": "YAKIMA AIRPORT",
+   "state": "WA",
+   "lat": 46.564,
+   "lon": -120.535,
+   "seasons": 21,
+   "normalInches": 18.2
+  },
+  {
+   "sid": "MFR",
+   "name": "MEDFORD INTERNATIONAL AIRPORT",
+   "state": "OR",
+   "lat": 42.375,
+   "lon": -122.877,
+   "seasons": 30,
+   "normalInches": 3.6
+  },
+  {
+   "sid": "ANC",
+   "name": "ANCHORAGE TED STEVENS INTERNATIONAL AIRPORT",
+   "state": "AK",
+   "lat": 61.169,
+   "lon": -150.028,
+   "seasons": 31,
+   "normalInches": 80.1
+  },
+  {
+   "sid": "FAI",
+   "name": "FAIRBANKS INTERNATIONAL AIRPORT",
+   "state": "AK",
+   "lat": 64.803,
+   "lon": -147.876,
+   "seasons": 31,
+   "normalInches": 61.9
+  },
+  {
+   "sid": "JNU",
+   "name": "JUNEAU AIRPORT",
+   "state": "AK",
+   "lat": 58.354,
+   "lon": -134.556,
+   "seasons": 30,
+   "normalInches": 86.4
+  },
+  {
+   "sid": "SAV",
+   "name": "SAVANNAH/HILTON HEAD INTERNATIONAL AIRPORT",
+   "state": "GA",
+   "lat": 32.131,
+   "lon": -81.202,
+   "seasons": 31,
+   "normalInches": 0.1
+  },
+  {
+   "sid": "JAX",
+   "name": "JACKSONVILLE INTERNATIONAL AIRPORT",
+   "state": "FL",
+   "lat": 30.495,
+   "lon": -81.694,
+   "seasons": 31,
+   "normalInches": 0
+  },
+  {
+   "sid": "IAH",
+   "name": "HOUSTON INTERCONTINENTAL AIRPORT",
+   "state": "TX",
+   "lat": 29.984,
+   "lon": -95.361,
+   "seasons": 31,
+   "normalInches": 0.2
+  },
+  {
+   "sid": "MSY",
+   "name": "NEW ORLEANS AIRPORT",
+   "state": "LA",
+   "lat": 29.998,
+   "lon": -90.278,
+   "seasons": 21,
+   "normalInches": 0
+  }
+ ]
+}

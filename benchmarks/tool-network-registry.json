@@ -5765,6 +5765,39 @@
         "product": "Compare search, engagement, repeat visits and revenue privately after indexing at 28/60/90 days.",
         "privacy": "No stored vessel searches, personal identifiers or device coordinates."
       }
+    },
+    {
+      "id": "snow-day-calculator",
+      "name": "Snow Day Calculator",
+      "canonical": "https://chrisizworski.com/snow-day-calculator/",
+      "aliases": [],
+      "kind": "focused-live-acquisition",
+      "cluster": "winter-snow",
+      "primaryIntent": "Will school be closed tomorrow: the chance of a snow day for a U.S. town or ZIP from the NWS forecast and local snow tolerance",
+      "seasons": [
+        11,
+        12,
+        1,
+        2,
+        3
+      ],
+      "geographies": [
+        "united-states"
+      ],
+      "personas": [
+        "parent",
+        "student",
+        "teacher",
+        "driver"
+      ],
+      "networkRole": "destination",
+      "searchTreatment": {
+        "status": "launch",
+        "note": "Owner-requested national winter acquisition tool. Owns snow day chance intent; does not own measured snowfall (Michigan Snow Totals) or school announcements."
+      },
+      "searchEvidence": {
+        "status": "not-measured"
+      }
     }
   ],
   "relationships": [
@@ -8639,6 +8672,30 @@
       "strength": "optional",
       "surface": "gardening",
       "reason": "Warm-soil readings decide tomato planting; the guide covers which varieties to plant."
+    },
+    {
+      "from": "snow-day-calculator",
+      "to": "michigan-snow-totals",
+      "type": "decision-next",
+      "strength": "strong",
+      "surface": "after-the-snow",
+      "reason": "After the storm, measured snowfall by town answers how much actually fell."
+    },
+    {
+      "from": "michigan-snow-totals",
+      "to": "snow-day-calculator",
+      "type": "decision-next",
+      "strength": "optional",
+      "surface": "before-the-snow",
+      "reason": "Before the next storm, the snow day chance is the school-morning question."
+    },
+    {
+      "from": "snow-day-calculator",
+      "to": "holiday-travel",
+      "type": "decision-next",
+      "strength": "optional",
+      "surface": "winter-travel",
+      "reason": "The same winter storm affects holiday driving and flying days."
     }
   ],
   "cannibalizationGroups": [
