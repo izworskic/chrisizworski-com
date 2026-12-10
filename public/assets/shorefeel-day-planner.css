@@ -131,7 +131,7 @@ body.shorefeel-unified-detail .shorefeel-primary.shorefeel-unified-active{margin
 
 /* Keep the selected-hour metric inside the first desktop viewport on long beach titles. */
 @media(min-width:821px){
- .sf-day[data-compact="false"] .sf-day-primary-metric{padding:.4rem .55rem}
- .sf-day[data-compact="false"] .sf-day-primary-metric strong{font-size:clamp(40px,3.2vw,48px)}
+ .sf-day[data-compact="false"] .sf-day-primary-metric{padding:.2rem .55rem}
+ .sf-day[data-compact="false"] .sf-day-primary-metric strong{font-size:clamp(40px,3vw,44px)}
  .sf-day[data-compact="false"] .sf-day-reading{margin:.05rem 0 .25rem}
 }
