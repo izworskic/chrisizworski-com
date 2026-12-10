@@ -58,6 +58,7 @@ async function start(){
  try{
   browser=await chromium.launch({headless:true,args:['--no-sandbox']});
   const report=[];
+  const liveReport=[];
   for(const width of [360,390,768,1440,1920]){
    const context=await browser.newContext({viewport:{width,height:900},reducedMotion:'reduce'});
    let realTiles=0,tileFailures=0;
@@ -193,7 +194,106 @@ async function start(){
    }
    await context.close();
   }
-  console.log(JSON.stringify({passed:true,fixture:FIXTURE,synthetic:true,viewports:report,
+
+  // Normal current-date rendering, with no fixtureDate query and real source requests.
+  // The December result may be a verified forecast or an honest unavailable state.
+  const liveContext=await browser.newContext({viewport:{width:390,height:900},reducedMotion:'reduce'});
+  let liveTiles=0,liveTileFailures=0;
+  await liveContext.route('https://**/*',route=>{
+   if(new URL(route.request().url()).hostname==='tile.openstreetmap.org')return route.continue();
+   return route.abort();
+  });
+  const livePage=await liveContext.newPage(),liveErrors=[],liveApiCalls=[];
+  livePage.on('pageerror',e=>liveErrors.push(String(e)));
+  livePage.on('request',r=>{if(r.url().includes('/api/shorefeel-us?'))liveApiCalls.push(new URL(r.url()));});
+  livePage.on('response',r=>{if(new URL(r.url()).hostname==='tile.openstreetmap.org'){if(r.ok())liveTiles++;else liveTileFailures++;}});
+  const liveUrl='http://127.0.0.1:'+server.address().port+'/great-lakes-beaches/around-the-lakes/';
+  await livePage.goto(liveUrl,{waitUntil:'domcontentloaded'});
+  await livePage.waitForFunction(()=>document.querySelector('#gl-map')?.dataset.represented==='1050',{timeout:20000});
+  await livePage.waitForFunction(()=>Array.from(document.querySelectorAll('#gl-map img.leaflet-tile')).some(img=>img.complete&&img.naturalWidth>=256),{timeout:25000});
+  assert.ok(liveTiles>0,'live December page must render real OpenStreetMap tiles');
+  assert.equal(await livePage.locator('#gl-qualifications').isVisible(),false,'July fixture qualifications must stay hidden in live mode');
+  assert.equal(await livePage.locator('#gl-live-qualifications').isVisible(),true,'normal live qualifications must remain visible');
+  const liveMapResponsePromise=livePage.waitForResponse(r=>{
+   const u=new URL(r.url());return u.pathname==='/api/shorefeel-us'&&u.searchParams.has('ids')&&!u.searchParams.has('fixtureDate');
+  },{timeout:40000});
+  await livePage.locator('#gl-search').fill('MI000340');
+  await livePage.waitForFunction(()=>document.querySelector('#gl-count')?.textContent.startsWith('1 beach record'));
+  const liveMapResponse=await liveMapResponsePromise;
+  assert.equal(liveMapResponse.status(),200,'live December map API must return its normal response');
+  const liveMapBody=await liveMapResponse.json();
+  assert.equal(liveMapBody.version,'shorefeel-2.0');
+  assert.equal(liveMapBody.mode,'map');
+  assert.equal(liveMapBody.fixture,undefined,'live map response must not contain fixture metadata');
+  const liveMapRow=liveMapBody.results?.find(x=>x.id==='epa:MI000340');
+  assert.ok(liveMapRow,'live December map response must include Grand Haven');
+  assert.ok(!liveMapRow.fixture,'live December map row must not be synthetic');
+  assert.ok(['forecast-based','upcoming','unavailable'].includes(liveMapRow.status),'live map must preserve the real source status');
+  assert.ok(Number.isFinite(Date.parse(liveMapBody.generatedAt)),'live map response must carry its actual generation time');
+  await livePage.waitForFunction(()=>{
+   const marker=document.querySelector('#gl-map .gl-temperature');
+   return marker&&marker.textContent!=='•';
+  },{timeout:20000});
+  const grand=livePage.locator('#gl-results button[data-id="epa:MI000340"]');
+  assert.equal(await grand.count(),1,'Grand Haven must be selectable in live mode');
+  const liveMapLayouts=[];
+  for(const width of [360,390,768,1440,1920]){
+   await livePage.setViewportSize({width,height:900});
+   await livePage.waitForTimeout(250);
+   const mapLayout=await assertMapDetailComposition(livePage,width,'live December map');
+   const dimensions=await livePage.evaluate(()=>({width:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth}));
+   assert.ok(dimensions.scroll<=dimensions.width+2,'live map horizontal overflow at '+width+': '+JSON.stringify(dimensions));
+   await livePage.screenshot({path:path.join(OUT,'shorefeel-live-december-map-'+width+'.png'),fullPage:true});
+   liveMapLayouts.push({width,mapLayout,horizontalOverflow:false});
+  }
+  const liveDetailResponsePromise=livePage.waitForResponse(r=>{
+   const u=new URL(r.url());return u.pathname==='/api/shorefeel-us'&&u.searchParams.get('id')==='epa:MI000340'&&!u.searchParams.has('fixtureDate');
+  },{timeout:40000});
+  await grand.click();
+  const liveDetailResponse=await liveDetailResponsePromise;
+  assert.equal(liveDetailResponse.status(),200,'live December detail API must return its normal response');
+  const liveDetailBody=await liveDetailResponse.json();
+  assert.equal(liveDetailBody.version,'shorefeel-2.0');
+  assert.equal(liveDetailBody.mode,'detail');
+  assert.equal(liveDetailBody.fixture,undefined,'live detail response must not contain fixture metadata');
+  const liveDetailRow=liveDetailBody.results?.find(x=>x.id==='epa:MI000340');
+  assert.ok(liveDetailRow&&!liveDetailRow.fixture,'live detail must use a non-fixture source row');
+  assert.ok(['forecast-based','upcoming','unavailable'].includes(liveDetailRow.status));
+  await livePage.waitForFunction(()=>{
+   const provider=document.querySelector('#gl-forecast-mount .sf-day-provider')?.textContent||'';
+   return provider.length>0&&!provider.includes('Checking source');
+  },{timeout:25000});
+  assert.equal(await livePage.locator('#gl-qualifications').isVisible(),false);
+  assert.equal(await livePage.locator('#gl-live-qualifications').isVisible(),true);
+  assert.equal(await livePage.locator('#gl-forecast-mount .sf-day-fixture').count(),0,'live planner must not show fixture copy');
+  assert.doesNotMatch(await livePage.locator('#gl-forecast-mount').innerText(),/July 15|Deterministic fixture|synthetic source values/i);
+  const liveDetailLayouts=[];
+  for(const width of [360,390,768,1440,1920]){
+   await livePage.setViewportSize({width,height:900});
+   await livePage.waitForTimeout(250);
+   const detailLayout=await assertMapDetailComposition(livePage,width,'live December detail');
+   const dimensions=await livePage.evaluate(()=>({width:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth}));
+   assert.ok(dimensions.scroll<=dimensions.width+2,'live detail horizontal overflow at '+width+': '+JSON.stringify(dimensions));
+   await livePage.screenshot({path:path.join(OUT,'shorefeel-live-december-detail-'+width+'.png'),fullPage:true});
+   liveDetailLayouts.push({width,detailLayout,horizontalOverflow:false});
+   liveReport.push({width,mapLayout:liveMapLayouts.find(x=>x.width===width).mapLayout,detailLayout});
+  }
+  const summarizeLiveRow=row=>({
+   status:row.status,provider:row.provider,validAt:row.validAt||null,issuedAt:row.issuedAt||null,
+   airF:row.airF??null,feelsLikeF:row.feelsLikeF??null,windMph:row.windMph??null,
+   water:row.water?{kind:row.water.kind,tempF:row.water.tempF,analysisAt:row.water.analysisAt,distanceKm:row.water.distanceKm}:null
+  });
+  const liveEvidence={
+   page:'/great-lakes-beaches/around-the-lakes/',fixture:false,renderedAt:new Date().toISOString(),
+   map:summarizeLiveRow(liveMapRow),detail:summarizeLiveRow(liveDetailRow),
+   mapViewports:liveMapLayouts,detailViewports:liveDetailLayouts,
+   realMapTiles:liveTiles,tileFailures:liveTileFailures,apiRequests:liveApiCalls.map(u=>u.pathname+u.search),browserErrors:liveErrors
+  };
+  fs.writeFileSync(path.join(OUT,'shorefeel-live-december-report.json'),JSON.stringify(liveEvidence,null,2));
+  assert.deepEqual(liveErrors,[],'live December browser exceptions');
+  await liveContext.close();
+
+  console.log(JSON.stringify({passed:true,fixture:FIXTURE,synthetic:true,viewports:report,liveDecember:liveEvidence,
    water:'map shows only verified same-lake satellite pixels within 4 km and 36 hours; unavailable values explicitly abstain',
    providers:'NWS and ECCC detail panels; ECCC upcoming forecast marker and visit-hour planner accepted'},null,2));
  }finally{

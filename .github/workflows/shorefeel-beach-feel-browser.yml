@@ -159,7 +159,7 @@ jobs:
         env:
           SHORE_QA_OUTPUT: artifacts/shorefeel-beach-qa
         run: SHORE_PW_MODULE="$RUNNER_TEMP/shorefeel-playwright/node_modules/playwright" node scripts/verify-shorefeel-us-browser.cjs
-      - name: July 15 map, detail, visit-time and ECCC browser acceptance at 360, 390, 768, 1440 and desktop
+      - name: Live December and July 15 map, detail, visit-time and ECCC browser acceptance at 360, 390, 768, 1440 and desktop
         env:
           SHORE_QA_OUTPUT: artifacts/shorefeel-beach-qa
           VERCEL_ENV: preview
