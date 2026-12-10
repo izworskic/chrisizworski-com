@@ -102,7 +102,7 @@ test('API/page integration preserves the forecast as first answer and research-o
  const js=fs.readFileSync(path.join(root,'public/assets/shorefeel-saginaw.js'),'utf8');
  assert.match(api,/shorelinePhysics:physicalScenarios/);
  assert.match(api,/marineAirFromNDBC\(nearby\.value,now\)/);
- assert.match(api,/weatherFor\(INLAND_BAY_COUNTY\)/);
+ assert.match(api,/weatherFor\(INLAND_BAY_COUNTY,now\)/);
  assert.match(api,/SBLM4\.txt/);
  assert.match(api,/shoreGrid:forecast\.status/);
  assert.match(html,/id="physics-model-range"/);
