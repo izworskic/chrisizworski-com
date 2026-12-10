@@ -97,3 +97,25 @@ body.shorefeel-unified-detail .shorefeel-primary.shorefeel-unified-active{margin
  .sf-day-verdict-signals .sf-day-metric small{font-size:.62rem}
  .sf-day-fixture-warning{font-size:.72rem}
 }
+
+/* Preserve the first-screen visit decision on generated detail pages after adding the synthesized verdict. */
+@media(max-width:540px){
+ .sf-day[data-compact="false"] .sf-day-intro{display:none}
+ .sf-day[data-compact="false"] .sf-day-verdict{margin:.2rem 0 .35rem;padding:.42rem .5rem .45rem}
+ .sf-day[data-compact="false"] .sf-day-brand{gap:.3rem;margin-bottom:.2rem}
+ .sf-day[data-compact="false"] .sf-day-brand-mark{width:1.25rem;height:1.25rem;font-size:1rem}
+ .sf-day[data-compact="false"] .sf-day-brand-name{font-size:.62rem}
+ .sf-day[data-compact="false"] .sf-day-brand-signals{font-size:.55rem}
+ .sf-day[data-compact="false"] .sf-day-verdict-heading{font-size:.68rem}
+ .sf-day[data-compact="false"] .sf-day-verdict-time{margin:.05rem 0 .18rem;font-size:1.42rem;line-height:1.05}
+ .sf-day[data-compact="false"] .sf-day-verdict-reason{margin:.12rem 0 .28rem;font-size:.72rem;line-height:1.25}
+ .sf-day[data-compact="false"] .sf-day-verdict-signals{gap:.2rem}
+ .sf-day[data-compact="false"] .sf-day-verdict-signals .sf-day-metric{gap:.12rem;padding:.25rem .3rem}
+ .sf-day[data-compact="false"] .sf-day-verdict-signals .sf-day-metric span{font-size:.58rem}
+ .sf-day[data-compact="false"] .sf-day-verdict-signals .sf-day-metric strong{font-size:.86rem;line-height:1.05}
+ .sf-day[data-compact="false"] .sf-day-verdict-signals .sf-day-metric small{display:none}
+ .sf-day[data-compact="false"] .sf-day-verdict-water-note{margin:.25rem 0 0;font-size:.62rem;line-height:1.2}
+ .sf-day[data-compact="false"] .sf-day-controls{gap:.25rem;margin:.2rem 0 .3rem}
+ .sf-day[data-compact="false"] .sf-day-primary-metric strong{font-size:2.35rem}
+ .sf-day[data-compact="false"] .sf-day-context{margin:.12rem 0;font-size:.7rem;line-height:1.2}
+}
