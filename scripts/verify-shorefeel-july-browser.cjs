@@ -30,6 +30,27 @@ const server=http.createServer((req,res)=>{
  }catch{res.writeHead(404);res.end('Not found');}
 });
 const tile=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/pQAAAABJRU5ErkJggg==','base64');
+async function assertMapDetailComposition(page,width,mode){
+ const layout=await page.locator('.gl-workspace').evaluate(el=>{
+  const map=el.querySelector('.gl-map-area').getBoundingClientRect();
+  const detail=el.querySelector('.gl-detail-area').getBoundingClientRect();
+  const content=el.querySelector('#gl-detail:not([hidden])')||el.querySelector('#gl-select-hint');
+  const panel=content.getBoundingClientRect();
+  return {map:{left:Math.round(map.left),right:Math.round(map.right),top:Math.round(map.top),bottom:Math.round(map.bottom),width:Math.round(map.width)},
+   detail:{left:Math.round(detail.left),right:Math.round(detail.right),top:Math.round(detail.top),bottom:Math.round(detail.bottom),width:Math.round(detail.width)},
+   panel:{left:Math.round(panel.left),right:Math.round(panel.right),width:Math.round(panel.width)},
+   columns:getComputedStyle(el).gridTemplateColumns};
+ });
+ if(width<=900){
+  assert.ok(layout.detail.top>=layout.map.bottom-1,mode+' tablet/phone detail must stack below map at '+width+'px: '+JSON.stringify(layout));
+  assert.ok(layout.detail.width>=layout.map.width*.98,mode+' stacked detail should use full map width at '+width+'px: '+JSON.stringify(layout));
+  assert.ok(layout.panel.width>=layout.detail.width*.98,mode+' content should use the full detail column at '+width+'px: '+JSON.stringify(layout));
+ }else{
+  assert.ok(layout.detail.left>=layout.map.right-1,mode+' desktop detail should remain beside map at '+width+'px: '+JSON.stringify(layout));
+  assert.ok(layout.detail.width>=220,mode+' desktop detail should retain a readable minimum width at '+width+'px: '+JSON.stringify(layout));
+ }
+ return {mode,composition:width<=900?'stacked':'split',mapWidth:layout.map.width,detailWidth:layout.detail.width,panelWidth:layout.panel.width};
+}
 async function start(){
  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
  const url='http://127.0.0.1:'+server.address().port+'/great-lakes-beaches/around-the-lakes/?fixtureDate='+encodeURIComponent(FIXTURE);
@@ -56,6 +77,7 @@ async function start(){
    assert.equal(await page.locator('#legacy-explorer').isVisible(),false);
    await page.locator('#gl-search').fill('MI000340');
    await page.waitForFunction(()=>document.querySelector('#gl-count')?.textContent.startsWith('1 beach record'));
+   const mapLayout=await assertMapDetailComposition(page,width,'map');
    await page.waitForFunction(()=>document.querySelector('#gl-map .gl-temperature')?.textContent==='86°F',{timeout:15000});
    const grand=page.locator('#gl-results button[data-id="epa:MI000340"]');
    await page.waitForFunction(()=>document.querySelector('#gl-results .gl-result-water')?.textContent.includes('Fixture-only nearshore water context'));
@@ -67,6 +89,7 @@ async function start(){
    await page.waitForFunction(()=>document.querySelector('#gl-name')?.textContent==='Grand Haven State Park'&&
     document.querySelector('#gl-forecast-mount .sf-day-primary-metric strong')?.textContent==='86°F'&&
     document.querySelector('#gl-forecast-mount .sf-day-water')?.textContent.includes('Synthetic fixture only'),{timeout:15000});
+   const detailLayout=await assertMapDetailComposition(page,width,'detail');
    assert.equal(await grand.getAttribute('aria-pressed'),'true','map marker selection must select the matching result card');
    assert.match(await page.locator('#gl-forecast-mount .sf-day-fixture').innerText(),/Synthetic source values, not live weather/);
    assert.match(await page.locator('#gl-forecast-mount .sf-day-fixture').innerText(),/not intended for publication as a beach forecast/);
@@ -94,7 +117,7 @@ async function start(){
    assert.ok(apiCalls.some(u=>u.searchParams.has('ids')&&u.searchParams.get('fixtureDate')===FIXTURE),'map request did not use fixed date');
    assert.ok(apiCalls.some(u=>u.searchParams.has('id')&&u.searchParams.get('fixtureDate')===FIXTURE),'detail request did not use fixed date');
    assert.deepEqual(errors,[],'browser exceptions at '+width);
-   report.push({width,map:'PASS',mapMarkerSelection:'PASS',detail:'PASS',controls:'stacked',actions:'stacked',horizontalOverflow:false,realMapTiles:realTiles,tileFailures});
+   report.push({width,map:'PASS',mapMarkerSelection:'PASS',detail:'PASS',mapLayout,detailLayout,controls:'stacked',actions:'stacked',horizontalOverflow:false,realMapTiles:realTiles,tileFailures});
    if(width===390){
     await page.locator('#gl-search').fill('Bay City State');
     await page.waitForFunction(()=>document.querySelector('#gl-map .gl-temperature')?.textContent==='83°F',{timeout:15000});
