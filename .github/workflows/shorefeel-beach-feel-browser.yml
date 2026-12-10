@@ -34,9 +34,18 @@ on:
       - 'public/assets/shorefeel-beach-detail.*'
       - 'scripts/verify-shorefeel-every-beach-browser.cjs'
       - 'public/assets/shorefeel-day-planner.*'
+      - 'public/assets/shorefeel-cross-border-map.*'
+      - 'public/assets/shorefeel-map-geometry.js'
       - 'tests/shorefeel-day-planner.test.js'
       - 'tests/shorefeel-source-integrity.test.js'
       - 'tests/shorefeel-unified-conditions.test.js'
+      - 'tests/shorefeel-map-geometry.test.js'
+      - 'tests/shorefeel-july-fixture.test.js'
+      - 'tests/skill-maturity-registry.test.js'
+      - 'scripts/verify-shorefeel-july-browser.cjs'
+      - 'lib/shorefeel/july-fixture.js'
+      - 'docs/skill-evals/skill-maturity-registry.json'
+      - 'docs/skill-evals/shoreline-microclimate-validation.md'
       - 'scripts/verify-shorefeel-96-geometry.mjs'
       - 'data/beaches.json'
       - 'data/shorefeel-us-coast.json'
@@ -112,8 +121,8 @@ jobs:
           NODE
       - name: NWS apparent-temperature and shore wind source tests
         run: node --test tests/shorefeel-beach-feel.test.js tests/shorefeel-saginaw.test.js tests/shorefeel-physics.test.js tests/shorefeel-noaa-grid.test.js tests/shorefeel-field-validation.test.js
-      - name: Shared hourly planner, lake identity and unified response tests
-        run: node --test tests/shorefeel-day-planner.test.js tests/shorefeel-source-integrity.test.js tests/shorefeel-unified-conditions.test.js
+      - name: Shared hourly planner, map water evidence, upcoming markers, July fixture and skill registry tests
+        run: node --test tests/shorefeel-day-planner.test.js tests/shorefeel-source-integrity.test.js tests/shorefeel-unified-conditions.test.js tests/shorefeel-map-geometry.test.js tests/shorefeel-july-fixture.test.js tests/skill-maturity-registry.test.js
       - name: Great Lakes beach network data and integrity tests
         run: node --test tests/shorefeel-beach-network.test.js tests/shorefeel-every-beach.test.js tests/beach-static.test.js
       - name: US Great Lakes weather and state safety contract tests
@@ -150,6 +159,11 @@ jobs:
         env:
           SHORE_QA_OUTPUT: artifacts/shorefeel-beach-qa
         run: SHORE_PW_MODULE="$RUNNER_TEMP/shorefeel-playwright/node_modules/playwright" node scripts/verify-shorefeel-us-browser.cjs
+      - name: July 15 map, detail, visit-time and ECCC browser acceptance at 360, 390, 768, 1440 and desktop
+        env:
+          SHORE_QA_OUTPUT: artifacts/shorefeel-beach-qa
+          VERCEL_ENV: preview
+        run: SHORE_PW_MODULE="$RUNNER_TEMP/shorefeel-playwright/node_modules/playwright" node scripts/verify-shorefeel-july-browser.cjs
       - name: All 96 Beach Day Forecast pages at 360, 390, 768 and 1440 pixels
         env:
           SHORE_QA_OUTPUT: artifacts/shorefeel-beach-qa
