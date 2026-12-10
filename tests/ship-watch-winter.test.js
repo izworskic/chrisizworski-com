@@ -45,7 +45,16 @@ test('Soo-bound status follows the federal Jan 15 to Mar 25 closure without prom
   assert.match(run('soo', '2027-01-15T16:00:00Z').text, /unless the Corps extends/);
   assert.match(run('soo', '2027-01-20T16:00:00Z').text, /sometimes extends it/);
   assert.match(run('soo', '2027-02-15T16:00:00Z').text, /Winter layup now/);
+  assert.match(run('soo', '2027-02-15T16:00:00Z').text, /scheduled for March 25/);
+  assert.equal(run('soo', '2027-03-14T16:00:00Z').state, 'winter');
+  assert.equal(run('soo', '2027-03-20T16:00:00Z').state, 'reopening');
+  assert.match(run('soo', '2027-03-20T16:00:00Z').text, /a few days early/);
   assert.equal(run('soo', '2027-03-25T16:00:00Z').state, 'open');
+  // Every state, every year, never states an unhedged reopening day.
+  for (let m = 0; m < 12; m++) for (let d = 1; d <= 28; d += 3) {
+    const t = run('soo', new Date(Date.UTC(2027, m, d, 16)).toISOString()).text;
+    assert.doesNotMatch(t, /until the (Soo )?locks reopen March 25|reopen on March 25/i, t);
+  }
   // Evaluated in Michigan time: 03:00 UTC on Jan 16 is still Jan 15 in Detroit.
   assert.equal(run('soo', '2027-01-16T03:00:00Z').state, 'final');
 });
