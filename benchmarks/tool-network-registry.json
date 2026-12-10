@@ -5988,6 +5988,121 @@
       "searchEvidence": {
         "status": "not-measured"
       }
+    },
+    {
+      "id": "i70-mountain-corridor",
+      "name": "I-70 Mountain Corridor: Eisenhower Tunnel & Vail Pass",
+      "canonical": "https://chrisizworski.com/i70-mountain-corridor/",
+      "aliases": [],
+      "kind": "flagship-live",
+      "cluster": "transportation",
+      "primaryIntent": "Check live Colorado I-70 Eisenhower Tunnel & Vail Pass NWS winter/wind weather context, Code 15/16 Traction Law compliance, fines, and 13'11\" height rules.",
+      "seasons": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "geographies": [
+        "colorado-i70-corridor"
+      ],
+      "personas": [
+        "driver",
+        "skier",
+        "traveler",
+        "commercial-driver"
+      ],
+      "networkRole": "corridor",
+      "searchTreatment": {
+        "status": "launch",
+        "note": "G-062 national mountain corridor decision & winter compliance tool."
+      },
+      "searchEvidence": {
+        "status": "not-measured"
+      }
+    },
+    {
+      "id": "bay-area-bridge-tolls",
+      "name": "SF Bay Area Bridge Tolls 2026: Bay Bridge & All 7 Spans",
+      "canonical": "https://chrisizworski.com/bay-area-bridge-tolls/",
+      "aliases": [],
+      "kind": "flagship-live",
+      "cluster": "transportation",
+      "primaryIntent": "Calculate 2026 BATA bridge tolls ($8.50 standard, $4.25 HOV 3+ carpool), tolled direction by span, and live Bay NWS fog/wind context across all 7 state bridges.",
+      "seasons": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "geographies": [
+        "california-san-francisco-bay"
+      ],
+      "personas": [
+        "driver",
+        "commuter",
+        "traveler",
+        "commercial-driver"
+      ],
+      "networkRole": "bridge",
+      "searchTreatment": {
+        "status": "launch",
+        "note": "G-063 evergreen California Bay Area 7-span bridge toll tool complementing Golden Gate Bridge."
+      },
+      "searchEvidence": {
+        "status": "not-measured"
+      }
+    },
+    {
+      "id": "grass-seed-germination-timing",
+      "name": "When to Plant Grass Seed by ZIP | Soil Temp Calculator",
+      "canonical": "https://chrisizworski.com/grass-seed-germination-timing/",
+      "aliases": [],
+      "kind": "focused-live-acquisition",
+      "cluster": "gardening",
+      "primaryIntent": "Check 5-day average topsoil temperature by U.S. ZIP for planting tall fescue, Kentucky bluegrass, ryegrass, Bermuda, or Zoysia grass seed plus pre-emergent conflict alerts.",
+      "seasons": [
+        2,
+        3,
+        4,
+        5,
+        6,
+        8,
+        9,
+        10
+      ],
+      "geographies": [
+        "united-states"
+      ],
+      "personas": [
+        "homeowner",
+        "lawn-care",
+        "gardener"
+      ],
+      "networkRole": "destination",
+      "searchTreatment": {
+        "status": "launch",
+        "note": "G-064 national lawn care & seeding timing acquisition tool paired with Soil Temperature & Crabgrass Timing."
+      },
+      "searchEvidence": {
+        "status": "not-measured"
+      }
     }
   ],
   "relationships": [
@@ -8974,6 +9089,30 @@
       "strength": "optional",
       "surface": "muir-woods-trip",
       "reason": "Visitors crossing the Golden Gate for Muir Woods or Yosemite can check 2027 permit rules."
+    },
+    {
+      "from": "bay-area-bridge-tolls",
+      "to": "golden-gate-bridge-tolls",
+      "type": "decision-next",
+      "strength": "strong",
+      "surface": "crossing-network",
+      "reason": "Golden Gate Bridge uses a separate GGBHTD toll schedule from the 7 state-owned BATA bridges."
+    },
+    {
+      "from": "grass-seed-germination-timing",
+      "to": "soil-temperature-crabgrass-timing",
+      "type": "decision-next",
+      "strength": "strong",
+      "surface": "lawn-spring-timing",
+      "reason": "Homeowners checking grass seed germination timing also check the 50-55F crabgrass pre-emergent barrier window."
+    },
+    {
+      "from": "i70-mountain-corridor",
+      "to": "golden-gate-bridge-tolls",
+      "type": "decision-next",
+      "strength": "optional",
+      "surface": "crossing-network",
+      "reason": "Saved U.S. crossings and mountain passes network."
     }
   ],
   "cannibalizationGroups": [
