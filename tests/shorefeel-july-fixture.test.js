@@ -9,7 +9,7 @@ test('preview map fixture is deterministic and shows only verified beach-level w
  const res=response();
  await handler({method:'GET',query:{ids:'epa:MI000340,epa:MI000290,ca:agawa-bay',fixtureDate:JULY_FIXTURE_DATE}},res);
  assert.equal(res.statusCode,200);assert.equal(res.body.mode,'map');
- assert.equal(res.body.generatedAt,JULY_FIXTURE_DATE);assert.equal(res.headers['X-ShoreFeel-Fixture-Date'],JULY_FIXTURE_DATE);
+ assert.equal(res.body.generatedAt,new Date(JULY_FIXTURE_DATE).toISOString());assert.equal(res.headers['X-ShoreFeel-Fixture-Date'],JULY_FIXTURE_DATE);
  const [grand,bay,agawa]=res.body.results;
  assert.deepEqual([grand.id,bay.id,agawa.id],['epa:MI000340','epa:MI000290','ca:agawa-bay']);
  for(const row of res.body.results){assert.equal(row.fixture,true);assert.deepEqual(row.hours,[]);assert.equal(row.swimStatus,'unknown');}
