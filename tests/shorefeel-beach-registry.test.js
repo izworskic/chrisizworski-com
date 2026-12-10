@@ -78,7 +78,7 @@ function firstDifference(expected,actual,path=''){
 function assertCatalogMatches(registryToCompare=registry){
  const expected=stable(asset),actual=stable(mapCatalog(registryToCompare));
  const difference=firstDifference(expected,actual);
- if(difference)console.error('ShoreFeel registry mismatch: '+JSON.stringify(difference));
+ if(difference)assert.fail('ShoreFeel registry mismatch at '+difference.path+': expected='+JSON.stringify(difference.expected)+' actual='+JSON.stringify(difference.actual));
  assert.equal(JSON.stringify(expected),JSON.stringify(actual));
 }
 
