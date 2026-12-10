@@ -164,7 +164,7 @@ async function start(){
     const bay=page.locator('#gl-results button[data-id="epa:MI000290"]');
     await page.waitForFunction(()=>document.querySelector('#gl-results .gl-result-water')?.textContent.includes('No qualified water context'));
     assert.match(await bay.locator('.gl-result-water').innerText(),/No qualified water context/);
-    assert.match(await qualificationNote.innerText(),/no whole-lake average is substituted/i);
+    assert.match(await qualificationNote.innerText(),/never replace a missing nearby value with an average for the whole lake/i);
     const bayResponsePromise=page.waitForResponse(r=>r.url().includes('/api/shorefeel-us?id=epa%3AMI000290')&&r.url().includes('fixtureDate='));
     await bay.click();
     const bayResponse=await bayResponsePromise,bayPacket=await bayResponse.json();
@@ -172,7 +172,7 @@ async function start(){
     await page.waitForFunction(()=>document.querySelector('#gl-name')?.textContent==='Bay City State Recreation Area'&&
      document.querySelector('#gl-forecast-mount .sf-day-primary-metric strong')?.textContent==='83°F'&&
      document.querySelector('#gl-forecast-mount .sf-day-water')?.textContent.includes('No qualified water context is available'),{timeout:15000});
-    assert.match(await qualificationNote.innerText(),/no whole-lake average/i);
+    assert.match(await qualificationNote.innerText(),/average for the whole lake/i);
     await page.screenshot({path:path.join(OUT,'shorefeel-july-bay-detail-390.png'),fullPage:true});
     await page.locator('#gl-search').fill('Agawa Bay');
     await page.waitForFunction(()=>document.querySelector('#gl-map .gl-temperature')?.textContent==='79°F',{timeout:15000});
