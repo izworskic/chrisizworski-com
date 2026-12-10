@@ -273,7 +273,7 @@ async function start(){
    await livePage.screenshot({path:path.join(OUT,'shorefeel-live-december-map-'+width+'.png'),fullPage:true});
    liveMapLayouts.push({width,mapLayout,horizontalOverflow:false});
   }
-  await livePage.route(route=>{const u=new URL(route.request().url());return u.pathname==='/api/shorefeel-us'&&u.searchParams.get('id')==='epa:MI000340'&&!u.searchParams.has('fixtureDate');},async route=>{
+  await livePage.route(request=>{const u=new URL(request.url());return u.pathname==='/api/shorefeel-us'&&u.searchParams.get('id')==='epa:MI000340'&&!u.searchParams.has('fixtureDate');},async route=>{
    await new Promise(resolve=>setTimeout(resolve,1400));await route.continue();
   });
   const liveDetailResponsePromise=livePage.waitForResponse(r=>{
