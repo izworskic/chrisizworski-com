@@ -65,8 +65,23 @@ async function assertContrast(card){
  await card.hover();
  for(const ratio of await cardContrast(card))assert.ok(ratio>=4.5,'hover card contrast '+ratio);
 }
+async function waitForSettledPlanner(page,width,label){
+ await page.waitForFunction(()=>{
+  const mount=document.querySelector('#gl-forecast-mount'),panel=mount?.querySelector('.sf-day');
+  const select=panel?.querySelector('select'),answer=panel?.querySelector('.sf-day-primary-metric strong');
+  const provider=panel?.querySelector('.sf-day-provider')?.textContent||'';
+  return mount?.dataset.status==='forecast'&&select?.options.length>0&&answer?.textContent.trim()&&!provider.includes('Checking');
+ },{timeout:40000});
+ const select=page.locator('#gl-forecast-mount select'),answer=page.locator('#gl-forecast-mount .sf-day-primary-metric strong');
+ assert.equal(await select.count(),1,label+' must render the settled visit-hour selector at '+width+'px');
+ assert.ok((await select.locator('option').count())>0,label+' must provide selectable forecast hours at '+width+'px');
+ assert.ok((await answer.innerText()).trim().length>0,label+' must render the selected-hour answer at '+width+'px');
+ assert.doesNotMatch(await page.locator('#gl-forecast-mount').innerText(),/Checking the hourly forecast|Checking source/,'loading copy must be gone at '+width+'px');
+}
 async function assertPhoneSelection(page,width){
  if(width>760)return;
+ await waitForSettledPlanner(page,width,'phone selection');
+ await page.locator('#gl-name').scrollIntoViewIfNeeded();
  await page.waitForFunction(()=>{const r=document.querySelector('#gl-name').getBoundingClientRect();return r.top>=-1&&r.bottom<=innerHeight;});
  await page.screenshot({path:path.join(OUT,'shorefeel-selection-viewport-'+width+'-'+(page.url().includes('fixtureDate')?'july':'live')+'.png')});
 }
@@ -148,7 +163,7 @@ async function start(){
    assert.equal(await marker.count(),1,'single beach marker is selectable at '+width);
    await marker.click();
    await page.waitForFunction(()=>document.querySelector('#gl-name')?.textContent==='Grand Haven State Park'&&
-    document.querySelector('#gl-forecast-mount .sf-day-primary-metric strong')?.textContent==='86°F'&&
+    document.querySelector('#gl-forecast-mount select')?.options.length===2&&\n    document.querySelector('#gl-forecast-mount .sf-day-primary-metric strong')?.textContent==='86°F'&&
     document.querySelector('#gl-forecast-mount .sf-day-water')?.textContent.includes('Water context (fixture): 68°F'),{timeout:15000});
    await assertPhoneSelection(page,width);
    await assertContrast(grand);
@@ -297,7 +312,7 @@ async function start(){
    const water=document.querySelector('#gl-forecast-mount .sf-day-water-answer')?.textContent||'';
    return provider.length>0&&!provider.includes('Checking source')&&!water.includes('Checking nearby lake-water context');
   },{timeout:25000});
-  const settledWater=await livePage.locator('#gl-forecast-mount .sf-day-water').innerText();
+  await waitForSettledPlanner(livePage,390,'live December forecast');\n  assert.match((await livePage.locator('#gl-forecast-mount select option').first().innerText()),/EST/,'December visit-hour options use Grand Haven local time');\n  assert.match(await livePage.locator('#gl-forecast-mount .sf-day-secondary').innerText(),/EST/,'December selected-hour answer uses Grand Haven local time');\n  const settledWater=await livePage.locator('#gl-forecast-mount .sf-day-water').innerText();
   if(liveDetailRow.water){
    assert.match(settledWater,/(?:Nearby lake-water context|Water context).*\d+(?:\.\d+)?°F/,'qualified settled water estimate is shown');
    assert.doesNotMatch(settledWater,/No nearby lake-water estimate passed the checks/,'qualified estimate must not coexist with rejection');
@@ -314,7 +329,7 @@ async function start(){
   for(const width of [360,390,768,1440,1920]){
    await livePage.setViewportSize({width,height:900});
    await livePage.waitForTimeout(250);
-   if(width<=760){await grand.click();await assertPhoneSelection(livePage,width);}
+   await waitForSettledPlanner(livePage,width,'live December forecast');\n   if(width<=760)await assertPhoneSelection(livePage,width);
    await assertContrast(grand);
    const detailLayout=await assertMapDetailComposition(livePage,width,'live December detail');
    const dimensions=await livePage.evaluate(()=>({width:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth}));
