@@ -1,9 +1,19 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 const {attachHourEvidence}=require('../lib/shorefeel/visit-planner.js');
+const {timezoneFor}=require('../lib/shorefeel/unified-conditions.js');
 const now=new Date('2026-07-15T12:30:00Z'),at=h=>new Date(now.getTime()+h*3600000).toISOString();
 const water={kind:'satellite',dataset:'GLSEA_ACSPO_GCS',tempF:62,distanceKm:1,analysisAt:at(-6),analysisAgeHours:6,observationAt:null,observationTimeAvailable:false,sampleLat:43,sampleLon:-86.51,waterbodyVerified:true,waterbody:'Lake Michigan'};
 const beach={lat:43,lon:-86.5,lake:'Michigan'},hours=[{validAt:at(0),airF:80,feelsLikeF:82,method:'NWS heat index',windMph:8,windFrom:'W'},{validAt:at(1),airF:75,feelsLikeF:75,method:'NWS forecast air',windMph:0,windFrom:'N'}];
+test('unified beach forecasts carry the destination civil timezone',()=>{
+ assert.equal(timezoneFor({country:'US',region:'MI',county:'Ottawa'}),'America/Detroit');
+ assert.equal(timezoneFor({country:'US',region:'MI',county:'Menominee'}),'America/Menominee');
+ assert.equal(timezoneFor({country:'CA',region:'ON'}),'America/Toronto');
+ assert.equal(timezoneFor({country:'US',region:'MN'}),'America/Chicago');
+ assert.equal(timezoneFor({country:'US',region:'IN',county:'Porter'}),'America/Chicago');
+ assert.equal(timezoneFor({country:'US',region:'IN',county:'LaPorte'}),'America/Chicago');
+ assert.equal(timezoneFor({country:'US',region:'OH'}),'America/New_York');
+});
 test('hour evidence preserves forecast wind but never invents a shoreline normal',()=>{
  const got=attachHourEvidence(hours,beach,water,now);assert.equal(got[0].feelsLikeF,82);assert.equal(got[0].windFrom,'W');assert.equal(got[0].windExposure,'unknown');assert.equal(got[0].exposureBasis,null);assert.equal(got[1].windExposure,'unknown');assert.equal(got[1].windMph,0);
  for(const w of [null,{...water,analysisAt:at(-37)},{...water,distanceKm:0},{...water,analysisAt:at(1)}])assert.equal(attachHourEvidence(hours,beach,w,now)[0].windExposure,'unknown');
