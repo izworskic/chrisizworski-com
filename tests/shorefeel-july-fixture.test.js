@@ -33,4 +33,11 @@ test('production ignores the historical fixture parameter',async()=>{
  assert.equal(res.statusCode,400);
  assert.match(res.body.error,/curated Great Lakes list/);
 });
+test('api/shorefeel.js uses the fixed July clock only in preview or tests',()=>{
+ const lakeApi=require('../api/shorefeel.js');
+ process.env.VERCEL_ENV='preview';
+ assert.equal(lakeApi.requestNow({query:{fixtureDate:JULY_FIXTURE_DATE}}).toISOString(),new Date(JULY_FIXTURE_DATE).toISOString());
+ process.env.VERCEL_ENV='production';
+ assert.notEqual(lakeApi.requestNow({query:{fixtureDate:JULY_FIXTURE_DATE}}).toISOString(),new Date(JULY_FIXTURE_DATE).toISOString());
+});
 test.after(()=>{if(previous===undefined)delete process.env.VERCEL_ENV;else process.env.VERCEL_ENV=previous;});
