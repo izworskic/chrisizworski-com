@@ -37,8 +37,8 @@ test('mobile, map failure and no-script visitors retain a working next action', 
 });
 
 test('CTR-facing search promise is accurate and preserves canonical, Person and search freshness', () => {
-  assert.match(tuner, /const TITLE = 'Duluth Ship Schedule Today & Live Cams \| Chris Izworski'/);
-  assert.match(tuner, /const DESCRIPTION = 'Duluth ship schedule today: see the next AIS-supported passage window, check later published arrivals and departures, and watch Canal Park live cams\.'/);
+  assert.match(tuner, /const TITLE = 'Duluth Ship Schedule Today & Canal Cam \| Chris Izworski'/);
+  assert.match(tuner, /const DESCRIPTION = 'Duluth ship schedule today: the next likely ship at the Aerial Lift Bridge, published arrivals and departures, and the Canal Cam live in one place\.'/);
   assert.match(html, /<link rel="canonical" href="https:\/\/chrisizworski\.com\/duluth-canal-park\/"/);
   assert.match(html, /https:\/\/chrisizworski\.com\/#person/);
   assert.match(html, /"dateModified":"2026-11-24"/);

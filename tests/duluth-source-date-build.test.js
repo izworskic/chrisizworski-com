@@ -43,7 +43,7 @@ test("Duluth SEO and social build steps preserve a newly reviewed page date and 
     const graph = JSON.parse(embedded[1])["@graph"];
     const page = graph.find((x) => x["@type"] === "WebPage" && x["@id"] === "https://chrisizworski.com/duluth-canal-park/");
     assert.equal(page?.dateModified, "2026-11-19");
-    assert.match(after, /<title>Duluth Ship Schedule Today & Live Cams \| Chris Izworski<\/title>/);
+    assert.match(after, /<title>Duluth Ship Schedule Today & Canal Cam \| Chris Izworski<\/title>/);
     assert.match(after, /id="published-arrivals"/);
     assert.match(after, /src="\/assets\/tool-engagement\.js"/);
 
