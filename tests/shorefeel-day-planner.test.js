@@ -48,7 +48,7 @@ test('all detail and explorer renderers use the same primary mount API',()=>{
  for(const fact of [/nearby-area forecast, not a measurement at the beach/i,/How the forecast is measured/,/Forecast source and limits/,/How this is measured/,/daily NOAA GLSEA satellite analysis/,/within 4 km/,/no more than 36 hours old/,/report date is not the exact satellite observation time/,/composited or gap-filled/,/lake context away from shore/,/A whole-lake average is never substituted/,/Swimming safety is not assessed/])assert.match(module,fact);
  assert.match(module,/Checking nearby lake-water context/,'loading state must stay neutral while water validation is pending');
  assert.match(module,/rowStatus==='loading'/,'pending water context must not display a settled rejection');
- assert.match(module,/panel\\.append\\(intro,verdict,controls,reading,[\\s\\S]*?water,provenance\\)/,'synthesized verdict and visit-hour control precede source methodology');
+ assert.match(module,/panel\.append\(intro,verdict,controls,reading,[\s\S]*?water,provenance\)/,'synthesized verdict and visit-hour control precede source methodology');
  assert.match(module,/localTime/,'selected forecast answer uses the destination timezone');
  assert.match(module,/Best overall visit hour/);
  assert.match(module,/sf-day-verdict-signals/);
