@@ -13,6 +13,9 @@ on:
       - 'tests/inland_lake_expansion_research.test.py'
       - 'tests/inland_lake_wind_fetch.test.py'
       - 'scripts/swimmers-itch-browser-evidence.mjs'
+      - 'scripts/swimmers-itch-competitive-benchmark.mjs'
+      - '.github/workflows/swimmers-itch-source-evidence.yml'
+      - 'scripts/swimmers-itch-built-pages-browser.mjs'
       - 'tests/inland_lake_landsat.test.py'
       - 'tests/inland-lake-usgs-discovery.test.js'
       - '.github/workflows/swimmers-itch-source-evidence.yml'
@@ -37,7 +40,7 @@ jobs:
         with:
           node-version: '22'
       - name: Focused regression tests
-        run: node --test tests/swimmers-itch-shore.test.js tests/swimmers-itch-sources.test.js tests/inland-lake-usgs-discovery.test.js tests/swimmers-itch-lake-io.test.js tests/swimmers-itch-discovery.test.js
+        run: node --test tests/swimmers-itch-shore.test.js tests/swimmers-itch-sources.test.js tests/inland-lake-usgs-discovery.test.js tests/swimmers-itch-lake-io.test.js tests/swimmers-itch-discovery.test.js tests/swimmers-itch-decision-guide.test.js
       - name: Probe real source contracts
         run: node scripts/swimmers-itch-source-evidence.mjs
       - uses: actions/setup-python@v5
@@ -84,10 +87,11 @@ jobs:
       - name: Install browser for research QA
         if: always()
         run: |
-          npm install --prefix "$RUNNER_TEMP/swimmer-browser" --no-save --ignore-scripts playwright@1.58.2
+          npm install --prefix "$RUNNER_TEMP/swimmer-browser" --no-save --ignore-scripts playwright@1.58.2 @axe-core/playwright@4.10.2
           chrome_path="$(command -v google-chrome || command -v chromium)"
           test -x "$chrome_path"
           echo "CHROME_PATH=$chrome_path" >> "$GITHUB_ENV"
+          echo "AXE_PLAYWRIGHT_MODULE=$RUNNER_TEMP/swimmer-browser/node_modules/@axe-core/playwright" >> "$GITHUB_ENV"
       - name: Browser evidence at 360, 390, 768 and 1440
         if: always()
         timeout-minutes: 4
@@ -96,6 +100,16 @@ jobs:
             PLAYWRIGHT_MODULE="$RUNNER_TEMP/swimmer-browser/node_modules/playwright" node scripts/swimmers-itch-browser-evidence.mjs
           else
             echo "No acquired geometry; browser acceptance not measured"
+            exit 1
+          fi
+      - name: Timed competitive task benchmark against five references
+        if: always()
+        timeout-minutes: 8
+        run: |
+          if test -s build/swimmers-itch-evidence/browser/report.json; then
+            PLAYWRIGHT_MODULE="$RUNNER_TEMP/swimmer-browser/node_modules/playwright/index.js" node scripts/swimmers-itch-competitive-benchmark.mjs
+          else
+            echo "No local browser timing evidence; competitive benchmark not measured"
             exit 1
           fi
       - uses: actions/upload-artifact@v4

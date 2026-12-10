@@ -843,6 +843,16 @@
    "href": "https://phenology.chrisizworski.com"
   },
   {
+   "id": "michigan-swimmers-itch",
+   "title": "Michigan Swimmer’s Itch Guide",
+   "tags": "planning swimming health michigan inland lakes",
+   "place": "",
+   "kind": "Lake evidence & shoreline conditions",
+   "description": "Find documented swimmer’s itch research for Michigan lakes, understand nearby shoreline wind observations, and review practical exposure prevention.",
+   "months": "5,6,7,8,9",
+   "href": "/michigan-swimmers-itch/"
+  },
+  {
    "id": "great-lakes-mayflies",
    "title": "Great Lakes Mayfly Atlas & Hatch Insights",
    "tags": "nature planning great-lakes fishing mayfly mayflies hatch hexagenia",
