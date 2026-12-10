@@ -51,6 +51,24 @@ async function assertMapDetailComposition(page,width,mode){
  }
  return {mode,composition:width<=900?'stacked':'split',mapWidth:layout.map.width,detailWidth:layout.detail.width,panelWidth:layout.panel.width};
 }
+async function cardContrast(card){
+ return card.evaluate(el=>{
+  const rgb=s=>s.match(/[\d.]+/g).slice(0,3).map(Number);
+  const lum=s=>rgb(s).map(x=>{x/=255;return x<=.04045?x/12.92:((x+.055)/1.055)**2.4;}).reduce((a,x,i)=>a+x*[.2126,.7152,.0722][i],0);
+  const bg=lum(getComputedStyle(el).backgroundColor);
+  return [el,...el.querySelectorAll('strong,span')].map(n=>{const fg=lum(getComputedStyle(n).color);return (Math.max(bg,fg)+.05)/(Math.min(bg,fg)+.05);});
+ });
+}
+async function assertContrast(card){
+ for(const ratio of await cardContrast(card))assert.ok(ratio>=4.5,'card contrast '+ratio);
+ await card.hover();
+ for(const ratio of await cardContrast(card))assert.ok(ratio>=4.5,'hover card contrast '+ratio);
+}
+async function assertPhoneSelection(page,width){
+ if(width>760)return;
+ await page.waitForFunction(()=>{const r=document.querySelector('#gl-name').getBoundingClientRect();return r.top>=-1&&r.bottom<=innerHeight;});
+ await page.screenshot({path:path.join(OUT,'shorefeel-selection-viewport-'+width+'-'+(page.url().includes('fixtureDate')?'july':'live')+'.png')});
+}
 async function start(){
  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
  const url='http://127.0.0.1:'+server.address().port+'/great-lakes-beaches/around-the-lakes/?fixtureDate='+encodeURIComponent(FIXTURE);
@@ -85,7 +103,8 @@ async function start(){
    const qualificationNote=page.locator('#gl-qualifications');
    assert.equal(await qualificationNote.count(),1,'one consolidated July qualifications note');
    const qualificationText=await qualificationNote.innerText();
-   const qualificationBox=await qualificationNote.boundingBox(),workspaceBox=await page.locator('.gl-workspace').boundingBox();
+   const qualificationBox=await qualificationNote.boundingBox(),workspaceBox=await page.locator('.gl-workspace').boundingBox(),resultsBox=await page.locator('.gl-directory').boundingBox();
+   assert.ok(qualificationBox.y>=resultsBox.y+resultsBox.height-1,'qualifications follow results');
    assert.ok(qualificationBox.y>=workspaceBox.y+workspaceBox.height-1,'qualifications note must sit below the complete map/detail workspace at '+width+'px');
    assert.ok(qualificationBox.width>=Math.min(width-32,1120)*.95,'qualifications note should use a readable full-width measure at '+width+'px: '+JSON.stringify({qualificationBox,workspaceBox}));
    const noteTypography=await qualificationNote.evaluate(el=>{
@@ -121,6 +140,8 @@ async function start(){
     'visitor-facing qualifications should not use internal source jargon');
    assert.match(await grand.locator('.gl-result-water').innerText(),/Fixture water context 68°F · 1.1 km/);
    assert.doesNotMatch(await grand.locator('.gl-result-water').innerText(),/offshore context|beach-water reading|swim status/i);
+   await assertContrast(grand);
+   assert.equal(await page.locator('#gl-season-status').isVisible(),false);
    await page.screenshot({path:path.join(OUT,'shorefeel-july-map-'+width+'.png'),fullPage:true});
    const marker=page.locator('#gl-map .leaflet-marker-icon:has(.gl-temperature)').first();
    assert.equal(await marker.count(),1,'single beach marker is selectable at '+width);
@@ -128,12 +149,15 @@ async function start(){
    await page.waitForFunction(()=>document.querySelector('#gl-name')?.textContent==='Grand Haven State Park'&&
     document.querySelector('#gl-forecast-mount .sf-day-primary-metric strong')?.textContent==='86°F'&&
     document.querySelector('#gl-forecast-mount .sf-day-water')?.textContent.includes('Water context (fixture): 68°F'),{timeout:15000});
+   await assertPhoneSelection(page,width);
+   await assertContrast(grand);
+   if(width<=760){await grand.click();await assertPhoneSelection(page,width);}
    const detailLayout=await assertMapDetailComposition(page,width,'detail');
    assert.equal(await grand.getAttribute('aria-pressed'),'true','map marker selection must select the matching result card');
    assert.equal(await page.locator('#gl-forecast-mount .sf-day-fixture').count(),0,'fixture disclosure must not be repeated inside the planner');
    assert.equal(await page.locator('#gl-live-qualifications').isVisible(),false,'live-only caveat is replaced in fixture mode');
    assert.match(await page.locator('#gl-forecast-mount .sf-day-water').innerText(),/1.1 km from shoreline reference.*analysis date/s);
-   assert.doesNotMatch(await page.locator('#gl-forecast-mount .sf-day-source').innerText(),/Ambient area forecast|Not corrected for sand|No swim-safety verdict/);
+   assert.doesNotMatch(await page.locator('#gl-forecast-mount .sf-day-source').innerText(),/Ambient area forecast|Not corrected for sand|No swim-safety verdict|not measurements at the beach|not adjusted for sand/);
    const select=page.locator('#gl-forecast-mount select');
    assert.equal(await select.locator('option').count(),2);
    await select.selectOption({index:1});
@@ -223,6 +247,8 @@ async function start(){
   const liveMapBody=await liveMapResponse.json();
   assert.equal(liveMapBody.version,'shorefeel-2.0');
   assert.equal(liveMapBody.mode,'map');
+  assert.deepEqual(liveMapBody.season,require('../lib/beach-report.js').getSeasonStatus(new Date(liveMapBody.generatedAt)));
+  if(!liveMapBody.season.active)await livePage.waitForFunction(()=>document.querySelector('#gl-season-status')?.textContent.includes('Season paused · Scores N/A')&&!document.querySelector('#gl-season-status').hidden);
   assert.equal(liveMapBody.fixture,undefined,'live map response must not contain fixture metadata');
   const liveMapRow=liveMapBody.results?.find(x=>x.id==='epa:MI000340');
   assert.ok(liveMapRow,'live December map response must include Grand Haven');
@@ -239,6 +265,7 @@ async function start(){
   for(const width of [360,390,768,1440,1920]){
    await livePage.setViewportSize({width,height:900});
    await livePage.waitForTimeout(250);
+   await assertContrast(grand);
    const mapLayout=await assertMapDetailComposition(livePage,width,'live December map');
    const dimensions=await livePage.evaluate(()=>({width:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth}));
    assert.ok(dimensions.scroll<=dimensions.width+2,'live map horizontal overflow at '+width+': '+JSON.stringify(dimensions));
@@ -254,6 +281,7 @@ async function start(){
   const liveDetailBody=await liveDetailResponse.json();
   assert.equal(liveDetailBody.version,'shorefeel-2.0');
   assert.equal(liveDetailBody.mode,'detail');
+  assert.deepEqual(liveDetailBody.season,require('../lib/beach-report.js').getSeasonStatus(new Date(liveDetailBody.generatedAt)));
   assert.equal(liveDetailBody.fixture,undefined,'live detail response must not contain fixture metadata');
   const liveDetailRow=liveDetailBody.results?.find(x=>x.id==='epa:MI000340');
   assert.ok(liveDetailRow&&!liveDetailRow.fixture,'live detail must use a non-fixture source row');
@@ -270,6 +298,8 @@ async function start(){
   for(const width of [360,390,768,1440,1920]){
    await livePage.setViewportSize({width,height:900});
    await livePage.waitForTimeout(250);
+   if(width<=760){await grand.click();await assertPhoneSelection(livePage,width);}
+   await assertContrast(grand);
    const detailLayout=await assertMapDetailComposition(livePage,width,'live December detail');
    const dimensions=await livePage.evaluate(()=>({width:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth}));
    assert.ok(dimensions.scroll<=dimensions.width+2,'live detail horizontal overflow at '+width+': '+JSON.stringify(dimensions));
@@ -284,7 +314,7 @@ async function start(){
   });
   const liveEvidence={
    page:'/great-lakes-beaches/around-the-lakes/',fixture:false,renderedAt:new Date().toISOString(),
-   map:summarizeLiveRow(liveMapRow),detail:summarizeLiveRow(liveDetailRow),
+   season:liveDetailBody.season,map:summarizeLiveRow(liveMapRow),detail:summarizeLiveRow(liveDetailRow),
    mapViewports:liveMapLayouts,detailViewports:liveDetailLayouts,viewports:liveReport,
    realMapTiles:liveTiles,tileFailures:liveTileFailures,apiRequests:liveApiCalls.map(u=>u.pathname+u.search),browserErrors:liveErrors
   };
