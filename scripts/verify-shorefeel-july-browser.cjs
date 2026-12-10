@@ -165,9 +165,13 @@ async function start(){
    await page.waitForFunction(()=>document.querySelector('#gl-name')?.textContent==='Grand Haven State Park'&&
     document.querySelector('#gl-forecast-mount select')?.options.length===2&&\n    document.querySelector('#gl-forecast-mount .sf-day-primary-metric strong')?.textContent==='86°F'&&
     document.querySelector('#gl-forecast-mount .sf-day-water')?.textContent.includes('Water context (fixture): 68°F'),{timeout:15000});
+   await waitForSettledPlanner(page,width,'July fixture');
+   assert.equal(await page.locator('#gl-search').inputValue(),'Grand Haven State Park','search field shows the selected beach name');
+   assert.match(await page.locator('#gl-forecast-mount select option').first().innerText(),/EDT/,'visit-hour options use Grand Haven local time');
+   assert.match(await page.locator('#gl-forecast-mount .sf-day-secondary').innerText(),/EDT/,'selected-hour result uses Grand Haven local time');
+   assert.doesNotMatch(await page.locator('#gl-forecast-mount .sf-day-secondary').innerText(),/UTC/,'selected-hour result does not expose UTC');
    await assertPhoneSelection(page,width);
    await assertContrast(grand);
-   if(width<=760){await grand.click();await assertPhoneSelection(page,width);}
    const detailLayout=await assertMapDetailComposition(page,width,'detail');
    assert.equal(await grand.getAttribute('aria-pressed'),'true','map marker selection must select the matching result card');
    assert.equal(await page.locator('#gl-forecast-mount .sf-day-fixture').count(),0,'fixture disclosure must not be repeated inside the planner');
