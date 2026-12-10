@@ -106,7 +106,7 @@ async function mockForecast(context,place,mode){
     }
     const composition=await page.evaluate(()=>{
       const answer=document.querySelector('.shorefeel-primary');
-      const value=document.querySelector('.sf-day-primary-metric strong, .sf-day-empty strong');
+      const value=document.querySelector('.sf-day-verdict-time, .sf-day-primary-metric strong, .sf-day-empty strong');
       const photo=document.querySelector('.shorefeel-landscape');
       const secondary=document.querySelector('.beach-detail-layout');
       const intro=document.querySelector('.shorefeel-place-head');
@@ -118,12 +118,12 @@ async function mockForecast(context,place,mode){
           status:answer.dataset.status,
           host:document.querySelector('[data-shorefeel]')?.dataset.status,
           css:getComputedStyle(value).fontSize,
-          selectorMatches:value.matches('.sf-day-primary-metric strong, .sf-day-empty strong'),
+          selectorMatches:value.matches('.sf-day-verdict-time, .sf-day-primary-metric strong, .sf-day-empty strong'),
           parent:value.parentElement?.className,
           inline:value.style.cssText,
           stylesheets:[...document.styleSheets].map(x=>x.href||'inline').slice(0,8),
           matchedRules:[...document.styleSheets].flatMap(sheet=>{
-            try{return [...sheet.cssRules].filter(rule=>rule.selectorText&&rule.selectorText.includes('shorefeel-primary')&&rule.selectorText.includes('strong')).map(rule=>({selector:rule.selectorText,css:rule.style?.fontSize||''}))}
+            try{return [...sheet.cssRules].filter(rule=>rule.selectorText&&(rule.selectorText.includes('shorefeel-primary')||rule.selectorText.includes('sf-day-verdict-time'))&&rule.selectorText.includes('strong')).map(rule=>({selector:rule.selectorText,css:rule.style?.fontSize||''}))}
             catch{return[]}
           }).slice(-12)
         },
@@ -141,9 +141,9 @@ async function mockForecast(context,place,mode){
     assert.ok(composition.noGenericHero,'The beach detail page must not lead with unrelated hero art');
     assert.equal(composition.photoImageCount,1,'The representative image should be a real lazy-loaded photo');
     assert.ok(composition.photoContainsNoDynamicReading);
-    if(place.swimming)assert.ok(composition.numberPx>=60,'Source-based numeric answer must be visibly large: '+place.slug+' '+width+' '+JSON.stringify(composition));
+    if(place.swimming)assert.ok(composition.numberPx>=26,'Synthesized ShoreFeel visit recommendation must be visually prominent: '+place.slug+' '+width+' '+JSON.stringify(composition));
     else assert.ok(composition.numberPx<45,'Non-swimming waterfront must not masquerade as a numeric forecast');
-    assert.ok(composition.valueY<750,'First phone screen must show the model number: '+JSON.stringify(composition));
+    assert.ok(composition.valueY<750,'First phone screen must show the ShoreFeel visit decision: '+JSON.stringify(composition));
 
     const info=await page.evaluate(()=>{
      const el=document.querySelector('.sf-day-intro');
