@@ -24,7 +24,7 @@ test('preview detail fixture preserves ECCC upcoming status and visit hours',asy
  const row=res.body.results[0];
  assert.equal(row.provider,'ECCC');assert.equal(row.status,'upcoming');assert.equal(row.feelsLikeF,78);
  assert.equal(row.validAt,'2026-07-15T13:00:00Z');assert.ok(Date.parse(row.validUntil)>Date.parse(JULY_FIXTURE_DATE));
- assert.equal(row.hours.length,2);assert.equal(row.fixture,true);
+ assert.equal(row.hours.length,3);assert.equal(row.fixture,true);
 });
 test('production ignores the historical fixture parameter',async()=>{
  const previousNode=process.env.NODE_ENV;
