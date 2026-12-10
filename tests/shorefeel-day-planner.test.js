@@ -25,5 +25,15 @@ test('all detail and explorer renderers use the same primary mount API',()=>{
  }
  const module=fs.readFileSync(path.join(__dirname,'../public/assets/shorefeel-day-planner.mjs'),'utf8');
  assert.match(module,/export function mountInto/);assert.doesNotMatch(module,/export function mountAfter/);
- assert.match(module,/Source-area wind, not surveyed beach exposure/);assert.match(module,/analysis date/);assert.match(module,/acquisition time/);assert.match(module,/Offshore context only/);assert.match(module,/±10 days/);assert.doesNotMatch(module,/onshore wind|offshore wind|alongshore wind|wind.{0,40}(?:onshore|offshore|alongshore)/i);
+ assert.match(module,/Ambient area forecast, not a beach-condition reading/);
+ assert.match(module,/not corrected for sand, shade, shelter, shoreline orientation or lake-breeze effects/);
+ assert.match(module,/No whole-lake average is substituted/);
+ assert.match(module,/satellite daily analysis/);assert.match(module,/verified waterbody matching this lake/);
+ assert.match(module,/distance at most 4 km/);assert.match(module,/analysis age at most 36 hours/);
+ assert.match(module,/analysis date/);assert.match(module,/acquisition time/);assert.match(module,/Offshore context only/);assert.match(module,/±10 days/);
+ assert.match(module,/now=Date\.now\(\)/);assert.match(module,/fixtureDate/);
+ assert.doesNotMatch(module,/onshore wind|offshore wind|alongshore wind|wind.{0,40}(?:onshore|offshore|alongshore)/i);
+ const css=fs.readFileSync(path.join(__dirname,'../public/assets/shorefeel-day-planner.css'),'utf8');
+ assert.match(css,/\.sf-day\[data-compact="true"\] \.sf-day-controls\{grid-template-columns:minmax\(0,1fr\)\}/);
+ assert.match(css,/\.sf-day\[data-compact="true"\] \.sf-day-actions\{grid-template-columns:minmax\(0,1fr\)\}/);
 });
