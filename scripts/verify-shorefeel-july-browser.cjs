@@ -103,12 +103,12 @@ async function start(){
     /not live weather or measurements taken at the beach/i,
     /July National Weather Service model run uses past weather for internal research only/i,
     /not a beach forecast visitors can use/i,
-    /not adjusted for beach conditions such as sand, shade, shelter, shoreline direction or lake-breeze effects/i,
+    /not adjusted for beach conditions such as sand, shade, shelter, which way the beach faces or breezes coming off the lake/i,
     /not checked how exposed this beach is to the wind/i,
-    /Water comes from a satellite view offshore/i,
+    /Water comes from a satellite view of the lake away from shore/i,
     /not a live NOAA reading/i,
     /temperature reading from shallow water at the beach/i,
-    /not an hourly measure of the lake breeze/i,
+    /not an hourly measure of breezes coming off the lake/i,
     /daily satellite report is verified for the same lake/i,
     /within 4 km of the beach and no more than 36 hours old/i,
     /show no water value/i,
@@ -117,7 +117,7 @@ async function start(){
     /Use them as context only, not as measurements at this beach/i,
     /do not adjust the air temperature to estimate conditions at this beach/i
    ])assert.match(qualificationText,phrase);
-   assert.doesNotMatch(qualificationText,/synthetic source-area values|NWS hindcast|verified same-lake satellite daily analysis|source-dated area forecasts|no local air correction|shoreline wind exposure is not verified/i,
+   assert.doesNotMatch(qualificationText,/synthetic source-area values|NWS hindcast|verified same-lake satellite daily analysis|source-dated area forecasts|no local air correction|shoreline wind exposure is not verified|offshore|lake-breeze effects/i,
     'visitor-facing qualifications should not use internal source jargon');
    assert.match(await grand.locator('.gl-result-water').innerText(),/Fixture water context 68°F · 1.1 km/);
    assert.doesNotMatch(await grand.locator('.gl-result-water').innerText(),/offshore context|beach-water reading|swim status/i);
