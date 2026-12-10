@@ -2684,3 +2684,8 @@ This is an operational journal, not a record of proven ranking lift unless measu
 - Private archive direction: traffic grows on national seasonal decision tools (White Christmas family rising sharply this month); most large pages sit around position 8 to 10, so RANK is the bigger lever after CTR.
 - New tool G-046: Snow Day Calculator (#2237) for the January to February gap, linked from Michigan Snow Totals (#2238). Live-verified: page 200 with one ad loader and GA4, API answers with a station normal, non-U.S. points return 400.
 - Exactly one next action: owner requests indexing for `/snow-day-calculator/` in Search Console; agent next adds Ontario coverage (G-047) if Environment Canada data is reachable from the deployment.
+
+### 2026-12-10 | Claude: rank push
+- Owner direction: keep moving page-one pages to position 5 or better. Private archive directions: most impressions sit at positions 6 to 10 with CTR gaps; the answer people searched for was often missing from the page (White Christmas city guides) or from the title (bridges, tunnel camera).
+- Shipped and verified live: national-white-christmas#43 (52 city guides plus hub live 2026 odds), #2240 Skyway, #2241 CBBT, #2242 Detroit-Windsor Tunnel.
+- Exactly one next action: G-052, check the White Christmas snowpack station plausibility before Christmas week.
