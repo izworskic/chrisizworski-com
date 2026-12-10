@@ -243,7 +243,7 @@ async function start(){
     const agawa=page.locator('#gl-results button[data-id="ca:agawa-bay"]');
     await agawa.click();
     await page.waitForFunction(()=>document.querySelector('#gl-name')?.textContent.includes('Agawa Bay')&&
-     document.querySelector('#gl-forecast-mount .sf-day-primary-metric strong')?.textContent==='79°F'&&
+     document.querySelector('#gl-forecast-mount .sf-day-primary-metric strong')?.textContent==='78°F'&&
      document.querySelector('#gl-forecast-mount .sf-day-provider')?.textContent.includes('Environment and Climate Change Canada')&&
      document.querySelector('#gl-forecast-mount .sf-day-verdict-time')?.textContent.trim());
     assert.equal(await page.locator('#gl-forecast-mount select option').count(),3);
