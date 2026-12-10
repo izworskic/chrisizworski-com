@@ -39,21 +39,19 @@ async function start(){
   const report=[];
   for(const width of [360,390,768,1440,1920]){
    const context=await browser.newContext({viewport:{width,height:900},reducedMotion:'reduce'});
-   await context.route('https://**/*',route=>route.abort());
-   let realTiles=0,placeholderTiles=0;
-   await context.route('https://tile.openstreetmap.org/**',async route=>{
-    try{
-     const response=await route.fetch({timeout:3500});
-     if(response.ok()){realTiles++;return route.fulfill({response});}
-    }catch{}
-    placeholderTiles++;return route.fulfill({status:200,contentType:'image/png',body:tile});
+   let realTiles=0,tileFailures=0;
+   await context.route('https://**/*',route=>{
+    if(new URL(route.request().url()).hostname==='tile.openstreetmap.org')return route.continue();
+    return route.abort();
    });
    const page=await context.newPage(),errors=[],apiCalls=[];
    page.on('pageerror',e=>errors.push(String(e)));
    page.on('request',r=>{if(r.url().includes('/api/shorefeel-us?'))apiCalls.push(new URL(r.url()));});
+   page.on('response',r=>{if(new URL(r.url()).hostname==='tile.openstreetmap.org'){if(r.ok())realTiles++;else tileFailures++;}});
    await page.goto(url,{waitUntil:'domcontentloaded'});
    await page.waitForFunction(()=>document.querySelector('#gl-map')?.dataset.represented==='1050',{timeout:20000});
-   await page.waitForFunction(()=>!!document.querySelector('#gl-map .leaflet-tile-loaded'),{timeout:20000});
+   await page.waitForFunction(()=>Array.from(document.querySelectorAll('#gl-map img.leaflet-tile')).some(img=>img.complete&&img.naturalWidth>=256),{timeout:25000});
+   assert.ok(realTiles>0,'real OpenStreetMap tiles must render; blank/placeholder maps are not accepted');
    assert.equal(await page.locator('#gl-explorer').isVisible(),true);
    assert.equal(await page.locator('#legacy-explorer').isVisible(),false);
    await page.locator('#gl-search').fill('MI000340');
@@ -63,9 +61,13 @@ async function start(){
    await page.waitForFunction(()=>document.querySelector('#gl-results .gl-result-water')?.textContent.includes('Fixture-only nearshore water context'));
    assert.match(await grand.locator('.gl-result-water').innerText(),/not a beach-water reading/);
    await page.screenshot({path:path.join(OUT,'shorefeel-july-map-'+width+'.png'),fullPage:true});
-   await grand.click();
+   const marker=page.locator('#gl-map .leaflet-marker-icon:has(.gl-temperature)').first();
+   assert.equal(await marker.count(),1,'single beach marker is selectable at '+width);
+   await marker.click();
    await page.waitForFunction(()=>document.querySelector('#gl-name')?.textContent==='Grand Haven State Park'&&
-    document.querySelector('#gl-forecast-mount .sf-day-primary-metric strong')?.textContent==='86°F',{timeout:15000});
+    document.querySelector('#gl-forecast-mount .sf-day-primary-metric strong')?.textContent==='86°F'&&
+    document.querySelector('#gl-forecast-mount .sf-day-water')?.textContent.includes('Synthetic fixture only'),{timeout:15000});
+   assert.equal(await grand.getAttribute('aria-pressed'),'true','map marker selection must select the matching result card');
    assert.match(await page.locator('#gl-forecast-mount .sf-day-fixture').innerText(),/Synthetic source values, not live weather/);
    assert.match(await page.locator('#gl-forecast-mount .sf-day-fixture').innerText(),/not intended for publication as a beach forecast/);
    assert.match(await page.locator('#gl-forecast-mount .sf-day-water').innerText(),/Synthetic fixture only/);
@@ -92,17 +94,22 @@ async function start(){
    assert.ok(apiCalls.some(u=>u.searchParams.has('ids')&&u.searchParams.get('fixtureDate')===FIXTURE),'map request did not use fixed date');
    assert.ok(apiCalls.some(u=>u.searchParams.has('id')&&u.searchParams.get('fixtureDate')===FIXTURE),'detail request did not use fixed date');
    assert.deepEqual(errors,[],'browser exceptions at '+width);
-   report.push({width,map:'PASS',detail:'PASS',controls:'stacked',actions:'stacked',horizontalOverflow:false,realMapTiles:realTiles,placeholderTiles});
+   report.push({width,map:'PASS',mapMarkerSelection:'PASS',detail:'PASS',controls:'stacked',actions:'stacked',horizontalOverflow:false,realMapTiles:realTiles,tileFailures});
    if(width===390){
     await page.locator('#gl-search').fill('Bay City State');
     await page.waitForFunction(()=>document.querySelector('#gl-map .gl-temperature')?.textContent==='83°F',{timeout:15000});
     const bay=page.locator('#gl-results button[data-id="epa:MI000290"]');
     await page.waitForFunction(()=>document.querySelector('#gl-results .gl-result-water')?.textContent.includes('No qualified beach-water reading'));
     assert.match(await bay.locator('.gl-result-water').innerText(),/swim status is not assessed/);
+    const bayResponse=await page.waitForResponse(r=>r.url().includes('/api/shorefeel-us?id=epa%3AMI000290')&&r.url().includes('fixtureDate='));
+    const bayPacket=await bayResponse.json();
+    assert.equal(bayPacket.results[0].water,null,'Bay City fixture must not inherit Grand Haven nearshore water');
     await bay.click();
     await page.waitForFunction(()=>document.querySelector('#gl-name')?.textContent==='Bay City State Recreation Area'&&
-     document.querySelector('#gl-forecast-mount .sf-day-primary-metric strong')?.textContent==='83°F',{timeout:15000});
-    assert.match(await page.locator('#gl-forecast-mount .sf-day-water').innerText(),/No qualified nearshore NOAA GLSEA water context/);
+     document.querySelector('#gl-forecast-mount .sf-day-primary-metric strong')?.textContent==='83°F'&&
+     document.querySelector('#gl-forecast-mount .sf-day-water')?.textContent.includes('No qualified nearshore NOAA GLSEA water context'),{timeout:15000});
+    assert.match(await page.locator('#gl-forecast-mount .sf-day-water').innerText(),/No whole-lake average is substituted/);
+    await page.screenshot({path:path.join(OUT,'shorefeel-july-bay-detail-390.png'),fullPage:true});
     assert.match(await page.locator('#gl-forecast-mount .sf-day-water').innerText(),/No whole-lake average is substituted/);
     await page.locator('#gl-search').fill('Agawa Bay');
     await page.waitForFunction(()=>document.querySelector('#gl-map .gl-temperature')?.textContent==='79°F',{timeout:15000});
