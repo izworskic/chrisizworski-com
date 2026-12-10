@@ -122,9 +122,11 @@ export function mountInto(container,row,{unit='F',title='Beach Day Forecast',sel
   const time=localTime(recommended.validAt,model.timezone);
   const heading=el('h4','Best overall visit hour','sf-day-verdict-heading');
   const timeLabel=el('strong',time,'sf-day-verdict-time');
-  const explanation=el('p',model.windComplete?
-   'Best balance across the available hours: '+temp(recommended.feelsLikeF,unit)+' apparent air with '+speed(recommended.windMph,unit)+(recommended.windFrom?' wind from '+recommended.windFrom:'')+'.':
-   'Best available air-comfort hour. Wind coverage is incomplete, so it is not included in the comparison.','sf-day-verdict-reason');
+  const airWindReason=model.windComplete?
+   'Best balance across the available hours: '+temp(recommended.feelsLikeF,unit)+' apparent air + '+speed(recommended.windMph,unit)+(recommended.windFrom?' '+recommended.windFrom:'')+'.':
+   'Best available air-comfort hour. Wind coverage is incomplete, so it is not included in the comparison.';
+  const waterReason=model.water?' Nearby lake estimate '+temp(model.water.tempF,unit)+'.':' Nearby water estimate unavailable.';
+  const explanation=el('p',airWindReason+waterReason,'sf-day-verdict-reason');
   const signals=el('div',undefined,'sf-day-verdict-signals');
   signals.append(metric('AIR',temp(recommended.feelsLikeF,unit)+' feels-like','At the recommended hour'),
    metric('WIND',recommended.windMph===null?'Unavailable':speed(recommended.windMph,unit)+(recommended.windFrom?' '+recommended.windFrom:''),'At the recommended hour'),
