@@ -194,7 +194,7 @@ test("map-first tracker preserves ship search, evidence and local passage handof
   assert.match(html, /href="#live-map" data-growth-cta="freighter-hero-map"/);
   assert.match(html, /href="\/duluth-canal-park\/" data-track-tool="duluth-canal-park" data-placement="tracker-map-watch"/);
   assert.match(html, /Blue = reporting movement; amber = little or no movement; gray = speed unavailable/);
-  assert.match(html, /<meta name="description" content="See recent Great Lakes ship positions on a live AIS map\./);
+  assert.match(html, /<meta name="description" content="Live Great Lakes freighter map from AIS\. Find any ship by name/);
   assert.match(css, /\[data-analytics-page="great-lakes-freighter-tracker"\] \.hero-inner/);
 });
 
