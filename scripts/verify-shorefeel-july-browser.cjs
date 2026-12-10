@@ -272,10 +272,15 @@ async function start(){
    await livePage.screenshot({path:path.join(OUT,'shorefeel-live-december-map-'+width+'.png'),fullPage:true});
    liveMapLayouts.push({width,mapLayout,horizontalOverflow:false});
   }
+  await livePage.route('**/api/shorefeel-us?id=epa:MI000340',async route=>{
+   await new Promise(resolve=>setTimeout(resolve,1400));await route.continue();
+  });
   const liveDetailResponsePromise=livePage.waitForResponse(r=>{
    const u=new URL(r.url());return u.pathname==='/api/shorefeel-us'&&u.searchParams.get('id')==='epa:MI000340'&&!u.searchParams.has('fixtureDate');
   },{timeout:40000});
   await grand.click();
+  await livePage.waitForFunction(()=>document.querySelector('#gl-forecast-mount .sf-day-water-answer')?.textContent==='Checking nearby lake-water context.',{timeout:12000});
+  assert.doesNotMatch(await livePage.locator('#gl-forecast-mount .sf-day-water').innerText(),/No nearby lake-water estimate passed the checks/,'pending water validation must not display a settled rejection');
   const liveDetailResponse=await liveDetailResponsePromise;
   assert.equal(liveDetailResponse.status(),200,'live December detail API must return its normal response');
   const liveDetailBody=await liveDetailResponse.json();
@@ -288,8 +293,18 @@ async function start(){
   assert.ok(['forecast-based','upcoming','unavailable'].includes(liveDetailRow.status));
   await livePage.waitForFunction(()=>{
    const provider=document.querySelector('#gl-forecast-mount .sf-day-provider')?.textContent||'';
-   return provider.length>0&&!provider.includes('Checking source');
+   const water=document.querySelector('#gl-forecast-mount .sf-day-water-answer')?.textContent||'';
+   return provider.length>0&&!provider.includes('Checking source')&&!water.includes('Checking nearby lake-water context');
   },{timeout:25000});
+  const settledWater=await livePage.locator('#gl-forecast-mount .sf-day-water').innerText();
+  if(liveDetailRow.water){
+   assert.match(settledWater,/(?:Nearby lake-water context|Water context).*\d+(?:\.\d+)?°F/,'qualified settled water estimate is shown');
+   assert.doesNotMatch(settledWater,/No nearby lake-water estimate passed the checks/,'qualified estimate must not coexist with rejection');
+  }else{
+   assert.match(settledWater,/No nearby lake-water estimate passed the checks/,'rejected or unavailable water estimate is shown only after settlement');
+   assert.doesNotMatch(settledWater,/Nearby lake-water context.*\d+(?:\.\d+)?°F/);
+  }
+  assert.equal(await livePage.locator('#gl-forecast-mount .sf-day-method').first().evaluate(el=>el.open),false,'methodology starts collapsed');
   assert.equal(await livePage.locator('#gl-qualifications').isVisible(),false);
   assert.equal(await livePage.locator('#gl-live-qualifications').isVisible(),true);
   assert.equal(await livePage.locator('#gl-forecast-mount .sf-day-fixture').count(),0,'live planner must not show fixture copy');
