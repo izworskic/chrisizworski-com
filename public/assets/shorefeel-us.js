@@ -78,7 +78,7 @@ window.startLegacyShoreFeel=function(){
   function clearPlanner(){const target=$('report-forecast-mount');if(target)target.replaceChildren();}
   function setUnavailable(message){
     clearPlanner();
-    import('/assets/shorefeel-day-planner.mjs?v=20261210-evs9').then(m=>m.mountInto($('report-forecast-mount'),{status:'unavailable',provider:'NWS',reason:message},{unit:'F'})).catch(()=>{});
+    import('/assets/shorefeel-day-planner.mjs?v=20261210-evs10').then(m=>m.mountInto($('report-forecast-mount'),{status:'unavailable',provider:'NWS',reason:message},{unit:'F'})).catch(()=>{});
     put('report-temp','No recent forecast');
     put('report-method','No measured beach-air temperature is available');
     put('report-wind','Wind unavailable');
@@ -126,7 +126,7 @@ window.startLegacyShoreFeel=function(){
           setUnavailable('The current NWS comfort calculation was not available.');return;
         }
         put('report-temp',Math.round(a.feelsLikeF)+'°F');
-        import('/assets/shorefeel-day-planner.mjs?v=20261210-evs9').then(m=>{if(!controller.signal.aborted&&current===d.slug)m.mountInto($('report-forecast-mount'),m.legacyRow('us',a));}).catch(()=>{});
+        import('/assets/shorefeel-day-planner.mjs?v=20261210-evs10').then(m=>{if(!controller.signal.aborted&&current===d.slug)m.mountInto($('report-forecast-mount'),m.legacyRow('us',a));}).catch(()=>{});
         put('report-method',a.method==='NWS forecast air'?'NWS forecast air temperature':a.method+' from the NWS area forecast');
         put('report-wind',typeof a.windMph==='number'&&Number.isFinite(a.windMph)
           ?Math.round(a.windMph)+' mph'+(a.windFrom?' from '+a.windFrom:''):'Wind unavailable');
