@@ -4621,6 +4621,55 @@
       }
     },
     {
+      "id": "michigan-atlas",
+      "name": "Michigan and Great Lakes Living Atlas",
+      "canonical": "https://chrisizworski.com/michigan-atlas/",
+      "aliases": [],
+      "kind": "editorial-discovery-hub",
+      "cluster": "trip-planning",
+      "primaryIntent": "Where in Michigan and the Great Lakes should I look, and which live tool or field guide answers the question for that place?",
+      "seasons": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "geographies": [
+        "michigan-statewide",
+        "great-lakes"
+      ],
+      "personas": [
+        "traveler",
+        "day-tripper",
+        "road-tripper",
+        "outdoor-generalist"
+      ],
+      "networkRole": "hub",
+      "searchTreatment": {
+        "status": "active",
+        "mode": "ship-and-observe",
+        "canonicalGuard": "Map navigation only; each linked specialist tool owns its live conditions decision."
+      },
+      "searchEvidence": {
+        "status": "unknown",
+        "note": "Living Atlas page launched 2026-12-05 and listed on the Tools directory 2026-12-09. No impressions or engagement lift is claimed."
+      },
+      "measurement": {
+        "search": "Google Search Console page × query",
+        "product": "GA4 page and specialist handoffs",
+        "decisionWindowDays": 28,
+        "privacy": "No precise location in analytics."
+      }
+    },
+    {
       "id": "upper-peninsula-waterfalls",
       "name": "Upper Peninsula Waterfall Map & Trip Planner",
       "canonical": "https://chrisizworski.com/upper-peninsula-waterfalls/",
@@ -7463,6 +7512,14 @@
       "strength": "strong",
       "surface": "michigan-destination-cards",
       "reason": "Pictured Rocks destination card directs visitors to its specialist itinerary and conditions experience."
+    },
+    {
+      "from": "michigan-atlas",
+      "to": "michigan-adventure-finder",
+      "type": "decision-next",
+      "strength": "optional",
+      "surface": "michigan-atlas",
+      "reason": "The atlas map links to the Adventure Finder for visitors who want to choose a destination by season and interest before checking live conditions."
     },
     {
       "from": "michigan-adventure-finder",
