@@ -520,7 +520,8 @@ const committedDriftHashEntries = [
   ["/au-sable-river/", "fa36c47fb8f61618e4f52f8db6ba56e6f3d630e178cc137499f00a6fc4dfef42"],
   // Nov 29: source-reviewed historical corrections and mobile roster; pin exact reviewed content until next clean production crawl.
   ["/edmund-fitzgerald/", "2af9140c52edc709cfbe06a8529c237f5c2f336fb75dab7c63466cb680d9c918"],
-  ["/heirloom-seed-saving-guide/", "2e5d3c53110102a7f6784f3c7f6ac86b1f9be6840f297a515ead80111c1b6e87"],
+  // Dec 9 2026: repinned after the page-specific social preview image correction; page copy is unchanged.
+  ["/heirloom-seed-saving-guide/", "e56731140e19690739a9d7fd119877eb84a451fec53326155048a2f5175a8287"],
   ["/michigan-paddling/pere-marquette/", "9f5d099de514fc829c4315ac3487500f8572761596ba797d66ca463d8df00ec2"],
   // Aug 19 2026: stamp-freshness corrected dateModified and the matching sitemap
   // lastmod on these routes to their real last content commit. Verified line by
@@ -533,7 +534,7 @@ const committedDriftHashEntries = [
   ["/great-lakes-beaches/cheboygan-state-park/", "bf882cd86e8760de36db6b37a2abb72e5bfd9d2a496a05509b35e63399891204"],
   ["/great-lakes-beaches/crisp-point/", "604be7f3d4a1a87a2a413e11017b7efa209cbf45a3a06efad53d67880d1ae81c"],
   ["/great-lakes-beaches/glen-arbor-area/", "493efb90c41a5a21c7a75c17ad997994788a842f45052d931ddef30acef3b76d"],
-  ["/great-lakes-beaches/grand-haven-state-park/", "cb9af247261a6cc4fed3e8e68a1eeb3ae9b76afad0a13499ee6e8f519db2ec8d"],
+  ["/great-lakes-beaches/grand-haven-state-park/", "fca0ab73adf0ea21d802f83405b45a19d60cf1ef9efa6081b693e20797ce2e36"],
   ["/great-lakes-beaches/grand-marais-beach/", "4ec870cd87674c1ba755ea208a159736199c8e76180b6d5f3dd0aca279bc6356"],
   ["/great-lakes-beaches/harrisville-state-park/", "514c5503e02a9b4c5815d8c41fdbd05ec6d019c96aad5310821ea1c1318661b4"],
   ["/great-lakes-beaches/hoeft-state-park/", "d7f6aaa63d1db7c8b0bec9f5147fb66032ac7095c74da8f2f669e25c6e362ad3"],
@@ -571,8 +572,9 @@ const committedDriftHashEntries = [
   ["/great-lakes-beaches/whitefish-point/", "74db52b313c7f5ed7d0e48da942e2a00bcf26806cad3fcfe5e174fd1f68e9dd4"],
   ["/great-lakes-beaches/wilderness-state-park/", "5caea63bf19bea813d01fa935317acd020edfcd0c8e41357af67c1dc35c9802e"],
   // Nov. 12 owner-approved homepage dateModified/lastmod correction updates the exact reputation sitemap SHA-256; retain strict parity protection, not an exemption.
-  ["/sitemap-reputation.xml", "e071c8b4c308931a56d96ae50f967fc2c02e89d8b05a3bec712e757809b747ee"],
-  ["/zone-6a-planting-calendar/", "3b34180a82558e2df887dc238ad31dc8d1995e465b3e5d81972ddec260414565"],
+  ["/sitemap-reputation.xml", "35b0f4dff653b1c03d209c697977f194ccd1a0ffbe79320e961966a7c16f77b2"],
+  // Dec 9 2026: repinned after the page-specific social preview image correction; page copy is unchanged.
+  ["/zone-6a-planting-calendar/", "091ce902c945734ff144c9809116b2d8e5ffdd37a4a0a4267a757c17e47d80ca"],
   ["/great-lakes-beaches/ludington-state-park/", "0bf715840798576ecf6dec3cc4cbeb5a0d895dc619f57b6160f809d31606ec5e"],
   ["/great-lakes-beaches/holland-state-park/", "7b992f5c0a18855ff2d98adacaed67aef89d031f11101ac010f44ddd9cf57f92"],
   ["/great-lakes-beaches/frankfort-beach/", "6b00763e9e8f17b58cd18844da851f877cd58571be3781e5dc810a96e1dfa6b8"],
