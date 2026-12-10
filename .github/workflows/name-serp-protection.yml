@@ -1,6 +1,9 @@
 name: Name SERP surface protection
 
 on:
+  push:
+    branches:
+      - feat/shorefeel-unified-summer-experience
   pull_request:
     branches:
       - main
@@ -31,14 +34,24 @@ jobs:
           with open(os.environ['GITHUB_EVENT_PATH'], encoding='utf-8') as f:
               event = json.load(f)
 
-          labels = {item['name'] for item in event['pull_request'].get('labels', [])}
+          pull_request = event.get('pull_request')
+          labels = {item['name'] for item in pull_request.get('labels', [])} if pull_request else set()
           override = config['overrideLabel']
           if override in labels:
               print(f'Explicit override label present: {override}')
               sys.exit(0)
 
-          base_sha = event['pull_request']['base']['sha']
-          head_sha = event['pull_request']['head']['sha']
+          if pull_request:
+              base_sha = pull_request['base']['sha']
+              head_sha = pull_request['head']['sha']
+          else:
+              # On the scoped feature-branch push, inspect only the new commit range.
+              # The preceding full PR check remains the baseline for earlier changes.
+              base_sha = event.get('before')
+              head_sha = event.get('after') or os.environ.get('GITHUB_SHA')
+              if not base_sha or set(base_sha) == {'0'}:
+                  raise SystemExit('Push event has no usable previous commit; require the PR check.')
+
           changed = set(subprocess.check_output(
               ['git', 'diff', '--name-only', f'{base_sha}...{head_sha}'],
               text=True,

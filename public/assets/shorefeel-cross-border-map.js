@@ -6,17 +6,44 @@
  const STATES={MI:'Michigan',WI:'Wisconsin',MN:'Minnesota',IL:'Illinois',IN:'Indiana',OH:'Ohio',PA:'Pennsylvania',NY:'New York',ON:'Ontario'};
  const BATCH=4,MAX_VIEW=24,LIST_PAGE=24;
  let beaches=[],matching=[],byKey=new Map(),lake='All',region='All',query='',selected=null,group=null,limit=LIST_PAGE,units='F',map=null,layer=null,pins=new Map(),viewportRequest=null,detailRequest=null,detailRow=null,viewTimer=null,searchTimer=null,tileLoaded=false,tileErrors=0;
- const cache=new Map(),now=()=>Date.now();
+ const pageParams=new URLSearchParams(location.search),requestedFixture=pageParams.get('fixtureDate')==='2026-07-15T12:30:00Z'?pageParams.get('fixtureDate'):null;
+ let fixtureTime=null;
+ const cache=new Map(),now=()=>fixtureTime===null?Date.now():fixtureTime;
+ const apiUrl=params=>{const q=new URLSearchParams(params);if(requestedFixture)q.set('fixtureDate',requestedFixture);return '/api/shorefeel-us?'+q.toString();};
+ function acceptFixture(packet){
+  const active=!!(requestedFixture&&packet?.fixture?.dateTime===requestedFixture);
+  if(requestedFixture){$('gl-qualifications').hidden=!active;$('gl-live-qualifications').hidden=active;}
+  if(active)fixtureTime=Date.parse(requestedFixture);
+  if(typeof packet?.season?.active==='boolean'){
+   const notice=$('gl-season-status');notice.hidden=packet.season.active;
+   notice.textContent=packet.season.active?'':'Season paused · Scores N/A — Live weather remains available.';
+  }
+ }
  const text=(id,value)=>{$(id).textContent=value;};
  const norm=s=>String(s||'').normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
  const label=b=>[b.town||b.county&&b.county+' County',STATES[b.region],b.lake?'Lake '+b.lake:'Lake not classified'].filter(Boolean).join(' · ');
  const fmt=f=>Number.isFinite(f)?Math.round(units==='F'?f:(f-32)*5/9)+'°'+units:'Unavailable';
- const time=iso=>Number.isFinite(Date.parse(iso))?new Intl.DateTimeFormat('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit',timeZoneName:'short',timeZone:'UTC'}).format(new Date(iso)):'Unavailable';
+ const lakeName=value=>{const v=String(value||'').toLowerCase();if(v.includes('superior'))return 'Lake Superior';if(/michigan|green bay|grand traverse bay|little traverse bay|sturgeon bay/.test(v))return 'Lake Michigan';if(/huron|saginaw bay|georgian bay|thunder bay|north channel/.test(v))return 'Lake Huron';if(/erie|maumee bay|sandusky bay|presque isle bay/.test(v))return 'Lake Erie';if(/ontario|bay of quinte|hamilton harbour|toronto harbour|presqu.?ile bay/.test(v))return 'Lake Ontario';return null;};
+ function waterSummary(row,beach){
+  if(!row)return 'Forecast not loaded; water and swim status not assessed.';
+  const w=row.water,analysis=Date.parse(w?.analysisAt||''),age=(now()-analysis)/3600000,expected=lakeName(beach.lake);
+  const valid=w?.kind==='satellite'&&w.dataset==='GLSEA_ACSPO_GCS'&&w.waterbodyVerified===true&&
+   w.observationAt===null&&w.observationTimeAvailable===false&&expected&&lakeName(w.waterbody)===expected&&
+   Number.isFinite(w.tempF)&&w.tempF>=28.4&&w.tempF<=96.8&&Number.isFinite(w.distanceKm)&&w.distanceKm>=0&&w.distanceKm<=4&&
+   Number.isFinite(analysis)&&age>=0&&age<=36&&Number.isFinite(w.sampleLat)&&Number.isFinite(w.sampleLon);
+  if(valid){
+   if(row.fixture||w.fixture)return 'Fixture water context '+fmt(w.tempF)+' · '+w.distanceKm.toFixed(1)+' km';
+   return 'NOAA GLSEA daily nearshore context '+fmt(w.tempF)+' · '+w.distanceKm.toFixed(1)+' km. Offshore context, not a beach-water reading. Swim status not assessed.';
+  }
+  if(row.fixture)return 'No qualified water context';
+  return 'No qualified beach-water reading; swim status is not assessed. No whole-lake average is substituted. Check official advisories and posted signs.';
+ }
+ const time=(iso,timezone)=>Number.isFinite(Date.parse(iso))?new Intl.DateTimeFormat('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit',timeZoneName:'short',...(timezone?{timeZone:timezone}:{})}).format(new Date(iso)):'Unavailable';
  function link(id,href,caption){const a=$(id);a.hidden=!href;if(href){a.href=href;a.textContent=caption;}else a.removeAttribute('href');}
  function fresh(id){
   const item=cache.get(id);
   if(!item||item.until<=now())return null;
-  if(item.row.status==='forecast-based'&&geometry.temperature(item.row,now())===null)return null;
+  if(['forecast-based','upcoming'].includes(item.row.status)&&geometry.temperature(item.row,now())===null)return null;
   return item.row;
  }
  function remember(row){
@@ -36,57 +63,45 @@
  }
  function clearDetail(){
   if(detailRequest)detailRequest.abort();
-  selected=null;detailRow=null;$('gl-detail').hidden=true;$('gl-select-hint').hidden=false;
+  selected=null;detailRow=null;plannerRevision++;host.querySelector('.gl-workspace').classList.remove('has-selection');$('gl-detail').hidden=true;$('gl-select-hint').hidden=false;
   const u=new URL(location.href);u.searchParams.delete('id');u.searchParams.delete('beach');history.replaceState(null,'',u);
  }
- function renderHours(row){
-  const target=$('gl-hours');target.replaceChildren();
-  const rows=(row.hours||[]).filter(h=>Number.isFinite(h.feelsLikeF)&&Number.isFinite(Date.parse(h.validAt))&&Date.parse(h.validAt)+3600000>now());
-  $('gl-hour-section').hidden=!rows.length;
-  for(const h of rows){
-   const div=document.createElement('div'),stamp=document.createElement('span'),v=document.createElement('strong');
-   stamp.textContent=time(h.validAt);v.textContent=fmt(h.feelsLikeF);div.append(stamp,v);target.append(div);
-  }
- }
+ let plannerRevision=0;
  function renderDetail(row){
-  if(!selected)return;
-  const current=row?.status==='forecast-based'&&geometry.temperature(row,now())!==null;
-  const upcoming=row?.status==='upcoming'&&Date.parse(row.validAt)>now()&&Number.isFinite(row.feelsLikeF);
-  text('gl-feel',current||upcoming?fmt(row.feelsLikeF):row?'Unavailable':'Checking…');
-  text('gl-feel-label',upcoming?'Upcoming forecast':'ShoreFeel near the beach');
-  text('gl-air',current||upcoming?fmt(row.airF):'—');
-  text('gl-wind',(current||upcoming)&&Number.isFinite(row.windMph)?(units==='F'?Math.round(row.windMph)+' mph':Math.round(row.windMph*1.609344)+' km/h')+(row.windFrom?' '+row.windFrom:''):'—');
-  const water=row?.water,waterOK=water&&Number.isFinite(water.tempF)&&now()-Date.parse(water.observedAt)>=0&&now()-Date.parse(water.observedAt)<=36*3600000;
-  text('gl-water',waterOK?fmt(water.tempF):'—');
-  text('gl-water-note',waterOK?'NOAA offshore analysis · '+water.distanceKm+' km away · '+time(water.observedAt):'No verified nearby offshore reading');
-  const source=current||upcoming?row.method+' · valid '+time(row.validAt)+' · issued '+time(row.issuedAt)+(row.forecastReference?.kind==='city-area'?' · '+row.forecastReference.name+' ('+row.forecastReference.distanceKm+' km away)':''):(row?.reason||(row?'The previous forecast has expired. Select the beach again to refresh.':'Checking the official forecast.'));
-  text('gl-source',source);
-  text('gl-influence',waterOK&&row?.lakeEffect?.explanation?row.lakeEffect.explanation:'Water and wind can influence the air at the shore. No measured or calibrated beach-air correction is available.');
-  renderHours(current||upcoming?row:{});
+  const revision=++plannerRevision,target=$('gl-forecast-mount');
+  if(!target)return;
+  const selectedAt=target.querySelector('select')?.value||null;
+  import('/assets/shorefeel-day-planner.mjs?v=20261210-evs10').then(m=>{
+   if(revision!==plannerRevision||!selected)return;
+   m.mountInto(target,row||{status:'loading',provider:(selected?.country==='CA'||selected?.country==='Canada')?'ECCC':'NWS',reason:'Checking the source-dated hourly forecast.'},{unit:units,selectedAt,compact:true,now:now(),consolidatedQualifications:!!row?.fixture});
+  }).catch(()=>{
+   if(revision===plannerRevision){target.replaceChildren();const p=document.createElement('p');p.textContent='The hourly forecast panel could not be loaded. Official beach and advisory links remain available.';target.append(p);}
+  });
  }
  async function select(b,focusMap=false,userAction=false){
   if(!b)return;
   if(detailRequest)detailRequest.abort();
-  selected=b;detailRow=null;$('gl-detail').hidden=false;$('gl-select-hint').hidden=true;
+  selected=b;detailRow=null;query=b.name;$('gl-search').value=b.name;host.querySelector('.gl-workspace').classList.add('has-selection');$('gl-detail').hidden=false;$('gl-select-hint').hidden=true;
   text('gl-name',b.name);text('gl-place',label(b));text('gl-story',b.story||'Check the wind and nearby forecast before heading to the shore.');
   $('gl-alert').hidden=!b.accessAlert;text('gl-alert',b.accessAlert||'');
   link('gl-guide',b.guide,b.guide?.includes('?beach=')?'Share beach location':'Read the beach guide');
   link('gl-official',b.officialUrl,'Official beach information');
   link('gl-advisory',b.advisoryUrl,b.advisoryName||'Official beach advisories');
   link('gl-directions','https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(b.name+', '+(b.town||b.county||'')+' '+STATES[b.region]),'Find on Google Maps');
-  renderDetail(null);renderList();
+  $('gl-forecast-mount').replaceChildren();renderDetail(null);renderList();
   if(map&&focusMap)map.setView([b.lat,b.lon],Math.max(12,map.getZoom()),{animate:false});
   draw();
-  if(userAction){$('gl-name').focus({preventScroll:true});if(matchMedia('(max-width:760px)').matches)$('gl-detail').scrollIntoView({block:'start',behavior:'instant'});}
+  if(userAction){$('gl-name').focus({preventScroll:true});if(matchMedia('(max-width:760px)').matches){requestAnimationFrame(()=>{if(selected?.id===b.id)$('gl-name').scrollIntoView({block:'start',behavior:'instant'});});}}
   const u=new URL(location.href);u.searchParams.set('id',b.id);u.searchParams.delete('beach');history.replaceState(null,'',u);
   const controller=new AbortController();detailRequest=controller;
   try{
-   const response=await fetch('/api/shorefeel-us?id='+encodeURIComponent(b.id),{signal:controller.signal});
+   const response=await fetch(apiUrl({id:b.id}),{signal:controller.signal});
    if(!response.ok)throw Error('Forecast unavailable');
-   const body=await response.json(),row=body.results?.find(x=>x.id===b.id);
+   const body=await response.json();acceptFixture(body);
+   const row=body.results?.find(x=>x.id===b.id);
    if(controller.signal.aborted||selected?.id!==b.id)return;
    if(body.version!=='shorefeel-2.0'||!row)throw Error('Forecast unavailable');
-   detailRow=row;remember(row);renderDetail(row);refreshPins();
+   detailRow=row;remember(row);renderList();renderDetail(row);refreshPins();
   }catch(e){if(controller.signal.aborted||selected?.id!==b.id)return;detailRow={id:b.id,status:'unavailable',reason:'The forecast could not be retrieved. Official beach information remains available.'};renderDetail(detailRow);}
  }
  function renderList(){
@@ -94,9 +109,10 @@
   text('gl-count',rows.length+' beach '+(rows.length===1?'record':'records')+(group?' in this group':' matching'));
   $('gl-clear-group').hidden=!group;$('gl-more').hidden=rows.length<=limit;$('gl-no-match').hidden=rows.length!==0;
   for(const b of rows.slice(0,limit)){
-   const li=document.createElement('li'),btn=document.createElement('button'),title=document.createElement('strong'),sub=document.createElement('span');
+   const li=document.createElement('li'),btn=document.createElement('button'),title=document.createElement('strong'),sub=document.createElement('span'),water=document.createElement('span');
    btn.type='button';btn.dataset.id=b.id;btn.setAttribute('aria-pressed',String(selected?.id===b.id));
-   title.textContent=b.name;sub.textContent=label(b);btn.append(title,sub);btn.addEventListener('click',()=>select(b,true,true));li.append(btn);target.append(li);
+   title.textContent=b.name;sub.textContent=label(b);water.className='gl-result-water';water.textContent=waterSummary(fresh(b.id),b);
+   btn.append(title,sub,water);btn.addEventListener('click',()=>select(b,true,true));li.append(btn);target.append(li);
   }
  }
  function fit(rows){
@@ -156,13 +172,13 @@
   for(let i=0;i<ids.length&&!controller.signal.aborted;i+=BATCH){
    const batch=ids.slice(i,i+BATCH);
    try{
-    const r=await fetch('/api/shorefeel-us?ids='+encodeURIComponent(batch.join(',')),{signal:controller.signal});
+    const r=await fetch(apiUrl({ids:batch.join(',')}),{signal:controller.signal});
     if(!r.ok)throw Error('Forecast unavailable');
-    const body=await r.json();if(controller.signal.aborted)return;
+    const body=await r.json();acceptFixture(body);if(controller.signal.aborted)return;
     if(body.version!=='shorefeel-2.0'||!Array.isArray(body.results))throw Error('Forecast unavailable');
     for(const row of body.results)if(batch.includes(row.id))remember(row);
    }catch(e){if(controller.signal.aborted)return;for(const id of batch)remember({id,status:'unavailable'});}
-   refreshPins();
+   refreshPins();renderList();
   }
   if(controller.signal.aborted)return;
   $('gl-load-more').disabled=false;$('gl-load-more').hidden=!pendingIds().length;

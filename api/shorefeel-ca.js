@@ -1,6 +1,6 @@
 'use strict';
 const {bySlug,bboxUrl,interpret,empty}=require('../lib/shorefeel/canada.js');
-const {nearbyWater}=require('../lib/shorefeel/nearshore-noaa.js');
+const {nearbyWater,verifyWaterPixel}=require('../lib/shorefeel/nearshore-noaa.js');
 // ECCC GeoMet's licensed public collection is served by the Government of Canada.
 async function retrieve(url){
   if(typeof url!=='string'||!url.startsWith('https://api.weather.gc.ca/collections/citypageweather-realtime/items?bbox='))
@@ -17,9 +17,15 @@ async function lookup(beach,now=new Date(),options={}){
   const url=bboxUrl(beach);
   if(!url)return empty(beach,'This location has no approved ECCC source reference.');
   try{
-    const [forecast,water]=await Promise.all([(options.read||retrieve)(url),options.includeWater===false?Promise.resolve(null):nearbyWater(beach,now)]);
-    const answer=interpret(beach,forecast,now,water);
-    if(options.unified&&options.includeWater!==false&&answer.status==='forecast-based')answer.hours=require('../lib/shorefeel/canada.js').forecastHours(beach,forecast,now);
+    // Start the licensed ECCC forecast request first; NOAA is optional context.
+    // Keep the primary Canadian API contract stable even when both sources run concurrently.
+    const forecastPromise=(options.read||retrieve)(url);
+    const waterReader=options.nearbyWater||nearbyWater,waterVerifier=options.verifyWaterPixel||verifyWaterPixel;
+    const waterPromise=options.includeWater===false?Promise.resolve(null):waterReader(beach,now).then(w=>waterVerifier(w,beach.lake,now));
+    const [forecast,water]=await Promise.all([forecastPromise,waterPromise]);
+    const answer=interpret(beach,forecast,now,water);answer.lake=beach.lake;
+    if(options.includeWater!==false&&answer.status==='forecast-based')answer.hours=require('../lib/shorefeel/visit-planner.js').attachHourEvidence(
+      require('../lib/shorefeel/canada.js').forecastHours(beach,forecast,now),beach,answer.shorelineRealFeel?.water,now);
     return answer;
   }
   catch{return empty(beach,'Environment Canada hourly forecasts could not be retrieved.');}

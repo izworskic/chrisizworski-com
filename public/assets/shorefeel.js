@@ -18,7 +18,8 @@ function projectEvidence(data,now=Date.now()){
  const packet=Number.isFinite(age)&&age>=-5*60000&&age<=30*60000;
  const recent=(m,kind)=>{
   if(!Number.isFinite(m?.tempF))return false;
-  const elapsed=now-Date.parse(m.observedAt||'');
+  const stamp=kind==='satellite'?(m.analysisAt||m.observedAt):m.observedAt;
+  const elapsed=now-Date.parse(stamp||'');
   return Number.isFinite(elapsed)&&elapsed>=(kind==='satellite'?-HOUR:0)&&elapsed<=(kind==='satellite'?72:6)*HOUR;
  };
  const hour=p=>{const t=Date.parse(p?.startsAt||'');return Number.isFinite(t)&&t<=now&&now<t+HOUR;};
@@ -100,7 +101,7 @@ function renderLead(){
     buoy.stationName+'. '+water.caveat);
   }else{
    setLead(format(water.tempF),upper(water.where),
-    'NOAA satellite · '+time(water.observedAt),
+    'NOAA GLSEA daily analysis · '+time(water.analysisAt||water.observedAt),
     water.label+'. '+water.caveat);
   }
  }else{
@@ -115,7 +116,7 @@ function renderLead(){
   :'Not reporting · station '+(buoy?.stationId||''));
  const cells=(sat?.cells||[]).filter(c=>Number.isFinite(c.measurement?.tempF));
  write('lead-grid-status',cells.length
-  ?cells.map(c=>(cells.length>1?(c.short||c.key)+' ':'')+format(c.measurement.tempF)).join(' · ')+' · '+time(cells[0].measurement.observedAt)
+  ?cells.map(c=>(cells.length>1?(c.short||c.key)+' ':'')+format(c.measurement.tempF)).join(' · ')+' · '+time(cells[0].measurement.analysisAt||cells[0].measurement.observedAt)
   :'No valid pixel in the past 3 days');
  if(whole?.latest){
   const fallback=payload.source?.mode==='dated-official-fallback';

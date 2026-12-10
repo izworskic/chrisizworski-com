@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - main
+      - feat/shorefeel-unified-summer-experience
   pull_request:
     branches:
       - main

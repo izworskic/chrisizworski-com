@@ -136,6 +136,11 @@
   function beachCardHtml(beach) {
     var beachFacts = facts(beach);
     var shore = beach.shore_feel || {};
+    var score = scoreText(beach);
+    var season = state.data && state.data.season;
+    var pausedReason = score === "N/A" && season && !season.active
+      ? "Daily rankings are paused until " + formatDate(season.starts_on + "T12:00:00-04:00", { month: "long", day: "numeric", year: "numeric" })
+      : "";
     var shoreLabel = shore.status === "forecast-based" && finite(shore.apparentF)
       ? "ShoreFeel " + Math.round(shore.apparentF) + "°F modeled"
       : "ShoreFeel field note";
@@ -146,6 +151,7 @@
       '<span class="beach-card-top"><span><span class="beach-card-title">' + escapeHtml(beach.name) + '</span><span class="beach-card-meta">' + escapeHtml(beach.region) + " · " + escapeHtml(beach.lake) + '</span></span>' +
       '<span class="mini-score" data-level="' + escapeHtml(level(beach)) + '" aria-label="Beach Day Score ' + escapeHtml(scoreText(beach)) + '">' + escapeHtml(scoreText(beach)) + '</span></span>' +
       '<span class="card-status">' + escapeHtml(beachStatus(beach)) + '</span>' +
+      (pausedReason ? '<span class="card-season-reason">' + escapeHtml(pausedReason) + '</span>' : '') +
       '<span class="shorefeel-card-label">' + escapeHtml(shoreLabel) + '</span>' +
       '<span class="card-facts">' + beachFacts.map(function (fact) {
         return '<span class="card-fact"><span>' + escapeHtml(fact.label) + '</span><strong>' + escapeHtml(fact.value) + '</strong></span>';
@@ -529,14 +535,14 @@
     var container = document.querySelector("[data-beach-live]");
     if (!container || !state.beaches.length) return;
     var beach = state.beaches[0];
-    renderShoreFeel(beach);
+    // The shared source-dated Beach Day Forecast owns the primary reading.
     var quality = beach.water_quality || {};
     var swimRisk = beach.swim_risk || {};
     var postedFlag = beach.posted_flag || {};
     var today = beach.weather && beach.weather.today ? beach.weather.today : {};
     var lake = beach.lake_conditions || {};
     var metrics = [
-      ["Beach Day Score", scoreMetricText(beach)],
+      ["Day-trip score (not swim safety)", scoreMetricText(beach)],
       ["Today’s high", formatMetric(today.temperature_max_f, "°F", "—")],
       ["Rain chance", formatMetric(today.precipitation_probability_max, "%", "—")],
       ["Water temperature", lake.fresh ? formatMetric(lake.water_temp_f, "°F", "—") : "Not current"],
@@ -547,7 +553,7 @@
     var hazardMarkup = (beach.hazards || []).map(function (hazard) {
       return '<li><a href="' + escapeHtml(hazard.official_url) + '" target="_blank" rel="noopener">' + escapeHtml(hazard.headline || hazard.event) + '</a></li>';
     }).join("");
-    container.innerHTML = '<h2>Conditions today</h2><p class="detail-summary">' + escapeHtml(beach.rating.label) + '. Updated ' + escapeHtml(formatDate(state.data.generated_at)) + '.</p>' +
+    container.innerHTML = '<h2>Beach safety and water reports</h2><p class="detail-summary">Official water-quality, swim-risk and posted-flag sources are separate from the Beach Day Forecast. Updated ' + escapeHtml(formatDate(state.data.generated_at)) + '.</p>' +
       '<div class="truth-stack">' + safetyTruthMarkup(quality, "Official water-quality status unavailable") + safetyTruthMarkup(swimRisk, "NWS swim risk unavailable") + safetyTruthMarkup(postedFlag, "Posted flag: check on arrival") + '</div>' +
       '<div class="metric-grid">' + metrics.map(function (metric) { return '<div class="metric"><span>' + escapeHtml(metric[0]) + '</span><strong>' + escapeHtml(metric[1]) + '</strong></div>'; }).join("") + '</div>' +
       '<h3>What is shaping this result</h3><ul class="reason-list">' + (beach.rating.reasons || []).map(function (reason) { return '<li>' + escapeHtml(reason) + '</li>'; }).join("") + hazardMarkup + '</ul>' +
@@ -636,6 +642,12 @@
   async function load() {
     bindControls();
     initializeFromQuery();
+    if (pageType === "detail" && beachSlug) {
+      var plannerAnchor = document.querySelector("[data-shorefeel]");
+      import('/assets/shorefeel-day-planner.mjs?v=20261210-evs10').then(function (m) {
+        return m.mountRegistered(plannerAnchor, 'mi:' + beachSlug);
+      }).catch(function () {});
+    }
     try {
       var endpoint = "/api/beaches" + (beachSlug ? "?slug=" + encodeURIComponent(beachSlug) : "");
       var response = await fetch(endpoint, { headers: { Accept: "application/json" } });

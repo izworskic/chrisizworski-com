@@ -10,10 +10,34 @@ const {forecastWindTurn}=require('../lib/shorefeel/wind-turn.js');
 const {pairedHourlyAir}=require('../lib/shorefeel/paired-hourly.js');
 const BACKTEST=require('../data/shorefeel/backtest-2026-10.json');
 const {observations:NOAA_SNAPSHOT}=require('../data/shorefeel/last-verified-noaa-glsea.json');
+const JULY_RESEARCH=require('../research/shorefeel/noaa/2026-07-15-12z.json');
+const JULY_FIXTURE_DATE='2026-07-15T12:30:00Z';
+function fixtureEnabled(){
+  return process.env.VERCEL_ENV!=='production'&&
+    (process.env.VERCEL_ENV==='preview'||process.env.NODE_ENV==='test');
+}
+function julyFixturePayload(req){
+  if(!fixtureEnabled()||req?.query?.fixtureDate!==JULY_FIXTURE_DATE||
+     req?.query?.place!=='saginaw-bay'||req?.query?.lake!=='huron')return null;
+  return {
+    product:'ShoreFeel',generatedAt:JULY_FIXTURE_DATE,lake:'huron',place:'saginaw-bay',
+    fixture:{
+      dateTime:JULY_FIXTURE_DATE,kind:'historical-research',synthetic:false,
+      sourceDate:'2026-07-15',publicationAuthorized:false,
+      notice:'Historical NOAA model-grid research only. Not intended for publication as a beach forecast. Values describe ambient forecast-area conditions, are not beach measurements, and are not corrected for beach conditions.'
+    },
+    research:JULY_RESEARCH
+  };
+}
+function requestNow(req){
+  const fixture=fixtureEnabled()&&req?.query?.fixtureDate===JULY_FIXTURE_DATE&&
+    req?.query?.place==='saginaw-bay'&&req?.query?.lake==='huron';
+  return fixture?new Date(JULY_FIXTURE_DATE):new Date();
+}
 const GLSEA_CSV='https://apps.glerl.noaa.gov/erddap/tabledap/glsea_avgtemps_3.csv?Year%2CDay%2CSup%2CMich%2CHuron%2CErie%2COnt&Year%3E%3D2026';
 const LT_AVG='https://apps.glerl.noaa.gov/erddap/tabledap/glerlLTAvgTemp.csv?lake%2CdayOfYear%2Ctemperature&dayOfYear=';
 const GRID={dataset:'GLSEA_ACSPO_GCS',graph:'https://apps.glerl.noaa.gov/erddap/griddap/GLSEA_ACSPO_GCS.graph',
-  source:'NOAA GLSEA ACSPO satellite-derived surface analysis (about 1.4 km pixels, daily)'};
+  source:'NOAA GLSEA ACSPO daily analyzed surface-temperature product (about 1.4 km pixels); analysis date is not per-pixel acquisition time'};
 // One small box per destination covering all of its cells, last four daily grids.
 // ERDDAP's [last-3:1:last] is an INDEX range (four days); [(last-3)] would be seconds.
 function gridUrl(place){
@@ -48,7 +72,7 @@ async function jsonResponse(url,ms=3600){
   if(!r.ok)throw new Error('weather source status '+r.status);
   return r.json();
 }
-async function weatherFor(place){
+async function weatherFor(place,now=new Date()){
   const point=await jsonResponse('https://api.weather.gov/points/'+place.lat.toFixed(4)+','+place.lon.toFixed(4));
   // Never silently use a marine forecast for a beach-air or inland reference.
   if(place.expectType&&point?.properties?.type!==place.expectType)
@@ -59,7 +83,7 @@ async function weatherFor(place){
   // Match the existing US regional ShoreFeel NWS issuance policy. Retrieval
   // time and valid forecast hours do not establish when a forecast was issued.
   const issueMs=Date.parse(response?.properties?.updateTime||'');
-  const age=Date.now()-issueMs;
+  const age=now.getTime()-issueMs;
   if(!Number.isFinite(age)||age>18*3600000||age< -3600000)
     throw new Error('NWS hourly forecast issue time is missing or stale');
   const props=point?.properties||{};
@@ -97,7 +121,7 @@ async function buildBeachForecast(placeKey,cells,now){
   const leadGrids=await Promise.allSettled(targets.map(t=>t.leadH===0?Promise.resolve(nowGrid):modelBox(cycle,hoursSince(cycle,t.when),box)));
   const leads=targets.map((t,k)=>({leadH:t.leadH,startsAt:new Date(cycle.time.getTime()+hoursSince(cycle,t.when)*3600000).toISOString(),
     grid:leadGrids[k].status==='fulfilled'?leadGrids[k].value:null})).filter(l=>l.grid&&Object.keys(l.grid).length);
-  // The model's state when the level was observed, so change is measured from the right moment.
+  // GLSEA's daily analysis date is not a per-pixel acquisition timestamp; do not downscale it into hourly water observations.
   const refCache=new Map();
   const refFor=async iso=>{
     if(!refCache.has(iso)){
@@ -109,14 +133,15 @@ async function buildBeachForecast(placeKey,cells,now){
   for(const b of beaches){
     const m=cells?.[b.satKey];
     if(!m||!Number.isFinite(m.tempF))continue;
-    const level={kind:'satellite',tempF:m.tempF,observedAt:m.observedAt};
-    const f=BF.beachForecast(b,level,await refFor(m.observedAt),leads);
+    const level={kind:'satellite',tempF:m.tempF,analysisAt:m.analysisAt,observationAt:null,observationTimeAvailable:false,
+      timeSemantics:'GLSEA daily analysis reference time; per-pixel acquisition time unavailable'};
+    const f=BF.beachForecast(b,level,await refFor(m.analysisAt),leads);
     if(f)out.push(f);
   }
-  if(!out.length)return {status:'unavailable',reason:'No beach had both a recent measured level and a model reference',cycle:cycle.time.toISOString()};
+  if(!out.length)return {status:'unavailable',reason:'No beach had both an eligible recent GLSEA analysis and a model reference',cycle:cycle.time.toISOString()};
   return {status:'available',cycle:cycle.time.toISOString(),beaches:out,
     source:{name:'NOAA Lake Michigan-Huron Operational Forecast System (LMHOFS)',url:'https://tidesandcurrents.noaa.gov/ofs/lmhofs/lmhofs.html'},
-    method:'Measured level (NOAA satellite pixel) plus the lake model\'s own forecast change. The model\'s absolute temperature is not used: it ran about 3.8°F off buoys.',
+    method:'Daily analyzed NOAA satellite surface temperature plus the lake-model forecast change. GLSEA analysis date is not per-pixel acquisition time; absolute model temperature is not used because it ran about 3.8°F off buoys.',
     validation:{period:BACKTEST.period,n24h:BACKTEST.leadResults['24h'].n,
       errorNowF:BACKTEST.satelliteVsBuoyMAE_F,error24hF:BACKTEST.leadResults['24h'].persistencePlusModelChangeMAE_F,error48hF:BACKTEST.leadResults['48h'].persistencePlusModelChangeMAE_F,
       coolingWatch:{caughtRealDrops:BACKTEST.coolingWatch.caught,of:BACKTEST.coolingWatch.realDrops3F,precisionPct:BACKTEST.coolingWatch.precisionPct},
@@ -136,17 +161,23 @@ module.exports=async function handler(req,res){
   if((placeKey&&!Object.hasOwn(DESTINATIONS,placeKey))||!Object.hasOwn(LAKES,requested)||placeKey&&DESTINATIONS[placeKey].lake!==requested){
     res.setHeader('Cache-Control','no-store');return res.status(400).json({error:'Unsupported lake or destination'});
   }
-  res.setHeader('Cache-Control','public, s-maxage=900, stale-while-revalidate=86400');
   if(req.method==='HEAD')return res.status(200).end();
+  const historicalFixture=julyFixturePayload(req);
+  if(historicalFixture){
+    res.setHeader('Cache-Control','no-store');
+    res.setHeader('X-ShoreFeel-Fixture-Date',JULY_FIXTURE_DATE);
+    return res.status(200).json(historicalFixture);
+  }
+  const now=requestNow(req);
+  res.setHeader('Cache-Control','public, s-maxage=900, stale-while-revalidate=86400');
   const place=DESTINATIONS[placeKey]||null;
-  const now=new Date();
   const [analysis,alternative,nearby,forecast,grid,inlandForecast,fixedMarine]=await Promise.allSettled([
     textResponse(SOURCE,4500),
     textResponse(GLSEA_CSV,4500),
     place?textResponse('https://www.ndbc.noaa.gov/data/realtime2/'+place.station+'.txt',3700):Promise.resolve(null),
-    place?weatherFor(place.forecastReference||place):Promise.resolve(null),
+    place?weatherFor(place.forecastReference||place,now):Promise.resolve(null),
     place?gridCellsFor(place,now):Promise.resolve(null),
-    placeKey==='saginaw-bay'?weatherFor(INLAND_BAY_COUNTY):Promise.resolve(null),
+    placeKey==='saginaw-bay'?weatherFor(INLAND_BAY_COUNTY,now):Promise.resolve(null),
     placeKey==='saginaw-bay'?textResponse('https://www.ndbc.noaa.gov/data/realtime2/SBLM4.txt',2600):Promise.resolve(null)
   ]);
 
@@ -244,7 +275,7 @@ module.exports=async function handler(req,res){
   const decisionWindows=place?Object.fromEntries(['swim','family','paddle','relax'].map(a=>[a,decisionWindow(periods,a,now,forecast.status==='fulfilled'?forecast.value?.issuedAt:null)])):null;
   return res.status(200).json({
     product:'ShoreFeel',generatedAt:now.toISOString(),
-    source:{name:'NOAA GLERL GLSEA 3',url:analysisUrl,mode:analysisMode,method:'Daily satellite-derived whole-lake surface mean; some pixels may use historical nearby passes or smoothing.'},
+    source:{name:'NOAA GLERL GLSEA 3',url:analysisUrl,mode:analysisMode,method:'Daily analyzed surface product. NOAA documents a ±10-day input window, a ±2-day fallback when a bracketing pair is unavailable, and spatial/temporal fill. The analysis date is not a per-pixel satellite acquisition time.'},
     lake:requested,lakes,normal,beachForecast,
     water:water?{...water,beach:place.beach.name}:null,
     beachFeel:shorelineFeel,shorelinePhysics:physicalScenarios,
@@ -252,7 +283,10 @@ module.exports=async function handler(req,res){
     hourlyAirComparison:shorelineHourlyComparison,
     local,regionalSatellite:satellite,weatherNow:current,assessments,
     weatherWindow:windows?.relax||null,weatherWindows:windows,decisionWindows,
-    limitations:['Lakewide surface average is not a beach temperature and is never used as one.','A buoy reading represents its stated location and depth, not nearby sand or harbor water.','A satellite pixel is a daily offshore surface estimate, not a beach thermometer.','Comfort descriptions are qualitative and are not swim-safety determinations.'],
+    limitations:['Lakewide surface average is not a beach temperature and is never used as one.','A buoy reading represents its stated location and depth, not nearby sand or harbor water.','A satellite pixel is a daily offshore surface analysis, not a beach thermometer or time-stamped per-pixel acquisition. NOAA may use source imagery within ±10 days and fill missing pixels.','Daily water analysis cannot resolve sub-daily lake-breeze onset or arrival.','Comfort descriptions are qualitative and are not swim-safety determinations.'],
     links:{buoys:'/great-lakes-buoys/',beaches:'/great-lakes-beaches/'}
   });
 };
+module.exports.requestNow=requestNow;
+module.exports.julyFixturePayload=julyFixturePayload;
+module.exports.JULY_FIXTURE_DATE=JULY_FIXTURE_DATE;

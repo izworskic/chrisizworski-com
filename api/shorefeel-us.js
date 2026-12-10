@@ -2,7 +2,7 @@
 // NWS-only expansion outside Michigan. No Open-Meteo free API, no location
 // inference from the request, no fabricated bathing-water observations.
 const {bySlug,validLocation,officialNwsUrl,interpret,unavailable}=require('../lib/shorefeel/us-coast.js');
-const {nearbyWater}=require('../lib/shorefeel/nearshore-noaa.js');
+const {nearbyWater,verifyWaterPixel}=require('../lib/shorefeel/nearshore-noaa.js');
 const HEADERS={'User-Agent':'ChrisIzworski-ShoreFeel/2.0 (https://chrisizworski.com/great-lakes-beaches/around-the-lakes/)',
   Accept:'application/geo+json, application/json'};
 async function nws(url){
@@ -45,21 +45,24 @@ async function lookup(beach,now=new Date(),options={}){
   try{
     // NOAA is optional and runs concurrently with the official NWS fetch.
     // A NOAA outage may not replace or invent the NWS air answer.
-    const waterPromise=options.includeWater===false?Promise.resolve(null):nearbyWater(beach,now);
+    const waterReader=options.nearbyWater||nearbyWater,waterVerifier=options.verifyWaterPixel||verifyWaterPixel;
+    const waterPromise=options.includeWater===false?Promise.resolve(null):waterReader(beach,now).then(w=>waterVerifier(w,beach.lake,now));
     const selected=await landPointFor(beach,options);
     if(!selected)return unavailable(beach,'NWS could not confirm a land-area forecast sufficiently close to this shoreline.');
     const url=officialNwsUrl(selected.point.properties.forecastHourly);
     if(!url)return unavailable(beach,'No validated official NWS hourly forecast endpoint was provided.');
     const hourly=await (options.read||nws)(url);
     const answer=interpret(beach,selected.point,hourly,now,await waterPromise);
+    answer.lake=beach.lake;
     if((beach.epaId||options.unified)&&answer.status==='forecast-based'){
       answer.reference={...selected.reference};
       if(beach.epaId)answer.epaRecord={beachId:beach.epaId,inventoryYear:2025};
       answer.scope+=' The NWS land forecast was checked at a point within about 2 km of the mapped beach location; this is not measured air on the sand.';
     }
-    if(options.unified&&answer.status==='forecast-based'){
-      answer.gridUrl=url;
-      if(options.includeWater!==false)answer.hours=require('../lib/shorefeel/us-coast.js').forecastHours(hourly,now);
+    if(answer.status==='forecast-based'){
+      if(options.unified)answer.gridUrl=url;
+      if(options.includeWater!==false)answer.hours=require('../lib/shorefeel/visit-planner.js').attachHourEvidence(
+        require('../lib/shorefeel/us-coast.js').forecastHours(hourly,now),beach,answer.shorelineRealFeel?.water,now);
     }
     return answer;
   }catch{return unavailable(beach,'The National Weather Service forecast could not be retrieved.');}
@@ -67,6 +70,11 @@ async function lookup(beach,now=new Date(),options={}){
 async function handler(req,res){
   // Data JSON endpoints must never be indexed as public landing pages.
   res.setHeader('X-Robots-Tag','noindex, nofollow');
+  // The map/detail July fixture is static and source-controlled; only preview/test requests may use it.
+  // Production always falls through to the live NWS/ECCC/NOAA path, even if fixtureDate is supplied.
+  if(req?.query?.fixtureDate==='2026-07-15T12:30:00Z'&&
+     process.env.VERCEL_ENV!=='production'&&(process.env.VERCEL_ENV==='preview'||process.env.NODE_ENV==='test'))
+    return require('../lib/shorefeel/july-fixture.js').handle(req,res);
   // Additive contract: legacy ?beach= remains unchanged.
   if(req?.query?.id!==undefined||req?.query?.ids!==undefined){
     const {handleUnified}=require('../lib/shorefeel/unified-conditions.js');

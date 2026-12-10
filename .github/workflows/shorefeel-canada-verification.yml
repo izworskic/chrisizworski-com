@@ -1,6 +1,9 @@
 name: ShoreFeel Canada Ontario release verification
 
 on:
+  push:
+    branches:
+      - feat/shorefeel-unified-summer-experience
   pull_request:
     paths:
       - 'api/shorefeel-ca.js'

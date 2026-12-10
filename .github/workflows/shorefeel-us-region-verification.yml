@@ -1,6 +1,9 @@
 name: ShoreFeel US region release checks
 
 on:
+  push:
+    branches:
+      - feat/shorefeel-unified-summer-experience
   pull_request:
     paths:
       - 'data/shorefeel-us-coast.json'

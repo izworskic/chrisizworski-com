@@ -73,3 +73,23 @@ test('NWS points grid identity and NOAA SBLM4 sensor have honest API provenance'
   assert.equal(blocked.local.forecastStatus,'unavailable');
  }finally{global.fetch=original;}
 });
+
+test('lake normalizer ignores jurisdiction metadata before Great Lakes basin matching',()=>{const {normalizeLake}=require('../lib/shorefeel/nearshore-noaa.js');assert.equal(normalizeLake('Lake Huron (Michigan jurisdiction)'),'Lake Huron');assert.equal(normalizeLake('Lake Erie - Michigan jurisdiction'),'Lake Erie');assert.equal(normalizeLake('Lake Michigan (Michigan jurisdiction)'),'Lake Michigan');assert.equal(normalizeLake('Saginaw Bay'),'Lake Huron');});
+
+test('Port Crescent day-use point is the documented Saginaw Bay / Lake Huron shoreline, not the campground entrance',()=>{
+ const b=require('../data/beaches.json').beaches.find(x=>x.slug==='port-crescent-state-park');
+ assert.equal(b.lat,44.0018);assert.equal(b.lng,-83.0732);assert.equal(b.lake,'Lake Huron');
+ assert.match(b.coordinateSource,/21MICH_WQX-320262/);assert.match(b.coordinatePrecision,/not a park entrance or campground pin/);
+});
+
+test('GLSEA pixel exposes daily analysis time without inventing a per-pixel observation time',()=>{
+ const {parseGLSEAGridCsv}=require('../lib/shorefeel/engine.js');
+ const now=new Date('2026-12-09T12:00:00Z');
+ const csv='time,latitude,longitude,sst\nUTC,degrees_north,degrees_east,degree_C\n2026-12-09T12:00:00Z,43,-86,18.0';
+ const parsed=parseGLSEAGridCsv(csv,[{key:'shore',lat:43,lon:-86,maxKm:4}],now).shore;
+ assert.equal(parsed.analysisAt,'2026-12-09T12:00:00.000Z');
+ assert.equal(parsed.observationAt,null);
+ assert.equal(parsed.observationTimeAvailable,false);
+ assert.match(parsed.timeSemantics,/analysis reference time/);
+ assert.match(parsed.timeSemantics,/acquisition time unavailable/);
+});

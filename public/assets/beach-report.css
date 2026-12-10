@@ -453,6 +453,29 @@ button {
   font-size: 14px;
 }
 
+.season-panel .season-planner-lead {
+  max-width: 76ch;
+  margin-top: 8px;
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.season-panel .season-planner-lead a {
+  color: #145b75;
+  font-weight: 750;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.card-season-reason {
+  display: block;
+  margin: 3px 0 0;
+  color: var(--ink-soft);
+  font-size: 11px;
+  font-weight: 650;
+  line-height: 1.35;
+}
+
 .season-panel.is-paused {
   border-color: #d8d3c5;
   background: linear-gradient(110deg, #f4f0e8, #f8faf8);
@@ -1788,4 +1811,17 @@ body[data-beach-report-page="detail"] .shorefeel-primary[data-status="forecast"]
   body[data-beach-report-page="detail"] .shorefeel-primary[data-status="forecast"] .shorefeel-main strong[data-shorefeel-value]{
     font-size:clamp(65px,17vw,83px) !important;
   }
+}
+
+/* Preserve the first-screen hourly decision on compact phones; keep 44px controls and readable type. */
+@media(max-width:700px){
+ body[data-beach-report-page="detail"] .shorefeel-place-inner{padding:12px 0 8px}
+ body[data-beach-report-page="detail"] .shorefeel-primary{margin-top:4px;padding:11px 16px}
+}
+
+/* Keep the visit-hour selector and quick picks compact above the primary number on narrow phones. */
+@media(max-width:540px){
+ body[data-beach-report-page="detail"] .sf-day-controls{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:6px}
+ body[data-beach-report-page="detail"] .sf-day-actions{grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
+ body[data-beach-report-page="detail"] .sf-day-actions button{font-size:.70rem;line-height:1.15;padding:.35rem;min-height:44px}
 }

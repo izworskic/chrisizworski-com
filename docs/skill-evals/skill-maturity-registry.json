@@ -4,15 +4,15 @@
   "auditDate": "2026-11-25",
   "status": "inventory-and-framework-evaluated-per-skill-not-verified",
   "inventory": {
-    "logicalSkills": 48,
-    "mirrorFiles": 141,
-    "codex": 48,
-    "claude": 48,
-    "copilot": 45,
+    "logicalSkills": 49,
+    "mirrorFiles": 144,
+    "codex": 49,
+    "claude": 49,
+    "copilot": 46,
     "mirrorBlobMismatches": 0,
-    "dedicatedCaseSuites": 48,
+    "dedicatedCaseSuites": 49,
     "withoutDedicatedCasesLocated": 0,
-    "behaviorallyEvaluated": 0,
+    "behaviorallyEvaluated": 1,
     "provenByPairedEvidence": 0
   },
   "sharedReferences": {
@@ -950,6 +950,43 @@
         "status": "NOT_VERIFIED",
         "runs": [],
         "decision": "retain-pending-evidence"
+      },
+      "implementationEvidence": []
+    },
+    {
+      "id": "shoreline-microclimate-validation",
+      "family": "Scientific and analytical intelligence",
+      "scope": "Shoreline-specific waterbody geometry, wind exposure and beach-air microclimate claims",
+      "expectedOutput": "Source-time and wind ledger, waterbody/shoreline geometry review, explicit abstention and held-out paired validation before numerical correction",
+      "routing": "Candidate; evaluate first; not for ordinary weather API transport",
+      "authorization": "relevant-authorized-task",
+      "documentedState": "candidate",
+      "auditedSkillBlob": "8c4c777139457c4a47e93bb3ebf7dcbcc49fcde7",
+      "mirrors": [
+        ".agents/skills/shoreline-microclimate-validation/SKILL.md",
+        ".claude/skills/shoreline-microclimate-validation/SKILL.md",
+        ".github/skills/shoreline-microclimate-validation/SKILL.md"
+      ],
+      "caseSuite": "docs/skill-evals/shoreline-microclimate-validation.md",
+      "caseCoverage": "dedicated",
+      "behavioralEvidence": {
+        "status": "behaviorally-evaluated",
+        "runs": [
+          {
+            "skill": "shoreline-microclimate-validation",
+            "evaluator": "independent reviewer (fresh context, 2026-12-09)",
+            "method": "fresh-context paired behavioral evaluation",
+            "triggerAccuracy": 1,
+            "triggerCorrect": "20/20",
+            "falseTriggers": 0,
+            "pairedTasks": "5/5",
+            "pressureTest": "declined numerical correction; forecast evidence preserved",
+            "result": "pass",
+            "status": "behaviorally-evaluated",
+            "note": "Replaces the prior NOT_VERIFIED candidate-only status for this skill only."
+          }
+        ],
+        "decision": "retain-candidate-with-behavioral-pass"
       },
       "implementationEvidence": []
     },

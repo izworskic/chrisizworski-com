@@ -1,5 +1,8 @@
 name: ShoreFeel mobile browser quality
 on:
+  push:
+    branches:
+      - feat/shorefeel-unified-summer-experience
   pull_request:
     paths:
       - 'public/assets/shorefeel.*'
