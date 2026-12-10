@@ -231,8 +231,11 @@ async function start(){
     const bayResponse=await bayResponsePromise,bayPacket=await bayResponse.json();
     assert.equal(bayPacket.results[0].water,null,'Bay City fixture must not inherit Grand Haven nearshore water');
     await page.waitForFunction(()=>document.querySelector('#gl-name')?.textContent==='Bay City State Recreation Area'&&
-     document.querySelector('#gl-forecast-mount .sf-day-primary-metric strong')?.textContent==='83°F'&&
+     document.querySelector('#gl-forecast-mount .sf-day-primary-metric strong')?.textContent==='82°F'&&
+     document.querySelector('#gl-forecast-mount .sf-day-verdict-time')?.textContent.trim()&&
      document.querySelector('#gl-forecast-mount .sf-day-water')?.textContent.includes('No qualified water context is available'),{timeout:15000});
+    await waitForSettledPlanner(page,390,'Bay City July fixture');
+    assert.match(await page.locator('#gl-forecast-mount .sf-day-verdict-water-note').innerText(),/No qualified water estimate is available; this recommendation uses forecast air and wind only/);
     assert.match(qualificationText,/average for the whole lake/i);
     await page.screenshot({path:path.join(OUT,'shorefeel-july-bay-detail-390.png'),fullPage:true});
     await page.locator('#gl-search').fill('Agawa Bay');
@@ -241,7 +244,7 @@ async function start(){
     await agawa.click();
     await page.waitForFunction(()=>document.querySelector('#gl-name')?.textContent.includes('Agawa Bay')&&
      document.querySelector('#gl-forecast-mount .sf-day-primary-metric strong')?.textContent==='79°F'&&
-     document.querySelector('#gl-forecast-mount .sf-day-provider')?.textContent.includes('Environment and Climate Change Canada'));
+     document.querySelector('#gl-forecast-mount .sf-day-provider')?.textContent.includes('Environment and Climate Change Canada')&&\n     document.querySelector('#gl-forecast-mount .sf-day-verdict-time')?.textContent.trim());
     assert.equal(await page.locator('#gl-forecast-mount select option').count(),3);
     await page.locator('#gl-search').fill('Inverhuron Provincial Park');
     await page.waitForFunction(()=>document.querySelector('#gl-map .gl-temperature')?.textContent==='78°F',{timeout:15000});
@@ -249,8 +252,8 @@ async function start(){
     await inverhuron.click();
     await page.waitForFunction(()=>document.querySelector('#gl-name')?.textContent==='Inverhuron Provincial Park'&&
      document.querySelector('#gl-forecast-mount .sf-day-primary-metric strong')?.textContent==='78°F'&&
-     document.querySelector('#gl-forecast-mount .sf-day-provider')?.textContent.includes('Upcoming forecast'));
-    assert.match(await page.locator('#gl-forecast-mount .sf-day-provider').innerText(),/Upcoming forecast/);
+     document.querySelector('#gl-forecast-mount .sf-day-provider')?.textContent.includes('Upcoming forecast')&&\n     document.querySelector('#gl-forecast-mount .sf-day-verdict-time')?.textContent.trim());
+    await waitForSettledPlanner(page,390,'Inverhuron July upcoming fixture');\n    assert.match(await page.locator('#gl-forecast-mount .sf-day-provider').innerText(),/Upcoming forecast/);
     await page.screenshot({path:path.join(OUT,'shorefeel-july-eccc-upcoming-390.png'),fullPage:true});
    }
    await context.close();
