@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en-US">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Snow Day Calculator: Chance of a Snow Day Tomorrow</title>
+<meta name="description" content="Will school be closed tomorrow? Enter your town or ZIP for the chance of a snow day from tonight's NWS forecast, ice, wind chill and your local snow normal.">
+<link rel="canonical" href="https://chrisizworski.com/snow-day-calculator/">
+<meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1">
+<meta name="theme-color" content="#16324a">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Chris Izworski">
+<meta property="og:title" content="Snow Day Calculator: Chance of a Snow Day Tomorrow">
+<meta property="og:description" content="The chance of a snow day for your town, from tonight's National Weather Service forecast and how much snow your area normally handles.">
+<meta property="og:url" content="https://chrisizworski.com/snow-day-calculator/">
+<meta property="og:image" content="https://chrisizworski.com/og-image.png">
+<meta property="og:image:alt" content="Chris Izworski winter weather tools">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Snow Day Calculator: Chance of a Snow Day Tomorrow">
+<meta name="twitter:description" content="The chance of a snow day for your town, from tonight's NWS forecast and your area's normal snowfall.">
+<meta name="twitter:image" content="https://chrisizworski.com/og-image.png">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<link rel="stylesheet" href="/assets/snow-day-calculator.css?v=20261210-v1">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Person",
+      "@id": "https://chrisizworski.com/#person",
+      "name": "Chris Izworski",
+      "url": "https://chrisizworski.com/",
+      "homeLocation": { "@type": "Place", "name": "Bay City, Michigan" }
+    },
+    {
+      "@type": "WebPage",
+      "@id": "https://chrisizworski.com/snow-day-calculator/#page",
+      "url": "https://chrisizworski.com/snow-day-calculator/",
+      "name": "Snow Day Calculator: Chance of a Snow Day Tomorrow",
+      "description": "Chance of a school snow day for any U.S. town or ZIP, from the National Weather Service forecast, ice, wind chill and the area's normal seasonal snowfall.",
+      "dateModified": "2026-12-10",
+      "inLanguage": "en-US",
+      "author": { "@id": "https://chrisizworski.com/#person" },
+      "publisher": { "@id": "https://chrisizworski.com/#person" },
+      "isPartOf": { "@id": "https://chrisizworski.com/#website" }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://chrisizworski.com/" },
+        { "@type": "ListItem", "position": 2, "name": "Tools", "item": "https://chrisizworski.com/tools/" },
+        { "@type": "ListItem", "position": 3, "name": "Snow Day Calculator", "item": "https://chrisizworski.com/snow-day-calculator/" }
+      ]
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<header class="site-header">
+  <a class="site-name" href="/">Chris Izworski</a>
+  <nav class="site-nav" aria-label="Primary navigation">
+    <a href="/">Home</a>
+    <a href="/tools/">Tools</a>
+    <a href="/guides/">Guides</a>
+    <a href="/great-lakes/">Great Lakes</a>
+    <a href="/about/">About</a>
+  </nav>
+</header>
+
+<main id="main">
+  <section class="sd-hero">
+    <p class="kicker">Free · National Weather Service forecast · updated through the day</p>
+    <h1>Snow Day Calculator</h1>
+    <p class="sd-lede">Will school be closed tomorrow? Enter your town or ZIP code. You get the chance of a snow day for the next school morning, based on tonight's NWS forecast for snow, ice and wind chill, and on how much snow your area normally handles.</p>
+  </section>
+
+  <section class="sd-tool" aria-labelledby="sd-tool-title" data-no-ads>
+    <h2 id="sd-tool-title" class="sr-only">Check your town</h2>
+    <form class="sd-form" id="sdForm" role="search" autocomplete="off">
+      <label for="sdPlace">Town, city or ZIP code (U.S.)</label>
+      <div class="sd-row">
+        <input id="sdPlace" name="q" type="search" inputmode="search" placeholder="Grand Rapids, MI or 49503" maxlength="100" required>
+        <button type="submit" class="sd-go">Check</button>
+      </div>
+      <button type="button" class="sd-locate" id="sdLocate">Use my location</button>
+    </form>
+    <nav class="sd-picks" aria-label="Snow day chances for example towns">
+      <span>Try:</span>
+      <a href="?q=Grand%20Rapids%2C%20MI">Grand Rapids</a>
+      <a href="?q=Detroit%2C%20MI">Detroit</a>
+      <a href="?q=Flint%2C%20MI">Flint</a>
+      <a href="?q=Lansing%2C%20MI">Lansing</a>
+      <a href="?q=Bay%20City%2C%20MI">Bay City</a>
+      <a href="?q=Traverse%20City%2C%20MI">Traverse City</a>
+      <a href="?q=Marquette%2C%20MI">Marquette</a>
+      <a href="?q=Buffalo%2C%20NY">Buffalo</a>
+      <a href="?q=Rochester%2C%20NY">Rochester</a>
+      <a href="?q=Syracuse%2C%20NY">Syracuse</a>
+      <a href="?q=Cleveland%2C%20OH">Cleveland</a>
+      <a href="?q=Erie%2C%20PA">Erie</a>
+      <a href="?q=Pittsburgh%2C%20PA">Pittsburgh</a>
+      <a href="?q=Chicago%2C%20IL">Chicago</a>
+      <a href="?q=Milwaukee%2C%20WI">Milwaukee</a>
+      <a href="?q=Minneapolis%2C%20MN">Minneapolis</a>
+      <a href="?q=Boston%2C%20MA">Boston</a>
+      <a href="?q=New%20York%2C%20NY">New York City</a>
+      <a href="?q=Philadelphia%2C%20PA">Philadelphia</a>
+      <a href="?q=Richmond%2C%20VA">Richmond</a>
+      <a href="?q=Charlotte%2C%20NC">Charlotte</a>
+      <a href="?q=Denver%2C%20CO">Denver</a>
+    </nav>
+
+    <div class="sd-result" id="sdResult" aria-live="polite" hidden>
+      <p class="sd-place" id="sdPlaceName"></p>
+      <div class="sd-dial">
+        <p class="sd-percent" id="sdPercent">--</p>
+        <div>
+          <p class="sd-verdict" id="sdVerdict"></p>
+          <p class="sd-morning" id="sdMorning"></p>
+        </div>
+      </div>
+      <p class="sd-note" id="sdNote" hidden></p>
+      <h3>What is driving the number</h3>
+      <ul class="sd-factors" id="sdFactors"></ul>
+      <p class="sd-meta" id="sdMeta"></p>
+      <p class="sd-disclaimer">An estimate from forecast data, not a school announcement. Your district decides, usually early in the morning. Check its website, app or local news before you plan the day.</p>
+    </div>
+    <p class="sd-status" id="sdStatus" role="status"></p>
+    <noscript><p class="sd-status">The calculator needs JavaScript. The National Weather Service forecast for your area is at <a href="https://www.weather.gov/">weather.gov</a>.</p></noscript>
+  </section>
+
+  <section class="sd-answers" aria-labelledby="sd-how">
+    <h2 id="sd-how">How does the snow day calculator work?</h2>
+    <p>The calculator reads the National Weather Service forecast for your exact spot and looks at the hours that matter for a school morning: snow that falls from 6 p.m. the evening before through 8 a.m., plus half of any snow earlier that day still on the roads, ice from freezing rain over the same hours, and the coldest wind chill between 5 and 8 a.m. when buses run. It compares the snow with how much your area normally gets in a season, because that sets how much it takes to close schools there. Active NWS winter storm, ice storm, blizzard and extreme cold warnings raise the floor. The result is one percentage with every factor listed under it, so you can see why the number is high or low and check it against the forecast yourself.</p>
+
+    <h2>How much snow does it take to close school?</h2>
+    <p>It depends on where you live. Places that rarely see snow have few plows and little practice, so an inch or two can close schools, while snow belt districts drive through several inches. The calculator turns that into a local closing threshold from the area's normal seasonal snowfall at the nearest long-record NOAA station. Atlanta, with under 2 inches in a normal season, gets a threshold of about 1.5 inches overnight. Detroit, at about 44 inches a season, lands near 5 inches. Buffalo, at about 94 inches, needs about 9, and the Lake Superior snow belt tops out at 12. These thresholds are the calculator's own rule, not district policy, and timing matters too: snow that ends at midnight is easier to plow than snow at 6 a.m.</p>
+
+    <h2>Do ice and extreme cold close schools too?</h2>
+    <p>Yes, and often faster than snow. A tenth of an inch of freezing rain makes roads and sidewalks dangerous anywhere, so the calculator treats measurable ice overnight as a strong closing signal on its own, and a quarter inch or more as a very strong one. Cold works the other way around: districts close when wind chills at bus time make waiting outside unsafe, and the line is lower in places used to bitter cold. The calculator sets that line from the same local snow normal, from about minus 25 in the snowiest places to around 10 above where winters are mild, and compares it with the coldest forecast wind chill between 5 and 8 a.m. An NWS extreme cold or wind chill warning also raises the estimate.</p>
+
+    <h2>Is a snow day or a two-hour delay more likely?</h2>
+    <p>When the forecast snow is well short of the local closing threshold but not trivial, or the wind chill is close to the cold line without crossing it, a delay is often the middle choice: it buys plow crews and road checks a couple of hours of daylight. The calculator flags those mornings with a note that a delay may be more likely than a full closure. A late-arriving storm can flip that the other way, since snow falling during the morning drive is harder to manage than snow that stopped overnight. Use the factor list to judge: snow near or above the threshold, ice, or an active winter storm warning point toward closing; a light total that ends early points toward a normal day or a delay.</p>
+
+    <h2>How accurate is the snow day calculator?</h2>
+    <p>Treat it as a well-reasoned guide, not a promise. The weather inputs come straight from the National Weather Service forecast and active alerts, and the local snow normals come from NOAA station records, but the way those inputs turn into a percentage is a transparent rule, not a model trained on past school closings, and it has not yet been checked against a record of real closings. Forecasts also change, especially more than a day out, so the number is most useful the evening before. Districts weigh things no forecast shows, such as road crews, staffing and what neighboring districts do. If the estimate and your district disagree, the district wins. Coverage is the United States only for now.</p>
+  </section>
+
+  <section class="sd-related" aria-labelledby="sd-related-title">
+    <h2 id="sd-related-title">More winter weather tools</h2>
+    <ul>
+      <li><a href="/michigan-snow-totals/">Michigan Snow Totals Today</a>: official NWS snowfall reports by town.</li>
+      <li><a href="/national-tools/white-christmas/">White Christmas Calculator</a>: this year's odds of snow on the ground December 25.</li>
+      <li><a href="/holiday-travel/">Holiday Travel Day Picker</a>: winter storm odds for your flight days.</li>
+      <li><a href="/michigan-ice/">Michigan Ice Report</a>: how much cold it has taken to build lake ice.</li>
+    </ul>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <p>Built by <a href="https://chrisizworski.com/chris-izworski/">Chris Izworski</a>, a former county 911 director and emergency manager in Michigan. Forecasts and alerts are the National Weather Service's and snowfall normals are NOAA's; always follow your district's announcement and NWS warnings.</p>
+  <p><a href="/tools/">All tools</a> · <a href="/guides/">Guides</a> · <a href="/great-lakes/">Great Lakes</a></p>
+  <p>© 2026 Chris Izworski</p>
+</footer>
+
+<script src="/assets/snow-day-calculator.js?v=20261210-v1" defer></script>
+</body>
+</html>
