@@ -26,6 +26,19 @@ test('preview detail fixture preserves ECCC upcoming status and visit hours',asy
  assert.equal(row.validAt,'2026-07-15T13:00:00Z');assert.ok(Date.parse(row.validUntil)>Date.parse(JULY_FIXTURE_DATE));
  assert.equal(row.hours.length,3);assert.equal(row.fixture,true);
 });
+test('Grand Haven fixture separates warmest, calmest and synthesized best-balance hours',async()=>{
+ process.env.VERCEL_ENV='preview';
+ const res=response();
+ await handler({method:'GET',query:{id:'epa:MI000340',fixtureDate:JULY_FIXTURE_DATE}},res);
+ assert.equal(res.statusCode,200);
+ const {plannerModel}=await import('../public/assets/shorefeel-day-planner.mjs');
+ const row=res.body.results[0],model=plannerModel(row,Date.parse(JULY_FIXTURE_DATE));
+ assert.equal(model.warmer.validAt,'2026-07-15T12:00:00.000Z');
+ assert.equal(model.lighter.validAt,'2026-07-15T13:00:00.000Z');
+ assert.equal(model.bestBalance.validAt,'2026-07-15T14:00:00.000Z');
+ assert.equal(new Set([model.warmer.validAt,model.lighter.validAt,model.bestBalance.validAt]).size,3,
+  'the synthetic fixture must distinguish both shortcuts from the combined recommendation');
+});
 test('production ignores the historical fixture parameter',async()=>{
  const previousNode=process.env.NODE_ENV;
  process.env.VERCEL_ENV='production';process.env.NODE_ENV='production';
