@@ -82,3 +82,22 @@
 .gl-results button[aria-pressed=true] .gl-result-water{color:#fff}
 .gl-results button[aria-pressed=false]:hover{background:#edf5f4;color:#194955}
 .gl-results button[aria-pressed=true]:hover{background:#175968;color:#fff}
+
+/* Desktop composition follows the visitor's task: map first, selected decision beneath it. */
+@media(min-width:901px){
+ .gl-workspace:not(.has-selection){grid-template-columns:minmax(0,1fr)}
+ .gl-workspace:not(.has-selection) .gl-detail-area{display:none}
+ .gl-workspace:not(.has-selection) #gl-map{height:clamp(420px,55vh,560px)}
+ .gl-workspace.has-selection{grid-template-columns:minmax(0,1fr);gap:10px}
+ .gl-workspace.has-selection #gl-map{height:clamp(360px,42vh,460px)}
+ .gl-workspace.has-selection .gl-detail-area{width:100%;max-width:none}
+ .gl-workspace.has-selection .gl-detail{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:22px;align-items:start}
+ .gl-workspace.has-selection .gl-detail>h2,
+ .gl-workspace.has-selection .gl-detail>.gl-muted,
+ .gl-workspace.has-selection .gl-detail>#gl-forecast-mount,
+ .gl-workspace.has-selection .gl-detail>#gl-story,
+ .gl-workspace.has-selection .gl-detail>#gl-alert,
+ .gl-workspace.has-selection .gl-detail>#gl-live-qualifications,
+ .gl-workspace.has-selection .gl-detail>.gl-links{grid-column:1/-1}
+ .gl-workspace.has-selection .gl-detail>#gl-forecast-mount{max-width:100%}
+}
