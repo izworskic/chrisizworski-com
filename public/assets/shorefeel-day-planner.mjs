@@ -109,7 +109,7 @@ export function mountInto(container,row,{unit='F',title='Beach Day Forecast',sel
   reading.append(metric('Forecast air comfort',temp(h.feelsLikeF,unit),h.method,'sf-day-primary-metric'));
   reading.append(el('p','Forecast air '+temp(h.airF,unit)+' · Forecast wind '+
    (h.windMph===null?'Unavailable':speed(h.windMph,unit)+(h.windFrom?' from '+h.windFrom:''))+
-   ' · valid '+utc(h.validAt),'sf-day-secondary'));
+   ' · valid '+localTime(h.validAt,fresh.timezone),'sf-day-secondary'));
  }
  select.addEventListener('change',render);
  const source=el('p','');source.className='sf-day-source';
