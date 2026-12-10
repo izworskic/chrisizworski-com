@@ -1103,7 +1103,7 @@
   </url>
   <url>
     <loc>https://chrisizworski.com/nyc-crossing/</loc>
-    <lastmod>2026-11-12</lastmod>
+    <lastmod>2026-12-10</lastmod>
     <changefreq>hourly</changefreq>
     <priority>0.9</priority>
   </url>
@@ -1549,6 +1549,18 @@
   </url>
   <url>
     <loc>https://chrisizworski.com/grass-seed-germination-timing/</loc>
+    <lastmod>2026-12-10</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://chrisizworski.com/florida-sunpass-tolls/</loc>
+    <lastmod>2026-12-10</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://chrisizworski.com/donner-pass-i80-conditions/</loc>
     <lastmod>2026-12-10</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>

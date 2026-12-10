@@ -6103,6 +6103,82 @@
       "searchEvidence": {
         "status": "not-measured"
       }
+    },
+    {
+      "id": "florida-sunpass-tolls",
+      "name": "Florida SunPass vs Toll-By-Plate Calculator (2026)",
+      "canonical": "https://chrisizworski.com/florida-sunpass-tolls/",
+      "aliases": [],
+      "kind": "flagship-live",
+      "cluster": "transportation",
+      "primaryIntent": "Compare 2026 Florida SunPass, physical E-ZPass, MCO Visitor Toll Pass, SunPass Mini, Toll-By-Plate, and rental-car daily plate-pass surcharges across Florida highways.",
+      "seasons": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "geographies": [
+        "florida-statewide"
+      ],
+      "personas": [
+        "driver",
+        "traveler",
+        "vacationer",
+        "commuter"
+      ],
+      "networkRole": "corridor",
+      "searchTreatment": {
+        "status": "launch",
+        "note": "G-067 national tourist & rental-car Florida SunPass vs Toll-By-Plate calculator."
+      },
+      "searchEvidence": {
+        "status": "not-measured"
+      }
+    },
+    {
+      "id": "donner-pass-i80-conditions",
+      "name": "I-80 Donner Pass & Tahoe Chain Control (R1, R2, R3)",
+      "canonical": "https://chrisizworski.com/donner-pass-i80-conditions/",
+      "aliases": [],
+      "kind": "flagship-live",
+      "cluster": "transportation",
+      "primaryIntent": "Check live Sierra Nevada NWS weather at I-80 Donner Pass and US-50 Echo Summit paired with Caltrans R1/R2/R3 chain control and 6/32 inch snow tire checks.",
+      "seasons": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        10,
+        11,
+        12
+      ],
+      "geographies": [
+        "california-sierra-donner-pass"
+      ],
+      "personas": [
+        "driver",
+        "skier",
+        "traveler",
+        "commercial-driver"
+      ],
+      "networkRole": "corridor",
+      "searchTreatment": {
+        "status": "launch",
+        "note": "G-068 Sierra Nevada mountain pass weather & Caltrans chain control tool."
+      },
+      "searchEvidence": {
+        "status": "not-measured"
+      }
     }
   ],
   "relationships": [
@@ -9113,6 +9189,22 @@
       "strength": "optional",
       "surface": "crossing-network",
       "reason": "Saved U.S. crossings and mountain passes network."
+    },
+    {
+      "from": "florida-sunpass-tolls",
+      "to": "lake-pontchartrain-causeway",
+      "type": "decision-next",
+      "strength": "optional",
+      "surface": "crossing-network",
+      "reason": "Sunbelt toll crossing comparison and saved U.S. crossings network."
+    },
+    {
+      "from": "donner-pass-i80-conditions",
+      "to": "bay-area-bridge-tolls",
+      "type": "decision-next",
+      "strength": "strong",
+      "surface": "california-travel-corridor",
+      "reason": "Bay Area drivers heading up I-80 to Lake Tahoe cross the Carquinez and Bay bridges."
     }
   ],
   "cannibalizationGroups": [

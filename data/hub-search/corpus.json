@@ -1163,6 +1163,26 @@
    "href": "/grass-seed-germination-timing/"
   },
   {
+   "id": "florida-sunpass-tolls",
+   "title": "Florida SunPass vs Toll-By-Plate Calculator (2026)",
+   "tags": "transportation planning florida toll sunpass ezpass turnpike orlando mco disney rental car",
+   "place": "",
+   "kind": "Toll calculator",
+   "description": "Compare 2026 Florida SunPass, physical E-ZPass, MCO Visitor Toll Pass, Toll-By-Plate, and rental-car daily plate-pass surcharges on Florida's Turnpike, MCO to Disney, Alligator Alley, and Sunshine Skyway.",
+   "months": "1,2,3,4,5,6,7,8,9,10,11,12",
+   "href": "/florida-sunpass-tolls/"
+  },
+  {
+   "id": "donner-pass-i80-conditions",
+   "title": "I-80 Donner Pass & Tahoe Chain Control (R1, R2, R3)",
+   "tags": "transportation planning california i80 donner pass tahoe echo summit chain control r1 r2 r3 weather",
+   "place": "",
+   "kind": "Mountain corridor",
+   "description": "Check live Sierra Nevada NWS weather at Donner Pass (I-80) and Echo Summit (US-50), Caltrans R1/R2/R3 chain control rules, 6/32\" snow-tire checks, and QuickMap links.",
+   "months": "1,2,3,4,5,10,11,12",
+   "href": "/donner-pass-i80-conditions/"
+  },
+  {
    "id": "mackinac-bridge",
    "title": "Mackinac Bridge Conditions Live, Cameras, Wind Context, Traffic, and RV Guidance",
    "tags": "boating planning mackinac bridge crossing traffic tolls",
