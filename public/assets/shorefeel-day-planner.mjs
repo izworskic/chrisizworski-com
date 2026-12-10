@@ -15,7 +15,7 @@ export function legacyRow(region,a){
   feelsLikeF:ca&&finite(a.apparentC,-70,60)?a.apparentC*9/5+32:a.feelsLikeF,
   windMph:ca&&finite(a.windKmh,0,180)?a.windKmh/1.609344:a.windMph,
   windFrom:ca?a.windDirection:a.windFrom,method:a.method,
-  timezone:a.timezone||a.timeZone||a.forecastTimezone||null,
+  timezone:a.timezone||a.timeZone||a.forecastTimezone||(ca?'America/Toronto':null),
   forecastReference:ca?{kind:'city-area',name:a.forecastPlace,distanceKm:a.forecastDistanceKm}:a.forecastReference||null,
   sourceUrl:a.forecastUrl||a.gridUrl||a.sourceUrl||null,
   water:a.shorelineRealFeel?.water||a.water||null,
