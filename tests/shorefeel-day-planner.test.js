@@ -39,6 +39,7 @@ test('all detail and explorer renderers use the same primary mount API',()=>{
  assert.match(module,/Checking nearby lake-water context/,'loading state must stay neutral while water validation is pending');
  assert.match(module,/rowStatus==='loading'/,'pending water context must not display a settled rejection');
  assert.match(module,/panel\.append\(intro,controls,reading,[\s\S]*?water,provenance\)/,'visit-hour control and answer precede source methodology');
+ assert.match(module,/localTime/,'selected forecast answer uses the destination timezone');
  assert.match(module,/now=Date\.now\(\)/);
  const map=fs.readFileSync(path.join(__dirname,'../public/assets/shorefeel-cross-border-map.js'),'utf8');
  assert.match(map,/fixtureDate/);
