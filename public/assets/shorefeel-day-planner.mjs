@@ -51,8 +51,8 @@ export function plannerModel(row,now=Date.now()){
  const winds=windComplete?hours.map(h=>h.windMph):[];
  const minWind=winds.length?Math.min(...winds):0,maxWind=winds.length?Math.max(...winds):0;
  const ranked=hours.map(h=>{
-  const airScore=maxFeel===minFeel?.5:(h.feelsLikeF-minFeel)/(maxFeel-minFeel);
-  const windScore=!windComplete?.5:(maxWind===minWind?.5:(maxWind-h.windMph)/(maxWind-minWind));
+  const airScore=maxFeel===minFeel ? 0.5 : (h.feelsLikeF-minFeel)/(maxFeel-minFeel);
+  const windScore=!windComplete ? 0.5 : (maxWind===minWind ? 0.5 : (maxWind-h.windMph)/(maxWind-minWind));
   return {...h,balanceScore:windComplete?(airScore+windScore)/2:airScore};
  }).sort((a,b)=>b.balanceScore-a.balanceScore||b.feelsLikeF-a.feelsLikeF||
   (a.windMph??Infinity)-(b.windMph??Infinity)||Date.parse(a.validAt)-Date.parse(b.validAt));
@@ -154,7 +154,6 @@ export function mountInto(container,row,{unit='F',title='Beach Day Forecast',sel
   reading.append(el('p','Forecast air '+temp(h.airF,unit)+' · Forecast wind '+
    (h.windMph===null?'Unavailable':speed(h.windMph,unit)+(h.windFrom?' from '+h.windFrom:''))+
    ' · valid '+localTime(h.validAt,fresh.timezone),'sf-day-secondary'));
-  if(row?.fixture)reading.append(el('p','July example · synthetic values, not live weather or observations at this beach.','sf-day-fixture-warning'));
  }
  select.addEventListener('change',render);
  const source=el('p','');source.className='sf-day-source';
