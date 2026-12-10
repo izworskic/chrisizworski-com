@@ -943,6 +943,16 @@
    "href": "/welland-canal/"
   },
   {
+   "id": "eisenhower-lock",
+   "title": "Eisenhower Lock Ship Schedule and Viewing",
+   "tags": "boating planning transportation great-lakes ships locks seaway st-lawrence eisenhower massena new-york ontario ais",
+   "place": "",
+   "kind": "Seaway lock visit",
+   "description": "Read the official order of turn and the daily lockage recording, check recent ships near the lock, and plan a visit to the Visitor Center and north overlook in Massena.",
+   "months": "3,4,5,6,7,8,9,10,11,12",
+   "href": "/eisenhower-lock/"
+  },
+  {
    "id": "saginaw-river-ship-watch",
    "title": "Saginaw River Ship Watch",
    "tags": "boating planning freighters ship watch great-lakes ais michigan bay city saginaw river",
@@ -1001,6 +1011,16 @@
    "description": "Check recent Toledo and Maumee Bay vessel reports, other ships reporting Toledo as destination, bridge landmarks and three public waterfront viewing spots.",
    "months": "3,4,5,6,7,8,9,10,11,12",
    "href": "/toledo-freighter-watch/"
+  },
+  {
+   "id": "detroit-freighters",
+   "title": "Detroit River Freighters Today",
+   "tags": "boating planning freighters ship watch great-lakes ais michigan detroit river windsor riverwalk",
+   "place": "",
+   "kind": "River ship watch",
+   "description": "See whether a fresh moving commercial-vessel AIS report makes now a good time to watch freighters on the Detroit River, then verify on the live ship map before you leave.",
+   "months": "1,2,3,4,5,6,7,8,9,10,11,12",
+   "href": "/detroit-river-freighters/"
   },
   {
    "id": "rogers-city-freighter-watch",
@@ -1213,6 +1233,16 @@
    "href": "/michigan-destinations/"
   },
   {
+   "id": "michigan-atlas",
+   "title": "Michigan and Great Lakes Living Atlas",
+   "tags": "planning travel map destinations great-lakes michigan upper peninsula field stations corridors",
+   "place": "",
+   "kind": "Interactive map",
+   "description": "A map of 14 Michigan and Great Lakes field stations and six regional corridors, each linked to the live conditions tools and field guides for that place.",
+   "months": "1,2,3,4,5,6,7,8,9,10,11,12",
+   "href": "/michigan-atlas/"
+  },
+  {
    "id": "upper-peninsula-waterfalls",
    "title": "Upper Peninsula Waterfall Map & Trip Planner",
    "tags": "waterfall waterfalls upper peninsula up michigan hike trip map pictured rocks trail photography parking arrival access day planner",
@@ -1351,6 +1381,16 @@
    "description": "A planning guide to the Au Sable from Grayling to Lake Huron: the Holy Water and the river's segments, popular floats with paddle times, where to fish for trout, smallmouth, and the steelhead and salmon run below Foote, the state, federal, and impoundment campgrounds, birding from loons to the Kirtland's warbler, and answers to the questions people ask most.",
    "months": "4,5,6,7,8,9",
    "href": "/au-sable-river/"
+  },
+  {
+   "id": "manistee-field-map",
+   "title": "Manistee River Map and Trip Planner",
+   "tags": "planning fishing paddling canoe kayak trout steelhead salmon manistee pine river access camping",
+   "place": "",
+   "kind": "Planner",
+   "description": "Public access sites on the Manistee River and its tributaries with live USGS flow and water temperature, Pine River access and Michigan DNR regulation links.",
+   "months": "4,5,6,7,8,9,10,11",
+   "href": "/manistee-river-map/"
   },
   {
    "id": "outdoors-now",
