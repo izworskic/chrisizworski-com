@@ -10,6 +10,11 @@ const {forecastWindTurn}=require('../lib/shorefeel/wind-turn.js');
 const {pairedHourlyAir}=require('../lib/shorefeel/paired-hourly.js');
 const BACKTEST=require('../data/shorefeel/backtest-2026-10.json');
 const {observations:NOAA_SNAPSHOT}=require('../data/shorefeel/last-verified-noaa-glsea.json');
+const JULY_FIXTURE_DATE='2026-07-15T12:30:00Z';
+function requestNow(req){
+  const enabled=process.env.VERCEL_ENV==='preview'||process.env.NODE_ENV==='test';
+  return enabled&&req?.query?.fixtureDate===JULY_FIXTURE_DATE?new Date(JULY_FIXTURE_DATE):new Date();
+}
 const GLSEA_CSV='https://apps.glerl.noaa.gov/erddap/tabledap/glsea_avgtemps_3.csv?Year%2CDay%2CSup%2CMich%2CHuron%2CErie%2COnt&Year%3E%3D2026';
 const LT_AVG='https://apps.glerl.noaa.gov/erddap/tabledap/glerlLTAvgTemp.csv?lake%2CdayOfYear%2Ctemperature&dayOfYear=';
 const GRID={dataset:'GLSEA_ACSPO_GCS',graph:'https://apps.glerl.noaa.gov/erddap/griddap/GLSEA_ACSPO_GCS.graph',
@@ -48,7 +53,7 @@ async function jsonResponse(url,ms=3600){
   if(!r.ok)throw new Error('weather source status '+r.status);
   return r.json();
 }
-async function weatherFor(place){
+async function weatherFor(place,now=new Date()){
   const point=await jsonResponse('https://api.weather.gov/points/'+place.lat.toFixed(4)+','+place.lon.toFixed(4));
   // Never silently use a marine forecast for a beach-air or inland reference.
   if(place.expectType&&point?.properties?.type!==place.expectType)
@@ -59,7 +64,7 @@ async function weatherFor(place){
   // Match the existing US regional ShoreFeel NWS issuance policy. Retrieval
   // time and valid forecast hours do not establish when a forecast was issued.
   const issueMs=Date.parse(response?.properties?.updateTime||'');
-  const age=Date.now()-issueMs;
+  const age=now.getTime()-issueMs;
   if(!Number.isFinite(age)||age>18*3600000||age< -3600000)
     throw new Error('NWS hourly forecast issue time is missing or stale');
   const props=point?.properties||{};
@@ -137,17 +142,18 @@ module.exports=async function handler(req,res){
   if((placeKey&&!Object.hasOwn(DESTINATIONS,placeKey))||!Object.hasOwn(LAKES,requested)||placeKey&&DESTINATIONS[placeKey].lake!==requested){
     res.setHeader('Cache-Control','no-store');return res.status(400).json({error:'Unsupported lake or destination'});
   }
-  res.setHeader('Cache-Control','public, s-maxage=900, stale-while-revalidate=86400');
+  const now=requestNow(req),fixture=now.toISOString()===JULY_FIXTURE_DATE;
+  res.setHeader('Cache-Control',fixture?'no-store':'public, s-maxage=900, stale-while-revalidate=86400');
+  if(fixture)res.setHeader('X-ShoreFeel-Fixture-Date',JULY_FIXTURE_DATE);
   if(req.method==='HEAD')return res.status(200).end();
   const place=DESTINATIONS[placeKey]||null;
-  const now=new Date();
   const [analysis,alternative,nearby,forecast,grid,inlandForecast,fixedMarine]=await Promise.allSettled([
     textResponse(SOURCE,4500),
     textResponse(GLSEA_CSV,4500),
     place?textResponse('https://www.ndbc.noaa.gov/data/realtime2/'+place.station+'.txt',3700):Promise.resolve(null),
-    place?weatherFor(place.forecastReference||place):Promise.resolve(null),
+    place?weatherFor(place.forecastReference||place,now):Promise.resolve(null),
     place?gridCellsFor(place,now):Promise.resolve(null),
-    placeKey==='saginaw-bay'?weatherFor(INLAND_BAY_COUNTY):Promise.resolve(null),
+    placeKey==='saginaw-bay'?weatherFor(INLAND_BAY_COUNTY,now):Promise.resolve(null),
     placeKey==='saginaw-bay'?textResponse('https://www.ndbc.noaa.gov/data/realtime2/SBLM4.txt',2600):Promise.resolve(null)
   ]);
 
@@ -257,3 +263,5 @@ module.exports=async function handler(req,res){
     links:{buoys:'/great-lakes-buoys/',beaches:'/great-lakes-beaches/'}
   });
 };
+module.exports.requestNow=requestNow;
+module.exports.JULY_FIXTURE_DATE=JULY_FIXTURE_DATE;
