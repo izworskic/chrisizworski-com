@@ -109,5 +109,5 @@ test('off-season decision copy and consolidated July fixture qualifications rema
  assert.match(qualifications,/Use them as context only, not as measurements at this beach/);
  assert.match(qualifications,/do not adjust the air temperature to estimate conditions at this beach/);
  assert.doesNotMatch(qualifications,/synthetic source-area values|NWS hindcast|verified same-lake satellite daily analysis|source-dated area forecasts|No local air correction|offshore|lake-breeze effects/i);
- assert.match(planner,/No whole-lake average is substituted/);
+ assert.match(planner,/never substitute a whole-lake average/i); // The visitor-facing wording changed; the no-average-substitution rule remains.
 });
