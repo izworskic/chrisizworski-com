@@ -11,12 +11,23 @@
  const norm=s=>String(s||'').normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
  const label=b=>[b.town||b.county&&b.county+' County',STATES[b.region],b.lake?'Lake '+b.lake:'Lake not classified'].filter(Boolean).join(' · ');
  const fmt=f=>Number.isFinite(f)?Math.round(units==='F'?f:(f-32)*5/9)+'°'+units:'Unavailable';
+ const lakeName=value=>{const v=String(value||'').toLowerCase();if(v.includes('superior'))return 'Lake Superior';if(/michigan|green bay|grand traverse bay|little traverse bay|sturgeon bay/.test(v))return 'Lake Michigan';if(/huron|saginaw bay|georgian bay|thunder bay|north channel/.test(v))return 'Lake Huron';if(/erie|maumee bay|sandusky bay|presque isle bay/.test(v))return 'Lake Erie';if(/ontario|bay of quinte|hamilton harbour|toronto harbour|presqu.?ile bay/.test(v))return 'Lake Ontario';return null;};
+ function waterSummary(row,beach){
+  if(!row)return 'Forecast not loaded; water and swim status not assessed.';
+  const w=row.water,analysis=Date.parse(w?.analysisAt||''),age=(now()-analysis)/3600000,expected=lakeName(beach.lake);
+  const valid=w?.kind==='satellite'&&w.dataset==='GLSEA_ACSPO_GCS'&&w.waterbodyVerified===true&&
+   w.observationAt===null&&w.observationTimeAvailable===false&&expected&&lakeName(w.waterbody)===expected&&
+   Number.isFinite(w.tempF)&&w.tempF>=28.4&&w.tempF<=96.8&&Number.isFinite(w.distanceKm)&&w.distanceKm>=0&&w.distanceKm<=4&&
+   Number.isFinite(analysis)&&age>=0&&age<=36&&Number.isFinite(w.sampleLat)&&Number.isFinite(w.sampleLon);
+  if(valid)return (w.fixture?'Fixture-only nearshore water context ':'NOAA GLSEA daily nearshore context ')+fmt(w.tempF)+' · '+w.distanceKm.toFixed(1)+' km. Offshore context, not a beach-water reading. Swim status not assessed.';
+  return 'No qualified beach-water reading; swim status is not assessed. Check official advisories and posted signs.';
+ }
  const time=iso=>Number.isFinite(Date.parse(iso))?new Intl.DateTimeFormat('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit',timeZoneName:'short',timeZone:'UTC'}).format(new Date(iso)):'Unavailable';
  function link(id,href,caption){const a=$(id);a.hidden=!href;if(href){a.href=href;a.textContent=caption;}else a.removeAttribute('href');}
  function fresh(id){
   const item=cache.get(id);
   if(!item||item.until<=now())return null;
-  if(item.row.status==='forecast-based'&&geometry.temperature(item.row,now())===null)return null;
+  if(['forecast-based','upcoming'].includes(item.row.status)&&geometry.temperature(item.row,now())===null)return null;
   return item.row;
  }
  function remember(row){
@@ -73,7 +84,7 @@
    const body=await response.json(),row=body.results?.find(x=>x.id===b.id);
    if(controller.signal.aborted||selected?.id!==b.id)return;
    if(body.version!=='shorefeel-2.0'||!row)throw Error('Forecast unavailable');
-   detailRow=row;remember(row);renderDetail(row);refreshPins();
+   detailRow=row;remember(row);renderList();renderDetail(row);refreshPins();
   }catch(e){if(controller.signal.aborted||selected?.id!==b.id)return;detailRow={id:b.id,status:'unavailable',reason:'The forecast could not be retrieved. Official beach information remains available.'};renderDetail(detailRow);}
  }
  function renderList(){
@@ -81,9 +92,10 @@
   text('gl-count',rows.length+' beach '+(rows.length===1?'record':'records')+(group?' in this group':' matching'));
   $('gl-clear-group').hidden=!group;$('gl-more').hidden=rows.length<=limit;$('gl-no-match').hidden=rows.length!==0;
   for(const b of rows.slice(0,limit)){
-   const li=document.createElement('li'),btn=document.createElement('button'),title=document.createElement('strong'),sub=document.createElement('span');
+   const li=document.createElement('li'),btn=document.createElement('button'),title=document.createElement('strong'),sub=document.createElement('span'),water=document.createElement('span');
    btn.type='button';btn.dataset.id=b.id;btn.setAttribute('aria-pressed',String(selected?.id===b.id));
-   title.textContent=b.name;sub.textContent=label(b);btn.append(title,sub);btn.addEventListener('click',()=>select(b,true,true));li.append(btn);target.append(li);
+   title.textContent=b.name;sub.textContent=label(b);water.className='gl-result-water';water.textContent=waterSummary(fresh(b.id),b);
+   btn.append(title,sub,water);btn.addEventListener('click',()=>select(b,true,true));li.append(btn);target.append(li);
   }
  }
  function fit(rows){
@@ -149,7 +161,7 @@
     if(body.version!=='shorefeel-2.0'||!Array.isArray(body.results))throw Error('Forecast unavailable');
     for(const row of body.results)if(batch.includes(row.id))remember(row);
    }catch(e){if(controller.signal.aborted)return;for(const id of batch)remember({id,status:'unavailable'});}
-   refreshPins();
+   refreshPins();renderList();
   }
   if(controller.signal.aborted)return;
   $('gl-load-more').disabled=false;$('gl-load-more').hidden=!pendingIds().length;
