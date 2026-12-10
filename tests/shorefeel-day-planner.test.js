@@ -25,12 +25,7 @@ test('all detail and explorer renderers use the same primary mount API',()=>{
  }
  const module=fs.readFileSync(path.join(__dirname,'../public/assets/shorefeel-day-planner.mjs'),'utf8');
  assert.match(module,/export function mountInto/);assert.doesNotMatch(module,/export function mountAfter/);
- assert.match(module,/Ambient area forecast, not a beach-condition reading/);
- assert.match(module,/not corrected for sand, shade, shelter, shoreline orientation or lake-breeze effects/i);
- assert.match(module,/No whole-lake average is substituted/);
- assert.match(module,/satellite daily analysis/);assert.match(module,/verified waterbody matching this lake/);
- assert.match(module,/distance at most 4 km/);assert.match(module,/analysis age at most 36 hours/);
- assert.match(module,/analysis date/);assert.match(module,/acquisition time/);assert.match(module,/Offshore context only/);assert.match(module,/±10 days/);
+ for(const fact of [/surrounding area, not measurements at the beach/,/not adjusted for sand, shade, shelter, the direction the beach faces or breezes off the lake/i,/never substitute a whole-lake average/i,/daily NOAA satellite report verified for the same lake/,/within 4 km/,/no more than 36 hours old/,/analysis date/,/report date, not the time the satellite saw this exact spot/,/10 days before or after/,/within two days/,/fill gaps using nearby locations or other dates/,/lake water away from shore, not shallow water at the beach/,/cannot tell when a lake breeze will arrive/,/do not adjust the air temperature for this beach/,/assess swimming safety/])assert.match(module,fact);
  assert.match(module,/now=Date\.now\(\)/);
  const map=fs.readFileSync(path.join(__dirname,'../public/assets/shorefeel-cross-border-map.js'),'utf8');
  assert.match(map,/fixtureDate/);
