@@ -118,7 +118,7 @@ export function mountInto(container,row,{unit='F',title='Beach Day Forecast',sel
  const water=waterNote(model.water,unit,row?.lake,now,consolidatedQualifications&&row?.fixture);
  // Keep source provenance and the primary readout ahead of visit-hour controls;
  // compact mobile spacing keeps the selector within the first screen.
- panel.append(intro,source,reading,controls,water);container.append(panel);render();return panel;
+ panel.append(intro,source,controls,reading,water);container.append(panel);render();return panel;
 }
 function waterNote(w,unit,lake,now=Date.now(),compactFixture=false){
  const n=el('p','');n.className='sf-day-water';
