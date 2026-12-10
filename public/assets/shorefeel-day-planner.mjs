@@ -138,7 +138,7 @@ function waterNote(w,unit,lake,now=Date.now(),compactFixture=false,rowStatus='')
  if(!qualified){
   wrap.append(el('p',compactFixture?'No qualified water context is available.':'No nearby lake-water estimate passed the checks. Water temperature unavailable.','sf-day-water-answer'));
  }else if(compactFixture&&w.fixture){
-  wrap.append(el('p','Water context (fixture): '+temp(w.tempF,unit)+' · '+Number(w.distanceKm).toFixed(1)+' km from shoreline reference.','sf-day-water-answer'));
+  wrap.append(el('p','Water context (fixture): '+temp(w.tempF,unit)+' · '+Number(w.distanceKm).toFixed(1)+' km from shoreline reference · analysis date '+utc(w.analysisAt)+'.','sf-day-water-answer'));
  }else{
   wrap.append(el('p',(w.fixture?'Fixture lake-water context: ':'Nearby lake-water context: ')+temp(w.tempF,unit)+' · '+Number(w.distanceKm).toFixed(1)+' km from shoreline reference.','sf-day-water-answer'));
  }
