@@ -333,6 +333,7 @@
 }
 @media(max-width:390px){
   #main-answer .decision{padding-block:4px}
-  #main-answer #guide-lake{padding-top:0}
+  #main-answer #guide-lake{padding-top:0;margin-inline:0;margin-bottom:4px}
+  #main-answer .guide-limit{margin-inline:0;margin-bottom:2px}
   #main-answer .dock-prevention{padding-block:6px}
 }
