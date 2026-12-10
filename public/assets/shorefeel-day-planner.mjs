@@ -133,6 +133,7 @@ export function mountInto(container,row,{unit='F',title='Beach Day Forecast',sel
    metric('WATER',model.water?temp(model.water.tempF,unit):'Unavailable',model.water?'Daily lake estimate · '+Number(model.water.distanceKm).toFixed(1)+' km from shoreline reference':'No qualified nearby estimate'));
   verdict.append(heading,timeLabel,explanation,signals);
   verdict.append(el('p',model.water?'Water is lake context, not a measurement at the beach.':'No qualified water estimate is available; this recommendation uses forecast air and wind only.','sf-day-verdict-water-note'));
+  verdict.append(el('p','Nearby-area forecast, not a measurement at the beach.','sf-day-context'));
  }else{
   verdict.append(el('h4','No visit-hour verdict yet','sf-day-verdict-heading'),
    el('p','A current, source-qualified hourly forecast is not available.','sf-day-verdict-reason'));
@@ -168,7 +169,7 @@ export function mountInto(container,row,{unit='F',title='Beach Day Forecast',sel
  const provenance=el('details',undefined,'sf-day-method');provenance.append(el('summary','Forecast source and limits'),source);
  if(!(consolidatedQualifications&&row?.fixture))provenance.append(el('p','This is a nearby-area forecast, not a beach measurement. It is not adjusted for sand, shade, shelter, beach direction or lake-breeze effects. Swimming safety is not assessed.'));
  const water=waterNote(model.water,unit,row?.lake,now,consolidatedQualifications&&row?.fixture,row?.status);
- panel.append(intro,verdict,controls,reading,el('p','Nearby-area forecast, not a measurement at the beach.','sf-day-context'),water,provenance);container.append(panel);render();return panel;
+ panel.append(intro,verdict,controls,reading,water,provenance);container.append(panel);render();return panel;
 }
 function waterNote(w,unit,lake,now=Date.now(),compactFixture=false,rowStatus=''){
  const wrap=el('div',undefined,'sf-day-water');
