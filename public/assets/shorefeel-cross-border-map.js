@@ -63,7 +63,7 @@
  }
  function clearDetail(){
   if(detailRequest)detailRequest.abort();
-  selected=null;detailRow=null;plannerRevision++;$('gl-detail').hidden=true;$('gl-select-hint').hidden=false;
+  selected=null;detailRow=null;plannerRevision++;$('gl-workspace').classList.remove('has-selection');$('gl-detail').hidden=true;$('gl-select-hint').hidden=false;
   const u=new URL(location.href);u.searchParams.delete('id');u.searchParams.delete('beach');history.replaceState(null,'',u);
  }
  let plannerRevision=0;
@@ -81,7 +81,7 @@
  async function select(b,focusMap=false,userAction=false){
   if(!b)return;
   if(detailRequest)detailRequest.abort();
-  selected=b;detailRow=null;$('gl-detail').hidden=false;$('gl-select-hint').hidden=true;
+  selected=b;detailRow=null;$('gl-workspace').classList.add('has-selection');$('gl-detail').hidden=false;$('gl-select-hint').hidden=true;
   text('gl-name',b.name);text('gl-place',label(b));text('gl-story',b.story||'Check the wind and nearby forecast before heading to the shore.');
   $('gl-alert').hidden=!b.accessAlert;text('gl-alert',b.accessAlert||'');
   link('gl-guide',b.guide,b.guide?.includes('?beach=')?'Share beach location':'Read the beach guide');
