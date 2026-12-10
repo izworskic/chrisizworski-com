@@ -62,4 +62,11 @@ test('api/shorefeel.js serves the exact July NOAA research snapshot only in prev
   if(oldEnv===undefined)delete process.env.VERCEL_ENV;else process.env.VERCEL_ENV=oldEnv;
  }
 });
+
+test('map-mode unavailable water card explicitly abstains and never substitutes a whole-lake mean',()=>{
+ const fs=require('node:fs'),path=require('node:path');
+ const source=fs.readFileSync(path.resolve(__dirname,'../public/assets/shorefeel-cross-border-map.js'),'utf8');
+ assert.match(source,/No qualified beach-water reading; swim status is not assessed/);
+ assert.match(source,/No whole-lake average is substituted/);
+});
 test.after(()=>{if(previous===undefined)delete process.env.VERCEL_ENV;else process.env.VERCEL_ENV=previous;});
