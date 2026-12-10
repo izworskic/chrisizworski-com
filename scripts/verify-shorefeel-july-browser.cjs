@@ -108,7 +108,7 @@ async function start(){
     /Water comes from a satellite view of the lake away from shore/i,
     /not a live NOAA reading/i,
     /temperature reading from shallow water at the beach/i,
-    /not an hourly measure of breezes coming off the lake/i,
+    /or an hourly measure of breezes coming off the lake/i,
     /daily satellite report is verified for the same lake/i,
     /within 4 km of the beach and no more than 36 hours old/i,
     /show no water value/i,
