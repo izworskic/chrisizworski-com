@@ -66,3 +66,34 @@ body.shorefeel-unified-detail .shorefeel-primary.shorefeel-unified-active{margin
  .sf-day-method summary{min-height:40px}
  .sf-day-water{margin:.3rem 0;padding:.4rem .5rem}
 }
+
+/* ShoreFeel identity: a compact air / wind / water decision instrument, not another generic forecast card. */
+.sf-day-verdict{position:relative;isolation:isolate;overflow:hidden;margin:.45rem 0 .8rem;padding:.85rem .9rem .9rem;border:1px solid #245b5c;border-left:5px solid #e2b86b;border-radius:.65rem;background:linear-gradient(118deg,#123d43 0%,#18545a 62%,#1e6264 100%);color:#fff}
+.sf-day-verdict::after{content:"";position:absolute;z-index:-1;right:-3rem;top:-3.5rem;width:15rem;height:9rem;border:1px solid rgba(220,241,231,.16);border-radius:50%;box-shadow:0 12px 0 -1px rgba(220,241,231,.07),0 24px 0 -1px rgba(220,241,231,.06),0 36px 0 -1px rgba(220,241,231,.05);transform:rotate(-13deg);pointer-events:none}
+.sf-day-brand{display:flex;align-items:center;gap:.48rem;min-width:0;margin-bottom:.55rem;color:#e6f0e9}
+.sf-day-brand-mark{display:inline-grid;place-items:center;width:1.8rem;height:1.8rem;flex:0 0 auto;border:1px solid rgba(255,255,255,.42);border-radius:50%;color:#f0ca82;font-size:1.35rem;line-height:1}
+.sf-day-brand-name{font-size:.75rem;font-weight:850;letter-spacing:.16em}
+.sf-day-brand-signals{margin-left:auto;color:#c7dcd5;font-size:.62rem;font-weight:750;letter-spacing:.1em;white-space:nowrap}
+.sf-day-verdict-heading{margin:0;color:#e4eee8;font-size:.82rem;font-weight:700;letter-spacing:.035em}
+.sf-day-verdict-time{display:block;margin:.12rem 0 .3rem;color:#fff;font-size:clamp(1.65rem,4vw,2.25rem);font-weight:800;line-height:1.08;font-variant-numeric:tabular-nums}
+.sf-day-verdict-reason{margin:.25rem 0 .6rem;color:#e0ece6;font-size:.86rem;line-height:1.4}
+.sf-day-verdict-signals{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.45rem}
+.sf-day-verdict-signals .sf-day-metric{min-width:0;padding:.48rem .55rem;border:1px solid rgba(255,255,255,.25);background:rgba(247,251,247,.97)}
+.sf-day-verdict-signals .sf-day-metric span{font-size:.67rem;font-weight:800;letter-spacing:.1em;color:#426366}
+.sf-day-verdict-signals .sf-day-metric strong{font-size:1.1rem;line-height:1.1;color:#173d43}
+.sf-day-verdict-signals .sf-day-metric small{font-size:.67rem;color:#52696b;line-height:1.25}
+.sf-day-verdict-water-note{margin:.55rem 0 0;color:#d4e4dc;font-size:.73rem;line-height:1.35}
+.sf-day-fixture-warning{margin:.5rem 0 0;padding:.42rem .55rem;border-left:3px solid #efc36f;background:#fff4dc;color:#4f3b1c;font-size:.76rem;font-weight:650;line-height:1.35}
+@media(max-width:540px){
+ .sf-day-verdict{padding:.7rem .65rem .75rem;margin:.35rem 0 .6rem}
+ .sf-day-brand{gap:.35rem;margin-bottom:.42rem}
+ .sf-day-brand-mark{width:1.55rem;height:1.55rem}
+ .sf-day-brand-name{font-size:.7rem}
+ .sf-day-brand-signals{font-size:.55rem;letter-spacing:.06em}
+ .sf-day-verdict-time{font-size:1.75rem}
+ .sf-day-verdict-signals{gap:.3rem}
+ .sf-day-verdict-signals .sf-day-metric{padding:.4rem .38rem}
+ .sf-day-verdict-signals .sf-day-metric strong{font-size:.98rem}
+ .sf-day-verdict-signals .sf-day-metric small{font-size:.62rem}
+ .sf-day-fixture-warning{font-size:.72rem}
+}
