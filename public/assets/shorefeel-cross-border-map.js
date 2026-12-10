@@ -63,7 +63,7 @@
  }
  function clearDetail(){
   if(detailRequest)detailRequest.abort();
-  selected=null;detailRow=null;plannerRevision++;$('gl-workspace').classList.remove('has-selection');$('gl-detail').hidden=true;$('gl-select-hint').hidden=false;
+  selected=null;detailRow=null;plannerRevision++;host.querySelector('.gl-workspace').classList.remove('has-selection');$('gl-detail').hidden=true;$('gl-select-hint').hidden=false;
   const u=new URL(location.href);u.searchParams.delete('id');u.searchParams.delete('beach');history.replaceState(null,'',u);
  }
  let plannerRevision=0;
@@ -71,7 +71,7 @@
   const revision=++plannerRevision,target=$('gl-forecast-mount');
   if(!target)return;
   const selectedAt=target.querySelector('select')?.value||null;
-  import('/assets/shorefeel-day-planner.mjs?v=20261210-evs4').then(m=>{
+  import('/assets/shorefeel-day-planner.mjs?v=20261210-evs5').then(m=>{
    if(revision!==plannerRevision||!selected)return;
    m.mountInto(target,row||{status:'loading',provider:(selected?.country==='CA'||selected?.country==='Canada')?'ECCC':'NWS',reason:'Checking the source-dated hourly forecast.'},{unit:units,selectedAt,compact:true,now:now(),consolidatedQualifications:!!row?.fixture});
   }).catch(()=>{
@@ -81,7 +81,7 @@
  async function select(b,focusMap=false,userAction=false){
   if(!b)return;
   if(detailRequest)detailRequest.abort();
-  selected=b;detailRow=null;$('gl-workspace').classList.add('has-selection');$('gl-detail').hidden=false;$('gl-select-hint').hidden=true;
+  selected=b;detailRow=null;host.querySelector('.gl-workspace').classList.add('has-selection');$('gl-detail').hidden=false;$('gl-select-hint').hidden=true;
   text('gl-name',b.name);text('gl-place',label(b));text('gl-story',b.story||'Check the wind and nearby forecast before heading to the shore.');
   $('gl-alert').hidden=!b.accessAlert;text('gl-alert',b.accessAlert||'');
   link('gl-guide',b.guide,b.guide?.includes('?beach=')?'Share beach location':'Read the beach guide');
