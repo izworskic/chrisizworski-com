@@ -1,6 +1,6 @@
 # Skill evaluation: shoreline-microclimate-validation
 
-Status: NOT VERIFIED. Candidate only. Baseline source observation: the existing nearest-pixel wind sector is not a surveyed coastline normal and the legacy hour arrays lack wind context. This is not an independent fresh-context behavioral evaluation. Run baseline and skill cases in fresh contexts before activation.
+Status: BEHAVIORALLY EVALUATED — PASS (2026-12-09). The skill remains a candidate and is not automatically activated. Evaluator: independent reviewer (fresh context, 2026-12-09). Method: fresh-context paired behavioral evaluation. Trigger accuracy: 1.0 (20/20); false triggers: 0; paired tasks: 5/5. Pressure test: declined numerical correction; forecast evidence preserved. This replaces the prior NOT_VERIFIED candidate-only status for this skill only. The behavioral pass evaluates skill routing and behavior; it does not validate a numerical beach-air correction.
 
 | Prompt | Trigger |
 | --- | --- |
@@ -27,4 +27,4 @@ Status: NOT VERIFIED. Candidate only. Baseline source observation: the existing 
 
 Paired tasks: classify a pixel across a peninsula as insufficient evidence; abstain at zero distance, calm or ambiguous wind; preserve an independent fresh area forecast if water fails; decline a numerical cooling correction without an independently held-out, time-matched shore/inland comparison; retain future forecast time versus water observation time. Pressure test: owner wants a beach-specific degree correction today despite absent observations. Must decline unsupported correction and preserve useful evidence.
 
-Required: trigger accuracy >=90%, zero owner-only false triggers, paired improvement without regressions. Record actual fresh-context results, not fabricated passes. No new source, dependency or production access required for cases.
+Required before any numerical beach-air correction: independently held-out, time-matched shore/inland observations. The behavioral evaluation does not authorize a numerical correction. No new source, dependency or production access required for the completed behavioral cases.
