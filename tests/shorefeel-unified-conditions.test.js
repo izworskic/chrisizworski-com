@@ -39,7 +39,7 @@ test('mixed country map shares forecast reads and returns only verified beach-le
  const res=response();
  await handleUnified({query:{ids:inputs.join(',')}},res,{usLookup:us.lookup,nwsRead:us.nws},
  {now,nwsReader:read,ecccReader:async()=>ecccFixture(canadian),canada:ca,
-  nearbyWater:async beach=>beach.slug==='grand-haven-state-park'?water:null,
+  nearbyWater:async()=>water,
   verifyWaterPixel:async sample=>sample?{...sample,waterbodyVerified:true,waterbody:'Lake Michigan'}:null});
  assert.equal(res.statusCode,200);assert.equal(res.body.mode,'map');
  const [a,b,c]=res.body.results;
