@@ -161,6 +161,7 @@ module.exports=async function handler(req,res){
   if((placeKey&&!Object.hasOwn(DESTINATIONS,placeKey))||!Object.hasOwn(LAKES,requested)||placeKey&&DESTINATIONS[placeKey].lake!==requested){
     res.setHeader('Cache-Control','no-store');return res.status(400).json({error:'Unsupported lake or destination'});
   }
+  if(req.method==='HEAD')return res.status(200).end();
   const historicalFixture=julyFixturePayload(req);
   if(historicalFixture){
     res.setHeader('Cache-Control','no-store');
@@ -169,7 +170,6 @@ module.exports=async function handler(req,res){
   }
   const now=requestNow(req);
   res.setHeader('Cache-Control','public, s-maxage=900, stale-while-revalidate=86400');
-  if(req.method==='HEAD')return res.status(200).end();
   const place=DESTINATIONS[placeKey]||null;
   const [analysis,alternative,nearby,forecast,grid,inlandForecast,fixedMarine]=await Promise.allSettled([
     textResponse(SOURCE,4500),
