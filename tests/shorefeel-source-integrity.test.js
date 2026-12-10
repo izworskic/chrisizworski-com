@@ -75,3 +75,19 @@ test('water identity rejects stale samples and service failures; positive result
  const failed=await verifyWaterPixel({...sample,sampleLat:44.3},'Michigan',now,async()=>({ok:false}));
  assert.equal(failed,null);
 });
+
+test('off-season decision copy and July hindcast limits remain explicit',()=>{
+ const fs=require('node:fs'),path=require('node:path'),root=path.resolve(__dirname,'..');
+ const cards=fs.readFileSync(path.join(root,'public/assets/beach-report.js'),'utf8');
+ const beach=fs.readFileSync(path.join(root,'public/great-lakes-beaches/index.html'),'utf8');
+ const atlas=fs.readFileSync(path.join(root,'public/great-lakes-beaches/around-the-lakes/index.html'),'utf8');
+ const planner=fs.readFileSync(path.join(root,'public/assets/shorefeel-day-planner.mjs'),'utf8');
+ assert.match(cards,/Daily rankings are paused until/);
+ assert.match(cards,/score === "N\/A" && season && !season.active/);
+ assert.match(beach,/visit-time selector/);
+ assert.match(beach,/Warmest forecast air/);
+ assert.match(beach,/Lightest forecast wind/);
+ assert.match(atlas,/not intended for publication as a beach forecast/);
+ assert.match(atlas,/not corrected for sand, shade, shelter, shoreline orientation or lake-breeze exposure/);
+ assert.match(planner,/No whole-lake average is substituted/);
+});
