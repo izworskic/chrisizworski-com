@@ -1,0 +1,64 @@
+# Visual Discovery first cohort: draft design and source audit
+
+Intake: four open PRs inspected (2202, 2199, 2198, 2197); no overlapping cohort pages or OS docs. Main required verify and public audit checks observed successful at intake; another log check was in progress. One remaining PR slot; this is a single shared capability and design-evidence PR, not ten concurrent page releases. Current private daily growth snapshot NOT MEASURED. November Google Search Console report delivered December 8 inspected privately: Soo Locks is the top click performer; heirloom tomatoes and Welland are top performers and rising; Great Lakes ship tracker query is rising. December 8 site report indicates White Christmas, Snow Totals and heirloom tomato interest. Page-level impressions, CTR and attributable revenue remain NOT MEASURED. Revised provisional order prioritizes observed performance, seasonal relevance and image deficiency. Existing winter pilot already has two distinct assets; do not duplicate. No page metadata changes in this draft.
+
+| Priority | Canonical | Current evidence | Art direction and visitor decision | Existing source / visual evidence |
+| --- | --- | --- | --- | --- |
+| 1 | /soo-locks/ | dedicated declared PNG not found in checked-in page directory; check built response | lock passage and viewing-window planner, real lock geography | [existing planner evidence](../artifacts/soo-lock-watch/evidence/after-lock-watch-1280.png) |
+| 2 | /heirloom-tomatoes-michigan/ | generic garden image; November rising and top click performer | authentic owner-grown heirloom harvest, communicate variety choice | [existing owner harvest candidate](../public/assets/garden/chris-izworski-heirloom-tomato-harvest.jpg); inspect landscape alternatives and confirm provenance |
+| 3 | /welland-canal/ | distinctive photo already present | canal lock sequence and where to watch; retain if crop passes | [existing photo](../public/assets/welland/photos/hero-algoberta.jpg) |
+| 4 | /michigan-snow-totals/ | generic banner; winter demand, return tool | map-led; compare snowfall by town, dated observation vs forecast separated | [existing map screenshot](visual-pilots/michigan-snow-totals/after-map-1280.png); [Michigan outline](../public/assets/michigan-ski-outline.json) |
+| 5 | /great-lakes-freighter-tracking/ | general owner photo; growth priority | cartographic wide view of real lakes, clearly illustrative ship search, no live markers fabricated | [current image](../public/assets/search/chris-izworski-great-lakes.jpg); [live tool](https://chrisizworski.com/great-lakes-freighter-tracking/) |
+| 6 | /northern-lights-michigan/ | generic banner; event-driven | dark sky and regional visibility decision; no invented forecast | [existing rendered evidence](experience-briefs/aurora-comparison/after-1280.webp) |
+| 7 | /michigan-ski-hills/ | summary card, no image seen | statewide ski hill choices, map and dated operator status if shown | [real Michigan outline](../public/assets/michigan-ski-outline.json); [live tool](https://chrisizworski.com/michigan-ski-hills/) |
+| 8 | /michigan-ice/ | pilot dedicated dated chart; preserve unless better | observed ice by lake, not ice thickness/safety | [existing historical chart](../public/assets/search/michigan-ice-cover-historical-2025-02-21.jpg); [pilot provenance](winter-search-image-preview-pilot.md) |
+| 9 | /frozen-lighthouses-michigan/ | pilot dedicated rights-cleared WebP | photo-led historical ice-covered light; future spray outlook separate | [existing photo](../public/assets/frozen-lighthouse-photos/st-joseph-winter-1280.webp); [pilot provenance](winter-search-image-preview-pilot.md) |
+| 10 | /duluth-canal-park/ | external Wikimedia URL | recognizable canal and viewing/arrival decision, rights-cleared local copy if verified | [existing tool evidence](shipping-growth-2026-11-09/duluth-monitor.png) |
+
+White Christmas is rising and seasonally urgent but is independently owned by national-white-christmas. It merits parallel owner-repository prioritization before Christmas; Mackinac Bridge already has a distinct image and moves to the next cohort. Do not edit its mirror here. Re-rank against available private Search Console, AdSense and comparable seasonal signals before page activation. This set is not a measured top-ten claim.
+
+## Review gallery
+The images below are existing source evidence, not newly released share images. Screenshots are design references only, not eligible metadata without dated crop and source review.
+
+| Snow Totals | Northern Lights |
+| --- | --- |
+| ![Existing snow map evidence](visual-pilots/michigan-snow-totals/after-map-1280.png) | ![Existing aurora evidence](experience-briefs/aurora-comparison/after-1280.webp) |
+| **Soo Locks** | **Michigan Ice** |
+| ![Existing Soo Locks evidence](../artifacts/soo-lock-watch/evidence/after-lock-watch-1280.png) | ![Historical ice chart](../public/assets/search/michigan-ice-cover-historical-2025-02-21.jpg) |
+| **Frozen Lighthouses** | **Duluth** |
+| ![Historical St. Joseph winter photo](../public/assets/frozen-lighthouse-photos/st-joseph-winter-1280.webp) | ![Existing Duluth evidence](shipping-growth-2026-11-09/duluth-monitor.png) |
+| **Welland** | **Mackinac** |
+| ![Existing Welland photo](../public/assets/welland/photos/hero-algoberta.jpg) | ![Existing bridge photo](../public/assets/search/mackinac-bridge-live.jpg) |
+
+Next action: complete exact-head release review of this capability and its first accepted raster assets. Page metadata activation remains a separately governed, one-tool change; no search/revenue outcome is asserted.
+
+## Soo Locks: first source-backed candidate
+
+The existing declared [share image](https://chrisizworski.com/soo-locks/og-card.png) was not accessible in the live inspection, and the file is absent from the checked-in page directory. The [live page](https://chrisizworski.com/soo-locks/) and candidate photo are accessible. Existing credited aerial panorama has actual JPEG dimensions 1600 x 365; night freighter photo has 1200 x 800 but lower thumbnail legibility. Choose the daytime historical waiting-freighters photo, actual JPEG 1200 x 900 and 148842 bytes. Source is Michelle Hill, USACE Detroit District, May 30, 2012, [public domain and CC BY-SA 2.0 source record](https://commons.wikimedia.org/wiki/File:Waiting_their_turn_(7314835000).jpg). No current conditions or vessel positions implied.
+
+![Candidate source photograph, historical](../public/assets/soo-locks/saltie.jpg)
+
+## Final Soo Locks raster evidence (2026-12-09)
+
+The [one-time repository-native run](https://github.com/izworskic/chrisizworski-com/actions/runs/48322765180) executed the existing offline cropper on the checked-in source at `76dfe4f383aa15e31c2755177fdc3f94ed8a8af7` using Pillow 11.3.0. Both actual outputs decoded successfully as JPEG, exactly matched the specified dimensions, and passed the 300 KiB ceiling without enlargement. Independent reconstruction from the runner logs reproduced the SHA-256 of the source and both output images. The one-time branch-only workflow is removed in the evidence commit; no permanent build step, cron, service, or runtime dependency is added.
+
+| Asset | Dimensions | Bytes | SHA-256 |
+| --- | --- | ---: | --- |
+| [Social](../public/assets/visual-discovery/soo-locks-social.jpg) | 1200 x 630 | 143859 | `9a797197078ce88fca0996c5d2d824e23f7f150663f21c8b1f769899800bc47a` |
+| [Discover](../public/assets/visual-discovery/soo-locks-discover.jpg) | 1200 x 675 | 139786 | `cfa87b4f37450b65690dba325549b4c6ae6197d362c367f3d00d5004042d6729` |
+
+Source SHA-256: `5393f99137d771eaa869078abef435110aad9a7b26b579ec88fcc1830bbf24e2`. Source attribution: Michelle Hill, USACE Detroit District, May 30, 2012, public domain US federal work, also listed CC BY-SA 2.0 at the linked original. Both derivatives are centered crops of the existing rights-cleared source and are historical photography, not a live observation. The catalog retains source URL, creator, rights, date, alt, crop boxes, dimensions, byte count and digests.
+
+### Actual thumbnail review
+
+| Social | Discover |
+| --- | --- |
+| 600 px desktop: ![Actual 600px social crop](visual-discovery-evidence/soo-locks/social-600.jpg) | 600 px desktop: ![Actual 600px Discover crop](visual-discovery-evidence/soo-locks/discover-600.jpg) |
+| 390 px mobile: ![Actual 390px social crop](visual-discovery-evidence/soo-locks/social-390.jpg) | 390 px mobile: ![Actual 390px Discover crop](visual-discovery-evidence/soo-locks/discover-390.jpg) |
+| 160 px compact: ![Actual 160px social crop](visual-discovery-evidence/soo-locks/social-160.jpg) | 160 px compact: ![Actual 160px Discover crop](visual-discovery-evidence/soo-locks/discover-160.jpg) |
+
+Same-agent, non-blind expert visual inspection of six actual raster thumbnails (not a browser platform simulator or human visitor study): PASS on both crops at all three widths. At 600 px both bow profiles, lock approach and central infrastructure remain visible; names are partially legible, not a design requirement. At 390 px both freighters and waterway remain distinguishable without clipped primary subjects. At 160 px the two vessel silhouettes remain distinct, although names and detail cannot be read; there is no essential embedded text. The central lamp/post and muted historical palette are minor limitations, not crop failures. The image communicates maritime watching, not the literal schedule interface; paired title/description must convey scheduling. No live timestamp, AIS data or safety rating is fabricated.
+
+### Release disposition
+
+Image production and standalone thumbnail acceptance complete. Full PR cumulative engineering/governance acceptance and exact-head CI remain separate; no owner merge authorization, page metadata activation, production crawlability, platform-specific social card rendering, or commercial uplift is claimed. Preserve the draft until the remaining gates clear. Five open PRs at intake means no sixth PR, not a prohibition on finishing or merging this existing PR once otherwise authorized. No page HTML, robots, ads, canonical or runtime changes made.

@@ -32,6 +32,11 @@ jobs:
           cache: npm
       - name: Install pinned dependencies
         run: npm ci
+      - name: Install pinned Visual Discovery image tooling and run regression tests
+        run: |
+          python3 -m venv "$RUNNER_TEMP/visual-discovery-venv"
+          "$RUNNER_TEMP/visual-discovery-venv/bin/python" -m pip install --disable-pip-version-check --requirement scripts/visual-discovery/requirements.txt
+          "$RUNNER_TEMP/visual-discovery-venv/bin/python" -m unittest tests/test_render_visual_discovery.py
       - name: Report baseline tool network
         run: npm run report:tool-network
       - name: Run full repository gate

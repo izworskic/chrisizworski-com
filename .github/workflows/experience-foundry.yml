@@ -59,6 +59,14 @@ jobs:
           node scripts/experience-foundry.mjs assess --run experience-foundry/drafts/swimmers-itch-visual-hierarchy-repair/run.json
           node scripts/experience-foundry.mjs prove --run experience-foundry/drafts/swimmers-itch-visual-hierarchy-repair/run.json --out build/experience-foundry/swimmers-itch-visual-hierarchy-repair-proof
           node scripts/experience-foundry.mjs assess --run experience-foundry/drafts/swimmers-itch-visual-hierarchy-repair/run.json --proof build/experience-foundry/swimmers-itch-visual-hierarchy-repair-proof/proof.json
+      - name: Report swimmer replay scenarios
+        if: always()
+        run: |
+          for proof in build/experience-foundry/swimmers-itch-*-proof/proof.json; do
+            test -f "$proof" || continue
+            echo "$proof"
+            jq -r '.comparison[] | [.id, .result, .before.observed, .after.observed] | @tsv' "$proof"
+          done
       - uses: actions/upload-artifact@v4
         if: always()
         with:

@@ -24,3 +24,30 @@ content responses are truncated, so they must never be treated as complete
 source files. The creator contract deliberately keeps this recovery pending
 until those auxiliary sources are versioned; passing public HTML is a separate
 claim from complete source ownership.
+
+## Declared edits after recovery
+
+`declared-edits.json` records every later change to `index.html` with the exact
+original text it replaced, in the order applied. `tests/ausable-recovery.test.js`
+undoes them and still proves every other original byte is unchanged. Add a
+record for any future edit instead of loosening that test.
+
+- 2026-12-09: weather moved from Open-Meteo to the National Weather Service
+  (`api.weather.gov` hourly forecast for the current hour, called from the
+  visitor's browser). Day length is computed locally. `/api/snapshot` was
+  checked: it proxies the phenology site and makes no Open-Meteo call itself.
+- 2026-12-09: the shared network Auto ads loader (`network-ads-v1.js`) was
+  added before `</head>`, per `docs/AUTO_ADS_NETWORK.md`.
+
+Neither change reaches production until this page is redeployed to the
+`ausable-river-map` Vercel project as described above (only `index.html`
+replaced). A merge here does not deploy it.
+
+## Files recovered into the repo (2026-12-09)
+
+`vercel.json`, `robots.txt`, `sitemap.xml`, the Google verification file,
+`og.png` and the 44 `og/` share images were copied from the live deployment;
+each one's SHA-1 matches `provenance.json`. `api/share.js` (the `/trip`
+share route) and `api/snapshot.js` (the phenology panel) are now recovered
+too, each one's SHA-1 matching the production deployment's file identifier.
+

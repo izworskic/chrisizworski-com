@@ -35,9 +35,9 @@ async function main(){
         const dock=action?.closest('.dock-prevention')||null;
         const ar=action?.getBoundingClientRect();
         const hr=history?.getBoundingClientRect();
-        const decision=document.querySelector('.decision').getBoundingClientRect(),limit=document.querySelector('.guide-limit').getBoundingClientRect(),mapArea=document.querySelector('.maparea').getBoundingClientRect(),map=document.querySelector('#map').getBoundingClientRect(),last=document.querySelector('#last-lake'),lastRect=last.getBoundingClientRect(),lastStyle=getComputedStyle(last);
+        const decision=document.querySelector('.decision').getBoundingClientRect(),mapArea=document.querySelector('.maparea').getBoundingClientRect(),map=document.querySelector('#map').getBoundingClientRect(),last=document.querySelector('#last-lake'),lastRect=last.getBoundingClientRect(),lastStyle=getComputedStyle(last);
         const mobile=innerWidth<=680;
-        const mapConnected=mobile?Math.abs(mapArea.top-limit.bottom)<=16:Math.abs(mapArea.top-decision.top)<=8;
+        const mapConnected=mobile?decision.height>0&&mapArea.top>=decision.bottom&&mapArea.top-decision.bottom<=3:Math.abs(mapArea.top-decision.top)<=8;
         const rememberedLabel={text:last.textContent.trim(),width:Math.round(last.clientWidth),scrollWidth:last.scrollWidth,height:Math.round(last.clientHeight),scrollHeight:last.scrollHeight,whiteSpace:lastStyle.whiteSpace,textOverflow:lastStyle.textOverflow};
         const quick=[...document.querySelectorAll('#frequent-lakes button')].map(button=>{
           const range=document.createRange();
@@ -53,7 +53,7 @@ async function main(){
           preventionBeforeHistory:!!(action&&history&&ar&&hr&&ar.top<hr.top),
           preventionVisibleBeforeScroll:!!(action&&ar&&ar.top>=0&&ar.bottom<=innerHeight&&ar.width>0&&ar.height>0),
           mapVisibleBeforeScroll:map.top>=0&&map.bottom<=innerHeight,
-          mapConnected,
+          mapConnected,decisionBottom:decision.bottom,mapAreaTop:mapArea.top,mapTop:map.top,mapBottom:map.bottom,
           mapMode:mobile?'stacked':'paired',
           mapWidth:Math.round(map.width),mapHeight:Math.round(map.height),
           rememberedLabel,rememberedLabelFits:rememberedLabel.scrollWidth<=rememberedLabel.width+1&&rememberedLabel.scrollHeight<=rememberedLabel.height+1&&rememberedLabel.whiteSpace!=='nowrap'&&rememberedLabel.textOverflow!=='ellipsis',
@@ -91,7 +91,7 @@ async function main(){
     /Follow(?: posted)? warnings/i.test(html);
   const shorelineMap=html.includes('id="shoreline-map"')&&html.includes('id="map"');
   const cases=[
-    {id:'map-decision-first-screen',passed:viewportMetrics.filter(m=>m.width===360||m.width===390).every(m=>m.mapVisibleBeforeScroll&&m.mapConnected),observed:'Phone map visibility and connection: '+observed(viewportMetrics.filter(m=>m.width===360||m.width===390).map(m=>({width:m.width,connected:m.mapConnected,visible:m.mapVisibleBeforeScroll,mapWidth:m.mapWidth,mapHeight:m.mapHeight})))},
+    {id:'map-decision-first-screen',passed:viewportMetrics.filter(m=>m.width===360||m.width===390).every(m=>m.mapVisibleBeforeScroll&&m.mapConnected),observed:'Phone map visibility and connection: '+observed(viewportMetrics.filter(m=>m.width===360||m.width===390).map(m=>({width:m.width,decisionBottom:m.decisionBottom,mapAreaTop:m.mapAreaTop,mapTop:m.mapTop,mapBottom:m.mapBottom,connected:m.mapConnected,visible:m.mapVisibleBeforeScroll,mapWidth:m.mapWidth,mapHeight:m.mapHeight})))},
     {id:'tablet-paired-hierarchy',passed:viewportMetrics.find(m=>m.width===768)?.mapMode==='paired'&&viewportMetrics.find(m=>m.width===768)?.mapConnected&&viewportMetrics.find(m=>m.width===768)?.mapVisibleBeforeScroll&&viewportMetrics.find(m=>m.width===768)?.rememberedLabelFits,observed:'768px paired decision/map layout: '+observed(viewportMetrics.find(m=>m.width===768))},
     {id:'desktop-hierarchy',passed:viewportMetrics.find(m=>m.width===1440)?.mapMode==='paired'&&viewportMetrics.find(m=>m.width===1440)?.mapConnected&&viewportMetrics.find(m=>m.width===1440)?.mapVisibleBeforeScroll,observed:'1440px paired decision/map layout: '+observed(viewportMetrics.find(m=>m.width===1440))},
     {id:'remembered-lake-label',passed:viewportMetrics.every(m=>m.rememberedLabelFits),observed:'Full remembered lake label fit at all four widths: '+observed(viewportMetrics.map(m=>({width:m.width,...m.rememberedLabel,fit:m.rememberedLabelFits})))},
