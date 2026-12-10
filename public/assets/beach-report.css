@@ -1818,3 +1818,10 @@ body[data-beach-report-page="detail"] .shorefeel-primary[data-status="forecast"]
  body[data-beach-report-page="detail"] .shorefeel-place-inner{padding:12px 0 8px}
  body[data-beach-report-page="detail"] .shorefeel-primary{margin-top:4px;padding:11px 16px}
 }
+
+/* Keep the visit-hour selector and quick picks compact above the primary number on narrow phones. */
+@media(max-width:540px){
+ body[data-beach-report-page="detail"] .sf-day-controls{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:6px}
+ body[data-beach-report-page="detail"] .sf-day-actions{grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
+ body[data-beach-report-page="detail"] .sf-day-actions button{font-size:.70rem;line-height:1.15;padding:.35rem;min-height:44px}
+}
