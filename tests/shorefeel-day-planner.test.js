@@ -27,7 +27,7 @@ test('planner compares reported values only and rejects expired, duplicate and s
  assert.equal(plannerModel({...row,water:{...water,waterbodyVerified:false}},now.getTime()).water,null);
  assert.equal(plannerModel({...row,water:{...water,waterbody:'Lake Huron'}},now.getTime()).water,null);
  const ca=legacyRow('ca',{status:'forecast-based',validAt:at(1),forecastIssueAt:at(-1),temperatureC:20,apparentC:21,windKmh:16.09344,windDirection:'W',method:'ECCC apparent temperature',hours});
- assert.equal(ca.provider,'ECCC');assert.equal(ca.airF,68);assert.equal(ca.feelsLikeF,69.8);assert.equal(ca.windMph,10);assert.equal(ca.windFrom,'W');
+ assert.equal(ca.provider,'ECCC');assert.equal(ca.timezone,'America/Toronto');assert.equal(ca.airF,68);assert.equal(ca.feelsLikeF,69.8);assert.equal(ca.windMph,10);assert.equal(ca.windFrom,'W');
 });
 test('visit verdict abstains from wind weighting when forecast wind coverage is incomplete',async()=>{
  const {plannerModel}=await import('../public/assets/shorefeel-day-planner.mjs');
