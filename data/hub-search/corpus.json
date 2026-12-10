@@ -1573,6 +1573,16 @@
    "href": "/michigan-snow-totals/"
   },
   {
+   "id": "snow-day-calculator",
+   "title": "Snow Day Calculator",
+   "tags": "snow winter weather school",
+   "place": "",
+   "kind": "Live forecast",
+   "description": "The chance of a school snow day tomorrow for any U.S. town or ZIP, from tonight's National Weather Service forecast for snow, ice and bus-time wind chill, set against how much snow your area normally handles. Every factor behind the number is shown.",
+   "months": "11,12,1,2,3",
+   "href": "/snow-day-calculator/"
+  },
+  {
    "id": "snowmobile",
    "title": "Michigan Snowmobile Trail Conditions",
    "tags": "planning snow winter",
@@ -1811,16 +1821,6 @@
    "description": "One Michigan county every morning: live eBird observations, notable sightings, National Weather Service conditions, and hotspot recommendations.",
    "months": "3,4,5,8,9,10,11",
    "href": "https://daily.michiganbirdingreport.com"
-  },
-  {
-   "id": "snow-day-calculator",
-   "title": "Snow Day Calculator: Chance of a Snow Day Tomorrow",
-   "tags": "snow winter weather school snow day closing delay forecast ice wind chill",
-   "place": "",
-   "kind": "Live forecast",
-   "description": "The chance of a school snow day tomorrow for any U.S. town or ZIP, from the NWS forecast for snow, ice and bus-time wind chill, set against your area's normal snowfall.",
-   "months": "11,12,1,2,3",
-   "href": "/snow-day-calculator/"
   }
  ],
  "garden": [
