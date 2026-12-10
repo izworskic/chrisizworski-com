@@ -51,3 +51,18 @@ body.shorefeel-unified-detail .shorefeel-primary.shorefeel-unified-active{margin
  .sf-day-controls{grid-template-columns:minmax(0,1fr)}
  .sf-day-actions{grid-template-columns:minmax(0,1fr)}
 }
+
+/* December decision flow: concise answer first, provenance and satellite method on demand. */
+.sf-day-context{margin:.35rem 0;color:#38565a;font-size:.78rem;line-height:1.35}
+.sf-day-method{margin:.4rem 0 0;color:#38565a;font-size:.78rem;line-height:1.4}
+.sf-day-method summary{display:inline-flex;align-items:center;min-height:36px;color:#145b75;font-weight:700;text-decoration:underline;text-underline-offset:2px;cursor:pointer}
+.sf-day-method p{margin:.35rem 0 0;padding:.55rem .65rem;background:#fff;border:1px solid #d2dfdc;border-radius:.45rem}
+.sf-day-water{margin:.4rem 0;padding:.45rem .6rem}
+.sf-day-water-answer{margin:0;font-size:.84rem;line-height:1.4;color:#27494d}
+.sf-day-water .sf-day-method{margin-top:.15rem}
+.sf-day-source{margin:0}
+@media(max-width:540px){
+ .sf-day-context{margin:.25rem 0;font-size:.75rem}
+ .sf-day-method summary{min-height:40px}
+ .sf-day-water{margin:.3rem 0;padding:.4rem .5rem}
+}
