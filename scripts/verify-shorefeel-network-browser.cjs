@@ -95,7 +95,7 @@ async function mockForecast(context,place,mode){
     if(place.swimming){
      assert.match(await panel.locator('.sf-day-primary-metric small').innerText(),/Modeled apparent temperature/i);
      assert.match(await panel.locator('.sf-day-reading').innerText(),/Forecast wind/);
-     assert.match(await panel.locator('.sf-day-source').innerText(),/NWS land-area forecast.*UTC/s);
+     assert.match(await panel.locator('.sf-day-source').textContent(),/NWS land-area forecast.*UTC/s);assert.equal(await panel.locator('.sf-day-method').first().evaluate(el=>el.open),false,'forecast methodology starts collapsed');
      const select=panel.locator('select');assert.equal(await select.locator('option').count(),2);
      await select.selectOption({index:1});assert.equal(await panel.locator('.sf-day-primary-metric strong').innerText(),'88°F');
      await select.selectOption({index:0});assert.equal(await panel.locator('.sf-day-primary-metric strong').innerText(),'86°F');
