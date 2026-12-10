@@ -27,11 +27,13 @@ test('preview detail fixture preserves ECCC upcoming status and visit hours',asy
  assert.equal(row.hours.length,2);assert.equal(row.fixture,true);
 });
 test('production ignores the historical fixture parameter',async()=>{
- process.env.VERCEL_ENV='production';
+ const previousNode=process.env.NODE_ENV;
+ process.env.VERCEL_ENV='production';process.env.NODE_ENV='production';
  const res=response();
  await handler({method:'GET',query:{beach:'not-a-real-beach',fixtureDate:JULY_FIXTURE_DATE}},res);
  assert.equal(res.statusCode,400);
  assert.match(res.body.error,/curated Great Lakes list/);
+ if(previousNode===undefined)delete process.env.NODE_ENV;else process.env.NODE_ENV=previousNode;
 });
 test('api/shorefeel.js uses the fixed July clock only in preview or tests',()=>{
  const lakeApi=require('../api/shorefeel.js');
