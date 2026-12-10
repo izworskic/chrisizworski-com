@@ -2670,3 +2670,11 @@ This is an operational journal, not a record of proven ranking lift unless measu
 ### 2026-12-09 | IndexNow manual send
 - #2210 merged; its first production run worked and had no changed pages to send. The owner asked to send the Welland Canal and Two Harbors pages, which went live before the workflow existed. This adds a manual run with a `urls` input to the same workflow; only pages in a live hub sitemap are sent, and manual runs never become the base for the automatic diff. No Vercel function, cron or build.
 - Next: after the owner merges, run it once with `/welland-canal/` and `/two-harbors-ore-dock/` and confirm HTTP 200 or 202.
+
+
+### 2026-12-10 | Claude: owner goal session (name SERP plus revenue)
+- **Owner direction:** run toward two outcomes without check-ins: protect the Chris Izworski search results and grow AdSense revenue toward $300 a day.
+- **Data:** read the private archive `izworskic/portfolio-analytics` (GSC and GA4 through Dec 6, health checked; GA4 marked stale by its own health record) and the owner's daily and monthly Gmail reports. Figures stay private. Directions: Search Console impressions rising to their highest weekly level while CTR fell and average position slipped; organic sessions flat to rising since the late-October trough; homepage still first for the name query on nearly every day with sitelinks, `/about/` replaced by the biography page after its redirect.
+- **Finding:** the GA4 ID is shared with Freighter View Farms, Trout Report and Birding pages, and low-engagement Direct traffic has risen since late October. Logged as G-044; it matters before any premium network application.
+- **Shipped as PRs (not merged by the agent; merge blocked for owner):** national-white-christmas#42 (G-002, Michigan this-year live estimates), #2232 (G-042, freighter tracker description). Queue gains G-043 (Mackinac toll zero-click title) and G-045 (Duluth CTR gap).
+- **Exactly one next action:** owner merges national-white-christmas#42 so the Michigan answer is live before Christmas week; then bump the hub `/white-christmas-michigan/` sitemap lastmod.
