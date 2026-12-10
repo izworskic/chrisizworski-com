@@ -88,7 +88,12 @@ test('season band: Soo Locks open Mar 25 to Jan 15, winter says a quiet river is
   const { season } = require('../public/assets/detroit-river-page.js');
   assert.equal(season(new Date('2026-07-01T16:00:00Z')).state, 'open');
   assert.equal(season(new Date('2026-12-30T16:00:00Z')).state, 'final-weeks');
-  assert.equal(season(new Date('2027-01-15T16:00:00Z')).state, 'winter');
+  // Jan 15 is the last scheduled sailing day (the Poe Lock runs until 11:59 p.m.), not winter.
+  assert.equal(season(new Date('2027-01-15T16:00:00Z')).state, 'final-weeks');
+  assert.match(season(new Date('2027-01-15T16:00:00Z')).text, /unless the Corps extends/);
+  assert.equal(season(new Date('2027-01-16T16:00:00Z')).state, 'winter');
+  assert.match(season(new Date('2027-02-10T16:00:00Z')).text, /scheduled to reopen March 25/);
+  assert.equal(season(new Date('2027-03-20T16:00:00Z')).state, 'reopening');
   assert.match(season(new Date('2027-02-10T16:00:00Z')).text, /quiet board is normal/);
   assert.equal(season(new Date('2027-03-25T16:00:00Z')).state, 'open');
   assert.match(html, /data-detroit-season/);
