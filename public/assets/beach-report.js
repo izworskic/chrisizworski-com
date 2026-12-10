@@ -644,7 +644,7 @@
     initializeFromQuery();
     if (pageType === "detail" && beachSlug) {
       var plannerAnchor = document.querySelector("[data-shorefeel]");
-      import('/assets/shorefeel-day-planner.mjs?v=20261210-evs7').then(function (m) {
+      import('/assets/shorefeel-day-planner.mjs?v=20261210-evs8').then(function (m) {
         return m.mountRegistered(plannerAnchor, 'mi:' + beachSlug);
       }).catch(function () {});
     }
