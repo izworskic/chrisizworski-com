@@ -1,5 +1,8 @@
 name: Experience Foundry acceptance
 on:
+  push:
+    branches:
+      - feat/shorefeel-unified-summer-experience
   pull_request:
     branches: [main]
     paths:
