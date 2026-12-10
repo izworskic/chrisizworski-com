@@ -108,8 +108,15 @@ const server=http.createServer((req,res)=>{
     const navigationStarted=Date.now();
     await page.goto(origin+c.path,{waitUntil:'domcontentloaded'});
     await page.waitForSelector('[data-sf-day-planner]',{timeout:12000});
-    const readyMs=Date.now()-navigationStarted;
+    // Measure the actual first screen only after the injected planner stylesheet and fonts have loaded.
+    await page.waitForFunction(()=>{
+     const link=document.getElementById('sf-day-style');return !!link&&!!link.sheet;
+    },null,{timeout:10000});
+    await page.evaluate(()=>document.fonts.ready);
+    // Each route is a fresh visitor journey; previous page interactions must not carry scroll into it.
+    await page.evaluate(()=>window.scrollTo(0,0));
     await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+    const readyMs=Date.now()-navigationStarted;
     const panel=page.locator('[data-sf-day-planner]');
     assert.equal(await panel.count(),1,c.path+' one primary forecast panel');
     const heading=(await panel.locator('h3').innerText()).trim();
@@ -129,9 +136,12 @@ const server=http.createServer((req,res)=>{
     const firstScreen=await panel.evaluate(p=>{
      const fullyVisible=el=>{const r=el?.getBoundingClientRect();return !!r&&r.width>0&&r.height>0&&r.top>=0&&r.bottom<=innerHeight;};
      const words=[...p.querySelectorAll('h3,p,label,button,strong')].filter(el=>{const r=el.getBoundingClientRect();return r.width>0&&r.height>0&&r.top<innerHeight&&r.bottom>0;}).map(el=>el.innerText||el.textContent||'').join(' ').trim().split(/\s+/).filter(Boolean).length;
-     return {heading:fullyVisible(p.querySelector('h3')),selector:fullyVisible(p.querySelector('select')),
+     const rect=el=>{const r=el?.getBoundingClientRect();return r?{top:Math.round(r.top),bottom:Math.round(r.bottom),height:Math.round(r.height)}:null;};
+     return {scrollY:Math.round(scrollY),viewport:innerHeight,
+      heading:fullyVisible(p.querySelector('h3')),selector:fullyVisible(p.querySelector('select')),
       metric:fullyVisible(p.querySelector('.sf-day-primary-metric')),provider:fullyVisible(p.querySelector('.sf-day-provider')),
-      source:fullyVisible(p.querySelector('.sf-day-source')),visibleWords:words};
+      source:fullyVisible(p.querySelector('.sf-day-source')),selectorRect:rect(p.querySelector('select')),
+      metricRect:rect(p.querySelector('.sf-day-primary-metric')),visibleWords:words};
     });
     assert.ok(readyMs<=5000,c.path+' decision surface ready within 5 seconds (actual '+readyMs+'ms)');
     if(c.swimming!==false){
