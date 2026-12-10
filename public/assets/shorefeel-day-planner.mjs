@@ -72,7 +72,7 @@ function localTime(iso,timezone){
 const utc=iso=>Number.isFinite(Date.parse(iso))?new Date(iso).toISOString().replace('T',' ').slice(0,16)+' UTC':'Unavailable';
 function style(){
  if(document.getElementById('sf-day-style'))return;
- const n=document.createElement('link');n.id='sf-day-style';n.rel='stylesheet';n.href='/assets/shorefeel-day-planner.css?v=20261210-evs15';document.head.append(n);
+ const n=document.createElement('link');n.id='sf-day-style';n.rel='stylesheet';n.href='/assets/shorefeel-day-planner.css?v=20261210-evs16';document.head.append(n);
 }
 function officialUrl(value){try{const u=new URL(value);return ['https:','http:'].includes(u.protocol)?u.href:null;}catch{return null;}}
 export function mountInto(container,row,{unit='F',title='Beach Day Forecast',selectedAt=null,compact=false,now=Date.now(),consolidatedQualifications=false}={}){
