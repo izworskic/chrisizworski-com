@@ -84,7 +84,7 @@ async function mockForecast(context,place,mode){
     const page=await context.newPage(),errors=[];
     page.on('pageerror',e=>errors.push(String(e)));
     await page.goto(origin+'/great-lakes-beaches/'+place.slug+'/',{waitUntil:'domcontentloaded'});
-    if(place.swimming)await page.waitForFunction(()=>document.querySelector('.sf-day-primary-metric strong')?.textContent==='86°F',null,{timeout:15000});
+    if(place.swimming)await page.waitForFunction(()=>document.querySelector('.sf-day-primary-metric strong')?.textContent==='88°F',null,{timeout:15000});
     else await page.waitForSelector('.sf-day-empty strong',{timeout:15000});
     // Check the painted result, not the same event-loop tick as a source update.
     await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
