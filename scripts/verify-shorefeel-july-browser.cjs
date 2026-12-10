@@ -32,18 +32,19 @@ const server=http.createServer((req,res)=>{
 const tile=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/pQAAAABJRU5ErkJggg==','base64');
 async function assertMapDetailComposition(page,width,mode){
  const layout=await page.locator('.gl-workspace').evaluate(el=>{
+  const workspace=el.getBoundingClientRect();
   const map=el.querySelector('.gl-map-area').getBoundingClientRect();
   const detail=el.querySelector('.gl-detail-area').getBoundingClientRect();
   const content=el.querySelector('#gl-detail:not([hidden])')||el.querySelector('#gl-select-hint');
   const panel=content.getBoundingClientRect();
   return {map:{left:Math.round(map.left),right:Math.round(map.right),top:Math.round(map.top),bottom:Math.round(map.bottom),width:Math.round(map.width)},
    detail:{left:Math.round(detail.left),right:Math.round(detail.right),top:Math.round(detail.top),bottom:Math.round(detail.bottom),width:Math.round(detail.width)},
-   panel:{left:Math.round(panel.left),right:Math.round(panel.right),width:Math.round(panel.width)},
+   panel:{left:Math.round(panel.left),right:Math.round(panel.right),width:Math.round(panel.width)},workspace:{width:Math.round(workspace.width)},
    columns:getComputedStyle(el).gridTemplateColumns};
  });
  if(mode==='map'&&width>900){
   assert.equal(layout.detail.width,0,'unselected desktop hint column must collapse at '+width+'px: '+JSON.stringify(layout));
-  assert.ok(layout.map.width>=width-80,'unselected desktop map should own the workspace at '+width+'px: '+JSON.stringify(layout));
+  assert.ok(layout.map.width>=layout.workspace.width*.98,'unselected desktop map should own the full workspace at '+width+'px: '+JSON.stringify(layout));
  }else{
   assert.ok(layout.detail.top>=layout.map.bottom-1,mode+' selected detail should follow the map at '+width+'px: '+JSON.stringify(layout));
   assert.ok(layout.detail.width>=layout.map.width*.98,mode+' detail should use the full map width at '+width+'px: '+JSON.stringify(layout));
