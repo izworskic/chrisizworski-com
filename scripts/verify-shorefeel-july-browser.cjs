@@ -42,7 +42,7 @@ async function assertMapDetailComposition(page,width,mode){
    panel:{left:Math.round(panel.left),right:Math.round(panel.right),width:Math.round(panel.width)},workspace:{width:Math.round(workspace.width)},
    columns:getComputedStyle(el).gridTemplateColumns};
  });
- if(mode==='map'&&width>900){
+ if(mode.toLowerCase().includes('map')&&width>900){
   assert.equal(layout.detail.width,0,'unselected desktop hint column must collapse at '+width+'px: '+JSON.stringify(layout));
   assert.ok(layout.map.width>=layout.workspace.width*.98,'unselected desktop map should own the full workspace at '+width+'px: '+JSON.stringify(layout));
  }else{
@@ -50,7 +50,7 @@ async function assertMapDetailComposition(page,width,mode){
   assert.ok(layout.detail.width>=layout.map.width*.98,mode+' detail should use the full map width at '+width+'px: '+JSON.stringify(layout));
   assert.ok(layout.panel.width>=layout.detail.width*.98,mode+' content should use the full detail column at '+width+'px: '+JSON.stringify(layout));
  }
- return {mode,composition:mode==='map'&&width>900?'map-only':(width<=900?'stacked':'full-width-below-map'),mapWidth:layout.map.width,detailWidth:layout.detail.width,panelWidth:layout.panel.width};
+ return {mode,composition:mode.toLowerCase().includes('map')&&width>900?'map-only':(width<=900?'stacked':'full-width-below-map'),mapWidth:layout.map.width,detailWidth:layout.detail.width,panelWidth:layout.panel.width};
 }
 async function cardContrast(card){
  return card.evaluate(el=>{
