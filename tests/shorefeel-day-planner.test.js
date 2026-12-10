@@ -25,7 +25,10 @@ test('all detail and explorer renderers use the same primary mount API',()=>{
  }
  const module=fs.readFileSync(path.join(__dirname,'../public/assets/shorefeel-day-planner.mjs'),'utf8');
  assert.match(module,/export function mountInto/);assert.doesNotMatch(module,/export function mountAfter/);
- for(const fact of [/surrounding area, not measurements at the beach/,/not adjusted for sand, shade, shelter, the direction the beach faces or breezes off the lake/i,/never substitute a whole-lake average/i,/daily NOAA satellite report verified for the same lake/,/within 4 km/,/no more than 36 hours old/,/analysis date/,/report date, not the time the satellite saw this exact spot/,/10 days before or after/,/within two days/,/fill gaps using nearby locations or other dates/,/lake water away from shore, not shallow water at the beach/,/cannot tell when a lake breeze will arrive/,/do not adjust the air temperature for this beach/,/assess swimming safety/])assert.match(module,fact);
+ for(const fact of [/nearby-area forecast, not a measurement at the beach/i,/How the forecast is measured/,/Forecast source and limits/,/How this is measured/,/daily NOAA GLSEA satellite analysis/,/within 4 km/,/no more than 36 hours old/,/report date is not the exact satellite observation time/,/composited or gap-filled/,/lake context away from shore/,/A whole-lake average is never substituted/,/Swimming safety is not assessed/])assert.match(module,fact);
+ assert.match(module,/Checking nearby lake-water context/,'loading state must stay neutral while water validation is pending');
+ assert.match(module,/rowStatus==='loading'/,'pending water context must not display a settled rejection');
+ assert.ok(module.indexOf('panel.append(intro,controls,reading')<module.indexOf('Forecast source and limits'),'visit-hour control and answer precede source methodology');
  assert.match(module,/now=Date\.now\(\)/);
  const map=fs.readFileSync(path.join(__dirname,'../public/assets/shorefeel-cross-border-map.js'),'utf8');
  assert.match(map,/fixtureDate/);
