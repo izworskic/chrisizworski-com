@@ -43,8 +43,9 @@ const intentionalRetirements = new Set([
 ]);
 
 const intentionalChanges = new Set([
-  // Dec 10 2026: owner-requested ShoreFeel phone-first visit controls and compact first-screen layout; retain browser and contrast acceptance while the August live snapshot remains unchanged.
+  // Dec 10 2026: owner-requested ShoreFeel synthesized visit verdict, phone-first controls and compact layout; retain browser, source and contrast acceptance while the older live snapshot remains unchanged.
   "/assets/beach-report.css",
+  "/assets/beach-report.js",
   // Dec 1 2026: seasonal holiday default and evergreen snippet (G-003).
   "/holiday-travel/",
   // Dec 1 2026: local aurora source validity and access guidance, six existing routes.
