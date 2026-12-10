@@ -72,7 +72,7 @@ export function mountInto(container,row,{unit='F',title='Beach Day Forecast',sel
  const primary=container.closest('.shorefeel-primary');if(primary)primary.dataset.status=status;
  const top=el('div',undefined,'sf-day-head');
  const left=el('div');left.append(heading);
- const intro=el('p','Choose a visit hour to compare forecast air comfort and wind.','sf-day-intro');
+ const intro=el('p','Choose a visit hour to compare air comfort and wind.','sf-day-intro');
  const providerLabel=row?.status==='loading'?'Checking source':(!model.ready||!model.hours.length)?'Forecast unavailable':row.provider==='ECCC'?'Environment and Climate Change Canada · '+(row.status==='upcoming'?'Upcoming forecast':'Hourly forecast'):'National Weather Service · Hourly forecast';
  const provider=el('span',providerLabel,'sf-day-provider');
  top.append(left,provider);panel.append(top);
@@ -109,7 +109,7 @@ export function mountInto(container,row,{unit='F',title='Beach Day Forecast',sel
  select.addEventListener('change',render);
  const source=el('p','');source.className='sf-day-source';
  source.append(document.createTextNode((model.provider==='ECCC'?'ECCC city-area forecast':'NWS land-area forecast')+
-  ' · issued '+utc(model.issuedAt)+' · selected forecast valid time shown in '+(model.timezone?'the beach area time zone':'your device time zone')+'. '));
+  ' · issued '+utc(model.issuedAt)+' · times shown in '+(model.timezone?'the beach area time zone':'your device time zone')+'. '));
  if(model.reference?.kind==='city-area'&&typeof model.reference.name==='string'){
   source.append(document.createTextNode(model.reference.name+(finite(model.reference.distanceKm,0,500)?' · '+Math.round(model.reference.distanceKm)+' km from the shoreline reference.':'.')+' '));
  }
@@ -118,7 +118,7 @@ export function mountInto(container,row,{unit='F',title='Beach Day Forecast',sel
  const water=waterNote(model.water,unit,row?.lake,now);
  // Put source provenance and the visit-hour control before the readout so the
  // first screen contains the decision and its limits without scrolling.
- panel.append(intro,source,reading,controls,water);container.append(panel);render();return panel;
+ panel.append(intro,source,controls,reading,water);container.append(panel);render();return panel;
 }
 function waterNote(w,unit,lake,now=Date.now()){
  const n=el('p','');n.className='sf-day-water';
