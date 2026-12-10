@@ -2678,3 +2678,9 @@ This is an operational journal, not a record of proven ranking lift unless measu
 - **Finding:** the GA4 ID is shared with Freighter View Farms, Trout Report and Birding pages, and low-engagement Direct traffic has risen since late October. Logged as G-044; it matters before any premium network application.
 - **Shipped as PRs (not merged by the agent; merge blocked for owner):** national-white-christmas#42 (G-002, Michigan this-year live estimates), #2232 (G-042, freighter tracker description). #2234 (G-043, Mackinac toll calculator search result). Queue gains G-045 (Duluth CTR gap).
 - **Exactly one next action:** owner merges national-white-christmas#42 so the Michigan answer is live before Christmas week; then bump the hub `/white-christmas-michigan/` sitemap lastmod.
+
+### 2026-12-10 | Claude: owner goal session, part two
+- Owner authorized merging toward the two goals. Merged and verified live: #2232 freighter description, #2234 Mackinac toll result, #2236 Duluth result, national-white-christmas#42 plus #2235, #2233 queue.
+- Private archive direction: traffic grows on national seasonal decision tools (White Christmas family rising sharply this month); most large pages sit around position 8 to 10, so RANK is the bigger lever after CTR.
+- New tool G-046: Snow Day Calculator (#2237) for the January to February gap, linked from Michigan Snow Totals (#2238). Live-verified: page 200 with one ad loader and GA4, API answers with a station normal, non-U.S. points return 400.
+- Exactly one next action: owner requests indexing for `/snow-day-calculator/` in Search Console; agent next adds Ontario coverage (G-047) if Environment Canada data is reachable from the deployment.
