@@ -41,3 +41,13 @@
 body.shorefeel-unified-detail .live-ribbon{display:none!important}
 body.shorefeel-unified-detail .page-shell{padding-top:0}
 body.shorefeel-unified-detail .shorefeel-primary.shorefeel-unified-active{margin-top:0;padding:12px}
+
+/* Compact map/detail cards need a full-width visit selector and uncramped actions. */
+.sf-day[data-compact="true"] .sf-day-controls{grid-template-columns:minmax(0,1fr)}
+.sf-day[data-compact="true"] .sf-day-actions{grid-template-columns:minmax(0,1fr)}
+.sf-day[data-compact="true"] .sf-day-actions button{white-space:normal}
+.sf-day-fixture{margin:.45rem 0 .65rem;padding:.45rem .6rem;border:1px dashed #8a9e9b;border-radius:.4rem;background:#eef2ee;color:#435a58;font-size:.76rem;line-height:1.4}
+@media(min-width:821px) and (max-width:1100px){
+ .sf-day-controls{grid-template-columns:minmax(0,1fr)}
+ .sf-day-actions{grid-template-columns:minmax(0,1fr)}
+}
