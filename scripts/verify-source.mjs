@@ -533,7 +533,7 @@ const committedDriftHashEntries = [
   ["/great-lakes-beaches/cheboygan-state-park/", "bf882cd86e8760de36db6b37a2abb72e5bfd9d2a496a05509b35e63399891204"],
   ["/great-lakes-beaches/crisp-point/", "604be7f3d4a1a87a2a413e11017b7efa209cbf45a3a06efad53d67880d1ae81c"],
   ["/great-lakes-beaches/glen-arbor-area/", "493efb90c41a5a21c7a75c17ad997994788a842f45052d931ddef30acef3b76d"],
-  ["/great-lakes-beaches/grand-haven-state-park/", "cb9af247261a6cc4fed3e8e68a1eeb3ae9b76afad0a13499ee6e8f519db2ec8d"],
+  ["/great-lakes-beaches/grand-haven-state-park/", "fca0ab73adf0ea21d802f83405b45a19d60cf1ef9efa6081b693e20797ce2e36"],
   ["/great-lakes-beaches/grand-marais-beach/", "4ec870cd87674c1ba755ea208a159736199c8e76180b6d5f3dd0aca279bc6356"],
   ["/great-lakes-beaches/harrisville-state-park/", "514c5503e02a9b4c5815d8c41fdbd05ec6d019c96aad5310821ea1c1318661b4"],
   ["/great-lakes-beaches/hoeft-state-park/", "d7f6aaa63d1db7c8b0bec9f5147fb66032ac7095c74da8f2f669e25c6e362ad3"],
