@@ -87,7 +87,7 @@
   $('gl-forecast-mount').replaceChildren();renderDetail(null);renderList();
   if(map&&focusMap)map.setView([b.lat,b.lon],Math.max(12,map.getZoom()),{animate:false});
   draw();
-  if(userAction){$('gl-name').focus({preventScroll:true});if(matchMedia('(max-width:760px)').matches)$('gl-detail').scrollIntoView({block:'start',behavior:'instant'});}
+  if(userAction){$('gl-name').focus({preventScroll:true});if(matchMedia('(max-width:760px)').matches){requestAnimationFrame(()=>{if(selected?.id===b.id)$('gl-name').scrollIntoView({block:'start',behavior:'instant'});});}}
   const u=new URL(location.href);u.searchParams.set('id',b.id);u.searchParams.delete('beach');history.replaceState(null,'',u);
   const controller=new AbortController();detailRequest=controller;
   try{
