@@ -73,7 +73,7 @@ async function handler(req,res){
   // The map/detail July fixture is static and source-controlled; only preview/test requests may use it.
   // Production always falls through to the live NWS/ECCC/NOAA path, even if fixtureDate is supplied.
   if(req?.query?.fixtureDate==='2026-07-15T12:30:00Z'&&
-     (process.env.VERCEL_ENV==='preview'||process.env.NODE_ENV==='test'))
+     process.env.VERCEL_ENV!=='production'&&(process.env.VERCEL_ENV==='preview'||process.env.NODE_ENV==='test'))
     return require('../lib/shorefeel/july-fixture.js').handle(req,res);
   // Additive contract: legacy ?beach= remains unchanged.
   if(req?.query?.id!==undefined||req?.query?.ids!==undefined){

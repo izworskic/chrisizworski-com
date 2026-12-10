@@ -12,7 +12,7 @@ const BACKTEST=require('../data/shorefeel/backtest-2026-10.json');
 const {observations:NOAA_SNAPSHOT}=require('../data/shorefeel/last-verified-noaa-glsea.json');
 const JULY_FIXTURE_DATE='2026-07-15T12:30:00Z';
 function requestNow(req){
-  const enabled=process.env.VERCEL_ENV==='preview'||process.env.NODE_ENV==='test';
+  const enabled=process.env.VERCEL_ENV!=='production'&&(process.env.VERCEL_ENV==='preview'||process.env.NODE_ENV==='test');
   return enabled&&req?.query?.fixtureDate===JULY_FIXTURE_DATE?new Date(JULY_FIXTURE_DATE):new Date();
 }
 const GLSEA_CSV='https://apps.glerl.noaa.gov/erddap/tabledap/glsea_avgtemps_3.csv?Year%2CDay%2CSup%2CMich%2CHuron%2CErie%2COnt&Year%3E%3D2026';
@@ -142,7 +142,7 @@ module.exports=async function handler(req,res){
   if((placeKey&&!Object.hasOwn(DESTINATIONS,placeKey))||!Object.hasOwn(LAKES,requested)||placeKey&&DESTINATIONS[placeKey].lake!==requested){
     res.setHeader('Cache-Control','no-store');return res.status(400).json({error:'Unsupported lake or destination'});
   }
-  const now=requestNow(req),fixture=now.toISOString()===JULY_FIXTURE_DATE;
+  const now=requestNow(req),fixture=now.getTime()===Date.parse(JULY_FIXTURE_DATE);
   res.setHeader('Cache-Control',fixture?'no-store':'public, s-maxage=900, stale-while-revalidate=86400');
   if(fixture)res.setHeader('X-ShoreFeel-Fixture-Date',JULY_FIXTURE_DATE);
   if(req.method==='HEAD')return res.status(200).end();

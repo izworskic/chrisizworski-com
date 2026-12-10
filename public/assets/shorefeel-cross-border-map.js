@@ -76,7 +76,7 @@
   link('gl-official',b.officialUrl,'Official beach information');
   link('gl-advisory',b.advisoryUrl,b.advisoryName||'Official beach advisories');
   link('gl-directions','https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(b.name+', '+(b.town||b.county||'')+' '+STATES[b.region]),'Find on Google Maps');
-  renderDetail(null);renderList();
+  $('gl-forecast-mount').replaceChildren();renderDetail(null);renderList();
   if(map&&focusMap)map.setView([b.lat,b.lon],Math.max(12,map.getZoom()),{animate:false});
   draw();
   if(userAction){$('gl-name').focus({preventScroll:true});if(matchMedia('(max-width:760px)').matches)$('gl-detail').scrollIntoView({block:'start',behavior:'instant'});}
