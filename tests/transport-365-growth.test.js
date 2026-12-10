@@ -13,16 +13,14 @@ function title(html) {
 test("Mackinac toll page promises the calculator in search while preserving the passenger-car answer", () => {
   const html = read("public/mackinac-bridge-tolls/index.html");
   const tollExperiment = JSON.parse(read("benchmarks/transport-365-growth.json")).experiments[0];
-  assert.equal(title(html), "Mackinac Bridge Toll: $4 Car | Calculator | Chris Izworski");
+  assert.equal(title(html), "Mackinac Bridge Toll Calculator: How to Pay | Chris Izworski");
   assert.ok(title(html).replaceAll("&amp;", "&").length <= 60);
   const tollDescription = /<meta name="description" content="([^"]+)"/.exec(html)?.[1] ?? "";
   assert.equal(tollDescription, tollExperiment.treatment.metaDescription);
-  assert.equal(tollDescription, "Mackinac Bridge toll 2026: $4 car one-way, $8 round trip. Calculate RV and trailer tolls by axle; see the 2.3% card fee and MacPass 36-hour discount.");
-  assert.match(tollDescription, /\$4 car one-way/i);
-  assert.match(tollDescription, /\$8 round trip/i);
-  assert.match(tollDescription, /Calculate RV and trailer tolls by axle/i);
-  assert.match(tollDescription, /2\.3% card fee/i);
-  assert.match(tollDescription, /MacPass 36-hour discount/i);
+  assert.equal(tollDescription, "Price a Mackinac Bridge crossing for your car, RV or trailer by axle, with round trip and card fee, and see how to pay: cash, card, Apple Pay or MacPass.");
+  assert.doesNotMatch(tollDescription, /\$\d/);
+  assert.match(tollDescription, /car, RV or trailer by axle/i);
+  assert.match(tollDescription, /how to pay/i);
   assert.match(html, /<h1>Mackinac Bridge Toll 2026: \$4 for a Passenger Car<\/h1>/);
   assert.match(html, /The Mackinac Bridge toll is \$4 one way for a standard two-axle passenger car in 2026, or \$8 round trip at the standard rate\./i);
   assert.match(html, /Passenger vehicles are \$2 per axle/i);

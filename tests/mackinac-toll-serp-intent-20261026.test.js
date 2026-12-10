@@ -11,15 +11,16 @@ const meta = (name) => html.match(new RegExp('<meta name="' + name + '" content=
 const property = (name) => html.match(new RegExp('<meta property="' + name + '" content="([^"]+)"'))?.[1];
 const title = html.match(/<title>([^<]+)<\/title>/)?.[1];
 
-test('Price-led toll search result preserves the tool and publisher, without keyword stuffing', () => {
-  assert.equal(title, 'Mackinac Bridge Toll: $4 Car | Calculator | Chris Izworski');
+test('Calculator-led toll search result preserves the tool and publisher, without keyword stuffing', () => {
+  assert.equal(title, 'Mackinac Bridge Toll Calculator: How to Pay | Chris Izworski');
   assert.ok(title.length <= 60);
   assert.equal(title, toll.treatment.title);
   assert.equal(meta('description'), toll.treatment.metaDescription);
   assert.ok(meta('description').length <= 155);
-  assert.match(meta('description'), /^Mackinac Bridge toll 2026: \$4 car one-way, \$8 round trip/);
-  assert.match(meta('description'), /Calculate RV and trailer tolls by axle/);
-  assert.match(meta('description'), /2\.3% card fee and MacPass 36-hour discount/);
+  assert.doesNotMatch(meta('description'), /\$\d/, 'the result must not answer the bare fare; the fare stays on the page');
+  assert.doesNotMatch(title, /\$\d/, 'the title must not answer the bare fare');
+  assert.match(meta('description'), /car, RV or trailer by axle/);
+  assert.match(meta('description'), /how to pay: cash, card, Apple Pay or MacPass/);
   assert.equal(property('og:title'), title);
   assert.equal(meta('twitter:title'), title);
   assert.equal(property('og:description'), meta('description'));
@@ -50,7 +51,7 @@ test('Canonical, creator identity, structured data and sitemap stay aligned', ()
   const pageDate = html.match(/"dateModified"\s*:\s*"(\d{4}-\d{2}-\d{2})"/)?.[1];
   assert.ok(pageDate && pageDate >= '2026-12-06', 'page date must include the calculator-first revision');
   assert.match(html, /"@type":"FAQPage"/);
-  assert.match(html, /"name":"Mackinac Bridge Toll: \$4 Car \| Calculator \| Chris Izworski"/);
+  assert.match(html, /"name":"Mackinac Bridge Toll Calculator: How to Pay \| Chris Izworski"/);
   const sitemap = read('public/sitemap.xml');
   const sitemapDate = sitemap.match(/<loc>https:\/\/chrisizworski\.com\/mackinac-bridge-tolls\/<\/loc>\s*<lastmod>(\d{4}-\d{2}-\d{2})<\/lastmod>/)?.[1];
   assert.equal(sitemapDate, pageDate, 'canonical sitemap lastmod must equal the source date');
