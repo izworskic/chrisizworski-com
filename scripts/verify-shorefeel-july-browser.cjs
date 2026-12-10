@@ -201,7 +201,7 @@ async function start(){
    assert.equal(await select.locator('option').count(),3);
    assert.equal(await select.inputValue(),'2026-07-15T14:00:00.000Z','initial selection is the combined best-balance hour');
    await page.locator('#gl-forecast-mount').getByRole('button',{name:'Warmest forecast air'}).click();
-   assert.equal(await select.inputValue(),'2026-07-15T12:00:00Z');
+   assert.equal(await select.inputValue(),'2026-07-15T12:00:00.000Z');
    assert.equal(await page.locator('#gl-forecast-mount .sf-day-primary-metric strong').innerText(),'86°F');
    await page.locator('#gl-forecast-mount').getByRole('button',{name:'Lightest forecast wind'}).click();
    assert.equal(await select.inputValue(),'2026-07-15T13:00:00.000Z');
