@@ -76,7 +76,7 @@ test('water identity rejects stale samples and service failures; positive result
  assert.equal(failed,null);
 });
 
-test('off-season decision copy and July hindcast limits remain explicit',()=>{
+test('off-season decision copy and consolidated July fixture qualifications remain explicit',()=>{
  const fs=require('node:fs'),path=require('node:path'),root=path.resolve(__dirname,'..');
  const cards=fs.readFileSync(path.join(root,'public/assets/beach-report.js'),'utf8');
  const beach=fs.readFileSync(path.join(root,'public/great-lakes-beaches/index.html'),'utf8');
@@ -89,7 +89,15 @@ test('off-season decision copy and July hindcast limits remain explicit',()=>{
  assert.match(beach,/Lightest forecast wind/);
  assert.match(beach,/href="\/great-lakes-beaches\/grand-haven-state-park\/"[^>]*>Try the Grand Haven hourly beach planner/);
  assert.match(beach,/href="\/great-lakes-beaches\/around-the-lakes\/"[^>]*>explore the shared Great Lakes map/);
- assert.match(atlas,/not intended for publication as a beach forecast/);
- assert.match(atlas,/not corrected for sand, shade, shelter, shoreline orientation or lake-breeze exposure/);
+ assert.equal((atlas.match(/id="gl-qualifications"/g)||[]).length,1,'July qualifications appear once in a single note');
+ assert.match(atlas,/synthetic source-area values, not live weather, observed beach conditions or beach measurements/);
+ assert.match(atlas,/NWS hindcast is internal research, not intended for publication as a beach forecast/);
+ assert.match(atlas,/not corrected for sand, shade, shelter, shoreline orientation or lake-breeze effects/);
+ assert.match(atlas,/shoreline wind exposure is not verified/);
+ assert.match(atlas,/source-dated area forecasts as context only/);
+ assert.match(atlas,/synthetic offshore context, not a live NOAA observation/);
+ assert.match(atlas,/verified same-lake satellite daily analysis within 4 km and 36 hours/);
+ assert.match(atlas,/otherwise no value or whole-lake average is shown/);
+ assert.match(atlas,/No local air correction is applied/);
  assert.match(planner,/No whole-lake average is substituted/);
 });
