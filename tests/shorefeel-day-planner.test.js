@@ -29,6 +29,16 @@ test('planner compares reported values only and rejects expired, duplicate and s
  const ca=legacyRow('ca',{status:'forecast-based',validAt:at(1),forecastIssueAt:at(-1),temperatureC:20,apparentC:21,windKmh:16.09344,windDirection:'W',method:'ECCC apparent temperature',hours});
  assert.equal(ca.provider,'ECCC');assert.equal(ca.airF,68);assert.equal(ca.feelsLikeF,69.8);assert.equal(ca.windMph,10);assert.equal(ca.windFrom,'W');
 });
+test('visit verdict abstains from wind weighting when forecast wind coverage is incomplete',async()=>{
+ const {plannerModel}=await import('../public/assets/shorefeel-day-planner.mjs');
+ const partial={status:'forecast-based',provider:'NWS',issuedAt:at(-1),hours:[
+  {validAt:at(0),airF:80,feelsLikeF:82,method:'NWS apparent temperature',windMph:null},
+  {validAt:at(1),airF:78,feelsLikeF:80,method:'NWS apparent temperature',windMph:4}
+ ]};
+ const m=plannerModel(partial,now.getTime());
+ assert.equal(m.windComplete,false);
+ assert.equal(m.bestBalance.validAt,at(0),'when wind coverage is incomplete, do not imply a combined air-wind comparison');
+});
 test('all detail and explorer renderers use the same primary mount API',()=>{
  for(const name of ['shorefeel-beach-detail.js','beach-report.js','shorefeel-cross-border-map.js','shorefeel-ca.js','shorefeel-us.js']){
   const source=fs.readFileSync(path.join(__dirname,'../public/assets',name),'utf8');assert.match(source,/shorefeel-day-planner\.mjs/);
@@ -40,6 +50,9 @@ test('all detail and explorer renderers use the same primary mount API',()=>{
  assert.match(module,/rowStatus==='loading'/,'pending water context must not display a settled rejection');
  assert.match(module,/panel\.append\(intro,controls,reading,[\s\S]*?water,provenance\)/,'visit-hour control and answer precede source methodology');
  assert.match(module,/localTime/,'selected forecast answer uses the destination timezone');
+ assert.match(module,/Best overall visit hour/);
+ assert.match(module,/sf-day-verdict-signals/);
+ assert.match(module,/July example · synthetic values, not live weather or observations at this beach/);
  assert.match(module,/now=Date\.now\(\)/);
  const map=fs.readFileSync(path.join(__dirname,'../public/assets/shorefeel-cross-border-map.js'),'utf8');
  assert.match(map,/fixtureDate/);
