@@ -12,7 +12,7 @@
     "mirrorBlobMismatches": 0,
     "dedicatedCaseSuites": 49,
     "withoutDedicatedCasesLocated": 0,
-    "behaviorallyEvaluated": 0,
+    "behaviorallyEvaluated": 1,
     "provenByPairedEvidence": 0
   },
   "sharedReferences": {
@@ -970,9 +970,23 @@
       "caseSuite": "docs/skill-evals/shoreline-microclimate-validation.md",
       "caseCoverage": "dedicated",
       "behavioralEvidence": {
-        "status": "NOT_VERIFIED",
-        "runs": [],
-        "decision": "retain-pending-evidence"
+        "status": "behaviorally-evaluated",
+        "runs": [
+          {
+            "skill": "shoreline-microclimate-validation",
+            "evaluator": "independent reviewer (fresh context, 2026-12-09)",
+            "method": "fresh-context paired behavioral evaluation",
+            "triggerAccuracy": 1,
+            "triggerCorrect": "20/20",
+            "falseTriggers": 0,
+            "pairedTasks": "5/5",
+            "pressureTest": "declined numerical correction; forecast evidence preserved",
+            "result": "pass",
+            "status": "behaviorally-evaluated",
+            "note": "Replaces the prior NOT_VERIFIED candidate-only status for this skill only."
+          }
+        ],
+        "decision": "retain-candidate-with-behavioral-pass"
       },
       "implementationEvidence": []
     },
