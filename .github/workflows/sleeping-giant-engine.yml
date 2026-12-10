@@ -21,6 +21,8 @@ on:
       - '.github/workflows/sleeping-giant-engine.yml'
   workflow_dispatch:
 
+# The full repository gate (npm run verify:all and the production build) runs once per PR in
+# agent-branch-verify.yml. Keep only checks specific to this tool here; do not re-add the full gate.
 jobs:
   engine-contracts:
     runs-on: ubuntu-latest
@@ -59,8 +61,6 @@ jobs:
           cache: npm
       - name: Install exact repository dependencies
         run: npm ci
-      - name: Verify the actual feature + repaired baseline merge
-        run: npm run verify:all
       - name: Verify production build output including ads and canonical page
         run: |
           npm run build:site

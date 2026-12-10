@@ -13,6 +13,8 @@ on:
       - '.github/workflows/shorefeel-online-only-evidence.yml'
   workflow_dispatch:
 
+# The full repository gate (npm run verify:all and the production build) runs once per PR in
+# agent-branch-verify.yml. Keep only checks specific to this tool here; do not re-add the full gate.
 permissions:
   contents: read
 
@@ -72,13 +74,6 @@ jobs:
             'publishedBeachCorrection':coast['calibratedBeachCorrectionF']
           },sort_keys=True))
           PY
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '22'
-      - name: Install pinned site dependencies
-        run: npm ci
-      - name: Complete site source verification
-        run: npm run verify:all
       - name: Archive public weather research sample for review
         if: always()
         uses: actions/upload-artifact@v4
