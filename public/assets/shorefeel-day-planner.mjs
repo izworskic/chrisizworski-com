@@ -84,7 +84,7 @@ export function mountInto(container,row,{unit='F',title='Beach Day Forecast',sel
   const source=officialUrl(model.sourceUrl);
   if(source){const a=el('a','Open official forecast');a.href=source;a.target='_blank';a.rel='noopener';empty.append(a);}
   panel.append(empty,intro);
-  if(model.water)panel.append(waterNote(model.water,unit,row?.lake,now));
+  panel.append(waterNote(model.water,unit,row?.lake,now));
   panel.append(el('p','Ambient area forecast, not a beach-condition reading. Not corrected for sand, shade, shelter, shoreline orientation or lake-breeze effects. No local air correction or swimming-safety verdict is inferred.','sf-day-source'));
   container.append(panel);return panel;
  }
