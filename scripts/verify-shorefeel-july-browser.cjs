@@ -188,6 +188,8 @@ async function start(){
    assert.match(await page.locator('#gl-forecast-mount .sf-day-verdict-reason').innerText(),/68°F/,'verdict rationale includes the qualified lake context');
    assert.match(await page.locator('#gl-forecast-mount .sf-day-verdict-signals').innerText(),/AIR[\s\S]*85°F[\s\S]*WIND[\s\S]*4 mph[\s\S]*WATER[\s\S]*68°F/);
    assert.equal(await page.locator('#gl-forecast-mount .sf-day-fixture-warning').isVisible(),true,'synthetic-data warning must sit beside the July forecast answer');
+   assert.equal(await page.locator('#gl-forecast-mount .sf-day-fixture-warning').count(),1,'July warning appears once');
+   assert.equal(await page.locator('#gl-forecast-mount .sf-day-fixture-warning').evaluate(el=>el.parentElement.classList.contains('sf-day-verdict')),true,'July warning is adjacent to the synthesized answer, not buried below the planner');
    assert.match(await page.locator('#gl-forecast-mount .sf-day-fixture-warning').innerText(),/synthetic values, not live weather or observations at this beach/i);
    await assertPhoneSelection(page,width);
    await assertContrast(grand);
@@ -365,6 +367,7 @@ async function start(){
    await livePage.setViewportSize({width,height:900});
    await livePage.waitForTimeout(250);
    await waitForSettledPlanner(livePage,width,'live December forecast');
+   if(liveDetailRow.water)assert.match(await livePage.locator('#gl-forecast-mount .sf-day-verdict-reason').innerText(),/47°F/,'each December viewport retains the qualified lake context in its verdict');
    if(width<=760)await assertPhoneSelection(livePage,width);
    await assertContrast(grand);
    const detailLayout=await assertMapDetailComposition(livePage,width,'live December detail');
