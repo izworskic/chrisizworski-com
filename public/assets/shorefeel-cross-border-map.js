@@ -14,6 +14,10 @@
   const active=!!(requestedFixture&&packet?.fixture?.dateTime===requestedFixture);
   if(requestedFixture){$('gl-qualifications').hidden=!active;$('gl-live-qualifications').hidden=active;}
   if(active)fixtureTime=Date.parse(requestedFixture);
+  if(typeof packet?.season?.active==='boolean'){
+   const notice=$('gl-season-status');notice.hidden=packet.season.active;
+   notice.textContent=packet.season.active?'':'Season paused · Scores N/A — Live weather remains available.';
+  }
  }
  const text=(id,value)=>{$(id).textContent=value;};
  const norm=s=>String(s||'').normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
@@ -67,7 +71,7 @@
   const revision=++plannerRevision,target=$('gl-forecast-mount');
   if(!target)return;
   const selectedAt=target.querySelector('select')?.value||null;
-  import('/assets/shorefeel-day-planner.mjs?v=20261210-qualification-note').then(m=>{
+  import('/assets/shorefeel-day-planner.mjs?v=20261210-evs4').then(m=>{
    if(revision!==plannerRevision||!selected)return;
    m.mountInto(target,row||{status:'loading',provider:(selected?.country==='CA'||selected?.country==='Canada')?'ECCC':'NWS',reason:'Checking the source-dated hourly forecast.'},{unit:units,selectedAt,compact:true,now:now(),consolidatedQualifications:!!row?.fixture});
   }).catch(()=>{
