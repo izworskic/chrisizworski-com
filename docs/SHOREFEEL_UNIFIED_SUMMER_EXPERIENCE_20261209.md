@@ -63,3 +63,35 @@ Applicable veto review: the chosen-hour action is on the first screen; the 360/3
 ### Remaining independent gates
 
 The shoreline-microclimate-validation skill remains NOT_VERIFIED: its dedicated fresh-context behavioral evaluation has not been run, so this review does not activate the candidate skill. The scientific interpretation and source limitations are documented above, but independent scientific certification by a qualified reviewer remains outstanding. Candidate production behavior also remains unverified until an accessible preview/release deployment can be exercised; local browser acceptance is not production acceptance.
+
+
+## Sixth EVS round — synthesized visit decision and ShoreFeel identity (2026-12-10)
+
+### Visitor job and baseline
+
+The visitor has already selected a Great Lakes beach and needs one defensible visit-hour recommendation, not two independent extremes. Baseline: PR #2219 head `58e505ea1cf9cc0259ab4845662f22c59223e6be`; the December NWS forecast and July fixture already settle at 360/390/768/1440/1920 px. The previous interface exposed separate warmest-air and lightest-wind shortcuts but left the visitor to reconcile them.
+
+### Three concepts considered
+
+- **A — ShoreFeel decision instrument (selected).** A single best-balance hour, with air, wind and qualified daily water context presented together. The selected hour drives the existing native visit-time control; the two single-variable shortcuts remain available. Unknown water remains explicitly unavailable and never changes into an invented beach-water reading. The synthetic July warning sits inside this decision surface.
+- **B — Hourly forecast ribbon.** A horizontal time strip with parallel air and wind traces and a static water-context rail. Strong for scanning a long forecast, but asks the visitor to read a chart before receiving a recommendation and consumes more first-screen space on phones.
+- **C — Shoreline condition compass.** A map-led panel with wind direction, selected shoreline and water context. It overweights directional geography when the current sources do not establish beach-level wind exposure or a measured shoreline water temperature; risks implying false precision.
+
+### Selection and distinctiveness
+
+Concept A best matches the actual task: a visitor wants to choose a time, not study a forecast graph or infer beach exposure from a map. The verdict ranks the available hours by relative apparent-air and wind standing within that forecast window, with equal weighting only when wind is available for every hour. It does not invent absolute comfort thresholds or a safety rating. The water estimate is shown as separate, qualified lake context because it is a daily satellite analysis, not an hourly beach measurement. If wind coverage is incomplete, the verdict explicitly falls back to air-only ranking.
+
+Closest internal tools remain the Great Lakes Buoy Dashboard (station observations and waves) and Great Lakes Water Temperature Today (lakewide temperature trend). ShoreFeel differs in its single visit-hour recommendation, shared air/wind/water evidence, and causal selection into the chosen forecast hour. The dark teal ShoreFeel decision instrument and three-signal arrangement make that identity visible without pretending to be a map or a sensor.
+
+### Technology Fit Review
+
+- **Keep semantic HTML/CSS:** native select and buttons, visible source/water qualifications, no-JS surrounding content; no new framework.
+- **Keep browser JavaScript:** small deterministic ranking over existing hourly response data and synchronized selected hour; no new client dependency.
+- **Keep existing Node API:** same NWS/ECCC/NOAA source contracts and freshness checks; no endpoint or infrastructure expansion.
+- **Reject Python, Rust/WASM and Java:** no new statistical calibration, CPU bottleneck or service requirement is demonstrated.
+- **Cost/operations:** no new paid service, Vercel function, Redis, tracking, or recurring infrastructure. Rollback is the planner module/CSS and July fixture commits on this PR branch.
+- **Revisit trigger:** only if real browser/field evidence shows the relative ranking is confusing or a measured runtime/API bottleneck appears. Do not tune weights from synthetic fixtures alone.
+
+### Proof contract
+
+The deterministic July scenario deliberately makes the warmest hour, calmest hour and combined best-balance hour three different choices. Browser acceptance checks the synthesized recommendation, the adjacent synthetic-data warning, the three-signal ShoreFeel identity, and both retained shortcuts at 360/390/768/1440/1920 px. Live December acceptance requires the settled forecast and synthesized verdict at all five widths. Actual visitor comprehension remains NOT MEASURED; browser acceptance is not a human usability study.
