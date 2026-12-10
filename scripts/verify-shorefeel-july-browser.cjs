@@ -87,7 +87,37 @@ async function start(){
    const qualificationBox=await qualificationNote.boundingBox(),workspaceBox=await page.locator('.gl-workspace').boundingBox();
    assert.ok(qualificationBox.y>=workspaceBox.y+workspaceBox.height-1,'qualifications note must sit below the complete map/detail workspace at '+width+'px');
    assert.ok(qualificationBox.width>=Math.min(width-32,1120)*.95,'qualifications note should use a readable full-width measure at '+width+'px: '+JSON.stringify({qualificationBox,workspaceBox}));
-   for(const phrase of [/synthetic source-area values/i,/not live weather, observed beach conditions or beach measurements/i,/internal research, not intended for publication as a beach forecast/i,/beach measurements|shoreline wind exposure is not verified/i,/not corrected for sand, shade, shelter, shoreline orientation or lake-breeze effects/i,/offshore context, not a live NOAA observation, beach-shallows temperature or hourly lake-breeze reading/i,/verified same-lake satellite daily analysis within 4 km and 36 hours/i,/otherwise no value is shown; no whole-lake average is substituted/i,/source-dated area forecasts as context only/i,/no local air correction is applied/i])assert.match(qualificationText,phrase);
+   const noteTypography=await qualificationNote.evaluate(el=>{
+    const style=getComputedStyle(el),heading=el.querySelector('h3'),items=[...el.querySelectorAll('li')].map(item=>{
+     const s=getComputedStyle(item),box=item.getBoundingClientRect();
+     return {fontSize:parseFloat(s.fontSize),lineHeight:parseFloat(s.lineHeight),width:box.width,scrollWidth:item.scrollWidth,clientWidth:item.clientWidth};
+    });
+    return {fontSize:parseFloat(style.fontSize),lineHeight:parseFloat(style.lineHeight),headingFontSize:parseFloat(getComputedStyle(heading).fontSize),itemCount:items.length,items};
+   });
+   assert.equal(noteTypography.itemCount,6,'qualifications facts must be split into six scannable bullets at '+width);
+   assert.ok(noteTypography.fontSize>=14&&noteTypography.headingFontSize>=14&&noteTypography.items.every(item=>item.fontSize>=14&&item.lineHeight>=20&&item.scrollWidth<=item.clientWidth+1),
+    'qualifications note must remain readable without horizontal clipping at '+width+': '+JSON.stringify(noteTypography));
+   for(const phrase of [
+    /July air, wind and water numbers are test values/i,
+    /not live weather or measurements taken at the beach/i,
+    /July National Weather Service model run uses past weather for internal research only/i,
+    /not a beach forecast visitors can use/i,
+    /not adjusted for beach conditions such as sand, shade, shelter, shoreline direction or lake-breeze effects/i,
+    /not checked how exposed this beach is to the wind/i,
+    /Water comes from a satellite view offshore/i,
+    /not a live NOAA reading/i,
+    /temperature reading from shallow water at the beach/i,
+    /not an hourly measure of the lake breeze/i,
+    /daily satellite report is verified for the same lake/i,
+    /within 4 km of the beach and no more than 36 hours old/i,
+    /show no water value/i,
+    /replace a missing nearby value with an average for the whole lake/i,
+    /forecasts show when they were issued and describe the surrounding area/i,
+    /Use them as context only, not as measurements at this beach/i,
+    /do not adjust the air temperature to estimate conditions at this beach/i
+   ])assert.match(qualificationText,phrase);
+   assert.doesNotMatch(qualificationText,/synthetic source-area values|NWS hindcast|verified same-lake satellite daily analysis|source-dated area forecasts|no local air correction|shoreline wind exposure is not verified/i,
+    'visitor-facing qualifications should not use internal source jargon');
    assert.match(await grand.locator('.gl-result-water').innerText(),/Fixture water context 68°F · 1.1 km/);
    assert.doesNotMatch(await grand.locator('.gl-result-water').innerText(),/offshore context|beach-water reading|swim status/i);
    await page.screenshot({path:path.join(OUT,'shorefeel-july-map-'+width+'.png'),fullPage:true});
