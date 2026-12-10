@@ -1,5 +1,8 @@
 name: ShoreFeel beach microclimate browser QA
 on:
+  push:
+    branches:
+      - feat/shorefeel-unified-summer-experience
   pull_request:
     paths:
       - 'lib/shorefeel/**'
