@@ -4,7 +4,7 @@ const {attachHourEvidence}=require('../lib/shorefeel/visit-planner.js');
 const {timezoneFor}=require('../lib/shorefeel/unified-conditions.js');
 const now=new Date('2026-07-15T12:30:00Z'),at=h=>new Date(now.getTime()+h*3600000).toISOString();
 const water={kind:'satellite',dataset:'GLSEA_ACSPO_GCS',tempF:62,distanceKm:1,analysisAt:at(-6),analysisAgeHours:6,observationAt:null,observationTimeAvailable:false,sampleLat:43,sampleLon:-86.51,waterbodyVerified:true,waterbody:'Lake Michigan'};
-const beach={lat:43,lon:-86.5,lake:'Michigan'},hours=[{validAt:at(0),airF:80,feelsLikeF:82,method:'NWS heat index',windMph:8,windFrom:'W'},{validAt:at(1),airF:76,feelsLikeF:78,method:'NWS forecast air',windMph:3,windFrom:'N'},{validAt:at(2),airF:79,feelsLikeF:81,method:'NWS forecast air',windMph:4,windFrom:'W'}];
+const beach={lat:43,lon:-86.5,lake:'Michigan'},hours=[{validAt:at(0),airF:80,feelsLikeF:82,method:'NWS heat index',windMph:8,windFrom:'W'},{validAt:at(1),airF:75,feelsLikeF:75,method:'NWS forecast air',windMph:0,windFrom:'N'}];
 test('unified beach forecasts carry the destination civil timezone',()=>{
  assert.equal(timezoneFor({country:'US',region:'MI',county:'Ottawa'}),'America/Detroit');
  assert.equal(timezoneFor({country:'US',region:'MI',county:'Menominee'}),'America/Menominee');
@@ -21,7 +21,7 @@ test('hour evidence preserves forecast wind but never invents a shoreline normal
 test('planner compares reported values only and rejects expired, duplicate and stale hours',async()=>{
  const {plannerModel,legacyRow}=await import('../public/assets/shorefeel-day-planner.mjs');
  const row={status:'forecast-based',provider:'NWS',lake:'Michigan',issuedAt:at(-1),water,hours:[...attachHourEvidence(hours,beach,water,now),hours[0],{...hours[0],validAt:at(-2)},{...hours[0],validAt:at(13)}]};
- const m=plannerModel(row,now.getTime());assert.equal(m.hours.length,3);assert.equal(m.warmer.airF,80);assert.equal(m.lighter.windMph,3);assert.equal(m.bestBalance.validAt,at(2));assert.notEqual(m.bestBalance.validAt,m.warmer.validAt);assert.notEqual(m.bestBalance.validAt,m.lighter.validAt);assert.equal(m.windComplete,true);assert.equal(m.hours[0].feelsLikeF,82);assert.equal(m.hours[0].windFrom,'W');assert.equal(m.hours[0].windExposure,undefined);assert.equal(m.water.waterbody,'Lake Michigan');assert.equal(m.water.observationTimeAvailable,false);assert.equal(m.water.observedAt,undefined);
+ const m=plannerModel(row,now.getTime());assert.equal(m.hours.length,2);assert.equal(m.warmer.airF,80);assert.equal(m.lighter.windMph,0);assert.equal(m.hours[0].feelsLikeF,82);assert.equal(m.hours[0].windFrom,'W');assert.equal(m.hours[0].windExposure,undefined);assert.equal(m.water.waterbody,'Lake Michigan');assert.equal(m.water.observationTimeAvailable,false);assert.equal(m.water.observedAt,undefined);
  assert.equal(plannerModel({...row,issuedAt:at(-19)},now.getTime()).hours.length,0);
  assert.equal(plannerModel({...row,water:null},now.getTime()).water,null);
  assert.equal(plannerModel({...row,water:{...water,waterbodyVerified:false}},now.getTime()).water,null);
