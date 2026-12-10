@@ -68,6 +68,7 @@ for (const slug of (process.argv.slice(2).length ? process.argv.slice(2) : ['st-
 <ol class="rsw-list" data-rsw-list></ol>
 <div class="rsw-board-foot"><button type="button" class="button secondary" data-rsw-refresh>Check again</button><p class="fine">Windows are estimates from typical 2025 pace, not a schedule. Times are Eastern. For shore viewing, not navigation.</p></div>
 </section>
+<aside class="ship-winter" data-ship-winter="soo" aria-label="Winter layup" style="margin:18px 0;padding:14px 16px;border:1px solid rgba(127,127,127,.35);border-radius:12px;line-height:1.5"><p style="margin:0 0 4px"><strong>Where do these ships go for winter?</strong></p><p data-ship-winter-status style="margin:0 0 8px">Most Great Lakes freighters stop running after the Soo Locks close in mid-January and return after they reopen on March 25.</p><p style="margin:0"><a href="/great-lakes-freighter-winter-layup/" data-track-tool="freighter-winter-layup" data-placement="${slug}-winter-handoff">See where freighters spend winter in the Winter Layup Atlas</a></p></aside>
 ${mapSection}
 ${camSection}
 <section class="rsw-section" aria-labelledby="rswWhere"><p class="eyebrow">Where to stand</p><h2 id="rswWhere">Five public riverbanks on one channel.</h2><p>Downbound ships pass the towns from north to south; upbound ships pass in the opposite order. Every spot below is public; check local parking rules and hours. <a href="#rswCamsTitle" data-track-tool="rsw-cameras" data-placement="rsw-where">Watch the live river cameras</a>.</p><div class="rsw-places">${places}</div></section>
@@ -81,7 +82,7 @@ ${camSection}
 </div></main>
 <footer class="site-footer"><div class="wrap"><span>Independent shore-watching guide. Not affiliated with any shipping company or agency.</span><span>Built by <a href="${base}/chris-izworski/">Chris Izworski</a> · © 2026 Chris Izworski</span></div></footer>
 <script type="application/json" id="rswModel">${json(model)}</script>${camList.length ? `<script type="application/json" id="rswCams">${json(camList.map(c => ({ id: c.id, short: c.short, lat: c.lat, lon: c.lon })))}</script>` : ''}
-<script defer src="/assets/river-passage.js?v=20261127a"></script><script defer src="/assets/river-ship-watch.js?v=20261127c"></script><script defer src="/assets/river-ship-map.js?v=20261127c"></script>${camList.length ? '<script defer src="/assets/river-cams.js?v=20261127a"></script>' : ''}
+<script defer src="/assets/river-passage.js?v=20261127a"></script><script src="/assets/ship-watch-winter.js" defer></script><script defer src="/assets/river-ship-watch.js?v=20261127c"></script><script defer src="/assets/river-ship-map.js?v=20261127c"></script>${camList.length ? '<script defer src="/assets/river-cams.js?v=20261127a"></script>' : ''}
 </body></html>
 `;
   fs.mkdirSync('public/' + slug, { recursive: true });

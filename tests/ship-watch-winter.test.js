@@ -5,10 +5,11 @@ const fs = require('fs');
 const vm = require('vm');
 
 const src = fs.readFileSync('public/assets/ship-watch-winter.js', 'utf8');
-const PAGES = {
-  soo: ['marquette-ore-dock', 'mackinac-bridge-ship-watch', 'rogers-city-freighter-watch', 'detroit-river-freighters', 'st-clair-river-ships'],
-  seaway: ['st-lawrence-seaway', 'thousand-islands-ships']
-};
+// Pages without their own season band get the shared block; pages that already render the
+// official season (Seaway generator, Thousand Islands generator, Detroit layout script) carry
+// the layup link inside that band instead, so the season is never stated twice.
+const PAGES = { soo: ['marquette-ore-dock', 'mackinac-bridge-ship-watch', 'rogers-city-freighter-watch', 'st-clair-river-ships'] };
+const BAND_PAGES = ['st-lawrence-seaway', 'eisenhower-lock', 'thousand-islands-ships', 'detroit-river-freighters'];
 
 function run(kind, iso) {
   const line = { textContent: '' };
@@ -30,6 +31,14 @@ test('every upper-lakes and Seaway watch carries the static handoff and the shar
   }
 });
 
+test('pages with their own season band link the layup atlas from that band', () => {
+  for (const page of BAND_PAGES) {
+    const html = fs.readFileSync(`public/${page}/index.html`, 'utf8');
+    assert.match(html, new RegExp(`href="/great-lakes-freighter-winter-layup/" data-track-tool="freighter-winter-layup" data-placement="${page}-winter-handoff"`), page);
+    assert.doesNotMatch(html, /data-ship-winter=/, page + ' must not repeat the season');
+  }
+});
+
 test('Soo-bound status follows the federal Jan 15 to Mar 25 closure without promising the date', () => {
   assert.equal(run('soo', '2026-07-01T16:00:00Z').state, 'open');
   assert.equal(run('soo', '2026-12-20T16:00:00Z').state, 'final');
@@ -39,13 +48,4 @@ test('Soo-bound status follows the federal Jan 15 to Mar 25 closure without prom
   assert.equal(run('soo', '2027-03-25T16:00:00Z').state, 'open');
   // Evaluated in Michigan time: 03:00 UTC on Jan 16 is still Jan 15 in Detroit.
   assert.equal(run('soo', '2027-01-16T03:00:00Z').state, 'final');
-});
-
-test('Seaway status never states an exact closing or opening day', () => {
-  for (const iso of ['2026-06-01T16:00:00Z', '2026-12-10T16:00:00Z', '2027-01-05T16:00:00Z', '2027-02-10T16:00:00Z', '2027-03-28T16:00:00Z']) {
-    const r = run('seaway', iso);
-    assert.ok(r.text.length > 20, iso);
-    assert.doesNotMatch(r.text, /(December|March|January) \d/, iso);
-  }
-  assert.equal(run('seaway', '2027-02-10T16:00:00Z').state, 'winter');
 });
