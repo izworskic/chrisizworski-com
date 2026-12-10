@@ -83,6 +83,8 @@ body.shorefeel-unified-detail .shorefeel-primary.shorefeel-unified-active{margin
 .sf-day-verdict-signals .sf-day-metric strong{font-size:1.1rem;line-height:1.1;color:#173d43}
 .sf-day-verdict-signals .sf-day-metric small{font-size:.67rem;color:#52696b;line-height:1.25}
 .sf-day-verdict-water-note{margin:.55rem 0 0;color:#d4e4dc;font-size:.73rem;line-height:1.35}
+/* Source qualification is essential decision copy; keep it readable on the dark verdict surface. */
+.sf-day-verdict .sf-day-context{color:#f2f7f3}
 .sf-day-fixture-warning{margin:.5rem 0 0;padding:.42rem .55rem;border-left:3px solid #efc36f;background:#fff4dc;color:#4f3b1c;font-size:.76rem;font-weight:650;line-height:1.35}
 @media(max-width:540px){
  .sf-day-verdict{padding:.7rem .65rem .75rem;margin:.35rem 0 .6rem}
