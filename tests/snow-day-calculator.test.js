@@ -109,3 +109,30 @@ test('API rejects missing or non-U.S. coordinates before any upstream call', asy
   assert.equal(out.code, 400);
   assert.equal(out['x-robots-tag'], 'noindex, nofollow');
 });
+
+test('Michigan Snow Day Map lists every town statically, links each to the calculator and caches one statewide call', () => {
+  const map = fs.readFileSync(path.join(root, 'public/michigan-snow-day-map/index.html'), 'utf8');
+  const towns = require('../data/snow-day/michigan-towns.json').towns;
+  assert.ok(towns.length >= 40);
+  for (const t of towns) {
+    assert.ok(t.lat > 41.6 && t.lat < 48.3 && t.lon > -90.5 && t.lon < -82.1, t.name);
+    assert.ok(map.includes('data-town="' + t.name + '"'), t.name);
+    assert.ok(map.includes('/snow-day-calculator/?q=' + encodeURIComponent(t.name + ', MI')), t.name + ' link');
+  }
+  const title = map.match(/<title>([^<]+)<\/title>/)[1];
+  assert.ok(title.length <= 60);
+  assert.ok(map.match(/<meta name="description" content="([^"]+)"/)[1].length <= 158);
+  assert.equal((map.match(/application\/ld\+json/g) || []).length, 1);
+  assert.match(map, /not a closings list/);
+  assert.match(map, /class="sd-tool sdm-answer"[^>]*data-no-ads/);
+  assert.doesNotMatch(map, /[–—]/);
+  const api = fs.readFileSync(path.join(root, 'api/snow-day-michigan.js'), 'utf8');
+  assert.match(api, /X-Robots-Tag', 'noindex, nofollow'/);
+  assert.match(api, /s-maxage=900/);
+});
+
+test('statewide alerts are matched to each town by NWS zone', () => {
+  const src = fs.readFileSync(path.join(root, 'lib/snow-day.cjs'), 'utf8');
+  assert.match(src, /alerts\/active\?area=/);
+  assert.match(src, /zones\.has\(z\)/);
+});

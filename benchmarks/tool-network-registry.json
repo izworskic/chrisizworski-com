@@ -5798,6 +5798,39 @@
       "searchEvidence": {
         "status": "not-measured"
       }
+    },
+    {
+      "id": "michigan-snow-day-map",
+      "name": "Michigan Snow Day Map",
+      "canonical": "https://chrisizworski.com/michigan-snow-day-map/",
+      "aliases": [],
+      "kind": "focused-live-acquisition",
+      "cluster": "winter-snow",
+      "primaryIntent": "Will Michigan schools close tomorrow: snow day odds for Michigan towns side by side",
+      "seasons": [
+        11,
+        12,
+        1,
+        2,
+        3
+      ],
+      "geographies": [
+        "michigan-statewide"
+      ],
+      "personas": [
+        "parent",
+        "student",
+        "teacher",
+        "michigan-resident"
+      ],
+      "networkRole": "destination",
+      "searchTreatment": {
+        "status": "launch",
+        "note": "Owns the statewide Michigan snow day question; one town's full estimate belongs to the Snow Day Calculator."
+      },
+      "searchEvidence": {
+        "status": "not-measured"
+      }
     }
   ],
   "relationships": [
@@ -8696,6 +8729,30 @@
       "strength": "optional",
       "surface": "winter-travel",
       "reason": "The same winter storm affects holiday driving and flying days."
+    },
+    {
+      "from": "michigan-snow-day-map",
+      "to": "snow-day-calculator",
+      "type": "decision-next",
+      "strength": "strong",
+      "surface": "before-the-snow",
+      "reason": "Each town opens its full estimate and the reasons behind it."
+    },
+    {
+      "from": "snow-day-calculator",
+      "to": "michigan-snow-day-map",
+      "type": "decision-next",
+      "strength": "optional",
+      "surface": "before-the-snow",
+      "reason": "Michigan visitors can compare their town with the rest of the state."
+    },
+    {
+      "from": "michigan-snow-day-map",
+      "to": "michigan-snow-totals",
+      "type": "decision-next",
+      "strength": "optional",
+      "surface": "after-the-snow",
+      "reason": "After the storm, measured snowfall by town."
     }
   ],
   "cannibalizationGroups": [

@@ -1361,6 +1361,250 @@
    "lon": -90.278,
    "seasons": 21,
    "normalInches": 0
+  },
+  {
+   "sid": "CA006139520",
+   "name": "WINDSOR RIVERSIDE",
+   "state": "ON",
+   "lat": 42.333,
+   "lon": -82.933,
+   "seasons": 29,
+   "normalInches": 41.0
+  },
+  {
+   "sid": "206658",
+   "name": "PONTIAC WWTP",
+   "state": "MI",
+   "lat": 42.639,
+   "lon": -83.255,
+   "seasons": 17,
+   "normalInches": 35.0
+  },
+  {
+   "sid": "208941",
+   "name": "WHITE LAKE 4E",
+   "state": "MI",
+   "lat": 42.698,
+   "lon": -83.472,
+   "seasons": 21,
+   "normalInches": 59.7
+  },
+  {
+   "sid": "200230",
+   "name": "ANN ARBOR U OF MICH",
+   "state": "MI",
+   "lat": 42.298,
+   "lon": -83.664,
+   "seasons": 26,
+   "normalInches": 58.6
+  },
+  {
+   "sid": "206680",
+   "name": "PORT HURON",
+   "state": "MI",
+   "lat": 42.975,
+   "lon": -82.419,
+   "seasons": 25,
+   "normalInches": 31.4
+  },
+  {
+   "sid": "203947",
+   "name": "HOWELL WWTP",
+   "state": "MI",
+   "lat": 42.594,
+   "lon": -83.933,
+   "seasons": 15,
+   "normalInches": 35.0
+  },
+  {
+   "sid": "200032",
+   "name": "ADRIAN 2 NNE",
+   "state": "MI",
+   "lat": 41.916,
+   "lon": -84.016,
+   "seasons": 25,
+   "normalInches": 27.4
+  },
+  {
+   "sid": "206300",
+   "name": "OWOSSO WWTP",
+   "state": "MI",
+   "lat": 43.016,
+   "lon": -84.18,
+   "seasons": 24,
+   "normalInches": 36.1
+  },
+  {
+   "sid": "200146",
+   "name": "ALMA",
+   "state": "MI",
+   "lat": 43.387,
+   "lon": -84.648,
+   "seasons": 23,
+   "normalInches": 39.0
+  },
+  {
+   "sid": "200417",
+   "name": "BAD AXE",
+   "state": "MI",
+   "lat": 43.808,
+   "lon": -82.994,
+   "seasons": 20,
+   "normalInches": 42.3
+  },
+  {
+   "sid": "203823",
+   "name": "HILLSDALE",
+   "state": "MI",
+   "lat": 41.935,
+   "lon": -84.641,
+   "seasons": 20,
+   "normalInches": 38.2
+  },
+  {
+   "sid": "208184",
+   "name": "THREE RIVERS",
+   "state": "MI",
+   "lat": 41.93,
+   "lon": -85.638,
+   "seasons": 28,
+   "normalInches": 37.6
+  },
+  {
+   "sid": "200552",
+   "name": "BATTLE CREEK 5NW",
+   "state": "MI",
+   "lat": 42.368,
+   "lon": -85.263,
+   "seasons": 22,
+   "normalInches": 67.9
+  },
+  {
+   "sid": "200710",
+   "name": "BENTON HARBOR AIRPORT",
+   "state": "MI",
+   "lat": 42.124,
+   "lon": -86.427,
+   "seasons": 24,
+   "normalInches": 68.1
+  },
+  {
+   "sid": "205892",
+   "name": "NILES",
+   "state": "MI",
+   "lat": 41.84,
+   "lon": -86.266,
+   "seasons": 30,
+   "normalInches": 60.3
+  },
+  {
+   "sid": "201675",
+   "name": "COLDWATER ST SCHOOL",
+   "state": "MI",
+   "lat": 41.962,
+   "lon": -84.993,
+   "seasons": 25,
+   "normalInches": 36.2
+  },
+  {
+   "sid": "200779",
+   "name": "BIG RAPIDS WATER TREATMENT PLANT",
+   "state": "MI",
+   "lat": 43.707,
+   "lon": -85.482,
+   "seasons": 26,
+   "normalInches": 56.0
+  },
+  {
+   "sid": "203632",
+   "name": "HART 3 WSW",
+   "state": "MI",
+   "lat": 43.675,
+   "lon": -86.423,
+   "seasons": 17,
+   "normalInches": 84.0
+  },
+  {
+   "sid": "206012",
+   "name": "NW MICHIGAN RESEARCH FARM",
+   "state": "MI",
+   "lat": 44.883,
+   "lon": -85.675,
+   "seasons": 25,
+   "normalInches": 109.1
+  },
+  {
+   "sid": "204502",
+   "name": "LAKE CITY EXP FARM",
+   "state": "MI",
+   "lat": 44.309,
+   "lon": -85.205,
+   "seasons": 29,
+   "normalInches": 70.4
+  },
+  {
+   "sid": "203391",
+   "name": "GRAYLING",
+   "state": "MI",
+   "lat": 44.645,
+   "lon": -84.699,
+   "seasons": 29,
+   "normalInches": 90.0
+  },
+  {
+   "sid": "200925",
+   "name": "BOYNE FALLS",
+   "state": "MI",
+   "lat": 45.167,
+   "lon": -84.914,
+   "seasons": 31,
+   "normalInches": 109.0
+  },
+  {
+   "sid": "201492",
+   "name": "CHEBOYGAN",
+   "state": "MI",
+   "lat": 45.652,
+   "lon": -84.472,
+   "seasons": 31,
+   "normalInches": 83.1
+  },
+  {
+   "sid": "202423",
+   "name": "EAST TAWAS",
+   "state": "MI",
+   "lat": 44.284,
+   "lon": -83.504,
+   "seasons": 31,
+   "normalInches": 47.0
+  },
+  {
+   "sid": "208043",
+   "name": "TAHQUAMENON FALLS S P",
+   "state": "MI",
+   "lat": 46.601,
+   "lon": -85.224,
+   "seasons": 23,
+   "normalInches": 162.3
+  },
+  {
+   "sid": "204090",
+   "name": "IRON MTN-KINGSFORD WWTP",
+   "state": "MI",
+   "lat": 45.786,
+   "lon": -88.084,
+   "seasons": 28,
+   "normalInches": 59.0
+  },
+  {
+   "sid": "473800",
+   "name": "HURLEY",
+   "state": "WI",
+   "lat": 46.462,
+   "lon": -90.195,
+   "seasons": 28,
+   "normalInches": 151.3
   }
- ]
+ ],
+ "supplement": "Plus the most complete long-record ACIS station near each Michigan Snow Day Map town, same seasons and missing-day rule (scripts/build-snow-day-climate.mjs plus the town pass recorded in docs/tool-briefs/michigan-snow-day-map-20261210.md)."
 }

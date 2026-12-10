@@ -6,6 +6,7 @@
   "functions": {
     "api/freighter-page.js": {"includeFiles":"public/great-lakes-freighter-tracking/index.html","maxDuration":10},
     "api/growth-command-center.js": { "maxDuration": 60 },
+    "api/snow-day-michigan.js": { "maxDuration": 30 },
     "api/growth-dashboard.js": { "maxDuration": 10, "includeFiles": "ops/growth-command-center/Revenue-Command-Center.html" },
     "api/garden-seasonal-heat.js": {"maxDuration":25},
     "api/michigan-garden-pest-watch.js": {"maxDuration":25},
