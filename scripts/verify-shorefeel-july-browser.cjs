@@ -84,7 +84,7 @@ async function start(){
    const qualificationNote=page.locator('#gl-qualifications');
    assert.equal(await qualificationNote.count(),1,'one consolidated July qualifications note');
    const qualificationText=await qualificationNote.innerText();
-   for(const phrase of [/synthetic source-area values/i,/not live weather, observed beach conditions or beach measurements/i,/internal research, not intended for publication as a beach forecast/i,/beach measurements|shoreline wind exposure is not verified/i,/not corrected for sand, shade, shelter, shoreline orientation or lake-breeze effects/i,/offshore context, not a live NOAA observation, beach-shallows temperature or hourly lake-breeze reading/i,/verified same-lake satellite daily analysis within 4 km and 36 hours/i,/otherwise no value or whole-lake average is shown/i,/source-dated area forecasts as context only/i,/no local air correction is applied/i])assert.match(qualificationText,phrase);
+   for(const phrase of [/synthetic source-area values/i,/not live weather, observed beach conditions or beach measurements/i,/internal research, not intended for publication as a beach forecast/i,/beach measurements|shoreline wind exposure is not verified/i,/not corrected for sand, shade, shelter, shoreline orientation or lake-breeze effects/i,/offshore context, not a live NOAA observation, beach-shallows temperature or hourly lake-breeze reading/i,/verified same-lake satellite daily analysis within 4 km and 36 hours/i,/otherwise no value is shown; no whole-lake average is substituted/i,/source-dated area forecasts as context only/i,/no local air correction is applied/i])assert.match(qualificationText,phrase);
    assert.match(await grand.locator('.gl-result-water').innerText(),/Fixture water context 68°F · 1.1 km/);
    assert.doesNotMatch(await grand.locator('.gl-result-water').innerText(),/offshore context|beach-water reading|swim status/i);
    await page.screenshot({path:path.join(OUT,'shorefeel-july-map-'+width+'.png'),fullPage:true});
@@ -130,7 +130,7 @@ async function start(){
     const bay=page.locator('#gl-results button[data-id="epa:MI000290"]');
     await page.waitForFunction(()=>document.querySelector('#gl-results .gl-result-water')?.textContent.includes('No qualified water context'));
     assert.match(await bay.locator('.gl-result-water').innerText(),/No qualified water context/);
-    assert.match(await qualificationNote.innerText(),/no whole-lake average/i);
+    assert.match(await qualificationNote.innerText(),/no whole-lake average is substituted/i);
     const bayResponsePromise=page.waitForResponse(r=>r.url().includes('/api/shorefeel-us?id=epa%3AMI000290')&&r.url().includes('fixtureDate='));
     await bay.click();
     const bayResponse=await bayResponsePromise,bayPacket=await bayResponse.json();

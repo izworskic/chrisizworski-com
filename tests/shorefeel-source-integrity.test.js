@@ -97,7 +97,7 @@ test('off-season decision copy and consolidated July fixture qualifications rema
  assert.match(atlas,/source-dated area forecasts as context only/);
  assert.match(atlas,/synthetic offshore context, not a live NOAA observation/);
  assert.match(atlas,/verified same-lake satellite daily analysis within 4 km and 36 hours/);
- assert.match(atlas,/otherwise no value or whole-lake average is shown/);
+ assert.match(atlas,/otherwise no value is shown; no whole-lake average is substituted/);
  assert.match(atlas,/No local air correction is applied/);
  assert.match(planner,/No whole-lake average is substituted/);
 });
