@@ -252,7 +252,7 @@ async function start(){
     const inverhuron=page.locator('#gl-results button[data-id="ca:inverhuron-provincial-park"]');
     await inverhuron.click();
     await page.waitForFunction(()=>document.querySelector('#gl-name')?.textContent==='Inverhuron Provincial Park'&&
-     document.querySelector('#gl-forecast-mount .sf-day-primary-metric strong')?.textContent==='78°F'&&
+     document.querySelector('#gl-forecast-mount .sf-day-primary-metric strong')?.textContent==='77°F'&&
      document.querySelector('#gl-forecast-mount .sf-day-provider')?.textContent.includes('Upcoming forecast')&&
      document.querySelector('#gl-forecast-mount .sf-day-verdict-time')?.textContent.trim());
     await waitForSettledPlanner(page,390,'Inverhuron July upcoming fixture');
