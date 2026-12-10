@@ -136,6 +136,11 @@
   function beachCardHtml(beach) {
     var beachFacts = facts(beach);
     var shore = beach.shore_feel || {};
+    var score = scoreText(beach);
+    var season = state.data && state.data.season;
+    var pausedReason = score === "N/A" && season && !season.active
+      ? "Daily rankings are paused until " + formatDate(season.starts_on + "T12:00:00-04:00", { month: "long", day: "numeric", year: "numeric" })
+      : "";
     var shoreLabel = shore.status === "forecast-based" && finite(shore.apparentF)
       ? "ShoreFeel " + Math.round(shore.apparentF) + "°F modeled"
       : "ShoreFeel field note";
@@ -146,6 +151,7 @@
       '<span class="beach-card-top"><span><span class="beach-card-title">' + escapeHtml(beach.name) + '</span><span class="beach-card-meta">' + escapeHtml(beach.region) + " · " + escapeHtml(beach.lake) + '</span></span>' +
       '<span class="mini-score" data-level="' + escapeHtml(level(beach)) + '" aria-label="Beach Day Score ' + escapeHtml(scoreText(beach)) + '">' + escapeHtml(scoreText(beach)) + '</span></span>' +
       '<span class="card-status">' + escapeHtml(beachStatus(beach)) + '</span>' +
+      (pausedReason ? '<span class="card-season-reason">' + escapeHtml(pausedReason) + '</span>' : '') +
       '<span class="shorefeel-card-label">' + escapeHtml(shoreLabel) + '</span>' +
       '<span class="card-facts">' + beachFacts.map(function (fact) {
         return '<span class="card-fact"><span>' + escapeHtml(fact.label) + '</span><strong>' + escapeHtml(fact.value) + '</strong></span>';

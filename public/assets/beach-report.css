@@ -453,6 +453,29 @@ button {
   font-size: 14px;
 }
 
+.season-panel .season-planner-lead {
+  max-width: 76ch;
+  margin-top: 8px;
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.season-panel .season-planner-lead a {
+  color: #145b75;
+  font-weight: 750;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.card-season-reason {
+  display: block;
+  margin: 3px 0 0;
+  color: var(--ink-soft);
+  font-size: 11px;
+  font-weight: 650;
+  line-height: 1.35;
+}
+
 .season-panel.is-paused {
   border-color: #d8d3c5;
   background: linear-gradient(110deg, #f4f0e8, #f8faf8);
