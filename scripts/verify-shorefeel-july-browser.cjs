@@ -80,20 +80,26 @@ async function start(){
    const mapLayout=await assertMapDetailComposition(page,width,'map');
    await page.waitForFunction(()=>document.querySelector('#gl-map .gl-temperature')?.textContent==='86°F',{timeout:15000});
    const grand=page.locator('#gl-results button[data-id="epa:MI000340"]');
-   await page.waitForFunction(()=>document.querySelector('#gl-results .gl-result-water')?.textContent.includes('Fixture-only nearshore water context'));
-   assert.match(await grand.locator('.gl-result-water').innerText(),/not a beach-water reading/);
+   await page.waitForFunction(()=>document.querySelector('#gl-qualifications')?.hidden===false&&document.querySelector('#gl-results .gl-result-water')?.textContent.includes('Fixture water context'));
+   const qualificationNote=page.locator('#gl-qualifications');
+   assert.equal(await qualificationNote.count(),1,'one consolidated July qualifications note');
+   const qualificationText=await qualificationNote.innerText();
+   for(const phrase of [/synthetic source-area values/i,/not live weather or observed beach conditions/i,/internal research, not intended for publication as a beach forecast/i,/not beach measurements or verified shoreline exposure/i,/not corrected for sand, shade, shelter, shoreline orientation or lake-breeze effects/i,/offshore context, not beach-shallows temperature or hourly lake-breeze reading/i,/verified same-lake satellite daily analysis within 4 km and 36 hours/i,/otherwise it remains unavailable, with no whole-lake average/i,/source-dated area forecasts as context only/i,/no local air correction is applied/i])assert.match(qualificationText,phrase);
+   assert.match(await grand.locator('.gl-result-water').innerText(),/Fixture water context 68°F · 1.1 km/);
+   assert.doesNotMatch(await grand.locator('.gl-result-water').innerText(),/offshore context|beach-water reading|swim status/i);
    await page.screenshot({path:path.join(OUT,'shorefeel-july-map-'+width+'.png'),fullPage:true});
    const marker=page.locator('#gl-map .leaflet-marker-icon:has(.gl-temperature)').first();
    assert.equal(await marker.count(),1,'single beach marker is selectable at '+width);
    await marker.click();
    await page.waitForFunction(()=>document.querySelector('#gl-name')?.textContent==='Grand Haven State Park'&&
     document.querySelector('#gl-forecast-mount .sf-day-primary-metric strong')?.textContent==='86°F'&&
-    document.querySelector('#gl-forecast-mount .sf-day-water')?.textContent.includes('Synthetic fixture only'),{timeout:15000});
+    document.querySelector('#gl-forecast-mount .sf-day-water')?.textContent.includes('Water context (fixture): 68°F'),{timeout:15000});
    const detailLayout=await assertMapDetailComposition(page,width,'detail');
    assert.equal(await grand.getAttribute('aria-pressed'),'true','map marker selection must select the matching result card');
-   assert.match(await page.locator('#gl-forecast-mount .sf-day-fixture').innerText(),/Synthetic source values, not live weather/);
-   assert.match(await page.locator('#gl-forecast-mount .sf-day-fixture').innerText(),/not intended for publication as a beach forecast/);
-   assert.match(await page.locator('#gl-forecast-mount .sf-day-water').innerText(),/Synthetic fixture only/);
+   assert.equal(await page.locator('#gl-forecast-mount .sf-day-fixture').count(),0,'fixture disclosure must not be repeated inside the planner');
+   assert.equal(await page.locator('#gl-live-qualifications').isVisible(),false,'live-only caveat is replaced in fixture mode');
+   assert.match(await page.locator('#gl-forecast-mount .sf-day-water').innerText(),/1.1 km from shoreline reference.*analysis date/s);
+   assert.doesNotMatch(await page.locator('#gl-forecast-mount .sf-day-source').innerText(),/Ambient area forecast|Not corrected for sand|No swim-safety verdict/);
    const select=page.locator('#gl-forecast-mount select');
    assert.equal(await select.locator('option').count(),2);
    await select.selectOption({index:1});
@@ -122,17 +128,17 @@ async function start(){
     await page.locator('#gl-search').fill('Bay City State');
     await page.waitForFunction(()=>document.querySelector('#gl-map .gl-temperature')?.textContent==='83°F',{timeout:15000});
     const bay=page.locator('#gl-results button[data-id="epa:MI000290"]');
-    await page.waitForFunction(()=>document.querySelector('#gl-results .gl-result-water')?.textContent.includes('No qualified beach-water reading'));
-    assert.match(await bay.locator('.gl-result-water').innerText(),/swim status is not assessed/);
-    assert.match(await bay.locator('.gl-result-water').innerText(),/No whole-lake average is substituted/);
+    await page.waitForFunction(()=>document.querySelector('#gl-results .gl-result-water')?.textContent.includes('No qualified water context'));
+    assert.match(await bay.locator('.gl-result-water').innerText(),/No qualified water context/);
+    assert.match(await qualificationNote.innerText(),/no whole-lake average/i);
     const bayResponsePromise=page.waitForResponse(r=>r.url().includes('/api/shorefeel-us?id=epa%3AMI000290')&&r.url().includes('fixtureDate='));
     await bay.click();
     const bayResponse=await bayResponsePromise,bayPacket=await bayResponse.json();
     assert.equal(bayPacket.results[0].water,null,'Bay City fixture must not inherit Grand Haven nearshore water');
     await page.waitForFunction(()=>document.querySelector('#gl-name')?.textContent==='Bay City State Recreation Area'&&
      document.querySelector('#gl-forecast-mount .sf-day-primary-metric strong')?.textContent==='83°F'&&
-     document.querySelector('#gl-forecast-mount .sf-day-water')?.textContent.includes('No qualified nearshore NOAA GLSEA water context'),{timeout:15000});
-    assert.match(await page.locator('#gl-forecast-mount .sf-day-water').innerText(),/No whole-lake average is substituted/);
+     document.querySelector('#gl-forecast-mount .sf-day-water')?.textContent.includes('No qualified water context is available'),{timeout:15000});
+    assert.match(await qualificationNote.innerText(),/no whole-lake average/i);
     await page.screenshot({path:path.join(OUT,'shorefeel-july-bay-detail-390.png'),fullPage:true});
     await page.locator('#gl-search').fill('Agawa Bay');
     await page.waitForFunction(()=>document.querySelector('#gl-map .gl-temperature')?.textContent==='79°F',{timeout:15000});

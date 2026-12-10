@@ -10,7 +10,11 @@
  let fixtureTime=null;
  const cache=new Map(),now=()=>fixtureTime===null?Date.now():fixtureTime;
  const apiUrl=params=>{const q=new URLSearchParams(params);if(requestedFixture)q.set('fixtureDate',requestedFixture);return '/api/shorefeel-us?'+q.toString();};
- function acceptFixture(packet){if(requestedFixture&&packet?.fixture?.dateTime===requestedFixture)fixtureTime=Date.parse(requestedFixture);}
+ function acceptFixture(packet){
+  const active=!!(requestedFixture&&packet?.fixture?.dateTime===requestedFixture);
+  if(requestedFixture){$('gl-qualifications').hidden=!active;$('gl-live-qualifications').hidden=active;}
+  if(active)fixtureTime=Date.parse(requestedFixture);
+ }
  const text=(id,value)=>{$(id).textContent=value;};
  const norm=s=>String(s||'').normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
  const label=b=>[b.town||b.county&&b.county+' County',STATES[b.region],b.lake?'Lake '+b.lake:'Lake not classified'].filter(Boolean).join(' · ');
@@ -23,7 +27,11 @@
    w.observationAt===null&&w.observationTimeAvailable===false&&expected&&lakeName(w.waterbody)===expected&&
    Number.isFinite(w.tempF)&&w.tempF>=28.4&&w.tempF<=96.8&&Number.isFinite(w.distanceKm)&&w.distanceKm>=0&&w.distanceKm<=4&&
    Number.isFinite(analysis)&&age>=0&&age<=36&&Number.isFinite(w.sampleLat)&&Number.isFinite(w.sampleLon);
-  if(valid)return (w.fixture?'Fixture-only nearshore water context ':'NOAA GLSEA daily nearshore context ')+fmt(w.tempF)+' · '+w.distanceKm.toFixed(1)+' km. Offshore context, not a beach-water reading. Swim status not assessed.';
+  if(valid){
+   if(row.fixture||w.fixture)return 'Fixture water context '+fmt(w.tempF)+' · '+w.distanceKm.toFixed(1)+' km';
+   return 'NOAA GLSEA daily nearshore context '+fmt(w.tempF)+' · '+w.distanceKm.toFixed(1)+' km. Offshore context, not a beach-water reading. Swim status not assessed.';
+  }
+  if(row.fixture)return 'No qualified water context';
   return 'No qualified beach-water reading; swim status is not assessed. No whole-lake average is substituted. Check official advisories and posted signs.';
  }
  const time=iso=>Number.isFinite(Date.parse(iso))?new Intl.DateTimeFormat('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit',timeZoneName:'short',timeZone:'UTC'}).format(new Date(iso)):'Unavailable';
@@ -59,9 +67,9 @@
   const revision=++plannerRevision,target=$('gl-forecast-mount');
   if(!target)return;
   const selectedAt=target.querySelector('select')?.value||null;
-  import('/assets/shorefeel-day-planner.mjs').then(m=>{
+  import('/assets/shorefeel-day-planner.mjs?v=20261210-qualification-note').then(m=>{
    if(revision!==plannerRevision||!selected)return;
-   m.mountInto(target,row||{status:'loading',provider:(selected?.country==='CA'||selected?.country==='Canada')?'ECCC':'NWS',reason:'Checking the source-dated hourly forecast.'},{unit:units,selectedAt,compact:true,now:now()});
+   m.mountInto(target,row||{status:'loading',provider:(selected?.country==='CA'||selected?.country==='Canada')?'ECCC':'NWS',reason:'Checking the source-dated hourly forecast.'},{unit:units,selectedAt,compact:true,now:now(),consolidatedQualifications:!!row?.fixture});
   }).catch(()=>{
    if(revision===plannerRevision){target.replaceChildren();const p=document.createElement('p');p.textContent='The hourly forecast panel could not be loaded. Official beach and advisory links remain available.';target.append(p);}
   });

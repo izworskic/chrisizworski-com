@@ -54,6 +54,7 @@
 .gl-results button{width:100%;min-height:54px;text-align:left;display:flex;flex-direction:column;gap:4px;overflow-wrap:anywhere}
 .gl-results button span{font-size:12px;font-weight:400}
 .gl-safety{font-size:14px;line-height:1.6;border-top:1px solid #b8cecf;margin-top:20px;padding-top:14px}
+.gl-qualifications{margin:12px 0 0;padding:10px 12px;border-left:3px solid #8b7956;background:#f1f2ed;color:#3d4e4b;font-size:13px;line-height:1.5;overflow-wrap:break-word}
 @media(min-width:761px) and (max-width:900px){
  /* Tablet widths cannot support a readable selected-place column beside the map. */
  .gl-workspace{grid-template-columns:minmax(0,1fr);gap:14px}
