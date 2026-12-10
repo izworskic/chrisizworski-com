@@ -44,10 +44,10 @@ test('all 50 Michigan beach reports lead with model evidence rather than unrelat
     assert.ok(markup.includes('property="og:image" content="https://chrisizworski.com'+image+'"'),b.slug+' exact-place preview');
     assert.ok(markup.includes('src="'+image+'" width="1600" height="1200"'),b.slug+' exact-place supporting photograph');
     assert.ok(markup.includes('name="twitter:image" content="https://chrisizworski.com'+image+'"'),b.slug+' social image');
-    assert.match(markup,/Archival view of Grand Haven State Park beach at sunset \\(May 2007\\)/,b.slug+' historical context');
-    assert.match(markup,/https:\\/\\/commons\\.wikimedia\\.org\\/wiki\\/File:Grand_Haven_Beach\\.jpg/,b.slug+' provenance');
-    assert.match(markup,/Sulven \\(Angela Skeie\\)<\\/a>, released into the public domain/,b.slug+' image credit');
-    assert.doesNotMatch(markup,/sleeping-bear-beach-nps\\.jpg/,b.slug+' unrelated image must not return');
+    assert.match(markup,/Archival view of Grand Haven State Park beach at sunset \(May 2007\)/,b.slug+' historical context');
+    assert.match(markup,/https:\/\/commons\.wikimedia\.org\/wiki\/File:Grand_Haven_Beach\.jpg/,b.slug+' provenance');
+    assert.match(markup,/Sulven \(Angela Skeie\)<\/a>, released into the public domain/,b.slug+' image credit');
+    assert.doesNotMatch(markup,/sleeping-bear-beach-nps\.jpg/,b.slug+' unrelated image must not return');
     const photo=fs.readFileSync(path.join(root,'public'+image));
     assert.equal(require('node:crypto').createHash('sha256').update(photo).digest('hex'),'b8822e16a618e289b15270103fbf5868e21c84b64f6627230aa89c7aa91ea5b9',b.slug+' exact credited JPEG bytes');
    }else{
