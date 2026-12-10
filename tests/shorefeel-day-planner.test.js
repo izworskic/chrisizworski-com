@@ -28,7 +28,7 @@ test('all detail and explorer renderers use the same primary mount API',()=>{
  for(const fact of [/nearby-area forecast, not a measurement at the beach/i,/How the forecast is measured/,/Forecast source and limits/,/How this is measured/,/daily NOAA GLSEA satellite analysis/,/within 4 km/,/no more than 36 hours old/,/report date is not the exact satellite observation time/,/composited or gap-filled/,/lake context away from shore/,/A whole-lake average is never substituted/,/Swimming safety is not assessed/])assert.match(module,fact);
  assert.match(module,/Checking nearby lake-water context/,'loading state must stay neutral while water validation is pending');
  assert.match(module,/rowStatus==='loading'/,'pending water context must not display a settled rejection');
- assert.ok(module.indexOf('panel.append(intro,controls,reading')<module.indexOf('Forecast source and limits'),'visit-hour control and answer precede source methodology');
+ assert.match(module,/panel\\.append\\(intro,controls,reading,[\\s\\S]*?water,provenance\\)/,'visit-hour control and answer precede source methodology');
  assert.match(module,/now=Date\.now\(\)/);
  const map=fs.readFileSync(path.join(__dirname,'../public/assets/shorefeel-cross-border-map.js'),'utf8');
  assert.match(map,/fixtureDate/);
