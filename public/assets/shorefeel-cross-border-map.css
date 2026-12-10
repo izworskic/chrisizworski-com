@@ -101,3 +101,13 @@
  .gl-workspace.has-selection .gl-detail>.gl-links{grid-column:1/-1}
  .gl-workspace.has-selection .gl-detail>#gl-forecast-mount{max-width:100%}
 }
+
+/* Keep the synthetic-fixture warning in view; put the six technical limits behind one disclosure. */
+.gl-qualification-warning{margin:.4rem 0 .65rem;padding:.65rem .8rem;border-left:3px solid #a66a1b;background:#fff8ec;color:#533d20;font-size:.9rem;line-height:1.4}
+.gl-qualification-details{margin:.2rem 0 0}
+.gl-qualification-details>summary{display:flex;align-items:center;min-height:44px;padding:.35rem 0;color:#15566c;font-weight:700;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.gl-qualification-details>ul{margin:.45rem 0 .2rem;padding-left:1.25rem}
+@media(max-width:760px){
+ .gl-qualification-warning{font-size:.84rem;line-height:1.35}
+ .gl-qualification-details>summary{min-height:46px}
+}
