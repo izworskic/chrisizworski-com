@@ -78,6 +78,8 @@ async function waitForSettledPlanner(page,width,label){
  assert.ok((await answer.innerText()).trim().length>0,label+' must render the selected-hour answer at '+width+'px');
  assert.ok((await page.locator('#gl-forecast-mount .sf-day-verdict-time').innerText()).trim().length>0,label+' must render the synthesized visit verdict at '+width+'px');
  assert.equal(await page.locator('#gl-forecast-mount .sf-day-brand-name').innerText(),'SHOREFEEL',label+' must retain the ShoreFeel identity at '+width+'px');
+ const verdictTime=await page.locator('#gl-forecast-mount .sf-day-verdict-time').innerText();
+ assert.ok((await select.locator('option:checked').innerText()).includes(verdictTime),label+' recommendation must match the selected visit hour at '+width+'px');
  assert.doesNotMatch(await page.locator('#gl-forecast-mount').innerText(),/Checking the hourly forecast|Checking source/,'loading copy must be gone at '+width+'px');
 }
 async function assertPhoneSelection(page,width){
@@ -183,6 +185,7 @@ async function start(){
    assert.doesNotMatch(await page.locator('#gl-forecast-mount .sf-day-secondary').innerText(),/UTC/,'selected-hour result does not expose UTC');
    assert.match(await page.locator('#gl-forecast-mount .sf-day-verdict-time').innerText(),/10:00 AM EDT/,'combined verdict selects the compromise hour, not either single-dimension extreme');
    assert.match(await page.locator('#gl-forecast-mount .sf-day-verdict-reason').innerText(),/Best balance across the available hours/);
+   assert.match(await page.locator('#gl-forecast-mount .sf-day-verdict-reason').innerText(),/68°F/,'verdict rationale includes the qualified lake context');
    assert.match(await page.locator('#gl-forecast-mount .sf-day-verdict-signals').innerText(),/AIR[\s\S]*85°F[\s\S]*WIND[\s\S]*4 mph[\s\S]*WATER[\s\S]*68°F/);
    assert.equal(await page.locator('#gl-forecast-mount .sf-day-fixture-warning').isVisible(),true,'synthetic-data warning must sit beside the July forecast answer');
    assert.match(await page.locator('#gl-forecast-mount .sf-day-fixture-warning').innerText(),/synthetic values, not live weather or observations at this beach/i);
@@ -340,6 +343,8 @@ async function start(){
    return provider.length>0&&!provider.includes('Checking source')&&!water.includes('Checking nearby lake-water context');
   },{timeout:25000});
   await waitForSettledPlanner(livePage,390,'live December forecast');
+  if(liveDetailRow.water)assert.match(await livePage.locator('#gl-forecast-mount .sf-day-verdict-reason').innerText(),/47°F/,'December verdict rationale includes qualified lake context');
+  else assert.match(await livePage.locator('#gl-forecast-mount .sf-day-verdict-reason').innerText(),/water estimate unavailable/i);
   assert.match((await livePage.locator('#gl-forecast-mount select option').first().innerText()),/EST/,'December visit-hour options use Grand Haven local time');
   assert.match(await livePage.locator('#gl-forecast-mount .sf-day-secondary').innerText(),/EST/,'December selected-hour answer uses Grand Haven local time');
   const settledWater=await livePage.locator('#gl-forecast-mount .sf-day-water').innerText();
