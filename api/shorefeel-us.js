@@ -45,7 +45,8 @@ async function lookup(beach,now=new Date(),options={}){
   try{
     // NOAA is optional and runs concurrently with the official NWS fetch.
     // A NOAA outage may not replace or invent the NWS air answer.
-    const waterPromise=options.includeWater===false?Promise.resolve(null):nearbyWater(beach,now).then(w=>verifyWaterPixel(w,beach.lake,now));
+    const waterReader=options.nearbyWater||nearbyWater,waterVerifier=options.verifyWaterPixel||verifyWaterPixel;
+    const waterPromise=options.includeWater===false?Promise.resolve(null):waterReader(beach,now).then(w=>waterVerifier(w,beach.lake,now));
     const selected=await landPointFor(beach,options);
     if(!selected)return unavailable(beach,'NWS could not confirm a land-area forecast sufficiently close to this shoreline.');
     const url=officialNwsUrl(selected.point.properties.forecastHourly);
