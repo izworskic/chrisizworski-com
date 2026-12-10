@@ -87,6 +87,8 @@ test('off-season decision copy and July hindcast limits remain explicit',()=>{
  assert.match(beach,/visit-time selector/);
  assert.match(beach,/Warmest forecast air/);
  assert.match(beach,/Lightest forecast wind/);
+ assert.match(beach,/href="\/great-lakes-beaches\/grand-haven-state-park\/"[^>]*>Try the Grand Haven hourly beach planner/);
+ assert.match(beach,/href="\/great-lakes-beaches\/around-the-lakes\/"[^>]*>explore the shared Great Lakes map/);
  assert.match(atlas,/not intended for publication as a beach forecast/);
  assert.match(atlas,/not corrected for sand, shade, shelter, shoreline orientation or lake-breeze exposure/);
  assert.match(planner,/No whole-lake average is substituted/);
