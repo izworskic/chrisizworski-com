@@ -371,3 +371,6 @@
  .higgins-guide .higgins-beaches{grid-template-columns:1fr 1fr}
 }
 @media(min-width:1050px){.evidence-directory{grid-template-columns:repeat(4,minmax(0,1fr))}}
+
+/* Keep the complete decision and shoreline within the narrow-phone fold without clipping. */
+@media(max-width:360px){#main-answer .dock-facts{margin-inline:0}#main-answer .dock-prevention{margin-inline:0}#main-answer .dock-fact{padding-block:5px}#main-answer #dock-guide{padding-bottom:4px}}
