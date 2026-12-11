@@ -60,8 +60,8 @@ test('SEO title cannot contain Open when 9 or fewer source URLs exist',()=>{
  assert.equal(hubTitle(10),'Michigan Ski Resorts Open Today: Lifts & Snow');
  assert.equal(titleCanClaimOpen(10),true);
  const generator=fs.readFileSync(path.join(root,'scripts/generate-michigan-ski-pages.mjs'),'utf8');
- assert.ok(generator.includes('hubTitle(officialSourceCount)'));
- assert.ok(generator.includes('titleCanClaimOpen(officialSourceCount)'));
+ assert.ok(generator.includes("return pageShell({title:'Michigan Ski Snow Depth Today: Natural Base & Lifts'"));
+ assert.ok(generator.includes("h1:'Is there actually snow on the ground at Michigan ski resorts today?'"));
  assert.ok(generator.includes('ski-open-count'));
  assert.ok(generator.includes('ski-open-filter'));
  assert.ok(generator.includes('openingEvidence'));
