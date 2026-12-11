@@ -31,3 +31,5 @@
 @media(max-width:390px){.ski-snow-verdict{padding:.8rem;border-radius:13px}.ski-snow-card{padding:.8rem}.ski-snow-metrics div{grid-template-columns:6.4rem minmax(0,1fr);gap:.4rem}.ski-snow-links{font-size:.75rem}}
 
 .ski-snow-stale-note{font-size:.8rem;font-weight:700;color:#784b12;background:#fff5e4;border-left:3px solid #c28a36;padding:.45rem .6rem;margin:.1rem 0}
+
+.ski-snow-results[data-count="1"]{grid-template-columns:minmax(0,680px)}
