@@ -12,7 +12,7 @@ permissions:
 
 # Temporary one-time renderer; render/freshness jobs are activated by scoped commit markers.
 # Source is the brighter U.S. Fish & Wildlife Service aurora file, SHA-1 locked to Commons.
-# One-time freshness pass runs only on the [freshness] marker.
+# One-time freshness pass runs only on the [freshness] marker; include both page sitemap families.
 
 concurrency:
   group: visual-discovery-northern-lights-once
@@ -258,8 +258,15 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           if ! git diff --quiet; then
-            git add public/northern-lights-michigan/index.html public/sitemap.xml
-            test "$(git diff --cached --name-only | wc -l)" -eq 2
+            git add public/northern-lights-michigan/index.html public/sitemap.xml public/sitemap-aurora-states.xml
+            git diff --cached --check
+            while IFS= read -r path; do
+              case "$path" in
+                public/northern-lights-michigan/index.html|public/sitemap.xml|public/sitemap-aurora-states.xml) ;;
+                *) echo "Unexpected freshness write: $path"; exit 1 ;;
+              esac
+            done < <(git diff --cached --name-only)
+            test -n "$(git diff --cached --name-only)"
             git commit -m "Stamp Northern Lights page freshness [skip ci]"
             git push origin HEAD:refs/heads/agents/visual-discovery-northern-lights-20261211
           fi
