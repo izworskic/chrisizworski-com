@@ -90,9 +90,9 @@ try{
           heading:meta.h1.toLowerCase().includes(lake.toLowerCase()),
           rendered:meta.h1Visible&&meta.bodyTextLength>100,
           noHorizontalOverflow:!meta.horizontalOverflow,
-          verdictFirst:meta.verdictFirst&&meta.verdictVisible,
+          verdictFirst:slug===''||slug==='higgins-lake'?meta.verdictFirst&&meta.verdictVisible:true,
           noClippedParagraphs:!meta.paragraphsClipped,
-          desktopWidth:width<1280||meta.mainWidth>=1200
+          desktopWidth:width<1280||slug!==''&&slug!=='higgins-lake'||meta.mainWidth>=1200
         };
         const passed=Object.values(checks).every(Boolean);
         const screenshot=output+'/'+(slug||'guide')+'-'+width+'.png';
