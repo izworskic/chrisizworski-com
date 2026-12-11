@@ -1,0 +1,90 @@
+name: One-time Northern Lights Visual Discovery source inspection
+
+on:
+  push:
+    branches:
+      - agents/visual-discovery-northern-lights-20261211
+    paths:
+      - .github/workflows/visual-discovery-northern-lights-once.yml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: visual-discovery-northern-lights-once
+  cancel-in-progress: false
+
+jobs:
+  inspect-source:
+    if: github.ref == 'refs/heads/agents/visual-discovery-northern-lights-20261211'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out the exact activation branch
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          ref: agents/visual-discovery-northern-lights-20261211
+          fetch-depth: 1
+
+      - name: Download and verify the public-domain original bytes
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl --fail --location --retry 2 --retry-delay 1 --silent --show-error \
+            'https://upload.wikimedia.org/wikipedia/commons/2/2b/Northern_lights_scenic_aurora_borealis.jpg' \
+            --output "$RUNNER_TEMP/northern-lights-original.jpg"
+          test "$(wc -c < "$RUNNER_TEMP/northern-lights-original.jpg")" -eq 192114
+          test "$(sha1sum "$RUNNER_TEMP/northern-lights-original.jpg" | cut -d' ' -f1)" = 'dc57e40f029779b739559edba600496072f6e265'
+          echo "ORIGINAL: $(wc -c < "$RUNNER_TEMP/northern-lights-original.jpg") bytes; SHA-1 $(sha1sum "$RUNNER_TEMP/northern-lights-original.jpg" | cut -d' ' -f1); SHA-256 $(sha256sum "$RUNNER_TEMP/northern-lights-original.jpg" | cut -d' ' -f1)"
+
+      - name: Decode and inspect the actual photograph bytes
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m venv "$RUNNER_TEMP/visual-discovery-venv"
+          "$RUNNER_TEMP/visual-discovery-venv/bin/python" -m pip install --disable-pip-version-check --requirement scripts/visual-discovery/requirements.txt
+          "$RUNNER_TEMP/visual-discovery-venv/bin/python" - "$RUNNER_TEMP/northern-lights-original.jpg" "$RUNNER_TEMP" <<'PY'
+          import hashlib
+          import json
+          import sys
+          from pathlib import Path
+          from PIL import Image, ImageOps, ImageStat
+
+          source = Path(sys.argv[1])
+          output = Path(sys.argv[2])
+          raw_bytes = source.read_bytes()
+          if len(raw_bytes) != 192114 or hashlib.sha1(raw_bytes).hexdigest() != "dc57e40f029779b739559edba600496072f6e265":
+              raise SystemExit("Original photo failed exact byte/SHA-1 verification")
+          with Image.open(source) as raw:
+              if raw.format != "JPEG" or raw.size != (3504, 2336):
+                  raise SystemExit(f"Unexpected source image: {raw.format} {raw.size}")
+              image = ImageOps.exif_transpose(raw).convert("RGB")
+              exif = dict(raw.getexif())
+          preview = ImageOps.fit(image, (1280, 853), method=Image.Resampling.LANCZOS, centering=(0.5, 0.62))
+          preview_path = output / "northern-lights-source-preview-1280.jpg"
+          preview.save(preview_path, format="JPEG", quality=92, optimize=True, progressive=True)
+          metadata = {
+              "sourceBytes": len(raw_bytes),
+              "sourceSha1": hashlib.sha1(raw_bytes).hexdigest(),
+              "sourceSha256": hashlib.sha256(raw_bytes).hexdigest(),
+              "format": "JPEG",
+              "dimensions": list(image.size),
+              "exifDateTimeOriginal": exif.get(36867),
+              "exifDateTime": exif.get(306),
+              "rgbMean": [round(x, 2) for x in ImageStat.Stat(image).mean],
+              "preview": {"path": preview_path.name, "bytes": preview_path.stat().st_size, "dimensions": list(preview.size)}
+          }
+          (output / "northern-lights-source-inspection.json").write_text(json.dumps(metadata, indent=2), encoding="utf-8")
+          print(json.dumps(metadata, indent=2))
+          PY
+
+      - name: Retain original bytes and decoded preview for inspection
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: northern-lights-source-inspection
+          path: |
+            ${{ runner.temp }}/northern-lights-original.jpg
+            ${{ runner.temp }}/northern-lights-source-preview-1280.jpg
+            ${{ runner.temp }}/northern-lights-source-inspection.json
+          if-no-files-found: error
+          retention-days: 7
