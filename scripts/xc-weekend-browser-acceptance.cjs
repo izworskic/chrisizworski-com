@@ -200,6 +200,7 @@ async function main() {
     await page.locator('#xc-trail').selectOption('forbush');
     await page.locator('#xc-report').selectOption('open');
     await page.locator('#xc-report-time').fill(localDateTime(1));
+    await page.locator('#xc-operator-current').check();
     await page.locator('#xc-forecast-check').check();
     assert.equal(await page.locator('#xc-verdict').getAttribute('data-state'), 'go');
 
