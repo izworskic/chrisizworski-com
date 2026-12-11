@@ -96,6 +96,9 @@
     "api/michigan-ski.js": {
       "maxDuration": 60
     },
+    "api/michigan-ski-snow.js": {
+      "maxDuration": 60
+    },
     "api/winter-hike-lab.js": {
       "maxDuration": 30
     },

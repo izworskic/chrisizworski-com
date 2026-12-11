@@ -123,29 +123,41 @@ class VisualDiscoveryRendererTests(unittest.TestCase):
                 renderer.render(root, catalog)
             self.assertFalse((root / "public/assets/visual-discovery/custom/share-card.jpg").exists())
 
-    def test_checked_in_soo_locks_derivatives_reproduce_manifest_hashes(self):
+    def test_checked_in_approved_derivatives_reproduce_manifest_hashes(self):
         catalog = json.loads((ROOT / "config/visual-discovery.json").read_text(encoding="utf-8"))
-        entry = next(item for item in catalog["entries"] if item["id"] == "soo-locks")
-        source = ROOT / "public" / entry["source"]
-        self.assertTrue(source.is_file(), "The source-backed image must be committed")
+        entries = [item for item in catalog["entries"] if item["status"] == "approved-source-candidate"]
+        ids = {entry["id"] for entry in entries}
+        self.assertIn("soo-locks", ids)
+        self.assertIn("michigan-snow-totals", ids)
+        self.assertIn("heirloom-tomatoes-michigan", ids)
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
-            destination = root / "public" / entry["source"]
-            destination.parent.mkdir(parents=True, exist_ok=True)
-            shutil.copy2(source, destination)
+            for entry in entries:
+                source = ROOT / "public" / entry["source"]
+                self.assertTrue(source.is_file(), f"Missing committed source: {entry['id']}")
+                destination = root / "public" / entry["source"]
+                destination.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copy2(source, destination)
             results = renderer.render(root, catalog)
-
-            self.assertEqual(len(results), len(entry["outputs"]))
-            for role, output in entry["outputs"].items():
-                path = root / "public" / output["path"].lstrip("/")
-                self.assertTrue(path.is_file(), output["path"])
-                data = path.read_bytes()
-                self.assertEqual(len(data), output["bytes"])
-                self.assertEqual(hashlib.sha256(data).hexdigest(), output["sha256"])
-                self.assertEqual(
-                    next(result for result in results if result["role"] == role)["path"],
-                    output["path"],
-                )
+            expected_count = sum(len(entry["outputs"]) for entry in entries)
+            self.assertEqual(len(results), expected_count)
+            by_path = {result["path"]: result for result in results}
+            self.assertEqual(len(by_path), expected_count)
+            for entry in entries:
+                for role, output in entry["outputs"].items():
+                    with self.subTest(entry=entry["id"], role=role):
+                        path = root / "public" / output["path"].lstrip("/")
+                        self.assertTrue(path.is_file(), output["path"])
+                        data = path.read_bytes()
+                        self.assertEqual(len(data), output["bytes"])
+                        self.assertEqual(hashlib.sha256(data).hexdigest(), output["sha256"])
+                        committed = ROOT / "public" / output["path"].lstrip("/")
+                        self.assertEqual(committed.read_bytes(), data)
+                        self.assertEqual(by_path[output["path"]]["id"], entry["id"])
+                        self.assertEqual(by_path[output["path"]]["role"], role)
+                        with Image.open(path) as image:
+                            self.assertEqual(image.format, "JPEG")
+                            self.assertEqual(list(image.size), output["size"])
 
 
 if __name__ == "__main__":

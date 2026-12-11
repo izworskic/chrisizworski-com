@@ -67,7 +67,76 @@
     {
       "id": "heirloom-tomatoes-michigan",
       "canonical": "/heirloom-tomatoes-michigan/",
-      "status": "queued-source-review"
+      "status": "approved-source-candidate",
+      "source": "assets/garden/chris-izworski-fresh-harvested-tomatoes.jpg",
+      "sourceDimensions": [
+        1280,
+        963
+      ],
+      "sourceUrl": "https://chrisizworski.com/assets/garden/chris-izworski-fresh-harvested-tomatoes.jpg",
+      "sourcePage": "https://chrisizworski.com/chris-izworski-photos/",
+      "rights": "Owner-authored photograph by Chris Izworski. The source gallery states that all photography is by Chris Izworski and its ImageGallery structured data identifies him as creator and copyright holder. Reuse is authorized by the site owner for chrisizworski.com; this is not a public-domain or third-party-licensed image.",
+      "creator": "Chris Izworski, Freighter View Farms",
+      "copyrightHolder": "Chris Izworski",
+      "copyrightNotice": "Copyright © Chris Izworski. Owner-authored photography, reused with the photographer's permission.",
+      "creditText": "Photo by Chris Izworski, Freighter View Farms.",
+      "date": "NOT VERIFIED — the source gallery and embedded EXIF do not document the date taken.",
+      "alt": "Yellow heirloom tomatoes and a green fruit ripening on the vine at Freighter View Farms in Bay City, Michigan; photo by Chris Izworski.",
+      "caption": "Yellow heirloom tomatoes ripening on the vine at Freighter View Farms in Bay City, Michigan.",
+      "description": "A close view of yellow and green heirloom tomatoes ripening on the vine in a Freighter View Farms garden in Bay City, Michigan; photo by Chris Izworski.",
+      "sourceBytes": 160249,
+      "outputs": {
+        "social": {
+          "size": [
+            1200,
+            630
+          ],
+          "box": [
+            0,
+            160,
+            1280,
+            832
+          ],
+          "path": "/assets/visual-discovery/heirloom-tomatoes-michigan-social.jpg",
+          "bytes": 112045,
+          "sha256": "a5b9c4a7607ecd62935c0fc1c06d3bee76bb7dfdcaa37afbb2871e7cd3ed4381"
+        },
+        "discover": {
+          "size": [
+            1200,
+            675
+          ],
+          "box": [
+            0,
+            120,
+            1280,
+            840
+          ],
+          "path": "/assets/visual-discovery/heirloom-tomatoes-michigan-discover.jpg",
+          "bytes": 123789,
+          "sha256": "eaa2f768e62ebda65d05f32f7328a715db7254e1fd4bc743d0c6b498e7eaea55"
+        }
+      },
+      "notes": "Owner-authored source photo. The gallery's legacy figcaption says red harvested tomatoes, but inspected image bytes show yellow and green fruit ripening on the vine; the accepted caption and alt describe the visible content. Date taken is NOT VERIFIED. Separate 1200x630 social and 1200x675 Discover derivatives were rendered with the repository offline cropper (Pillow 11.3.0); six 160/390/600 px thumbnails inspected and accepted. Exact-head preview and owner release approval remain separate.",
+      "evidence": {
+        "sourceReview": "2026-12-11: source photo already appears in the live page OG/Twitter metadata; fresh cache-bypassing image fetch succeeds as image/jpeg. The source gallery states all photography is by Chris Izworski and its ImageGallery structured data identifies him as creator and copyrightHolder. The gallery's legacy figcaption says red harvested tomatoes, but image bytes show yellow and green fruit ripening on the vine. EXIF contains no capture date.",
+        "workflow": "https://github.com/izworskic/chrisizworski-com/actions/runs/48799081756",
+        "renderer": "Pillow 11.3.0",
+        "renderHead": "eabeaa6477e8b6beb1be3cc302b641707ef38b39",
+        "thumbnailWidths": [
+          160,
+          390,
+          600
+        ],
+        "thumbnailReview": "pass",
+        "thumbnailEvidence": "docs/visual-discovery-evidence/heirloom-tomatoes-michigan/",
+        "reviewType": "same-agent non-blind expert",
+        "publication": "not approved",
+        "ownerPreviewInspection": "pending",
+        "renderedAcceptance": "standalone-image-pass; exact-head hosted preview pending",
+        "productionVerification": "PENDING"
+      },
+      "sourceSha256": "7f4dcc12aa5083fe7d29b9464f4382c5a91d691c483e55d3b890d7fd1428a969"
     },
     {
       "id": "welland-canal",
@@ -77,7 +146,77 @@
     {
       "id": "michigan-snow-totals",
       "canonical": "/michigan-snow-totals/",
-      "status": "queued-source-review"
+      "status": "approved-source-candidate",
+      "source": "assets/visual-discovery/michigan-snow-totals-source.webp",
+      "sourceDimensions": [
+        1200,
+        675
+      ],
+      "sourceUrl": "https://www.weather.gov/images/mqt/PastEvents/May2023Snowstorm/DJ9.jpg",
+      "sourcePage": "https://www.weather.gov/mqt/HistoricMay2023Snow",
+      "rights": "Public domain U.S. federal government work. Preserve attribution to photographer Daniel Jablonski and the National Weather Service Marquette office.",
+      "creator": "Daniel Jablonski, National Weather Service Marquette",
+      "date": "2023-05",
+      "alt": "Heavy snow falls at night around the National Weather Service Marquette office during the May 2023 Upper Peninsula snowstorm; photo by Daniel Jablonski.",
+      "caption": "The National Weather Service Marquette office and a snow-covered evergreen during the May 2023 Upper Peninsula snowstorm.",
+      "sourceBytes": 116594,
+      "sourceSha256": "7e04cc60febc96f4b8f2e2d76b2f902585d9095ca63571985a419832e8020cb0",
+      "outputs": {
+        "social": {
+          "size": [
+            1200,
+            630
+          ],
+          "box": [
+            0,
+            22,
+            1200,
+            652
+          ],
+          "path": "/assets/visual-discovery/michigan-snow-totals-social.jpg",
+          "bytes": 244485,
+          "sha256": "cfa0fb0a54ebde367ff7ab7025bda57eb404de0619e75a24d437ab58e90de118"
+        },
+        "discover": {
+          "size": [
+            1200,
+            675
+          ],
+          "box": [
+            0,
+            0,
+            1200,
+            675
+          ],
+          "path": "/assets/visual-discovery/michigan-snow-totals-discover.jpg",
+          "bytes": 253808,
+          "sha256": "9f740d094505888df1cc5f1e110c045c67d36c06a9752df746dd9b94cc5c3f2a"
+        }
+      },
+      "notes": "Historical source photograph, not a live snowfall observation. The checked-in 1200x675 WebP master is a centered working crop from the official NWS Marquette original. Separate native Pillow 11.3.0 JPEG derivatives, verified against the full approved-source catalog; exact-head CI and hosted verification are separate.",
+      "evidence": {
+        "sourceReview": "2026-12-11: NWS archive explicitly credits Daniel Jablonski for linked DJ9.jpg; NWS disclaimer permits reuse unless otherwise noted, with no endorsement or modified official-material claim. Original downloaded and compared to working master; no enlargement from original.",
+        "imageTransform": "Original working master from prior documented weserv.nl transform; final JPEG derivatives generated using repository offline cropper, Pillow 11.3.0",
+        "outputQuality": 88,
+        "thumbnailWidths": [
+          160,
+          390,
+          600
+        ],
+        "thumbnailReview": "pass",
+        "renderedAcceptance": "standalone-image-pass; hosted exact-head verification pending",
+        "productionVerification": "PENDING",
+        "rightsPolicy": "https://www.weather.gov/disclaimer",
+        "originalDimensions": [
+          3024,
+          4032
+        ],
+        "originalBytes": 1522156,
+        "originalSha256": "3cbbcdc6e2d04027481e3008ed9ba6e2ea92c3e23a8e4d654dc78d00168c9854",
+        "renderer": "Pillow 11.3.0",
+        "reviewType": "same-agent non-blind expert; actual six resized JPEGs",
+        "thumbnailEvidence": "docs/visual-discovery-evidence/michigan-snow-totals/"
+      }
     },
     {
       "id": "great-lakes-freighter-tracking",

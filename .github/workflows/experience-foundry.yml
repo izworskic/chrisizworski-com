@@ -62,6 +62,12 @@ jobs:
           node scripts/experience-foundry.mjs assess --run experience-foundry/drafts/swimmers-itch-visual-hierarchy-repair/run.json
           node scripts/experience-foundry.mjs prove --run experience-foundry/drafts/swimmers-itch-visual-hierarchy-repair/run.json --out build/experience-foundry/swimmers-itch-visual-hierarchy-repair-proof
           node scripts/experience-foundry.mjs assess --run experience-foundry/drafts/swimmers-itch-visual-hierarchy-repair/run.json --proof build/experience-foundry/swimmers-itch-visual-hierarchy-repair-proof/proof.json
+          ROUND2_FILES="$FILES,public/michigan-swimmers-itch/higgins-lake/index.html,public/michigan-swimmers-itch/offline.js"
+          node scripts/experience-foundry.mjs improve --slug swimmers-itch-verdict-first-round2 --owner michigan-swimmers-itch --question "Before swimming at a selected Michigan inland lake, can the visitor see the honest status and exact-beach advisory action first, then understand the mapped shoreline and lake-specific history?" --files "$ROUND2_FILES" --add-files "experience-foundry/examples/swimmers-itch-verdict-first-replay.cjs" --baseline 68e633f2de0aca68760b53deb87fa7ddc8f72938 --out experience-foundry/drafts/swimmers-itch-verdict-first-round2
+          node experience-foundry/examples/swimmers-itch-verdict-first-assignment.mjs experience-foundry/drafts/swimmers-itch-verdict-first-round2/run.json
+          node scripts/experience-foundry.mjs assess --run experience-foundry/drafts/swimmers-itch-verdict-first-round2/run.json
+          node scripts/experience-foundry.mjs prove --run experience-foundry/drafts/swimmers-itch-verdict-first-round2/run.json --out build/experience-foundry/swimmers-itch-verdict-first-round2-proof
+          node scripts/experience-foundry.mjs assess --run experience-foundry/drafts/swimmers-itch-verdict-first-round2/run.json --proof build/experience-foundry/swimmers-itch-verdict-first-round2-proof/proof.json
       - name: Report swimmer replay scenarios
         if: always()
         run: |

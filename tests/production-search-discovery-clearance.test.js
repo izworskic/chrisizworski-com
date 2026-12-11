@@ -2,14 +2,16 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 
-test('heirloom tomato preview declares JPEG for its verified gardening JPEG', async () => {
+test('heirloom tomato preview declares the owner-authored Visual Discovery JPEG', async () => {
   const html = await readFile(new URL('../public/heirloom-tomatoes-michigan/index.html', import.meta.url), 'utf8');
   const image = html.match(/<meta property="og:image" content="([^"]+)">/);
   const type = html.match(/<meta property="og:image:type" content="([^"]+)">/);
   assert.ok(image, 'missing Open Graph image');
   assert.ok(type, 'missing Open Graph image MIME');
-  assert.equal(new URL(image[1]).pathname, '/assets/garden/chris-izworski-fresh-harvested-tomatoes.jpg');
+  assert.equal(new URL(image[1]).pathname, '/assets/visual-discovery/heirloom-tomatoes-michigan-social.jpg');
   assert.equal(type[1], 'image/jpeg');
+  assert.equal(html.match(/<meta property="og:image:width" content="([^"]+)">/)?.[1], '1200');
+  assert.equal(html.match(/<meta property="og:image:height" content="([^"]+)">/)?.[1], '630');
 });
 
 import { auditProduction, inspectPage } from '../scripts/production-search-discovery-clearance.mjs';
@@ -62,7 +64,7 @@ const gardenPreviewCases = [
   ['/heirloom-seed-saving-guide/', '../public/heirloom-seed-saving-guide/index.html', 'https://chrisizworski.com/assets/garden/chris-izworski-seed-saving-garden-3.jpg', 'image/jpeg'],
   ['/heirloom-melons-michigan/', '../public/heirloom-melons-michigan/index.html', 'https://chrisizworski.com/assets/garden/chris-izworski-botanical-art-watermelon-illustration-garden.jpg', 'image/jpeg'],
   ['/heirloom-peppers-michigan/', '../public/heirloom-peppers-michigan/index.html', 'https://chrisizworski.com/assets/garden/chris-izworski-shishito-peppers-harvested-from-the-garden.jpg', 'image/jpeg'],
-  ['/heirloom-tomatoes-michigan/', '../public/heirloom-tomatoes-michigan/index.html', 'https://chrisizworski.com/assets/garden/chris-izworski-fresh-harvested-tomatoes.jpg', 'image/jpeg'],
+  ['/heirloom-tomatoes-michigan/', '../public/heirloom-tomatoes-michigan/index.html', 'https://chrisizworski.com/assets/visual-discovery/heirloom-tomatoes-michigan-social.jpg', 'image/jpeg', [1200, 630]],
   ['/heirloom-vs-hybrid-seeds/', '../public/heirloom-vs-hybrid-seeds/index.html', 'https://chrisizworski.com/assets/garden/chris-izworski-seed-saving-garden-6.jpg', 'image/jpeg'],
   ['/herbs-michigan/', '../public/herbs-michigan/index.html', 'https://chrisizworski.com/assets/garden/chris-izworski-fresh-basil-growing-in-the-garden-saginaw.jpg', 'image/jpeg'],
   ['/michigan-frost-dates/', '../public/michigan-frost-dates/index.html', 'https://chrisizworski.com/assets/garden/chris-izworski-seeds-sprouting-garden-bay-city-michigan.jpg', 'image/jpeg'],
@@ -80,7 +82,7 @@ const gardenPreviewCases = [
 test('19 page previews use distinct topic-specific images and match the image sitemap', async () => {
   const sitemap = await readFile(new URL('../public/image-sitemap.xml', import.meta.url), 'utf8');
   const seen = new Set();
-  for (const [route, file, expectedImage, expectedType] of gardenPreviewCases) {
+  for (const [route, file, expectedImage, expectedType, expectedDimensions] of gardenPreviewCases) {
     const html = await readFile(new URL(file, import.meta.url), 'utf8');
     const image = html.match(/<meta property="og:image" content="([^"]+)">/);
     const type = html.match(/<meta property="og:image:type" content="([^"]+)">/);
@@ -90,7 +92,12 @@ test('19 page previews use distinct topic-specific images and match the image si
     assert.equal(twitter?.[1], expectedImage, route + ' Twitter image');
     assert.equal(type?.[1], expectedType, route + ' image MIME');
     assert.ok(alt?.[1] && !/gardening and Freighter View Farms preview image/i.test(alt[1]), route + ' descriptive image alt');
-    assert.ok(!/<meta property="og:image:(?:width|height)"/.test(html), route + ' must not publish unverified image dimensions');
+    if (expectedDimensions) {
+      assert.equal(html.match(/<meta property="og:image:width" content="([^"]+)">/)?.[1], String(expectedDimensions[0]), route + ' verified image width');
+      assert.equal(html.match(/<meta property="og:image:height" content="([^"]+)">/)?.[1], String(expectedDimensions[1]), route + ' verified image height');
+    } else {
+      assert.ok(!/<meta property="og:image:(?:width|height)"/.test(html), route + ' must not publish unverified image dimensions');
+    }
     assert.ok(!seen.has(expectedImage), route + ' image must be unique within this page cohort');
     seen.add(expectedImage);
     const block = sitemap.split(/(?=<url>)/).find(part => part.includes('<loc>https://chrisizworski.com' + route + '</loc>'));

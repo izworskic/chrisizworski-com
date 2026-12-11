@@ -48,7 +48,7 @@ test('hub HTML and generator wire My Ski Hills, retention scripts, tracked hando
   const ld = JSON.parse(ldMatch[1].replace(/\\u003c/g, '<'));
   const graph = ld['@graph'];
   assert.ok(graph.some(n => n['@type'] === 'Person' && n['@id'] === 'https://chrisizworski.com/#person'));
-  assert.ok(graph.some(n => n['@type'] === 'WebPage' && n.dateModified === '2026-12-04'));
+  assert.ok(graph.some(n => n['@type'] === 'WebPage' && n.dateModified === '2026-12-10'));
   assert.ok(graph.some(n => n['@type'] === 'SoftwareApplication'));
   const faqNode = graph.find(n => n['@type'] === 'FAQPage');
   assert.ok(faqNode, 'FAQPage JSON-LD present');
