@@ -44,7 +44,15 @@ function parseNohrsc(json){
   const depthMeters=typeof raw==='number'?raw:Number(String(raw).trim());
   if(!Number.isFinite(depthMeters)||depthMeters<0)return {available:false,depthMeters:null,validTime:null,reason:'INVALID_RASTER_VALUE'};
   const attrs=hit.attributes;
-  const validTime=epoch(attrs.idp_validtime||attrs.validTime||attrs.ValidTime||null);
+  // ArcGIS Identify returns mosaic metadata and the raster pixel as separate results.
+  // Use the pixel's own time when present; otherwise join the dataset valid time.
+  const validTimeRaw=[
+    attrs.idp_validtime,attrs.validTime,attrs.ValidTime,
+    ...results.filter(x=>x!==hit).flatMap(x=>[
+      x?.attributes?.idp_validtime,x?.attributes?.validTime,x?.attributes?.ValidTime
+    ])
+  ].find(value=>value!==null&&value!==undefined&&String(value).trim()!=='');
+  const validTime=epoch(validTimeRaw??null);
   if(validTime===null)return {available:false,depthMeters:null,validTime:null,reason:'MISSING_ANALYSIS_TIME'};
   return {available:true,depthMeters,validTime:new Date(validTime).toISOString(),reason:null};
 }
@@ -249,7 +257,7 @@ module.exports=async function handler(req,res){
   if(fixture){
     const value=fixtureResponse(fixture);
     res.setHeader('Cache-Control','no-store');
-    if(!value)return res.status(400).json({error:'UNKNOWN_FIXTURE',allowed:['go','warm-rain','stale']});
+    if(!value)return res.status(400).json({error:'UNKNOWN_FIXTURE',allowed:['go','warm-rain','stale','missing']});
     return res.status(200).json(value);
   }
   if(rawUrl.includes('?')){

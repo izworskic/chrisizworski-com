@@ -8,11 +8,13 @@ const {fixtureResponse}=require('../lib/michigan-ski-snow/fixtures');
 const {RESORTS}=require('../lib/michigan-ski/resorts');
 const { _test:apiTest }=require('../api/michigan-ski-snow');
 test('deterministic fixtures cover GO, warm-rain NO-GO and stale CAUTION',()=>{
- const go=fixtureResponse('go'),warm=fixtureResponse('warm-rain'),stale=fixtureResponse('stale');
+ const go=fixtureResponse('go'),warm=fixtureResponse('warm-rain'),stale=fixtureResponse('stale'),missing=fixtureResponse('missing');
  assert.equal(go.resorts.length,RESORTS.length);
  assert.ok(go.resorts.every(r=>r.verdict==='GO'));
  assert.ok(warm.resorts.every(r=>r.verdict==='NO-GO'));
  assert.ok(stale.resorts.every(r=>r.verdict==='CAUTION'));
+ assert.ok(missing.resorts.every(r=>r.verdict==='UNVERIFIED'));
+ assert.ok(missing.resorts.every(r=>r.nohrsc.depthMeters===null&&r.nohrsc.validTime===null));
  assert.equal(warm.resorts.find(r=>r.slug==='boyne-mountain').fixtureOperator.status,'OPEN_PER_OPERATOR');
  assert.equal(fixtureResponse('unknown'),null);
 });
@@ -52,10 +54,32 @@ test('NOHRSC Identify parser distinguishes positive, zero and missing raster val
  const zero=apiTest.parseNohrsc({results:[{attributes:{'Raster.ServicePixelValue':0,idp_validtime:valid}}]});
  const blank=apiTest.parseNohrsc({results:[{attributes:{'Raster.ServicePixelValue':'',idp_validtime:valid}}]});
  const missing=apiTest.parseNohrsc({results:[]});
+ // NOAA Identify returns dataset valid time and raster pixel value in separate result rows.
+ const splitPositive=apiTest.parseNohrsc({results:[
+  {attributes:{tag:'Dataset',idp_validtime:valid}},
+  {attributes:{'Raster.ServicePixelValue':'0.47','Classify.Pixel Value':'0.470000'}}
+ ]});
+ const splitZero=apiTest.parseNohrsc({results:[
+  {attributes:{tag:'Dataset',idp_validtime:valid}},
+  {attributes:{'Raster.ServicePixelValue':'0','Classify.Pixel Value':'0.000000'}}
+ ]});
+ const splitUntimedZero=apiTest.parseNohrsc({results:[
+  {attributes:{tag:'Dataset'}},
+  {attributes:{'Raster.ServicePixelValue':'0','Classify.Pixel Value':'0.000000'}}
+ ]});
  const untimedZero=apiTest.parseNohrsc({results:[{attributes:{'Raster.ServicePixelValue':0}}]});
  const untimedPositive=apiTest.parseNohrsc({results:[{attributes:{'Raster.ServicePixelValue':'0.47'}}]});
  assert.equal(positive.available,true);
  assert.equal(positive.depthMeters,.47);
+ assert.equal(splitPositive.available,true);
+ assert.equal(splitPositive.depthMeters,.47);
+ assert.equal(splitPositive.validTime,new Date(valid).toISOString());
+ assert.equal(splitZero.available,true);
+ assert.equal(splitZero.depthMeters,0);
+ assert.equal(splitZero.validTime,new Date(valid).toISOString());
+ assert.equal(splitUntimedZero.available,false);
+ assert.equal(splitUntimedZero.depthMeters,null);
+ assert.equal(splitUntimedZero.reason,'MISSING_ANALYSIS_TIME');
  assert.equal(zero.available,true);
  assert.equal(zero.depthMeters,0);
  assert.equal(blank.available,false);
