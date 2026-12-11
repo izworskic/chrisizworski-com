@@ -103,6 +103,8 @@ test('one accessible shared verdict component is emitted for the hub and all 18 
  assert.ok(generator.includes('aria-describedby="ski-snow-intro"'));
  assert.ok(generator.includes('michigan-ski-snow-verdict.css'));
  assert.ok(generator.includes('michigan-ski-snow-verdict.js'));
+ assert.ok(generator.includes('https://chrisizworski.com/#person'));
+ assert.ok(hub.includes('https://chrisizworski.com/#person'));
  assert.ok(generator.includes('dateModified:today'));
  assert.ok(generator.includes("const today='2026-12-10'"));
  assert.ok(hub.includes('data-ski-snow-hub'));
