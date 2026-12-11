@@ -654,22 +654,57 @@ function sourceDateMentions(text) {
 
 const EFFECTIVE_DATE_SUBJECT_STOP_WORDS = new Set([
   'a', 'an', 'and', 'are', 'as', 'at', 'be', 'been', 'being', 'by', 'date',
-  'effective', 'effect', 'for', 'from', 'in', 'into', 'is', 'it', 'its',
-  'of', 'on', 'or', 'since', 'the', 'their', 'this', 'to', 'will', 'with',
+  'effective', 'effect', 'for', 'from', 'had', 'has', 'have', 'in', 'into', 'is', 'it', 'its',
+  'of', 'on', 'or', 'since', 'the', 'their', 'this', 'to', 'was', 'were', 'will', 'with',
   'now', 'new', 'take', 'takes', 'taken', 'go', 'goes', 'begin', 'beginning',
-  'start', 'starting', 'jan', 'january', 'feb', 'february', 'mar', 'march',
+  'start', 'starting', 'update', 'updated',
+  'jan', 'january', 'feb', 'february', 'mar', 'march',
   'apr', 'april', 'may', 'jun', 'june', 'jul', 'july', 'aug', 'august',
   'sep', 'sept', 'september', 'oct', 'october', 'nov', 'november', 'dec', 'december',
 ]);
 
-function effectiveDateSubjectBigrams(text) {
-  const tokens = (text.toLowerCase().match(/[a-z]+/g) || [])
-    .filter((token) => !EFFECTIVE_DATE_SUBJECT_STOP_WORDS.has(token));
-  const bigrams = new Set();
-  for (let i = 0; i < tokens.length - 1; i += 1) {
-    bigrams.add(tokens[i] + ' ' + tokens[i + 1]);
+const EFFECTIVE_DATE_PHASE_ROMANS = new Map([
+  ['i', '1'], ['ii', '2'], ['iii', '3'], ['iv', '4'], ['v', '5'],
+  ['vi', '6'], ['vii', '7'], ['viii', '8'], ['ix', '9'], ['x', '10'],
+]);
+
+/** Extract a normalized subject, keeping phase ordinals separate from ordinary wording. */
+function effectiveDateSubject(text) {
+  const phasePattern = /\bphase\s+(viii|vii|vi|v|iv|iii|ii|i|[1-9]\d*)\b/gi;
+  const phases = new Set([...text.matchAll(phasePattern)].map((match) => {
+    const ordinal = match[1].toLowerCase();
+    return EFFECTIVE_DATE_PHASE_ROMANS.get(ordinal) || ordinal;
+  }));
+  const withoutPhaseMarkers = text.replace(
+    /\bphase\s+(viii|vii|vi|v|iv|iii|ii|i|[1-9]\d*)\b/gi,
+    ' '
+  );
+  const tokens = new Set((withoutPhaseMarkers.toLowerCase().match(/[a-z]+/g) || [])
+    .filter((token) => !EFFECTIVE_DATE_SUBJECT_STOP_WORDS.has(token))
+    .map((token) => {
+      if (token.length > 4 && token.endsWith('ies')) return token.slice(0, -3) + 'y';
+      if (token.length > 4 && token.endsWith('s') && !token.endsWith('ss')) return token.slice(0, -1);
+      return token;
+    }));
+  return { phases, tokens };
+}
+
+/** Match subjects by token overlap, while requiring equal explicit phase ordinals. */
+function effectiveDateSubjectsMatch(expected, candidate) {
+  const sharedTokens = [...expected.tokens].filter((token) => candidate.tokens.has(token));
+  if (expected.phases.size && candidate.phases.size) {
+    const samePhase = [...expected.phases].some((phase) => candidate.phases.has(phase));
+    if (!samePhase) return false;
+    // A matching phase is necessary but not sufficient: at least one subject word must overlap.
+    if (expected.phases.size === 1 && candidate.phases.size === 1) return sharedTokens.length >= 1;
+    return sharedTokens.length >= 2;
   }
-  return bigrams;
+
+  const smallerSubjectSize = Math.min(expected.tokens.size, candidate.tokens.size);
+  if (!smallerSubjectSize) return false;
+  const minimumSharedTokens = smallerSubjectSize === 1 ? 1 : 2;
+  return sharedTokens.length >= minimumSharedTokens &&
+    sharedTokens.length / smallerSubjectSize >= 0.5;
 }
 
 function effectiveDateSentenceContext(text, index) {
@@ -694,49 +729,63 @@ function effectiveDateSentenceContext(text, index) {
   return text.slice(start, end).trim();
 }
 
-/** A later correction is conflicting only when it refers to this effective-date subject. */
+/** Positive archival framing, not past tense alone, is evidence that a date is historical. */
+function isExplicitHistoricalEffectiveDateContext(context) {
+  return /^\s*(?:archived|historical|obsolete|legacy|former)\b/i.test(context) ||
+    /\b(?:archived|historical|obsolete|legacy|former|old|prior)\s+(?:wording|text|statement|schedule|date|entry|record|version|reference)\b/i.test(context) ||
+    /\bas originally published\b/i.test(context);
+}
+
+/** A date inside another exact, source-backed expectation belongs to that separately monitored period. */
+function isSeparatelyMonitoredEffectiveDate(mention, check, source, text) {
+  for (const other of source?.effectiveDates || []) {
+    if (other === check || other?.from !== mention.date ||
+        typeof other.expect !== 'string' || !other.expect.trim()) continue;
+    let at = text.indexOf(other.expect);
+    while (at !== -1) {
+      if (mention.index >= at && mention.index < at + other.expect.length) return true;
+      at = text.indexOf(other.expect, at + 1);
+    }
+  }
+  return false;
+}
+
+/**
+ * Any subject-matched conflicting date is a problem by default, independent of
+ * correction verbs or effective-date vocabulary. Only explicit historical framing,
+ * a separately monitored exact expectation, or a clearly distinct known future
+ * period can exempt it. Date-only addenda retain the bounded fail-closed fallback.
+ */
 function hasSupersedingEffectiveDate(check, source, fact, text) {
   if (typeof check?.expect !== 'string' || typeof text !== 'string') return false;
   const expectedAt = text.indexOf(check.expect);
   if (expectedAt < 0) return false;
-  const correctionCue = /\b(?:correct\w*|supersed\w*|amend\w*|postpon\w*|delay\w*|reschedul\w*|revis\w*|mov\w*|chang\w*|updat\w*|instead|new\s+(?:effective\s+)?date)\b/i;
-  const effectiveCue = /\b(?:effective|take\s+effect|takes\s+effect|go(?:es)?\s+into\s+effect|begin(?:ning)?|start(?:ing)?|date)\b/i;
+  const expectedContext = effectiveDateSentenceContext(text, expectedAt);
+  const expectedSubject = effectiveDateSubject(expectedContext);
   const knownDates = new Set([
     ...(fact.schedule || []).map((entry) => entry.from),
     ...(source?.effectiveDates || []).map((item) => item.from),
   ]);
-  const expectedContext = effectiveDateSentenceContext(text, expectedAt);
-  const expectedSubject = effectiveDateSubjectBigrams(expectedContext);
-  // Scan the whole source so a correction can precede retained historical wording.
-  // Require a shared subject phrase; otherwise one phase's correction can falsely
-  // invalidate a different historical or future effective date on the same page.
+
+  // Scan the whole source so a conflicting statement can precede retained wording.
   for (const mention of sourceDateMentions(text)) {
     if (mention.date === check.from) continue;
     const context = effectiveDateSentenceContext(text, mention.index);
-    const contextWindow = text.slice(Math.max(0, mention.index - 140), Math.min(text.length, mention.index + 48));
-    const explicitCorrection = correctionCue.test(context) && effectiveCue.test(context);
-    // A new subject-matched effective date is itself evidence of supersession;
-    // detection must not depend on editorial correction vocabulary such as "now".
-    // A known date can still be an unmarked replacement for this same subject.
-    // Exempt it only when the surrounding wording clearly identifies a distinct
-    // future period; otherwise the same-subject statement remains conflicting.
-    const knownScheduledDate = knownDates.has(mention.date);
-    const futurePeriodCue = /\b(?:next|future|subsequent|later|following|another|additional)\b/i.test(context);
-    const unlabelledEffectiveDate = effectiveCue.test(context) &&
-      (!knownScheduledDate || !futurePeriodCue);
-    if (!explicitCorrection && !unlabelledEffectiveDate) continue;
+    if (isExplicitHistoricalEffectiveDateContext(context)) continue;
+    if (isSeparatelyMonitoredEffectiveDate(mention, check, source, text)) continue;
 
-    const candidateSubject = effectiveDateSubjectBigrams(context);
-    const hasSharedSubject = [...expectedSubject].some((phrase) => candidateSubject.has(phrase));
-    const nearbyWindowSubject = effectiveDateSubjectBigrams(contextWindow);
-    const hasNearbySharedSubject = [...expectedSubject].some((phrase) => nearbyWindowSubject.has(phrase));
-    // Prefer the date's own sentence so adjacent phases cannot contaminate its
-    // subject. If the date sentence is generic, retain the bounded nearby fallback.
-    const sameSubject = expectedSubject.size
-      ? (candidateSubject.size ? hasSharedSubject :
-        hasNearbySharedSubject && Math.abs(mention.index - expectedAt) <= 220)
-      : Math.abs(mention.index - expectedAt) <= 220;
-    if (sameSubject) return true;
+    const futurePeriodCue = /\b(?:next|future|subsequent|later|following|another|additional)\b/i.test(context);
+    if (knownDates.has(mention.date) && futurePeriodCue) continue;
+
+    const candidateSubject = effectiveDateSubject(context);
+    if (effectiveDateSubjectsMatch(expectedSubject, candidateSubject)) return true;
+
+    // Preserve the prior fail-closed behavior for unattributed date-only addenda
+    // close to an expectation; explicit subject statements use token matching above.
+    const expectedHasNoSubject = expectedSubject.tokens.size === 0 && expectedSubject.phases.size === 0;
+    const candidateHasNoSubject = candidateSubject.tokens.size === 0 && candidateSubject.phases.size === 0;
+    if ((expectedHasNoSubject || candidateHasNoSubject) &&
+        Math.abs(mention.index - expectedAt) <= 220) return true;
   }
   return false;
 }
