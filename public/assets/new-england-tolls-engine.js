@@ -1,9 +1,12 @@
 ((root, factory) => {
   'use strict';
-  const api = factory();
+  const isNode = typeof module === 'object' && module.exports;
+  const DatedFacts = isNode ? require('./dated-facts.js') : root.DatedFacts;
+  const data = isNode ? require('./dated-facts-data.js') : root.DatedFactsData;
+  const api = factory(DatedFacts.create(data));
   if (typeof module === 'object' && module.exports) module.exports = api;
   else root.NewEnglandTollsEngine = api;
-})(typeof globalThis !== 'undefined' ? globalThis : this, () => {
+})(typeof globalThis !== 'undefined' ? globalThis : this, (facts) => {
   'use strict';
 
   const CORRIDORS = {
@@ -44,13 +47,47 @@
     },
   };
 
+  // New Hampshire plaza rates come from data/dated-facts/facts.json ("nh-turnpike"): from
+  // January 1, 2027, drivers without a New Hampshire E-ZPass pay double. Maine stays an estimate.
+  function corridorsOn(date) {
+    const v = facts.valueOn('nh-turnpike', null, date) || {};
+    const out = { ...CORRIDORS };
+    if (!v.hamptonNh) return out;
+    const r = (n) => Math.round(n * 100) / 100;
+    out['nh-i95-hampton'] = {
+      ...CORRIDORS['nh-i95-hampton'],
+      inStateTagUsd: v.hamptonNh,
+      otherEzPassUsd: v.hamptonOther,
+      cashUsd: v.hamptonOther,
+      note: `NH E-ZPass accounts pay $${v.hamptonNh.toFixed(2)}; out-of-state E-ZPass and cash or plate pay $${v.hamptonOther.toFixed(2)}.`,
+    };
+    out['nh-everett-bedford'] = {
+      ...CORRIDORS['nh-everett-bedford'],
+      inStateTagUsd: r(v.bedfordNh + v.hooksettNh),
+      otherEzPassUsd: r(v.bedfordOther + v.hooksettOther),
+      cashUsd: r(v.bedfordOther + v.hooksettOther),
+      note: `NH E-ZPass pays $${r(v.bedfordNh + v.hooksettNh).toFixed(2)} across Bedford and Hooksett; other payment pays $${r(v.bedfordOther + v.hooksettOther).toFixed(2)}.`,
+    };
+    const me = CORRIDORS['me-york-portland'];
+    out['boston-portland-combo'] = {
+      ...CORRIDORS['boston-portland-combo'],
+      inStateTagUsd: r(v.hamptonNh + me.inStateTagUsd),
+      otherEzPassUsd: r(v.hamptonOther + me.otherEzPassUsd),
+      cashUsd: r(v.hamptonOther + me.cashUsd),
+      note: `Combines NH I-95 Hampton Plaza ($${v.hamptonOther.toFixed(2)} out-of-state / $${v.hamptonNh.toFixed(2)} NH) + ME York-Portland ($${me.otherEzPassUsd.toFixed(2)} out-of-state / $${me.inStateTagUsd.toFixed(2)} ME).`,
+    };
+    return out;
+  }
+
   function calculateNewEnglandToll({
+    date,
     corridorId = 'boston-portland-combo',
     tagType = 'other-ezpass',
     roundTrip = false,
     axleMultiplier = 1,
   } = {}) {
-    const c = CORRIDORS[corridorId] || CORRIDORS['boston-portland-combo'];
+    const corridors = corridorsOn(date);
+    const c = corridors[corridorId] || corridors['boston-portland-combo'];
     const mult = Math.max(1, Number(axleMultiplier) || 1);
     const trips = roundTrip ? 2 : 1;
 
