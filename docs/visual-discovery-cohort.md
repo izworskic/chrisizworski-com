@@ -4,7 +4,7 @@ Intake: four open PRs inspected (2202, 2199, 2198, 2197); no overlapping cohort 
 
 | Priority | Canonical | Current evidence | Art direction and visitor decision | Existing source / visual evidence |
 | --- | --- | --- | --- | --- |
-| 1 | /soo-locks/ | dedicated declared PNG not found in checked-in page directory; check built response | lock passage and viewing-window planner, real lock geography | [existing planner evidence](../artifacts/soo-lock-watch/evidence/after-lock-watch-1280.png) |
+| 1 | /soo-locks/ | old declared og-card.png returns HTTP 404; approved social and Discover derivatives are reachable as JPEG | lock passage and viewing-window planner, real lock geography | [existing planner evidence](../artifacts/soo-lock-watch/evidence/after-lock-watch-1280.png) |
 | 2 | /heirloom-tomatoes-michigan/ | generic garden image; November rising and top click performer | authentic owner-grown heirloom harvest, communicate variety choice | [existing owner harvest candidate](../public/assets/garden/chris-izworski-heirloom-tomato-harvest.jpg); inspect landscape alternatives and confirm provenance |
 | 3 | /welland-canal/ | distinctive photo already present | canal lock sequence and where to watch; retain if crop passes | [existing photo](../public/assets/welland/photos/hero-algoberta.jpg) |
 | 4 | /michigan-snow-totals/ | generic banner; winter demand, return tool | map-led; compare snowfall by town, dated observation vs forecast separated | [existing map screenshot](visual-pilots/michigan-snow-totals/after-map-1280.png); [Michigan outline](../public/assets/michigan-ski-outline.json) |
@@ -62,3 +62,26 @@ Same-agent, non-blind expert visual inspection of six actual raster thumbnails (
 ### Release disposition
 
 Image production and standalone thumbnail acceptance complete. Full PR cumulative engineering/governance acceptance and exact-head CI remain separate; no owner merge authorization, page metadata activation, production crawlability, platform-specific social card rendering, or commercial uplift is claimed. Preserve the draft until the remaining gates clear. Five open PRs at intake means no sixth PR, not a prohibition on finishing or merging this existing PR once otherwise authorized. No page HTML, robots, ads, canonical or runtime changes made.
+
+
+
+### Live activation preflight (2026-12-10)
+
+The public canonical still served the old og:image and twitter:image reference to /soo-locks/og-card.png; a fresh byte fetch returned HTTP 404, and that file is absent from the repository. Both approved replacements are reachable at their first-party URLs as image/jpeg: social 1200 x 630 (143859 bytes) and Discover 1200 x 675 (139786 bytes), matching the manifest digests. The current main page source also still referenced the missing og-card.png, so the cause was unperformed page-source activation, not a stale cache. GitHub's Vercel status for merge commit 40ea49f6 and current main reported success; the connected Vercel deployment-detail API could not resolve the mapped project/deployment, so production-alias attribution remains NOT VERIFIED. The activation PR changes the page source and preserves the existing protected preview, API and noindex controls.
+
+## Owner-directed activation order (2026-12-10)
+
+This explicit owner order supersedes the provisional intake ranking above for release sequencing only; it is not a measured ranking. Each page remains a separately governed activation. Do not start a later page until the current page's activation is complete.
+
+1. /soo-locks/ — page 1; this PR only.
+2. /michigan-snow-totals/.
+3. /michigan-ski-hills/.
+4. /heirloom-tomatoes-michigan/.
+5. /white-christmas-michigan/ — separately owned; activate through its owning repository when reached.
+6. /great-lakes-freighter-tracking/.
+7. /northern-lights-michigan/.
+8. /welland-canal/.
+9. /duluth-canal-park/.
+10. /michigan-ice/.
+
+Only page 1 is changed here. Pages 2–10 remain queued; no other page metadata or assets are modified by this activation.
