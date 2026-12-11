@@ -668,3 +668,40 @@ test('effective-date corrections are scoped to their own effective period', asyn
   assert.deepEqual(effectiveDateProblems(fact, source, corrected), [phaseII],
     'the Phase II correction must still be detected when it precedes retained wording');
 });
+
+
+test('artifact validator rejects a same-day schedule date not backed by source text', async () => {
+  const { validateProposalArtifacts } = await mod();
+  const fixture = await makeArtifactFixture();
+  assert.equal(fixture.proposalData.facts.fixture.schedule.at(-1).from, fixture.expectedBakeDay);
+  assert.match(fixture.sourceEvidence['https://example.invalid/rates'], /effective January 1, 2026/);
+  assert.throws(() => validateProposalArtifacts(fixture), /effective date|source evidence|schedule|date/i);
+});
+
+test('artifact validator permits a human-corrected effective date confirmed by the source', async () => {
+  const { validateProposalArtifacts } = await mod();
+  const fixture = await makeArtifactFixture();
+  fixture.proposalData.facts.fixture.schedule = [{
+    from: '2026-01-01',
+    value: { ez: 5.5, cash: 6.5 },
+  }];
+  fixture.proposalData.facts.fixture.lastVerified = fixture.expectedBakeDay;
+  fixture.proposalData.facts.fixture.watch.expect = ['5.50', '6.50'];
+  const payload = await rebuildArtifactFixture(fixture);
+  assert.doesNotThrow(() => validateProposalArtifacts(payload));
+});
+
+test('effectiveDateProblems detects an unmarked conflicting effective-date statement', async () => {
+  const { effectiveDateProblems } = await mod();
+  const check = {
+    from: '2027-02-01',
+    expect: 'Phase II rate adjustments will now take effect on February 1, 2027',
+  };
+  const fact = { schedule: [{ from: '2025-04-01' }, { from: '2027-02-01' }] };
+  const source = { effectiveDates: [check] };
+  const text = [
+    'Phase II rate adjustments will take effect on March 1, 2027.',
+    'Archived wording: ' + check.expect,
+  ].join('\\n');
+  assert.deepEqual(effectiveDateProblems(fact, source, text), [check]);
+});
