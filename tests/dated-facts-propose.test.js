@@ -752,3 +752,24 @@ test('effectiveDateProblems detects an unmarked conflicting effective-date state
   ].join('\n');
   assert.deepEqual(effectiveDateProblems(fact, source, text), [check]);
 });
+
+
+test('effectiveDateProblems detects an unmarked same-subject conflict when its date is already scheduled', async () => {
+  const { effectiveDateProblems } = await mod();
+  const current = {
+    from: '2027-02-01',
+    expect: 'Phase II rate adjustments will take effect on February 1, 2027',
+  };
+  const next = {
+    from: '2027-03-01',
+    expect: 'The next scheduled rate step will take effect on March 1, 2027',
+  };
+  const fact = { schedule: [{ from: current.from }, { from: next.from }] };
+  const source = { effectiveDates: [current, next] };
+  const text = [
+    'Phase II rate adjustments will take effect on March 1, 2027.',
+    current.expect,
+    next.expect,
+  ].join('\\n');
+  assert.deepEqual(effectiveDateProblems(fact, source, text), [current]);
+});
