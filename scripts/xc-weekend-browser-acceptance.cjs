@@ -9,7 +9,7 @@ const outDir = path.join(process.cwd(), 'artifacts', 'xc-weekend-browser');
 fs.mkdirSync(outDir, { recursive: true });
 
 const report = {
-  commit: process.env.GITHUB_SHA || 'local',
+  commit: process.env.XC_EXPECTED_HEAD || process.env.GITHUB_SHA || 'local',
   url: baseUrl,
   generatedAt: new Date().toISOString(),
   viewports: [],
