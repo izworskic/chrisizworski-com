@@ -1213,6 +1213,86 @@
    "href": "/lawn-watering-schedule-by-zip/"
   },
   {
+   "id": "pennsylvania-turnpike-tolls",
+   "title": "PA Turnpike Toll Calculator 2026: E-ZPass vs Toll By Plate",
+   "tags": "pennsylvania turnpike toll calculator ezpass toll by plate i76 i476 open road tolling",
+   "place": "",
+   "kind": "Crossings & Tolls",
+   "description": "Calculate 2026 Pennsylvania Turnpike I-76 and Northeast Extension tolls with E-ZPass vs Toll By Plate comparisons and Open Road Tolling rules.",
+   "months": "1,2,3,4,5,6,7,8,9,10,11,12",
+   "href": "/pennsylvania-turnpike-tolls/"
+  },
+  {
+   "id": "illinois-ipass-toll-calculator",
+   "title": "Illinois Tollway I-PASS & Chicago Skyway Toll 2026",
+   "tags": "illinois tollway ipass pay by plate chicago skyway ezpass missed toll 14 day grace period",
+   "place": "",
+   "kind": "Crossings & Tolls",
+   "description": "Check 2026 Illinois Tollway I-PASS vs Pay By Plate fares, the 14-day missed-toll grace deadline, E-ZPass acceptance, and Chicago Skyway Bridge tolls.",
+   "months": "1,2,3,4,5,6,7,8,9,10,11,12",
+   "href": "/illinois-ipass-toll-calculator/"
+  },
+  {
+   "id": "snoqualmie-pass-i90-conditions",
+   "title": "Snoqualmie Pass (I-90) & Stevens Pass Chain Rules",
+   "tags": "snoqualmie pass i90 stevens pass us2 wsdot chains traction tires weather cascades",
+   "place": "",
+   "kind": "Crossings & Tolls",
+   "description": "Check live NWS Cascade weather forecasts at Snoqualmie Pass (I-90) and Stevens Pass (US-2) alongside WSDOT traction and chain-carry laws.",
+   "months": "1,2,3,4,5,6,7,8,9,10,11,12",
+   "href": "/snoqualmie-pass-i90-conditions/"
+  },
+  {
+   "id": "nj-turnpike-parkway-tolls",
+   "title": "NJ Turnpike & Garden State Parkway Toll Calculator 2026",
+   "tags": "new jersey turnpike garden state parkway toll calculator ezpass off peak i95",
+   "place": "",
+   "kind": "Crossings & Tolls",
+   "description": "Estimate 2026 NJ Turnpike exit-to-exit tolls and Garden State Parkway barrier fares with NJ E-ZPass off-peak vs out-of-state rules.",
+   "months": "1,2,3,4,5,6,7,8,9,10,11,12",
+   "href": "/nj-turnpike-parkway-tolls/"
+  },
+  {
+   "id": "lawn-fertilizer-seed-calculator",
+   "title": "Lawn Fertilizer, Grass Seed & Topsoil Bag Calculator",
+   "tags": "gardening lawn fertilizer npk grass seed overseeding topsoil cubic yards calculator",
+   "place": "",
+   "kind": "Lawn & Garden",
+   "description": "Compute exact fertilizer pounds and bags by N-P-K analysis, grass seed rates for overseeding vs bare soil, and topsoil cubic yards by square footage.",
+   "months": "3,4,5,6,7,8,9,10",
+   "href": "/lawn-fertilizer-seed-calculator/"
+  },
+  {
+   "id": "growing-degree-days-by-zip",
+   "title": "Growing Degree Days (GDD 50) & Grub Timing by ZIP",
+   "tags": "gardening growing degree days gdd 50 grub control japanese beetle crabgrass noaa acis zip",
+   "place": "",
+   "kind": "Lawn & Garden",
+   "description": "Track year-to-date and 7-day Base 50°F Growing Degree Days by U.S. ZIP with NOAA ACIS and NWS grids for grubs, weeds, and turf pests.",
+   "months": "3,4,5,6,7,8,9,10",
+   "href": "/growing-degree-days-by-zip/"
+  },
+  {
+   "id": "ohio-indiana-turnpike-tolls",
+   "title": "Ohio Turnpike & Indiana Toll Road Calculator (2026)",
+   "tags": "ohio turnpike indiana toll road i80 i90 ezpass directional fare calculator",
+   "place": "",
+   "kind": "Crossings & Tolls",
+   "description": "Compare 2026 Ohio Turnpike directional E-ZPass vs cash fares, Indiana Toll Road plaza rates, and full I-80/I-90 Chicago-to-PA corridor tolls.",
+   "months": "1,2,3,4,5,6,7,8,9,10,11,12",
+   "href": "/ohio-indiana-turnpike-tolls/"
+  },
+  {
+   "id": "heat-index-outdoor-safety-by-zip",
+   "title": "Heat Index, Wind Chill & Hot Pavement Safety by ZIP",
+   "tags": "heat index wind chill hot pavement dog paw safety outdoor sports osha wbgt nws zip",
+   "place": "",
+   "kind": "Outdoor Timing",
+   "description": "Check live hourly NOAA Heat Index, NWS Wind Chill, sunny asphalt dog-paw burn risk, and outdoor sports or work windows for any U.S. ZIP.",
+   "months": "1,2,3,4,5,6,7,8,9,10,11,12",
+   "href": "/heat-index-outdoor-safety-by-zip/"
+  },
+  {
    "id": "mackinac-bridge",
    "title": "Mackinac Bridge Conditions Live, Cameras, Wind Context, Traffic, and RV Guidance",
    "tags": "boating planning mackinac bridge crossing traffic tolls",

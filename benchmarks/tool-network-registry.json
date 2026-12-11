@@ -6292,6 +6292,166 @@
       "searchEvidence": {
         "status": "not-measured"
       }
+    },
+    {
+      "id": "pennsylvania-turnpike-tolls",
+      "name": "PA Turnpike Toll Calculator 2026: E-ZPass vs Toll By Plate",
+      "canonical": "https://chrisizworski.com/pennsylvania-turnpike-tolls/",
+      "aliases": [],
+      "kind": "focused-live-acquisition",
+      "cluster": "transportation",
+      "primaryIntent": "Calculate 2026 Pennsylvania Turnpike I-76 and I-476 fares comparing E-ZPass vs Toll By Plate under Open Road Tolling gantry rules across vehicle classes.",
+      "seasons": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12],
+      "geographies": ["pennsylvania-statewide", "mid-atlantic"],
+      "personas": ["driver", "commuter", "traveler", "commercial-driver"],
+      "networkRole": "corridor",
+      "searchTreatment": {
+        "status": "launch",
+        "note": "G-072 PA Turnpike E-ZPass vs Toll By Plate calculator integrated into the Saved U.S. Crossings network."
+      },
+      "searchEvidence": {
+        "status": "not-measured"
+      }
+    },
+    {
+      "id": "illinois-ipass-toll-calculator",
+      "name": "Illinois Tollway I-PASS & Chicago Skyway Toll 2026",
+      "canonical": "https://chrisizworski.com/illinois-ipass-toll-calculator/",
+      "aliases": [],
+      "kind": "focused-live-acquisition",
+      "cluster": "transportation",
+      "primaryIntent": "Calculate 2026 Illinois Tollway I-PASS vs Pay By Plate fares, track the 14-day missed-toll grace period, check E-ZPass reciprocity, and estimate Chicago Skyway Bridge tolls.",
+      "seasons": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12],
+      "geographies": ["illinois-chicagoland", "midwest"],
+      "personas": ["driver", "commuter", "traveler", "commercial-driver"],
+      "networkRole": "corridor",
+      "searchTreatment": {
+        "status": "launch",
+        "note": "G-073 Illinois Tollway I-PASS, missed-toll grace period, and Chicago Skyway calculator."
+      },
+      "searchEvidence": {
+        "status": "not-measured"
+      }
+    },
+    {
+      "id": "snoqualmie-pass-i90-conditions",
+      "name": "Snoqualmie Pass (I-90) & Stevens Pass Chain Rules",
+      "canonical": "https://chrisizworski.com/snoqualmie-pass-i90-conditions/",
+      "aliases": [],
+      "kind": "flagship-live",
+      "cluster": "transportation",
+      "primaryIntent": "Check live NOAA/NWS Cascade weather conditions at Snoqualmie Pass (I-90) and Stevens Pass (US-2), WSDOT traction and chain requirements, and AWD carry rules.",
+      "seasons": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12],
+      "geographies": ["washington-cascades", "pacific-northwest"],
+      "personas": ["driver", "commuter", "traveler", "commercial-driver"],
+      "networkRole": "corridor",
+      "searchTreatment": {
+        "status": "launch",
+        "note": "G-074 live NWS Cascade mountain pass weather and WSDOT chain/traction advisor."
+      },
+      "searchEvidence": {
+        "status": "not-measured"
+      }
+    },
+    {
+      "id": "nj-turnpike-parkway-tolls",
+      "name": "NJ Turnpike & Garden State Parkway Toll Calculator 2026",
+      "canonical": "https://chrisizworski.com/nj-turnpike-parkway-tolls/",
+      "aliases": [],
+      "kind": "focused-live-acquisition",
+      "cluster": "transportation",
+      "primaryIntent": "Calculate 2026 New Jersey Turnpike exit-to-exit fares and Garden State Parkway barrier tolls, comparing NJ E-ZPass off-peak discounts against out-of-state E-ZPass and cash/invoice rates.",
+      "seasons": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12],
+      "geographies": ["new-jersey-statewide", "northeast"],
+      "personas": ["driver", "commuter", "traveler", "commercial-driver"],
+      "networkRole": "corridor",
+      "searchTreatment": {
+        "status": "launch",
+        "note": "G-075 NJ Turnpike & Garden State Parkway calculator linked to E-ZPass compatibility and PA Turnpike."
+      },
+      "searchEvidence": {
+        "status": "not-measured"
+      }
+    },
+    {
+      "id": "lawn-fertilizer-seed-calculator",
+      "name": "Lawn Fertilizer, Grass Seed & Topsoil Bag Calculator",
+      "canonical": "https://chrisizworski.com/lawn-fertilizer-seed-calculator/",
+      "aliases": [],
+      "kind": "focused-live-acquisition",
+      "cluster": "gardening",
+      "primaryIntent": "Compute exact lawn fertilizer pounds and bags from square footage and N-P-K ratio, grass seed bag counts for overseeding vs bare soil, and topsoil or compost cubic yards.",
+      "seasons": [3, 4, 5, 6, 7, 8, 9, 10],
+      "geographies": ["united-states"],
+      "personas": ["homeowner", "lawn-care", "gardener"],
+      "networkRole": "destination",
+      "searchTreatment": {
+        "status": "launch",
+        "note": "G-076 high-intent lawn materials calculator paired with Soil Temp, Grass Seed Timing, and Lawn Watering."
+      },
+      "searchEvidence": {
+        "status": "not-measured"
+      }
+    },
+    {
+      "id": "growing-degree-days-by-zip",
+      "name": "Growing Degree Days (GDD 50) & Grub Timing by ZIP",
+      "canonical": "https://chrisizworski.com/growing-degree-days-by-zip/",
+      "aliases": [],
+      "kind": "flagship-live",
+      "cluster": "gardening",
+      "primaryIntent": "Track year-to-date and 7-day projected Base 50F Growing Degree Days (GDD) by U.S. ZIP using live NOAA ACIS and NWS grids for crabgrass, grubs, Japanese beetles, and lawn pests.",
+      "seasons": [3, 4, 5, 6, 7, 8, 9, 10],
+      "geographies": ["united-states"],
+      "personas": ["homeowner", "lawn-care", "gardener"],
+      "networkRole": "destination",
+      "searchTreatment": {
+        "status": "launch",
+        "note": "G-077 NOAA ACIS + NWS Base-50 GDD tracker linked across the seasonal lawn timing cluster."
+      },
+      "searchEvidence": {
+        "status": "not-measured"
+      }
+    },
+    {
+      "id": "ohio-indiana-turnpike-tolls",
+      "name": "Ohio Turnpike & Indiana Toll Road Calculator (2026)",
+      "canonical": "https://chrisizworski.com/ohio-indiana-turnpike-tolls/",
+      "aliases": [],
+      "kind": "focused-live-acquisition",
+      "cluster": "transportation",
+      "primaryIntent": "Calculate 2026 I-80/I-90 Ohio Turnpike directional E-ZPass vs cash/plate fares, Indiana Toll Road plaza rates, and end-to-end Chicago-to-Northeast corridor toll totals.",
+      "seasons": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12],
+      "geographies": ["ohio-indiana", "midwest"],
+      "personas": ["driver", "commuter", "traveler", "commercial-driver"],
+      "networkRole": "corridor",
+      "searchTreatment": {
+        "status": "launch",
+        "note": "G-078 I-80/I-90 Ohio Turnpike & Indiana Toll Road calculator linking Illinois I-PASS to PA Turnpike."
+      },
+      "searchEvidence": {
+        "status": "not-measured"
+      }
+    },
+    {
+      "id": "heat-index-outdoor-safety-by-zip",
+      "name": "Heat Index, Wind Chill & Hot Pavement Safety by ZIP",
+      "canonical": "https://chrisizworski.com/heat-index-outdoor-safety-by-zip/",
+      "aliases": [],
+      "kind": "flagship-live",
+      "cluster": "outdoor-timing",
+      "primaryIntent": "Check live hourly NOAA Heat Index, NWS Wind Chill, estimated sunny asphalt dog-paw burn temperatures, and outdoor work/sports safety windows for any U.S. ZIP code.",
+      "seasons": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12],
+      "geographies": ["united-states"],
+      "personas": ["homeowner", "runner", "dog-owner", "outdoor-worker"],
+      "networkRole": "destination",
+      "searchTreatment": {
+        "status": "launch",
+        "note": "G-079 evergreen national hourly NWS heat/cold/pavement safety calculator."
+      },
+      "searchEvidence": {
+        "status": "not-measured"
+      }
     }
   ],
   "relationships": [
@@ -9342,6 +9502,54 @@
       "strength": "strong",
       "surface": "lawn-spring-timing",
       "reason": "Homeowners dialing in lawn sprinkler schedules also check soil temperature thresholds for grass seed and crabgrass prevention."
+    },
+    {
+      "from": "pennsylvania-turnpike-tolls",
+      "to": "nj-turnpike-parkway-tolls",
+      "type": "decision-next",
+      "strength": "strong",
+      "surface": "crossing-network",
+      "reason": "I-76 and I-95 travelers crossing between Pennsylvania and New Jersey check NJ Turnpike and Parkway E-ZPass fares next."
+    },
+    {
+      "from": "ohio-indiana-turnpike-tolls",
+      "to": "illinois-ipass-toll-calculator",
+      "type": "decision-next",
+      "strength": "strong",
+      "surface": "crossing-network",
+      "reason": "I-80/I-90 drivers continuing west into Chicago cross the Skyway and Illinois Tollway."
+    },
+    {
+      "from": "snoqualmie-pass-i90-conditions",
+      "to": "donner-pass-i80-conditions",
+      "type": "decision-next",
+      "strength": "optional",
+      "surface": "crossing-network",
+      "reason": "West Coast mountain pass weather and chain-control comparison across Cascade and Sierra I-80/I-90 corridors."
+    },
+    {
+      "from": "growing-degree-days-by-zip",
+      "to": "soil-temperature-crabgrass-timing",
+      "type": "decision-next",
+      "strength": "strong",
+      "surface": "lawn-spring-timing",
+      "reason": "Homeowners tracking Base 50F Growing Degree Days pair insect/weed GDD thresholds with 5-day soil temperature targets."
+    },
+    {
+      "from": "lawn-fertilizer-seed-calculator",
+      "to": "lawn-watering-schedule-by-zip",
+      "type": "decision-next",
+      "strength": "strong",
+      "surface": "lawn-spring-timing",
+      "reason": "After calculating grass seed or fertilizer bags, homeowners set daily light watering or weekly sprinkler schedules."
+    },
+    {
+      "from": "heat-index-outdoor-safety-by-zip",
+      "to": "lawn-watering-schedule-by-zip",
+      "type": "decision-next",
+      "strength": "optional",
+      "surface": "lawn-spring-timing",
+      "reason": "Extreme heat alerts drive summer lawn irrigation adjustments and early-morning outdoor task timing."
     }
   ],
   "cannibalizationGroups": [

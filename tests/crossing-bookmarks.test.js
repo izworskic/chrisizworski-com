@@ -10,7 +10,7 @@ const CizMemory = require(path.join(root, 'public/assets/ciz-memory.js'));
 
 test('Crossing bookmarks widget catalog & CizMemory key satisfy repo rules', () => {
   assert.match(widget.STORAGE_KEY, CizMemory.KEY_RE);
-  assert.equal(widget.CROSSING_CATALOG.length, 12);
+  assert.equal(widget.CROSSING_CATALOG.length, 17);
   for (const item of widget.CROSSING_CATALOG) {
     assert.ok(widget.getCatalogEntry(item.id));
   }
@@ -24,6 +24,11 @@ test('Shared saved crossings widget is wired cleanly across all 11 crossing page
     ['public/lake-pontchartrain-causeway/index.html', 'lake-pontchartrain-causeway', '<title>Lake Pontchartrain Causeway Status, Fog &amp; Tolls</title>'],
     ['public/florida-sunpass-tolls/index.html', 'florida-sunpass-tolls', '<title>Florida SunPass vs Toll-By-Plate Calculator (2026)</title>'],
     ['public/texas-toll-tag-calculator/index.html', 'texas-toll-tag-calculator', '<title>Texas Toll Tag Calculator: TxTag to EZ TAG &amp; NTTA</title>'],
+    ['public/pennsylvania-turnpike-tolls/index.html', 'pennsylvania-turnpike-tolls', '<title>PA Turnpike Toll Calculator 2026: E-ZPass vs Toll By Plate</title>'],
+    ['public/nj-turnpike-parkway-tolls/index.html', 'nj-turnpike-parkway-tolls', '<title>NJ Turnpike &amp; Garden State Parkway Toll Calculator 2026</title>'],
+    ['public/ohio-indiana-turnpike-tolls/index.html', 'ohio-indiana-turnpike-tolls', '<title>Ohio Turnpike &amp; Indiana Toll Road Calculator (2026)</title>'],
+    ['public/illinois-ipass-toll-calculator/index.html', 'illinois-ipass-toll-calculator', '<title>Illinois Tollway I-PASS &amp; Chicago Skyway Toll 2026</title>'],
+    ['public/snoqualmie-pass-i90-conditions/index.html', 'snoqualmie-pass-i90-conditions', '<title>Snoqualmie Pass (I-90) &amp; Stevens Pass Chain Rules</title>'],
     ['public/donner-pass-i80-conditions/index.html', 'donner-pass-i80-conditions', '<title>I-80 Donner Pass &amp; Tahoe Chain Control (R1, R2, R3)</title>'],
     ['public/chesapeake-bay-bridge-maryland/index.html', 'chesapeake-bay-bridge-maryland', '<title>Chesapeake Bay Bridge Status: Open, Wind &amp; Tolls (MD)</title>'],
     ['public/chesapeake-bay-bridge-tunnel/index.html', 'chesapeake-bay-bridge-tunnel', '<title>CBBT Status &amp; Wind Restrictions Today | Chris Izworski</title>'],
