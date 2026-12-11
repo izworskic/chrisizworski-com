@@ -1044,7 +1044,110 @@
     {
       "id": "duluth-canal-park",
       "canonical": "/duluth-canal-park/",
-      "status": "queued-source-review"
+      "status": "approved-source-candidate",
+      "source": "assets/visual-discovery/duluth-canal-park-source.webp",
+      "sourceDimensions": [
+        1600,
+        900
+      ],
+      "sourceUrl": "https://upload.wikimedia.org/wikipedia/commons/5/58/USEPA_GL_collection_148_DuluthAerialLiftBridge.jpg",
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:USEPA_GL_collection_148_DuluthAerialLiftBridge.jpg",
+      "rights": "Public domain as identified by the Wikimedia Commons file page under the U.S. federal-government-work determination (17 U.S.C. § 105). The page identifies the source as the U.S. EPA Great Lakes National Program Office image collection and quotes its reuse restriction: the collection is public domain and credit must be given to the U.S. EPA Great Lakes National Program Office. The author field credits the U.S. Army Corps of Engineers; photographer unknown. Capture date is unknown; the 2008-01-24 date is the upload date, not a capture date.",
+      "creator": "U.S. Army Corps of Engineers (photographer unknown)",
+      "copyrightNotice": "Public domain; credit the U.S. EPA Great Lakes National Program Office image collection.",
+      "creditText": "Image from the U.S. EPA Great Lakes National Program Office (GLNPO) image collection; source credits the U.S. Army Corps of Engineers, photographer unknown. Public domain.",
+      "licenseUrl": "https://www.law.cornell.edu/uscode/text/17/105",
+      "date": "NOT GIVEN — Commons states the image date is unknown; January 24, 2008 is the upload date, not the capture date.",
+      "alt": "Archival photograph of the lake freighter Edgar B. Speer passing beneath Duluth's Aerial Lift Bridge at the Duluth-Superior Harbor. Date unknown; not current conditions or live vessel positions.",
+      "caption": "Edgar B. Speer passing beneath Duluth's Aerial Lift Bridge at the Duluth-Superior Harbor. Archival photograph; capture date unknown. It does not show current conditions or live vessel positions. Image from the U.S. EPA Great Lakes National Program Office collection; source credits the U.S. Army Corps of Engineers, photographer unknown. Public domain.",
+      "description": "Archival photograph of the lake freighter Edgar B. Speer passing beneath Duluth's Aerial Lift Bridge at the Duluth-Superior Harbor. The Wikimedia Commons source page identifies the EPA Great Lakes National Program Office image collection and marks the image public domain. The capture date is unknown. This is not a live camera view, current harbor condition or live vessel position.",
+      "outputs": {
+        "social": {
+          "size": [
+            1200,
+            630
+          ],
+          "box": [
+            0,
+            30,
+            1600,
+            870
+          ],
+          "path": "/assets/visual-discovery/duluth-canal-park-social.jpg"
+        },
+        "discover": {
+          "size": [
+            1200,
+            675
+          ],
+          "box": [
+            0,
+            0,
+            1600,
+            900
+          ],
+          "path": "/assets/visual-discovery/duluth-canal-park-discover.jpg"
+        }
+      },
+      "notes": "Public-domain archival photograph selected after checking the owner-authored photo gallery (no Duluth image found). Photo-led concept selected because the actual freighter and Aerial Lift Bridge remain recognizable at small sizes. Map/data-led composition was rejected because labels and markers collapse at social-preview scale; tool-output-led composition was rejected because a static AIS snapshot would imply current vessel positions. Original-byte verification and thumbnail review pending.",
+      "evidence": {
+        "reviewedAt": "2026-12-11",
+        "originalSource": {
+          "url": "https://upload.wikimedia.org/wikipedia/commons/5/58/USEPA_GL_collection_148_DuluthAerialLiftBridge.jpg",
+          "page": "https://commons.wikimedia.org/wiki/File:USEPA_GL_collection_148_DuluthAerialLiftBridge.jpg",
+          "dimensions": [
+            2860,
+            1912
+          ],
+          "dateTaken": "NOT GIVEN — Commons says date of image unknown; uploaded January 24, 2008.",
+          "creator": "U.S. Army Corps of Engineers, photographer unknown",
+          "license": "Public domain; Commons identifies it as a U.S. federal-government work and quotes EPA GLNPO reuse restrictions requiring credit to the U.S. EPA Great Lakes National Program Office."
+        },
+        "subjectVerification": "The original file page identifies the lake freighter Edgar B. Speer passing beneath Duluth's Aerial Lift Bridge at the Duluth-Superior Harbor. The original image bytes will be downloaded, hash/size/dimensions verified against Wikimedia imageinfo, decoded and visually inspected before derivative acceptance.",
+        "rightsVerification": "The Commons file page marks the image public domain under the U.S. federal-government-work determination, identifies the EPA Great Lakes National Program Office image collection, and quotes its reuse notice requiring credit to EPA GLNPO. The author field credits the U.S. Army Corps of Engineers; photographer unknown. No capture date is asserted.",
+        "workingMaster": {
+          "path": "assets/visual-discovery/duluth-canal-park-source.webp",
+          "dimensions": [
+            1600,
+            900
+          ],
+          "crop": [
+            0,
+            100,
+            2860,
+            1709
+          ],
+          "format": "image/webp",
+          "transformation": "16:9 crop from the verified 2860x1912 original, then downscale to 1600x900. No recolouring, compositing, text overlay or simulated live data."
+        },
+        "thumbnailReview": {
+          "reviewedAt": "2026-12-11",
+          "result": "PENDING VISUAL REVIEW",
+          "method": "Six actual JPEG thumbnails generated from the committed derivatives; inspect both roles at 160, 390 and 600 px before marking PASS.",
+          "widths": [
+            160,
+            390,
+            600
+          ],
+          "results": {
+            "social": {},
+            "discover": {}
+          },
+          "hashes": {
+            "social": {},
+            "discover": {}
+          },
+          "notes": "Visual inspection pending."
+        },
+        "publication": "not approved",
+        "ownerPreviewInspection": "pending",
+        "renderedAcceptance": "Original-byte verification and six-thumbnail visual review pending; exact-head Vercel preview not yet available.",
+        "productionVerification": "PENDING",
+        "originalByteVerification": "Pending temporary renderer run: verify Wikimedia imageinfo byte count and SHA-1, JPEG format and 2860x1912 dimensions; compute SHA-256 and inspect decoded source preview.",
+        "renderer": "Pillow 11.3.0",
+        "thumbnailEvidence": "docs/visual-discovery-evidence/duluth-canal-park/",
+        "reviewType": "same-agent non-blind expert"
+      }
     }
   ]
 }
