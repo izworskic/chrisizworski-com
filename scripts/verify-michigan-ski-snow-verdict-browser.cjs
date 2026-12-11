@@ -50,6 +50,11 @@ const results=[];
      assert.equal(await provenance.count(),1,target.key+' '+width+' '+mode.key+' source details disclosure exists');
      assert.equal(await provenance.evaluate(el=>el.open),false,target.key+' '+width+' '+mode.key+' technical provenance is secondary by default');
      assert.equal(await provenance.locator('summary').innerText(),'Source times & official links');
+     await provenance.locator('summary').focus();
+     await page.keyboard.press('Enter');
+     assert.equal(await provenance.evaluate(el=>el.open),true,target.key+' '+width+' '+mode.key+' provenance opens with Enter');
+     await page.keyboard.press('Space');
+     assert.equal(await provenance.evaluate(el=>el.open),false,target.key+' '+width+' '+mode.key+' provenance closes with Space');
      await provenance.locator('summary').click();
      const disclosedSourceText=await provenance.locator('.ski-snow-source-times').innerText();
      assert.match(disclosedSourceText,/NOHRSC/,target.key+' '+width+' '+mode.key+' source timestamps remain available');
@@ -140,18 +145,50 @@ const results=[];
       assert.equal(placeholderFit.text,'Select resort','short selector placeholder is present');
       assert.ok(placeholderFit.textWidth<=placeholderFit.available,'selector placeholder fits without clipping at '+width+'px: '+JSON.stringify(placeholderFit));
       assert.match(await page.locator('.ski-snow-counts').innerText(),/GO/);
+      await select.focus();
+      await page.keyboard.press('ArrowDown');
+      await page.keyboard.press('Enter');
+      await page.waitForFunction(()=>document.activeElement?.dataset?.snowSlug==='boyne-mountain',null,{timeout:5000});
+      assert.equal(await select.inputValue(),'boyne-mountain','keyboard selection activates the first resort');
+      assert.equal(await page.evaluate(()=>document.activeElement?.dataset?.snowSlug),'boyne-mountain','keyboard selection moves focus to resort evidence');
       await select.selectOption('nubs-nob');
       assert.equal(await page.evaluate(()=>document.activeElement?.dataset?.snowSlug),'nubs-nob','resort jump moves focus to the requested evidence');
-      const box=await page.locator('[data-snow-slug="nubs-nob"]').boundingBox();
-      assert.ok(box&&box.y>=-1&&box.y<viewportHeight,'selected resort is brought into view');
+      await select.selectOption('boyne-mountain');
+      assert.equal(await page.evaluate(()=>document.activeElement?.dataset?.snowSlug),'boyne-mountain','resort selection reverses without losing focus');
+      const box=await page.locator('[data-snow-slug="boyne-mountain"]').boundingBox();
+      assert.ok(box&&box.y>=-1&&box.y<viewportHeight,'reversed resort selection is brought into view');
      }
      await page.close();
     }
    }
   }
   assert.equal(results.length,targets.length*widths.length*(fixtures.length+1));
-  const summary={passed:results.length,expected:96,targets:targets.map(x=>x.key),widths,fixtureCases:fixtures.map(x=>x.key),live:true,results};
+  const slowPage=await browser.newPage({viewport:{width:360,height:740},deviceScaleFactor:1});
+  const slowErrors=[];
+  slowPage.on('pageerror',error=>slowErrors.push(String(error.message||error)));
+  const slowSession=await slowPage.context().newCDPSession(slowPage);
+  await slowSession.send('Emulation.setCPUThrottlingRate',{rate:4});
+  await slowPage.route('**/api/michigan-ski-snow*',async route=>{
+   await new Promise(resolve=>setTimeout(resolve,1000));
+   await route.continue();
+  });
+  await slowPage.route('**/api/michigan-ski',route=>route.fulfill({status:200,contentType:'application/json',body:'{"ok":true,"resorts":[]}'}));
+  await slowPage.goto(base+'/michigan-ski-hills/?snowFixture=missing',{waitUntil:'domcontentloaded',timeout:120000});
+  assert.match(await slowPage.locator('[data-ski-snow-status]').innerText(),/Checking NOAA snow-depth analysis/,'slow-device state has an honest loading message');
+  assert.equal(await slowPage.locator('.ski-snow-card').count(),0,'no placeholder zero cards appear while the source is delayed');
+  await slowPage.waitForFunction(()=>document.querySelectorAll('.ski-snow-card').length===18,null,{timeout:30000});
+  const slowCardText=await slowPage.locator('.ski-snow-card').first().innerText();
+  assert.match(slowCardText,/Missing data is not zero/,'slow-device completion preserves missing-data truth');
+  assert.doesNotMatch(slowCardText,/\b0 in\b|\b0 snow hours\b|\b0 rain hours\b/,'slow-device missing data is never displayed as zero');
+  const slowVerdict=await slowPage.locator('.ski-snow-grade').first().boundingBox();
+  assert.ok(slowVerdict&&slowVerdict.y>=0&&slowVerdict.y+slowVerdict.height<=740,'slow-device first verdict remains visible');
+  assert.equal(slowErrors.length,0,'slow-device browser errors: '+slowErrors.join('; '));
+  const slowScreenshot=path.join(output,'hub-360-slow-missing.png');
+  await slowPage.screenshot({path:slowScreenshot,fullPage:true,animations:'disabled'});
+  await slowSession.detach();
+  await slowPage.close();
+  const summary={passed:results.length,expected:96,targets:targets.map(x=>x.key),widths,fixtureCases:fixtures.map(x=>x.key),live:true,results,slowNetworkScenario:{viewport:360,cpuThrottleRate:4,apiDelayMs:1000,loadingTruthful:true,missingDataTruthful:true,firstVerdictVisible:true,screenshot:path.basename(slowScreenshot)}};
   fs.writeFileSync(path.join(output,'summary.json'),JSON.stringify(summary,null,2)+'\n');
-  process.stdout.write('PASS: '+results.length+' rendered Michigan ski snow verdict states across hub, Boyne Mountain and Nubs Nob at 360/390/768/1440 px.\n');
+  process.stdout.write('PASS: '+results.length+' rendered Michigan ski snow verdict states across hub, Boyne Mountain and Nubs Nob at 360/390/768/1440 px, plus slow-device/network, keyboard and reversal checks.\n');
  }finally{await browser.close();}
 })().catch(error=>{process.stderr.write(String(error.stack||error)+'\n');process.exitCode=1;});
