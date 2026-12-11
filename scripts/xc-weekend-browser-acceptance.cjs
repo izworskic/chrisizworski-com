@@ -181,6 +181,7 @@ async function main() {
     report.accessibility.push({ width: 390, state: 'trip-check-expanded', ...expandedAxe });
     await page.screenshot({ path: path.join(outDir, 'xc-weekend-390-trip-check-expanded.png'), fullPage: false, animations: 'disabled' });
     await page.locator('#xc-trail').selectOption('forbush');
+    assert.match(await page.locator('#xc-match-list article').filter({ hasText: 'Forbush Corner Nordic' }).locator('a').innerText(), /operator grooming report/i);
     await page.locator('#xc-report').selectOption('open');
     await page.locator('#xc-report-time').fill(localDateTime(1));
     await page.locator('#xc-forecast-check').check();
@@ -189,6 +190,16 @@ async function main() {
     assert.match(goText, /not a safety or opening guarantee/i);
     const goAccessibleStatus = await page.locator('#xc-verdict-announcement').innerText();
     assert.match(goAccessibleStatus, /GO .*not a safety or opening guarantee/i);
+    await page.locator('#xc-trail').selectOption('huron');
+    assert.equal(await page.locator('#xc-verdict').getAttribute('data-state'), 'caution');
+    assert.equal(await page.locator('#xc-report').inputValue(), 'unknown');
+    assert.equal(await page.locator('#xc-report-time').inputValue(), '');
+    assert.equal(await page.locator('#xc-forecast-check').isChecked(), false);
+    await page.locator('#xc-trail').selectOption('forbush');
+    await page.locator('#xc-report').selectOption('open');
+    await page.locator('#xc-report-time').fill(localDateTime(1));
+    await page.locator('#xc-forecast-check').check();
+    assert.equal(await page.locator('#xc-verdict').getAttribute('data-state'), 'go');
 
     await page.locator('#xc-report').selectOption('closed');
     assert.equal(await page.locator('#xc-verdict').getAttribute('data-state'), 'no-go');
@@ -208,6 +219,8 @@ async function main() {
       keyboardTabOrder: 'PASS',
       visibleKeyboardFocus: 'PASS',
       accessibleVerdictAnnouncement: 'PASS',
+      changingTrailClearsPriorEvidence: 'PASS',
+      operatorSpecificLinkLabel: 'PASS',
       noMatchingTrail: { count: emptyCount, message: emptyMessage, verdict: 'CAUTION' },
       allEightTrails: 'PASS',
       recentUserConfirmedReport: 'GO',
