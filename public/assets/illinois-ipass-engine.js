@@ -1,12 +1,17 @@
 ((root, factory) => {
   'use strict';
-  const api = factory();
+  const isNode = typeof module === 'object' && module.exports;
+  const DatedFacts = isNode ? require('./dated-facts.js') : root.DatedFacts;
+  const data = isNode ? require('./dated-facts-data.js') : root.DatedFactsData;
+  const api = factory(DatedFacts.create(data));
   if (typeof module === 'object' && module.exports) module.exports = api;
   else root.IllinoisTollEngine = api;
-})(typeof globalThis !== 'undefined' ? globalThis : this, () => {
+})(typeof globalThis !== 'undefined' ? globalThis : this, (facts) => {
   'use strict';
 
-  const CHICAGO_SKYWAY_2026_USD = 8.10;
+  // Chicago Skyway car toll comes from data/dated-facts/facts.json ("il-chicago-skyway").
+  const skywayOn = (date) => facts.valueOn('il-chicago-skyway', 'car', date);
+  const CHICAGO_SKYWAY_2026_USD = skywayOn();
   const TOLLWAY_GRACE_DAYS = 14;
   const SKYWAY_GRACE_DAYS = 7;
 
@@ -15,6 +20,7 @@
   }
 
   function calculateIllinoisTrip({
+    date,
     includeSkyway = true,
     tollwayPlazas = 4,
     avgPlazaUsd = 0.95,
@@ -26,13 +32,14 @@
     const plazas = Math.max(0, Math.min(40, Number(tollwayPlazas) || 0));
     const perPlaza = Math.max(0, Math.min(15, Number(avgPlazaUsd) || 0));
     const tollwayTotal = roundCents(plazas * perPlaza * mult);
-    const skywayTotal = includeSkyway ? roundCents(CHICAGO_SKYWAY_2026_USD * mult) : 0;
+    const skywayUsd = skywayOn(date);
+    const skywayTotal = includeSkyway ? roundCents(skywayUsd * mult) : 0;
     const totalTripUsd = roundCents(tollwayTotal + skywayTotal);
 
     const days = Math.max(0, Math.min(90, Number(daysSinceTravel) || 0));
     let graceStatus = 'NO_MISSED_TOLL';
     let graceHeadline = 'Protected by I-PASS / E-ZPass transponder';
-    let graceDetail = 'With a mounted I-PASS or E-ZPass transponder, both Illinois Tollway gantries and the $8.10 Chicago Skyway are billed automatically.';
+    let graceDetail = `With a mounted I-PASS or E-ZPass transponder, both Illinois Tollway gantries and the $${skywayUsd.toFixed(2)} Chicago Skyway are billed automatically.`;
 
     if (paymentMode === 'pay_by_plate') {
       if (includeSkyway && days > SKYWAY_GRACE_DAYS && days <= TOLLWAY_GRACE_DAYS) {
@@ -55,7 +62,7 @@
 
     return {
       includeSkyway: Boolean(includeSkyway),
-      skywayRateUsd: CHICAGO_SKYWAY_2026_USD,
+      skywayRateUsd: skywayUsd,
       tollwayTotal,
       skywayTotal,
       totalTripUsd,

@@ -1,9 +1,12 @@
 ((root, factory) => {
   'use strict';
-  const api = factory();
+  const isNode = typeof module === 'object' && module.exports;
+  const DatedFacts = isNode ? require('./dated-facts.js') : root.DatedFacts;
+  const data = isNode ? require('./dated-facts-data.js') : root.DatedFactsData;
+  const api = factory(DatedFacts.create(data));
   if (typeof module === 'object' && module.exports) module.exports = api;
   else root.VirginiaTollsEngine = api;
-})(typeof globalThis !== 'undefined' ? globalThis : this, () => {
+})(typeof globalThis !== 'undefined' ? globalThis : this, (facts) => {
   'use strict';
 
   const CORRIDORS = {
@@ -63,14 +66,28 @@
     },
   };
 
+  // Dulles Toll Road E-ZPass rates come from data/dated-facts/facts.json ("va-dulles-toll-road").
+  // The express lanes are dynamically priced, so their ranges stay estimates.
+  function corridorsOn(date) {
+    const v = facts.valueOn('va-dulles-toll-road', null, date) || {};
+    const out = { ...CORRIDORS };
+    if (v.mainEz) {
+      const ez = Math.round((v.mainEz + v.rampEz) * 100) / 100;
+      out['dulles-main-ramp'] = { ...CORRIDORS['dulles-main-ramp'], lowUsd: ez, midUsd: ez, highUsd: ez };
+    }
+    return out;
+  }
+
   function calculateVirginiaToll({
+    date,
     corridorId = 'i95-395',
     occupants = 1,
     hasFlex = false,
     trafficLevel = 'mid',
     roundTrip = false,
   } = {}) {
-    const c = CORRIDORS[corridorId] || CORRIDORS['i95-395'];
+    const corridors = corridorsOn(date);
+    const c = corridors[corridorId] || corridors['i95-395'];
     const people = Math.max(1, Number(occupants) || 1);
     const hovEligible = Boolean(c.hovFree && people >= 3 && hasFlex);
     const mult = roundTrip ? 2 : 1;

@@ -1,9 +1,12 @@
 ((root, factory) => {
   'use strict';
-  const api = factory();
+  const isNode = typeof module === 'object' && module.exports;
+  const DatedFacts = isNode ? require('./dated-facts.js') : root.DatedFacts;
+  const data = isNode ? require('./dated-facts-data.js') : root.DatedFactsData;
+  const api = factory(DatedFacts.create(data));
   if (typeof module === 'object' && module.exports) module.exports = api;
   else root.GaNcTollsEngine = api;
-})(typeof globalThis !== 'undefined' ? globalThis : this, () => {
+})(typeof globalThis !== 'undefined' ? globalThis : this, (facts) => {
   'use strict';
 
   const CORRIDORS = {
@@ -46,14 +49,28 @@
     },
   };
 
+  // NC Quick Pass rates come from data/dated-facts/facts.json ("nc-quick-pass", NCDOT's
+  // annual rate release). Bill by Mail and the express lanes stay estimates.
+  function corridorsOn(date) {
+    const v = facts.valueOn('nc-quick-pass', null, date) || {};
+    const out = { ...CORRIDORS };
+    // Bill by Mail keeps its estimated ratio to the published NC Quick Pass rate.
+    const scale = (c, pass) => ({ ...c, passUsd: pass, billByMailUsd: Math.round((c.billByMailUsd * pass) / c.passUsd * 100) / 100 });
+    if (v.triangleFull) out['nc-triangle'] = scale(CORRIDORS['nc-triangle'], v.triangleFull);
+    if (v.monroe) out['nc-monroe'] = scale(CORRIDORS['nc-monroe'], v.monroe);
+    return out;
+  }
+
   function calculateGaNcToll({
+    date,
     corridorId = 'nc-triangle',
     hasTag = true,
     hov3Plus = false,
     hasHovDeclaredTag = false,
     roundTrip = false,
   } = {}) {
-    const c = CORRIDORS[corridorId] || CORRIDORS['nc-triangle'];
+    const corridors = corridorsOn(date);
+    const c = corridors[corridorId] || corridors['nc-triangle'];
     const mult = roundTrip ? 2 : 1;
 
     if (c.hovFree && hov3Plus && hasHovDeclaredTag) {

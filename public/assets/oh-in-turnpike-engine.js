@@ -14,7 +14,7 @@
   // Indiana Toll Road (157 mi): from data/dated-facts/facts.json ("in-toll-road-full"). The 2026 amount
   // is built from news reports of the June 30, 2026 increase; from January 1, 2027 it is the operator's
   // published through-trip rate.
-  // Chicago Skyway add-on (2026): $8.10.
+  // Chicago Skyway add-on: from data/dated-facts/facts.json ("il-chicago-skyway").
   // Ohio amounts come from data/dated-facts/facts.json ("oh-turnpike-full"). 2026 is the
   // Commission's published full-length toll. 2027 is the scheduled 2.7% step rounded to the
   // quarter dollar; it matches the Commission's 2027 schedule for the westbound E-ZPass trip
@@ -33,7 +33,8 @@
   }
   const OHIO_FULL = ohioFullOn();
   const INDIANA_FULL = indianaFullOn();
-  const CHICAGO_SKYWAY = 8.10;
+  const skywayOn = (date) => facts.valueOn('il-chicago-skyway', 'car', date);
+  const CHICAGO_SKYWAY = skywayOn();
 
   function roundCents(n) {
     return Math.round(n * 100) / 100;
@@ -48,6 +49,7 @@
   } = {}) {
     const OHIO_FULL = ohioFullOn(date);
     const INDIANA_FULL = indianaFullOn(date);
+    const SKYWAY = skywayOn(date);
     const dir = direction === 'eastbound' ? 'eastbound' : 'westbound';
     const ohRates = OHIO_FULL[dir];
     const includeOh = scope === 'combined' || scope === 'ohio-only';
@@ -72,8 +74,8 @@
     }
 
     if (includeSkyway) {
-      oneWayEz += CHICAGO_SKYWAY * multIn;
-      oneWayCash += CHICAGO_SKYWAY * multIn;
+      oneWayEz += SKYWAY * multIn;
+      oneWayCash += SKYWAY * multIn;
     }
 
     const ezPassUsd = roundCents(oneWayEz);
