@@ -234,6 +234,37 @@ export function validateProposalArtifacts({
   const baseIds = Object.keys(baseData.facts || {}).sort();
   const proposalIds = Object.keys(proposalData.facts || {}).sort();
   if (!isDeepStrictEqual(baseIds, proposalIds)) reject("fact identities changed");
+  // Check the proposed schedule, not just the trusted baseline: every future
+  // entry must still have a readable source-backed effective-date monitor.
+  for (const [id, fact] of Object.entries(proposalData.facts || {})) {
+    const trustedSources = watchSources(baseData.facts[id]);
+    for (const entry of (fact.schedule || []).filter((item) => item.from > expectedBakeDay)) {
+      const candidates = trustedSources.flatMap((source) =>
+        (source.effectiveDates || [])
+          .filter((check) => check.from === entry.from)
+          .map((check) => ({ source, check })));
+      const validCandidates = candidates.filter(({ source, check }) =>
+        typeof source.url === "string" && /^https:\/\//.test(source.url) &&
+        typeof check.expect === "string" && check.expect.trim());
+      if (!validCandidates.length) {
+        reject("future schedule entry " + id + " " + entry.from + " has no source-backed effective-date monitor");
+      }
+      let confirmed = false;
+      for (const { source, check } of validCandidates) {
+        const text = sourceEvidence?.[source.url];
+        if (typeof text !== "string") continue;
+        const problems = effectiveDateProblems(fact, { ...source, effectiveDates: [check] }, text);
+        if (problems.length) {
+          reject("future schedule entry " + id + " " + entry.from + " is not confirmed by " + source.url);
+        }
+        confirmed = true;
+      }
+      if (!confirmed) {
+        reject("future schedule entry " + id + " " + entry.from + " has no readable source-backed effective-date monitor");
+      }
+    }
+  }
+
   let changedFacts = 0;
   for (const id of baseIds) {
     const before = baseData.facts[id];
@@ -268,7 +299,7 @@ export function validateProposalArtifacts({
     changedFacts += 1;
 
     if (!anchorKeys.length || before.watch?.sources) {
-      reject("schedule, verification and expectation changes for " + id + " require a single source with numeric anchors");
+      reject("watch.expect, schedule and verification changes for " + id + " require a single source with numeric anchors");
     }
     if (scheduleChanged) {
       if (!beforeSchedule.length) reject("schedule change for " + id + " has no verified baseline entry");
@@ -391,36 +422,7 @@ export function validateProposalArtifacts({
   }
   if (!changedFacts) reject("proposal contains no fact changes");
 
-  // Check the proposed schedule, not just the trusted baseline: every future
-  // entry must still have a readable source-backed effective-date monitor.
-  for (const [id, fact] of Object.entries(proposalData.facts || {})) {
-    const trustedSources = watchSources(baseData.facts[id]);
-    for (const entry of (fact.schedule || []).filter((item) => item.from > expectedBakeDay)) {
-      const candidates = trustedSources.flatMap((source) =>
-        (source.effectiveDates || [])
-          .filter((check) => check.from === entry.from)
-          .map((check) => ({ source, check })));
-      const validCandidates = candidates.filter(({ source, check }) =>
-        typeof source.url === "string" && /^https:\/\//.test(source.url) &&
-        typeof check.expect === "string" && check.expect.trim());
-      if (!validCandidates.length) {
-        reject("future schedule entry " + id + " " + entry.from + " has no source-backed effective-date monitor");
-      }
-      let confirmed = false;
-      for (const { source, check } of validCandidates) {
-        const text = sourceEvidence?.[source.url];
-        if (typeof text !== "string") continue;
-        const problems = effectiveDateProblems(fact, { ...source, effectiveDates: [check] }, text);
-        if (problems.length) {
-          reject("future schedule entry " + id + " " + entry.from + " is not confirmed by " + source.url);
-        }
-        confirmed = true;
-      }
-      if (!confirmed) {
-        reject("future schedule entry " + id + " " + entry.from + " has no readable source-backed effective-date monitor");
-      }
-    }
-  }
+
 
   const baseAsset = baseFiles?.[ASSET_REL];
   const expectedAsset = renderAsset(proposalData);
