@@ -93,3 +93,5 @@ Review: PASS, same-agent non-blind expert review. At 160 px the snow-covered ski
 - Final exact-head Vercel preview: pending.
 - Browser inspection and production verification: not started.
 - No merge or production release is authorized by this evidence alone.
+
+- Workflow cleanup commit (temporary workflow deleted): `42f32daf8a68f817dc9c76ebcca76914c38eebc8`.
