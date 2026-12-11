@@ -77,7 +77,8 @@ function forecastSummary(json,href,now){
   let snowHours=0,rainHours=0,maxTemperatureF=null,minTemperatureF=null;
   for(const x of selected){
     const desc=String(x.shortForecast||'');
-    const temp=Number(x.temperature);
+    const rawTemperature=x.temperature;
+    const temp=rawTemperature===null||rawTemperature===undefined||String(rawTemperature).trim()===''?NaN:Number(rawTemperature);
     if(/snow|flurries|blowing snow/i.test(desc))snowHours++;
     if(/rain|drizzle/i.test(desc))rainHours++;
     if(Number.isFinite(temp)){
