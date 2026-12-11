@@ -4,7 +4,6 @@ const {pathToFileURL}=require('node:url');
 const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
 function arg(name){const i=process.argv.indexOf(name);if(i<0||!process.argv[i+1])throw new Error('Missing '+name);return process.argv[i+1];}
 const obs=x=>typeof x==='string'?x:JSON.stringify(x);
-function contrast(a,b){const rgb=x=>{const m=x.match(/[0-9.]+/g)||[];return m.slice(0,3).map(Number);};const lin=v=>{v/=255;return v<=.04045?v/12.92:((v+.055)/1.055)**2.4;};const [r1,g1,b1]=rgb(a),[r2,g2,b2]=rgb(b);const l1=.2126*lin(r1)+.7152*lin(g1)+.0722*lin(b1),l2=.2126*lin(r2)+.7152*lin(g2)+.0722*lin(b2);return (Math.max(l1,l2)+.05)/(Math.min(l1,l2)+.05);}
 async function main(){
  const root=path.resolve(arg('--source-root')),dir=path.join(root,'public/michigan-swimmers-itch');
  const html=fs.readFileSync(path.join(dir,'index.html'),'utf8'),css=fs.readFileSync(path.join(dir,'shore.css'),'utf8'),js=fs.readFileSync(path.join(dir,'shore.js'),'utf8');
@@ -25,6 +24,7 @@ async function main(){
     const kind=document.querySelector('#map-kind');if(kind)kind.textContent='Mapped lake boundary';
    });
    const m=await page.evaluate(()=>{
+    function contrast(a,b){const rgb=x=>{const m=x.match(/[0-9.]+/g)||[];return m.slice(0,3).map(Number);};const lin=v=>{v/=255;return v<=.04045?v/12.92:((v+.055)/1.055)**2.4;};const [r1,g1,b1]=rgb(a),[r2,g2,b2]=rgb(b);const l1=.2126*lin(r1)+.7152*lin(g1)+.0722*lin(b1),l2=.2126*lin(r2)+.7152*lin(g2)+.0722*lin(b2);return (Math.max(l1,l2)+.05)/(Math.min(l1,l2)+.05);}
     const banner=document.querySelector('#swim-verdict-panel'),controls=document.querySelector('.dock-search'),h1=document.querySelector('h1'),map=document.querySelector('#map'),mapRect=map.getBoundingClientRect(),status=document.querySelector('#swim-verdict'),action=document.querySelector('#guide-action-summary'),legend=document.querySelector('#shoreline-legend'),wind=document.querySelector('#wind-legend'),main=document.querySelector('main');
     const ps=[...main.querySelectorAll('p')].filter(p=>p.getClientRects().length).map(p=>({h:p.scrollHeight,ch:p.clientHeight,w:p.scrollWidth,cw:p.clientWidth}));
     const statusStyle=getComputedStyle(status),bannerStyle=banner?getComputedStyle(banner):{backgroundColor:'rgb(255,255,255)'},legendText=getComputedStyle(legend),legendBg=getComputedStyle(legend);
@@ -40,6 +40,7 @@ async function main(){
    metrics.push({page:'guide',...m});noClip&&=!m.clipped;noOverflow&&=!m.overflow;mainStatusOrder&&=m.statusBeforeControls&&m.h1BeforeStatus&&m.statusVisible&&m.actionVisible;mapPass&&=m.legendVisible&&m.windLegendHidden&&m.mapStroke==='3.5px'&&m.mapVisible;contrastPass&&=m.statusContrast>=4.5&&m.legendContrast>=4.5;
    await page.setContent(higginsDoc,{waitUntil:'domcontentloaded'});
    const h=await page.evaluate(()=>{
+    function contrast(a,b){const rgb=x=>{const m=x.match(/[0-9.]+/g)||[];return m.slice(0,3).map(Number);};const lin=v=>{v/=255;return v<=.04045?v/12.92:((v+.055)/1.055)**2.4;};const [r1,g1,b1]=rgb(a),[r2,g2,b2]=rgb(b);const l1=.2126*lin(r1)+.7152*lin(g1)+.0722*lin(b1),l2=.2126*lin(r2)+.7152*lin(g2)+.0722*lin(b2);return (Math.max(l1,l2)+.05)/(Math.min(l1,l2)+.05);}
     const main=document.querySelector('main'),hero=document.querySelector('.higgins-hero'),h1=document.querySelector('h1'),status=document.querySelector('.higgins-verdict'),body=document.querySelector('.higgins-body'),r=main.getBoundingClientRect(),s=status?.getBoundingClientRect(),b=body?.getBoundingClientRect(),statusStyle=status?getComputedStyle(status.querySelector('h2')):{color:'rgb(0,0,0)'},statusBg=status?getComputedStyle(status):{backgroundColor:'rgb(255,255,255)'},ps=[...main.querySelectorAll('p')].filter(p=>p.getClientRects().length).map(p=>({h:p.scrollHeight,ch:p.clientHeight,w:p.scrollWidth,cw:p.clientWidth}));
     return {width:innerWidth,mainWidth:Math.round(r.width),heroColumns:hero?getComputedStyle(hero).gridTemplateColumns:'',bodyColumns:body?getComputedStyle(body).gridTemplateColumns:'',
      h1BeforeStatus:!!h1&&!!status&&h1.compareDocumentPosition(status)&Node.DOCUMENT_POSITION_FOLLOWING,
