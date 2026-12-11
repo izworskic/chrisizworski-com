@@ -554,3 +554,13 @@ body:has(.dock-intro) .mast,body:has(.dock-intro) footer,body:has(.higgins-guide
  #main-answer #guide-lake{margin-bottom:4px}
  #main-answer .decision{padding-block:4px}
 }
+
+/* At 360px, recover remaining first-screen budget without reducing the map or type. */
+@media(max-width:380px){
+ body:has(.dock-intro) .mast{padding-block:5px}
+ main:has(.dock-intro){padding-top:6px}
+ .swim-verdict-banner{padding-block:7px;margin-block:3px 4px}
+ .dock-search .dock-actions{margin-block:2px}
+ #main-answer .maparea{padding-top:1px}
+ #main-answer #dock-guide{border-bottom:0;padding-bottom:2px}
+}

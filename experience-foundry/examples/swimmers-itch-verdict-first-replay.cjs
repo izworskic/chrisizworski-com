@@ -22,6 +22,7 @@ async function main(){
     const map=document.querySelector('#map');
     const p=document.createElementNS('http://www.w3.org/2000/svg','path');p.setAttribute('d','M80 190 C110 70 210 65 250 110 C320 85 390 140 500 175 C545 220 470 290 390 270 C310 250 250 315 190 265 C120 250 65 235 80 190 Z');p.setAttribute('class','lake-outline');map.replaceChildren(p);
     document.querySelector('#shoreline-legend').hidden=false;document.querySelector('#wind-legend').hidden=true;document.querySelector('#map-state').textContent='Mapped lake boundary only · no wind overlay.';
+    const kind=document.querySelector('#map-kind');if(kind)kind.textContent='Mapped lake boundary';
    });
    const m=await page.evaluate(()=>{
     const banner=document.querySelector('#swim-verdict-panel'),controls=document.querySelector('.dock-search'),h1=document.querySelector('h1'),map=document.querySelector('#map'),mapRect=map.getBoundingClientRect(),status=document.querySelector('#swim-verdict'),action=document.querySelector('#guide-action-summary'),legend=document.querySelector('#shoreline-legend'),wind=document.querySelector('#wind-legend'),main=document.querySelector('main');
