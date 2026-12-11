@@ -231,7 +231,145 @@
     {
       "id": "michigan-ski-hills",
       "canonical": "/michigan-ski-hills/",
-      "status": "queued-source-review"
+      "status": "approved-source-candidate",
+      "source": "assets/visual-discovery/michigan-ski-hills-source.webp",
+      "sourceDimensions": [
+        1600,
+        900
+      ],
+      "sourceUrl": "https://upload.wikimedia.org/wikipedia/commons/2/23/HighlandsAtHarborSptings.jpg",
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:HighlandsAtHarborSptings.jpg",
+      "rights": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "creator": "Mr Swordfish2",
+      "copyrightNotice": "CC BY-SA 4.0. The cropped working master and derivatives are shared under the same license.",
+      "creditText": "Photo by Mr Swordfish2 via Wikimedia Commons, CC BY-SA 4.0.",
+      "date": "2012-01-13",
+      "alt": "Snow-covered ski runs and chairlifts at The Highlands at Harbor Springs, Michigan. Historical photograph from January 13, 2012.",
+      "caption": "The Highlands at Harbor Springs ski runs and chairlifts (January 13, 2012). Historical photograph, not current conditions.",
+      "description": "Archival view of The Highlands at Harbor Springs, showing snow-covered ski runs, chairlift infrastructure and surrounding terrain. It does not represent current snow depth, lift status or resort operations.",
+      "sourceBytes": 241392,
+      "sourceSha256": "52504fa4ff40a63ffeb12005795988198bea79b9347cd542de52f67c2f43beae",
+      "notes": "Source and rights verified; source master and separate social/Discover derivatives reproduced by the repository-pinned Pillow 11.3.0 renderer in a temporary branch-scoped workflow and committed with exact byte counts and SHA-256 hashes. Six actual thumbnails at 160/390/600 px passed same-agent non-blind expert review. Historical photograph is not current conditions.",
+      "outputs": {
+        "social": {
+          "size": [
+            1200,
+            630
+          ],
+          "box": [
+            0,
+            30,
+            1600,
+            870
+          ],
+          "path": "/assets/visual-discovery/michigan-ski-hills-social.jpg",
+          "bytes": 151132,
+          "sha256": "fd112e2ed15a5964c5c92d9d998fe947930189aa84475f509558038d4a8379f8"
+        },
+        "discover": {
+          "size": [
+            1200,
+            675
+          ],
+          "box": [
+            0,
+            0,
+            1600,
+            900
+          ],
+          "path": "/assets/visual-discovery/michigan-ski-hills-discover.jpg",
+          "bytes": 158279,
+          "sha256": "ebea5deba2c0ced86c46cfe2f0be0144f12c3fb7d46b28ec6f6dfc404eca947e"
+        }
+      },
+      "evidence": {
+        "reviewedAt": "2026-12-11",
+        "originalSource": {
+          "url": "https://upload.wikimedia.org/wikipedia/commons/2/23/HighlandsAtHarborSptings.jpg",
+          "page": "https://commons.wikimedia.org/wiki/File:HighlandsAtHarborSptings.jpg",
+          "dimensions": [
+            1600,
+            1200
+          ],
+          "bytes": 504083,
+          "sha256": "93b8b945e319c8dd2a08805f436dbc4327d2e0fe5574666cebf4ae4b0eb716b6",
+          "dateTaken": "2012-01-13",
+          "creator": "Mr Swordfish2",
+          "license": "CC BY-SA 4.0"
+        },
+        "workingMaster": {
+          "path": "assets/visual-discovery/michigan-ski-hills-source.webp",
+          "dimensions": [
+            1600,
+            900
+          ],
+          "crop": [
+            0,
+            150,
+            1600,
+            1050
+          ],
+          "bytes": 241392,
+          "sha256": "52504fa4ff40a63ffeb12005795988198bea79b9347cd542de52f67c2f43beae"
+        },
+        "subjectVerification": "Downloaded original bytes and visually inspected the actual image: snow-covered ski runs, chairlift infrastructure and surrounding terrain at The Highlands at Harbor Springs.",
+        "rightsVerification": "Wikimedia Commons metadata identifies CC BY-SA 4.0. Commercial reuse and cropping are permitted with attribution and ShareAlike; page credit and license/source links are retained.",
+        "derivatives": {
+          "social": {
+            "path": "/assets/visual-discovery/michigan-ski-hills-social.jpg",
+            "dimensions": [
+              1200,
+              630
+            ],
+            "bytes": 151132,
+            "sha256": "fd112e2ed15a5964c5c92d9d998fe947930189aa84475f509558038d4a8379f8",
+            "crop": [
+              0,
+              30,
+              1600,
+              870
+            ]
+          },
+          "discover": {
+            "path": "/assets/visual-discovery/michigan-ski-hills-discover.jpg",
+            "dimensions": [
+              1200,
+              675
+            ],
+            "bytes": 158279,
+            "sha256": "ebea5deba2c0ced86c46cfe2f0be0144f12c3fb7d46b28ec6f6dfc404eca947e",
+            "crop": [
+              0,
+              0,
+              1600,
+              900
+            ]
+          }
+        },
+        "status": "source and rights verified; all three binary assets committed and hash-verified; thumbnail review PASS at 160/390/600 px; exact-head CI and final preview acceptance pending",
+        "renderWorkflow": {
+          "run": "https://github.com/izworskic/chrisizworski-com/actions/runs/48830907930",
+          "runId": 48830907930,
+          "workflow": "temporary branch-scoped GitHub Actions workflow, removed in follow-up commit",
+          "workflowAddCommit": "12878d183f1cdccf014d14fda0f268be30d3f31c",
+          "workflowChecksumFixCommit": "5109c0b5e57f18dc7bb879558361408e7f47a236",
+          "renderer": "Pillow 11.3.0",
+          "assetCommit": "32fbe4dda53f3b19ab87d46cd4dae3cdca7470a9",
+          "sourceOriginalSha256": "93b8b945e319c8dd2a08805f436dbc4327d2e0fe5574666cebf4ae4b0eb716b6"
+        },
+        "thumbnailReview": {
+          "status": "PASS",
+          "reviewType": "same-agent non-blind expert",
+          "widths": [
+            160,
+            390,
+            600
+          ],
+          "evidenceDir": "docs/visual-discovery-evidence/michigan-ski-hills/",
+          "findings": "At 160 px the snow-covered ski area remains recognizable; at 390 and 600 px the runs and chairlift infrastructure are clear. Both crops preserve the central ski terrain; no misleading current-condition treatment, text overlay or bad crop."
+        }
+      }
     },
     {
       "id": "michigan-ice",
