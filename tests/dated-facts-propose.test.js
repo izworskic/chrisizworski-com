@@ -770,6 +770,6 @@ test('effectiveDateProblems detects an unmarked same-subject conflict when its d
     'Phase II rate adjustments will take effect on March 1, 2027.',
     current.expect,
     next.expect,
-  ].join('\n')
+  ].join('\n');
   assert.deepEqual(effectiveDateProblems(fact, source, text), [current]);
 });

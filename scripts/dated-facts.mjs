@@ -670,6 +670,28 @@ function effectiveDateSubjectBigrams(text) {
   return bigrams;
 }
 
+function effectiveDateSentenceContext(text, index) {
+  const isMonthAbbreviationPeriod = (position) =>
+    /\b(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Sept|Oct|Nov|Dec)\.$/i.test(
+      text.slice(Math.max(0, position - 5), position + 1)
+    );
+  const boundaries = /[.!?;]\s+|\n{2,}/g;
+  let start = 0;
+  for (const match of text.matchAll(boundaries)) {
+    if (match.index >= index) break;
+    if (match[0][0] === '.' && isMonthAbbreviationPeriod(match.index)) continue;
+    start = match.index + match[0].length;
+  }
+  let end = text.length;
+  for (const match of text.slice(index).matchAll(boundaries)) {
+    const position = index + match.index;
+    if (match[0][0] === '.' && isMonthAbbreviationPeriod(position)) continue;
+    end = position;
+    break;
+  }
+  return text.slice(start, end).trim();
+}
+
 /** A later correction is conflicting only when it refers to this effective-date subject. */
 function hasSupersedingEffectiveDate(check, source, fact, text) {
   if (typeof check?.expect !== 'string' || typeof text !== 'string') return false;
@@ -681,17 +703,15 @@ function hasSupersedingEffectiveDate(check, source, fact, text) {
     ...(fact.schedule || []).map((entry) => entry.from),
     ...(source?.effectiveDates || []).map((item) => item.from),
   ]);
-  const expectedContext = text.slice(
-    Math.max(0, expectedAt - 32),
-    Math.min(text.length, expectedAt + check.expect.length + 32)
-  );
+  const expectedContext = effectiveDateSentenceContext(text, expectedAt);
   const expectedSubject = effectiveDateSubjectBigrams(expectedContext);
   // Scan the whole source so a correction can precede retained historical wording.
   // Require a shared subject phrase; otherwise one phase's correction can falsely
   // invalidate a different historical or future effective date on the same page.
   for (const mention of sourceDateMentions(text)) {
     if (mention.date === check.from) continue;
-    const context = text.slice(Math.max(0, mention.index - 140), Math.min(text.length, mention.index + 48));
+    const context = effectiveDateSentenceContext(text, mention.index);
+    const contextWindow = text.slice(Math.max(0, mention.index - 140), Math.min(text.length, mention.index + 48));
     const explicitCorrection = correctionCue.test(context) && effectiveCue.test(context);
     // A new subject-matched effective date is itself evidence of supersession;
     // detection must not depend on editorial correction vocabulary such as "now".
@@ -706,9 +726,13 @@ function hasSupersedingEffectiveDate(check, source, fact, text) {
 
     const candidateSubject = effectiveDateSubjectBigrams(context);
     const hasSharedSubject = [...expectedSubject].some((phrase) => candidateSubject.has(phrase));
-    // Generic expectations with no stable subject can only be superseded nearby.
+    const nearbyWindowSubject = effectiveDateSubjectBigrams(contextWindow);
+    const hasNearbySharedSubject = [...expectedSubject].some((phrase) => nearbyWindowSubject.has(phrase));
+    // Prefer the date's own sentence so adjacent phases cannot contaminate its
+    // subject. If the date sentence is generic, retain the bounded nearby fallback.
     const sameSubject = expectedSubject.size
-      ? hasSharedSubject
+      ? (candidateSubject.size ? hasSharedSubject :
+        hasNearbySharedSubject && Math.abs(mention.index - expectedAt) <= 220)
       : Math.abs(mention.index - expectedAt) <= 220;
     if (sameSubject) return true;
   }
