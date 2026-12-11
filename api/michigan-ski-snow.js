@@ -262,4 +262,4 @@ module.exports=async function handler(req,res){
   return res.status(value.ok?200:503).json(value);
 };
 module.exports.config={maxDuration:60};
-module.exports._test={collect,fetchNohrsc,fetchNws,parseNohrsc,forecastSummary,era5Summary,identifyUrl,unitFactor};
+module.exports._test={collect,fetchNohrsc,fetchNws,parseNohrsc,observationSummary,forecastSummary,era5Summary,identifyUrl,unitFactor};
