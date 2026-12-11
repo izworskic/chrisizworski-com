@@ -1993,6 +1993,16 @@
    "href": "/michigan-snow-day-map/"
   },
   {
+   "id": "days-getting-longer",
+   "title": "Are the Days Getting Longer?",
+   "tags": "winter weather sun daylight",
+   "place": "",
+   "kind": "Computed daily",
+   "description": "How much daylight your town has gained since the shortest day, how much tomorrow adds, the earliest sunset and latest sunrise, and the dates sunset gets back to 5:30 and 6 p.m. Works for any place, including the UK, Canada and Australia.",
+   "months": "11,12,1,2",
+   "href": "/days-getting-longer/"
+  },
+  {
    "id": "snowmobile",
    "title": "Michigan Snowmobile Trail Conditions",
    "tags": "planning snow winter",
