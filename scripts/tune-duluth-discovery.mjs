@@ -72,7 +72,7 @@ const oldSocialMeta = [
   '<meta property="og:type" content="website">',
   '<meta property="og:url" content="https://chrisizworski.com/duluth-canal-park/">',
   '<meta property="og:image" content="https://commons.wikimedia.org/wiki/Special:Redirect/file/Duluth%20Ship%20Canal-Lighthouse-1000%20footer.jpg">',
-  '<meta property="og:image:alt" content="A 1,000-foot Great Lakes freighter passing under Duluth\'s Aerial Lift Bridge">',
+  "<meta property=\"og:image:alt\" content=\"A 1,000-foot Great Lakes freighter passing under Duluth's Aerial Lift Bridge\">",
   '<meta name="twitter:card" content="summary_large_image">'
 ].join('\n');
 const newSocialMeta = [
