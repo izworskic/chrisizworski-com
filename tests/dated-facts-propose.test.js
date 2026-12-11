@@ -178,7 +178,7 @@ test('publisher retains failed-test proposals for human review, never a silent s
   assert.match(publish,/TEST_RESULT/);
   assert.match(publish,/FAILED.*[Dd]o not merge/);
   assert.match(publish,/gh pr create --draft/);
-  assert.match(publish,/gh pr ready "\$existing" --undo/);
+  assert.ok(publish.includes('gh pr ready "$number" --undo'));
   assert.doesNotMatch(publish,/gh pr merge|--auto/);
 });
 
@@ -242,5 +242,141 @@ test('Delaware effective-date-only source change is detected and never inferred 
   } finally {
     fs.rmSync(root, { recursive: true, force: true });
   }
+});
+
+test('effective-date expectations are tied to schedule entries across dated source facts', async () => {
+  const { loadData, watchSources } = await mod();
+  const data = loadData();
+  let count = 0;
+  for (const [id, fact] of Object.entries(data.facts)) {
+    for (const source of watchSources(fact)) {
+      for (const check of source.effectiveDates || []) {
+        count += 1;
+        assert.ok(fact.schedule.some((entry) => entry.from === check.from), `${id}: ${check.from} is not scheduled`);
+        assert.ok(typeof check.expect === 'string' && check.expect.length > 0, `${id}: missing source date expectation`);
+      }
+    }
+  }
+  assert.ok(count >= 20, `expected broad effective-date coverage, found ${count}`);
+});
+
+test('existing proposal selection rejects fork heads, wrong refs, stale SHAs and duplicate PRs', async () => {
+  const { selectExistingProposal } = await mod();
+  const repository = 'izworskic/chrisizworski-com';
+  const branch = 'dated-facts/auto-fix';
+  const valid = {
+    number: 42, state: 'open',
+    head: { ref: branch, sha: 'abc123', repo: { full_name: repository } },
+    base: { ref: 'main', repo: { full_name: repository } },
+  };
+  assert.equal(selectExistingProposal([], repository, branch, 'main', ''), null);
+  assert.equal(selectExistingProposal([valid], repository, branch, 'main', 'abc123'), valid);
+  assert.throws(() => selectExistingProposal([valid, { ...valid, number: 43 }], repository, branch, 'main', 'abc123'), /ambiguous/);
+  assert.throws(() => selectExistingProposal([{
+    ...valid, head: { ...valid.head, repo: { full_name: 'izworskic/other-repo' } },
+  }], repository, branch, 'main', 'abc123'), /expected open head/);
+  assert.throws(() => selectExistingProposal([{
+    ...valid, head: { ...valid.head, ref: 'other-bot-branch' },
+  }], repository, branch, 'main', 'abc123'), /expected open head/);
+  assert.throws(() => selectExistingProposal([{
+    ...valid, base: { ...valid.base, repo: { full_name: 'someone/else' } },
+  }], repository, branch, 'main', 'abc123'), /expected open head/);
+  assert.throws(() => selectExistingProposal([valid], repository, branch, 'main', 'different-sha'), /head SHA/);
+});
+
+async function makeArtifactFixture() {
+  const { renderAsset, bakePage } = await mod();
+  const page = 'public/fixture/index.html';
+  const expectedBakeDay = '2026-12-11';
+  const baseData = {
+    schemaVersion: 1,
+    facts: {
+      fixture: {
+        label: 'Fixture toll',
+        source: { name: 'Fixture source', url: 'https://example.invalid/rates' },
+        lastVerified: '2026-12-10',
+        schedule: [{ from: '2026-01-01', value: { ez: 5, cash: 6 } }],
+        watch: {
+          expect: ['5.00', '6.00'],
+          anchors: { ez: 'E-ZPass $', cash: 'Cash $' },
+          effectiveDates: [{ from: '2026-01-01', expect: 'effective January 1, 2026' }],
+        },
+      },
+    },
+    pages: { [page]: { phrases: [] } },
+  };
+  const proposalData = structuredClone(baseData);
+  proposalData.facts.fixture.schedule.push({ from: '2026-12-11', value: { ez: 5.5, cash: 6.5 } });
+  proposalData.facts.fixture.lastVerified = '2026-12-11';
+  proposalData.facts.fixture.watch.expect = ['5.50', '6.50'];
+  const baseHtml = '<!doctype html><html><head><meta charset="utf-8"></head><body>Rates</body></html>';
+  const baseFiles = {
+    'public/assets/dated-facts-data.js': renderAsset(baseData),
+    [page]: baseHtml,
+  };
+  const proposalFiles = {
+    'public/assets/dated-facts-data.js': renderAsset(proposalData),
+    [page]: bakePage(baseHtml, [], proposalData, expectedBakeDay),
+  };
+  return {
+    baseData, proposalData, baseFiles, proposalFiles, expectedBakeDay,
+    changedPaths: ['data/dated-facts/facts.json', 'public/assets/dated-facts-data.js', page],
+    page,
+  };
+}
+
+test('artifact validator accepts generated outputs and rejects semantic JS or HTML tampering', async () => {
+  const { validateProposalArtifacts } = await mod();
+  const fixture = await makeArtifactFixture();
+  const valid = validateProposalArtifacts(fixture);
+  assert.equal(valid.changedFacts, 1);
+  assert.equal(valid.expectedBakeDay, fixture.expectedBakeDay);
+
+  const badAsset = { ...fixture.proposalFiles };
+  badAsset['public/assets/dated-facts-data.js'] += '\\nthrow new Error("untrusted artifact");\\n';
+  assert.throws(() => validateProposalArtifacts({ ...fixture, proposalFiles: badAsset }), /generated data asset/);
+
+  const badHtml = { ...fixture.proposalFiles };
+  badHtml[fixture.page] = badHtml[fixture.page].replace('Rates', 'Injected markup');
+  assert.throws(() => validateProposalArtifacts({ ...fixture, proposalFiles: badHtml }), /generated HTML/);
+});
+
+test('artifact validator rejects fact metadata edits and unaccounted generated paths', async () => {
+  const { renderAsset, bakePage, validateProposalArtifacts } = await mod();
+  const fixture = await makeArtifactFixture();
+  const changedSource = structuredClone(fixture.proposalData);
+  changedSource.facts.fixture.source.url = 'https://attacker.invalid/other';
+  const changedFiles = {
+    ...fixture.proposalFiles,
+    'public/assets/dated-facts-data.js': renderAsset(changedSource),
+    [fixture.page]: bakePage(fixture.baseFiles[fixture.page], [], changedSource, fixture.expectedBakeDay),
+  };
+  assert.throws(() => validateProposalArtifacts({
+    ...fixture, proposalData: changedSource, proposalFiles: changedFiles,
+  }), /immutable fact metadata/);
+  assert.throws(() => validateProposalArtifacts({
+    ...fixture, changedPaths: [...fixture.changedPaths, 'public/extra.html'],
+  }), /staged paths do not exactly equal/);
+});
+
+test('publisher validates generated artifact content and exact PR identity before PR mutations', () => {
+  const fs = require('node:fs');
+  const yaml = fs.readFileSync(path.join(__dirname, '..', '.github/workflows/dated-facts-watch.yml'), 'utf8');
+  const publish = yaml.split('- name: Publish checked patch to the single proposal branch')[1]
+    .split('- name: Open, update or close the tracking issue')[0];
+  assert.ok(publish.includes('validateProposalArtifacts'));
+  assert.ok(publish.includes('BAKE_DAY'));
+  assert.ok(publish.includes('gh api --paginate --slurp'));
+  assert.ok(publish.includes('selectExistingProposal'));
+  assert.ok(publish.includes('head=${owner}:${branch}'));
+  const initialSelection = publish.indexOf('existing=$(select_existing_pr "$old"');
+  const draft = publish.indexOf('gh pr ready');
+  const afterPushSelection = publish.indexOf('existing_after=$(select_existing_pr "$new_head"');
+  const edit = publish.indexOf('gh pr edit');
+  const beforeCreateSelection = publish.indexOf('existing=$(select_existing_pr "$new_head"');
+  const create = publish.indexOf('gh pr create --draft');
+  assert.ok(initialSelection >= 0 && initialSelection < draft, 'identity must be checked before draft conversion');
+  assert.ok(afterPushSelection >= 0 && afterPushSelection < edit, 'identity must be checked before editing');
+  assert.ok(beforeCreateSelection >= 0 && beforeCreateSelection < create, 'identity must be checked before creating a draft');
 });
 
