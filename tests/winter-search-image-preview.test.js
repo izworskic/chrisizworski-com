@@ -82,9 +82,9 @@ test('Michigan Snow Totals binds its separate Discover image to the source and i
   assert.deepEqual(values(/<meta property="og:image:type" content="([^"]+)"/g), ['image/jpeg']);
   assert.deepEqual(values(/<meta property="og:image:width" content="([^"]+)"/g), ['1200']);
   assert.deepEqual(values(/<meta property="og:image:height" content="([^"]+)"/g), ['630']);
-  assert.doesNotMatch(head, /og-image\\.png/);
+  assert.doesNotMatch(head, /og-image\.png/);
 
-  const schemaText = [...html.matchAll(/<script type="application\\/ld\\+json">([\\s\\S]*?)<\\/script>/g)][0]?.[1];
+  const schemaText = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)][0]?.[1];
   assert.ok(schemaText, 'primary page schema exists');
   const graph = JSON.parse(schemaText)['@graph'];
   const webPage = graph.find(item => item['@type'] === 'WebPage');

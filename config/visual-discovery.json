@@ -105,8 +105,8 @@
             652
           ],
           "path": "/assets/visual-discovery/michigan-snow-totals-social.jpg",
-          "bytes": 212249,
-          "sha256": "867757cca8a1ba8ef179a49841ba8de87e55e0aad70a0646b03f0a9c09876dea"
+          "bytes": 244485,
+          "sha256": "cfa0fb0a54ebde367ff7ab7025bda57eb404de0619e75a24d437ab58e90de118"
         },
         "discover": {
           "size": [
@@ -120,23 +120,33 @@
             675
           ],
           "path": "/assets/visual-discovery/michigan-snow-totals-discover.jpg",
-          "bytes": 220682,
-          "sha256": "4be79a8c9498d198fd586a8251da3b50e0c6ff63cc26461f4eb830d17512c520"
+          "bytes": 253808,
+          "sha256": "9f740d094505888df1cc5f1e110c045c67d36c06a9752df746dd9b94cc5c3f2a"
         }
       },
-      "notes": "Historical source photograph, not a live snowfall observation. The checked-in 1200x675 WebP master is a centered working crop from the official NWS Marquette original. Social and Discover derivatives are distinct JPEG files. Source and output byte digests are recorded; repository-native Pillow byte-identical regeneration has not been verified in this publish step.",
+      "notes": "Historical source photograph, not a live snowfall observation. The checked-in 1200x675 WebP master is a centered working crop from the official NWS Marquette original. Separate native Pillow 11.3.0 JPEG derivatives, verified against the full approved-source catalog; exact-head CI and hosted verification are separate.",
       "evidence": {
-        "sourceReview": "Owner-provided rights check: public-domain NWS Marquette historical photograph by Daniel Jablonski.",
-        "imageTransform": "weserv.nl image transform; WebP working master and JPEG derivatives",
-        "outputQuality": 82,
+        "sourceReview": "2026-12-11: NWS archive explicitly credits Daniel Jablonski for linked DJ9.jpg; NWS disclaimer permits reuse unless otherwise noted, with no endorsement or modified official-material claim. Original downloaded and compared to working master; no enlargement from original.",
+        "imageTransform": "Original working master from prior documented weserv.nl transform; final JPEG derivatives generated using repository offline cropper, Pillow 11.3.0",
+        "outputQuality": 88,
         "thumbnailWidths": [
           160,
           390,
           600
         ],
-        "thumbnailReview": "NOT_VERIFIED",
-        "renderedAcceptance": "PENDING",
-        "productionVerification": "PENDING"
+        "thumbnailReview": "pass",
+        "renderedAcceptance": "standalone-image-pass; hosted exact-head verification pending",
+        "productionVerification": "PENDING",
+        "rightsPolicy": "https://www.weather.gov/disclaimer",
+        "originalDimensions": [
+          3024,
+          4032
+        ],
+        "originalBytes": 1522156,
+        "originalSha256": "3cbbcdc6e2d04027481e3008ed9ba6e2ea92c3e23a8e4d654dc78d00168c9854",
+        "renderer": "Pillow 11.3.0",
+        "reviewType": "same-agent non-blind expert; actual six resized JPEGs",
+        "thumbnailEvidence": "docs/visual-discovery-evidence/michigan-snow-totals/"
       }
     },
     {

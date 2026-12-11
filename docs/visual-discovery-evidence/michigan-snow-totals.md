@@ -23,8 +23,8 @@ The social crop uses the centered 1200 × 630 window `[0, 22, 1200, 652]`. The D
 
 | Role | Asset | Dimensions | Bytes | SHA-256 |
 | --- | --- | ---: | ---: | --- |
-| Social / OG / Twitter | `public/assets/visual-discovery/michigan-snow-totals-social.jpg` | 1200 × 630 | 212249 | `867757cca8a1ba8ef179a49841ba8de87e55e0aad70a0646b03f0a9c09876dea` |
-| Discover / JSON-LD | `public/assets/visual-discovery/michigan-snow-totals-discover.jpg` | 1200 × 675 | 220682 | `4be79a8c9498d198fd586a8251da3b50e0c6ff63cc26461f4eb830d17512c520` |
+| Social / OG / Twitter | `public/assets/visual-discovery/michigan-snow-totals-social.jpg` | 1200 × 630 | 244485 | `cfa0fb0a54ebde367ff7ab7025bda57eb404de0619e75a24d437ab58e90de118` |
+| Discover / JSON-LD | `public/assets/visual-discovery/michigan-snow-totals-discover.jpg` | 1200 × 675 | 253808 | `9f740d094505888df1cc5f1e110c045c67d36c06a9752df746dd9b94cc5c3f2a` |
 
 ## Editorial metadata
 
@@ -38,4 +38,20 @@ The social crop uses the centered 1200 × 630 window `[0, 22, 1200, 652]`. The D
 
 ## Verification boundary
 
-The source and derivatives are committed as static assets with byte counts and SHA-256 digests recorded in `config/visual-discovery.json`. Full-size crops were visually spot-checked. The exact repository-native Pillow re-render has not been run, and byte-identical reproduction by that renderer is not claimed. Thumbnail inspection at 160/390/600 px, exact-head CI, browser acceptance, Vercel preview inspection, post-merge production verification and platform card rendering remain pending. This record is provenance and implementation evidence, not release approval.
+The source and derivatives are committed as static assets with byte counts and SHA-256 digests recorded in `config/visual-discovery.json`. The original derivative bytes were superseded by the native render below. This record is provenance and implementation evidence, not release approval.
+
+## Native rendering, source and thumbnail acceptance (2026-12-11)
+
+The official [NWS event archive](https://www.weather.gov/mqt/HistoricMay2023Snow) links the exact [DJ9.jpg](https://www.weather.gov/images/mqt/PastEvents/May2023Snowstorm/DJ9.jpg) with Daniel Jablonski credit. The original was retrieved in a bounded QA sandbox: 3024 × 4032, 1522156 bytes, SHA-256 `3cbbcdc6e2d04027481e3008ed9ba6e2ea92c3e23a8e4d654dc78d00168c9854`. The crop visibly matches the original, with no enlargement from original dimensions. [NWS reuse terms](https://www.weather.gov/disclaimer) allow reuse unless specifically restricted; no restriction is noted for this credited photo. Preserve credit, identify the crops as historical, do not imply endorsement or present the modified crop as an official NWS product.
+
+The repository-native offline renderer (Pillow 11.3.0) generated both final Snow Totals JPEGs from the existing committed WebP master at quality 88, and reproduced both Soo Locks hashes unchanged. The first publish used a separate transform for the JPEGs; these native outputs supersede those bytes. All four approved derivatives must reproduce their recorded sizes and hashes; the fixed fixture copies every approved source, checks every output against the manifest and committed bytes, and retains the existing security/negative tests. No production renderer or dependency change.
+
+| Width | Social | Discover |
+| --- | --- | --- |
+| 160 | ![Actual social 160px](michigan-snow-totals/social-160.jpg) | ![Actual Discover 160px](michigan-snow-totals/discover-160.jpg) |
+| 390 | ![Actual social 390px](michigan-snow-totals/social-390.jpg) | ![Actual Discover 390px](michigan-snow-totals/discover-390.jpg) |
+| 600 | ![Actual social 600px](michigan-snow-totals/social-600.jpg) | ![Actual Discover 600px](michigan-snow-totals/discover-600.jpg) |
+
+**PASS, standalone image-specific rendered acceptance (same-agent non-blind expert).** Actual JPEG thumbnails were resized with Lanczos and inspected at all six sizes. At 160 px the illuminated building, evergreen and snow remain identifiable; snowflakes and signage are less legible, with no essential text. At 390 and 600 px snowfall and tree detail remain clear, with no essential subject clipped. The lamp is clipped at the top of the social crop and bright; the central building and evergreen remain intact. Both crops communicate historic heavy snow, not measured current conditions. The archive credit and historical date are in image metadata; title/description supply the current decision. Not a platform-card rendering or visitor study.
+
+Owner inspection of the previous head cd453e5912b5bd9244dc5555a2078b5c04ba04c6 confirmed the desktop page and both original JPG dimensions with no SSO block. That evidence is not a hosted check of the new native JPEG bytes. Exact-head CI, new hosted preview acceptance, engineering receipt and post-merge production verification are tracked in PR #2258; no merge or uplift claim.
