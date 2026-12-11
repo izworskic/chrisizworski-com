@@ -19,6 +19,17 @@ const report = {
   accessibility: []
 };
 
+
+function luminance(hex) {
+  const rgb = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255);
+  const linear = rgb.map(v => v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4));
+  return 0.2126 * linear[0] + 0.7152 * linear[1] + 0.0722 * linear[2];
+}
+function contrastRatio(foreground, background) {
+  const values = [luminance(foreground), luminance(background)].sort((a, b) => b - a);
+  return (values[0] + 0.05) / (values[1] + 0.05);
+}
+
 function localDateTime(hoursAgo) {
   const date = new Date(Date.now() - hoursAgo * 3600000);
   return new Date(date.getTime() - date.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
@@ -45,6 +56,30 @@ async function main() {
     assert.equal(await page.locator('#xc-weekend-planner').getAttribute('role'), 'region');
     assert.equal(await page.locator('#xc-verdict-announcement').getAttribute('role'), 'status');
     assert.equal(await page.locator('#xc-verdict-announcement').getAttribute('aria-live'), 'polite');
+
+
+    const gradientContrast = [
+      { label: 'Hero eyebrow on darkest hero gradient stop', foreground: '#2b5d55', background: '#cbdedb' },
+      { label: 'Trail region label on darkest trail-head gradient stop', foreground: '#ffffff', background: '#23685d' },
+      { label: 'Winter card kicker on darkest ice-card gradient stop', foreground: '#ffffff', background: '#315c69' },
+      { label: 'Body text on darkest body gradient stop', foreground: '#102322', background: '#edf6f5' },
+      { label: 'Navigation text on darkest body gradient stop', foreground: '#35524f', background: '#edf6f5' },
+      { label: 'Hero lead text on darkest hero gradient stop', foreground: '#2e4b48', background: '#cbdedb' },
+      { label: 'Decision number on white', foreground: '#4e655f', background: '#ffffff' },
+      { label: 'Camera status on pale camera frame', foreground: '#4e655f', background: '#dce8e6' }
+    ].map(item => ({ ...item, ratio: Number(contrastRatio(item.foreground, item.background).toFixed(2)) }));
+    assert.ok(gradientContrast.every(item => item.ratio >= 4.5), 'All manually evaluated gradient and solid color pairs must meet WCAG AA');
+    const renderedContrastColors = await page.evaluate(() => ({
+      eyebrow: getComputedStyle(document.querySelector('.hero .eyebrow')).color,
+      trailPlace: getComputedStyle(document.querySelector('.trail-head .place')).color,
+      trailPlaceOpacity: getComputedStyle(document.querySelector('.trail-head .place')).opacity,
+      winterKicker: getComputedStyle(document.querySelector('.winter-card .kicker')).color
+    }));
+    assert.equal(renderedContrastColors.eyebrow, 'rgb(43, 93, 85)');
+    assert.equal(renderedContrastColors.trailPlace, 'rgb(255, 255, 255)');
+    assert.equal(renderedContrastColors.trailPlaceOpacity, '1');
+    assert.equal(renderedContrastColors.winterKicker, 'rgb(255, 255, 255)');
+    report.gradientContrast = { result: 'PASS', pairs: gradientContrast, renderedColors: renderedContrastColors };
 
     await page.addScriptTag({ content: require('axe-core').source });
 
