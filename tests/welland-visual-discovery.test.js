@@ -126,7 +126,7 @@ test("Welland source, derivatives and six thumbnails match the catalog byte and 
   assert.equal(entry.creator, "Dough4872");
 });
 
-test("Welland preserves the live AIS, map, viewing, ads, analytics and Chris identity surfaces", () => {
+test("Welland preserves the live AIS, map, viewing, analytics and Chris identity surfaces", () => {
   for (const id of ["ship-watch", "shoreWatch", "shoreWatchChoices", "shipMap", "vesselList", "locks", "wellandSeason", "welland-lock-sim"]) {
     assert.match(html, new RegExp('id="' + id + '"'), "existing live decision element " + id + " remains");
   }
@@ -148,7 +148,9 @@ test("Welland preserves the live AIS, map, viewing, ads, analytics and Chris ide
   assert.ok(html.includes(commons));
   assert.ok(html.includes(license));
   const imageSitemap = read("public/image-sitemap.xml");
-  const imageEntry = imageSitemap.split(/(?=<url>)/).find(block => block.includes("<loc>" + canonical + "</loc>"));
+  const imageEntries = imageSitemap.split(/(?=<url>)/).filter(block => block.includes("<loc>" + canonical + "</loc>"));
+  assert.equal(imageEntries.length, 1, "exactly one Welland image-sitemap entry");
+  const imageEntry = imageEntries[0];
   assert.ok(imageEntry, "Welland image-sitemap entry exists");
   assert.ok(imageEntry.includes(social), "image sitemap uses social derivative");
   const sitemap = read("public/sitemap.xml");
