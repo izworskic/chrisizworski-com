@@ -17,7 +17,7 @@ test("Michigan XC authority hub owns planning intent and hands live intent to th
   assert.equal(title, "Michigan Cross-Country Skiing: Trails &amp; Live Conditions");
   assert.ok(title.length <= 60);
   assert.ok(desc.length <= 158);
-  assert.match(html, /<h1>Michigan Cross-Country Skiing<\/h1>/);
+  assert.match(html, /<h1>Michigan Cross-Country Skiing: Trails &amp; Live Conditions<\/h1>/);
   assert.ok(html.includes('href="https://xcski.chrisizworski.com/"'));
   assert.ok(html.includes('href="/michigan-ice/"'));
   assert.match(html, /Start with snow, then verify grooming/i);
@@ -44,8 +44,10 @@ test("XC authority hub has a crawlable statewide trail set with distinct decisio
   assert.match(html, /snowmaking/i);
   assert.match(html, /rentals/i);
   assert.match(html, /classic/i);
-  assert.match(html, /skate/i);\n  assert.match(html, /lighted/i);\n  assert.equal((html.match(/href="https:\\/\\/xcski\\.chrisizworski\\.com\\/trails\\//g)||[]).length,8);\n  assert.equal((html.match(/href="https:\\/\\/xcski\\.chrisizworski\\.com\\/regions\\//g)||[]).length,12);
+  assert.match(html, /skate/i);
   assert.match(html, /lighted/i);
+  assert.equal((html.match(/href="https:\/\/xcski\.chrisizworski\.com\/trails\//g)||[]).length,8);
+  assert.equal((html.match(/href="https:\/\/xcski\.chrisizworski\.com\/regions\//g)||[]).length,12);
   assert.ok(html.includes('"numberOfItems":8'));
 });
 
