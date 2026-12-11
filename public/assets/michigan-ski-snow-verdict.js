@@ -136,7 +136,7 @@ function renderCard(item,operator,fixtureMode,hub){
  const forecastLink=forecastAvailable(forecast)&&forecast.href?'<a href="'+escapeHtml(forecast.href)+'" target="_blank" rel="noopener noreferrer">NWS hourly forecast for travel planning</a>':'<span>NWS hourly forecast unavailable</span>';
  const nohrscLink='<a href="'+NOHRSC_URL+'" target="_blank" rel="noopener noreferrer">NOHRSC Snow Depth Analysis</a>';
  const eraLink='<a href="'+ERA5_URL+'" target="_blank" rel="noopener noreferrer">Open-Meteo / ERA5 reanalysis (modelled)</a>';
- return '<article class="ski-snow-card ski-snow-'+grade.toLowerCase().replace(/[^a-z-]/g,'')+'">'+
+ return '<article tabindex="-1" data-snow-slug="'+slug+'" class="ski-snow-card ski-snow-'+grade.toLowerCase().replace(/[^a-z-]/g,'')+'">'+
   '<div class="ski-snow-card-head"><div><p class="ski-snow-location">'+location+'</p><h3>'+name+'</h3></div><span class="ski-snow-grade" data-grade="'+escapeHtml(grade)+'">'+escapeHtml(grade)+'</span></div>'+
   '<p class="ski-snow-status">'+escapeHtml(statusLabel(item))+'</p><p class="ski-snow-explanation">'+escapeHtml(statusCopy(item))+'</p>'+staleNote(item)+
   '<dl class="ski-snow-metrics"><div><dt>'+escapeHtml(depthTitle)+'</dt><dd>'+escapeHtml(depth)+'</dd></div>'+
@@ -145,6 +145,20 @@ function renderCard(item,operator,fixtureMode,hub){
   operatorInfo(item,operator,fixtureMode)+sourceLine(item)+
   '<div class="ski-snow-links">'+nohrscLink+' · '+forecastLink+' · '+eraLink+'</div>'+link+
   '</article>';
+}
+function renderHubNavigator(root,target,items){
+ let nav=$(root,'[data-snow-navigator]');
+ if(!nav){nav=document.createElement('div');nav.className='ski-snow-navigator';nav.setAttribute('data-snow-navigator','');target.before(nav);}
+ const counts=Object.fromEntries(['GO','CAUTION','NO-GO','UNVERIFIED'].map(g=>[g,items.filter(i=>i.verdict===g).length]));
+ nav.innerHTML='<p class="ski-snow-counts" aria-label="Snowpack verdict counts">'+
+ Object.entries(counts).map(([grade,count])=>'<span><strong>'+count+'</strong> '+grade+'</span>').join('')+'</p>'+
+ '<label class="ski-snow-jump">Find a resort<select data-snow-jump><option value="">Choose one of '+items.length+' resorts</option>'+
+ items.map(item=>'<option value="'+escapeHtml(item.slug)+'">'+escapeHtml(item.name)+' · '+escapeHtml(item.verdict)+'</option>').join('')+'</select></label>';
+ const select=$(nav,'[data-snow-jump]');
+ select.addEventListener('change',()=>{
+  const card=[...target.querySelectorAll('[data-snow-slug]')].find(el=>el.dataset.snowSlug===select.value);
+  if(card){card.focus({preventScroll:true});card.scrollIntoView({block:'start',behavior:'instant'});}
+ });
 }
 function render(root,payload,operatorPayload){
  const hub=root.hasAttribute('data-ski-snow-hub'),slug=root.getAttribute('data-ski-snow-resort');
@@ -160,9 +174,10 @@ function render(root,payload,operatorPayload){
   root.classList.add('is-fixture');
  }else{
   root.classList.remove('is-fixture');
-  status.textContent='Live source check · '+dateTime(payload.generatedAt)+'. Snowpack, resort operations and forecast remain separate evidence.';
+  status.textContent='Live source check · '+dateTime(payload.generatedAt)+'.';
  }
  target.innerHTML=items.map(item=>renderCard(item,operatorRows.get(item.slug),fixtureMode,hub)).join('');
+ if(hub)renderHubNavigator(root,target,items);
 }
 async function load(root){
  const status=$(root,'[data-ski-snow-status]'),target=$(root,'[data-ski-snow-results]');

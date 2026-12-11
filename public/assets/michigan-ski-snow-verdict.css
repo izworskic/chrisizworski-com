@@ -52,3 +52,25 @@
 /* Supplemental resort planning context follows the primary snowpack answer. */
 .ski-snow-resort-context{margin:0 0 1rem;max-width:900px}
 .ski-snow-resort-context .answer{margin:0 0 .5rem;background:#e9f2f5;border-left:4px solid #38738a;padding:.75rem 1rem;border-radius:0 8px 8px 0}
+
+/* An evidence dashboard rather than a second page title and long unindexed list. */
+.hero:has(+ [data-ski-snow-verdict]) h1{font-size:clamp(1.65rem,3.15vw,2.65rem);max-width:960px}
+.ski-snow-navigator{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.5rem 1rem;margin:0 0 .75rem;padding:.6rem .75rem;border:1px solid #c8d5dc;background:#eaf2f5;border-radius:10px}
+.ski-snow-counts{display:flex;flex-wrap:wrap;gap:.25rem .75rem;margin:0;color:#274857;font-size:.8rem;font-weight:650}
+.ski-snow-counts strong{font-size:1.05rem;font-variant-numeric:tabular-nums}
+.ski-snow-jump{display:flex;align-items:center;gap:.5rem;color:#274857;font-size:.85rem;font-weight:700;min-width:0}
+.ski-snow-jump select{max-width:100%;min-width:0;min-height:44px;padding:6px 10px;border:1px solid #829ca9;border-radius:7px;background:#fff;color:#182c38;font:inherit}
+.ski-snow-card{border-top:3px solid #82919a;scroll-margin-top:16px}
+.ski-snow-go{border-top-color:#458461}
+.ski-snow-caution{border-top-color:#b98a34}
+.ski-snow-no-go{border-top-color:#b65d52}
+.ski-snow-card:focus{outline:3px solid #075b83;outline-offset:3px}
+@media(min-width:1000px){[data-ski-snow-hub] .ski-snow-results{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:650px){
+ .hero:has(+ [data-ski-snow-verdict]) h1{font-size:clamp(1.5rem,5.8vw,2rem)}
+ .ski-snow-navigator{padding:.45rem .55rem;gap:.3rem;margin-bottom:.55rem}
+ .ski-snow-counts{font-size:.72rem;gap:.15rem .6rem}
+ .ski-snow-counts strong{font-size:.85rem}
+ .ski-snow-jump{width:100%;font-size:.78rem}
+ .ski-snow-jump select{flex:1;width:0}
+}

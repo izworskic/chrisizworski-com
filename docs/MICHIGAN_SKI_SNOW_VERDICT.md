@@ -34,3 +34,5 @@ The API uses a short in-memory success cache and a shorter failure cache, plus C
 ## Compound adverse evidence and forecast failure
 
 A downgraded NO-GO grade does not imply zero measured depth. Positive fresh depth remains explicitly positive; missing or stale depth remains unverified. The positive-adverse fixture combines 0.46 m of fresh NOAA depth, stale rainy station evidence and an unavailable hourly forecast; the unknown-adverse fixture combines missing depth with forecast snow and warm rain. Missing, failed, empty or out-of-window NWS forecasts have null counts and an unavailable label; a valid clear forecast may report measured forecast counts of zero. Resort pages place the natural-depth verdict before supplemental weekend-planning context; all context remains accessible.
+
+The hub includes an explicit count of each snowpack grade and a native resort jump control. The control is populated only from the delivered resort records and focuses the chosen evidence card; all source details and existing resort pages remain available. The browser matrix tests all 18 choices and the focus/scroll handoff.

@@ -109,6 +109,15 @@ const results=[];
      const screenshot=path.join(output,target.key+'-'+width+'-'+mode.key+'.png');
      await page.screenshot({path:screenshot,fullPage:true,animations:'disabled'});
      results.push({page:target.key,width,mode:mode.key,cardCount:count,firstVerdict:await page.locator('.ski-snow-grade').first().innerText(),componentWidth:Math.round(componentMetrics.width),screenshot:path.basename(screenshot)});
+     if(target.key==='hub'){
+      const select=page.locator('[data-snow-jump]');
+      assert.equal(await select.locator('option').count(),19,'All 18 resorts are available in the jump control');
+      assert.match(await page.locator('.ski-snow-counts').innerText(),/GO/);
+      await select.selectOption('nubs-nob');
+      assert.equal(await page.evaluate(()=>document.activeElement?.dataset?.snowSlug),'nubs-nob','resort jump moves focus to the requested evidence');
+      const box=await page.locator('[data-snow-slug="nubs-nob"]').boundingBox();
+      assert.ok(box&&box.y>=-1&&box.y<viewportHeight,'selected resort is brought into view');
+     }
      await page.close();
     }
    }
