@@ -33,7 +33,7 @@
       advice = 'Heavy structural load (30+ psf). Inspect eaves with a roof rake from the ground and watch for sagging rafters or sticking doors.';
     } else if (psf >= 20) {
       riskBand = 'CAUTION';
-      advice = 'Approaching 20 psf threshold — use a roof rake on lower eaves before refreezing rain adds weight, especially on older or flat roofs.';
+      advice = '20+ psf is at or near the design snow load of many older and low-slope roofs (local building codes set it, often 20 to 60+ psf). Rake the lower eaves from the ground before rain or refreezing adds weight.';
     }
 
     const pitchNote =

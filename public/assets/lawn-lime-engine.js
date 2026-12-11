@@ -61,8 +61,8 @@
     const lbsPer1k = Math.round(drop * buf.sulfurLbsPer1pH * 10) / 10;
     const totalLbs = Math.round((area / 1000) * lbsPer1k);
     const bags40lb = Math.ceil(totalLbs / 40);
-    const needsSplit = lbsPer1k > 10;
-    const applicationsNeeded = needsSplit ? Math.ceil(lbsPer1k / 10) : 1;
+    const needsSplit = lbsPer1k > 5;
+    const applicationsNeeded = needsSplit ? Math.ceil(lbsPer1k / 5) : 1;
 
     return {
       amendment: 'Elemental Sulfur (lower alkaline pH)',
@@ -72,7 +72,7 @@
       needsSplit,
       applicationsNeeded,
       note: needsSplit
-        ? `Exceeds 10 lb/1,000 sq ft single-application sulfur safety limit on active turf — split across ${applicationsNeeded} passes spaced 60+ days apart.`
+        ? `Exceeds the 5 lb/1,000 sq ft single-application sulfur limit for lawns mowed 2 inches or higher (Purdue Turfgrass Science) — split across ${applicationsNeeded} passes spaced 60+ days apart.`
         : 'Apply evenly and irrigate cleanly to avoid leaf scorching.',
     };
   }

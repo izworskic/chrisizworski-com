@@ -9,6 +9,7 @@
   const remTowEl = document.getElementById('twRemTowVal');
   const payBox = document.getElementById('twPayBox');
   const verdictEl = document.getElementById('twVerdictVal');
+  const typeEl = document.getElementById('twType');
 
   function render() {
     if (!eng || !el.twMaxTow) return;
@@ -20,6 +21,7 @@
       hitchLbs: el.twHitch.value,
       loadedTrailerLbs: el.twTrailer.value,
       tonguePct: el.twPct.value,
+      trailerType: typeEl ? typeEl.value : 'bumper',
     });
     tongueEl.textContent = `${res.tongueWeightLbs.toLocaleString()} lbs`;
     remPayEl.textContent = `${res.remainingPayloadLbs.toLocaleString()} lbs (${res.totalPayloadUsedLbs.toLocaleString()} used)`;
@@ -28,7 +30,7 @@
     verdictEl.textContent = `${res.verdict.replace('_', ' ')}: ${res.summary}`;
   }
 
-  for (const node of Object.values(el)) {
+  for (const node of [...Object.values(el), typeEl]) {
     node?.addEventListener('change', render);
     node?.addEventListener('input', render);
   }
