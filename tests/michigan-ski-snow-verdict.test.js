@@ -4,6 +4,7 @@ const assert=require('node:assert/strict');
 const {evaluateVerdict}=require('../lib/michigan-ski-snow/verdict');
 const {fixtureResponse}=require('../lib/michigan-ski-snow/fixtures');
 const {RESORTS}=require('../lib/michigan-ski/resorts');
+const { _test:apiTest }=require('../api/michigan-ski-snow');
 test('deterministic fixtures cover GO, warm-rain NO-GO and stale CAUTION',()=>{
  const go=fixtureResponse('go'),warm=fixtureResponse('warm-rain'),stale=fixtureResponse('stale');
  assert.equal(go.resorts.length,RESORTS.length);
@@ -41,4 +42,33 @@ test('stale zero-depth NOHRSC is not presented as a current zero',()=>{
  const now=Date.parse('2026-02-15T12:00:00Z');
  const result=evaluateVerdict({nohrsc:{available:true,depthMeters:0,validTime:'2026-02-14T06:00:00Z'},era5:{available:false},forecast:{snowHours:0,rainHours:0}},now);
  assert.equal(result.grade,'UNVERIFIED');
+});
+
+test('NOHRSC Identify parser distinguishes positive, zero and missing raster values',()=>{
+ const valid=Date.parse('2026-12-10T12:00:00Z');
+ const positive=apiTest.parseNohrsc({results:[{attributes:{'Raster.ServicePixelValue':'0.47',idp_validtime:valid}}]});
+ const zero=apiTest.parseNohrsc({results:[{attributes:{'Raster.ServicePixelValue':0,idp_validtime:valid}}]});
+ const blank=apiTest.parseNohrsc({results:[{attributes:{'Raster.ServicePixelValue':'',idp_validtime:valid}}]});
+ const missing=apiTest.parseNohrsc({results:[]});
+ assert.equal(positive.available,true);
+ assert.equal(positive.depthMeters,.47);
+ assert.equal(zero.available,true);
+ assert.equal(zero.depthMeters,0);
+ assert.equal(blank.available,false);
+ assert.equal(missing.available,false);
+});
+test('missing NWS station temperature is not interpreted as zero degrees',()=>{
+ const observation=apiTest.observationSummary({properties:{temperature:{value:null},timestamp:'2026-12-10T22:00:00Z',textDescription:'Unknown'}});
+ assert.equal(observation.temperatureC,null);
+ assert.equal(observation.temperatureF,null);
+ const forecast=apiTest.forecastSummary({properties:{updateTime:'2026-12-10T22:00:00Z',periods:[{startTime:'2026-12-10T22:00:00Z',temperature:null,shortForecast:'Rain'}]}},'https://api.weather.gov/hourly',Date.parse('2026-12-10T22:00:00Z'));
+ assert.equal(forecast.maxTemperatureF,null);
+ assert.equal(forecast.warmRain,false);
+});
+test('ERA5 snow depth and snowfall retain modelled units and labels',()=>{
+ const era5=apiTest.era5Summary([{daily_units:{snow_depth_max:'m',snowfall_sum:'cm'},daily:{time:['2026-12-08','2026-12-09'],snow_depth_max:[.1,.12],snowfall_sum:[1,2]}}],0);
+ assert.equal(era5.available,true);
+ assert.equal(era5.depthMeters,.12);
+ assert.equal(era5.snowfallCmLast3d,3);
+ assert.match(era5.source,/modelled/);
 });
