@@ -346,8 +346,6 @@
 #main-answer .dock-fact p:not(.guide-label){display:block;overflow:visible;overflow-wrap:anywhere;max-height:none}
 #swim-verdict{font-size:clamp(.88rem,1.4vw,1.12rem);font-weight:800;color:#15373d;line-height:1.2}
 #wind-fallback{margin:0;max-width:65ch;line-height:1.45}
-.higgins-guide .higgins-verdict{background:#edf4f1;border-left:4px solid #216773;padding:16px;margin:0 0 24px}
-.higgins-guide .higgins-verdict h2{margin:0 0 8px}
 .higgins-guide .higgins-beaches{display:grid;gap:14px;margin:0 0 20px}
 .higgins-guide .higgins-beaches article{padding:16px;border:1px solid #c9d5d1;border-radius:8px;background:#f8faf7}
 .higgins-guide .higgins-beaches h3{margin-top:0}
@@ -479,7 +477,7 @@ body:has(.dock-intro) .mast,body:has(.dock-intro) footer,body:has(.higgins-guide
 .higgins-lede{max-width:65ch;color:#294d52;font-size:1.08rem;line-height:1.58}
 .higgins-verdict{display:flex;flex-direction:column;gap:10px;min-width:0;padding:23px 24px;background:#173f48;color:#f6faf8;border:1px solid #103942;border-top:5px solid #d5a45f;border-radius:11px}
 .higgins-verdict .verdict-kicker{margin:0;color:#c2d7d5;font-size:.7rem;font-weight:900;letter-spacing:.12em;text-transform:uppercase}
-.higgins-verdict h2{margin:0;color:#fff;font:900 1.32rem/1.25 system-ui,sans-serif;letter-spacing:0}
+.higgins-guide .higgins-verdict h2{margin:0;color:#fff;font:900 1.32rem/1.25 system-ui,sans-serif;letter-spacing:0}
 .higgins-verdict p:not(.verdict-kicker){margin:0;color:#eef5f2;line-height:1.48}
 .higgins-verdict-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto;padding-top:6px}
 .higgins-verdict-actions a{display:inline-flex;align-items:center;min-height:44px;color:#fff;font-weight:800;text-underline-offset:3px}
@@ -527,7 +525,7 @@ body:has(.dock-intro) .mast,body:has(.dock-intro) footer,body:has(.higgins-guide
  .higgins-kicker{font-size:.68rem;margin-bottom:8px}
  .higgins-lede{font-size:.94rem;line-height:1.45;margin-bottom:0}
  .higgins-verdict{padding:16px 17px;gap:8px}
- .higgins-verdict h2{font-size:1.12rem}
+ .higgins-guide .higgins-verdict h2{font-size:1.12rem}
  .higgins-verdict p:not(.verdict-kicker){font-size:.9rem;line-height:1.42}
  .higgins-body{padding:20px 0;gap:20px}
  .higgins-guide .higgins-beaches,.higgins-research-grid{grid-template-columns:minmax(0,1fr)}
