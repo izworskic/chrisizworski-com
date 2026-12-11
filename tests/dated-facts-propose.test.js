@@ -13,6 +13,9 @@ test('learnAnchors records the text just before each figure', async () => {
   const anchors = learnAnchors(before, { ez: 17.44, cash: 17.4, estimate: false });
   assert.ok(anchors.ez.endsWith('E-ZPass $'));
   assert.ok(anchors.cash.endsWith('Cash $'));
+  // A bare table cell or a figure without a dollar sign is not anchored.
+  assert.deepEqual(learnAnchors('$0.0469   $0.65   $1.05 rate', { factor: 1.05 }), {});
+  assert.deepEqual(learnAnchors('SIX AXLE TRUCKS 6 axles', { cash: 6 }), {});
 });
 
 test('readAtAnchors reads the new figures at the same spot, or nothing', async () => {

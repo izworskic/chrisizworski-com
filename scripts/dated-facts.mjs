@@ -343,6 +343,8 @@ export function learnAnchors(text, value) {
           if (j >= 0) lead = lead.slice(j + of.length);
         }
       }
+      // Only dollar figures with words just before them: a bare table cell is too easy to misread.
+      if (!/\$\s*$/.test(lead) || !/[A-Za-z]/.test(lead.slice(-40))) continue;
       if (lead.trim().length < 4 || text.indexOf(lead) !== text.lastIndexOf(lead)) continue;
       anchors[key] = lead;
       break;
