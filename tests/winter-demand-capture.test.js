@@ -48,7 +48,7 @@ test("XC authority hub has a crawlable statewide trail set with distinct decisio
   assert.match(html, /lighted/i);
   assert.equal((html.match(/href="https:\/\/xcski\.chrisizworski\.com\/trails\//g)||[]).length,8);
   assert.equal((html.match(/href="https:\/\/xcski\.chrisizworski\.com\/regions\//g)||[]).length,12);
-  assert.ok(html.includes('"numberOfItems":8'));
+  assert.match(html, /"numberOfItems"\s*:\s*8/);
 });
 
 test("winter sitemap exposes the new authority hub and the generated ice cluster", () => {
