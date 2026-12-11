@@ -132,7 +132,7 @@ const verifyApp = verifyGraph.find((node) => node?.['@id'] === `${CANONICAL}#app
 const verifyPage = verifyGraph.find((node) => node?.['@id'] === CANONICAL);
 if (!verifyImage || verifyImage.url !== DISCOVER_IMAGE || verifyImage.contentUrl !== DISCOVER_IMAGE || verifyImage.encodingFormat !== 'image/jpeg' || verifyImage.width !== 1200 || verifyImage.height !== 675) throw new Error('Duluth social tuning verification failed: Discover ImageObject');
 if (verifyImage.creator !== IMAGE_CREATOR || verifyImage.creditText !== IMAGE_CREDIT || verifyImage.license !== IMAGE_LICENSE || verifyImage.acquireLicensePage !== IMAGE_SOURCE_PAGE || verifyImage.isBasedOn !== IMAGE_SOURCE_URL) throw new Error('Duluth social tuning verification failed: image rights attribution');
-if (!/not current conditions or live vessel positions/i.test(verifyImage.caption || '')) throw new Error('Duluth social tuning verification failed: archival disclosure');
+if (!/does not show current conditions or live vessel positions/i.test(verifyImage.caption || '')) throw new Error('Duluth social tuning verification failed: archival disclosure');
 if (verifyApp?.image?.['@id'] !== SOCIAL_IMAGE_ID) throw new Error('Duluth social tuning verification failed: WebApplication image');
 if (verifyPage?.primaryImageOfPage?.['@id'] !== SOCIAL_IMAGE_ID) throw new Error('Duluth social tuning verification failed: WebPage primary image');
 
