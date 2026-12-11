@@ -20,3 +20,10 @@ Default caution, matching filter, no documented match, dated fresh user-confirme
 
 ## Exact-head CI failure diagnosis and repair
 At 3346f009, the repository-wide test stage failed three pre-existing XC authority contract tests because the new hero replaced two required semantic strings/actions: the explicit "Start with snow, then verify grooming" handoff and the "Compare Michigan trails" / "Check Michigan ice" hero links. The winter evidence-separation test also checks the "verify grooming" wording. This is a page-level compatibility regression, not a shared engine defect. The repair restores those statements and the two expected real destinations in the hero without changing the data model. The independent page source still says missing and stale operator reports are not evidence of open/groomed status.
+
+
+## Repository-sanctioned rendered acceptance
+Added `.github/workflows/xc-weekend-browser-qa.yml` and `scripts/xc-weekend-browser-acceptance.cjs`. The pull-request workflow serves the exact checked-out static page and captures full-page Chromium screenshots at 360, 390, 768 and 1440 CSS pixels; records overflow and grid metrics; tests keyboard order/focus, all eight trail matches, no-match semantics, fresh/open, closure, stale and reset verdict states, and the no-JavaScript fallback; runs axe-core WCAG 2.1 A/AA scans at all four widths; and retains screenshots plus a JSON report as a workflow artifact. This is the sanctioned fallback for the protected Vercel preview that the current Vercel connector cannot access. It verifies the exact PR source output, not the deployed preview.
+
+## Accessibility improvements
+The changing verdict label and shortlist now announce updates through polite live regions; the no-match and report-age messages use status semantics. The rendered axe and keyboard checks remain pending until the new workflow runs on the final head.

@@ -1,0 +1,200 @@
+'use strict';
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const { chromium } = require('playwright');
+
+const baseUrl = process.env.XC_TEST_URL || 'http://127.0.0.1:4173/michigan-cross-country-skiing/';
+const outDir = path.join(process.cwd(), 'artifacts', 'xc-weekend-browser');
+fs.mkdirSync(outDir, { recursive: true });
+
+const report = {
+  commit: process.env.GITHUB_SHA || 'local',
+  url: baseUrl,
+  generatedAt: new Date().toISOString(),
+  viewports: [],
+  interactions: {},
+  noJavaScript: {},
+  runtimeErrors: [],
+  accessibility: []
+};
+
+function localDateTime(hoursAgo) {
+  const date = new Date(Date.now() - hoursAgo * 3600000);
+  return new Date(date.getTime() - date.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+}
+
+async function main() {
+  let browser;
+  try {
+    browser = await chromium.launch({
+      headless: true,
+      executablePath: process.env.CHROME_PATH || undefined,
+      args: ['--no-sandbox', '--disable-dev-shm-usage']
+    });
+
+    const context = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1 });
+    const page = await context.newPage();
+    page.on('pageerror', error => report.runtimeErrors.push(String(error)));
+    const response = await page.goto(baseUrl, { waitUntil: 'domcontentloaded', timeout: 30000 });
+    assert.ok(response && response.ok(), 'XC page must load from the local built site');
+    await page.waitForFunction(() => {
+      const element = document.querySelector('#xc-choices');
+      return element && !element.hidden;
+    }, null, { timeout: 10000 });
+
+    await page.addScriptTag({ content: require('axe-core').source });
+
+    for (const width of [360, 390, 768, 1440]) {
+      await page.setViewportSize({ width, height: width < 600 ? 844 : 1000 });
+      await page.waitForTimeout(120);
+      const metrics = await page.evaluate(() => {
+        const root = document.documentElement;
+        const desk = document.querySelector('#xc-weekend-planner');
+        const matches = document.querySelector('#xc-match-list');
+        const hero = document.querySelector('.hero');
+        return {
+          viewportWidth: innerWidth,
+          documentWidth: root.scrollWidth,
+          horizontalOverflow: root.scrollWidth > innerWidth,
+          weekendDeskWidth: Math.round(desk.getBoundingClientRect().width),
+          heroWidth: Math.round(hero.getBoundingClientRect().width),
+          matchColumns: getComputedStyle(matches).gridTemplateColumns.split(' ').length,
+          verdict: document.querySelector('#xc-verdict').dataset.state,
+          choicesVisible: !document.querySelector('#xc-choices').hidden,
+          matchCount: document.querySelectorAll('#xc-match-list article').length
+        };
+      });
+      assert.equal(metrics.horizontalOverflow, false, 'No horizontal overflow at ' + width + 'px');
+      assert.equal(metrics.verdict, 'caution', 'Default evidence state must fail closed at ' + width + 'px');
+      assert.equal(metrics.choicesVisible, true, 'Filters must be available at ' + width + 'px');
+      assert.ok(metrics.matchCount > 0, 'Default trail shortlist must be present at ' + width + 'px');
+      assert.equal(metrics.matchColumns, width <= 560 ? 1 : 2, 'Trail cards must reflow at ' + width + 'px');
+
+      const axe = await page.evaluate(async () => {
+        const result = await window.axe.run(document, {
+          runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'] }
+        });
+        return {
+          violations: result.violations.map(v => ({
+            id: v.id,
+            impact: v.impact,
+            help: v.help,
+            nodes: v.nodes.map(n => ({ target: n.target, failureSummary: n.failureSummary }))
+          })),
+          passes: result.passes.length,
+          incomplete: result.incomplete.map(v => ({ id: v.id, impact: v.impact, help: v.help }))
+        };
+      });
+      report.accessibility.push({ width, ...axe });
+      report.viewports.push(metrics);
+      await page.screenshot({
+        path: path.join(outDir, 'xc-weekend-' + width + '.png'),
+        fullPage: true,
+        animations: 'disabled'
+      });
+    }
+
+    await page.locator('#xc-region').focus();
+    await page.keyboard.press('Tab');
+    const nextFocus = await page.evaluate(() => document.activeElement.id);
+    assert.equal(nextFocus, 'xc-fit', 'Tab order must move from region to ski requirement');
+    await page.keyboard.press('Shift+Tab');
+    const focus = await page.locator('#xc-region').evaluate(el => ({
+      active: document.activeElement === el,
+      outlineStyle: getComputedStyle(el).outlineStyle,
+      outlineWidth: parseFloat(getComputedStyle(el).outlineWidth)
+    }));
+    assert.equal(focus.active, true, 'Region filter must be keyboard focusable');
+    assert.ok(focus.outlineStyle !== 'none' && focus.outlineWidth >= 2, 'Keyboard focus must be visibly outlined');
+
+    await page.locator('#xc-region').selectOption('up');
+    await page.locator('#xc-fit').selectOption('snowmaking');
+    const emptyCount = await page.locator('#xc-match-list article').count();
+    const emptyMessage = await page.locator('#xc-match-note').innerText();
+    assert.equal(emptyCount, 0);
+    assert.match(emptyMessage, /No documented match/i);
+    assert.equal(await page.locator('#xc-verdict').getAttribute('data-state'), 'caution');
+
+    await page.locator('#xc-region').selectOption('all');
+    await page.locator('#xc-fit').selectOption('all');
+    assert.equal(await page.locator('#xc-match-list article').count(), 8);
+    await page.locator('#xc-fit').selectOption('snowmaking');
+    await page.locator('#xc-trail').selectOption('forbush');
+    await page.locator('#xc-report').selectOption('open');
+    await page.locator('#xc-report-time').fill(localDateTime(1));
+    await page.locator('#xc-forecast-check').check();
+    assert.equal(await page.locator('#xc-verdict').getAttribute('data-state'), 'go');
+    const goText = await page.locator('#xc-verdict-detail').innerText();
+    assert.match(goText, /not a safety or opening guarantee/i);
+
+    await page.locator('#xc-report').selectOption('closed');
+    assert.equal(await page.locator('#xc-verdict').getAttribute('data-state'), 'no-go');
+
+    await page.locator('#xc-report').selectOption('open');
+    await page.locator('#xc-report-time').fill(localDateTime(37));
+    assert.equal(await page.locator('#xc-verdict').getAttribute('data-state'), 'caution');
+    assert.match(await page.locator('#xc-report-age').innerText(), /stale/i);
+
+    await page.locator('#xc-reset').click();
+    assert.equal(await page.locator('#xc-verdict').getAttribute('data-state'), 'caution');
+    assert.match(await page.locator('#xc-report-age').innerText(), /unverified/i);
+
+    report.interactions = {
+      keyboardTabOrder: 'PASS',
+      visibleKeyboardFocus: 'PASS',
+      noMatchingTrail: { count: emptyCount, message: emptyMessage, verdict: 'CAUTION' },
+      allEightTrails: 'PASS',
+      recentUserConfirmedReport: 'GO',
+      operatorClosure: 'NO-GO',
+      staleReport: 'CAUTION',
+      resetToUnknown: 'CAUTION'
+    };
+
+    const noJsContext = await browser.newContext({
+      javaScriptEnabled: false,
+      viewport: { width: 360, height: 844 },
+      deviceScaleFactor: 1
+    });
+    const noJsPage = await noJsContext.newPage();
+    const noJsResponse = await noJsPage.goto(baseUrl, { waitUntil: 'domcontentloaded', timeout: 30000 });
+    assert.ok(noJsResponse && noJsResponse.ok());
+    const noJs = await noJsPage.evaluate(() => ({
+      choicesRemainHidden: document.querySelector('#xc-choices').hidden,
+      staticTrailCards: document.querySelectorAll('#xc-match-list article').length,
+      fallback: document.querySelector('noscript').innerText,
+      observedLink: !!document.querySelector('a[href="/michigan-snow-totals/"]'),
+      forecastLink: !!document.querySelector('a[href="https://xcski.chrisizworski.com/"]')
+    }));
+    assert.equal(noJs.choicesRemainHidden, true);
+    assert.equal(noJs.staticTrailCards, 2);
+    assert.match(noJs.fallback, /JavaScript is off/i);
+    assert.equal(noJs.observedLink, true);
+    assert.equal(noJs.forecastLink, true);
+    report.noJavaScript = { width: 360, ...noJs, result: 'PASS' };
+    await noJsPage.screenshot({ path: path.join(outDir, 'xc-weekend-no-javascript-360.png'), fullPage: true });
+    await noJsContext.close();
+
+    const serious = report.accessibility.flatMap(v => v.violations
+      .filter(x => x.impact === 'critical' || x.impact === 'serious')
+      .map(x => ({ width: v.width, id: x.id, impact: x.impact, help: x.help, nodes: x.nodes })));
+    report.accessibilitySummary = {
+      scans: report.accessibility.length,
+      totalViolations: report.accessibility.reduce((sum, v) => sum + v.violations.length, 0),
+      seriousOrCritical: serious
+    };
+    assert.deepEqual(serious, [], 'No serious or critical WCAG 2.1 A/AA violations at any viewport');
+    assert.deepEqual(report.runtimeErrors, [], 'No uncaught JavaScript runtime errors');
+    report.result = 'PASS';
+  } catch (error) {
+    report.result = 'FAIL';
+    report.error = String(error && error.stack || error);
+    process.exitCode = 1;
+  } finally {
+    if (browser) await browser.close();
+    fs.writeFileSync(path.join(outDir, 'report.json'), JSON.stringify(report, null, 2));
+    process.stdout.write(JSON.stringify(report, null, 2) + '\n');
+  }
+}
+
+main();

@@ -63,17 +63,17 @@
 <main id="main">
 <section class="hero"><div class="wrap hero-copy"><p class="eyebrow">Michigan Nordic field guide</p><h1>Michigan Cross-Country Skiing</h1><p class="lede">Find a trail that fits your skis and your drive. Check the snow outlook, then confirm the trail report before committing to the weekend.</p>
 <div class="xc-weekend" id="xc-weekend-planner" aria-labelledby="xc-weekend-title">
-  <div class="xc-weekend-top"><div><p class="kicker">Your weekend plan</p><h2 id="xc-weekend-title">Where to start</h2></div><span class="xc-verdict" id="xc-verdict" data-state="caution">CAUTION · Unverified</span></div>
+  <div class="xc-weekend-top"><div><p class="kicker">Your weekend plan</p><h2 id="xc-weekend-title">Where to start</h2></div><span class="xc-verdict" id="xc-verdict" data-state="caution" aria-live="polite" aria-atomic="true">CAUTION · Unverified</span></div>
   <p id="xc-verdict-detail" role="status">Start with a snowmaking option if natural snow is thin. No current grooming report has been verified here.</p><p class="xc-source-principle">Start with snow, then verify grooming. The operator or groomer remains the final word on the trail surface.</p>
   <div class="xc-choices" id="xc-choices" hidden>
     <label for="xc-region">Region<select id="xc-region"><option value="all">Anywhere in Michigan</option><option value="southeast">Southeast</option><option value="north">Northern Lower Peninsula</option><option value="up">Upper Peninsula</option></select></label>
     <label for="xc-fit">What matters<select id="xc-fit"><option value="snowmaking">Snowmaking options</option><option value="all">All trails</option><option value="classic">Confirmed classic facility</option><option value="skate">Confirmed skate facility</option><option value="rentals">Rental availability to check</option><option value="lighted">Lighted loops</option></select></label>
   </div>
-  <div class="xc-match-list" id="xc-match-list">
+  <div class="xc-match-list" id="xc-match-list" aria-live="polite" aria-relevant="additions removals">
     <article><span class="xc-region-label">Brighton · Southeast</span><h3>Huron Meadows</h3><p>Classic, skate and Bucks Run snowmaking.</p><a href="https://www.metroparks.com/park-closures/" target="_blank" rel="noopener noreferrer">Check official winter status ↗</a></article>
     <article><span class="xc-region-label">Frederic · Northern Lower</span><h3>Forbush Corner Nordic</h3><p>Classic, skate, rentals and snowmaking.</p><a href="https://www.forbushcorner.com/nordicPulse.html" target="_blank" rel="noopener noreferrer">Check official grooming report ↗</a></article>
   </div>
-  <p class="xc-match-note" id="xc-match-note">These are trail capabilities, not current operations.</p>
+  <p class="xc-match-note" id="xc-match-note" role="status">These are trail capabilities, not current operations.</p>
   <div class="xc-evidence"><div><strong>Observed snowfall</strong><a href="/michigan-snow-totals/" data-track-tool="michigan-snow-totals" data-placement="xc-weekend-observed">Dated NWS reports ↗</a><small>Measured new snow, not trail base.</small></div><div><strong>Weekend forecast</strong><a href="https://xcski.chrisizworski.com/" data-track-tool="xc-ski-live" data-placement="xc-weekend-forecast">Live XC outlook ↗</a><small>Modeled snow and weather, not grooming.</small></div></div>
   <details id="xc-trip-check" hidden><summary>Check my chosen trail before leaving</summary>
     <p class="xc-check-intro">Your own checks, not an automated live trail report. Use the operator's report for the intended day and technique. The result is a trip-planning prompt, not a safety rating.</p>
@@ -82,7 +82,7 @@
       <label for="xc-report">Operator report<select id="xc-report"><option value="unknown">Not verified</option><option value="open">Open and groomed for my planned visit</option><option value="closed">Closed / not suitable for my planned visit</option></select></label>
       <label for="xc-report-time">Report time (your device's local time)<input id="xc-report-time" type="datetime-local"></label>
       <label class="xc-check-toggle"><input id="xc-forecast-check" type="checkbox"> I checked the forecast and access for my planned visit.</label>
-    </div><p id="xc-report-age" class="xc-match-note">Report age: unverified.</p><button class="xc-reset" type="button" id="xc-reset">Reset my checks</button>
+    </div><p id="xc-report-age" class="xc-match-note" role="status">Report age: unverified.</p><button class="xc-reset" type="button" id="xc-reset">Reset my checks</button>
   </details>
   <noscript><p>JavaScript is off. Use the source links above and the full trail comparison below. Current grooming remains unverified.</p></noscript>
 </div>
