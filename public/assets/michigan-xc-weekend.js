@@ -16,12 +16,12 @@
   const VALID_REGIONS=new Set(["all","southeast","north","up"]);
   const VALID_FITS=new Set(["all","snowmaking","classic","skate","rentals","lighted"]);
   function parseFilters(search=""){
-    const params=new URLSearchParams(String(search||"").replace(/^\\?/,""));
+    const params=new URLSearchParams(String(search||"").replace(/^\?/,""));
     const region=params.get("region"),fit=params.get("fit");
     return {region:VALID_REGIONS.has(region)?region:"all",fit:VALID_FITS.has(fit)?fit:"all"};
   }
   function filtersSearch(search="",region="all",fit="all"){
-    const params=new URLSearchParams(String(search||"").replace(/^\\?/,""));
+    const params=new URLSearchParams(String(search||"").replace(/^\?/,""));
     params.delete("region");params.delete("fit");
     if(VALID_REGIONS.has(region)&&region!=="all")params.set("region",region);
     if(VALID_FITS.has(fit)&&fit!=="all")params.set("fit",fit);
