@@ -58,7 +58,11 @@ function parseNohrsc(json){
 }
 async function fetchNohrsc(resort){
   try{return parseNohrsc(await fetchJson(identifyUrl(resort),7000));}
-  catch(e){return {available:false,depthMeters:null,validTime:null,reason:String(e.message||e).slice(0,80)};}
+  catch(e){
+    const message=String(e.message||e);
+    const reason=/timeout|timed out|aborted/i.test(message)?'NOHRSC_TIMEOUT':/HTTP_\\d{3}/.test(message)?'NOHRSC_HTTP_ERROR':'NOHRSC_REQUEST_FAILED';
+    return {available:false,depthMeters:null,validTime:null,reason};
+  }
 }
 function observationSummary(json){
   const p=json?.properties||{};
@@ -257,7 +261,7 @@ module.exports=async function handler(req,res){
   if(fixture){
     const value=fixtureResponse(fixture);
     res.setHeader('Cache-Control','no-store');
-    if(!value)return res.status(400).json({error:'UNKNOWN_FIXTURE',allowed:['go','warm-rain','stale','missing']});
+    if(!value)return res.status(400).json({error:'UNKNOWN_FIXTURE',allowed:['go','warm-rain','stale','missing','timeout']});
     return res.status(200).json(value);
   }
   if(rawUrl.includes('?')){

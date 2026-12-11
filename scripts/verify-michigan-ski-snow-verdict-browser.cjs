@@ -10,7 +10,7 @@ const targets=[
  {key:'boyne',path:'/michigan-ski-hills/boyne-mountain/',count:1},
  {key:'nubs',path:'/michigan-ski-hills/nubs-nob/',count:1}
 ];
-const fixtures=[{key:'go',grade:'GO'},{key:'warm-rain',grade:'NO-GO'},{key:'stale',grade:'CAUTION'},{key:'missing',grade:'UNVERIFIED'}];
+const fixtures=[{key:'go',grade:'GO'},{key:'warm-rain',grade:'NO-GO'},{key:'stale',grade:'CAUTION'},{key:'missing',grade:'UNVERIFIED'},{key:'timeout',grade:'UNVERIFIED'}];
 const output=path.resolve('artifacts/web-quality/michigan-ski-snow-verdict');
 fs.mkdirSync(output,{recursive:true});
 const results=[];
@@ -58,6 +58,13 @@ const results=[];
        assert.match(cardText,/NOHRSC analysis time unavailable/,target.key+' missing analysis timestamp disclosed');
        assert.doesNotMatch(cardText,/\b0 in\b|latest NOHRSC analysis shows no natural depth/i,target.key+' missing NOHRSC is not represented as a measured zero');
       }
+      if(mode.key==='timeout'){
+       const cardText=await cards.first().innerText();
+       assert.match(cardText,/Natural snow depth\s+not available/,target.key+' timed-out NOHRSC is unavailable, not zero');
+       assert.match(cardText,/No usable, timestamped NOHRSC depth analysis is available\. Missing data is not zero\./,target.key+' timeout missing-data explanation');
+       assert.match(cardText,/NOHRSC source request timed out/,target.key+' timeout is not mislabeled as a missing analysis timestamp');
+       assert.doesNotMatch(cardText,/\b0 in\b|latest NOHRSC analysis shows no natural depth/i,target.key+' timed-out NOHRSC is not represented as a measured zero');
+      }
       if(mode.key==='warm-rain'&&(target.key==='hub'||target.key==='boyne')){
        const boyne=target.key==='hub'?page.locator('.ski-snow-card').filter({hasText:'Boyne Mountain'}):cards.first();
        assert.ok((await boyne.innerText()).includes('Open on manmade snow — no natural base.'),target.key+' manmade snow disclosure');
@@ -68,7 +75,7 @@ const results=[];
       assert.equal(await page.locator('.ski-snow-fixture-banner').count(),0);
       const sourceText=await cards.first().locator('.ski-snow-source-times').innerText();
       assert.match(sourceText,/NOHRSC/,target.key+' live NOHRSC timestamp/source');
-      if(sourceText.includes('NOHRSC analysis time unavailable')){
+      if(/NOHRSC (analysis time unavailable|source request timed out|service request failed|source request failed|raster value unavailable|source unavailable)/.test(sourceText)){
        const cardText=await cards.first().innerText();
        assert.match(cardText,/Natural snow depth\s+not available/,target.key+' untimed NOHRSC value is not displayed as zero');
        assert.doesNotMatch(cardText,/latest NOHRSC analysis shows no natural depth/i,target.key+' untimed raster is not described as a measured zero');
@@ -84,7 +91,7 @@ const results=[];
     }
    }
   }
-  const summary={passed:results.length,expected:60,targets:targets.map(x=>x.key),widths,fixtureCases:fixtures.map(x=>x.key),live:true,results};
+  const summary={passed:results.length,expected:72,targets:targets.map(x=>x.key),widths,fixtureCases:fixtures.map(x=>x.key),live:true,results};
   fs.writeFileSync(path.join(output,'summary.json'),JSON.stringify(summary,null,2)+'\n');
   process.stdout.write('PASS: '+results.length+' rendered Michigan ski snow verdict states across hub, Boyne Mountain and Nubs Nob at 360/390/768/1440 px.\n');
  }finally{await browser.close();}

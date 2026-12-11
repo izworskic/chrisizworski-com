@@ -8,13 +8,15 @@ const {fixtureResponse}=require('../lib/michigan-ski-snow/fixtures');
 const {RESORTS}=require('../lib/michigan-ski/resorts');
 const { _test:apiTest }=require('../api/michigan-ski-snow');
 test('deterministic fixtures cover GO, warm-rain NO-GO and stale CAUTION',()=>{
- const go=fixtureResponse('go'),warm=fixtureResponse('warm-rain'),stale=fixtureResponse('stale'),missing=fixtureResponse('missing');
+ const go=fixtureResponse('go'),warm=fixtureResponse('warm-rain'),stale=fixtureResponse('stale'),missing=fixtureResponse('missing'),timeout=fixtureResponse('timeout');
  assert.equal(go.resorts.length,RESORTS.length);
  assert.ok(go.resorts.every(r=>r.verdict==='GO'));
  assert.ok(warm.resorts.every(r=>r.verdict==='NO-GO'));
  assert.ok(stale.resorts.every(r=>r.verdict==='CAUTION'));
  assert.ok(missing.resorts.every(r=>r.verdict==='UNVERIFIED'));
  assert.ok(missing.resorts.every(r=>r.nohrsc.depthMeters===null&&r.nohrsc.validTime===null));
+ assert.ok(timeout.resorts.every(r=>r.verdict==='UNVERIFIED'));
+ assert.ok(timeout.resorts.every(r=>r.nohrsc.depthMeters===null&&r.nohrsc.validTime===null&&r.nohrsc.reason==='NOHRSC_TIMEOUT'));
  assert.equal(warm.resorts.find(r=>r.slug==='boyne-mountain').fixtureOperator.status,'OPEN_PER_OPERATOR');
  assert.equal(fixtureResponse('unknown'),null);
 });

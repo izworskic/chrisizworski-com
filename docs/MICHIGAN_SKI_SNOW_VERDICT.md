@@ -6,7 +6,7 @@ The shared verdict answers one narrow question: does current evidence indicate n
 
 ## Source roles
 
-- NOAA NOHRSC National Snow Analyses, Snow Depth: primary natural snow-depth analysis. MapServer Layer 0 is the mosaic layer; its raster child is Layer 3. The Identify response returns mosaic metadata (including `idp_validtime`) separately from the raster pixel result (`Raster.ServicePixelValue`). Join those two results; the raster pixel value is interpreted in metres, and a valid timestamp is required before the value can support GO or NO-GO. A missing timestamp leaves the depth unavailable, never zero.
+- NOAA NOHRSC National Snow Analyses, Snow Depth: primary natural snow-depth analysis. MapServer Layer 0 is the mosaic layer; its raster child is Layer 3. The Identify response returns mosaic metadata (including `idp_validtime`) separately from the raster pixel result (`Raster.ServicePixelValue`). Join those two results; the raster pixel value is interpreted in metres, and a valid timestamp is required before the value can support GO or NO-GO. A missing timestamp leaves the depth unavailable, never zero. A timed-out or failed source request is labelled as a source failure, not as a missing timestamp.
 - National Weather Service API: each resort coordinate resolves through /points to an hourly forecast and nearest observation-station list. The first station is queried for its latest observation. Station observations are nearby context, not measurements on the ski slope.
 - Open-Meteo Archive / ERA5: recent modelled snow depth and snowfall are supporting evidence only. Values are labelled reanalysis/modelled and never as a gauge reading. ERA5-only or forecast-only evidence can produce at most CAUTION.
 - Existing resort report: the current ski API remains authoritative for separately labelled operator base-depth and lift-status claims. It is not silently substituted for NOHRSC.
@@ -25,7 +25,7 @@ The shared verdict answers one narrow question: does current evidence indicate n
 
 ## Deterministic fixtures
 
-The go, warm-rain, stale, and missing fixtures use fixed dates and fixed NOAA/NWS/ERA5-shaped inputs. The missing fixture proves that an untimed or absent NOHRSC raster is shown as unavailable, never as a measured zero. They are synthetic QA inputs and are visibly labelled as fixtures; they are not historical conditions or operator statements. The warm-rain fixture includes a synthetic open-per-operator report for Boyne Mountain solely to verify the manmade-snow disclosure.
+The go, warm-rain, stale, missing and timeout fixtures use fixed dates and fixed NOAA/NWS/ERA5-shaped inputs. The missing fixture proves an untimed raster is unavailable, never a measured zero; the timeout fixture distinguishes a failed NOHRSC request from a missing analysis timestamp. They are synthetic QA inputs and are visibly labelled as fixtures; they are not historical conditions or operator statements. The warm-rain fixture includes a synthetic open-per-operator report for Boyne Mountain solely to verify the manmade-snow disclosure.
 
 ## Caching and failure behavior
 

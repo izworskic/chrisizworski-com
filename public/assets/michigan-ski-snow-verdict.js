@@ -6,7 +6,7 @@ const $=(root,selector)=>root.querySelector(selector);
 const NOHRSC_URL='https://mapservices.weather.noaa.gov/raster/rest/services/snow/NOHRSC_Snow_Analysis/MapServer';
 const ERA5_URL='https://open-meteo.com/en/docs/historical-weather-api';
 const fixture=new URLSearchParams(window.location.search).get('snowFixture');
-const validFixtures=new Set(['go','warm-rain','stale','missing']);
+const validFixtures=new Set(['go','warm-rain','stale','missing','timeout']);
 const selectedFixture=validFixtures.has(fixture)?fixture:null;
 if(selectedFixture){let robots=document.querySelector('meta[name="robots"]');if(!robots){robots=document.createElement('meta');robots.name='robots';document.head.appendChild(robots);}robots.content='noindex,nofollow';}
 function escapeHtml(value){return String(value??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));}
@@ -47,9 +47,19 @@ function staleNote(item){
  if(f.nwsFuture)notes.push('NWS observation timestamp is future-dated; observation was not used.');
  return notes.length?'<p class="ski-snow-stale-note">'+escapeHtml(notes.join(' '))+'</p>':'';
 }
+function nohrscUnavailableLabel(nohrsc){
+  const reason=nohrsc?.reason;
+  if(reason==='MISSING_ANALYSIS_TIME')return 'NOHRSC analysis time unavailable';
+  if(reason==='NOHRSC_TIMEOUT')return 'NOHRSC source request timed out';
+  if(reason==='NOHRSC_HTTP_ERROR')return 'NOHRSC service request failed';
+  if(reason==='NOHRSC_REQUEST_FAILED')return 'NOHRSC source request failed';
+  if(reason==='NO_RASTER_VALUE'||reason==='EMPTY_RASTER_VALUE')return 'NOHRSC raster value unavailable';
+  if(reason==='INVALID_RASTER_VALUE')return 'NOHRSC raster value invalid';
+  return 'NOHRSC source unavailable';
+}
 function sourceLine(item){
  const nohrsc=item.nohrsc||{},obs=item.observation||{},forecast=item.forecast||{},era5=item.era5||{};
- const nohrscTime=nohrsc.validTime?'NOHRSC analysis valid '+dateTime(nohrsc.validTime)+' · '+ageLabel(item.freshness?.nohrscAgeHours):'NOHRSC analysis time unavailable';
+ const nohrscTime=nohrsc.validTime?'NOHRSC analysis valid '+dateTime(nohrsc.validTime)+' · '+ageLabel(item.freshness?.nohrscAgeHours):nohrscUnavailableLabel(nohrsc);
  const obsTime=obs.timestamp?'NWS observation '+dateTime(obs.timestamp)+' · '+ageLabel(item.freshness?.nwsAgeHours):'NWS station observation unavailable';
  const forecastTime=forecast.updatedAt?'NWS hourly forecast updated '+dateTime(forecast.updatedAt):'NWS hourly forecast update unavailable';
  const era5Time=era5.lastAvailableDate?'ERA5 through '+escapeHtml(era5.lastAvailableDate):'ERA5 archive unavailable';
