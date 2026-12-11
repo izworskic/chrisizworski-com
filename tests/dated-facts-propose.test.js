@@ -114,29 +114,24 @@ test('watch and propose detect changed anchored rates even if old numbers remain
     }
     const target = path.join(root,'data/dated-facts/facts.json');
     fs.mkdirSync(path.dirname(target),{recursive:true});
-    fs.writeFileSync(target, JSON.stringify({schemaVersion:1,facts:{fixture:{label:'Fixture',source:{name:'Fixture',url:'https://example.invalid'},lastVerified:'2026-12-10',schedule:[{from:'2026-01-01',value:{ez:5,cash:6}}],watch:{expect:['5.00','6.00'],anchors:{ez:'New E-ZPass }}}));
+    fs.writeFileSync(target, JSON.stringify({
+      schemaVersion: 1,
+      facts: {
+        fixture: {
+          label: 'Fixture',
+          source: { name: 'Fixture', url: 'https://example.invalid' },
+          lastVerified: '2026-12-10',
+          schedule: [{ from: '2026-01-01', value: { ez: 5, cash: 6 } }],
+          watch: {
+            expect: ['5.00', '6.00'],
+            anchors: { ez: 'New E-ZPass $', cash: 'New cash $' },
+            effectiveDates: [{ from: '2026-01-01', expect: 'effective January 1, 2026' }],
+          },
+        },
+      },
+    }));
     const run = (...args) => spawnSync(process.execPath, ['--input-type=module','-e',
       'globalThis.fetch=async()=>new Response("Historical E-ZPass $5.00 cash $6.00. New E-ZPass $5.50 New cash $6.50 effective January 1, 2026"); process.argv=[process.execPath,'+JSON.stringify(path.join(root,'scripts/dated-facts.mjs'))+',...'+JSON.stringify(args)+']; await import('+JSON.stringify(pathToFileURL(path.join(root,'scripts/dated-facts.mjs')).href)+');'], {encoding:'utf8'});
-    const watch = run('watch','--strict');
-    assert.equal(watch.status,1,watch.stdout + watch.stderr);
-    const result = run('propose','--date','2026-12-11');
-    assert.equal(result.status,0,result.stderr);
-    const latest = JSON.parse(fs.readFileSync(target)).facts.fixture.schedule.at(-1);
-    assert.deepEqual(latest,{from:'2026-12-11',value:{ez:5.5,cash:6.5}});
-  } finally { fs.rmSync(root,{recursive:true,force:true}); }
-});,cash:'New cash }}}));
-    const run = (...args) => spawnSync(process.execPath, ['--input-type=module','-e',
-      'globalThis.fetch=async()=>new Response("Historical E-ZPass $5.00 cash $6.00. New E-ZPass $5.50 New cash $6.50"); process.argv=[process.execPath,'+JSON.stringify(path.join(root,'scripts/dated-facts.mjs'))+',...'+JSON.stringify(args)+']; await import('+JSON.stringify(pathToFileURL(path.join(root,'scripts/dated-facts.mjs')).href)+');'], {encoding:'utf8'});
-    const watch = run('watch','--strict');
-    assert.equal(watch.status,1,watch.stdout + watch.stderr);
-    const result = run('propose','--date','2026-12-11');
-    assert.equal(result.status,0,result.stderr);
-    const latest = JSON.parse(fs.readFileSync(target)).facts.fixture.schedule.at(-1);
-    assert.deepEqual(latest,{from:'2026-12-11',value:{ez:5.5,cash:6.5}});
-  } finally { fs.rmSync(root,{recursive:true,force:true}); }
-});},effectiveDates:[{from:'2026-01-01',expect:'effective January 1, 2026'}]}}}}));
-    const run = (...args) => spawnSync(process.execPath, ['--input-type=module','-e',
-      'globalThis.fetch=async()=>new Response("Historical E-ZPass $5.00 cash $6.00. New E-ZPass $5.50 New cash $6.50"); process.argv=[process.execPath,'+JSON.stringify(path.join(root,'scripts/dated-facts.mjs'))+',...'+JSON.stringify(args)+']; await import('+JSON.stringify(pathToFileURL(path.join(root,'scripts/dated-facts.mjs')).href)+');'], {encoding:'utf8'});
     const watch = run('watch','--strict');
     assert.equal(watch.status,1,watch.stdout + watch.stderr);
     const result = run('propose','--date','2026-12-11');
@@ -370,7 +365,7 @@ test('artifact validator accepts a source-date-corrected schedule and rejects se
   assert.throws(() => validateProposalArtifacts({ ...fixture, proposalFiles: badJson }), /facts.json is not canonical/);
 
   const badAsset = { ...fixture.proposalFiles };
-  badAsset['public/assets/dated-facts-data.js'] += '\\nthrow new Error("untrusted artifact");\\n';
+  badAsset['public/assets/dated-facts-data.js'] += '\nthrow new Error("untrusted artifact");\n';
   assert.throws(() => validateProposalArtifacts({ ...fixture, proposalFiles: badAsset }), /generated data asset/);
 
   const badHtml = { ...fixture.proposalFiles };
