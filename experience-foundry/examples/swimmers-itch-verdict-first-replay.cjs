@@ -26,7 +26,7 @@ async function main(){
    const m=await page.evaluate(()=>{
     const banner=document.querySelector('#swim-verdict-panel'),controls=document.querySelector('.dock-search'),h1=document.querySelector('h1'),map=document.querySelector('#map'),mapRect=map.getBoundingClientRect(),status=document.querySelector('#swim-verdict'),action=document.querySelector('#guide-action-summary'),legend=document.querySelector('#shoreline-legend'),wind=document.querySelector('#wind-legend'),main=document.querySelector('main');
     const ps=[...main.querySelectorAll('p')].filter(p=>p.getClientRects().length).map(p=>({h:p.scrollHeight,ch:p.clientHeight,w:p.scrollWidth,cw:p.clientWidth}));
-    const statusStyle=getComputedStyle(status),bannerStyle=getComputedStyle(banner),legendText=getComputedStyle(legend),legendBg=getComputedStyle(legend);
+    const statusStyle=getComputedStyle(status),bannerStyle=banner?getComputedStyle(banner):{backgroundColor:'rgb(255,255,255)'},legendText=getComputedStyle(legend),legendBg=getComputedStyle(legend);
     return {width:innerWidth,height:innerHeight,statusBeforeControls:!!banner&&!!controls&&banner.compareDocumentPosition(controls)&Node.DOCUMENT_POSITION_FOLLOWING,
      h1BeforeStatus:!!h1&&!!banner&&h1.compareDocumentPosition(banner)&Node.DOCUMENT_POSITION_FOLLOWING,
      statusVisible:!!banner&&banner.getBoundingClientRect().top>=0&&banner.getBoundingClientRect().bottom<=innerHeight,
@@ -39,18 +39,18 @@ async function main(){
    metrics.push({page:'guide',...m});noClip&&=!m.clipped;noOverflow&&=!m.overflow;mainStatusOrder&&=m.statusBeforeControls&&m.h1BeforeStatus&&m.statusVisible&&m.actionVisible;mapPass&&=m.legendVisible&&m.windLegendHidden&&m.mapStroke==='3.5px'&&m.mapVisible;contrastPass&&=m.statusContrast>=4.5&&m.legendContrast>=4.5;
    await page.setContent(higginsDoc,{waitUntil:'domcontentloaded'});
    const h=await page.evaluate(()=>{
-    const main=document.querySelector('main'),hero=document.querySelector('.higgins-hero'),h1=document.querySelector('h1'),status=document.querySelector('.higgins-verdict'),body=document.querySelector('.higgins-body'),r=main.getBoundingClientRect(),s=status.getBoundingClientRect(),b=body.getBoundingClientRect(),statusStyle=getComputedStyle(status.querySelector('h2')),statusBg=getComputedStyle(status),ps=[...main.querySelectorAll('p')].filter(p=>p.getClientRects().length).map(p=>({h:p.scrollHeight,ch:p.clientHeight,w:p.scrollWidth,cw:p.clientWidth}));
-    return {width:innerWidth,mainWidth:Math.round(r.width),heroColumns:getComputedStyle(hero).gridTemplateColumns,bodyColumns:getComputedStyle(body).gridTemplateColumns,
+    const main=document.querySelector('main'),hero=document.querySelector('.higgins-hero'),h1=document.querySelector('h1'),status=document.querySelector('.higgins-verdict'),body=document.querySelector('.higgins-body'),r=main.getBoundingClientRect(),s=status?.getBoundingClientRect(),b=body?.getBoundingClientRect(),statusStyle=status?getComputedStyle(status.querySelector('h2')):{color:'rgb(0,0,0)'},statusBg=status?getComputedStyle(status):{backgroundColor:'rgb(255,255,255)'},ps=[...main.querySelectorAll('p')].filter(p=>p.getClientRects().length).map(p=>({h:p.scrollHeight,ch:p.clientHeight,w:p.scrollWidth,cw:p.clientWidth}));
+    return {width:innerWidth,mainWidth:Math.round(r.width),heroColumns:hero?getComputedStyle(hero).gridTemplateColumns:'',bodyColumns:body?getComputedStyle(body).gridTemplateColumns:'',
      h1BeforeStatus:!!h1&&!!status&&h1.compareDocumentPosition(status)&Node.DOCUMENT_POSITION_FOLLOWING,
      statusBeforeBody:!!status&&!!body&&status.compareDocumentPosition(body)&Node.DOCUMENT_POSITION_FOLLOWING,
-     statusVisible:s.top>=0&&s.bottom<=innerHeight,statusContrast:contrast(statusStyle.color,statusBg.backgroundColor),bodyTop:Math.round(b.top),
+     statusVisible:!!s&&s.top>=0&&s.bottom<=innerHeight,statusContrast:status?contrast(statusStyle.color,statusBg.backgroundColor):0,bodyTop:b?Math.round(b.top):null,
      clipped:ps.some(p=>p.h>p.ch+1||p.w>p.cw+1),overflow:document.documentElement.scrollWidth>innerWidth};
    });
    metrics.push({page:'higgins',...h});noClip&&=!h.clipped;noOverflow&&=!h.overflow;higginsStatusOrder&&=h.h1BeforeStatus&&h.statusBeforeBody&&h.statusVisible;if(width>=1280)higginsWide&&=h.mainWidth>=1200;
   }
  }finally{await browser.close();}
  const hasSources=Array.isArray(evidence.EVIDENCE)&&evidence.EVIDENCE.length===8;
- const sourceTruth=/No live parasite measurements/i.test(html)&&/Wind and temperature (?:do not|cannot) establish swimming safety/i.test(html)&&html.includes('https://www.cdc.gov/swimmers-itch/about/')&&html.includes('mienviro.michigan.gov/nsite/beach/map/results')&&higgins.includes('https://pmc.ncbi.nlm.nih.gov/articles/PMC6267424/')&&higgins.includes('https://doi.org/10.1371/journal.pone.0288948');
+ const sourceTruth=/No live parasite measurements/i.test(html)&&/Wind and temperature (?:do not|cannot) establish swimming safety/i.test(html)&&html.includes('https://www.cdc.gov/swimmers-itch/about/')&&html.includes('mienviro.michigan.gov/nsite/beach/map/results')&&js.includes('gisagocss.state.mi.us')&&js.includes('api.weather.gov')&&js.includes('waterqualitydata.us')&&higgins.includes('https://pmc.ncbi.nlm.nih.gov/articles/PMC6267424/')&&higgins.includes('https://doi.org/10.1371/journal.pone.0288948');
  const identity=html.includes('rel="canonical" href="https://chrisizworski.com/michigan-swimmers-itch/"')&&html.includes('https://chrisizworski.com/#person')&&html.includes('Built by')&&/index,follow/.test(html)&&/Michigan swimmer’s itch guide/i.test(html)&&higgins.includes('rel="canonical" href="https://chrisizworski.com/michigan-swimmers-itch/higgins-lake/"')&&higgins.includes('Built by')&&higgins.includes('https://chrisizworski.com/#person');
  const cases=[
   {id:'verdict-before-controls',passed:mainStatusOrder&&higginsStatusOrder,observed:'First-screen verdict ordering at all widths: '+obs(metrics.filter(x=>x.page==='guide'||x.page==='higgins').map(x=>({page:x.page,width:x.width,statusBeforeControls:x.statusBeforeControls??x.statusBeforeBody,h1BeforeStatus:x.h1BeforeStatus,statusVisible:x.statusVisible,actionVisible:x.actionVisible})))},
