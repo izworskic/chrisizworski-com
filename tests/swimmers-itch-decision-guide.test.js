@@ -12,7 +12,7 @@ test("remembered action and decision layouts stay balanced across phone, tablet 
  assert.match(css,/\.dock-search \.dock-return #forget-last\{[^}]*white-space:nowrap/);
  assert.match(css,/grid-template-areas:"answer map" "details map"/);
  assert.match(css,/grid-template-areas:"answer" "map" "details"/);
- assert.match(css,/\.higgins-body\{grid-template-columns:minmax\(0,1fr\)/);
+ assert.match(css,/\.higgins-body\s*\{\s*grid-template-columns:minmax\(0,1fr\)/);
  assert.match(css,/\.higgins-research-card\{padding:22px 22px 20px\}/);
  assert.match(css,/\.higgins-research-card\{padding:18px\}/);
  assert.equal((higgins.match(/class="higgins-research-card"/g)||[]).length,3);

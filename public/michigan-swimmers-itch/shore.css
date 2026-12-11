@@ -583,8 +583,7 @@ body:has(.dock-intro) .mast,body:has(.dock-intro) footer,body:has(.higgins-guide
   }
 }
 
-/* Stack the decision, map and evidence at tablet widths; on desktop keep the map
-   alongside the complete decision/evidence rail instead of an empty left panel. */
+/* Keep the map beside the complete decision/evidence rail at tablet and desktop widths. */
 @media(min-width:681px) and (max-width:900px){
   #main-answer.desk{
     grid-template-columns:minmax(0,1fr) minmax(0,1fr);
