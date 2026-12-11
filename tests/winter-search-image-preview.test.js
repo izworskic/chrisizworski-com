@@ -12,6 +12,7 @@ const routes = {
   'soo-locks': ['/assets/visual-discovery/soo-locks-social.jpg', 1200, 630, /Historic photograph of Burns Harbor and John J\. Boland.*May 30, 2012/i],
   'michigan-snow-totals': ['/assets/visual-discovery/michigan-snow-totals-social.jpg', 1200, 630, /Heavy snow falls at night.*National Weather Service Marquette.*May 2023.*Daniel Jablonski/i],
   'heirloom-tomatoes-michigan': ['/assets/visual-discovery/heirloom-tomatoes-michigan-social.jpg', 1200, 630, /Yellow heirloom tomatoes.*Freighter View Farms.*Chris Izworski/i],
+  'great-lakes-freighter-tracking': ['/assets/visual-discovery/great-lakes-freighter-tracking-social.jpg', 1200, 630, /Archival photograph.*Edgar B\\. Speer.*date unknown.*no live vessel positions shown/i],
 };
 
 for (const [slug, [asset, width, height, alt]] of Object.entries(routes)) {
