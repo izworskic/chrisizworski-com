@@ -67,7 +67,7 @@ async function main() {
     assert.deepEqual(schemaEntries, expectedTrails.map(entry => 'https://xcski.chrisizworski.com/trails/' + entry[0] + '/'));
     const lastmod = checkSitemapLastmod();
 
-    browser = await chromium.launch({ headless: true, args: ['--no-sandbox', '--disable-dev-shm-usage'] });
+    browser = await chromium.launch({ headless: true, executablePath: process.env.CHROME_PATH || undefined, args: ['--no-sandbox', '--disable-dev-shm-usage'] });
     const context = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1 });
     const page = await context.newPage();
     const runtimeErrors = [];
