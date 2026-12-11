@@ -116,6 +116,18 @@ async function main() {
       assert.equal(await page.locator('#xc-fit').inputValue(), 'all', 'Default capability must be neutral at ' + width + 'px');
       assert.equal(metrics.matchColumns, width <= 560 ? 1 : 2, 'Trail cards must reflow at ' + width + 'px');
 
+      const actionPositions = await page.evaluate(() => {
+        const top = document.querySelector('#xc-weekend-planner').getBoundingClientRect().top;
+        const loc = selector => { const b = document.querySelector(selector).getBoundingClientRect(); return { top: Math.round(b.top-top), bottom: Math.round(b.bottom-top), height: Math.round(b.height) }; };
+        return { observed: loc('[data-placement="xc-weekend-observed"]'), forecast: loc('[data-placement="xc-weekend-forecast"]'), trip: loc('#xc-trip-check summary'), results: loc('#xc-match-list') };
+      });
+      for (const key of ['observed','forecast','trip']) {
+        assert.ok(actionPositions[key].bottom <= actionPositions.results.top, key + ' must precede all result cards at ' + width);
+        assert.ok(actionPositions[key].height >= 44, key + ' must meet touch baseline at ' + width);
+      }
+      assert.ok(actionPositions.trip.bottom <= 650, 'Trip check must be reachable within 650px of the planner start at ' + width);
+      metrics.actionPositions = actionPositions;
+
       const axe = await page.evaluate(async () => {
         const result = await window.axe.run(document, {
           runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'] }
@@ -138,6 +150,9 @@ async function main() {
         fullPage: false,
         animations: 'disabled'
       });
+      await page.locator('#xc-weekend-planner').evaluate(el => el.scrollIntoView({block:'start',behavior:'instant'}));
+      await page.screenshot({path:path.join(outDir, 'xc-weekend-' + width + '-planner.png'), animations:'disabled'});
+      await page.evaluate(() => window.scrollTo({top:0,behavior:'instant'}));
       await page.screenshot({
         path: path.join(outDir, 'xc-weekend-' + width + '.png'),
         fullPage: true,
@@ -264,6 +279,7 @@ async function main() {
       shareableShortlist: 'PASS',
       browserHistoryRestoration: 'PASS',
       shareActionBeforeResults: 'PASS',
+      evidenceAndTripCheckBeforeResultsAtAllWidths: 'PASS',
       primaryTouchTargets: 'PASS'
     };
 

@@ -69,11 +69,6 @@
     <label for="xc-region">Region<select id="xc-region"><option value="all">Anywhere in Michigan</option><option value="southeast">Southeast</option><option value="north">Northern Lower Peninsula</option><option value="up">Upper Peninsula</option></select></label>
     <label for="xc-fit">What matters<select id="xc-fit"><option value="all">Any trail capability</option><option value="snowmaking">Snowmaking options</option><option value="classic">Confirmed classic facility</option><option value="skate">Confirmed skate facility</option><option value="rentals">Rental availability to check</option><option value="lighted">Lighted loops</option></select></label>
   </div>
-  <div class="xc-match-tools"><p class="xc-match-note" id="xc-match-note" role="status" aria-live="polite">Eight trail systems in this reference set. Choose a region or capability to narrow the list. Capabilities are not current operations.</p><div class="xc-share-controls"><button class="xc-share" id="xc-share-shortlist" type="button" hidden>Copy shortlist link</button><span class="xc-share-status" id="xc-share-status" role="status" aria-live="polite"></span></div></div>
-  <div class="xc-match-list" id="xc-match-list">
-    <article><span class="xc-region-label">Brighton · Southeast</span><h3>Huron Meadows</h3><p>Classic, skate and Bucks Run snowmaking.</p><a href="https://www.metroparks.com/park-closures/" target="_blank" rel="noopener noreferrer">Check official winter status ↗</a></article>
-    <article><span class="xc-region-label">Frederic · Northern Lower</span><h3>Forbush Corner Nordic</h3><p>Classic, skate, rentals and snowmaking.</p><a href="https://www.forbushcorner.com/nordicPulse.html" target="_blank" rel="noopener noreferrer">Check official grooming report ↗</a></article>
-  </div>
   <div class="xc-evidence"><div><strong>Observed snowfall</strong><a href="/michigan-snow-totals/" data-track-tool="michigan-snow-totals" data-placement="xc-weekend-observed">Dated NWS reports ↗</a><small>Measured new snow, not trail base.</small></div><div><strong>Weekend forecast</strong><a href="https://xcski.chrisizworski.com/" data-track-tool="xc-ski-live" data-placement="xc-weekend-forecast">Live XC outlook ↗</a><small>Modeled snow and weather, not grooming.</small></div></div>
   <details id="xc-trip-check" hidden><summary>Check my chosen trail before leaving</summary>
     <p class="xc-check-intro">Your own checks, not an automated live trail report. Use the operator's report for the intended day and technique. The result is a trip-planning prompt, not a safety rating.</p>
@@ -85,6 +80,11 @@
       <label class="xc-check-toggle"><input id="xc-forecast-check" type="checkbox"> I checked the forecast and access for my planned visit.</label>
     </div><p id="xc-report-age" class="xc-match-note" role="status">Report age: unverified.</p><button class="xc-reset" type="button" id="xc-reset">Reset my checks</button>
   </details>
+  <div class="xc-match-tools"><p class="xc-match-note" id="xc-match-note" role="status" aria-live="polite">Eight trail systems in this reference set. Choose a region or capability to narrow the list. Capabilities are not current operations.</p><div class="xc-share-controls"><button class="xc-share" id="xc-share-shortlist" type="button" hidden>Copy shortlist link</button><span class="xc-share-status" id="xc-share-status" role="status" aria-live="polite"></span></div></div>
+  <div class="xc-match-list" id="xc-match-list">
+    <article><span class="xc-region-label">Brighton · Southeast</span><h3>Huron Meadows</h3><p>Classic, skate and Bucks Run snowmaking.</p><a href="https://www.metroparks.com/park-closures/" target="_blank" rel="noopener noreferrer">Check official winter status ↗</a></article>
+    <article><span class="xc-region-label">Frederic · Northern Lower</span><h3>Forbush Corner Nordic</h3><p>Classic, skate, rentals and snowmaking.</p><a href="https://www.forbushcorner.com/nordicPulse.html" target="_blank" rel="noopener noreferrer">Check official grooming report ↗</a></article>
+  </div>
   <noscript><p>JavaScript is off. The two starter choices above remain available; compare all eight trail systems in the guide below. Current grooming remains unverified.</p></noscript>
 </div>
 <div class="hero-actions"><a class="button" href="https://xcski.chrisizworski.com/" data-track-tool="xc-ski-live" data-placement="xc-authority-hero">Open live XC conditions</a><a class="button secondary" href="#trail-picks">Compare Michigan trails</a><a class="button secondary" href="/michigan-ice/" data-track-tool="michigan-ice" data-placement="xc-authority-hero">Check Michigan ice</a></div><p class="xc-related">Other winter decisions: <a href="/michigan-ice/" data-track-tool="michigan-ice" data-placement="xc-authority-related">Michigan ice</a> · <a href="/snowmobile/" data-track-tool="michigan-snowmobile" data-placement="xc-authority-related">Snowmobile conditions</a> · <a href="/lake-effect-snow/" data-track-tool="lake-effect-snow" data-placement="xc-authority-related">NWS forecast vs. measured snow</a>.</p><p class="xc-byline">Built by <a href="/chris-izworski/">Chris Izworski</a></p></div></section>
@@ -99,7 +99,7 @@
 </div></section>
 <section class="decision-strip" aria-label="How to use this guide"><div class="wrap signal-card"><div><p class="kicker">Today’s decision flow</p><strong>Snow → grooming → fit</strong><p>No single statewide feed can honestly tell you that every trail is groomed right now. This page separates regional snow context from operator-confirmed trail condition reports.</p></div><div class="signal-list"><span><b>1.</b> Regional snow signal</span><span><b>2.</b> Latest grooming report</span><span><b>3.</b> Classic / skate / rentals</span><span><b>4.</b> Drive only after checking</span></div></div></section>
 <section class="section" id="how-to-pick"><div class="wrap"><p class="eyebrow">Choose the right day, not just the right trail</p><h2>What makes a Michigan XC ski day worth the drive?</h2><p class="section-intro">Michigan’s DNR notes that many trail-condition reports are maintained by volunteer partners and third parties. That makes a statewide planning layer useful, but it also means the operator or groomer remains the final word on the actual trail surface.</p><div class="xc-field-plate">
-  <figure class="xc-track-figure">
+  <div class="xc-track-figure" role="group" aria-label="Nordic trail surface illustration">
     <svg id="xc-track-surface-diagram" viewBox="0 0 720 280" role="img" aria-labelledby="xc-track-surface-title xc-track-surface-desc" xmlns="http://www.w3.org/2000/svg">
       <title id="xc-track-surface-title">Classic tracks and skate lane on a Nordic ski trail</title>
       <desc id="xc-track-surface-desc">A simplified top-down illustration. Two narrow parallel grooves represent classic tracks; a wider packed lane with angled skate marks represents a skate surface. This is not a trail map or a current grooming report.</desc>
@@ -119,8 +119,8 @@
       <div><span class="xc-legend-mark classic" aria-hidden="true"></span><span><strong>Classic tracks</strong><small>Two parallel grooves</small></span></div>
       <div><span class="xc-legend-mark skate" aria-hidden="true"></span><span><strong>Skate lane</strong><small>Wider packed surface</small></span></div>
     </div>
-    <figcaption>Illustrative surface only. Preparation varies by trail; this is not a trail map or a current grooming report.</figcaption>
-  </figure>
+    <p class="xc-track-caption">Illustrative surface only. Preparation varies by trail; this is not a trail map or a current grooming report.</p>
+  </div>
   <ol class="xc-field-steps">
     <li><span class="xc-step-number" aria-hidden="true">01</span><div><h3>Read the regional snow signal</h3><p>Fresh snow, temperature and recent thaw help narrow the region. Use the live XC tool first, then <a href="/michigan-snow-totals/" data-track-tool="michigan-snow-totals" data-placement="xc-how-to-pick-snow">Michigan Snow Totals</a> for dated snowfall observations.</p></div></li>
     <li><span class="xc-step-number" aria-hidden="true">02</span><div><h3>Confirm the prepared surface</h3><p>Classic grooves and a skate lane are different grooming jobs. Open the named operator report and check its date, location and technique.</p></div></li>

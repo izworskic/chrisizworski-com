@@ -6,15 +6,10 @@ const path = require("node:path");
 const root = path.join(__dirname, "..");
 const html = readFileSync(path.join(root, "public/michigan-cross-country-skiing/index.html"), "utf8");
 
-test("XC guide uses no static still-photo treatment; its only figure is an explanatory SVG schematic", () => {
+test("XC guide has no static still-photo treatment", () => {
   assert.doesNotMatch(html, /<img\b/i);
   assert.doesNotMatch(html, /<picture\b/i);
-  const figures = [...html.matchAll(/<figure\b[\s\S]*?<\/figure>/gi)];
-  assert.equal(figures.length, 1, "Only the single explanatory Nordic surface figure is allowed");
-  assert.match(figures[0][0], /<figure class="xc-track-figure">/i);
-  assert.match(figures[0][0], /<svg\b/i);
-  assert.match(figures[0][0], /aria-labelledby="xc-track-surface-title xc-track-surface-desc"/i);
-  assert.doesNotMatch(figures[0][0], /<img\b|<picture\b/i);
+  assert.doesNotMatch(html, /<figure\b/i);
   assert.doesNotMatch(html, /og:image/i);
   assert.doesNotMatch(html, /primaryImageOfPage/i);
   assert.doesNotMatch(html, /upload\.wikimedia\.org/i);
