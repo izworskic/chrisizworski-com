@@ -171,8 +171,8 @@ async function main() {
     assert.equal(await page.locator('#xc-match-list article').count(), 2);
     report.interactions.shareableShortlist = 'PASS';
     report.interactions.browserHistoryRestoration = 'PASS';
-    await page.goto(baseUrl, { waitUntil: 'domcontentloaded' });
-    await page.waitForFunction(() => document.querySelector('#xc-choices') && !document.querySelector('#xc-choices').hidden);
+    await page.locator('#xc-region').selectOption('all');
+    await page.locator('#xc-fit').selectOption('all');
 
     await page.locator('#xc-region').selectOption('up');
     await page.locator('#xc-fit').selectOption('snowmaking');
