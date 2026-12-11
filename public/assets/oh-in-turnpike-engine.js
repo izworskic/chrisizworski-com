@@ -1,19 +1,31 @@
 ((root, factory) => {
   'use strict';
-  const api = factory();
-  if (typeof module === 'object' && module.exports) module.exports = api;
+  const isNode = typeof module === 'object' && module.exports;
+  const DatedFacts = isNode ? require('./dated-facts.js') : root.DatedFacts;
+  const data = isNode ? require('./dated-facts-data.js') : root.DatedFactsData;
+  const api = factory(DatedFacts.create(data));
+  if (isNode) module.exports = api;
   else root.OhInTurnpikeEngine = api;
-})(typeof globalThis !== 'undefined' ? globalThis : this, () => {
+})(typeof globalThis !== 'undefined' ? globalThis : this, (facts) => {
   'use strict';
 
   // Verified 2026 Class 1 (2-axle passenger) full-length schedules:
   // Ohio Turnpike (241 mi): Westbound $19.00 E-ZPass vs $27.75 Cash; Eastbound $16.00 E-ZPass vs $23.50 Cash.
   // Indiana Toll Road (157 mi): ~$16.80 midpoint (~$16.21-$17.44 across 2026 schedule periods; cash nearly identical).
   // Chicago Skyway add-on (2026): $8.10.
-  const OHIO_FULL = {
-    westbound: { ezpass: 19.00, cash: 27.75 },
-    eastbound: { ezpass: 16.00, cash: 23.50 },
-  };
+  // Ohio amounts come from data/dated-facts/facts.json ("oh-turnpike-full"). 2026 is the
+  // Commission's published full-length toll. 2027 is the scheduled 2.7% step rounded to the
+  // quarter dollar; it matches the Commission's 2027 schedule for the westbound E-ZPass trip
+  // ($19.50), and the other 2027 amounts are estimates.
+  function ohioFullOn(date) {
+    const v = facts.valueOn('oh-turnpike-full', null, date) || {};
+    return {
+      westbound: { ezpass: v.ezWb, cash: v.cashWb },
+      eastbound: { ezpass: v.ezEb, cash: v.cashEb },
+      estimate: Boolean(v.estimate),
+    };
+  }
+  const OHIO_FULL = ohioFullOn();
   const INDIANA_FULL = { ezpass: 16.80, cash: 16.80 };
   const CHICAGO_SKYWAY = 8.10;
 
@@ -26,7 +38,9 @@
     direction = 'westbound', // 'westbound', 'eastbound'
     includeSkyway = false,
     roundTrip = false,
+    date,
   } = {}) {
+    const OHIO_FULL = ohioFullOn(date);
     const dir = direction === 'eastbound' ? 'eastbound' : 'westbound';
     const ohRates = OHIO_FULL[dir];
     const includeOh = scope === 'combined' || scope === 'ohio-only';
@@ -68,12 +82,14 @@
       cashCardUsd,
       savingsUsd,
       ohioRates: OHIO_FULL,
+      ohioEstimate: OHIO_FULL.estimate,
       indianaRates: INDIANA_FULL,
     };
   }
 
   return {
     OHIO_FULL,
+    ohioFullOn,
     INDIANA_FULL,
     CHICAGO_SKYWAY,
     calculateOhInTrip,

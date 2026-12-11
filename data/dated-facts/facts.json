@@ -525,6 +525,118 @@
         }
       ],
       "showEffective": false
+    },
+    "pa-turnpike-rate": {
+      "label": "PA Turnpike Class 1 E-ZPass rate: per mile plus a fee per tolling segment; Toll By Plate is double",
+      "timeZone": "America/New_York",
+      "source": {
+        "name": "Pennsylvania Turnpike: Understanding the PA Turnpike's 2027 toll rates (Jul 8, 2026)",
+        "url": "https://www.paturnpike.com/media-center/pa-turnpike-blog/details/blog/2026/07/08/understanding-the-pa-turnpikes-2027-toll-rates"
+      },
+      "lastVerified": "2026-12-11",
+      "reviewEveryDays": 120,
+      "watch": {
+        "expect": [
+          ".075",
+          "1.17"
+        ]
+      },
+      "schedule": [
+        {
+          "from": "2026-01-04",
+          "value": {
+            "ezPerMile": 0.073,
+            "ezSegment": 1.13,
+            "platePerMile": 0.146,
+            "plateSegment": 2.26,
+            "plateMultiplier": 2,
+            "exampleEz": 41.11,
+            "examplePlate": 82.22
+          }
+        },
+        {
+          "from": "2027-01-03",
+          "value": {
+            "ezPerMile": 0.075,
+            "ezSegment": 1.17,
+            "platePerMile": 0.15,
+            "plateSegment": 2.34,
+            "plateMultiplier": 2,
+            "exampleEz": 42.41,
+            "examplePlate": 84.82
+          }
+        }
+      ],
+      "note": "2027 is a 3.5% increase effective Jan 3, 2027; E-ZPass saves 50% versus Toll By Plate. exampleEz/examplePlate are estimates for Pittsburgh (Exit 57) to Valley Forge (Exit 326): 269 miles and about 19 segments."
+    },
+    "oh-turnpike-full": {
+      "label": "Ohio Turnpike full length, Class 1 passenger car (2026 from the Commission; 2027 is the scheduled 2.7% step rounded to the quarter dollar)",
+      "timeZone": "America/New_York",
+      "source": {
+        "name": "Ohio Turnpike and Infrastructure Commission: new toll rate schedules begin in January 2026",
+        "url": "https://www.ohioturnpike.org/docs/default-source/2024-commission-meetings/news-release----new-toll-rate-schedules-begin-in-january-2026.pdf"
+      },
+      "lastVerified": "2026-12-11",
+      "reviewEveryDays": 120,
+      "watch": {
+        "expect": [
+          "$19",
+          "27.75"
+        ]
+      },
+      "schedule": [
+        {
+          "from": "2026-01-01",
+          "value": {
+            "ezWb": 19.0,
+            "ezEb": 16.0,
+            "cashWb": 27.75,
+            "cashEb": 23.5,
+            "estimate": false
+          }
+        },
+        {
+          "from": "2027-01-01",
+          "value": {
+            "ezWb": 19.5,
+            "ezEb": 16.5,
+            "cashWb": 28.5,
+            "cashEb": 24.25,
+            "estimate": true
+          }
+        }
+      ],
+      "note": "The Commission's 2027 Schedule of Tolls (2024-2028 plan) sums to $19.50 westbound with E-ZPass, matching the 2.7% estimate."
+    },
+    "nj-tolls-level": {
+      "label": "NJ Turnpike and Garden State Parkway toll level relative to 2026 (3% step on January 1, 2027)",
+      "timeZone": "America/New_York",
+      "source": {
+        "name": "News 12 New Jersey: NJ Turnpike, Garden State Parkway tolls set to rise 3% on Jan. 1 (Nov 18, 2026)",
+        "url": "https://newjersey.news12.com/2026/11/18/nj-turnpike-garden-state-parkway-tolls-set-to-rise-3-on-jan-1/45EfrtEx4uiM28tewNmiWn"
+      },
+      "lastVerified": "2026-12-11",
+      "reviewEveryDays": 120,
+      "watch": {
+        "expect": [
+          "3%"
+        ]
+      },
+      "schedule": [
+        {
+          "from": "2026-01-01",
+          "value": {
+            "factor": 1.0
+          }
+        },
+        {
+          "from": "2027-01-01",
+          "value": {
+            "factor": 1.03
+          }
+        }
+      ],
+      "showEffective": false
     }
   },
   "pages": {
@@ -586,6 +698,65 @@
     },
     "public/washington-good-to-go-tolls/index.html": {
       "phrases": []
+    },
+    "public/pennsylvania-turnpike-tolls/index.html": {
+      "phrases": [
+        "Calculate {{pa-turnpike-rate.year}} PA Turnpike tolls (about {{pa-turnpike-rate.exampleEz|usd}} E-ZPass vs {{pa-turnpike-rate.examplePlate|usd}} Toll By Plate Pittsburgh to Philly), Open Road Tolling rules and per-mile savings.",
+        "{{pa-turnpike-rate.year}} Pittsburgh to Philadelphia E-ZPass (about {{pa-turnpike-rate.exampleEz|usd}}) vs Toll By Plate ({{pa-turnpike-rate.examplePlate|usd}}) comparison",
+        "Driving a standard 2-axle passenger car from Pittsburgh (Exit 57) to Philadelphia / Valley Forge (Exit 326) costs about {{pa-turnpike-rate.exampleEz|usd}} with E-ZPass versus about {{pa-turnpike-rate.examplePlate|usd}} by Toll By Plate, so any valid E-ZPass saves about half.",
+        "Estimate {{pa-turnpike-rate.year}} Pennsylvania Turnpike Open Road Tolling fares: E-ZPass (${{pa-turnpike-rate.ezPerMile}}/mi + {{pa-turnpike-rate.ezSegment|usd}} per segment) vs Toll By Plate (double rate).",
+        "Mainline Class 1 trips follow a distance formula of ${{pa-turnpike-rate.ezPerMile}} per mile plus a {{pa-turnpike-rate.ezSegment|usd}} fee for each tolling segment with E-ZPass, or ${{pa-turnpike-rate.platePerMile}} per mile plus {{pa-turnpike-rate.plateSegment|usd}} per segment via Toll By Plate under Open Road Tolling.",
+        "Calculate PA Turnpike {{pa-turnpike-rate.year}} E-ZPass vs Toll By Plate",
+        "Calculate {{pa-turnpike-rate.year}} Pennsylvania Turnpike E-",
+        "Compare {{pa-turnpike-rate.year}} Pennsylvania Turnpike E-",
+        "Does the PA Turnpike take cash in {{pa-turnpike-rate.year}}",
+        "How are PA Turnpike {{pa-turnpike-rate.year}} Class",
+        "Modeled from published {{pa-turnpike-rate.year}} Pennsylvania Turnpike Co",
+        "PA Turnpike Toll Calculator {{pa-turnpike-rate.year}}",
+        "PA Turnpike {{pa-turnpike-rate.year}} Questions",
+        "Pennsylvania Turnpike {{pa-turnpike-rate.year}} Toll Estimator",
+        "pike from Pittsburgh to Philadelphia in {{pa-turnpike-rate.year}}",
+        "{{pa-turnpike-rate.year}} Class",
+        "{{pa-turnpike-rate.year}} E-ZPass vs. Toll By Plat",
+        "{{pa-turnpike-rate.year}} PA Turnpike Mainline Ben"
+      ]
+    },
+    "public/ohio-indiana-turnpike-tolls/index.html": {
+      "phrases": [
+        "{{oh-turnpike-full.year}} Ohio Turnpike directional Westbound ({{oh-turnpike-full.ezWb|usd}}) vs Eastbound ({{oh-turnpike-full.ezEb|usd}}) Class 1 tolls",
+        "cutting a full Westbound crossing from {{oh-turnpike-full.cashWb|usd}} to {{oh-turnpike-full.ezWb|usd}}.",
+        "trip cost {{oh-turnpike-full.ezWb|usd}} E-ZPass ({{oh-turnpike-full.cashWb|usd}} cash/card) Westbound from Pennsylvania to Indiana, versus {{oh-turnpike-full.ezEb|usd}} E-ZPass ({{oh-turnpike-full.cashEb|usd}} cash/card) Eastbound.",
+        "Calculate {{oh-turnpike-full.year}} Ohio Turnpike Westbound ({{oh-turnpike-full.ezWb|usd}}/{{oh-turnpike-full.cashWb|usd}}) vs Eastbound ({{oh-turnpike-full.ezEb|usd}}/{{oh-turnpike-full.cashEb|usd}}) and Indiana Toll Road fares plus optional Chicago Skyway.",
+        "Compare {{oh-turnpike-full.year}} Ohio Turnpike ({{oh-turnpike-full.ezWb|usd}} WB / {{oh-turnpike-full.ezEb|usd}} EB E-ZPass vs cash) and Indiana Toll Road full-length fares, E-ZPass savings and I-80/I-90 tolls.",
+        "Compare {{oh-turnpike-full.year}} Ohio Turnpike directional E-ZPass vs cash tolls ({{oh-turnpike-full.ezWb|usd}} WB / {{oh-turnpike-full.ezEb|usd}} EB) and Indiana Toll Road full-length I-80/I-90 fares.",
+        "across the Ohio Turnpike ({{oh-turnpike-full.ezWb|usd}} Westbound / {{oh-turnpike-full.ezEb|usd}} Eastbound E-ZPass)",
+        "ike &amp; Indiana Toll Road Calculator ({{oh-turnpike-full.year}})",
+        "{{oh-turnpike-full.year}} Ohio Turnpike &amp; Indi",
+        "urnpike & Indiana Toll Road Calculator ({{oh-turnpike-full.year}})",
+        "es E-ZPass save on the Ohio Turnpike in {{oh-turnpike-full.year}}",
+        "Compare {{oh-turnpike-full.year}} full-length Class",
+        "{{oh-turnpike-full.year}} Toll Breakdown",
+        "{{oh-turnpike-full.year}} Full-Length Class",
+        "Ohio &amp; Indiana Turnpike Questions ({{oh-turnpike-full.year}})",
+        "Modeled from published {{oh-turnpike-full.year}} Ohio Turnpike and Indian"
+      ]
+    },
+    "public/nj-turnpike-parkway-tolls/index.html": {
+      "phrases": [
+        "p; Garden State Parkway Toll Calculator {{nj-tolls-level.year}}",
+        "Estimate {{nj-tolls-level.year}} NJ Turnpike and Garden S",
+        "Calculate {{nj-tolls-level.year}} New Jersey Turnpike and",
+        "Estimate {{nj-tolls-level.year}} NJ Turnpike &amp; Garden",
+        "& Garden State Parkway Toll Calculator {{nj-tolls-level.year}}",
+        "Estimate {{nj-tolls-level.year}} New Jersey Turnpike and",
+        "NJ Turnpike & Garden State Parkway {{nj-tolls-level.year}} Estimator",
+        "{{nj-tolls-level.year}} NJTA",
+        "Garden State Parkway tolls increase in {{nj-tolls-level.year}}",
+        "toll increase across vehicle classes in {{nj-tolls-level.year}}.",
+        "NJTA {{nj-tolls-level.year}}",
+        "Estimated {{nj-tolls-level.year}} Toll",
+        "NJ Turnpike &amp; Parkway {{nj-tolls-level.year}} Questions"
+      ]
     }
   }
 }

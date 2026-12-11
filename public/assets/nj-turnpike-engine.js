@@ -1,12 +1,17 @@
 ((root, factory) => {
   'use strict';
-  const api = factory();
-  if (typeof module === 'object' && module.exports) module.exports = api;
+  const isNode = typeof module === 'object' && module.exports;
+  const DatedFacts = isNode ? require('./dated-facts.js') : root.DatedFacts;
+  const data = isNode ? require('./dated-facts-data.js') : root.DatedFactsData;
+  const api = factory(DatedFacts.create(data));
+  if (isNode) module.exports = api;
   else root.NjTurnpikeEngine = api;
-})(typeof globalThis !== 'undefined' ? globalThis : this, () => {
+})(typeof globalThis !== 'undefined' ? globalThis : this, (facts) => {
   'use strict';
 
-  // Official NJTA 2026 rules (+3% annual adjustment):
+  // Route amounts are 2026 estimates. The toll level comes from data/dated-facts/facts.json
+  // ("nj-tolls-level"): 1.00 in 2026, 1.03 from Jan 1, 2027 (the NJTA's 3% step).
+  // NJTA rules:
   // NJ Turnpike Peak Hours: M-F 7:00-9:00 AM, M-F 4:30-6:30 PM, and all day Saturday & Sunday.
   // NJ-issued E-ZPass gets off-peak discount (outside peak hours); out-of-state E-ZPass is billed standard E-ZPass rate.
   // Cash/Toll-By-Plate avoids transponder discounts and pays higher non-tag rates.
@@ -63,13 +68,15 @@
     tagOrigin = 'nj_ezpass', // 'nj_ezpass', 'out_of_state_ezpass', 'cash_plate'
     period = 'peak', // 'peak', 'off_peak'
     roundTrip = false,
+    date,
   } = {}) {
     const route = ROUTES.find((r) => r.id === routeId) || ROUTES[0];
+    const level = Number((facts.valueOn('nj-tolls-level', null, date) || {}).factor) || 1;
     const mult = roundTrip ? 2 : 1;
 
-    let baseOffPeak = route.njEzOffPeakUsd;
-    let basePeak = route.njEzPeakUsd;
-    let baseCash = route.cashPlateUsd;
+    let baseOffPeak = roundCents(route.njEzOffPeakUsd * level);
+    let basePeak = roundCents(route.njEzPeakUsd * level);
+    let baseCash = roundCents(route.cashPlateUsd * level);
     if (route.id === 'custom') {
       basePeak = Math.max(0, Math.min(150, Number(customPeakUsd) || 0));
       baseOffPeak = roundCents(basePeak * 0.75);
@@ -102,6 +109,7 @@
       standardEzTotal: roundCents(basePeak * mult),
       cashTotal: roundCents(baseCash * mult),
       verdictHeadline,
+      estimate: true,
       note: route.note,
     };
   }

@@ -8,15 +8,22 @@ const root = path.resolve(__dirname, '..');
 const pa = require(path.join(root, 'lib/pa-turnpike.cjs'));
 const html = fs.readFileSync(path.join(root, 'public/pennsylvania-turnpike-tolls/index.html'), 'utf8');
 
-test('PA Turnpike calculator computes Pittsburgh-to-Philly exact 2026 spread and per-mile formula', () => {
-  const full = pa.calculatePaTurnpike({ routeId: 'pgh-phl', roundTrip: false });
-  assert.equal(full.ezPassUsd, 41.17);
-  assert.equal(full.tollByPlateUsd, 82.34);
-  assert.equal(full.savingsUsd, 41.17);
+test('PA Turnpike calculator applies the per-mile rate and segment fees, with the Jan 3, 2027 step', () => {
+  const date = '2026-12-11';
+  // 269 mi x $0.073 + 19 segments x $1.13; Toll By Plate double
+  const full = pa.calculatePaTurnpike({ routeId: 'pgh-phl', roundTrip: false, date });
+  assert.equal(full.ezPassUsd, 41.11);
+  assert.equal(full.tollByPlateUsd, 82.22);
+  assert.equal(full.estimate, true);
 
-  const custom = pa.calculatePaTurnpike({ routeId: 'custom', customMiles: 100, roundTrip: true });
-  assert.equal(custom.ezPassUsd, 16.86);
-  assert.equal(custom.tollByPlateUsd, 33.72);
+  const custom = pa.calculatePaTurnpike({ routeId: 'custom', customMiles: 100, roundTrip: true, date });
+  assert.equal(custom.segments, 7);
+  assert.equal(custom.ezPassUsd, 30.42);
+  assert.equal(custom.tollByPlateUsd, 60.84);
+
+  // 2027: $0.075/mi + $1.17 per segment from Jan 3, 2027 (still 2026 rates on Jan 2)
+  assert.equal(pa.calculatePaTurnpike({ routeId: 'pgh-phl', date: '2027-01-02' }).ezPassUsd, 41.11);
+  assert.equal(pa.calculatePaTurnpike({ routeId: 'pgh-phl', date: '2027-01-03' }).ezPassUsd, 42.41);
 });
 
 test('PA Turnpike HTML satisfies canonical, Person JSON-LD, Auto ads, GA4, and FAQ parity', () => {

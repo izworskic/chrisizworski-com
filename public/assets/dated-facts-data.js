@@ -529,6 +529,118 @@
         }
       ],
       "showEffective": false
+    },
+    "pa-turnpike-rate": {
+      "label": "PA Turnpike Class 1 E-ZPass rate: per mile plus a fee per tolling segment; Toll By Plate is double",
+      "timeZone": "America/New_York",
+      "source": {
+        "name": "Pennsylvania Turnpike: Understanding the PA Turnpike's 2027 toll rates (Jul 8, 2026)",
+        "url": "https://www.paturnpike.com/media-center/pa-turnpike-blog/details/blog/2026/07/08/understanding-the-pa-turnpikes-2027-toll-rates"
+      },
+      "lastVerified": "2026-12-11",
+      "reviewEveryDays": 120,
+      "watch": {
+        "expect": [
+          ".075",
+          "1.17"
+        ]
+      },
+      "schedule": [
+        {
+          "from": "2026-01-04",
+          "value": {
+            "ezPerMile": 0.073,
+            "ezSegment": 1.13,
+            "platePerMile": 0.146,
+            "plateSegment": 2.26,
+            "plateMultiplier": 2,
+            "exampleEz": 41.11,
+            "examplePlate": 82.22
+          }
+        },
+        {
+          "from": "2027-01-03",
+          "value": {
+            "ezPerMile": 0.075,
+            "ezSegment": 1.17,
+            "platePerMile": 0.15,
+            "plateSegment": 2.34,
+            "plateMultiplier": 2,
+            "exampleEz": 42.41,
+            "examplePlate": 84.82
+          }
+        }
+      ],
+      "note": "2027 is a 3.5% increase effective Jan 3, 2027; E-ZPass saves 50% versus Toll By Plate. exampleEz/examplePlate are estimates for Pittsburgh (Exit 57) to Valley Forge (Exit 326): 269 miles and about 19 segments."
+    },
+    "oh-turnpike-full": {
+      "label": "Ohio Turnpike full length, Class 1 passenger car (2026 from the Commission; 2027 is the scheduled 2.7% step rounded to the quarter dollar)",
+      "timeZone": "America/New_York",
+      "source": {
+        "name": "Ohio Turnpike and Infrastructure Commission: new toll rate schedules begin in January 2026",
+        "url": "https://www.ohioturnpike.org/docs/default-source/2024-commission-meetings/news-release----new-toll-rate-schedules-begin-in-january-2026.pdf"
+      },
+      "lastVerified": "2026-12-11",
+      "reviewEveryDays": 120,
+      "watch": {
+        "expect": [
+          "$19",
+          "27.75"
+        ]
+      },
+      "schedule": [
+        {
+          "from": "2026-01-01",
+          "value": {
+            "ezWb": 19,
+            "ezEb": 16,
+            "cashWb": 27.75,
+            "cashEb": 23.5,
+            "estimate": false
+          }
+        },
+        {
+          "from": "2027-01-01",
+          "value": {
+            "ezWb": 19.5,
+            "ezEb": 16.5,
+            "cashWb": 28.5,
+            "cashEb": 24.25,
+            "estimate": true
+          }
+        }
+      ],
+      "note": "The Commission's 2027 Schedule of Tolls (2024-2028 plan) sums to $19.50 westbound with E-ZPass, matching the 2.7% estimate."
+    },
+    "nj-tolls-level": {
+      "label": "NJ Turnpike and Garden State Parkway toll level relative to 2026 (3% step on January 1, 2027)",
+      "timeZone": "America/New_York",
+      "source": {
+        "name": "News 12 New Jersey: NJ Turnpike, Garden State Parkway tolls set to rise 3% on Jan. 1 (Nov 18, 2026)",
+        "url": "https://newjersey.news12.com/2026/11/18/nj-turnpike-garden-state-parkway-tolls-set-to-rise-3-on-jan-1/45EfrtEx4uiM28tewNmiWn"
+      },
+      "lastVerified": "2026-12-11",
+      "reviewEveryDays": 120,
+      "watch": {
+        "expect": [
+          "3%"
+        ]
+      },
+      "schedule": [
+        {
+          "from": "2026-01-01",
+          "value": {
+            "factor": 1
+          }
+        },
+        {
+          "from": "2027-01-01",
+          "value": {
+            "factor": 1.03
+          }
+        }
+      ],
+      "showEffective": false
     }
   }
 });

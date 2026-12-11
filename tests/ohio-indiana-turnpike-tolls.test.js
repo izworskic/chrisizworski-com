@@ -9,15 +9,21 @@ const oi = require(path.join(root, 'lib/oh-in-turnpike.cjs'));
 const html = fs.readFileSync(path.join(root, 'public/ohio-indiana-turnpike-tolls/index.html'), 'utf8');
 
 test('Ohio/Indiana calculator models directional OH rates, IN through-trip, and Skyway add-on', () => {
-  const wb = oi.calculateOhInTrip({ scope: 'ohio-only', direction: 'westbound' });
+  const date = '2026-12-11';
+  const wb = oi.calculateOhInTrip({ scope: 'ohio-only', direction: 'westbound', date });
   assert.equal(wb.ezPassUsd, 19);
   assert.equal(wb.cashCardUsd, 27.75);
 
-  const eb = oi.calculateOhInTrip({ scope: 'ohio-only', direction: 'eastbound' });
+  const eb = oi.calculateOhInTrip({ scope: 'ohio-only', direction: 'eastbound', date });
   assert.equal(eb.ezPassUsd, 16);
 
-  const combinedSky = oi.calculateOhInTrip({ scope: 'combined', direction: 'westbound', includeSkyway: true });
+  const combinedSky = oi.calculateOhInTrip({ scope: 'combined', direction: 'westbound', includeSkyway: true, date });
   assert.equal(combinedSky.ezPassUsd, 43.9);
+
+  // Jan 1, 2027: 2.7% step to the quarter dollar; westbound E-ZPass matches the 2027 schedule ($19.50)
+  const wb27 = oi.calculateOhInTrip({ scope: 'ohio-only', direction: 'westbound', date: '2027-01-01' });
+  assert.equal(wb27.ezPassUsd, 19.5);
+  assert.equal(wb27.ohioEstimate, true);
 });
 
 test('Ohio/Indiana HTML satisfies canonical, Person JSON-LD, Auto ads, GA4, and FAQ parity', () => {

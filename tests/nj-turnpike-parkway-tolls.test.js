@@ -9,14 +9,18 @@ const nj = require(path.join(root, 'lib/nj-turnpike.cjs'));
 const html = fs.readFileSync(path.join(root, 'public/nj-turnpike-parkway-tolls/index.html'), 'utf8');
 
 test('NJ Turnpike calculator distinguishes NJ E-ZPass off-peak vs out-of-state E-ZPass and GSP flat toll', () => {
-  const njOff = nj.calculateNjToll({ routeId: 'njtp-full', tagOrigin: 'nj_ezpass', period: 'off_peak' });
+  const date = '2026-12-11';
+  const njOff = nj.calculateNjToll({ routeId: 'njtp-full', tagOrigin: 'nj_ezpass', period: 'off_peak', date });
   assert.equal(njOff.totalUsd, 16.05);
 
-  const outOfState = nj.calculateNjToll({ routeId: 'njtp-full', tagOrigin: 'out_of_state_ezpass', period: 'off_peak' });
+  const outOfState = nj.calculateNjToll({ routeId: 'njtp-full', tagOrigin: 'out_of_state_ezpass', period: 'off_peak', date });
   assert.equal(outOfState.totalUsd, 21.40);
 
-  const gsp = nj.calculateNjToll({ routeId: 'gsp-barrier', tagOrigin: 'nj_ezpass', period: 'off_peak', roundTrip: true });
+  const gsp = nj.calculateNjToll({ routeId: 'gsp-barrier', tagOrigin: 'nj_ezpass', period: 'off_peak', roundTrip: true, date });
   assert.equal(gsp.totalUsd, 4.46);
+
+  // NJTA's 3% step on Jan 1, 2027
+  assert.equal(nj.calculateNjToll({ routeId: 'njtp-full', tagOrigin: 'out_of_state_ezpass', date: '2027-01-01' }).totalUsd, 22.04);
 });
 
 test('NJ Turnpike HTML satisfies canonical, Person JSON-LD, Auto ads, GA4, and FAQ parity', () => {
