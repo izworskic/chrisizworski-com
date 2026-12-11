@@ -200,8 +200,11 @@ async function collect(now=Date.now()){
   });
   const available=resorts.filter(r=>r.nohrsc.available).length;
   const fresh=resorts.filter(r=>r.nohrsc.available&&r.freshness.nohrscStale===false).length;
+  const nwsObservations=resorts.filter(r=>!!r.observation.timestamp).length;
+  const nwsHourlyForecasts=resorts.filter(r=>!!r.forecast.href&&!!r.forecast.updatedAt).length;
+  const era5Available=resorts.filter(r=>r.era5.available).length;
   return {
-    ok:available>0,mode:'live',generatedAt:new Date(now).toISOString(),
+    ok:true,mode:'live',generatedAt:new Date(now).toISOString(),
     disclosure:'NOHRSC is a daily snow-depth analysis, not a resort snow stake or gauge. NWS observations are from the nearest reporting station, not the ski slope. Forecast snowfall and ERA5 reanalysis are supporting model/forecast evidence, never an observed resort base. This verdict describes natural snowpack at the approximate resort coordinate; it does not confirm lift operation, grooming, terrain or safe travel.',
     sources:{
       nohrsc:NOHRSC_ROOT,
@@ -210,9 +213,8 @@ async function collect(now=Date.now()){
     },
     health:{
       nohrscAvailable:available,nohrscTotal:RESORTS.length,nohrscFresh:fresh,
-      nwsObservations:resorts.filter(r=>!!r.observation.timestamp).length,
-      nwsHourlyForecasts:resorts.filter(r=>!!r.forecast.href&&!!r.forecast.updatedAt).length,
-      era5Available:resorts.filter(r=>r.era5.available).length
+      nwsObservations,nwsHourlyForecasts,era5Available,
+      sourceAvailable:available+nwsObservations+nwsHourlyForecasts+era5Available
     },
     resorts
   };
@@ -222,7 +224,7 @@ function get(){
   if(cached&&now<expires)return Promise.resolve(cached);
   if(inFlight)return inFlight;
   inFlight=collect(now).then(value=>{
-    cached=value;expires=Date.now()+(value.ok?CACHE_MS:FAILED_CACHE_MS);return value;
+    cached=value;expires=Date.now()+((value.health?.sourceAvailable||0)>0?CACHE_MS:FAILED_CACHE_MS);return value;
   }).catch(e=>{
     cached={ok:false,mode:'live',generatedAt:new Date().toISOString(),reason:'SOURCES_UNAVAILABLE',resorts:[],health:{errors:[String(e.message||e).slice(0,80)]}};
     expires=Date.now()+FAILED_CACHE_MS;return cached;
