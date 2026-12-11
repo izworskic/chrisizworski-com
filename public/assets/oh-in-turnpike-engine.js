@@ -11,7 +11,9 @@
 
   // Verified 2026 Class 1 (2-axle passenger) full-length schedules:
   // Ohio Turnpike (241 mi): Westbound $19.00 E-ZPass vs $27.75 Cash; Eastbound $16.00 E-ZPass vs $23.50 Cash.
-  // Indiana Toll Road (157 mi): ~$16.80 midpoint (~$16.21-$17.44 across 2026 schedule periods; cash nearly identical).
+  // Indiana Toll Road (157 mi): from data/dated-facts/facts.json ("in-toll-road-full"). The 2026 amount
+  // is built from news reports of the June 30, 2026 increase; from January 1, 2027 it is the operator's
+  // published through-trip rate.
   // Chicago Skyway add-on (2026): $8.10.
   // Ohio amounts come from data/dated-facts/facts.json ("oh-turnpike-full"). 2026 is the
   // Commission's published full-length toll. 2027 is the scheduled 2.7% step rounded to the
@@ -25,8 +27,12 @@
       estimate: Boolean(v.estimate),
     };
   }
+  function indianaFullOn(date) {
+    const v = facts.valueOn('in-toll-road-full', null, date) || {};
+    return { ezpass: v.ez, cash: v.cash, estimate: Boolean(v.estimate) };
+  }
   const OHIO_FULL = ohioFullOn();
-  const INDIANA_FULL = { ezpass: 16.80, cash: 16.80 };
+  const INDIANA_FULL = indianaFullOn();
   const CHICAGO_SKYWAY = 8.10;
 
   function roundCents(n) {
@@ -41,6 +47,7 @@
     date,
   } = {}) {
     const OHIO_FULL = ohioFullOn(date);
+    const INDIANA_FULL = indianaFullOn(date);
     const dir = direction === 'eastbound' ? 'eastbound' : 'westbound';
     const ohRates = OHIO_FULL[dir];
     const includeOh = scope === 'combined' || scope === 'ohio-only';
@@ -84,12 +91,14 @@
       ohioRates: OHIO_FULL,
       ohioEstimate: OHIO_FULL.estimate,
       indianaRates: INDIANA_FULL,
+      indianaEstimate: INDIANA_FULL.estimate,
     };
   }
 
   return {
     OHIO_FULL,
     ohioFullOn,
+    indianaFullOn,
     INDIANA_FULL,
     CHICAGO_SKYWAY,
     calculateOhInTrip,

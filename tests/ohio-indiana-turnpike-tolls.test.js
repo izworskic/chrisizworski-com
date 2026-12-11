@@ -18,12 +18,22 @@ test('Ohio/Indiana calculator models directional OH rates, IN through-trip, and 
   assert.equal(eb.ezPassUsd, 16);
 
   const combinedSky = oi.calculateOhInTrip({ scope: 'combined', direction: 'westbound', includeSkyway: true, date });
-  assert.equal(combinedSky.ezPassUsd, 43.9);
+  // Indiana 2026: $16.21 plus the reported 72-cent June 30, 2026 increase
+  assert.equal(combinedSky.ezPassUsd, 44.03);
+  assert.equal(combinedSky.indianaEstimate, true);
 
   // Jan 1, 2027: 2.7% step to the quarter dollar; westbound E-ZPass matches the 2027 schedule ($19.50)
   const wb27 = oi.calculateOhInTrip({ scope: 'ohio-only', direction: 'westbound', date: '2027-01-01' });
   assert.equal(wb27.ezPassUsd, 19.5);
   assert.equal(wb27.ohioEstimate, true);
+
+  // Jan 1, 2027: Indiana Toll Road operator's published through-trip rates
+  const in27 = oi.calculateOhInTrip({ scope: 'indiana-only', direction: 'westbound', date: '2027-01-01' });
+  assert.equal(in27.ezPassUsd, 17.44);
+  assert.equal(in27.cashCardUsd, 17.4);
+  assert.equal(in27.indianaEstimate, false);
+  const inDec31 = oi.calculateOhInTrip({ scope: 'indiana-only', direction: 'westbound', date: '2026-12-31' });
+  assert.equal(inDec31.ezPassUsd, 16.93);
 });
 
 test('Ohio/Indiana HTML satisfies canonical, Person JSON-LD, Auto ads, GA4, and FAQ parity', () => {
