@@ -1,6 +1,6 @@
 # Michigan Ski Hills — Visual Discovery evidence
 
-Status: three binary assets committed; thumbnail review PASS at 160/390/600 px; exact-head CI and final Vercel preview acceptance pending. Not approved for merge or production release.
+Status: three binary assets committed; thumbnail review PASS at 160/390/600 px; canonical generator output verified; exact-head CI and final Vercel preview acceptance pending. Not approved for merge or production release.
 
 ## Scope and baseline
 
@@ -95,3 +95,13 @@ Review: PASS, same-agent non-blind expert review. At 160 px the snow-covered ski
 - No merge or production release is authorized by this evidence alone.
 
 - Workflow cleanup commit (temporary workflow deleted): `42f32daf8a68f817dc9c76ebcca76914c38eebc8`.
+
+## Canonical page-generator reconciliation — December 11, 2026
+
+- An explicit `node scripts/generate-michigan-ski-pages.mjs --check` exposed that the initially assembled hub HTML was not byte-identical to the generator output. The differences were metadata line breaks, JSON-LD node ordering, and whitespace; the underlying nodes and visitor-facing content were equivalent.
+- A one-time branch-only GitHub Actions workflow ran the canonical generator, then ran `--check` successfully, cleaned untracked resort outputs, and committed only `public/michigan-ski-hills/index.html`.
+- Generator workflow run: [48837058078](https://github.com/izworskic/chrisizworski-com/actions/runs/48837058078).
+- Generated hub commit: `573eb6c57dab285ff37f677e48f6364692003b4b`.
+- The temporary workflow was removed in follow-up commit `404807f6736ed1e1d602d84442c31a1976559993`; no workflow remains in the PR diff.
+- The local exact-branch reproduction also ran the generator and `--check` successfully. The generated detail pages were removed from the local worktree; no resort detail page was committed or changed.
+- This reconciliation preserves the existing verdict layer and hub content; only generator-owned serialization and whitespace were aligned.
