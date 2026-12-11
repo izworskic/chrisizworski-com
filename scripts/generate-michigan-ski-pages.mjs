@@ -55,7 +55,7 @@ const HUB_FAQ=[
  {q:'How do saved Michigan ski hills and return updates work?',a:"Saving up to five Michigan ski resorts keeps your preferred destinations in local browser storage on your own device, with no user account, login, email list, or push notifications required. When you return to the Michigan ski hills planner or an individual resort guide between 30 minutes and seven days after your previous check, the page compares current dated official operator lift and run counts plus any newer nearby NWS snowfall observations against your saved check time. If a resort report is older than 36 hours, undated, or temporarily unavailable, the comparison fails closed and directs you to the operator's official page instead of guessing open lifts. If your last check was more than seven days ago, the page notes that gap and displays the latest available resort evidence without inventing history. You can forget any single hill or clear all saved hills in one click."}
 ];
 function shortResortName(value){
- return String(value||'').replace(/\s+\([^)]*\)/,'').replace(/\s+(Nordic Center|Winter Sports Sports Complex|Winter Sports Complex|Mountain Resort|Resort|Complex)$/i,'').trim();
+ return String(value||'').replace(/\s+\([^)]*\)/,'').replace(/\s+(Nordic Center|Winter Sports Complex|Mountain Resort|Resort|Complex)$/i,'').trim();
 }
 function snowVerdictSection(resort=null){
  const target=resort?' data-ski-snow-resort="'+esc(resort.slug)+'"':' data-ski-snow-hub';
