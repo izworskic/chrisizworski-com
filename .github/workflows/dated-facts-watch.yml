@@ -2,8 +2,10 @@ name: Dated facts watch (tolls, fines, tag coverage)
 # Weekly check that the figures in data/dated-facts/facts.json still match each
 # official source and that none is overdue for a review. Opens or updates one
 # issue labeled "dated-facts" when something needs a person; closes it when all
-# is clear. Reads public agency pages only; writes nothing to the repository and
-# adds no Vercel build, function or route.
+# is clear. When a source changed and the new figures can be read off the spot
+# where the old ones sat (watch.anchors), it also opens one fix PR on the branch
+# dated-facts/auto-fix for a person to check and merge. It never merges.
+# Reads public agency pages only and adds no Vercel build, function or route.
 on:
   schedule:
     - cron: '17 13 * * 1'
@@ -14,8 +16,9 @@ on:
       - 'scripts/dated-facts.mjs'
       - '.github/workflows/dated-facts-watch.yml'
 permissions:
-  contents: read
+  contents: write
   issues: write
+  pull-requests: write
 concurrency:
   group: dated-facts-watch
   cancel-in-progress: true
@@ -40,6 +43,7 @@ jobs:
           node scripts/dated-facts.mjs bake --check; bake=$?
           node scripts/dated-facts.mjs audit --out audit.md --strict; audit=$?
           node scripts/dated-facts.mjs watch --out watch.md --strict; watch=$?
+          node scripts/dated-facts.mjs learn --out anchors.json >/dev/null
           {
             echo "Weekly dated facts check, run ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
             echo
@@ -55,13 +59,63 @@ jobs:
             echo "needs_attention=false" >> "$GITHUB_OUTPUT"
           fi
           cat report.md >> "$GITHUB_STEP_SUMMARY"
+          { echo; echo '### Anchors that would be learned from sources that match today'; echo '```json'; cat anchors.json; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          echo "ANCHORS $(tr -d '\n' < anchors.json)"
+      - name: Propose fixes for changed sources
+        # Scheduled and manual runs only. Opens or updates one PR; never merges.
+        if: github.event_name != 'pull_request' && steps.check.outputs.needs_attention == 'true'
+        id: propose
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          node scripts/dated-facts.mjs propose --out proposal.md
+          if git diff --quiet -- data/dated-facts/facts.json; then
+            echo "opened=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          node scripts/dated-facts.mjs sync
+          node scripts/dated-facts.mjs bake
+          # PRs opened with the workflow token do not start other workflows, so run the
+          # dated facts and toll engine tests here before opening one.
+          tests=0
+          node --test tests/dated-facts*.test.js tests/*toll*.test.js tests/*turnpike*.test.js tests/ezpass*.test.js > tests.log 2>&1 || tests=$?
+          branch=dated-facts/auto-fix
+          git config user.name "dated-facts-watch"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -B "$branch"
+          git add data/dated-facts/facts.json public
+          git commit -m "Dated facts: proposed update from the weekly source check" >/dev/null
+          git push --force "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "$branch"
+          {
+            echo "The weekly source check found these figures changed on their official sources and read the new ones off the same spot on each page:"
+            echo
+            cat proposal.md
+            echo
+            if [ $tests -eq 0 ]; then echo "Dated facts and toll engine tests passed in the workflow run."; else echo "Some toll tests failed in the workflow run; see the run log before merging. Pinned test figures may need the new values."; fi
+            echo
+            echo "Check each figure and its effective date against the source before merging. Nothing merges on its own. Run: ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
+          } > pr.md
+          existing=$(gh pr list --head "$branch" --state open --json number --jq '.[0].number // empty')
+          if [ -n "$existing" ]; then
+            gh pr edit "$existing" --body-file pr.md
+            echo "url=${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/pull/${existing}" >> "$GITHUB_OUTPUT"
+          else
+            url=$(gh pr create --head "$branch" --base "${GITHUB_REF_NAME}" --title "Dated facts: proposed toll update from the weekly source check" --body-file pr.md) || url=""
+            echo "url=${url}" >> "$GITHUB_OUTPUT"
+          fi
+          echo "opened=true" >> "$GITHUB_OUTPUT"
       - name: Open, update or close the tracking issue
         # A pull request run only reports in its job summary; the scheduled run owns the issue.
         if: github.event_name != 'pull_request'
         env:
           GH_TOKEN: ${{ github.token }}
           NEEDS: ${{ steps.check.outputs.needs_attention }}
+          PR_URL: ${{ steps.propose.outputs.url }}
+          PR_OPENED: ${{ steps.propose.outputs.opened }}
         run: |
+          if [ "$PR_OPENED" = "true" ]; then
+            { echo; if [ -n "$PR_URL" ]; then echo "A fix PR with the new figures is open: $PR_URL"; else echo "New figures were pushed to the branch dated-facts/auto-fix, but the PR could not be opened (allow GitHub Actions to create pull requests in the repository settings)."; fi; } >> report.md
+          fi
           gh label create dated-facts --color FBCA04 --description "Dated toll, fine or coverage figure needs a check" --force >/dev/null
           number=$(gh issue list --label dated-facts --state open --json number --jq '.[0].number // empty')
           if [ "$NEEDS" = "true" ]; then
