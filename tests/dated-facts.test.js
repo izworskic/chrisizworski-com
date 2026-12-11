@@ -123,7 +123,7 @@ test('Bay Area figures are watched on two MTC-run sources, one checked against t
   for (const [id, f] of Object.entries(facts.facts)) {
     for (const src of watchSources(f)) {
       assert.match(src.url, /^https:\/\//, `${id} watch url`);
-      assert.ok((src.expect || []).length + (src.expectCurrent || []).length > 0, `${id} watch has nothing to check`);
+      assert.ok((src.expect || []).length + (src.expectCurrent || []).length + (src.effectiveDates || []).length > 0, `${id} watch has nothing to check`);
     }
   }
 });
