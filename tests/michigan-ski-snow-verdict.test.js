@@ -100,7 +100,7 @@ test('one accessible shared verdict component is emitted for the hub and all 18 
  assert.ok(generator.includes('function snowVerdictSection(resort=null)'));
  assert.ok(generator.includes('data-ski-snow-hub'));
  assert.ok(generator.includes('data-ski-snow-resort'));
- assert.ok(generator.includes('aria-describedby=\'ski-snow-intro\''));
+ assert.ok(generator.includes('aria-describedby="ski-snow-intro"'));
  assert.ok(generator.includes('michigan-ski-snow-verdict.css'));
  assert.ok(generator.includes('michigan-ski-snow-verdict.js'));
  assert.ok(generator.includes('dateModified:today'));
