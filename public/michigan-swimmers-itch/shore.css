@@ -496,7 +496,7 @@ body:has(.dock-intro) .mast,body:has(.dock-intro) footer,body:has(.higgins-guide
 .higgins-guide .higgins-beaches a{font-weight:850;text-underline-offset:3px}
 .higgins-research{padding:30px 0;border-bottom:1px solid #aabfba}
 .higgins-research-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:15px}
-.higgins-research-card{min-width:0;padding:18px 18px 16px;background:#fff;border:1px solid #b5c8c3;border-top:4px solid #527e85;border-radius:8px}
+.lake-history .higgins-research-card{min-width:0;padding:18px 18px 16px;background:#fff;border:1px solid #b5c8c3;border-top:4px solid #527e85;border-radius:8px}
 .higgins-research-card .research-date{margin:0 0 8px;color:#315f66;font-size:.72rem;font-weight:900;letter-spacing:.07em;text-transform:uppercase}
 .higgins-research-card p:not(.research-date){line-height:1.5}
 .higgins-research-card a{font-weight:850;text-underline-offset:3px}
@@ -530,7 +530,7 @@ body:has(.dock-intro) .mast,body:has(.dock-intro) footer,body:has(.higgins-guide
  .higgins-body{padding:20px 0;gap:20px}
  .higgins-guide .higgins-beaches,.higgins-research-grid{grid-template-columns:minmax(0,1fr)}
  .higgins-guide .higgins-beaches article{padding:15px}
- .higgins-research-card{padding:18px}
+ .lake-history .higgins-research-card{padding:18px}
  .higgins-research{padding:22px 0}
  .higgins-conditions{padding:15px;margin-top:20px;gap:13px}
  .higgins-conditions-note{padding:15px}
@@ -649,7 +649,7 @@ body:has(.dock-intro) .mast,body:has(.dock-intro) footer,body:has(.higgins-guide
 }
 
 /* Research cards keep the full 22px standard at tablet widths too. */
-@media(min-width:681px) and (max-width:900px){.higgins-research-card{padding:22px 22px 20px}}
+@media(min-width:681px) and (max-width:900px){.lake-history .higgins-research-card{padding:22px 22px 20px}}
 
 /* Higgins is a sequential field brief: decision and park choices, then evidence. */
 @media(min-width:901px){
@@ -659,7 +659,7 @@ body:has(.dock-intro) .mast,body:has(.dock-intro) footer,body:has(.higgins-guide
   }
   .higgins-body > section > p:not(.eyebrow){max-width:80ch;}
 }
-.higgins-research-card{padding:22px 22px 20px;}
+.lake-history .higgins-research-card{padding:22px 22px 20px;}
 @media(max-width:680px){
-  .higgins-research-card{padding:18px;}
+  .lake-history .higgins-research-card{padding:18px;}
 }
