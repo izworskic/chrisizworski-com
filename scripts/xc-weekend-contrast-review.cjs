@@ -31,11 +31,14 @@ async function main(){
    const axeIncomplete=await page.evaluate(async()=>{const a=await window.axe.run(document,{runOnly:{type:'rule',values:['color-contrast']}});return a.incomplete.flatMap(v=>v.nodes.flatMap(n=>n.target||[]));});
    const selectors=[...new Set([...baselineSelectors,...axeIncomplete])];
    const captured=await page.evaluate((selectors)=>{
-    const records=[],missing=[],saved=new Map();
+    const records=[],missing=[],saved=new Map(),targets=new Set();
+    // Capture every original foreground first. Some selectors intentionally nest (e.g. a
+    // paragraph and its links); masking a parent before reading the child would falsify it.
     for(const selector of selectors){
      const elements=[...document.querySelectorAll(selector)];
      if(!elements.length){missing.push(selector);continue;}
      for(const el of elements){
+      targets.add(el);
       const beforeRecords=records.length;
       const walker=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);
       let node;
@@ -50,13 +53,14 @@ async function main(){
        records.push({selector,text:node.textContent.trim().slice(0,90),color:style.color,fontSize:parseFloat(style.fontSize),fontWeight:parseInt(style.fontWeight,10)||400,opacity,rects});
       }
       if(records.length===beforeRecords)missing.push(selector+' (no visible text line boxes)');
-      for(const target of [el,...el.querySelectorAll('*')]){
-       if(!saved.has(target))saved.set(target,target.getAttribute('style'));
-       target.style.setProperty('color','transparent','important');
-       target.style.setProperty('-webkit-text-fill-color','transparent','important');
-       target.style.setProperty('text-shadow','none','important');
-      }
      }
+    }
+    // Second pass: hide glyph paint only, leaving gradients, images, overlays and layout intact.
+    for(const el of targets)for(const target of [el,...el.querySelectorAll('*')]){
+     if(!saved.has(target))saved.set(target,target.getAttribute('style'));
+     target.style.setProperty('color','transparent','important');
+     target.style.setProperty('-webkit-text-fill-color','transparent','important');
+     target.style.setProperty('text-shadow','none','important');
     }
     window.__xcContrastRestore=[...saved.entries()].map(([el,style])=>({el,style}));
     return {records,missing,matched:selectors.length};
