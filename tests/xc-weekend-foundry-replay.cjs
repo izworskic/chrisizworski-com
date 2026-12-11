@@ -5,23 +5,32 @@ const arg=process.argv.indexOf('--source-root');
 if(arg<0||!process.argv[arg+1])throw new Error('Missing --source-root');
 const root=process.argv[arg+1];
 const html=fs.readFileSync(path.join(root,'public/michigan-cross-country-skiing/index.html'),'utf8');
-const planner=require(path.join(root,'public/assets/michigan-xc-weekend.js'));
+const sitemap=fs.readFileSync(path.join(root,'public/sitemap-winter.xml'),'utf8');
 const cases=[];
 const add=(id,passed,observed)=>cases.push({id,passed:Boolean(passed),observed:String(observed)});
-const fit=html.match(/<select id="xc-fit">([\s\S]*?)<\/select>/);
-const first=fit&&fit[1].match(/<option value="([^"]+)">([^<]+)<\/option>/);
-add('default-full-trail-index',Boolean(first&&first[1]==='all'&&first[2]==='Any trail capability'&&planner.matches('all','all').length===8),first?'Initial filter is '+first[2]+' ('+first[1]+'); '+planner.matches('all','all').length+' fixed trails exist.':'No initial capability filter found.');
-const hasUrl=typeof planner.parseFilters==='function'&&typeof planner.filtersSearch==='function';
-let urlOk=false;
-if(hasUrl){const state=planner.parseFilters('?region=north&fit=classic');urlOk=state.region==='north'&&state.fit==='classic'&&planner.filtersSearch('','north','classic')==='?region=north&fit=classic'&&planner.parseFilters('?region=invalid&fit=bad').region==='all';}
-add('shareable-shortlist-state',hasUrl&&urlOk&&html.includes('id="xc-share-shortlist"'),'Validated filter state round-trips in URL parameters and a copy-shortlist control is present.');
-const diagram=html.includes('id="xc-track-surface-diagram"')&&html.includes('aria-labelledby="xc-track-surface-title xc-track-surface-desc"')&&/not a trail map or a current grooming report/i.test(html);
-add('nordic-surface-schematic',diagram,'Accessible classic-track and skate-lane schematic is present and explicitly qualified as illustrative.');
-const now=Date.parse('2026-12-11T15:00:00Z'),reportTime=new Date(now-3600000).toISOString();
-const caution=planner.verdict({trailId:'forbush',report:'open',reportTime,operatorConfirmed:false,forecastChecked:true,now});
-const go=planner.verdict({trailId:'forbush',report:'open',reportTime,operatorConfirmed:true,forecastChecked:true,now});
-const closed=planner.verdict({trailId:'forbush',report:'closed',reportTime,operatorConfirmed:true,forecastChecked:true,now});
-add('preserve-operator-evidence-gates',caution.state==='caution'&&go.state==='go'&&closed.state==='no-go','Unconfirmed operator evidence remains CAUTION; confirmed open plus forecast is GO; confirmed closure is NO-GO.');
-add('preserve-canonical-and-nojs',/<link rel="canonical" href="https:\/\/chrisizworski\.com\/michigan-cross-country-skiing\/">/.test(html)&&/<noscript>/.test(html)&&html.includes('Observed snowfall')&&html.includes('Weekend forecast'),'Canonical, static no-JavaScript path and distinct snow/forecast links remain.');
-add('preserve-eight-trail-records',planner.matches('all','all').length===8,'All eight source-backed Michigan trail records remain in the fixed reference set.');
+const shortlist=Array.from(html.matchAll(/<a class="shortlist-link" href="([^"]+)"[^>]*>([^<]+)/g));
+const expected=[
+  ['Huron Meadows Metropark','https://xcski.chrisizworski.com/trails/huronmeadows/'],
+  ['Forbush Corner Nordic','https://xcski.chrisizworski.com/trails/forbush/'],
+  ['Vasa Pathway','https://xcski.chrisizworski.com/trails/vasa/'],
+  ['Tisdale Triangle Pathway','https://xcski.chrisizworski.com/trails/tisdale/'],
+  ['Cadillac Pathway','https://xcski.chrisizworski.com/trails/cadillacpath/'],
+  ['Wildwood Hills Pathway','https://xcski.chrisizworski.com/trails/wildwood/'],
+  ['Blueberry Ridge Pathway','https://xcski.chrisizworski.com/regions/central-upper-peninsula/'],
+  ['Algonquin Pathway','https://xcski.chrisizworski.com/trails/algonquin/']
+];
+const routeOk=shortlist.length===8&&expected.every((item,index)=>shortlist[index]&&shortlist[index][1]===item[1]&&shortlist[index][2].trim()===item[0]);
+add('all-shortlist-routes-to-xcski',routeOk,shortlist.length+' shortlist links; all eight expected trail/region destinations are '+(routeOk?'correct':'not correct')+'.');
+const titleOk=/<title>Michigan Cross-Country Skiing: Trails &amp; Live Conditions<\/title>/.test(html)&&/<h1 id="page-title">Michigan Cross-Country Skiing: Trails &amp; Live Conditions<\/h1>/.test(html);
+add('query-first-search-surface',titleOk,'Exact query-first title and H1 are '+(titleOk?'preserved':'missing')+'.');
+const summaryOk=html.includes('id="xc-weekend-summary"')&&html.includes('CAUTION: verify the operator before you drive')&&html.includes('id="open-xcski"')&&html.includes('https://xcski.chrisizworski.com/');
+add('single-verdict-owner',summaryOk&&!html.includes('id="xc-weekend-planner"')&&!html.includes('michigan-xc-weekend.js'),'Main domain has one CAUTION summary and routes full trail decisions to xcski; no duplicate planner or script remains.');
+const evidenceOk=html.includes('Observed snowfall')&&html.includes('Dated NWS reports')&&html.includes('Weekend forecast · modeled')&&html.includes('Open-Meteo provides modeled snow and weather');
+add('observed-and-forecast-separated',evidenceOk,'Measured NWS snowfall and modeled Open-Meteo forecast are separate evidence cards with distinct limitations.');
+const entityOk=html.includes('"@id":"https://chrisizworski.com/#person"')&&html.includes('Built by <a href="https://chrisizworski.com/#person">Chris Izworski</a>')&&html.includes('"dateModified":"2026-12-11"');
+add('entity-and-date-integrity',entityOk,'Person entity, visible linked creator attribution, and WebPage dateModified are present.');
+const noDuplicate=!html.includes('class="trail-grid"')&&!html.includes('id="xc-match-list"')&&!html.includes('id="xc-verdict-announcement"');
+add('no-duplicated-trail-detail',noDuplicate,'The main-domain page contains a short linked shortlist, not duplicated trail cards, filter controls, or a second verdict engine.');
+const sitemapEntry=sitemap.match(/<url>[\s\S]*?<loc>https:\/\/chrisizworski\.com\/michigan-cross-country-skiing\/<\/loc>[\s\S]*?<\/url>/);
+add('truthful-sitemap-lastmod',Boolean(sitemapEntry&&/<lastmod>2026-12-11<\/lastmod>/.test(sitemapEntry[0])),'Winter sitemap retains the page with its actual 2026-12-11 modification date.');
 process.stdout.write(JSON.stringify({cases})+'\n');
