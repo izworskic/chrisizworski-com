@@ -374,3 +374,29 @@
 
 /* Keep the complete decision and shoreline within the narrow-phone fold without clipping. */
 @media(max-width:360px){#main-answer .dock-facts{margin-inline:0}#main-answer .dock-prevention{margin-inline:0}#main-answer .dock-fact{padding-block:5px}#main-answer #dock-guide{padding-bottom:4px}}
+
+/* Keep remembered controls and quick picks separate; pack each evidence column independently. */
+#main-answer .comparison-wind,#main-answer .comparison-evidence{min-width:0}
+#main-answer .comparison-wind>*:last-child,#main-answer .comparison-evidence>*:last-child{margin-bottom:0}
+#main-answer .comparison-details .wind-answer-details,#main-answer .comparison-details .guide-support{margin-top:0}
+#main-answer .maparea[data-map-state="unavailable"] #map{height:96px}
+#main-answer .maparea[data-map-state="unavailable"]{align-self:start}
+#main-answer #map-state{font-weight:650}
+@media(min-width:681px){
+ .dock-search .dock-return{min-width:0;display:flex;flex-wrap:nowrap;gap:6px}
+ .dock-search .dock-return #last-lake{flex:1 1 0;min-width:0}
+ .dock-search .dock-return #forget-last{flex:0 0 auto;min-width:44px;width:auto}
+ .dock-search .dock-return #near-me{flex:0 0 auto}
+ .dock-search .dock-picks{min-width:0}
+ #main-answer .comparison-details{gap:24px}
+ #main-answer .comparison-wind,#main-answer .comparison-evidence{grid-column:auto;grid-row:auto}
+ #main-answer .comparison-evidence{border-left:1px solid var(--line);padding-left:20px}
+ #main-answer .comparison-details #ranks{margin-top:12px}
+}
+@media(min-width:951px){
+ #main-answer .decision{padding:22px 24px}
+ #main-answer #dock-guide h2{font-size:clamp(1.45rem,2vw,1.85rem)}
+ #main-answer #guide-action-summary{font-size:1.02rem;line-height:1.5}
+ #main-answer .dock-fact p:not(.guide-label){font-size:.95rem;line-height:1.4}
+ #main-answer .guide-limit{font-size:.89rem;line-height:1.4}
+}
