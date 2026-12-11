@@ -58,3 +58,67 @@ test('numberForms never rounds, and a missing figure without a read point blocks
   assert.deepEqual(unexplainedMissing(['4.75', '6.00'], changed, { ez: 4.75, cash: 6 }, { ez: 'x' }), ['6.00']);
   assert.deepEqual(unexplainedMissing(['4.75'], changed, { ez: 4.75, cash: 6 }, { ez: 'x' }), []);
 });
+
+test('Colorado composite missing text is covered by both anchors and total is recomputed', async () => {
+  const { unexplainedMissing, proposeChange, readAtAnchors, loadData } = await mod();
+  const fact = loadData().facts['co-traction-law-fine'];
+  const anchors = fact.watch.anchors;
+  for (const [fine, surcharge] of [[60,17],[50,20],[60,20]]) {
+    const text = '(CMV). The penalty for noncompliance is a $' + fine + ' fine and a $' + surcharge + ' surcharge';
+    const read = readAtAnchors(text, anchors);
+    assert.deepEqual(read, {fine, surcharge});
+    assert.deepEqual(unexplainedMissing(fact.watch.expect, text, fact.schedule.at(-1).value, anchors), []);
+    const result = proposeChange(fact, read, '2026-12-11');
+    assert.equal(result.entry.value.total, fine + surcharge);
+  }
+  assert.deepEqual(unexplainedMissing(fact.watch.expect, 'unrelated $60 and $20', fact.schedule.at(-1).value, anchors), fact.watch.expect);
+});
+
+test('PA rate proposal refreshes every dependent amount', async () => {
+  const { proposeChange, loadData } = await mod();
+  const fact = loadData().facts['pa-turnpike-rate'];
+  const result = proposeChange(fact, {ezPerMile: 0.08, ezSegment: 1.20}, '2026-12-11');
+  assert.deepEqual(result.entry.value, {ezPerMile:0.08, ezSegment:1.20, platePerMile:0.16, plateSegment:2.4, plateMultiplier:2, exampleEz:44.32, examplePlate:88.64});
+  assert.equal(result.entry.from, '2027-01-03');
+});
+
+test('watch and propose detect changed anchored rates even if old numbers remain on source', async () => {
+  const fs = require('node:fs');
+  const os = require('node:os');
+  const { spawnSync } = require('node:child_process');
+  const { pathToFileURL } = require('node:url');
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'dated-facts-regression-'));
+  try {
+    for (const file of ['scripts/dated-facts.mjs','public/assets/dated-facts.js']) {
+      fs.mkdirSync(path.dirname(path.join(root,file)),{recursive:true});
+      fs.copyFileSync(path.join(__dirname,'..',file),path.join(root,file));
+    }
+    const target = path.join(root,'data/dated-facts/facts.json');
+    fs.mkdirSync(path.dirname(target),{recursive:true});
+    fs.writeFileSync(target, JSON.stringify({schemaVersion:1,facts:{fixture:{label:'Fixture',source:{name:'Fixture',url:'https://example.invalid'},lastVerified:'2026-12-10',schedule:[{from:'2026-01-01',value:{ez:5,cash:6}}],watch:{expect:['5.00','6.00'],anchors:{ez:'New E-ZPass $',cash:'New cash $'}}}}}));
+    const run = (...args) => spawnSync(process.execPath, ['--input-type=module','-e',
+      'globalThis.fetch=async()=>new Response("Historical E-ZPass $5.00 cash $6.00. New E-ZPass $5.50 New cash $6.50"); process.argv=[process.execPath,'+JSON.stringify(path.join(root,'scripts/dated-facts.mjs'))+',...'+JSON.stringify(args)+']; await import('+JSON.stringify(pathToFileURL(path.join(root,'scripts/dated-facts.mjs')).href)+');'], {encoding:'utf8'});
+    const watch = run('watch','--strict');
+    assert.equal(watch.status,1,watch.stdout + watch.stderr);
+    const result = run('propose','--date','2026-12-11');
+    assert.equal(result.status,0,result.stderr);
+    const latest = JSON.parse(fs.readFileSync(target)).facts.fixture.schedule.at(-1);
+    assert.deepEqual(latest,{from:'2026-12-11',value:{ez:5.5,cash:6.5}});
+  } finally { fs.rmSync(root,{recursive:true,force:true}); }
+});
+
+test('Delaware Phase II is scheduled and not applied early', async () => {
+  const { loadData } = await mod();
+  const fact = loadData().facts['de-memorial-bridge'];
+  assert.deepEqual(fact.schedule.at(-2),{from:'2025-04-01',value:{deNjEzPass:4.75,otherEzPass:5,cash:6}});
+  assert.deepEqual(fact.schedule.at(-1),{from:'2027-02-01',value:{deNjEzPass:5.75,otherEzPass:6,cash:7}});
+  assert.match(fact.watch.url || fact.source.url,/drba-modifies-phase-ii/);
+});
+
+test('watch workflow does not grant repository write permissions to PR checks', () => {
+  const fs = require('node:fs');
+  const yaml = fs.readFileSync(path.join(__dirname,'..','.github/workflows/dated-facts-watch.yml'),'utf8');
+  assert.match(yaml,/^permissions:\n  contents: read\n/m);
+  assert.match(yaml,/^  publish:\n[\s\S]*?github\.ref == 'refs\/heads\/main'/m);
+  assert.doesNotMatch(yaml,/gh pr merge|git push[^\n]*HEAD:main/);
+});
