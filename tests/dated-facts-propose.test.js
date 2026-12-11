@@ -181,3 +181,66 @@ test('publisher retains failed-test proposals for human review, never a silent s
   assert.match(publish,/gh pr ready "\$existing" --undo/);
   assert.doesNotMatch(publish,/gh pr merge|--auto/);
 });
+
+test('Delaware effective-date-only source change is detected and never inferred from unchanged rates', async () => {
+  const fs = require('node:fs');
+  const os = require('node:os');
+  const { spawnSync } = require('node:child_process');
+  const { pathToFileURL } = require('node:url');
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'dated-facts-effective-date-'));
+  const script = path.join(root, 'scripts/dated-facts.mjs');
+  const target = path.join(root, 'data/dated-facts/facts.json');
+  const source = 'Phase II rate adjustments will now take effect on March 1, 2027. Local E-ZPass $5.75 Other E-ZPass $6.00 Cash/Video $7.00';
+  const original = {
+    schemaVersion: 1,
+    facts: {
+      fixture: {
+        label: 'Delaware Memorial Bridge fixture',
+        source: { name: 'DRBA fixture', url: 'https://example.invalid/drba' },
+        lastVerified: '2026-12-10',
+        schedule: [
+          { from: '2025-04-01', value: { local: 5.75, other: 6, cash: 7 } },
+          { from: '2027-02-01', value: { local: 5.75, other: 6, cash: 7 } },
+        ],
+        watch: {
+          expect: ['5.75', '6.00', '7.00'],
+          anchors: {
+            local: 'Local E-ZPass $',
+            other: 'Other E-ZPass $',
+            cash: 'Cash/Video $',
+          },
+          effectiveDates: [{
+            from: '2027-02-01',
+            expect: 'Phase II rate adjustments will now take effect on February 1, 2027',
+          }],
+        },
+      },
+    },
+  };
+  try {
+    for (const file of ['scripts/dated-facts.mjs', 'public/assets/dated-facts.js']) {
+      fs.mkdirSync(path.dirname(path.join(root, file)), { recursive: true });
+      fs.copyFileSync(path.join(__dirname, '..', file), path.join(root, file));
+    }
+    fs.mkdirSync(path.dirname(target), { recursive: true });
+    fs.writeFileSync(target, JSON.stringify(original));
+    const run = (...args) => spawnSync(process.execPath, ['--input-type=module', '-e',
+      'globalThis.fetch=async()=>new Response(' + JSON.stringify(source) + '); process.argv=[process.execPath,' +
+      JSON.stringify(script) + ',...' + JSON.stringify(args) + ']; await import(' +
+      JSON.stringify(pathToFileURL(script).href) + ');'], { encoding: 'utf8' });
+    const watch = run('watch', '--strict');
+    assert.equal(watch.status, 1, watch.stdout + watch.stderr);
+    assert.match(watch.stdout, /effective date/i);
+
+    const proposal = run('propose', '--date', '2026-12-11');
+    assert.equal(proposal.status, 0, proposal.stderr);
+    assert.match(proposal.stdout, /effective date/i);
+    assert.match(proposal.stdout, /not inferred|not proposed|check.*by hand/i);
+    const after = JSON.parse(fs.readFileSync(target, 'utf8')).facts.fixture;
+    assert.deepEqual(after.schedule, original.facts.fixture.schedule);
+    assert.equal(after.lastVerified, original.facts.fixture.lastVerified);
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});
+
