@@ -153,3 +153,29 @@ test('one accessible shared verdict component is emitted for the hub and all 18 
  assert.ok(hub.includes('"dateModified":"2026-12-10"'));
  assert.equal(RESORTS.length,18);
 });
+
+test('compound adverse evidence does not change the measured depth; missing depth is not zero',()=>{
+ const positive=fixtureResponse('positive-adverse').resorts[0],unknown=fixtureResponse('unknown-adverse').resorts[0];
+ assert.equal(positive.verdict,'NO-GO');
+ assert.equal(positive.nohrsc.depthMeters,.46);
+ assert.equal(positive.freshness.nohrscStale,false);
+ assert.equal(positive.freshness.nwsStale,true);
+ assert.equal(positive.forecast.available,false);
+ assert.equal(positive.forecast.snowHours,null);
+ assert.equal(positive.forecast.rainHours,null);
+ assert.equal(unknown.verdict,'NO-GO');
+ assert.equal(unknown.nohrsc.depthMeters,null);
+});
+test('empty, invalid and out-of-window NWS forecasts are unavailable, not zero',()=>{
+ const now=Date.parse('2026-12-11T12:00:00Z'),href='https://api.weather.gov/hourly';
+ for(const periods of [[],[{startTime:'invalid',shortForecast:'Snow'}],[{startTime:'2026-12-09T12:00:00Z',shortForecast:'Clear'}],[{startTime:'2026-12-11T12:00:00Z'}]]){
+  const summary=apiTest.forecastSummary({properties:{periods}},href,now);
+  assert.equal(summary.available,false);
+  assert.equal(summary.snowHours,null);
+  assert.equal(summary.rainHours,null);
+ }
+ const clear=apiTest.forecastSummary({properties:{periods:[{startTime:'2026-12-11T12:00:00Z',shortForecast:'Clear',temperature:25}]}},href,now);
+ assert.equal(clear.available,true);
+ assert.equal(clear.snowHours,0);
+ assert.equal(clear.rainHours,0);
+});

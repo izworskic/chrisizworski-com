@@ -30,3 +30,7 @@ The go, warm-rain, stale, missing and timeout fixtures use fixed dates and fixed
 ## Caching and failure behavior
 
 The API uses a short in-memory success cache and a shorter failure cache, plus CDN stale-while-revalidate. Source failures are isolated per resort. The endpoint never substitutes zero for a missing or invalid raster response. Fixture requests are uncached and excluded from indexing.
+
+## Compound adverse evidence and forecast failure
+
+A downgraded NO-GO grade does not imply zero measured depth. Positive fresh depth remains explicitly positive; missing or stale depth remains unverified. The positive-adverse fixture combines 0.46 m of fresh NOAA depth, stale rainy station evidence and an unavailable hourly forecast; the unknown-adverse fixture combines missing depth with forecast snow and warm rain. Missing, failed, empty or out-of-window NWS forecasts have null counts and an unavailable label; a valid clear forecast may report measured forecast counts of zero. Resort pages place the natural-depth verdict before supplemental weekend-planning context; all context remains accessible.

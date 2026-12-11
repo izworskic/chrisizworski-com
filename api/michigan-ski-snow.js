@@ -88,7 +88,8 @@ function forecastSummary(json,href,now){
     const start=Date.parse(x.startTime||'');
     return Number.isFinite(start)&&start>=now-30*60*1000&&start<now+24*60*60*1000;
   });
-  const selected=horizon.length?horizon:periods.slice(0,24);
+  const selected=horizon.filter(x=>typeof x.shortForecast==='string'&&x.shortForecast.trim());
+  if(!selected.length)return {available:false,snowHours:null,rainHours:null,maxTemperatureF:null,minTemperatureF:null,warmRain:false,href:href||null,updatedAt:null,source:'National Weather Service hourly forecast',reason:'FORECAST_UNAVAILABLE'};
   let snowHours=0,rainHours=0,maxTemperatureF=null,minTemperatureF=null;
   for(const x of selected){
     const desc=String(x.shortForecast||'');
@@ -102,7 +103,7 @@ function forecastSummary(json,href,now){
     }
   }
   return {
-    updatedAt:p.updateTime||p.generatedAt||null,
+    available:true,updatedAt:p.updateTime||p.generatedAt||null,
     snowHours,rainHours,maxTemperatureF,minTemperatureF,
     warmRain:rainHours>0&&maxTemperatureF!==null&&maxTemperatureF>32,
     href:href||null,
@@ -117,7 +118,7 @@ async function fetchNws(resort,now){
     const stationsUrl=props.observationStations;
     if(!hourlyUrl||!stationsUrl)throw Error('NWS_POINT_MISSING_ENDPOINT');
     const settled=await Promise.allSettled([fetchJson(hourlyUrl,7000),fetchJson(stationsUrl,7000)]);
-    let forecast={snowHours:0,rainHours:0,maxTemperatureF:null,minTemperatureF:null,warmRain:false,href:hourlyUrl,updatedAt:null,source:'National Weather Service hourly forecast',reason:'FORECAST_UNAVAILABLE'};
+    let forecast={available:false,snowHours:null,rainHours:null,maxTemperatureF:null,minTemperatureF:null,warmRain:false,href:hourlyUrl,updatedAt:null,source:'National Weather Service hourly forecast',reason:'FORECAST_UNAVAILABLE'};
     let observation={timestamp:null,stationId:null,stationName:null,temperatureC:null,temperatureF:null,description:'',source:'National Weather Service',reason:'OBSERVATION_UNAVAILABLE'};
     if(settled[0].status==='fulfilled')forecast=forecastSummary(settled[0].value,hourlyUrl,now);
     if(settled[1].status==='fulfilled'){
@@ -137,7 +138,7 @@ async function fetchNws(resort,now){
   }catch(e){
     return {
       observation:{timestamp:null,stationId:null,stationName:null,temperatureC:null,temperatureF:null,description:'',source:'National Weather Service',reason:String(e.message||e).slice(0,80)},
-      forecast:{snowHours:0,rainHours:0,maxTemperatureF:null,minTemperatureF:null,warmRain:false,href:null,updatedAt:null,source:'National Weather Service hourly forecast',reason:'NWS_GRID_UNAVAILABLE'},
+      forecast:{available:false,snowHours:null,rainHours:null,maxTemperatureF:null,minTemperatureF:null,warmRain:false,href:null,updatedAt:null,source:'National Weather Service hourly forecast',reason:'NWS_GRID_UNAVAILABLE'},
       gridId:null,gridX:null,gridY:null
     };
   }
@@ -263,7 +264,7 @@ module.exports=async function handler(req,res){
   if(fixture){
     const value=fixtureResponse(fixture);
     res.setHeader('Cache-Control','no-store');
-    if(!value)return res.status(400).json({error:'UNKNOWN_FIXTURE',allowed:['go','warm-rain','stale','missing','timeout']});
+    if(!value)return res.status(400).json({error:'UNKNOWN_FIXTURE',allowed:['go','warm-rain','stale','missing','timeout','positive-adverse','unknown-adverse']});
     return res.status(200).json(value);
   }
   if(rawUrl.includes('?')){

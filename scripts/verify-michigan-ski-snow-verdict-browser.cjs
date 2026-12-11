@@ -10,7 +10,7 @@ const targets=[
  {key:'boyne',path:'/michigan-ski-hills/boyne-mountain/',count:1},
  {key:'nubs',path:'/michigan-ski-hills/nubs-nob/',count:1}
 ];
-const fixtures=[{key:'go',grade:'GO'},{key:'warm-rain',grade:'NO-GO'},{key:'stale',grade:'CAUTION'},{key:'missing',grade:'UNVERIFIED'},{key:'timeout',grade:'UNVERIFIED'}];
+const fixtures=[{key:'go',grade:'GO'},{key:'warm-rain',grade:'NO-GO'},{key:'stale',grade:'CAUTION'},{key:'missing',grade:'UNVERIFIED'},{key:'timeout',grade:'UNVERIFIED'},{key:'positive-adverse',grade:'NO-GO'},{key:'unknown-adverse',grade:'NO-GO'}];
 const output=path.resolve('artifacts/web-quality/michigan-ski-snow-verdict');
 fs.mkdirSync(output,{recursive:true});
 const results=[];
@@ -35,6 +35,8 @@ const results=[];
      const viewportHeight=await page.evaluate(()=>innerHeight);
      assert.ok(firstGradeBox&&firstGradeBox.y>=0&&firstGradeBox.y+firstGradeBox.height<=viewportHeight,target.key+' '+width+' '+mode.key+' first verdict visible in first screen');
      const component=page.locator('[data-ski-snow-verdict]');
+     assert.match(await component.locator('.ski-snow-intro').innerText(),/does not confirm open terrain or safe travel/);
+     if(target.key!=='hub')assert.ok(await page.locator('.ski-snow-resort-context').isVisible(),target.key+' supplemental resort context retained');
      assert.equal(await component.count(),1,target.key+' verdict component exists');
      assert.equal(await component.locator('.ski-snow-attribution a').getAttribute('href'),'https://chrisizworski.com/#person',target.key+' canonical Person attribution');
      const componentMetrics=await component.evaluate(el=>{
@@ -50,6 +52,23 @@ const results=[];
       const robots=await page.locator('meta[name="robots"]').getAttribute('content');
       assert.match(robots||'',/noindex/,target.key+' '+width+' '+mode.key+' fixture noindex');
       assert.equal(await page.locator('.ski-snow-grade').first().innerText(),mode.grade,target.key+' '+width+' '+mode.key+' verdict');
+      if(mode.key==='positive-adverse'){
+       const cardText=await cards.first().innerText();
+       assert.match(cardText,/Natural snow present · adverse evidence/);
+       assert.match(cardText,/Fresh NOHRSC snow-depth analysis shows natural snow/);
+       assert.match(cardText,/not confirmed absence of snow/);
+       assert.match(cardText,/Recent modelled snowfall and hourly forecast evidence are unavailable/);
+       assert.match(cardText,/Natural snow depth\s+18 in/);
+       assert.match(cardText,/Hourly forecast unavailable/);
+       assert.doesNotMatch(cardText,/\b0 snow hours\b|\b0 rain hours\b|shows no natural snow depth/);
+      }
+      if(mode.key==='unknown-adverse'){
+       const cardText=await cards.first().innerText();
+       assert.match(cardText,/Current natural base unverified/);
+       assert.match(cardText,/Natural snow depth\s+not available/);
+       assert.match(cardText,/Missing data is not zero/);
+       assert.doesNotMatch(cardText,/shows no natural snow depth/);
+      }
       if(mode.key==='stale'){
        assert.ok(await page.locator('.ski-snow-stale-note').count()>0,target.key+' stale source note');
        assert.match(await cards.first().locator('.ski-snow-metrics').innerText(),/Last NOHRSC depth \(stale\)/,target.key+' stale depth is not labelled current');
@@ -94,7 +113,8 @@ const results=[];
     }
    }
   }
-  const summary={passed:results.length,expected:72,targets:targets.map(x=>x.key),widths,fixtureCases:fixtures.map(x=>x.key),live:true,results};
+  assert.equal(results.length,targets.length*widths.length*(fixtures.length+1));
+  const summary={passed:results.length,expected:96,targets:targets.map(x=>x.key),widths,fixtureCases:fixtures.map(x=>x.key),live:true,results};
   fs.writeFileSync(path.join(output,'summary.json'),JSON.stringify(summary,null,2)+'\n');
   process.stdout.write('PASS: '+results.length+' rendered Michigan ski snow verdict states across hub, Boyne Mountain and Nubs Nob at 360/390/768/1440 px.\n');
  }finally{await browser.close();}
