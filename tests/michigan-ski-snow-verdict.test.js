@@ -72,3 +72,22 @@ test('ERA5 snow depth and snowfall retain modelled units and labels',()=>{
  assert.equal(era5.snowfallCmLast3d,3);
  assert.match(era5.source,/modelled/);
 });
+
+test('future-dated NOHRSC and NWS evidence are not used as current observations',()=>{
+ const now=Date.parse('2026-02-15T12:00:00Z');
+ const result=evaluateVerdict({
+  nohrsc:{available:true,depthMeters:.4,validTime:'2026-02-15T14:00:00Z'},
+  era5:{available:false},
+  observation:{timestamp:'2026-02-15T14:00:00Z',temperatureC:5,description:'Rain'},
+  forecast:{snowHours:0,rainHours:0,warmRain:false}
+ },now);
+ assert.equal(result.grade,'UNVERIFIED');
+ assert.equal(result.freshness.nohrscFuture,true);
+ assert.equal(result.freshness.nwsFuture,true);
+ assert.equal(result.signals.warmRain,false);
+});
+test('fresh NOHRSC zero without model or forecast snow is NO-GO',()=>{
+ const now=Date.parse('2026-02-15T12:00:00Z');
+ const result=evaluateVerdict({nohrsc:{available:true,depthMeters:0,validTime:'2026-02-15T12:00:00Z'},era5:{available:false},forecast:{snowHours:0,rainHours:0},observation:{}},now);
+ assert.equal(result.grade,'NO-GO');
+});
