@@ -429,7 +429,10 @@ function tractionComposite(expected, previous, read, text) {
   if (!match || !read || Number(match[1]) !== previous?.fine || Number(match[2]) !== previous?.surcharge ||
       !('fine' in read) || !('surcharge' in read)) return null;
   for (const fine of numberForms(read.fine)) for (const surcharge of numberForms(read.surcharge)) {
-    const next = '
+    const next = '$' + fine + ' fine and a $' + surcharge + ' surcharge';
+    if (text.includes(next)) return next;
+  }
+  return null;
 }
 
 function applyChange(fact, change, day, text) {
