@@ -39,8 +39,8 @@ function statusCopy(item){
 }
 function sourceLine(item){
  const nohrsc=item.nohrsc||{},obs=item.observation||{},forecast=item.forecast||{},era5=item.era5||{};
- const nohrscTime=nohrsc.validTime?'NOHRSC analysis valid '+dateTime(nohrsc.validTime):'NOHRSC analysis time unavailable';
- const obsTime=obs.timestamp?'NWS observation '+dateTime(obs.timestamp):'NWS station observation unavailable';
+ const nohrscTime=nohrsc.validTime?'NOHRSC analysis valid '+dateTime(nohrsc.validTime)+' · '+ageLabel(item.freshness?.nohrscAgeHours):'NOHRSC analysis time unavailable';
+ const obsTime=obs.timestamp?'NWS observation '+dateTime(obs.timestamp)+' · '+ageLabel(item.freshness?.nwsAgeHours):'NWS station observation unavailable';
  const forecastTime=forecast.updatedAt?'NWS hourly forecast updated '+dateTime(forecast.updatedAt):'NWS hourly forecast update unavailable';
  const era5Time=era5.lastAvailableDate?'ERA5 through '+escapeHtml(era5.lastAvailableDate):'ERA5 archive unavailable';
  return '<div class="ski-snow-source-times"><span>'+escapeHtml(nohrscTime)+'</span><span>'+escapeHtml(obsTime)+'</span><span>'+escapeHtml(forecastTime)+'</span><span>'+era5Time+'</span></div>';
