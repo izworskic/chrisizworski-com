@@ -48,7 +48,7 @@ const assessment=assessRun(run,snapshot,registry);
 if(!assessment.readyToImplement)throw Error('Foundry assessment blocked: '+JSON.stringify(assessment.blockers));
 const result=await proveImprovement({root,run,snapshot,registry});
 const review=await reviewProof({root,run,snapshot,proof:result.proof,registry});
-if(!review.demonstrated)throw Error('Foundry paired replay did not demonstrate the improvement: '+JSON.stringify(review));
+if(!review.demonstrated)throw Error('Foundry paired replay did not demonstrate the improvement: '+JSON.stringify({review,comparison:result.proof.comparison,changed:result.proof.changed}));
 const out=path.join(root,'artifacts','experience-foundry');await fs.mkdir(out,{recursive:true});
 await fs.writeFile(path.join(out,'run.json'),JSON.stringify(run,null,2)+'\n');
 await fs.writeFile(path.join(out,'baseline.json'),JSON.stringify(snapshot,null,2)+'\n');
