@@ -245,8 +245,8 @@ if (verifyPage?.author?.['@id'] !== 'https://chrisizworski.com/#person') throw n
 if (verifyApp?.name !== 'Duluth Ship Schedule Today, Live Cams & Map') throw new Error('Duluth discovery verification failed: WebApplication name');
 if (verifyImage?.url !== DISCOVER_IMAGE || verifyImage?.contentUrl !== DISCOVER_IMAGE || verifyImage?.encodingFormat !== 'image/jpeg' || verifyImage?.width !== 1200 || verifyImage?.height !== 675) throw new Error('Duluth discovery verification failed: Discover ImageObject');
 if (verifyImage?.creator !== IMAGE_CREATOR || verifyImage?.creditText !== IMAGE_CREDIT || verifyImage?.license !== IMAGE_LICENSE || verifyImage?.acquireLicensePage !== IMAGE_SOURCE_PAGE || verifyImage?.isBasedOn !== IMAGE_SOURCE_URL) throw new Error('Duluth discovery verification failed: image rights attribution');
-if (!/not current conditions or live vessel positions/i.test(verifyImage?.caption || '')) throw new Error('Duluth discovery verification failed: archival disclosure');
-if (!finalHtml.includes('Built by <a href="https://chrisizworski.com/chris-izworski/">Chris Izworski</a>')) throw new Error('Duluth discovery verification failed: visible Chris attribution');
+if (!/does not show current conditions or live vessel positions/i.test(verifyImage?.caption || '')) throw new Error('Duluth discovery verification failed: archival disclosure');
+if (!finalHtml.includes('Built by <a href="/chris-izworski/">Chris Izworski</a>')) throw new Error('Duluth discovery verification failed: visible Chris attribution');
 if (!finalHtml.includes('It does not show current conditions or live vessel positions')) throw new Error('Duluth discovery verification failed: visible archival disclosure');
 if (!finalHtml.includes('/assets/visual-discovery/duluth-canal-park-source.webp')) throw new Error('Duluth discovery verification failed: visible working-master image');
 if (verifyApp?.image?.['@id'] !== SOCIAL_IMAGE_ID) throw new Error('Duluth discovery verification failed: WebApplication image');
