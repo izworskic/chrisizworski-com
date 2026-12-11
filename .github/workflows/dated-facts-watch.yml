@@ -37,6 +37,12 @@ jobs:
           node-version: '22'
       - name: Install PDF text reader for PDF rate schedules
         run: sudo apt-get install -y --no-install-recommends poppler-utils >/dev/null
+      - name: Verify deterministic dated-facts and toll regressions
+        if: github.event_name == 'pull_request'
+        run: |
+          node scripts/dated-facts.mjs sync --check
+          node scripts/dated-facts.mjs bake --check
+          node --test tests/dated-facts*.test.js tests/*toll*.test.js tests/*turnpike*.test.js tests/ezpass*.test.js
       - name: Check data file, pages, review dates and sources
         id: check
         run: |

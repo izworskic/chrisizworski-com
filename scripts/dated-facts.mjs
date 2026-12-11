@@ -421,7 +421,7 @@ export function unexplainedMissing(expect, text, previous, anchors) {
   return (expect || []).filter((x) => !text.includes(x) && !explained.has(x) &&
     !tractionComposite(x, previous, read, text));
 }
- 
+
 // Only the known fine/surcharge phrase is a composite; do not excuse arbitrary
 // missing wording or numbers that happen to appear elsewhere in a document.
 function tractionComposite(expected, previous, read, text) {
@@ -439,7 +439,7 @@ function applyChange(fact, change, day, text) {
   if (change.kind === 'add') fact.schedule.push(change.entry);
   if (change.kind === 'replace') fact.schedule[fact.schedule.length - 1] = change.entry;
   fact.lastVerified = day;
-  // Keep every expected string the page still shows, and add the new anchored figures.
+  // Replace anchored historical expectations; retain unrelated expectations still present.
   const previous = change.previous?.value || change.entry.value;
   const anchoredOld = new Set(Object.keys(fact.watch?.anchors || {}).flatMap((k) => numberForms(previous[k])));
   const read = readAtAnchors(text, fact.watch.anchors);
@@ -509,206 +509,7 @@ async function cmdPropose() {
     }
     const change = proposeChange(f, read, day);
     if (!change) {
-      lines.push(`- **${id}**: ${src.url} changed, but the figures read off it moved by more than half, so nothing was proposed. Check it by hand.`);
-      continue;
-    }
-    applyChange(f, change, day, text);
-    if (change.kind === 'confirm') {
-      lines.push(`- **${id}**: the source now shows only the figures already scheduled from ${change.entry.from}; the expected text was updated to match.`);
-    } else {
-      const diffs = change.changed.map((k) => `${k} ${change.previous.value[k]} → ${read[k]}`).join(', ');
-      lines.push(`- **${id}**: ${diffs}, effective ${change.entry.from} in this PR. The source is ${src.url}. Check the date the source gives for the change and edit \`from\` if it differs.`);
-    }
-  }
-  saveData(data);
-  const out = lines.length ? lines.join('\n') : 'No proposals.';
-  if (opt('--out')) fs.writeFileSync(opt('--out'), `${out}\n`);
-  console.log(out);
-}
-
-const isMain = process.argv[1] && path.resolve(process.argv[1]) === path.resolve(new URL(import.meta.url).pathname);
-if (isMain) {
-  if (cmd === 'sync') cmdSync();
-  else if (cmd === 'bake') cmdBake();
-  else if (cmd === 'audit') cmdAudit();
-  else if (cmd === 'watch') await cmdWatch();
-  else if (cmd === 'learn') await cmdLearn();
-  else if (cmd === 'propose') await cmdPropose();
-  else {
-    console.error('usage: node scripts/dated-facts.mjs <sync|bake|audit|watch|learn|propose> [--check] [--date YYYY-MM-DD] [--out FILE] [--strict]');
-    process.exit(2);
-  }
-}
- + fine + ' fine and a 
-}
-
-function applyChange(fact, change, day, text) {
-  if (change.kind === 'add') fact.schedule.push(change.entry);
-  if (change.kind === 'replace') fact.schedule[fact.schedule.length - 1] = change.entry;
-  fact.lastVerified = day;
-  // Keep every expected string the page still shows, and add the new anchored figures.
-  const kept = (fact.watch.expect || []).filter((x) => text.includes(x));
-  const added = Object.keys(fact.watch?.anchors || {})
-    .map((k) => numberForms(change.entry.value[k]).find((form) => text.includes(form)))
-    .filter(Boolean);
-  fact.watch.expect = [...new Set([...kept, ...added])];
-}
-
-function saveData(data) {
-  fs.writeFileSync(FACTS_PATH, `${JSON.stringify(data, null, 2)}\n`);
-}
-
-async function cmdLearn() {
-  const data = loadData();
-  const store = DatedFacts.create(data);
-  const day = DatedFacts.isoDay(new Date(), 'UTC');
-  const report = {};
-  for (const [id, f] of Object.entries(data.facts)) {
-    if (f.watch?.sources) continue;
-    const src = watchSources(f)[0];
-    let text;
-    try { text = await readSource(src.url); } catch { continue; }
-    if (!text || (src.expect || []).some((x) => !text.includes(x))) continue;
-    const latest = f.schedule[f.schedule.length - 1].value;
-    const current = store.entryOn(id, day)?.value;
-    let anchors = learnAnchors(text, latest);
-    if (!Object.keys(anchors).length && current) anchors = learnAnchors(text, current);
-    if (!Object.keys(anchors).length) continue;
-    report[id] = anchors;
-    if (flag('--write')) f.watch.anchors = anchors;
-  }
-  if (flag('--write')) saveData(data);
-  const text = JSON.stringify(report, null, 2);
-  if (opt('--out')) fs.writeFileSync(opt('--out'), `${text}\n`);
-  console.log(text);
-}
-
-async function cmdPropose() {
-  const data = loadData();
-  const day = opt('--date') || DatedFacts.isoDay(new Date(), 'UTC');
-  const lines = [];
-  for (const [id, f] of Object.entries(data.facts)) {
-    const anchors = f.watch?.anchors;
-    if (!anchors || f.watch?.sources) continue;
-    const src = watchSources(f)[0];
-    let text;
-    try { text = await readSource(src.url); } catch { continue; }
-    if (!text || !(src.expect || []).some((x) => !text.includes(x))) continue;
-    const read = readAtAnchors(text, anchors);
-    if (!read) {
-      lines.push(`- **${id}**: ${src.url} changed, and the new figures could not be read off the page. Check it by hand.`);
-      continue;
-    }
-    const previous = f.schedule[f.schedule.length - 1].value;
-    const unexplained = unexplainedMissing(src.expect, text, previous, anchors);
-    if (unexplained.length) {
-      lines.push(`- **${id}**: ${src.url} no longer shows ${unexplained.map((x) => `"${x}"`).join(', ')}, which the read points do not cover, so nothing was proposed. Check it by hand.`);
-      continue;
-    }
-    const change = proposeChange(f, read, day);
-    if (!change) {
-      lines.push(`- **${id}**: ${src.url} changed, but the figures read off it moved by more than half, so nothing was proposed. Check it by hand.`);
-      continue;
-    }
-    applyChange(f, change, day, text);
-    if (change.kind === 'confirm') {
-      lines.push(`- **${id}**: the source now shows only the figures already scheduled from ${change.entry.from}; the expected text was updated to match.`);
-    } else {
-      const diffs = change.changed.map((k) => `${k} ${change.previous.value[k]} → ${read[k]}`).join(', ');
-      lines.push(`- **${id}**: ${diffs}, effective ${change.entry.from} in this PR. The source is ${src.url}. Check the date the source gives for the change and edit \`from\` if it differs.`);
-    }
-  }
-  saveData(data);
-  const out = lines.length ? lines.join('\n') : 'No proposals.';
-  if (opt('--out')) fs.writeFileSync(opt('--out'), `${out}\n`);
-  console.log(out);
-}
-
-const isMain = process.argv[1] && path.resolve(process.argv[1]) === path.resolve(new URL(import.meta.url).pathname);
-if (isMain) {
-  if (cmd === 'sync') cmdSync();
-  else if (cmd === 'bake') cmdBake();
-  else if (cmd === 'audit') cmdAudit();
-  else if (cmd === 'watch') await cmdWatch();
-  else if (cmd === 'learn') await cmdLearn();
-  else if (cmd === 'propose') await cmdPropose();
-  else {
-    console.error('usage: node scripts/dated-facts.mjs <sync|bake|audit|watch|learn|propose> [--check] [--date YYYY-MM-DD] [--out FILE] [--strict]');
-    process.exit(2);
-  }
-}
- + surcharge + ' surcharge';
-    if (text.includes(next)) return next;
-  }
-  return null;
-}
-
-function applyChange(fact, change, day, text) {
-  if (change.kind === 'add') fact.schedule.push(change.entry);
-  if (change.kind === 'replace') fact.schedule[fact.schedule.length - 1] = change.entry;
-  fact.lastVerified = day;
-  // Keep every expected string the page still shows, and add the new anchored figures.
-  const kept = (fact.watch.expect || []).filter((x) => text.includes(x));
-  const added = Object.keys(fact.watch?.anchors || {})
-    .map((k) => numberForms(change.entry.value[k]).find((form) => text.includes(form)))
-    .filter(Boolean);
-  fact.watch.expect = [...new Set([...kept, ...added])];
-}
-
-function saveData(data) {
-  fs.writeFileSync(FACTS_PATH, `${JSON.stringify(data, null, 2)}\n`);
-}
-
-async function cmdLearn() {
-  const data = loadData();
-  const store = DatedFacts.create(data);
-  const day = DatedFacts.isoDay(new Date(), 'UTC');
-  const report = {};
-  for (const [id, f] of Object.entries(data.facts)) {
-    if (f.watch?.sources) continue;
-    const src = watchSources(f)[0];
-    let text;
-    try { text = await readSource(src.url); } catch { continue; }
-    if (!text || (src.expect || []).some((x) => !text.includes(x))) continue;
-    const latest = f.schedule[f.schedule.length - 1].value;
-    const current = store.entryOn(id, day)?.value;
-    let anchors = learnAnchors(text, latest);
-    if (!Object.keys(anchors).length && current) anchors = learnAnchors(text, current);
-    if (!Object.keys(anchors).length) continue;
-    report[id] = anchors;
-    if (flag('--write')) f.watch.anchors = anchors;
-  }
-  if (flag('--write')) saveData(data);
-  const text = JSON.stringify(report, null, 2);
-  if (opt('--out')) fs.writeFileSync(opt('--out'), `${text}\n`);
-  console.log(text);
-}
-
-async function cmdPropose() {
-  const data = loadData();
-  const day = opt('--date') || DatedFacts.isoDay(new Date(), 'UTC');
-  const lines = [];
-  for (const [id, f] of Object.entries(data.facts)) {
-    const anchors = f.watch?.anchors;
-    if (!anchors || f.watch?.sources) continue;
-    const src = watchSources(f)[0];
-    let text;
-    try { text = await readSource(src.url); } catch { continue; }
-    if (!text || !(src.expect || []).some((x) => !text.includes(x))) continue;
-    const read = readAtAnchors(text, anchors);
-    if (!read) {
-      lines.push(`- **${id}**: ${src.url} changed, and the new figures could not be read off the page. Check it by hand.`);
-      continue;
-    }
-    const previous = f.schedule[f.schedule.length - 1].value;
-    const unexplained = unexplainedMissing(src.expect, text, previous, anchors);
-    if (unexplained.length) {
-      lines.push(`- **${id}**: ${src.url} no longer shows ${unexplained.map((x) => `"${x}"`).join(', ')}, which the read points do not cover, so nothing was proposed. Check it by hand.`);
-      continue;
-    }
-    const change = proposeChange(f, read, day);
-    if (!change) {
-      lines.push(`- **${id}**: ${src.url} changed, but the figures read off it moved by more than half, so nothing was proposed. Check it by hand.`);
+      lines.push(`- **${id}**: ${src.url} changed, but the figures moved by more than half or required inputs were invalid or incomplete, so nothing was proposed. Check it by hand.`);
       continue;
     }
     applyChange(f, change, day, text);
