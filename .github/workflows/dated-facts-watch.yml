@@ -27,6 +27,7 @@ jobs:
       needs_attention: ${{ steps.check.outputs.needs_attention }}
       ready: ${{ steps.prepare.outputs.ready }}
       tests: ${{ steps.prepare.outputs.tests }}
+      bake_day: ${{ steps.prepare.outputs.bake_day }}
     runs-on: ubuntu-latest
     timeout-minutes: 8
     steps:
@@ -82,7 +83,9 @@ jobs:
             exit 0
           fi
           node scripts/dated-facts.mjs sync
-          node scripts/dated-facts.mjs bake
+          bake_day=$(TZ=America/Los_Angeles date +%F)
+          node scripts/dated-facts.mjs bake --date "$bake_day"
+          echo "bake_day=$bake_day" >> "$GITHUB_OUTPUT"
           # A source change may legitimately invalidate a pinned rate assertion.
           # Keep the checked patch for human review, but never call a failed test a pass.
           # Sync/bake errors above still abort; all proposals stay draft until reviewed.
@@ -137,6 +140,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           TEST_RESULT: ${{ needs.watch.outputs.tests }}
+          BAKE_DAY: ${{ needs.watch.outputs.bake_day }}
         run: |
           set -euo pipefail
           case "$TEST_RESULT" in passed|failed) ;; *) exit 1 ;; esac
@@ -145,18 +149,81 @@ jobs:
           # Apply data only. Never execute code or shell text from the artifact.
           git apply --check --index prepared/proposal.patch
           git apply --index prepared/proposal.patch
-          node --input-type=commonjs - <<'NODE'
-          const {execFileSync} = require('node:child_process');
-          const base = JSON.parse(execFileSync('git',['show','HEAD:data/dated-facts/facts.json'],{encoding:'utf8'}));
-          const allowed = new Set(['data/dated-facts/facts.json','public/assets/dated-facts-data.js',...Object.keys(base.pages)]);
-          const fields = execFileSync('git',['diff','--cached','--name-status','--no-renames','-z'],{encoding:'utf8'}).split('\0').filter(Boolean);
-          for (let i=0;i<fields.length;i+=2) {
-            if (fields[i] !== 'M' || !allowed.has(fields[i+1])) throw Error('Proposal changed an unauthorized path');
+          test -n "$BAKE_DAY"
+          # Treat the downloaded patch as untrusted. Prove the staged outputs are exact generator products.
+          node --input-type=module - <<'NODE'
+          import { execFileSync } from 'node:child_process';
+          import { validateProposalArtifacts } from './scripts/dated-facts.mjs';
+          const read = (spec) => execFileSync('git', ['show', spec], { encoding: 'utf8' });
+          const baseData = JSON.parse(read('HEAD:data/dated-facts/facts.json'));
+          const proposalData = JSON.parse(read(':data/dated-facts/facts.json'));
+          const fields = execFileSync('git', ['diff', '--cached', '--name-status', '--no-renames', '-z'], { encoding: 'utf8' })
+            .split('\0').filter(Boolean);
+          const changedPaths = [];
+          for (let i = 0; i < fields.length; i += 2) {
+            const status = fields[i], file = fields[i + 1];
+            if (status !== 'M') throw Error('Proposal may only modify existing files');
+            changedPaths.push(file);
           }
-          if (!fields.includes('data/dated-facts/facts.json')) throw Error('Proposal must modify facts.json');
-          const modes = execFileSync('git',['diff','--cached','--summary'],{encoding:'utf8'});
-          if (modes.trim()) throw Error('Unexpected file mode change');
+          const allowed = new Set(['data/dated-facts/facts.json', 'public/assets/dated-facts-data.js', ...Object.keys(baseData.pages)]);
+          for (const file of changedPaths) {
+            if (!allowed.has(file)) throw Error('Proposal changed an unauthorized path: ' + file);
+          }
+          if (!changedPaths.includes('data/dated-facts/facts.json')) throw Error('Proposal must modify facts.json');
+          const baseFiles = { 'public/assets/dated-facts-data.js': read('HEAD:public/assets/dated-facts-data.js') };
+          const proposalFiles = { 'public/assets/dated-facts-data.js': read(':public/assets/dated-facts-data.js') };
+          for (const file of Object.keys(baseData.pages)) {
+            baseFiles[file] = read('HEAD:' + file);
+            proposalFiles[file] = changedPaths.includes(file) ? read(':' + file) : baseFiles[file];
+          }
+          const result = validateProposalArtifacts({
+            baseData, proposalData, baseFiles, proposalFiles, changedPaths,
+            expectedBakeDay: process.env.BAKE_DAY,
+          });
+          process.stdout.write('Semantic artifact validation passed: ' + result.changedFacts +
+            ' fact(s), ' + result.changedPaths.length + ' generated path(s), bake day ' + result.expectedBakeDay + '.\n');
           NODE
+          modes=$(git diff --cached --summary)
+          test -z "$modes"
+          git config user.name "dated-facts-watch"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          gh auth setup-git
+          current=$(git ls-remote origin refs/heads/main | cut -f1)
+          test "$current" = "$GITHUB_SHA"
+          old=$(git ls-remote origin "refs/heads/$branch" | cut -f1)
+
+          select_existing_pr() {
+            local expected_sha="$1"
+            local output_file="$2"
+            local owner="${GITHUB_REPOSITORY%%/*}"
+            gh api --paginate --slurp "repos/${GITHUB_REPOSITORY}/pulls?state=open&head=${owner}:${branch}&per_page=100" > "$output_file"
+            PULLS_FILE="$output_file" PROPOSAL_BRANCH="$branch" EXPECTED_HEAD_SHA="$expected_sha" node --input-type=module - <<'NODE'
+          import fs from 'node:fs';
+          import { selectExistingProposal } from './scripts/dated-facts.mjs';
+          const pages = JSON.parse(fs.readFileSync(process.env.PULLS_FILE, 'utf8'));
+          const pulls = Array.isArray(pages) ? pages.flat() : pages;
+          const selected = selectExistingProposal(
+            pulls, process.env.GITHUB_REPOSITORY, process.env.PROPOSAL_BRANCH, 'main', process.env.EXPECTED_HEAD_SHA
+          );
+          process.stdout.write(selected ? String(selected.number) : '');
+          NODE
+          }
+
+          existing=$(select_existing_pr "$old" existing-prs-before.json)
+          if [ -n "$existing" ] && [ "$(gh pr view "$existing" --json isDraft --jq .isDraft)" = false ]; then
+            verified=$(select_existing_pr "$old" existing-prs-before-draft.json)
+            test "$verified" = "$existing"
+            gh pr ready "$existing" --undo
+          fi
+          git commit -m "Dated facts: proposed update from the weekly source check" >/dev/null
+          new_head=$(git rev-parse HEAD)
+          git push --force-with-lease="refs/heads/$branch:$old" origin "HEAD:refs/heads/$branch"
+          existing_after=$(select_existing_pr "$new_head" existing-prs-after.json)
+          if [ -n "$existing" ] && [ "$existing_after" != "$existing" ]; then
+            echo "Proposal PR identity changed during publication; refusing to edit." >&2
+            exit 1
+          fi
+          existing="$existing_after"
           git config user.name "dated-facts-watch"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           gh auth setup-git
@@ -181,12 +248,32 @@ jobs:
             fi
             echo "Nothing merges on its own. Run: ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
           } > pr.md
+          update_existing_pr() {
+            local number="$1"
+            local verified
+            verified=$(select_existing_pr "$new_head" existing-prs-before-edit.json)
+            test "$verified" = "$number"
+            if [ "$(gh pr view "$number" --json isDraft --jq .isDraft)" = false ]; then
+              verified=$(select_existing_pr "$new_head" existing-prs-before-draft.json)
+              test "$verified" = "$number"
+              gh pr ready "$number" --undo
+            fi
+            verified=$(select_existing_pr "$new_head" existing-prs-final.json)
+            test "$verified" = "$number"
+            gh pr edit "$number" --body-file pr.md
+            echo "url=${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/pull/${number}" >> "$GITHUB_OUTPUT"
+          }
           if [ -n "$existing" ]; then
-            gh pr edit "$existing" --body-file pr.md
-            echo "url=${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/pull/${existing}" >> "$GITHUB_OUTPUT"
+            update_existing_pr "$existing"
           else
-            url=$(gh pr create --draft --head "$branch" --base main --title "Dated facts: proposed toll update from the weekly source check" --body-file pr.md)
-            echo "url=$url" >> "$GITHUB_OUTPUT"
+            # Recheck immediately before creating; use an appearing PR only after identity/uniqueness validation.
+            existing=$(select_existing_pr "$new_head" existing-prs-before-create.json)
+            if [ -n "$existing" ]; then
+              update_existing_pr "$existing"
+            else
+              url=$(gh pr create --draft --head "$branch" --base main --title "Dated facts: proposed toll update from the weekly source check" --body-file pr.md)
+              echo "url=$url" >> "$GITHUB_OUTPUT"
+            fi
           fi
           echo "opened=true" >> "$GITHUB_OUTPUT"
       - name: Open, update or close the tracking issue
