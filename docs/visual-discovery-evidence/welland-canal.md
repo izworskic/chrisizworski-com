@@ -41,8 +41,8 @@ The existing first-party page hero is the working master: `public/assets/welland
 | Asset | Dimensions | Bytes | SHA-256 | Crop |
 | --- | ---: | ---: | --- | --- |
 | Working master | 1600 × 900 | 351,167 | `176b36b52a971238731d5faafc6e285e82c9fcda8a120b5c831abd526b9dc011` | Existing 16:9 master |
-| [Social derivative](/assets/visual-discovery/welland-canal-social.jpg) | 1200 × 630 | 211,188 | `552ecff179186c56540567395247261e88446d2ac261e7be0e536e208f3c62ab` | `[0,30,1600,870]` |
-| [Discover derivative](/assets/visual-discovery/welland-canal-discover.jpg) | 1200 × 675 | 222,428 | `3ebd43f4fdb6210be794a347662027c7c3e726d089293b0f7e359946f846b168` | `[0,0,1600,900]` |
+| [Social derivative](../../public/assets/visual-discovery/welland-canal-social.jpg) | 1200 × 630 | 211,188 | `552ecff179186c56540567395247261e88446d2ac261e7be0e536e208f3c62ab` | `[0,30,1600,870]` |
+| [Discover derivative](../../public/assets/visual-discovery/welland-canal-discover.jpg) | 1200 × 675 | 222,428 | `3ebd43f4fdb6210be794a347662027c7c3e726d089293b0f7e359946f846b168` | `[0,0,1600,900]` |
 
 Rendered by the repository's `scripts/render-visual-discovery.py` using pinned Pillow 11.3.0. The social crop trims only 30 px from the top and bottom of the 1600 × 900 working master; the Discover derivative retains the complete 16:9 frame.
 
@@ -75,3 +75,21 @@ All six committed JPEG thumbnails were inspected at their actual byte content. E
 - **Page regression and repository exact-head CI:** pending final PR head.
 - **Vercel preview and owner browser inspection:** pending.
 - **Merge / production:** not authorized until Chris confirms preview inspection and all required gates pass.
+
+## Thumbnail contact sheet
+
+**Social**
+  
+![Social derivative at 160 px](welland-canal/social-160.jpg)
+
+![Social derivative at 390 px](welland-canal/social-390.jpg)
+
+![Social derivative at 600 px](welland-canal/social-600.jpg)
+
+**Discover**
+  
+![Discover derivative at 160 px](welland-canal/discover-160.jpg)
+
+![Discover derivative at 390 px](welland-canal/discover-390.jpg)
+
+![Discover derivative at 600 px](welland-canal/discover-600.jpg)
