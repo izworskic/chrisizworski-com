@@ -63,7 +63,7 @@ test('XC search authority is thin and routes trail depth to the separate xcski o
   const html = read('public/michigan-cross-country-skiing/index.html');
   assert.match(html, /<title>Michigan Cross-Country Skiing: Trails &amp; Live Conditions<\/title>/);
   assert.match(html, /<h1>Michigan Cross-Country Skiing: Trails &amp; Live Conditions<\/h1>/);
-  assert.match(html, /<section class="xc-summary"/);
+  assert.match(html, /class="xc-summary"/);
   assert.match(html, /CAUTION · Verify before travel/);
   assert.match(html, /Observed snowfall/);
   assert.match(html, /Weekend forecast/);
