@@ -136,6 +136,12 @@ jobs:
               "url": "https://github.com/" + os.environ["GITHUB_REPOSITORY"] + "/actions/runs/" + os.environ["GITHUB_RUN_ID"],
               "result": "success"
           }
+          # The derivatives are intentionally changing after scan-edge removal.
+          # Drop only stale output fingerprints from this temporary render manifest;
+          # the renderer will produce new bytes/hashes and the following step records them.
+          for output_spec in entry["outputs"].values():
+              output_spec.pop("bytes", None)
+              output_spec.pop("sha256", None)
           temp_catalog = Path(os.environ["RUNNER_TEMP"]) / "duluth-catalog.json"
           temp_catalog.write_text(json.dumps({"entries": [entry]}, ensure_ascii=False), encoding="utf-8")
           PY
