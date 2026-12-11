@@ -7,11 +7,20 @@ const SITEMAP = 'public/sitemap.xml';
 const CANONICAL = 'https://chrisizworski.com/duluth-canal-park/';
 const TITLE = 'Duluth Ship Schedule Today & Canal Cam | Chris Izworski';
 const DESCRIPTION = 'Duluth ship schedule today: the next likely ship at the Aerial Lift Bridge, published arrivals and departures, and the Canal Cam live in one place.';
-const SOCIAL_IMAGE = 'https://chrisizworski.com/api/duluth-social-card';
+const SOCIAL_IMAGE = 'https://chrisizworski.com/assets/visual-discovery/duluth-canal-park-social.jpg';
+const DISCOVER_IMAGE = 'https://chrisizworski.com/assets/visual-discovery/duluth-canal-park-discover.jpg';
 const SOCIAL_IMAGE_ID = `${CANONICAL}#primaryimage`;
 const SOCIAL_TITLE = 'Duluth Ship Schedule Today, Live Cams & Map';
 const SOCIAL_DESCRIPTION = 'See which Duluth ship is coming next with live AIS, Aerial Lift Bridge passage windows, live cams, map and Canal Park viewing spots.';
-const SOCIAL_ALT = 'Illustration of a Great Lakes freighter approaching the Duluth Aerial Lift Bridge';
+const SOCIAL_ALT = 'Archival photograph of the lake freighter Edgar B. Speer passing beneath Duluth\'s Aerial Lift Bridge at the Duluth-Superior Harbor. Capture date unknown; not current conditions or live vessel positions.';
+const IMAGE_CAPTION = 'Edgar B. Speer passing beneath Duluth\'s Aerial Lift Bridge at the Duluth-Superior Harbor. Archival photograph; capture date unknown. It does not show current conditions or live vessel positions.';
+const IMAGE_DESCRIPTION = 'Archival photograph of the lake freighter Edgar B. Speer passing beneath Duluth\'s Aerial Lift Bridge at the Duluth-Superior Harbor. Capture date unknown; this is not a current harbor condition or live vessel position.';
+const IMAGE_CREATOR = 'U.S. Army Corps of Engineers (photographer unknown)';
+const IMAGE_CREDIT = 'U.S. EPA Great Lakes National Program Office (GLNPO) image collection; source credits the U.S. Army Corps of Engineers, photographer unknown. Public domain.';
+const IMAGE_LICENSE = 'https://www.law.cornell.edu/uscode/text/17/105';
+const IMAGE_SOURCE_PAGE = 'https://commons.wikimedia.org/wiki/File:USEPA_GL_collection_148_DuluthAerialLiftBridge.jpg';
+const IMAGE_SOURCE_URL = 'https://upload.wikimedia.org/wikipedia/commons/5/58/USEPA_GL_collection_148_DuluthAerialLiftBridge.jpg';
+const IMAGE_COPYRIGHT = 'Public domain; credit the U.S. EPA Great Lakes National Program Office image collection.';
 
 function replaceOnce(source, before, after, label) {
   if (source.includes(after)) return source;
@@ -61,8 +70,8 @@ html = replaceOnce(
 );
 html = replaceOnce(
   html,
-  '<meta property="og:type" content="website">\n<meta property="og:url" content="https://chrisizworski.com/duluth-canal-park/">\n<meta property="og:image" content="https://commons.wikimedia.org/wiki/Special:Redirect/file/Duluth%20Ship%20Canal-Lighthouse-1000%20footer.jpg">\n<meta property="og:image:alt" content="A 1,000-foot Great Lakes freighter passing under Duluth\'s Aerial Lift Bridge">\n<meta name="twitter:card" content="summary_large_image">',
-  `<meta property="og:type" content="website">\n<meta property="og:url" content="${CANONICAL}">\n<meta property="og:site_name" content="Chris Izworski">\n<meta property="og:image" content="${SOCIAL_IMAGE}">\n<meta property="og:image:secure_url" content="${SOCIAL_IMAGE}">\n<meta property="og:image:type" content="image/png">\n<meta property="og:image:width" content="1200">\n<meta property="og:image:height" content="630">\n<meta property="og:image:alt" content="${SOCIAL_ALT}">\n<meta name="twitter:card" content="summary_large_image">\n<meta name="twitter:title" content="${SOCIAL_TITLE}">\n<meta name="twitter:description" content="${SOCIAL_DESCRIPTION}">\n<meta name="twitter:image" content="${SOCIAL_IMAGE}">\n<meta name="twitter:image:alt" content="${SOCIAL_ALT}">`,
+  '<meta property="og:type" content="website">\\n<meta property="og:url" content="https://chrisizworski.com/duluth-canal-park/">\\n<meta property="og:image" content="https://commons.wikimedia.org/wiki/Special:Redirect/file/Duluth%20Ship%20Canal-Lighthouse-1000%20footer.jpg">\\n<meta property="og:image:alt" content="A 1,000-foot Great Lakes freighter passing under Duluth\\'s Aerial Lift Bridge">\\n<meta name="twitter:card" content="summary_large_image">',
+  `<meta property="og:type" content="website">\\n<meta property="og:url" content="${CANONICAL}">\\n<meta property="og:site_name" content="Chris Izworski">\\n<meta property="og:image" content="${SOCIAL_IMAGE}">\\n<meta property="og:image:secure_url" content="${SOCIAL_IMAGE}">\\n<meta property="og:image:type" content="image/jpeg">\\n<meta property="og:image:width" content="1200">\\n<meta property="og:image:height" content="630">\\n<meta property="og:image:alt" content="${SOCIAL_ALT}">\\n<meta name="twitter:card" content="summary_large_image">\\n<meta name="twitter:title" content="${SOCIAL_TITLE}">\\n<meta name="twitter:description" content="${SOCIAL_DESCRIPTION}">\\n<meta name="twitter:image" content="${SOCIAL_IMAGE}">\\n<meta name="twitter:image:alt" content="${SOCIAL_ALT}">`,
   'social card metadata'
 );
 
@@ -95,13 +104,20 @@ if (!image) {
   graph.push(image);
 }
 Object.assign(image, {
-  url: SOCIAL_IMAGE,
-  contentUrl: SOCIAL_IMAGE,
-  encodingFormat: 'image/png',
+  url: DISCOVER_IMAGE,
+  contentUrl: DISCOVER_IMAGE,
+  encodingFormat: 'image/jpeg',
   width: 1200,
-  height: 630,
-  name: 'Duluth Ship Schedule social preview',
-  caption: SOCIAL_ALT,
+  height: 675,
+  name: 'Duluth Canal Park Discover image',
+  caption: IMAGE_CAPTION,
+  description: IMAGE_DESCRIPTION,
+  creator: IMAGE_CREATOR,
+  creditText: IMAGE_CREDIT,
+  license: IMAGE_LICENSE,
+  acquireLicensePage: IMAGE_SOURCE_PAGE,
+  isBasedOn: IMAGE_SOURCE_URL,
+  copyrightNotice: IMAGE_COPYRIGHT,
   representativeOfPage: true
 });
 app.image = { '@id': SOCIAL_IMAGE_ID };
@@ -200,7 +216,7 @@ const checks = [
   ['indexable robots', /<meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1">/.test(finalHtml)],
   ['Open Graph site name', finalHtml.includes('<meta property="og:site_name" content="Chris Izworski">')],
   ['first-party social image', finalHtml.includes(`<meta property="og:image" content="${SOCIAL_IMAGE}">`)],
-  ['social image dimensions', finalHtml.includes('<meta property="og:image:width" content="1200">') && finalHtml.includes('<meta property="og:image:height" content="630">')],
+  ['social image dimensions', finalHtml.includes('<meta property="og:image:secure_url" content="' + SOCIAL_IMAGE + '">') && finalHtml.includes('<meta property="og:image:type" content="image/jpeg">') && finalHtml.includes('<meta property="og:image:width" content="1200">') && finalHtml.includes('<meta property="og:image:height" content="630">')],
   ['explicit X card title', finalHtml.includes(`<meta name="twitter:title" content="${SOCIAL_TITLE}">`)],
   ['explicit X card description', finalHtml.includes(`<meta name="twitter:description" content="${SOCIAL_DESCRIPTION}">`)],
   ['explicit X card image', finalHtml.includes(`<meta name="twitter:image" content="${SOCIAL_IMAGE}">`)],
@@ -227,7 +243,12 @@ const verifyImage = verifyGraph.find(node => node?.['@type'] === 'ImageObject' &
 if (verifyPerson?.['@id'] !== 'https://chrisizworski.com/#person') throw new Error('Duluth discovery verification failed: canonical Person entity');
 if (verifyPage?.author?.['@id'] !== 'https://chrisizworski.com/#person') throw new Error('Duluth discovery verification failed: WebPage author entity');
 if (verifyApp?.name !== 'Duluth Ship Schedule Today, Live Cams & Map') throw new Error('Duluth discovery verification failed: WebApplication name');
-if (verifyImage?.url !== SOCIAL_IMAGE || verifyImage?.width !== 1200 || verifyImage?.height !== 630) throw new Error('Duluth discovery verification failed: social ImageObject');
+if (verifyImage?.url !== DISCOVER_IMAGE || verifyImage?.contentUrl !== DISCOVER_IMAGE || verifyImage?.encodingFormat !== 'image/jpeg' || verifyImage?.width !== 1200 || verifyImage?.height !== 675) throw new Error('Duluth discovery verification failed: Discover ImageObject');
+if (verifyImage?.creator !== IMAGE_CREATOR || verifyImage?.creditText !== IMAGE_CREDIT || verifyImage?.license !== IMAGE_LICENSE || verifyImage?.acquireLicensePage !== IMAGE_SOURCE_PAGE || verifyImage?.isBasedOn !== IMAGE_SOURCE_URL) throw new Error('Duluth discovery verification failed: image rights attribution');
+if (!/not current conditions or live vessel positions/i.test(verifyImage?.caption || '')) throw new Error('Duluth discovery verification failed: archival disclosure');
+if (!finalHtml.includes('Built by <a href="https://chrisizworski.com/chris-izworski/">Chris Izworski</a>')) throw new Error('Duluth discovery verification failed: visible Chris attribution');
+if (!finalHtml.includes('It does not show current conditions or live vessel positions')) throw new Error('Duluth discovery verification failed: visible archival disclosure');
+if (!finalHtml.includes('/assets/visual-discovery/duluth-canal-park-source.webp')) throw new Error('Duluth discovery verification failed: visible working-master image');
 if (verifyApp?.image?.['@id'] !== SOCIAL_IMAGE_ID) throw new Error('Duluth discovery verification failed: WebApplication image');
 if (verifyPage?.primaryImageOfPage?.['@id'] !== SOCIAL_IMAGE_ID) throw new Error('Duluth discovery verification failed: WebPage primary image');
 if (verifyPage?.dateModified !== sourceReviewDate) throw new Error('Duluth discovery verification failed: source dateModified was overwritten');
