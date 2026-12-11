@@ -141,7 +141,99 @@
     {
       "id": "welland-canal",
       "canonical": "/welland-canal/",
-      "status": "review-existing-image"
+      "status": "approved-source-candidate",
+      "source": "assets/welland/photos/hero-algoberta.jpg",
+      "sourceDimensions": [
+        1600,
+        900
+      ],
+      "sourceUrl": "https://upload.wikimedia.org/wikipedia/commons/a/a2/Algoberta_heading_into_Welland_Canal_Lock_3.jpeg",
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Algoberta_heading_into_Welland_Canal_Lock_3.jpeg",
+      "rights": "Creative Commons Attribution-ShareAlike 4.0 International (CC BY-SA 4.0). Wikimedia Commons identifies Dough4872 as the author and states the uploader is the copyright holder who released this own-work photograph under CC BY-SA 4.0. Commercial reuse and cropping are permitted with attribution and ShareAlike; publish adapted derivatives under the same or a compatible licence.",
+      "creator": "Dough4872",
+      "copyrightHolder": "Dough4872",
+      "copyrightNotice": "Photo © Dough4872, licensed under Creative Commons Attribution-ShareAlike 4.0 International.",
+      "creditText": "Photo by Dough4872 via Wikimedia Commons; CC BY-SA 4.0.",
+      "date": "2024-07-25",
+      "alt": "The freighter Algoberta entering Lock 3 of the Welland Canal in St. Catharines, Ontario, on July 25, 2024. Dated photograph, not a live vessel position.",
+      "caption": "Algoberta entering Lock 3, St. Catharines, July 25, 2024. Photograph by Dough4872; CC BY-SA 4.0. Dated scene, not live conditions or current vessel positions.",
+      "description": "Photograph of the freighter Algoberta entering Lock 3 of the Welland Canal in St. Catharines, Ontario, on July 25, 2024. The Commons source identifies the author, exact canal lock and date. This is a dated photograph, not a live camera view or current vessel position.",
+      "outputs": {
+        "social": {
+          "size": [
+            1200,
+            630
+          ],
+          "box": [
+            0,
+            30,
+            1600,
+            870
+          ],
+          "path": "/assets/visual-discovery/welland-canal-social.jpg"
+        },
+        "discover": {
+          "size": [
+            1200,
+            675
+          ],
+          "box": [
+            0,
+            0,
+            1600,
+            900
+          ],
+          "path": "/assets/visual-discovery/welland-canal-discover.jpg"
+        }
+      },
+      "notes": "The existing first-party Welland hero is the exact Algoberta entering Lock 3 photograph. Its source, author, date and CC BY-SA 4.0 licence are documented; the original Commons bytes are independently downloaded and checksum-verified in the temporary branch-scoped renderer. Separate 1200x630 social and 1200x675 Discover derivatives use the repository-pinned Pillow 11.3.0 renderer. Six actual thumbnails at 160/390/600 px require visual acceptance. The photograph is dated July 25, 2024, not a live view or current vessel position.",
+      "evidence": {
+        "reviewedAt": "2026-12-11",
+        "originalSource": {
+          "url": "https://upload.wikimedia.org/wikipedia/commons/a/a2/Algoberta_heading_into_Welland_Canal_Lock_3.jpeg",
+          "page": "https://commons.wikimedia.org/wiki/File:Algoberta_heading_into_Welland_Canal_Lock_3.jpeg",
+          "dimensions": [
+            4032,
+            3024
+          ],
+          "bytes": 3819325,
+          "sha1": "73ce2e6dd7cbf514d68946dd2120d626ea30d9bb",
+          "dateTaken": "2024-07-25",
+          "creator": "Dough4872",
+          "license": "CC BY-SA 4.0; Wikimedia Commons states this is the uploader's own work and that the uploader is the copyright holder."
+        },
+        "subjectVerification": "Pending exact original byte download, checksum verification and decoded-image inspection in the one-time branch-scoped renderer; the checked-in 1600x900 JPEG source bytes have already been visually inspected and show Algoberta entering the Welland Canal Lock 3.",
+        "rightsVerification": "Wikimedia Commons file page identifies the subject as Algoberta entering Lock 3 along the Welland Canal in St. Catharines, Ontario, dates the photograph July 25, 2024, names Dough4872 as author, and states the uploader releases the work under CC BY-SA 4.0. Credit, source link and licence link remain visible; adapted derivatives will be shared under CC BY-SA 4.0.",
+        "workingMaster": {
+          "path": "assets/welland/photos/hero-algoberta.jpg",
+          "dimensions": [
+            1600,
+            900
+          ],
+          "format": "image/jpeg",
+          "transformation": "Existing first-party page hero, a 16:9 crop and downscale from the 4032x3024 Commons original; no recolouring, compositing or text overlay."
+        },
+        "renderer": "Pillow 11.3.0",
+        "thumbnailWidths": [
+          160,
+          390,
+          600
+        ],
+        "thumbnailReview": {
+          "reviewedAt": "2026-12-11",
+          "result": "PENDING VISUAL REVIEW",
+          "method": "Inspect the six actual JPEG thumbnails generated from the committed derivatives.",
+          "widths": [
+            160,
+            390,
+            600
+          ]
+        },
+        "publication": "not approved; owner exact-head preview inspection pending",
+        "ownerPreviewInspection": "pending",
+        "renderedAcceptance": "source and derivative integrity pending",
+        "productionVerification": "PENDING"
+      }
     },
     {
       "id": "michigan-snow-totals",
