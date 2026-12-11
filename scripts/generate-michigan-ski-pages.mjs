@@ -54,10 +54,13 @@ const HUB_FAQ=[
  {q:'Does every Michigan ski hill benefit from Lake Michigan or Lake Superior snow?',a:"No. Whether a Michigan ski hill receives heavy lake-effect snow depends on wind direction across open water, the temperature difference between the lake surface and air around 850 millibars, shoreline geometry, and inland elevation gain. According to NWS Gaylord snowbelt climatology, northwest flow tends to favor Mancelona and Shanty Creek, west-northwest flow favors the Boyne Falls corridor, and west-southwest flow favors Harbor Springs hills such as Nub's Nob and The Highlands. In the Upper Peninsula, northerly and northwesterly winds across Lake Superior bring the heaviest snowbands to the Keweenaw Peninsula, Porcupine Mountains, Bessemer, Wakefield, and Marquette, while inland or southern Lower Peninsula hills such as Pine Knob, Alpine Valley, or Mt. Holly often see little lake enhancement. Even during favorable wind alignment, dry air, expanding lake ice cover, or subtle wind shifts can keep heavy snowbands offshore or away from a given ski ridge."},
  {q:'How do saved Michigan ski hills and return updates work?',a:"Saving up to five Michigan ski resorts keeps your preferred destinations in local browser storage on your own device, with no user account, login, email list, or push notifications required. When you return to the Michigan ski hills planner or an individual resort guide between 30 minutes and seven days after your previous check, the page compares current dated official operator lift and run counts plus any newer nearby NWS snowfall observations against your saved check time. If a resort report is older than 36 hours, undated, or temporarily unavailable, the comparison fails closed and directs you to the operator's official page instead of guessing open lifts. If your last check was more than seven days ago, the page notes that gap and displays the latest available resort evidence without inventing history. You can forget any single hill or clear all saved hills in one click."}
 ];
+function shortResortName(value){
+ return String(value||'').replace(/\s+\([^)]*\)/,'').replace(/\s+(Nordic Center|Winter Sports Sports Complex|Winter Sports Complex|Mountain Resort|Resort|Complex)$/i,'').trim();
+}
 function snowVerdictSection(resort=null){
  const target=resort?' data-ski-snow-resort="'+esc(resort.slug)+'"':' data-ski-snow-hub';
  const count=resort?'1':'18';
- const heading=resort?'Is there actually snow on the ground at '+resort.name+'?':'Is there actually snow on the ground at Michigan ski resorts?';
+ const heading=resort?'Is there actually snow on the ground at '+shortResortName(resort.name)+'?':'Is there actually snow on the ground at Michigan ski resorts?';
  const intro='Natural snowpack analysis is separate from resort-reported base depth, lift status and the weather forecast. This evidence does not confirm open terrain or safe travel.';
  return '<section class="panel ski-snow-verdict" data-ski-snow-verdict'+target+' aria-labelledby="ski-snow-verdict-title" aria-describedby="ski-snow-intro">'+
   '<p class="eyebrow">Natural snowpack · observed analysis, not forecast</p><h2 id="ski-snow-verdict-title">'+esc(heading)+'</h2>'+
@@ -105,8 +108,9 @@ function pageShell({title,description,url,h1,subtitle,content,slug=null}){
 }
 function details(r){
  const label=r.kind==='nordic'?'Nordic trail conditions':'snow report';
- const h='Is there snow on the ground at '+r.name+'?';
- const title=(r.name+' Snow Depth Today | Michigan Ski').slice(0,60);
+ const displayName=shortResortName(r.name);
+ const h='Is there snow on the ground at '+displayName+'?';
+ const title=('Is there snow at '+displayName+' today? | Michigan Ski').slice(0,60);
  const desc='Check natural snow depth at '+r.name+' using NOAA NOHRSC analysis, NWS hourly conditions and separate resort-reported base and lift status.';
  const area=r.region.replaceAll('-',' ');
  const minutes=(m)=>Math.floor(m/60)+'h '+String(m%60).padStart(2,'0')+'m';
