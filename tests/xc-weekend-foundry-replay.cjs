@@ -31,6 +31,6 @@ const entityOk=html.includes('"@id":"https://chrisizworski.com/#person"')&&html.
 add('entity-and-date-integrity',entityOk,'Person entity, visible linked creator attribution, and WebPage dateModified are present.');
 const noDuplicate=!html.includes('class="trail-grid"')&&!html.includes('id="xc-match-list"')&&!html.includes('id="xc-verdict-announcement"');
 add('no-duplicated-trail-detail',noDuplicate,'The main-domain page contains a short linked shortlist, not duplicated trail cards, filter controls, or a second verdict engine.');
-const sitemapEntry=sitemap.match(/<url>[\\s\\S]*?<loc>https:\\/\\/chrisizworski\\.com\\/michigan-cross-country-skiing\\/<\\/loc>[\\s\\S]*?<\\/url>/);
-add('truthful-sitemap-lastmod',Boolean(sitemapEntry&&/<lastmod>2026-12-11<\\/lastmod>/.test(sitemapEntry[0])),'Winter sitemap retains the page with its actual 2026-12-11 modification date.');
-process.stdout.write(JSON.stringify({cases})+'\\n');
+const sitemapEntry=sitemap.match(/<url>[\s\S]*?<loc>https:\/\/chrisizworski\.com\/michigan-cross-country-skiing\/<\/loc>[\s\S]*?<\/url>/);
+add('truthful-sitemap-lastmod',Boolean(sitemapEntry&&/<lastmod>2026-12-11<\/lastmod>/.test(sitemapEntry[0])),'Winter sitemap retains the page with its actual 2026-12-11 modification date.');
+process.stdout.write(JSON.stringify({cases})+'\n');

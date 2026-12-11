@@ -5,7 +5,7 @@ const {chromium}=require('playwright');
 const fixture=JSON.parse(fs.readFileSync(path.join(process.cwd(),'tests/fixtures/xc-consolidation-contrast-targets.json'),'utf8'));
 const base=process.env.XC_TEST_URL||'http://127.0.0.1:4173/michigan-cross-country-skiing/';
 function rgb(value){
-  const match=value.match(/rgba?\\((\\d+),\\s*(\\d+),\\s*(\\d+)(?:,\\s*([\\d.]+))?\\)/i);
+  const match=value.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)(?:,\s*([\d.]+))?\)/i);
   if(!match)return null;
   if(match[4]!==undefined&&Number(match[4])===0)return null;
   return [Number(match[1]),Number(match[2]),Number(match[3])];
@@ -28,7 +28,7 @@ function ratio(a,b){
     await page.goto(base,{waitUntil:'domcontentloaded'});
     const rows=await page.evaluate(targets=>{
       function parse(value){
-        const match=value.match(/rgba?\\((\\d+),\\s*(\\d+),\\s*(\\d+)(?:,\\s*([\\d.]+))?\\)/i);
+        const match=value.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)(?:,\s*([\d.]+))?\)/i);
         if(!match)return null;
         if(match[4]!==undefined&&Number(match[4])===0)return null;
         return [Number(match[1]),Number(match[2]),Number(match[3])];
