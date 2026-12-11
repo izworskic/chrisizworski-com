@@ -12,6 +12,7 @@ permissions:
 
 # Temporary one-time renderer; render/freshness jobs are activated by scoped commit markers.
 # Source is the brighter U.S. Fish & Wildlife Service aurora file, SHA-1 locked to Commons.
+# One-time freshness pass runs only on the [freshness] marker.
 
 concurrency:
   group: visual-discovery-northern-lights-once
