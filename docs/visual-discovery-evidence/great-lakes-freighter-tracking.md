@@ -53,10 +53,11 @@ No Creative Commons alternative was needed. Both source works are public-domain 
 
 ## Original-byte inspection and rendering
 
-The temporary branch-scoped GitHub Actions renderer downloaded both original files and checked exact byte counts, SHA-1 digests, JPEG formats, and pixel dimensions before processing. It generated the working master and both derivatives using the repository's pinned Pillow 11.3.0 renderer. The temporary workflow was removed from the branch after successful asset generation; no temporary workflow remains in the final PR diff.
+The temporary branch-scoped GitHub Actions renderer downloaded both original files and checked exact byte counts, SHA-1 digests, JPEG formats, and pixel dimensions before processing. It generated the working master and both derivatives using the repository's pinned Pillow 11.3.0 renderer. The temporary asset-renderer workflow was removed after successful generation. A separate one-time branch-scoped freshness workflow ran `node scripts/stamp-freshness.mjs --changed`, stamped zero pages, synchronized one sitemap entry, and was also removed. No temporary workflow remains in the final PR diff.
 
 - **Renderer run:** https://github.com/izworskic/chrisizworski-com/actions/runs/48861623889
 - **Result:** success.
+- **Freshness sync:** [run 48863582170](https://github.com/izworskic/chrisizworski-com/actions/runs/48863582170) succeeded; `public/sitemap.xml` now records `2026-12-11` for this canonical, matching the page's `dateModified`.
 - **Working master:** `public/assets/visual-discovery/great-lakes-freighter-tracking-source.webp`, 1600 × 900, 192,280 bytes, WebP.
 - **Working-master SHA-256:** `c87e850bb7fbeb0391d399fd5bd61e7c723ccf5b25b23764c7902729e3779749`.
 
