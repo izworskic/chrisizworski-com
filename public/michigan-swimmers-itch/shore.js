@@ -49,24 +49,24 @@ async function getGeometry(lake,signal){return acquireGeometry(lake,url=>json(ur
 async function getWind(lake,signal){const w=await acquireWind(lake,url=>json(url,signal));if(!w.station)throw Error(w.reason);return w;}
 function clearMap(message){
  $("shoreline-map").dataset.mapState="unavailable";
- $("wind-legend").hidden=true;$("shoreline-legend").hidden=true;put("map-state","No verified overlay to display.");
+ $("wind-legend").hidden=true;$("shoreline-legend").hidden=true;put("map-state","Shoreline geometry unavailable; no map is shown.");
  const map=$("map");map.replaceChildren(el("title",{id:"maptitle"},"Lake shoreline map"),el("desc",{id:"mapdesc"},message),el("text",{x:320,y:195,"text-anchor":"middle",fill:"#365d68","font-size":16},message));map.setAttribute("aria-labelledby","maptitle mapdesc");
 }
 function paintMap(comparison){
  if(!segments){clearMap("Verified shoreline not available.");return;}
  $("shoreline-map").dataset.mapState="available";
  $("wind-legend").hidden=!comparison;$("shoreline-legend").hidden=!!comparison;
- put("map-state",comparison?(scenarioActive?"Hypothetical wind alignment · not current weather.":"Observed station wind alignment · not parasite risk."):"No qualifying wind comparison for this view.");
+ put("map-state",comparison?(scenarioActive?"Hypothetical wind alignment · not current weather.":"Observed station wind alignment · not parasite risk."):"Mapped lake boundary only · no wind overlay.");
  const map=$("map"),points=segments.flatMap(s=>[s.a,s.b]),minX=Math.min(...points.map(p=>p[0])),maxX=Math.max(...points.map(p=>p[0])),minY=Math.min(...points.map(p=>p[1])),maxY=Math.max(...points.map(p=>p[1]));
  const scale=Math.min(550/(maxX-minX||1),315/(maxY-minY||1)),project=p=>[320+(p[0]-(minX+maxX)/2)*scale,195-(p[1]-(minY+maxY)/2)*scale];
  const lines=comparison?.lines??segments,ref=geometryInfo?.lake??LAKES[$("lake").value];
  const rings=geometryInfo?.polygon?.coordinates;
  const path=ref&&Array.isArray(rings)?rings.map(r=>r.map(([lon,lat],i)=>(i?"L":"M")+project([(lon-ref.lon)*111320*Math.cos(ref.lat*Math.PI/180),(lat-ref.lat)*111320]).join(",")).join(" ")+" Z").join(" "):segments.map((s,i)=>(i?"L":"M")+project(s.a).join(",")).join(" ")+" Z";
  const description=comparison?"Official outer shoreline with relative onshore wind alignment. A text comparison follows the same values.":"Official outer shoreline; no exposure overlay.";
- map.replaceChildren(el("title",{id:"maptitle"},"North-up lake shoreline"),el("desc",{id:"mapdesc"},description),el("path",{d:path,fill:"#c7e4e7","fill-rule":"evenodd",stroke:"#6d9398","stroke-width":1.5}));
+ map.replaceChildren(el("title",{id:"maptitle"},"North-up lake shoreline"),el("desc",{id:"mapdesc"},description),el("path",{d:path,class:"lake-outline",fill:"#d7e9eb","fill-rule":"evenodd",stroke:"#1c4c56","stroke-width":3.5}));
  for(const [index,s] of lines.entries()){
   const [x1,y1]=project(s.a),[x2,y2]=project(s.b),v=s.value;
-  const color=v===null||v===undefined?"#72999c":v<0.25?"#719bad":v<0.55?"#386d88":"#173f58";
+  const color=v===null||v===undefined?"#315e68":v<0.25?"#719bad":v<0.55?"#386d88":"#173f58";
   const line=el("line",{x1,y1,x2,y2,stroke:color,class:"shore"+(selected&&selected!==s.sector?" dim":"")+(sectionIndex===index?" section-active":"")});
   map.append(line);
   if(comparison){const hit=el("line",{x1,y1,x2,y2,class:"section-hit","data-section":index});hit.addEventListener("click",()=>chooseSection(index));map.append(hit);}
@@ -134,7 +134,7 @@ async function fetchNotices(signal){
  return data;
 }
 function renderNotices(result){
- put("swim-verdict",result.status==="unavailable"||result.status==="no-nearby-notices"?"Swimming status: unverified":"Check nearby notices before swimming");
+ put("swim-verdict","Swimming status: unverified");
  put("guide-notice",result.status==="unavailable"?"Official notices: unavailable. Follow posted warnings.":result.status==="no-nearby-notices"?"No nearby notices returned; not clearance.":"Official notice(s) nearby. Check the exact beach and obey posted warnings.");
  const list=$("notice-list");list.replaceChildren();list.hidden=true;
  if(result.status==="unavailable"){put("notice-summary","Current official notices could not be checked for this shoreline. Check BeachGuard directly.");return;}

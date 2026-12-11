@@ -400,3 +400,141 @@
  #main-answer .dock-fact p:not(.guide-label){font-size:.95rem;line-height:1.4}
  #main-answer .guide-limit{font-size:.89rem;line-height:1.4}
 }
+
+
+
+/* Verdict-first atlas: the visitor sees the honest swimming status before choosing a lake. */
+main:has(.dock-intro){max-width:1320px;padding-top:18px}
+.mast,footer{max-width:1320px}
+.swim-verdict-banner{
+ display:grid;grid-template-columns:minmax(205px,.38fr) minmax(0,1fr);gap:18px;align-items:center;
+ margin:12px 0 12px;padding:14px 18px;background:#173f48;color:#f6faf8;
+ border:1px solid #103942;border-left:7px solid #d5a45f;border-radius:10px;
+}
+.verdict-status{min-width:0}
+.swim-verdict-banner .verdict-kicker{margin:0 0 4px;color:#c2d7d5;font-size:.7rem;line-height:1.2;font-weight:850;letter-spacing:.12em;text-transform:uppercase}
+#swim-verdict{margin:0;color:#fff;font-size:1.05rem;line-height:1.25;font-weight:900;letter-spacing:.045em;text-transform:uppercase}
+#guide-action-summary{margin:0;color:#f5faf8;font-size:.98rem;line-height:1.45;max-width:74ch}
+#guide-action-summary a{color:#fff;font-weight:850;text-decoration-thickness:2px;text-underline-offset:3px}
+.dock-search{margin:9px 0 12px}
+#main-answer.desk{border:1px solid #9db6b7;border-radius:14px;box-shadow:0 7px 20px rgba(21,55,61,.07)}
+#main-answer .decision{background:#fff}
+#main-answer .maparea{background:#dfeaec;border-left:1px solid #9db6b7;padding:14px 16px}
+#main-answer .maphead{display:flex;align-items:center;justify-content:space-between;gap:9px;flex-wrap:wrap;margin-bottom:8px;color:#173f48}
+#main-answer .maphead strong{font-size:1.08rem}
+#main-answer .map-kind{display:inline-flex;align-items:center;min-height:27px;padding:4px 9px;border:1px solid #8caeb2;border-radius:999px;background:#f7faf8;color:#173f48;font-size:.72rem;font-weight:850;letter-spacing:.045em;text-transform:uppercase}
+#main-answer #map{height:clamp(205px,17vw,255px);min-height:0;background:#d3e6e9;border:1px solid #9db9bf;border-radius:9px}
+#main-answer #map .lake-outline{fill:#c7e0e5;stroke:#173f48;stroke-width:3.5;vector-effect:non-scaling-stroke}
+#main-answer #map .shore{stroke-width:6.5;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+#main-answer #map .dim{opacity:.28}
+#main-answer .legend[hidden]{display:none}
+#main-answer .shoreline-only-legend{display:flex;align-items:center;gap:10px;margin-top:9px;padding:9px 12px;border:1px solid #8faeb1;border-radius:7px;background:#f8fbf8;color:#173f48;font-size:.86rem;font-weight:800;line-height:1.35}
+#main-answer .shoreline-only-legend i{width:24px;height:5px;border-radius:4px;background:#173f48}
+#main-answer #map-state{margin-top:8px;color:#173f48;font-size:.86rem;line-height:1.4;font-weight:800}
+#main-answer .mapnote{color:#38565b;font-size:.78rem;line-height:1.4}
+#main-answer .dock-fact{min-width:0;padding:9px 10px;border:1px solid #b4c8c4;border-left:3px solid #628d91;border-radius:7px;background:#f5f7f2}
+#main-answer .dock-fact .guide-label{color:#214b51}
+#main-answer .dock-fact p:not(.guide-label){color:#1b3c42}
+#main-answer .guide-limit{color:#173f48;font-size:.85rem;line-height:1.4;font-weight:800}
+#main-answer .comparison-details{background:#fff}
+#main-answer .comparison-wind,#main-answer .comparison-evidence{min-width:0}
+#main-answer .wind-answer-details{border-top:2px solid #9bb5b5}
+#main-answer .guide-support{border-top:2px solid #9bb5b5}
+#main-answer .section-controls{background:#f3f7f4;border-color:#9db6b7}
+#main-answer .notice-panel{padding:14px;border:1px solid #9db6b7;border-left:4px solid #547f86;border-radius:8px;background:#f5f7f2;color:#173f48}
+#main-answer .notice-panel strong{color:#173f48}
+#main-answer .notice-panel p{color:#294d52}
+#main-answer .comparison-details .mapnote{color:#425e61}
+@media(min-width:681px){
+ main:has(.dock-intro){max-width:1320px}
+ #main-answer .maparea{align-self:start}
+ #main-answer .comparison-details{gap:22px}
+}
+@media(max-width:680px){
+ .swim-verdict-banner{display:block;margin:8px 0 9px;padding:10px 12px;border-left-width:6px;border-radius:8px}
+ .swim-verdict-banner .verdict-kicker{font-size:.65rem;margin-bottom:3px}
+ #swim-verdict{font-size:.98rem}
+ #guide-action-summary{font-size:.88rem;line-height:1.36;margin-top:5px}
+ .dock-search{margin:6px 0 9px}
+ #main-answer .maparea{padding:10px 12px 12px;background:#dfeaec}
+ #main-answer #map{height:164px;min-height:0}
+ #main-answer .shoreline-only-legend{font-size:.78rem;padding:8px 9px}
+ #main-answer #map-state{font-size:.78rem}
+ #main-answer .mapnote{font-size:.7rem}
+}
+@media(max-width:380px){
+ .swim-verdict-banner{padding:9px 10px}
+ #guide-action-summary{font-size:.85rem}
+ #main-answer .maparea{padding:8px 10px 10px}
+ #main-answer #map{height:158px}
+}
+
+/* Higgins Lake is a full-width companion field guide, not a narrow article column. */
+.higgins-guide{max-width:1320px;margin:0 auto;padding:30px 28px 60px}
+.higgins-hero{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(360px,.92fr);gap:30px;align-items:stretch;margin-bottom:30px}
+.higgins-intro{min-width:0;padding:12px 0}
+.higgins-intro .eyebrow{margin:0 0 12px}
+.higgins-intro h1{font:clamp(2.7rem,4.25vw,4.35rem)/1.02 Georgia,serif;letter-spacing:-.045em;max-width:18ch;margin:0 0 16px}
+.higgins-kicker{margin:0 0 12px;color:#315f66;font-size:.78rem;font-weight:900;letter-spacing:.09em;text-transform:uppercase}
+.higgins-lede{max-width:65ch;color:#294d52;font-size:1.08rem;line-height:1.58}
+.higgins-verdict{display:flex;flex-direction:column;gap:10px;min-width:0;padding:23px 24px;background:#173f48;color:#f6faf8;border:1px solid #103942;border-top:5px solid #d5a45f;border-radius:11px}
+.higgins-verdict .verdict-kicker{margin:0;color:#c2d7d5;font-size:.7rem;font-weight:900;letter-spacing:.12em;text-transform:uppercase}
+.higgins-verdict h2{margin:0;color:#fff;font:900 1.32rem/1.25 system-ui,sans-serif;letter-spacing:0}
+.higgins-verdict p:not(.verdict-kicker){margin:0;color:#eef5f2;line-height:1.48}
+.higgins-verdict-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto;padding-top:6px}
+.higgins-verdict-actions a{display:inline-flex;align-items:center;min-height:44px;color:#fff;font-weight:800;text-underline-offset:3px}
+.higgins-verdict-actions .call-to-map{padding:9px 13px;border-radius:6px;background:#f5f8f4;color:#173f48;text-decoration:none}
+.higgins-body{display:grid;grid-template-columns:minmax(260px,.72fr) minmax(0,1.28fr);gap:34px;padding:26px 0 30px;border-top:1px solid #aabfba;border-bottom:1px solid #aabfba}
+.higgins-before{min-width:0;border-left:4px solid #628d91;padding:4px 0 4px 18px}
+.higgins-places{min-width:0}
+.higgins-guide .eyebrow{margin:0 0 8px;color:#315f66}
+.higgins-guide h2{font-size:clamp(1.55rem,2.4vw,2rem);margin:0 0 10px}
+.higgins-guide h3{font-size:1.05rem;margin:0 0 8px}
+.higgins-guide p{overflow-wrap:anywhere}
+.higgins-guide .higgins-beaches{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px;margin-top:16px}
+.higgins-guide .higgins-beaches article{padding:17px 18px;background:#fff;border:1px solid #b5c8c3;border-top:4px solid #527e85;border-radius:8px}
+.higgins-guide .higgins-beaches h3{color:#173f48}
+.higgins-guide .higgins-beaches p{line-height:1.48}
+.higgins-guide .higgins-beaches a{font-weight:850;text-underline-offset:3px}
+.higgins-research{padding:30px 0;border-bottom:1px solid #aabfba}
+.higgins-research-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:15px}
+.higgins-research-card{min-width:0;padding:18px 18px 16px;background:#fff;border:1px solid #b5c8c3;border-top:4px solid #527e85;border-radius:8px}
+.higgins-research-card .research-date{margin:0 0 8px;color:#315f66;font-size:.72rem;font-weight:900;letter-spacing:.07em;text-transform:uppercase}
+.higgins-research-card p:not(.research-date){line-height:1.5}
+.higgins-research-card a{font-weight:850;text-underline-offset:3px}
+.higgins-conditions{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(300px,.85fr);gap:22px;align-items:stretch;margin-top:28px;padding:23px;background:#e4eeea;border-left:4px solid #527e85;border-radius:10px}
+.higgins-conditions-copy{min-width:0}
+.higgins-conditions-note{display:flex;flex-direction:column;justify-content:center;gap:9px;padding:18px;background:#173f48;color:#f5faf8;border-radius:8px}
+.higgins-conditions-note strong{color:#fff}
+.higgins-conditions-note p{margin:0;color:#eef5f2}
+.higgins-conditions-note a{display:inline-flex;align-self:flex-start;align-items:center;min-height:44px;padding:9px 13px;background:#f5f8f4;color:#173f48;border-radius:6px;font-weight:850;text-decoration:none}
+.higgins-sources{margin-top:22px}
+.higgins-sources a{font-weight:800}
+.higgins-guide .call-to-map{display:inline-flex;align-items:center;min-height:44px;padding:9px 13px;background:#164e58;color:white;border-radius:6px;font-weight:800;text-decoration:none}
+@media(max-width:900px){
+ .higgins-guide{padding:24px 22px 48px}
+ .higgins-hero,.higgins-body,.higgins-conditions{grid-template-columns:minmax(0,1fr)}
+ .higgins-hero{gap:17px}
+ .higgins-body{gap:22px}
+ .higgins-research-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:680px){
+ .higgins-guide{padding:20px 14px 42px}
+ .higgins-hero{gap:13px;margin-bottom:20px}
+ .higgins-intro{padding:0}
+ .higgins-intro .eyebrow{font-size:.65rem;margin-bottom:7px}
+ .higgins-intro h1{font-size:2.05rem;line-height:1.06;margin-bottom:10px}
+ .higgins-kicker{font-size:.68rem;margin-bottom:8px}
+ .higgins-lede{font-size:.94rem;line-height:1.45;margin-bottom:0}
+ .higgins-verdict{padding:16px 17px;gap:8px}
+ .higgins-verdict h2{font-size:1.12rem}
+ .higgins-verdict p:not(.verdict-kicker){font-size:.9rem;line-height:1.42}
+ .higgins-body{padding:20px 0;gap:20px}
+ .higgins-guide .higgins-beaches,.higgins-research-grid{grid-template-columns:minmax(0,1fr)}
+ .higgins-guide .higgins-beaches article,.higgins-research-card{padding:15px}
+ .higgins-research{padding:22px 0}
+ .higgins-conditions{padding:15px;margin-top:20px;gap:13px}
+ .higgins-conditions-note{padding:15px}
+ .higgins-sources{margin-top:18px}
+}
+@media(min-width:901px){footer{max-width:1320px}}
