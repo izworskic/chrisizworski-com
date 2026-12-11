@@ -41,11 +41,8 @@ test("XC authority hub has a crawlable statewide trail set with distinct decisio
     "Valley Spur",
     "Algonquin Pathway",
   ]) assert.ok(html.includes(trail), trail);
-  assert.match(html, /snowmaking/i);
-  assert.match(html, /rentals/i);
-  assert.match(html, /classic/i);
-  assert.match(html, /skate/i);
-  assert.match(html, /lighted/i);
+  assert.doesNotMatch(html, /snowmaking|rentals|classic|skate|lighted/i, 'detailed capability attributes belong on xcski, not the search-facing summary');
+  assert.match(html, /Eight Michigan trail systems to compare/);
   assert.equal((html.match(/href="https:\/\/xcski\.chrisizworski\.com\/trails\//g)||[]).length,8);
   assert.equal((html.match(/href="https:\/\/xcski\.chrisizworski\.com\/regions\//g)||[]).length,12);
   assert.match(html, /"numberOfItems"\s*:\s*8/);
