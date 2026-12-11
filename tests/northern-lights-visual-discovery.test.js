@@ -162,6 +162,6 @@ test("Northern Lights retains its live decision layer, visible creator identity 
     const xml = read(sitemapPath);
     const routeIndex = xml.indexOf(`<loc>${canonical}</loc>`);
     assert.ok(routeIndex >= 0, sitemapPath + " contains the canonical route");
-    assert.match(xml.slice(routeIndex, routeIndex + 200), /<lastmod>2026-12-11<\\/lastmod>/, sitemapPath + " freshness matches the page");
+    assert.ok(xml.slice(routeIndex, routeIndex + 200).includes("<lastmod>2026-12-11</lastmod>"), sitemapPath + " freshness matches the page");
   }
 });
