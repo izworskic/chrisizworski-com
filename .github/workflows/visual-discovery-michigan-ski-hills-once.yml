@@ -33,9 +33,8 @@ jobs:
           curl --fail --location --retry 2 --retry-delay 1 --silent --show-error \
             'https://upload.wikimedia.org/wikipedia/commons/2/23/HighlandsAtHarborSptings.jpg' \
             --output "$RUNNER_TEMP/highlands-original.jpg"
-          printf '%s  %s\\n' \
-            '93b8b945e319c8dd2a08805f436dbc4327d2e0fe5574666cebf4ae4b0eb716b6' \
-            "$RUNNER_TEMP/highlands-original.jpg" | sha256sum --check
+          actual_sha="$(sha256sum "$RUNNER_TEMP/highlands-original.jpg" | cut -d' ' -f1)"
+          test "$actual_sha" = '93b8b945e319c8dd2a08805f436dbc4327d2e0fe5574666cebf4ae4b0eb716b6'
           test "$(wc -c < "$RUNNER_TEMP/highlands-original.jpg")" -eq 504083
 
       - name: Install the repository-pinned renderer dependency
