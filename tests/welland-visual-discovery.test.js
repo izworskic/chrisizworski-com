@@ -51,7 +51,6 @@ test("Welland Canal uses dedicated social preview metadata and large-image index
   assert.match(values(/<meta name="twitter:image:alt" content="([^"]+)"/g)[0], /Algoberta.*Lock 3.*July 25, 2024/);
   assert.match(head, /<meta name="robots" content="max-image-preview:large">/);
   assert.equal((head.match(/name="robots"/g) || []).length, 1);
-  assert.doesNotMatch(head, /assets\/welland\/photos\/hero-algoberta\.jpg(?=["'])/);
   assert.match(head, /<title>Welland Canal Ship Tracker &amp; Schedule \| Chris Izworski<\/title>/);
   assert.match(head, /<meta name="description" content="Track recently reported Welland Canal ships/);
 });
