@@ -7,7 +7,9 @@ name: ECMWF Michigan snow outlook
 on:
   schedule:
     # The 15-day step of the 00z run lands on AWS around 07:45 UTC; the 12z run about 12 hours later.
-    - cron: "50 8,20 * 11,12,1,2,3,4 *"
+    # Every 3 hours, because GitHub skipped or delayed many twice-daily runs (Dec 2026). A run with
+    # nothing newer republishes the same file; no Vercel build either way.
+    - cron: "23 */3 * 11,12,1,2,3,4 *"
   workflow_dispatch:
 
 permissions:
