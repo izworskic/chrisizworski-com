@@ -45,6 +45,7 @@ async function main() {
     });
 
     const context = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1 });
+    await context.grantPermissions(["clipboard-read", "clipboard-write"], { origin: new URL(baseUrl).origin });
     const page = await context.newPage();
     page.on('pageerror', error => report.runtimeErrors.push(String(error)));
     const response = await page.goto(baseUrl, { waitUntil: 'domcontentloaded', timeout: 30000 });
@@ -106,7 +107,8 @@ async function main() {
       assert.equal(metrics.horizontalOverflow, false, 'No horizontal overflow at ' + width + 'px');
       assert.equal(metrics.verdict, 'caution', 'Default evidence state must fail closed at ' + width + 'px');
       assert.equal(metrics.choicesVisible, true, 'Filters must be available at ' + width + 'px');
-      assert.ok(metrics.matchCount > 0, 'Default trail shortlist must be present at ' + width + 'px');
+      assert.equal(metrics.matchCount, 8, 'All eight trail systems must be visible before a preference is chosen at ' + width + 'px');
+      assert.equal(await page.locator('#xc-fit').inputValue(), 'all', 'Default capability must be neutral at ' + width + 'px');
       assert.equal(metrics.matchColumns, width <= 560 ? 1 : 2, 'Trail cards must reflow at ' + width + 'px');
 
       const axe = await page.evaluate(async () => {
@@ -151,6 +153,26 @@ async function main() {
     }));
     assert.equal(focus.active, true, 'Region filter must be keyboard focusable');
     assert.ok(focus.outlineStyle !== 'none' && focus.outlineWidth >= 2, 'Keyboard focus must be visibly outlined');
+
+    await page.locator('#xc-region').selectOption('north');
+    await page.locator('#xc-fit').selectOption('classic');
+    assert.equal(new URL(page.url()).searchParams.get('region'), 'north');
+    assert.equal(new URL(page.url()).searchParams.get('fit'), 'classic');
+    assert.equal(await page.locator('#xc-match-list article').count(), 2);
+    await page.locator('#xc-share-shortlist').click();
+    assert.match(await page.locator('#xc-share-status').innerText(), /copied/i);
+    const copiedShortlist = await page.evaluate(() => navigator.clipboard.readText());
+    assert.equal(copiedShortlist, new URL(baseUrl).origin + new URL(baseUrl).pathname + '?region=north&fit=classic');
+    await page.goBack();
+    await page.waitForFunction(() => document.querySelector('#xc-region').value === 'north' && document.querySelector('#xc-fit').value === 'all');
+    assert.equal(await page.locator('#xc-match-list article').count(), 5);
+    await page.goForward();
+    await page.waitForFunction(() => document.querySelector('#xc-region').value === 'north' && document.querySelector('#xc-fit').value === 'classic');
+    assert.equal(await page.locator('#xc-match-list article').count(), 2);
+    report.interactions.shareableShortlist = 'PASS';
+    report.interactions.browserHistoryRestoration = 'PASS';
+    await page.goto(baseUrl, { waitUntil: 'domcontentloaded' });
+    await page.waitForFunction(() => document.querySelector('#xc-choices') && !document.querySelector('#xc-choices').hidden);
 
     await page.locator('#xc-region').selectOption('up');
     await page.locator('#xc-fit').selectOption('snowmaking');
@@ -254,6 +276,7 @@ async function main() {
     assert.equal(noJs.choicesRemainHidden, true);
     assert.equal(noJs.staticTrailCards, 2);
     assert.match(noJs.fallback, /JavaScript is off/i);
+    assert.match(noJs.fallback, /all eight trail systems/i);
     assert.equal(noJs.observedLink, true);
     assert.equal(noJs.forecastLink, true);
     report.noJavaScript = { width: 360, ...noJs, result: 'PASS' };

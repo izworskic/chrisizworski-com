@@ -46,3 +46,42 @@
 
 /* Gradient-background contrast: light kickers on dark cards. */
 .winter-card .kicker{color:#fff}
+
+
+/* XC weekend round two: a Nordic field index, not another generic card grid. */
+.xc-match-top{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.xc-match-index{color:#36594f;font:800 .66rem/1.2 system-ui,sans-serif;letter-spacing:.1em;white-space:nowrap}
+.xc-match-tools{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:12px}
+.xc-share-controls{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.xc-share{min-height:44px;padding:10px 15px;border:1px solid #164b42;border-radius:999px;background:#164b42;color:#fff;font:700 .82rem/1.2 system-ui,sans-serif;cursor:pointer}
+.xc-share:hover{background:#0f3d35}
+.xc-share:focus-visible{outline:3px solid #bd7a20;outline-offset:3px}
+.xc-share-status{min-height:1.4em;color:#29483f;font:600 .78rem/1.4 system-ui,sans-serif}
+.xc-field-plate{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);align-items:stretch;gap:clamp(20px,3vw,36px);margin:28px 0 24px}
+.xc-track-figure{display:flex;flex-direction:column;justify-content:center;gap:14px;min-width:0;margin:0;padding:clamp(14px,2.2vw,24px);border:1px solid #c6dad7;border-radius:20px;background:#edf5f2}
+.xc-track-figure svg{display:block;width:100%;height:auto;max-width:100%}
+.xc-track-legend{display:flex;gap:16px 22px;flex-wrap:wrap}
+.xc-track-legend>div{display:flex;align-items:center;gap:9px;min-width:0}
+.xc-track-legend strong{display:block;color:#183b33;font-size:.85rem}
+.xc-track-legend small{display:block;margin-top:2px;color:#35594f;font-size:.75rem}
+.xc-legend-mark{display:block;flex:0 0 30px;height:10px;border-radius:999px}
+.xc-legend-mark.classic{background:linear-gradient(90deg,#164b42 0 38%,#edf5f2 38% 50%,#164b42 50% 88%,#edf5f2 88%)}
+.xc-legend-mark.skate{height:8px;background:#6d9585}
+.xc-track-figure figcaption{margin:0;color:#35524f;font-size:.76rem;line-height:1.45}
+.xc-field-steps{display:grid;align-content:start;gap:0;margin:0;padding:0;border-top:1px solid #c6dad7;list-style:none}
+.xc-field-steps li{display:grid;grid-template-columns:42px minmax(0,1fr);align-items:start;gap:13px;padding:15px 0;border-bottom:1px solid #c6dad7}
+.xc-step-number{display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:#164b42;color:#fff;font:800 .72rem/1 system-ui,sans-serif;letter-spacing:.04em}
+.xc-field-steps h3{margin:0 0 5px;color:#102322;font-size:1.08rem;line-height:1.25}
+.xc-field-steps p{margin:0;color:#35524f;font-size:.91rem;line-height:1.52}
+.xc-field-steps a{color:#075b4d;text-decoration-thickness:1.5px;text-underline-offset:3px}
+.xc-field-steps a:focus-visible{outline:3px solid #bd7a20;outline-offset:3px}
+@media(max-width:900px){.xc-field-plate{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:560px){
+  .xc-match-tools{align-items:flex-start}
+  .xc-share-controls{width:100%;align-items:flex-start;flex-direction:column}
+  .xc-share{width:100%}
+  .xc-field-plate{gap:16px;margin:20px 0}
+  .xc-track-figure{padding:12px;border-radius:16px}
+  .xc-track-legend{gap:12px 16px}
+  .xc-field-steps li{grid-template-columns:36px minmax(0,1fr);gap:10px;padding:13px 0}
+}

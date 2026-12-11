@@ -13,6 +13,20 @@
     {id:"algonquin",name:"Algonquin Pathway",region:"up",place:"Sault Ste. Marie · Upper Peninsula",fits:["lighted"],note:"Lighted loop; confirm current grooming.",url:"https://www.michigan.gov/recsearch/trails/algonquin-pathway",linkText:"Open DNR trail information ↗"}
   ];
     function matches(region,fit){return trails.filter(t=>(region==="all"||region===t.region)&&(fit==="all"||t.fits.includes(fit)));}
+  const VALID_REGIONS=new Set(["all","southeast","north","up"]);
+  const VALID_FITS=new Set(["all","snowmaking","classic","skate","rentals","lighted"]);
+  function parseFilters(search=""){
+    const params=new URLSearchParams(String(search||"").replace(/^\\?/,""));
+    const region=params.get("region"),fit=params.get("fit");
+    return {region:VALID_REGIONS.has(region)?region:"all",fit:VALID_FITS.has(fit)?fit:"all"};
+  }
+  function filtersSearch(search="",region="all",fit="all"){
+    const params=new URLSearchParams(String(search||"").replace(/^\\?/,""));
+    params.delete("region");params.delete("fit");
+    if(VALID_REGIONS.has(region)&&region!=="all")params.set("region",region);
+    if(VALID_FITS.has(fit)&&fit!=="all")params.set("fit",fit);
+    const query=params.toString();return query?"?"+query:"";
+  }
   function ageHours(reportTime,now){
     if(typeof reportTime!=="string"||!reportTime.trim()||!Number.isFinite(now))return null;
     const stamp=Date.parse(reportTime);
@@ -28,11 +42,11 @@
     if(report!=="open"||forecastChecked!==true)return {...info,state:"caution",detail:"Confirm the forecast and access for your intended visit before committing."};
     return {...info,state:"go",detail:"You confirmed the operator report applies to your planned visit and checked the forecast. Recheck before departure; this is not a safety or opening guarantee."};
   }
-  if(typeof module==="object"&&module.exports){module.exports={matches,ageHours,verdict};return;}
+  if(typeof module==="object"&&module.exports){module.exports={matches,ageHours,verdict,parseFilters,filtersSearch};return;}
   const $=id=>document.getElementById(id);
   const desk=$("xc-weekend-planner");
   if(!desk)return;
-  const region=$("xc-region"),fit=$("xc-fit"),list=$("xc-match-list"),trail=$("xc-trail"),report=$("xc-report"),time=$("xc-report-time"),operatorCurrent=$("xc-operator-current"),forecast=$("xc-forecast-check");
+  const region=$("xc-region"),fit=$("xc-fit"),list=$("xc-match-list"),trail=$("xc-trail"),report=$("xc-report"),time=$("xc-report-time"),operatorCurrent=$("xc-operator-current"),forecast=$("xc-forecast-check"),share=$("xc-share-shortlist"),shareStatus=$("xc-share-status");
   function resetEvidence(){report.value="unknown";time.value="";operatorCurrent.checked=false;forecast.checked=false;}
   function renderVerdict(){
     const v=verdict({report:report.value,reportTime:time.value,operatorConfirmed:operatorCurrent.checked,forecastChecked:forecast.checked,trailId:trail.value});
@@ -46,18 +60,40 @@
     const found=matches(region.value,fit.value);
     list.replaceChildren();trail.replaceChildren();resetEvidence();
     for(const t of found){
-      const a=document.createElement("article"),p=document.createElement("span"),h=document.createElement("h3"),n=document.createElement("p"),link=document.createElement("a"),option=document.createElement("option");
-      p.className="xc-region-label";p.textContent=t.place;h.textContent=t.name;n.textContent=t.note;
-      link.href=t.url;link.target="_blank";link.rel="noopener noreferrer";link.textContent=t.linkText||"Open official trail information ↗";a.append(p,h,n,link);list.append(a);
+      const a=document.createElement("article"),top=document.createElement("div"),p=document.createElement("span"),idx=document.createElement("span"),h=document.createElement("h3"),n=document.createElement("p"),link=document.createElement("a"),option=document.createElement("option");
+      top.className="xc-match-top";p.className="xc-region-label";p.textContent=t.place;idx.className="xc-match-index";idx.setAttribute("aria-hidden","true");idx.textContent="FIELD "+String(trails.indexOf(t)+1).padStart(2,"0");top.append(p,idx);h.textContent=t.name;n.textContent=t.note;
+      link.href=t.url;link.target="_blank";link.rel="noopener noreferrer";link.textContent=t.linkText||"Open official trail information ↗";a.append(top,h,n,link);list.append(a);
       option.value=t.id;option.textContent=t.name;trail.append(option);
     }
-    $("xc-match-note").textContent=found.length?found.length+" matching trail"+(found.length===1?"":"s")+" in this reference set. Capabilities are not current operations.":"No documented match in these eight trails. Try another region or requirement, or check the larger live XC map.";
+    $("xc-match-note").textContent=found.length?found.length+" of "+trails.length+" trail systems match. Field numbers are guide order, not a ranking; capabilities are not current operations.":"No documented match in these eight trails. Try another region or requirement, or check the larger live XC map.";
     $("xc-trip-check").hidden=found.length===0;
     renderVerdict();
     if(!found.length)$("xc-verdict-detail").textContent="No documented match for these filters. Try another region or requirement; this is not evidence that no suitable trails exist.";
   }
   $("xc-choices").hidden=false;
-  region.addEventListener("change",renderMatches);fit.addEventListener("change",renderMatches);
+  const initialFilters=parseFilters(window.location.search);region.value=initialFilters.region;fit.value=initialFilters.fit;
+  function syncFilterUrl(push=true){
+    const search=filtersSearch(window.location.search,region.value,fit.value);
+    const next=window.location.pathname+search+window.location.hash;
+    const current=window.location.pathname+window.location.search+window.location.hash;
+    if(next!==current)window.history[push?"pushState":"replaceState"]({xcFilters:true},"",next);
+  }
+  syncFilterUrl(false);
+  function handleFilterChange(){syncFilterUrl(true);renderMatches();}
+  region.addEventListener("change",handleFilterChange);fit.addEventListener("change",handleFilterChange);
+  window.addEventListener("popstate",()=>{const state=parseFilters(window.location.search);region.value=state.region;fit.value=state.fit;renderMatches();});
+  async function copyShortlistLink(){
+    const url=window.location.origin+window.location.pathname+filtersSearch("",region.value,fit.value);
+    try{
+      if(!navigator.clipboard||!navigator.clipboard.writeText)throw new Error("Clipboard API unavailable");
+      await navigator.clipboard.writeText(url);shareStatus.textContent="Shortlist link copied.";
+    }catch{
+      const field=document.createElement("textarea");field.value=url;field.setAttribute("readonly","");field.style.position="fixed";field.style.left="-9999px";document.body.append(field);field.select();
+      let copied=false;try{copied=document.execCommand("copy");}catch{}field.remove();
+      shareStatus.textContent=copied?"Shortlist link copied.":"Copy the page address to share this shortlist.";
+    }
+  }
+  share.hidden=false;share.addEventListener("click",copyShortlistLink);
   trail.addEventListener("change",()=>{resetEvidence();renderVerdict();});
   [report,time,operatorCurrent,forecast].forEach(el=>el.addEventListener("change",renderVerdict));
   $("xc-reset").addEventListener("click",()=>{resetEvidence();renderVerdict();});

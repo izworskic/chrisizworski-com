@@ -8,6 +8,11 @@ on:
       - 'public/assets/michigan-xc-skiing.css'
       - 'public/assets/michigan-xc-weekend.js'
       - 'scripts/xc-weekend-browser-acceptance.cjs'
+      - 'scripts/xc-weekend-contrast-review.cjs'
+      - 'scripts/xc-weekend-foundry-round2.mjs'
+      - 'tests/xc-weekend-foundry-replay.cjs'
+      - 'tests/fixtures/xc-weekend-gradient-targets-ad427.json'
+      - 'docs/experience-briefs/MICHIGAN_XC_WEEKEND_ROUND2_20261211.md'
       - '.github/workflows/xc-weekend-browser-qa.yml'
 
 permissions:
@@ -22,6 +27,7 @@ jobs:
         with:
           ref: ${{ github.event.pull_request.head.sha }}
           persist-credentials: false
+          fetch-depth: 0
       - name: Assert exact PR head checkout
         env:
           EXPECTED_HEAD: ${{ github.event.pull_request.head.sha }}
@@ -34,20 +40,24 @@ jobs:
       - name: Install isolated pinned Playwright and axe-core
         run: |
           mkdir -p /tmp/xc-weekend-qa
-          npm install --prefix /tmp/xc-weekend-qa --no-save --ignore-scripts playwright@1.58.2 axe-core@4.10.3
+          npm install --prefix /tmp/xc-weekend-qa --no-save --ignore-scripts playwright@1.58.2 axe-core@4.10.3 pngjs@7.0.0
           echo "NODE_PATH=/tmp/xc-weekend-qa/node_modules" >> "$GITHUB_ENV"
           echo "CHROME_PATH=$(command -v google-chrome || command -v chromium-browser || command -v chromium)" >> "$GITHUB_ENV"
+      - name: Run bounded Foundry before-and-after replay against ad427 baseline
+        run: node scripts/xc-weekend-foundry-round2.mjs
       - name: Serve exact-head static site
         run: |
           python3 -m http.server 4173 --directory public > /tmp/xc-weekend-static-server.log 2>&1 &
           sleep 2
       - name: Render 360, 390, 768 and 1440; test interactions, no-JS and WCAG
         run: node scripts/xc-weekend-browser-acceptance.cjs
-      - name: Retain exact-head screenshots and accessibility report
+      - name: Audit every baseline gradient-text target against rendered background pixels
+        run: node scripts/xc-weekend-contrast-review.cjs
+      - name: Retain exact-head screenshots, contrast review and Foundry proof
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: xc-weekend-rendered-acceptance
-          path: artifacts/xc-weekend-browser/
+          path: artifacts/
           retention-days: 14
           if-no-files-found: warn
