@@ -1,9 +1,12 @@
 ((root, factory) => {
   'use strict';
-  const api = factory();
+  const isNode = typeof module === 'object' && module.exports;
+  const DatedFacts = isNode ? require('./dated-facts.js') : root.DatedFacts;
+  const data = isNode ? require('./dated-facts-data.js') : root.DatedFactsData;
+  const api = factory(DatedFacts.create(data));
   if (typeof module === 'object' && module.exports) module.exports = api;
   else root.PlainsTollsEngine = api;
-})(typeof globalThis !== 'undefined' ? globalThis : this, () => {
+})(typeof globalThis !== 'undefined' ? globalThis : this, (facts) => {
   'use strict';
 
   const CORRIDORS = {
@@ -39,12 +42,33 @@
     },
   };
 
+  // Turner Turnpike PIKEPASS and E-470 rates come from data/dated-facts/facts.json
+  // ("ok-turner-turnpike", "co-e470"). The other corridors stay estimates.
+  function corridorsOn(date) {
+    const out = { ...CORRIDORS };
+    const ok = facts.valueOn('ok-turner-turnpike', null, date) || {};
+    // PlatePay is not published with the release; it keeps the page's 2x PIKEPASS estimate.
+    if (ok.pikepass) out['ok-turner'] = { ...CORRIDORS['ok-turner'], tagUsd: ok.pikepass, plateUsd: Math.round(ok.pikepass * 2 * 100) / 100 };
+    const co = facts.valueOn('co-e470', null, date) || {};
+    if (co.tagA) {
+      const r = (n) => Math.round(n * 100) / 100;
+      out['co-e470-full'] = {
+        ...CORRIDORS['co-e470-full'],
+        tagUsd: r(co.tagA + co.tagC + 3 * co.tagBDE),
+        plateUsd: r(co.plateA + co.plateC + 3 * co.plateBDE),
+      };
+    }
+    return out;
+  }
+
   function calculatePlainsToll({
+    date,
     corridorId = 'ks-kc-ok',
     roundTrip = false,
     axleMultiplier = 1,
   } = {}) {
-    const c = CORRIDORS[corridorId] || CORRIDORS['ks-kc-ok'];
+    const corridors = corridorsOn(date);
+    const c = corridors[corridorId] || corridors['ks-kc-ok'];
     const mult = Math.max(1, Number(axleMultiplier) || 1);
     const trips = roundTrip ? 2 : 1;
 

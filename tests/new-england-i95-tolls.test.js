@@ -9,10 +9,19 @@ const ne = require(path.join(root, 'lib/new-england-tolls.cjs'));
 const html = fs.readFileSync(path.join(root, 'public/new-england-i95-tolls/index.html'), 'utf8');
 
 test('New England I-95 calculator compares NH 30% discount vs out-of-state E-ZPass & cash', () => {
-  const nhIn = ne.calculateNewEnglandToll({ corridorId: 'nh-i95-hampton', tagType: 'in-state' });
-  const nhOut = ne.calculateNewEnglandToll({ corridorId: 'nh-i95-hampton', tagType: 'other-ezpass' });
+  const date = '2026-12-11';
+  const nhIn = ne.calculateNewEnglandToll({ corridorId: 'nh-i95-hampton', tagType: 'in-state', date });
+  const nhOut = ne.calculateNewEnglandToll({ corridorId: 'nh-i95-hampton', tagType: 'other-ezpass', date });
   assert.equal(nhIn.selectedUsd, 1.4);
   assert.equal(nhOut.selectedUsd, 2.0);
+
+  // SB 627: from Jan 1, 2027 drivers without a NH E-ZPass pay double; NH E-ZPass stays $1.40.
+  const nhOut27 = ne.calculateNewEnglandToll({ corridorId: 'nh-i95-hampton', tagType: 'other-ezpass', date: '2027-01-01' });
+  assert.equal(nhOut27.selectedUsd, 4.0);
+  const nhIn27 = ne.calculateNewEnglandToll({ corridorId: 'nh-i95-hampton', tagType: 'in-state', date: '2027-01-01' });
+  assert.equal(nhIn27.selectedUsd, 1.4);
+  const combo = ne.calculateNewEnglandToll({ corridorId: 'boston-portland-combo', tagType: 'in-state', date });
+  assert.equal(combo.selectedUsd, 4.2);
 });
 
 test('New England I-95 HTML satisfies canonical, Person JSON-LD, Auto ads, GA4, and FAQ parity', () => {

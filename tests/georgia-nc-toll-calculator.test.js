@@ -9,10 +9,12 @@ const gn = require(path.join(root, 'lib/ga-nc-tolls.cjs'));
 const html = fs.readFileSync(path.join(root, 'public/georgia-nc-toll-calculator/index.html'), 'utf8');
 
 test('GA/NC calculator enforces GA tag requirement and NC Bill-by-Mail savings', () => {
-  const ncPass = gn.calculateGaNcToll({ corridorId: 'nc-triangle', hasTag: true });
-  const ncMail = gn.calculateGaNcToll({ corridorId: 'nc-triangle', hasTag: false });
-  assert.equal(ncPass.fareUsd, 7.4);
-  assert.equal(ncMail.fareUsd, 10);
+  // NC Quick Pass 2026 (NCDOT): $4.17 + $4.33 for both Triangle Expressway sections; Bill by Mail keeps its estimated ratio.
+  const ncPass = gn.calculateGaNcToll({ corridorId: 'nc-triangle', hasTag: true, date: '2026-12-11' });
+  const ncMail = gn.calculateGaNcToll({ corridorId: 'nc-triangle', hasTag: false, date: '2026-12-11' });
+  assert.equal(ncPass.fareUsd, 8.5);
+  assert.equal(ncMail.fareUsd, 11.49);
+  assert.equal(gn.calculateGaNcToll({ corridorId: 'nc-monroe', hasTag: true, date: '2026-12-11' }).fareUsd, 2.96);
 
   const gaNoTag = gn.calculateGaNcToll({ corridorId: 'ga-i85-express', hasTag: false });
   assert.equal(gaNoTag.tagRequiredViolationRisk, true);

@@ -675,6 +675,199 @@
         }
       ],
       "showEffective": false
+    },
+    "nc-quick-pass": {
+      "label": "NC Quick Pass full-length car tolls: Triangle Expressway (both 18-mile sections) and Monroe Expressway",
+      "timeZone": "America/New_York",
+      "source": {
+        "name": "NCDOT: annual toll rate increase for Triangle and Monroe expressways (Dec 30, 2025)",
+        "url": "https://www.ncdot.gov/news/press-releases/Pages/2025/2025-12-30-annual-toll-rate-increase-triangle-expressway-monroe-expressway.aspx"
+      },
+      "lastVerified": "2026-12-11",
+      "reviewEveryDays": 120,
+      "watch": {
+        "expect": [
+          "4.17",
+          "4.33",
+          "2.96"
+        ]
+      },
+      "schedule": [
+        {
+          "from": "2026-01-01",
+          "value": {
+            "triangleOriginal": 4.17,
+            "triangleExtension": 4.33,
+            "triangleFull": 8.5,
+            "monroe": 2.96
+          }
+        }
+      ],
+      "note": "NC Quick Pass, 2-axle. Rates rise each January 1; Bill by Mail rates are not in the release and stay estimates on the page."
+    },
+    "va-dulles-toll-road": {
+      "label": "Dulles Toll Road 2-axle rates, Main Plaza and ramp plazas",
+      "timeZone": "America/New_York",
+      "source": {
+        "name": "Dulles Toll Road: how to pay tolls (rates for 2-axle vehicles)",
+        "url": "https://www.dullestollroad.com/toll-rates/how-pay-tolls"
+      },
+      "lastVerified": "2026-12-11",
+      "reviewEveryDays": 120,
+      "showEffective": false,
+      "watch": {
+        "expect": [
+          "4.00",
+          "5.60",
+          "3.60"
+        ]
+      },
+      "schedule": [
+        {
+          "from": "2024-01-01",
+          "value": {
+            "mainEz": 4,
+            "rampEz": 2,
+            "mainPlate": 5.6,
+            "rampPlate": 3.6
+          }
+        }
+      ],
+      "note": "The page does not give an effective date; FFXnow (May 2026) reported a possible earlier increase, so the watch checks it weekly."
+    },
+    "ok-turner-turnpike": {
+      "label": "Turner Turnpike (I-44, Oklahoma City to Tulsa) full length, PIKEPASS passenger car",
+      "timeZone": "America/Chicago",
+      "source": {
+        "name": "Oklahoma Turnpike Authority: board adopts scheduled toll adjustment (Nov 2026)",
+        "url": "https://oklahoma.gov/ota/media/newsroom/2026/november/ota-board-adopts-scheduled-toll-adjustment--kicks-off-second-yea.html"
+      },
+      "lastVerified": "2026-12-11",
+      "reviewEveryDays": 120,
+      "showEffective": false,
+      "watch": {
+        "expect": [
+          "5.40",
+          "5.75"
+        ]
+      },
+      "schedule": [
+        {
+          "from": "2026-01-01",
+          "value": {
+            "pikepass": 5.4
+          }
+        },
+        {
+          "from": "2027-01-05",
+          "value": {
+            "pikepass": 5.75
+          }
+        }
+      ],
+      "note": "OTA: the full-length PIKEPASS toll goes from $5.40 to $5.75 on Jan. 5, 2027 (about 6% systemwide). PlatePay is not given and stays an estimate."
+    },
+    "co-e470": {
+      "label": "E-470 2-axle plaza rates, ExpressToll and License Plate Toll (five mainline plazas A to E)",
+      "timeZone": "America/Denver",
+      "source": {
+        "name": "E-470 Public Highway Authority: toll rates",
+        "url": "https://e470.com/toll-rates/"
+      },
+      "lastVerified": "2026-12-11",
+      "reviewEveryDays": 120,
+      "showEffective": false,
+      "watch": {
+        "expect": [
+          "2.60",
+          "2.65",
+          "2.90",
+          "4.20",
+          "4.25",
+          "4.60"
+        ]
+      },
+      "schedule": [
+        {
+          "from": "2026-01-01",
+          "value": {
+            "tagA": 2.6,
+            "tagC": 2.65,
+            "tagBDE": 2.9,
+            "tagRamp": 1.25,
+            "plateA": 4.2,
+            "plateC": 4.25,
+            "plateBDE": 4.6,
+            "plateRamp": 2.05
+          }
+        }
+      ],
+      "note": "A full-length trip passes all five mainline plazas (A, B, C, D, E): $13.95 ExpressToll, $22.25 License Plate Toll."
+    },
+    "nh-turnpike": {
+      "label": "New Hampshire turnpike plazas, 2-axle: Hampton (I-95), Bedford and Hooksett (I-93/Everett)",
+      "timeZone": "America/New_York",
+      "source": {
+        "name": "NHPR: lawmakers override Ayotte vetoes on toll hikes (Aug 19, 2026)",
+        "url": "https://www.nhpr.org/nh-news/2026-08-19/ayotte-vetoes-tolls-veto-day-nh-newhampshire"
+      },
+      "lastVerified": "2026-12-11",
+      "reviewEveryDays": 120,
+      "showEffective": false,
+      "watch": {
+        "expect": [
+          "Jan. 1, 2027"
+        ]
+      },
+      "schedule": [
+        {
+          "from": "2026-01-01",
+          "value": {
+            "hamptonNh": 1.4,
+            "hamptonOther": 2,
+            "bedfordNh": 0.7,
+            "bedfordOther": 1,
+            "hooksettNh": 0.7,
+            "hooksettOther": 1
+          }
+        },
+        {
+          "from": "2027-01-01",
+          "value": {
+            "hamptonNh": 1.4,
+            "hamptonOther": 4,
+            "bedfordNh": 0.7,
+            "bedfordOther": 2,
+            "hooksettNh": 0.7,
+            "hooksettOther": 2
+          }
+        }
+      ],
+      "note": "SB 627 (veto overridden Aug 2026) doubles tolls for drivers without a New Hampshire E-ZPass from Jan. 1, 2027 (NHPR, Apr 27, 2026: Hampton $2 to $4, Bedford and Hooksett $1 to $2). New Hampshire E-ZPass holders keep the 30% discount rate."
+    },
+    "il-chicago-skyway": {
+      "label": "Chicago Skyway 2-axle car toll per crossing",
+      "timeZone": "America/Chicago",
+      "source": {
+        "name": "CBS Chicago: Chicago Skyway tolls increase 30 cents for 2026 (Jan 2, 2026)",
+        "url": "https://www.cbsnews.com/chicago/news/chicago-skyway-tolls-increase-2026"
+      },
+      "lastVerified": "2026-12-11",
+      "reviewEveryDays": 90,
+      "watch": {
+        "expect": [
+          "8.10"
+        ]
+      },
+      "schedule": [
+        {
+          "from": "2026-01-01",
+          "value": {
+            "car": 8.1
+          }
+        }
+      ],
+      "note": "The Skyway concessionaire raises tolls each January 1; the 2027 rate has not been announced as of Dec 11, 2026."
     }
   }
 });
