@@ -19,7 +19,7 @@ module.exports = async function handler(req, res) {
         error: 'Sierra Nevada NWS feeds are temporarily unavailable. Verify live I-80 chain controls on Caltrans QuickMap.',
       });
     }
-    res.setHeader('Cache-Control', 'public, max-age=60, s-maxage=180, stale-while-revalidate=600');
+    res.setHeader('Cache-Control', 'public, max-age=300, s-maxage=600, stale-while-revalidate=1200');
     return res.status(200).json(payload);
   } catch {
     res.setHeader('Cache-Control', 'public, s-maxage=60');
