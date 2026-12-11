@@ -4,47 +4,23 @@
   "buildCommand": "npm run build:site",
   "outputDirectory": "public",
   "functions": {
-    "api/freighter-page.js": {
-      "includeFiles": "public/great-lakes-freighter-tracking/index.html",
-      "maxDuration": 10
-    },
-    "api/growth-command-center.js": {
-      "maxDuration": 60
-    },
-    "api/snow-day-michigan.js": {
-      "maxDuration": 30
-    },
-    "api/growth-dashboard.js": {
-      "maxDuration": 10,
-      "includeFiles": "ops/growth-command-center/Revenue-Command-Center.html"
-    },
-    "api/garden-seasonal-heat.js": {
-      "maxDuration": 25
-    },
-    "api/michigan-garden-pest-watch.js": {
-      "maxDuration": 25
-    },
-    "api/garden-pest-timing-lab.js": {
-      "maxDuration": 25
-    },
-    "api/japanese-beetle-forecast.js": {
-      "maxDuration": 25
-    },
-    "api/japanese-beetle-field-evidence.js": {
-      "maxDuration": 15
-    },
-    "api/japanese-beetle-monitoring-coverage.js": {
-      "maxDuration": 15
-    },
+    "api/freighter-page.js": {"includeFiles":"public/great-lakes-freighter-tracking/index.html","maxDuration":10},
+    "api/growth-command-center.js": { "maxDuration": 60 },
+    "api/snow-day-michigan.js": { "maxDuration": 30 },
+    "api/growth-dashboard.js": { "maxDuration": 10, "includeFiles": "ops/growth-command-center/Revenue-Command-Center.html" },
+    "api/garden-seasonal-heat.js": {"maxDuration":25},
+    "api/michigan-garden-pest-watch.js": {"maxDuration":25},
+    "api/garden-pest-timing-lab.js": {"maxDuration":25},
+    "api/japanese-beetle-forecast.js": {"maxDuration":25},
+    "api/japanese-beetle-field-evidence.js": {"maxDuration":15},
+    "api/japanese-beetle-monitoring-coverage.js": {"maxDuration":15},
     "api/leafcutter-release-weather.js": {
       "maxDuration": 25
     },
     "api/space-coast-ksc-watch.js": {
       "maxDuration": 35
     },
-    "api/rocket-launch-refresh.js": {
-      "maxDuration": 35
-    },
+    "api/rocket-launch-refresh.js": { "maxDuration": 35 },
     "api/space-coast-ksc.js": {
       "maxDuration": 15
     },
@@ -120,6 +96,9 @@
     "api/michigan-ski.js": {
       "maxDuration": 60
     },
+    "api/michigan-ski-snow.js": {
+      "maxDuration": 60
+    },
     "api/winter-hike-lab.js": {
       "maxDuration": 30
     },
@@ -134,9 +113,6 @@
     },
     "api/**/*.js": {
       "maxDuration": 10
-    },
-    "api/michigan-ski-snow.js": {
-      "maxDuration": 60
     }
   },
   "redirects": [
@@ -980,14 +956,8 @@
     }
   ],
   "rewrites": [
-    {
-      "source": "/great-lakes-freighter-tracking",
-      "destination": "/api/freighter-page"
-    },
-    {
-      "source": "/great-lakes-freighter-tracking/",
-      "destination": "/api/freighter-page"
-    },
+    {"source":"/great-lakes-freighter-tracking","destination":"/api/freighter-page"},
+    {"source":"/great-lakes-freighter-tracking/","destination":"/api/freighter-page"},
     {
       "source": "/living-garden",
       "destination": "https://garden.chrisizworski.com/living-garden"
