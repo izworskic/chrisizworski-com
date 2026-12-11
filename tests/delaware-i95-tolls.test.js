@@ -9,13 +9,19 @@ const de = require(path.join(root, 'lib/delaware-tolls.cjs'));
 const html = fs.readFileSync(path.join(root, 'public/delaware-i95-tolls/index.html'), 'utf8');
 
 test('Delaware calculator handles directional DMB toll and Route 1 weekend surge', () => {
-  const sb = de.calculateDelawareTolls({ routeId: 'i95-plus-dmb', direction: 'southbound', roundTrip: false });
-  const nb = de.calculateDelawareTolls({ routeId: 'i95-plus-dmb', direction: 'northbound', roundTrip: false });
-  const rt = de.calculateDelawareTolls({ routeId: 'i95-plus-dmb', direction: 'southbound', roundTrip: true });
+  const date = '2026-12-11';
+  const sb = de.calculateDelawareTolls({ routeId: 'i95-plus-dmb', direction: 'southbound', roundTrip: false, date });
+  const nb = de.calculateDelawareTolls({ routeId: 'i95-plus-dmb', direction: 'northbound', roundTrip: false, date });
+  const rt = de.calculateDelawareTolls({ routeId: 'i95-plus-dmb', direction: 'southbound', roundTrip: true, date });
+  // DRBA from Apr 1, 2025 ($5.00 other E-ZPass); DelDOT Newark $5.00 from Aug 15, 2025
   assert.equal(sb.totalUsd, 10);
-  assert.equal(nb.totalUsd, 4);
-  assert.equal(rt.totalUsd, 14);
-  assert.equal(de.calculateDelawareTolls({ routeId: 'rt1-weekend' }).totalUsd, 6);
+  assert.equal(nb.totalUsd, 5);
+  assert.equal(rt.totalUsd, 15);
+  assert.equal(de.calculateDelawareTolls({ routeId: 'i95-plus-dmb', payment: 'de-ezpass', date }).totalUsd, 9.75);
+  assert.equal(de.calculateDelawareTolls({ routeId: 'i95-plus-dmb', payment: 'cash', date }).totalUsd, 11);
+  // Route 1: two mainline plazas each way
+  assert.equal(de.calculateDelawareTolls({ routeId: 'rt1-weekend', date }).totalUsd, 12);
+  assert.equal(de.calculateDelawareTolls({ routeId: 'rt1-weekday', payment: 'de-ezpass', date }).totalUsd, 3);
 });
 
 test('Delaware HTML satisfies canonical, Person JSON-LD, Auto ads, GA4, and FAQ parity', () => {

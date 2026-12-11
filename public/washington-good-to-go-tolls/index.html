@@ -2,6 +2,7 @@
 <html lang="en-US">
 <head>
 <meta charset="utf-8">
+<meta name="dated-facts-baked" content="2026-12-11">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>WA Good To Go! Tolls: SR-520, Tacoma Narrows &amp; I-405</title>
 <meta name="description" content="Compare 2026 WSDOT Good To Go! Pass vs Pay By Plate and Pay By Mail tolls on SR-520 Bridge, Tacoma Narrows (EB), SR-99 Tunnel, and I-405 Express Lanes.">
@@ -29,6 +30,8 @@
 <script defer src="/assets/tool-engagement.js"></script>
 <script defer src="/assets/ciz-memory.js"></script>
 <script defer src="/assets/crossing-bookmarks-widget.js"></script>
+<script defer src="/assets/dated-facts-data.js"></script>
+<script defer src="/assets/dated-facts.js"></script>
 <script defer src="/assets/wa-good-to-go-engine.js"></script>
 <script defer src="/assets/washington-good-to-go-tolls.js"></script>
 </head>
@@ -63,11 +66,13 @@
       <div class="field">
         <label for="waCorridor">Select WSDOT toll facility</label>
         <select id="waCorridor">
-          <option value="sr520-peak">SR-520 Floating Bridge (Peak Hours)</option>
-          <option value="sr520-midday">SR-520 Floating Bridge (Midday / Weekend)</option>
+          <option value="sr520-peak">SR-520 Floating Bridge (weekday peak)</option>
+          <option value="sr520-weekend">SR-520 Floating Bridge (weekend daytime)</option>
+          <option value="sr520-overnight">SR-520 Floating Bridge (overnight)</option>
           <option value="tacoma-narrows">Tacoma Narrows Bridge (Eastbound Only)</option>
-          <option value="sr99-tunnel">Seattle SR-99 Tunnel</option>
-          <option value="i405-express">I-405 Express Toll Lanes (Mid Est.)</option>
+          <option value="sr99-peak">Seattle SR-99 Tunnel (weekday 3–6 PM)</option>
+          <option value="sr99-midday">Seattle SR-99 Tunnel (weekday midday)</option>
+          <option value="i405-express">I-405 Express Toll Lanes (dynamic, estimate)</option>
         </select>
       </div>
       <div class="field">
@@ -81,13 +86,16 @@
       <label class="check-row"><input type="checkbox" id="waHov"> I-405 HOV qualified with Flex Pass switched to HOV</label>
       <label class="check-row"><input type="checkbox" id="waRoundTrip"> Round trip</label>
       <p id="waNote" style="font-size:0.88rem;color:#4a5a68;margin:6px 0 0;"></p>
+      <p class="fact-asof" data-fact-asof="wa-sr520">Checked against the official source Dec 11, 2026. Source: <a href="https://www.wsdot.wa.gov/Tolling/520/default.htm" rel="noopener">WSDOT: SR 520 bridge tolling</a></p>
+      <p class="fact-asof" data-fact-asof="wa-sr99">Checked against the official source Dec 11, 2026. Source: <a href="https://wsdot.wa.gov/travel/roads-bridges/toll-roads-bridges-tunnels/sr-99-tunnel-tolling" rel="noopener">WSDOT: SR 99 Tunnel tolling</a></p>
+      <p class="fact-asof" data-fact-asof="wa-tacoma-narrows">Checked against the official source Dec 11, 2026. Source: <a href="https://wsdot.wa.gov/travel/roads-bridges/toll-roads-bridges-tunnels/tacoma-narrows-bridge-tolling" rel="noopener">WSDOT: Tacoma Narrows Bridge tolling</a></p>
     </div>
 
     <div class="card">
       <h2>WSDOT Fare Comparison (2026)</h2>
       <div class="metrics-grid">
-        <div class="metric-box win"><span>Your Selected Fare</span><strong id="waFareVal">$4.50</strong></div>
-        <div class="metric-box warn"><span>Pay By Mail Invoice</span><strong id="waMailVal">$6.50</strong></div>
+        <div class="metric-box win"><span>Your Selected Fare</span><strong id="waFareVal">$4.90</strong></div>
+        <div class="metric-box warn"><span>Pay By Mail Invoice</span><strong id="waMailVal">$6.90</strong></div>
       </div>
       <div class="actions-row">
         <a class="btn" href="https://wsdot.wa.gov/travel/roads-bridges/toll-roads-bridges-tunnels" target="_blank" rel="noopener">Official WSDOT Toll Schedule</a>
