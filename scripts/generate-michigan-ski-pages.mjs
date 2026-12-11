@@ -8,6 +8,19 @@ const {SOURCES}=require('../lib/michigan-ski/official-reports');
 const {hubTitle,titleCanClaimOpen}=require('../lib/michigan-ski/title-gate');
 const base='https://chrisizworski.com/michigan-ski-hills/';
 const P='https://chrisizworski.com/#person';
+const HUB_VISUAL_DISCOVERY=Object.freeze({
+ socialUrl:'https://chrisizworski.com/assets/visual-discovery/michigan-ski-hills-social.jpg',
+ discoverUrl:'https://chrisizworski.com/assets/visual-discovery/michigan-ski-hills-discover.jpg',
+ alt:'Snow-covered ski runs and chairlifts at The Highlands at Harbor Springs, Michigan. Historical photograph from January 13, 2012.',
+ name:'The Highlands at Harbor Springs, Michigan — historical ski-area photograph',
+ description:'Historical photograph of snow-covered ski runs and chairlift infrastructure at The Highlands at Harbor Springs, Michigan. It does not represent current snow depth, lift status or resort operations.',
+ caption:'The Highlands at Harbor Springs ski runs and chairlifts (January 13, 2012). Historical photograph, not current conditions.',
+ creator:'Mr Swordfish2',
+ license:'https://creativecommons.org/licenses/by-sa/4.0/',
+ sourcePage:'https://commons.wikimedia.org/wiki/File:HighlandsAtHarborSptings.jpg',
+ dateCreated:'2012-01-13',
+ creditText:'Photo by Mr Swordfish2 via Wikimedia Commons, CC BY-SA 4.0.'
+});
 const today='2026-12-10'; // Editorial update: natural-snow verdict layer added to the hub and all resort pages.
 // Search-title promise is gated on approved operator report connections.
 const officialSourceCount=RESORTS.filter(r=>r.kind==='downhill'&&SOURCES[r.slug]).length;
@@ -67,13 +80,26 @@ function snowVerdictSection(resort=null){
   '<p id="ski-snow-intro" class="ski-snow-intro">'+esc(intro)+'</p><p class="ski-snow-statusline" data-ski-snow-status role="status" aria-live="polite">Loading NOHRSC snow-depth analysis and nearest NWS conditions…</p>'+
   '<div class="ski-snow-results" data-ski-snow-results data-count="'+count+'"></div><p class="ski-snow-attribution">Built by <a rel="author" href="https://chrisizworski.com/#person">Chris Izworski</a></p></section>';
 }
-function pageShell({title,description,url,h1,subtitle,content,slug=null}){
+function pageShell({title,description,url,h1,subtitle,content,slug=null,visualDiscovery=null}){
  if(title.length>60||description.length>158)throw Error('Search snippet length: '+title+' '+description);
+ const webPage={'@type':'WebPage','@id':url+'#page',url,name:title,description,dateModified:today,author:{'@id':P},publisher:{'@id':P},isPartOf:{'@id':'https://chrisizworski.com/#website'}};
+ if(visualDiscovery)webPage.primaryImageOfPage={'@id':url+'#primary-image'};
  const json=[
- person(),{'@type':'WebPage','@id':url+'#page',url,name:title,description,dateModified:today,author:{'@id':P},publisher:{'@id':P},isPartOf:{'@id':'https://chrisizworski.com/#website'}},
+ person(),webPage,
  {'@type':'SoftwareApplication','@id':url+'#tool',name:h1,applicationCategory:'TravelApplication',operatingSystem:'Web',
  url,isAccessibleForFree:true,creator:{'@id':P},offers:{'@type':'Offer',price:0,priceCurrency:'USD'}}
  ];
+ if(visualDiscovery)json.push({
+  '@type':'ImageObject','@id':url+'#primary-image',
+  url:visualDiscovery.discoverUrl,contentUrl:visualDiscovery.discoverUrl,
+  name:visualDiscovery.name,description:visualDiscovery.description,caption:visualDiscovery.caption,
+  width:1200,height:675,encodingFormat:'image/jpeg',representativeOfPage:true,
+  creator:{'@type':'Person',name:visualDiscovery.creator},
+  copyrightHolder:{'@type':'Person',name:visualDiscovery.creator},
+  copyrightNotice:visualDiscovery.creditText,creditText:visualDiscovery.creditText,
+  license:visualDiscovery.license,acquireLicensePage:visualDiscovery.sourcePage,
+  dateCreated:visualDiscovery.dateCreated
+ });
  if(!slug)json.push({'@type':'FAQPage','@id':url+'#faq',mainEntity:HUB_FAQ.map(({q,a})=>({'@type':'Question',name:q,acceptedAnswer:{'@type':'Answer',text:a}}))});
  const readiness=slug&&RESORTS.find(r=>r.slug===slug);
  const readinessHtml=readiness?'<section class="panel s7-ski-readiness" aria-labelledby="s7-ski-title"><p class="eyebrow">Check the mountain before you leave</p><h2 id="s7-ski-title">Is '+esc(readiness.name)+' operating for your ski day?</h2><div class="s7-ski-steps"><div><strong>Latest operator report</strong><p><a href="'+esc(readiness.snow)+'" target="_blank" rel="noopener noreferrer">Read the official resort or trail report</a> and verify when its lift, run and grooming details were updated. A scraped status may not have a dated update.</p></div><div><strong>Tickets and sessions</strong><p><a href="'+esc(readiness.tickets)+'" target="_blank" rel="noopener noreferrer">Verify tickets at the resort</a>. Published references are not a booking quote or future lift guarantee.</p></div><div><strong>Snow and access</strong><p><a href="/michigan-snow-totals/" data-track-tool="michigan-snow-totals" data-placement="ski-readiness">NWS observed snowfall</a> and <a href="/michigan-snow-depth/">modeled snow depth</a> are not a measured ski base. Check <a href="https://mdotjboss.state.mi.us/MiDrive/map" target="_blank" rel="noopener noreferrer">MDOT travel conditions</a>.</p></div></div><p class="small">Build a <a href="/michigan-winter-weekends/#weekend-desk" data-track-tool="michigan-winter-weekends" data-placement="ski-readiness">weather-resilient winter weekend</a> instead of booking solely for a forecast.</p></section>':'';
@@ -84,7 +110,14 @@ function pageShell({title,description,url,h1,subtitle,content,slug=null}){
  '<title>'+esc(title)+'</title><meta name="description" content="'+esc(description)+'">',
  '<link rel="canonical" href="'+url+'"><meta property="og:type" content="website">',
  '<meta property="og:title" content="'+esc(title)+'"><meta property="og:description" content="'+esc(description)+'">',
- '<meta property="og:url" content="'+url+'"><meta name="twitter:card" content="summary">',
+  '<meta property=\"og:url\" content=\"'+url+'\">',
+  ...(visualDiscovery?[
+   '<meta property=\"og:image\" content=\"'+visualDiscovery.socialUrl+'\"><meta property=\"og:image:secure_url\" content=\"'+visualDiscovery.socialUrl+'\">',
+   '<meta property=\"og:image:type\" content=\"image/jpeg\"><meta property=\"og:image:width\" content=\"1200\"><meta property=\"og:image:height\" content=\"630\">',
+   '<meta property=\"og:image:alt\" content=\"'+esc(visualDiscovery.alt)+'\">',
+   '<meta name=\"twitter:card\" content=\"summary_large_image\"><meta name=\"twitter:image\" content=\"'+visualDiscovery.socialUrl+'\">',
+   '<meta name=\"twitter:image:alt\" content=\"'+esc(visualDiscovery.alt)+'\">'
+  ]:['<meta name=\"twitter:card\" content=\"summary\">']),
  '<meta name="twitter:title" content="'+esc(title)+'"><meta name="twitter:description" content="'+esc(description)+'">',
  (!slug?'<link rel="stylesheet" href="/assets/vendor/leaflet-1.9.4.css">':''),
  '<link rel="stylesheet" href="/assets/michigan-ski.css'+(!slug?'?v=carto-20261204-myhills':'')+'">',
@@ -101,6 +134,7 @@ function pageShell({title,description,url,h1,subtitle,content,slug=null}){
  readinessHtml,
  content,
  '<footer class="foot"><p>Conditions and ski operations can change quickly. NWS forecast, nearby snow observations, active alerts and resort-reported operations are distinct sources. A warning is never a promise of powder or safe travel.</p>',
+  visualDiscovery?'<p class=\"small ski-preview-credit\">Preview photograph: <a href=\"'+visualDiscovery.sourcePage+'\" target=\"_blank\" rel=\"noopener noreferrer\">The Highlands at Harbor Springs (2012), by '+esc(visualDiscovery.creator)+'</a> via Wikimedia Commons · <a href=\"'+visualDiscovery.license+'\" target=\"_blank\" rel=\"noopener noreferrer\">CC BY-SA 4.0</a>. Historical, not current conditions.</p>':'',
  '<p>Built by <a rel="author" href="https://chrisizworski.com/chris-izworski/">Chris Izworski</a> · © 2026 Chris Izworski · <a href="/michigan-ski-hills/">Michigan Ski Hills</a> · <a href="https://www.weather.gov/">National Weather Service</a></p></footer></main>',
  '<script defer src="/assets/ciz-memory.js?v=20261204-myhills1"></script><script defer src="/assets/ciz-delta.js?v=20261204-myhills1"></script><script defer src="/assets/michigan-ski.js'+(!slug?'?v=20261204-myhills1':'')+'"></script><script defer src="/assets/michigan-ski-decision.js'+(!slug?'?v=carto-20261130-pins':'')+'"></script><script defer src="/assets/michigan-ski-snow-verdict.js?v=20261211-snow-verdict-creative"></script><script defer src="/assets/visitor-map-links.js"></script>'+(!slug?'<script defer src="/assets/leaflet-1.9.4.js"></script><script defer src="/assets/michigan-ski-map.js?v=carto-20261204-myhills1"></script>':'')+'</body></html>'
  ].join('\n');
@@ -245,7 +279,7 @@ function index(){
  '<section class="panel faq"><h2>Michigan ski and lake-effect questions</h2>'+
  HUB_FAQ.map(({q,a})=>'<details><summary>'+esc(q)+'</summary><p>'+esc(a)+'</p></details>').join('')+'</section>'
  ].join('');
- return pageShell({title:'Is there snow on Michigan ski hills today? | NOAA snow depth',description:'Compare NOAA natural snow-depth analysis, nearest NWS observations, hourly forecasts and separate operator base and lift reports for 18 Michigan destinations.',url,h1:'Is there actually snow on the ground at Michigan ski resorts today?',subtitle:'Start with observed snow-depth analysis, then compare the forecast and the resort’s separate operating report.',content:html});
+ return pageShell({title:'Is there snow on Michigan ski hills today? | NOAA snow depth',description:'Compare NOAA natural snow-depth analysis, nearest NWS observations, hourly forecasts and separate operator base and lift reports for 18 Michigan destinations.',url,h1:'Is there actually snow on the ground at Michigan ski resorts today?',subtitle:'Start with observed snow-depth analysis, then compare the forecast and the resort’s separate operating report.',content:html,visualDiscovery:HUB_VISUAL_DISCOVERY});
 }
 const dry=process.argv.includes('--check');
 function produce(file,content){
