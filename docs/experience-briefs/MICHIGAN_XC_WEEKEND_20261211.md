@@ -27,3 +27,11 @@ Added `.github/workflows/xc-weekend-browser-qa.yml` and `scripts/xc-weekend-brow
 
 ## Accessibility improvements
 The changing verdict label and shortlist now announce updates through polite live regions; the no-match and report-age messages use status semantics. The rendered axe and keyboard checks remain pending until the new workflow runs on the final head.
+
+
+## First exact-head rendered acceptance — 441ba6f7ae484b9319fa7c796c417e25cc2a370c
+The repository browser workflow produced actual Chromium screenshots at 360, 390, 768 and 1440 CSS pixels. All four layouts had zero horizontal overflow; the shortlist rendered one column at 360/390 and two columns at 768/1440. The measured weekend-desk widths were 336, 366, 732 and 1120 CSS pixels respectively. Visual inspection of all four captures confirmed the decision desk, caution default, trail shortlist and observed/forecast separation were visible and legible.
+
+Axe-core WCAG 2.1 A/AA found two serious color-contrast defects in existing lower-page copy: `.decision .num` (#6b8580 on white, 3.96:1) and `.camera-out` (#5d7471 on #dce8e6, 3.98:1). Both colors are corrected to #4e655f, exceeding 4.5:1 on their backgrounds. The initial browser run also exposed a test-harness issue: it attempted to select the trail control while its native `details` panel was still collapsed. The browser test now opens the summary as a real user would, scans the expanded panel with axe, and verifies the user-entered report states. This was a test issue, not a broken user interaction.
+
+Vercel's GitHub status check succeeded, but the Vercel connector could not retrieve the protected deployment: the deployment lookup returned 404 / no access for the target project. The exact-head GitHub browser workflow is the alternative rendered route and supplies the source-built page rather than relying on the Vercel preview. EVS remains NOT MEASURED until the corrected rendered acceptance is complete.

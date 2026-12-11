@@ -89,6 +89,11 @@ async function main() {
       report.accessibility.push({ width, ...axe });
       report.viewports.push(metrics);
       await page.screenshot({
+        path: path.join(outDir, 'xc-weekend-' + width + '-viewport.png'),
+        fullPage: false,
+        animations: 'disabled'
+      });
+      await page.screenshot({
         path: path.join(outDir, 'xc-weekend-' + width + '.png'),
         fullPage: true,
         animations: 'disabled'
@@ -120,6 +125,22 @@ async function main() {
     await page.locator('#xc-fit').selectOption('all');
     assert.equal(await page.locator('#xc-match-list article').count(), 8);
     await page.locator('#xc-fit').selectOption('snowmaking');
+    await page.locator('#xc-trip-check summary').click();
+    const expandedAxe = await page.evaluate(async () => {
+      const result = await window.axe.run(document, {
+        runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'] }
+      });
+      return {
+        violations: result.violations.map(v => ({
+          id: v.id, impact: v.impact, help: v.help,
+          nodes: v.nodes.map(n => ({ target: n.target, failureSummary: n.failureSummary }))
+        })),
+        passes: result.passes.length,
+        incomplete: result.incomplete.map(v => ({ id: v.id, impact: v.impact, help: v.help }))
+      };
+    });
+    report.accessibility.push({ width: 390, state: 'trip-check-expanded', ...expandedAxe });
+    await page.screenshot({ path: path.join(outDir, 'xc-weekend-390-trip-check-expanded.png'), fullPage: false, animations: 'disabled' });
     await page.locator('#xc-trail').selectOption('forbush');
     await page.locator('#xc-report').selectOption('open');
     await page.locator('#xc-report-time').fill(localDateTime(1));

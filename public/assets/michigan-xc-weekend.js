@@ -43,7 +43,7 @@
     const v=verdict({report:report.value,reportTime:time.value,forecastChecked:forecast.checked,trailId:trail.value});
     const label={go:"GO · Your checks support planning",caution:"CAUTION · Verify before travel","no-go":"NO-GO · Choose a backup"};
     $("xc-verdict").dataset.state=v.state;$("xc-verdict").textContent=label[v.state];
-    $("xc-verdict-detail").textContent=v.detail;
+    $("xc-verdict-detail").textContent=label[v.state]+". "+v.detail;
     $("xc-report-age").textContent=v.ageHours===null?"Report age: unverified (missing, invalid or future time).":"Report age: "+v.ageHours.toFixed(1)+" hours · "+v.freshness+" · entered by you.";
   }
   function renderMatches(){

@@ -37,3 +37,6 @@
 .xc-weekend :focus-visible,.hero-actions a:focus-visible{outline:3px solid #1c6e97;outline-offset:3px}
 .xc-byline,.xc-related{font:13px/1.45 system-ui,sans-serif;color:#3d5950;margin:10px 0 0}.hero-actions{margin-top:16px}.hero-actions .button{min-height:44px}
 @media(max-width:560px){.hero{padding:22px 0}.hero h1{font-size:34px}.hero .eyebrow{margin:4px 0}.xc-weekend{padding:13px}.xc-choices,.xc-check-fields{grid-template-columns:1fr}.xc-match-list{grid-template-columns:1fr}.xc-weekend h3{font-size:20px}.xc-evidence>div{padding:9px}.hero-actions{gap:8px}.hero-actions .button{width:100%}.site-header .wrap{gap:10px;padding:10px 0}.nav a{line-height:1.4}}
+
+/* WCAG AA contrast corrections identified by axe-core on the rendered page. */
+.decision .num{color:#4e655f}.camera-out{color:#4e655f}
