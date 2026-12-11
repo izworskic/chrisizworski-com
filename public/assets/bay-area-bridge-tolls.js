@@ -25,6 +25,16 @@
   const alertsBoxEl = document.getElementById('bayAlertsBox');
   const refreshBtn = document.getElementById('baRefreshBtn');
 
+  // Axle option labels show the multi-axle FasTrak rate in force today.
+  function syncAxleLabels() {
+    if (!calc || !axleSel || typeof calc.ratesOn !== 'function') return;
+    const rates = calc.ratesOn();
+    for (const opt of axleSel.options) {
+      const row = rates.find((r) => r.axles === opt.value);
+      if (row && row.axles !== '2') opt.textContent = `${row.axles} axles ($${row.byPayment.fastrak.toFixed(2)})`;
+    }
+  }
+
   function syncDirectionLabels() {
     if (!calc || !bridgeSel || !dirSel) return;
     const br = calc.BRIDGES.find((b) => b.id === bridgeSel.value) || calc.BRIDGES[0];
@@ -50,9 +60,11 @@
     if (hovWarnEl) {
       hovWarnEl.hidden = !res.hov2Warning;
       if (res.hov2Warning) {
+        const full = `$${res.regularUsd.toFixed(2)}`;
+        const hov = `$${Number(res.carpoolUsd).toFixed(2)}`;
         hovWarnEl.textContent = res.bridge.formerlyHov2
-          ? '2026 BATA policy change: 2-person carpools on San Mateo and Dumbarton now pay $8.50 (3+ occupants required for $4.25).'
-          : '2-person vehicles do not qualify for the $4.25 HOV 3+ discount.';
+          ? `Since the January 2026 BATA policy change, 2-person carpools on San Mateo and Dumbarton pay ${full} (3+ occupants are required for ${hov}).`
+          : `2-person vehicles do not qualify for the ${hov} HOV 3+ carpool rate.`;
       }
     }
     if (Number(tripsInput.value) > 0 && res.direction === 'tolled') {
@@ -125,6 +137,7 @@
   }
   refreshBtn?.addEventListener('click', loadBayWeather);
 
+  syncAxleLabels();
   renderToll();
   loadBayWeather();
 })();

@@ -1,10 +1,19 @@
 ((root, factory) => {
   'use strict';
-  const api = factory();
-  if (typeof module === 'object' && module.exports) module.exports = api;
+  const isNode = typeof module === 'object' && module.exports;
+  const DatedFacts = isNode ? require('./dated-facts.js') : root.DatedFacts;
+  const data = isNode ? require('./dated-facts-data.js') : root.DatedFactsData;
+  const api = factory(DatedFacts.create(data));
+  if (isNode) module.exports = api;
   else root.I70CorridorEngine = api;
-})(typeof globalThis !== 'undefined' ? globalThis : this, () => {
+})(typeof globalThis !== 'undefined' ? globalThis : this, (facts) => {
   'use strict';
+
+  // Traction Law penalty comes from data/dated-facts/facts.json ("co-traction-law-fine"),
+  // which cites CDOT's November 20, 2025 release. That release gives no separate
+  // lane-closure amount, so none is stated here.
+  const FINE = facts.valueOn('co-traction-law-fine', null) || {};
+  const FINE_SOURCE = facts.meta('co-traction-law-fine').source;
 
   const MAX_TUNNEL_INCHES = 167; // 13'11" Eisenhower-Johnson Memorial Tunnel clearance
   const VALID_TRACTION_TIRES = new Set(['3pmsf', 'all_weather', 'ms']);
@@ -66,8 +75,10 @@
       activeLaw: isCode16 ? 'code16' : 'code15',
       headline,
       detail,
-      fineStandard: 133,
-      fineBlocking: 657,
+      fineStandard: FINE.total ?? null,
+      fineBase: FINE.fine ?? null,
+      fineSurcharge: FINE.surcharge ?? null,
+      fineSource: FINE_SOURCE,
       requirements: [
         'I-70 MP 133 (Dotsero) to MP 259 (Morrison): Code 15 active Sept 1 – May 31',
         'Minimum 3/16" tread depth on all tires',

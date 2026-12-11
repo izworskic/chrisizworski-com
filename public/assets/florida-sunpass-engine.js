@@ -1,10 +1,17 @@
 ((root, factory) => {
   'use strict';
-  const api = factory();
-  if (typeof module === 'object' && module.exports) module.exports = api;
+  const isNode = typeof module === 'object' && module.exports;
+  const DatedFacts = isNode ? require('./dated-facts.js') : root.DatedFacts;
+  const data = isNode ? require('./dated-facts-data.js') : root.DatedFactsData;
+  const api = factory(DatedFacts.create(data));
+  if (isNode) module.exports = api;
   else root.FloridaSunPass = api;
-})(typeof globalThis !== 'undefined' ? globalThis : this, () => {
+})(typeof globalThis !== 'undefined' ? globalThis : this, (facts) => {
   'use strict';
+
+  // Alligator Alley rates come from data/dated-facts/facts.json ("fl-alligator-alley");
+  // the plazas went cashless on August 3, 2026.
+  const alley = facts.valueOn('fl-alligator-alley', null) || {};
 
   const SUNPASS_MINI_USD = 4.99;
 
@@ -20,10 +27,12 @@
     {
       id: 'alligator-alley',
       name: 'Alligator Alley (I-75 Naples to Fort Lauderdale)',
-      sunpassUsd: 3.18,
-      tbpUsd: 3.51,
-      cashUsd: 4.00,
-      note: 'Mainline I-75 Everglades toll plaza rate (2-axle passenger car).',
+      sunpassUsd: alley.sunpass,
+      tbpUsd: alley.tollByPlate,
+      cashUsd: alley.cash ?? null,
+      note: alley.cashless
+        ? 'Everglades Parkway East and West plaza rate (2-axle passenger car). All-electronic since August 3, 2026: no cash lanes.'
+        : 'Everglades Parkway East and West plaza rate (2-axle passenger car).',
     },
     {
       id: 'sunshine-skyway',

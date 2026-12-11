@@ -1,0 +1,75 @@
+name: Dated facts watch (tolls, fines, tag coverage)
+# Weekly check that the figures in data/dated-facts/facts.json still match each
+# official source and that none is overdue for a review. Opens or updates one
+# issue labeled "dated-facts" when something needs a person; closes it when all
+# is clear. Reads public agency pages only; writes nothing to the repository and
+# adds no Vercel build, function or route.
+on:
+  schedule:
+    - cron: '17 13 * * 1'
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'data/dated-facts/**'
+      - 'scripts/dated-facts.mjs'
+      - '.github/workflows/dated-facts-watch.yml'
+permissions:
+  contents: read
+  issues: write
+concurrency:
+  group: dated-facts-watch
+  cancel-in-progress: true
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install PDF text reader for PDF rate schedules
+        run: sudo apt-get install -y --no-install-recommends poppler-utils >/dev/null
+      - name: Check data file, pages, review dates and sources
+        id: check
+        run: |
+          set +e
+          node scripts/dated-facts.mjs sync --check; sync=$?
+          node scripts/dated-facts.mjs bake --check; bake=$?
+          node scripts/dated-facts.mjs audit --out audit.md --strict; audit=$?
+          node scripts/dated-facts.mjs watch --out watch.md --strict; watch=$?
+          {
+            echo "Weekly dated facts check, run ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
+            echo
+            cat audit.md
+            echo
+            cat watch.md
+            echo
+            echo "To fix: confirm the figure on the official source, update data/dated-facts/facts.json (value, new schedule entry and lastVerified), then run node scripts/dated-facts.mjs sync && node scripts/dated-facts.mjs bake and open a PR."
+          } > report.md
+          if [ $sync -ne 0 ] || [ $bake -ne 0 ] || [ $audit -ne 0 ] || [ $watch -ne 0 ]; then
+            echo "needs_attention=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "needs_attention=false" >> "$GITHUB_OUTPUT"
+          fi
+          cat report.md >> "$GITHUB_STEP_SUMMARY"
+      - name: Open, update or close the tracking issue
+        # A pull request run only reports in its job summary; the scheduled run owns the issue.
+        if: github.event_name != 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NEEDS: ${{ steps.check.outputs.needs_attention }}
+        run: |
+          gh label create dated-facts --color FBCA04 --description "Dated toll, fine or coverage figure needs a check" --force >/dev/null
+          number=$(gh issue list --label dated-facts --state open --json number --jq '.[0].number // empty')
+          if [ "$NEEDS" = "true" ]; then
+            if [ -n "$number" ]; then
+              gh issue comment "$number" --body-file report.md
+            else
+              gh issue create --title "Dated facts need a check" --label dated-facts --body-file report.md
+            fi
+          elif [ -n "$number" ]; then
+            gh issue close "$number" --comment "Weekly check passed: every figure matches its source and none is overdue."
+          fi

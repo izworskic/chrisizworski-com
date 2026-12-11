@@ -1,15 +1,19 @@
 ((root, factory) => {
   'use strict';
-  const api = factory();
-  if (typeof module === 'object' && module.exports) module.exports = api;
+  const isNode = typeof module === 'object' && module.exports;
+  const DatedFacts = isNode ? require('./dated-facts.js') : root.DatedFacts;
+  const data = isNode ? require('./dated-facts-data.js') : root.DatedFactsData;
+  const api = factory(DatedFacts.create(data));
+  if (isNode) module.exports = api;
   else root.BayAreaTolls = api;
-})(typeof globalThis !== 'undefined' ? globalThis : this, () => {
+})(typeof globalThis !== 'undefined' ? globalThis : this, (facts) => {
   'use strict';
 
-  // Official Bay Area Toll Authority (BATA) 2026 rates across all 7 state-owned bridges.
-  // Effective Jan 1, 2026: 2-axle standard rate = $8.50 flat across FasTrak / Plate / Invoice;
-  // Carpool discount ($4.25, 50% off) uniformly requires 3+ occupants (HOV 3+) + FasTrak Flex set to 3+
-  // during M-F 5:00-10:00 AM and 3:00-7:00 PM across ALL 7 bridges (including Dumbarton & San Mateo).
+  // Bay Area Toll Authority (BATA) rates for the 7 state-owned bridges come from
+  // data/dated-facts/facts.json (facts "bata-two-axle" and "bata-multi-axle"),
+  // which holds BATA's published schedule with effective dates, so the rate in
+  // force on any day is picked automatically. The HOV 3+ carpool rate is half the
+  // 2-axle FasTrak rate, Mon-Fri 5-10 AM and 3-7 PM, FasTrak Flex set to 3+.
   const BRIDGES = [
     {
       id: 'bay-bridge',
@@ -69,14 +73,42 @@
     },
   ];
 
-  const AXLE_RATES = [
-    { axles: '2', label: '2 axles (car, SUV, pickup, motorcycle)', regular: 8.50, carpool: 4.25 },
-    { axles: '3', label: '3 axles', regular: 19.50, carpool: null },
-    { axles: '4', label: '4 axles', regular: 25.00, carpool: null },
-    { axles: '5', label: '5 axles (semi / commercial)', regular: 30.50, carpool: null },
-    { axles: '6', label: '6 axles', regular: 36.00, carpool: null },
-    { axles: '7+', label: '7+ axles', regular: 41.50, carpool: null },
+  const AXLE_LABELS = [
+    { axles: '2', label: '2 axles (car, SUV, pickup, motorcycle)' },
+    { axles: '3', label: '3 axles' },
+    { axles: '4', label: '4 axles' },
+    { axles: '5', label: '5 axles (semi / commercial)' },
+    { axles: '6', label: '6 axles' },
+    { axles: '7+', label: '7+ axles' },
   ];
+  const PAYMENTS = ['fastrak', 'plate', 'invoice'];
+  const usd = (n) => `$${Number(n).toFixed(2)}`;
+  const round = (n) => Math.round(n * 100) / 100;
+
+  /** Rates in force on `date` (YYYY-MM-DD, Date, or today in Pacific time). */
+  function ratesOn(date) {
+    const two = facts.valueOn('bata-two-axle', null, date);
+    const multi = facts.valueOn('bata-multi-axle', null, date);
+    const entry = facts.entryOn('bata-two-axle', date);
+    return AXLE_LABELS.map(({ axles, label }) => {
+      const byPayment = {};
+      for (const p of PAYMENTS) {
+        if (axles === '2') byPayment[p] = two[p];
+        else byPayment[p] = round(multi[axles] + (p === 'plate' ? multi.plateAdd : p === 'invoice' ? multi.invoiceAdd : 0));
+      }
+      return {
+        axles,
+        label,
+        regular: byPayment.fastrak,
+        byPayment,
+        carpool: axles === '2' ? two.hov : null,
+        year: entry ? entry.from.slice(0, 4) : null,
+        effectiveFrom: entry ? entry.from : null,
+      };
+    });
+  }
+
+  const AXLE_RATES = ratesOn();
 
   function calculateBataToll({
     bridgeId = 'bay-bridge',
@@ -87,9 +119,15 @@
     commuteHours = true,
     hasFlexTag = true,
     crossingsPerMonth = 20,
+    date,
   } = {}) {
     const bridge = BRIDGES.find((b) => b.id === bridgeId) || BRIDGES[0];
-    const rateRow = AXLE_RATES.find((r) => r.axles === String(axles)) || AXLE_RATES[0];
+    const rates = ratesOn(date);
+    const rateRow = rates.find((r) => r.axles === String(axles)) || rates[0];
+    const pay = PAYMENTS.includes(payment) ? payment : 'fastrak';
+    const regular = rateRow.byPayment[pay];
+    const year = rateRow.year;
+    const hov = rates[0].carpool;
     const isFreeDir = direction === 'free';
     const occ = Math.max(1, Math.min(15, Number(occupants) || 1));
     const inCommute = Boolean(commuteHours);
@@ -108,12 +146,12 @@
 
     let tollDueUsd = 0;
     if (!isFreeDir) {
-      tollDueUsd = carpoolEligible ? rateRow.carpool : rateRow.regular;
+      tollDueUsd = carpoolEligible ? rateRow.carpool : regular;
     }
 
     const trips = Math.max(0, Math.min(62, Number(crossingsPerMonth) || 0));
     const monthlyCost = Math.round(trips * tollDueUsd * 100) / 100;
-    const monthlyFullCost = Math.round(trips * rateRow.regular * 100) / 100;
+    const monthlyFullCost = Math.round(trips * regular * 100) / 100;
     const monthlyCarpoolSavings = !isFreeDir && carpoolEligible
       ? Math.round((monthlyFullCost - monthlyCost) * 100) / 100
       : 0;
@@ -122,17 +160,21 @@
     if (isFreeDir) {
       note = `${bridge.freeLabel} is untolled ($0). All 7 BATA bridges collect one-way tolls only (${bridge.tolledLabel}).`;
     } else if (carpoolEligible) {
-      note = `HOV 3+ Carpool discount applied ($4.25, 50% off): ${occ} occupants in carpool lane during Mon–Fri 5–10 AM or 3–7 PM with FasTrak Flex set to 3+.`;
+      note = `HOV 3+ carpool rate applied (${usd(hov)}, half the FasTrak toll): ${occ} occupants in the carpool lane Mon–Fri 5–10 AM or 3–7 PM with FasTrak Flex set to 3+.`;
     } else if (hov2Warning) {
       note = bridge.formerlyHov2
-        ? `Effective Jan 1, 2026, 2-occupant cars on the ${bridge.name} pay the full $8.50 toll (3+ occupants now required for the $4.25 discount, though 2-person vehicles may still use the carpool approach lane).`
-        : `HOV 3+ required for the $4.25 toll discount on all BATA bridges in 2026. With 2 occupants, the regular $8.50 toll applies.`;
+        ? `Since Jan 1, 2026, 2-occupant cars on the ${bridge.name} pay the full ${usd(regular)} toll (3+ occupants are required for the ${usd(hov)} carpool rate, though 2-person vehicles may still use the carpool approach lane).`
+        : `HOV 3+ is required for the ${usd(hov)} carpool rate on all BATA bridges. With 2 occupants, the regular ${usd(regular)} toll applies.`;
     } else if (rateRow.axles === '2' && occ >= 3 && (!inCommute || !flexReady)) {
       note = !inCommute
-        ? 'Outside M–F commute hours (5–10 AM, 3–7 PM), the regular $8.50 toll applies regardless of occupants.'
-        : 'To get the $4.25 HOV 3+ discount, use the carpool lane with a FasTrak Flex toll tag set to the "3+" position.';
+        ? `Outside Mon–Fri commute hours (5–10 AM, 3–7 PM), the regular ${usd(regular)} toll applies regardless of occupants.`
+        : `To get the ${usd(hov)} HOV 3+ carpool rate, use the carpool lane with a FasTrak Flex toll tag set to the "3+" position.`;
     } else {
-      note = `Flat 2026 ${bridge.tolledLabel} rate applies across FasTrak, License Plate Accounts, and mailed Invoices (no cash toll booths).`;
+      const fas = rateRow.byPayment.fastrak;
+      const sameAll = PAYMENTS.every((p) => rateRow.byPayment[p] === fas);
+      note = sameAll
+        ? `${year} rate for ${bridge.tolledLabel}: the same ${usd(fas)} with FasTrak, a license plate account or a mailed invoice (no cash booths).`
+        : `${year} rate for ${bridge.tolledLabel}: ${usd(fas)} with FasTrak, ${usd(rateRow.byPayment.plate)} with a license plate account, ${usd(rateRow.byPayment.invoice)} by mailed invoice (no cash booths).`;
     }
 
     return {
@@ -145,7 +187,12 @@
       carpoolApplied: carpoolEligible,
       hov2Warning,
       tollDueUsd,
-      regularUsd: rateRow.regular,
+      regularUsd: regular,
+      fastrakUsd: rateRow.byPayment.fastrak,
+      plateUsd: rateRow.byPayment.plate,
+      invoiceUsd: rateRow.byPayment.invoice,
+      year,
+      effectiveFrom: rateRow.effectiveFrom,
       carpoolUsd: rateRow.carpool,
       monthlyCost,
       monthlyCarpoolSavings,
@@ -156,6 +203,7 @@
   return {
     BRIDGES,
     AXLE_RATES,
+    ratesOn,
     calculateBataToll,
   };
 });
