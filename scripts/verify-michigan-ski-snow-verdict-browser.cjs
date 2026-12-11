@@ -1,0 +1,73 @@
+'use strict';
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const path=require('node:path');
+const {chromium}=require('playwright');
+const base=process.env.SKI_SNOW_BASE_URL||'http://127.0.0.1:4180';
+const widths=[360,390,768,1440];
+const targets=[
+ {key:'hub',path:'/michigan-ski-hills/',count:18},
+ {key:'boyne',path:'/michigan-ski-hills/boyne-mountain/',count:1},
+ {key:'nubs',path:'/michigan-ski-hills/nubs-nob/',count:1}
+];
+const fixtures=[{key:'go',grade:'GO'},{key:'warm-rain',grade:'NO-GO'},{key:'stale',grade:'CAUTION'}];
+const output=path.resolve('artifacts/web-quality/michigan-ski-snow-verdict');
+fs.mkdirSync(output,{recursive:true});
+const results=[];
+(async()=>{
+ const browser=await chromium.launch({headless:true});
+ try{
+  for(const target of targets){
+   for(const width of widths){
+    for(const mode of [{key:'live',fixture:null},...fixtures.map(x=>({key:x.key,fixture:x.key,grade:x.grade}))]){
+     const page=await browser.newPage({viewport:{width,height:920},deviceScaleFactor:1});
+     const pageErrors=[];
+     page.on('pageerror',error=>pageErrors.push(String(error.message||error)));
+     await page.route('**/api/michigan-ski',route=>route.fulfill({status:200,contentType:'application/json',body:'{"ok":true,"resorts":[]}'}));
+     const url=base+target.path+(mode.fixture?'?snowFixture='+mode.fixture:'');
+     await page.goto(url,{waitUntil:'domcontentloaded',timeout:120000});
+     await page.waitForFunction(()=>document.querySelectorAll('.ski-snow-card').length>0,null,{timeout:120000});
+     await page.waitForFunction(expected=>document.querySelectorAll('.ski-snow-card').length===expected,target.count,{timeout:30000});
+     const cards=page.locator('.ski-snow-card');
+     const count=await cards.count();
+     assert.equal(count,target.count,target.key+' '+width+' '+mode.key+' card count');
+     const component=page.locator('[data-ski-snow-verdict]');
+     assert.equal(await component.count(),1,target.key+' verdict component exists');
+     const componentMetrics=await component.evaluate(el=>{
+      const rect=el.getBoundingClientRect();
+      return {left:rect.left,right:rect.right,width:rect.width,clientWidth:el.clientWidth,scrollWidth:el.scrollWidth};
+     });
+     assert.ok(componentMetrics.left>=-1,target.key+' '+width+' component left edge');
+     assert.ok(componentMetrics.right<=width+2,target.key+' '+width+' component right edge');
+     assert.ok(componentMetrics.scrollWidth<=componentMetrics.clientWidth+2,target.key+' '+width+' component has no horizontal overflow');
+     const status=await page.locator('[data-ski-snow-status]').innerText();
+     if(mode.fixture){
+      assert.match(status,/FIXTURE MODE/,target.key+' '+width+' '+mode.key+' fixture banner');
+      assert.equal(await page.locator('.ski-snow-grade').first().innerText(),mode.grade,target.key+' '+width+' '+mode.key+' verdict');
+      if(mode.key==='stale')assert.ok(await page.locator('.ski-snow-stale-note').count()>0,target.key+' stale source note');
+      if(mode.key==='warm-rain'&&(target.key==='hub'||target.key==='boyne')){
+       const boyne=target.key==='hub'?page.locator('.ski-snow-card').filter({hasText:'Boyne Mountain'}):cards.first();
+       assert.ok((await boyne.innerText()).includes('Open on manmade snow — no natural base.'),target.key+' manmade snow disclosure');
+       assert.ok((await boyne.innerText()).includes('Separate resort-reported base: 18 in'),target.key+' separate operator base claim');
+      }
+     }else{
+      assert.match(status,/Live source check/,target.key+' '+width+' live label');
+      assert.equal(await page.locator('.ski-snow-fixture-banner').count(),0);
+      const sourceText=await cards.first().locator('.ski-snow-source-times').innerText();
+      assert.match(sourceText,/NOHRSC/,target.key+' live NOHRSC timestamp/source');
+      assert.match(sourceText,/NWS/,target.key+' live NWS timestamp/source');
+      assert.ok(await cards.first().locator('.ski-snow-links a').count()>=2,target.key+' live source links');
+     }
+     assert.equal(pageErrors.length,0,target.key+' '+width+' '+mode.key+' browser errors: '+pageErrors.join('; '));
+     const screenshot=path.join(output,target.key+'-'+width+'-'+mode.key+'.png');
+     await page.screenshot({path:screenshot,fullPage:true,animations:'disabled'});
+     results.push({page:target.key,width,mode:mode.key,cardCount:count,firstVerdict:await page.locator('.ski-snow-grade').first().innerText(),componentWidth:Math.round(componentMetrics.width),screenshot:path.basename(screenshot)});
+     await page.close();
+    }
+   }
+  }
+  const summary={passed:results.length,expected:48,targets:targets.map(x=>x.key),widths,fixtureCases:fixtures.map(x=>x.key),live:true,results};
+  fs.writeFileSync(path.join(output,'summary.json'),JSON.stringify(summary,null,2)+'\n');
+  process.stdout.write('PASS: '+results.length+' rendered Michigan ski snow verdict states across hub, Boyne Mountain and Nubs Nob at 360/390/768/1440 px.\n');
+ }finally{await browser.close();}
+})().catch(error=>{process.stderr.write(String(error.stack||error)+'\n');process.exitCode=1;});
