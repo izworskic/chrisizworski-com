@@ -57,7 +57,7 @@ function sourceLine(item){
 function reportDateLabel(value){
  if(!value)return 'date unavailable';
  const raw=String(value);
- return /^\\d{4}-\\d{2}-\\d{2}$/.test(raw)?raw:dateTime(raw);
+ return /^\d{4}-\d{2}-\d{2}$/.test(raw)?raw:dateTime(raw);
 }
 function operatorInfo(item,operator,fixtureMode){
  const nohrsc=item.nohrsc||{},fixtureOperator=fixtureMode?item.fixtureOperator:null;
