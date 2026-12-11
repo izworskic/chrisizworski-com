@@ -1,0 +1,122 @@
+(function(){
+'use strict';
+const roots=[...document.querySelectorAll('[data-ski-snow-verdict]')];
+if(!roots.length)return;
+const $=(root,selector)=>root.querySelector(selector);
+const NOHRSC_URL='https://mapservices.weather.noaa.gov/raster/rest/services/snow/NOHRSC_Snow_Analysis/MapServer';
+const ERA5_URL='https://open-meteo.com/en/docs/historical-weather-api';
+const fixture=new URLSearchParams(window.location.search).get('snowFixture');
+const validFixtures=new Set(['go','warm-rain','stale']);
+const selectedFixture=validFixtures.has(fixture)?fixture:null;
+function escapeHtml(value){return String(value??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));}
+function dateTime(value){
+ const date=new Date(value||'');
+ if(!Number.isFinite(date.getTime()))return 'time unavailable';
+ return new Intl.DateTimeFormat('en-US',{timeZone:'America/Detroit',month:'short',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit',timeZoneName:'short'}).format(date);
+}
+function ageLabel(hours){
+ if(!Number.isFinite(hours))return 'age unavailable';
+ if(hours<1)return 'under 1 hour old';
+ const rounded=Math.round(hours);
+ return rounded+' hour'+(rounded===1?'':'s')+' old';
+}
+function depthLabel(meters){
+ if(!Number.isFinite(meters))return 'not available';
+ const inches=meters*39.37007874,rounded=Math.round(inches);
+ return rounded===0&&inches>0?'0 in (positive trace)':rounded+' in';
+}
+function statusLabel(grade){
+ return grade==='GO'?'Natural snow present':grade==='CAUTION'?'Mixed or uncertain evidence':grade==='NO-GO'?'No natural base indicated':'Natural base unverified';
+}
+function statusCopy(item){
+ const stale=item.freshness?.nohrscStale;
+ if(item.verdict==='GO')return 'Fresh NOHRSC snow-depth analysis shows natural snow at this resort location. This is a snowpack signal, not confirmation of open lifts, groomed terrain or safe travel.';
+ if(item.verdict==='CAUTION'&&stale)return 'The last NOHRSC analysis showed snow, but it is more than 24 hours old. The grade is lowered; confirm current conditions with the resort.';
+ if(item.verdict==='CAUTION')return 'Some snow evidence exists, but current natural depth is uncertain or supported only by forecast/reanalysis. Forecast snow is not an observation.';
+ if(item.verdict==='NO-GO')return 'Fresh NOHRSC analysis shows no natural snow depth at this approximate resort location.';
+ if(stale)return 'The last NOHRSC analysis showed no depth, but it is stale. Current natural snow cover is unverified.';
+ return 'No usable, timestamped NOHRSC depth analysis is available. Missing data is not zero.';
+}
+function sourceLine(item){
+ const nohrsc=item.nohrsc||{},obs=item.observation||{},forecast=item.forecast||{},era5=item.era5||{};
+ const nohrscTime=nohrsc.validTime?'NOHRSC analysis valid '+dateTime(nohrsc.validTime):'NOHRSC analysis time unavailable';
+ const obsTime=obs.timestamp?'NWS observation '+dateTime(obs.timestamp):'NWS station observation unavailable';
+ const forecastTime=forecast.updatedAt?'NWS hourly forecast updated '+dateTime(forecast.updatedAt):'NWS hourly forecast update unavailable';
+ const era5Time=era5.lastAvailableDate?'ERA5 through '+escapeHtml(era5.lastAvailableDate):'ERA5 archive unavailable';
+ return '<div class="ski-snow-source-times"><span>'+escapeHtml(nohrscTime)+'</span><span>'+escapeHtml(obsTime)+'</span><span>'+escapeHtml(forecastTime)+'</span><span>'+era5Time+'</span></div>';
+}
+function operatorInfo(item,operator,fixtureMode){
+ const nohrsc=item.nohrsc||{},fixtureOperator=fixtureMode?item.fixtureOperator:null;
+ const open=fixtureOperator?.status==='OPEN_PER_OPERATOR'||operator?.official?.status==='OPEN_PER_OPERATOR';
+ const base=fixtureOperator?.baseDepthInches??operator?.weather?.baseDepthInches;
+ const baseSource=fixtureOperator?.source||operator?.weather?.baseSource;
+ const naturalZero=nohrsc.available===true&&nohrsc.depthMeters===0&&item.freshness?.nohrscStale===false;
+ let html='';
+ if(base!==null&&base!==undefined&&Number.isFinite(Number(base))&&baseSource&&baseSource!=='Not verified'){
+  html+='<p class="ski-snow-operator-claim"><strong>Separate resort-reported base:</strong> '+escapeHtml(Math.round(Number(base)))+' in <span>('+escapeHtml(baseSource)+')</span></p>';
+ }
+ if(open&&naturalZero&&item.verdict==='NO-GO')html+='<p class="ski-snow-manmade">Open on manmade snow — no natural base.</p>';
+ else if(open&&!nohrsc.available)html+='<p class="ski-snow-operator-claim">The operator reports open; natural base is unverified.</p>';
+ else if(open)html+='<p class="ski-snow-operator-claim">Operator status: open per dated report. Lift status is separate from natural snowpack.</p>';
+ return html;
+}
+function renderCard(item,operator,fixtureMode,hub){
+ const grade=item.verdict||'UNVERIFIED',name=escapeHtml(item.name),location=escapeHtml(item.location),slug=escapeHtml(item.slug);
+ const nohrsc=item.nohrsc||{},obs=item.observation||{},forecast=item.forecast||{},era5=item.era5||{};
+ const natural=nohrsc.available===true&&Number.isFinite(nohrsc.depthMeters),depth=natural?depthLabel(nohrsc.depthMeters):'not available';
+ const obsText=obs.timestamp
+  ?escapeHtml(obs.stationName||obs.stationId||'Nearest NWS station')+' · '+(Number.isFinite(obs.temperatureF)?escapeHtml(Math.round(obs.temperatureF)+'°F'):'temperature unavailable')+(obs.description?' · '+escapeHtml(obs.description):'')+' · '+escapeHtml(ageLabel(item.freshness?.nwsAgeHours))
+  :'Nearest NWS station observation unavailable';
+ const forecastText=forecast.href
+  ?(Number(forecast.snowHours||0)+' snow hours · '+Number(forecast.rainHours||0)+' rain hours · '+(Number.isFinite(forecast.maxTemperatureF)?Math.round(forecast.maxTemperatureF)+'°F high':'temperature unavailable'))
+  :'Hourly forecast unavailable';
+ const eraText=era5.available
+  ?(Number.isFinite(era5.depthMeters)?depthLabel(era5.depthMeters)+' modelled depth':'depth unavailable')+(Number.isFinite(era5.snowfallCmLast3d)?' · '+Math.round(era5.snowfallCmLast3d*10)/10+' cm modelled snowfall in recent days':'')
+  :'No recent ERA5 archive value';
+ const link=hub?'<a class="ski-snow-card-link" href="/michigan-ski-hills/'+slug+'/">Open resort page <span aria-hidden="true">→</span></a>':'';
+ const forecastLink=forecast.href?'<a href="'+escapeHtml(forecast.href)+'" target="_blank" rel="noopener noreferrer">NWS hourly forecast for travel planning</a>':'<span>NWS hourly forecast unavailable</span>';
+ const nohrscLink='<a href="'+NOHRSC_URL+'" target="_blank" rel="noopener noreferrer">NOHRSC Snow Depth Analysis</a>';
+ const eraLink='<a href="'+ERA5_URL+'" target="_blank" rel="noopener noreferrer">Open-Meteo / ERA5 reanalysis (modelled)</a>';
+ return '<article class="ski-snow-card ski-snow-'+grade.toLowerCase().replace(/[^a-z-]/g,'')+'">'+
+  '<div class="ski-snow-card-head"><div><p class="ski-snow-location">'+location+'</p><h3>'+name+'</h3></div><span class="ski-snow-grade" data-grade="'+escapeHtml(grade)+'">'+escapeHtml(grade)+'</span></div>'+
+  '<p class="ski-snow-status">'+escapeHtml(statusLabel(grade))+'</p><p class="ski-snow-explanation">'+escapeHtml(statusCopy(item))+'</p>'+
+  '<dl class="ski-snow-metrics"><div><dt>Natural snow depth</dt><dd>'+escapeHtml(depth)+'</dd></div>'+
+  '<div><dt>Nearest station</dt><dd>'+obsText+'</dd></div><div><dt>Next 24 hours</dt><dd>'+escapeHtml(forecastText)+'</dd></div>'+
+  '<div><dt>ERA5 reanalysis</dt><dd>'+escapeHtml(eraText)+'</dd></div></dl>'+
+  operatorInfo(item,operator,fixtureMode)+sourceLine(item)+
+  '<div class="ski-snow-links">'+nohrscLink+' · '+forecastLink+' · '+eraLink+'</div>'+link+
+  '<p class="ski-snow-attribution">Built by <a rel="author" href="https://chrisizworski.com/chris-izworski/">Chris Izworski</a></p></article>';
+}
+function render(root,payload,operatorPayload){
+ const hub=root.hasAttribute('data-ski-snow-hub'),slug=root.getAttribute('data-ski-snow-resort');
+ const target=$(root,'[data-ski-snow-results]'),status=$(root,'[data-ski-snow-status]');
+ if(!target||!status)return;
+ const fixtureMode=payload.mode==='fixture',operatorRows=new Map((operatorPayload?.resorts||[]).map(x=>[x.slug,x]));
+ const items=(payload.resorts||[]).filter(x=>!slug||x.slug===slug);
+ if(!items.length){status.textContent='Snowpack evidence is not available for this destination yet. Missing data is not zero.';target.innerHTML='';return;}
+ if(fixtureMode){
+  const label=payload.fixtureLabel||'Deterministic fixture';
+  status.innerHTML='<p class="ski-snow-fixture-banner"><strong>FIXTURE MODE · '+escapeHtml(label)+'</strong> Synthetic test inputs only. These are not live resort conditions or a historical claim.</p><p>Fixed scenario date: '+escapeHtml(dateTime(payload.asOf))+'</p>';
+  root.classList.add('is-fixture');
+ }else{
+  root.classList.remove('is-fixture');
+  status.textContent='Live source check · '+dateTime(payload.generatedAt)+'. Snowpack, resort operations and forecast remain separate evidence.';
+ }
+ target.innerHTML=items.map(item=>renderCard(item,operatorRows.get(item.slug),fixtureMode,hub)).join('');
+}
+async function load(root){
+ const status=$(root,'[data-ski-snow-status]'),target=$(root,'[data-ski-snow-results]');
+ if(status)status.textContent='Checking NOAA snow-depth analysis, nearest NWS station and hourly forecast…';
+ if(target)target.innerHTML='';
+ const endpoint='/api/michigan-ski-snow'+(selectedFixture?'?fixture='+encodeURIComponent(selectedFixture):'');
+ try{
+  const tasks=[fetch(endpoint,{cache:selectedFixture?'no-store':'default'}).then(r=>{if(!r.ok)throw Error('SNOWPACK_API_'+r.status);return r.json();})];
+  if(!selectedFixture)tasks.push(fetch('/api/michigan-ski',{cache:'default'}).then(r=>r.ok?r.json():null).catch(()=>null));
+  const results=await Promise.all(tasks);render(root,results[0],selectedFixture?null:results[1]);
+ }catch(error){
+  if(status)status.textContent='Live snowpack evidence is temporarily unavailable. The page does not substitute a forecast or a zero value.';
+  if(target)target.innerHTML='<p class="ski-snow-unavailable">NOHRSC or supporting source request failed. Try again later, and check the official resort report before travelling.</p>';
+ }
+}
+roots.forEach(root=>load(root));
+})();
