@@ -1,13 +1,13 @@
 # Visual Discovery first cohort: draft design and source audit
 
-Intake: four open PRs inspected (2202, 2199, 2198, 2197); no overlapping cohort pages or OS docs. Main required verify and public audit checks observed successful at intake; another log check was in progress. One remaining PR slot; this is a single shared capability and design-evidence PR, not ten concurrent page releases. Current private daily growth snapshot NOT MEASURED. November Google Search Console report delivered December 8 inspected privately: Soo Locks is the top click performer; heirloom tomatoes and Welland are top performers and rising; Great Lakes ship tracker query is rising. December 8 site report indicates White Christmas, Snow Totals and heirloom tomato interest. Page-level impressions, CTR and attributable revenue remain NOT MEASURED. Revised provisional order prioritizes observed performance, seasonal relevance and image deficiency. Existing winter pilot already has two distinct assets; do not duplicate. No page metadata changes in this draft.
+Intake: four open PRs inspected (2202, 2199, 2198, 2197); no overlapping cohort pages or OS docs. Main required verify and public audit checks observed successful at intake; another log check was in progress. One remaining PR slot; this is a single shared capability and design-evidence PR, not ten concurrent page releases. Current private daily growth snapshot NOT MEASURED. November Google Search Console report delivered December 8 inspected privately: Soo Locks is the top click performer; heirloom tomatoes and Welland are top performers and rising; Great Lakes ship tracker query is rising. December 8 site report indicates White Christmas, Snow Totals and heirloom tomato interest. Page-level impressions, CTR and attributable revenue remain NOT MEASURED. Revised provisional order prioritizes observed performance, seasonal relevance and image deficiency. Existing winter pilot already has two distinct assets; do not duplicate. Soo Locks page 1 is live; Michigan Snow Totals page 2 is the current draft activation. This change is limited to the Snow Totals page and its supporting files.
 
 | Priority | Canonical | Current evidence | Art direction and visitor decision | Existing source / visual evidence |
 | --- | --- | --- | --- | --- |
 | 1 | /soo-locks/ | old declared og-card.png returns HTTP 404; approved social and Discover derivatives are reachable as JPEG | lock passage and viewing-window planner, real lock geography | [existing planner evidence](../artifacts/soo-lock-watch/evidence/after-lock-watch-1280.png) |
 | 2 | /heirloom-tomatoes-michigan/ | generic garden image; November rising and top click performer | authentic owner-grown heirloom harvest, communicate variety choice | [existing owner harvest candidate](../public/assets/garden/chris-izworski-heirloom-tomato-harvest.jpg); inspect landscape alternatives and confirm provenance |
 | 3 | /welland-canal/ | distinctive photo already present | canal lock sequence and where to watch; retain if crop passes | [existing photo](../public/assets/welland/photos/hero-algoberta.jpg) |
-| 4 | /michigan-snow-totals/ | generic banner; winter demand, return tool | map-led; compare snowfall by town, dated observation vs forecast separated | [existing map screenshot](visual-pilots/michigan-snow-totals/after-map-1280.png); [Michigan outline](../public/assets/michigan-ski-outline.json) |
+| 4 | /michigan-snow-totals/ | page 2 draft activation; generic og-image.png replaced in source; exact-head release verification pending | map-led snow totals decision; keep historical image distinct from live reports and forecast data | [NWS Marquette May 2023 source photo](https://www.weather.gov/mqt/HistoricMay2023Snow); [existing map screenshot](visual-pilots/michigan-snow-totals/after-map-1280.png) |
 | 5 | /great-lakes-freighter-tracking/ | general owner photo; growth priority | cartographic wide view of real lakes, clearly illustrative ship search, no live markers fabricated | [current image](../public/assets/search/chris-izworski-great-lakes.jpg); [live tool](https://chrisizworski.com/great-lakes-freighter-tracking/) |
 | 6 | /northern-lights-michigan/ | generic banner; event-driven | dark sky and regional visibility decision; no invented forecast | [existing rendered evidence](experience-briefs/aurora-comparison/after-1280.webp) |
 | 7 | /michigan-ski-hills/ | summary card, no image seen | statewide ski hill choices, map and dated operator status if shown | [real Michigan outline](../public/assets/michigan-ski-outline.json); [live tool](https://chrisizworski.com/michigan-ski-hills/) |
@@ -30,7 +30,7 @@ The images below are existing source evidence, not newly released share images. 
 | **Welland** | **Mackinac** |
 | ![Existing Welland photo](../public/assets/welland/photos/hero-algoberta.jpg) | ![Existing bridge photo](../public/assets/search/mackinac-bridge-live.jpg) |
 
-Next action: complete exact-head release review of this capability and its first accepted raster assets. Page metadata activation remains a separately governed, one-tool change; no search/revenue outcome is asserted.
+Next action: complete exact-head CI, rendered acceptance and Vercel preview review for the Snow Totals page 2 activation. Production verification and search/revenue outcomes are not asserted.
 
 ## Soo Locks: first source-backed candidate
 
@@ -84,4 +84,20 @@ This explicit owner order supersedes the provisional intake ranking above for re
 9. /duluth-canal-park/.
 10. /michigan-ice/.
 
-Only page 1 is changed here. Pages 2–10 remain queued; no other page metadata or assets are modified by this activation.
+Soo Locks page 1 is live. Snow Totals page 2 is the current draft PR; pages 3–10 remain queued. This change modifies only Snow Totals and its supporting source, image, manifest, test and evidence files.
+
+
+## Michigan Snow Totals: page 2 source and metadata activation (2026-12-11)
+
+The generic `/og-image.png` reference is replaced in the Snow Totals page source with a dedicated social card; JSON-LD points to a separate Discover image. The existing `max-image-preview:large` directive, canonical URL, Person identity and page content are preserved.
+
+- **Original:** [NWS Marquette historical May 2023 snowstorm archive](https://www.weather.gov/mqt/HistoricMay2023Snow), original image [DJ9.jpg](https://www.weather.gov/images/mqt/PastEvents/May2023Snowstorm/DJ9.jpg).
+- **Creator and credit:** Daniel Jablonski, National Weather Service Marquette.
+- **Rights:** Public domain U.S. federal government work; retain photographer and NWS attribution.
+- **Alt:** Heavy snow falls at night around the National Weather Service Marquette office during the May 2023 Upper Peninsula snowstorm; photo by Daniel Jablonski.
+- **Caption:** The National Weather Service Marquette office and a snow-covered evergreen during the May 2023 Upper Peninsula snowstorm.
+- **Working master:** `../public/assets/visual-discovery/michigan-snow-totals-source.webp`, 1200 × 675, 116594 bytes, SHA-256 `7e04cc60febc96f4b8f2e2d76b2f902585d9095ca63571985a419832e8020cb0`. This is a centered working crop from the NWS original, not the original full-resolution file.
+- **Social:** `../public/assets/visual-discovery/michigan-snow-totals-social.jpg`, 1200 × 630, 212249 bytes, SHA-256 `867757cca8a1ba8ef179a49841ba8de87e55e0aad70a0646b03f0a9c09876dea`.
+- **Discover:** `../public/assets/visual-discovery/michigan-snow-totals-discover.jpg`, 1200 × 675, 220682 bytes, SHA-256 `4be79a8c9498d198fd586a8251da3b50e0c6ff63cc26461f4eb830d17512c520`.
+
+The photo is historical context only; it is not a current snowfall report, a live observation or a forecast. The image crops were spot-checked at full size. Thumbnail review at 160/390/600 px, exact-head CI, rendered acceptance, hosted Vercel preview inspection and production verification remain pending. The derivative bytes were normalized through the documented image transform; byte-identical regeneration with the repository's offline Pillow cropper has not been established in this publish step. No search or revenue uplift is claimed.

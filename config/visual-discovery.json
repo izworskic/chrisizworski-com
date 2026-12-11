@@ -77,7 +77,67 @@
     {
       "id": "michigan-snow-totals",
       "canonical": "/michigan-snow-totals/",
-      "status": "queued-source-review"
+      "status": "approved-source-candidate",
+      "source": "assets/visual-discovery/michigan-snow-totals-source.webp",
+      "sourceDimensions": [
+        1200,
+        675
+      ],
+      "sourceUrl": "https://www.weather.gov/images/mqt/PastEvents/May2023Snowstorm/DJ9.jpg",
+      "sourcePage": "https://www.weather.gov/mqt/HistoricMay2023Snow",
+      "rights": "Public domain U.S. federal government work. Preserve attribution to photographer Daniel Jablonski and the National Weather Service Marquette office.",
+      "creator": "Daniel Jablonski, National Weather Service Marquette",
+      "date": "2023-05",
+      "alt": "Heavy snow falls at night around the National Weather Service Marquette office during the May 2023 Upper Peninsula snowstorm; photo by Daniel Jablonski.",
+      "caption": "The National Weather Service Marquette office and a snow-covered evergreen during the May 2023 Upper Peninsula snowstorm.",
+      "sourceBytes": 116594,
+      "sourceSha256": "7e04cc60febc96f4b8f2e2d76b2f902585d9095ca63571985a419832e8020cb0",
+      "outputs": {
+        "social": {
+          "size": [
+            1200,
+            630
+          ],
+          "box": [
+            0,
+            22,
+            1200,
+            652
+          ],
+          "path": "/assets/visual-discovery/michigan-snow-totals-social.jpg",
+          "bytes": 212249,
+          "sha256": "867757cca8a1ba8ef179a49841ba8de87e55e0aad70a0646b03f0a9c09876dea"
+        },
+        "discover": {
+          "size": [
+            1200,
+            675
+          ],
+          "box": [
+            0,
+            0,
+            1200,
+            675
+          ],
+          "path": "/assets/visual-discovery/michigan-snow-totals-discover.jpg",
+          "bytes": 220682,
+          "sha256": "4be79a8c9498d198fd586a8251da3b50e0c6ff63cc26461f4eb830d17512c520"
+        }
+      },
+      "notes": "Historical source photograph, not a live snowfall observation. The checked-in 1200x675 WebP master is a centered working crop from the official NWS Marquette original. Social and Discover derivatives are distinct JPEG files. Source and output byte digests are recorded; repository-native Pillow byte-identical regeneration has not been verified in this publish step.",
+      "evidence": {
+        "sourceReview": "Owner-provided rights check: public-domain NWS Marquette historical photograph by Daniel Jablonski.",
+        "imageTransform": "weserv.nl image transform; WebP working master and JPEG derivatives",
+        "outputQuality": 82,
+        "thumbnailWidths": [
+          160,
+          390,
+          600
+        ],
+        "thumbnailReview": "NOT_VERIFIED",
+        "renderedAcceptance": "PENDING",
+        "productionVerification": "PENDING"
+      }
     },
     {
       "id": "great-lakes-freighter-tracking",
