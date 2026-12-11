@@ -27,7 +27,7 @@
       "url":"https://chrisizworski.com/michigan-cross-country-skiing/",
       "name":"Michigan Cross-Country Skiing: Trails and Live Conditions",
       "description":"A statewide cross-country ski planning hub that organizes live snow-condition tools, groomed trail systems, classic and skate options, rentals, snowmaking and official trail sources.",
-      "dateModified":"2026-11-11",
+      "dateModified":"2026-12-11",
       "inLanguage":"en-US",
       "author":{"@id":"https://chrisizworski.com/#person"},
       "mainEntity":{"@id":"https://chrisizworski.com/michigan-cross-country-skiing/#trails"},
@@ -61,7 +61,32 @@
 <a class="skip" href="#main">Skip to Michigan ski planning</a>
 <header class="site-header"><div class="wrap"><a class="brand" href="/">Chris Izworski</a><nav class="nav" aria-label="Primary"><a href="/tools/">Tools</a><a href="/great-lakes/">Great Lakes</a><a href="/fall-color/">Fall</a><a href="/michigan-ice/">Ice</a><a href="/guides/">Guides</a></nav></div></header>
 <main id="main">
-<section class="hero"><div class="wrap hero-copy"><p class="eyebrow">Michigan winter field guide</p><h1>Michigan Cross-Country Skiing</h1><p class="lede"><strong>Start with snow, then verify grooming.</strong> Use the live XC conditions tool to compare the regional snow signal, then confirm the latest grooming report with the trail operator before you drive.</p><div class="hero-actions"><a class="button" href="https://xcski.chrisizworski.com/" data-track-tool="xc-ski-live" data-placement="xc-authority-hero">Open live XC conditions</a><a class="button secondary" href="#trail-picks">Compare Michigan trails</a><a class="button secondary" href="/michigan-ice/" data-track-tool="michigan-ice" data-placement="xc-authority-hero">Check Michigan ice</a><a class="button secondary" href="/snowmobile/" data-track-tool="michigan-snowmobile" data-placement="xc-authority-hero-snowmobile">Snowmobile conditions</a><a class="button secondary" href="/lake-effect-snow/" data-track-tool="lake-effect-snow" data-placement="xc-authority-hero">NWS forecast vs. measured snow</a></div></div></section>
+<section class="hero"><div class="wrap hero-copy"><p class="eyebrow">Michigan Nordic field guide</p><h1>Michigan Cross-Country Skiing</h1><p class="lede">Find a trail that fits your skis and your drive. Check the snow outlook, then confirm the trail report before committing to the weekend.</p>
+<div class="xc-weekend" id="xc-weekend-planner" aria-labelledby="xc-weekend-title">
+  <div class="xc-weekend-top"><div><p class="kicker">Your weekend plan</p><h2 id="xc-weekend-title">Where to start</h2></div><span class="xc-verdict" id="xc-verdict" data-state="caution">CAUTION · Unverified</span></div>
+  <p id="xc-verdict-detail" role="status">Start with a snowmaking option if natural snow is thin. No current grooming report has been verified here.</p>
+  <div class="xc-choices" id="xc-choices" hidden>
+    <label for="xc-region">Region<select id="xc-region"><option value="all">Anywhere in Michigan</option><option value="southeast">Southeast</option><option value="north">Northern Lower Peninsula</option><option value="up">Upper Peninsula</option></select></label>
+    <label for="xc-fit">What matters<select id="xc-fit"><option value="snowmaking">Snowmaking options</option><option value="all">All trails</option><option value="classic">Confirmed classic facility</option><option value="skate">Confirmed skate facility</option><option value="rentals">Rental availability to check</option><option value="lighted">Lighted loops</option></select></label>
+  </div>
+  <div class="xc-match-list" id="xc-match-list">
+    <article><span class="xc-region-label">Brighton · Southeast</span><h3>Huron Meadows</h3><p>Classic, skate and Bucks Run snowmaking.</p><a href="https://www.metroparks.com/park-closures/" target="_blank" rel="noopener noreferrer">Check official winter status ↗</a></article>
+    <article><span class="xc-region-label">Frederic · Northern Lower</span><h3>Forbush Corner Nordic</h3><p>Classic, skate, rentals and snowmaking.</p><a href="https://www.forbushcorner.com/nordicPulse.html" target="_blank" rel="noopener noreferrer">Check official grooming report ↗</a></article>
+  </div>
+  <p class="xc-match-note" id="xc-match-note">These are trail capabilities, not current operations.</p>
+  <div class="xc-evidence"><div><strong>Observed snowfall</strong><a href="/michigan-snow-totals/" data-track-tool="michigan-snow-totals" data-placement="xc-weekend-observed">Dated NWS reports ↗</a><small>Measured new snow, not trail base.</small></div><div><strong>Weekend forecast</strong><a href="https://xcski.chrisizworski.com/" data-track-tool="xc-ski-live" data-placement="xc-weekend-forecast">Live XC outlook ↗</a><small>Modeled snow and weather, not grooming.</small></div></div>
+  <details id="xc-trip-check" hidden><summary>Check my chosen trail before leaving</summary>
+    <p class="xc-check-intro">Your own checks, not an automated live trail report. Use the operator's report for the intended day and technique. The result is a trip-planning prompt, not a safety rating.</p>
+    <div class="xc-check-fields">
+      <label for="xc-trail">Trail<select id="xc-trail"></select></label>
+      <label for="xc-report">Operator report<select id="xc-report"><option value="unknown">Not verified</option><option value="open">Open and groomed for my planned visit</option><option value="closed">Closed / not suitable for my planned visit</option></select></label>
+      <label for="xc-report-time">Report time (your device's local time)<input id="xc-report-time" type="datetime-local"></label>
+      <label class="xc-check-toggle"><input id="xc-forecast-check" type="checkbox"> I checked the forecast and access for my planned visit.</label>
+    </div><p id="xc-report-age" class="xc-match-note">Report age: unverified.</p><button class="xc-reset" type="button" id="xc-reset">Reset my checks</button>
+  </details>
+  <noscript><p>JavaScript is off. Use the source links above and the full trail comparison below. Current grooming remains unverified.</p></noscript>
+</div>
+<div class="hero-actions"><a class="button" href="https://xcski.chrisizworski.com/" data-track-tool="xc-ski-live" data-placement="xc-authority-hero">Open live XC conditions</a><a class="button secondary" href="#trail-picks">Compare all eight trails</a></div><p class="xc-related">Other winter decisions: <a href="/michigan-ice/" data-track-tool="michigan-ice" data-placement="xc-authority-related">Michigan ice</a> · <a href="/snowmobile/" data-track-tool="michigan-snowmobile" data-placement="xc-authority-related">Snowmobile conditions</a> · <a href="/lake-effect-snow/" data-track-tool="lake-effect-snow" data-placement="xc-authority-related">NWS forecast vs. measured snow</a>.</p><p class="xc-byline">Built by <a href="/chris-izworski/">Chris Izworski</a></p></div></section>
 <section class="section xc-grooming-gate" aria-labelledby="xc-grooming-gate-title"><div class="wrap">
   <p class="eyebrow">Ski-day opening check · source hierarchy</p><h2 id="xc-grooming-gate-title">Snow in the woods does not mean the Nordic tracks are groomed.</h2>
   <div class="xc-grooming-grid">
@@ -99,7 +124,8 @@
 <section class="section source-hierarchy" id="condition-sources"><div class="wrap"><p class="eyebrow">Trust the right signal</p><h2>How to verify a Michigan XC trail today</h2><p class="section-intro">Michigan trail reporting is fragmented, so use a source hierarchy instead of treating every snow number as a grooming report.</p><div class="source-stack"><article><span>1 · trail truth</span><h3>Operator or groomer</h3><p>The trail operator, grooming club, or park is the final source for whether a trail was actually groomed, which technique was set, and whether a facility is operating.</p></article><article><span>2 · regional reporting</span><h3>Community condition networks</h3><p>Regional reports can fill gaps and show recency across multiple systems. Use them as corroboration, then follow the named trail source when the trip depends on it.</p><p><a href="https://nordicskiracer.com/" target="_blank" rel="noopener">NordicSkiRacer ↗</a> · <a href="https://www.skimichigan.org/" target="_blank" rel="noopener">Ski Michigan ↗</a></p></article><article><span>3 · trip screen</span><h3>Snow, temperature and cameras</h3><p>Weather and the live XC map answer whether a region looks plausible. They cannot prove a grooming pass happened. Use them to decide where to investigate, not to label a trail open.</p><p><a href="https://xcski.chrisizworski.com/" data-track-tool="xc-ski-live" data-placement="xc-source-hierarchy">Open live XC conditions →</a></p></article></div></div></section>
 <section class="section"><div class="wrap"><p class="eyebrow">Primary sources</p><h2>Where the trail facts come from</h2><p class="section-intro">Trail mileage, grooming style and fixed amenities are tied to public agency or operator pages. Conditions are intentionally not copied here because they can go stale quickly.</p><ul class="sources"><li><a href="https://www.michigan.gov/dnr/things-to-do/winter/xc-skiing" target="_blank" rel="noopener">Michigan DNR cross-country skiing overview and condition-report directory</a></li><li><a href="https://www.michigan.gov/dnr/places/state-trails" target="_blank" rel="noopener">Michigan DNR state trails system</a></li><li><a href="https://www.metroparks.com/huron-meadows-metropark/" target="_blank" rel="noopener">Huron Meadows Metropark official winter information</a></li><li><a href="https://www.forbushcorner.com/webcam.html" target="_blank" rel="noopener">Forbush Corner official webcam and live weather</a></li></ul></div></section>
 </main>
-<footer class="footer"><div class="wrap"><p>Built as part of the Michigan seasonal tool system. <a href="/tools/">All tools</a> · <a href="/michigan-ice/">Michigan Ice</a> · <a href="/fall-color/">Michigan Fall Color</a></p><p>Last reviewed August 18, 2026. Trail conditions change quickly; verify the latest operator report before travel.</p></div></footer>
+<footer class="footer"><div class="wrap"><p>Built as part of the Michigan seasonal tool system. <a href="/tools/">All tools</a> · <a href="/michigan-ice/">Michigan Ice</a> · <a href="/fall-color/">Michigan Fall Color</a></p><p>Last reviewed December 11, 2026. Trail conditions change quickly; verify the latest operator report before travel.</p></div></footer>
+<script defer src="/assets/michigan-xc-weekend.js"></script>
 <script defer src="/assets/field-camera.js"></script>
 </body>
 </html>
