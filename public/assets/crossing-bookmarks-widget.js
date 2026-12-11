@@ -32,6 +32,10 @@
     { id: 'virginia-express-lanes-tolls', name: 'VA Express Lanes & Dulles (VA)', href: '/virginia-express-lanes-tolls/' },
     { id: 'georgia-nc-toll-calculator', name: 'Georgia Peach Pass & NC Quick Pass', href: '/georgia-nc-toll-calculator/' },
     { id: 'kansas-oklahoma-colorado-tolls', name: 'K-TAG, PIKEPASS & CO E-470', href: '/kansas-oklahoma-colorado-tolls/' },
+    { id: 'socal-fastrak-toll-calculator', name: 'SoCal FasTrak & 91 Express (CA)', href: '/socal-fastrak-toll-calculator/' },
+    { id: 'washington-good-to-go-tolls', name: 'WA Good To Go! SR-520 & I-405', href: '/washington-good-to-go-tolls/' },
+    { id: 'new-england-i95-tolls', name: 'Maine & NH I-95 Turnpikes', href: '/new-england-i95-tolls/' },
+    { id: 'oregon-i5-mountain-passes', name: 'Siskiyou (I-5) & Mt. Hood Passes', href: '/oregon-i5-mountain-passes/' },
   ];
 
   const VALID_IDS = CROSSING_CATALOG.map((c) => c.id);

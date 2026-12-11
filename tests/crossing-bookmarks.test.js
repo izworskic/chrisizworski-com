@@ -10,7 +10,7 @@ const CizMemory = require(path.join(root, 'public/assets/ciz-memory.js'));
 
 test('Crossing bookmarks widget catalog & CizMemory key satisfy repo rules', () => {
   assert.match(widget.STORAGE_KEY, CizMemory.KEY_RE);
-  assert.equal(widget.CROSSING_CATALOG.length, 23);
+  assert.equal(widget.CROSSING_CATALOG.length, 27);
   for (const item of widget.CROSSING_CATALOG) {
     assert.ok(widget.getCatalogEntry(item.id));
   }
@@ -41,6 +41,10 @@ test('Shared saved crossings widget is wired cleanly across all 11 crossing page
     ['public/virginia-express-lanes-tolls/index.html', 'virginia-express-lanes-tolls', '<title>Virginia E-ZPass Flex, I-95/I-66 &amp; Dulles Tolls 2026</title>'],
     ['public/georgia-nc-toll-calculator/index.html', 'georgia-nc-toll-calculator', '<title>Georgia Peach Pass &amp; NC Quick Pass Toll Guide 2026</title>'],
     ['public/kansas-oklahoma-colorado-tolls/index.html', 'kansas-oklahoma-colorado-tolls', '<title>K-TAG, Oklahoma PIKEPASS &amp; Colorado E-470 Tolls 2026</title>'],
+    ['public/socal-fastrak-toll-calculator/index.html', 'socal-fastrak-toll-calculator', '<title>SoCal FasTrak: The Toll Roads &amp; 91 Express Tolls 2026</title>'],
+    ['public/washington-good-to-go-tolls/index.html', 'washington-good-to-go-tolls', '<title>WA Good To Go! Tolls: SR-520, Tacoma Narrows &amp; I-405</title>'],
+    ['public/new-england-i95-tolls/index.html', 'new-england-i95-tolls', '<title>Maine &amp; New Hampshire Turnpike I-95 Toll Calc 2026</title>'],
+    ['public/oregon-i5-mountain-passes/index.html', 'oregon-i5-mountain-passes', '<title>Siskiyou Pass (I-5) &amp; Mt. Hood Chain Rules &amp; Weather</title>'],
   ];
   for (const [rel, id, expectedTitle] of pages) {
     const html = fs.readFileSync(path.join(root, rel), 'utf8');

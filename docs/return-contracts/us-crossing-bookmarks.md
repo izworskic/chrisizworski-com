@@ -2,7 +2,7 @@
 
 - **Storage key:** `ciz:crossings:saved:v1` (`CizMemory`, device-only `localStorage`, max 6 crossings, zero server/account state).
 - **Widget:** `public/assets/crossing-bookmarks-widget.js` mounts onto `<section data-crossing-bookmarks data-crossing-id="..." data-no-ads></section>`.
-- **Crossings covered in catalog (23 crossings):**
+- **Crossings covered in catalog (27 crossings):**
   - `/golden-gate-bridge-tolls/` (`golden-gate-bridge-tolls`)
   - `/bay-area-bridge-tolls/` (`bay-area-bridge-tolls`)
   - `/i70-mountain-corridor/` (`i70-mountain-corridor`)
@@ -20,6 +20,10 @@
   - `/virginia-express-lanes-tolls/` (`virginia-express-lanes-tolls`)
   - `/georgia-nc-toll-calculator/` (`georgia-nc-toll-calculator`)
   - `/kansas-oklahoma-colorado-tolls/` (`kansas-oklahoma-colorado-tolls`)
+  - `/socal-fastrak-toll-calculator/` (`socal-fastrak-toll-calculator`)
+  - `/washington-good-to-go-tolls/` (`washington-good-to-go-tolls`)
+  - `/new-england-i95-tolls/` (`new-england-i95-tolls`)
+  - `/oregon-i5-mountain-passes/` (`oregon-i5-mountain-passes`)
   - `/lake-pontchartrain-causeway/` (`lake-pontchartrain-causeway`)
   - `/chesapeake-bay-bridge-maryland/` (`chesapeake-bay-bridge-maryland`)
   - `/chesapeake-bay-bridge-tunnel/` (`chesapeake-bay-bridge-tunnel`)

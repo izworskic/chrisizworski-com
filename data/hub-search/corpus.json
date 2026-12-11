@@ -1393,6 +1393,106 @@
    "href": "/kansas-oklahoma-colorado-tolls/"
   },
   {
+   "id": "socal-fastrak-toll-calculator",
+   "title": "SoCal FasTrak: The Toll Roads & 91 Express Tolls 2026",
+   "tags": "socal fastrak the toll roads sr73 sr241 91 express la metro i10 i110 one time toll",
+   "place": "",
+   "kind": "Crossings & Tolls",
+   "description": "Estimate OC The Toll Roads (SR-73/133/241/261), 91 Express FasTrak Flex 3+ discounts, LA Metro ExpressLanes, and 5-day grace windows.",
+   "months": "1,2,3,4,5,6,7,8,9,10,11,12",
+   "href": "/socal-fastrak-toll-calculator/"
+  },
+  {
+   "id": "washington-good-to-go-tolls",
+   "title": "WA Good To Go! Tolls: SR-520, Tacoma Narrows & I-405",
+   "tags": "washington good to go wsdot sr520 tacoma narrows sr99 tunnel i405 express pay by mail",
+   "place": "",
+   "kind": "Crossings & Tolls",
+   "description": "Compare Good To Go! Pass vs Pay By Plate and Pay By Mail tolls on SR-520 Bridge, eastbound Tacoma Narrows, SR-99 Tunnel, and I-405.",
+   "months": "1,2,3,4,5,6,7,8,9,10,11,12",
+   "href": "/washington-good-to-go-tolls/"
+  },
+  {
+   "id": "road-trip-gas-ev-cost-calculator",
+   "title": "Road Trip Gas vs. EV Charging & Toll Cost Calculator",
+   "tags": "road trip cost calculator gas vs ev dc fast charge mpg tolls winter range penalty",
+   "place": "",
+   "kind": "Crossings & Tolls",
+   "description": "Compare gas fuel vs EV home/fast-charging road trip totals, cold-weather EV range loss, highway tolls, and per-traveler splits.",
+   "months": "1,2,3,4,5,6,7,8,9,10,11,12",
+   "href": "/road-trip-gas-ev-cost-calculator/"
+  },
+  {
+   "id": "towing-payload-tongue-weight-calculator",
+   "title": "Trailer Towing Capacity, Payload & Tongue Weight Calc",
+   "tags": "towing capacity payload tongue weight calculator rv trailer truck hitch door sticker",
+   "place": "",
+   "kind": "Crossings & Tolls",
+   "description": "Check truck door-jamb payload margin remaining after passengers, cargo, WDH hitch, and 10–15% trailer tongue weight before hauling.",
+   "months": "1,2,3,4,5,6,7,8,9,10,11,12",
+   "href": "/towing-payload-tongue-weight-calculator/"
+  },
+  {
+   "id": "new-england-i95-tolls",
+   "title": "Maine & New Hampshire Turnpike I-95 Toll Calc 2026",
+   "tags": "maine turnpike new hampshire i95 hampton york portland ezpass new england tolls",
+   "place": "",
+   "kind": "Crossings & Tolls",
+   "description": "Estimate 2026 Maine Turnpike and NH I-95 Hampton Plaza tolls across home-state E-ZPass, out-of-state E-ZPass, and cash rates.",
+   "months": "1,2,3,4,5,6,7,8,9,10,11,12",
+   "href": "/new-england-i95-tolls/"
+  },
+  {
+   "id": "oregon-i5-mountain-passes",
+   "title": "Siskiyou Pass (I-5) & Mt. Hood Chain Rules & Weather",
+   "tags": "siskiyou pass i5 mt hood us26 santiam us20 odot chain rules tripcheck nws weather",
+   "place": "",
+   "kind": "Crossings & Tolls",
+   "description": "Live NOAA NWS forecast context at Siskiyou Pass I-5, Mt. Hood US-26, and Santiam Pass paired with ODOT traction-tire & chain rules.",
+   "months": "1,2,3,4,5,6,7,8,9,10,11,12",
+   "href": "/oregon-i5-mountain-passes/"
+  },
+  {
+   "id": "mulch-gravel-landscape-calculator",
+   "title": "Mulch, Gravel & River Rock Cubic Yard Bag Calculator",
+   "tags": "mulch pea gravel crushed limestone river rock sand cubic yards tons bags calculator",
+   "place": "",
+   "kind": "Lawn & Garden",
+   "description": "Convert landscaping sq ft and depth into bulk cubic yards, estimated tons, 2-cu-ft mulch bags, and 0.5-cu-ft stone bags.",
+   "months": "3,4,5,6,7,8,9,10",
+   "href": "/mulch-gravel-landscape-calculator/"
+  },
+  {
+   "id": "lawn-lime-soil-ph-calculator",
+   "title": "Lawn Lime & Soil pH Amendment Calculator (Per 1k sq ft)",
+   "tags": "lawn lime dolomitic limestone elemental sulfur soil ph sandy clay buffer calculator",
+   "place": "",
+   "kind": "Lawn & Garden",
+   "description": "Compute pelletized lime or sulfur lbs and 40-lb bags by soil test pH, soil texture buffer, and the 50 lb/1k single-pass split rule.",
+   "months": "3,4,5,8,9,10,11",
+   "href": "/lawn-lime-soil-ph-calculator/"
+  },
+  {
+   "id": "generator-wattage-sizing-calculator",
+   "title": "Home Generator Wattage & Backup Power Sizing Calc",
+   "tags": "home generator wattage sizing furnace well pump sump surge watts 30a 50a inlet",
+   "place": "",
+   "kind": "Outdoor Timing",
+   "description": "Add furnace, well pump, sump pump, and fridge loads to compute running watts, motor starting surge, kW size, inlet amps, and fuel.",
+   "months": "1,2,3,7,8,9,10,11,12",
+   "href": "/generator-wattage-sizing-calculator/"
+  },
+  {
+   "id": "dew-point-outdoor-paint-by-zip",
+   "title": "Dew Point Comfort & Exterior Paint Window by ZIP",
+   "tags": "dew point humidity comfort exterior paint drying window wood stain nws zip",
+   "place": "",
+   "kind": "Outdoor Timing",
+   "description": "Check live 48-hour NWS dew point comfort scales and exterior painting/staining GO hours by U.S. ZIP using the 5°F spread rule.",
+   "months": "4,5,6,7,8,9,10",
+   "href": "/dew-point-outdoor-paint-by-zip/"
+  },
+  {
    "id": "mackinac-bridge",
    "title": "Mackinac Bridge Conditions Live, Cameras, Wind Context, Traffic, and RV Guidance",
    "tags": "boating planning mackinac bridge crossing traffic tolls",

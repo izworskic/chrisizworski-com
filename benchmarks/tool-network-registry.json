@@ -6652,6 +6652,206 @@
       "searchEvidence": {
         "status": "not-measured"
       }
+    },
+    {
+      "id": "socal-fastrak-toll-calculator",
+      "name": "SoCal FasTrak: The Toll Roads & 91 Express Tolls 2026",
+      "canonical": "https://chrisizworski.com/socal-fastrak-toll-calculator/",
+      "aliases": [],
+      "kind": "focused-live-acquisition",
+      "cluster": "transportation",
+      "primaryIntent": "Estimate Southern California FasTrak vs One-Time-Toll and FasTrak Flex HOV-3+ fares across OC SR-73/133/241/261, 91 Express Lanes, and LA Metro I-10/I-110.",
+      "seasons": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12],
+      "geographies": ["california-southern", "west-coast"],
+      "personas": ["driver", "commuter", "traveler"],
+      "networkRole": "corridor",
+      "searchTreatment": {
+        "status": "launch",
+        "note": "G-091 SoCal FasTrak & 91 Express Lanes calculator completing statewide CA toll coverage."
+      },
+      "searchEvidence": {
+        "status": "not-measured"
+      }
+    },
+    {
+      "id": "washington-good-to-go-tolls",
+      "name": "WA Good To Go! Tolls: SR-520, Tacoma Narrows & I-405",
+      "canonical": "https://chrisizworski.com/washington-good-to-go-tolls/",
+      "aliases": [],
+      "kind": "focused-live-acquisition",
+      "cluster": "transportation",
+      "primaryIntent": "Compare WSDOT Good To Go! Pass vs Pay By Plate and Pay By Mail tolls on SR-520 Floating Bridge, eastbound Tacoma Narrows, SR-99 Tunnel, and I-405 Express Lanes.",
+      "seasons": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12],
+      "geographies": ["washington-puget-sound", "pacific-northwest"],
+      "personas": ["driver", "commuter", "traveler"],
+      "networkRole": "corridor",
+      "searchTreatment": {
+        "status": "launch",
+        "note": "G-092 WSDOT Good To Go! calculator paired with Snoqualmie Pass and Oregon I-5."
+      },
+      "searchEvidence": {
+        "status": "not-measured"
+      }
+    },
+    {
+      "id": "road-trip-gas-ev-cost-calculator",
+      "name": "Road Trip Gas vs. EV Charging & Toll Cost Calculator",
+      "canonical": "https://chrisizworski.com/road-trip-gas-ev-cost-calculator/",
+      "aliases": [],
+      "kind": "focused-live-acquisition",
+      "cluster": "transportation",
+      "primaryIntent": "Compare side-by-side gas fuel expense vs EV home and DC fast-charging road trip totals, winter EV range penalties, corridor tolls, and per-person splits.",
+      "seasons": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12],
+      "geographies": ["united-states"],
+      "personas": ["driver", "traveler", "commuter"],
+      "networkRole": "destination",
+      "searchTreatment": {
+        "status": "launch",
+        "note": "G-093 road trip gas vs EV & toll cost estimator linking into state toll guides."
+      },
+      "searchEvidence": {
+        "status": "not-measured"
+      }
+    },
+    {
+      "id": "towing-payload-tongue-weight-calculator",
+      "name": "Trailer Towing Capacity, Payload & Tongue Weight Calc",
+      "canonical": "https://chrisizworski.com/towing-payload-tongue-weight-calculator/",
+      "aliases": [],
+      "kind": "focused-live-acquisition",
+      "cluster": "transportation",
+      "primaryIntent": "Validate truck or SUV door-jamb payload margin, trailer tongue weight %, weight-distribution hitch impact, and max tow headroom before RV or boat travel.",
+      "seasons": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12],
+      "geographies": ["united-states"],
+      "personas": ["driver", "rv-owner", "traveler"],
+      "networkRole": "destination",
+      "searchTreatment": {
+        "status": "launch",
+        "note": "G-094 towing payload & tongue weight verifier cross-linked with mountain passes & Mackinac RV wind."
+      },
+      "searchEvidence": {
+        "status": "not-measured"
+      }
+    },
+    {
+      "id": "new-england-i95-tolls",
+      "name": "Maine & New Hampshire Turnpike I-95 Toll Calc 2026",
+      "canonical": "https://chrisizworski.com/new-england-i95-tolls/",
+      "aliases": [],
+      "kind": "focused-live-acquisition",
+      "cluster": "transportation",
+      "primaryIntent": "Calculate 2026 Maine Turnpike (York–Portland–Augusta) and NH Turnpike I-95 Hampton Plaza fares comparing in-state E-ZPass vs out-of-state E-ZPass and cash.",
+      "seasons": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12],
+      "geographies": ["maine-new-hampshire", "new-england"],
+      "personas": ["driver", "traveler", "commuter"],
+      "networkRole": "corridor",
+      "searchTreatment": {
+        "status": "launch",
+        "note": "G-095 Maine & NH I-95 Turnpikes calculator completing New England I-95 northward."
+      },
+      "searchEvidence": {
+        "status": "not-measured"
+      }
+    },
+    {
+      "id": "oregon-i5-mountain-passes",
+      "name": "Siskiyou Pass (I-5) & Mt. Hood Chain Rules & Weather",
+      "canonical": "https://chrisizworski.com/oregon-i5-mountain-passes/",
+      "aliases": [],
+      "kind": "flagship-live",
+      "cluster": "transportation",
+      "primaryIntent": "Check live NOAA NWS mountain forecasts for Siskiyou Pass (I-5), Santiam Pass (US-20), and Mt. Hood Government Camp (US-26) paired with ODOT chain and traction-tire compliance.",
+      "seasons": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12],
+      "geographies": ["oregon-cascades", "pacific-northwest"],
+      "personas": ["driver", "traveler", "commercial-driver"],
+      "networkRole": "corridor",
+      "searchTreatment": {
+        "status": "launch",
+        "note": "G-096 live NWS Oregon Cascade & I-5 Siskiyou Pass winter weather & ODOT chain checker."
+      },
+      "searchEvidence": {
+        "status": "not-measured"
+      }
+    },
+    {
+      "id": "mulch-gravel-landscape-calculator",
+      "name": "Mulch, Gravel & River Rock Cubic Yard Bag Calculator",
+      "canonical": "https://chrisizworski.com/mulch-gravel-landscape-calculator/",
+      "aliases": [],
+      "kind": "focused-live-acquisition",
+      "cluster": "gardening",
+      "primaryIntent": "Calculate bulk cubic yards, estimated short tons, retail 2-cu-ft or 0.5-cu-ft bags, and bulk vs bagged cost for hardwood mulch, pea gravel, crushed stone, and river rock.",
+      "seasons": [3, 4, 5, 6, 7, 8, 9, 10],
+      "geographies": ["united-states"],
+      "personas": ["homeowner", "gardener", "lawn-care"],
+      "networkRole": "destination",
+      "searchTreatment": {
+        "status": "launch",
+        "note": "G-097 landscape mulch, gravel, and stone cubic yardage and truck-tonnage calculator."
+      },
+      "searchEvidence": {
+        "status": "not-measured"
+      }
+    },
+    {
+      "id": "lawn-lime-soil-ph-calculator",
+      "name": "Lawn Lime & Soil pH Amendment Calculator (Per 1k sq ft)",
+      "canonical": "https://chrisizworski.com/lawn-lime-soil-ph-calculator/",
+      "aliases": [],
+      "kind": "focused-live-acquisition",
+      "cluster": "gardening",
+      "primaryIntent": "Calculate pelletized limestone or elemental sulfur pounds and 40-lb bags by current/target pH and sandy/loam/clay soil buffer with 50 lb/1k split-application guidance.",
+      "seasons": [3, 4, 5, 8, 9, 10, 11],
+      "geographies": ["united-states"],
+      "personas": ["homeowner", "lawn-care", "gardener"],
+      "networkRole": "destination",
+      "searchTreatment": {
+        "status": "launch",
+        "note": "G-098 lawn soil pH lime & sulfur amendment calculator integrated into the lawn suite."
+      },
+      "searchEvidence": {
+        "status": "not-measured"
+      }
+    },
+    {
+      "id": "generator-wattage-sizing-calculator",
+      "name": "Home Generator Wattage & Backup Power Sizing Calc",
+      "canonical": "https://chrisizworski.com/generator-wattage-sizing-calculator/",
+      "aliases": [],
+      "kind": "focused-live-acquisition",
+      "cluster": "outdoor-timing",
+      "primaryIntent": "Size a backup portable or home generator from essential winter/summer circuits (furnace blower, well pump, sump pump, fridge) accounting for motor starting surge watts and 30A vs 50A inlets.",
+      "seasons": [1, 2, 3, 7, 8, 9, 10, 11, 12],
+      "geographies": ["united-states"],
+      "personas": ["homeowner", "property-manager"],
+      "networkRole": "destination",
+      "searchTreatment": {
+        "status": "launch",
+        "note": "G-099 storm-outage generator wattage & transfer-inlet sizing tool paired with winter home safety."
+      },
+      "searchEvidence": {
+        "status": "not-measured"
+      }
+    },
+    {
+      "id": "dew-point-outdoor-paint-by-zip",
+      "name": "Dew Point Comfort & Exterior Paint Window by ZIP",
+      "canonical": "https://chrisizworski.com/dew-point-outdoor-paint-by-zip/",
+      "aliases": [],
+      "kind": "flagship-live",
+      "cluster": "outdoor-timing",
+      "primaryIntent": "Check live 48-hour NOAA NWS dew point comfort scales, the 5F temp-to-dewpoint spread rule, and GO/NO-GO exterior painting and deck staining hours by U.S. ZIP.",
+      "seasons": [4, 5, 6, 7, 8, 9, 10],
+      "geographies": ["united-states"],
+      "personas": ["homeowner", "painter", "runner"],
+      "networkRole": "destination",
+      "searchTreatment": {
+        "status": "launch",
+        "note": "G-100 live NWS 48-hour dew point mugginess and exterior coating window finder."
+      },
+      "searchEvidence": {
+        "status": "not-measured"
+      }
     }
   ],
   "relationships": [
@@ -9806,6 +10006,78 @@
       "strength": "optional",
       "surface": "winter-home-safety",
       "reason": "Sub-15F cold snaps where rock salt stalls also put exterior home supply lines at risk of freezing."
+    },
+    {
+      "from": "socal-fastrak-toll-calculator",
+      "to": "bay-area-bridge-tolls",
+      "type": "decision-next",
+      "strength": "strong",
+      "surface": "crossing-network",
+      "reason": "California FasTrak accounts work statewide across SoCal Express Lanes and Northern California bridges."
+    },
+    {
+      "from": "washington-good-to-go-tolls",
+      "to": "snoqualmie-pass-i90-conditions",
+      "type": "decision-next",
+      "strength": "strong",
+      "surface": "crossing-network",
+      "reason": "Puget Sound I-405/SR-520 drivers heading eastbound across the Cascades check Snoqualmie Pass chain rules next."
+    },
+    {
+      "from": "new-england-i95-tolls",
+      "to": "mass-pike-tolls",
+      "type": "decision-next",
+      "strength": "strong",
+      "surface": "crossing-network",
+      "reason": "Boston-to-Maine I-95 travelers connect MassDOT EZDriveMA tunnel/bridge fares with NH Hampton and Maine Turnpike tolls."
+    },
+    {
+      "from": "oregon-i5-mountain-passes",
+      "to": "donner-pass-i80-conditions",
+      "type": "decision-next",
+      "strength": "optional",
+      "surface": "crossing-network",
+      "reason": "West Coast mountain pass weather and chain-control network spanning Siskiyou I-5, Mt. Hood, Snoqualmie, and Donner Pass."
+    },
+    {
+      "from": "road-trip-gas-ev-cost-calculator",
+      "to": "ezpass-states-compatibility",
+      "type": "decision-next",
+      "strength": "strong",
+      "surface": "crossing-network",
+      "reason": "Drivers estimating interstate road trip gas/EV and toll costs verify state transponder compatibility."
+    },
+    {
+      "from": "towing-payload-tongue-weight-calculator",
+      "to": "mulch-gravel-landscape-calculator",
+      "type": "decision-next",
+      "strength": "optional",
+      "surface": "hauling-safety",
+      "reason": "Homeowners and contractors hauling bulk gravel or river rock verify pickup payload and trailer tongue limits."
+    },
+    {
+      "from": "lawn-lime-soil-ph-calculator",
+      "to": "lawn-fertilizer-seed-calculator",
+      "type": "decision-next",
+      "strength": "strong",
+      "surface": "lawn-spring-timing",
+      "reason": "Soil pH correction pairs directly with N-P-K fertilizer and overseeding rate sizing."
+    },
+    {
+      "from": "generator-wattage-sizing-calculator",
+      "to": "frozen-pipe-risk-by-zip",
+      "type": "decision-next",
+      "strength": "strong",
+      "surface": "winter-home-safety",
+      "reason": "Winter storm power outages require furnace backup power to prevent pipe freezes."
+    },
+    {
+      "from": "dew-point-outdoor-paint-by-zip",
+      "to": "heat-index-outdoor-safety-by-zip",
+      "type": "decision-next",
+      "strength": "optional",
+      "surface": "outdoor-timing",
+      "reason": "Live NWS dew point comfort levels pair with NOAA Heat Index and sunlit outdoor safety alerts."
     }
   ],
   "cannibalizationGroups": [

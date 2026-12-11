@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en-US">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Home Generator Wattage &amp; Backup Power Sizing Calc</title>
+<meta name="description" content="Add essential home appliances (furnace, well pump, sump pump, fridge) to calculate running watts, starting surge watts, recommended kW, inlet amps, and fuel.">
+<link rel="canonical" href="https://chrisizworski.com/generator-wattage-sizing-calculator/">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="theme-color" content="#103328">
+<meta name="google-adsense-account" content="ca-pub-8222782620788075">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Chris Izworski">
+<meta property="og:title" content="Home Generator Wattage &amp; Backup Power Sizing Calc">
+<meta property="og:description" content="Size a portable or whole-house backup generator from essential circuits: furnace blower, sump pump, well pump, fridge, and motor surge watts.">
+<meta property="og:url" content="https://chrisizworski.com/generator-wattage-sizing-calculator/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Home Generator Wattage &amp; Backup Power Sizing Calc">
+<meta name="twitter:description" content="Home generator running watts, motor starting surge watts, 30A vs 50A inlet, and 24-hour fuel sizing calculator.">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<link rel="stylesheet" href="/assets/corridor-tool.css">
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-Y5D2V2W7HN"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','G-Y5D2V2W7HN');</script>
+<script async crossorigin="anonymous" src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8222782620788075"></script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Person","@id":"https://chrisizworski.com/#person","name":"Chris Izworski","url":"https://chrisizworski.com/"},{"@type":"WebSite","@id":"https://chrisizworski.com/#website","name":"Chris Izworski","url":"https://chrisizworski.com/","publisher":{"@id":"https://chrisizworski.com/#person"}},{"@type":"WebPage","@id":"https://chrisizworski.com/generator-wattage-sizing-calculator/#page","url":"https://chrisizworski.com/generator-wattage-sizing-calculator/","name":"Home Generator Wattage & Backup Power Sizing Calc","description":"Calculate essential appliance running watts, highest motor surge starting watts, transfer switch inlet size, and 24-hour generator fuel estimate.","isPartOf":{"@id":"https://chrisizworski.com/#website"},"author":{"@id":"https://chrisizworski.com/#person"},"publisher":{"@id":"https://chrisizworski.com/#person"},"dateModified":"2026-12-10","mainEntity":{"@id":"https://chrisizworski.com/generator-wattage-sizing-calculator/#app"},"breadcrumb":{"@id":"https://chrisizworski.com/generator-wattage-sizing-calculator/#breadcrumb"}},{"@type":"WebApplication","@id":"https://chrisizworski.com/generator-wattage-sizing-calculator/#app","name":"Home Generator Wattage Sizing Calculator","url":"https://chrisizworski.com/generator-wattage-sizing-calculator/","applicationCategory":"UtilitiesApplication","operatingSystem":"Any web browser","isAccessibleForFree":true,"author":{"@id":"https://chrisizworski.com/#person"},"creator":{"@id":"https://chrisizworski.com/#person"},"publisher":{"@id":"https://chrisizworski.com/#person"},"featureList":["Essential circuit checklist with starting motor surge watts","30A L14-30 vs 50A SS2-50 inlet sizing","Estimated 24-hour outage fuel burn"]},{"@type":"BreadcrumbList","@id":"https://chrisizworski.com/generator-wattage-sizing-calculator/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://chrisizworski.com/"},{"@type":"ListItem","position":2,"name":"Tools","item":"https://chrisizworski.com/tools/"},{"@type":"ListItem","position":3,"name":"Generator Wattage Calculator","item":"https://chrisizworski.com/generator-wattage-sizing-calculator/"}]},{"@type":"FAQPage","@id":"https://chrisizworski.com/generator-wattage-sizing-calculator/#faq","isPartOf":{"@id":"https://chrisizworski.com/generator-wattage-sizing-calculator/#page"},"author":{"@id":"https://chrisizworski.com/#person"},"mainEntity":[{"@type":"Question","name":"How much generator wattage does a home gas furnace, fridge, and sump pump need?","acceptedAnswer":{"@type":"Answer","text":"Running a gas furnace fan (~800W), refrigerator (~600W), sump pump (~1,000W), and lights/Wi-Fi (~400W) totals about 2,800 running watts plus ~2,000W motor starting surge—making a 4,500W to 7,500W portable inverter/240V generator ideal with headroom."}},{"@type":"Question","name":"Why do well pumps and central AC compressors require extra starting watts?","acceptedAnswer":{"@type":"Answer","text":"Electric motors draw 2x to 3x their steady running amperage for 1 to 2 seconds on startup (locked-rotor surge). Your generator's starting/peak rating must cover all running items plus the largest simultaneous motor start."}},{"@type":"Question","name":"When do I need a 50-amp SS2-50 inlet instead of a 30-amp L14-30 inlet?","acceptedAnswer":{"@type":"Answer","text":"A 30A 240V L14-30 inlet tops out cleanly at 7,200 watts continuous. If your essentials exceed 7,200W—such as running a well pump plus deep freezer and electric ranges or central AC—wire a 50A 240V inlet."}},{"@type":"Question","name":"Can a portable generator safely power a hardwired home furnace or well pump without backfeeding?","acceptedAnswer":{"@type":"Answer","text":"Always connect through a UL-listed mechanical interlock kit or manual transfer switch installed by an electrician so utility lines cannot backfeed and endanger line crews."}},{"@type":"Question","name":"How fast can a portable generator go through gasoline in a winter outage?","acceptedAnswer":{"@type":"Answer","text":"A mid-size 6,500W portable unit running around 40–50% load consumes roughly 0.5 to 0.7 gallons per hour (12 to 17 gallons per 24 hours). Never run any generator inside a garage or within 20 feet of doors/windows."}}]}]}</script>
+<script defer src="/_vercel/insights/script.js"></script>
+<script defer src="/assets/tool-engagement.js"></script>
+<script defer src="/assets/ciz-memory.js"></script>
+<script defer src="/assets/generator-sizing-engine.js"></script>
+<script defer src="/assets/generator-wattage-sizing-calculator.js"></script>
+</head>
+<body data-analytics-page="generator-wattage-sizing-calculator">
+<a class="skip-link" href="#main">Skip to generator wattage calculator</a>
+<header class="site-header">
+  <a class="site-name" href="/">Chris Izworski</a>
+  <nav class="site-nav" aria-label="Primary">
+    <a href="/">Home</a>
+    <a href="/tools/" aria-current="page">Tools</a>
+    <a href="/frozen-pipe-risk-by-zip/">Frozen Pipes</a>
+    <a href="/roof-snow-load-ice-dam-by-zip/">Roof Snow Load</a>
+    <a href="/heating-cooling-degree-days-by-zip/">HDD / CDD</a>
+    <a href="/chris-izworski/">About</a>
+  </nav>
+</header>
+<main id="main" class="shell">
+  <nav class="breadcrumb" aria-label="Breadcrumb">
+    <a href="/">Home</a><span>/</span>
+    <a href="/tools/">Tools</a><span>/</span>
+    <span>Generator Wattage Sizing</span>
+  </nav>
+  <section class="hero">
+    <p class="eyebrow">Emergency Outage Readiness · Motor Surge Math · 30A vs. 50A Inlet · Fuel Burn</p>
+    <h1>Home Generator Wattage &amp; Backup Power Sizing Calc</h1>
+    <p>Select essential winter and summer circuits—including furnace fan, well pump, sump pump, and refrigerator—to calculate running watts, motor starting surge watts, and fuel needs.</p>
+  </section>
+
+  <section class="grid-two">
+    <div class="card">
+      <h2>Essential Circuits &amp; Headroom</h2>
+      <div id="gnAppList"></div>
+      <div class="field" style="margin-top:12px;">
+        <label for="gnHeadroom">Recommended running headroom (%)</label>
+        <input id="gnHeadroom" type="number" min="0" max="50" value="20">
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Recommended Generator Capacity</h2>
+      <div class="metrics-grid">
+        <div class="metric-box"><span>Total Steady Running</span><strong id="gnRunVal">2,800 W</strong></div>
+        <div class="metric-box"><span>Peak Motor Surge</span><strong id="gnSurgeVal">4,800 W</strong></div>
+      </div>
+      <div class="metric-box win">
+        <span>Minimum Generator Size</span>
+        <strong id="gnRecVal">3,500W run / 5,500W start</strong>
+      </div>
+      <p id="gnNoteVal" style="font-weight:700;margin:10px 0 0;"></p>
+      <div class="actions-row">
+        <a class="btn" href="/frozen-pipe-risk-by-zip/">Check 72h Pipe Freeze Risk</a>
+        <a class="btn secondary" href="/roof-snow-load-ice-dam-by-zip/">Roof Snow Load &amp; Ice Dams</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="card faq-list">
+    <h2>Frequently Asked Questions</h2>
+    <details><summary>How much generator wattage does a home gas furnace, fridge, and sump pump need?</summary><p>Running a gas furnace fan (~800W), refrigerator (~600W), sump pump (~1,000W), and lights/Wi-Fi (~400W) totals about 2,800 running watts plus ~2,000W motor starting surge—making a 4,500W to 7,500W portable inverter/240V generator ideal with headroom.</p></details>
+    <details><summary>Why do well pumps and central AC compressors require extra starting watts?</summary><p>Electric motors draw 2x to 3x their steady running amperage for 1 to 2 seconds on startup (locked-rotor surge). Your generator's starting/peak rating must cover all running items plus the largest simultaneous motor start.</p></details>
+    <details><summary>When do I need a 50-amp SS2-50 inlet instead of a 30-amp L14-30 inlet?</summary><p>A 30A 240V L14-30 inlet tops out cleanly at 7,200 watts continuous. If your essentials exceed 7,200W—such as running a well pump plus deep freezer and electric ranges or central AC—wire a 50A 240V inlet.</p></details>
+    <details><summary>Can a portable generator safely power a hardwired home furnace or well pump without backfeeding?</summary><p>Always connect through a UL-listed mechanical interlock kit or manual transfer switch installed by an electrician so utility lines cannot backfeed and endanger line crews.</p></details>
+    <details><summary>How fast can a portable generator go through gasoline in a winter outage?</summary><p>A mid-size 6,500W portable unit running around 40–50% load consumes roughly 0.5 to 0.7 gallons per hour (12 to 17 gallons per 24 hours). Never run any generator inside a garage or within 20 feet of doors/windows.</p></details>
+  </section>
+
+  <footer class="site-footer">
+    <p>Prepared by <a href="/chris-izworski/">Chris Izworski</a>. Storm prep cluster: <a href="/frozen-pipe-risk-by-zip/">Frozen Pipe Risk by ZIP</a>, <a href="/roof-snow-load-ice-dam-by-zip/">Roof Snow Load &amp; Ice Dams</a>, <a href="/driveway-ice-melt-calculator/">Ice Melt Bags</a>, and <a href="/heating-cooling-degree-days-by-zip/">HDD / CDD Energy</a>.</p>
+  </footer>
+</main>
+</body>
+</html>
