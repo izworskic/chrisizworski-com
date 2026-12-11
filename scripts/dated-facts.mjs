@@ -150,7 +150,7 @@ function bakedDayOf(html) {
 
 
 function isIsoDay(day) {
-  return typeof day === 'string' && /^\\d{4}-\\d{2}-\\d{2}$/.test(day) &&
+  return typeof day === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(day) &&
     Number.isFinite(Date.parse(`${day}T00:00:00Z`)) &&
     new Date(`${day}T00:00:00Z`).toISOString().slice(0, 10) === day;
 }
@@ -390,7 +390,7 @@ export function effectiveDateProblems(fact, source, text) {
   return (source?.effectiveDates || []).filter((check) => {
     const from = check?.from;
     const validDate = typeof from === 'string' &&
-      /^\\d{4}-\\d{2}-\\d{2}$/.test(from) &&
+      /^\d{4}-\d{2}-\d{2}$/.test(from) &&
       Number.isFinite(Date.parse(`${from}T00:00:00Z`)) &&
       new Date(`${from}T00:00:00Z`).toISOString().slice(0, 10) === from;
     const scheduled = Array.isArray(fact.schedule) && fact.schedule.some((entry) => entry.from === from);
