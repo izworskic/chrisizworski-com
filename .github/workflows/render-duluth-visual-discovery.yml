@@ -37,13 +37,15 @@ jobs:
           "$RUNNER_TEMP/visual-discovery-venv/bin/python" - <<'PY'
           import hashlib, json, os
           from pathlib import Path
+          from urllib.parse import urlparse, urlunparse
           from PIL import Image, ImageOps
           source = Path(os.environ["RUNNER_TEMP"]) / "duluth-original.jpg"
           data = source.read_bytes()
           api = json.loads((Path(os.environ["RUNNER_TEMP"]) / "duluth-imageinfo.json").read_text(encoding="utf-8"))
           page = next(iter(api["query"]["pages"].values()))
           info = page["imageinfo"][0]
-          assert info["url"] == "https://upload.wikimedia.org/wikipedia/commons/5/58/USEPA_GL_collection_148_DuluthAerialLiftBridge.jpg", info["url"]
+          api_url = urlunparse(urlparse(info["url"])._replace(query="", fragment=""))
+          assert api_url == "https://upload.wikimedia.org/wikipedia/commons/5/58/USEPA_GL_collection_148_DuluthAerialLiftBridge.jpg", info["url"]
           assert info["mime"] == "image/jpeg", info["mime"]
           assert info["width"] == 2860 and info["height"] == 1912, (info["width"], info["height"])
           assert len(data) == info["size"], (len(data), info["size"])
