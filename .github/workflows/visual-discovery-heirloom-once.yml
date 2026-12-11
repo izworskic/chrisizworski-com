@@ -58,6 +58,8 @@ jobs:
           evidence_dir = root / "docs/visual-discovery-evidence/heirloom-tomatoes-michigan"
           evidence_dir.mkdir(parents=True, exist_ok=True)
           for result in results:
+              if result["id"] != entry["id"]:
+                  continue
               role = result["role"]
               output = entry["outputs"][role]
               output["bytes"] = result["bytes"]
