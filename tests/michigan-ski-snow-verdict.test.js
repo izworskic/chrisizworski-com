@@ -1,6 +1,8 @@
 'use strict';
 const test=require('node:test');
 const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const path=require('node:path');
 const {evaluateVerdict}=require('../lib/michigan-ski-snow/verdict');
 const {fixtureResponse}=require('../lib/michigan-ski-snow/fixtures');
 const {RESORTS}=require('../lib/michigan-ski/resorts');
@@ -90,4 +92,22 @@ test('fresh NOHRSC zero without model or forecast snow is NO-GO',()=>{
  const now=Date.parse('2026-02-15T12:00:00Z');
  const result=evaluateVerdict({nohrsc:{available:true,depthMeters:0,validTime:'2026-02-15T12:00:00Z'},era5:{available:false},forecast:{snowHours:0,rainHours:0},observation:{}},now);
  assert.equal(result.grade,'NO-GO');
+});
+
+test('one accessible shared verdict component is emitted for the hub and all 18 resort pages',()=>{
+ const generator=fs.readFileSync(path.join(__dirname,'../scripts/generate-michigan-ski-pages.mjs'),'utf8');
+ const hub=fs.readFileSync(path.join(__dirname,'../public/michigan-ski-hills/index.html'),'utf8');
+ assert.ok(generator.includes('function snowVerdictSection(resort=null)'));
+ assert.ok(generator.includes('data-ski-snow-hub'));
+ assert.ok(generator.includes('data-ski-snow-resort'));
+ assert.ok(generator.includes('aria-describedby=\'ski-snow-intro\''));
+ assert.ok(generator.includes('michigan-ski-snow-verdict.css'));
+ assert.ok(generator.includes('michigan-ski-snow-verdict.js'));
+ assert.ok(generator.includes('dateModified:today'));
+ assert.ok(generator.includes("const today='2026-12-10'"));
+ assert.ok(hub.includes('data-ski-snow-hub'));
+ assert.ok(hub.includes('data-ski-snow-results data-count="18"'));
+ assert.ok(hub.includes('Is there actually snow on the ground at Michigan ski resorts today?'));
+ assert.ok(hub.includes('"dateModified":"2026-12-10"'));
+ assert.equal(RESORTS.length,18);
 });
