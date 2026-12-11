@@ -411,7 +411,227 @@
     {
       "id": "northern-lights-michigan",
       "canonical": "/northern-lights-michigan/",
-      "status": "queued-source-review"
+      "status": "approved-source-candidate",
+      "source": "assets/visual-discovery/northern-lights-michigan-source.webp",
+      "sourceDimensions": [
+        1600,
+        900
+      ],
+      "sourceUrl": "https://upload.wikimedia.org/wikipedia/commons/4/4d/Night_landscape_northern_lights_scenic_aurora_borealis.jpg",
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Night_landscape_northern_lights_scenic_aurora_borealis.jpg",
+      "rights": "Public domain; released by the author Primmer, Rich and Rose, U.S. Fish & Wildlife Service. Wikimedia Commons records that the work is not copyrighted, has no rights reserved and may be used for any purpose. The original source page's attribution/link-back request is retained as a courtesy.",
+      "creator": "Primmer, Rich and Rose, U.S. Fish & Wildlife Service",
+      "copyrightHolder": "Primmer, Rich and Rose, U.S. Fish & Wildlife Service",
+      "copyrightNotice": "Public domain; released by the author, with no rights reserved.",
+      "creditText": "Photo by Primmer, Rich and Rose, U.S. Fish & Wildlife Service; source: Public Domain Images via Wikimedia Commons.",
+      "date": "NOT GIVEN — Commons states 'Date not given'; EXIF capture-date fields are absent. A legacy 1899 metadata timestamp is not treated as a capture date.",
+      "alt": "A broad green aurora with pale magenta edges arcs across a starry night sky above a dark, snow-covered horizon. Archival photograph; not a current Michigan sky observation or tonight's forecast.",
+      "caption": "A broad green aurora with pale magenta edges above a dark snowy horizon. Archival photograph by Primmer, Rich and Rose, U.S. Fish & Wildlife Service; date and exact location not provided. Not a current Michigan sky observation or tonight's forecast.",
+      "description": "Archival aurora photograph sourced from the U.S. Fish & Wildlife Service via Public Domain Images and Wikimedia Commons. The image shows a broad green auroral band with pale magenta edges above a dark, snow-covered horizon. Commons categorizes it as Aurora in Alaska, but the exact location and capture date are not provided. It is not a current Michigan sky observation or tonight's forecast.",
+      "sourceBytes": 218914,
+      "sourceSha256": "2e638c3931b8fa84fe37dae4391e382cf9962137ddacab7677c92fd8ff6d6177",
+      "outputs": {
+        "social": {
+          "size": [
+            1200,
+            630
+          ],
+          "box": [
+            0,
+            30,
+            1600,
+            870
+          ],
+          "path": "/assets/visual-discovery/northern-lights-michigan-social.jpg",
+          "bytes": 101459,
+          "sha256": "eecbae2d25f7508c91c954f3559b9913e033ee42cf8a2cd0f07e70eefe421d83"
+        },
+        "discover": {
+          "size": [
+            1200,
+            675
+          ],
+          "box": [
+            0,
+            0,
+            1600,
+            900
+          ],
+          "path": "/assets/visual-discovery/northern-lights-michigan-discover.jpg",
+          "bytes": 107877,
+          "sha256": "5221d844a0bd51a07482fb338e3d6aa60e7dce7630b1534cb9dbd037042e205f"
+        }
+      },
+      "notes": "Photo-led archival preview selected for the Northern Lights decision tool. The image is not a live forecast visualization or Michigan observation. Source and rights verified; dedicated social and Discover derivatives rendered with the repository offline renderer (Pillow 11.3.0); six actual thumbnails at 160/390/600 px passed review. The first, fainter candidate was rejected after the 160 px thumbnail failed subject visibility. Exact-head hosted preview, owner inspection and release approval remain separate.",
+      "evidence": {
+        "reviewedAt": "2026-12-11",
+        "originalSource": {
+          "url": "https://upload.wikimedia.org/wikipedia/commons/4/4d/Night_landscape_northern_lights_scenic_aurora_borealis.jpg",
+          "page": "https://commons.wikimedia.org/wiki/File:Night_landscape_northern_lights_scenic_aurora_borealis.jpg",
+          "dimensions": [
+            3504,
+            2336
+          ],
+          "bytes": 372168,
+          "sha1": "6acc9ebb4f7c865b8cdafc3744ba618c9c80cd9c",
+          "sha256": "2182d02d0df7d12d2b9c3f33bedf54a36e061288bb5569cd0276538b398f80a5",
+          "dateTaken": "NOT GIVEN — Commons states 'Date not given'; EXIF DateTimeOriginal and DateTime fields are absent. A legacy 1899 metadata timestamp is not treated as a capture date.",
+          "creator": "Primmer, Rich and Rose, U.S. Fish & Wildlife Service",
+          "license": "Public domain; released by the author, who states no rights are reserved and the work may be used for any purpose.",
+          "commonsCategory": "Aurora in Alaska; category only, not an exact capture location.",
+          "originalSourcePage": "https://www.public-domain-image.com/full-image/nature-landscapes-public-domain-images-pictures/dusk-dawn-public-domain-images-pictures/night-landscape-northern-lights-scenic-aurora-borealis.jpg.html"
+        },
+        "subjectVerification": "Downloaded and decoded the exact original bytes, verified the Commons SHA-1 and byte count, then visually inspected the 1280x853 decoded preview. It shows a broad green auroral band with pale magenta edges above a dark snowy horizon; the actual subject matches the claimed aurora photograph.",
+        "rightsVerification": "The Commons file page identifies Primmer, Rich and Rose, U.S. Fish & Wildlife Service as author and explicitly states the work was released into the public domain with no rights reserved. The source site's link-back/credit request is retained as courtesy attribution. No capture date or exact location is asserted.",
+        "workingMaster": {
+          "path": "assets/visual-discovery/northern-lights-michigan-source.webp",
+          "dimensions": [
+            1600,
+            900
+          ],
+          "crop": [
+            0,
+            365,
+            3504,
+            2336
+          ],
+          "bytes": 218914,
+          "sha256": "2e638c3931b8fa84fe37dae4391e382cf9962137ddacab7677c92fd8ff6d6177",
+          "format": "image/webp",
+          "transformation": "Exact 16:9 crop and downscale from the verified original; source tonality preserved, with no recoloring, added graphics or text."
+        },
+        "derivatives": {
+          "social": {
+            "path": "/assets/visual-discovery/northern-lights-michigan-social.jpg",
+            "dimensions": [
+              1200,
+              630
+            ],
+            "bytes": 101459,
+            "sha256": "eecbae2d25f7508c91c954f3559b9913e033ee42cf8a2cd0f07e70eefe421d83",
+            "format": "image/jpeg",
+            "crop": [
+              0,
+              30,
+              1600,
+              870
+            ]
+          },
+          "discover": {
+            "path": "/assets/visual-discovery/northern-lights-michigan-discover.jpg",
+            "dimensions": [
+              1200,
+              675
+            ],
+            "bytes": 107877,
+            "sha256": "5221d844a0bd51a07482fb338e3d6aa60e7dce7630b1534cb9dbd037042e205f",
+            "format": "image/jpeg",
+            "crop": [
+              0,
+              0,
+              1600,
+              900
+            ]
+          }
+        },
+        "thumbnailReview": {
+          "reviewedAt": "2026-12-11",
+          "result": "PASS",
+          "method": "Visual inspection of the six actual JPEG thumbnails generated from the committed derivatives; exact dimensions and SHA-256 values recorded.",
+          "widths": [
+            160,
+            390,
+            600
+          ],
+          "results": {
+            "social": {
+              "160": [
+                160,
+                84,
+                2672
+              ],
+              "390": [
+                390,
+                205,
+                9500
+              ],
+              "600": [
+                600,
+                315,
+                22293
+              ]
+            },
+            "discover": {
+              "160": [
+                160,
+                90,
+                2831
+              ],
+              "390": [
+                390,
+                219,
+                10094
+              ],
+              "600": [
+                600,
+                338,
+                23664
+              ]
+            }
+          },
+          "hashes": {
+            "social": {
+              "160": "5ea51041421b6dff8540f40f62bf029145c32db60e7803e27ed023dfeb152bec",
+              "390": "40fadb093f68173bd009be259172183c0edb69c25c54905eb47cc77114f5696f",
+              "600": "5fa6c2be1a25b073f0cd936db5777709d6b07f471caa24d790a1cd2fc10751c4"
+            },
+            "discover": {
+              "160": "98d4a6913c75381bf256f02dc39444d42e1bbc071a2257a308e5461e060a120d",
+              "390": "6592b5a89f84b5d221c61590b286888294506abbdd527e13a4a66712491eaa02",
+              "600": "9560708d67857cbda54af2397d40e7496f35f2dbfe780aa376de84e6122d8f3e"
+            }
+          },
+          "notes": "The auroral band remains clearly recognizable at 160 px. The 390 and 600 px versions retain the green band, magenta edge, stars and dark snowy horizon. No crop distortion, subject loss or misleading forecast overlay. The first candidate was rejected because its aurora became indistinct at 160 px."
+        },
+        "sourceInspectionRun": {
+          "id": 48876541912,
+          "url": "https://github.com/izworskic/chrisizworski-com/actions/runs/48876541912",
+          "result": "success"
+        },
+        "renderRun": {
+          "id": 48876769729,
+          "url": "https://github.com/izworskic/chrisizworski-com/actions/runs/48876769729",
+          "result": "success",
+          "commit": "c00fb16a237605ba87c3d97076b0ab8fc45ce395",
+          "workflow": "Temporary branch-scoped renderer; removed before PR creation."
+        },
+        "originalByteVerification": "The renderer downloaded the exact original and verified 372168 bytes, SHA-1 6acc9ebb4f7c865b8cdafc3744ba618c9c80cd9c, dimensions 3504x2336 and JPEG format before rendering. Original SHA-256 is recorded above.",
+        "renderer": "Pillow 11.3.0",
+        "renderHead": "c00fb16a237605ba87c3d97076b0ab8fc45ce395",
+        "thumbnailWidths": [
+          160,
+          390,
+          600
+        ],
+        "thumbnailEvidence": "docs/visual-discovery-evidence/northern-lights-michigan/",
+        "reviewType": "same-agent non-blind expert",
+        "publication": "not approved",
+        "ownerPreviewInspection": "pending",
+        "renderedAcceptance": "standalone-image-pass; exact-head hosted preview pending",
+        "productionVerification": "PENDING",
+        "ownerPhotoSearch": "The repository photo gallery and public asset tree contained no owner-authored aurora/northern-lights photograph. A documented public-domain U.S. Fish & Wildlife Service photograph was selected instead.",
+        "freshnessRun": {
+          "id": 48878881032,
+          "url": "https://github.com/izworskic/chrisizworski-com/actions/runs/48878881032",
+          "result": "success",
+          "commit": "883f40613f1c93578d15be81fd02f1dd1e4d8083",
+          "dateModified": "2026-12-11",
+          "synchronizedSitemaps": [
+            "public/sitemap.xml",
+            "public/sitemap-aurora-states.xml"
+          ]
+        }
+      }
     },
     {
       "id": "michigan-ski-hills",
