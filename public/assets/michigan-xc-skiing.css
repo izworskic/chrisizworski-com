@@ -92,3 +92,5 @@
 .xc-weekend #xc-trip-check[open]{padding-bottom:12px}
 .xc-share-status:empty{display:none}
 @media(max-width:560px){.xc-evidence{margin:10px 0}.xc-evidence>div{gap:2px}.xc-match-tools{gap:6px;margin-top:8px}.xc-match-tools .xc-match-note{margin:2px 0}.xc-weekend #xc-trip-check{margin:8px 0}}
+
+.xc-funnel-item{padding:14px;border:1px solid var(--line);border-radius:14px;background:#fff}.xc-funnel-item h3{margin:.25em 0}.xc-deep-link{padding:32px 0;background:#e3efec;border-block:1px solid var(--line)}.xc-deep-link .wrap{max-width:1120px}.xc-deep-link p{max-width:760px}
