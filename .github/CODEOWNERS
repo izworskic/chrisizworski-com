@@ -1,0 +1,6 @@
+# Dated-facts automation is security-sensitive; protect this file with required code-owner review.
+/.github/CODEOWNERS @izworskic
+/.github/workflows/dated-facts-watch.yml @izworskic
+/scripts/dated-facts.mjs @izworskic
+/data/dated-facts/ @izworskic
+/tests/dated-facts*.test.js @izworskic

@@ -14,16 +14,18 @@ on:
     paths:
       - 'data/dated-facts/**'
       - 'scripts/dated-facts.mjs'
+      - 'tests/dated-facts*.test.js'
       - '.github/workflows/dated-facts-watch.yml'
 permissions:
-  contents: write
-  issues: write
-  pull-requests: write
+  contents: read
 concurrency:
   group: dated-facts-watch
   cancel-in-progress: true
 jobs:
   watch:
+    outputs:
+      needs_attention: ${{ steps.check.outputs.needs_attention }}
+      ready: ${{ steps.prepare.outputs.ready }}
     runs-on: ubuntu-latest
     timeout-minutes: 8
     steps:
@@ -61,55 +63,117 @@ jobs:
           cat report.md >> "$GITHUB_STEP_SUMMARY"
           { echo; echo '### Anchors that would be learned from sources that match today'; echo '```json'; cat anchors.json; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
           echo "ANCHORS $(tr -d '\n' < anchors.json)"
-      - name: Propose fixes for changed sources
-        # Scheduled and manual runs only. Opens or updates one PR; never merges.
-        if: github.event_name != 'pull_request' && steps.check.outputs.needs_attention == 'true'
-        id: propose
-        env:
-          GH_TOKEN: ${{ github.token }}
+
+      - name: Prepare and test proposal without write credentials
+        if: github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && steps.check.outputs.needs_attention == 'true'
+        id: prepare
         run: |
           node scripts/dated-facts.mjs propose --out proposal.md
+          cat proposal.md >> report.md
           if git diff --quiet -- data/dated-facts/facts.json; then
-            echo "opened=false" >> "$GITHUB_OUTPUT"
+            echo "ready=false" >> "$GITHUB_OUTPUT"
             exit 0
           fi
           node scripts/dated-facts.mjs sync
           node scripts/dated-facts.mjs bake
-          # PRs opened with the workflow token do not start other workflows, so run the
-          # dated facts and toll engine tests here before opening one.
-          tests=0
-          node --test tests/dated-facts*.test.js tests/*toll*.test.js tests/*turnpike*.test.js tests/ezpass*.test.js > tests.log 2>&1 || tests=$?
+          if ! node --test tests/dated-facts*.test.js tests/*toll*.test.js tests/*turnpike*.test.js tests/ezpass*.test.js > tests.log 2>&1; then
+            cat tests.log
+            echo "Proposal withheld: dated-facts or toll tests failed." >> report.md
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          git diff --binary -- data/dated-facts/facts.json public > proposal.patch
+          echo "Dated facts and toll engine tests passed." >> report.md
+          echo "ready=true" >> "$GITHUB_OUTPUT"
+      - name: Transfer checked proposal and report
+        if: github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
+        uses: actions/upload-artifact@v4
+        with:
+          name: dated-facts-prepared
+          path: |
+            report.md
+            proposal.md
+            proposal.patch
+          if-no-files-found: error
+          retention-days: 1
+
+  publish:
+    # This is the only job with write permissions. Configure the named
+    # environment and protect main in repository Settings; YAML is not an ACL.
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
+    needs: watch
+    environment: dated-facts-publish
+    permissions:
+      contents: write
+      issues: write
+      pull-requests: write
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: dated-facts-prepared
+          path: prepared
+      - name: Copy checked report
+        run: cp prepared/report.md report.md
+      - name: Publish checked patch to the single proposal branch
+        if: needs.watch.outputs.ready == 'true'
+        id: propose
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REF" = refs/heads/main
           branch=dated-facts/auto-fix
+          # Apply data only. Never execute code or shell text from the artifact.
+          git apply --check --index prepared/proposal.patch
+          git apply --index prepared/proposal.patch
+          node --input-type=commonjs - <<'NODE'
+          const {execFileSync} = require('node:child_process');
+          const base = JSON.parse(execFileSync('git',['show','HEAD:data/dated-facts/facts.json'],{encoding:'utf8'}));
+          const allowed = new Set(['data/dated-facts/facts.json','public/assets/dated-facts-data.js',...Object.keys(base.pages)]);
+          const fields = execFileSync('git',['diff','--cached','--name-status','--no-renames','-z'],{encoding:'utf8'}).split('\0').filter(Boolean);
+          for (let i=0;i<fields.length;i+=2) {
+            if (fields[i] !== 'M' || !allowed.has(fields[i+1])) throw Error('Proposal changed an unauthorized path');
+          }
+          if (!fields.includes('data/dated-facts/facts.json')) throw Error('Proposal must modify facts.json');
+          const modes = execFileSync('git',['diff','--cached','--summary'],{encoding:'utf8'});
+          if (modes.trim()) throw Error('Unexpected file mode change');
+          NODE
           git config user.name "dated-facts-watch"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git checkout -B "$branch"
-          git add data/dated-facts/facts.json public
+          gh auth setup-git
+          current=$(git ls-remote origin refs/heads/main | cut -f1)
+          test "$current" = "$GITHUB_SHA"
+          old=$(git ls-remote origin "refs/heads/$branch" | cut -f1)
           git commit -m "Dated facts: proposed update from the weekly source check" >/dev/null
-          git push --force "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "$branch"
+          git push --force-with-lease="refs/heads/$branch:$old" origin "HEAD:refs/heads/$branch"
           {
-            echo "The weekly source check found these figures changed on their official sources and read the new ones off the same spot on each page:"
+            echo "Official source proposal; checked figures and effective dates require human review."
             echo
-            cat proposal.md
+            cat prepared/proposal.md
             echo
-            if [ $tests -eq 0 ]; then echo "Dated facts and toll engine tests passed in the workflow run."; else echo "Some toll tests failed in the workflow run; see the run log before merging. Pinned test figures may need the new values."; fi
-            echo
-            echo "Check each figure and its effective date against the source before merging. Nothing merges on its own. Run: ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
+            echo "Dated facts and toll engine tests passed in the workflow run."
+            echo "Nothing merges on its own. Run: ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
           } > pr.md
-          existing=$(gh pr list --head "$branch" --state open --json number --jq '.[0].number // empty')
+          existing=$(gh pr list --head "$branch" --base main --state open --json number --jq '.[0].number // empty')
           if [ -n "$existing" ]; then
             gh pr edit "$existing" --body-file pr.md
             echo "url=${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/pull/${existing}" >> "$GITHUB_OUTPUT"
           else
-            url=$(gh pr create --head "$branch" --base "${GITHUB_REF_NAME}" --title "Dated facts: proposed toll update from the weekly source check" --body-file pr.md) || url=""
-            echo "url=${url}" >> "$GITHUB_OUTPUT"
+            url=$(gh pr create --head "$branch" --base main --title "Dated facts: proposed toll update from the weekly source check" --body-file pr.md)
+            echo "url=$url" >> "$GITHUB_OUTPUT"
           fi
           echo "opened=true" >> "$GITHUB_OUTPUT"
       - name: Open, update or close the tracking issue
-        # A pull request run only reports in its job summary; the scheduled run owns the issue.
-        if: github.event_name != 'pull_request'
+        if: always() && !cancelled()
         env:
           GH_TOKEN: ${{ github.token }}
-          NEEDS: ${{ steps.check.outputs.needs_attention }}
+          NEEDS: ${{ needs.watch.outputs.needs_attention }}
           PR_URL: ${{ steps.propose.outputs.url }}
           PR_OPENED: ${{ steps.propose.outputs.opened }}
         run: |
