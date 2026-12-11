@@ -1093,7 +1093,7 @@
           "sha256": "5767888a01d643792e29741789f2c22f30fd154a88eac41585a3a3f8a5e2cf51"
         }
       },
-      "notes": "Public-domain EPA GLNPO archival photograph selected after no owner-authored Duluth image was found. Original bytes matched Wikimedia imageinfo size and SHA-1; 2860x1912 JPEG decoded; 1600x900 WebP working master and dedicated 1200x630 social / 1200x675 Discover JPEGs rendered with Pillow 11.3.0. Six 160/390/600 px thumbnails generated; visual review and owner exact-head preview remain pending.",
+      "notes": "Public-domain EPA GLNPO archival photograph selected after no owner-authored Duluth image was found. Original bytes matched Wikimedia imageinfo size and SHA-1; 2860x1912 JPEG decoded; 1600x900 WebP working master and dedicated 1200x630 social / 1200x675 Discover JPEGs rendered with Pillow 11.3.0. All six 160/390/600 px thumbnails visually reviewed PASS. Exact-head Vercel preview and owner inspection pending.",
       "evidence": {
         "reviewedAt": "2026-12-11",
         "originalSource": {
@@ -1133,7 +1133,7 @@
         },
         "thumbnailReview": {
           "reviewedAt": "2026-12-11",
-          "result": "PENDING VISUAL REVIEW",
+          "result": "PASS",
           "method": "Six actual JPEG thumbnails generated from the committed derivatives; inspect both roles at 160, 390 and 600 px before marking PASS.",
           "widths": [
             160,
@@ -1188,11 +1188,11 @@
               "600": "2a9a21c1252271b91b44a970f8ea7d7a6341452e9fe4c6cbf4c6cda2c13171f9"
             }
           },
-          "notes": "The six actual thumbnail files and contact sheet are committed for visual review. No PASS is asserted until subject legibility and crop are inspected."
+          "notes": "PASS: both 160 px thumbnails retain a recognizable Aerial Lift Bridge and freighter; 390 and 600 px thumbnails preserve the vessel, bridge span, canal entrance and lighthouse context. No clipped bridge or vessel, awkward crop, text overlay or fabricated live marker. Social crops are 160x84, 390x205 and 600x315; Discover crops are 160x90, 390x219 and 600x338."
         },
         "publication": "not approved",
         "ownerPreviewInspection": "pending",
-        "renderedAcceptance": "Original-byte, working-master and derivative integrity checks pass; six thumbnails generated; visual review and exact-head hosted preview pending.",
+        "renderedAcceptance": "PASS: exact Wikimedia original byte count and SHA-1 matched imageinfo; original decoded as 2860x1912 JPEG; SHA-256 recorded; 1600x900 WebP working master and 1200x630 / 1200x675 JPEG derivatives verified by dimensions, byte count and SHA-256; all six actual 160/390/600 px thumbnails visually reviewed PASS. Exact-head hosted preview and owner inspection pending.",
         "productionVerification": "PENDING",
         "originalByteVerification": "The exact Wikimedia original was downloaded; Wikimedia imageinfo byte count and SHA-1 matched the downloaded bytes. Pillow decoded the original as a 2860x1912 JPEG. SHA-256 is recorded. The decoded source preview was visually inspected.",
         "renderer": "Pillow 11.3.0",
