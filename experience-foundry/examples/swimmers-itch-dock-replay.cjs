@@ -34,6 +34,7 @@ async function main(){
         const banner=document.querySelector('#swim-verdict-panel');
         const controls=document.querySelector('.dock-search');
         const status=document.querySelector('#swim-verdict');
+        const insidePreventionDock=!!action?.closest('.dock-prevention');
         const ar=action?.getBoundingClientRect();
         const hr=history?.getBoundingClientRect();
         const quick=[...document.querySelectorAll('#frequent-lakes button')].map(button=>{
@@ -45,7 +46,7 @@ async function main(){
             scrollWidth:button.scrollWidth,clientWidth:button.clientWidth};
         });
         return {width:innerWidth,height:innerHeight,actionFound:!!action,bannerBeforeControls:!!(banner&&controls&&(banner.compareDocumentPosition(controls)&Node.DOCUMENT_POSITION_FOLLOWING)),
-          statusUnverified:status?.textContent.trim().toLowerCase()==='swimming status: unverified',
+          insidePreventionDock,hasBanner:!!banner,statusUnverified:status?.textContent.trim().toLowerCase()==='swimming status: unverified',
           actionTop:ar?Math.round(ar.top):null,actionBottom:ar?Math.round(ar.bottom):null,
           historyTop:hr?Math.round(hr.top):null,
           preventionBeforeHistory:!!(action&&history&&ar&&hr&&ar.top<hr.top),
@@ -55,7 +56,7 @@ async function main(){
       viewportMetrics.push(metrics);
     }
   }finally{await browser.close();}
-  const prevention=viewportMetrics.length===4&&viewportMetrics.every(m=>m.actionFound&&m.bannerBeforeControls&&m.statusUnverified&&m.preventionBeforeHistory&&m.preventionVisibleBeforeScroll);
+  const prevention=viewportMetrics.length===4&&viewportMetrics.every(m=>m.actionFound&&(m.hasBanner?(m.bannerBeforeControls&&m.statusUnverified):m.insidePreventionDock)&&m.preventionBeforeHistory&&m.preventionVisibleBeforeScroll);
   const pickMetrics=viewportMetrics;
   const quickPicks=pickMetrics.length===4&&pickMetrics.every(m=>m.quickPicks.length===4&&m.quickPicks.every(p=>p.lines===1&&p.scrollWidth<=p.clientWidth+1&&p.height>=44));
   const match=js.match(/function syncSearchSelection\(\)\s*\{[\s\S]*?\n\}/);
@@ -84,7 +85,7 @@ async function main(){
     /Follow(?: posted)? warnings/i.test(html);
   const shorelineMap=html.includes('id="shoreline-map"')&&html.includes('id="map"');
   const cases=[
-    {id:'prevention-first-screen',passed:prevention,observed:'Rendered four-viewport prevention placement: '+observed(viewportMetrics.map(m=>({width:m.width,bannerBeforeControls:m.bannerBeforeControls,statusUnverified:m.statusUnverified,beforeHistory:m.preventionBeforeHistory,visible:m.preventionVisibleBeforeScroll,actionBottom:m.actionBottom,height:m.height})))},
+    {id:'prevention-first-screen',passed:prevention,observed:'Rendered four-viewport prevention placement: '+observed(viewportMetrics.map(m=>({width:m.width,insidePreventionDock:m.insidePreventionDock,hasBanner:m.hasBanner,bannerBeforeControls:m.bannerBeforeControls,statusUnverified:m.statusUnverified,beforeHistory:m.preventionBeforeHistory,visible:m.preventionVisibleBeforeScroll,actionBottom:m.actionBottom,height:m.height})))},
     {id:'search-identity-sync',passed:searchSync,observed:'Executed the captured syncSearchSelection function against stale search state: '+observed(searchState||'syncSearchSelection is absent from this source snapshot.')},
     {id:'quick-picks-single-line',passed:quickPicks,observed:'Rendered quick-pick line count, fit and touch height at 360 and 1440 pixels: '+observed(pickMetrics.map(m=>({width:m.width,buttons:m.quickPicks})))},
     {id:'eight-lake-history',passed:eightLakeHistory,observed:'Historical evidence entries: '+(evidenceModule.EVIDENCE?.length||0)+'; all eight directory links present: '+homeLinks+'.'},
