@@ -58,7 +58,7 @@ test('pages are baked for their stamped day, load the engine first, and use only
     const dataAt = html.indexOf('src="/assets/dated-facts-data.js"');
     const engineAt = html.indexOf('src="/assets/dated-facts.js"');
     assert.ok(dataAt > 0 && engineAt > dataAt, `${rel} must load dated-facts-data.js then dated-facts.js`);
-    const firstUse = html.search(/src="\/assets\/(bay-area-tolls|florida-sunpass|ezpass-compatibility|i70-corridor|ny-thruway|delaware-tolls|wa-good-to-go)-engine\.js"/);
+    const firstUse = html.search(/src="\/assets\/(bay-area-tolls|florida-sunpass|ezpass-compatibility|i70-corridor|ny-thruway|delaware-tolls|wa-good-to-go|pa-turnpike|oh-in-turnpike|nj-turnpike)-engine\.js"/);
     assert.ok(firstUse > engineAt, `${rel} must load the dated facts before its tool engine`);
 
     const store = DatedFacts.create(facts);
