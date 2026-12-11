@@ -60,9 +60,11 @@ test("Northern Lights uses a dedicated social image and large-image preview meta
 });
 
 test("Northern Lights JSON-LD points primaryImageOfPage to the Discover ImageObject and preserves Chris identity", () => {
-  const scripts = [...html.matchAll(/<script type="application\\/ld\\+json">([\\s\\S]*?)<\\/script>/g)];
-  assert.ok(scripts.length >= 1, "primary JSON-LD exists");
-  const graph = JSON.parse(scripts[0][1])["@graph"];
+  const scriptOpen = '<script type="application/ld+json">';
+  const scriptStart = html.indexOf(scriptOpen);
+  const scriptEnd = html.indexOf("</script>", scriptStart);
+  assert.ok(scriptStart >= 0 && scriptEnd > scriptStart, "primary JSON-LD exists");
+  const graph = JSON.parse(html.slice(scriptStart + scriptOpen.length, scriptEnd))["@graph"];
   const people = graph.filter(item => item["@type"] === "Person");
   assert.equal(people.length, 1);
   const person = people[0];
@@ -128,7 +130,7 @@ test("Northern Lights retains its live decision layer, visible creator identity 
   assert.match(html, /class="visual-discovery-photo-credit"/);
   assert.match(html, /Public Domain Images/);
   assert.match(html, /not a current Michigan sky observation or tonight's forecast/i);
-  assert.match(html, /Built by <a href="https:\\/\\/chrisizworski\\.com\\/chris-izworski\\/">Chris Izworski<\\/a>/);
+  assert.ok(html.includes('Built by <a href="https://chrisizworski.com/chris-izworski/">Chris Izworski</a>'));
   const sitemap = read("public/image-sitemap.xml");
   const imageEntry = sitemap.split(/(?=<url>)/).find(block => block.includes(`<loc>${canonical}</loc>`));
   assert.ok(imageEntry, "Northern Lights image sitemap entry exists");
