@@ -33,6 +33,7 @@ const results=[];
      assert.equal(count,target.count,target.key+' '+width+' '+mode.key+' card count');
      const component=page.locator('[data-ski-snow-verdict]');
      assert.equal(await component.count(),1,target.key+' verdict component exists');
+     assert.equal(await component.locator('.ski-snow-attribution a').getAttribute('href'),'https://chrisizworski.com/#person',target.key+' canonical Person attribution');
      const componentMetrics=await component.evaluate(el=>{
       const rect=el.getBoundingClientRect();
       return {left:rect.left,right:rect.right,width:rect.width,clientWidth:el.clientWidth,scrollWidth:el.scrollWidth};
