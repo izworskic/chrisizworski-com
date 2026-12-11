@@ -61,7 +61,7 @@ Same-agent, non-blind expert visual inspection of six actual raster thumbnails (
 
 ### Release disposition
 
-Image production and standalone thumbnail acceptance complete. Full PR cumulative engineering/governance acceptance and exact-head CI remain separate; no owner merge authorization, page metadata activation, production crawlability, platform-specific social card rendering, or commercial uplift is claimed. Preserve the draft until the remaining gates clear. Five open PRs at intake means no sixth PR, not a prohibition on finishing or merging this existing PR once otherwise authorized. No page HTML, robots, ads, canonical or runtime changes made.
+Image production and standalone thumbnail acceptance are complete. Page metadata activation and its regression coverage are implemented in PR #2248. The owner has supplied an authenticated hosted-preview inspection record: desktop rendering and the visible historical-image attribution passed; the preview-served head bytes were not read directly and the hosted preview was not visually inspected at mobile width. Exact-head automated browser acceptance covers 360, 390, 768, 1280 and 1440 px. Exact-head CI, renderer tests, production build and emitted-page audit passed. Owner merge authorization is conditional on all release gates. Production crawlability, platform-specific social-card selection/rendering and commercial uplift are not claimed until after merge and live verification. No ads, canonical or runtime changes are made. The activation remains limited to page 1; pages 2–10 stay queued. Five open PRs at intake meant no sixth PR, not a prohibition on completing or merging this existing PR once authorized.
 
 
 
