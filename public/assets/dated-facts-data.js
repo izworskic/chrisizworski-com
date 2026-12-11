@@ -258,7 +258,11 @@
       "watch": {
         "expect": [
           "$50 fine and a $17 surcharge"
-        ]
+        ],
+        "anchors": {
+          "fine": "(CMV). The penalty for noncompliance is a $",
+          "surcharge": " fine and a $"
+        }
       },
       "schedule": [
         {
@@ -428,7 +432,11 @@
           "4.75",
           "5.00",
           "6.00"
-        ]
+        ],
+        "anchors": {
+          "deNjEzPass": "E-ZPass CASH PASSENGER CARS (DE-NJ E-ZPass) 2 $",
+          "otherEzPass": "PASSENGER CARS (Other E-ZPass and Cash) 2 $"
+        }
       },
       "schedule": [
         {
@@ -455,7 +463,10 @@
           "4.90",
           "2.95",
           "1.35"
-        ]
+        ],
+        "anchors": {
+          "weekendDay": "5 a.m. to 8 a.m. $1.70 $3.70 8 a.m. to 9 p.m. $"
+        }
       },
       "schedule": [
         {
@@ -515,7 +526,10 @@
           "4.50",
           "6.50",
           "5.50"
-        ]
+        ],
+        "anchors": {
+          "pass": "Booth Pay By Mail Two (includes motorcycles) $"
+        }
       },
       "schedule": [
         {
@@ -543,7 +557,11 @@
         "expect": [
           ".075",
           "1.17"
-        ]
+        ],
+        "anchors": {
+          "ezPerMile": "moves the per-mile rate from $.073 to $",
+          "ezSegment": " and the segment fee from $1.13 to $"
+        }
       },
       "schedule": [
         {
