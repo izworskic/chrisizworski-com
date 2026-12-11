@@ -40,6 +40,7 @@ function parseNohrsc(json){
   const hit=results.find(x=>x?.attributes&&Object.prototype.hasOwnProperty.call(x.attributes,'Raster.ServicePixelValue'));
   if(!hit)return {available:false,depthMeters:null,validTime:null,reason:'NO_RASTER_VALUE'};
   const raw=hit.attributes['Raster.ServicePixelValue'];
+  if(raw===null||raw===undefined||String(raw).trim()==='')return {available:false,depthMeters:null,validTime:null,reason:'EMPTY_RASTER_VALUE'};
   const depthMeters=typeof raw==='number'?raw:Number(String(raw).trim());
   if(!Number.isFinite(depthMeters)||depthMeters<0)return {available:false,depthMeters:null,validTime:null,reason:'INVALID_RASTER_VALUE'};
   const attrs=hit.attributes;
@@ -52,7 +53,8 @@ async function fetchNohrsc(resort){
 }
 function observationSummary(json){
   const p=json?.properties||{};
-  const c=Number(p.temperature?.value);
+  const rawTemperature=p.temperature?.value;
+  const c=rawTemperature===null||rawTemperature===undefined?NaN:Number(rawTemperature);
   const timestamp=p.timestamp||null;
   return {
     timestamp:timestamp&&Number.isFinite(Date.parse(timestamp))?new Date(timestamp).toISOString():null,
