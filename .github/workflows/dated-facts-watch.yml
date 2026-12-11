@@ -26,6 +26,7 @@ jobs:
     outputs:
       needs_attention: ${{ steps.check.outputs.needs_attention }}
       ready: ${{ steps.prepare.outputs.ready }}
+      tests: ${{ steps.prepare.outputs.tests }}
     runs-on: ubuntu-latest
     timeout-minutes: 8
     steps:
@@ -82,14 +83,18 @@ jobs:
           fi
           node scripts/dated-facts.mjs sync
           node scripts/dated-facts.mjs bake
-          if ! node --test tests/dated-facts*.test.js tests/*toll*.test.js tests/*turnpike*.test.js tests/ezpass*.test.js > tests.log 2>&1; then
+          # A source change may legitimately invalidate a pinned rate assertion.
+          # Keep the checked patch for human review, but never call a failed test a pass.
+          # Sync/bake errors above still abort; all proposals stay draft until reviewed.
+          if node --test tests/dated-facts*.test.js tests/*toll*.test.js tests/*turnpike*.test.js tests/ezpass*.test.js > tests.log 2>&1; then
+            echo "tests=passed" >> "$GITHUB_OUTPUT"
+            echo "Dated facts and toll engine tests passed." >> report.md
+          else
             cat tests.log
-            echo "Proposal withheld: dated-facts or toll tests failed." >> report.md
-            echo "ready=false" >> "$GITHUB_OUTPUT"
-            exit 0
+            echo "tests=failed" >> "$GITHUB_OUTPUT"
+            echo "FAILED: dated facts or toll engine tests. Draft proposal requires repair and review; do not merge." >> report.md
           fi
           git diff --binary -- data/dated-facts/facts.json public > proposal.patch
-          echo "Dated facts and toll engine tests passed." >> report.md
           echo "ready=true" >> "$GITHUB_OUTPUT"
       - name: Transfer checked proposal and report
         if: github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
@@ -131,8 +136,10 @@ jobs:
         id: propose
         env:
           GH_TOKEN: ${{ github.token }}
+          TEST_RESULT: ${{ needs.watch.outputs.tests }}
         run: |
           set -euo pipefail
+          case "$TEST_RESULT" in passed|failed) ;; *) exit 1 ;; esac
           test "$GITHUB_REF" = refs/heads/main
           branch=dated-facts/auto-fix
           # Apply data only. Never execute code or shell text from the artifact.
@@ -156,6 +163,10 @@ jobs:
           current=$(git ls-remote origin refs/heads/main | cut -f1)
           test "$current" = "$GITHUB_SHA"
           old=$(git ls-remote origin "refs/heads/$branch" | cut -f1)
+          existing=$(gh pr list --head "$branch" --base main --state open --json number --jq '.[0].number // empty')
+          if [ -n "$existing" ] && [ "$(gh pr view "$existing" --json isDraft --jq .isDraft)" = false ]; then
+            gh pr ready "$existing" --undo
+          fi
           git commit -m "Dated facts: proposed update from the weekly source check" >/dev/null
           git push --force-with-lease="refs/heads/$branch:$old" origin "HEAD:refs/heads/$branch"
           {
@@ -163,15 +174,18 @@ jobs:
             echo
             cat prepared/proposal.md
             echo
-            echo "Dated facts and toll engine tests passed in the workflow run."
+            if [ "$TEST_RESULT" = passed ]; then
+              echo "Dated facts and toll engine tests passed in the workflow run."
+            else
+              echo "FAILED: dated facts or toll engine tests. Do not merge until repaired and verified; inspect the workflow log."
+            fi
             echo "Nothing merges on its own. Run: ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
           } > pr.md
-          existing=$(gh pr list --head "$branch" --base main --state open --json number --jq '.[0].number // empty')
           if [ -n "$existing" ]; then
             gh pr edit "$existing" --body-file pr.md
             echo "url=${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/pull/${existing}" >> "$GITHUB_OUTPUT"
           else
-            url=$(gh pr create --head "$branch" --base main --title "Dated facts: proposed toll update from the weekly source check" --body-file pr.md)
+            url=$(gh pr create --draft --head "$branch" --base main --title "Dated facts: proposed toll update from the weekly source check" --body-file pr.md)
             echo "url=$url" >> "$GITHUB_OUTPUT"
           fi
           echo "opened=true" >> "$GITHUB_OUTPUT"

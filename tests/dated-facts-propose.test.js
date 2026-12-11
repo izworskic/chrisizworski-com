@@ -61,7 +61,16 @@ test('numberForms never rounds, and a missing figure without a read point blocks
 
 test('Colorado composite missing text is covered by both anchors and total is recomputed', async () => {
   const { unexplainedMissing, proposeChange, readAtAnchors, loadData } = await mod();
-  const fact = loadData().facts['co-traction-law-fine'];
+  assert.equal(loadData().facts['co-traction-law-fine'].watch.derive, 'co-traction-total');
+  // Fixed baseline fixture, independent of the live schedule.
+  const fact = Object.freeze({
+    watch: Object.freeze({
+      derive: 'co-traction-total',
+      expect: Object.freeze(['$50 fine and a $17 surcharge']),
+      anchors: Object.freeze({fine:'(CMV). The penalty for noncompliance is a $', surcharge:' fine and a $'}),
+    }),
+    schedule: Object.freeze([Object.freeze({from:'2025-11-20',value:Object.freeze({fine:50,surcharge:17,total:67})})]),
+  });
   const anchors = fact.watch.anchors;
   for (const [fine, surcharge] of [[60,17],[50,20],[60,20]]) {
     const text = '(CMV). The penalty for noncompliance is a $' + fine + ' fine and a $' + surcharge + ' surcharge';
@@ -76,10 +85,20 @@ test('Colorado composite missing text is covered by both anchors and total is re
 
 test('PA rate proposal refreshes every dependent amount', async () => {
   const { proposeChange, loadData } = await mod();
-  const fact = loadData().facts['pa-turnpike-rate'];
+  assert.equal(loadData().facts['pa-turnpike-rate'].watch.derive, 'pa-turnpike-rates');
+  // Fixed historical input and expected output, not the latest production rate.
+  const fact = Object.freeze({
+    watch: Object.freeze({derive:'pa-turnpike-rates'}),
+    schedule: Object.freeze([Object.freeze({from:'2027-01-03',value:Object.freeze({
+      ezPerMile:0.075, ezSegment:1.17, platePerMile:0.15, plateSegment:2.34,
+      plateMultiplier:2, exampleEz:42.41, examplePlate:84.82,
+    })})]),
+  });
   const result = proposeChange(fact, {ezPerMile: 0.08, ezSegment: 1.20}, '2026-12-11');
   assert.deepEqual(result.entry.value, {ezPerMile:0.08, ezSegment:1.20, platePerMile:0.16, plateSegment:2.4, plateMultiplier:2, exampleEz:44.32, examplePlate:88.64});
   assert.equal(result.entry.from, '2027-01-03');
+  assert.equal(proposeChange(fact, {ezPerMile:0.08}, '2026-12-11'), null);
+  assert.equal(proposeChange(fact, {ezPerMile:0.12,ezSegment:1.20}, '2026-12-11'), null);
 });
 
 test('watch and propose detect changed anchored rates even if old numbers remain on source', async () => {
@@ -110,8 +129,8 @@ test('watch and propose detect changed anchored rates even if old numbers remain
 test('Delaware Phase II is scheduled and not applied early', async () => {
   const { loadData } = await mod();
   const fact = loadData().facts['de-memorial-bridge'];
-  assert.deepEqual(fact.schedule.at(-2),{from:'2025-04-01',value:{deNjEzPass:4.75,otherEzPass:5,cash:6}});
-  assert.deepEqual(fact.schedule.at(-1),{from:'2027-02-01',value:{deNjEzPass:5.75,otherEzPass:6,cash:7}});
+  assert.deepEqual(fact.schedule.find(e=>e.from==='2025-04-01'),{from:'2025-04-01',value:{deNjEzPass:4.75,otherEzPass:5,cash:6}});
+  assert.deepEqual(fact.schedule.find(e=>e.from==='2027-02-01'),{from:'2027-02-01',value:{deNjEzPass:5.75,otherEzPass:6,cash:7}});
   assert.match(fact.watch.url || fact.source.url,/drba-modifies-phase-ii/);
 });
 
@@ -121,4 +140,44 @@ test('watch workflow does not grant repository write permissions to PR checks', 
   assert.match(yaml,/^permissions:\n  contents: read\n/m);
   assert.match(yaml,/^  publish:\n[\s\S]*?github\.ref == 'refs\/heads\/main'/m);
   assert.doesNotMatch(yaml,/gh pr merge|git push[^\n]*HEAD:main/);
+});
+
+test('Delaware source schedule and bake agree immediately before and on Phase II', async () => {
+  const fs = require('node:fs');
+  const { loadData, bakePage } = await mod();
+  const data = loadData();
+  const DatedFacts = require('../public/assets/dated-facts.js');
+  const store = DatedFacts.create(data);
+  const rel = 'public/delaware-i95-tolls/index.html';
+  const html = fs.readFileSync(path.join(__dirname,'..',rel),'utf8');
+  const phrases = data.pages[rel].phrases;
+  const before = bakePage(html, phrases, data, '2027-01-31');
+  const after = bakePage(before, phrases, data, '2027-02-01');
+  assert.match(before, /In effect since Apr 1, 2025; next scheduled change Feb 1, 2027/);
+  assert.match(before, /pays \$5\.00 with an out-of-state E-ZPass, \$4\.75 with a Delaware or New Jersey E-ZPass, and \$6\.00 in cash/);
+  assert.match(after, /In effect since Feb 1, 2027;/);
+  assert.match(after, /pays \$6\.00 with an out-of-state E-ZPass, \$5\.75 with a Delaware or New Jersey E-ZPass, and \$7\.00 in cash/);
+  assert.doesNotMatch(after, /next scheduled change Feb 1, 2027/);
+  for (const [day, expected] of [['2027-01-31',[4.75,5,6]],['2027-02-01',[5.75,6,7]]]) {
+    assert.deepEqual(['deNjEzPass','otherEzPass','cash'].map(key=>store.valueOn('de-memorial-bridge',key,day)),expected);
+  }
+  assert.equal(bakePage(after, phrases, data, '2027-02-01'),after);
+  assert.equal(bakePage(after, phrases, data, '2027-01-31'),before);
+});
+
+test('publisher retains failed-test proposals for human review, never a silent success', () => {
+  const fs = require('node:fs');
+  const yaml = fs.readFileSync(path.join(__dirname,'..','.github/workflows/dated-facts-watch.yml'),'utf8');
+  const prepare = yaml.split('- name: Prepare and test proposal without write credentials')[1].split('- name: Transfer checked proposal and report')[0];
+  const publish = yaml.split('- name: Publish checked patch to the single proposal branch')[1].split('- name: Open, update or close the tracking issue')[0];
+  assert.match(prepare,/tests=failed/);
+  assert.match(prepare,/tests=passed/);
+  assert.match(prepare,/git diff --binary/);
+  assert.match(prepare,/ready=true/);
+  assert.doesNotMatch(prepare,/tests failed[^\n]*\n[ \t]*echo "ready=false"/);
+  assert.match(publish,/TEST_RESULT/);
+  assert.match(publish,/FAILED.*[Dd]o not merge/);
+  assert.match(publish,/gh pr create --draft/);
+  assert.match(publish,/gh pr ready "\$existing" --undo/);
+  assert.doesNotMatch(publish,/gh pr merge|--auto/);
 });
