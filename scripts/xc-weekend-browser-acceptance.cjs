@@ -92,7 +92,7 @@ async function main() {
         oldPlanner: Boolean(document.querySelector('#xc-trip-check,#xc-choices,#xc-share-shortlist')),
         oldLongSections: Boolean(document.querySelector('#how-to-pick,#live-vs-guide,#condition-sources,#field-cameras,.camera-grid,.xc-faq')),
         pageSpecificScripts: [...document.scripts].map(s => s.src).filter(src => /michigan-xc-weekend|field-camera|michigan-xc-consolidation/.test(src)),
-        secondaryLinks: [...document.querySelectorAll('.hero-actions a')].map(a => a.href),
+        secondaryLinks: [...document.querySelectorAll('.hero-actions a')].map(a => a.getAttribute('href')),
         itemListCount: (graph.find(node => node['@type'] === 'ItemList') || {}).numberOfItems,
         bodyWords: document.body.innerText.trim().split(/\s+/).length
       };
@@ -111,8 +111,8 @@ async function main() {
     assert.equal(contract.oldLongSections, false);
     assert.deepEqual(contract.pageSpecificScripts, []);
     assert.equal(contract.itemListCount, 8);
-    assert.ok(contract.secondaryLinks.includes('https://chrisizworski.com/michigan-ice/'));
-    assert.ok(contract.secondaryLinks.includes('https://chrisizworski.com/lake-effect-snow/'));
+    assert.ok(contract.secondaryLinks.includes('/michigan-ice/'));
+    assert.ok(contract.secondaryLinks.includes('/lake-effect-snow/'));
     assert.ok(contract.secondaryLinks.includes('https://www.michigan.gov/dnr/things-to-do/winter/xc-skiing'));
     assert.ok(contract.bodyWords <= 500, 'the main page must remain a genuinely thin search-facing summary and funnel, not a second trail guide');
     report.contentContract = { ...contract, sitemapLastmod: lastmod, personId: person['@id'], schemaEntries };
