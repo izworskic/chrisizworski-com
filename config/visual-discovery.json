@@ -1093,7 +1093,7 @@
           "sha256": "b6537424bfb4fd88d3fcfff79508dcdc4005af85852128692104630debc9cfc3"
         }
       },
-      "notes": "Public-domain EPA GLNPO archival photograph selected after no owner-authored Duluth image was found. A pale-cyan 40-pixel scan border on the original's far-left edge was confirmed as a scan artifact and cropped from all derivatives. Original bytes matched Wikimedia imageinfo size and SHA-1; 2860x1912 JPEG decoded; 1600x900 WebP working master and dedicated 1200x630 social / 1200x675 Discover JPEGs rendered with Pillow 11.3.0. Six 160/390/600 px thumbnails generated; visual review and owner exact-head preview remain pending.",
+      "notes": "Public-domain EPA GLNPO archival photograph selected after no owner-authored Duluth image was found. A pale-cyan 40-pixel scan border on the original's far-left edge was confirmed by original-byte pixel statistics and removed from the working master and both derivatives. Original bytes matched Wikimedia imageinfo size and SHA-1; 1600x900 WebP master and dedicated 1200x630 social / 1200x675 Discover JPEGs rendered with Pillow 11.3.0. Six 160/390/600 px thumbnails visually reviewed PASS; final owner preview reinspection pending.",
       "evidence": {
         "reviewedAt": "2026-12-11",
         "originalSource": {
@@ -1133,8 +1133,8 @@
         },
         "thumbnailReview": {
           "reviewedAt": "2026-12-11",
-          "result": "PENDING VISUAL REVIEW",
-          "method": "Six actual JPEG thumbnails generated from the committed derivatives; inspect both roles at 160, 390 and 600 px before marking PASS.",
+          "result": "PASS",
+          "method": "Actual social and Discover JPEG derivatives and all six generated 160/390/600 px JPEG thumbnails were inspected after the source scan-edge correction.",
           "widths": [
             160,
             390,
@@ -1188,11 +1188,11 @@
               "600": "5105c8b15158fa6690eb03184c878ca9e2da9fba570242971bf88ccaffe207eb"
             }
           },
-          "notes": "The six actual thumbnail files and contact sheet are committed for visual review. No PASS is asserted until subject legibility and crop are inspected."
+          "notes": "PASS: both 160 px thumbnails retain a recognizable Aerial Lift Bridge and Edgar B. Speer; 390 and 600 px thumbnails preserve the vessel, bridge span, canal entrance and lighthouse context. The pale-cyan scan border is absent. No clipping, awkward crop, text overlay or fabricated live marker."
         },
         "publication": "not approved",
-        "ownerPreviewInspection": "pending",
-        "renderedAcceptance": "Original-byte, working-master and derivative integrity checks pass; six thumbnails generated; visual review and exact-head hosted preview pending.",
+        "ownerPreviewInspection": "previous head ba9107f04d162765e284ae2849d617ac12909489 passed owner inspection; assets changed to remove the scan-edge artifact, so final-head owner reinspection is pending.",
+        "renderedAcceptance": "PASS: original byte count and SHA-1 matched Wikimedia imageinfo; scan-edge band inspected in original pixels and removed; 1600x900 WebP master and 1200x630 / 1200x675 JPEG derivatives verified; six actual 160/390/600 px thumbnails visually reviewed PASS. Owner reinspection of the updated exact-head preview remains pending.",
         "productionVerification": "PENDING",
         "originalByteVerification": "The exact Wikimedia original was downloaded; Wikimedia imageinfo byte count and SHA-1 matched the downloaded bytes. Pillow decoded the original as a 2860x1912 JPEG. SHA-256 is recorded. The decoded source preview was visually inspected.",
         "renderer": "Pillow 11.3.0",
@@ -1241,7 +1241,7 @@
           "id": 48901852229,
           "url": "https://github.com/izworskic/chrisizworski-com/actions/runs/48901852229",
           "result": "success",
-          "workflow": "Temporary branch-scoped renderer; removed before PR creation."
+          "workflow": "Temporary branch-scoped renderer; removed from the final PR diff."
         },
         "renderHead": "6e1487e4d1dc69c50185592ebe359a2015438f18",
         "scanEdgeInspection": {

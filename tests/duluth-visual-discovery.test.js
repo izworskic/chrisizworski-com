@@ -118,6 +118,10 @@ test("working master, both derivatives and six thumbnail files match catalog byt
   assert.equal(entry.canonical, "/duluth-canal-park/");
   assert.equal(entry.status, "approved-source-candidate");
   assert.deepEqual(entry.sourceDimensions, [1600, 900]);
+  assert.deepEqual(entry.evidence.workingMaster.crop, [40, 111, 2860, 1697]);
+  assert.deepEqual(entry.evidence.scanEdgeInspection.sourcePixelBand, [0, 0, 40, 1912]);
+  assert.equal(entry.evidence.scanEdgeInspection.removedFromWorkingCrop, true);
+  assert.ok(entry.evidence.scanEdgeInspection.edgeMeanRGB[2] > entry.evidence.scanEdgeInspection.adjacentPhotoMeanRGB[2]);
 
   const source = read(path.join("public", entry.source));
   assert.equal(source.length, entry.sourceBytes, "working-master byte count");
