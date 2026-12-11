@@ -79,6 +79,9 @@ test('a scheduled change re-renders titles, JSON-LD and body figures together', 
   assert.match(next, /<summary>How much is the Bay Bridge toll in 2027\?<\/summary>/);
   assert.match(next, /\$9\.00 with FasTrak, \$9\.25 with a license plate account and \$10\.00 by mailed invoice/);
   assert.doesNotMatch(next, /\$8\.50/);
+  assert.doesNotMatch(next, /\$4\.25|\$19\.50|\$41\.50/);
+  assert.match(next, /<option value="3">3 axles \(\$21\.00\)<\/option>/);
+  assert.match(next, /<h1>SF Bay Area Bridge Tolls <span[^>]*>2027<\/span>:/);
   assert.match(next, /<meta name="dated-facts-baked" content="2027-01-01">/);
   // Baking twice for the same day changes nothing.
   assert.equal(bakePage(next, facts.pages[rel].phrases, facts, '2027-01-01'), next);

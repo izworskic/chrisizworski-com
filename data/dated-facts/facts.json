@@ -281,7 +281,12 @@
         "How much is the Bay Bridge toll in {{bata-two-axle.year}}?",
         "From {{bata-two-axle.from}}, the 2-axle toll on the San Francisco-Oakland Bay Bridge and all seven state-owned BATA bridges is {{bata-two-axle.fastrak|usd}} with FasTrak, {{bata-two-axle.plate|usd}} with a license plate account and {{bata-two-axle.invoice|usd}} by mailed invoice. Eligible HOV 3+ carpools pay {{bata-two-axle.hov|usd}} during commute hours with FasTrak Flex set to 3+.",
         "two-person vehicles pay the full {{bata-two-axle.fastrak|usd}} FasTrak toll",
-        "The {{bata-two-axle.hov|usd}} HOV 3+ carpool discount"
+        "The {{bata-two-axle.hov|usd}} HOV 3+ carpool discount",
+        "<option value=\"3\">3 axles ({{bata-multi-axle.3|usd}})</option>",
+        "<option value=\"4\">4 axles ({{bata-multi-axle.4|usd}})</option>",
+        "<option value=\"5\">5 axles ({{bata-multi-axle.5|usd}})</option>",
+        "<option value=\"6\">6 axles ({{bata-multi-axle.6|usd}})</option>",
+        "<option value=\"7+\">7+ axles ({{bata-multi-axle.7+|usd}})</option>"
       ]
     },
     "public/florida-sunpass-tolls/index.html": {

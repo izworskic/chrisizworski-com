@@ -25,6 +25,16 @@
   const alertsBoxEl = document.getElementById('bayAlertsBox');
   const refreshBtn = document.getElementById('baRefreshBtn');
 
+  // Axle option labels show the multi-axle FasTrak rate in force today.
+  function syncAxleLabels() {
+    if (!calc || !axleSel || typeof calc.ratesOn !== 'function') return;
+    const rates = calc.ratesOn();
+    for (const opt of axleSel.options) {
+      const row = rates.find((r) => r.axles === opt.value);
+      if (row && row.axles !== '2') opt.textContent = `${row.axles} axles ($${row.byPayment.fastrak.toFixed(2)})`;
+    }
+  }
+
   function syncDirectionLabels() {
     if (!calc || !bridgeSel || !dirSel) return;
     const br = calc.BRIDGES.find((b) => b.id === bridgeSel.value) || calc.BRIDGES[0];
@@ -127,6 +137,7 @@
   }
   refreshBtn?.addEventListener('click', loadBayWeather);
 
+  syncAxleLabels();
   renderToll();
   loadBayWeather();
 })();
