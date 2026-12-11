@@ -28,6 +28,6 @@ test("XC visual cleanup preserves the measured search surface", () => {
   assert.match(html, /<title>Michigan Cross-Country Skiing: Trails &amp; Live Conditions<\/title>/);
   assert.match(html, /<h1>Michigan Cross-Country Skiing: Trails &amp; Live Conditions<\/h1>/);
   assert.ok(html.includes('<link rel="canonical" href="https://chrisizworski.com/michigan-cross-country-skiing/">'));
-  assert.ok(html.includes('"numberOfItems":8'));
+  assert.match(html, /"numberOfItems"\s*:\s*8/);
   assert.match(html, /does not label a trail “open,” “groomed today,” or “excellent” from weather alone/i);
 });
