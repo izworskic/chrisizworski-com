@@ -59,6 +59,9 @@ async function main() {
     assert.equal(await page.locator('#xc-verdict-announcement').getAttribute('aria-live'), 'polite');
     const shareBeforeResults = await page.evaluate(() => { const share=document.querySelector('.xc-match-tools'),results=document.querySelector('#xc-match-list'); return Boolean(share&&results&&(share.compareDocumentPosition(results)&Node.DOCUMENT_POSITION_FOLLOWING)); });
     assert.equal(shareBeforeResults, true, 'Shortlist sharing must be discoverable before the result list');
+    const primaryTouchHeights = await page.evaluate(() => ['#xc-region', '#xc-fit', '#xc-share-shortlist'].map(selector => ({ selector, height: Math.round(document.querySelector(selector).getBoundingClientRect().height) })));
+    assert.ok(primaryTouchHeights.every(item => item.height >= 44), 'Primary filters and shortlist action must meet the 44px touch target baseline');
+    report.interactions.primaryTouchTargets = 'PASS';
 
 
     const gradientContrast = [
@@ -260,7 +263,8 @@ async function main() {
       resetToUnknown: 'CAUTION',
       shareableShortlist: 'PASS',
       browserHistoryRestoration: 'PASS',
-      shareActionBeforeResults: 'PASS'
+      shareActionBeforeResults: 'PASS',
+      primaryTouchTargets: 'PASS'
     };
 
     const noJsContext = await browser.newContext({
@@ -274,12 +278,14 @@ async function main() {
     const noJs = await noJsPage.evaluate(() => ({
       choicesRemainHidden: document.querySelector('#xc-choices').hidden,
       staticTrailCards: document.querySelectorAll('#xc-match-list article').length,
+      fullTrailGuideCards: document.querySelectorAll('#trail-picks .trail').length,
       fallback: document.querySelector('noscript').innerText,
       observedLink: !!document.querySelector('a[href="/michigan-snow-totals/"]'),
       forecastLink: !!document.querySelector('a[href="https://xcski.chrisizworski.com/"]')
     }));
     assert.equal(noJs.choicesRemainHidden, true);
     assert.equal(noJs.staticTrailCards, 2);
+    assert.equal(noJs.fullTrailGuideCards, 8);
     assert.match(noJs.fallback, /JavaScript is off/i);
     assert.match(noJs.fallback, /all eight trail systems/i);
     assert.equal(noJs.observedLink, true);
