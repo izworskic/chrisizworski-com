@@ -1,11 +1,13 @@
 # Welland Canal Visual Discovery — source and derivative evidence
 
-**Status:** implementation and image acceptance complete; exact-head Vercel preview and owner inspection pending. This record does not authorize merge or production release.
+**Status:** merged and production-verified on December 11, 2026. PR #2267 was merged at `38626b53825152270d837610f4022d043dfb428b`; the production deployment reached READY and the canonical page plus both image derivatives were independently verified.
 
 - **Owning repository:** `izworskic/chrisizworski-com`
 - **Canonical URL:** https://chrisizworski.com/welland-canal/
 - **Catalog entry:** `config/visual-discovery.json`, ID `welland-canal`
 - **Intake baseline:** `0e7961292d3853424dca7359c6a27cc256b9bd66`
+- **Reviewed PR head:** `2ec6a0ee3fd067c6b529e188bbf78dcabdd83b8f`
+- **Merge commit:** `38626b53825152270d837610f4022d043dfb428b`
 - **Working branch:** `agents/visual-discovery-welland-canal-20261211`
 
 ## Photo source and rights
@@ -72,10 +74,58 @@ All six committed JPEG thumbnails were inspected at their actual byte content. E
 ## Release gates
 
 - **Image integrity and thumbnail review:** PASS.
-- **Page regression and repository exact-head CI:** pending final PR head.
-- **Vercel preview and owner browser inspection:** pending.
-- **Merge / production:** not authorized until Chris confirms preview inspection and all required gates pass.
+- **Exact-head CI:** PASS — all 10 pull-request workflows terminal success; both Vercel status checks successful at head `2ec6a0ee3fd067c6b529e188bbf78dcabdd83b8f`.
+- **Vercel preview and owner browser inspection:** PASS — Chris confirmed the exact-head preview and all requested page, data-layer, image-dimension and metadata checks.
+- **Merge:** PASS — PR #2267 squash-merged with owner authorization.
+- **Production:** PASS — deployment reached READY; canonical page and both production derivative URLs independently verified.
 
+## Production verification — December 11, 2026
+
+- **PR:** [#2267](https://github.com/izworskic/chrisizworski-com/pull/2267), squash-merged.
+- **Merge commit:** `38626b53825152270d837610f4022d043dfb428b`.
+- **Vercel deployment:** `dpl_6b4ZTYqcMZeBbrBxSoQprCAEi8QC`, target `production`, state **READY**, source SHA equal to the merge commit.
+- **Production alias:** https://chrisizworski.com
+- **Canonical page:** https://chrisizworski.com/welland-canal/
+
+### Canonical HTML and structured data
+
+| Check | Observed production value |
+| --- | --- |
+| Canonical | `https://chrisizworski.com/welland-canal/` |
+| `og:image` | `https://chrisizworski.com/assets/visual-discovery/welland-canal-social.jpg` |
+| `twitter:image` | Same 1200 × 630 social derivative |
+| `WebPage.primaryImageOfPage` | `https://chrisizworski.com/welland-canal/#primaryimage` |
+| `ImageObject.url` / `contentUrl` | `https://chrisizworski.com/assets/visual-discovery/welland-canal-discover.jpg` |
+| `ImageObject` dimensions | 1200 × 675 |
+| Robots | `max-image-preview:large` |
+| Person | `https://chrisizworski.com/#person`, name Chris Izworski |
+| Visible footer | “Built by Chris Izworski” |
+| Visible photo caption | “Photo: Dough4872 · CC BY-SA 4.0” |
+| Dated-photo disclosure | “Photograph dated July 25, 2024; not a live view or current vessel position.” |
+
+### Production image delivery
+
+Both canonical production asset URLs were fetched independently after Vercel reported READY. The response was successful and the image service decoded the actual JPEG dimensions.
+
+| Asset | URL | Response | Content type | Actual dimensions |
+| --- | --- | --- | --- | --- |
+| Social | [welland-canal-social.jpg](https://chrisizworski.com/assets/visual-discovery/welland-canal-social.jpg) | Success | image/jpeg | 1200 × 630 |
+| Discover | [welland-canal-discover.jpg](https://chrisizworski.com/assets/visual-discovery/welland-canal-discover.jpg) | Success | image/jpeg | 1200 × 675 |
+
+### Live production data presentation
+
+The canonical page was fetched after deployment readiness and its rendered DOM inspected. Leaflet was initialized; OpenStreetMap tiles, eight-lock markers and ship markers were present. The AIS vessel list contained seven recently reported vessel records at the time of inspection. The viewing-area comparison was populated with timestamped public-location and recent-AIS proximity information. This is an observation at fetch time, not a promise about future vessel counts or arrivals.
+
+Chris's preview inspection also confirmed the live service responded when its result was empty (zero vessels at that preview inspection); an empty observation was not misclassified as a failed service.
+
+### Deployment propagation
+
+The first uncached production request, while Vercel still reported BUILDING, returned the previous page metadata and 404s for the new derivative URLs. No production pass was claimed at that point. After deployment `dpl_6b4ZTYqcMZeBbrBxSoQprCAEi8QC` reached READY, a fresh canonical fetch returned the new metadata and both derivatives returned successful image/jpeg responses at their required dimensions.
+
+### Temporary renderer
+
+The one-time branch-scoped renderer completed successfully in [Actions run #48885302913](https://github.com/izworskic/chrisizworski-com/actions/runs/48885302913) and was removed before PR creation. The final PR changed 16 files and contained no `.github/workflows/render-welland-visual-discovery.yml`; the temporary workflow is not present in the repository tree.
+ 
 ## Thumbnail contact sheet
 
 **Social**

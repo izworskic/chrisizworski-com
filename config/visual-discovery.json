@@ -190,7 +190,7 @@
           "sha256": "3ebd43f4fdb6210be794a347662027c7c3e726d089293b0f7e359946f846b168"
         }
       },
-      "notes": "Exact Welland Canal source and CC BY-SA 4.0 rights verified; original MPO bytes, primary JPEG frame and existing working master decoded and inspected. Dedicated derivatives rendered with Pillow 11.3.0. All six 160/390/600 px thumbnails visually reviewed PASS. Owner exact-head preview inspection remains pending.",
+      "notes": "Merged and production-verified 2026-12-11 (PR #2267, merge commit 38626b53825152270d837610f4022d043dfb428b). Exact-head CI passed 10/10; Chris approved the exact-head preview; the production deployment reached READY and the canonical page, metadata, creator/photo credits, live map/AIS presentation and both derivative URLs were independently verified.",
       "evidence": {
         "reviewedAt": "2026-12-11",
         "originalSource": {
@@ -287,10 +287,10 @@
           },
           "notes": "PASS: both 160 px thumbnails retain a recognizable lock chamber and vessel; 390 and 600 px thumbnails preserve the freighter, lock walls and canal context with no clipped vessel or misleading overlay. The social crop is a restrained 1600x840 center crop; the Discover crop preserves the full 16:9 working master."
         },
-        "publication": "not approved; owner exact-head Vercel preview inspection pending",
-        "ownerPreviewInspection": "pending",
-        "renderedAcceptance": "PASS: original byte count, SHA-1 and SHA-256 verified; working-master SHA-256 verified; social and Discover JPEG dimensions, byte counts and SHA-256 verified; six actual thumbnails visually inspected PASS.",
-        "productionVerification": "PENDING",
+        "publication": "Merged and production-verified 2026-12-11: PR #2267; merge commit 38626b53825152270d837610f4022d043dfb428b.",
+        "ownerPreviewInspection": "PASS: Chris confirmed the exact-head Vercel preview on 2026-12-11. Page, Algoberta Lock 3 hero, dated-photo disclosure, Dough4872 CC BY-SA 4.0 credit, Built by Chris Izworski attribution, map, AIS service response, lock status and viewing intelligence were present. Zero vessels at the preview inspection was treated as a valid empty result, not a broken feed. Both image derivatives loaded at their declared dimensions and metadata matched.",
+        "renderedAcceptance": "PASS: original source bytes and six thumbnails verified; Chris accepted the exact-head preview; after the production deployment reached READY, the canonical page was independently fetched and its metadata, Person schema, visible footer/caption, live Leaflet map, recent AIS vessel list and both production JPEG dimensions were verified.",
+        "productionVerification": "PASS 2026-12-11: Vercel production deployment dpl_6b4ZTYqcMZeBbrBxSoQprCAEi8QC (READY; merge commit 38626b53825152270d837610f4022d043dfb428b). Canonical page fetch succeeded with social OG/Twitter image, Discover ImageObject/primaryImageOfPage, max-image-preview:large, Chris Person schema, visible Built by/photo credit and dated disclosure. Both production derivatives returned image/jpeg successfully at 1200x630 and 1200x675. Leaflet map tiles, lock/ship markers, seven current vessel-list records and populated viewing comparisons were observed.",
         "originalByteVerification": "The exact Commons original was downloaded; its 3,819,325-byte count and SHA-1 were verified. Pillow identifies the container as MPO (JPEG-based Multi-Picture Object); the decoded primary JPEG frame is 4032x3024. SHA-256 is recorded in the catalog and the original preview was visually inspected.",
         "sourceInspectionRun": {
           "id": 48885302913,
@@ -339,7 +339,61 @@
         },
         "renderHead": "c3dcc537326b711430b2b69d8e970a6c39329035",
         "thumbnailEvidence": "docs/visual-discovery-evidence/welland-canal/",
-        "reviewType": "same-agent non-blind expert"
+        "reviewType": "same-agent non-blind expert",
+        "productionDeployment": {
+          "deploymentId": "dpl_6b4ZTYqcMZeBbrBxSoQprCAEi8QC",
+          "state": "READY",
+          "target": "production",
+          "mergeCommit": "38626b53825152270d837610f4022d043dfb428b",
+          "deploymentUrl": "https://chrisizworski-7hima8418-izworski-gmailcoms-projects.vercel.app",
+          "canonicalUrl": "https://chrisizworski.com/welland-canal/",
+          "verifiedAt": "2026-12-11",
+          "pageFetch": "success",
+          "metadata": {
+            "canonical": "https://chrisizworski.com/welland-canal/",
+            "ogImage": "https://chrisizworski.com/assets/visual-discovery/welland-canal-social.jpg",
+            "twitterImage": "https://chrisizworski.com/assets/visual-discovery/welland-canal-social.jpg",
+            "robots": "max-image-preview:large",
+            "primaryImageOfPage": "https://chrisizworski.com/welland-canal/#primaryimage",
+            "imageObject": "https://chrisizworski.com/assets/visual-discovery/welland-canal-discover.jpg",
+            "imageObjectDimensions": [
+              1200,
+              675
+            ],
+            "personId": "https://chrisizworski.com/#person",
+            "personName": "Chris Izworski"
+          },
+          "visibleAttribution": {
+            "footer": "Built by Chris Izworski",
+            "photo": "Photo: Dough4872 · CC BY-SA 4.0",
+            "disclosure": "Photograph dated July 25, 2024; not a live view or current vessel position."
+          },
+          "assets": {
+            "social": {
+              "url": "https://chrisizworski.com/assets/visual-discovery/welland-canal-social.jpg",
+              "response": "success",
+              "contentType": "image/jpeg",
+              "dimensions": [
+                1200,
+                630
+              ]
+            },
+            "discover": {
+              "url": "https://chrisizworski.com/assets/visual-discovery/welland-canal-discover.jpg",
+              "response": "success",
+              "contentType": "image/jpeg",
+              "dimensions": [
+                1200,
+                675
+              ]
+            }
+          },
+          "liveDataObservation": {
+            "leafletMap": "Loaded with OpenStreetMap tiles, eight-lock markers and ship markers.",
+            "vesselListRecords": 7,
+            "viewingIntelligence": "Populated with timestamped public viewing-area comparisons and recent AIS proximity summaries."
+          }
+        }
       },
       "sourceBytes": 351167,
       "sourceSha256": "176b36b52a971238731d5faafc6e285e82c9fcda8a120b5c831abd526b9dc011"
