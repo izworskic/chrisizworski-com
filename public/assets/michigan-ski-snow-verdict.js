@@ -103,6 +103,7 @@ function render(root,payload,operatorPayload){
  if(!target||!status)return;
  const fixtureMode=payload.mode==='fixture',operatorRows=new Map((operatorPayload?.resorts||[]).map(x=>[x.slug,x]));
  const items=(payload.resorts||[]).filter(x=>!slug||x.slug===slug);
+ target.dataset.count=String(items.length);
  if(!items.length){status.textContent='Snowpack evidence is not available for this destination yet. Missing data is not zero.';target.innerHTML='';return;}
  if(fixtureMode){
   const label=payload.fixtureLabel||'Deterministic fixture';
