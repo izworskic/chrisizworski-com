@@ -2,20 +2,36 @@ const test=require("node:test");
 const assert=require("node:assert/strict");
 const fs=require("node:fs");
 const path=require("node:path");
-const {matches,verdict,parseFilters,filtersSearch}=require("../public/assets/michigan-xc-weekend.js");
-const now=Date.parse("2026-12-11T15:00:00Z");
-const at=hours=>new Date(now-hours*3600000).toISOString();
-const sample={trailId:"forbush",report:"open",reportTime:at(2),operatorConfirmed:true,forecastChecked:true,now};
-test("fresh user-confirmed report and reviewed forecast supports planning only",()=>{const v=verdict(sample);assert.equal(v.state,"go");assert.match(v.detail,/Recheck before departure/);assert.equal(v.ageHours,2);});
-test("fresh operator closure dominates favorable forecast",()=>assert.equal(verdict({...sample,report:"closed"}).state,"no-go"));
-test("unknown, missing, future and unconfirmed operator evidence never produce GO",()=>{for(const change of [{report:"unknown"},{reportTime:""},{reportTime:"bad"},{reportTime:at(-1)},{operatorConfirmed:false},{forecastChecked:false},{trailId:"unknown"}])assert.equal(verdict({...sample,...change}).state,"caution");assert.equal(verdict({...sample,reportTime:""}).ageHours,null);});
-test("an older report requires explicit confirmation that it still applies to the planned visit",()=>{assert.equal(verdict({...sample,reportTime:at(37),operatorConfirmed:false}).state,"caution");assert.equal(verdict({...sample,reportTime:at(37),operatorConfirmed:true}).state,"go");});
-test("a user-confirmed current closure is NO-GO; an unconfirmed closure is CAUTION",()=>{assert.equal(verdict({...sample,report:"closed"}).state,"no-go");assert.equal(verdict({...sample,report:"closed",operatorConfirmed:false}).state,"caution");});
-test("filter selection never invents amenities and an empty result is valid",()=>{assert.deepEqual(matches("all","snowmaking").map(t=>t.id),["huron","forbush"]);assert.deepEqual(matches("up","snowmaking"),[]);assert.equal(matches("north","skate").some(t=>t.id==="wildwood"),false);assert.equal(matches("all","all").length,8);});
-test("static no-JS plan, separate evidence links and identity",()=>{const h=fs.readFileSync(path.join(__dirname,"../public/michigan-cross-country-skiing/index.html"),"utf8");assert.match(h,/id="xc-weekend-planner"/);assert.match(h,/CAUTION · Unverified/);assert.match(h,/Observed snowfall/);assert.match(h,/Weekend forecast/);assert.match(h,/Built by <a href="\/chris-izworski\/">Chris Izworski/);assert.match(h,/<noscript>/);});
-
-test("the initial filter is neutral and exposes all eight trail records",()=>{const h=fs.readFileSync(path.join(__dirname,"../public/michigan-cross-country-skiing/index.html"),"utf8");const fit=h.match(/<select id="xc-fit">([\s\S]*?)<\/select>/);assert.ok(fit);assert.match(fit[1],/<option value="all">Any trail capability<\/option>/);assert.equal(matches("all","all").length,8);});
-test("region and capability filters round-trip through validated shareable URL state",()=>{assert.deepEqual(parseFilters("?region=north&fit=classic"),{region:"north",fit:"classic"});assert.equal(filtersSearch("","north","classic"),"?region=north&fit=classic");assert.deepEqual(parseFilters("?region=invalid&fit=bad"),{region:"all",fit:"all"});assert.equal(filtersSearch("?region=up&fit=lighted&utm_source=qa","all","all"),"?utm_source=qa");});
-test("the Nordic surface illustration is accessible and qualified as illustrative",()=>{const h=fs.readFileSync(path.join(__dirname,"../public/michigan-cross-country-skiing/index.html"),"utf8");assert.match(h,/id="xc-track-surface-diagram"/);assert.match(h,/aria-labelledby="xc-track-surface-title xc-track-surface-desc"/);assert.match(h,/id="xc-track-surface-desc"/);assert.match(h,/not a trail map or a current grooming report/i);});
-
-test("the trail surface legend is an explicitly named accessible group",()=>{const h=fs.readFileSync(path.join(__dirname,"../public/michigan-cross-country-skiing/index.html"),"utf8");assert.match(h,/<div class="xc-track-legend" role="group" aria-label="Trail surface key">/);});
+const h=fs.readFileSync(path.join(__dirname,"../public/michigan-cross-country-skiing/index.html"),"utf8");
+test("the main-domain XC page is a static search authority, not a second decision app",()=>{
+ assert.match(h,/<title>Michigan Cross-Country Skiing: Trails &amp; Live Conditions<\/title>/);
+ assert.match(h,/<h1>Michigan Cross-Country Skiing: Trails &amp; Live Conditions<\/h1>/);
+ assert.match(h,/CAUTION · Verify before travel/);
+ assert.match(h,/Weather is not a grooming report/);
+ assert.match(h,/Observed snowfall/);
+ assert.match(h,/Weekend forecast/);
+ assert.doesNotMatch(h,/id="xc-weekend-planner"|id="xc-fit"|xc-track-surface-diagram|xc-track-legend/);
+ assert.doesNotMatch(h,/michigan-xc-weekend\.js/);
+ assert.match(h,/Built by <a href="\/chris-izworski\/">Chris Izworski/);
+ assert.match(h,/No statewide machine-ingested Michigan grooming feed is used here/);
+});
+test("the curated shortlist has eight unique direct trail handoffs",()=>{
+ const links=[...h.matchAll(/href="https:\/\/xcski\.chrisizworski\.com\/trails\/([^/]+)\//g)].map(m=>m[1]);
+ assert.equal(links.length,8);
+ assert.equal(new Set(links).size,8);
+ assert.ok(h.includes('"numberOfItems": 8'));
+});
+test("all twelve regional links point to xcski regional boards",()=>{
+ const links=[...h.matchAll(/href="https:\/\/xcski\.chrisizworski\.com\/regions\/([^/]+)\//g)].map(m=>m[1]);
+ assert.equal(links.length,12);
+ assert.equal(new Set(links).size,12);
+});
+test("the canonical search page keeps identity and truthful modification metadata",()=>{
+ assert.ok(h.includes('<link rel="canonical" href="https://chrisizworski.com/michigan-cross-country-skiing/">'));
+ assert.ok(h.includes('"@id": "https://chrisizworski.com/#person"'));
+ assert.ok(h.includes('Built by <a href="/chris-izworski/">Chris Izworski</a>'));
+ const date=(h.match(/"dateModified": "([^"]+)"/)||[])[1];
+ const sitemap=fs.readFileSync(path.join(__dirname,"../public/sitemap-winter.xml"),"utf8");
+ assert.ok(date);
+ assert.ok(sitemap.includes('<loc>https://chrisizworski.com/michigan-cross-country-skiing/</loc><lastmod>'+date+'</lastmod>'));
+});
