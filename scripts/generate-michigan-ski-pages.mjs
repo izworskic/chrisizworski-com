@@ -8,7 +8,7 @@ const {SOURCES}=require('../lib/michigan-ski/official-reports');
 const {hubTitle,titleCanClaimOpen}=require('../lib/michigan-ski/title-gate');
 const base='https://chrisizworski.com/michigan-ski-hills/';
 const P='https://chrisizworski.com/#person';
-const today='2026-11-11'; // Historical detail page and sitemap editorial date; do not bump unchanged details.
+const today='2026-12-10'; // Editorial update: natural-snow verdict layer added to the hub and all resort pages.
 // Search-title promise is gated on approved operator report connections.
 const officialSourceCount=RESORTS.filter(r=>r.kind==='downhill'&&SOURCES[r.slug]).length;
 const canTitleOpen=titleCanClaimOpen(officialSourceCount);
@@ -54,10 +54,19 @@ const HUB_FAQ=[
  {q:'Does every Michigan ski hill benefit from Lake Michigan or Lake Superior snow?',a:"No. Whether a Michigan ski hill receives heavy lake-effect snow depends on wind direction across open water, the temperature difference between the lake surface and air around 850 millibars, shoreline geometry, and inland elevation gain. According to NWS Gaylord snowbelt climatology, northwest flow tends to favor Mancelona and Shanty Creek, west-northwest flow favors the Boyne Falls corridor, and west-southwest flow favors Harbor Springs hills such as Nub's Nob and The Highlands. In the Upper Peninsula, northerly and northwesterly winds across Lake Superior bring the heaviest snowbands to the Keweenaw Peninsula, Porcupine Mountains, Bessemer, Wakefield, and Marquette, while inland or southern Lower Peninsula hills such as Pine Knob, Alpine Valley, or Mt. Holly often see little lake enhancement. Even during favorable wind alignment, dry air, expanding lake ice cover, or subtle wind shifts can keep heavy snowbands offshore or away from a given ski ridge."},
  {q:'How do saved Michigan ski hills and return updates work?',a:"Saving up to five Michigan ski resorts keeps your preferred destinations in local browser storage on your own device, with no user account, login, email list, or push notifications required. When you return to the Michigan ski hills planner or an individual resort guide between 30 minutes and seven days after your previous check, the page compares current dated official operator lift and run counts plus any newer nearby NWS snowfall observations against your saved check time. If a resort report is older than 36 hours, undated, or temporarily unavailable, the comparison fails closed and directs you to the operator's official page instead of guessing open lifts. If your last check was more than seven days ago, the page notes that gap and displays the latest available resort evidence without inventing history. You can forget any single hill or clear all saved hills in one click."}
 ];
-function pageShell({title,description,url,h1,subtitle,content,slug=null}){
+function snowVerdictSection(resort=null){
+ const target=resort?' data-ski-snow-resort="'+esc(resort.slug)+'"':' data-ski-snow-hub';
+ const heading=resort?'Is there actually snow on the ground at '+resort.name+'?':'Is there actually snow on the ground at Michigan ski resorts?';
+ const intro='Natural snowpack analysis is separate from resort-reported base depth, lift status and the weather forecast. This evidence does not confirm open terrain or safe travel.';
+ return '<section class="panel ski-snow-verdict" data-ski-snow-verdict'+target+' aria-labelledby="ski-snow-verdict-title">'+
+  '<p class="eyebrow">Natural snowpack · observed analysis, not forecast</p><h2 id="ski-snow-verdict-title">'+esc(heading)+'</h2>'+
+  '<p class="ski-snow-intro">'+esc(intro)+'</p><p class="ski-snow-statusline" data-ski-snow-status role="status" aria-live="polite">Loading NOHRSC snow-depth analysis and nearest NWS conditions…</p>'+
+  '<div class="ski-snow-results" data-ski-snow-results></div></section>';
+}
+function pageShell({title,description,url,h1,subtitle,content,slug=null})
  if(title.length>60||description.length>158)throw Error('Search snippet length: '+title+' '+description);
  const json=[
- person(),{'@type':'WebPage','@id':url+'#page',url,name:title,description,dateModified:slug?today:'2026-12-04',author:{'@id':P},publisher:{'@id':P},isPartOf:{'@id':'https://chrisizworski.com/#website'}},
+ person(),{'@type':'WebPage','@id':url+'#page',url,name:title,description,dateModified:today,author:{'@id':P},publisher:{'@id':P},isPartOf:{'@id':'https://chrisizworski.com/#website'}},
  {'@type':'SoftwareApplication','@id':url+'#tool',name:h1,applicationCategory:'TravelApplication',operatingSystem:'Web',
  url,isAccessibleForFree:true,creator:{'@id':P},offers:{'@type':'Offer',price:0,priceCurrency:'USD'}}
  ];
@@ -75,6 +84,7 @@ function pageShell({title,description,url,h1,subtitle,content,slug=null}){
  '<meta name="twitter:title" content="'+esc(title)+'"><meta name="twitter:description" content="'+esc(description)+'">',
  (!slug?'<link rel="stylesheet" href="/assets/vendor/leaflet-1.9.4.css">':''),
  '<link rel="stylesheet" href="/assets/michigan-ski.css'+(!slug?'?v=carto-20261204-myhills':'')+'">',
+ '<link rel="stylesheet" href="/assets/michigan-ski-snow-verdict.css?v=20261210-snow-verdict">',
  dataTag(json),'</head><body data-ski-page'+p+'>',
  '<a class="skip" href="#ski-main">Skip to ski decision</a>',
  '<header class="mast"><a href="/"><strong>Chris Izworski</strong></a><nav><a href="/michigan-ski-hills/">Michigan Ski Hills</a><a href="/michigan-snow-totals/">Snow Totals</a><a href="/utah-ski-access/">Utah Ski Access</a><a href="/tools/">All Tools</a></nav></header>',
@@ -85,18 +95,18 @@ function pageShell({title,description,url,h1,subtitle,content,slug=null}){
  slug?'<p class="update" id="updated" aria-live="polite">Loading the latest official signals…</p></div>':'</div>',
  '</div>',
  readinessHtml,
+ snowVerdictSection(readiness||null),
  content,
  '<footer class="foot"><p>Conditions and ski operations can change quickly. NWS forecast, nearby snow observations, active alerts and resort-reported operations are distinct sources. A warning is never a promise of powder or safe travel.</p>',
  '<p>Built by <a rel="author" href="https://chrisizworski.com/chris-izworski/">Chris Izworski</a> · © 2026 Chris Izworski · <a href="/michigan-ski-hills/">Michigan Ski Hills</a> · <a href="https://www.weather.gov/">National Weather Service</a></p></footer></main>',
- '<script defer src="/assets/ciz-memory.js?v=20261204-myhills1"></script><script defer src="/assets/ciz-delta.js?v=20261204-myhills1"></script><script defer src="/assets/michigan-ski.js'+(!slug?'?v=20261204-myhills1':'')+'"></script><script defer src="/assets/michigan-ski-decision.js'+(!slug?'?v=carto-20261130-pins':'')+'"></script><script defer src="/assets/visitor-map-links.js"></script>'+(!slug?'<script defer src="/assets/leaflet-1.9.4.js"></script><script defer src="/assets/michigan-ski-map.js?v=carto-20261204-myhills1"></script>':'')+'</body></html>'
+ '<script defer src="/assets/ciz-memory.js?v=20261204-myhills1"></script><script defer src="/assets/ciz-delta.js?v=20261204-myhills1"></script><script defer src="/assets/michigan-ski.js'+(!slug?'?v=20261204-myhills1':'')+'"></script><script defer src="/assets/michigan-ski-decision.js'+(!slug?'?v=carto-20261130-pins':'')+'"></script><script defer src="/assets/michigan-ski-snow-verdict.js?v=20261210-snow-verdict"></script><script defer src="/assets/visitor-map-links.js"></script>'+(!slug?'<script defer src="/assets/leaflet-1.9.4.js"></script><script defer src="/assets/michigan-ski-map.js?v=carto-20261204-myhills1"></script>':'')+'</body></html>'
  ].join('\n');
 }
 function details(r){
  const label=r.kind==='nordic'?'Nordic trail conditions':'snow report';
- const h=r.name+' '+label+' 2026–27';
- const t=r.name+' Snow Report 2026–27 | Chris Izworski';
- const title=t.length<=60?t:(r.name+' Ski Conditions 2026–27').slice(0,60);
- const desc='Check '+r.name+' snow forecasts, lake-effect alerts, ticket links and travel from Detroit or Grand Rapids before planning a 2026–27 ski trip.';
+ const h='Is there snow on the ground at '+r.name+'?';
+ const title=(r.name+' Snow Depth Today | Michigan Ski').slice(0,60);
+ const desc='Check natural snow depth at '+r.name+' using NOAA NOHRSC analysis, NWS hourly conditions and separate resort-reported base and lift status.';
  const area=r.region.replaceAll('-',' ');
  const minutes=(m)=>Math.floor(m/60)+'h '+String(m%60).padStart(2,'0')+'m';
  const wind=({'boyne-mountain':'Wind from the west-northwest has historically favored the Boyne Falls area.',
@@ -231,7 +241,7 @@ function index(){
  '<section class="panel faq"><h2>Michigan ski and lake-effect questions</h2>'+
  HUB_FAQ.map(({q,a})=>'<details><summary>'+esc(q)+'</summary><p>'+esc(a)+'</p></details>').join('')+'</section>'
  ].join('');
- return pageShell({title:hubTitle(officialSourceCount),description:'Dated official lift reports for 17 Michigan ski resorts, with live operating evidence, lake-effect outlooks, drive time and opening plans.',url,h1:canTitleOpen?'Michigan Ski Resorts Open Today: Lifts & Snow':'Michigan ski hills: worth the drive this weekend?',subtitle:'Check which lifts operators report running, then compare NWS forecasts, lake-effect alerts and the drive.',content:html});
+ return pageShell({title:'Michigan Ski Snow Depth Today: Natural Base & Lifts',description:'Compare NOAA natural snow-depth analysis, nearest NWS observations, hourly forecasts and separate operator base and lift reports for 18 Michigan destinations.',url,h1:'Is there actually snow on the ground at Michigan ski resorts today?',subtitle:'Start with observed snow-depth analysis, then compare the forecast and the resort’s separate operating report.',content:html});
 }
 const dry=process.argv.includes('--check');
 function produce(file,content){
@@ -246,8 +256,13 @@ const urls=[base,...RESORTS.map(r=>base+r.slug+'/')];
 for(const sitemap of ['public/sitemap.xml','public/sitemap-winter.xml']){
 let xml=fs.readFileSync(sitemap,'utf8');
 for(const url of urls){
- if(xml.includes('<loc>'+url+'</loc>'))continue;
- xml=xml.replace('</urlset>','  <url><loc>'+url+'</loc><lastmod>'+today+'</lastmod><changefreq>daily</changefreq><priority>'+ (url===base?'0.8':'0.6')+'</priority></url>\n</urlset>');
+ const loc='<loc>'+url+'</loc>';let found=false;
+ xml=xml.replace(/<url>[\s\S]*?<\/url>/g,block=>{
+  if(!block.includes(loc))return block;found=true;
+  if(/<lastmod>[^<]*<\/lastmod>/.test(block))return block.replace(/<lastmod>[^<]*<\/lastmod>/,'<lastmod>'+today+'</lastmod>');
+  return block.replace(loc,loc+'<lastmod>'+today+'</lastmod>');
+ });
+ if(!found)xml=xml.replace('</urlset>','  <url><loc>'+url+'</loc><lastmod>'+today+'</lastmod><changefreq>daily</changefreq><priority>'+ (url===base?'0.8':'0.6')+'</priority></url>\n</urlset>');
 }
 if(dry){if(fs.readFileSync(sitemap,'utf8')!==xml)throw Error('Sitemap out of date');}
 else fs.writeFileSync(sitemap,xml);
