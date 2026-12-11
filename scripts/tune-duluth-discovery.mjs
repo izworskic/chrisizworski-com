@@ -72,25 +72,25 @@ const oldSocialMeta = [
   '<meta property="og:type" content="website">',
   '<meta property="og:url" content="https://chrisizworski.com/duluth-canal-park/">',
   '<meta property="og:image" content="https://commons.wikimedia.org/wiki/Special:Redirect/file/Duluth%20Ship%20Canal-Lighthouse-1000%20footer.jpg">',
-  '<meta property="og:image:alt" content="A 1,000-foot Great Lakes freighter passing under Duluth\\'s Aerial Lift Bridge">',
+  '<meta property="og:image:alt" content="A 1,000-foot Great Lakes freighter passing under Duluth\'s Aerial Lift Bridge">',
   '<meta name="twitter:card" content="summary_large_image">'
-].join('\\n');
+].join('\n');
 const newSocialMeta = [
   '<meta property="og:type" content="website">',
-  `<meta property="og:url" content="${CANONICAL}">`,
+  \`<meta property="og:url" content="\${CANONICAL}">\`,
   '<meta property="og:site_name" content="Chris Izworski">',
-  `<meta property="og:image" content="${SOCIAL_IMAGE}">`,
-  `<meta property="og:image:secure_url" content="${SOCIAL_IMAGE}">`,
+  \`<meta property="og:image" content="\${SOCIAL_IMAGE}">\`,
+  \`<meta property="og:image:secure_url" content="\${SOCIAL_IMAGE}">\`,
   '<meta property="og:image:type" content="image/jpeg">',
   '<meta property="og:image:width" content="1200">',
   '<meta property="og:image:height" content="630">',
-  `<meta property="og:image:alt" content="${SOCIAL_ALT}">`,
+  \`<meta property="og:image:alt" content="\${SOCIAL_ALT}">\`,
   '<meta name="twitter:card" content="summary_large_image">',
-  `<meta name="twitter:title" content="${SOCIAL_TITLE}">`,
-  `<meta name="twitter:description" content="${SOCIAL_DESCRIPTION}">`,
-  `<meta name="twitter:image" content="${SOCIAL_IMAGE}">`,
-  `<meta name="twitter:image:alt" content="${SOCIAL_ALT}">`
-].join('\\n');
+  \`<meta name="twitter:title" content="\${SOCIAL_TITLE}">\`,
+  \`<meta name="twitter:description" content="\${SOCIAL_DESCRIPTION}">\`,
+  \`<meta name="twitter:image" content="\${SOCIAL_IMAGE}">\`,
+  \`<meta name="twitter:image:alt" content="\${SOCIAL_ALT}">\`
+].join('\n');
 html = replaceOnce(html, oldSocialMeta, newSocialMeta, 'social card metadata');
 
 const jsonLdMatch = html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/);
