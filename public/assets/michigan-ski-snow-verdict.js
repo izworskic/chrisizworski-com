@@ -8,6 +8,7 @@ const ERA5_URL='https://open-meteo.com/en/docs/historical-weather-api';
 const fixture=new URLSearchParams(window.location.search).get('snowFixture');
 const validFixtures=new Set(['go','warm-rain','stale']);
 const selectedFixture=validFixtures.has(fixture)?fixture:null;
+if(selectedFixture){let robots=document.querySelector('meta[name="robots"]');if(!robots){robots=document.createElement('meta');robots.name='robots';document.head.appendChild(robots);}robots.content='noindex,nofollow';}
 function escapeHtml(value){return String(value??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));}
 function dateTime(value){
  const date=new Date(value||'');
