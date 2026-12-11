@@ -246,7 +246,7 @@ function index(){
  '<section class="panel faq"><h2>Michigan ski and lake-effect questions</h2>'+
  HUB_FAQ.map(({q,a})=>'<details><summary>'+esc(q)+'</summary><p>'+esc(a)+'</p></details>').join('')+'</section>'
  ].join('');
- return pageShell({title:'Michigan Ski Snow Depth Today: Natural Base & Lifts',description:'Compare NOAA natural snow-depth analysis, nearest NWS observations, hourly forecasts and separate operator base and lift reports for 18 Michigan destinations.',url,h1:'Is there actually snow on the ground at Michigan ski resorts today?',subtitle:'Start with observed snow-depth analysis, then compare the forecast and the resort’s separate operating report.',content:html});
+ return pageShell({title:'Is there snow on Michigan ski hills today? | NOAA snow depth',description:'Compare NOAA natural snow-depth analysis, nearest NWS observations, hourly forecasts and separate operator base and lift reports for 18 Michigan destinations.',url,h1:'Is there actually snow on the ground at Michigan ski resorts today?',subtitle:'Start with observed snow-depth analysis, then compare the forecast and the resort’s separate operating report.',content:html});
 }
 const dry=process.argv.includes('--check');
 function produce(file,content){
