@@ -184,6 +184,7 @@ async function main() {
     assert.match(await page.locator('#xc-match-list article').filter({ hasText: 'Forbush Corner Nordic' }).locator('a').innerText(), /operator grooming report/i);
     await page.locator('#xc-report').selectOption('open');
     await page.locator('#xc-report-time').fill(localDateTime(1));
+    await page.locator('#xc-operator-current').check();
     await page.locator('#xc-forecast-check').check();
     assert.equal(await page.locator('#xc-verdict').getAttribute('data-state'), 'go');
     const goText = await page.locator('#xc-verdict-detail').innerText();
@@ -194,6 +195,7 @@ async function main() {
     assert.equal(await page.locator('#xc-verdict').getAttribute('data-state'), 'caution');
     assert.equal(await page.locator('#xc-report').inputValue(), 'unknown');
     assert.equal(await page.locator('#xc-report-time').inputValue(), '');
+    assert.equal(await page.locator('#xc-operator-current').isChecked(), false);
     assert.equal(await page.locator('#xc-forecast-check').isChecked(), false);
     await page.locator('#xc-trail').selectOption('forbush');
     await page.locator('#xc-report').selectOption('open');
@@ -207,9 +209,12 @@ async function main() {
 
     await page.locator('#xc-report').selectOption('open');
     await page.locator('#xc-report-time').fill(localDateTime(37));
+    await page.locator('#xc-operator-current').uncheck();
     assert.equal(await page.locator('#xc-verdict').getAttribute('data-state'), 'caution');
     assert.match(await page.locator('#xc-verdict-announcement').innerText(), /^CAUTION/);
-    assert.match(await page.locator('#xc-report-age').innerText(), /stale/i);
+    assert.match(await page.locator('#xc-report-age').innerText(), /37\.0 hours/i);
+    await page.locator('#xc-operator-current').check();
+    assert.equal(await page.locator('#xc-verdict').getAttribute('data-state'), 'go');
 
     await page.locator('#xc-reset').click();
     assert.equal(await page.locator('#xc-verdict').getAttribute('data-state'), 'caution');
@@ -225,7 +230,8 @@ async function main() {
       allEightTrails: 'PASS',
       recentUserConfirmedReport: 'GO',
       operatorClosure: 'NO-GO',
-      staleReport: 'CAUTION',
+      olderReportWithoutCurrentOperatorAttestation: 'CAUTION',
+      olderReportWithExplicitCurrentAttestation: 'GO',
       resetToUnknown: 'CAUTION'
     };
 
