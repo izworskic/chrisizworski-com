@@ -56,12 +56,13 @@ const HUB_FAQ=[
 ];
 function snowVerdictSection(resort=null){
  const target=resort?' data-ski-snow-resort="'+esc(resort.slug)+'"':' data-ski-snow-hub';
+ const count=resort?'1':'18';
  const heading=resort?'Is there actually snow on the ground at '+resort.name+'?':'Is there actually snow on the ground at Michigan ski resorts?';
  const intro='Natural snowpack analysis is separate from resort-reported base depth, lift status and the weather forecast. This evidence does not confirm open terrain or safe travel.';
  return '<section class="panel ski-snow-verdict" data-ski-snow-verdict'+target+' aria-labelledby="ski-snow-verdict-title">'+
   '<p class="eyebrow">Natural snowpack · observed analysis, not forecast</p><h2 id="ski-snow-verdict-title">'+esc(heading)+'</h2>'+
   '<p class="ski-snow-intro">'+esc(intro)+'</p><p class="ski-snow-statusline" data-ski-snow-status role="status" aria-live="polite">Loading NOHRSC snow-depth analysis and nearest NWS conditions…</p>'+
-  '<div class="ski-snow-results" data-ski-snow-results></div></section>';
+  '<div class="ski-snow-results" data-ski-snow-results data-count="'+count+'"></div></section>';
 }
 function pageShell({title,description,url,h1,subtitle,content,slug=null}){
  if(title.length>60||description.length>158)throw Error('Search snippet length: '+title+' '+description);
