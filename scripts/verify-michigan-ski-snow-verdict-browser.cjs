@@ -43,6 +43,8 @@ const results=[];
      const status=await page.locator('[data-ski-snow-status]').innerText();
      if(mode.fixture){
       assert.match(status,/FIXTURE MODE/,target.key+' '+width+' '+mode.key+' fixture banner');
+      const robots=await page.locator('meta[name="robots"]').getAttribute('content');
+      assert.match(robots||'',/noindex/,target.key+' '+width+' '+mode.key+' fixture noindex');
       assert.equal(await page.locator('.ski-snow-grade').first().innerText(),mode.grade,target.key+' '+width+' '+mode.key+' verdict');
       if(mode.key==='stale')assert.ok(await page.locator('.ski-snow-stale-note').count()>0,target.key+' stale source note');
       if(mode.key==='warm-rain'&&(target.key==='hub'||target.key==='boyne')){
