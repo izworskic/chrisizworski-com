@@ -774,3 +774,91 @@ test('effectiveDateProblems detects an unmarked same-subject conflict when its d
   ].join('\n');
   assert.deepEqual(effectiveDateProblems(fact, source, text), [current]);
 });
+
+test('effectiveDateProblems fails closed across subject-matched date-statement variants', async () => {
+  const { effectiveDateProblems } = await mod();
+  const check = {
+    from: '2027-02-01',
+    expect: 'Phase II rate adjustments will now take effect on February 1, 2027',
+  };
+  // March 1 is already a legitimate schedule date elsewhere. That must not
+  // suppress a same-subject conflicting statement for the February check.
+  const fact = { schedule: [{ from: check.from }, { from: '2027-03-01' }] };
+  const source = { effectiveDates: [check] };
+  const variants = [
+    ['reviewer: rescheduled', 'Phase II rate adjustments are rescheduled to March 1, 2027.'],
+    ['reviewer: postponed', 'The Phase II rate adjustments were postponed until March 1, 2027.'],
+    ['reviewer: Arabic numeral and wording alias', 'Phase 2 toll adjustments will take effect on March 1, 2027.'],
+    ['moved without an effective-date cue', 'Phase II rate adjustments have been moved to March 1, 2027.'],
+    ['pushed back without an effective-date cue', 'Phase II rate adjustments are pushed back to March 1, 2027.'],
+    ['shifted schedule without an effective-date cue', 'The Phase II rate schedule shifts from February 1 to March 1, 2027.'],
+    ['replacement stated without correction vocabulary', 'March 1, 2027 replaces February 1, 2027 for Phase II rate adjustments.'],
+    ['bare subject-to-date assertion', 'Phase II rate adjustments: March 1, 2027.'],
+    ['date stated as the current value', 'Phase II rate adjustments now fall on March 1, 2027.'],
+    ['scheduled-for phrasing', 'Phase II rate adjustments are scheduled for March 1, 2027.'],
+    ['set-for phrasing', 'Phase II rate adjustments are set for March 1, 2027.'],
+  ];
+  const missed = variants
+    .filter(([, statement]) => effectiveDateProblems(fact, source, statement + '\n' + check.expect).length !== 1)
+    .map(([label]) => label);
+  assert.deepEqual(missed, [], 'missed subject-matched conflicting date variants: ' + missed.join(', '));
+});
+
+test('effectiveDateProblems keeps distinct periods and explicitly historical statements separate', async () => {
+  const { effectiveDateProblems } = await mod();
+  const phaseI = {
+    from: '2025-04-01',
+    expect: 'Bridge rates remain at current Phase I levels (effective since April 1, 2025)',
+  };
+  const phaseII = {
+    from: '2027-02-01',
+    expect: 'The Phase II rate adjustments will now take effect on February 1, 2027',
+  };
+  const phaseFact = { schedule: [{ from: phaseI.from }, { from: phaseII.from }] };
+  const phaseSource = { effectiveDates: [phaseI, phaseII] };
+  const phaseText = [
+    'Phase II rate adjustments will take effect on February 1, 2027.',
+    phaseI.expect + '.',
+  ].join('\n');
+  assert.deepEqual(effectiveDateProblems(phaseFact, phaseSource, phaseText), [],
+    'Phase II must not invalidate the distinct Phase I effective date');
+
+  const current = {
+    from: '2027-02-01',
+    expect: 'Phase II rate adjustments will now take effect on February 1, 2027',
+  };
+  const next = {
+    from: '2027-03-01',
+    expect: 'The next scheduled rate step will take effect on March 1, 2027',
+  };
+  const scheduledFact = { schedule: [{ from: current.from }, { from: next.from }] };
+  const scheduledSource = { effectiveDates: [current, next] };
+  assert.deepEqual(
+    effectiveDateProblems(scheduledFact, scheduledSource, next.expect + '\n' + current.expect),
+    [],
+    'a distinct next scheduled rate step must remain separate'
+  );
+
+  const archived = 'Archived wording: Phase II rate adjustments were scheduled for March 1, 2027.';
+  assert.deepEqual(
+    effectiveDateProblems(
+      { schedule: [{ from: current.from }, { from: next.from }] },
+      { effectiveDates: [current] },
+      archived + '\n' + current.expect
+    ),
+    [],
+    'explicitly archived wording is not a current effective-date statement'
+  );
+
+  const firstYear = { from: '2027-01-01', expect: 'Toll Effective 1/1/2027' };
+  const secondYear = { from: '2028-01-01', expect: 'Toll Effective 1/1/2028' };
+  assert.deepEqual(
+    effectiveDateProblems(
+      { schedule: [{ from: firstYear.from }, { from: secondYear.from }] },
+      { effectiveDates: [firstYear, secondYear] },
+      firstYear.expect + '\n' + secondYear.expect
+    ),
+    [],
+    'a date explicitly covered by another effective-date monitor is a separate period'
+  );
+});
