@@ -272,7 +272,7 @@
       "timeZone": "America/New_York",
       "source": {
         "name": "New York State Thruway Authority: Governor Mario M. Cuomo Bridge toll charts 2024-2027",
-        "url": "https://www.thruway.ny.gov/travelers/tolls/schedules/2024-2027-toll-schedules/gmmcb-toll-charts-2024-2027.pdf"
+        "url": "https://thruway.ny.gov/sites/default/files/2025-07/gmmcb-toll-charts.pdf"
       },
       "lastVerified": "2026-12-11",
       "reviewEveryDays": 120,
@@ -321,7 +321,7 @@
       "timeZone": "America/New_York",
       "source": {
         "name": "New York State Thruway Authority: fixed toll gantry charts, rates effective 1/1/24 and 1/1/27",
-        "url": "https://www.thruway.ny.gov/travelers/tolls/schedules/2024-2027-toll-schedules/gantry-rate-toll-charts.pdf"
+        "url": "https://thruway.ny.gov/sites/default/files/2025-07/gantry-rate-toll-charts.pdf"
       },
       "lastVerified": "2026-12-11",
       "reviewEveryDays": 120,
