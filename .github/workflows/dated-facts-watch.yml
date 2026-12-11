@@ -146,7 +146,7 @@ jobs:
           case "$TEST_RESULT" in passed|failed) ;; *) exit 1 ;; esac
           test "$GITHUB_REF" = refs/heads/main
           branch=dated-facts/auto-fix
-          # Apply data only. Never execute code or shell text from the artifact.
+          # Apply the generated patch as data; never execute artifact content.
           git apply --check --index prepared/proposal.patch
           git apply --index prepared/proposal.patch
           test -n "$BAKE_DAY"
@@ -224,18 +224,6 @@ jobs:
             exit 1
           fi
           existing="$existing_after"
-          git config user.name "dated-facts-watch"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          gh auth setup-git
-          current=$(git ls-remote origin refs/heads/main | cut -f1)
-          test "$current" = "$GITHUB_SHA"
-          old=$(git ls-remote origin "refs/heads/$branch" | cut -f1)
-          existing=$(gh pr list --head "$branch" --base main --state open --json number --jq '.[0].number // empty')
-          if [ -n "$existing" ] && [ "$(gh pr view "$existing" --json isDraft --jq .isDraft)" = false ]; then
-            gh pr ready "$existing" --undo
-          fi
-          git commit -m "Dated facts: proposed update from the weekly source check" >/dev/null
-          git push --force-with-lease="refs/heads/$branch:$old" origin "HEAD:refs/heads/$branch"
           {
             echo "Official source proposal; checked figures and effective dates require human review."
             echo
