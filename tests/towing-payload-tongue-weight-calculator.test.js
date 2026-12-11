@@ -43,3 +43,13 @@ test('Towing calculator flags tongue weight above 15% for a bumper-pull trailer'
   assert.equal(heavyTongue.verdict, 'MARGINAL');
   assert.match(heavyTongue.summary, /above 15%/);
 });
+
+test('Fifth-wheel and gooseneck pin weight uses the 15 to 25% band', () => {
+  const calc = require(path.join(root, 'lib/towing-calc.cjs')).calculateTowingSafety;
+  const fifth = calc({ maxTowLbs: 14000, doorPayloadLbs: 4000, passengersLbs: 300, cargoLbs: 100, hitchLbs: 150, loadedTrailerLbs: 8000, tonguePct: 20, trailerType: 'fifth-wheel' });
+  assert.equal(fifth.remainingPayloadLbs, 1850);
+  assert.equal(fifth.verdict, 'SAFE');
+  const heavyPin = calc({ maxTowLbs: 14000, doorPayloadLbs: 4000, passengersLbs: 300, cargoLbs: 100, hitchLbs: 150, loadedTrailerLbs: 8000, tonguePct: 28, trailerType: 'fifth-wheel' });
+  assert.equal(heavyPin.verdict, 'MARGINAL');
+  assert.match(heavyPin.summary, /above 25%/);
+});
