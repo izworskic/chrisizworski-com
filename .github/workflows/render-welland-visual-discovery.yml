@@ -31,7 +31,8 @@ jobs:
           source = Path("public/assets/welland/photos/hero-algoberta.jpg")
           data = source.read_bytes()
           with Image.open(source) as image:
-              assert image.format == "JPEG", image.format
+              assert image.format in ("JPEG", "MPO"), image.format
+              image.seek(0)
               assert image.size == (1600, 900), image.size
           print("working_master_bytes=" + str(len(data)))
           print("working_master_sha256=" + hashlib.sha256(data).hexdigest())
@@ -88,8 +89,9 @@ jobs:
               "sha256": entry["sourceSha256"]
           })
           entry["evidence"]["originalSource"]["sha256"] = Path("artifacts/welland-canal/original-source-verification.txt").read_text().split("sha256=")[1].splitlines()[0]
-          entry["evidence"]["originalByteVerification"] = "The exact Commons original was downloaded in this run; JPEG format, 4032x3024 dimensions, 3819325-byte count and SHA-1 were verified before visual review. SHA-256 is recorded in the catalog."
-          entry["evidence"]["subjectVerification"] = "The exact Wikimedia original bytes were downloaded and decoded after matching the Commons byte count and SHA-1; the 4032x3024 JPEG depicts Algoberta entering Welland Canal Lock 3. The existing 1600x900 first-party working master was separately decoded and visually inspected."
+          entry["evidence"]["originalSource"]["format"] = "MPO (JPEG-based Multi-Picture Object; decoded primary frame)"
+          entry["evidence"]["originalByteVerification"] = "The exact Commons original was downloaded; its 3819325-byte count and SHA-1 were verified. Pillow identifies the container as MPO (JPEG-based Multi-Picture Object), and the decoded primary frame is 4032x3024. SHA-256 is recorded in the catalog."
+          entry["evidence"]["subjectVerification"] = "The exact Wikimedia original bytes were downloaded and decoded after matching the Commons byte count and SHA-1; Pillow identifies an MPO container with a 4032x3024 JPEG primary frame depicting Algoberta entering Welland Canal Lock 3. The existing 1600x900 first-party JPEG working master was separately decoded and visually inspected."
           entry["evidence"]["sourceInspectionRun"] = {
               "id": int(__import__("os").environ["GITHUB_RUN_ID"]),
               "url": "https://github.com/" + __import__("os").environ["GITHUB_REPOSITORY"] + "/actions/runs/" + __import__("os").environ["GITHUB_RUN_ID"],
