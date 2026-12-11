@@ -129,18 +129,25 @@ def main(argv=None) -> int:
     now = dt.datetime.fromisoformat(args.now.replace("Z", "+00:00")) if args.now else dt.datetime.now(dt.timezone.utc)
     if now.tzinfo is None:
         now = now.replace(tzinfo=dt.timezone.utc)
+    run_errors = 0
     for run in eod.recent_long_runs(now, count=4):
         try:
             payload = build(eod, run, now)
         except eod.NotPublished as err:
             print(json.dumps({"status": "not_published", "run": run.isoformat(), "detail": str(err)}))
             continue
+        except RuntimeError as err:
+            # A mirror errored (e.g. HTTP 503 from AWS) while the others had nothing yet. Fall back to the
+            # older run instead of crashing; fail the job below only if no run could be built.
+            run_errors += 1
+            print(json.dumps({"status": "run_error", "run": run.isoformat(), "detail": str(err)}))
+            continue
         args.output.parent.mkdir(parents=True, exist_ok=True)
         args.output.write_bytes(gzip.compress(json.dumps(payload, separators=(",", ":")).encode("utf-8"), mtime=0))
         print(json.dumps({"status": "ok", "run": payload["run"], "mirror": payload["mirror"], "bytes": args.output.stat().st_size}))
         return 0
-    print(json.dumps({"status": "not_published"}))
-    return 0
+    print(json.dumps({"status": "not_published", "run_errors": run_errors}))
+    return 1 if run_errors else 0
 
 
 if __name__ == "__main__":

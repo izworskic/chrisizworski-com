@@ -5988,6 +5988,870 @@
       "searchEvidence": {
         "status": "not-measured"
       }
+    },
+    {
+      "id": "i70-mountain-corridor",
+      "name": "I-70 Mountain Corridor: Eisenhower Tunnel & Vail Pass",
+      "canonical": "https://chrisizworski.com/i70-mountain-corridor/",
+      "aliases": [],
+      "kind": "flagship-live",
+      "cluster": "transportation",
+      "primaryIntent": "Check live Colorado I-70 Eisenhower Tunnel & Vail Pass NWS winter/wind weather context, Code 15/16 Traction Law compliance, fines, and 13'11\" height rules.",
+      "seasons": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "geographies": [
+        "colorado-i70-corridor"
+      ],
+      "personas": [
+        "driver",
+        "skier",
+        "traveler",
+        "commercial-driver"
+      ],
+      "networkRole": "corridor",
+      "searchTreatment": {
+        "status": "launch",
+        "note": "G-062 national mountain corridor decision & winter compliance tool."
+      },
+      "searchEvidence": {
+        "status": "not-measured"
+      }
+    },
+    {
+      "id": "bay-area-bridge-tolls",
+      "name": "SF Bay Area Bridge Tolls 2026: Bay Bridge & All 7 Spans",
+      "canonical": "https://chrisizworski.com/bay-area-bridge-tolls/",
+      "aliases": [],
+      "kind": "flagship-live",
+      "cluster": "transportation",
+      "primaryIntent": "Calculate 2026 BATA bridge tolls ($8.50 standard, $4.25 HOV 3+ carpool), tolled direction by span, and live Bay NWS fog/wind context across all 7 state bridges.",
+      "seasons": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "geographies": [
+        "california-san-francisco-bay"
+      ],
+      "personas": [
+        "driver",
+        "commuter",
+        "traveler",
+        "commercial-driver"
+      ],
+      "networkRole": "bridge",
+      "searchTreatment": {
+        "status": "launch",
+        "note": "G-063 evergreen California Bay Area 7-span bridge toll tool complementing Golden Gate Bridge."
+      },
+      "searchEvidence": {
+        "status": "not-measured"
+      }
+    },
+    {
+      "id": "grass-seed-germination-timing",
+      "name": "When to Plant Grass Seed by ZIP | Soil Temp Calculator",
+      "canonical": "https://chrisizworski.com/grass-seed-germination-timing/",
+      "aliases": [],
+      "kind": "focused-live-acquisition",
+      "cluster": "gardening",
+      "primaryIntent": "Check 5-day average topsoil temperature by U.S. ZIP for planting tall fescue, Kentucky bluegrass, ryegrass, Bermuda, or Zoysia grass seed plus pre-emergent conflict alerts.",
+      "seasons": [
+        2,
+        3,
+        4,
+        5,
+        6,
+        8,
+        9,
+        10
+      ],
+      "geographies": [
+        "united-states"
+      ],
+      "personas": [
+        "homeowner",
+        "lawn-care",
+        "gardener"
+      ],
+      "networkRole": "destination",
+      "searchTreatment": {
+        "status": "launch",
+        "note": "G-064 national lawn care & seeding timing acquisition tool paired with Soil Temperature & Crabgrass Timing."
+      },
+      "searchEvidence": {
+        "status": "not-measured"
+      }
+    },
+    {
+      "id": "florida-sunpass-tolls",
+      "name": "Florida SunPass vs Toll-By-Plate Calculator (2026)",
+      "canonical": "https://chrisizworski.com/florida-sunpass-tolls/",
+      "aliases": [],
+      "kind": "flagship-live",
+      "cluster": "transportation",
+      "primaryIntent": "Compare 2026 Florida SunPass, physical E-ZPass, MCO Visitor Toll Pass, SunPass Mini, Toll-By-Plate, and rental-car daily plate-pass surcharges across Florida highways.",
+      "seasons": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "geographies": [
+        "florida-statewide"
+      ],
+      "personas": [
+        "driver",
+        "traveler",
+        "vacationer",
+        "commuter"
+      ],
+      "networkRole": "corridor",
+      "searchTreatment": {
+        "status": "launch",
+        "note": "G-067 national tourist & rental-car Florida SunPass vs Toll-By-Plate calculator."
+      },
+      "searchEvidence": {
+        "status": "not-measured"
+      }
+    },
+    {
+      "id": "donner-pass-i80-conditions",
+      "name": "I-80 Donner Pass & Tahoe Chain Control (R1, R2, R3)",
+      "canonical": "https://chrisizworski.com/donner-pass-i80-conditions/",
+      "aliases": [],
+      "kind": "flagship-live",
+      "cluster": "transportation",
+      "primaryIntent": "Check live Sierra Nevada NWS weather at I-80 Donner Pass and US-50 Echo Summit paired with Caltrans R1/R2/R3 chain control and 6/32 inch snow tire checks.",
+      "seasons": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        10,
+        11,
+        12
+      ],
+      "geographies": [
+        "california-sierra-donner-pass"
+      ],
+      "personas": [
+        "driver",
+        "skier",
+        "traveler",
+        "commercial-driver"
+      ],
+      "networkRole": "corridor",
+      "searchTreatment": {
+        "status": "launch",
+        "note": "G-068 Sierra Nevada mountain pass weather & Caltrans chain control tool."
+      },
+      "searchEvidence": {
+        "status": "not-measured"
+      }
+    },
+    {
+      "id": "ezpass-states-compatibility",
+      "name": "E-ZPass States Map & Toll Tag Compatibility Checker",
+      "canonical": "https://chrisizworski.com/ezpass-states-compatibility/",
+      "aliases": [],
+      "kind": "flagship-live",
+      "cluster": "transportation",
+      "primaryIntent": "Check toll tag compatibility for E-ZPass, I-PASS, SunPass PRO, SunPass Mini, E-PASS Uni, NC Quick Pass, TollTag, EZ TAG, K-TAG, PIKEPASS, and FasTrak across U.S. states.",
+      "seasons": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "geographies": [
+        "united-states"
+      ],
+      "personas": [
+        "driver",
+        "traveler",
+        "commuter"
+      ],
+      "networkRole": "hub",
+      "searchTreatment": {
+        "status": "launch",
+        "note": "G-069 national E-ZPass & multi-state transponder compatibility hub routing into state toll tools."
+      },
+      "searchEvidence": {
+        "status": "not-measured"
+      }
+    },
+    {
+      "id": "texas-toll-tag-calculator",
+      "name": "Texas Toll Tag Calculator: TxTag to EZ TAG & NTTA",
+      "canonical": "https://chrisizworski.com/texas-toll-tag-calculator/",
+      "aliases": [],
+      "kind": "flagship-live",
+      "cluster": "transportation",
+      "primaryIntent": "Compare Texas HCTRA EZ TAG (including migrated TxTag), NTTA TollTag, PIKEPASS, K-TAG, SunPass PRO, and ZipCash Pay-by-Mail surcharges across DFW, Houston, and Austin.",
+      "seasons": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "geographies": [
+        "texas-statewide"
+      ],
+      "personas": [
+        "driver",
+        "commuter",
+        "traveler"
+      ],
+      "networkRole": "corridor",
+      "searchTreatment": {
+        "status": "launch",
+        "note": "G-070 Texas TxTag-to-HCTRA transition, NTTA ZipCash savings, and tag interoperability calculator."
+      },
+      "searchEvidence": {
+        "status": "not-measured"
+      }
+    },
+    {
+      "id": "lawn-watering-schedule-by-zip",
+      "name": "Lawn Watering Schedule by ZIP | Sprinkler Runtime",
+      "canonical": "https://chrisizworski.com/lawn-watering-schedule-by-zip/",
+      "aliases": [],
+      "kind": "focused-live-acquisition",
+      "cluster": "gardening",
+      "primaryIntent": "Calculate weekly and per-zone sprinkler runtimes by U.S. ZIP using live 7-day NWS rainfall and heat forecasts, head precipitation rate, and clay/sand soil split.",
+      "seasons": [
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "geographies": [
+        "united-states"
+      ],
+      "personas": [
+        "homeowner",
+        "lawn-care",
+        "gardener"
+      ],
+      "networkRole": "destination",
+      "searchTreatment": {
+        "status": "launch",
+        "note": "G-071 national lawn irrigation calculator paired with Soil Temp & Grass Seed tools."
+      },
+      "searchEvidence": {
+        "status": "not-measured"
+      }
+    },
+    {
+      "id": "pennsylvania-turnpike-tolls",
+      "name": "PA Turnpike Toll Calculator 2026: E-ZPass vs Toll By Plate",
+      "canonical": "https://chrisizworski.com/pennsylvania-turnpike-tolls/",
+      "aliases": [],
+      "kind": "focused-live-acquisition",
+      "cluster": "transportation",
+      "primaryIntent": "Calculate 2026 Pennsylvania Turnpike I-76 and I-476 fares comparing E-ZPass vs Toll By Plate under Open Road Tolling gantry rules across vehicle classes.",
+      "seasons": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12],
+      "geographies": ["pennsylvania-statewide", "mid-atlantic"],
+      "personas": ["driver", "commuter", "traveler", "commercial-driver"],
+      "networkRole": "corridor",
+      "searchTreatment": {
+        "status": "launch",
+        "note": "G-072 PA Turnpike E-ZPass vs Toll By Plate calculator integrated into the Saved U.S. Crossings network."
+      },
+      "searchEvidence": {
+        "status": "not-measured"
+      }
+    },
+    {
+      "id": "illinois-ipass-toll-calculator",
+      "name": "Illinois Tollway I-PASS & Chicago Skyway Toll 2026",
+      "canonical": "https://chrisizworski.com/illinois-ipass-toll-calculator/",
+      "aliases": [],
+      "kind": "focused-live-acquisition",
+      "cluster": "transportation",
+      "primaryIntent": "Calculate 2026 Illinois Tollway I-PASS vs Pay By Plate fares, track the 14-day missed-toll grace period, check E-ZPass reciprocity, and estimate Chicago Skyway Bridge tolls.",
+      "seasons": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12],
+      "geographies": ["illinois-chicagoland", "midwest"],
+      "personas": ["driver", "commuter", "traveler", "commercial-driver"],
+      "networkRole": "corridor",
+      "searchTreatment": {
+        "status": "launch",
+        "note": "G-073 Illinois Tollway I-PASS, missed-toll grace period, and Chicago Skyway calculator."
+      },
+      "searchEvidence": {
+        "status": "not-measured"
+      }
+    },
+    {
+      "id": "snoqualmie-pass-i90-conditions",
+      "name": "Snoqualmie Pass (I-90) & Stevens Pass Chain Rules",
+      "canonical": "https://chrisizworski.com/snoqualmie-pass-i90-conditions/",
+      "aliases": [],
+      "kind": "flagship-live",
+      "cluster": "transportation",
+      "primaryIntent": "Check live NOAA/NWS Cascade weather conditions at Snoqualmie Pass (I-90) and Stevens Pass (US-2), WSDOT traction and chain requirements, and AWD carry rules.",
+      "seasons": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12],
+      "geographies": ["washington-cascades", "pacific-northwest"],
+      "personas": ["driver", "commuter", "traveler", "commercial-driver"],
+      "networkRole": "corridor",
+      "searchTreatment": {
+        "status": "launch",
+        "note": "G-074 live NWS Cascade mountain pass weather and WSDOT chain/traction advisor."
+      },
+      "searchEvidence": {
+        "status": "not-measured"
+      }
+    },
+    {
+      "id": "nj-turnpike-parkway-tolls",
+      "name": "NJ Turnpike & Garden State Parkway Toll Calculator 2026",
+      "canonical": "https://chrisizworski.com/nj-turnpike-parkway-tolls/",
+      "aliases": [],
+      "kind": "focused-live-acquisition",
+      "cluster": "transportation",
+      "primaryIntent": "Calculate 2026 New Jersey Turnpike exit-to-exit fares and Garden State Parkway barrier tolls, comparing NJ E-ZPass off-peak discounts against out-of-state E-ZPass and cash/invoice rates.",
+      "seasons": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12],
+      "geographies": ["new-jersey-statewide", "northeast"],
+      "personas": ["driver", "commuter", "traveler", "commercial-driver"],
+      "networkRole": "corridor",
+      "searchTreatment": {
+        "status": "launch",
+        "note": "G-075 NJ Turnpike & Garden State Parkway calculator linked to E-ZPass compatibility and PA Turnpike."
+      },
+      "searchEvidence": {
+        "status": "not-measured"
+      }
+    },
+    {
+      "id": "lawn-fertilizer-seed-calculator",
+      "name": "Lawn Fertilizer, Grass Seed & Topsoil Bag Calculator",
+      "canonical": "https://chrisizworski.com/lawn-fertilizer-seed-calculator/",
+      "aliases": [],
+      "kind": "focused-live-acquisition",
+      "cluster": "gardening",
+      "primaryIntent": "Compute exact lawn fertilizer pounds and bags from square footage and N-P-K ratio, grass seed bag counts for overseeding vs bare soil, and topsoil or compost cubic yards.",
+      "seasons": [3, 4, 5, 6, 7, 8, 9, 10],
+      "geographies": ["united-states"],
+      "personas": ["homeowner", "lawn-care", "gardener"],
+      "networkRole": "destination",
+      "searchTreatment": {
+        "status": "launch",
+        "note": "G-076 high-intent lawn materials calculator paired with Soil Temp, Grass Seed Timing, and Lawn Watering."
+      },
+      "searchEvidence": {
+        "status": "not-measured"
+      }
+    },
+    {
+      "id": "growing-degree-days-by-zip",
+      "name": "Growing Degree Days (GDD 50) & Grub Timing by ZIP",
+      "canonical": "https://chrisizworski.com/growing-degree-days-by-zip/",
+      "aliases": [],
+      "kind": "flagship-live",
+      "cluster": "gardening",
+      "primaryIntent": "Track year-to-date and 7-day projected Base 50F Growing Degree Days (GDD) by U.S. ZIP using live NOAA ACIS and NWS grids for crabgrass, grubs, Japanese beetles, and lawn pests.",
+      "seasons": [3, 4, 5, 6, 7, 8, 9, 10],
+      "geographies": ["united-states"],
+      "personas": ["homeowner", "lawn-care", "gardener"],
+      "networkRole": "destination",
+      "searchTreatment": {
+        "status": "launch",
+        "note": "G-077 NOAA ACIS + NWS Base-50 GDD tracker linked across the seasonal lawn timing cluster."
+      },
+      "searchEvidence": {
+        "status": "not-measured"
+      }
+    },
+    {
+      "id": "ohio-indiana-turnpike-tolls",
+      "name": "Ohio Turnpike & Indiana Toll Road Calculator (2026)",
+      "canonical": "https://chrisizworski.com/ohio-indiana-turnpike-tolls/",
+      "aliases": [],
+      "kind": "focused-live-acquisition",
+      "cluster": "transportation",
+      "primaryIntent": "Calculate 2026 I-80/I-90 Ohio Turnpike directional E-ZPass vs cash/plate fares, Indiana Toll Road plaza rates, and end-to-end Chicago-to-Northeast corridor toll totals.",
+      "seasons": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12],
+      "geographies": ["ohio-indiana", "midwest"],
+      "personas": ["driver", "commuter", "traveler", "commercial-driver"],
+      "networkRole": "corridor",
+      "searchTreatment": {
+        "status": "launch",
+        "note": "G-078 I-80/I-90 Ohio Turnpike & Indiana Toll Road calculator linking Illinois I-PASS to PA Turnpike."
+      },
+      "searchEvidence": {
+        "status": "not-measured"
+      }
+    },
+    {
+      "id": "heat-index-outdoor-safety-by-zip",
+      "name": "Heat Index, Wind Chill & Hot Pavement Safety by ZIP",
+      "canonical": "https://chrisizworski.com/heat-index-outdoor-safety-by-zip/",
+      "aliases": [],
+      "kind": "flagship-live",
+      "cluster": "outdoor-timing",
+      "primaryIntent": "Check live hourly NOAA Heat Index, NWS Wind Chill, estimated sunny asphalt dog-paw burn temperatures, and outdoor work/sports safety windows for any U.S. ZIP code.",
+      "seasons": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12],
+      "geographies": ["united-states"],
+      "personas": ["homeowner", "runner", "dog-owner", "outdoor-worker"],
+      "networkRole": "destination",
+      "searchTreatment": {
+        "status": "launch",
+        "note": "G-079 evergreen national hourly NWS heat/cold/pavement safety calculator."
+      },
+      "searchEvidence": {
+        "status": "not-measured"
+      }
+    },
+    {
+      "id": "ny-thruway-tolls",
+      "name": "NY Thruway & Mario Cuomo Bridge Toll Calculator 2026",
+      "canonical": "https://chrisizworski.com/ny-thruway-tolls/",
+      "aliases": [],
+      "kind": "focused-live-acquisition",
+      "cluster": "transportation",
+      "primaryIntent": "Estimate 2026 New York State Thruway cashless gantry fares and Gov. Mario M. Cuomo Bridge rates comparing NY E-ZPass vs non-NY E-ZPass and Tolls by Mail.",
+      "seasons": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12],
+      "geographies": ["new-york-statewide", "northeast"],
+      "personas": ["driver", "commuter", "traveler", "commercial-driver"],
+      "networkRole": "corridor",
+      "searchTreatment": {
+        "status": "launch",
+        "note": "G-081 NY Thruway & Cuomo Bridge calculator completing I-90 corridor eastward."
+      },
+      "searchEvidence": {
+        "status": "not-measured"
+      }
+    },
+    {
+      "id": "mass-pike-tolls",
+      "name": "Mass Pike (I-90) & Boston Tunnel Toll Calculator 2026",
+      "canonical": "https://chrisizworski.com/mass-pike-tolls/",
+      "aliases": [],
+      "kind": "focused-live-acquisition",
+      "cluster": "transportation",
+      "primaryIntent": "Calculate 2026 MassDOT EZDriveMA All-Electronic Tolling across I-90 Mass Pike, Boston Harbor Tunnels, and Tobin Bridge comparing E-ZPass MA vs non-MA tags and Pay By Plate.",
+      "seasons": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12],
+      "geographies": ["massachusetts-statewide", "new-england"],
+      "personas": ["driver", "commuter", "traveler"],
+      "networkRole": "corridor",
+      "searchTreatment": {
+        "status": "launch",
+        "note": "G-082 Mass Pike I-90 & Boston Harbor Tunnel 3-tier calculator."
+      },
+      "searchEvidence": {
+        "status": "not-measured"
+      }
+    },
+    {
+      "id": "frozen-pipe-risk-by-zip",
+      "name": "Frozen Pipe Risk & Faucet Drip Calculator by ZIP",
+      "canonical": "https://chrisizworski.com/frozen-pipe-risk-by-zip/",
+      "aliases": [],
+      "kind": "flagship-live",
+      "cluster": "outdoor-timing",
+      "primaryIntent": "Inspect live 72-hour NOAA NWS sub-28F duration and consecutive freeze hours by U.S. ZIP code adjusted for exterior walls, crawlspaces, garages, and thermostat temperature.",
+      "seasons": [1, 2, 3, 11, 12],
+      "geographies": ["united-states"],
+      "personas": ["homeowner", "renter", "property-manager"],
+      "networkRole": "destination",
+      "searchTreatment": {
+        "status": "launch",
+        "note": "G-083 live 72-hour NWS plumbing freeze advisor for winter cold snaps."
+      },
+      "searchEvidence": {
+        "status": "not-measured"
+      }
+    },
+    {
+      "id": "driveway-ice-melt-calculator",
+      "name": "Driveway Ice Melt & Rock Salt Calculator by Temp",
+      "canonical": "https://chrisizworski.com/driveway-ice-melt-calculator/",
+      "aliases": [],
+      "kind": "focused-live-acquisition",
+      "cluster": "outdoor-timing",
+      "primaryIntent": "Compare rock salt, calcium chloride, magnesium chloride, potassium chloride, and CMA pet-safe ice melt by temperature floor and calculate exact pounds and bags by driveway size.",
+      "seasons": [1, 2, 3, 11, 12],
+      "geographies": ["united-states"],
+      "personas": ["homeowner", "property-manager"],
+      "networkRole": "destination",
+      "searchTreatment": {
+        "status": "launch",
+        "note": "G-084 winter driveway ice-melt temperature guard and bag sizing calculator."
+      },
+      "searchEvidence": {
+        "status": "not-measured"
+      }
+    },
+    {
+      "id": "delaware-i95-tolls",
+      "name": "Delaware I-95, Route 1 & Memorial Bridge Tolls 2026",
+      "canonical": "https://chrisizworski.com/delaware-i95-tolls/",
+      "aliases": [],
+      "kind": "focused-live-acquisition",
+      "cluster": "transportation",
+      "primaryIntent": "Calculate 2026 Delaware I-95 Newark Plaza, southbound-only Delaware Memorial Bridge, and DE Route 1 weekday vs weekend beach tolls.",
+      "seasons": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12],
+      "geographies": ["delaware-statewide", "mid-atlantic"],
+      "personas": ["driver", "traveler", "commuter"],
+      "networkRole": "corridor",
+      "searchTreatment": {
+        "status": "launch",
+        "note": "G-085 Delaware I-95, Memorial Bridge, and Route 1 weekend toll calculator."
+      },
+      "searchEvidence": {
+        "status": "not-measured"
+      }
+    },
+    {
+      "id": "virginia-express-lanes-tolls",
+      "name": "Virginia E-ZPass Flex, I-95/I-66 & Dulles Tolls 2026",
+      "canonical": "https://chrisizworski.com/virginia-express-lanes-tolls/",
+      "aliases": [],
+      "kind": "focused-live-acquisition",
+      "cluster": "transportation",
+      "primaryIntent": "Verify HOV-3+ free eligibility with E-ZPass Flex vs solo dynamic toll estimates on Northern Virginia I-95, I-395, I-495, I-66 Express Lanes, and fixed Dulles Toll Road plazas.",
+      "seasons": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12],
+      "geographies": ["virginia-northern", "mid-atlantic"],
+      "personas": ["driver", "commuter", "traveler"],
+      "networkRole": "corridor",
+      "searchTreatment": {
+        "status": "launch",
+        "note": "G-086 Virginia E-ZPass Flex HOV-3+ and Express Lanes estimator."
+      },
+      "searchEvidence": {
+        "status": "not-measured"
+      }
+    },
+    {
+      "id": "roof-snow-load-ice-dam-by-zip",
+      "name": "Roof Snow Load & Ice Dam Risk Calculator by ZIP",
+      "canonical": "https://chrisizworski.com/roof-snow-load-ice-dam-by-zip/",
+      "aliases": [],
+      "kind": "flagship-live",
+      "cluster": "outdoor-timing",
+      "primaryIntent": "Calculate roof snow psf load and total tonnage across snow densities paired with live 7-day NWS freeze-thaw cycles and rain-on-snow ice-dam risk by U.S. ZIP.",
+      "seasons": [1, 2, 3, 11, 12],
+      "geographies": ["united-states"],
+      "personas": ["homeowner", "property-manager"],
+      "networkRole": "destination",
+      "searchTreatment": {
+        "status": "launch",
+        "note": "G-087 live NWS freeze-thaw ice dam and roof snow psf calculator."
+      },
+      "searchEvidence": {
+        "status": "not-measured"
+      }
+    },
+    {
+      "id": "heating-cooling-degree-days-by-zip",
+      "name": "Heating & Cooling Degree Days (HDD/CDD) by ZIP",
+      "canonical": "https://chrisizworski.com/heating-cooling-degree-days-by-zip/",
+      "aliases": [],
+      "kind": "flagship-live",
+      "cluster": "outdoor-timing",
+      "primaryIntent": "Track YTD, trailing 30-day, and 7-day forecast Base 65F Heating and Cooling Degree Days by U.S. ZIP via NOAA ACIS and NWS plus weather-normalize utility bills.",
+      "seasons": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12],
+      "geographies": ["united-states"],
+      "personas": ["homeowner", "energy-planner"],
+      "networkRole": "destination",
+      "searchTreatment": {
+        "status": "launch",
+        "note": "G-088 NOAA ACIS + NWS Base 65F HDD/CDD energy benchmark tool."
+      },
+      "searchEvidence": {
+        "status": "not-measured"
+      }
+    },
+    {
+      "id": "georgia-nc-toll-calculator",
+      "name": "Georgia Peach Pass & NC Quick Pass Toll Guide 2026",
+      "canonical": "https://chrisizworski.com/georgia-nc-toll-calculator/",
+      "aliases": [],
+      "kind": "focused-live-acquisition",
+      "cluster": "transportation",
+      "primaryIntent": "Compare Georgia Peach Pass Express Lanes, NC Quick Pass Triangle/Monroe/I-77 Express tolls, HOV-3+ rules, and E-ZPass/SunPass PRO reciprocity.",
+      "seasons": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12],
+      "geographies": ["georgia-north-carolina", "southeast"],
+      "personas": ["driver", "commuter", "traveler"],
+      "networkRole": "corridor",
+      "searchTreatment": {
+        "status": "launch",
+        "note": "G-089 Georgia Peach Pass & NC Quick Pass toll & reciprocity guide."
+      },
+      "searchEvidence": {
+        "status": "not-measured"
+      }
+    },
+    {
+      "id": "kansas-oklahoma-colorado-tolls",
+      "name": "K-TAG, Oklahoma PIKEPASS & Colorado E-470 Tolls 2026",
+      "canonical": "https://chrisizworski.com/kansas-oklahoma-colorado-tolls/",
+      "aliases": [],
+      "kind": "focused-live-acquisition",
+      "cluster": "transportation",
+      "primaryIntent": "Compare Kansas Turnpike K-TAG, Oklahoma Turner/Will Rogers PIKEPASS, and Colorado E-470 ExpressToll fares vs double-rate cashless plate invoicing.",
+      "seasons": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12],
+      "geographies": ["kansas-oklahoma-colorado", "central-us"],
+      "personas": ["driver", "traveler", "commercial-driver"],
+      "networkRole": "corridor",
+      "searchTreatment": {
+        "status": "launch",
+        "note": "G-090 Central Plains & Denver E-470 cashless toll calculator."
+      },
+      "searchEvidence": {
+        "status": "not-measured"
+      }
+    },
+    {
+      "id": "socal-fastrak-toll-calculator",
+      "name": "SoCal FasTrak: The Toll Roads & 91 Express Tolls 2026",
+      "canonical": "https://chrisizworski.com/socal-fastrak-toll-calculator/",
+      "aliases": [],
+      "kind": "focused-live-acquisition",
+      "cluster": "transportation",
+      "primaryIntent": "Estimate Southern California FasTrak vs One-Time-Toll and FasTrak Flex HOV-3+ fares across OC SR-73/133/241/261, 91 Express Lanes, and LA Metro I-10/I-110.",
+      "seasons": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12],
+      "geographies": ["california-southern", "west-coast"],
+      "personas": ["driver", "commuter", "traveler"],
+      "networkRole": "corridor",
+      "searchTreatment": {
+        "status": "launch",
+        "note": "G-091 SoCal FasTrak & 91 Express Lanes calculator completing statewide CA toll coverage."
+      },
+      "searchEvidence": {
+        "status": "not-measured"
+      }
+    },
+    {
+      "id": "washington-good-to-go-tolls",
+      "name": "WA Good To Go! Tolls: SR-520, Tacoma Narrows & I-405",
+      "canonical": "https://chrisizworski.com/washington-good-to-go-tolls/",
+      "aliases": [],
+      "kind": "focused-live-acquisition",
+      "cluster": "transportation",
+      "primaryIntent": "Compare WSDOT Good To Go! Pass vs Pay By Plate and Pay By Mail tolls on SR-520 Floating Bridge, eastbound Tacoma Narrows, SR-99 Tunnel, and I-405 Express Lanes.",
+      "seasons": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12],
+      "geographies": ["washington-puget-sound", "pacific-northwest"],
+      "personas": ["driver", "commuter", "traveler"],
+      "networkRole": "corridor",
+      "searchTreatment": {
+        "status": "launch",
+        "note": "G-092 WSDOT Good To Go! calculator paired with Snoqualmie Pass and Oregon I-5."
+      },
+      "searchEvidence": {
+        "status": "not-measured"
+      }
+    },
+    {
+      "id": "road-trip-gas-ev-cost-calculator",
+      "name": "Road Trip Gas vs. EV Charging & Toll Cost Calculator",
+      "canonical": "https://chrisizworski.com/road-trip-gas-ev-cost-calculator/",
+      "aliases": [],
+      "kind": "focused-live-acquisition",
+      "cluster": "transportation",
+      "primaryIntent": "Compare side-by-side gas fuel expense vs EV home and DC fast-charging road trip totals, winter EV range penalties, corridor tolls, and per-person splits.",
+      "seasons": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12],
+      "geographies": ["united-states"],
+      "personas": ["driver", "traveler", "commuter"],
+      "networkRole": "destination",
+      "searchTreatment": {
+        "status": "launch",
+        "note": "G-093 road trip gas vs EV & toll cost estimator linking into state toll guides."
+      },
+      "searchEvidence": {
+        "status": "not-measured"
+      }
+    },
+    {
+      "id": "towing-payload-tongue-weight-calculator",
+      "name": "Trailer Towing Capacity, Payload & Tongue Weight Calc",
+      "canonical": "https://chrisizworski.com/towing-payload-tongue-weight-calculator/",
+      "aliases": [],
+      "kind": "focused-live-acquisition",
+      "cluster": "transportation",
+      "primaryIntent": "Validate truck or SUV door-jamb payload margin, trailer tongue weight %, weight-distribution hitch impact, and max tow headroom before RV or boat travel.",
+      "seasons": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12],
+      "geographies": ["united-states"],
+      "personas": ["driver", "rv-owner", "traveler"],
+      "networkRole": "destination",
+      "searchTreatment": {
+        "status": "launch",
+        "note": "G-094 towing payload & tongue weight verifier cross-linked with mountain passes & Mackinac RV wind."
+      },
+      "searchEvidence": {
+        "status": "not-measured"
+      }
+    },
+    {
+      "id": "new-england-i95-tolls",
+      "name": "Maine & New Hampshire Turnpike I-95 Toll Calc 2026",
+      "canonical": "https://chrisizworski.com/new-england-i95-tolls/",
+      "aliases": [],
+      "kind": "focused-live-acquisition",
+      "cluster": "transportation",
+      "primaryIntent": "Calculate 2026 Maine Turnpike (York–Portland–Augusta) and NH Turnpike I-95 Hampton Plaza fares comparing in-state E-ZPass vs out-of-state E-ZPass and cash.",
+      "seasons": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12],
+      "geographies": ["maine-new-hampshire", "new-england"],
+      "personas": ["driver", "traveler", "commuter"],
+      "networkRole": "corridor",
+      "searchTreatment": {
+        "status": "launch",
+        "note": "G-095 Maine & NH I-95 Turnpikes calculator completing New England I-95 northward."
+      },
+      "searchEvidence": {
+        "status": "not-measured"
+      }
+    },
+    {
+      "id": "oregon-i5-mountain-passes",
+      "name": "Siskiyou Pass (I-5) & Mt. Hood Chain Rules & Weather",
+      "canonical": "https://chrisizworski.com/oregon-i5-mountain-passes/",
+      "aliases": [],
+      "kind": "flagship-live",
+      "cluster": "transportation",
+      "primaryIntent": "Check live NOAA NWS mountain forecasts for Siskiyou Pass (I-5), Santiam Pass (US-20), and Mt. Hood Government Camp (US-26) paired with ODOT chain and traction-tire compliance.",
+      "seasons": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12],
+      "geographies": ["oregon-cascades", "pacific-northwest"],
+      "personas": ["driver", "traveler", "commercial-driver"],
+      "networkRole": "corridor",
+      "searchTreatment": {
+        "status": "launch",
+        "note": "G-096 live NWS Oregon Cascade & I-5 Siskiyou Pass winter weather & ODOT chain checker."
+      },
+      "searchEvidence": {
+        "status": "not-measured"
+      }
+    },
+    {
+      "id": "mulch-gravel-landscape-calculator",
+      "name": "Mulch, Gravel & River Rock Cubic Yard Bag Calculator",
+      "canonical": "https://chrisizworski.com/mulch-gravel-landscape-calculator/",
+      "aliases": [],
+      "kind": "focused-live-acquisition",
+      "cluster": "gardening",
+      "primaryIntent": "Calculate bulk cubic yards, estimated short tons, retail 2-cu-ft or 0.5-cu-ft bags, and bulk vs bagged cost for hardwood mulch, pea gravel, crushed stone, and river rock.",
+      "seasons": [3, 4, 5, 6, 7, 8, 9, 10],
+      "geographies": ["united-states"],
+      "personas": ["homeowner", "gardener", "lawn-care"],
+      "networkRole": "destination",
+      "searchTreatment": {
+        "status": "launch",
+        "note": "G-097 landscape mulch, gravel, and stone cubic yardage and truck-tonnage calculator."
+      },
+      "searchEvidence": {
+        "status": "not-measured"
+      }
+    },
+    {
+      "id": "lawn-lime-soil-ph-calculator",
+      "name": "Lawn Lime & Soil pH Amendment Calculator (Per 1k sq ft)",
+      "canonical": "https://chrisizworski.com/lawn-lime-soil-ph-calculator/",
+      "aliases": [],
+      "kind": "focused-live-acquisition",
+      "cluster": "gardening",
+      "primaryIntent": "Calculate pelletized limestone or elemental sulfur pounds and 40-lb bags by current/target pH and sandy/loam/clay soil buffer with 50 lb/1k split-application guidance.",
+      "seasons": [3, 4, 5, 8, 9, 10, 11],
+      "geographies": ["united-states"],
+      "personas": ["homeowner", "lawn-care", "gardener"],
+      "networkRole": "destination",
+      "searchTreatment": {
+        "status": "launch",
+        "note": "G-098 lawn soil pH lime & sulfur amendment calculator integrated into the lawn suite."
+      },
+      "searchEvidence": {
+        "status": "not-measured"
+      }
+    },
+    {
+      "id": "generator-wattage-sizing-calculator",
+      "name": "Home Generator Wattage & Backup Power Sizing Calc",
+      "canonical": "https://chrisizworski.com/generator-wattage-sizing-calculator/",
+      "aliases": [],
+      "kind": "focused-live-acquisition",
+      "cluster": "outdoor-timing",
+      "primaryIntent": "Size a backup portable or home generator from essential winter/summer circuits (furnace blower, well pump, sump pump, fridge) accounting for motor starting surge watts and 30A vs 50A inlets.",
+      "seasons": [1, 2, 3, 7, 8, 9, 10, 11, 12],
+      "geographies": ["united-states"],
+      "personas": ["homeowner", "property-manager"],
+      "networkRole": "destination",
+      "searchTreatment": {
+        "status": "launch",
+        "note": "G-099 storm-outage generator wattage & transfer-inlet sizing tool paired with winter home safety."
+      },
+      "searchEvidence": {
+        "status": "not-measured"
+      }
+    },
+    {
+      "id": "dew-point-outdoor-paint-by-zip",
+      "name": "Dew Point Comfort & Exterior Paint Window by ZIP",
+      "canonical": "https://chrisizworski.com/dew-point-outdoor-paint-by-zip/",
+      "aliases": [],
+      "kind": "flagship-live",
+      "cluster": "outdoor-timing",
+      "primaryIntent": "Check live 48-hour NOAA NWS dew point comfort scales, the 5F temp-to-dewpoint spread rule, and GO/NO-GO exterior painting and deck staining hours by U.S. ZIP.",
+      "seasons": [4, 5, 6, 7, 8, 9, 10],
+      "geographies": ["united-states"],
+      "personas": ["homeowner", "painter", "runner"],
+      "networkRole": "destination",
+      "searchTreatment": {
+        "status": "launch",
+        "note": "G-100 live NWS 48-hour dew point mugginess and exterior coating window finder."
+      },
+      "searchEvidence": {
+        "status": "not-measured"
+      }
     }
   ],
   "relationships": [
@@ -8974,6 +9838,246 @@
       "strength": "optional",
       "surface": "muir-woods-trip",
       "reason": "Visitors crossing the Golden Gate for Muir Woods or Yosemite can check 2027 permit rules."
+    },
+    {
+      "from": "bay-area-bridge-tolls",
+      "to": "golden-gate-bridge-tolls",
+      "type": "decision-next",
+      "strength": "strong",
+      "surface": "crossing-network",
+      "reason": "Golden Gate Bridge uses a separate GGBHTD toll schedule from the 7 state-owned BATA bridges."
+    },
+    {
+      "from": "grass-seed-germination-timing",
+      "to": "soil-temperature-crabgrass-timing",
+      "type": "decision-next",
+      "strength": "strong",
+      "surface": "lawn-spring-timing",
+      "reason": "Homeowners checking grass seed germination timing also check the 50-55F crabgrass pre-emergent barrier window."
+    },
+    {
+      "from": "i70-mountain-corridor",
+      "to": "golden-gate-bridge-tolls",
+      "type": "decision-next",
+      "strength": "optional",
+      "surface": "crossing-network",
+      "reason": "Saved U.S. crossings and mountain passes network."
+    },
+    {
+      "from": "florida-sunpass-tolls",
+      "to": "lake-pontchartrain-causeway",
+      "type": "decision-next",
+      "strength": "optional",
+      "surface": "crossing-network",
+      "reason": "Sunbelt toll crossing comparison and saved U.S. crossings network."
+    },
+    {
+      "from": "donner-pass-i80-conditions",
+      "to": "bay-area-bridge-tolls",
+      "type": "decision-next",
+      "strength": "strong",
+      "surface": "california-travel-corridor",
+      "reason": "Bay Area drivers heading up I-80 to Lake Tahoe cross the Carquinez and Bay bridges."
+    },
+    {
+      "from": "ezpass-states-compatibility",
+      "to": "florida-sunpass-tolls",
+      "type": "decision-next",
+      "strength": "strong",
+      "surface": "transponder-compatibility",
+      "reason": "Drivers checking physical E-ZPass and SunPass PRO coverage in Florida route directly to the Florida toll calculator."
+    },
+    {
+      "from": "texas-toll-tag-calculator",
+      "to": "ezpass-states-compatibility",
+      "type": "decision-next",
+      "strength": "strong",
+      "surface": "transponder-compatibility",
+      "reason": "Texas drivers checking PIKEPASS, K-TAG, SunPass PRO, or E-ZPass rules route to the national compatibility matrix."
+    },
+    {
+      "from": "lawn-watering-schedule-by-zip",
+      "to": "grass-seed-germination-timing",
+      "type": "decision-next",
+      "strength": "strong",
+      "surface": "lawn-spring-timing",
+      "reason": "Homeowners dialing in lawn sprinkler schedules also check soil temperature thresholds for grass seed and crabgrass prevention."
+    },
+    {
+      "from": "pennsylvania-turnpike-tolls",
+      "to": "nj-turnpike-parkway-tolls",
+      "type": "decision-next",
+      "strength": "strong",
+      "surface": "crossing-network",
+      "reason": "I-76 and I-95 travelers crossing between Pennsylvania and New Jersey check NJ Turnpike and Parkway E-ZPass fares next."
+    },
+    {
+      "from": "ohio-indiana-turnpike-tolls",
+      "to": "illinois-ipass-toll-calculator",
+      "type": "decision-next",
+      "strength": "strong",
+      "surface": "crossing-network",
+      "reason": "I-80/I-90 drivers continuing west into Chicago cross the Skyway and Illinois Tollway."
+    },
+    {
+      "from": "snoqualmie-pass-i90-conditions",
+      "to": "donner-pass-i80-conditions",
+      "type": "decision-next",
+      "strength": "optional",
+      "surface": "crossing-network",
+      "reason": "West Coast mountain pass weather and chain-control comparison across Cascade and Sierra I-80/I-90 corridors."
+    },
+    {
+      "from": "growing-degree-days-by-zip",
+      "to": "soil-temperature-crabgrass-timing",
+      "type": "decision-next",
+      "strength": "strong",
+      "surface": "lawn-spring-timing",
+      "reason": "Homeowners tracking Base 50F Growing Degree Days pair insect/weed GDD thresholds with 5-day soil temperature targets."
+    },
+    {
+      "from": "lawn-fertilizer-seed-calculator",
+      "to": "lawn-watering-schedule-by-zip",
+      "type": "decision-next",
+      "strength": "strong",
+      "surface": "lawn-spring-timing",
+      "reason": "After calculating grass seed or fertilizer bags, homeowners set daily light watering or weekly sprinkler schedules."
+    },
+    {
+      "from": "heat-index-outdoor-safety-by-zip",
+      "to": "lawn-watering-schedule-by-zip",
+      "type": "decision-next",
+      "strength": "optional",
+      "surface": "lawn-spring-timing",
+      "reason": "Extreme heat alerts drive summer lawn irrigation adjustments and early-morning outdoor task timing."
+    },
+    {
+      "from": "ny-thruway-tolls",
+      "to": "mass-pike-tolls",
+      "type": "decision-next",
+      "strength": "strong",
+      "surface": "crossing-network",
+      "reason": "I-90 drivers continuing across the New York-Massachusetts state line use EZDriveMA Mass Pike fares next."
+    },
+    {
+      "from": "delaware-i95-tolls",
+      "to": "virginia-express-lanes-tolls",
+      "type": "decision-next",
+      "strength": "strong",
+      "surface": "crossing-network",
+      "reason": "I-95 southbound drivers through Delaware continue into Maryland and Northern Virginia Express Lanes."
+    },
+    {
+      "from": "virginia-express-lanes-tolls",
+      "to": "georgia-nc-toll-calculator",
+      "type": "decision-next",
+      "strength": "strong",
+      "surface": "crossing-network",
+      "reason": "Southbound East Coast travelers compare E-ZPass, NC Quick Pass, and Georgia Peach Pass reciprocity."
+    },
+    {
+      "from": "kansas-oklahoma-colorado-tolls",
+      "to": "texas-toll-tag-calculator",
+      "type": "decision-next",
+      "strength": "strong",
+      "surface": "crossing-network",
+      "reason": "Central U.S. PIKEPASS and K-TAG transponders link across Oklahoma, Kansas, Colorado, and Texas toll networks."
+    },
+    {
+      "from": "frozen-pipe-risk-by-zip",
+      "to": "roof-snow-load-ice-dam-by-zip",
+      "type": "decision-next",
+      "strength": "strong",
+      "surface": "winter-home-safety",
+      "reason": "Homeowners guarding exterior plumbing during Arctic freezes also monitor roof snow load and eave ice dams."
+    },
+    {
+      "from": "heating-cooling-degree-days-by-zip",
+      "to": "frozen-pipe-risk-by-zip",
+      "type": "decision-next",
+      "strength": "optional",
+      "surface": "winter-home-safety",
+      "reason": "Extreme heating degree-day cold snaps drive both higher winter energy usage and pipe freeze risk."
+    },
+    {
+      "from": "driveway-ice-melt-calculator",
+      "to": "frozen-pipe-risk-by-zip",
+      "type": "decision-next",
+      "strength": "optional",
+      "surface": "winter-home-safety",
+      "reason": "Sub-15F cold snaps where rock salt stalls also put exterior home supply lines at risk of freezing."
+    },
+    {
+      "from": "socal-fastrak-toll-calculator",
+      "to": "bay-area-bridge-tolls",
+      "type": "decision-next",
+      "strength": "strong",
+      "surface": "crossing-network",
+      "reason": "California FasTrak accounts work statewide across SoCal Express Lanes and Northern California bridges."
+    },
+    {
+      "from": "washington-good-to-go-tolls",
+      "to": "snoqualmie-pass-i90-conditions",
+      "type": "decision-next",
+      "strength": "strong",
+      "surface": "crossing-network",
+      "reason": "Puget Sound I-405/SR-520 drivers heading eastbound across the Cascades check Snoqualmie Pass chain rules next."
+    },
+    {
+      "from": "new-england-i95-tolls",
+      "to": "mass-pike-tolls",
+      "type": "decision-next",
+      "strength": "strong",
+      "surface": "crossing-network",
+      "reason": "Boston-to-Maine I-95 travelers connect MassDOT EZDriveMA tunnel/bridge fares with NH Hampton and Maine Turnpike tolls."
+    },
+    {
+      "from": "oregon-i5-mountain-passes",
+      "to": "donner-pass-i80-conditions",
+      "type": "decision-next",
+      "strength": "optional",
+      "surface": "crossing-network",
+      "reason": "West Coast mountain pass weather and chain-control network spanning Siskiyou I-5, Mt. Hood, Snoqualmie, and Donner Pass."
+    },
+    {
+      "from": "road-trip-gas-ev-cost-calculator",
+      "to": "ezpass-states-compatibility",
+      "type": "decision-next",
+      "strength": "strong",
+      "surface": "crossing-network",
+      "reason": "Drivers estimating interstate road trip gas/EV and toll costs verify state transponder compatibility."
+    },
+    {
+      "from": "towing-payload-tongue-weight-calculator",
+      "to": "mulch-gravel-landscape-calculator",
+      "type": "decision-next",
+      "strength": "optional",
+      "surface": "hauling-safety",
+      "reason": "Homeowners and contractors hauling bulk gravel or river rock verify pickup payload and trailer tongue limits."
+    },
+    {
+      "from": "lawn-lime-soil-ph-calculator",
+      "to": "lawn-fertilizer-seed-calculator",
+      "type": "decision-next",
+      "strength": "strong",
+      "surface": "lawn-spring-timing",
+      "reason": "Soil pH correction pairs directly with N-P-K fertilizer and overseeding rate sizing."
+    },
+    {
+      "from": "generator-wattage-sizing-calculator",
+      "to": "frozen-pipe-risk-by-zip",
+      "type": "decision-next",
+      "strength": "strong",
+      "surface": "winter-home-safety",
+      "reason": "Winter storm power outages require furnace backup power to prevent pipe freezes."
+    },
+    {
+      "from": "dew-point-outdoor-paint-by-zip",
+      "to": "heat-index-outdoor-safety-by-zip",
+      "type": "decision-next",
+      "strength": "optional",
+      "surface": "outdoor-timing",
+      "reason": "Live NWS dew point comfort levels pair with NOAA Heat Index and sunlit outdoor safety alerts."
     }
   ],
   "cannibalizationGroups": [
