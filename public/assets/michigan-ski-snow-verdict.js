@@ -42,6 +42,8 @@ function staleNote(item){
  const f=item.freshness||{},notes=[];
  if(f.nohrscStale)notes.push('NOHRSC analysis is '+ageLabel(f.nohrscAgeHours)+'; verdict lowered one grade.');
  if(f.nwsStale)notes.push('Nearest NWS observation is '+ageLabel(f.nwsAgeHours)+'; verdict lowered one grade.');
+ if(f.nohrscFuture)notes.push('NOHRSC timestamp is future-dated; raster value was not used.');
+ if(f.nwsFuture)notes.push('NWS observation timestamp is future-dated; observation was not used.');
  return notes.length?'<p class="ski-snow-stale-note">'+escapeHtml(notes.join(' '))+'</p>':'';
 }
 function sourceLine(item){
