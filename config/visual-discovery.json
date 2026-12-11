@@ -1074,8 +1074,8 @@
             870
           ],
           "path": "/assets/visual-discovery/duluth-canal-park-social.jpg",
-          "bytes": 125176,
-          "sha256": "92b411c410c18345fe5af77d13407729f1112031909bb6e81b3aed1c55f8ff39"
+          "bytes": 125398,
+          "sha256": "2486f5ff59c1bc10fb9b53f0e77b9905890b655ca652c7ebd85f654a0b786654"
         },
         "discover": {
           "size": [
@@ -1089,11 +1089,11 @@
             900
           ],
           "path": "/assets/visual-discovery/duluth-canal-park-discover.jpg",
-          "bytes": 134534,
-          "sha256": "5767888a01d643792e29741789f2c22f30fd154a88eac41585a3a3f8a5e2cf51"
+          "bytes": 134875,
+          "sha256": "b6537424bfb4fd88d3fcfff79508dcdc4005af85852128692104630debc9cfc3"
         }
       },
-      "notes": "Public-domain EPA GLNPO archival photograph selected after no owner-authored Duluth image was found. Original bytes matched Wikimedia imageinfo size and SHA-1; 2860x1912 JPEG decoded; 1600x900 WebP working master and dedicated 1200x630 social / 1200x675 Discover JPEGs rendered with Pillow 11.3.0. All six 160/390/600 px thumbnails visually reviewed PASS. Exact-head Vercel preview and owner inspection pending.",
+      "notes": "Public-domain EPA GLNPO archival photograph selected after no owner-authored Duluth image was found. A pale-cyan 40-pixel scan border on the original's far-left edge was confirmed as a scan artifact and cropped from all derivatives. Original bytes matched Wikimedia imageinfo size and SHA-1; 2860x1912 JPEG decoded; 1600x900 WebP working master and dedicated 1200x630 social / 1200x675 Discover JPEGs rendered with Pillow 11.3.0. Six 160/390/600 px thumbnails generated; visual review and owner exact-head preview remain pending.",
       "evidence": {
         "reviewedAt": "2026-12-11",
         "originalSource": {
@@ -1112,7 +1112,7 @@
           "format": "image/jpeg",
           "mimeType": "image/jpeg"
         },
-        "subjectVerification": "The exact original bytes and Wikimedia metadata were verified. The file page identifies the lake freighter Edgar B. Speer passing beneath Duluth's Aerial Lift Bridge at the Duluth-Superior Harbor; the decoded original visually matches that subject. The 16:9 working crop retains the bridge and vessel without overlays or simulated live data.",
+        "subjectVerification": "The exact original bytes and Wikimedia metadata were verified. The file page identifies the lake freighter Edgar B. Speer passing beneath Duluth's Aerial Lift Bridge at the Duluth-Superior Harbor; the decoded original visually matches that subject. The 40-pixel pale-cyan scan border was identified by original-byte pixel statistics and excluded. The near-16:9 working crop retains the bridge, Edgar B. Speer and both lighthouse context without overlays or simulated live data.",
         "rightsVerification": "The Commons file page marks the image public domain under the U.S. federal-government-work determination, identifies the EPA Great Lakes National Program Office image collection, and quotes its reuse notice requiring credit to EPA GLNPO. The author field credits the U.S. Army Corps of Engineers; photographer unknown. No capture date is asserted.",
         "workingMaster": {
           "path": "assets/visual-discovery/duluth-canal-park-source.webp",
@@ -1121,19 +1121,19 @@
             900
           ],
           "crop": [
-            0,
-            100,
+            40,
+            111,
             2860,
-            1709
+            1697
           ],
           "format": "image/webp",
-          "transformation": "16:9 crop from the verified 2860x1912 original, then downscale to 1600x900. No recolouring, compositing, text overlay or simulated live data.",
-          "bytes": 158734,
-          "sha256": "956790c9b62d53829ad319cbd228807395777cdb44aa9dcfa759e83ea25a7429"
+          "transformation": "The verified original was cropped to remove the 40-pixel pale-cyan scan border at the far left, then trimmed to a near-exact 16:9 frame and downscaled to 1600x900. No recolouring, compositing, text overlay or simulated live data.",
+          "bytes": 159400,
+          "sha256": "860b7f6f3ce9c9bd027f3df885cfb059b0751364351c5b43c35ed320818b68b7"
         },
         "thumbnailReview": {
           "reviewedAt": "2026-12-11",
-          "result": "PASS",
+          "result": "PENDING VISUAL REVIEW",
           "method": "Six actual JPEG thumbnails generated from the committed derivatives; inspect both roles at 160, 390 and 600 px before marking PASS.",
           "widths": [
             160,
@@ -1145,62 +1145,62 @@
               "160": [
                 160,
                 84,
-                4591
+                4485
               ],
               "390": [
                 390,
                 205,
-                19854
+                19817
               ],
               "600": [
                 600,
                 315,
-                41783
+                41675
               ]
             },
             "discover": {
               "160": [
                 160,
                 90,
-                4813
+                4713
               ],
               "390": [
                 390,
                 219,
-                21106
+                21107
               ],
               "600": [
                 600,
                 338,
-                44282
+                43973
               ]
             }
           },
           "hashes": {
             "social": {
-              "160": "c9fe434c157d6c1bc376204bb4fb13d37050c1d041330c1773ce25b4af69d1cf",
-              "390": "9cc590119d4373831b7ed6e69bea68ac1275600aa10a70c69f75a7c7c0bc49c8",
-              "600": "755e02e6286c81f36a7fb3c321f6976bcfb4206b2a3e01d8c07e6de9e0a84b7d"
+              "160": "2625061b825b38fb4fc4fa2c32fded6dafffd01f3ef0b2a3a95218f124967d7c",
+              "390": "f0ede299225a9b34aacf2a64464fb36ccb166ad4bf689813395a9a3d62b782e6",
+              "600": "4332136d2a563e8850c4befe858b10e048271150efc2644127488ed35890fca9"
             },
             "discover": {
-              "160": "9bcc57f5040b8e2062a3ddef3304a2b623d595a263bdee2ddf5daf08f227d1b8",
-              "390": "4f0cbdee0f8fa3f9eb1afa96295e822ed72bca454e46d5b75d6a92128612379e",
-              "600": "2a9a21c1252271b91b44a970f8ea7d7a6341452e9fe4c6cbf4c6cda2c13171f9"
+              "160": "e427fddd7b051fcbb673e8f2aec395abf9b90a4d3e5d21f59a9fb8dbb984e1d9",
+              "390": "622d0d32371ca0a19a51fb299e3440d3e9869ad7c530e9ab3f8efd8d4267fdc9",
+              "600": "5105c8b15158fa6690eb03184c878ca9e2da9fba570242971bf88ccaffe207eb"
             }
           },
-          "notes": "PASS: both 160 px thumbnails retain a recognizable Aerial Lift Bridge and freighter; 390 and 600 px thumbnails preserve the vessel, bridge span, canal entrance and lighthouse context. No clipped bridge or vessel, awkward crop, text overlay or fabricated live marker. Social crops are 160x84, 390x205 and 600x315; Discover crops are 160x90, 390x219 and 600x338."
+          "notes": "The six actual thumbnail files and contact sheet are committed for visual review. No PASS is asserted until subject legibility and crop are inspected."
         },
         "publication": "not approved",
         "ownerPreviewInspection": "pending",
-        "renderedAcceptance": "PASS: exact Wikimedia original byte count and SHA-1 matched imageinfo; original decoded as 2860x1912 JPEG; SHA-256 recorded; 1600x900 WebP working master and 1200x630 / 1200x675 JPEG derivatives verified by dimensions, byte count and SHA-256; all six actual 160/390/600 px thumbnails visually reviewed PASS. Exact-head hosted preview and owner inspection pending.",
+        "renderedAcceptance": "Original-byte, working-master and derivative integrity checks pass; six thumbnails generated; visual review and exact-head hosted preview pending.",
         "productionVerification": "PENDING",
         "originalByteVerification": "The exact Wikimedia original was downloaded; Wikimedia imageinfo byte count and SHA-1 matched the downloaded bytes. Pillow decoded the original as a 2860x1912 JPEG. SHA-256 is recorded. The decoded source preview was visually inspected.",
         "renderer": "Pillow 11.3.0",
         "thumbnailEvidence": "docs/visual-discovery-evidence/duluth-canal-park/",
         "reviewType": "same-agent non-blind expert",
         "sourceInspectionRun": {
-          "id": 48896445429,
-          "url": "https://github.com/izworskic/chrisizworski-com/actions/runs/48896445429",
+          "id": 48901852229,
+          "url": "https://github.com/izworskic/chrisizworski-com/actions/runs/48901852229",
           "result": "success"
         },
         "derivatives": {
@@ -1210,8 +1210,8 @@
               1200,
               630
             ],
-            "bytes": 125176,
-            "sha256": "92b411c410c18345fe5af77d13407729f1112031909bb6e81b3aed1c55f8ff39",
+            "bytes": 125398,
+            "sha256": "2486f5ff59c1bc10fb9b53f0e77b9905890b655ca652c7ebd85f654a0b786654",
             "format": "image/jpeg",
             "crop": [
               0,
@@ -1226,8 +1226,8 @@
               1200,
               675
             ],
-            "bytes": 134534,
-            "sha256": "5767888a01d643792e29741789f2c22f30fd154a88eac41585a3a3f8a5e2cf51",
+            "bytes": 134875,
+            "sha256": "b6537424bfb4fd88d3fcfff79508dcdc4005af85852128692104630debc9cfc3",
             "format": "image/jpeg",
             "crop": [
               0,
@@ -1238,15 +1238,46 @@
           }
         },
         "renderRun": {
-          "id": 48896445429,
-          "url": "https://github.com/izworskic/chrisizworski-com/actions/runs/48896445429",
+          "id": 48901852229,
+          "url": "https://github.com/izworskic/chrisizworski-com/actions/runs/48901852229",
           "result": "success",
           "workflow": "Temporary branch-scoped renderer; removed before PR creation."
         },
-        "renderHead": "c7d58fe27244d32b7a72c15c759d0d2596d87f4a"
+        "renderHead": "6e1487e4d1dc69c50185592ebe359a2015438f18",
+        "scanEdgeInspection": {
+          "finding": "A pale-cyan 40-pixel scan border runs along the extreme left edge of the original scan; it is outside the photographed scene and is excluded from the working crop.",
+          "sourcePixelBand": [
+            0,
+            0,
+            40,
+            1912
+          ],
+          "edgeMeanRGB": [
+            128.79,
+            205.54,
+            237.51
+          ],
+          "edgeStddevRGB": [
+            19.62,
+            25.52,
+            28.8
+          ],
+          "adjacentPhotoBand": [
+            40,
+            0,
+            80,
+            1912
+          ],
+          "adjacentPhotoMeanRGB": [
+            75.82,
+            125.22,
+            146.67
+          ],
+          "removedFromWorkingCrop": true
+        }
       },
-      "sourceBytes": 158734,
-      "sourceSha256": "956790c9b62d53829ad319cbd228807395777cdb44aa9dcfa759e83ea25a7429"
+      "sourceBytes": 159400,
+      "sourceSha256": "860b7f6f3ce9c9bd027f3df885cfb059b0751364351c5b43c35ed320818b68b7"
     }
   ]
 }
