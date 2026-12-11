@@ -667,7 +667,7 @@ function hasSupersedingEffectiveDate(check, source, fact, text) {
   // invalidate a different historical or future effective date on the same page.
   for (const mention of sourceDateMentions(text)) {
     if (mention.date === check.from) continue;
-    const context = text.slice(Math.max(0, mention.index - 140), Math.min(text.length, mention.index + 100));
+    const context = text.slice(Math.max(0, mention.index - 140), Math.min(text.length, mention.index + 48));
     const explicitCorrection = correctionCue.test(context) && effectiveCue.test(context);
     const unlabelledCorrection = !knownDates.has(mention.date) &&
       /\bnow\b/i.test(context) &&
