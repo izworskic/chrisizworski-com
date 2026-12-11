@@ -29,7 +29,7 @@ test('XC static authority page preserves statewide and regional search ownership
     'Frederic · Northern Lower Peninsula',
     'Traverse City',
     'Roscommon',
-    'Marquette · Upper Peninsula',
+    'Munising · Upper Peninsula',
     'Sault Ste. Marie · Upper Peninsula',
   ]) assert.ok(xc.includes(place), place);
   assert.equal(existsSync(path.join(root, 'public/winter-tools/index.html')), false);
