@@ -31,7 +31,7 @@ jobs:
           source = Path("public/assets/welland/photos/hero-algoberta.jpg")
           data = source.read_bytes()
           with Image.open(source) as image:
-              assert image.format in ("JPEG", "MPO"), image.format
+              assert image.format == "JPEG", image.format
               image.seek(0)
               assert image.size == (1600, 900), image.size
           print("working_master_bytes=" + str(len(data)))
@@ -50,7 +50,8 @@ jobs:
           source = Path(os.environ["RUNNER_TEMP"]) / "welland-original.jpeg"
           data = source.read_bytes()
           with Image.open(source) as image:
-              assert image.format == "JPEG", image.format
+              assert image.format in ("JPEG", "MPO"), image.format
+              image.seek(0)
               assert image.size == (4032, 3024), image.size
               preview = image.convert("RGB")
               preview.thumbnail((1280, 960), Image.Resampling.LANCZOS)
