@@ -27,11 +27,14 @@ import path from 'node:path';
 import { createRequire } from 'node:module';
 import { execFileSync } from 'node:child_process';
 import os from 'node:os';
+import { isDeepStrictEqual } from 'node:util';
 
 const require = createRequire(import.meta.url);
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
 const FACTS_PATH = path.join(ROOT, 'data/dated-facts/facts.json');
 const ASSET_PATH = path.join(ROOT, 'public/assets/dated-facts-data.js');
+const DATA_REL = 'data/dated-facts/facts.json';
+const ASSET_REL = 'public/assets/dated-facts-data.js';
 const DatedFacts = require(path.join(ROOT, 'public/assets/dated-facts.js'));
 
 const args = process.argv.slice(2);
@@ -145,6 +148,133 @@ function bakedDayOf(html) {
   return m ? m[1] : null;
 }
 
+
+function isIsoDay(day) {
+  return typeof day === 'string' && /^\\d{4}-\\d{2}-\\d{2}$/.test(day) &&
+    Number.isFinite(Date.parse(`${day}T00:00:00Z`)) &&
+    new Date(`${day}T00:00:00Z`).toISOString().slice(0, 10) === day;
+}
+
+/*
+ * This validates internal artifact consistency, not source truth or authorization.
+ * It proves that staged JS/HTML are exact generator outputs for the staged facts and
+ * declared bake day, and that the facts diff is limited to a one-entry schedule
+ * append/last-entry replacement plus verification/expected-text bookkeeping.
+ * It cannot authenticate agency provenance, decide whether a source phrase legally
+ * establishes an effective date, approve proposed values, prove live GitHub permissions
+ * or environment policy, or make PR lookup/create atomic against concurrent PR creation.
+ * Those remain human and owner gates.
+ */
+export function validateProposalArtifacts({
+  baseData, proposalData, baseFiles, proposalFiles, changedPaths, expectedBakeDay,
+}) {
+  const reject = (message) => { throw new Error(`Proposal artifact validation: ${message}`); };
+  if (!isIsoDay(expectedBakeDay)) reject('missing or invalid expected bake day');
+  if (!baseData || !proposalData || !isDeepStrictEqual(baseData.schemaVersion, proposalData.schemaVersion)) {
+    reject('facts schema version changed or is missing');
+  }
+  const baseOther = { ...baseData };
+  const proposalOther = { ...proposalData };
+  delete baseOther.facts;
+  delete proposalOther.facts;
+  if (!isDeepStrictEqual(baseOther, proposalOther)) reject('only fact schedule/verification fields may change');
+  if (!isDeepStrictEqual(baseData.pages, proposalData.pages)) reject('page definitions or phrase templates changed');
+
+  const baseIds = Object.keys(baseData.facts || {}).sort();
+  const proposalIds = Object.keys(proposalData.facts || {}).sort();
+  if (!isDeepStrictEqual(baseIds, proposalIds)) reject('fact identities changed');
+  let changedFacts = 0;
+  for (const id of baseIds) {
+    const before = baseData.facts[id];
+    const after = proposalData.facts[id];
+    const beforeImmutable = { ...before };
+    const afterImmutable = { ...after };
+    for (const key of ['schedule', 'lastVerified', 'watch']) {
+      delete beforeImmutable[key];
+      delete afterImmutable[key];
+    }
+    if (!isDeepStrictEqual(beforeImmutable, afterImmutable)) reject(`immutable fact metadata changed for ${id}`);
+
+    const beforeWatch = { ...(before.watch || {}) };
+    const afterWatch = { ...(after.watch || {}) };
+    delete beforeWatch.expect;
+    delete afterWatch.expect;
+    if (!isDeepStrictEqual(beforeWatch, afterWatch)) reject(`watch source/anchor configuration changed for ${id}`);
+
+    const beforeSchedule = before.schedule || [];
+    const afterSchedule = after.schedule || [];
+    const scheduleChanged = !isDeepStrictEqual(beforeSchedule, afterSchedule);
+    const verifiedChanged = before.lastVerified !== after.lastVerified;
+    const expectChanged = !isDeepStrictEqual(before.watch?.expect, after.watch?.expect);
+    if (!scheduleChanged && !verifiedChanged && !expectChanged) continue;
+    changedFacts += 1;
+
+    if (scheduleChanged) {
+      const appended = afterSchedule.length === beforeSchedule.length + 1 &&
+        isDeepStrictEqual(afterSchedule.slice(0, -1), beforeSchedule);
+      const replaced = beforeSchedule.length > 0 && afterSchedule.length === beforeSchedule.length &&
+        isDeepStrictEqual(afterSchedule.slice(0, -1), beforeSchedule.slice(0, -1)) &&
+        !isDeepStrictEqual(afterSchedule.at(-1), beforeSchedule.at(-1));
+      if (!appended && !replaced) reject(`schedule changes for ${id} must append one entry or replace only the latest entry`);
+      if (!verifiedChanged) reject(`schedule change for ${id} must update lastVerified`);
+    }
+    if (verifiedChanged && (!isIsoDay(after.lastVerified) ||
+        (before.lastVerified && after.lastVerified < before.lastVerified))) {
+      reject(`lastVerified for ${id} is invalid or moved backwards`);
+    }
+    if (expectChanged && !verifiedChanged) reject(`watch.expect change for ${id} must update lastVerified`);
+    if (expectChanged && after.watch?.expect !== undefined &&
+        (!Array.isArray(after.watch.expect) || !after.watch.expect.every((value) => typeof value === 'string' && value.trim()))) {
+      reject(`watch.expect for ${id} must remain an array of nonempty strings`);
+    }
+    if (scheduleChanged) {
+      for (let i = 0; i < afterSchedule.length; i += 1) {
+        if (!isIsoDay(afterSchedule[i]?.from)) reject(`schedule date for ${id} is invalid`);
+        if (i > 0 && afterSchedule[i - 1].from >= afterSchedule[i].from) {
+          reject(`schedule dates for ${id} are not strictly increasing`);
+        }
+      }
+    }
+    const dateChecks = [
+      ...(after.watch?.effectiveDates || []),
+      ...(after.watch?.sources || []).flatMap((source) => source.effectiveDates || []),
+    ];
+    for (const check of dateChecks) {
+      if (!afterSchedule.some((entry) => entry.from === check.from)) {
+        reject(`scheduled effective-date monitor for ${id} is detached from its schedule`);
+      }
+    }
+  }
+  if (!changedFacts) reject('proposal contains no fact changes');
+
+  const baseAsset = baseFiles?.[ASSET_REL];
+  const expectedAsset = renderAsset(proposalData);
+  if (typeof baseAsset !== 'string') reject('base generated data asset is missing');
+  if (typeof proposalFiles?.[ASSET_REL] !== 'string' || proposalFiles[ASSET_REL] !== expectedAsset) {
+    reject('generated data asset does not exactly match renderAsset(proposalData)');
+  }
+
+  const expectedChanged = new Set([DATA_REL]);
+  if (expectedAsset !== baseAsset) expectedChanged.add(ASSET_REL);
+  for (const [rel, config] of Object.entries(baseData.pages || {})) {
+    if (typeof baseFiles?.[rel] !== 'string') reject(`base HTML page is missing: ${rel}`);
+    const expectedHtml = bakePage(baseFiles[rel], config.phrases, proposalData, expectedBakeDay);
+    if (typeof proposalFiles?.[rel] !== 'string' || proposalFiles[rel] !== expectedHtml) {
+      reject(`generated HTML does not exactly match bakePage output: ${rel}`);
+    }
+    if (expectedHtml !== baseFiles[rel]) expectedChanged.add(rel);
+  }
+
+  const actualPaths = Array.isArray(changedPaths) ? changedPaths : [];
+  const actualSet = new Set(actualPaths);
+  if (actualSet.size !== actualPaths.length) reject('changed path list contains duplicates');
+  if (actualSet.size !== expectedChanged.size ||
+      [...expectedChanged].some((rel) => !actualSet.has(rel))) {
+    reject('staged paths do not exactly equal facts.json plus the generated asset and changed generated pages');
+  }
+  return { changedFacts, changedPaths: [...actualSet].sort(), expectedBakeDay };
+}
+
 function cmdSync() {
   const data = loadData();
   const next = renderAsset(data);
@@ -248,7 +378,48 @@ async function readSource(url) {
 /** Sources to watch for a fact: watch.sources, or the fact's own source with watch.expect. */
 export function watchSources(fact) {
   if (Array.isArray(fact.watch?.sources)) return fact.watch.sources;
-  return [{ url: fact.watch?.url || fact.source.url, expect: fact.watch?.expect || [] }];
+  return [{
+    url: fact.watch?.url || fact.source.url,
+    expect: fact.watch?.expect || [],
+    effectiveDates: fact.watch?.effectiveDates || [],
+  }];
+}
+
+/** A date expectation is valid only when tied to a schedule entry and still present on its source. */
+export function effectiveDateProblems(fact, source, text) {
+  return (source?.effectiveDates || []).filter((check) => {
+    const from = check?.from;
+    const validDate = typeof from === 'string' &&
+      /^\\d{4}-\\d{2}-\\d{2}$/.test(from) &&
+      Number.isFinite(Date.parse(`${from}T00:00:00Z`)) &&
+      new Date(`${from}T00:00:00Z`).toISOString().slice(0, 10) === from;
+    const scheduled = Array.isArray(fact.schedule) && fact.schedule.some((entry) => entry.from === from);
+    return !validDate || !scheduled || typeof check.expect !== 'string' ||
+      !check.expect.trim() || !text.includes(check.expect);
+  });
+}
+
+/** Select an existing proposal only when it is unique and its head/base repositories and refs are exact. */
+export function selectExistingProposal(pulls, repository, branch, base = 'main', expectedHeadSha) {
+  if (!Array.isArray(pulls)) throw new Error('Proposal PR lookup did not return an array');
+  if (pulls.length > 1) {
+    throw new Error(`Found ${pulls.length} open PRs for ${repository}:${branch}; refusing ambiguous selection`);
+  }
+  if (!pulls.length) return null;
+  const pr = pulls[0];
+  const headRepo = pr.head?.repo?.full_name || '';
+  const baseRepo = pr.base?.repo?.full_name || '';
+  if (pr.state !== 'open' || headRepo !== repository || pr.head?.ref !== branch ||
+      baseRepo !== repository || pr.base?.ref !== base) {
+    throw new Error(
+      `Refusing PR #${pr.number}: expected open head ${repository}:${branch} and base ${repository}:${base}; ` +
+      `received ${headRepo}:${pr.head?.ref || ''} -> ${baseRepo}:${pr.base?.ref || ''}`
+    );
+  }
+  if (expectedHeadSha !== undefined && pr.head?.sha !== expectedHeadSha) {
+    throw new Error(`Refusing PR #${pr.number}: head SHA does not match the expected proposal branch head`);
+  }
+  return pr;
 }
 
 async function cmdWatch() {
@@ -272,8 +443,13 @@ async function cmdWatch() {
           const latest = f.schedule.at(-1).value;
           const read = anchors ? readAtAnchors(text, anchors) : null;
           const changed = read ? Object.keys(read).filter((key) => read[key] !== latest[key]) : [];
-          const detail = anchors && !read ? 'one or more anchors are missing or ambiguous' :
+          const valueDetail = anchors && !read ? 'one or more anchors are missing or ambiguous' :
             changed.length ? 'anchored values differ: ' + changed.map((key) => key + ' ' + latest[key] + ' → ' + read[key]).join(', ') : '';
+          const dateProblems = effectiveDateProblems(f, src, text);
+          const dateDetail = dateProblems.length
+            ? 'effective date check failed: ' + dateProblems.map((check) => `${check.from} not confirmed by "${check.expect}"`).join(', ')
+            : '';
+          const detail = [valueDetail, dateDetail].filter(Boolean).join('; ');
           results.push({ url: src.url, state: missing.length || detail ? 'mismatch' : 'ok', missing, detail });
         }
       } catch (err) {
@@ -494,6 +670,13 @@ async function cmdPropose() {
     let text;
     try { text = await readSource(src.url); } catch { continue; }
     if (!text) continue;
+    const dateProblems = effectiveDateProblems(f, src, text);
+    if (dateProblems.length) {
+      lines.push(`- **${id}**: ${src.url} no longer confirms scheduled effective date(s) ` +
+        `${dateProblems.map((check) => `${check.from} ("${check.expect}")`).join(', ')}. ` +
+        'No effective date was inferred or proposed; check the official schedule by hand.');
+      continue;
+    }
     const missing = (src.expect || []).some((x) => !text.includes(x));
     const read = readAtAnchors(text, anchors);
     if (!read) {
