@@ -90,13 +90,25 @@
     var s = D.summary(place.lat, place.lon, place.tz, today);
     $('dlPlaceName').textContent = place.name + (place.auto === 'tz' ? ' (from your time zone)' : place.auto === 'example' ? ' (an example; pick your place below)' : '');
     var answer = $('dlAnswer'), big = $('dlBig'), sub = $('dlSub'), extra = $('dlExtra');
-    var state = s.polar === 'night' ? 'polar' : (s.lengthening ? 'lengthening' : 'shortening');
+    var state = s.polar === 'night' ? 'polar' : s.polar === 'day' ? 'midnight-sun' : (s.lengthening ? 'lengthening' : 'shortening');
     answer.setAttribute('data-state', state);
     extra.hidden = true;
     if (state === 'polar') {
       answer.textContent = 'The sun stays below the horizon today.';
       big.textContent = s.sunReturns ? dateLabel(s.sunReturns.date) : '';
       sub.textContent = s.sunReturns ? 'The sun is due back above the horizon on ' + dateLabel(s.sunReturns.date, true) + ', for ' + dur(s.sunReturns.length) + ', and each day after that gets longer quickly.' : '';
+    } else if (state === 'midnight-sun') {
+      answer.textContent = 'The sun does not set here today.';
+      big.textContent = '24 hours';
+      sub.textContent = 'of daylight. ' + (s.nextShortest ? 'The shortest day comes ' + dateLabel(s.nextShortest.date, true) + '.' : '');
+    } else if (state === 'lengthening' && s.changeTomorrow != null && s.changeTomorrow < 0) {
+      answer.textContent = 'Today is the longest day of the year.';
+      big.textContent = '+' + dur(s.sinceShortest, true);
+      sub.textContent = 'Daylight gained since the shortest day, ' + dateLabel(s.lastShortest.date, 'year') + '. From tomorrow the days get shorter, starting with ' + dur(-s.changeTomorrow, true) + ' less.';
+    } else if (state === 'shortening' && s.changeTomorrow != null && s.changeTomorrow > 0) {
+      answer.textContent = 'Today is the shortest day of the year.';
+      big.textContent = dur(s.length);
+      sub.textContent = 'of daylight. From tomorrow the days get longer, starting with ' + dur(s.changeTomorrow, true) + ' more.';
     } else if (state === 'lengthening') {
       answer.textContent = 'Yes, the days are getting longer.';
       big.textContent = '+' + dur(s.sinceShortest, true);

@@ -96,7 +96,8 @@
   // Everything the page shows, for one place on one local date (YYYY-MM-DD).
   function summary(lat, lon, tz, today) {
     var past = [], future = [];
-    for (var i = -366; i <= 366; i++) {
+    // Windows shorter than a year, so the same solstice a year apart can never compete.
+    for (var i = -240; i <= 290; i++) {
       var d = day(addDays(today, i), lat, lon, tz);
       if (i <= 0) past.push(d);
       if (i >= 0) future.push(d);

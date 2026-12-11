@@ -75,3 +75,22 @@ test('client does the math locally and only calls the shared place lookup', () =
   assert.match(client, /track\('daylight_result', \{state: state, hemisphere: s\.hemisphere\}\)/);
   assert.match(html, /<script src="\/assets\/daylight-core\.js\?v=[^"]+" defer><\/script>\s*<script src="\/assets\/days-getting-longer\.js/);
 });
+
+test('midnight sun has its own answer instead of a shortening count', () => {
+  const s = D.summary(71.29, -156.79, 'America/Anchorage', '2026-06-21');
+  assert.equal(s.polar, 'day');
+  assert.match(client, /state === 'midnight-sun'/);
+});
+
+test('the day after the solstice counts from this year\'s shortest day, not last year\'s', () => {
+  const s = D.summary(...DETROIT, '2026-12-22');
+  assert.equal(s.lastShortest.date, '2026-12-21');
+  const before = D.summary(...DETROIT, '2026-12-20');
+  assert.equal(before.nextShortest.date, '2026-12-21');
+  for (const day of ['2026-07-01', '2026-09-30', '2027-03-01', '2027-05-15']) {
+    const x = D.summary(...DETROIT, day);
+    const winter = x.winterSolstice.date;
+    assert.ok(/-12-2[012]$/.test(winter), day + ' -> ' + winter);
+    assert.ok(Math.abs(D.daysBetween(day, winter)) < 190, day + ' -> ' + winter);
+  }
+});
