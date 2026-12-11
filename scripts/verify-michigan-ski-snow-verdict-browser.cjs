@@ -53,10 +53,10 @@ const results=[];
       }
       if(mode.key==='missing'){
        const cardText=await cards.first().innerText();
-       assert.match(cardText,/Natural snow depth\\s+not available/,target.key+' missing NOHRSC is unavailable, not zero');
-       assert.match(cardText,/No usable, timestamped NOHRSC depth analysis is available\\. Missing data is not zero\\./,target.key+' missing-data explanation');
+       assert.match(cardText,/Natural snow depth\s+not available/,target.key+' missing NOHRSC is unavailable, not zero');
+       assert.match(cardText,/No usable, timestamped NOHRSC depth analysis is available\. Missing data is not zero\./,target.key+' missing-data explanation');
        assert.match(cardText,/NOHRSC analysis time unavailable/,target.key+' missing analysis timestamp disclosed');
-       assert.doesNotMatch(cardText,/\\b0 in\\b|latest NOHRSC analysis shows no natural depth/i,target.key+' missing NOHRSC is not represented as a measured zero');
+       assert.doesNotMatch(cardText,/\b0 in\b|latest NOHRSC analysis shows no natural depth/i,target.key+' missing NOHRSC is not represented as a measured zero');
       }
       if(mode.key==='warm-rain'&&(target.key==='hub'||target.key==='boyne')){
        const boyne=target.key==='hub'?page.locator('.ski-snow-card').filter({hasText:'Boyne Mountain'}):cards.first();
