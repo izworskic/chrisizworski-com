@@ -633,3 +633,23 @@ test('effectiveDateProblems detects a correction before retained historical word
   ].join('\\n');
   assert.deepEqual(effectiveDateProblems(fact, source, text), [check]);
 });
+
+
+test('artifact validator rejects anchored schedule values that disagree with fresh source evidence', async () => {
+  const { validateProposalArtifacts } = await mod();
+  const fixture = await makeArtifactFixture();
+  fixture.sourceEvidence['https://example.invalid/rates'] =
+    'E-ZPass $5.40 Cash $6.40 effective January 1, 2026';
+  const payload = await rebuildArtifactFixture(fixture);
+  assert.throws(() => validateProposalArtifacts(payload), /source|anchor|evidence|proposal/i);
+});
+
+test('artifact validator rejects lastVerified advancement without a source-backed change', async () => {
+  const { validateProposalArtifacts } = await mod();
+  const fixture = await makeArtifactFixture();
+  fixture.proposalData.facts.fixture.schedule = structuredClone(fixture.baseData.facts.fixture.schedule);
+  fixture.proposalData.facts.fixture.watch.expect = [...fixture.baseData.facts.fixture.watch.expect];
+  fixture.proposalData.facts.fixture.lastVerified = fixture.expectedBakeDay;
+  const payload = await rebuildArtifactFixture(fixture);
+  assert.throws(() => validateProposalArtifacts(payload), /source|verification|no change/i);
+});
