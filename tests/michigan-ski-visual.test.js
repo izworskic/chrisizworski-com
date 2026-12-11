@@ -119,7 +119,13 @@ test('Michigan Ski Hills hub publishes rights-attributed social and Discover ima
  assert.equal((html.match(/<meta name="twitter:image" content=/g)||[]).length,1);
  assert.equal(meta(/<meta name="twitter:image:alt" content="([^"]+)"/),'Snow-covered ski runs and chairlifts at The Highlands at Harbor Springs, Michigan. Historical photograph from January 13, 2012.');
  assert.match(html,/max-image-preview:large/);
- const jsonText=html.match(/<script type="application\\/ld\\+json">([\\s\\S]*?)<\\/script>/)?.[1];
+ const jsonOpen='<script type="application/ld+json">';
+ const jsonStart=html.indexOf(jsonOpen);
+ assert.notEqual(jsonStart,-1,'JSON-LD script exists');
+ const jsonBodyStart=jsonStart+jsonOpen.length;
+ const jsonEnd=html.indexOf('</script>',jsonBodyStart);
+ assert.notEqual(jsonEnd,-1,'JSON-LD script closes');
+ const jsonText=html.slice(jsonBodyStart,jsonEnd);
  assert.ok(jsonText,'JSON-LD graph exists');
  const graph=JSON.parse(jsonText)['@graph'];
  const webPage=graph.find(x=>x['@type']==='WebPage');
@@ -137,8 +143,9 @@ test('Michigan Ski Hills hub publishes rights-attributed social and Discover ima
  assert.match(image?.description||'',/historical/i);
  assert.equal(person?.['@id'],'https://chrisizworski.com/#person');
  assert.equal(person?.name,'Chris Izworski');
- assert.match(html,/Built by <a[^>]*>Chris Izworski<\\/a>/);
- assert.match(html,/Mr Swordfish2[\\s\\S]*?CC BY-SA 4\\.0/);
+ assert.ok(html.includes('Built by <a rel="author" href="https://chrisizworski.com/chris-izworski/">Chris Izworski</a>'));
+ assert.ok(html.includes('Preview photograph:'),'visible image credit is present');
+ assert.ok(html.includes('Mr Swordfish2')&&html.includes('CC BY-SA 4.0'),'creator and license are visibly credited');
  const catalog=JSON.parse(read('config/visual-discovery.json'));
  const entry=catalog.entries.find(x=>x.id==='michigan-ski-hills');
  assert.equal(entry.status,'approved-source-candidate');
@@ -146,11 +153,14 @@ test('Michigan Ski Hills hub publishes rights-attributed social and Discover ima
  assert.equal(entry.rights,'CC BY-SA 4.0');
  assert.equal(entry.sourcePage,source);
  assert.equal(entry.licenseUrl,license);
+ const sourceBytes=fs.readFileSync(path.join(root,'public',entry.source));
+ assert.equal(sourceBytes.length,entry.sourceBytes,'source master byte count matches catalog');
+ assert.equal(require('node:crypto').createHash('sha256').update(sourceBytes).digest('hex'),entry.sourceSha256,'source master hash matches catalog');
  assert.deepEqual(entry.outputs.social.size,[1200,630]);
  assert.deepEqual(entry.outputs.discover.size,[1200,675]);
  for(const role of ['social','discover']){
   const output=entry.outputs[role];
-  const bytes=fs.readFileSync(path.join(root,'public',output.path.replace(/^\\//,'')));
+  const bytes=fs.readFileSync(path.join(root,'public',output.path.slice(1)));
   assert.equal(bytes.length,output.bytes,role+' byte count matches catalog');
   assert.ok(bytes.length<=300*1024,role+' derivative stays under 300 KiB');
   assert.equal(require('node:crypto').createHash('sha256').update(bytes).digest('hex'),output.sha256,role+' hash matches catalog');
@@ -159,5 +169,5 @@ test('Michigan Ski Hills hub publishes rights-attributed social and Discover ima
  const detailGenerator=generator.slice(generator.indexOf('function details('),generator.indexOf('function index('));
  assert.ok(detailGenerator.includes('slug:r.slug'),'resort pages continue to use the detail-page shell');
  assert.doesNotMatch(detailGenerator,/visualDiscovery|HUB_VISUAL_DISCOVERY/,'only the statewide hub opts into the preview image');
- assert.match(generator,/visualDiscovery\\?\\[/,'the image metadata is opt-in rather than global');
+ assert.ok(generator.includes('...(visualDiscovery?['),'image metadata is opt-in rather than global');
 });
