@@ -190,7 +190,7 @@
           "sha256": "3ebd43f4fdb6210be794a347662027c7c3e726d089293b0f7e359946f846b168"
         }
       },
-      "notes": "Exact Welland Canal source and CC BY-SA 4.0 rights verified; actual original bytes and existing working master verified. Dedicated derivatives rendered with Pillow 11.3.0. Six 160/390/600 px thumbnails generated; visual review and owner exact-head preview remain pending.",
+      "notes": "Exact Welland Canal source and CC BY-SA 4.0 rights verified; original MPO bytes, primary JPEG frame and existing working master decoded and inspected. Dedicated derivatives rendered with Pillow 11.3.0. All six 160/390/600 px thumbnails visually reviewed PASS. Owner exact-head preview inspection remains pending.",
       "evidence": {
         "reviewedAt": "2026-12-11",
         "originalSource": {
@@ -205,10 +205,11 @@
           "dateTaken": "2024-07-25",
           "creator": "Dough4872",
           "license": "CC BY-SA 4.0; Wikimedia Commons states this is the uploader's own work and that the uploader is the copyright holder.",
-          "sha256": "4707c6ae9cf48ce4982249fa39ce9e8a87482f5e4d0ef89f1a93f7cc26a0cc7c\\ndimensions=4032x3024\\nformat=JPEG\\n",
-          "format": "MPO (JPEG-based Multi-Picture Object; decoded primary frame)"
+          "sha256": "4707c6ae9cf48ce4982249fa39ce9e8a87482f5e4d0ef89f1a93f7cc26a0cc7c",
+          "format": "MPO (JPEG-based Multi-Picture Object)",
+          "primaryFrameFormat": "JPEG"
         },
-        "subjectVerification": "The exact Wikimedia original bytes were downloaded and decoded after matching the Commons byte count and SHA-1; Pillow identifies an MPO container with a 4032x3024 JPEG primary frame depicting Algoberta entering Welland Canal Lock 3. The existing 1600x900 first-party JPEG working master was separately decoded and visually inspected.",
+        "subjectVerification": "The exact Wikimedia original bytes were downloaded and decoded after matching the Commons byte count and SHA-1; the 4032x3024 primary frame visibly depicts a freighter inside the Welland Canal Lock 3. The existing 1600x900 first-party JPEG working master was separately decoded and visually inspected.",
         "rightsVerification": "Wikimedia Commons file page identifies the subject as Algoberta entering Lock 3 along the Welland Canal in St. Catharines, Ontario, dates the photograph July 25, 2024, names Dough4872 as author, and states the uploader releases the work under CC BY-SA 4.0. Credit, source link and licence link remain visible; adapted derivatives will be shared under CC BY-SA 4.0.",
         "workingMaster": {
           "path": "assets/welland/photos/hero-algoberta.jpg",
@@ -229,8 +230,8 @@
         ],
         "thumbnailReview": {
           "reviewedAt": "2026-12-11",
-          "result": "PENDING VISUAL REVIEW",
-          "method": "Six actual JPEG thumbnails generated from the committed derivatives; inspect both roles at 160, 390 and 600 px before marking PASS.",
+          "result": "PASS",
+          "method": "Inspected all six actual JPEG thumbnails generated from the committed derivatives at 160, 390 and 600 px widths.",
           "widths": [
             160,
             390,
@@ -284,13 +285,13 @@
               "600": "f95e62a20c85650b43f6fb0118b7c818eebb545d3c05c1ae9a6888086992c2e8"
             }
           },
-          "notes": "Visual inspection pending."
+          "notes": "PASS: both 160 px thumbnails retain a recognizable lock chamber and vessel; 390 and 600 px thumbnails preserve the freighter, lock walls and canal context with no clipped vessel or misleading overlay. The social crop is a restrained 1600x840 center crop; the Discover crop preserves the full 16:9 working master."
         },
-        "publication": "not approved",
+        "publication": "not approved; owner exact-head Vercel preview inspection pending",
         "ownerPreviewInspection": "pending",
-        "renderedAcceptance": "standalone image integrity pass; thumbnail visual review and exact-head hosted preview pending",
+        "renderedAcceptance": "PASS: original byte count, SHA-1 and SHA-256 verified; working-master SHA-256 verified; social and Discover JPEG dimensions, byte counts and SHA-256 verified; six actual thumbnails visually inspected PASS.",
         "productionVerification": "PENDING",
-        "originalByteVerification": "The exact Commons original was downloaded; its 3819325-byte count and SHA-1 were verified. Pillow identifies the container as MPO (JPEG-based Multi-Picture Object), and the decoded primary frame is 4032x3024. SHA-256 is recorded in the catalog.",
+        "originalByteVerification": "The exact Commons original was downloaded; its 3,819,325-byte count and SHA-1 were verified. Pillow identifies the container as MPO (JPEG-based Multi-Picture Object); the decoded primary JPEG frame is 4032x3024. SHA-256 is recorded in the catalog and the original preview was visually inspected.",
         "sourceInspectionRun": {
           "id": 48885302913,
           "url": "https://github.com/izworskic/chrisizworski-com/actions/runs/48885302913",
