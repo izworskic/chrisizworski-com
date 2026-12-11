@@ -724,6 +724,6 @@ test('effectiveDateProblems detects an unmarked conflicting effective-date state
   const text = [
     'Phase II rate adjustments will take effect on March 1, 2027.',
     'Archived wording: ' + check.expect,
-  ].join('\\n');
+  ].join('\n');
   assert.deepEqual(effectiveDateProblems(fact, source, text), [check]);
 });

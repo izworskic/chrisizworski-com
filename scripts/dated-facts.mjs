@@ -960,11 +960,6 @@ async function cmdLearn() {
   for (const [id, f] of Object.entries(data.facts)) {
     if (f.watch?.sources) continue;
     const src = watchSources(f)[0];
-    const latestFrom = f.schedule.at(-1)?.from;
-    if (!(src.effectiveDates || []).some((check) => check.from === latestFrom)) {
-      lines.push(`- **${id}**: no source-backed effective-date monitor covers the latest scheduled date ${latestFrom}; no proposal was created. Verify the agency's effective date and configure a monitor by hand.`);
-      continue;
-    }
     let text;
     try { text = await readSource(src.url); } catch { continue; }
     if (!text || (src.expect || []).some((x) => !text.includes(x))) continue;
@@ -990,6 +985,11 @@ async function cmdPropose() {
     const anchors = f.watch?.anchors;
     if (!anchors || f.watch?.sources) continue;
     const src = watchSources(f)[0];
+    const latestFrom = f.schedule.at(-1)?.from;
+    if (!(src.effectiveDates || []).some((check) => check.from === latestFrom)) {
+      lines.push(`- **${id}**: no source-backed effective-date monitor covers the latest scheduled date ${latestFrom}; no proposal was created. Verify the agency's effective date and configure a monitor by hand.`);
+      continue;
+    }
     let text;
     try { text = await readSource(src.url); } catch { continue; }
     if (!text) continue;
