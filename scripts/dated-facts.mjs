@@ -26,10 +26,12 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
 import { execFileSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
 import os from 'node:os';
 
 const require = createRequire(import.meta.url);
-const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
+const THIS_FILE = fileURLToPath(import.meta.url);
+const ROOT = path.resolve(path.dirname(THIS_FILE), '..');
 const FACTS_PATH = path.join(ROOT, 'data/dated-facts/facts.json');
 const ASSET_PATH = path.join(ROOT, 'public/assets/dated-facts-data.js');
 const DatedFacts = require(path.join(ROOT, 'public/assets/dated-facts.js'));
@@ -481,7 +483,7 @@ async function cmdPropose() {
   console.log(out);
 }
 
-const isMain = process.argv[1] && path.resolve(process.argv[1]) === path.resolve(new URL(import.meta.url).pathname);
+const isMain = process.argv[1] && path.resolve(process.argv[1]) === path.resolve(THIS_FILE);
 if (isMain) {
   if (cmd === 'sync') cmdSync();
   else if (cmd === 'bake') cmdBake();

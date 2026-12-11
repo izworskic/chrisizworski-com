@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 420" width="1200" height="420">
+  <rect width="1200" height="420" fill="#eef2f6"/>
+  <text x="28" y="34" font-family="system-ui,sans-serif" font-size="18" font-weight="700" fill="#0f2942">NY Thruway Tolls — 3 Materially Distinct Concepts (Experience OS 2.1)</text>
+
+  <!-- Concept A (Selected) -->
+  <rect x="24" y="54" width="370" height="342" rx="12" fill="#ffffff" stroke="#0f4c81" stroke-width="3"/>
+  <rect x="38" y="66" width="142" height="22" rx="11" fill="#0f4c81"/>
+  <text x="109" y="81" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11" font-weight="700" fill="#ffffff">SELECTED · CONCEPT A</text>
+  <text x="38" y="108" font-family="system-ui,sans-serif" font-size="15" font-weight="700" fill="#0f2942">Interstate Corridor Strip &amp; Payback</text>
+  <rect x="38" y="124" width="342" height="68" rx="8" fill="#0b2d4d"/>
+  <line x1="56" y1="158" x2="362" y2="158" stroke="#f59e0b" stroke-width="4"/>
+  <circle cx="64" cy="158" r="7" fill="#10b981"/>
+  <circle cx="160" cy="158" r="7" fill="#10b981"/>
+  <circle cx="255" cy="158" r="7" fill="#f59e0b"/>
+  <circle cx="350" cy="158" r="7" fill="#ffffff"/>
+  <text x="56" y="142" font-family="system-ui,sans-serif" font-size="10" font-weight="700" fill="#e2e8f0">SVG I-90 / I-87 Route Strip + Active Leg Highlight</text>
+  <rect x="38" y="204" width="150" height="32" rx="6" fill="#15803d"/>
+  <rect x="38" y="244" width="265" height="32" rx="6" fill="#b45309"/>
+  <text x="38" y="298" font-family="system-ui,sans-serif" font-size="11" fill="#1e293b">Visual +75% Penalty Bars + Annual NY E-ZPass Payback</text>
+  <text x="38" y="344" font-family="system-ui,sans-serif" font-size="10.5" fill="#475569">Turns invisible cashless gantry differential into instant visual proof</text>
+
+  <!-- Concept B -->
+  <rect x="414" y="54" width="370" height="342" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+  <rect x="428" y="66" width="110" height="22" rx="11" fill="#64748b"/>
+  <text x="483" y="81" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11" font-weight="700" fill="#ffffff">REJECTED · B</text>
+  <text x="428" y="108" font-family="system-ui,sans-serif" font-size="15" font-weight="700" fill="#0f2942">Dropdown Fare Box (v1 Pattern)</text>
+  <rect x="428" y="126" width="342" height="170" rx="8" fill="#f1f5f9"/>
+  <text x="442" y="160" font-family="system-ui,sans-serif" font-size="11" fill="#475569">Select route dropdown + 2 plain number boxes</text>
+  <text x="428" y="344" font-family="system-ui,sans-serif" font-size="10.5" fill="#475569">Rejected: Generic template lookalike; no geographic context</text>
+
+  <!-- Concept C -->
+  <rect x="804" y="54" width="370" height="342" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+  <rect x="818" y="66" width="110" height="22" rx="11" fill="#64748b"/>
+  <text x="873" y="81" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11" font-weight="700" fill="#ffffff">REJECTED · C</text>
+  <text x="818" y="108" font-family="system-ui,sans-serif" font-size="15" font-weight="700" fill="#0f2942">Giant All-Exit Matrix Table</text>
+  <rect x="818" y="126" width="342" height="170" rx="8" fill="#f1f5f9"/>
+  <text x="832" y="160" font-family="system-ui,sans-serif" font-size="11" fill="#475569">50x50 exit-pair lookup matrix</text>
+  <text x="818" y="344" font-family="system-ui,sans-serif" font-size="10.5" fill="#475569">Rejected: Unreadable on 360px phone viewports</text>
+</svg>

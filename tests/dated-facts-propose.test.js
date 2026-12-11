@@ -2,8 +2,9 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const path = require('node:path');
+const { pathToFileURL } = require('node:url');
 
-const mod = () => import(path.join(__dirname, '..', 'scripts', 'dated-facts.mjs'));
+const mod = () => import(pathToFileURL(path.join(__dirname, '..', 'scripts', 'dated-facts.mjs')).href);
 
 const before = 'Toll rates effective January 1, 2027 Class 2 Through trip E-ZPass $17.44 Cash $17.40 Class 3 Through trip $40.11';
 const after = 'Toll rates effective June 30, 2027 Class 2 Through trip E-ZPass $17.70 Cash $17.65 Class 3 Through trip $40.71';
