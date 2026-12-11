@@ -42,6 +42,9 @@ async function main() {
       const element = document.querySelector('#xc-choices');
       return element && !element.hidden;
     }, null, { timeout: 10000 });
+    assert.equal(await page.locator('#xc-weekend-planner').getAttribute('role'), 'region');
+    assert.equal(await page.locator('#xc-verdict-announcement').getAttribute('role'), 'status');
+    assert.equal(await page.locator('#xc-verdict-announcement').getAttribute('aria-live'), 'polite');
 
     await page.addScriptTag({ content: require('axe-core').source });
 
@@ -149,17 +152,17 @@ async function main() {
     assert.equal(await page.locator('#xc-verdict').getAttribute('data-state'), 'go');
     const goText = await page.locator('#xc-verdict-detail').innerText();
     assert.match(goText, /not a safety or opening guarantee/i);
-    const goAccessibleStatus = await page.locator('#xc-verdict').getAttribute('aria-label');
+    const goAccessibleStatus = await page.locator('#xc-verdict-announcement').innerText();
     assert.match(goAccessibleStatus, /GO .*not a safety or opening guarantee/i);
 
     await page.locator('#xc-report').selectOption('closed');
     assert.equal(await page.locator('#xc-verdict').getAttribute('data-state'), 'no-go');
-    assert.match(await page.locator('#xc-verdict').getAttribute('aria-label'), /^NO-GO/);
+    assert.match(await page.locator('#xc-verdict-announcement').innerText(), /^NO-GO/);
 
     await page.locator('#xc-report').selectOption('open');
     await page.locator('#xc-report-time').fill(localDateTime(37));
     assert.equal(await page.locator('#xc-verdict').getAttribute('data-state'), 'caution');
-    assert.match(await page.locator('#xc-verdict').getAttribute('aria-label'), /^CAUTION/);
+    assert.match(await page.locator('#xc-verdict-announcement').innerText(), /^CAUTION/);
     assert.match(await page.locator('#xc-report-age').innerText(), /stale/i);
 
     await page.locator('#xc-reset').click();
