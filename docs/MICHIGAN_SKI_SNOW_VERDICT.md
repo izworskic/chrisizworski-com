@@ -1,0 +1,32 @@
+# Michigan ski natural-snow verdict
+
+## Decision being answered
+
+The shared verdict answers one narrow question: does current evidence indicate natural snow on the ground at the approximate resort coordinate? It does not confirm lift operations, grooming, open terrain, ticket availability, snow quality, road conditions or safety.
+
+## Source roles
+
+- NOAA NOHRSC National Snow Analyses, Snow Depth: primary natural snow-depth analysis. MapServer Layer 0 is the mosaic layer; its raster child is Layer 3. The current MapServer endpoint is not time-enabled. The Identify response raster pixel value is interpreted in metres, and its valid-time attribute is required before the value can support GO or NO-GO.
+- National Weather Service API: each resort coordinate resolves through /points to an hourly forecast and nearest observation-station list. The first station is queried for its latest observation. Station observations are nearby context, not measurements on the ski slope.
+- Open-Meteo Archive / ERA5: recent modelled snow depth and snowfall are supporting evidence only. Values are labelled reanalysis/modelled and never as a gauge reading. ERA5-only or forecast-only evidence can produce at most CAUTION.
+- Existing resort report: the current ski API remains authoritative for separately labelled operator base-depth and lift-status claims. It is not silently substituted for NOHRSC.
+
+## Verdict policy
+
+- GO requires a positive, timestamped NOHRSC depth analysis no older than 24 hours.
+- Fresh NOHRSC zero with no positive ERA5 or forecast snow evidence is NO-GO.
+- Forecast snow or ERA5 evidence without fresh positive NOHRSC can produce CAUTION, never GO.
+- Above-freezing rain in current observation or the next-24-hour NWS forecast lowers the grade.
+- NOHRSC older than 24 hours lowers the grade; a stale zero is UNVERIFIED rather than a claim that the current base is zero.
+- A nearest NWS station observation older than six hours lowers the grade.
+- Missing depth, missing valid time, NoData, or failed extraction is UNVERIFIED, never zero.
+- Depths are displayed in whole inches. The source timestamp and data age are shown on each resort verdict.
+- If a dated operator report says open while a fresh NOHRSC analysis reports zero natural depth, the page says: “Open on manmade snow — no natural base.” Operator-reported base depth remains a separate claim.
+
+## Deterministic fixtures
+
+The go, warm-rain, and stale fixtures use fixed dates and fixed NOAA/NWS/ERA5-shaped inputs. They are synthetic QA inputs and are visibly labelled as fixtures; they are not historical conditions or operator statements. The warm-rain fixture includes a synthetic open-per-operator report for Boyne Mountain solely to verify the manmade-snow disclosure.
+
+## Caching and failure behavior
+
+The API uses a short in-memory success cache and a shorter failure cache, plus CDN stale-while-revalidate. Source failures are isolated per resort. The endpoint never substitutes zero for a missing or invalid raster response. Fixture requests are uncached and excluded from indexing.
