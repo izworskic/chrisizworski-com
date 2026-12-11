@@ -1,0 +1,52 @@
+name: One-time Freighter Tracking freshness sync
+
+on:
+  push:
+    branches:
+      - agents/visual-discovery-freighter-tracking-20261211
+    paths:
+      - .github/workflows/visual-discovery-freighter-freshness-once.yml
+
+permissions:
+  contents: write
+
+concurrency:
+  group: visual-discovery-freighter-freshness-once
+  cancel-in-progress: false
+
+jobs:
+  freshness:
+    if: github.ref == 'refs/heads/agents/visual-discovery-freighter-tracking-20261211'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out complete branch history
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          ref: agents/visual-discovery-freighter-tracking-20261211
+          fetch-depth: 0
+
+      - name: Run repository freshness stamper for changed pages only
+        shell: bash
+        run: |
+          set -euo pipefail
+          node scripts/stamp-freshness.mjs --changed
+          git diff --check
+          changed="$(git status --short | awk '{print $2}' | sort -u)"
+          printf '%s\n' "$changed"
+          while IFS= read -r file; do
+            [ -z "$file" ] && continue
+            case "$file" in
+              public/great-lakes-freighter-tracking/index.html|public/sitemap.xml) ;;
+              *) echo "Unexpected file changed by scoped freshness run: $file" >&2; exit 1 ;;
+            esac
+          done <<< "$changed"
+          if [ -n "$changed" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add public/great-lakes-freighter-tracking/index.html public/sitemap.xml
+            git commit -m "Sync Freighter Tracking page and sitemap freshness [skip ci]"
+            git push origin HEAD:refs/heads/agents/visual-discovery-freighter-tracking-20261211
+          else
+            echo "No freshness changes were required."
+          fi
