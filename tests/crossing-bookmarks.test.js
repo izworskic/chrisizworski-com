@@ -10,7 +10,7 @@ const CizMemory = require(path.join(root, 'public/assets/ciz-memory.js'));
 
 test('Crossing bookmarks widget catalog & CizMemory key satisfy repo rules', () => {
   assert.match(widget.STORAGE_KEY, CizMemory.KEY_RE);
-  assert.equal(widget.CROSSING_CATALOG.length, 17);
+  assert.equal(widget.CROSSING_CATALOG.length, 23);
   for (const item of widget.CROSSING_CATALOG) {
     assert.ok(widget.getCatalogEntry(item.id));
   }
@@ -35,6 +35,12 @@ test('Shared saved crossings widget is wired cleanly across all 11 crossing page
     ['public/sunshine-skyway-bridge/index.html', 'sunshine-skyway-bridge', '<title>Sunshine Skyway Bridge Status Today: Open, Traffic &amp; Cam</title>'],
     ['public/mackinac-bridge-tolls/index.html', 'mackinac-bridge-tolls', '<title>Mackinac Bridge Toll Calculator: How to Pay | Chris Izworski</title>'],
     ['public/nyc-crossing/index.html', 'nyc-crossing', '<title>NYC Bridge &amp; Tunnel Toll Calculator 2026 | Chris Izworski</title>'],
+    ['public/ny-thruway-tolls/index.html', 'ny-thruway-tolls', '<title>NY Thruway &amp; Mario Cuomo Bridge Toll Calculator 2026</title>'],
+    ['public/mass-pike-tolls/index.html', 'mass-pike-tolls', '<title>Mass Pike (I-90) &amp; Boston Tunnel Toll Calculator 2026</title>'],
+    ['public/delaware-i95-tolls/index.html', 'delaware-i95-tolls', '<title>Delaware I-95, Route 1 &amp; Memorial Bridge Tolls 2026</title>'],
+    ['public/virginia-express-lanes-tolls/index.html', 'virginia-express-lanes-tolls', '<title>Virginia E-ZPass Flex, I-95/I-66 &amp; Dulles Tolls 2026</title>'],
+    ['public/georgia-nc-toll-calculator/index.html', 'georgia-nc-toll-calculator', '<title>Georgia Peach Pass &amp; NC Quick Pass Toll Guide 2026</title>'],
+    ['public/kansas-oklahoma-colorado-tolls/index.html', 'kansas-oklahoma-colorado-tolls', '<title>K-TAG, Oklahoma PIKEPASS &amp; Colorado E-470 Tolls 2026</title>'],
   ];
   for (const [rel, id, expectedTitle] of pages) {
     const html = fs.readFileSync(path.join(root, rel), 'utf8');

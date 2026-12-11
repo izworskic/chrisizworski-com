@@ -1293,6 +1293,106 @@
    "href": "/heat-index-outdoor-safety-by-zip/"
   },
   {
+   "id": "ny-thruway-tolls",
+   "title": "NY Thruway & Mario Cuomo Bridge Toll Calculator 2026",
+   "tags": "ny thruway toll calculator mario cuomo bridge ezpass tolls by mail i90 i87",
+   "place": "",
+   "kind": "Crossings & Tolls",
+   "description": "Compare 2026 NY E-ZPass vs non-NY E-ZPass and Tolls by Mail fares across Buffalo–Albany I-90, I-87 Hudson Valley, and Mario Cuomo Bridge.",
+   "months": "1,2,3,4,5,6,7,8,9,10,11,12",
+   "href": "/ny-thruway-tolls/"
+  },
+  {
+   "id": "mass-pike-tolls",
+   "title": "Mass Pike (I-90) & Boston Tunnel Toll Calculator 2026",
+   "tags": "mass pike i90 boston tunnel tobin bridge ezdrivema ezpass ma pay by plate",
+   "place": "",
+   "kind": "Crossings & Tolls",
+   "description": "Estimate 2026 MassDOT EZDriveMA I-90 tolls, Ted Williams/Sumner Tunnels, and Tobin Bridge across E-ZPass MA, non-MA, and Pay By Plate.",
+   "months": "1,2,3,4,5,6,7,8,9,10,11,12",
+   "href": "/mass-pike-tolls/"
+  },
+  {
+   "id": "frozen-pipe-risk-by-zip",
+   "title": "Frozen Pipe Risk & Faucet Drip Calculator by ZIP",
+   "tags": "frozen pipes drip faucets freeze forecast crawlspace winter home safety nws zip",
+   "place": "",
+   "kind": "Outdoor Timing",
+   "description": "Scan live 72-hour NWS sub-28°F consecutive freeze streaks by U.S. ZIP adjusted for exterior walls, crawlspaces, and indoor thermostat settings.",
+   "months": "1,2,3,11,12",
+   "href": "/frozen-pipe-risk-by-zip/"
+  },
+  {
+   "id": "driveway-ice-melt-calculator",
+   "title": "Driveway Ice Melt & Rock Salt Calculator by Temp",
+   "tags": "ice melt rock salt calcium chloride magnesium chloride driveway bags winter temp",
+   "place": "",
+   "kind": "Outdoor Timing",
+   "description": "Check melting temperature floors for rock salt, MgCl2, CaCl2, and pet-safe blends and compute pounds and 50-lb bags by driveway sq ft.",
+   "months": "1,2,3,11,12",
+   "href": "/driveway-ice-melt-calculator/"
+  },
+  {
+   "id": "delaware-i95-tolls",
+   "title": "Delaware I-95, Route 1 & Memorial Bridge Tolls 2026",
+   "tags": "delaware i95 newark toll plaza delaware memorial bridge route 1 weekend ezpass",
+   "place": "",
+   "kind": "Crossings & Tolls",
+   "description": "Calculate 2026 Delaware I-95 Newark Plaza, southbound-only Memorial Bridge, and DE Route 1 weekday vs weekend beach tolls.",
+   "months": "1,2,3,4,5,6,7,8,9,10,11,12",
+   "href": "/delaware-i95-tolls/"
+  },
+  {
+   "id": "virginia-express-lanes-tolls",
+   "title": "Virginia E-ZPass Flex, I-95/I-66 & Dulles Tolls 2026",
+   "tags": "virginia express lanes i95 i395 i495 i66 ezpass flex hov 3 dulles toll road",
+   "place": "",
+   "kind": "Crossings & Tolls",
+   "description": "Check HOV-3+ free E-ZPass Flex rules, dynamic I-95/I-495/I-66 Express Lanes toll ranges, and Dulles Toll Road fixed plazas.",
+   "months": "1,2,3,4,5,6,7,8,9,10,11,12",
+   "href": "/virginia-express-lanes-tolls/"
+  },
+  {
+   "id": "roof-snow-load-ice-dam-by-zip",
+   "title": "Roof Snow Load & Ice Dam Risk Calculator by ZIP",
+   "tags": "roof snow load psf tonnage ice dam freeze thaw cycles winter nws zip",
+   "place": "",
+   "kind": "Outdoor Timing",
+   "description": "Calculate roof snow psf weight and tonnage across snow densities paired with 7-day NWS freeze-thaw ice dam cycles by U.S. ZIP.",
+   "months": "1,2,3,11,12",
+   "href": "/roof-snow-load-ice-dam-by-zip/"
+  },
+  {
+   "id": "heating-cooling-degree-days-by-zip",
+   "title": "Heating & Cooling Degree Days (HDD/CDD) by ZIP",
+   "tags": "heating cooling degree days hdd cdd base 65 noaa acis utility energy bill zip",
+   "place": "",
+   "kind": "Outdoor Timing",
+   "description": "Track YTD, 30-day, and 7-day Base 65°F HDD and CDD from NOAA ACIS and NWS grids and weather-normalize utility bills.",
+   "months": "1,2,3,4,5,6,7,8,9,10,11,12",
+   "href": "/heating-cooling-degree-days-by-zip/"
+  },
+  {
+   "id": "georgia-nc-toll-calculator",
+   "title": "Georgia Peach Pass & NC Quick Pass Toll Guide 2026",
+   "tags": "georgia peach pass nc quick pass i77 express triangle expressway sunpass ezpass",
+   "place": "",
+   "kind": "Crossings & Tolls",
+   "description": "Estimate NC Triangle/Monroe/I-77 Express and Georgia Peach Pass I-85/I-75 lanes, HOV-3+ rules, and E-ZPass/SunPass PRO reciprocity.",
+   "months": "1,2,3,4,5,6,7,8,9,10,11,12",
+   "href": "/georgia-nc-toll-calculator/"
+  },
+  {
+   "id": "kansas-oklahoma-colorado-tolls",
+   "title": "K-TAG, Oklahoma PIKEPASS & Colorado E-470 Tolls 2026",
+   "tags": "kansas turnpike ktag oklahoma pikepass turner will rogers colorado e470 expresstoll",
+   "place": "",
+   "kind": "Crossings & Tolls",
+   "description": "Compare K-TAG, PIKEPASS, and Colorado ExpressToll transponder fares against double-rate cashless plate invoices across KS, OK, and Denver.",
+   "months": "1,2,3,4,5,6,7,8,9,10,11,12",
+   "href": "/kansas-oklahoma-colorado-tolls/"
+  },
+  {
    "id": "mackinac-bridge",
    "title": "Mackinac Bridge Conditions Live, Cameras, Wind Context, Traffic, and RV Guidance",
    "tags": "boating planning mackinac bridge crossing traffic tolls",

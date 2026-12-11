@@ -6452,6 +6452,206 @@
       "searchEvidence": {
         "status": "not-measured"
       }
+    },
+    {
+      "id": "ny-thruway-tolls",
+      "name": "NY Thruway & Mario Cuomo Bridge Toll Calculator 2026",
+      "canonical": "https://chrisizworski.com/ny-thruway-tolls/",
+      "aliases": [],
+      "kind": "focused-live-acquisition",
+      "cluster": "transportation",
+      "primaryIntent": "Estimate 2026 New York State Thruway cashless gantry fares and Gov. Mario M. Cuomo Bridge rates comparing NY E-ZPass vs non-NY E-ZPass and Tolls by Mail.",
+      "seasons": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12],
+      "geographies": ["new-york-statewide", "northeast"],
+      "personas": ["driver", "commuter", "traveler", "commercial-driver"],
+      "networkRole": "corridor",
+      "searchTreatment": {
+        "status": "launch",
+        "note": "G-081 NY Thruway & Cuomo Bridge calculator completing I-90 corridor eastward."
+      },
+      "searchEvidence": {
+        "status": "not-measured"
+      }
+    },
+    {
+      "id": "mass-pike-tolls",
+      "name": "Mass Pike (I-90) & Boston Tunnel Toll Calculator 2026",
+      "canonical": "https://chrisizworski.com/mass-pike-tolls/",
+      "aliases": [],
+      "kind": "focused-live-acquisition",
+      "cluster": "transportation",
+      "primaryIntent": "Calculate 2026 MassDOT EZDriveMA All-Electronic Tolling across I-90 Mass Pike, Boston Harbor Tunnels, and Tobin Bridge comparing E-ZPass MA vs non-MA tags and Pay By Plate.",
+      "seasons": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12],
+      "geographies": ["massachusetts-statewide", "new-england"],
+      "personas": ["driver", "commuter", "traveler"],
+      "networkRole": "corridor",
+      "searchTreatment": {
+        "status": "launch",
+        "note": "G-082 Mass Pike I-90 & Boston Harbor Tunnel 3-tier calculator."
+      },
+      "searchEvidence": {
+        "status": "not-measured"
+      }
+    },
+    {
+      "id": "frozen-pipe-risk-by-zip",
+      "name": "Frozen Pipe Risk & Faucet Drip Calculator by ZIP",
+      "canonical": "https://chrisizworski.com/frozen-pipe-risk-by-zip/",
+      "aliases": [],
+      "kind": "flagship-live",
+      "cluster": "outdoor-timing",
+      "primaryIntent": "Inspect live 72-hour NOAA NWS sub-28F duration and consecutive freeze hours by U.S. ZIP code adjusted for exterior walls, crawlspaces, garages, and thermostat temperature.",
+      "seasons": [1, 2, 3, 11, 12],
+      "geographies": ["united-states"],
+      "personas": ["homeowner", "renter", "property-manager"],
+      "networkRole": "destination",
+      "searchTreatment": {
+        "status": "launch",
+        "note": "G-083 live 72-hour NWS plumbing freeze advisor for winter cold snaps."
+      },
+      "searchEvidence": {
+        "status": "not-measured"
+      }
+    },
+    {
+      "id": "driveway-ice-melt-calculator",
+      "name": "Driveway Ice Melt & Rock Salt Calculator by Temp",
+      "canonical": "https://chrisizworski.com/driveway-ice-melt-calculator/",
+      "aliases": [],
+      "kind": "focused-live-acquisition",
+      "cluster": "outdoor-timing",
+      "primaryIntent": "Compare rock salt, calcium chloride, magnesium chloride, potassium chloride, and CMA pet-safe ice melt by temperature floor and calculate exact pounds and bags by driveway size.",
+      "seasons": [1, 2, 3, 11, 12],
+      "geographies": ["united-states"],
+      "personas": ["homeowner", "property-manager"],
+      "networkRole": "destination",
+      "searchTreatment": {
+        "status": "launch",
+        "note": "G-084 winter driveway ice-melt temperature guard and bag sizing calculator."
+      },
+      "searchEvidence": {
+        "status": "not-measured"
+      }
+    },
+    {
+      "id": "delaware-i95-tolls",
+      "name": "Delaware I-95, Route 1 & Memorial Bridge Tolls 2026",
+      "canonical": "https://chrisizworski.com/delaware-i95-tolls/",
+      "aliases": [],
+      "kind": "focused-live-acquisition",
+      "cluster": "transportation",
+      "primaryIntent": "Calculate 2026 Delaware I-95 Newark Plaza, southbound-only Delaware Memorial Bridge, and DE Route 1 weekday vs weekend beach tolls.",
+      "seasons": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12],
+      "geographies": ["delaware-statewide", "mid-atlantic"],
+      "personas": ["driver", "traveler", "commuter"],
+      "networkRole": "corridor",
+      "searchTreatment": {
+        "status": "launch",
+        "note": "G-085 Delaware I-95, Memorial Bridge, and Route 1 weekend toll calculator."
+      },
+      "searchEvidence": {
+        "status": "not-measured"
+      }
+    },
+    {
+      "id": "virginia-express-lanes-tolls",
+      "name": "Virginia E-ZPass Flex, I-95/I-66 & Dulles Tolls 2026",
+      "canonical": "https://chrisizworski.com/virginia-express-lanes-tolls/",
+      "aliases": [],
+      "kind": "focused-live-acquisition",
+      "cluster": "transportation",
+      "primaryIntent": "Verify HOV-3+ free eligibility with E-ZPass Flex vs solo dynamic toll estimates on Northern Virginia I-95, I-395, I-495, I-66 Express Lanes, and fixed Dulles Toll Road plazas.",
+      "seasons": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12],
+      "geographies": ["virginia-northern", "mid-atlantic"],
+      "personas": ["driver", "commuter", "traveler"],
+      "networkRole": "corridor",
+      "searchTreatment": {
+        "status": "launch",
+        "note": "G-086 Virginia E-ZPass Flex HOV-3+ and Express Lanes estimator."
+      },
+      "searchEvidence": {
+        "status": "not-measured"
+      }
+    },
+    {
+      "id": "roof-snow-load-ice-dam-by-zip",
+      "name": "Roof Snow Load & Ice Dam Risk Calculator by ZIP",
+      "canonical": "https://chrisizworski.com/roof-snow-load-ice-dam-by-zip/",
+      "aliases": [],
+      "kind": "flagship-live",
+      "cluster": "outdoor-timing",
+      "primaryIntent": "Calculate roof snow psf load and total tonnage across snow densities paired with live 7-day NWS freeze-thaw cycles and rain-on-snow ice-dam risk by U.S. ZIP.",
+      "seasons": [1, 2, 3, 11, 12],
+      "geographies": ["united-states"],
+      "personas": ["homeowner", "property-manager"],
+      "networkRole": "destination",
+      "searchTreatment": {
+        "status": "launch",
+        "note": "G-087 live NWS freeze-thaw ice dam and roof snow psf calculator."
+      },
+      "searchEvidence": {
+        "status": "not-measured"
+      }
+    },
+    {
+      "id": "heating-cooling-degree-days-by-zip",
+      "name": "Heating & Cooling Degree Days (HDD/CDD) by ZIP",
+      "canonical": "https://chrisizworski.com/heating-cooling-degree-days-by-zip/",
+      "aliases": [],
+      "kind": "flagship-live",
+      "cluster": "outdoor-timing",
+      "primaryIntent": "Track YTD, trailing 30-day, and 7-day forecast Base 65F Heating and Cooling Degree Days by U.S. ZIP via NOAA ACIS and NWS plus weather-normalize utility bills.",
+      "seasons": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12],
+      "geographies": ["united-states"],
+      "personas": ["homeowner", "energy-planner"],
+      "networkRole": "destination",
+      "searchTreatment": {
+        "status": "launch",
+        "note": "G-088 NOAA ACIS + NWS Base 65F HDD/CDD energy benchmark tool."
+      },
+      "searchEvidence": {
+        "status": "not-measured"
+      }
+    },
+    {
+      "id": "georgia-nc-toll-calculator",
+      "name": "Georgia Peach Pass & NC Quick Pass Toll Guide 2026",
+      "canonical": "https://chrisizworski.com/georgia-nc-toll-calculator/",
+      "aliases": [],
+      "kind": "focused-live-acquisition",
+      "cluster": "transportation",
+      "primaryIntent": "Compare Georgia Peach Pass Express Lanes, NC Quick Pass Triangle/Monroe/I-77 Express tolls, HOV-3+ rules, and E-ZPass/SunPass PRO reciprocity.",
+      "seasons": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12],
+      "geographies": ["georgia-north-carolina", "southeast"],
+      "personas": ["driver", "commuter", "traveler"],
+      "networkRole": "corridor",
+      "searchTreatment": {
+        "status": "launch",
+        "note": "G-089 Georgia Peach Pass & NC Quick Pass toll & reciprocity guide."
+      },
+      "searchEvidence": {
+        "status": "not-measured"
+      }
+    },
+    {
+      "id": "kansas-oklahoma-colorado-tolls",
+      "name": "K-TAG, Oklahoma PIKEPASS & Colorado E-470 Tolls 2026",
+      "canonical": "https://chrisizworski.com/kansas-oklahoma-colorado-tolls/",
+      "aliases": [],
+      "kind": "focused-live-acquisition",
+      "cluster": "transportation",
+      "primaryIntent": "Compare Kansas Turnpike K-TAG, Oklahoma Turner/Will Rogers PIKEPASS, and Colorado E-470 ExpressToll fares vs double-rate cashless plate invoicing.",
+      "seasons": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12],
+      "geographies": ["kansas-oklahoma-colorado", "central-us"],
+      "personas": ["driver", "traveler", "commercial-driver"],
+      "networkRole": "corridor",
+      "searchTreatment": {
+        "status": "launch",
+        "note": "G-090 Central Plains & Denver E-470 cashless toll calculator."
+      },
+      "searchEvidence": {
+        "status": "not-measured"
+      }
     }
   ],
   "relationships": [
@@ -9550,6 +9750,62 @@
       "strength": "optional",
       "surface": "lawn-spring-timing",
       "reason": "Extreme heat alerts drive summer lawn irrigation adjustments and early-morning outdoor task timing."
+    },
+    {
+      "from": "ny-thruway-tolls",
+      "to": "mass-pike-tolls",
+      "type": "decision-next",
+      "strength": "strong",
+      "surface": "crossing-network",
+      "reason": "I-90 drivers continuing across the New York-Massachusetts state line use EZDriveMA Mass Pike fares next."
+    },
+    {
+      "from": "delaware-i95-tolls",
+      "to": "virginia-express-lanes-tolls",
+      "type": "decision-next",
+      "strength": "strong",
+      "surface": "crossing-network",
+      "reason": "I-95 southbound drivers through Delaware continue into Maryland and Northern Virginia Express Lanes."
+    },
+    {
+      "from": "virginia-express-lanes-tolls",
+      "to": "georgia-nc-toll-calculator",
+      "type": "decision-next",
+      "strength": "strong",
+      "surface": "crossing-network",
+      "reason": "Southbound East Coast travelers compare E-ZPass, NC Quick Pass, and Georgia Peach Pass reciprocity."
+    },
+    {
+      "from": "kansas-oklahoma-colorado-tolls",
+      "to": "texas-toll-tag-calculator",
+      "type": "decision-next",
+      "strength": "strong",
+      "surface": "crossing-network",
+      "reason": "Central U.S. PIKEPASS and K-TAG transponders link across Oklahoma, Kansas, Colorado, and Texas toll networks."
+    },
+    {
+      "from": "frozen-pipe-risk-by-zip",
+      "to": "roof-snow-load-ice-dam-by-zip",
+      "type": "decision-next",
+      "strength": "strong",
+      "surface": "winter-home-safety",
+      "reason": "Homeowners guarding exterior plumbing during Arctic freezes also monitor roof snow load and eave ice dams."
+    },
+    {
+      "from": "heating-cooling-degree-days-by-zip",
+      "to": "frozen-pipe-risk-by-zip",
+      "type": "decision-next",
+      "strength": "optional",
+      "surface": "winter-home-safety",
+      "reason": "Extreme heating degree-day cold snaps drive both higher winter energy usage and pipe freeze risk."
+    },
+    {
+      "from": "driveway-ice-melt-calculator",
+      "to": "frozen-pipe-risk-by-zip",
+      "type": "decision-next",
+      "strength": "optional",
+      "surface": "winter-home-safety",
+      "reason": "Sub-15F cold snaps where rock salt stalls also put exterior home supply lines at risk of freezing."
     }
   ],
   "cannibalizationGroups": [

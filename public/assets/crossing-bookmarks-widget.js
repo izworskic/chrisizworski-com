@@ -26,6 +26,12 @@
     { id: 'sunshine-skyway-bridge', name: 'Sunshine Skyway Bridge (FL)', href: '/sunshine-skyway-bridge/' },
     { id: 'mackinac-bridge-tolls', name: 'Mackinac Bridge Tolls (MI)', href: '/mackinac-bridge-tolls/' },
     { id: 'nyc-crossing', name: 'NYC Bridges & Tunnels (NY/NJ)', href: '/nyc-crossing/' },
+    { id: 'ny-thruway-tolls', name: 'NY Thruway & Cuomo Bridge (NY)', href: '/ny-thruway-tolls/' },
+    { id: 'mass-pike-tolls', name: 'Mass Pike & Boston Tunnels (MA)', href: '/mass-pike-tolls/' },
+    { id: 'delaware-i95-tolls', name: 'Delaware I-95 & Mem. Bridge (DE)', href: '/delaware-i95-tolls/' },
+    { id: 'virginia-express-lanes-tolls', name: 'VA Express Lanes & Dulles (VA)', href: '/virginia-express-lanes-tolls/' },
+    { id: 'georgia-nc-toll-calculator', name: 'Georgia Peach Pass & NC Quick Pass', href: '/georgia-nc-toll-calculator/' },
+    { id: 'kansas-oklahoma-colorado-tolls', name: 'K-TAG, PIKEPASS & CO E-470', href: '/kansas-oklahoma-colorado-tolls/' },
   ];
 
   const VALID_IDS = CROSSING_CATALOG.map((c) => c.id);
