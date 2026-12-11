@@ -309,7 +309,12 @@ async function makeArtifactFixture() {
     pages: { [page]: { phrases: [] } },
   };
   const proposalData = structuredClone(baseData);
-  proposalData.facts.fixture.schedule.push({ from: '2026-12-11', value: { ez: 5.5, cash: 6.5 } });
+  // The positive fixture represents a human-corrected date: the source explicitly
+  // supports January 1, 2026, not the bake-day default.
+  proposalData.facts.fixture.schedule = [{
+    from: '2026-01-01',
+    value: { ez: 5.5, cash: 6.5 },
+  }];
   proposalData.facts.fixture.lastVerified = '2026-12-11';
   proposalData.facts.fixture.watch.expect = ['5.50', '6.50'];
   const baseHtml = '<!doctype html><html><head><meta charset="utf-8"></head><body>Rates</body></html>';
@@ -333,7 +338,7 @@ async function makeArtifactFixture() {
   };
 }
 
-test('artifact validator accepts generated outputs and rejects semantic JS or HTML tampering', async () => {
+test('artifact validator accepts source-date-corrected outputs and rejects semantic JS or HTML tampering', async () => {
   const { validateProposalArtifacts } = await mod();
   const fixture = await makeArtifactFixture();
   const valid = validateProposalArtifacts(fixture);
@@ -670,25 +675,42 @@ test('effective-date corrections are scoped to their own effective period', asyn
 });
 
 
-test('artifact validator rejects a same-day schedule date not backed by source text', async () => {
+test('artifact validator rejects a generated same-day date not backed by source text', async () => {
   const { validateProposalArtifacts } = await mod();
   const fixture = await makeArtifactFixture();
-  assert.equal(fixture.proposalData.facts.fixture.schedule.at(-1).from, fixture.expectedBakeDay);
-  assert.match(fixture.sourceEvidence['https://example.invalid/rates'], /effective January 1, 2026/);
-  assert.throws(() => validateProposalArtifacts(fixture), /effective date|source evidence|schedule|date/i);
+  fixture.proposalData.facts.fixture.schedule = [
+    ...structuredClone(fixture.baseData.facts.fixture.schedule),
+    { from: fixture.expectedBakeDay, value: { ez: 5.5, cash: 6.5 } },
+  ];
+  const payload = await rebuildArtifactFixture(fixture);
+  assert.throws(() => validateProposalArtifacts(payload), /effective date|source-backed.*monitor/i);
 });
 
 test('artifact validator permits a human-corrected effective date confirmed by the source', async () => {
   const { validateProposalArtifacts } = await mod();
   const fixture = await makeArtifactFixture();
-  fixture.proposalData.facts.fixture.schedule = [{
+  const proposed = fixture.proposalData.facts.fixture;
+  // Simulate the generated same-day entry, then the human correction to the
+  // source-backed date. Replacing the existing latest entry avoids duplicate dates.
+  proposed.schedule = [
+    ...structuredClone(fixture.baseData.facts.fixture.schedule),
+    { from: fixture.expectedBakeDay, value: { ez: 5.5, cash: 6.5 } },
+  ];
+  proposed.schedule = [{
     from: '2026-01-01',
     value: { ez: 5.5, cash: 6.5 },
   }];
-  fixture.proposalData.facts.fixture.lastVerified = fixture.expectedBakeDay;
-  fixture.proposalData.facts.fixture.watch.expect = ['5.50', '6.50'];
   const payload = await rebuildArtifactFixture(fixture);
   assert.doesNotThrow(() => validateProposalArtifacts(payload));
+});
+
+test('artifact validator rejects changed anchored facts without an effective-date monitor', async () => {
+  const { validateProposalArtifacts } = await mod();
+  const fixture = await makeArtifactFixture();
+  delete fixture.baseData.facts.fixture.watch.effectiveDates;
+  delete fixture.proposalData.facts.fixture.watch.effectiveDates;
+  const payload = await rebuildArtifactFixture(fixture);
+  assert.throws(() => validateProposalArtifacts(payload), /effective date.*monitor/i);
 });
 
 test('effectiveDateProblems detects an unmarked conflicting effective-date statement', async () => {

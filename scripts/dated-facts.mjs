@@ -410,8 +410,23 @@ export function validateProposalArtifacts({
     if (!change) reject("source evidence for " + id + " cannot support a safe schedule proposal");
     const expectedFact = structuredClone(before);
     applyChange(expectedFact, change, expectedBakeDay, text);
+
+    // The bake-day default from proposeChange is provisional. The proposed date
+    // must independently match a configured, readable source effective-date
+    // monitor; this also permits a human to correct the default to the date the
+    // source actually supports, without accepting an unverified same-day date.
+    const proposedEffectiveDate = afterSchedule.at(-1)?.from;
+    const proposedDateChecks = (source.effectiveDates || [])
+      .filter((check) => check.from === proposedEffectiveDate);
+    const proposedDateConfirmed = proposedDateChecks.some((check) =>
+      effectiveDateProblems(before, { ...source, effectiveDates: [check] }, text).length === 0);
+    if (!proposedDateConfirmed) {
+      reject("proposed effective date " + proposedEffectiveDate + " for " + id +
+        " is not confirmed by a source-backed effective-date monitor");
+    }
+    expectedFact.schedule.at(-1).from = proposedEffectiveDate;
     if (!isDeepStrictEqual(afterSchedule, expectedFact.schedule)) {
-      reject("proposed schedule for " + id + " does not exactly match the values and effective day read from its source anchors");
+      reject("proposed schedule for " + id + " does not exactly match the source-anchored values and source-backed effective date");
     }
     if (after.lastVerified !== expectedFact.lastVerified) {
       reject("lastVerified for " + id + " does not match the independently verified bake day");
@@ -669,10 +684,10 @@ function hasSupersedingEffectiveDate(check, source, fact, text) {
     if (mention.date === check.from) continue;
     const context = text.slice(Math.max(0, mention.index - 140), Math.min(text.length, mention.index + 48));
     const explicitCorrection = correctionCue.test(context) && effectiveCue.test(context);
-    const unlabelledCorrection = !knownDates.has(mention.date) &&
-      /\bnow\b/i.test(context) &&
-      /\b(?:effective|take\s+effect|takes\s+effect|go(?:es)?\s+into\s+effect)\b/i.test(context);
-    if (!explicitCorrection && !unlabelledCorrection) continue;
+    // A new subject-matched effective date is itself evidence of supersession;
+    // detection must not depend on editorial correction vocabulary such as "now".
+    const unlabelledEffectiveDate = !knownDates.has(mention.date) && effectiveCue.test(context);
+    if (!explicitCorrection && !unlabelledEffectiveDate) continue;
 
     const candidateSubject = effectiveDateSubjectBigrams(context);
     const hasSharedSubject = [...expectedSubject].some((phrase) => candidateSubject.has(phrase));
@@ -945,6 +960,11 @@ async function cmdLearn() {
   for (const [id, f] of Object.entries(data.facts)) {
     if (f.watch?.sources) continue;
     const src = watchSources(f)[0];
+    const latestFrom = f.schedule.at(-1)?.from;
+    if (!(src.effectiveDates || []).some((check) => check.from === latestFrom)) {
+      lines.push(`- **${id}**: no source-backed effective-date monitor covers the latest scheduled date ${latestFrom}; no proposal was created. Verify the agency's effective date and configure a monitor by hand.`);
+      continue;
+    }
     let text;
     try { text = await readSource(src.url); } catch { continue; }
     if (!text || (src.expect || []).some((x) => !text.includes(x))) continue;
@@ -1003,7 +1023,7 @@ async function cmdPropose() {
       lines.push(`- **${id}**: the source now shows only the figures already scheduled from ${change.entry.from}; the expected text was updated to match.`);
     } else {
       const diffs = change.changed.map((k) => `${k} ${change.previous.value[k]} → ${read[k]}`).join(', ');
-      lines.push(`- **${id}**: ${diffs}, effective ${change.entry.from} in this PR. The source is ${src.url}. Check the date the source gives for the change and edit \`from\` if it differs.`);
+      lines.push(`- **${id}**: ${diffs}, provisional effective date ${change.entry.from} in this PR (not source-verified). The source is ${src.url}. Check its stated effective date and set \`from\` to that date; if it matches the latest scheduled date, replace the latest entry rather than append a duplicate.`);
     }
   }
   saveData(data);
