@@ -46,3 +46,15 @@ test('proposeChange adds a dated entry, keeps a future date, and refuses wild ju
   const partial = proposeChange({ schedule: [{ from: '2026-01-01', value: { a: 1, b: 2, estimate: true } }] }, { a: 1.1 }, '2026-12-14');
   assert.equal(partial.entry.value.estimate, true);
 });
+
+test('numberForms never rounds, and a missing figure without a read point blocks a proposal', async () => {
+  const { numberForms, learnAnchors, unexplainedMissing } = await mod();
+  assert.deepEqual(numberForms(0.075).sort(), ['.075', '0.075']);
+  const page = 'Other road discounted rate $0.07. Mainline per-mile rate $.075.';
+  assert.ok(learnAnchors(page, { ezPerMile: 0.075 }).ezPerMile.endsWith('per-mile rate $'));
+
+  const changed = 'DE-NJ E-ZPass $4.95 Other E-ZPass $5.25 Cash $6.50';
+  // Cash had no read point and is gone too, so this would leave a stale cash toll.
+  assert.deepEqual(unexplainedMissing(['4.75', '6.00'], changed, { ez: 4.75, cash: 6 }, { ez: 'x' }), ['6.00']);
+  assert.deepEqual(unexplainedMissing(['4.75'], changed, { ez: 4.75, cash: 6 }, { ez: 'x' }), []);
+});

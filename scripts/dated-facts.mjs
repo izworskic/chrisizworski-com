@@ -307,7 +307,8 @@ const ANCHOR_LEN = 48;
 export function numberForms(v) {
   const forms = new Set([v.toFixed(2), String(v)]);
   if (v > 0 && v < 1) forms.add(String(v).replace(/^0/, ''));
-  return [...forms];
+  // Only forms that are the same number: 0.075 must never be looked for as "0.08".
+  return [...forms].filter((f) => Number(f) === v);
 }
 
 function tokenAt(text, i, form) {
@@ -386,14 +387,28 @@ export function proposeChange(fact, read, day) {
   return { kind: from === latest.from ? 'replace' : 'add', entry: { from, value }, changed, previous: latest };
 }
 
+/**
+ * Expected text that a missing figure would leave unexplained. A missing expected
+ * string is explained only when it is a form of an anchored figure that was just read.
+ */
+export function unexplainedMissing(expect, text, previous, anchors) {
+  const explained = new Set();
+  for (const k of Object.keys(anchors || {})) {
+    if (typeof previous?.[k] === 'number') numberForms(previous[k]).forEach((f) => explained.add(f));
+  }
+  return (expect || []).filter((x) => !text.includes(x) && !explained.has(x));
+}
+
 function applyChange(fact, change, day, text) {
   if (change.kind === 'add') fact.schedule.push(change.entry);
   if (change.kind === 'replace') fact.schedule[fact.schedule.length - 1] = change.entry;
   fact.lastVerified = day;
-  const keys = Object.keys(fact.watch?.anchors || {});
-  fact.watch.expect = keys
+  // Keep every expected string the page still shows, and add the new anchored figures.
+  const kept = (fact.watch.expect || []).filter((x) => text.includes(x));
+  const added = Object.keys(fact.watch?.anchors || {})
     .map((k) => numberForms(change.entry.value[k]).find((form) => text.includes(form)))
     .filter(Boolean);
+  fact.watch.expect = [...new Set([...kept, ...added])];
 }
 
 function saveData(data) {
@@ -439,6 +454,12 @@ async function cmdPropose() {
     const read = readAtAnchors(text, anchors);
     if (!read) {
       lines.push(`- **${id}**: ${src.url} changed, and the new figures could not be read off the page. Check it by hand.`);
+      continue;
+    }
+    const previous = f.schedule[f.schedule.length - 1].value;
+    const unexplained = unexplainedMissing(src.expect, text, previous, anchors);
+    if (unexplained.length) {
+      lines.push(`- **${id}**: ${src.url} no longer shows ${unexplained.map((x) => `"${x}"`).join(', ')}, which the read points do not cover, so nothing was proposed. Check it by hand.`);
       continue;
     }
     const change = proposeChange(f, read, day);

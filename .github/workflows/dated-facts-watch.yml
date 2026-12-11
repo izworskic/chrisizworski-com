@@ -77,7 +77,8 @@ jobs:
           node scripts/dated-facts.mjs bake
           # PRs opened with the workflow token do not start other workflows, so run the
           # dated facts and toll engine tests here before opening one.
-          node --test tests/dated-facts*.test.js tests/*toll*.test.js tests/*turnpike*.test.js tests/ezpass*.test.js > tests.log 2>&1; tests=$?
+          tests=0
+          node --test tests/dated-facts*.test.js tests/*toll*.test.js tests/*turnpike*.test.js tests/ezpass*.test.js > tests.log 2>&1 || tests=$?
           branch=dated-facts/auto-fix
           git config user.name "dated-facts-watch"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
