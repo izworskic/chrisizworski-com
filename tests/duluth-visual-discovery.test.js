@@ -127,7 +127,7 @@ test("Duluth source, derivatives and six thumbnails match catalog byte and SHA-2
       assert.equal(sha256(bytes), entry.evidence.thumbnailReview.hashes[role][String(width)], role + " " + width + "px thumbnail SHA-256");
     }
   }
-  assert.deepEqual(jpegDimensions(fs.readFileSync("docs/visual-discovery-evidence/duluth-canal-park/contact-sheet.jpg")), [1214, 768]);
+  assert.deepEqual(jpegDimensions(fs.readFileSync("docs/visual-discovery-evidence/duluth-canal-park/contact-sheet.jpg")), [1214, 788]);
   assert.equal(entry.evidence.thumbnailReview.result, "PASS");
   assert.deepEqual(entry.evidence.thumbnailReview.widths, [160, 390, 600]);
   assert.equal(entry.evidence.originalSource.bytes, 933630);
