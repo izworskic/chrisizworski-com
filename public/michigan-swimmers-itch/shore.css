@@ -538,3 +538,19 @@ body:has(.dock-intro) .mast,body:has(.dock-intro) footer,body:has(.higgins-guide
  .higgins-sources{margin-top:18px}
 }
 @media(min-width:901px){body:has(.dock-intro) footer,body:has(.higgins-guide) footer{max-width:1320px}}
+
+/* Recover narrow-phone space from chrome, not text or the 160px map. */
+@media(max-width:680px){
+ main:has(.dock-intro){padding-top:9px}
+ .swim-verdict-banner{margin-block:5px 6px}
+ .dock-search{margin-block:4px 6px}
+ #main-answer .maparea{padding-top:5px}
+ #main-answer #dock-guide{margin-bottom:0;padding-bottom:4px}
+ #main-answer .guide-limit{margin-top:5px;line-height:1.32}
+}
+@media(max-width:390px){
+ #main-answer .dock-facts{padding-top:4px}
+ #main-answer .dock-fact{padding-block:6px}
+ #main-answer #guide-lake{margin-bottom:4px}
+ #main-answer .decision{padding-block:4px}
+}

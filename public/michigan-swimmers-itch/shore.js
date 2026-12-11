@@ -48,13 +48,14 @@ async function json(url,signal,timeout=12000){
 async function getGeometry(lake,signal){return acquireGeometry(lake,url=>json(url,signal));}
 async function getWind(lake,signal){const w=await acquireWind(lake,url=>json(url,signal));if(!w.station)throw Error(w.reason);return w;}
 function clearMap(message){
+ put("map-kind",message.startsWith("Loading")?"Shoreline loading":"Shoreline unavailable");
  $("shoreline-map").dataset.mapState="unavailable";
- $("wind-legend").hidden=true;$("shoreline-legend").hidden=true;put("map-state","Shoreline geometry unavailable; no map is shown.");
+ $("wind-legend").hidden=true;$("shoreline-legend").hidden=true;put("map-state",message.startsWith("Loading")?"Shoreline loading · no wind overlay.":"Shoreline geometry unavailable; no map is shown.");
  const map=$("map");map.replaceChildren(el("title",{id:"maptitle"},"Lake shoreline map"),el("desc",{id:"mapdesc"},message),el("text",{x:320,y:195,"text-anchor":"middle",fill:"#365d68","font-size":16},message));map.setAttribute("aria-labelledby","maptitle mapdesc");
 }
 function paintMap(comparison){
  if(!segments){clearMap("Verified shoreline not available.");return;}
- $("shoreline-map").dataset.mapState="available";
+ $("shoreline-map").dataset.mapState="available";put("map-kind",comparison?"Wind alignment":"Mapped lake boundary");
  $("wind-legend").hidden=!comparison;$("shoreline-legend").hidden=!!comparison;
  put("map-state",comparison?(scenarioActive?"Hypothetical wind alignment · not current weather.":"Observed station wind alignment · not parasite risk."):"Mapped lake boundary only · no wind overlay.");
  const map=$("map"),points=segments.flatMap(s=>[s.a,s.b]),minX=Math.min(...points.map(p=>p[0])),maxX=Math.max(...points.map(p=>p[0])),minY=Math.min(...points.map(p=>p[1])),maxY=Math.max(...points.map(p=>p[1]));
