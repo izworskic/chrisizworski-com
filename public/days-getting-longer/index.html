@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en-US">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Are the Days Getting Longer? Daylight Gained by Town</title>
+<meta name="description" content="See how much daylight your town has gained since the shortest day, how much tomorrow adds, and the date sunset finally reaches 5:30 and 6 p.m.">
+<link rel="canonical" href="https://chrisizworski.com/days-getting-longer/">
+<meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1">
+<meta name="theme-color" content="#1f2546">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Chris Izworski">
+<meta property="og:title" content="Are the Days Getting Longer? Daylight Gained by Town">
+<meta property="og:description" content="Daylight gained since the shortest day for your town, tomorrow's gain, and when sunset reaches 5:30 and 6 p.m.">
+<meta property="og:url" content="https://chrisizworski.com/days-getting-longer/">
+<meta property="og:image" content="https://chrisizworski.com/og-image.png">
+<meta property="og:image:alt" content="Chris Izworski seasonal tools">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Are the Days Getting Longer? Daylight Gained by Town">
+<meta name="twitter:description" content="Daylight gained since the shortest day for your town, and when sunset reaches 5:30 and 6 p.m.">
+<meta name="twitter:image" content="https://chrisizworski.com/og-image.png">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<link rel="stylesheet" href="/assets/days-getting-longer.css?v=20261211-v1">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Person",
+      "@id": "https://chrisizworski.com/#person",
+      "name": "Chris Izworski",
+      "url": "https://chrisizworski.com/",
+      "homeLocation": { "@type": "Place", "name": "Bay City, Michigan" }
+    },
+    {
+      "@type": "WebPage",
+      "@id": "https://chrisizworski.com/days-getting-longer/#page",
+      "url": "https://chrisizworski.com/days-getting-longer/",
+      "name": "Are the Days Getting Longer? Daylight Gained by Town",
+      "description": "Daylight gained since the shortest day for any town, the daily gain, the earliest sunset and latest sunrise, and the dates sunset reaches 5:30 and 6 p.m., computed in the browser from the NOAA solar equations.",
+      "dateModified": "2026-12-11",
+      "inLanguage": "en-US",
+      "author": { "@id": "https://chrisizworski.com/#person" },
+      "publisher": { "@id": "https://chrisizworski.com/#person" },
+      "isPartOf": { "@id": "https://chrisizworski.com/#website" }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://chrisizworski.com/" },
+        { "@type": "ListItem", "position": 2, "name": "Tools", "item": "https://chrisizworski.com/tools/" },
+        { "@type": "ListItem", "position": 3, "name": "Days Getting Longer", "item": "https://chrisizworski.com/days-getting-longer/" }
+      ]
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<header class="site-header">
+  <a class="site-name" href="/">Chris Izworski</a>
+  <nav class="site-nav" aria-label="Primary navigation">
+    <a href="/">Home</a>
+    <a href="/tools/">Tools</a>
+    <a href="/guides/">Guides</a>
+    <a href="/great-lakes/">Great Lakes</a>
+    <a href="/about/">About</a>
+  </nav>
+</header>
+
+<main id="main">
+  <section class="dl-hero">
+    <p class="kicker">Free · computed for your exact place · no sign-up</p>
+    <h1>Are the Days Getting Longer?</h1>
+    <p class="dl-lede">See how much daylight your town has gained since the shortest day of the year, how much tomorrow adds, and when sunset finally gets back to 5:30 and 6 p.m.</p>
+  </section>
+
+  <section class="dl-tool" aria-labelledby="dl-tool-title" data-no-ads>
+    <h2 id="dl-tool-title" class="sr-only">Your daylight</h2>
+    <div class="dl-result" id="dlResult" aria-live="polite" hidden>
+      <p class="dl-place" id="dlPlaceName"></p>
+      <p class="dl-answer" id="dlAnswer"></p>
+      <p class="dl-big" id="dlBig"></p>
+      <p class="dl-sub" id="dlSub"></p>
+      <p class="dl-note" id="dlExtra" hidden></p>
+      <ul class="dl-today" id="dlToday" aria-label="Today"></ul>
+      <h3>When the light comes back</h3>
+      <ul class="dl-miles" id="dlMiles"></ul>
+      <h3>Hours of daylight through the year</h3>
+      <div id="dlChartWrap"></div>
+      <p class="dl-meta" id="dlMeta"></p>
+    </div>
+    <form class="dl-form" id="dlForm" role="search" autocomplete="off">
+      <label for="dlPlace">Check another place: U.S. town or ZIP code</label>
+      <div class="dl-row">
+        <input id="dlPlace" name="q" type="search" inputmode="search" placeholder="Bay City, MI or 48708" maxlength="100" required>
+        <button type="submit" class="dl-go">Check</button>
+      </div>
+      <button type="button" class="dl-locate" id="dlLocate">Use my location (works anywhere)</button>
+    </form>
+    <nav class="dl-picks" aria-label="Daylight for example places">
+      <span>Or pick:</span>
+      <a href="?place=detroit" data-place="detroit">Detroit</a>
+      <a href="?place=grand-rapids" data-place="grand-rapids">Grand Rapids</a>
+      <a href="?place=bay-city" data-place="bay-city">Bay City</a>
+      <a href="?place=marquette" data-place="marquette">Marquette</a>
+      <a href="?place=chicago" data-place="chicago">Chicago</a>
+      <a href="?place=minneapolis" data-place="minneapolis">Minneapolis</a>
+      <a href="?place=new-york" data-place="new-york">New York</a>
+      <a href="?place=boston" data-place="boston">Boston</a>
+      <a href="?place=miami" data-place="miami">Miami</a>
+      <a href="?place=denver" data-place="denver">Denver</a>
+      <a href="?place=phoenix" data-place="phoenix">Phoenix</a>
+      <a href="?place=los-angeles" data-place="los-angeles">Los Angeles</a>
+      <a href="?place=seattle" data-place="seattle">Seattle</a>
+      <a href="?place=anchorage" data-place="anchorage">Anchorage</a>
+      <a href="?place=fairbanks" data-place="fairbanks">Fairbanks</a>
+      <a href="?place=toronto" data-place="toronto">Toronto</a>
+      <a href="?place=london" data-place="london">London</a>
+      <a href="?place=edinburgh" data-place="edinburgh">Edinburgh</a>
+      <a href="?place=dublin" data-place="dublin">Dublin</a>
+      <a href="?place=sydney" data-place="sydney">Sydney</a>
+      <a href="?place=melbourne" data-place="melbourne">Melbourne</a>
+      <a href="?place=auckland" data-place="auckland">Auckland</a>
+    </nav>
+    <p class="dl-status" id="dlStatus" role="status"></p>
+    <noscript><p class="dl-status">This page works out sunrise and sunset in your browser, so it needs JavaScript.</p></noscript>
+  </section>
+
+  <section class="dl-answers" aria-labelledby="dl-when">
+    <h2 id="dl-when">When do the days start getting longer?</h2>
+    <p>Right after the winter solstice. North of the equator that is December 21 or 22, the day with the least daylight of the year, and every day after it is a little longer until the summer solstice in late June. South of the equator it runs the other way: the shortest day falls around June 20 or 21 and the longest around December 21. The first gains are tiny. In Detroit the day after the solstice is only a couple of seconds longer, and by New Year's Day each day adds about 45 seconds. The pace keeps building until the March equinox, when Detroit gains close to 3 minutes a day.</p>
+
+    <h2>Why is it already lighter in the evening before the solstice?</h2>
+    <p>Because the earliest sunset and the latest sunrise do not fall on the shortest day. Earth's tilted axis and its oval orbit shift solar noon a little later each day through December, which pushes sunrise and sunset later together. So sunset reaches its earliest time about two weeks before the solstice, while sunrise keeps getting later until about two weeks after it. In Detroit the earliest sunset is about 5:00 p.m. around December 8, and the latest sunrise is about 8:01 a.m. in early January. That is why evenings feel like they are improving in mid-December even though mornings are still getting darker.</p>
+
+    <h2>How much daylight do we gain each day?</h2>
+    <p>It depends on how far you are from the equator. In Miami, after the solstice, each day grows about 20 seconds by January 1 and about a minute and a half by the March equinox. In Detroit it is about 45 seconds a day at New Year's and nearly 3 minutes by mid-March. In London it is about a minute a day at New Year's and 4 minutes by the equinox, and in Fairbanks, Alaska, the days grow by more than 6 minutes a day by February. Everywhere, the daily gain is smallest right after the solstice and largest at the equinox.</p>
+
+    <h2>When will sunset be after 5:30 or 6 p.m.?</h2>
+    <p>Where you sit inside your time zone matters more than latitude here. Detroit is near the western edge of the Eastern time zone, so its sunsets are late: back to 5:30 p.m. around January 19 and 6 p.m. around February 12. Boston, at the eastern edge, does not see a 5 p.m. sunset until early February. The daylight saving change in March then moves every sunset an hour later at once. Pick your place above for its exact dates, which the page works out for the current season.</p>
+
+    <h2>How accurate are these times?</h2>
+    <p>The page calculates sunrise and sunset in your browser with the NOAA solar equations, using the standard definition: the moment the top edge of the sun meets a flat horizon, with the usual allowance for the atmosphere bending the light. Checked against the U.S. Naval Observatory for Detroit at the winter solstice and Fairbanks at the summer solstice, the times agree within a minute. Your own view can differ: hills, trees and buildings make sunrise later and sunset earlier, and the light lasts about half an hour past sunset as twilight. No data about you is sent anywhere; a typed U.S. town is looked up to find its location, and the last place you used is kept only on your device.</p>
+  </section>
+
+  <section class="dl-related" aria-labelledby="dl-related-title">
+    <h2 id="dl-related-title">More seasonal tools</h2>
+    <ul>
+      <li><a href="/national-tools/white-christmas/">White Christmas Calculator</a>: this year's odds of snow on the ground December 25.</li>
+      <li><a href="/snow-day-calculator/">Snow Day Calculator</a>: the chance school is closed tomorrow.</li>
+      <li><a href="/detroit-sunset-tonight/">Detroit Sunset Tonight</a>: the riverfront photography window.</li>
+      <li><a href="/michigan-snow-totals/">Michigan Snow Totals Today</a>: official NWS snowfall reports by town.</li>
+    </ul>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <p>Built by <a href="https://chrisizworski.com/chris-izworski/">Chris Izworski</a>, a former county 911 director and emergency manager in Michigan. Sunrise and sunset are computed from the NOAA solar equations and rounded to the minute.</p>
+  <p><a href="/tools/">All tools</a> · <a href="/guides/">Guides</a> · <a href="/great-lakes/">Great Lakes</a></p>
+  <p>© 2026 Chris Izworski</p>
+</footer>
+
+<script src="/assets/daylight-core.js?v=20261211-v1" defer></script>
+<script src="/assets/days-getting-longer.js?v=20261211-v1" defer></script>
+</body>
+</html>

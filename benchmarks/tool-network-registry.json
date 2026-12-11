@@ -5833,6 +5833,38 @@
       }
     },
     {
+      "id": "days-getting-longer",
+      "name": "Are the Days Getting Longer?",
+      "canonical": "https://chrisizworski.com/days-getting-longer/",
+      "aliases": [],
+      "kind": "focused-live-acquisition",
+      "cluster": "winter-light",
+      "primaryIntent": "Are the days getting longer yet: daylight gained since the shortest day, the daily gain, and when sunset reaches 5, 5:30 and 6 p.m. for any place",
+      "seasons": [
+        11,
+        12,
+        1,
+        2
+      ],
+      "geographies": [
+        "united-states",
+        "global"
+      ],
+      "personas": [
+        "sky-watcher",
+        "commuter",
+        "photographer"
+      ],
+      "networkRole": "destination",
+      "searchTreatment": {
+        "status": "launch",
+        "note": "Owner-directed winter acquisition tool computed in the browser. Owns days-getting-longer and first-sunset-after-5 intent; does not own tonight's photography window (Detroit Sunset Tonight)."
+      },
+      "searchEvidence": {
+        "status": "not-measured"
+      }
+    },
+    {
       "id": "national-park-timed-entry",
       "name": "2027 National Park Timed Entry & Permit Calculator",
       "canonical": "https://chrisizworski.com/national-park-timed-entry/",
@@ -10078,6 +10110,30 @@
       "strength": "optional",
       "surface": "outdoor-timing",
       "reason": "Live NWS dew point comfort levels pair with NOAA Heat Index and sunlit outdoor safety alerts."
+    },
+    {
+      "from": "days-getting-longer",
+      "to": "detroit-sunset",
+      "type": "decision-next",
+      "strength": "optional",
+      "surface": "evening-light",
+      "reason": "Detroit visitors who want tonight's sunset can plan the riverfront photography window."
+    },
+    {
+      "from": "days-getting-longer",
+      "to": "snow-day-calculator",
+      "type": "decision-next",
+      "strength": "optional",
+      "surface": "winter-mornings",
+      "reason": "Dark winter mornings and school mornings are the same season's question."
+    },
+    {
+      "from": "days-getting-longer",
+      "to": "national-white-christmas",
+      "type": "decision-next",
+      "strength": "optional",
+      "surface": "solstice-week",
+      "reason": "The shortest day falls in Christmas week, when the White Christmas odds are the other seasonal question."
     }
   ],
   "cannibalizationGroups": [
