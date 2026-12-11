@@ -608,6 +608,40 @@
       ],
       "note": "The Commission's 2027 Schedule of Tolls (2024-2028 plan) sums to $19.50 westbound with E-ZPass, matching the 2.7% estimate."
     },
+    "in-toll-road-full": {
+      "label": "Indiana Toll Road full length (157 mi through trip), Class 2 passenger car",
+      "timeZone": "America/Chicago",
+      "source": {
+        "name": "Indiana Toll Road Concession Company: Public Notice, toll rates effective January 1, 2027",
+        "url": "https://www.indianatollroad.org/toll-calculator/rates/"
+      },
+      "lastVerified": "2026-12-11",
+      "reviewEveryDays": 120,
+      "watch": {
+        "expect": [
+          "17.44"
+        ]
+      },
+      "schedule": [
+        {
+          "from": "2026-06-30",
+          "value": {
+            "ez": 16.93,
+            "cash": 16.93,
+            "estimate": true
+          }
+        },
+        {
+          "from": "2027-01-01",
+          "value": {
+            "ez": 17.44,
+            "cash": 17.4,
+            "estimate": false
+          }
+        }
+      ],
+      "note": "2026 is $16.21 (Inside INdiana Business, Jul 3, 2025) plus the 72-cent June 30, 2026 increase (Indiana Capital Chronicle, Sep 9, 2026); cash assumed equal. The lease amendment of Apr 2026 schedules increases each Dec 31 and June 30; the operator's public notice lists the next rates as effective January 1, 2027 (E-ZPass $17.44, cash $17.40)."
+    },
     "nj-tolls-level": {
       "label": "NJ Turnpike and Garden State Parkway toll level relative to 2026 (3% step on January 1, 2027)",
       "timeZone": "America/New_York",
@@ -738,7 +772,9 @@
         "{{oh-turnpike-full.year}} Toll Breakdown",
         "{{oh-turnpike-full.year}} Full-Length Class",
         "Ohio &amp; Indiana Turnpike Questions ({{oh-turnpike-full.year}})",
-        "Modeled from published {{oh-turnpike-full.year}} Ohio Turnpike and Indian"
+        "Modeled from published {{oh-turnpike-full.year}} Ohio Turnpike and Indian",
+        "and the Indiana Toll Road (about {{in-toll-road-full.ez|usd}}), with",
+        "rates (about {{in-toll-road-full.ez|usd}} full length with E-ZPass) are nearly identical"
       ]
     },
     "public/nj-turnpike-parkway-tolls/index.html": {
