@@ -47,7 +47,8 @@ run.measurement={event:'Visitor changes region or technique filter and copies or
 run.verifier='tests/xc-weekend-foundry-replay.cjs';
 const assessment=assessRun(run,snapshot,registry);
 if(!assessment.readyToImplement)throw Error('Foundry assessment blocked: '+JSON.stringify(assessment.blockers));
-const proof=await proveImprovement({root,run,snapshot,registry});
+const result=await proveImprovement({root,run,snapshot,registry});
+const proof=result.proof;
 const review=await reviewProof({root,run,snapshot,proof,registry});
 if(!review.demonstrated)throw Error('Foundry paired replay did not demonstrate the improvement: '+JSON.stringify(review));
 const out=path.join(root,'artifacts','experience-foundry');await fs.mkdir(out,{recursive:true});
@@ -55,5 +56,5 @@ await fs.writeFile(path.join(out,'run.json'),JSON.stringify(run,null,2)+'\n');
 await fs.writeFile(path.join(out,'baseline.json'),JSON.stringify(snapshot,null,2)+'\n');
 await fs.writeFile(path.join(out,'proof.json'),JSON.stringify(proof,null,2)+'\n');
 await fs.writeFile(path.join(out,'review.json'),JSON.stringify(review,null,2)+'\n');
-await fs.writeFile(path.join(out,'review.md'),proof.files['review.md']);
+await fs.writeFile(path.join(out,'review.md'),result.files['review.md']);
 console.log(JSON.stringify({assessment:'READY',proof:proof.status,demonstrated:proof.demonstrated,comparisons:proof.comparison.map(c=>({id:c.id,result:c.result,before:c.before.passed,after:c.after.passed})),review:review.status},null,2));
