@@ -626,22 +626,61 @@ function sourceDateMentions(text) {
   return mentions;
 }
 
-/** A later correction is conflicting even when the old expected sentence remains on the page. */
+const EFFECTIVE_DATE_SUBJECT_STOP_WORDS = new Set([
+  'a', 'an', 'and', 'are', 'as', 'at', 'be', 'been', 'being', 'by', 'date',
+  'effective', 'effect', 'for', 'from', 'in', 'into', 'is', 'it', 'its',
+  'of', 'on', 'or', 'since', 'the', 'their', 'this', 'to', 'will', 'with',
+  'now', 'new', 'take', 'takes', 'taken', 'go', 'goes', 'begin', 'beginning',
+  'start', 'starting', 'jan', 'january', 'feb', 'february', 'mar', 'march',
+  'apr', 'april', 'may', 'jun', 'june', 'jul', 'july', 'aug', 'august',
+  'sep', 'sept', 'september', 'oct', 'october', 'nov', 'november', 'dec', 'december',
+]);
+
+function effectiveDateSubjectBigrams(text) {
+  const tokens = (text.toLowerCase().match(/[a-z]+/g) || [])
+    .filter((token) => !EFFECTIVE_DATE_SUBJECT_STOP_WORDS.has(token));
+  const bigrams = new Set();
+  for (let i = 0; i < tokens.length - 1; i += 1) {
+    bigrams.add(tokens[i] + ' ' + tokens[i + 1]);
+  }
+  return bigrams;
+}
+
+/** A later correction is conflicting only when it refers to this effective-date subject. */
 function hasSupersedingEffectiveDate(check, source, fact, text) {
-  if (typeof check?.expect !== 'string' || typeof text !== 'string' || !text.includes(check.expect)) return false;
+  if (typeof check?.expect !== 'string' || typeof text !== 'string') return false;
+  const expectedAt = text.indexOf(check.expect);
+  if (expectedAt < 0) return false;
   const correctionCue = /\b(?:correct\w*|supersed\w*|amend\w*|postpon\w*|delay\w*|reschedul\w*|revis\w*|mov\w*|chang\w*|updat\w*|instead|new\s+(?:effective\s+)?date)\b/i;
   const effectiveCue = /\b(?:effective|take\s+effect|takes\s+effect|go(?:es)?\s+into\s+effect|begin(?:ning)?|start(?:ing)?|date)\b/i;
   const knownDates = new Set([
     ...(fact.schedule || []).map((entry) => entry.from),
     ...(source?.effectiveDates || []).map((item) => item.from),
   ]);
-  // Scan the whole source: a correction can precede retained historical wording.
+  const expectedContext = text.slice(
+    Math.max(0, expectedAt - 32),
+    Math.min(text.length, expectedAt + check.expect.length + 32)
+  );
+  const expectedSubject = effectiveDateSubjectBigrams(expectedContext);
+  // Scan the whole source so a correction can precede retained historical wording.
+  // Require a shared subject phrase; otherwise one phase's correction can falsely
+  // invalidate a different historical or future effective date on the same page.
   for (const mention of sourceDateMentions(text)) {
     if (mention.date === check.from) continue;
     const context = text.slice(Math.max(0, mention.index - 140), Math.min(text.length, mention.index + 100));
-    if (correctionCue.test(context) && effectiveCue.test(context)) return true;
-    if (!knownDates.has(mention.date) && /\bnow\b/i.test(context) &&
-        /\b(?:effective|take\s+effect|takes\s+effect|go(?:es)?\s+into\s+effect)\b/i.test(context)) return true;
+    const explicitCorrection = correctionCue.test(context) && effectiveCue.test(context);
+    const unlabelledCorrection = !knownDates.has(mention.date) &&
+      /\bnow\b/i.test(context) &&
+      /\b(?:effective|take\s+effect|takes\s+effect|go(?:es)?\s+into\s+effect)\b/i.test(context);
+    if (!explicitCorrection && !unlabelledCorrection) continue;
+
+    const candidateSubject = effectiveDateSubjectBigrams(context);
+    const hasSharedSubject = [...expectedSubject].some((phrase) => candidateSubject.has(phrase));
+    // Generic expectations with no stable subject can only be superseded nearby.
+    const sameSubject = expectedSubject.size
+      ? hasSharedSubject
+      : Math.abs(mention.index - expectedAt) <= 220;
+    if (sameSubject) return true;
   }
   return false;
 }
