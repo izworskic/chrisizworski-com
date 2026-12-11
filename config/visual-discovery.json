@@ -221,7 +221,89 @@
     {
       "id": "great-lakes-freighter-tracking",
       "canonical": "/great-lakes-freighter-tracking/",
-      "status": "queued-source-review"
+      "status": "approved-source-candidate",
+      "source": "assets/visual-discovery/great-lakes-freighter-tracking-source.webp",
+      "sourceDimensions": [
+        1600,
+        900
+      ],
+      "sourceUrl": "https://upload.wikimedia.org/wikipedia/commons/5/58/USEPA_GL_collection_148_DuluthAerialLiftBridge.jpg",
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:USEPA_GL_collection_148_DuluthAerialLiftBridge.jpg",
+      "rights": "Public-domain U.S. federal government photograph from the U.S. EPA Great Lakes National Program Office image collection. EPA's reuse terms require credit to the U.S. EPA Great Lakes National Program Office. The accompanying Great Lakes Basin map is a public-domain U.S. Army Corps of Engineers Detroit District work.",
+      "creator": "U.S. Army Corps of Engineers (photographer not identified); map by U.S. Army Corps of Engineers, Detroit District.",
+      "copyrightHolder": "United States Government",
+      "copyrightNotice": "Public-domain U.S. federal government materials. The EPA Great Lakes National Program Office requires credit for its image collection.",
+      "creditText": "Photograph: U.S. Army Corps of Engineers, photographer not identified, via U.S. EPA Great Lakes National Program Office. Map: U.S. Army Corps of Engineers, Detroit District.",
+      "date": "Photograph date unknown; the EPA GLNPO collection image was uploaded to Wikimedia Commons January 25, 2008. Great Lakes Basin map dated September 3, 2007.",
+      "alt": "Archival photograph of the Great Lakes freighter Edgar B. Speer passing beneath Duluth's Aerial Lift Bridge, beside a Great Lakes Basin reference map; photo date unknown, no live vessel positions shown.",
+      "caption": "The Edgar B. Speer passes beneath Duluth's Aerial Lift Bridge. Archival photograph, date unknown; the adjacent Great Lakes Basin map is geographic context only, not live AIS positions.",
+      "description": "A photo-and-map composition for Great Lakes freighter tracking. The photograph shows the lake freighter Edgar B. Speer passing beneath Duluth's Aerial Lift Bridge; its capture date is unknown. The adjacent U.S. Army Corps of Engineers Great Lakes Basin map shows geography only and contains no live vessel positions, routes or arrival predictions.",
+      "mapSourceUrl": "https://upload.wikimedia.org/wikipedia/commons/e/e2/Great_lakes_basin.jpg",
+      "mapSourcePage": "https://commons.wikimedia.org/wiki/File:Great_lakes_basin.jpg",
+      "mapRights": "Public domain U.S. federal government work produced by the U.S. Army Corps of Engineers, Detroit District.",
+      "mapCreator": "U.S. Army Corps of Engineers, Detroit District (individual author not identified).",
+      "mapDate": "2007-09-03",
+      "outputs": {
+        "social": {
+          "size": [
+            1200,
+            630
+          ],
+          "box": [
+            0,
+            30,
+            1600,
+            870
+          ],
+          "path": "/assets/visual-discovery/great-lakes-freighter-tracking-social.jpg"
+        },
+        "discover": {
+          "size": [
+            1200,
+            675
+          ],
+          "box": [
+            0,
+            0,
+            1600,
+            900
+          ],
+          "path": "/assets/visual-discovery/great-lakes-freighter-tracking-discover.jpg"
+        }
+      },
+      "notes": "Map-led/photo-supported composite. The freighter photograph is archival and its capture date is unknown; it is not a current AIS position or current conditions. The Great Lakes Basin map is geographic context only. No live vessel markers, routes, or arrival predictions are depicted.",
+      "evidence": {
+        "reviewedAt": "2026-12-11",
+        "originalSource": {
+          "url": "https://upload.wikimedia.org/wikipedia/commons/5/58/USEPA_GL_collection_148_DuluthAerialLiftBridge.jpg",
+          "page": "https://commons.wikimedia.org/wiki/File:USEPA_GL_collection_148_DuluthAerialLiftBridge.jpg",
+          "dimensions": [
+            2860,
+            1912
+          ],
+          "bytes": 933630,
+          "sha1": "57b1e74df815dbec0e600b8bf622dadb338dccca",
+          "dateTaken": "UNKNOWN",
+          "creator": "U.S. Army Corps of Engineers, photographer not identified",
+          "license": "Public domain U.S. federal government work; EPA GLNPO collection reuse terms require credit to the U.S. EPA Great Lakes National Program Office."
+        },
+        "mapSource": {
+          "url": "https://upload.wikimedia.org/wikipedia/commons/e/e2/Great_lakes_basin.jpg",
+          "page": "https://commons.wikimedia.org/wiki/File:Great_lakes_basin.jpg",
+          "dimensions": [
+            1650,
+            1275
+          ],
+          "bytes": 691649,
+          "sha1": "5f047051bb9fc71353488a2bd78dd7dd82872c23",
+          "date": "2007-09-03",
+          "creator": "U.S. Army Corps of Engineers, Detroit District; individual author not identified",
+          "license": "Public domain U.S. federal government work."
+        },
+        "subjectVerification": "Visually inspected the actual Wikimedia image preview at 1280x856: it clearly shows the Edgar B. Speer passing beneath Duluth's Aerial Lift Bridge. The adjacent basin map visibly depicts the five Great Lakes and connecting waterways.",
+        "rightsVerification": "The Commons file page identifies the photo as a public-domain EPA Great Lakes National Program Office collection image and explicitly requires credit to that office. The basin map is identified as a public-domain U.S. Army Corps of Engineers Detroit District work. Both original byte streams are SHA-1 checked in the temporary renderer before use.",
+        "publication": "not approved"
+      }
     },
     {
       "id": "northern-lights-michigan",
