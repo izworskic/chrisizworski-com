@@ -262,7 +262,8 @@
         "anchors": {
           "fine": "(CMV). The penalty for noncompliance is a $",
           "surcharge": " fine and a $"
-        }
+        },
+        "derive": "co-traction-total"
       },
       "schedule": [
         {
@@ -422,20 +423,21 @@
       "label": "Delaware Memorial Bridge, 2-axle car, charged southbound into Delaware only",
       "timeZone": "America/New_York",
       "source": {
-        "name": "Delaware River and Bay Authority: new toll rates on the Delaware Memorial Bridge",
-        "url": "https://www.drba.net/press-release/drba-implements-new-cash-toll-rate-delaware-memorial-bridge"
+        "name": "Delaware River and Bay Authority: Phase II toll structure plan (Nov 24, 2026)",
+        "url": "https://www.drba.net/press-release/drba-modifies-phase-ii-delaware-memorial-bridge-toll-structure-plan"
       },
       "lastVerified": "2026-12-11",
       "reviewEveryDays": 120,
       "watch": {
         "expect": [
-          "4.75",
-          "5.00",
-          "6.00"
+          "5.75",
+          "6.00",
+          "7.00"
         ],
         "anchors": {
-          "deNjEzPass": "E-ZPass CASH PASSENGER CARS (DE-NJ E-ZPass) 2 $",
-          "otherEzPass": "PASSENGER CARS (Other E-ZPass and Cash) 2 $"
+          "deNjEzPass": "will adjust from $4.75 to $",
+          "otherEzPass": "Non-local E-ZPass rates will adjust from $5.00 to $",
+          "cash": "Cash/Video rates will move from $6.00 to $"
         }
       },
       "schedule": [
@@ -445,6 +447,14 @@
             "deNjEzPass": 4.75,
             "otherEzPass": 5,
             "cash": 6
+          }
+        },
+        {
+          "from": "2027-02-01",
+          "value": {
+            "deNjEzPass": 5.75,
+            "otherEzPass": 6,
+            "cash": 7
           }
         }
       ]
@@ -561,7 +571,8 @@
         "anchors": {
           "ezPerMile": "moves the per-mile rate from $.073 to $",
           "ezSegment": " and the segment fee from $1.13 to $"
-        }
+        },
+        "derive": "pa-turnpike-rates"
       },
       "schedule": [
         {

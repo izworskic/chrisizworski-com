@@ -16,7 +16,7 @@
  *        for each source that still matches, record the text just before each figure
  *        (watch.anchors) so a later change can be read off the same spot.
  *   node scripts/dated-facts.mjs propose [--out FILE] [--date D]
- *        for each source that no longer matches, read the new figures at their anchors
+ *        compare anchored figures on every readable source, read the new figures at their anchors
  *        and add a schedule entry for them. Used by the weekly workflow to open a fix PR
  *        for a person to check and merge; it never merges anything itself.
  *
@@ -268,7 +268,13 @@ async function cmdWatch() {
         if (text === null) results.push({ url: src.url, state: 'unreadable', detail: 'PDF reached, but no PDF text tool was available' });
         else {
           const missing = expect.filter((x) => !text.includes(x));
-          results.push({ url: src.url, state: missing.length ? 'mismatch' : 'ok', missing });
+          const anchors = !f.watch?.sources && f.watch?.anchors;
+          const latest = f.schedule.at(-1).value;
+          const read = anchors ? readAtAnchors(text, anchors) : null;
+          const changed = read ? Object.keys(read).filter((key) => read[key] !== latest[key]) : [];
+          const detail = anchors && !read ? 'one or more anchors are missing or ambiguous' :
+            changed.length ? 'anchored values differ: ' + changed.map((key) => key + ' ' + latest[key] + ' → ' + read[key]).join(', ') : '';
+          results.push({ url: src.url, state: missing.length || detail ? 'mismatch' : 'ok', missing, detail });
         }
       } catch (err) {
         results.push({ url: src.url, state: 'unreachable', detail: err.message });
@@ -279,7 +285,10 @@ async function cmdWatch() {
     const blocked = results.filter((r) => r.state !== 'ok' && r.state !== 'mismatch');
     if (mismatch.length) {
       problems += 1;
-      for (const r of mismatch) lines.push(`- **${id}**: ${r.url} no longer shows ${r.missing.map((x) => `"${x}"`).join(', ')}. The figure may have changed; verify and update data/dated-facts/facts.json.`);
+      for (const r of mismatch) {
+        const reasons = [r.missing.length ? 'no longer shows ' + r.missing.map((x) => '"' + x + '"').join(', ') : '', r.detail].filter(Boolean);
+        lines.push(`- **${id}**: ${r.url}: ${reasons.join('; ')}. Verify and update data/dated-facts/facts.json.`);
+      }
     } else if (!ok.length) {
       problems += 1;
       for (const r of blocked) lines.push(`- **${id}**: could not check ${r.url} (${r.detail}). Check the source by hand.`);
@@ -378,10 +387,22 @@ export function proposeChange(fact, read, day) {
   if (!changed.length) return { kind: 'confirm', entry: latest, changed };
   for (const k of changed) {
     const old = latest.value[k];
-    if (typeof old !== 'number' || !old || Math.abs(read[k] - old) / old > 0.5) return null;
+    if (typeof old !== 'number' || !old || !Number.isFinite(read[k]) || read[k] <= 0 || Math.abs(read[k] - old) / old > 0.5) return null;
   }
   const from = latest.from > day ? latest.from : day;
   const value = { ...latest.value, ...read };
+  // Derived values must move with their complete, explicitly declared inputs.
+  if (fact.watch?.derive === 'co-traction-total') {
+    if (!('fine' in read) || !('surcharge' in read)) return null;
+    value.total = value.fine + value.surcharge;
+  } else if (fact.watch?.derive === 'pa-turnpike-rates') {
+    if (!('ezPerMile' in read) || !('ezSegment' in read) || value.plateMultiplier !== 2) return null;
+    value.platePerMile = Number((value.ezPerMile * value.plateMultiplier).toFixed(6));
+    value.plateSegment = Number((value.ezSegment * value.plateMultiplier).toFixed(2));
+    // Existing approximate crossing: 269 miles, about 19 segments; round up to cents.
+    value.exampleEz = Math.ceil((269 * value.ezPerMile + 19 * value.ezSegment) * 100 - 1e-8) / 100;
+    value.examplePlate = Number((value.exampleEz * value.plateMultiplier).toFixed(2));
+  }
   const numericKeys = Object.keys(value).filter((k) => typeof value[k] === 'number');
   if ('estimate' in value && numericKeys.every((k) => k in read)) value.estimate = false;
   return { kind: from === latest.from ? 'replace' : 'add', entry: { from, value }, changed, previous: latest };
@@ -396,7 +417,227 @@ export function unexplainedMissing(expect, text, previous, anchors) {
   for (const k of Object.keys(anchors || {})) {
     if (typeof previous?.[k] === 'number') numberForms(previous[k]).forEach((f) => explained.add(f));
   }
-  return (expect || []).filter((x) => !text.includes(x) && !explained.has(x));
+  const read = readAtAnchors(text, anchors);
+  return (expect || []).filter((x) => !text.includes(x) && !explained.has(x) &&
+    !tractionComposite(x, previous, read, text));
+}
+ 
+// Only the known fine/surcharge phrase is a composite; do not excuse arbitrary
+// missing wording or numbers that happen to appear elsewhere in a document.
+function tractionComposite(expected, previous, read, text) {
+  const match = expected.match(/^\$(\d+(?:\.\d+)?) fine and a \$(\d+(?:\.\d+)?) surcharge$/);
+  if (!match || !read || Number(match[1]) !== previous?.fine || Number(match[2]) !== previous?.surcharge ||
+      !('fine' in read) || !('surcharge' in read)) return null;
+  for (const fine of numberForms(read.fine)) for (const surcharge of numberForms(read.surcharge)) {
+    const next = '
+}
+
+function applyChange(fact, change, day, text) {
+  if (change.kind === 'add') fact.schedule.push(change.entry);
+  if (change.kind === 'replace') fact.schedule[fact.schedule.length - 1] = change.entry;
+  fact.lastVerified = day;
+  // Keep every expected string the page still shows, and add the new anchored figures.
+  const previous = change.previous?.value || change.entry.value;
+  const anchoredOld = new Set(Object.keys(fact.watch?.anchors || {}).flatMap((k) => numberForms(previous[k])));
+  const read = readAtAnchors(text, fact.watch.anchors);
+  const kept = (fact.watch.expect || []).flatMap((x) => {
+    const composite = tractionComposite(x, previous, read, text);
+    if (composite) return [composite];
+    return text.includes(x) && !anchoredOld.has(x) ? [x] : [];
+  });
+  const added = Object.keys(fact.watch?.anchors || {})
+    .map((k) => numberForms(change.entry.value[k]).find((form) => text.includes(form)))
+    .filter(Boolean);
+  fact.watch.expect = [...new Set([...kept, ...added])];
+}
+
+function saveData(data) {
+  fs.writeFileSync(FACTS_PATH, `${JSON.stringify(data, null, 2)}\n`);
+}
+
+async function cmdLearn() {
+  const data = loadData();
+  const store = DatedFacts.create(data);
+  const day = DatedFacts.isoDay(new Date(), 'UTC');
+  const report = {};
+  for (const [id, f] of Object.entries(data.facts)) {
+    if (f.watch?.sources) continue;
+    const src = watchSources(f)[0];
+    let text;
+    try { text = await readSource(src.url); } catch { continue; }
+    if (!text || (src.expect || []).some((x) => !text.includes(x))) continue;
+    const latest = f.schedule[f.schedule.length - 1].value;
+    const current = store.entryOn(id, day)?.value;
+    let anchors = learnAnchors(text, latest);
+    if (!Object.keys(anchors).length && current) anchors = learnAnchors(text, current);
+    if (!Object.keys(anchors).length) continue;
+    report[id] = anchors;
+    if (flag('--write')) f.watch.anchors = anchors;
+  }
+  if (flag('--write')) saveData(data);
+  const text = JSON.stringify(report, null, 2);
+  if (opt('--out')) fs.writeFileSync(opt('--out'), `${text}\n`);
+  console.log(text);
+}
+
+async function cmdPropose() {
+  const data = loadData();
+  const day = opt('--date') || DatedFacts.isoDay(new Date(), 'UTC');
+  const lines = [];
+  for (const [id, f] of Object.entries(data.facts)) {
+    const anchors = f.watch?.anchors;
+    if (!anchors || f.watch?.sources) continue;
+    const src = watchSources(f)[0];
+    let text;
+    try { text = await readSource(src.url); } catch { continue; }
+    if (!text) continue;
+    const missing = (src.expect || []).some((x) => !text.includes(x));
+    const read = readAtAnchors(text, anchors);
+    if (!read) {
+      lines.push(`- **${id}**: ${src.url} changed, and the new figures could not be read off the page. Check it by hand.`);
+      continue;
+    }
+    const previous = f.schedule[f.schedule.length - 1].value;
+    if (!missing && Object.keys(read).every((key) => read[key] === previous[key])) continue;
+    const unexplained = unexplainedMissing(src.expect, text, previous, anchors);
+    if (unexplained.length) {
+      lines.push(`- **${id}**: ${src.url} no longer shows ${unexplained.map((x) => `"${x}"`).join(', ')}, which the read points do not cover, so nothing was proposed. Check it by hand.`);
+      continue;
+    }
+    const change = proposeChange(f, read, day);
+    if (!change) {
+      lines.push(`- **${id}**: ${src.url} changed, but the figures read off it moved by more than half, so nothing was proposed. Check it by hand.`);
+      continue;
+    }
+    applyChange(f, change, day, text);
+    if (change.kind === 'confirm') {
+      lines.push(`- **${id}**: the source now shows only the figures already scheduled from ${change.entry.from}; the expected text was updated to match.`);
+    } else {
+      const diffs = change.changed.map((k) => `${k} ${change.previous.value[k]} → ${read[k]}`).join(', ');
+      lines.push(`- **${id}**: ${diffs}, effective ${change.entry.from} in this PR. The source is ${src.url}. Check the date the source gives for the change and edit \`from\` if it differs.`);
+    }
+  }
+  saveData(data);
+  const out = lines.length ? lines.join('\n') : 'No proposals.';
+  if (opt('--out')) fs.writeFileSync(opt('--out'), `${out}\n`);
+  console.log(out);
+}
+
+const isMain = process.argv[1] && path.resolve(process.argv[1]) === path.resolve(new URL(import.meta.url).pathname);
+if (isMain) {
+  if (cmd === 'sync') cmdSync();
+  else if (cmd === 'bake') cmdBake();
+  else if (cmd === 'audit') cmdAudit();
+  else if (cmd === 'watch') await cmdWatch();
+  else if (cmd === 'learn') await cmdLearn();
+  else if (cmd === 'propose') await cmdPropose();
+  else {
+    console.error('usage: node scripts/dated-facts.mjs <sync|bake|audit|watch|learn|propose> [--check] [--date YYYY-MM-DD] [--out FILE] [--strict]');
+    process.exit(2);
+  }
+}
+ + fine + ' fine and a 
+}
+
+function applyChange(fact, change, day, text) {
+  if (change.kind === 'add') fact.schedule.push(change.entry);
+  if (change.kind === 'replace') fact.schedule[fact.schedule.length - 1] = change.entry;
+  fact.lastVerified = day;
+  // Keep every expected string the page still shows, and add the new anchored figures.
+  const kept = (fact.watch.expect || []).filter((x) => text.includes(x));
+  const added = Object.keys(fact.watch?.anchors || {})
+    .map((k) => numberForms(change.entry.value[k]).find((form) => text.includes(form)))
+    .filter(Boolean);
+  fact.watch.expect = [...new Set([...kept, ...added])];
+}
+
+function saveData(data) {
+  fs.writeFileSync(FACTS_PATH, `${JSON.stringify(data, null, 2)}\n`);
+}
+
+async function cmdLearn() {
+  const data = loadData();
+  const store = DatedFacts.create(data);
+  const day = DatedFacts.isoDay(new Date(), 'UTC');
+  const report = {};
+  for (const [id, f] of Object.entries(data.facts)) {
+    if (f.watch?.sources) continue;
+    const src = watchSources(f)[0];
+    let text;
+    try { text = await readSource(src.url); } catch { continue; }
+    if (!text || (src.expect || []).some((x) => !text.includes(x))) continue;
+    const latest = f.schedule[f.schedule.length - 1].value;
+    const current = store.entryOn(id, day)?.value;
+    let anchors = learnAnchors(text, latest);
+    if (!Object.keys(anchors).length && current) anchors = learnAnchors(text, current);
+    if (!Object.keys(anchors).length) continue;
+    report[id] = anchors;
+    if (flag('--write')) f.watch.anchors = anchors;
+  }
+  if (flag('--write')) saveData(data);
+  const text = JSON.stringify(report, null, 2);
+  if (opt('--out')) fs.writeFileSync(opt('--out'), `${text}\n`);
+  console.log(text);
+}
+
+async function cmdPropose() {
+  const data = loadData();
+  const day = opt('--date') || DatedFacts.isoDay(new Date(), 'UTC');
+  const lines = [];
+  for (const [id, f] of Object.entries(data.facts)) {
+    const anchors = f.watch?.anchors;
+    if (!anchors || f.watch?.sources) continue;
+    const src = watchSources(f)[0];
+    let text;
+    try { text = await readSource(src.url); } catch { continue; }
+    if (!text || !(src.expect || []).some((x) => !text.includes(x))) continue;
+    const read = readAtAnchors(text, anchors);
+    if (!read) {
+      lines.push(`- **${id}**: ${src.url} changed, and the new figures could not be read off the page. Check it by hand.`);
+      continue;
+    }
+    const previous = f.schedule[f.schedule.length - 1].value;
+    const unexplained = unexplainedMissing(src.expect, text, previous, anchors);
+    if (unexplained.length) {
+      lines.push(`- **${id}**: ${src.url} no longer shows ${unexplained.map((x) => `"${x}"`).join(', ')}, which the read points do not cover, so nothing was proposed. Check it by hand.`);
+      continue;
+    }
+    const change = proposeChange(f, read, day);
+    if (!change) {
+      lines.push(`- **${id}**: ${src.url} changed, but the figures read off it moved by more than half, so nothing was proposed. Check it by hand.`);
+      continue;
+    }
+    applyChange(f, change, day, text);
+    if (change.kind === 'confirm') {
+      lines.push(`- **${id}**: the source now shows only the figures already scheduled from ${change.entry.from}; the expected text was updated to match.`);
+    } else {
+      const diffs = change.changed.map((k) => `${k} ${change.previous.value[k]} → ${read[k]}`).join(', ');
+      lines.push(`- **${id}**: ${diffs}, effective ${change.entry.from} in this PR. The source is ${src.url}. Check the date the source gives for the change and edit \`from\` if it differs.`);
+    }
+  }
+  saveData(data);
+  const out = lines.length ? lines.join('\n') : 'No proposals.';
+  if (opt('--out')) fs.writeFileSync(opt('--out'), `${out}\n`);
+  console.log(out);
+}
+
+const isMain = process.argv[1] && path.resolve(process.argv[1]) === path.resolve(new URL(import.meta.url).pathname);
+if (isMain) {
+  if (cmd === 'sync') cmdSync();
+  else if (cmd === 'bake') cmdBake();
+  else if (cmd === 'audit') cmdAudit();
+  else if (cmd === 'watch') await cmdWatch();
+  else if (cmd === 'learn') await cmdLearn();
+  else if (cmd === 'propose') await cmdPropose();
+  else {
+    console.error('usage: node scripts/dated-facts.mjs <sync|bake|audit|watch|learn|propose> [--check] [--date YYYY-MM-DD] [--out FILE] [--strict]');
+    process.exit(2);
+  }
+}
+ + surcharge + ' surcharge';
+    if (text.includes(next)) return next;
+  }
+  return null;
 }
 
 function applyChange(fact, change, day, text) {
