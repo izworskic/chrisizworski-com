@@ -32,10 +32,10 @@ jobs:
         run: |
           set -euo pipefail
           curl --fail --location --retry 2 --retry-delay 1 --silent --show-error \
-            'https://upload.wikimedia.org/wikipedia/commons/2/2b/Northern_lights_scenic_aurora_borealis.jpg' \
+            'https://upload.wikimedia.org/wikipedia/commons/4/4d/Night_landscape_northern_lights_scenic_aurora_borealis.jpg' \
             --output "$RUNNER_TEMP/northern-lights-original.jpg"
-          test "$(wc -c < "$RUNNER_TEMP/northern-lights-original.jpg")" -eq 192114
-          test "$(sha1sum "$RUNNER_TEMP/northern-lights-original.jpg" | cut -d' ' -f1)" = 'dc57e40f029779b739559edba600496072f6e265'
+          test "$(wc -c < "$RUNNER_TEMP/northern-lights-original.jpg")" -eq 372168
+          test "$(sha1sum "$RUNNER_TEMP/northern-lights-original.jpg" | cut -d' ' -f1)" = '6acc9ebb4f7c865b8cdafc3744ba618c9c80cd9c'
           echo "ORIGINAL: $(wc -c < "$RUNNER_TEMP/northern-lights-original.jpg") bytes; SHA-1 $(sha1sum "$RUNNER_TEMP/northern-lights-original.jpg" | cut -d' ' -f1); SHA-256 $(sha256sum "$RUNNER_TEMP/northern-lights-original.jpg" | cut -d' ' -f1)"
       - name: Decode and inspect the actual photograph bytes
         shell: bash
@@ -53,7 +53,7 @@ jobs:
           source = Path(sys.argv[1])
           output = Path(sys.argv[2])
           raw_bytes = source.read_bytes()
-          if len(raw_bytes) != 192114 or hashlib.sha1(raw_bytes).hexdigest() != "dc57e40f029779b739559edba600496072f6e265":
+          if len(raw_bytes) != 372168 or hashlib.sha1(raw_bytes).hexdigest() != "6acc9ebb4f7c865b8cdafc3744ba618c9c80cd9c":
               raise SystemExit("Original photo failed exact byte/SHA-1 verification")
           with Image.open(source) as raw:
               if raw.format != "JPEG" or raw.size != (3504, 2336):
@@ -103,10 +103,10 @@ jobs:
         run: |
           set -euo pipefail
           curl --fail --location --retry 2 --retry-delay 1 --silent --show-error \
-            'https://upload.wikimedia.org/wikipedia/commons/2/2b/Northern_lights_scenic_aurora_borealis.jpg' \
+            'https://upload.wikimedia.org/wikipedia/commons/4/4d/Night_landscape_northern_lights_scenic_aurora_borealis.jpg' \
             --output "$RUNNER_TEMP/northern-lights-original.jpg"
-          test "$(wc -c < "$RUNNER_TEMP/northern-lights-original.jpg")" -eq 192114
-          test "$(sha1sum "$RUNNER_TEMP/northern-lights-original.jpg" | cut -d' ' -f1)" = 'dc57e40f029779b739559edba600496072f6e265'
+          test "$(wc -c < "$RUNNER_TEMP/northern-lights-original.jpg")" -eq 372168
+          test "$(sha1sum "$RUNNER_TEMP/northern-lights-original.jpg" | cut -d' ' -f1)" = '6acc9ebb4f7c865b8cdafc3744ba618c9c80cd9c'
           echo "ORIGINAL: $(wc -c < "$RUNNER_TEMP/northern-lights-original.jpg") bytes; SHA-1 $(sha1sum "$RUNNER_TEMP/northern-lights-original.jpg" | cut -d' ' -f1); SHA-256 $(sha256sum "$RUNNER_TEMP/northern-lights-original.jpg" | cut -d' ' -f1)"
       - name: Render the verified 1600x900 master, social and Discover derivatives
         shell: bash
@@ -120,12 +120,12 @@ jobs:
           import json
           import sys
           from pathlib import Path
-          from PIL import Image, ImageEnhance, ImageOps
+          from PIL import Image, ImageOps
 
           root = Path.cwd()
           original_path = Path(sys.argv[1])
           original_bytes = original_path.read_bytes()
-          if len(original_bytes) != 192114 or hashlib.sha1(original_bytes).hexdigest() != "dc57e40f029779b739559edba600496072f6e265":
+          if len(original_bytes) != 372168 or hashlib.sha1(original_bytes).hexdigest() != "6acc9ebb4f7c865b8cdafc3744ba618c9c80cd9c":
               raise SystemExit("Original photograph failed exact byte/SHA-1 verification")
           with Image.open(original_path) as raw:
               if raw.format != "JPEG" or raw.size != (3504, 2336):
@@ -136,9 +136,7 @@ jobs:
           # Exact 16:9 archival crop: retain the aurora band, horizon, tree silhouettes and snow.
           crop = original.crop((0, 365, 3504, 2336))
           master = crop.resize((1600, 900), Image.Resampling.LANCZOS)
-          # A restrained global tonal lift improves the faint aurora at small sizes without recoloring it.
-          master = ImageEnhance.Brightness(master).enhance(1.08)
-          master = ImageEnhance.Contrast(master).enhance(1.05)
+          # Preserve the source tonality; no recoloring or exposure manipulation.
 
           source_rel = "assets/visual-discovery/northern-lights-michigan-source.webp"
           source_path = root / "public" / source_rel
@@ -156,9 +154,9 @@ jobs:
               "source": source_rel,
               "sourceDimensions": [1600, 900],
               "sourceSha256": source_hash,
-              "sourceUrl": "https://commons.wikimedia.org/wiki/File:Northern_lights_scenic_aurora_borealis.jpg",
-              "rights": "Public domain; released by the author Primmer, Rich and Rose, U.S. Fish & Wildlife Service. Commons records unrestricted public-domain reuse.",
-              "alt": "A faint green aurora stretches across a starry night sky above dark tree silhouettes and a snow-covered landscape. Archival photograph; not a current Michigan sky observation or forecast.",
+              "sourceUrl": "https://commons.wikimedia.org/wiki/File:Night_landscape_northern_lights_scenic_aurora_borealis.jpg",
+              "rights": "Public domain; released by the author Primmer, Rich and Rose, U.S. Fish & Wildlife Service. Commons records unrestricted public-domain reuse; source image originated at Public Domain Images.",
+              "alt": "A broad green aurora with pale magenta edges arcs across a starry night sky above a dark snowy horizon. Archival photograph; not a current Michigan sky observation or forecast.",
               "outputs": {
                   "social": {
                       "size": [1200, 630],
@@ -211,7 +209,7 @@ jobs:
                   "sha256": source_hash,
                   "dimensions": [1600, 900],
                   "crop": [0, 365, 3504, 2336],
-                  "tonalAdjustment": {"brightness": 1.08, "contrast": 1.05, "recoloring": False}
+                  "tonalAdjustment": "none; source tonality preserved"
               },
               "outputs": results
           }, indent=2))
