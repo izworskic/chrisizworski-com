@@ -49,9 +49,10 @@ const {chromium}=require(playwrightPath);
 const browser=await chromium.launch({headless:true,executablePath:process.env.CHROME_PATH||undefined,args:['--no-sandbox','--disable-dev-shm-usage']});
 const results=[];
 try{
-  for(const [width,height] of [[390,844],[1440,900]]){
+  for(const [width,height] of [[360,844],[390,844],[768,900],[1440,900]]){
     const context=await browser.newContext({viewport:{width,height},ignoreHTTPSErrors:true});
     for(const [slug,lake] of slugs){
+      if((width===360||width===768)&&slug!=="higgins-lake")continue;
       const page=await context.newPage();
       const url='https://chrisizworski.com/michigan-swimmers-itch/'+slug+'/';
       const localUrl=base+'/michigan-swimmers-itch/'+slug+'/';
@@ -99,11 +100,11 @@ try{
   await browser.close();
   await new Promise(resolve=>server.close(resolve));
 }
-const complete=results.length===16&&results.every(item=>item.status==='PASS');
+const complete=results.length===18&&results.every(item=>item.status==='PASS');
 const report={schemaVersion:1,head:process.env.GITHUB_SHA||'UNAVAILABLE',evaluatedAt:new Date().toISOString(),
   status:complete?'PASS':'FAIL',verificationKind:'Rendered browser check of the exact-head verified-site-output artifact; not a direct public-origin crawl.',
   canonicalOrigin:'https://chrisizworski.com',robotsGlobalAllow:globalRobotsAllow,
-  robotsText:robots,viewports:[{width:390,height:844},{width:1440,height:900}],results,
+  robotsText:robots,viewports:[{width:360,height:844,scope:"higgins-lake"},{width:390,height:844},{width:768,height:900,scope:"higgins-lake"},{width:1440,height:900}],results,
   limitation:'Vercel preview authentication may prevent anonymous external inspection. This report proves the exact-head build artifact renders and emits indexable metadata; it is not a search-engine indexation report or a public-origin crawl.'};
 fs.writeFileSync(output+'/report.json',JSON.stringify(report,null,2)+'\n');
 console.log(JSON.stringify({status:report.status,head:report.head,results:results.map(x=>({slug:x.slug,width:x.width,status:x.status,checks:x.checks}))}));

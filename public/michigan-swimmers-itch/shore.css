@@ -187,7 +187,7 @@
   .dock-facts{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;padding-top:9px}
   .dock-fact{padding:7px 8px 5px;background:#f5f8f5;border:1px solid #d8e2dc;border-radius:5px}
   .dock-fact .guide-label{font-size:.7rem;line-height:1.2;letter-spacing:.045em;margin-bottom:4px}
-  .dock-fact p:not(.guide-label){font-size:.87rem;line-height:1.34;margin:0;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:1;overflow:hidden}
+  .dock-fact p:not(.guide-label){font-size:.87rem;line-height:1.34;margin:0;display:block;overflow:visible}
   #guide-evidence-link{font-size:.8rem;margin-top:4px}
   .guide-limit{font-size:.8rem;line-height:1.35;margin-top:8px;font-weight:650}
   .maparea{border:0;border-top:1px solid #c4d6d1;padding:10px 13px 12px;background:#e7f0ed}
@@ -269,8 +269,7 @@
     overflow-wrap:anywhere;line-height:1.22;text-align:left;
   }
   .dock-fact p:not(.guide-label){
-    display:-webkit-box;-webkit-box-orient:vertical;
-    -webkit-line-clamp:2;overflow:hidden;
+    display:block;overflow:visible;
   }
   .dock-fact .guide-label{margin-bottom:2px}
   .dock-prevention #guide-action-summary{font-size:.88rem;line-height:1.3}
@@ -337,3 +336,38 @@
   #main-answer .guide-limit{margin-inline:0;margin-bottom:2px}
   #main-answer .dock-prevention{padding-block:6px}
 }
+
+/* Decision-guide correction: display only the legend for the data actually drawn. */
+#main-answer .legend[hidden],#wind[hidden],#windkey[hidden],#wind-fallback[hidden]{display:none}
+#main-answer .legend .neutral{background:#72999c}
+#main-answer .legend .low{background:#719bad}
+#main-answer .legend .middle{background:#386d88}
+#main-answer .legend .high{background:#173f58}
+#main-answer .dock-fact p:not(.guide-label){display:block;overflow:visible;overflow-wrap:anywhere;max-height:none}
+#swim-verdict{font-size:clamp(.88rem,1.4vw,1.12rem);font-weight:800;color:#15373d;line-height:1.2}
+#wind-fallback{margin:0;max-width:65ch;line-height:1.45}
+.higgins-guide .higgins-verdict{background:#edf4f1;border-left:4px solid #216773;padding:16px;margin:0 0 24px}
+.higgins-guide .higgins-verdict h2{margin:0 0 8px}
+.higgins-guide .higgins-beaches{display:grid;gap:14px;margin:0 0 20px}
+.higgins-guide .higgins-beaches article{padding:16px;border:1px solid #c9d5d1;border-radius:8px;background:#f8faf7}
+.higgins-guide .higgins-beaches h3{margin-top:0}
+.higgins-guide .higgins-beaches a{font-weight:700}
+.higgins-guide p{overflow-wrap:anywhere}
+@media(min-width:681px){
+ main:has(.dock-intro){max-width:1320px}
+ #main-answer.desk{grid-template-areas:"answer map" "details details";grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto auto;align-items:start}
+ #main-answer .maparea{align-self:start}
+ #main-answer .maparea #map{height:clamp(220px,22vw,310px)}
+ #main-answer .comparison-details{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px 22px;align-items:start;padding:18px;border-top:1px solid var(--line)}
+ #main-answer .comparison-details .wind-answer-details,#main-answer .comparison-details #section-controls,#main-answer .comparison-details #ranks,#main-answer .comparison-details #status{grid-column:1}
+ #main-answer .comparison-details .guide-support,#main-answer .comparison-details .notice-panel,#main-answer .comparison-details #lake-memory{grid-column:2}
+ #main-answer .comparison-details .guide-support{grid-row:1 / span 2}
+ #main-answer .comparison-details #ranks:empty,#main-answer .comparison-details #status:empty{display:none}
+ main:has(.dock-intro) .guide,main:has(.dock-intro) .experiment{max-width:none}
+ main:has(.dock-intro) .guide>p,main:has(.dock-intro) .guide details{max-width:85ch}
+ .evidence-directory{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 24px}
+ .higgins-guide{max-width:1100px}
+ .higgins-guide>p,.higgins-guide>article{max-width:80ch}
+ .higgins-guide .higgins-beaches{grid-template-columns:1fr 1fr}
+}
+@media(min-width:1050px){.evidence-directory{grid-template-columns:repeat(4,minmax(0,1fr))}}
