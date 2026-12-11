@@ -136,8 +136,3 @@
 
 
 .xc-compare-link{display:inline-block;margin-top:8px;color:#075b4d;font-weight:800;text-underline-offset:4px}
-.xc-grooming-note{max-width:980px;margin:18px auto;padding:16px 18px;border:1px solid #d6e2de;border-radius:14px;background:#f7faf9;color:#18312e}
-.xc-grooming-note h2{margin:0 0 8px;font-size:clamp(18px,2vw,22px)}
-.xc-grooming-note p{margin:7px 0;font-size:14px;line-height:1.5}
-.xc-grooming-note a{color:#075b4d;font-weight:700}
-@media(max-width:640px){.xc-grooming-note{margin:14px 12px;padding:14px}}
