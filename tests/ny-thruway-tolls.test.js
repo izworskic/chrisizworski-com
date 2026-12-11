@@ -9,13 +9,24 @@ const ny = require(path.join(root, 'lib/ny-thruway.cjs'));
 const html = fs.readFileSync(path.join(root, 'public/ny-thruway-tolls/index.html'), 'utf8');
 
 test('NY Thruway calculator models NY E-ZPass vs non-NY differential and one-way Cuomo Bridge', () => {
-  const full = ny.calculateNyThruway({ routeId: 'buffalo-albany', roundTrip: false });
+  const date = '2026-12-11';
+  const full = ny.calculateNyThruway({ routeId: 'buffalo-albany', roundTrip: false, date });
   assert.equal(full.nyEzPassUsd, 12.85);
   assert.equal(full.nonNyRateUsd, 22.49);
 
-  const bridgeRt = ny.calculateNyThruway({ routeId: 'cuomo-bridge', roundTrip: true });
-  assert.equal(bridgeRt.nyEzPassUsd, 6.25);
-  assert.equal(bridgeRt.nonNyRateUsd, 10.94);
+  // Thruway GMMCB chart: $7.25 / $12.69 in 2026, $7.75 / $13.56 from Jan 1, 2027; one way only
+  const bridgeRt = ny.calculateNyThruway({ routeId: 'cuomo-bridge', roundTrip: true, date });
+  assert.equal(bridgeRt.nyEzPassUsd, 7.25);
+  assert.equal(bridgeRt.nonNyRateUsd, 12.69);
+  assert.equal(ny.calculateNyThruway({ routeId: 'cuomo-bridge', date: '2027-01-01' }).nyEzPassUsd, 7.75);
+
+  // I-87 southbound into NYC crosses the bridge; round trip pays it once
+  const woodbury = ny.calculateNyThruway({ routeId: 'woodbury-nyc', date });
+  assert.equal(woodbury.nyEzPassUsd, 9.75);
+  assert.equal(ny.calculateNyThruway({ routeId: 'woodbury-nyc', roundTrip: true, date }).nyEzPassUsd, 12.25);
+  assert.equal(ny.calculateNyThruway({ routeId: 'albany-nyc', date }).nyEzPassUsd, 13.68);
+  // System-wide 5% step on Jan 1, 2027
+  assert.equal(ny.calculateNyThruway({ routeId: 'buffalo-albany', date: '2027-01-02' }).nyEzPassUsd, 13.49);
 });
 
 test('NY Thruway HTML satisfies canonical, Person JSON-LD, Auto ads, GA4, and FAQ parity', () => {

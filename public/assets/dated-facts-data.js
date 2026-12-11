@@ -270,6 +270,265 @@
           }
         }
       ]
+    },
+    "ny-cuomo-bridge": {
+      "label": "Governor Mario M. Cuomo Bridge, Class 2L passenger car, charged eastbound/southbound only",
+      "timeZone": "America/New_York",
+      "source": {
+        "name": "New York State Thruway Authority: Governor Mario M. Cuomo Bridge toll charts 2024-2027",
+        "url": "https://www.thruway.ny.gov/travelers/tolls/schedules/2024-2027-toll-schedules/gmmcb-toll-charts-2024-2027.pdf"
+      },
+      "lastVerified": "2026-12-11",
+      "reviewEveryDays": 120,
+      "watch": {
+        "expect": [
+          "7.25",
+          "12.69",
+          "7.75",
+          "13.56"
+        ]
+      },
+      "schedule": [
+        {
+          "from": "2024-01-01",
+          "value": {
+            "nyEzPass": 6.25,
+            "nonNy": 10.94
+          }
+        },
+        {
+          "from": "2025-01-01",
+          "value": {
+            "nyEzPass": 6.75,
+            "nonNy": 11.81
+          }
+        },
+        {
+          "from": "2026-01-01",
+          "value": {
+            "nyEzPass": 7.25,
+            "nonNy": 12.69
+          }
+        },
+        {
+          "from": "2027-01-01",
+          "value": {
+            "nyEzPass": 7.75,
+            "nonNy": 13.56
+          }
+        }
+      ],
+      "note": "nonNy covers both non-NY E-ZPass and Tolls by Mail. The 2025 step to $6.75 is confirmed by News 12 (Jan 3, 2025)."
+    },
+    "ny-thruway-level": {
+      "label": "NY Thruway system toll level relative to January 1, 2024 rates (second 5% step on January 1, 2027)",
+      "timeZone": "America/New_York",
+      "source": {
+        "name": "New York State Thruway Authority: fixed toll gantry charts, rates effective 1/1/24 and 1/1/27",
+        "url": "https://www.thruway.ny.gov/travelers/tolls/schedules/2024-2027-toll-schedules/gantry-rate-toll-charts.pdf"
+      },
+      "lastVerified": "2026-12-11",
+      "reviewEveryDays": 120,
+      "watch": {
+        "expect": [
+          "1.31",
+          "2.29",
+          "1.84"
+        ]
+      },
+      "schedule": [
+        {
+          "from": "2024-01-01",
+          "value": {
+            "factor": 1,
+            "harriman": 1.25,
+            "harrimanNonNy": 2.19,
+            "yonkers": 1.25,
+            "yonkersNonNy": 2.19
+          }
+        },
+        {
+          "from": "2027-01-01",
+          "value": {
+            "factor": 1.05,
+            "harriman": 1.31,
+            "harrimanNonNy": 2.29,
+            "yonkers": 1.31,
+            "yonkersNonNy": 2.29
+          }
+        }
+      ],
+      "showEffective": false
+    },
+    "de-i95-newark": {
+      "label": "Delaware I-95 Newark toll plaza, 2-axle car, both directions",
+      "timeZone": "America/New_York",
+      "source": {
+        "name": "DelDOT toll and fee schedule",
+        "url": "https://deldot.gov/Publications/pdfs/DelDOTTollFeeScheduleTollandFeeIncreases.pdf"
+      },
+      "lastVerified": "2026-12-11",
+      "reviewEveryDays": 120,
+      "watch": {
+        "expect": [
+          "5.00"
+        ]
+      },
+      "schedule": [
+        {
+          "from": "2025-08-15",
+          "value": {
+            "ezPass": 5,
+            "cash": 5
+          }
+        }
+      ]
+    },
+    "de-sr1-plaza": {
+      "label": "Delaware Route 1 mainline toll plaza (Biddles Corner or Dover), 2-axle car, per plaza",
+      "timeZone": "America/New_York",
+      "source": {
+        "name": "DelDOT toll and fee schedule",
+        "url": "https://deldot.gov/Publications/pdfs/DelDOTTollFeeScheduleTollandFeeIncreases.pdf"
+      },
+      "lastVerified": "2026-12-11",
+      "reviewEveryDays": 120,
+      "watch": {
+        "expect": [
+          "1.50",
+          "2.50",
+          "4.00",
+          "6.00"
+        ]
+      },
+      "schedule": [
+        {
+          "from": "2025-08-15",
+          "value": {
+            "weekdayDe": 1.5,
+            "weekday": 2.5,
+            "weekendDe": 4,
+            "weekend": 6
+          }
+        }
+      ],
+      "note": "weekdayDe/weekendDe are for Delaware E-ZPass accounts; the other rates cover cash and other E-ZPass."
+    },
+    "de-memorial-bridge": {
+      "label": "Delaware Memorial Bridge, 2-axle car, charged southbound into Delaware only",
+      "timeZone": "America/New_York",
+      "source": {
+        "name": "Delaware River and Bay Authority: new toll rates on the Delaware Memorial Bridge",
+        "url": "https://www.drba.net/press-release/drba-implements-new-cash-toll-rate-delaware-memorial-bridge"
+      },
+      "lastVerified": "2026-12-11",
+      "reviewEveryDays": 120,
+      "watch": {
+        "expect": [
+          "4.75",
+          "5.00",
+          "6.00"
+        ]
+      },
+      "schedule": [
+        {
+          "from": "2025-04-01",
+          "value": {
+            "deNjEzPass": 4.75,
+            "otherEzPass": 5,
+            "cash": 6
+          }
+        }
+      ]
+    },
+    "wa-sr520": {
+      "label": "SR 520 bridge, 2-axle Good To Go! pass rates",
+      "timeZone": "America/Los_Angeles",
+      "source": {
+        "name": "WSDOT: SR 520 bridge tolling",
+        "url": "https://www.wsdot.wa.gov/Tolling/520/default.htm"
+      },
+      "lastVerified": "2026-12-11",
+      "reviewEveryDays": 120,
+      "watch": {
+        "expect": [
+          "4.90",
+          "2.95",
+          "1.35"
+        ]
+      },
+      "schedule": [
+        {
+          "from": "2025-07-01",
+          "value": {
+            "peak": 4.9,
+            "weekendDay": 2.95,
+            "overnight": 1.35,
+            "plateAdd": 0.25,
+            "mailAdd": 2
+          }
+        }
+      ],
+      "showEffective": false
+    },
+    "wa-sr99": {
+      "label": "SR 99 tunnel, 2-axle Good To Go! pass rates",
+      "timeZone": "America/Los_Angeles",
+      "source": {
+        "name": "WSDOT: SR 99 Tunnel tolling",
+        "url": "https://wsdot.wa.gov/travel/roads-bridges/toll-roads-bridges-tunnels/sr-99-tunnel-tolling"
+      },
+      "lastVerified": "2026-12-11",
+      "reviewEveryDays": 120,
+      "watch": {
+        "expect": [
+          "2.80",
+          "1.55",
+          "1.25"
+        ]
+      },
+      "schedule": [
+        {
+          "from": "2025-07-01",
+          "value": {
+            "pmPeak": 2.8,
+            "midday": 1.55,
+            "overnight": 1.25,
+            "plateAdd": 0.25,
+            "mailAdd": 2
+          }
+        }
+      ],
+      "showEffective": false
+    },
+    "wa-tacoma-narrows": {
+      "label": "Tacoma Narrows Bridge, 2-axle, charged eastbound toward Tacoma only",
+      "timeZone": "America/Los_Angeles",
+      "source": {
+        "name": "WSDOT: Tacoma Narrows Bridge tolling",
+        "url": "https://wsdot.wa.gov/travel/roads-bridges/toll-roads-bridges-tunnels/tacoma-narrows-bridge-tolling"
+      },
+      "lastVerified": "2026-12-11",
+      "reviewEveryDays": 120,
+      "watch": {
+        "expect": [
+          "4.50",
+          "6.50",
+          "5.50"
+        ]
+      },
+      "schedule": [
+        {
+          "from": "2025-07-01",
+          "value": {
+            "pass": 4.5,
+            "plate": 4.75,
+            "mail": 6.5,
+            "cash": 5.5
+          }
+        }
+      ],
+      "showEffective": false
     }
   }
 });
