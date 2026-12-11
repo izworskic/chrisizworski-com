@@ -449,6 +449,8 @@ test('effectiveDateProblems rejects a later appended correction while the old ef
     'Correction: Phase II rate adjustments will now take effect on March 1, 2027.',
   ].join('\n');
   assert.deepEqual(effectiveDateProblems(fact, source, text), [check]);
+  const updatedDateText = check.expect + '\nUpdated date: March 1, 2027.';
+  assert.deepEqual(effectiveDateProblems(fact, source, updatedDateText), [check]);
   const laterScheduled = 'The next scheduled rate step will take effect on January 1, 2028.';
   const withSeparateSchedule = { schedule: [...fact.schedule, { from: '2028-01-01' }] };
   const withSeparateCheck = { effectiveDates: [check, { from: '2028-01-01', expect: laterScheduled }] };

@@ -464,8 +464,8 @@ function hasSupersedingEffectiveDate(check, source, fact, text) {
   const expectedAt = text.lastIndexOf(check.expect);
   if (expectedAt < 0) return false;
   const expectedEnd = expectedAt + check.expect.length;
-  const correctionCue = /\b(?:correction|corrected|supersed\w*|amend\w*|postpon\w*|delay\w*|reschedul\w*|revis\w*|moved?|changed?|instead|new\s+(?:effective\s+)?date)\b/i;
-  const effectiveCue = /\b(?:effective|take\s+effect|takes\s+effect|go(?:es)?\s+into\s+effect|begin(?:ning)?|start(?:ing)?)\b/i;
+  const correctionCue = /\b(?:correct\w*|supersed\w*|amend\w*|postpon\w*|delay\w*|reschedul\w*|revis\w*|mov\w*|chang\w*|updat\w*|instead|new\s+(?:effective\s+)?date)\b/i;
+  const effectiveCue = /\b(?:effective|take\s+effect|takes\s+effect|go(?:es)?\s+into\s+effect|begin(?:ning)?|start(?:ing)?|date)\b/i;
   const knownDates = new Set([
     ...(fact.schedule || []).map((entry) => entry.from),
     ...(source?.effectiveDates || []).map((item) => item.from),
