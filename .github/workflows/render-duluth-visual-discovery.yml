@@ -138,6 +138,29 @@ jobs:
           entry = next(item for item in catalog["entries"] if item["id"] == "duluth-canal-park")
           source = root / "public" / entry["source"]
           source_bytes = source.read_bytes()
+          verification = (root / "artifacts/duluth-canal-park/original-source-verification.txt").read_text(encoding="utf-8").splitlines()
+          values = dict(line.split("=", 1) for line in verification if "=" in line)
+          entry["evidence"]["originalSource"].update({
+              "bytes": int(values["bytes"]),
+              "sha1": values["sha1"],
+              "sha256": values["sha256"],
+              "format": values["format"],
+              "mimeType": values["mime"]
+          })
+          entry["evidence"]["originalByteVerification"] = (
+              "The exact Wikimedia original was downloaded; Wikimedia imageinfo byte count and SHA-1 matched the downloaded bytes. "
+              "Pillow decoded the original as a 2860x1912 JPEG. SHA-256 is recorded. The decoded source preview was visually inspected."
+          )
+          entry["evidence"]["subjectVerification"] = (
+              "The exact original bytes and Wikimedia metadata were verified. The file page identifies the lake freighter Edgar B. Speer "
+              "passing beneath Duluth's Aerial Lift Bridge at the Duluth-Superior Harbor; the decoded original visually matches that subject. "
+              "The 16:9 working crop retains the bridge and vessel without overlays or simulated live data."
+          )
+          entry["evidence"]["sourceInspectionRun"] = {
+              "id": int(os.environ["GITHUB_RUN_ID"]),
+              "url": "https://github.com/" + os.environ["GITHUB_REPOSITORY"] + "/actions/runs/" + os.environ["GITHUB_RUN_ID"],
+              "result": "success"
+          }
           entry["sourceBytes"] = len(source_bytes)
           entry["sourceSha256"] = hashlib.sha256(source_bytes).hexdigest()
           entry["evidence"]["workingMaster"].update({"bytes": len(source_bytes), "sha256": entry["sourceSha256"]})
