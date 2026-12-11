@@ -817,7 +817,7 @@ test('effectiveDateProblems keeps distinct periods and explicitly historical sta
   const phaseFact = { schedule: [{ from: phaseI.from }, { from: phaseII.from }] };
   const phaseSource = { effectiveDates: [phaseI, phaseII] };
   const phaseText = [
-    'Phase II rate adjustments will take effect on February 1, 2027.',
+    phaseII.expect + '.',
     phaseI.expect + '.',
   ].join('\n');
   assert.deepEqual(effectiveDateProblems(phaseFact, phaseSource, phaseText), [],
