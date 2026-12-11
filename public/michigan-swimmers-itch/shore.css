@@ -562,3 +562,84 @@ body:has(.dock-intro) .mast,body:has(.dock-intro) footer,body:has(.higgins-guide
  #main-answer .maparea{padding-top:1px}
  #main-answer #dock-guide{border-bottom:0;padding-bottom:2px}
 }
+
+
+/* Final mobile memory-control and decision-panel balance corrections. */
+@media(max-width:390px){
+  .dock-search .dock-return{
+    grid-template-columns:minmax(0,auto) minmax(0,1fr) 68px;
+  }
+  .dock-search .dock-return #forget-last{
+    grid-column:3;
+    grid-row:1;
+    width:68px;
+    min-width:68px;
+    max-width:68px;
+    padding-inline:8px;
+    white-space:nowrap;
+    overflow-wrap:normal;
+    word-break:normal;
+    text-align:center;
+  }
+}
+
+/* Stack the decision, map and evidence at tablet widths; on desktop keep the map
+   alongside the complete decision/evidence rail instead of an empty left panel. */
+@media(min-width:681px) and (max-width:900px){
+  #main-answer.desk{
+    grid-template-columns:minmax(0,1fr);
+    grid-template-areas:"answer" "map" "details";
+    grid-template-rows:auto auto auto;
+    align-items:start;
+  }
+  #main-answer .maparea{
+    align-self:start;
+    border-left:0;
+    border-top:1px solid #9db6b7;
+  }
+  #main-answer .maparea #map{height:220px;}
+}
+@media(min-width:901px){
+  #main-answer.desk{
+    grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+    grid-template-areas:"answer map" "details map";
+    grid-template-rows:auto auto;
+    align-items:stretch;
+  }
+  #main-answer .decision{grid-area:answer;min-width:0;}
+  #main-answer .maparea{
+    grid-area:map;
+    align-self:stretch;
+    border-left:1px solid #9db6b7;
+    border-top:0;
+  }
+  #main-answer .maparea #map{height:clamp(300px,26vw,360px);}
+  #main-answer .comparison-details{
+    grid-area:details;
+    display:block;
+    min-width:0;
+    padding:16px 20px 20px;
+    border-top:1px solid var(--line);
+  }
+  #main-answer .comparison-wind,
+  #main-answer .comparison-evidence{min-width:0;}
+  #main-answer .comparison-evidence{
+    border-left:0;
+    padding-left:0;
+    margin-top:18px;
+    padding-top:16px;
+    border-top:1px solid var(--line);
+  }
+}
+
+/* Higgins is a sequential field brief: decision and park choices, then evidence. */
+@media(min-width:901px){
+  .higgins-body{
+    grid-template-columns:minmax(0,1fr);
+    gap:26px;
+  }
+}
+.higgins-research-card{padding:22px 22px 20px;}
+@media(max-width:680px){
+  .higgins-research-card{padding:18px;}
+}
