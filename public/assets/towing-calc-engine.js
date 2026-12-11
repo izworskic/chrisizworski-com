@@ -35,11 +35,13 @@
       summary = remainingPayloadLbs < 0
         ? `OVER PAYLOAD LIMIT by ${Math.abs(remainingPayloadLbs)} lbs (payload runs out before tow rating on most SUVs and half-ton trucks).`
         : `OVER TOW CAPACITY by ${Math.abs(remainingTowLbs)} lbs.`;
-    } else if (remainingPayloadLbs < 150 || remainingTowLbs < 500 || pct < 10) {
+    } else if (remainingPayloadLbs < 150 || remainingTowLbs < 500 || pct < 10 || pct > 15) {
       verdict = 'MARGINAL';
       summary = pct < 10
         ? 'Tongue weight below 10% risks severe trailer sway on highway grades; shift trailer load forward.'
-        : 'Tight margin (<150 lbs payload or <500 lbs tow headroom). Verify actual loaded weight at a CAT scale.';
+        : pct > 15
+          ? 'Tongue weight above 15% of a conventional (bumper-pull) trailer overloads the rear axle and lightens steering; shift trailer load back or use a weight-distributing hitch. Fifth-wheel and gooseneck trailers run 15 to 25%.'
+          : 'Tight margin (<150 lbs payload or <500 lbs tow headroom). Verify actual loaded weight at a CAT scale.';
     }
 
     return {

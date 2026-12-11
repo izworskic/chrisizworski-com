@@ -35,3 +35,11 @@ test('Towing HTML satisfies canonical, Person JSON-LD, Auto ads, GA4, and FAQ pa
   assert.equal(faq.mainEntity.length, 5);
   for (const q of faq.mainEntity) assert.ok(html.includes(`<summary>${q.name}</summary>`));
 });
+
+test('Towing calculator flags tongue weight above 15% for a bumper-pull trailer', () => {
+  const heavyTongue = require(path.join(root, 'lib/towing-calc.cjs')).calculateTowingSafety({
+    maxTowLbs: 9000, doorPayloadLbs: 2000, passengersLbs: 300, cargoLbs: 100, hitchLbs: 85, loadedTrailerLbs: 5000, tonguePct: 18,
+  });
+  assert.equal(heavyTongue.verdict, 'MARGINAL');
+  assert.match(heavyTongue.summary, /above 15%/);
+});

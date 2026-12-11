@@ -30,3 +30,11 @@ test('Lawn lime HTML satisfies canonical, Person JSON-LD, Auto ads, GA4, and FAQ
   assert.equal(faq.mainEntity.length, 5);
   for (const q of faq.mainEntity) assert.ok(html.includes(`<summary>${q.name}</summary>`));
 });
+
+test('Sulfur over 5 lb per 1,000 sq ft is split into passes (Purdue turf limit)', () => {
+  const r = require(path.join(root, 'lib/lawn-lime.cjs')).calculateSoilPhAmendment({ currentPh: 7.5, targetPh: 6.5, soilTexture: 'loam', lawnSqft: 5000 });
+  assert.equal(r.lbsPer1k, 18);
+  assert.equal(r.needsSplit, true);
+  assert.equal(r.applicationsNeeded, 4);
+  assert.match(r.advice || r.note || JSON.stringify(r), /5 lb\/1,000 sq ft/);
+});
