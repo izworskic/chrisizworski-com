@@ -787,4 +787,12 @@
       <image:caption>Archival public-domain aurora photograph by Primmer, Rich and Rose, U.S. Fish &amp; Wildlife Service. Date and exact location are not provided; this is not a current Michigan sky observation or tonight's forecast.</image:caption>
     </image:image>
   </url>
+  <url>
+    <loc>https://chrisizworski.com/welland-canal/</loc>
+    <image:image>
+      <image:loc>https://chrisizworski.com/assets/visual-discovery/welland-canal-social.jpg</image:loc>
+      <image:title>Algoberta entering Welland Canal Lock 3</image:title>
+      <image:caption>Photograph by Dough4872, July 25, 2024; CC BY-SA 4.0. Dated scene, not live conditions or current vessel positions.</image:caption>
+    </image:image>
+  </url>
 </urlset>

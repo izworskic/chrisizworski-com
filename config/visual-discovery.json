@@ -141,7 +141,208 @@
     {
       "id": "welland-canal",
       "canonical": "/welland-canal/",
-      "status": "review-existing-image"
+      "status": "approved-source-candidate",
+      "source": "assets/welland/photos/hero-algoberta.jpg",
+      "sourceDimensions": [
+        1600,
+        900
+      ],
+      "sourceUrl": "https://upload.wikimedia.org/wikipedia/commons/a/a2/Algoberta_heading_into_Welland_Canal_Lock_3.jpeg",
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Algoberta_heading_into_Welland_Canal_Lock_3.jpeg",
+      "rights": "Creative Commons Attribution-ShareAlike 4.0 International (CC BY-SA 4.0). Wikimedia Commons identifies Dough4872 as the author and states the uploader is the copyright holder who released this own-work photograph under CC BY-SA 4.0. Commercial reuse and cropping are permitted with attribution and ShareAlike; publish adapted derivatives under the same or a compatible licence.",
+      "creator": "Dough4872",
+      "copyrightHolder": "Dough4872",
+      "copyrightNotice": "Photo © Dough4872, licensed under Creative Commons Attribution-ShareAlike 4.0 International.",
+      "creditText": "Photo by Dough4872 via Wikimedia Commons; CC BY-SA 4.0.",
+      "date": "2024-07-25",
+      "alt": "The freighter Algoberta entering Lock 3 of the Welland Canal in St. Catharines, Ontario, on July 25, 2024. Dated photograph, not a live vessel position.",
+      "caption": "Algoberta entering Lock 3, St. Catharines, July 25, 2024. Photograph by Dough4872; CC BY-SA 4.0. Dated scene, not live conditions or current vessel positions.",
+      "description": "Photograph of the freighter Algoberta entering Lock 3 of the Welland Canal in St. Catharines, Ontario, on July 25, 2024. The Commons source identifies the author, exact canal lock and date. This is a dated photograph, not a live camera view or current vessel position.",
+      "outputs": {
+        "social": {
+          "size": [
+            1200,
+            630
+          ],
+          "box": [
+            0,
+            30,
+            1600,
+            870
+          ],
+          "path": "/assets/visual-discovery/welland-canal-social.jpg",
+          "bytes": 211188,
+          "sha256": "552ecff179186c56540567395247261e88446d2ac261e7be0e536e208f3c62ab"
+        },
+        "discover": {
+          "size": [
+            1200,
+            675
+          ],
+          "box": [
+            0,
+            0,
+            1600,
+            900
+          ],
+          "path": "/assets/visual-discovery/welland-canal-discover.jpg",
+          "bytes": 222428,
+          "sha256": "3ebd43f4fdb6210be794a347662027c7c3e726d089293b0f7e359946f846b168"
+        }
+      },
+      "notes": "Exact Welland Canal source and CC BY-SA 4.0 rights verified; original MPO bytes, primary JPEG frame and existing working master decoded and inspected. Dedicated derivatives rendered with Pillow 11.3.0. All six 160/390/600 px thumbnails visually reviewed PASS. Owner exact-head preview inspection remains pending.",
+      "evidence": {
+        "reviewedAt": "2026-12-11",
+        "originalSource": {
+          "url": "https://upload.wikimedia.org/wikipedia/commons/a/a2/Algoberta_heading_into_Welland_Canal_Lock_3.jpeg",
+          "page": "https://commons.wikimedia.org/wiki/File:Algoberta_heading_into_Welland_Canal_Lock_3.jpeg",
+          "dimensions": [
+            4032,
+            3024
+          ],
+          "bytes": 3819325,
+          "sha1": "73ce2e6dd7cbf514d68946dd2120d626ea30d9bb",
+          "dateTaken": "2024-07-25",
+          "creator": "Dough4872",
+          "license": "CC BY-SA 4.0; Wikimedia Commons states this is the uploader's own work and that the uploader is the copyright holder.",
+          "sha256": "4707c6ae9cf48ce4982249fa39ce9e8a87482f5e4d0ef89f1a93f7cc26a0cc7c",
+          "format": "MPO (JPEG-based Multi-Picture Object)",
+          "primaryFrameFormat": "JPEG"
+        },
+        "subjectVerification": "The exact Wikimedia original bytes were downloaded and decoded after matching the Commons byte count and SHA-1; the 4032x3024 primary frame visibly depicts a freighter inside the Welland Canal Lock 3. The existing 1600x900 first-party JPEG working master was separately decoded and visually inspected.",
+        "rightsVerification": "Wikimedia Commons file page identifies the subject as Algoberta entering Lock 3 along the Welland Canal in St. Catharines, Ontario, dates the photograph July 25, 2024, names Dough4872 as author, and states the uploader releases the work under CC BY-SA 4.0. Credit, source link and licence link remain visible; adapted derivatives will be shared under CC BY-SA 4.0.",
+        "workingMaster": {
+          "path": "assets/welland/photos/hero-algoberta.jpg",
+          "dimensions": [
+            1600,
+            900
+          ],
+          "format": "image/jpeg",
+          "transformation": "Existing first-party page hero, a 16:9 crop and downscale from the 4032x3024 Commons original; no recolouring, compositing or text overlay.",
+          "bytes": 351167,
+          "sha256": "176b36b52a971238731d5faafc6e285e82c9fcda8a120b5c831abd526b9dc011"
+        },
+        "renderer": "Pillow 11.3.0",
+        "thumbnailWidths": [
+          160,
+          390,
+          600
+        ],
+        "thumbnailReview": {
+          "reviewedAt": "2026-12-11",
+          "result": "PASS",
+          "method": "Inspected all six actual JPEG thumbnails generated from the committed derivatives at 160, 390 and 600 px widths.",
+          "widths": [
+            160,
+            390,
+            600
+          ],
+          "results": {
+            "social": {
+              "160": [
+                160,
+                84,
+                5193
+              ],
+              "390": [
+                390,
+                205,
+                23677
+              ],
+              "600": [
+                600,
+                315,
+                55660
+              ]
+            },
+            "discover": {
+              "160": [
+                160,
+                90,
+                5370
+              ],
+              "390": [
+                390,
+                219,
+                25002
+              ],
+              "600": [
+                600,
+                338,
+                58251
+              ]
+            }
+          },
+          "hashes": {
+            "social": {
+              "160": "b2a114fee36928b8e31c07ae0a065f23792f2083205165b0e902e16d5e53d830",
+              "390": "de408cae5e186e07804dd5ea07a510fbfc54874e32ba9963e2e8c88681bb20a1",
+              "600": "683c8924ec261a55bffda8e0f2459c2452153a1eb2dc44420d85ae60b60b2b7b"
+            },
+            "discover": {
+              "160": "400b6eff2346342cc2cfd7a7f56653d9ca2a6940374a26d555e08a1504f2d8e7",
+              "390": "a114072d6a87a62738d2e1181de0628c9a888be696cddca3ea07aca1cd7ac012",
+              "600": "f95e62a20c85650b43f6fb0118b7c818eebb545d3c05c1ae9a6888086992c2e8"
+            }
+          },
+          "notes": "PASS: both 160 px thumbnails retain a recognizable lock chamber and vessel; 390 and 600 px thumbnails preserve the freighter, lock walls and canal context with no clipped vessel or misleading overlay. The social crop is a restrained 1600x840 center crop; the Discover crop preserves the full 16:9 working master."
+        },
+        "publication": "not approved; owner exact-head Vercel preview inspection pending",
+        "ownerPreviewInspection": "pending",
+        "renderedAcceptance": "PASS: original byte count, SHA-1 and SHA-256 verified; working-master SHA-256 verified; social and Discover JPEG dimensions, byte counts and SHA-256 verified; six actual thumbnails visually inspected PASS.",
+        "productionVerification": "PENDING",
+        "originalByteVerification": "The exact Commons original was downloaded; its 3,819,325-byte count and SHA-1 were verified. Pillow identifies the container as MPO (JPEG-based Multi-Picture Object); the decoded primary JPEG frame is 4032x3024. SHA-256 is recorded in the catalog and the original preview was visually inspected.",
+        "sourceInspectionRun": {
+          "id": 48885302913,
+          "url": "https://github.com/izworskic/chrisizworski-com/actions/runs/48885302913",
+          "result": "success"
+        },
+        "derivatives": {
+          "social": {
+            "path": "/assets/visual-discovery/welland-canal-social.jpg",
+            "dimensions": [
+              1200,
+              630
+            ],
+            "bytes": 211188,
+            "sha256": "552ecff179186c56540567395247261e88446d2ac261e7be0e536e208f3c62ab",
+            "format": "image/jpeg",
+            "crop": [
+              0,
+              30,
+              1600,
+              870
+            ]
+          },
+          "discover": {
+            "path": "/assets/visual-discovery/welland-canal-discover.jpg",
+            "dimensions": [
+              1200,
+              675
+            ],
+            "bytes": 222428,
+            "sha256": "3ebd43f4fdb6210be794a347662027c7c3e726d089293b0f7e359946f846b168",
+            "format": "image/jpeg",
+            "crop": [
+              0,
+              0,
+              1600,
+              900
+            ]
+          }
+        },
+        "renderRun": {
+          "id": 48885302913,
+          "url": "https://github.com/izworskic/chrisizworski-com/actions/runs/48885302913",
+          "result": "success",
+          "workflow": "Temporary branch-scoped renderer; removed before PR creation."
+        },
+        "renderHead": "c3dcc537326b711430b2b69d8e970a6c39329035",
+        "thumbnailEvidence": "docs/visual-discovery-evidence/welland-canal/",
+        "reviewType": "same-agent non-blind expert"
+      },
+      "sourceBytes": 351167,
+      "sourceSha256": "176b36b52a971238731d5faafc6e285e82c9fcda8a120b5c831abd526b9dc011"
     },
     {
       "id": "michigan-snow-totals",
