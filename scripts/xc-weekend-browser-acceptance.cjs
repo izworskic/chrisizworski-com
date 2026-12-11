@@ -125,7 +125,7 @@ async function main() {
         assert.ok(actionPositions[key].bottom <= actionPositions.results.top, key + ' must precede all result cards at ' + width);
         assert.ok(actionPositions[key].height >= 44, key + ' must meet touch baseline at ' + width);
       }
-      assert.ok(actionPositions.trip.bottom <= 650, 'Trip check must be reachable within 650px of the planner start at ' + width);
+      assert.ok(actionPositions.trip.bottom <= 650, 'Trip check must be reachable within 650px of the planner start at ' + width + ': ' + JSON.stringify(actionPositions));
       metrics.actionPositions = actionPositions;
 
       const axe = await page.evaluate(async () => {
