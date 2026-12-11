@@ -529,7 +529,8 @@ body:has(.dock-intro) .mast,body:has(.dock-intro) footer,body:has(.higgins-guide
  .higgins-verdict p:not(.verdict-kicker){font-size:.9rem;line-height:1.42}
  .higgins-body{padding:20px 0;gap:20px}
  .higgins-guide .higgins-beaches,.higgins-research-grid{grid-template-columns:minmax(0,1fr)}
- .higgins-guide .higgins-beaches article,.higgins-research-card{padding:15px}
+ .higgins-guide .higgins-beaches article{padding:15px}
+ .higgins-research-card{padding:18px}
  .higgins-research{padding:22px 0}
  .higgins-conditions{padding:15px;margin-top:20px;gap:13px}
  .higgins-conditions-note{padding:15px}
@@ -646,6 +647,9 @@ body:has(.dock-intro) .mast,body:has(.dock-intro) footer,body:has(.higgins-guide
     border-top:1px solid var(--line);
   }
 }
+
+/* Research cards keep the full 22px standard at tablet widths too. */
+@media(min-width:681px) and (max-width:900px){.higgins-research-card{padding:22px 22px 20px}}
 
 /* Higgins is a sequential field brief: decision and park choices, then evidence. */
 @media(min-width:901px){
