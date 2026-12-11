@@ -57,6 +57,8 @@ async function main() {
     assert.equal(await page.locator('#xc-weekend-planner').getAttribute('role'), 'region');
     assert.equal(await page.locator('#xc-verdict-announcement').getAttribute('role'), 'status');
     assert.equal(await page.locator('#xc-verdict-announcement').getAttribute('aria-live'), 'polite');
+    const shareBeforeResults = await page.evaluate(() => { const share=document.querySelector('.xc-match-tools'),results=document.querySelector('#xc-match-list'); return Boolean(share&&results&&(share.compareDocumentPosition(results)&Node.DOCUMENT_POSITION_FOLLOWING)); });
+    assert.equal(shareBeforeResults, true, 'Shortlist sharing must be discoverable before the result list');
 
 
     const gradientContrast = [
@@ -286,12 +288,17 @@ async function main() {
     const serious = report.accessibility.flatMap(v => v.violations
       .filter(x => x.impact === 'critical' || x.impact === 'serious')
       .map(x => ({ width: v.width, id: x.id, impact: x.impact, help: x.help, nodes: x.nodes })));
+    const nonContrastIncomplete = report.accessibility.flatMap(v => v.incomplete
+      .filter(x => x.id !== 'color-contrast')
+      .map(x => ({ width: v.width, id: x.id, impact: x.impact, help: x.help })));
     report.accessibilitySummary = {
       scans: report.accessibility.length,
       totalViolations: report.accessibility.reduce((sum, v) => sum + v.violations.length, 0),
-      seriousOrCritical: serious
+      seriousOrCritical: serious,
+      nonContrastIncomplete
     };
     assert.deepEqual(serious, [], 'No serious or critical WCAG 2.1 A/AA violations at any viewport');
+    assert.deepEqual(nonContrastIncomplete, [], 'No non-contrast axe incomplete findings remain at any viewport');
     assert.deepEqual(report.runtimeErrors, [], 'No uncaught JavaScript runtime errors');
     report.result = 'PASS';
   } catch (error) {

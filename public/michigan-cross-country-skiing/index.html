@@ -69,11 +69,11 @@
     <label for="xc-region">Region<select id="xc-region"><option value="all">Anywhere in Michigan</option><option value="southeast">Southeast</option><option value="north">Northern Lower Peninsula</option><option value="up">Upper Peninsula</option></select></label>
     <label for="xc-fit">What matters<select id="xc-fit"><option value="all">Any trail capability</option><option value="snowmaking">Snowmaking options</option><option value="classic">Confirmed classic facility</option><option value="skate">Confirmed skate facility</option><option value="rentals">Rental availability to check</option><option value="lighted">Lighted loops</option></select></label>
   </div>
+  <div class="xc-match-tools"><p class="xc-match-note" id="xc-match-note" role="status" aria-live="polite">Eight trail systems in this reference set. Choose a region or capability to narrow the list. Capabilities are not current operations.</p><div class="xc-share-controls"><button class="xc-share" id="xc-share-shortlist" type="button" hidden>Copy shortlist link</button><span class="xc-share-status" id="xc-share-status" role="status" aria-live="polite"></span></div></div>
   <div class="xc-match-list" id="xc-match-list">
     <article><span class="xc-region-label">Brighton · Southeast</span><h3>Huron Meadows</h3><p>Classic, skate and Bucks Run snowmaking.</p><a href="https://www.metroparks.com/park-closures/" target="_blank" rel="noopener noreferrer">Check official winter status ↗</a></article>
     <article><span class="xc-region-label">Frederic · Northern Lower</span><h3>Forbush Corner Nordic</h3><p>Classic, skate, rentals and snowmaking.</p><a href="https://www.forbushcorner.com/nordicPulse.html" target="_blank" rel="noopener noreferrer">Check official grooming report ↗</a></article>
   </div>
-  <div class="xc-match-tools"><p class="xc-match-note" id="xc-match-note" role="status" aria-live="polite">Eight trail systems in this reference set. Choose a region or capability to narrow the list. Capabilities are not current operations.</p><div class="xc-share-controls"><button class="xc-share" id="xc-share-shortlist" type="button" hidden>Copy shortlist link</button><span class="xc-share-status" id="xc-share-status" role="status" aria-live="polite"></span></div></div>
   <div class="xc-evidence"><div><strong>Observed snowfall</strong><a href="/michigan-snow-totals/" data-track-tool="michigan-snow-totals" data-placement="xc-weekend-observed">Dated NWS reports ↗</a><small>Measured new snow, not trail base.</small></div><div><strong>Weekend forecast</strong><a href="https://xcski.chrisizworski.com/" data-track-tool="xc-ski-live" data-placement="xc-weekend-forecast">Live XC outlook ↗</a><small>Modeled snow and weather, not grooming.</small></div></div>
   <details id="xc-trip-check" hidden><summary>Check my chosen trail before leaving</summary>
     <p class="xc-check-intro">Your own checks, not an automated live trail report. Use the operator's report for the intended day and technique. The result is a trip-planning prompt, not a safety rating.</p>
@@ -115,7 +115,7 @@
       <path d="M430 118 L486 174 L542 118 L598 174 L654 118" fill="none" stroke="#6d9585" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
       <path d="M430 174 L486 118 L542 174 L598 118 L654 174" fill="none" stroke="#164b42" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
     </svg>
-    <div class="xc-track-legend" aria-label="Trail surface key">
+    <div class="xc-track-legend" role="group" aria-label="Trail surface key">
       <div><span class="xc-legend-mark classic" aria-hidden="true"></span><span><strong>Classic tracks</strong><small>Two parallel grooves</small></span></div>
       <div><span class="xc-legend-mark skate" aria-hidden="true"></span><span><strong>Skate lane</strong><small>Wider packed surface</small></span></div>
     </div>
