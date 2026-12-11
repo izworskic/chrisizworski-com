@@ -77,7 +77,77 @@
     {
       "id": "michigan-snow-totals",
       "canonical": "/michigan-snow-totals/",
-      "status": "queued-source-review"
+      "status": "approved-source-candidate",
+      "source": "assets/visual-discovery/michigan-snow-totals-source.webp",
+      "sourceDimensions": [
+        1200,
+        675
+      ],
+      "sourceUrl": "https://www.weather.gov/images/mqt/PastEvents/May2023Snowstorm/DJ9.jpg",
+      "sourcePage": "https://www.weather.gov/mqt/HistoricMay2023Snow",
+      "rights": "Public domain U.S. federal government work. Preserve attribution to photographer Daniel Jablonski and the National Weather Service Marquette office.",
+      "creator": "Daniel Jablonski, National Weather Service Marquette",
+      "date": "2023-05",
+      "alt": "Heavy snow falls at night around the National Weather Service Marquette office during the May 2023 Upper Peninsula snowstorm; photo by Daniel Jablonski.",
+      "caption": "The National Weather Service Marquette office and a snow-covered evergreen during the May 2023 Upper Peninsula snowstorm.",
+      "sourceBytes": 116594,
+      "sourceSha256": "7e04cc60febc96f4b8f2e2d76b2f902585d9095ca63571985a419832e8020cb0",
+      "outputs": {
+        "social": {
+          "size": [
+            1200,
+            630
+          ],
+          "box": [
+            0,
+            22,
+            1200,
+            652
+          ],
+          "path": "/assets/visual-discovery/michigan-snow-totals-social.jpg",
+          "bytes": 244485,
+          "sha256": "cfa0fb0a54ebde367ff7ab7025bda57eb404de0619e75a24d437ab58e90de118"
+        },
+        "discover": {
+          "size": [
+            1200,
+            675
+          ],
+          "box": [
+            0,
+            0,
+            1200,
+            675
+          ],
+          "path": "/assets/visual-discovery/michigan-snow-totals-discover.jpg",
+          "bytes": 253808,
+          "sha256": "9f740d094505888df1cc5f1e110c045c67d36c06a9752df746dd9b94cc5c3f2a"
+        }
+      },
+      "notes": "Historical source photograph, not a live snowfall observation. The checked-in 1200x675 WebP master is a centered working crop from the official NWS Marquette original. Separate native Pillow 11.3.0 JPEG derivatives, verified against the full approved-source catalog; exact-head CI and hosted verification are separate.",
+      "evidence": {
+        "sourceReview": "2026-12-11: NWS archive explicitly credits Daniel Jablonski for linked DJ9.jpg; NWS disclaimer permits reuse unless otherwise noted, with no endorsement or modified official-material claim. Original downloaded and compared to working master; no enlargement from original.",
+        "imageTransform": "Original working master from prior documented weserv.nl transform; final JPEG derivatives generated using repository offline cropper, Pillow 11.3.0",
+        "outputQuality": 88,
+        "thumbnailWidths": [
+          160,
+          390,
+          600
+        ],
+        "thumbnailReview": "pass",
+        "renderedAcceptance": "standalone-image-pass; hosted exact-head verification pending",
+        "productionVerification": "PENDING",
+        "rightsPolicy": "https://www.weather.gov/disclaimer",
+        "originalDimensions": [
+          3024,
+          4032
+        ],
+        "originalBytes": 1522156,
+        "originalSha256": "3cbbcdc6e2d04027481e3008ed9ba6e2ea92c3e23a8e4d654dc78d00168c9854",
+        "renderer": "Pillow 11.3.0",
+        "reviewType": "same-agent non-blind expert; actual six resized JPEGs",
+        "thumbnailEvidence": "docs/visual-discovery-evidence/michigan-snow-totals/"
+      }
     },
     {
       "id": "great-lakes-freighter-tracking",

@@ -10,6 +10,7 @@ const routes = {
   'michigan-ice': ['/assets/search/michigan-ice-cover-historical-2025-02-21.jpg', 1280, 720, /historical.*2025/i],
   'frozen-lighthouses-michigan': ['/assets/frozen-lighthouse-photos/st-joseph-winter-1280.webp', 1280, 851, /St\. Joseph.*2021/i],
   'soo-locks': ['/assets/visual-discovery/soo-locks-social.jpg', 1200, 630, /Historic photograph of Burns Harbor and John J\. Boland.*May 30, 2012/i],
+  'michigan-snow-totals': ['/assets/visual-discovery/michigan-snow-totals-social.jpg', 1200, 630, /Heavy snow falls at night.*National Weather Service Marquette.*May 2023.*Daniel Jablonski/i],
 };
 
 for (const [slug, [asset, width, height, alt]] of Object.entries(routes)) {
@@ -17,7 +18,11 @@ for (const [slug, [asset, width, height, alt]] of Object.entries(routes)) {
     const head = read('public/' + slug + '/index.html').split('</head>')[0];
     const values = prop => [...head.matchAll(new RegExp('<meta property="' + prop + '" content="([^"]+)"', 'g'))].map(m => m[1]);
     assert.equal((head.match(/name="robots"/g) || []).length, 1);
+    if (slug === 'michigan-snow-totals') {
+      assert.match(head, /<meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1">/);
+    } else {
     assert.match(head, /<meta name="robots" content="max-image-preview:large">/);
+    }
     assert.match(head, new RegExp('rel="canonical" href="' + root + '/' + slug + '/"'));
     assert.deepEqual(values('og:image'), [root + asset]);
     assert.deepEqual(values('og:image:type'), [asset.endsWith('.webp') ? 'image/webp' : 'image/jpeg']);
@@ -64,6 +69,55 @@ test('Soo Locks binds its separate 16:9 Discover image to the accepted source ma
     assert.equal(createHash('sha256').update(bytes).digest('hex'), spec.sha256, role + ' manifest SHA-256');
   }
   assert.match(html, /Photograph by Michelle Hill, U\.S\. Army Corps of Engineers Detroit District/);
+});
+
+
+test('Michigan Snow Totals binds its separate Discover image to the source and integrity manifest', () => {
+  const html = read('public/michigan-snow-totals/index.html');
+  const head = html.split('</head>')[0];
+  const values = pattern => [...head.matchAll(pattern)].map(m => m[1]);
+  const ogImages = values(/<meta property="og:image" content="([^"]+)"/g);
+  const twitterImages = values(/<meta name="twitter:image" content="([^"]+)"/g);
+  assert.deepEqual(ogImages, [root + '/assets/visual-discovery/michigan-snow-totals-social.jpg']);
+  assert.deepEqual(twitterImages, ogImages);
+  assert.deepEqual(values(/<meta name="twitter:image:alt" content="([^"]+)"/g), [
+    "Heavy snow falls at night around the National Weather Service Marquette office during the May 2023 Upper Peninsula snowstorm; photo by Daniel Jablonski.",
+  ]);
+  assert.deepEqual(values(/<meta property="og:image:type" content="([^"]+)"/g), ['image/jpeg']);
+  assert.deepEqual(values(/<meta property="og:image:width" content="([^"]+)"/g), ['1200']);
+  assert.deepEqual(values(/<meta property="og:image:height" content="([^"]+)"/g), ['630']);
+  assert.doesNotMatch(head, /og-image\.png/);
+
+  const schemaText = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)][0]?.[1];
+  assert.ok(schemaText, 'primary page schema exists');
+  const graph = JSON.parse(schemaText)['@graph'];
+  const webPage = graph.find(item => item['@type'] === 'WebPage');
+  assert.equal(webPage.primaryImageOfPage['@id'], root + '/michigan-snow-totals/#primaryimage');
+  const image = graph.find(item => item['@id'] === webPage.primaryImageOfPage['@id']);
+  assert.equal(image['@type'], 'ImageObject');
+  assert.equal(image.url, root + '/assets/visual-discovery/michigan-snow-totals-discover.jpg');
+  assert.equal(image.contentUrl, image.url);
+  assert.equal(image.width, 1200);
+  assert.equal(image.height, 675);
+  assert.equal(image.creator.name, 'Daniel Jablonski');
+  assert.equal(image.creditText, 'Photo by Daniel Jablonski, National Weather Service Marquette.');
+  assert.match(image.copyrightNotice, /Public domain/);
+  assert.equal(image.caption, "The National Weather Service Marquette office and a snow-covered evergreen during the May 2023 Upper Peninsula snowstorm.");
+  assert.equal(image.description, "Heavy snow falls at night around the National Weather Service Marquette office during the May 2023 Upper Peninsula snowstorm; photo by Daniel Jablonski.");
+
+  const catalog = JSON.parse(read('config/visual-discovery.json'));
+  const entry = catalog.entries.find(item => item.id === 'michigan-snow-totals');
+  assert.ok(entry, 'Michigan Snow Totals manifest entry exists');
+  assert.equal(entry.status, 'approved-source-candidate');
+  const source = fs.readFileSync('public/' + entry.source);
+  assert.equal(source.length, entry.sourceBytes, 'source master manifest byte count');
+  assert.equal(createHash('sha256').update(source).digest('hex'), entry.sourceSha256, 'source master manifest SHA-256');
+  for (const role of ['social', 'discover']) {
+    const spec = entry.outputs[role];
+    const bytes = fs.readFileSync('public' + spec.path);
+    assert.equal(bytes.length, spec.bytes, role + ' manifest byte count');
+    assert.equal(createHash('sha256').update(bytes).digest('hex'), spec.sha256, role + ' manifest SHA-256');
+  }
 });
 
 test('preview opt-in does not reach the protected deployment, APIs or a noindex pilot', () => {
