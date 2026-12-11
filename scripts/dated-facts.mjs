@@ -227,9 +227,1097 @@ export function validateProposalArtifacts({
       reject(`lastVerified for ${id} is invalid or moved backwards`);
     }
     if (expectChanged && !verifiedChanged) reject(`watch.expect change for ${id} must update lastVerified`);
-    if (expectChanged && after.watch?.expect !== undefined &&
-        (!Array.isArray(after.watch.expect) || !after.watch.expect.every((value) => typeof value === 'string' && value.trim()))) {
-      reject(`watch.expect for ${id} must remain an array of nonempty strings`);
+    if (expectChanged) {
+      const anchors = before.watch?.anchors;
+      const anchorKeys = anchors && typeof anchors === 'object' && !Array.isArray(anchors) ? Object.keys(anchors) : [];
+      if (!anchorKeys.length) reject(`watch.expect for ${id} is immutable without numeric anchors`);
+      const beforeExpect = Array.isArray(before.watch?.expect) ? before.watch.expect : [];
+      const afterExpect = after.watch?.expect;
+      if (!Array.isArray(afterExpect) || !afterExpect.length ||
+          !afterExpect.every((value) => typeof value === 'string' && value.trim())) {
+        reject(`watch.expect for ${id} must remain a nonempty array of nonempty strings`);
+      }
+      if (new Set(afterExpect).size !== afterExpect.length) reject(`watch.expect for ${id} contains duplicate expectations`);
+      const previousValue = beforeSchedule.at(-1)?.value || {};
+      const latestValue = afterSchedule.at(-1)?.value || {};
+      const oldAnchoredForms = new Set(anchorKeys.flatMap((key) =>
+        Number.isFinite(previousValue[key]) ? numberForms(previousValue[key]) : []));
+      const isComposite = (value) => typeof value === 'string' &&
+        /^\$\d+(?:\.\d+)? fine and a \$\d+(?:\.\d+)? surcharge$/.test(value);
+      const hadComposite = before.watch?.derive === 'co-traction-total' && beforeExpect.some(isComposite);
+      const preserved = beforeExpect.filter((value) =>
+        !oldAnchoredForms.has(value) && !(hadComposite && isComposite(value)));
+      const allowed = new Set(preserved);
+      for (const key of anchorKeys) {
+        const forms = Number.isFinite(latestValue[key]) ? numberForms(latestValue[key]) : [];
+        if (!forms.some((form) => afterExpect.includes(form))) {
+          reject(`watch.expect for ${id} no longer monitors anchored value ${key}`);
+        }
+        forms.forEach((form) => allowed.add(form));
+      }
+      if (hadComposite) {
+        const fineForms = Number.isFinite(latestValue.fine) ? numberForms(latestValue.fine) : [];
+        const surchargeForms = Number.isFinite(latestValue.surcharge) ? numberForms(latestValue.surcharge) : [];
+        const composites = fineForms.flatMap((fine) => surchargeForms.map((surcharge) =>
+          '
+    if (scheduleChanged) {
+      for (let i = 0; i < afterSchedule.length; i += 1) {
+        if (!isIsoDay(afterSchedule[i]?.from)) reject(`schedule date for ${id} is invalid`);
+        if (i > 0 && afterSchedule[i - 1].from >= afterSchedule[i].from) {
+          reject(`schedule dates for ${id} are not strictly increasing`);
+        }
+      }
+    }
+    const dateChecks = [
+      ...(after.watch?.effectiveDates || []),
+      ...(after.watch?.sources || []).flatMap((source) => source.effectiveDates || []),
+    ];
+    for (const check of dateChecks) {
+      if (!afterSchedule.some((entry) => entry.from === check.from)) {
+        reject(`scheduled effective-date monitor for ${id} is detached from its schedule`);
+      }
+    }
+  }
+  if (!changedFacts) reject('proposal contains no fact changes');
+
+  const baseAsset = baseFiles?.[ASSET_REL];
+  const expectedAsset = renderAsset(proposalData);
+  if (typeof baseAsset !== 'string') reject('base generated data asset is missing');
+  if (typeof proposalFiles?.[ASSET_REL] !== 'string' || proposalFiles[ASSET_REL] !== expectedAsset) {
+    reject('generated data asset does not exactly match renderAsset(proposalData)');
+  }
+
+  const expectedChanged = new Set([DATA_REL]);
+  if (expectedAsset !== baseAsset) expectedChanged.add(ASSET_REL);
+  for (const [rel, config] of Object.entries(baseData.pages || {})) {
+    if (typeof baseFiles?.[rel] !== 'string') reject(`base HTML page is missing: ${rel}`);
+    const expectedHtml = bakePage(baseFiles[rel], config.phrases, proposalData, expectedBakeDay);
+    if (typeof proposalFiles?.[rel] !== 'string' || proposalFiles[rel] !== expectedHtml) {
+      reject(`generated HTML does not exactly match bakePage output: ${rel}`);
+    }
+    if (expectedHtml !== baseFiles[rel]) expectedChanged.add(rel);
+  }
+
+  const actualPaths = Array.isArray(changedPaths) ? changedPaths : [];
+  const actualSet = new Set(actualPaths);
+  if (actualSet.size !== actualPaths.length) reject('changed path list contains duplicates');
+  if (actualSet.size !== expectedChanged.size ||
+      [...expectedChanged].some((rel) => !actualSet.has(rel))) {
+    reject('staged paths do not exactly equal facts.json plus the generated asset and changed generated pages');
+  }
+  return { changedFacts, changedPaths: [...actualSet].sort(), expectedBakeDay };
+}
+
+function cmdSync() {
+  const data = loadData();
+  const next = renderAsset(data);
+  const prev = fs.existsSync(ASSET_PATH) ? fs.readFileSync(ASSET_PATH, 'utf8') : '';
+  if (flag('--check')) {
+    if (prev !== next) {
+      console.error('dated-facts: public/assets/dated-facts-data.js is out of date. Run: node scripts/dated-facts.mjs sync');
+      process.exit(1);
+    }
+    console.log('dated-facts: data asset in sync');
+    return;
+  }
+  if (prev !== next) fs.writeFileSync(ASSET_PATH, next);
+  console.log(`dated-facts: wrote ${path.relative(ROOT, ASSET_PATH)}`);
+}
+
+function cmdBake() {
+  const data = loadData();
+  const fixedDay = opt('--date');
+  let stale = 0;
+  for (const [rel, cfg] of Object.entries(data.pages || {})) {
+    const file = path.join(ROOT, rel);
+    if (!fs.existsSync(file)) {
+      console.warn(`dated-facts: skipped missing page ${rel}`);
+      continue;
+    }
+    const html = fs.readFileSync(file, 'utf8');
+    // --check compares against the day the page says it was baked, so the
+    // check does not start failing on its own when a scheduled change arrives.
+    const day = fixedDay || (flag('--check') ? bakedDayOf(html) : null) || DatedFacts.isoDay(new Date(), 'America/Los_Angeles');
+    const next = bakePage(html, cfg.phrases, data, day);
+    if (next === html) continue;
+    if (flag('--check')) {
+      stale += 1;
+      console.error(`dated-facts: ${rel} differs from a bake for ${day}. Run: node scripts/dated-facts.mjs bake --date ${day}`);
+    } else {
+      fs.writeFileSync(file, next);
+      console.log(`dated-facts: baked ${rel} for ${day}`);
+    }
+  }
+  if (stale) process.exit(1);
+}
+
+export function audit(data, day) {
+  const store = DatedFacts.create(data);
+  const today = Date.parse(`${day}T00:00:00Z`);
+  const rows = [];
+  for (const [id, f] of Object.entries(data.facts)) {
+    const ageDays = Math.floor((today - Date.parse(`${f.lastVerified}T00:00:00Z`)) / 86400000);
+    const next = store.nextChange(id, day);
+    const daysToNext = next ? Math.floor((Date.parse(`${next.from}T00:00:00Z`) - today) / 86400000) : null;
+    const issues = [];
+    if (!store.entryOn(id, day)) issues.push('no schedule entry is in force today');
+    if (ageDays > (f.reviewEveryDays || 180)) issues.push(`last checked ${ageDays} days ago (review every ${f.reviewEveryDays || 180})`);
+    if (!next && ageDays > 300) issues.push('no future change is scheduled and the figure is almost a year old');
+    rows.push({ id, label: f.label, ageDays, next: next ? next.from : null, daysToNext, issues, source: f.source.url });
+  }
+  return rows;
+}
+
+function cmdAudit() {
+  const data = loadData();
+  const day = opt('--date') || DatedFacts.isoDay(new Date(), 'UTC');
+  const rows = audit(data, day);
+  const due = rows.filter((r) => r.issues.length);
+  const soon = rows.filter((r) => r.daysToNext !== null && r.daysToNext <= 45);
+  const lines = [`## Dated facts audit for ${day}`, ''];
+  if (!due.length) lines.push('No fact is overdue for a check.');
+  for (const r of due) lines.push(`- **${r.id}**: ${r.issues.join('; ')}. Source: ${r.source}`);
+  if (soon.length) {
+    lines.push('', 'Scheduled changes in the next 45 days (pages switch on their own; nothing to do unless the agency changed its plan):');
+    for (const r of soon) lines.push(`- ${r.id}: ${r.next} (${r.daysToNext} days)`);
+  }
+  const text = lines.join('\n');
+  if (opt('--out')) fs.writeFileSync(opt('--out'), `${text}\n`);
+  console.log(text);
+  if (due.length && flag('--strict')) process.exit(1);
+}
+
+function pdfText(buf) {
+  const tmp = path.join(os.tmpdir(), `dated-facts-${process.pid}.pdf`);
+  fs.writeFileSync(tmp, buf);
+  try {
+    return execFileSync('pdftotext', ['-layout', tmp, '-'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] });
+  } catch {
+    return null;
+  } finally {
+    fs.rmSync(tmp, { force: true });
+  }
+}
+
+async function readSource(url) {
+  const res = await fetch(url, { headers: { 'user-agent': 'chrisizworski-dated-facts-watch/1.0', accept: 'text/html,application/pdf,*/*' }, redirect: 'follow' });
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  const buf = Buffer.from(await res.arrayBuffer());
+  const isPdf = /pdf/i.test(res.headers.get('content-type') || '') || buf.subarray(0, 4).toString() === '%PDF';
+  if (isPdf) return pdfText(buf);
+  return buf.toString('utf8').replace(/<[^>]+>/g, ' ').replace(/&nbsp;|&#160;/g, ' ').replace(/&amp;/g, '&').replace(/\s+/g, ' ');
+}
+
+/** Sources to watch for a fact: watch.sources, or the fact's own source with watch.expect. */
+export function watchSources(fact) {
+  if (Array.isArray(fact.watch?.sources)) return fact.watch.sources;
+  return [{
+    url: fact.watch?.url || fact.source.url,
+    expect: fact.watch?.expect || [],
+    effectiveDates: fact.watch?.effectiveDates || [],
+  }];
+}
+
+
+/** Find full source-text dates so an appended correction cannot hide behind an old phrase. */
+function sourceDateMentions(text) {
+  if (typeof text !== 'string') return [];
+  const mentions = [];
+  const add = (year, month, day, index) => {
+    const iso = String(year) + '-' + String(month).padStart(2, '0') + '-' + String(day).padStart(2, '0');
+    if (isIsoDay(iso)) mentions.push({ date: iso, index });
+  };
+  for (const match of text.matchAll(/\b(20\d{2})-(\d{1,2})-(\d{1,2})\b/g)) {
+    add(Number(match[1]), Number(match[2]), Number(match[3]), match.index);
+  }
+  const months = new Map([
+    ['jan', 1], ['feb', 2], ['mar', 3], ['apr', 4], ['may', 5], ['jun', 6],
+    ['jul', 7], ['aug', 8], ['sep', 9], ['oct', 10], ['nov', 11], ['dec', 12],
+  ]);
+  const monthPattern = /\b(Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|Jul(?:y)?|Aug(?:ust)?|Sep(?:t(?:ember)?)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)\.?\s+(\d{1,2})(?:st|nd|rd|th)?[,]?\s+(20\d{2})\b/gi;
+  for (const match of text.matchAll(monthPattern)) {
+    const month = months.get(match[1].toLowerCase().slice(0, 3));
+    if (month) add(Number(match[3]), month, Number(match[2]), match.index);
+  }
+  for (const match of text.matchAll(/\b(0?[1-9]|1[0-2])[/-](0?[1-9]|[12]\d|3[01])[/-](20\d{2})\b/g)) {
+    add(Number(match[3]), Number(match[1]), Number(match[2]), match.index);
+  }
+  return mentions;
+}
+
+/** A later correction is conflicting even when the old expected sentence remains on the page. */
+function hasSupersedingEffectiveDate(check, source, fact, text) {
+  if (typeof check?.expect !== 'string' || typeof text !== 'string') return false;
+  const expectedAt = text.lastIndexOf(check.expect);
+  if (expectedAt < 0) return false;
+  const expectedEnd = expectedAt + check.expect.length;
+  const correctionCue = /\b(?:correction|corrected|supersed\w*|amend\w*|postpon\w*|delay\w*|reschedul\w*|revis\w*|moved?|changed?|instead|new\s+(?:effective\s+)?date)\b/i;
+  const effectiveCue = /\b(?:effective|take\s+effect|takes\s+effect|go(?:es)?\s+into\s+effect|begin(?:ning)?|start(?:ing)?)\b/i;
+  const knownDates = new Set([
+    ...(fact.schedule || []).map((entry) => entry.from),
+    ...(source?.effectiveDates || []).map((item) => item.from),
+  ]);
+  for (const mention of sourceDateMentions(text)) {
+    if (mention.date === check.from || mention.index < expectedEnd) continue;
+    const context = text.slice(Math.max(0, mention.index - 140), Math.min(text.length, mention.index + 100));
+    if (correctionCue.test(context) && effectiveCue.test(context)) return true;
+    if (!knownDates.has(mention.date) && /\bnow\b/i.test(context) &&
+        /\b(?:effective|take\s+effect|takes\s+effect|go(?:es)?\s+into\s+effect)\b/i.test(context)) return true;
+  }
+  return false;
+}
+
+/** A date expectation is valid only when tied to a schedule entry, present on its source, and not superseded by a later correction. */
+export function effectiveDateProblems(fact, source, text) {
+  return (source?.effectiveDates || []).filter((check) => {
+    const from = check?.from;
+    const validDate = typeof from === 'string' &&
+      /^\d{4}-\d{2}-\d{2}$/.test(from) &&
+      Number.isFinite(Date.parse(`${from}T00:00:00Z`)) &&
+      new Date(`${from}T00:00:00Z`).toISOString().slice(0, 10) === from;
+    const scheduled = Array.isArray(fact.schedule) && fact.schedule.some((entry) => entry.from === from);
+    return !validDate || !scheduled || typeof check.expect !== 'string' ||
+      !check.expect.trim() || !text.includes(check.expect) || hasSupersedingEffectiveDate(check, source, fact, text);
+  });
+}
+
+/** Select an existing proposal only when it is unique and its head/base repositories and refs are exact. */
+export function selectExistingProposal(pulls, repository, branch, base = 'main', expectedHeadSha) {
+  if (!Array.isArray(pulls)) throw new Error('Proposal PR lookup did not return an array');
+  if (pulls.length > 1) {
+    throw new Error(`Found ${pulls.length} open PRs for ${repository}:${branch}; refusing ambiguous selection`);
+  }
+  if (!pulls.length) return null;
+  const pr = pulls[0];
+  const headRepo = pr.head?.repo?.full_name || '';
+  const baseRepo = pr.base?.repo?.full_name || '';
+  const headRepoId = pr.head?.repo?.id;
+  const baseRepoId = pr.base?.repo?.id;
+  if (pr.state !== 'open' || headRepo !== repository || pr.head?.ref !== branch ||
+      baseRepo !== repository || pr.base?.ref !== base ||
+      !Number.isInteger(headRepoId) || !Number.isInteger(baseRepoId) || headRepoId !== baseRepoId) {
+    throw new Error(
+      `Refusing PR #${pr.number}: expected open head ${repository}:${branch} and base ${repository}:${base}; ` +
+      `received ${headRepo}:${pr.head?.ref || ''} -> ${baseRepo}:${pr.base?.ref || ''}`
+    );
+  }
+  if (expectedHeadSha !== undefined && pr.head?.sha !== expectedHeadSha) {
+    throw new Error(`Refusing PR #${pr.number}: head SHA does not match the expected proposal branch head`);
+  }
+  return pr;
+}
+
+async function cmdWatch() {
+  const data = loadData();
+  const store = DatedFacts.create(data);
+  const lines = ['## Dated facts source watch', ''];
+  let problems = 0;
+  for (const [id, f] of Object.entries(data.facts)) {
+    const results = [];
+    for (const src of watchSources(f)) {
+      const expect = [
+        ...(src.expect || []),
+        ...(src.expectCurrent || []).map((e) => store.render(id, e.key, e.format)).filter(Boolean),
+      ];
+      try {
+        const text = await readSource(src.url);
+        if (text === null) results.push({ url: src.url, state: 'unreadable', detail: 'PDF reached, but no PDF text tool was available' });
+        else {
+          const missing = expect.filter((x) => !text.includes(x));
+          const anchors = !f.watch?.sources && f.watch?.anchors;
+          const latest = f.schedule.at(-1).value;
+          const read = anchors ? readAtAnchors(text, anchors) : null;
+          const changed = read ? Object.keys(read).filter((key) => read[key] !== latest[key]) : [];
+          const valueDetail = anchors && !read ? 'one or more anchors are missing or ambiguous' :
+            changed.length ? 'anchored values differ: ' + changed.map((key) => key + ' ' + latest[key] + ' → ' + read[key]).join(', ') : '';
+          const dateProblems = effectiveDateProblems(f, src, text);
+          const dateDetail = dateProblems.length
+            ? 'effective date check failed: ' + dateProblems.map((check) => `${check.from} not confirmed by "${check.expect}"`).join(', ')
+            : '';
+          const detail = [valueDetail, dateDetail].filter(Boolean).join('; ');
+          results.push({ url: src.url, state: missing.length || detail ? 'mismatch' : 'ok', missing, detail });
+        }
+      } catch (err) {
+        results.push({ url: src.url, state: 'unreachable', detail: err.message });
+      }
+    }
+    const mismatch = results.filter((r) => r.state === 'mismatch');
+    const ok = results.filter((r) => r.state === 'ok');
+    const blocked = results.filter((r) => r.state !== 'ok' && r.state !== 'mismatch');
+    if (mismatch.length) {
+      problems += 1;
+      for (const r of mismatch) {
+        const reasons = [r.missing.length ? 'no longer shows ' + r.missing.map((x) => '"' + x + '"').join(', ') : '', r.detail].filter(Boolean);
+        lines.push(`- **${id}**: ${r.url}: ${reasons.join('; ')}. Verify and update data/dated-facts/facts.json.`);
+      }
+    } else if (!ok.length) {
+      problems += 1;
+      for (const r of blocked) lines.push(`- **${id}**: could not check ${r.url} (${r.detail}). Check the source by hand.`);
+    } else {
+      const note = blocked.length ? ` (${blocked.length} other source could not be read: ${blocked.map((r) => r.detail).join(', ')})` : '';
+      lines.push(`- ${id}: ${ok.map((r) => new URL(r.url).host).join(' and ')} still show the expected figures${note}.`);
+    }
+  }
+  lines.push('', problems ? `${problems} fact(s) need a look.` : 'All sources still match.');
+  const textOut = lines.join('\n');
+  if (opt('--out')) fs.writeFileSync(opt('--out'), `${textOut}\n`);
+  console.log(textOut);
+  if (problems && flag('--strict')) process.exit(1);
+}
+
+
+// ---- Fix proposals -------------------------------------------------------
+// A figure is read off the source at the spot where the known figure sat:
+// watch.anchors maps a value key to the text just before it on the source.
+
+const NUM = /^(\d{1,4}(?:,\d{3})*(?:\.\d+)?|\.\d+)/;
+const ANCHOR_LEN = 48;
+
+/** Text forms a number can take on a source page. */
+export function numberForms(v) {
+  const forms = new Set([v.toFixed(2), String(v)]);
+  if (v > 0 && v < 1) forms.add(String(v).replace(/^0/, ''));
+  // Only forms that are the same number: 0.075 must never be looked for as "0.08".
+  return [...forms].filter((f) => Number(f) === v);
+}
+
+function tokenAt(text, i, form) {
+  const before = text[i - 1] || ' ';
+  const after = text[i + form.length] || ' ';
+  return !/[\d.]/.test(before) && !/\d/.test(after) && !(after === '.' && /\d/.test(text[i + form.length + 1] || ''));
+}
+
+/** Anchors for every numeric key of value whose figure appears once on the page with a unique lead-in. */
+export function learnAnchors(text, value) {
+  const anchors = {};
+  for (const [key, v] of Object.entries(value || {})) {
+    if (typeof v !== 'number' || !Number.isFinite(v)) continue;
+    for (const form of numberForms(v)) {
+      let i = text.indexOf(form);
+      let found = null;
+      while (i >= 0) {
+        if (tokenAt(text, i, form)) {
+          if (found !== null) { found = -1; break; }
+          found = i;
+        }
+        i = text.indexOf(form, i + 1);
+      }
+      if (found === null || found < 0) continue;
+      let lead = text.slice(Math.max(0, found - ANCHOR_LEN), found);
+      const cut = lead.indexOf(' ');
+      if (found > ANCHOR_LEN && cut >= 0) lead = lead.slice(cut + 1);
+      // Stop the lead-in after any other figure of this value, so it still matches once that figure changes.
+      for (const [other, ov] of Object.entries(value)) {
+        if (other === key || typeof ov !== 'number') continue;
+        for (const of of numberForms(ov)) {
+          const j = lead.lastIndexOf(of);
+          if (j >= 0) lead = lead.slice(j + of.length);
+        }
+      }
+      // Only dollar figures with words just before them: a bare table cell is too easy to misread.
+      if (!/\$\s*$/.test(lead) || !/[A-Za-z]/.test(lead.slice(-40))) continue;
+      if (lead.trim().length < 4 || text.indexOf(lead) !== text.lastIndexOf(lead)) continue;
+      anchors[key] = lead;
+      break;
+    }
+  }
+  return anchors;
+}
+
+/** Read the figure that now follows each anchor. Returns null unless every anchor is found. */
+export function readAtAnchors(text, anchors) {
+  const out = {};
+  for (const [key, lead] of Object.entries(anchors || {})) {
+    const i = text.indexOf(lead);
+    if (i < 0 || i !== text.lastIndexOf(lead)) return null;
+    const m = text.slice(i + lead.length).match(NUM);
+    if (!m) return null;
+    out[key] = Number(m[1].replace(/,/g, ''));
+  }
+  return Object.keys(out).length ? out : null;
+}
+
+/**
+ * Turn freshly read figures into a schedule change. Returns null when nothing
+ * changed or a figure moved more than half, which points at a misread page.
+ */
+export function proposeChange(fact, read, day) {
+  const sched = fact.schedule;
+  const latest = sched[sched.length - 1];
+  const changed = Object.keys(read).filter((k) => read[k] !== latest.value[k]);
+  if (!changed.length) return { kind: 'confirm', entry: latest, changed };
+  for (const k of changed) {
+    const old = latest.value[k];
+    if (typeof old !== 'number' || !old || !Number.isFinite(read[k]) || read[k] <= 0 || Math.abs(read[k] - old) / old > 0.5) return null;
+  }
+  const from = latest.from > day ? latest.from : day;
+  const value = { ...latest.value, ...read };
+  // Derived values must move with their complete, explicitly declared inputs.
+  if (fact.watch?.derive === 'co-traction-total') {
+    if (!('fine' in read) || !('surcharge' in read)) return null;
+    value.total = value.fine + value.surcharge;
+  } else if (fact.watch?.derive === 'pa-turnpike-rates') {
+    if (!('ezPerMile' in read) || !('ezSegment' in read) || value.plateMultiplier !== 2) return null;
+    value.platePerMile = Number((value.ezPerMile * value.plateMultiplier).toFixed(6));
+    value.plateSegment = Number((value.ezSegment * value.plateMultiplier).toFixed(2));
+    // Existing approximate crossing: 269 miles, about 19 segments; round up to cents.
+    value.exampleEz = Math.ceil((269 * value.ezPerMile + 19 * value.ezSegment) * 100 - 1e-8) / 100;
+    value.examplePlate = Number((value.exampleEz * value.plateMultiplier).toFixed(2));
+  }
+  const numericKeys = Object.keys(value).filter((k) => typeof value[k] === 'number');
+  if ('estimate' in value && numericKeys.every((k) => k in read)) value.estimate = false;
+  return { kind: from === latest.from ? 'replace' : 'add', entry: { from, value }, changed, previous: latest };
+}
+
+/**
+ * Expected text that a missing figure would leave unexplained. A missing expected
+ * string is explained only when it is a form of an anchored figure that was just read.
+ */
+export function unexplainedMissing(expect, text, previous, anchors) {
+  const explained = new Set();
+  for (const k of Object.keys(anchors || {})) {
+    if (typeof previous?.[k] === 'number') numberForms(previous[k]).forEach((f) => explained.add(f));
+  }
+  const read = readAtAnchors(text, anchors);
+  return (expect || []).filter((x) => !text.includes(x) && !explained.has(x) &&
+    !tractionComposite(x, previous, read, text));
+}
+
+// Only the known fine/surcharge phrase is a composite; do not excuse arbitrary
+// missing wording or numbers that happen to appear elsewhere in a document.
+function tractionComposite(expected, previous, read, text) {
+  const match = expected.match(/^\$(\d+(?:\.\d+)?) fine and a \$(\d+(?:\.\d+)?) surcharge$/);
+  if (!match || !read || Number(match[1]) !== previous?.fine || Number(match[2]) !== previous?.surcharge ||
+      !('fine' in read) || !('surcharge' in read)) return null;
+  for (const fine of numberForms(read.fine)) for (const surcharge of numberForms(read.surcharge)) {
+    const next = '$' + fine + ' fine and a $' + surcharge + ' surcharge';
+    if (text.includes(next)) return next;
+  }
+  return null;
+}
+
+function applyChange(fact, change, day, text) {
+  if (change.kind === 'add') fact.schedule.push(change.entry);
+  if (change.kind === 'replace') fact.schedule[fact.schedule.length - 1] = change.entry;
+  fact.lastVerified = day;
+  // Replace anchored historical expectations; retain unrelated expectations still present.
+  const previous = change.previous?.value || change.entry.value;
+  const anchoredOld = new Set(Object.keys(fact.watch?.anchors || {}).flatMap((k) => numberForms(previous[k])));
+  const read = readAtAnchors(text, fact.watch.anchors);
+  const kept = (fact.watch.expect || []).flatMap((x) => {
+    const composite = tractionComposite(x, previous, read, text);
+    if (composite) return [composite];
+    return text.includes(x) && !anchoredOld.has(x) ? [x] : [];
+  });
+  const added = Object.keys(fact.watch?.anchors || {})
+    .map((k) => numberForms(change.entry.value[k]).find((form) => text.includes(form)))
+    .filter(Boolean);
+  fact.watch.expect = [...new Set([...kept, ...added])];
+}
+
+function saveData(data) {
+  fs.writeFileSync(FACTS_PATH, `${JSON.stringify(data, null, 2)}\n`);
+}
+
+async function cmdLearn() {
+  const data = loadData();
+  const store = DatedFacts.create(data);
+  const day = DatedFacts.isoDay(new Date(), 'UTC');
+  const report = {};
+  for (const [id, f] of Object.entries(data.facts)) {
+    if (f.watch?.sources) continue;
+    const src = watchSources(f)[0];
+    let text;
+    try { text = await readSource(src.url); } catch { continue; }
+    if (!text || (src.expect || []).some((x) => !text.includes(x))) continue;
+    const latest = f.schedule[f.schedule.length - 1].value;
+    const current = store.entryOn(id, day)?.value;
+    let anchors = learnAnchors(text, latest);
+    if (!Object.keys(anchors).length && current) anchors = learnAnchors(text, current);
+    if (!Object.keys(anchors).length) continue;
+    report[id] = anchors;
+    if (flag('--write')) f.watch.anchors = anchors;
+  }
+  if (flag('--write')) saveData(data);
+  const text = JSON.stringify(report, null, 2);
+  if (opt('--out')) fs.writeFileSync(opt('--out'), `${text}\n`);
+  console.log(text);
+}
+
+async function cmdPropose() {
+  const data = loadData();
+  const day = opt('--date') || DatedFacts.isoDay(new Date(), 'UTC');
+  const lines = [];
+  for (const [id, f] of Object.entries(data.facts)) {
+    const anchors = f.watch?.anchors;
+    if (!anchors || f.watch?.sources) continue;
+    const src = watchSources(f)[0];
+    let text;
+    try { text = await readSource(src.url); } catch { continue; }
+    if (!text) continue;
+    const dateProblems = effectiveDateProblems(f, src, text);
+    if (dateProblems.length) {
+      lines.push(`- **${id}**: ${src.url} no longer confirms scheduled effective date(s) ` +
+        `${dateProblems.map((check) => `${check.from} ("${check.expect}")`).join(', ')}. ` +
+        'No effective date was inferred or proposed; check the official schedule by hand.');
+      continue;
+    }
+    const missing = (src.expect || []).some((x) => !text.includes(x));
+    const read = readAtAnchors(text, anchors);
+    if (!read) {
+      lines.push(`- **${id}**: ${src.url} changed, and the new figures could not be read off the page. Check it by hand.`);
+      continue;
+    }
+    const previous = f.schedule[f.schedule.length - 1].value;
+    if (!missing && Object.keys(read).every((key) => read[key] === previous[key])) continue;
+    const unexplained = unexplainedMissing(src.expect, text, previous, anchors);
+    if (unexplained.length) {
+      lines.push(`- **${id}**: ${src.url} no longer shows ${unexplained.map((x) => `"${x}"`).join(', ')}, which the read points do not cover, so nothing was proposed. Check it by hand.`);
+      continue;
+    }
+    const change = proposeChange(f, read, day);
+    if (!change) {
+      lines.push(`- **${id}**: ${src.url} changed, but the figures moved by more than half or required inputs were invalid or incomplete, so nothing was proposed. Check it by hand.`);
+      continue;
+    }
+    applyChange(f, change, day, text);
+    if (change.kind === 'confirm') {
+      lines.push(`- **${id}**: the source now shows only the figures already scheduled from ${change.entry.from}; the expected text was updated to match.`);
+    } else {
+      const diffs = change.changed.map((k) => `${k} ${change.previous.value[k]} → ${read[k]}`).join(', ');
+      lines.push(`- **${id}**: ${diffs}, effective ${change.entry.from} in this PR. The source is ${src.url}. Check the date the source gives for the change and edit \`from\` if it differs.`);
+    }
+  }
+  saveData(data);
+  const out = lines.length ? lines.join('\n') : 'No proposals.';
+  if (opt('--out')) fs.writeFileSync(opt('--out'), `${out}\n`);
+  console.log(out);
+}
+
+const isMain = process.argv[1] && path.resolve(process.argv[1]) === path.resolve(new URL(import.meta.url).pathname);
+if (isMain) {
+  if (cmd === 'sync') cmdSync();
+  else if (cmd === 'bake') cmdBake();
+  else if (cmd === 'audit') cmdAudit();
+  else if (cmd === 'watch') await cmdWatch();
+  else if (cmd === 'learn') await cmdLearn();
+  else if (cmd === 'propose') await cmdPropose();
+  else {
+    console.error('usage: node scripts/dated-facts.mjs <sync|bake|audit|watch|learn|propose> [--check] [--date YYYY-MM-DD] [--out FILE] [--strict]');
+    process.exit(2);
+  }
+}
+ + fine + ' fine and a 
+    if (scheduleChanged) {
+      for (let i = 0; i < afterSchedule.length; i += 1) {
+        if (!isIsoDay(afterSchedule[i]?.from)) reject(`schedule date for ${id} is invalid`);
+        if (i > 0 && afterSchedule[i - 1].from >= afterSchedule[i].from) {
+          reject(`schedule dates for ${id} are not strictly increasing`);
+        }
+      }
+    }
+    const dateChecks = [
+      ...(after.watch?.effectiveDates || []),
+      ...(after.watch?.sources || []).flatMap((source) => source.effectiveDates || []),
+    ];
+    for (const check of dateChecks) {
+      if (!afterSchedule.some((entry) => entry.from === check.from)) {
+        reject(`scheduled effective-date monitor for ${id} is detached from its schedule`);
+      }
+    }
+  }
+  if (!changedFacts) reject('proposal contains no fact changes');
+
+  const baseAsset = baseFiles?.[ASSET_REL];
+  const expectedAsset = renderAsset(proposalData);
+  if (typeof baseAsset !== 'string') reject('base generated data asset is missing');
+  if (typeof proposalFiles?.[ASSET_REL] !== 'string' || proposalFiles[ASSET_REL] !== expectedAsset) {
+    reject('generated data asset does not exactly match renderAsset(proposalData)');
+  }
+
+  const expectedChanged = new Set([DATA_REL]);
+  if (expectedAsset !== baseAsset) expectedChanged.add(ASSET_REL);
+  for (const [rel, config] of Object.entries(baseData.pages || {})) {
+    if (typeof baseFiles?.[rel] !== 'string') reject(`base HTML page is missing: ${rel}`);
+    const expectedHtml = bakePage(baseFiles[rel], config.phrases, proposalData, expectedBakeDay);
+    if (typeof proposalFiles?.[rel] !== 'string' || proposalFiles[rel] !== expectedHtml) {
+      reject(`generated HTML does not exactly match bakePage output: ${rel}`);
+    }
+    if (expectedHtml !== baseFiles[rel]) expectedChanged.add(rel);
+  }
+
+  const actualPaths = Array.isArray(changedPaths) ? changedPaths : [];
+  const actualSet = new Set(actualPaths);
+  if (actualSet.size !== actualPaths.length) reject('changed path list contains duplicates');
+  if (actualSet.size !== expectedChanged.size ||
+      [...expectedChanged].some((rel) => !actualSet.has(rel))) {
+    reject('staged paths do not exactly equal facts.json plus the generated asset and changed generated pages');
+  }
+  return { changedFacts, changedPaths: [...actualSet].sort(), expectedBakeDay };
+}
+
+function cmdSync() {
+  const data = loadData();
+  const next = renderAsset(data);
+  const prev = fs.existsSync(ASSET_PATH) ? fs.readFileSync(ASSET_PATH, 'utf8') : '';
+  if (flag('--check')) {
+    if (prev !== next) {
+      console.error('dated-facts: public/assets/dated-facts-data.js is out of date. Run: node scripts/dated-facts.mjs sync');
+      process.exit(1);
+    }
+    console.log('dated-facts: data asset in sync');
+    return;
+  }
+  if (prev !== next) fs.writeFileSync(ASSET_PATH, next);
+  console.log(`dated-facts: wrote ${path.relative(ROOT, ASSET_PATH)}`);
+}
+
+function cmdBake() {
+  const data = loadData();
+  const fixedDay = opt('--date');
+  let stale = 0;
+  for (const [rel, cfg] of Object.entries(data.pages || {})) {
+    const file = path.join(ROOT, rel);
+    if (!fs.existsSync(file)) {
+      console.warn(`dated-facts: skipped missing page ${rel}`);
+      continue;
+    }
+    const html = fs.readFileSync(file, 'utf8');
+    // --check compares against the day the page says it was baked, so the
+    // check does not start failing on its own when a scheduled change arrives.
+    const day = fixedDay || (flag('--check') ? bakedDayOf(html) : null) || DatedFacts.isoDay(new Date(), 'America/Los_Angeles');
+    const next = bakePage(html, cfg.phrases, data, day);
+    if (next === html) continue;
+    if (flag('--check')) {
+      stale += 1;
+      console.error(`dated-facts: ${rel} differs from a bake for ${day}. Run: node scripts/dated-facts.mjs bake --date ${day}`);
+    } else {
+      fs.writeFileSync(file, next);
+      console.log(`dated-facts: baked ${rel} for ${day}`);
+    }
+  }
+  if (stale) process.exit(1);
+}
+
+export function audit(data, day) {
+  const store = DatedFacts.create(data);
+  const today = Date.parse(`${day}T00:00:00Z`);
+  const rows = [];
+  for (const [id, f] of Object.entries(data.facts)) {
+    const ageDays = Math.floor((today - Date.parse(`${f.lastVerified}T00:00:00Z`)) / 86400000);
+    const next = store.nextChange(id, day);
+    const daysToNext = next ? Math.floor((Date.parse(`${next.from}T00:00:00Z`) - today) / 86400000) : null;
+    const issues = [];
+    if (!store.entryOn(id, day)) issues.push('no schedule entry is in force today');
+    if (ageDays > (f.reviewEveryDays || 180)) issues.push(`last checked ${ageDays} days ago (review every ${f.reviewEveryDays || 180})`);
+    if (!next && ageDays > 300) issues.push('no future change is scheduled and the figure is almost a year old');
+    rows.push({ id, label: f.label, ageDays, next: next ? next.from : null, daysToNext, issues, source: f.source.url });
+  }
+  return rows;
+}
+
+function cmdAudit() {
+  const data = loadData();
+  const day = opt('--date') || DatedFacts.isoDay(new Date(), 'UTC');
+  const rows = audit(data, day);
+  const due = rows.filter((r) => r.issues.length);
+  const soon = rows.filter((r) => r.daysToNext !== null && r.daysToNext <= 45);
+  const lines = [`## Dated facts audit for ${day}`, ''];
+  if (!due.length) lines.push('No fact is overdue for a check.');
+  for (const r of due) lines.push(`- **${r.id}**: ${r.issues.join('; ')}. Source: ${r.source}`);
+  if (soon.length) {
+    lines.push('', 'Scheduled changes in the next 45 days (pages switch on their own; nothing to do unless the agency changed its plan):');
+    for (const r of soon) lines.push(`- ${r.id}: ${r.next} (${r.daysToNext} days)`);
+  }
+  const text = lines.join('\n');
+  if (opt('--out')) fs.writeFileSync(opt('--out'), `${text}\n`);
+  console.log(text);
+  if (due.length && flag('--strict')) process.exit(1);
+}
+
+function pdfText(buf) {
+  const tmp = path.join(os.tmpdir(), `dated-facts-${process.pid}.pdf`);
+  fs.writeFileSync(tmp, buf);
+  try {
+    return execFileSync('pdftotext', ['-layout', tmp, '-'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] });
+  } catch {
+    return null;
+  } finally {
+    fs.rmSync(tmp, { force: true });
+  }
+}
+
+async function readSource(url) {
+  const res = await fetch(url, { headers: { 'user-agent': 'chrisizworski-dated-facts-watch/1.0', accept: 'text/html,application/pdf,*/*' }, redirect: 'follow' });
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  const buf = Buffer.from(await res.arrayBuffer());
+  const isPdf = /pdf/i.test(res.headers.get('content-type') || '') || buf.subarray(0, 4).toString() === '%PDF';
+  if (isPdf) return pdfText(buf);
+  return buf.toString('utf8').replace(/<[^>]+>/g, ' ').replace(/&nbsp;|&#160;/g, ' ').replace(/&amp;/g, '&').replace(/\s+/g, ' ');
+}
+
+/** Sources to watch for a fact: watch.sources, or the fact's own source with watch.expect. */
+export function watchSources(fact) {
+  if (Array.isArray(fact.watch?.sources)) return fact.watch.sources;
+  return [{
+    url: fact.watch?.url || fact.source.url,
+    expect: fact.watch?.expect || [],
+    effectiveDates: fact.watch?.effectiveDates || [],
+  }];
+}
+
+/** A date expectation is valid only when tied to a schedule entry and still present on its source. */
+export function effectiveDateProblems(fact, source, text) {
+  return (source?.effectiveDates || []).filter((check) => {
+    const from = check?.from;
+    const validDate = typeof from === 'string' &&
+      /^\d{4}-\d{2}-\d{2}$/.test(from) &&
+      Number.isFinite(Date.parse(`${from}T00:00:00Z`)) &&
+      new Date(`${from}T00:00:00Z`).toISOString().slice(0, 10) === from;
+    const scheduled = Array.isArray(fact.schedule) && fact.schedule.some((entry) => entry.from === from);
+    return !validDate || !scheduled || typeof check.expect !== 'string' ||
+      !check.expect.trim() || !text.includes(check.expect);
+  });
+}
+
+/** Select an existing proposal only when it is unique and its head/base repositories and refs are exact. */
+export function selectExistingProposal(pulls, repository, branch, base = 'main', expectedHeadSha) {
+  if (!Array.isArray(pulls)) throw new Error('Proposal PR lookup did not return an array');
+  if (pulls.length > 1) {
+    throw new Error(`Found ${pulls.length} open PRs for ${repository}:${branch}; refusing ambiguous selection`);
+  }
+  if (!pulls.length) return null;
+  const pr = pulls[0];
+  const headRepo = pr.head?.repo?.full_name || '';
+  const baseRepo = pr.base?.repo?.full_name || '';
+  const headRepoId = pr.head?.repo?.id;
+  const baseRepoId = pr.base?.repo?.id;
+  if (pr.state !== 'open' || headRepo !== repository || pr.head?.ref !== branch ||
+      baseRepo !== repository || pr.base?.ref !== base ||
+      !Number.isInteger(headRepoId) || !Number.isInteger(baseRepoId) || headRepoId !== baseRepoId) {
+    throw new Error(
+      `Refusing PR #${pr.number}: expected open head ${repository}:${branch} and base ${repository}:${base}; ` +
+      `received ${headRepo}:${pr.head?.ref || ''} -> ${baseRepo}:${pr.base?.ref || ''}`
+    );
+  }
+  if (expectedHeadSha !== undefined && pr.head?.sha !== expectedHeadSha) {
+    throw new Error(`Refusing PR #${pr.number}: head SHA does not match the expected proposal branch head`);
+  }
+  return pr;
+}
+
+async function cmdWatch() {
+  const data = loadData();
+  const store = DatedFacts.create(data);
+  const lines = ['## Dated facts source watch', ''];
+  let problems = 0;
+  for (const [id, f] of Object.entries(data.facts)) {
+    const results = [];
+    for (const src of watchSources(f)) {
+      const expect = [
+        ...(src.expect || []),
+        ...(src.expectCurrent || []).map((e) => store.render(id, e.key, e.format)).filter(Boolean),
+      ];
+      try {
+        const text = await readSource(src.url);
+        if (text === null) results.push({ url: src.url, state: 'unreadable', detail: 'PDF reached, but no PDF text tool was available' });
+        else {
+          const missing = expect.filter((x) => !text.includes(x));
+          const anchors = !f.watch?.sources && f.watch?.anchors;
+          const latest = f.schedule.at(-1).value;
+          const read = anchors ? readAtAnchors(text, anchors) : null;
+          const changed = read ? Object.keys(read).filter((key) => read[key] !== latest[key]) : [];
+          const valueDetail = anchors && !read ? 'one or more anchors are missing or ambiguous' :
+            changed.length ? 'anchored values differ: ' + changed.map((key) => key + ' ' + latest[key] + ' → ' + read[key]).join(', ') : '';
+          const dateProblems = effectiveDateProblems(f, src, text);
+          const dateDetail = dateProblems.length
+            ? 'effective date check failed: ' + dateProblems.map((check) => `${check.from} not confirmed by "${check.expect}"`).join(', ')
+            : '';
+          const detail = [valueDetail, dateDetail].filter(Boolean).join('; ');
+          results.push({ url: src.url, state: missing.length || detail ? 'mismatch' : 'ok', missing, detail });
+        }
+      } catch (err) {
+        results.push({ url: src.url, state: 'unreachable', detail: err.message });
+      }
+    }
+    const mismatch = results.filter((r) => r.state === 'mismatch');
+    const ok = results.filter((r) => r.state === 'ok');
+    const blocked = results.filter((r) => r.state !== 'ok' && r.state !== 'mismatch');
+    if (mismatch.length) {
+      problems += 1;
+      for (const r of mismatch) {
+        const reasons = [r.missing.length ? 'no longer shows ' + r.missing.map((x) => '"' + x + '"').join(', ') : '', r.detail].filter(Boolean);
+        lines.push(`- **${id}**: ${r.url}: ${reasons.join('; ')}. Verify and update data/dated-facts/facts.json.`);
+      }
+    } else if (!ok.length) {
+      problems += 1;
+      for (const r of blocked) lines.push(`- **${id}**: could not check ${r.url} (${r.detail}). Check the source by hand.`);
+    } else {
+      const note = blocked.length ? ` (${blocked.length} other source could not be read: ${blocked.map((r) => r.detail).join(', ')})` : '';
+      lines.push(`- ${id}: ${ok.map((r) => new URL(r.url).host).join(' and ')} still show the expected figures${note}.`);
+    }
+  }
+  lines.push('', problems ? `${problems} fact(s) need a look.` : 'All sources still match.');
+  const textOut = lines.join('\n');
+  if (opt('--out')) fs.writeFileSync(opt('--out'), `${textOut}\n`);
+  console.log(textOut);
+  if (problems && flag('--strict')) process.exit(1);
+}
+
+
+// ---- Fix proposals -------------------------------------------------------
+// A figure is read off the source at the spot where the known figure sat:
+// watch.anchors maps a value key to the text just before it on the source.
+
+const NUM = /^(\d{1,4}(?:,\d{3})*(?:\.\d+)?|\.\d+)/;
+const ANCHOR_LEN = 48;
+
+/** Text forms a number can take on a source page. */
+export function numberForms(v) {
+  const forms = new Set([v.toFixed(2), String(v)]);
+  if (v > 0 && v < 1) forms.add(String(v).replace(/^0/, ''));
+  // Only forms that are the same number: 0.075 must never be looked for as "0.08".
+  return [...forms].filter((f) => Number(f) === v);
+}
+
+function tokenAt(text, i, form) {
+  const before = text[i - 1] || ' ';
+  const after = text[i + form.length] || ' ';
+  return !/[\d.]/.test(before) && !/\d/.test(after) && !(after === '.' && /\d/.test(text[i + form.length + 1] || ''));
+}
+
+/** Anchors for every numeric key of value whose figure appears once on the page with a unique lead-in. */
+export function learnAnchors(text, value) {
+  const anchors = {};
+  for (const [key, v] of Object.entries(value || {})) {
+    if (typeof v !== 'number' || !Number.isFinite(v)) continue;
+    for (const form of numberForms(v)) {
+      let i = text.indexOf(form);
+      let found = null;
+      while (i >= 0) {
+        if (tokenAt(text, i, form)) {
+          if (found !== null) { found = -1; break; }
+          found = i;
+        }
+        i = text.indexOf(form, i + 1);
+      }
+      if (found === null || found < 0) continue;
+      let lead = text.slice(Math.max(0, found - ANCHOR_LEN), found);
+      const cut = lead.indexOf(' ');
+      if (found > ANCHOR_LEN && cut >= 0) lead = lead.slice(cut + 1);
+      // Stop the lead-in after any other figure of this value, so it still matches once that figure changes.
+      for (const [other, ov] of Object.entries(value)) {
+        if (other === key || typeof ov !== 'number') continue;
+        for (const of of numberForms(ov)) {
+          const j = lead.lastIndexOf(of);
+          if (j >= 0) lead = lead.slice(j + of.length);
+        }
+      }
+      // Only dollar figures with words just before them: a bare table cell is too easy to misread.
+      if (!/\$\s*$/.test(lead) || !/[A-Za-z]/.test(lead.slice(-40))) continue;
+      if (lead.trim().length < 4 || text.indexOf(lead) !== text.lastIndexOf(lead)) continue;
+      anchors[key] = lead;
+      break;
+    }
+  }
+  return anchors;
+}
+
+/** Read the figure that now follows each anchor. Returns null unless every anchor is found. */
+export function readAtAnchors(text, anchors) {
+  const out = {};
+  for (const [key, lead] of Object.entries(anchors || {})) {
+    const i = text.indexOf(lead);
+    if (i < 0 || i !== text.lastIndexOf(lead)) return null;
+    const m = text.slice(i + lead.length).match(NUM);
+    if (!m) return null;
+    out[key] = Number(m[1].replace(/,/g, ''));
+  }
+  return Object.keys(out).length ? out : null;
+}
+
+/**
+ * Turn freshly read figures into a schedule change. Returns null when nothing
+ * changed or a figure moved more than half, which points at a misread page.
+ */
+export function proposeChange(fact, read, day) {
+  const sched = fact.schedule;
+  const latest = sched[sched.length - 1];
+  const changed = Object.keys(read).filter((k) => read[k] !== latest.value[k]);
+  if (!changed.length) return { kind: 'confirm', entry: latest, changed };
+  for (const k of changed) {
+    const old = latest.value[k];
+    if (typeof old !== 'number' || !old || !Number.isFinite(read[k]) || read[k] <= 0 || Math.abs(read[k] - old) / old > 0.5) return null;
+  }
+  const from = latest.from > day ? latest.from : day;
+  const value = { ...latest.value, ...read };
+  // Derived values must move with their complete, explicitly declared inputs.
+  if (fact.watch?.derive === 'co-traction-total') {
+    if (!('fine' in read) || !('surcharge' in read)) return null;
+    value.total = value.fine + value.surcharge;
+  } else if (fact.watch?.derive === 'pa-turnpike-rates') {
+    if (!('ezPerMile' in read) || !('ezSegment' in read) || value.plateMultiplier !== 2) return null;
+    value.platePerMile = Number((value.ezPerMile * value.plateMultiplier).toFixed(6));
+    value.plateSegment = Number((value.ezSegment * value.plateMultiplier).toFixed(2));
+    // Existing approximate crossing: 269 miles, about 19 segments; round up to cents.
+    value.exampleEz = Math.ceil((269 * value.ezPerMile + 19 * value.ezSegment) * 100 - 1e-8) / 100;
+    value.examplePlate = Number((value.exampleEz * value.plateMultiplier).toFixed(2));
+  }
+  const numericKeys = Object.keys(value).filter((k) => typeof value[k] === 'number');
+  if ('estimate' in value && numericKeys.every((k) => k in read)) value.estimate = false;
+  return { kind: from === latest.from ? 'replace' : 'add', entry: { from, value }, changed, previous: latest };
+}
+
+/**
+ * Expected text that a missing figure would leave unexplained. A missing expected
+ * string is explained only when it is a form of an anchored figure that was just read.
+ */
+export function unexplainedMissing(expect, text, previous, anchors) {
+  const explained = new Set();
+  for (const k of Object.keys(anchors || {})) {
+    if (typeof previous?.[k] === 'number') numberForms(previous[k]).forEach((f) => explained.add(f));
+  }
+  const read = readAtAnchors(text, anchors);
+  return (expect || []).filter((x) => !text.includes(x) && !explained.has(x) &&
+    !tractionComposite(x, previous, read, text));
+}
+
+// Only the known fine/surcharge phrase is a composite; do not excuse arbitrary
+// missing wording or numbers that happen to appear elsewhere in a document.
+function tractionComposite(expected, previous, read, text) {
+  const match = expected.match(/^\$(\d+(?:\.\d+)?) fine and a \$(\d+(?:\.\d+)?) surcharge$/);
+  if (!match || !read || Number(match[1]) !== previous?.fine || Number(match[2]) !== previous?.surcharge ||
+      !('fine' in read) || !('surcharge' in read)) return null;
+  for (const fine of numberForms(read.fine)) for (const surcharge of numberForms(read.surcharge)) {
+    const next = '$' + fine + ' fine and a $' + surcharge + ' surcharge';
+    if (text.includes(next)) return next;
+  }
+  return null;
+}
+
+function applyChange(fact, change, day, text) {
+  if (change.kind === 'add') fact.schedule.push(change.entry);
+  if (change.kind === 'replace') fact.schedule[fact.schedule.length - 1] = change.entry;
+  fact.lastVerified = day;
+  // Replace anchored historical expectations; retain unrelated expectations still present.
+  const previous = change.previous?.value || change.entry.value;
+  const anchoredOld = new Set(Object.keys(fact.watch?.anchors || {}).flatMap((k) => numberForms(previous[k])));
+  const read = readAtAnchors(text, fact.watch.anchors);
+  const kept = (fact.watch.expect || []).flatMap((x) => {
+    const composite = tractionComposite(x, previous, read, text);
+    if (composite) return [composite];
+    return text.includes(x) && !anchoredOld.has(x) ? [x] : [];
+  });
+  const added = Object.keys(fact.watch?.anchors || {})
+    .map((k) => numberForms(change.entry.value[k]).find((form) => text.includes(form)))
+    .filter(Boolean);
+  fact.watch.expect = [...new Set([...kept, ...added])];
+}
+
+function saveData(data) {
+  fs.writeFileSync(FACTS_PATH, `${JSON.stringify(data, null, 2)}\n`);
+}
+
+async function cmdLearn() {
+  const data = loadData();
+  const store = DatedFacts.create(data);
+  const day = DatedFacts.isoDay(new Date(), 'UTC');
+  const report = {};
+  for (const [id, f] of Object.entries(data.facts)) {
+    if (f.watch?.sources) continue;
+    const src = watchSources(f)[0];
+    let text;
+    try { text = await readSource(src.url); } catch { continue; }
+    if (!text || (src.expect || []).some((x) => !text.includes(x))) continue;
+    const latest = f.schedule[f.schedule.length - 1].value;
+    const current = store.entryOn(id, day)?.value;
+    let anchors = learnAnchors(text, latest);
+    if (!Object.keys(anchors).length && current) anchors = learnAnchors(text, current);
+    if (!Object.keys(anchors).length) continue;
+    report[id] = anchors;
+    if (flag('--write')) f.watch.anchors = anchors;
+  }
+  if (flag('--write')) saveData(data);
+  const text = JSON.stringify(report, null, 2);
+  if (opt('--out')) fs.writeFileSync(opt('--out'), `${text}\n`);
+  console.log(text);
+}
+
+async function cmdPropose() {
+  const data = loadData();
+  const day = opt('--date') || DatedFacts.isoDay(new Date(), 'UTC');
+  const lines = [];
+  for (const [id, f] of Object.entries(data.facts)) {
+    const anchors = f.watch?.anchors;
+    if (!anchors || f.watch?.sources) continue;
+    const src = watchSources(f)[0];
+    let text;
+    try { text = await readSource(src.url); } catch { continue; }
+    if (!text) continue;
+    const dateProblems = effectiveDateProblems(f, src, text);
+    if (dateProblems.length) {
+      lines.push(`- **${id}**: ${src.url} no longer confirms scheduled effective date(s) ` +
+        `${dateProblems.map((check) => `${check.from} ("${check.expect}")`).join(', ')}. ` +
+        'No effective date was inferred or proposed; check the official schedule by hand.');
+      continue;
+    }
+    const missing = (src.expect || []).some((x) => !text.includes(x));
+    const read = readAtAnchors(text, anchors);
+    if (!read) {
+      lines.push(`- **${id}**: ${src.url} changed, and the new figures could not be read off the page. Check it by hand.`);
+      continue;
+    }
+    const previous = f.schedule[f.schedule.length - 1].value;
+    if (!missing && Object.keys(read).every((key) => read[key] === previous[key])) continue;
+    const unexplained = unexplainedMissing(src.expect, text, previous, anchors);
+    if (unexplained.length) {
+      lines.push(`- **${id}**: ${src.url} no longer shows ${unexplained.map((x) => `"${x}"`).join(', ')}, which the read points do not cover, so nothing was proposed. Check it by hand.`);
+      continue;
+    }
+    const change = proposeChange(f, read, day);
+    if (!change) {
+      lines.push(`- **${id}**: ${src.url} changed, but the figures moved by more than half or required inputs were invalid or incomplete, so nothing was proposed. Check it by hand.`);
+      continue;
+    }
+    applyChange(f, change, day, text);
+    if (change.kind === 'confirm') {
+      lines.push(`- **${id}**: the source now shows only the figures already scheduled from ${change.entry.from}; the expected text was updated to match.`);
+    } else {
+      const diffs = change.changed.map((k) => `${k} ${change.previous.value[k]} → ${read[k]}`).join(', ');
+      lines.push(`- **${id}**: ${diffs}, effective ${change.entry.from} in this PR. The source is ${src.url}. Check the date the source gives for the change and edit \`from\` if it differs.`);
+    }
+  }
+  saveData(data);
+  const out = lines.length ? lines.join('\n') : 'No proposals.';
+  if (opt('--out')) fs.writeFileSync(opt('--out'), `${out}\n`);
+  console.log(out);
+}
+
+const isMain = process.argv[1] && path.resolve(process.argv[1]) === path.resolve(new URL(import.meta.url).pathname);
+if (isMain) {
+  if (cmd === 'sync') cmdSync();
+  else if (cmd === 'bake') cmdBake();
+  else if (cmd === 'audit') cmdAudit();
+  else if (cmd === 'watch') await cmdWatch();
+  else if (cmd === 'learn') await cmdLearn();
+  else if (cmd === 'propose') await cmdPropose();
+  else {
+    console.error('usage: node scripts/dated-facts.mjs <sync|bake|audit|watch|learn|propose> [--check] [--date YYYY-MM-DD] [--out FILE] [--strict]');
+    process.exit(2);
+  }
+}
+ + surcharge + ' surcharge'));
+        if (!composites.some((value) => afterExpect.includes(value))) {
+          reject(`watch.expect for ${id} no longer monitors its derived fine/surcharge composite`);
+        }
+        composites.forEach((value) => allowed.add(value));
+      }
+      if (preserved.some((value) => !afterExpect.includes(value))) {
+        reject(`watch.expect for ${id} removed an expectation not covered by its numeric anchors`);
+      }
+      if (afterExpect.some((value) => !allowed.has(value))) {
+        reject(`watch.expect for ${id} contains an expectation not derived from its anchored schedule`);
+      }
     }
     if (scheduleChanged) {
       for (let i = 0; i < afterSchedule.length; i += 1) {

@@ -706,14 +706,28 @@
       "lastVerified": "2026-12-11",
       "reviewEveryDays": 120,
       "watch": {
-        "expect": [
-          "$19",
-          "27.75"
-        ],
-        "effectiveDates": [
+        "sources": [
           {
-            "from": "2026-01-01",
-            "expect": "Jan. 1, 2026"
+            "url": "https://www.ohioturnpike.org/docs/default-source/2024-commission-meetings/news-release----new-toll-rate-schedules-begin-in-january-2026.pdf",
+            "expect": [
+              "$19",
+              "27.75"
+            ],
+            "effectiveDates": [
+              {
+                "from": "2026-01-01",
+                "expect": "Jan. 1, 2026"
+              }
+            ]
+          },
+          {
+            "url": "https://www.ohioturnpike.org/schedule-of-tolls-(2024-2028)",
+            "effectiveDates": [
+              {
+                "from": "2027-01-01",
+                "expect": "To become effective Jan. 1, 2027"
+              }
+            ]
           }
         ]
       },
