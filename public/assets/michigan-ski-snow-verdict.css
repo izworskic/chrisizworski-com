@@ -25,7 +25,7 @@
 .ski-snow-source-times{display:grid;gap:.22rem;margin:.2rem 0;padding:.6rem 0;border-top:1px solid #e3e9ec;border-bottom:1px solid #e3e9ec;color:#5b6e79;font-size:.72rem;line-height:1.35}
 .ski-snow-links{font-size:.78rem;line-height:1.55;margin-top:.1rem;overflow-wrap:anywhere}
 .ski-snow-card-link{font-weight:750;margin-top:.25rem}
-.ski-snow-attribution{font-size:.7rem;color:#6a7b84;margin:auto 0 0;padding-top:.4rem}
+.ski-snow-attribution{font-size:.7rem;color:#5f7079;margin:auto 0 0;padding-top:.4rem}
 .ski-snow-fixture-banner{padding:.65rem .8rem;background:#fff1d9;border:1px solid #d5a44d;border-radius:9px;color:#63420f;font-size:.88rem}
 .ski-snow-unavailable{padding:.85rem;border:1px solid #c7d1d7;border-radius:10px;background:#fff;color:#425765}
 @media(max-width:390px){.ski-snow-verdict{padding:.8rem;border-radius:13px}.ski-snow-card{padding:.8rem}.ski-snow-metrics div{grid-template-columns:6.4rem minmax(0,1fr);gap:.4rem}.ski-snow-links{font-size:.75rem}}
