@@ -78,9 +78,9 @@
       "rights": "Owner-authored photograph by Chris Izworski. The source gallery states that all photography is by Chris Izworski and its ImageGallery structured data identifies him as creator and copyright holder. Reuse is authorized by the site owner for chrisizworski.com; this is not a public-domain or third-party-licensed image.",
       "creator": "Chris Izworski, Freighter View Farms",
       "copyrightHolder": "Chris Izworski",
-      "copyrightNotice": "Copyright \u00a9 Chris Izworski. Owner-authored photography, reused with the photographer's permission.",
+      "copyrightNotice": "Copyright © Chris Izworski. Owner-authored photography, reused with the photographer's permission.",
       "creditText": "Photo by Chris Izworski, Freighter View Farms.",
-      "date": "NOT VERIFIED \u2014 the source gallery and embedded EXIF do not document the date taken.",
+      "date": "NOT VERIFIED — the source gallery and embedded EXIF do not document the date taken.",
       "alt": "Yellow heirloom tomatoes and a green fruit ripening on the vine at Freighter View Farms in Bay City, Michigan; photo by Chris Izworski.",
       "caption": "Yellow heirloom tomatoes ripening on the vine at Freighter View Farms in Bay City, Michigan.",
       "description": "A close view of yellow and green heirloom tomatoes ripening on the vine in a Freighter View Farms garden in Bay City, Michigan; photo by Chris Izworski.",
@@ -117,18 +117,22 @@
           "sha256": "eaa2f768e62ebda65d05f32f7328a715db7254e1fd4bc743d0c6b498e7eaea55"
         }
       },
-      "notes": "Owner-authored source photo. The gallery's legacy figcaption says red harvested tomatoes, but inspected image bytes show yellow and green fruit ripening on the vine; use the visually accurate caption and alt above. Date taken is NOT VERIFIED. Derivatives are rendered with the repository's offline Pillow cropper; thumbnail acceptance pending.",
+      "notes": "Owner-authored source photo. The gallery's legacy figcaption says red harvested tomatoes, but inspected image bytes show yellow and green fruit ripening on the vine; the accepted caption and alt describe the visible content. Date taken is NOT VERIFIED. Separate 1200x630 social and 1200x675 Discover derivatives were rendered with the repository offline cropper (Pillow 11.3.0); six 160/390/600 px thumbnails inspected and accepted. Exact-head preview and owner release approval remain separate.",
       "evidence": {
-        "sourceReview": "2026-12-11: live canonical and source asset fetched without cache; source gallery credits all photography to Chris Izworski and its ImageGallery structured data identifies Chris as creator and copyrightHolder. Image bytes visually inspected; EXIF contains no capture date.",
+        "sourceReview": "2026-12-11: source photo already appears in the live page OG/Twitter metadata; fresh cache-bypassing image fetch succeeds as image/jpeg. The source gallery states all photography is by Chris Izworski and its ImageGallery structured data identifies him as creator and copyrightHolder. The gallery's legacy figcaption says red harvested tomatoes, but image bytes show yellow and green fruit ripening on the vine. EXIF contains no capture date.",
+        "workflow": "https://github.com/izworskic/chrisizworski-com/actions/runs/48799081756",
         "renderer": "Pillow 11.3.0",
+        "renderHead": "eabeaa6477e8b6beb1be3cc302b641707ef38b39",
         "thumbnailWidths": [
           160,
           390,
           600
         ],
-        "thumbnailReview": "pending",
+        "thumbnailReview": "pass",
+        "thumbnailEvidence": "docs/visual-discovery-evidence/heirloom-tomatoes-michigan/",
         "reviewType": "same-agent non-blind expert",
-        "publication": "not approved"
+        "publication": "not approved",
+        "ownerPreviewInspection": "pending"
       },
       "sourceSha256": "7f4dcc12aa5083fe7d29b9464f4382c5a91d691c483e55d3b890d7fd1428a969"
     },

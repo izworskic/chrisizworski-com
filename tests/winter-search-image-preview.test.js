@@ -11,6 +11,7 @@ const routes = {
   'frozen-lighthouses-michigan': ['/assets/frozen-lighthouse-photos/st-joseph-winter-1280.webp', 1280, 851, /St\. Joseph.*2021/i],
   'soo-locks': ['/assets/visual-discovery/soo-locks-social.jpg', 1200, 630, /Historic photograph of Burns Harbor and John J\. Boland.*May 30, 2012/i],
   'michigan-snow-totals': ['/assets/visual-discovery/michigan-snow-totals-social.jpg', 1200, 630, /Heavy snow falls at night.*National Weather Service Marquette.*May 2023.*Daniel Jablonski/i],
+  'heirloom-tomatoes-michigan': ['/assets/visual-discovery/heirloom-tomatoes-michigan-social.jpg', 1200, 630, /Yellow heirloom tomatoes.*Freighter View Farms.*Chris Izworski/i],
 };
 
 for (const [slug, [asset, width, height, alt]] of Object.entries(routes)) {
@@ -114,6 +115,78 @@ test('Michigan Snow Totals binds its separate Discover image to the source and i
   assert.equal(createHash('sha256').update(source).digest('hex'), entry.sourceSha256, 'source master manifest SHA-256');
   for (const role of ['social', 'discover']) {
     const spec = entry.outputs[role];
+    const bytes = fs.readFileSync('public' + spec.path);
+    assert.equal(bytes.length, spec.bytes, role + ' manifest byte count');
+    assert.equal(createHash('sha256').update(bytes).digest('hex'), spec.sha256, role + ' manifest SHA-256');
+  }
+});
+
+test('Heirloom Tomatoes binds its owner-authored social image and separate Discover image to the source manifest', () => {
+  const html = read('public/heirloom-tomatoes-michigan/index.html');
+  const head = html.split('</head>')[0];
+  const values = pattern => [...head.matchAll(pattern)].map(m => m[1]);
+  const ogImages = values(/<meta property="og:image" content="([^"]+)"/g);
+  const twitterImages = values(/<meta name="twitter:image" content="([^"]+)"/g);
+  const alt = 'Yellow heirloom tomatoes and a green fruit ripening on the vine at Freighter View Farms in Bay City, Michigan; photo by Chris Izworski.';
+  assert.deepEqual(ogImages, [root + '/assets/visual-discovery/heirloom-tomatoes-michigan-social.jpg']);
+  assert.deepEqual(twitterImages, ogImages);
+  assert.deepEqual(values(/<meta property="og:image:secure_url" content="([^"]+)"/g), ogImages);
+  assert.deepEqual(values(/<meta property="og:image:type" content="([^"]+)"/g), ['image/jpeg']);
+  assert.deepEqual(values(/<meta property="og:image:width" content="([^"]+)"/g), ['1200']);
+  assert.deepEqual(values(/<meta property="og:image:height" content="([^"]+)"/g), ['630']);
+  assert.deepEqual(values(/<meta property="og:image:alt" content="([^"]+)"/g), [alt]);
+  assert.deepEqual(values(/<meta name="twitter:image:alt" content="([^"]+)"/g), [alt]);
+  assert.deepEqual(values(/<meta name="twitter:card" content="([^"]+)"/g), ['summary_large_image']);
+  assert.match(head, /<meta name="robots" content="max-image-preview:large">/);
+  assert.ok(!head.includes('chris-izworski-gardening.jpg'));
+  assert.ok(!head.includes('fresh-harvested-tomatoes.jpg'));
+
+  const scriptOpen = '<script type="application/ld+json">';
+  const scriptStart = html.indexOf(scriptOpen);
+  const scriptEnd = html.indexOf('</script>', scriptStart);
+  assert.ok(scriptStart >= 0 && scriptEnd > scriptStart, 'primary page schema exists');
+  const graph = JSON.parse(html.slice(scriptStart + scriptOpen.length, scriptEnd))['@graph'];
+  const article = graph.find(item => item['@type'] === 'Article');
+  const webPage = graph.find(item => item['@type'] === 'WebPage');
+  const imageId = root + '/heirloom-tomatoes-michigan/#primaryimage';
+  assert.equal(article.image['@id'], imageId);
+  assert.equal(webPage.primaryImageOfPage['@id'], imageId);
+  const image = graph.find(item => item['@id'] === imageId);
+  assert.equal(image['@type'], 'ImageObject');
+  assert.equal(image.url, root + '/assets/visual-discovery/heirloom-tomatoes-michigan-discover.jpg');
+  assert.equal(image.contentUrl, image.url);
+  assert.equal(image.encodingFormat, 'image/jpeg');
+  assert.equal(image.width, 1200);
+  assert.equal(image.height, 675);
+  assert.equal(image.creator.name, 'Chris Izworski');
+  assert.equal(image.copyrightHolder.name, 'Chris Izworski');
+  assert.equal(image.creditText, 'Photo by Chris Izworski, Freighter View Farms.');
+  assert.match(image.copyrightNotice, /Copyright © Chris Izworski/);
+  assert.equal(image.caption, 'Yellow heirloom tomatoes ripening on the vine at Freighter View Farms in Bay City, Michigan.');
+  assert.match(image.description, /yellow and green heirloom tomatoes ripening on the vine/);
+  assert.equal(image.contentLocation.name, 'Freighter View Farms, Bay City, Michigan');
+  assert.equal(image.representativeOfPage, true);
+  assert.equal(image.dateCreated, undefined, 'do not invent a capture date when the source does not document one');
+  assert.equal(image.license, undefined, 'do not invent a third-party license for owner-authored photography');
+  assert.ok(html.includes('Featured photograph by Chris Izworski, Freighter View Farms.'));
+  assert.ok(html.includes('href="/chris-izworski-photos/"'));
+
+  const catalog = JSON.parse(read('config/visual-discovery.json'));
+  const entry = catalog.entries.find(item => item.id === 'heirloom-tomatoes-michigan');
+  assert.ok(entry, 'Heirloom Tomatoes manifest entry exists');
+  assert.equal(entry.status, 'approved-source-candidate');
+  assert.equal(entry.source, 'assets/garden/chris-izworski-fresh-harvested-tomatoes.jpg');
+  assert.deepEqual(entry.sourceDimensions, [1280, 963]);
+  assert.equal(entry.sourceBytes, 160249);
+  assert.match(entry.date, /NOT VERIFIED/);
+  assert.match(entry.rights, /Owner-authored photograph by Chris Izworski/);
+  assert.equal(entry.sourcePage, 'https://chrisizworski.com/chris-izworski-photos/');
+  const source = fs.readFileSync('public/' + entry.source);
+  assert.equal(source.length, entry.sourceBytes, 'source master manifest byte count');
+  assert.equal(createHash('sha256').update(source).digest('hex'), entry.sourceSha256, 'source master manifest SHA-256');
+  for (const [role, size] of [['social', [1200, 630]], ['discover', [1200, 675]]]) {
+    const spec = entry.outputs[role];
+    assert.deepEqual(spec.size, size);
     const bytes = fs.readFileSync('public' + spec.path);
     assert.equal(bytes.length, spec.bytes, role + ' manifest byte count');
     assert.equal(createHash('sha256').update(bytes).digest('hex'), spec.sha256, role + ' manifest SHA-256');
