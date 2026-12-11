@@ -327,6 +327,9 @@ async function makeArtifactFixture() {
     baseData, proposalData, baseFiles, proposalFiles, expectedBakeDay,
     changedPaths: ['data/dated-facts/facts.json', 'public/assets/dated-facts-data.js', page],
     page,
+    sourceEvidence: {
+      'https://example.invalid/rates': 'E-ZPass $5.50 Cash $6.50 effective January 1, 2026',
+    },
   };
 }
 
@@ -484,4 +487,145 @@ test('every future schedule entry has a source-backed effective-date monitor', a
   assert.ok(ohioMonitor, 'Ohio 2027 date must be monitored against the Commission’s official 2024–2028 schedule');
   assert.ok(ohioMonitor.effectiveDates.some((check) =>
     check.from === '2027-01-01' && check.expect === 'To become effective Jan. 1, 2027'));
+});
+
+
+async function rebuildArtifactFixture(fixture) {
+  const { renderAsset, bakePage } = await mod();
+  const baseFiles = {
+    ...fixture.baseFiles,
+    'data/dated-facts/facts.json': JSON.stringify(fixture.baseData, null, 2) + '\\n',
+    'public/assets/dated-facts-data.js': renderAsset(fixture.baseData),
+  };
+  const proposalFiles = {
+    ...fixture.proposalFiles,
+    'data/dated-facts/facts.json': JSON.stringify(fixture.proposalData, null, 2) + '\\n',
+    'public/assets/dated-facts-data.js': renderAsset(fixture.proposalData),
+  };
+  const changedPaths = ['data/dated-facts/facts.json'];
+  if (proposalFiles['public/assets/dated-facts-data.js'] !== baseFiles['public/assets/dated-facts-data.js']) {
+    changedPaths.push('public/assets/dated-facts-data.js');
+  }
+  for (const [rel, config] of Object.entries(fixture.baseData.pages || {})) {
+    const html = baseFiles[rel];
+    proposalFiles[rel] = bakePage(html, config.phrases, fixture.proposalData, fixture.expectedBakeDay);
+    if (proposalFiles[rel] !== html) changedPaths.push(rel);
+  }
+  return { ...fixture, baseFiles, proposalFiles, changedPaths };
+}
+
+test('artifact validator rejects schedule changes for facts without source anchors', async () => {
+  const { validateProposalArtifacts } = await mod();
+  const fixture = await makeArtifactFixture();
+  delete fixture.baseData.facts.fixture.watch.anchors;
+  delete fixture.proposalData.facts.fixture.watch.anchors;
+  fixture.proposalData.facts.fixture.watch.expect = [...fixture.baseData.facts.fixture.watch.expect];
+  const payload = await rebuildArtifactFixture(fixture);
+  assert.throws(() => validateProposalArtifacts(payload), /anchor|source evidence|schedule/i);
+});
+
+test('artifact validator rejects lastVerified advancement into the future without a verification', async () => {
+  const { validateProposalArtifacts } = await mod();
+  const fixture = await makeArtifactFixture();
+  fixture.proposalData.facts.fixture.schedule = structuredClone(fixture.baseData.facts.fixture.schedule);
+  fixture.proposalData.facts.fixture.watch.expect = [...fixture.baseData.facts.fixture.watch.expect];
+  fixture.proposalData.facts.fixture.lastVerified = '2099-01-01';
+  const payload = await rebuildArtifactFixture(fixture);
+  assert.throws(() => validateProposalArtifacts(payload), /lastVerified|future|verification/i);
+});
+
+test('artifact validator recomputes the Colorado traction total instead of trusting the staged total', async () => {
+  const { validateProposalArtifacts } = await mod();
+  const fixture = await makeArtifactFixture();
+  fixture.baseData.facts.fixture = {
+    label: 'Colorado traction composite',
+    source: { name: 'Fixture source', url: 'https://example.invalid/colorado' },
+    lastVerified: '2026-12-10',
+    schedule: [{ from: '2026-01-01', value: { fine: 50, surcharge: 17, total: 67 } }],
+    watch: {
+      derive: 'co-traction-total',
+      anchors: { fine: 'fine $', surcharge: 'surcharge $' },
+      expect: ['$50 fine and a $17 surcharge'],
+    },
+  };
+  fixture.proposalData = structuredClone(fixture.baseData);
+  const proposed = fixture.proposalData.facts.fixture;
+  proposed.schedule[0].value.fine = 51;
+  proposed.schedule[0].value.surcharge = 18;
+  proposed.lastVerified = fixture.expectedBakeDay;
+  proposed.watch.expect = ['51.00', '18.00', '$51 fine and a $18 surcharge'];
+  const payload = await rebuildArtifactFixture(fixture);
+  assert.throws(() => validateProposalArtifacts(payload), /derived|total/i);
+});
+
+test('artifact validator recomputes every Pennsylvania Turnpike derived rate and trip estimate', async () => {
+  const { validateProposalArtifacts } = await mod();
+  const acceptedStaleFields = [];
+  for (const field of ['platePerMile', 'plateSegment', 'exampleEz', 'examplePlate']) {
+    const fixture = await makeArtifactFixture();
+    fixture.baseData.facts.fixture = {
+      label: 'Pennsylvania Turnpike derived rates',
+      source: { name: 'Fixture source', url: 'https://example.invalid/pennsylvania' },
+      lastVerified: '2026-12-10',
+      schedule: [{
+        from: '2026-01-01',
+        value: {
+          ezPerMile: 0.075, ezSegment: 1.17, platePerMile: 0.15, plateSegment: 2.34,
+          plateMultiplier: 2, exampleEz: 42.41, examplePlate: 84.82,
+        },
+      }],
+      watch: {
+        derive: 'pa-turnpike-rates',
+        anchors: { ezPerMile: 'per mile $', ezSegment: 'segment $' },
+        expect: ['.075', '1.17'],
+      },
+    };
+    fixture.proposalData = structuredClone(fixture.baseData);
+    const proposed = fixture.proposalData.facts.fixture;
+    const value = proposed.schedule[0].value;
+    value.ezPerMile = 0.076;
+    value.ezSegment = 1.18;
+    value.platePerMile = Number((value.ezPerMile * value.plateMultiplier).toFixed(6));
+    value.plateSegment = Number((value.ezSegment * value.plateMultiplier).toFixed(2));
+    value.exampleEz = Math.ceil((269 * value.ezPerMile + 19 * value.ezSegment) * 100 - 1e-8) / 100;
+    value.examplePlate = Number((value.exampleEz * value.plateMultiplier).toFixed(2));
+    value[field] = Number((value[field] + 0.01).toFixed(6));
+    proposed.lastVerified = fixture.expectedBakeDay;
+    proposed.watch.expect = ['.076', '1.18'];
+    const payload = await rebuildArtifactFixture(fixture);
+    try {
+      validateProposalArtifacts(payload);
+      acceptedStaleFields.push(field);
+    } catch {
+      // Each deliberately corrupted derived field must be rejected.
+    }
+  }
+  assert.deepEqual(acceptedStaleFields, [], 'validator accepted stale derived fields: ' + acceptedStaleFields.join(', '));
+});
+
+test('artifact validator enforces future-date monitor coverage on the proposed schedule', async () => {
+  const { validateProposalArtifacts } = await mod();
+  const fixture = await makeArtifactFixture();
+  const proposed = fixture.proposalData.facts.fixture;
+  proposed.schedule = structuredClone(fixture.baseData.facts.fixture.schedule);
+  proposed.schedule.push({ from: '2027-01-01', value: { ez: 5.5, cash: 6.5 } });
+  proposed.lastVerified = fixture.expectedBakeDay;
+  proposed.watch.expect = ['5.50', '6.50'];
+  const payload = await rebuildArtifactFixture(fixture);
+  assert.throws(() => validateProposalArtifacts(payload), /future.*monitor|source-backed.*date|effective-date monitor/i);
+});
+
+test('effectiveDateProblems detects a correction before retained historical wording', async () => {
+  const { effectiveDateProblems } = await mod();
+  const check = {
+    from: '2027-02-01',
+    expect: 'Phase II rate adjustments will now take effect on February 1, 2027',
+  };
+  const fact = { schedule: [{ from: '2025-04-01' }, { from: '2027-02-01' }] };
+  const source = { effectiveDates: [check] };
+  const text = [
+    'Correction: Phase II rate adjustments will now take effect on March 1, 2027.',
+    'Archived wording: ' + check.expect,
+  ].join('\\n');
+  assert.deepEqual(effectiveDateProblems(fact, source, text), [check]);
 });
