@@ -71,14 +71,15 @@ function renderCard(item,operator,fixtureMode,hub){
  const grade=item.verdict||'UNVERIFIED',name=escapeHtml(item.name),location=escapeHtml(item.location),slug=escapeHtml(item.slug);
  const nohrsc=item.nohrsc||{},obs=item.observation||{},forecast=item.forecast||{},era5=item.era5||{};
  const natural=nohrsc.available===true&&Number.isFinite(nohrsc.depthMeters),depth=natural?depthLabel(nohrsc.depthMeters):'not available';
+ const stationHref=obs.stationId?'https://api.weather.gov/stations/'+encodeURIComponent(obs.stationId)+'/observations/latest':'https://api.weather.gov/';
  const obsText=obs.timestamp
-  ?escapeHtml(obs.stationName||obs.stationId||'Nearest NWS station')+' · '+(Number.isFinite(obs.temperatureF)?escapeHtml(Math.round(obs.temperatureF)+'°F'):'temperature unavailable')+(obs.description?' · '+escapeHtml(obs.description):'')+' · '+escapeHtml(ageLabel(item.freshness?.nwsAgeHours))
+  ?'<a href="'+escapeHtml(stationHref)+'" target="_blank" rel="noopener noreferrer">'+escapeHtml(obs.stationName||obs.stationId||'Nearest NWS station')+'</a> · '+(Number.isFinite(obs.temperatureF)?escapeHtml(Math.round(obs.temperatureF)+'°F'):'temperature unavailable')+(obs.description?' · '+escapeHtml(obs.description):'')+' · '+escapeHtml(ageLabel(item.freshness?.nwsAgeHours))
   :'Nearest NWS station observation unavailable';
  const forecastText=forecast.href
   ?(Number(forecast.snowHours||0)+' snow hours · '+Number(forecast.rainHours||0)+' rain hours · '+(Number.isFinite(forecast.maxTemperatureF)?Math.round(forecast.maxTemperatureF)+'°F high':'temperature unavailable'))
   :'Hourly forecast unavailable';
  const eraText=era5.available
-  ?(Number.isFinite(era5.depthMeters)?depthLabel(era5.depthMeters)+' modelled depth':'depth unavailable')+(Number.isFinite(era5.snowfallCmLast3d)?' · '+Math.round(era5.snowfallCmLast3d*10)/10+' cm modelled snowfall in recent days':'')
+  ?(Number.isFinite(era5.depthMeters)?depthLabel(era5.depthMeters)+' modelled depth':'depth unavailable')+(Number.isFinite(era5.snowfallCmLast3d)?' · '+Math.round(era5.snowfallCmLast3d/2.54)+' in modelled snowfall in recent days':'')
   :'No recent ERA5 archive value';
  const link=hub?'<a class="ski-snow-card-link" href="/michigan-ski-hills/'+slug+'/">Open resort page <span aria-hidden="true">→</span></a>':'';
  const forecastLink=forecast.href?'<a href="'+escapeHtml(forecast.href)+'" target="_blank" rel="noopener noreferrer">NWS hourly forecast for travel planning</a>':'<span>NWS hourly forecast unavailable</span>';
