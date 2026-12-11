@@ -107,7 +107,7 @@ function renderCard(item,operator,fixtureMode,hub){
   '<div><dt>ERA5 reanalysis</dt><dd>'+escapeHtml(eraText)+'</dd></div></dl>'+
   operatorInfo(item,operator,fixtureMode)+sourceLine(item)+
   '<div class="ski-snow-links">'+nohrscLink+' · '+forecastLink+' · '+eraLink+'</div>'+link+
-  '<p class="ski-snow-attribution">Built by <a rel="author" href="https://chrisizworski.com/chris-izworski/">Chris Izworski</a></p></article>';
+  '</article>';
 }
 function render(root,payload,operatorPayload){
  const hub=root.hasAttribute('data-ski-snow-hub'),slug=root.getAttribute('data-ski-snow-resort');
