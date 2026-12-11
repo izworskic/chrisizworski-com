@@ -1,5 +1,6 @@
 'use strict';
 const { test } = require('node:test');
+const { createHash } = require('node:crypto');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 
@@ -8,6 +9,7 @@ const root = 'https://chrisizworski.com';
 const routes = {
   'michigan-ice': ['/assets/search/michigan-ice-cover-historical-2025-02-21.jpg', 1280, 720, /historical.*2025/i],
   'frozen-lighthouses-michigan': ['/assets/frozen-lighthouse-photos/st-joseph-winter-1280.webp', 1280, 851, /St\. Joseph.*2021/i],
+  'soo-locks': ['/assets/visual-discovery/soo-locks-social.jpg', 1200, 630, /Historic photograph of Burns Harbor and John J\. Boland.*May 30, 2012/i],
 };
 
 for (const [slug, [asset, width, height, alt]] of Object.entries(routes)) {
@@ -25,6 +27,44 @@ for (const [slug, [asset, width, height, alt]] of Object.entries(routes)) {
     assert.ok(fs.statSync('public' + asset).size < 250 * 1024);
   });
 }
+
+test('Soo Locks binds its separate 16:9 Discover image to the accepted source manifest', () => {
+  const html = read('public/soo-locks/index.html');
+  const head = html.split('</head>')[0];
+  const values = pattern => [...head.matchAll(pattern)].map(m => m[1]);
+  const ogImages = values(/<meta property="og:image" content="([^"]+)"/g);
+  const twitterImages = values(/<meta name="twitter:image" content="([^"]+)"/g);
+  assert.deepEqual(ogImages, [root + '/assets/visual-discovery/soo-locks-social.jpg']);
+  assert.deepEqual(twitterImages, ogImages);
+  assert.deepEqual(values(/<meta name="twitter:image:alt" content="([^"]+)"/g), [
+    'Historic photograph of Burns Harbor and John J. Boland waiting at the Soo Locks on May 30, 2012; USACE photo by Michelle Hill.',
+  ]);
+  assert.doesNotMatch(head, /og-card\.png/);
+
+  const schemaText = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)][0]?.[1];
+  assert.ok(schemaText, 'primary page schema exists');
+  const graph = JSON.parse(schemaText)['@graph'];
+  const webPage = graph.find(item => item['@type'] === 'WebPage');
+  assert.equal(webPage.primaryImageOfPage['@id'], root + '/soo-locks/#primaryimage');
+  const image = graph.find(item => item['@id'] === webPage.primaryImageOfPage['@id']);
+  assert.equal(image['@type'], 'ImageObject');
+  assert.equal(image.url, root + '/assets/visual-discovery/soo-locks-discover.jpg');
+  assert.equal(image.contentUrl, image.url);
+  assert.equal(image.width, 1200);
+  assert.equal(image.height, 675);
+  assert.equal(image.creator.name, 'Michelle Hill');
+
+  const catalog = JSON.parse(read('config/visual-discovery.json'));
+  const entry = catalog.entries.find(item => item.id === 'soo-locks');
+  assert.ok(entry, 'Soo Locks manifest entry exists');
+  for (const role of ['social', 'discover']) {
+    const spec = entry.outputs[role];
+    const bytes = fs.readFileSync('public' + spec.path);
+    assert.equal(bytes.length, spec.bytes, role + ' manifest byte count');
+    assert.equal(createHash('sha256').update(bytes).digest('hex'), spec.sha256, role + ' manifest SHA-256');
+  }
+  assert.match(html, /Photograph by Michelle Hill, U\.S\. Army Corps of Engineers Detroit District/);
+});
 
 test('preview opt-in does not reach the protected deployment, APIs or a noindex pilot', () => {
   const headers = JSON.parse(read('vercel.json')).headers;
