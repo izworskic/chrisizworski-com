@@ -1,6 +1,6 @@
 # Michigan Ski Hills — Visual Discovery evidence
 
-Status: implementation committed to the activation branch; thumbnail and exact-head preview acceptance pending. Not approved for merge or production release.
+Status: three binary assets committed; thumbnail review PASS at 160/390/600 px; exact-head CI and final Vercel preview acceptance pending. Not approved for merge or production release.
 
 ## Scope and baseline
 
@@ -52,3 +52,44 @@ Status: implementation committed to the activation branch; thumbnail and exact-h
 - Exact-head CI terminal green: pending.
 - Exact-head Vercel preview inspection at hub, including verdict layer, both image responses/dimensions, metadata, noindex/API/preview controls: pending.
 - Merge and production verification: not authorized until every gate passes.
+
+## Render workflow and thumbnail acceptance — December 11, 2026
+
+### Temporary asset-generation workflow
+
+- Reused the one-time GitHub Actions mechanism from Heirloom Tomatoes PR #2261.
+- The workflow was restricted to this activation branch and the exact workflow-file push path, used only the contents permission, downloaded the Commons original, verified the full original SHA-256 and byte count, and used the repository-pinned Pillow 11.3.0 renderer.
+- First run [48830727286](https://github.com/izworskic/chrisizworski-com/actions/runs/48830727286) failed before rendering because of a malformed escaped newline in the checksum command. No assets were committed by that run.
+- Corrected checksum validation to compare the actual SHA-256 output directly. Successful run: [48830907930](https://github.com/izworskic/chrisizworski-com/actions/runs/48830907930).
+- Successful run verified original bytes (504,083; SHA-256 93b8b945e319c8dd2a08805f436dbc4327d2e0fe5574666cebf4ae4b0eb716b6), rebuilt the exact source master and both derivatives, generated six thumbnail evidence files, and committed them as 32fbe4dda53f3b19ab87d46cd4dae3cdca7470a9.
+- The temporary workflow is removed in this follow-up cleanup commit. It does not remain as a permanent workflow, scheduled job, runtime renderer, service or dependency.
+
+### Committed binary assets
+
+| Repository path | Dimensions | Bytes | SHA-256 |
+| --- | ---: | ---: | --- |
+| public/assets/visual-discovery/michigan-ski-hills-source.webp | 1600×900 | 241,392 | 52504fa4ff40a63ffeb12005795988198bea79b9347cd542de52f67c2f43beae |
+| public/assets/visual-discovery/michigan-ski-hills-social.jpg | 1200×630 | 151,132 | fd112e2ed15a5964c5c92d9d998fe947930189aa84475f509558038d4a8379f8 |
+| public/assets/visual-discovery/michigan-ski-hills-discover.jpg | 1200×675 | 158,279 | ebea5deba2c0ced86c46cfe2f0be0144f12c3fb7d46b28ec6f6dfc404eca947e |
+
+All three sizes and hashes were printed by the successful render job after verifying the source and catalog contracts. Both JPEG derivatives are below the 300 KiB target.
+
+### Thumbnail review
+
+Six actual thumbnails are committed under docs/visual-discovery-evidence/michigan-ski-hills/:
+
+- social-160.jpg — 160×84
+- social-390.jpg — 390×205
+- social-600.jpg — 600×315
+- discover-160.jpg — 160×90
+- discover-390.jpg — 390×219
+- discover-600.jpg — 600×338
+
+Review: PASS, same-agent non-blind expert review. At 160 px the snow-covered ski area remains recognizable. At 390 and 600 px the runs and chairlift infrastructure are clear. Both crops preserve the central ski terrain; no misleading current-condition treatment, text overlay or bad crop. This is expert visual inspection, not a human-user test.
+
+### Remaining release gates
+
+- Exact-head full CI after workflow removal: pending.
+- Final exact-head Vercel preview: pending.
+- Browser inspection and production verification: not started.
+- No merge or production release is authorized by this evidence alone.
