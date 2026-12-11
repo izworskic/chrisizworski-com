@@ -94,3 +94,42 @@
 @media(max-width:560px){.xc-evidence{margin:10px 0}.xc-evidence>div{gap:2px}.xc-match-tools{gap:6px;margin-top:8px}.xc-match-tools .xc-match-note{margin:2px 0}.xc-weekend #xc-trip-check{margin:8px 0}}
 
 .xc-funnel-item{padding:14px;border:1px solid var(--line);border-radius:14px;background:#fff}.xc-funnel-item h3{margin:.25em 0}.xc-deep-link{padding:32px 0;background:#e3efec;border-block:1px solid var(--line)}.xc-deep-link .wrap{max-width:1120px}.xc-deep-link p{max-width:760px}
+
+
+/* Thin search-facing XC hub: the live map and deterministic trail checks live in xcski. */
+.hero{padding:clamp(34px,5vw,58px) 0 42px}
+.hero-copy{max-width:1160px}
+.hero h1{max-width:980px;font-size:clamp(36px,5.8vw,64px);line-height:1.04}
+.hero .lede{max-width:880px;font-size:clamp(17px,2vw,21px)}
+.xc-summary{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,.88fr);gap:16px;margin:26px 0 32px;align-items:stretch}
+.xc-summary-panel,.xc-evidence-card{background:#fff;border:1px solid var(--line);border-radius:18px;box-shadow:0 8px 24px rgba(13,53,47,.055)}
+.xc-summary-panel{padding:22px 24px}
+.xc-summary-panel h2{font-size:clamp(25px,3vw,34px);margin:13px 0 10px;letter-spacing:-.025em}
+.xc-summary-panel p:not(.kicker){color:var(--muted);margin:8px 0 18px;max-width:680px}
+.xc-verdict{display:inline-flex;align-items:center;min-height:34px;padding:7px 12px;border:1px solid #dfbb72;border-radius:999px;background:#fff1d5;color:#69480a;font:800 12px/1.2 system-ui,sans-serif;letter-spacing:.02em}
+.xc-summary-panel .button{min-height:46px;line-height:1.25}
+.xc-evidence-grid{display:grid;grid-template-rows:1fr 1fr;gap:12px}
+.xc-evidence-card{padding:17px 19px}
+.xc-evidence-card h2{font-size:22px;margin:4px 0 7px}
+.xc-evidence-card p:not(.kicker){font-size:14px;line-height:1.45;color:var(--muted);margin:6px 0 10px}
+.xc-evidence-card a{font:800 13px/1.35 system-ui,sans-serif}
+.xc-shortlist{padding:26px 0 12px;border-top:1px solid var(--line)}
+.xc-shortlist h2,.xc-region-links h2{font-size:clamp(27px,3.8vw,39px);margin:.2em 0 .35em}
+.xc-shortlist-note{max-width:840px;color:var(--muted);font-size:15px;margin:0 0 18px}
+.xc-shortlist-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;list-style:none;padding:0;margin:18px 0 0;counter-reset:xc-shortlist}
+.xc-shortlist-grid li{min-width:0;margin:0;padding:0}
+.xc-shortlist-card{height:100%;min-height:154px;display:flex;flex-direction:column;align-items:flex-start;padding:15px 16px;background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 7px 18px rgba(13,53,47,.045)}
+.xc-position{font:800 10px/1.2 system-ui,sans-serif;letter-spacing:.09em;text-transform:uppercase;color:#426b62}
+.xc-shortlist-card h3{font-size:20px;line-height:1.12;margin:9px 0 3px;overflow-wrap:anywhere}
+.xc-shortlist-card p{font:600 12px/1.3 system-ui,sans-serif;color:var(--muted);margin:0 0 12px}
+.xc-shortlist-card a{margin-top:auto;font:800 12px/1.35 system-ui,sans-serif;text-underline-offset:3px}
+.xc-region-links{padding:24px 0 8px;border-top:1px solid var(--line)}
+.xc-region-links ul{display:flex;flex-wrap:wrap;gap:8px;list-style:none;padding:0;margin:14px 0 0}
+.xc-region-links li{margin:0;padding:0}
+.xc-region-links a{display:inline-flex;align-items:center;min-height:38px;padding:8px 11px;border:1px solid var(--line);border-radius:999px;background:rgba(255,255,255,.78);color:#164b42;font:700 12px/1.25 system-ui,sans-serif;text-decoration:none}
+.xc-region-links a:hover,.xc-region-links a:focus-visible{background:#e2f0ed;text-decoration:underline}
+.xc-byline{margin:24px 0 0;padding-top:14px;border-top:1px solid var(--line);font:700 13px/1.4 system-ui,sans-serif;color:var(--muted)}
+.xc-byline a{color:var(--pine);font-weight:900;text-underline-offset:3px}
+@media(max-width:980px){.xc-shortlist-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){.hero{padding:32px 0 28px}.xc-summary{grid-template-columns:1fr;margin:20px 0 24px}.xc-evidence-grid{grid-template-rows:auto auto}.xc-summary-panel{padding:18px}.xc-shortlist-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:460px){.wrap{width:calc(100% - 28px)}.hero h1{font-size:clamp(33px,9vw,42px)}.xc-shortlist-grid{grid-template-columns:1fr}.xc-shortlist-card{min-height:130px}.xc-region-links a{min-height:40px}}
