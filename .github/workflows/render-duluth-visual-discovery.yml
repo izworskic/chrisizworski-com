@@ -33,7 +33,7 @@ jobs:
         run: |
           mkdir -p artifacts/duluth-canal-park public/assets/visual-discovery
           curl --fail --location --retry 3 --user-agent "ChrisIzworski-DuluthVisualDiscovery/1.0 (https://chrisizworski.com/duluth-canal-park/; public-domain EPA GLNPO image credit retained)" "https://upload.wikimedia.org/wikipedia/commons/5/58/USEPA_GL_collection_148_DuluthAerialLiftBridge.jpg" -o "$RUNNER_TEMP/duluth-original.jpg"
-          curl --fail --location --retry 3 --user-agent "ChrisIzworski-DuluthVisualDiscovery/1.0" "https://commons.wikimedia.org/w/api.php?action=query&format=json&prop=imageinfo&iiprop=url%7Csize%7Csha1&titles=File%3AUSEPA_GL_collection_148_DuluthAerialLiftBridge.jpg" -o "$RUNNER_TEMP/duluth-imageinfo.json"
+          curl --fail --location --retry 3 --user-agent "ChrisIzworski-DuluthVisualDiscovery/1.0" "https://commons.wikimedia.org/w/api.php?action=query&format=json&prop=imageinfo&iiprop=url%7Csize%7Csha1%7Cmime&titles=File%3AUSEPA_GL_collection_148_DuluthAerialLiftBridge.jpg" -o "$RUNNER_TEMP/duluth-imageinfo.json"
           "$RUNNER_TEMP/visual-discovery-venv/bin/python" - <<'PY'
           import hashlib, json, os
           from pathlib import Path
