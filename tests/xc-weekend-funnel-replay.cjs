@@ -8,7 +8,7 @@ const html=fs.readFileSync(path.join(root,'public/michigan-cross-country-skiing/
 const sitemap=fs.readFileSync(path.join(root,'public/sitemap-winter.xml'),'utf8');
 const cases=[];
 const add=(id,passed,observed)=>cases.push({id,passed:Boolean(passed),observed:String(observed)});
-const headings=[...html.matchAll(/<h[1-3]\b/gi)].length;
+const headings=[...html.matchAll(/<h[1-2]\b/gi)].length;
 const shortlist=[...html.matchAll(/href="https:\/\/xcski\.chrisizworski\.com\/trails\/([^/]+)\//g)].map(m=>m[1]);
 const regions=[...html.matchAll(/href="https:\/\/xcski\.chrisizworski\.com\/regions\/([^/]+)\//g)].map(m=>m[1]);
 const uniqueShortlist=new Set(shortlist),uniqueRegions=new Set(regions);
