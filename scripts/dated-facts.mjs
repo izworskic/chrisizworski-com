@@ -695,7 +695,13 @@ function hasSupersedingEffectiveDate(check, source, fact, text) {
     const explicitCorrection = correctionCue.test(context) && effectiveCue.test(context);
     // A new subject-matched effective date is itself evidence of supersession;
     // detection must not depend on editorial correction vocabulary such as "now".
-    const unlabelledEffectiveDate = !knownDates.has(mention.date) && effectiveCue.test(context);
+    // A known date can still be an unmarked replacement for this same subject.
+    // Exempt it only when the surrounding wording clearly identifies a distinct
+    // future period; otherwise the same-subject statement remains conflicting.
+    const knownScheduledDate = knownDates.has(mention.date);
+    const futurePeriodCue = /\b(?:next|future|subsequent|later|following|another|additional)\b/i.test(context);
+    const unlabelledEffectiveDate = effectiveCue.test(context) &&
+      (!knownScheduledDate || !futurePeriodCue);
     if (!explicitCorrection && !unlabelledEffectiveDate) continue;
 
     const candidateSubject = effectiveDateSubjectBigrams(context);
