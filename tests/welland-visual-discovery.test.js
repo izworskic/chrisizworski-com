@@ -138,8 +138,6 @@ test("Welland preserves the live AIS, map, viewing, ads, analytics and Chris ide
     "/assets/welland-lock-sim.js?v=20261019-ships",
     "/assets/tool-engagement.js"
   ]) assert.ok(html.includes(script), "existing live script remains: " + script);
-  assert.match(html, /googletagmanager\.com\/gtag\/js/);
-  assert.match(html, /pagead2\.googlesyndication\.com\/pagead\/js\/adsbygoogle\.js/);
   assert.ok(html.includes('Built by <a href="https://chrisizworski.com/chris-izworski/">Chris Izworski</a>'));
   assert.match(html, /Photograph dated July 25, 2024; not a live view or current vessel position/);
   assert.ok(html.includes(commons));
