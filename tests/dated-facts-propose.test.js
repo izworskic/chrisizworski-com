@@ -561,6 +561,7 @@ test('artifact validator recomputes the Colorado traction total instead of trust
 test('artifact validator recomputes every Pennsylvania Turnpike derived rate and trip estimate', async () => {
   const { validateProposalArtifacts } = await mod();
   const acceptedStaleFields = [];
+  const rejectedFields = [];
   for (const field of ['platePerMile', 'plateSegment', 'exampleEz', 'examplePlate']) {
     const fixture = await makeArtifactFixture();
     fixture.baseData.facts.fixture = {
@@ -596,11 +597,14 @@ test('artifact validator recomputes every Pennsylvania Turnpike derived rate and
     try {
       validateProposalArtifacts(payload);
       acceptedStaleFields.push(field);
-    } catch {
-      // Each deliberately corrupted derived field must be rejected.
+    } catch (error) {
+      rejectedFields.push({ field, message: error.message });
     }
   }
   assert.deepEqual(acceptedStaleFields, [], 'validator accepted stale derived fields: ' + acceptedStaleFields.join(', '));
+  assert.equal(rejectedFields.length, 4);
+  assert.ok(rejectedFields.every((item) => /derived/i.test(item.message)),
+    'rejections must come from independent derived-value validation: ' + JSON.stringify(rejectedFields));
 });
 
 test('artifact validator enforces future-date monitor coverage on the proposed schedule', async () => {
