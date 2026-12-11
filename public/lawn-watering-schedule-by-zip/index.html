@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en-US">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lawn Watering Schedule by ZIP | Sprinkler Runtime</title>
+<meta name="description" content="Calculate how long to run lawn sprinklers by U.S. ZIP using live 7-day NWS rain and heat forecasts, sprinkler head type, soil runoff split, and grass.">
+<link rel="canonical" href="https://chrisizworski.com/lawn-watering-schedule-by-zip/">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="theme-color" content="#0c4138">
+<meta name="google-adsense-account" content="ca-pub-8222782620788075">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Chris Izworski">
+<meta property="og:title" content="Lawn Watering Schedule by ZIP | Sprinkler Runtime">
+<meta property="og:description" content="Calculate exact sprinkler minutes per zone for your U.S. ZIP code using 7-day National Weather Service rain &amp; heat forecasts.">
+<meta property="og:url" content="https://chrisizworski.com/lawn-watering-schedule-by-zip/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Lawn Watering Schedule by ZIP | Sprinkler Runtime">
+<meta name="twitter:description" content="Smart NWS rain-adjusted sprinkler runtime calculator by U.S. ZIP, sprinkler head type, clay/sand soil split, and grass stage.">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<link rel="stylesheet" href="/assets/lawn-watering-schedule-by-zip.css">
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-Y5D2V2W7HN"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','G-Y5D2V2W7HN');</script>
+<script async crossorigin="anonymous" src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8222782620788075"></script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Person","@id":"https://chrisizworski.com/#person","name":"Chris Izworski","url":"https://chrisizworski.com/"},{"@type":"WebSite","@id":"https://chrisizworski.com/#website","name":"Chris Izworski","url":"https://chrisizworski.com/","publisher":{"@id":"https://chrisizworski.com/#person"}},{"@type":"WebPage","@id":"https://chrisizworski.com/lawn-watering-schedule-by-zip/#page","url":"https://chrisizworski.com/lawn-watering-schedule-by-zip/","name":"Lawn Watering Schedule by ZIP | Sprinkler Runtime","description":"Calculate how long to run lawn sprinklers by U.S. ZIP using live 7-day NWS quantitative rainfall and heat forecasts, head type, soil clay/sand runoff split, and turf mode.","isPartOf":{"@id":"https://chrisizworski.com/#website"},"author":{"@id":"https://chrisizworski.com/#person"},"publisher":{"@id":"https://chrisizworski.com/#person"},"dateModified":"2026-12-10","mainEntity":{"@id":"https://chrisizworski.com/lawn-watering-schedule-by-zip/#app"},"breadcrumb":{"@id":"https://chrisizworski.com/lawn-watering-schedule-by-zip/#breadcrumb"}},{"@type":"WebApplication","@id":"https://chrisizworski.com/lawn-watering-schedule-by-zip/#app","name":"National Lawn Watering & Sprinkler Runtime Calculator","url":"https://chrisizworski.com/lawn-watering-schedule-by-zip/","applicationCategory":"UtilitiesApplication","operatingSystem":"Any web browser","isAccessibleForFree":true,"author":{"@id":"https://chrisizworski.com/#person"},"creator":{"@id":"https://chrisizworski.com/#person"},"publisher":{"@id":"https://chrisizworski.com/#person"},"featureList":["Live 7-day NWS quantitative precipitation subtraction","5 sprinkler head precipitation rates (fixed spray, rotor, MP rotary, oscillating, impact)","Clay soil cycle-and-soak runoff prevention split","Cool-season, warm-season, and new grass seed misting modes"]},{"@type":"BreadcrumbList","@id":"https://chrisizworski.com/lawn-watering-schedule-by-zip/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://chrisizworski.com/"},{"@type":"ListItem","position":2,"name":"Tools","item":"https://chrisizworski.com/tools/"},{"@type":"ListItem","position":3,"name":"Lawn Watering by ZIP","item":"https://chrisizworski.com/lawn-watering-schedule-by-zip/"}]},{"@type":"FAQPage","@id":"https://chrisizworski.com/lawn-watering-schedule-by-zip/#faq","isPartOf":{"@id":"https://chrisizworski.com/lawn-watering-schedule-by-zip/#page"},"author":{"@id":"https://chrisizworski.com/#person"},"mainEntity":[{"@type":"Question","name":"How long should I run my lawn sprinklers per zone?","acceptedAnswer":{"@type":"Answer","text":"Sprinkler runtime depends on your head type and weekly rain: established lawns need roughly 1 inch of total water per week. Fast fixed-spray pop-ups (about 1.5 inches/hour) often reach that in two 20-minute runs per week, whereas gear-driven rotors (0.5 inches/hour) need two 60-minute runs."}},{"@type":"Question","name":"What is the best time of day to water grass?","acceptedAnswer":{"@type":"Answer","text":"Water early in the morning between 5:00 AM and 9:00 AM. Night watering leaves blades wet overnight, increasing brown patch and dollar spot fungal risk, while midday sun loses water to wind and evaporation."}},{"@type":"Question","name":"How do I stop sprinkler water from running off clay soil?","acceptedAnswer":{"@type":"Answer","text":"Use a cycle-and-soak split: divide each zone's target runtime into two shorter cycles separated by a 30-minute soak pause so clay soil absorbs moisture without puddling into the street."}},{"@type":"Question","name":"When should I turn off my lawn sprinklers for winter?","acceptedAnswer":{"@type":"Answer","text":"Turn irrigation off once daytime highs stay below roughly 50°F for cool-season turf or 55°F for warm-season turf and blow out backflow lines before hard freezes."}},{"@type":"Question","name":"How often should I water newly planted grass seed?","acceptedAnswer":{"@type":"Answer","text":"Instead of deep infrequent soaking, mist newly seeded areas lightly two to three times per day for 4 to 10 minutes depending on sprinkler output so the top half-inch stays consistently damp until first mowing."}}]}]}</script>
+<script defer src="/_vercel/insights/script.js"></script>
+<script defer src="/assets/tool-engagement.js"></script>
+<script defer src="/assets/ciz-memory.js"></script>
+<script defer src="/assets/lawn-watering-engine.js"></script>
+<script defer src="/assets/lawn-watering-schedule-by-zip.js"></script>
+</head>
+<body data-analytics-page="lawn-watering-schedule-by-zip">
+<a class="skip-link" href="#main">Skip to lawn watering calculator</a>
+<header class="site-header">
+  <a class="site-name" href="/">Chris Izworski</a>
+  <nav class="site-nav" aria-label="Primary">
+    <a href="/">Home</a>
+    <a href="/tools/" aria-current="page">Tools</a>
+    <a href="/soil-temperature-crabgrass-timing/">Crabgrass Timing</a>
+    <a href="/grass-seed-germination-timing/">Grass Seed</a>
+    <a href="/chris-izworski/">About</a>
+  </nav>
+</header>
+<main id="main" class="shell">
+  <nav class="breadcrumb" aria-label="Breadcrumb">
+    <a href="/">Home</a><span>/</span>
+    <a href="/tools/">Tools</a><span>/</span>
+    <span>Lawn Watering Schedule by ZIP</span>
+  </nav>
+  <section class="hero">
+    <p class="eyebrow">All 50 U.S. States · Live 7-Day NWS Rainfall &amp; Heat Grid</p>
+    <h1>Lawn Watering Schedule by ZIP | Sprinkler Runtime</h1>
+    <p>Calculate exact sprinkler minutes per zone using your ZIP code's 7-day National Weather Service rain forecast, sprinkler head output rate, clay/sand soil split, and turfgrass stage.</p>
+  </section>
+
+  <section class="card" aria-label="Enter U.S. ZIP and sprinkler system details">
+    <form id="lwForm">
+      <div class="form-grid">
+        <div class="field">
+          <label for="lwPlace">U.S. city, state, or 5-digit ZIP code</label>
+          <input id="lwPlace" type="text" placeholder="e.g., 43017 or Columbus, OH" autocomplete="postal-code" required>
+        </div>
+        <div class="field">
+          <label for="lwSprinkler">Sprinkler head / nozzle type</label>
+          <select id="lwSprinkler">
+            <option value="fixed_spray">In-Ground Fixed Spray Pop-Up (~1.5 in/hr)</option>
+            <option value="gear_rotor" selected>In-Ground Gear-Driven Rotor (~0.5 in/hr)</option>
+            <option value="rotary_nozzle">High-Efficiency MP Rotary Nozzle (~0.4 in/hr)</option>
+            <option value="oscillating">Hose-End Oscillating Sprinkler (~0.35 in/hr)</option>
+            <option value="impact">Impulse / Impact Sprinkler (~0.45 in/hr)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="lwSoil">Soil infiltration type</label>
+          <select id="lwSoil">
+            <option value="loam" selected>Loam / balanced yard soil (2x/week)</option>
+            <option value="clay">Heavy clay soil (triggers cycle-and-soak split)</option>
+            <option value="sandy">Sandy fast-draining soil (3x/week)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="lwGrass">Turf type &amp; growth stage</label>
+          <select id="lwGrass">
+            <option value="cool_established" selected>Established Cool-Season (Fescue, Rye, KBG)</option>
+            <option value="warm_established">Established Warm-Season (Bermuda, Zoysia)</option>
+            <option value="new_seed">Newly Planted Grass Seed (surface misting)</option>
+          </select>
+        </div>
+      </div>
+      <div class="actions-row">
+        <button type="submit" class="btn">Calculate sprinkler runtime</button>
+        <button type="button" class="btn secondary" id="lwLocate">Use my location</button>
+      </div>
+    </form>
+    <div class="saved-list" id="savedSpotsBox" aria-label="Saved U.S. yard locations"></div>
+    <p id="lwStatus" role="status" aria-live="polite" style="margin:10px 0 0;color:#495a4c;font-size:0.92rem;">Enter any U.S. town or ZIP code to subtract upcoming 7-day NWS rain from your weekly irrigation runtime.</p>
+  </section>
+
+  <section class="card" id="lwResult" hidden aria-live="polite">
+    <h2 id="lwResultTitle">Your location</h2>
+    <div class="metrics-row">
+      <div class="metric-box"><span>7-Day NWS Forecast Rain</span><strong id="lwRainVal">—</strong></div>
+      <div class="metric-box"><span>7-Day NWS Daytime Highs</span><strong id="lwHighVal">—</strong></div>
+      <div class="metric-box"><span>Net Weekly Irrigation Needed</span><strong id="lwNetVal">—</strong></div>
+    </div>
+    <div class="verdict-banner" id="lwBanner" data-verdict="WATER_NOW">
+      <h3 id="lwBannerHead">Checking schedule…</h3>
+      <p id="lwBannerDet"></p>
+    </div>
+    <div class="table-scroll" style="margin-top:16px;">
+      <table>
+        <thead>
+          <tr><th scope="col">Date</th><th scope="col">NWS High Temp</th><th scope="col">NWS Forecast Rain</th></tr>
+        </thead>
+        <tbody id="lwDaysBody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Typical Sprinkler Precipitation Rates &amp; Weekly Runtimes (Per 1.0 Inch)</h2>
+    <div class="table-scroll">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Sprinkler Type</th>
+            <th scope="col">Output Rate</th>
+            <th scope="col">Minutes / Week (1.0" No Rain)</th>
+            <th scope="col">Typical Session (2x/Wk)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><th scope="row">Fixed Spray Pop-Up</th><td>1.5 in/hr</td><td>40 min/week</td><td>20 min (or 2 × 10 min on clay)</td></tr>
+          <tr><th scope="row">Gear-Driven Rotor</th><td>0.5 in/hr</td><td>120 min/week</td><td>60 min (or 2 × 30 min on clay)</td></tr>
+          <tr><th scope="row">MP Rotary Nozzle</th><td>0.4 in/hr</td><td>150 min/week</td><td>75 min (very low runoff)</td></tr>
+          <tr><th scope="row">Impulse / Impact</th><td>0.45 in/hr</td><td>133 min/week</td><td>67 min</td></tr>
+          <tr><th scope="row">Hose-End Oscillating</th><td>0.35 in/hr</td><td>171 min/week</td><td>86 min</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Complete Spring &amp; Summer U.S. Lawn Care Toolkit</h2>
+    <div class="actions-row">
+      <a class="btn secondary" href="/soil-temperature-crabgrass-timing/" data-track-tool="lw-to-crabgrass">Crabgrass Preventer Timing by ZIP</a>
+      <a class="btn secondary" href="/grass-seed-germination-timing/" data-track-tool="lw-to-seed">When to Plant Grass Seed by ZIP</a>
+      <a class="btn secondary" href="/national-tools/frost/" data-track-tool="lw-to-frost">U.S. Frost Dates &amp; Freeze Risk</a>
+      <a class="btn secondary" href="/national-tools/planting/" data-track-tool="lw-to-planting">U.S. Vegetable Planting Calendar</a>
+    </div>
+  </section>
+
+  <section class="card" id="faq">
+    <h2>Lawn Watering &amp; Sprinkler Runtime Questions</h2>
+    <div class="faq-list">
+      <details>
+        <summary>How long should I run my lawn sprinklers per zone?</summary>
+        <p>Sprinkler runtime depends on your head type and weekly rain: established lawns need roughly 1 inch of total water per week. Fast fixed-spray pop-ups (about 1.5 inches/hour) often reach that in two 20-minute runs per week, whereas gear-driven rotors (0.5 inches/hour) need two 60-minute runs.</p>
+      </details>
+      <details>
+        <summary>What is the best time of day to water grass?</summary>
+        <p>Water early in the morning between 5:00 AM and 9:00 AM. Night watering leaves blades wet overnight, increasing brown patch and dollar spot fungal risk, while midday sun loses water to wind and evaporation.</p>
+      </details>
+      <details>
+        <summary>How do I stop sprinkler water from running off clay soil?</summary>
+        <p>Use a cycle-and-soak split: divide each zone's target runtime into two shorter cycles separated by a 30-minute soak pause so clay soil absorbs moisture without puddling into the street.</p>
+      </details>
+      <details>
+        <summary>When should I turn off my lawn sprinklers for winter?</summary>
+        <p>Turn irrigation off once daytime highs stay below roughly 50°F for cool-season turf or 55°F for warm-season turf and blow out backflow lines before hard freezes.</p>
+      </details>
+      <details>
+        <summary>How often should I water newly planted grass seed?</summary>
+        <p>Instead of deep infrequent soaking, mist newly seeded areas lightly two to three times per day for 4 to 10 minutes depending on sprinkler output so the top half-inch stays consistently damp until first mowing.</p>
+      </details>
+    </div>
+  </section>
+
+  <footer class="site-footer">
+    <p>Built by <a href="https://chrisizworski.com/chris-izworski/" rel="author">Chris Izworski</a> · Powered by public-domain NOAA National Weather Service 7-day quantitative precipitation grids. Check local municipal watering odd/even ordinances.</p>
+  </footer>
+</main>
+</body>
+</html>

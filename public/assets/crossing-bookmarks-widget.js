@@ -14,6 +14,7 @@
     { id: 'i70-mountain-corridor', name: 'I-70 Eisenhower Tunnel & Vail Pass (CO)', href: '/i70-mountain-corridor/' },
     { id: 'donner-pass-i80-conditions', name: 'I-80 Donner Pass & Tahoe (CA)', href: '/donner-pass-i80-conditions/' },
     { id: 'florida-sunpass-tolls', name: 'Florida SunPass & Turnpike (FL)', href: '/florida-sunpass-tolls/' },
+    { id: 'texas-toll-tag-calculator', name: 'Texas EZ TAG, TollTag & ZipCash (TX)', href: '/texas-toll-tag-calculator/' },
     { id: 'lake-pontchartrain-causeway', name: 'Lake Pontchartrain Causeway (LA)', href: '/lake-pontchartrain-causeway/' },
     { id: 'chesapeake-bay-bridge-maryland', name: 'Maryland Bay Bridge (US-50)', href: '/chesapeake-bay-bridge-maryland/' },
     { id: 'chesapeake-bay-bridge-tunnel', name: 'Chesapeake Bay Bridge-Tunnel (VA)', href: '/chesapeake-bay-bridge-tunnel/' },

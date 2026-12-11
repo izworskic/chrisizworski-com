@@ -10,7 +10,7 @@ const CizMemory = require(path.join(root, 'public/assets/ciz-memory.js'));
 
 test('Crossing bookmarks widget catalog & CizMemory key satisfy repo rules', () => {
   assert.match(widget.STORAGE_KEY, CizMemory.KEY_RE);
-  assert.equal(widget.CROSSING_CATALOG.length, 11);
+  assert.equal(widget.CROSSING_CATALOG.length, 12);
   for (const item of widget.CROSSING_CATALOG) {
     assert.ok(widget.getCatalogEntry(item.id));
   }
@@ -23,6 +23,7 @@ test('Shared saved crossings widget is wired cleanly across all 11 crossing page
     ['public/golden-gate-bridge-tolls/index.html', 'golden-gate-bridge-tolls', '<title>Golden Gate Bridge Toll Calculator 2026 &amp; Fog Status</title>'],
     ['public/lake-pontchartrain-causeway/index.html', 'lake-pontchartrain-causeway', '<title>Lake Pontchartrain Causeway Status, Fog &amp; Tolls</title>'],
     ['public/florida-sunpass-tolls/index.html', 'florida-sunpass-tolls', '<title>Florida SunPass vs Toll-By-Plate Calculator (2026)</title>'],
+    ['public/texas-toll-tag-calculator/index.html', 'texas-toll-tag-calculator', '<title>Texas Toll Tag Calculator: TxTag to EZ TAG &amp; NTTA</title>'],
     ['public/donner-pass-i80-conditions/index.html', 'donner-pass-i80-conditions', '<title>I-80 Donner Pass &amp; Tahoe Chain Control (R1, R2, R3)</title>'],
     ['public/chesapeake-bay-bridge-maryland/index.html', 'chesapeake-bay-bridge-maryland', '<title>Chesapeake Bay Bridge Status: Open, Wind &amp; Tolls (MD)</title>'],
     ['public/chesapeake-bay-bridge-tunnel/index.html', 'chesapeake-bay-bridge-tunnel', '<title>CBBT Status &amp; Wind Restrictions Today | Chris Izworski</title>'],

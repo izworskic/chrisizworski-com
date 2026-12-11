@@ -1,0 +1,5 @@
+# Tool Brief: E-ZPass States Map & U.S. Toll Tag Compatibility (`G-069`)
+
+- **Slug:** `/ezpass-states-compatibility/`
+- **Primary User Intent:** Check whether a driver's transponder (`E-ZPass`, `I-PASS`, `SunPass PRO`, `SunPass Mini`, `E-PASS Uni`, `NC Quick Pass`, `NTTA TollTag`, `HCTRA EZ TAG`, `K-TAG`, `PIKEPASS`, `FasTrak`) works across all 20 E-ZPass states plus major central/western toll states (`CA`, `CO`, `KS`, `LA`, `OK`, `SC`, `TX`, `WA`), surface critical caveats (Florida physical transponder required, Michigan Bay City-only vs. Mackinac MacPass, Georgia express-lane partial acceptance), and route visitors into our state calculators (`/nyc-crossing/`, `/chesapeake-bay-bridge-maryland/`, `/chesapeake-bay-bridge-tunnel/`, `/florida-sunpass-tolls/`, `/texas-toll-tag-calculator/`, `/bay-area-bridge-tolls/`, `/golden-gate-bridge-tolls/`, `/lake-pontchartrain-causeway/`, `/mackinac-bridge-tolls/`, `/i70-mountain-corridor/`).
+- **90-Day Review Rule:** Evaluate search traction and engagement on `2027-03-10`; fold or retire if non-performing.

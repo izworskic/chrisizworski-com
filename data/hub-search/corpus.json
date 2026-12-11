@@ -1183,6 +1183,36 @@
    "href": "/donner-pass-i80-conditions/"
   },
   {
+   "id": "ezpass-states-compatibility",
+   "title": "E-ZPass States Map & Toll Tag Compatibility Checker",
+   "tags": "transportation planning toll ezpass ipass sunpass pro tolltag eztag ktag fastrak map states",
+   "place": "",
+   "kind": "Toll network guide",
+   "description": "Check whether E-ZPass, I-PASS, SunPass PRO, E-PASS Uni, NC Quick Pass, TollTag, EZ TAG, K-TAG, PIKEPASS, or FasTrak works across U.S. toll states in 2026.",
+   "months": "1,2,3,4,5,6,7,8,9,10,11,12",
+   "href": "/ezpass-states-compatibility/"
+  },
+  {
+   "id": "texas-toll-tag-calculator",
+   "title": "Texas Toll Tag Calculator: TxTag to EZ TAG & NTTA",
+   "tags": "transportation planning texas toll txtag eztag hctra ntta tolltag zipcash dallas houston austin",
+   "place": "",
+   "kind": "Toll calculator",
+   "description": "Compare Texas HCTRA EZ TAG (which took over TxTag), NTTA TollTag, PIKEPASS, K-TAG, SunPass PRO, and ZipCash Pay-by-Mail surcharges across DFW, Houston, and Austin.",
+   "months": "1,2,3,4,5,6,7,8,9,10,11,12",
+   "href": "/texas-toll-tag-calculator/"
+  },
+  {
+   "id": "lawn-watering-schedule-by-zip",
+   "title": "Lawn Watering Schedule by ZIP | Sprinkler Runtime",
+   "tags": "gardening lawn watering sprinkler schedule runtime nws rain forecast clay soil zip",
+   "place": "",
+   "kind": "Lawn & Garden",
+   "description": "Calculate exact weekly and per-zone sprinkler runtimes for your U.S. ZIP code using live 7-day NWS rainfall and heat forecasts, head type, and clay cycle-and-soak split.",
+   "months": "3,4,5,6,7,8,9,10",
+   "href": "/lawn-watering-schedule-by-zip/"
+  },
+  {
    "id": "mackinac-bridge",
    "title": "Mackinac Bridge Conditions Live, Cameras, Wind Context, Traffic, and RV Guidance",
    "tags": "boating planning mackinac bridge crossing traffic tolls",

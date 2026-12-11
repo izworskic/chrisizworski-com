@@ -6179,6 +6179,119 @@
       "searchEvidence": {
         "status": "not-measured"
       }
+    },
+    {
+      "id": "ezpass-states-compatibility",
+      "name": "E-ZPass States Map & Toll Tag Compatibility Checker",
+      "canonical": "https://chrisizworski.com/ezpass-states-compatibility/",
+      "aliases": [],
+      "kind": "flagship-live",
+      "cluster": "transportation",
+      "primaryIntent": "Check toll tag compatibility for E-ZPass, I-PASS, SunPass PRO, SunPass Mini, E-PASS Uni, NC Quick Pass, TollTag, EZ TAG, K-TAG, PIKEPASS, and FasTrak across U.S. states.",
+      "seasons": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "geographies": [
+        "united-states"
+      ],
+      "personas": [
+        "driver",
+        "traveler",
+        "commuter"
+      ],
+      "networkRole": "hub",
+      "searchTreatment": {
+        "status": "launch",
+        "note": "G-069 national E-ZPass & multi-state transponder compatibility hub routing into state toll tools."
+      },
+      "searchEvidence": {
+        "status": "not-measured"
+      }
+    },
+    {
+      "id": "texas-toll-tag-calculator",
+      "name": "Texas Toll Tag Calculator: TxTag to EZ TAG & NTTA",
+      "canonical": "https://chrisizworski.com/texas-toll-tag-calculator/",
+      "aliases": [],
+      "kind": "flagship-live",
+      "cluster": "transportation",
+      "primaryIntent": "Compare Texas HCTRA EZ TAG (including migrated TxTag), NTTA TollTag, PIKEPASS, K-TAG, SunPass PRO, and ZipCash Pay-by-Mail surcharges across DFW, Houston, and Austin.",
+      "seasons": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "geographies": [
+        "texas-statewide"
+      ],
+      "personas": [
+        "driver",
+        "commuter",
+        "traveler"
+      ],
+      "networkRole": "corridor",
+      "searchTreatment": {
+        "status": "launch",
+        "note": "G-070 Texas TxTag-to-HCTRA transition, NTTA ZipCash savings, and tag interoperability calculator."
+      },
+      "searchEvidence": {
+        "status": "not-measured"
+      }
+    },
+    {
+      "id": "lawn-watering-schedule-by-zip",
+      "name": "Lawn Watering Schedule by ZIP | Sprinkler Runtime",
+      "canonical": "https://chrisizworski.com/lawn-watering-schedule-by-zip/",
+      "aliases": [],
+      "kind": "focused-live-acquisition",
+      "cluster": "gardening",
+      "primaryIntent": "Calculate weekly and per-zone sprinkler runtimes by U.S. ZIP using live 7-day NWS rainfall and heat forecasts, head precipitation rate, and clay/sand soil split.",
+      "seasons": [
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "geographies": [
+        "united-states"
+      ],
+      "personas": [
+        "homeowner",
+        "lawn-care",
+        "gardener"
+      ],
+      "networkRole": "destination",
+      "searchTreatment": {
+        "status": "launch",
+        "note": "G-071 national lawn irrigation calculator paired with Soil Temp & Grass Seed tools."
+      },
+      "searchEvidence": {
+        "status": "not-measured"
+      }
     }
   ],
   "relationships": [
@@ -9205,6 +9318,30 @@
       "strength": "strong",
       "surface": "california-travel-corridor",
       "reason": "Bay Area drivers heading up I-80 to Lake Tahoe cross the Carquinez and Bay bridges."
+    },
+    {
+      "from": "ezpass-states-compatibility",
+      "to": "florida-sunpass-tolls",
+      "type": "decision-next",
+      "strength": "strong",
+      "surface": "transponder-compatibility",
+      "reason": "Drivers checking physical E-ZPass and SunPass PRO coverage in Florida route directly to the Florida toll calculator."
+    },
+    {
+      "from": "texas-toll-tag-calculator",
+      "to": "ezpass-states-compatibility",
+      "type": "decision-next",
+      "strength": "strong",
+      "surface": "transponder-compatibility",
+      "reason": "Texas drivers checking PIKEPASS, K-TAG, SunPass PRO, or E-ZPass rules route to the national compatibility matrix."
+    },
+    {
+      "from": "lawn-watering-schedule-by-zip",
+      "to": "grass-seed-germination-timing",
+      "type": "decision-next",
+      "strength": "strong",
+      "surface": "lawn-spring-timing",
+      "reason": "Homeowners dialing in lawn sprinkler schedules also check soil temperature thresholds for grass seed and crabgrass prevention."
     }
   ],
   "cannibalizationGroups": [
