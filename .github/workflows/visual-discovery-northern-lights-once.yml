@@ -10,6 +10,8 @@ on:
 permissions:
   contents: write
 
+# Temporary one-time renderer; render/freshness jobs are activated by scoped commit markers.
+
 concurrency:
   group: visual-discovery-northern-lights-once
   cancel-in-progress: false
