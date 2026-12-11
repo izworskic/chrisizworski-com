@@ -10,7 +10,7 @@ async function main(){
  const higgins=fs.readFileSync(path.join(dir,'higgins-lake/index.html'),'utf8');
  const evidence=await import(pathToFileURL(path.join(dir,'decision-evidence.mjs')).href);
  const mainDoc=html.replace('<link rel="stylesheet" href="shore.css">','<style>'+css+'</style>').replace('<script type="module" src="shore.js"></script>','');
- const higginsDoc=higgins.replace(/<link rel="stylesheet" href="\.\.\/shore\.css">/,'');
+ const higginsDoc=higgins.replace(/<link rel="stylesheet" href="\.\.\/shore\.css">/,'<style>'+css+'</style>');
  const browser=await chromium.launch({headless:true,executablePath:process.env.CHROME_PATH||undefined,args:['--no-sandbox','--disable-dev-shm-usage']});
  const metrics=[];let noClip=true,noOverflow=true,mainStatusOrder=true,higginsStatusOrder=true,contrastPass=true,mapPass=true,higginsWide=true;
  try{
@@ -45,7 +45,6 @@ async function main(){
    });
    metrics.push({page:'guide',...m});noClip&&=!m.clipped;noOverflow&&=!m.overflow;mainStatusOrder&&=m.statusBeforeControls&&m.h1BeforeStatus&&m.statusVisible&&m.actionVisible;mapPass&&=m.legendVisible&&m.windLegendHidden&&m.mapStroke==='3.5px'&&m.mapVisible;contrastPass&&=m.statusContrast>=4.5&&m.legendContrast>=4.5;
    await page.setContent(higginsDoc,{waitUntil:'domcontentloaded'});
-   await page.addStyleTag({content:css});
    const h=await page.evaluate(()=>{
     function contrast(a,b){const rgb=x=>{const m=x.match(/[0-9.]+/g)||[];return m.slice(0,3).map(Number);};const lin=v=>{v/=255;return v<=.04045?v/12.92:((v+.055)/1.055)**2.4;};const [r1,g1,b1]=rgb(a),[r2,g2,b2]=rgb(b);const l1=.2126*lin(r1)+.7152*lin(g1)+.0722*lin(b1),l2=.2126*lin(r2)+.7152*lin(g2)+.0722*lin(b2);return (Math.max(l1,l2)+.05)/(Math.min(l1,l2)+.05);}
     const main=document.querySelector('main'),hero=document.querySelector('.higgins-hero'),h1=document.querySelector('h1'),status=document.querySelector('.higgins-verdict'),body=document.querySelector('.higgins-body'),before=document.querySelector('.higgins-before'),places=document.querySelector('.higgins-places'),cards=[...document.querySelectorAll('.higgins-research-card')],r=main.getBoundingClientRect(),s=status?.getBoundingClientRect(),b=body?.getBoundingClientRect(),beforeRect=before?.getBoundingClientRect(),placesRect=places?.getBoundingClientRect(),bodyColumns=body?getComputedStyle(body).gridTemplateColumns.trim().split(/\s+/).length:0,researchCardPadding=cards.map(card=>parseFloat(getComputedStyle(card).paddingLeft)),bodyStacked=!!beforeRect&&!!placesRect&&bodyColumns===1&&placesRect.top>=beforeRect.bottom-2&&Math.abs(placesRect.left-beforeRect.left)<=2,statusStyle=status?getComputedStyle(status.querySelector('h2')):{color:'rgb(0,0,0)'},statusBg=status?getComputedStyle(status):{backgroundColor:'rgb(255,255,255)'},ps=[...main.querySelectorAll('p')].filter(p=>p.getClientRects().length).map(p=>({h:p.scrollHeight,ch:p.clientHeight,w:p.scrollWidth,cw:p.clientWidth}));
