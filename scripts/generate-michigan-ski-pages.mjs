@@ -60,7 +60,7 @@ function shortResortName(value){
 function snowVerdictSection(resort=null){
  const target=resort?' data-ski-snow-resort="'+esc(resort.slug)+'"':' data-ski-snow-hub';
  const count=resort?'1':'18';
- const heading=resort?'Is there actually snow on the ground at '+shortResortName(resort.name)+'?':'Is there actually snow on the ground at Michigan ski resorts?';
+ const heading=resort?'Natural snowpack at '+shortResortName(resort.name):'Is there actually snow on the ground at Michigan ski resorts?';
  const intro='Natural snowpack analysis is separate from resort-reported base depth, lift status and the weather forecast. This evidence does not confirm open terrain or safe travel.';
  return '<section class="panel ski-snow-verdict" data-ski-snow-verdict'+target+' aria-labelledby="ski-snow-verdict-title" aria-describedby="ski-snow-intro">'+
   '<p class="eyebrow">Natural snowpack · observed analysis, not forecast</p><h2 id="ski-snow-verdict-title">'+esc(heading)+'</h2>'+
@@ -98,8 +98,8 @@ function pageShell({title,description,url,h1,subtitle,content,slug=null}){
  slug?'<p class="hero-live" id="ski-hero-live" aria-live="polite">Saturday/Sunday forecasts · NWS point data</p>':'',
  slug?'<p class="update" id="updated" aria-live="polite">Loading the latest official signals…</p></div>':'</div>',
  '</div>',
- readinessHtml,
  snowVerdictSection(readiness||null),
+ readinessHtml,
  content,
  '<footer class="foot"><p>Conditions and ski operations can change quickly. NWS forecast, nearby snow observations, active alerts and resort-reported operations are distinct sources. A warning is never a promise of powder or safe travel.</p>',
  '<p>Built by <a rel="author" href="https://chrisizworski.com/chris-izworski/">Chris Izworski</a> · © 2026 Chris Izworski · <a href="/michigan-ski-hills/">Michigan Ski Hills</a> · <a href="https://www.weather.gov/">National Weather Service</a></p></footer></main>',

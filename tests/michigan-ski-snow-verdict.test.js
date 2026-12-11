@@ -134,6 +134,9 @@ test('fresh NOHRSC zero without model or forecast snow is NO-GO',()=>{
 test('one accessible shared verdict component is emitted for the hub and all 18 resort pages',()=>{
  const generator=fs.readFileSync(path.join(__dirname,'../scripts/generate-michigan-ski-pages.mjs'),'utf8');
  const hub=fs.readFileSync(path.join(__dirname,'../public/michigan-ski-hills/index.html'),'utf8');
+ const verdictPosition=generator.indexOf('snowVerdictSection(readiness||null),');
+ const operatorPosition=generator.indexOf('readinessHtml,');
+ assert.ok(verdictPosition>=0&&operatorPosition>=0&&verdictPosition<operatorPosition,'resort snowpack answer precedes operator readiness details');
  assert.ok(generator.includes('function snowVerdictSection(resort=null)'));
  assert.ok(generator.includes('data-ski-snow-hub'));
  assert.ok(generator.includes('data-ski-snow-resort'));
