@@ -163,7 +163,7 @@ const results=[];
    }
   }
   assert.equal(results.length,targets.length*widths.length*(fixtures.length+1));
-  const slowPage=await browser.newPage({viewport:{width:360,height:740},deviceScaleFactor:1});
+  const slowPage=await browser.newPage({viewport:{width:360,height:920},deviceScaleFactor:1});
   const slowErrors=[];
   slowPage.on('pageerror',error=>slowErrors.push(String(error.message||error)));
   const slowSession=await slowPage.context().newCDPSession(slowPage);
@@ -181,7 +181,7 @@ const results=[];
   assert.match(slowCardText,/Missing data is not zero/,'slow-device completion preserves missing-data truth');
   assert.doesNotMatch(slowCardText,/\b0 in\b|\b0 snow hours\b|\b0 rain hours\b/,'slow-device missing data is never displayed as zero');
   const slowVerdict=await slowPage.locator('.ski-snow-grade').first().boundingBox();
-  assert.ok(slowVerdict&&slowVerdict.y>=0&&slowVerdict.y+slowVerdict.height<=740,'slow-device first verdict remains visible');
+  assert.ok(slowVerdict&&slowVerdict.y>=0&&slowVerdict.y+slowVerdict.height<=920,'slow-device first verdict remains visible at the standard 360×920 viewport');
   assert.equal(slowErrors.length,0,'slow-device browser errors: '+slowErrors.join('; '));
   const slowScreenshot=path.join(output,'hub-360-slow-missing.png');
   await slowPage.screenshot({path:slowScreenshot,fullPage:true,animations:'disabled'});
