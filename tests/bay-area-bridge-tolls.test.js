@@ -11,25 +11,40 @@ const html = fs.readFileSync(path.join(root, 'public/bay-area-bridge-tolls/index
 test('Bay Area toll calculator covers all 7 BATA bridges, tolled vs $0 reverse direction, and 2026 HOV 3+ rules', () => {
   assert.equal(bata.BRIDGES.length, 7);
 
-  const bayReg = bata.calculateBataToll({ bridgeId: 'bay-bridge', direction: 'tolled', axles: '2', occupants: 1 });
+  const bayReg = bata.calculateBataToll({ date: '2026-06-01', bridgeId: 'bay-bridge', direction: 'tolled', axles: '2', occupants: 1 });
   assert.equal(bayReg.tollDueUsd, 8.50);
   assert.equal(bayReg.carpoolApplied, false);
 
-  const bayFree = bata.calculateBataToll({ bridgeId: 'bay-bridge', direction: 'free', axles: '5' });
+  const bayFree = bata.calculateBataToll({ date: '2026-06-01', bridgeId: 'bay-bridge', direction: 'free', axles: '5' });
   assert.equal(bayFree.tollDueUsd, 0);
 
-  const hov3 = bata.calculateBataToll({ bridgeId: 'bay-bridge', direction: 'tolled', axles: '2', occupants: 3, commuteHours: true, hasFlexTag: true, payment: 'fastrak', crossingsPerMonth: 20 });
+  const hov3 = bata.calculateBataToll({ date: '2026-06-01', bridgeId: 'bay-bridge', direction: 'tolled', axles: '2', occupants: 3, commuteHours: true, hasFlexTag: true, payment: 'fastrak', crossingsPerMonth: 20 });
   assert.equal(hov3.tollDueUsd, 4.25);
   assert.equal(hov3.carpoolApplied, true);
   assert.equal(hov3.monthlyCarpoolSavings, 85);
 
-  const dumbartonHov2 = bata.calculateBataToll({ bridgeId: 'dumbarton', direction: 'tolled', axles: '2', occupants: 2, commuteHours: true, hasFlexTag: true, payment: 'fastrak' });
+  const dumbartonHov2 = bata.calculateBataToll({ date: '2026-06-01', bridgeId: 'dumbarton', direction: 'tolled', axles: '2', occupants: 2, commuteHours: true, hasFlexTag: true, payment: 'fastrak' });
   assert.equal(dumbartonHov2.tollDueUsd, 8.50);
   assert.equal(dumbartonHov2.carpoolApplied, false);
   assert.equal(dumbartonHov2.hov2Warning, true);
 
-  const fiveAxle = bata.calculateBataToll({ bridgeId: 'benicia', direction: 'tolled', axles: '5' });
+  const fiveAxle = bata.calculateBataToll({ date: '2026-06-01', bridgeId: 'benicia', direction: 'tolled', axles: '5' });
   assert.equal(fiveAxle.tollDueUsd, 30.50);
+});
+
+test('Bay Area tolls follow BATA\'s dated schedule: 2027 split by payment method, HOV at half FasTrak', () => {
+  const on = (date, extra = {}) => bata.calculateBataToll({ date, bridgeId: 'bay-bridge', direction: 'tolled', axles: '2', occupants: 1, ...extra });
+  assert.equal(on('2026-12-31', { payment: 'invoice' }).tollDueUsd, 8.50);
+  assert.equal(on('2027-01-01', { payment: 'fastrak' }).tollDueUsd, 9.00);
+  assert.equal(on('2027-01-01', { payment: 'plate' }).tollDueUsd, 9.25);
+  assert.equal(on('2027-01-01', { payment: 'invoice' }).tollDueUsd, 10.00);
+  assert.equal(on('2027-03-02', { occupants: 3, commuteHours: true, hasFlexTag: true }).tollDueUsd, 4.50);
+  assert.equal(on('2030-07-01').tollDueUsd, 10.50);
+  const multi = (payment) => bata.calculateBataToll({ date: '2027-01-01', bridgeId: 'carquinez', direction: 'tolled', axles: '5', payment }).tollDueUsd;
+  assert.equal(multi('fastrak'), 33.00);
+  assert.equal(multi('plate'), 33.25);
+  assert.equal(multi('invoice'), 34.00);
+  assert.doesNotMatch(on('2027-01-01').note, /8\.50/);
 });
 
 test('Bay Area HTML page satisfies canonical, Person JSON-LD, Auto ads, GA4, and FAQ parity', () => {

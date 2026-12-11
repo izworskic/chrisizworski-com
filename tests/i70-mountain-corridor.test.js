@@ -12,8 +12,13 @@ const html = fs.readFileSync(path.join(root, 'public/i70-mountain-corridor/index
 test('Colorado Traction Law checks Code 15 tread/tire rules, chains fallback, and Code 16 AWD requirement', () => {
   const okWinter = corridor.evaluateTractionLaw({ drivetrain: 'awd_4wd', tireType: '3pmsf', treadDepth: 'ge_3_16', activeLaw: 'code15' });
   assert.equal(okWinter.compliant, true);
-  assert.equal(okWinter.fineStandard, 133);
-  assert.equal(okWinter.fineBlocking, 657);
+  // Penalty comes from data/dated-facts/facts.json and cites CDOT's own release.
+  const fine = require(path.join(root, 'public/assets/dated-facts-data.js')).facts['co-traction-law-fine'];
+  const current = fine.schedule[fine.schedule.length - 1].value;
+  assert.equal(okWinter.fineStandard, current.total);
+  assert.equal(okWinter.fineBase + okWinter.fineSurcharge, okWinter.fineStandard);
+  assert.match(okWinter.fineSource.url, /^https:\/\/www\.codot\.gov\//);
+  assert.equal(okWinter.fineBlocking, undefined);
 
   const badTread = corridor.evaluateTractionLaw({ drivetrain: 'awd_4wd', tireType: 'ms', treadDepth: 'lt_3_16', carryingChainsOrAtd: false, activeLaw: 'code15' });
   assert.equal(badTread.compliant, false);

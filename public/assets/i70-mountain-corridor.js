@@ -40,7 +40,9 @@
     });
     tractionBox.dataset.status = res.status;
     tractionHead.textContent = res.headline;
-    tractionDet.textContent = `${res.detail} Statutory fine if stopped: $${res.fineStandard} (or $${res.fineBlocking} if blocking a lane).`;
+    tractionDet.textContent = res.fineStandard
+      ? `${res.detail} CDOT lists the penalty for noncompliance as a $${res.fineBase} fine plus a $${res.fineSurcharge} surcharge ($${res.fineStandard} total).`
+      : res.detail;
   }
 
   function renderTunnel() {

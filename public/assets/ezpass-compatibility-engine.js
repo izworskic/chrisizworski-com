@@ -1,10 +1,17 @@
 ((root, factory) => {
   'use strict';
-  const api = factory();
-  if (typeof module === 'object' && module.exports) module.exports = api;
+  const isNode = typeof module === 'object' && module.exports;
+  const DatedFacts = isNode ? require('./dated-facts.js') : root.DatedFacts;
+  const data = isNode ? require('./dated-facts-data.js') : root.DatedFactsData;
+  const api = factory(DatedFacts.create(data));
+  if (isNode) module.exports = api;
   else root.EzPassCompatibility = api;
-})(typeof globalThis !== 'undefined' ? globalThis : this, () => {
+})(typeof globalThis !== 'undefined' ? globalThis : this, (facts) => {
   'use strict';
+
+  // SunPass Mini coverage comes from data/dated-facts/facts.json ("fl-sunpass-mini-states"),
+  // checked against Florida's Turnpike interoperability page.
+  const SUNPASS_MINI_STATES = facts.valueOn('fl-sunpass-mini-states', null) || ['FL'];
 
   // Official 20-state E-ZPass Group member footprint + major non-E-ZPass U.S. toll states.
   const STATES = [
@@ -63,7 +70,7 @@
     {
       id: 'sunpass-mini',
       name: 'Florida SunPass Mini ($4.99 sticker)',
-      accepted: ['FL', 'GA', 'NC'],
+      accepted: [...SUNPASS_MINI_STATES],
       partial: [],
     },
     {
@@ -150,6 +157,7 @@
     STATES,
     EZPASS_20,
     TRANSPONDERS,
+    SUNPASS_MINI_STATES,
     checkCompatibility,
   };
 });
