@@ -11,8 +11,11 @@ const html = fs.readFileSync(path.join(root, 'public/washington-good-to-go-tolls
 test('Washington Good To Go calculator handles Pay By Mail +$2 and Tacoma Narrows EB-only round trip', () => {
   const pass = wa.calculateWaToll({ corridorId: 'sr520-peak', paymentMethod: 'pass' });
   const mail = wa.calculateWaToll({ corridorId: 'sr520-peak', paymentMethod: 'mail' });
-  assert.equal(pass.totalUsd, 4.5);
-  assert.equal(mail.totalUsd, 6.5);
+  // WSDOT SR 520 weekday peak with a pass; Pay By Mail adds $2.00
+  assert.equal(pass.totalUsd, 4.9);
+  assert.equal(mail.totalUsd, 6.9);
+  assert.equal(wa.calculateWaToll({ corridorId: 'sr99-peak', paymentMethod: 'plate' }).totalUsd, 3.05);
+  assert.equal(wa.calculateWaToll({ corridorId: 'sr99-tunnel' }).corridorId, 'sr99-peak');
 
   const tacRt = wa.calculateWaToll({ corridorId: 'tacoma-narrows', paymentMethod: 'pass', roundTrip: true });
   assert.equal(tacRt.totalUsd, 4.5);
