@@ -266,8 +266,8 @@ test('existing proposal selection rejects fork heads, wrong refs, stale SHAs and
   const branch = 'dated-facts/auto-fix';
   const valid = {
     number: 42, state: 'open',
-    head: { ref: branch, sha: 'abc123', repo: { full_name: repository } },
-    base: { ref: 'main', repo: { full_name: repository } },
+    head: { ref: branch, sha: 'abc123', repo: { id: 123, full_name: repository } },
+    base: { ref: 'main', repo: { id: 123, full_name: repository } },
   };
   assert.equal(selectExistingProposal([], repository, branch, 'main', ''), null);
   assert.equal(selectExistingProposal([valid], repository, branch, 'main', 'abc123'), valid);
@@ -279,7 +279,10 @@ test('existing proposal selection rejects fork heads, wrong refs, stale SHAs and
     ...valid, head: { ...valid.head, ref: 'other-bot-branch' },
   }], repository, branch, 'main', 'abc123'), /expected open head/);
   assert.throws(() => selectExistingProposal([{
-    ...valid, base: { ...valid.base, repo: { full_name: 'someone/else' } },
+    ...valid, base: { ...valid.base, repo: { ...valid.base.repo, full_name: 'someone/else' } },
+  }], repository, branch, 'main', 'abc123'), /expected open head/);
+  assert.throws(() => selectExistingProposal([{
+    ...valid, head: { ...valid.head, repo: { ...valid.head.repo, id: 999 } },
   }], repository, branch, 'main', 'abc123'), /expected open head/);
   assert.throws(() => selectExistingProposal([valid], repository, branch, 'main', 'different-sha'), /head SHA/);
 });
@@ -311,10 +314,12 @@ async function makeArtifactFixture() {
   proposalData.facts.fixture.watch.expect = ['5.50', '6.50'];
   const baseHtml = '<!doctype html><html><head><meta charset="utf-8"></head><body>Rates</body></html>';
   const baseFiles = {
+    'data/dated-facts/facts.json': JSON.stringify(baseData, null, 2) + '\\n',
     'public/assets/dated-facts-data.js': renderAsset(baseData),
     [page]: baseHtml,
   };
   const proposalFiles = {
+    'data/dated-facts/facts.json': JSON.stringify(proposalData, null, 2) + '\\n',
     'public/assets/dated-facts-data.js': renderAsset(proposalData),
     [page]: bakePage(baseHtml, [], proposalData, expectedBakeDay),
   };
@@ -332,6 +337,10 @@ test('artifact validator accepts generated outputs and rejects semantic JS or HT
   assert.equal(valid.changedFacts, 1);
   assert.equal(valid.expectedBakeDay, fixture.expectedBakeDay);
 
+  const badJson = { ...fixture.proposalFiles };
+  badJson['data/dated-facts/facts.json'] += ' ';
+  assert.throws(() => validateProposalArtifacts({ ...fixture, proposalFiles: badJson }), /facts.json is not canonical/);
+
   const badAsset = { ...fixture.proposalFiles };
   badAsset['public/assets/dated-facts-data.js'] += '\\nthrow new Error("untrusted artifact");\\n';
   assert.throws(() => validateProposalArtifacts({ ...fixture, proposalFiles: badAsset }), /generated data asset/);
@@ -348,6 +357,7 @@ test('artifact validator rejects fact metadata edits and unaccounted generated p
   changedSource.facts.fixture.source.url = 'https://attacker.invalid/other';
   const changedFiles = {
     ...fixture.proposalFiles,
+    'data/dated-facts/facts.json': JSON.stringify(changedSource, null, 2) + '\\n',
     'public/assets/dated-facts-data.js': renderAsset(changedSource),
     [fixture.page]: bakePage(fixture.baseFiles[fixture.page], [], changedSource, fixture.expectedBakeDay),
   };
@@ -369,6 +379,7 @@ test('publisher validates generated artifact content and exact PR identity befor
   assert.ok(publish.includes('gh api --paginate --slurp'));
   assert.ok(publish.includes('selectExistingProposal'));
   assert.ok(publish.includes('head=${owner}:${branch}'));
+  assert.ok(publish.includes("read(':data/dated-facts/facts.json')"));
   const initialSelection = publish.indexOf('existing=$(select_existing_pr "$old"');
   const draft = publish.indexOf('gh pr ready');
   const afterPushSelection = publish.indexOf('existing_after=$(select_existing_pr "$new_head"');

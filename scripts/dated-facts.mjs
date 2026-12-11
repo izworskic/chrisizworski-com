@@ -179,6 +179,10 @@ export function validateProposalArtifacts({
   delete proposalOther.facts;
   if (!isDeepStrictEqual(baseOther, proposalOther)) reject('only fact schedule/verification fields may change');
   if (!isDeepStrictEqual(baseData.pages, proposalData.pages)) reject('page definitions or phrase templates changed');
+  const canonicalBaseFacts = JSON.stringify(baseData, null, 2) + '\n';
+  const canonicalProposalFacts = JSON.stringify(proposalData, null, 2) + '\n';
+  if (baseFiles?.[DATA_REL] !== canonicalBaseFacts) reject('base facts.json is not canonical JSON');
+  if (proposalFiles?.[DATA_REL] !== canonicalProposalFacts) reject('facts.json is not canonical JSON for parsed proposal data');
 
   const baseIds = Object.keys(baseData.facts || {}).sort();
   const proposalIds = Object.keys(proposalData.facts || {}).sort();
@@ -409,8 +413,11 @@ export function selectExistingProposal(pulls, repository, branch, base = 'main',
   const pr = pulls[0];
   const headRepo = pr.head?.repo?.full_name || '';
   const baseRepo = pr.base?.repo?.full_name || '';
+  const headRepoId = pr.head?.repo?.id;
+  const baseRepoId = pr.base?.repo?.id;
   if (pr.state !== 'open' || headRepo !== repository || pr.head?.ref !== branch ||
-      baseRepo !== repository || pr.base?.ref !== base) {
+      baseRepo !== repository || pr.base?.ref !== base ||
+      !Number.isInteger(headRepoId) || !Number.isInteger(baseRepoId) || headRepoId !== baseRepoId) {
     throw new Error(
       `Refusing PR #${pr.number}: expected open head ${repository}:${branch} and base ${repository}:${base}; ` +
       `received ${headRepo}:${pr.head?.ref || ''} -> ${baseRepo}:${pr.base?.ref || ''}`

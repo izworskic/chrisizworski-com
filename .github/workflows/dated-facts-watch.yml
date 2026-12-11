@@ -170,8 +170,14 @@ jobs:
             if (!allowed.has(file)) throw Error('Proposal changed an unauthorized path: ' + file);
           }
           if (!changedPaths.includes('data/dated-facts/facts.json')) throw Error('Proposal must modify facts.json');
-          const baseFiles = { 'public/assets/dated-facts-data.js': read('HEAD:public/assets/dated-facts-data.js') };
-          const proposalFiles = { 'public/assets/dated-facts-data.js': read(':public/assets/dated-facts-data.js') };
+          const baseFiles = {
+            'data/dated-facts/facts.json': read('HEAD:data/dated-facts/facts.json'),
+            'public/assets/dated-facts-data.js': read('HEAD:public/assets/dated-facts-data.js'),
+          };
+          const proposalFiles = {
+            'data/dated-facts/facts.json': read(':data/dated-facts/facts.json'),
+            'public/assets/dated-facts-data.js': read(':public/assets/dated-facts-data.js'),
+          };
           for (const file of Object.keys(baseData.pages)) {
             baseFiles[file] = read('HEAD:' + file);
             proposalFiles[file] = changedPaths.includes(file) ? read(':' + file) : baseFiles[file];
