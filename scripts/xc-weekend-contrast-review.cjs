@@ -36,6 +36,7 @@ async function main(){
      const elements=[...document.querySelectorAll(selector)];
      if(!elements.length){missing.push(selector);continue;}
      for(const el of elements){
+      const beforeRecords=records.length;
       const walker=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);
       let node;
       while((node=walker.nextNode())){
@@ -48,6 +49,7 @@ async function main(){
        let opacity=1;for(let p=parent;p;p=p.parentElement)opacity*=Number(getComputedStyle(p).opacity||1);
        records.push({selector,text:node.textContent.trim().slice(0,90),color:style.color,fontSize:parseFloat(style.fontSize),fontWeight:parseInt(style.fontWeight,10)||400,opacity,rects});
       }
+      if(records.length===beforeRecords)missing.push(selector+' (no visible text line boxes)');
       for(const target of [el,...el.querySelectorAll('*')]){
        if(!saved.has(target))saved.set(target,target.getAttribute('style'));
        target.style.setProperty('color','transparent','important');
