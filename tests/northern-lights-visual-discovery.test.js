@@ -121,6 +121,22 @@ test("Northern Lights source and both derivatives match the catalog byte and SHA
   }
   assert.equal(entry.evidence.thumbnailReview.result, "PASS");
   assert.deepEqual(entry.evidence.thumbnailReview.widths, [160, 390, 600]);
+  assert.equal(entry.evidence.originalSource.bytes, 372168);
+  assert.equal(entry.evidence.originalSource.sha1, "6acc9ebb4f7c865b8cdafc3744ba618c9c80cd9c");
+  assert.equal(entry.evidence.originalSource.sha256, "2182d02d0df7d12d2b9c3f33bedf54a36e061288bb5569cd0276538b398f80a5");
+  assert.match(entry.evidence.originalSource.dateTaken, /^NOT GIVEN/);
+  assert.match(entry.rights, /Public domain/);
+  assert.equal(entry.creator, creator);
+  assert.deepEqual(entry.evidence.thumbnailReview.hashes.social, {
+    "160": "5ea51041421b6dff8540f40f62bf029145c32db60e7803e27ed023dfeb152bec",
+    "390": "40fadb093f68173bd009be259172183c0edb69c25c54905eb47cc77114f5696f",
+    "600": "5fa6c2be1a25b073f0cd936db5777709d6b07f471caa24d790a1cd2fc10751c4"
+  });
+  assert.deepEqual(entry.evidence.thumbnailReview.hashes.discover, {
+    "160": "98d4a6913c75381bf256f02dc39444d42e1bbc071a2257a308e5461e060a120d",
+    "390": "6592b5a89f84b5d221c61590b286888294506abbdd527e13a4a66712491eaa02",
+    "600": "9560708d67857cbda54af2397d40e7496f35f2dbfe780aa376de84e6122d8f3e"
+  });
 });
 
 test("Northern Lights retains its live decision layer, visible creator identity and archival photo credit", () => {
@@ -136,4 +152,16 @@ test("Northern Lights retains its live decision layer, visible creator identity 
   assert.ok(imageEntry, "Northern Lights image sitemap entry exists");
   assert.ok(imageEntry.includes(social), "image sitemap uses the social derivative");
   assert.ok(!imageEntry.includes("og-image.png"));
+  const scriptOpen = '<script type="application/ld+json">';
+  const scriptStart = html.indexOf(scriptOpen);
+  const scriptEnd = html.indexOf("</script>", scriptStart);
+  const pageSchema = JSON.parse(html.slice(scriptStart + scriptOpen.length, scriptEnd));
+  const webPage = pageSchema["@graph"].find(item => item["@type"] === "WebPage");
+  assert.equal(webPage.dateModified, "2026-12-11");
+  for (const sitemapPath of ["public/sitemap.xml", "public/sitemap-aurora-states.xml"]) {
+    const xml = read(sitemapPath);
+    const routeIndex = xml.indexOf(`<loc>${canonical}</loc>`);
+    assert.ok(routeIndex >= 0, sitemapPath + " contains the canonical route");
+    assert.match(xml.slice(routeIndex, routeIndex + 200), /<lastmod>2026-12-11<\\/lastmod>/, sitemapPath + " freshness matches the page");
+  }
 });
