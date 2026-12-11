@@ -314,12 +314,12 @@ async function makeArtifactFixture() {
   proposalData.facts.fixture.watch.expect = ['5.50', '6.50'];
   const baseHtml = '<!doctype html><html><head><meta charset="utf-8"></head><body>Rates</body></html>';
   const baseFiles = {
-    'data/dated-facts/facts.json': JSON.stringify(baseData, null, 2) + '\\n',
+    'data/dated-facts/facts.json': JSON.stringify(baseData, null, 2) + '\n',
     'public/assets/dated-facts-data.js': renderAsset(baseData),
     [page]: baseHtml,
   };
   const proposalFiles = {
-    'data/dated-facts/facts.json': JSON.stringify(proposalData, null, 2) + '\\n',
+    'data/dated-facts/facts.json': JSON.stringify(proposalData, null, 2) + '\n',
     'public/assets/dated-facts-data.js': renderAsset(proposalData),
     [page]: bakePage(baseHtml, [], proposalData, expectedBakeDay),
   };
@@ -342,7 +342,7 @@ test('artifact validator accepts generated outputs and rejects semantic JS or HT
   assert.throws(() => validateProposalArtifacts({ ...fixture, proposalFiles: badJson }), /facts.json is not canonical/);
 
   const badAsset = { ...fixture.proposalFiles };
-  badAsset['public/assets/dated-facts-data.js'] += '\\nthrow new Error("untrusted artifact");\\n';
+  badAsset['public/assets/dated-facts-data.js'] += '\nthrow new Error("untrusted artifact");\n';
   assert.throws(() => validateProposalArtifacts({ ...fixture, proposalFiles: badAsset }), /generated data asset/);
 
   const badHtml = { ...fixture.proposalFiles };
@@ -357,7 +357,7 @@ test('artifact validator rejects fact metadata edits and unaccounted generated p
   changedSource.facts.fixture.source.url = 'https://attacker.invalid/other';
   const changedFiles = {
     ...fixture.proposalFiles,
-    'data/dated-facts/facts.json': JSON.stringify(changedSource, null, 2) + '\\n',
+    'data/dated-facts/facts.json': JSON.stringify(changedSource, null, 2) + '\n',
     'public/assets/dated-facts-data.js': renderAsset(changedSource),
     [fixture.page]: bakePage(fixture.baseFiles[fixture.page], [], changedSource, fixture.expectedBakeDay),
   };
