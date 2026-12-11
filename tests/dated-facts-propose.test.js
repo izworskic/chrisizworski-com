@@ -452,7 +452,7 @@ test('effectiveDateProblems rejects a later appended correction while the old ef
     'Correction: Phase II rate adjustments will now take effect on March 1, 2027.',
   ].join('\n');
   assert.deepEqual(effectiveDateProblems(fact, source, text), [check]);
-  const repeatedOldText = [check.expect, 'Correction: The new date for Phase II rate adjustments is March 1, 2027.', check.expect].join('\\n');
+  const repeatedOldText = [check.expect, 'Correction: The new date for Phase II rate adjustments is March 1, 2027.', check.expect].join('\n');
   assert.deepEqual(effectiveDateProblems(fact, source, repeatedOldText), [check]);
   const updatedDateText = check.expect + '\nUpdated date: March 1, 2027.';
   assert.deepEqual(effectiveDateProblems(fact, source, updatedDateText), [check]);
@@ -494,12 +494,12 @@ async function rebuildArtifactFixture(fixture) {
   const { renderAsset, bakePage } = await mod();
   const baseFiles = {
     ...fixture.baseFiles,
-    'data/dated-facts/facts.json': JSON.stringify(fixture.baseData, null, 2) + '\\n',
+    'data/dated-facts/facts.json': JSON.stringify(fixture.baseData, null, 2) + '\n',
     'public/assets/dated-facts-data.js': renderAsset(fixture.baseData),
   };
   const proposalFiles = {
     ...fixture.proposalFiles,
-    'data/dated-facts/facts.json': JSON.stringify(fixture.proposalData, null, 2) + '\\n',
+    'data/dated-facts/facts.json': JSON.stringify(fixture.proposalData, null, 2) + '\n',
     'public/assets/dated-facts-data.js': renderAsset(fixture.proposalData),
   };
   const changedPaths = ['data/dated-facts/facts.json'];
@@ -630,7 +630,7 @@ test('effectiveDateProblems detects a correction before retained historical word
   const text = [
     'Correction: Phase II rate adjustments will now take effect on March 1, 2027.',
     'Archived wording: ' + check.expect,
-  ].join('\\n');
+  ].join('\n');
   assert.deepEqual(effectiveDateProblems(fact, source, text), [check]);
 });
 
