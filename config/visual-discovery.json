@@ -534,7 +534,65 @@
             ]
           }
         },
-        "thumbnailReview": "pass",
+        "thumbnailReview": {
+          "reviewedAt": "2026-12-11",
+          "result": "PASS",
+          "method": "Visual inspection of the six actual JPEG thumbnails generated from the committed derivatives; exact dimensions and SHA-256 values recorded.",
+          "widths": [
+            160,
+            390,
+            600
+          ],
+          "results": {
+            "social": {
+              "160": [
+                160,
+                84,
+                2672
+              ],
+              "390": [
+                390,
+                205,
+                9500
+              ],
+              "600": [
+                600,
+                315,
+                22293
+              ]
+            },
+            "discover": {
+              "160": [
+                160,
+                90,
+                2831
+              ],
+              "390": [
+                390,
+                219,
+                10094
+              ],
+              "600": [
+                600,
+                338,
+                23664
+              ]
+            }
+          },
+          "hashes": {
+            "social": {
+              "160": "5ea51041421b6dff8540f40f62bf029145c32db60e7803e27ed023dfeb152bec",
+              "390": "40fadb093f68173bd009be259172183c0edb69c25c54905eb47cc77114f5696f",
+              "600": "5fa6c2be1a25b073f0cd936db5777709d6b07f471caa24d790a1cd2fc10751c4"
+            },
+            "discover": {
+              "160": "98d4a6913c75381bf256f02dc39444d42e1bbc071a2257a308e5461e060a120d",
+              "390": "6592b5a89f84b5d221c61590b286888294506abbdd527e13a4a66712491eaa02",
+              "600": "9560708d67857cbda54af2397d40e7496f35f2dbfe780aa376de84e6122d8f3e"
+            }
+          },
+          "notes": "The auroral band remains clearly recognizable at 160 px. The 390 and 600 px versions retain the green band, magenta edge, stars and dark snowy horizon. No crop distortion, subject loss or misleading forecast overlay. The first candidate was rejected because its aurora became indistinct at 160 px."
+        },
         "sourceInspectionRun": {
           "id": 48876541912,
           "url": "https://github.com/izworskic/chrisizworski-com/actions/runs/48876541912",
@@ -560,7 +618,19 @@
         "publication": "not approved",
         "ownerPreviewInspection": "pending",
         "renderedAcceptance": "standalone-image-pass; exact-head hosted preview pending",
-        "productionVerification": "PENDING"
+        "productionVerification": "PENDING",
+        "ownerPhotoSearch": "The repository photo gallery and public asset tree contained no owner-authored aurora/northern-lights photograph. A documented public-domain U.S. Fish & Wildlife Service photograph was selected instead.",
+        "freshnessRun": {
+          "id": 48878881032,
+          "url": "https://github.com/izworskic/chrisizworski-com/actions/runs/48878881032",
+          "result": "success",
+          "commit": "883f40613f1c93578d15be81fd02f1dd1e4d8083",
+          "dateModified": "2026-12-11",
+          "synchronizedSitemaps": [
+            "public/sitemap.xml",
+            "public/sitemap-aurora-states.xml"
+          ]
+        }
       }
     },
     {
