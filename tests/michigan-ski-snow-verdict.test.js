@@ -52,12 +52,20 @@ test('NOHRSC Identify parser distinguishes positive, zero and missing raster val
  const zero=apiTest.parseNohrsc({results:[{attributes:{'Raster.ServicePixelValue':0,idp_validtime:valid}}]});
  const blank=apiTest.parseNohrsc({results:[{attributes:{'Raster.ServicePixelValue':'',idp_validtime:valid}}]});
  const missing=apiTest.parseNohrsc({results:[]});
+ const untimedZero=apiTest.parseNohrsc({results:[{attributes:{'Raster.ServicePixelValue':0}}]});
+ const untimedPositive=apiTest.parseNohrsc({results:[{attributes:{'Raster.ServicePixelValue':'0.47'}}]});
  assert.equal(positive.available,true);
  assert.equal(positive.depthMeters,.47);
  assert.equal(zero.available,true);
  assert.equal(zero.depthMeters,0);
  assert.equal(blank.available,false);
  assert.equal(missing.available,false);
+ assert.equal(untimedZero.available,false);
+ assert.equal(untimedZero.depthMeters,null);
+ assert.equal(untimedZero.reason,'MISSING_ANALYSIS_TIME');
+ assert.equal(untimedPositive.available,false);
+ assert.equal(untimedPositive.depthMeters,null);
+ assert.equal(untimedPositive.reason,'MISSING_ANALYSIS_TIME');
 });
 test('missing NWS station temperature is not interpreted as zero degrees',()=>{
  const observation=apiTest.observationSummary({properties:{temperature:{value:null},timestamp:'2026-12-10T22:00:00Z',textDescription:'Unknown'}});

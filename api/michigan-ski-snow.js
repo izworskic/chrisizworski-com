@@ -45,7 +45,8 @@ function parseNohrsc(json){
   if(!Number.isFinite(depthMeters)||depthMeters<0)return {available:false,depthMeters:null,validTime:null,reason:'INVALID_RASTER_VALUE'};
   const attrs=hit.attributes;
   const validTime=epoch(attrs.idp_validtime||attrs.validTime||attrs.ValidTime||null);
-  return {available:true,depthMeters,validTime:validTime===null?null:new Date(validTime).toISOString(),reason:validTime===null?'MISSING_ANALYSIS_TIME':null};
+  if(validTime===null)return {available:false,depthMeters:null,validTime:null,reason:'MISSING_ANALYSIS_TIME'};
+  return {available:true,depthMeters,validTime:new Date(validTime).toISOString(),reason:null};
 }
 async function fetchNohrsc(resort){
   try{return parseNohrsc(await fetchJson(identifyUrl(resort),7000));}

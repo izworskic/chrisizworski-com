@@ -47,7 +47,10 @@ const results=[];
       const robots=await page.locator('meta[name="robots"]').getAttribute('content');
       assert.match(robots||'',/noindex/,target.key+' '+width+' '+mode.key+' fixture noindex');
       assert.equal(await page.locator('.ski-snow-grade').first().innerText(),mode.grade,target.key+' '+width+' '+mode.key+' verdict');
-      if(mode.key==='stale')assert.ok(await page.locator('.ski-snow-stale-note').count()>0,target.key+' stale source note');
+      if(mode.key==='stale'){
+       assert.ok(await page.locator('.ski-snow-stale-note').count()>0,target.key+' stale source note');
+       assert.match(await cards.first().locator('.ski-snow-metrics').innerText(),/Last NOHRSC depth \(stale\)/,target.key+' stale depth is not labelled current');
+      }
       if(mode.key==='warm-rain'&&(target.key==='hub'||target.key==='boyne')){
        const boyne=target.key==='hub'?page.locator('.ski-snow-card').filter({hasText:'Boyne Mountain'}):cards.first();
        assert.ok((await boyne.innerText()).includes('Open on manmade snow — no natural base.'),target.key+' manmade snow disclosure');
@@ -58,6 +61,11 @@ const results=[];
       assert.equal(await page.locator('.ski-snow-fixture-banner').count(),0);
       const sourceText=await cards.first().locator('.ski-snow-source-times').innerText();
       assert.match(sourceText,/NOHRSC/,target.key+' live NOHRSC timestamp/source');
+      if(sourceText.includes('NOHRSC analysis time unavailable')){
+       const cardText=await cards.first().innerText();
+       assert.match(cardText,/Natural snow depth\s+not available/,target.key+' untimed NOHRSC value is not displayed as zero');
+       assert.doesNotMatch(cardText,/latest NOHRSC analysis shows no natural depth/i,target.key+' untimed raster is not described as a measured zero');
+      }
       assert.match(sourceText,/NWS/,target.key+' live NWS timestamp/source');
       assert.ok(await cards.first().locator('.ski-snow-links a').count()>=2,target.key+' live source links');
      }
