@@ -461,7 +461,7 @@ function sourceDateMentions(text) {
 /** A later correction is conflicting even when the old expected sentence remains on the page. */
 function hasSupersedingEffectiveDate(check, source, fact, text) {
   if (typeof check?.expect !== 'string' || typeof text !== 'string') return false;
-  const expectedAt = text.lastIndexOf(check.expect);
+  const expectedAt = text.indexOf(check.expect);
   if (expectedAt < 0) return false;
   const expectedEnd = expectedAt + check.expect.length;
   const correctionCue = /\b(?:correct\w*|supersed\w*|amend\w*|postpon\w*|delay\w*|reschedul\w*|revis\w*|mov\w*|chang\w*|updat\w*|instead|new\s+(?:effective\s+)?date)\b/i;
