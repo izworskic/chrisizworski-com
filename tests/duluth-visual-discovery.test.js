@@ -140,7 +140,7 @@ test("Duluth source, derivatives and six thumbnails match catalog byte and SHA-2
   assert.match(entry.rights, /Public domain.*EPA Great Lakes National Program Office.*credit/i);
   assert.equal(entry.creator, "U.S. Army Corps of Engineers (photographer unknown)");
   assert.match(entry.creditText, /U\.S\. EPA Great Lakes National Program Office/);
-  assert.match(entry.date, /date of image unknown/i);
+  assert.match(entry.date, /image date is unknown/i);
   assert.deepEqual(entry.evidence.workingMaster.crop, [0, 100, 2860, 1709]);
   assert.equal(entry.evidence.sourceInspectionRun.result, "success");
   assert.equal(entry.evidence.renderRun.result, "success");
@@ -163,7 +163,9 @@ test("Duluth retains its live AIS, map, camera and Chris identity surfaces", () 
     "/assets/tool-engagement.js"
   ]) assert.ok(html.includes(script), "existing live script remains: " + script);
   assert.ok(html.includes('Built by <a href="/chris-izworski/">Chris Izworski</a>'));
+  assert.match(html, /<img src="\/assets\/visual-discovery\/duluth-canal-park-source\.webp"/);
   assert.match(html, /Edgar B\. Speer passes beneath Duluth's Aerial Lift Bridge/);
+  assert.match(html, /U\.S\. EPA Great Lakes National Program Office image collection/);
   assert.match(html, /It does not show current conditions or live vessel positions/);
   assert.ok(html.includes(commons));
   assert.ok(html.includes(license));
