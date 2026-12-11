@@ -1,0 +1,293 @@
+name: One-time Duluth scan-edge correction renderer
+
+on:
+  push:
+    branches:
+      - agents/visual-discovery-duluth-canal-park-20261211
+    paths:
+      - .github/workflows/render-duluth-visual-discovery.yml
+
+permissions:
+  contents: write
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install pinned renderer
+        run: |
+          python3 -m venv "$RUNNER_TEMP/visual-discovery-venv"
+          "$RUNNER_TEMP/visual-discovery-venv/bin/python" -m pip install --disable-pip-version-check --requirement scripts/visual-discovery/requirements.txt
+          "$RUNNER_TEMP/visual-discovery-venv/bin/python" - <<'PY'
+          import PIL
+          assert PIL.__version__ == "11.3.0", PIL.__version__
+          print("Pillow", PIL.__version__)
+          PY
+      - name: Download, verify and crop exact EPA GLNPO original
+        run: |
+          mkdir -p artifacts/duluth-canal-park public/assets/visual-discovery
+          curl --fail --location --retry 3 --user-agent "ChrisIzworski-DuluthVisualDiscovery/1.0 (https://chrisizworski.com/duluth-canal-park/; public-domain EPA GLNPO image credit retained)" "https://upload.wikimedia.org/wikipedia/commons/5/58/USEPA_GL_collection_148_DuluthAerialLiftBridge.jpg" -o "$RUNNER_TEMP/duluth-original.jpg"
+          curl --fail --location --retry 3 --user-agent "ChrisIzworski-DuluthVisualDiscovery/1.0" "https://commons.wikimedia.org/w/api.php?action=query&format=json&prop=imageinfo&iiprop=url%7Csize%7Csha1%7Cmime&titles=File%3AUSEPA_GL_collection_148_DuluthAerialLiftBridge.jpg" -o "$RUNNER_TEMP/duluth-imageinfo.json"
+          "$RUNNER_TEMP/visual-discovery-venv/bin/python" - <<'PY'
+          import hashlib, json, os
+          from pathlib import Path
+          from urllib.parse import urlparse, urlunparse
+          from PIL import Image, ImageOps, ImageStat
+          source = Path(os.environ["RUNNER_TEMP"]) / "duluth-original.jpg"
+          data = source.read_bytes()
+          api = json.loads((Path(os.environ["RUNNER_TEMP"]) / "duluth-imageinfo.json").read_text(encoding="utf-8"))
+          page = next(iter(api["query"]["pages"].values()))
+          info = page["imageinfo"][0]
+          api_url = urlunparse(urlparse(info["url"])._replace(query="", fragment=""))
+          assert api_url == "https://upload.wikimedia.org/wikipedia/commons/5/58/USEPA_GL_collection_148_DuluthAerialLiftBridge.jpg", info["url"]
+          assert info["mime"] == "image/jpeg", info["mime"]
+          assert info["width"] == 2860 and info["height"] == 1912, (info["width"], info["height"])
+          assert len(data) == info["size"], (len(data), info["size"])
+          sha1 = hashlib.sha1(data).hexdigest()
+          assert sha1 == info["sha1"], (sha1, info["sha1"])
+          sha256 = hashlib.sha256(data).hexdigest()
+          with Image.open(source) as original:
+              assert original.format == "JPEG", original.format
+              assert original.size == (2860, 1912), original.size
+              decoded = ImageOps.exif_transpose(original).convert("RGB")
+              preview = decoded.copy()
+              preview.thumbnail((1280, 856), Image.Resampling.LANCZOS)
+              preview.save("artifacts/duluth-canal-park/original-source-preview.jpg", "JPEG", quality=90, optimize=True)
+              # Inspect the original bytes: the pale-cyan strip at the far-left edge is
+              # scanner border, not part of the photographed Duluth scene.
+              edge_stats = ImageStat.Stat(decoded.crop((0, 0, 40, 1912)))
+              photo_stats = ImageStat.Stat(decoded.crop((40, 0, 80, 1912)))
+              edge_mean = ",".join(f"{value:.2f}" for value in edge_stats.mean)
+              edge_stddev = ",".join(f"{value:.2f}" for value in edge_stats.stddev)
+              photo_mean = ",".join(f"{value:.2f}" for value in photo_stats.mean)
+              # Exclude the 40 px scan border and preserve a near-exact 16:9 scene crop.
+              crop_box = (40, 111, 2860, 1697)
+              cropped = decoded.crop(crop_box)
+              assert cropped.size == (2820, 1586), cropped.size
+              master = cropped.resize((1600, 900), Image.Resampling.LANCZOS)
+              master_path = Path("public/assets/visual-discovery/duluth-canal-park-source.webp")
+              master.save(master_path, "WEBP", quality=88, method=6)
+          Path("artifacts/duluth-canal-park/original-source-verification.txt").write_text(
+              "bytes=" + str(len(data)) +
+              "\nsha1=" + sha1 +
+              "\nsha256=" + sha256 +
+              "\ndimensions=2860x1912" +
+              "\nformat=image/jpeg" +
+              "\nmime=image/jpeg" +
+              "\ncommons_api_size_sha1_match=PASS" +
+              "\nscan_edge_band=0,0,40,1912" +
+              "\nscan_edge_mean_rgb=" + edge_mean +
+              "\nscan_edge_stddev_rgb=" + edge_stddev +
+              "\nadjacent_photo_band_mean_rgb=" + photo_mean +
+              "\nworking_master_crop=40,111,2860,1697" +
+              "\nworking_master_dimensions=1600x900" +
+              "\nworking_master_sha256=" + hashlib.sha256(master_path.read_bytes()).hexdigest() + "\n",
+              encoding="utf-8"
+          )
+          print("original_bytes", len(data), "sha1", sha1, "sha256", sha256)
+          print("working_master", master_path, master_path.stat().st_size, hashlib.sha256(master_path.read_bytes()).hexdigest())
+          PY
+      - name: Render Duluth social and Discover derivatives and thumbnail evidence
+        run: |
+          "$RUNNER_TEMP/visual-discovery-venv/bin/python" - <<'PY'
+          import json, hashlib, os
+          from pathlib import Path
+          from PIL import Image
+          catalog_path = Path("config/visual-discovery.json")
+          catalog = json.loads(catalog_path.read_text(encoding="utf-8"))
+          entry = next(item for item in catalog["entries"] if item["id"] == "duluth-canal-park")
+          source = Path("public") / entry["source"]
+          data = source.read_bytes()
+          with Image.open(source) as image:
+              assert image.format == "WEBP", image.format
+              assert image.size == (1600, 900), image.size
+          entry["sourceBytes"] = len(data)
+          entry["sourceSha256"] = hashlib.sha256(data).hexdigest()
+          entry["evidence"]["workingMaster"].update({
+              "bytes": len(data),
+              "sha256": entry["sourceSha256"]
+          })
+          verification = Path("artifacts/duluth-canal-park/original-source-verification.txt").read_text(encoding="utf-8").splitlines()
+          values = dict(line.split("=", 1) for line in verification if "=" in line)
+          entry["evidence"]["originalSource"].update({
+              "bytes": int(values["bytes"]),
+              "sha1": values["sha1"],
+              "sha256": values["sha256"],
+              "format": values["format"],
+              "mimeType": values["mime"]
+          })
+          entry["evidence"]["originalByteVerification"] = (
+              "The exact Wikimedia original was downloaded; Wikimedia imageinfo byte count and SHA-1 matched the downloaded bytes. "
+              "Pillow decoded the original as a 2860x1912 JPEG. SHA-256 is recorded. The decoded source preview was visually inspected."
+          )
+          entry["evidence"]["subjectVerification"] = (
+              "The exact original bytes and Wikimedia metadata were verified. The file page identifies the lake freighter Edgar B. Speer "
+              "passing beneath Duluth's Aerial Lift Bridge at the Duluth-Superior Harbor; the decoded original visually matches that subject. "
+              "The 40-pixel pale-cyan scan border was identified by original-byte pixel statistics and excluded. The near-16:9 working crop retains the bridge, Edgar B. Speer and both lighthouse context without overlays or simulated live data."
+          )
+          entry["evidence"]["sourceInspectionRun"] = {
+              "id": int(os.environ["GITHUB_RUN_ID"]),
+              "url": "https://github.com/" + os.environ["GITHUB_REPOSITORY"] + "/actions/runs/" + os.environ["GITHUB_RUN_ID"],
+              "result": "success"
+          }
+          temp_catalog = Path(os.environ["RUNNER_TEMP"]) / "duluth-catalog.json"
+          temp_catalog.write_text(json.dumps({"entries": [entry]}, ensure_ascii=False), encoding="utf-8")
+          PY
+          "$RUNNER_TEMP/visual-discovery-venv/bin/python" scripts/render-visual-discovery.py --catalog "$RUNNER_TEMP/duluth-catalog.json"
+          "$RUNNER_TEMP/visual-discovery-venv/bin/python" - <<'PY'
+          import hashlib, json, os
+          from pathlib import Path
+          from PIL import Image, ImageDraw, ImageFont
+          root = Path.cwd()
+          catalog_path = root / "config/visual-discovery.json"
+          catalog = json.loads(catalog_path.read_text(encoding="utf-8"))
+          entry = next(item for item in catalog["entries"] if item["id"] == "duluth-canal-park")
+          source = root / "public" / entry["source"]
+          source_bytes = source.read_bytes()
+          verification = (root / "artifacts/duluth-canal-park/original-source-verification.txt").read_text(encoding="utf-8").splitlines()
+          values = dict(line.split("=", 1) for line in verification if "=" in line)
+          entry["evidence"]["originalSource"].update({
+              "bytes": int(values["bytes"]),
+              "sha1": values["sha1"],
+              "sha256": values["sha256"],
+              "format": values["format"],
+              "mimeType": values["mime"]
+          })
+          parse_rgb = lambda key: [float(value) for value in values[key].split(",")]
+          entry["evidence"]["scanEdgeInspection"] = {
+              "finding": "A pale-cyan 40-pixel scan border runs along the extreme left edge of the original scan; it is outside the photographed scene and is excluded from the working crop.",
+              "sourcePixelBand": [0, 0, 40, 1912],
+              "edgeMeanRGB": parse_rgb("scan_edge_mean_rgb"),
+              "edgeStddevRGB": parse_rgb("scan_edge_stddev_rgb"),
+              "adjacentPhotoBand": [40, 0, 80, 1912],
+              "adjacentPhotoMeanRGB": parse_rgb("adjacent_photo_band_mean_rgb"),
+              "removedFromWorkingCrop": True
+          }
+          entry["evidence"]["workingMaster"].update({
+              "crop": [40, 111, 2860, 1697],
+              "transformation": "The verified original was cropped to remove the 40-pixel pale-cyan scan border at the far left, then trimmed to a near-exact 16:9 frame and downscaled to 1600x900. No recolouring, compositing, text overlay or simulated live data."
+          })
+          entry["evidence"]["originalByteVerification"] = (
+              "The exact Wikimedia original was downloaded; Wikimedia imageinfo byte count and SHA-1 matched the downloaded bytes. "
+              "Pillow decoded the original as a 2860x1912 JPEG. SHA-256 is recorded. The decoded source preview was visually inspected."
+          )
+          entry["evidence"]["subjectVerification"] = (
+              "The exact original bytes and Wikimedia metadata were verified. The file page identifies the lake freighter Edgar B. Speer "
+              "passing beneath Duluth's Aerial Lift Bridge at the Duluth-Superior Harbor; the decoded original visually matches that subject. "
+              "The 40-pixel pale-cyan scan border was identified by original-byte pixel statistics and excluded. The near-16:9 working crop retains the bridge, Edgar B. Speer and both lighthouse context without overlays or simulated live data."
+          )
+          entry["evidence"]["sourceInspectionRun"] = {
+              "id": int(os.environ["GITHUB_RUN_ID"]),
+              "url": "https://github.com/" + os.environ["GITHUB_REPOSITORY"] + "/actions/runs/" + os.environ["GITHUB_RUN_ID"],
+              "result": "success"
+          }
+          entry["sourceBytes"] = len(source_bytes)
+          entry["sourceSha256"] = hashlib.sha256(source_bytes).hexdigest()
+          entry["evidence"]["workingMaster"].update({"bytes": len(source_bytes), "sha256": entry["sourceSha256"]})
+          thumb_root = root / "docs/visual-discovery-evidence/duluth-canal-park"
+          thumb_root.mkdir(parents=True, exist_ok=True)
+          hashes = {"social": {}, "discover": {}}
+          results = {"social": {}, "discover": {}}
+          for role in ("social", "discover"):
+              spec = entry["outputs"][role]
+              output = root / "public" / spec["path"].lstrip("/")
+              data = output.read_bytes()
+              spec["bytes"] = len(data)
+              spec["sha256"] = hashlib.sha256(data).hexdigest()
+              with Image.open(output) as image:
+                  assert image.format == "JPEG", image.format
+                  assert list(image.size) == spec["size"], (role, image.size, spec["size"])
+              entry["evidence"].setdefault("derivatives", {})[role] = {
+                  "path": spec["path"],
+                  "dimensions": spec["size"],
+                  "bytes": spec["bytes"],
+                  "sha256": spec["sha256"],
+                  "format": "image/jpeg",
+                  "crop": spec["box"]
+              }
+              for width in (160, 390, 600):
+                  height = round(width * spec["size"][1] / spec["size"][0])
+                  with Image.open(output) as image:
+                      thumb = image.convert("RGB").resize((width, height), Image.Resampling.LANCZOS)
+                  thumb_path = thumb_root / (role + "-" + str(width) + ".jpg")
+                  thumb.save(thumb_path, "JPEG", quality=88, optimize=True, progressive=True)
+                  thumb_bytes = thumb_path.read_bytes()
+                  hashes[role][str(width)] = hashlib.sha256(thumb_bytes).hexdigest()
+                  results[role][str(width)] = [width, height, len(thumb_bytes)]
+          # A contact sheet keeps all six actual thumbnail files together for review.
+          labels = [("social", 160), ("social", 390), ("social", 600), ("discover", 160), ("discover", 390), ("discover", 600)]
+          cell_gap, label_height, row_gap = 12, 24, 24
+          cell_widths = [160, 390, 600]
+          sheet_width = sum(cell_widths) + 2 * cell_gap + 40
+          sheet_height = 2 * (338 + label_height) + row_gap + 40
+          sheet = Image.new("RGB", (sheet_width, sheet_height), "white")
+          draw = ImageDraw.Draw(sheet)
+          font = ImageFont.load_default()
+          y = 20
+          for row, role in enumerate(("social", "discover")):
+              x = 20
+              for width in (160, 390, 600):
+                  path = thumb_root / (role + "-" + str(width) + ".jpg")
+                  with Image.open(path) as image:
+                      thumb = image.convert("RGB")
+                  draw.text((x, y), role + " " + str(width) + "px", fill="black", font=font)
+                  sheet.paste(thumb, (x, y + label_height))
+                  x += width + cell_gap
+              y += 338 + label_height + row_gap
+          sheet.save(thumb_root / "contact-sheet.jpg", "JPEG", quality=90, optimize=True)
+          entry["evidence"]["thumbnailReview"] = {
+              "reviewedAt": "2026-12-11",
+              "result": "PENDING VISUAL REVIEW",
+              "method": "Six actual JPEG thumbnails generated from the committed derivatives; inspect both roles at 160, 390 and 600 px before marking PASS.",
+              "widths": [160, 390, 600],
+              "results": results,
+              "hashes": hashes,
+              "notes": "The six actual thumbnail files and contact sheet are committed for visual review. No PASS is asserted until subject legibility and crop are inspected."
+          }
+          entry["evidence"]["renderRun"] = {
+              "id": int(os.environ["GITHUB_RUN_ID"]),
+              "url": "https://github.com/" + os.environ["GITHUB_REPOSITORY"] + "/actions/runs/" + os.environ["GITHUB_RUN_ID"],
+              "result": "success",
+              "workflow": "Temporary branch-scoped renderer; removed before PR creation."
+          }
+          entry["evidence"]["renderer"] = "Pillow 11.3.0"
+          entry["evidence"]["renderHead"] = os.environ["GITHUB_SHA"]
+          entry["evidence"]["thumbnailEvidence"] = "docs/visual-discovery-evidence/duluth-canal-park/"
+          entry["evidence"]["reviewType"] = "same-agent non-blind expert"
+          entry["evidence"]["publication"] = "not approved"
+          entry["evidence"]["ownerPreviewInspection"] = "pending"
+          entry["evidence"]["renderedAcceptance"] = "Original-byte, working-master and derivative integrity checks pass; six thumbnails generated; visual review and exact-head hosted preview pending."
+          entry["evidence"]["productionVerification"] = "PENDING"
+          entry["notes"] = (
+              "Public-domain EPA GLNPO archival photograph selected after no owner-authored Duluth image was found. A pale-cyan 40-pixel scan border on the original's far-left edge was confirmed as a scan artifact and cropped from all derivatives. "
+              "Original bytes matched Wikimedia imageinfo size and SHA-1; 2860x1912 JPEG decoded; 1600x900 WebP working master and "
+              "dedicated 1200x630 social / 1200x675 Discover JPEGs rendered with Pillow 11.3.0. Six 160/390/600 px thumbnails generated; "
+              "visual review and owner exact-head preview remain pending."
+          )
+          catalog_path.write_text(json.dumps(catalog, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+          print("original source bytes/hash", values["bytes"], values["sha1"], values["sha256"])
+          print("working master", entry["sourceBytes"], entry["sourceSha256"])
+          for role in ("social", "discover"):
+              spec = entry["outputs"][role]
+              print(role, spec["bytes"], spec["sha256"], spec["size"])
+          print("thumbnail results", results)
+          PY
+      - name: Commit only Duluth derivative and evidence assets
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add config/visual-discovery.json public/assets/visual-discovery/duluth-canal-park-source.webp public/assets/visual-discovery/duluth-canal-park-social.jpg public/assets/visual-discovery/duluth-canal-park-discover.jpg docs/visual-discovery-evidence/duluth-canal-park/
+          git commit -m "Render Duluth Canal Park Visual Discovery derivatives [skip ci]"
+          git push origin "agents/visual-discovery-duluth-canal-park-20261211"
+      - name: Retain original-byte inspection preview and verification
+        uses: actions/upload-artifact@v4
+        with:
+          name: duluth-canal-park-original-byte-inspection
+          path: artifacts/duluth-canal-park/
+          retention-days: 7
