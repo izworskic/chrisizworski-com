@@ -1,21 +1,55 @@
-const test=require("node:test");
-const assert=require("node:assert/strict");
-const fs=require("node:fs");
-const path=require("node:path");
-const {matches,verdict,parseFilters,filtersSearch}=require("../public/assets/michigan-xc-weekend.js");
-const now=Date.parse("2026-12-11T15:00:00Z");
-const at=hours=>new Date(now-hours*3600000).toISOString();
-const sample={trailId:"forbush",report:"open",reportTime:at(2),operatorConfirmed:true,forecastChecked:true,now};
-test("fresh user-confirmed report and reviewed forecast supports planning only",()=>{const v=verdict(sample);assert.equal(v.state,"go");assert.match(v.detail,/Recheck before departure/);assert.equal(v.ageHours,2);});
-test("fresh operator closure dominates favorable forecast",()=>assert.equal(verdict({...sample,report:"closed"}).state,"no-go"));
-test("unknown, missing, future and unconfirmed operator evidence never produce GO",()=>{for(const change of [{report:"unknown"},{reportTime:""},{reportTime:"bad"},{reportTime:at(-1)},{operatorConfirmed:false},{forecastChecked:false},{trailId:"unknown"}])assert.equal(verdict({...sample,...change}).state,"caution");assert.equal(verdict({...sample,reportTime:""}).ageHours,null);});
-test("an older report requires explicit confirmation that it still applies to the planned visit",()=>{assert.equal(verdict({...sample,reportTime:at(37),operatorConfirmed:false}).state,"caution");assert.equal(verdict({...sample,reportTime:at(37),operatorConfirmed:true}).state,"go");});
-test("a user-confirmed current closure is NO-GO; an unconfirmed closure is CAUTION",()=>{assert.equal(verdict({...sample,report:"closed"}).state,"no-go");assert.equal(verdict({...sample,report:"closed",operatorConfirmed:false}).state,"caution");});
-test("filter selection never invents amenities and an empty result is valid",()=>{assert.deepEqual(matches("all","snowmaking").map(t=>t.id),["huron","forbush"]);assert.deepEqual(matches("up","snowmaking"),[]);assert.equal(matches("north","skate").some(t=>t.id==="wildwood"),false);assert.equal(matches("all","all").length,8);});
-test("static no-JS plan, separate evidence links and identity",()=>{const h=fs.readFileSync(path.join(__dirname,"../public/michigan-cross-country-skiing/index.html"),"utf8");assert.match(h,/id="xc-weekend-planner"/);assert.match(h,/CAUTION · Unverified/);assert.match(h,/Observed snowfall/);assert.match(h,/Weekend forecast/);assert.match(h,/Built by <a href="\/chris-izworski\/">Chris Izworski/);assert.match(h,/<noscript>/);});
-
-test("the initial filter is neutral and exposes all eight trail records",()=>{const h=fs.readFileSync(path.join(__dirname,"../public/michigan-cross-country-skiing/index.html"),"utf8");const fit=h.match(/<select id="xc-fit">([\s\S]*?)<\/select>/);assert.ok(fit);assert.match(fit[1],/<option value="all">Any trail capability<\/option>/);assert.equal(matches("all","all").length,8);});
-test("region and capability filters round-trip through validated shareable URL state",()=>{assert.deepEqual(parseFilters("?region=north&fit=classic"),{region:"north",fit:"classic"});assert.equal(filtersSearch("","north","classic"),"?region=north&fit=classic");assert.deepEqual(parseFilters("?region=invalid&fit=bad"),{region:"all",fit:"all"});assert.equal(filtersSearch("?region=up&fit=lighted&utm_source=qa","all","all"),"?utm_source=qa");});
-test("the Nordic surface illustration is accessible and qualified as illustrative",()=>{const h=fs.readFileSync(path.join(__dirname,"../public/michigan-cross-country-skiing/index.html"),"utf8");assert.match(h,/id="xc-track-surface-diagram"/);assert.match(h,/aria-labelledby="xc-track-surface-title xc-track-surface-desc"/);assert.match(h,/id="xc-track-surface-desc"/);assert.match(h,/not a trail map or a current grooming report/i);});
-
-test("the trail surface legend is an explicitly named accessible group",()=>{const h=fs.readFileSync(path.join(__dirname,"../public/michigan-cross-country-skiing/index.html"),"utf8");assert.match(h,/<div class="xc-track-legend" role="group" aria-label="Trail surface key">/);});
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const path = require("node:path");
+const root = path.join(__dirname, "..");
+const html = fs.readFileSync(path.join(root, "public/michigan-cross-country-skiing/index.html"), "utf8");
+const sitemap = fs.readFileSync(path.join(root, "public/sitemap-winter.xml"), "utf8");
+const expected = [
+  ["Huron Meadows Metropark", "https://xcski.chrisizworski.com/trails/huronmeadows/"],
+  ["Forbush Corner Nordic", "https://xcski.chrisizworski.com/trails/forbush/"],
+  ["Vasa Pathway", "https://xcski.chrisizworski.com/trails/vasa/"],
+  ["Tisdale Triangle Pathway", "https://xcski.chrisizworski.com/trails/tisdale/"],
+  ["Cadillac Pathway", "https://xcski.chrisizworski.com/trails/cadillacpath/"],
+  ["Wildwood Hills Pathway", "https://xcski.chrisizworski.com/trails/wildwood/"],
+  ["Blueberry Ridge Pathway", "https://xcski.chrisizworski.com/regions/central-upper-peninsula/"],
+  ["Algonquin Pathway", "https://xcski.chrisizworski.com/trails/algonquin/"]
+];
+test("query-first title and H1 remain exact", () => {
+  assert.match(html, /<title>Michigan Cross-Country Skiing: Trails &amp; Live Conditions<\\/title>/);
+  assert.match(html, /<h1 id="page-title">Michigan Cross-Country Skiing: Trails &amp; Live Conditions<\\/h1>/);
+  assert.match(html, /<link rel="canonical" href="https:\\/\\/chrisizworski\\.com\\/michigan-cross-country-skiing\\/">/);
+});
+test("main page has one summary and routes detailed decisions into xcski", () => {
+  assert.match(html, /id="xc-weekend-summary"/);
+  assert.match(html, /CAUTION: verify the operator before you drive/);
+  assert.match(html, /id="open-xcski" href="https:\\/\\/xcski\\.chrisizworski\\.com\\//);
+  assert.doesNotMatch(html, /id="xc-weekend-planner"|michigan-xc-weekend\\.js|class="trail-grid"/);
+  assert.doesNotMatch(html, /id="xc-verdict-announcement"|id="xc-match-list"/);
+});
+test("all eight shortlist items route to their corresponding xcski records or region", () => {
+  const links = Array.from(html.matchAll(/<a class="shortlist-link" href="([^"]+)"[^>]*>([^<]+)/g));
+  assert.equal(links.length, 8);
+  expected.forEach(([name, url], index) => {
+    assert.equal(links[index][1], url);
+    assert.equal(links[index][2].trim(), name);
+    assert.ok(url.startsWith("https://xcski.chrisizworski.com/"));
+  });
+});
+test("observed snowfall and modeled forecast are explicitly separate", () => {
+  assert.match(html, /Observed snowfall/);
+  assert.match(html, /Dated NWS reports/);
+  assert.match(html, /Weekend forecast · modeled/);
+  assert.match(html, /Open-Meteo provides modeled snow and weather/);
+  assert.match(html, /do not prove a trail is open, groomed, or suitable/);
+});
+test("canonical Person entity and discreet linked attribution remain", () => {
+  assert.match(html, /"@id":"https:\\/\\/chrisizworski\\.com\\/#person"/);
+  assert.match(html, /Built by <a href="https:\\/\\/chrisizworski\\.com\\/#person">Chris Izworski<\\/a>/);
+  assert.match(html, /"dateModified":"2026-12-11"/);
+});
+test("winter sitemap lastmod is truthful for the modified search page", () => {
+  const entry = sitemap.match(/<url>[\\s\\S]*?<loc>https:\\/\\/chrisizworski\\.com\\/michigan-cross-country-skiing\\/<\\/loc>[\\s\\S]*?<\\/url>/);
+  assert.ok(entry, "cross-country page must remain in the winter sitemap");
+  assert.match(entry[0], /<lastmod>2026-12-11<\\/lastmod>/);
+});

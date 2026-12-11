@@ -1,0 +1,115 @@
+{
+  "version": 1,
+  "selectors": [
+    {
+      "selector": ".brand",
+      "label": "Header brand",
+      "minRatio": 4.5
+    },
+    {
+      "selector": ".nav a",
+      "label": "Primary navigation",
+      "minRatio": 4.5
+    },
+    {
+      "selector": ".hero .eyebrow",
+      "label": "Hero eyebrow",
+      "minRatio": 4.5
+    },
+    {
+      "selector": ".hero h1",
+      "label": "Hero title",
+      "minRatio": 3
+    },
+    {
+      "selector": ".hero .lede",
+      "label": "Hero description",
+      "minRatio": 4.5
+    },
+    {
+      "selector": ".creator-line",
+      "label": "Creator attribution",
+      "minRatio": 4.5
+    },
+    {
+      "selector": ".summary-top .section-kicker",
+      "label": "Summary kicker",
+      "minRatio": 4.5
+    },
+    {
+      "selector": ".summary-top h2",
+      "label": "Summary title",
+      "minRatio": 3
+    },
+    {
+      "selector": ".summary-status",
+      "label": "Caution status",
+      "minRatio": 4.5
+    },
+    {
+      "selector": ".summary-copy",
+      "label": "Summary explanation",
+      "minRatio": 4.5
+    },
+    {
+      "selector": ".evidence-card h3",
+      "label": "Evidence card heading",
+      "minRatio": 3
+    },
+    {
+      "selector": ".evidence-card p",
+      "label": "Evidence card body",
+      "minRatio": 4.5
+    },
+    {
+      "selector": ".evidence-card a",
+      "label": "Evidence card link",
+      "minRatio": 4.5
+    },
+    {
+      "selector": ".shortlist-section .section-kicker",
+      "label": "Shortlist kicker",
+      "minRatio": 4.5
+    },
+    {
+      "selector": ".shortlist-section h2",
+      "label": "Shortlist heading",
+      "minRatio": 3
+    },
+    {
+      "selector": ".shortlist-link",
+      "label": "Shortlist link",
+      "minRatio": 4.5
+    },
+    {
+      "selector": ".shortlist-region",
+      "label": "Shortlist location",
+      "minRatio": 4.5
+    },
+    {
+      "selector": ".handoff .section-kicker",
+      "label": "Handoff kicker",
+      "minRatio": 4.5
+    },
+    {
+      "selector": ".handoff h2",
+      "label": "Handoff heading",
+      "minRatio": 3
+    },
+    {
+      "selector": ".handoff p",
+      "label": "Handoff body",
+      "minRatio": 4.5
+    },
+    {
+      "selector": ".footer",
+      "label": "Footer text",
+      "minRatio": 4.5
+    },
+    {
+      "selector": ".footer a",
+      "label": "Footer link",
+      "minRatio": 4.5
+    }
+  ]
+}

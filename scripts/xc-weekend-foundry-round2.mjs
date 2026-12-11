@@ -2,52 +2,79 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {startImprovement,assessRun,proveImprovement,reviewProof} from '../experience-foundry/lib/improvement.mjs';
+
 const root=fileURLToPath(new URL('../',import.meta.url));
 const registry=JSON.parse(await fs.readFile(path.join(root,'benchmarks/tool-network-registry.json'),'utf8'));
-const baseline='ad427719ff9a2f0da2db32112266bdeeb32203fc';
-const sourceFiles=['public/michigan-cross-country-skiing/index.html','public/assets/michigan-xc-skiing.css','public/assets/michigan-xc-weekend.js','tests/xc-weekend-planning.test.js','tests/xc-weekend-foundry-replay.cjs'];
-const packet=startImprovement({root,slug:'michigan-xc-weekend-round2',owner:'xc-planning',question:'Can a visitor discover all Michigan Nordic trail systems without a preselected bias, narrow by region and technique, preserve that shortlist, and understand why classic tracks and a skate lane are different?',baseline,files:sourceFiles.slice(0,4),newFiles:sourceFiles.slice(4)},registry);
-const run=packet.run,snapshot=JSON.parse(packet.files['baseline.json']);
+const baseline='00f68258ca2468b0a6eb32f579f27fa9e4e2c652';
+const sourceFiles=[
+  'public/michigan-cross-country-skiing/index.html',
+  'public/assets/michigan-xc-skiing.css',
+  'public/assets/michigan-xc-weekend.js',
+  'tests/xc-weekend-planning.test.js',
+  'tests/xc-weekend-foundry-replay.cjs'
+];
+const packet=startImprovement({
+  root,
+  slug:'michigan-xc-consolidation',
+  owner:'xc-planning',
+  question:'Does the main-domain cross-country page act as a useful search-facing decision summary and route into the full xcski map without competing with it?',
+  baseline,
+  files:sourceFiles,
+  newFiles:[]
+});
+const run=packet.run;
+const snapshot=JSON.parse(packet.files['baseline.json']);
 run.owningRepository='izworskic/chrisizworski-com';
-const lineAt=(file,needle)=>{const source=snapshot.files.find(f=>f.path===file);const n=source.content.split('\n').findIndex(line=>line.includes(needle))+1;if(!n)throw Error('Missing baseline evidence: '+needle);return n;};
+const lineAt=(file,needle)=>{
+  const source=snapshot.files.find(item=>item.path===file);
+  const line=source.content.split('\\n').findIndex(value=>value.includes(needle))+1;
+  if(!line)throw new Error('Missing baseline evidence: '+needle);
+  return line;
+};
 run.diagnosis={
- visitorTask:'Choose a Michigan Nordic trail system that fits the visitor’s region and ski technique, keep or share that shortlist, and then check the actual operator before driving.',
- currentFriction:'The original planner starts with snowmaking already selected and therefore shows only two of eight fixed trail systems before the visitor has expressed a preference. Filter state is not shareable. The classic-versus-skate explanation repeats a generic card pattern and offers no visual explanation of the prepared surfaces.',
- capabilities:['Eight existing fixed trail records with source links and conservative capability metadata.','A manual operator-confirmation and forecast/access gate that fails closed.','Separate snow-observation and forecast tools that must not be mistaken for grooming reports.','Static HTML, native selects and a no-JavaScript reference path.'],
- internalComparisons:[
-  {url:'https://chrisizworski.com/michigan-winter-trails/',checkedAt:new Date().toISOString(),observation:'The existing winter-trails field guide covers 15 systems and 50 named loops across snowshoe, shared ski/snowshoe and fat-bike use; its filters are activity, region, effort and winter trailhead type, with an optional map.',distinction:'That guide solves multi-use winter route etiquette and access. This page narrows to eight Nordic systems, classic/skate facility fit and operator grooming-source handoff.'},
-  {url:'https://chrisizworski.com/michigan-winter-activities/',checkedAt:new Date().toISOString(),observation:'The existing winter-activities guide indexes 18 outing types and links to companion live snow, ice and sky tools; its filters are activity, region, effort and selected seasonal dates.',distinction:'That guide helps select a broad winter outing. This page helps select a Nordic trail system and preserve a technique-specific shortlist without duplicating the wider catalogue.'}
- ],
- evidence:[
-  {id:'biased-default',kind:'source',file:sourceFiles[0],startLine:lineAt(sourceFiles[0],'<select id="xc-fit">'),endLine:lineAt(sourceFiles[0],'<select id="xc-fit">'),observation:'The original first selected capability is snowmaking, which restricts the initial interactive shortlist to two of eight systems.'},
-  {id:'missing-share-state',kind:'source',file:sourceFiles[2],startLine:lineAt(sourceFiles[2],'region.addEventListener("change",renderMatches)'),endLine:lineAt(sourceFiles[2],'region.addEventListener("change",renderMatches)'),observation:'The original region and capability filters change the list but do not persist in the URL or support a portable shortlist action.'},
-  {id:'generic-technique-copy',kind:'source',file:sourceFiles[0],startLine:lineAt(sourceFiles[0],'<div class="decision-grid">'),endLine:lineAt(sourceFiles[0],'<div class="decision-grid">'),observation:'Classic versus skate is explained as one of four generic text cards with no surface-specific visual model.'},
-  {id:'existing-surface-fact',kind:'source',file:sourceFiles[0],startLine:lineAt(sourceFiles[0],'What is the difference between classic and skate skiing?'),endLine:lineAt(sourceFiles[0],'What is the difference between classic and skate skiing?'),observation:'The page already states the factual distinction: parallel tracks for classic and a wider groomed lane for skate.'},
-  {id:'skiscout-rendered',kind:'external',url:'https://skiscout.org/',checkedAt:new Date().toISOString(),limitation:'A community report and map platform, not a Michigan operator authority; coverage and recency vary by venue.',observation:'Rendered interface exposes search by name/town/state, groomed/backcountry and classic/skate filters, plus a map key distinguishing recent skier reports from no recent reports.'},
-  {id:'xcindex-rendered',kind:'external',url:'https://xcindex.com/',checkedAt:new Date().toISOString(),limitation:'A national venue and modeled-snow map, not a live grooming report; the page explicitly requires checking each venue operator.',observation:'Rendered interface separates venues, snow now, snow coming and typical conditions; it discloses OpenStreetMap, venue websites, Open-Meteo and NOAA SNODAS as distinct data sources.'}
- ]
+  visitorTask:'Find a Michigan Nordic trail option from search, understand what the current evidence does and does not establish, and continue into one authoritative statewide map and weekend decision desk.',
+  currentFriction:'The main-domain page duplicates an eight-trail interactive decision planner and detailed trail cards already represented in xcski. It creates a second verdict owner and competes with the 61-trail map product. The existing title is valuable search intent and should remain.',
+  capabilities:[
+    'The main-domain page can retain its exact title/H1, canonical Person identity and search entry point.',
+    'The xcski product owns the 61-trail map, regional/trail pages, model forecast and deterministic weekend desk.',
+    'The main page can preserve a useful eight-trail shortlist while routing every record to xcski.',
+    'Observed NWS snowfall and modeled Open-Meteo forecast must remain separate evidence.'
+  ],
+  internalComparisons:[
+    {url:'https://xcski.chrisizworski.com/',checkedAt:'2026-12-11',observation:'The separate xcski product owns the statewide trail map, 61 trail records, regional pages, modeled snow intelligence and operator-source links.',distinction:'This page should be the search-facing entry point, not a second copy of the planner.'},
+    {url:'https://chrisizworski.com/michigan-snow-totals/',checkedAt:'2026-12-11',observation:'The Michigan Snow Totals tool reports dated snowfall observations.',distinction:'Observed snowfall is a different evidence class from modeled weekend forecast and trail grooming.'},
+    {url:'https://chrisizworski.com/michigan-winter-trails/',checkedAt:'2026-12-11',observation:'The winter trails guide covers multi-use winter routes and broader trail access.',distinction:'The XC search page should stay focused on Nordic trail selection and route into xcski.'}
+  ],
+  evidence:[
+    {id:'duplicate-planner',kind:'source',file:sourceFiles[0],startLine:lineAt(sourceFiles[0],'id="xc-weekend-planner"'),endLine:lineAt(sourceFiles[0],'id="xc-weekend-planner"'),observation:'The baseline main-domain page includes a second manual GO/CAUTION/NO-GO planner.'},
+    {id:'duplicate-trail-cards',kind:'source',file:sourceFiles[0],startLine:lineAt(sourceFiles[0],'Eight Michigan trail systems worth knowing'),endLine:lineAt(sourceFiles[0],'Eight Michigan trail systems worth knowing'),observation:'The baseline page reproduces detailed trail cards and source facts that now belong in xcski.'},
+    {id:'existing-search-intent',kind:'source',file:sourceFiles[0],startLine:lineAt(sourceFiles[0],'<title>Michigan Cross-Country Skiing: Trails &amp; Live Conditions</title>'),endLine:lineAt(sourceFiles[0],'<title>Michigan Cross-Country Skiing: Trails &amp; Live Conditions</title>'),observation:'The query-first title is an existing search asset and must be preserved.'},
+    {id:'entity-identity',kind:'source',file:sourceFiles[0],startLine:lineAt(sourceFiles[0],'https://chrisizworski.com/#person'),endLine:lineAt(sourceFiles[0],'https://chrisizworski.com/#person'),observation:'The canonical Person identifier is already established and must remain stable.'},
+    {id:'external-xcski',kind:'external',url:'https://xcski.chrisizworski.com/',checkedAt:'2026-12-11',observation:'Separate map-first trail directory is the deeper product.',limitation:'Historical Vercel project is not accessible through the connected Vercel account; exact preview still requires GitHub deployment evidence.'}
+  ]
 };
 run.opportunities=[
- {id:'neutral-discovery',outcome:'Show the complete eight-system reference set before the visitor chooses a region or capability.',evidenceIds:['biased-default'],reuse:'Reuse the fixed source-linked trail records and native controls.',effort:'Small default-state and interaction-copy adjustment with browser verification.',risk:'Eight results make the first section longer on phones; the filter controls must remain visible and useful.'},
- {id:'shareable-shortlist',outcome:'Let visitors bookmark or send a precise region-and-technique shortlist and restore it later.',evidenceIds:['missing-share-state'],reuse:'Reuse the two existing select controls and deterministic trail filter function; encode only validated filter values.',effort:'Small dependency-free URL-state, history and clipboard enhancement.',risk:'Invalid query values must fail back to all; unrelated page and canonical identity must remain unchanged.'},
- {id:'surface-literacy',outcome:'Explain classic grooves versus the wider skate lane through a subject-specific visual, improving trail choice.',evidenceIds:['generic-technique-copy','existing-surface-fact','skiscout-rendered'],reuse:'Reuse the page’s existing technique definitions and draw an original accessible inline SVG.',effort:'Moderate HTML/CSS/SVG composition; no new asset or runtime dependency.',risk:'Diagram must be explicitly illustrative and must not imply a real trail map or current grooming.'}
+  {id:'search-funnel',outcome:'Retain the query-first search page, give an honest CAUTION evidence summary and route into the xcski map.',evidenceIds:['duplicate-planner','duplicate-trail-cards','existing-search-intent'],reuse:'Reuse the existing page title, Person identity, observed-snow tool and eight verified trail names.',effort:'Small static page rewrite and CSS replacement.',risk:'Shortlist routes must be exact; the page must not claim current grooming or duplicate a trail verdict.'},
+  {id:'remove-shortlist',outcome:'Keep only a title and one link to xcski.',evidenceIds:['existing-search-intent'],reuse:'Retain canonical and title.',effort:'Very small.',risk:'Leaves a thin search landing page with little practical utility or internal routing.'},
+  {id:'embed-full-map',outcome:'Embed xcski map and verdict desk in the main-domain page.',evidenceIds:['duplicate-planner','external-xcski'],reuse:'Reuse the xcski product.',effort:'Cross-origin embedding and two deployment surfaces.',risk:'Creates coupled products, duplicated interaction, and obscures which domain owns the experience.'}
 ];
-run.selection={opportunityId:'shareable-shortlist',rationale:'The shareable Nordic field index is the strongest integrated outcome: it removes the arbitrary default, creates a useful bookmark/share action, and uses a purpose-built surface diagram at the point where the visitor must distinguish skiing techniques. A pairwise comparison would duplicate the existing table; a regional trip sheet would repeat the current regional cards.'};
+run.selection={opportunityId:'search-funnel',rationale:'A short evidence summary and eight named routes preserve the main page’s search value while establishing xcski as the single trail-detail and verdict owner. Removing the shortlist loses useful discovery; embedding the map duplicates the deeper product.'};
 run.concepts=[
- {id:'nordic-field-index',opportunityId:'shareable-shortlist',firstScreen:'All eight fixed Michigan trail systems are visible before any preference is selected; region and technique controls narrow the list.',interaction:'Validated native filters update the URL and browser history; a copy action shares the exact shortlist; an original surface plate explains classic and skate.',completedAction:'A visitor can keep or send a precise shortlist and continue to the named operator report.',feasibility:'Static HTML, scoped CSS and the existing small browser module; no external service or new runtime.',tradeoff:'The list is longer by default, but the visitor can immediately narrow it without being steered to snowmaking.',evidenceIds:['biased-default','missing-share-state','generic-technique-copy','existing-surface-fact']},
- {id:'two-trail-comparison-bench',opportunityId:'shareable-shortlist',firstScreen:'Two named trail selectors sit above a side-by-side capability comparison.',interaction:'Choose trail A and B; known differences appear while unlisted facilities remain unknown.',completedAction:'A visitor can decide between two systems on known criteria.',feasibility:'The fixed eight-record set and existing comparison table provide the necessary facts.',tradeoff:'It duplicates the current comparison table and adds another selection step before initial discovery.',evidenceIds:['biased-default','existing-surface-fact']},
- {id:'regional-field-chapters',opportunityId:'shareable-shortlist',firstScreen:'A three-region editorial atlas groups the fixed trails into Southeast, Northern Lower and Upper Peninsula chapters.',interaction:'Select a region to reveal its field chapter and operator source links.',completedAction:'A visitor can focus on one part of Michigan and retain its trail set.',feasibility:'Existing region labels and source links are sufficient; no new geography or live data required.',tradeoff:'It repeats the page’s regional cards and makes cross-region capability comparison slower.',evidenceIds:['biased-default','missing-share-state','existing-surface-fact']}
+  {id:'search-summary-funnel',opportunityId:'search-funnel',firstScreen:'Exact query-first H1, clear xcski CTA and a concise CAUTION evidence summary.',interaction:'Two distinct evidence links: dated observed NWS snowfall and modeled weekend outlook in xcski.',completedAction:'Open the full map or one of eight matching trail/region records in xcski.',feasibility:'Static HTML/CSS; no new JavaScript or runtime service.',tradeoff:'Main page contains less trail detail, but it has one unambiguous decision owner.',evidenceIds:['duplicate-planner','duplicate-trail-cards','existing-search-intent']},
+  {id:'single-link-landing',opportunityId:'search-funnel',firstScreen:'Title, brief copy and one primary xcski link.',interaction:'No shortlist or evidence comparison.',completedAction:'Open xcski.',feasibility:'Minimal static page.',tradeoff:'Search visitor loses named entry points and clear distinction between observed and modeled evidence.',evidenceIds:['existing-search-intent']},
+  {id:'embedded-map',opportunityId:'search-funnel',firstScreen:'Map and verdict desk embedded in the main domain.',interaction:'Full map and all 61 trail decisions in an iframe or mirrored page.',completedAction:'Complete trail selection without changing domains.',feasibility:'Requires cross-domain embedding and duplicate deployment coupling.',tradeoff:'Violates the single-owner architecture and makes map preview/deployment ownership more complex.',evidenceIds:['external-xcski','duplicate-planner']}
 ];
-run.design={conceptId:'nordic-field-index',reviewer:'Same-agent three-hat review by ChatGPT GPT-6.2; not represented as an independent human review.',rationale:'The selected composition changes default discovery, navigation state and subject-specific explanation. It avoids adding a map without verified geometry or a live report without operator data.'};
+run.design={conceptId:'search-summary-funnel',reviewer:'Same-agent three-hat review by ChatGPT GPT-6.2; not represented as an independent human review.',rationale:'The selected page is intentionally smaller than xcski. Its quality comes from search intent, accurate evidence boundaries, and reliable routing rather than another interactive tool.'};
 run.scenarios=[
- {id:'default-full-trail-index',role:'improvement',journey:'Open the page without selecting a region or technique and inspect the initial interactive shortlist.',input:'No region or fit query parameters.',expected:'The default capability is neutral and all eight fixed trail records are visible.'},
- {id:'shareable-shortlist-state',role:'improvement',journey:'Choose Northern Lower and classic, copy the URL, reload it and use browser back/forward.',input:'region=north and fit=classic.',expected:'The same documented matches restore from the URL and the copy action creates a portable shortlist link.'},
- {id:'nordic-surface-schematic',role:'improvement',journey:'Read the classic-versus-skate explanation and inspect the diagram.',input:'Static HTML page with scripts present or absent.',expected:'An accessible original diagram shows parallel classic grooves and a wider skate lane, explicitly not a trail map or current grooming report.'},
- {id:'preserve-operator-evidence-gates',role:'preservation',journey:'Test missing operator confirmation, confirmed open and confirmed closure using identical dated fixture inputs.',input:'Fixed local timestamp and known Forbush record.',expected:'Missing confirmation is CAUTION; confirmed open plus forecast is GO; confirmed closure is NO-GO.'},
- {id:'preserve-canonical-and-nojs',role:'preservation',journey:'Inspect canonical identity, static trail choices and distinct snow/forecast links.',input:'The canonical page with no JavaScript.',expected:'Canonical remains unchanged; static starter choices, eight-trail guide, observed-snowfall and forecast links remain.'},
- {id:'preserve-eight-trail-records',role:'preservation',journey:'Inspect the full fixed trail set without filters.',input:'region=all and fit=all.',expected:'All eight named records remain present and no current grooming status is invented.'}
+  {id:'query-first-search-surface',role:'improvement',journey:'Open the page from search and identify its topic and next action.',input:'Any viewport from 360 to 1440.',expected:'Exact query-first title/H1, primary xcski CTA and a visible creator entity.'},
+  {id:'single-verdict-owner',role:'improvement',journey:'Read the weekend summary and decide where to check a trail-specific verdict.',input:'No user input or query parameters.',expected:'Main page states CAUTION and directs full trail-by-trail decision to xcski; no duplicate planner remains.'},
+  {id:'all-shortlist-routes-to-xcski',role:'improvement',journey:'Choose any of the eight starting trails or regions.',input:'Eight shortlist records.',expected:'All eight links route to the corresponding xcski trail or region record.'},
+  {id:'observed-and-forecast-separated',role:'preservation',journey:'Read snowfall and weekend forecast evidence.',input:'Static search page.',expected:'Dated NWS observed snowfall and modeled Open-Meteo weekend forecast are explicitly separate.'},
+  {id:'entity-and-date-integrity',role:'preservation',journey:'Inspect the page entity and sitemap.',input:'Canonical page and winter sitemap.',expected:'Canonical Person ID and linked creator attribution remain; WebPage dateModified and sitemap lastmod reflect the actual page change.'},
+  {id:'no-duplicated-trail-detail',role:'improvement',journey:'Inspect the complete main-domain page.',input:'No JavaScript required.',expected:'The page has a short linked shortlist, no detailed duplicate trail cards, no filter planner and no second verdict engine.'},
+  {id:'truthful-sitemap-lastmod',role:'preservation',journey:'Inspect the cross-country page entry in the winter sitemap.',input:'public/sitemap-winter.xml.',expected:'Entry remains present with lastmod 2026-12-11.'}
 ];
-run.measurement={event:'Visitor changes region or technique filter and copies or bookmarks the resulting shortlist URL.',distinguishingProperty:'URL contains only validated region and capability state; it carries no identity or live trail-status claim.',completionSignal:'Reloading or sharing the URL restores the same trail records and operator-source handoffs.',baseline:'At '+baseline+', snowmaking is initially selected and shows two of eight trails; URL-backed filters and a copy action are absent. No analytics baseline or measured return-visit rate is available.'};
+run.measurement={event:'Visitor opens xcski from the main-page CTA or a named shortlist entry.',distinguishingProperty:'Main page remains search-facing; every trail/region link points to xcski, and evidence classes remain distinct.',completionSignal:'CTA and all eight shortlist routes resolve to the corresponding xcski URLs.',baseline:'The baseline duplicates an interactive planner and detailed eight-trail cards. No clean cross-domain click baseline is available in this run.'};
 run.verifier='tests/xc-weekend-foundry-replay.cjs';
 const assessment=assessRun(run,snapshot,registry);
 if(!assessment.readyToImplement)throw Error('Foundry assessment blocked: '+JSON.stringify(assessment.blockers));
@@ -55,10 +82,11 @@ const result=await proveImprovement({root,run,snapshot,registry});
 const proof=result.proof;
 const review=await reviewProof({root,run,snapshot,proof,registry});
 if(!review.demonstrated)throw Error('Foundry paired replay did not demonstrate the improvement: '+JSON.stringify(review));
-const out=path.join(root,'artifacts','experience-foundry');await fs.mkdir(out,{recursive:true});
-await fs.writeFile(path.join(out,'run.json'),JSON.stringify(run,null,2)+'\n');
-await fs.writeFile(path.join(out,'baseline.json'),JSON.stringify(snapshot,null,2)+'\n');
-await fs.writeFile(path.join(out,'proof.json'),JSON.stringify(proof,null,2)+'\n');
-await fs.writeFile(path.join(out,'review.json'),JSON.stringify(review,null,2)+'\n');
+const out=path.join(root,'artifacts','experience-foundry');
+await fs.mkdir(out,{recursive:true});
+await fs.writeFile(path.join(out,'run.json'),JSON.stringify(run,null,2)+'\\n');
+await fs.writeFile(path.join(out,'baseline.json'),JSON.stringify(snapshot,null,2)+'\\n');
+await fs.writeFile(path.join(out,'proof.json'),JSON.stringify(proof,null,2)+'\\n');
+await fs.writeFile(path.join(out,'review.json'),JSON.stringify(review,null,2)+'\\n');
 await fs.writeFile(path.join(out,'review.md'),result.files['review.md']);
-console.log(JSON.stringify({assessment:'READY',proof:proof.status,demonstrated:proof.demonstrated,comparisons:proof.comparison.map(c=>({id:c.id,result:c.result,before:c.before.passed,after:c.after.passed})),review:review.status},null,2));
+console.log(JSON.stringify({assessment:'READY',proof:proof.status,demonstrated:proof.demonstrated,comparisons:proof.comparison.map(item=>({id:item.id,result:item.result,before:item.before.passed,after:item.after.passed})),review:review.status},null,2));
