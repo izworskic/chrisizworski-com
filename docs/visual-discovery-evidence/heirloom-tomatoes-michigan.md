@@ -28,8 +28,10 @@ The gallery's legacy figcaption says “freshly harvested red tomatoes,” but t
 - **Caption:** Yellow heirloom tomatoes ripening on the vine at Freighter View Farms in Bay City, Michigan.
 - **Description:** A close view of yellow and green heirloom tomatoes ripening on the vine in a Freighter View Farms garden in Bay City, Michigan; photo by Chris Izworski.
 - **Credit text:** Photo by Chris Izworski, Freighter View Farms.
-- **Copyright notice:** Copyright © Chris Izworski. Owner-authored photograph, reused on chrisizworski.com with the copyright holder's authorization.
+- **Copyright notice:** Copyright © Chris Izworski. Owner-authored photography, reused with the photographer's permission.
 - **Visible page credit:** “Featured photograph by Chris Izworski, Freighter View Farms,” linked to the original photo gallery.
+
+The JSON-LD primary ImageObject carries the catalog's exact alt text as its `name`, plus its caption, description, credit and copyright notice. Its `creator` identifies Chris Izworski and Freighter View Farms; `copyrightHolder` identifies Chris. No formal third-party license or capture date is invented.
 
 ## Derivatives
 

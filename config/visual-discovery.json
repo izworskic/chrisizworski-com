@@ -132,7 +132,9 @@
         "thumbnailEvidence": "docs/visual-discovery-evidence/heirloom-tomatoes-michigan/",
         "reviewType": "same-agent non-blind expert",
         "publication": "not approved",
-        "ownerPreviewInspection": "pending"
+        "ownerPreviewInspection": "pending",
+        "renderedAcceptance": "standalone-image-pass; exact-head hosted preview pending",
+        "productionVerification": "PENDING"
       },
       "sourceSha256": "7f4dcc12aa5083fe7d29b9464f4382c5a91d691c483e55d3b890d7fd1428a969"
     },

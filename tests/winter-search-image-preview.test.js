@@ -140,6 +140,8 @@ test('Heirloom Tomatoes binds its owner-authored social image and separate Disco
   assert.match(head, /<meta name="robots" content="max-image-preview:large">/);
   assert.ok(!head.includes('chris-izworski-gardening.jpg'));
   assert.ok(!head.includes('fresh-harvested-tomatoes.jpg'));
+  assert.deepEqual(values(/<meta name="thumbnail" content="([^"]+)"/g), [root + '/assets/visual-discovery/heirloom-tomatoes-michigan-social.jpg']);
+  assert.deepEqual(values(/<meta itemprop="image" content="([^"]+)"/g), [root + '/assets/visual-discovery/heirloom-tomatoes-michigan-discover.jpg']);
 
   const scriptOpen = '<script type="application/ld+json">';
   const scriptStart = html.indexOf(scriptOpen);
@@ -166,6 +168,8 @@ test('Heirloom Tomatoes binds its owner-authored social image and separate Disco
   assert.match(image.description, /yellow and green heirloom tomatoes ripening on the vine/);
   assert.equal(image.contentLocation.name, 'Freighter View Farms, Bay City, Michigan');
   assert.equal(image.representativeOfPage, true);
+  assert.equal(image.name, alt, 'JSON-LD ImageObject carries the catalog alt text');
+  assert.ok(!JSON.stringify(graph).includes('fresh-harvested-tomatoes.jpg'), 'old source photo must not remain in JSON-LD preview metadata');
   assert.equal(image.dateCreated, undefined, 'do not invent a capture date when the source does not document one');
   assert.equal(image.license, undefined, 'do not invent a third-party license for owner-authored photography');
   assert.ok(html.includes('Featured photograph by Chris Izworski, Freighter View Farms.'));
@@ -181,6 +185,14 @@ test('Heirloom Tomatoes binds its owner-authored social image and separate Disco
   assert.match(entry.date, /NOT VERIFIED/);
   assert.match(entry.rights, /Owner-authored photograph by Chris Izworski/);
   assert.equal(entry.sourcePage, 'https://chrisizworski.com/chris-izworski-photos/');
+  assert.equal(image.name, entry.alt, 'ImageObject name matches catalog alt');
+  assert.equal(image.caption, entry.caption, 'ImageObject caption matches catalog');
+  assert.equal(image.description, entry.description, 'ImageObject description matches catalog');
+  assert.equal(image.creditText, entry.creditText, 'ImageObject credit matches catalog');
+  assert.equal(image.copyrightNotice, entry.copyrightNotice, 'ImageObject rights notice matches catalog');
+  assert.equal(image.copyrightHolder.name, entry.copyrightHolder, 'ImageObject copyright holder matches catalog');
+  assert.equal(entry.evidence.thumbnailReview, 'pass');
+  assert.deepEqual(entry.evidence.thumbnailWidths, [160, 390, 600]);
   const source = fs.readFileSync('public/' + entry.source);
   assert.equal(source.length, entry.sourceBytes, 'source master manifest byte count');
   assert.equal(createHash('sha256').update(source).digest('hex'), entry.sourceSha256, 'source master manifest SHA-256');
