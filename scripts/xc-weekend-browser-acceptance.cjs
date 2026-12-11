@@ -257,7 +257,10 @@ async function main() {
       operatorClosure: 'NO-GO',
       olderReportWithoutCurrentOperatorAttestation: 'CAUTION',
       olderReportWithExplicitCurrentAttestation: 'GO',
-      resetToUnknown: 'CAUTION'
+      resetToUnknown: 'CAUTION',
+      shareableShortlist: 'PASS',
+      browserHistoryRestoration: 'PASS',
+      shareActionBeforeResults: 'PASS'
     };
 
     const noJsContext = await browser.newContext({

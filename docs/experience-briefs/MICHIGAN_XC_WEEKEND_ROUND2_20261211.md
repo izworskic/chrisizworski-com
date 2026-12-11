@@ -21,10 +21,20 @@ Two relevant public interfaces were opened and inspected as rendered pages:
 |---|---|---|---|
 | [SkiScout](https://skiscout.org/) | Search by name/town/state; map; All/Groomed/Backcountry; Any style/Classic/Skate; map key separates recent skier reports from Great/Good/Fair/Poor/Closed/no recent reports. | Put technique and trail type filters beside location search; make recency and unknown reports legible. | It is a community report/map platform. This page has no authority to publish crowdsourced or live grooming, so it retains named operator handoffs and fail-closed manual checks. |
 | [XC Index](https://xcindex.com/) | Map-first venue search; Venues/Snow now/Snow coming/Typical modes; explicit data-source and limitation explanation. It distinguishes OSM trail geometry, venue facts, Open-Meteo modeled snow, and NOAA SNODAS typical snow. | Separate the venue index from snow-model layers, disclose each source's role, and keep snow estimates distinct from grooming truth. | This page does not possess verified statewide route geometry or a map data contract. A decorative map would be misleading; its job is a Michigan editorial index with precise operator-source links. |
+| [Travel Wisconsin — Cross Country Conditions](https://www.travelwisconsin.com/snow-report/cross-country) | Statewide volunteer report page with location search, open/best-condition and activity filters, amenities, map/list access, grooming type and destination-level update times. It identifies 100+ local volunteers; the rendered page showed mixed report ages, including some July entries and newer December reports. | Show per-destination freshness, distinguish not groomed/closed from missing reports, and avoid implying a statewide freshness value. | It is a volunteer condition aggregator. This Michigan guide does not ingest those reports and must continue to send visitors to each named operator rather than infer today's grooming. |
 
 ### Design decision from the comparison
 
 Do not copy either product's map-first interface. Their strongest reusable ideas are visible technique filters, neutral discovery, source separation, and explicit recency/unknown semantics. The selected change uses those principles in a distinctly Michigan, operator-first field guide.
+
+## Two closest internal product comparisons
+
+| Existing product | Rendered role and interaction | Boundary for this page |
+|---|---|---|
+| [Michigan Winter Trails](https://chrisizworski.com/michigan-winter-trails/) | 15 systems and 50 named loops across snowshoe, ski/shared and fat-bike uses; filters by activity, region, effort and winter trailhead type; optional map; detailed winter access and etiquette. | Multi-use winter-route rules and access remain there. This page specializes in Nordic technique, eight named systems and operator grooming handoffs. |
+| [Michigan Winter Activities](https://chrisizworski.com/michigan-winter-activities/) | 18 outing types; filters by activity, region, effort and seasonal date; optional map; links to companion live snow, ice and sky tools. | Broad winter-day discovery remains there. This page answers the narrower question of which Nordic system fits a region and classic/skate need, then carries that shortlist to the operator. |
+
+The new page is not a renamed copy of either internal guide: it changes the decision unit from a winter activity/loop to a Nordic trail system and technique; it makes a shareable filter state the completed action; and it adds a classic-track/skate-lane surface explanation.
 
 ## Three concepts considered
 
