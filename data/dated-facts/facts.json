@@ -51,9 +51,9 @@
         {
           "from": "2027-01-01",
           "value": {
-            "fastrak": 9.0,
+            "fastrak": 9,
             "plate": 9.25,
-            "invoice": 10.0,
+            "invoice": 10,
             "hov": 4.5
           }
         },
@@ -69,10 +69,10 @@
         {
           "from": "2029-01-01",
           "value": {
-            "fastrak": 10.0,
+            "fastrak": 10,
             "plate": 10.25,
-            "invoice": 11.0,
-            "hov": 5.0
+            "invoice": 11,
+            "hov": 5
           }
         },
         {
@@ -125,9 +125,9 @@
           "from": "2026-01-01",
           "value": {
             "3": 19.5,
-            "4": 25.0,
+            "4": 25,
             "5": 30.5,
-            "6": 36.0,
+            "6": 36,
             "7+": 41.5,
             "plateAdd": 0,
             "invoiceAdd": 0
@@ -136,49 +136,49 @@
         {
           "from": "2027-01-01",
           "value": {
-            "3": 21.0,
-            "4": 27.0,
-            "5": 33.0,
-            "6": 39.0,
-            "7+": 45.0,
+            "3": 21,
+            "4": 27,
+            "5": 33,
+            "6": 39,
+            "7+": 45,
             "plateAdd": 0.25,
-            "invoiceAdd": 1.0
+            "invoiceAdd": 1
           }
         },
         {
           "from": "2028-01-01",
           "value": {
             "3": 22.5,
-            "4": 29.0,
+            "4": 29,
             "5": 35.5,
-            "6": 42.0,
+            "6": 42,
             "7+": 48.5,
             "plateAdd": 0.25,
-            "invoiceAdd": 1.0
+            "invoiceAdd": 1
           }
         },
         {
           "from": "2029-01-01",
           "value": {
-            "3": 24.0,
-            "4": 31.0,
-            "5": 38.0,
-            "6": 45.0,
-            "7+": 52.0,
+            "3": 24,
+            "4": 31,
+            "5": 38,
+            "6": 45,
+            "7+": 52,
             "plateAdd": 0.25,
-            "invoiceAdd": 1.0
+            "invoiceAdd": 1
           }
         },
         {
           "from": "2030-01-01",
           "value": {
             "3": 25.5,
-            "4": 33.0,
+            "4": 33,
             "5": 40.5,
-            "6": 48.0,
+            "6": 48,
             "7+": 55.5,
             "plateAdd": 0.25,
-            "invoiceAdd": 1.0
+            "invoiceAdd": 1
           }
         }
       ]
@@ -336,7 +336,7 @@
         {
           "from": "2024-01-01",
           "value": {
-            "factor": 1.0,
+            "factor": 1,
             "harriman": 1.25,
             "harrimanNonNy": 2.19,
             "yonkers": 1.25,
@@ -374,8 +374,8 @@
         {
           "from": "2025-08-15",
           "value": {
-            "ezPass": 5.0,
-            "cash": 5.0
+            "ezPass": 5,
+            "cash": 5
           }
         }
       ]
@@ -403,8 +403,8 @@
           "value": {
             "weekdayDe": 1.5,
             "weekday": 2.5,
-            "weekendDe": 4.0,
-            "weekend": 6.0
+            "weekendDe": 4,
+            "weekend": 6
           }
         }
       ],
@@ -431,8 +431,8 @@
           "from": "2025-04-01",
           "value": {
             "deNjEzPass": 4.75,
-            "otherEzPass": 5.0,
-            "cash": 6.0
+            "otherEzPass": 5,
+            "cash": 6
           }
         }
       ]
@@ -461,7 +461,7 @@
             "weekendDay": 2.95,
             "overnight": 1.35,
             "plateAdd": 0.25,
-            "mailAdd": 2.0
+            "mailAdd": 2
           }
         }
       ],
@@ -491,7 +491,7 @@
             "midday": 1.55,
             "overnight": 1.25,
             "plateAdd": 0.25,
-            "mailAdd": 2.0
+            "mailAdd": 2
           }
         }
       ],
@@ -588,8 +588,8 @@
         {
           "from": "2026-01-01",
           "value": {
-            "ezWb": 19.0,
-            "ezEb": 16.0,
+            "ezWb": 19,
+            "ezEb": 16,
             "cashWb": 27.75,
             "cashEb": 23.5,
             "estimate": false
@@ -660,7 +660,7 @@
         {
           "from": "2026-01-01",
           "value": {
-            "factor": 1.0
+            "factor": 1
           }
         },
         {

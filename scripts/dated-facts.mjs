@@ -12,6 +12,13 @@
  *        list facts whose review is due or whose next scheduled change is near.
  *   node scripts/dated-facts.mjs watch [--out FILE]
  *        fetch each official source and confirm the expected figures still appear.
+ *   node scripts/dated-facts.mjs learn [--out FILE] [--write]
+ *        for each source that still matches, record the text just before each figure
+ *        (watch.anchors) so a later change can be read off the same spot.
+ *   node scripts/dated-facts.mjs propose [--out FILE] [--date D]
+ *        for each source that no longer matches, read the new figures at their anchors
+ *        and add a schedule entry for them. Used by the weekly workflow to open a fix PR
+ *        for a person to check and merge; it never merges anything itself.
  *
  * Adds no route, function or dependency. Source of truth: data/dated-facts/facts.json.
  */
@@ -288,14 +295,179 @@ async function cmdWatch() {
   if (problems && flag('--strict')) process.exit(1);
 }
 
+
+// ---- Fix proposals -------------------------------------------------------
+// A figure is read off the source at the spot where the known figure sat:
+// watch.anchors maps a value key to the text just before it on the source.
+
+const NUM = /^(\d{1,4}(?:,\d{3})*(?:\.\d+)?|\.\d+)/;
+const ANCHOR_LEN = 48;
+
+/** Text forms a number can take on a source page. */
+export function numberForms(v) {
+  const forms = new Set([v.toFixed(2), String(v)]);
+  if (v > 0 && v < 1) forms.add(String(v).replace(/^0/, ''));
+  return [...forms];
+}
+
+function tokenAt(text, i, form) {
+  const before = text[i - 1] || ' ';
+  const after = text[i + form.length] || ' ';
+  return !/[\d.]/.test(before) && !/\d/.test(after) && !(after === '.' && /\d/.test(text[i + form.length + 1] || ''));
+}
+
+/** Anchors for every numeric key of value whose figure appears once on the page with a unique lead-in. */
+export function learnAnchors(text, value) {
+  const anchors = {};
+  for (const [key, v] of Object.entries(value || {})) {
+    if (typeof v !== 'number' || !Number.isFinite(v)) continue;
+    for (const form of numberForms(v)) {
+      let i = text.indexOf(form);
+      let found = null;
+      while (i >= 0) {
+        if (tokenAt(text, i, form)) {
+          if (found !== null) { found = -1; break; }
+          found = i;
+        }
+        i = text.indexOf(form, i + 1);
+      }
+      if (found === null || found < 0) continue;
+      let lead = text.slice(Math.max(0, found - ANCHOR_LEN), found);
+      const cut = lead.indexOf(' ');
+      if (found > ANCHOR_LEN && cut >= 0) lead = lead.slice(cut + 1);
+      // Stop the lead-in after any other figure of this value, so it still matches once that figure changes.
+      for (const [other, ov] of Object.entries(value)) {
+        if (other === key || typeof ov !== 'number') continue;
+        for (const of of numberForms(ov)) {
+          const j = lead.lastIndexOf(of);
+          if (j >= 0) lead = lead.slice(j + of.length);
+        }
+      }
+      if (lead.trim().length < 4 || text.indexOf(lead) !== text.lastIndexOf(lead)) continue;
+      anchors[key] = lead;
+      break;
+    }
+  }
+  return anchors;
+}
+
+/** Read the figure that now follows each anchor. Returns null unless every anchor is found. */
+export function readAtAnchors(text, anchors) {
+  const out = {};
+  for (const [key, lead] of Object.entries(anchors || {})) {
+    const i = text.indexOf(lead);
+    if (i < 0 || i !== text.lastIndexOf(lead)) return null;
+    const m = text.slice(i + lead.length).match(NUM);
+    if (!m) return null;
+    out[key] = Number(m[1].replace(/,/g, ''));
+  }
+  return Object.keys(out).length ? out : null;
+}
+
+/**
+ * Turn freshly read figures into a schedule change. Returns null when nothing
+ * changed or a figure moved more than half, which points at a misread page.
+ */
+export function proposeChange(fact, read, day) {
+  const sched = fact.schedule;
+  const latest = sched[sched.length - 1];
+  const changed = Object.keys(read).filter((k) => read[k] !== latest.value[k]);
+  if (!changed.length) return { kind: 'confirm', entry: latest, changed };
+  for (const k of changed) {
+    const old = latest.value[k];
+    if (typeof old !== 'number' || !old || Math.abs(read[k] - old) / old > 0.5) return null;
+  }
+  const from = latest.from > day ? latest.from : day;
+  const value = { ...latest.value, ...read };
+  const numericKeys = Object.keys(value).filter((k) => typeof value[k] === 'number');
+  if ('estimate' in value && numericKeys.every((k) => k in read)) value.estimate = false;
+  return { kind: from === latest.from ? 'replace' : 'add', entry: { from, value }, changed, previous: latest };
+}
+
+function applyChange(fact, change, day, text) {
+  if (change.kind === 'add') fact.schedule.push(change.entry);
+  if (change.kind === 'replace') fact.schedule[fact.schedule.length - 1] = change.entry;
+  fact.lastVerified = day;
+  const keys = Object.keys(fact.watch?.anchors || {});
+  fact.watch.expect = keys
+    .map((k) => numberForms(change.entry.value[k]).find((form) => text.includes(form)))
+    .filter(Boolean);
+}
+
+function saveData(data) {
+  fs.writeFileSync(FACTS_PATH, `${JSON.stringify(data, null, 2)}\n`);
+}
+
+async function cmdLearn() {
+  const data = loadData();
+  const store = DatedFacts.create(data);
+  const day = DatedFacts.isoDay(new Date(), 'UTC');
+  const report = {};
+  for (const [id, f] of Object.entries(data.facts)) {
+    if (f.watch?.sources) continue;
+    const src = watchSources(f)[0];
+    let text;
+    try { text = await readSource(src.url); } catch { continue; }
+    if (!text || (src.expect || []).some((x) => !text.includes(x))) continue;
+    const latest = f.schedule[f.schedule.length - 1].value;
+    const current = store.entryOn(id, day)?.value;
+    let anchors = learnAnchors(text, latest);
+    if (!Object.keys(anchors).length && current) anchors = learnAnchors(text, current);
+    if (!Object.keys(anchors).length) continue;
+    report[id] = anchors;
+    if (flag('--write')) f.watch.anchors = anchors;
+  }
+  if (flag('--write')) saveData(data);
+  const text = JSON.stringify(report, null, 2);
+  if (opt('--out')) fs.writeFileSync(opt('--out'), `${text}\n`);
+  console.log(text);
+}
+
+async function cmdPropose() {
+  const data = loadData();
+  const day = opt('--date') || DatedFacts.isoDay(new Date(), 'UTC');
+  const lines = [];
+  for (const [id, f] of Object.entries(data.facts)) {
+    const anchors = f.watch?.anchors;
+    if (!anchors || f.watch?.sources) continue;
+    const src = watchSources(f)[0];
+    let text;
+    try { text = await readSource(src.url); } catch { continue; }
+    if (!text || !(src.expect || []).some((x) => !text.includes(x))) continue;
+    const read = readAtAnchors(text, anchors);
+    if (!read) {
+      lines.push(`- **${id}**: ${src.url} changed, and the new figures could not be read off the page. Check it by hand.`);
+      continue;
+    }
+    const change = proposeChange(f, read, day);
+    if (!change) {
+      lines.push(`- **${id}**: ${src.url} changed, but the figures read off it moved by more than half, so nothing was proposed. Check it by hand.`);
+      continue;
+    }
+    applyChange(f, change, day, text);
+    if (change.kind === 'confirm') {
+      lines.push(`- **${id}**: the source now shows only the figures already scheduled from ${change.entry.from}; the expected text was updated to match.`);
+    } else {
+      const diffs = change.changed.map((k) => `${k} ${change.previous.value[k]} → ${read[k]}`).join(', ');
+      lines.push(`- **${id}**: ${diffs}, effective ${change.entry.from} in this PR. The source is ${src.url}. Check the date the source gives for the change and edit \`from\` if it differs.`);
+    }
+  }
+  saveData(data);
+  const out = lines.length ? lines.join('\n') : 'No proposals.';
+  if (opt('--out')) fs.writeFileSync(opt('--out'), `${out}\n`);
+  console.log(out);
+}
+
 const isMain = process.argv[1] && path.resolve(process.argv[1]) === path.resolve(new URL(import.meta.url).pathname);
 if (isMain) {
   if (cmd === 'sync') cmdSync();
   else if (cmd === 'bake') cmdBake();
   else if (cmd === 'audit') cmdAudit();
   else if (cmd === 'watch') await cmdWatch();
+  else if (cmd === 'learn') await cmdLearn();
+  else if (cmd === 'propose') await cmdPropose();
   else {
-    console.error('usage: node scripts/dated-facts.mjs <sync|bake|audit|watch> [--check] [--date YYYY-MM-DD] [--out FILE] [--strict]');
+    console.error('usage: node scripts/dated-facts.mjs <sync|bake|audit|watch|learn|propose> [--check] [--date YYYY-MM-DD] [--out FILE] [--strict]');
     process.exit(2);
   }
 }
