@@ -22,7 +22,7 @@ test('XC final decision UX keeps live snow separate from trail truth', () => {
 test('XC static authority page preserves statewide and regional search ownership', () => {
   const xc = read('public/michigan-cross-country-skiing/index.html');
   assert.match(xc, /<title>Michigan Cross-Country Skiing: Trails &amp; Live Conditions<\/title>/);
-  assert.match(xc, /<h1>Michigan Cross-Country Skiing<\/h1>/);
+  assert.match(xc, /<h1>Michigan Cross-Country Skiing: Trails &amp; Live Conditions<\/h1>/);
   assert.ok(xc.includes('<link rel="canonical" href="https://chrisizworski.com/michigan-cross-country-skiing/">'));
   for (const place of [
     'Brighton · Southeast Michigan',
