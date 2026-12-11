@@ -221,7 +221,192 @@
     {
       "id": "great-lakes-freighter-tracking",
       "canonical": "/great-lakes-freighter-tracking/",
-      "status": "queued-source-review"
+      "status": "approved-source-candidate",
+      "source": "assets/visual-discovery/great-lakes-freighter-tracking-source.webp",
+      "sourceDimensions": [
+        1600,
+        900
+      ],
+      "sourceUrl": "https://upload.wikimedia.org/wikipedia/commons/5/58/USEPA_GL_collection_148_DuluthAerialLiftBridge.jpg",
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:USEPA_GL_collection_148_DuluthAerialLiftBridge.jpg",
+      "rights": "Public-domain U.S. federal government photograph from the U.S. EPA Great Lakes National Program Office image collection. EPA's reuse terms require credit to the U.S. EPA Great Lakes National Program Office. The accompanying Great Lakes Basin map is a public-domain U.S. Army Corps of Engineers Detroit District work.",
+      "creator": "U.S. Army Corps of Engineers (photographer not identified); map by U.S. Army Corps of Engineers, Detroit District.",
+      "copyrightHolder": "United States Government",
+      "copyrightNotice": "Public-domain U.S. federal government materials. The EPA Great Lakes National Program Office requires credit for its image collection.",
+      "creditText": "Photograph: U.S. Army Corps of Engineers, photographer not identified, via U.S. EPA Great Lakes National Program Office. Map: U.S. Army Corps of Engineers, Detroit District.",
+      "date": "Photograph date unknown; the EPA GLNPO collection image was uploaded to Wikimedia Commons January 25, 2008. Great Lakes Basin map dated September 3, 2007.",
+      "alt": "Archival photograph of the Great Lakes freighter Edgar B. Speer passing beneath Duluth's Aerial Lift Bridge, beside a Great Lakes Basin reference map; photo date unknown, no live vessel positions shown.",
+      "caption": "The Edgar B. Speer passes beneath Duluth's Aerial Lift Bridge. Archival photograph, date unknown; the adjacent Great Lakes Basin map is geographic context only, not live AIS positions.",
+      "description": "A photo-and-map composition for Great Lakes freighter tracking. The photograph shows the lake freighter Edgar B. Speer passing beneath Duluth's Aerial Lift Bridge; its capture date is unknown. The adjacent U.S. Army Corps of Engineers Great Lakes Basin map shows geography only and contains no live vessel positions, routes or arrival predictions.",
+      "mapSourceUrl": "https://upload.wikimedia.org/wikipedia/commons/e/e2/Great_lakes_basin.jpg",
+      "mapSourcePage": "https://commons.wikimedia.org/wiki/File:Great_lakes_basin.jpg",
+      "mapRights": "Public domain U.S. federal government work produced by the U.S. Army Corps of Engineers, Detroit District.",
+      "mapCreator": "U.S. Army Corps of Engineers, Detroit District (individual author not identified).",
+      "mapDate": "2007-09-03",
+      "outputs": {
+        "social": {
+          "size": [
+            1200,
+            630
+          ],
+          "box": [
+            0,
+            30,
+            1600,
+            870
+          ],
+          "path": "/assets/visual-discovery/great-lakes-freighter-tracking-social.jpg",
+          "bytes": 137649,
+          "sha256": "d6c412861a2772d1db5957d3768473e84dc3d5592a875fc31771733da56ec333"
+        },
+        "discover": {
+          "size": [
+            1200,
+            675
+          ],
+          "box": [
+            0,
+            0,
+            1600,
+            900
+          ],
+          "path": "/assets/visual-discovery/great-lakes-freighter-tracking-discover.jpg",
+          "bytes": 141125,
+          "sha256": "f2494805e7ea8ddba97f096f3e5ce67d742c67742291ad92f4ab6b9fdff950ab"
+        }
+      },
+      "notes": "Map-led/photo-supported composite. The freighter photograph is archival and its capture date is unknown; it is not a current AIS position or current conditions. The Great Lakes Basin map is geographic context only. No live vessel markers, routes, or arrival predictions are depicted.",
+      "evidence": {
+        "reviewedAt": "2026-12-11",
+        "originalSource": {
+          "url": "https://upload.wikimedia.org/wikipedia/commons/5/58/USEPA_GL_collection_148_DuluthAerialLiftBridge.jpg",
+          "page": "https://commons.wikimedia.org/wiki/File:USEPA_GL_collection_148_DuluthAerialLiftBridge.jpg",
+          "dimensions": [
+            2860,
+            1912
+          ],
+          "bytes": 933630,
+          "sha1": "57b1e74df815dbec0e600b8bf622dadb338dccca",
+          "dateTaken": "UNKNOWN",
+          "creator": "U.S. Army Corps of Engineers, photographer not identified",
+          "license": "Public domain U.S. federal government work; EPA GLNPO collection reuse terms require credit to the U.S. EPA Great Lakes National Program Office.",
+          "sha256": "e4b80d41f7282ebca919cfab2e1c6e04e1ab32a04c435df9f705f444651b9a8c"
+        },
+        "mapSource": {
+          "url": "https://upload.wikimedia.org/wikipedia/commons/e/e2/Great_lakes_basin.jpg",
+          "page": "https://commons.wikimedia.org/wiki/File:Great_lakes_basin.jpg",
+          "dimensions": [
+            1650,
+            1275
+          ],
+          "bytes": 691649,
+          "sha1": "5f047051bb9fc71353488a2bd78dd7dd82872c23",
+          "date": "2007-09-03",
+          "creator": "U.S. Army Corps of Engineers, Detroit District; individual author not identified",
+          "license": "Public domain U.S. federal government work.",
+          "sha256": "21fcb89bde3097693690ab4ed9a0c35b16bca045500be45dfc6a2a86ffd9587c"
+        },
+        "subjectVerification": "Visually inspected the actual Wikimedia image preview at 1280x856: it clearly shows the Edgar B. Speer passing beneath Duluth's Aerial Lift Bridge. The adjacent basin map visibly depicts the five Great Lakes and connecting waterways.",
+        "rightsVerification": "The Commons file page identifies the photo as a public-domain EPA Great Lakes National Program Office collection image and explicitly requires credit to that office. The basin map is identified as a public-domain U.S. Army Corps of Engineers Detroit District work. Both original byte streams are SHA-1 checked in the temporary renderer before use.",
+        "publication": "Awaiting owner browser inspection of the exact-head Vercel preview; not merged.",
+        "workingMaster": {
+          "path": "public/assets/visual-discovery/great-lakes-freighter-tracking-source.webp",
+          "dimensions": [
+            1600,
+            900
+          ],
+          "bytes": 192280,
+          "sha256": "c87e850bb7fbeb0391d399fd5bd61e7c723ccf5b25b23764c7902729e3779749",
+          "format": "image/webp",
+          "transformation": "Photo-and-map composite, rendered from exact SHA-1-verified Commons originals using Pillow 11.3.0."
+        },
+        "derivatives": {
+          "social": {
+            "path": "/assets/visual-discovery/great-lakes-freighter-tracking-social.jpg",
+            "dimensions": [
+              1200,
+              630
+            ],
+            "bytes": 137649,
+            "sha256": "d6c412861a2772d1db5957d3768473e84dc3d5592a875fc31771733da56ec333",
+            "format": "image/jpeg"
+          },
+          "discover": {
+            "path": "/assets/visual-discovery/great-lakes-freighter-tracking-discover.jpg",
+            "dimensions": [
+              1200,
+              675
+            ],
+            "bytes": 141125,
+            "sha256": "f2494805e7ea8ddba97f096f3e5ce67d742c67742291ad92f4ab6b9fdff950ab",
+            "format": "image/jpeg"
+          }
+        },
+        "thumbnailReview": {
+          "reviewedAt": "2026-12-11",
+          "result": "PASS",
+          "method": "Visual inspection of the six actual JPEG thumbnails generated from the committed derivatives.",
+          "widths": [
+            160,
+            390,
+            600
+          ],
+          "results": {
+            "social": {
+              "160": [
+                160,
+                84,
+                4928
+              ],
+              "390": [
+                390,
+                205,
+                21636
+              ],
+              "600": [
+                600,
+                315,
+                45443
+              ]
+            },
+            "discover": {
+              "160": [
+                160,
+                90,
+                5100
+              ],
+              "390": [
+                390,
+                219,
+                22326
+              ],
+              "600": [
+                600,
+                338,
+                47227
+              ]
+            }
+          },
+          "notes": "Freighter and bridge remain identifiable at 160 px; Great Lakes geography remains visible; text is legible at 390 and 600 px; no subject crop, clipping, overlay, or misleading live-marker issue."
+        },
+        "renderRun": {
+          "id": 48861623889,
+          "url": "https://github.com/izworskic/chrisizworski-com/actions/runs/48861623889",
+          "result": "success",
+          "commit": "4a52a4c7a744dbb23c51d0f8267a05b25ebe6b4a",
+          "workflow": "temporary branch-scoped renderer; removed before PR creation."
+        },
+        "originalByteVerification": "The renderer downloaded both originals and verified exact byte counts, dimensions, formats and SHA-1 checksums before composition. Original SHA-256 digests are recorded above.",
+        "freshnessRun": {
+          "id": 48863582170,
+          "url": "https://github.com/izworskic/chrisizworski-com/actions/runs/48863582170",
+          "result": "success",
+          "summary": "node scripts/stamp-freshness.mjs --changed stamped zero pages and synchronized one sitemap entry for the Freighter Tracking route; public/sitemap.xml lastmod now agrees with WebApplication/WebPage dateModified 2026-12-11.",
+          "workflow": "temporary branch-scoped freshness workflow; removed before PR creation."
+        }
+      },
+      "sourceBytes": 192280,
+      "sourceSha256": "c87e850bb7fbeb0391d399fd5bd61e7c723ccf5b25b23764c7902729e3779749"
     },
     {
       "id": "northern-lights-michigan",
