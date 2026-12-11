@@ -641,3 +641,30 @@ test('artifact validator rejects lastVerified advancement without a source-backe
   const payload = await rebuildArtifactFixture(fixture);
   assert.throws(() => validateProposalArtifacts(payload), /source|verification|no change/i);
 });
+
+
+test('effective-date corrections are scoped to their own effective period', async () => {
+  const { effectiveDateProblems } = await mod();
+  const phaseI = { from: '2025-04-01', expect: 'effective since April 1, 2025' };
+  const phaseII = {
+    from: '2027-02-01',
+    expect: 'The Phase II rate adjustments will now take effect on February 1, 2027',
+  };
+  const fact = { schedule: [{ from: phaseI.from }, { from: phaseII.from }] };
+  const source = { effectiveDates: [phaseI, phaseII] };
+  const current = [
+    'Delays implementation of the Phase II toll increase to February 1, 2027.',
+    phaseII.expect + '.',
+    'Bridge rates remain at current Phase I levels (' + phaseI.expect + ').',
+  ].join(' ');
+  assert.deepEqual(effectiveDateProblems(fact, source, current), [],
+    'a Phase II delay must not invalidate the separate Phase I effective date');
+
+  const corrected = [
+    'Correction: The Phase II rate adjustments will now take effect on March 1, 2027.',
+    'Archived wording: ' + phaseII.expect + '.',
+    'Bridge rates remain at current Phase I levels (' + phaseI.expect + ').',
+  ].join(' ');
+  assert.deepEqual(effectiveDateProblems(fact, source, corrected), [phaseII],
+    'the Phase II correction must still be detected when it precedes retained wording');
+});
