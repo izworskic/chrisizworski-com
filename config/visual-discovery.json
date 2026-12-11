@@ -396,7 +396,14 @@
           "commit": "4a52a4c7a744dbb23c51d0f8267a05b25ebe6b4a",
           "workflow": "temporary branch-scoped renderer; removed before PR creation."
         },
-        "originalByteVerification": "The renderer downloaded both originals and verified exact byte counts, dimensions, formats and SHA-1 checksums before composition. Original SHA-256 digests are recorded above."
+        "originalByteVerification": "The renderer downloaded both originals and verified exact byte counts, dimensions, formats and SHA-1 checksums before composition. Original SHA-256 digests are recorded above.",
+        "freshnessRun": {
+          "id": 48863582170,
+          "url": "https://github.com/izworskic/chrisizworski-com/actions/runs/48863582170",
+          "result": "success",
+          "summary": "node scripts/stamp-freshness.mjs --changed stamped zero pages and synchronized one sitemap entry for the Freighter Tracking route; public/sitemap.xml lastmod now agrees with WebApplication/WebPage dateModified 2026-12-11.",
+          "workflow": "temporary branch-scoped freshness workflow; removed before PR creation."
+        }
       },
       "sourceBytes": 192280,
       "sourceSha256": "c87e850bb7fbeb0391d399fd5bd61e7c723ccf5b25b23764c7902729e3779749"
