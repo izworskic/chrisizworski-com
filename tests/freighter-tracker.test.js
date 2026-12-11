@@ -210,3 +210,78 @@ test("the dedicated map loads a matching and contained Leaflet CSS/JS pair", () 
   }
   assert.match(css, /\[data-analytics-page="great-lakes-freighter-tracker"\] \.map-stage\{overflow:hidden;isolation:isolate\}/);
 });
+
+
+test("Freighter Tracking binds its archival photo-and-map preview to social and Discover metadata", () => {
+  const html = read("public/great-lakes-freighter-tracking/index.html");
+  const head = html.split("</head>")[0];
+  const values = pattern => [...head.matchAll(pattern)].map(m => m[1]);
+  const social = "https://chrisizworski.com/assets/visual-discovery/great-lakes-freighter-tracking-social.jpg";
+  const discover = "https://chrisizworski.com/assets/visual-discovery/great-lakes-freighter-tracking-discover.jpg";
+  const alt = "Archival photograph of the Great Lakes freighter Edgar B. Speer passing beneath Duluth's Aerial Lift Bridge, beside a Great Lakes Basin reference map; photo date unknown, no live vessel positions shown.";
+
+  assert.equal((head.match(/name="robots"/g) || []).length, 1);
+  assert.match(head, /<meta name="robots" content="max-image-preview:large">/);
+  assert.deepEqual(values(/<meta property="og:image" content="([^"]+)"/g), [social]);
+  assert.deepEqual(values(/<meta property="og:image:secure_url" content="([^"]+)"/g), [social]);
+  assert.deepEqual(values(/<meta property="og:image:type" content="([^"]+)"/g), ["image/jpeg"]);
+  assert.deepEqual(values(/<meta property="og:image:width" content="([^"]+)"/g), ["1200"]);
+  assert.deepEqual(values(/<meta property="og:image:height" content="([^"]+)"/g), ["630"]);
+  assert.deepEqual(values(/<meta property="og:image:alt" content="([^"]+)"/g), [alt]);
+  assert.deepEqual(values(/<meta name="twitter:card" content="([^"]+)"/g), ["summary_large_image"]);
+  assert.deepEqual(values(/<meta name="twitter:image" content="([^"]+)"/g), [social]);
+  assert.deepEqual(values(/<meta name="twitter:image:alt" content="([^"]+)"/g), [alt]);
+  assert.ok(!head.includes("chris-izworski-great-lakes.jpg"), "generic owner image must not remain in preview metadata");
+
+  const schemaText = [...html.matchAll(/<script type="application\\/ld\\+json">([\\s\\S]*?)<\\/script>/g)][0]?.[1];
+  assert.ok(schemaText, "primary page schema exists");
+  const graph = JSON.parse(schemaText)["@graph"];
+  const person = graph.find(item => item["@type"] === "Person");
+  assert.equal(person["@id"], "https://chrisizworski.com/#person");
+  assert.equal(person.name, "Chris Izworski");
+  const app = graph.find(item => item["@type"] === "WebApplication");
+  assert.equal(app.author["@id"], person["@id"]);
+  const webPage = graph.find(item => item["@type"] === "WebPage");
+  assert.equal(webPage.primaryImageOfPage["@id"], "https://chrisizworski.com/great-lakes-freighter-tracking/#primaryimage");
+  assert.equal(webPage.author["@id"], person["@id"]);
+  const image = graph.find(item => item["@id"] === webPage.primaryImageOfPage["@id"]);
+  assert.equal(image["@type"], "ImageObject");
+  assert.equal(image.url, discover);
+  assert.equal(image.contentUrl, discover);
+  assert.equal(image.encodingFormat, "image/jpeg");
+  assert.equal(image.width, 1200);
+  assert.equal(image.height, 675);
+  assert.equal(image.representativeOfPage, true);
+  assert.match(image.caption, /Archival photograph, date unknown/);
+  assert.match(image.description, /not a current condition or AIS position/);
+  assert.match(image.creditText, /EPA GLNPO credit required/);
+  assert.match(image.copyrightNotice, /Public-domain U\\.S\\. federal government materials/);
+  assert.equal(image.dateCreated, undefined, "do not invent a capture date for the archival photograph");
+  assert.ok(html.includes("<strong>Built by Chris Izworski in Bay City, Michigan.</strong>"));
+  assert.ok(html.includes("U.S. EPA Great Lakes National Program Office"));
+  assert.ok(html.includes("it does not show current conditions or AIS positions"));
+
+  const sitemap = read("public/image-sitemap.xml");
+  const imageBlock = sitemap.split(/(?=<url>)/).find(block => block.includes("<loc>https://chrisizworski.com/great-lakes-freighter-tracking/</loc>"));
+  assert.ok(imageBlock, "Freighter Tracking image sitemap entry exists");
+  assert.ok(imageBlock.includes(social), "image sitemap points to the social derivative");
+  assert.ok(!imageBlock.includes("chris-izworski-great-lakes.jpg"), "generic owner photo is removed from this image sitemap entry");
+
+  const catalog = JSON.parse(read("config/visual-discovery.json"));
+  const entry = catalog.entries.find(item => item.id === "great-lakes-freighter-tracking");
+  assert.ok(entry, "Freighter Tracking catalog entry exists");
+  assert.equal(entry.status, "approved-source-candidate");
+  assert.deepEqual(entry.sourceDimensions, [1600, 900]);
+  const source = require("node:fs").readFileSync("public/" + entry.source);
+  assert.equal(source.length, entry.sourceBytes, "working master manifest byte count");
+  assert.equal(require("node:crypto").createHash("sha256").update(source).digest("hex"), entry.sourceSha256, "working master manifest SHA-256");
+  for (const [role, size] of [["social", [1200, 630]], ["discover", [1200, 675]]]) {
+    const spec = entry.outputs[role];
+    assert.deepEqual(spec.size, size);
+    const bytes = require("node:fs").readFileSync("public" + spec.path);
+    assert.equal(bytes.length, spec.bytes, role + " manifest byte count");
+    assert.equal(require("node:crypto").createHash("sha256").update(bytes).digest("hex"), spec.sha256, role + " manifest SHA-256");
+  }
+  assert.equal(entry.evidence.thumbnailReview.result, "PASS");
+  assert.deepEqual(entry.evidence.thumbnailReview.widths, [160, 390, 600]);
+});
