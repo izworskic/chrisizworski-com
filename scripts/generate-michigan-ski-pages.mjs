@@ -88,7 +88,7 @@ function pageShell({title,description,url,h1,subtitle,content,slug=null}){
  '<meta name="twitter:title" content="'+esc(title)+'"><meta name="twitter:description" content="'+esc(description)+'">',
  (!slug?'<link rel="stylesheet" href="/assets/vendor/leaflet-1.9.4.css">':''),
  '<link rel="stylesheet" href="/assets/michigan-ski.css'+(!slug?'?v=carto-20261204-myhills':'')+'">',
- '<link rel="stylesheet" href="/assets/michigan-ski-snow-verdict.css?v=20261211-snow-verdict">',
+ '<link rel="stylesheet" href="/assets/michigan-ski-snow-verdict.css?v=20261211-snow-verdict-creative">',
  dataTag(json),'</head><body data-ski-page'+p+'>',
  '<a class="skip" href="#ski-main">Skip to ski decision</a>',
  '<header class="mast"><a href="/"><strong>Chris Izworski</strong></a><nav><a href="/michigan-ski-hills/">Michigan Ski Hills</a><a href="/michigan-snow-totals/">Snow Totals</a><a href="/utah-ski-access/">Utah Ski Access</a><a href="/tools/">All Tools</a></nav></header>',
@@ -102,7 +102,7 @@ function pageShell({title,description,url,h1,subtitle,content,slug=null}){
  content,
  '<footer class="foot"><p>Conditions and ski operations can change quickly. NWS forecast, nearby snow observations, active alerts and resort-reported operations are distinct sources. A warning is never a promise of powder or safe travel.</p>',
  '<p>Built by <a rel="author" href="https://chrisizworski.com/chris-izworski/">Chris Izworski</a> · © 2026 Chris Izworski · <a href="/michigan-ski-hills/">Michigan Ski Hills</a> · <a href="https://www.weather.gov/">National Weather Service</a></p></footer></main>',
- '<script defer src="/assets/ciz-memory.js?v=20261204-myhills1"></script><script defer src="/assets/ciz-delta.js?v=20261204-myhills1"></script><script defer src="/assets/michigan-ski.js'+(!slug?'?v=20261204-myhills1':'')+'"></script><script defer src="/assets/michigan-ski-decision.js'+(!slug?'?v=carto-20261130-pins':'')+'"></script><script defer src="/assets/michigan-ski-snow-verdict.js?v=20261211-snow-verdict"></script><script defer src="/assets/visitor-map-links.js"></script>'+(!slug?'<script defer src="/assets/leaflet-1.9.4.js"></script><script defer src="/assets/michigan-ski-map.js?v=carto-20261204-myhills1"></script>':'')+'</body></html>'
+ '<script defer src="/assets/ciz-memory.js?v=20261204-myhills1"></script><script defer src="/assets/ciz-delta.js?v=20261204-myhills1"></script><script defer src="/assets/michigan-ski.js'+(!slug?'?v=20261204-myhills1':'')+'"></script><script defer src="/assets/michigan-ski-decision.js'+(!slug?'?v=carto-20261130-pins':'')+'"></script><script defer src="/assets/michigan-ski-snow-verdict.js?v=20261211-snow-verdict-creative"></script><script defer src="/assets/visitor-map-links.js"></script>'+(!slug?'<script defer src="/assets/leaflet-1.9.4.js"></script><script defer src="/assets/michigan-ski-map.js?v=carto-20261204-myhills1"></script>':'')+'</body></html>'
  ].join('\n');
 }
 function details(r){

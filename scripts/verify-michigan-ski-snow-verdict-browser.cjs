@@ -46,6 +46,17 @@ const results=[];
      assert.ok(componentMetrics.left>=-1,target.key+' '+width+' component left edge');
      assert.ok(componentMetrics.right<=width+2,target.key+' '+width+' component right edge');
      assert.ok(componentMetrics.scrollWidth<=componentMetrics.clientWidth+2,target.key+' '+width+' component has no horizontal overflow');
+     const provenance=cards.first().locator('details.ski-snow-provenance');
+     assert.equal(await provenance.count(),1,target.key+' '+width+' '+mode.key+' source details disclosure exists');
+     assert.equal(await provenance.evaluate(el=>el.open),false,target.key+' '+width+' '+mode.key+' technical provenance is secondary by default');
+     assert.equal(await provenance.locator('summary').innerText(),'Source times & official links');
+     await provenance.locator('summary').click();
+     const disclosedSourceText=await provenance.locator('.ski-snow-source-times').innerText();
+     assert.match(disclosedSourceText,/NOHRSC/,target.key+' '+width+' '+mode.key+' source timestamps remain available');
+     assert.match(disclosedSourceText,/NWS/,target.key+' '+width+' '+mode.key+' NWS source timestamps remain available');
+     assert.ok(await provenance.locator('.ski-snow-links a').count()>=2,target.key+' '+width+' '+mode.key+' official source links remain available');
+     await provenance.locator('summary').click();
+     assert.equal(await provenance.evaluate(el=>el.open),false,target.key+' '+width+' '+mode.key+' provenance closes cleanly');
      const status=await page.locator('[data-ski-snow-status]').innerText();
      if(mode.fixture){
       assert.match(status,/FIXTURE MODE/,target.key+' '+width+' '+mode.key+' fixture banner');
@@ -95,6 +106,7 @@ const results=[];
      }else{
       assert.match(status,/Live source check/,target.key+' '+width+' live label');
       assert.equal(await page.locator('.ski-snow-fixture-banner').count(),0);
+      await provenance.locator('summary').click();
       const sourceText=await cards.first().locator('.ski-snow-source-times').innerText();
       assert.match(sourceText,/NOHRSC/,target.key+' live NOHRSC timestamp/source');
       if(/NOHRSC (analysis time unavailable|source request timed out|service request failed|source request failed|raster value unavailable|source unavailable)/.test(sourceText)){
@@ -104,6 +116,12 @@ const results=[];
       }
       assert.match(sourceText,/NWS/,target.key+' live NWS timestamp/source');
       assert.ok(await cards.first().locator('.ski-snow-links a').count()>=2,target.key+' live source links');
+      await provenance.locator('summary').click();
+     }
+     if(target.key!=='hub'&&width>=1000){
+      const layout=await cards.first().evaluate(el=>({card:el.getBoundingClientRect().width,results:el.parentElement.getBoundingClientRect().width,columns:getComputedStyle(el.querySelector('.ski-snow-metrics')).gridTemplateColumns.split(' ').length}));
+      assert.ok(layout.card>=layout.results*.96,target.key+' desktop resort evidence uses available width: '+JSON.stringify(layout));
+      assert.equal(layout.columns,2,target.key+' desktop resort evidence is arranged in two columns');
      }
      assert.equal(pageErrors.length,0,target.key+' '+width+' '+mode.key+' browser errors: '+pageErrors.join('; '));
      const screenshot=path.join(output,target.key+'-'+width+'-'+mode.key+'.png');
@@ -112,6 +130,15 @@ const results=[];
      if(target.key==='hub'){
       const select=page.locator('[data-snow-jump]');
       assert.equal(await select.locator('option').count(),19,'All 18 resorts are available in the jump control');
+      const placeholderFit=await select.evaluate(el=>{
+       const style=getComputedStyle(el),canvas=document.createElement('canvas'),ctx=canvas.getContext('2d');
+       ctx.font=style.font;
+       const text=el.options[0].text;
+       const available=el.clientWidth-parseFloat(style.paddingLeft)-parseFloat(style.paddingRight)-32;
+       return {text,textWidth:ctx.measureText(text).width,available,width:el.clientWidth};
+      });
+      assert.equal(placeholderFit.text,'Select resort','short selector placeholder is present');
+      assert.ok(placeholderFit.textWidth<=placeholderFit.available,'selector placeholder fits without clipping at '+width+'px: '+JSON.stringify(placeholderFit));
       assert.match(await page.locator('.ski-snow-counts').innerText(),/GO/);
       await select.selectOption('nubs-nob');
       assert.equal(await page.evaluate(()=>document.activeElement?.dataset?.snowSlug),'nubs-nob','resort jump moves focus to the requested evidence');

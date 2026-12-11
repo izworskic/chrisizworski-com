@@ -82,13 +82,19 @@ function nohrscUnavailableLabel(nohrsc){
   if(reason==='INVALID_RASTER_VALUE')return 'NOHRSC raster value invalid';
   return 'NOHRSC source unavailable';
 }
-function sourceLine(item){
+function sourceAgeLine(item){
+ const nohrsc=item.nohrsc||{},obs=item.observation||{};
+ const primary=nohrsc.validTime?'NOHRSC analysis · '+ageLabel(item.freshness?.nohrscAgeHours):nohrscUnavailableLabel(nohrsc);
+ const station=obs.timestamp?'NWS observation · '+ageLabel(item.freshness?.nwsAgeHours):'NWS station observation unavailable';
+ return '<p class="ski-snow-source-age"><span>'+escapeHtml(primary)+'</span><span>'+escapeHtml(station)+'</span></p>';
+}
+function sourceLine(item,links){
  const nohrsc=item.nohrsc||{},obs=item.observation||{},forecast=item.forecast||{},era5=item.era5||{};
  const nohrscTime=nohrsc.validTime?'NOHRSC analysis valid '+dateTime(nohrsc.validTime)+' · '+ageLabel(item.freshness?.nohrscAgeHours):nohrscUnavailableLabel(nohrsc);
  const obsTime=obs.timestamp?'NWS observation '+dateTime(obs.timestamp)+' · '+ageLabel(item.freshness?.nwsAgeHours):'NWS station observation unavailable';
  const forecastTime=forecastAvailable(forecast)&&forecast.updatedAt?'NWS hourly forecast updated '+dateTime(forecast.updatedAt):'NWS hourly forecast update unavailable';
  const era5Time=era5.lastAvailableDate?'ERA5 through '+escapeHtml(era5.lastAvailableDate):'ERA5 archive unavailable';
- return '<div class="ski-snow-source-times"><span>'+escapeHtml(nohrscTime)+'</span><span>'+escapeHtml(obsTime)+'</span><span>'+escapeHtml(forecastTime)+'</span><span>'+era5Time+'</span></div>';
+ return '<details class="ski-snow-provenance"><summary>Source times &amp; official links</summary><div class="ski-snow-source-times"><span>'+escapeHtml(nohrscTime)+'</span><span>'+escapeHtml(obsTime)+'</span><span>'+escapeHtml(forecastTime)+'</span><span>'+era5Time+'</span></div>'+links+'</details>';
 }
 function reportDateLabel(value){
  if(!value)return 'date unavailable';
@@ -142,8 +148,8 @@ function renderCard(item,operator,fixtureMode,hub){
   '<dl class="ski-snow-metrics"><div><dt>'+escapeHtml(depthTitle)+'</dt><dd>'+escapeHtml(depth)+'</dd></div>'+
   '<div><dt>Nearest station</dt><dd>'+obsText+'</dd></div><div><dt>Next 24 hours</dt><dd>'+escapeHtml(forecastText)+'</dd></div>'+
   '<div><dt>ERA5 reanalysis</dt><dd>'+escapeHtml(eraText)+'</dd></div></dl>'+
-  operatorInfo(item,operator,fixtureMode)+sourceLine(item)+
-  '<div class="ski-snow-links">'+nohrscLink+' · '+forecastLink+' · '+eraLink+'</div>'+link+
+  operatorInfo(item,operator,fixtureMode)+sourceAgeLine(item)+
+  sourceLine(item,'<div class="ski-snow-links">'+nohrscLink+' · '+forecastLink+' · '+eraLink+'</div>')+link+
   '</article>';
 }
 function renderHubNavigator(root,target,items){
@@ -152,7 +158,7 @@ function renderHubNavigator(root,target,items){
  const counts=Object.fromEntries(['GO','CAUTION','NO-GO','UNVERIFIED'].map(g=>[g,items.filter(i=>i.verdict===g).length]));
  nav.innerHTML='<p class="ski-snow-counts" aria-label="Snowpack verdict counts">'+
  Object.entries(counts).map(([grade,count])=>'<span><strong>'+count+'</strong> '+grade+'</span>').join('')+'</p>'+
- '<label class="ski-snow-jump">Find a resort<select data-snow-jump><option value="">Choose one of '+items.length+' resorts</option>'+
+ '<label class="ski-snow-jump"><span>Find a resort</span><select data-snow-jump><option value="">Select resort</option>'+
  items.map(item=>'<option value="'+escapeHtml(item.slug)+'">'+escapeHtml(item.name)+' · '+escapeHtml(item.verdict)+'</option>').join('')+'</select></label>';
  const select=$(nav,'[data-snow-jump]');
  select.addEventListener('change',()=>{
