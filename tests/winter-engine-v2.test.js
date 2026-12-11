@@ -67,7 +67,7 @@ test('XC search authority is thin and routes trail depth to the separate xcski o
   assert.match(html, /CAUTION · Verify before travel/);
   assert.match(html, /Observed snowfall/);
   assert.match(html, /Weekend forecast/);
-  assert.match(html, /id="xc-grooming-gate-title"/);
+  assert.match(html, /Weather is not a grooming report/);
   assert.match(html, /operator or groomer remains the final word/i);
   assert.equal((html.match(/href="https:\/\/xcski\.chrisizworski\.com\/trails\//g)||[]).length,8);
   assert.equal((html.match(/href="https:\/\/xcski\.chrisizworski\.com\/regions\//g)||[]).length,12);
