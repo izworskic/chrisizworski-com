@@ -8,6 +8,7 @@ const html = readFileSync(path.join(root, "public/michigan-cross-country-skiing/
 
 test("XC guide has no static still-photo treatment", () => {
   assert.doesNotMatch(html, /<img\b/i);
+  assert.doesNotMatch(html, /<picture\b/i);
   assert.doesNotMatch(html, /<figure\b/i);
   assert.doesNotMatch(html, /og:image/i);
   assert.doesNotMatch(html, /primaryImageOfPage/i);
