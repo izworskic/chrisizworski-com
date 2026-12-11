@@ -39,7 +39,7 @@ The existing NOAA/NWS verdict, regional visibility logic, forecast freshness beh
 - Date: Commons states **Date not given**; EXIF DateTimeOriginal and DateTime are absent. A legacy 1899 metadata timestamp is not treated as a capture date.
 - Commons category: **Aurora in Alaska**. This is category-level context only; the exact capture location is not documented.
 
-The original byte stream was downloaded, SHA-1 and byte count verified, decoded with Pillow 11.3.0, and visually inspected before the selected source was committed. It visibly shows a broad green auroral band with pale magenta edges, stars and a dark snowy horizon.
+The repository photo gallery and public asset tree contained no owner-authored aurora/northern-lights candidate. The original byte stream was downloaded, SHA-1 and byte count verified, decoded with Pillow 11.3.0, and visually inspected before the selected source was committed. It visibly shows a broad green auroral band with pale magenta edges, stars and a dark snowy horizon.
 
 **Rejected candidate:** a fainter public-domain aurora photograph by the same credited authors passed rights review but failed the 160 px subject-visibility test. It was rejected and is not used by the catalog, page or derivatives.
 
@@ -78,6 +78,15 @@ All six JPEG thumbnails were opened and visually inspected from the committed de
 
 **Result: PASS.** The auroral band remains recognizable at 160 px; 390/600 retain the green band, magenta edge, stars and dark snowy horizon. Both crops retain the subject without distortion or misleading overlays. The test suite independently verifies the actual JPEG dimensions, catalog byte counts and SHA-256 values.
 
+
+Thumbnail SHA-256 integrity:
+- Social 160: `5ea51041421b6dff8540f40f62bf029145c32db60e7803e27ed023dfeb152bec`
+- Social 390: `40fadb093f68173bd009be259172183c0edb69c25c54905eb47cc77114f5696f`
+- Social 600: `5fa6c2be1a25b073f0cd936db5777709d6b07f471caa24d790a1cd2fc10751c4`
+- Discover 160: `98d4a6913c75381bf256f02dc39444d42e1bbc071a2257a308e5461e060a120d`
+- Discover 390: `6592b5a89f84b5d221c61590b286888294506abbdd527e13a4a66712491eaa02`
+- Discover 600: `9560708d67857cbda54af2397d40e7496f35f2dbfe780aa376de84e6122d8f3e`
+
 Thumbnail evidence:
 - Social: [160](northern-lights-michigan/social-160.jpg) · [390](northern-lights-michigan/social-390.jpg) · [600](northern-lights-michigan/social-600.jpg)
 - Discover: [160](northern-lights-michigan/discover-160.jpg) · [390](northern-lights-michigan/discover-390.jpg) · [600](northern-lights-michigan/discover-600.jpg)
@@ -89,6 +98,7 @@ Thumbnail evidence:
 - Renderer: repository-pinned offline cropper, Pillow 11.3.0.
 - Temporary branch-scoped Actions renderer is removed before PR creation; no temporary workflow remains in the final diff.
 - Standalone-image acceptance: **PASS**.
+- Freshness run: [48878881032](https://github.com/izworskic/chrisizworski-com/actions/runs/48878881032) — success; `dateModified` is `2026-12-11` and both `public/sitemap.xml` and `public/sitemap-aurora-states.xml` are synchronized.
 - Exact-head CI: pending final PR head.
 - Vercel preview and owner browser inspection: pending.
 - Merge: **not authorized until Chris inspects the exact-head preview and confirms**.
