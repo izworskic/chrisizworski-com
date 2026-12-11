@@ -13,7 +13,7 @@ test("the main-domain XC page is a static search authority, not a second decisio
  assert.doesNotMatch(h,/id="xc-weekend-planner"|id="xc-fit"|xc-track-surface-diagram|xc-track-legend/);
  assert.doesNotMatch(h,/michigan-xc-weekend\.js/);
  assert.match(h,/Built by <a href="\/chris-izworski\/">Chris Izworski/);
- assert.match(h,/id="xc-grooming-gate-title"/);
+ assert.match(h,/No statewide machine-ingested Michigan grooming feed is used here/);
 });
 test("the curated shortlist has eight unique direct trail handoffs",()=>{
  const links=[...h.matchAll(/href="https:\/\/xcski\.chrisizworski\.com\/trails\/([^/]+)\//g)].map(m=>m[1]);
