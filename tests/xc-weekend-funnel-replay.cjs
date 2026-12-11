@@ -15,7 +15,7 @@ const uniqueShortlist=new Set(shortlist),uniqueRegions=new Set(regions);
 add('thin-search-facing-funnel',headings<=8&&!/class="(?:trail-grid|comparison-grid|decision-grid|winter-grid)"/.test(html),'The page has '+headings+' headings and '+html.length+' HTML characters; no duplicated trail/comparison grids detected.');
 add('eight-direct-trail-handoffs',shortlist.length===8&&uniqueShortlist.size===8,'Found '+shortlist.length+' direct xcski trail links across '+uniqueShortlist.size+' unique entries.');
 add('twelve-regional-handoffs',regions.length===12&&uniqueRegions.size===12,'Found '+regions.length+' xcski region links across '+uniqueRegions.size+' unique regional entries.');
-const person=/@id"\\s*:\\s*"https:\/\/chrisizworski\\.com\/#person"/.test(html)&&html.includes('Built by <a href="/chris-izworski/">Chris Izworski</a>');
+const person=/"@id"\s*:\s*"https:\/\/chrisizworski\.com\/#person"/.test(html)&&html.includes('Built by <a href="/chris-izworski/">Chris Izworski</a>');
 const identity=html.includes('<title>Michigan Cross-Country Skiing: Trails &amp; Live Conditions</title>')&&html.includes('<link rel="canonical" href="https://chrisizworski.com/michigan-cross-country-skiing/">')&&person;
 add('preserve-search-and-person-identity',identity,'Title, canonical, Person reference and visible creator attribution are '+(identity?'present':'not all present')+'.');
 add('query-specific-h1',html.includes('<h1>Michigan Cross-Country Skiing: Trails &amp; Live Conditions</h1>'),'The primary H1 explicitly names Michigan Cross-Country Skiing: Trails & Live Conditions.');
