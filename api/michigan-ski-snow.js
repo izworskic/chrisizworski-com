@@ -56,13 +56,15 @@ function parseNohrsc(json){
   if(validTime===null)return {available:false,depthMeters:null,validTime:null,reason:'MISSING_ANALYSIS_TIME'};
   return {available:true,depthMeters,validTime:new Date(validTime).toISOString(),reason:null};
 }
+function nohrscFailureReason(error){
+  const message=String(error?.message||error||'');
+  if(/timeout|timed out|aborted/i.test(message))return 'NOHRSC_TIMEOUT';
+  if(message.includes('HTTP_'))return 'NOHRSC_HTTP_ERROR';
+  return 'NOHRSC_REQUEST_FAILED';
+}
 async function fetchNohrsc(resort){
   try{return parseNohrsc(await fetchJson(identifyUrl(resort),7000));}
-  catch(e){
-    const message=String(e.message||e);
-    const reason=/timeout|timed out|aborted/i.test(message)?'NOHRSC_TIMEOUT':/HTTP_\\d{3}/.test(message)?'NOHRSC_HTTP_ERROR':'NOHRSC_REQUEST_FAILED';
-    return {available:false,depthMeters:null,validTime:null,reason};
-  }
+  catch(e){return {available:false,depthMeters:null,validTime:null,reason:nohrscFailureReason(e)};}
 }
 function observationSummary(json){
   const p=json?.properties||{};
@@ -276,4 +278,4 @@ module.exports=async function handler(req,res){
   return res.status(value.ok?200:503).json(value);
 };
 module.exports.config={maxDuration:60};
-module.exports._test={collect,fetchNohrsc,fetchNws,parseNohrsc,observationSummary,forecastSummary,era5Summary,identifyUrl,unitFactor};
+module.exports._test={collect,fetchNohrsc,fetchNws,parseNohrsc,nohrscFailureReason,observationSummary,forecastSummary,era5Summary,identifyUrl,unitFactor};

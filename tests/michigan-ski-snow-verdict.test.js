@@ -52,6 +52,9 @@ test('stale zero-depth NOHRSC is not presented as a current zero',()=>{
 
 test('NOHRSC Identify parser distinguishes positive, zero and missing raster values',()=>{
  const valid=Date.parse('2026-12-10T12:00:00Z');
+ assert.equal(apiTest.nohrscFailureReason(new Error('The operation was aborted due to timeout')),'NOHRSC_TIMEOUT');
+ assert.equal(apiTest.nohrscFailureReason(new Error('mapservices.weather.noaa.gov_HTTP_503')),'NOHRSC_HTTP_ERROR');
+ assert.equal(apiTest.nohrscFailureReason(new Error('fetch failed')),'NOHRSC_REQUEST_FAILED');
  const positive=apiTest.parseNohrsc({results:[{attributes:{'Raster.ServicePixelValue':'0.47',idp_validtime:valid}}]});
  const zero=apiTest.parseNohrsc({results:[{attributes:{'Raster.ServicePixelValue':0,idp_validtime:valid}}]});
  const blank=apiTest.parseNohrsc({results:[{attributes:{'Raster.ServicePixelValue':'',idp_validtime:valid}}]});
