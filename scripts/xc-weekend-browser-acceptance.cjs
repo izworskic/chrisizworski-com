@@ -110,7 +110,7 @@ async function main() {
     assert.equal(contract.oldLongSections, false);
     assert.deepEqual(contract.pageSpecificScripts, []);
     assert.equal(contract.itemListCount, 8);
-    assert.ok(contract.bodyWords < 1100, 'the main page must remain a thin search-facing summary and funnel');
+    assert.ok(contract.bodyWords <= 500, 'the main page must remain a genuinely thin search-facing summary and funnel, not a second trail guide');
     report.contentContract = { ...contract, sitemapLastmod: lastmod, personId: person['@id'], schemaEntries };
 
     for (const width of [360, 390, 768, 1440]) {
