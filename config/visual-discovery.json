@@ -67,7 +67,65 @@
     {
       "id": "heirloom-tomatoes-michigan",
       "canonical": "/heirloom-tomatoes-michigan/",
-      "status": "queued-source-review"
+      "status": "approved-source-candidate",
+      "source": "assets/garden/chris-izworski-fresh-harvested-tomatoes.jpg",
+      "sourceDimensions": [
+        1280,
+        963
+      ],
+      "sourceUrl": "https://chrisizworski.com/assets/garden/chris-izworski-fresh-harvested-tomatoes.jpg",
+      "sourcePage": "https://chrisizworski.com/chris-izworski-photos/",
+      "rights": "Owner-authored photograph by Chris Izworski. The source gallery states that all photography is by Chris Izworski and its ImageGallery structured data identifies him as creator and copyright holder. Reuse is authorized by the site owner for chrisizworski.com; this is not a public-domain or third-party-licensed image.",
+      "creator": "Chris Izworski, Freighter View Farms",
+      "copyrightHolder": "Chris Izworski",
+      "copyrightNotice": "Copyright © Chris Izworski. Owner-authored photography, reused with the photographer's permission.",
+      "creditText": "Photo by Chris Izworski, Freighter View Farms.",
+      "date": "NOT VERIFIED — the source gallery and embedded EXIF do not document the date taken.",
+      "alt": "Yellow heirloom tomatoes and a green fruit ripening on the vine at Freighter View Farms in Bay City, Michigan; photo by Chris Izworski.",
+      "caption": "Yellow heirloom tomatoes ripening on the vine at Freighter View Farms in Bay City, Michigan.",
+      "description": "A close view of yellow and green heirloom tomatoes ripening on the vine in a Freighter View Farms garden in Bay City, Michigan; photo by Chris Izworski.",
+      "sourceBytes": 160249,
+      "outputs": {
+        "social": {
+          "size": [
+            1200,
+            630
+          ],
+          "box": [
+            0,
+            160,
+            1280,
+            832
+          ],
+          "path": "/assets/visual-discovery/heirloom-tomatoes-michigan-social.jpg"
+        },
+        "discover": {
+          "size": [
+            1200,
+            675
+          ],
+          "box": [
+            0,
+            120,
+            1280,
+            840
+          ],
+          "path": "/assets/visual-discovery/heirloom-tomatoes-michigan-discover.jpg"
+        }
+      },
+      "notes": "Owner-authored source photo. The gallery's legacy figcaption says red harvested tomatoes, but inspected image bytes show yellow and green fruit ripening on the vine; use the visually accurate caption and alt above. Date taken is NOT VERIFIED. Derivatives are rendered with the repository's offline Pillow cropper; thumbnail acceptance pending.",
+      "evidence": {
+        "sourceReview": "2026-12-11: live canonical and source asset fetched without cache; source gallery credits all photography to Chris Izworski and its ImageGallery structured data identifies Chris as creator and copyrightHolder. Image bytes visually inspected; EXIF contains no capture date.",
+        "renderer": "Pillow 11.3.0",
+        "thumbnailWidths": [
+          160,
+          390,
+          600
+        ],
+        "thumbnailReview": "pending",
+        "reviewType": "same-agent non-blind expert",
+        "publication": "not approved"
+      }
     },
     {
       "id": "welland-canal",
