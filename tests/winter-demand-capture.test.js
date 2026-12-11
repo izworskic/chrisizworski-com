@@ -38,13 +38,13 @@ test("XC authority hub has a crawlable statewide trail set with distinct decisio
     "Tisdale Triangle Pathway",
     "Cadillac Pathway",
     "Wildwood Hills Pathway",
-    "Blueberry Ridge Pathway",
+    "Valley Spur",
     "Algonquin Pathway",
   ]) assert.ok(html.includes(trail), trail);
   assert.match(html, /snowmaking/i);
   assert.match(html, /rentals/i);
   assert.match(html, /classic/i);
-  assert.match(html, /skate/i);
+  assert.match(html, /skate/i);\n  assert.match(html, /lighted/i);\n  assert.equal((html.match(/href="https:\\/\\/xcski\\.chrisizworski\\.com\\/trails\\//g)||[]).length,8);\n  assert.equal((html.match(/href="https:\\/\\/xcski\\.chrisizworski\\.com\\/regions\\//g)||[]).length,12);
   assert.match(html, /lighted/i);
   assert.ok(html.includes('"numberOfItems":8'));
 });
