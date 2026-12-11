@@ -233,7 +233,7 @@ test("Freighter Tracking binds its archival photo-and-map preview to social and 
   assert.deepEqual(values(/<meta name="twitter:image:alt" content="([^"]+)"/g), [alt]);
   assert.ok(!head.includes("chris-izworski-great-lakes.jpg"), "generic owner image must not remain in preview metadata");
 
-  const schemaText = [...html.matchAll(/<script type="application\\/ld\\+json">([\\s\\S]*?)<\\/script>/g)][0]?.[1];
+  const schemaText = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)][0]?.[1];
   assert.ok(schemaText, "primary page schema exists");
   const graph = JSON.parse(schemaText)["@graph"];
   const person = graph.find(item => item["@type"] === "Person");
@@ -255,7 +255,7 @@ test("Freighter Tracking binds its archival photo-and-map preview to social and 
   assert.match(image.caption, /Archival photograph, date unknown/);
   assert.match(image.description, /not a current condition or AIS position/);
   assert.match(image.creditText, /EPA GLNPO credit required/);
-  assert.match(image.copyrightNotice, /Public-domain U\\.S\\. federal government materials/);
+  assert.match(image.copyrightNotice, /Public-domain U\.S\. federal government materials/);
   assert.equal(image.dateCreated, undefined, "do not invent a capture date for the archival photograph");
   assert.ok(html.includes("<strong>Built by Chris Izworski in Bay City, Michigan.</strong>"));
   assert.ok(html.includes("U.S. EPA Great Lakes National Program Office"));
