@@ -107,3 +107,20 @@ test('fixed tool figures: Alligator Alley cashless, SunPass Mini in KS/OK/TX, CD
   const coHtml = fs.readFileSync(path.join(root, 'public/i70-mountain-corridor/index.html'), 'utf8');
   assert.doesNotMatch(coHtml, /\$657|\$133/);
 });
+
+test('Bay Area figures are watched on two MTC-run sources, one checked against the rate in force', async () => {
+  const { watchSources } = await loadScript();
+  const sources = watchSources(facts.facts['bata-two-axle']);
+  assert.equal(sources.length, 2);
+  const current = sources.find((s) => s.expectCurrent);
+  assert.match(current.url, /^https:\/\/511\.org\//);
+  const store = DatedFacts.create(facts);
+  const rendered = current.expectCurrent.map((e) => store.render('bata-two-axle', e.key, e.format, '2026-12-10'));
+  assert.deepEqual(rendered, ['$8.50', '$4.25']);
+  for (const [id, f] of Object.entries(facts.facts)) {
+    for (const src of watchSources(f)) {
+      assert.match(src.url, /^https:\/\//, `${id} watch url`);
+      assert.ok((src.expect || []).length + (src.expectCurrent || []).length > 0, `${id} watch has nothing to check`);
+    }
+  }
+});

@@ -16,12 +16,30 @@
       "lastVerified": "2026-12-10",
       "reviewEveryDays": 180,
       "watch": {
-        "expect": [
-          "$9.00",
-          "$9.25",
-          "$10.00",
-          "$10.50",
-          "$11.50"
+        "sources": [
+          {
+            "url": "https://mtc.ca.gov/about-mtc/authorities/bay-area-toll-authority/2026-toll-increase-high-occupancy-vehicle-hov-policy-updates",
+            "expect": [
+              "$9.00",
+              "$9.25",
+              "$10.00",
+              "$10.50",
+              "$11.50"
+            ]
+          },
+          {
+            "url": "https://511.org/driving/bridges/tolling-information",
+            "expectCurrent": [
+              {
+                "key": "fastrak",
+                "format": "usd"
+              },
+              {
+                "key": "hov",
+                "format": "usd"
+              }
+            ]
+          }
         ]
       },
       "schedule": [
@@ -82,10 +100,28 @@
       "lastVerified": "2026-12-10",
       "reviewEveryDays": 180,
       "watch": {
-        "expect": [
-          "$21.00",
-          "$45.00",
-          "$55.50"
+        "sources": [
+          {
+            "url": "https://mtc.ca.gov/about-mtc/authorities/bay-area-toll-authority/2026-toll-increase-high-occupancy-vehicle-hov-policy-updates",
+            "expect": [
+              "$21.00",
+              "$45.00",
+              "$55.50"
+            ]
+          },
+          {
+            "url": "https://511.org/driving/bridges/tolling-information",
+            "expectCurrent": [
+              {
+                "key": "3",
+                "format": "usd"
+              },
+              {
+                "key": "7+",
+                "format": "usd"
+              }
+            ]
+          }
         ]
       },
       "schedule": [

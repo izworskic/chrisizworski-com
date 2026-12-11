@@ -229,37 +229,56 @@ function pdfText(buf) {
   }
 }
 
+async function readSource(url) {
+  const res = await fetch(url, { headers: { 'user-agent': 'chrisizworski-dated-facts-watch/1.0', accept: 'text/html,application/pdf,*/*' }, redirect: 'follow' });
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  const buf = Buffer.from(await res.arrayBuffer());
+  const isPdf = /pdf/i.test(res.headers.get('content-type') || '') || buf.subarray(0, 4).toString() === '%PDF';
+  if (isPdf) return pdfText(buf);
+  return buf.toString('utf8').replace(/<[^>]+>/g, ' ').replace(/&nbsp;|&#160;/g, ' ').replace(/&amp;/g, '&').replace(/\s+/g, ' ');
+}
+
+/** Sources to watch for a fact: watch.sources, or the fact's own source with watch.expect. */
+export function watchSources(fact) {
+  if (Array.isArray(fact.watch?.sources)) return fact.watch.sources;
+  return [{ url: fact.watch?.url || fact.source.url, expect: fact.watch?.expect || [] }];
+}
+
 async function cmdWatch() {
   const data = loadData();
+  const store = DatedFacts.create(data);
   const lines = ['## Dated facts source watch', ''];
   let problems = 0;
   for (const [id, f] of Object.entries(data.facts)) {
-    const url = f.watch?.url || f.source.url;
-    const expect = f.watch?.expect || [];
-    let text = null;
-    let note = '';
-    try {
-      const res = await fetch(url, { headers: { 'user-agent': 'chrisizworski-dated-facts-watch/1.0', accept: 'text/html,application/pdf,*/*' }, redirect: 'follow' });
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const buf = Buffer.from(await res.arrayBuffer());
-      const isPdf = /pdf/i.test(res.headers.get('content-type') || '') || buf.subarray(0, 4).toString() === '%PDF';
-      text = isPdf ? pdfText(buf) : buf.toString('utf8').replace(/<[^>]+>/g, ' ').replace(/&nbsp;|&#160;/g, ' ').replace(/&amp;/g, '&').replace(/\s+/g, ' ');
-      if (text === null) note = 'PDF reached, but no PDF text tool was available to read it';
-    } catch (err) {
-      problems += 1;
-      lines.push(`- **${id}**: could not read ${url} (${err.message}). Check the source by hand.`);
-      continue;
+    const results = [];
+    for (const src of watchSources(f)) {
+      const expect = [
+        ...(src.expect || []),
+        ...(src.expectCurrent || []).map((e) => store.render(id, e.key, e.format)).filter(Boolean),
+      ];
+      try {
+        const text = await readSource(src.url);
+        if (text === null) results.push({ url: src.url, state: 'unreadable', detail: 'PDF reached, but no PDF text tool was available' });
+        else {
+          const missing = expect.filter((x) => !text.includes(x));
+          results.push({ url: src.url, state: missing.length ? 'mismatch' : 'ok', missing });
+        }
+      } catch (err) {
+        results.push({ url: src.url, state: 'unreachable', detail: err.message });
+      }
     }
-    if (text === null) {
-      lines.push(`- ${id}: ${note}.`);
-      continue;
-    }
-    const missing = expect.filter((s) => !text.includes(s));
-    if (missing.length) {
+    const mismatch = results.filter((r) => r.state === 'mismatch');
+    const ok = results.filter((r) => r.state === 'ok');
+    const blocked = results.filter((r) => r.state !== 'ok' && r.state !== 'mismatch');
+    if (mismatch.length) {
       problems += 1;
-      lines.push(`- **${id}**: ${url} no longer shows ${missing.map((s) => `"${s}"`).join(', ')}. The figure may have changed; verify and update data/dated-facts/facts.json.`);
+      for (const r of mismatch) lines.push(`- **${id}**: ${r.url} no longer shows ${r.missing.map((x) => `"${x}"`).join(', ')}. The figure may have changed; verify and update data/dated-facts/facts.json.`);
+    } else if (!ok.length) {
+      problems += 1;
+      for (const r of blocked) lines.push(`- **${id}**: could not check ${r.url} (${r.detail}). Check the source by hand.`);
     } else {
-      lines.push(`- ${id}: source still shows the expected figures.`);
+      const note = blocked.length ? ` (${blocked.length} other source could not be read: ${blocked.map((r) => r.detail).join(', ')})` : '';
+      lines.push(`- ${id}: ${ok.map((r) => new URL(r.url).host).join(' and ')} still show the expected figures${note}.`);
     }
   }
   lines.push('', problems ? `${problems} fact(s) need a look.` : 'All sources still match.');
