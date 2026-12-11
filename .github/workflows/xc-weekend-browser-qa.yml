@@ -8,6 +8,8 @@ on:
       - 'public/assets/michigan-xc-skiing.css'
       - 'public/sitemap-winter.xml'
       - 'scripts/xc-weekend-browser-acceptance.cjs'
+      - 'scripts/xc-weekend-foundry-round2.mjs'
+      - 'tests/xc-weekend-funnel-replay.cjs'
       - '.github/workflows/xc-weekend-browser-qa.yml'
 
 permissions:
@@ -38,6 +40,8 @@ jobs:
           npm install --prefix /tmp/xc-search-qa --no-save --ignore-scripts playwright@1.58.2 axe-core@4.10.3
           echo "NODE_PATH=/tmp/xc-search-qa/node_modules" >> "$GITHUB_ENV"
           echo "CHROME_PATH=$(command -v google-chrome || command -v chromium-browser || command -v chromium)" >> "$GITHUB_ENV"
+      - name: Run bounded Foundry before-and-after replay against the captured baseline
+        run: node scripts/xc-weekend-foundry-round2.mjs
       - name: Serve exact-head static site
         run: |
           python3 -m http.server 4173 --directory public > /tmp/xc-search-static-server.log 2>&1 &
