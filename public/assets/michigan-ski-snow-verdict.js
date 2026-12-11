@@ -54,19 +54,30 @@ function sourceLine(item){
  const era5Time=era5.lastAvailableDate?'ERA5 through '+escapeHtml(era5.lastAvailableDate):'ERA5 archive unavailable';
  return '<div class="ski-snow-source-times"><span>'+escapeHtml(nohrscTime)+'</span><span>'+escapeHtml(obsTime)+'</span><span>'+escapeHtml(forecastTime)+'</span><span>'+era5Time+'</span></div>';
 }
+function reportDateLabel(value){
+ if(!value)return 'date unavailable';
+ const raw=String(value);
+ return /^\\d{4}-\\d{2}-\\d{2}$/.test(raw)?raw:dateTime(raw);
+}
 function operatorInfo(item,operator,fixtureMode){
  const nohrsc=item.nohrsc||{},fixtureOperator=fixtureMode?item.fixtureOperator:null;
- const open=fixtureOperator?.status==='OPEN_PER_OPERATOR'||operator?.official?.status==='OPEN_PER_OPERATOR';
+ const official=operator?.official||{};
+ const open=fixtureOperator?.status==='OPEN_PER_OPERATOR'||official.status==='OPEN_PER_OPERATOR';
  const base=fixtureOperator?.baseDepthInches??operator?.weather?.baseDepthInches;
  const baseSource=fixtureOperator?.source||operator?.weather?.baseSource;
- const naturalZero=nohrsc.available===true&&nohrsc.depthMeters===0&&item.freshness?.nohrscStale===false;
+ const reportAt=fixtureOperator?.checkedAt||official.reportUpdatedAt||official.checkedAt;
+ const reportUrl=official.url;
+ const sourceMarkup=reportUrl?'<a href="'+escapeHtml(reportUrl)+'" target="_blank" rel="noopener noreferrer">operator report</a>':escapeHtml(fixtureOperator?.source||'operator-published report');
+ const naturalZero=nohrsc.available===true&&nohrsc.depthMeters===0&&item.freshness?.nohrscStale===false&&item.freshness?.nohrscFuture!==true&&Number.isFinite(item.freshness?.nohrscAgeHours);
  let html='';
  if(base!==null&&base!==undefined&&Number.isFinite(Number(base))&&baseSource&&baseSource!=='Not verified'){
   html+='<p class="ski-snow-operator-claim"><strong>Separate resort-reported base:</strong> '+escapeHtml(Math.round(Number(base)))+' in <span>('+escapeHtml(baseSource)+')</span></p>';
  }
- if(open&&naturalZero&&item.verdict==='NO-GO')html+='<p class="ski-snow-manmade">Open on manmade snow — no natural base.</p>';
- else if(open&&!nohrsc.available)html+='<p class="ski-snow-operator-claim">The operator reports open; natural base is unverified.</p>';
- else if(open)html+='<p class="ski-snow-operator-claim">Operator status: open per dated report. Lift status is separate from natural snowpack.</p>';
+ if(open){
+  html+='<p class="ski-snow-operator-claim">Operator status: open per '+sourceMarkup+' ('+escapeHtml(reportDateLabel(reportAt))+'). Lift status is separate from natural snowpack.</p>';
+  if(naturalZero)html+='<p class="ski-snow-manmade">Open on manmade snow — no natural base.</p>';
+  else if(!nohrsc.available||item.freshness?.nohrscFuture)html+='<p class="ski-snow-operator-claim">The operator reports open; natural base is unverified.</p>';
+ }
  return html;
 }
 function renderCard(item,operator,fixtureMode,hub){
