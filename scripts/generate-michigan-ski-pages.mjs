@@ -65,7 +65,7 @@ function snowVerdictSection(resort=null){
  return '<section class="panel ski-snow-verdict" data-ski-snow-verdict'+target+' aria-labelledby="ski-snow-verdict-title" aria-describedby="ski-snow-intro">'+
   '<p class="eyebrow">Natural snowpack · observed analysis, not forecast</p><h2 id="ski-snow-verdict-title">'+esc(heading)+'</h2>'+
   '<p id="ski-snow-intro" class="ski-snow-intro">'+esc(intro)+'</p><p class="ski-snow-statusline" data-ski-snow-status role="status" aria-live="polite">Loading NOHRSC snow-depth analysis and nearest NWS conditions…</p>'+
-  '<div class="ski-snow-results" data-ski-snow-results data-count="'+count+'"></div></section>';
+  '<div class="ski-snow-results" data-ski-snow-results data-count="'+count+'"></div><p class="ski-snow-attribution">Built by <a rel="author" href="https://chrisizworski.com/#person">Chris Izworski</a></p></section>';
 }
 function pageShell({title,description,url,h1,subtitle,content,slug=null}){
  if(title.length>60||description.length>158)throw Error('Search snippet length: '+title+' '+description);
