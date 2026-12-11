@@ -17,7 +17,7 @@ test("Michigan XC authority hub owns planning intent and hands live intent to th
   assert.equal(title, "Michigan Cross-Country Skiing: Trails &amp; Live Conditions");
   assert.ok(title.length <= 60);
   assert.ok(desc.length <= 158);
-  assert.match(html, /<h1>Michigan Cross-Country Skiing<\/h1>/);
+  assert.match(html, /<h1>Michigan Cross-Country Skiing: Trails &amp; Live Conditions<\/h1>/);
   assert.ok(html.includes('href="https://xcski.chrisizworski.com/"'));
   assert.ok(html.includes('href="/michigan-ice/"'));
   assert.match(html, /Start with snow, then verify grooming/i);
@@ -38,15 +38,14 @@ test("XC authority hub has a crawlable statewide trail set with distinct decisio
     "Tisdale Triangle Pathway",
     "Cadillac Pathway",
     "Wildwood Hills Pathway",
-    "Blueberry Ridge Pathway",
+    "Valley Spur",
     "Algonquin Pathway",
   ]) assert.ok(html.includes(trail), trail);
-  assert.match(html, /snowmaking/i);
-  assert.match(html, /rentals/i);
-  assert.match(html, /classic/i);
-  assert.match(html, /skate/i);
-  assert.match(html, /lighted/i);
-  assert.ok(html.includes('"numberOfItems":8'));
+  assert.doesNotMatch(html, /snowmaking|rentals|classic|skate|lighted/i, 'detailed capability attributes belong on xcski, not the search-facing summary');
+  assert.match(html, /Eight Michigan trail systems to compare/);
+  assert.equal((html.match(/href="https:\/\/xcski\.chrisizworski\.com\/trails\//g)||[]).length,8);
+  assert.equal((html.match(/href="https:\/\/xcski\.chrisizworski\.com\/regions\//g)||[]).length,12);
+  assert.match(html, /"numberOfItems"\s*:\s*8/);
 });
 
 test("winter sitemap exposes the new authority hub and the generated ice cluster", () => {
