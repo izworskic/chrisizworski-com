@@ -76,14 +76,14 @@ jobs:
         if: github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && steps.check.outputs.needs_attention == 'true'
         id: prepare
         run: |
-          node scripts/dated-facts.mjs propose --out proposal.md
+          bake_day=$(TZ=America/Los_Angeles date +%F)
+          node scripts/dated-facts.mjs propose --date "$bake_day" --out proposal.md
           cat proposal.md >> report.md
           if git diff --quiet -- data/dated-facts/facts.json; then
             echo "ready=false" >> "$GITHUB_OUTPUT"
             exit 0
           fi
           node scripts/dated-facts.mjs sync
-          bake_day=$(TZ=America/Los_Angeles date +%F)
           node scripts/dated-facts.mjs bake --date "$bake_day"
           echo "bake_day=$bake_day" >> "$GITHUB_OUTPUT"
           # A source change may legitimately invalidate a pinned rate assertion.
@@ -134,6 +134,8 @@ jobs:
           path: prepared
       - name: Copy checked report
         run: cp prepared/report.md report.md
+      - name: Install PDF text reader for independent source validation
+        run: sudo apt-get install -y --no-install-recommends poppler-utils >/dev/null
       - name: Publish checked patch to the single proposal branch
         if: needs.watch.outputs.ready == 'true'
         id: propose
@@ -153,7 +155,7 @@ jobs:
           # Treat the downloaded patch as untrusted. Prove the staged outputs are exact generator products.
           node --input-type=module - <<'NODE'
           import { execFileSync } from 'node:child_process';
-          import { validateProposalArtifacts } from './scripts/dated-facts.mjs';
+          import { readProposalSourceEvidence, validateProposalArtifacts } from './scripts/dated-facts.mjs';
           const read = (spec) => execFileSync('git', ['show', spec], { encoding: 'utf8' });
           const baseData = JSON.parse(read('HEAD:data/dated-facts/facts.json'));
           const proposalData = JSON.parse(read(':data/dated-facts/facts.json'));
@@ -182,9 +184,12 @@ jobs:
             baseFiles[file] = read('HEAD:' + file);
             proposalFiles[file] = changedPaths.includes(file) ? read(':' + file) : baseFiles[file];
           }
+          const sourceEvidence = await readProposalSourceEvidence({
+            baseData, proposalData, expectedBakeDay: process.env.BAKE_DAY,
+          });
           const result = validateProposalArtifacts({
             baseData, proposalData, baseFiles, proposalFiles, changedPaths,
-            expectedBakeDay: process.env.BAKE_DAY,
+            expectedBakeDay: process.env.BAKE_DAY, sourceEvidence,
           });
           process.stdout.write('Semantic artifact validation passed: ' + result.changedFacts +
             ' fact(s), ' + result.changedPaths.length + ' generated path(s), bake day ' + result.expectedBakeDay + '.\n');

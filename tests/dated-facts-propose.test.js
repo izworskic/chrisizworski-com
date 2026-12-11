@@ -558,55 +558,43 @@ test('artifact validator recomputes the Colorado traction total instead of trust
   assert.throws(() => validateProposalArtifacts(payload), /derived|total/i);
 });
 
-test('artifact validator recomputes every Pennsylvania Turnpike derived rate and trip estimate', async () => {
-  const { validateProposalArtifacts } = await mod();
+test('artifact validator recomputes every Pennsylvania Turnpike derived rate and trip estimate in every schedule entry', async () => {
+  const { validateProposalArtifacts, loadData } = await mod();
+  const sourceFact = loadData().facts['pa-turnpike-rate'];
   const acceptedStaleFields = [];
-  const rejectedFields = [];
-  for (const field of ['platePerMile', 'plateSegment', 'exampleEz', 'examplePlate']) {
-    const fixture = await makeArtifactFixture();
-    fixture.baseData.facts.fixture = {
-      label: 'Pennsylvania Turnpike derived rates',
-      source: { name: 'Fixture source', url: 'https://example.invalid/pennsylvania' },
-      lastVerified: '2026-12-10',
-      schedule: [{
-        from: '2026-01-01',
-        value: {
-          ezPerMile: 0.075, ezSegment: 1.17, platePerMile: 0.15, plateSegment: 2.34,
-          plateMultiplier: 2, exampleEz: 42.41, examplePlate: 84.82,
-        },
-      }],
-      watch: {
-        derive: 'pa-turnpike-rates',
-        anchors: { ezPerMile: 'per mile $', ezSegment: 'segment $' },
-        expect: ['.075', '1.17'],
-      },
-    };
-    fixture.proposalData = structuredClone(fixture.baseData);
-    const proposed = fixture.proposalData.facts.fixture;
-    const value = proposed.schedule[0].value;
-    value.ezPerMile = 0.076;
-    value.ezSegment = 1.18;
-    value.platePerMile = Number((value.ezPerMile * value.plateMultiplier).toFixed(6));
-    value.plateSegment = Number((value.ezSegment * value.plateMultiplier).toFixed(2));
-    value.exampleEz = Math.ceil((269 * value.ezPerMile + 19 * value.ezSegment) * 100 - 1e-8) / 100;
-    value.examplePlate = Number((value.exampleEz * value.plateMultiplier).toFixed(2));
-    value[field] = Number((value[field] + 0.01).toFixed(6));
-    proposed.lastVerified = fixture.expectedBakeDay;
-    proposed.watch.expect = ['.076', '1.18'];
-    const payload = await rebuildArtifactFixture(fixture);
-    try {
-      validateProposalArtifacts(payload);
-      acceptedStaleFields.push(field);
-    } catch (error) {
-      rejectedFields.push({ field, message: error.message });
+  const unexpectedRejections = [];
+  for (const [entryIndex, baseEntry] of sourceFact.schedule.entries()) {
+    for (const field of ['platePerMile', 'plateSegment', 'exampleEz', 'examplePlate']) {
+      const fixture = await makeArtifactFixture();
+      fixture.baseData.facts.fixture = {
+        ...structuredClone(sourceFact),
+        schedule: [structuredClone(baseEntry)],
+      };
+      fixture.proposalData = structuredClone(fixture.baseData);
+      const proposed = fixture.proposalData.facts.fixture;
+      const value = proposed.schedule[0].value;
+      value.ezPerMile = Number((value.ezPerMile + 0.001).toFixed(3));
+      value.ezSegment = Number((value.ezSegment + 0.01).toFixed(2));
+      value.platePerMile = Number((value.ezPerMile * value.plateMultiplier).toFixed(6));
+      value.plateSegment = Number((value.ezSegment * value.plateMultiplier).toFixed(2));
+      value.exampleEz = Math.ceil((269 * value.ezPerMile + 19 * value.ezSegment) * 100 - 1e-8) / 100;
+      value.examplePlate = Number((value.exampleEz * value.plateMultiplier).toFixed(2));
+      value[field] = Number((value[field] + 0.01).toFixed(6));
+      proposed.lastVerified = fixture.expectedBakeDay;
+      const payload = await rebuildArtifactFixture(fixture);
+      try {
+        validateProposalArtifacts(payload);
+        acceptedStaleFields.push(entryIndex + ':' + field);
+      } catch (error) {
+        if (!/derived/i.test(error.message)) {
+          unexpectedRejections.push({ entryIndex, field, message: error.message });
+        }
+      }
     }
   }
   assert.deepEqual(acceptedStaleFields, [], 'validator accepted stale derived fields: ' + acceptedStaleFields.join(', '));
-  assert.equal(rejectedFields.length, 4);
-  assert.ok(rejectedFields.every((item) => /derived/i.test(item.message)),
-    'rejections must come from independent derived-value validation: ' + JSON.stringify(rejectedFields));
+  assert.deepEqual(unexpectedRejections, [], 'derived tampering was rejected for the wrong reason: ' + JSON.stringify(unexpectedRejections));
 });
-
 test('artifact validator enforces future-date monitor coverage on the proposed schedule', async () => {
   const { validateProposalArtifacts } = await mod();
   const fixture = await makeArtifactFixture();
