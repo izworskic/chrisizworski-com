@@ -391,3 +391,89 @@ test('publisher validates generated artifact content and exact PR identity befor
   assert.ok(beforeCreateSelection >= 0 && beforeCreateSelection < create, 'identity must be checked before creating a draft');
 });
 
+
+ 
+test('artifact validator rejects a proposal that removes the SunPass Mini fact’s only monitoring expectation', async () => {
+  const fs = require('node:fs');
+  const { loadData, renderAsset, bakePage, validateProposalArtifacts } = await mod();
+  const baseData = loadData();
+  const id = 'fl-sunpass-mini-states';
+  const before = baseData.facts[id];
+  assert.ok(before.watch.expect.length > 0);
+  assert.equal(before.watch.anchors, undefined);
+  assert.equal(before.watch.effectiveDates, undefined);
+
+  const proposalData = structuredClone(baseData);
+  proposalData.facts[id].watch.expect = [];
+  proposalData.facts[id].lastVerified = '2026-12-11';
+  assert.ok(proposalData.facts[id].lastVerified > before.lastVerified);
+
+  const expectedBakeDay = '2026-12-11';
+  const baseFiles = {
+    'data/dated-facts/facts.json': JSON.stringify(baseData, null, 2) + '\n',
+    'public/assets/dated-facts-data.js': renderAsset(baseData),
+  };
+  const proposalFiles = {
+    'data/dated-facts/facts.json': JSON.stringify(proposalData, null, 2) + '\n',
+    'public/assets/dated-facts-data.js': renderAsset(proposalData),
+  };
+  const changedPaths = ['data/dated-facts/facts.json'];
+  if (proposalFiles['public/assets/dated-facts-data.js'] !== baseFiles['public/assets/dated-facts-data.js']) {
+    changedPaths.push('public/assets/dated-facts-data.js');
+  }
+  for (const [rel, config] of Object.entries(baseData.pages || {})) {
+    const html = fs.readFileSync(path.join(__dirname, '..', rel), 'utf8');
+    baseFiles[rel] = html;
+    proposalFiles[rel] = bakePage(html, config.phrases, proposalData, expectedBakeDay);
+    if (proposalFiles[rel] !== html) changedPaths.push(rel);
+  }
+
+  assert.deepEqual(proposalFiles['public/assets/dated-facts-data.js'], renderAsset(proposalData));
+  assert.ok(changedPaths.every((rel) => rel === 'data/dated-facts/facts.json' ||
+    rel === 'public/assets/dated-facts-data.js' || Object.hasOwn(baseData.pages, rel)));
+  assert.throws(() => validateProposalArtifacts({
+    baseData, proposalData, baseFiles, proposalFiles, changedPaths, expectedBakeDay,
+  }), /watch\.expect|monitor/i);
+});
+
+test('effectiveDateProblems rejects a later appended correction while the old effective date remains', async () => {
+  const { effectiveDateProblems } = await mod();
+  const check = {
+    from: '2027-02-01',
+    expect: 'Phase II rate adjustments will now take effect on February 1, 2027',
+  };
+  const fact = { schedule: [{ from: '2025-04-01' }, { from: '2027-02-01' }] };
+  const source = { effectiveDates: [check] };
+  const text = [
+    check.expect,
+    'Correction: Phase II rate adjustments will now take effect on March 1, 2027.',
+  ].join('\n');
+  assert.deepEqual(effectiveDateProblems(fact, source, text), [check]);
+});
+
+test('every future schedule entry has a source-backed effective-date monitor', async () => {
+  const { loadData, watchSources } = await mod();
+  const data = loadData();
+  const today = new Date().toISOString().slice(0, 10);
+  for (const [id, fact] of Object.entries(data.facts)) {
+    const sources = watchSources(fact);
+    const checks = sources.flatMap((source) =>
+      (source.effectiveDates || []).map((check) => ({ ...check, url: source.url })));
+    for (const check of checks) {
+      assert.ok(typeof check.url === 'string' && /^https:\/\//.test(check.url), id + ': date monitor has no HTTPS source');
+      assert.ok(typeof check.expect === 'string' && check.expect.trim(), id + ': date monitor has no source expectation');
+      assert.ok(fact.schedule.some((entry) => entry.from === check.from), id + ': ' + check.from + ' is not scheduled');
+    }
+    for (const entry of (fact.schedule || []).filter((item) => item.from > today)) {
+      assert.ok(checks.some((check) => check.from === entry.from),
+        id + ': future schedule entry ' + entry.from + ' has no source-backed effective-date monitor');
+    }
+  }
+
+  const ohio = data.facts['oh-turnpike-full'];
+  const ohioOfficial = 'https://www.ohioturnpike.org/schedule-of-tolls-(2024-2028)';
+  const ohioMonitor = watchSources(ohio).find((source) => source.url === ohioOfficial);
+  assert.ok(ohioMonitor, 'Ohio 2027 date must be monitored against the Commission’s official 2024–2028 schedule');
+  assert.ok(ohioMonitor.effectiveDates.some((check) =>
+    check.from === '2027-01-01' && check.expect === 'To become effective Jan. 1, 2027'));
+});
