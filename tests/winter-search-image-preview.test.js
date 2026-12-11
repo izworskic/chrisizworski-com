@@ -18,7 +18,11 @@ for (const [slug, [asset, width, height, alt]] of Object.entries(routes)) {
     const head = read('public/' + slug + '/index.html').split('</head>')[0];
     const values = prop => [...head.matchAll(new RegExp('<meta property="' + prop + '" content="([^"]+)"', 'g'))].map(m => m[1]);
     assert.equal((head.match(/name="robots"/g) || []).length, 1);
+    if (slug === 'michigan-snow-totals') {
+      assert.match(head, /<meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1">/);
+    } else {
     assert.match(head, /<meta name="robots" content="max-image-preview:large">/);
+    }
     assert.match(head, new RegExp('rel="canonical" href="' + root + '/' + slug + '/"'));
     assert.deepEqual(values('og:image'), [root + asset]);
     assert.deepEqual(values('og:image:type'), [asset.endsWith('.webp') ? 'image/webp' : 'image/jpeg']);
