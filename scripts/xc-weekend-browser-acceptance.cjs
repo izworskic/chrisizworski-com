@@ -83,7 +83,7 @@ async function main() {
             nodes: v.nodes.map(n => ({ target: n.target, failureSummary: n.failureSummary }))
           })),
           passes: result.passes.length,
-          incomplete: result.incomplete.map(v => ({ id: v.id, impact: v.impact, help: v.help }))
+          incomplete: result.incomplete.map(v => ({ id: v.id, impact: v.impact, help: v.help, nodes: v.nodes.map(n => ({ target: n.target, failureSummary: n.failureSummary })) }))
         };
       });
       report.accessibility.push({ width, ...axe });
@@ -100,6 +100,7 @@ async function main() {
       });
     }
 
+    await page.setViewportSize({ width: 390, height: 844 });
     await page.locator('#xc-region').focus();
     await page.keyboard.press('Tab');
     const nextFocus = await page.evaluate(() => document.activeElement.id);
@@ -148,13 +149,17 @@ async function main() {
     assert.equal(await page.locator('#xc-verdict').getAttribute('data-state'), 'go');
     const goText = await page.locator('#xc-verdict-detail').innerText();
     assert.match(goText, /not a safety or opening guarantee/i);
+    const goAccessibleStatus = await page.locator('#xc-verdict').getAttribute('aria-label');
+    assert.match(goAccessibleStatus, /GO .*not a safety or opening guarantee/i);
 
     await page.locator('#xc-report').selectOption('closed');
     assert.equal(await page.locator('#xc-verdict').getAttribute('data-state'), 'no-go');
+    assert.match(await page.locator('#xc-verdict').getAttribute('aria-label'), /^NO-GO/);
 
     await page.locator('#xc-report').selectOption('open');
     await page.locator('#xc-report-time').fill(localDateTime(37));
     assert.equal(await page.locator('#xc-verdict').getAttribute('data-state'), 'caution');
+    assert.match(await page.locator('#xc-verdict').getAttribute('aria-label'), /^CAUTION/);
     assert.match(await page.locator('#xc-report-age').innerText(), /stale/i);
 
     await page.locator('#xc-reset').click();
@@ -164,6 +169,7 @@ async function main() {
     report.interactions = {
       keyboardTabOrder: 'PASS',
       visibleKeyboardFocus: 'PASS',
+      accessibleVerdictAnnouncement: 'PASS',
       noMatchingTrail: { count: emptyCount, message: emptyMessage, verdict: 'CAUTION' },
       allEightTrails: 'PASS',
       recentUserConfirmedReport: 'GO',
