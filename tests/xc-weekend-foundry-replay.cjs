@@ -23,5 +23,5 @@ const go=planner.verdict({trailId:'forbush',report:'open',reportTime,operatorCon
 const closed=planner.verdict({trailId:'forbush',report:'closed',reportTime,operatorConfirmed:true,forecastChecked:true,now});
 add('preserve-operator-evidence-gates',caution.state==='caution'&&go.state==='go'&&closed.state==='no-go','Unconfirmed operator evidence remains CAUTION; confirmed open plus forecast is GO; confirmed closure is NO-GO.');
 add('preserve-canonical-and-nojs',/<link rel="canonical" href="https:\/\/chrisizworski\.com\/michigan-cross-country-skiing\/">/.test(html)&&/<noscript>/.test(html)&&html.includes('Observed snowfall')&&html.includes('Weekend forecast'),'Canonical, static no-JavaScript path and distinct snow/forecast links remain.');
-add('preserve-eight-trail-reference-set',planner.matches('all','all').length===8,'All eight source-backed Michigan trail records remain in the fixed reference set.');
+add('preserve-eight-trail-records',planner.matches('all','all').length===8,'All eight source-backed Michigan trail records remain in the fixed reference set.');
 process.stdout.write(JSON.stringify({cases})+'\n');
