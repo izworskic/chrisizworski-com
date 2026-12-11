@@ -587,17 +587,33 @@ body:has(.dock-intro) .mast,body:has(.dock-intro) footer,body:has(.higgins-guide
    alongside the complete decision/evidence rail instead of an empty left panel. */
 @media(min-width:681px) and (max-width:900px){
   #main-answer.desk{
-    grid-template-columns:minmax(0,1fr);
-    grid-template-areas:"answer" "map" "details";
-    grid-template-rows:auto auto auto;
-    align-items:start;
+    grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+    grid-template-areas:"answer map" "details map";
+    grid-template-rows:auto auto;
+    align-items:stretch;
   }
   #main-answer .maparea{
-    align-self:start;
-    border-left:0;
-    border-top:1px solid #9db6b7;
+    align-self:stretch;
+    border-left:1px solid #9db6b7;
+    border-top:0;
   }
-  #main-answer .maparea #map{height:220px;}
+  #main-answer .maparea #map{height:clamp(260px,40vw,360px);}
+  #main-answer .comparison-details{
+    grid-area:details;
+    display:block;
+    min-width:0;
+    padding:16px 20px 20px;
+    border-top:1px solid var(--line);
+  }
+  #main-answer .comparison-wind,
+  #main-answer .comparison-evidence{min-width:0;}
+  #main-answer .comparison-evidence{
+    border-left:0;
+    padding-left:0;
+    margin-top:18px;
+    padding-top:16px;
+    border-top:1px solid var(--line);
+  }
 }
 @media(min-width:901px){
   #main-answer.desk{
@@ -638,6 +654,7 @@ body:has(.dock-intro) .mast,body:has(.dock-intro) footer,body:has(.higgins-guide
     grid-template-columns:minmax(0,1fr);
     gap:26px;
   }
+  .higgins-body > section > p:not(.eyebrow){max-width:80ch;}
 }
 .higgins-research-card{padding:22px 22px 20px;}
 @media(max-width:680px){
