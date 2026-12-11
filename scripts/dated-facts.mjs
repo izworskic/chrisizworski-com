@@ -16,7 +16,7 @@
  *        for each source that still matches, record the text just before each figure
  *        (watch.anchors) so a later change can be read off the same spot.
  *   node scripts/dated-facts.mjs propose [--out FILE] [--date D]
- *        for each source that no longer matches, read the new figures at their anchors
+ *        compare anchored figures on every readable source, read the new figures at their anchors
  *        and add a schedule entry for them. Used by the weekly workflow to open a fix PR
  *        for a person to check and merge; it never merges anything itself.
  *
@@ -28,12 +28,15 @@ import { createRequire } from 'node:module';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import os from 'node:os';
+import { isDeepStrictEqual } from 'node:util';
 
 const require = createRequire(import.meta.url);
 const THIS_FILE = fileURLToPath(import.meta.url);
 const ROOT = path.resolve(path.dirname(THIS_FILE), '..');
 const FACTS_PATH = path.join(ROOT, 'data/dated-facts/facts.json');
 const ASSET_PATH = path.join(ROOT, 'public/assets/dated-facts-data.js');
+const DATA_REL = 'data/dated-facts/facts.json';
+const ASSET_REL = 'public/assets/dated-facts-data.js';
 const DatedFacts = require(path.join(ROOT, 'public/assets/dated-facts.js'));
 
 const args = process.argv.slice(2);
@@ -147,6 +150,333 @@ function bakedDayOf(html) {
   return m ? m[1] : null;
 }
 
+
+function isIsoDay(day) {
+  return typeof day === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(day) &&
+    Number.isFinite(Date.parse(`${day}T00:00:00Z`)) &&
+    new Date(`${day}T00:00:00Z`).toISOString().slice(0, 10) === day;
+}
+
+/*
+ * Validate proposed facts as untrusted input. The publish job independently
+ * fetches configured source text via readProposalSourceEvidence(), then this
+ * validator recomputes anchored changes, derived values, freshness dates,
+ * future-date monitor coverage and generated outputs. It does not authenticate
+ * agency provenance, determine legal meaning, authorize values, prove GitHub
+ * permissions or make PR lookup/create atomic; those remain owner/human gates.
+ */
+function validateDerivedSchedules(data, reject, label) {
+  for (const [id, fact] of Object.entries(data.facts || {})) {
+    const rule = fact.watch?.derive;
+    if (!rule) continue;
+    if (!Array.isArray(fact.schedule) || !fact.schedule.length) {
+      reject(label + " derived fact " + id + " has no schedule");
+    }
+    for (let index = 0; index < fact.schedule.length; index += 1) {
+      const value = fact.schedule[index]?.value;
+      if (!value || typeof value !== "object" || Array.isArray(value)) {
+        reject(label + " derived fact " + id + " has an invalid value at schedule[" + index + "]");
+      }
+      if (rule === "co-traction-total") {
+        if (!Number.isFinite(value.fine) || !Number.isFinite(value.surcharge) ||
+            value.total !== value.fine + value.surcharge) {
+          reject("derived total for " + id + " is inconsistent at schedule[" + index + "]");
+        }
+      } else if (rule === "pa-turnpike-rates") {
+        if (!Number.isFinite(value.ezPerMile) || !Number.isFinite(value.ezSegment) ||
+            value.plateMultiplier !== 2) {
+          reject("derived Pennsylvania inputs or plate multiplier are invalid for " + id +
+            " at schedule[" + index + "]");
+        }
+        const expectedExampleEz = Math.ceil(
+          (269 * value.ezPerMile + 19 * value.ezSegment) * 100 - 1e-8
+        ) / 100;
+        const expected = {
+          platePerMile: Number((value.ezPerMile * value.plateMultiplier).toFixed(6)),
+          plateSegment: Number((value.ezSegment * value.plateMultiplier).toFixed(2)),
+          exampleEz: expectedExampleEz,
+          examplePlate: Number((expectedExampleEz * value.plateMultiplier).toFixed(2)),
+        };
+        for (const [key, expectedValue] of Object.entries(expected)) {
+          if (value[key] !== expectedValue) {
+            reject("derived " + key + " for " + id + " is inconsistent at schedule[" + index + "]");
+          }
+        }
+      } else {
+        reject("unknown derived rule " + rule + " for " + id);
+      }
+    }
+  }
+}
+
+export function validateProposalArtifacts({
+  baseData, proposalData, baseFiles, proposalFiles, changedPaths, expectedBakeDay, sourceEvidence,
+}) {
+  const reject = (message) => { throw new Error("Proposal artifact validation: " + message); };
+  if (!isIsoDay(expectedBakeDay)) reject("missing or invalid expected bake day");
+  const today = DatedFacts.isoDay(new Date(), "America/Los_Angeles");
+  if (expectedBakeDay > today) reject("expected bake day is in the future");
+  if (!baseData || !proposalData || !isDeepStrictEqual(baseData.schemaVersion, proposalData.schemaVersion)) {
+    reject("facts schema version changed or is missing");
+  }
+  const baseOther = { ...baseData };
+  const proposalOther = { ...proposalData };
+  delete baseOther.facts;
+  delete proposalOther.facts;
+  if (!isDeepStrictEqual(baseOther, proposalOther)) reject("only fact schedule/verification fields may change");
+  if (!isDeepStrictEqual(baseData.pages, proposalData.pages)) reject("page definitions or phrase templates changed");
+  const canonicalBaseFacts = JSON.stringify(baseData, null, 2) + "\n";
+  const canonicalProposalFacts = JSON.stringify(proposalData, null, 2) + "\n";
+  if (baseFiles?.[DATA_REL] !== canonicalBaseFacts) reject("base facts.json is not canonical JSON");
+  if (proposalFiles?.[DATA_REL] !== canonicalProposalFacts) reject("facts.json is not canonical JSON for parsed proposal data");
+
+  validateDerivedSchedules(baseData, reject, "base");
+  validateDerivedSchedules(proposalData, reject, "proposed");
+
+  const baseIds = Object.keys(baseData.facts || {}).sort();
+  const proposalIds = Object.keys(proposalData.facts || {}).sort();
+  if (!isDeepStrictEqual(baseIds, proposalIds)) reject("fact identities changed");
+  // Check the proposed schedule, not just the trusted baseline: every future
+  // entry must still have a readable source-backed effective-date monitor.
+  for (const [id, fact] of Object.entries(proposalData.facts || {})) {
+    const trustedSources = watchSources(baseData.facts[id]);
+    for (const entry of (fact.schedule || []).filter((item) => item.from > expectedBakeDay)) {
+      const candidates = trustedSources.flatMap((source) =>
+        (source.effectiveDates || [])
+          .filter((check) => check.from === entry.from)
+          .map((check) => ({ source, check })));
+      const validCandidates = candidates.filter(({ source, check }) =>
+        typeof source.url === "string" && /^https:\/\//.test(source.url) &&
+        typeof check.expect === "string" && check.expect.trim());
+      if (!validCandidates.length) {
+        reject("future schedule entry " + id + " " + entry.from + " has no source-backed effective-date monitor");
+      }
+      let confirmed = false;
+      for (const { source, check } of validCandidates) {
+        const text = sourceEvidence?.[source.url];
+        if (typeof text !== "string") continue;
+        const problems = effectiveDateProblems(fact, { ...source, effectiveDates: [check] }, text);
+        if (problems.length) {
+          reject("future schedule entry " + id + " " + entry.from + " is not confirmed by " + source.url);
+        }
+        confirmed = true;
+      }
+      if (!confirmed) {
+        reject("future schedule entry " + id + " " + entry.from + " has no readable source-backed effective-date monitor");
+      }
+    }
+  }
+
+  let changedFacts = 0;
+  for (const id of baseIds) {
+    const before = baseData.facts[id];
+    const after = proposalData.facts[id];
+    const beforeImmutable = { ...before };
+    const afterImmutable = { ...after };
+    for (const key of ["schedule", "lastVerified", "watch"]) {
+      delete beforeImmutable[key];
+      delete afterImmutable[key];
+    }
+    if (!isDeepStrictEqual(beforeImmutable, afterImmutable)) reject("immutable fact metadata changed for " + id);
+
+    const beforeWatch = { ...(before.watch || {}) };
+    const afterWatch = { ...(after.watch || {}) };
+    delete beforeWatch.expect;
+    delete afterWatch.expect;
+    if (!isDeepStrictEqual(beforeWatch, afterWatch)) reject("watch source/anchor/date-monitor configuration changed for " + id);
+
+    const beforeSchedule = Array.isArray(before.schedule) ? before.schedule : [];
+    const afterSchedule = Array.isArray(after.schedule) ? after.schedule : [];
+    const scheduleChanged = !isDeepStrictEqual(beforeSchedule, afterSchedule);
+    const verifiedChanged = before.lastVerified !== after.lastVerified;
+    const expectChanged = !isDeepStrictEqual(before.watch?.expect, after.watch?.expect);
+    if (!isIsoDay(after.lastVerified) || after.lastVerified > expectedBakeDay) {
+      reject("lastVerified for " + id + " is invalid or later than the verified bake day");
+    }
+
+    const anchors = before.watch?.anchors;
+    const anchorKeys = anchors && typeof anchors === "object" && !Array.isArray(anchors)
+      ? Object.keys(anchors) : [];
+    if (!scheduleChanged && !verifiedChanged && !expectChanged) continue;
+    changedFacts += 1;
+
+    if (!anchorKeys.length || before.watch?.sources) {
+      reject("watch.expect, schedule and verification changes for " + id + " require a single source with numeric anchors");
+    }
+    if (scheduleChanged) {
+      if (!beforeSchedule.length) reject("schedule change for " + id + " has no verified baseline entry");
+      const appended = afterSchedule.length === beforeSchedule.length + 1 &&
+        isDeepStrictEqual(afterSchedule.slice(0, -1), beforeSchedule);
+      const replaced = afterSchedule.length === beforeSchedule.length &&
+        isDeepStrictEqual(afterSchedule.slice(0, -1), beforeSchedule.slice(0, -1)) &&
+        !isDeepStrictEqual(afterSchedule.at(-1), beforeSchedule.at(-1));
+      if (!appended && !replaced) {
+        reject("schedule changes for " + id + " must append one entry or replace only the latest entry");
+      }
+      if (!verifiedChanged) reject("schedule change for " + id + " must update lastVerified");
+    }
+    if (verifiedChanged && (after.lastVerified !== expectedBakeDay ||
+        (before.lastVerified && after.lastVerified < before.lastVerified))) {
+      reject("lastVerified for " + id + " must equal the current verified bake day and cannot move backwards");
+    }
+    if (expectChanged && !verifiedChanged) reject("watch.expect change for " + id + " must update lastVerified");
+
+    if (expectChanged) {
+      const beforeExpect = Array.isArray(before.watch?.expect) ? before.watch.expect : [];
+      const afterExpect = after.watch?.expect;
+      if (!Array.isArray(afterExpect) || !afterExpect.length ||
+          !afterExpect.every((value) => typeof value === "string" && value.trim())) {
+        reject("watch.expect for " + id + " must remain a nonempty array of nonempty strings");
+      }
+      if (new Set(afterExpect).size !== afterExpect.length) reject("watch.expect for " + id + " contains duplicate expectations");
+      const previousValue = beforeSchedule.at(-1)?.value || {};
+      const latestValue = afterSchedule.at(-1)?.value || {};
+      const oldAnchoredForms = new Set(anchorKeys.flatMap((key) =>
+        Number.isFinite(previousValue[key]) ? numberForms(previousValue[key]) : []));
+      const isComposite = (value) => typeof value === "string" &&
+        /^\$\d+(?:\.\d+)? fine and a \$\d+(?:\.\d+)? surcharge$/.test(value);
+      const hadComposite = before.watch?.derive === "co-traction-total" && beforeExpect.some(isComposite);
+      const preserved = beforeExpect.filter((value) =>
+        !oldAnchoredForms.has(value) && !(hadComposite && isComposite(value)));
+      const allowed = new Set(preserved);
+      for (const key of anchorKeys) {
+        const forms = Number.isFinite(latestValue[key]) ? numberForms(latestValue[key]) : [];
+        if (!forms.some((form) => afterExpect.includes(form))) {
+          reject("watch.expect for " + id + " no longer monitors anchored value " + key);
+        }
+        forms.forEach((form) => allowed.add(form));
+      }
+      if (hadComposite) {
+        const fineForms = Number.isFinite(latestValue.fine) ? numberForms(latestValue.fine) : [];
+        const surchargeForms = Number.isFinite(latestValue.surcharge) ? numberForms(latestValue.surcharge) : [];
+        const composites = fineForms.flatMap((fine) => surchargeForms.map((surcharge) =>
+          "$" + fine + " fine and a $" + surcharge + " surcharge"));
+        if (!composites.some((value) => afterExpect.includes(value))) {
+          reject("watch.expect for " + id + " no longer monitors its derived fine/surcharge composite");
+        }
+        composites.forEach((value) => allowed.add(value));
+      }
+      if (preserved.some((value) => !afterExpect.includes(value))) {
+        reject("watch.expect for " + id + " removed an expectation not covered by its numeric anchors");
+      }
+      if (afterExpect.some((value) => !allowed.has(value))) {
+        reject("watch.expect for " + id + " contains an expectation not derived from its anchored schedule");
+      }
+    }
+
+    if (scheduleChanged) {
+      for (let i = 0; i < afterSchedule.length; i += 1) {
+        if (!isIsoDay(afterSchedule[i]?.from)) reject("schedule date for " + id + " is invalid");
+        if (i > 0 && afterSchedule[i - 1].from >= afterSchedule[i].from) {
+          reject("schedule dates for " + id + " are not strictly increasing");
+        }
+      }
+    }
+
+    const dateChecks = [
+      ...(after.watch?.effectiveDates || []),
+      ...(after.watch?.sources || []).flatMap((source) => source.effectiveDates || []),
+    ];
+    for (const check of dateChecks) {
+      if (!afterSchedule.some((entry) => entry.from === check.from)) {
+        reject("scheduled effective-date monitor for " + id + " is detached from its schedule");
+      }
+    }
+
+    const source = watchSources(before)[0];
+    if (!source?.url || !/^https:\/\//.test(source.url)) {
+      reject("changed fact " + id + " has no configured HTTPS source");
+    }
+    const text = sourceEvidence?.[source.url];
+    if (typeof text !== "string") reject("fresh source evidence is unavailable for changed fact " + id);
+    const dateProblems = effectiveDateProblems(before, source, text);
+    if (dateProblems.length) {
+      reject("source evidence does not confirm scheduled effective date(s) for " + id + ": " +
+        dateProblems.map((check) => check.from).join(", "));
+    }
+    const read = readAtAnchors(text, anchors);
+    if (!read || Object.keys(read).length !== anchorKeys.length) {
+      reject("source evidence does not contain every unique numeric anchor for " + id);
+    }
+    const previousValue = beforeSchedule.at(-1)?.value || {};
+    const missing = (source.expect || []).some((value) => !text.includes(value));
+    const unexplained = unexplainedMissing(source.expect, text, previousValue, anchors);
+    if (unexplained.length) {
+      reject("source evidence has unexplained missing expectations for " + id + ": " + unexplained.join(", "));
+    }
+    const anchoredChanged = anchorKeys.some((key) => read[key] !== previousValue[key]);
+    if (!missing && !anchoredChanged) {
+      reject("lastVerified for " + id + " cannot advance without a source-backed change or changed expectation");
+    }
+    const change = proposeChange(before, read, expectedBakeDay);
+    if (!change) reject("source evidence for " + id + " cannot support a safe schedule proposal");
+    const expectedFact = structuredClone(before);
+    applyChange(expectedFact, change, expectedBakeDay, text);
+
+    // The bake-day default from proposeChange is provisional. The proposed date
+    // must independently match a configured, readable source effective-date
+    // monitor; this also permits a human to correct the default to the date the
+    // source actually supports, without accepting an unverified same-day date.
+    const proposedEffectiveDate = afterSchedule.at(-1)?.from;
+    const proposedDateChecks = (source.effectiveDates || [])
+      .filter((check) => check.from === proposedEffectiveDate);
+    const proposedDateConfirmed = proposedDateChecks.some((check) =>
+      effectiveDateProblems(before, { ...source, effectiveDates: [check] }, text).length === 0);
+    if (!proposedDateConfirmed) {
+      reject("proposed effective date " + proposedEffectiveDate + " for " + id +
+        " is not confirmed by a source-backed effective-date monitor");
+    }
+    if (change.kind === "add" && proposedEffectiveDate === beforeSchedule.at(-1)?.from) {
+      // A human may correct the provisional bake-day append to the already
+      // monitored latest date. That is a replacement, not a duplicate row.
+      expectedFact.schedule = [
+        ...beforeSchedule.slice(0, -1),
+        { from: proposedEffectiveDate, value: change.entry.value },
+      ];
+    } else {
+      expectedFact.schedule.at(-1).from = proposedEffectiveDate;
+    }
+    if (!isDeepStrictEqual(afterSchedule, expectedFact.schedule)) {
+      reject("proposed schedule for " + id + " does not exactly match the source-anchored values and source-backed effective date");
+    }
+    if (after.lastVerified !== expectedFact.lastVerified) {
+      reject("lastVerified for " + id + " does not match the independently verified bake day");
+    }
+    if (!isDeepStrictEqual(after.watch?.expect, expectedFact.watch?.expect)) {
+      reject("watch.expect for " + id + " does not exactly match the independently verified source text");
+    }
+  }
+  if (!changedFacts) reject("proposal contains no fact changes");
+
+
+
+  const baseAsset = baseFiles?.[ASSET_REL];
+  const expectedAsset = renderAsset(proposalData);
+  if (typeof baseAsset !== "string") reject("base generated data asset is missing");
+  if (typeof proposalFiles?.[ASSET_REL] !== "string" || proposalFiles[ASSET_REL] !== expectedAsset) {
+    reject("generated data asset does not exactly match renderAsset(proposalData)");
+  }
+
+  const expectedChanged = new Set([DATA_REL]);
+  if (expectedAsset !== baseAsset) expectedChanged.add(ASSET_REL);
+  for (const [rel, config] of Object.entries(baseData.pages || {})) {
+    if (typeof baseFiles?.[rel] !== "string") reject("base HTML page is missing: " + rel);
+    const expectedHtml = bakePage(baseFiles[rel], config.phrases, proposalData, expectedBakeDay);
+    if (typeof proposalFiles?.[rel] !== "string" || proposalFiles[rel] !== expectedHtml) {
+      reject("generated HTML does not exactly match bakePage output: " + rel);
+    }
+    if (expectedHtml !== baseFiles[rel]) expectedChanged.add(rel);
+  }
+
+  const actualPaths = Array.isArray(changedPaths) ? changedPaths : [];
+  const actualSet = new Set(actualPaths);
+  if (actualSet.size !== actualPaths.length) reject("changed path list contains duplicates");
+  if (actualSet.size !== expectedChanged.size ||
+      [...expectedChanged].some((rel) => !actualSet.has(rel))) {
+    reject("staged paths do not exactly equal facts.json plus the generated asset and changed generated pages");
+  }
+  return { changedFacts, changedPaths: [...actualSet].sort(), expectedBakeDay };
+}
 function cmdSync() {
   const data = loadData();
   const next = renderAsset(data);
@@ -250,7 +580,254 @@ async function readSource(url) {
 /** Sources to watch for a fact: watch.sources, or the fact's own source with watch.expect. */
 export function watchSources(fact) {
   if (Array.isArray(fact.watch?.sources)) return fact.watch.sources;
-  return [{ url: fact.watch?.url || fact.source.url, expect: fact.watch?.expect || [] }];
+  return [{
+    url: fact.watch?.url || fact.source.url,
+    expect: fact.watch?.expect || [],
+    effectiveDates: fact.watch?.effectiveDates || [],
+  }];
+}
+
+
+/** Fetch fresh source text independently in the privileged publisher, never from the proposal artifact. */
+export async function readProposalSourceEvidence({ baseData, proposalData, expectedBakeDay }) {
+  if (!isIsoDay(expectedBakeDay)) throw new Error("Cannot fetch proposal evidence without a valid bake day");
+  const urls = new Set();
+  for (const [id, before] of Object.entries(baseData.facts || {})) {
+    const after = proposalData.facts?.[id];
+    if (!after) continue;
+    const factChanged = !isDeepStrictEqual(before.schedule, after.schedule) ||
+      before.lastVerified !== after.lastVerified ||
+      !isDeepStrictEqual(before.watch?.expect, after.watch?.expect);
+    if (factChanged && before.watch?.anchors && !before.watch?.sources) {
+      const source = watchSources(before)[0];
+      if (typeof source?.url === "string") urls.add(source.url);
+    }
+    for (const entry of (after.schedule || []).filter((item) => item.from > expectedBakeDay)) {
+      for (const source of watchSources(before)) {
+        if (typeof source.url === "string" &&
+            (source.effectiveDates || []).some((check) => check.from === entry.from)) {
+          urls.add(source.url);
+        }
+      }
+    }
+  }
+  const pairs = await Promise.all([...urls].map(async (url) => {
+    try {
+      return [url, await readSource(url)];
+    } catch {
+      return [url, null];
+    }
+  }));
+  return Object.fromEntries(pairs);
+}
+
+
+
+/** Find full source-text dates so an appended correction cannot hide behind an old phrase. */
+function sourceDateMentions(text) {
+  if (typeof text !== 'string') return [];
+  const mentions = [];
+  const add = (year, month, day, index) => {
+    const iso = String(year) + '-' + String(month).padStart(2, '0') + '-' + String(day).padStart(2, '0');
+    if (isIsoDay(iso)) mentions.push({ date: iso, index });
+  };
+  for (const match of text.matchAll(/\b(20\d{2})-(\d{1,2})-(\d{1,2})\b/g)) {
+    add(Number(match[1]), Number(match[2]), Number(match[3]), match.index);
+  }
+  const months = new Map([
+    ['jan', 1], ['feb', 2], ['mar', 3], ['apr', 4], ['may', 5], ['jun', 6],
+    ['jul', 7], ['aug', 8], ['sep', 9], ['oct', 10], ['nov', 11], ['dec', 12],
+  ]);
+  const monthPattern = /\b(Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|Jul(?:y)?|Aug(?:ust)?|Sep(?:t(?:ember)?)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)\.?\s+(\d{1,2})(?:st|nd|rd|th)?[,]?\s+(20\d{2})\b/gi;
+  for (const match of text.matchAll(monthPattern)) {
+    const month = months.get(match[1].toLowerCase().slice(0, 3));
+    if (month) add(Number(match[3]), month, Number(match[2]), match.index);
+  }
+  for (const match of text.matchAll(/\b(0?[1-9]|1[0-2])[/-](0?[1-9]|[12]\d|3[01])[/-](20\d{2})\b/g)) {
+    add(Number(match[3]), Number(match[1]), Number(match[2]), match.index);
+  }
+  for (const match of text.matchAll(/\b(0?[1-9]|1[0-2])[/-](0?[1-9]|[12]\d|3[01])[/-](\d{2})\b/g)) {
+    add(2000 + Number(match[3]), Number(match[1]), Number(match[2]), match.index);
+  }
+  return mentions;
+}
+
+const EFFECTIVE_DATE_SUBJECT_STOP_WORDS = new Set([
+  'a', 'an', 'and', 'are', 'as', 'at', 'be', 'been', 'being', 'by', 'date',
+  'effective', 'effect', 'for', 'from', 'had', 'has', 'have', 'in', 'into', 'is', 'it', 'its',
+  'of', 'on', 'or', 'since', 'the', 'their', 'this', 'to', 'was', 'were', 'will', 'with',
+  'now', 'new', 'take', 'takes', 'taken', 'go', 'goes', 'begin', 'beginning',
+  'start', 'starting', 'update', 'updated',
+  'jan', 'january', 'feb', 'february', 'mar', 'march',
+  'apr', 'april', 'may', 'jun', 'june', 'jul', 'july', 'aug', 'august',
+  'sep', 'sept', 'september', 'oct', 'october', 'nov', 'november', 'dec', 'december',
+]);
+
+const EFFECTIVE_DATE_PHASE_ROMANS = new Map([
+  ['i', '1'], ['ii', '2'], ['iii', '3'], ['iv', '4'], ['v', '5'],
+  ['vi', '6'], ['vii', '7'], ['viii', '8'], ['ix', '9'], ['x', '10'],
+]);
+
+/** Extract a normalized subject, keeping phase ordinals separate from ordinary wording. */
+function effectiveDateSubject(text) {
+  const phasePattern = /\bphase\s+(viii|vii|vi|v|iv|iii|ii|i|[1-9]\d*)\b/gi;
+  const phases = new Set([...text.matchAll(phasePattern)].map((match) => {
+    const ordinal = match[1].toLowerCase();
+    return EFFECTIVE_DATE_PHASE_ROMANS.get(ordinal) || ordinal;
+  }));
+  const withoutPhaseMarkers = text.replace(
+    /\bphase\s+(viii|vii|vi|v|iv|iii|ii|i|[1-9]\d*)\b/gi,
+    ' '
+  );
+  const tokens = new Set((withoutPhaseMarkers.toLowerCase().match(/[a-z]+/g) || [])
+    .filter((token) => !EFFECTIVE_DATE_SUBJECT_STOP_WORDS.has(token))
+    .map((token) => {
+      if (token.length > 4 && token.endsWith('ies')) return token.slice(0, -3) + 'y';
+      if (token.length > 4 && token.endsWith('s') && !token.endsWith('ss')) return token.slice(0, -1);
+      return token;
+    }));
+  return { phases, tokens };
+}
+
+/** Match subjects by token overlap, while requiring equal explicit phase ordinals. */
+function effectiveDateSubjectsMatch(expected, candidate) {
+  const sharedTokens = [...expected.tokens].filter((token) => candidate.tokens.has(token));
+  if (expected.phases.size && candidate.phases.size) {
+    const samePhase = [...expected.phases].some((phase) => candidate.phases.has(phase));
+    if (!samePhase) return false;
+    // A matching phase is necessary but not sufficient: at least one subject word must overlap.
+    if (expected.phases.size === 1 && candidate.phases.size === 1) return sharedTokens.length >= 1;
+    return sharedTokens.length >= 2;
+  }
+
+  const smallerSubjectSize = Math.min(expected.tokens.size, candidate.tokens.size);
+  if (!smallerSubjectSize) return false;
+  const minimumSharedTokens = smallerSubjectSize === 1 ? 1 : 2;
+  return sharedTokens.length >= minimumSharedTokens &&
+    sharedTokens.length / smallerSubjectSize >= 0.5;
+}
+
+function effectiveDateSentenceContext(text, index) {
+  const isMonthAbbreviationPeriod = (position) =>
+    /\b(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Sept|Oct|Nov|Dec)\.$/i.test(
+      text.slice(Math.max(0, position - 5), position + 1)
+    );
+  const boundaries = /[.!?;]\s+|\n{2,}/g;
+  let start = 0;
+  for (const match of text.matchAll(boundaries)) {
+    if (match.index >= index) break;
+    if (match[0][0] === '.' && isMonthAbbreviationPeriod(match.index)) continue;
+    start = match.index + match[0].length;
+  }
+  let end = text.length;
+  for (const match of text.slice(index).matchAll(boundaries)) {
+    const position = index + match.index;
+    if (match[0][0] === '.' && isMonthAbbreviationPeriod(position)) continue;
+    end = position;
+    break;
+  }
+  return text.slice(start, end).trim();
+}
+
+/** Positive archival framing, not past tense alone, is evidence that a date is historical. */
+function isExplicitHistoricalEffectiveDateContext(context) {
+  return /^\s*(?:archived|historical|obsolete|legacy|former)\b/i.test(context) ||
+    /\b(?:archived|historical|obsolete|legacy|former|old|prior)\s+(?:wording|text|statement|schedule|date|entry|record|version|reference)\b/i.test(context) ||
+    /\bas originally published\b/i.test(context);
+}
+
+/** A date inside another exact, source-backed expectation belongs to that separately monitored period. */
+function isSeparatelyMonitoredEffectiveDate(mention, check, source, text) {
+  for (const other of source?.effectiveDates || []) {
+    if (other === check || other?.from !== mention.date ||
+        typeof other.expect !== 'string' || !other.expect.trim()) continue;
+    let at = text.indexOf(other.expect);
+    while (at !== -1) {
+      if (mention.index >= at && mention.index < at + other.expect.length) return true;
+      at = text.indexOf(other.expect, at + 1);
+    }
+  }
+  return false;
+}
+
+/**
+ * Any subject-matched conflicting date is a problem by default, independent of
+ * correction verbs or effective-date vocabulary. Only explicit historical framing,
+ * a separately monitored exact expectation, or a clearly distinct known future
+ * period can exempt it. Date-only addenda retain the bounded fail-closed fallback.
+ */
+function hasSupersedingEffectiveDate(check, source, fact, text) {
+  if (typeof check?.expect !== 'string' || typeof text !== 'string') return false;
+  const expectedAt = text.indexOf(check.expect);
+  if (expectedAt < 0) return false;
+  const expectedContext = effectiveDateSentenceContext(text, expectedAt);
+  const expectedSubject = effectiveDateSubject(expectedContext);
+  const knownDates = new Set([
+    ...(fact.schedule || []).map((entry) => entry.from),
+    ...(source?.effectiveDates || []).map((item) => item.from),
+  ]);
+
+  // Scan the whole source so a conflicting statement can precede retained wording.
+  for (const mention of sourceDateMentions(text)) {
+    if (mention.date === check.from) continue;
+    const context = effectiveDateSentenceContext(text, mention.index);
+    if (isExplicitHistoricalEffectiveDateContext(context)) continue;
+    if (isSeparatelyMonitoredEffectiveDate(mention, check, source, text)) continue;
+
+    const futurePeriodCue = /\b(?:next|future|subsequent|later|following|another|additional)\b/i.test(context);
+    if (knownDates.has(mention.date) && futurePeriodCue) continue;
+
+    const candidateSubject = effectiveDateSubject(context);
+    if (effectiveDateSubjectsMatch(expectedSubject, candidateSubject)) return true;
+
+    // Preserve the prior fail-closed behavior for unattributed date-only addenda
+    // close to an expectation; explicit subject statements use token matching above.
+    const expectedHasNoSubject = expectedSubject.tokens.size === 0 && expectedSubject.phases.size === 0;
+    const candidateHasNoSubject = candidateSubject.tokens.size === 0 && candidateSubject.phases.size === 0;
+    if ((expectedHasNoSubject || candidateHasNoSubject) &&
+        Math.abs(mention.index - expectedAt) <= 220) return true;
+  }
+  return false;
+}
+
+/** A date expectation is valid only when tied to a schedule entry, present on its source, and not superseded by a later correction. */
+export function effectiveDateProblems(fact, source, text) {
+  return (source?.effectiveDates || []).filter((check) => {
+    const from = check?.from;
+    const validDate = typeof from === 'string' &&
+      /^\d{4}-\d{2}-\d{2}$/.test(from) &&
+      Number.isFinite(Date.parse(`${from}T00:00:00Z`)) &&
+      new Date(`${from}T00:00:00Z`).toISOString().slice(0, 10) === from;
+    const scheduled = Array.isArray(fact.schedule) && fact.schedule.some((entry) => entry.from === from);
+    return !validDate || !scheduled || typeof check.expect !== 'string' ||
+      !check.expect.trim() || !text.includes(check.expect) || hasSupersedingEffectiveDate(check, source, fact, text);
+  });
+}
+
+/** Select an existing proposal only when it is unique and its head/base repositories and refs are exact. */
+export function selectExistingProposal(pulls, repository, branch, base = 'main', expectedHeadSha) {
+  if (!Array.isArray(pulls)) throw new Error('Proposal PR lookup did not return an array');
+  if (pulls.length > 1) {
+    throw new Error(`Found ${pulls.length} open PRs for ${repository}:${branch}; refusing ambiguous selection`);
+  }
+  if (!pulls.length) return null;
+  const pr = pulls[0];
+  const headRepo = pr.head?.repo?.full_name || '';
+  const baseRepo = pr.base?.repo?.full_name || '';
+  const headRepoId = pr.head?.repo?.id;
+  const baseRepoId = pr.base?.repo?.id;
+  if (pr.state !== 'open' || headRepo !== repository || pr.head?.ref !== branch ||
+      baseRepo !== repository || pr.base?.ref !== base ||
+      !Number.isInteger(headRepoId) || !Number.isInteger(baseRepoId) || headRepoId !== baseRepoId) {
+    throw new Error(
+      `Refusing PR #${pr.number}: expected open head ${repository}:${branch} and base ${repository}:${base}; ` +
+      `received ${headRepo}:${pr.head?.ref || ''} -> ${baseRepo}:${pr.base?.ref || ''}`
+    );
+  }
+  if (expectedHeadSha !== undefined && pr.head?.sha !== expectedHeadSha) {
+    throw new Error(`Refusing PR #${pr.number}: head SHA does not match the expected proposal branch head`);
+  }
+  return pr;
 }
 
 async function cmdWatch() {
@@ -270,7 +847,18 @@ async function cmdWatch() {
         if (text === null) results.push({ url: src.url, state: 'unreadable', detail: 'PDF reached, but no PDF text tool was available' });
         else {
           const missing = expect.filter((x) => !text.includes(x));
-          results.push({ url: src.url, state: missing.length ? 'mismatch' : 'ok', missing });
+          const anchors = !f.watch?.sources && f.watch?.anchors;
+          const latest = f.schedule.at(-1).value;
+          const read = anchors ? readAtAnchors(text, anchors) : null;
+          const changed = read ? Object.keys(read).filter((key) => read[key] !== latest[key]) : [];
+          const valueDetail = anchors && !read ? 'one or more anchors are missing or ambiguous' :
+            changed.length ? 'anchored values differ: ' + changed.map((key) => key + ' ' + latest[key] + ' → ' + read[key]).join(', ') : '';
+          const dateProblems = effectiveDateProblems(f, src, text);
+          const dateDetail = dateProblems.length
+            ? 'effective date check failed: ' + dateProblems.map((check) => `${check.from} not confirmed by "${check.expect}"`).join(', ')
+            : '';
+          const detail = [valueDetail, dateDetail].filter(Boolean).join('; ');
+          results.push({ url: src.url, state: missing.length || detail ? 'mismatch' : 'ok', missing, detail });
         }
       } catch (err) {
         results.push({ url: src.url, state: 'unreachable', detail: err.message });
@@ -281,7 +869,10 @@ async function cmdWatch() {
     const blocked = results.filter((r) => r.state !== 'ok' && r.state !== 'mismatch');
     if (mismatch.length) {
       problems += 1;
-      for (const r of mismatch) lines.push(`- **${id}**: ${r.url} no longer shows ${r.missing.map((x) => `"${x}"`).join(', ')}. The figure may have changed; verify and update data/dated-facts/facts.json.`);
+      for (const r of mismatch) {
+        const reasons = [r.missing.length ? 'no longer shows ' + r.missing.map((x) => '"' + x + '"').join(', ') : '', r.detail].filter(Boolean);
+        lines.push(`- **${id}**: ${r.url}: ${reasons.join('; ')}. Verify and update data/dated-facts/facts.json.`);
+      }
     } else if (!ok.length) {
       problems += 1;
       for (const r of blocked) lines.push(`- **${id}**: could not check ${r.url} (${r.detail}). Check the source by hand.`);
@@ -380,10 +971,22 @@ export function proposeChange(fact, read, day) {
   if (!changed.length) return { kind: 'confirm', entry: latest, changed };
   for (const k of changed) {
     const old = latest.value[k];
-    if (typeof old !== 'number' || !old || Math.abs(read[k] - old) / old > 0.5) return null;
+    if (typeof old !== 'number' || !old || !Number.isFinite(read[k]) || read[k] <= 0 || Math.abs(read[k] - old) / old > 0.5) return null;
   }
   const from = latest.from > day ? latest.from : day;
   const value = { ...latest.value, ...read };
+  // Derived values must move with their complete, explicitly declared inputs.
+  if (fact.watch?.derive === 'co-traction-total') {
+    if (!('fine' in read) || !('surcharge' in read)) return null;
+    value.total = value.fine + value.surcharge;
+  } else if (fact.watch?.derive === 'pa-turnpike-rates') {
+    if (!('ezPerMile' in read) || !('ezSegment' in read) || value.plateMultiplier !== 2) return null;
+    value.platePerMile = Number((value.ezPerMile * value.plateMultiplier).toFixed(6));
+    value.plateSegment = Number((value.ezSegment * value.plateMultiplier).toFixed(2));
+    // Existing approximate crossing: 269 miles, about 19 segments; round up to cents.
+    value.exampleEz = Math.ceil((269 * value.ezPerMile + 19 * value.ezSegment) * 100 - 1e-8) / 100;
+    value.examplePlate = Number((value.exampleEz * value.plateMultiplier).toFixed(2));
+  }
   const numericKeys = Object.keys(value).filter((k) => typeof value[k] === 'number');
   if ('estimate' in value && numericKeys.every((k) => k in read)) value.estimate = false;
   return { kind: from === latest.from ? 'replace' : 'add', entry: { from, value }, changed, previous: latest };
@@ -398,15 +1001,37 @@ export function unexplainedMissing(expect, text, previous, anchors) {
   for (const k of Object.keys(anchors || {})) {
     if (typeof previous?.[k] === 'number') numberForms(previous[k]).forEach((f) => explained.add(f));
   }
-  return (expect || []).filter((x) => !text.includes(x) && !explained.has(x));
+  const read = readAtAnchors(text, anchors);
+  return (expect || []).filter((x) => !text.includes(x) && !explained.has(x) &&
+    !tractionComposite(x, previous, read, text));
+}
+
+// Only the known fine/surcharge phrase is a composite; do not excuse arbitrary
+// missing wording or numbers that happen to appear elsewhere in a document.
+function tractionComposite(expected, previous, read, text) {
+  const match = expected.match(/^\$(\d+(?:\.\d+)?) fine and a \$(\d+(?:\.\d+)?) surcharge$/);
+  if (!match || !read || Number(match[1]) !== previous?.fine || Number(match[2]) !== previous?.surcharge ||
+      !('fine' in read) || !('surcharge' in read)) return null;
+  for (const fine of numberForms(read.fine)) for (const surcharge of numberForms(read.surcharge)) {
+    const next = '$' + fine + ' fine and a $' + surcharge + ' surcharge';
+    if (text.includes(next)) return next;
+  }
+  return null;
 }
 
 function applyChange(fact, change, day, text) {
   if (change.kind === 'add') fact.schedule.push(change.entry);
   if (change.kind === 'replace') fact.schedule[fact.schedule.length - 1] = change.entry;
   fact.lastVerified = day;
-  // Keep every expected string the page still shows, and add the new anchored figures.
-  const kept = (fact.watch.expect || []).filter((x) => text.includes(x));
+  // Replace anchored historical expectations; retain unrelated expectations still present.
+  const previous = change.previous?.value || change.entry.value;
+  const anchoredOld = new Set(Object.keys(fact.watch?.anchors || {}).flatMap((k) => numberForms(previous[k])));
+  const read = readAtAnchors(text, fact.watch.anchors);
+  const kept = (fact.watch.expect || []).flatMap((x) => {
+    const composite = tractionComposite(x, previous, read, text);
+    if (composite) return [composite];
+    return text.includes(x) && !anchoredOld.has(x) ? [x] : [];
+  });
   const added = Object.keys(fact.watch?.anchors || {})
     .map((k) => numberForms(change.entry.value[k]).find((form) => text.includes(form)))
     .filter(Boolean);
@@ -450,15 +1075,29 @@ async function cmdPropose() {
     const anchors = f.watch?.anchors;
     if (!anchors || f.watch?.sources) continue;
     const src = watchSources(f)[0];
+    const latestFrom = f.schedule.at(-1)?.from;
+    if (!(src.effectiveDates || []).some((check) => check.from === latestFrom)) {
+      lines.push(`- **${id}**: no source-backed effective-date monitor covers the latest scheduled date ${latestFrom}; no proposal was created. Verify the agency's effective date and configure a monitor by hand.`);
+      continue;
+    }
     let text;
     try { text = await readSource(src.url); } catch { continue; }
-    if (!text || !(src.expect || []).some((x) => !text.includes(x))) continue;
+    if (!text) continue;
+    const dateProblems = effectiveDateProblems(f, src, text);
+    if (dateProblems.length) {
+      lines.push(`- **${id}**: ${src.url} no longer confirms scheduled effective date(s) ` +
+        `${dateProblems.map((check) => `${check.from} ("${check.expect}")`).join(', ')}. ` +
+        'No effective date was inferred or proposed; check the official schedule by hand.');
+      continue;
+    }
+    const missing = (src.expect || []).some((x) => !text.includes(x));
     const read = readAtAnchors(text, anchors);
     if (!read) {
       lines.push(`- **${id}**: ${src.url} changed, and the new figures could not be read off the page. Check it by hand.`);
       continue;
     }
     const previous = f.schedule[f.schedule.length - 1].value;
+    if (!missing && Object.keys(read).every((key) => read[key] === previous[key])) continue;
     const unexplained = unexplainedMissing(src.expect, text, previous, anchors);
     if (unexplained.length) {
       lines.push(`- **${id}**: ${src.url} no longer shows ${unexplained.map((x) => `"${x}"`).join(', ')}, which the read points do not cover, so nothing was proposed. Check it by hand.`);
@@ -466,7 +1105,7 @@ async function cmdPropose() {
     }
     const change = proposeChange(f, read, day);
     if (!change) {
-      lines.push(`- **${id}**: ${src.url} changed, but the figures read off it moved by more than half, so nothing was proposed. Check it by hand.`);
+      lines.push(`- **${id}**: ${src.url} changed, but the figures moved by more than half or required inputs were invalid or incomplete, so nothing was proposed. Check it by hand.`);
       continue;
     }
     applyChange(f, change, day, text);
@@ -474,7 +1113,7 @@ async function cmdPropose() {
       lines.push(`- **${id}**: the source now shows only the figures already scheduled from ${change.entry.from}; the expected text was updated to match.`);
     } else {
       const diffs = change.changed.map((k) => `${k} ${change.previous.value[k]} → ${read[k]}`).join(', ');
-      lines.push(`- **${id}**: ${diffs}, effective ${change.entry.from} in this PR. The source is ${src.url}. Check the date the source gives for the change and edit \`from\` if it differs.`);
+      lines.push(`- **${id}**: ${diffs}, provisional effective date ${change.entry.from} in this PR (not source-verified). The source is ${src.url}. Check its stated effective date and set \`from\` to that date; if it matches the latest scheduled date, replace the latest entry rather than append a duplicate.`);
     }
   }
   saveData(data);
