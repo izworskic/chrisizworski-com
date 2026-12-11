@@ -114,7 +114,27 @@ test('watch and propose detect changed anchored rates even if old numbers remain
     }
     const target = path.join(root,'data/dated-facts/facts.json');
     fs.mkdirSync(path.dirname(target),{recursive:true});
-    fs.writeFileSync(target, JSON.stringify({schemaVersion:1,facts:{fixture:{label:'Fixture',source:{name:'Fixture',url:'https://example.invalid'},lastVerified:'2026-12-10',schedule:[{from:'2026-01-01',value:{ez:5,cash:6}}],watch:{expect:['5.00','6.00'],anchors:{ez:'New E-ZPass $',cash:'New cash $'}}}}}));
+    fs.writeFileSync(target, JSON.stringify({schemaVersion:1,facts:{fixture:{label:'Fixture',source:{name:'Fixture',url:'https://example.invalid'},lastVerified:'2026-12-10',schedule:[{from:'2026-01-01',value:{ez:5,cash:6}}],watch:{expect:['5.00','6.00'],anchors:{ez:'New E-ZPass }}}));
+    const run = (...args) => spawnSync(process.execPath, ['--input-type=module','-e',
+      'globalThis.fetch=async()=>new Response("Historical E-ZPass $5.00 cash $6.00. New E-ZPass $5.50 New cash $6.50 effective January 1, 2026"); process.argv=[process.execPath,'+JSON.stringify(path.join(root,'scripts/dated-facts.mjs'))+',...'+JSON.stringify(args)+']; await import('+JSON.stringify(pathToFileURL(path.join(root,'scripts/dated-facts.mjs')).href)+');'], {encoding:'utf8'});
+    const watch = run('watch','--strict');
+    assert.equal(watch.status,1,watch.stdout + watch.stderr);
+    const result = run('propose','--date','2026-12-11');
+    assert.equal(result.status,0,result.stderr);
+    const latest = JSON.parse(fs.readFileSync(target)).facts.fixture.schedule.at(-1);
+    assert.deepEqual(latest,{from:'2026-12-11',value:{ez:5.5,cash:6.5}});
+  } finally { fs.rmSync(root,{recursive:true,force:true}); }
+});,cash:'New cash }}}));
+    const run = (...args) => spawnSync(process.execPath, ['--input-type=module','-e',
+      'globalThis.fetch=async()=>new Response("Historical E-ZPass $5.00 cash $6.00. New E-ZPass $5.50 New cash $6.50"); process.argv=[process.execPath,'+JSON.stringify(path.join(root,'scripts/dated-facts.mjs'))+',...'+JSON.stringify(args)+']; await import('+JSON.stringify(pathToFileURL(path.join(root,'scripts/dated-facts.mjs')).href)+');'], {encoding:'utf8'});
+    const watch = run('watch','--strict');
+    assert.equal(watch.status,1,watch.stdout + watch.stderr);
+    const result = run('propose','--date','2026-12-11');
+    assert.equal(result.status,0,result.stderr);
+    const latest = JSON.parse(fs.readFileSync(target)).facts.fixture.schedule.at(-1);
+    assert.deepEqual(latest,{from:'2026-12-11',value:{ez:5.5,cash:6.5}});
+  } finally { fs.rmSync(root,{recursive:true,force:true}); }
+});},effectiveDates:[{from:'2026-01-01',expect:'effective January 1, 2026'}]}}}}));
     const run = (...args) => spawnSync(process.execPath, ['--input-type=module','-e',
       'globalThis.fetch=async()=>new Response("Historical E-ZPass $5.00 cash $6.00. New E-ZPass $5.50 New cash $6.50"); process.argv=[process.execPath,'+JSON.stringify(path.join(root,'scripts/dated-facts.mjs'))+',...'+JSON.stringify(args)+']; await import('+JSON.stringify(pathToFileURL(path.join(root,'scripts/dated-facts.mjs')).href)+');'], {encoding:'utf8'});
     const watch = run('watch','--strict');
@@ -309,12 +329,7 @@ async function makeArtifactFixture() {
     pages: { [page]: { phrases: [] } },
   };
   const proposalData = structuredClone(baseData);
-  // The positive fixture represents a human-corrected date: the source explicitly
-  // supports January 1, 2026, not the bake-day default.
-  proposalData.facts.fixture.schedule = [{
-    from: '2026-01-01',
-    value: { ez: 5.5, cash: 6.5 },
-  }];
+  proposalData.facts.fixture.schedule.push({ from: '2026-12-11', value: { ez: 5.5, cash: 6.5 } });
   proposalData.facts.fixture.lastVerified = '2026-12-11';
   proposalData.facts.fixture.watch.expect = ['5.50', '6.50'];
   const baseHtml = '<!doctype html><html><head><meta charset="utf-8"></head><body>Rates</body></html>';
@@ -338,9 +353,14 @@ async function makeArtifactFixture() {
   };
 }
 
-test('artifact validator accepts source-date-corrected outputs and rejects semantic JS or HTML tampering', async () => {
+test('artifact validator accepts a source-date-corrected schedule and rejects semantic JS or HTML tampering', async () => {
   const { validateProposalArtifacts } = await mod();
-  const fixture = await makeArtifactFixture();
+  const initial = await makeArtifactFixture();
+  initial.proposalData.facts.fixture.schedule = [{
+    from: '2026-01-01',
+    value: { ez: 5.5, cash: 6.5 },
+  }];
+  const fixture = await rebuildArtifactFixture(initial);
   const valid = validateProposalArtifacts(fixture);
   assert.equal(valid.changedFacts, 1);
   assert.equal(valid.expectedBakeDay, fixture.expectedBakeDay);
@@ -350,7 +370,7 @@ test('artifact validator accepts source-date-corrected outputs and rejects seman
   assert.throws(() => validateProposalArtifacts({ ...fixture, proposalFiles: badJson }), /facts.json is not canonical/);
 
   const badAsset = { ...fixture.proposalFiles };
-  badAsset['public/assets/dated-facts-data.js'] += '\nthrow new Error("untrusted artifact");\n';
+  badAsset['public/assets/dated-facts-data.js'] += '\\nthrow new Error("untrusted artifact");\\n';
   assert.throws(() => validateProposalArtifacts({ ...fixture, proposalFiles: badAsset }), /generated data asset/);
 
   const badHtml = { ...fixture.proposalFiles };
@@ -360,7 +380,12 @@ test('artifact validator accepts source-date-corrected outputs and rejects seman
 
 test('artifact validator rejects fact metadata edits and unaccounted generated paths', async () => {
   const { renderAsset, bakePage, validateProposalArtifacts } = await mod();
-  const fixture = await makeArtifactFixture();
+  const initial = await makeArtifactFixture();
+  initial.proposalData.facts.fixture.schedule = [{
+    from: '2026-01-01',
+    value: { ez: 5.5, cash: 6.5 },
+  }];
+  const fixture = await rebuildArtifactFixture(initial);
   const changedSource = structuredClone(fixture.proposalData);
   changedSource.facts.fixture.source.url = 'https://attacker.invalid/other';
   const changedFiles = {
@@ -630,7 +655,12 @@ test('effectiveDateProblems detects a correction before retained historical word
 
 test('artifact validator rejects anchored schedule values that disagree with fresh source evidence', async () => {
   const { validateProposalArtifacts } = await mod();
-  const fixture = await makeArtifactFixture();
+  const initial = await makeArtifactFixture();
+  initial.proposalData.facts.fixture.schedule = [{
+    from: '2026-01-01',
+    value: { ez: 5.5, cash: 6.5 },
+  }];
+  const fixture = await rebuildArtifactFixture(initial);
   fixture.sourceEvidence['https://example.invalid/rates'] =
     'E-ZPass $5.40 Cash $6.40 effective January 1, 2026';
   const payload = await rebuildArtifactFixture(fixture);

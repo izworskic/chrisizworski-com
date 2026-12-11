@@ -424,7 +424,16 @@ export function validateProposalArtifacts({
       reject("proposed effective date " + proposedEffectiveDate + " for " + id +
         " is not confirmed by a source-backed effective-date monitor");
     }
-    expectedFact.schedule.at(-1).from = proposedEffectiveDate;
+    if (change.kind === "add" && proposedEffectiveDate === beforeSchedule.at(-1)?.from) {
+      // A human may correct the provisional bake-day append to the already
+      // monitored latest date. That is a replacement, not a duplicate row.
+      expectedFact.schedule = [
+        ...beforeSchedule.slice(0, -1),
+        { from: proposedEffectiveDate, value: change.entry.value },
+      ];
+    } else {
+      expectedFact.schedule.at(-1).from = proposedEffectiveDate;
+    }
     if (!isDeepStrictEqual(afterSchedule, expectedFact.schedule)) {
       reject("proposed schedule for " + id + " does not exactly match the source-anchored values and source-backed effective date");
     }
