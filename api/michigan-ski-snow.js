@@ -257,4 +257,5 @@ module.exports=async function handler(req,res){
   res.setHeader('CDN-Cache-Control','public, s-maxage='+ttl+', stale-while-revalidate=900');
   return res.status(value.ok?200:503).json(value);
 };
+module.exports.config={maxDuration:60};
 module.exports._test={collect,fetchNohrsc,fetchNws,parseNohrsc,forecastSummary,era5Summary,identifyUrl,unitFactor};
