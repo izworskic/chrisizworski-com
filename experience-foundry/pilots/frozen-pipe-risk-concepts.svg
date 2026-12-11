@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 420" width="1200" height="420">
+  <rect width="1200" height="420" fill="#f3f6fa"/>
+  <text x="28" y="34" font-family="system-ui,sans-serif" font-size="18" font-weight="700" fill="#10253a">Frozen Pipe Risk — 3 Materially Distinct Concepts (Experience OS 2.1)</text>
+
+  <!-- Concept A (Selected) -->
+  <rect x="24" y="54" width="370" height="342" rx="12" fill="#ffffff" stroke="#184e77" stroke-width="3"/>
+  <rect x="38" y="66" width="142" height="22" rx="11" fill="#184e77"/>
+  <text x="109" y="81" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11" font-weight="700" fill="#ffffff">SELECTED · CONCEPT A</text>
+  <text x="38" y="108" font-family="system-ui,sans-serif" font-size="15" font-weight="700" fill="#10253a">72h Freeze Timeline &amp; Exposure Desk</text>
+  <rect x="38" y="122" width="342" height="52" rx="8" fill="#fde8e8" stroke="#c94a4a"/>
+  <text x="50" y="144" font-family="system-ui,sans-serif" font-size="12" font-weight="700" fill="#8c1d1d">Verdict Above Fold + Sample vs Live Pill</text>
+  <text x="50" y="162" font-family="system-ui,sans-serif" font-size="11" fill="#6b1d1d">First screen gives drip answer &amp; temp spread</text>
+  <rect x="38" y="182" width="342" height="80" rx="8" fill="#ebf2f9"/>
+  <line x1="48" y1="224" x2="370" y2="224" stroke="#d97706" stroke-dasharray="4 4" stroke-width="1.5"/>
+  <path d="M48 205 L110 238 L175 248 L240 232 L305 215 L368 198" fill="none" stroke="#184e77" stroke-width="3"/>
+  <text x="48" y="198" font-family="system-ui,sans-serif" font-size="10" font-weight="700" fill="#184e77">SVG 72h Freeze Curve + 28F/20F Bands</text>
+  <rect x="38" y="272" width="80" height="36" rx="6" fill="#184e77"/>
+  <rect x="125" y="272" width="80" height="36" rx="6" fill="#dce6f1"/>
+  <rect x="212" y="272" width="80" height="36" rx="6" fill="#dce6f1"/>
+  <rect x="299" y="272" width="80" height="36" rx="6" fill="#dce6f1"/>
+  <text x="38" y="328" font-family="system-ui,sans-serif" font-size="11" fill="#334e68">4 Exposure Tiles + Thermostat + Action Checklist</text>
+  <text x="38" y="346" font-family="system-ui,sans-serif" font-size="10.5" fill="#4b5b6b">Tradeoff: Richer initial UI; solves decision before ZIP search</text>
+
+  <!-- Concept B -->
+  <rect x="414" y="54" width="370" height="342" rx="12" fill="#ffffff" stroke="#c5d0db" stroke-width="1.5"/>
+  <rect x="428" y="66" width="110" height="22" rx="11" fill="#64748b"/>
+  <text x="483" y="81" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11" font-weight="700" fill="#ffffff">REJECTED · B</text>
+  <text x="428" y="108" font-family="system-ui,sans-serif" font-size="15" font-weight="700" fill="#10253a">Blank Search-First Form (v1 Pattern)</text>
+  <rect x="428" y="124" width="342" height="72" rx="8" fill="#eef2f6"/>
+  <text x="440" y="155" font-family="system-ui,sans-serif" font-size="11" fill="#475569">ZIP Search Box + 2 Dropdowns Only</text>
+  <rect x="428" y="206" width="342" height="120" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-dasharray="5 5"/>
+  <text x="440" y="266" font-family="system-ui,sans-serif" font-size="11" fill="#64748b">Hidden results until submit; 0 visual timeline</text>
+  <text x="428" y="346" font-family="system-ui,sans-serif" font-size="10.5" fill="#4b5b6b">Rejected: Empty first screen, indistinguishable from template</text>
+
+  <!-- Concept C -->
+  <rect x="804" y="54" width="370" height="342" rx="12" fill="#ffffff" stroke="#c5d0db" stroke-width="1.5"/>
+  <rect x="818" y="66" width="110" height="22" rx="11" fill="#64748b"/>
+  <text x="873" y="81" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11" font-weight="700" fill="#ffffff">REJECTED · C</text>
+  <text x="818" y="108" font-family="system-ui,sans-serif" font-size="15" font-weight="700" fill="#10253a">Long-Form Winter Plumbing Guide</text>
+  <rect x="818" y="124" width="342" height="140" rx="8" fill="#f1f5f9"/>
+  <text x="830" y="158" font-family="system-ui,sans-serif" font-size="11" fill="#475569">Prose Checklist &amp; Reference Tables</text>
+  <text x="830" y="180" font-family="system-ui,sans-serif" font-size="11" fill="#475569">Forecast Widget Placed Below Fold</text>
+  <text x="818" y="346" font-family="system-ui,sans-serif" font-size="10.5" fill="#4b5b6b">Rejected: Buries tonight's local freeze verdict</text>
+</svg>

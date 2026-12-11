@@ -6,6 +6,21 @@
 })(typeof globalThis !== 'undefined' ? globalThis : this, () => {
   'use strict';
 
+  const SAMPLE_COLD_SNAP_HOURS = [
+    { startTime: '2026-12-11T22:00:00Z', tempF: 33, windMph: 8, windChillF: 25, shortForecast: 'Mostly Cloudy' },
+    { startTime: '2026-12-12T00:00:00Z', tempF: 29, windMph: 10, windChillF: 20, shortForecast: 'Clear' },
+    { startTime: '2026-12-12T02:00:00Z', tempF: 24, windMph: 12, windChillF: 13, shortForecast: 'Clear Cold' },
+    { startTime: '2026-12-12T04:00:00Z', tempF: 19, windMph: 14, windChillF: 6, shortForecast: 'Frigid' },
+    { startTime: '2026-12-12T06:00:00Z', tempF: 14, windMph: 15, windChillF: -1, shortForecast: 'Arctic Dip' },
+    { startTime: '2026-12-12T08:00:00Z', tempF: 15, windMph: 13, windChillF: 2, shortForecast: 'Clear Cold' },
+    { startTime: '2026-12-12T10:00:00Z', tempF: 21, windMph: 11, windChillF: 9, shortForecast: 'Sunny' },
+    { startTime: '2026-12-12T12:00:00Z', tempF: 27, windMph: 10, windChillF: 18, shortForecast: 'Partly Sunny' },
+    { startTime: '2026-12-12T14:00:00Z', tempF: 31, windMph: 9, windChillF: 23, shortForecast: 'Partly Cloudy' },
+    { startTime: '2026-12-12T16:00:00Z', tempF: 34, windMph: 8, windChillF: 27, shortForecast: 'Clearing' },
+    { startTime: '2026-12-12T18:00:00Z', tempF: 28, windMph: 10, windChillF: 19, shortForecast: 'Cold Breeze' },
+    { startTime: '2026-12-12T20:00:00Z', tempF: 24, windMph: 11, windChillF: 14, shortForecast: 'Clear' },
+  ];
+
   function computeWindChillF(tempF, windMph) {
     if (tempF > 50 || windMph < 3) return Math.round(tempF);
     const wc = 35.74 + 0.6215 * tempF - 35.75 * (windMph ** 0.16) + 0.4275 * tempF * (windMph ** 0.16);
@@ -93,5 +108,53 @@
     };
   }
 
-  return { computeWindChillF, summarizeFreezeWindow, classifyPipeRisk };
+  function buildActionChecklist(summary, risk, { exposure = 'exterior-wall', thermostatF = 66 } = {}) {
+    const therm = Number(thermostatF) || 66;
+    const items = [];
+    if (risk.level === 'SEVERE_FREEZE' || risk.level === 'DRIP_FAUCETS') {
+      items.push({
+        priority: 'urgent',
+        text: 'Open sink vanity and cabinet doors on exterior walls to circulate warm indoor air.',
+      });
+      items.push({
+        priority: 'urgent',
+        text: 'Run a slow, continuous trickle (warm + cold slightly open) on faucets served by uninsulated runs.',
+      });
+    }
+    if (exposure === 'crawlspace' && risk.level !== 'LOW') {
+      items.push({
+        priority: 'urgent',
+        text: 'Close crawlspace vents and seal rim-joist gaps; verify pipe heat tape on unheated pier runs.',
+      });
+    } else if (exposure === 'garage' && risk.level !== 'LOW') {
+      items.push({
+        priority: 'urgent',
+        text: 'Keep garage bay doors closed tight overnight and insulate garage/attic supply bends.',
+      });
+    }
+    if (summary?.hoursAtOrBelow32 > 0) {
+      items.push({
+        priority: risk.level === 'LOW' ? 'normal' : 'urgent',
+        text: 'Disconnect outdoor garden hoses, drain splitters, and shut interior sillcock valves off.',
+      });
+    }
+    if (therm < 60 && risk.level !== 'LOW') {
+      items.push({
+        priority: 'urgent',
+        text: `Raise thermostat from ${therm}°F toward 62–65°F tonight so wall-cavity temperatures stay above freezing.`,
+      });
+    }
+    if (!items.length) {
+      items.push({ priority: 'normal', text: 'No special freeze drip required — standard heating covers this forecast.' });
+    }
+    return items;
+  }
+
+  return {
+    SAMPLE_COLD_SNAP_HOURS,
+    computeWindChillF,
+    summarizeFreezeWindow,
+    classifyPipeRisk,
+    buildActionChecklist,
+  };
 });

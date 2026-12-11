@@ -8,19 +8,25 @@ const root = path.resolve(__dirname, '..');
 const gn = require(path.join(root, 'lib/generator-sizing.cjs'));
 const html = fs.readFileSync(path.join(root, 'public/generator-wattage-sizing-calculator/index.html'), 'utf8');
 
-test('Generator sizing computes running watts, highest motor surge, and 30A vs 50A inlet', () => {
-  const basic = gn.calculateGeneratorSizing(['furnace', 'fridge', 'sump', 'lights-wifi'], { headroomPct: 20 });
+test('Generator sizing computes running watts, highest motor surge, propane tanks, and presets', () => {
+  const basic = gn.calculateGeneratorSizing(gn.PRESETS['winter-storm'].ids, { headroomPct: 20 });
   assert.equal(basic.runningWatts, 2800);
   assert.equal(basic.maxAdditionalSurge, 2000);
   assert.equal(basic.totalPeakWatts, 4800);
   assert.match(basic.inletAmps, /^30A/);
+  assert.ok(basic.propane20lbTanks24h > 0);
+  assert.equal(basic.staggeredSavingsWatts, 1600);
 
-  const big = gn.calculateGeneratorSizing(['furnace', 'well-pump', 'sump', 'central-ac', 'microwave'], { headroomPct: 20 });
+  const big = gn.calculateGeneratorSizing(gn.PRESETS['full-home'].ids, { headroomPct: 20 });
   assert.match(big.inletAmps, /^50A/);
 });
 
-test('Generator HTML satisfies canonical, Person JSON-LD, Auto ads, GA4, and FAQ parity', () => {
+test('Generator HTML satisfies Experience OS 2.1 UI, Visual Discovery, and SEO/Ads contracts', () => {
   assert.match(html, /<link rel="canonical" href="https:\/\/chrisizworski\.com\/generator-wattage-sizing-calculator\/">/);
+  assert.match(html, /generator-sizing-social\.jpg/);
+  assert.ok(fs.existsSync(path.join(root, 'public/assets/visual-discovery/generator-sizing-social.jpg')));
+  assert.match(html, /id="gnRunBar"/);
+  assert.match(html, /data-preset-id="winter-storm"/);
   assert.match(html, /G-Y5D2V2W7HN/);
   assert.equal((html.match(/pagead2\.googlesyndication\.com\/pagead\/js\/adsbygoogle\.js/g) || []).length, 1);
   const schema = JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]);
