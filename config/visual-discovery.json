@@ -170,7 +170,9 @@
             1600,
             870
           ],
-          "path": "/assets/visual-discovery/welland-canal-social.jpg"
+          "path": "/assets/visual-discovery/welland-canal-social.jpg",
+          "bytes": 211188,
+          "sha256": "552ecff179186c56540567395247261e88446d2ac261e7be0e536e208f3c62ab"
         },
         "discover": {
           "size": [
@@ -183,10 +185,12 @@
             1600,
             900
           ],
-          "path": "/assets/visual-discovery/welland-canal-discover.jpg"
+          "path": "/assets/visual-discovery/welland-canal-discover.jpg",
+          "bytes": 222428,
+          "sha256": "3ebd43f4fdb6210be794a347662027c7c3e726d089293b0f7e359946f846b168"
         }
       },
-      "notes": "The existing first-party Welland hero is the exact Algoberta entering Lock 3 photograph. Its source, author, date and CC BY-SA 4.0 licence are documented; the original Commons bytes are independently downloaded and checksum-verified in the temporary branch-scoped renderer. Separate 1200x630 social and 1200x675 Discover derivatives use the repository-pinned Pillow 11.3.0 renderer. Six actual thumbnails at 160/390/600 px require visual acceptance. The photograph is dated July 25, 2024, not a live view or current vessel position.",
+      "notes": "Exact Welland Canal source and CC BY-SA 4.0 rights verified; actual original bytes and existing working master verified. Dedicated derivatives rendered with Pillow 11.3.0. Six 160/390/600 px thumbnails generated; visual review and owner exact-head preview remain pending.",
       "evidence": {
         "reviewedAt": "2026-12-11",
         "originalSource": {
@@ -200,9 +204,11 @@
           "sha1": "73ce2e6dd7cbf514d68946dd2120d626ea30d9bb",
           "dateTaken": "2024-07-25",
           "creator": "Dough4872",
-          "license": "CC BY-SA 4.0; Wikimedia Commons states this is the uploader's own work and that the uploader is the copyright holder."
+          "license": "CC BY-SA 4.0; Wikimedia Commons states this is the uploader's own work and that the uploader is the copyright holder.",
+          "sha256": "4707c6ae9cf48ce4982249fa39ce9e8a87482f5e4d0ef89f1a93f7cc26a0cc7c\\ndimensions=4032x3024\\nformat=JPEG\\n",
+          "format": "MPO (JPEG-based Multi-Picture Object; decoded primary frame)"
         },
-        "subjectVerification": "Pending exact original byte download, checksum verification and decoded-image inspection in the one-time branch-scoped renderer; the checked-in 1600x900 JPEG source bytes have already been visually inspected and show Algoberta entering the Welland Canal Lock 3.",
+        "subjectVerification": "The exact Wikimedia original bytes were downloaded and decoded after matching the Commons byte count and SHA-1; Pillow identifies an MPO container with a 4032x3024 JPEG primary frame depicting Algoberta entering Welland Canal Lock 3. The existing 1600x900 first-party JPEG working master was separately decoded and visually inspected.",
         "rightsVerification": "Wikimedia Commons file page identifies the subject as Algoberta entering Lock 3 along the Welland Canal in St. Catharines, Ontario, dates the photograph July 25, 2024, names Dough4872 as author, and states the uploader releases the work under CC BY-SA 4.0. Credit, source link and licence link remain visible; adapted derivatives will be shared under CC BY-SA 4.0.",
         "workingMaster": {
           "path": "assets/welland/photos/hero-algoberta.jpg",
@@ -211,7 +217,9 @@
             900
           ],
           "format": "image/jpeg",
-          "transformation": "Existing first-party page hero, a 16:9 crop and downscale from the 4032x3024 Commons original; no recolouring, compositing or text overlay."
+          "transformation": "Existing first-party page hero, a 16:9 crop and downscale from the 4032x3024 Commons original; no recolouring, compositing or text overlay.",
+          "bytes": 351167,
+          "sha256": "176b36b52a971238731d5faafc6e285e82c9fcda8a120b5c831abd526b9dc011"
         },
         "renderer": "Pillow 11.3.0",
         "thumbnailWidths": [
@@ -222,18 +230,118 @@
         "thumbnailReview": {
           "reviewedAt": "2026-12-11",
           "result": "PENDING VISUAL REVIEW",
-          "method": "Inspect the six actual JPEG thumbnails generated from the committed derivatives.",
+          "method": "Six actual JPEG thumbnails generated from the committed derivatives; inspect both roles at 160, 390 and 600 px before marking PASS.",
           "widths": [
             160,
             390,
             600
-          ]
+          ],
+          "results": {
+            "social": {
+              "160": [
+                160,
+                84,
+                5193
+              ],
+              "390": [
+                390,
+                205,
+                23677
+              ],
+              "600": [
+                600,
+                315,
+                55660
+              ]
+            },
+            "discover": {
+              "160": [
+                160,
+                90,
+                5370
+              ],
+              "390": [
+                390,
+                219,
+                25002
+              ],
+              "600": [
+                600,
+                338,
+                58251
+              ]
+            }
+          },
+          "hashes": {
+            "social": {
+              "160": "b2a114fee36928b8e31c07ae0a065f23792f2083205165b0e902e16d5e53d830",
+              "390": "de408cae5e186e07804dd5ea07a510fbfc54874e32ba9963e2e8c88681bb20a1",
+              "600": "683c8924ec261a55bffda8e0f2459c2452153a1eb2dc44420d85ae60b60b2b7b"
+            },
+            "discover": {
+              "160": "400b6eff2346342cc2cfd7a7f56653d9ca2a6940374a26d555e08a1504f2d8e7",
+              "390": "a114072d6a87a62738d2e1181de0628c9a888be696cddca3ea07aca1cd7ac012",
+              "600": "f95e62a20c85650b43f6fb0118b7c818eebb545d3c05c1ae9a6888086992c2e8"
+            }
+          },
+          "notes": "Visual inspection pending."
         },
-        "publication": "not approved; owner exact-head preview inspection pending",
+        "publication": "not approved",
         "ownerPreviewInspection": "pending",
-        "renderedAcceptance": "source and derivative integrity pending",
-        "productionVerification": "PENDING"
-      }
+        "renderedAcceptance": "standalone image integrity pass; thumbnail visual review and exact-head hosted preview pending",
+        "productionVerification": "PENDING",
+        "originalByteVerification": "The exact Commons original was downloaded; its 3819325-byte count and SHA-1 were verified. Pillow identifies the container as MPO (JPEG-based Multi-Picture Object), and the decoded primary frame is 4032x3024. SHA-256 is recorded in the catalog.",
+        "sourceInspectionRun": {
+          "id": 48885302913,
+          "url": "https://github.com/izworskic/chrisizworski-com/actions/runs/48885302913",
+          "result": "success"
+        },
+        "derivatives": {
+          "social": {
+            "path": "/assets/visual-discovery/welland-canal-social.jpg",
+            "dimensions": [
+              1200,
+              630
+            ],
+            "bytes": 211188,
+            "sha256": "552ecff179186c56540567395247261e88446d2ac261e7be0e536e208f3c62ab",
+            "format": "image/jpeg",
+            "crop": [
+              0,
+              30,
+              1600,
+              870
+            ]
+          },
+          "discover": {
+            "path": "/assets/visual-discovery/welland-canal-discover.jpg",
+            "dimensions": [
+              1200,
+              675
+            ],
+            "bytes": 222428,
+            "sha256": "3ebd43f4fdb6210be794a347662027c7c3e726d089293b0f7e359946f846b168",
+            "format": "image/jpeg",
+            "crop": [
+              0,
+              0,
+              1600,
+              900
+            ]
+          }
+        },
+        "renderRun": {
+          "id": 48885302913,
+          "url": "https://github.com/izworskic/chrisizworski-com/actions/runs/48885302913",
+          "result": "success",
+          "workflow": "Temporary branch-scoped renderer; removed before PR creation."
+        },
+        "renderHead": "c3dcc537326b711430b2b69d8e970a6c39329035",
+        "thumbnailEvidence": "docs/visual-discovery-evidence/welland-canal/",
+        "reviewType": "same-agent non-blind expert"
+      },
+      "sourceBytes": 351167,
+      "sourceSha256": "176b36b52a971238731d5faafc6e285e82c9fcda8a120b5c831abd526b9dc011"
     },
     {
       "id": "michigan-snow-totals",
