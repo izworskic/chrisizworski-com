@@ -452,7 +452,7 @@ test('effectiveDateProblems rejects a later appended correction while the old ef
   const laterScheduled = 'The next scheduled rate step will take effect on January 1, 2028.';
   const withSeparateSchedule = { schedule: [...fact.schedule, { from: '2028-01-01' }] };
   const withSeparateCheck = { effectiveDates: [check, { from: '2028-01-01', expect: laterScheduled }] };
-  assert.deepEqual(effectiveDateProblems(withSeparateSchedule, withSeparateCheck, check.expect + '\\n' + laterScheduled), []);
+  assert.deepEqual(effectiveDateProblems(withSeparateSchedule, withSeparateCheck, check.expect + '\n' + laterScheduled), []);
 });
 
 test('every future schedule entry has a source-backed effective-date monitor', async () => {

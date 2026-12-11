@@ -226,32 +226,33 @@ export function validateProposalArtifacts({
         (before.lastVerified && after.lastVerified < before.lastVerified))) {
       reject(`lastVerified for ${id} is invalid or moved backwards`);
     }
-    if (expectChanged && !verifiedChanged) reject(`watch.expect change for ${id} must update lastVerified`);
+
+    if (expectChanged && !verifiedChanged) reject("watch.expect change for " + id + " must update lastVerified");
     if (expectChanged) {
       const anchors = before.watch?.anchors;
-      const anchorKeys = anchors && typeof anchors === 'object' && !Array.isArray(anchors) ? Object.keys(anchors) : [];
-      if (!anchorKeys.length) reject(`watch.expect for ${id} is immutable without numeric anchors`);
+      const anchorKeys = anchors && typeof anchors === "object" && !Array.isArray(anchors) ? Object.keys(anchors) : [];
+      if (!anchorKeys.length) reject("watch.expect for " + id + " is immutable without numeric anchors");
       const beforeExpect = Array.isArray(before.watch?.expect) ? before.watch.expect : [];
       const afterExpect = after.watch?.expect;
       if (!Array.isArray(afterExpect) || !afterExpect.length ||
-          !afterExpect.every((value) => typeof value === 'string' && value.trim())) {
-        reject(`watch.expect for ${id} must remain a nonempty array of nonempty strings`);
+          !afterExpect.every((value) => typeof value === "string" && value.trim())) {
+        reject("watch.expect for " + id + " must remain a nonempty array of nonempty strings");
       }
-      if (new Set(afterExpect).size !== afterExpect.length) reject(`watch.expect for ${id} contains duplicate expectations`);
+      if (new Set(afterExpect).size !== afterExpect.length) reject("watch.expect for " + id + " contains duplicate expectations");
       const previousValue = beforeSchedule.at(-1)?.value || {};
       const latestValue = afterSchedule.at(-1)?.value || {};
       const oldAnchoredForms = new Set(anchorKeys.flatMap((key) =>
         Number.isFinite(previousValue[key]) ? numberForms(previousValue[key]) : []));
-      const isComposite = (value) => typeof value === 'string' &&
+      const isComposite = (value) => typeof value === "string" &&
         /^\$\d+(?:\.\d+)? fine and a \$\d+(?:\.\d+)? surcharge$/.test(value);
-      const hadComposite = before.watch?.derive === 'co-traction-total' && beforeExpect.some(isComposite);
+      const hadComposite = before.watch?.derive === "co-traction-total" && beforeExpect.some(isComposite);
       const preserved = beforeExpect.filter((value) =>
         !oldAnchoredForms.has(value) && !(hadComposite && isComposite(value)));
       const allowed = new Set(preserved);
       for (const key of anchorKeys) {
         const forms = Number.isFinite(latestValue[key]) ? numberForms(latestValue[key]) : [];
         if (!forms.some((form) => afterExpect.includes(form))) {
-          reject(`watch.expect for ${id} no longer monitors anchored value ${key}`);
+          reject("watch.expect for " + id + " no longer monitors anchored value " + key);
         }
         forms.forEach((form) => allowed.add(form));
       }
@@ -259,7 +260,19 @@ export function validateProposalArtifacts({
         const fineForms = Number.isFinite(latestValue.fine) ? numberForms(latestValue.fine) : [];
         const surchargeForms = Number.isFinite(latestValue.surcharge) ? numberForms(latestValue.surcharge) : [];
         const composites = fineForms.flatMap((fine) => surchargeForms.map((surcharge) =>
-          '
+          "$" + fine + " fine and a $" + surcharge + " surcharge"));
+        if (!composites.some((value) => afterExpect.includes(value))) {
+          reject("watch.expect for " + id + " no longer monitors its derived fine/surcharge composite");
+        }
+        composites.forEach((value) => allowed.add(value));
+      }
+      if (preserved.some((value) => !afterExpect.includes(value))) {
+        reject("watch.expect for " + id + " removed an expectation not covered by its numeric anchors");
+      }
+      if (afterExpect.some((value) => !allowed.has(value))) {
+        reject("watch.expect for " + id + " contains an expectation not derived from its anchored schedule");
+      }
+    }
     if (scheduleChanged) {
       for (let i = 0; i < afterSchedule.length; i += 1) {
         if (!isIsoDay(afterSchedule[i]?.from)) reject(`schedule date for ${id} is invalid`);
