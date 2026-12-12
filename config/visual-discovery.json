@@ -1063,9 +1063,7 @@
             1600,
             870
           ],
-          "path": "/assets/visual-discovery/michigan-ice-social.jpg",
-          "bytes": 230266,
-          "sha256": "7b3220d5736a0f80d750ce687878ed0fd0d9bbbfe46b4e409ab46accfa3b29f7"
+          "path": "/assets/visual-discovery/michigan-ice-social.jpg"
         },
         "discover": {
           "size": [
@@ -1078,13 +1076,11 @@
             1600,
             900
           ],
-          "path": "/assets/visual-discovery/michigan-ice-discover.jpg",
-          "bytes": 243441,
-          "sha256": "faab724d836544e5eb283f69b94c17bcf90b75425ac5012befd0d67af6cbd992"
+          "path": "/assets/visual-discovery/michigan-ice-discover.jpg"
         }
       },
       "notes": "Owner-source PR #4 is open. Original NOAA bytes and public-domain basis are verified; both derivatives and six 160/390/600 px thumbnails pass visual review. Existing historical ice-cover chart is retained as an alternate. Publication is not approved until Chris inspects the canonical Vercel preview and confirms the merge gate; cohort remains 9/10 until post-merge production verification.",
-      "sourceSha256": "6151d69a16e5f6e52fac94ae7a6296e05163d2a2d1627e9970bf8a8b1da0b114",
+      "sourceSha256": "731c5c98d17bb303028e2b24c53526809819140511045f4435125adb043a2db8",
       "evidence": {
         "reviewedAt": "2026-12-11",
         "originalSource": {
@@ -1105,7 +1101,7 @@
         "subjectVerification": "The exact original bytes were downloaded, matched to the Commons byte count and SHA-1, SHA-256 hashed, decoded as JPEG and confirmed at 2048x1536. The decoded original visibly depicts the frozen Tawas Bay shoreline and breakwall; no scan edge or visual artifact was observed.",
         "rightsVerification": "Wikimedia Commons identifies the file as a NOAA GLERL photograph by Gabrielle Farina and marks it public domain as a U.S. federal government work. Creator and source attribution are retained in visible page credit and ImageObject metadata.",
         "workingMaster": {
-          "path": "assets/visual-discovery/michigan-ice-source.webp",
+          "path": "public/assets/visual-discovery/michigan-ice-source.webp",
           "dimensions": [
             1600,
             900
@@ -1196,8 +1192,6 @@
               1200,
               630
             ],
-            "bytes": 230266,
-            "sha256": "7b3220d5736a0f80d750ce687878ed0fd0d9bbbfe46b4e409ab46accfa3b29f7",
             "format": "image/jpeg",
             "crop": [
               0,
@@ -1212,8 +1206,6 @@
               1200,
               675
             ],
-            "bytes": 243441,
-            "sha256": "faab724d836544e5eb283f69b94c17bcf90b75425ac5012befd0d67af6cbd992",
             "format": "image/jpeg",
             "crop": [
               0,
