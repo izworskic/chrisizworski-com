@@ -55,6 +55,8 @@ async function run(){
       check(!(await page.locator('.atlas-stats').innerText()).includes('Pending'),size.name+': no unfinished Pending stat placeholder');
       check((await page.locator('#season-note').textContent()).includes('no dated layup records reported yet'),size.name+': current-season note explains the empty ledger');
       check((await page.locator('#map-intro').textContent()).includes('No dated layup records have been reported'),size.name+': empty map explains missing dated reports and archive action');
+      const emptyMapStatus=(await page.locator('#map-status').textContent()).toLowerCase();
+      check(emptyMapStatus.includes('no harbor records for this season')||emptyMapStatus.includes('no harbor markers for this winter yet'),size.name+': empty map status does not invite a click on a nonexistent pin');
       await page.screenshot({path:path.resolve(__dirname,'..','artifacts/layup-qa/'+size.name+'-empty.png'),fullPage:true});
       await page.locator('#source-evidence-details > summary').click();
       check(await page.locator('#layup-reporting-network .coverage-source').count()===20,size.name+': twenty linked reporting inputs');

@@ -17,6 +17,7 @@ test('source model includes the current winter with no historical vessel carryov
 test('empty current season uses explicit numeric zero totals and an honest message',()=>{
  assert.ok(app.includes("$('stat-year').textContent=count.confirmed+' / '+count.reported;"));
  assert.ok(app.includes('No dated layup records have been reported for this winter yet.'));
+ assert.ok(app.includes('no harbor markers for this winter yet; choose a documented winter above.'));
  assert.ok(html.includes('id="stat-ships">0</strong>'));
  assert.ok(html.includes('id="stat-harbors">0</strong>'));
  assert.ok(html.includes('id="stat-year">0 / 0</strong>'));

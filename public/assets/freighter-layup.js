@@ -298,7 +298,11 @@
      const layer=L.tileLayer(url,{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'+(carto?' &copy; <a href="https://carto.com/attributions">CARTO</a>':'')}).addTo(state.map);
      state.tiles=layer;
      layer.on('tileerror',()=>{if(carto&&!failed){failed=true;state.map.removeLayer(layer);add(false)}});
-     layer.on('load',()=>{$('map-status').textContent=(carto?'CARTO':'OpenStreetMap')+' basemap ready · choose a harbor marker.'});
+     layer.on('load',()=>{
+       const hasPins=state.markers.length>0;
+       $('map-status').textContent=(carto?'CARTO':'OpenStreetMap')+' basemap ready'+
+         (hasPins?' · choose a harbor marker.':' · no harbor markers for this winter yet; choose a documented winter above.');
+     });
    };
    add(Boolean(key));
  }
