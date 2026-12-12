@@ -78,9 +78,9 @@
       "rights": "Owner-authored photograph by Chris Izworski. The source gallery states that all photography is by Chris Izworski and its ImageGallery structured data identifies him as creator and copyright holder. Reuse is authorized by the site owner for chrisizworski.com; this is not a public-domain or third-party-licensed image.",
       "creator": "Chris Izworski, Freighter View Farms",
       "copyrightHolder": "Chris Izworski",
-      "copyrightNotice": "Copyright © Chris Izworski. Owner-authored photography, reused with the photographer's permission.",
+      "copyrightNotice": "Copyright \u00a9 Chris Izworski. Owner-authored photography, reused with the photographer's permission.",
       "creditText": "Photo by Chris Izworski, Freighter View Farms.",
-      "date": "NOT VERIFIED — the source gallery and embedded EXIF do not document the date taken.",
+      "date": "NOT VERIFIED \u2014 the source gallery and embedded EXIF do not document the date taken.",
       "alt": "Yellow heirloom tomatoes and a green fruit ripening on the vine at Freighter View Farms in Bay City, Michigan; photo by Chris Izworski.",
       "caption": "Yellow heirloom tomatoes ripening on the vine at Freighter View Farms in Bay City, Michigan.",
       "description": "A close view of yellow and green heirloom tomatoes ripening on the vine in a Freighter View Farms garden in Bay City, Michigan; photo by Chris Izworski.",
@@ -152,7 +152,7 @@
       "rights": "Creative Commons Attribution-ShareAlike 4.0 International (CC BY-SA 4.0). Wikimedia Commons identifies Dough4872 as the author and states the uploader is the copyright holder who released this own-work photograph under CC BY-SA 4.0. Commercial reuse and cropping are permitted with attribution and ShareAlike; publish adapted derivatives under the same or a compatible licence.",
       "creator": "Dough4872",
       "copyrightHolder": "Dough4872",
-      "copyrightNotice": "Photo © Dough4872, licensed under Creative Commons Attribution-ShareAlike 4.0 International.",
+      "copyrightNotice": "Photo \u00a9 Dough4872, licensed under Creative Commons Attribution-ShareAlike 4.0 International.",
       "creditText": "Photo by Dough4872 via Wikimedia Commons; CC BY-SA 4.0.",
       "date": "2024-07-25",
       "alt": "The freighter Algoberta entering Lock 3 of the Welland Canal in St. Catharines, Ontario, on July 25, 2024. Dated photograph, not a live vessel position.",
@@ -365,7 +365,7 @@
           },
           "visibleAttribution": {
             "footer": "Built by Chris Izworski",
-            "photo": "Photo: Dough4872 · CC BY-SA 4.0",
+            "photo": "Photo: Dough4872 \u00b7 CC BY-SA 4.0",
             "disclosure": "Photograph dated July 25, 2024; not a live view or current vessel position."
           },
           "assets": {
@@ -679,7 +679,7 @@
       "copyrightHolder": "Primmer, Rich and Rose, U.S. Fish & Wildlife Service",
       "copyrightNotice": "Public domain; released by the author, with no rights reserved.",
       "creditText": "Photo by Primmer, Rich and Rose, U.S. Fish & Wildlife Service; source: Public Domain Images via Wikimedia Commons.",
-      "date": "NOT GIVEN — Commons states 'Date not given'; EXIF capture-date fields are absent. A legacy 1899 metadata timestamp is not treated as a capture date.",
+      "date": "NOT GIVEN \u2014 Commons states 'Date not given'; EXIF capture-date fields are absent. A legacy 1899 metadata timestamp is not treated as a capture date.",
       "alt": "A broad green aurora with pale magenta edges arcs across a starry night sky above a dark, snow-covered horizon. Archival photograph; not a current Michigan sky observation or tonight's forecast.",
       "caption": "A broad green aurora with pale magenta edges above a dark snowy horizon. Archival photograph by Primmer, Rich and Rose, U.S. Fish & Wildlife Service; date and exact location not provided. Not a current Michigan sky observation or tonight's forecast.",
       "description": "Archival aurora photograph sourced from the U.S. Fish & Wildlife Service via Public Domain Images and Wikimedia Commons. The image shows a broad green auroral band with pale magenta edges above a dark, snow-covered horizon. Commons categorizes it as Aurora in Alaska, but the exact location and capture date are not provided. It is not a current Michigan sky observation or tonight's forecast.",
@@ -730,7 +730,7 @@
           "bytes": 372168,
           "sha1": "6acc9ebb4f7c865b8cdafc3744ba618c9c80cd9c",
           "sha256": "2182d02d0df7d12d2b9c3f33bedf54a36e061288bb5569cd0276538b398f80a5",
-          "dateTaken": "NOT GIVEN — Commons states 'Date not given'; EXIF DateTimeOriginal and DateTime fields are absent. A legacy 1899 metadata timestamp is not treated as a capture date.",
+          "dateTaken": "NOT GIVEN \u2014 Commons states 'Date not given'; EXIF DateTimeOriginal and DateTime fields are absent. A legacy 1899 metadata timestamp is not treated as a capture date.",
           "creator": "Primmer, Rich and Rose, U.S. Fish & Wildlife Service",
           "license": "Public domain; released by the author, who states no rights are reserved and the work may be used for any purpose.",
           "commonsCategory": "Aurora in Alaska; category only, not an exact capture location.",
@@ -1063,7 +1063,9 @@
             1600,
             870
           ],
-          "path": "/assets/visual-discovery/michigan-ice-social.jpg"
+          "path": "/assets/visual-discovery/michigan-ice-social.jpg",
+          "bytes": 194697,
+          "sha256": "a71d7afd0842229e42b91a70a20e81d24c5d65fe3f817a431819fcbd8582006a"
         },
         "discover": {
           "size": [
@@ -1076,7 +1078,9 @@
             1600,
             900
           ],
-          "path": "/assets/visual-discovery/michigan-ice-discover.jpg"
+          "path": "/assets/visual-discovery/michigan-ice-discover.jpg",
+          "bytes": 205771,
+          "sha256": "443d8c5c95eb0fc3b284873636e7e6538f49e729e106b651e9f9762e1110eb66"
         }
       },
       "notes": "Owner-source PR #4 is open. Original NOAA bytes and public-domain basis are verified. Canonical repository renderer is being run against the committed 1600x900 master; final derivative hashes and thumbnail review are pending. Existing historical ice-cover chart is retained as an alternate. Publication is not approved until Chris inspects the canonical Vercel preview and confirms the merge gate; cohort remains 9/10 until post-merge production verification.",
@@ -1236,6 +1240,78 @@
           "url": "https://github.com/izworskic/michigan-ice-report/actions/runs/48913172727",
           "conclusion": "success",
           "headSha": "725771687ec70f177c022bfdcec9be4da687877e"
+        },
+        "centralThumbnailReview": {
+          "reviewedAt": "2026-12-12",
+          "result": "pending visual inspection",
+          "method": "Generated from the canonical derivatives using the pinned central renderer.",
+          "widths": [
+            160,
+            390,
+            600
+          ],
+          "thumbnails": [
+            {
+              "role": "social",
+              "path": "docs/visual-discovery-evidence/michigan-ice/social-160.jpg",
+              "size": [
+                160,
+                84
+              ],
+              "bytes": 5242,
+              "sha256": "caee7e7adb0584adcaf3874c46a4aa0b84a0374f9e6faf365e36062d7dc3e2d5"
+            },
+            {
+              "role": "social",
+              "path": "docs/visual-discovery-evidence/michigan-ice/social-390.jpg",
+              "size": [
+                390,
+                205
+              ],
+              "bytes": 25372,
+              "sha256": "ce5df719abda94a1ffc01e8f0cc32600b2e978d806728353032ceebb5261021d"
+            },
+            {
+              "role": "social",
+              "path": "docs/visual-discovery-evidence/michigan-ice/social-600.jpg",
+              "size": [
+                600,
+                315
+              ],
+              "bytes": 57652,
+              "sha256": "20258c16d577957d7bd9629119140226d5fc7519008f5b17ce92baf9d21b47d5"
+            },
+            {
+              "role": "discover",
+              "path": "docs/visual-discovery-evidence/michigan-ice/discover-160.jpg",
+              "size": [
+                160,
+                90
+              ],
+              "bytes": 5600,
+              "sha256": "0b36c940a3fcdbcd7bfe16e8d36badc5a4ca5eb037a01b23ce7ca5404b1804ff"
+            },
+            {
+              "role": "discover",
+              "path": "docs/visual-discovery-evidence/michigan-ice/discover-390.jpg",
+              "size": [
+                390,
+                219
+              ],
+              "bytes": 26935,
+              "sha256": "20e3e65cafabbfce73e2dcc66cbe2b1c3e5ef31c2283cf30809bb19e076b182a"
+            },
+            {
+              "role": "discover",
+              "path": "docs/visual-discovery-evidence/michigan-ice/discover-600.jpg",
+              "size": [
+                600,
+                338
+              ],
+              "bytes": 61288,
+              "sha256": "495edfe5ac8fa1c729a47aabcd871e95beeecdd1fe09b2d1e1e9cc40218cfcad"
+            }
+          ]
         }
       }
     },
@@ -1255,12 +1331,12 @@
       ],
       "sourceUrl": "https://upload.wikimedia.org/wikipedia/commons/5/58/USEPA_GL_collection_148_DuluthAerialLiftBridge.jpg",
       "sourcePage": "https://commons.wikimedia.org/wiki/File:USEPA_GL_collection_148_DuluthAerialLiftBridge.jpg",
-      "rights": "Public domain as identified by the Wikimedia Commons file page under the U.S. federal-government-work determination (17 U.S.C. § 105). The page identifies the source as the U.S. EPA Great Lakes National Program Office image collection and quotes its reuse restriction: the collection is public domain and credit must be given to the U.S. EPA Great Lakes National Program Office. The author field credits the U.S. Army Corps of Engineers; photographer unknown. Capture date is unknown; the 2008-01-24 date is the upload date, not a capture date.",
+      "rights": "Public domain as identified by the Wikimedia Commons file page under the U.S. federal-government-work determination (17 U.S.C. \u00a7 105). The page identifies the source as the U.S. EPA Great Lakes National Program Office image collection and quotes its reuse restriction: the collection is public domain and credit must be given to the U.S. EPA Great Lakes National Program Office. The author field credits the U.S. Army Corps of Engineers; photographer unknown. Capture date is unknown; the 2008-01-24 date is the upload date, not a capture date.",
       "creator": "U.S. Army Corps of Engineers (photographer unknown)",
       "copyrightNotice": "Public domain; credit the U.S. EPA Great Lakes National Program Office image collection.",
       "creditText": "Image from the U.S. EPA Great Lakes National Program Office (GLNPO) image collection; source credits the U.S. Army Corps of Engineers, photographer unknown. Public domain.",
       "licenseUrl": "https://www.law.cornell.edu/uscode/text/17/105",
-      "date": "NOT GIVEN — Commons states the image date is unknown; January 24, 2008 is the upload date, not the capture date.",
+      "date": "NOT GIVEN \u2014 Commons states the image date is unknown; January 24, 2008 is the upload date, not the capture date.",
       "alt": "Archival photograph of the lake freighter Edgar B. Speer passing beneath Duluth's Aerial Lift Bridge at the Duluth-Superior Harbor. Date unknown; not current conditions or live vessel positions.",
       "caption": "Edgar B. Speer passing beneath Duluth's Aerial Lift Bridge at the Duluth-Superior Harbor. Archival photograph; capture date unknown. It does not show current conditions or live vessel positions. Image from the U.S. EPA Great Lakes National Program Office collection; source credits the U.S. Army Corps of Engineers, photographer unknown. Public domain.",
       "description": "Archival photograph of the lake freighter Edgar B. Speer passing beneath Duluth's Aerial Lift Bridge at the Duluth-Superior Harbor. The Wikimedia Commons source page identifies the EPA Great Lakes National Program Office image collection and marks the image public domain. The capture date is unknown. This is not a live camera view, current harbor condition or live vessel position.",
@@ -1306,7 +1382,7 @@
             2860,
             1912
           ],
-          "dateTaken": "NOT GIVEN — Commons says date of image unknown; uploaded January 24, 2008.",
+          "dateTaken": "NOT GIVEN \u2014 Commons says date of image unknown; uploaded January 24, 2008.",
           "creator": "U.S. Army Corps of Engineers, photographer unknown",
           "license": "Public domain; Commons identifies it as a U.S. federal-government work and quotes EPA GLNPO reuse restrictions requiring credit to the U.S. EPA Great Lakes National Program Office.",
           "bytes": 933630,
