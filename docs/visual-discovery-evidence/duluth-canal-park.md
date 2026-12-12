@@ -1,11 +1,14 @@
 # Duluth Canal Park Visual Discovery — source and derivative evidence
 
-**Status:** Draft PR #2269; not merged. The updated crop has passed source/derivative and thumbnail inspection. Chris's final-head browser inspection is pending because the image bytes changed after his earlier preview inspection.
+**Status:** Merged and production-verified on December 11, 2026. PR #2269 was squash-merged at `0352d27c4b2249d9803f60aa0bf5f9d5b3be64d5`; production deployment `dpl_Gn5QYEa97jJ6iAS5tWGahciznxuV` reached READY and the canonical page plus both production image derivatives were independently verified.
 
 - **Owning repository:** `izworskic/chrisizworski-com`
 - **Canonical URL:** https://chrisizworski.com/duluth-canal-park/
 - **PR:** https://github.com/izworskic/chrisizworski-com/pull/2269
 - **Branch:** `agents/visual-discovery-duluth-canal-park-20261211`
+- **Reviewed PR head:** `e5bea432dd64e24df00176b421a7507cf15e79c8`
+- **Merge commit:** `0352d27c4b2249d9803f60aa0bf5f9d5b3be64d5`
+- **Production deployment:** `dpl_Gn5QYEa97jJ6iAS5tWGahciznxuV` (READY; source SHA equals merge commit).
 - **Catalog:** `config/visual-discovery.json`, ID `duluth-canal-park`
 
 ## Production diagnosis
@@ -90,6 +93,49 @@ Thumbnail files and the contact sheet are retained in `docs/visual-discovery-evi
 - **Experience OS:** truthful archival visual; no implication that the photo is live; scan border removed; subject legibility verified at thumbnail sizes.
 - **Product Engineering OS:** original-byte verification, exact pixel-edge review, derivative dimensions/hashes, six thumbnail artifacts, metadata/schema regression tests, final-head CI and hosted preview gates.
 - **change-intake:** central repository owns this canonical page and catalog entry; scope remains Duluth-only. No other PR or product is changed.
-- **Image/thumbnail checks:** PASS.
-- **Owner preview inspection:** previous head `ba9107f04d162765e284ae2849d617ac12909489` passed, but its image assets have now changed. Final-head owner inspection is pending.
-- **Merge:** not performed; wait for final-head owner inspection and explicit release gate completion.
+- **Image/thumbnail checks:** PASS — source and rights verified, both derivatives and six 160/390/600 px thumbnails inspected; scan-edge artifact removed.
+- **Owner preview inspection:** PASS — Chris inspected the final exact-head preview at `https://chrisizworski-jb4mgdtfe-izworski-gmailcoms-projects.vercel.app/duluth-canal-park/` (head `e5bea432dd64e24df00176b421a7507cf15e79c8`). Page and live AIS layer rendered; archival caption/attribution and Built by Chris Izworski were present; social 1200 × 630 and Discover 1200 × 675 were clean with no cyan scan-edge strip.
+- **Merge:** PASS — PR #2269 squash-merged with Chris's authorization; merge commit `0352d27c4b2249d9803f60aa0bf5f9d5b3be64d5`.
+
+
+## Production verification — December 11, 2026
+
+- **Implementation PR:** [#2269](https://github.com/izworskic/chrisizworski-com/pull/2269), squash-merged.
+- **Reviewed PR head:** `e5bea432dd64e24df00176b421a7507cf15e79c8`.
+- **Merge commit:** `0352d27c4b2249d9803f60aa0bf5f9d5b3be64d5`.
+- **Vercel deployment:** `dpl_Gn5QYEa97jJ6iAS5tWGahciznxuV`, target `production`, state **READY**, source SHA equal to the merge commit.
+- **Production alias:** https://chrisizworski.com
+- **Canonical page:** https://chrisizworski.com/duluth-canal-park/
+
+### Canonical HTML and structured data
+
+| Check | Observed production value |
+| --- | --- |
+| Canonical | `https://chrisizworski.com/duluth-canal-park/` |
+| `og:image` | `https://chrisizworski.com/assets/visual-discovery/duluth-canal-park-social.jpg` |
+| `twitter:image` | Same 1200 × 630 social derivative |
+| Social image type/dimensions | `image/jpeg`, 1200 × 630 |
+| `WebPage.primaryImageOfPage` | `https://chrisizworski.com/duluth-canal-park/#primaryimage` |
+| `ImageObject.url` / `contentUrl` | `https://chrisizworski.com/assets/visual-discovery/duluth-canal-park-discover.jpg` |
+| `ImageObject` dimensions | 1200 × 675 |
+| `max-image-preview` | `large` |
+| Person identity | `https://chrisizworski.com/#person` |
+
+### Production image delivery
+
+Both canonical production image URLs were fetched independently after Vercel reported READY. Each returned a successful `image/jpeg` response; the JPEG SOF headers in the actual production bytes decoded to the dimensions below.
+
+| Asset | Production URL | Dimensions | Fetch |
+| --- | --- | ---: | --- |
+| Social | https://chrisizworski.com/assets/visual-discovery/duluth-canal-park-social.jpg | 1200 × 630 | PASS — image/jpeg |
+| Discover | https://chrisizworski.com/assets/visual-discovery/duluth-canal-park-discover.jpg | 1200 × 675 | PASS — image/jpeg |
+
+### Live production data presentation
+
+A fresh production render showed the live AIS check at **6:30 PM CT**, **9 nearby AIS reports**, **1 supported passage candidate**, **19 camera feeds** and **3 viewing spots**. The live Leaflet map and camera network rendered. The page clearly distinguishes the live vessel data from the archival Edgar B. Speer photograph; the caption says capture date unknown and that it does not show current conditions or live vessel positions. EPA GLNPO / U.S. Army Corps of Engineers credit and the visible Chris Izworski byline were present.
+
+The first canonical fetch occurred during deployment propagation and returned the previous image metadata. No production pass was claimed on that response. After deployment `dpl_Gn5QYEa97jJ6iAS5tWGahciznxuV` reached READY, a fresh canonical fetch returned the exact social/Discover metadata above and both production JPEGs loaded at their required dimensions.
+
+### Catalog convention
+
+The main catalog remains `draft source catalog; approved-source-candidate means source may be rendered, not release approved`; Duluth remains `approved-source-candidate`. This matches the seven live entries in the central repository. White Christmas remains separately owned by `izworskic/national-white-christmas`. No invented `active` state or renderer transition was introduced.
