@@ -1044,7 +1044,240 @@
     {
       "id": "duluth-canal-park",
       "canonical": "/duluth-canal-park/",
-      "status": "queued-source-review"
+      "status": "approved-source-candidate",
+      "source": "assets/visual-discovery/duluth-canal-park-source.webp",
+      "sourceDimensions": [
+        1600,
+        900
+      ],
+      "sourceUrl": "https://upload.wikimedia.org/wikipedia/commons/5/58/USEPA_GL_collection_148_DuluthAerialLiftBridge.jpg",
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:USEPA_GL_collection_148_DuluthAerialLiftBridge.jpg",
+      "rights": "Public domain as identified by the Wikimedia Commons file page under the U.S. federal-government-work determination (17 U.S.C. § 105). The page identifies the source as the U.S. EPA Great Lakes National Program Office image collection and quotes its reuse restriction: the collection is public domain and credit must be given to the U.S. EPA Great Lakes National Program Office. The author field credits the U.S. Army Corps of Engineers; photographer unknown. Capture date is unknown; the 2008-01-24 date is the upload date, not a capture date.",
+      "creator": "U.S. Army Corps of Engineers (photographer unknown)",
+      "copyrightNotice": "Public domain; credit the U.S. EPA Great Lakes National Program Office image collection.",
+      "creditText": "Image from the U.S. EPA Great Lakes National Program Office (GLNPO) image collection; source credits the U.S. Army Corps of Engineers, photographer unknown. Public domain.",
+      "licenseUrl": "https://www.law.cornell.edu/uscode/text/17/105",
+      "date": "NOT GIVEN — Commons states the image date is unknown; January 24, 2008 is the upload date, not the capture date.",
+      "alt": "Archival photograph of the lake freighter Edgar B. Speer passing beneath Duluth's Aerial Lift Bridge at the Duluth-Superior Harbor. Date unknown; not current conditions or live vessel positions.",
+      "caption": "Edgar B. Speer passing beneath Duluth's Aerial Lift Bridge at the Duluth-Superior Harbor. Archival photograph; capture date unknown. It does not show current conditions or live vessel positions. Image from the U.S. EPA Great Lakes National Program Office collection; source credits the U.S. Army Corps of Engineers, photographer unknown. Public domain.",
+      "description": "Archival photograph of the lake freighter Edgar B. Speer passing beneath Duluth's Aerial Lift Bridge at the Duluth-Superior Harbor. The Wikimedia Commons source page identifies the EPA Great Lakes National Program Office image collection and marks the image public domain. The capture date is unknown. This is not a live camera view, current harbor condition or live vessel position.",
+      "outputs": {
+        "social": {
+          "size": [
+            1200,
+            630
+          ],
+          "box": [
+            0,
+            30,
+            1600,
+            870
+          ],
+          "path": "/assets/visual-discovery/duluth-canal-park-social.jpg",
+          "bytes": 125398,
+          "sha256": "2486f5ff59c1bc10fb9b53f0e77b9905890b655ca652c7ebd85f654a0b786654"
+        },
+        "discover": {
+          "size": [
+            1200,
+            675
+          ],
+          "box": [
+            0,
+            0,
+            1600,
+            900
+          ],
+          "path": "/assets/visual-discovery/duluth-canal-park-discover.jpg",
+          "bytes": 134875,
+          "sha256": "b6537424bfb4fd88d3fcfff79508dcdc4005af85852128692104630debc9cfc3"
+        }
+      },
+      "notes": "Public-domain EPA GLNPO archival photograph selected after no owner-authored Duluth image was found. A pale-cyan 40-pixel scan border on the original's far-left edge was confirmed by original-byte pixel statistics and removed from the working master and both derivatives. Original bytes matched Wikimedia imageinfo size and SHA-1; 1600x900 WebP master and dedicated 1200x630 social / 1200x675 Discover JPEGs rendered with Pillow 11.3.0. Six 160/390/600 px thumbnails visually reviewed PASS; final owner preview reinspection pending.",
+      "evidence": {
+        "reviewedAt": "2026-12-11",
+        "originalSource": {
+          "url": "https://upload.wikimedia.org/wikipedia/commons/5/58/USEPA_GL_collection_148_DuluthAerialLiftBridge.jpg",
+          "page": "https://commons.wikimedia.org/wiki/File:USEPA_GL_collection_148_DuluthAerialLiftBridge.jpg",
+          "dimensions": [
+            2860,
+            1912
+          ],
+          "dateTaken": "NOT GIVEN — Commons says date of image unknown; uploaded January 24, 2008.",
+          "creator": "U.S. Army Corps of Engineers, photographer unknown",
+          "license": "Public domain; Commons identifies it as a U.S. federal-government work and quotes EPA GLNPO reuse restrictions requiring credit to the U.S. EPA Great Lakes National Program Office.",
+          "bytes": 933630,
+          "sha1": "57b1e74df815dbec0e600b8bf622dadb338dccca",
+          "sha256": "e4b80d41f7282ebca919cfab2e1c6e04e1ab32a04c435df9f705f444651b9a8c",
+          "format": "image/jpeg",
+          "mimeType": "image/jpeg"
+        },
+        "subjectVerification": "The exact original bytes and Wikimedia metadata were verified. The file page identifies the lake freighter Edgar B. Speer passing beneath Duluth's Aerial Lift Bridge at the Duluth-Superior Harbor; the decoded original visually matches that subject. The 40-pixel pale-cyan scan border was identified by original-byte pixel statistics and excluded. The near-16:9 working crop retains the bridge, Edgar B. Speer and both lighthouse context without overlays or simulated live data.",
+        "rightsVerification": "The Commons file page marks the image public domain under the U.S. federal-government-work determination, identifies the EPA Great Lakes National Program Office image collection, and quotes its reuse notice requiring credit to EPA GLNPO. The author field credits the U.S. Army Corps of Engineers; photographer unknown. No capture date is asserted.",
+        "workingMaster": {
+          "path": "assets/visual-discovery/duluth-canal-park-source.webp",
+          "dimensions": [
+            1600,
+            900
+          ],
+          "crop": [
+            40,
+            111,
+            2860,
+            1697
+          ],
+          "format": "image/webp",
+          "transformation": "The verified original was cropped to remove the 40-pixel pale-cyan scan border at the far left, then trimmed to a near-exact 16:9 frame and downscaled to 1600x900. No recolouring, compositing, text overlay or simulated live data.",
+          "bytes": 159400,
+          "sha256": "860b7f6f3ce9c9bd027f3df885cfb059b0751364351c5b43c35ed320818b68b7"
+        },
+        "thumbnailReview": {
+          "reviewedAt": "2026-12-11",
+          "result": "PASS",
+          "method": "Actual social and Discover JPEG derivatives and all six generated 160/390/600 px JPEG thumbnails were inspected after the source scan-edge correction.",
+          "widths": [
+            160,
+            390,
+            600
+          ],
+          "results": {
+            "social": {
+              "160": [
+                160,
+                84,
+                4485
+              ],
+              "390": [
+                390,
+                205,
+                19817
+              ],
+              "600": [
+                600,
+                315,
+                41675
+              ]
+            },
+            "discover": {
+              "160": [
+                160,
+                90,
+                4713
+              ],
+              "390": [
+                390,
+                219,
+                21107
+              ],
+              "600": [
+                600,
+                338,
+                43973
+              ]
+            }
+          },
+          "hashes": {
+            "social": {
+              "160": "2625061b825b38fb4fc4fa2c32fded6dafffd01f3ef0b2a3a95218f124967d7c",
+              "390": "f0ede299225a9b34aacf2a64464fb36ccb166ad4bf689813395a9a3d62b782e6",
+              "600": "4332136d2a563e8850c4befe858b10e048271150efc2644127488ed35890fca9"
+            },
+            "discover": {
+              "160": "e427fddd7b051fcbb673e8f2aec395abf9b90a4d3e5d21f59a9fb8dbb984e1d9",
+              "390": "622d0d32371ca0a19a51fb299e3440d3e9869ad7c530e9ab3f8efd8d4267fdc9",
+              "600": "5105c8b15158fa6690eb03184c878ca9e2da9fba570242971bf88ccaffe207eb"
+            }
+          },
+          "notes": "PASS: both 160 px thumbnails retain a recognizable Aerial Lift Bridge and Edgar B. Speer; 390 and 600 px thumbnails preserve the vessel, bridge span, canal entrance and lighthouse context. The pale-cyan scan border is absent. No clipping, awkward crop, text overlay or fabricated live marker."
+        },
+        "publication": "not approved",
+        "ownerPreviewInspection": "previous head ba9107f04d162765e284ae2849d617ac12909489 passed owner inspection; assets changed to remove the scan-edge artifact, so final-head owner reinspection is pending.",
+        "renderedAcceptance": "PASS: original byte count and SHA-1 matched Wikimedia imageinfo; scan-edge band inspected in original pixels and removed; 1600x900 WebP master and 1200x630 / 1200x675 JPEG derivatives verified; six actual 160/390/600 px thumbnails visually reviewed PASS. Owner reinspection of the updated exact-head preview remains pending.",
+        "productionVerification": "PENDING",
+        "originalByteVerification": "The exact Wikimedia original was downloaded; Wikimedia imageinfo byte count and SHA-1 matched the downloaded bytes. Pillow decoded the original as a 2860x1912 JPEG. SHA-256 is recorded. The decoded source preview was visually inspected.",
+        "renderer": "Pillow 11.3.0",
+        "thumbnailEvidence": "docs/visual-discovery-evidence/duluth-canal-park/",
+        "reviewType": "same-agent non-blind expert",
+        "sourceInspectionRun": {
+          "id": 48901852229,
+          "url": "https://github.com/izworskic/chrisizworski-com/actions/runs/48901852229",
+          "result": "success"
+        },
+        "derivatives": {
+          "social": {
+            "path": "/assets/visual-discovery/duluth-canal-park-social.jpg",
+            "dimensions": [
+              1200,
+              630
+            ],
+            "bytes": 125398,
+            "sha256": "2486f5ff59c1bc10fb9b53f0e77b9905890b655ca652c7ebd85f654a0b786654",
+            "format": "image/jpeg",
+            "crop": [
+              0,
+              30,
+              1600,
+              870
+            ]
+          },
+          "discover": {
+            "path": "/assets/visual-discovery/duluth-canal-park-discover.jpg",
+            "dimensions": [
+              1200,
+              675
+            ],
+            "bytes": 134875,
+            "sha256": "b6537424bfb4fd88d3fcfff79508dcdc4005af85852128692104630debc9cfc3",
+            "format": "image/jpeg",
+            "crop": [
+              0,
+              0,
+              1600,
+              900
+            ]
+          }
+        },
+        "renderRun": {
+          "id": 48901852229,
+          "url": "https://github.com/izworskic/chrisizworski-com/actions/runs/48901852229",
+          "result": "success",
+          "workflow": "Temporary branch-scoped renderer; removed from the final PR diff."
+        },
+        "renderHead": "6e1487e4d1dc69c50185592ebe359a2015438f18",
+        "scanEdgeInspection": {
+          "finding": "A pale-cyan 40-pixel scan border runs along the extreme left edge of the original scan; it is outside the photographed scene and is excluded from the working crop.",
+          "sourcePixelBand": [
+            0,
+            0,
+            40,
+            1912
+          ],
+          "edgeMeanRGB": [
+            128.79,
+            205.54,
+            237.51
+          ],
+          "edgeStddevRGB": [
+            19.62,
+            25.52,
+            28.8
+          ],
+          "adjacentPhotoBand": [
+            40,
+            0,
+            80,
+            1912
+          ],
+          "adjacentPhotoMeanRGB": [
+            75.82,
+            125.22,
+            146.67
+          ],
+          "removedFromWorkingCrop": true
+        }
+      },
+      "sourceBytes": 159400,
+      "sourceSha256": "860b7f6f3ce9c9bd027f3df885cfb059b0751364351c5b43c35ed320818b68b7"
     }
   ]
 }

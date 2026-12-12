@@ -41,9 +41,9 @@ test('CTR-facing search promise is accurate and preserves canonical, Person and 
   assert.match(tuner, /const DESCRIPTION = 'Duluth ship schedule today: the next likely ship at the Aerial Lift Bridge, published arrivals and departures, and the Canal Cam live in one place\.'/);
   assert.match(html, /<link rel="canonical" href="https:\/\/chrisizworski\.com\/duluth-canal-park\/"/);
   assert.match(html, /https:\/\/chrisizworski\.com\/#person/);
-  assert.match(html, /"dateModified":"2026-11-24"/);
+  assert.match(html, /"dateModified"\s*:\s*"2026-12-11"/);
   const index = sitemap.indexOf('<loc>https://chrisizworski.com/duluth-canal-park/</loc>');
   assert.ok(index > 0);
-  assert.match(sitemap.slice(index, index + 130), /<lastmod>2026-11-24<\/lastmod>/);
+  assert.match(sitemap.slice(index, index + 130), /<lastmod>2026-12-11<\/lastmod>/);
   assert.doesNotMatch(html, /noindex/i);
 });
