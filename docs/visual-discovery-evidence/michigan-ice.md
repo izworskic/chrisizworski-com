@@ -40,23 +40,23 @@ The exact original was downloaded from Wikimedia, HTTP 200 and `image/jpeg` were
 
 ## Derivatives
 
-- **Social / OG / Twitter:** 1200 × 630 JPEG; crop `[0,30,1600,870]`; 230,266 bytes; SHA-256 `7b3220d5736a0f80d750ce687878ed0fd0d9bbbfe46b4e409ab46accfa3b29f7`; URL path `/assets/visual-discovery/michigan-ice-social.jpg`.
-- **Discover / JSON-LD:** 1200 × 675 JPEG; full 16:9 master; 243,441 bytes; SHA-256 `faab724d836544e5eb283f69b94c17bcf90b75425ac5012befd0d67af6cbd992`; URL path `/assets/visual-discovery/michigan-ice-discover.jpg`.
+- **Social / OG / Twitter:** 1200 × 630 JPEG; crop `[0,30,1600,870]`; 194,697 bytes; SHA-256 `a71d7afd0842229e42b91a70a20e81d24c5d65fe3f817a431819fcbd8582006a`; URL path `/assets/visual-discovery/michigan-ice-social.jpg`.
+- **Discover / JSON-LD:** 1200 × 675 JPEG; full 16:9 master; 205,771 bytes; SHA-256 `443d8c5c95eb0fc3b284873636e7e6538f49e729e106b651e9f9762e1110eb66`; URL path `/assets/visual-discovery/michigan-ice-discover.jpg`.
 
 Both public derivatives are below 300 KiB. No text overlay or compositing is used.
 
 ## Thumbnail review
 
-All six actual JPEG thumbnails were inspected at 160, 390 and 600 px for both derivatives. Result: **PASS**.
+All six actual JPEG thumbnails generated from the canonical central derivatives were inspected at 160, 390 and 600 px for both variants. Result: **PASS**. The central renderer run is [#48914630203](https://github.com/izworskic/chrisizworski-com/actions/runs/48914630203); its derivative regression tests passed 7/7.
 
 | Variant | Dimensions | Bytes | SHA-256 |
 | --- | ---: | ---: | --- |
-| Social 160 | 160 × 84 | 5,243 | `92dbeb205e5dd86dd189238d26aed86ecf8ba55d5e702c96f437731be1e05afc` |
-| Social 390 | 390 × 205 | 25,376 | `5e1dcc8f6af45f84e60ece3a41a38f648d8f061bcbe19ed445c82b0da2b7112e` |
-| Social 600 | 600 × 315 | 57,556 | `9fe00d93180883e2aea7340bf248e63439b2d9da132f87117d7c5e09be17aa20` |
-| Discover 160 | 160 × 90 | 5,581 | `b01c27eed7bf456a5507e117ce5f0e5131be280cbab37b8ff55b6c5b06595f04` |
-| Discover 390 | 390 × 219 | 26,942 | `86ee3c990c0f57bfd5af231e73ace388fb9413b3fe65bbd82cf2d63130880a0a` |
-| Discover 600 | 600 × 338 | 61,222 | `3e885f42b10053f35f1faa847bf12371fec40598efdff705960f6e2e0e62d84a` |
+| Social 160 | 160 × 84 | 5,242 | `caee7e7adb0584adcaf3874c46a4aa0b84a0374f9e6faf365e36062d7dc3e2d5` |
+| Social 390 | 390 × 205 | 25,372 | `ce5df719abda94a1ffc01e8f0cc32600b2e978d806728353032ceebb5261021d` |
+| Social 600 | 600 × 315 | 57,652 | `20258c16d577957d7bd9629119140226d5fc7519008f5b17ce92baf9d21b47d5` |
+| Discover 160 | 160 × 90 | 5,600 | `0b36c940a3fcdbcd7bfe16e8d36badc5a4ca5eb037a01b23ce7ca5404b1804ff` |
+| Discover 390 | 390 × 219 | 26,935 | `20e3e65cafabbfce73e2dcc66cbe2b1c3e5ef31c2283cf30809bb19e076b182a` |
+| Discover 600 | 600 × 338 | 61,288 | `495edfe5ac8fa1c729a47aabcd871e95beeecdd1fe09b2d1e1e9cc40218cfcad` |
 
 At 160 px the breakwall and frozen bay remain recognizable; 390/600 preserve the shoreline ice texture and breakwall. No edge artifacts, clipped subjects or text overlays were found. The social crop keeps the breakwall and ice edge; Discover retains more sky and foreground.
 
