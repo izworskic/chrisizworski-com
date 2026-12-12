@@ -109,8 +109,6 @@ const intentionalChanges = new Set([
   "/when-to-plant-tomatoes-michigan/",
   "/niagara-border-crossing/",
   "/manistee-river-map/",
-  // Dec 12 2026: Michigan Ice canonical root-page preview metadata and NOAA photo credit emitted by scripts/ice/gen_site.py; regional pages remain unchanged.
-  "/michigan-ice/",
   "/great-lakes-freighter-tracking/",
   "/soo-locks/",
   "/great-lakes-beaches/",
