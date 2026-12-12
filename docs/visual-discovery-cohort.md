@@ -6,7 +6,7 @@ Nine of the ten central cohort activations are now merged and live: Soo Locks, M
 
 **Completed immediately before the next activation:** Duluth Canal Park, canonical [`/duluth-canal-park/`](https://chrisizworski.com/duluth-canal-park/), is merged and production-verified in `izworskic/chrisizworski-com` (PR #2269; merge commit `0352d27c4b2249d9803f60aa0bf5f9d5b3be64d5`).
 
-**Next in owner-directed sequence:** Michigan Ice. It is not part of the completed Duluth Canal Park release or this status update.
+**Current activation:** Michigan Ice is in owner-preview review through its owning repository, `izworskic/michigan-ice-report` (PR [#4](https://github.com/izworskic/michigan-ice-report/pull/4)). Original source-byte verification and the six thumbnail reviews pass. The canonical mirror/catalog PR is in progress. The cohort remains 9/10 until Chris inspects the canonical Vercel preview, the release is merged, and production is verified.
 
 **Change-intake:** at intake, the two other open PRs were checked (#2263 and #2259); neither overlapped the Duluth page, assets, catalog, image sitemap or tests. PR #2259 remains explicitly out of scope and untouched. The Duluth activation branch was `agents/visual-discovery-duluth-canal-park-20261211`. At merge, exact head `e5bea432dd64e24df00176b421a7507cf15e79c8` was 34 commits ahead / 0 behind main, mergeable, and had 9/9 terminal-success pull-request workflow runs plus both Vercel status checks successful. Chris confirmed the exact-head preview. PR #2269 was marked ready and squash-merged; merge commit `0352d27c4b2249d9803f60aa0bf5f9d5b3be64d5`. Production deployment `dpl_Gn5QYEa97jJ6iAS5tWGahciznxuV` reached READY; a fresh canonical fetch verified the new social/Discover metadata, Person/ImageObject identity, live AIS/map/camera presentation and both production JPEG dimensions. The first fetch during propagation returned previous metadata; the post-READY recheck passed. The temporary renderer workflow is absent from the final PR diff.
 
@@ -29,7 +29,7 @@ Soo Locks (done/live) → Michigan Snow Totals (done/live) → Heirloom Tomatoes
 | 5 | /great-lakes-freighter-tracking/ | merged and live; dedicated social/Discover assets, JSON-LD primaryImageOfPage/ImageObject, max-image-preview:large and archival attribution | cartographic wide view of real lakes with an actual Great Lakes freighter photograph; clearly illustrative ship search, no live markers fabricated | [rights, byte hashes, derivatives and six thumbnail reviews](visual-discovery-evidence/great-lakes-freighter-tracking.md); [live tool](https://chrisizworski.com/great-lakes-freighter-tracking/) |
 | 6 | /northern-lights-michigan/ | merged and live; public-domain aurora source and rights verified; dedicated social/Discover derivatives, Person identity and archival disclosure verified | photo-led archival aurora image; preserve the live NOAA/NWS regional visibility decision and do not invent a forecast | [source, rights, hashes, crop and thumbnail evidence](visual-discovery-evidence/northern-lights-michigan.md); [live tool](https://chrisizworski.com/northern-lights-michigan/) |
 | 7 | /michigan-ski-hills/ | merged and live; source and rights verified; six 160/390/600 px thumbnails reviewed PASS; max-image-preview:large and Person identity preserved | photo-led archival preview of The Highlands; historical, not current conditions |
-| 8 | /michigan-ice/ | pilot dedicated dated chart; preserve unless better | observed ice by lake, not ice thickness/safety | [existing historical chart](../public/assets/search/michigan-ice-cover-historical-2025-02-21.jpg); [pilot provenance](winter-search-image-preview-pilot.md) |
+| 8 | /michigan-ice/ | NOAA GLERL public-domain Tawas Bay photograph (January 2024); original bytes and rights verified; social/Discover derivatives and six 160/390/600 thumbnails PASS; owner PR #4 open; canonical preview pending | observed ice by lake, not ice thickness/safety; historical photo is illustrative, not current ice or safety | [NOAA source and rights record](https://commons.wikimedia.org/wiki/File:Ice_cover_on_Tawas_Bay.jpg); [owner-source evidence](https://github.com/izworskic/michigan-ice-report/blob/agents/visual-discovery-michigan-ice-activation-20261211/docs/visual-discovery-evidence/michigan-ice.md); [retained historical chart](../public/assets/search/michigan-ice-cover-historical-2025-02-21.jpg); [central activation evidence](visual-discovery-evidence/michigan-ice.md) |
 | 9 | /frozen-lighthouses-michigan/ | pilot dedicated rights-cleared WebP | photo-led historical ice-covered light; future spray outlook separate | [existing photo](../public/assets/frozen-lighthouse-photos/st-joseph-winter-1280.webp); [pilot provenance](winter-search-image-preview-pilot.md) |
 | 10 | /duluth-canal-park/ | merged and production-verified (PR #2269); EPA GLNPO public-domain source; dedicated social/Discover derivatives, six thumbnails, production metadata and live AIS/map/camera layer verified | recognizable canal and viewing/arrival decision; archival photo clearly separated from live conditions | [source, rights, byte hashes, thumbnail and production-release evidence](visual-discovery-evidence/duluth-canal-park.md); [live tool](https://chrisizworski.com/duluth-canal-park/) |
 
@@ -42,7 +42,7 @@ The images below are existing source evidence, not newly released share images. 
 | --- | --- |
 | ![Existing snow map evidence](visual-pilots/michigan-snow-totals/after-map-1280.png) | ![Existing aurora evidence](experience-briefs/aurora-comparison/after-1280.webp) |
 | **Soo Locks** | **Michigan Ice** |
-| ![Existing Soo Locks evidence](../artifacts/soo-lock-watch/evidence/after-lock-watch-1280.png) | ![Historical ice chart](../public/assets/search/michigan-ice-cover-historical-2025-02-21.jpg) |
+| ![Existing Soo Locks evidence](../artifacts/soo-lock-watch/evidence/after-lock-watch-1280.png) | ![Selected Tawas Bay NOAA photograph](../assets/visual-discovery/michigan-ice-source.webp) |
 | **Frozen Lighthouses** | **Duluth** |
 | ![Historical St. Joseph winter photo](../public/assets/frozen-lighthouse-photos/st-joseph-winter-1280.webp) | ![Existing Duluth evidence](shipping-growth-2026-11-09/duluth-monitor.png) |
 | **Welland** | **Mackinac** |
@@ -100,7 +100,7 @@ This explicit owner sequence supersedes the provisional intake ranking above for
 7. /northern-lights-michigan/ — current activation through `izworskic/chrisizworski-com`.
 8. /welland-canal/.
 9. /duluth-canal-park/.
-10. /michigan-ice/.
+10. /michigan-ice/ — owner-source PR #4 and central mirror/catalog PR in progress; not counted complete.
 
 Soo Locks page 1 is live. Snow Totals page 2 is the current draft PR; pages 3–10 remain queued. This change modifies only Snow Totals and its supporting source, image, manifest, test and evidence files.
 
