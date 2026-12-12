@@ -5,7 +5,8 @@
 **Owning repository:** [izworskic/michigan-ice-report](https://github.com/izworskic/michigan-ice-report)  
 **Owner-source PR:** [#4 — Michigan Ice NOAA photo-led Visual Discovery activation](https://github.com/izworskic/michigan-ice-report/pull/4)  
 **Canonical URL:** https://chrisizworski.com/michigan-ice/  
-**Central repository:** izworskic/chrisizworski-com
+**Central repository:** izworskic/chrisizworski-com  
+**Central mirror/catalog PR:** [#2272](https://github.com/izworskic/chrisizworski-com/pull/2272)
 
 ## Ownership and mirror boundary
 
@@ -95,4 +96,4 @@ Alt/caption: “Ice-covered Tawas Bay, Lake Huron, Michigan, January 2024. Histo
 
 The change is limited to the canonical root page's preview metadata and visible photo credit. It does not change current-data APIs, calculations, freshness handling, regional pages, ice-safety wording or visitor decision logic. The owner-source verifier checks the existing safety banner, live-data placeholders and `ice.js` reference, and confirms that the nine supporting pages do not acquire the new preview metadata.
 
-**Owner-source verification:** PR #4 is open at exact head `725771687ec70f177c022bfdcec9be4da687877e`. Generated-site CI run [#48913172727](https://github.com/izworskic/michigan-ice-report/actions/runs/48913172727) completed terminal green at that head. The owner repository has no linked Vercel preview project; the central canonical preview is the browser-inspection gate.\n\n**Release state:** the central mirror/catalog PR and its exact-head CI and READY Vercel preview remain gates. No merge has been performed. Chris's browser inspection and explicit merge confirmation are required. Production verification and cohort completion (10/10) are intentionally deferred until the post-merge prompt.
+**Owner-source verification:** PR #4 is open at exact head `725771687ec70f177c022bfdcec9be4da687877e`. Generated-site CI run [#48913172727](https://github.com/izworskic/michigan-ice-report/actions/runs/48913172727) completed terminal green at that head. The owner repository has no linked Vercel preview project; the central canonical preview is the browser-inspection gate.\n\n**Release state:** central mirror/catalog PR [#2272](https://github.com/izworskic/chrisizworski-com/pull/2272), its exact-head CI and READY Vercel preview remain gates. No merge has been performed. Chris's browser inspection and explicit merge confirmation are required. Production verification and cohort completion (10/10) are intentionally deferred until the post-merge prompt.
