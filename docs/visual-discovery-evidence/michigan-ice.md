@@ -60,6 +60,27 @@ All six actual JPEG thumbnails generated from the canonical central derivatives 
 
 At 160 px the breakwall and frozen bay remain recognizable; 390/600 preserve the shoreline ice texture and breakwall. No edge artifacts, clipped subjects or text overlays were found. The social crop keeps the breakwall and ice edge; Discover retains more sky and foreground.
 
+## Visual Discovery concept and preview review
+
+Three truthful preview concepts were compared:
+
+- **Photo-led (selected):** the NOAA Tawas Bay photograph gives a specific, authentic view of ice cover and remains legible in small crops.
+- **Map/data-led (not selected):** the existing dated NOAA ice-cover chart is accurate context but less immediate and less distinctive as a search image; it remains available as an alternate.
+- **Tool-output-led (not selected):** a dashboard screenshot would represent the tool faithfully, but its numbers and controls become illegible at 160 px.
+
+**Preview-specific rubric:** 95/100. This is a same-agent expert assessment, non-blind and not human-tested; it is not an EVS score or a claim of measured visitor response.
+
+| Dimension | Score | Evidence |
+| --- | ---: | --- |
+| Purpose recognition | 24/25 | Real ice-covered Tawas Bay shoreline and breakwall immediately communicate ice cover; historical alt/caption prevent a current-conditions inference. |
+| Distinctiveness | 19/20 | The specific Tawas Bay breakwall and NOAA-authored scene are more distinctive than generic winter imagery. |
+| Thumbnail readability | 14/15 | At 160 px the breakwall and frozen bay remain recognizable; 390/600 retain shoreline ice texture and subject context. |
+| Search intent | 14/15 | Directly supports Michigan ice-cover intent and names Tawas Bay, Lake Huron and Michigan without implying statewide uniformity. |
+| Authentic evidence | 15/15 | Exact original bytes, creator, NOAA GLERL source, public-domain federal-work basis and January 2024 date verified; attribution and historical disclosure retained. |
+| Brand consistency | 9/10 | Uncluttered documentary image, no overlay or fake UI; discreet Chris identity and separate photographer credit. |
+
+No Visual Discovery veto was found: the image is authentic and rights-cleared, the historical date is visible, the crop is readable, and neither metadata nor copy suggests current ice conditions or ice safety. The page first screen is not re-scored because this is preview-image metadata and asset work, not a page-layout or visitor-journey redesign. The existing first screen, seasonal modules, live-data layer and safety boundary are preserved. This assessment does not establish human comprehension, CTR improvement or Google image selection. Chris's canonical-preview browser inspection remains pending.
+
 ## Metadata and identity contract
 
 - Open Graph and Twitter use the social 1200 × 630 derivative, with `summary_large_image`, JPEG type, explicit dimensions and meaningful alt.
