@@ -88,12 +88,17 @@ test('layup title, H1 and linked creator credit remain unchanged', () => {
   assert.ok(html.includes('Built by <a href="/chris-izworski/">Chris Izworski</a>.'));
 });
 
-test('initial crawlable layup answer identifies historical roster and never supplies unverified current counts', () => {
+test('initial crawlable layup answer distinguishes empty record counts from unverified current arrivals', () => {
   const html = read('public/great-lakes-freighter-winter-layup/index.html');
   assert.match(html, /Where do Great Lakes freighters go for winter layup\?/);
   assert.match(html, /Historical reference roster: winter 2025–2026/);
   assert.match(html, /These archived berths do not establish where ships are today/);
-  for(const id of ['stat-ships','stat-harbors','stat-year','live-arrivals','live-departures']) assert.ok(html.includes('<strong id="'+id+'">Pending</strong>'),id);
+  assert.ok(html.includes('<strong id="stat-ships">0</strong><span>vessel records</span>'));
+  assert.ok(html.includes('<strong id="stat-harbors">0</strong><span>harbors with records</span>'));
+  assert.ok(html.includes('<strong id="stat-year">0 / 0</strong><span>verified / reported</span>'));
+  assert.ok(html.includes('No dated layup records have been reported for this winter yet.'));
+  assert.ok(html.includes('Winter 2026–2027 selected · no dated layup records reported yet.'));
+  for(const id of ['live-arrivals','live-departures']) assert.ok(html.includes('<strong id="'+id+'">Pending</strong>'),id);
   for(const target of ['winter-live','winter-fleet-history']) assert.ok(html.includes('href="#'+target+'"')&&html.includes('id="'+target+'"'),target);
   assert.match(html, /A past berth or stationary ship is not confirmation of this winter’s layup/);
 });
