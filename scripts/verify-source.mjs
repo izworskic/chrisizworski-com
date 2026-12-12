@@ -109,7 +109,7 @@ const intentionalChanges = new Set([
   "/when-to-plant-tomatoes-michigan/",
   "/niagara-border-crossing/",
   "/manistee-river-map/",
-  // Oct 6 2026: main-owned Michigan Ice identity-only mirror sync from the merged owner graph.
+  // Dec 11 2026: Michigan Ice canonical mirror sync from its owning generator; includes Visual Discovery metadata, NOAA photo credit and canonical Person identity.
   "/michigan-ice/",
   "/michigan-ice/regions/saginaw-bay.html",
   "/michigan-ice/regions/houghton-lake.html",
