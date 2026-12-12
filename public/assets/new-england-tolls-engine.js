@@ -69,12 +69,15 @@
       note: `NH E-ZPass pays $${r(v.bedfordNh + v.hooksettNh).toFixed(2)} across Bedford and Hooksett; other payment pays $${r(v.bedfordOther + v.hooksettOther).toFixed(2)}.`,
     };
     const me = CORRIDORS['me-york-portland'];
+    // One transponder only gets its own state's discount: the home-state figure is a
+    // New Hampshire E-ZPass (NH rate at Hampton, regular rate in Maine).
+    const meTag = r(v.hamptonOther + me.inStateTagUsd);
     out['boston-portland-combo'] = {
       ...CORRIDORS['boston-portland-combo'],
-      inStateTagUsd: r(v.hamptonNh + me.inStateTagUsd),
+      inStateTagUsd: r(v.hamptonNh + me.otherEzPassUsd),
       otherEzPassUsd: r(v.hamptonOther + me.otherEzPassUsd),
       cashUsd: r(v.hamptonOther + me.cashUsd),
-      note: `Combines NH I-95 Hampton Plaza ($${v.hamptonOther.toFixed(2)} out-of-state / $${v.hamptonNh.toFixed(2)} NH) + ME York-Portland ($${me.otherEzPassUsd.toFixed(2)} out-of-state / $${me.inStateTagUsd.toFixed(2)} ME).`,
+      note: `Combines NH I-95 Hampton Plaza ($${v.hamptonOther.toFixed(2)} out-of-state / $${v.hamptonNh.toFixed(2)} NH E-ZPass) + ME York-Portland ($${me.otherEzPassUsd.toFixed(2)} out-of-state / $${me.inStateTagUsd.toFixed(2)} ME E-ZPass). Home-state figure is for a NH E-ZPass; a Maine E-ZPass pays $${meTag.toFixed(2)}.`,
     };
     return out;
   }

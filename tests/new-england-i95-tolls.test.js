@@ -20,8 +20,13 @@ test('New England I-95 calculator compares NH 30% discount vs out-of-state E-ZPa
   assert.equal(nhOut27.selectedUsd, 4.0);
   const nhIn27 = ne.calculateNewEnglandToll({ corridorId: 'nh-i95-hampton', tagType: 'in-state', date: '2027-01-01' });
   assert.equal(nhIn27.selectedUsd, 1.4);
+  // One tag gets one state's discount: NH E-ZPass pays $1.40 + $3.50 Maine regular rate.
   const combo = ne.calculateNewEnglandToll({ corridorId: 'boston-portland-combo', tagType: 'in-state', date });
-  assert.equal(combo.selectedUsd, 4.2);
+  assert.equal(combo.selectedUsd, 4.9);
+  assert.match(combo.note, /Maine E-ZPass pays \$4\.80/);
+  const combo27 = ne.calculateNewEnglandToll({ corridorId: 'boston-portland-combo', tagType: 'in-state', date: '2027-01-01' });
+  assert.equal(combo27.selectedUsd, 4.9);
+  assert.match(combo27.note, /Maine E-ZPass pays \$6\.80/);
 });
 
 test('New England I-95 HTML satisfies canonical, Person JSON-LD, Auto ads, GA4, and FAQ parity', () => {
