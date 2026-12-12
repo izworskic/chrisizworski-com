@@ -1083,7 +1083,7 @@
           "sha256": "443d8c5c95eb0fc3b284873636e7e6538f49e729e106b651e9f9762e1110eb66"
         }
       },
-      "notes": "Owner-source PR #4 is open at exact head 7257716 with terminal-green generated-site CI. The NOAA original bytes and public-domain basis are verified; canonical renderer derivatives and all six thumbnails have been generated, checksum-verified and visually reviewed PASS. The existing historical ice-cover chart remains as an alternate. Publication is not approved until Chris inspects the canonical Vercel preview and confirms the merge gate; cohort remains 9/10 until post-merge production verification.",
+      "notes": "Merged and production-verified 2026-12-11 (owner PR #4, merge commit 4d5dcdd03c18e3224a858e38209a3f31e452de13; central PR #2272, merge commit 46941747e64d2e411b3f3e03bca58a0928cf5e73). Chris approved the exact-head preview; Vercel production deployment dpl_5UcS9LKqbJz5pQW3QxMiKSZX2KQU reached READY; canonical production metadata, Person/ImageObject identity, visible NOAA/photographer attribution, historical disclosure, live ice-data/safety presentation and both production JPEG derivatives were verified. Catalog status remains approved-source-candidate under the established draft-catalog cohort convention; cohort is complete at 10/10.",
       "sourceSha256": "731c5c98d17bb303028e2b24c53526809819140511045f4435125adb043a2db8",
       "evidence": {
         "reviewedAt": "2026-12-11",
@@ -1229,12 +1229,14 @@
         "renderHead": "34d7fe93da92785ee3342a01dc999fd74ee34148",
         "ownerSourcePR": {
           "number": 4,
-          "url": "https://github.com/izworskic/michigan-ice-report/pull/4"
+          "url": "https://github.com/izworskic/michigan-ice-report/pull/4",
+          "state": "merged",
+          "mergeCommit": "4d5dcdd03c18e3224a858e38209a3f31e452de13"
         },
         "ownerSourceHead": "725771687ec70f177c022bfdcec9be4da687877e",
-        "ownerPreviewInspection": "Pending. Owner repository has no linked Vercel preview project; canonical preview will be provided by the central mirror PR.",
-        "publication": "Not approved; awaiting Chris's canonical Vercel preview inspection and explicit merge confirmation.",
-        "productionVerification": "Not performed; pre-merge.",
+        "ownerPreviewInspection": "PASS: Chris inspected the final canonical Vercel preview on 2026-12-11 at https://chrisizworski-8qn6x12a8-izworski-gmailcoms-projects.vercel.app/michigan-ice/ (owner-reported browser inspection). Page rendered with live ice data and safety layer; Great Lakes ice 0.0%, Saginaw Bay ice-free water and the 72-hour forecast were present; conditions table populated; NOAA/photographer attribution and historical disclosure present; social 1200x630 and Discover 1200x675 derivatives loaded cleanly. Metadata was verified in the release gate report.",
+        "publication": "Merged and production-verified 2026-12-11: owner PR #4 (merge commit 4d5dcdd03c18e3224a858e38209a3f31e452de13) and central PR #2272 (merge commit 46941747e64d2e411b3f3e03bca58a0928cf5e73).",
+        "productionVerification": "PASS 2026-12-11: Vercel production deployment dpl_5UcS9LKqbJz5pQW3QxMiKSZX2KQU reached READY for source SHA 46941747e64d2e411b3f3e03bca58a0928cf5e73 and carries chrisizworski.com and www.chrisizworski.com aliases. Fresh canonical fetch of https://chrisizworski.com/michigan-ice/ returned HTTP 200; canonical URL is correct; og:image and twitter:image use https://chrisizworski.com/assets/visual-discovery/michigan-ice-social.jpg (image/jpeg, 1200x630); Twitter is summary_large_image; max-image-preview:large. WebPage.primaryImageOfPage references #primaryimage; its ImageObject URL/contentUrl use https://chrisizworski.com/assets/visual-discovery/michigan-ice-discover.jpg (image/jpeg, 1200x675); canonical Person ID is https://chrisizworski.com/#person. Both production image endpoints returned HTTP 200 image/jpeg with content-lengths 194697 and 205771 bytes, matching the committed source assets; those exact committed JPEGs decode to 1200x630 and 1200x675. Browser-rendered production checks at 390px and full-page 1440px passed: Great Lakes ice 0.0% (observation valid Dec 10, 7:00 PM), Saginaw Bay ice-free water, 72-hour forecast, all six water rows populated, “No ice is safe ice” banner, NOAA/GLERL and Gabrielle Farina photo credit, January 2024 public-domain attribution, historical/not-current disclosure and visible Built by Chris Izworski.",
         "ownerCiRun": {
           "id": 48913172727,
           "url": "https://github.com/izworskic/michigan-ice-report/actions/runs/48913172727",
@@ -1384,14 +1386,37 @@
             }
           ],
           "firstScreen": "Not re-scored: this is preview-image metadata and asset work, not a page-layout or visitor-journey redesign. The existing page first screen, seasonal modules, live data and safety layer are preserved.",
-          "limitations": "This is same-agent expert judgment, not blind review, human testing, measured CTR, or evidence that Google will select the image. Owner browser inspection of the canonical Vercel preview remains pending."
+          "limitations": "Same-agent expert image assessment, not blind review, human testing, measured CTR or evidence that Google will select the image. Chris's canonical-preview browser inspection and production verification passed."
         },
         "centralPR": {
           "number": 2272,
           "url": "https://github.com/izworskic/chrisizworski-com/pull/2272",
-          "state": "open",
-          "ownerBrowserInspection": "pending",
-          "productionVerification": "deferred until post-merge"
+          "state": "merged",
+          "ownerBrowserInspection": "passed 2026-12-11",
+          "productionVerification": "passed 2026-12-11",
+          "mergeCommit": "46941747e64d2e411b3f3e03bca58a0928cf5e73"
+        },
+        "renderedAcceptance": "PASS: original NOAA source bytes and public-domain rights verified; 1600x900 working master, 1200x630 social and 1200x675 Discover derivatives, and all six 160/390/600 px thumbnails checksum-verified and visually reviewed PASS. Chris accepted the exact-head canonical preview. After production deployment READY, browser-rendered production page, live ice readings, six-water table, safety banner, visible attribution/disclosure, canonical metadata, Person/ImageObject identity and both production JPEG deliveries were verified.",
+        "ownerPostMergeCiRun": {
+          "id": 48918626562,
+          "url": "https://github.com/izworskic/michigan-ice-report/actions/runs/48918626562",
+          "conclusion": "success",
+          "headSha": "4d5dcdd03c18e3224a858e38209a3f31e452de13"
+        },
+        "centralPostMergeCiRun": {
+          "id": 48918658186,
+          "url": "https://github.com/izworskic/chrisizworski-com/actions/runs/48918658186",
+          "conclusion": "success",
+          "headSha": "46941747e64d2e411b3f3e03bca58a0928cf5e73"
+        },
+        "productionDeployment": {
+          "id": "dpl_5UcS9LKqbJz5pQW3QxMiKSZX2KQU",
+          "state": "READY",
+          "sourceSha": "46941747e64d2e411b3f3e03bca58a0928cf5e73",
+          "aliases": [
+            "chrisizworski.com",
+            "www.chrisizworski.com"
+          ]
         }
       },
       "ownerRepository": "izworskic/michigan-ice-report"
