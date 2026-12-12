@@ -26,11 +26,7 @@
     return new Date(iso).toLocaleTimeString('en-US', {timeZone: tz, hour: 'numeric'}).replace(' AM', ' a.m.').replace(' PM', ' p.m.');
   }
   function end(s) { return /\.$/.test(s) ? s : s + '.'; }
-  function when(d) {
-    var tz = d.location.timeZone;
-    var hour = Number(new Date().toLocaleString('en-US', {timeZone: tz, hour: 'numeric', hourCycle: 'h23'}));
-    return hour < 10 ? 'this morning' : 'tonight';
-  }
+  function when(d) { return d.window && d.window.label === 'this morning' ? 'this morning' : 'tonight'; }
 
   function render(place, d) {
     var tz = d.location.timeZone, r = d.risk, t = d.timing;

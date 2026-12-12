@@ -99,3 +99,14 @@ test('client and API contracts', () => {
   assert.match(api, /X-Robots-Tag', 'noindex, nofollow'/);
   assert.match(api, /s-maxage=900/);
 });
+
+test('the window is this morning before 9 a.m. and tonight after, never empty', () => {
+  const tz = 'America/Detroit';
+  const early = bi.windowFor(Date.parse('2027-01-11T13:30:00Z'), tz); // 8:30 a.m.
+  assert.equal(early.label, 'this morning');
+  assert.ok(early.to - early.from >= 3600000);
+  const late = bi.windowFor(Date.parse('2027-01-11T14:05:00Z'), tz); // 9:05 a.m.
+  assert.equal(late.label, 'tonight');
+  assert.equal(late.morning, '2027-01-12');
+  assert.match(client, /d\.window\.label === 'this morning'/);
+});
