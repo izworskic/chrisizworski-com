@@ -36,7 +36,7 @@ The existing February 21, 2025 historical chart remains in the repository as a u
 - **Original SHA-1:** `c62ec4c0cc87cda2182f5910997f0040bec59823`.
 - **Original SHA-256:** `6151d69a16e5f6e52fac94ae7a6296e05163d2a2d1627e9970bf8a8b1da0b114`.
 
-The exact original was downloaded from Wikimedia, HTTP 200 and `image/jpeg` were confirmed, byte count and SHA-1 matched the Commons record, SHA-256 was calculated, and the JPEG was decoded and visually inspected. The original file is retained in a temporary renderer artifact, not committed. The 1600 × 900 WebP working master is committed in the central repository at `assets/visual-discovery/michigan-ice-source.webp` (334,152 bytes; SHA-256 `731c5c98d17bb303028e2b24c53526809819140511045f4435125adb043a2db8`).
+The exact original was downloaded from Wikimedia, HTTP 200 and `image/jpeg` were confirmed, byte count and SHA-1 matched the Commons record, SHA-256 was calculated, and the JPEG was decoded and visually inspected. The original file is retained in a temporary renderer artifact, not committed. The 1600 × 900 WebP working master is committed in the central repository at `public/assets/visual-discovery/michigan-ice-source.webp` (334,152 bytes; SHA-256 `731c5c98d17bb303028e2b24c53526809819140511045f4435125adb043a2db8`).
 
 ## Derivatives
 
