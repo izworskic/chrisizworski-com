@@ -97,8 +97,8 @@ This explicit owner sequence supersedes the provisional intake ranking above for
 4. /michigan-ski-hills/ — done/live.
 5. /white-christmas-michigan/ — done/live through `izworskic/national-white-christmas`.
 6. /great-lakes-freighter-tracking/ — done/live through `izworskic/chrisizworski-com`.
-7. /northern-lights-michigan/ — current activation through `izworskic/chrisizworski-com`.
-8. /welland-canal/.
+7. /northern-lights-michigan/ — done/live through `izworskic/chrisizworski-com`.
+8. /welland-canal/ — done/live.
 9. /duluth-canal-park/ — done/live.
 10. /michigan-ice/ — next.
 
