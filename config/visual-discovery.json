@@ -1083,7 +1083,7 @@
           "sha256": "443d8c5c95eb0fc3b284873636e7e6538f49e729e106b651e9f9762e1110eb66"
         }
       },
-      "notes": "Owner-source PR #4 is open. Original NOAA bytes and public-domain basis are verified. Canonical repository renderer is being run against the committed 1600x900 master; final derivative hashes and thumbnail review are pending. Existing historical ice-cover chart is retained as an alternate. Publication is not approved until Chris inspects the canonical Vercel preview and confirms the merge gate; cohort remains 9/10 until post-merge production verification.",
+      "notes": "Owner-source PR #4 is open at exact head 7257716 with terminal-green generated-site CI. The NOAA original bytes and public-domain basis are verified; canonical renderer derivatives and all six thumbnails have been generated, checksum-verified and visually reviewed PASS. The existing historical ice-cover chart remains as an alternate. Publication is not approved until Chris inspects the canonical Vercel preview and confirms the merge gate; cohort remains 9/10 until post-merge production verification.",
       "sourceSha256": "731c5c98d17bb303028e2b24c53526809819140511045f4435125adb043a2db8",
       "evidence": {
         "reviewedAt": "2026-12-11",
@@ -1123,8 +1123,8 @@
         },
         "thumbnailReview": {
           "reviewedAt": "2026-12-11",
-          "result": "PENDING",
-          "method": "Inspected the actual committed social and Discover JPEG derivatives and all six generated 160/390/600 px JPEG thumbnails.",
+          "result": "PASS",
+          "method": "Inspected the actual committed canonical-renderer social and Discover JPEG derivatives and all six generated 160/390/600 px JPEG thumbnails.",
           "widths": [
             160,
             390,
@@ -1135,50 +1135,50 @@
               "160": [
                 160,
                 84,
-                5243
+                5242
               ],
               "390": [
                 390,
                 205,
-                25376
+                25372
               ],
               "600": [
                 600,
                 315,
-                57556
+                57652
               ]
             },
             "discover": {
               "160": [
                 160,
                 90,
-                5581
+                5600
               ],
               "390": [
                 390,
                 219,
-                26942
+                26935
               ],
               "600": [
                 600,
                 338,
-                61222
+                61288
               ]
             }
           },
           "hashes": {
             "social": {
-              "160": "92dbeb205e5dd86dd189238d26aed86ecf8ba55d5e702c96f437731be1e05afc",
-              "390": "5e1dcc8f6af45f84e60ece3a41a38f648d8f061bcbe19ed445c82b0da2b7112e",
-              "600": "9fe00d93180883e2aea7340bf248e63439b2d9da132f87117d7c5e09be17aa20"
+              "160": "caee7e7adb0584adcaf3874c46a4aa0b84a0374f9e6faf365e36062d7dc3e2d5",
+              "390": "ce5df719abda94a1ffc01e8f0cc32600b2e978d806728353032ceebb5261021d",
+              "600": "20258c16d577957d7bd9629119140226d5fc7519008f5b17ce92baf9d21b47d5"
             },
             "discover": {
-              "160": "b01c27eed7bf456a5507e117ce5f0e5131be280cbab37b8ff55b6c5b06595f04",
-              "390": "86ee3c990c0f57bfd5af231e73ace388fb9413b3fe65bbd82cf2d63130880a0a",
-              "600": "3e885f42b10053f35f1faa847bf12371fec40598efdff705960f6e2e0e62d84a"
+              "160": "0b36c940a3fcdbcd7bfe16e8d36badc5a4ca5eb037a01b23ce7ca5404b1804ff",
+              "390": "20e3e65cafabbfce73e2dcc66cbe2b1c3e5ef31c2283cf30809bb19e076b182a",
+              "600": "495edfe5ac8fa1c729a47aabcd871e95beeecdd1fe09b2d1e1e9cc40218cfcad"
             }
           },
-          "notes": "The initially inspected thumbnails were generated before alignment with the central canonical renderer. Re-rendered final derivatives and 160/390/600 thumbnails must be visually reviewed before release."
+          "notes": "At 160 px the breakwall and frozen bay remain recognizable; 390/600 preserve shoreline ice texture and breakwall. No edge artifacts, clipped subjects, scan artifacts or text overlays. Social crop keeps the breakwall and ice edge; Discover retains more sky and foreground."
         },
         "sourceByteVerification": {
           "result": "PASS",
@@ -1322,6 +1322,12 @@
           "renderHead": "009930dc55a2f3828750e0e87c0be91d5cbf2a3b",
           "result": "success",
           "derivativeRegressionTests": "7/7 passed"
+        },
+        "canonicalRendererRun": {
+          "id": 48914630203,
+          "url": "https://github.com/izworskic/chrisizworski-com/actions/runs/48914630203",
+          "result": "success",
+          "derivativeRegression": "7/7"
         }
       }
     },
