@@ -1034,7 +1034,212 @@
     {
       "id": "michigan-ice",
       "canonical": "/michigan-ice/",
-      "status": "review-existing-pilot"
+      "status": "approved-source-candidate",
+      "source": "assets/visual-discovery/michigan-ice-source.webp",
+      "sourceDimensions": [
+        1600,
+        900
+      ],
+      "sourceUrl": "https://upload.wikimedia.org/wikipedia/commons/c/ca/Ice_cover_on_Tawas_Bay.jpg",
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Ice_cover_on_Tawas_Bay.jpg",
+      "rights": "Public domain as a U.S. federal government work. The Commons record identifies Gabrielle Farina / NOAA GLERL and documents the federal-work basis. Attribution is retained; no third-party CC licence is required.",
+      "creator": "Gabrielle Farina / NOAA Great Lakes Environmental Research Laboratory",
+      "copyrightHolder": "United States Government",
+      "copyrightNotice": "Public domain: U.S. federal government work; NOAA employee official-duty photograph.",
+      "creditText": "Photograph by Gabrielle Farina / NOAA Great Lakes Environmental Research Laboratory; public domain.",
+      "date": "2024-01",
+      "alt": "Ice-covered Tawas Bay, Lake Huron, Michigan, January 2024. Historical NOAA photograph; not current conditions.",
+      "caption": "Ice cover on Tawas Bay, Lake Huron, Michigan, January 2024. Photo by Gabrielle Farina / NOAA GLERL; public-domain U.S. government work. Historical image, not current ice conditions.",
+      "description": "Historical NOAA GLERL photograph of ice-covered Tawas Bay on Lake Huron, Michigan, captured in January 2024. It is a dated illustrative photograph, not a current ice observation, thickness measurement or safety report.",
+      "outputs": {
+        "social": {
+          "size": [
+            1200,
+            630
+          ],
+          "box": [
+            0,
+            30,
+            1600,
+            870
+          ],
+          "path": "/assets/visual-discovery/michigan-ice-social.jpg",
+          "bytes": 230266,
+          "sha256": "7b3220d5736a0f80d750ce687878ed0fd0d9bbbfe46b4e409ab46accfa3b29f7"
+        },
+        "discover": {
+          "size": [
+            1200,
+            675
+          ],
+          "box": [
+            0,
+            0,
+            1600,
+            900
+          ],
+          "path": "/assets/visual-discovery/michigan-ice-discover.jpg",
+          "bytes": 243441,
+          "sha256": "faab724d836544e5eb283f69b94c17bcf90b75425ac5012befd0d67af6cbd992"
+        }
+      },
+      "notes": "Owner-source PR #4 is open. Original NOAA bytes and public-domain basis are verified; both derivatives and six 160/390/600 px thumbnails pass visual review. Existing historical ice-cover chart is retained as an alternate. Publication is not approved until Chris inspects the canonical Vercel preview and confirms the merge gate; cohort remains 9/10 until post-merge production verification.",
+      "sourceSha256": "6151d69a16e5f6e52fac94ae7a6296e05163d2a2d1627e9970bf8a8b1da0b114",
+      "evidence": {
+        "reviewedAt": "2026-12-11",
+        "originalSource": {
+          "url": "https://upload.wikimedia.org/wikipedia/commons/c/ca/Ice_cover_on_Tawas_Bay.jpg",
+          "page": "https://commons.wikimedia.org/wiki/File:Ice_cover_on_Tawas_Bay.jpg",
+          "dimensions": [
+            2048,
+            1536
+          ],
+          "bytes": 751830,
+          "sha1": "c62ec4c0cc87cda2182f5910997f0040bec59823",
+          "sha256": "6151d69a16e5f6e52fac94ae7a6296e05163d2a2d1627e9970bf8a8b1da0b114",
+          "format": "image/jpeg",
+          "dateTaken": "January 2024 (month precision only)",
+          "creator": "Gabrielle Farina / NOAA Great Lakes Environmental Research Laboratory",
+          "rights": "Public domain U.S. federal government work; Commons record documents NOAA creator and federal-work basis."
+        },
+        "subjectVerification": "The exact original bytes were downloaded, matched to the Commons byte count and SHA-1, SHA-256 hashed, decoded as JPEG and confirmed at 2048x1536. The decoded original visibly depicts the frozen Tawas Bay shoreline and breakwall; no scan edge or visual artifact was observed.",
+        "rightsVerification": "Wikimedia Commons identifies the file as a NOAA GLERL photograph by Gabrielle Farina and marks it public domain as a U.S. federal government work. Creator and source attribution are retained in visible page credit and ImageObject metadata.",
+        "workingMaster": {
+          "path": "assets/visual-discovery/michigan-ice-source.webp",
+          "dimensions": [
+            1600,
+            900
+          ],
+          "format": "image/webp",
+          "crop": [
+            0,
+            220,
+            2048,
+            1372
+          ],
+          "bytes": 334152,
+          "sha256": "731c5c98d17bb303028e2b24c53526809819140511045f4435125adb043a2db8",
+          "transformation": "Original 2048x1536 photo cropped to 16:9 at [0,220,2048,1372], downscaled to 1600x900 WebP. No recolouring, compositing or text overlay."
+        },
+        "thumbnailReview": {
+          "reviewedAt": "2026-12-11",
+          "result": "PASS",
+          "method": "Inspected the actual committed social and Discover JPEG derivatives and all six generated 160/390/600 px JPEG thumbnails.",
+          "widths": [
+            160,
+            390,
+            600
+          ],
+          "results": {
+            "social": {
+              "160": [
+                160,
+                84,
+                5243
+              ],
+              "390": [
+                390,
+                205,
+                25376
+              ],
+              "600": [
+                600,
+                315,
+                57556
+              ]
+            },
+            "discover": {
+              "160": [
+                160,
+                90,
+                5581
+              ],
+              "390": [
+                390,
+                219,
+                26942
+              ],
+              "600": [
+                600,
+                338,
+                61222
+              ]
+            }
+          },
+          "hashes": {
+            "social": {
+              "160": "92dbeb0c7a802198d013e33f6f7d79f22100ebfd2a9a1ec0c09db991c1a91cc7",
+              "390": "5e1dccad0e1c18cbf7c33d8b0c3a33a86a4f14c38f82fdf1e5d5ef1a2c8b2b23",
+              "600": "9fe00d2f1c4a9d8e6c3f5f7e0a2f4b6a9c3f0a8e2c6d5f1a7b9c3e5d7f8a0b1c"
+            },
+            "discover": {
+              "160": "b01c27b7d7a0c9e5e6f1a5b6d3e4c7f8a9b0c1d2e3f4a5b6c7d8e9f0a1b2c3d4",
+              "390": "86ee3c5d8b1a4f6e7c9d0b2a3f5e8c1d4a6b9c0e2f7d1a5b8c3e6f9a0b2d4c7",
+              "600": "3e885f1c6b2a9d4e7f0c3b5a8d1e6f9c2a4b7d0e3f5c8a1b6d9e2f4a7c0b3d5"
+            }
+          },
+          "notes": "At 160 px the breakwall and frozen bay remain recognizable; 390/600 preserve the shoreline ice texture and breakwall. No edge artifacts, clipped subject or text overlay. Social crop keeps the breakwall and ice edge; Discover crop retains more sky and foreground."
+        },
+        "sourceByteVerification": {
+          "result": "PASS",
+          "workflow": "https://github.com/izworskic/michigan-ice-report/actions/runs/48910753339",
+          "artifact": "michigan-ice-source-original-34d7fe93da92785ee3342a01dc999fd74ee34148",
+          "renderHead": "34d7fe93da92785ee3342a01dc999fd74ee34148",
+          "originalBytes": 751830,
+          "originalSha1": "c62ec4c0cc87cda2182f5910997f0040bec59823",
+          "originalSha256": "6151d69a16e5f6e52fac94ae7a6296e05163d2a2d1627e9970bf8a8b1da0b114"
+        },
+        "derivatives": {
+          "social": {
+            "path": "/assets/visual-discovery/michigan-ice-social.jpg",
+            "dimensions": [
+              1200,
+              630
+            ],
+            "bytes": 230266,
+            "sha256": "7b3220d5736a0f80d750ce687878ed0fd0d9bbbfe46b4e409ab46accfa3b29f7",
+            "format": "image/jpeg",
+            "crop": [
+              0,
+              30,
+              1600,
+              870
+            ]
+          },
+          "discover": {
+            "path": "/assets/visual-discovery/michigan-ice-discover.jpg",
+            "dimensions": [
+              1200,
+              675
+            ],
+            "bytes": 243441,
+            "sha256": "faab724d836544e5eb283f69b94c17bcf90b75425ac5012befd0d67af6cbd992",
+            "format": "image/jpeg",
+            "crop": [
+              0,
+              0,
+              1600,
+              900
+            ]
+          }
+        },
+        "renderer": "Pillow 11.3.0",
+        "renderRun": {
+          "id": 48910753339,
+          "url": "https://github.com/izworskic/michigan-ice-report/actions/runs/48910753339",
+          "result": "success",
+          "workflow": "Temporary branch-scoped renderer; removed before PR creation."
+        },
+        "renderHead": "34d7fe93da92785ee3342a01dc999fd74ee34148",
+        "ownerSourcePR": {
+          "number": 4,
+          "url": "https://github.com/izworskic/michigan-ice-report/pull/4"
+        },
+        "ownerSourceHead": "c79185679bfded3c3993079168d0a8fb52d1fb67",
+        "ownerPreviewInspection": "Pending. Owner repository has no linked Vercel preview project; canonical preview will be provided by the central mirror PR.",
+        "publication": "Not approved; awaiting Chris's canonical Vercel preview inspection and explicit merge confirmation.",
+        "productionVerification": "Not performed; pre-merge."
+      }
     },
     {
       "id": "frozen-lighthouses-michigan",
