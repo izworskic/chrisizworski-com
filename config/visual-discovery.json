@@ -1079,7 +1079,7 @@
           "path": "/assets/visual-discovery/michigan-ice-discover.jpg"
         }
       },
-      "notes": "Owner-source PR #4 is open. Original NOAA bytes and public-domain basis are verified; both derivatives and six 160/390/600 px thumbnails pass visual review. Existing historical ice-cover chart is retained as an alternate. Publication is not approved until Chris inspects the canonical Vercel preview and confirms the merge gate; cohort remains 9/10 until post-merge production verification.",
+      "notes": "Owner-source PR #4 is open. Original NOAA bytes and public-domain basis are verified. Canonical repository renderer is being run against the committed 1600x900 master; final derivative hashes and thumbnail review are pending. Existing historical ice-cover chart is retained as an alternate. Publication is not approved until Chris inspects the canonical Vercel preview and confirms the merge gate; cohort remains 9/10 until post-merge production verification.",
       "sourceSha256": "731c5c98d17bb303028e2b24c53526809819140511045f4435125adb043a2db8",
       "evidence": {
         "reviewedAt": "2026-12-11",
@@ -1119,7 +1119,7 @@
         },
         "thumbnailReview": {
           "reviewedAt": "2026-12-11",
-          "result": "PASS",
+          "result": "PENDING",
           "method": "Inspected the actual committed social and Discover JPEG derivatives and all six generated 160/390/600 px JPEG thumbnails.",
           "widths": [
             160,
@@ -1174,7 +1174,7 @@
               "600": "3e885f42b10053f35f1faa847bf12371fec40598efdff705960f6e2e0e62d84a"
             }
           },
-          "notes": "At 160 px the breakwall and frozen bay remain recognizable; 390/600 preserve the shoreline ice texture and breakwall. No edge artifacts, clipped subject or text overlay. Social crop keeps the breakwall and ice edge; Discover crop retains more sky and foreground."
+          "notes": "The initially inspected thumbnails were generated before alignment with the central canonical renderer. Re-rendered final derivatives and 160/390/600 thumbnails must be visually reviewed before release."
         },
         "sourceByteVerification": {
           "result": "PASS",
