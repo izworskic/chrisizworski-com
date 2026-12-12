@@ -119,6 +119,8 @@ NAV = [
 def head(title, desc, canonical, ld_json, *, search_preview=None):
     import json as _j
     preview_tags = ""
+    twitter_card = '<meta name="twitter:card" content="summary">'
+    twitter_tags = ""
     if search_preview is not None and canonical == SITE + "/":
         preview_tags = '<meta name="robots" content="max-image-preview:large">' + "".join(
             f'<meta property="og:image{suffix}" content="{escape(str(value), quote=True)}">'
@@ -129,6 +131,13 @@ def head(title, desc, canonical, ld_json, *, search_preview=None):
                 (":height", search_preview["height"]),
                 (":alt", search_preview["alt"]),
             )
+        )
+        twitter_card = '<meta name="twitter:card" content="summary_large_image">'
+        twitter_tags = (
+            f'<meta name="twitter:image" content="{escape(str(search_preview["url"]), quote=True)}">'
+            f'<meta name="twitter:image:alt" content="{escape(str(search_preview["alt"]), quote=True)}">'
+            f'<meta name="twitter:title" content="{escape(str(title), quote=True)}">'
+            f'<meta name="twitter:description" content="{escape(str(desc), quote=True)}">'
         )
     return (
         '<!DOCTYPE html><html lang="en"><head>'
@@ -144,7 +153,7 @@ def head(title, desc, canonical, ld_json, *, search_preview=None):
         f'{preview_tags}'
         '<meta property="og:type" content="website">'
         '<meta property="og:site_name" content="Michigan Ice Report">'
-        '<meta name="twitter:card" content="summary">'
+        f'{twitter_card}{twitter_tags}'
         f'{FONTS}<link rel="stylesheet" href="/assets/seasonal-field-desk.css">'
         '<link rel="stylesheet" href="/assets/field-camera.css">'
         '<link rel="stylesheet" href="/assets/ice-network.css">'
@@ -155,7 +164,6 @@ def head(title, desc, canonical, ld_json, *, search_preview=None):
         '<script defer src="/assets/seasonal-field-desk.js"></script>'
         '</head>'
     )
-
 
 def header(current, stage="Off season"):
     navhtml = "".join(

@@ -7,7 +7,7 @@ const fs = require('node:fs');
 const read = p => fs.readFileSync(p, 'utf8');
 const root = 'https://chrisizworski.com';
 const routes = {
-  'michigan-ice': ['/assets/search/michigan-ice-cover-historical-2025-02-21.jpg', 1280, 720, /historical.*2025/i],
+  'michigan-ice': ['/assets/visual-discovery/michigan-ice-social.jpg', 1200, 630, /Ice-covered Tawas Bay.*January 2024.*Historical NOAA photograph; not current conditions/i],
   'frozen-lighthouses-michigan': ['/assets/frozen-lighthouse-photos/st-joseph-winter-1280.webp', 1280, 851, /St\. Joseph.*2021/i],
   'soo-locks': ['/assets/visual-discovery/soo-locks-social.jpg', 1200, 630, /Historic photograph of Burns Harbor and John J\. Boland.*May 30, 2012/i],
   'michigan-snow-totals': ['/assets/visual-discovery/michigan-snow-totals-social.jpg', 1200, 630, /Heavy snow falls at night.*National Weather Service Marquette.*May 2023.*Daniel Jablonski/i],
@@ -34,6 +34,65 @@ for (const [slug, [asset, width, height, alt]] of Object.entries(routes)) {
     assert.ok(fs.statSync('public' + asset).size < 250 * 1024);
   });
 }
+
+test('Michigan Ice binds social and Discover images, NOAA rights, creator identity and unchanged safety context', () => {
+  const html = read('public/michigan-ice/index.html');
+  const head = html.split('</head>')[0];
+  const values = pattern => [...head.matchAll(pattern)].map(m => m[1]);
+  const alt = 'Ice-covered Tawas Bay, Lake Huron, Michigan, January 2024. Historical NOAA photograph; not current conditions.';
+  const social = root + '/assets/visual-discovery/michigan-ice-social.jpg';
+  const discover = root + '/assets/visual-discovery/michigan-ice-discover.jpg';
+
+  assert.deepEqual(values(/<meta name="twitter:card" content="([^"]+)"/g), ['summary_large_image']);
+  assert.deepEqual(values(/<meta name="twitter:image" content="([^"]+)"/g), [social]);
+  assert.deepEqual(values(/<meta name="twitter:image:alt" content="([^"]+)"/g), [alt]);
+  assert.deepEqual(values(/<meta property="og:image:alt" content="([^"]+)"/g), [alt]);
+  assert.deepEqual(values(/<meta property="og:image" content="([^"]+)"/g), [social]);
+  assert.equal((head.match(/name="robots"/g) || []).length, 1);
+  assert.match(head, /<meta name="robots" content="max-image-preview:large">/);
+
+  const schemaText = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)][0]?.[1];
+  assert.ok(schemaText, 'primary page schema exists');
+  const graph = JSON.parse(schemaText)['@graph'];
+  const webPage = graph.find(item => item['@type'] === 'WebPage');
+  assert.equal(webPage.primaryImageOfPage['@id'], root + '/michigan-ice/#primaryimage');
+  const image = graph.find(item => item['@id'] === webPage.primaryImageOfPage['@id']);
+  assert.equal(image['@type'], 'ImageObject');
+  assert.equal(image.url, discover);
+  assert.equal(image.contentUrl, discover);
+  assert.equal(image.width, 1200);
+  assert.equal(image.height, 675);
+  assert.equal(image.encodingFormat, 'image/jpeg');
+  assert.equal(image.creator.name, 'Gabrielle Farina');
+  assert.equal(image.copyrightHolder.name, 'United States Government');
+  assert.match(image.creditText, /NOAA Great Lakes Environmental Research Laboratory/);
+  assert.match(image.copyrightNotice, /Public domain/);
+  assert.equal(image.acquireLicensePage, 'https://commons.wikimedia.org/wiki/File:Ice_cover_on_Tawas_Bay.jpg');
+
+  const person = graph.find(item => item['@type'] === 'Person');
+  assert.equal(person['@id'], 'https://chrisizworski.com/#person');
+  assert.match(html, /Built by <a href="https:\/\/chrisizworski\.com\/chris-izworski\/">Chris Izworski<\/a>/);
+  assert.match(html, /Gabrielle Farina \/ NOAA Great Lakes Environmental Research Laboratory/);
+  assert.match(html, /Historical image; not current conditions/);
+  assert.match(html, /No ice is safe ice\./);
+  assert.match(html, /Everything here is context for the drive, not permission to walk out\./);
+  assert.match(html, /\/michigan-ice\/ice\.js/);
+  assert.match(html, /seasonal-field-desk\.css/);
+
+  const catalog = JSON.parse(read('config/visual-discovery.json'));
+  const entry = catalog.entries.find(item => item.id === 'michigan-ice');
+  assert.ok(entry, 'Michigan Ice Visual Discovery catalog entry exists');
+  assert.equal(entry.ownerRepository, 'izworskic/michigan-ice-report');
+  for (const [role, dimensions] of [['social', [1200, 630]], ['discover', [1200, 675]]]) {
+    const spec = entry.outputs[role];
+    const bytes = fs.readFileSync('public' + spec.path);
+    assert.deepEqual(spec.size, dimensions);
+    assert.equal(bytes.length, spec.bytes, role + ' manifest byte count');
+    assert.equal(createHash('sha256').update(bytes).digest('hex'), spec.sha256, role + ' manifest SHA-256');
+    assert.ok(bytes.length < 250 * 1024, role + ' remains under preview size limit');
+  }
+  assert.equal(entry.evidence.centralThumbnailReview.result, 'PASS');
+});
 
 test('Soo Locks binds its separate 16:9 Discover image to the accepted source manifest', () => {
   const html = read('public/soo-locks/index.html');

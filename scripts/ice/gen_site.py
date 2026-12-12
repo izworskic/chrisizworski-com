@@ -18,12 +18,16 @@ ICE_SUBPAGE_DATE_MODIFIED = "2026-10-24"
 ICE_HISTORY_DATE_MODIFIED = "2026-11-25"  # Only the history page changes this date.
 ICE_HUB_DATE_MODIFIED = "2026-12-09"  # Hub typical lake freeze dates (USGS); region stamps untouched.
 ICE_HUB_SEARCH_PREVIEW = {
-    "url": "https://chrisizworski.com/assets/search/michigan-ice-cover-historical-2025-02-21.jpg",
+    "url": "https://chrisizworski.com/assets/visual-discovery/michigan-ice-social.jpg",
     "type": "image/jpeg",
-    "width": 1280,
-    "height": 720,
-    "alt": "Historical NOAA Great Lakes ice-cover comparison, February 21, 2025. Not current conditions.",
+    "width": 1200,
+    "height": 630,
+    "alt": "Ice-covered Tawas Bay, Lake Huron, Michigan, January 2024. Historical NOAA photograph; not current conditions.",
 }
+ICE_HUB_DISCOVER_IMAGE = "https://chrisizworski.com/assets/visual-discovery/michigan-ice-discover.jpg"
+ICE_HUB_PHOTO_SOURCE_PAGE = "https://commons.wikimedia.org/wiki/File:Ice_cover_on_Tawas_Bay.jpg"
+ICE_HUB_PHOTO_CREDIT = "Gabrielle Farina / NOAA Great Lakes Environmental Research Laboratory"
+ICE_HUB_PHOTO_RIGHTS = "Public domain: U.S. federal government work; NOAA employee official-duty photograph."
 
 REGIONS = [
     dict(
@@ -335,6 +339,8 @@ def top_stats():
 
 def build_index():
     url = SITE + "/"
+    image_id = url + "#primaryimage"
+    image_alt = ICE_HUB_SEARCH_PREVIEW["alt"]
     ld = {"@context": "https://schema.org", "@graph": [
         {"@type": "WebSite", "@id": SITE + "/#website", "name": "Michigan Ice Report", "url": SITE,
          "description": "Michigan ice conditions using freezing degree days, ten-year station normals, NOAA "
@@ -347,7 +353,16 @@ def build_index():
                         "ten-year station normals, and a 54-year Great Lakes ice climatology.",
          "dateModified": ICE_HUB_DATE_MODIFIED,
          "inLanguage": "en-US", "author": {"@id": PERSON_ID}, "publisher": {"@id": PERSON_ID},
-         "breadcrumb": {"@id": url + "#breadcrumb"}},
+         "breadcrumb": {"@id": url + "#breadcrumb"},
+         "primaryImageOfPage": {"@id": image_id}},
+        {"@type": "ImageObject", "@id": image_id,
+         "url": ICE_HUB_DISCOVER_IMAGE, "contentUrl": ICE_HUB_DISCOVER_IMAGE,
+         "width": 1200, "height": 675, "encodingFormat": "image/jpeg",
+         "caption": image_alt, "description": image_alt, "dateCreated": "2024-01",
+         "creator": {"@type": "Person", "name": "Gabrielle Farina"},
+         "copyrightHolder": {"@type": "Organization", "name": "United States Government"},
+         "creditText": ICE_HUB_PHOTO_CREDIT, "copyrightNotice": ICE_HUB_PHOTO_RIGHTS,
+         "acquireLicensePage": ICE_HUB_PHOTO_SOURCE_PAGE, "representativeOfPage": True},
         breadcrumb([("Michigan Ice Report", url)]),
         {"@type": "ItemList", "@id": url + "#waters", "name": "Michigan ice fishing waters tracked",
          "numberOfItems": len(REGIONS),
@@ -392,6 +407,16 @@ def build_index():
         f'<td>{REGION_DECISIONS[r["slug"]]["watch"]}</td>'
         f'<td>{REGION_DECISIONS[r["slug"]]["remote"]}</td></tr>'
         for r in REGIONS)
+
+    index_footer = FOOTER.replace(
+        'Built and maintained by <a href="https://chrisizworski.com/chris-izworski/">Chris Izworski</a>.',
+        'Built by <a href="https://chrisizworski.com/chris-izworski/">Chris Izworski</a>.'
+    ).replace(
+        "</footer>",
+        ' <span class="note">Photo: <a href="https://commons.wikimedia.org/wiki/File:Ice_cover_on_Tawas_Bay.jpg">'
+        'Gabrielle Farina / NOAA Great Lakes Environmental Research Laboratory</a>, Tawas Bay, January 2024 '
+        '(public domain). Historical image; not current conditions.</span></footer>'
+    )
 
     body = (
         header("/") +
@@ -524,7 +549,7 @@ def build_index():
         '<a href="https://michigantroutreport.com">Michigan Trout Report</a>'
         '<a href="https://whitetail.chrisizworski.com">Michigan Whitetail Report</a>'
         '</div>'
-        + FOOTER
+        + index_footer
     )
     (OUT / "index.html").write_text(head(
         "Michigan Ice Report: Ice Cover Today | Chris Izworski",
