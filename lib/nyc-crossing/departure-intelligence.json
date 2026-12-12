@@ -1,27 +1,381 @@
 {
-  "schemaVersion": "nyc-departure-evidence-v1",
-  "state": "UNAVAILABLE",
-  "generatedAt": null,
-  "source": {
-    "datasetId": "i4gi-tjb9",
-    "url": "https://data.cityofnewyork.us/resource/i4gi-tjb9.json",
-    "latestObservationDate": null,
-    "ageHours": null
+  "crossings": {
+    "brooklyn": {
+      "direction": "Toward Manhattan",
+      "holdout": {
+        "gainFraction": 0.084,
+        "intervalCoverage": 0.734,
+        "maeMinutes": 2.83,
+        "naiveMaeMinutes": 3.09,
+        "naiveModel": "same-link all-hour training median",
+        "observedHourRows": 312
+      },
+      "latestObservationDate": "2026-12-11",
+      "linkId": "4616339",
+      "scope": "APPROACH_CORRIDOR",
+      "slots": {
+        "weekday:0": {
+          "holdoutDays": 10,
+          "lowerMinutes": 3.4,
+          "trainingDays": 47,
+          "typicalMinutes": 5.4,
+          "upperMinutes": 14.6
+        },
+        "weekday:1": {
+          "holdoutDays": 10,
+          "lowerMinutes": 3.3,
+          "trainingDays": 47,
+          "typicalMinutes": 4.6,
+          "upperMinutes": 15.7
+        },
+        "weekday:10": {
+          "holdoutDays": 9,
+          "lowerMinutes": 5.2,
+          "trainingDays": 48,
+          "typicalMinutes": 5.8,
+          "upperMinutes": 11.9
+        },
+        "weekday:11": {
+          "holdoutDays": 10,
+          "lowerMinutes": 5.1,
+          "trainingDays": 48,
+          "typicalMinutes": 6.0,
+          "upperMinutes": 10.5
+        },
+        "weekday:12": {
+          "holdoutDays": 10,
+          "lowerMinutes": 5.2,
+          "trainingDays": 47,
+          "typicalMinutes": 6.0,
+          "upperMinutes": 11.9
+        },
+        "weekday:13": {
+          "holdoutDays": 9,
+          "lowerMinutes": 5.1,
+          "trainingDays": 48,
+          "typicalMinutes": 6.2,
+          "upperMinutes": 13.0
+        },
+        "weekday:14": {
+          "holdoutDays": 9,
+          "lowerMinutes": 5.3,
+          "trainingDays": 48,
+          "typicalMinutes": 6.2,
+          "upperMinutes": 12.4
+        },
+        "weekday:15": {
+          "holdoutDays": 9,
+          "lowerMinutes": 5.1,
+          "trainingDays": 48,
+          "typicalMinutes": 6.4,
+          "upperMinutes": 12.2
+        },
+        "weekday:16": {
+          "holdoutDays": 9,
+          "lowerMinutes": 5.4,
+          "trainingDays": 49,
+          "typicalMinutes": 6.5,
+          "upperMinutes": 13.1
+        },
+        "weekday:17": {
+          "holdoutDays": 9,
+          "lowerMinutes": 5.3,
+          "trainingDays": 49,
+          "typicalMinutes": 6.6,
+          "upperMinutes": 11.8
+        },
+        "weekday:18": {
+          "holdoutDays": 9,
+          "lowerMinutes": 5.7,
+          "trainingDays": 49,
+          "typicalMinutes": 6.8,
+          "upperMinutes": 12.9
+        },
+        "weekday:19": {
+          "holdoutDays": 9,
+          "lowerMinutes": 5.4,
+          "trainingDays": 49,
+          "typicalMinutes": 6.7,
+          "upperMinutes": 15.6
+        },
+        "weekday:2": {
+          "holdoutDays": 10,
+          "lowerMinutes": 3.2,
+          "trainingDays": 47,
+          "typicalMinutes": 3.8,
+          "upperMinutes": 13.7
+        },
+        "weekday:20": {
+          "holdoutDays": 9,
+          "lowerMinutes": 5.3,
+          "trainingDays": 49,
+          "typicalMinutes": 6.2,
+          "upperMinutes": 13.3
+        },
+        "weekday:21": {
+          "holdoutDays": 8,
+          "lowerMinutes": 5.0,
+          "trainingDays": 49,
+          "typicalMinutes": 6.2,
+          "upperMinutes": 13.5
+        },
+        "weekday:22": {
+          "holdoutDays": 8,
+          "lowerMinutes": 4.6,
+          "trainingDays": 49,
+          "typicalMinutes": 6.1,
+          "upperMinutes": 13.9
+        },
+        "weekday:23": {
+          "holdoutDays": 9,
+          "lowerMinutes": 3.7,
+          "trainingDays": 49,
+          "typicalMinutes": 5.6,
+          "upperMinutes": 12.8
+        },
+        "weekday:3": {
+          "holdoutDays": 10,
+          "lowerMinutes": 3.0,
+          "trainingDays": 47,
+          "typicalMinutes": 3.6,
+          "upperMinutes": 10.9
+        },
+        "weekday:4": {
+          "holdoutDays": 10,
+          "lowerMinutes": 3.0,
+          "trainingDays": 47,
+          "typicalMinutes": 3.4,
+          "upperMinutes": 8.6
+        },
+        "weekday:5": {
+          "holdoutDays": 10,
+          "lowerMinutes": 3.4,
+          "trainingDays": 47,
+          "typicalMinutes": 3.9,
+          "upperMinutes": 4.4
+        },
+        "weekday:6": {
+          "holdoutDays": 10,
+          "lowerMinutes": 4.6,
+          "trainingDays": 46,
+          "typicalMinutes": 5.1,
+          "upperMinutes": 8.3
+        },
+        "weekday:7": {
+          "holdoutDays": 8,
+          "lowerMinutes": 5.0,
+          "trainingDays": 47,
+          "typicalMinutes": 5.4,
+          "upperMinutes": 8.5
+        },
+        "weekday:8": {
+          "holdoutDays": 9,
+          "lowerMinutes": 5.0,
+          "trainingDays": 47,
+          "typicalMinutes": 5.6,
+          "upperMinutes": 13.8
+        },
+        "weekday:9": {
+          "holdoutDays": 9,
+          "lowerMinutes": 5.2,
+          "trainingDays": 47,
+          "typicalMinutes": 5.6,
+          "upperMinutes": 16.3
+        },
+        "weekend:0": {
+          "holdoutDays": 4,
+          "lowerMinutes": 4.0,
+          "trainingDays": 20,
+          "typicalMinutes": 5.2,
+          "upperMinutes": 15.9
+        },
+        "weekend:1": {
+          "holdoutDays": 4,
+          "lowerMinutes": 3.6,
+          "trainingDays": 20,
+          "typicalMinutes": 6.8,
+          "upperMinutes": 10.1
+        },
+        "weekend:10": {
+          "holdoutDays": 4,
+          "lowerMinutes": 5.3,
+          "trainingDays": 20,
+          "typicalMinutes": 6.3,
+          "upperMinutes": 12.1
+        },
+        "weekend:11": {
+          "holdoutDays": 4,
+          "lowerMinutes": 5.1,
+          "trainingDays": 19,
+          "typicalMinutes": 5.9,
+          "upperMinutes": 13.9
+        },
+        "weekend:12": {
+          "holdoutDays": 4,
+          "lowerMinutes": 5.4,
+          "trainingDays": 19,
+          "typicalMinutes": 5.9,
+          "upperMinutes": 12.0
+        },
+        "weekend:13": {
+          "holdoutDays": 3,
+          "lowerMinutes": 5.5,
+          "trainingDays": 18,
+          "typicalMinutes": 6.0,
+          "upperMinutes": 7.4
+        },
+        "weekend:14": {
+          "holdoutDays": 4,
+          "lowerMinutes": 5.7,
+          "trainingDays": 19,
+          "typicalMinutes": 6.2,
+          "upperMinutes": 7.9
+        },
+        "weekend:15": {
+          "holdoutDays": 4,
+          "lowerMinutes": 5.5,
+          "trainingDays": 18,
+          "typicalMinutes": 6.3,
+          "upperMinutes": 7.3
+        },
+        "weekend:16": {
+          "holdoutDays": 4,
+          "lowerMinutes": 5.7,
+          "trainingDays": 19,
+          "typicalMinutes": 6.6,
+          "upperMinutes": 10.5
+        },
+        "weekend:17": {
+          "holdoutDays": 4,
+          "lowerMinutes": 5.6,
+          "trainingDays": 19,
+          "typicalMinutes": 6.8,
+          "upperMinutes": 13.4
+        },
+        "weekend:18": {
+          "holdoutDays": 4,
+          "lowerMinutes": 5.8,
+          "trainingDays": 18,
+          "typicalMinutes": 6.6,
+          "upperMinutes": 8.6
+        },
+        "weekend:19": {
+          "holdoutDays": 4,
+          "lowerMinutes": 5.5,
+          "trainingDays": 18,
+          "typicalMinutes": 6.4,
+          "upperMinutes": 12.3
+        },
+        "weekend:2": {
+          "holdoutDays": 4,
+          "lowerMinutes": 3.4,
+          "trainingDays": 20,
+          "typicalMinutes": 6.7,
+          "upperMinutes": 20.0
+        },
+        "weekend:20": {
+          "holdoutDays": 3,
+          "lowerMinutes": 5.1,
+          "trainingDays": 18,
+          "typicalMinutes": 6.5,
+          "upperMinutes": 14.2
+        },
+        "weekend:21": {
+          "holdoutDays": 3,
+          "lowerMinutes": 5.2,
+          "trainingDays": 17,
+          "typicalMinutes": 6.1,
+          "upperMinutes": 10.3
+        },
+        "weekend:22": {
+          "holdoutDays": 3,
+          "lowerMinutes": 4.2,
+          "trainingDays": 16,
+          "typicalMinutes": 5.5,
+          "upperMinutes": 7.0
+        },
+        "weekend:23": {
+          "holdoutDays": 3,
+          "lowerMinutes": 3.5,
+          "trainingDays": 18,
+          "typicalMinutes": 4.4,
+          "upperMinutes": 9.7
+        },
+        "weekend:3": {
+          "holdoutDays": 4,
+          "lowerMinutes": 3.2,
+          "trainingDays": 20,
+          "typicalMinutes": 4.7,
+          "upperMinutes": 19.2
+        },
+        "weekend:4": {
+          "holdoutDays": 3,
+          "lowerMinutes": 3.0,
+          "trainingDays": 19,
+          "typicalMinutes": 4.3,
+          "upperMinutes": 18.6
+        },
+        "weekend:5": {
+          "holdoutDays": 4,
+          "lowerMinutes": 3.0,
+          "trainingDays": 20,
+          "typicalMinutes": 3.5,
+          "upperMinutes": 9.3
+        },
+        "weekend:6": {
+          "holdoutDays": 4,
+          "lowerMinutes": 3.3,
+          "trainingDays": 20,
+          "typicalMinutes": 3.7,
+          "upperMinutes": 4.6
+        },
+        "weekend:7": {
+          "holdoutDays": 4,
+          "lowerMinutes": 3.6,
+          "trainingDays": 20,
+          "typicalMinutes": 4.1,
+          "upperMinutes": 5.4
+        },
+        "weekend:8": {
+          "holdoutDays": 4,
+          "lowerMinutes": 4.1,
+          "trainingDays": 20,
+          "typicalMinutes": 5.2,
+          "upperMinutes": 14.3
+        },
+        "weekend:9": {
+          "holdoutDays": 4,
+          "lowerMinutes": 4.8,
+          "trainingDays": 19,
+          "typicalMinutes": 5.4,
+          "upperMinutes": 9.0
+        }
+      },
+      "trainingHourRows": 1602
+    }
   },
+  "generatedAt": "2026-12-12T02:30:59Z",
   "method": {
-    "kind": "weekday/weekend hourly medians of daily means",
-    "trainingCalendarDays": 70,
     "holdoutCalendarDays": 14,
-    "segmentOnly": true,
+    "kind": "weekday/weekend hourly medians of daily means",
     "notDoorToDoor": true,
-    "notLiveForecast": true
+    "notLiveForecast": true,
+    "segmentOnly": true,
+    "trainingCalendarDays": 70
   },
   "quality": {
-    "validHourRows": 0,
-    "invalidRows": 0,
+    "conflictRows": 0,
     "duplicateRows": 0,
-    "conflictRows": 0
+    "invalidRows": 213,
+    "validHourRows": 5485
   },
-  "crossings": {},
-  "reason": "No fresh, independently validated historical model is published yet."
+  "reason": "Validated historical patterns, never door-to-door travel predictions.",
+  "schemaVersion": "nyc-departure-evidence-v1",
+  "source": {
+    "ageHours": 0,
+    "datasetId": "i4gi-tjb9",
+    "latestObservationDate": "2026-12-11",
+    "url": "https://data.cityofnewyork.us/resource/i4gi-tjb9.json"
+  },
+  "state": "PARTIAL"
 }
