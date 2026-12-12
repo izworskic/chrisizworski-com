@@ -1385,6 +1385,13 @@
           ],
           "firstScreen": "Not re-scored: this is preview-image metadata and asset work, not a page-layout or visitor-journey redesign. The existing page first screen, seasonal modules, live data and safety layer are preserved.",
           "limitations": "This is same-agent expert judgment, not blind review, human testing, measured CTR, or evidence that Google will select the image. Owner browser inspection of the canonical Vercel preview remains pending."
+        },
+        "centralPR": {
+          "number": 2272,
+          "url": "https://github.com/izworskic/chrisizworski-com/pull/2272",
+          "state": "open",
+          "ownerBrowserInspection": "pending",
+          "productionVerification": "deferred until post-merge"
         }
       },
       "ownerRepository": "izworskic/michigan-ice-report"
