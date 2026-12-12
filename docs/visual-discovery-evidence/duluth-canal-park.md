@@ -1,11 +1,14 @@
 # Duluth Canal Park Visual Discovery — source and derivative evidence
 
-**Status:** Draft PR #2269; not merged. The updated crop has passed source/derivative and thumbnail inspection. Chris's final-head browser inspection is pending because the image bytes changed after his earlier preview inspection.
+**Status:** Merged and production-verified on December 11, 2026. PR #2269 merged at `0352d27c4b2249d9803f60aa0bf5f9d5b3be64d5`; production deployment `dpl_Gn5QYEa97jJ6iAS5tWGahciznxuV` reached READY.
 
 - **Owning repository:** `izworskic/chrisizworski-com`
 - **Canonical URL:** https://chrisizworski.com/duluth-canal-park/
 - **PR:** https://github.com/izworskic/chrisizworski-com/pull/2269
 - **Branch:** `agents/visual-discovery-duluth-canal-park-20261211`
+- **Implementation head:** `e5bea432dd64e24df00176b421a7507cf15e79c8`
+- **Merge commit:** `0352d27c4b2249d9803f60aa0bf5f9d5b3be64d5`
+- **Production deployment:** `dpl_Gn5QYEa97jJ6iAS5tWGahciznxuV` (READY; source main SHA `0352d27c4b2249d9803f60aa0bf5f9d5b3be64d5`)
 - **Catalog:** `config/visual-discovery.json`, ID `duluth-canal-park`
 
 ## Production diagnosis
@@ -85,11 +88,46 @@ Thumbnail files and the contact sheet are retained in `docs/visual-discovery-evi
 - Existing Duluth AIS, camera network, vessel map, source APIs and changing-conditions logic were not modified.
 - The one-time scan-edge renderer completed successfully in run #48901852229 and is removed from the final PR diff.
 
+## Live-cohort catalog precedent
+
+The main-branch catalog at `efd4b7a920ce074b3be9d4a651eaa63baead6efc` has the top-level status `draft source catalog; approved-source-candidate means source may be rendered, not release approved`. The seven already-live entries owned by this repository are all `approved-source-candidate`: `soo-locks`, `michigan-snow-totals`, `heirloom-tomatoes-michigan`, `michigan-ski-hills`, `great-lakes-freighter-tracking`, `northern-lights-michigan` and `welland-canal`. White Christmas is live in its separate owning repository, `izworskic/national-white-christmas`, and is not a central-catalog entry here.
+
+The merge-commit snapshots for PRs #2248, #2258, #2261, #2264, #2265, #2266 and #2267 all retain the same top-level draft status and use `approved-source-candidate` for the activated entry. Soo Locks already had that entry value before its merge; the other six moved from `queued-source-review` to `approved-source-candidate` in their respective merge commits. No live cohort entry transitioned to an `active` or `released` catalog state. The later Welland production-record commit `efd4b7a920ce074b3be9d4a651eaa63baead6efc` updated publication, owner-inspection and production evidence but left the per-entry and top-level catalog statuses unchanged.
+
+Duluth's PR-head catalog entry already uses `approved-source-candidate`, exactly matching the live-cohort convention. This is not a blocker; no new status, renderer filter or catalog-wide transition is warranted.
+
+## Owner exact-head preview inspection and publication approval
+
+Chris inspected the READY Vercel deployment for implementation head `e5bea432dd64e24df00176b421a7507cf15e79c8` (deployment `dpl_BodVQKhUmk6hiiMR5ExHGb8dbRkB`; preview host [chrisizworski-jb4mgdtfe](https://chrisizworski-jb4mgdtfe-izworski-gmailcoms-projects.vercel.app/)). His browser inspection passed:
+
+- The complete page rendered, including the hero, ship schedule, bridge status and Canal Cam.
+- The final owner inspection recorded in PR #2269's exact-head receipt (#7639944935) was at 6:04 PM CT and confirmed the live AIS/data layer remained intact, with no approaching ship confirmed at that observation. An earlier 5:41 PM CT observation recorded no approaching ships and bridge down / traffic flowing.
+- The visible archival caption, unknown-date / not-current-conditions disclosure, EPA GLNPO and U.S. Army Corps attribution, and “Built by Chris Izworski” attribution were present.
+- The social derivative loaded at 1200 × 630 and the Discover derivative at 1200 × 675. Both showed Edgar B. Speer beneath the Aerial Lift Bridge with both lighthouses.
+- The pale-cyan scan strip was absent after the crop correction.
+
+This is owner-provided browser evidence, not a claim of independent review. Chris explicitly approved publication and authorized the PR merge. PR #2269 has now merged; production verification is recorded below.
+
+## Production verification — PASS
+
+- **Merge:** PR #2269 squash-merged at `0352d27c4b2249d9803f60aa0bf5f9d5b3be64d5`.
+- **Production deployment:** Vercel deployment `dpl_Gn5QYEa97jJ6iAS5tWGahciznxuV`, state READY, target production, source main SHA `0352d27c4b2249d9803f60aa0bf5f9d5b3be64d5`, production alias `https://chrisizworski.com/`.
+- **Propagation checks:** cache-bypassing canonical-page checks at 6:30, 6:31 and 6:35 PM CT confirmed the production HTML and live data layer.
+- **Open Graph / Twitter:** both `og:image` and `twitter:image` resolve to [the social derivative](https://chrisizworski.com/assets/visual-discovery/duluth-canal-park-social.jpg); Open Graph declares JPEG and 1200 × 630.
+- **Robots:** `index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1` is present.
+- **JSON-LD:** `WebPage.primaryImageOfPage` resolves to the `ImageObject` whose `url` and `contentUrl` are [the Discover derivative](https://chrisizworski.com/assets/visual-discovery/duluth-canal-park-discover.jpg), 1200 × 675. The canonical Chris Person entity, public-domain licence, EPA GLNPO / U.S. Army Corps attribution, unknown capture date and not-current-conditions disclosure are present.
+- **Asset delivery:** fresh direct reads succeeded for both production image URLs; decoded dimensions are social 1200 × 630 and Discover 1200 × 675.
+- **Visible identity and historical truth:** the page displays the archival caption/disclosure, EPA GLNPO / U.S. Army Corps credit and “Built by Chris Izworski”.
+- **Live data:** at 6:35 PM CT, the live AIS layer reported 10 nearby AIS reports and 0 supported passage candidates. The page explicitly said no approaching ship was confirmed and that this is not a zero-traffic report. Earlier 6:30–6:31 PM CT rechecks surfaced BAIE COMEAU as one supported candidate, showing the feed refreshes rather than serving a fixed fixture. The camera network was present with 19 feeds, 15 sites and 3 viewing spots; video is intentionally user-initiated.
+- **Catalog:** production main retains the cohort convention: top-level `draft source catalog; approved-source-candidate means source may be rendered, not release approved`; Duluth per-entry status `approved-source-candidate`.
+
 ## Operating systems and release gates
 
 - **Experience OS:** truthful archival visual; no implication that the photo is live; scan border removed; subject legibility verified at thumbnail sizes.
 - **Product Engineering OS:** original-byte verification, exact pixel-edge review, derivative dimensions/hashes, six thumbnail artifacts, metadata/schema regression tests, final-head CI and hosted preview gates.
 - **change-intake:** central repository owns this canonical page and catalog entry; scope remains Duluth-only. No other PR or product is changed.
 - **Image/thumbnail checks:** PASS.
-- **Owner preview inspection:** previous head `ba9107f04d162765e284ae2849d617ac12909489` passed, but its image assets have now changed. Final-head owner inspection is pending.
-- **Merge:** not performed; wait for final-head owner inspection and explicit release gate completion.
+- **Owner preview inspection:** PASS — Chris inspected the READY preview for implementation head `e5bea432dd64e24df00176b421a7507cf15e79c8` (deployment `dpl_BodVQKhUmk6hiiMR5ExHGb8dbRkB`, preview host `chrisizworski-jb4mgdtfe-izworski-gmailcoms-projects.vercel.app`). The full page, live AIS/bridge/camera layer, visible archival disclosure and credits, Chris attribution, 1200 × 630 social image, 1200 × 675 Discover image and clean scan edge passed Chris's browser inspection. This is owner-supplied evidence, not an independent review.
+- **Publication approval:** APPROVED by Chris Izworski on 2026-12-11; owner explicitly authorized merge after the exact-head preview inspection.
+- **Merge:** PASS — PR #2269 merged at `0352d27c4b2249d9803f60aa0bf5f9d5b3be64d5`.
+- **Production verification:** PASS — READY deployment, canonical metadata, both derivatives and live data layer verified as recorded above.

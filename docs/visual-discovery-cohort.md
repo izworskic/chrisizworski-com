@@ -2,23 +2,23 @@
 
 ## Current activation status — December 11, 2026
 
-Eight of the ten central cohort activations are now merged and live: Soo Locks, Michigan Snow Totals, Heirloom Tomatoes, Michigan Ski Hills, White Christmas, Great Lakes Freighter Tracking, Northern Lights, and Welland Canal. White Christmas is owned by `izworskic/national-white-christmas` and was correctly activated through that owning repository; do not edit its mirror in this repository.
+Nine of the ten central cohort activations are now merged and live: Soo Locks, Michigan Snow Totals, Heirloom Tomatoes, Michigan Ski Hills, White Christmas, Great Lakes Freighter Tracking, Northern Lights, Welland Canal, and Duluth Canal Park. White Christmas is owned by `izworskic/national-white-christmas` and was correctly activated through that owning repository; do not edit its mirror in this repository.
 
-**Completed immediately before the next activation:** Welland Canal, canonical [`/welland-canal/`](https://chrisizworski.com/welland-canal/), is merged and production-verified in `izworskic/chrisizworski-com` (PR #2267; merge commit `38626b53825152270d837610f4022d043dfb428b`).
+**Completed immediately before the next activation:** Duluth Canal Park, canonical [`/duluth-canal-park/`](https://chrisizworski.com/duluth-canal-park/), is merged and production-verified in `izworskic/chrisizworski-com` (PR #2269; implementation head `e5bea432dd64e24df00176b421a7507cf15e79c8`; merge commit `0352d27c4b2249d9803f60aa0bf5f9d5b3be64d5`; production deployment `dpl_Gn5QYEa97jJ6iAS5tWGahciznxuV`, READY).
 
-**Next in owner-directed sequence:** Duluth Canal Park. It is not part of the completed Welland Canal release or this status update.
+**Next in owner-directed sequence:** Michigan Ice. Duluth Canal Park is now merged and production-verified; this status block records that release.
 
-**Change-intake:** at intake, two open PRs were checked (#2263 and #2259); neither overlapped the Welland page, assets, catalog, image sitemap or tests. PR #2259 remains explicitly out of scope and untouched. The Welland activation branch was `agents/visual-discovery-welland-canal-20261211`. At merge, exact head `2ec6a0ee3fd067c6b529e188bbf78dcabdd83b8f` was 24 commits ahead / 0 behind main, mergeable, and had 10/10 terminal-success pull-request workflows plus both Vercel checks successful. Chris confirmed the exact-head preview. PR #2267 was marked ready and squash-merged; merge commit `38626b53825152270d837610f4022d043dfb428b`. Production deployment `dpl_6b4ZTYqcMZeBbrBxSoQprCAEi8QC` reached READY and the canonical page, metadata, live map/AIS presentation and both derivative URLs were independently verified. The temporary renderer workflow was removed before PR creation and is absent from the final PR diff.
+**Change-intake:** before PR #2269, two open PRs were checked (#2263 and #2259); neither overlapped the Duluth page, assets, catalog, image sitemap or tests. PR #2259, Isle Royale and PR #2205 remain untouched. Implementation PR #2269 at exact head `e5bea432dd64e24df00176b421a7507cf15e79c8` passed terminal exact-head CI (run #48902156123), and its Vercel preview reached READY; Chris confirmed the final preview and authorized merge. PR #2269 was squash-merged at `0352d27c4b2249d9803f60aa0bf5f9d5b3be64d5`. Production deployment `dpl_Gn5QYEa97jJ6iAS5tWGahciznxuV` reached READY and the canonical page, metadata, live AIS/camera presentation and both derivative URLs were verified. This post-merge evidence follow-up changes only the catalog and Markdown cohort/evidence records; no page HTML, assets, metadata, runtime, tests, routes, ads or workflows change.
 
-**Scope and visual truth:** this activation changes Welland's preview metadata, the dated hero caption, dedicated static social/Discover derivatives, image-sitemap entry, catalog/evidence records and regression tests only. It does not change the live AIS feed, Seaway order-of-turn links, viewing intelligence, camera embeds, map, visitor controls, ads, analytics or canonical route. The selected photograph shows Algoberta entering Lock 3 on July 25, 2024; it is a dated photograph, not a live camera view or current vessel position. The photographer's CC BY-SA 4.0 licence, source and credit are retained, and the adapted derivatives remain ShareAlike.
+**Scope and visual truth:** implementation PR #2269 changed Duluth's title/description, social metadata, JSON-LD Discover image, dedicated static derivatives, image-sitemap entry, catalog/evidence records and regression tests. It did not change the live AIS feed, camera network, vessel map, data APIs, bridge logic, visitor controls, ads, analytics or canonical route. The selected photograph depicts Edgar B. Speer beneath Duluth's Aerial Lift Bridge from the EPA GLNPO collection; the public-domain determination and U.S. Army Corps of Engineers author credit are retained, the photographer is unknown, and the capture date is unknown. Visible caption/alt/JSON-LD disclose that it is archival and does not show current conditions or live vessel positions. This post-merge follow-up changes only catalog/evidence/cohort records.
 
-The original priority audit and earlier activation notes below are retained as historical context. This current activation block and the Welland evidence record supersede stale earlier "current activation" wording.
+The original priority audit and earlier activation notes below are retained as historical context. This current activation block and the Duluth evidence record supersede stale earlier "current activation" wording.
 
 Historical Northern Lights change-intake record (superseded): three open PRs inspected (#2263, #2262 and #2259); no overlapping cohort page or OS-doc work. Two PR slots remain under the five-open-PR cap. Current main is 4a0350aa; the prior photo-evidence commit was rebased onto it before implementation. Current private daily growth snapshot NOT MEASURED. November Google Search Console report delivered December 8 inspected privately: Soo Locks is the top click performer; heirloom tomatoes and Welland are top performers and rising; Great Lakes ship tracker query is rising. December 8 site report indicates White Christmas, Snow Totals and heirloom tomato interest. Page-level impressions, CTR and attributable revenue remain NOT MEASURED. Revised provisional order prioritizes observed performance, seasonal relevance and image deficiency. Existing winter pilot already has two distinct assets; do not duplicate. Soo Locks page 1 is live; Michigan Snow Totals page 2 was completed and merged December 11. At that time, the owner-directed activation was Heirloom Tomatoes and Michigan Ski Hills was deferred until PR #2246 merged; that prior change was limited to the Heirloom Tomatoes page and its supporting files.
 
 ## Owner-directed activation order (2026-12-11)
 
-Soo Locks (done/live) → Michigan Snow Totals (done/live) → Heirloom Tomatoes (done/live) → Michigan Ski Hills (done/live) → White Christmas (done/live; separate owning repository) → Great Lakes Freighter Tracking (done/live) → Northern Lights (done/live) → Welland Canal (done/live) → Duluth Canal Park (next) → Michigan Ice. This activation does not touch the White Christmas mirror, PR #2259, or any other tool page.
+Soo Locks (done/live) → Michigan Snow Totals (done/live) → Heirloom Tomatoes (done/live) → Michigan Ski Hills (done/live) → White Christmas (done/live; separate owning repository) → Great Lakes Freighter Tracking (done/live) → Northern Lights (done/live) → Welland Canal (done/live) → Duluth Canal Park (done/live; PR #2269) → Michigan Ice (next). This post-merge evidence follow-up does not touch the White Christmas mirror, PR #2259, Isle Royale or PR #2205.
 
 | Priority | Canonical | Current evidence | Art direction and visitor decision | Existing source / visual evidence |
 | --- | --- | --- | --- | --- |
@@ -31,7 +31,7 @@ Soo Locks (done/live) → Michigan Snow Totals (done/live) → Heirloom Tomatoes
 | 7 | /michigan-ski-hills/ | merged and live; source and rights verified; six 160/390/600 px thumbnails reviewed PASS; max-image-preview:large and Person identity preserved | photo-led archival preview of The Highlands; historical, not current conditions |
 | 8 | /michigan-ice/ | pilot dedicated dated chart; preserve unless better | observed ice by lake, not ice thickness/safety | [existing historical chart](../public/assets/search/michigan-ice-cover-historical-2025-02-21.jpg); [pilot provenance](winter-search-image-preview-pilot.md) |
 | 9 | /frozen-lighthouses-michigan/ | pilot dedicated rights-cleared WebP | photo-led historical ice-covered light; future spray outlook separate | [existing photo](../public/assets/frozen-lighthouse-photos/st-joseph-winter-1280.webp); [pilot provenance](winter-search-image-preview-pilot.md) |
-| 10 | /duluth-canal-park/ | external Wikimedia URL | recognizable canal and viewing/arrival decision, rights-cleared local copy if verified | [existing tool evidence](shipping-growth-2026-11-09/duluth-monitor.png) |
+| 10 | /duluth-canal-park/ | merged and live; public-domain EPA GLNPO source; dedicated social/Discover derivatives; six thumbnails PASS; production metadata and image delivery verified | recognizable canal and viewing/arrival decision; archival, not current conditions | [source, rights, derivative and production evidence](visual-discovery-evidence/duluth-canal-park.md); [live tool](https://chrisizworski.com/duluth-canal-park/) |
 
 White Christmas is now merged and live through its separate owning repository, `izworskic/national-white-christmas`. Do not edit its mirror here. Mackinac Bridge remains outside this ten-tool cohort. Re-rank against available private Search Console, AdSense and comparable seasonal signals before page activation. This set is not a measured top-ten claim.
 
@@ -89,7 +89,7 @@ The public canonical still served the old og:image and twitter:image reference t
 
 ## Owner-directed activation order — current sequence (December 11, 2026)
 
-This explicit owner sequence supersedes the provisional intake ranking above for release sequencing only; it is not a measured ranking. Seven of ten activations are complete and live. Northern Lights has merged and is live; Welland Canal is the current activation and must pass its PR, exact-head CI and owner-preview gates before any subsequent page begins.
+This explicit owner sequence supersedes the provisional intake ranking above for release sequencing only; it is not a measured ranking. Nine of ten activations are complete and live. Duluth Canal Park has merged and is production-verified; Michigan Ice is the remaining activation in this sequence.
 
 1. /soo-locks/ — done/live.
 2. /michigan-snow-totals/ — done/live.
@@ -99,10 +99,10 @@ This explicit owner sequence supersedes the provisional intake ranking above for
 6. /great-lakes-freighter-tracking/ — done/live through `izworskic/chrisizworski-com`.
 7. /northern-lights-michigan/ — current activation through `izworskic/chrisizworski-com`.
 8. /welland-canal/.
-9. /duluth-canal-park/.
-10. /michigan-ice/.
+9. /duluth-canal-park/ — done/live.
+10. /michigan-ice/ — next.
 
-Soo Locks page 1 is live. Snow Totals page 2 is the current draft PR; pages 3–10 remain queued. This change modifies only Snow Totals and its supporting source, image, manifest, test and evidence files.
+Soo Locks, Snow Totals, Heirloom Tomatoes, Michigan Ski Hills, White Christmas, Great Lakes Freighter Tracking, Northern Lights, Welland Canal and Duluth Canal Park are done/live. Michigan Ice is the remaining activation in the owner-directed sequence. The older Snow Totals draft note above is historical context.
 
 
 ## Michigan Snow Totals: page 2 source and metadata activation (2026-12-11)
