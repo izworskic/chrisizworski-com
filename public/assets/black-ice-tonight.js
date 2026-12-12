@@ -77,7 +77,8 @@
     var facts = [];
     if (d.observed) facts.push('Last report at ' + d.observed.station + ' (' + Math.round(d.observed.km) + ' km away): ' + d.observed.latestF + '°F, ' + (d.observed.latestText || 'no weather noted').toLowerCase() + (d.observed.rainLast12hIn > 0 ? '; ' + d.observed.rainLast12hIn + ' in of rain in the last 12 hours' : '') + '.');
     if (d.alerts.length) facts.push('Active NWS alerts: ' + d.alerts.map(function (a) { return a.event; }).join(', ') + '.');
-    else if (d.alertsStatus === 'ok') facts.push('No winter alerts from the National Weather Service for this spot right now.');
+    // Answers cached before alertsStatus existed carry only the degraded flag.
+    else if (d.alertsStatus === 'ok' || (d.alertsStatus == null && !d.degraded)) facts.push('No winter alerts from the National Weather Service for this spot right now.');
     else facts.push('We could not check National Weather Service alerts just now, so this answer may be missing a warning. Check the full NWS forecast below.');
     text('biFacts', facts.join(' '));
 
