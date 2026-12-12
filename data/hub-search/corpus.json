@@ -1993,6 +1993,16 @@
    "href": "/michigan-snow-day-map/"
   },
   {
+   "id": "black-ice-tonight",
+   "title": "Black Ice Tonight?",
+   "tags": "winter weather roads ice safety",
+   "place": "",
+   "kind": "NWS forecast, hourly",
+   "description": "The risk of black ice on roads, bridges and overpasses tonight or this morning for any U.S. town, how it would form (freezing rain, refreeze, frost or meltwater), and the hours bridges drop below freezing.",
+   "months": "11,12,1,2,3",
+   "href": "/black-ice-tonight/"
+  },
+  {
    "id": "days-getting-longer",
    "title": "Are the Days Getting Longer?",
    "tags": "winter weather sun daylight",

@@ -5865,6 +5865,37 @@
       }
     },
     {
+      "id": "black-ice-tonight",
+      "name": "Black Ice Tonight?",
+      "canonical": "https://chrisizworski.com/black-ice-tonight/",
+      "aliases": [],
+      "kind": "focused-live-acquisition",
+      "cluster": "winter-weather",
+      "primaryIntent": "Will there be black ice tonight or this morning: road and bridge ice risk, how it forms and when bridges freeze, for any U.S. town",
+      "seasons": [
+        11,
+        12,
+        1,
+        2,
+        3
+      ],
+      "geographies": [
+        "united-states"
+      ],
+      "personas": [
+        "commuter",
+        "parent"
+      ],
+      "networkRole": "destination",
+      "searchTreatment": {
+        "status": "launch",
+        "note": "Owner-directed winter acquisition tool. Owns black-ice-tonight and icy-roads-tomorrow-morning intent; does not own school closings (Snow Day Calculator) or driveway salt amounts (Driveway Ice Melt Calculator)."
+      },
+      "searchEvidence": {
+        "status": "not-measured"
+      }
+    },
+    {
       "id": "national-park-timed-entry",
       "name": "2027 National Park Timed Entry & Permit Calculator",
       "canonical": "https://chrisizworski.com/national-park-timed-entry/",
@@ -10134,6 +10165,30 @@
       "strength": "optional",
       "surface": "solstice-week",
       "reason": "The shortest day falls in Christmas week, when the White Christmas odds are the other seasonal question."
+    },
+    {
+      "from": "black-ice-tonight",
+      "to": "snow-day-calculator",
+      "type": "decision-next",
+      "strength": "optional",
+      "surface": "school-morning",
+      "reason": "Parents checking icy roads for the morning drive also want the chance school is closed or delayed."
+    },
+    {
+      "from": "black-ice-tonight",
+      "to": "driveway-ice-melt-calculator",
+      "type": "decision-next",
+      "strength": "optional",
+      "surface": "home-ice",
+      "reason": "A night with ice on the roads is also the night to treat the driveway and walk."
+    },
+    {
+      "from": "snow-day-calculator",
+      "to": "black-ice-tonight",
+      "type": "decision-next",
+      "strength": "optional",
+      "surface": "morning-roads",
+      "reason": "When school is likely on, the next question is whether the drive in will be icy."
     }
   ],
   "cannibalizationGroups": [
