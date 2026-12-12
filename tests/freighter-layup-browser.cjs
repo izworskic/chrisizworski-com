@@ -297,6 +297,10 @@ async function run(){
       check(await page.locator('.layup-pin').count()===0,size.name+': departed vessel removed from occupied winter harbor map');
       check(await page.locator('[data-ship]').count()===0,size.name+': departed vessel removed from current berth cards');
       check((await page.locator('#winter-feed').textContent()).includes('departed winter layup'),size.name+': departure preserved in source timeline');
+      check((await page.locator('#season-note').textContent()).includes('no active winter berths remain'),size.name+': all-departed season is not mislabeled as no reports');
+      check((await page.locator('#map-intro').textContent()).includes('No active winter berths remain'),size.name+': map distinguishes departed vessels from an unreported season');
+      check(!(await page.locator('#map-intro').textContent()).includes('No dated layup records have been reported'),size.name+': existing dated arrivals are not erased by departure');
+      check((await page.locator('#map-status').textContent()).toLowerCase().includes('no active winter berths remain'),size.name+': map footer reflects dated departures rather than an empty ledger');
 
       // A confirmed arrival in one harbor does not confirm an unverified move
       // to one of the other eight candidate harbor areas.
