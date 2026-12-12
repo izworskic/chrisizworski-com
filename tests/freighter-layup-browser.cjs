@@ -137,6 +137,7 @@ async function run(){
       if(size.width<=390)check(pillLayout.rows>1,size.name+': narrow-screen filter pills wrap onto multiple rows');
       check(await page.locator('.layup-pin').count()===18,size.name+': eighteen source-dated historical harbor map markers');
       check(await page.locator('.atlas-harbor-column').isHidden(),size.name+': no empty harbor notebook panel');
+      await page.locator('#layup-map').scrollIntoViewIfNeeded();
       const pinBounds=await page.locator('.layup-pin').first().evaluate(el=>{const p=el.getBoundingClientRect(),m=document.querySelector('#layup-map').getBoundingClientRect(),x=p.left+p.width/2,y=p.top+p.height/2,hit=document.elementFromPoint(x,y);return {centerInside:x>=m.left&&x<=m.right&&y>=m.top&&y<=m.bottom,hit:hit===el||el.contains(hit),center:{x,y},map:{left:m.left,right:m.right,top:m.top,bottom:m.bottom}}});
       check(pinBounds.centerInside&&pinBounds.hit,size.name+': map pin center is visible and hit-testable '+JSON.stringify(pinBounds));
       await page.locator('.layup-pin').first().click();
