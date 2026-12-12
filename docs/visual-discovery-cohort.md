@@ -42,7 +42,7 @@ The images below are existing source evidence, not newly released share images. 
 | --- | --- |
 | ![Existing snow map evidence](visual-pilots/michigan-snow-totals/after-map-1280.png) | ![Existing aurora evidence](experience-briefs/aurora-comparison/after-1280.webp) |
 | **Soo Locks** | **Michigan Ice** |
-| ![Existing Soo Locks evidence](../artifacts/soo-lock-watch/evidence/after-lock-watch-1280.png) | ![Selected Tawas Bay NOAA photograph](../assets/visual-discovery/michigan-ice-source.webp) |
+| ![Existing Soo Locks evidence](../artifacts/soo-lock-watch/evidence/after-lock-watch-1280.png) | ![Selected Tawas Bay NOAA photograph](../public/assets/visual-discovery/michigan-ice-source.webp) |
 | **Frozen Lighthouses** | **Duluth** |
 | ![Historical St. Joseph winter photo](../public/assets/frozen-lighthouse-photos/st-joseph-winter-1280.webp) | ![Existing Duluth evidence](shipping-growth-2026-11-09/duluth-monitor.png) |
 | **Welland** | **Mackinac** |
