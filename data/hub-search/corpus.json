@@ -1993,6 +1993,16 @@
    "href": "/michigan-snow-day-map/"
   },
   {
+   "id": "snow-storm-timeline",
+   "title": "When Will It Snow?",
+   "tags": "winter weather snow forecast",
+   "place": "",
+   "kind": "NWS and WPC forecasts, hourly",
+   "description": "When the next snow starts, its heaviest hours, when it ends and how much falls for any U.S. town, with inches by morning, the commutes it hits and the Weather Prediction Center's odds of 4, 8 or 12 inches.",
+   "months": "11,12,1,2,3",
+   "href": "/snow-storm-timeline/"
+  },
+  {
    "id": "black-ice-tonight",
    "title": "Black Ice Tonight?",
    "tags": "winter weather roads ice safety",

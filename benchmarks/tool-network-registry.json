@@ -5896,6 +5896,37 @@
       }
     },
     {
+      "id": "snow-storm-timeline",
+      "name": "When Will It Snow?",
+      "canonical": "https://chrisizworski.com/snow-storm-timeline/",
+      "aliases": [],
+      "kind": "focused-live-acquisition",
+      "cluster": "winter-snow",
+      "primaryIntent": "When will the snow start and stop: start, heaviest hours, end, amount, inches by morning and odds of a big storm for any U.S. town",
+      "seasons": [
+        11,
+        12,
+        1,
+        2,
+        3
+      ],
+      "geographies": [
+        "united-states"
+      ],
+      "personas": [
+        "commuter",
+        "parent"
+      ],
+      "networkRole": "destination",
+      "searchTreatment": {
+        "status": "launch",
+        "note": "Owner-directed winter acquisition tool from the 2026-12-12 opportunity scout. Owns snow start and stop timing intent; does not own observed totals after a storm (Michigan Snow Totals), school closings (Snow Day Calculator) or road ice (Black Ice Tonight)."
+      },
+      "searchEvidence": {
+        "status": "not-measured"
+      }
+    },
+    {
       "id": "national-park-timed-entry",
       "name": "2027 National Park Timed Entry & Permit Calculator",
       "canonical": "https://chrisizworski.com/national-park-timed-entry/",
@@ -10189,6 +10220,38 @@
       "strength": "optional",
       "surface": "morning-roads",
       "reason": "When school is likely on, the next question is whether the drive in will be icy."
+    },
+    {
+      "from": "snow-storm-timeline",
+      "to": "snow-day-calculator",
+      "type": "decision-next",
+      "strength": "optional",
+      "surface": "overnight-snow",
+      "reason": "Snow falling overnight before a school morning leads straight to the closing question."
+    },
+    {
+      "from": "snow-storm-timeline",
+      "to": "black-ice-tonight",
+      "type": "decision-next",
+      "strength": "optional",
+      "surface": "commute",
+      "reason": "A storm ending near freezing leaves the drive in at risk of refreezing slush."
+    },
+    {
+      "from": "snow-storm-timeline",
+      "to": "michigan-snow-totals",
+      "type": "decision-next",
+      "strength": "optional",
+      "surface": "after-the-storm",
+      "reason": "Michigan visitors can compare the forecast with official snowfall reports once the storm ends."
+    },
+    {
+      "from": "snow-storm-timeline",
+      "to": "roof-snow-load-ice-dam-by-zip",
+      "type": "decision-next",
+      "strength": "optional",
+      "surface": "big-storm",
+      "reason": "After a big storm the next question is whether the snow on the roof is too heavy."
     }
   ],
   "cannibalizationGroups": [

@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en-US">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>When Will It Snow? Snow Start and Stop Times by Town</title>
+<meta name="description" content="When will the snow start and stop where you live? Hour-by-hour timing, the heaviest hours, inches by morning and the odds of 4, 8 or 12 inches.">
+<link rel="canonical" href="https://chrisizworski.com/snow-storm-timeline/">
+<meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1">
+<meta name="theme-color" content="#16324a">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Chris Izworski">
+<meta property="og:title" content="When Will It Snow? Snow Start and Stop Times by Town">
+<meta property="og:description" content="When the snow starts, when it is heaviest, when it ends and how much, for any U.S. town, from the National Weather Service forecast.">
+<meta property="og:url" content="https://chrisizworski.com/snow-storm-timeline/">
+<meta property="og:image" content="https://chrisizworski.com/og-image.png">
+<meta property="og:image:alt" content="Chris Izworski winter weather tools">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="When Will It Snow? Snow Start and Stop Times by Town">
+<meta name="twitter:description" content="When the snow starts and stops, and how much, for any U.S. town.">
+<meta name="twitter:image" content="https://chrisizworski.com/og-image.png">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<link rel="stylesheet" href="/assets/snow-storm-timeline.css?v=20261212-v1">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Person",
+      "@id": "https://chrisizworski.com/#person",
+      "name": "Chris Izworski",
+      "url": "https://chrisizworski.com/",
+      "homeLocation": { "@type": "Place", "name": "Bay City, Michigan" }
+    },
+    {
+      "@type": "WebPage",
+      "@id": "https://chrisizworski.com/snow-storm-timeline/#page",
+      "url": "https://chrisizworski.com/snow-storm-timeline/",
+      "name": "When Will It Snow? Snow Start and Stop Times by Town",
+      "description": "Snow start, heaviest hours, end and amount for any U.S. town from the NWS forecast grid, with Weather Prediction Center odds of 4, 8 and 12 inches, current station weather and active alerts.",
+      "dateModified": "2026-12-12",
+      "inLanguage": "en-US",
+      "author": { "@id": "https://chrisizworski.com/#person" },
+      "publisher": { "@id": "https://chrisizworski.com/#person" },
+      "isPartOf": { "@id": "https://chrisizworski.com/#website" }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://chrisizworski.com/" },
+        { "@type": "ListItem", "position": 2, "name": "Tools", "item": "https://chrisizworski.com/tools/" },
+        { "@type": "ListItem", "position": 3, "name": "Snow Storm Timeline", "item": "https://chrisizworski.com/snow-storm-timeline/" }
+      ]
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<header class="site-header">
+  <a class="site-name" href="/">Chris Izworski</a>
+  <nav class="site-nav" aria-label="Primary navigation">
+    <a href="/">Home</a>
+    <a href="/tools/">Tools</a>
+    <a href="/guides/">Guides</a>
+    <a href="/great-lakes/">Great Lakes</a>
+    <a href="/about/">About</a>
+  </nav>
+</header>
+
+<main id="main">
+  <section class="st-hero">
+    <p class="kicker">Free · National Weather Service and WPC forecasts · any U.S. town</p>
+    <h1>When Will It Snow?</h1>
+    <p class="st-lede">Enter your town or ZIP code to see when the next snow starts, when it comes down hardest, when it ends and how much falls, plus how much is on the ground by morning and the forecasters' odds of 4, 8 or 12 inches.</p>
+  </section>
+
+  <section class="st-tool" aria-labelledby="st-tool-title" data-no-ads>
+    <h2 id="st-tool-title" class="sr-only">Check your town</h2>
+    <form class="st-form" id="stForm" role="search" autocomplete="off">
+      <label for="stPlace">Town, city or ZIP code (U.S.)</label>
+      <div class="st-row">
+        <input id="stPlace" name="q" type="search" inputmode="search" placeholder="Buffalo, NY or 14202" maxlength="100" required>
+        <button type="submit" class="st-go">Check</button>
+      </div>
+      <button type="button" class="st-locate" id="stLocate">Use my location</button>
+    </form>
+
+    <div class="st-result" id="stResult" aria-live="polite" hidden>
+      <p class="st-place" id="stPlaceName"></p>
+      <p class="st-headline" id="stHeadline" data-state="none"></p>
+      <p class="st-now" id="stNow"></p>
+      <div id="stStorm" hidden>
+        <h3>The next snow</h3>
+        <ul class="st-facts" id="stFacts"></ul>
+        <p class="st-shovel" id="stShovel" hidden></p>
+      </div>
+      <p class="st-later" id="stLater"></p>
+      <h3>Snow by the hour, next 3 days</h3>
+      <div class="st-bars" id="stBars" role="img" aria-label="Forecast snowfall for each hour over the next three days"></div>
+      <p class="st-caption">Blue bars are forecast snow per hour. Purple means rain, sleet or freezing rain is mixed in. Labels mark midnight and noon.</p>
+      <div id="stAlertsWrap" hidden>
+        <h3>National Weather Service alerts</h3>
+        <ul class="st-alerts" id="stAlerts"></ul>
+      </div>
+      <div id="stOddsWrap" hidden>
+        <h3>Odds of a big storm (Weather Prediction Center)</h3>
+        <div class="st-table-wrap">
+          <table class="st-odds">
+            <thead><tr><th scope="col">Period</th><th scope="col">Over 4 in</th><th scope="col">Over 8 in</th><th scope="col">Over 12 in</th><th scope="col">Ice over 0.25 in</th></tr></thead>
+            <tbody id="stOdds"></tbody>
+          </table>
+        </div>
+      </div>
+      <p class="st-meta" id="stMeta"></p>
+    </div>
+    <p class="st-status" id="stStatus" role="status"></p>
+    <nav class="st-picks" aria-label="Snow timing for example towns">
+      <span>Try:</span>
+      <a href="?q=Detroit%2C%20MI">Detroit</a>
+      <a href="?q=Grand%20Rapids%2C%20MI">Grand Rapids</a>
+      <a href="?q=Lansing%2C%20MI">Lansing</a>
+      <a href="?q=Bay%20City%2C%20MI">Bay City</a>
+      <a href="?q=Traverse%20City%2C%20MI">Traverse City</a>
+      <a href="?q=Marquette%2C%20MI">Marquette</a>
+      <a href="?q=Chicago%2C%20IL">Chicago</a>
+      <a href="?q=Minneapolis%2C%20MN">Minneapolis</a>
+      <a href="?q=Milwaukee%2C%20WI">Milwaukee</a>
+      <a href="?q=Buffalo%2C%20NY">Buffalo</a>
+      <a href="?q=Syracuse%2C%20NY">Syracuse</a>
+      <a href="?q=Erie%2C%20PA">Erie</a>
+      <a href="?q=Pittsburgh%2C%20PA">Pittsburgh</a>
+      <a href="?q=Cleveland%2C%20OH">Cleveland</a>
+      <a href="?q=Indianapolis%2C%20IN">Indianapolis</a>
+      <a href="?q=Des%20Moines%2C%20IA">Des Moines</a>
+      <a href="?q=Denver%2C%20CO">Denver</a>
+      <a href="?q=Salt%20Lake%20City%2C%20UT">Salt Lake City</a>
+      <a href="?q=Boston%2C%20MA">Boston</a>
+      <a href="?q=New%20York%2C%20NY">New York</a>
+      <a href="?q=Philadelphia%2C%20PA">Philadelphia</a>
+      <a href="?q=Washington%2C%20DC">Washington</a>
+      <a href="?q=Burlington%2C%20VT">Burlington</a>
+      <a href="?q=Portland%2C%20ME">Portland</a>
+    </nav>
+    <noscript><p class="st-status">This checker needs JavaScript. The National Weather Service forecast for your area is at <a href="https://www.weather.gov/">weather.gov</a>.</p></noscript>
+  </section>
+
+  <section class="st-answers" aria-labelledby="st-when">
+    <h2 id="st-when">When will the snow start?</h2>
+    <p>The checker above reads the National Weather Service forecast for your exact spot, about a 1.5-mile grid square, and finds the first hour when snow is likely to accumulate. Start times are the least certain part of any snow forecast: the leading edge of a storm can arrive two or three hours earlier or later than forecast, and the first hour or two is often light or mixed with rain. If you need to be somewhere, plan on the early side and check again as the storm gets closer, because the forecast updates several times a day.</p>
+
+    <h2>When will the snow stop?</h2>
+    <p>The end time is the last hour in the forecast with accumulating snow, allowing for short breaks of up to three hours inside a storm. Many storms end with a tail of light snow or flurries that adds little, so the useful question is often when the heavy part ends. That is why the page shows the heaviest three hours separately. Lake effect snow behaves differently: it can stop and start for a day or more and shift a few miles at a time, so a town 10 miles away can get a very different total.</p>
+
+    <h2>How much snow will we get?</h2>
+    <p>The total is the National Weather Service forecast for your grid square, added up over the storm. A single number hides real uncertainty, so the page also shows the Weather Prediction Center's odds that more than 4, 8 or 12 inches fall in each 24-hour period, ending at 7 a.m. Eastern. WPC draws those odds as zones of at least 10, 40 and 70 percent. A 40 percent chance of more than 8 inches is a real signal even when the point forecast says 6.</p>
+
+    <h2>Will the snow be done before the morning commute?</h2>
+    <p>The page lists any morning (6 to 9 a.m.) or evening (4 to 7 p.m.) commute that falls during the storm and how much snow is forecast to fall during it, plus how much is on the ground by 7 a.m. Snow during the commute matters more than the total. One inch falling at 7 a.m. on untreated roads causes more crashes than six inches that end at midnight and get plowed. If temperatures are near freezing, check the black ice risk for the drive in too.</p>
+
+    <h2>When should I shovel?</h2>
+    <p>For storms under about 6 inches, one clearing after the snow ends is usually enough. For bigger storms, clearing once when about half has fallen and again at the end keeps each pass light, which matters because heavy shoveling in the cold strains the heart. Wet snow near 32°F can weigh two to three times as much as the same depth of fluffy snow at 15°F. Push rather than lift when you can, take breaks, and if you have heart trouble, ask your doctor before you shovel.</p>
+
+    <h2>Where does this data come from?</h2>
+    <p>Four public sources, all checked when you ask: the National Weather Service hourly forecast grid for your point (snowfall, chance of precipitation, weather type, temperature and wind gusts), the Weather Prediction Center's probabilistic winter outlook, the latest observation from the nearest National Weather Service reporting station, and active NWS winter alerts. Nothing about you is stored except the last town you checked, on your own device. The answer is cached for 15 minutes, so it can trail a brand-new forecast by a few minutes.</p>
+  </section>
+
+  <section class="st-related" aria-labelledby="st-related-title">
+    <h2 id="st-related-title">More winter tools</h2>
+    <ul>
+      <li><a href="/snow-day-calculator/">Snow Day Calculator</a>: the chance school is closed tomorrow.</li>
+      <li><a href="/black-ice-tonight/">Black Ice Tonight?</a>: whether roads and bridges will be icy for the drive in.</li>
+      <li><a href="/michigan-snow-totals/">Michigan Snow Totals Today</a>: official NWS snowfall reports by town after the storm.</li>
+      <li><a href="/roof-snow-load-ice-dam-by-zip/">Roof Snow Load &amp; Ice Dam Risk Calculator</a>: how heavy the snow on your roof is.</li>
+    </ul>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <p>Built by <a href="https://chrisizworski.com/chris-izworski/">Chris Izworski</a>, a former county 911 director and emergency manager in Michigan. Forecasts, observations and alerts are the National Weather Service's, and the storm odds are the Weather Prediction Center's. Follow NWS warnings for your area.</p>
+  <p><a href="/tools/">All tools</a> · <a href="/guides/">Guides</a> · <a href="/great-lakes/">Great Lakes</a></p>
+  <p>© 2026 Chris Izworski</p>
+</footer>
+
+<script src="/assets/snow-storm-timeline.js?v=20261212-v1" defer></script>
+</body>
+</html>
