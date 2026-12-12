@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en-US">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Black Ice Tonight? Road Ice Risk for Your Town</title>
+<meta name="description" content="Will there be black ice tonight or this morning? Road and bridge ice risk for any U.S. town, hour by hour, from the National Weather Service forecast.">
+<link rel="canonical" href="https://chrisizworski.com/black-ice-tonight/">
+<meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1">
+<meta name="theme-color" content="#16324a">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Chris Izworski">
+<meta property="og:title" content="Black Ice Tonight? Road Ice Risk for Your Town">
+<meta property="og:description" content="Road and bridge ice risk tonight for any U.S. town, hour by hour, from the National Weather Service forecast.">
+<meta property="og:url" content="https://chrisizworski.com/black-ice-tonight/">
+<meta property="og:image" content="https://chrisizworski.com/og-image.png">
+<meta property="og:image:alt" content="Chris Izworski winter weather tools">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Black Ice Tonight? Road Ice Risk for Your Town">
+<meta name="twitter:description" content="Road and bridge ice risk tonight for any U.S. town, from the National Weather Service forecast.">
+<meta name="twitter:image" content="https://chrisizworski.com/og-image.png">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<link rel="stylesheet" href="/assets/black-ice-tonight.css?v=20261212-v1">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Person",
+      "@id": "https://chrisizworski.com/#person",
+      "name": "Chris Izworski",
+      "url": "https://chrisizworski.com/",
+      "homeLocation": { "@type": "Place", "name": "Bay City, Michigan" }
+    },
+    {
+      "@type": "WebPage",
+      "@id": "https://chrisizworski.com/black-ice-tonight/#page",
+      "url": "https://chrisizworski.com/black-ice-tonight/",
+      "name": "Black Ice Tonight? Road Ice Risk for Your Town",
+      "description": "Rule-based risk of black ice on roads, bridges and overpasses tonight for any U.S. town, from the NWS hourly forecast, nearby station observations and active alerts.",
+      "dateModified": "2026-12-12",
+      "inLanguage": "en-US",
+      "author": { "@id": "https://chrisizworski.com/#person" },
+      "publisher": { "@id": "https://chrisizworski.com/#person" },
+      "isPartOf": { "@id": "https://chrisizworski.com/#website" }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://chrisizworski.com/" },
+        { "@type": "ListItem", "position": 2, "name": "Tools", "item": "https://chrisizworski.com/tools/" },
+        { "@type": "ListItem", "position": 3, "name": "Black Ice Tonight", "item": "https://chrisizworski.com/black-ice-tonight/" }
+      ]
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<header class="site-header">
+  <a class="site-name" href="/">Chris Izworski</a>
+  <nav class="site-nav" aria-label="Primary navigation">
+    <a href="/">Home</a>
+    <a href="/tools/">Tools</a>
+    <a href="/guides/">Guides</a>
+    <a href="/great-lakes/">Great Lakes</a>
+    <a href="/about/">About</a>
+  </nav>
+</header>
+
+<main id="main">
+  <section class="bi-hero">
+    <p class="kicker">Free · National Weather Service forecast · hour by hour</p>
+    <h1>Black Ice Tonight?</h1>
+    <p class="bi-lede">Will the roads be icy tonight or on the drive in tomorrow? Enter your town or ZIP code. You get the risk of black ice on roads, bridges and overpasses, how it would form, and the hours when bridges drop below freezing.</p>
+  </section>
+
+  <section class="bi-tool" aria-labelledby="bi-tool-title" data-no-ads>
+    <h2 id="bi-tool-title" class="sr-only">Check your town</h2>
+    <form class="bi-form" id="biForm" role="search" autocomplete="off">
+      <label for="biPlace">Town, city or ZIP code (U.S.)</label>
+      <div class="bi-row">
+        <input id="biPlace" name="q" type="search" inputmode="search" placeholder="Lansing, MI or 48933" maxlength="100" required>
+        <button type="submit" class="bi-go">Check</button>
+      </div>
+      <button type="button" class="bi-locate" id="biLocate">Use my location</button>
+    </form>
+
+    <div class="bi-result" id="biResult" aria-live="polite" hidden>
+      <p class="bi-place" id="biPlaceName"></p>
+      <p class="bi-verdict" id="biVerdict" data-level="low"></p>
+      <p class="bi-window" id="biWindow"></p>
+      <p class="bi-timing" id="biTiming"></p>
+      <h3>How ice could form</h3>
+      <ul class="bi-ways" id="biWays"></ul>
+      <div class="bi-ask" id="biAsk" hidden>
+        <p id="biAskText"></p>
+        <p class="bi-ask-q">Is there snow or slush beside the roads where you are?</p>
+        <div class="bi-ask-b"><button type="button" data-snow="1">Yes</button><button type="button" data-snow="0">No</button></div>
+      </div>
+      <h3>Hour by hour</h3>
+      <ul class="bi-hours" id="biHours" aria-label="Air and estimated bridge temperature by hour"></ul>
+      <p class="bi-facts" id="biFacts"></p>
+      <p class="bi-meta" id="biMeta"></p>
+    </div>
+    <p class="bi-status" id="biStatus" role="status"></p>
+    <nav class="bi-picks" aria-label="Black ice risk for example towns">
+      <span>Try:</span>
+      <a href="?q=Detroit%2C%20MI">Detroit</a>
+      <a href="?q=Grand%20Rapids%2C%20MI">Grand Rapids</a>
+      <a href="?q=Lansing%2C%20MI">Lansing</a>
+      <a href="?q=Flint%2C%20MI">Flint</a>
+      <a href="?q=Bay%20City%2C%20MI">Bay City</a>
+      <a href="?q=Traverse%20City%2C%20MI">Traverse City</a>
+      <a href="?q=Marquette%2C%20MI">Marquette</a>
+      <a href="?q=Chicago%2C%20IL">Chicago</a>
+      <a href="?q=Minneapolis%2C%20MN">Minneapolis</a>
+      <a href="?q=Milwaukee%2C%20WI">Milwaukee</a>
+      <a href="?q=Buffalo%2C%20NY">Buffalo</a>
+      <a href="?q=Pittsburgh%2C%20PA">Pittsburgh</a>
+      <a href="?q=Cleveland%2C%20OH">Cleveland</a>
+      <a href="?q=Columbus%2C%20OH">Columbus</a>
+      <a href="?q=Indianapolis%2C%20IN">Indianapolis</a>
+      <a href="?q=Nashville%2C%20TN">Nashville</a>
+      <a href="?q=Atlanta%2C%20GA">Atlanta</a>
+      <a href="?q=Dallas%2C%20TX">Dallas</a>
+      <a href="?q=Oklahoma%20City%2C%20OK">Oklahoma City</a>
+      <a href="?q=Kansas%20City%2C%20MO">Kansas City</a>
+      <a href="?q=Denver%2C%20CO">Denver</a>
+      <a href="?q=Boston%2C%20MA">Boston</a>
+      <a href="?q=Philadelphia%2C%20PA">Philadelphia</a>
+      <a href="?q=Washington%2C%20DC">Washington</a>
+    </nav>
+    <noscript><p class="bi-status">This checker needs JavaScript. The National Weather Service forecast for your area is at <a href="https://www.weather.gov/">weather.gov</a>.</p></noscript>
+  </section>
+
+  <section class="bi-answers" aria-labelledby="bi-what">
+    <h2 id="bi-what">What is black ice?</h2>
+    <p>Black ice is a thin, clear layer of ice on pavement. It has no white color and no texture, so the dark road shows through and it looks like a wet road or no hazard at all. Drivers usually find it when the car stops responding to steering or brakes. It is most common at night and in the early morning, on bridges, overpasses, shaded curves and low spots where water collects.</p>
+
+    <h2>When does black ice form?</h2>
+    <p>It needs water on the road and a road surface at or below 32°F. That happens in a few ways. Freezing rain or freezing drizzle falls as liquid and glazes on contact. Rain or wet snow earlier in the day leaves the road wet, and the water freezes once the temperature drops after sunset. Snowbanks melt on a sunny afternoon, the meltwater runs across the road, and it refreezes at night. On clear, calm nights with damp air, frost forms on bridge decks the same way it forms on a windshield. This page checks each of these and reports the one that gives the highest risk.</p>
+
+    <h2>Why do bridges freeze before the road?</h2>
+    <p>A road sits on the ground, which holds heat and releases it slowly overnight. A bridge deck has cold air above and below it, so it loses heat from both sides and can drop below freezing while the road on either side is still above 32°F. On clear, calm nights a bridge can run several degrees colder than the air. This page estimates the bridge temperature from the forecast air temperature, cloud cover and wind, which is why it can show ice risk on a night when the low is 34°F.</p>
+
+    <h2>What temperature does black ice form at?</h2>
+    <p>Water freezes on pavement at 32°F, but the pavement temperature is what matters, not the reading on a car's thermometer. On a clear night a bridge can freeze with the air at 34 to 36°F. After a sunny day the pavement can stay warmer than the air for a few hours, so roads often freeze later in the evening than the air does. Salt lowers the freezing point, which is why treated roads can stay wet in the 20s while untreated side streets and parking lots glaze.</p>
+
+    <h2>How should you drive if there may be black ice?</h2>
+    <p>Slow down before bridges, ramps and shaded curves, and leave much more space than usual, because stopping distances on ice can be several times longer than on dry pavement. If the car starts to slide, ease off the gas, keep the wheel pointed where you want to go and avoid hard braking; with anti-lock brakes, press firmly and let the system pulse. Turn off cruise control. If you see cars off the road or the pavement looks glossy when it should be dry, assume the whole stretch is icy. Pull over and call 911 only from a safe spot off the travel lanes.</p>
+
+    <h2>How accurate is this?</h2>
+    <p>It is a rule-based estimate from forecasts, not a reading from a road sensor. It uses the National Weather Service hourly forecast for your exact spot (temperature, dew point, cloud cover, wind, rain, snow and freezing rain), the last day of observations at the nearest reporting station, and any active NWS alerts. The bridge temperature is an estimate. It cannot see local runoff, plow and salt crews, or a sheltered spot that stays colder. Use it to decide whether to leave earlier and drive more carefully, and check your state's road conditions before you go.</p>
+  </section>
+
+  <section class="bi-related" aria-labelledby="bi-related-title">
+    <h2 id="bi-related-title">More winter tools</h2>
+    <ul>
+      <li><a href="/snow-day-calculator/">Snow Day Calculator</a>: the chance school is closed tomorrow.</li>
+      <li><a href="/driveway-ice-melt-calculator/">Driveway Ice Melt Calculator</a>: how much salt or ice melt to put down.</li>
+      <li><a href="/michigan-snow-totals/">Michigan Snow Totals Today</a>: official NWS snowfall reports by town.</li>
+      <li><a href="/days-getting-longer/">Are the Days Getting Longer?</a>: daylight gained since the shortest day.</li>
+    </ul>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <p>Built by <a href="https://chrisizworski.com/chris-izworski/">Chris Izworski</a>, a former county 911 director and emergency manager in Michigan. Forecasts, observations and alerts are the National Weather Service's. This is an estimate, not a road report; follow NWS warnings and your state's road conditions.</p>
+  <p><a href="/tools/">All tools</a> · <a href="/guides/">Guides</a> · <a href="/great-lakes/">Great Lakes</a></p>
+  <p>© 2026 Chris Izworski</p>
+</footer>
+
+<script src="/assets/black-ice-tonight.js?v=20261212-v1" defer></script>
+</body>
+</html>
