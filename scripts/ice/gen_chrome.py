@@ -119,26 +119,25 @@ NAV = [
 def head(title, desc, canonical, ld_json, *, search_preview=None):
     import json as _j
     preview_tags = ""
-    twitter_tags = '<meta name="twitter:card" content="summary">'
+    twitter_card = '<meta name="twitter:card" content="summary">'
+    twitter_tags = ""
     if search_preview is not None and canonical == SITE + "/":
-        image_url = str(search_preview["url"])
-        image_alt = str(search_preview["alt"])
         preview_tags = '<meta name="robots" content="max-image-preview:large">' + "".join(
             f'<meta property="og:image{suffix}" content="{escape(str(value), quote=True)}">'
             for suffix, value in (
-                ("", image_url),
+                ("", search_preview["url"]),
                 (":type", search_preview["type"]),
                 (":width", search_preview["width"]),
                 (":height", search_preview["height"]),
-                (":alt", image_alt),
+                (":alt", search_preview["alt"]),
             )
         )
+        twitter_card = '<meta name="twitter:card" content="summary_large_image">'
         twitter_tags = (
-            '<meta name="twitter:card" content="summary_large_image">'
-            f'<meta name="twitter:image" content="{escape(image_url, quote=True)}">'
-            f'<meta name="twitter:image:alt" content="{escape(image_alt, quote=True)}">'
-            f'<meta name="twitter:title" content="{escape(title, quote=True)}">'
-            f'<meta name="twitter:description" content="{escape(desc, quote=True)}">'
+            f'<meta name="twitter:image" content="{escape(str(search_preview["url"]), quote=True)}">'
+            f'<meta name="twitter:image:alt" content="{escape(str(search_preview["alt"]), quote=True)}">'
+            f'<meta name="twitter:title" content="{escape(str(title), quote=True)}">'
+            f'<meta name="twitter:description" content="{escape(str(desc), quote=True)}">'
         )
     return (
         '<!DOCTYPE html><html lang="en"><head>'
@@ -154,7 +153,7 @@ def head(title, desc, canonical, ld_json, *, search_preview=None):
         f'{preview_tags}'
         '<meta property="og:type" content="website">'
         '<meta property="og:site_name" content="Michigan Ice Report">'
-        f'{twitter_tags}'
+        f'{twitter_card}{twitter_tags}'
         f'{FONTS}<link rel="stylesheet" href="/assets/seasonal-field-desk.css">'
         '<link rel="stylesheet" href="/assets/field-camera.css">'
         '<link rel="stylesheet" href="/assets/ice-network.css">'
@@ -165,7 +164,6 @@ def head(title, desc, canonical, ld_json, *, search_preview=None):
         '<script defer src="/assets/seasonal-field-desk.js"></script>'
         '</head>'
     )
-
 
 def header(current, stage="Off season"):
     navhtml = "".join(
