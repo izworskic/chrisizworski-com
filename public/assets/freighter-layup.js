@@ -206,7 +206,7 @@
    $('map-intro').textContent=hasActiveRecords
      ?'Select a harbor marker to see its documented vessels.'
      :hasDatedReports
-       ?'No active winter berths remain. Dated arrivals and departures remain in the story feed; this does not mean harbors are empty.'
+       ?'No active winter berths remain. Dated reports remain in the story feed; this does not mean harbors are empty.'
        :'No dated layup records have been reported for this winter yet. Choose a completed winter to explore the archive.';
  }
  function selectShip(id,scroll){
@@ -275,7 +275,7 @@
    }
    const hasDatedReports=allSeasonRecords().length>0;
    $('map-status').textContent=ids.length?'Select a harbor marker to inspect its vessels.':hasDatedReports
-     ?'No active winter berths remain; dated arrivals and departures are preserved in the story feed.'
+     ?'No active winter berths remain; dated reports are preserved in the story feed.'
      :'No harbor records for this season; choose an archive winter.';
  }
  function fitLakes(){

@@ -18,7 +18,7 @@ test('empty current season uses explicit numeric zero totals and an honest messa
  assert.ok(app.includes("$('stat-year').textContent=count.confirmed+' / '+count.reported;"));
  assert.ok(app.includes('No dated layup records have been reported for this winter yet.'));
  assert.ok(app.includes('no harbor markers for this winter yet; choose a documented winter above.'));
- assert.ok(app.includes('No active winter berths remain. Dated arrivals and departures remain in the story feed; this does not mean harbors are empty.'));
+ assert.ok(app.includes('No active winter berths remain. Dated reports remain in the story feed; this does not mean harbors are empty.'));
  assert.ok(app.includes('No active winter berths remain; dated arrivals and departures are preserved in the story feed.'));
  assert.ok(html.includes('id="stat-ships">0</strong>'));
  assert.ok(html.includes('id="stat-harbors">0</strong>'));
