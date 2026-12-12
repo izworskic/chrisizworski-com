@@ -109,14 +109,8 @@ const intentionalChanges = new Set([
   "/when-to-plant-tomatoes-michigan/",
   "/niagara-border-crossing/",
   "/manistee-river-map/",
-  // Dec 11 2026: Michigan Ice canonical mirror sync from its owning generator; includes Visual Discovery metadata, NOAA photo credit and canonical Person identity.
+  // Dec 12 2026: Michigan Ice canonical root-page preview metadata and NOAA photo credit emitted by scripts/ice/gen_site.py; regional pages remain unchanged.
   "/michigan-ice/",
-  "/michigan-ice/regions/saginaw-bay.html",
-  "/michigan-ice/regions/houghton-lake.html",
-  "/michigan-ice/regions/lake-st-clair.html",
-  "/michigan-ice/regions/little-bay-de-noc.html",
-  "/michigan-ice/regions/grand-traverse-bay.html",
-  "/michigan-ice/regions/burt-mullett.html",
   "/great-lakes-freighter-tracking/",
   "/soo-locks/",
   "/great-lakes-beaches/",
