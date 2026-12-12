@@ -1235,10 +1235,16 @@
           "number": 4,
           "url": "https://github.com/izworskic/michigan-ice-report/pull/4"
         },
-        "ownerSourceHead": "c79185679bfded3c3993079168d0a8fb52d1fb67",
+        "ownerSourceHead": "725771687ec70f177c022bfdcec9be4da687877e",
         "ownerPreviewInspection": "Pending. Owner repository has no linked Vercel preview project; canonical preview will be provided by the central mirror PR.",
         "publication": "Not approved; awaiting Chris's canonical Vercel preview inspection and explicit merge confirmation.",
-        "productionVerification": "Not performed; pre-merge."
+        "productionVerification": "Not performed; pre-merge.",
+        "ownerCiRun": {
+          "id": 48913172727,
+          "url": "https://github.com/izworskic/michigan-ice-report/actions/runs/48913172727",
+          "conclusion": "success",
+          "headSha": "725771687ec70f177c022bfdcec9be4da687877e"
+        }
       }
     },
     {
