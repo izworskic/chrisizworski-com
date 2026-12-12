@@ -91,3 +91,10 @@ test('client and API contracts', () => {
   assert.match(api, /X-Robots-Tag', 'noindex, nofollow'/);
   assert.match(api, /s-maxage=900/);
 });
+
+test('the headline never claims snow is falling without a station report, and flags storms that run past the forecast', () => {
+  const src = fs.readFileSync(path.join(root, 'lib/snow-timeline.cjs'), 'utf8');
+  assert.match(src, /obs && obs\.snowing \? 'It is snowing now' : 'Snow should be falling now or starting within the hour'/);
+  assert.match(src, /continuesPastForecast/);
+  assert.match(src, /the end of the detailed forecast/);
+});
