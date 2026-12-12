@@ -1168,14 +1168,14 @@
           },
           "hashes": {
             "social": {
-              "160": "92dbeb0c7a802198d013e33f6f7d79f22100ebfd2a9a1ec0c09db991c1a91cc7",
-              "390": "5e1dccad0e1c18cbf7c33d8b0c3a33a86a4f14c38f82fdf1e5d5ef1a2c8b2b23",
-              "600": "9fe00d2f1c4a9d8e6c3f5f7e0a2f4b6a9c3f0a8e2c6d5f1a7b9c3e5d7f8a0b1c"
+              "160": "92dbeb205e5dd86dd189238d26aed86ecf8ba55d5e702c96f437731be1e05afc",
+              "390": "5e1dcc8f6af45f84e60ece3a41a38f648d8f061bcbe19ed445c82b0da2b7112e",
+              "600": "9fe00d93180883e2aea7340bf248e63439b2d9da132f87117d7c5e09be17aa20"
             },
             "discover": {
-              "160": "b01c27b7d7a0c9e5e6f1a5b6d3e4c7f8a9b0c1d2e3f4a5b6c7d8e9f0a1b2c3d4",
-              "390": "86ee3c5d8b1a4f6e7c9d0b2a3f5e8c1d4a6b9c0e2f7d1a5b8c3e6f9a0b2d4c7",
-              "600": "3e885f1c6b2a9d4e7f0c3b5a8d1e6f9c2a4b7d0e3f5c8a1b6d9e2f4a7c0b3d5"
+              "160": "b01c27eed7bf456a5507e117ce5f0e5131be280cbab37b8ff55b6c5b06595f04",
+              "390": "86ee3c990c0f57bfd5af231e73ace388fb9413b3fe65bbd82cf2d63130880a0a",
+              "600": "3e885f42b10053f35f1faa847bf12371fec40598efdff705960f6e2e0e62d84a"
             }
           },
           "notes": "At 160 px the breakwall and frozen bay remain recognizable; 390/600 preserve the shoreline ice texture and breakwall. No edge artifacts, clipped subject or text overlay. Social crop keeps the breakwall and ice edge; Discover crop retains more sky and foreground."
