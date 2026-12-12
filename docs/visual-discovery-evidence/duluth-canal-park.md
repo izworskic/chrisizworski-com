@@ -138,4 +138,4 @@ The first canonical fetch occurred during deployment propagation and returned th
 
 ### Catalog convention
 
-The main catalog remains `draft source catalog; approved-source-candidate means source may be rendered, not release approved`; Duluth remains `approved-source-candidate`. This matches the seven live entries in the central repository. White Christmas remains separately owned by `izworskic/national-white-christmas`. No invented `active` state or renderer transition was introduced.
+The main catalog remains `draft source catalog; approved-source-candidate means source may be rendered, not release approved`; Duluth remains `approved-source-candidate`. This matches the eight live entries in the central repository. White Christmas remains separately owned by `izworskic/national-white-christmas`. No invented `active` state or renderer transition was introduced.
