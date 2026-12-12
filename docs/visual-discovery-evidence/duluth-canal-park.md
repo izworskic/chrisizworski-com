@@ -1,6 +1,6 @@
 # Duluth Canal Park Visual Discovery — source and derivative evidence
 
-**Status:** Draft PR #2269; not merged. The updated crop has passed source/derivative and thumbnail inspection. Chris's final-head browser inspection is pending because the image bytes changed after his earlier preview inspection.
+**Status:** Owner exact-head browser inspection PASS; publication approved by Chris for merge; PR #2269 remains unmerged pending final evidence-only commit gates. Production verification is pending.
 
 - **Owning repository:** `izworskic/chrisizworski-com`
 - **Canonical URL:** https://chrisizworski.com/duluth-canal-park/
@@ -85,11 +85,32 @@ Thumbnail files and the contact sheet are retained in `docs/visual-discovery-evi
 - Existing Duluth AIS, camera network, vessel map, source APIs and changing-conditions logic were not modified.
 - The one-time scan-edge renderer completed successfully in run #48901852229 and is removed from the final PR diff.
 
+## Live-cohort catalog precedent
+
+The main-branch catalog at `efd4b7a920ce074b3be9d4a651eaa63baead6efc` has the top-level status `draft source catalog; approved-source-candidate means source may be rendered, not release approved`. The seven already-live entries owned by this repository are all `approved-source-candidate`: `soo-locks`, `michigan-snow-totals`, `heirloom-tomatoes-michigan`, `michigan-ski-hills`, `great-lakes-freighter-tracking`, `northern-lights-michigan` and `welland-canal`. White Christmas is live in its separate owning repository, `izworskic/national-white-christmas`, and is not a central-catalog entry here.
+
+The merge-commit snapshots for PRs #2248, #2258, #2261, #2264, #2265, #2266 and #2267 all retain the same top-level draft status and use `approved-source-candidate` for the activated entry. Soo Locks already had that entry value before its merge; the other six moved from `queued-source-review` to `approved-source-candidate` in their respective merge commits. No live cohort entry transitioned to an `active` or `released` catalog state. The later Welland production-record commit `efd4b7a920ce074b3be9d4a651eaa63baead6efc` updated publication, owner-inspection and production evidence but left the per-entry and top-level catalog statuses unchanged.
+
+Duluth's PR-head catalog entry already uses `approved-source-candidate`, exactly matching the live-cohort convention. This is not a blocker; no new status, renderer filter or catalog-wide transition is warranted.
+
+## Owner exact-head preview inspection and publication approval
+
+Chris inspected the READY Vercel deployment for implementation head `e5bea432dd64e24df00176b421a7507cf15e79c8` (deployment `dpl_BodVQKhUmk6hiiMR5ExHGb8dbRkB`; preview host [chrisizworski-jb4mgdtfe](https://chrisizworski-jb4mgdtfe-izworski-gmailcoms-projects.vercel.app/)). His browser inspection passed:
+
+- The complete page rendered, including the hero, ship schedule, bridge status and Canal Cam.
+- The live data layer remained intact: “Live AIS checked 5:41 PM CT”, no approaching ships, bridge down / traffic flowing.
+- The visible archival caption, unknown-date / not-current-conditions disclosure, EPA GLNPO and U.S. Army Corps attribution, and “Built by Chris Izworski” attribution were present.
+- The social derivative loaded at 1200 × 630 and the Discover derivative at 1200 × 675. Both showed Edgar B. Speer beneath the Aerial Lift Bridge with both lighthouses.
+- The pale-cyan scan strip was absent after the crop correction.
+
+This is owner-provided browser evidence, not a claim of independent review. Chris explicitly approved publication and authorized the PR merge. Production verification remains pending until after merge and deployment propagation.
+
 ## Operating systems and release gates
 
 - **Experience OS:** truthful archival visual; no implication that the photo is live; scan border removed; subject legibility verified at thumbnail sizes.
 - **Product Engineering OS:** original-byte verification, exact pixel-edge review, derivative dimensions/hashes, six thumbnail artifacts, metadata/schema regression tests, final-head CI and hosted preview gates.
 - **change-intake:** central repository owns this canonical page and catalog entry; scope remains Duluth-only. No other PR or product is changed.
 - **Image/thumbnail checks:** PASS.
-- **Owner preview inspection:** previous head `ba9107f04d162765e284ae2849d617ac12909489` passed, but its image assets have now changed. Final-head owner inspection is pending.
-- **Merge:** not performed; wait for final-head owner inspection and explicit release gate completion.
+- **Owner preview inspection:** PASS — Chris inspected the READY preview for implementation head `e5bea432dd64e24df00176b421a7507cf15e79c8` (deployment `dpl_BodVQKhUmk6hiiMR5ExHGb8dbRkB`, preview host `chrisizworski-jb4mgdtfe-izworski-gmailcoms-projects.vercel.app`). The full page, live AIS/bridge/camera layer, visible archival disclosure and credits, Chris attribution, 1200 × 630 social image, 1200 × 675 Discover image and clean scan edge passed Chris's browser inspection. This is owner-supplied evidence, not an independent review.
+- **Publication approval:** APPROVED by Chris Izworski on 2026-12-11; owner explicitly authorized merge after the exact-head preview inspection.
+- **Merge:** owner-authorized; pending the evidence-only correction commit's exact-head CI/READY preview confirmation and exact-head change-intake receipt.
