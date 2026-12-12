@@ -197,9 +197,12 @@
    const s=seasonData(),count=policy().totals({...s,records:records()});
    $('stat-ships').textContent=count.documented;
    $('stat-harbors').textContent=count.harbors;
-   $('stat-year').textContent=s.state==='historical_snapshot'||s.state==='active_current'?count.confirmed+' / '+count.reported:'Pending';
-   $('season-note').textContent=s.label+' selected.';
-   $('map-intro').textContent='Select a harbor marker to see its documented vessels.';
+   $('stat-year').textContent=count.confirmed+' / '+count.reported;
+   const hasRecords=count.documented>0;
+   $('season-note').textContent=hasRecords?s.label+' selected.':s.label+' selected · no dated layup records reported yet.';
+   $('map-intro').textContent=hasRecords
+     ?'Select a harbor marker to see its documented vessels.'
+     :'No dated layup records have been reported for this winter yet. Choose a completed winter to explore the archive.';
  }
  function selectShip(id,scroll){
    const v=records().find(x=>x.id===id);if(!v)return;

@@ -14,6 +14,16 @@ test('source model includes the current winter with no historical vessel carryov
  assert.equal(upcoming.state,'upcoming_unconfirmed');
  assert.ok(seasons.length>=3);
 });
+test('empty current season uses explicit numeric zero totals and an honest message',()=>{
+ assert.ok(app.includes("$('stat-year').textContent=count.confirmed+' / '+count.reported;"));
+ assert.ok(app.includes('No dated layup records have been reported for this winter yet.'));
+ assert.ok(html.includes('id="stat-ships">0</strong>'));
+ assert.ok(html.includes('id="stat-harbors">0</strong>'));
+ assert.ok(html.includes('id="stat-year">0 / 0</strong>'));
+ const start=html.indexOf('<div class="atlas-stats">'),end=html.indexOf('<p class="evidence-route">',start);
+ assert.ok(start>=0&&end>start);
+ assert.ok(!html.slice(start,end).includes('Pending'));
+});
 test('watch harbors include archive ports and are never claimed as precise docks',()=>{
  assert.equal(registry.harbors.length,21);
  for(const id of ['milwaukee','owen-sound','sturgeon-bay','superior','toledo','sarnia','port-colborne','hamilton','thunder-bay','erie-pa','cleveland','buffalo','escanaba','montreal','toronto','goderich','ecorse','port-weller','midland','windsor','ashtabula'])assert.ok(registry.harbors.some(h=>h.id===id),id);
