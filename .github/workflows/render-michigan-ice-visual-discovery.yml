@@ -32,6 +32,16 @@ jobs:
           test -s scripts/ice/generated.json
           test -s public/assets/visual-discovery/michigan-ice-social.jpg
           test -s public/assets/visual-discovery/michigan-ice-discover.jpg
+      - uses: actions/upload-artifact@v4
+        with:
+          name: michigan-ice-canonical-render-${{ github.sha }}
+          path: |
+            public/michigan-ice/index.html
+            scripts/ice/generated.json
+            public/assets/visual-discovery/michigan-ice-social.jpg
+            public/assets/visual-discovery/michigan-ice-discover.jpg
+          if-no-files-found: error
+          retention-days: 30
       - name: Commit only Michigan Ice generated outputs
         run: |
           git config user.name "github-actions[bot]"
@@ -41,4 +51,5 @@ jobs:
           git add -f public/assets/visual-discovery/michigan-ice-discover.jpg
           git diff --cached --check
           git commit -m "Regenerate Michigan Ice page and canonical Visual Discovery derivatives"
+          git pull --rebase origin "${GITHUB_REF_NAME}"
           git push origin "HEAD:${GITHUB_REF_NAME}"
