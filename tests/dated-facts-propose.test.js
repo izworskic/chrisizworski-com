@@ -976,7 +976,7 @@ test('semantic HTML attributes affect date fingerprints while markup-only reflow
     assert.equal(changes[0].reason, 'text-changed', item.label);
   }
   const baseline = '<p>The Phase II rate adjustments will now take effect on February 1, 2027.</p>';
-  const reflowed = '<div> The Phase II rate adjustments\\n will now take effect on February 1, 2027. </div>';
+  const reflowed = '<div> The Phase II rate adjustments\n will now take effect on February 1, 2027. </div>';
   assert.equal(normalizeWatchedSourceText(baseline), normalizeWatchedSourceText(reflowed));
 });
 
@@ -1006,7 +1006,7 @@ test('an unreachable date-monitor source remains a problem despite a healthy sec
           watch: { sources },
         },
       },
-    }, null, 2) + '\\n');
+    }, null, 2) + '\n');
     const run = () => spawnSync(process.execPath, ['--input-type=module', '-e',
       'globalThis.fetch=async(url)=>String(url).includes("/blocked") ? new Response("Forbidden",{status:403}) : new Response("Current toll $5.00",{status:200}); process.argv=[process.execPath,' +
       JSON.stringify(script) + ',...["watch","--strict","--snapshots-out",' + JSON.stringify(snapshots) + ']]; await import(' +
