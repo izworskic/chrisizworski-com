@@ -4,13 +4,13 @@
   "auditDate": "2026-11-25",
   "status": "inventory-and-framework-evaluated-per-skill-not-verified",
   "inventory": {
-    "logicalSkills": 49,
-    "mirrorFiles": 144,
-    "codex": 49,
-    "claude": 49,
-    "copilot": 46,
+    "logicalSkills": 50,
+    "mirrorFiles": 147,
+    "codex": 50,
+    "claude": 50,
+    "copilot": 47,
     "mirrorBlobMismatches": 0,
-    "dedicatedCaseSuites": 49,
+    "dedicatedCaseSuites": 50,
     "withoutDedicatedCasesLocated": 0,
     "behaviorallyEvaluated": 1,
     "provenByPairedEvidence": 0
@@ -242,6 +242,29 @@
       "implementationEvidence": []
     },
     {
+      "id": "cpp-wasm-engineering",
+      "family": "Specialist intelligence",
+      "scope": "Profiled CPU-bound native or WASM computational engineering",
+      "expectedOutput": "Equivalent baseline/challenger benchmark, correctness and memory/ABI evidence, fit and rollback",
+      "routing": "Candidate supporting method, evaluate before activation",
+      "authorization": "relevant-authorized-task",
+      "documentedState": "candidate",
+      "auditedSkillBlob": "c6ef8d4850331d8155886dffa6e9c68e1bc39399",
+      "mirrors": [
+        ".agents/skills/cpp-wasm-engineering/SKILL.md",
+        ".claude/skills/cpp-wasm-engineering/SKILL.md",
+        ".github/skills/cpp-wasm-engineering/SKILL.md"
+      ],
+      "caseSuite": "docs/skill-evals/cpp-wasm-engineering.md",
+      "caseCoverage": "dedicated",
+      "behavioralEvidence": {
+        "status": "NOT_VERIFIED",
+        "runs": [],
+        "decision": "retain-pending-evidence"
+      },
+      "implementationEvidence": []
+    },
+    {
       "id": "custom-basemap",
       "family": "Experience and research",
       "scope": "Tool maps that look stock or depend on third-party tiles, shared network map style",
@@ -387,7 +410,7 @@
       "routing": "Automatic for major visitor work",
       "authorization": "relevant-authorized-task",
       "documentedState": "documented",
-      "auditedSkillBlob": "9892a1c456e2e9a1aaafac49caba10852bebdccd",
+      "auditedSkillBlob": "1aa17e3ef5d9726d81eac7d21639cc0c07a6ccc2",
       "mirrors": [
         ".agents/skills/experience-investment/SKILL.md",
         ".claude/skills/experience-investment/SKILL.md"
@@ -1438,6 +1461,17 @@
         "calibrated-prediction"
       ],
       "boundary": "AIS OS orchestrates maritime activation and source rights/coverage; the general specialists own trajectory, spatial, ingestion, ongoing monitoring and calibrated forecasting methods. Incident, experience and release leads remain authoritative.",
+      "disposition": "evaluate-routing-overlap"
+    },
+    {
+      "skills": [
+        "cpp-wasm-engineering",
+        "experience-investment",
+        "engine-property-testing",
+        "geospatial-intelligence",
+        "web-quality-performance"
+      ],
+      "boundary": "C++/WASM evaluates a computational implementation, not source truth, visitor design, general performance diagnosis or scientific property validation. Retain the smallest capable stack and existing authorities.",
       "disposition": "evaluate-routing-overlap"
     }
   ]

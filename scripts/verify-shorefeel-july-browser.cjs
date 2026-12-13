@@ -345,8 +345,20 @@ async function start(){
    return provider.length>0&&!provider.includes('Checking source')&&!water.includes('Checking nearby lake-water context');
   },{timeout:25000});
   await waitForSettledPlanner(livePage,390,'live December forecast');
-  if(liveDetailRow.water)assert.match(await livePage.locator('#gl-forecast-mount .sf-day-verdict-reason').innerText(),/47°F/,'December verdict rationale includes qualified lake context');
-  else assert.match(await livePage.locator('#gl-forecast-mount .sf-day-verdict-reason').innerText(),/water estimate unavailable/i);
+  // Live satellite values change. Require the exact rounded value from the captured detail response, not a historical 47°F fixture or an arbitrary number in the air/wind copy.
+  const assertLiveWaterVerdict=async(label)=>{
+   const reason=await livePage.locator('#gl-forecast-mount .sf-day-verdict-reason').innerText();
+   if(liveDetailRow.water){
+    assert.ok(Number.isFinite(liveDetailRow.water.tempF),'live water estimate must contain a finite Fahrenheit value');
+    const expected=`Nearby lake estimate ${Math.round(liveDetailRow.water.tempF)}°F.`;
+    assert.ok(reason.includes(expected),label+': expected '+expected+'; got '+reason);
+    assert.doesNotMatch(reason,/water estimate unavailable/i,label+' must not also reject the qualified estimate');
+   }else{
+    assert.match(reason,/water estimate unavailable/i,label+' must disclose unavailable water');
+    assert.doesNotMatch(reason,/Nearby lake estimate\s+-?\d+(?:\.\d+)?°F/ ,label+' must not invent water context');
+   }
+  };
+  await assertLiveWaterVerdict('December verdict rationale includes qualified lake context');
   assert.match((await livePage.locator('#gl-forecast-mount select option').first().innerText()),/EST/,'December visit-hour options use Grand Haven local time');
   assert.match(await livePage.locator('#gl-forecast-mount .sf-day-secondary').innerText(),/EST/,'December selected-hour answer uses Grand Haven local time');
   const settledWater=await livePage.locator('#gl-forecast-mount .sf-day-water').innerText();
@@ -367,7 +379,7 @@ async function start(){
    await livePage.setViewportSize({width,height:900});
    await livePage.waitForTimeout(250);
    await waitForSettledPlanner(livePage,width,'live December forecast');
-   if(liveDetailRow.water)assert.match(await livePage.locator('#gl-forecast-mount .sf-day-verdict-reason').innerText(),/47°F/,'each December viewport retains the qualified lake context in its verdict');
+   await assertLiveWaterVerdict('each December viewport retains its actual lake context');
    if(width<=760)await assertPhoneSelection(livePage,width);
    await assertContrast(grand);
    const detailLayout=await assertMapDetailComposition(livePage,width,'live December detail');
