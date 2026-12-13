@@ -244,3 +244,30 @@ test('end to end: mid-storm, snow still to come matches the forecast and a cut-o
   assert.match(d.headline, /keeps going past .* by then\.$/);
   assert.doesNotMatch(d.shovel, /after it ends around/);
 });
+
+test('a storm that pauses just before the cutoff is shown up to the cutoff, not its last snow hour', async () => {
+  // Snow hours 10 to 69, dry 70 to 72 (the window ends after hour 71), snow again from 73.
+  const now = T0;
+  const snowy = (h) => (h >= 10 && h < 70) || (h >= 73 && h < 80);
+  const span = Array.from({length: 96}, (_, h) => h);
+  const props = {
+    temperature: {uom: 'wmoUnit:degC', values: [{validTime: iso(0) + '/P4D', value: -3}]},
+    probabilityOfPrecipitation: {uom: 'wmoUnit:percent', values: span.map((h) => ({validTime: iso(h) + '/PT1H', value: snowy(h) ? 90 : 5}))},
+    windGust: {uom: 'wmoUnit:km_h-1', values: [{validTime: iso(0) + '/P4D', value: 20}]},
+    weather: {values: span.map((h) => ({validTime: iso(h) + '/PT1H', value: snowy(h) ? [{coverage: 'likely', weather: 'snow', intensity: 'moderate'}] : [{coverage: null, weather: null}]}))},
+    snowfallAmount: {uom: 'wmoUnit:mm', values: Array.from({length: 16}, (_, i) => ({validTime: iso(i * 6) + '/PT6H', value: allHours(i * 6, i * 6 + 6).some(snowy) ? 25.4 : 0}))},
+    updateTime: new Date(T0).toISOString()
+  };
+  const fetchFn = async (url) => {
+    const u = new URL(url);
+    const ok = (body) => ({ok: true, status: 200, json: async () => body});
+    if (u.pathname.startsWith('/points/')) return ok({properties: {gridId: 'MQT', timeZone: 'America/Detroit', forecastGridData: 'https://api.weather.gov/gridpoints/MQT/10,20', observationStations: 'https://api.weather.gov/gridpoints/MQT/10,20/stations'}});
+    if (u.pathname === '/gridpoints/MQT/10,20') return ok({properties: props});
+    if (u.pathname.startsWith('/alerts')) return ok({features: []});
+    return {ok: false, status: 500, json: async () => ({})};
+  };
+  const d = await st.snowTimeline(46.54, -87.4, {now, fetchFn});
+  assert.equal(d.storm.continuesPastForecast, true);
+  assert.equal(d.storm.end, new Date(T0 + 72 * H).toISOString());
+  assert.equal(d.storm.hours, 62);
+});
