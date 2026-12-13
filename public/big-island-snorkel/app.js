@@ -197,6 +197,7 @@ ${tideLine}
         icon: L.divIcon({ className: `mk mk-${s.id} v-no_call`, html: '<span></span>', iconSize: [22, 22] }) }).addTo(m);
       mk.bindTooltip(s.name, { direction: 'left', offset: [-12, 0] });
       mk.on('click', () => select(s.id, { open: true, scroll: true }));
+      mk.getElement()?.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); select(s.id, { open: true, scroll: true }); } });
       map.markers[s.id] = mk;
     });
     map.m = m; map.ready = true;
