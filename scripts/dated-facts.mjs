@@ -681,8 +681,7 @@ export function normalizeWatchedSourceText(text) {
     .trim();
 }
 
-const DATE_TEXT_CONTEXT_CHARS = 512;
-const TEXT_SNAPSHOT_PATTERN = /^(?:context|missing|ambiguous|invalid)-sha256:[a-f0-9]{64}$/;
+const TEXT_SNAPSHOT_PATTERN = /^(?:source|missing|ambiguous|invalid)-sha256:[a-f0-9]{64}$/;
 
 function textFingerprint(kind, text) {
   const digest = createHash('sha256').update(text).digest('hex');
@@ -690,9 +689,11 @@ function textFingerprint(kind, text) {
 }
 
 /**
- * Fingerprint a fixed text window around the exact configured source anchor.
- * If the anchor disappears or becomes ambiguous, fingerprint the whole source
- * and keep the monitor in a review-required state. No date or subject parsing.
+ * Fingerprint the entire normalized text returned for a monitored source.
+ * This deliberately over-watches the page rather than attempting to decide
+ * which sentences are about the fact. The exact expectation is retained only
+ * as a locator/health check. Whitespace and markup are normalized; wording,
+ * punctuation, case and all other text remain significant.
  */
 export function dateTextSnapshot(check, text) {
   const normalized = normalizeWatchedSourceText(text);
@@ -719,13 +720,12 @@ export function dateTextSnapshot(check, text) {
       excerpt: normalized.slice(0, 1024),
     };
   }
-  const start = Math.max(0, at - DATE_TEXT_CONTEXT_CHARS);
-  const end = Math.min(normalized.length, at + anchor.length + DATE_TEXT_CONTEXT_CHARS);
-  const excerpt = normalized.slice(start, end);
+  const start = Math.max(0, at - 512);
+  const end = Math.min(normalized.length, at + anchor.length + 512);
   return {
     state: 'anchored',
-    fingerprint: textFingerprint('context', excerpt),
-    excerpt,
+    fingerprint: textFingerprint('source', normalized),
+    excerpt: normalized.slice(start, end),
   };
 }
 
