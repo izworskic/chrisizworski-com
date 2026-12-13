@@ -1633,6 +1633,66 @@
    "href": "/dew-point-outdoor-paint-by-zip/"
   },
   {
+   "id": "boat-ramp-water-level-usability",
+   "title": "Reservoir Water Level & Launch Usability (Live USGS)",
+   "tags": "reservoir water level usgs lake powell lake travis lake lanier lake tahoe concrete launch clearance drawdown",
+   "place": "",
+   "kind": "Outdoor Timing",
+   "description": "Translate live 15-minute USGS reservoir elevations into concrete launch clearance by vessel draft across 16 major U.S. lakes.",
+   "months": "3,4,5,6,7,8,9,10",
+   "href": "/boat-ramp-water-level-usability/"
+  },
+  {
+   "id": "river-tubing-float-conditions",
+   "title": "River Tubing & Float Conditions (Live USGS Flow)",
+   "tags": "river tubing float conditions usgs flow cfs dam release surge guadalupe chattahoochee boise salt river kayak",
+   "place": "",
+   "kind": "Outdoor Timing",
+   "description": "Check live USGS discharge, 6-hour dam-release surge alerts, velocity-scaled tube/kayak float times, and sunset cutoffs across 20 rivers.",
+   "months": "4,5,6,7,8,9,10",
+   "href": "/river-tubing-float-conditions/"
+  },
+  {
+   "id": "tidepool-minus-tide-finder",
+   "title": "Tidepool & Minus-Tide Window Finder (Live NOAA Surge)",
+   "tags": "tidepool minus tide noaa surge anomaly la jolla acadia bar island haystack rock crystal cove ruby beach low tide",
+   "place": "",
+   "kind": "Outdoor Timing",
+   "description": "Find daylight tidepool and land-bridge exposure windows adjusted for live NOAA surge anomaly, turn-back cutoffs, and 14-day minus tides.",
+   "months": "1,2,3,4,5,6,7,8,9,10,11,12",
+   "href": "/tidepool-minus-tide-finder/"
+  },
+  {
+   "id": "coastal-crabbing-clamming-tide-window",
+   "title": "Coastal Crabbing & Clamming Slack-Tide Window Finder",
+   "tags": "crabbing tide slack water clamming noaa water temp dungeness blue crab chesapeake newport puget sound charleston",
+   "place": "",
+   "kind": "Outdoor Timing",
+   "description": "Pinpoint real-time slack-water crabbing windows, live NOAA estuary water temp tiers, and daylight clamming flats across 14 coasts.",
+   "months": "3,4,5,6,7,8,9,10,11",
+   "href": "/coastal-crabbing-clamming-tide-window/"
+  },
+  {
+   "id": "beach-driving-tide-sand-passability",
+   "title": "4x4 Beach Driving Tide & Overwash Checker (Live NOAA)",
+   "tags": "4x4 beach driving tide overwash obx corolla cape hatteras assateague daytona padre island oceano dunes tire psi noaa",
+   "place": "",
+   "kind": "Outdoor Timing",
+   "description": "Check live NOAA surge-adjusted pinch zones, overwash cutoffs, must-exit-sand deadlines, and tire PSI specs across 12 drive-on beaches.",
+   "months": "3,4,5,6,7,8,9,10,11",
+   "href": "/beach-driving-tide-sand-passability/"
+  },
+  {
+   "id": "wildfire-smoke-trail-air-quality",
+   "title": "Wildfire Smoke, Active Fires & Trail Air Quality",
+   "tags": "wildfire smoke active fires nifc aqi pm2.5 hiking yosemite yellowstone glacier lake tahoe trail air quality zip",
+   "place": "",
+   "kind": "Outdoor Timing",
+   "description": "Scan live NIFC active wildfires within 150 miles, hourly PM2.5 and US AQI smoke curves, and cleanest 3-hour hiking windows by park or ZIP.",
+   "months": "5,6,7,8,9,10,11",
+   "href": "/wildfire-smoke-trail-air-quality/"
+  },
+  {
    "id": "michigan-adventure-finder",
    "title": "Michigan Adventure Finder — Where Should You Go?",
    "tags": "planning nature travel destinations adventure discovery trip weekend scenic waterfalls hiking paddling michigan upper peninsula",
