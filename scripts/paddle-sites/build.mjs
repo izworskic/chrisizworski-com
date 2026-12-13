@@ -1,0 +1,130 @@
+#!/usr/bin/env node
+// Builds the Michigan paddle sites data set: every open DNR boating access site, every public
+// OpenStreetMap canoe put-in, take-out and slipway, dams, weirs and waterfalls, the DNR's
+// state-designated water trails and the USGS flow gauges, with each river site tied to a gauge
+// on the same river. Writes JSON to --out. The weekly workflow publishes that folder to the
+// paddle-sites-data branch, which Vercel never builds. Nothing here runs on Vercel.
+//
+//   node scripts/paddle-sites/build.mjs --out /tmp/paddle-sites
+import fs from 'node:fs';
+import path from 'node:path';
+import {
+  DNR_BAS_LAYER, DNR_WATER_TRAILS_LAYER, OVERPASS, OVERPASS_MIRRORS, USGS_OGC, DNR_FIELDS, DNR_WHERE, MICHIGAN_BBOX,
+  overpassQuery, parseDnrFeature, parseOverpass, mergeSites, parseUsgsGauges, matchGauge,
+  parseWaterTrails, summarize, checkFloors, reviewSample, overpassIncomplete, LICENSE,
+} from './lib.mjs';
+
+const UA = 'chrisizworski.com paddle sites builder (+https://chrisizworski.com/michigan-paddling/)';
+const args = process.argv.slice(2);
+const outDir = args.includes('--out') ? args[args.indexOf('--out') + 1] : null;
+if (!outDir) { console.error('Usage: build.mjs --out DIR'); process.exit(2); }
+
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+async function getJson(url, { method = 'GET', body = null, timeoutMs = 120000, tries = 3, label = url, waitMs = 5000, mirrors = [] } = {}) {
+  let last;
+  for (let attempt = 1; attempt <= tries; attempt++) {
+    // Later tries may go to a listed public mirror of the same service.
+    if (attempt > 1 && mirrors.length) url = mirrors[(attempt - 2) % mirrors.length];
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), timeoutMs);
+    try {
+      const res = await fetch(url, {
+        method, body, signal: ctrl.signal,
+        headers: { 'user-agent': UA, accept: 'application/json', ...(body ? { 'content-type': 'application/x-www-form-urlencoded' } : {}) },
+      });
+      if (!res.ok) throw new Error(`${label}: HTTP ${res.status}`);
+      const json = await res.json();
+      if (json?.error) throw new Error(`${label}: ${JSON.stringify(json.error).slice(0, 200)}`);
+      const partial = overpassIncomplete(json);
+      if (partial) throw new Error(`${label}: incomplete answer: ${partial.slice(0, 200)}`);
+      return json;
+    } catch (err) {
+      last = err;
+      console.error(`${label}: try ${attempt} failed: ${err.message}`);
+      if (attempt < tries) await sleep(waitMs * attempt);
+    } finally { clearTimeout(timer); }
+  }
+  throw last;
+}
+
+async function arcgisAll(layer, params, label) {
+  const features = [];
+  for (let offset = 0; offset < 50000;) {
+    const q = new URLSearchParams({ ...params, resultOffset: String(offset), resultRecordCount: '1000', f: 'json' });
+    const page = await getJson(`${layer}/query?${q}`, { label: `${label} offset ${offset}` });
+    const got = Array.isArray(page.features) ? page.features : [];
+    features.push(...got);
+    if (!page.exceededTransferLimit || got.length === 0) return features;
+    offset += got.length;
+  }
+  throw new Error(`${label}: more than 50,000 features; refusing`);
+}
+
+async function ogcAll(url, label) {
+  const features = [];
+  let next = url, pages = 0;
+  while (next) {
+    if (++pages > 100) throw new Error(`${label}: more than 100 pages; refusing`);
+    const page = await getJson(next, { label: `${label} page ${pages}` });
+    if (page?.type !== 'FeatureCollection' || !Array.isArray(page.features)) throw new Error(`${label}: not a FeatureCollection`);
+    features.push(...page.features);
+    next = (page.links ?? []).find((l) => l?.rel === 'next')?.href ?? null;
+  }
+  return { type: 'FeatureCollection', features };
+}
+
+const started = Date.now();
+const bbox = MICHIGAN_BBOX.join(',');
+
+const settled = await Promise.allSettled([
+  arcgisAll(DNR_BAS_LAYER, { where: DNR_WHERE, outFields: DNR_FIELDS.join(','), returnGeometry: 'false', orderByFields: 'OBJECTID' }, 'DNR boating access sites'),
+  getJson(OVERPASS, { method: 'POST', body: new URLSearchParams({ data: overpassQuery() }).toString(), timeoutMs: 660000, tries: 4, waitMs: 45000, mirrors: OVERPASS_MIRRORS, label: 'Overpass' }),
+  arcgisAll(DNR_WATER_TRAILS_LAYER, { where: "WaterTrailName IS NOT NULL AND WaterTrailName <> ''", outFields: 'WaterTrailName,TrailNamePrimary,SegmentLengthMiles,County', returnGeometry: 'true', outSR: '4326', maxAllowableOffset: '0.0003', geometryPrecision: '5', orderByFields: 'OBJECTID' }, 'DNR water trails'),
+  ogcAll(`${USGS_OGC}monitoring-locations/items?${new URLSearchParams({ bbox, site_type_code: 'ST', limit: '1000', f: 'json' })}`, 'USGS stream sites'),
+  ogcAll(`${USGS_OGC}latest-continuous/items?${new URLSearchParams({ bbox, parameter_code: '00060', limit: '1000', f: 'json' })}`, 'USGS latest flow'),
+]);
+const failed = settled.map((r, i) => r.status === 'rejected' ? `${['DNR launches', 'Overpass', 'DNR water trails', 'USGS stream sites', 'USGS latest flow'][i]}: ${r.reason?.message ?? r.reason}` : null).filter(Boolean);
+if (failed.length) { console.error('Sources failed:\n- ' + failed.join('\n- ')); process.exit(1); }
+const [dnrRaw, overpassRaw, trailsRaw, locations, latest] = settled.map((r) => r.value);
+
+const dnrSites = dnrRaw.map(parseDnrFeature).filter(Boolean);
+const { sites: osmSites, hazards, waterSeen } = parseOverpass(overpassRaw);
+if (osmSites.length && !waterSeen) throw new Error('Overpass returned access points but no nearby water; the query shape changed');
+const gauges = parseUsgsGauges(locations, latest);
+const trails = parseWaterTrails({ features: trailsRaw });
+
+const { sites, foldedIn, privateDropped } = mergeSites(dnrSites, osmSites);
+for (const s of sites) s.gauge = matchGauge(s, gauges);
+sites.sort((a, b) => a.id.localeCompare(b.id));
+
+const problems = checkFloors({ dnr: dnrSites.length, osm: osmSites.length, gauges: gauges.length, trails: trails.features.length });
+const summary = summarize({ sites, hazards, gauges, trails, foldedIn, privateDropped });
+const index = {
+  schema: 'paddle-sites/v1',
+  generatedAt: new Date().toISOString(),
+  buildSeconds: Math.round((Date.now() - started) / 1000),
+  inputs: { dnrLaunches: dnrSites.length, osmAccessPoints: osmSites.length, usgsStreamSites: locations.features.length, usgsFlowSeries: latest.features.length },
+  summary,
+  floors: problems.length ? { ok: false, problems } : { ok: true },
+  review: reviewSample(sites, gauges),
+  sources: {
+    dnrBoatingAccess: DNR_BAS_LAYER,
+    dnrWaterTrails: DNR_WATER_TRAILS_LAYER,
+    openStreetMap: 'Overpass API, Michigan area: canoe=put_in/egress, waterway=access_point, leisure=slipway, waterway=dam/weir/waterfall',
+    usgs: 'USGS Water Data OGC API: monitoring-locations (stream sites) and latest-continuous discharge (00060)',
+  },
+  license: LICENSE,
+  files: ['sites.json', 'hazards.json', 'gauges.json', 'water-trails.geojson'],
+};
+
+fs.mkdirSync(outDir, { recursive: true });
+const write = (f, v) => fs.writeFileSync(path.join(outDir, f), JSON.stringify(v) + '\n');
+write('sites.json', { schema: 'paddle-sites/v1', generatedAt: index.generatedAt, license: LICENSE.notice, sites });
+write('hazards.json', { schema: 'paddle-sites/v1', generatedAt: index.generatedAt, license: LICENSE.notice, hazards });
+write('gauges.json', { schema: 'paddle-sites/v1', generatedAt: index.generatedAt, gauges });
+write('water-trails.geojson', { ...trails, license: LICENSE.notice });
+fs.writeFileSync(path.join(outDir, 'index.json'), JSON.stringify(index, null, 2) + '\n');
+
+console.log(JSON.stringify({ summary: index.summary, review: index.review }, null, 2));
+if (problems.length) { console.error('Floors failed:\n- ' + problems.join('\n- ')); process.exit(1); }
