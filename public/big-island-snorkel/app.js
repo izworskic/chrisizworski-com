@@ -61,11 +61,10 @@
   function detail(call, spot) {
     const tide = call.tides.find((t) => t.shallow) || call.tides[0];
     const tideLine = tide ? `<p class="tide${tide.shallow ? ' warn' : ''}">Low tide ${esc(fmtTime(tide.ms))} (${tide.ft.toFixed(1)} ft)${tide.shallow ? ': the reef gets very shallow, so float and don’t stand on coral.' : '.'}</p>` : '';
-    const when = call.window ? `<p class="when">${call.verdict === 'EXPERIENCED' ? 'Best hours for strong swimmers' : 'Calm'}: <strong>${esc(E.windowText(call.window))}</strong></p>` : '';
     const chips = [skillText(spot), spot.entry, spot.lifeguard ? 'Lifeguards' : null].filter(Boolean);
     const maps = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${spot.name.replace(/\s*\(.*\)/, '')}, Hawaii`)}`;
     const src = spot.source ? `<a class="link" href="${esc(spot.source[1])}" rel="noopener" target="_blank">${esc(spot.source[0])}</a>` : '';
-    return `${when}${hourBar(call)}
+    return `${hourBar(call)}
 <ul class="why">${call.reasons.map((r) => `<li>${esc(r)}</li>`).join('')}</ul>
 ${tideLine}
 <p class="about">${esc(spot.note)}</p>
@@ -76,7 +75,7 @@ ${tideLine}
   function row(call, spot) {
     const open = state.open === spot.id;
     const sel = state.selected === spot.id;
-    const when = call.window ? esc(E.windowText(call.window)) : call.verdict === 'NO_CALL' ? 'No reading' : 'No calm hours';
+    const when = call.verdict === 'GO' || call.verdict === 'GO_EARLY' ? `Calm ${esc(E.windowText(call.window))}` : call.verdict === 'EXPERIENCED' ? (call.window ? `Strong swimmers ${esc(E.windowText(call.window))}` : 'Strong swimmers only') : call.verdict === 'SKIP' ? 'Rough all day' : 'No reading';
     return `<article class="spot v-${call.verdict.toLowerCase()}${sel ? ' selected' : ''}" id="spot-${esc(spot.id)}" data-id="${esc(spot.id)}">
 <h3><button type="button" class="row" aria-expanded="${open}" aria-controls="d-${esc(spot.id)}" data-id="${esc(spot.id)}">
 <span class="verdict">${esc(call.label)}</span>
@@ -97,12 +96,13 @@ ${tideLine}
     if (!window.L) { el.hidden = true; mapNote('The map did not load. Every spot is in the list.'); return; }
     const m = L.map(el, { scrollWheelZoom: false, zoomSnap: 0.25, attributionControl: true });
     const tiles = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 17, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors' }).addTo(m);
+    tiles.on('load', () => { el.dataset.tiles = 'loaded'; });
     let errors = 0;
     tiles.on('tileerror', () => { errors += 1; if (errors === 6) mapNote('Map tiles are not loading right now. The spots and their calls are still correct, and every spot is in the list.'); });
     m.fitBounds(L.latLngBounds(E.SPOTS.map((s) => [s.lat, s.lon])), { padding: [24, 24] });
     E.SPOTS.forEach((s) => {
       const mk = L.circleMarker([s.lat, s.lon], { className: `mk mk-${s.id}`, radius: 9, weight: 2, color: '#fff', fillColor: COLOR.NO_CALL, fillOpacity: 1 }).addTo(m);
-      mk.bindTooltip(s.name, { direction: 'right', offset: [10, 0] });
+      mk.bindTooltip(s.name, { direction: 'left', offset: [-10, 0] });
       mk.on('click', () => select(s.id, { open: true, scroll: true }));
       map.markers[s.id] = mk;
     });

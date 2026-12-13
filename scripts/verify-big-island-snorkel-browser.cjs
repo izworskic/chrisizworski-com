@@ -71,7 +71,7 @@ async function logShot(page, name, fullPage) {
       const sources = await page.locator('#sources').textContent();
       const verdicts = await page.$$eval('#spots .spot', (els) => els.map((e) => `${e.querySelector('.name strong').textContent}: ${e.querySelector('.verdict').textContent} ${e.querySelector('.hours-text').textContent} | ${[...e.querySelectorAll('.why li')].map((l) => l.textContent).join(' / ')}`));
       // Map: real tiles, one marker per spot, and an open detail for the selected spot.
-      await page.waitForFunction(() => document.querySelectorAll('#map .leaflet-tile-loaded').length >= 4, null, { timeout: 20000 });
+      await page.waitForFunction(() => document.getElementById('map').dataset.tiles === 'loaded' && document.querySelectorAll('#map .leaflet-tile-loaded').length >= 4, null, { timeout: 20000 });
       const tiles = await page.locator('#map .leaflet-tile-loaded').count();
       await page.waitForTimeout(600);
       await logShot(page, `${size.name}-first`, false);
