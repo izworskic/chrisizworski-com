@@ -9,7 +9,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import {
-  DNR_BAS_LAYER, DNR_WATER_TRAILS_LAYER, OVERPASS, USGS_OGC, DNR_FIELDS, DNR_WHERE, MICHIGAN_BBOX,
+  DNR_BAS_LAYER, DNR_WATER_TRAILS_LAYER, OVERPASS, OVERPASS_MIRRORS, USGS_OGC, DNR_FIELDS, DNR_WHERE, MICHIGAN_BBOX,
   overpassQuery, parseDnrFeature, parseOverpass, mergeSites, parseUsgsGauges, matchGauge,
   parseWaterTrails, summarize, checkFloors, LICENSE,
 } from './lib.mjs';
@@ -21,9 +21,11 @@ if (!outDir) { console.error('Usage: build.mjs --out DIR'); process.exit(2); }
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
-async function getJson(url, { method = 'GET', body = null, timeoutMs = 120000, tries = 3, label = url } = {}) {
+async function getJson(url, { method = 'GET', body = null, timeoutMs = 120000, tries = 3, label = url, waitMs = 5000, mirrors = [] } = {}) {
   let last;
   for (let attempt = 1; attempt <= tries; attempt++) {
+    // Later tries may go to a listed public mirror of the same service.
+    if (attempt > 1 && mirrors.length) url = mirrors[(attempt - 2) % mirrors.length];
     const ctrl = new AbortController();
     const timer = setTimeout(() => ctrl.abort(), timeoutMs);
     try {
@@ -37,7 +39,8 @@ async function getJson(url, { method = 'GET', body = null, timeoutMs = 120000, t
       return json;
     } catch (err) {
       last = err;
-      if (attempt < tries) await sleep(5000 * attempt);
+      console.error(`${label}: try ${attempt} failed: ${err.message}`);
+      if (attempt < tries) await sleep(waitMs * attempt);
     } finally { clearTimeout(timer); }
   }
   throw last;
@@ -72,17 +75,20 @@ async function ogcAll(url, label) {
 const started = Date.now();
 const bbox = MICHIGAN_BBOX.join(',');
 
-const [dnrRaw, overpassRaw, trailsRaw, locations, latest] = await Promise.all([
+const settled = await Promise.allSettled([
   arcgisAll(DNR_BAS_LAYER, { where: DNR_WHERE, outFields: DNR_FIELDS.join(','), returnGeometry: 'false', orderByFields: 'OBJECTID' }, 'DNR boating access sites'),
-  getJson(OVERPASS, { method: 'POST', body: new URLSearchParams({ data: overpassQuery() }).toString(), timeoutMs: 660000, tries: 2, label: 'Overpass' }),
+  getJson(OVERPASS, { method: 'POST', body: new URLSearchParams({ data: overpassQuery() }).toString(), timeoutMs: 660000, tries: 4, waitMs: 45000, mirrors: OVERPASS_MIRRORS, label: 'Overpass' }),
   arcgisAll(DNR_WATER_TRAILS_LAYER, { where: "WaterTrailName IS NOT NULL AND WaterTrailName <> ''", outFields: 'WaterTrailName,TrailNamePrimary,SegmentLengthMiles,County', returnGeometry: 'true', outSR: '4326', maxAllowableOffset: '0.0003', geometryPrecision: '5', orderByFields: 'OBJECTID' }, 'DNR water trails'),
   ogcAll(`${USGS_OGC}monitoring-locations/items?${new URLSearchParams({ bbox, site_type_code: 'ST', limit: '1000', f: 'json' })}`, 'USGS stream sites'),
   ogcAll(`${USGS_OGC}latest-continuous/items?${new URLSearchParams({ bbox, parameter_code: '00060', limit: '1000', f: 'json' })}`, 'USGS latest flow'),
 ]);
+const failed = settled.map((r, i) => r.status === 'rejected' ? `${['DNR launches', 'Overpass', 'DNR water trails', 'USGS stream sites', 'USGS latest flow'][i]}: ${r.reason?.message ?? r.reason}` : null).filter(Boolean);
+if (failed.length) { console.error('Sources failed:\n- ' + failed.join('\n- ')); process.exit(1); }
+const [dnrRaw, overpassRaw, trailsRaw, locations, latest] = settled.map((r) => r.value);
 
 const dnrSites = dnrRaw.map(parseDnrFeature).filter(Boolean);
-const { sites: osmSites, hazards, markersSeen } = parseOverpass(overpassRaw);
-if (osmSites.length && !markersSeen) throw new Error('Overpass output has no water markers; the query shape changed');
+const { sites: osmSites, hazards, waterSeen } = parseOverpass(overpassRaw);
+if (osmSites.length && !waterSeen) throw new Error('Overpass returned access points but no nearby water; the query shape changed');
 const gauges = parseUsgsGauges(locations, latest);
 const trails = parseWaterTrails({ features: trailsRaw });
 

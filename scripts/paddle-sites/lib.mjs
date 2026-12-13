@@ -9,6 +9,9 @@ export const DNR_BAS_LAYER = 'https://services3.arcgis.com/Jdnp1TjADvSDxMAX/arcg
 // Michigan DNR state-designated water trails (polylines).
 export const DNR_WATER_TRAILS_LAYER = 'https://gisagoegle.state.mi.us/arcgis/rest/services/DNR/DNRTrailsOPENDATA/FeatureServer/8';
 export const OVERPASS = 'https://overpass-api.de/api/interpreter';
+// Public instance listed on the OpenStreetMap wiki Overpass API page (no rate limit), used
+// only after the main server fails. One query a week, never per visitor.
+export const OVERPASS_MIRRORS = ['https://overpass.private.coffee/api/interpreter', 'https://overpass-api.de/api/interpreter'];
 export const USGS_OGC = 'https://api.waterdata.usgs.gov/ogcapi/v1/collections/';
 
 export const DNR_FIELDS = [
@@ -20,28 +23,26 @@ export const DNR_FIELDS = [
 
 export const DNR_WHERE = "bas_type='Boating Access Site' AND launch_status='Open' AND latitude IS NOT NULL AND longitude IS NOT NULL";
 
-// One Overpass request. For every access point it prints the point, then the named rivers,
-// streams and lakes within 150 m, so each point can be tied to its water without a second
-// pass. Hazards (dams, weirs, waterfalls) follow as their own set.
+// One Overpass request with set queries only (no per-point loops, which overload public
+// servers): the access points, the named rivers within 150 m of any of them with geometry,
+// the named lakes within 150 m with bounding boxes, then hazards. parseOverpass() ties each
+// point to its water in JavaScript.
 export function overpassQuery() {
-  return `[out:json][timeout:600];
+  return `[out:json][timeout:600][maxsize:536870912];
 area["ISO3166-2"="US-MI"][admin_level=4]->.mi;
 (
   nwr["canoe"~"^(put_in|egress|put_in;egress|egress;put_in)$"](area.mi);
   nwr["waterway"="access_point"](area.mi);
   nwr["leisure"="slipway"](area.mi);
 )->.access;
-foreach.access->.a(
-  .a out center tags;
-  (
-    way(around.a:150)["waterway"~"^(river|stream|canal)$"]["name"];
-    way(around.a:150)["natural"="water"]["name"];
-    relation(around.a:150)["natural"="water"]["name"];
-  );
-  out tags;
-  make marker ref=1;
-  out;
-);
+.access out center tags;
+way(around.access:150)["waterway"~"^(river|stream|canal)$"]["name"]->.rivers;
+.rivers out tags geom;
+(
+  way(around.access:150)["natural"="water"]["name"];
+  relation(around.access:150)["natural"="water"]["name"];
+)->.lakes;
+.lakes out tags bb;
 (
   nwr["waterway"~"^(dam|weir|waterfall)$"](area.mi);
   node["natural"="waterfall"](area.mi);
@@ -162,40 +163,69 @@ function waterFromOsmTags(tags = {}) {
   return 'unknown';
 }
 
-// Overpass output from overpassQuery(): each access point is followed by the named water
-// near it, then a marker. Rivers win over lakes because a river put-in on a lake-like
-// impoundment is still a river put-in for the float planner.
+// Metres from a point to a polyline, flat-earth approximation (fine at 150 m).
+export function pointToLineMeters(pt, coords) {
+  const kx = 111320 * Math.cos(pt.lat * Math.PI / 180), ky = 110540;
+  let best = Infinity;
+  for (let i = 0; i < coords.length; i++) {
+    const a = coords[i], b = coords[i + 1] ?? coords[i];
+    const ax = (a.lon - pt.lon) * kx, ay = (a.lat - pt.lat) * ky, bx = (b.lon - pt.lon) * kx, by = (b.lat - pt.lat) * ky;
+    const dx = bx - ax, dy = by - ay, len = dx * dx + dy * dy;
+    const t = len ? Math.max(0, Math.min(1, -(ax * dx + ay * dy) / len)) : 0;
+    best = Math.min(best, Math.hypot(ax + t * dx, ay + t * dy));
+  }
+  return best;
+}
+
+// A launch right on a river is a river site. One inside a lake's bounds and not right on a
+// river is a lake site; the smallest such lake wins, so an inland lake beats Lake Huron.
+export function pickWater(pt, rivers, lakes, { riverFirstMeters = 60, riverMeters = 150, pad = 0.002 } = {}) {
+  let river = null, riverD = Infinity;
+  for (const r of rivers) {
+    const b = r.bounds;
+    if (b && (pt.lat < b.minlat - pad || pt.lat > b.maxlat + pad || pt.lon < b.minlon - pad || pt.lon > b.maxlon + pad)) continue;
+    const d = pointToLineMeters(pt, r.geometry);
+    if (d < riverD) { riverD = d; river = r; }
+  }
+  if (river && riverD <= riverFirstMeters) return { name: river.name, type: 'river' };
+  let lake = null, lakeArea = Infinity;
+  for (const l of lakes) {
+    const b = l.bounds;
+    if (pt.lat < b.minlat - pad || pt.lat > b.maxlat + pad || pt.lon < b.minlon - pad || pt.lon > b.maxlon + pad) continue;
+    const area = (b.maxlat - b.minlat) * (b.maxlon - b.minlon);
+    if (area < lakeArea) { lakeArea = area; lake = l; }
+  }
+  if (lake) return { name: lake.name, type: lake.type };
+  if (river && riverD <= riverMeters) return { name: river.name, type: 'river' };
+  return { name: null, type: 'unknown' };
+}
+
 export function parseOverpass(json) {
   const elements = Array.isArray(json?.elements) ? json.elements : [];
-  const access = [], hazards = [];
-  let current = null;
-  let seenMarker = false;
+  const access = [], hazards = [], rivers = [], lakes = [];
   for (const el of elements) {
-    if (el.type === 'marker') { current = null; seenMarker = true; continue; }
     const tags = el.tags ?? {};
+    if (/^(river|stream|canal)$/.test(tags.waterway ?? '') && Array.isArray(el.geometry) && tags.name) {
+      const geometry = el.geometry.filter((g) => Number.isFinite(g?.lat) && Number.isFinite(g?.lon));
+      if (geometry.length) rivers.push({ name: tags.name, geometry, bounds: el.bounds ?? null });
+      continue;
+    }
+    if (tags.natural === 'water' && el.bounds && tags.name) {
+      lakes.push({ name: tags.name, type: waterFromOsmTags(tags), bounds: el.bounds });
+      continue;
+    }
     const role = osmRole(tags);
     const point = osmPoint(el);
-    const hazardKind = tags.waterway === 'dam' || tags.waterway === 'weir' || tags.waterway === 'waterfall' ? tags.waterway : (tags.natural === 'waterfall' ? 'waterfall' : null);
-    if (current && !point && (tags.waterway || tags.natural === 'water') && tags.name) {
-      current.nearWater.push({ name: tags.name, type: waterFromOsmTags(tags) });
-      continue;
-    }
-    if (role && point) {
-      current = { el, role, point, nearWater: [] };
-      access.push(current);
-      continue;
-    }
+    if (role && point) { access.push({ el, role, point }); continue; }
+    const hazardKind = /^(dam|weir|waterfall)$/.test(tags.waterway ?? '') ? tags.waterway : (tags.natural === 'waterfall' ? 'waterfall' : null);
     if (hazardKind && point) {
       hazards.push({ id: `osm:${el.type}:${el.id}`, kind: hazardKind, name: str(tags.name), lat: round(point.lat), lon: round(point.lon), canoe: str(tags.canoe), portage: str(tags.portage) });
-      current = null;
     }
   }
   const sites = [];
-  for (const { el, role, point, nearWater } of access) {
+  for (const { el, role, point } of access) {
     if (!inMichiganBox(point.lat, point.lon)) continue;
     const tags = el.tags ?? {};
-    const river = nearWater.find((w) => w.type === 'river');
-    const water = river ?? nearWater.find((w) => w.type === 'great-lake') ?? nearWater[0] ?? null;
     sites.push({
       id: `osm:${el.type}:${el.id}`,
       name: str(tags.name) ?? null,
@@ -203,7 +233,7 @@ export function parseOverpass(json) {
       kind: role.kind,
       putIn: role.putIn, takeOut: role.takeOut,
       carryDown: role.kind !== 'ramp',
-      water: water ? { name: water.name, type: water.type } : { name: null, type: 'unknown' },
+      water: pickWater(point, rivers, lakes),
       county: null,
       details: { fee: str(tags.fee), access: str(tags.access), surface: str(tags.surface), wheelchair: str(tags.wheelchair) },
       sources: ['osm'],
@@ -211,7 +241,7 @@ export function parseOverpass(json) {
       osmIds: [`${el.type}/${el.id}`],
     });
   }
-  return { sites, hazards, markersSeen: seenMarker };
+  return { sites, hazards, waterSeen: rivers.length + lakes.length };
 }
 
 // A DNR ramp and an OSM slipway 60 m apart are one launch. Keep the DNR record (it carries

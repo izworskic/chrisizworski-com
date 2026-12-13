@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   waterKey, usgsRiverName, waterTypeFromDnr, parseDnrFeature, osmRole, parseOverpass, mergeSites,
-  parseUsgsGauges, matchGauge, parseWaterTrails, checkFloors, overpassQuery, inMichiganBox, summarize,
+  parseUsgsGauges, matchGauge, parseWaterTrails, checkFloors, overpassQuery, inMichiganBox, summarize, pickWater, pointToLineMeters,
 } from '../scripts/paddle-sites/lib.mjs';
 
 test('water names from USGS and DNR meet on one key', () => {
@@ -61,26 +61,36 @@ test('OSM tags map to put-in, take-out or both', () => {
 
 const overpass = { elements: [
   { type: 'node', id: 1, lat: 44.6612, lon: -84.1301, tags: { canoe: 'put_in', name: 'Mio Dam canoe launch' } },
-  { type: 'way', id: 10, tags: { natural: 'water', name: 'Mio Pond' } },
-  { type: 'way', id: 11, tags: { waterway: 'river', name: 'Au Sable River' } },
-  { type: 'marker', id: 1, tags: { ref: '1' } },
   { type: 'node', id: 2, lat: 44.6501, lon: -84.1300, tags: { leisure: 'slipway' } },
-  { type: 'marker', id: 2, tags: { ref: '1' } },
   { type: 'node', id: 3, lat: 45.0, lon: -84.0, tags: { canoe: 'egress', access: 'private' } },
-  { type: 'marker', id: 3, tags: { ref: '1' } },
+  { type: 'node', id: 4, lat: 44.3005, lon: -84.6, tags: { waterway: 'access_point' } },
+  { type: 'way', id: 11, tags: { waterway: 'river', name: 'Au Sable River' }, bounds: { minlat: 44.6, minlon: -84.2, maxlat: 44.7, maxlon: -84.1 },
+    geometry: [{ lat: 44.6610, lon: -84.14 }, { lat: 44.6612, lon: -84.12 }] },
+  { type: 'way', id: 10, tags: { natural: 'water', name: 'Mio Pond' }, bounds: { minlat: 44.64, minlon: -84.16, maxlat: 44.67, maxlon: -84.11 } },
+  { type: 'relation', id: 12, tags: { natural: 'water', name: 'Houghton Lake' }, bounds: { minlat: 44.25, minlon: -84.8, maxlat: 44.35, maxlon: -84.55 } },
+  { type: 'relation', id: 13, tags: { natural: 'water', name: 'Lake Huron' }, bounds: { minlat: 43.0, minlon: -84.8, maxlat: 46.3, maxlon: -79.7 } },
   { type: 'way', id: 20, center: { lat: 44.66, lon: -84.13 }, tags: { waterway: 'dam', name: 'Mio Dam' } },
   { type: 'node', id: 21, lat: 46.57, lon: -85.25, tags: { waterway: 'waterfall', name: 'Upper Tahquamenon Falls' } },
 ] };
 
-test('Overpass output ties each access point to the river beside it, rivers before lakes', () => {
-  const { sites, hazards, markersSeen } = parseOverpass(overpass);
-  assert.equal(markersSeen, true);
-  assert.equal(sites.length, 3);
-  assert.deepEqual(sites[0].water, { name: 'Au Sable River', type: 'river' });
-  assert.equal(sites[1].water.type, 'unknown');
+test('Overpass output ties each access point to its water: on a river first, else the smallest lake around it', () => {
+  const { sites, hazards, waterSeen } = parseOverpass(overpass);
+  assert.equal(waterSeen, 4);
+  assert.equal(sites.length, 4);
+  assert.deepEqual(sites[0].water, { name: 'Au Sable River', type: 'river' }, 'right on the river beats the pond around it');
+  assert.deepEqual(sites[1].water, { name: 'Mio Pond', type: 'lake' }, 'about 1.2 km off the river, inside the pond');
+  assert.deepEqual(sites[3].water, { name: 'Houghton Lake', type: 'lake' }, 'an inland lake beats Lake Huron');
   assert.deepEqual(hazards.map((h) => h.kind), ['dam', 'waterfall']);
-  // A hazard way after a marker is never mistaken for nearby water of the last access point.
-  assert.equal(sites[2].water.name, null);
+});
+
+test('Great Lakes names are typed as Great Lakes', () => {
+  assert.deepEqual(pickWater({ lat: 45.5, lon: -83 }, [], [{ name: 'Lake Huron', type: 'great-lake', bounds: { minlat: 43, minlon: -84.8, maxlat: 46.3, maxlon: -79.7 } }]), { name: 'Lake Huron', type: 'great-lake' });
+  assert.deepEqual(pickWater({ lat: 45.5, lon: -83 }, [], []), { name: null, type: 'unknown' });
+});
+
+test('distance to a river line is measured to the segment, not just its vertices', () => {
+  const d = pointToLineMeters({ lat: 44.0, lon: -84.0 }, [{ lat: 44.0005, lon: -84.01 }, { lat: 44.0005, lon: -83.99 }]);
+  assert.ok(d > 50 && d < 60, String(d));
 });
 
 test('an OSM slipway beside a DNR ramp folds into the DNR record; private points are dropped', () => {
@@ -89,7 +99,7 @@ test('an OSM slipway beside a DNR ramp folds into the DNR record; private points
   const { sites, foldedIn, privateDropped } = mergeSites(dnr, osm);
   assert.equal(foldedIn, 1);
   assert.equal(privateDropped, 1);
-  assert.equal(sites.length, 2);
+  assert.equal(sites.length, 3);
   assert.deepEqual(sites[0].sources, ['dnr', 'osm']);
   assert.deepEqual(sites[0].osmIds, ['node/2']);
   assert.equal(sites[1].id, 'osm:node:1');
@@ -147,9 +157,10 @@ test('floors refuse a gutted build', () => {
   assert.equal(checkFloors({ dnr: 1154, osm: 0, gauges: 0, trails: 0 }).length, 3);
 });
 
-test('the Overpass query asks for access points, nearby water, markers and hazards in Michigan', () => {
+test('the Overpass query asks for access points, nearby water and hazards in Michigan with set queries only', () => {
   const q = overpassQuery();
-  for (const part of ['US-MI', 'canoe', 'waterway"="access_point', 'leisure"="slipway', 'around.a:150', 'make marker', 'dam|weir|waterfall']) assert.ok(q.includes(part), part);
+  assert.ok(!q.includes('foreach'), 'no per-point loop');
+  for (const part of ['US-MI', 'canoe', 'waterway"="access_point', 'leisure"="slipway', 'around.access:150', 'out tags geom', 'out tags bb', 'dam|weir|waterfall']) assert.ok(q.includes(part), part);
   assert.equal(inMichiganBox(44.6, -84.1), true);
   assert.equal(inMichiganBox(40, -84.1), false);
 });
