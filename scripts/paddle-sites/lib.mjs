@@ -478,5 +478,15 @@ export function explainNormalsMiss(payload, gaugeId) {
   if (!series.length) return { reason: 'no-discharge-series' };
   const rows = series.flatMap((s) => s.values ?? []);
   const approved = rows.filter((r) => r?.approval_status === 'approved');
-  return { reason: approved.length ? 'rows-failed-checks' : 'no-approved-rows', rows: rows.length, approved: approved.length, statistic: [...new Set(series.map((s) => s.parent_statistic_id))].join(',') };
+  if (!approved.length) return { reason: 'no-approved-rows', rows: rows.length };
+  const hasAll = (r) => Array.isArray(r.percentiles) && [10, 25, 50, 75, 90].every((n) => r.percentiles.some((x) => Number(x) === n));
+  const years = approved.map((r) => Number(r.sample_count)).filter(Number.isFinite);
+  const missing = approved.filter((r) => !hasAll(r)).length;
+  return {
+    reason: missing === approved.length ? 'percentiles-not-published' : 'rows-failed-checks',
+    rows: rows.length, approved: approved.length, missingPercentiles: missing,
+    maxYears: years.length ? Math.max(...years) : null,
+    percentilesSeen: [...new Set(approved.flatMap((r) => (r.percentiles ?? []).map(String)))].slice(0, 12).join(','),
+    statistic: [...new Set(series.map((s) => s.parent_statistic_id))].join(','),
+  };
 }

@@ -118,4 +118,7 @@ test('a gauge with no normals gets a stated reason for the run summary', () => {
   assert.equal(explainNormalsMiss(normalsPayload([], { next: 'tok' }), '04137005').reason, 'more-pages');
   assert.equal(explainNormalsMiss({ type: 'FeatureCollection', features: [] }, '04137005').reason, 'no-record-for-gauge');
   assert.equal(explainNormalsMiss(normalsPayload([row('06-15', [300, 400, 500, 650, 900], 60, { approval_status: 'provisional' })]), '04137005').reason, 'no-approved-rows');
+  const short = explainNormalsMiss(normalsPayload([row('06-15', [500], 3, { percentiles: [50], values: [500] })]), '04137005');
+  assert.equal(short.reason, 'percentiles-not-published');
+  assert.equal(short.maxYears, 3);
 });
