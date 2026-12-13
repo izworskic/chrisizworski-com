@@ -249,7 +249,7 @@
       "routing": "Candidate supporting method, evaluate before activation",
       "authorization": "relevant-authorized-task",
       "documentedState": "candidate",
-      "auditedSkillBlob": "b64f394d9dba82baf76e7ea6f439a54afeb40cf0",
+      "auditedSkillBlob": "c6ef8d4850331d8155886dffa6e9c68e1bc39399",
       "mirrors": [
         ".agents/skills/cpp-wasm-engineering/SKILL.md",
         ".claude/skills/cpp-wasm-engineering/SKILL.md",
