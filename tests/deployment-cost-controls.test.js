@@ -24,6 +24,7 @@ test('only named isolated monitoring data branches skip Vercel builds', () => {
   assert.equal(isMonitorDataBranch('research/great-lakes-ice-data'), true);
   assert.equal(isMonitorDataBranch('seed-catalogs-data'), true);
   assert.equal(isMonitorDataBranch('seed-finder-data'), true);
+  assert.equal(isMonitorDataBranch('big-island-snorkel-data'), true);
   assert.equal(isMonitorDataBranch('paddle-sites-data'), true);
   assert.equal(isMonitorDataBranch('paddle-sites-data-other'), false);
   assert.equal(isMonitorDataBranch('seed-catalogs-data-other'), false);
