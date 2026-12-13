@@ -382,3 +382,19 @@ export const LICENSE = {
   notice: 'Contains information from OpenStreetMap, which is made available under the Open Database License (ODbL 1.0); © OpenStreetMap contributors. Launch records from Michigan DNR Boating Access Sites and state-designated water trails from Michigan DNR open data. Gauge locations from USGS.',
   osm: 'https://www.openstreetmap.org/copyright',
 };
+
+// A small, readable sample for whoever reviews a run: which rivers have sites but no gauge
+// match, and how a few well-known rivers matched.
+export function reviewSample(sites, gauges, rivers = ['Au Sable River', 'Manistee River', 'Pere Marquette River', 'Pine River', 'Huron River']) {
+  const byId = new Map(gauges.map((g) => [g.id, g]));
+  const unmatched = new Map();
+  for (const s of sites) if (s.water.type === 'river' && !s.gauge) unmatched.set(s.water.name, (unmatched.get(s.water.name) ?? 0) + 1);
+  const keys = new Set(rivers.map(waterKey));
+  const matches = sites.filter((s) => s.water.type === 'river' && keys.has(waterKey(s.water.name)))
+    .slice(0, 40)
+    .map((s) => ({ site: s.name ?? s.id, river: s.water.name, gauge: s.gauge ? `${s.gauge.id} ${byId.get(s.gauge.id)?.name ?? ''} (${s.gauge.distanceKm} km)` : null }));
+  return {
+    unmatchedRiversTop: [...unmatched.entries()].sort((a, b) => b[1] - a[1]).slice(0, 20).map(([name, n]) => ({ name, sites: n })),
+    knownRiverMatches: matches,
+  };
+}

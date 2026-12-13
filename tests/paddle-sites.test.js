@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   waterKey, usgsRiverName, waterTypeFromDnr, parseDnrFeature, osmRole, parseOverpass, mergeSites,
-  parseUsgsGauges, matchGauge, parseWaterTrails, checkFloors, overpassQuery, inMichiganBox, summarize, pickWater, pointToLineMeters,
+  parseUsgsGauges, matchGauge, parseWaterTrails, checkFloors, overpassQuery, inMichiganBox, summarize, pickWater, pointToLineMeters, reviewSample,
 } from '../scripts/paddle-sites/lib.mjs';
 
 test('water names from USGS and DNR meet on one key', () => {
@@ -177,4 +177,15 @@ test('summary counts what a reviewer needs to judge coverage', () => {
   assert.deepEqual(s.byKind, { ramp: 1, 'put-in': 1 });
   assert.deepEqual(s.waterTrailNames, ['A']);
   assert.deepEqual(s.byPublicAccess, { yes: 1, unknown: 1 });
+});
+
+test('the review sample lists rivers with no gauge and how known rivers matched', () => {
+  const sites = [
+    { id: 'a', name: 'Mio', water: { name: 'Au Sable River', type: 'river' }, gauge: { id: '04137005', distanceKm: 1.2 } },
+    { id: 'b', name: null, water: { name: 'Rifle River', type: 'river' }, gauge: null },
+    { id: 'c', name: 'X', water: { name: 'Rifle River', type: 'river' }, gauge: null },
+  ];
+  const r = reviewSample(sites, [{ id: '04137005', name: 'AU SABLE RIVER NEAR MIO, MI' }]);
+  assert.deepEqual(r.unmatchedRiversTop, [{ name: 'Rifle River', sites: 2 }]);
+  assert.equal(r.knownRiverMatches[0].gauge, '04137005 AU SABLE RIVER NEAR MIO, MI (1.2 km)');
 });

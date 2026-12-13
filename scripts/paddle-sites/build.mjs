@@ -11,7 +11,7 @@ import path from 'node:path';
 import {
   DNR_BAS_LAYER, DNR_WATER_TRAILS_LAYER, OVERPASS, OVERPASS_MIRRORS, USGS_OGC, DNR_FIELDS, DNR_WHERE, MICHIGAN_BBOX,
   overpassQuery, parseDnrFeature, parseOverpass, mergeSites, parseUsgsGauges, matchGauge,
-  parseWaterTrails, summarize, checkFloors, LICENSE,
+  parseWaterTrails, summarize, checkFloors, reviewSample, LICENSE,
 } from './lib.mjs';
 
 const UA = 'chrisizworski.com paddle sites builder (+https://chrisizworski.com/michigan-paddling/)';
@@ -105,6 +105,7 @@ const index = {
   inputs: { dnrLaunches: dnrSites.length, osmAccessPoints: osmSites.length, usgsStreamSites: locations.features.length, usgsFlowSeries: latest.features.length },
   summary,
   floors: problems.length ? { ok: false, problems } : { ok: true },
+  review: reviewSample(sites, gauges),
   sources: {
     dnrBoatingAccess: DNR_BAS_LAYER,
     dnrWaterTrails: DNR_WATER_TRAILS_LAYER,
@@ -123,5 +124,5 @@ write('gauges.json', { schema: 'paddle-sites/v1', generatedAt: index.generatedAt
 write('water-trails.geojson', { ...trails, license: LICENSE.notice });
 fs.writeFileSync(path.join(outDir, 'index.json'), JSON.stringify(index, null, 2) + '\n');
 
-console.log(JSON.stringify(index.summary, null, 2));
+console.log(JSON.stringify({ summary: index.summary, review: index.review }, null, 2));
 if (problems.length) { console.error('Floors failed:\n- ' + problems.join('\n- ')); process.exit(1); }
