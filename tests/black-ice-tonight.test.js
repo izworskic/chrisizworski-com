@@ -110,3 +110,161 @@ test('the window is this morning before 9 a.m. and tonight after, never empty', 
   assert.equal(late.morning, '2027-01-12');
   assert.match(client, /d\.window\.label === 'this morning'/);
 });
+
+// ---- Review follow-ups (PR #2274 Codex findings) ----
+
+test('rain during a midday thaw before an evening refreeze is caught, not only the first freeze', () => {
+  const rain = {qpfIn: 0.1, wx: {...none, liquid: true}};
+  const r = bi.assess({hours: hours([30, 36, 42, 42, 38, 34, 29, 27], {2: rain, 3: rain})});
+  assert.equal(level(r), 'high');
+  assert.equal(r.ways[0].id, 'refreeze');
+  assert.equal(r.refreezeIdx, 6);
+  assert.match(r.ways[0].text, /\{refreeze\}/);
+});
+
+test('yesterday\'s freezing rain does not make a warm night high risk', () => {
+  const obs = {liquidIn: 0, liquidHours: 0, freezingSeen: true, snowSeen: false, highF: 52, latest: {ts: T0, tempF: 50}};
+  const warm = bi.assess({hours: hours([50, 50, 50, 50]), obs});
+  assert.equal(level(warm), 'very-low');
+  assert.ok(!warm.ways.some((w) => w.id === 'freezing-rain-observed'));
+  const cold = bi.assess({hours: hours([33, 31, 29, 28]), obs});
+  assert.equal(level(cold), 'high');
+  assert.ok(cold.ways.some((w) => w.id === 'freezing-rain-observed'));
+});
+
+// A routed fake of api.weather.gov for blackIce().
+function fakeNws({alertsOk = true, tempC = -3, now}) {
+  return async (url) => {
+    const u = new URL(url);
+    const ok = (body) => ({ok: true, status: 200, json: async () => body});
+    if (u.pathname.startsWith('/points/')) return ok({properties: {gridId: 'DTX', timeZone: 'America/Detroit', forecastGridData: 'https://api.weather.gov/gridpoints/DTX/10,20', observationStations: 'https://api.weather.gov/gridpoints/DTX/10,20/stations'}});
+    if (u.pathname === '/gridpoints/DTX/10,20') return ok({properties: {updateTime: new Date(now - H).toISOString(), temperature: {uom: 'wmoUnit:degC', values: [{validTime: new Date(now - 2 * H).toISOString().slice(0, 13) + ':00:00+00:00/P2D', value: tempC}]}}});
+    if (u.pathname.startsWith('/alerts')) return alertsOk ? ok({features: []}) : {ok: false, status: 503, json: async () => ({})};
+    return {ok: false, status: 500, json: async () => ({})};
+  };
+}
+
+test('a failed alert lookup is reported as unavailable, not as no alerts', async () => {
+  const now = Date.parse('2027-01-11T01:00:00Z');
+  const down = await bi.blackIce(44.11, -83.51, {now, fetchFn: fakeNws({alertsOk: false, now})});
+  assert.equal(down.alertsStatus, 'unavailable');
+  assert.deepEqual(down.alerts, []);
+  const up = await bi.blackIce(44.12, -83.52, {now, fetchFn: fakeNws({alertsOk: true, now})});
+  assert.equal(up.alertsStatus, 'ok');
+  assert.match(api, /alertsStatus === 'unavailable' \? 'public, s-maxage=120'/);
+});
+
+test('a complete forecast between 8 and 10 a.m. still answers', async () => {
+  const now = Date.parse('2027-01-11T13:30:00Z'); // 8:30 a.m. in Detroit
+  const d = await bi.blackIce(44.13, -83.53, {now, fetchFn: fakeNws({now})});
+  assert.equal(d.window.label, 'this morning');
+  assert.ok(d.hours.length >= 1);
+  const later = Date.parse('2027-01-11T14:40:00Z'); // 9:40 a.m.
+  const d2 = await bi.blackIce(44.14, -83.54, {now: later, fetchFn: fakeNws({now: later})});
+  assert.equal(d2.window.label, 'tonight');
+  assert.ok(d2.hours.length >= 3);
+});
+
+// ---- Client in a small fake browser ----
+const vm = require('node:vm');
+function el(id) {
+  const e = {id, textContent: '', innerHTML: '', hidden: false, value: '', attrs: {}, children: [], listeners: {},
+    setAttribute(k, v) { this.attrs[k] = v; }, getAttribute(k) { return this.attrs[k]; },
+    appendChild(c) { this.children.push(c); return c; }, addEventListener(t, f) { (this.listeners[t] = this.listeners[t] || []).push(f); }};
+  return e;
+}
+function browser({stored = {}} = {}) {
+  const els = {};
+  ['biForm', 'biPlace', 'biStatus', 'biResult', 'biPlaceName', 'biVerdict', 'biWindow', 'biTiming', 'biWays', 'biAsk', 'biAskText', 'biHours', 'biFacts', 'biMeta'].forEach((id) => { els[id] = el(id); });
+  const snowNo = el('snowNo'); snowNo.attrs['data-snow'] = '0';
+  const store = new Map(Object.entries(stored));
+  const calls = [];
+  const fetch = (url) => new Promise((resolve, reject) => { calls.push({url, resolve, reject}); });
+  const ctx = {
+    document: {getElementById: (id) => els[id] || null, createElement: () => el(''), querySelectorAll: (q) => (q === '[data-snow]' ? [snowNo] : [])},
+    localStorage: {getItem: (k) => (store.has(k) ? store.get(k) : null), setItem: (k, v) => store.set(k, String(v))},
+    location: {search: ''}, history: {replaceState() {}}, navigator: {}, window: {}, fetch, URLSearchParams, Date, Math, JSON, isFinite, Promise
+  };
+  vm.runInNewContext(client, ctx);
+  const submit = (q) => { els.biPlace.value = q; els.biForm.listeners.submit[0]({preventDefault() {}}); };
+  const respond = (call, body, ok = true) => call.resolve({ok, json: async () => body});
+  const flush = () => new Promise((r) => setImmediate(r));
+  return {els, calls, store, submit, respond, flush, snowNo};
+}
+const geo = (place, lat, lon) => ({place, stateCode: 'MI', latitude: lat, longitude: lon});
+function apiBody(over = {}) {
+  return Object.assign({location: {timeZone: 'America/Detroit'}, window: {label: 'tonight'}, risk: {level: 'low', label: 'Black ice is unlikely', ways: []},
+    timing: {freezeStarts: null, coldest: {at: '2027-01-11T10:00:00Z', airF: 30, bridgeF: 29}, thawsBy: null}, hours: [], observed: null,
+    alerts: [], alertsStatus: 'ok', snowOnGroundHint: null, forecastUpdated: null, sources: {roads: 'https://highways.dot.gov/traffic-info', forecastPage: 'https://forecast.weather.gov/'}}, over);
+}
+
+test('client: an older geocode answer cannot replace a newer search', async () => {
+  const b = browser();
+  b.submit('Marquette, MI');
+  b.submit('Detroit, MI');
+  assert.equal(b.calls.length, 2);
+  b.respond(b.calls[1], geo('Detroit', 42.33, -83.05));
+  await b.flush();
+  b.respond(b.calls[0], geo('Marquette', 46.54, -87.4));
+  await b.flush();
+  const forecasts = b.calls.filter((c) => c.url.startsWith('/api/black-ice?'));
+  assert.equal(forecasts.length, 1);
+  assert.match(forecasts[0].url, /lat=42\.33/);
+  b.respond(forecasts[0], apiBody());
+  await b.flush();
+  assert.equal(b.els.biPlaceName.textContent, 'Detroit, MI');
+});
+
+test('client: an older geocode failure does not clear a newer result', async () => {
+  const b = browser();
+  b.submit('Nowhere');
+  b.submit('Detroit, MI');
+  b.respond(b.calls[1], geo('Detroit', 42.33, -83.05));
+  await b.flush();
+  b.respond(b.calls.find((c) => c.url.startsWith('/api/black-ice?')), apiBody());
+  await b.flush();
+  b.respond(b.calls[0], {}, false);
+  await b.flush();
+  assert.equal(b.els.biResult.hidden, false);
+  assert.doesNotMatch(b.els.biStatus.textContent, /could not find/);
+});
+
+test('client: the snow answer only applies near the place it was given for', async () => {
+  const saved = JSON.stringify({value: false, at: Date.now(), lat: 42.33, lon: -83.05});
+  const b = browser({stored: {'blackIceTonight.snowOnGround.v2': saved}});
+  b.submit('Marquette, MI');
+  b.respond(b.calls[0], geo('Marquette', 46.54, -87.4));
+  await b.flush();
+  assert.doesNotMatch(b.calls[1].url, /snow=/);
+  b.respond(b.calls[1], apiBody());
+  await b.flush();
+  b.submit('Detroit, MI');
+  b.respond(b.calls[2], geo('Detroit', 42.36, -83.07));
+  await b.flush();
+  assert.match(b.calls[3].url, /snow=0/);
+  b.respond(b.calls[3], apiBody());
+  await b.flush();
+  // Answering for Detroit stores Detroit's coordinates.
+  b.snowNo.listeners.click[0]();
+  const rec = JSON.parse(b.store.get('blackIceTonight.snowOnGround.v2'));
+  assert.equal(rec.lat, 42.36);
+  assert.equal(rec.value, false);
+});
+
+test('client: alerts that could not be checked are never shown as an all-clear', async () => {
+  const b = browser();
+  b.submit('Detroit, MI');
+  b.respond(b.calls[0], geo('Detroit', 42.33, -83.05));
+  await b.flush();
+  b.respond(b.calls[1], apiBody({alertsStatus: 'unavailable'}));
+  await b.flush();
+  assert.match(b.els.biFacts.textContent, /could not check National Weather Service alerts/);
+  assert.doesNotMatch(b.els.biFacts.textContent, /No winter alerts/);
+  const ok = browser();
+  ok.submit('Detroit, MI');
+  ok.respond(ok.calls[0], geo('Detroit', 42.33, -83.05));
+  await ok.flush();
+  ok.respond(ok.calls[1], apiBody());
+  await ok.flush();
+  assert.match(ok.els.biFacts.textContent, /No winter alerts/);
+});
