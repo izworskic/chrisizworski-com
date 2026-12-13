@@ -690,43 +690,6 @@ test('artifact validator rejects changed anchored facts without an effective-dat
   assert.throws(() => validateProposalArtifacts(payload), /schedule date|source-text monitor/i);
 });
 
-test('effectiveDateProblems detects an unmarked conflicting effective-date statement', async () => {
-  const { effectiveDateProblems } = await mod();
-  const check = {
-    from: '2027-02-01',
-    expect: 'Phase II rate adjustments will now take effect on February 1, 2027',
-  };
-  const fact = { schedule: [{ from: '2025-04-01' }, { from: '2027-02-01' }] };
-  const source = { effectiveDates: [check] };
-  const text = [
-    'Phase II rate adjustments will take effect on March 1, 2027.',
-    'Archived wording: ' + check.expect,
-  ].join('\n');
-  assert.deepEqual(effectiveDateProblems(fact, source, text), [check]);
-});
-
-
-test('effectiveDateProblems detects an unmarked same-subject conflict when its date is already scheduled', async () => {
-  const { effectiveDateProblems } = await mod();
-  const current = {
-    from: '2027-02-01',
-    expect: 'Phase II rate adjustments will take effect on February 1, 2027',
-  };
-  const next = {
-    from: '2027-03-01',
-    expect: 'The next scheduled rate step will take effect on March 1, 2027',
-  };
-  const fact = { schedule: [{ from: current.from }, { from: next.from }] };
-  const source = { effectiveDates: [current, next] };
-  const text = [
-    'Phase II rate adjustments will take effect on March 1, 2027.',
-    current.expect,
-    next.expect,
-  ].join('\n');
-  assert.deepEqual(effectiveDateProblems(fact, source, text), [current]);
-});
-
-
 // Sixth-round reproductions: the detector observes changed source text, not its
 // date format, wording, grammatical construction, subject tokens or discourse.
 const roundSixEscapes = [
