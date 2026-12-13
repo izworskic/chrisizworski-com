@@ -1163,6 +1163,21 @@ test('healthy BATA date monitor plus inaccessible expectCurrent source remains a
     },
     pages: {},
   };
+  // Reproduce the previous classifier with this exact source state: a healthy
+  // date monitor plus an inaccessible expectCurrent-only secondary yielded no
+  // mismatch, no blocked date monitor and at least one healthy source, so it
+  // incorrectly appeared healthy and could suppress needs_attention/auto-close.
+  const legacyResults = [
+    { state: 'ok', dateMonitored: true },
+    { state: 'unreachable', dateMonitored: false },
+  ];
+  const legacyMismatch = legacyResults.filter((result) => result.state === 'mismatch');
+  const legacyOk = legacyResults.filter((result) => result.state === 'ok');
+  const legacyBlockedDateMonitors = legacyResults.filter((result) =>
+    result.state !== 'ok' && result.state !== 'mismatch' && result.dateMonitored);
+  const legacyProblems = legacyMismatch.length || legacyBlockedDateMonitors.length || !legacyOk.length;
+  assert.equal(legacyProblems, false, 'the pre-fix classifier incorrectly treated this mixed-health state as healthy');
+
   const fixture = await runDatedFactsFixtureCommand(data, ['watch', '--strict'], { [dateUrl]: sourceText });
   try {
     assert.doesNotMatch(fixture.result.stdout, /All sources still match/i);

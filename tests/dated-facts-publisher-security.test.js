@@ -113,7 +113,7 @@ test('reproduce-first: old worktree-apply/import ordering executes a malicious s
 
     // Reproduce the vulnerable behavior from the pre-fix publisher: apply to
     // the checkout, then import the changed module before checking its path.
-    vulnerable.git('apply', patchPath);
+    vulnerable.git('apply', '--index', patchPath);
     const imported = spawnSync(process.execPath, [
       '--input-type=module',
       '-e',
