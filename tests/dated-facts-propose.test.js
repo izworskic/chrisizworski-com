@@ -185,7 +185,7 @@ test('publisher retains failed-test proposals for human review, never a silent s
   const fs = require('node:fs');
   const yaml = fs.readFileSync(path.join(__dirname,'..','.github/workflows/dated-facts-watch.yml'),'utf8');
   const prepare = yaml.split('- name: Prepare and test proposal without write credentials')[1].split('- name: Transfer checked proposal and report')[0];
-  const publish = yaml.split('- name: Publish checked patch to the single proposal branch')[1].split('- name: Open, update or close the tracking issue')[0];
+  const publish = yaml.split('- name: Publish validated proposal to the single proposal branch')[1].split('- name: Open, update or close the tracking issue')[0];
   assert.match(prepare,/tests=failed/);
   assert.match(prepare,/tests=passed/);
   assert.match(prepare,/git diff --binary/);
@@ -417,14 +417,23 @@ test('artifact validator rejects fact metadata edits and unaccounted generated p
 test('publisher validates generated artifact content and exact PR identity before PR mutations', () => {
   const fs = require('node:fs');
   const yaml = fs.readFileSync(path.join(__dirname, '..', '.github/workflows/dated-facts-watch.yml'), 'utf8');
-  const publish = yaml.split('- name: Publish checked patch to the single proposal branch')[1]
+  const validation = yaml.split('- name: Validate downloaded proposal patch as data (no write credentials)')[1]
+    .split('- name: Publish validated proposal to the single proposal branch')[0];
+  const publish = yaml.split('- name: Publish validated proposal to the single proposal branch')[1]
     .split('- name: Open, update or close the tracking issue')[0];
-  assert.ok(publish.includes('validateProposalArtifacts'));
-  assert.ok(publish.includes('BAKE_DAY'));
+  assert.ok(validation.includes('validateProposalArtifacts'));
+  assert.ok(validation.includes('BAKE_DAY'));
+  assert.ok(validation.includes('git apply --cached'));
+  assert.ok(validation.includes('const allowed = new Set'));
+  assert.ok(validation.indexOf('const allowed = new Set') < validation.indexOf("await import('./scripts/dated-facts.mjs')"));
+  assert.doesNotMatch(validation, /GH_TOKEN/);
+  assert.ok(validation.includes("read(':data/dated-facts/facts.json')"));
+  assert.ok(publish.includes('GH_TOKEN'));
+  assert.ok(publish.includes('VALIDATED_TREE'));
+  assert.ok(publish.includes('git write-tree'));
   assert.ok(publish.includes('gh api --paginate --slurp'));
   assert.ok(publish.includes('selectExistingProposal'));
   assert.ok(publish.includes('head=${owner}:${branch}'));
-  assert.ok(publish.includes("read(':data/dated-facts/facts.json')"));
   const initialSelection = publish.indexOf('existing=$(select_existing_pr "$old"');
   const draft = publish.indexOf('gh pr ready');
   const afterPushSelection = publish.indexOf('existing_after=$(select_existing_pr "$new_head"');
@@ -1160,6 +1169,7 @@ test('healthy BATA date monitor plus inaccessible expectCurrent source remains a
     assert.match(checkStep, /set \+e/);
     assert.match(checkStep, /\$watch -ne 0/);
     assert.match(checkStep, /echo "needs_attention=true"/);
+    assert.doesNotMatch(checkStep, /exit \$watch/);
     assert.match(issueStep, /if \[ "\$NEEDS" = "true" \]/);
     assert.match(issueStep, /gh issue close/);
   } finally {
