@@ -863,3 +863,45 @@ test('effectiveDateProblems keeps distinct periods and explicitly historical sta
     'a date explicitly covered by another effective-date monitor is a separate period'
   );
 });
+
+
+// Sixth-round reproduction-first cases. These assert that each source-text change
+// is surfaced for human review; the current semantic detector is expected to miss
+// these variants before the change-detection implementation replaces it.
+const roundSixEscapes = [
+  ['meta-discourse: next paragraph', 'As noted in the next paragraph, Phase II rate adjustments are rescheduled to March 1, 2027.'],
+  ['meta-discourse: following section', 'The following section clarifies that Phase II rate adjustments were rescheduled to March 1, 2027.'],
+  ['meta-discourse: later update', 'A later update confirms Phase II rate adjustments are set for March 1, 2027.'],
+  ['meta-discourse: next sentence', 'In the next sentence, Phase II rate adjustments are rescheduled to March 1, 2027.'],
+  ['day-first date', 'Phase II rate adjustments are rescheduled for 1 March 2027.'],
+  ['dotted numeric date', 'Phase II rate adjustments will take effect on 03.01.2027.'],
+  ['year-first slash date', 'Phase II rate adjustments will take effect on 2027/03/01.'],
+  ['ordinal short-year date', 'Phase II rate adjustments are rescheduled to March 1st, ’27.'],
+  ['subject paraphrase', 'Phase II toll tariff changes are rescheduled to March 1, 2027.'],
+];
+
+for (const [label, statement] of roundSixEscapes) {
+  test('round-six reproduction: ' + label + ' must flag for human review', async () => {
+    const { effectiveDateProblems } = await mod();
+    const check = {
+      from: '2027-02-01',
+      expect: 'The Phase II rate adjustments will now take effect on February 1, 2027',
+    };
+    const fact = { schedule: [{ from: '2025-04-01' }, { from: '2027-02-01' }] };
+    const source = { effectiveDates: [check] };
+    const text = statement + '\\n' + check.expect;
+    assert.deepEqual(effectiveDateProblems(fact, source, text), [check]);
+  });
+}
+
+test('round-six reproduction: whitespace-only source reflow must not flag', async () => {
+  const { effectiveDateProblems } = await mod();
+  const check = {
+    from: '2027-02-01',
+    expect: 'The Phase II rate adjustments will now take effect on February 1, 2027',
+  };
+  const fact = { schedule: [{ from: '2025-04-01' }, { from: '2027-02-01' }] };
+  const source = { effectiveDates: [check] };
+  const reflowed = 'The Phase II rate adjustments will now take effect on February 1, 2027';
+  assert.deepEqual(effectiveDateProblems(fact, source, reflowed), []);
+});
