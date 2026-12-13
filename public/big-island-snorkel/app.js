@@ -277,7 +277,7 @@ ${tideLine}
     syncUrl();
 
     const dayIndex = dayList().indexOf(ymd);
-    const when = dayIndex === 0 ? 'today' : `on ${fmtDay(ymd, dayIndex)}`;
+    const when = dayIndex === 0 ? 'today' : dayIndex === 1 ? 'tomorrow' : `on ${fmtDay(ymd, dayIndex)}`;
     const total = calls.length;
     const value = $('answer-value'), sub = $('answer-sub');
     if (good.length > 1) {

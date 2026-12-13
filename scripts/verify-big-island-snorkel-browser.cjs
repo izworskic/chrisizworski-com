@@ -123,6 +123,14 @@ async function logShot(page, name, fullPage) {
       const good = await page.locator('#spots .spot.v-go, #spots .spot.v-go_early').count();
       if (good) check(/^Nearest calm spot to Kailua-Kona/.test(nearSub), `${size.name} nearest calm answer: ${nearSub}`);
       check(/from=kona/.test(page.url()), `${size.name} URL keeps the base`);
+      check(!/on Tomorrow|on Today/.test(nearSub), `${size.name} answer wording: ${nearSub}`);
+      if (size.full) {
+        await page.evaluate(() => window.scrollTo(0, 0));
+        await logShot(page, `${size.name}-base-top`, false);
+        await page.locator('#spots .spot.selected').scrollIntoViewIfNeeded();
+        await page.waitForTimeout(800);
+        await logShot(page, `${size.name}-base-spot`, false);
+      }
       check(await page.locator('.base-pin').count() === 1, `${size.name} base marker on the map`);
       check(/miles? away|under a mile away/.test(await page.locator('#spots .spot .area').first().textContent()), `${size.name} rows show distance`);
       check(await page.locator('#spots .spot .detail:not([hidden]) button.share').count() === 1, `${size.name} share button in the open spot`);
