@@ -966,7 +966,9 @@ async function cmdWatch() {
     const blocked = results.filter((r) => r.state !== 'ok' && r.state !== 'mismatch');
     const blockedDateMonitors = blocked.filter((r) => r.dateMonitored);
     const otherBlocked = blocked.filter((r) => !r.dateMonitored);
-    if (mismatch.length || blocked.length || !ok.length) problems += 1;
+    const healthyDateMonitors = ok.filter((result) => result.dateMonitored);
+    const blockedSecondary = healthyDateMonitors.length > 0 && otherBlocked.length > 0;
+    if (mismatch.length || blockedDateMonitors.length || !ok.length || blockedSecondary) problems += 1;
     for (const r of mismatch) {
       const reasons = [r.missing.length ? 'no longer shows ' + r.missing.map((x) => '"' + x + '"').join(', ') : '', r.detail].filter(Boolean);
       lines.push('- **' + id + '**: ' + r.url + ': ' + reasons.join('; ') + '. Verify and review the source before accepting any snapshot update.');
@@ -975,23 +977,30 @@ async function cmdWatch() {
       lines.push('- **' + id + '**: date-monitor source ' + r.url + ' could not be checked (' + r.detail +
         '); its source-health warning remains active even if another source is healthy. Check this monitored source by hand.');
     }
-    for (const r of otherBlocked) {
-      lines.push('- **' + id + '**: source ' + r.url + ' could not be checked (' + r.detail +
-        '); its source-health warning remains active. Check this source by hand.');
-    }
     if (!ok.length) {
+      for (const r of otherBlocked) {
+        lines.push('- **' + id + '**: could not check ' + r.url + ' (' + r.detail + '). Check the source by hand.');
+      }
       lines.push('- ' + id + ': no source could be confirmed healthy; the source-health warning remains active.');
-    } else if (mismatch.length || blocked.length) {
+    } else if (mismatch.length || blockedDateMonitors.length || blockedSecondary) {
+      for (const r of otherBlocked) {
+        lines.push('- **' + id + '**: secondary source ' + r.url + ' could not be checked (' + r.detail +
+          '); the combined fact is not fully verified. Check this source by hand.');
+      }
       const issueReasons = [
         mismatch.length ? mismatch.length + ' source(s) need content review' : '',
-        blocked.length ? blocked.length + ' source(s) could not be checked' : '',
+        blockedDateMonitors.length ? blockedDateMonitors.length + ' date-monitor source(s) could not be checked' : '',
+        blockedSecondary ? otherBlocked.length + ' secondary source(s) could not be checked' : '',
       ].filter(Boolean).join(' and ');
       lines.push('- ' + id + ': ' + ok.map((r) => new URL(r.url).host).join(' and ') +
-        ' matched the expected figures, but ' + issueReasons +
+        ' still show the expected figures, but ' + issueReasons +
         '; this fact is not fully verified. Source-health warning remains active.');
     } else {
+      const note = otherBlocked.length
+        ? ' (' + otherBlocked.length + ' other source could not be read: ' + otherBlocked.map((r) => r.detail).join(', ') + ')'
+        : '';
       lines.push('- ' + id + ': ' + ok.map((r) => new URL(r.url).host).join(' and ') +
-        ' still show the expected figures.');
+        ' still show the expected figures' + note + '.');
     }
   }
   lines.push('', problems ? `${problems} fact(s) need a look.` : 'All sources still match.');
