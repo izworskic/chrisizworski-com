@@ -158,7 +158,7 @@ function isIsoDay(day) {
 }
 
 /*
- * Validate proposed facts as untrusted input. The publish job independently
+ * Validate proposed facts as untrusted input. The read-only watch job independently
  * fetches configured source text via readProposalSourceEvidence(), then this
  * validator recomputes anchored changes, derived values, freshness dates,
  * future-date monitor coverage and generated outputs. It does not authenticate
@@ -249,6 +249,15 @@ function verifyCandidateTextSnapshot(source, check, sourceEvidence, reject, labe
   return observed;
 }
 
+// The proposer and validator must agree on which snapshots can be
+// refreshed. The watch still reports any drift, even when no proposal is safe.
+function canRefreshSnapshot(fact, source) {
+  const numeric = Object.values(fact.schedule?.at(-1)?.value || {}).some(Number.isFinite);
+  const anchors = source.anchors || (!Array.isArray(fact.watch?.sources) ? fact.watch?.anchors : null);
+  return !numeric || source.reviewOnly === true || Boolean(anchors && typeof anchors === 'object' &&
+    !Array.isArray(anchors) && Object.keys(anchors).length);
+}
+
 export function validateProposalArtifacts({
   baseData, proposalData, baseFiles, proposalFiles, changedPaths, expectedBakeDay, sourceEvidence,
 }) {
@@ -276,12 +285,11 @@ export function validateProposalArtifacts({
   const baseIds = Object.keys(baseData.facts || {}).sort();
   const proposalIds = Object.keys(proposalData.facts || {}).sort();
   if (!isDeepStrictEqual(baseIds, proposalIds)) reject("fact identities changed");
-  // Every future entry must retain a configured source-text monitor. If a
-  // source is readable, its snapshot must replay exactly; an unavailability on
-  // an unchanged fact remains a source-health warning, not a blocker for an
-  // unrelated proposal. Any changed fact still needs fresh readable evidence.
+  // Every future entry must retain its configured monitor. For an unchanged
+  // fact, unavailable or unrefreshable sources stay in the watch report.
   for (const [id, fact] of Object.entries(proposalData.facts || {})) {
     const monitoredSources = watchSources(fact);
+    const unchangedFact = isDeepStrictEqual(fact, baseData.facts[id]);
     const baseSchedule = baseData.facts?.[id]?.schedule || [];
     for (const entry of (fact.schedule || []).filter((item) => item.from > expectedBakeDay)) {
       const entryChanged = !isDeepStrictEqual(baseSchedule.find((item) => item.from === entry.from), entry);
@@ -297,12 +305,13 @@ export function validateProposalArtifacts({
       }
       let readable = false;
       for (const { source, check } of configuredCandidates) {
+        if (unchangedFact && !canRefreshSnapshot(fact, source)) continue;
         const text = sourceEvidence?.[source.url];
         if (typeof text !== "string") continue;
         if (typeof check.textSnapshot !== "string" || !TEXT_SNAPSHOT_PATTERN.test(check.textSnapshot)) {
           // An unchanged fact with an uninitialized source baseline remains a
           // source-health warning. It must not block an unrelated valid proposal.
-          if (!entryChanged) continue;
+          if (unchangedFact) continue;
           reject("changed future schedule entry " + id + " " + entry.from + " has readable source text but no baseline snapshot");
         }
         verifyCandidateTextSnapshot(source, check, sourceEvidence, reject,
@@ -1213,15 +1222,9 @@ async function cmdPropose() {
     // Snapshot date-text monitors only when the resulting proposal can be
     // validated safely. Numeric facts need anchors from that exact source;
     // reviewOnly sources are notification-only and can never change the schedule.
-    const latestValue = f.schedule?.at(-1)?.value || {};
-    const hasNumericSchedule = Object.values(latestValue)
-      .some((value) => typeof value === "number" && Number.isFinite(value));
     for (const src of sources) {
       if (!(src.effectiveDates || []).length) continue;
-      const sourceAnchors = src.anchors || (!Array.isArray(f.watch?.sources) ? f.watch?.anchors : null);
-      const hasSourceAnchors = sourceAnchors && typeof sourceAnchors === "object" &&
-        !Array.isArray(sourceAnchors) && Object.keys(sourceAnchors).length > 0;
-      if (hasNumericSchedule && !hasSourceAnchors && src.reviewOnly !== true) {
+      if (!canRefreshSnapshot(f, src)) {
         lines.push('- **' + id + '**: skipped automatic date-text snapshot refresh for ' + src.url +
           '; numeric schedule has no source-specific anchors. The source-health warning remains active and cannot block unrelated proposals.');
         continue;

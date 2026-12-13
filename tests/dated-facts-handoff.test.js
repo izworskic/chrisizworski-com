@@ -98,7 +98,7 @@ test('a fresh publisher independently regenerates the allowed files even if all 
     assert.match(rejected.stderr,/regeneration|immutable/);
     put(writer,'proposal.patch',patch);
   }
-  const [publish,recheck] = workflow.split('\n  publish:\n')[1].split('\n  replay:\n');
+  const [publish,recheck] = workflow.split('\n  publish:\n')[1].split('\n  report-failure:\n')[0].split('\n  replay:\n');
   assert.match(publish,/needs: \[watch, replay\]/);
   assert.match(publish,/REPLAY_TREE: \$\{\{ needs.replay.outputs.tree \}\}/);
   assert.match(recheck,/contents: read/);
@@ -108,4 +108,14 @@ test('a fresh publisher independently regenerates the allowed files even if all 
   const treeCheck = publish.indexOf('test "$VALIDATED_TREE" = "$REPLAY_TREE"');
   assert.ok(treeCheck > 0 && publish.indexOf('gh auth setup-git') > treeCheck);
   assert.doesNotMatch(publish,/readProposalSourceEvidence|pdftotext|poppler-utils|git apply --index/);
+});
+
+test('failed validation still reports attention without publishing, closing an issue or loading artifacts', () => {
+  const job = workflow.split('\n  report-failure:\n')[1];
+  assert.match(job, /needs: \[watch, replay, publish\]/);
+  assert.match(job, /if: failure\(\) && !cancelled\(\) && github.ref == 'refs\/heads\/main'/);
+  assert.match(job, /permissions:\n      issues: write\n    runs-on/);
+  assert.match(job, /gh issue comment/);
+  assert.match(job, /gh issue create/);
+  assert.doesNotMatch(job,/gh issue close|git push|gh pr|contents: write|pull-requests: write|uses:|needs\..*\.outputs/);
 });

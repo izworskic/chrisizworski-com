@@ -1354,3 +1354,35 @@ test('review-only PDF source snapshots may advance only as human-review notifica
     proposalFiles: unsafeFiles,
   }), /single source with numeric anchors|schedule change/i);
 });
+
+test('unchanged unrefreshable numeric monitors warn on text drift without blocking an unrelated proposal', async () => {
+  const { dateTextSnapshot, effectiveDateTextChanges, validateProposalArtifacts } = await mod();
+  const fixture = await makeArtifactFixture();
+  fixture.proposalData.facts.fixture.schedule = [{from:'2026-01-01',value:{ez:5.5,cash:6.5}}];
+  const url = 'https://example.invalid/notice';
+  const check = {from:'2027-01-01', expect:'Effective January 1'};
+  check.textSnapshot = dateTextSnapshot(check, 'Effective January 1 old').fingerprint;
+  const warning = {
+    label:'Unanchored notice', source:{name:'Notice',url}, lastVerified:'2026-12-10',
+    schedule:[{from:check.from, value:{rate:5}}],
+    watch:{expect:['5'],effectiveDates:[check]}
+  };
+  fixture.baseData.facts.notice = warning;
+  fixture.proposalData.facts.notice = structuredClone(warning);
+  const fresh = 'Effective January 1 revised';
+  fixture.sourceEvidence[url] = fresh;
+  assert.equal(effectiveDateTextChanges(warning, warning.watch, fresh).length, 1);
+  const unchanged = await rebuildArtifactFixture(fixture);
+  assert.doesNotThrow(() => validateProposalArtifacts(unchanged));
+  fixture.proposalData.facts.notice.schedule[0].value.rate = 6;
+  const changed = await rebuildArtifactFixture(fixture);
+  assert.throws(() => validateProposalArtifacts(changed), /snapshot does not match/);
+  fixture.proposalData.facts.notice = structuredClone(warning);
+  fixture.proposalData.facts.notice.watch.effectiveDates[0].textSnapshot = dateTextSnapshot(check,fresh).fingerprint;
+  const refreshed = await rebuildArtifactFixture(fixture);
+  assert.throws(() => validateProposalArtifacts(refreshed), /without source-specific numeric anchors/);
+  warning.watch.anchors = {rate:'Rate $'};
+  fixture.proposalData.facts.notice = structuredClone(warning);
+  const anchored = await rebuildArtifactFixture(fixture);
+  assert.throws(() => validateProposalArtifacts(anchored), /snapshot does not match/);
+});

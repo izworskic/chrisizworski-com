@@ -436,3 +436,28 @@ jobs:
           node scripts/check-dated-facts-output.mjs
           test "$(git write-tree)" = "$EXPECTED_TREE"
           echo "tree=$EXPECTED_TREE" >> "$GITHUB_OUTPUT"
+
+  report-failure:
+    # No checkout or artifact access. A failed check must never close an issue
+    # or prevent the operator from learning that validation did not complete.
+    needs: [watch, replay, publish]
+    if: failure() && !cancelled() && github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
+    permissions:
+      issues: write
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Record an incomplete check without publishing a proposal
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          message="Dated facts verification or publication failed. Keep the source warning open and review $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+          gh label create dated-facts --color FBCA04 --description "Dated toll, fine or coverage figure needs a check" --force >/dev/null
+          number=$(gh issue list --label dated-facts --state open --json number --jq '.[0].number // empty')
+          if [ -n "$number" ]; then
+            gh issue comment "$number" --body "$message"
+          else
+            gh issue create --title "Dated facts need a check" --label dated-facts --body "$message"
+          fi
