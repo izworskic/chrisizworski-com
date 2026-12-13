@@ -4,13 +4,13 @@
   "auditDate": "2026-11-25",
   "status": "inventory-and-framework-evaluated-per-skill-not-verified",
   "inventory": {
-    "logicalSkills": 49,
-    "mirrorFiles": 144,
-    "codex": 49,
-    "claude": 49,
-    "copilot": 46,
+    "logicalSkills": 50,
+    "mirrorFiles": 147,
+    "codex": 50,
+    "claude": 50,
+    "copilot": 47,
     "mirrorBlobMismatches": 0,
-    "dedicatedCaseSuites": 49,
+    "dedicatedCaseSuites": 50,
     "withoutDedicatedCasesLocated": 0,
     "behaviorallyEvaluated": 1,
     "provenByPairedEvidence": 0
@@ -424,6 +424,29 @@
         ".github/skills/freshness-watch/SKILL.md"
       ],
       "caseSuite": "docs/skill-evals/crew-operations-skills.md",
+      "caseCoverage": "dedicated",
+      "behavioralEvidence": {
+        "status": "NOT_VERIFIED",
+        "runs": [],
+        "decision": "retain-pending-evidence"
+      },
+      "implementationEvidence": []
+    },
+    {
+      "id": "frontend-engineering",
+      "family": "Web and browser quality",
+      "scope": "Browser architecture, interaction implementation and technology fit",
+      "expectedOutput": "Smallest justified stack, explicit state and failure behavior, rendered browser and measured performance evidence",
+      "routing": "Candidate supporting method; activation pending skill-eval acceptance; existing lead remains authoritative",
+      "authorization": "relevant-authorized-task",
+      "documentedState": "candidate",
+      "auditedSkillBlob": "6da8513d909b4e3a746d996256c93f47d3e20757",
+      "mirrors": [
+        ".agents/skills/frontend-engineering/SKILL.md",
+        ".claude/skills/frontend-engineering/SKILL.md",
+        ".github/skills/frontend-engineering/SKILL.md"
+      ],
+      "caseSuite": "docs/skill-evals/frontend-engineering.md",
       "caseCoverage": "dedicated",
       "behavioralEvidence": {
         "status": "NOT_VERIFIED",
@@ -1438,6 +1461,17 @@
         "calibrated-prediction"
       ],
       "boundary": "AIS OS orchestrates maritime activation and source rights/coverage; the general specialists own trajectory, spatial, ingestion, ongoing monitoring and calibrated forecasting methods. Incident, experience and release leads remain authoritative.",
+      "disposition": "evaluate-routing-overlap"
+    },
+    {
+      "skills": [
+        "frontend-engineering",
+        "experience-investment",
+        "web-quality-audit",
+        "visual-data-storytelling",
+        "custom-basemap"
+      ],
+      "boundary": "Front-end engineering supports implementation and technology choice; Experience Investment owns visitor concept and technology fit; quality, chart and basemap specialists retain their scoped methods. Evaluate incremental value before activation, no repeated audits.",
       "disposition": "evaluate-routing-overlap"
     }
   ]
