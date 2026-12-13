@@ -184,7 +184,7 @@ test('Delaware source schedule and bake agree immediately before and on Phase II
 test('publisher retains failed-test proposals for human review, never a silent success', () => {
   const fs = require('node:fs');
   const yaml = fs.readFileSync(path.join(__dirname,'..','.github/workflows/dated-facts-watch.yml'),'utf8');
-  const prepare = yaml.split('- name: Prepare and test proposal without write credentials')[1].split('- name: Transfer checked proposal and report')[0];
+  const prepare = yaml.split('- name: Prepare and test proposal without write credentials')[1].split('- name: Validate proposal and seal result in the read-only job')[0];
   const publish = yaml.split('- name: Publish validated proposal to the single proposal branch')[1].split('- name: Open, update or close the tracking issue')[0];
   assert.match(prepare,/tests=failed/);
   assert.match(prepare,/tests=passed/);
@@ -443,7 +443,7 @@ test('publisher validates generated artifact content and exact PR identity befor
   assert.ok(publish.includes('head=$owner:$branch'));
   assert.ok(publish.includes('headRepo !== repository'));
   assert.ok(publish.includes('baseRepo !== repository'));
-  assert.ok(publish.includes('expected && pr.head?.sha !== expected'));
+  assert.ok(publish.includes('!expected || pr.head?.sha !== expected'));
   const initialSelection = publish.indexOf('existing=$(select_existing_pr "$old"');
   const draft = publish.indexOf('gh pr ready');
   const afterPushSelection = publish.indexOf('existing_after=$(select_existing_pr "$new_head"');

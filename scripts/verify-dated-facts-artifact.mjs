@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 import fs from 'node:fs';
+import { isDeepStrictEqual as equal } from 'node:util';
 import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 
@@ -51,7 +52,7 @@ const expectedKeys = [
   'files',
 ].sort();
 if (!manifest || typeof manifest !== 'object' || Array.isArray(manifest) ||
-    Object.keys(manifest).sort().join('|') !== expectedKeys.join('|')) {
+    !equal(Object.keys(manifest).sort(), expectedKeys)) {
   reject('manifest schema does not match the pinned version 1 contract');
 }
 if (manifest.schemaVersion !== 1) reject('unsupported manifest schema version');
@@ -62,6 +63,9 @@ if (typeof manifest.bakeDay !== 'string' ||
   reject('bake day is not a valid ISO calendar day');
 }
 
+if (process.env.BAKE_DAY !== manifest.bakeDay || process.env.TEST_RESULT !== manifest.tests) {
+  reject('bake day or test result does not match the watch job');
+}
 const expectedBaseSha = process.env.GITHUB_SHA || '';
 const expectedTree = process.env.EXPECTED_VALIDATED_TREE || '';
 const currentHead = git(['rev-parse', 'HEAD']).trim();
@@ -77,7 +81,7 @@ if (!/^[0-9a-f]{40}$/.test(manifest.validatedTree) ||
 if (git(['config', '--local', '--get', 'core.hooksPath']).trim() !== '/dev/null') {
   reject('Git hooks are not disabled in the fresh publisher checkout');
 }
-if (git(['diff', 'HEAD', '--name-only']).trim()) {
+if (git(['diff', '--no-ext-diff', '--no-textconv', '--name-only', 'HEAD', '--']).trim()) {
   reject('publisher working tree changed while applying the artifact');
 }
 
@@ -116,11 +120,11 @@ const sortedPaths = [...changedPaths].sort();
 if (!sortedPaths.includes('data/dated-facts/facts.json')) reject('facts.json must be modified');
 if (new Set(sortedPaths).size !== sortedPaths.length) reject('duplicate staged paths are not permitted');
 if (!Array.isArray(manifest.changedPaths) ||
-    manifest.changedPaths.join('|') !== sortedPaths.join('|')) {
+    !equal(manifest.changedPaths, sortedPaths)) {
   reject('manifest path list does not match the staged index');
 }
 if (!manifest.files || typeof manifest.files !== 'object' || Array.isArray(manifest.files) ||
-    Object.keys(manifest.files).sort().join('|') !== sortedPaths.join('|')) {
+    !equal(Object.keys(manifest.files).sort(), sortedPaths)) {
   reject('manifest file digest set does not match the staged index');
 }
 

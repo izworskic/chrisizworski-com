@@ -6,3 +6,4 @@
 /data/dated-facts/ @izworskic
 /tests/dated-facts*.test.js @izworskic
 /scripts/verify-dated-facts-artifact.mjs @izworskic
+/scripts/check-dated-facts-output.mjs @izworskic

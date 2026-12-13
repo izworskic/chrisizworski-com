@@ -113,6 +113,8 @@ function verifyArtifact(fixture, patchPath) {
       ...process.env,
       GITHUB_SHA: fixture.git('rev-parse', 'HEAD').trim(),
       EXPECTED_VALIDATED_TREE: manifest.validatedTree,
+      BAKE_DAY: '2026-12-13',
+      TEST_RESULT: 'passed',
     },
   });
 }
@@ -268,7 +270,7 @@ test('PDF parsing and semantic validation are confined to the read-only job; pub
     'the publisher artifact verifier must remain code-owner protected');
 
   const watchJob = workflow.split(/\n  publish:\n/)[0];
-  const publishJob = workflow.split(/\n  publish:\n/)[1] || '';
+  const publishJob = workflow.split(/\n  publish:\n/)[1]?.split(/\n  replay:\n/)[0] || '';
   assert.match(watchJob, /permissions:\n      contents: read/);
   assert.match(watchJob, /node scripts\/validate-dated-facts-proposal\.mjs/);
   assert.match(watchJob, /VALIDATION_MANIFEST_OUT: validated-manifest\.json/);
@@ -281,14 +283,16 @@ test('PDF parsing and semantic validation are confined to the read-only job; pub
   assert.match(publishJob, /persist-credentials: false/);
   assert.match(publishJob, /actions\/artifacts\/\$ARTIFACT_ID\/zip/);
   assert.match(publishJob, /sha256sum/);
-  assert.match(publishJob, /unzip -Z1/);
+  assert.match(publishJob, /sorted\(item\.orig_filename for item in entries\) != sorted\(limits\)/);
+  assert.match(publishJob, /stat\.S_IFREG/);
+  assert.doesNotMatch(publishJob, /extractall|unzip -q|check-dated-facts-output|dated-facts\.mjs/);
   assert.match(publishJob, /node scripts\/verify-dated-facts-artifact\.mjs/);
   assert.match(publishJob, /core\.hooksPath \/dev\/null/);
   assert.match(publishJob, /push --force-with-lease/);
   assert.doesNotMatch(publishJob, /poppler-utils|pdftotext|node scripts\/validate-dated-facts-proposal\.mjs/);
   assert.doesNotMatch(publishJob, /cat prepared\/proposal\.md|cat prepared\/report\.md/);
-  assert.equal((workflow.match(/persist-credentials: false/g) || []).length, 2,
-    'both fresh checkouts must opt out of persisted credentials');
+  assert.equal((workflow.match(/persist-credentials: false/g) || []).length, 3,
+    'all three fresh checkouts must opt out of persisted credentials');
 
   const pathCheck = validatorSource.indexOf('const changedPaths = validateStagedPatch(baseData);');
   const semanticImport = validatorSource.indexOf("await import('./dated-facts.mjs')");

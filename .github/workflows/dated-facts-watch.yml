@@ -16,6 +16,7 @@ on:
       - 'scripts/dated-facts.mjs'
       - 'scripts/validate-dated-facts-proposal.mjs'
       - 'scripts/verify-dated-facts-artifact.mjs'
+      - 'scripts/check-dated-facts-output.mjs'
       - 'tests/dated-facts*.test.js'
       - '.github/workflows/dated-facts-watch.yml'
 permissions:
@@ -123,12 +124,14 @@ jobs:
           test "$GITHUB_REF" = refs/heads/main
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
           # The PDF parser and semantic validator run only in this contents:read job.
-          # The proposal remains staged data; the trusted working tree is unchanged.
+          # Restore generated files before staging the proposal in the index only.
+          git restore --worktree -- data/dated-facts/facts.json public
           git apply --check --cached proposal.patch
           git apply --cached proposal.patch
           test -z "$(git diff --cached --summary)"
           node scripts/validate-dated-facts-proposal.mjs
-          echo "tree=$(git write-tree)" >> "$GITHUB_OUTPUT"
+          tree=$(git write-tree)
+          echo "tree=$tree" >> "$GITHUB_OUTPUT"
           echo "validated=true" >> "$GITHUB_OUTPUT"
       - name: Upload immutable validated proposal
         if: steps.validate.outputs.validated == 'true'
@@ -146,7 +149,7 @@ jobs:
     # Fresh runner: consumes only the immutable validated result. No PDF parser or
     # parser-job workspace, index, Git hooks, or mutable checkout state is shared.
     if: github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
-    needs: watch
+    needs: [watch, replay]
     environment: dated-facts-publish
     permissions:
       actions: read
@@ -167,6 +170,7 @@ jobs:
           TEST_RESULT: ${{ needs.watch.outputs.tests }}
         run: |
           set -euo pipefail
+          case "$NEEDS:$READY:$TEST_RESULT" in true:true:passed|true:true:failed|true:false:|false::) ;; *) exit 1 ;; esac
           {
             echo "Weekly dated facts check, run $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
             echo
@@ -184,7 +188,8 @@ jobs:
             echo
             echo "No proposal is merged automatically. Review source evidence and the candidate diff before approval."
           } > report.md
-      - name: Verify immutable artifact identity and download exact bytes
+      - &download
+        name: Verify immutable artifact identity and download exact bytes
         if: needs.watch.outputs.ready == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
@@ -192,8 +197,8 @@ jobs:
           ARTIFACT_DIGEST: ${{ needs.watch.outputs.artifact_digest }}
         run: |
           set -euo pipefail
-          test -n "$ARTIFACT_ID"
-          test -n "$ARTIFACT_DIGEST"
+          [[ "$ARTIFACT_ID" =~ ^[1-9][0-9]*$ ]]
+          [[ "$ARTIFACT_DIGEST" =~ ^(sha256:)?[0-9a-f]{64}$ ]]
           metadata="$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$ARTIFACT_ID")"
           expected_digest="$ARTIFACT_DIGEST"
           case "$expected_digest" in
@@ -201,34 +206,48 @@ jobs:
             *) expected_digest="sha256:$expected_digest" ;;
           esac
           printf '%s' "$metadata" | jq -e \
+            --arg id "$ARTIFACT_ID" \
             --arg name "dated-facts-validated" \
             --arg run "$GITHUB_RUN_ID" \
             --arg digest "$expected_digest" \
-            '.name == $name and .workflow_run.id == ($run | tonumber) and .expired == false and .digest == $digest' >/dev/null
+            '(.id | tostring) == $id and .size_in_bytes > 0 and .size_in_bytes <= 33554432 and .name == $name and .workflow_run.id == ($run | tonumber) and .expired == false and .digest == $digest' >/dev/null
           archive="$RUNNER_TEMP/dated-facts-validated.zip"
-          curl -fsSL \
+          curl -fsSL --max-filesize 33554432 \
             -H "Authorization: Bearer $GH_TOKEN" \
             -H "Accept: application/vnd.github+json" \
             "$GITHUB_API_URL/repos/$GITHUB_REPOSITORY/actions/artifacts/$ARTIFACT_ID/zip" \
             -o "$archive"
           actual_digest="sha256:$(sha256sum "$archive" | cut -d' ' -f1)"
           test "$actual_digest" = "$expected_digest"
-      - name: Extract only the two validated artifact files
+      - &extract
+        name: Extract only the two validated artifact files
         if: needs.watch.outputs.ready == 'true'
         run: |
           set -euo pipefail
           archive="$RUNNER_TEMP/dated-facts-validated.zip"
-          entries="$(unzip -Z1 "$archive" | LC_ALL=C sort)"
-          expected_entries="$(printf 'proposal.patch\nvalidated-manifest.json' | LC_ALL=C sort)"
-          test "$entries" = "$expected_entries"
-          mkdir -p prepared
-          unzip -q "$archive" -d prepared
-          test -f prepared/proposal.patch && test ! -L prepared/proposal.patch
-          test -f prepared/validated-manifest.json && test ! -L prepared/validated-manifest.json
-      - name: Verify sealed result and stage only allowlisted data
+          python3 -I - "$archive" <<'PY'
+          import pathlib, stat, sys, zipfile
+          limits = {'proposal.patch': 32 * 1024 * 1024, 'validated-manifest.json': 256 * 1024}
+          directory = pathlib.Path('prepared')
+          directory.mkdir(mode=0o700)
+          with zipfile.ZipFile(sys.argv[1]) as archive:
+              entries = archive.infolist()
+              if sorted(item.orig_filename for item in entries) != sorted(limits):
+                  raise ValueError('Expected exactly the two declared files')
+              for item in entries:
+                  kind = stat.S_IFMT(item.external_attr >> 16)
+                  if kind not in (0, stat.S_IFREG) or not 0 < item.file_size <= limits[item.filename]:
+                      raise ValueError('Invalid entry type or size')
+                  with (directory / item.filename).open('xb') as target:
+                      target.write(archive.read(item))
+          PY
+      - &stage
+        name: Verify sealed result and stage only allowlisted data
         if: needs.watch.outputs.ready == 'true'
         id: validate
         env:
+          BAKE_DAY: ${{ needs.watch.outputs.bake_day }}
+          TEST_RESULT: ${{ needs.watch.outputs.tests }}
           EXPECTED_VALIDATED_TREE: ${{ needs.watch.outputs.validated_tree }}
         run: |
           set -euo pipefail
@@ -240,7 +259,8 @@ jobs:
           git apply --check --cached prepared/proposal.patch
           git apply --cached prepared/proposal.patch
           node scripts/verify-dated-facts-artifact.mjs prepared/validated-manifest.json prepared/proposal.patch
-          echo "tree=$(git write-tree)" >> "$GITHUB_OUTPUT"
+          tree=$(git write-tree)
+          echo "tree=$tree" >> "$GITHUB_OUTPUT"
           echo "validated=true" >> "$GITHUB_OUTPUT"
       - name: Publish validated proposal to the single proposal branch
         if: steps.validate.outputs.validated == 'true'
@@ -250,11 +270,13 @@ jobs:
           TEST_RESULT: ${{ needs.watch.outputs.tests }}
           BAKE_DAY: ${{ needs.watch.outputs.bake_day }}
           VALIDATED_TREE: ${{ steps.validate.outputs.tree }}
+          REPLAY_TREE: ${{ needs.replay.outputs.tree }}
         run: |
           set -euo pipefail
           case "$TEST_RESULT" in passed|failed) ;; *) exit 1 ;; esac
           test "$GITHUB_REF" = refs/heads/main
           test -n "$VALIDATED_TREE"
+          test "$VALIDATED_TREE" = "$REPLAY_TREE"
           test "$(git write-tree)" = "$VALIDATED_TREE"
           test "$(git config --local --get core.hooksPath)" = /dev/null
           branch=dated-facts/auto-fix
@@ -292,7 +314,7 @@ jobs:
                 !Number.isInteger(headRepoId) || !Number.isInteger(baseRepoId) || headRepoId !== baseRepoId) {
               throw new Error('Existing proposal PR identity or repository mismatch');
             }
-            if (expected && pr.head?.sha !== expected) throw new Error('Existing proposal PR head does not match expected SHA');
+            if (!expected || pr.head?.sha !== expected) throw new Error('Existing proposal PR head does not match expected SHA');
             process.stdout.write(String(pr.number));
           }
           NODE
@@ -305,6 +327,8 @@ jobs:
             gh pr ready "$existing" --undo
           fi
           git -c core.hooksPath=/dev/null commit -m "Dated facts: proposed update from the weekly source check" >/dev/null
+          test "$(git rev-parse HEAD^{tree})" = "$VALIDATED_TREE"
+          test "$(git ls-remote origin refs/heads/main | cut -f1)" = "$GITHUB_SHA"
           new_head=$(git rev-parse HEAD)
           git -c core.hooksPath=/dev/null push --force-with-lease="refs/heads/$branch:$old" origin "HEAD:refs/heads/$branch"
           existing_after=$(select_existing_pr "$new_head" existing-prs-after.json)
@@ -357,7 +381,7 @@ jobs:
           fi
           echo "opened=true" >> "$GITHUB_OUTPUT"
       - name: Open, update or close the tracking issue
-        if: always() && !cancelled()
+        if: success() && !cancelled()
         env:
           GH_TOKEN: ${{ github.token }}
           NEEDS: ${{ needs.watch.outputs.needs_attention }}
@@ -380,3 +404,35 @@ jobs:
             gh issue close "$number" --comment "Weekly check passed: every figure matches its source and none is overdue."
           fi
 
+
+  # Use the same immutable bytes and index checks as the writer, on a third,
+  # read-only runner. This is the only consumer that loads the generator.
+  replay:
+    needs: watch
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
+    permissions:
+      actions: read
+      contents: read
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      tree: ${{ steps.regenerate.outputs.tree }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - *download
+      - *extract
+      - *stage
+      - name: Independently regenerate the candidate offline
+        if: steps.validate.outputs.validated == 'true'
+        id: regenerate
+        env:
+          BAKE_DAY: ${{ needs.watch.outputs.bake_day }}
+          EXPECTED_TREE: ${{ steps.validate.outputs.tree }}
+        run: |
+          set -euo pipefail
+          node scripts/check-dated-facts-output.mjs
+          test "$(git write-tree)" = "$EXPECTED_TREE"
+          echo "tree=$EXPECTED_TREE" >> "$GITHUB_OUTPUT"
