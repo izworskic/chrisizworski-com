@@ -1,9 +1,14 @@
 #!/usr/bin/env node
 'use strict';
 const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const path=require('node:path');
 const {chromium}=require('playwright');
 const base=(process.env.SNOWMOBILE_PREVIEW_URL||process.argv[2]||'http://127.0.0.1:4173').replace(/\/$/,'');
 const widths=[360,390,768,1440];
+const artifactDir=path.join(process.cwd(),'artifacts','snowmobile-route-breaks');
+fs.mkdirSync(artifactDir,{recursive:true});
+const viewportResults=[];
 const options=[
   {id:'up8-agate-falls',label:'UP 8 — Agate Falls / Bruce Crossing–Kenton'},
   {id:'up107-ontonagon',label:'UP 107 — Ontonagon County'},
@@ -20,8 +25,7 @@ function payload(verdict){
       {label:'DNR designated trail layer · UP 8 · Ontonagon County',lastEditedAt:'2026-12-10T22:10:20.000Z',ageDays:2,stale:false}
     ]},
     sources:{
-      notice:'https://www.michigan.gov/dnr/about/newsroom/releases/2026/10/20/snowmobile-trail-over-agate-falls-in-ontonagon-county-to-be-closed-this-winter',
-      map:'https://content.govdelivery.com/attachments/MIDNR/2026/10/19/file_attachments/3822823/Trail%20Reroute%20Map.jpg',
+      wherePage:'https://www.michigan.gov/dnr/things-to-do/snowmobiling/where',
       closureLayer:'https://gisagoegle.state.mi.us/arcgis/rest/services/DNR/DNRTrailsOPENDATA/FeatureServer/0',
       trailLayer:'https://gisagoegle.state.mi.us/arcgis/rest/services/DNR/DNRTrailsOPENDATA/FeatureServer/15'
     }
@@ -30,15 +34,23 @@ function payload(verdict){
     verdict:verdict,label:'ROUTE INTERRUPTED BY OFFICIAL DNR CLOSURE',
     message:'A current Michigan DNR closure record matches a designated UP 8 segment in Ontonagon County. DNR identifies the affected stretch between Bruce Crossing and Kenton.',
     caveat:'This is a closure check only; it does not assess grooming, snow cover, or ride safety.',
+    sources:Object.assign({},baseData.sources,{notice:'https://www.michigan.gov/dnr/about/newsroom/releases/2026/10/20/snowmobile-trail-over-agate-falls-in-ontonagon-county-to-be-closed-this-winter',map:'https://content.govdelivery.com/attachments/MIDNR/2026/10/19/file_attachments/3822823/Trail%20Reroute%20Map.jpg'}),
     evidence:{status:'Temporarily Closed Due To Bridge Maintenance Or Repair',recordLastEditedAt:'2026-12-10T22:10:20.000Z',recordAgeDays:2,noticeDates:{lastDate:'2026-10-23'},noticePublishedAt:'2026-10-20'},
     detour:{trails:['UP 107','UP 150','UP 3']}
   });
   if(verdict==='NO_LISTED_CLOSURE')return Object.assign({},baseData,{
     verdict:verdict,label:'NO LISTED CLOSURE ON THIS CORRIDOR',
     message:'The current Michigan DNR temporary-closure query returned no matching closure for UP 107 in Ontonagon County.',
-    caveat:'No listed closure does not mean open, groomed, or safe. This result does not verify trail opening, grooming, snow cover, or riding safety.',
+    verdictStatement:'No listed closure does not mean open, groomed, or safe.',
+    caveat:'This result does not verify trail opening, grooming, snow cover, or riding safety.',
     evidence:{routeSegmentCount:5,closureCandidateCount:0,matchedClosureCount:0},
     detour:null
+  });
+  if(verdict==='STALE_UNVERIFIED')return Object.assign({},baseData,{
+    verdict:'UNVERIFIED',label:'UNVERIFIED — NO CURRENT VERDICT',
+    message:'DNR evidence is stale: the temporary-closure layer is more than 14 days old. The 14-day freshness limit downgrades this to unverified.',
+    caveat:'Stale evidence is not treated as an absence of closures.',
+    freshness:{thresholdDays:14,sources:[{label:'DNR temporary-closure layer · Ontonagon County',lastEditedAt:'2026-11-29T11:59:59.999Z',ageDays:14,stale:true,state:'stale'}]}
   });
   return Object.assign({},baseData,{
     verdict:'UNVERIFIED',label:'UNVERIFIED — NO CURRENT VERDICT',
@@ -46,6 +58,11 @@ function payload(verdict){
     caveat:'Missing corridor coverage is not evidence that a trail has no closure.',
     freshness:{thresholdDays:14,sources:[]}
   });
+}
+async function assertNoSafetyGreenLight(page,width){
+  const label=await page.locator('#route-break-result h3').innerText();
+  const positiveWords=['OPEN','SAFE','GO'];
+  assert.equal(positiveWords.some(word=>label.toUpperCase().split(' ').includes(word)),false,'no safety green-light label at '+width+'px: '+label);
 }
 async function main(){
   const browser=await chromium.launch({headless:true,executablePath:process.env.CHROME_PATH||undefined,args:['--no-sandbox','--disable-dev-shm-usage']});
@@ -61,11 +78,17 @@ async function main(){
           return route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({options:supported?options:[],message:'This town/region does not yet have a verified corridor-level DNR match. No closure conclusion is being made.'})});
         }
         const id=url.searchParams.get('corridor');
-        const verdict=id==='up8-agate-falls'?'ROUTE_INTERRUPTED':(id==='up107-ontonagon'?'NO_LISTED_CLOSURE':'UNVERIFIED');
+        const verdict=id==='up8-agate-falls'?'ROUTE_INTERRUPTED':(id==='up107-ontonagon'?'NO_LISTED_CLOSURE':(id==='up150-ontonagon'?'STALE_UNVERIFIED':'UNVERIFIED'));
         return route.fulfill({status:200,contentType:'application/json',body:JSON.stringify(payload(verdict))});
       });
       await page.goto(base+'/snowmobile/',{waitUntil:'domcontentloaded'});
       await page.waitForSelector('#route-break-form');
+      const decisionOrder=await page.evaluate(()=>{
+        const route=document.querySelector('.route-break-tool');
+        const map=document.querySelector('#map-title')?.closest('section');
+        return Boolean(route&&map&&(route.compareDocumentPosition(map)&Node.DOCUMENT_POSITION_FOLLOWING));
+      });
+      assert.equal(decisionOrder,true,'corridor picker must appear before the statewide map at '+width+'px');
       const ctaHeight=await page.locator('.route-break-inline-link').evaluate(el=>el.getBoundingClientRect().height);
       assert.ok(ctaHeight>=44,'intro closure-check action is smaller than 44px at '+width+'px');
       await page.waitForFunction(()=>Array.from(document.querySelectorAll('#route-break-town option')).some(o=>o.value==='Bruce Crossing'));
@@ -75,6 +98,11 @@ async function main(){
       await page.selectOption('#route-break-corridor','up8-agate-falls');
       await page.click('#route-break-submit');
       await page.locator('#route-break-result h3').filter({hasText:'ROUTE INTERRUPTED BY OFFICIAL DNR CLOSURE'}).waitFor();
+      const interruptedText=await page.locator('#route-break-result').innerText();
+      assert.match(interruptedText,/DNR-published reroute: UP 107, UP 150, UP 3/);
+      assert.match(interruptedText,/does not draw or suggest an unofficial detour/);
+      await assertNoSafetyGreenLight(page,width);
+      await page.screenshot({path:path.join(artifactDir,width+'-interrupted.png'),fullPage:true});
       let overflow=await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth);
       assert.ok(overflow<=1,'horizontal overflow at '+width+'px after interrupted verdict: '+overflow+'px');
 
@@ -82,20 +110,40 @@ async function main(){
       await page.click('#route-break-submit');
       await page.locator('#route-break-result h3').filter({hasText:'NO LISTED CLOSURE ON THIS CORRIDOR'}).waitFor();
       const noClosureText=await page.locator('#route-break-result').innerText();
+      assert.equal(await page.locator('#route-break-result .route-break-verdict-statement').innerText(),'No listed closure does not mean open, groomed, or safe.');
       assert.match(noClosureText,/No listed closure does not mean open, groomed, or safe/);
+      assert.doesNotMatch(noClosureText,/DNR closure notice|Official DNR reroute map/);
+      await assertNoSafetyGreenLight(page,width);
+      await page.screenshot({path:path.join(artifactDir,width+'-no-listed-closure.png'),fullPage:true});
       overflow=await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth);
       assert.ok(overflow<=1,'horizontal overflow at '+width+'px after no-closure verdict: '+overflow+'px');
+
+      await page.selectOption('#route-break-corridor','up150-ontonagon');
+      await page.click('#route-break-submit');
+      await page.locator('#route-break-result h3').filter({hasText:'UNVERIFIED'}).waitFor();
+      const staleText=await page.locator('#route-break-result').innerText();
+      assert.match(staleText,/more than 14 days old/);
+      assert.match(staleText,/stale/i);
+      assert.match(staleText,/14-day freshness limit/);
+      await assertNoSafetyGreenLight(page,width);
+      await page.screenshot({path:path.join(artifactDir,width+'-stale.png'),fullPage:true});
+      overflow=await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth);
+      assert.ok(overflow<=1,'horizontal overflow at '+width+'px after stale downgrade: '+overflow+'px');
 
       await page.selectOption('#route-break-region','central-western-up');
       await page.waitForFunction(()=>Array.from(document.querySelectorAll('#route-break-town option')).some(o=>o.value==='Bergland'));
       await page.selectOption('#route-break-town','Bergland');
       await page.locator('#route-break-result h3').filter({hasText:'UNVERIFIED'}).waitFor();
+      await assertNoSafetyGreenLight(page,width);
+      await page.screenshot({path:path.join(artifactDir,width+'-unverified.png'),fullPage:true});
       overflow=await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth);
       assert.ok(overflow<=1,'horizontal overflow at '+width+'px after unverified verdict: '+overflow+'px');
       assert.equal(pageErrors.length,0,'browser errors at '+width+'px: '+pageErrors.join('; '));
-      console.log('PASS '+width+'px: interrupted, no-listed-closure, unverified, no horizontal overflow');
+      viewportResults.push({width,decisionFirst:true,routeInterrupted:true,noListedClosureWarning:true,staleDowngrade:true,unverifiedCoverage:true,noUnofficialDetour:true,noSafetyGreenLight:true,horizontalOverflowPx:overflow,pageErrors:pageErrors.length});
+      console.log('PASS '+width+'px: decision-first picker, interrupted + DNR reroute, no-listed-closure warning, exact-boundary stale downgrade, unverified coverage, no horizontal overflow');
       await page.close();
     }
+    fs.writeFileSync(path.join(artifactDir,'acceptance.json'),JSON.stringify({base,widths:viewportResults},null,2));
   }finally{
     await browser.close();
   }

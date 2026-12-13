@@ -35,6 +35,8 @@ test('the Agate Falls UP 8 proving case returns an interrupted verdict only for 
   assert.match(result.label,/ROUTE INTERRUPTED/);
   assert.equal(result.evidence.status,'Temporarily Closed Due To Bridge Maintenance Or Repair');
   assert.deepEqual(result.detour.trails,['UP 107','UP 150','UP 3']);
+  assert.equal(result.sources.notice,'https://www.michigan.gov/dnr/about/newsroom/releases/2026/10/20/snowmobile-trail-over-agate-falls-in-ontonagon-county-to-be-closed-this-winter');
+  assert.ok(result.sources.map,'Official reroute map is shown when DNR publishes the reroute.');
   assert.equal(result.evidence.noticeDates.lastDate,'2026-10-23');
   assert.equal(result.evidence.recordLastEditedAt,new Date(RECENT).toISOString());
   assert.equal(result.freshness.thresholdDays,14);
@@ -51,8 +53,14 @@ test('a current corridor with no matching closure returns the exact no-listed-cl
   });
   assert.equal(result.verdict,'NO_LISTED_CLOSURE');
   assert.equal(result.label,'NO LISTED CLOSURE ON THIS CORRIDOR');
-  assert.equal(result.caveat,'No listed closure does not mean open, groomed, or safe. This result does not verify trail opening, grooming, snow cover, or riding safety.');
+  assert.equal(result.verdictStatement,'No listed closure does not mean open, groomed, or safe.');
+  assert.equal(result.evidence.closureCandidateCount,0);
+  assert.equal(result.evidence.matchedClosureCount,0);
+  assert.equal(result.caveat,'This result does not verify trail opening, grooming, snow cover, or riding safety.');
   assert.equal(result.detour,null);
+  assert.equal(result.sources.map,undefined);
+  assert.equal(result.sources.notice,undefined);
+  assert.ok(result.sources.wherePage);
   assert.doesNotMatch(result.label,/open|safe/i);
 });
 
@@ -121,6 +129,12 @@ test('detour trail numbers are extracted only from explicit DNR snowmobile rerou
   assert.deepEqual(extractDnrSnowmobileReroute(official),['UP 107','UP 150','UP 3']);
   assert.deepEqual(extractDnrSnowmobileReroute('The bridge is closed. Check local signs and current trail notices.'),[]);
   assert.deepEqual(extractDnrSnowmobileReroute('ORV users can take Calderwood Road as a reroute.'),[]);
+  const geometry=line(-89.03,-89.10);
+  const withoutPublishedReroute=closure('{AGATE-UP8-NO-REROUTE}','UP 8',geometry,{PublicComments:'10/23/2026: UP 8 temporarily closed for bridge repairs.'});
+  const noReroute=evaluateRouteBreak({region:'keweenaw-copper-country',town:'Bruce Crossing',corridor,evidence:freshEvidence([trail('{AGATE-UP8-NO-REROUTE}','UP 8',geometry,{OpenClosedStatusSnowmobile:'Temporarily Closed Due To Bridge Maintenance Or Repair'})],[withoutPublishedReroute]),now:NOW});
+  assert.equal(noReroute.verdict,'ROUTE_INTERRUPTED');
+  assert.equal(noReroute.detour,null);
+  assert.equal(noReroute.sources.map,undefined);
 });
 
 test('DNR comment dates preserve the first notice and later update date',()=>{

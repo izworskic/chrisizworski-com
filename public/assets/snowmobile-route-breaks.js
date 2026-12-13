@@ -31,10 +31,12 @@
     if(!Number.isFinite(d.getTime()))return 'time unavailable';
     return new Intl.DateTimeFormat('en-US',{month:'short',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit',timeZoneName:'short'}).format(d);
   }
-  function ageLabel(days){
+  function ageLabel(days,stale=false){
     if(days===null||days===undefined||days===''||!Number.isFinite(Number(days)))return 'age unavailable';
     const n=Number(days);
-    return n===0?'less than 1 day old':n+' day'+(n===1?'':'s')+' old';
+    if(stale&&n<=14)return 'more than 14 days old';
+    if(n<1)return 'less than 1 day old';
+    return n.toFixed(1)+' days old';
   }
   function link(url,label){
     if(!url)return '';
@@ -45,7 +47,7 @@
     const kind=verdict==='ROUTE_INTERRUPTED'?'interrupted':(verdict==='NO_LISTED_CLOSURE'?'none':'unverified');
     const title=data&&data.label||'UNVERIFIED — NO CURRENT VERDICT';
     const freshness=data&&data.freshness&&Array.isArray(data.freshness.sources)?data.freshness.sources:[];
-    const sourceRows=freshness.map(s=>'<li><strong>'+esc(s.label)+'</strong>: '+esc(dateLabel(s.lastEditedAt))+' · '+esc(ageLabel(s.ageDays))+(s.stale?' · stale':'')+'</li>').join('');
+    const sourceRows=freshness.map(s=>'<li><strong>'+esc(s.label)+'</strong>: '+esc(dateLabel(s.lastEditedAt))+' · '+esc(ageLabel(s.ageDays,s.stale))+(s.stale?' · stale':'')+'</li>').join('');
     const evidence=data&&data.evidence||{};
     let detail='';
     if(verdict==='ROUTE_INTERRUPTED'){
@@ -59,17 +61,19 @@
     if(data&&data.detour&&Array.isArray(data.detour.trails)&&data.detour.trails.length){
       detour='<p class="route-break-detour"><strong>DNR-published reroute:</strong> '+esc(data.detour.trails.join(', '))+'. These trail numbers come from the DNR closure record. This checker does not draw or suggest an unofficial detour.</p>';
     }
+    const verdictStatement=data&&data.verdictStatement?'<p class="route-break-verdict-statement">'+esc(data.verdictStatement)+'</p>':'';
     const caveat=data&&data.caveat?'<p class="route-break-caveat">'+esc(data.caveat)+'</p>':'';
     const sources=data&&data.sources||{};
     const links=[
       link(sources.notice,'DNR closure notice'),
       link(sources.map,'Official DNR reroute map'),
+      link(sources.wherePage,'DNR trail map and closures'),
       link(sources.closureLayer,'DNR temporary-closure data'),
       link(sources.trailLayer,'DNR designated-trail data')
     ].filter(Boolean).join(' · ');
     const evidenceBlock=(sourceRows||links)?'<div class="route-break-evidence"><h4>Dated DNR evidence</h4>'+(sourceRows?'<ul>'+sourceRows+'</ul>':'<p>No dated source records were returned.</p>')+'<p class="small">Checked '+esc(checkedAt(data&&data.generatedAt))+'. Freshness limit: '+esc(String(data&&data.freshness&&data.freshness.thresholdDays||14))+' days; this is an internal downgrade rule, not a DNR update promise.</p><div class="route-break-links">'+links+'</div></div>':'';
     resultEl.className='route-break-result route-break-result--'+kind;
-    resultEl.innerHTML='<h3>'+esc(title)+'</h3><p>'+esc(data&&data.message||'No current route verdict is available.')+'</p>'+detail+detour+caveat+evidenceBlock;
+    resultEl.innerHTML='<h3>'+esc(title)+'</h3><p>'+esc(data&&data.message||'No current route verdict is available.')+'</p>'+verdictStatement+detail+detour+caveat+evidenceBlock;
     resultEl.hidden=false;
     resultEl.setAttribute('data-verdict',verdict);
   }

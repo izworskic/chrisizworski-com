@@ -445,6 +445,7 @@ button:focus-visible,select:focus-visible,a:focus-visible,summary:focus-visible{
 .route-break-result--unverified{border-left-color:var(--warn);background:var(--warn-soft)}
 .route-break-result h3{margin:0 0 7px;font:800 17px/1.3 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;letter-spacing:.01em}
 .route-break-result p{margin:8px 0;font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+.route-break-verdict-statement{padding:10px 12px;border-left:4px solid var(--warn);border-radius:6px;background:var(--warn-soft);font-weight:800}
 .route-break-result ul{margin:7px 0;padding-left:20px;font:13px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
 .route-break-result .route-break-caveat{padding:10px 12px;border-radius:6px;background:rgba(0,0,0,.055);font-weight:750}
 .route-break-evidence{margin-top:12px;padding-top:10px;border-top:1px solid rgba(0,0,0,.13)}

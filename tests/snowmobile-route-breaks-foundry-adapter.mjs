@@ -23,8 +23,8 @@ add('preserve-canonical-person-attribution',canonicalOk,canonicalOk?'Canonical, 
 const ledeEnd=html.indexOf('</p>',html.indexOf('<p class="lede">'));
 const mapStart=html.indexOf('<section class="panel" aria-labelledby="map-title">');
 const routeStart=html.indexOf('<section class="panel route-break-tool"');
-const mapFirst=ledeEnd>=0&&mapStart>ledeEnd&&(routeStart<0||routeStart>mapStart);
-add('preserve-statewide-map-order',mapFirst,mapFirst?'The existing statewide map remains the first main section after the introduction.':'The map-first hub composition changed.');
+const decisionFirst=ledeEnd>=0&&routeStart>ledeEnd&&mapStart>routeStart&&html.includes('id="route-break-form"');
+add('decision-first-corridor-check',decisionFirst,decisionFirst?'The region, town and DNR corridor picker appears immediately after the lede and before the statewide map.':'The corridor picker is not first in the decision journey.');
 
 const modified=html.match(/"dateModified":"(\d{4}-\d{2}-\d{2})"/);
 const sitemapEntry=sitemap.match(/<loc>https:\/\/chrisizworski\.com\/snowmobile\/<\/loc><lastmod>([^<]+)<\/lastmod>/);
@@ -77,7 +77,9 @@ if(!existsSync(modulePath)){
     evidence:fresh([trail('{UP107-A}','UP 107',line(-89.2,-89.18,46.47))],[]),
     now
   });
-  const exactCaveat='No listed closure does not mean open, groomed, or safe. This result does not verify trail opening, grooming, snow cover, or riding safety.';
+  const exactVerdictStatement='No listed closure does not mean open, groomed, or safe.';
+  add('no-listed-closure-verdict-statement',noClosure.verdict==='NO_LISTED_CLOSURE'&&noClosure.verdictStatement===exactVerdictStatement,noClosure.verdict+'; verdict statement='+(noClosure.verdictStatement||'missing'));
+  const exactCaveat='This result does not verify trail opening, grooming, snow cover, or riding safety.';
   add('no-listed-closure-caveat',noClosure.verdict==='NO_LISTED_CLOSURE'&&noClosure.caveat===exactCaveat,noClosure.verdict+'; caveat='+(noClosure.caveat||'missing'));
 
   const stale=route.evaluateRouteBreak({
@@ -92,5 +94,8 @@ if(!existsSync(modulePath)){
   const published=route.extractDnrSnowmobileReroute(officialComment);
   const absent=route.extractDnrSnowmobileReroute('The bridge is closed. Check the official DNR notice.');
   add('dnr-only-reroute',published.join('|')==='UP 107|UP 150|UP 3'&&absent.length===0,'published='+published.join(', ')+'; absent-source='+absent.length);
+  const noRerouteClosure=closure('{AGATE-NO-REROUTE}','UP 8',agateGeometry,'10/23/2026: UP 8 temporarily closed for bridge repairs.');
+  const noReroute=route.evaluateRouteBreak({region:'keweenaw-copper-country',town:'Bruce Crossing',corridor:up8,evidence:fresh([trail('{AGATE-NO-REROUTE}','UP 8',agateGeometry,'Temporarily Closed Due To Bridge Maintenance Or Repair')],[noRerouteClosure]),now});
+  add('no-unpublished-reroute-or-map',noReroute.verdict==='ROUTE_INTERRUPTED'&&noReroute.detour===null&&!noReroute.sources.map,'No DNR reroute text means no detour and no reroute map link.');
 }
 process.stdout.write(JSON.stringify({cases})+'\n');
