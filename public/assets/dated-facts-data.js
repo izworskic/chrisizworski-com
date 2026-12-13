@@ -25,6 +25,28 @@
               "$10.00",
               "$10.50",
               "$11.50"
+            ],
+            "effectiveDates": [
+              {
+                "from": "2026-01-01",
+                "expect": "Toll Effective 1/1/2026"
+              },
+              {
+                "from": "2027-01-01",
+                "expect": "Toll Effective 1/1/2027"
+              },
+              {
+                "from": "2028-01-01",
+                "expect": "Toll Effective 1/1/2028"
+              },
+              {
+                "from": "2029-01-01",
+                "expect": "Toll Effective 1/1/2029"
+              },
+              {
+                "from": "2030-01-01",
+                "expect": "Toll Effective 1/1/2030"
+              }
             ]
           },
           {
@@ -107,6 +129,28 @@
               "$21.00",
               "$45.00",
               "$55.50"
+            ],
+            "effectiveDates": [
+              {
+                "from": "2026-01-01",
+                "expect": "Toll Effective 1/1/2026"
+              },
+              {
+                "from": "2027-01-01",
+                "expect": "Toll Effective 1/1/2027"
+              },
+              {
+                "from": "2028-01-01",
+                "expect": "Toll Effective 1/1/2028"
+              },
+              {
+                "from": "2029-01-01",
+                "expect": "Toll Effective 1/1/2029"
+              },
+              {
+                "from": "2030-01-01",
+                "expect": "Toll Effective 1/1/2030"
+              }
             ]
           },
           {
@@ -200,6 +244,13 @@
         "expect": [
           "3.18",
           "3.51"
+        ],
+        "effectiveDates": [
+          {
+            "from": "2026-08-03",
+            "expect": "FDOT Toll Rates - Effective August 3, 2026",
+            "textSnapshot": "ambiguous-sha256:50b94dd7964007289e487613df244d03fbc166326da4bf5ddd95843abbcb4e23"
+          }
         ]
       },
       "schedule": [
@@ -262,7 +313,8 @@
         "anchors": {
           "fine": "(CMV). The penalty for noncompliance is a $",
           "surcharge": " fine and a $"
-        }
+        },
+        "derive": "co-traction-total"
       },
       "schedule": [
         {
@@ -290,6 +342,18 @@
           "12.69",
           "7.75",
           "13.56"
+        ],
+        "effectiveDates": [
+          {
+            "from": "2026-01-01",
+            "expect": "Current Toll Rates 1/1/26",
+            "textSnapshot": "source-sha256:c81d0c74ea7ae440c24bae0a6bc9b5396bcac3f56c84da694e9a55052a26b772"
+          },
+          {
+            "from": "2027-01-01",
+            "expect": "Toll Rates 1/1/27",
+            "textSnapshot": "source-sha256:c81d0c74ea7ae440c24bae0a6bc9b5396bcac3f56c84da694e9a55052a26b772"
+          }
         ]
       },
       "schedule": [
@@ -338,6 +402,13 @@
           "1.31",
           "2.29",
           "1.84"
+        ],
+        "effectiveDates": [
+          {
+            "from": "2027-01-01",
+            "expect": "Proposed rates Non New York E-Zpass/Tolls By Mail customers 1/1/27",
+            "textSnapshot": "source-sha256:16ffd13adf45e97cb4722fad0dde2579d2bc66dea49a5942cca1e10a9229935f"
+          }
         ]
       },
       "schedule": [
@@ -376,6 +447,13 @@
       "watch": {
         "expect": [
           "5.00"
+        ],
+        "effectiveDates": [
+          {
+            "from": "2025-08-15",
+            "expect": "BEGINNING AUGUST 15, 2025",
+            "textSnapshot": "ambiguous-sha256:078287e0b0088bd7db9a508e7a93228926782ddddd5b5fbd36d2cf322c5867c0"
+          }
         ]
       },
       "schedule": [
@@ -403,6 +481,13 @@
           "2.50",
           "4.00",
           "6.00"
+        ],
+        "effectiveDates": [
+          {
+            "from": "2025-08-15",
+            "expect": "BEGINNING AUGUST 15, 2025",
+            "textSnapshot": "ambiguous-sha256:078287e0b0088bd7db9a508e7a93228926782ddddd5b5fbd36d2cf322c5867c0"
+          }
         ]
       },
       "schedule": [
@@ -422,21 +507,34 @@
       "label": "Delaware Memorial Bridge, 2-axle car, charged southbound into Delaware only",
       "timeZone": "America/New_York",
       "source": {
-        "name": "Delaware River and Bay Authority: new toll rates on the Delaware Memorial Bridge",
-        "url": "https://www.drba.net/press-release/drba-implements-new-cash-toll-rate-delaware-memorial-bridge"
+        "name": "Delaware River and Bay Authority: Phase II toll structure plan (Nov 24, 2026)",
+        "url": "https://www.drba.net/press-release/drba-modifies-phase-ii-delaware-memorial-bridge-toll-structure-plan"
       },
       "lastVerified": "2026-12-11",
       "reviewEveryDays": 120,
       "watch": {
         "expect": [
-          "4.75",
-          "5.00",
-          "6.00"
+          "5.75",
+          "6.00",
+          "7.00"
         ],
         "anchors": {
-          "deNjEzPass": "E-ZPass CASH PASSENGER CARS (DE-NJ E-ZPass) 2 $",
-          "otherEzPass": "PASSENGER CARS (Other E-ZPass and Cash) 2 $"
-        }
+          "deNjEzPass": "will adjust from $4.75 to $",
+          "otherEzPass": "Non-local E-ZPass rates will adjust from $5.00 to $",
+          "cash": "Cash/Video rates will move from $6.00 to $"
+        },
+        "effectiveDates": [
+          {
+            "from": "2025-04-01",
+            "expect": "effective since April 1, 2025",
+            "textSnapshot": "source-sha256:f722659576b2160a47f0a7cb1f8780e6ba3a3b931c0473a46d42d0515e99dba0"
+          },
+          {
+            "from": "2027-02-01",
+            "expect": "The Phase II rate adjustments will now take effect on February 1, 2027",
+            "textSnapshot": "source-sha256:f722659576b2160a47f0a7cb1f8780e6ba3a3b931c0473a46d42d0515e99dba0"
+          }
+        ]
       },
       "schedule": [
         {
@@ -445,6 +543,14 @@
             "deNjEzPass": 4.75,
             "otherEzPass": 5,
             "cash": 6
+          }
+        },
+        {
+          "from": "2027-02-01",
+          "value": {
+            "deNjEzPass": 5.75,
+            "otherEzPass": 6,
+            "cash": 7
           }
         }
       ]
@@ -561,7 +667,15 @@
         "anchors": {
           "ezPerMile": "moves the per-mile rate from $.073 to $",
           "ezSegment": " and the segment fee from $1.13 to $"
-        }
+        },
+        "derive": "pa-turnpike-rates",
+        "effectiveDates": [
+          {
+            "from": "2027-01-03",
+            "expect": "effective January 3, 2027",
+            "textSnapshot": "ambiguous-sha256:89c9da3dbb2df4f62f0515171032529560193ea692461a0c65a9b4529f32ec6c"
+          }
+        ]
       },
       "schedule": [
         {
@@ -601,9 +715,31 @@
       "lastVerified": "2026-12-11",
       "reviewEveryDays": 120,
       "watch": {
-        "expect": [
-          "$19",
-          "27.75"
+        "sources": [
+          {
+            "url": "https://www.ohioturnpike.org/docs/default-source/2024-commission-meetings/news-release----new-toll-rate-schedules-begin-in-january-2026.pdf",
+            "expect": [
+              "$19",
+              "27.75"
+            ],
+            "effectiveDates": [
+              {
+                "from": "2026-01-01",
+                "expect": "Jan. 1, 2026",
+                "textSnapshot": "source-sha256:45f0de3e8abe71e9eecf9d26511133994facff66f4d4d95e85b3a2c0bf7d9420"
+              }
+            ]
+          },
+          {
+            "url": "https://www.ohioturnpike.org/schedule-of-tolls-(2024-2028)",
+            "effectiveDates": [
+              {
+                "from": "2027-01-01",
+                "expect": "To become effective Jan. 1, 2027",
+                "textSnapshot": "source-sha256:b6572cb95f1be5f0d78c550abc04ea8e26afa6f5db7d66281f21c832f67ec4da"
+              }
+            ]
+          }
         ]
       },
       "schedule": [
@@ -642,6 +778,12 @@
       "watch": {
         "expect": [
           "17.44"
+        ],
+        "effectiveDates": [
+          {
+            "from": "2027-01-01",
+            "expect": "effective January 1, 2027"
+          }
         ]
       },
       "schedule": [
@@ -676,6 +818,13 @@
       "watch": {
         "expect": [
           "3%"
+        ],
+        "effectiveDates": [
+          {
+            "from": "2027-01-01",
+            "expect": "effective Jan. 1",
+            "textSnapshot": "ambiguous-sha256:69e6b43ffc87995f48b475614711187bf007d9be9c4e97945c04429cc9faa90a"
+          }
         ]
       },
       "schedule": [
@@ -708,6 +857,13 @@
           "4.17",
           "4.33",
           "2.96"
+        ],
+        "effectiveDates": [
+          {
+            "from": "2026-01-01",
+            "expect": "will take effect Thursday, January 1, 2026",
+            "textSnapshot": "source-sha256:7a3883350edd19e49200390e96601afea805d5e1721470ba202449cb47a80a4c"
+          }
         ]
       },
       "schedule": [
@@ -767,6 +923,13 @@
         "expect": [
           "5.40",
           "5.75"
+        ],
+        "effectiveDates": [
+          {
+            "from": "2027-01-05",
+            "expect": "New toll rates take effect Jan. 5, 2027",
+            "textSnapshot": "ambiguous-sha256:83c89205d33d031c4c09896b7dcf7fa59b1c2c6b16a87e9f5a9affb33880dc30"
+          }
         ]
       },
       "schedule": [
@@ -835,6 +998,13 @@
       "watch": {
         "expect": [
           "Jan. 1, 2027"
+        ],
+        "effectiveDates": [
+          {
+            "from": "2027-01-01",
+            "expect": "Jan. 1, 2027",
+            "textSnapshot": "source-sha256:7c61ed482cc2fb133841303045866e0e26c18f063bbc185dd5a5d66686b1580c"
+          }
         ]
       },
       "schedule": [
