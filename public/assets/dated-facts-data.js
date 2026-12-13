@@ -735,7 +735,8 @@
             "effectiveDates": [
               {
                 "from": "2027-01-01",
-                "expect": "Effective on January 1, 2027"
+                "expect": "Effective on January 1, 2027",
+                "textSnapshot": "source-sha256:6a7bf853d60c71e3aaef54b396aceccc8fbfec02e1584211d6a848703e6d46ad"
               }
             ],
             "reviewOnly": true,

@@ -516,8 +516,9 @@ test('every future schedule entry has a source-backed effective-date monitor', a
   assert.equal(ohioMonitor.reviewOnly, true, 'the PDF is a full-source review trigger, not an automatic numeric anchor');
   assert.ok(ohioMonitor.expect.includes('E-ZPass'));
   assert.ok(ohioMonitor.expect.includes('Cash/Credit Card'));
-  assert.ok(ohioMonitor.effectiveDates.some((check) =>
-    check.from === '2027-01-01' && check.expect === 'Effective on January 1, 2027'));
+  const ohio2027 = ohioMonitor.effectiveDates.find((check) => check.from === '2027-01-01');
+  assert.equal(ohio2027.expect, 'Effective on January 1, 2027');
+  assert.match(ohio2027.textSnapshot, /^source-sha256:[a-f0-9]{64}$/);
 });
 
 
