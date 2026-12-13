@@ -257,6 +257,9 @@ export function parseOverpass(json) {
 // are dropped: this set lists places the public may launch.
 export function mergeSites(dnrSites, osmSites, { mergeMeters = 150 } = {}) {
   const merged = dnrSites.map((s) => ({ ...s, osmIds: [...s.osmIds], sources: [...s.sources] }));
+  // Only DNR launches are fold targets, so only they go in the search grid. An OSM point that
+  // is nearer than the DNR launch must not hide it, and the result must not depend on the
+  // order OSM returns its elements.
   const grid = new Map();
   const cell = (lat, lon) => `${Math.floor(lat * 50)}:${Math.floor(lon * 50)}`;
   merged.forEach((s, i) => { const k = cell(s.lat, s.lon); if (!grid.has(k)) grid.set(k, []); grid.get(k).push(i); });
@@ -271,7 +274,7 @@ export function mergeSites(dnrSites, osmSites, { mergeMeters = 150 } = {}) {
         if (d < bestD) { bestD = d; best = i; }
       }
     }
-    if (best !== null && bestD <= mergeMeters && merged[best].sources.includes('dnr')) {
+    if (best !== null && bestD <= mergeMeters) {
       const t = merged[best];
       t.osmIds.push(...o.osmIds);
       if (!t.sources.includes('osm')) t.sources.push('osm');
@@ -279,11 +282,16 @@ export function mergeSites(dnrSites, osmSites, { mergeMeters = 150 } = {}) {
       foldedIn++;
       continue;
     }
-    const i = merged.length;
     merged.push({ ...o });
-    const k = cell(o.lat, o.lon); if (!grid.has(k)) grid.set(k, []); grid.get(k).push(i);
   }
   return { sites: merged, foldedIn, privateDropped };
+}
+
+// Overpass can answer HTTP 200 with partial elements and a runtime error in `remark` when
+// it times out or runs out of memory. Such a response must be retried, never published.
+export function overpassIncomplete(json) {
+  const remark = typeof json?.remark === 'string' ? json.remark : '';
+  return /runtime error|timed out|out of memory|query run out/i.test(remark) ? remark : null;
 }
 
 export function parseUsgsGauges(locationsJson, latestJson, now = Date.now()) {

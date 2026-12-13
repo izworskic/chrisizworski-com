@@ -11,7 +11,7 @@ import path from 'node:path';
 import {
   DNR_BAS_LAYER, DNR_WATER_TRAILS_LAYER, OVERPASS, OVERPASS_MIRRORS, USGS_OGC, DNR_FIELDS, DNR_WHERE, MICHIGAN_BBOX,
   overpassQuery, parseDnrFeature, parseOverpass, mergeSites, parseUsgsGauges, matchGauge,
-  parseWaterTrails, summarize, checkFloors, reviewSample, LICENSE,
+  parseWaterTrails, summarize, checkFloors, reviewSample, overpassIncomplete, LICENSE,
 } from './lib.mjs';
 
 const UA = 'chrisizworski.com paddle sites builder (+https://chrisizworski.com/michigan-paddling/)';
@@ -36,6 +36,8 @@ async function getJson(url, { method = 'GET', body = null, timeoutMs = 120000, t
       if (!res.ok) throw new Error(`${label}: HTTP ${res.status}`);
       const json = await res.json();
       if (json?.error) throw new Error(`${label}: ${JSON.stringify(json.error).slice(0, 200)}`);
+      const partial = overpassIncomplete(json);
+      if (partial) throw new Error(`${label}: incomplete answer: ${partial.slice(0, 200)}`);
       return json;
     } catch (err) {
       last = err;

@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   waterKey, usgsRiverName, waterTypeFromDnr, parseDnrFeature, osmRole, parseOverpass, mergeSites,
-  parseUsgsGauges, matchGauge, parseWaterTrails, checkFloors, overpassQuery, inMichiganBox, summarize, pickWater, pointToLineMeters, reviewSample,
+  parseUsgsGauges, matchGauge, parseWaterTrails, checkFloors, overpassQuery, inMichiganBox, summarize, pickWater, pointToLineMeters, reviewSample, overpassIncomplete,
 } from '../scripts/paddle-sites/lib.mjs';
 
 test('water names from USGS and DNR meet on one key', () => {
@@ -191,4 +191,23 @@ test('the review sample lists rivers with no gauge and how known rivers matched'
   const r = reviewSample(sites, [{ id: '04137005', name: 'AU SABLE RIVER NEAR MIO, MI' }]);
   assert.deepEqual(r.unmatchedRiversTop, [{ name: 'Rifle River', sites: 2 }]);
   assert.equal(r.knownRiverMatches[0].gauge, '04137005 AU SABLE RIVER NEAR MIO, MI (1.2 km)');
+});
+
+test('an OSM point nearer than a DNR launch does not stop a later OSM point folding into it, in either order', () => {
+  const dnr = [parseDnrFeature(dnrFeature({ latitude: 44.0, longitude: -84.0 }))];
+  const outside = { id: 'osm:node:9', lat: 44.0018, lon: -84.0, kind: 'ramp', osmIds: ['node/9'], sources: ['osm'], details: {} };
+  const inside = { id: 'osm:node:8', lat: 44.0012, lon: -84.0, kind: 'ramp', osmIds: ['node/8'], sources: ['osm'], details: {} };
+  const a = mergeSites(dnr, [outside, inside]);
+  const b = mergeSites(dnr, [inside, outside]);
+  assert.equal(a.foldedIn, 1);
+  assert.equal(b.foldedIn, 1);
+  assert.equal(a.sites.length, b.sites.length);
+  assert.deepEqual(a.sites[0].osmIds, ['node/8']);
+});
+
+test('an Overpass answer with a runtime error remark is treated as incomplete', () => {
+  assert.match(overpassIncomplete({ elements: [], remark: 'runtime error: Query timed out in "query" at line 3 after 600 seconds.' }), /timed out/);
+  assert.match(overpassIncomplete({ remark: 'runtime error: Query run out of memory using about 2048 MB of RAM.' }), /memory/);
+  assert.equal(overpassIncomplete({ elements: [] }), null);
+  assert.equal(overpassIncomplete({ remark: 'runtime remark: Timeout is 180 and maxsize is 536870912.' }), null);
 });
