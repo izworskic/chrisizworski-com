@@ -746,6 +746,9 @@
     if(map&&key!=="mackinac")map.scrollWheelZoom.disable();
     if(key==="mackinac")bridgeExtent("straits");
     markButtons(key);
+    document.querySelectorAll(".shore-watch [data-shore]").forEach(function (link) {
+      link.hidden = link.dataset.shore !== key;
+    });
     renderBridgeWatch();
     corridorLabel.textContent = "Current map: " + view.label;
     corridorTitle.textContent = view.label;
