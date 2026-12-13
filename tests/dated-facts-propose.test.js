@@ -340,6 +340,8 @@ async function makeArtifactFixture() {
   proposalData.facts.fixture.schedule.push({ from: '2026-12-11', value: { ez: 5.5, cash: 6.5 } });
   proposalData.facts.fixture.lastVerified = '2026-12-11';
   proposalData.facts.fixture.watch.expect = ['5.50', '6.50'];
+  proposalData.facts.fixture.watch.effectiveDates[0].textSnapshot =
+    dateTextSnapshot(dateCheck, proposalSourceText).fingerprint;
   const baseHtml = '<!doctype html><html><head><meta charset="utf-8"></head><body>Rates</body></html>';
   const baseFiles = {
     'data/dated-facts/facts.json': JSON.stringify(baseData, null, 2) + '\n',
@@ -646,6 +648,8 @@ test('artifact validator rejects lastVerified advancement without a source-backe
   fixture.proposalData.facts.fixture.schedule = structuredClone(fixture.baseData.facts.fixture.schedule);
   fixture.proposalData.facts.fixture.watch.expect = [...fixture.baseData.facts.fixture.watch.expect];
   fixture.proposalData.facts.fixture.lastVerified = fixture.expectedBakeDay;
+  fixture.proposalData.facts.fixture.watch.effectiveDates[0].textSnapshot =
+    fixture.baseData.facts.fixture.watch.effectiveDates[0].textSnapshot;
   fixture.sourceEvidence['https://example.invalid/rates'] = fixture.baseSourceText;
   const payload = await rebuildArtifactFixture(fixture);
   assert.throws(() => validateProposalArtifacts(payload), /source|verification|no change/i);
@@ -806,7 +810,7 @@ test('artifact validator rejects stale or tampered source-text snapshots', async
   proposed.schedule = structuredClone(baseline.schedule);
   proposed.lastVerified = baseline.lastVerified;
   proposed.watch.expect = [...baseline.watch.expect];
-  proposed.watch.effectiveDates[0].textSnapshot = 'context-sha256:' + '0'.repeat(64);
+  proposed.watch.effectiveDates[0].textSnapshot = 'source-sha256:' + '0'.repeat(64);
   const payload = await rebuildArtifactFixture(fixture);
   assert.throws(() => validateProposalArtifacts(payload), /snapshot does not match freshly fetched source text/i);
 });
