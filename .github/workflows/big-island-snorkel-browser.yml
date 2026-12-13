@@ -37,6 +37,7 @@ jobs:
       - name: Phone and desktop render, controls, live NWS alerts and missing-data state
         env:
           SNORKEL_DATA: ${{ runner.temp }}/snorkel/west-hawaii.json
+          SHOTS_LOG: "1"
         run: node scripts/verify-big-island-snorkel-browser.cjs
       - name: Preserve screenshots
         if: always()

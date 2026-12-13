@@ -33,6 +33,13 @@ const server = http.createServer(async (req, res) => {
   res.end(await fs.promises.readFile(file));
 });
 function check(v, m) { if (!v) throw new Error(m); }
+// Prints small JPEG screenshots to the job log (artifact downloads are not reachable from
+// every review environment), so a reviewer can inspect the actual render.
+async function logShot(page, name, fullPage) {
+  if (!process.env.SHOTS_LOG) return;
+  const buf = await page.screenshot({ type: 'jpeg', quality: fullPage ? 45 : 70, fullPage });
+  console.log(`SHOT ${name} ${buf.toString('base64')}`);
+}
 
 (async () => {
   let browser;
@@ -42,7 +49,7 @@ function check(v, m) { if (!v) throw new Error(m); }
     await new Promise((r) => server.listen(0, '127.0.0.1', r));
     const url = `http://127.0.0.1:${server.address().port}/big-island-snorkel/`;
     browser = await chromium.launch({ executablePath: process.env.CHROME_PATH || undefined, headless: true, args: ['--no-sandbox', '--disable-dev-shm-usage'] });
-    for (const size of [{ name: 'phone390', width: 390, height: 844 }, { name: 'desktop1366', width: 1366, height: 900 }]) {
+    for (const size of [{ name: 'phone360', width: 360, height: 740 }, { name: 'phone390', width: 390, height: 844, full: true }, { name: 'tablet768', width: 768, height: 1024 }, { name: 'desktop1440', width: 1440, height: 900, full: true }]) {
       const ctx = await browser.newContext({ viewport: { width: size.width, height: size.height } });
       const page = await ctx.newPage();
       page.on('pageerror', (e) => report.errors.push(`${size.name} pageerror: ${e.message}`));
@@ -63,6 +70,8 @@ function check(v, m) { if (!v) throw new Error(m); }
       const sources = await page.locator('#sources').textContent();
       const verdicts = await page.$$eval('#spots .spot', (els) => els.map((e) => `${e.querySelector('h3').textContent}: ${e.querySelector('.verdict').textContent}${e.querySelector('.when strong') ? ' ' + e.querySelector('.when strong').textContent : ''} | ${[...e.querySelectorAll('.why li')].map((l) => l.textContent).join(' / ')}`));
       await page.screenshot({ path: path.join(out, `${size.name}-today.png`), fullPage: true });
+      await logShot(page, `${size.name}-first`, false);
+      if (size.full) await logShot(page, `${size.name}-full`, true);
       // Tomorrow
       await page.locator('#days [data-ymd]').nth(1).click();
       check((await page.locator('#days [data-ymd]').nth(1).getAttribute('aria-pressed')) === 'true', `${size.name} tomorrow selected`);
