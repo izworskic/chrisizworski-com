@@ -4,13 +4,13 @@
   "auditDate": "2026-11-25",
   "status": "inventory-and-framework-evaluated-per-skill-not-verified",
   "inventory": {
-    "logicalSkills": 50,
-    "mirrorFiles": 147,
-    "codex": 50,
-    "claude": 50,
-    "copilot": 47,
+    "logicalSkills": 51,
+    "mirrorFiles": 150,
+    "codex": 51,
+    "claude": 51,
+    "copilot": 48,
     "mirrorBlobMismatches": 0,
-    "dedicatedCaseSuites": 50,
+    "dedicatedCaseSuites": 51,
     "withoutDedicatedCasesLocated": 0,
     "behaviorallyEvaluated": 1,
     "provenByPairedEvidence": 0
@@ -447,6 +447,29 @@
         ".github/skills/freshness-watch/SKILL.md"
       ],
       "caseSuite": "docs/skill-evals/crew-operations-skills.md",
+      "caseCoverage": "dedicated",
+      "behavioralEvidence": {
+        "status": "NOT_VERIFIED",
+        "runs": [],
+        "decision": "retain-pending-evidence"
+      },
+      "implementationEvidence": []
+    },
+    {
+      "id": "frontend-engineering",
+      "family": "Web and browser quality",
+      "scope": "Browser architecture, interaction implementation and technology fit",
+      "expectedOutput": "Smallest justified stack, explicit state and failure behavior, rendered browser and measured performance evidence",
+      "routing": "Candidate supporting method; activation pending skill-eval acceptance; existing lead remains authoritative",
+      "authorization": "relevant-authorized-task",
+      "documentedState": "candidate",
+      "auditedSkillBlob": "6da8513d909b4e3a746d996256c93f47d3e20757",
+      "mirrors": [
+        ".agents/skills/frontend-engineering/SKILL.md",
+        ".claude/skills/frontend-engineering/SKILL.md",
+        ".github/skills/frontend-engineering/SKILL.md"
+      ],
+      "caseSuite": "docs/skill-evals/frontend-engineering.md",
       "caseCoverage": "dedicated",
       "behavioralEvidence": {
         "status": "NOT_VERIFIED",
@@ -1465,6 +1488,17 @@
     },
     {
       "skills": [
+        "frontend-engineering",
+        "experience-investment",
+        "web-quality-audit",
+        "visual-data-storytelling",
+        "custom-basemap"
+      ],
+      "boundary": "Front-end engineering supports implementation and technology choice; Experience Investment owns visitor concept and technology fit; quality, chart and basemap specialists retain their scoped methods. Evaluate incremental value before activation, no repeated audits.",
+        "disposition": "evaluate-routing-overlap"
+      },
+      {
+        "skills": [
         "cpp-wasm-engineering",
         "experience-investment",
         "engine-property-testing",

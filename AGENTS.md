@@ -8,6 +8,8 @@ Many folders here call themselves an OS. This table is **navigation only**: for 
 
 **AIS OS automatic routing (candidate v1.0):** For AIS, live vessel maps, freighter or ship watches, port arrivals, passage/lock/bridge intelligence, provider coverage, activation or stale/missing ships, load [AIS OS](.agents/skills/ais-os/SKILL.md) and [its lifecycle](docs/AIS_OS.md) as the domain workflow before making vessel-data decisions. Use existing lead skills for change intake, incidents, substantial visitor design and release. Resume existing evidence and PRs, reuse the shared AIS stack, and never treat a healthy HTTP response as proof of local reception. Candidate implementation requires skill-eval acceptance; cross-repo adoption is not automatic.
 
+**Front-end engineering (candidate):** For browser architecture, interactive maps/charts, responsive UI, client state, animation or performance work, see [frontend-engineering](.agents/skills/frontend-engineering/SKILL.md) as a proposed supporting method under the existing lead. Its [trigger and paired evaluations](docs/skill-evals/frontend-engineering.md) must pass before automatic operational adoption; existing Experience OS, Technology Fit Review and specialist gates remain authoritative. Not for copy-only SEO, source-only analysis, backend-only or release-only tasks.
+
 ### Build, improve or continue a visitor tool
 
 Route the requested visitor outcome even when the owner never mentions an OS. After change intake and ownership checks, use the matching row below to **start work**. In the existing intake sentence, name the visitor's decision, task mode, size and first evidence to inspect. Put subsequent evidence in the existing brief, operating record or PR.
