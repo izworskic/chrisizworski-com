@@ -39,3 +39,9 @@ Selected ID drives the row highlight, the open detail and the map marker. Day an
 ## Technology fit
 
 HTML, CSS and browser JavaScript as before. Leaflet 1.9.4 is already vendored in the hub (/vendor/leaflet/), with OpenStreetMap tiles and attribution as other hub maps use. No new dependency, no Vercel function, no build step. Python, Rust, C++ and Java add nothing here.
+
+## Second pass (owner: "Add the next three", 2026-12-13)
+
+- **Where you are staying.** A "Staying near" picker (Waimea, Mauna Lani, Waikoloa Beach Resort, Kailua-Kona, Keauhou, Captain Cook; positions checked against a place search) makes the answer name the nearest calm spot, adds straight-line miles to each row and a pin on the map. The page says "in a straight line" and shows no drive time, because no routing source is used. The choice is kept on the device and in the link.
+- **Share a day and a spot.** The address keeps `day`, `spot` and `from`; a "Share this spot and day" button uses the phone's share sheet or copies the link. A shared link opens on that day with that spot open.
+- **Photos.** Eight spots have a Wikimedia Commons photo of the place itself (CC BY or CC BY-SA, credit under each photo, details in `docs/BIG_ISLAND_SNORKEL_PHOTO_CREDITS.md`). Mahukona, Waiʻaleʻa Bay, Puakō and Hoʻokena have none, because no rights-clear photo of the place itself was found. Photos load only when a spot is opened.

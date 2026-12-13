@@ -94,3 +94,6 @@ footer{border-top:1px solid var(--line);background:#fff;padding:1rem 0;font-size
 .base-pin span{display:block;width:18px;height:18px;border-radius:4px;background:#0b2a3a;border:3px solid #fff;box-shadow:0 0 0 1px #0b2a3a;transform:rotate(45deg)}
 .leaflet-tooltip.base-tip{background:#0b2a3a;color:#fff;border-color:#0b2a3a}
 .leaflet-tooltip.base-tip::before{border-right-color:#0b2a3a}
+.photo{margin:.75rem 0 .5rem}
+.photo img{display:block;width:100%;height:auto;aspect-ratio:3/2;object-fit:cover;border-radius:10px;background:#dfe9ed}
+.photo figcaption{font-size:.78rem;color:var(--muted);margin-top:.25rem}

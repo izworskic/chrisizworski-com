@@ -26,10 +26,6 @@ jobs:
           node-version: '22'
       - name: Engine and parser tests
         run: node --test tests/big-island-snorkel.test.js
-      - name: Photo candidates near each spot (temporary review step)
-        continue-on-error: true
-        timeout-minutes: 4
-        run: node scripts/big-island-snorkel/photo-candidates.mjs
       - name: Read the live sources
         run: node scripts/big-island-snorkel/refresh.mjs --out "$RUNNER_TEMP/snorkel"
       - name: Install isolated browser runner

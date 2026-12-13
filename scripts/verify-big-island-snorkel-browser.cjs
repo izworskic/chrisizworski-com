@@ -82,6 +82,13 @@ async function logShot(page, name, fullPage) {
       const openRows = await page.locator('#spots button.row[aria-expanded="true"]').count();
       check(openRows === 1, `${size.name} ${openRows} rows open on load`);
       const firstSel = await page.locator('#spots .spot.selected').getAttribute('data-id');
+      // Photo with credit: open Spencer (it has one) and check the image really loads.
+      await page.locator('#spot-spencer button.row').click();
+      if (!(await page.locator('#d-spencer').isVisible())) await page.locator('#spot-spencer button.row').click();
+      await page.waitForFunction(() => { const i = document.querySelector('#d-spencer .photo img'); return i && i.complete && i.naturalWidth > 0; }, null, { timeout: 10000 });
+      check(/Wikimedia Commons/.test(await page.locator('#d-spencer .photo figcaption').textContent()), `${size.name} photo credit`);
+      await page.locator(`#spot-${firstSel} button.row`).click();
+      if (!(await page.locator(`#d-${firstSel}`).isVisible())) await page.locator(`#spot-${firstSel} button.row`).click();
       // A -> B -> A: open another spot from the list, then the first again from the keyboard.
       const other = E.SPOTS.find((s) => s.id !== firstSel).id;
       await page.locator(`#spot-${other} button.row`).click();

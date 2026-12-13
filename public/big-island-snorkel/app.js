@@ -60,13 +60,95 @@
     return `<span class="mini" aria-hidden="true">${call.hours.map((h) => `<span class="cell ${h.level === null ? 'lx' : 'l' + h.level}"></span>`).join('')}</span>`;
   }
 
+  // Photos: Wikimedia Commons, licenses checked 2026-12-13 (see docs/BIG_ISLAND_SNORKEL_PHOTO_CREDITS.md).
+  // Spots without a rights-clear photo of the place itself have none.
+  const PHOTOS = {
+   "spencer": {
+    "w": 800,
+    "h": 450,
+    "alt": "Sandy beach at Spencer Beach Park with a lifeguard tower and shade trees",
+    "author": "Robert Linsdell from St. Andrews, Canada",
+    "license": "CC BY 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+    "page": "https://commons.wikimedia.org/wiki/File:Spencer_Beach,_Samuel_M._Spencer_Beach_Park,_Waimea_(504685)_(24178609306).jpg"
+   },
+   "hapuna": {
+    "w": 800,
+    "h": 599,
+    "alt": "Clear water over lava rock at the edge of Hāpuna Beach",
+    "author": "Laika ac from UK",
+    "license": "CC BY-SA 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+    "page": "https://commons.wikimedia.org/wiki/File:Hapuna_Beach_(26172337253).jpg"
+   },
+   "abay": {
+    "w": 800,
+    "h": 600,
+    "alt": "Driftwood and turquoise water at ʻAnaehoʻomalu Bay, with boats moored offshore",
+    "author": "AlaskaDave",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "page": "https://commons.wikimedia.org/wiki/File:View_of_Anaeho%27omalu_Bay.JPG"
+   },
+   "kiholo": {
+    "w": 800,
+    "h": 598,
+    "alt": "Black sand and palms along Kīholo Bay",
+    "author": "Heather Harvey",
+    "license": "CC BY-SA 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+    "page": "https://commons.wikimedia.org/wiki/File:Kiholo_Bay_Palms.jpg"
+   },
+   "kamakahonu": {
+    "w": 800,
+    "h": 552,
+    "alt": "Kamakahonu cove beside Kailua Pier, with the restored ʻAhuʻena Heiau",
+    "author": "W Nowicki",
+    "license": "CC BY 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+    "page": "https://commons.wikimedia.org/wiki/File:Kamakahonu,_Kona.jpg"
+   },
+   "kahaluu": {
+    "w": 800,
+    "h": 542,
+    "alt": "Kahaluʻu Beach Park entrance sign and pavilion",
+    "author": "W Nowicki",
+    "license": "CC BY 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+    "page": "https://commons.wikimedia.org/wiki/File:Kahaluu_Beach_Park.jpg"
+   },
+   "kealakekua": {
+    "w": 800,
+    "h": 532,
+    "alt": "The white Captain Cook monument at Kaʻawaloa, seen from Kealakekua Bay",
+    "author": "Eric Marshall",
+    "license": "CC BY 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+    "page": "https://commons.wikimedia.org/wiki/File:Captain_James_Cook%27s_Monument_-_panoramio.jpg"
+   },
+   "twostep": {
+    "w": 800,
+    "h": 450,
+    "alt": "Lava shelf and blue water at Hōnaunau Bay, with an outrigger canoe offshore",
+    "author": "Robert Linsdell from St. Andrews, Canada",
+    "license": "CC BY 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+    "page": "https://commons.wikimedia.org/wiki/File:Honaunau_Bay,_Captain_Cook_(504626)_(23471462844).jpg"
+   }
+  };
+  function photo(spot) {
+    const p = PHOTOS[spot.id];
+    if (!p) return '';
+    return `<figure class="photo"><img src="/big-island-snorkel/img/${esc(spot.id)}.jpg" width="${p.w}" height="${p.h}" loading="lazy" decoding="async" alt="${esc(p.alt)}"><figcaption>Photo: <a href="${esc(p.page)}" rel="noopener" target="_blank">${esc(p.author)}</a>, <a href="${esc(p.licenseUrl)}" rel="noopener license" target="_blank">${esc(p.license)}</a>, via Wikimedia Commons</figcaption></figure>`;
+  }
+
   function detail(call, spot) {
     const tide = call.tides.find((t) => t.shallow) || call.tides[0];
     const tideLine = tide ? `<p class="tide${tide.shallow ? ' warn' : ''}">Low tide ${esc(fmtTime(tide.ms))} (${tide.ft.toFixed(1)} ft)${tide.shallow ? ': the reef gets very shallow, so float and don’t stand on coral.' : '.'}</p>` : '';
     const chips = [skillText(spot), spot.entry, spot.lifeguard ? 'Lifeguards' : null].filter(Boolean);
     const maps = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${spot.name.replace(/\s*\(.*\)/, '')}, Hawaii`)}`;
     const src = spot.source ? `<a class="link" href="${esc(spot.source[1])}" rel="noopener" target="_blank">${esc(spot.source[0])}</a>` : '';
-    return `${hourBar(call)}
+    return `${photo(spot)}${hourBar(call)}
 <ul class="why">${call.reasons.map((r) => `<li>${esc(r)}</li>`).join('')}</ul>
 ${tideLine}
 <p class="about">${esc(spot.note)}</p>
@@ -266,6 +348,8 @@ ${tideLine}
       try { if (state.base) localStorage.setItem('snorkel-base', state.base); else localStorage.removeItem('snorkel-base'); } catch (e) { /* storage off */ }
       render();
     });
+    // A photo that fails to load leaves no empty frame; the spot's answer is unaffected.
+    $('spots').addEventListener('error', (e) => { if (e.target.tagName === 'IMG') e.target.closest('figure')?.remove(); }, true);
     $('spots').addEventListener('click', (e) => {
       const sh = e.target.closest('button.share'); if (sh) { share(sh.dataset.id); return; }
       const b = e.target.closest('button.row'); if (!b) return;
