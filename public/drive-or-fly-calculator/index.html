@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en-US">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Drive or Fly Calculator | Compare Fares, Cost &amp; Time</title>
+<meta name="description" content="Is it cheaper to drive or fly? Compare two round-trip airfares with gas, tolls and hotel costs. Find the ticket price that beats driving for your group.">
+<link rel="canonical" href="https://chrisizworski.com/drive-or-fly-calculator/">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="theme-color" content="#103841">
+<meta name="google-adsense-account" content="ca-pub-8222782620788075">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Chris Izworski">
+<meta property="og:url" content="https://chrisizworski.com/drive-or-fly-calculator/">
+<meta property="og:title" content="Drive or Fly Calculator">
+<meta property="og:description" content="Is it cheaper to drive or fly? Compare two round-trip airfares with gas, tolls and hotel costs. Find the ticket price that beats driving for your group.">
+<meta property="og:image" content="https://chrisizworski.com/drive-or-fly-calculator/social.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Drive or fly example for two travelers. Driving costs $480 and flying costs $630.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Drive or Fly Calculator">
+<meta name="twitter:description" content="Is it cheaper to drive or fly? Compare two round-trip airfares with gas, tolls and hotel costs. Find the ticket price that beats driving for your group.">
+<meta name="twitter:image" content="https://chrisizworski.com/drive-or-fly-calculator/social.jpg">
+<meta name="twitter:image:alt" content="Drive or fly example for two travelers. Driving costs $480 and flying costs $630.">
+<link rel="icon" href="/favicon.ico">
+<link rel="stylesheet" href="trip.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Person","@id":"https://chrisizworski.com/#person","name":"Chris Izworski","url":"https://chrisizworski.com/"},{"@type":"WebPage","@id":"https://chrisizworski.com/drive-or-fly-calculator/","url":"https://chrisizworski.com/drive-or-fly-calculator/","name":"Drive or Fly Calculator | Compare Fares, Cost & Time","description":"Is it cheaper to drive or fly? Compare two round-trip airfares with gas, tolls and hotel costs. Find the ticket price that beats driving for your group.","author":{"@id":"https://chrisizworski.com/#person"},"dateModified":"2026-12-12","primaryImageOfPage":{"@type":"ImageObject","url":"https://chrisizworski.com/drive-or-fly-calculator/discover.jpg","width":1200,"height":675,"caption":"Drive or fly example for two travelers. Driving costs $480 and flying costs $630."},"mainEntity":{"@id":"https://chrisizworski.com/drive-or-fly-calculator/#app"}},{"@type":"WebApplication","@id":"https://chrisizworski.com/drive-or-fly-calculator/#app","name":"Drive or Fly Calculator","url":"https://chrisizworski.com/drive-or-fly-calculator/","description":"Is it cheaper to drive or fly? Compare two round-trip airfares with gas, tolls and hotel costs. Find the ticket price that beats driving for your group.","creator":{"@id":"https://chrisizworski.com/#person"},"author":{"@id":"https://chrisizworski.com/#person"},"applicationCategory":"TravelApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}]}</script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-Y5D2V2W7HN"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','G-Y5D2V2W7HN');</script>
+<script async crossorigin="anonymous" src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8222782620788075"></script>
+<script defer src="/_vercel/insights/script.js"></script>
+<script defer src="/assets/tool-engagement.js"></script>
+<script defer src="trip.js"></script>
+</head>
+<body data-analytics-page="drive-or-fly-calculator">
+<a class="skip" href="#main">Skip to calculator</a>
+<header><a href="/">Chris Izworski</a><a href="/tools/">All tools ↗</a></header>
+<main id="main">
+<h1>Drive or Fly Calculator</h1>
+<p class="lead">What ticket price would beat the drive? Compare the full round trip in dollars and hours.</p>
+<noscript>Use the worked example below to compare fares by hand, or enable JavaScript to enter your trip.</noscript>
+<div class="layout">
+<section id="board" hidden tabindex="-1" aria-label="Trip comparison" aria-live="polite" aria-atomic="true">
+<div class="route"><span id="mode"></span><span aria-hidden="true">✈</span></div>
+<a id="error" hidden></a>
+<div id="result">
+<h2 id="verdict"></h2>
+<div id="context"></div>
+<div id="option0">
+<div class="line"><strong id="name0"></strong><span id="time0"></span><b id="total0"></b></div>
+<div class="track"><div id="bar0"></div></div>
+<small id="fuel"></small>
+</div>
+<div id="option1">
+<div class="line"><strong id="name1"></strong><span id="time1"></span><b id="total1"></b></div>
+<div class="track"><div id="bar1"></div></div>
+<p id="trade1"></p><p class="target" id="target1"></p>
+</div>
+<div id="optionB">
+<div class="line"><strong id="name2"></strong><span id="time2"></span><b id="total2"></b></div>
+<div class="track"><div id="bar2"></div></div>
+<p id="trade2"></p><p class="target" id="target2"></p>
+</div>
+<p id="between"></p>
+</div>
+</section>
+<form id="inputs" hidden autocomplete="off">
+<div class="heading"><h2>Your round trip</h2><button type="reset">Reset example</button></div>
+<p>Use US dollars. Replace the examples, including any extras. Enter 0 for costs you won’t pay.</p>
+<div class="fields"><label for="people">Travelers<input id="people" name="people" type="number" min="1" max="12" step="1" value="2" required></label><label for="miles">Miles one way<input id="miles" name="miles" type="number" min="1" max="20000" step="0.01" value="900" required></label></div>
+<fieldset><legend>By car</legend>
+<p>One car for the group. Count stops and overnight hours both ways.</p>
+<div class="fields">
+<label for="mpg">Miles per gallon<input id="mpg" name="mpg" type="number" min="1" max="300" step="0.01" value="24" required></label><label for="gas">Gas per gallon ($)<input id="gas" name="gas" type="number" min="0" max="100000" step="0.01" value="3.60" required></label>
+<label for="roadTime">Total travel hours<input id="roadTime" name="roadTime" type="number" min="0.01" max="2000" step="0.01" value="24" required></label><label for="tolls">Tolls &amp; parking ($)<input id="tolls" name="tolls" type="number" min="0" max="100000" step="0.01" value="50" required></label>
+<label for="rooms">Road hotels ($)<input id="rooms" name="rooms" type="number" min="0" max="100000" step="0.01" value="160" required></label><label for="wear">Wear &amp; other ($)<input id="wear" name="wear" type="number" min="0" max="100000" step="0.01" value="0" required></label>
+</div></fieldset>
+<fieldset><legend>Flight A</legend>
+<p>Use a round-trip fare with taxes. Count airport waits and transfers both ways. Extras cover everyone, including parking, rides and rental cars.</p>
+<div class="fields"><label for="fare">Ticket per person ($)<input id="fare" name="fare" type="number" min="0" max="100000" step="0.01" value="240" required></label><label for="airTime">Total travel hours<input id="airTime" name="airTime" type="number" min="0.01" max="2000" step="0.01" value="12" required></label><label for="fees">Bags &amp; seats ($)<input id="fees" name="fees" type="number" min="0" max="100000" step="0.01" value="60" required></label><label for="ground">Ground travel ($)<input id="ground" name="ground" type="number" min="0" max="100000" step="0.01" value="90" required></label></div></fieldset>
+<label class="check"><input type="checkbox" name="another"> Compare a second flight</label>
+<fieldset id="alternate" disabled hidden><legend>Flight B</legend>
+<p>Use the same group and round-trip basis. Adjust extras for the other airport or itinerary.</p>
+<div class="fields"><label for="fareB">Ticket per person ($)<input id="fareB" name="fareB" type="number" min="0" max="100000" step="0.01" value="180" required></label><label for="timeB">Total travel hours<input id="timeB" name="timeB" type="number" min="0.01" max="2000" step="0.01" value="18" required></label><label for="feesB">Bags &amp; seats ($)<input id="feesB" name="feesB" type="number" min="0" max="100000" step="0.01" value="60" required></label><label for="groundB">Ground travel ($)<input id="groundB" name="groundB" type="number" min="0" max="100000" step="0.01" value="90" required></label></div></fieldset>
+<div class="actions"><button type="submit">See comparison ↑</button><button type="button" id="print">Print trip</button></div>
+</form>
+</div>
+<section class="guide"><h2>How to find your break-even fare</h2>
+<p>Double the one-way miles, divide by miles per gallon and multiply by the gas price. Add costs unique to the drive. Leave out anything you’d pay either way, like your hotel at the destination.</p>
+<p>Subtract the whole group’s flight extras from the cost of driving. Divide what’s left by the number of tickets. Round down to the nearest cent to find the highest fare that still matches or beats driving.</p>
+<h3>What would you pay for half a day back?</h3>
+<p>For example, a 1,800-mile round trip at 24 mpg and $3.60 a gallon uses $270 in gas. With $50 in tolls and $160 for a hotel, driving costs $480. Two $240 tickets plus $150 in extras cost $630. A $165 ticket would tie.</p>
+<p>If flying cuts 24 hours of travel to 12, you’d pay $150 for 12 hours back. That’s $12.50 per hour for the whole group. Compare a cheaper connection to see how much of that time you’d give up.</p>
+<p>These are estimates from your entries. Fares and fuel prices aren’t live. Print your comparison and check it again when the fare changes.</p>
+<p><a href="/road-trip-gas-ev-cost-calculator/">Compare gas and EV costs</a> · <a href="/ezpass-states-compatibility/">Check E-ZPass coverage</a> · <a href="/holiday-travel/">Compare holiday travel days</a></p>
+</section>
+</main>
+<footer>Built by <a href="/chris-izworski/">Chris Izworski</a></footer>
+</body>
+</html>

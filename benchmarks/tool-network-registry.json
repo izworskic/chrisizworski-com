@@ -6788,6 +6788,26 @@
       }
     },
     {
+      "id": "drive-or-fly-calculator",
+      "name": "Drive or Fly Calculator",
+      "canonical": "https://chrisizworski.com/drive-or-fly-calculator/",
+      "aliases": [],
+      "kind": "decision-calculator",
+      "cluster": "transportation",
+      "primaryIntent": "Compare two flight quotes with the cost of driving. Find your break-even airfare and the price of each hour saved.",
+      "seasons": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12],
+      "geographies": ["united-states"],
+      "personas": ["driver", "traveler"],
+      "networkRole": "destination",
+      "searchTreatment": {
+        "status": "launch",
+        "note": "Trip mode choice and airfare thresholds, distinct from fuel comparison."
+      },
+      "searchEvidence": {
+        "status": "not-measured"
+      }
+    },
+    {
       "id": "road-trip-gas-ev-cost-calculator",
       "name": "Road Trip Gas vs. EV Charging & Toll Cost Calculator",
       "canonical": "https://chrisizworski.com/road-trip-gas-ev-cost-calculator/",
@@ -10132,6 +10152,14 @@
       "strength": "optional",
       "surface": "crossing-network",
       "reason": "West Coast mountain pass weather and chain-control network spanning Siskiyou I-5, Mt. Hood, Snoqualmie, and Donner Pass."
+    },
+    {
+      "from": "drive-or-fly-calculator",
+      "to": "road-trip-gas-ev-cost-calculator",
+      "type": "decision-next",
+      "strength": "strong",
+      "surface": "crossing-network",
+      "reason": "Compare gas and EV charging costs after choosing the drive."
     },
     {
       "from": "road-trip-gas-ev-cost-calculator",
