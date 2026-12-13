@@ -1,0 +1,368 @@
+{
+  "schema": "paddle-sites/v1",
+  "generatedAt": "2026-12-13T15:09:41.547Z",
+  "buildSeconds": 72,
+  "inputs": {
+    "dnrLaunches": 1153,
+    "osmAccessPoints": 3005,
+    "usgsStreamSites": 7875,
+    "usgsFlowSeries": 803
+  },
+  "summary": {
+    "sites": 2868,
+    "bySource": {
+      "dnr+osm": 1025,
+      "dnr": 128,
+      "osm": 1715
+    },
+    "byKind": {
+      "ramp": 2273,
+      "carry-down": 181,
+      "put-in-take-out": 350,
+      "put-in": 64
+    },
+    "byWater": {
+      "great-lake": 273,
+      "lake": 1661,
+      "river": 921,
+      "unknown": 13
+    },
+    "byPublicAccess": {
+      "yes": 1442,
+      "unknown": 1397,
+      "customers": 29
+    },
+    "riverSitesWithGauge": 689,
+    "riverSites": 921,
+    "osmFoldedIntoDnr": 1206,
+    "osmPrivateDropped": 84,
+    "hazards": 911,
+    "hazardsByKind": {
+      "weir": 191,
+      "dam": 580,
+      "waterfall": 140
+    },
+    "gauges": 311,
+    "waterTrails": 45,
+    "waterTrailNames": [
+      "Blueways Island Loop Water Trail",
+      "Cass River Water Trail",
+      "Central River Raisin Water Trail",
+      "Chain of Lakes Water Trail",
+      "Clinton River Water Trail",
+      "Flint River Water Trail",
+      "Huron River Water Trail",
+      "Lower Grand River Water Trail",
+      "Lower Rouge River Water Trail",
+      "Middle Grand River Water Trail",
+      "Red Cedar River Water Trail",
+      "Shiawassee River Trail",
+      "Upper Grand River Water Trail"
+    ]
+  },
+  "floors": {
+    "ok": true
+  },
+  "review": {
+    "unmatchedRiversTop": [
+      {
+        "name": "Little Manistee River",
+        "sites": 10
+      },
+      {
+        "name": "Cheboygan River",
+        "sites": 10
+      },
+      {
+        "name": "Betsie River",
+        "sites": 9
+      },
+      {
+        "name": "White River (South Branch)",
+        "sites": 8
+      },
+      {
+        "name": "Bear River",
+        "sites": 8
+      },
+      {
+        "name": "Flat River",
+        "sites": 7
+      },
+      {
+        "name": "Elk River",
+        "sites": 6
+      },
+      {
+        "name": "Fox Creek",
+        "sites": 6
+      },
+      {
+        "name": "Ocqueoc River",
+        "sites": 5
+      },
+      {
+        "name": "Upper Black River",
+        "sites": 5
+      },
+      {
+        "name": "Muskegon River",
+        "sites": 5
+      },
+      {
+        "name": "Crooked River",
+        "sites": 4
+      },
+      {
+        "name": "Argo Cascades",
+        "sites": 4
+      },
+      {
+        "name": "Baldwin River",
+        "sites": 3
+      },
+      {
+        "name": "Portage River",
+        "sites": 3
+      },
+      {
+        "name": "Black River",
+        "sites": 3
+      },
+      {
+        "name": "Fox River",
+        "sites": 3
+      },
+      {
+        "name": "Lower Black River",
+        "sites": 3
+      },
+      {
+        "name": "South Branch Kalamazoo River",
+        "sites": 3
+      },
+      {
+        "name": "Pettibone Creek",
+        "sites": 3
+      }
+    ],
+    "knownRiverMatches": [
+      {
+        "site": "Keystone Landing State Forest Campground",
+        "river": "Au Sable River",
+        "gauge": "04135500 AU SABLE RIVER AT GRAYLING, MI (7.2 km)"
+      },
+      {
+        "site": "Hole in the Wall",
+        "river": "Manistee River",
+        "gauge": "04123500 MANISTEE RIVER NEAR GRAYLING, MI (3.5 km)"
+      },
+      {
+        "site": "Kent Lake Dam Portage",
+        "river": "Huron River",
+        "gauge": "04170500 HURON RIVER NEAR NEW HUDSON, MI (0 km)"
+      },
+      {
+        "site": "Sand Banks",
+        "river": "Manistee River",
+        "gauge": "04123500 MANISTEE RIVER NEAR GRAYLING, MI (28.8 km)"
+      },
+      {
+        "site": "3 Mile Bend",
+        "river": "Manistee River",
+        "gauge": "04123500 MANISTEE RIVER NEAR GRAYLING, MI (17.8 km)"
+      },
+      {
+        "site": "Stephans Bridge",
+        "river": "Au Sable River",
+        "gauge": "04135500 AU SABLE RIVER AT GRAYLING, MI (11.2 km)"
+      },
+      {
+        "site": "Weavers",
+        "river": "Pere Marquette River",
+        "gauge": "04122500 PERE MARQUETTE RIVER AT SCOTTVILLE, MI (36.4 km)"
+      },
+      {
+        "site": "Baxter Bridge",
+        "river": "Manistee River",
+        "gauge": "04124000 MANISTEE RIVER NEAR SHERMAN, MI (14.9 km)"
+      },
+      {
+        "site": "The Forks",
+        "river": "Pere Marquette River",
+        "gauge": "04122500 PERE MARQUETTE RIVER AT SCOTTVILLE, MI (36.5 km)"
+      },
+      {
+        "site": "Huron River Fishing Site",
+        "river": "Huron River",
+        "gauge": "04170500 HURON RIVER NEAR NEW HUDSON, MI (2 km)"
+      },
+      {
+        "site": "Parmalee Bridge State Forest Campground",
+        "river": "Au Sable River",
+        "gauge": "04136000 AU SABLE RIVER NEAR RED OAK, MI (0.2 km)"
+      },
+      {
+        "site": "US-131 Roadside Park",
+        "river": "Manistee River",
+        "gauge": "04124000 MANISTEE RIVER NEAR SHERMAN, MI (24 km)"
+      },
+      {
+        "site": "Smithville",
+        "river": "Manistee River",
+        "gauge": "04123500 MANISTEE RIVER NEAR GRAYLING, MI (32.4 km)"
+      },
+      {
+        "site": "Tree Farm",
+        "river": "Manistee River",
+        "gauge": "04123500 MANISTEE RIVER NEAR GRAYLING, MI (5 km)"
+      },
+      {
+        "site": "CCC Bridge State Forest Campground",
+        "river": "Manistee River",
+        "gauge": "04123500 MANISTEE RIVER NEAR GRAYLING, MI (14.4 km)"
+      },
+      {
+        "site": "M-37 Bridge",
+        "river": "Pere Marquette River",
+        "gauge": "04122500 PERE MARQUETTE RIVER AT SCOTTVILLE, MI (35.7 km)"
+      },
+      {
+        "site": "Lower Foote Dam",
+        "river": "Au Sable River",
+        "gauge": "04137500 AU SABLE RIVER NEAR AU SABLE, MI (0 km)"
+      },
+      {
+        "site": "Burtons Landing State Forest Campground",
+        "river": "Au Sable River",
+        "gauge": "04135500 AU SABLE RIVER AT GRAYLING, MI (5.2 km)"
+      },
+      {
+        "site": "Placeway",
+        "river": "Huron River",
+        "gauge": "04170500 HURON RIVER NEAR NEW HUDSON, MI (5.1 km)"
+      },
+      {
+        "site": "Comins Flats",
+        "river": "Au Sable River",
+        "gauge": "04136500 AU SABLE RIVER AT MIO, MI (7 km)"
+      },
+      {
+        "site": "Yellow Trees Landing",
+        "river": "Manistee River",
+        "gauge": "04123500 MANISTEE RIVER NEAR GRAYLING, MI (8.4 km)"
+      },
+      {
+        "site": "Silver Creek State Forest Campground",
+        "river": "Pine River",
+        "gauge": "04125460 PINE RIVER AT HIGH SCHOOL BRIDGE NR HOXEYVILLE, MI (10.9 km)"
+      },
+      {
+        "site": "Rainbow Jim Bridge",
+        "river": "Manistee River",
+        "gauge": "04124000 MANISTEE RIVER NEAR SHERMAN, MI (35.1 km)"
+      },
+      {
+        "site": "Hole in the Fence",
+        "river": "Manistee River",
+        "gauge": "04123500 MANISTEE RIVER NEAR GRAYLING, MI (4.5 km)"
+      },
+      {
+        "site": "Loggers Landing",
+        "river": "Manistee River",
+        "gauge": "04123500 MANISTEE RIVER NEAR GRAYLING, MI (5.7 km)"
+      },
+      {
+        "site": "M-72",
+        "river": "Manistee River",
+        "gauge": "04123500 MANISTEE RIVER NEAR GRAYLING, MI (0.1 km)"
+      },
+      {
+        "site": "Walhalla Road Bridge",
+        "river": "Pere Marquette River",
+        "gauge": "04122500 PERE MARQUETTE RIVER AT SCOTTVILLE, MI (13.1 km)"
+      },
+      {
+        "site": "Roller Bridge",
+        "river": "Pere Marquette River",
+        "gauge": "04122500 PERE MARQUETTE RIVER AT SCOTTVILLE, MI (42 km)"
+      },
+      {
+        "site": "Burnt Cabin",
+        "river": "Manistee River",
+        "gauge": "04123500 MANISTEE RIVER NEAR GRAYLING, MI (12.2 km)"
+      },
+      {
+        "site": "M-33 Roadside Park",
+        "river": "Au Sable River",
+        "gauge": "04136500 AU SABLE RIVER AT MIO, MI (0.3 km)"
+      },
+      {
+        "site": "Skookum - North Bank",
+        "river": "Pine River",
+        "gauge": "04125460 PINE RIVER AT HIGH SCHOOL BRIDGE NR HOXEYVILLE, MI (15.7 km)"
+      },
+      {
+        "site": "McMasters Bridge",
+        "river": "Au Sable River",
+        "gauge": "04136000 AU SABLE RIVER NEAR RED OAK, MI (8.4 km)"
+      },
+      {
+        "site": "Big Eric's Bridge State Forest Campground",
+        "river": "Huron River",
+        "gauge": null
+      },
+      {
+        "site": "Tin Can",
+        "river": "Manistee River",
+        "gauge": "04123500 MANISTEE RIVER NEAR GRAYLING, MI (26.9 km)"
+      },
+      {
+        "site": "Connors Flats",
+        "river": "Au Sable River",
+        "gauge": "04136000 AU SABLE RIVER NEAR RED OAK, MI (11.6 km)"
+      },
+      {
+        "site": "Old US-131 SFCG",
+        "river": "Manistee River",
+        "gauge": "04124000 MANISTEE RIVER NEAR SHERMAN, MI (22.8 km)"
+      },
+      {
+        "site": "Whirlpool",
+        "river": "Au Sable River",
+        "gauge": "04136000 AU SABLE RIVER NEAR RED OAK, MI (4.1 km)"
+      },
+      {
+        "site": "Skookum - South Bank",
+        "river": "Pine River",
+        "gauge": "04125460 PINE RIVER AT HIGH SCHOOL BRIDGE NR HOXEYVILLE, MI (15.4 km)"
+      },
+      {
+        "site": "Bridge Street",
+        "river": "Manistee River",
+        "gauge": "04126000 MANISTEE RIVER NEAR MANISTEE, MI (8.3 km)"
+      },
+      {
+        "site": "4 Mile Bend",
+        "river": "Manistee River",
+        "gauge": "04123500 MANISTEE RIVER NEAR GRAYLING, MI (15.8 km)"
+      }
+    ]
+  },
+  "sources": {
+    "dnrBoatingAccess": "https://services3.arcgis.com/Jdnp1TjADvSDxMAX/arcgis/rest/services/PRDBASPublicView/FeatureServer/0",
+    "dnrWaterTrails": "https://gisagoegle.state.mi.us/arcgis/rest/services/DNR/DNRTrailsOPENDATA/FeatureServer/8",
+    "openStreetMap": "Overpass API, Michigan area: canoe=put_in/egress, waterway=access_point, leisure=slipway, waterway=dam/weir/waterfall",
+    "usgs": "USGS Water Data OGC API: monitoring-locations (stream sites) and latest-continuous discharge (00060)"
+  },
+  "license": {
+    "notice": "Contains information from OpenStreetMap, which is made available under the Open Database License (ODbL 1.0); © OpenStreetMap contributors. Launch records from Michigan DNR Boating Access Sites and state-designated water trails from Michigan DNR open data. Gauge locations from USGS.",
+    "osm": "https://www.openstreetmap.org/copyright"
+  },
+  "files": [
+    "sites.json",
+    "hazards.json",
+    "gauges.json",
+    "water-trails.geojson"
+  ]
+}
