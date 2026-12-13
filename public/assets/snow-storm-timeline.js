@@ -62,8 +62,9 @@
     if (s) {
       facts.appendChild(row('Starts', when(s.start, tz)));
       facts.appendChild(row('Heaviest', when(s.heaviest.from, tz) + ' to ' + hour(s.heaviest.to, tz) + (s.heaviest.inches >= 0.1 ? ', ' + inches(s.heaviest.inches) : '')));
-      facts.appendChild(row('Ends', when(s.end, tz)));
-      facts.appendChild(row('Total', inches(s.totalIn) + (s.heavy ? ', with bursts of 1 inch an hour or more' : '')));
+      var past = !!s.continuesPastForecast;
+      facts.appendChild(row('Ends', past ? 'Still snowing at ' + when(s.end, tz) + ', the end of the detailed forecast' : when(s.end, tz)));
+      facts.appendChild(row(past ? 'Total by ' + when(s.end, tz) : 'Total', inches(s.totalIn) + (s.heavy ? ', with bursts of 1 inch an hour or more' : '')));
       if (s.by7am && s.by7am.at !== s.end) facts.appendChild(row('On the ground by ' + when(s.by7am.at, tz), inches(s.by7am.inches)));
       s.commutes.forEach(function (c) { facts.appendChild(row(new Date(c.from).toLocaleDateString('en-US', {timeZone: tz, weekday: 'long'}) + ' ' + c.name + ' commute', 'Snowing' + (c.inches >= 0.1 ? ', about ' + inches(c.inches) + ' during it' : ''))); });
       if (s.mix.length) facts.appendChild(row('Mixed in', s.mix.join(', ')));
@@ -90,7 +91,7 @@
     d.alerts.forEach(function (a) { var li = document.createElement('li'); li.textContent = a.event + (a.ends ? ' until ' + when(a.ends, tz) : ''); al.appendChild(li); });
     $('stAlertsWrap').hidden = !d.alerts.length;
 
-    var more = (d.storms || []).slice(1).map(function (x) { return 'Then ' + when(x.start, tz) + ' to ' + when(x.end, tz) + ', ' + inches(x.totalIn) + '.'; });
+    var more = (d.storms || []).slice(1).map(function (x) { return 'Then ' + when(x.start, tz) + (x.continuesPastForecast ? ', still going at ' + when(x.end, tz) + ', ' + inches(x.totalIn) + ' by then.' : ' to ' + when(x.end, tz) + ', ' + inches(x.totalIn) + '.'); });
     text('stLater', more.join(' '));
 
     var updated = d.forecastUpdated ? new Date(d.forecastUpdated) : null;
@@ -100,8 +101,11 @@
     track('snow_timeline_result', {state: state});
   }
 
-  function lookup(place) {
-    var my = ++seq;
+  // Each search takes a ticket when it starts; an answer whose ticket is not
+  // the newest is ignored, so an older search can never replace a newer one.
+  function lookup(place, ticket) {
+    var my = ticket || ++seq;
+    if (my !== seq) return;
     status('Checking the snow forecast for ' + place.name + '…');
     var qs = 'lat=' + (Math.round(place.lat * 100) / 100).toFixed(2) + '&lon=' + (Math.round(place.lon * 100) / 100).toFixed(2);
     return fetch('/api/snow-timeline?' + qs).then(function (r) {
@@ -119,13 +123,16 @@
   }
 
   function geocode(q) {
+    var my = ++seq;
     status('Finding ' + q + '…');
     return fetch('/api/national-geocode?q=' + encodeURIComponent(q)).then(function (r) {
       return r.json().then(function (b) { if (!r.ok || !isFinite(b.latitude) || !isFinite(b.longitude)) throw new Error('not found'); return b; });
     }).then(function (b) {
+      if (my !== seq) return;
       var name = b.place ? b.place + (b.stateCode ? ', ' + b.stateCode : '') : (b.postcode ? b.postcode + (b.stateCode ? ', ' + b.stateCode : '') : b.displayName);
-      return lookup({name: name, lat: b.latitude, lon: b.longitude});
-    }).catch(function () {
+      return lookup({name: name, lat: b.latitude, lon: b.longitude}, my);
+    }, function () {
+      if (my !== seq) return;
       result.hidden = true;
       status('We could not find "' + q + '". Try a U.S. town with its state, like "Erie, PA", or a ZIP code.');
     });
@@ -142,10 +149,11 @@
   var locate = $('stLocate');
   if (locate && navigator.geolocation) {
     locate.addEventListener('click', function () {
+      var my = ++seq;
       status('Finding your location…');
       navigator.geolocation.getCurrentPosition(function (pos) {
-        lookup({name: 'Your location', lat: pos.coords.latitude, lon: pos.coords.longitude});
-      }, function () { status('Location was not shared. Type a town or ZIP instead.'); }, {timeout: 10000, maximumAge: 600000});
+        lookup({name: 'Your location', lat: pos.coords.latitude, lon: pos.coords.longitude}, my);
+      }, function () { if (my === seq) status('Location was not shared. Type a town or ZIP instead.'); }, {timeout: 10000, maximumAge: 600000});
     });
   } else if (locate) {
     locate.hidden = true;
