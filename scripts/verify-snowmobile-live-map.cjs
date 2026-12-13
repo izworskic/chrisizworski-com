@@ -14,15 +14,25 @@ fs.mkdirSync(artifactDir,{recursive:true});
 async function loadedSources(page){
   return page.locator('#state-map img.leaflet-tile').evaluateAll(images=>images.filter(i=>i.complete&&i.naturalWidth>0).map(i=>i.currentSrc||i.src));
 }
-async function waitForNewZoomTiles(page,previous,label){
-  await page.waitForFunction(prev=>{
+async function loadedZoomLevels(page){
+  return page.locator('#state-map img.leaflet-tile').evaluateAll(images=>[...new Set(images.filter(i=>i.complete&&i.naturalWidth>0).map(i=>{
+    const match=(i.currentSrc||i.src).match(/\\/(\\d+)\\/\\d+\\/\\d+\\.png(?:\\?.*)?$/);
+    return match?Number(match[1]):null;
+  }).filter(Number.isFinite))].sort((a,b)=>a-b));
+}
+async function waitForZoomLevel(page,level,strict,label){
+  await page.waitForFunction(({level,strict})=>{
     const images=[...document.querySelectorAll('#state-map img.leaflet-tile')];
-    const loaded=images.filter(i=>i.complete&&i.naturalWidth>0);
-    return loaded.length>=4&&loaded.some(i=>!prev.includes(i.currentSrc||i.src));
-  },previous,{timeout:30000});
-  const current=await loadedSources(page);
-  assert.ok(current.some(src=>!previous.includes(src)),label+' must load tiles at a different zoom');
-  return current;
+    const levels=images.filter(i=>i.complete&&i.naturalWidth>0).map(i=>{
+      const match=(i.currentSrc||i.src).match(/\\/(\\d+)\\/\\d+\\/\\d+\\.png(?:\\?.*)?$/);
+      return match?Number(match[1]):null;
+    }).filter(Number.isFinite);
+    return levels.length>=4&&(strict?levels.every(z=>z===level):levels.includes(level));
+  },{level,strict},{timeout:30000});
+  const levels=await loadedZoomLevels(page);
+  assert.ok(levels.includes(level),label+' must load map tiles at zoom '+level);
+  if(strict)assert.deepEqual(levels,[level],label+' must settle back to only zoom '+level);
+  return levels;
 }
 async function main(){
   const browser=await chromium.launch({headless:true,executablePath:process.env.CHROME_PATH||undefined,args:['--no-sandbox','--disable-dev-shm-usage']});
@@ -40,19 +50,22 @@ async function main(){
       },null,{timeout:30000});
       const initial=await loadedSources(page);
       assert.ok(initial.length>=4,'at least four live map tiles must load at '+viewport.width+'px');
+      const initialLevels=await loadedZoomLevels(page);
+      assert.equal(initialLevels.length,1,'initial map tiles must share one zoom level at '+viewport.width+'px');
+      const initialZoom=initialLevels[0];
       const markers=await page.locator('#state-map .leaflet-interactive').count();
       assert.ok(markers>0,'the statewide map must show its region markers at '+viewport.width+'px');
       const attribution=await page.locator('#state-map .leaflet-control-attribution').innerText();
       assert.match(attribution,/OpenStreetMap/,'map attribution must remain visible');
       await page.locator('#state-map .leaflet-control-zoom-in').click();
-      const zoomedIn=await waitForNewZoomTiles(page,initial,'zoom-in');
+      const zoomInLevels=await waitForZoomLevel(page,initialZoom+1,false,'zoom-in');
       await page.locator('#state-map .leaflet-control-zoom-out').click();
-      const zoomedOut=await waitForNewZoomTiles(page,zoomedIn,'zoom-out');
+      const zoomOutLevels=await waitForZoomLevel(page,initialZoom,true,'zoom-out');
       const overflow=await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth);
       assert.ok(overflow<=1,'no horizontal overflow at '+viewport.width+'px');
       assert.equal(errors.length,0,'no JavaScript exceptions: '+errors.join('; '));
       await page.screenshot({path:path.join(artifactDir,viewport.name+'.png'),fullPage:true});
-      results.push({viewport:viewport.name,width:viewport.width,initialLoadedTiles:initial.length,zoomInLoadedTiles:zoomedIn.length,zoomOutLoadedTiles:zoomedOut.length,markers,attribution,horizontalOverflowPx:overflow,pageErrors:errors.length});
+      results.push({viewport:viewport.name,width:viewport.width,initialLoadedTiles:initial.length,initialZoom,zoomInLevels,zoomOutLevels,markers,attribution,horizontalOverflowPx:overflow,pageErrors:errors.length});
       await page.close();
     }
     fs.writeFileSync(path.join(artifactDir,'acceptance.json'),JSON.stringify({url,results},null,2));
