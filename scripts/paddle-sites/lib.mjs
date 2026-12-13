@@ -300,6 +300,11 @@ export function mergeSites(dnrSites, osmSites, { mergeMeters = 150 } = {}) {
 
 // Overpass can answer HTTP 200 with partial elements and a runtime error in `remark` when
 // it times out or runs out of memory. Such a response must be retried, never published.
+// An answer with almost no elements is a broken or empty server, not Michigan's map.
+export function overpassTooSmall(json, min = 1000) {
+  return !Array.isArray(json?.elements) || json.elements.length < min;
+}
+
 export function overpassIncomplete(json) {
   const remark = typeof json?.remark === 'string' ? json.remark : '';
   return /runtime error|timed out|out of memory|query run out/i.test(remark) ? remark : null;
@@ -482,10 +487,11 @@ export function explainNormalsMiss(payload, gaugeId) {
   const hasAll = (r) => Array.isArray(r.percentiles) && [10, 25, 50, 75, 90].every((n) => r.percentiles.some((x) => Number(x) === n));
   const years = approved.map((r) => Number(r.sample_count)).filter(Number.isFinite);
   const missing = approved.filter((r) => !hasAll(r)).length;
+  const maxYears = years.length ? Math.max(...years) : null;
   return {
-    reason: missing === approved.length ? 'percentiles-not-published' : 'rows-failed-checks',
+    reason: missing === approved.length ? 'percentiles-not-published' : (maxYears !== null && maxYears < 10 ? 'short-record' : 'rows-failed-checks'),
     rows: rows.length, approved: approved.length, missingPercentiles: missing,
-    maxYears: years.length ? Math.max(...years) : null,
+    maxYears,
     percentilesSeen: [...new Set(approved.flatMap((r) => (r.percentiles ?? []).map(String)))].slice(0, 12).join(','),
     statistic: [...new Set(series.map((s) => s.parent_statistic_id))].join(','),
   };

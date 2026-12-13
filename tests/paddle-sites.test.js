@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   waterKey, usgsRiverName, waterTypeFromDnr, parseDnrFeature, osmRole, parseOverpass, mergeSites,
-  parseUsgsGauges, matchGauge, parseWaterTrails, checkFloors, overpassQuery, inMichiganBox, summarize, pickWater, pointToLineMeters, reviewSample, overpassIncomplete, priorOsmFromPublished,
+  parseUsgsGauges, matchGauge, parseWaterTrails, checkFloors, overpassQuery, inMichiganBox, summarize, pickWater, pointToLineMeters, reviewSample, overpassIncomplete, priorOsmFromPublished, overpassTooSmall,
 } from '../scripts/paddle-sites/lib.mjs';
 
 test('water names from USGS and DNR meet on one key', () => {
@@ -223,4 +223,10 @@ test('when every Overpass server fails, last week\'s OSM part is reused and DNR 
   assert.equal(prior.hazards.length, 1);
   assert.equal(prior.generatedAt, '2026-12-13T15:09:41Z');
   assert.equal(priorOsmFromPublished(null, null), null);
+});
+
+test('an Overpass server that answers with almost nothing is treated as failed, not as an empty Michigan', () => {
+  assert.equal(overpassTooSmall({ elements: [] }), true);
+  assert.equal(overpassTooSmall({}), true);
+  assert.equal(overpassTooSmall({ elements: Array(1500).fill({}) }), false);
 });

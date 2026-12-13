@@ -11,7 +11,7 @@ import path from 'node:path';
 import {
   DNR_BAS_LAYER, DNR_WATER_TRAILS_LAYER, OVERPASS, OVERPASS_MIRRORS, USGS_OGC, DNR_FIELDS, DNR_WHERE, MICHIGAN_BBOX,
   overpassQuery, parseDnrFeature, parseOverpass, mergeSites, parseUsgsGauges, matchGauge,
-  parseWaterTrails, summarize, checkFloors, reviewSample, overpassIncomplete, normalsUrl, parseNormalsYear, explainNormalsMiss, priorOsmFromPublished, LICENSE,
+  parseWaterTrails, summarize, checkFloors, reviewSample, overpassIncomplete, normalsUrl, parseNormalsYear, explainNormalsMiss, priorOsmFromPublished, overpassTooSmall, LICENSE,
 } from './lib.mjs';
 
 const PUBLISHED = 'https://raw.githubusercontent.com/izworskic/chrisizworski-com/paddle-sites-data/paddle-sites/';
@@ -22,7 +22,7 @@ if (!outDir) { console.error('Usage: build.mjs --out DIR'); process.exit(2); }
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
-async function getJson(url, { method = 'GET', body = null, timeoutMs = 120000, tries = 3, label = url, waitMs = 5000, mirrors = [] } = {}) {
+async function getJson(url, { method = 'GET', body = null, timeoutMs = 120000, tries = 3, label = url, waitMs = 5000, mirrors = [], check = null } = {}) {
   let last;
   for (let attempt = 1; attempt <= tries; attempt++) {
     // Later tries may go to a listed public mirror of the same service.
@@ -41,6 +41,8 @@ async function getJson(url, { method = 'GET', body = null, timeoutMs = 120000, t
       if (json?.error) throw new Error(`${label}: ${JSON.stringify(json.error).slice(0, 200)}`);
       const partial = overpassIncomplete(json);
       if (partial) throw new Error(`${label}: incomplete answer: ${partial.slice(0, 200)}`);
+      const bad = check ? check(json) : null;
+      if (bad) throw new Error(`${label}: ${bad} (from ${new URL(url).host})`);
       return json;
     } catch (err) {
       last = err;
@@ -82,7 +84,7 @@ const bbox = MICHIGAN_BBOX.join(',');
 
 const settled = await Promise.allSettled([
   arcgisAll(DNR_BAS_LAYER, { where: DNR_WHERE, outFields: DNR_FIELDS.join(','), returnGeometry: 'false', orderByFields: 'OBJECTID' }, 'DNR boating access sites'),
-  getJson(OVERPASS, { method: 'POST', body: new URLSearchParams({ data: overpassQuery() }).toString(), timeoutMs: 660000, tries: 5, waitMs: 45000, mirrors: OVERPASS_MIRRORS, label: 'Overpass' }),
+  getJson(OVERPASS, { method: 'POST', body: new URLSearchParams({ data: overpassQuery() }).toString(), timeoutMs: 660000, tries: 5, waitMs: 45000, mirrors: OVERPASS_MIRRORS, label: 'Overpass', check: (j) => (overpassTooSmall(j) ? `only ${Array.isArray(j?.elements) ? j.elements.length : 0} elements` : null) }),
   arcgisAll(DNR_WATER_TRAILS_LAYER, { where: "WaterTrailName IS NOT NULL AND WaterTrailName <> ''", outFields: 'WaterTrailName,TrailNamePrimary,SegmentLengthMiles,County', returnGeometry: 'true', outSR: '4326', maxAllowableOffset: '0.0003', geometryPrecision: '5', orderByFields: 'OBJECTID' }, 'DNR water trails'),
   ogcAll(`${USGS_OGC}monitoring-locations/items?${new URLSearchParams({ bbox, site_type_code: 'ST', limit: '1000', f: 'json' })}`, 'USGS stream sites'),
   ogcAll(`${USGS_OGC}latest-continuous/items?${new URLSearchParams({ bbox, parameter_code: '00060', limit: '1000', f: 'json' })}`, 'USGS latest flow'),

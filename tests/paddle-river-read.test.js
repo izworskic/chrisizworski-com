@@ -121,4 +121,6 @@ test('a gauge with no normals gets a stated reason for the run summary', () => {
   const short = explainNormalsMiss(normalsPayload([row('06-15', [500], 3, { percentiles: [50], values: [500] })]), '04137005');
   assert.equal(short.reason, 'percentiles-not-published');
   assert.equal(short.maxYears, 3);
+  const nulls = explainNormalsMiss(normalsPayload([row('06-15', [null, null, 500, null, null], 3)]), '04137005');
+  assert.equal(nulls.reason, 'short-record');
 });
