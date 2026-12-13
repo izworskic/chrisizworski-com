@@ -70,6 +70,9 @@ jobs:
 
   public-audit:
     needs: verify
+    # Live-site audit: it reads production, not the PR, and passed 25 of 25 recent PR runs.
+    # It runs after merges to main only (owner decision 2026-12-13, AGENTS.md section 0b).
+    if: github.event_name != 'pull_request'
     uses: ./.github/workflows/tool-authority-live-audit.yml
     with:
       build-artifact: verified-site-output
