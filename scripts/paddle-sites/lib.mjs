@@ -128,6 +128,7 @@ export function parseDnrFeature(feature) {
       recreationPassport: str(a.recpassport),
       accessiblePier: str(a.accessible_feat_piers),
     },
+    publicAccess: 'yes',
     sources: ['dnr'],
     dnrId: sourceId,
     osmIds: [],
@@ -236,6 +237,9 @@ export function parseOverpass(json) {
       water: pickWater(point, rivers, lakes),
       county: null,
       details: { fee: str(tags.fee), access: str(tags.access), surface: str(tags.surface), wheelchair: str(tags.wheelchair) },
+      // OSM marks public use with access=yes/permissive; an untagged slipway may be a
+      // private dock, so it is listed as unknown rather than promised as public.
+      publicAccess: /^(yes|public|permissive|designated)$/i.test(tags.access ?? '') ? 'yes' : (/^customers$/i.test(tags.access ?? '') ? 'customers' : 'unknown'),
       sources: ['osm'],
       dnrId: null,
       osmIds: [`${el.type}/${el.id}`],
@@ -333,6 +337,7 @@ export function summarize({ sites, hazards, gauges, trails, foldedIn, privateDro
     bySource: by((s) => s.sources.join('+')),
     byKind: by((s) => s.kind),
     byWater: by((s) => s.water.type),
+    byPublicAccess: by((s) => s.publicAccess ?? 'unknown'),
     riverSitesWithGauge: sites.filter((s) => s.water.type === 'river' && s.gauge).length,
     riverSites: sites.filter((s) => s.water.type === 'river').length,
     osmFoldedIntoDnr: foldedIn,

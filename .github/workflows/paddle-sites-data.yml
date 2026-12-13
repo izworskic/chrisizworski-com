@@ -41,6 +41,14 @@ jobs:
       # Only main publishes.
       - name: Build
         run: node scripts/paddle-sites/build.mjs --out "$RUNNER_TEMP/paddle-sites"
+      # Branch runs keep the files for a week so a reviewer can open them.
+      - name: Keep the built files for review (branch runs)
+        if: github.ref != 'refs/heads/main'
+        uses: actions/upload-artifact@v4
+        with:
+          name: paddle-sites
+          path: ${{ runner.temp }}/paddle-sites
+          retention-days: 7
       - name: Publish one data commit to paddle-sites-data (not main)
         if: github.ref == 'refs/heads/main'
         uses: actions/github-script@v7

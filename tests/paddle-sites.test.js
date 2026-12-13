@@ -103,6 +103,8 @@ test('an OSM slipway beside a DNR ramp folds into the DNR record; private points
   assert.deepEqual(sites[0].sources, ['dnr', 'osm']);
   assert.deepEqual(sites[0].osmIds, ['node/2']);
   assert.equal(sites[1].id, 'osm:node:1');
+  assert.equal(sites[0].publicAccess, 'yes', 'DNR launches are public');
+  assert.equal(sites[1].publicAccess, 'unknown', 'an OSM point without an access tag is not promised as public');
   // The input DNR record is not mutated.
   assert.deepEqual(dnr[0].osmIds, []);
 });
@@ -167,11 +169,12 @@ test('the Overpass query asks for access points, nearby water and hazards in Mic
 
 test('summary counts what a reviewer needs to judge coverage', () => {
   const s = summarize({
-    sites: [{ sources: ['dnr'], kind: 'ramp', water: { type: 'river' }, gauge: { id: '1' } }, { sources: ['osm'], kind: 'put-in', water: { type: 'lake' }, gauge: null }],
+    sites: [{ sources: ['dnr'], kind: 'ramp', publicAccess: 'yes', water: { type: 'river' }, gauge: { id: '1' } }, { sources: ['osm'], kind: 'put-in', water: { type: 'lake' }, gauge: null }],
     hazards: [{ kind: 'dam' }], gauges: [{}], trails: { features: [{ properties: { name: 'A' } }] }, foldedIn: 2, privateDropped: 1,
   });
   assert.equal(s.sites, 2);
   assert.equal(s.riverSitesWithGauge, 1);
   assert.deepEqual(s.byKind, { ramp: 1, 'put-in': 1 });
   assert.deepEqual(s.waterTrailNames, ['A']);
+  assert.deepEqual(s.byPublicAccess, { yes: 1, unknown: 1 });
 });
