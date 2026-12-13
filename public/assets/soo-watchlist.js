@@ -1,145 +1,71 @@
 (() => {
   'use strict';
+  const nearby = document.getElementById('sooWatchNearby');
+  const popular = document.getElementById('sooWatchQuick');
+  if (!nearby || !popular || !window.FreighterWatch || !window.SooWatchlist) return;
 
-  const helper = window.SooWatchlist;
-  const host = document.getElementById('soo-watchlist');
-  if (!host || !helper) return;
-
-  const memory = window.CizMemory
-    ? window.CizMemory.createSavedList({
-        key: 'ciz:soo-locks:ships:v1',
-        maxItems: 8,
-        maxIdLength: 64,
-        normalizeId: helper.normalizeShipName,
-      })
-    : null;
-
-  if (!memory) return;
-
-  const form = document.getElementById('sooWatchForm');
-  const input = document.getElementById('sooWatchInput');
-  const tagsBox = document.getElementById('sooWatchSaved');
-  const quickBox = document.getElementById('sooWatchQuick');
-  const matchBox = document.getElementById('sooWatchMatch');
-  const clearBtn = document.getElementById('sooWatchClear');
-
-  function getLiveLines() {
-    const lines = [];
-    const ul = document.getElementById('sooVesselList');
-    if (ul) {
-      for (const li of ul.querySelectorAll('li')) {
-        const txt = li.textContent?.trim();
-        if (txt && !/^Waiting for vessel reports/i.test(txt)) lines.push(txt);
-      }
-    }
-    const nextHeading = document.getElementById('soo-next-ship-heading');
-    if (nextHeading && nextHeading.textContent) lines.push(nextHeading.textContent.trim());
-    const nextNow = document.getElementById('sooNextNow');
-    if (nextNow && !nextNow.hidden && nextNow.textContent) lines.push(nextNow.textContent.trim());
-    return lines;
+  // Read the same structured observation as the lock planner. Never infer a
+  // vessel identity from a headline, destination or estimated arrival.
+  const failed = () => Boolean(window.SooAis?.last?.failed);
+  function fresh() {
+    const rows = window.SooAis?.last?.data?.vessels;
+    if (!Array.isArray(rows) || failed()) return null;
+    const now = Date.now();
+    return rows.filter(v => {
+      const age = now - Date.parse(v.seen);
+      return age >= 0 && age <= 1800000 && v.name && /^\d{9}$/.test(String(v.mmsi))
+        && Number.isFinite(v.lat) && Math.abs(v.lat) <= 90 && Number.isFinite(v.lon) && Math.abs(v.lon) <= 180;
+    });
   }
-
-  function renderMatches() {
-    if (!matchBox) return;
-    const saved = memory.read();
-    if (!saved.length) {
-      matchBox.hidden = true;
-      matchBox.textContent = '';
+  function locate(vessel) {
+    if (window.L && window.SooAis?.focusShip) {
+      window.SooAis.focusShip(vessel);
       return;
     }
-    const matches = helper.matchWatchedShips(saved, getLiveLines());
-    matchBox.hidden = false;
-    if (matches.length) {
-      matchBox.style.background = '#e7f4ec';
-      matchBox.style.borderColor = '#9ec7ad';
-      matchBox.style.color = '#173c2c';
-      matchBox.textContent = `Watched ship active near the Soo now: ${matches.map((m) => m.ship).join(', ')}. Check the AIS list below for position and speed.`;
-    } else {
-      matchBox.style.background = '#f4f8f8';
-      matchBox.style.borderColor = '#dbe7ea';
-      matchBox.style.color = '#3f4a47';
-      matchBox.textContent = `Watching ${saved.length} ship${saved.length === 1 ? '' : 's'} on this device. None of your saved ships appear in the current St. Marys River AIS reports right now.`;
+    const list = document.getElementById('sooVesselList');
+    list.tabIndex = -1;
+    list.focus();
+    list.scrollIntoView({block:'center'});
+  }
+  let watch, previous;
+  function choices(host, names) {
+    host.replaceChildren();
+    for (const name of names) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.dataset.ship = name;
+      button.textContent = name;
+      button.addEventListener('click', () => watch.toggle(name));
+      host.append(button);
     }
   }
-
-  function renderSaved() {
-    const saved = memory.read();
-    if (tagsBox) {
-      tagsBox.replaceChildren();
-      for (const item of saved) {
-        const chip = document.createElement('span');
-        chip.style.cssText = 'display:inline-flex;align-items:center;gap:6px;background:#eef5f0;border:1px solid #bfd4c4;border-radius:999px;padding:4px 10px;font-size:12.5px;color:#173c2c;font-weight:bold;';
-        chip.textContent = item.id;
-        const rm = document.createElement('button');
-        rm.type = 'button';
-        rm.setAttribute('aria-label', `Remove ${item.id}`);
-        rm.textContent = '×';
-        rm.style.cssText = 'border:0;background:none;color:#173c2c;font-weight:bold;font-size:15px;cursor:pointer;padding:0 2px;line-height:1;';
-        rm.addEventListener('click', () => {
-          memory.forget(item.id);
-          renderAll();
-        });
-        chip.appendChild(rm);
-        tagsBox.appendChild(chip);
+  function sync(isSaved) {
+    if (!watch) return;
+    const rows = fresh();
+    const names = [...new Set((rows || []).map(v => window.SooWatchlist.normalizeShipName(v.name)))].sort();
+    const state = JSON.stringify([failed(),!!rows,names]);
+    if (state !== previous) {
+      previous = state;
+      choices(nearby,names);
+      if (!names.length) nearby.textContent = failed() ? 'Local reports unavailable.' :
+        rows ? 'No recent names returned. You can still enter a name below.' : 'Checking local reports…';
+    }
+    for (const host of [nearby,popular]) {
+      for (const button of host.querySelectorAll('button')) {
+        button.setAttribute('aria-pressed',String(isSaved(button.dataset.ship)));
       }
     }
-    if (clearBtn) clearBtn.hidden = saved.length === 0;
-    if (quickBox) {
-      for (const btn of quickBox.querySelectorAll('button[data-ship]')) {
-        const name = btn.dataset.ship;
-        const active = memory.has(name);
-        btn.setAttribute('aria-pressed', active ? 'true' : 'false');
-        btn.style.background = active ? '#2c5f2d' : '#fff';
-        btn.style.color = active ? '#fff' : '#173c2c';
-      }
-    }
-    renderMatches();
   }
 
-  function renderAll() {
-    renderSaved();
-  }
-
-  if (quickBox) {
-    quickBox.replaceChildren();
-    for (const name of helper.POPULAR_FREIGHTERS) {
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.dataset.ship = name;
-      btn.textContent = `+ ${name}`;
-      btn.style.cssText = 'border:1px solid #bfd4c4;background:#fff;color:#173c2c;border-radius:4px;padding:5px 9px;font:inherit;font-size:12px;cursor:pointer;';
-      btn.addEventListener('click', () => {
-        if (memory.has(name)) memory.forget(name);
-        else memory.save(name, new Date().toISOString());
-        renderAll();
-      });
-      quickBox.appendChild(btn);
-    }
-  }
-
-  if (form && input) {
-    form.addEventListener('submit', (e) => {
-      e.preventDefault();
-      const cleaned = helper.normalizeShipName(input.value);
-      if (!cleaned) return;
-      memory.save(cleaned, new Date().toISOString());
-      input.value = '';
-      renderAll();
-    });
-  }
-
-  if (clearBtn) {
-    clearBtn.addEventListener('click', () => {
-      memory.clear();
-      renderAll();
-    });
-  }
-
-  const vesselList = document.getElementById('sooVesselList');
-  if (vesselList && typeof MutationObserver !== 'undefined') {
-    const obs = new MutationObserver(() => renderMatches());
-    obs.observe(vesselList, { childList: true, subtree: true, characterData: true });
-  }
-
-  renderAll();
+  watch = window.FreighterWatch.mount({
+    anchor:'soo-watchlist', summaryTime:true, fresh, failed, locate, onChange:sync,
+    locateLabel:window.L ? 'Show on the Soo map' : 'See local reports',
+    note:'Reports up to 30 minutes old. A nearby ship may be stopped or headed away from the locks.'
+  });
+  if (!watch) return;
+  choices(popular,window.SooWatchlist.POPULAR_FREIGHTERS);
+  watch.render();
+  document.addEventListener('soo-ais:data',watch.render);
+  document.addEventListener('visibilitychange',watch.render);
+  window.setInterval(() => { if (!document.hidden) watch.render(); },15000);
 })();

@@ -58,7 +58,7 @@
       "author": {
         "@id": "https://chrisizworski.com/#person"
       },
-      "dateModified": "2026-12-10",
+      "dateModified": "2026-12-13",
       "inLanguage": "en-US",
       "publisher": {
         "@id": "https://chrisizworski.com/#person"
@@ -290,6 +290,7 @@ figure.fig.hero{margin:6px 0 28px}
 <meta name="twitter:title" content="Soo Locks Schedule Today: Ships &amp; Map | Chris Izworski">
 <meta name="twitter:description" content="What ships are in the Soo Locks today: schedule sources, the boat hotline, a live AIS map, webcams, and Sault Ste. Marie locks visitor hours.">
 <style>/* WCAG AA contrast and link-identification fixes found by axe-core, 2026-11-22. */.breadcrumb,.breadcrumb a,.footer{color:#6b6b6b}.map-caption,figure.fig figcaption{color:#5f5f5f}.stat-box .lbl,.stat-box .extra{color:#666}.photo-credit,.field-camera .camera-out,.field-camera .camera-credit{opacity:1;color:#5f5f5f}p>a:not([class]),.footer a{text-decoration:underline;text-underline-offset:2px}</style>
+<link rel="stylesheet" href="/assets/freighter-watch.css?v=20261213-locks">
 </head>
 <body data-analytics-page="soo-locks">
 <div class="header"><p class="site-title"><a href="/">Chris Izworski</a></p></div>
@@ -314,20 +315,31 @@ figure.fig.hero{margin:6px 0 28px}
   <div id="sooNextBody"><p>This reads the latest AIS reports along the St. Marys River, from Whitefish Bay to DeTour, and estimates when each approaching ship should reach the locks. If it does not load, use the <a href="#live-vessel-activity">live vessel map</a> or the sources below.</p></div>
 </section>
 
-<section class="schedule-answer" id="soo-watchlist" aria-labelledby="soo-watchlist-heading" data-no-ads>
-  <p class="schedule-date">Device-only return watch list</p>
-  <h2 id="soo-watchlist-heading">My Ship Watch List (up to 8 freighters)</h2>
-  <p>Save up to eight Great Lakes freighters on this device. Every time you reopen this page, your list checks the current Soo Locks AIS reports automatically—no account or push alerts required.</p>
-  <form id="sooWatchForm" style="display:flex;flex-wrap:wrap;gap:8px;margin:10px 0">
-    <label for="sooWatchInput" style="position:absolute;left:-9999px">Ship name</label>
-    <input id="sooWatchInput" type="text" maxlength="64" placeholder="Enter ship name (e.g., Hon. James L. Oberstar)" style="flex:1 1 240px;padding:8px 10px;border:1px solid #b5c6b8;border-radius:3px;font:inherit;font-size:14px">
-    <button type="submit" style="background:#2c5f2d;color:#fff;border:1px solid #2c5f2d;border-radius:3px;padding:8px 14px;font:inherit;font-size:13px;font-weight:bold;cursor:pointer">Watch ship</button>
-    <button type="button" id="sooWatchClear" hidden style="background:#fff;color:#2c5f2d;border:1px solid #2c5f2d;border-radius:3px;padding:8px 12px;font:inherit;font-size:13px;font-weight:bold;cursor:pointer">Clear watch list</button>
-  </form>
-  <div id="sooWatchQuick" style="display:flex;flex-wrap:wrap;gap:6px;margin:8px 0"></div>
-  <div id="sooWatchSaved" style="display:flex;flex-wrap:wrap;gap:6px;margin:8px 0"></div>
-  <p id="sooWatchMatch" role="status" aria-live="polite" hidden style="border:1px solid #dbe7ea;border-radius:4px;padding:9px 12px;margin:10px 0 0;font-size:13.5px"></p>
-</section>
+<div id="soo-watchlist" data-no-ads>
+  <details id="my-ships" class="fleet" hidden data-no-ads>
+    <summary>My ships at the Soo <span id="fleet-count"></span></summary>
+    <div class="fleet-body">
+      <p>Matches full names in St. Marys River reports. Check the MMSI to confirm identity.</p>
+      <div id="sooWatchSaved"><ul id="fleet-list"></ul></div>
+      <p id="fleet-state" role="status"></p>
+      <details class="fleet-options">
+        <summary>Pick a ship from recent reports</summary>
+        <div id="sooWatchNearby"></div>
+      </details>
+      <form id="fleet-form">
+        <label for="fleet-name">Watch up to eight ship names on this device</label>
+        <input type="text" id="fleet-name" required maxlength="64" autocomplete="off" placeholder="Full ship name" list="fleet-names">
+        <datalist id="fleet-names"></datalist>
+        <button type="submit">Watch ship</button>
+      </form>
+      <p id="fleet-feedback" role="status"></p>
+      <details class="fleet-options"><summary>Popular freighters</summary><div id="sooWatchQuick"></div></details>
+      <p><a href="/great-lakes-freighter-tracking/#my-ships" data-track-tool="ship-tracker" data-placement="soo-saved-watch">Check my ships across all five lakes →</a></p>
+      <p>A missing report doesn’t tell us where a ship is. Saved names stay in this browser.</p>
+      <button type="button" id="fleet-clear" hidden>Clear watch list</button>
+    </div>
+  </details>
+</div>
 
 <section class="lock-watch" id="soo-lock-watch" aria-labelledby="soo-lock-watch-title" data-no-ads>
   <div class="lw-head">
@@ -777,7 +789,8 @@ figure.fig.hero{margin:6px 0 28px}
 <section aria-labelledby="soo-visit-companions" style="max-width:900px;margin:26px auto;padding:18px;border:1px solid #cbdad0;border-radius:8px"><h2 id="soo-visit-companions">Plan a visit around actual vessel activity</h2><p><a href="/soo-locks/plan-your-visit/">Plan your Soo Locks visit</a> with the official Visitor Center season, parking and realistic 45-, 90- and 180-minute itineraries. Or compare <a href="/great-lakes-ship-watching-spots/">Great Lakes freighter-watching viewpoints</a> for a broader shore trip.</p><p>Driving north from Lower Michigan via I-75? <a href="/mackinac-bridge-tolls/">Estimate the Mackinac Bridge toll for your vehicle and return trip</a> before heading to Sault Ste. Marie.</p></section>
 <script defer src="/assets/ciz-memory.js"></script>
 <script defer src="/assets/soo-watchlist-engine.js"></script>
-<script defer src="/assets/soo-watchlist.js"></script>
+<script defer src="/assets/freighter-watch.js?v=20261213-locks"></script>
+<script defer src="/assets/soo-watchlist.js?v=20261213-locks"></script>
 <script defer src="/assets/lock-ship-art.js?v=20261019-ships"></script>
 <script defer src="/assets/soo-lock-sim.js?v=20261019-ships"></script>
 </body>
