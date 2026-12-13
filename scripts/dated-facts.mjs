@@ -682,9 +682,11 @@ export function watchSources(fact) {
 
 
 /**
- * Normalize transport-only differences. This removes markup and normalizes
- * whitespace/entities; it deliberately does not lowercase, parse dates, stem
- * words, remove punctuation, or judge whether wording is historical/current.
+ * Normalize transport-only differences. Structural tags are discarded, while
+ * datetime, href, content and data-* values are retained in stable tokens so
+ * machine-readable dates and links remain fingerprint-visible. Whitespace and
+ * entities are normalized; visible wording is never interpreted or rewritten.
+ * This does not lowercase, parse dates, stem words, or remove punctuation.
  */
 function normalizeWatchedAttributeValue(value) {
   return String(value ?? '')

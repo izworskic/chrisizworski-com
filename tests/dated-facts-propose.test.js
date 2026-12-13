@@ -757,6 +757,9 @@ test('whitespace and markup-only reflows normalize identically; punctuation chan
   const baseline = '<p>The Phase II rate adjustments will now take effect on February 1, 2027.</p>';
   const reflowed = '<div> The Phase II rate adjustments\n will now take effect on February 1, 2027. </div>';
   assert.equal(normalizeWatchedSourceText(baseline), normalizeWatchedSourceText(reflowed));
+  const attributeOrderBaseline = '<time datetime="2027-02-01" data-effective-date="2027-02-01">February 1, 2027</time>';
+  const attributeOrderReflow = "<time data-effective-date='2027-02-01' datetime='2027-02-01'> February 1, 2027 </time>";
+  assert.equal(normalizeWatchedSourceText(attributeOrderBaseline), normalizeWatchedSourceText(attributeOrderReflow));
   check.textSnapshot = dateTextSnapshot(check, baseline).fingerprint;
   const fact = { schedule: [{ from: check.from }] };
   const source = { effectiveDates: [check] };
