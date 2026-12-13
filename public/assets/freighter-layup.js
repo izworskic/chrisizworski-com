@@ -29,7 +29,8 @@
   return true;
  }
  const seasonData = () => state.archive.seasons.find(x=>x.id===state.season);
- const records = () => (seasonData()?.records || []).filter(v=>v.status!=='departed_current');
+ const allSeasonRecords = () => seasonData()?.records || [];
+ const records = () => allSeasonRecords().filter(v=>v.status!=='departed_current');
  const harbor = id => state.archive.harbors.find(h=>h.id===id);
  const policy=()=>window.FreighterLayupModel;
  const filtered = () => records().filter(v=>(state.activeHarbor==='all'||v.harborId===state.activeHarbor) &&
@@ -197,9 +198,16 @@
    const s=seasonData(),count=policy().totals({...s,records:records()});
    $('stat-ships').textContent=count.documented;
    $('stat-harbors').textContent=count.harbors;
-   $('stat-year').textContent=s.state==='historical_snapshot'||s.state==='active_current'?count.confirmed+' / '+count.reported:'Pending';
-   $('season-note').textContent=s.label+' selected.';
-   $('map-intro').textContent='Select a harbor marker to see its documented vessels.';
+   $('stat-year').textContent=count.confirmed+' / '+count.reported;
+   const hasActiveRecords=count.documented>0,hasDatedReports=allSeasonRecords().length>0;
+   $('season-note').textContent=hasActiveRecords?s.label+' selected.':hasDatedReports
+     ?s.label+' selected · no active winter berths remain; dated reports are preserved below.'
+     :s.label+' selected · no dated layup records reported yet.';
+   $('map-intro').textContent=hasActiveRecords
+     ?'Select a harbor marker to see its documented vessels.'
+     :hasDatedReports
+       ?'No active winter berths remain. Dated reports remain in the story feed; this does not mean harbors are empty.'
+       :'No dated layup records have been reported for this winter yet. Choose a completed winter to explore the archive.';
  }
  function selectShip(id,scroll){
    const v=records().find(x=>x.id===id);if(!v)return;
@@ -265,7 +273,10 @@
      const marker=L.marker([h.lat,h.lon],{icon:shipIcon(list.length),title:h.name+' · '+list.length+' dated winter reports; approximate harbor point',keyboard:true}).addTo(state.markerLayer);
      marker.on('click',()=>setHarbor(id,true));state.markers.push({id,marker});marker.getElement()?.classList.toggle('is-selected',state.activeHarbor===id);
    }
-   $('map-status').textContent=ids.length?'Select a harbor marker to inspect its vessels.':'No harbor records for this season; choose an archive winter.';
+   const hasDatedReports=allSeasonRecords().length>0;
+   $('map-status').textContent=ids.length?'Select a harbor marker to inspect its vessels.':hasDatedReports
+     ?'No active winter berths remain; dated reports are preserved in the story feed.'
+     :'No harbor records for this season; choose an archive winter.';
  }
  function fitLakes(){
    if(!state.map||!state.archive)return;
@@ -295,7 +306,13 @@
      const layer=L.tileLayer(url,{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'+(carto?' &copy; <a href="https://carto.com/attributions">CARTO</a>':'')}).addTo(state.map);
      state.tiles=layer;
      layer.on('tileerror',()=>{if(carto&&!failed){failed=true;state.map.removeLayer(layer);add(false)}});
-     layer.on('load',()=>{$('map-status').textContent=(carto?'CARTO':'OpenStreetMap')+' basemap ready · choose a harbor marker.'});
+     layer.on('load',()=>{
+       const hasPins=state.markers.length>0,hasDatedReports=allSeasonRecords().length>0;
+       $('map-status').textContent=(carto?'CARTO':'OpenStreetMap')+' basemap ready'+
+         (hasPins?' · choose a harbor marker.':hasDatedReports
+           ?' · no active winter berths remain; dated reports are in the story feed.'
+           :' · no harbor markers for this winter yet; choose a documented winter above.');
+     });
    };
    add(Boolean(key));
  }

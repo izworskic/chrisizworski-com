@@ -130,6 +130,7 @@ class VisualDiscoveryRendererTests(unittest.TestCase):
         self.assertIn("soo-locks", ids)
         self.assertIn("michigan-snow-totals", ids)
         self.assertIn("heirloom-tomatoes-michigan", ids)
+        self.assertIn("great-lakes-freighter-tracking", ids)
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
             for entry in entries:

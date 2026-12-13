@@ -137,8 +137,7 @@ def render(history: dict) -> str:
     seasons = history["seasons"]
     tab_html = "".join(
         f'<button type="button" class="history-season-button" data-history-pick="{e(s["id"])}" '
-        f'aria-pressed="{"true" if i == 0 else "false"}">{e(s["label"])}'
-        f'<span>{s["recordCount"]} documented records</span></button>'
+        f'aria-pressed="{"true" if i == 0 else "false"}">{e(s["label"])}</button>'
         for i, s in enumerate(seasons))
     harbor_options = {h["id"]: h["name"]
                       for s in seasons for h in s["harbors"]}
@@ -184,10 +183,6 @@ def render(history: dict) -> str:
                       'the Great Lakes harbors were empty.</p>') if not vessel_cards else ''
         content.append(
             f'<div class="history-season-panel" data-history-season="{e(season["id"])}">'
-            f'<div class="history-insight"><div><strong>{season["recordCount"]}</strong>'
-            f'<span>documented ship records</span></div><div><strong>{len(season["harbors"])}</strong>'
-            f'<span>harbors in this subset</span></div><div><strong>{season["verifiedCount"]} / '
-            f'{season["reportedCount"]}</strong><span>verified / reported</span></div></div>'
             f'<div class="history-body-grid"><div class="history-harbors">'
             f'<h4>Harbor register</h4><p>Records in this selected archive, not harbor fleet capacity.</p>'
             f'<ol>{bars}</ol></div><div class="history-vessels-area">'

@@ -33,7 +33,8 @@ async function run(){
   const browser=await chromium.launch({channel:'chrome',headless:true,args:['--no-sandbox']});
   const results=[];
   try{
-    for(const size of [{width:1320,height:950,name:'desktop'},{width:1024,height:800,name:'compact-desktop'},{width:768,height:860,name:'tablet'},{width:390,height:844,name:'mobile'},{width:360,height:780,name:'small-mobile'}]){
+    fs.mkdirSync(path.resolve(__dirname,'..','artifacts/layup-qa'),{recursive:true});
+    for(const size of [{width:1440,height:950,name:'desktop-1440'},{width:1024,height:800,name:'compact-desktop-1024'},{width:768,height:860,name:'tablet-768'},{width:390,height:844,name:'mobile-390'},{width:360,height:780,name:'small-mobile-360'}]){
       const context=await browser.newContext({viewport:{width:size.width,height:size.height},reducedMotion:'reduce'});
       // Exercise map markers without letting an external tile/photo/CDN outage block tests.
       await context.route('**/*',route=>{
@@ -47,13 +48,23 @@ async function run(){
       await page.waitForFunction(()=>!document.getElementById('live-update-status')?.textContent?.includes('Loading the new winter'),{timeout:10000});
       check(await page.locator('#season').inputValue()===activeSeason,size.name+': current winter is default even before new reports');
       check(await page.locator('#winter-live').isVisible(),size.name+': living winter desk stays visible while browsing archives');
+      await page.waitForFunction(()=>document.getElementById('stat-year')?.textContent==='0 / 0',{timeout:10000});
+      check(await page.locator('#stat-ships').textContent()==='0',size.name+': empty current winter shows zero vessel records');
+      check(await page.locator('#stat-harbors').textContent()==='0',size.name+': empty current winter shows zero harbors with records');
+      check(await page.locator('#stat-year').textContent()==='0 / 0',size.name+': empty current winter shows 0 verified / 0 reported, not Pending');
+      check(!(await page.locator('.atlas-stats').innerText()).includes('Pending'),size.name+': no unfinished Pending stat placeholder');
+      check((await page.locator('#season-note').textContent()).includes('no dated layup records reported yet'),size.name+': current-season note explains the empty ledger');
+      check((await page.locator('#map-intro').textContent()).includes('No dated layup records have been reported'),size.name+': empty map explains missing dated reports and archive action');
+      const emptyMapStatus=(await page.locator('#map-status').textContent()).toLowerCase();
+      check(emptyMapStatus.includes('no harbor records for this season')||emptyMapStatus.includes('no harbor markers for this winter yet'),size.name+': empty map status does not invite a click on a nonexistent pin');
+      await page.screenshot({path:path.resolve(__dirname,'..','artifacts/layup-qa/'+size.name+'-empty.png'),fullPage:true});
       await page.locator('#source-evidence-details > summary').click();
       check(await page.locator('#layup-reporting-network .coverage-source').count()===20,size.name+': twenty linked reporting inputs');
       check(await page.locator('#source-evidence-details').evaluate(el=>el.open),size.name+': source disclosure expanded');
       await page.locator('#source-evidence-details > summary').click();
       check(await page.locator('#winter-feed .live-empty').count()===1,size.name+': new winter does not invent arrivals');
       check(await page.locator('#winter-live').evaluate(e=>e.classList.contains('is-preseason')),size.name+': empty current winter is presented as preseason');
-      if(size.name==='mobile'){
+      if(size.width===390){
        check(await page.locator('#winter-live').evaluate(e=>e.getBoundingClientRect().height)<1150,size.name+': compact preseason does not push the useful archive too far down');
       }
       // Foundry 0.3: an empty live season must NOT silently become last winter.
@@ -84,7 +95,7 @@ async function run(){
        }));
        throw err;
       }
-      check(await page.locator('[data-ship]').count()===27,size.name+': 2025–26 shows twelve ships');
+      check(await page.locator('[data-ship]').count()===27,size.name+': 2025–26 shows twenty-seven ships');
       for(const id of ['harbor-filter','berth-filter']){
        const fit=await page.locator('#'+id).evaluate(el=>{const option=el.selectedOptions[0],canvas=document.createElement('canvas'),ctx=canvas.getContext('2d');ctx.font=getComputedStyle(el).font;return {text:option?.textContent||'',required:ctx.measureText(option?.textContent||'').width+40,actual:el.clientWidth}});
        check(fit.actual>=fit.required,size.name+': untruncated '+id+' label '+JSON.stringify(fit));
@@ -113,8 +124,24 @@ async function run(){
       await page.locator('#ais-show-more').click();
       check(await page.locator('#ais-watch-list li').count()===8,size.name+': show fewer restores eight');
       await context.unroute('**/api/freighter-layup-live');
+      check(await page.locator('#stat-ships').textContent()==='27',size.name+': 2025–26 atlas reports 27 vessel records');
+      check(await page.locator('#stat-harbors').textContent()==='18',size.name+': 2025–26 atlas reports 18 harbors with records');
+      check(await page.locator('#stat-year').textContent()==='10 / 17',size.name+': 2025–26 atlas reports 10 verified / 17 reported');
+      check(await page.locator('.history-insight').count()===0,size.name+': Winter Manifest has no duplicate summary cards');
+      check(await page.locator('.history-season-button span').count()===0,size.name+': Winter Manifest season tabs do not repeat record totals');
+      check(!/\\b\\d+\\s+of\\s+\\d+\\b/.test(await page.locator('#history-selection').textContent()),size.name+': manifest filter status does not repeat the total count');
+      const statLayout=await page.locator('.atlas-stats .stats').evaluate(el=>{const r=el.getBoundingClientRect();return {left:r.left,right:r.right,width:el.clientWidth,scrollWidth:el.scrollWidth,cards:[...el.children].map(x=>{const b=x.getBoundingClientRect();return {left:b.left,right:b.right,scrollWidth:x.scrollWidth,clientWidth:x.clientWidth}})}});
+      check(statLayout.scrollWidth<=statLayout.width+3,size.name+': stat cards do not create horizontal overflow '+JSON.stringify(statLayout));
+      check(statLayout.cards.every(c=>c.left>=statLayout.left-1&&c.right<=statLayout.right+1&&c.scrollWidth<=c.clientWidth+2),size.name+': each stat card and label remains within its card '+JSON.stringify(statLayout));
+      const pillLayout=await page.locator('.port-filter-bar').evaluate(el=>{const r=el.getBoundingClientRect(),buttons=[...el.querySelectorAll('.port-filter-btn')].map(x=>{const b=x.getBoundingClientRect();return {left:b.left,right:b.right,top:b.top,scrollWidth:x.scrollWidth,clientWidth:x.clientWidth}});return {left:r.left,right:r.right,width:el.clientWidth,scrollWidth:el.scrollWidth,rows:new Set(buttons.map(b=>Math.round(b.top))).size,buttons}});
+      check(pillLayout.buttons.length===5,size.name+': all five port filter pills are present');
+      check(pillLayout.scrollWidth<=pillLayout.width+3&&pillLayout.buttons.every(b=>b.left>=pillLayout.left-1&&b.right<=pillLayout.right+1&&b.scrollWidth<=b.clientWidth+2),size.name+': port filter pills wrap without clipping or overflow '+JSON.stringify(pillLayout));
+      if(size.width<=390)check(pillLayout.rows>1,size.name+': narrow-screen filter pills wrap onto multiple rows');
       check(await page.locator('.layup-pin').count()===18,size.name+': eighteen source-dated historical harbor map markers');
       check(await page.locator('.atlas-harbor-column').isHidden(),size.name+': no empty harbor notebook panel');
+      await page.locator('#layup-map').scrollIntoViewIfNeeded();
+      const pinBounds=await page.locator('.layup-pin').first().evaluate(el=>{const p=el.getBoundingClientRect(),m=document.querySelector('#layup-map').getBoundingClientRect(),x=p.left+p.width/2,y=p.top+p.height/2,hit=document.elementFromPoint(x,y);return {centerInside:x>=m.left&&x<=m.right&&y>=m.top&&y<=m.bottom,hit:hit===el||el.contains(hit),center:{x,y},map:{left:m.left,right:m.right,top:m.top,bottom:m.bottom}}});
+      check(pinBounds.centerInside&&pinBounds.hit,size.name+': map pin center is visible and hit-testable '+JSON.stringify(pinBounds));
       await page.locator('.layup-pin').first().click();
       check(await page.locator('.atlas-harbor-column').isVisible(),size.name+': selected harbor details integrated into map');
       check(await page.locator('.atlas-harbor-column .harbor-vessels li').count()>0,size.name+': harbor selection reveals vessel links');
@@ -172,6 +199,8 @@ async function run(){
         slot.remove();return result;
       });
       check(adFlow.slotAfterMainTool&&adFlow.remainsInDOM&&adFlow.mapFollowsHero,size.name+': injected auto ad retained but follows map-first tool');
+      const fixedAdOverlays=await page.evaluate(()=>[...document.querySelectorAll('iframe,.google-auto-placed,.adsbygoogle')].filter(el=>['fixed','sticky'].includes(getComputedStyle(el).position)).length);
+      check(fixedAdOverlays===0,size.name+': no fixed/sticky ad overlay covers page content');
       const filterWidths=await page.evaluate(()=>{
         const row=document.querySelector('.filter-row');
         return {width:row.getBoundingClientRect().width,scrollWidth:row.scrollWidth,
@@ -268,6 +297,10 @@ async function run(){
       check(await page.locator('.layup-pin').count()===0,size.name+': departed vessel removed from occupied winter harbor map');
       check(await page.locator('[data-ship]').count()===0,size.name+': departed vessel removed from current berth cards');
       check((await page.locator('#winter-feed').textContent()).includes('departed winter layup'),size.name+': departure preserved in source timeline');
+      check((await page.locator('#season-note').textContent()).includes('no active winter berths remain'),size.name+': all-departed season is not mislabeled as no reports');
+      check((await page.locator('#map-intro').textContent()).includes('No active winter berths remain'),size.name+': map distinguishes departed vessels from an unreported season');
+      check(!(await page.locator('#map-intro').textContent()).includes('No dated layup records have been reported'),size.name+': existing dated arrivals are not erased by departure');
+      check((await page.locator('#map-status').textContent()).toLowerCase().includes('no active winter berths remain'),size.name+': map footer reflects dated departures rather than an empty ledger');
 
       // A confirmed arrival in one harbor does not confirm an unverified move
       // to one of the other eight candidate harbor areas.
@@ -357,7 +390,7 @@ async function run(){
 
       check(pageErrors.length===0,size.name+': unhandled browser exceptions: '+pageErrors.join('; '));
       fs.mkdirSync(path.resolve(__dirname,'..','artifacts/layup-qa'),{recursive:true});
-      await page.screenshot({path:path.resolve(__dirname,'..','artifacts/layup-qa/'+size.name+'.png'),fullPage:true});
+      await page.screenshot({path:path.resolve(__dirname,'..','artifacts/layup-qa/'+size.name+'-archive.png'),fullPage:true});
       results.push(size.name+': PASS — historical statuses, map, filters, seasons, biographies, layout, JS exceptions');
       await context.close();
     }

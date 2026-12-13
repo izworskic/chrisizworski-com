@@ -39,8 +39,8 @@
       const selectedLabel = buttons.find(b => b.dataset.historyPick === activeSeason);
       const year = selectedLabel ? selectedLabel.firstChild.textContent.trim() : activeSeason;
       const harborName = harbor.selectedOptions[0]?.textContent || 'all documented harbors';
-      summary.textContent = year + ' · ' + count + ' of ' + allInSeason +
-        ' documented records shown · ' + harborName + ' · ' + confidence.selectedOptions[0].textContent + '. Not a total fleet count.';
+      summary.textContent = year + ' · ' + harborName + ' · ' +
+        confidence.selectedOptions[0].textContent + '. Not a total fleet count.';
       empty.hidden = count !== 0;
       empty.textContent = allInSeason===0
         ? 'No source-backed layup reports were collected for this winter. That does not prove the harbors were empty.'

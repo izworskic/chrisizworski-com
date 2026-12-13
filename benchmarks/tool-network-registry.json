@@ -5865,6 +5865,68 @@
       }
     },
     {
+      "id": "black-ice-tonight",
+      "name": "Black Ice Tonight?",
+      "canonical": "https://chrisizworski.com/black-ice-tonight/",
+      "aliases": [],
+      "kind": "focused-live-acquisition",
+      "cluster": "winter-weather",
+      "primaryIntent": "Will there be black ice tonight or this morning: road and bridge ice risk, how it forms and when bridges freeze, for any U.S. town",
+      "seasons": [
+        11,
+        12,
+        1,
+        2,
+        3
+      ],
+      "geographies": [
+        "united-states"
+      ],
+      "personas": [
+        "commuter",
+        "parent"
+      ],
+      "networkRole": "destination",
+      "searchTreatment": {
+        "status": "launch",
+        "note": "Owner-directed winter acquisition tool. Owns black-ice-tonight and icy-roads-tomorrow-morning intent; does not own school closings (Snow Day Calculator) or driveway salt amounts (Driveway Ice Melt Calculator)."
+      },
+      "searchEvidence": {
+        "status": "not-measured"
+      }
+    },
+    {
+      "id": "snow-storm-timeline",
+      "name": "When Will It Snow?",
+      "canonical": "https://chrisizworski.com/snow-storm-timeline/",
+      "aliases": [],
+      "kind": "focused-live-acquisition",
+      "cluster": "winter-snow",
+      "primaryIntent": "When will the snow start and stop: start, heaviest hours, end, amount, inches by morning and odds of a big storm for any U.S. town",
+      "seasons": [
+        11,
+        12,
+        1,
+        2,
+        3
+      ],
+      "geographies": [
+        "united-states"
+      ],
+      "personas": [
+        "commuter",
+        "parent"
+      ],
+      "networkRole": "destination",
+      "searchTreatment": {
+        "status": "launch",
+        "note": "Owner-directed winter acquisition tool from the 2026-12-12 opportunity scout. Owns snow start and stop timing intent; does not own observed totals after a storm (Michigan Snow Totals), school closings (Snow Day Calculator) or road ice (Black Ice Tonight)."
+      },
+      "searchEvidence": {
+        "status": "not-measured"
+      }
+    },
+    {
       "id": "national-park-timed-entry",
       "name": "2027 National Park Timed Entry & Permit Calculator",
       "canonical": "https://chrisizworski.com/national-park-timed-entry/",
@@ -6720,6 +6782,26 @@
       "searchTreatment": {
         "status": "launch",
         "note": "G-092 WSDOT Good To Go! calculator paired with Snoqualmie Pass and Oregon I-5."
+      },
+      "searchEvidence": {
+        "status": "not-measured"
+      }
+    },
+    {
+      "id": "drive-or-fly-calculator",
+      "name": "Drive or Fly Calculator",
+      "canonical": "https://chrisizworski.com/drive-or-fly-calculator/",
+      "aliases": [],
+      "kind": "decision-calculator",
+      "cluster": "transportation",
+      "primaryIntent": "Compare two flight quotes with the cost of driving. Find your break-even airfare and the price of each hour saved.",
+      "seasons": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12],
+      "geographies": ["united-states"],
+      "personas": ["driver", "traveler"],
+      "networkRole": "destination",
+      "searchTreatment": {
+        "status": "launch",
+        "note": "Trip mode choice and airfare thresholds, distinct from fuel comparison."
       },
       "searchEvidence": {
         "status": "not-measured"
@@ -10072,6 +10154,14 @@
       "reason": "West Coast mountain pass weather and chain-control network spanning Siskiyou I-5, Mt. Hood, Snoqualmie, and Donner Pass."
     },
     {
+      "from": "drive-or-fly-calculator",
+      "to": "road-trip-gas-ev-cost-calculator",
+      "type": "decision-next",
+      "strength": "strong",
+      "surface": "crossing-network",
+      "reason": "Compare gas and EV charging costs after choosing the drive."
+    },
+    {
       "from": "road-trip-gas-ev-cost-calculator",
       "to": "ezpass-states-compatibility",
       "type": "decision-next",
@@ -10134,6 +10224,62 @@
       "strength": "optional",
       "surface": "solstice-week",
       "reason": "The shortest day falls in Christmas week, when the White Christmas odds are the other seasonal question."
+    },
+    {
+      "from": "black-ice-tonight",
+      "to": "snow-day-calculator",
+      "type": "decision-next",
+      "strength": "optional",
+      "surface": "school-morning",
+      "reason": "Parents checking icy roads for the morning drive also want the chance school is closed or delayed."
+    },
+    {
+      "from": "black-ice-tonight",
+      "to": "driveway-ice-melt-calculator",
+      "type": "decision-next",
+      "strength": "optional",
+      "surface": "home-ice",
+      "reason": "A night with ice on the roads is also the night to treat the driveway and walk."
+    },
+    {
+      "from": "snow-day-calculator",
+      "to": "black-ice-tonight",
+      "type": "decision-next",
+      "strength": "optional",
+      "surface": "morning-roads",
+      "reason": "When school is likely on, the next question is whether the drive in will be icy."
+    },
+    {
+      "from": "snow-storm-timeline",
+      "to": "snow-day-calculator",
+      "type": "decision-next",
+      "strength": "optional",
+      "surface": "overnight-snow",
+      "reason": "Snow falling overnight before a school morning leads straight to the closing question."
+    },
+    {
+      "from": "snow-storm-timeline",
+      "to": "black-ice-tonight",
+      "type": "decision-next",
+      "strength": "optional",
+      "surface": "commute",
+      "reason": "A storm ending near freezing leaves the drive in at risk of refreezing slush."
+    },
+    {
+      "from": "snow-storm-timeline",
+      "to": "michigan-snow-totals",
+      "type": "decision-next",
+      "strength": "optional",
+      "surface": "after-the-storm",
+      "reason": "Michigan visitors can compare the forecast with official snowfall reports once the storm ends."
+    },
+    {
+      "from": "snow-storm-timeline",
+      "to": "roof-snow-load-ice-dam-by-zip",
+      "type": "decision-next",
+      "strength": "optional",
+      "surface": "big-storm",
+      "reason": "After a big storm the next question is whether the snow on the roof is too heavy."
     }
   ],
   "cannibalizationGroups": [

@@ -1,0 +1,24 @@
+{
+  "canonical": "/drive-or-fly-calculator/",
+  "source": "Rendered #board with default trip inputs",
+  "creator": "Chris Izworski site project",
+  "rights": "Original interface and illustrative calculation, no external media",
+  "exampleDate": "2026-12-12",
+  "status": "candidate",
+  "outputs": {
+    "social": {
+      "path": "public/drive-or-fly-calculator/social.jpg",
+      "width": 1200,
+      "height": 630,
+      "bytes": 67473,
+      "alt": "Drive or fly example for two travelers. Driving costs $480 and flying costs $630."
+    },
+    "discover": {
+      "path": "public/drive-or-fly-calculator/discover.jpg",
+      "width": 1200,
+      "height": 675,
+      "bytes": 67979,
+      "alt": "Drive or fly example for two travelers. Driving costs $480 and flying costs $630."
+    }
+  }
+}

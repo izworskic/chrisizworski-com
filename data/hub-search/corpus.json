@@ -1463,6 +1463,16 @@
    "href": "/oregon-i5-mountain-passes/"
   },
   {
+   "id": "drive-or-fly-calculator",
+   "title": "Drive or Fly Calculator",
+   "tags": "drive or fly calculator travel flights airfares family cost gas road trip tickets",
+   "place": "",
+   "kind": "Crossings & Tolls",
+   "description": "Compare two flight quotes with the cost of driving. Find your break-even airfare and the price of each hour saved.",
+   "months": "1,2,3,4,5,6,7,8,9,10,11,12",
+   "href": "/drive-or-fly-calculator/"
+  },
+  {
    "id": "road-trip-gas-ev-cost-calculator",
    "title": "Road Trip Gas vs. EV Charging & Toll Cost Calculator",
    "tags": "road trip cost calculator gas vs ev dc fast charge mpg tolls winter range penalty",
@@ -1991,6 +2001,26 @@
    "description": "Tomorrow's snow day odds for 49 Michigan towns from Detroit to Houghton, sorted most likely first, from the NWS forecast for snow, ice and bus-time wind chill and each town's normal snowfall.",
    "months": "11,12,1,2,3",
    "href": "/michigan-snow-day-map/"
+  },
+  {
+   "id": "snow-storm-timeline",
+   "title": "When Will It Snow?",
+   "tags": "winter weather snow forecast",
+   "place": "",
+   "kind": "NWS and WPC forecasts, hourly",
+   "description": "When the next snow starts, its heaviest hours, when it ends and how much falls for any U.S. town, with inches by morning, the commutes it hits and the Weather Prediction Center's odds of 4, 8 or 12 inches.",
+   "months": "11,12,1,2,3",
+   "href": "/snow-storm-timeline/"
+  },
+  {
+   "id": "black-ice-tonight",
+   "title": "Black Ice Tonight?",
+   "tags": "winter weather roads ice safety",
+   "place": "",
+   "kind": "NWS forecast, hourly",
+   "description": "The risk of black ice on roads, bridges and overpasses tonight or this morning for any U.S. town, how it would form (freezing rain, refreeze, frost or meltwater), and the hours bridges drop below freezing.",
+   "months": "11,12,1,2,3",
+   "href": "/black-ice-tonight/"
   },
   {
    "id": "days-getting-longer",
