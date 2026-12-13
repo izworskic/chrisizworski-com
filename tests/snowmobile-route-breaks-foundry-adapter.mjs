@@ -19,6 +19,8 @@ const canonicalOk=html.includes('rel="canonical" href="https://chrisizworski.com
   &&html.includes('https://chrisizworski.com/#person')
   &&html.includes('Built by Chris Izworski');
 add('preserve-canonical-person-attribution',canonicalOk,canonicalOk?'Canonical, Person ID and visible Chris attribution remain present.':'One or more existing identity elements are missing.');
+const noScriptFallback=html.includes('<noscript>')&&html.includes('Michigan DNR snowmobile trail map and closure information')&&html.includes('Michigan DNR closure notice')&&html.includes('DNR reroute map');
+add('no-JS fallback keeps official DNR sources available',noScriptFallback,noScriptFallback?'Without JavaScript, the page still links to the official DNR map, closure notice and published reroute map.':'No-JS official DNR source fallback is incomplete.');
 
 const ledeEnd=html.indexOf('</p>',html.indexOf('<p class="lede">'));
 const mapStart=html.indexOf('<section class="panel" aria-labelledby="map-title">');

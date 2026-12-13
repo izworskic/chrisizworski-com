@@ -13,6 +13,7 @@ on:
       - public/assets/snowmobile-route-breaks.js
       - public/snowmobile/index.html
       - scripts/verify-snowmobile-route-breaks-browser.cjs
+      - scripts/verify-snowmobile-live-map.cjs
       - scripts/benchmark-snowmobile.mjs
       - tests/snowmobile-route-breaks.test.js
       - tests/snowmobile-route-breaks-foundry-adapter.mjs
@@ -60,11 +61,24 @@ jobs:
           node --check lib/snowmobile/route-breaks.mjs
           node --check public/assets/snowmobile-route-breaks.js
           node --check scripts/verify-snowmobile-route-breaks-browser.cjs
+          node --check scripts/verify-snowmobile-live-map.cjs
           node scripts/benchmark-snowmobile.mjs --check
           node --test tests/snowmobile-route-breaks.test.js
           node --test tests/snowmobile-watchlist.test.js
           node tests/snowmobile-route-breaks-foundry-adapter.mjs --source-root . > /tmp/snowmobile-route-breaks-foundry.json
           node -e "const r=require('/tmp/snowmobile-route-breaks-foundry.json'); const failed=r.cases.filter(c=>!c.passed); console.log(JSON.stringify(r,null,2)); if(failed.length) process.exit(1)"
+      - name: Verify live snowmobile map tiles at two zoom levels
+        env:
+          SNOWMOBILE_LIVE_URL: https://chrisizworski.com/snowmobile/
+        run: node scripts/verify-snowmobile-live-map.cjs
+      - name: Retain live snowmobile map tile and zoom screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: snowmobile-live-map-browser-acceptance
+          path: artifacts/snowmobile-live-map/
+          retention-days: 7
+          if-no-files-found: warn
       - name: Start exact-source static site for DNR corridor browser acceptance
         run: |
           python3 -m http.server 4173 --directory public > /tmp/snowmobile-route-breaks-http.log 2>&1 &

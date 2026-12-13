@@ -77,6 +77,7 @@ async function main(){
           const supported=url.searchParams.get('region')==='keweenaw-copper-country'&&['Bruce Crossing','Kenton'].includes(url.searchParams.get('town'));
           return route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({options:supported?options:[],message:'This town/region does not yet have a verified corridor-level DNR match. No closure conclusion is being made.'})});
         }
+        if(width===360)await new Promise(resolve=>setTimeout(resolve,650));
         const id=url.searchParams.get('corridor');
         const verdict=id==='up8-agate-falls'?'ROUTE_INTERRUPTED':(id==='up107-ontonagon'?'NO_LISTED_CLOSURE':(id==='up150-ontonagon'?'STALE_UNVERIFIED':'UNVERIFIED'));
         return route.fulfill({status:200,contentType:'application/json',body:JSON.stringify(payload(verdict))});
@@ -97,6 +98,10 @@ async function main(){
       await page.waitForFunction(()=>document.querySelectorAll('#route-break-corridor option').length>=5);
       await page.selectOption('#route-break-corridor','up8-agate-falls');
       await page.click('#route-break-submit');
+      if(width===360){
+        const loading=await page.locator('#route-break-status').innerText();
+        assert.match(loading,/Checking the current DNR trail and temporary-closure records/,'slow response must keep an explicit loading state');
+      }
       await page.locator('#route-break-result h3').filter({hasText:'ROUTE INTERRUPTED BY OFFICIAL DNR CLOSURE'}).waitFor();
       const interruptedText=await page.locator('#route-break-result').innerText();
       assert.match(interruptedText,/DNR-published reroute: UP 107, UP 150, UP 3/);
@@ -107,7 +112,11 @@ async function main(){
       assert.ok(overflow<=1,'horizontal overflow at '+width+'px after interrupted verdict: '+overflow+'px');
 
       await page.selectOption('#route-break-corridor','up107-ontonagon');
-      await page.click('#route-break-submit');
+      await page.locator('#route-break-corridor').focus();
+      await page.keyboard.press('Tab');
+      assert.equal(await page.evaluate(()=>document.activeElement.id),'route-break-submit','keyboard tab order must reach the primary action');
+      assert.equal(await page.locator('#route-break-submit').evaluate(el=>getComputedStyle(el).outlineStyle),'solid','keyboard focus must be visible on the primary action');
+      await page.keyboard.press('Enter');
       await page.locator('#route-break-result h3').filter({hasText:'NO LISTED CLOSURE ON THIS CORRIDOR'}).waitFor();
       const noClosureText=await page.locator('#route-break-result').innerText();
       assert.equal(await page.locator('#route-break-result .route-break-verdict-statement').innerText(),'No listed closure does not mean open, groomed, or safe.');
@@ -139,7 +148,7 @@ async function main(){
       overflow=await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth);
       assert.ok(overflow<=1,'horizontal overflow at '+width+'px after unverified verdict: '+overflow+'px');
       assert.equal(pageErrors.length,0,'browser errors at '+width+'px: '+pageErrors.join('; '));
-      viewportResults.push({width,decisionFirst:true,routeInterrupted:true,noListedClosureWarning:true,staleDowngrade:true,unverifiedCoverage:true,noUnofficialDetour:true,noSafetyGreenLight:true,horizontalOverflowPx:overflow,pageErrors:pageErrors.length});
+      viewportResults.push({width,decisionFirst:true,routeInterrupted:true,noListedClosureWarning:true,staleDowngrade:true,unverifiedCoverage:true,noUnofficialDetour:true,noSafetyGreenLight:true,keyboardActivation:true,slowNetworkLoading:width===360,horizontalOverflowPx:overflow,pageErrors:pageErrors.length});
       console.log('PASS '+width+'px: decision-first picker, interrupted + DNR reroute, no-listed-closure warning, exact-boundary stale downgrade, unverified coverage, no horizontal overflow');
       await page.close();
     }
