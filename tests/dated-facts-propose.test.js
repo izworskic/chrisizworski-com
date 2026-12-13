@@ -833,7 +833,7 @@ test('snapshot-only proposals cannot conceal changed numeric anchors', async () 
 });
 
 
-test('unavailable unchanged source monitors remain warnings, but changed facts still require fresh evidence', async () => {
+test('unavailable unchanged source monitors remain warnings, but changed entries still require fresh evidence', async () => {
   const { validateProposalArtifacts } = await mod();
   const fixture = await makeArtifactFixture();
   fixture.proposalData.facts.fixture.schedule = [
@@ -846,10 +846,14 @@ test('unavailable unchanged source monitors remain warnings, but changed facts s
     schedule: [
       { from: '2025-01-01', value: { rate: 1 } },
       { from: '2027-01-01', value: { rate: 1 } },
+      { from: '2027-02-01', value: { rate: 1 } },
     ],
     watch: {
       expect: ['rate 1'],
-      effectiveDates: [{ from: '2027-01-01', expect: 'scheduled toll rates' }],
+      effectiveDates: [
+        { from: '2027-01-01', expect: 'scheduled toll rates' },
+        { from: '2027-02-01', expect: 'scheduled toll rates' },
+      ],
     },
   };
   fixture.baseData.facts['unavailable-warning'] = structuredClone(warningFact);
@@ -858,6 +862,7 @@ test('unavailable unchanged source monitors remain warnings, but changed facts s
   let payload = await rebuildArtifactFixture(fixture);
   assert.doesNotThrow(() => validateProposalArtifacts(payload));
 
+  fixture.proposalData.facts['unavailable-warning'].schedule[2].value.rate = 2;
   fixture.proposalData.facts['unavailable-warning'].lastVerified = fixture.expectedBakeDay;
   payload = await rebuildArtifactFixture(fixture);
   assert.throws(() => validateProposalArtifacts(payload), /changed future schedule entry.*no readable source-text monitor/i);
