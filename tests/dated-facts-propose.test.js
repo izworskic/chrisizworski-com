@@ -833,6 +833,58 @@ test('snapshot-only proposals cannot conceal changed numeric anchors', async () 
 });
 
 
+test('snapshot-only single-source proposals cannot clear numeric schedules without anchors', async () => {
+  const { dateTextSnapshot, validateProposalArtifacts } = await mod();
+  const fixture = await makeArtifactFixture();
+  const proposed = fixture.proposalData.facts.fixture;
+  const baseline = fixture.baseData.facts.fixture;
+  proposed.schedule = structuredClone(baseline.schedule);
+  proposed.lastVerified = baseline.lastVerified;
+  proposed.watch.expect = [...baseline.watch.expect];
+  delete baseline.watch.anchors;
+  delete proposed.watch.anchors;
+  const changedText = 'E-ZPass $5.50 Cash $6.50 Historical E-ZPass $5.00 Cash $6.00 ' +
+    'x'.repeat(600) + ' effective January 1, 2026';
+  proposed.watch.effectiveDates[0].textSnapshot =
+    dateTextSnapshot(proposed.watch.effectiveDates[0], changedText).fingerprint;
+  fixture.sourceEvidence['https://example.invalid/rates'] = changedText;
+  const payload = await rebuildArtifactFixture(fixture);
+  assert.throws(() => validateProposalArtifacts(payload), /numeric schedule.*numeric anchors/i);
+});
+
+test('snapshot-only multi-source proposals cannot clear unanchored BATA-style rate changes', async () => {
+  const { dateTextSnapshot, validateProposalArtifacts } = await mod();
+  const fixture = await makeArtifactFixture();
+  const baseline = fixture.baseData.facts.fixture;
+  const proposed = fixture.proposalData.facts.fixture;
+  proposed.schedule = structuredClone(baseline.schedule);
+  proposed.lastVerified = baseline.lastVerified;
+  const sourceUrl = 'https://example.invalid/mtc-rates';
+  const secondaryUrl = 'https://example.invalid/511-rates';
+  const check = { from: '2026-01-01', expect: 'Toll Effective 1/1/2026' };
+  const baselineText = 'Toll Effective 1/1/2026 Current E-ZPass $5.00 Cash $6.00';
+  const changedText = 'Toll Effective 1/1/2026 Current E-ZPass $5.50 Cash $6.50 ' +
+    'Historical E-ZPass $5.00 Cash $6.00';
+  check.textSnapshot = dateTextSnapshot(check, baselineText).fingerprint;
+  baseline.watch = {
+    sources: [
+      { url: sourceUrl, expect: ['$5.00', '$6.00'], effectiveDates: [check] },
+      { url: secondaryUrl, expectCurrent: [{ key: 'ez', format: 'usd' }] },
+    ],
+  };
+  proposed.watch = structuredClone(baseline.watch);
+  proposed.watch.sources[0].effectiveDates[0].textSnapshot =
+    dateTextSnapshot(check, changedText).fingerprint;
+  fixture.sourceEvidence = {
+    [sourceUrl]: changedText,
+    [secondaryUrl]: 'Current E-ZPass $5.50',
+  };
+  const payload = await rebuildArtifactFixture(fixture);
+  assert.throws(() => validateProposalArtifacts(payload), /numeric schedule.*numeric anchors/i);
+});
+
+
+
 test('unavailable unchanged source monitors remain warnings, but changed entries still require fresh evidence', async () => {
   const { validateProposalArtifacts } = await mod();
   const fixture = await makeArtifactFixture();
@@ -881,4 +933,112 @@ test('source snapshot detects changes anywhere in the normalized monitored sourc
   const fact = { schedule: [{ from: check.from }] };
   const flagged = effectiveDateTextChanges(fact, { effectiveDates: [check] }, changed);
   assert.equal(flagged[0].reason, 'text-changed');
+});
+
+
+test('semantic HTML attributes affect date fingerprints while markup-only reflows stay quiet', async () => {
+  const { normalizeWatchedSourceText, dateTextSnapshot, effectiveDateTextChanges } = await mod();
+  const cases = [
+    {
+      label: 'datetime',
+      expect: 'February 1, 2027',
+      before: '<time datetime="2027-02-01">February 1, 2027</time>',
+      after: '<time datetime="2027-03-01">February 1, 2027</time>',
+    },
+    {
+      label: 'href',
+      expect: 'Official rate schedule',
+      before: '<a href="/rates/2027-02-01.pdf">Official rate schedule</a>',
+      after: '<a href="/rates/2027-03-01.pdf">Official rate schedule</a>',
+    },
+    {
+      label: 'content',
+      expect: 'Effective date',
+      before: '<meta name="effective-date" content="2027-02-01">Effective date',
+      after: '<meta name="effective-date" content="2027-03-01">Effective date',
+    },
+    {
+      label: 'data-*',
+      expect: 'Effective date',
+      before: '<div data-effective-date="2027-02-01">Effective date</div>',
+      after: '<div data-effective-date="2027-03-01">Effective date</div>',
+    },
+  ];
+  for (const item of cases) {
+    const check = { from: '2027-02-01', expect: item.expect };
+    check.textSnapshot = dateTextSnapshot(check, item.before).fingerprint;
+    const changes = effectiveDateTextChanges(
+      { schedule: [{ from: check.from }] },
+      { effectiveDates: [check] },
+      item.after
+    );
+    assert.equal(changes.length, 1, item.label + ' attribute-only change must flag');
+    assert.equal(changes[0].reason, 'text-changed', item.label);
+  }
+  const baseline = '<p>The Phase II rate adjustments will now take effect on February 1, 2027.</p>';
+  const reflowed = '<div> The Phase II rate adjustments\\n will now take effect on February 1, 2027. </div>';
+  assert.equal(normalizeWatchedSourceText(baseline), normalizeWatchedSourceText(reflowed));
+});
+
+test('an unreachable date-monitor source remains a problem despite a healthy secondary source', () => {
+  const fs = require('node:fs');
+  const os = require('node:os');
+  const { spawnSync } = require('node:child_process');
+  const { pathToFileURL } = require('node:url');
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'dated-facts-source-health-'));
+  const script = path.join(root, 'scripts/dated-facts.mjs');
+  const target = path.join(root, 'data/dated-facts/facts.json');
+  const snapshots = path.join(root, 'snapshots.json');
+  try {
+    for (const relative of ['scripts/dated-facts.mjs', 'public/assets/dated-facts.js']) {
+      fs.mkdirSync(path.dirname(path.join(root, relative)), { recursive: true });
+      fs.copyFileSync(path.join(__dirname, '..', relative), path.join(root, relative));
+    }
+    fs.mkdirSync(path.dirname(target), { recursive: true });
+    const writeData = (sources) => fs.writeFileSync(target, JSON.stringify({
+      schemaVersion: 1,
+      facts: {
+        fixture: {
+          label: 'BATA source health fixture',
+          source: { name: 'Fixture', url: 'https://example.invalid/blocked' },
+          lastVerified: '2026-12-10',
+          schedule: [{ from: '2026-01-01', value: { rate: 5 } }],
+          watch: { sources },
+        },
+      },
+    }, null, 2) + '\\n');
+    const run = () => spawnSync(process.execPath, ['--input-type=module', '-e',
+      'globalThis.fetch=async(url)=>String(url).includes("/blocked") ? new Response("Forbidden",{status:403}) : new Response("Current toll $5.00",{status:200}); process.argv=[process.execPath,' +
+      JSON.stringify(script) + ',...["watch","--strict","--snapshots-out",' + JSON.stringify(snapshots) + ']]; await import(' +
+      JSON.stringify(pathToFileURL(script).href) + ');'], { encoding: 'utf8' });
+
+    writeData([
+      { url: 'https://example.invalid/healthy', expect: ['$5.00'] },
+      { url: 'https://example.invalid/blocked', expect: ['$5.00'] },
+    ]);
+    const nonMonitoredWarning = run();
+    assert.equal(nonMonitoredWarning.status, 0, nonMonitoredWarning.stdout + nonMonitoredWarning.stderr);
+    assert.match(nonMonitoredWarning.stdout, /other source could not be read: HTTP 403/i);
+
+    writeData([
+      {
+        url: 'https://example.invalid/blocked',
+        expect: ['$5.00'],
+        effectiveDates: [{
+          from: '2026-01-01',
+          expect: 'Toll Effective 1/1/2026',
+          textSnapshot: 'source-sha256:' + 'a'.repeat(64),
+        }],
+      },
+      { url: 'https://example.invalid/healthy', expect: ['$5.00'] },
+    ]);
+    const monitoredFailure = run();
+    assert.equal(monitoredFailure.status, 1, monitoredFailure.stdout + monitoredFailure.stderr);
+    assert.match(monitoredFailure.stdout, /date-monitor source.*HTTP 403/i);
+    assert.match(monitoredFailure.stdout, /still show the expected figures/i);
+    const report = JSON.parse(fs.readFileSync(snapshots, 'utf8'));
+    assert.ok(report.some((item) => item.url === 'https://example.invalid/blocked' && item.state === 'unreachable'));
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
 });
