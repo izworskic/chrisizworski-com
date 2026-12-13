@@ -1134,7 +1134,10 @@ test('healthy BATA date monitor plus inaccessible expectCurrent source remains a
         label: 'BATA fixture',
         source: { name: 'MTC', url: dateUrl },
         lastVerified: '2026-12-10',
-        schedule: [{ from: '2026-01-01', value: { rate: 5 } }],
+        schedule: [
+          { from: '2026-01-01', value: { rate: 5 } },
+          { from: '2027-01-01', value: { rate: 5.5 } },
+        ],
         watch: {
           sources: [
             { url: dateUrl, effectiveDates: [check] },
@@ -1147,9 +1150,9 @@ test('healthy BATA date monitor plus inaccessible expectCurrent source remains a
   };
   const fixture = await runDatedFactsFixtureCommand(data, ['watch', '--strict'], { [dateUrl]: sourceText });
   try {
-    assert.equal(fixture.result.status, 1, fixture.result.stdout + fixture.result.stderr);
-    assert.match(fixture.result.stdout, /not fully verified|could not be checked/i);
     assert.doesNotMatch(fixture.result.stdout, /All sources still match/i);
+    assert.match(fixture.result.stdout, /not fully verified|could not be checked|could not be read/i);
+    assert.equal(fixture.result.status, 1, fixture.result.stdout + fixture.result.stderr);
     const yaml = require('node:fs').readFileSync(path.join(__dirname, '..', '.github/workflows/dated-facts-watch.yml'), 'utf8');
     const checkStep = yaml.split('- name: Check data file, pages, review dates and sources')[1]
       .split('- name: Prepare and test proposal without write credentials')[0];
