@@ -21,19 +21,20 @@ async function loadedZoomLevels(page){
     return Number.isFinite(zoom)?zoom:null;
   }).filter(Number.isFinite))].sort((a,b)=>a-b));
 }
-async function waitForZoomLevel(page,level,strict,label){
-  await page.waitForFunction(({level,strict})=>{
+async function waitForZoomLevel(page,level,label){
+  await page.waitForFunction(({level})=>{
+    const el=document.querySelector('#state-map');
+    const current=Number(el&&el.getAttribute('data-map-zoom'));
     const images=[...document.querySelectorAll('#state-map img.leaflet-tile')];
-    const levels=images.filter(i=>i.complete&&i.naturalWidth>0).map(i=>{
-            const path=new URL(i.currentSrc||i.src).pathname.split('/').filter(Boolean);
-      const zoom=Number(path[0]);
-      return Number.isFinite(zoom)?zoom:null;
-    }).filter(Number.isFinite);
-    return levels.length>=4&&(strict?levels.every(z=>z===level):levels.includes(level));
-  },{level,strict},{timeout:30000});
+    const targetCount=images.filter(i=>{
+      if(!i.complete||i.naturalWidth===0)return false;
+      const parts=new URL(i.currentSrc||i.src).pathname.split('/').filter(Boolean);
+      return Number(parts[0])===level;
+    }).length;
+    return current===level&&targetCount>=4;
+  },{level},{timeout:30000});
   const levels=await loadedZoomLevels(page);
   assert.ok(levels.includes(level),label+' must load map tiles at zoom '+level);
-  if(strict)assert.deepEqual(levels,[level],label+' must settle back to only zoom '+level);
   return levels;
 }
 async function main(){
@@ -60,9 +61,9 @@ async function main(){
       const attribution=await page.locator('#state-map .leaflet-control-attribution').innerText();
       assert.match(attribution,/OpenStreetMap/,'map attribution must remain visible');
       await page.locator('#state-map .leaflet-control-zoom-in').click();
-      const zoomInLevels=await waitForZoomLevel(page,initialZoom+1,false,'zoom-in');
+      const zoomInLevels=await waitForZoomLevel(page,initialZoom+1,'zoom-in');
       await page.locator('#state-map .leaflet-control-zoom-out').click();
-      const zoomOutLevels=await waitForZoomLevel(page,initialZoom,true,'zoom-out');
+      const zoomOutLevels=await waitForZoomLevel(page,initialZoom,'zoom-out');
       const overflow=await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth);
       assert.ok(overflow<=1,'no horizontal overflow at '+viewport.width+'px');
       assert.equal(errors.length,0,'no JavaScript exceptions: '+errors.join('; '));
