@@ -44,6 +44,9 @@ jobs:
         run: npm run verify:all
       - name: Build production output and audit emitted tool pages
         run: npm run profile:build -- build-profile.json
+      - name: Check the built pages (tool authority, ice-out, Mackinac, sitemap canonicals)
+        # Moved out of the Vercel build on 2026-12-13 so each deploy does not pay for them twice.
+        run: npm run verify:built
       - name: Retain per-stage build timing
         uses: actions/upload-artifact@v4
         with:

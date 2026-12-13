@@ -7,12 +7,16 @@ import { execFileSync } from 'node:child_process';
 import { documentationOnly, shouldSkipBuild, isMonitorDataBranch, isForeignProject, HUB_PROJECT_ID, isSkippedPreview } from '../scripts/ignore-docs-build.mjs';
 import { readPinnedSource } from '../lib/pinned-build-source.mjs';
 
-test('only internal Markdown changes can skip a deployment', () => {
+test('only files that cannot change the live site skip a production build', () => {
   assert.equal(documentationOnly(['docs/GROWTH_SESSION_LOG.md', 'README.md']), true);
   assert.equal(documentationOnly(['.agents/skills/web-quality-seo/SKILL.md', '.claude/skills/web-quality-seo/SKILL.md', '.github/skills/web-quality-seo/SKILL.md', 'CLAUDE.md', 'AGENTS.md']), true);
   assert.equal(documentationOnly(['.agents/skills/experience-investment/references/DECISION_LENSES.md']), true);
-  for (const files of [[], ['public/guide.md'], ['docs/widget.html'], ['docs/note.md', 'api/flight-assignment.js'], ['package-lock.json'], ['vercel.json'], ['tests/deployment-build-contract.test.js'], ['.agents/skills/x/run.mjs'], ['.claude/settings.json'], ['.github/workflows/ci.yml'], ['.github/skills/x/SKILL.md', 'tests/skill-lint.test.js']])
-    assert.equal(documentationOnly(files), false);
+  // Owner decision 2026-12-13: tests, workflows, agent files and design-system docs never reach the site.
+  for (const files of [['tests/deployment-build-contract.test.js'], ['.github/workflows/ci.yml'], ['.agents/skills/x/run.mjs'], ['.claude/settings.json'], ['.github/skills/x/SKILL.md', 'tests/skill-lint.test.js'], ['docs/widget.html'], ['design-systems/experience-os-v1/docs/EXPERIENCE_OS_2.md'], ['.mcp.json', 'verify.log']])
+    assert.equal(documentationOnly(files), true, files.join(','));
+  // Anything the build or the functions read still builds, including research/ (bundled by api/shorefeel.js) and ops/.
+  for (const files of [[], ['public/guide.md'], ['docs/note.md', 'api/flight-assignment.js'], ['package-lock.json'], ['package.json'], ['vercel.json'], ['middleware.ts'], ['scripts/build-network-ads.mjs'], ['benchmarks/tool-network-registry.json'], ['data/x.json'], ['lib/x.js'], ['config/in-article-ads.json'], ['previews/sleeping-giant-explorer/explorer.js'], ['research/shorefeel/noaa/2026-07-15-12z.json'], ['ops/growth-command-center/Revenue-Command-Center.html'], ['assets/x.png'], ['tools/x.html'], ['tests/x.test.js', 'public/index.html'], ['docs/sub/README.md', 'data/README.md']])
+    assert.equal(documentationOnly(files), false, files.join(','));
 });
 
 test('only named isolated monitoring data branches skip Vercel builds', () => {
