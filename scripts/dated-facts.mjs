@@ -343,8 +343,33 @@ export function validateProposalArtifacts({
         "date-text proposal for " + id + " " + check?.from);
     }
     // A date-text-only proposal is intentionally review-only: it cannot advance
-    // lastVerified, alter the schedule, or rewrite the source expectation.
-    if (!scheduleChanged && !verifiedChanged && !expectChanged) continue;
+    // lastVerified, alter the schedule, or rewrite the source expectation. If the
+    // same source also carries numeric anchors, replay them so a snapshot refresh
+    // cannot conceal a rate change that requires the normal schedule proposal.
+    if (!scheduleChanged && !verifiedChanged && !expectChanged) {
+      if (anchorKeys.length && !before.watch?.sources) {
+        const anchorSource = watchSources(before)[0];
+        const anchorText = sourceEvidence?.[anchorSource?.url];
+        if (typeof anchorText !== "string") {
+          reject("date-text-only proposal for " + id + " has no readable numeric anchor source");
+        }
+        const read = readAtAnchors(anchorText, anchors);
+        if (!read || Object.keys(read).length !== anchorKeys.length) {
+          reject("date-text-only proposal for " + id + " cannot replay every numeric anchor");
+        }
+        const previousValue = beforeSchedule.at(-1)?.value || {};
+        const changedAnchors = anchorKeys.filter((key) => read[key] !== previousValue[key]);
+        if (changedAnchors.length) {
+          reject("date-text-only proposal for " + id + " also changes numeric anchors (" +
+            changedAnchors.join(", ") + "); a schedule proposal is required");
+        }
+        const unexplained = unexplainedMissing(anchorSource.expect, anchorText, previousValue, anchors);
+        if (unexplained.length) {
+          reject("date-text-only proposal for " + id + " has unexplained missing expectations: " + unexplained.join(", "));
+        }
+      }
+      continue;
+    }
 
     if (!anchorKeys.length || before.watch?.sources) {
       reject("watch.expect, schedule and verification changes for " + id + " require a single source with numeric anchors");
