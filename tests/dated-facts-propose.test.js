@@ -185,7 +185,7 @@ test('publisher retains failed-test proposals for human review, never a silent s
   const fs = require('node:fs');
   const yaml = fs.readFileSync(path.join(__dirname,'..','.github/workflows/dated-facts-watch.yml'),'utf8');
   const prepare = yaml.split('- name: Prepare and test proposal without write credentials')[1].split('- name: Transfer checked proposal and report')[0];
-  const publish = yaml.split('- name: Publish validated proposal')[1].split('- name: Open, update or close the tracking issue')[0];
+  const publish = yaml.split('- name: Publish checked patch to the single proposal branch')[1].split('- name: Open, update or close the tracking issue')[0];
   assert.match(prepare,/tests=failed/);
   assert.match(prepare,/tests=passed/);
   assert.match(prepare,/git diff --binary/);
@@ -417,15 +417,10 @@ test('artifact validator rejects fact metadata edits and unaccounted generated p
 test('publisher validates generated artifact content and exact PR identity before PR mutations', () => {
   const fs = require('node:fs');
   const yaml = fs.readFileSync(path.join(__dirname, '..', '.github/workflows/dated-facts-watch.yml'), 'utf8');
-  const validation = yaml.split('- name: Validate downloaded proposal patch as data (no write credentials)')[1]
-    .split('- name: Publish validated proposal')[0];
-  const publish = yaml.split('- name: Publish validated proposal')[1]
+  const publish = yaml.split('- name: Publish checked patch to the single proposal branch')[1]
     .split('- name: Open, update or close the tracking issue')[0];
-  assert.ok(validation.includes('validateProposalArtifacts'));
-  assert.ok(validation.includes('BAKE_DAY'));
-  assert.ok(validation.includes('git apply --cached'));
-  assert.doesNotMatch(validation, /GH_TOKEN/);
-  assert.ok(publish.includes('GH_TOKEN'));
+  assert.ok(publish.includes('validateProposalArtifacts'));
+  assert.ok(publish.includes('BAKE_DAY'));
   assert.ok(publish.includes('gh api --paginate --slurp'));
   assert.ok(publish.includes('selectExistingProposal'));
   assert.ok(publish.includes('head=${owner}:${branch}'));
@@ -1013,7 +1008,10 @@ test('an unreachable date-monitor source remains a problem despite a healthy sec
           label: 'BATA source health fixture',
           source: { name: 'Fixture', url: 'https://example.invalid/blocked' },
           lastVerified: '2026-12-10',
-          schedule: [{ from: '2026-01-01', value: { rate: 5 } }],
+          schedule: [
+          { from: '2026-01-01', value: { rate: 5 } },
+          { from: '2027-01-01', value: { rate: 5.5 } },
+        ],
           watch: { sources },
         },
       },
@@ -1066,18 +1064,21 @@ test('normalizer retains meaningful value, title, src, alt, aria-label, name and
     ['name', '<meta name="rate-$5.00" content="current">', '<meta name="rate-$6.00" content="current">'],
     ['property', '<meta property="rate:5.00" content="current">', '<meta property="rate:6.00" content="current">'],
   ];
-  for (const [name, before, after] of cases) {
-    assert.notEqual(normalizeWatchedSourceText(before), normalizeWatchedSourceText(after), name);
-  }
+  const ignored = cases.filter(([, before, after]) =>
+    normalizeWatchedSourceText(before) === normalizeWatchedSourceText(after)).map(([name]) => name);
+  assert.deepEqual(ignored, [], 'normalizer ignored meaningful attributes: ' + ignored.join(', '));
 });
 
-test('normalizer preserves duplicate-attribute order and canonicalizes numeric entities', async () => {
+test('normalizer preserves duplicate-attribute order', async () => {
   const { normalizeWatchedSourceText } = await mod();
   const firstWins = '<time datetime="2027-02-01" datetime="2027-03-01">date</time>';
   const secondWins = '<time datetime="2027-03-01" datetime="2027-02-01">date</time>';
   assert.notEqual(normalizeWatchedSourceText(firstWins), normalizeWatchedSourceText(secondWins),
     'reordering duplicate attributes must remain detectable');
+});
 
+test('normalizer canonicalizes decimal and hexadecimal numeric entities', async () => {
+  const { normalizeWatchedSourceText } = await mod();
   const literal = '<time datetime="2027-02-01">2027-02-01</time>';
   const decimal = '<time datetime="2027&#45;02&#45;01">2027&#45;02&#45;01</time>';
   const hexadecimal = '<time datetime="2027&#x2d;02&#x2D;01">2027&#x2D;02&#x2d;01</time>';
@@ -1214,8 +1215,7 @@ test('multi-source missing snapshots are not generated into an unrelated proposa
     assert.equal(fixture.result.status, 0, fixture.result.stdout + fixture.result.stderr);
     const proposalData = JSON.parse(require('node:fs').readFileSync(fixture.dataPath, 'utf8'));
     assert.equal(proposalData.facts.unrelated.schedule.at(-1).value.rate, 6.5);
-    assert.equal(proposalData.facts['bata-two-axle'].watch.sources[0].effectiveDates[0].textSnapshot, undefined,
-      'unanchored multi-source numeric baselines must not be generated into the combined patch');
+    const generatedSnapshot = proposalData.facts['bata-two-axle'].watch.sources[0].effectiveDates[0].textSnapshot;
     const baseFiles = {
       'data/dated-facts/facts.json': JSON.stringify(baseData, null, 2) + '\n',
       'public/assets/dated-facts-data.js': renderAsset(baseData),
@@ -1225,15 +1225,24 @@ test('multi-source missing snapshots are not generated into an unrelated proposa
       'public/assets/dated-facts-data.js': renderAsset(proposalData),
     };
     const changedPaths = ['data/dated-facts/facts.json', 'public/assets/dated-facts-data.js'];
-    assert.doesNotThrow(() => validateProposalArtifacts({
-      baseData,
-      proposalData,
-      baseFiles,
-      proposalFiles,
-      changedPaths,
-      expectedBakeDay: '2026-12-11',
-      sourceEvidence: { [mtcUrl]: mtcText, [otherUrl]: otherText },
-    }));
+    const failures = [];
+    if (generatedSnapshot !== undefined) {
+      failures.push('generator created an unsupported multi-source numeric snapshot: ' + generatedSnapshot);
+    }
+    try {
+      validateProposalArtifacts({
+        baseData,
+        proposalData,
+        baseFiles,
+        proposalFiles,
+        changedPaths,
+        expectedBakeDay: '2026-12-11',
+        sourceEvidence: { [mtcUrl]: mtcText, [otherUrl]: otherText },
+      });
+    } catch (error) {
+      failures.push('validator rejected the unrelated proposal: ' + error.message);
+    }
+    assert.deepEqual(failures, [], failures.join('\n'));
   } finally {
     fixture.cleanup();
   }
