@@ -1019,9 +1019,9 @@ test('an unreachable date-monitor source remains a problem despite a healthy sec
           source: { name: 'Fixture', url: 'https://example.invalid/blocked' },
           lastVerified: '2026-12-10',
           schedule: [
-          { from: '2026-01-01', value: { rate: 5 } },
-          { from: '2027-01-01', value: { rate: 5.5 } },
-        ],
+            { from: '2026-01-01', value: { rate: 5 } },
+            { from: '2027-01-01', value: { rate: 5.5 } },
+          ],
           watch: { sources },
         },
       },
@@ -1171,8 +1171,13 @@ test('healthy BATA date monitor plus inaccessible expectCurrent source remains a
     assert.match(checkStep, /\$watch -ne 0/);
     assert.match(checkStep, /echo "needs_attention=true"/);
     assert.doesNotMatch(checkStep, /exit \$watch/);
-    assert.match(issueStep, /if \[ "\$NEEDS" = "true" \]/);
-    assert.match(issueStep, /gh issue close/);
+    const attentionBranch = issueStep.split('if [ "$NEEDS" = "true" ]; then')[1]
+      .split('elif [ -n "$number" ]; then')[0] || '';
+    const closeBranch = issueStep.split('elif [ -n "$number" ]; then')[1] || '';
+    assert.match(attentionBranch, /gh issue comment/);
+    assert.match(attentionBranch, /gh issue create/);
+    assert.doesNotMatch(attentionBranch, /gh issue close/);
+    assert.match(closeBranch, /gh issue close/);
   } finally {
     fixture.cleanup();
   }
