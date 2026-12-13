@@ -146,7 +146,7 @@
   function week(spot) {
     const days = dayList();
     const calls = days.map((ymd) => ({ ymd, call: E.decideSpot(spot, ymd, inputsFor(spot.id, ymd)) }));
-    return `<div class="week" role="group" aria-label="${esc(spot.name)}, next five days">${calls.map(({ ymd, call }, i) => `<button type="button" class="wk v-${call.verdict.toLowerCase()}" data-ymd="${ymd}" data-id="${esc(spot.id)}" aria-pressed="${ymd === state.ymd}"><span class="wk-day">${esc(fmtDay(ymd, i).replace(/^(\w{3}), \w{3} (\d+)$/, '$1 $2'))}</span><span class="wk-call">${esc(call.label)}</span></button>`).join('')}</div>`;
+    return `<div class="week" role="group" aria-label="${esc(spot.name)}, next five days">${calls.map(({ ymd, call }, i) => `<button type="button" class="wk v-${call.verdict.toLowerCase()}" data-ymd="${ymd}" data-id="${esc(spot.id)}" aria-pressed="${ymd === state.ymd}"><span class="wk-day">${esc(i === 0 ? 'Today' : fmtDay(ymd, 2).replace(/^(\w{3}), \w{3} (\d+)$/, '$1 $2'))}</span><span class="wk-call">${esc(call.label)}</span></button>`).join('')}</div>`;
   }
 
   function detail(call, spot) {
