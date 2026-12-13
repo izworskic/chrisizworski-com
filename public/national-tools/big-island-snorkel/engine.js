@@ -173,7 +173,7 @@
       if (srf.highFt >= RULES.srfLargeFt) floor = spot.shelter === 'open' ? 2 : 1;
       else if (srf.highFt >= RULES.srfOpenCautionFt && spot.shelter !== 'sheltered') floor = 1;
     }
-    if (hazard || flood) floor = Math.max(floor, 1);
+    if (hazard) floor = Math.max(floor, 1);
     for (const h of hours) if (h.level !== null || floor) h.level = Math.max(h.level ?? 0, floor);
 
     let verdict;

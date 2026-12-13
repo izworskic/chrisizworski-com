@@ -92,11 +92,13 @@ test('a big surf forecast weighs on open spots more than sheltered ones', () => 
   assert.equal(E.decideSpot(spot('hapuna'), YMD, { swan: calmSwan, wind: calmWind, srf: mid }).verdict, 'EXPERIENCED');
 });
 
-test('a county flood advisory flags runoff on every spot', () => {
+test('a county flood advisory adds a runoff note without changing the call; a rip current statement makes it choppy', () => {
   const alerts = [{ event: 'Flood Advisory', ugc: ['HIC001'], effective: '2026-12-20T00:00:00Z', expires: '2026-12-20T20:00:00Z' }];
   const c = E.decideSpot(spot('kamakahonu'), YMD, { swan: calmSwan, wind: calmWind, alerts });
-  assert.equal(c.verdict, 'EXPERIENCED');
+  assert.equal(c.verdict, 'GO');
   assert.match(c.reasons.join(' '), /runoff after heavy rain/);
+  const rip = [{ event: 'Rip Current Statement', ugc: ['HIZ023'], effective: '2026-12-20T00:00:00Z', expires: '2026-12-21T00:00:00Z' }];
+  assert.equal(E.decideSpot(spot('kamakahonu'), YMD, { swan: calmSwan, wind: calmWind, alerts: rip }).verdict, 'EXPERIENCED');
 });
 
 test('with no wave model and no surf forecast there is no call', () => {

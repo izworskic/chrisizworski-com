@@ -43,6 +43,10 @@ jobs:
       # against the real servers, but only main publishes.
       - name: Read the sources
         run: node scripts/big-island-snorkel/refresh.mjs --out "$RUNNER_TEMP/big-island-snorkel"
+      # On branches, print the reading so a reviewer can check it without downloading.
+      - name: Print the reading (branches only)
+        if: github.ref != 'refs/heads/main'
+        run: echo "SNORKEL_JSON $(cat "$RUNNER_TEMP/big-island-snorkel/west-hawaii.json")"
       - name: Publish one data commit to big-island-snorkel-data (not main)
         if: github.ref == 'refs/heads/main'
         uses: actions/github-script@v7
