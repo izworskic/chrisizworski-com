@@ -101,7 +101,7 @@ ${tideLine}
     tiles.on('tileerror', () => { errors += 1; if (errors === 6) mapNote('Map tiles are not loading right now. The spots and their calls are still correct, and every spot is in the list.'); });
     m.fitBounds(L.latLngBounds(E.SPOTS.map((s) => [s.lat, s.lon])), { padding: [24, 24] });
     E.SPOTS.forEach((s) => {
-      const mk = L.circleMarker([s.lat, s.lon], { radius: 9, weight: 2, color: '#fff', fillColor: COLOR.NO_CALL, fillOpacity: 1 }).addTo(m);
+      const mk = L.circleMarker([s.lat, s.lon], { className: `mk mk-${s.id}`, radius: 9, weight: 2, color: '#fff', fillColor: COLOR.NO_CALL, fillOpacity: 1 }).addTo(m);
       mk.bindTooltip(s.name, { direction: 'right', offset: [10, 0] });
       mk.on('click', () => select(s.id, { open: true, scroll: true }));
       map.markers[s.id] = mk;

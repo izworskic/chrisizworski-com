@@ -73,6 +73,9 @@ async function logShot(page, name, fullPage) {
       // Map: real tiles, one marker per spot, and an open detail for the selected spot.
       await page.waitForFunction(() => document.querySelectorAll('#map .leaflet-tile-loaded').length >= 4, null, { timeout: 20000 });
       const tiles = await page.locator('#map .leaflet-tile-loaded').count();
+      await page.waitForTimeout(600);
+      await logShot(page, `${size.name}-first`, false);
+      if (size.full) await logShot(page, `${size.name}-full`, true);
       const markers = await page.locator('#map path.leaflet-interactive').count();
       check(markers === E.SPOTS.length, `${size.name} map shows ${markers} markers`);
       check(await page.locator('#map .leaflet-control-attribution').count() === 1, `${size.name} map attribution`);
@@ -91,15 +94,18 @@ async function logShot(page, name, fullPage) {
       check((await page.locator('#spots .spot.selected').getAttribute('data-id')) === firstSel, `${size.name} back to A by keyboard`);
       check((await page.locator(`#d-${firstSel}`).isVisible()), `${size.name} A detail open again`);
       // Selecting from the map opens that spot in the list.
+      const target = E.SPOTS.filter((s) => s.id !== firstSel && s.id !== other).pop().id;
       await page.locator('#map').scrollIntoViewIfNeeded();
-      await page.locator('#map path.leaflet-interactive').nth(0).click({ force: true });
+      await page.waitForTimeout(400);
+      const box = await page.locator(`#map path.mk-${target}`).boundingBox();
+      await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+      await page.waitForTimeout(300);
       const fromMap = await page.locator('#spots .spot.selected').getAttribute('data-id');
-      check(fromMap !== firstSel && (await page.locator(`#d-${fromMap}`).isVisible()), `${size.name} map click selects and opens a spot (${fromMap})`);
+      check(fromMap === target && (await page.locator(`#d-${target}`).isVisible()), `${size.name} map click on ${target} selected ${fromMap}`);
       await page.locator(`#spot-${firstSel} button.row`).click();
       await page.evaluate(() => window.scrollTo(0, 0));
       await page.screenshot({ path: path.join(out, `${size.name}-today.png`), fullPage: true });
-      await logShot(page, `${size.name}-first`, false);
-      if (size.full) await logShot(page, `${size.name}-full`, true);
+
       // Tomorrow
       await page.locator('#days [data-ymd]').nth(1).click();
       check((await page.locator('#days [data-ymd]').nth(1).getAttribute('aria-pressed')) === 'true', `${size.name} tomorrow selected`);
