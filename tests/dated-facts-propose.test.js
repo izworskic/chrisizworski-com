@@ -852,13 +852,13 @@ test('unavailable unchanged source monitors remain warnings, but changed facts s
       effectiveDates: [{ from: '2027-01-01', expect: 'scheduled toll rates' }],
     },
   };
-  fixture.baseData.facts.unavailable-warning = structuredClone(warningFact);
-  fixture.proposalData.facts.unavailable-warning = structuredClone(warningFact);
+  fixture.baseData.facts['unavailable-warning'] = structuredClone(warningFact);
+  fixture.proposalData.facts['unavailable-warning'] = structuredClone(warningFact);
   fixture.sourceEvidence['https://example.invalid/indiana'] = null;
   let payload = await rebuildArtifactFixture(fixture);
   assert.doesNotThrow(() => validateProposalArtifacts(payload));
 
-  fixture.proposalData.facts.unavailable-warning.lastVerified = fixture.expectedBakeDay;
+  fixture.proposalData.facts['unavailable-warning'].lastVerified = fixture.expectedBakeDay;
   payload = await rebuildArtifactFixture(fixture);
   assert.throws(() => validateProposalArtifacts(payload), /changed future schedule entry.*no readable source-text monitor/i);
 });
