@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import {normalizeOpenTrailFeature,normalizeRestrictionFeature} from '../lib/snowmobile/sources.mjs';
 import {
   evaluateRouteBreak,
   extractDnrSnowmobileReroute,
@@ -14,8 +15,8 @@ const NOW=Date.parse('2026-12-13T12:00:00.000Z');
 const RECENT=Date.parse('2026-12-10T22:10:20.000Z');
 const line=(x0,x1,y=46.47)=>({type:'LineString',coordinates:[[x0,y],[x0+(x1-x0)/2,y+0.001],[x1,y]]});
 const corridor=resolveRouteBreakCorridor('keweenaw-copper-country','Bruce Crossing','up8-agate-falls');
-const trail=(id,name,geometry,extra={})=>({type:'Feature',properties:{GlobalID:id,Unique_ID:id,TrailNamePrimary:name,SnowmobileName:name,County:'Ontonagon',OpenClosedStatusSnowmobile:'Open',last_edited_date:RECENT,...extra},geometry});
-const closure=(id,name,geometry,extra={})=>({type:'Feature',properties:{GlobalID:id,Snowmobile:'Snowmobile',TrailNamePrimary:name,County:'Ontonagon',OpenClosedStatusSnowmobile:'Temporarily Closed Due To Bridge Maintenance Or Repair',last_edited_date:RECENT,...extra},geometry});
+const trail=(id,name,geometry,extra={})=>normalizeOpenTrailFeature({type:'Feature',properties:{GlobalID:id,TrailNamePrimary:name,SnowmobileName:name,County:'Ontonagon',OpenClosedStatusSnowmobile:'Open',last_edited_date:RECENT,...extra},geometry});
+const closure=(id,name,geometry,extra={})=>normalizeRestrictionFeature({type:'Feature',properties:{GlobalID:id,Snowmobile:'Snowmobile',TrailNamePrimary:name,County:'Ontonagon',OpenClosedStatusSnowmobile:'Temporarily Closed Due To Bridge Maintenance Or Repair',last_edited_date:RECENT,...extra},geometry});
 const freshEvidence=(trailFeatures,closureFeatures=[])=>({
   trailFeatures,
   closureFeatures,

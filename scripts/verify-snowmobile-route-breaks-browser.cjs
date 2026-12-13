@@ -37,7 +37,7 @@ function payload(verdict){
     verdict:verdict,label:'NO LISTED CLOSURE ON THIS CORRIDOR',
     message:'The current Michigan DNR temporary-closure query returned no matching closure for UP 107 in Ontonagon County.',
     caveat:'No listed closure does not mean open, groomed, or safe. This result does not verify trail opening, grooming, snow cover, or riding safety.',
-    evidence:{routeSegmentCount:5,closureFeatureCount:0},
+    evidence:{routeSegmentCount:5,closureCandidateCount:0,matchedClosureCount:0},
     detour:null
   });
   return Object.assign({},baseData,{

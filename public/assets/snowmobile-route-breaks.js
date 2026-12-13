@@ -32,7 +32,7 @@
     return new Intl.DateTimeFormat('en-US',{month:'short',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit',timeZoneName:'short'}).format(d);
   }
   function ageLabel(days){
-    if(!Number.isFinite(Number(days)))return 'age unavailable';
+    if(days===null||days===undefined||days===''||!Number.isFinite(Number(days)))return 'age unavailable';
     const n=Number(days);
     return n===0?'less than 1 day old':n+' day'+(n===1?'':'s')+' old';
   }
@@ -53,7 +53,7 @@
       detail+='<p><strong>DNR notice:</strong> published '+esc(dateLabel(evidence.noticePublishedAt))+'; feature-record comment '+esc(dateLabel(evidence.noticeDates&&evidence.noticeDates.lastDate))+'; record last edited '+esc(dateLabel(evidence.recordLastEditedAt))+' ('+esc(ageLabel(evidence.recordAgeDays))+').</p>';
     }
     if(verdict==='NO_LISTED_CLOSURE'){
-      detail+='<p><strong>Match:</strong> '+esc(String(evidence.closureFeatureCount||0))+' matching closure records across '+esc(String(evidence.routeSegmentCount||0))+' DNR trail segments in the selected corridor.</p>';
+      detail+='<p><strong>Match:</strong> '+esc(String(evidence.matchedClosureCount||0))+' matched closure records; '+esc(String(evidence.closureCandidateCount||0))+' DNR closure records checked against '+esc(String(evidence.routeSegmentCount||0))+' trail segments in the selected corridor.</p>';
     }
     let detour='';
     if(data&&data.detour&&Array.isArray(data.detour.trails)&&data.detour.trails.length){
