@@ -22,17 +22,20 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   guard:
     if: ${{ (github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success') && (github.event_name != 'push' || github.actor != 'github-actions[bot]') }}
+    permissions:
+      contents: read
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
         with:
           ref: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.sha || 'main' }}
           fetch-depth: 0
+          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -58,27 +61,48 @@ jobs:
           if(!hawaii.includes('data-tool-id="kilauea-live"')) throw new Error('Kilauea is not in Hawaii region');
           const page=fs.readFileSync('public/synced-national-tools/kilauea-live/index.html','utf8');
           const title=page.match(/<title>(.*?)<\/title>/)?.[1]||'';
-          if(title!=='Kīlauea Live: Should You Go Now? | Chris Izworski') throw new Error(`Unexpected title: ${title}`);
-          if(title.length>60) throw new Error(`Title exceeds 60 characters: ${title.length}`);
+          if(title!=='Kīlauea Live: Should You Go Now? | Chris Izworski') throw new Error('Unexpected title: '+title);
+          if(title.length>60) throw new Error('Title exceeds 60 characters: '+title.length);
           if(!page.includes('twitter:card" content="summary_large_image"')) throw new Error('summary_large_image missing');
           if(!page.includes('twitter:image')||!page.includes('og:image')) throw new Error('Social image metadata missing');
           const schema=JSON.parse(page.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]);
           for(const type of ['ImageObject','WebApplication','BreadcrumbList']){
-            if(!schema['@graph'].some(x=>x['@type']===type)) throw new Error(`${type} schema missing`);
+            if(!schema['@graph'].some(x=>x['@type']===type)) throw new Error(type+' schema missing');
           }
           NODE
 
+  publish:
+    if: needs.guard.result == 'success' && github.event_name != 'pull_request'
+    needs: guard
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Enforce trusted main placement and metadata
+        run: node scripts/ensure-kilauea-discovery.mjs "$GITHUB_WORKSPACE"
       - name: Commit guarded production files
-        if: ${{ github.event_name != 'pull_request' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
         shell: bash
         run: |
           set -euo pipefail
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git config --local core.hooksPath /dev/null
           git add public/synced-national-tools/index.html public/synced-national-tools/kilauea-live/index.html
           if git diff --cached --quiet; then
             echo 'Kilauea discovery and metadata already current.'
             exit 0
           fi
-          git commit -m 'Keep Kilauea discoverable in Hawaii'
-          git push origin HEAD:main
+          gh auth setup-git
+          git -c core.hooksPath=/dev/null commit -m 'Keep Kilauea discoverable in Hawaii'
+          git -c core.hooksPath=/dev/null push origin HEAD:main
+

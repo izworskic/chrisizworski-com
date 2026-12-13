@@ -10,8 +10,10 @@ const { pathToFileURL } = require('node:url');
 const repoRoot = path.join(__dirname, '..');
 const workflowPath = path.join(repoRoot, '.github/workflows/dated-facts-watch.yml');
 const validatorPath = path.join(repoRoot, 'scripts/validate-dated-facts-proposal.mjs');
+const verifierPath = path.join(repoRoot, 'scripts/verify-dated-facts-artifact.mjs');
 const workflow = fs.readFileSync(workflowPath, 'utf8');
 const validatorSource = fs.readFileSync(validatorPath, 'utf8');
+const verifierSource = fs.readFileSync(verifierPath, 'utf8');
 
 function createFixture() {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'dated-facts-publisher-boundary-'));
@@ -36,6 +38,7 @@ function createFixture() {
   fs.mkdirSync(path.join(root, 'public/assets'), { recursive: true });
   fs.writeFileSync(path.join(root, 'scripts/dated-facts.mjs'), trustedModule);
   fs.writeFileSync(path.join(root, 'scripts/validate-dated-facts-proposal.mjs'), validatorSource);
+  fs.writeFileSync(path.join(root, 'scripts/verify-dated-facts-artifact.mjs'), verifierSource);
   fs.writeFileSync(path.join(root, 'data/dated-facts/facts.json'), JSON.stringify(baseData, null, 2) + '\n');
   fs.writeFileSync(path.join(root, 'public/assets/dated-facts-data.js'), 'module.exports = { baseline: true };\n');
   fs.writeFileSync(path.join(root, 'package.json'), '{"name":"dated-facts-boundary-fixture"}\n');
@@ -73,17 +76,43 @@ function applyCached(fixture, patchPath) {
   fixture.git('apply', '--cached', patchPath);
 }
 
-function runValidator(fixture) {
+function runValidator(fixture, patchPath) {
+  const env = {
+    ...process.env,
+    BAKE_DAY: '2026-12-13',
+    TRUSTED_IMPORT_MARKER: fixture.trustedMarker,
+    ARTIFACT_MARKER: fixture.artifactMarker,
+    GITHUB_SHA: fixture.git('rev-parse', 'HEAD').trim(),
+  };
+  if (patchPath) {
+    env.TEST_RESULT = 'passed';
+    env.PROPOSAL_PATCH_PATH = patchPath;
+    env.VALIDATION_MANIFEST_OUT = path.join(fixture.root, 'validated-manifest.json');
+  }
   return spawnSync(process.execPath, [
     path.join(fixture.root, 'scripts/validate-dated-facts-proposal.mjs'),
   ], {
     cwd: fixture.root,
     encoding: 'utf8',
+    env,
+  });
+}
+
+function verifyArtifact(fixture, patchPath) {
+  fixture.git('config', 'core.hooksPath', '/dev/null');
+  const manifestPath = path.join(fixture.root, 'validated-manifest.json');
+  const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
+  return spawnSync(process.execPath, [
+    path.join(fixture.root, 'scripts/verify-dated-facts-artifact.mjs'),
+    manifestPath,
+    patchPath,
+  ], {
+    cwd: fixture.root,
+    encoding: 'utf8',
     env: {
       ...process.env,
-      BAKE_DAY: '2026-12-13',
-      TRUSTED_IMPORT_MARKER: fixture.trustedMarker,
-      ARTIFACT_MARKER: fixture.artifactMarker,
+      GITHUB_SHA: fixture.git('rev-parse', 'HEAD').trim(),
+      EXPECTED_VALIDATED_TREE: manifest.validatedTree,
     },
   });
 }
@@ -212,51 +241,88 @@ test('valid regular-file data proposal reaches only the trusted semantic validat
       fs.writeFileSync(f.assetPath, 'module.exports = { proposal: true };\n');
     });
     applyCached(fixture, patchPath);
-    const result = runValidator(fixture);
+    const result = runValidator(fixture, patchPath);
     assert.equal(result.status, 0, result.stdout + result.stderr);
     assert.match(result.stdout, /Semantic artifact validation passed/);
     assert.equal(fs.readFileSync(fixture.trustedMarker, 'utf8'), 'trusted main module imported');
     assert.equal(fs.existsSync(fixture.artifactMarker), false);
+    const manifest = JSON.parse(fs.readFileSync(path.join(fixture.root, 'validated-manifest.json'), 'utf8'));
+    assert.equal(manifest.schemaVersion, 1);
+    assert.equal(manifest.baseSha, fixture.git('rev-parse', 'HEAD').trim());
+    assert.equal(manifest.validatedTree, fixture.git('write-tree').trim());
+    assert.equal(manifest.semanticValidation, 'passed');
+    assert.equal(manifest.proposalPatchSha256.length, 64);
+    const verified = verifyArtifact(fixture, patchPath);
+    assert.equal(verified.status, 0, verified.stdout + verified.stderr);
+    assert.match(verified.stdout, /Immutable dated-facts artifact verified/);
   } finally {
     fixture.cleanup();
   }
 });
 
-test('workflow keeps the index-only validation step uncredentialed and gates credentialed publication', () => {
+test('PDF parsing and semantic validation are confined to the read-only job; publisher verifies an immutable result', () => {
   const codeowners = fs.readFileSync(path.join(repoRoot, '.github/CODEOWNERS'), 'utf8');
   assert.ok(codeowners.includes('/scripts/validate-dated-facts-proposal.mjs @izworskic'),
-    'the trusted publisher validator must remain code-owner protected');
+    'the trusted semantic validator must remain code-owner protected');
+  assert.ok(codeowners.includes('/scripts/verify-dated-facts-artifact.mjs @izworskic'),
+    'the publisher artifact verifier must remain code-owner protected');
 
+  const watchJob = workflow.split(/\n  publish:\n/)[0];
+  const publishJob = workflow.split(/\n  publish:\n/)[1] || '';
+  assert.match(watchJob, /permissions:\n      contents: read/);
+  assert.match(watchJob, /node scripts\/validate-dated-facts-proposal\.mjs/);
+  assert.match(watchJob, /VALIDATION_MANIFEST_OUT: validated-manifest\.json/);
+  assert.match(watchJob, /actions\/upload-artifact@v4/);
+  assert.match(watchJob, /name: dated-facts-validated/);
+  assert.doesNotMatch(watchJob, /GH_TOKEN:/);
+  assert.doesNotMatch(watchJob, /contents: write|issues: write|pull-requests: write/);
 
-  const validationStep = workflow
-    .split('- name: Validate downloaded proposal patch as data (no write credentials)')[1]
-    ?.split('- name: Publish validated proposal to the single proposal branch')[0] || '';
-  const publishStep = workflow
-    .split('- name: Publish validated proposal to the single proposal branch')[1]
-    ?.split('- name: Open, update or close the tracking issue')[0] || '';
-
-  assert.ok(validationStep, 'an uncredentialed validation step is required');
-  assert.match(validationStep, /git apply --check --cached/);
-  assert.match(validationStep, /git apply --cached/);
-  assert.match(validationStep, /git diff --cached --summary/);
-  assert.match(validationStep, /node scripts\/validate-dated-facts-proposal\.mjs/);
-  assert.doesNotMatch(validationStep, /GH_TOKEN/);
-  assert.doesNotMatch(validationStep, /git apply --index/);
-  assert.ok(publishStep, 'a separate publication step is required');
-  assert.match(publishStep, /if: steps\.validate\.outputs\.validated == 'true'/);
-  assert.match(publishStep, /GH_TOKEN:/);
-  assert.match(publishStep, /VALIDATED_TREE/);
-  assert.match(publishStep, /git write-tree/);
-  assert.match(publishStep, /test "\$current" = "\$GITHUB_SHA"/);
-  assert.match(publishStep, /git push --force-with-lease/);
+  assert.match(publishJob, /permissions:\n      actions: read\n      contents: write/);
+  assert.match(publishJob, /persist-credentials: false/);
+  assert.match(publishJob, /actions\/artifacts\/\$ARTIFACT_ID\/zip/);
+  assert.match(publishJob, /sha256sum/);
+  assert.match(publishJob, /unzip -Z1/);
+  assert.match(publishJob, /node scripts\/verify-dated-facts-artifact\.mjs/);
+  assert.match(publishJob, /core\.hooksPath \/dev\/null/);
+  assert.match(publishJob, /push --force-with-lease/);
+  assert.doesNotMatch(publishJob, /poppler-utils|pdftotext|node scripts\/validate-dated-facts-proposal\.mjs/);
+  assert.doesNotMatch(publishJob, /cat prepared\/proposal\.md|cat prepared\/report\.md/);
   assert.equal((workflow.match(/persist-credentials: false/g) || []).length, 2,
-    'neither checkout may persist a repository token into git config');
+    'both fresh checkouts must opt out of persisted credentials');
 
-  const validationSource = fs.readFileSync(validatorPath, 'utf8');
-  const pathCheck = validationSource.indexOf('const changedPaths = validateStagedPatch(baseData);');
-  const semanticImport = validationSource.indexOf("await import('./dated-facts.mjs')");
+  const pathCheck = validatorSource.indexOf('const changedPaths = validateStagedPatch(baseData);');
+  const semanticImport = validatorSource.indexOf("await import('./dated-facts.mjs')");
+  const manifestWrite = validatorSource.indexOf('VALIDATION_MANIFEST_OUT');
   assert.ok(pathCheck >= 0 && semanticImport > pathCheck,
     'the trusted semantic module must be imported only after staged path/status/mode validation');
-  assert.doesNotMatch(validationSource, /GH_TOKEN/);
-  assert.doesNotMatch(validationSource, /import\(['"]\.\.\/public\/assets\/dated-facts-data\.js/);
+  assert.ok(manifestWrite > semanticImport,
+    'the immutable validation manifest must be written only after semantic validation');
+  assert.doesNotMatch(validatorSource, /GH_TOKEN/);
+  assert.doesNotMatch(validatorSource, /import\(['"]\.\.\/public\/assets\/dated-facts-data\.js/);
+
+  assert.doesNotMatch(verifierSource, /dated-facts\.mjs|pdftotext|execFileSync\(['"]pdftotext/);
+  assert.match(verifierSource, /proposalPatchSha256/);
+  assert.match(verifierSource, /validatedTree/);
+  assert.match(verifierSource, /core\.hooksPath/);
+});
+
+test('publisher artifact verifier rejects a patch changed after read-only validation', () => {
+  const fixture = createFixture();
+  try {
+    const patchPath = makePatch(fixture, (f) => {
+      const data = JSON.parse(fs.readFileSync(f.factsPath, 'utf8'));
+      data.about = 'validated proposal';
+      fs.writeFileSync(f.factsPath, JSON.stringify(data, null, 2) + '\n');
+      fs.writeFileSync(f.assetPath, 'module.exports = { proposal: true };\n');
+    });
+    applyCached(fixture, patchPath);
+    const validation = runValidator(fixture, patchPath);
+    assert.equal(validation.status, 0, validation.stdout + validation.stderr);
+    fs.appendFileSync(patchPath, '# tampered after validation\n');
+    const verified = verifyArtifact(fixture, patchPath);
+    assert.notEqual(verified.status, 0, verified.stdout + verified.stderr);
+    assert.match(verified.stderr, /proposal patch digest mismatch/);
+  } finally {
+    fixture.cleanup();
+  }
 });

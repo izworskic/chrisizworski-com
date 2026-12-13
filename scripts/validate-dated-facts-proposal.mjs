@@ -5,6 +5,8 @@
  * working tree, and this script imports the semantic validator only after the
  * staged paths, statuses and file modes have passed the allowlist.
  */
+import fs from 'node:fs';
+import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 
 function git(args) {
@@ -96,6 +98,37 @@ const result = validateProposalArtifacts({
   expectedBakeDay,
   sourceEvidence,
 });
+const manifestPath = process.env.VALIDATION_MANIFEST_OUT;
+if (manifestPath) {
+  const patchPath = process.env.PROPOSAL_PATCH_PATH;
+  const testResult = process.env.TEST_RESULT;
+  if (!patchPath) reject('PROPOSAL_PATCH_PATH is required when sealing a validated result');
+  if (!['passed', 'failed'].includes(testResult)) reject('TEST_RESULT must be passed or failed');
+  const patchStat = fs.lstatSync(patchPath);
+  if (!patchStat.isFile() || patchStat.isSymbolicLink()) reject('proposal patch must be a regular file');
+  const patchBytes = fs.readFileSync(patchPath);
+  const sha256 = (value) => createHash('sha256').update(value).digest('hex');
+  const baseSha = git(['rev-parse', 'HEAD']).trim();
+  if (process.env.GITHUB_SHA && process.env.GITHUB_SHA !== baseSha) {
+    reject('validation checkout does not match the workflow commit');
+  }
+  const files = Object.fromEntries(
+    [...changedPaths].sort().map((file) => [file, sha256(Buffer.from(read(':' + file), 'utf8'))])
+  );
+  const manifest = {
+    schemaVersion: 1,
+    baseSha,
+    bakeDay: expectedBakeDay,
+    tests: testResult,
+    semanticValidation: 'passed',
+    validatedTree: git(['write-tree']).trim(),
+    proposalPatchSha256: sha256(patchBytes),
+    changedPaths: [...changedPaths].sort(),
+    files,
+  };
+  fs.writeFileSync(manifestPath, JSON.stringify(manifest, null, 2) + '\n', { flag: 'wx' });
+}
+
 process.stdout.write(
   'Semantic artifact validation passed: ' + result.changedFacts +
   ' fact(s), ' + result.changedPaths.length +

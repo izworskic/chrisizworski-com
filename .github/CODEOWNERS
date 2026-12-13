@@ -5,3 +5,4 @@
 /scripts/validate-dated-facts-proposal.mjs @izworskic
 /data/dated-facts/ @izworskic
 /tests/dated-facts*.test.js @izworskic
+/scripts/verify-dated-facts-artifact.mjs @izworskic
