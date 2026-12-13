@@ -18,6 +18,7 @@ jobs:
       OMP_NUM_THREADS: '2'
       OPENBLAS_NUM_THREADS: '2'
       HF_HUB_DISABLE_TELEMETRY: '1'
+      ONNX_PROVIDER: CPUExecutionProvider
     steps:
       - uses: actions/checkout@v4
         with:
@@ -32,7 +33,7 @@ jobs:
           python -m unittest discover -s experiments/podcast-production -p 'test_*.py'
           python experiments/podcast-production/produce.py --script experiments/podcast-production/rehearsal.txt --backend espeak --output "$RUNNER_TEMP/podcast-pilot/baseline"
       - name: Install isolated neural pilot dependencies
-        run: python -m pip install 'kokoro-onnx==0.4.9' 'soundfile==0.13.1'
+        run: python -m pip install 'kokoro-onnx==0.6.1' 'soundfile==0.13.1'
       - name: Download and verify fixed upstream ONNX assets
         run: |
           mkdir -p "$RUNNER_TEMP/podcast-model"
@@ -47,6 +48,24 @@ jobs:
           common=(--script experiments/podcast-production/rehearsal.txt --backend kokoro --voices "$RUNNER_TEMP/podcast-model/voices.bin")
           python experiments/podcast-production/produce.py "${common[@]}" --model "$RUNNER_TEMP/podcast-model/model.onnx" --voice am_michael --output "$RUNNER_TEMP/podcast-pilot/kokoro-full"
           python experiments/podcast-production/produce.py "${common[@]}" --model "$RUNNER_TEMP/podcast-model/model-int8.onnx" --quantized --voice am_michael --output "$RUNNER_TEMP/podcast-pilot/kokoro-int8"
+      - name: Install CPU transcription verifier
+        run: python -m pip install 'faster-whisper==1.2.1'
+      - name: Acquire revision-pinned ASR model
+        run: |
+          mkdir -p "$RUNNER_TEMP/podcast-asr"
+          cd "$RUNNER_TEMP/podcast-asr"
+          base=https://huggingface.co/Systran/faster-whisper-base.en/resolve/3d3d5dee26484f91867d81cb899cfcf72b96be6c
+          curl --fail --location --max-time 180 --max-filesize 160000000 "$base/model.bin" -o model.bin
+          printf '%s\n' '2a166925539a16005f14ff328359f9b9adb9dc4fb631bb3b227526862e93e2ef  model.bin' | sha256sum --check --strict
+          for f in config.json tokenizer.json vocabulary.txt; do
+            curl --fail --location --max-time 60 --max-filesize 5000000 "$base/$f" -o "$f"
+          done
+      - name: Measure unprompted transcript alignment (pilot only)
+        env:
+          HF_HUB_OFFLINE: '1'
+          TRANSFORMERS_OFFLINE: '1'
+        run: |
+          python experiments/podcast-production/verify_audio.py --model "$RUNNER_TEMP/podcast-asr" --root "$RUNNER_TEMP/podcast-pilot"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
