@@ -282,8 +282,9 @@ export function validateProposalArtifacts({
   // unrelated proposal. Any changed fact still needs fresh readable evidence.
   for (const [id, fact] of Object.entries(proposalData.facts || {})) {
     const monitoredSources = watchSources(fact);
-    const factChanged = !isDeepStrictEqual(baseData.facts?.[id], fact);
+    const baseSchedule = baseData.facts?.[id]?.schedule || [];
     for (const entry of (fact.schedule || []).filter((item) => item.from > expectedBakeDay)) {
+      const entryChanged = !isDeepStrictEqual(baseSchedule.find((item) => item.from === entry.from), entry);
       const candidates = monitoredSources.flatMap((source) =>
         (source.effectiveDates || [])
           .filter((check) => check.from === entry.from)
@@ -305,7 +306,7 @@ export function validateProposalArtifacts({
           "future schedule entry " + id + " " + entry.from);
         readable = true;
       }
-      if (!readable && factChanged) {
+      if (!readable && entryChanged) {
         reject("changed future schedule entry " + id + " " + entry.from + " has no readable source-text monitor");
       }
     }
