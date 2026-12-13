@@ -61,7 +61,7 @@ function check(v, m) { if (!v) throw new Error(m); }
       const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
       check(overflow <= 1, `${size.name} horizontal overflow ${overflow}px`);
       const sources = await page.locator('#sources').textContent();
-      const verdicts = await page.$$eval('#spots .spot', (els) => els.map((e) => `${e.querySelector('h3').textContent}: ${e.querySelector('.verdict').textContent}${e.querySelector('.when strong') ? ' ' + e.querySelector('.when strong').textContent : ''}`));
+      const verdicts = await page.$$eval('#spots .spot', (els) => els.map((e) => `${e.querySelector('h3').textContent}: ${e.querySelector('.verdict').textContent}${e.querySelector('.when strong') ? ' ' + e.querySelector('.when strong').textContent : ''} | ${[...e.querySelectorAll('.why li')].map((l) => l.textContent).join(' / ')}`));
       await page.screenshot({ path: path.join(out, `${size.name}-today.png`), fullPage: true });
       // Tomorrow
       await page.locator('#days [data-ymd]').nth(1).click();

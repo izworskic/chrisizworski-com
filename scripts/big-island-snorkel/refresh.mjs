@@ -163,13 +163,16 @@ export function seawardPoints(spot) {
   }
   return out;
 }
-async function fetchSwan(spot, startMs, endMs) {
+async function fetchSwan(spot, startMs, endMs, deadline) {
   const iso = (ms) => new Date(ms).toISOString().replace(/\.\d+Z$/, 'Z');
+  // The server either answers in a few seconds or stalls and returns 503; a retry then usually
+  // works. A point on land answers with no rows, and then the next point further out is tried.
   for (const [la, lo] of seawardPoints(spot)) {
     const q = new URLSearchParams();
     for (const v of ['shgt', 'pper', 'pdir']) q.append('var', v);
     q.set('latitude', la); q.set('longitude', lo); q.set('time_start', iso(startMs)); q.set('time_end', iso(endMs)); q.set('accept', 'csv');
-    const rows = parseSwanCsv(await get(`${URLS.swan}?${q}`, { ms: 25000, tries: 4, json: false, ua: false }));
+    if (Date.now() > deadline) throw new Error('wave model time budget used up');
+    const rows = parseSwanCsv(await get(`${URLS.swan}?${q}`, { ms: 15000, tries: 3, json: false, ua: false }));
     if (rows.length >= 24) return { point: [la, lo], rows };
   }
   throw new Error('no ocean model cell near this spot');
@@ -194,9 +197,10 @@ export async function build(now = Date.now()) {
   const gridCache = new Map();
   const [srf, alerts, stations] = await Promise.all([guard('srf', fetchSrf, status), guard('alerts', fetchAlerts, status), guard('tideStations', tideStations, status)]);
   const spots = {};
+  const swanDeadline = Date.now() + 6 * 60000; // whole-run budget for the wave model
   for (const s of E.SPOTS) {
     const st = {};
-    const swan = await guard('swan', () => fetchSwan(s, startMs, endMs), st);
+    const swan = await guard('swan', () => fetchSwan(s, startMs, endMs, swanDeadline), st);
     const wind = await guard('wind', () => fetchWind(s, gridCache), st);
     const station = stations ? stations.map((x) => ({ ...x, d: km([s.lat, s.lon], x.at) })).sort((a, b) => a.d - b.d)[0] : null;
     spots[s.id] = {
@@ -233,6 +237,12 @@ if (process.argv[1] && path.resolve(process.argv[1]) === path.resolve(new URL(im
   fs.writeFileSync(path.join(out, 'west-hawaii.json'), JSON.stringify(data));
   const s = data.sources;
   console.log(JSON.stringify({ generatedAt: data.generatedAt, srfIssued: data.srfIssued, swan: s.swan, wind: s.wind, srf: s.srf, alerts: s.alerts, tides: { ok: s.tides.ok, stations: s.tides.stations } }));
+  for (const a of data.alerts || []) console.log('alert', a.event, (a.ugc || []).join(' '));
+  for (const [id, x] of Object.entries(data.spots)) {
+    const peaks = {};
+    for (const [ms, hs] of x.swan || []) { const h = E.hstHour(ms); if (h < 7 || h > 16) continue; const d = E.hstYmd(ms); peaks[d] = Math.max(peaks[d] || 0, +(hs * 3.28084).toFixed(1)); }
+    console.log(id, 'daytime peak ft', JSON.stringify(peaks), 'srf', JSON.stringify(x.srf));
+  }
   for (const [id, x] of Object.entries(data.spots)) console.log(id, 'swanPoint', JSON.stringify(x.swanPoint), 'swanRows', x.swan?.length ?? 0, 'wind', x.wind?.length ?? 0, 'srfDays', x.srf ? Object.keys(x.srf).length : 0, 'tide', x.tideStation ? `${x.tideStation.id} ${x.tideStation.name} ${x.tideStation.km}km` : 'none', JSON.stringify(x.status));
   // Fail the run only when nothing useful came back, so a partial day still publishes.
   if (!s.swan.ok && !s.srf?.ok) process.exit(1);
