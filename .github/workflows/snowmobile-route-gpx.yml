@@ -16,6 +16,7 @@ on:
       - scripts/benchmark-snowmobile.mjs
       - tests/snowmobile-route-breaks.test.js
       - tests/snowmobile-route-breaks-foundry-adapter.mjs
+      - tests/snowmobile-watchlist.test.js
       - public/snowmobile/regions/**
       - scripts/generate-snowmobile-region-pages.mjs
       - scripts/verify-snowmobile-gpx-browser.cjs
@@ -61,6 +62,7 @@ jobs:
           node --check scripts/verify-snowmobile-route-breaks-browser.cjs
           node scripts/benchmark-snowmobile.mjs --check
           node --test tests/snowmobile-route-breaks.test.js
+          node --test tests/snowmobile-watchlist.test.js
           node tests/snowmobile-route-breaks-foundry-adapter.mjs --source-root . > /tmp/snowmobile-route-breaks-foundry.json
           node -e "const r=require('/tmp/snowmobile-route-breaks-foundry.json'); const failed=r.cases.filter(c=>!c.passed); console.log(JSON.stringify(r,null,2)); if(failed.length) process.exit(1)"
       - name: Start exact-source static site for DNR corridor browser acceptance
