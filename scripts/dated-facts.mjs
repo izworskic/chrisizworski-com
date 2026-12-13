@@ -867,7 +867,7 @@ async function cmdWatch() {
   }
   lines.push('', problems ? `${problems} fact(s) need a look.` : 'All sources still match.');
   const textOut = lines.join('\n');
-  if (opt('--out')) fs.writeFileSync(opt('--out'), `${textOut}\\n`);
+  if (opt('--out')) fs.writeFileSync(opt('--out'), `${textOut}\n`);
   if (opt('--snapshots-out')) {
     fs.writeFileSync(opt('--snapshots-out'), JSON.stringify(snapshotReport, null, 2) + '\n');
   }
@@ -1132,7 +1132,7 @@ async function cmdPropose() {
   }
   saveData(data);
   const out = lines.length ? lines.join('\n') : 'No proposals.';
-  if (opt('--out')) fs.writeFileSync(opt('--out'), `${out}\\n`);
+  if (opt('--out')) fs.writeFileSync(opt('--out'), `${out}\n`);
   console.log(out);
 }
 \nconst isMain = process.argv[1] && path.resolve(process.argv[1]) === path.resolve(THIS_FILE);
