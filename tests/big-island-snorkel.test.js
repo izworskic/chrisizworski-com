@@ -155,3 +155,33 @@ test('refresh helpers: SRF table, SWAN csv and seaward search', async () => {
   assert.equal(pts.length, 4);
   for (let i = 1; i < pts.length; i++) assert.ok(pts[i][1] < pts[i - 1][1], 'each try is further offshore');
 });
+
+test('hours without a wave reading never count as calm on wind alone', () => {
+  const oneRow = [{ ms: E.hourMs(YMD, 7), hs: 0.25, per: 10, dir: 300 }];
+  const c = E.decideSpot(spot('kahaluu'), YMD, { swan: oneRow, wind: calmWind });
+  assert.notEqual(c.verdict, 'GO');
+  assert.ok(c.hours.filter((h) => h.level === null).length >= 8);
+  // With a small surf forecast, the forecast stands in for the missing hours.
+  assert.equal(E.decideSpot(spot('kahaluu'), YMD, { swan: oneRow, wind: calmWind, srf: { lowFt: 1, highFt: 2 } }).verdict, 'GO');
+});
+
+test('a tsunami warning or advisory is Skip, even with no wave data', () => {
+  for (const event of ['Tsunami Warning', 'Tsunami Advisory']) {
+    const alerts = [{ event, ugc: ['HIZ023'], onset: '2026-12-20T00:00:00Z', ends: '2026-12-21T00:00:00Z' }];
+    assert.equal(E.decideSpot(spot('kahaluu'), YMD, { swan: calmSwan, wind: calmWind, alerts }).verdict, 'SKIP');
+    assert.equal(E.decideSpot(spot('kahaluu'), YMD, { alerts }).verdict, 'SKIP');
+  }
+});
+
+test('Mahukona stays Experienced only on a calm-morning day too', () => {
+  const wind = rows((h) => ({ mph: h >= 11 ? 18 : 4, dir: h >= 11 ? 270 : 90 }));
+  assert.equal(E.decideSpot(spot('mahukona'), YMD, { swan: calmSwan, wind }).verdict, 'EXPERIENCED');
+});
+
+test('the page lists every spot without JavaScript, with a map search', () => {
+  const html = require('node:fs').readFileSync(require('node:path').join(__dirname, '../public/big-island-snorkel/index.html'), 'utf8');
+  for (const s of E.SPOTS) {
+    assert.ok(html.includes(`id="static-${s.id}"`), `${s.id} static card`);
+    assert.ok(html.includes(encodeURIComponent(`${s.name.replace(/\s*\(.*\)/, '')}, Hawaii`)), `${s.id} map search`);
+  }
+});

@@ -124,7 +124,7 @@
   }
 
   // ---- alerts ----
-  const SURF_RE = /high surf (advisory|warning)/i;
+  const SURF_RE = /high surf (advisory|warning)|tsunami (warning|advisory)/i;
   const HAZARD_RE = /beach hazard|rip current|coastal flood|tsunami/i;
   const FLOOD_RE = /flood (advisory|warning|watch|statement)|flash flood/i;
   function alertsFor(spot, alerts, ymd) {
@@ -179,8 +179,10 @@
       const wv = waveLevel(nearest(input.swan, ms), spot);
       const wd = windLevel(spot, nearest(input.wind, ms));
       if (wv) haveWave = true;
-      const parts = [wv?.level, wd?.level].filter(finite);
-      hours.push({ hour: h, ms, level: parts.length ? Math.max(...parts) : null, wave: wv, wind: wd });
+      // Wind alone can make an hour worse but never calm: an hour needs a wave reading (or,
+      // below, the surf forecast) before it can count as calm.
+      const level = wv ? Math.max(wv.level, wd?.level ?? 0) : wd && wd.level > 0 ? wd.level : null;
+      hours.push({ hour: h, ms, level, wave: wv, wind: wd });
     }
     const alerts = alertsFor(spot, input.alerts, ymd);
     const surfAlert = alerts.find((a) => SURF_RE.test(a.event));
@@ -197,7 +199,11 @@
       else if (spot.shelter === 'partial' && srf.highFt >= RULES.srfPartialCautionFt) floor = 1;
     }
     if (hazard) floor = Math.max(floor, 1);
-    for (const h of hours) if (h.level !== null || floor) h.level = Math.max(h.level ?? 0, floor);
+    // An hour with no wave reading takes the surf forecast as its wave reading when there is one.
+    for (const h of hours) {
+      if (h.level === null && !srf) continue;
+      h.level = Math.max(h.level ?? 0, floor);
+    }
 
     let verdict;
     if (surfAlert) {
@@ -216,7 +222,7 @@
       else if (run.len >= RULES.earlyHours && hours[run.start].hour <= 10) verdict = 'GO_EARLY';
       else if (calm + caution >= RULES.earlyHours) verdict = 'EXPERIENCED';
       else verdict = 'SKIP';
-      if (verdict === 'GO' && spot.skill === 'experienced') verdict = 'EXPERIENCED';
+      if ((verdict === 'GO' || verdict === 'GO_EARLY') && spot.skill === 'experienced') verdict = 'EXPERIENCED';
     }
 
     // Explain with the strongest signals, in plain words.
