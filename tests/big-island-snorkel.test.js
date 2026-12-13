@@ -47,7 +47,7 @@ test('calm morning then onshore afternoon wind is Go early with a morning window
   const c = E.decideSpot(spot('kahaluu'), YMD, { swan: calmSwan, wind });
   assert.equal(c.verdict, 'GO_EARLY');
   assert.deepEqual(c.window, { start: 7, end: 11 });
-  assert.ok(c.reasons.some((r) => /Wind builds to about 18 mph by 11am, blowing onto this shore/.test(r)));
+  assert.ok(c.reasons.some((r) => /Wind blowing onto this shore builds to about 18 mph by 11am/.test(r)));
 });
 
 test('a High Surf Advisory for the zone is Skip, whatever the model says', () => {
@@ -59,12 +59,18 @@ test('a High Surf Advisory for the zone is Skip, whatever the model says', () =>
   assert.equal(E.decideSpot(spot('spencer'), YMD, { swan: calmSwan, wind: calmWind, alerts }).verdict, 'GO');
 });
 
-test('waves and long-period swell set the level', () => {
-  assert.equal(E.waveLevel({ hs: 0.3, per: 10 }).level, 0); // about 1 ft
-  assert.equal(E.waveLevel({ hs: 0.6, per: 10 }).level, 1); // about 2 ft
-  assert.equal(E.waveLevel({ hs: 1.0, per: 10 }).level, 2); // about 3.3 ft
-  assert.equal(E.waveLevel({ hs: 0.42, per: 10 }).level, 0); // 1.38 ft
-  assert.equal(E.waveLevel({ hs: 0.42, per: 16 }).level, 1); // same height, long period surges
+test('waves are judged against the coast record, with caps and a long-period nudge', () => {
+  const k = spot('kahaluu'), h = spot('hapuna');
+  assert.equal(E.waveLevel({ hs: 0.55, per: 10 }, k).level, 0); // 1.8 ft: below a normal Kona day
+  assert.equal(E.waveLevel({ hs: 0.68, per: 10 }, k).level, 0); // 2.2 ft, 62nd percentile
+  assert.equal(E.waveLevel({ hs: 0.68, per: 16 }, k).level, 1); // same height, long period
+  assert.equal(E.waveLevel({ hs: 0.8, per: 10 }, k).level, 1); // 2.6 ft is choppy on Kona...
+  assert.equal(E.waveLevel({ hs: 0.8, per: 10 }, h).level, 2); // ...and rough on sheltered Kohala's record
+  assert.equal(E.waveLevel({ hs: 0.3, per: 10 }, h).level, 0);
+  assert.equal(E.waveLevel({ hs: 1.6, per: 10 }, k).level, 2); // 5 ft cap
+  assert.equal(E.percentile('kona', 0.68), 62);
+  // A normal mid-December Kona morning (about 1.7 ft, 15 s) is not a choppy day.
+  assert.equal(E.waveLevel({ hs: 0.52, per: 15 }, k).level, 0);
 });
 
 test('moderate waves all day are Experienced only; big waves all day are Skip', () => {
@@ -73,7 +79,7 @@ test('moderate waves all day are Experienced only; big waves all day are Skip', 
   const big = rows(() => ({ hs: 1.4, per: 15, dir: 320 }));
   const c = E.decideSpot(spot('puako'), YMD, { swan: big, wind: calmWind });
   assert.equal(c.verdict, 'SKIP');
-  assert.match(c.reasons.join(' '), /from the NW, long-period swell/);
+  assert.match(c.reasons.join(' '), /4\.6 ft from the NW, bigger than nine days in ten on this coast; long-period swell/);
 });
 
 test('an experienced-only spot never shows a plain Go', () => {
@@ -86,10 +92,18 @@ test('a big surf forecast weighs on open spots more than sheltered ones', () => 
   const sheltered = E.decideSpot(spot('kahaluu'), YMD, { swan: calmSwan, wind: calmWind, srf });
   assert.equal(sheltered.verdict, 'EXPERIENCED');
   assert.match(sheltered.reasons.join(' '), /sheltered from much of it/);
-  // A 4 to 5 ft forecast leaves a sheltered spot alone but nudges an open one.
-  const mid = { lowFt: 3, highFt: 5 };
-  assert.equal(E.decideSpot(spot('kahaluu'), YMD, { swan: calmSwan, wind: calmWind, srf: mid }).verdict, 'GO');
-  assert.equal(E.decideSpot(spot('hapuna'), YMD, { swan: calmSwan, wind: calmWind, srf: mid }).verdict, 'EXPERIENCED');
+  // A 2 to 4 ft forecast nudges only open spots; 3 to 5 ft nudges partly sheltered ones too.
+  const four = { lowFt: 2, highFt: 4 }, five = { lowFt: 3, highFt: 5 };
+  const v = (id, srf) => E.decideSpot(spot(id), YMD, { swan: calmSwan, wind: calmWind, srf }).verdict;
+  assert.deepEqual([v('kahaluu', four), v('waialea', four), v('hapuna', four)], ['GO', 'GO', 'EXPERIENCED']);
+  assert.deepEqual([v('kahaluu', five), v('waialea', five), v('hapuna', five)], ['GO', 'EXPERIENCED', 'EXPERIENCED']);
+});
+
+test('strong offshore wind gets a push-out warning, not a chop note', () => {
+  const wind = rows(() => ({ mph: 24, dir: 90 }));
+  const c = E.decideSpot(spot('kahaluu'), YMD, { swan: calmSwan, wind });
+  assert.equal(c.verdict, 'EXPERIENCED');
+  assert.match(c.reasons.join(' '), /blows off this shore and can push swimmers and kayaks out to sea/);
 });
 
 test('a county flood advisory adds a runoff note without changing the call; a rip current statement makes it choppy', () => {
