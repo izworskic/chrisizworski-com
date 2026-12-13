@@ -59,13 +59,23 @@ test('no new fetch or tracking, UI loads before main client and preserves typed 
  assert.match(js,/STALE, not current/);
 });
 
-test('statewide map is the first section after the introduction, with one map and unchanged watchlist and controls',()=>{
+test('DNR corridor decision is first, with one statewide map and unchanged watchlist and controls',()=>{
  const html=readFileSync(new URL('../public/snowmobile/index.html',import.meta.url),'utf8');
- assert.equal((html.match(/id="state-map"/g)||[]).length,1);
- assert.match(html,/<p class="lede">[\s\S]*?<\/p>\s*<section class="panel" aria-labelledby="map-title">/);
+ const ledeStart=html.indexOf('<p class="lede">');
+ const ledeEnd=html.indexOf('</p>',ledeStart);
+ const decisionStart=html.indexOf('<section class="panel route-break-tool"');
+ const decisionForm=html.indexOf('id="route-break-form"');
+ const decisionEnd=html.indexOf('</section>',decisionStart);
+ const mapStart=html.indexOf('<section class="panel" aria-labelledby="map-title">');
  const map=html.indexOf('id="state-map"');
+ assert.ok(ledeStart>=0&&ledeEnd>ledeStart,'intro lede must exist');
+ assert.ok(decisionStart>ledeEnd,'corridor decision desk must immediately follow the introduction');
+ assert.ok(decisionForm>decisionStart&&decisionForm<decisionEnd,'region, town and corridor controls must be inside the decision desk');
+ assert.ok(decisionEnd>decisionForm&&mapStart>decisionEnd&&map>mapStart,'statewide map must remain below the corridor decision');
+ assert.equal((html.match(/id="state-map"/g)||[]).length,1,'exactly one statewide map must remain');
+ assert.equal((html.match(/id="route-break-form"/g)||[]).length,1,'exactly one corridor decision form must exist');
  for(const id of ['sled-watchlist','snow-town-query','compare-form','region-list']){
-  assert.ok(html.indexOf('id="'+id+'"')>map,id+' must follow the map');
+  assert.ok(html.indexOf('id="'+id+'"')>map,id+' must follow the statewide map');
  }
  assert.ok(html.indexOf('class="map-legend"')<html.indexOf('id="sled-watchlist"'));
 });
