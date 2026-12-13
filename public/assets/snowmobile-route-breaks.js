@@ -11,6 +11,8 @@
   if(!regionEl||!townEl||!corridorEl||!form||!resultEl)return;
 
   let townRows=[];
+  let optionsRequestId=0;
+  let checkRequestId=0;
   const endpointTowns=[
     {name:'Bruce Crossing',region:'keweenaw-copper-country'},
     {name:'Kenton',region:'keweenaw-copper-country'}
@@ -86,6 +88,7 @@
     });
   }
   function setStatus(message){if(statusEl)statusEl.textContent=message||'';}
+  function invalidateCheck(){checkRequestId+=1;resultEl.hidden=true;}
 
   function populateTowns(){
     const region=regionEl.value;
@@ -101,18 +104,21 @@
   }
 
   async function loadCorridors(){
+    const requestId=++optionsRequestId;
+    invalidateCheck();
     const region=regionEl.value;
     const town=townEl.value;
     corridorEl.innerHTML='<option value="">Checking DNR corridor coverage…</option>';
     corridorEl.disabled=true;
     submit.disabled=true;
-    resultEl.hidden=true;
     if(!town){setStatus('Choose a town to check corridor coverage.');return;}
+    setStatus('Checking verified corridor coverage…');
     try{
       const url='/api/snowmobile-route-breaks?mode=options&region='+encodeURIComponent(region)+'&town='+encodeURIComponent(town);
       const response=await fetch(url,{headers:{'Accept':'application/json'},cache:'no-store'});
       if(!response.ok)throw new Error('DNR corridor options unavailable ('+response.status+').');
       const data=await response.json();
+      if(requestId!==optionsRequestId||region!==regionEl.value||town!==townEl.value)return;
       const options=Array.isArray(data.options)?data.options:[];
       if(!options.length){
         corridorEl.innerHTML='<option value="">No verified corridor for this town yet</option>';
@@ -127,6 +133,7 @@
       submit.disabled=false;
       setStatus('DNR trail-segment matching is available for this selected corridor.');
     }catch(error){
+      if(requestId!==optionsRequestId||region!==regionEl.value||town!==townEl.value)return;
       corridorEl.innerHTML='<option value="">Corridor coverage unavailable</option>';
       renderUnverified('The corridor list could not be verified: '+String(error.message||error));
       setStatus('No current route verdict.');
@@ -139,6 +146,9 @@
     const town=townEl.value;
     const corridor=corridorEl.value;
     if(!town||!corridor){renderUnverified('Choose a supported town and DNR corridor. No closure conclusion is being made.');return;}
+    const requestId=++checkRequestId;
+    const selectionKey=[region,town,corridor].join('|');
+    const isCurrent=()=>requestId===checkRequestId&&selectionKey===[regionEl.value,townEl.value,corridorEl.value].join('|');
     submit.disabled=true;
     setStatus('Checking the current DNR trail and temporary-closure records…');
     resultEl.hidden=true;
@@ -146,19 +156,22 @@
       const url='/api/snowmobile-route-breaks?region='+encodeURIComponent(region)+'&town='+encodeURIComponent(town)+'&corridor='+encodeURIComponent(corridor);
       const response=await fetch(url,{headers:{'Accept':'application/json'},cache:'no-store'});
       const data=await response.json();
+      if(!isCurrent())return;
       if(!response.ok)throw new Error(data.message||'DNR corridor check failed ('+response.status+').');
       renderResult(data);
       setStatus(data.verdict==='UNVERIFIED'?'DNR evidence is unverified or stale; no current verdict.':'DNR corridor check complete. This is not a grooming or safety assessment.');
     }catch(error){
+      if(!isCurrent())return;
       renderUnverified('The DNR corridor check failed: '+String(error.message||error));
       setStatus('No current route verdict.');
     }finally{
-      submit.disabled=false;
+      if(isCurrent())submit.disabled=!corridorEl.value||corridorEl.disabled;
     }
   });
 
   regionEl.addEventListener('change',populateTowns);
   townEl.addEventListener('change',loadCorridors);
+  corridorEl.addEventListener('change',function(){invalidateCheck();submit.disabled=!corridorEl.value||corridorEl.disabled;});
 
   fetch('/data/snowmobile-trail-towns.json',{headers:{'Accept':'application/json'},cache:'no-store'})
     .then(response=>{if(!response.ok)throw new Error('town index unavailable');return response.json();})

@@ -71,14 +71,33 @@ async function main(){
       const page=await browser.newPage({viewport:{width,height:920},deviceScaleFactor:1});
       const pageErrors=[];
       page.on('pageerror',error=>pageErrors.push(String(error.message||error)));
+      let holdBruceOptions=false;
+      let releaseBruceOptions;
+      let resolveBruceOptionsHeld;
+      const bruceOptionsHeld=new Promise(resolve=>{resolveBruceOptionsHeld=resolve;});
+      let holdUp8Verdict=false;
+      let releaseUp8Verdict;
+      let resolveUp8VerdictHeld;
+      const up8VerdictHeld=new Promise(resolve=>{resolveUp8VerdictHeld=resolve;});
       await page.route('**/api/snowmobile-route-breaks*',async route=>{
         const url=new URL(route.request().url());
         if(url.searchParams.get('mode')==='options'){
-          const supported=url.searchParams.get('region')==='keweenaw-copper-country'&&['Bruce Crossing','Kenton'].includes(url.searchParams.get('town'));
+          const town=url.searchParams.get('town');
+          if(holdBruceOptions&&town==='Bruce Crossing'){
+            holdBruceOptions=false;
+            resolveBruceOptionsHeld();
+            await new Promise(resolve=>{releaseBruceOptions=resolve;});
+          }
+          const supported=url.searchParams.get('region')==='keweenaw-copper-country'&&['Bruce Crossing','Kenton'].includes(town);
           return route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({options:supported?options:[],message:'This town/region does not yet have a verified corridor-level DNR match. No closure conclusion is being made.'})});
         }
-        if(width===360)await new Promise(resolve=>setTimeout(resolve,650));
         const id=url.searchParams.get('corridor');
+        if(holdUp8Verdict&&id==='up8-agate-falls'){
+          holdUp8Verdict=false;
+          resolveUp8VerdictHeld();
+          await new Promise(resolve=>{releaseUp8Verdict=resolve;});
+        }
+        if(width===360)await new Promise(resolve=>setTimeout(resolve,650));
         const verdict=id==='up8-agate-falls'?'ROUTE_INTERRUPTED':(id==='up107-ontonagon'?'NO_LISTED_CLOSURE':(id==='up150-ontonagon'?'STALE_UNVERIFIED':'UNVERIFIED'));
         return route.fulfill({status:200,contentType:'application/json',body:JSON.stringify(payload(verdict))});
       });
@@ -147,9 +166,40 @@ async function main(){
       await page.screenshot({path:path.join(artifactDir,width+'-unverified.png'),fullPage:true});
       overflow=await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth);
       assert.ok(overflow<=1,'horizontal overflow at '+width+'px after unverified verdict: '+overflow+'px');
+      let staleOptionsIgnored=false;
+      let staleVerdictIgnored=false;
+      if(width===390){
+        holdBruceOptions=true;
+        await page.selectOption('#route-break-region','keweenaw-copper-country');
+        await bruceOptionsHeld;
+        await page.selectOption('#route-break-region','central-western-up');
+        await page.waitForFunction(()=>document.querySelector('#route-break-corridor')?.options[0]?.textContent==='No verified corridor for this town yet');
+        assert.equal(await page.locator('#route-break-submit').isDisabled(),true,'unsupported town must keep submit disabled after its current options response');
+        releaseBruceOptions();
+        await page.waitForTimeout(80);
+        assert.equal(await page.locator('#route-break-corridor').evaluate(el=>el.options[0]?.textContent),'No verified corridor for this town yet','late Bruce Crossing options must not overwrite the newer unsupported town');
+        assert.equal(await page.locator('#route-break-submit').isDisabled(),true,'late options must not enable submit for an unsupported town');
+        staleOptionsIgnored=true;
+
+        await page.selectOption('#route-break-region','keweenaw-copper-country');
+        await page.waitForFunction(()=>document.querySelector('#route-break-corridor')?.value==='up8-agate-falls'&&!document.querySelector('#route-break-submit')?.disabled);
+        holdUp8Verdict=true;
+        await page.click('#route-break-submit');
+        await up8VerdictHeld;
+        await page.selectOption('#route-break-corridor','up107-ontonagon');
+        await page.click('#route-break-submit');
+        await page.locator('#route-break-result h3').filter({hasText:'NO LISTED CLOSURE ON THIS CORRIDOR'}).waitFor();
+        releaseUp8Verdict();
+        await page.waitForTimeout(80);
+        const latestVerdict=await page.locator('#route-break-result h3').innerText();
+        assert.match(latestVerdict,/NO LISTED CLOSURE ON THIS CORRIDOR/,'late UP 8 verdict must not overwrite the newer UP 107 result');
+        assert.doesNotMatch(latestVerdict,/ROUTE INTERRUPTED/);
+        assert.equal(await page.locator('#route-break-submit').isDisabled(),false,'stale verdict finally must not leave the current corridor disabled');
+        staleVerdictIgnored=true;
+      }
       assert.equal(pageErrors.length,0,'browser errors at '+width+'px: '+pageErrors.join('; '));
-      viewportResults.push({width,decisionFirst:true,routeInterrupted:true,noListedClosureWarning:true,staleDowngrade:true,unverifiedCoverage:true,noUnofficialDetour:true,noSafetyGreenLight:true,keyboardActivation:true,slowNetworkLoading:width===360,horizontalOverflowPx:overflow,pageErrors:pageErrors.length});
-      console.log('PASS '+width+'px: decision-first picker, interrupted + DNR reroute, no-listed-closure warning, exact-boundary stale downgrade, unverified coverage, no horizontal overflow');
+      viewportResults.push({width,decisionFirst:true,routeInterrupted:true,noListedClosureWarning:true,staleDowngrade:true,unverifiedCoverage:true,noUnofficialDetour:true,noSafetyGreenLight:true,keyboardActivation:true,slowNetworkLoading:width===360,staleOptionsIgnored,staleVerdictIgnored,horizontalOverflowPx:overflow,pageErrors:pageErrors.length});
+      console.log('PASS '+width+'px: decision-first picker, three verdicts, DNR-only reroute, stale boundary, '+(width===390?'out-of-order response guards, ':'')+'no horizontal overflow');
       await page.close();
     }
     fs.writeFileSync(path.join(artifactDir,'acceptance.json'),JSON.stringify({base,widths:viewportResults},null,2));
