@@ -900,7 +900,9 @@ async function cmdWatch() {
   if (opt('--snapshots-out')) console.log('DATE_TEXT_SNAPSHOT_REPORT_BEGIN\n' + JSON.stringify(snapshotReport) + '\nDATE_TEXT_SNAPSHOT_REPORT_END');
   if (problems && flag('--strict')) process.exit(1);
 }
-\n\n// ---- Fix proposals -------------------------------------------------------
+
+
+// ---- Fix proposals -------------------------------------------------------
 // A figure is read off the source at the spot where the known figure sat:
 // watch.anchors maps a value key to the text just before it on the source.
 
@@ -1160,7 +1162,8 @@ async function cmdPropose() {
   if (opt('--out')) fs.writeFileSync(opt('--out'), `${out}\n`);
   console.log(out);
 }
-\nconst isMain = process.argv[1] && path.resolve(process.argv[1]) === path.resolve(THIS_FILE);
+
+const isMain = process.argv[1] && path.resolve(process.argv[1]) === path.resolve(THIS_FILE);
 if (isMain) {
   if (cmd === 'sync') cmdSync();
   else if (cmd === 'bake') cmdBake();
