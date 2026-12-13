@@ -14,6 +14,7 @@ on:
     paths:
       - 'data/dated-facts/**'
       - 'scripts/dated-facts.mjs'
+      - 'scripts/validate-dated-facts-proposal.mjs'
       - 'tests/dated-facts*.test.js'
       - '.github/workflows/dated-facts-watch.yml'
 permissions:
@@ -154,48 +155,9 @@ jobs:
           git apply --cached prepared/proposal.patch
           # Reject additions, deletions, renames and mode/type changes before importing code.
           test -z "$(git diff --cached --summary)"
-          # Validate paths before loading the trusted main validator.
-          node --input-type=module - <<'NODE'
-          import { execFileSync } from 'node:child_process';
-          const read = (spec) => execFileSync('git', ['show', spec], { encoding: 'utf8' });
-          const baseData = JSON.parse(read('HEAD:data/dated-facts/facts.json'));
-          const proposalData = JSON.parse(read(':data/dated-facts/facts.json'));
-          const fields = execFileSync('git', ['diff', '--cached', '--name-status', '--no-renames', '-z'], { encoding: 'utf8' })
-            .split('\0').filter(Boolean);
-          const changedPaths = [];
-          for (let i = 0; i < fields.length; i += 2) {
-            const status = fields[i], file = fields[i + 1];
-            if (status !== 'M') throw Error('Proposal may only modify existing files');
-            changedPaths.push(file);
-          }
-          const allowed = new Set(['data/dated-facts/facts.json', 'public/assets/dated-facts-data.js', ...Object.keys(baseData.pages)]);
-          for (const file of changedPaths) {
-            if (!allowed.has(file)) throw Error('Proposal changed an unauthorized path: ' + file);
-          }
-          if (!changedPaths.includes('data/dated-facts/facts.json')) throw Error('Proposal must modify facts.json');
-          const baseFiles = {
-            'data/dated-facts/facts.json': read('HEAD:data/dated-facts/facts.json'),
-            'public/assets/dated-facts-data.js': read('HEAD:public/assets/dated-facts-data.js'),
-          };
-          const proposalFiles = {
-            'data/dated-facts/facts.json': read(':data/dated-facts/facts.json'),
-            'public/assets/dated-facts-data.js': read(':public/assets/dated-facts-data.js'),
-          };
-          for (const file of Object.keys(baseData.pages)) {
-            baseFiles[file] = read('HEAD:' + file);
-            proposalFiles[file] = changedPaths.includes(file) ? read(':' + file) : baseFiles[file];
-          }
-          const { readProposalSourceEvidence, validateProposalArtifacts } = await import('./scripts/dated-facts.mjs');
-          const sourceEvidence = await readProposalSourceEvidence({
-            baseData, proposalData, expectedBakeDay: process.env.BAKE_DAY,
-          });
-          const result = validateProposalArtifacts({
-            baseData, proposalData, baseFiles, proposalFiles, changedPaths,
-            expectedBakeDay: process.env.BAKE_DAY, sourceEvidence,
-          });
-          process.stdout.write('Semantic artifact validation passed: ' + result.changedFacts +
-            ' fact(s), ' + result.changedPaths.length + ' generated path(s), bake day ' + result.expectedBakeDay + '.\n');
-          NODE
+          # This trusted main-checkout script rejects paths, statuses and modes before importing
+          # the semantic validator. The downloaded patch remains staged data only.
+          node scripts/validate-dated-facts-proposal.mjs
           echo "tree=$(git write-tree)" >> "$GITHUB_OUTPUT"
           echo "validated=true" >> "$GITHUB_OUTPUT"
       - name: Publish validated proposal to the single proposal branch
