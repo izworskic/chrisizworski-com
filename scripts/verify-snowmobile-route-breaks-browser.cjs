@@ -66,6 +66,8 @@ async function main(){
       });
       await page.goto(base+'/snowmobile/',{waitUntil:'domcontentloaded'});
       await page.waitForSelector('#route-break-form');
+      const ctaHeight=await page.locator('.route-break-inline-link').evaluate(el=>el.getBoundingClientRect().height);
+      assert.ok(ctaHeight>=44,'intro closure-check action is smaller than 44px at '+width+'px');
       await page.waitForFunction(()=>Array.from(document.querySelectorAll('#route-break-town option')).some(o=>o.value==='Bruce Crossing'));
       await page.selectOption('#route-break-region','keweenaw-copper-country');
       await page.selectOption('#route-break-town','Bruce Crossing');

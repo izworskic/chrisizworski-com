@@ -85,6 +85,29 @@ test('a source older than the 14-day freshness limit downgrades a would-be no-cl
   assert.equal(ROUTE_BREAK_STALE_DAYS,14);
 });
 
+
+test('the 14-day freshness boundary is exact: 14 days is current, anything older is stale',()=>{
+  const segment=trail('{UP107-A}','UP 107',line(-89.2,-89.18));
+  const corridor=resolveRouteBreakCorridor('keweenaw-copper-country','Bruce Crossing','up107-ontonagon');
+  const atBoundary=evaluateRouteBreak({
+    region:'keweenaw-copper-country',
+    town:'Bruce Crossing',
+    corridor,
+    evidence:{trailFeatures:[segment],closureFeatures:[],closureQueryOk:true,closureLayerLatestEdit:NOW-(14*86400000),trailLayerLatestEdit:RECENT},
+    now:NOW
+  });
+  const oneMillisecondOlder=evaluateRouteBreak({
+    region:'keweenaw-copper-country',
+    town:'Bruce Crossing',
+    corridor,
+    evidence:{trailFeatures:[segment],closureFeatures:[],closureQueryOk:true,closureLayerLatestEdit:NOW-(14*86400000)-1,trailLayerLatestEdit:RECENT},
+    now:NOW
+  });
+  assert.equal(atBoundary.verdict,'NO_LISTED_CLOSURE');
+  assert.equal(oneMillisecondOlder.verdict,'UNVERIFIED');
+  assert.ok(oneMillisecondOlder.freshness.sources.some(s=>s.stale));
+});
+
 test('missing trail geometry or missing dated source evidence is unverified, not closure-free',()=>{
   const noGeometry=trail('{UP107-A}','UP 107',null);
   const missingGeometry=evaluateRouteBreak({region:'keweenaw-copper-country',town:'Bruce Crossing',corridor:resolveRouteBreakCorridor('keweenaw-copper-country','Bruce Crossing','up107-ontonagon'),evidence:freshEvidence([noGeometry],[]),now:NOW});
