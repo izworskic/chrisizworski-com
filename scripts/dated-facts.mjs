@@ -10,15 +10,14 @@
  *        deploy shows the figures in force that day.
  *   node scripts/dated-facts.mjs audit [--date D] [--out FILE]
  *        list facts whose review is due or whose next scheduled change is near.
- *   node scripts/dated-facts.mjs watch [--out FILE]
- *        fetch each official source and confirm the expected figures still appear.
+ *   node scripts/dated-facts.mjs watch [--out FILE] [--snapshots-out FILE]
+ *        fetch each official source; compare monitored date-text snapshots and anchored figures.
  *   node scripts/dated-facts.mjs learn [--out FILE] [--write]
  *        for each source that still matches, record the text just before each figure
  *        (watch.anchors) so a later change can be read off the same spot.
  *   node scripts/dated-facts.mjs propose [--out FILE] [--date D]
- *        compare anchored figures on every readable source, read the new figures at their anchors
- *        and add a schedule entry for them. Used by the weekly workflow to open a fix PR
- *        for a person to check and merge; it never merges anything itself.
+ *        capture changed monitored source text for human review and propose anchored figure changes.
+ *        It never interprets effective-date prose or merges anything itself.
  *
  * Adds no route, function or dependency. Source of truth: data/dated-facts/facts.json.
  */
@@ -28,6 +27,7 @@ import { createRequire } from 'node:module';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import os from 'node:os';
+import { createHash } from 'node:crypto';
 import { isDeepStrictEqual } from 'node:util';
 
 const require = createRequire(import.meta.url);
@@ -209,6 +209,46 @@ function validateDerivedSchedules(data, reject, label) {
   }
 }
 
+function stripProposalWatchMutables(watch) {
+  const copy = structuredClone(watch || {});
+  delete copy.expect;
+  for (const check of copy.effectiveDates || []) delete check.textSnapshot;
+  for (const source of copy.sources || []) {
+    for (const check of source.effectiveDates || []) delete check.textSnapshot;
+  }
+  return copy;
+}
+
+function changedDateTextSnapshots(beforeFact, afterFact) {
+  const beforeSources = watchSources(beforeFact);
+  const afterSources = watchSources(afterFact);
+  const changed = [];
+  for (let i = 0; i < beforeSources.length; i += 1) {
+    const oldChecks = beforeSources[i].effectiveDates || [];
+    const newChecks = afterSources[i]?.effectiveDates || [];
+    for (let j = 0; j < oldChecks.length; j += 1) {
+      if (oldChecks[j].textSnapshot !== newChecks[j]?.textSnapshot) {
+        changed.push({ source: afterSources[i], check: newChecks[j] });
+      }
+    }
+  }
+  return changed;
+}
+
+function verifyCandidateTextSnapshot(source, check, sourceEvidence, reject, label) {
+  if (!source?.url || !/^https:\/\//.test(source.url) ||
+      typeof check?.textSnapshot !== 'string' || !TEXT_SNAPSHOT_PATTERN.test(check.textSnapshot)) {
+    reject(label + ' has no valid source-text snapshot');
+  }
+  const text = sourceEvidence?.[source.url];
+  if (typeof text !== 'string') reject(label + ' has no readable fresh source evidence');
+  const observed = dateTextSnapshot(check, text);
+  if (observed.fingerprint !== check.textSnapshot) {
+    reject(label + ' snapshot does not match freshly fetched source text at ' + source.url);
+  }
+  return observed;
+}
+
 export function validateProposalArtifacts({
   baseData, proposalData, baseFiles, proposalFiles, changedPaths, expectedBakeDay, sourceEvidence,
 }) {
@@ -236,33 +276,33 @@ export function validateProposalArtifacts({
   const baseIds = Object.keys(baseData.facts || {}).sort();
   const proposalIds = Object.keys(proposalData.facts || {}).sort();
   if (!isDeepStrictEqual(baseIds, proposalIds)) reject("fact identities changed");
-  // Check the proposed schedule, not just the trusted baseline: every future
-  // entry must still have a readable source-backed effective-date monitor.
+  // Every future entry must retain a source-backed text monitor. This proves
+  // coverage and freshness of the captured source text, not the legal meaning of
+  // its date wording; the draft remains subject to human review.
   for (const [id, fact] of Object.entries(proposalData.facts || {})) {
-    const trustedSources = watchSources(baseData.facts[id]);
+    const monitoredSources = watchSources(fact);
     for (const entry of (fact.schedule || []).filter((item) => item.from > expectedBakeDay)) {
-      const candidates = trustedSources.flatMap((source) =>
+      const candidates = monitoredSources.flatMap((source) =>
         (source.effectiveDates || [])
           .filter((check) => check.from === entry.from)
           .map((check) => ({ source, check })));
       const validCandidates = candidates.filter(({ source, check }) =>
         typeof source.url === "string" && /^https:\/\//.test(source.url) &&
-        typeof check.expect === "string" && check.expect.trim());
+        typeof check.expect === "string" && check.expect.trim() &&
+        typeof check.textSnapshot === "string" && TEXT_SNAPSHOT_PATTERN.test(check.textSnapshot));
       if (!validCandidates.length) {
-        reject("future schedule entry " + id + " " + entry.from + " has no source-backed effective-date monitor");
+        reject("future schedule entry " + id + " " + entry.from + " has no source-backed text monitor");
       }
-      let confirmed = false;
+      let readable = false;
       for (const { source, check } of validCandidates) {
         const text = sourceEvidence?.[source.url];
         if (typeof text !== "string") continue;
-        const problems = effectiveDateProblems(fact, { ...source, effectiveDates: [check] }, text);
-        if (problems.length) {
-          reject("future schedule entry " + id + " " + entry.from + " is not confirmed by " + source.url);
-        }
-        confirmed = true;
+        verifyCandidateTextSnapshot(source, check, sourceEvidence, reject,
+          "future schedule entry " + id + " " + entry.from);
+        readable = true;
       }
-      if (!confirmed) {
-        reject("future schedule entry " + id + " " + entry.from + " has no readable source-backed effective-date monitor");
+      if (!readable) {
+        reject("future schedule entry " + id + " " + entry.from + " has no readable source-backed text monitor");
       }
     }
   }
@@ -279,17 +319,16 @@ export function validateProposalArtifacts({
     }
     if (!isDeepStrictEqual(beforeImmutable, afterImmutable)) reject("immutable fact metadata changed for " + id);
 
-    const beforeWatch = { ...(before.watch || {}) };
-    const afterWatch = { ...(after.watch || {}) };
-    delete beforeWatch.expect;
-    delete afterWatch.expect;
-    if (!isDeepStrictEqual(beforeWatch, afterWatch)) reject("watch source/anchor/date-monitor configuration changed for " + id);
+    if (!isDeepStrictEqual(stripProposalWatchMutables(before.watch), stripProposalWatchMutables(after.watch))) {
+      reject("watch source/anchor/date-monitor configuration changed for " + id);
+    }
 
     const beforeSchedule = Array.isArray(before.schedule) ? before.schedule : [];
     const afterSchedule = Array.isArray(after.schedule) ? after.schedule : [];
     const scheduleChanged = !isDeepStrictEqual(beforeSchedule, afterSchedule);
     const verifiedChanged = before.lastVerified !== after.lastVerified;
     const expectChanged = !isDeepStrictEqual(before.watch?.expect, after.watch?.expect);
+    const snapshotChanges = changedDateTextSnapshots(before, after);
     if (!isIsoDay(after.lastVerified) || after.lastVerified > expectedBakeDay) {
       reject("lastVerified for " + id + " is invalid or later than the verified bake day");
     }
@@ -297,8 +336,15 @@ export function validateProposalArtifacts({
     const anchors = before.watch?.anchors;
     const anchorKeys = anchors && typeof anchors === "object" && !Array.isArray(anchors)
       ? Object.keys(anchors) : [];
-    if (!scheduleChanged && !verifiedChanged && !expectChanged) continue;
+    if (!scheduleChanged && !verifiedChanged && !expectChanged && !snapshotChanges.length) continue;
     changedFacts += 1;
+    for (const { source: snapshotSource, check } of snapshotChanges) {
+      verifyCandidateTextSnapshot(snapshotSource, check, sourceEvidence, reject,
+        "date-text proposal for " + id + " " + check?.from);
+    }
+    // A date-text-only proposal is intentionally review-only: it cannot advance
+    // lastVerified, alter the schedule, or rewrite the source expectation.
+    if (!scheduleChanged && !verifiedChanged && !expectChanged) continue;
 
     if (!anchorKeys.length || before.watch?.sources) {
       reject("watch.expect, schedule and verification changes for " + id + " require a single source with numeric anchors");
@@ -389,11 +435,6 @@ export function validateProposalArtifacts({
     }
     const text = sourceEvidence?.[source.url];
     if (typeof text !== "string") reject("fresh source evidence is unavailable for changed fact " + id);
-    const dateProblems = effectiveDateProblems(before, source, text);
-    if (dateProblems.length) {
-      reject("source evidence does not confirm scheduled effective date(s) for " + id + ": " +
-        dateProblems.map((check) => check.from).join(", "));
-    }
     const read = readAtAnchors(text, anchors);
     if (!read || Object.keys(read).length !== anchorKeys.length) {
       reject("source evidence does not contain every unique numeric anchor for " + id);
@@ -413,18 +454,23 @@ export function validateProposalArtifacts({
     const expectedFact = structuredClone(before);
     applyChange(expectedFact, change, expectedBakeDay, text);
 
-    // The bake-day default from proposeChange is provisional. The proposed date
-    // must independently match a configured, readable source effective-date
-    // monitor; this also permits a human to correct the default to the date the
-    // source actually supports, without accepting an unverified same-day date.
+    // The date remains a human decision. Require a matching, readable text
+    // monitor and exact snapshot replay, but do not interpret its wording.
     const proposedEffectiveDate = afterSchedule.at(-1)?.from;
-    const proposedDateChecks = (source.effectiveDates || [])
-      .filter((check) => check.from === proposedEffectiveDate);
-    const proposedDateConfirmed = proposedDateChecks.some((check) =>
-      effectiveDateProblems(before, { ...source, effectiveDates: [check] }, text).length === 0);
-    if (!proposedDateConfirmed) {
-      reject("proposed effective date " + proposedEffectiveDate + " for " + id +
-        " is not confirmed by a source-backed effective-date monitor");
+    const proposedDateCandidates = watchSources(after).flatMap((candidateSource) =>
+      (candidateSource.effectiveDates || [])
+        .filter((check) => check.from === proposedEffectiveDate)
+        .map((check) => ({ source: candidateSource, check })));
+    let proposedDateMonitored = false;
+    for (const candidate of proposedDateCandidates) {
+      if (typeof sourceEvidence?.[candidate.source.url] !== "string") continue;
+      verifyCandidateTextSnapshot(candidate.source, candidate.check, sourceEvidence, reject,
+        "proposed schedule date " + proposedEffectiveDate + " for " + id);
+      proposedDateMonitored = true;
+    }
+    if (!proposedDateMonitored) {
+      reject("proposed schedule date " + proposedEffectiveDate + " for " + id +
+        " has no readable source-text monitor; human review cannot replace monitor coverage");
     }
     if (change.kind === "add" && proposedEffectiveDate === beforeSchedule.at(-1)?.from) {
       // A human may correct the provisional bake-day append to the already
@@ -573,8 +619,11 @@ async function readSource(url) {
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
   const buf = Buffer.from(await res.arrayBuffer());
   const isPdf = /pdf/i.test(res.headers.get('content-type') || '') || buf.subarray(0, 4).toString() === '%PDF';
-  if (isPdf) return pdfText(buf);
-  return buf.toString('utf8').replace(/<[^>]+>/g, ' ').replace(/&nbsp;|&#160;/g, ' ').replace(/&amp;/g, '&').replace(/\s+/g, ' ');
+  if (isPdf) {
+    const text = pdfText(buf);
+    return text === null ? null : normalizeWatchedSourceText(text);
+  }
+  return normalizeWatchedSourceText(buf.toString('utf8'));
 }
 
 /** Sources to watch for a fact: watch.sources, or the fact's own source with watch.expect. */
@@ -587,6 +636,97 @@ export function watchSources(fact) {
   }];
 }
 
+
+/**
+ * Normalize transport-only differences. This removes markup and normalizes
+ * whitespace/entities; it deliberately does not lowercase, parse dates, stem
+ * words, remove punctuation, or judge whether wording is historical/current.
+ */
+export function normalizeWatchedSourceText(text) {
+  return String(text ?? '')
+    .replace(/<[^>]*>/g, ' ')
+    .replace(/&nbsp;|&#160;|&#xA0;/gi, ' ')
+    .replace(/&amp;/gi, '&')
+    .replace(/&quot;/gi, '"')
+    .replace(/&#39;|&apos;/gi, "'")
+    .replace(/&lt;/gi, '<')
+    .replace(/&gt;/gi, '>')
+    .replace(/\u00a0/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+const DATE_TEXT_CONTEXT_CHARS = 512;
+const TEXT_SNAPSHOT_PATTERN = /^(?:context|missing|ambiguous|invalid)-sha256:[a-f0-9]{64}$/;
+
+function textFingerprint(kind, text) {
+  const digest = createHash('sha256').update(text).digest('hex');
+  return kind + '-sha256:' + digest;
+}
+
+/**
+ * Fingerprint a fixed text window around the exact configured source anchor.
+ * If the anchor disappears or becomes ambiguous, fingerprint the whole source
+ * and keep the monitor in a review-required state. No date or subject parsing.
+ */
+export function dateTextSnapshot(check, text) {
+  const normalized = normalizeWatchedSourceText(text);
+  const anchor = normalizeWatchedSourceText(check?.expect || '');
+  if (!anchor) {
+    return {
+      state: 'invalid-anchor',
+      fingerprint: textFingerprint('invalid', normalized),
+      excerpt: normalized.slice(0, 1024),
+    };
+  }
+  const at = normalized.indexOf(anchor);
+  if (at < 0) {
+    return {
+      state: 'anchor-missing',
+      fingerprint: textFingerprint('missing', normalized),
+      excerpt: normalized.slice(0, 1024),
+    };
+  }
+  if (at !== normalized.lastIndexOf(anchor)) {
+    return {
+      state: 'anchor-ambiguous',
+      fingerprint: textFingerprint('ambiguous', normalized),
+      excerpt: normalized.slice(0, 1024),
+    };
+  }
+  const start = Math.max(0, at - DATE_TEXT_CONTEXT_CHARS);
+  const end = Math.min(normalized.length, at + anchor.length + DATE_TEXT_CONTEXT_CHARS);
+  const excerpt = normalized.slice(start, end);
+  return {
+    state: 'anchored',
+    fingerprint: textFingerprint('context', excerpt),
+    excerpt,
+  };
+}
+
+/** Any changed, missing, ambiguous or unbaselined monitored text requires a person. */
+export function effectiveDateTextChanges(fact, source, text) {
+  return (source?.effectiveDates || []).flatMap((check) => {
+    const from = check?.from;
+    const validDate = typeof from === 'string' &&
+      /^\d{4}-\d{2}-\d{2}$/.test(from) &&
+      Number.isFinite(Date.parse(`${from}T00:00:00Z`)) &&
+      new Date(`${from}T00:00:00Z`).toISOString().slice(0, 10) === from;
+    const scheduled = Array.isArray(fact.schedule) && fact.schedule.some((entry) => entry.from === from);
+    const observation = dateTextSnapshot(check, text);
+    let reason = '';
+    if (!validDate || !scheduled || typeof check.expect !== 'string' || !check.expect.trim()) {
+      reason = 'invalid-monitor';
+    } else if (typeof check.textSnapshot !== 'string' || !TEXT_SNAPSHOT_PATTERN.test(check.textSnapshot)) {
+      reason = 'baseline-missing';
+    } else if (observation.state !== 'anchored') {
+      reason = observation.state;
+    } else if (check.textSnapshot !== observation.fingerprint) {
+      reason = 'text-changed';
+    }
+    return reason ? [{ ...check, reason, observedState: observation.state, observedFingerprint: observation.fingerprint }] : [];
+  });
+}
 
 /** Fetch fresh source text independently in the privileged publisher, never from the proposal artifact. */
 export async function readProposalSourceEvidence({ baseData, proposalData, expectedBakeDay }) {
@@ -602,8 +742,18 @@ export async function readProposalSourceEvidence({ baseData, proposalData, expec
       const source = watchSources(before)[0];
       if (typeof source?.url === "string") urls.add(source.url);
     }
+    const beforeSources = watchSources(before);
+    const afterSources = watchSources(after);
+    for (let i = 0; i < beforeSources.length; i += 1) {
+      const oldChecks = beforeSources[i].effectiveDates || [];
+      const newChecks = afterSources[i]?.effectiveDates || [];
+      if (oldChecks.some((check, j) => check.textSnapshot !== newChecks[j]?.textSnapshot) &&
+          typeof beforeSources[i].url === "string") {
+        urls.add(beforeSources[i].url);
+      }
+    }
     for (const entry of (after.schedule || []).filter((item) => item.from > expectedBakeDay)) {
-      for (const source of watchSources(before)) {
+      for (const source of beforeSources) {
         if (typeof source.url === "string" &&
             (source.effectiveDates || []).some((check) => check.from === entry.from)) {
           urls.add(source.url);
@@ -619,189 +769,6 @@ export async function readProposalSourceEvidence({ baseData, proposalData, expec
     }
   }));
   return Object.fromEntries(pairs);
-}
-
-
-
-/** Find full source-text dates so an appended correction cannot hide behind an old phrase. */
-function sourceDateMentions(text) {
-  if (typeof text !== 'string') return [];
-  const mentions = [];
-  const add = (year, month, day, index) => {
-    const iso = String(year) + '-' + String(month).padStart(2, '0') + '-' + String(day).padStart(2, '0');
-    if (isIsoDay(iso)) mentions.push({ date: iso, index });
-  };
-  for (const match of text.matchAll(/\b(20\d{2})-(\d{1,2})-(\d{1,2})\b/g)) {
-    add(Number(match[1]), Number(match[2]), Number(match[3]), match.index);
-  }
-  const months = new Map([
-    ['jan', 1], ['feb', 2], ['mar', 3], ['apr', 4], ['may', 5], ['jun', 6],
-    ['jul', 7], ['aug', 8], ['sep', 9], ['oct', 10], ['nov', 11], ['dec', 12],
-  ]);
-  const monthPattern = /\b(Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|Jul(?:y)?|Aug(?:ust)?|Sep(?:t(?:ember)?)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)\.?\s+(\d{1,2})(?:st|nd|rd|th)?[,]?\s+(20\d{2})\b/gi;
-  for (const match of text.matchAll(monthPattern)) {
-    const month = months.get(match[1].toLowerCase().slice(0, 3));
-    if (month) add(Number(match[3]), month, Number(match[2]), match.index);
-  }
-  for (const match of text.matchAll(/\b(0?[1-9]|1[0-2])[/-](0?[1-9]|[12]\d|3[01])[/-](20\d{2})\b/g)) {
-    add(Number(match[3]), Number(match[1]), Number(match[2]), match.index);
-  }
-  for (const match of text.matchAll(/\b(0?[1-9]|1[0-2])[/-](0?[1-9]|[12]\d|3[01])[/-](\d{2})\b/g)) {
-    add(2000 + Number(match[3]), Number(match[1]), Number(match[2]), match.index);
-  }
-  return mentions;
-}
-
-const EFFECTIVE_DATE_SUBJECT_STOP_WORDS = new Set([
-  'a', 'an', 'and', 'are', 'as', 'at', 'be', 'been', 'being', 'by', 'date',
-  'effective', 'effect', 'for', 'from', 'had', 'has', 'have', 'in', 'into', 'is', 'it', 'its',
-  'of', 'on', 'or', 'since', 'the', 'their', 'this', 'to', 'was', 'were', 'will', 'with',
-  'now', 'new', 'take', 'takes', 'taken', 'go', 'goes', 'begin', 'beginning',
-  'start', 'starting', 'update', 'updated',
-  'jan', 'january', 'feb', 'february', 'mar', 'march',
-  'apr', 'april', 'may', 'jun', 'june', 'jul', 'july', 'aug', 'august',
-  'sep', 'sept', 'september', 'oct', 'october', 'nov', 'november', 'dec', 'december',
-]);
-
-const EFFECTIVE_DATE_PHASE_ROMANS = new Map([
-  ['i', '1'], ['ii', '2'], ['iii', '3'], ['iv', '4'], ['v', '5'],
-  ['vi', '6'], ['vii', '7'], ['viii', '8'], ['ix', '9'], ['x', '10'],
-]);
-
-/** Extract a normalized subject, keeping phase ordinals separate from ordinary wording. */
-function effectiveDateSubject(text) {
-  const phasePattern = /\bphase\s+(viii|vii|vi|v|iv|iii|ii|i|[1-9]\d*)\b/gi;
-  const phases = new Set([...text.matchAll(phasePattern)].map((match) => {
-    const ordinal = match[1].toLowerCase();
-    return EFFECTIVE_DATE_PHASE_ROMANS.get(ordinal) || ordinal;
-  }));
-  const withoutPhaseMarkers = text.replace(
-    /\bphase\s+(viii|vii|vi|v|iv|iii|ii|i|[1-9]\d*)\b/gi,
-    ' '
-  );
-  const tokens = new Set((withoutPhaseMarkers.toLowerCase().match(/[a-z]+/g) || [])
-    .filter((token) => !EFFECTIVE_DATE_SUBJECT_STOP_WORDS.has(token))
-    .map((token) => {
-      if (token.length > 4 && token.endsWith('ies')) return token.slice(0, -3) + 'y';
-      if (token.length > 4 && token.endsWith('s') && !token.endsWith('ss')) return token.slice(0, -1);
-      return token;
-    }));
-  return { phases, tokens };
-}
-
-/** Match subjects by token overlap, while requiring equal explicit phase ordinals. */
-function effectiveDateSubjectsMatch(expected, candidate) {
-  const sharedTokens = [...expected.tokens].filter((token) => candidate.tokens.has(token));
-  if (expected.phases.size && candidate.phases.size) {
-    const samePhase = [...expected.phases].some((phase) => candidate.phases.has(phase));
-    if (!samePhase) return false;
-    // A matching phase is necessary but not sufficient: at least one subject word must overlap.
-    if (expected.phases.size === 1 && candidate.phases.size === 1) return sharedTokens.length >= 1;
-    return sharedTokens.length >= 2;
-  }
-
-  const smallerSubjectSize = Math.min(expected.tokens.size, candidate.tokens.size);
-  if (!smallerSubjectSize) return false;
-  const minimumSharedTokens = smallerSubjectSize === 1 ? 1 : 2;
-  return sharedTokens.length >= minimumSharedTokens &&
-    sharedTokens.length / smallerSubjectSize >= 0.5;
-}
-
-function effectiveDateSentenceContext(text, index) {
-  const isMonthAbbreviationPeriod = (position) =>
-    /\b(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Sept|Oct|Nov|Dec)\.$/i.test(
-      text.slice(Math.max(0, position - 5), position + 1)
-    );
-  const boundaries = /[.!?;]\s+|\n{2,}/g;
-  let start = 0;
-  for (const match of text.matchAll(boundaries)) {
-    if (match.index >= index) break;
-    if (match[0][0] === '.' && isMonthAbbreviationPeriod(match.index)) continue;
-    start = match.index + match[0].length;
-  }
-  let end = text.length;
-  for (const match of text.slice(index).matchAll(boundaries)) {
-    const position = index + match.index;
-    if (match[0][0] === '.' && isMonthAbbreviationPeriod(position)) continue;
-    end = position;
-    break;
-  }
-  return text.slice(start, end).trim();
-}
-
-/** Positive archival framing, not past tense alone, is evidence that a date is historical. */
-function isExplicitHistoricalEffectiveDateContext(context) {
-  return /^\s*(?:archived|historical|obsolete|legacy|former)\b/i.test(context) ||
-    /\b(?:archived|historical|obsolete|legacy|former|old|prior)\s+(?:wording|text|statement|schedule|date|entry|record|version|reference)\b/i.test(context) ||
-    /\bas originally published\b/i.test(context);
-}
-
-/** A date inside another exact, source-backed expectation belongs to that separately monitored period. */
-function isSeparatelyMonitoredEffectiveDate(mention, check, source, text) {
-  for (const other of source?.effectiveDates || []) {
-    if (other === check || other?.from !== mention.date ||
-        typeof other.expect !== 'string' || !other.expect.trim()) continue;
-    let at = text.indexOf(other.expect);
-    while (at !== -1) {
-      if (mention.index >= at && mention.index < at + other.expect.length) return true;
-      at = text.indexOf(other.expect, at + 1);
-    }
-  }
-  return false;
-}
-
-/**
- * Any subject-matched conflicting date is a problem by default, independent of
- * correction verbs or effective-date vocabulary. Only explicit historical framing,
- * a separately monitored exact expectation, or a clearly distinct known future
- * period can exempt it. Date-only addenda retain the bounded fail-closed fallback.
- */
-function hasSupersedingEffectiveDate(check, source, fact, text) {
-  if (typeof check?.expect !== 'string' || typeof text !== 'string') return false;
-  const expectedAt = text.indexOf(check.expect);
-  if (expectedAt < 0) return false;
-  const expectedContext = effectiveDateSentenceContext(text, expectedAt);
-  const expectedSubject = effectiveDateSubject(expectedContext);
-  const knownDates = new Set([
-    ...(fact.schedule || []).map((entry) => entry.from),
-    ...(source?.effectiveDates || []).map((item) => item.from),
-  ]);
-
-  // Scan the whole source so a conflicting statement can precede retained wording.
-  for (const mention of sourceDateMentions(text)) {
-    if (mention.date === check.from) continue;
-    const context = effectiveDateSentenceContext(text, mention.index);
-    if (isExplicitHistoricalEffectiveDateContext(context)) continue;
-    if (isSeparatelyMonitoredEffectiveDate(mention, check, source, text)) continue;
-
-    const futurePeriodCue = /\b(?:next|future|subsequent|later|following|another|additional)\b/i.test(context);
-    if (knownDates.has(mention.date) && futurePeriodCue) continue;
-
-    const candidateSubject = effectiveDateSubject(context);
-    if (effectiveDateSubjectsMatch(expectedSubject, candidateSubject)) return true;
-
-    // Preserve the prior fail-closed behavior for unattributed date-only addenda
-    // close to an expectation; explicit subject statements use token matching above.
-    const expectedHasNoSubject = expectedSubject.tokens.size === 0 && expectedSubject.phases.size === 0;
-    const candidateHasNoSubject = candidateSubject.tokens.size === 0 && candidateSubject.phases.size === 0;
-    if ((expectedHasNoSubject || candidateHasNoSubject) &&
-        Math.abs(mention.index - expectedAt) <= 220) return true;
-  }
-  return false;
-}
-
-/** A date expectation is valid only when tied to a schedule entry, present on its source, and not superseded by a later correction. */
-export function effectiveDateProblems(fact, source, text) {
-  return (source?.effectiveDates || []).filter((check) => {
-    const from = check?.from;
-    const validDate = typeof from === 'string' &&
-      /^\d{4}-\d{2}-\d{2}$/.test(from) &&
-      Number.isFinite(Date.parse(`${from}T00:00:00Z`)) &&
-      new Date(`${from}T00:00:00Z`).toISOString().slice(0, 10) === from;
-    const scheduled = Array.isArray(fact.schedule) && fact.schedule.some((entry) => entry.from === from);
-    return !validDate || !scheduled || typeof check.expect !== 'string' ||
-      !check.expect.trim() || !text.includes(check.expect) || hasSupersedingEffectiveDate(check, source, fact, text);
-  });
 }
 
 /** Select an existing proposal only when it is unique and its head/base repositories and refs are exact. */
@@ -834,6 +801,7 @@ async function cmdWatch() {
   const data = loadData();
   const store = DatedFacts.create(data);
   const lines = ['## Dated facts source watch', ''];
+  const snapshotReport = [];
   let problems = 0;
   for (const [id, f] of Object.entries(data.facts)) {
     const results = [];
@@ -844,8 +812,12 @@ async function cmdWatch() {
       ];
       try {
         const text = await readSource(src.url);
-        if (text === null) results.push({ url: src.url, state: 'unreadable', detail: 'PDF reached, but no PDF text tool was available' });
-        else {
+        if (text === null) {
+          results.push({ url: src.url, state: 'unreadable', detail: 'PDF reached, but no PDF text tool was available' });
+          for (const check of src.effectiveDates || []) {
+            snapshotReport.push({ id, url: src.url, from: check.from, state: 'unreadable', baseline: check.textSnapshot || null, candidate: null });
+          }
+        } else {
           const missing = expect.filter((x) => !text.includes(x));
           const anchors = !f.watch?.sources && f.watch?.anchors;
           const latest = f.schedule.at(-1).value;
@@ -853,15 +825,27 @@ async function cmdWatch() {
           const changed = read ? Object.keys(read).filter((key) => read[key] !== latest[key]) : [];
           const valueDetail = anchors && !read ? 'one or more anchors are missing or ambiguous' :
             changed.length ? 'anchored values differ: ' + changed.map((key) => key + ' ' + latest[key] + ' → ' + read[key]).join(', ') : '';
-          const dateProblems = effectiveDateProblems(f, src, text);
-          const dateDetail = dateProblems.length
-            ? 'effective date check failed: ' + dateProblems.map((check) => `${check.from} not confirmed by "${check.expect}"`).join(', ')
+          const dateChanges = effectiveDateTextChanges(f, src, text);
+          for (const check of (src.effectiveDates || [])) {
+            const observation = dateTextSnapshot(check, text);
+            snapshotReport.push({
+              id, url: src.url, from: check.from, state: observation.state,
+              baseline: check.textSnapshot || null, candidate: observation.fingerprint,
+              changed: !check.textSnapshot || check.textSnapshot !== observation.fingerprint,
+            });
+          }
+          const dateDetail = dateChanges.length
+            ? 'monitored source text requires human review: ' + dateChanges.map((check) =>
+              `${check.from} (${check.reason}${check.observedState !== 'anchored' ? ', ' + check.observedState : ''})`).join(', ')
             : '';
           const detail = [valueDetail, dateDetail].filter(Boolean).join('; ');
           results.push({ url: src.url, state: missing.length || detail ? 'mismatch' : 'ok', missing, detail });
         }
       } catch (err) {
         results.push({ url: src.url, state: 'unreachable', detail: err.message });
+        for (const check of src.effectiveDates || []) {
+          snapshotReport.push({ id, url: src.url, from: check.from, state: 'unreachable', baseline: check.textSnapshot || null, candidate: null });
+        }
       }
     }
     const mismatch = results.filter((r) => r.state === 'mismatch');
@@ -871,7 +855,7 @@ async function cmdWatch() {
       problems += 1;
       for (const r of mismatch) {
         const reasons = [r.missing.length ? 'no longer shows ' + r.missing.map((x) => '"' + x + '"').join(', ') : '', r.detail].filter(Boolean);
-        lines.push(`- **${id}**: ${r.url}: ${reasons.join('; ')}. Verify and update data/dated-facts/facts.json.`);
+        lines.push(`- **${id}**: ${r.url}: ${reasons.join('; ')}. Verify and review the source before accepting any snapshot update.`);
       }
     } else if (!ok.length) {
       problems += 1;
@@ -882,14 +866,16 @@ async function cmdWatch() {
     }
   }
   lines.push('', problems ? `${problems} fact(s) need a look.` : 'All sources still match.');
-  const textOut = lines.join('\n');
-  if (opt('--out')) fs.writeFileSync(opt('--out'), `${textOut}\n`);
+  const textOut = lines.join('\\n');
+  if (opt('--out')) fs.writeFileSync(opt('--out'), `${textOut}\\n`);
+  if (opt('--snapshots-out')) {
+    fs.writeFileSync(opt('--snapshots-out'), JSON.stringify(snapshotReport, null, 2) + '\\n');
+  }
   console.log(textOut);
+  if (opt('--snapshots-out')) console.log('DATE_TEXT_SNAPSHOT_REPORT_BEGIN\\n' + JSON.stringify(snapshotReport) + '\\nDATE_TEXT_SNAPSHOT_REPORT_END');
   if (problems && flag('--strict')) process.exit(1);
 }
-
-
-// ---- Fix proposals -------------------------------------------------------
+\n\n// ---- Fix proposals// ---- Fix proposals -------------------------------------------------------
 // A figure is read off the source at the spot where the known figure sat:
 // watch.anchors maps a value key to the text just before it on the source.
 
@@ -1071,25 +1057,53 @@ async function cmdPropose() {
   const data = loadData();
   const day = opt('--date') || DatedFacts.isoDay(new Date(), 'UTC');
   const lines = [];
+  const sourceCache = new Map();
+  const readOnce = async (url) => {
+    if (!sourceCache.has(url)) {
+      try { sourceCache.set(url, await readSource(url)); }
+      catch (error) { sourceCache.set(url, { error: error.message }); }
+    }
+    const result = sourceCache.get(url);
+    return result && typeof result === 'object' && 'error' in result ? null : result;
+  };
+
   for (const [id, f] of Object.entries(data.facts)) {
+    const sources = watchSources(f);
+
+    // Snapshot every configured date-text monitor, including multi-source facts
+    // and facts without numeric anchors. A changed or new snapshot is a proposal
+    // for human review, never an automated effective-date conclusion.
+    for (const src of sources) {
+      if (!(src.effectiveDates || []).length) continue;
+      const text = await readOnce(src.url);
+      if (typeof text !== 'string') {
+        const failure = sourceCache.get(src.url)?.error || 'source text unavailable';
+        lines.push(`- **${id}**: could not capture monitored date text from ${src.url} (${failure}); baseline unchanged and source-health warning retained.`);
+        continue;
+      }
+      for (const check of src.effectiveDates) {
+        const observation = dateTextSnapshot(check, text);
+        if (!check.textSnapshot || check.textSnapshot !== observation.fingerprint) {
+          const previous = check.textSnapshot || 'uninitialized';
+          check.textSnapshot = observation.fingerprint;
+          const action = previous === 'uninitialized' ? 'initial text baseline captured' : 'monitored source text changed';
+          lines.push(`- **${id}**: ${action} around ${check.from} (${previous} → ${observation.fingerprint}; anchor state: ${observation.state}). Human review required. No effective date was parsed, interpreted, inferred or changed. Source: ${src.url}. Current excerpt: “${observation.excerpt.slice(0, 280)}”.`);
+        } else if (observation.state !== 'anchored') {
+          lines.push(`- **${id}**: ${src.url} still has a ${observation.state} for the ${check.from} text anchor. Human review remains required; schedule and expectation were not changed.`);
+        }
+      }
+    }
+
     const anchors = f.watch?.anchors;
     if (!anchors || f.watch?.sources) continue;
-    const src = watchSources(f)[0];
+    const src = sources[0];
     const latestFrom = f.schedule.at(-1)?.from;
     if (!(src.effectiveDates || []).some((check) => check.from === latestFrom)) {
-      lines.push(`- **${id}**: no source-backed effective-date monitor covers the latest scheduled date ${latestFrom}; no proposal was created. Verify the agency's effective date and configure a monitor by hand.`);
+      lines.push(`- **${id}**: no source-text monitor covers the latest scheduled date ${latestFrom}; no numeric schedule proposal was created. Verify the monitor configuration by hand.`);
       continue;
     }
-    let text;
-    try { text = await readSource(src.url); } catch { continue; }
-    if (!text) continue;
-    const dateProblems = effectiveDateProblems(f, src, text);
-    if (dateProblems.length) {
-      lines.push(`- **${id}**: ${src.url} no longer confirms scheduled effective date(s) ` +
-        `${dateProblems.map((check) => `${check.from} ("${check.expect}")`).join(', ')}. ` +
-        'No effective date was inferred or proposed; check the official schedule by hand.');
-      continue;
-    }
+    const text = await readOnce(src.url);
+    if (typeof text !== 'string') continue;
     const missing = (src.expect || []).some((x) => !text.includes(x));
     const read = readAtAnchors(text, anchors);
     if (!read) {
@@ -1110,19 +1124,18 @@ async function cmdPropose() {
     }
     applyChange(f, change, day, text);
     if (change.kind === 'confirm') {
-      lines.push(`- **${id}**: the source now shows only the figures already scheduled from ${change.entry.from}; the expected text was updated to match.`);
+      lines.push(`- **${id}**: the source now shows only the figures already scheduled from ${change.entry.from}; the numeric expectation was updated. Any date-text change remains separately subject to human review.`);
     } else {
       const diffs = change.changed.map((k) => `${k} ${change.previous.value[k]} → ${read[k]}`).join(', ');
-      lines.push(`- **${id}**: ${diffs}, provisional effective date ${change.entry.from} in this PR (not source-verified). The source is ${src.url}. Check its stated effective date and set \`from\` to that date; if it matches the latest scheduled date, replace the latest entry rather than append a duplicate.`);
+      lines.push(`- **${id}**: ${diffs}, provisional schedule date ${change.entry.from} in this draft. Automation did not interpret effective-date prose; a person must verify and set the date before acceptance. Source: ${src.url}.`);
     }
   }
   saveData(data);
-  const out = lines.length ? lines.join('\n') : 'No proposals.';
-  if (opt('--out')) fs.writeFileSync(opt('--out'), `${out}\n`);
+  const out = lines.length ? lines.join('\\n') : 'No proposals.';
+  if (opt('--out')) fs.writeFileSync(opt('--out'), `${out}\\n`);
   console.log(out);
 }
-
-const isMain = process.argv[1] && path.resolve(process.argv[1]) === path.resolve(THIS_FILE);
+\nconst isMain =const isMain = process.argv[1] && path.resolve(process.argv[1]) === path.resolve(THIS_FILE);
 if (isMain) {
   if (cmd === 'sync') cmdSync();
   else if (cmd === 'bake') cmdBake();
