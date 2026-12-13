@@ -16,16 +16,18 @@ async function loadedSources(page){
 }
 async function loadedZoomLevels(page){
   return page.locator('#state-map img.leaflet-tile').evaluateAll(images=>[...new Set(images.filter(i=>i.complete&&i.naturalWidth>0).map(i=>{
-    const match=(i.currentSrc||i.src).match(/\\/(\\d+)\\/\\d+\\/\\d+\\.png(?:\\?.*)?$/);
-    return match?Number(match[1]):null;
+        const path=new URL(i.currentSrc||i.src).pathname.split('/').filter(Boolean);
+    const zoom=Number(path[0]);
+    return Number.isFinite(zoom)?zoom:null;
   }).filter(Number.isFinite))].sort((a,b)=>a-b));
 }
 async function waitForZoomLevel(page,level,strict,label){
   await page.waitForFunction(({level,strict})=>{
     const images=[...document.querySelectorAll('#state-map img.leaflet-tile')];
     const levels=images.filter(i=>i.complete&&i.naturalWidth>0).map(i=>{
-      const match=(i.currentSrc||i.src).match(/\\/(\\d+)\\/\\d+\\/\\d+\\.png(?:\\?.*)?$/);
-      return match?Number(match[1]):null;
+            const path=new URL(i.currentSrc||i.src).pathname.split('/').filter(Boolean);
+      const zoom=Number(path[0]);
+      return Number.isFinite(zoom)?zoom:null;
     }).filter(Number.isFinite);
     return levels.length>=4&&(strict?levels.every(z=>z===level):levels.includes(level));
   },{level,strict},{timeout:30000});
