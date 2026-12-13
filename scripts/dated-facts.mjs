@@ -276,33 +276,37 @@ export function validateProposalArtifacts({
   const baseIds = Object.keys(baseData.facts || {}).sort();
   const proposalIds = Object.keys(proposalData.facts || {}).sort();
   if (!isDeepStrictEqual(baseIds, proposalIds)) reject("fact identities changed");
-  // Every future entry must retain a source-backed text monitor. This proves
-  // coverage and freshness of the captured source text, not the legal meaning of
-  // its date wording; the draft remains subject to human review.
+  // Every future entry must retain a configured source-text monitor. If a
+  // source is readable, its snapshot must replay exactly; an unavailability on
+  // an unchanged fact remains a source-health warning, not a blocker for an
+  // unrelated proposal. Any changed fact still needs fresh readable evidence.
   for (const [id, fact] of Object.entries(proposalData.facts || {})) {
     const monitoredSources = watchSources(fact);
+    const factChanged = !isDeepStrictEqual(baseData.facts?.[id], fact);
     for (const entry of (fact.schedule || []).filter((item) => item.from > expectedBakeDay)) {
       const candidates = monitoredSources.flatMap((source) =>
         (source.effectiveDates || [])
           .filter((check) => check.from === entry.from)
           .map((check) => ({ source, check })));
-      const validCandidates = candidates.filter(({ source, check }) =>
+      const configuredCandidates = candidates.filter(({ source, check }) =>
         typeof source.url === "string" && /^https:\/\//.test(source.url) &&
-        typeof check.expect === "string" && check.expect.trim() &&
-        typeof check.textSnapshot === "string" && TEXT_SNAPSHOT_PATTERN.test(check.textSnapshot));
-      if (!validCandidates.length) {
+        typeof check.expect === "string" && check.expect.trim());
+      if (!configuredCandidates.length) {
         reject("future schedule entry " + id + " " + entry.from + " has no source-backed text monitor");
       }
       let readable = false;
-      for (const { source, check } of validCandidates) {
+      for (const { source, check } of configuredCandidates) {
         const text = sourceEvidence?.[source.url];
         if (typeof text !== "string") continue;
+        if (typeof check.textSnapshot !== "string" || !TEXT_SNAPSHOT_PATTERN.test(check.textSnapshot)) {
+          reject("future schedule entry " + id + " " + entry.from + " has readable source text but no baseline snapshot");
+        }
         verifyCandidateTextSnapshot(source, check, sourceEvidence, reject,
           "future schedule entry " + id + " " + entry.from);
         readable = true;
       }
-      if (!readable) {
-        reject("future schedule entry " + id + " " + entry.from + " has no readable source-backed text monitor");
+      if (!readable && factChanged) {
+        reject("changed future schedule entry " + id + " " + entry.from + " has no readable source-text monitor");
       }
     }
   }
