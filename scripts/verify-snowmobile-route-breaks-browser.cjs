@@ -21,8 +21,8 @@ function payload(verdict){
     town:'Bruce Crossing',
     generatedAt:'2026-12-13T12:00:00.000Z',
     freshness:{thresholdDays:14,sources:[
-      {label:'DNR temporary-closure layer · Ontonagon County',lastEditedAt:'2026-12-10T22:10:20.000Z',ageDays:2,stale:false},
-      {label:'DNR designated trail layer · UP 8 · Ontonagon County',lastEditedAt:'2026-12-10T22:10:20.000Z',ageDays:2,stale:false}
+      {label:'DNR temporary-closure layer · Ontonagon County',lastEditedAt:'2026-12-10T22:10:20.000Z',ageDays:2.6,stale:false},
+      {label:'DNR designated trail layer · UP 8 · Ontonagon County',lastEditedAt:'2026-12-10T22:10:20.000Z',ageDays:2.6,stale:false}
     ]},
     sources:{
       wherePage:'https://www.michigan.gov/dnr/things-to-do/snowmobiling/where',
@@ -35,7 +35,7 @@ function payload(verdict){
     message:'A current Michigan DNR closure record matches a designated UP 8 segment in Ontonagon County. DNR identifies the affected stretch between Bruce Crossing and Kenton.',
     caveat:'This is a closure check only; it does not assess grooming, snow cover, or ride safety.',
     sources:Object.assign({},baseData.sources,{notice:'https://www.michigan.gov/dnr/about/newsroom/releases/2026/10/20/snowmobile-trail-over-agate-falls-in-ontonagon-county-to-be-closed-this-winter',map:'https://content.govdelivery.com/attachments/MIDNR/2026/10/19/file_attachments/3822823/Trail%20Reroute%20Map.jpg'}),
-    evidence:{status:'Temporarily Closed Due To Bridge Maintenance Or Repair',recordLastEditedAt:'2026-12-10T22:10:20.000Z',recordAgeDays:2,noticeDates:{lastDate:'2026-10-23'},noticePublishedAt:'2026-10-20'},
+    evidence:{status:'Temporarily Closed Due To Bridge Maintenance Or Repair',recordLastEditedAt:'2026-12-10T22:10:20.000Z',recordAgeDays:2.6,noticeDates:{lastDate:'2026-10-23'},noticePublishedAt:'2026-10-20'},
     detour:{trails:['UP 107','UP 150','UP 3']}
   });
   if(verdict==='NO_LISTED_CLOSURE')return Object.assign({},baseData,{
