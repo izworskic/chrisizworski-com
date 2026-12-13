@@ -9,9 +9,20 @@ export const DNR_BAS_LAYER = 'https://services3.arcgis.com/Jdnp1TjADvSDxMAX/arcg
 // Michigan DNR state-designated water trails (polylines).
 export const DNR_WATER_TRAILS_LAYER = 'https://gisagoegle.state.mi.us/arcgis/rest/services/DNR/DNRTrailsOPENDATA/FeatureServer/8';
 export const OVERPASS = 'https://overpass-api.de/api/interpreter';
-// Public instance listed on the OpenStreetMap wiki Overpass API page (no rate limit), used
+// Public instances listed on the OpenStreetMap wiki Overpass API page (free, no key), used
 // only after the main server fails. One query a week, never per visitor.
-export const OVERPASS_MIRRORS = ['https://overpass.private.coffee/api/interpreter', 'https://overpass-api.de/api/interpreter'];
+export const OVERPASS_MIRRORS = ['https://overpass.private.coffee/api/interpreter', 'https://ovp.dresel.systems/api/interpreter', 'https://overpass-api.de/api/interpreter'];
+
+// When every Overpass server fails, the OSM part of last week's published set is reused
+// (marked stale) so the DNR, gauge and normals updates still publish.
+export function priorOsmFromPublished(sitesJson, hazardsJson) {
+  const sites = Array.isArray(sitesJson?.sites) ? sitesJson.sites : null;
+  const hazards = Array.isArray(hazardsJson?.hazards) ? hazardsJson.hazards : null;
+  if (!sites || !hazards) return null;
+  const osmOnly = sites.filter((s) => Array.isArray(s.sources) && s.sources.length === 1 && s.sources[0] === 'osm');
+  const folded = sites.filter((s) => s.sources?.includes('dnr') && s.osmIds?.length).map((s) => ({ dnrId: s.dnrId, osmIds: s.osmIds, carryDown: s.carryDown }));
+  return { osmOnly, folded, hazards, generatedAt: sitesJson.generatedAt ?? null };
+}
 export const USGS_OGC = 'https://api.waterdata.usgs.gov/ogcapi/v1/collections/';
 
 export const DNR_FIELDS = [
