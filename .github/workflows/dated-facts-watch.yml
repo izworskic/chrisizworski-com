@@ -77,18 +77,6 @@ jobs:
           echo "ANCHORS $(tr -d '\n' < anchors.json)"
 
       - name: Prepare and test proposal without write credentials
-
-          } > report.md
-          if [ $sync -ne 0 ] || [ $bake -ne 0 ] || [ $audit -ne 0 ] || [ $watch -ne 0 ]; then
-            echo "needs_attention=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "needs_attention=false" >> "$GITHUB_OUTPUT"
-          fi
-          cat report.md >> "$GITHUB_STEP_SUMMARY"
-          { echo; echo '### Anchors that would be learned from sources that match today'; echo '```json'; cat anchors.json; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
-          echo "ANCHORS $(tr -d '\n' < anchors.json)"
-
-      - name: Prepare and test proposal without write credentials
         if: github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && steps.check.outputs.needs_attention == 'true'
         id: prepare
         run: |
