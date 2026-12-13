@@ -140,26 +140,23 @@ jobs:
         run: cp prepared/report.md report.md
       - name: Install PDF text reader for independent source validation
         run: sudo apt-get install -y --no-install-recommends poppler-utils >/dev/null
-      - name: Publish checked patch to the single proposal branch
+      - name: Validate downloaded proposal patch as data (no write credentials)
         if: needs.watch.outputs.ready == 'true'
-        id: propose
+        id: validate
         env:
-          GH_TOKEN: ${{ github.token }}
-          TEST_RESULT: ${{ needs.watch.outputs.tests }}
           BAKE_DAY: ${{ needs.watch.outputs.bake_day }}
         run: |
           set -euo pipefail
-          case "$TEST_RESULT" in passed|failed) ;; *) exit 1 ;; esac
           test "$GITHUB_REF" = refs/heads/main
-          branch=dated-facts/auto-fix
-          # Apply the generated patch as data; never execute artifact content.
-          git apply --check --index prepared/proposal.patch
-          git apply --index prepared/proposal.patch
           test -n "$BAKE_DAY"
-          # Treat the downloaded patch as untrusted. Prove the staged outputs are exact generator products.
+          # Keep the trusted checkout immutable. Only stage untrusted data in the index.
+          git apply --check --cached prepared/proposal.patch
+          git apply --cached prepared/proposal.patch
+          # Reject additions, deletions, renames and mode/type changes before importing code.
+          test -z "$(git diff --cached --summary)"
+          # Validate paths before loading the trusted main validator.
           node --input-type=module - <<'NODE'
           import { execFileSync } from 'node:child_process';
-          import { readProposalSourceEvidence, validateProposalArtifacts } from './scripts/dated-facts.mjs';
           const read = (spec) => execFileSync('git', ['show', spec], { encoding: 'utf8' });
           const baseData = JSON.parse(read('HEAD:data/dated-facts/facts.json'));
           const proposalData = JSON.parse(read(':data/dated-facts/facts.json'));
@@ -188,6 +185,7 @@ jobs:
             baseFiles[file] = read('HEAD:' + file);
             proposalFiles[file] = changedPaths.includes(file) ? read(':' + file) : baseFiles[file];
           }
+          const { readProposalSourceEvidence, validateProposalArtifacts } = await import('./scripts/dated-facts.mjs');
           const sourceEvidence = await readProposalSourceEvidence({
             baseData, proposalData, expectedBakeDay: process.env.BAKE_DAY,
           });
@@ -198,8 +196,23 @@ jobs:
           process.stdout.write('Semantic artifact validation passed: ' + result.changedFacts +
             ' fact(s), ' + result.changedPaths.length + ' generated path(s), bake day ' + result.expectedBakeDay + '.\n');
           NODE
-          modes=$(git diff --cached --summary)
-          test -z "$modes"
+          echo "tree=$(git write-tree)" >> "$GITHUB_OUTPUT"
+          echo "validated=true" >> "$GITHUB_OUTPUT"
+      - name: Publish validated proposal to the single proposal branch
+        if: steps.validate.outputs.validated == 'true'
+        id: propose
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TEST_RESULT: ${{ needs.watch.outputs.tests }}
+          VALIDATED_TREE: ${{ steps.validate.outputs.tree }}
+        run: |
+          set -euo pipefail
+          case "$TEST_RESULT" in passed|failed) ;; *) exit 1 ;; esac
+          test "$GITHUB_REF" = refs/heads/main
+          # Commit precisely the validated index; never check artifact contents out or execute them.
+          test -n "$VALIDATED_TREE"
+          test "$(git write-tree)" = "$VALIDATED_TREE"
+          branch=dated-facts/auto-fix
           git config user.name "dated-facts-watch"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           gh auth setup-git
