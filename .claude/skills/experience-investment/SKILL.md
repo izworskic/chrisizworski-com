@@ -22,7 +22,7 @@ This skill is an orchestration and judgment layer, not a page template, theme ge
 2. Read design-systems/experience-os-v1/AGENTS.md, docs/ANTI_PATTERNS.md, docs/QA_SCORECARD.md, docs/INSPIRATION_LIBRARY.md, docs/INTERACTION_PATTERN_LIBRARY.md and docs/TECHNOLOGY_DECISIONS.md. Read docs/EXPERIENCE_OS_2.md and experience-value.json first; keep the v1.2 structural evidence kit.
 3. Read experience-foundry/README.md and docs/IMPROVEMENT_CYCLE.md for existing-tool execution, proof and replay. Reuse field-guide-v1 or journey-atlas-v1 **only where the visitor job warrants it**.
 4. Read the decision and review references at .agents/skills/experience-investment/references/DECISION_LENSES.md and .agents/skills/experience-investment/references/REVIEW_AND_DELIVERY.md.
-5. Read .agents/skills/experience-investment/references/TECHNOLOGY_FIT_REVIEW.md **before selecting a stack**. Produce a documented accept/reject judgment for HTML/CSS, browser JS/TS, existing backend, Python, Rust and Java. No language is mandatory.
+5. Read .agents/skills/experience-investment/references/TECHNOLOGY_FIT_REVIEW.md **before selecting a stack**. Produce a documented accept/reject judgment for HTML/CSS, browser JS/TS, existing backend, Python, Rust, C++ and Java. No language is mandatory.
 
 ## Step 1: Diagnose the real job
 
@@ -40,11 +40,11 @@ Choose deliberately. Favor legible type hierarchy, restrained but subject-approp
 
 ## Step 2b: Technology Fit Review
 
-Before implementation, use TECHNOLOGY_FIT_REVIEW.md to inventory the owning repository, identify measured visitor or engineering constraints, evaluate competing languages and existing engines, and record a smallest-capable-stack decision. Write down why Python, Rust, Java, HTML/CSS and JavaScript do or do not add value. Do not mistake a technology checklist for a request to introduce it; an unchanged stack can be the winning investment.
+Before implementation, use TECHNOLOGY_FIT_REVIEW.md to inventory the owning repository, identify measured visitor or engineering constraints, evaluate competing languages and existing engines, and record a smallest-capable-stack decision. Write down why Python, Rust, C++, Java, HTML/CSS and JavaScript do or do not add value. Do not mistake a technology checklist for a request to introduce it; an unchanged stack can be the winning investment.
 
 ## Step 3: Implement only the justified investment
 
-For IMPLEMENT, make the smallest coherent change in the authoritative source and preserve all existing factual, indexed content unless the request explicitly authorizes editorial changes. Preserve canonical and Person schema, ads and ad exclusions, source age and units, rights/credits, map attribution and safe access, privacy, URL contracts, no-Redis/deployment costs and no-JS answer path. Semantic HTML and responsive CSS first; JS only for real state changes; SVG/charts, Python, Rust/WASM, 3D or additional frameworks only when they solve demonstrated visitor problems. Never introduce a Vercel function or build step to repaint a page.
+For IMPLEMENT, make the smallest coherent change in the authoritative source and preserve all existing factual, indexed content unless the request explicitly authorizes editorial changes. Preserve canonical and Person schema, ads and ad exclusions, source age and units, rights/credits, map attribution and safe access, privacy, URL contracts, no-Redis/deployment costs and no-JS answer path. Semantic HTML and responsive CSS first; JS only for real state changes; SVG/charts, Python, Rust/WASM, C++/WASM, 3D or additional frameworks only when they solve demonstrated visitor problems. Never introduce a Vercel function or build step to repaint a page.
 
 For existing tools, use the Foundry improve → assess → prove workflow when applicable, with the same credible before/after visitor scenarios. Do not claim that its assessment measures aesthetic originality. For new substantial work, fill the Experience OS brief and state matrix. Penpot remains **explicitly opt-in**, under penpot-design/SKILL.md; do not automatically call it.
 
