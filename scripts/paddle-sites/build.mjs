@@ -11,7 +11,7 @@ import path from 'node:path';
 import {
   DNR_BAS_LAYER, DNR_WATER_TRAILS_LAYER, OVERPASS, OVERPASS_MIRRORS, USGS_OGC, DNR_FIELDS, DNR_WHERE, MICHIGAN_BBOX,
   overpassQuery, parseDnrFeature, parseOverpass, mergeSites, parseUsgsGauges, matchGauge,
-  parseWaterTrails, summarize, checkFloors, reviewSample, overpassIncomplete, normalsUrl, parseNormalsYear, LICENSE,
+  parseWaterTrails, summarize, checkFloors, reviewSample, overpassIncomplete, normalsUrl, parseNormalsYear, explainNormalsMiss, LICENSE,
 } from './lib.mjs';
 
 const UA = 'chrisizworski.com paddle sites builder (+https://chrisizworski.com/michigan-paddling/)';
@@ -102,8 +102,8 @@ for (const g of gauges) {
   try {
     const json = await getJson(normalsUrl(g.id), { label: `USGS normals ${g.id}`, tries: 2, waitMs: 3000, timeoutMs: 60000 });
     const parsed = parseNormalsYear(json, g.id);
-    if (parsed) normals[g.id] = parsed; else normalsFailed.push(g.id);
-  } catch { normalsFailed.push(g.id); }
+    if (parsed) normals[g.id] = parsed; else normalsFailed.push({ id: g.id, ...explainNormalsMiss(json, g.id) });
+  } catch (err) { normalsFailed.push({ id: g.id, reason: 'request-failed', detail: String(err.message).slice(0, 120) }); }
   await sleep(250);
 }
 for (const g of gauges) { g.normals = Boolean(normals[g.id]); g.normalsDays = normals[g.id]?.daysCovered ?? 0; }
@@ -124,7 +124,7 @@ const index = {
   inputs: { dnrLaunches: dnrSites.length, osmAccessPoints: osmSites.length, usgsStreamSites: locations.features.length, usgsFlowSeries: latest.features.length },
   summary: { ...summary, gaugesWithNormals: normalsCount, gaugesWithoutNormals: normalsFailed.length },
   floors: problems.length ? { ok: false, problems } : { ok: true },
-  review: reviewSample(sites, gauges),
+  review: { ...reviewSample(sites, gauges), normalsMissed: normalsFailed.reduce((m, x) => { m[x.reason] = (m[x.reason] ?? 0) + 1; return m; }, {}), normalsMissedSample: normalsFailed.slice(0, 8) },
   sources: {
     usgsNormals: 'USGS Water Data statistics: observationNormals, day-of-year percentiles of approved daily mean discharge',
     dnrBoatingAccess: DNR_BAS_LAYER,

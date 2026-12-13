@@ -454,3 +454,18 @@ export function parseNormalsYear(payload, gaugeId) {
   if (!covered) return null;
   return { schema: 'paddle-normals/v1', gaugeId, source: 'USGS approved day-of-year percentiles of daily mean discharge', fields: ['p10', 'p25', 'p50', 'p75', 'p90', 'years'], series: [...series].sort(), daysCovered: covered, days };
 }
+
+// Why a gauge got no normals, for the run summary. Never used to fill in data.
+export function explainNormalsMiss(payload, gaugeId) {
+  if (payload?.type !== 'FeatureCollection' || !Array.isArray(payload.features)) return { reason: 'not-a-collection' };
+  if (payload.next || (Array.isArray(payload.links) && payload.links.some((l) => l?.rel === 'next'))) {
+    return { reason: 'more-pages', next: typeof payload.next === 'string' ? payload.next.slice(0, 120) : (payload.links ?? []).find((l) => l?.rel === 'next')?.href?.slice(0, 160) ?? null };
+  }
+  const f = payload.features.find((x) => x?.properties?.monitoring_location_id === 'USGS-' + gaugeId);
+  if (!f) return { reason: 'no-record-for-gauge', features: payload.features.length };
+  const series = (f.properties.data ?? []).filter((s) => s?.parameter_code === '00060');
+  if (!series.length) return { reason: 'no-discharge-series' };
+  const rows = series.flatMap((s) => s.values ?? []);
+  const approved = rows.filter((r) => r?.approval_status === 'approved');
+  return { reason: approved.length ? 'rows-failed-checks' : 'no-approved-rows', rows: rows.length, approved: approved.length, statistic: [...new Set(series.map((s) => s.parent_statistic_id))].join(',') };
+}

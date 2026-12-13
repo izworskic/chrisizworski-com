@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
-import { parseNormalsYear, normalsUrl } from '../scripts/paddle-sites/lib.mjs';
+import { parseNormalsYear, normalsUrl, explainNormalsMiss } from '../scripts/paddle-sites/lib.mjs';
 
 const require = createRequire(import.meta.url);
 const R = require('../public/assets/paddle-river-read.js');
@@ -112,4 +112,10 @@ test('normals drop provisional rows and days where two series disagree, and refu
   assert.equal(parseNormalsYear(normalsPayload([row('06-15', [300, 400, 500, 650, 900])], { next: 'abc' }), '04137005'), null);
   assert.equal(parseNormalsYear(normalsPayload([]), '04137005'), null);
   assert.match(normalsUrl('04137005'), /normal_type=DOY&start_date=01-01&end_date=12-31/);
+});
+
+test('a gauge with no normals gets a stated reason for the run summary', () => {
+  assert.equal(explainNormalsMiss(normalsPayload([], { next: 'tok' }), '04137005').reason, 'more-pages');
+  assert.equal(explainNormalsMiss({ type: 'FeatureCollection', features: [] }, '04137005').reason, 'no-record-for-gauge');
+  assert.equal(explainNormalsMiss(normalsPayload([row('06-15', [300, 400, 500, 650, 900], 60, { approval_status: 'provisional' })]), '04137005').reason, 'no-approved-rows');
 });
