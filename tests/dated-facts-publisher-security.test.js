@@ -157,7 +157,19 @@ test('rejects dependency-path changes before importing trusted semantic code', (
   }
 });
 
-test('rejects additions and deletions before importing trusted semantic code', () => {
+test('rejects added paths before importing trusted semantic code', () => {
+  const fixture = createFixture();
+  try {
+    const patchPath = makePatch(fixture, (f) => {
+      fs.writeFileSync(path.join(f.root, 'scripts/attacker-added-module.mjs'), 'export const payload = true;\\n');
+    });
+    assertRejectedBeforeImport(fixture, patchPath, /status A/);
+  } finally {
+    fixture.cleanup();
+  }
+});
+
+test('rejects deleted paths before importing trusted semantic code', () => {
   const fixture = createFixture();
   try {
     const patchPath = makePatch(fixture, (f) => fs.unlinkSync(f.factsPath));
