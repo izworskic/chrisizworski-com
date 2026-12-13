@@ -1,0 +1,48 @@
+name: Big Island snorkel browser QA
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'public/national-tools/big-island-snorkel/**'
+      - 'scripts/big-island-snorkel/**'
+      - 'scripts/verify-big-island-snorkel-browser.cjs'
+      - 'tests/big-island-snorkel.test.js'
+      - '.github/workflows/big-island-snorkel-browser.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  chromium:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Engine and parser tests
+        run: node --test tests/big-island-snorkel.test.js
+      - name: Read the live sources
+        run: node scripts/big-island-snorkel/refresh.mjs --out "$RUNNER_TEMP/snorkel"
+      - name: Install isolated browser runner
+        run: |
+          mkdir -p /tmp/snorkel-playwright
+          npm install --prefix /tmp/snorkel-playwright --no-save --ignore-scripts playwright@1.58.2
+          echo "NODE_PATH=/tmp/snorkel-playwright/node_modules" >> "$GITHUB_ENV"
+          echo "CHROME_PATH=$(command -v google-chrome || command -v chromium-browser)" >> "$GITHUB_ENV"
+      - name: Phone and desktop render, controls, live NWS alerts and missing-data state
+        env:
+          SNORKEL_DATA: ${{ runner.temp }}/snorkel/west-hawaii.json
+        run: node scripts/verify-big-island-snorkel-browser.cjs
+      - name: Preserve screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: big-island-snorkel-browser-qa
+          path: artifacts/big-island-snorkel
+          retention-days: 7
+          if-no-files-found: warn

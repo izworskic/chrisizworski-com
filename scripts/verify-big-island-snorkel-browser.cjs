@@ -1,0 +1,100 @@
+#!/usr/bin/env node
+'use strict';
+/**
+ * Snorkel Today browser QA in Chromium at 390 and 1366 px.
+ * Serves public/ locally, feeds the page a fresh reading (SNORKEL_DATA, made by
+ * scripts/big-island-snorkel/refresh.mjs in the same job) in place of the data branch,
+ * and lets the page call api.weather.gov for live alerts, so the run also proves that a
+ * visitor's browser can read NWS alerts (CORS). Checks render, controls, overflow, errors
+ * and the missing-data state, and checks that raw.githubusercontent.com answers a browser
+ * fetch (CORS) using an existing published data file.
+ */
+const http = require('node:http'), fs = require('node:fs'), path = require('node:path');
+const { chromium } = require('playwright');
+const root = path.resolve(__dirname, '../public');
+const out = path.resolve(__dirname, '../artifacts/big-island-snorkel');
+fs.mkdirSync(out, { recursive: true });
+const mime = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'application/javascript', '.json': 'application/json' };
+const DATA_URL = 'https://raw.githubusercontent.com/izworskic/chrisizworski-com/big-island-snorkel-data/big-island-snorkel/west-hawaii.json';
+const RAW_PROBE = 'https://raw.githubusercontent.com/izworskic/chrisizworski-com/seed-finder-data/seed-finder/index.json';
+const dataFile = process.env.SNORKEL_DATA;
+const reading = dataFile && fs.existsSync(dataFile) ? fs.readFileSync(dataFile, 'utf8') : null;
+const E = require('../public/national-tools/big-island-snorkel/engine.js');
+const beginners = E.SPOTS.filter((s) => s.skill === 'beginner').length;
+
+const server = http.createServer(async (req, res) => {
+  const url = new URL(req.url, 'http://localhost');
+  const route = url.pathname.endsWith('/') ? url.pathname + 'index.html' : url.pathname;
+  const file = path.resolve(root, '.' + route);
+  if (!file.startsWith(root + path.sep)) { res.writeHead(403); return res.end(); }
+  const stat = await fs.promises.stat(file).catch(() => null);
+  if (!stat?.isFile()) { res.writeHead(404); return res.end('Not found'); }
+  res.writeHead(200, { 'Content-Type': mime[path.extname(file)] || 'application/octet-stream' });
+  res.end(await fs.promises.readFile(file));
+});
+function check(v, m) { if (!v) throw new Error(m); }
+
+(async () => {
+  let browser;
+  const report = { reading: !!reading, sizes: [], errors: [] };
+  try {
+    check(reading, 'no fresh reading: set SNORKEL_DATA to the refresh output');
+    await new Promise((r) => server.listen(0, '127.0.0.1', r));
+    const url = `http://127.0.0.1:${server.address().port}/national-tools/big-island-snorkel/`;
+    browser = await chromium.launch({ executablePath: process.env.CHROME_PATH || undefined, headless: true, args: ['--no-sandbox', '--disable-dev-shm-usage'] });
+    for (const size of [{ name: 'phone390', width: 390, height: 844 }, { name: 'desktop1366', width: 1366, height: 900 }]) {
+      const ctx = await browser.newContext({ viewport: { width: size.width, height: size.height } });
+      const page = await ctx.newPage();
+      page.on('pageerror', (e) => report.errors.push(`${size.name} pageerror: ${e.message}`));
+      page.on('console', (m) => { if (m.type() === 'error' && !/googlesyndication|googletagmanager|_vercel|ERR_FAILED/.test(m.text())) report.errors.push(`${size.name} console: ${m.text()}`); });
+      await page.route(/googlesyndication|googletagmanager|_vercel\/insights/, (r) => r.abort());
+      await page.route(DATA_URL, (r) => r.fulfill({ status: 200, contentType: 'application/json', headers: { 'Access-Control-Allow-Origin': '*' }, body: reading }));
+      const resp = await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 30000 });
+      check(resp?.status() === 200, `${size.name} page status`);
+      await page.waitForFunction(() => document.querySelectorAll('#spots .spot').length > 0, null, { timeout: 15000 });
+      await page.waitForFunction(() => /checked live|as of the refresh|not available/.test(document.getElementById('sources').textContent), null, { timeout: 15000 });
+      await page.waitForTimeout(2500); // allow the live alerts request to land
+      const cards = await page.locator('#spots .spot').count();
+      check(cards === E.SPOTS.length, `${size.name} shows ${cards} spots`);
+      const answer = (await page.locator('#answer-value').textContent()).trim();
+      check(answer && !/Reading the water/.test(answer), `${size.name} answer filled`);
+      const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+      check(overflow <= 1, `${size.name} horizontal overflow ${overflow}px`);
+      const sources = await page.locator('#sources').textContent();
+      const verdicts = await page.$$eval('#spots .spot', (els) => els.map((e) => `${e.querySelector('h3').textContent}: ${e.querySelector('.verdict').textContent}${e.querySelector('.when strong') ? ' ' + e.querySelector('.when strong').textContent : ''}`));
+      await page.screenshot({ path: path.join(out, `${size.name}-today.png`), fullPage: true });
+      // Tomorrow
+      await page.locator('#days [data-ymd]').nth(1).click();
+      check((await page.locator('#days [data-ymd]').nth(1).getAttribute('aria-pressed')) === 'true', `${size.name} tomorrow selected`);
+      const tomorrow = (await page.locator('#answer-value').textContent()).trim();
+      // Beginners
+      await page.locator('[data-skill="beginner"]').click();
+      const bc = await page.locator('#spots .spot').count();
+      check(bc === beginners, `${size.name} beginner filter shows ${bc}, expected ${beginners}`);
+      // A browser fetch to raw.githubusercontent.com works cross-origin.
+      const rawOk = await page.evaluate(async (u) => { try { const r = await fetch(u, { cache: 'no-cache' }); return r.ok; } catch { return false; } }, RAW_PROBE);
+      report.sizes.push({ size: size.name, answer, tomorrow, liveAlerts: /checked live just now/.test(sources), rawGithubCors: rawOk, verdicts });
+      await ctx.close();
+    }
+    // Missing data: the page says so instead of guessing.
+    const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
+    const page = await ctx.newPage();
+    await page.route(/googlesyndication|googletagmanager|_vercel\/insights/, (r) => r.abort());
+    await page.route(DATA_URL, (r) => r.fulfill({ status: 404, body: 'Not found' }));
+    await page.goto(url, { waitUntil: 'domcontentloaded' });
+    await page.waitForFunction(() => /No call yet/.test(document.getElementById('answer-value').textContent), null, { timeout: 15000 });
+    report.missingData = 'No call yet shown';
+    await ctx.close();
+    check(report.errors.length === 0, 'browser errors: ' + report.errors.join(' | '));
+    check(report.sizes.every((s) => s.liveAlerts), 'live NWS alerts did not load in the browser');
+    check(report.sizes.every((s) => s.rawGithubCors), 'raw.githubusercontent.com fetch failed in the browser');
+    console.log(JSON.stringify(report, null, 1));
+  } catch (e) {
+    console.log(JSON.stringify(report, null, 1));
+    console.error(e.message);
+    process.exitCode = 1;
+  } finally {
+    if (browser) await browser.close();
+    server.close();
+  }
+})();
