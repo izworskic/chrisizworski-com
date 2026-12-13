@@ -410,3 +410,47 @@ export function reviewSample(sites, gauges, rivers = ['Au Sable River', 'Maniste
     knownRiverMatches: matches,
   };
 }
+
+// ---- Piece two: normal flow range by calendar date for each gauge ----
+export const USGS_NORMALS = 'https://api.waterdata.usgs.gov/statistics/v0/observationNormals';
+
+export function normalsUrl(gaugeId) {
+  return USGS_NORMALS + '?' + new URLSearchParams({
+    monitoring_location_id: 'USGS-' + gaugeId, parameter_code: '00060', normal_type: 'DOY',
+    start_date: '01-01', end_date: '12-31', computation_type: 'percentile', page_size: '1000',
+  });
+}
+
+// Approved day-of-year percentiles of daily MEAN discharge only (the same contract as the
+// Manistee and waterfall tools). A day where two historical series disagree is dropped
+// rather than picking one. Returns null when the answer is incomplete or holds nothing usable.
+export function parseNormalsYear(payload, gaugeId) {
+  if (payload?.type !== 'FeatureCollection' || !Array.isArray(payload.features)) return null;
+  if (payload.next || (Array.isArray(payload.links) && payload.links.some((l) => l?.rel === 'next'))) return null;
+  const byDay = new Map(), series = new Set();
+  for (const f of payload.features) {
+    const p = f?.properties;
+    if (p?.monitoring_location_id !== 'USGS-' + gaugeId || !Array.isArray(p.data)) continue;
+    for (const s of p.data) {
+      if (s?.parameter_code !== '00060' || s.unit_of_measure !== 'ft^3/s' || s.parent_statistic_id !== '00003' || !Array.isArray(s.values)) continue;
+      for (const row of s.values) {
+        if (row?.time_of_year_type !== 'day_of_year' || !/^\d{2}-\d{2}$/.test(row.time_of_year ?? '') || row.approval_status !== 'approved' || row.computation !== 'percentile') continue;
+        if (!Array.isArray(row.percentiles) || !Array.isArray(row.values) || row.percentiles.length !== row.values.length) continue;
+        const years = Number(row.sample_count);
+        if (!Number.isInteger(years) || years < 1) continue;
+        const pick = [10, 25, 50, 75, 90].map((n) => { const i = row.percentiles.findIndex((x) => Number(x) === n); return i < 0 ? null : num(row.values[i]); });
+        if (pick.some((v) => v === null || v < 0) || pick.some((v, i) => i > 0 && v < pick[i - 1])) continue;
+        const entry = [...pick.map((v) => Math.round(v * 100) / 100), years];
+        if (s.parent_time_series_id) series.add(s.parent_time_series_id);
+        const prev = byDay.get(row.time_of_year);
+        if (prev === undefined) byDay.set(row.time_of_year, entry);
+        else if (prev !== 'conflict' && JSON.stringify(prev) !== JSON.stringify(entry)) byDay.set(row.time_of_year, 'conflict');
+      }
+    }
+  }
+  const days = {};
+  for (const [md, v] of [...byDay.entries()].sort()) if (v !== 'conflict') days[md] = v;
+  const covered = Object.keys(days).length;
+  if (!covered) return null;
+  return { schema: 'paddle-normals/v1', gaugeId, source: 'USGS approved day-of-year percentiles of daily mean discharge', fields: ['p10', 'p25', 'p50', 'p75', 'p90', 'years'], series: [...series].sort(), daysCovered: covered, days };
+}

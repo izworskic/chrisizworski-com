@@ -11,7 +11,7 @@ import path from 'node:path';
 import {
   DNR_BAS_LAYER, DNR_WATER_TRAILS_LAYER, OVERPASS, OVERPASS_MIRRORS, USGS_OGC, DNR_FIELDS, DNR_WHERE, MICHIGAN_BBOX,
   overpassQuery, parseDnrFeature, parseOverpass, mergeSites, parseUsgsGauges, matchGauge,
-  parseWaterTrails, summarize, checkFloors, reviewSample, overpassIncomplete, LICENSE,
+  parseWaterTrails, summarize, checkFloors, reviewSample, overpassIncomplete, normalsUrl, parseNormalsYear, LICENSE,
 } from './lib.mjs';
 
 const UA = 'chrisizworski.com paddle sites builder (+https://chrisizworski.com/michigan-paddling/)';
@@ -94,28 +94,46 @@ if (osmSites.length && !waterSeen) throw new Error('Overpass returned access poi
 const gauges = parseUsgsGauges(locations, latest);
 const trails = parseWaterTrails({ features: trailsRaw });
 
+// Piece two: the normal flow range by calendar date for each gauge, one small file per gauge
+// so a page loads only the gauges it shows. One request per gauge, spaced out, once a week.
+const normals = {};
+const normalsFailed = [];
+for (const g of gauges) {
+  try {
+    const json = await getJson(normalsUrl(g.id), { label: `USGS normals ${g.id}`, tries: 2, waitMs: 3000, timeoutMs: 60000 });
+    const parsed = parseNormalsYear(json, g.id);
+    if (parsed) normals[g.id] = parsed; else normalsFailed.push(g.id);
+  } catch { normalsFailed.push(g.id); }
+  await sleep(250);
+}
+for (const g of gauges) { g.normals = Boolean(normals[g.id]); g.normalsDays = normals[g.id]?.daysCovered ?? 0; }
+
 const { sites, foldedIn, privateDropped } = mergeSites(dnrSites, osmSites);
 for (const s of sites) s.gauge = matchGauge(s, gauges);
 sites.sort((a, b) => a.id.localeCompare(b.id));
 
 const problems = checkFloors({ dnr: dnrSites.length, osm: osmSites.length, gauges: gauges.length, trails: trails.features.length });
+const normalsCount = Object.keys(normals).length;
+// Most Michigan flow gauges have a long record; a collapse means the statistics service failed.
+if (normalsCount < Math.floor(gauges.length * 0.5)) problems.push(`gauges with normals ${normalsCount} < half of ${gauges.length}`);
 const summary = summarize({ sites, hazards, gauges, trails, foldedIn, privateDropped });
 const index = {
   schema: 'paddle-sites/v1',
   generatedAt: new Date().toISOString(),
   buildSeconds: Math.round((Date.now() - started) / 1000),
   inputs: { dnrLaunches: dnrSites.length, osmAccessPoints: osmSites.length, usgsStreamSites: locations.features.length, usgsFlowSeries: latest.features.length },
-  summary,
+  summary: { ...summary, gaugesWithNormals: normalsCount, gaugesWithoutNormals: normalsFailed.length },
   floors: problems.length ? { ok: false, problems } : { ok: true },
   review: reviewSample(sites, gauges),
   sources: {
+    usgsNormals: 'USGS Water Data statistics: observationNormals, day-of-year percentiles of approved daily mean discharge',
     dnrBoatingAccess: DNR_BAS_LAYER,
     dnrWaterTrails: DNR_WATER_TRAILS_LAYER,
     openStreetMap: 'Overpass API, Michigan area: canoe=put_in/egress, waterway=access_point, leisure=slipway, waterway=dam/weir/waterfall',
     usgs: 'USGS Water Data OGC API: monitoring-locations (stream sites) and latest-continuous discharge (00060)',
   },
   license: LICENSE,
-  files: ['sites.json', 'hazards.json', 'gauges.json', 'water-trails.geojson'],
+  files: ['sites.json', 'hazards.json', 'gauges.json', 'water-trails.geojson', 'normals/<gaugeId>.json'],
 };
 
 fs.mkdirSync(outDir, { recursive: true });
@@ -124,7 +142,9 @@ write('sites.json', { schema: 'paddle-sites/v1', generatedAt: index.generatedAt,
 write('hazards.json', { schema: 'paddle-sites/v1', generatedAt: index.generatedAt, license: LICENSE.notice, hazards });
 write('gauges.json', { schema: 'paddle-sites/v1', generatedAt: index.generatedAt, gauges });
 write('water-trails.geojson', { ...trails, license: LICENSE.notice });
+fs.mkdirSync(path.join(outDir, 'normals'), { recursive: true });
+for (const [id, n] of Object.entries(normals)) write(path.join('normals', `${id}.json`), n);
 fs.writeFileSync(path.join(outDir, 'index.json'), JSON.stringify(index, null, 2) + '\n');
 
-console.log(JSON.stringify({ summary: index.summary, review: index.review }, null, 2));
+console.log(JSON.stringify({ summary: index.summary, review: index.review, normalsSample: normals[gauges.find((g) => normals[g.id])?.id]?.days?.['06-15'] ?? null }, null, 2));
 if (problems.length) { console.error('Floors failed:\n- ' + problems.join('\n- ')); process.exit(1); }

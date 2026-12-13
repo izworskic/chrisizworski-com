@@ -16,6 +16,8 @@ on:
       - '.github/workflows/paddle-sites-data.yml'
       - 'scripts/paddle-sites/**'
       - 'tests/paddle-sites.test.js'
+      - 'tests/paddle-river-read.test.js'
+      - 'public/assets/paddle-river-read.js'
 
 permissions:
   contents: write
@@ -27,7 +29,7 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
         with:
@@ -36,7 +38,7 @@ jobs:
         with:
           node-version: '22'
       - name: Test the parsers
-        run: node --test tests/paddle-sites.test.js
+        run: node --test tests/paddle-sites.test.js tests/paddle-river-read.test.js
       # Every run reads the sources so a branch push shows real counts in the summary.
       # Only main publishes.
       - name: Build
@@ -58,7 +60,9 @@ jobs:
             const path = require('node:path');
             const {owner, repo} = context.repo;
             const dir = process.env.RUNNER_TEMP + '/paddle-sites';
-            const files = fs.readdirSync(dir).filter((f) => fs.statSync(path.join(dir, f)).isFile());
+            const files = [];
+            const walk = (d) => { for (const f of fs.readdirSync(d)) { const p = path.join(d, f); fs.statSync(p).isDirectory() ? walk(p) : files.push(path.relative(dir, p).split(path.sep).join('/')); } };
+            walk(dir);
             const baseCommit = await github.rest.git.getCommit({owner, repo, commit_sha: context.sha});
             const tree = [];
             for (const f of files) {
