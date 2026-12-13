@@ -13,6 +13,7 @@ on:
       - public/assets/snowmobile-route-breaks.js
       - public/snowmobile/index.html
       - scripts/verify-snowmobile-route-breaks-browser.cjs
+      - scripts/benchmark-snowmobile.mjs
       - tests/snowmobile-route-breaks.test.js
       - tests/snowmobile-route-breaks-foundry-adapter.mjs
       - public/snowmobile/regions/**
@@ -58,6 +59,7 @@ jobs:
           node --check lib/snowmobile/route-breaks.mjs
           node --check public/assets/snowmobile-route-breaks.js
           node --check scripts/verify-snowmobile-route-breaks-browser.cjs
+          node scripts/benchmark-snowmobile.mjs --check
           node --test tests/snowmobile-route-breaks.test.js
           node tests/snowmobile-route-breaks-foundry-adapter.mjs --source-root . > /tmp/snowmobile-route-breaks-foundry.json
           node -e "const r=require('/tmp/snowmobile-route-breaks-foundry.json'); const failed=r.cases.filter(c=>!c.passed); console.log(JSON.stringify(r,null,2)); if(failed.length) process.exit(1)"
