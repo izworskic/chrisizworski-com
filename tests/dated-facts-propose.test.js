@@ -889,7 +889,7 @@ for (const [label, statement] of roundSixEscapes) {
     };
     const fact = { schedule: [{ from: '2025-04-01' }, { from: '2027-02-01' }] };
     const source = { effectiveDates: [check] };
-    const text = statement + '\\n' + check.expect;
+    const text = statement + '\n' + check.expect;
     assert.deepEqual(effectiveDateProblems(fact, source, text), [check]);
   });
 }
