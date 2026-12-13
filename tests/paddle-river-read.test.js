@@ -124,3 +124,14 @@ test('a gauge with no normals gets a stated reason for the run summary', () => {
   const nulls = explainNormalsMiss(normalsPayload([row('06-15', [null, null, 500, null, null], 3)]), '04137005');
   assert.equal(nulls.reason, 'short-record');
 });
+
+test('an ice flag on any equally recent flow record holds, whatever the answer order', () => {
+  const now = NOW.getTime();
+  const plain = { properties: { monitoring_location_id: 'USGS-04136000', parameter_code: '00060', time: '2026-06-15T15:30:00Z', value: '200', unit_of_measure: 'ft^3/s', qualifier: null } };
+  const iced = { properties: { ...plain.properties, qualifier: 'ICE' } };
+  for (const order of [[plain, iced], [iced, plain]]) {
+    const g = R.parseLatest({ type: 'FeatureCollection', links: [], features: order }, now)['04136000'];
+    assert.equal(g.flowState, 'ice');
+    assert.equal(g.flowCfs, null);
+  }
+});

@@ -53,11 +53,13 @@
       const values = new Set(newest.map((r) => r.value));
       const r = newest[0];
       const g = out[id] ??= { gaugeId: id, flowCfs: null, flowAt: null, flowState: 'missing', tempF: null, tempAt: null, qualifiers: [] };
-      const ice = r.qualifiers.some((q) => q === 'ICE' || q === 'ICE_AFFECTED');
+      // Every equally recent record counts, so the ice flag never depends on answer order.
+      const allQualifiers = [...new Set(newest.flatMap((x) => x.qualifiers))];
+      const ice = allQualifiers.some((q) => q === 'ICE' || q === 'ICE_AFFECTED');
       const stale = now - r.at > MAX_AGE_MS;
       if (code === '00060') {
         g.flowAt = new Date(r.at).toISOString();
-        g.qualifiers = r.qualifiers;
+        g.qualifiers = allQualifiers;
         if (ice) g.flowState = 'ice';
         else if (stale) g.flowState = 'stale';
         else if (values.size !== 1 || r.value === null || r.value < 0 || !/ft\^?3\/s/i.test(r.unit)) g.flowState = 'no-reading';
