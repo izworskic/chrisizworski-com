@@ -158,7 +158,7 @@ function isIsoDay(day) {
 }
 
 /*
- * Validate proposed facts as untrusted input. The publish job independently
+ * Validate proposed facts as untrusted input. The read-only watch job independently
  * fetches configured source text via readProposalSourceEvidence(), then this
  * validator recomputes anchored changes, derived values, freshness dates,
  * future-date monitor coverage and generated outputs. It does not authenticate
@@ -249,6 +249,15 @@ function verifyCandidateTextSnapshot(source, check, sourceEvidence, reject, labe
   return observed;
 }
 
+// The proposer and validator must agree on which snapshots can be
+// refreshed. The watch still reports any drift, even when no proposal is safe.
+function canRefreshSnapshot(fact, source) {
+  const numeric = Object.values(fact.schedule?.at(-1)?.value || {}).some(Number.isFinite);
+  const anchors = source.anchors || (!Array.isArray(fact.watch?.sources) ? fact.watch?.anchors : null);
+  return !numeric || source.reviewOnly === true || Boolean(anchors && typeof anchors === 'object' &&
+    !Array.isArray(anchors) && Object.keys(anchors).length);
+}
+
 export function validateProposalArtifacts({
   baseData, proposalData, baseFiles, proposalFiles, changedPaths, expectedBakeDay, sourceEvidence,
 }) {
@@ -276,12 +285,11 @@ export function validateProposalArtifacts({
   const baseIds = Object.keys(baseData.facts || {}).sort();
   const proposalIds = Object.keys(proposalData.facts || {}).sort();
   if (!isDeepStrictEqual(baseIds, proposalIds)) reject("fact identities changed");
-  // Every future entry must retain a configured source-text monitor. If a
-  // source is readable, its snapshot must replay exactly; an unavailability on
-  // an unchanged fact remains a source-health warning, not a blocker for an
-  // unrelated proposal. Any changed fact still needs fresh readable evidence.
+  // Every future entry must retain its configured monitor. For an unchanged
+  // fact, unavailable or unrefreshable sources stay in the watch report.
   for (const [id, fact] of Object.entries(proposalData.facts || {})) {
     const monitoredSources = watchSources(fact);
+    const unchangedFact = isDeepStrictEqual(fact, baseData.facts[id]);
     const baseSchedule = baseData.facts?.[id]?.schedule || [];
     for (const entry of (fact.schedule || []).filter((item) => item.from > expectedBakeDay)) {
       const entryChanged = !isDeepStrictEqual(baseSchedule.find((item) => item.from === entry.from), entry);
@@ -297,10 +305,14 @@ export function validateProposalArtifacts({
       }
       let readable = false;
       for (const { source, check } of configuredCandidates) {
+        if (unchangedFact && !canRefreshSnapshot(fact, source)) continue;
         const text = sourceEvidence?.[source.url];
         if (typeof text !== "string") continue;
         if (typeof check.textSnapshot !== "string" || !TEXT_SNAPSHOT_PATTERN.test(check.textSnapshot)) {
-          reject("future schedule entry " + id + " " + entry.from + " has readable source text but no baseline snapshot");
+          // An unchanged fact with an uninitialized source baseline remains a
+          // source-health warning. It must not block an unrelated valid proposal.
+          if (unchangedFact) continue;
+          reject("changed future schedule entry " + id + " " + entry.from + " has readable source text but no baseline snapshot");
         }
         verifyCandidateTextSnapshot(source, check, sourceEvidence, reject,
           "future schedule entry " + id + " " + entry.from);
@@ -360,7 +372,10 @@ export function validateProposalArtifacts({
       const hasNumericSchedule = Object.values(beforeSchedule.at(-1)?.value || {})
         .some((value) => typeof value === "number" && Number.isFinite(value));
       for (const snapshotSource of snapshotSources.values()) {
-        const sourceAnchors = before.watch?.sources ? null : before.watch?.anchors;
+        // Explicit reviewOnly sources are full-document change notifications:
+        // they may advance a snapshot for human review, never a numeric schedule.
+        if (snapshotSource.reviewOnly === true) continue;
+        const sourceAnchors = snapshotSource.anchors || (!before.watch?.sources ? before.watch?.anchors : null);
         const sourceAnchorKeys = sourceAnchors && typeof sourceAnchors === "object" && !Array.isArray(sourceAnchors)
           ? Object.keys(sourceAnchors) : [];
         if (hasNumericSchedule && !sourceAnchorKeys.length) {
@@ -688,18 +703,31 @@ export function watchSources(fact) {
  * entities are normalized; visible wording is never interpreted or rewritten.
  * This does not lowercase, parse dates, stem words, or remove punctuation.
  */
+function decodeNumericCharacterReferences(value) {
+  return String(value ?? '').replace(/&#(?:x([0-9a-f]+)|([0-9]+));?/gi, (match, hex, decimal) => {
+    const codePoint = Number.parseInt(hex ?? decimal, hex ? 16 : 10);
+    if (!Number.isInteger(codePoint) || codePoint <= 0 || codePoint > 0x10ffff ||
+        (codePoint >= 0xd800 && codePoint <= 0xdfff)) return '\uFFFD';
+    return String.fromCodePoint(codePoint);
+  });
+}
+
 function normalizeWatchedAttributeValue(value) {
-  return String(value ?? '')
-    .replace(/&nbsp;|&#160;|&#xA0;/gi, ' ')
+  return decodeNumericCharacterReferences(value)
+    .replace(/&nbsp;/gi, ' ')
     .replace(/&amp;/gi, '&')
     .replace(/&quot;/gi, '"')
-    .replace(/&#39;|&apos;/gi, "'")
+    .replace(/&apos;/gi, "'")
     .replace(/&lt;/gi, '<')
     .replace(/&gt;/gi, '>')
     .replace(/\u00a0/g, ' ')
     .replace(/\s+/g, ' ')
     .trim();
 }
+
+const WATCHED_ATTRIBUTE_NAMES = new Set([
+  'datetime', 'href', 'content', 'value', 'title', 'src', 'alt', 'aria-label', 'name', 'property',
+]);
 
 export function normalizeWatchedSourceText(text) {
   return String(text ?? '')
@@ -709,29 +737,40 @@ export function normalizeWatchedSourceText(text) {
         .replace(/^<\s*[A-Za-z][\w:-]*/, '')
         .replace(/\/?>$/, '');
       const attributes = [];
+      let attributeOrder = 0;
       const attributePattern = /([^\s=/>]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>]+)))?/g;
       for (const match of rawAttributes.matchAll(attributePattern)) {
         const name = match[1].toLowerCase();
-        if (name !== 'datetime' && name !== 'href' && name !== 'content' && !name.startsWith('data-')) continue;
+        if (!WATCHED_ATTRIBUTE_NAMES.has(name) && !name.startsWith('data-')) continue;
         const value = match[2] ?? match[3] ?? match[4] ?? '';
-        attributes.push([name, normalizeWatchedAttributeValue(value)]);
+        attributes.push({ name, value: normalizeWatchedAttributeValue(value), order: attributeOrder++ });
       }
+      // Sort different names for stable markup reflow, but retain original order
+      // among duplicate names because the first duplicate can determine browser semantics.
       attributes.sort((a, b) => {
-        if (a[0] !== b[0]) return a[0] < b[0] ? -1 : 1;
-        return a[1] < b[1] ? -1 : a[1] > b[1] ? 1 : 0;
+        if (a.name !== b.name) return a.name < b.name ? -1 : 1;
+        return a.order - b.order;
       });
       if (!attributes.length) return ' ';
-      return ' ' + attributes.map(([name, value]) =>
+      return ' ' + attributes.map(({ name, value }) =>
         '[' + name + '=' + JSON.stringify(value)
           .replace(/&/g, '\\u0026')
           .replace(/</g, '\\u003c')
           .replace(/>/g, '\\u003e') + ']'
       ).join(' ') + ' ';
     })
-    .replace(/&nbsp;|&#160;|&#xA0;/gi, ' ')
+    // Decode numeric references before named references so &amp;#45; is not
+    // recursively decoded into a different character.
+    .replace(/&#(?:x([0-9a-f]+)|([0-9]+));?/gi, (match, hex, decimal) => {
+      const codePoint = Number.parseInt(hex ?? decimal, hex ? 16 : 10);
+      if (!Number.isInteger(codePoint) || codePoint <= 0 || codePoint > 0x10ffff ||
+          (codePoint >= 0xd800 && codePoint <= 0xdfff)) return '\uFFFD';
+      return String.fromCodePoint(codePoint);
+    })
+    .replace(/&nbsp;/gi, ' ')
     .replace(/&amp;/gi, '&')
     .replace(/&quot;/gi, '"')
-    .replace(/&#39;|&apos;/gi, "'")
+    .replace(/&apos;/gi, "'")
     .replace(/&lt;/gi, '<')
     .replace(/&gt;/gi, '>')
     .replace(/\u00a0/g, ' ')
@@ -936,7 +975,9 @@ async function cmdWatch() {
     const blocked = results.filter((r) => r.state !== 'ok' && r.state !== 'mismatch');
     const blockedDateMonitors = blocked.filter((r) => r.dateMonitored);
     const otherBlocked = blocked.filter((r) => !r.dateMonitored);
-    if (mismatch.length || blockedDateMonitors.length || !ok.length) problems += 1;
+    const healthyDateMonitors = ok.filter((result) => result.dateMonitored);
+    const blockedSecondary = healthyDateMonitors.length > 0 && otherBlocked.length > 0;
+    if (mismatch.length || blockedDateMonitors.length || !ok.length || blockedSecondary) problems += 1;
     for (const r of mismatch) {
       const reasons = [r.missing.length ? 'no longer shows ' + r.missing.map((x) => '"' + x + '"').join(', ') : '', r.detail].filter(Boolean);
       lines.push('- **' + id + '**: ' + r.url + ': ' + reasons.join('; ') + '. Verify and review the source before accepting any snapshot update.');
@@ -949,9 +990,20 @@ async function cmdWatch() {
       for (const r of otherBlocked) {
         lines.push('- **' + id + '**: could not check ' + r.url + ' (' + r.detail + '). Check the source by hand.');
       }
-    } else if (mismatch.length || blockedDateMonitors.length) {
+      lines.push('- ' + id + ': no source could be confirmed healthy; the source-health warning remains active.');
+    } else if (mismatch.length || blockedDateMonitors.length || blockedSecondary) {
+      for (const r of otherBlocked) {
+        lines.push('- **' + id + '**: secondary source ' + r.url + ' could not be checked (' + r.detail +
+          '); the combined fact is not fully verified. Check this source by hand.');
+      }
+      const issueReasons = [
+        mismatch.length ? mismatch.length + ' source(s) need content review' : '',
+        blockedDateMonitors.length ? blockedDateMonitors.length + ' date-monitor source(s) could not be checked' : '',
+        blockedSecondary ? otherBlocked.length + ' secondary source(s) could not be checked' : '',
+      ].filter(Boolean).join(' and ');
       lines.push('- ' + id + ': ' + ok.map((r) => new URL(r.url).host).join(' and ') +
-        ' still show the expected figures, but do not clear the source issue(s) above.');
+        ' still show the expected figures, but ' + issueReasons +
+        '; this fact is not fully verified. Source-health warning remains active.');
     } else {
       const note = otherBlocked.length
         ? ' (' + otherBlocked.length + ' other source could not be read: ' + otherBlocked.map((r) => r.detail).join(', ') + ')'
@@ -1167,11 +1219,16 @@ async function cmdPropose() {
   for (const [id, f] of Object.entries(data.facts)) {
     const sources = watchSources(f);
 
-    // Snapshot every configured date-text monitor, including multi-source facts
-    // and facts without numeric anchors. A changed or new snapshot is a proposal
-    // for human review, never an automated effective-date conclusion.
+    // Snapshot date-text monitors only when the resulting proposal can be
+    // validated safely. Numeric facts need anchors from that exact source;
+    // reviewOnly sources are notification-only and can never change the schedule.
     for (const src of sources) {
       if (!(src.effectiveDates || []).length) continue;
+      if (!canRefreshSnapshot(f, src)) {
+        lines.push('- **' + id + '**: skipped automatic date-text snapshot refresh for ' + src.url +
+          '; numeric schedule has no source-specific anchors. The source-health warning remains active and cannot block unrelated proposals.');
+        continue;
+      }
       const text = await readOnce(src.url);
       if (typeof text !== 'string') {
         const failure = sourceCache.get(src.url)?.error || 'source text unavailable';

@@ -2,5 +2,8 @@
 /.github/CODEOWNERS @izworskic
 /.github/workflows/dated-facts-watch.yml @izworskic
 /scripts/dated-facts.mjs @izworskic
+/scripts/validate-dated-facts-proposal.mjs @izworskic
 /data/dated-facts/ @izworskic
 /tests/dated-facts*.test.js @izworskic
+/scripts/verify-dated-facts-artifact.mjs @izworskic
+/scripts/check-dated-facts-output.mjs @izworskic

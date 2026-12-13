@@ -13,21 +13,23 @@ on:
       - '.github/workflows/lspp-agawa-status.yml'
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: lspp-agawa-official-status
   cancel-in-progress: false
 
 jobs:
-  verify-and-publish:
+  verify:
+    permissions:
+      contents: read
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
         with:
           ref: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.sha || 'main' }}
-          persist-credentials: true
+          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
@@ -35,9 +37,31 @@ jobs:
         run: node scripts/sync-lspp-agawa-status.mjs --self-test
       - name: Check official Ontario Parks alerts and operating dates
         run: node scripts/sync-lspp-agawa-status.mjs
+
+  publish:
+    if: github.event_name != 'pull_request'
+    needs: verify
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Validate trusted main closure logic and season rollover
+        run: node scripts/sync-lspp-agawa-status.mjs --self-test
+      - name: Check official Ontario Parks alerts and operating dates on main
+        run: node scripts/sync-lspp-agawa-status.mjs
       - name: Commit a source-verified status change or four-day heartbeat
-        if: github.event_name != 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
+          set -euo pipefail
           git add public/assets/lspp-agawa-status.json
           if git diff --cached --quiet; then
             echo "No status change or heartbeat necessary."
@@ -45,5 +69,8 @@ jobs:
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -m "data: refresh officially checked Agawa Rock seasonal access"
-          git push origin HEAD:main
+          git config --local core.hooksPath /dev/null
+          gh auth setup-git
+          git -c core.hooksPath=/dev/null commit -m "data: refresh officially checked Agawa Rock seasonal access"
+          git -c core.hooksPath=/dev/null push origin HEAD:main
+
