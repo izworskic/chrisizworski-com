@@ -1463,6 +1463,16 @@
    "href": "/oregon-i5-mountain-passes/"
   },
   {
+   "id": "drive-or-fly-calculator",
+   "title": "Drive or Fly Calculator",
+   "tags": "drive or fly calculator travel flights airfares family cost gas road trip tickets",
+   "place": "",
+   "kind": "Crossings & Tolls",
+   "description": "Compare two flight quotes with the cost of driving. Find your break-even airfare and the price of each hour saved.",
+   "months": "1,2,3,4,5,6,7,8,9,10,11,12",
+   "href": "/drive-or-fly-calculator/"
+  },
+  {
    "id": "road-trip-gas-ev-cost-calculator",
    "title": "Road Trip Gas vs. EV Charging & Toll Cost Calculator",
    "tags": "road trip cost calculator gas vs ev dc fast charge mpg tolls winter range penalty",
