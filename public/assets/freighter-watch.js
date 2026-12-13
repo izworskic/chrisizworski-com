@@ -43,6 +43,7 @@
       return write(memory.add(saved, id, new Date().toISOString())) || 'Saved on this device.';
     }
     function select(name) {
+      if (!selected) return;
       if (selection !== name) feedback.textContent = '';
       selection = name;
       selected.hidden = !key(name);
@@ -55,14 +56,14 @@
         hour:'numeric', minute:'2-digit', timeZone:'America/Detroit', timeZoneName:'short'
       });
       row.append(element('small', 'Reported ' + stamp + ' · MMSI ' + vessel.mmsi));
-      const locate = button('Find on tracker', () => {
+      const locate = button(feed.locateLabel || 'Find on tracker', () => {
         const fresh = (feed.fresh() || []).find(v => String(v.mmsi) === String(vessel.mmsi) && key(v.name) === key(vessel.name));
         if (fresh) feed.locate(fresh);
         else { render(); message.textContent = 'That report has expired.'; }
       });
       locate.setAttribute('aria-label', 'Show report for ' + vessel.name + ', MMSI ' + vessel.mmsi);
       row.append(locate);
-      for (const area of feed.areas(vessel)) {
+      for (const area of feed.areas?.(vessel) || []) {
         const source = document.querySelector('[data-shore="' + area.key + '"]');
         if (!source) continue;
         const link = element('a', area.label + ' watch · within ~' + area.miles + ' mi');
@@ -79,12 +80,16 @@
       const status = feed.failed() ? (fresh ? 'Refresh failed · retained reports only' : 'Reports unavailable')
         : !fresh ? 'Checking reports…' : total + ' of ' + saved.length + ' matched';
       const single = lines.length === 1 && lines[0].hits.length === 1 && !feed.failed();
-      const summary = single ? lines[0].name + ' · recent report' : status;
+      const summary = single ? lines[0].name + ' · ' + (feed.summaryTime
+        ? new Date(lines[0].hits[0].seen).toLocaleTimeString('en-US', {
+          hour:'numeric', minute:'2-digit', timeZone:'America/Detroit', timeZoneName:'short'
+        }) : 'recent report') : status;
       byId('fleet-count').textContent = saved.length ? summary : 'Start a watch list';
       byId('fleet-state').textContent = (temporary ? 'Tab only. ' : '') +
-        (saved.length && fresh ? 'Reports under 30 minutes old. Nearby watches use approximate areas, not predicted stops.' : '');
+        (saved.length && fresh ? feed.note || 'Reports under 30 minutes old. Nearby watches use approximate areas, not predicted stops.' : '');
       clear.hidden = !saved.length;
       select(selection);
+      feed.onChange?.(name => saved.some(item => key(item.id) === key(name)));
       // Do not rebuild focused controls on unrelated map searches or polling.
       const signature = JSON.stringify([status,lines]);
       if (signature === previous) return;
@@ -107,7 +112,7 @@
       if (index >= 0) (list.querySelectorAll('button')[index] || input).focus({preventScroll:true});
     }
 
-    selected.addEventListener('click', () => {
+    selected?.addEventListener('click', () => {
       const saved = memory.read(), item = saved.find(v => key(v.id) === key(selection));
       feedback.textContent = item ? write(memory.remove(saved,item.id)) || 'Removed.' : add(selection);
     });
@@ -121,10 +126,23 @@
       message.textContent = write([]) || 'Watch list cleared.';
       input.focus();
     });
-    memory.subscribe(() => { temporary = false; feedback.textContent = message.textContent = ''; render(); });
+    memory.subscribe(() => { temporary = false; if (feedback) feedback.textContent = ''; message.textContent = ''; render(); });
     render();
     panel.hidden = false;
-    return {render,select};
+    function openSaved() {
+      if (location.hash !== '#' + (feed.anchor || panel.id)) return;
+      panel.open = true;
+      panel.scrollIntoView({block:'start'});
+    }
+    window.addEventListener('hashchange', openSaved);
+    openSaved();
+    return {
+      render, select,
+      toggle(name) {
+        const saved = memory.read(), item = saved.find(v => key(v.id) === key(name));
+        message.textContent = item ? write(memory.remove(saved,item.id)) || 'Removed.' : add(name);
+      }
+    };
   }
   if (typeof module === 'object' && module.exports) module.exports = {matches};
   else window.FreighterWatch = {mount};

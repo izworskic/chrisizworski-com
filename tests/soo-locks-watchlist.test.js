@@ -71,9 +71,32 @@ test('tracker requires a whole name and preserves ambiguous vessel matches', () 
 
 test('the tracker keeps the shared device list and matches fresh lake-wide reports', () => {
   const asset = name => fs.readFileSync(path.join(root,'public/assets',name+'.js'),'utf8');
-  for (const name of ['freighter-watch','ship-watchlist-widget','soo-watchlist']) {
+  for (const name of ['freighter-watch','ship-watchlist-widget']) {
     assert.match(asset(name), /ciz:soo-locks:ships:v1/);
   }
+  assert.match(asset('soo-watchlist'), /FreighterWatch\.mount/);
   assert.match(asset('freighter-tracker'), /reports\.vessels\.filter\(function \(v\) \{ return recent\(v, Date\.now\(\)\); \}\)/);
   assert.doesNotMatch(asset('freighter-watch'), /fetch\(|innerHTML|\.gtag\(|\.va\(/);
+});
+
+test('Soo watch reads structured observations, rejects expired and unavailable data', () => {
+  const vm = require('node:vm');
+  let feed;
+  const now = Date.parse('2026-12-13T14:00:00Z');
+  const vessel = {name:'Test Ship',mmsi:'123456789',lat:46.5,lon:-84.3};
+  const rows = [0, 1800000, 1800001, -1].map(age => ({
+    ...vessel, seen:new Date(now-age).toISOString()
+  }));
+  rows.push({...rows[0], mmsi:''}, {...rows[0], lat:91}, {...rows[0], seen:'invalid'});
+  const window = { SooWatchlist:{}, SooAis:{last:null}, FreighterWatch:{mount(config){feed=config;}} };
+  vm.runInNewContext(fs.readFileSync(path.join(root,'public/assets/soo-watchlist.js'),'utf8'), {
+    window, document:{getElementById:()=>({})}, Date: {now:()=>now,parse:Date.parse}
+  });
+  assert.equal(feed.fresh(),null);
+  window.SooAis.last={failed:false,data:{vessels:rows}};
+  assert.deepEqual(feed.fresh(),rows.slice(0,2));
+  window.SooAis.last.failed=true;
+  assert.equal(feed.fresh(),null);
+  window.SooAis.last={failed:false,data:{vessels:[]}};
+  assert.deepEqual(feed.fresh(),[]);
 });
