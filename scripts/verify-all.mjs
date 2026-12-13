@@ -11,18 +11,27 @@
 //      tries `git fetch --unshallow` first; if the clone is still shallow it skips freshness, says
 //      so, and exits non-zero as INCOMPLETE. CI checks out full history, so it is unaffected.
 //
+//   3. Owner decision 2026-12-13 (merge gates): only the steps in BLOCKING_STEPS can fail the gate.
+//      Every other benchmark/audit step and the freshness stamp check still runs and is printed in
+//      an ADVISORY section, but does not hold a merge. Add --strict to make advisory steps block too.
+//
 // Usage: npm run verify:all            (what CI runs)
 //        npm run verify:all -- --fail-fast   (old behaviour, stop at first failure)
+//        npm run verify:all -- --strict      (advisory failures also fail the gate)
 //
-// The step list is the "verify:all" script in package.json. Do not remove or weaken a step to make
-// a branch pass: fix the code, or fix the assertion in a commit whose message says so (AGENTS.md §6c).
+// The step list is the "verify:all" script in package.json. Do not remove a step, or move it from
+// blocking to advisory (scripts/verify-gate-policy.mjs), to make a branch pass: fix the code, or fix the assertion in a commit whose message says so (AGENTS.md §6c).
 
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
+import { isAdvisoryStep } from './verify-gate-policy.mjs';
 
 const root = path.resolve(import.meta.dirname, '..');
 const FAIL_FAST = process.argv.includes('--fail-fast');
+const STRICT = process.argv.includes('--strict');
+
+// Which steps can fail the gate lives in scripts/verify-gate-policy.mjs (owner decision 2026-12-13).
 
 function spawnNpm(args, options) {
   const cli = process.env.npm_execpath
@@ -42,7 +51,7 @@ function spawnNpm(args, options) {
 // step before it. Add a step by adding it there, not here.
 const STEPS = [];
 for (const tok of process.argv.slice(2)) {
-  if (tok === '--fail-fast') continue;
+  if (tok === '--fail-fast' || tok === '--strict') continue;
   if (tok.startsWith('--')) STEPS[STEPS.length - 1].push(tok);
   else STEPS.push([tok]);
 }
@@ -88,6 +97,7 @@ if (shallow) {
 }
 
 const failures = [];
+const advisoryFailures = [];
 let skippedFreshness = false;
 const started = Date.now();
 
@@ -111,6 +121,11 @@ for (const step of STEPS) {
     console.log(`ok    ${label}  (${secs}s)`);
   } else {
     const out = `${r.stdout || ''}${r.stderr || ''}${r.error ? `\n${r.error.message}` : ''}`;
+    if (!STRICT && isAdvisoryStep(script)) {
+      advisoryFailures.push({ label, tail: excerpt(out) });
+      console.log(`WARN  ${label}  (${secs}s, advisory)`);
+      continue;
+    }
     failures.push({ label, tail: excerpt(out) });
     console.log(`FAIL  ${label}  (${secs}s)`);
     if (FAIL_FAST) break;
@@ -128,10 +143,19 @@ if (failures.length) {
   }
   console.log('Fix the code, or fix an assertion in a commit whose message says why. Do not skip a step.');
 }
+if (advisoryFailures.length) {
+  console.log(`ADVISORY: ${advisoryFailures.length} non-blocking step(s) failed. Fix them when convenient; they do not hold a merge.\n`);
+  for (const f of advisoryFailures) {
+    console.log(`--- ${f.label} (advisory) ---`);
+    console.log(f.tail.replace(/^/gm, '    '));
+    console.log();
+  }
+}
+const freshnessBlocks = skippedFreshness && (STRICT || !isAdvisoryStep('freshness'));
 if (skippedFreshness) {
-  console.log('REPOSITORY GATE: INCOMPLETE. Freshness was not checked (shallow clone). Run `git fetch --unshallow` and rerun, or let CI decide.');
+  console.log(`REPOSITORY GATE: freshness was not checked (shallow clone)${freshnessBlocks ? ', so the gate is INCOMPLETE' : '; it is advisory'}. Run \`git fetch --unshallow\` and rerun, or let CI decide.`);
 }
-if (!failures.length && !skippedFreshness) {
-  console.log(`REPOSITORY GATE: all ${STEPS.length} steps passed (${total}s).`);
+if (!failures.length && !freshnessBlocks) {
+  console.log(`REPOSITORY GATE: passed. ${STEPS.length - advisoryFailures.length} of ${STEPS.length} steps ok, ${advisoryFailures.length} advisory warning(s) (${total}s).`);
 }
-process.exit(failures.length || skippedFreshness ? 1 : 0);
+process.exit(failures.length || freshnessBlocks ? 1 : 0);

@@ -227,6 +227,34 @@ tool-specific business logic into the mirror.
 The current public paths remain canonical during the migration. Repo extraction is an
 implementation boundary, not permission to change URLs.
 
+## 0. Merge gates (owner decision 2026-12-13)
+
+GitHub requires no status checks on `main`; these written rules are the whole merge gate. Every
+other instruction in this repository that says a check, label or receipt must pass before merge
+means the blocking list below.
+
+**Blocking (a merge waits for these):**
+1. The `verify` job of `Agent branch verification` on the PR head: the repository tests (every
+   tool's own tests), source checks, the blocking steps in `scripts/verify-gate-policy.mjs`, and
+   the production build including the ads check (`verify-auto-ads-build`).
+2. A path-filtered tool workflow that ran because the PR touched its files.
+3. The owner's explicit merge authorization.
+
+**Advisory (reported, never holds an owner-authorized merge):** `verify:all` steps outside the
+blocking list (most `benchmark:*` and `audit:*` steps and `freshness`, printed as WARN and
+ADVISORY), the `public-audit` job, Vercel preview statuses, and review-depth labels, including
+critical, once the receipt says plainly what review was done and the owner has authorized the
+merge. Authentication, secrets, access control, sensitive data and destructive migrations still
+need independent review. Fix advisory failures when convenient; never hide them.
+
+**Inherited red:** when a blocking step fails on a PR and the same step fails the same way on
+`main`'s latest `Agent branch verification` run, the PR did not cause it. Say so in the PR with
+both run links; the owner may merge it. Repairing `main` is still the next job (section 1b).
+
+**Vercel:** preview builds are off (`scripts/ignore-docs-build.mjs`); Vercel builds Production
+from `main` only. CI builds and browser-tests its own copy of the site, so no gate needs a
+preview URL. Name a branch `preview/...` only when a person needs one.
+
 ## 1. Full verification, once per release revision
 
 ```
@@ -239,9 +267,10 @@ That runs the repository tests, source verification, and every product/search
 benchmark registered in `package.json`, including the site-wide search strategy
 and holistic search-authority portfolio governance gates.
 
-**Every gate must pass.** They are merge gates, not advisory output. If any one of
-them fails, fix the cause or explain why the expectation itself should change —
-do not merge past a red gate.
+**Every blocking step must pass** (section 0 and `scripts/verify-gate-policy.mjs`). If one
+fails, fix the cause or explain why the expectation itself should change; do not merge past a
+red blocking step unless it is inherited red from `main` (section 0). Advisory steps print as
+WARN and are fixed when convenient.
 
 The gate runs every step and prints every failure at the end, so one run gives you the
 complete list; fix them all, then rerun once. (`npm run verify:all -- --fail-fast` stops at
@@ -278,9 +307,9 @@ Check `main`'s latest `Agent branch verification` run before you start, and agai
 you open or update a PR. If it is red, your first job is to find the failing check and fix
 that, in its own small PR, before anything else. Do not stack feature work on a red
 `main`: on 2026-10-02 `main` stayed red for 11 hours while six more commits landed on top
-of it, and PRs such as #695 failed a gate they had not caused. A PR whose gate is red
-because `main` is red is not finished and not mergeable; update it from `main` after the
-repair and rerun the gate on the resulting SHA.
+of it, and PRs such as #695 failed a gate they had not caused. A PR whose only red
+blocking steps fail the same way on `main` is inherited red: record both runs and the owner may
+merge it (section 0); otherwise update it from `main` after the repair and rerun the gate.
 
 ## 1c. Registering a new tool
 
