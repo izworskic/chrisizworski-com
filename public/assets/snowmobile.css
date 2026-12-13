@@ -425,3 +425,34 @@ button:focus-visible,select:focus-visible,a:focus-visible,summary:focus-visible{
 #keweenawFieldCheck h2 { margin: .2rem 0 .45rem; }
 #keweenawFieldCheck p { margin: .42rem 0; line-height: 1.42; }
 #keweenawFieldCheck p:last-child { margin-bottom: 0; }
+
+
+/* DNR corridor closure checker: decision first, no positive safety color. */
+.route-break-tool{border-top:4px solid var(--accent-deep)}
+.route-break-tool h2{font-size:clamp(24px,3.4vw,32px);line-height:1.12;margin:.25rem 0 .65rem}
+.route-break-intro{max-width:820px;margin:.35rem 0 1rem;color:#34434a}
+.route-break-controls{display:grid;grid-template-columns:1.05fr 1fr 1.25fr auto;gap:12px;align-items:end}
+.route-break-controls label{display:flex;flex-direction:column;gap:6px;min-width:0;font:700 13px/1.35 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#253942}
+.route-break-controls select{width:100%;min-width:0;min-height:46px;padding:9px 11px;border:1px solid #b9c4c6;border-radius:8px;background:#fff;color:var(--ink);font:500 15px/1.35 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+.route-break-controls select:focus-visible,.route-break-submit:focus-visible{outline:3px solid #247bad;outline-offset:2px}
+.route-break-submit{min-height:46px;padding:0 16px;border:0;border-radius:8px;background:var(--accent-deep);color:#fff;font:700 14px/1.2 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;cursor:pointer}
+.route-break-submit:disabled{opacity:.55;cursor:not-allowed}
+.route-break-status{min-height:1.35em;margin:.7rem 0 0}
+.route-break-result{margin-top:14px;padding:16px 18px;border:1px solid var(--line);border-left:5px solid #737b7e;border-radius:9px;background:#f0f1ef}
+.route-break-result[hidden]{display:none}
+.route-break-result--interrupted{border-left-color:var(--bad);background:var(--bad-soft)}
+.route-break-result--none{border-left-color:#6d777b;background:#f0f1ef}
+.route-break-result--unverified{border-left-color:var(--warn);background:var(--warn-soft)}
+.route-break-result h3{margin:0 0 7px;font:800 17px/1.3 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;letter-spacing:.01em}
+.route-break-result p{margin:8px 0;font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+.route-break-result ul{margin:7px 0;padding-left:20px;font:13px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+.route-break-result .route-break-caveat{padding:10px 12px;border-radius:6px;background:rgba(0,0,0,.055);font-weight:750}
+.route-break-evidence{margin-top:12px;padding-top:10px;border-top:1px solid rgba(0,0,0,.13)}
+.route-break-evidence h4{margin:0 0 5px;font:700 13px/1.35 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+.route-break-links{display:flex;gap:12px;flex-wrap:wrap;margin-top:10px;font:700 13px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+.route-break-links a{text-decoration:underline;text-underline-offset:2px}
+.route-break-age{color:#3d484d}
+.route-break-detour{padding:10px 12px;border:1px solid rgba(18,50,70,.2);border-radius:7px;background:rgba(255,255,255,.55)}
+@media(max-width:900px){.route-break-controls{grid-template-columns:repeat(2,minmax(0,1fr))}.route-break-submit{min-height:46px}}
+@media(max-width:640px){.route-break-tool{padding:16px}.route-break-controls{grid-template-columns:1fr;gap:10px}.route-break-submit{width:100%}.route-break-result{padding:14px}.route-break-result h3{font-size:16px}}
+@media(max-width:380px){.route-break-tool h2{font-size:23px}.route-break-result{padding:12px}.route-break-result h3{font-size:15px}}
