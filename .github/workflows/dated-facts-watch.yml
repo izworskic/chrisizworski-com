@@ -1,10 +1,10 @@
 name: Dated facts watch (tolls, fines, tag coverage)
 # Weekly check that the figures in data/dated-facts/facts.json still match each
-# official source and that none is overdue for a review. Opens or updates one
-# issue labeled "dated-facts" when something needs a person; closes it when all
-# is clear. When a source changed and the new figures can be read off the spot
-# where the old ones sat (watch.anchors), it also opens one fix PR on the branch
-# dated-facts/auto-fix for a person to check and merge. It never merges.
+# official source and that none is overdue for a review. Every configured date
+# monitor fingerprints the complete normalized source text: any text change,
+# missing anchor or missing baseline requires human review. No effective-date
+# prose is interpreted. Numeric anchor changes may also produce a draft PR.
+# It never merges.
 # Reads public agency pages only and adds no Vercel build, function or route.
 on:
   schedule:
@@ -52,7 +52,7 @@ jobs:
           node scripts/dated-facts.mjs sync --check; sync=$?
           node scripts/dated-facts.mjs bake --check; bake=$?
           node scripts/dated-facts.mjs audit --out audit.md --strict; audit=$?
-          node scripts/dated-facts.mjs watch --out watch.md --strict; watch=$?
+          node scripts/dated-facts.mjs watch --out watch.md --strict --snapshots-out snapshots.json; watch=$?
           node scripts/dated-facts.mjs learn --out anchors.json >/dev/null
           {
             echo "Weekly dated facts check, run ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
@@ -61,7 +61,23 @@ jobs:
             echo
             cat watch.md
             echo
-            echo "To fix: confirm the figure on the official source, update data/dated-facts/facts.json (value, new schedule entry and lastVerified), then run node scripts/dated-facts.mjs sync && node scripts/dated-facts.mjs bake and open a PR."
+            echo "To fix: review every flagged source-text change and numeric anchor by hand. Do not alter schedules or expectations to silence source-health warnings. Date text is change-detected, not semantically interpreted."
+          } > report.md
+          if [ $sync -ne 0 ] || [ $bake -ne 0 ] || [ $audit -ne 0 ] || [ $watch -ne 0 ]; then
+            echo "needs_attention=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "needs_attention=false" >> "$GITHUB_OUTPUT"
+          fi
+          cat report.md >> "$GITHUB_STEP_SUMMARY"
+          { echo; echo '### Full-source date-text snapshot observations'; echo '```json'; cat snapshots.json; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          echo "DATE_TEXT_SNAPSHOT_REPORT_BEGIN"
+          cat snapshots.json
+          echo "DATE_TEXT_SNAPSHOT_REPORT_END"
+          { echo; echo '### Anchors that would be learned from sources that match today'; echo '```json'; cat anchors.json; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          echo "ANCHORS $(tr -d '\n' < anchors.json)"
+
+      - name: Prepare and test proposal without write credentials
+
           } > report.md
           if [ $sync -ne 0 ] || [ $bake -ne 0 ] || [ $audit -ne 0 ] || [ $watch -ne 0 ]; then
             echo "needs_attention=true" >> "$GITHUB_OUTPUT"
@@ -236,7 +252,7 @@ jobs:
           fi
           existing="$existing_after"
           {
-            echo "Official source proposal; checked figures and effective dates require human review."
+            echo "Official source proposal. Each configured date monitor fingerprints the complete normalized source text. Every flagged text change requires human review; no effective-date wording is interpreted or inferred. The residual detection risk is a missed or incomplete source fetch, not a missed interpretation."
             echo
             cat prepared/proposal.md
             echo
