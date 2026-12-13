@@ -11,6 +11,9 @@ test('water names from USGS and DNR meet on one key', () => {
   assert.equal(waterKey('ST. CLAIR RIVER'), waterKey('Saint Clair River'));
   assert.equal(waterKey('Pere Marquette River'), waterKey('PERE MARQUETTE R'));
   assert.notEqual(waterKey('Manistee River'), waterKey('Little Manistee River'));
+  assert.equal(waterKey('Au Sable River - South Branch'), waterKey('S BR AU SABLE R'));
+  assert.equal(waterKey('White River (South Branch)'), waterKey('South Branch White River'));
+  assert.notEqual(waterKey('Au Sable River - South Branch'), waterKey('Au Sable River'));
 });
 
 test('USGS station names give the river before the place word', () => {

@@ -77,6 +77,10 @@ const ABBREVIATIONS = [
 
 export function waterKey(name) {
   let s = String(name ?? '').toLowerCase().replace(/&/g, ' and ');
+  // DNR writes "Au Sable River - South Branch" and "White River (South Branch)";
+  // USGS writes "S BR AU SABLE R". Put the branch first in every form.
+  const branch = s.match(/^(.*?)\s*(?:-|\(|,)\s*((?:north|south|east|west|middle|little)\s+branch|[nsewm]\.?\s*br\.?)\s*\)?\s*$/);
+  if (branch) s = `${branch[2]} ${branch[1]}`;
   for (const [re, to] of ABBREVIATIONS) s = s.replace(re, to);
   s = s.replace(/[^a-z ]/g, ' ').replace(/\s+/g, ' ').trim();
   // "Au Sable" and "AuSable" are both in use; drop the spaces so they compare equal.
