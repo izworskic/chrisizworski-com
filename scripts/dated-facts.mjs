@@ -347,28 +347,42 @@ export function validateProposalArtifacts({
       verifyCandidateTextSnapshot(snapshotSource, check, sourceEvidence, reject,
         "date-text proposal for " + id + " " + check?.from);
     }
-    // A date-text-only proposal is intentionally review-only: it cannot advance
-    // lastVerified, alter the schedule, or rewrite the source expectation. If the
-    // same source also carries numeric anchors, replay them so a snapshot refresh
-    // cannot conceal a rate change that requires the normal schedule proposal.
+    // A date-text-only proposal cannot advance lastVerified, alter the schedule,
+    // or rewrite expectations. Before refreshing a snapshot, prove that a numeric
+    // schedule is unchanged using anchors from the same source. Without anchors,
+    // historical strings elsewhere on a page are not evidence that current rates
+    // still match. This applies equally to single- and multi-source facts.
     if (!scheduleChanged && !verifiedChanged && !expectChanged) {
-      if (anchorKeys.length && !before.watch?.sources) {
-        const anchorSource = watchSources(before)[0];
-        const anchorText = sourceEvidence?.[anchorSource?.url];
+      const snapshotSources = new Map();
+      for (const { source: snapshotSource } of snapshotChanges) {
+        if (snapshotSource?.url) snapshotSources.set(snapshotSource.url, snapshotSource);
+      }
+      const hasNumericSchedule = Object.values(beforeSchedule.at(-1)?.value || {})
+        .some((value) => typeof value === "number" && Number.isFinite(value));
+      for (const snapshotSource of snapshotSources.values()) {
+        const sourceAnchors = before.watch?.sources ? null : before.watch?.anchors;
+        const sourceAnchorKeys = sourceAnchors && typeof sourceAnchors === "object" && !Array.isArray(sourceAnchors)
+          ? Object.keys(sourceAnchors) : [];
+        if (hasNumericSchedule && !sourceAnchorKeys.length) {
+          reject("date-text-only proposal for " + id +
+            " cannot refresh a numeric schedule without source-specific numeric anchors");
+        }
+        if (!sourceAnchorKeys.length) continue;
+        const anchorText = sourceEvidence?.[snapshotSource.url];
         if (typeof anchorText !== "string") {
           reject("date-text-only proposal for " + id + " has no readable numeric anchor source");
         }
-        const read = readAtAnchors(anchorText, anchors);
-        if (!read || Object.keys(read).length !== anchorKeys.length) {
+        const read = readAtAnchors(anchorText, sourceAnchors);
+        if (!read || Object.keys(read).length !== sourceAnchorKeys.length) {
           reject("date-text-only proposal for " + id + " cannot replay every numeric anchor");
         }
         const previousValue = beforeSchedule.at(-1)?.value || {};
-        const changedAnchors = anchorKeys.filter((key) => read[key] !== previousValue[key]);
+        const changedAnchors = sourceAnchorKeys.filter((key) => read[key] !== previousValue[key]);
         if (changedAnchors.length) {
           reject("date-text-only proposal for " + id + " also changes numeric anchors (" +
             changedAnchors.join(", ") + "); a schedule proposal is required");
         }
-        const unexplained = unexplainedMissing(anchorSource.expect, anchorText, previousValue, anchors);
+        const unexplained = unexplainedMissing(snapshotSource.expect || [], anchorText, previousValue, sourceAnchors);
         if (unexplained.length) {
           reject("date-text-only proposal for " + id + " has unexplained missing expectations: " + unexplained.join(", "));
         }
@@ -672,9 +686,46 @@ export function watchSources(fact) {
  * whitespace/entities; it deliberately does not lowercase, parse dates, stem
  * words, remove punctuation, or judge whether wording is historical/current.
  */
+function normalizeWatchedAttributeValue(value) {
+  return String(value ?? '')
+    .replace(/&nbsp;|&#160;|&#xA0;/gi, ' ')
+    .replace(/&amp;/gi, '&')
+    .replace(/&quot;/gi, '"')
+    .replace(/&#39;|&apos;/gi, "'")
+    .replace(/&lt;/gi, '<')
+    .replace(/&gt;/gi, '>')
+    .replace(/\u00a0/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
 export function normalizeWatchedSourceText(text) {
   return String(text ?? '')
-    .replace(/<[^>]*>/g, ' ')
+    .replace(/<[^>]*>/g, (tag) => {
+      if (/^<\s*(?:\/|[!?])/.test(tag)) return ' ';
+      const rawAttributes = tag
+        .replace(/^<\s*[A-Za-z][\w:-]*/, '')
+        .replace(/\/?>$/, '');
+      const attributes = [];
+      const attributePattern = /([^\s=/>]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>]+)))?/g;
+      for (const match of rawAttributes.matchAll(attributePattern)) {
+        const name = match[1].toLowerCase();
+        if (name !== 'datetime' && name !== 'href' && name !== 'content' && !name.startsWith('data-')) continue;
+        const value = match[2] ?? match[3] ?? match[4] ?? '';
+        attributes.push([name, normalizeWatchedAttributeValue(value)]);
+      }
+      attributes.sort((a, b) => {
+        if (a[0] !== b[0]) return a[0] < b[0] ? -1 : 1;
+        return a[1] < b[1] ? -1 : a[1] > b[1] ? 1 : 0;
+      });
+      if (!attributes.length) return ' ';
+      return ' ' + attributes.map(([name, value]) =>
+        '[' + name + '=' + JSON.stringify(value)
+          .replace(/&/g, '\\u0026')
+          .replace(/</g, '\\u003c')
+          .replace(/>/g, '\\u003e') + ']'
+      ).join(' ') + ' ';
+    })
     .replace(/&nbsp;|&#160;|&#xA0;/gi, ' ')
     .replace(/&amp;/gi, '&')
     .replace(/&quot;/gi, '"')
@@ -843,7 +894,7 @@ async function cmdWatch() {
       try {
         const text = await readSource(src.url);
         if (text === null) {
-          results.push({ url: src.url, state: 'unreadable', detail: 'PDF reached, but no PDF text tool was available' });
+          results.push({ url: src.url, state: 'unreadable', detail: 'PDF reached, but no PDF text tool was available', dateMonitored: (src.effectiveDates || []).length > 0 });
           for (const check of src.effectiveDates || []) {
             snapshotReport.push({ id, url: src.url, from: check.from, state: 'unreadable', baseline: check.textSnapshot || null, candidate: null });
           }
@@ -869,10 +920,10 @@ async function cmdWatch() {
               `${check.from} (${check.reason}${check.observedState !== 'anchored' ? ', ' + check.observedState : ''})`).join(', ')
             : '';
           const detail = [valueDetail, dateDetail].filter(Boolean).join('; ');
-          results.push({ url: src.url, state: missing.length || detail ? 'mismatch' : 'ok', missing, detail });
+          results.push({ url: src.url, state: missing.length || detail ? 'mismatch' : 'ok', missing, detail, dateMonitored: (src.effectiveDates || []).length > 0 });
         }
       } catch (err) {
-        results.push({ url: src.url, state: 'unreachable', detail: err.message });
+        results.push({ url: src.url, state: 'unreachable', detail: err.message, dateMonitored: (src.effectiveDates || []).length > 0 });
         for (const check of src.effectiveDates || []) {
           snapshotReport.push({ id, url: src.url, from: check.from, state: 'unreachable', baseline: check.textSnapshot || null, candidate: null });
         }
@@ -881,18 +932,30 @@ async function cmdWatch() {
     const mismatch = results.filter((r) => r.state === 'mismatch');
     const ok = results.filter((r) => r.state === 'ok');
     const blocked = results.filter((r) => r.state !== 'ok' && r.state !== 'mismatch');
-    if (mismatch.length) {
-      problems += 1;
-      for (const r of mismatch) {
-        const reasons = [r.missing.length ? 'no longer shows ' + r.missing.map((x) => '"' + x + '"').join(', ') : '', r.detail].filter(Boolean);
-        lines.push(`- **${id}**: ${r.url}: ${reasons.join('; ')}. Verify and review the source before accepting any snapshot update.`);
+    const blockedDateMonitors = blocked.filter((r) => r.dateMonitored);
+    const otherBlocked = blocked.filter((r) => !r.dateMonitored);
+    if (mismatch.length || blockedDateMonitors.length || !ok.length) problems += 1;
+    for (const r of mismatch) {
+      const reasons = [r.missing.length ? 'no longer shows ' + r.missing.map((x) => '"' + x + '"').join(', ') : '', r.detail].filter(Boolean);
+      lines.push('- **' + id + '**: ' + r.url + ': ' + reasons.join('; ') + '. Verify and review the source before accepting any snapshot update.');
+    }
+    for (const r of blockedDateMonitors) {
+      lines.push('- **' + id + '**: date-monitor source ' + r.url + ' could not be checked (' + r.detail +
+        '); its source-health warning remains active even if another source is healthy. Check this monitored source by hand.');
+    }
+    if (!ok.length) {
+      for (const r of otherBlocked) {
+        lines.push('- **' + id + '**: could not check ' + r.url + ' (' + r.detail + '). Check the source by hand.');
       }
-    } else if (!ok.length) {
-      problems += 1;
-      for (const r of blocked) lines.push(`- **${id}**: could not check ${r.url} (${r.detail}). Check the source by hand.`);
+    } else if (mismatch.length || blockedDateMonitors.length) {
+      lines.push('- ' + id + ': ' + ok.map((r) => new URL(r.url).host).join(' and ') +
+        ' still show the expected figures, but do not clear the source issue(s) above.');
     } else {
-      const note = blocked.length ? ` (${blocked.length} other source could not be read: ${blocked.map((r) => r.detail).join(', ')})` : '';
-      lines.push(`- ${id}: ${ok.map((r) => new URL(r.url).host).join(' and ')} still show the expected figures${note}.`);
+      const note = otherBlocked.length
+        ? ' (' + otherBlocked.length + ' other source could not be read: ' + otherBlocked.map((r) => r.detail).join(', ') + ')'
+        : '';
+      lines.push('- ' + id + ': ' + ok.map((r) => new URL(r.url).host).join(' and ') +
+        ' still show the expected figures' + note + '.');
     }
   }
   lines.push('', problems ? `${problems} fact(s) need a look.` : 'All sources still match.');
