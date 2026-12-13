@@ -862,3 +862,18 @@ test('unavailable unchanged source monitors remain warnings, but changed facts s
   payload = await rebuildArtifactFixture(fixture);
   assert.throws(() => validateProposalArtifacts(payload), /changed future schedule entry.*no readable source-text monitor/i);
 });
+
+
+test('source snapshot detects changes anywhere in the normalized monitored source', async () => {
+  const { dateTextSnapshot, effectiveDateTextChanges } = await mod();
+  const check = {
+    from: '2027-02-01',
+    expect: 'The Phase II rate adjustments will now take effect on February 1, 2027',
+  };
+  const baseline = check.expect + ' ' + 'unchanged source body '.repeat(80);
+  check.textSnapshot = dateTextSnapshot(check, baseline).fingerprint;
+  const changed = check.expect + ' ' + 'unchanged source body '.repeat(80) + 'Footer publication note changed.';
+  const fact = { schedule: [{ from: check.from }] };
+  const flagged = effectiveDateTextChanges(fact, { effectiveDates: [check] }, changed);
+  assert.equal(flagged[0].reason, 'text-changed');
+});
