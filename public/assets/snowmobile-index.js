@@ -308,9 +308,6 @@ async function boot(){
 function drawMap(regions,active){
   const el=document.getElementById('state-map');if(!el||typeof L==='undefined')return;
   const map=L.map(el,{scrollWheelZoom:false}).setView([44.9,-85.6],6);
-  const syncZoom=()=>el.setAttribute('data-map-zoom',String(map.getZoom()));
-  syncZoom();
-  map.on('zoomend',syncZoom);
   L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:12,attribution:'&copy; OpenStreetMap contributors'}).addTo(map);
   for(const region of regions){
     if(!region.hubLat||!region.hubLon)continue;

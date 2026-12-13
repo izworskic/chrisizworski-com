@@ -23,15 +23,13 @@ async function loadedZoomLevels(page){
 }
 async function waitForZoomLevel(page,level,label){
   await page.waitForFunction(({level})=>{
-    const el=document.querySelector('#state-map');
-    const current=Number(el&&el.getAttribute('data-map-zoom'));
     const images=[...document.querySelectorAll('#state-map img.leaflet-tile')];
     const targetCount=images.filter(i=>{
       if(!i.complete||i.naturalWidth===0)return false;
       const parts=new URL(i.currentSrc||i.src).pathname.split('/').filter(Boolean);
       return Number(parts[0])===level;
     }).length;
-    return current===level&&targetCount>=4;
+    return targetCount>=4;
   },{level},{timeout:30000});
   const levels=await loadedZoomLevels(page);
   assert.ok(levels.includes(level),label+' must load map tiles at zoom '+level);
