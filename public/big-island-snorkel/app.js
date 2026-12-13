@@ -94,7 +94,7 @@ ${tideLine}
     const el = $('map');
     if (!el) return;
     if (!window.L) { el.hidden = true; mapNote('The map did not load. Every spot is in the list.'); return; }
-    const m = L.map(el, { scrollWheelZoom: false, zoomSnap: 0.25, attributionControl: true });
+    const m = L.map(el, { scrollWheelZoom: false, zoomSnap: 1, attributionControl: true });
     const tiles = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 17, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors' }).addTo(m);
     tiles.on('load', () => { el.dataset.tiles = 'loaded'; });
     let errors = 0;
