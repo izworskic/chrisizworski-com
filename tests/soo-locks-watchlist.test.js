@@ -52,6 +52,28 @@ test('Welland Canal and Freighter Tracking wire shared G-018 ship watchlist with
   assert.match(welland, /data-ship-watchlist data-watch-target="#vesselList"/);
   assert.match(welland, /ship-watchlist-widget\.js/);
   assert.match(tracker, /<title>Great Lakes Ship Tracker Live Now \| Chris Izworski<\/title>/);
-  assert.match(tracker, /data-ship-watchlist data-watch-target="#freighterVessels"/);
-  assert.match(tracker, /ship-watchlist-widget\.js/);
+  assert.match(tracker, /id="my-ships"/);
+  assert.match(tracker, /freighter-watch\.js/);
+});
+
+const trackerWatch = require('../public/assets/freighter-watch.js');
+test('tracker requires a whole name and preserves ambiguous vessel matches', () => {
+  const rows = [
+    {name:'EDGAR B SPEER',mmsi:'123456789'},
+    {name:'Edgar B. Speer',mmsi:'234567890'},
+    {name:'EDGAR B SPEER II',mmsi:'345678901'},
+    {destination:'EDGAR B SPEER'}
+  ];
+  assert.deepEqual(trackerWatch.matches('Edgar B. Speer',rows), rows.slice(0,2));
+  assert.deepEqual(trackerWatch.matches('SPEER', rows), []);
+  assert.deepEqual(trackerWatch.matches('', rows), []);
+});
+
+test('the tracker keeps the shared device list and matches fresh lake-wide reports', () => {
+  const asset = name => fs.readFileSync(path.join(root,'public/assets',name+'.js'),'utf8');
+  for (const name of ['freighter-watch','ship-watchlist-widget','soo-watchlist']) {
+    assert.match(asset(name), /ciz:soo-locks:ships:v1/);
+  }
+  assert.match(asset('freighter-tracker'), /reports\.vessels\.filter\(function \(v\) \{ return recent\(v, Date\.now\(\)\); \}\)/);
+  assert.doesNotMatch(asset('freighter-watch'), /fetch\(|innerHTML|\.gtag\(|\.va\(/);
 });

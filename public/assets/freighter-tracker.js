@@ -164,6 +164,31 @@
     });
     activityChecked.textContent=(lastFailed?"Refresh failed; showing retained reports. ":"")+"Feed checked "+new Date(reports.checkedAt).toLocaleTimeString("en-US",{hour:"numeric",minute:"2-digit",timeZone:"America/Detroit",timeZoneName:"short"})+" · reports at most 30 min old";
   }
+  // The dedicated tracker can follow a name even outside the current map filter.
+  var watch = window.FreighterWatch?.mount({
+    fresh: function () {
+      return reports && reports.vessels.filter(function (v) { return recent(v, Date.now()); });
+    },
+    failed: function () { return lastFailed; },
+    areas: function (v) {
+      return corridorKeys.filter(function (key) { return inCorridor(v,key); }).map(function (key) {
+        return {key:key, label:views[key].label, miles:corridorRadius(key)};
+      });
+    },
+    locate: function (v) {
+      vesselSearch.value = "";
+      selectView("overview", {updateHash:true,track:false});
+      showShip(v,Date.now());
+      if (map) {
+        map.setView([v.lat,v.lon],12,{animate:false});
+        visibleShipMarkers.get(String(v.mmsi))?.openPopup();
+      }
+      var target = map ? mapFrame : inspector;
+      target.setAttribute("tabindex","-1");
+      target.focus({preventScroll:true});
+      target.scrollIntoView({block:"center"});
+    }
+  });
   function normalizedShipName(value){return String(value||"").toUpperCase().replace(/[^A-Z0-9]/g,"");}
   function storyFor(catalog,v,now){
     if(!catalog||catalog.schemaVersion!==1||!Array.isArray(catalog.stories))return null;
@@ -237,6 +262,7 @@
   function showShip(v,now){
     if(!inspector)return;
     selectedMmsi=String(v.mmsi);selectedName=normalizedShipName(v.name);syncHarborSelection();inspector.hidden=false;inspectorTitle.textContent=v.name||("Vessel "+v.mmsi);
+    watch?.select(v.name);
     renderStory(v);
     inspectorStatus.textContent="Last reported "+Math.max(0,Math.round((now-Date.parse(v.seen))/60000))+" min ago · "+v.source+" · MMSI "+v.mmsi;
     inspectorFacts.replaceChildren();
@@ -340,6 +366,7 @@
     var viewLabel=activeView==="mackinac"&&map?"current map view":view.label;
     var viewport=activeView==="mackinac"&&map ? map.getBounds() : null;
     var current=reports.vessels.filter(function(v){return recent(v,now) && (activeView === "overview" || (viewport?viewport.contains([v.lat,v.lon]):inCorridor(v,activeView)));});
+    watch?.render();
     updateActivity(now);
     publishHubActivity(now);
     var query=vesselSearch.value.trim();
@@ -592,7 +619,7 @@
       if(!r.ok||!data.ok||!Array.isArray(data.vessels)||!Array.isArray(data.attribution))throw new Error("AIS unavailable");
       reports=data;lastFailed=false;if(bridgeWatch)bridgeWatch.update(data.vessels,Date.now());renderVessels();
     }catch(_){lastFailed=true;if(reports)renderVessels();else{publishHubActivity(Date.now());updateHubFleet(null,0,"");if(activityChecked)activityChecked.textContent="AIS unavailable; no corridor counts can be shown.";setStatus("Vessel reports unavailable. Try refresh or the passage links below.","slow");vesselList.replaceChildren(node("li","The feed did not return usable data. This is not a zero-traffic report."));vesselSearchStatus.textContent="Search unavailable: no current AIS reports loaded. Try refresh or the external passage sources."; }}
-    finally{busy=false;refreshButton.disabled=false;renderBridgeWatch();}
+    finally{busy=false;refreshButton.disabled=false;renderBridgeWatch();watch?.render();}
   }
 
   function cleanHash(value) {

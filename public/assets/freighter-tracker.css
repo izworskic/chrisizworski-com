@@ -386,3 +386,22 @@ button,a{-webkit-tap-highlight-color:transparent}
   [data-analytics-page="great-lakes-freighter-tracker"] .breadcrumb{margin:0 0 8px;font-size:11px}
   [data-analytics-page="great-lakes-freighter-tracker"] .site-header-inner{padding-block:10px;gap:4px}
 }
+
+/* The saved list uses the full five-lake feed, independent of the map search. */
+#my-ships{margin:0 0 12px;border:1px solid #b6d1d0;border-radius:8px;background:#fff;color:#123b43;overflow-wrap:anywhere}
+#my-ships summary{padding:11px 14px;cursor:pointer;font-weight:750;background:#e4f2f1;border-radius:8px}
+#my-ships summary span{margin-left:10px;font-size:14px;color:#205965;font-weight:500}
+#my-ships summary:focus-visible{outline-offset:-4px;outline-color:#135669}
+.fleet-body{padding:0 14px 14px;font-size:14px}
+#fleet-list{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:10px}
+#fleet-list li{display:grid;grid-template-columns:1fr auto;align-items:center;gap:4px 8px;background:#f1f7f7;border-top:3px solid #217584;padding:10px}
+#fleet-list small,#fleet-list a{grid-column:1/-1;font-size:14px}
+#fleet-list a{display:flex;align-items:center;min-height:44px}
+#my-ships a{color:#105b69;text-decoration:underline}
+#fleet-form{display:flex;flex-wrap:wrap;gap:8px}
+#fleet-form label{width:100%;font-weight:700}
+#fleet-name{flex:1 1 140px;min-width:0;font:inherit;font-size:16px;border:1px solid #67868c;border-radius:5px;padding:8px}
+#my-ships button,#watch-selected{font:inherit;font-size:14px;min-height:44px;border-radius:5px;border:1px solid #145568;color:#fff;background:#145568;padding:6px 10px;cursor:pointer}
+#my-ships #fleet-clear,#fleet-list li button:first-of-type,#watch-selected[aria-pressed=true]{color:#145568;background:white}
+#watch-feedback{font-size:14px;margin-left:6px}
+#fleet-list button:not(:first-of-type){grid-column:1/-1}
