@@ -184,7 +184,7 @@ test('rejects symlink replacement of an allowlisted data file before importing t
       fs.unlinkSync(f.factsPath);
       fs.symlinkSync('../../scripts/dated-facts.mjs', f.factsPath);
     });
-    assertRejectedBeforeImport(fixture, patchPath, /file mode or type change rejected/);
+    assertRejectedBeforeImport(fixture, patchPath, /status T|file mode or type change rejected/);
   } finally {
     fixture.cleanup();
   }

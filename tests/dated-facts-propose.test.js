@@ -419,15 +419,20 @@ test('publisher validates generated artifact content and exact PR identity befor
   const yaml = fs.readFileSync(path.join(__dirname, '..', '.github/workflows/dated-facts-watch.yml'), 'utf8');
   const validation = yaml.split('- name: Validate downloaded proposal patch as data (no write credentials)')[1]
     .split('- name: Publish validated proposal to the single proposal branch')[0];
+  const validator = fs.readFileSync(path.join(__dirname, '..', 'scripts/validate-dated-facts-proposal.mjs'), 'utf8');
   const publish = yaml.split('- name: Publish validated proposal to the single proposal branch')[1]
     .split('- name: Open, update or close the tracking issue')[0];
-  assert.ok(validation.includes('validateProposalArtifacts'));
-  assert.ok(validation.includes('BAKE_DAY'));
+  assert.ok(validation.includes('node scripts/validate-dated-facts-proposal.mjs'));
   assert.ok(validation.includes('git apply --cached'));
-  assert.ok(validation.includes('const allowed = new Set'));
-  assert.ok(validation.indexOf('const allowed = new Set') < validation.indexOf("await import('./scripts/dated-facts.mjs')"));
+  assert.ok(validation.includes('git diff --cached --summary'));
+  assert.ok(validator.includes('validateProposalArtifacts'));
+  assert.ok(validator.includes('BAKE_DAY'));
+  assert.ok(validator.includes('const allowed = new Set'));
+  assert.ok(validator.indexOf('const changedPaths = validateStagedPatch(baseData);') <
+    validator.indexOf("await import('./dated-facts.mjs')"));
   assert.doesNotMatch(validation, /GH_TOKEN/);
-  assert.ok(validation.includes("read(':data/dated-facts/facts.json')"));
+  assert.doesNotMatch(validator, /GH_TOKEN/);
+  assert.ok(validator.includes("read(':data/dated-facts/facts.json')"));
   assert.ok(publish.includes('GH_TOKEN'));
   assert.ok(publish.includes('VALIDATED_TREE'));
   assert.ok(publish.includes('git write-tree'));
