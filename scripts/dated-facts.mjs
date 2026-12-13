@@ -866,13 +866,13 @@ async function cmdWatch() {
     }
   }
   lines.push('', problems ? `${problems} fact(s) need a look.` : 'All sources still match.');
-  const textOut = lines.join('\\n');
+  const textOut = lines.join('\n');
   if (opt('--out')) fs.writeFileSync(opt('--out'), `${textOut}\\n`);
   if (opt('--snapshots-out')) {
-    fs.writeFileSync(opt('--snapshots-out'), JSON.stringify(snapshotReport, null, 2) + '\\n');
+    fs.writeFileSync(opt('--snapshots-out'), JSON.stringify(snapshotReport, null, 2) + '\n');
   }
   console.log(textOut);
-  if (opt('--snapshots-out')) console.log('DATE_TEXT_SNAPSHOT_REPORT_BEGIN\\n' + JSON.stringify(snapshotReport) + '\\nDATE_TEXT_SNAPSHOT_REPORT_END');
+  if (opt('--snapshots-out')) console.log('DATE_TEXT_SNAPSHOT_REPORT_BEGIN\n' + JSON.stringify(snapshotReport) + '\nDATE_TEXT_SNAPSHOT_REPORT_END');
   if (problems && flag('--strict')) process.exit(1);
 }
 \n\n// ---- Fix proposals -------------------------------------------------------
@@ -1131,7 +1131,7 @@ async function cmdPropose() {
     }
   }
   saveData(data);
-  const out = lines.length ? lines.join('\\n') : 'No proposals.';
+  const out = lines.length ? lines.join('\n') : 'No proposals.';
   if (opt('--out')) fs.writeFileSync(opt('--out'), `${out}\\n`);
   console.log(out);
 }
