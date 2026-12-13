@@ -224,7 +224,7 @@ test('valid regular-file data proposal reaches only the trusted semantic validat
 
 test('workflow keeps the index-only validation step uncredentialed and gates credentialed publication', () => {
   const codeowners = fs.readFileSync(path.join(repoRoot, '.github/CODEOWNERS'), 'utf8');
-  assert.ok(codeowners.split('\\n').includes('/scripts/validate-dated-facts-proposal.mjs @izworskic'),
+  assert.ok(codeowners.includes('/scripts/validate-dated-facts-proposal.mjs @izworskic'),
     'the trusted publisher validator must remain code-owner protected');
 
 
