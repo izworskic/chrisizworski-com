@@ -5,9 +5,23 @@
   <div class="crumb"><a href="/">Home</a> › <a href="/tools/">Tools</a> › Michigan Snowmobile Trail Conditions</div>
   <div class="eyebrow">Is it worth loading the sleds?</div>
   <h1>Michigan Snowmobile Trail Conditions</h1>
-  <p class="lede">Compare seven Michigan riding regions by drive time, current trail evidence, grooming and thaw risk. Search a Michigan riding town or type where your drive begins. Compare current trail evidence and road time before loading the sleds.</p>
+  <p class="lede">Compare seven Michigan riding regions by drive time, current trail evidence, grooming and thaw risk. Search a Michigan riding town or type where your drive begins. Compare current trail evidence and road time before loading the sleds. <a class="route-break-inline-link" href="#route-break-title">Check DNR corridor closures</a></p>
 
-  <section class="panel route-break-tool" aria-labelledby="route-break-title">
+  
+
+  <section class="panel" aria-labelledby="map-title">
+    <div class="section-headline"><div><div class="eyebrow">Explore</div><h2 id="map-title">Michigan riding regions</h2></div><span class="small" id="total-segments"></span></div>
+    <div id="state-map"></div>
+    <div class="map-legend">
+      <span><i class="dot excellent"></i> Excellent / good</span>
+      <span><i class="dot fair"></i> Fair</span>
+      <span><i class="dot marginal"></i> Marginal / poor</span>
+      <span><i class="dot closed"></i> Route-breaking closure</span>
+      <span><i class="dot off-season"></i> Unknown / off-season</span>
+    </div>
+  </section>
+
+<section class="panel route-break-tool" aria-labelledby="route-break-title">
     <div class="eyebrow">Official closure check · corridor-level evidence</div>
     <h2 id="route-break-title">Will a closure break your snowmobile ride?</h2>
     <p class="route-break-intro">Choose a region, town and DNR trail corridor. The first verified case is the Agate Falls bridge closure on UP 8 in Ontonagon County. The town is an area/notice anchor; this checks the selected DNR trail within the county, not a custom GPS route.</p>
@@ -38,18 +52,6 @@
     <p id="route-break-status" class="small route-break-status" role="status">Loading verified town and corridor choices…</p>
     <div id="route-break-result" class="route-break-result" aria-live="polite" hidden></div>
     <p class="small route-break-boundary">Coverage is deliberately narrow at launch: Bruce Crossing–Kenton / Ontonagon County. Other towns and regions return unverified until their DNR corridor geometry and closure coverage are checked. A 14-day internal freshness limit downgrades older or undated evidence; it is not a DNR update schedule.</p>
-  </section>
-
-  <section class="panel" aria-labelledby="map-title">
-    <div class="section-headline"><div><div class="eyebrow">Explore</div><h2 id="map-title">Michigan riding regions</h2></div><span class="small" id="total-segments"></span></div>
-    <div id="state-map"></div>
-    <div class="map-legend">
-      <span><i class="dot excellent"></i> Excellent / good</span>
-      <span><i class="dot fair"></i> Fair</span>
-      <span><i class="dot marginal"></i> Marginal / poor</span>
-      <span><i class="dot closed"></i> Route-breaking closure</span>
-      <span><i class="dot off-season"></i> Unknown / off-season</span>
-    </div>
   </section>
   <section class="panel sled-watchlist" id="sled-watchlist" aria-labelledby="sled-watch-title" hidden>
     <div class="section-headline"><div><div class="eyebrow">Your winter watchlist</div><h2 id="sled-watch-title">My riding places</h2></div><button id="sled-watch-clear" class="secondary-btn" type="button" hidden>Clear saved places</button></div>

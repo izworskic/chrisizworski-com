@@ -456,3 +456,5 @@ button:focus-visible,select:focus-visible,a:focus-visible,summary:focus-visible{
 @media(max-width:900px){.route-break-controls{grid-template-columns:repeat(2,minmax(0,1fr))}.route-break-submit{min-height:46px}}
 @media(max-width:640px){.route-break-tool{padding:16px}.route-break-controls{grid-template-columns:1fr;gap:10px}.route-break-submit{width:100%}.route-break-result{padding:14px}.route-break-result h3{font-size:16px}}
 @media(max-width:380px){.route-break-tool h2{font-size:23px}.route-break-result{padding:12px}.route-break-result h3{font-size:15px}}
+
+.route-break-inline-link{display:inline-block;margin-left:.45rem;font-weight:800;text-decoration:underline;text-underline-offset:3px}
