@@ -887,7 +887,7 @@ for (const [label, statement] of roundSixEscapes) {
       from: '2027-02-01',
       expect: 'The Phase II rate adjustments will now take effect on February 1, 2027',
     };
-    const fact = { schedule: [{ from: '2025-04-01' }, { from: '2027-02-01' }] };
+    const fact = { schedule: [{ from: '2025-04-01' }, { from: '2027-02-01' }, { from: '2027-03-01' }] };
     const source = { effectiveDates: [check] };
     const text = statement + '\n' + check.expect;
     assert.deepEqual(effectiveDateProblems(fact, source, text), [check]);
@@ -900,7 +900,7 @@ test('round-six reproduction: whitespace-only source reflow must not flag', asyn
     from: '2027-02-01',
     expect: 'The Phase II rate adjustments will now take effect on February 1, 2027',
   };
-  const fact = { schedule: [{ from: '2025-04-01' }, { from: '2027-02-01' }] };
+  const fact = { schedule: [{ from: '2025-04-01' }, { from: '2027-02-01' }, { from: '2027-03-01' }] };
   const source = { effectiveDates: [check] };
   const reflowed = 'The Phase II rate adjustments will now take effect on February 1, 2027';
   assert.deepEqual(effectiveDateProblems(fact, source, reflowed), []);
