@@ -64,11 +64,39 @@ async function logShot(page, name, fullPage) {
       const cards = await page.locator('#spots .spot').count();
       check(cards === E.SPOTS.length, `${size.name} shows ${cards} spots`);
       const answer = (await page.locator('#answer-value').textContent()).trim();
+      const answerSub = (await page.locator('#answer-sub').textContent()).trim();
       check(answer && !/Reading the water/.test(answer), `${size.name} answer filled`);
       const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
       check(overflow <= 1, `${size.name} horizontal overflow ${overflow}px`);
       const sources = await page.locator('#sources').textContent();
-      const verdicts = await page.$$eval('#spots .spot', (els) => els.map((e) => `${e.querySelector('h3').textContent}: ${e.querySelector('.verdict').textContent}${e.querySelector('.when strong') ? ' ' + e.querySelector('.when strong').textContent : ''} | ${[...e.querySelectorAll('.why li')].map((l) => l.textContent).join(' / ')}`));
+      const verdicts = await page.$$eval('#spots .spot', (els) => els.map((e) => `${e.querySelector('.name strong').textContent}: ${e.querySelector('.verdict').textContent} ${e.querySelector('.hours-text').textContent} | ${[...e.querySelectorAll('.why li')].map((l) => l.textContent).join(' / ')}`));
+      // Map: real tiles, one marker per spot, and an open detail for the selected spot.
+      await page.waitForFunction(() => document.querySelectorAll('#map .leaflet-tile-loaded').length >= 4, null, { timeout: 20000 });
+      const tiles = await page.locator('#map .leaflet-tile-loaded').count();
+      const markers = await page.locator('#map path.leaflet-interactive').count();
+      check(markers === E.SPOTS.length, `${size.name} map shows ${markers} markers`);
+      check(await page.locator('#map .leaflet-control-attribution').count() === 1, `${size.name} map attribution`);
+      const openRows = await page.locator('#spots button.row[aria-expanded="true"]').count();
+      check(openRows === 1, `${size.name} ${openRows} rows open on load`);
+      const firstSel = await page.locator('#spots .spot.selected').getAttribute('data-id');
+      // A -> B -> A: open another spot from the list, then the first again from the keyboard.
+      const other = E.SPOTS.find((s) => s.id !== firstSel).id;
+      await page.locator(`#spot-${other} button.row`).click();
+      check((await page.locator('#spots .spot.selected').getAttribute('data-id')) === other, `${size.name} select B`);
+      check((await page.locator(`#d-${other}`).isVisible()), `${size.name} B detail open`);
+      check(!(await page.locator(`#d-${firstSel}`).isVisible()), `${size.name} A detail closed`);
+      check(await page.locator(`#spot-${other} button.row`).evaluate((b) => b === document.activeElement), `${size.name} focus kept on B`);
+      await page.locator(`#spot-${firstSel} button.row`).focus();
+      await page.keyboard.press('Enter');
+      check((await page.locator('#spots .spot.selected').getAttribute('data-id')) === firstSel, `${size.name} back to A by keyboard`);
+      check((await page.locator(`#d-${firstSel}`).isVisible()), `${size.name} A detail open again`);
+      // Selecting from the map opens that spot in the list.
+      await page.locator('#map').scrollIntoViewIfNeeded();
+      await page.locator('#map path.leaflet-interactive').nth(0).click({ force: true });
+      const fromMap = await page.locator('#spots .spot.selected').getAttribute('data-id');
+      check(fromMap !== firstSel && (await page.locator(`#d-${fromMap}`).isVisible()), `${size.name} map click selects and opens a spot (${fromMap})`);
+      await page.locator(`#spot-${firstSel} button.row`).click();
+      await page.evaluate(() => window.scrollTo(0, 0));
       await page.screenshot({ path: path.join(out, `${size.name}-today.png`), fullPage: true });
       await logShot(page, `${size.name}-first`, false);
       if (size.full) await logShot(page, `${size.name}-full`, true);
@@ -82,7 +110,17 @@ async function logShot(page, name, fullPage) {
       check(bc === beginners, `${size.name} beginner filter shows ${bc}, expected ${beginners}`);
       // A browser fetch to raw.githubusercontent.com works cross-origin.
       const rawOk = await page.evaluate(async (u) => { try { const r = await fetch(u, { cache: 'no-cache' }); return r.ok; } catch { return false; } }, RAW_PROBE);
-      report.sizes.push({ size: size.name, answer, tomorrow, liveAlerts: /checked live just now/.test(sources), rawGithubCors: rawOk, verdicts });
+      report.sizes.push({ size: size.name, answer, sub: answerSub, tiles, markers, tomorrow, liveAlerts: /checked live just now/.test(sources), rawGithubCors: rawOk, verdicts });
+      await ctx.close();
+    }
+    // No JavaScript: the twelve spots, their notes and official links are still on the page.
+    {
+      const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, javaScriptEnabled: false });
+      const page = await ctx.newPage();
+      await page.goto(url, { waitUntil: 'domcontentloaded' });
+      const n = await page.locator('#spots article.spot[id^="static-"]').count();
+      check(n === E.SPOTS.length, `no-JS shows ${n} spots`);
+      report.noJs = `${n} spots with notes and links`;
       await ctx.close();
     }
     // Missing data: the page says so instead of guessing.

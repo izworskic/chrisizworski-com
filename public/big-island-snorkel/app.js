@@ -9,7 +9,7 @@
   const STALE_HOURS = 12;
   const $ = (id) => document.getElementById(id);
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  const state = { data: null, alertsLive: false, ymd: null, skill: 'all' };
+  const state = { data: null, alertsLive: false, ymd: null, skill: 'all', selected: null, open: null };
 
   const fmtTime = (ms) => new Date(ms).toLocaleTimeString('en-US', { timeZone: 'Pacific/Honolulu', hour: 'numeric', minute: '2-digit' });
   const fmtDay = (ymd, i) => i === 0 ? 'Today' : i === 1 ? 'Tomorrow' : new Date(`${ymd}T12:00:00Z`).toLocaleDateString('en-US', { timeZone: 'UTC', weekday: 'short', month: 'short', day: 'numeric' });
@@ -43,29 +43,95 @@
 
   function renderDays() {
     const box = $('days');
-    box.innerHTML = dayList().map((ymd, i) => `<button type="button" class="chip" data-ymd="${ymd}" aria-pressed="${ymd === state.ymd}">${esc(fmtDay(ymd, i))}</button>`).join('');
+    box.innerHTML = dayList().map((ymd, i) => `<button type="button" class="chip" data-ymd="${ymd}" aria-pressed="${ymd === state.ymd}">${esc(fmtDay(ymd, i).replace(/^(\w{3}), \w{3} (\d+)$/, '$1 $2'))}</button>`).join('');
   }
 
   function hourBar(call) {
-    return `<div class="bar" role="img" aria-label="Hour by hour, 7 am to 4 pm: ${esc(call.hours.map((h) => `${E.hourLabel(h.hour)} ${h.level === 0 ? 'calm' : h.level === 1 ? 'choppy' : h.level === 2 ? 'rough' : 'no reading'}`).join(', '))}">${call.hours.map((h) => `<span class="cell ${h.level === null ? 'lx' : 'l' + h.level}" title="${esc(E.hourLabel(h.hour))}"></span>`).join('')}</div><div class="bar-scale" aria-hidden="true"><span>7am</span><span>noon</span><span>4pm</span></div>`;
+    return `<div class="bar" role="img" aria-label="Hour by hour from 7 am to 5 pm: ${esc(call.hours.map((h) => `${E.hourLabel(h.hour)} ${h.level === 0 ? 'calm' : h.level === 1 ? 'choppy' : h.level === 2 ? 'rough' : 'no reading'}`).join(', '))}">${call.hours.map((h) => `<span class="cell ${h.level === null ? 'lx' : 'l' + h.level}" title="${esc(E.hourLabel(h.hour))}"></span>`).join('')}</div><div class="bar-scale" aria-hidden="true"><span>7am</span><span>noon</span><span>5pm</span></div>`;
   }
 
-  function card(call, spot) {
+  const ORDER = E.SPOTS.map((s) => s.id); // north to south, the order of the coast
+  const COLOR = { GO: '#1f8a5b', GO_EARLY: '#4aa77d', EXPERIENCED: '#c98a12', SKIP: '#b8432f', NO_CALL: '#8a9aa1' };
+  const skillText = (spot) => spot.skill === 'beginner' ? 'Good for beginners' : spot.skill === 'experienced' ? 'Experienced snorkelers' : 'Confident swimmers';
+
+  function miniBar(call) {
+    return `<span class="mini" aria-hidden="true">${call.hours.map((h) => `<span class="cell ${h.level === null ? 'lx' : 'l' + h.level}"></span>`).join('')}</span>`;
+  }
+
+  function detail(call, spot) {
     const tide = call.tides.find((t) => t.shallow) || call.tides[0];
     const tideLine = tide ? `<p class="tide${tide.shallow ? ' warn' : ''}">Low tide ${esc(fmtTime(tide.ms))} (${tide.ft.toFixed(1)} ft)${tide.shallow ? ': the reef gets very shallow, so float and don’t stand on coral.' : '.'}</p>` : '';
     const when = call.window ? `<p class="when">${call.verdict === 'EXPERIENCED' ? 'Best hours for strong swimmers' : 'Calm'}: <strong>${esc(E.windowText(call.window))}</strong></p>` : '';
-    const chips = [spot.skill === 'beginner' ? 'Good for beginners' : spot.skill === 'experienced' ? 'Experienced snorkelers' : 'Confident swimmers', spot.entry, spot.lifeguard ? 'Lifeguards' : null].filter(Boolean);
+    const chips = [skillText(spot), spot.entry, spot.lifeguard ? 'Lifeguards' : null].filter(Boolean);
     const maps = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${spot.name.replace(/\s*\(.*\)/, '')}, Hawaii`)}`;
-    const src = spot.source ? ` · <a href="${esc(spot.source[1])}" rel="noopener" target="_blank">${esc(spot.source[0])}</a>` : '';
-    return `<article class="spot v-${call.verdict.toLowerCase()}" id="spot-${esc(spot.id)}">
-<header><span class="verdict">${esc(call.label)}</span><h3>${esc(spot.name)}</h3><p class="area">${esc(spot.area)}</p></header>
-${when}${hourBar(call)}
+    const src = spot.source ? `<a class="link" href="${esc(spot.source[1])}" rel="noopener" target="_blank">${esc(spot.source[0])}</a>` : '';
+    return `${when}${hourBar(call)}
 <ul class="why">${call.reasons.map((r) => `<li>${esc(r)}</li>`).join('')}</ul>
 ${tideLine}
 <p class="about">${esc(spot.note)}</p>
 <p class="chips">${chips.map((c) => `<span>${esc(c)}</span>`).join('')}</p>
-<p class="links"><a href="${maps}" rel="noopener" target="_blank">Find it on Google Maps</a>${src}</p>
+<p class="links"><a class="btn" href="${maps}" rel="noopener" target="_blank">Directions in Google Maps</a>${src}</p>`;
+  }
+
+  function row(call, spot) {
+    const open = state.open === spot.id;
+    const sel = state.selected === spot.id;
+    const when = call.window ? esc(E.windowText(call.window)) : call.verdict === 'NO_CALL' ? 'No reading' : 'No calm hours';
+    return `<article class="spot v-${call.verdict.toLowerCase()}${sel ? ' selected' : ''}" id="spot-${esc(spot.id)}" data-id="${esc(spot.id)}">
+<h3><button type="button" class="row" aria-expanded="${open}" aria-controls="d-${esc(spot.id)}" data-id="${esc(spot.id)}">
+<span class="verdict">${esc(call.label)}</span>
+<span class="name"><strong>${esc(spot.name)}</strong><span class="area">${esc(spot.area)}${spot.skill === 'beginner' ? ' · beginners' : ''}${spot.lifeguard ? ' · lifeguards' : ''}</span></span>
+<span class="hours"><span class="hours-text">${when}</span>${miniBar(call)}</span>
+</button></h3>
+<div class="detail" id="d-${esc(spot.id)}"${open ? '' : ' hidden'}>${detail(call, spot)}</div>
 </article>`;
+  }
+
+  // Map: Leaflet with OpenStreetMap tiles, one marker per spot in the color of its call.
+  // The board below is the full accessible alternative, so a failed map never hides a spot.
+  const map = { ready: false, markers: {} };
+  function mapNote(text) { const n = $('map-note'); if (n) { n.textContent = text; n.hidden = false; } }
+  function initMap() {
+    const el = $('map');
+    if (!el) return;
+    if (!window.L) { el.hidden = true; mapNote('The map did not load. Every spot is in the list.'); return; }
+    const m = L.map(el, { scrollWheelZoom: false, zoomSnap: 0.25, attributionControl: true });
+    const tiles = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 17, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors' }).addTo(m);
+    let errors = 0;
+    tiles.on('tileerror', () => { errors += 1; if (errors === 6) mapNote('Map tiles are not loading right now. The spots and their calls are still correct, and every spot is in the list.'); });
+    m.fitBounds(L.latLngBounds(E.SPOTS.map((s) => [s.lat, s.lon])), { padding: [24, 24] });
+    E.SPOTS.forEach((s) => {
+      const mk = L.circleMarker([s.lat, s.lon], { radius: 9, weight: 2, color: '#fff', fillColor: COLOR.NO_CALL, fillOpacity: 1 }).addTo(m);
+      mk.bindTooltip(s.name, { direction: 'right', offset: [10, 0] });
+      mk.on('click', () => select(s.id, { open: true, scroll: true }));
+      map.markers[s.id] = mk;
+    });
+    map.m = m; map.ready = true;
+  }
+  function paintMap(callsById) {
+    if (!map.ready) return;
+    Object.entries(map.markers).forEach(([id, mk]) => {
+      const c = callsById[id];
+      const shown = !!c;
+      const sel = id === state.selected;
+      mk.setStyle({ fillColor: COLOR[c?.verdict || 'NO_CALL'], radius: sel ? 13 : 9, weight: sel ? 3 : 2, color: sel ? '#0f2530' : '#fff', fillOpacity: shown ? 1 : 0.25, opacity: shown ? 1 : 0.4 });
+      mk.setTooltipContent(c ? `${E.SPOTS.find((s) => s.id === id).name}: ${c.label}` : E.SPOTS.find((s) => s.id === id).name);
+      if (sel) { mk.bringToFront(); mk.openTooltip(); } else mk.closeTooltip();
+    });
+  }
+
+  function select(id, opts = {}) {
+    state.selected = id;
+    if (opts.open) state.open = id;
+    render();
+    if (opts.scroll) document.getElementById(`spot-${id}`)?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'nearest' });
+  }
+
+  // The easiest of the calm spots: beginner entry with lifeguards first.
+  function easiest(calls, byId) {
+    const good = calls.filter((c) => c.verdict === 'GO' || c.verdict === 'GO_EARLY');
+    const score = (c) => (byId[c.id].skill === 'beginner' ? 0 : 2) + (byId[c.id].lifeguard ? 0 : 1);
+    return good.slice().sort((a, b) => score(a) - score(b) || calls.indexOf(a) - calls.indexOf(b))[0];
   }
 
   function render() {
@@ -74,23 +140,39 @@ ${tideLine}
     const spots = E.SPOTS.filter((s) => state.skill === 'all' || s.skill === 'beginner');
     const calls = E.rank(spots.map((s) => E.decideSpot(s, ymd, inputsFor(s.id, ymd))));
     const byId = Object.fromEntries(E.SPOTS.map((s) => [s.id, s]));
-    $('spots').innerHTML = calls.map((c) => card(c, byId[c.id])).join('');
+    const callsById = Object.fromEntries(calls.map((c) => [c.id, c]));
+    const good = calls.filter((c) => c.verdict === 'GO' || c.verdict === 'GO_EARLY');
+    const pick = easiest(calls, byId) || calls[0];
+    if (!state.selected || !callsById[state.selected]) { state.selected = pick?.id || null; state.open = state.selected; }
 
-    const best = calls[0];
+    $('spots').innerHTML = ORDER.filter((id) => callsById[id]).map((id) => row(callsById[id], byId[id])).join('');
+    paintMap(callsById);
+
     const dayIndex = dayList().indexOf(ymd);
-    if (best && (best.verdict === 'GO' || best.verdict === 'GO_EARLY')) {
-      $('answer-value').textContent = `${byId[best.id].name}, ${E.windowText(best.window)}`;
-      const others = calls.slice(1).filter((c) => c.verdict === 'GO' || c.verdict === 'GO_EARLY').length;
-      $('answer-sub').textContent = `${best.label} ${dayIndex === 0 ? 'today' : 'on ' + fmtDay(ymd, dayIndex)}.${others ? ` ${others} more ${others === 1 ? 'spot looks' : 'spots look'} calm too.` : ' It is the only spot that looks calm.'}`;
-    } else if (best && best.verdict === 'EXPERIENCED') {
-      $('answer-value').textContent = 'No easy spot this day';
-      $('answer-sub').textContent = `${byId[best.id].name} is the best of a choppy day, for strong swimmers only.`;
-    } else if (best && best.verdict === 'SKIP') {
-      $('answer-value').textContent = 'Stay out of the water';
-      $('answer-sub').textContent = 'Every spot shown is rough on this day.';
+    const when = dayIndex === 0 ? 'today' : `on ${fmtDay(ymd, dayIndex)}`;
+    const total = calls.length;
+    const value = $('answer-value'), sub = $('answer-sub');
+    if (good.length > 1) {
+      const allDay = good.every((c) => c.verdict === 'GO');
+      const early = good.every((c) => c.verdict === 'GO_EARLY');
+      value.textContent = `Calm at ${good.length} of ${total} spots${allDay ? '' : early ? ', mornings only' : ''}`;
+      const kohala = good.filter((c) => byId[c.id].coast === 'kohala').length, kohalaAll = calls.filter((c) => byId[c.id].coast === 'kohala').length;
+      const kona = good.length - kohala, konaAll = total - kohalaAll;
+      const split = kohalaAll && konaAll && Math.abs(kohala / kohalaAll - kona / konaAll) >= 0.5 ? (kohala / kohalaAll > kona / konaAll ? ' Kohala is calmer than Kona.' : ' Kona is calmer than Kohala.') : '';
+      sub.textContent = `Easiest ${when}: ${byId[pick.id].name}, ${E.windowText(pick.window)}${byId[pick.id].lifeguard ? ', with lifeguards' : ''}.${split}`;
+    } else if (good.length === 1) {
+      value.textContent = `Only ${byId[pick.id].name} looks calm`;
+      sub.textContent = `${pick.label} ${when}: ${E.windowText(pick.window)}.`;
+    } else if (calls[0] && calls[0].verdict === 'EXPERIENCED') {
+      value.textContent = 'No easy spot';
+      sub.textContent = `${byId[calls[0].id].name} is the best of a choppy day ${when}, for strong swimmers only.`;
+      state.selected = state.selected || calls[0].id;
+    } else if (calls[0] && calls[0].verdict === 'SKIP') {
+      value.textContent = 'Stay out of the water';
+      sub.textContent = `Every spot shown is rough ${when}.`;
     } else {
-      $('answer-value').textContent = 'No call yet';
-      $('answer-sub').textContent = 'The data for this day is missing. Check back after the next refresh.';
+      value.textContent = 'No call yet';
+      sub.textContent = 'The data for this day is missing. Check back after the next refresh.';
     }
 
     const notes = [];
@@ -128,13 +210,22 @@ ${tideLine}
   }
 
   function bind() {
+    $('spots').addEventListener('click', (e) => {
+      const b = e.target.closest('button.row'); if (!b) return;
+      const id = b.dataset.id;
+      const opening = state.open !== id;
+      state.open = opening ? id : null;
+      state.selected = id;
+      render();
+      const again = document.querySelector(`#spot-${id} button.row`); if (again) again.focus();
+    });
     $('days').addEventListener('click', (e) => {
       const b = e.target.closest('[data-ymd]'); if (!b) return;
-      state.ymd = b.dataset.ymd; renderDays(); render();
+      state.ymd = b.dataset.ymd; state.selected = null; renderDays(); render();
     });
     document.querySelector('.skill').addEventListener('click', (e) => {
       const b = e.target.closest('[data-skill]'); if (!b) return;
-      state.skill = b.dataset.skill;
+      state.skill = b.dataset.skill; state.selected = null;
       document.querySelectorAll('.skill [data-skill]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
       render();
     });
@@ -144,7 +235,7 @@ ${tideLine}
     // After 4 pm Hawaii time, open on tomorrow.
     const days = dayList();
     state.ymd = E.hstHour(Date.now()) >= 16 ? days[1] : days[0];
-    renderDays(); bind();
+    renderDays(); bind(); initMap();
     try {
       const res = await fetch(DATA_URL, { cache: 'no-cache' });
       if (!res.ok) throw new Error(String(res.status));

@@ -13,7 +13,8 @@
 <meta property="og:url" content="https://chrisizworski.com/big-island-snorkel/">
 <meta name="twitter:card" content="summary">
 <meta name="google-adsense-account" content="ca-pub-8222782620788075">
-<link rel="stylesheet" href="/big-island-snorkel/styles.css?v=20261213-1">
+<link rel="stylesheet" href="/vendor/leaflet/leaflet.css">
+<link rel="stylesheet" href="/big-island-snorkel/styles.css?v=20261213-2">
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[
 {"@type":"WebSite","@id":"https://chrisizworski.com/#website","url":"https://chrisizworski.com/","name":"Chris Izworski","publisher":{"@id":"https://chrisizworski.com/#person"}},
 {"@type":"Person","@id":"https://chrisizworski.com/#person","name":"Chris Izworski","url":"https://chrisizworski.com/"},
@@ -30,8 +31,9 @@
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8222782620788075" crossorigin="anonymous"></script>
 <script defer src="/_vercel/insights/script.js"></script>
 <script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)};</script>
+<script defer src="/vendor/leaflet/leaflet.js"></script>
 <script defer src="/big-island-snorkel/engine.js?v=20261213-1"></script>
-<script defer src="/big-island-snorkel/app.js?v=20261213-1"></script>
+<script defer src="/big-island-snorkel/app.js?v=20261213-2"></script>
 </head>
 <body class="snorkel" data-tool-id="big-island-snorkel">
 <a class="skip-link" href="#spots">Skip to today’s spots</a>
@@ -42,8 +44,8 @@
 <section class="hero">
 <p class="eyebrow">Live spot-by-spot call &middot; West Hawaii</p>
 <h1>Best Big Island Snorkeling Today</h1>
-<p class="lede">Which snorkel spot is calm, and at what hour? Twelve spots from Mahukona to Hoʻokena, each judged on the waves just off its own shore, the wind blowing onto it, the surf forecast and the tide.</p>
-<div class="answer" id="answer" aria-live="polite"><p class="answer-label">Best bet</p><p class="answer-value" id="answer-value">Reading the water&hellip;</p><p class="answer-sub" id="answer-sub">Wave model, NWS surf forecast and alerts, wind and tides.</p></div>
+<p class="lede">Which spot is calm, and at what hour. Twelve West Hawaii spots, each judged on the waves just off its own shore, the wind, the surf forecast and the tide.</p>
+<div class="answer" id="answer" aria-live="polite"><p class="answer-label">The water</p><p class="answer-value" id="answer-value">Reading the water&hellip;</p><p class="answer-sub" id="answer-sub">Wave model, NWS surf forecast and alerts, wind and tides.</p></div>
 </section>
 
 <section class="controls" aria-label="Choose a day and who is going">
@@ -56,7 +58,10 @@
 
 <section class="notes" id="notes" aria-live="polite"></section>
 
-<section id="spots" class="spots" aria-label="Snorkel spots, best first">
+<div class="explore">
+<div class="map-wrap"><div id="map" class="map" role="region" aria-label="Map of the twelve spots, each dot in the color of its call"></div><p class="map-note" id="map-note" hidden></p>
+<p class="legend"><span class="dot d-go"></span>Go <span class="dot d-early"></span>Go early <span class="dot d-exp"></span>Experienced only <span class="dot d-skip"></span>Skip</p></div>
+<section id="spots" class="spots" aria-label="Snorkel spots, north to south">
 <p class="loading">Loading today’s call for the twelve spots&hellip; The spots are listed below until it arrives.</p>
 <article class="spot" id="static-mahukona"><header><h3>Mahukona</h3><p class="area">North Kohala</p></header><p class="about">Old harbor with a ladder entry straight into deep water and no sand beach. North swell and trade winds reach it.</p><p class="chips"><span>Experienced snorkelers</span><span>Ladder into deep water</span></p><p class="links"><a href="https://www.google.com/maps/search/?api=1&query=Mahukona%2C%20Hawaii" rel="noopener" target="_blank">Find it on Google Maps</a></p></article>
 <article class="spot" id="static-spencer"><header><h3>Spencer Beach Park</h3><p class="area">South Kohala</p></header><p class="about">One of the calmest beaches on the coast, with lifeguards. Reef runs along the south side.</p><p class="chips"><span>Good for beginners</span><span>Sand</span><span>Lifeguards</span></p><p class="links"><a href="https://www.google.com/maps/search/?api=1&query=Spencer%20Beach%20Park%2C%20Hawaii" rel="noopener" target="_blank">Find it on Google Maps</a></p></article>
@@ -72,9 +77,8 @@
 <article class="spot" id="static-hookena"><header><h3>Hoʻokena Beach Park</h3><p class="area">South Kona</p></header><p class="about">Gray-sand county beach with reef to the south. Open to south and west swell.</p><p class="chips"><span>Confident swimmers</span><span>Sand</span></p><p class="links"><a href="https://www.google.com/maps/search/?api=1&query=Ho%CA%BBokena%20Beach%20Park%2C%20Hawaii" rel="noopener" target="_blank">Find it on Google Maps</a></p></article>
 </section>
 
-<section class="legend" aria-label="How to read the hour bar">
-<p><span class="cell l0"></span> Calm <span class="cell l1"></span> Choppy or surging <span class="cell l2"></span> Rough <span class="cell lx"></span> No reading. Each block is one hour from 7 am to 4 pm, Hawaii time.</p>
-</section>
+</div>
+<p class="key"><span class="cell l0"></span> Calm <span class="cell l1"></span> Choppy or surging <span class="cell l2"></span> Rough <span class="cell lx"></span> No reading. Each block is one hour from 7 am to 5 pm, Hawaii time. Spots run north to south, the way the coast road does.</p>
 
 <section class="method">
 <p class="eyebrow">How the call is made</p>
