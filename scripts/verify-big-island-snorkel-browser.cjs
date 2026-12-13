@@ -76,7 +76,7 @@ async function logShot(page, name, fullPage) {
       await page.waitForTimeout(600);
       await logShot(page, `${size.name}-first`, false);
       if (size.full) await logShot(page, `${size.name}-full`, true);
-      const markers = await page.locator('#map path.leaflet-interactive').count();
+      const markers = await page.locator('#map .leaflet-marker-icon.mk').count();
       check(markers === E.SPOTS.length, `${size.name} map shows ${markers} markers`);
       check(await page.locator('#map .leaflet-control-attribution').count() === 1, `${size.name} map attribution`);
       const openRows = await page.locator('#spots button.row[aria-expanded="true"]').count();
@@ -104,12 +104,29 @@ async function logShot(page, name, fullPage) {
       const target = E.SPOTS.filter((s) => s.id !== firstSel && s.id !== other).pop().id;
       await page.locator('#map').scrollIntoViewIfNeeded();
       await page.waitForTimeout(400);
-      const box = await page.locator(`#map path.mk-${target}`).boundingBox();
+      const box = await page.locator(`#map .mk-${target}`).boundingBox();
       await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
       await page.waitForTimeout(300);
       const fromMap = await page.locator('#spots .spot.selected').getAttribute('data-id');
       check(fromMap === target && (await page.locator(`#d-${target}`).isVisible()), `${size.name} map click on ${target} selected ${fromMap}`);
+      // Keyboard on the map: focus a pin and press Enter.
+      const kTarget = E.SPOTS.find((x) => x.id !== fromMap).id;
+      await page.locator(`#map .mk-${kTarget}`).focus();
+      await page.keyboard.press('Enter');
+      await page.waitForTimeout(300);
+      check((await page.locator('#spots .spot.selected').getAttribute('data-id')) === kTarget, `${size.name} map pin by keyboard`);
+      // Answer button opens the pick; the week strip switches the day and keeps the spot.
       await page.locator(`#spot-${firstSel} button.row`).click();
+      await page.evaluate(() => window.scrollTo(0, 0));
+      check(await page.locator('#answer-go').isVisible(), `${size.name} answer action shown`);
+      const goId = await page.locator('#answer-go').getAttribute('data-id');
+      await page.locator('#answer-go').click();
+      check((await page.locator('#spots .spot.selected').getAttribute('data-id')) === goId && await page.locator(`#d-${goId}`).isVisible(), `${size.name} answer opens ${goId}`);
+      const wkBtn = page.locator(`#d-${goId} button.wk`).nth(2);
+      const wkDay = await wkBtn.getAttribute('data-ymd');
+      await wkBtn.click();
+      check((await page.locator(`#days [data-ymd="${wkDay}"]`).getAttribute('aria-pressed')) === 'true' && (await page.locator('#spots .spot.selected').getAttribute('data-id')) === goId, `${size.name} week strip day`);
+      await page.locator('#days [data-ymd]').first().click();
       await page.evaluate(() => window.scrollTo(0, 0));
       await page.screenshot({ path: path.join(out, `${size.name}-today.png`), fullPage: true });
 

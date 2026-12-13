@@ -142,13 +142,20 @@
     return `<figure class="photo"><img src="/big-island-snorkel/img/${esc(spot.id)}.jpg" width="${p.w}" height="${p.h}" loading="lazy" decoding="async" alt="${esc(p.alt)}"><figcaption>Photo: <a href="${esc(p.page)}" rel="noopener" target="_blank">${esc(p.author)}</a>, <a href="${esc(p.licenseUrl)}" rel="noopener license" target="_blank">${esc(p.license)}</a>, via Wikimedia Commons</figcaption></figure>`;
   }
 
+  // The next five days for one spot: the day with the best call is the reason to come back.
+  function week(spot) {
+    const days = dayList();
+    const calls = days.map((ymd) => ({ ymd, call: E.decideSpot(spot, ymd, inputsFor(spot.id, ymd)) }));
+    return `<div class="week" role="group" aria-label="${esc(spot.name)}, next five days">${calls.map(({ ymd, call }, i) => `<button type="button" class="wk v-${call.verdict.toLowerCase()}" data-ymd="${ymd}" data-id="${esc(spot.id)}" aria-pressed="${ymd === state.ymd}"><span class="wk-day">${esc(fmtDay(ymd, i).replace(/^(\w{3}), \w{3} (\d+)$/, '$1 $2'))}</span><span class="wk-call">${esc(call.label)}</span></button>`).join('')}</div>`;
+  }
+
   function detail(call, spot) {
     const tide = call.tides.find((t) => t.shallow) || call.tides[0];
     const tideLine = tide ? `<p class="tide${tide.shallow ? ' warn' : ''}">Low tide ${esc(fmtTime(tide.ms))} (${tide.ft.toFixed(1)} ft)${tide.shallow ? ': the reef gets very shallow, so float and don’t stand on coral.' : '.'}</p>` : '';
     const chips = [skillText(spot), spot.entry, spot.lifeguard ? 'Lifeguards' : null].filter(Boolean);
     const maps = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${spot.name.replace(/\s*\(.*\)/, '')}, Hawaii`)}`;
     const src = spot.source ? `<a class="link" href="${esc(spot.source[1])}" rel="noopener" target="_blank">${esc(spot.source[0])}</a>` : '';
-    return `${photo(spot)}${hourBar(call)}
+    return `${week(spot)}${photo(spot)}${hourBar(call)}
 <ul class="why">${call.reasons.map((r) => `<li>${esc(r)}</li>`).join('')}</ul>
 ${tideLine}
 <p class="about">${esc(spot.note)}</p>
@@ -185,8 +192,10 @@ ${tideLine}
     tiles.on('tileerror', () => { errors += 1; if (errors === 6) mapNote('Map tiles are not loading right now. The spots and their calls are still correct, and every spot is in the list.'); });
     m.fitBounds(L.latLngBounds(E.SPOTS.map((s) => [s.lat, s.lon])), { padding: [24, 24] });
     E.SPOTS.forEach((s) => {
-      const mk = L.circleMarker([s.lat, s.lon], { className: `mk mk-${s.id}`, radius: 9, weight: 2, color: '#fff', fillColor: COLOR.NO_CALL, fillOpacity: 1 }).addTo(m);
-      mk.bindTooltip(s.name, { direction: 'left', offset: [-10, 0] });
+      // Div markers are real focusable elements: Tab reaches them and Enter opens the spot.
+      const mk = L.marker([s.lat, s.lon], { keyboard: true, title: s.name, alt: s.name, riseOnHover: true,
+        icon: L.divIcon({ className: `mk mk-${s.id} v-no_call`, html: '<span></span>', iconSize: [22, 22] }) }).addTo(m);
+      mk.bindTooltip(s.name, { direction: 'left', offset: [-12, 0] });
       mk.on('click', () => select(s.id, { open: true, scroll: true }));
       map.markers[s.id] = mk;
     });
@@ -206,9 +215,16 @@ ${tideLine}
       const c = callsById[id];
       const shown = !!c;
       const sel = id === state.selected;
-      mk.setStyle({ fillColor: COLOR[c?.verdict || 'NO_CALL'], radius: sel ? 13 : 9, weight: sel ? 3 : 2, color: sel ? '#0f2530' : '#fff', fillOpacity: shown ? 1 : 0.25, opacity: shown ? 1 : 0.4 });
-      mk.setTooltipContent(c ? `${E.SPOTS.find((s) => s.id === id).name}: ${c.label}` : E.SPOTS.find((s) => s.id === id).name);
-      if (sel) { mk.bringToFront(); mk.openTooltip(); } else mk.closeTooltip();
+      const name = E.SPOTS.find((s) => s.id === id).name;
+      const el = mk.getElement();
+      if (el) {
+        el.className = el.className.replace(/\bv-\S+/g, '').replace(/\b(sel|dim)\b/g, '').trim() + ` v-${(c?.verdict || 'NO_CALL').toLowerCase()}${sel ? ' sel' : ''}${shown ? '' : ' dim'}`;
+        el.setAttribute('aria-label', c ? `${name}: ${c.label}` : name);
+        el.setAttribute('role', 'button');
+      }
+      mk.setZIndexOffset(sel ? 1000 : 0);
+      mk.setTooltipContent(c ? `${name}: ${c.label}` : name);
+      if (sel) mk.openTooltip(); else mk.closeTooltip();
     });
   }
 
@@ -276,6 +292,12 @@ ${tideLine}
     paintBase();
     syncUrl();
 
+    const answerGo = $('answer-go'), answerImg = $('answer-photo');
+    if (pick && callsById[pick.id] && (pick.verdict !== 'NO_CALL')) {
+      answerGo.hidden = false; answerGo.dataset.id = pick.id; answerGo.textContent = `Open ${byId[pick.id].name}`;
+      const ph = PHOTOS[pick.id];
+      if (ph) { answerImg.src = `/big-island-snorkel/img/${pick.id}.jpg`; answerImg.alt = ph.alt; answerImg.hidden = false; } else { answerImg.hidden = true; answerImg.removeAttribute('src'); }
+    } else { answerGo.hidden = true; answerImg.hidden = true; }
     const dayIndex = dayList().indexOf(ymd);
     const when = dayIndex === 0 ? 'today' : dayIndex === 1 ? 'tomorrow' : `on ${fmtDay(ymd, dayIndex)}`;
     const total = calls.length;
@@ -340,6 +362,7 @@ ${tideLine}
   }
 
   function bind() {
+    $('answer-go').addEventListener('click', (e) => select(e.currentTarget.dataset.id, { open: true, scroll: true }));
     const sel = $('base');
     sel.insertAdjacentHTML('beforeend', E.BASES.map((b) => `<option value="${esc(b.id)}">${esc(b.name)}</option>`).join(''));
     sel.value = state.base || '';
@@ -352,6 +375,8 @@ ${tideLine}
     $('spots').addEventListener('error', (e) => { if (e.target.tagName === 'IMG') e.target.closest('figure')?.remove(); }, true);
     $('spots').addEventListener('click', (e) => {
       const sh = e.target.closest('button.share'); if (sh) { share(sh.dataset.id); return; }
+      const wk = e.target.closest('button.wk');
+      if (wk) { state.ymd = wk.dataset.ymd; state.selected = wk.dataset.id; state.open = wk.dataset.id; renderDays(); render(); document.querySelector(`#spot-${wk.dataset.id} button.wk[data-ymd="${wk.dataset.ymd}"]`)?.focus(); return; }
       const b = e.target.closest('button.row'); if (!b) return;
       const id = b.dataset.id;
       const opening = state.open !== id;
