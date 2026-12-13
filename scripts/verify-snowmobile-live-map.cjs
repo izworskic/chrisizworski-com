@@ -40,7 +40,7 @@ async function main(){
       },null,{timeout:30000});
       const initial=await loadedSources(page);
       assert.ok(initial.length>=4,'at least four live map tiles must load at '+viewport.width+'px');
-      const markers=await page.locator('#state-map .leaflet-marker-icon').count();
+      const markers=await page.locator('#state-map .leaflet-interactive').count();
       assert.ok(markers>0,'the statewide map must show its region markers at '+viewport.width+'px');
       const attribution=await page.locator('#state-map .leaflet-control-attribution').innerText();
       assert.match(attribution,/OpenStreetMap/,'map attribution must remain visible');
