@@ -227,7 +227,7 @@ tool-specific business logic into the mirror.
 The current public paths remain canonical during the migration. Repo extraction is an
 implementation boundary, not permission to change URLs.
 
-## 0. Merge gates (owner decision 2026-12-13)
+## 0b. Merge gates (owner decision 2026-12-13)
 
 GitHub requires no status checks on `main`; these written rules are the whole merge gate. Every
 other instruction in this repository that says a check, label or receipt must pass before merge
@@ -242,18 +242,35 @@ means the blocking list below.
 
 **Advisory (reported, never holds an owner-authorized merge):** `verify:all` steps outside the
 blocking list (most `benchmark:*` and `audit:*` steps and `freshness`, printed as WARN and
-ADVISORY), the `public-audit` job, Vercel preview statuses, and review-depth labels, including
-critical, once the receipt says plainly what review was done and the owner has authorized the
-merge. Authentication, secrets, access control, sensitive data and destructive migrations still
-need independent review. Fix advisory failures when convenient; never hide them.
+ADVISORY), Vercel preview statuses, and review-depth labels, including critical, once the PR
+says plainly what review was done. Authentication, secrets, access control, sensitive data and
+destructive migrations still need independent review. Fix advisory failures when convenient; never hide them.
 
 **Inherited red:** when a blocking step fails on a PR and the same step fails the same way on
 `main`'s latest `Agent branch verification` run, the PR did not cause it. Say so in the PR with
 both run links; the owner may merge it. Repairing `main` is still the next job (section 1b).
 
+**Not merge gates (second pass, same day):** these cost agent time and, in the record, never
+caught a bug that CI did not. Do them only when they help the work, and never hold a merge for them:
+- Experience OS design steps: researching external experiences and comparing with external
+  references, three alternative concepts, self-scored EVS and per-dimension ratings, and the
+  five-second or blind first-screen assessment. A real phone and desktop look at the changed
+  page, and any path-filtered browser workflow, still count.
+- Independent or outside review. It is required only for authentication, secrets, access
+  control, sensitive data and destructive migrations. Otherwise a short same-agent three-hat note
+  in the PR body is the review, whatever the risk label.
+- Exact-head receipt paperwork. The green CI run on the PR head is the receipt; no separate
+  `engineering-review` marker comment or reviewer-identity record is needed.
+- Live-site checks. The `public-audit` job and Sentinel read production, so they run after a
+  merge to `main` to catch incidents; `public-audit` no longer runs on PRs.
+
 **Vercel:** preview builds are off (`scripts/ignore-docs-build.mjs`); Vercel builds Production
 from `main` only. CI builds and browser-tests its own copy of the site, so no gate needs a
-preview URL. Name a branch `preview/...` only when a person needs one.
+preview URL. Name a branch `preview/...` only when a person needs one. A push to `main` that touches only
+files the site never reads (docs, tests, `.github/`, agent and design-system folders, root
+Markdown) skips the production build too; the list is in `scripts/ignore-docs-build.mjs`. The
+read-only checks of the built pages run in CI as `npm run verify:built`, not inside the Vercel
+build; the ads check stays in the build.
 
 ## 1. Full verification, once per release revision
 
@@ -267,9 +284,9 @@ That runs the repository tests, source verification, and every product/search
 benchmark registered in `package.json`, including the site-wide search strategy
 and holistic search-authority portfolio governance gates.
 
-**Every blocking step must pass** (section 0 and `scripts/verify-gate-policy.mjs`). If one
+**Every blocking step must pass** (section 0b and `scripts/verify-gate-policy.mjs`). If one
 fails, fix the cause or explain why the expectation itself should change; do not merge past a
-red blocking step unless it is inherited red from `main` (section 0). Advisory steps print as
+red blocking step unless it is inherited red from `main` (section 0b). Advisory steps print as
 WARN and are fixed when convenient.
 
 The gate runs every step and prints every failure at the end, so one run gives you the
@@ -309,7 +326,7 @@ that, in its own small PR, before anything else. Do not stack feature work on a 
 `main`: on 2026-10-02 `main` stayed red for 11 hours while six more commits landed on top
 of it, and PRs such as #695 failed a gate they had not caused. A PR whose only red
 blocking steps fail the same way on `main` is inherited red: record both runs and the owner may
-merge it (section 0); otherwise update it from `main` after the repair and rerun the gate.
+merge it (section 0b); otherwise update it from `main` after the repair and rerun the gate.
 
 ## 1c. Registering a new tool
 

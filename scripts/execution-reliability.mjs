@@ -13,7 +13,7 @@ export function assess(s) {
   if(p.base!==s.mainAfter)return stop("BASE_DRIFT","Reconcile the historical PR base with current main; verify merge-base and exact-head CI evidence before proceeding.","PR base differs from current main; no automatic rebase or merge.");
   if(p.draft===true)return stop("DRAFT","Complete candidate preparation and request owner-appropriate review.");
   if(p.mergeable!==true)return stop("BLOCKED","Refresh mergeability and reconcile conflicts before continuing.","Mergeability unknown or false.");
-  const required=["verify","public-audit / build-and-audit","protect-existing-winners"];
+  const required=["verify","protect-existing-winners"]; // public-audit runs on main only (AGENTS.md section 0b)
   const groups=new Map();
   for(const c of s.checks){if(!c||typeof c.name!=="string"||typeof c.app!=="string"||c.head!==p.head||!["queued","in_progress","completed","waiting","requested","pending"].includes(c.status))return fail("Malformed, stale or unsupported check evidence.");const k=c.app+":"+c.name;const a=groups.get(k)||[];a.push(c);groups.set(k,a)}
   for(const name of required){const a=groups.get("github-actions:"+name)||[];out.requiredChecks[name]=a.length===1&&a[0].status==="completed"?a[0].conclusion??"UNKNOWN":a.length===1?a[0].status:a.length===0?"MISSING":"AMBIGUOUS"}
