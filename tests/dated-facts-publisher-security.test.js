@@ -70,6 +70,8 @@ test('privileged publisher rejects a scripts patch before artifact-controlled ex
     assert.ok(validationStep, 'an uncredentialed artifact-validation step is required');
     assert.doesNotMatch(validationStep, /GH_TOKEN/);
     assert.match(publishStep, /GH_TOKEN/);
+    assert.equal((workflow.match(/persist-credentials: false/g) || []).length, 2,
+      'neither checkout may persist a repository token into git config');
   } finally {
     fs.rmSync(root, { recursive: true, force: true });
   }
