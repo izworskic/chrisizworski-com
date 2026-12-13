@@ -198,15 +198,21 @@ test('publisher retains failed-test proposals for human review, never a silent s
   assert.doesNotMatch(publish,/gh pr merge|--auto/);
 });
 
-test('Delaware effective-date-only source change is detected and never inferred from unchanged rates', async () => {
+test('Delaware date-text-only source change creates a review proposal without changing schedule or expectation', async () => {
   const fs = require('node:fs');
   const os = require('node:os');
   const { spawnSync } = require('node:child_process');
   const { pathToFileURL } = require('node:url');
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'dated-facts-effective-date-'));
+  const { dateTextSnapshot } = await mod();
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'dated-facts-text-snapshot-'));
   const script = path.join(root, 'scripts/dated-facts.mjs');
   const target = path.join(root, 'data/dated-facts/facts.json');
-  const source = 'Phase II rate adjustments will now take effect on March 1, 2027. Local E-ZPass $5.75 Other E-ZPass $6.00 Cash/Video $7.00';
+  const check = {
+    from: '2027-02-01',
+    expect: 'Phase II rate adjustments will now take effect on February 1, 2027',
+  };
+  const baselineSource = check.expect + '. Local E-ZPass $5.75 Other E-ZPass $6.00 Cash/Video $7.00';
+  check.textSnapshot = dateTextSnapshot(check, baselineSource).fingerprint;
   const original = {
     schemaVersion: 1,
     facts: {
@@ -225,18 +231,17 @@ test('Delaware effective-date-only source change is detected and never inferred 
             other: 'Other E-ZPass $',
             cash: 'Cash/Video $',
           },
-          effectiveDates: [{
-            from: '2027-02-01',
-            expect: 'Phase II rate adjustments will now take effect on February 1, 2027',
-          }],
+          effectiveDates: [check],
         },
       },
     },
   };
+  const source = 'As noted in the next paragraph, Phase II toll tariff changes are rescheduled to March 1, 2027. ' +
+    check.expect + '. Local E-ZPass $5.75 Other E-ZPass $6.00 Cash/Video $7.00';
   try {
-    for (const file of ['scripts/dated-facts.mjs', 'public/assets/dated-facts.js']) {
-      fs.mkdirSync(path.dirname(path.join(root, file)), { recursive: true });
-      fs.copyFileSync(path.join(__dirname, '..', file), path.join(root, file));
+    for (const relative of ['scripts/dated-facts.mjs', 'public/assets/dated-facts.js']) {
+      fs.mkdirSync(path.dirname(path.join(root, relative)), { recursive: true });
+      fs.copyFileSync(path.join(__dirname, '..', relative), path.join(root, relative));
     }
     fs.mkdirSync(path.dirname(target), { recursive: true });
     fs.writeFileSync(target, JSON.stringify(original));
@@ -246,15 +251,17 @@ test('Delaware effective-date-only source change is detected and never inferred 
       JSON.stringify(pathToFileURL(script).href) + ');'], { encoding: 'utf8' });
     const watch = run('watch', '--strict');
     assert.equal(watch.status, 1, watch.stdout + watch.stderr);
-    assert.match(watch.stdout, /effective date/i);
+    assert.match(watch.stdout, /monitored source text requires human review/i);
 
     const proposal = run('propose', '--date', '2026-12-11');
     assert.equal(proposal.status, 0, proposal.stderr);
-    assert.match(proposal.stdout, /effective date/i);
-    assert.match(proposal.stdout, /not inferred|not proposed|check.*by hand/i);
+    assert.match(proposal.stdout, /monitored source text changed/i);
+    assert.match(proposal.stdout, /no effective date was parsed/i);
     const after = JSON.parse(fs.readFileSync(target, 'utf8')).facts.fixture;
     assert.deepEqual(after.schedule, original.facts.fixture.schedule);
     assert.equal(after.lastVerified, original.facts.fixture.lastVerified);
+    assert.deepEqual(after.watch.expect, original.facts.fixture.watch.expect);
+    assert.notEqual(after.watch.effectiveDates[0].textSnapshot, check.textSnapshot);
   } finally {
     fs.rmSync(root, { recursive: true, force: true });
   }
@@ -304,9 +311,14 @@ test('existing proposal selection rejects fork heads, wrong refs, stale SHAs and
 });
 
 async function makeArtifactFixture() {
-  const { renderAsset, bakePage } = await mod();
+  const { renderAsset, bakePage, dateTextSnapshot } = await mod();
   const page = 'public/fixture/index.html';
   const expectedBakeDay = '2026-12-11';
+  const filler = 'x'.repeat(600);
+  const baseSourceText = 'E-ZPass $5.00 Cash $6.00 ' + filler + ' effective January 1, 2026';
+  const proposalSourceText = 'E-ZPass $5.50 Cash $6.50 ' + filler + ' effective January 1, 2026';
+  const dateCheck = { from: '2026-01-01', expect: 'effective January 1, 2026' };
+  dateCheck.textSnapshot = dateTextSnapshot(dateCheck, baseSourceText).fingerprint;
   const baseData = {
     schemaVersion: 1,
     facts: {
@@ -318,7 +330,7 @@ async function makeArtifactFixture() {
         watch: {
           expect: ['5.00', '6.00'],
           anchors: { ez: 'E-ZPass $', cash: 'Cash $' },
-          effectiveDates: [{ from: '2026-01-01', expect: 'effective January 1, 2026' }],
+          effectiveDates: [dateCheck],
         },
       },
     },
@@ -343,13 +355,15 @@ async function makeArtifactFixture() {
     baseData, proposalData, baseFiles, proposalFiles, expectedBakeDay,
     changedPaths: ['data/dated-facts/facts.json', 'public/assets/dated-facts-data.js', page],
     page,
+    baseSourceText,
+    proposalSourceText,
     sourceEvidence: {
-      'https://example.invalid/rates': 'E-ZPass $5.50 Cash $6.50 effective January 1, 2026',
+      'https://example.invalid/rates': proposalSourceText,
     },
   };
 }
 
-test('artifact validator accepts a source-date-corrected schedule and rejects semantic JS or HTML tampering', async () => {
+test('artifact validator accepts a monitored schedule and rejects JS or HTML tampering', async () => {
   const { validateProposalArtifacts } = await mod();
   const initial = await makeArtifactFixture();
   initial.proposalData.facts.fixture.schedule = [{
@@ -463,29 +477,6 @@ test('artifact validator rejects a proposal that removes the SunPass Mini fact�
   assert.throws(() => validateProposalArtifacts({
     baseData, proposalData, baseFiles, proposalFiles, changedPaths, expectedBakeDay,
   }), /watch\.expect|monitor/i);
-});
-
-test('effectiveDateProblems rejects a later appended correction while the old effective date remains', async () => {
-  const { effectiveDateProblems } = await mod();
-  const check = {
-    from: '2027-02-01',
-    expect: 'Phase II rate adjustments will now take effect on February 1, 2027',
-  };
-  const fact = { schedule: [{ from: '2025-04-01' }, { from: '2027-02-01' }] };
-  const source = { effectiveDates: [check] };
-  const text = [
-    check.expect,
-    'Correction: Phase II rate adjustments will now take effect on March 1, 2027.',
-  ].join('\n');
-  assert.deepEqual(effectiveDateProblems(fact, source, text), [check]);
-  const repeatedOldText = [check.expect, 'Correction: The new date for Phase II rate adjustments is March 1, 2027.', check.expect].join('\n');
-  assert.deepEqual(effectiveDateProblems(fact, source, repeatedOldText), [check]);
-  const updatedDateText = check.expect + '\nUpdated date: March 1, 2027.';
-  assert.deepEqual(effectiveDateProblems(fact, source, updatedDateText), [check]);
-  const laterScheduled = 'The next scheduled rate step will take effect on January 1, 2028.';
-  const withSeparateSchedule = { schedule: [...fact.schedule, { from: '2028-01-01' }] };
-  const withSeparateCheck = { effectiveDates: [check, { from: '2028-01-01', expect: laterScheduled }] };
-  assert.deepEqual(effectiveDateProblems(withSeparateSchedule, withSeparateCheck, check.expect + '\n' + laterScheduled), []);
 });
 
 test('every future schedule entry has a source-backed effective-date monitor', async () => {
@@ -633,32 +624,18 @@ test('artifact validator enforces future-date monitor coverage on the proposed s
   assert.throws(() => validateProposalArtifacts(payload), /future.*monitor|source-backed.*date|effective-date monitor/i);
 });
 
-test('effectiveDateProblems detects a correction before retained historical wording', async () => {
-  const { effectiveDateProblems } = await mod();
-  const check = {
-    from: '2027-02-01',
-    expect: 'Phase II rate adjustments will now take effect on February 1, 2027',
-  };
-  const fact = { schedule: [{ from: '2025-04-01' }, { from: '2027-02-01' }] };
-  const source = { effectiveDates: [check] };
-  const text = [
-    'Correction: Phase II rate adjustments will now take effect on March 1, 2027.',
-    'Archived wording: ' + check.expect,
-  ].join('\n');
-  assert.deepEqual(effectiveDateProblems(fact, source, text), [check]);
-});
-
-
 test('artifact validator rejects anchored schedule values that disagree with fresh source evidence', async () => {
-  const { validateProposalArtifacts } = await mod();
+  const { dateTextSnapshot, validateProposalArtifacts } = await mod();
   const initial = await makeArtifactFixture();
   initial.proposalData.facts.fixture.schedule = [{
     from: '2026-01-01',
     value: { ez: 5.5, cash: 6.5 },
   }];
   const fixture = await rebuildArtifactFixture(initial);
-  fixture.sourceEvidence['https://example.invalid/rates'] =
-    'E-ZPass $5.40 Cash $6.40 effective January 1, 2026';
+  const mismatchedSource = 'E-ZPass $5.40 Cash $6.40 ' + 'x'.repeat(600) + ' effective January 1, 2026';
+  fixture.sourceEvidence['https://example.invalid/rates'] = mismatchedSource;
+  fixture.proposalData.facts.fixture.watch.effectiveDates[0].textSnapshot =
+    dateTextSnapshot(fixture.proposalData.facts.fixture.watch.effectiveDates[0], mismatchedSource).fingerprint;
   const payload = await rebuildArtifactFixture(fixture);
   assert.throws(() => validateProposalArtifacts(payload), /source|anchor|evidence|proposal/i);
 });
@@ -669,39 +646,13 @@ test('artifact validator rejects lastVerified advancement without a source-backe
   fixture.proposalData.facts.fixture.schedule = structuredClone(fixture.baseData.facts.fixture.schedule);
   fixture.proposalData.facts.fixture.watch.expect = [...fixture.baseData.facts.fixture.watch.expect];
   fixture.proposalData.facts.fixture.lastVerified = fixture.expectedBakeDay;
+  fixture.sourceEvidence['https://example.invalid/rates'] = fixture.baseSourceText;
   const payload = await rebuildArtifactFixture(fixture);
   assert.throws(() => validateProposalArtifacts(payload), /source|verification|no change/i);
 });
 
 
-test('effective-date corrections are scoped to their own effective period', async () => {
-  const { effectiveDateProblems } = await mod();
-  const phaseI = { from: '2025-04-01', expect: 'effective since April 1, 2025' };
-  const phaseII = {
-    from: '2027-02-01',
-    expect: 'The Phase II rate adjustments will now take effect on February 1, 2027',
-  };
-  const fact = { schedule: [{ from: phaseI.from }, { from: phaseII.from }] };
-  const source = { effectiveDates: [phaseI, phaseII] };
-  const current = [
-    'Delays implementation of the Phase II toll increase to February 1, 2027.',
-    phaseII.expect + '.',
-    'Bridge rates remain at current Phase I levels (' + phaseI.expect + ').',
-  ].join(' ');
-  assert.deepEqual(effectiveDateProblems(fact, source, current), [],
-    'a Phase II delay must not invalidate the separate Phase I effective date');
-
-  const corrected = [
-    'Correction: The Phase II rate adjustments will now take effect on March 1, 2027.',
-    'Archived wording: ' + phaseII.expect + '.',
-    'Bridge rates remain at current Phase I levels (' + phaseI.expect + ').',
-  ].join(' ');
-  assert.deepEqual(effectiveDateProblems(fact, source, corrected), [phaseII],
-    'the Phase II correction must still be detected when it precedes retained wording');
-});
-
-
-test('artifact validator rejects a generated same-day date not backed by source text', async () => {
+test('artifact validator rejects a generated same-day date without source-text monitor coverage', async () => {
   const { validateProposalArtifacts } = await mod();
   const fixture = await makeArtifactFixture();
   fixture.proposalData.facts.fixture.schedule = [
@@ -709,10 +660,10 @@ test('artifact validator rejects a generated same-day date not backed by source 
     { from: fixture.expectedBakeDay, value: { ez: 5.5, cash: 6.5 } },
   ];
   const payload = await rebuildArtifactFixture(fixture);
-  assert.throws(() => validateProposalArtifacts(payload), /effective date|source-backed.*monitor/i);
+  assert.throws(() => validateProposalArtifacts(payload), /schedule date|source-text monitor/i);
 });
 
-test('artifact validator permits a human-corrected effective date confirmed by the source', async () => {
+test('artifact validator permits a human-selected date only with source-text monitor coverage', async () => {
   const { validateProposalArtifacts } = await mod();
   const fixture = await makeArtifactFixture();
   const proposed = fixture.proposalData.facts.fixture;
@@ -736,7 +687,7 @@ test('artifact validator rejects changed anchored facts without an effective-dat
   delete fixture.baseData.facts.fixture.watch.effectiveDates;
   delete fixture.proposalData.facts.fixture.watch.effectiveDates;
   const payload = await rebuildArtifactFixture(fixture);
-  assert.throws(() => validateProposalArtifacts(payload), /effective date.*monitor/i);
+  assert.throws(() => validateProposalArtifacts(payload), /schedule date|source-text monitor/i);
 });
 
 test('effectiveDateProblems detects an unmarked conflicting effective-date statement', async () => {
@@ -775,99 +726,9 @@ test('effectiveDateProblems detects an unmarked same-subject conflict when its d
   assert.deepEqual(effectiveDateProblems(fact, source, text), [current]);
 });
 
-test('effectiveDateProblems fails closed across subject-matched date-statement variants', async () => {
-  const { effectiveDateProblems } = await mod();
-  const check = {
-    from: '2027-02-01',
-    expect: 'Phase II rate adjustments will now take effect on February 1, 2027',
-  };
-  // March 1 is already a legitimate schedule date elsewhere. That must not
-  // suppress a same-subject conflicting statement for the February check.
-  const fact = { schedule: [{ from: check.from }, { from: '2027-03-01' }] };
-  const source = { effectiveDates: [check] };
-  const variants = [
-    ['reviewer: rescheduled', 'Phase II rate adjustments are rescheduled to March 1, 2027.'],
-    ['reviewer: postponed', 'The Phase II rate adjustments were postponed until March 1, 2027.'],
-    ['reviewer: Arabic numeral and wording alias', 'Phase 2 toll adjustments will take effect on March 1, 2027.'],
-    ['moved without an effective-date cue', 'Phase II rate adjustments have been moved to March 1, 2027.'],
-    ['pushed back without an effective-date cue', 'Phase II rate adjustments are pushed back to March 1, 2027.'],
-    ['shifted schedule without an effective-date cue', 'The Phase II rate schedule shifts from February 1 to March 1, 2027.'],
-    ['replacement stated without correction vocabulary', 'March 1, 2027 replaces February 1, 2027 for Phase II rate adjustments.'],
-    ['bare subject-to-date assertion', 'Phase II rate adjustments: March 1, 2027.'],
-    ['date stated as the current value', 'Phase II rate adjustments now fall on March 1, 2027.'],
-    ['scheduled-for phrasing', 'Phase II rate adjustments are scheduled for March 1, 2027.'],
-    ['set-for phrasing', 'Phase II rate adjustments are set for March 1, 2027.'],
-  ];
-  const missed = variants
-    .filter(([, statement]) => effectiveDateProblems(fact, source, statement + '\n' + check.expect).length !== 1)
-    .map(([label]) => label);
-  assert.deepEqual(missed, [], 'missed subject-matched conflicting date variants: ' + missed.join(', '));
-});
 
-test('effectiveDateProblems keeps distinct periods and explicitly historical statements separate', async () => {
-  const { effectiveDateProblems } = await mod();
-  const phaseI = {
-    from: '2025-04-01',
-    expect: 'Bridge rates remain at current Phase I levels (effective since April 1, 2025)',
-  };
-  const phaseII = {
-    from: '2027-02-01',
-    expect: 'The Phase II rate adjustments will now take effect on February 1, 2027',
-  };
-  const phaseFact = { schedule: [{ from: phaseI.from }, { from: phaseII.from }] };
-  const phaseText = [
-    phaseII.expect + '.',
-    phaseI.expect + '.',
-  ].join('\n');
-  assert.deepEqual(effectiveDateProblems(phaseFact, { effectiveDates: [phaseI] }, phaseText), [],
-    'Phase II must not invalidate the distinct Phase I effective date');
-  assert.deepEqual(effectiveDateProblems(phaseFact, { effectiveDates: [phaseII] }, phaseText), [],
-    'Phase I must not invalidate the distinct Phase II effective date');
-
-  const current = {
-    from: '2027-02-01',
-    expect: 'Phase II rate adjustments will now take effect on February 1, 2027',
-  };
-  const next = {
-    from: '2027-03-01',
-    expect: 'The next scheduled rate step will take effect on March 1, 2027',
-  };
-  const scheduledFact = { schedule: [{ from: current.from }, { from: next.from }] };
-  const scheduledSource = { effectiveDates: [current, next] };
-  assert.deepEqual(
-    effectiveDateProblems(scheduledFact, scheduledSource, next.expect + '\n' + current.expect),
-    [],
-    'a distinct next scheduled rate step must remain separate'
-  );
-
-  const archived = 'Archived wording: Phase II rate adjustments were scheduled for March 1, 2027.';
-  assert.deepEqual(
-    effectiveDateProblems(
-      { schedule: [{ from: current.from }, { from: next.from }] },
-      { effectiveDates: [current] },
-      archived + '\n' + current.expect
-    ),
-    [],
-    'explicitly archived wording is not a current effective-date statement'
-  );
-
-  const firstYear = { from: '2027-01-01', expect: 'Toll Effective 1/1/2027' };
-  const secondYear = { from: '2028-01-01', expect: 'Toll Effective 1/1/2028' };
-  assert.deepEqual(
-    effectiveDateProblems(
-      { schedule: [{ from: firstYear.from }, { from: secondYear.from }] },
-      { effectiveDates: [firstYear, secondYear] },
-      firstYear.expect + '\n' + secondYear.expect
-    ),
-    [],
-    'a date explicitly covered by another effective-date monitor is a separate period'
-  );
-});
-
-
-// Sixth-round reproduction-first cases. These assert that each source-text change
-// is surfaced for human review; the current semantic detector is expected to miss
-// these variants before the change-detection implementation replaces it.
+// Sixth-round reproductions: the detector observes changed source text, not its
+// date format, wording, grammatical construction, subject tokens or discourse.
 const roundSixEscapes = [
   ['meta-discourse: next paragraph', 'As noted in the next paragraph, Phase II rate adjustments are rescheduled to March 1, 2027.'],
   ['meta-discourse: following section', 'The following section clarifies that Phase II rate adjustments were rescheduled to March 1, 2027.'],
@@ -880,28 +741,126 @@ const roundSixEscapes = [
   ['subject paraphrase', 'Phase II toll tariff changes are rescheduled to March 1, 2027.'],
 ];
 
-for (const [label, statement] of roundSixEscapes) {
-  test('round-six reproduction: ' + label + ' must flag for human review', async () => {
-    const { effectiveDateProblems } = await mod();
-    const check = {
-      from: '2027-02-01',
-      expect: 'The Phase II rate adjustments will now take effect on February 1, 2027',
-    };
-    const fact = { schedule: [{ from: '2025-04-01' }, { from: '2027-02-01' }, { from: '2027-03-01' }] };
-    const source = { effectiveDates: [check] };
-    const text = statement + '\n' + check.expect;
-    assert.deepEqual(effectiveDateProblems(fact, source, text), [check]);
-  });
-}
-
-test('round-six reproduction: whitespace-only source reflow must not flag', async () => {
-  const { effectiveDateProblems } = await mod();
+test('change detection flags all nine sixth-round escapes without interpreting dates or subjects', async () => {
+  const { dateTextSnapshot, effectiveDateTextChanges } = await mod();
   const check = {
     from: '2027-02-01',
     expect: 'The Phase II rate adjustments will now take effect on February 1, 2027',
   };
-  const fact = { schedule: [{ from: '2025-04-01' }, { from: '2027-02-01' }, { from: '2027-03-01' }] };
+  const baseline = check.expect + '. Rates remain listed below.';
+  check.textSnapshot = dateTextSnapshot(check, baseline).fingerprint;
+  const fact = { schedule: [
+    { from: '2025-04-01' },
+    { from: '2027-02-01' },
+    { from: '2027-03-01' },
+  ] };
   const source = { effectiveDates: [check] };
-  const reflowed = 'The Phase II rate adjustments will now take effect on February 1, 2027';
-  assert.deepEqual(effectiveDateProblems(fact, source, reflowed), []);
+  for (const [label, statement] of roundSixEscapes) {
+    const changedText = statement + ' ' + check.expect + '. Rates remain listed below.';
+    const flagged = effectiveDateTextChanges(fact, source, changedText);
+    assert.equal(flagged.length, 1, label);
+    assert.equal(flagged[0].reason, 'text-changed', label);
+  }
+});
+
+test('unchanged source, historical context and distinct periods remain unchanged', async () => {
+  const { dateTextSnapshot, effectiveDateTextChanges } = await mod();
+  const check = {
+    from: '2027-02-01',
+    expect: 'The Phase II rate adjustments will now take effect on February 1, 2027',
+  };
+  const unchanged = [
+    'Archived wording: Phase II rates were scheduled for March 1, 2027.',
+    'Phase I bridge rates have applied since April 1, 2025.',
+    'The Phase III tariff study remains under review.',
+    'The next scheduled rate step is January 1, 2028.',
+    check.expect + '.',
+  ].join(' ');
+  check.textSnapshot = dateTextSnapshot(check, unchanged).fingerprint;
+  const fact = { schedule: [{ from: '2025-04-01' }, { from: check.from }, { from: '2027-03-01' }] };
+  assert.deepEqual(effectiveDateTextChanges(fact, { effectiveDates: [check] }, unchanged), []);
+});
+
+test('whitespace and markup-only reflows normalize identically; punctuation changes do not', async () => {
+  const { normalizeWatchedSourceText, dateTextSnapshot, effectiveDateTextChanges } = await mod();
+  const check = {
+    from: '2027-02-01',
+    expect: 'The Phase II rate adjustments will now take effect on February 1, 2027',
+  };
+  const baseline = '<p>The Phase II rate adjustments will now take effect on February 1, 2027.</p>';
+  const reflowed = '<div> The Phase II rate adjustments\n will now take effect on February 1, 2027. </div>';
+  assert.equal(normalizeWatchedSourceText(baseline), normalizeWatchedSourceText(reflowed));
+  check.textSnapshot = dateTextSnapshot(check, baseline).fingerprint;
+  const fact = { schedule: [{ from: check.from }] };
+  const source = { effectiveDates: [check] };
+  assert.deepEqual(effectiveDateTextChanges(fact, source, reflowed), []);
+  const punctuationChanged = 'The Phase II rate adjustments will now take effect on February 1 2027.';
+  assert.equal(effectiveDateTextChanges(fact, source, punctuationChanged)[0].reason, 'anchor-missing');
+});
+
+test('missing and ambiguous exact text anchors remain review-required', async () => {
+  const { dateTextSnapshot, effectiveDateTextChanges } = await mod();
+  const check = {
+    from: '2027-02-01',
+    expect: 'The Phase II rate adjustments will now take effect on February 1, 2027',
+  };
+  const baseline = check.expect + '.';
+  check.textSnapshot = dateTextSnapshot(check, baseline).fingerprint;
+  const fact = { schedule: [{ from: check.from }] };
+  const source = { effectiveDates: [check] };
+  assert.equal(effectiveDateTextChanges(fact, source, 'The new tariff date is under review.')[0].reason, 'anchor-missing');
+  assert.equal(effectiveDateTextChanges(fact, source, baseline + ' ' + baseline)[0].reason, 'anchor-ambiguous');
+});
+
+test('artifact validator accepts a fresh text-only snapshot proposal without changing schedule or verification', async () => {
+  const { dateTextSnapshot, validateProposalArtifacts } = await mod();
+  const fixture = await makeArtifactFixture();
+  const proposed = fixture.proposalData.facts.fixture;
+  const baseline = fixture.baseData.facts.fixture;
+  proposed.schedule = structuredClone(baseline.schedule);
+  proposed.lastVerified = baseline.lastVerified;
+  proposed.watch.expect = [...baseline.watch.expect];
+  const changedText = fixture.baseSourceText.replace(
+    'effective January 1, 2026',
+    'effective January 1, 2026 — updated source publication note'
+  );
+  proposed.watch.effectiveDates[0].textSnapshot =
+    dateTextSnapshot(proposed.watch.effectiveDates[0], changedText).fingerprint;
+  fixture.sourceEvidence['https://example.invalid/rates'] = changedText;
+  const payload = await rebuildArtifactFixture(fixture);
+  const result = validateProposalArtifacts(payload);
+  assert.equal(result.changedFacts, 1);
+  assert.deepEqual(proposed.schedule, baseline.schedule);
+  assert.equal(proposed.lastVerified, baseline.lastVerified);
+  assert.deepEqual(proposed.watch.expect, baseline.watch.expect);
+});
+
+test('artifact validator rejects stale or tampered source-text snapshots', async () => {
+  const { validateProposalArtifacts } = await mod();
+  const fixture = await makeArtifactFixture();
+  const proposed = fixture.proposalData.facts.fixture;
+  const baseline = fixture.baseData.facts.fixture;
+  proposed.schedule = structuredClone(baseline.schedule);
+  proposed.lastVerified = baseline.lastVerified;
+  proposed.watch.expect = [...baseline.watch.expect];
+  proposed.watch.effectiveDates[0].textSnapshot = 'context-sha256:' + '0'.repeat(64);
+  const payload = await rebuildArtifactFixture(fixture);
+  assert.throws(() => validateProposalArtifacts(payload), /snapshot does not match freshly fetched source text/i);
+});
+
+test('snapshot-only proposals cannot conceal changed numeric anchors', async () => {
+  const { dateTextSnapshot, validateProposalArtifacts } = await mod();
+  const fixture = await makeArtifactFixture();
+  const proposed = fixture.proposalData.facts.fixture;
+  const baseline = fixture.baseData.facts.fixture;
+  proposed.schedule = structuredClone(baseline.schedule);
+  proposed.lastVerified = baseline.lastVerified;
+  proposed.watch.expect = [...baseline.watch.expect];
+  const changedText = 'E-ZPass $5.50 Cash $6.50 ' + 'x'.repeat(600) +
+    ' effective January 1, 2026 — updated source publication note';
+  proposed.watch.effectiveDates[0].textSnapshot =
+    dateTextSnapshot(proposed.watch.effectiveDates[0], changedText).fingerprint;
+  fixture.sourceEvidence['https://example.invalid/rates'] = changedText;
+  const payload = await rebuildArtifactFixture(fixture);
+  assert.throws(() => validateProposalArtifacts(payload), /also changes numeric anchors/i);
 });
