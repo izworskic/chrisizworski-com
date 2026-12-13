@@ -25,7 +25,8 @@ module.exports = async function handler(req, res) {
   const snowOnGround = q.snow === '1' ? true : q.snow === '0' ? false : null;
   try {
     const body = await blackIce(lat, lon, {snowOnGround});
-    res.setHeader('Cache-Control', 'public, s-maxage=900, stale-while-revalidate=1800');
+    // Without the alert lookup the answer may be missing a warning, so keep it briefly.
+    res.setHeader('Cache-Control', body.alertsStatus === 'unavailable' ? 'public, s-maxage=120' : 'public, s-maxage=900, stale-while-revalidate=1800');
     return res.status(200).json(body);
   } catch (e) {
     res.setHeader('Cache-Control', 'public, s-maxage=60');
