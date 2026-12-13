@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const E = require('../public/national-tools/big-island-snorkel/engine.js');
+const E = require('../public/big-island-snorkel/engine.js');
 
 const YMD = '2026-12-20';
 const spot = (id) => E.SPOTS.find((s) => s.id === id);

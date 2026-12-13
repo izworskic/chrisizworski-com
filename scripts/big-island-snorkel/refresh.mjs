@@ -11,7 +11,7 @@ import path from 'node:path';
 import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
-const E = require('../../public/national-tools/big-island-snorkel/engine.js');
+const E = require('../../public/big-island-snorkel/engine.js');
 
 const UA = 'chrisizworski.com snorkel-today (github.com/izworskic/chrisizworski-com)';
 const URLS = {

@@ -3,7 +3,7 @@ on:
   pull_request:
     branches: [main]
     paths:
-      - 'public/national-tools/big-island-snorkel/**'
+      - 'public/big-island-snorkel/**'
       - 'scripts/big-island-snorkel/**'
       - 'scripts/verify-big-island-snorkel-browser.cjs'
       - 'tests/big-island-snorkel.test.js'

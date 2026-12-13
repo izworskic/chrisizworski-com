@@ -19,7 +19,7 @@ const DATA_URL = 'https://raw.githubusercontent.com/izworskic/chrisizworski-com/
 const RAW_PROBE = 'https://raw.githubusercontent.com/izworskic/chrisizworski-com/seed-finder-data/seed-finder/index.json';
 const dataFile = process.env.SNORKEL_DATA;
 const reading = dataFile && fs.existsSync(dataFile) ? fs.readFileSync(dataFile, 'utf8') : null;
-const E = require('../public/national-tools/big-island-snorkel/engine.js');
+const E = require('../public/big-island-snorkel/engine.js');
 const beginners = E.SPOTS.filter((s) => s.skill === 'beginner').length;
 
 const server = http.createServer(async (req, res) => {
@@ -40,7 +40,7 @@ function check(v, m) { if (!v) throw new Error(m); }
   try {
     check(reading, 'no fresh reading: set SNORKEL_DATA to the refresh output');
     await new Promise((r) => server.listen(0, '127.0.0.1', r));
-    const url = `http://127.0.0.1:${server.address().port}/national-tools/big-island-snorkel/`;
+    const url = `http://127.0.0.1:${server.address().port}/big-island-snorkel/`;
     browser = await chromium.launch({ executablePath: process.env.CHROME_PATH || undefined, headless: true, args: ['--no-sandbox', '--disable-dev-shm-usage'] });
     for (const size of [{ name: 'phone390', width: 390, height: 844 }, { name: 'desktop1366', width: 1366, height: 900 }]) {
       const ctx = await browser.newContext({ viewport: { width: size.width, height: size.height } });

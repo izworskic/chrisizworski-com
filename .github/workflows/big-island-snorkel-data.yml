@@ -1,7 +1,7 @@
 name: Big Island snorkel data
 
 # Reads the public wave model, NWS surf forecast, alerts, hourly wind and NOAA tide predictions
-# for /national-tools/big-island-snorkel/ and publishes ONE commit on the isolated
+# for /big-island-snorkel/ and publishes ONE commit on the isolated
 # big-island-snorkel-data branch, built on top of the run's tree so scripts/ignore-docs-build.mjs
 # is present there and Vercel skips the branch. Never pushes to main. Adds no Vercel function,
 # cron or build: the page reads the file from raw.githubusercontent.com.
@@ -17,7 +17,7 @@ on:
     paths:
       - '.github/workflows/big-island-snorkel-data.yml'
       - 'scripts/big-island-snorkel/**'
-      - 'public/national-tools/big-island-snorkel/engine.js'
+      - 'public/big-island-snorkel/engine.js'
 
 permissions:
   contents: write
