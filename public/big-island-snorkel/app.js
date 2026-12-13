@@ -9,7 +9,9 @@
   const STALE_HOURS = 12;
   const $ = (id) => document.getElementById(id);
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  const state = { data: null, alertsLive: false, ymd: null, skill: 'all', selected: null, open: null };
+  const state = { data: null, alertsLive: false, ymd: null, skill: 'all', selected: null, open: null, base: null };
+  const baseById = Object.fromEntries(E.BASES.map((b) => [b.id, b]));
+  const fmtMi = (mi) => mi < 1 ? 'under a mile' : `${Math.round(mi)} ${Math.round(mi) === 1 ? 'mile' : 'miles'}`;
 
   const fmtTime = (ms) => new Date(ms).toLocaleTimeString('en-US', { timeZone: 'Pacific/Honolulu', hour: 'numeric', minute: '2-digit' });
   const fmtDay = (ymd, i) => i === 0 ? 'Today' : i === 1 ? 'Tomorrow' : new Date(`${ymd}T12:00:00Z`).toLocaleDateString('en-US', { timeZone: 'UTC', weekday: 'short', month: 'short', day: 'numeric' });
@@ -69,7 +71,7 @@
 ${tideLine}
 <p class="about">${esc(spot.note)}</p>
 <p class="chips">${chips.map((c) => `<span>${esc(c)}</span>`).join('')}</p>
-<p class="links"><a class="btn" href="${maps}" rel="noopener" target="_blank">Directions in Google Maps</a>${src}</p>`;
+<p class="links"><a class="btn" href="${maps}" rel="noopener" target="_blank">Directions in Google Maps</a><button type="button" class="btn ghost share" data-id="${esc(spot.id)}">Share this spot and day</button>${src}</p>`;
   }
 
   function row(call, spot) {
@@ -79,7 +81,7 @@ ${tideLine}
     return `<article class="spot v-${call.verdict.toLowerCase()}${sel ? ' selected' : ''}" id="spot-${esc(spot.id)}" data-id="${esc(spot.id)}">
 <h3><button type="button" class="row" aria-expanded="${open}" aria-controls="d-${esc(spot.id)}" data-id="${esc(spot.id)}">
 <span class="verdict">${esc(call.label)}</span>
-<span class="name"><strong>${esc(spot.name)}</strong><span class="area">${esc(spot.area)}${spot.skill === 'beginner' ? ' · beginners' : ''}${spot.lifeguard ? ' · lifeguards' : ''}</span></span>
+<span class="name"><strong>${esc(spot.name)}</strong><span class="area">${esc(spot.area)}${spot.skill === 'beginner' ? ' · beginners' : ''}${spot.lifeguard ? ' · lifeguards' : ''}${state.base ? ` · ${esc(fmtMi(E.miles(baseById[state.base], spot)))} away` : ''}</span></span>
 <span class="hours"><span class="hours-text">${when}</span>${miniBar(call)}</span>
 </button></h3>
 <div class="detail" id="d-${esc(spot.id)}"${open ? '' : ' hidden'}>${detail(call, spot)}</div>
@@ -108,6 +110,14 @@ ${tideLine}
     });
     map.m = m; map.ready = true;
   }
+  function paintBase() {
+    if (!map.ready) return;
+    if (map.base) { map.base.remove(); map.base = null; }
+    const b = state.base ? baseById[state.base] : null;
+    if (!b) return;
+    map.base = L.marker([b.lat, b.lon], { keyboard: false, interactive: false, icon: L.divIcon({ className: 'base-pin', html: '<span></span>', iconSize: [18, 18] }) })
+      .bindTooltip(`You: ${b.name}`, { permanent: true, direction: 'right', offset: [10, 0], className: 'base-tip' }).addTo(map.m);
+  }
   function paintMap(callsById) {
     if (!map.ready) return;
     Object.entries(map.markers).forEach(([id, mk]) => {
@@ -118,6 +128,38 @@ ${tideLine}
       mk.setTooltipContent(c ? `${E.SPOTS.find((s) => s.id === id).name}: ${c.label}` : E.SPOTS.find((s) => s.id === id).name);
       if (sel) { mk.bringToFront(); mk.openTooltip(); } else mk.closeTooltip();
     });
+  }
+
+  // Shareable state: ?day=YYYY-MM-DD&spot=id&from=base. Read once on load, kept current with replaceState.
+  function linkFor(id) {
+    const u = new URL(location.href);
+    u.search = '';
+    u.hash = '';
+    u.searchParams.set('day', state.ymd);
+    if (id) u.searchParams.set('spot', id);
+    if (state.base) u.searchParams.set('from', state.base);
+    return u.toString();
+  }
+  function syncUrl() {
+    try { history.replaceState(null, '', linkFor(state.selected)); } catch (e) { /* file: or sandboxed frames */ }
+  }
+  function readUrl() {
+    const q = new URLSearchParams(location.search);
+    const day = q.get('day'), spot = q.get('spot'), from = q.get('from');
+    if (day && dayList().includes(day)) state.ymd = day;
+    if (spot && E.SPOTS.some((s) => s.id === spot)) { state.selected = spot; state.open = spot; state.fromLink = true; }
+    if (from && baseById[from]) state.base = from;
+    else { try { const saved = localStorage.getItem('snorkel-base'); if (saved && baseById[saved]) state.base = saved; } catch (e) { /* storage off */ } }
+  }
+  async function share(id) {
+    const spot = E.SPOTS.find((s) => s.id === id);
+    const url = linkFor(id);
+    const btn = document.querySelector(`.share[data-id="${id}"]`);
+    if (navigator.share) {
+      try { await navigator.share({ title: `${spot.name}: Snorkel Today`, text: `Snorkel call for ${spot.name}`, url }); return; } catch (e) { if (e && e.name === 'AbortError') return; }
+    }
+    try { await navigator.clipboard.writeText(url); if (btn) btn.textContent = 'Link copied'; }
+    catch (e) { if (btn) { btn.textContent = 'Copy failed'; } window.prompt('Copy this link', url); }
   }
 
   function select(id, opts = {}) {
@@ -142,11 +184,15 @@ ${tideLine}
     const byId = Object.fromEntries(E.SPOTS.map((s) => [s.id, s]));
     const callsById = Object.fromEntries(calls.map((c) => [c.id, c]));
     const good = calls.filter((c) => c.verdict === 'GO' || c.verdict === 'GO_EARLY');
-    const pick = easiest(calls, byId) || calls[0];
+    const base = state.base ? baseById[state.base] : null;
+    const near = base ? E.nearestCalm(calls, base) : null;
+    const pick = near?.call || easiest(calls, byId) || calls[0];
     if (!state.selected || !callsById[state.selected]) { state.selected = pick?.id || null; state.open = state.selected; }
 
     $('spots').innerHTML = ORDER.filter((id) => callsById[id]).map((id) => row(callsById[id], byId[id])).join('');
     paintMap(callsById);
+    paintBase();
+    syncUrl();
 
     const dayIndex = dayList().indexOf(ymd);
     const when = dayIndex === 0 ? 'today' : `on ${fmtDay(ymd, dayIndex)}`;
@@ -159,10 +205,12 @@ ${tideLine}
       const kohala = good.filter((c) => byId[c.id].coast === 'kohala').length, kohalaAll = calls.filter((c) => byId[c.id].coast === 'kohala').length;
       const kona = good.length - kohala, konaAll = total - kohalaAll;
       const split = kohalaAll && konaAll && Math.abs(kohala / kohalaAll - kona / konaAll) >= 0.5 ? (kohala / kohalaAll > kona / konaAll ? ' Kohala is calmer than Kona.' : ' Kona is calmer than Kohala.') : '';
-      sub.textContent = `Easiest ${when}: ${byId[pick.id].name}, ${E.windowText(pick.window)}${byId[pick.id].lifeguard ? ', with lifeguards' : ''}.${split}`;
+      sub.textContent = near
+        ? `Nearest calm spot to ${base.name} ${when}: ${byId[pick.id].name}, ${fmtMi(near.mi)} away in a straight line, ${E.windowText(pick.window)}.${split}`
+        : `Easiest ${when}: ${byId[pick.id].name}, ${E.windowText(pick.window)}${byId[pick.id].lifeguard ? ', with lifeguards' : ''}.${split}`;
     } else if (good.length === 1) {
       value.textContent = `Only ${byId[pick.id].name} looks calm`;
-      sub.textContent = `${pick.label} ${when}: ${E.windowText(pick.window)}.`;
+      sub.textContent = `${pick.label} ${when}: ${E.windowText(pick.window)}${base ? `, ${fmtMi(E.miles(base, byId[pick.id]))} from ${base.name} in a straight line` : ''}.`;
     } else if (calls[0] && calls[0].verdict === 'EXPERIENCED') {
       value.textContent = 'No easy spot';
       sub.textContent = `${byId[calls[0].id].name} is the best of a choppy day ${when}, for strong swimmers only.`;
@@ -210,7 +258,16 @@ ${tideLine}
   }
 
   function bind() {
+    const sel = $('base');
+    sel.insertAdjacentHTML('beforeend', E.BASES.map((b) => `<option value="${esc(b.id)}">${esc(b.name)}</option>`).join(''));
+    sel.value = state.base || '';
+    sel.addEventListener('change', () => {
+      state.base = sel.value || null; state.selected = null;
+      try { if (state.base) localStorage.setItem('snorkel-base', state.base); else localStorage.removeItem('snorkel-base'); } catch (e) { /* storage off */ }
+      render();
+    });
     $('spots').addEventListener('click', (e) => {
+      const sh = e.target.closest('button.share'); if (sh) { share(sh.dataset.id); return; }
       const b = e.target.closest('button.row'); if (!b) return;
       const id = b.dataset.id;
       const opening = state.open !== id;
@@ -235,6 +292,7 @@ ${tideLine}
     // After 4 pm Hawaii time, open on tomorrow.
     const days = dayList();
     state.ymd = E.hstHour(Date.now()) >= 16 ? days[1] : days[0];
+    readUrl();
     renderDays(); bind(); initMap();
     try {
       const res = await fetch(DATA_URL, { cache: 'no-cache' });
@@ -244,6 +302,7 @@ ${tideLine}
       state.data = { spots: {}, tides: {}, alerts: [], sources: {}, generatedAt: null };
     }
     render(); renderSources();
+    if (state.fromLink) document.getElementById(`spot-${state.selected}`)?.scrollIntoView({ block: 'center' });
     liveAlerts();
   }
 

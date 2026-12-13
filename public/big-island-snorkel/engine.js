@@ -89,6 +89,29 @@
 
   // ---- per hour ----
   /** Wave reading for one hour: the model row nearest that hour (within 90 minutes). */
+  // Where visitors stay (map positions checked against a place search, 2026-12-13). Distance is a
+  // straight line, not a drive: the page says so and never shows a drive time.
+  const BASES = [
+    { id: 'waimea', name: 'Waimea', lat: 20.0204, lon: -155.6689 },
+    { id: 'maunalani', name: 'Mauna Lani', lat: 19.9462, lon: -155.8667 },
+    { id: 'waikoloa', name: 'Waikoloa Beach Resort', lat: 19.9253, lon: -155.8815 },
+    { id: 'kona', name: 'Kailua-Kona', lat: 19.6419, lon: -155.9962 },
+    { id: 'keauhou', name: 'Keauhou', lat: 19.5730, lon: -155.9622 },
+    { id: 'captaincook', name: 'Captain Cook', lat: 19.4890, lon: -155.9101 }
+  ];
+  function miles(a, b) {
+    const r = Math.PI / 180, dLat = (b.lat - a.lat) * r, dLon = (b.lon - a.lon) * r;
+    const h = Math.sin(dLat / 2) ** 2 + Math.cos(a.lat * r) * Math.cos(b.lat * r) * Math.sin(dLon / 2) ** 2;
+    return 3958.8 * 2 * Math.asin(Math.sqrt(h));
+  }
+  // The nearest spot whose call is Go or Go early, from a ranked list of calls.
+  function nearestCalm(calls, base) {
+    const byId = Object.fromEntries(SPOTS.map((s) => [s.id, s]));
+    return calls.filter((c) => c.verdict === 'GO' || c.verdict === 'GO_EARLY')
+      .map((c) => ({ call: c, mi: miles(base, byId[c.id]) }))
+      .sort((a, b) => a.mi - b.mi)[0] || null;
+  }
+
   function nearest(rows, ms, maxGapMs = 90 * 60000) {
     let best = null, gap = Infinity;
     for (const r of rows || []) { const g = Math.abs(r.ms - ms); if (g < gap) { gap = g; best = r; } }
@@ -261,5 +284,5 @@
 
   function windowText(w) { return w ? `${hourLabel(w.start)} to ${hourLabel(w.end)}` : ''; }
 
-  return { RULES, SPOTS, CLIMATOLOGY, LABEL, percentile, hstYmd, hstHour, hourMs, addDays, hourLabel, onshoreMph, parseNwsMph, compassDeg, degCompass, nearest, waveLevel, windLevel, alertsFor, tideNotes, daysAfterFullMoon, boxJellyWindow, longestRun, decideSpot, rank, windowText };
+  return { RULES, SPOTS, BASES, miles, nearestCalm, CLIMATOLOGY, LABEL, percentile, hstYmd, hstHour, hourMs, addDays, hourLabel, onshoreMph, parseNwsMph, compassDeg, degCompass, nearest, waveLevel, windLevel, alertsFor, tideNotes, daysAfterFullMoon, boxJellyWindow, longestRun, decideSpot, rank, windowText };
 });

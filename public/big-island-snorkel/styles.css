@@ -87,3 +87,10 @@ footer{border-top:1px solid var(--line);background:#fff;padding:1rem 0;font-size
 .leaflet-container{font:inherit}
 .leaflet-tooltip{font-weight:600}
 @media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+.base{display:flex;align-items:center;gap:.45rem;font-size:.92rem;color:var(--muted)}
+.base select{font:inherit;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:999px;min-height:44px;padding:.35rem 2rem .35rem .9rem;appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--ink) 50%),linear-gradient(135deg,var(--ink) 50%,transparent 50%);background-position:calc(100% - 16px) 50%,calc(100% - 11px) 50%;background-size:5px 5px;background-repeat:no-repeat;cursor:pointer}
+.base select:focus-visible{outline:3px solid #7cc4d6;outline-offset:2px}
+.btn.ghost{background:#fff;color:var(--deep);border:1.5px solid var(--deep);font:inherit;font-weight:600;cursor:pointer}
+.base-pin span{display:block;width:18px;height:18px;border-radius:4px;background:#0b2a3a;border:3px solid #fff;box-shadow:0 0 0 1px #0b2a3a;transform:rotate(45deg)}
+.leaflet-tooltip.base-tip{background:#0b2a3a;color:#fff;border-color:#0b2a3a}
+.leaflet-tooltip.base-tip::before{border-right-color:#0b2a3a}

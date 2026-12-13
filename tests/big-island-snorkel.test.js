@@ -185,3 +185,17 @@ test('the page lists every spot without JavaScript, with a map search', () => {
     assert.ok(html.includes(encodeURIComponent(`${s.name.replace(/\s*\(.*\)/, '')}, Hawaii`)), `${s.id} map search`);
   }
 });
+
+test('where you stay: straight-line miles and the nearest calm spot', () => {
+  const kona = E.BASES.find((b) => b.id === 'kona');
+  assert.ok(E.miles(kona, spot('kamakahonu')) < 1, 'Kamakahonu is in Kailua-Kona');
+  assert.ok(Math.abs(E.miles(kona, spot('mahukona')) - 40) < 5, 'Mahukona is about 40 miles north');
+  const call = (id, verdict) => ({ id, verdict });
+  const calls = [call('spencer', 'GO'), call('kahaluu', 'GO_EARLY'), call('kamakahonu', 'SKIP')];
+  const n = E.nearestCalm(calls, kona);
+  assert.equal(n.call.id, 'kahaluu', 'a rough spot next door is not the answer');
+  assert.equal(E.nearestCalm([call('kamakahonu', 'SKIP')], kona), null);
+  const ids = new Set(E.BASES.map((b) => b.id));
+  assert.equal(ids.size, E.BASES.length);
+  for (const b of E.BASES) assert.ok(b.lat > 19.3 && b.lat < 20.3 && b.lon > -156.1 && b.lon < -155.5, b.id);
+});
