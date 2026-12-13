@@ -1,29 +1,29 @@
 #!/usr/bin/env node
-// Temporary review helper: lists Wikimedia Commons photos taken near each snorkel spot,
-// with their license metadata, and prints small thumbnails to the log for a place check.
-// Run in CI only (the review environment cannot reach Commons). Not used by the page.
-import E from '../../public/big-island-snorkel/engine.js';
+// Temporary review helper: prints the chosen Commons photos (960 px thumbnails) and their
+// license metadata to the CI log, so they can be checked and committed with credits.
+// The review environment cannot reach Commons directly. Not used by the page.
 const API = 'https://commons.wikimedia.org/w/api.php';
 const UA = 'chrisizworski-com snorkel photo review (https://chrisizworski.com/)';
-const ok = (lic) => /^(public domain|pd|cc0|cc[- ]by(-sa)?[- ]?\d|cc by(-sa)? \d)/i.test(lic || '') && !/nc|nd/i.test(lic || '');
-async function api(params) {
-  const u = new URL(API); Object.entries({ format: 'json', origin: '*', ...params }).forEach(([k, v]) => u.searchParams.set(k, v));
-  const r = await fetch(u, { headers: { 'User-Agent': UA } }); return r.json();
-}
-const strip = (s) => String(s || '').replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim().slice(0, 160);
-const QUERIES = { mahukona: 'Mahukona', spencer: 'Spencer Beach Park Hawaii', waialea: 'Waialea Bay Hawaii', puako: 'Puako Hawaii', kamakahonu: 'Kamakahonu', kahaluu: 'Kahaluu Beach', hookena: 'Hookena Beach' };
-for (const s of E.SPOTS.filter((x) => QUERIES[x.id])) {
-  const g = await api({ action: 'query', list: 'search', srsearch: `${QUERIES[s.id]} filetype:bitmap`, srnamespace: 6, srlimit: 30 });
-  const titles = (g.query?.search || []).map((x) => x.title);
-  if (!titles.length) { console.log(`SPOT ${s.id} none`); continue; }
-  const info = await api({ action: 'query', titles: titles.slice(0, 40).join('|'), prop: 'imageinfo|coordinates', iiprop: 'url|extmetadata|size|mime', iiurlwidth: 640 });
-  const pages = Object.values(info.query?.pages || {});
-  const rows = pages.map((p) => { const ii = p.imageinfo?.[0] || {}; const m = ii.extmetadata || {};
-    return { title: p.title, lic: m.LicenseShortName?.value, artist: strip(m.Artist?.value), desc: strip(m.ImageDescription?.value), date: strip(m.DateTimeOriginal?.value), mime: ii.mime, w: ii.width, h: ii.height, thumb: ii.thumburl, page: ii.descriptionurl, coord: p.coordinates?.[0] ? `${p.coordinates[0].lat},${p.coordinates[0].lon}` : '' }; })
-    .filter((r) => r.mime === 'image/jpeg' && ok(r.lic) && r.w >= 1000 && r.w > r.h);
-  console.log(`SPOT ${s.id} ${rows.length} usable of ${pages.length}`);
-  for (const [i, r] of rows.slice(0, 8).entries()) {
-    console.log(`CAND ${s.id}#${i} ${JSON.stringify(r)}`);
-    try { const t = await fetch(r.thumb.replace(/\/640px-/, '/320px-'), { headers: { 'User-Agent': UA } }); const b = Buffer.from(await t.arrayBuffer()); console.log(`SHOT cand-${s.id}-${i} ${b.toString('base64')}`); } catch (e) { console.log(`THUMBFAIL ${s.id}#${i}`); }
-  }
+const FILES = {
+  spencer: 'File:Spencer Beach, Samuel M. Spencer Beach Park, Waimea (504685) (24178609306).jpg',
+  hapuna: 'File:Hapuna Beach (26172337253).jpg',
+  abay: "File:View of Anaeho'omalu Bay.JPG",
+  kiholo: 'File:Kiholo Bay Palms.jpg',
+  kamakahonu: 'File:Kamakahonu, Kona.jpg',
+  kahaluu: 'File:Kahaluu Beach Park.jpg',
+  kealakekua: "File:Captain James Cook's Monument - panoramio.jpg",
+  twostep: 'File:Honaunau Bay, Captain Cook (504626) (23471462844).jpg'
+};
+const u = new URL(API);
+Object.entries({ action: 'query', format: 'json', origin: '*', titles: Object.values(FILES).join('|'), prop: 'imageinfo', iiprop: 'url|extmetadata|size', iiurlwidth: 960 }).forEach(([k, v]) => u.searchParams.set(k, v));
+const j = await (await fetch(u, { headers: { 'User-Agent': UA } })).json();
+const pages = Object.values(j.query?.pages || {});
+for (const [id, title] of Object.entries(FILES)) {
+  const p = pages.find((x) => x.title === title || x.title === title.replace(/_/g, ' '));
+  const ii = p?.imageinfo?.[0]; const m = ii?.extmetadata || {};
+  if (!ii) { console.log(`MISSING ${id} ${title}`); continue; }
+  const meta = { id, title: p.title, page: ii.descriptionurl, license: m.LicenseShortName?.value, licenseUrl: m.LicenseUrl?.value, artist: String(m.Artist?.value || '').replace(/<[^>]+>/g, '').trim(), credit: String(m.Credit?.value || '').replace(/<[^>]+>/g, '').trim().slice(0, 200), date: m.DateTimeOriginal?.value, w: ii.width, h: ii.height };
+  console.log(`META ${JSON.stringify(meta)}`);
+  const b = Buffer.from(await (await fetch(ii.thumburl, { headers: { 'User-Agent': UA } })).arrayBuffer());
+  console.log(`IMG ${id} ${b.toString('base64')}`);
 }

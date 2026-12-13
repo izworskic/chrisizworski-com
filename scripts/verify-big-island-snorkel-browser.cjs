@@ -110,13 +110,39 @@ async function logShot(page, name, fullPage) {
       await page.locator('#days [data-ymd]').nth(1).click();
       check((await page.locator('#days [data-ymd]').nth(1).getAttribute('aria-pressed')) === 'true', `${size.name} tomorrow selected`);
       const tomorrow = (await page.locator('#answer-value').textContent()).trim();
+      // Where you stay: the answer names the nearest calm spot and the link carries the base.
+      await page.locator('#base').selectOption('kona');
+      const nearSub = (await page.locator('#answer-sub').textContent()).trim();
+      const good = await page.locator('#spots .spot.v-go, #spots .spot.v-go_early').count();
+      if (good) check(/^Nearest calm spot to Kailua-Kona/.test(nearSub), `${size.name} nearest calm answer: ${nearSub}`);
+      check(/from=kona/.test(page.url()), `${size.name} URL keeps the base`);
+      check(await page.locator('.base-pin').count() === 1, `${size.name} base marker on the map`);
+      check(/miles? away|under a mile away/.test(await page.locator('#spots .spot .area').first().textContent()), `${size.name} rows show distance`);
+      check(await page.locator('#spots .spot .detail:not([hidden]) button.share').count() === 1, `${size.name} share button in the open spot`);
+      await page.locator('#base').selectOption('');
       // Beginners
       await page.locator('[data-skill="beginner"]').click();
       const bc = await page.locator('#spots .spot').count();
       check(bc === beginners, `${size.name} beginner filter shows ${bc}, expected ${beginners}`);
       // A browser fetch to raw.githubusercontent.com works cross-origin.
       const rawOk = await page.evaluate(async (u) => { try { const r = await fetch(u, { cache: 'no-cache' }); return r.ok; } catch { return false; } }, RAW_PROBE);
-      report.sizes.push({ size: size.name, answer, sub: answerSub, tiles, markers, tomorrow, liveAlerts: /checked live just now/.test(sources), rawGithubCors: rawOk, verdicts });
+      report.sizes.push({ size: size.name, answer, sub: answerSub, nearSub, tiles, markers, tomorrow, liveAlerts: /checked live just now/.test(sources), rawGithubCors: rawOk, verdicts });
+      await ctx.close();
+    }
+    // A shared link opens on its day, spot and base.
+    {
+      const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
+      const page = await ctx.newPage();
+      await page.route(/googlesyndication|googletagmanager|_vercel\/insights/, (r) => r.abort());
+      await page.route(DATA_URL, (r) => r.fulfill({ status: 200, contentType: 'application/json', headers: { 'Access-Control-Allow-Origin': '*' }, body: reading }));
+      const day = await (async () => { const d = new Date(Date.now() - 10 * 3600000 + 86400000); return d.toISOString().slice(0, 10); })();
+      await page.goto(`${url}?day=${day}&spot=kahaluu&from=keauhou`, { waitUntil: 'domcontentloaded' });
+      await page.waitForFunction(() => document.querySelectorAll('#spots .spot[data-id]').length > 0, null, { timeout: 15000 });
+      check((await page.locator(`#days [data-ymd="${day}"]`).getAttribute('aria-pressed')) === 'true', `shared link day ${day}`);
+      check((await page.locator('#spots .spot.selected').getAttribute('data-id')) === 'kahaluu', 'shared link spot');
+      check(await page.locator('#d-kahaluu').isVisible(), 'shared link opens the spot');
+      check((await page.locator('#base').inputValue()) === 'keauhou', 'shared link base');
+      report.sharedLink = `day ${day}, Kahaluʻu open, Keauhou selected`;
       await ctx.close();
     }
     // No JavaScript: the twelve spots, their notes and official links are still on the page.
