@@ -417,11 +417,13 @@ test('artifact validator rejects fact metadata edits and unaccounted generated p
 test('publisher validates generated artifact content and exact PR identity before PR mutations', () => {
   const fs = require('node:fs');
   const yaml = fs.readFileSync(path.join(__dirname, '..', '.github/workflows/dated-facts-watch.yml'), 'utf8');
-  const validation = yaml.split('- name: Validate downloaded proposal patch as data (no write credentials)')[1]
-    .split('- name: Publish validated proposal to the single proposal branch')[0];
+  const watchJob = yaml.split(/\n  publish:\n/)[0];
+  const validation = watchJob.split('- name: Validate proposal and seal result in the read-only job')[1]
+    ?.split('- name: Upload immutable validated proposal')[0] || '';
   const validator = fs.readFileSync(path.join(__dirname, '..', 'scripts/validate-dated-facts-proposal.mjs'), 'utf8');
-  const publish = yaml.split('- name: Publish validated proposal to the single proposal branch')[1]
-    .split('- name: Open, update or close the tracking issue')[0];
+  const publishJob = yaml.split(/\n  publish:\n/)[1] || '';
+  const publish = publishJob.split('- name: Publish validated proposal to the single proposal branch')[1]
+    ?.split('- name: Open, update or close the tracking issue')[0] || '';
   assert.ok(validation.includes('node scripts/validate-dated-facts-proposal.mjs'));
   assert.ok(validation.includes('git apply --cached'));
   assert.ok(validation.includes('git diff --cached --summary'));
@@ -437,8 +439,11 @@ test('publisher validates generated artifact content and exact PR identity befor
   assert.ok(publish.includes('VALIDATED_TREE'));
   assert.ok(publish.includes('git write-tree'));
   assert.ok(publish.includes('gh api --paginate --slurp'));
-  assert.ok(publish.includes('selectExistingProposal'));
-  assert.ok(publish.includes('head=${owner}:${branch}'));
+  assert.doesNotMatch(publish, /selectExistingProposal|import\(['"]\.\/dated-facts\.mjs/);
+  assert.ok(publish.includes('head=$owner:$branch'));
+  assert.ok(publish.includes('headRepo !== repository'));
+  assert.ok(publish.includes('baseRepo !== repository'));
+  assert.ok(publish.includes('expected && pr.head?.sha !== expected'));
   const initialSelection = publish.indexOf('existing=$(select_existing_pr "$old"');
   const draft = publish.indexOf('gh pr ready');
   const afterPushSelection = publish.indexOf('existing_after=$(select_existing_pr "$new_head"');

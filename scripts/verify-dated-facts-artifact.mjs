@@ -77,7 +77,7 @@ if (!/^[0-9a-f]{40}$/.test(manifest.validatedTree) ||
 if (git(['config', '--local', '--get', 'core.hooksPath']).trim() !== '/dev/null') {
   reject('Git hooks are not disabled in the fresh publisher checkout');
 }
-if (git(['diff', '--name-only']).trim()) {
+if (git(['diff', 'HEAD', '--name-only']).trim()) {
   reject('publisher working tree changed while applying the artifact');
 }
 
