@@ -50,14 +50,14 @@ module.exports = async function handler(req, res) {
       payload = await wildfire.fetchLiveWildfireSmoke({ parkId, lat, lon, label });
     }
     return res.status(200).json({
-      engine: 'fieldstate-v1',
+      engine: 'fieldstate-v2',
       domain,
       checkedAt: new Date().toISOString(),
       ...payload,
     });
   } catch (err) {
     return res.status(502).json({
-      engine: 'fieldstate-v1',
+      engine: 'fieldstate-v2',
       domain,
       error: 'Upstream federal sensor temporarily unavailable',
       detail: err && err.message ? err.message : 'Unknown error',

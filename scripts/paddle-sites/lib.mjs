@@ -345,15 +345,22 @@ export function parseUsgsGauges(locationsJson, latestJson, now = Date.now()) {
 
 // A site reads a gauge only when the gauge is on the same named river and within reach.
 // Nearest-by-distance alone would hand a Manistee put-in the Pine River gauge.
-export function matchGauge(site, gauges, { maxKm = 60 } = {}) {
+// Same river within maxKm. A gauge that reported in the last week beats a closer one that has
+// gone quiet (some Michigan gauges stopped decades ago, such as the Au Sable at Grayling in
+// 1993); a gauge with no flow for over a year is never used.
+export function matchGauge(site, gauges, { maxKm = 60, now = Date.now() } = {}) {
   if (site.water?.type !== 'river' || !site.water.name) return null;
   const key = waterKey(site.water.name);
   if (!key) return null;
-  let best = null;
+  let best = null, bestRank = Infinity;
   for (const g of gauges) {
     if (!g.river || waterKey(g.river) !== key) continue;
+    const last = g.lastFlowAt ? Date.parse(g.lastFlowAt) : NaN;
+    if (Number.isFinite(last) && now - last > 365 * 86400000) continue;
     const d = haversineKm(site, g);
-    if (d <= maxKm && (!best || d < best.distanceKm)) best = { id: g.id, distanceKm: Math.round(d * 10) / 10, match: 'same-river' };
+    if (d > maxKm) continue;
+    const rank = (g.reportingRecently === false ? 1000 : 0) + d;
+    if (rank < bestRank) { bestRank = rank; best = { id: g.id, distanceKm: Math.round(d * 10) / 10, match: 'same-river' }; }
   }
   return best;
 }
@@ -472,6 +479,19 @@ export function parseNormalsYear(payload, gaugeId) {
 }
 
 // Why a gauge got no normals, for the run summary. Never used to fill in data.
+// One file per calendar date ("MM-DD") holding every gauge's normal range for that date, so a
+// page can compare dozens of rivers to normal with one small download instead of one per gauge.
+export function normalsByDay(normalsById) {
+  const out = {};
+  for (const [id, n] of Object.entries(normalsById ?? {})) {
+    for (const [md, row] of Object.entries(n?.days ?? {})) {
+      if (!/^\d\d-\d\d$/.test(md) || !Array.isArray(row) || row.length !== 6) continue;
+      (out[md] ??= { date: md, gauges: {} }).gauges[id] = row;
+    }
+  }
+  return out;
+}
+
 export function explainNormalsMiss(payload, gaugeId) {
   if (payload?.type !== 'FeatureCollection' || !Array.isArray(payload.features)) return { reason: 'not-a-collection' };
   if (payload.next || (Array.isArray(payload.links) && payload.links.some((l) => l?.rel === 'next'))) {

@@ -716,7 +716,7 @@
       "routing": "Before experience-investment on any new tool",
       "authorization": "relevant-authorized-task",
       "documentedState": "documented",
-      "auditedSkillBlob": "19dcfffef86c3489f926c59a258404c1d1519d8c",
+      "auditedSkillBlob": "c7992e83a87add4ff112901d9f58c85844c5fbf6",
       "mirrors": [
         ".agents/skills/opportunity-scout/SKILL.md",
         ".claude/skills/opportunity-scout/SKILL.md",
@@ -938,7 +938,7 @@
       "routing": "When search demand, 404s or sitemap health is in question",
       "authorization": "relevant-authorized-task",
       "documentedState": "documented",
-      "auditedSkillBlob": "74380e3f9bfac7be735218933aea7342f0b59d84",
+      "auditedSkillBlob": "b25c828058e313bab82772f7d674bf6e85074c8c",
       "mirrors": [
         ".agents/skills/search-demand/SKILL.md",
         ".claude/skills/search-demand/SKILL.md",

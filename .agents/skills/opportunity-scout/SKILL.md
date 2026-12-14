@@ -25,7 +25,7 @@ List the datasets the answer needs. A strong candidate needs at least three inde
 
 ## 4. Demand and timing
 
-Take demand from `search-demand` evidence or known seasonal demand; otherwise write unknown. Ship 6 to 8 weeks before the seasonal ramp.
+Size the decision's core query with Google Trends first (`npm run demand:trends`, method in `search-demand` section 1b). The owner's bar is 10,000 or more U.S. searches a day for the core query, at least in season; a candidate below it at peak is rejected unless the owner sets a different bar for that request. Record the daily average, peak daily rate and peak week from the run, labelled as Google Trends estimates with the date. Autocomplete phrasing counts are not demand. Ship 6 to 8 weeks before the seasonal ramp the Trends series shows.
 
 ## 5. Network fit
 

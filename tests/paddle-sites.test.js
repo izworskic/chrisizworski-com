@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
+  normalsByDay,
   waterKey, usgsRiverName, waterTypeFromDnr, parseDnrFeature, osmRole, parseOverpass, mergeSites,
   parseUsgsGauges, matchGauge, parseWaterTrails, checkFloors, overpassQuery, inMichiganBox, summarize, pickWater, pointToLineMeters, reviewSample, overpassIncomplete, priorOsmFromPublished, overpassTooSmall,
 } from '../scripts/paddle-sites/lib.mjs';
@@ -229,4 +230,26 @@ test('an Overpass server that answers with almost nothing is treated as failed, 
   assert.equal(overpassTooSmall({ elements: [] }), true);
   assert.equal(overpassTooSmall({}), true);
   assert.equal(overpassTooSmall({ elements: Array(1500).fill({}) }), false);
+});
+
+test('a gauge that still reports beats a closer one that stopped, and a long-dead gauge is never used', () => {
+  const now = Date.parse('2026-12-14T12:00:00Z');
+  const site = { lat: 44.66, lon: -84.6, water: { name: 'Au Sable River', type: 'river' } };
+  const grayling = { id: '04135500', river: 'AU SABLE RIVER', lat: 44.6597, lon: -84.7125, lastFlowAt: '1993-10-01T03:00:00Z', reportingRecently: false };
+  const redOak = { id: '04136000', river: 'AU SABLE RIVER', lat: 44.677, lon: -84.2925, lastFlowAt: '2026-12-14T11:00:00Z', reportingRecently: true };
+  const quiet = { id: '04999999', river: 'AU SABLE RIVER', lat: 44.661, lon: -84.61, lastFlowAt: '2026-11-20T00:00:00Z', reportingRecently: false };
+  assert.equal(matchGauge(site, [grayling, redOak], { now }).id, '04136000');
+  assert.equal(matchGauge(site, [grayling], { now }), null);
+  assert.equal(matchGauge(site, [quiet, redOak], { now }).id, '04136000');
+  assert.equal(matchGauge(site, [quiet], { now }).id, '04999999', 'a gauge quiet for weeks is still better than none');
+});
+
+test('normalsByDay groups every gauge by calendar date and skips malformed rows', () => {
+  const out = normalsByDay({
+    '04136000': { days: { '12-14': [10, 20, 30, 40, 50, 30], '12-15': [11, 21, 31, 41, 51, 30], bad: [1, 2, 3, 4, 5, 6] } },
+    '04137005': { days: { '12-14': [1, 2, 3, 4, 5, 12], '12-15': [1, 2, 3] } },
+  });
+  assert.deepEqual(Object.keys(out).sort(), ['12-14', '12-15']);
+  assert.deepEqual(out['12-14'], { date: '12-14', gauges: { '04136000': [10, 20, 30, 40, 50, 30], '04137005': [1, 2, 3, 4, 5, 12] } });
+  assert.deepEqual(Object.keys(out['12-15'].gauges), ['04136000']);
 });

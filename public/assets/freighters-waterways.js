@@ -6,7 +6,7 @@
   if(!desk||!list||!save||!row||!clear||!status||!select)return;
   const key="ciz:freighters:spots:v1", tracker="/great-lakes-freighter-tracking/#";
   const mapped=["soo","duluth","detroit","saginaw","port-huron","mackinac"];
-  const specialist={calumet:"/calumet-freighter-watch/",cuyahoga:"/cuyahoga-freighter-watch/",welland:"/welland-canal/",seaway:"/st-lawrence-seaway/"};
+  const specialist={calumet:"/calumet-freighter-watch/",cuyahoga:"/cuyahoga-freighter-watch/",welland:"/welland-canal/",seaway:"/st-lawrence-seaway/",toledo:"/toledo-freighter-watch/",marquette:"/marquette-ore-dock/",twoharbors:"/two-harbors-ore-dock/",thunderbay:"/thunder-bay-freighter-watch/",hamilton:"/hamilton-freighter-watch/",milwaukee:"/milwaukee-freighter-watch/"};
   const allowed=[...mapped,...Object.keys(specialist)];
   const sourceMaxAge=5*60000, comparisonMaxAge=30*60000;
   const labels=Object.fromEntries(Array.from(select.options).filter(o=>allowed.includes(o.value)).map(o=>[o.value,o.textContent.trim()]));
@@ -14,7 +14,7 @@
   const validReading=r=>r&&Number.isSafeInteger(r.value)&&r.value>=0&&Number.isFinite(Date.parse(r.observedAt))&&Date.parse(r.observedAt)<=Date.now()+60000;
   try{
     const parsed=JSON.parse(window.localStorage.getItem(key)||"[]");
-    if(Array.isArray(parsed))for(const spot of parsed.slice(0,10)){
+    if(Array.isArray(parsed))for(const spot of parsed.slice(0,allowed.length)){
       if(!spot||!allowed.includes(spot.id)||saved.some(x=>x.id===spot.id))continue;
       const clean={id:spot.id,label:labels[spot.id],savedAt:typeof spot.savedAt==="string"?spot.savedAt:new Date().toISOString(),lastSeen:validReading(spot.lastSeen)?spot.lastSeen:null};
       saved.push(clean);if(clean.lastSeen)previous.set(clean.id,clean.lastSeen);

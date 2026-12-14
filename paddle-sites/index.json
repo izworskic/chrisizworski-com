@@ -1,6 +1,6 @@
 {
   "schema": "paddle-sites/v1",
-  "generatedAt": "2026-12-14T11:31:01.666Z",
+  "generatedAt": "2026-12-14T22:33:54.138Z",
   "buildSeconds": 614,
   "osm": {
     "stale": false
@@ -35,7 +35,7 @@
       "unknown": 1397,
       "customers": 29
     },
-    "riverSitesWithGauge": 689,
+    "riverSitesWithGauge": 664,
     "riverSites": 921,
     "osmFoldedIntoDnr": 1206,
     "osmPrivateDropped": 84,
@@ -85,6 +85,10 @@
   "review": {
     "unmatchedRiversTop": [
       {
+        "name": "Crystal River",
+        "sites": 12
+      },
+      {
         "name": "Little Manistee River",
         "sites": 10
       },
@@ -129,6 +133,10 @@
         "sites": 5
       },
       {
+        "name": "Black River",
+        "sites": 4
+      },
+      {
         "name": "Crooked River",
         "sites": 4
       },
@@ -145,10 +153,6 @@
         "sites": 3
       },
       {
-        "name": "Black River",
-        "sites": 3
-      },
-      {
         "name": "Fox River",
         "sites": 3
       },
@@ -157,11 +161,7 @@
         "sites": 3
       },
       {
-        "name": "South Branch Kalamazoo River",
-        "sites": 3
-      },
-      {
-        "name": "Pettibone Creek",
+        "name": "Intermediate River",
         "sites": 3
       }
     ],
@@ -169,7 +169,7 @@
       {
         "site": "Keystone Landing State Forest Campground",
         "river": "Au Sable River",
-        "gauge": "04135500 AU SABLE RIVER AT GRAYLING, MI (7.2 km)"
+        "gauge": "04136000 AU SABLE RIVER NEAR RED OAK, MI (26.1 km)"
       },
       {
         "site": "Hole in the Wall",
@@ -179,7 +179,7 @@
       {
         "site": "Kent Lake Dam Portage",
         "river": "Huron River",
-        "gauge": "04170500 HURON RIVER NEAR NEW HUDSON, MI (0 km)"
+        "gauge": "04172000 HURON RIVER NEAR HAMBURG, MI (11.4 km)"
       },
       {
         "site": "Sand Banks",
@@ -194,7 +194,7 @@
       {
         "site": "Stephans Bridge",
         "river": "Au Sable River",
-        "gauge": "04135500 AU SABLE RIVER AT GRAYLING, MI (11.2 km)"
+        "gauge": "04136000 AU SABLE RIVER NEAR RED OAK, MI (22.2 km)"
       },
       {
         "site": "Weavers",
@@ -214,7 +214,7 @@
       {
         "site": "Huron River Fishing Site",
         "river": "Huron River",
-        "gauge": "04170500 HURON RIVER NEAR NEW HUDSON, MI (2 km)"
+        "gauge": "04172000 HURON RIVER NEAR HAMBURG, MI (9.6 km)"
       },
       {
         "site": "Parmalee Bridge State Forest Campground",
@@ -254,12 +254,12 @@
       {
         "site": "Burtons Landing State Forest Campground",
         "river": "Au Sable River",
-        "gauge": "04135500 AU SABLE RIVER AT GRAYLING, MI (5.2 km)"
+        "gauge": "04136000 AU SABLE RIVER NEAR RED OAK, MI (28.1 km)"
       },
       {
         "site": "Placeway",
         "river": "Huron River",
-        "gauge": "04170500 HURON RIVER NEAR NEW HUDSON, MI (5.1 km)"
+        "gauge": "04172000 HURON RIVER NEAR HAMBURG, MI (6.4 km)"
       },
       {
         "site": "Comins Flats",
@@ -359,7 +359,7 @@
       {
         "site": "Bridge Street",
         "river": "Manistee River",
-        "gauge": "04126000 MANISTEE RIVER NEAR MANISTEE, MI (8.3 km)"
+        "gauge": "04125550 MANISTEE RIVER NEAR WELLSTON, MI (28.8 km)"
       },
       {
         "site": "4 Mile Bend",
@@ -471,6 +471,7 @@
     "gauges.json",
     "water-trails.geojson",
     "normals/<gaugeId>.json",
+    "normals-day/<MM-DD>.json",
     "floats.json"
   ]
 }

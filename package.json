@@ -9,6 +9,7 @@
     "verify:built": "node scripts/audit-tool-authority.mjs --built --check && node scripts/benchmark-ice-out-discovery.mjs --built && node scripts/benchmark-mackinac-island-live.mjs --check && node scripts/benchmark-mackinac-personas.mjs --check && node scripts/benchmark-mackinac-trip-duration.mjs --check && node scripts/benchmark-mackinac-input-causality.mjs --check && node scripts/benchmark-mackinac-spatial.mjs --check && node scripts/benchmark-mackinac-platform.mjs --check && node scripts/audit-sitemap-canonicals.mjs --built --check",
     "audit:live": "node scripts/crawl-live.mjs",
     "audit:boat-launch-source": "node scripts/audit-boat-launch-source.mjs",
+    "demand:trends": "node scripts/trends-demand.mjs",
     "benchmark:border": "node scripts/benchmark-border-crossing.mjs --check",
     "benchmark:beaches": "node scripts/benchmark-beach-report.mjs --check",
     "benchmark:beach-ctr": "node scripts/benchmark-beach-conditions-ctr.mjs",

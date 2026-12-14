@@ -1033,6 +1033,36 @@
    "href": "/two-harbors-ore-dock/"
   },
   {
+   "id": "thunder-bay-freighter-watch",
+   "title": "Thunder Bay Freighter Watch",
+   "tags": "boating planning freighters ship watch great-lakes ais ontario canada thunder bay lake superior grain port",
+   "place": "",
+   "kind": "",
+   "description": "Recent commercial ship reports, reported destinations and public waterfront viewing spots.",
+   "months": "1,3,4,5,6,7,8,9,10,11,12",
+   "href": "/thunder-bay-freighter-watch/"
+  },
+  {
+   "id": "hamilton-freighter-watch",
+   "title": "Hamilton Freighter Watch & Burlington Canal",
+   "tags": "boating planning freighters ship watch great-lakes ais ontario canada hamilton burlington canal lake ontario lift bridge",
+   "place": "",
+   "kind": "Canal ship watch",
+   "description": "Recent canal and harbour ship reports, the official ship schedule, lift bridge information and public viewing spots.",
+   "months": "3,4,5,6,7,8,9,10,11,12",
+   "href": "/hamilton-freighter-watch/"
+  },
+  {
+   "id": "milwaukee-freighter-watch",
+   "title": "Milwaukee Freighter Watch",
+   "tags": "boating planning freighters ship watch great-lakes ais wisconsin milwaukee lake michigan jones island harbor lakeshore south shore webcam",
+   "place": "",
+   "kind": "Harbor ship watch",
+   "description": "Recent Milwaukee harbor and nearby lake ship reports, official port tracker, harbor cameras and public lakefront viewing spots.",
+   "months": "3,4,5,6,7,8,9,10,11,12",
+   "href": "/milwaukee-freighter-watch/"
+  },
+  {
    "id": "mackinac-bridge-ship-watch",
    "title": "Mackinac Bridge Ship Watch",
    "tags": "boating planning freighters ship watch great-lakes ais michigan mackinac bridge straits mackinaw city st ignace",

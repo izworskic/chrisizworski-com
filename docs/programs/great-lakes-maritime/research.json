@@ -1,0 +1,231 @@
+{
+  "version": 1,
+  "observations": [
+    {
+      "id": "port-colborne",
+      "name": "Port Colborne, ON",
+      "region": "Erie",
+      "source": "seaway-facts",
+      "asOf": "2026-12-14",
+      "candidateId": null,
+      "relatedLocations": [
+        "welland-canal"
+      ],
+      "note": "Named port in Seaway table; evaluate existing Welland canal intent before any separate page."
+    },
+    {
+      "id": "charlevoix",
+      "name": "Charlevoix, MI",
+      "region": "Michigan",
+      "source": "marad",
+      "asOf": "2026-12-14",
+      "candidateId": null,
+      "relatedLocations": [],
+      "note": "Listed port; active cargo, legal viewpoints and distinct demand unverified."
+    },
+    {
+      "id": "cheboygan",
+      "name": "Cheboygan, MI",
+      "region": "Huron",
+      "source": "marad",
+      "asOf": "2026-12-14",
+      "candidateId": null,
+      "relatedLocations": [
+        "mackinac-bridge-ship-watch"
+      ],
+      "note": "Listed port; cargo activity and separate corridor intent unverified."
+    },
+    {
+      "id": "dunkirk",
+      "name": "Dunkirk, NY",
+      "region": "Erie",
+      "source": "marad",
+      "asOf": "2026-12-14",
+      "candidateId": null,
+      "relatedLocations": [],
+      "note": "Listed port; verify commercial activity and public viewing."
+    },
+    {
+      "id": "rochester",
+      "name": "Rochester, NY",
+      "region": "Ontario",
+      "source": "marad",
+      "asOf": "2026-12-14",
+      "candidateId": null,
+      "relatedLocations": [],
+      "note": "Listed port; customs/listing does not establish cargo activity."
+    },
+    {
+      "id": "rouge-river",
+      "name": "River Rouge, MI",
+      "region": "Detroit River",
+      "source": "marad",
+      "asOf": "2026-12-14",
+      "candidateId": null,
+      "relatedLocations": [
+        "detroit-freighters"
+      ],
+      "note": "Listed port; likely existing corridor overlap, assess enhancement first."
+    },
+    {
+      "id": "sheboygan",
+      "name": "Sheboygan, WI",
+      "region": "Michigan",
+      "source": "marad",
+      "asOf": "2026-12-14",
+      "candidateId": null,
+      "relatedLocations": [],
+      "note": "Listed port; active cargo and viewing opportunity unverified."
+    },
+    {
+      "id": "buffalo-cargo",
+      "name": "Buffalo, NY",
+      "region": "Erie",
+      "source": "gls-2025-cargo",
+      "asOf": "2026-12-14",
+      "candidateId": "candidate-buffalo-ny",
+      "relatedLocations": [],
+      "note": "2025 international cargo activity documented; no demand or coverage conclusion."
+    },
+    {
+      "id": "green-bay-cargo",
+      "name": "Green Bay, WI",
+      "region": "Michigan",
+      "source": "gls-2025-cargo",
+      "asOf": "2026-12-14",
+      "candidateId": "candidate-green-bay-fox-river-wi",
+      "relatedLocations": [],
+      "note": "2025 international cargo activity documented."
+    },
+    {
+      "id": "milwaukee-cargo",
+      "name": "Milwaukee, WI",
+      "region": "Michigan",
+      "source": "gls-2025-cargo",
+      "asOf": "2026-12-14",
+      "candidateId": "candidate-milwaukee-wi",
+      "relatedLocations": [],
+      "note": "2025 international cargo activity documented."
+    },
+    {
+      "id": "monroe-cargo",
+      "name": "Monroe, MI",
+      "region": "Erie",
+      "source": "gls-2025-cargo",
+      "asOf": "2026-12-14",
+      "candidateId": "candidate-monroe-mi",
+      "relatedLocations": [],
+      "note": "2025 international cargo activity documented."
+    },
+    {
+      "id": "lorain-cargo",
+      "name": "Lorain, OH",
+      "region": "Erie",
+      "source": "gls-2025-cargo",
+      "asOf": "2026-12-14",
+      "candidateId": "candidate-lorain-oh",
+      "relatedLocations": [],
+      "note": "2025 international cargo activity documented."
+    },
+    {
+      "id": "burns-cargo",
+      "name": "Burns Harbor, IN",
+      "region": "Michigan",
+      "source": "gls-2025-cargo",
+      "asOf": "2026-12-14",
+      "candidateId": "candidate-indiana-harbor-burns-harbor-in",
+      "relatedLocations": [],
+      "note": "2025 international cargo activity documented; regional consolidation remains open."
+    },
+    {
+      "id": "conneaut-cargo",
+      "name": "Conneaut, OH",
+      "region": "Erie",
+      "source": "gls-2025-cargo",
+      "asOf": "2026-12-14",
+      "candidateId": "candidate-conneaut-oh",
+      "relatedLocations": [],
+      "note": "2025 international cargo activity documented."
+    },
+    {
+      "id": "erie-cargo",
+      "name": "Erie, PA",
+      "region": "Erie",
+      "source": "gls-2025-cargo",
+      "asOf": "2026-12-14",
+      "candidateId": "candidate-erie-pa",
+      "relatedLocations": [],
+      "note": "2025 international cargo activity documented."
+    },
+    {
+      "id": "thunder-bay",
+      "name": "Thunder Bay, ON",
+      "region": "Superior",
+      "source": "seaway-facts",
+      "asOf": "2026-12-14",
+      "candidateId": "candidate-thunder-bay-on",
+      "relatedLocations": [],
+      "note": "Named port in official Seaway table; local reception and demand unverified."
+    },
+    {
+      "id": "thunder-bay-cargo-2025",
+      "name": "Thunder Bay, ON",
+      "region": "Superior",
+      "source": "thunder-bay-port-stats",
+      "asOf": "2026-12-14",
+      "candidateId": "candidate-thunder-bay-on",
+      "relatedLocations": [],
+      "note": "2025: 488 vessel calls, 10,755,979 tonnes; 8,971,918 tonnes grain; March 21 to January 15 2026. Historical not current."
+    },
+    {
+      "id": "thunder-bay-public-parks",
+      "name": "Thunder Bay, ON",
+      "region": "Superior",
+      "source": "thunder-bay-city-parks",
+      "asOf": "2026-12-14",
+      "candidateId": "candidate-thunder-bay-on",
+      "relatedLocations": [],
+      "note": "City identifies Prince Arthur's Landing and Lorne Allard Fisherman's Park as public recreation sites."
+    },
+    {
+      "id": "thunder-bay-terminal-directory",
+      "name": "Thunder Bay, ON",
+      "region": "Superior",
+      "source": "thunder-bay-port-directory",
+      "asOf": "2026-12-14",
+      "candidateId": "candidate-thunder-bay-on",
+      "relatedLocations": [],
+      "note": "Official directory establishes multiple grain terminals, including Current River and Mission River; distinct local destination decision, not confirmed cargo on a specific ship."
+    },
+    {
+      "id": "thunder-bay-marine-traffic",
+      "name": "Thunder Bay, ON",
+      "region": "Superior",
+      "source": "thunder-bay-vessels",
+      "asOf": "2026-12-14",
+      "candidateId": "candidate-thunder-bay-on",
+      "relatedLocations": [],
+      "note": "Port authority provides a marine traffic page. Link only; no scrape, embed or data license inferred."
+    },
+    {
+      "id": "thunder-bay-shore-platform",
+      "name": "Thunder Bay, ON",
+      "region": "Superior",
+      "source": "thunder-bay-shore-report",
+      "asOf": "2026-12-14",
+      "candidateId": "candidate-thunder-bay-on",
+      "relatedLocations": [],
+      "note": "2025 reporting describes a viewing platform near a grain elevator at Fisherman's Park. Current access and exact berth sightlines not established."
+    },
+    {
+      "id": "thunder-bay-tracker-snapshot",
+      "name": "Thunder Bay, ON",
+      "region": "Superior",
+      "source": "existing-public-tracker",
+      "asOf": "2026-12-14",
+      "candidateId": "candidate-thunder-bay-on",
+      "relatedLocations": [],
+      "note": "December 14 indexed snapshot has one local Thunder Bay destination position and multiple inbound destination reports using textual and UN/LOCODE variants. One snapshot only; no raw archive or expanded rights."
+    }
+  ]
+}
