@@ -102,3 +102,9 @@ footer{border-top:1px solid var(--line);background:#fff;margin-top:2rem;padding:
 @media (min-width:720px){.panel{max-height:calc(100vh - 2rem);overflow:auto;position:sticky;top:1rem}}
 @media (max-width:719px){.hero .lede{font-size:.98rem}.answer-btn{width:100%}}
 .chip.near{border-color:var(--river);color:var(--river);font-weight:650}
+.mix{display:flex;height:12px;border-radius:999px;overflow:hidden;margin:.75rem 0 .45rem;background:#1d4152;gap:2px}
+.mix span{display:block;min-width:4px}
+.mix-key{display:flex;flex-wrap:wrap;gap:.2rem 1rem;margin:0;font-size:.85rem;color:#d6ecf0}
+.mix-key span{display:inline-flex;align-items:center;gap:.35rem}
+.mix-key i{display:inline-block;width:10px;height:10px;border-radius:50%}
+.mix-typical{background:#3cc488}.mix-low{background:#f0b44c}.mix-high{background:#f07a5e}.mix-ice{background:#8cc2f0}.mix-none{background:#7d98a3}

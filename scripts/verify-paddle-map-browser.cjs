@@ -57,7 +57,7 @@ async function logShot(page, name, fullPage) {
       await page.waitForFunction(() => document.querySelectorAll('#panel .river-row').length >= 10, null, { timeout: 45000 });
       const answer = (await page.locator('#answer-value').textContent()).trim();
       const answerSub = (await page.locator('#answer-sub').textContent()).trim();
-      check(/running typical| low| high|No river compared|did not answer/.test(answer), `${size.name} statewide answer: ${answer}`);
+      check(/running typical| low| high|No river compared|did not answer/.test(answer) && (/did not answer/.test(answer) || await page.locator("#answer-mix .mix span").count() >= 1), `${size.name} statewide answer: ${answer}`);
       const board = await page.$$eval('#panel .river-row', (els) => els.slice(0, 10).map((e) => e.querySelector('.rr-name').firstChild.textContent.trim() + ' | ' + e.querySelector('.rr-name small').textContent + ' | ' + (e.querySelector('.pill')?.textContent || '')));
       const shown = (await page.locator('#count').textContent()).trim();
       check(Number(shown.replace(/\D/g, '')) >= 100, `${size.name} trips filter shows ${shown}`);

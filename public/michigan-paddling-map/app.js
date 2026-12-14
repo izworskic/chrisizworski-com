@@ -189,6 +189,7 @@
     if (!b.rows.some((x) => x.read.flow.state !== 'missing')) {
       $('answer-value').textContent = 'River gauges did not answer';
       $('answer-sub').textContent = 'Launches and float trips still work. Reload in a few minutes for the river levels.';
+      $('answer-mix').innerHTML = '';
       return;
     }
     const parts = [];
@@ -196,11 +197,11 @@
     if (b.low) parts.push(b.low + ' low');
     if (b.high) parts.push(b.high + ' high');
     $('answer-value').textContent = parts.length ? parts.join(', ') : 'No river compared to normal right now';
-    const extra = [];
-    if (b.ice) extra.push(plural(b.ice, 'gauge') + ' iced');
-    if (b.noNormal) extra.push(b.noNormal + ' with no normal range to compare');
-    if (b.none) extra.push(b.none + ' not reporting');
-    $('answer-sub').textContent = `Out of ${b.rows.length} rivers with float trips${extra.length ? '; ' + extra.join(', ') : ''}. USGS readings${b.at ? ' as of ' + clock(b.at) : ''}.`;
+    $('answer-sub').textContent = `${b.rows.length} rivers with float trips · USGS readings${b.at ? ' as of ' + clock(b.at) : ''}`;
+    // One bar, one segment per group, so the mix reads at a glance; the legend carries the counts.
+    const segs = [['typical', b.typical, 'typical'], ['low', b.low, 'low'], ['high', b.high, 'high'], ['ice', b.ice, 'iced'], ['none', b.none + b.noNormal, 'no comparison today']].filter((x) => x[1]);
+    const label = segs.map((x) => x[1] + ' ' + x[2]).join(', ');
+    $('answer-mix').innerHTML = `<div class="mix" role="img" aria-label="${esc(label)}">${segs.map((x) => `<span class="mix-${x[0]}" style="flex:${x[1]}"></span>`).join('')}</div><p class="mix-key">${segs.map((x) => `<span><i class="mix-${x[0]}"></i>${esc(x[1] + ' ' + x[2])}</span>`).join('')}</p>`;
   }
 
   function pill(read) {
@@ -534,7 +535,7 @@
     try {
       if (navigator.share) { await navigator.share({ title, text: title + ', ' + (s.water?.name || 'Michigan') + ": today's river level and float time", url }); track('paddle_share', { method: 'native' }); return; }
       await navigator.clipboard.writeText(url);
-      note.textContent = `Link copied. It opens this ${t ? 'float' : 'launch'} with the river read for whenever it is opened.`;
+      note.textContent = `Link copied. Whoever opens it sees this ${t ? 'float' : 'launch'} with the river read at that moment.`;
       track('paddle_share', { method: 'copy' });
     } catch (e) {
       if (e?.name === 'AbortError') return;
@@ -651,6 +652,10 @@
     if (want && state.byId[want]) select(want, { push: false, to: params.get('to') });
     else if (wantRiver && state.rivers.has(wantRiver)) openRiver(wantRiver, { scroll: false });
     else renderRivers();
+    // A shared link lands on the launch or river itself, not on the page header.
+    if ((want && state.byId[want]) || (wantRiver && state.rivers.has(wantRiver))) {
+      if (!window.matchMedia('(max-width: 719px)').matches) document.querySelector('.explore').scrollIntoView({ block: 'start' });
+    }
     renderMine(false);
     await loadBoard().catch(() => {
       $('answer-value').textContent = 'River gauges did not answer';
