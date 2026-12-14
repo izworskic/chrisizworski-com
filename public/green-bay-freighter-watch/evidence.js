@@ -12,5 +12,24 @@ function watchPlan(result){
  if(g.destination.length)return 'Green Bay destination reports outside the local areas: check the official arrival board before making a trip. No arrival time is established.';
  return 'No qualifying recent reports. Check the official arrival board or camera before making a ship-specific trip; an empty report list is not an empty harbor.';
 }
-return Object.freeze({...E,viewpoints,watchPlan});
+// Approximate straight-line separation, never a river route, ETA or sightline.
+function distanceMiles(a,b){
+ if(!a||!b||![a.lat,a.lon,b.lat,b.lon].every(Number.isFinite)||[a.lat,b.lat].some(x=>Math.abs(x)>90)||[a.lon,b.lon].some(x=>Math.abs(x)>180))return null;
+ const rad=x=>x*Math.PI/180,dlat=rad(b.lat-a.lat),dlon=rad(b.lon-a.lon);
+ const h=Math.sin(dlat/2)**2+Math.cos(rad(a.lat))*Math.cos(rad(b.lat))*Math.sin(dlon/2)**2;
+ return 3958.76*2*Math.asin(Math.sqrt(Math.min(1,Math.max(0,h))));
+}
+function viewpointDistances(v){
+ if(!v||v.zone==='destination')return [];
+ return viewpoints.map(p=>({id:p.id,name:p.name,miles:distanceMiles(v,{lat:p.point[0],lon:p.point[1]})})).filter(x=>x.miles!==null);
+}
+function compareFixes(earlier,later){
+ if(!earlier||!later||!later.mmsi||earlier.mmsi!==later.mmsi||earlier.source!==later.source||earlier.credit!==later.credit||!later.credit)return null;
+ const ms=Date.parse(later.seen)-Date.parse(earlier.seen);
+ if(!Number.isFinite(ms)||ms<60000||ms>30*60000)return null;
+ const miles=distanceMiles(earlier,later);
+ if(miles===null||miles/(ms/3600000)>40)return null;
+ return {minutes:ms/60000,miles};
+}
+return Object.freeze({...E,viewpoints,watchPlan,distanceMiles,viewpointDistances,compareFixes});
 });
