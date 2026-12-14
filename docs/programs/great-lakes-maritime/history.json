@@ -273,6 +273,45 @@
       "knownPoints": 13.45,
       "knownWeight": 25,
       "evidence": "public/hamilton-freighter-watch/index.html"
+    },
+    {
+      "id": "m02-milwaukee-source-2026-12-14",
+      "asOf": "2026-12-14",
+      "sourceCommit": "84e23fe5d121b4d084ca659f08fc8b8e201dadee",
+      "metricVersion": 1,
+      "targets": {
+        "march": 27,
+        "june": 40,
+        "longTerm": 60,
+        "dailyRevenueUSD": [
+          20,
+          30
+        ]
+      },
+      "weights": {
+        "visitor": 25,
+        "geography": 20,
+        "prediction": 20,
+        "shared": 15,
+        "commercial": 15,
+        "integration": 5
+      },
+      "counts": {
+        "locations": 20,
+        "hub": 16,
+        "candidates": 44
+      },
+      "dimensions": {
+        "visitor": null,
+        "geography": 10,
+        "prediction": null,
+        "shared": null,
+        "commercial": null,
+        "integration": 4
+      },
+      "knownPoints": 14,
+      "knownWeight": 25,
+      "evidence": "public/milwaukee-freighter-watch/index.html"
     }
   ]
 }
