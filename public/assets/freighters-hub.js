@@ -38,7 +38,10 @@
       shoreText:"Start at the museum viewing platform at Lock 3, or compare Lock 7 and Port Colborne on the canal guide."},
     seaway: {name:"St. Lawrence Seaway", shore:"/st-lawrence-seaway/", location:"Eisenhower Lock or Iroquois Point",
       track:"Follow recent ship reports along the Montreal to Lake Ontario corridor on the Seaway tool.",
-      shoreText:"Compare documented public viewing locations on both sides of the river, then check access and ship reports."}
+      shoreText:"Compare documented public viewing locations on both sides of the river, then check access and ship reports."},
+    toledo: {name:"Toledo / Maumee River", shore:"/toledo-freighter-watch/", location:"Middlegrounds Metropark",
+      track:"Check Toledo and Maumee Bay vessel reports and the river bridge map on the dedicated watch.",
+      shoreText:"Compare the documented public waterfront spots on the Maumee River watch. Check fresh reports and park access before visiting."}
   };
   const aliases = {
     soo:["soo","soo locks","sault ste marie","st marys river"], duluth:["duluth","superior","canal park","duluth ship canal"],
@@ -47,7 +50,8 @@
     mackinac:["mackinac","mackinaw city","st ignace"], calumet:["calumet","chicago","95th street","calumet park"],
     cuyahoga:["cuyahoga","cleveland","scranton flats","wendy park","rivergate park","heritage park"],
     welland:["welland","st catharines","thorold","lock 3","lock 7","port colborne","niagara"],
-    seaway:["st lawrence","seaway","eisenhower lock","iroquois point","massena","montreal"]
+    seaway:["st lawrence","seaway","eisenhower lock","iroquois point","massena","montreal"],
+    toledo:["toledo","maumee","maumee river","maumee bay","middlegrounds","middlegrounds metropark"]
   };
   const normalize = value => String(value).normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim();
   function matchingPlaces(value) {
