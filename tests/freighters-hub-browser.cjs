@@ -111,6 +111,13 @@ for(const width of [360,390,768,1280,1440]){
    await page.locator('[data-saved-waterway=soo] a').click();assert.equal(await page.locator('#corridorTitle').innerText(),'Soo Locks');
    await page.locator('#my-waterways').screenshot({path:out+'/hub-saved-390.png'});
    await page.locator('[data-saved-waterway=cuyahoga] button').click();assert.equal(await page.locator('#saved-waterways-list li').count(),1);
+   // Every catalog entry, including the eleventh, must survive a full reload.
+   const ids=await page.locator('#corridor option').evaluateAll(options=>options.map(o=>o.value));assert.equal(ids.length,11);
+   for(const id of ids){await page.locator('#corridor').selectOption(id);await page.locator('#save-waterway').click();}
+   assert.equal(await page.locator('#saved-waterways-list li').count(),11);
+   await page.reload({waitUntil:'domcontentloaded'});assert.equal(await page.locator('#saved-waterways-list li').count(),11);
+   for(const id of ids.filter(id=>id!=='soo'))await page.locator('[data-saved-waterway='+id+'] button').click();
+   assert.equal(await page.locator('#saved-waterways-list li').count(),1);
  }
  failed=true;await page.locator('#mapRefresh').click();await page.waitForFunction(()=>document.getElementById('mapStatusText').textContent.includes('Refresh unavailable'));
  assert.match(await page.locator('#hub-fleet-status').innerText(),/Refresh unavailable; retained reports/);
