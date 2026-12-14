@@ -1,4 +1,20 @@
 {
   "version": 1,
-  "checkpoints": []
+  "checkpoints": [
+    {
+      "id": "m01-audit-2026-12-14",
+      "itemId": "M-01",
+      "pr": 2306,
+      "head": "7f0797bf11496b439d8751db8e9283da11d58db2",
+      "asOf": "2026-12-14",
+      "phase": "done",
+      "attempts": 2,
+      "minutes": 8,
+      "evidence": [
+        "docs/programs/great-lakes-maritime/M01_ARRIVAL_CONTRACT_20261214.md"
+      ],
+      "next": "After reviewed merge, re-evaluate M-05 and M-03; M-04 dependency cleared for Mackinac prospective protocol only.",
+      "reason": "Research deliverable executed; historical replay not live or prospective proof. Approximate elapsed session minutes including interruption; evidence commit precedes ledger-only commits."
+    }
+  ]
 }
