@@ -328,6 +328,26 @@
       "visitor": null,
       "prediction": null,
       "shared": null
+    },
+    {
+      "id": "thunder-bay-freighter-watch",
+      "region": "Superior",
+      "name": "Thunder Bay",
+      "route": "/thunder-bay-freighter-watch/",
+      "page": "public/thunder-bay-freighter-watch/index.html",
+      "capability": "position",
+      "hubKey": "thunderbay",
+      "evidence": [
+        "public/thunder-bay-freighter-watch/index.html",
+        "data/ship-watch-ais-display-policy.json",
+        "docs/programs/great-lakes-maritime/M02_THUNDER_BAY_EVIDENCE_20261214.md",
+        "public/assets/freighters-waterways.js"
+      ],
+      "next": "After release, measure repeated local reception and matched outcomes before any ETA; verify production and visitor experience.",
+      "production": null,
+      "visitor": null,
+      "prediction": null,
+      "shared": null
     }
   ],
   "candidates": [
@@ -336,7 +356,7 @@
       "name": "Thunder Bay, ON",
       "region": "Superior",
       "priority": 1,
-      "state": "candidate",
+      "state": "deferred",
       "evidence": {
         "demand": null,
         "rights": null,
@@ -345,7 +365,7 @@
         "viewpoint": "docs/programs/great-lakes-maritime/M02_THUNDER_BAY_EVIDENCE_20261214.md",
         "season": "docs/programs/great-lakes-maritime/M02_THUNDER_BAY_EVIDENCE_20261214.md"
       },
-      "note": "Distinct grain-port visitor decision and documented public waterfront; December 14 existing tracker snapshot contains local and destination leads. Demand, local reception reliability and new display rights remain unqualified. See evidence packet."
+      "note": "Owner reaffirmed reuse of the existing AIS service 2026-12-14. Actual connected release candidate is /thunder-bay-freighter-watch/; local reception reliability and search demand remain unmeasured, not a reason to manufacture data or repeat research. No new provider, polling or entitlement. Existing candidate record preserved until production verified. Source implementation complete in #2314; do not select as an unbuilt candidate. Production verification pending. Next unbuilt port: Hamilton/Burlington Canal."
     },
     {
       "id": "candidate-hamilton-burlington-canal-on",
