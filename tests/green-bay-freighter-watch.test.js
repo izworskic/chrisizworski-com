@@ -8,3 +8,5 @@ test('normalized aliases exact; no vessel-name match',()=>{for(const destination
 test('shared engine accepts separate future port geometry without changing Green Bay',()=>{const other=P.create({aliases:['OTHER'],zones:[{id:'local',box:[1,1,2,2]}]});assert.equal(other.evaluate(p,now).state,'no-qualifying-reports');assert.equal(run(p).groups.river.length,1);assert.throws(()=>P.create({aliases:[],zones:[{id:'destination',box:[1,1,2,2]}]}));});
 
 test('river wins in the overlapping reference areas; no inference of a channel passage',()=>{const r=run({...p,vessels:[{...river,lat:44.545,lon:-88.01}]});assert.equal(r.groups.river.length,1);assert.equal(r.groups.bay.length,0);assert.equal(r.forecast,null);});
+
+test('watch plan distinguishes observed river, bay, remote destination, empty and expired evidence',()=>{assert.match(E.watchPlan(run(p)),/CityDeck/);assert.match(E.watchPlan(run({...p,vessels:[bay,remote]})),/river-mouth camera/);assert.match(E.watchPlan(run({...p,vessels:[remote]})),/No arrival time/);assert.match(E.watchPlan(run({...p,vessels:[]})),/not an empty harbor/);assert.match(E.watchPlan(run({...p,checkedAt:iso(31)})),/Reports unavailable/);});
