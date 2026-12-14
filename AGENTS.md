@@ -266,7 +266,8 @@ caught a bug that CI did not. Do them only when they help the work, and never ho
 
 **Vercel:** preview builds are off (`scripts/ignore-docs-build.mjs`); Vercel builds Production
 from `main` only. CI builds and browser-tests its own copy of the site, so no gate needs a
-preview URL. Name a branch `preview/...` only when a person needs one. A push to `main` that touches only
+preview URL. There is no branch-name opt-in: do not push to `preview/...` or any other branch
+to get a Vercel build. A push to `main` that touches only
 files the site never reads (docs, tests, `.github/`, agent and design-system folders, root
 Markdown) skips the production build too; the list is in `scripts/ignore-docs-build.mjs`. The
 read-only checks of the built pages run in CI as `npm run verify:built`, not inside the Vercel

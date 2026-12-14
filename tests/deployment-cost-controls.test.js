@@ -49,11 +49,8 @@ test('only the hub Vercel project builds this repository', () => {
   assert.equal(run({ VERCEL_GIT_COMMIT_REF: 'main' }), 1, 'missing project id builds');
 });
 
-test('Vercel builds production only; previews need a preview/ branch', () => {
-  assert.equal(isSkippedPreview('preview', 'fix/snow-timeline'), true);
-  assert.equal(isSkippedPreview('preview', 'feat/new-tool'), true);
-  assert.equal(isSkippedPreview('preview', undefined), true);
-  assert.equal(isSkippedPreview('preview', 'preview/snow-check'), false);
+test('Vercel builds production only, with no branch-name opt-in for previews', () => {
+  for (const ref of ['fix/snow-timeline', 'feat/new-tool', 'preview/snow-check', undefined]) assert.equal(isSkippedPreview('preview', ref), true, String(ref));
   assert.equal(isSkippedPreview('production', 'main'), false);
   for (const env of [undefined, '', 'development']) assert.equal(isSkippedPreview(env, 'fix/x'), false);
   const run = env => {
@@ -61,7 +58,7 @@ test('Vercel builds production only; previews need a preview/ branch', () => {
     catch (error) { return error.status; }
   };
   assert.equal(run({ VERCEL_PROJECT_ID: HUB_PROJECT_ID, VERCEL_ENV: 'preview', VERCEL_GIT_COMMIT_REF: 'fix/x' }), 0, 'agent preview skips');
-  assert.equal(run({ VERCEL_PROJECT_ID: HUB_PROJECT_ID, VERCEL_ENV: 'preview', VERCEL_GIT_COMMIT_REF: 'preview/x' }), 1, 'opt-in preview builds');
+  assert.equal(run({ VERCEL_PROJECT_ID: HUB_PROJECT_ID, VERCEL_ENV: 'preview', VERCEL_GIT_COMMIT_REF: 'preview/x' }), 0, 'preview/ branch skips too');
   assert.equal(run({ VERCEL_PROJECT_ID: HUB_PROJECT_ID, VERCEL_ENV: 'production', VERCEL_GIT_COMMIT_REF: 'main' }), 1, 'production builds');
 });
 
