@@ -2,51 +2,39 @@
   'use strict';
 
   const DOMAIN = 'reservoir';
-  const LAKES = [
-    { id: 'lake-powell', name: 'Lake Powell', state: 'UT / AZ', ramps: '5 public ramps' },
-    { id: 'lake-travis', name: 'Lake Travis', state: 'Austin, TX', ramps: '5 public ramps' },
-    { id: 'lake-lanier', name: 'Lake Lanier', state: 'Atlanta, GA', ramps: '4 public ramps' },
-    { id: 'lake-tahoe', name: 'Lake Tahoe', state: 'CA / NV', ramps: '3 public ramps' },
-    { id: 'lake-murray', name: 'Lake Murray', state: 'Columbia, SC', ramps: '3 public ramps' },
-    { id: 'lake-allatoona', name: 'Lake Allatoona', state: 'North GA', ramps: '3 public ramps' },
-    { id: 'lake-fork', name: 'Lake Fork', state: 'East TX', ramps: '3 public ramps' },
-    { id: 'lake-conroe', name: 'Lake Conroe', state: 'Houston, TX', ramps: '3 public ramps' },
-    { id: 'lake-ray-hubbard', name: 'Lake Ray Hubbard', state: 'Dallas, TX', ramps: '3 public ramps' },
-    { id: 'lake-buchanan', name: 'Lake Buchanan', state: 'Hill Country, TX', ramps: '3 public ramps' },
-    { id: 'canyon-lake-tx', name: 'Canyon Lake', state: 'New Braunfels, TX', ramps: '3 public ramps' },
-    { id: 'lewisville-lake', name: 'Lewisville Lake', state: 'DFW, TX', ramps: '3 public ramps' },
-    { id: 'sam-rayburn', name: 'Sam Rayburn', state: 'East TX', ramps: '3 public ramps' },
-    { id: 'possum-kingdom', name: 'Possum Kingdom', state: 'Brazos, TX', ramps: '3 public ramps' },
-    { id: 'lake-whitney', name: 'Lake Whitney', state: 'Central TX', ramps: '3 public ramps' },
-    { id: 'lake-champlain', name: 'Lake Champlain', state: 'VT / NY', ramps: '3 public ramps' },
-  ];
+  const LAKE_STORIES = {
+    'lake-powell': 'Glen Canyon’s sandstone walls drop steeply in places and flatten into long shelves in others. At lower pool elevations, Wahweap’s main paved lanes sit high above the water while Stateline Auxiliary and Bullfrog’s north spur carry the lake’s public traffic.',
+    'lake-travis': 'Lake Travis is a flood-control reservoir built to fluctuate 50+ feet between wet springs and Texas summers. Mansfield Dam Park stays open deep into drought, while upper-basin ramps like Pace Bend and Arkansas Bend lose concrete quickly.',
+    'lake-lanier': 'Lake Lanier’s red-clay coves hold steady near full pool most years, yet Corps of Engineers winter drawdowns expose shallow submerged points near upper-lake ramps. Buford Dam and West Bank stay deepest.',
+    'lake-tahoe': 'Tahoe’s natural rim sits at 6,223.00 feet; USGS reports feet above that rim. Below 6,224 feet, shallow sandbars off Lake Forest and Obexer’s shoal out fast while Cave Rock on the steep Nevada shore stays launchable.',
+  };
 
-  const railList = document.getElementById('brRailList');
-  const railFilter = document.getElementById('brFilter');
+  const selLake = document.getElementById('brSpot');
+  const quickBtns = [...document.querySelectorAll('[data-br-quick]')];
   const draftBtns = [...document.querySelectorAll('[data-br-draft]')];
+  const liveCard = document.getElementById('brLiveCard');
   const errEl = document.getElementById('brErr');
-  const verdictEl = document.getElementById('brVerdict');
-  const badgeEl = document.getElementById('brBadge');
-  const updatedEl = document.getElementById('brUpdated');
+  const eyebrowEl = document.getElementById('brEyebrow');
+  const plainEl = document.getElementById('brPlain');
   const headlineEl = document.getElementById('brHeadline');
-  const proseEl = document.getElementById('brProse');
+  const subEl = document.getElementById('brSub');
   const deltaEl = document.getElementById('brDelta');
-  const readingsEl = document.getElementById('brReadings');
+  const factsEl = document.getElementById('brFacts');
+  const freshEl = document.getElementById('brFresh');
+  const refreshBtn = document.getElementById('brRefresh');
+  const storyEl = document.getElementById('brLakeStory');
+  const rampList = document.getElementById('brRampList');
   const xsecTitle = document.getElementById('brXsecTitle');
-  const xsecSub = document.getElementById('brXsecSub');
+  const xsecMeta = document.getElementById('brXsecSub');
   const xsecSvg = document.getElementById('brXsecSvg');
   const whatIfSlider = document.getElementById('brWhatIf');
   const whatIfOut = document.getElementById('brWhatIfOut');
-  const sparkSvg = document.getElementById('brSparkSvg');
-  const trendTitle = document.getElementById('brTrendTitle');
-  const trendCopy = document.getElementById('brTrendCopy');
-  const rampGrid = document.getElementById('brRampGrid');
+  const sourceList = document.getElementById('brSources');
   const authLink = document.getElementById('brAuthLink');
   const saveBtn = document.getElementById('brSave');
   const icsBtn = document.getElementById('brIcs');
   const savedWrap = document.getElementById('brSaved');
 
-  let activeSpot = 'lake-powell';
   let activeDraft = 'bass';
   let activeRampIdx = 0;
   let whatIfOffsetFt = 0;
@@ -60,28 +48,7 @@
     return el;
   };
 
-  function renderRail() {
-    if (!railList) return;
-    const q = String(railFilter?.value || '').trim().toLowerCase();
-    railList.replaceChildren();
-    LAKES.filter((l) => !q || `${l.name} ${l.state}`.toLowerCase().includes(q)).forEach((lake) => {
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'rail-item';
-      btn.setAttribute('aria-pressed', lake.id === activeSpot ? 'true' : 'false');
-      btn.innerHTML = `<span class="rail-name">${esc(lake.name)}</span><span class="rail-meta">${esc(lake.state)} · ${esc(lake.ramps)}</span>`;
-      btn.addEventListener('click', () => {
-        activeSpot = lake.id;
-        whatIfOffsetFt = 0;
-        if (whatIfSlider) whatIfSlider.value = '0';
-        renderRail();
-        load();
-      });
-      railList.append(btn);
-    });
-  }
-
-  function evalRampWithOffset(data, ramp) {
+  function evalRamp(data, ramp) {
     const simElev = data.elevationFt + whatIfOffsetFt;
     const waterOverEndFt = Math.round((simElev - ramp.concreteEndFt) * 100) / 100;
     const marginFt = Math.round((waterOverEndFt - data.requiredClearanceFt) * 100) / 100;
@@ -89,249 +56,200 @@
     let label = 'Launchable';
     if (waterOverEndFt < data.requiredClearanceFt) {
       verdict = 'CLOSED';
-      label = waterOverEndFt <= 0 ? 'High & Dry' : 'Too Shallow';
+      label = waterOverEndFt <= 0 ? 'Out of water' : 'Too shallow';
     } else if (marginFt < 2.0) {
       verdict = 'CAUTION';
-      label = 'Tight Margin';
+      label = 'Tight margin';
     }
     const submergedConcreteFt = waterOverEndFt > 0 ? Math.round(waterOverEndFt / 0.12) : 0;
     return { ...ramp, simElev, waterOverEndFt, marginFt, verdict, label, submergedConcreteFt };
   }
 
-  function drawCrossSection(data, simRamp) {
-    if (!xsecSvg || !simRamp) return;
+  function drawCrossSection(data, ramp) {
+    if (!xsecSvg || !ramp) return;
     xsecSvg.replaceChildren();
-    if (xsecTitle) xsecTitle.textContent = `${simRamp.name} — Concrete Apron Profile`;
-    if (xsecSub) {
-      const simTag = whatIfOffsetFt === 0 ? 'Live USGS elevation' : `Simulated (${whatIfOffsetFt > 0 ? '+' : ''}${whatIfOffsetFt} ft scenario)`;
-      xsecSub.textContent = `${simTag}: ${simRamp.simElev.toFixed(2)} ft · Concrete ends at ${simRamp.concreteEndFt} ft`;
+    if (xsecTitle) xsecTitle.textContent = ramp.name;
+    if (xsecMeta) {
+      xsecMeta.textContent = `${whatIfOffsetFt === 0 ? 'Observed lake surface' : `Simulated (${whatIfOffsetFt > 0 ? '+' : ''}${whatIfOffsetFt} ft)`}: ${ramp.simElev.toFixed(2)} ft · Concrete pad ends at ${ramp.concreteEndFt} ft`;
     }
 
-    const W = 620; const H = 225;
-    const endX = 390; const endY = 152;
-    const pxPerFt = 6.2;
-    const clampedDepth = Math.max(-4.5, Math.min(18, simRamp.waterOverEndFt));
-    const waterY = Math.max(36, Math.min(186, endY - clampedDepth * pxPerFt));
+    const W = 540; const H = 215; const endX = 340; const endY = 148;
+    const pxPerFt = 6.0;
+    const clamped = Math.max(-4.5, Math.min(18, ramp.waterOverEndFt));
+    const waterY = Math.max(36, Math.min(182, endY - clamped * pxPerFt));
 
-    // Archival nautical chart backdrop with subtle elevation hairlines
-    xsecSvg.append(mk('rect', { x: 0, y: 0, width: W, height: H, fill: '#fffefb' }));
-    for (let y = 40; y <= 185; y += 36) {
-      xsecSvg.append(mk('line', { x1: 0, y1: y, x2: W, y2: y, stroke: '#edf0ed', 'stroke-width': 1 }));
-    }
-
-    // Water fill (calm archival lake teal / amber / brick tint)
-    const waterFill = simRamp.verdict === 'OPEN' ? 'rgba(29, 95, 122, 0.22)' : simRamp.verdict === 'CAUTION' ? 'rgba(156, 98, 34, 0.22)' : 'rgba(150, 47, 38, 0.17)';
-    const waterLine = simRamp.verdict === 'OPEN' ? '#1d5f7a' : simRamp.verdict === 'CAUTION' ? '#9c6222' : '#962f26';
+    xsecSvg.append(mk('rect', { x: 0, y: 0, width: W, height: H, fill: '#fff' }));
+    const waterFill = ramp.verdict === 'OPEN' ? 'rgba(25, 86, 114, 0.20)' : ramp.verdict === 'CAUTION' ? 'rgba(154, 83, 25, 0.20)' : 'rgba(154, 47, 47, 0.16)';
+    const waterStroke = ramp.verdict === 'OPEN' ? '#195672' : ramp.verdict === 'CAUTION' ? '#9a5319' : '#9a2f2f';
     xsecSvg.append(mk('rect', { x: 0, y: waterY, width: W, height: H - waterY, fill: waterFill }));
-    xsecSvg.append(mk('line', { x1: 0, y1: waterY, x2: W, y2: waterY, stroke: waterLine, 'stroke-width': 2.2 }));
-    xsecSvg.append(mk('text', { x: W - 12, y: waterY - 7, fill: waterLine, 'font-size': 11, 'font-weight': 700, 'text-anchor': 'end' }, `Water surface: ${simRamp.simElev.toFixed(2)} ft`));
+    xsecSvg.append(mk('line', { x1: 0, y1: waterY, x2: W, y2: waterY, stroke: waterStroke, 'stroke-width': 2.4 }));
+    xsecSvg.append(mk('text', { x: W - 10, y: waterY - 7, fill: waterStroke, 'font-size': 11, 'font-weight': 700, 'text-anchor': 'end' }, `Water ${ramp.simElev.toFixed(2)} ft`));
 
-    // Concrete ramp slab + drop-off lakebed
-    xsecSvg.append(mk('polygon', { points: `0,36 ${endX},${endY} ${endX},${H} 0,${H}`, fill: '#d6d4cc' }));
-    xsecSvg.append(mk('line', { x1: 0, y1: 36, x2: endX, y2: endY, stroke: '#4a555b', 'stroke-width': 4 }));
-    xsecSvg.append(mk('polygon', { points: `${endX},${endY} ${endX + 18},186 ${W},194 ${W},${H} ${endX},${H}`, fill: '#bfb9ad' }));
+    xsecSvg.append(mk('polygon', { points: `0,36 ${endX},${endY} ${endX},${H} 0,${H}`, fill: '#d9ddd7' }));
+    xsecSvg.append(mk('line', { x1: 0, y1: 36, x2: endX, y2: endY, stroke: '#3c4a44', 'stroke-width': 4 }));
+    xsecSvg.append(mk('polygon', { points: `${endX},${endY} ${endX + 16},182 ${W},190 ${W},${H} ${endX},${H}`, fill: '#c2c5bd' }));
 
-    // Concrete end marker
-    xsecSvg.append(mk('circle', { cx: endX, cy: endY, r: 5.5, fill: '#9c6222', stroke: '#fffefb', 'stroke-width': 2 }));
-    xsecSvg.append(mk('text', { x: endX + 12, y: endY + 12, fill: '#162c38', 'font-size': 11, 'font-weight': 700 }, `Concrete apron ends (${simRamp.concreteEndFt} ft)`));
-    xsecSvg.append(mk('text', { x: endX + 12, y: endY + 26, fill: '#5b676e', 'font-size': 10 }, 'Unpaved mud / rock drop-off beyond here'));
+    xsecSvg.append(mk('circle', { cx: endX, cy: endY, r: 5.5, fill: '#9a5319', stroke: '#fff', 'stroke-width': 2 }));
+    xsecSvg.append(mk('text', { x: endX + 10, y: endY + 11, fill: '#17211d', 'font-size': 10.5, 'font-weight': 700 }, `Concrete ends (${ramp.concreteEndFt} ft)`));
+    xsecSvg.append(mk('text', { x: endX + 10, y: endY + 25, fill: '#5a665f', 'font-size': 9.5 }, 'Unpaved drop-off ledge'));
 
-    // Minimum required draft line
     const reqY = endY - data.requiredClearanceFt * pxPerFt;
-    xsecSvg.append(mk('line', { x1: endX - 80, y1: reqY, x2: endX + 35, y2: reqY, stroke: '#1f6848', 'stroke-width': 1.5, 'stroke-dasharray': '4 3' }));
-    xsecSvg.append(mk('text', { x: endX - 85, y: reqY + 4, fill: '#1f6848', 'font-size': 10.5, 'font-weight': 700, 'text-anchor': 'end' }, `Min ${data.requiredClearanceFt} ft needed for your boat`));
+    xsecSvg.append(mk('line', { x1: endX - 74, y1: reqY, x2: endX + 32, y2: reqY, stroke: '#1f5d47', 'stroke-width': 1.5, 'stroke-dasharray': '4 3' }));
+    xsecSvg.append(mk('text', { x: endX - 78, y: reqY + 4, fill: '#1f5d47', 'font-size': 10, 'font-weight': 700, 'text-anchor': 'end' }, `${data.requiredClearanceFt} ft needed`));
 
-    // Boat trailer silhouette sitting cleanly on the ramp slope at the waterline
-    const hitX = Math.max(60, Math.min(endX - 36, ((waterY - 36) / (endY - 36)) * endX));
+    const hitX = Math.max(55, Math.min(endX - 34, ((waterY - 36) / (endY - 36)) * endX));
     const hitY = 36 + (hitX / endX) * (endY - 36);
-    xsecSvg.append(mk('rect', { x: hitX - 38, y: hitY - 22, width: 56, height: 12, rx: 3, fill: '#16374a', transform: `rotate(16.5 ${hitX} ${hitY})` }));
-    xsecSvg.append(mk('circle', { cx: hitX - 10, cy: hitY - 3, r: 5, fill: '#fffefb', stroke: '#16374a', 'stroke-width': 2.2 }));
+    xsecSvg.append(mk('rect', { x: hitX - 34, y: hitY - 21, width: 52, height: 11, rx: 3, fill: '#17211d', transform: `rotate(18 ${hitX} ${hitY})` }));
+    xsecSvg.append(mk('circle', { cx: hitX - 8, cy: hitY - 3, r: 4.8, fill: '#fff', stroke: '#17211d', 'stroke-width': 2.2 }));
 
-    // Plain-English bottom caption bar
-    const caption = simRamp.waterOverEndFt > 0
-      ? `About ${simRamp.submergedConcreteFt} ft of concrete stays underwater ahead of the drop-off (${simRamp.marginFt >= 0 ? `+${simRamp.marginFt.toFixed(1)} ft safety margin` : `${Math.abs(simRamp.marginFt).toFixed(1)} ft short of your boat’s clearance`}).`
-      : `Water sits ${Math.abs(simRamp.waterOverEndFt).toFixed(1)} ft below the bottom of the concrete slab — this ramp is out of the water.`;
-    xsecSvg.append(mk('rect', { x: 0, y: H - 26, width: W, height: 26, fill: 'rgba(246, 245, 240, 0.92)' }));
-    xsecSvg.append(mk('text', { x: 12, y: H - 9, fill: '#162c38', 'font-size': 11, 'font-weight': 600 }, caption));
+    const msg = ramp.waterOverEndFt > 0
+      ? `Roughly ${ramp.submergedConcreteFt} ft of concrete runs underwater before the drop-off (${ramp.marginFt >= 0 ? `+${ramp.marginFt.toFixed(1)} ft to spare` : `${Math.abs(ramp.marginFt).toFixed(1)} ft too shallow`}).`
+      : `Water sits ${Math.abs(ramp.waterOverEndFt).toFixed(1)} ft below the bottom of the concrete apron.`;
+    xsecSvg.append(mk('rect', { x: 0, y: H - 25, width: W, height: 25, fill: 'rgba(246, 243, 235, 0.94)' }));
+    xsecSvg.append(mk('text', { x: 10, y: H - 8, fill: '#17211d', 'font-size': 10.5, 'font-weight': 600 }, msg));
   }
 
-  function drawSpark(data) {
-    if (!sparkSvg || !data.history?.length) return;
-    sparkSvg.replaceChildren();
-    const pts = data.history;
-    const vals = pts.map((p) => p.elevFt);
-    const minV = Math.min(...vals); const maxV = Math.max(...vals);
-    const pad = Math.max(0.15, (maxV - minV) * 0.25);
-    const lo = minV - pad; const hi = maxV + pad;
-    const W = 280; const H = 68;
-    const mapX = (i) => 10 + (i / Math.max(1, pts.length - 1)) * (W - 20);
-    const mapY = (v) => 10 + (1 - (v - lo) / Math.max(0.05, hi - lo)) * (H - 20);
-    const d = pts.map((p, i) => `${i === 0 ? 'M' : 'L'}${mapX(i).toFixed(1)},${mapY(p.elevFt).toFixed(1)}`).join(' ');
-    sparkSvg.append(mk('path', { d, fill: 'none', stroke: '#1d5f7a', 'stroke-width': 2.4 }));
-    sparkSvg.append(mk('circle', { cx: mapX(pts.length - 1), cy: mapY(vals[vals.length - 1]), r: 3.5, fill: '#fffefb', stroke: '#1d5f7a', 'stroke-width': 2 }));
-
-    if (trendTitle) {
-      trendTitle.textContent = data.trend30dFt !== null
-        ? `30-day lake trend: ${data.trend30dFt >= 0 ? 'up' : 'down'} ${Math.abs(data.trend30dFt).toFixed(2)} ft`
-        : `7-day lake trend: ${data.trend7dFt >= 0 ? 'up' : 'down'} ${Math.abs(data.trend7dFt).toFixed(2)} ft`;
-    }
-    if (trendCopy) {
-      const rate = data.dailyRateFt;
-      trendCopy.textContent = Number.isFinite(rate)
-        ? Math.abs(rate) < 0.02
-          ? 'Water elevation has been holding steady over the past month.'
-          : rate < 0
-            ? `Drawing down roughly ${Math.abs(rate).toFixed(2)} ft per day — double-check tight ramps before weekend trips.`
-            : `Rising roughly +${rate.toFixed(2)} ft per day from recent inflows.`
-        : 'Live 7-day USGS elevation curve.';
-    }
-  }
-
-  function renderSimulatedView() {
+  function renderView() {
     if (!lastData) return;
     const data = lastData;
-    const simRamps = (data.ramps || []).map((r) => evalRampWithOffset(data, r));
-    activeRampIdx = Math.min(activeRampIdx, Math.max(0, simRamps.length - 1));
+    const ramps = (data.ramps || []).map((r) => evalRamp(data, r)).sort((a, b) => b.waterOverEndFt - a.waterOverEndFt);
+    activeRampIdx = Math.min(activeRampIdx, Math.max(0, ramps.length - 1));
+    const open = ramps.filter((r) => r.verdict === 'OPEN');
+    const caution = ramps.filter((r) => r.verdict === 'CAUTION');
+    const best = ramps[0];
 
-    const openRamps = simRamps.filter((r) => r.verdict === 'OPEN');
-    const cautionRamps = simRamps.filter((r) => r.verdict === 'CAUTION');
-    const bestRamp = [...simRamps].sort((a, b) => b.waterOverEndFt - a.waterOverEndFt)[0];
-
-    let simStatus = openRamps.length ? 'GO' : cautionRamps.length ? 'CAUTION' : 'NO-GO';
-    if (data.isStale && simStatus === 'GO') simStatus = 'CAUTION';
-
-    if (verdictEl) verdictEl.setAttribute('data-status', simStatus);
-    if (badgeEl) {
-      badgeEl.textContent = whatIfOffsetFt !== 0
-        ? `What-if scenario (${whatIfOffsetFt > 0 ? '+' : ''}${whatIfOffsetFt} ft)`
-        : data.isStale ? 'Gauge delayed — confirm locally'
-          : simStatus === 'GO' ? 'Ramps launchable today'
-            : simStatus === 'CAUTION' ? 'Tight clearance — choose ramp carefully'
-              : 'Drawdown closed for this boat class';
+    const state = data.isStale ? 'verify' : open.length ? 'go' : caution.length ? 'verify' : 'stop';
+    if (liveCard) liveCard.setAttribute('data-state', state);
+    if (eyebrowEl) {
+      eyebrowEl.textContent = whatIfOffsetFt !== 0
+        ? `${data.name} · What-if scenario (${whatIfOffsetFt > 0 ? '+' : ''}${whatIfOffsetFt} ft)`
+        : `${data.name} (${data.state}) · Live USGS elevation`;
+    }
+    if (plainEl) {
+      plainEl.textContent = data.isStale
+        ? 'Gauge reading is delayed — verify locally before trailering'
+        : open.length
+          ? `${open.length} of ${ramps.length} tracked ramps are launchable`
+          : caution.length
+            ? 'No wide-margin ramps open — tight concrete clearance only'
+            : 'Drawdown closed for this boat draft';
     }
     if (headlineEl) {
-      if (openRamps.length === simRamps.length) {
-        headlineEl.textContent = `All ${simRamps.length} tracked ramps on ${data.name} have comfortable water for your boat.`;
-      } else if (openRamps.length > 0) {
-        headlineEl.textContent = `${openRamps.length} of ${simRamps.length} ramps on ${data.name} are launchable — head to ${bestRamp.name} for the deepest apron.`;
-      } else if (cautionRamps.length > 0) {
-        headlineEl.textContent = `No wide-margin ramps open; ${bestRamp.name} is your best tight-margin option (${bestRamp.waterOverEndFt.toFixed(1)} ft over concrete).`;
-      } else {
-        headlineEl.textContent = `Every tracked concrete ramp on ${data.name} is too shallow or high-and-dry for this boat draft.`;
-      }
+      headlineEl.textContent = open.length
+        ? `Head to ${best.name} (${best.waterOverEndFt.toFixed(1)} ft over the concrete end).`
+        : caution.length
+          ? `${best.name} is the deepest option left, with ${best.waterOverEndFt.toFixed(1)} ft over the slab.`
+          : `All ${ramps.length} tracked ramps sit below the ${data.requiredClearanceFt} ft draft threshold.`;
     }
-    if (proseEl) {
-      proseEl.textContent = bestRamp
-        ? `At ${(data.elevationFt + whatIfOffsetFt).toFixed(2)} ft, ${bestRamp.name} carries ${bestRamp.waterOverEndFt >= 0 ? `${bestRamp.waterOverEndFt.toFixed(1)} ft of water over the end of its slab (~${bestRamp.submergedConcreteFt} ft of submerged concrete)` : `no water over the slab`}. Tap any ramp card below to inspect its exact profile.`
-        : '';
+    if (subEl) {
+      subEl.textContent = LAKE_STORIES[data.reservoirId]
+        || `At ${(data.elevationFt + whatIfOffsetFt).toFixed(2)} ft, compare each ramp's remaining submerged concrete run below before backing down.`;
+    }
+    if (storyEl) {
+      storyEl.textContent = data.trend30dFt !== null
+        ? `Over the past 30 days, ${data.name} moved ${data.trend30dFt >= 0 ? 'up' : 'down'} ${Math.abs(data.trend30dFt).toFixed(2)} ft (${data.dailyRateFt >= 0 ? '+' : ''}${data.dailyRateFt.toFixed(2)} ft/day). Drag the what-if slider beside the ramp diagram to see which launches hold up if the lake shifts before your trip.`
+        : `Compare every tracked public ramp below, deepest water first, and click any ramp to inspect its concrete apron.`;
     }
 
-    if (readingsEl) {
+    if (factsEl) {
       const elev = data.elevationFt + whatIfOffsetFt;
       const diff = elev - data.fullPoolFt;
-      readingsEl.innerHTML = [
-        ['Water Elevation', `${elev.toFixed(2)} ft`, whatIfOffsetFt ? 'Simulated level' : `USGS #${data.usgsSite}`],
-        ['Below Full Pool', `${diff >= 0 ? '+' : ''}${diff.toFixed(1)} ft`, `Full pool ${data.fullPoolFt} ft`],
-        ['7-Day Change', `${data.trend7dFt >= 0 ? '+' : ''}${data.trend7dFt.toFixed(2)} ft`, data.trendDir],
-        ['Launchable Now', `${openRamps.length} open`, `${simRamps.length - openRamps.length} tight or dry`],
-      ].map(([k, v, sub]) => `<div class="reading"><dt>${esc(k)}</dt><dd>${esc(v)}</dd><small>${esc(sub)}</small></div>`).join('');
+      factsEl.innerHTML = [
+        ['Lake elevation', `${elev.toFixed(2)} ft`, whatIfOffsetFt ? 'What-if test' : `Full pool ${data.fullPoolFt} ft`],
+        ['Vs. full pool', `${diff >= 0 ? '+' : ''}${diff.toFixed(1)} ft`, `${data.trendDir} (${data.trend7dFt >= 0 ? '+' : ''}${data.trend7dFt.toFixed(2)} ft / 7d)`],
+        ['Deepest ramp', best ? `${best.waterOverEndFt >= 0 ? '+' : ''}${best.waterOverEndFt.toFixed(1)} ft` : '—', best ? best.name : ''],
+        ['Your boat draft', `${data.requiredClearanceFt} ft min`, `${open.length} open · ${ramps.length - open.length} tight/dry`],
+      ].map(([k, v, sm]) => `<div class="fact"><span>${esc(k)}</span><strong>${esc(v)}</strong><small>${esc(sm)}</small></div>`).join('');
     }
 
     if (whatIfOut) {
-      whatIfOut.textContent = whatIfOffsetFt === 0 ? 'Live level today' : `${whatIfOffsetFt > 0 ? '+' : ''}${whatIfOffsetFt} ft from today`;
+      whatIfOut.textContent = whatIfOffsetFt === 0 ? 'Today’s live level' : `${whatIfOffsetFt > 0 ? '+' : ''}${whatIfOffsetFt} ft from today`;
     }
 
-    if (rampGrid) {
-      rampGrid.replaceChildren();
-      simRamps.forEach((r, idx) => {
+    if (rampList) {
+      rampList.replaceChildren();
+      ramps.forEach((r, idx) => {
         const btn = document.createElement('button');
         btn.type = 'button';
-        btn.className = 'ramp-card';
+        btn.className = 'br-ramp-card';
+        btn.setAttribute('data-st', r.verdict);
         btn.setAttribute('aria-pressed', idx === activeRampIdx ? 'true' : 'false');
         const cls = r.verdict === 'OPEN' ? 'open' : r.verdict === 'CAUTION' ? 'caution' : 'closed';
-        const barCol = r.verdict === 'OPEN' ? '#1f6848' : r.verdict === 'CAUTION' ? '#9c6222' : '#962f26';
-        const pct = Math.max(4, Math.min(100, Math.round(((r.waterOverEndFt + 4) / 24) * 100)));
-        const depthTxt = r.waterOverEndFt >= 0
-          ? `${r.waterOverEndFt.toFixed(1)} ft over concrete end · ${r.lanes} lanes`
-          : `${Math.abs(r.waterOverEndFt).toFixed(1)} ft above water · high & dry`;
-        btn.innerHTML = `<div class="ramp-top"><span class="ramp-name">${esc(r.name)}</span><span class="ramp-st ${cls}">${esc(r.label)}</span></div>
-          <div class="ramp-depth">${esc(depthTxt)}</div>
-          <div class="ramp-meter"><div class="ramp-meter-fill" style="width:${pct}%;background:${barCol}"></div></div>
-          <div class="ramp-note">${esc(r.note)}</div>`;
-        btn.addEventListener('click', () => {
-          activeRampIdx = idx;
-          renderSimulatedView();
-        });
-        rampGrid.append(btn);
+        const sub = r.waterOverEndFt > 0
+          ? `${r.waterOverEndFt.toFixed(1)} ft over concrete end (~${r.submergedConcreteFt} ft underwater run · ${r.lanes} lanes)`
+          : `${Math.abs(r.waterOverEndFt).toFixed(1)} ft above water — ramp apron is dry`;
+        btn.innerHTML = `<div class="br-ramp-top"><strong>${esc(r.name)}</strong><span class="br-chip ${cls}">${esc(r.label)}</span></div><div class="br-ramp-sub">${esc(sub)}</div><div class="br-ramp-note">${esc(r.note)}</div>`;
+        btn.addEventListener('click', () => { activeRampIdx = idx; renderView(); });
+        rampList.append(btn);
       });
     }
-    drawCrossSection(data, simRamps[activeRampIdx]);
+    drawCrossSection(data, ramps[activeRampIdx]);
   }
 
   function renderSaved() {
     if (!savedWrap || !window.FieldStateKit) return;
     const list = window.FieldStateKit.readSaved(DOMAIN);
     savedWrap.replaceChildren();
-    if (!list.length) {
-      const span = document.createElement('span');
-      span.style.cssText = 'font-size:0.83rem;color:#4a606c;';
-      span.textContent = 'Save your home lake to see how much it rose or dropped on your next visit (stored on this device only).';
-      savedWrap.append(span);
-      return;
-    }
     list.forEach((item) => {
       const chip = document.createElement('span');
       chip.className = 'saved-chip';
       const go = document.createElement('button');
       go.type = 'button';
       go.textContent = item.label;
-      go.addEventListener('click', () => { activeSpot = item.id; renderRail(); load(); });
+      go.addEventListener('click', () => { if (selLake) selLake.value = item.id; syncQuick(); load(); });
       const rm = document.createElement('button');
       rm.type = 'button';
-      rm.setAttribute('aria-label', `Forget ${item.label}`);
+      rm.setAttribute('aria-label', `Remove ${item.label}`);
       rm.textContent = '×';
-      rm.addEventListener('click', () => {
-        window.FieldStateKit.writeSaved(DOMAIN, list.filter((x) => x.id !== item.id));
-        renderSaved();
-      });
+      rm.addEventListener('click', () => { window.FieldStateKit.writeSaved(DOMAIN, list.filter((x) => x.id !== item.id)); renderSaved(); });
       chip.append(go, rm);
       savedWrap.append(chip);
     });
   }
 
+  function syncQuick() {
+    const val = selLake?.value || 'lake-powell';
+    quickBtns.forEach((b) => b.setAttribute('aria-pressed', b.dataset.brQuick === val ? 'true' : 'false'));
+  }
+
   async function load() {
     if (errEl) { errEl.hidden = true; errEl.textContent = ''; }
+    const id = selLake?.value || 'lake-powell';
     try {
-      const resp = await fetch(`/api/fieldstate-live?domain=reservoir&id=${encodeURIComponent(activeSpot)}&draft=${encodeURIComponent(activeDraft)}`);
+      const resp = await fetch(`/api/fieldstate-live?domain=reservoir&id=${encodeURIComponent(id)}&draft=${encodeURIComponent(activeDraft)}`, { cache: 'no-store' });
       const data = await resp.json();
       if (!resp.ok || data.error) throw new Error(data.error || `HTTP ${resp.status}`);
       lastData = data;
       activeRampIdx = 0;
 
-      if (updatedEl) {
-        updatedEl.textContent = data.observedAt
-          ? `USGS ${data.usgsSite} · Read ${String(data.observedAt).slice(0, 16).replace('T', ' ')}`
-          : `USGS ${data.usgsSite}`;
+      if (freshEl) {
+        freshEl.textContent = `USGS station ${data.usgsSite} · Observed ${data.observedAt ? String(data.observedAt).slice(0, 16).replace('T', ' ') : 'live'} · Checked ${String(data.checkedAt || '').slice(11, 16)} UTC`;
       }
       if (authLink && data.authorityUrl) authLink.href = data.authorityUrl;
-
+      if (sourceList) {
+        sourceList.innerHTML = `<li><strong>USGS NWIS Reservoir Gauge #${esc(data.usgsSite)}</strong><span>15-minute live water surface elevation &amp; 30-day daily values</span><em>Observed</em></li>
+          <li><strong>Published Ramp Benchmarks</strong><span>Concrete apron-end elevations from NPS, USACE, LCRA, and state parks</span><em>Reference</em></li>`;
+      }
       if (deltaEl && window.FieldStateKit) {
         const d = window.FieldStateKit.recordAndReadDelta(DOMAIN, data.reservoirId, data.elevationFt, 'ft');
-        if (d) { deltaEl.hidden = false; deltaEl.textContent = d.text; }
-        else deltaEl.hidden = true;
+        if (d) { deltaEl.hidden = false; deltaEl.textContent = d.text; } else deltaEl.hidden = true;
       }
-
-      drawSpark(data);
-      renderSimulatedView();
+      renderView();
     } catch (e) {
-      if (errEl) {
-        errEl.hidden = false;
-        errEl.textContent = `The live USGS lake gauge did not respond (${e.message}). You can still compare deepest concrete ramp benchmarks in the table below.`;
-      }
+      if (errEl) { errEl.hidden = false; errEl.textContent = `Live USGS elevation did not respond (${e.message}). Official ramp benchmarks remain in the reference table below.`; }
     }
   }
 
-  railFilter?.addEventListener('input', renderRail);
+  selLake?.addEventListener('change', () => { whatIfOffsetFt = 0; if (whatIfSlider) whatIfSlider.value = '0'; syncQuick(); load(); });
+  quickBtns.forEach((b) => {
+    b.addEventListener('click', () => {
+      if (selLake) selLake.value = b.dataset.brQuick;
+      whatIfOffsetFt = 0;
+      if (whatIfSlider) whatIfSlider.value = '0';
+      syncQuick();
+      load();
+    });
+  });
   draftBtns.forEach((b) => {
     b.addEventListener('click', () => {
       activeDraft = b.dataset.brDraft || 'bass';
@@ -339,10 +257,8 @@
       load();
     });
   });
-  whatIfSlider?.addEventListener('input', () => {
-    whatIfOffsetFt = Number(whatIfSlider.value) || 0;
-    renderSimulatedView();
-  });
+  whatIfSlider?.addEventListener('input', () => { whatIfOffsetFt = Number(whatIfSlider.value) || 0; renderView(); });
+  refreshBtn?.addEventListener('click', load);
   saveBtn?.addEventListener('click', () => {
     if (!window.FieldStateKit || !lastData) return;
     const list = window.FieldStateKit.readSaved(DOMAIN).filter((x) => x.id !== lastData.reservoirId);
@@ -356,7 +272,7 @@
     nextDay.setHours(8, 0, 0, 0);
     window.FieldStateKit.downloadIcs({
       title: `Check ${lastData.name} boat ramps before trailering`,
-      description: `Recheck USGS ${lastData.usgsSite} elevation (last read ${lastData.elevationFt} ft) at https://chrisizworski.com/boat-ramp-water-level-usability/?spot=${lastData.reservoirId}`,
+      description: `Recheck USGS ${lastData.usgsSite} (last read ${lastData.elevationFt} ft) at https://chrisizworski.com/boat-ramp-water-level-usability/?spot=${lastData.reservoirId}`,
       location: `${lastData.name}, ${lastData.state}`,
       startDate: nextDay,
       durationMinutes: 30,
@@ -365,8 +281,8 @@
   });
 
   const urlSpot = new URLSearchParams(location.search).get('spot');
-  if (urlSpot && LAKES.some((l) => l.id === urlSpot)) activeSpot = urlSpot;
-  renderRail();
+  if (urlSpot && selLake && [...selLake.options].some((o) => o.value === urlSpot)) selLake.value = urlSpot;
+  syncQuick();
   renderSaved();
   load();
 })();

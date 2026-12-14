@@ -40,9 +40,10 @@
     const key = `ciz:fieldstate:last:${domain}:${spotId}`;
     let prev = null;
     try {
-      prev = window.CizMemory ? window.CizMemory.get(key) : JSON.parse(localStorage.getItem(key) || 'null');
+      const hasKv = window.CizMemory && typeof window.CizMemory.get === 'function' && typeof window.CizMemory.set === 'function';
+      prev = hasKv ? window.CizMemory.get(key) : JSON.parse(localStorage.getItem(key) || 'null');
       const next = { val: metricVal, at: new Date().toISOString() };
-      if (window.CizMemory) window.CizMemory.set(key, next);
+      if (hasKv) window.CizMemory.set(key, next);
       else localStorage.setItem(key, JSON.stringify(next));
     } catch {}
     if (!prev || !Number.isFinite(Number(prev.val)) || !Number.isFinite(Number(metricVal))) return null;
@@ -60,7 +61,8 @@
   function readSaved(domain) {
     const key = `ciz:fieldstate:${domain}:v1`;
     try {
-      const raw = window.CizMemory ? window.CizMemory.get(key) : JSON.parse(localStorage.getItem(key) || '[]');
+      const hasKv = window.CizMemory && typeof window.CizMemory.get === 'function';
+      const raw = hasKv ? window.CizMemory.get(key) : JSON.parse(localStorage.getItem(key) || '[]');
       return Array.isArray(raw) ? raw : [];
     } catch { return []; }
   }
@@ -68,7 +70,8 @@
   function writeSaved(domain, list) {
     const key = `ciz:fieldstate:${domain}:v1`;
     try {
-      if (window.CizMemory) window.CizMemory.set(key, list);
+      const hasKv = window.CizMemory && typeof window.CizMemory.set === 'function';
+      if (hasKv) window.CizMemory.set(key, list);
       else localStorage.setItem(key, JSON.stringify(list));
     } catch {}
   }

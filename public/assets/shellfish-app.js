@@ -1,318 +1,413 @@
-(() => {
+(function () {
   'use strict';
 
-  const DOMAIN = 'shellfish';
-  const ESTUARIES = [
-    { id: 'newport-yaquina-or', name: 'Newport — Yaquina Bay', meta: 'OR · Dungeness & Gaper Clams', bait: 'Raw chicken legs, turkey backs, or mink/shad', soak: 'Pull crab rings every 15–20 min at high slack', gear: 'Crab gauge (5¾" OR male), shellfish license' },
-    { id: 'tillamook-garibaldi-or', name: 'Tillamook / Garibaldi Bay', meta: 'OR · Dungeness & Cockles', bait: 'Chicken drumsticks or herring in mesh bags', soak: '15–20 min ring soaks around high-tide turn', gear: 'Weighted rings near Garibaldi channel markers' },
-    { id: 'coos-bay-or', name: 'Coos Bay — Charleston Pier', meta: 'OR · Dungeness & Red Rock', bait: 'Fresh fish carcasses, squid, or chicken', soak: '15–25 min soaks; strongest bite 1h pre-high', gear: 'Heavy weighted trap for outer-bay current' },
-    { id: 'puget-sound-wa', name: 'Puget Sound / Hood Canal', meta: 'WA · Dungeness & Manila Clams', bait: 'Salmon heads, mackerel, or chicken backs', soak: '45–60 min pot soak (verify WA open sub-areas)', gear: 'Rot-cord escape hatch + 6¼" WA crab gauge' },
-    { id: 'long-beach-wa', name: 'Long Beach & Willapa Bay', meta: 'WA · Pacific Razor Clams', bait: 'Clam gun or narrow shovel (approved WDFW digs)', soak: 'Dig 1–2 hrs before dead low on surf-washed sand', gear: 'Headlamp (fall/winter), bucket, WDFW license' },
-    { id: 'humboldt-bay-ca', name: 'Humboldt Bay & Trinidad', meta: 'CA · Dungeness & Clams', bait: 'Squid, sardines, or chicken', soak: '20 min hoop-net pulls at high slack', gear: 'CDFW crab gauge + current biotoxin check' },
-    { id: 'chesapeake-annapolis-md', name: 'Chesapeake — Annapolis', meta: 'MD · Atlantic Blue Crab', bait: 'Chicken necks tied on twine or razor clams', soak: 'Handline slow pull + dip net along shallow piers', gear: '5"–5¼" hard-shell gauge; release sponge females' },
-    { id: 'delaware-bay-lewes-de', name: 'Delaware Bay — Lewes', meta: 'DE · Blue Crab & Hard Clams', bait: 'Chicken necks or bunker on handlines/traps', soak: 'Work pier pilings 1h before through 1h after high', gear: 'Long-handle dip net + cooler with damp burlap' },
-    { id: 'barnegat-nj', name: 'Barnegat & Atlantic City', meta: 'NJ · Blue Crab & Hard Clams', bait: 'Bunker (menhaden) or chicken legs', soak: 'Pull collapsible box traps every 10–15 min', gear: '4½" NJ point-to-point gauge + crab tongs' },
-    { id: 'outer-banks-nc', name: 'Outer Banks — Pamlico', meta: 'NC · Blue Crab & Sound Clams', bait: 'Chicken necks on weighted string lines', soak: 'Shallow sound piers & marsh bulkheads at slack', gear: 'Long net, 5" NC gauge, sunscreen & bug spray' },
-    { id: 'charleston-sc', name: 'Charleston / Folly Creek', meta: 'SC · Blue Crab & Oysters', bait: 'Chicken necks in basket traps or handlines', soak: 'Flooding creek edges 90 min before high slack', gear: '5" SC gauge + oyster knife/gloves in season' },
-    { id: 'tybee-savannah-ga', name: 'Tybee / Savannah Marshes', meta: 'GA · Marsh Blue Crab', bait: 'Chicken backs or turkey necks', soak: 'High-slack tidal creeks & floating docks', gear: '5" GA carapace gauge + weighted drop nets' },
-    { id: 'galveston-tx', name: 'Galveston & Rollover Pass', meta: 'TX · Gulf Blue Crab', bait: 'Chicken necks or shad on twine lines', soak: 'Steady slow pull on calm slack-water mornings', gear: '5" TX gauge + TPWD saltwater stamp' },
-    { id: 'casco-bay-me', name: 'Casco Bay / Portland', meta: 'ME · Soft-Shell Clams & Crab', bait: 'Short-tine clam hoe on exposed mudflats', soak: 'Dig 2 hrs before dead low on open municipal flats', gear: 'Town shellfish permit + mandatory red-tide check' },
-  ];
-
-  const railList = document.getElementById('sfRailList');
-  const railFilter = document.getElementById('sfFilter');
-  const modeBtns = [...document.querySelectorAll('[data-sf-mode]')];
-  const errEl = document.getElementById('sfErr');
-  const ringSvg = document.getElementById('sfRingSvg');
-  const ringLbl = document.getElementById('sfRingLbl');
-  const verdictEl = document.getElementById('sfVerdict');
-  const badgeEl = document.getElementById('sfBadge');
-  const stampEl = document.getElementById('sfStamp');
-  const headlineEl = document.getElementById('sfHeadline');
-  const subEl = document.getElementById('sfSub');
-  const deltaEl = document.getElementById('sfDelta');
-  const tempLbl = document.getElementById('sfTempLbl');
-  const tempVal = document.getElementById('sfTempVal');
-  const tempPin = document.getElementById('sfTempPin');
-  const tempZones = document.getElementById('sfTempZones');
-  const gearBait = document.getElementById('sfGearBait');
-  const gearSoak = document.getElementById('sfGearSoak');
-  const gearKit = document.getElementById('sfGearKit');
-  const stageTitle = document.getElementById('sfStageTitle');
-  const stageMeta = document.getElementById('sfStageMeta');
-  const velSvg = document.getElementById('sfVelSvg');
-  const slackGrid = document.getElementById('sfSlackGrid');
-  const bioLink = document.getElementById('sfBioLink');
-  const saveBtn = document.getElementById('sfSave');
-  const icsBtn = document.getElementById('sfIcs');
-  const savedWrap = document.getElementById('sfSaved');
-
-  let activeSpot = 'newport-yaquina-or';
-  let activeMode = 'crab';
-  let lastData = null;
-
-  const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  const mk = (tag, attrs = {}, text = null) => {
-    const el = document.createElementNS('http://www.w3.org/2000/svg', tag);
-    for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, String(v));
-    if (text !== null) el.textContent = String(text);
-    return el;
+  var BAY_NOTES = {
+    'newport-yaquina-or': {
+      story: 'Yaquina Bay’s public fishing pier sits right beside the deep ocean channel under the Highway 101 bridge. Cold Pacific water floods in on the rising tide, carrying Dungeness crab up onto the sandy flats — and because the current rips hard at mid-tide, the two hours around high slack are when pots stay flat and rings produce.',
+      bait: 'Raw chicken drumsticks, turkey necks, or shad carcasses clipped tightly inside a mesh bait cage.',
+      soak: 'Pull rings every 12 to 15 minutes during the 90 minutes leading up to high slack; soak weighted traps 30 to 45 minutes.',
+      kit: 'Oregon shellfish license, crab gauge (5¾" male Dungeness minimum), heavy rubber gloves, and a five-gallon cooler.',
+    },
+    'tillamook-garibaldi-or': {
+      story: 'Garibaldi’s marina and jetty channel flush fast with five-river runoff. After heavy coastal rain, fresh water pushes Dungeness toward the saltier ocean mouth; dry stretches with high slack water bring crabs back inside the bay.',
+      bait: 'Fresh mink or chicken backs wired flat so seals cannot steal the whole bag.',
+      soak: 'Time your drop for the last hour of incoming flood through the first 45 minutes of ebb.',
+      kit: 'Oregon shellfish license, caliper gauge, clam rake for cockles on minus-tide flats, and boot waders.',
+    },
+    'coos-bay-or': {
+      story: 'Charleston’s docks and the lower Coos Bay channel stay saltier than smaller Oregon estuaries even after autumn storms, making it one of the most reliable cold-water Dungeness piers on the coast.',
+      bait: 'Chicken legs, tuna scraps, or squid tied into a bait bag.',
+      soak: 'Check folding rings every 15 minutes right across the high-slack turn.',
+      kit: 'Oregon shellfish license, 5¾" Dungeness gauge, and rope rated for strong pier tide swing.',
+    },
+    'puget-sound-wa': {
+      story: 'Puget Sound’s twelve-foot tidal swings turn piers and boat channels into moving rivers at mid-tide. Always verify WDFW Marine Area open days and DOH biotoxin maps — Dungeness crab seasons are tightly managed by sub-area.',
+      bait: 'Herring, salmon heads, or chicken drumsticks inside a seal-resistant bait jar.',
+      soak: 'Drop weighted pots just before slack so lines stay vertical and buoys do not submerge under current.',
+      kit: 'WA Catch Record Card, 6¼" Dungeness caliper, rot-cord escape panel, and red/white buoy.',
+    },
+    'long-beach-wa': {
+      story: 'Willapa Bay and Long Beach are famous for approved Pacific razor clam digs during minus tides. Razor clam digs are open ONLY on specific WDFW-approved dates after domoic acid testing clears.',
+      bait: 'For bay crabbing, fresh chicken or squid; for razor clams, a sturdy clam gun or narrow spade.',
+      soak: 'For clams, arrive 90 minutes before dead low tide as wet surf flats drain and clam dimples appear.',
+      kit: 'WA Shellfish license, clam gun, mesh bag, and headlamp if digging approved evening minus tides.',
+    },
+    'humboldt-bay-ca': {
+      story: 'Cold upwelling keeps Humboldt Bay in the sweet spot for Dungeness and red rock crab, while wide mudflats around Clam Beach open for horseneck clams on low minus tides.',
+      bait: 'Squid, anchovies, or mackerel wired securely in hoop nets.',
+      soak: 'Hoop nets work best on 15-to-20-minute pulls around high slack.',
+      kit: 'CA fishing license, crab gauge, and always verify CDPH domoic acid advisories before keeping viscera.',
+    },
+    'chesapeake-annapolis-md': {
+      story: 'Chesapeake blue crabs follow warmth and grass beds. Below 55°F they burrow into channel mud; once bay water clears 64°F in late spring and summer, rising flood water pushes them right into shallow creeks and pier pilings.',
+      bait: 'Raw chicken necks tied to cotton twine (handlines) or razor clams on a trotline.',
+      soak: 'Pull handlines slowly hand-over-hand the moment the string goes taut; scoop from behind with a long-handled wire dip net.',
+      kit: 'MD crabbing rules gauge (5" hard crab minimum), bushel basket with damp burlap, and ice.',
+    },
+    'delaware-bay-lewes-de': {
+      story: 'Broad marsh creeks behind Cape Henlopen and Lewes warm up fast in summer sun. Incoming high slack brings fresh bay water and hungry blue crabs up into bank edges.',
+      bait: 'Chicken necks or bunker (menhaden) chunks.',
+      soak: 'Work handlines or collapsible traps during the slow two-hour window bridging high water.',
+      kit: 'DE recreational license, long-handle crab net, ruler, and insulated cooler.',
+    },
+    'barnegat-nj': {
+      story: 'Barnegat Bay’s back-bay lagoons and sod banks hold steady summer blue crabs once shallow water warms past 65°F. Gentle tidal range keeps currents workable around dock pilings.',
+      bait: 'Bunker (menhaden) heads or raw chicken legs.',
+      soak: 'Check box traps every 15 minutes during calm slack turns.',
+      kit: 'NJ 4½" hard-crab gauge, dip net, and bucket with wet towel to keep crabs cool and shaded.',
+    },
+    'outer-banks-nc': {
+      story: 'Pamlico and Roanoke Sounds are wind-driven as much as tide-driven. Warm summer mornings with gentle flood inflow push blue crabs onto soundside bulkheads and crabbing bridges.',
+      bait: 'Raw chicken necks or fresh mullet trimmings.',
+      soak: 'Slow steady retrieval on handlines beats jerking; keep a dip net ready below the surface.',
+      kit: 'NC 5" carapace gauge, twine, sinkers, and shade for your catch basket.',
+    },
+    'charleston-sc': {
+      story: 'Lowcountry tidal creeks flood deep into Spartina marsh grass twice a day. As incoming water covers the mud banks near high slack, blue crabs move shallow to forage along docks and oyster rakes.',
+      bait: 'Raw chicken necks (no seasoning) on weighted handlines or pyramid baskets.',
+      soak: 'Fish the final 90 minutes of flood through high slack; bring a clam rake for exposed oyster/clam edges only in approved public grounds.',
+      kit: 'SC saltwater license, 5" crab gauge, and thick boots around razor-sharp oyster shells.',
+    },
+    'tybee-savannah-ga': {
+      story: 'Georgia’s wide seven-foot tidal swing moves strong water through coastal marsh creeks. Waiting for the slack window around high tide prevents tangles and brings blue crabs right up to creek banks.',
+      bait: 'Raw chicken backs or turkey necks.',
+      soak: 'Drop lines 60 minutes before high tide and pull smoothly every few minutes.',
+      kit: 'GA saltwater license, dip net, 5" minimum gauge, and bug spray for calm marsh evenings.',
+    },
+    'galveston-tx': {
+      story: 'Galveston’s bayous and Rollover Pass have a gentle diurnal tide, so water temperature and wind direction steer blue crab movement more than huge vertical drops.',
+      bait: 'Raw chicken legs or mullet on throw-lines and fold-up box traps.',
+      soak: 'Check lines every 5 to 10 minutes in warm summer water; crabs strip bait quickly.',
+      kit: 'TX saltwater license, 5" crab gauge, tongs, and iced cooler.',
+    },
+    'casco-bay-me': {
+      story: 'Maine’s rocky coves and cold mudflats swing nearly ten feet each tide. Soft-shell clams dig best on daylight low flats (check town shellfish permits and DMR red-tide maps first), while Jonah and green crabs work piers around high slack.',
+      bait: 'Salted herring or mackerel scraps for traps; a short-handled clam hoe for mudflats.',
+      soak: 'Dig flats starting 90 minutes before dead low water; watch incoming Atlantic flood.',
+      kit: 'Local town shellfish permit (required for clams in Maine), boots, and DMR closure check.',
+    },
   };
-  const fmtHour = (h) => {
-    const mins = Math.round(h * 60) % 1440;
-    const hh = Math.floor(mins / 60);
-    const mm = mins % 60;
-    const ap = hh >= 12 ? 'PM' : 'AM';
-    return `${hh % 12 === 0 ? 12 : hh % 12}:${String(mm).padStart(2, '0')} ${ap}`;
+
+  var state = { spotId: 'newport-yaquina-or', mode: 'crab', data: null, activeIdx: 0 };
+  var els = {
+    card: document.getElementById('sfLiveCard'),
+    spot: document.getElementById('sfSpot'),
+    eyebrow: document.getElementById('sfEyebrow'),
+    plain: document.getElementById('sfPlain'),
+    headline: document.getElementById('sfHeadline'),
+    sub: document.getElementById('sfSub'),
+    delta: document.getElementById('sfDelta'),
+    facts: document.getElementById('sfFacts'),
+    fresh: document.getElementById('sfFresh'),
+    err: document.getElementById('sfErr'),
+    save: document.getElementById('sfSave'),
+    ics: document.getElementById('sfIcs'),
+    bioLink: document.getElementById('sfBioLink'),
+    refresh: document.getElementById('sfRefresh'),
+    saved: document.getElementById('sfSaved'),
+    hourStrip: document.getElementById('sfHourStrip'),
+    hourReadout: document.getElementById('sfHourReadout'),
+    velSvg: document.getElementById('sfVelSvg'),
+    slackGrid: document.getElementById('sfSlackGrid'),
+    bayStory: document.getElementById('sfBayStory'),
+    dockBait: document.getElementById('sfDockBait'),
+    dockSoak: document.getElementById('sfDockSoak'),
+    dockKit: document.getElementById('sfDockKit'),
+    tempVal: document.getElementById('sfTempVal'),
+    tempPin: document.getElementById('sfTempPin'),
+    tempLabels: document.getElementById('sfTempLabels'),
+    srcMeta: document.getElementById('sfSrcMeta'),
   };
 
-  function renderRail() {
-    if (!railList) return;
-    const q = String(railFilter?.value || '').trim().toLowerCase();
-    railList.replaceChildren();
-    ESTUARIES.filter((e) => !q || `${e.name} ${e.meta}`.toLowerCase().includes(q)).forEach((e) => {
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'rail-item';
-      btn.setAttribute('aria-pressed', e.id === activeSpot ? 'true' : 'false');
-      btn.innerHTML = `<span class="rail-name">${esc(e.name)}</span><span class="rail-meta">${esc(e.meta)}</span>`;
-      btn.addEventListener('click', () => {
-        activeSpot = e.id;
-        renderRail();
-        loadSpot();
-      });
-      railList.append(btn);
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c];
     });
   }
 
-  function drawDropRing(score) {
-    if (!ringSvg) return;
-    ringSvg.replaceChildren();
-    const s = Math.max(0, Math.min(100, Number(score) || 0));
-    const r = 42;
-    const circ = 2 * Math.PI * r;
-    const offset = circ * (1 - s / 100);
-    const strokeCol = s >= 75 ? '#1d6664' : s >= 50 ? '#a44d23' : '#932e25';
-    ringSvg.append(mk('circle', { cx: 56, cy: 56, r, fill: 'none', stroke: '#e5dfd3', 'stroke-width': 9 }));
-    ringSvg.append(mk('circle', {
-      cx: 56, cy: 56, r, fill: 'none', stroke: strokeCol, 'stroke-width': 9,
-      'stroke-dasharray': circ.toFixed(1), 'stroke-dashoffset': offset.toFixed(1),
-      'stroke-linecap': 'round', transform: 'rotate(-90 56 56)',
-    }));
-    ringSvg.append(mk('text', { x: 56, y: 55, fill: '#1a2a35', 'font-family': 'Georgia, serif', 'font-size': 26, 'font-weight': 700, 'text-anchor': 'middle' }, `${s}`));
-    ringSvg.append(mk('text', { x: 56, y: 71, fill: '#505f68', 'font-size': 9, 'font-weight': 700, 'text-anchor': 'middle' }, 'OUT OF 100'));
-    if (ringLbl) ringLbl.textContent = s >= 75 ? 'Prime drop window' : s >= 50 ? 'Fair conditions' : 'Strong current / cool';
+  function fmtHourShort(h) {
+    var r = Math.floor(h) % 24;
+    if (r === 0) return '12a';
+    if (r === 12) return '12p';
+    return r > 12 ? (r - 12) + 'p' : r + 'a';
   }
 
-  function updateThermometer(data) {
-    const t = data.waterTempF;
-    const warm = Number(data.warmMinF) || 46;
-    const prime = Number(data.primeMinF) || 54;
-    if (tempLbl) tempLbl.textContent = data.tempTier || 'Estuary water temperature';
-    if (tempVal) tempVal.textContent = Number.isFinite(t) ? `${t.toFixed(1)}°F` : 'Sensor offline';
-    if (tempZones) tempZones.textContent = `Sluggish below ${warm}°F  ·  Active ${warm}–${prime}°F  ·  Prime ${prime}°F+`;
-    if (tempPin) {
-      if (!Number.isFinite(t)) tempPin.style.display = 'none';
-      else {
-        const minScale = warm - 10;
-        const maxScale = prime + 14;
-        const pct = Math.max(4, Math.min(96, ((t - minScale) / Math.max(10, maxScale - minScale)) * 100));
-        tempPin.style.display = 'block';
-        tempPin.style.left = `${pct.toFixed(1)}%`;
-      }
-    }
+  function fmtHourFull(h) {
+    var r = Math.floor(h) % 24;
+    return (r % 12 || 12) + ':00 ' + (r >= 12 ? 'PM' : 'AM');
   }
 
-  function drawVelocityChart(data) {
-    if (!velSvg || !data?.curve?.length) return;
-    velSvg.replaceChildren();
-    const pts = data.curve;
-    const W = 680; const H = 215; const padL = 48; const padR = 46; const padT = 18; const padB = 28;
-    const hs = pts.map((p) => p.adjFt).concat([data.clamFlatFt]);
-    const minH = Math.min(...hs) - 0.6;
-    const maxH = Math.max(...hs) + 0.6;
-    const maxVel = Math.max(...pts.map((p) => p.absRate), data.slackThreshFtHr * 2, 0.8);
-    const mapX = (i) => padL + (i / Math.max(1, pts.length - 1)) * (W - padL - padR);
-    const mapY = (v) => padT + (1 - (v - minH) / Math.max(0.5, maxH - minH)) * (H - padT - padB);
-    const mapV = (v) => padT + (1 - Math.min(maxVel, v) / maxVel) * (H - padT - padB);
+  function fmtDayLabel(dateStr) {
+    var parts = String(dateStr || '').split('-');
+    if (parts.length !== 3) return dateStr || '';
+    var d = new Date(Date.UTC(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]), 12));
+    return d.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' });
+  }
 
-    velSvg.append(mk('rect', { x: 0, y: 0, width: W, height: H, fill: '#fffefb' }));
-    pts.forEach((p, i) => {
-      if (i === pts.length - 1) return;
-      const x1 = mapX(i); const x2 = mapX(i + 1);
-      if (activeMode === 'crab' && p.isSlack) {
-        velSvg.append(mk('rect', { x: x1, y: padT, width: x2 - x1 + 0.8, height: H - padT - padB, fill: 'rgba(29, 102, 100, 0.16)' }));
-      } else if (activeMode === 'clam' && p.clamExposed) {
-        velSvg.append(mk('rect', { x: x1, y: padT, width: x2 - x1 + 0.8, height: H - padT - padB, fill: 'rgba(164, 77, 35, 0.18)' }));
-      }
+  function syncQuickPills() {
+    document.querySelectorAll('[data-sf-quick]').forEach(function (b) {
+      b.setAttribute('aria-pressed', b.getAttribute('data-sf-quick') === state.spotId ? 'true' : 'false');
     });
-
-    if (activeMode === 'clam') {
-      const yClam = mapY(data.clamFlatFt);
-      velSvg.append(mk('line', { x1: padL, y1: yClam, x2: W - padR, y2: yClam, stroke: '#a44d23', 'stroke-width': 1.5, 'stroke-dasharray': '5 4' }));
-      velSvg.append(mk('text', { x: padL + 6, y: yClam - 5, fill: '#a44d23', 'font-size': 10, 'font-weight': 700 }, `Clam flats uncover below ${data.clamFlatFt} ft`));
-    }
-
-    const barW = Math.max(4, (W - padL - padR) / pts.length - 2);
-    pts.forEach((p, i) => {
-      const yv = mapV(p.absRate);
-      const bh = Math.max(2, H - padB - yv);
-      velSvg.append(mk('rect', {
-        x: mapX(i) - barW / 2, y: yv, width: barW, height: bh, rx: 1.5,
-        fill: p.isSlack ? 'rgba(29, 102, 100, 0.48)' : 'rgba(125, 138, 145, 0.22)',
-      }));
-    });
-
-    const d = pts.map((p, i) => `${i === 0 ? 'M' : 'L'}${mapX(i).toFixed(1)},${mapY(p.adjFt).toFixed(1)}`).join(' ');
-    velSvg.append(mk('path', { d, fill: 'none', stroke: '#1b3140', 'stroke-width': 2.6 }));
-
-    velSvg.append(mk('text', { x: padL - 5, y: padT + 10, fill: '#1b3140', 'font-size': 9.5, 'text-anchor': 'end' }, `${maxH.toFixed(1)} ft`));
-    velSvg.append(mk('text', { x: padL - 5, y: H - padB, fill: '#1b3140', 'font-size': 9.5, 'text-anchor': 'end' }, `${minH.toFixed(1)} ft`));
-    velSvg.append(mk('text', { x: W - padR + 5, y: padT + 10, fill: '#505f68', 'font-size': 9.5 }, `${maxVel.toFixed(1)}`));
-    velSvg.append(mk('text', { x: W - padR + 5, y: padT + 22, fill: '#505f68', 'font-size': 8.5 }, 'ft/hr'));
-
-    for (let i = 0; i < pts.length; i += 8) {
-      velSvg.append(mk('text', { x: mapX(i), y: H - 8, fill: '#505f68', 'font-size': 10, 'text-anchor': 'middle' }, `${pts[i].date.slice(5)} ${fmtHour(pts[i].hour).replace(':00 ', '')}`));
-    }
-
-    if (stageTitle) {
-      stageTitle.textContent = activeMode === 'crab'
-        ? `48-Hour Tide & Calm Slack-Water Bands — ${data.name}`
-        : `48-Hour Daylight Clam-Flat Exposure — ${data.name}`;
-    }
-    if (stageMeta) {
-      stageMeta.textContent = activeMode === 'crab'
-        ? `Teal bands mark calm slack water (current change under ${data.slackThreshFtHr} ft/hr) · Now ${Math.abs(data.currentRateFtHr).toFixed(2)} ft/hr`
-        : `Warm copper bands mark daylight clam flats uncovered below ${data.clamFlatFt} ft`;
-    }
-  }
-
-  function renderSlackCards(data) {
-    if (!slackGrid) return;
-    slackGrid.replaceChildren();
-    (data.slackWindows || []).forEach((w) => {
-      const isHi = w.type === 'H';
-      const match = (activeMode === 'crab' && isHi) || (activeMode === 'clam' && !isHi);
-      const card = document.createElement('div');
-      card.className = `slack-card ${isHi ? 'hi' : 'lo'}${match ? ' match' : ''}`;
-      card.innerHTML = `<div class="sk-date">${esc(w.date)} · Turn at ${esc(w.peakTime)} (${Number(w.adjFt).toFixed(1)} ft)</div><div class="sk-win">${esc(w.window)}</div><div class="sk-kind">${esc(w.kind)}</div>`;
-      slackGrid.append(card);
-    });
-  }
-
-  function renderModeView() {
-    if (!lastData) return;
-    const data = lastData;
-    const meta = ESTUARIES.find((e) => e.id === activeSpot) || ESTUARIES[0];
-    if (gearBait) gearBait.textContent = meta.bait;
-    if (gearSoak) gearSoak.textContent = meta.soak;
-    if (gearKit) gearKit.textContent = meta.gear;
-
-    drawDropRing(data.dropScore);
-    updateThermometer(data);
-    drawVelocityChart(data);
-    renderSlackCards(data);
-
-    const clamCount = (data.curve || []).filter((p) => p.clamExposed).length;
-    if (verdictEl) verdictEl.setAttribute('data-status', data.status || 'GO');
-    if (badgeEl) badgeEl.textContent = activeMode === 'crab' ? `Crabbing outlook: ${data.status === 'GO' ? 'Good' : 'Caution'}` : clamCount > 0 ? 'Clam flats uncover in daylight' : 'Flats stay covered next 48h';
-    if (headlineEl) {
-      headlineEl.textContent = activeMode === 'crab'
-        ? data.headline
-        : clamCount > 0
-          ? `${clamCount} daylight hours expose the clam flats over the next 48 hours (below ${data.clamFlatFt} ft).`
-          : `Clam flats stay underwater during daylight over the next 48 hours — focus on high-slack crabbing instead.`;
-    }
-    if (subEl) subEl.textContent = `Target: ${data.target} · Daylight ${data.sunrise} to ${data.sunset} · Live water surge ${data.anomalyFt >= 0 ? '+' : ''}${data.anomalyFt} ft vs. paper chart.`;
   }
 
   function renderSaved() {
-    if (!savedWrap || !window.FieldStateKit) return;
-    const saved = window.FieldStateKit.readSaved(DOMAIN);
-    savedWrap.replaceChildren();
-    if (!saved.length) {
-      const s = document.createElement('span');
-      s.style.cssText = 'font-size:0.83rem;color:#505f68;';
-      s.textContent = 'Save your home estuary to compare water temperature on your next trip (stored on this device only).';
-      savedWrap.append(s);
-      return;
-    }
-    saved.forEach((item) => {
-      const chip = document.createElement('span');
-      chip.className = 'saved-chip';
-      const go = document.createElement('button');
-      go.type = 'button';
-      go.textContent = item.label;
-      go.addEventListener('click', () => { activeSpot = item.id; renderRail(); loadSpot(); });
-      const rm = document.createElement('button');
-      rm.type = 'button';
-      rm.setAttribute('aria-label', `Forget ${item.label}`);
-      rm.textContent = '×';
-      rm.addEventListener('click', () => {
-        window.FieldStateKit.writeSaved(DOMAIN, saved.filter((x) => x.id !== item.id));
+    if (!window.FieldStateKit) return;
+    var items = window.FieldStateKit.readSaved('shellfish');
+    if (!items.length) { els.saved.innerHTML = ''; return; }
+    els.saved.innerHTML = items.map(function (it) {
+      return '<span class="saved-chip"><button type="button" data-open="' + esc(it.id) + '">' + esc(it.label) + '</button>'
+        + '<button type="button" data-rm="' + esc(it.id) + '" aria-label="Remove ' + esc(it.label) + '">&times;</button></span>';
+    }).join('');
+    els.saved.querySelectorAll('[data-open]').forEach(function (b) {
+      b.addEventListener('click', function () { selectSpot(b.getAttribute('data-open')); });
+    });
+    els.saved.querySelectorAll('[data-rm]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var next = window.FieldStateKit.readSaved('shellfish').filter(function (x) { return x.id !== b.getAttribute('data-rm'); });
+        window.FieldStateKit.writeSaved('shellfish', next);
         renderSaved();
       });
-      chip.append(go, rm);
-      savedWrap.append(chip);
     });
   }
 
-  async function loadSpot() {
-    if (errEl) { errEl.hidden = true; errEl.textContent = ''; }
+  function renderHourReadout(d) {
+    var pt = (d.curve || [])[state.activeIdx];
+    if (!pt) return;
+    var flow = pt.isSlack ? 'Calm slack water — ideal to drop crab rings or pots'
+      : pt.absRate >= (d.slackThreshFtHr * 2.4) ? 'Strong running current — expect heavy line drag'
+        : 'Moderate moving tide';
+    var dir = pt.rateFtHr > 0.05 ? 'flooding in' : pt.rateFtHr < -0.05 ? 'ebbing out' : 'turning';
+    var clamTxt = pt.clamExposed ? ' · Clam flats uncovered in daylight!' : '';
+    els.hourReadout.textContent = fmtDayLabel(pt.date) + ' · ' + fmtHourFull(pt.hour) + ' — '
+      + pt.adjFt.toFixed(1) + ' ft (' + dir + ' at ' + (pt.rateFtHr >= 0 ? '+' : '') + pt.rateFtHr.toFixed(2) + ' ft/hr). ' + flow + clamTxt;
+  }
+
+  function renderVelSvg(d) {
+    var curve = d.curve || [];
+    if (!curve.length) return;
+    var W = 680, H = 200, pL = 44, pR = 16, pT = 18, pB = 30;
+    var vals = curve.map(function (c) { return c.adjFt; }).concat([d.clamFlatFt]);
+    var minV = Math.min.apply(null, vals) - 0.6;
+    var maxV = Math.max.apply(null, vals) + 0.6;
+    var span = Math.max(2, maxV - minV);
+    function xOf(i) { return pL + (i / Math.max(1, curve.length - 1)) * (W - pL - pR); }
+    function yOf(v) { return pT + (1 - (v - minV) / span) * (H - pT - pB); }
+
+    var bands = '';
+    curve.forEach(function (c, i) {
+      var highlight = state.mode === 'clam' ? c.clamExposed : c.isSlack;
+      if (highlight) {
+        var x1 = xOf(i);
+        var x2 = i < curve.length - 1 ? xOf(i + 1) : W - pR;
+        var fill = state.mode === 'clam' ? '#9a5319' : '#1f5d47';
+        bands += '<rect x="' + x1.toFixed(1) + '" y="' + pT + '" width="' + Math.max(5, x2 - x1).toFixed(1) + '" height="' + (H - pT - pB) + '" fill="' + fill + '" opacity="0.16"/>';
+      }
+    });
+
+    var pathD = curve.map(function (c, i) { return (i ? 'L' : 'M') + xOf(i).toFixed(1) + ',' + yOf(c.adjFt).toFixed(1); }).join(' ');
+    var yClam = yOf(d.clamFlatFt);
+    var cur = curve[state.activeIdx] || curve[0];
+    var cx = xOf(state.activeIdx), cy = yOf(cur.adjFt);
+
+    var ticks = [0, 12, 24, 36, 47].filter(function (i) { return i < curve.length; }).map(function (i) {
+      return '<text x="' + xOf(i).toFixed(1) + '" y="' + (H - 8) + '" text-anchor="middle" font-size="11" fill="#5a665f" font-weight="600">' + (i === 0 ? 'Now' : fmtHourShort(curve[i].hour)) + '</text>';
+    }).join('');
+    var yLbls = [maxV - 0.3, (maxV + minV) / 2, minV + 0.3].map(function (v) {
+      return '<text x="' + (pL - 6) + '" y="' + (yOf(v) + 4).toFixed(1) + '" text-anchor="end" font-size="11" fill="#5a665f">' + v.toFixed(1) + 'ft</text>';
+    }).join('');
+
+    els.velSvg.innerHTML =
+      '<rect x="' + pL + '" y="' + pT + '" width="' + (W - pL - pR) + '" height="' + (H - pT - pB) + '" fill="#ffffff" stroke="#e2e7e4"/>'
+      + bands
+      + (state.mode === 'clam'
+        ? '<line x1="' + pL + '" y1="' + yClam.toFixed(1) + '" x2="' + (W - pR) + '" y2="' + yClam.toFixed(1) + '" stroke="#9a5319" stroke-width="1.5" stroke-dasharray="5 4"/>'
+          + '<text x="' + (W - pR - 4) + '" y="' + Math.max(pT + 12, yClam - 5).toFixed(1) + '" text-anchor="end" font-size="11" font-weight="700" fill="#9a5319">Clam flats uncover below ' + d.clamFlatFt.toFixed(1) + ' ft</text>'
+        : '')
+      + '<path d="' + pathD + '" fill="none" stroke="#1d4f62" stroke-width="3" stroke-linejoin="round"/>'
+      + '<line x1="' + cx.toFixed(1) + '" y1="' + pT + '" x2="' + cx.toFixed(1) + '" y2="' + (H - pB) + '" stroke="#17211d" stroke-width="1.3" stroke-dasharray="3 3"/>'
+      + '<circle cx="' + cx.toFixed(1) + '" cy="' + cy.toFixed(1) + '" r="5.5" fill="#17211d" stroke="#fff" stroke-width="2"/>'
+      + yLbls + ticks;
+  }
+
+  function renderHourStrip(d) {
+    var curve = d.curve || [];
+    els.hourStrip.innerHTML = curve.map(function (pt, idx) {
+      var cls = state.mode === 'clam' && pt.clamExposed ? 'clam'
+        : pt.isSlack ? 'slack'
+          : pt.absRate >= (d.slackThreshFtHr * 2.4) ? 'ripping'
+            : 'moving';
+      var pressed = idx === state.activeIdx ? 'true' : 'false';
+      var lbl = pt.isSlack ? 'SLK' : (pt.rateFtHr >= 0 ? '+' : '') + pt.rateFtHr.toFixed(1);
+      return '<button type="button" class="sf-hblock ' + cls + '" data-sf-hr="' + idx + '" aria-pressed="' + pressed + '">'
+        + fmtHourShort(pt.hour) + '<span>' + lbl + '</span></button>';
+    }).join('');
+    els.hourStrip.querySelectorAll('[data-sf-hr]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        state.activeIdx = Number(btn.getAttribute('data-sf-hr')) || 0;
+        els.hourStrip.querySelectorAll('[data-sf-hr]').forEach(function (b) {
+          b.setAttribute('aria-pressed', Number(b.getAttribute('data-sf-hr')) === state.activeIdx ? 'true' : 'false');
+        });
+        renderHourReadout(state.data);
+        renderVelSvg(state.data);
+      });
+    });
+  }
+
+  function render(d) {
+    state.data = d;
+    var curve = d.curve || [];
+    var targetIdx = state.mode === 'clam'
+      ? curve.findIndex(function (c) { return c.clamExposed; })
+      : curve.findIndex(function (c) { return c.isSlack; });
+    state.activeIdx = targetIdx >= 0 ? targetIdx : 0;
+
+    var cold = d.waterTempF != null && d.waterTempF < d.warmMinF;
+    var nowPt = curve[0] || { isSlack: false, rateFtHr: 0 };
+    var uiState = cold ? 'verify' : 'go';
+    els.card.setAttribute('data-state', uiState);
+
+    els.eyebrow.textContent = d.name + ' · ' + d.target + ' · NOAA ' + d.station;
+    if (state.mode === 'clam') {
+      var clamCount = curve.filter(function (c) { return c.clamExposed; }).length;
+      els.plain.textContent = clamCount > 0
+        ? ('Daylight clam flats uncover during ' + clamCount + ' hour' + (clamCount === 1 ? '' : 's') + ' over the next 48 hours')
+        : 'No daylight minus-tide clam flat window in the next 48 hours';
+    } else if (cold) {
+      els.plain.textContent = 'Water is cool for this species right now — slack turns still matter, but expect slower foraging';
+    } else if (nowPt.isSlack) {
+      els.plain.textContent = 'Slack water right now — ideal time to drop crab pots or handlines';
+    } else {
+      els.plain.textContent = 'Current is moving right now — plan your drop around the next slack turn below';
+    }
+    els.headline.textContent = d.headline;
+    els.sub.textContent = d.tempTier + '. Slack threshold for this bay is under ' + Number(d.slackThreshFtHr || 0.25).toFixed(2) + ' ft/hr of vertical tide change.';
+
+    if (window.FieldStateKit) {
+      var dl = window.FieldStateKit.recordAndReadDelta('shellfish', d.spotId, d.currentRateFtHr, 'ft/hr');
+      if (dl) { els.delta.hidden = false; els.delta.textContent = dl.text; } else { els.delta.hidden = true; }
+    }
+
+    var nextSlack = (d.slackWindows || [])[0];
+    var rateNum = Number(d.currentRateFtHr || 0);
+    var rateTag = Math.abs(rateNum) <= (d.slackThreshFtHr || 0.25) ? 'Calm slack water' : Math.abs(rateNum) >= (d.slackThreshFtHr || 0.25) * 2.4 ? 'Strong moving current' : 'Building tide';
+    els.facts.innerHTML =
+      '<div class="fact"><span>Current tide rate</span><strong>' + esc((rateNum >= 0 ? '+' : '') + rateNum.toFixed(2) + ' ft/hr') + '</strong><small>' + esc(rateTag) + '</small></div>'
+      + '<div class="fact"><span>Next slack window</span><strong>' + esc(nextSlack ? nextSlack.window : 'See table') + '</strong><small>' + esc(nextSlack ? (nextSlack.type === 'H' ? 'High slack (prime crabbing)' : 'Low slack (clamming + crab)') : '') + '</small></div>'
+      + '<div class="fact"><span>Live bay water temp</span><strong>' + esc(d.waterTempF != null ? d.waterTempF.toFixed(1) + '°F' : 'Sensor offline') + '</strong><small>Prime above ' + esc(d.primeMinF + '°F') + '</small></div>'
+      + '<div class="fact"><span>Clam flats uncover</span><strong>Below ' + esc((d.clamFlatFt >= 0 ? '+' : '') + d.clamFlatFt.toFixed(1) + ' ft') + '</strong><small>Daylight ' + esc((d.sunrise || '—') + ' – ' + (d.sunset || '—')) + '</small></div>';
+
+    els.fresh.textContent = 'Live NOAA CO-OPS observation: ' + (d.observedAt || 'current') + ' (station ' + d.station + ')';
+    els.bioLink.href = d.biotoxinUrl || 'https://www.fda.gov/';
+    if (els.srcMeta) {
+      els.srcMeta.textContent = 'NOAA CO-OPS station ' + d.station + ' · live tide height, derivative velocity & buoy temperature (' + (d.observedAt || 'live') + ')';
+    }
+
+    renderHourStrip(d);
+    renderHourReadout(d);
+    renderVelSvg(d);
+
+    var wins = (d.slackWindows || []).slice(0, 6);
+    els.slackGrid.innerHTML = wins.map(function (w) {
+      var feat = (state.mode === 'crab' && w.type === 'H') || (state.mode === 'clam' && w.type === 'L');
+      return '<div class="sf-slack-card' + (feat ? ' featured' : '') + '">'
+        + '<div class="sf-slack-k">' + esc(w.kind) + '</div>'
+        + '<div class="sf-slack-win">' + esc(w.window) + '</div>'
+        + '<div class="sf-slack-meta">' + esc(fmtDayLabel(w.date) + ' · Turn at ' + w.peakTime + ' (' + (w.adjFt >= 0 ? '+' : '') + w.adjFt.toFixed(1) + ' ft)') + '</div></div>';
+    }).join('');
+
+    var bn = BAY_NOTES[d.spotId] || {
+      story: 'Target the two-hour slack window around each tide turn so bait stays settled on the bottom instead of tumbling in channel current.',
+      bait: 'Raw chicken legs, squid, or fresh fish trimmings in a secured bait cage.',
+      soak: 'Check folding rings every 15 minutes near slack tide.',
+      kit: 'State shellfish license, legal carapace gauge, gloves, and official biotoxin check.',
+    };
+    els.bayStory.innerHTML = '<strong>How ' + esc(d.name) + ' fishes:</strong> ' + esc(bn.story);
+    els.dockBait.textContent = bn.bait;
+    els.dockSoak.textContent = bn.soak;
+    els.dockKit.textContent = bn.kit;
+
+    if (d.waterTempF != null) {
+      els.tempVal.textContent = d.waterTempF.toFixed(1) + '°F — ' + d.tempTier;
+      var lowB = d.warmMinF - 8;
+      var highB = d.primeMinF + 10;
+      var pct = Math.max(4, Math.min(96, ((d.waterTempF - lowB) / Math.max(10, highB - lowB)) * 100));
+      els.tempPin.style.display = 'block';
+      els.tempPin.style.left = pct.toFixed(1) + '%';
+    } else {
+      els.tempVal.textContent = 'Buoy water-temperature sensor offline at this NOAA station';
+      els.tempPin.style.display = 'none';
+    }
+    els.tempLabels.innerHTML = '<span>Sluggish below ' + d.warmMinF + '°F</span><span>Active ' + d.warmMinF + '–' + d.primeMinF + '°F</span><span>Prime above ' + d.primeMinF + '°F</span>';
+  }
+
+  async function loadSpot(id) {
+    els.err.hidden = true;
+    els.fresh.textContent = 'Fetching live NOAA estuary tide & temperature data…';
     try {
-      const resp = await fetch(`/api/fieldstate-live?domain=${DOMAIN}&id=${encodeURIComponent(activeSpot)}`, { cache: 'no-store' });
-      const data = await resp.json();
-      if (!resp.ok || data.error) throw new Error(data.error || `HTTP ${resp.status}`);
-      lastData = data;
-      if (stampEl) stampEl.textContent = `NOAA #${data.station} · ${data.observedAt || 'Live'}`;
-      if (bioLink && data.biotoxinUrl) bioLink.href = data.biotoxinUrl;
-      if (deltaEl && window.FieldStateKit) {
-        const d = window.FieldStateKit.recordAndReadDelta(DOMAIN, activeSpot, data.waterTempF ?? data.dropScore, data.waterTempF !== null ? '°F water' : 'pts');
-        if (d) { deltaEl.hidden = false; deltaEl.textContent = d.text; }
-        else deltaEl.hidden = true;
-      }
-      renderModeView();
-    } catch (err) {
-      if (errEl) {
-        errEl.hidden = false;
-        errEl.textContent = `The live NOAA estuary station did not respond (${err.message}). Estuary water-temperature targets and state closure portals remain below.`;
-      }
+      var res = await fetch('/api/fieldstate-live?domain=shellfish&id=' + encodeURIComponent(id), { cache: 'no-store' });
+      var json = await res.json();
+      if (!res.ok || json.error) throw new Error(json.error || ('HTTP ' + res.status));
+      render(json);
+    } catch (e) {
+      els.err.hidden = false;
+      els.err.textContent = 'Could not reach NOAA CO-OPS right now (' + e.message + '). Please try refreshing in a moment.';
     }
   }
 
-  railFilter?.addEventListener('input', renderRail);
-  modeBtns.forEach((btn) => {
-    btn.addEventListener('click', () => {
-      activeMode = btn.dataset.sfMode || 'crab';
-      modeBtns.forEach((b) => b.setAttribute('aria-pressed', b === btn ? 'true' : 'false'));
-      renderModeView();
+  function selectSpot(id) {
+    state.spotId = id;
+    if (els.spot.value !== id) els.spot.value = id;
+    syncQuickPills();
+    try {
+      var u = new URL(location.href);
+      u.searchParams.set('spot', id);
+      history.replaceState(null, '', u);
+    } catch (_) {}
+    loadSpot(id);
+  }
+
+  document.querySelectorAll('[data-sf-quick]').forEach(function (btn) {
+    btn.addEventListener('click', function () { selectSpot(btn.getAttribute('data-sf-quick')); });
+  });
+  document.querySelectorAll('[data-sf-mode]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      state.mode = btn.getAttribute('data-sf-mode');
+      document.querySelectorAll('[data-sf-mode]').forEach(function (b) {
+        b.setAttribute('aria-pressed', b === btn ? 'true' : 'false');
+      });
+      if (state.data) render(state.data);
     });
   });
-  saveBtn?.addEventListener('click', () => {
-    if (!lastData || !window.FieldStateKit) return;
-    const cur = window.FieldStateKit.readSaved(DOMAIN).filter((x) => x.id !== lastData.spotId);
-    cur.unshift({ id: lastData.spotId, label: lastData.name });
-    window.FieldStateKit.writeSaved(DOMAIN, cur.slice(0, 6));
+  els.spot.addEventListener('change', function () { selectSpot(els.spot.value); });
+  els.refresh.addEventListener('click', function () { loadSpot(state.spotId); });
+  els.save.addEventListener('click', function () {
+    if (!state.data || !window.FieldStateKit) return;
+    var list = window.FieldStateKit.readSaved('shellfish').filter(function (x) { return x.id !== state.data.spotId; });
+    list.unshift({ id: state.data.spotId, label: state.data.name });
+    window.FieldStateKit.writeSaved('shellfish', list.slice(0, 5));
     renderSaved();
   });
-  icsBtn?.addEventListener('click', () => {
-    if (!lastData || !window.FieldStateKit) return;
-    const targetWin = (lastData.slackWindows || []).find((w) => (activeMode === 'crab' ? w.type === 'H' : w.type === 'L')) || lastData.slackWindows?.[0];
-    const peakDate = targetWin?.peakT ? new Date(targetWin.peakT.replace(' ', 'T')) : new Date(Date.now() + 3600000);
-    const startDate = new Date(peakDate.getTime() - 3600000);
+  els.ics.addEventListener('click', function () {
+    if (!state.data || !window.FieldStateKit) return;
+    var w = (state.data.slackWindows || [])[0];
+    var start = w && w.peakT ? new Date(w.peakT.replace(' ', 'T') + ':00') : new Date(Date.now() + 3600000);
+    if (!isNaN(start.getTime())) start = new Date(start.getTime() - 3600000);
     window.FieldStateKit.downloadIcs({
-      title: `${activeMode === 'crab' ? 'Crabbing Slack Window' : 'Clamming Low-Slack'}: ${lastData.name}`,
-      description: `${targetWin ? targetWin.kind + ' (' + targetWin.window + ')' : lastData.headline}. Always confirm state biotoxin harvest closures first.`,
-      location: `${lastData.name} (${lastData.state})`,
-      startDate,
+      filename: 'crabbing-slack-' + state.data.spotId + '.ics',
+      title: 'Slack Tide Window: ' + state.data.name,
+      description: state.data.headline + '. Check official state biotoxin closures before keeping shellfish. ' + location.href,
+      location: state.data.name,
+      startDate: isNaN(start.getTime()) ? new Date(Date.now() + 3600000) : start,
       durationMinutes: 120,
-      filename: `shellfish-${lastData.spotId}.ics`,
     });
   });
 
-  const urlSpot = new URLSearchParams(location.search).get('spot');
-  if (urlSpot && ESTUARIES.some((e) => e.id === urlSpot)) activeSpot = urlSpot;
-  renderRail();
+  var qSpot = new URLSearchParams(location.search).get('spot');
+  if (qSpot && Array.from(els.spot.options).some(function (o) { return o.value === qSpot; })) {
+    state.spotId = qSpot;
+    els.spot.value = qSpot;
+  }
+  syncQuickPills();
   renderSaved();
-  loadSpot();
+  loadSpot(state.spotId);
 })();
