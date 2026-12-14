@@ -101,7 +101,7 @@ if (settled[1].status === 'rejected') {
   if (prior) { console.error(`Overpass failed; reusing OSM data published ${prior.generatedAt}`); settled[1] = { status: 'fulfilled', value: null }; }
 }
 const failed = settled.map((r, i) => r.status === 'rejected' ? `${names[i]}: ${r.reason?.message ?? r.reason}` : null).filter(Boolean);
-if (failedBatches.length) { console.error('Sources failed:\n- ' + failed.join('\n- ')); process.exit(1); }
+if (failed.length) { console.error('Sources failed:\n- ' + failed.join('\n- ')); process.exit(1); }
 const [dnrRaw, overpassRaw, trailsRaw, locations, latest] = settled.map((r) => r.value);
 
 const dnrSites = dnrRaw.map(parseDnrFeature).filter(Boolean);

@@ -65,16 +65,43 @@ jobs:
             const files = [];
             const walk = (d) => { for (const f of fs.readdirSync(d)) { const p = path.join(d, f); fs.statSync(p).isDirectory() ? walk(p) : files.push(path.relative(dir, p).split(path.sep).join('/')); } };
             walk(dir);
+            const crypto = require('node:crypto');
             const baseCommit = await github.rest.git.getCommit({owner, repo, commit_sha: context.sha});
-            const tree = [];
-            for (const f of files) {
-              const blob = await github.rest.git.createBlob({owner, repo, content: fs.readFileSync(path.join(dir, f)).toString('base64'), encoding: 'base64'});
-              tree.push({path: 'paddle-sites/' + f, mode: '100644', type: 'blob', sha: blob.data.sha});
-            }
-            const newTree = await github.rest.git.createTree({owner, repo, base_tree: baseCommit.data.tree.sha, tree});
             let prior = null;
             try { prior = (await github.rest.git.getRef({owner, repo, ref: 'heads/paddle-sites-data'})).data.object.sha; }
             catch (e) { if (e.status !== 404) throw e; }
+            // Upload only files that changed since the last publish (most normals files do not),
+            // one at a time with a pause and a retry, so a run stays under GitHub's secondary rate limit.
+            const known = new Map();
+            if (prior) {
+              const priorTree = (await github.rest.git.getCommit({owner, repo, commit_sha: prior})).data.tree.sha;
+              const listing = await github.rest.git.getTree({owner, repo, tree_sha: priorTree, recursive: 'true'});
+              for (const e of listing.data.tree) if (e.type === 'blob' && e.path.startsWith('paddle-sites/')) known.set(e.path, e.sha);
+            }
+            const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+            const tree = [];
+            let uploaded = 0;
+            for (const f of files) {
+              const buf = fs.readFileSync(path.join(dir, f));
+              const gitSha = crypto.createHash('sha1').update(`blob ${buf.length}\0`).update(buf).digest('hex');
+              const p = 'paddle-sites/' + f;
+              if (known.get(p) === gitSha) { tree.push({path: p, mode: '100644', type: 'blob', sha: gitSha}); continue; }
+              for (let attempt = 1; ; attempt++) {
+                try {
+                  const blob = await github.rest.git.createBlob({owner, repo, content: buf.toString('base64'), encoding: 'base64'});
+                  tree.push({path: p, mode: '100644', type: 'blob', sha: blob.data.sha});
+                  break;
+                } catch (e) {
+                  if (attempt >= 5 || ![403, 429].includes(e.status)) throw e;
+                  core.info(`Rate limited on ${f}; waiting ${60 * attempt} s`);
+                  await wait(60000 * attempt);
+                }
+              }
+              uploaded++;
+              await wait(250);
+            }
+            core.info(`Uploaded ${uploaded} changed files of ${files.length}`);
+            const newTree = await github.rest.git.createTree({owner, repo, base_tree: baseCommit.data.tree.sha, tree});
             // Prior data stays reachable through Git ancestry; main is a parent so the branch
             // always carries the current deploy ignore script.
             const parents = prior ? [prior, context.sha] : [context.sha];
