@@ -348,6 +348,27 @@
       "visitor": null,
       "prediction": null,
       "shared": null
+    },
+    {
+      "id": "hamilton-freighter-watch",
+      "region": "Ontario",
+      "name": "Hamilton / Burlington Canal",
+      "route": "/hamilton-freighter-watch/",
+      "page": "public/hamilton-freighter-watch/index.html",
+      "capability": "position",
+      "hubKey": "hamilton",
+      "evidence": [
+        "public/hamilton-freighter-watch/index.html",
+        "data/ship-watch-ais-display-policy.json",
+        "docs/programs/great-lakes-maritime/M02_HAMILTON_EVIDENCE_20261214.md",
+        "public/assets/port-watch-evidence.js",
+        "public/assets/freighters-waterways.js"
+      ],
+      "next": "Verify production reception; compare HOPA expected arrivals to independent actual canal outcomes before any forecast.",
+      "production": null,
+      "visitor": null,
+      "prediction": null,
+      "shared": null
     }
   ],
   "candidates": [
@@ -372,16 +393,16 @@
       "name": "Hamilton / Burlington Canal, ON",
       "region": "Ontario",
       "priority": 2,
-      "state": "candidate",
+      "state": "deferred",
       "evidence": {
         "demand": null,
-        "rights": null,
+        "rights": "data/ship-watch-ais-display-policy.json",
         "coverage": null,
-        "intent": null,
-        "viewpoint": null,
-        "season": null
+        "intent": "docs/programs/great-lakes-maritime/M02_HAMILTON_EVIDENCE_20261214.md",
+        "viewpoint": "docs/programs/great-lakes-maritime/M02_HAMILTON_EVIDENCE_20261214.md",
+        "season": "docs/programs/great-lakes-maritime/M02_HAMILTON_EVIDENCE_20261214.md"
       },
-      "note": null
+      "note": "Owner authorized next geographic expansion reusing existing AIS contract. Source implementation complete; production, repeated local reception and private query demand not measured. Direct official HOPA schedule link; no new source ingestion or ETA. Next unbuilt candidate Milwaukee."
     },
     {
       "id": "candidate-milwaukee-wi",

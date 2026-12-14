@@ -1043,6 +1043,16 @@
    "href": "/thunder-bay-freighter-watch/"
   },
   {
+   "id": "hamilton-freighter-watch",
+   "title": "Hamilton Freighter Watch & Burlington Canal",
+   "tags": "boating planning freighters ship watch great-lakes ais ontario canada hamilton burlington canal lake ontario lift bridge",
+   "place": "",
+   "kind": "Canal ship watch",
+   "description": "Recent canal and harbour ship reports, the official ship schedule, lift bridge information and public viewing spots.",
+   "months": "3,4,5,6,7,8,9,10,11,12",
+   "href": "/hamilton-freighter-watch/"
+  },
+  {
    "id": "mackinac-bridge-ship-watch",
    "title": "Mackinac Bridge Ship Watch",
    "tags": "boating planning freighters ship watch great-lakes ais michigan mackinac bridge straits mackinaw city st ignace",

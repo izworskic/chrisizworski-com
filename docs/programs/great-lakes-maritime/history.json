@@ -234,6 +234,45 @@
       "knownPoints": 12.89,
       "knownWeight": 25,
       "evidence": "public/thunder-bay-freighter-watch/index.html"
+    },
+    {
+      "id": "m02-hamilton-source-2026-12-14",
+      "asOf": "2026-12-14",
+      "sourceCommit": "12a7a57c62f0305426134de440af37f0abcb49be",
+      "metricVersion": 1,
+      "targets": {
+        "march": 27,
+        "june": 40,
+        "longTerm": 60,
+        "dailyRevenueUSD": [
+          20,
+          30
+        ]
+      },
+      "weights": {
+        "visitor": 25,
+        "geography": 20,
+        "prediction": 20,
+        "shared": 15,
+        "commercial": 15,
+        "integration": 5
+      },
+      "counts": {
+        "locations": 19,
+        "hub": 15,
+        "candidates": 44
+      },
+      "dimensions": {
+        "visitor": null,
+        "geography": 9.5,
+        "prediction": null,
+        "shared": null,
+        "commercial": null,
+        "integration": 3.95
+      },
+      "knownPoints": 13.45,
+      "knownWeight": 25,
+      "evidence": "public/hamilton-freighter-watch/index.html"
     }
   ]
 }
