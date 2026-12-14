@@ -37,3 +37,30 @@ The first exact-head [pilot run](https://github.com/izworskic/chrisizworski-com/
 No hosted API, free-tier inference account, paid GPU, or remote execution service is required by these code libraries. CI compute has finite quota; use existing runner, no additional scheduled job. All downloads are for isolated pilot use only. No production rights or dependency-lock acceptance implied.
 
 The ASR pass transcribes the actual MP3 without giving it the expected words, computes word-level edit distance and saves the raw transcript and hashes. ASR can itself misrecognize vessel names, punctuation, or numbers; metrics are diagnostic, never a release authorization. An actual audio listen, independent model comparison, and complete full-length pilot remain required. No production writes.
+
+## Episode value function and publication boundary
+
+The goal is one Great Lakes story that changes how a listener understands or plans a freighter outing, not a weekly MP3 quota. Open with the most useful, verified change within the first 30 seconds, explain why it matters in plain English, and end with one worthwhile viewing or follow-up decision. Attribute schedule or position claims and say what could change. No unsupported ETA, recycled filler, manufactured eyewitness detail or unlicensed audio.
+
+Score the actual exported episode with specific evidence (use timestamps for sound, references for facts), not the draft script alone:
+
+| Dimension | Weight | A 90-level result |
+|---|---:|---|
+| Listener value | 30% | Timely, specific Great Lakes story with a concrete takeaway that a generic recap misses |
+| Narration | 25% | Natural, easy to follow on a phone; names, numbers and pronunciation sound right |
+| Editorial accuracy | 20% | Dates, vessel details and claims trace to primary evidence; uncertainty survives narration |
+| Structure and pacing | 15% | Useful opening, clear transitions, no padded middle, useful close |
+| Mix and accessibility | 10% | Clean, consistent, comfortable audio; accurate accessible transcript and episode metadata |
+
+The provisional thresholds are **90 overall and 85 in every dimension**, with no rounding up or compensation for vetoes. Before approving a narrator, compare it blind against eSpeak and a distinct offline model on the same text, checking Soo, Mackinac, Saginaw, Tregurtha and spoken numbers. For each episode, check the full 5–7 minutes, material facts against the dated claim/source ledger, critical speech and meaning against the audio, voice and source rights, transcript and metadata, and approved narrator/no silent fallback. Note which baseline and distinct model justified narrator approval. Use the 10% offline ASR limit as a conservative pilot screen, not as evidence that a rare name or a single vessel/date/number was correct. Calibrate the numeric thresholds after real listener evidence, not to force the pilot through.
+
+The read-only evaluator recalculates ASR alignment from the transcript and decodes the MP3 again. Every pilot candidate gets an `episode-value.json` in the existing run artifact. Short or unreviewed pilots show `HOLD`, which is expected and does not fail the narration benchmark. To block a release rehearsal on insufficient evidence, run:
+
+```sh
+python experiments/podcast-production/episode_value.py --package /path/to/episode \
+  --review /path/to/editorial-review.json --require-ready
+```
+
+A package contains `episode.mp3`, `script.txt`, `asr-transcript.txt`, `asr-metrics.json`, and `sources.txt` (dated claim-by-claim ledger with source URLs, dates and supported wording). The authorized editorial reviewer records `version: 1`, `reviewer`, and the exact `binding` object printed by the evaluator, plus every `VETOES` key in `checks` as `{pass, evidence}` and every `WEIGHTS` key in `dimensions` as `{score, evidence}`. Hold or revise episodes that fail; keep the last good episode visible rather than publishing filler.
+
+A passing result means **READY_FOR_PUBLISH_REVIEW**, never publish permission. The JSON receipt and ASR files are evidence, not authenticated authorization. Use the read-only run's trusted artifact provenance and verify the actual reviewer and exact bytes out of band before the existing publisher can consume an episode. Do not give the pilot write credentials, point the publisher at its raw artifacts or embed its text in shell commands. The existing archive, schedule and publisher are untouched in this PR.

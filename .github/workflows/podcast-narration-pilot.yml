@@ -66,6 +66,12 @@ jobs:
           TRANSFORMERS_OFFLINE: '1'
         run: |
           python experiments/podcast-production/verify_audio.py --model "$RUNNER_TEMP/podcast-asr" --root "$RUNNER_TEMP/podcast-pilot"
+      - name: Report episode value and explicit publication hold
+        run: |
+          for name in baseline kokoro-full kokoro-int8; do
+            package="$RUNNER_TEMP/podcast-pilot/$name"
+            python experiments/podcast-production/episode_value.py --package "$package" > "$package/episode-value.json"
+          done
       - uses: actions/upload-artifact@v4
         if: always()
         with:
