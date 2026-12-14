@@ -315,10 +315,11 @@
       "route": "/toledo-freighter-watch/",
       "page": "public/toledo-freighter-watch/index.html",
       "capability": "position",
-      "hubKey": null,
+      "hubKey": "toledo",
       "evidence": [
         "public/toledo-freighter-watch/index.html",
-        "data/ship-watch-ais-display-policy.json"
+        "data/ship-watch-ais-display-policy.json",
+        "public/assets/freighters-waterways.js"
       ],
       "next": "Harbor entrance passage; no ETA under current policy",
       "production": null,
