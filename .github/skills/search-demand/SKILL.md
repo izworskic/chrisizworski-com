@@ -1,6 +1,6 @@
 ---
 name: search-demand
-description: "Pick what to build, fix or retire from real Search Console evidence, and clean up 404s and sitemap errors. Use when choosing the next page or tool for search, when Search Console reports 404s, indexing or sitemap problems, when asked where search traffic is, or before creating pages to capture search demand."
+description: "Pick what to build, fix or retire from real Search Console evidence, size new-tool demand with Google Trends against the 10,000 searches a day bar, and clean up 404s and sitemap errors. Use when choosing the next page or tool for search, when sizing a tool idea, when Search Console reports 404s, indexing or sitemap problems, when asked where search traffic is, or before creating pages to capture search demand."
 ---
 
 # Search demand: decide from evidence, then clean up
@@ -13,6 +13,23 @@ The owner's search targets (MILLION_IMPRESSIONS_PLAYBOOK.md) are targets, not ac
 - Do not connect agents to a Search Console tool that can submit or delete sitemaps or load remote instructions at run time. Never print, log or commit `GROWTH_AGENT_TOKEN`.
 - Compare equal windows (28 days against the previous 28, or the same 28 days last year for seasonal tools). Record the dates and the property.
 - Read `docs/SEARCH_STRATEGY.md`, `docs/GROWTH_SESSION_LOG.md` and the tool network registry (`benchmarks/tool-network-registry.json`) before proposing anything.
+
+## 1b. Size the demand before building (Google Trends)
+
+The owner's value function (2026-12-14) is big, repeated searches: a new tool's core query should reach **10,000 or more U.S. searches a day**, at least in its season. Size every candidate before proposing it:
+
+```
+npm run demand:trends -- "query one" "query two" "query three"
+```
+
+`scripts/trends-demand.mjs` reads Google Trends and turns its relative index into estimated searches per day with anchors that have published monthly volumes (`benchmarks/trends-anchors.json`, each with source and date) and a ladder of smaller bridge queries recalibrated every run. It reports the daily average, the daily rate in the peak week, the peak week itself, how many weeks carry real demand, and a verdict: meets 10k/day all year, meets 10k/day at peak only, or below 10k/day.
+
+- Treat results as order of magnitude (typically within about 30 percent of published third-party volumes). Say "Google Trends estimate" every time; never present it as Search Console data.
+- Measure the decision phrasing, not a bare word: Trends matches broadly, so "black ice" includes cologne and air fresheners while "black ice tonight" does not. Compare the phrasings visitors actually use (autocomplete is good for finding them) and size the family by its largest members.
+- Autocomplete suggestion counts show how many phrasings exist, not how many people search. They are never demand evidence on their own.
+- A candidate below 10k/day at its peak is rejected for new-tool work unless the owner sets a different bar for that request. Strengthening an existing page is judged by its own Search Console evidence instead.
+- Trends estimates come from public data and may be quoted in PRs and docs with the method and date. Search Console, GA4 and AdSense figures stay private as before.
+- Network use: trends.google.com only, paced requests, run from an agent or owner session. Never from CI, a cron, a scheduled workflow or a Vercel function.
 
 ## 2. Rank the opportunities
 
