@@ -2,7 +2,34 @@
   'use strict';
 
   const DOMAIN = 'tidepool';
-  const selSpot = document.getElementById('tpSpot');
+  const SPOTS = [
+    { id: 'la-jolla-cove', name: 'La Jolla Tide Pools', meta: 'San Diego, CA · Reefs' },
+    { id: 'acadia-bar-island', name: 'Acadia — Bar Island', meta: 'Bar Harbor, ME · Land bridge' },
+    { id: 'cannon-beach-haystack', name: 'Haystack Rock', meta: 'Cannon Beach, OR · Sea stack' },
+    { id: 'crystal-cove', name: 'Crystal Cove & Laguna', meta: 'Orange County, CA · Reefs' },
+    { id: 'fitzgerald-marine', name: 'Fitzgerald Marine Reserve', meta: 'Moss Beach, CA · Shale reef' },
+    { id: 'natural-bridges', name: 'Natural Bridges', meta: 'Santa Cruz / Monterey, CA' },
+    { id: 'morro-bay-cayucos', name: 'Cayucos & Montaña de Oro', meta: 'Central Coast, CA' },
+    { id: 'cape-perpetua-thors-well', name: 'Cape Perpetua & Thor’s Well', meta: 'Yachats, OR · Basalt pools' },
+    { id: 'sunset-bay-coos', name: 'Sunset Bay / Shore Acres', meta: 'Coos Bay, OR · Cove reefs' },
+    { id: 'ruby-beach-olympic', name: 'Ruby Beach & Hole-in-the-Wall', meta: 'Olympic NP, WA · Headlands' },
+    { id: 'shi-shi-neah', name: 'Shi Shi & Point of the Arches', meta: 'Olympic NP, WA · Sea stacks' },
+    { id: 'puget-sound-edmonds', name: 'Puget Sound — Edmonds / Alki', meta: 'Seattle area, WA · Minus tides' },
+    { id: 'mendocino-glass', name: 'Mendocino & Glass Beach', meta: 'Northern CA · Kelp coves' },
+    { id: 'brewster-flats', name: 'Brewster Flats', meta: 'Cape Cod, MA · 1.5-mi flats' },
+    { id: 'cape-disappointment', name: 'Cape Disappointment', meta: 'Long Beach, WA · Bar swells' },
+    { id: 'seward-resurrection', name: 'Seward — Resurrection Bay', meta: 'Kenai Peninsula, AK · Flats' },
+  ];
+
+  const ZONES = [
+    { id: 'splash', name: 'High Splash Shelf', maxFt: 3.5, life: 'Acorn barnacles, limpets, periwinkle snails' },
+    { id: 'mid', name: 'Mid Intertidal Ledge', maxFt: 2.0, life: 'California mussels, hermit crabs, green anemones' },
+    { id: 'low', name: 'Low Reef Pools', maxFt: 0.9, life: 'Ochre sea stars, purple urchins, tidepool sculpins' },
+    { id: 'minus', name: 'Minus-Tide Subtidal', maxFt: 0.0, life: 'Nudibranchs, sunflower stars, octopus dens & kelp' },
+  ];
+
+  const railList = document.getElementById('tpRailList');
+  const railFilter = document.getElementById('tpFilter');
   const classPill = document.getElementById('tpClassPill');
   const errEl = document.getElementById('tpErr');
   const verdictEl = document.getElementById('tpVerdict');
@@ -21,12 +48,14 @@
   const waveSvg = document.getElementById('tpWaveSvg');
   const scrubEl = document.getElementById('tpScrub');
   const scrubPill = document.getElementById('tpScrubPill');
+  const zonesGrid = document.getElementById('tpZonesGrid');
   const calGrid = document.getElementById('tpCalGrid');
   const authLink = document.getElementById('tpAuthLink');
   const saveBtn = document.getElementById('tpSave');
   const icsBtn = document.getElementById('tpIcs');
   const savedWrap = document.getElementById('tpSaved');
 
+  let activeSpot = 'la-jolla-cove';
   let lastData = null;
   let activeIdx = 0;
 
@@ -45,74 +74,104 @@
     return `${hh % 12 === 0 ? 12 : hh % 12}:${String(mm).padStart(2, '0')} ${ap}`;
   };
 
+  function renderRail() {
+    if (!railList) return;
+    const q = String(railFilter?.value || '').trim().toLowerCase();
+    railList.replaceChildren();
+    SPOTS.filter((s) => !q || `${s.name} ${s.meta}`.toLowerCase().includes(q)).forEach((s) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'rail-item';
+      btn.setAttribute('aria-pressed', s.id === activeSpot ? 'true' : 'false');
+      btn.innerHTML = `<span class="rail-name">${esc(s.name)}</span><span class="rail-meta">${esc(s.meta)}</span>`;
+      btn.addEventListener('click', () => {
+        activeSpot = s.id;
+        renderRail();
+        loadSpot();
+      });
+      railList.append(btn);
+    });
+  }
+
+  function renderZones(adjFt, exposeFt) {
+    if (!zonesGrid) return;
+    zonesGrid.replaceChildren();
+    // Scale zone thresholds slightly to local spot exposure height
+    const offset = Math.max(0, exposeFt - 0.9);
+    ZONES.forEach((z) => {
+      const thresh = z.maxFt + offset;
+      const uncovered = adjFt <= thresh;
+      const card = document.createElement('div');
+      card.className = 'zone-card' + (uncovered ? ' uncovered' : '');
+      card.innerHTML = `<div class="zone-state">${uncovered ? 'Uncovered now' : 'Underwater'}</div><div class="zone-name">${esc(z.name)}</div><div class="zone-life">${esc(z.life)}</div>`;
+      zonesGrid.append(card);
+    });
+  }
+
   function drawWave(data, idx) {
     if (!waveSvg || !data?.curve?.length) return;
     waveSvg.replaceChildren();
     const pts = data.curve;
     const curIdx = Math.max(0, Math.min(pts.length - 1, idx));
     const curPt = pts[curIdx];
-    const W = 720; const H = 225; const padL = 48; const padR = 16; const padT = 20; const padB = 30;
+    const W = 680; const H = 220; const padL = 48; const padR = 16; const padT = 20; const padB = 28;
     const ys = pts.map((p) => p.adjFt).concat([data.exposeFt, data.primeFt]);
     const minY = Math.min(...ys) - 0.7;
     const maxY = Math.max(...ys) + 0.7;
     const mapX = (i) => padL + (i / Math.max(1, pts.length - 1)) * (W - padL - padR);
     const mapY = (v) => padT + (1 - (v - minY) / Math.max(0.5, maxY - minY)) * (H - padT - padB);
 
-    // Daylight vs night bands
+    waveSvg.append(mk('rect', { x: 0, y: 0, width: W, height: H, fill: '#fffefb' }));
     pts.forEach((p, i) => {
       if (i === pts.length - 1) return;
       const x1 = mapX(i);
       const x2 = mapX(i + 1);
-      if (p.isDaylight) {
-        waveSvg.append(mk('rect', { x: x1, y: padT, width: x2 - x1 + 0.6, height: H - padT - padB, fill: 'rgba(254, 243, 199, 0.11)' }));
+      if (!p.isDaylight) {
+        waveSvg.append(mk('rect', { x: x1, y: padT, width: x2 - x1 + 0.7, height: H - padT - padB, fill: 'rgba(20, 42, 52, 0.06)' }));
       }
       if (p.isDaylight && p.exposed) {
         const yExp = mapY(data.exposeFt);
-        waveSvg.append(mk('rect', { x: x1, y: yExp, width: x2 - x1 + 0.6, height: Math.max(2, H - padB - yExp), fill: p.prime ? 'rgba(16, 185, 129, 0.30)' : 'rgba(56, 189, 248, 0.22)' }));
+        waveSvg.append(mk('rect', { x: x1, y: yExp, width: x2 - x1 + 0.7, height: Math.max(2, H - padB - yExp), fill: p.prime ? 'rgba(35, 99, 80, 0.22)' : 'rgba(22, 68, 87, 0.14)' }));
       }
     });
 
-    // Expose threshold & prime threshold guides
     const yExp = mapY(data.exposeFt);
     const yPrime = mapY(data.primeFt);
-    waveSvg.append(mk('line', { x1: padL, y1: yExp, x2: W - padR, y2: yExp, stroke: '#10b981', 'stroke-width': 1.6, 'stroke-dasharray': '5 4' }));
-    waveSvg.append(mk('text', { x: padL - 5, y: yExp + 3, fill: '#6ee7b7', 'font-size': 9.5, 'font-weight': 700, 'text-anchor': 'end' }, `${data.exposeFt} ft`));
-    waveSvg.append(mk('line', { x1: padL, y1: yPrime, x2: W - padR, y2: yPrime, stroke: '#f59e0b', 'stroke-width': 1.2, 'stroke-dasharray': '3 3' }));
-    waveSvg.append(mk('text', { x: W - padR - 4, y: yPrime - 5, fill: '#fde68a', 'font-size': 9.5, 'text-anchor': 'end' }, `Prime minus <= ${data.primeFt} ft`));
+    waveSvg.append(mk('line', { x1: padL, y1: yExp, x2: W - padR, y2: yExp, stroke: '#236350', 'stroke-width': 1.5, 'stroke-dasharray': '5 4' }));
+    waveSvg.append(mk('text', { x: padL - 5, y: yExp + 3, fill: '#236350', 'font-size': 9.5, 'font-weight': 700, 'text-anchor': 'end' }, `${data.exposeFt} ft`));
+    waveSvg.append(mk('line', { x1: padL, y1: yPrime, x2: W - padR, y2: yPrime, stroke: '#a54830', 'stroke-width': 1.2, 'stroke-dasharray': '3 3' }));
+    waveSvg.append(mk('text', { x: W - padR - 4, y: yPrime - 5, fill: '#a54830', 'font-size': 9.5, 'font-weight': 700, 'text-anchor': 'end' }, `Deep minus tide <= ${data.primeFt} ft`));
 
-    // Predicted astronomical line (dashed faint) + Surge-adjusted tide wave (bright cyan)
     const dPred = pts.map((p, i) => `${i === 0 ? 'M' : 'L'}${mapX(i).toFixed(1)},${mapY(p.predFt).toFixed(1)}`).join(' ');
     const dAdj = pts.map((p, i) => `${i === 0 ? 'M' : 'L'}${mapX(i).toFixed(1)},${mapY(p.adjFt).toFixed(1)}`).join(' ');
-    waveSvg.append(mk('path', { d: dPred, fill: 'none', stroke: 'rgba(148,163,184,0.45)', 'stroke-width': 1.5, 'stroke-dasharray': '3 3' }));
-    waveSvg.append(mk('path', { d: dAdj, fill: 'none', stroke: '#38bdf8', 'stroke-width': 3 }));
+    waveSvg.append(mk('path', { d: dPred, fill: 'none', stroke: '#9aaab0', 'stroke-width': 1.5, 'stroke-dasharray': '4 3' }));
+    waveSvg.append(mk('path', { d: dAdj, fill: 'none', stroke: '#164457', 'stroke-width': 2.8 }));
 
-    // X-axis time ticks every 8h
     for (let i = 0; i < pts.length; i += 8) {
-      waveSvg.append(mk('text', { x: mapX(i), y: H - 8, fill: '#94a3b8', 'font-size': 10, 'text-anchor': 'middle' }, `${pts[i].date.slice(5)} ${fmtHour(pts[i].hour).replace(':00 ', '')}`));
+      waveSvg.append(mk('text', { x: mapX(i), y: H - 8, fill: '#465d66', 'font-size': 10, 'text-anchor': 'middle' }, `${pts[i].date.slice(5)} ${fmtHour(pts[i].hour).replace(':00 ', '')}`));
     }
 
-    // Active scrubber vertical crosshair + glowing point
     const cx = mapX(curIdx);
     const cy = mapY(curPt.adjFt);
-    const ptCol = curPt.isDaylight && curPt.prime ? '#10b981' : curPt.isDaylight && curPt.exposed ? '#38bdf8' : '#f59e0b';
-    waveSvg.append(mk('line', { x1: cx, y1: padT, x2: cx, y2: H - padB, stroke: '#fff', 'stroke-width': 1.5, 'stroke-dasharray': '2 2' }));
-    waveSvg.append(mk('circle', { cx, cy, r: 6.5, fill: ptCol, stroke: '#fff', 'stroke-width': 2.5 }));
+    const ptCol = curPt.isDaylight && curPt.prime ? '#236350' : curPt.isDaylight && curPt.exposed ? '#164457' : '#a54830';
+    waveSvg.append(mk('line', { x1: cx, y1: padT, x2: cx, y2: H - padB, stroke: '#142a34', 'stroke-width': 1.2, 'stroke-dasharray': '2 2' }));
+    waveSvg.append(mk('circle', { cx, cy, r: 6, fill: ptCol, stroke: '#fffefb', 'stroke-width': 2.2 }));
 
-    // Update scrubber readout & pill
     const stateLabel = curPt.prime && curPt.isDaylight
-      ? 'PRIME MINUS EXPOSED'
+      ? 'Prime minus tide (daylight)'
       : curPt.exposed && curPt.isDaylight
-        ? 'REEF EXPOSED (DAYLIGHT)'
+        ? 'Reef exposed (daylight)'
         : curPt.exposed
-          ? 'LOW TIDE (DARK — HEADLAMP)'
-          : 'REEF SUBMERGED';
+          ? 'Low tide after dark'
+          : 'Reef underwater';
     if (stageReadout) {
-      stageReadout.textContent = `${curPt.date} ${fmtHour(curPt.hour)} · Adj ${curPt.adjFt.toFixed(2)} ft MLLW (Astron ${curPt.predFt.toFixed(2)} ft) · ${curPt.isDaylight ? 'Daylight' : 'Night'}`;
+      stageReadout.textContent = `${curPt.date} ${fmtHour(curPt.hour)} · Real water ~${curPt.adjFt.toFixed(1)} ft (paper chart ${curPt.predFt.toFixed(1)} ft) · ${curPt.isDaylight ? 'Daylight' : 'Night'}`;
     }
     if (scrubPill) {
       scrubPill.textContent = stateLabel;
-      scrubPill.className = 'tp-scrub-pill ' + (curPt.prime && curPt.isDaylight ? 'prime' : curPt.exposed && curPt.isDaylight ? '' : 'sub');
+      scrubPill.className = 'scrub-tag' + (curPt.exposed && curPt.isDaylight ? '' : ' sub');
     }
+    renderZones(curPt.adjFt, data.exposeFt);
   }
 
   function renderCalendar(data) {
@@ -121,16 +180,15 @@
     const rows = data.calendar || [];
     if (!rows.length) {
       const p = document.createElement('p');
-      p.style.margin = '0';
-      p.style.color = '#475569';
-      p.textContent = 'No daylight reef-exposing lows in the next 14-day NOAA harmonic window (neap cycle).';
+      p.style.cssText = 'margin:0;color:#465d66;font-size:0.9rem;';
+      p.textContent = 'No daylight reef-exposing lows appear in the next 14 days (neap cycle or winter night lows).';
       calGrid.append(p);
       return;
     }
     rows.forEach((r) => {
       const card = document.createElement('div');
-      card.className = 'tp-cal-card' + (r.tier === 'PRIME MINUS' ? ' prime' : '');
-      card.innerHTML = `<div class="tp-cal-date">${esc(r.date)}</div><div class="tp-cal-time">${esc(r.time)}</div><div class="tp-cal-ft">${Number(r.predictedFt).toFixed(2)} ft MLLW</div><span class="tp-cal-tag">${esc(r.tier)}</span>`;
+      card.className = 'cal-card' + (r.tier === 'PRIME MINUS' ? ' prime' : '');
+      card.innerHTML = `<div class="cal-date">${esc(r.date)}</div><div class="cal-time">${esc(r.time)}</div><div class="cal-ft">${Number(r.predictedFt).toFixed(1)} ft MLLW · ${r.tier === 'PRIME MINUS' ? 'Deep minus' : 'Exposed'}</div>`;
       calGrid.append(card);
     });
   }
@@ -139,57 +197,69 @@
     if (!savedWrap || !window.FieldStateKit) return;
     const saved = window.FieldStateKit.readSaved(DOMAIN);
     savedWrap.replaceChildren();
+    if (!saved.length) {
+      const s = document.createElement('span');
+      s.style.cssText = 'font-size:0.83rem;color:#465d66;';
+      s.textContent = 'Save your favorite reef to track surge changes on your next visit (stored on this device only).';
+      savedWrap.append(s);
+      return;
+    }
     saved.forEach((item) => {
-      const b = document.createElement('button');
-      b.type = 'button';
-      b.className = 'tp-chip';
-      b.textContent = `★ ${item.label}`;
-      b.addEventListener('click', () => {
-        if (selSpot) selSpot.value = item.id;
-        loadSpot();
+      const chip = document.createElement('span');
+      chip.className = 'saved-chip';
+      const go = document.createElement('button');
+      go.type = 'button';
+      go.textContent = item.label;
+      go.addEventListener('click', () => { activeSpot = item.id; renderRail(); loadSpot(); });
+      const rm = document.createElement('button');
+      rm.type = 'button';
+      rm.setAttribute('aria-label', `Forget ${item.label}`);
+      rm.textContent = '×';
+      rm.addEventListener('click', () => {
+        window.FieldStateKit.writeSaved(DOMAIN, saved.filter((x) => x.id !== item.id));
+        renderSaved();
       });
-      savedWrap.append(b);
+      chip.append(go, rm);
+      savedWrap.append(chip);
     });
   }
 
   async function loadSpot() {
-    if (!selSpot) return;
-    if (errEl) errEl.style.display = 'none';
-    const spotId = selSpot.value;
+    if (errEl) { errEl.hidden = true; errEl.textContent = ''; }
     try {
-      const resp = await fetch(`/api/fieldstate-live?domain=${DOMAIN}&id=${encodeURIComponent(spotId)}`, { cache: 'no-store' });
+      const resp = await fetch(`/api/fieldstate-live?domain=${DOMAIN}&id=${encodeURIComponent(activeSpot)}`, { cache: 'no-store' });
       const data = await resp.json();
       if (!resp.ok || data.error) throw new Error(data.error || `HTTP ${resp.status}`);
       lastData = data;
 
       if (classPill) {
-        classPill.textContent = `${data.tideClass || 'TIDAL CYCLE'} · ${Number(data.maxRangeFt || 0).toFixed(1)} ft range`;
-        classPill.className = 'tp-class-pill' + (/KING|SPRING/i.test(data.tideClass || '') ? '' : ' calm');
+        const prettyClass = /KING/i.test(data.tideClass || '') ? 'King / Spring Tide' : /SPRING/i.test(data.tideClass || '') ? 'Spring Minus Cycle' : /NEAP/i.test(data.tideClass || '') ? 'Neap Tide Cycle' : 'Moderate Tidal Swing';
+        classPill.textContent = `${prettyClass} · ${Number(data.maxRangeFt || 0).toFixed(1)} ft swing`;
+        classPill.className = 'cycle-tag' + (/KING|SPRING/i.test(data.tideClass || '') ? '' : ' calm');
       }
       if (verdictEl) verdictEl.setAttribute('data-status', data.status || 'GO');
-      if (badgeEl) badgeEl.textContent = data.status === 'GO' ? 'EXPOSED / PRIME' : data.status === 'CAUTION' ? 'CHECK WINDOW' : 'SUBMERGED';
-      if (stampEl) stampEl.textContent = `NOAA #${data.station} · Obs ${data.observedAt || 'Live'}`;
+      if (badgeEl) badgeEl.textContent = data.status === 'GO' ? 'Daylight reef window ahead' : data.status === 'CAUTION' ? 'Check timing carefully' : 'Reefs stay submerged next 48h';
+      if (stampEl) stampEl.textContent = `NOAA #${data.station} · ${data.observedAt || 'Live'}`;
       if (headlineEl) headlineEl.textContent = data.headline || '';
-      if (subEl) subEl.textContent = `${data.name} (${data.state}) · Sunrise ${data.sunrise} · Sunset ${data.sunset} · Reef exposes <= ${data.exposeFt} ft MLLW`;
+      if (subEl) subEl.textContent = `${data.name} (${data.state}) · Daylight ${data.sunrise} to ${data.sunset} · Reef uncovers below ${data.exposeFt} ft on the local tide gauge.`;
 
       if (deltaEl && window.FieldStateKit) {
-        const d = window.FieldStateKit.recordAndReadDelta(DOMAIN, spotId, data.observedFt ?? data.curve?.[0]?.adjFt, 'ft MLLW');
-        if (d) { deltaEl.textContent = d.text; deltaEl.style.display = 'inline-block'; }
-        else deltaEl.style.display = 'none';
+        const d = window.FieldStateKit.recordAndReadDelta(DOMAIN, activeSpot, data.observedFt ?? data.curve?.[0]?.adjFt, 'ft');
+        if (d) { deltaEl.hidden = false; deltaEl.textContent = d.text; }
+        else deltaEl.hidden = true;
       }
 
-      if (safetyBox) safetyBox.className = 'tp-safety' + (data.trapRisk ? ' trap' : '');
-      if (safetyK) safetyK.textContent = data.trapRisk ? 'HIGH CUTOFF / TRAP RISK — TURN BACK BY' : 'NEXT DAYLIGHT TURN-BACK CUTOFF';
-      if (safetyVal) safetyVal.textContent = data.nextWindow ? `${data.nextWindow.turnBackBy} (${data.nextWindow.date})` : 'No 48h daylight exposure';
+      if (safetyBox) safetyBox.className = 'turnback-card' + (data.trapRisk ? ' trap' : '');
+      if (safetyK) safetyK.textContent = data.trapRisk ? 'Cutoff hazard — walk back before' : 'Next daylight turn-back time';
+      if (safetyVal) safetyVal.textContent = data.nextWindow ? `${data.nextWindow.turnBackBy} (${data.nextWindow.date})` : 'No daylight window in 48h';
       if (safetyNote) safetyNote.textContent = data.note || '';
       if (surgeRow) {
         const anom = Number(data.anomalyFt || 0);
-        surgeRow.textContent = `Live surge: ${anom >= 0 ? '+' : ''}${anom.toFixed(2)} ft vs. chart · Water: ${data.waterTempF !== null ? `${data.waterTempF}°F` : 'N/A'}`;
+        const surgeText = Math.abs(anom) < 0.15 ? 'Tracking close to paper chart' : anom > 0 ? `+${anom.toFixed(2)} ft higher than paper chart (wind/swell push)` : `${anom.toFixed(2)} ft lower than paper chart (extra reef exposed)`;
+        surgeRow.textContent = `${surgeText}${data.waterTempF !== null ? ` · Water ${data.waterTempF}°F` : ''}`;
       }
 
-      if (stageTitle) stageTitle.textContent = `48-Hour Daylight & Surge-Adjusted Reef Exposure — ${data.name}`;
-
-      // Snap scrubber to the start of the next daylight exposure window if available, else index 0
+      if (stageTitle) stageTitle.textContent = `Next 48 Hours at ${data.name}`;
       const bestIdx = data.curve?.findIndex((p) => p.isDaylight && p.exposed);
       activeIdx = bestIdx >= 0 ? bestIdx : 0;
       if (scrubEl && data.curve?.length) {
@@ -201,24 +271,22 @@
       if (authLink && data.authorityUrl) authLink.href = data.authorityUrl;
     } catch (err) {
       if (errEl) {
-        errEl.textContent = `Live NOAA tide feed temporarily unreachable (${err.message}). Official reef exposure thresholds remain in the reference table below.`;
-        errEl.style.display = 'block';
+        errEl.hidden = false;
+        errEl.textContent = `The live NOAA coastal gauge did not respond (${err.message}). Reef exposure thresholds remain in the table below.`;
       }
     }
   }
 
-  selSpot?.addEventListener('change', loadSpot);
+  railFilter?.addEventListener('input', renderRail);
   scrubEl?.addEventListener('input', () => {
     activeIdx = Number(scrubEl.value) || 0;
     if (lastData) drawWave(lastData, activeIdx);
   });
   saveBtn?.addEventListener('click', () => {
-    if (!selSpot || !window.FieldStateKit) return;
-    const id = selSpot.value;
-    const label = selSpot.options[selSpot.selectedIndex]?.textContent || id;
-    const cur = window.FieldStateKit.readSaved(DOMAIN).filter((x) => x.id !== id);
-    cur.unshift({ id, label });
-    window.FieldStateKit.writeSaved(DOMAIN, cur.slice(0, 8));
+    if (!lastData || !window.FieldStateKit) return;
+    const cur = window.FieldStateKit.readSaved(DOMAIN).filter((x) => x.id !== lastData.spotId);
+    cur.unshift({ id: lastData.spotId, label: lastData.name });
+    window.FieldStateKit.writeSaved(DOMAIN, cur.slice(0, 6));
     renderSaved();
   });
   icsBtn?.addEventListener('click', () => {
@@ -226,7 +294,7 @@
     const startDate = lastData.nextWindow?.startT ? new Date(lastData.nextWindow.startT.replace(' ', 'T')) : new Date(Date.now() + 3600000);
     window.FieldStateKit.downloadIcs({
       title: `Tidepool Window: ${lastData.name}`,
-      description: `${lastData.headline}. Turn back before ${lastData.nextWindow?.turnBackBy || 'rising tide'}. Live surge: ${lastData.anomalyFt} ft.`,
+      description: `${lastData.headline}. Start walking back before ${lastData.nextWindow?.turnBackBy || 'rising tide'}.`,
       location: `${lastData.name} (${lastData.state})`,
       startDate,
       durationMinutes: 120,
@@ -234,6 +302,9 @@
     });
   });
 
+  const urlSpot = new URLSearchParams(location.search).get('spot');
+  if (urlSpot && SPOTS.some((s) => s.id === urlSpot)) activeSpot = urlSpot;
+  renderRail();
   renderSaved();
   loadSpot();
 })();
