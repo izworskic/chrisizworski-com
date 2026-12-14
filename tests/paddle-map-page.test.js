@@ -32,3 +32,16 @@ test('the page is listed in the sitemap and linked from the paddling page', () =
   assert.match(fs.readFileSync(path.join(root, 'public/sitemap.xml'), 'utf8'), /chrisizworski\.com\/michigan-paddling-map\//);
   assert.ok(fs.readFileSync(path.join(root, 'public/michigan-paddling/index.html'), 'utf8').includes('href="/michigan-paddling-map/"'));
 });
+
+test('launch pins get a Google Maps location search, never turn-by-turn directions', () => {
+  assert.doesNotMatch(app, /maps\/dir\//);
+  assert.match(app, /VisitorMapLinks/);
+  assert.match(app, /featureSearch\(/);
+  assert.ok(html.includes('/assets/visitor-map-links.js'));
+});
+
+test('searches and "Near me" list their launches as buttons, so the map is not the only way in', () => {
+  assert.match(html, /<ul class="results" id="results"/);
+  assert.match(app, /function listResults\(/);
+  assert.match(app, /class="result"/);
+});

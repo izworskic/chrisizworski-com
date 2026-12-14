@@ -58,6 +58,15 @@ async function logShot(page, name, fullPage) {
       const all = Number((await page.locator('#count').textContent()).replace(/\D/g, ''));
       check(all >= 2000, `${size.name} all filter shows ${all}`);
       await page.click('[data-filter="trips"]');
+      // Search by part of a river name; the results list must open a launch by keyboard.
+      await page.fill('#q', 'Sable');
+      await page.press('#q', 'Enter');
+      await page.waitForFunction(() => document.querySelectorAll('#results .result').length > 1, null, { timeout: 10000 });
+      const results = await page.locator('#results .result').count();
+      await page.locator('#results .result').first().focus();
+      await page.keyboard.press('Enter');
+      await page.waitForFunction(() => document.querySelector('#panel h2') && !/Tap a launch/.test(document.querySelector('#panel h2').textContent), null, { timeout: 15000 });
+      check(results > 1, `${size.name} partial river search found ${results}`);
       const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
       check(overflow <= 1, `${size.name} horizontal overflow ${overflow}px`);
       await page.waitForTimeout(1500);
@@ -79,6 +88,7 @@ async function logShot(page, name, fullPage) {
       await logShot(page, `${size.name}-keystone`, false);
       if (size.full) await logShot(page, `${size.name}-keystone-full`, true);
       report.sizes.push({ size: size.name, answer, tripsFilter: shown, all, read, trips: trips.slice(0, 4) });
+      check(!(await page.locator('#panel a[href*="/maps/dir/"]').count()), `${size.name} no turn-by-turn directions`);
       await ctx.close();
     }
     check(report.errors.length === 0, 'page errors:\n' + report.errors.join('\n'));
