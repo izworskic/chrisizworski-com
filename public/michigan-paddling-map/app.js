@@ -352,7 +352,7 @@
     const last = !cfs && read.flow.at ? `Last reported ${day(new Date(read.flow.at))} at ${clock(new Date(read.flow.at))}.` : '';
     const place = gaugePlace(gaugeId);
     const where = ['USGS gauge ' + (place || gaugeId), distanceKm != null ? (Math.round(distanceKm * 0.621371 * 10) / 10).toFixed(1) + ' mi from this launch' : ''].filter(Boolean).join(' · ');
-    const temp = read.tempF != null ? `<p><strong>Water ${esc(Math.round(read.tempF))}°F.</strong> ${esc(read.coldWater.label.replace(/^[^:]+:\s*/, ''))}</p><p><strong>Trout:</strong> ${esc(read.trout.label)}</p>` : '';
+    const temp = read.tempF != null ? `<p><strong>Water ${esc(Math.round(read.tempF))}°F.</strong> ${esc(read.coldWater.label.replace(/^[^:]+:\s*/, '').replace(/^\w/, (c) => c.toUpperCase()))}</p><p><strong>Trout:</strong> ${esc(read.trout.label)}</p>` : '';
     return `<div class="read band-${esc(read.band.key)}">
       <p class="read-band"><strong>${esc(read.band.label)}</strong>${esc(pct)}</p>
       ${read.band.paddle ? `<p>${esc(read.band.paddle)}</p>` : ''}
