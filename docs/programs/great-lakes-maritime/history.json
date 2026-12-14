@@ -160,7 +160,7 @@
     {
       "id": "m03-two-harbors-integration-2026-12-14",
       "asOf": "2026-12-14",
-      "sourceCommit": "02eba0bcfe62b6c251385ab1eb89285189f51449",
+      "sourceCommit": "95677bd4bfab57dc3d19bfedde389bb2073132e8",
       "metricVersion": 1,
       "targets": {
         "march": 27,
