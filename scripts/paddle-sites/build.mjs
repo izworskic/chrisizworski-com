@@ -13,7 +13,7 @@ import {
   overpassQuery, parseDnrFeature, parseOverpass, mergeSites, parseUsgsGauges, matchGauge,
   parseWaterTrails, summarize, checkFloors, reviewSample, overpassIncomplete, normalsUrl, parseNormalsYear, explainNormalsMiss, priorOsmFromPublished, overpassTooSmall, LICENSE,
 } from './lib.mjs';
-import { riversQuery, buildGraph, computeFloats } from './floats.mjs';
+import { riversQuery, riverNames, chunk, buildGraph, computeFloats } from './floats.mjs';
 
 const PUBLISHED = 'https://raw.githubusercontent.com/izworskic/chrisizworski-com/paddle-sites-data/paddle-sites/';
 const UA = 'chrisizworski.com paddle sites builder (+https://chrisizworski.com/michigan-paddling/)';
@@ -143,16 +143,24 @@ sites.sort((a, b) => a.id.localeCompare(b.id));
 
 // Piece three: take-outs downstream of each put-in, from OSM river lines. A second, separate
 // Overpass request after the first has finished (public servers allow two at a time).
-let floats = null, floatsStats = null, floatsStale = null;
+let floats = null, floatsStats = null, floatsStale = null, floatsError = null;
 try {
-  const riversRaw = await getJson(OVERPASS, {
-    method: 'POST', body: new URLSearchParams({ data: riversQuery() }).toString(), timeoutMs: 660000, tries: 5, waitMs: 45000,
-    mirrors: OVERPASS_MIRRORS, label: 'Overpass rivers',
-    check: (j) => (overpassTooSmall(j, 5000) ? `only ${Array.isArray(j?.elements) ? j.elements.length : 0} river lines` : null),
-  });
-  const graph = buildGraph(riversRaw.elements);
+  const names = riverNames(sites);
+  const elements = [];
+  for (const batch of chunk(names, 30)) {
+    const part = await getJson(OVERPASS, {
+      method: 'POST', body: new URLSearchParams({ data: riversQuery(batch) }).toString(), timeoutMs: 360000, tries: 5, waitMs: 30000,
+      mirrors: OVERPASS_MIRRORS, label: `Overpass rivers (${batch[0]}...)`,
+      check: (j) => (!Array.isArray(j?.elements) || j.elements.length === 0 ? 'no river lines' : null),
+    });
+    elements.push(...part.elements);
+    await sleep(5000);
+  }
+  const graph = buildGraph(elements);
   ({ floats, stats: floatsStats } = computeFloats(sites, hazards, graph));
+  floatsStats = { riverNames: names.length, ...floatsStats };
 } catch (err) {
+  floatsError = err.message;
   console.error(`River lines failed: ${err.message}`);
   try {
     const prev = await getJson(PUBLISHED + 'floats.json', { label: 'published floats.json', tries: 2 });
@@ -170,7 +178,9 @@ try {
 
 const problems = checkFloors({ dnr: dnrSites.length, osm: osmSites.length, gauges: gauges.length, trails: trails.features.length });
 const normalsCount = Object.keys(normals).length;
-if (!floats || Object.keys(floats).length < 100) problems.push(`put-ins with take-outs ${floats ? Object.keys(floats).length : 0} < 100`);
+// A computed set that is nearly empty is a bug and must not publish. A failed fetch with nothing
+// to fall back on only leaves floats.json out, so sites, gauges and normals still publish.
+if (floats && Object.keys(floats).length < 100) problems.push(`put-ins with take-outs ${Object.keys(floats).length} < 100`);
 // Most Michigan flow gauges have a long record; a collapse means the statistics service failed.
 if (normalsCount < Math.floor(gauges.length * 0.5)) problems.push(`gauges with normals ${normalsCount} < half of ${gauges.length}`);
 const summary = summarize({ sites, hazards, gauges, trails, foldedIn, privateDropped });
@@ -181,7 +191,7 @@ const index = {
   osm: prior ? { stale: true, reusedFrom: prior.generatedAt } : { stale: false },
   inputs: { dnrLaunches: dnrSites.length, osmAccessPoints: osmSites.length, usgsStreamSites: locations.features.length, usgsFlowSeries: latest.features.length },
   summary: { ...summary, gaugesWithNormals: normalsCount, gaugesWithoutNormals: normalsFailed.length, floats: floatsStats },
-  floats: floatsStale ? { stale: true, reusedFrom: floatsStale } : { stale: false },
+  floats: !floats ? { available: false, error: floatsError } : floatsStale ? { available: true, stale: true, reusedFrom: floatsStale } : { available: true, stale: false },
   floors: problems.length ? { ok: false, problems } : { ok: true },
   review: { ...reviewSample(sites, gauges), normalsMissed: normalsFailed.reduce((m, x) => { m[x.reason] = (m[x.reason] ?? 0) + 1; return m; }, {}), normalsMissedSample: normalsFailed.slice(0, 8) },
   sources: {

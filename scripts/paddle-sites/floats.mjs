@@ -4,13 +4,28 @@
 // fetches. Tested in tests/paddle-float-planner.test.js.
 import { waterKey, haversineKm } from './lib.mjs';
 
-// Named rivers and canals across Michigan, with node ids so lines can be joined end to end.
-// Streams are left out: too many to fetch, and few named streams are paddling routes.
-export function riversQuery() {
-  return `[out:json][timeout:600][maxsize:1073741824];
+// Only the rivers that have paddle sites, by exact name, in small batches: one statewide
+// request for every river line timed out on the public servers. Lines come with node ids so
+// they can be joined end to end.
+const escapeRegex = (x) => String(x).replace(/[\\^$.*+?()[\]{}|"]/g, '\\$&');
+
+export function riverNames(sites) {
+  return [...new Set(sites.filter((s) => s.water?.type === 'river' && s.water.name).map((s) => s.water.name.trim()))].sort();
+}
+
+export function riversQuery(names) {
+  if (!Array.isArray(names) || !names.length) throw new Error('riversQuery needs river names');
+  const pattern = names.map(escapeRegex).join('|');
+  return `[out:json][timeout:300];
 area["ISO3166-2"="US-MI"][admin_level=4]->.mi;
-way["waterway"~"^(river|canal)$"]["name"](area.mi);
+way["waterway"~"^(river|canal)$"]["name"~"^(${pattern})$"](area.mi);
 out body geom;`;
+}
+
+export function chunk(list, size) {
+  const out = [];
+  for (let i = 0; i < list.length; i += size) out.push(list.slice(i, i + size));
+  return out;
 }
 
 const CELL = 100; // grid cells of 0.01 degree, about 1 km

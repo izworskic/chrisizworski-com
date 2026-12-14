@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
-import { buildGraph, snap, walkDownstream, computeFloats, riversQuery } from '../scripts/paddle-sites/floats.mjs';
+import { buildGraph, snap, walkDownstream, computeFloats, riversQuery, riverNames, chunk } from '../scripts/paddle-sites/floats.mjs';
 
 const require = createRequire(import.meta.url);
 const P = require('../public/assets/paddle-float-planner.js');
@@ -57,9 +57,15 @@ test('the walk stops at the distance limit and never loops', () => {
   assert.equal(computeFloats(sites, [], graph, { maxKm: 5 }).floats.A, undefined);
 });
 
-test('the rivers query fetches named rivers with node ids', () => {
-  const q = riversQuery();
-  assert.ok(q.includes('US-MI') && q.includes('out body geom') && q.includes('"name"'));
+test('the rivers query asks only for rivers that have sites, by exact name, in batches', () => {
+  const names = riverNames([site('A', -84.58), site('B', -84.5, { water: { name: 'St. Joseph River (South Branch)', type: 'river' } }), { water: { name: 'Houghton Lake', type: 'lake' } }]);
+  assert.deepEqual(names, ['Au Sable River', 'St. Joseph River (South Branch)']);
+  const q = riversQuery(names);
+  assert.ok(q.includes('US-MI') && q.includes('out body geom'));
+  assert.ok(q.includes('St\\. Joseph River \\(South Branch\\)'), 'regex characters in names are escaped');
+  assert.ok(new RegExp(q.match(/"name"~"(.*)"\]\(area/)[1].replace(/\\\\/g, '\\')).test('St. Joseph River (South Branch)'));
+  assert.throws(() => riversQuery([]));
+  assert.deepEqual(chunk([1, 2, 3, 4, 5], 2), [[1, 2], [3, 4], [5]]);
 });
 
 test('sunset matches published Grayling times within a minute', () => {
