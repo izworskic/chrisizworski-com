@@ -479,6 +479,19 @@ export function parseNormalsYear(payload, gaugeId) {
 }
 
 // Why a gauge got no normals, for the run summary. Never used to fill in data.
+// One file per calendar date ("MM-DD") holding every gauge's normal range for that date, so a
+// page can compare dozens of rivers to normal with one small download instead of one per gauge.
+export function normalsByDay(normalsById) {
+  const out = {};
+  for (const [id, n] of Object.entries(normalsById ?? {})) {
+    for (const [md, row] of Object.entries(n?.days ?? {})) {
+      if (!/^\d\d-\d\d$/.test(md) || !Array.isArray(row) || row.length !== 6) continue;
+      (out[md] ??= { date: md, gauges: {} }).gauges[id] = row;
+    }
+  }
+  return out;
+}
+
 export function explainNormalsMiss(payload, gaugeId) {
   if (payload?.type !== 'FeatureCollection' || !Array.isArray(payload.features)) return { reason: 'not-a-collection' };
   if (payload.next || (Array.isArray(payload.links) && payload.links.some((l) => l?.rel === 'next'))) {

@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
+  normalsByDay,
   waterKey, usgsRiverName, waterTypeFromDnr, parseDnrFeature, osmRole, parseOverpass, mergeSites,
   parseUsgsGauges, matchGauge, parseWaterTrails, checkFloors, overpassQuery, inMichiganBox, summarize, pickWater, pointToLineMeters, reviewSample, overpassIncomplete, priorOsmFromPublished, overpassTooSmall,
 } from '../scripts/paddle-sites/lib.mjs';
@@ -241,4 +242,14 @@ test('a gauge that still reports beats a closer one that stopped, and a long-dea
   assert.equal(matchGauge(site, [grayling], { now }), null);
   assert.equal(matchGauge(site, [quiet, redOak], { now }).id, '04136000');
   assert.equal(matchGauge(site, [quiet], { now }).id, '04999999', 'a gauge quiet for weeks is still better than none');
+});
+
+test('normalsByDay groups every gauge by calendar date and skips malformed rows', () => {
+  const out = normalsByDay({
+    '04136000': { days: { '12-14': [10, 20, 30, 40, 50, 30], '12-15': [11, 21, 31, 41, 51, 30], bad: [1, 2, 3, 4, 5, 6] } },
+    '04137005': { days: { '12-14': [1, 2, 3, 4, 5, 12], '12-15': [1, 2, 3] } },
+  });
+  assert.deepEqual(Object.keys(out).sort(), ['12-14', '12-15']);
+  assert.deepEqual(out['12-14'], { date: '12-14', gauges: { '04136000': [10, 20, 30, 40, 50, 30], '04137005': [1, 2, 3, 4, 5, 12] } });
+  assert.deepEqual(Object.keys(out['12-15'].gauges), ['04136000']);
 });

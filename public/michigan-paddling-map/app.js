@@ -1,13 +1,17 @@
-/* Michigan Paddling Map: launches, take-outs, the river today and float trips downstream.
+/* Michigan Paddling Map: rivers today, launches, take-outs and float trips downstream.
    Reads the weekly paddle data (GitHub data branch) and live USGS readings in the browser.
-   No server function. */
+   Saved rivers stay in this browser only. No server function. */
 (function () {
   'use strict';
   const RR = window.PaddleRiverRead;
   const FP = window.PaddleFloatPlanner;
   const DATA = RR.DATA;
+  const TOOL = 'michigan-paddling-map';
+  const SAVE_KEY = 'ciz:paddling-map:rivers:v1';
+  const LIVE_MS = 10 * 60 * 1000;
   const $ = (id) => document.getElementById(id);
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const plural = (n, one, many) => n.toLocaleString() + ' ' + (n === 1 ? one : (many || one + 's'));
   const KIND = {
     'carry-down': 'Carry-down launch for canoes and kayaks',
     'put-in-take-out': 'Canoe and kayak access',
@@ -17,11 +21,21 @@
   };
   const ACCESS = { yes: 'Public access', customers: 'Customers only (livery or campground)', unknown: 'Access not stated; check before you go' };
   const HAZ = { dam: 'Dam', weir: 'Weir', waterfall: 'Waterfall' };
+  // Short words for the river list; the full wording stays in the river read.
+  const SHORT = { 'very-low': 'Very low', low: 'Low', typical: 'Typical', high: 'High', 'very-high': 'Very high', ice: 'Ice', unknown: 'No reading' };
+  const GUIDES = {
+    'Au Sable River': ['/au-sable-river/', 'Au Sable River guide: floats, access, fishing and camping'],
+    'Manistee River': ['/manistee-river-map/', 'Manistee River map and trip planner'],
+  };
   const clock = (d) => d ? d.toLocaleTimeString('en-US', { timeZone: 'America/Detroit', hour: 'numeric', minute: '2-digit' }) : '';
+  const day = (d) => d ? d.toLocaleDateString('en-US', { timeZone: 'America/Detroit', weekday: 'short', month: 'short', day: 'numeric' }) : '';
   const hrs = (h) => (h < 1 ? Math.round(h * 60) + ' min' : h.toFixed(1).replace(/\.0$/, '') + ' h');
-  const siteName = (s) => s?.name || 'Unnamed ' + (s?.kind === 'ramp' ? 'boat ramp' : 'launch');
+  const track = (name, params) => { try { if (typeof window.gtag === 'function') window.gtag('event', name, { tool_id: TOOL, ...(params || {}) }); } catch (_) { /* analytics off */ } };
 
-  const state = { floatsOk: true, sites: [], byId: {}, floats: {}, hazards: [], gauges: {}, filter: 'trips', selected: null, markers: new Map(), layer: null, hazardLayer: null, map: null, sourceNotes: [] };
+  const state = {
+    floatsOk: true, sites: [], byId: {}, floats: {}, hazards: [], gauges: {}, filter: 'trips', selected: null, selectedRead: null, view: 'rivers', river: null, takeOut: null,
+    markers: new Map(), layer: null, hazardLayer: null, map: null, rivers: new Map(), board: null, live: {}, liveAt: {}, boardAt: 0, dayNormals: null, names: {}, prevSeen: null, loadedAt: Date.now(), allRivers: false, updatedNote: '',
+  };
 
   async function getJson(url) {
     const r = await fetch(url, { cache: 'default' });
@@ -29,6 +43,226 @@
     return r.json();
   }
 
+  // ---- Names: an unnamed access point gets its place on the river instead of a bare "Unnamed".
+  function buildNames() {
+    const below = {}; // unnamed take-out -> nearest named put-in upstream
+    for (const [from, entry] of Object.entries(state.floats)) {
+      const p = state.byId[from];
+      if (!p?.name) continue;
+      for (const l of entry.legs) {
+        const t = state.byId[l.to];
+        if (t && !t.name && (!below[l.to] || l.km < below[l.to].km)) below[l.to] = { km: l.km, name: p.name };
+      }
+    }
+    const mi = (km) => (Math.round(km * 0.621371 * 10) / 10).toFixed(1);
+    for (const s of state.sites) {
+      if (s.name) continue;
+      const base = s.kind === 'ramp' ? 'Unnamed boat ramp' : 'Unnamed access';
+      const up = below[s.id];
+      const down = (state.floats[s.id]?.legs || []).find((l) => state.byId[l.to]?.name);
+      // Plain text; escaped where it is shown.
+      state.names[s.id] = up ? base + ', ' + mi(up.km) + ' mi below ' + up.name : down ? base + ', ' + mi(down.km) + ' mi above ' + state.byId[down.to].name : base;
+    }
+  }
+  const siteName = (s) => s?.name || state.names[s?.id] || 'Unnamed ' + (s?.kind === 'ramp' ? 'boat ramp' : 'access');
+
+  // ---- Rivers: group launches by river and pick the gauge most of its launches read from.
+  function buildRivers() {
+    for (const s of state.sites) {
+      const name = s.water?.type === 'river' ? s.water?.name : null;
+      if (!name) continue;
+      const r = state.rivers.get(name) || { name, sites: [], tripSites: [], gaugeVotes: {} };
+      r.sites.push(s.id);
+      if (state.floats[s.id]) r.tripSites.push(s.id);
+      if (s.gauge?.id) r.gaugeVotes[s.gauge.id] = (r.gaugeVotes[s.gauge.id] || 0) + (state.floats[s.id] ? 2 : 1);
+      state.rivers.set(name, r);
+    }
+    for (const r of state.rivers.values()) {
+      r.gaugeId = Object.entries(r.gaugeVotes).sort((a, b) => b[1] - a[1])[0]?.[0] || null;
+      r.tripSites.sort((a, b) => state.floats[b].legs.length - state.floats[a].legs.length || siteName(state.byId[a]).localeCompare(siteName(state.byId[b])));
+    }
+  }
+  function gaugePlace(id) {
+    const n = state.gauges[id]?.name || '';
+    const m = n.match(/\b(AT|NEAR|NR|BELOW|BL|ABOVE|AB)\s+(.+?)(?:,\s*MI)?$/i);
+    if (!m) return '';
+    const lead = { NEAR: 'near', NR: 'near', BELOW: 'below', BL: 'below', ABOVE: 'above', AB: 'above' }[m[1].toUpperCase()] || 'at';
+    return lead + ' ' + m[2].toLowerCase().replace(/\b\w/g, (c) => c.toUpperCase());
+  }
+
+  // ---- Live readings, shared by the river list and the launch panel.
+  async function loadLive(ids, force = false) {
+    const now = Date.now();
+    const missing = [...new Set(ids)].filter((id) => id && (force || !(now - (state.liveAt[id] || 0) < LIVE_MS)));
+    if (!missing.length) return;
+    const chunks = [];
+    for (let i = 0; i < missing.length; i += 50) chunks.push(missing.slice(i, i + 50));
+    const results = await Promise.allSettled(chunks.map((c) => getJson(RR.latestUrl(c))));
+    results.forEach((r, i) => {
+      if (r.status !== 'fulfilled') return;
+      let parsed;
+      try { parsed = RR.parseLatest(r.value); } catch (_) { return; }
+      for (const id of chunks[i]) { state.live[id] = parsed[id] ? { ...parsed[id], gaugeId: id } : null; state.liveAt[id] = Date.now(); }
+    });
+  }
+
+  async function loadDayNormals(ids) {
+    const md = RR.monthDay();
+    if (state.dayNormals?.date === md) return state.dayNormals;
+    try {
+      const d = await getJson(DATA + 'normals-day/' + md + '.json');
+      state.dayNormals = { date: md, gauges: d.gauges || {} };
+    } catch (_) {
+      // Data published before the per-date files: read each gauge's own normals file instead.
+      const got = await Promise.allSettled(ids.map((id) => getJson(RR.normalsFileUrl(id))));
+      const gauges = {};
+      got.forEach((g, i) => { const row = g.status === 'fulfilled' ? g.value?.days?.[md] : null; if (row) gauges[ids[i]] = row; });
+      state.dayNormals = { date: md, gauges };
+    }
+    return state.dayNormals;
+  }
+
+  function readGauge(id) {
+    const md = state.dayNormals?.date || RR.monthDay();
+    const row = state.dayNormals?.gauges?.[id];
+    const read = RR.readGauge({ live: state.live[id] || null, normals: row ? { days: { [md]: row } } : null });
+    read.gaugeId = id;
+    return read;
+  }
+
+  async function readFor(gaugeId) {
+    if (!gaugeId) return null;
+    if (!state.dayNormals) await loadDayNormals([gaugeId]);
+    if (!state.dayNormals.gauges[gaugeId]) {
+      try { const n = await getJson(RR.normalsFileUrl(gaugeId)); const row = n?.days?.[state.dayNormals.date]; if (row) state.dayNormals.gauges[gaugeId] = row; } catch (_) { /* no normals */ }
+    }
+    await loadLive([gaugeId]);
+    return readGauge(gaugeId);
+  }
+
+  // ---- The river list (default panel) and the summary at the top.
+  async function loadBoard(force = false) {
+    const list = [...state.rivers.values()].filter((r) => r.tripSites.length && r.gaugeId);
+    const ids = list.map((r) => r.gaugeId);
+    await loadDayNormals(ids);
+    await loadLive(ids, force);
+    state.boardAt = Date.now();
+    const rows = list.map((r) => ({ river: r, read: readGauge(r.gaugeId) }));
+    rows.sort((a, b) => b.river.tripSites.length - a.river.tripSites.length || a.river.name.localeCompare(b.river.name));
+    const count = (keys) => rows.filter((x) => keys.includes(x.read.band.key)).length;
+    const latest = rows.map((x) => (x.read.flow.state === 'fresh' ? Date.parse(x.read.flow.at) : NaN)).filter(Number.isFinite).sort((a, b) => b - a)[0];
+    state.board = {
+      rows,
+      at: latest ? new Date(latest) : null,
+      typical: count(['typical']), low: count(['low', 'very-low']), high: count(['high', 'very-high']), ice: count(['ice']), none: count(['unknown']),
+      ungauged: [...state.rivers.values()].filter((r) => r.tripSites.length && !r.gaugeId).length,
+    };
+    renderSummary();
+    renderMine();
+    if (state.view === 'rivers') renderRivers();
+  }
+
+  function renderSummary() {
+    const b = state.board;
+    if (!b) return;
+    $('answer-label').textContent = 'Michigan rivers today';
+    if (!b.rows.some((x) => x.read.flow.state !== 'missing')) {
+      $('answer-value').textContent = 'River gauges did not answer';
+      $('answer-sub').textContent = 'Launches and float trips still work. Reload in a few minutes for the river levels.';
+      return;
+    }
+    const parts = [];
+    if (b.typical) parts.push(b.typical + ' running typical');
+    if (b.low) parts.push(b.low + ' low');
+    if (b.high) parts.push(b.high + ' high');
+    $('answer-value').textContent = parts.length ? parts.join(', ') : 'No river compared to normal right now';
+    const extra = [];
+    if (b.ice) extra.push(plural(b.ice, 'gauge') + ' iced');
+    if (b.none) extra.push(b.none + ' not reporting');
+    $('answer-sub').textContent = `Out of ${b.rows.length} rivers with float trips${extra.length ? '; ' + extra.join(', ') : ''}. USGS readings${b.at ? ' as of ' + clock(b.at) : ''}.`;
+  }
+
+  function pill(read) {
+    const pct = read.band.percentOfMedian != null ? ` ${read.band.percentOfMedian}%` : '';
+    return `<span class="pill band-${esc(read.band.key)}">${esc(SHORT[read.band.key] || 'No reading')}${esc(pct)}</span>`;
+  }
+
+  function renderRivers() {
+    state.view = 'rivers';
+    state.river = null;
+    const b = state.board;
+    if (!b) { $('panel').innerHTML = `<section class="rivers"><p class="eyebrow">Rivers today</p><h2>Reading the river gauges&hellip;</h2><p class="fine" id="updated">${esc(state.updatedNote)}</p></section>`; return; }
+    const rows = state.allRivers ? b.rows : b.rows.slice(0, 10);
+    $('panel').innerHTML = `<section class="rivers">
+      <p class="eyebrow">Rivers today</p>
+      <h2>How each river compares to normal</h2>
+      <p class="muted">Flow against the usual range for ${esc(day(new Date()))}, at the gauge most of the river's launches use. The percent is of the usual flow. Pick a river for its launches and float trips.</p>
+      <ul class="board">${rows.map((x) => `<li><button type="button" class="river-row" data-river="${esc(x.river.name)}"><span class="rr-name">${esc(x.river.name)}<small>${esc([gaugePlace(x.river.gaugeId), plural(x.river.tripSites.length, 'launch', 'launches')].filter(Boolean).join(' · '))}</small></span>${pill(x.read)}</button></li>`).join('')}</ul>
+      ${b.rows.length > 10 ? `<button type="button" class="btn" id="more-rivers" aria-expanded="${state.allRivers}">${state.allRivers ? 'Show the top 10' : 'Show all ' + b.rows.length + ' rivers'}</button>` : ''}
+      <p class="fine">Typical means the middle half of past flows for this date; low and high fall below or above it. ${b.ungauged ? esc(plural(b.ungauged, 'more river')) + ' with float trips ' + (b.ungauged === 1 ? 'has' : 'have') + ' no gauge and show on the map only. ' : ''}${esc(RR.DISCLAIMER)}</p>
+      <p class="fine" id="updated">${esc(state.updatedNote)}</p>
+    </section>`;
+    for (const btn of $('panel').querySelectorAll('.river-row')) btn.addEventListener('click', () => openRiver(btn.dataset.river));
+    $('more-rivers')?.addEventListener('click', () => { state.allRivers = !state.allRivers; renderRivers(); });
+  }
+
+  function showRivers() {
+    state.selected = null;
+    clearTakeOut();
+    history.replaceState(null, '', location.pathname);
+    highlight();
+    renderRivers();
+  }
+
+  // ---- Saved rivers, kept in this browser only.
+  function loadSaved() { try { const v = JSON.parse(localStorage.getItem(SAVE_KEY) || '[]'); return Array.isArray(v) ? v.filter((x) => x && typeof x.river === 'string') : []; } catch (_) { return []; } }
+  function storeSaved(list) { try { localStorage.setItem(SAVE_KEY, JSON.stringify(list.slice(0, 12))); return true; } catch (_) { return false; } }
+  const isSaved = (river) => loadSaved().some((x) => x.river === river);
+  function snapshot(river) {
+    const r = state.rivers.get(river);
+    if (!r?.gaugeId || !state.board) return null;
+    const read = readGauge(r.gaugeId);
+    return read.flow.at ? { band: read.band.key, at: read.flow.at } : null;
+  }
+  function toggleSave(river) {
+    const list = loadSaved();
+    const had = list.some((x) => x.river === river);
+    const ok = storeSaved(had ? list.filter((x) => x.river !== river) : [...list, { river, savedAt: new Date().toISOString(), last: snapshot(river) }]);
+    if (!ok) return 'This browser is not letting the page save anything.';
+    track(had ? 'paddle_river_unsave' : 'paddle_river_save');
+    renderMine(false);
+    return had ? `${river} removed from your rivers.` : `${river} saved. It will be at the top of this page with what changed when you come back.`;
+  }
+
+  // Since your last visit: one line per saved river, then remember today's reading.
+  function renderMine(advance = true) {
+    const saved = loadSaved();
+    const box = $('mine');
+    if (!saved.length) { box.hidden = true; box.innerHTML = ''; return; }
+    // Compare with what was stored when this visit began, so the line stays true all visit.
+    if (advance && state.board && !state.prevSeen) state.prevSeen = Object.fromEntries(saved.map((x) => [x.river, x.last]));
+    const rows = saved.map((x) => {
+      const r = state.rivers.get(x.river);
+      const last = state.prevSeen && x.river in state.prevSeen ? state.prevSeen[x.river] : x.last;
+      const read = r?.gaugeId && state.board ? readGauge(r.gaugeId) : null;
+      let change;
+      if (!r?.gaugeId) change = 'No gauge on this river';
+      else if (!read) change = 'Reading the gauge…';
+      else if (Date.parse(x.savedAt) >= state.loadedAt) change = 'Saved on this visit';
+      else if (!last?.at || !read.flow.at) change = 'First check since you saved it';
+      else if (last.at === read.flow.at) change = 'No new reading since your last visit';
+      else if (last.band === read.band.key) change = `Same as on ${day(new Date(last.at))}`;
+      else change = `Was ${(SHORT[last.band] || 'no reading').toLowerCase()} on ${day(new Date(last.at))}`;
+      return `<li><button type="button" class="river-row" data-river="${esc(x.river)}"><span class="rr-name">${esc(x.river)}<small>${esc(change)}</small></span>${read ? pill(read) : ''}</button></li>`;
+    }).join('');
+    box.hidden = false;
+    box.innerHTML = `<h2>Your rivers</h2><ul class="board">${rows}</ul><p class="fine">Saved in this browser only. <button type="button" class="linkish" id="clear-mine">Clear saved rivers</button></p>`;
+    for (const btn of box.querySelectorAll('.river-row')) btn.addEventListener('click', () => openRiver(btn.dataset.river));
+    $('clear-mine').addEventListener('click', () => { storeSaved([]); renderMine(false); rerender(); });
+    if (advance && state.board) storeSaved(saved.map((x) => ({ ...x, last: snapshot(x.river) || x.last })));
+  }
+
+  // ---- Map
   function colorFor(s) {
     if (state.floats[s.id]) return '#0a6c86';
     if (s.carryDown || s.kind === 'carry-down' || s.kind === 'put-in-take-out' || s.kind === 'put-in') return '#1f8a5b';
@@ -38,7 +272,6 @@
   function visible(s) {
     if (state.filter === 'trips') return !!state.floats[s.id];
     if (state.filter === 'paddle') return s.kind !== 'ramp' || s.carryDown;
-    if (state.filter === 'river') return s.water?.type === 'river';
     return true;
   }
 
@@ -56,6 +289,17 @@
       state.markers.set(s.id, m);
     }
     $('count').textContent = n.toLocaleString() + ' shown';
+    highlight();
+  }
+
+  function highlight() {
+    const river = state.view === 'rivers' ? null : state.river;
+    for (const [mid, m] of state.markers) {
+      const s = state.byId[mid];
+      const sel = mid === state.selected;
+      const on = sel || (river && s.water?.name === river);
+      m.setStyle({ radius: sel ? 9 : on ? 7 : 5, weight: sel ? 3 : on ? 2 : 1, color: on ? '#0b2a3a' : '#fff', fillOpacity: river && !on ? 0.35 : 0.9 });
+    }
   }
 
   function drawHazards() {
@@ -76,55 +320,47 @@
     drawMarkers();
   }
 
-  async function readFor(site) {
-    const gid = site.gauge?.id;
-    if (!gid) return null;
-    const [live, normals] = await Promise.allSettled([getJson(RR.latestUrl([gid])), getJson(RR.normalsFileUrl(gid))]);
-    let liveRead = null;
-    if (live.status === 'fulfilled') { try { liveRead = RR.parseLatest(live.value)[gid] ?? null; } catch (_) { liveRead = null; } }
-    const read = RR.readGauge({ live: liveRead ? { ...liveRead, gaugeId: gid } : null, normals: normals.status === 'fulfilled' ? normals.value : null });
-    read.gaugeId = gid;
-    return read;
-  }
-
-  function readHtml(site, read) {
-    if (!site.gauge) return '<p class="muted">No river gauge on this water, so there is no flow read. ' + (site.water?.type === 'river' ? 'Check the river before you launch.' : '') + '</p>';
+  // ---- Panel pieces
+  function readHtml(gaugeId, read, distanceKm) {
+    if (!gaugeId) return '';
     if (!read) return '<p class="muted">Reading the gauge&hellip;</p>';
-    const g = state.gauges[site.gauge.id];
-    const pct = read.band.percentOfMedian != null ? ` (${read.band.percentOfMedian}% of the usual for ${esc(read.date)})` : '';
-    const cfs = read.flow.cfs != null ? `${Math.round(read.flow.cfs).toLocaleString()} cubic feet per second` : '';
-    const when = read.flow.at ? ' at ' + clock(new Date(read.flow.at)) : '';
+    const pct = read.band.percentOfMedian != null ? ` (${read.band.percentOfMedian}% of the usual for ${day(new Date())})` : '';
+    const cfs = read.flow.cfs != null && read.flow.at ? `${Math.round(read.flow.cfs).toLocaleString()} cubic feet per second at ${clock(new Date(read.flow.at))}` : '';
+    const last = !cfs && read.flow.at ? `Last reported ${day(new Date(read.flow.at))} at ${clock(new Date(read.flow.at))}.` : '';
+    const place = gaugePlace(gaugeId);
+    const where = ['USGS gauge ' + (place || gaugeId), distanceKm != null ? (Math.round(distanceKm * 0.621371 * 10) / 10).toFixed(1) + ' mi from this launch' : ''].filter(Boolean).join(' · ');
+    const temp = read.tempF != null ? `<p><strong>Water ${esc(Math.round(read.tempF))}°F.</strong> ${esc(read.coldWater.label.replace(/^[^:]+:\s*/, ''))}</p><p><strong>Trout:</strong> ${esc(read.trout.label)}</p>` : '';
     return `<div class="read band-${esc(read.band.key)}">
       <p class="read-band"><strong>${esc(read.band.label)}</strong>${esc(pct)}</p>
       ${read.band.paddle ? `<p>${esc(read.band.paddle)}</p>` : ''}
-      ${cfs ? `<p class="muted">${esc(cfs)}${esc(when)}${read.range?.shortRecord ? ' · short gauge record, so the normal range is rough' : ''}</p>` : ''}
-      <p><strong>Cold water:</strong> ${esc(read.coldWater.label)}</p>
-      <p><strong>Trout:</strong> ${esc(read.trout.label)}</p>
-      <p class="muted">USGS gauge ${esc(site.gauge.id)}${g?.name ? ' · ' + esc(g.name.toLowerCase().replace(/\b\w/g, (c) => c.toUpperCase()).replace(/, Mi$/, ', MI')) : ''} · ${esc(site.gauge.distanceKm)} km from this site · <a href="https://waterdata.usgs.gov/monitoring-location/USGS-${encodeURIComponent(site.gauge.id)}/" rel="noopener">gauge page</a></p>
+      ${cfs || last ? `<p class="muted">${esc(cfs || last)}${read.range?.shortRecord ? ' · short gauge record, so the normal range is rough' : ''}</p>` : ''}
+      ${temp}
+      <p class="fine">${esc(where)} · <a href="https://waterdata.usgs.gov/monitoring-location/USGS-${encodeURIComponent(gaugeId)}/" rel="noopener" data-out="usgs">gauge page</a>${read.tempF == null ? ' · this gauge does not report water temperature' : ''}</p>
     </div>`;
   }
 
   function tripsHtml(site, read) {
     const entry = state.floats[site.id];
     if (!state.floatsOk) return '<p class="muted">Float trips could not load right now. Reload the page in a minute.</p>';
-    if (!entry) return site.water?.type === 'river' ? '<p class="muted">No mapped take-out downstream within 60 km of this site.</p>' : '';
+    if (!entry) return site.water?.type === 'river' ? '<p class="muted">No mapped take-out downstream within 60 km of this launch.</p>' : '';
     const plan = FP.planFloats({ putIn: site, entry, sitesById: state.byId, read });
     const rows = plan.legs.map((l) => {
       const haz = l.hazards.map((h) => `<li class="haz">${esc(HAZ[h.kind] || 'Hazard')}${h.name ? ' (' + esc(h.name) + ')' : ''} at mile ${esc(h.miles)}: ${esc(h.advice)}</li>`).join('');
       const access = l.publicAccess !== 'yes' ? `<li class="muted">${esc(ACCESS[l.publicAccess] || ACCESS.unknown)}</li>` : '';
-      const late = l.latestStart ? (l.fitsDaylight ? `Start by ${clock(l.latestStart)} to finish before sunset` : 'Too late today to finish before sunset') : '';
-      return `<li class="trip"><button type="button" class="trip-to" data-to="${esc(l.to)}"><span class="trip-name">${esc(l.name || 'Unnamed take-out')}</span><span class="trip-miles">${esc(l.miles)} mi</span></button>
-        <p class="trip-time">${hrs(l.hours.fast)} to ${hrs(l.hours.slow)} · ${esc(late)}</p>${haz || access ? `<ul>${haz}${access}</ul>` : ''}</li>`;
+      const late = l.latestStart ? (l.fitsDaylight ? `start by ${clock(l.latestStart)} to finish before sunset` : 'too late today to finish before sunset') : '';
+      const to = state.byId[l.to];
+      return `<li class="trip"><button type="button" class="trip-to" data-to="${esc(l.to)}" aria-pressed="false"><span class="trip-name">${esc(l.name || siteName(to))}</span><span class="trip-miles">${esc(l.miles)} mi</span></button>
+        <p class="trip-time">${hrs(l.hours.fast)} to ${hrs(l.hours.slow)}${late ? ' · ' + esc(late) : ''}</p>${haz || access ? `<ul>${haz}${access}</ul>` : ''}</li>`;
     }).join('');
-    return `<p class="muted">${esc(plan.flowNote)} Sunset ${esc(clock(plan.sunset))}. Times assume ${esc(plan.pace)}.</p><ol class="trips">${rows}</ol><p class="fine">${esc(plan.disclaimer)}</p>`;
+    return `<p class="muted">${esc(plan.flowNote)} Sunset ${esc(clock(plan.sunset))}. Times assume ${esc(plan.pace)}. Pick a take-out to see it on the map and share the float.</p><ol class="trips">${rows}</ol><p class="fine">${esc(plan.disclaimer)}</p>`;
   }
 
   function detailsHtml(s) {
     const d = s.details || {};
     const bits = [];
-    if (d.rampLanes) bits.push(d.rampLanes + ' ramp lane' + (d.rampLanes > 1 ? 's' : ''));
-    if (d.trailerParking) bits.push(d.trailerParking + ' trailer spaces');
-    if (d.carParking) bits.push(d.carParking + ' car spaces');
+    if (d.rampLanes) bits.push(plural(d.rampLanes, 'ramp lane'));
+    if (d.trailerParking) bits.push(plural(d.trailerParking, 'trailer space'));
+    if (d.carParking) bits.push(plural(d.carParking, 'car space'));
     if (d.toilets) bits.push('toilets');
     if (d.recreationPassport === 'Yes') bits.push('Recreation Passport required');
     if (d.accessiblePier === 'Yes') bits.push('accessible pier');
@@ -139,80 +375,209 @@
     return VML.featureSearch({ role: s.sources?.includes('dnr') ? 'parking-reference' : 'natural-feature', lat: s.lat, lng: s.lon });
   }
 
-  function renderPanel(s, read) {
+  const saveLabel = (river, on) => (on ? '★ Saved to your rivers' : '☆ Save ' + river);
+  function saveButton(river) {
+    if (!river || !state.rivers.has(river)) return '';
+    const on = isSaved(river);
+    return `<button type="button" class="btn save" id="save-river" data-river="${esc(river)}" aria-pressed="${on}">${esc(saveLabel(river, on))}</button>`;
+  }
+
+  function guideHtml(river) {
+    const g = GUIDES[river];
+    return g ? `<p class="handoff">More on this river: <a href="${esc(g[0])}" data-out="guide">${esc(g[1])}</a></p>` : '';
+  }
+
+  const feedbackHtml = () => '<div class="feedback" id="feedback"><p>Did this answer your question?</p><button type="button" class="btn" data-answer="yes">Yes</button><button type="button" class="btn" data-answer="no">No</button></div>';
+
+  function wirePanel() {
+    const panel = $('panel');
+    for (const b of panel.querySelectorAll('.trip-to')) b.addEventListener('click', () => showTakeOut(b.dataset.to));
+    for (const b of panel.querySelectorAll('.site-row')) b.addEventListener('click', () => select(b.dataset.id, { pan: true }));
+    panel.querySelector('#back-rivers')?.addEventListener('click', showRivers);
+    panel.querySelector('#back-river')?.addEventListener('click', (e) => openRiver(e.currentTarget.dataset.river));
+    panel.querySelector('#save-river')?.addEventListener('click', (e) => {
+      const btn = e.currentTarget;
+      $('panel-note').textContent = toggleSave(btn.dataset.river);
+      const on = isSaved(btn.dataset.river);
+      btn.setAttribute('aria-pressed', String(on));
+      btn.textContent = saveLabel(btn.dataset.river, on);
+    });
+    panel.querySelector('#share')?.addEventListener('click', share);
+    for (const b of panel.querySelectorAll('#feedback [data-answer]')) b.addEventListener('click', () => {
+      track('answer_feedback', { answer: b.dataset.answer, reason: '', state: state.view === 'launch' ? 'selected-launch' : 'selected-river' });
+      $('feedback').innerHTML = '<p role="status">Thanks. That helps decide what to improve next.</p>';
+    });
+    for (const a of panel.querySelectorAll('a[data-out]')) a.addEventListener('click', () => track(a.dataset.out === 'guide' ? 'tool_handoff' : 'source_open', { target: a.dataset.out, transport_type: 'beacon' }));
+  }
+
+  function rerender() {
+    if (state.view === 'launch' && state.selected) renderLaunch(state.byId[state.selected], state.selectedRead);
+    else if (state.view === 'river' && state.river) openRiver(state.river, { fit: false, scroll: false });
+    else renderRivers();
+  }
+
+  // ---- River view
+  async function openRiver(name, { fit = true, scroll = true } = {}) {
+    const r = state.rivers.get(name);
+    if (!r) return;
+    state.view = 'river';
+    state.river = name;
+    state.selected = null;
+    clearTakeOut();
+    if (fit) {
+      track('paddle_river_open');
+      if (state.filter === 'trips' && !r.tripSites.length) setFilter('paddle');
+      const pts = (r.tripSites.length ? r.tripSites : r.sites).map((id) => state.byId[id]).map((s) => [s.lat, s.lon]);
+      if (pts.length) state.map.fitBounds(L.latLngBounds(pts).pad(0.15));
+      history.replaceState(null, '', '?river=' + encodeURIComponent(name));
+    }
+    highlight();
+    const list = r.tripSites.length ? r.tripSites : r.sites;
+    const others = r.sites.length - r.tripSites.length;
+    const paint = (read) => {
+      $('panel').innerHTML = `<article class="river">
+      <p class="crumbline"><button type="button" class="linkish" id="back-rivers">&larr; All rivers today</button></p>
+      <p class="eyebrow">River</p>
+      <h2>${esc(name)}</h2>
+      <div class="actions">${saveButton(name)}</div><p class="note" id="panel-note" aria-live="polite"></p>
+      <h3>The river today</h3>
+      ${r.gaugeId ? readHtml(r.gaugeId, read) : '<p class="muted">No river gauge on this river, so there is no flow read. Check the river before you launch.</p>'}
+      <h3>${r.tripSites.length ? 'Launches with float trips' : 'Launches'}</h3>
+      <ul class="sites">${list.slice(0, 40).map((id) => { const s = state.byId[id]; return `<li><button type="button" class="site-row" data-id="${esc(id)}"><span>${esc(siteName(s))}</span><small>${state.floats[id] ? esc(plural(state.floats[id].legs.length, 'take-out')) + ' downstream' : esc(KIND[s.kind] || 'Launch')}</small></button></li>`; }).join('')}</ul>
+      ${list.length > 40 ? `<p class="fine">${list.length - 40} more on the map.</p>` : ''}
+      ${others > 0 && r.tripSites.length ? `<p class="fine">${esc(plural(others, 'more launch', 'more launches'))} on this river ${others === 1 ? 'has' : 'have'} no mapped take-out downstream; switch the map to Canoe and kayak or All launches to see ${others === 1 ? 'it' : 'them'}.</p>` : ''}
+      ${guideHtml(name)}
+      ${feedbackHtml()}
+    </article>`;
+      wirePanel();
+    };
+    const cached = r.gaugeId && state.board && state.live[r.gaugeId] !== undefined ? readGauge(r.gaugeId) : null;
+    paint(cached);
+    if (scroll) scrollPanel();
+    if (r.gaugeId && !cached) {
+      const read = await readFor(r.gaugeId).catch(() => null);
+      if (state.view === 'river' && state.river === name) paint(read);
+    }
+  }
+
+  // ---- Launch view
+  function renderLaunch(s, read) {
     const src = (s.sources || []).map((x) => (x === 'dnr' ? 'Michigan DNR' : 'OpenStreetMap')).join(' and ');
+    const river = s.water?.type === 'river' ? s.water?.name : null;
+    const link = mapsLink(s);
     $('panel').innerHTML = `<article class="site">
+      <p class="crumbline"><button type="button" class="linkish" id="back-rivers">&larr; All rivers today</button>${river && state.rivers.has(river) ? ` <span aria-hidden="true">/</span> <button type="button" class="linkish" id="back-river" data-river="${esc(river)}">${esc(river)}</button>` : ''}</p>
       <p class="eyebrow">${esc(KIND[s.kind] || 'Launch')}${s.carryDown && s.kind === 'ramp' ? ' · carry-down too' : ''}</p>
       <h2>${esc(siteName(s))}</h2>
       <p class="water">${esc(s.water?.name || 'Water not named')}${s.water?.type ? ' · ' + esc({ river: 'river', lake: 'inland lake', 'great-lake': 'Great Lakes' }[s.water.type] || s.water.type) : ''}</p>
-      <p>${esc(ACCESS[s.publicAccess] || ACCESS.unknown)}${mapsLink(s) ? ` · <a href="${esc(mapsLink(s))}" rel="noopener">View in Google Maps</a>` : ''}</p>
-      <p class="fine">The pin marks the launch, not a checked road or parking entrance. Check the road and access before you drive in.</p>
+      <div class="actions">${saveButton(river)}<button type="button" class="btn" id="share">Share</button></div><p class="note" id="panel-note" aria-live="polite"></p>
+      <p>${esc(ACCESS[s.publicAccess] || ACCESS.unknown)}${link ? ` · <a href="${esc(link)}" rel="noopener" data-out="maps">View in Google Maps</a>` : ''}</p>
       ${detailsHtml(s)}
-      <h3>The river today</h3>${readHtml(s, read)}
+      <p class="fine">The pin marks the launch, not a checked road or parking entrance. Check the road and access before you drive in.</p>
+      <h3>The river today</h3>${s.gauge ? readHtml(s.gauge.id, read, s.gauge.distanceKm) : `<p class="muted">No river gauge on this water, so there is no flow read.${s.water?.type === 'river' ? ' Check the river before you launch.' : ''}</p>`}
       ${state.floats[s.id] || s.water?.type === 'river' || !state.floatsOk ? `<h3>Float trips from here</h3>${tripsHtml(s, read)}` : ''}
+      ${guideHtml(river)}
+      ${feedbackHtml()}
       <p class="fine">Listed by ${esc(src || 'an open dataset')}.</p>
     </article>`;
-    for (const b of $('panel').querySelectorAll('.trip-to')) b.addEventListener('click', () => showTakeOut(b.dataset.to));
+    wirePanel();
+    if (state.takeOut) markTakeOut(state.takeOut);
   }
 
   let takeOutMarker = null;
-  function showTakeOut(id) {
+  function clearTakeOut() { if (takeOutMarker) { takeOutMarker.remove(); takeOutMarker = null; } state.takeOut = null; }
+  function markTakeOut(id) {
+    for (const b of $('panel').querySelectorAll('.trip-to')) b.setAttribute('aria-pressed', String(b.dataset.to === id));
+  }
+  function showTakeOut(id, { fit = true } = {}) {
     const t = state.byId[id];
-    if (!t) return;
-    if (takeOutMarker) takeOutMarker.remove();
-    takeOutMarker = L.circleMarker([t.lat, t.lon], { radius: 9, weight: 3, color: '#c98a12', fillColor: '#fff', fillOpacity: 0.6 }).addTo(state.map).bindTooltip('Take-out: ' + esc(siteName(t))).openTooltip();
     const s = state.byId[state.selected];
-    state.map.fitBounds(L.latLngBounds([[s.lat, s.lon], [t.lat, t.lon]]).pad(0.3));
+    if (!t || !s) return;
+    clearTakeOut();
+    state.takeOut = id;
+    takeOutMarker = L.circleMarker([t.lat, t.lon], { radius: 9, weight: 3, color: '#c98a12', fillColor: '#fff', fillOpacity: 0.6 }).addTo(state.map).bindTooltip('Take-out: ' + esc(siteName(t))).openTooltip();
+    if (fit) state.map.fitBounds(L.latLngBounds([[s.lat, s.lon], [t.lat, t.lon]]).pad(0.3));
+    history.replaceState(null, '', '?site=' + encodeURIComponent(s.id) + '&to=' + encodeURIComponent(id));
+    markTakeOut(id);
+    track('paddle_takeout_open');
   }
 
-  async function select(id, { pan = true, push = true, scroll = true } = {}) {
+  async function share() {
+    const s = state.byId[state.selected];
+    if (!s) return;
+    const t = state.takeOut ? state.byId[state.takeOut] : null;
+    const url = location.origin + location.pathname + '?site=' + encodeURIComponent(s.id) + (t ? '&to=' + encodeURIComponent(t.id) : '');
+    const title = t ? `${siteName(s)} to ${siteName(t)}` : siteName(s);
+    const note = $('panel-note');
+    try {
+      if (navigator.share) { await navigator.share({ title, text: title + ', ' + (s.water?.name || 'Michigan') + ": today's river level and float time", url }); track('paddle_share', { method: 'native' }); return; }
+      await navigator.clipboard.writeText(url);
+      note.textContent = `Link copied. It opens this ${t ? 'float' : 'launch'} with the river read for whenever it is opened.`;
+      track('paddle_share', { method: 'copy' });
+    } catch (e) {
+      if (e?.name === 'AbortError') return;
+      note.textContent = 'Copy this link: ' + url;
+    }
+  }
+
+  async function select(id, { pan = true, push = true, scroll = true, to = null } = {}) {
     const s = state.byId[id];
     if (!s) return;
+    const same = state.selected === id && state.view === 'launch';
+    state.view = 'launch';
     state.selected = id;
-    if (takeOutMarker) { takeOutMarker.remove(); takeOutMarker = null; }
+    state.river = s.water?.type === 'river' ? s.water?.name : null;
+    if (!same) clearTakeOut();
     if (!state.markers.has(id)) setFilter('all');
-    for (const [mid, m] of state.markers) m.setStyle({ radius: mid === id ? 9 : 5, weight: mid === id ? 3 : 1, color: mid === id ? '#0b2a3a' : '#fff' });
+    highlight();
     if (pan) state.map.setView([s.lat, s.lon], Math.max(state.map.getZoom(), 12));
     if (push) history.replaceState(null, '', '?site=' + encodeURIComponent(id));
-    $('answer-value').textContent = siteName(s);
-    $('answer-sub').textContent = (s.water?.name || '') + (state.floats[id] ? ' · ' + state.floats[id].legs.length + ' take-outs downstream' : '');
-    renderPanel(s, null);
-    const read = await readFor(s).catch(() => null);
+    if (!same) track('paddle_launch_open');
+    if (!same) state.selectedRead = null;
+    renderLaunch(s, state.selectedRead);
+    if (scroll) scrollPanel();
+    const read = s.gauge ? await readFor(s.gauge.id).catch(() => null) : null;
     if (state.selected !== id) return;
-    if (read) {
-      $('answer-sub').textContent = read.band.label + (state.floats[id] ? ' · ' + state.floats[id].legs.length + ' take-outs downstream' : '');
-    }
-    renderPanel(s, read ?? (s.gauge ? RR.readGauge({ live: null, normals: null }) : null));
-    if (scroll && window.matchMedia('(max-width: 719px)').matches) $('panel').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    state.selectedRead = read;
+    renderLaunch(s, read);
+    if (to && state.floats[id]?.legs.some((l) => l.to === to)) showTakeOut(to, { fit: pan });
   }
 
+  function scrollPanel() {
+    if (window.matchMedia('(max-width: 719px)').matches) $('panel').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  // ---- Search and near me
   function buildSearch() {
-    const rivers = new Map();
-    for (const s of state.sites) if (s.water?.name && state.floats[s.id]) rivers.set(s.water.name, (rivers.get(s.water.name) || 0) + 1);
-    const opts = [...rivers.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
-    $('rivers').innerHTML = opts.map(([r]) => `<option value="${esc(r)}"></option>`).join('');
+    const opts = [...state.rivers.values()].filter((r) => r.tripSites.length).sort((a, b) => b.tripSites.length - a.tripSites.length || a.name.localeCompare(b.name));
+    $('rivers').innerHTML = opts.map((r) => `<option value="${esc(r.name)}"></option>`).join('');
     $('search-form').addEventListener('submit', (e) => {
       e.preventDefault();
       const q = $('q').value.trim().toLowerCase();
       if (!q) return;
-      const hits = state.sites.filter((s) => (s.water?.name || '').toLowerCase().includes(q) || (s.name || '').toLowerCase().includes(q));
+      track('search', { search_term: q.slice(0, 40) });
+      const exact = [...state.rivers.keys()].find((n) => n.toLowerCase() === q);
+      if (exact) { listResults([], ''); openRiver(exact); return; }
+      const hits = state.sites.filter((s) => (s.water?.name || '').toLowerCase().includes(q) || siteName(s).toLowerCase().includes(q));
       if (!hits.length) { listResults([], 'No launch or river matches that. Try one word of the name, such as "Sable".'); return; }
       const withTrips = hits.filter((s) => state.floats[s.id]);
       state.map.fitBounds(L.latLngBounds(hits.map((s) => [s.lat, s.lon])).pad(0.15));
-      listResults(hits, hits.length + ' match' + (hits.length > 1 ? 'es' : '') + (withTrips.length ? ', ' + withTrips.length + ' with float trips' : '') + '.');
+      const rivers = [...new Set(hits.map((s) => (s.water?.type === 'river' ? s.water?.name : null)).filter((n) => n && state.rivers.get(n)?.tripSites.length))];
+      listResults(hits, plural(hits.length, 'match', 'matches') + (withTrips.length ? ', ' + withTrips.length + ' with float trips' : '') + '.', rivers);
       if (hits.length === 1) select(hits[0].id, { pan: false });
     });
   }
 
-  // A plain list of buttons for the launches a search or "Near me" finds, so the same choices
-  // the map dots offer can be reached by keyboard and screen reader.
-  function listResults(list, note) {
+  // A plain list of buttons for what a search or "Near me" finds, so the same choices the map
+  // dots offer can be reached by keyboard and screen reader. Matching rivers come first.
+  function listResults(list, note, rivers = []) {
     $('search-note').textContent = note;
     const sorted = [...list].sort((a, b) => (state.floats[b.id] ? 1 : 0) - (state.floats[a.id] ? 1 : 0));
-    const shown = sorted.slice(0, 25);
-    $('results').innerHTML = shown.map((s) => `<li><button type="button" class="result" data-id="${esc(s.id)}"><strong>${esc(siteName(s))}</strong><span>${esc(s.water?.name || '')}${state.floats[s.id] ? ' · ' + state.floats[s.id].legs.length + ' trips' : ''}</span></button></li>`).join('')
+    const shown = sorted.slice(0, 24);
+    $('results').innerHTML = rivers.slice(0, 4).map((n) => `<li><button type="button" class="result river" data-river="${esc(n)}"><strong>${esc(n)}</strong><span>River · ${esc(plural(state.rivers.get(n).tripSites.length, 'launch', 'launches'))} with trips</span></button></li>`).join('')
+      + shown.map((s) => `<li><button type="button" class="result" data-id="${esc(s.id)}"><strong>${esc(siteName(s))}</strong><span>${esc(s.water?.name || '')}${state.floats[s.id] ? ' · ' + esc(plural(state.floats[s.id].legs.length, 'trip')) : ''}</span></button></li>`).join('')
       + (sorted.length > shown.length ? `<li class="muted">${sorted.length - shown.length} more on the map</li>` : '');
-    for (const b of $('results').querySelectorAll('.result')) b.addEventListener('click', () => select(b.dataset.id));
+    for (const b of $('results').querySelectorAll('.result')) b.addEventListener('click', () => (b.dataset.river ? openRiver(b.dataset.river) : select(b.dataset.id)));
   }
 
   function nearMe() {
@@ -225,6 +590,7 @@
       if (!near.length) return;
       state.map.fitBounds(L.latLngBounds(near.map((s) => [s.lat, s.lon]).concat([[lat, lon]])).pad(0.2));
       listResults(near, 'The launches nearest you. Your location stays in your browser.');
+      track('paddle_near_me');
     }, () => { $('search-note').textContent = 'Location was not shared. Search for a river instead.'; }, { timeout: 10000 });
   }
 
@@ -236,6 +602,7 @@
     state.map.on('moveend', drawHazards);
     for (const b of document.querySelectorAll('[data-filter]')) b.addEventListener('click', () => setFilter(b.dataset.filter));
     $('near').addEventListener('click', nearMe);
+    $('see-rivers').addEventListener('click', () => { if (state.view !== 'rivers') showRivers(); $('panel').scrollIntoView({ behavior: 'smooth', block: 'start' }); });
     const [sites, floats, hazards, gauges, index] = await Promise.allSettled(['sites.json', 'floats.json', 'hazards.json', 'gauges.json', 'index.json'].map((f) => getJson(DATA + f)));
     if (sites.status !== 'fulfilled') {
       $('answer-value').textContent = 'The launch list did not load';
@@ -248,21 +615,36 @@
     state.floats = state.floatsOk ? floats.value.floats || {} : {};
     state.hazards = hazards.status === 'fulfilled' ? hazards.value.hazards || [] : [];
     for (const g of (gauges.status === 'fulfilled' ? gauges.value.gauges : []) || []) state.gauges[g.id] = g;
+    buildNames();
+    buildRivers();
     const trips = Object.keys(state.floats).length;
-    if (!trips) setFilter('paddle'); else setFilter('trips');
-    $('answer-value').textContent = state.floatsOk ? `${state.sites.length.toLocaleString()} launches, ${trips.toLocaleString()} with float trips` : `${state.sites.length.toLocaleString()} launches`;
+    setFilter(trips ? 'trips' : 'paddle');
     if (!state.floatsOk) $('search-note').textContent = 'Float trips could not load right now, so launches show without them. Reload the page in a minute.';
-    $('answer-sub').textContent = 'Tap a launch for the river today and every take-out downstream.';
     const gen = index.status === 'fulfilled' ? index.value.generatedAt : sites.value.generatedAt;
-    $('updated').textContent = gen ? 'Launch data updated ' + new Date(gen).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }) + '. River readings are live from USGS.' : '';
+    state.updatedNote = `${state.sites.length.toLocaleString()} launches, ${trips.toLocaleString()} with float trips.` + (gen ? ' Launch list updated ' + new Date(gen).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }) + '; river readings are live from USGS.' : '');
     buildSearch();
-    // Keep an open launch current: re-read the gauge and recompute the trip times when the tab
-    // comes back and every 10 minutes, so an old reading or a passed start time never lingers.
-    const refresh = () => { if (state.selected && document.visibilityState === 'visible') select(state.selected, { pan: false, push: false, scroll: false }); };
+    const params = new URLSearchParams(location.search);
+    const want = params.get('site');
+    const wantRiver = params.get('river');
+    if (want && state.byId[want]) select(want, { push: false, to: params.get('to') });
+    else if (wantRiver && state.rivers.has(wantRiver)) openRiver(wantRiver, { scroll: false });
+    else renderRivers();
+    renderMine(false);
+    await loadBoard().catch(() => {
+      $('answer-value').textContent = 'River gauges did not answer';
+      $('answer-sub').textContent = 'Launches and float trips still work. Reload in a few minutes for the river levels.';
+    });
+    if (state.view === 'river') openRiver(state.river, { fit: false, scroll: false });
+    // Keep the answer current: re-read the gauges and recompute trip times when the tab comes
+    // back and every 10 minutes, so an old reading or a passed start time never lingers.
+    const refresh = async () => {
+      if (document.visibilityState !== 'visible' || Date.now() - state.boardAt < LIVE_MS) return;
+      await loadBoard(true).catch(() => null);
+      if (state.view === 'launch' && state.selected) select(state.selected, { pan: false, push: false, scroll: false, to: state.takeOut });
+      else if (state.view === 'river') openRiver(state.river, { fit: false, scroll: false });
+    };
     document.addEventListener('visibilitychange', refresh);
-    setInterval(refresh, 10 * 60 * 1000);
-    const want = new URLSearchParams(location.search).get('site');
-    if (want && state.byId[want]) select(want, { push: false });
+    setInterval(refresh, LIVE_MS);
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();

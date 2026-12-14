@@ -11,15 +11,21 @@
 <meta property="og:title" content="Michigan Paddling Map: Launches, Take-Outs and Float Times">
 <meta property="og:description" content="Pick a launch: see whether the river is high or low for the date, how cold the water is, and every take-out downstream with miles, dams and the latest start before sunset.">
 <meta property="og:url" content="https://chrisizworski.com/michigan-paddling-map/">
-<meta name="twitter:card" content="summary">
+<meta property="og:image" content="https://chrisizworski.com/assets/visual-discovery/michigan-paddling-map-social.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Every Michigan canoe and kayak launch plotted as dots that trace the state and its rivers, with launches that have float trips in teal">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://chrisizworski.com/assets/visual-discovery/michigan-paddling-map-social.jpg">
 <meta name="google-adsense-account" content="ca-pub-8222782620788075">
 <link rel="stylesheet" href="/vendor/leaflet/leaflet.css">
-<link rel="stylesheet" href="/michigan-paddling-map/styles.css?v=20261214-3">
+<link rel="stylesheet" href="/michigan-paddling-map/styles.css?v=20261214-4">
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[
 {"@type":"WebSite","@id":"https://chrisizworski.com/#website","url":"https://chrisizworski.com/","name":"Chris Izworski","publisher":{"@id":"https://chrisizworski.com/#person"}},
 {"@type":"Person","@id":"https://chrisizworski.com/#person","name":"Chris Izworski","url":"https://chrisizworski.com/"},
 {"@type":"WebApplication","@id":"https://chrisizworski.com/michigan-paddling-map/#app","name":"Michigan Paddling Map","applicationCategory":"TravelApplication","operatingSystem":"Any","url":"https://chrisizworski.com/michigan-paddling-map/","description":"Michigan canoe and kayak launches and take-outs from the Michigan DNR and OpenStreetMap, with live USGS river flow compared to normal for the date, water temperature, and float trips downstream with miles, dams and float time.","author":{"@id":"https://chrisizworski.com/#person"}},
-{"@type":"WebPage","@id":"https://chrisizworski.com/michigan-paddling-map/#page","url":"https://chrisizworski.com/michigan-paddling-map/","name":"Michigan Paddling Map: Launches, Take-Outs and Float Times","isPartOf":{"@id":"https://chrisizworski.com/#website"},"mainEntity":{"@id":"https://chrisizworski.com/michigan-paddling-map/#app"},"author":{"@id":"https://chrisizworski.com/#person"},"publisher":{"@id":"https://chrisizworski.com/#person"},"dateModified":"2026-12-14","inLanguage":"en-US"},
+{"@type":"WebPage","@id":"https://chrisizworski.com/michigan-paddling-map/#page","url":"https://chrisizworski.com/michigan-paddling-map/","name":"Michigan Paddling Map: Launches, Take-Outs and Float Times","isPartOf":{"@id":"https://chrisizworski.com/#website"},"primaryImageOfPage":{"@type":"ImageObject","@id":"https://chrisizworski.com/michigan-paddling-map/#preview","contentUrl":"https://chrisizworski.com/assets/visual-discovery/michigan-paddling-map-discover.jpg","url":"https://chrisizworski.com/assets/visual-discovery/michigan-paddling-map-discover.jpg","width":1200,"height":675,"caption":"Every Michigan canoe and kayak launch plotted as dots, with launches that have float trips in teal","creditText":"Chris Izworski; launch locations from the Michigan DNR and OpenStreetMap contributors (ODbL)"},"mainEntity":{"@id":"https://chrisizworski.com/michigan-paddling-map/#app"},"author":{"@id":"https://chrisizworski.com/#person"},"publisher":{"@id":"https://chrisizworski.com/#person"},"dateModified":"2026-12-14","inLanguage":"en-US"},
 {"@type":"FAQPage","@id":"https://chrisizworski.com/michigan-paddling-map/#faq","mainEntity":[
 {"@type":"Question","name":"How long does it take to canoe or kayak a stretch of Michigan river?","acceptedAnswer":{"@type":"Answer","text":"This map gives a range at 2 to 3 miles per hour for each trip downstream of a launch. The National Park Service's Ozark float guide averages about 2.3 mph, and higher water is faster. Wind, stops, portages and downed trees add time."}},
 {"@type":"Question","name":"Is the river too high or too low to paddle today?","acceptedAnswer":{"@type":"Answer","text":"For launches near a USGS gauge, the map compares the latest flow to that gauge's usual range for the calendar date, from USGS daily statistics. It says unusually low, below, within, above or unusually high for the date. It does not rate safety."}},
@@ -35,7 +41,7 @@
 <script defer src="/assets/visitor-map-links.js"></script>
 <script defer src="/assets/paddle-river-read.js?v=20261214-1"></script>
 <script defer src="/assets/paddle-float-planner.js?v=20261214-1"></script>
-<script defer src="/michigan-paddling-map/app.js?v=20261214-3"></script>
+<script defer src="/michigan-paddling-map/app.js?v=20261214-4"></script>
 </head>
 <body class="paddle-map" data-tool-id="michigan-paddling-map">
 <a class="skip-link" href="#map">Skip to the map</a>
@@ -46,9 +52,12 @@
 <section class="hero">
 <p class="eyebrow">Launches, take-outs and the river today</p>
 <h1>Michigan Paddling Map</h1>
-<p class="lede">Every public canoe and kayak launch in Michigan. Pick one to see whether the river is high or low for the date, how cold the water is, and every take-out downstream with the miles, the dams in between and the latest start before sunset.</p>
-<div class="answer" aria-live="polite"><p class="answer-label">On the map</p><p class="answer-value" id="answer-value">Loading the launches&hellip;</p><p class="answer-sub" id="answer-sub">Michigan DNR and OpenStreetMap launches, live USGS river gauges.</p></div>
+<p class="lede">Which Michigan rivers are running normal today, every canoe and kayak launch on them, and every take-out downstream with the miles, the dams in between and the latest start before sunset.</p>
+<div class="answer" aria-live="polite"><p class="answer-label" id="answer-label">Michigan rivers today</p><p class="answer-value" id="answer-value">Reading the river gauges&hellip;</p><p class="answer-sub" id="answer-sub">Live USGS flow on the rivers with float trips, compared to normal for the date.</p><button type="button" class="answer-btn" id="see-rivers">See every river</button></div>
+<noscript><p class="note">This map needs JavaScript. The launch data comes from the Michigan DNR and OpenStreetMap, and river levels from USGS; the sources are listed below.</p></noscript>
 </section>
+
+<section class="mine" id="mine" aria-label="Your saved rivers" hidden></section>
 
 <section class="controls" aria-label="Find a launch">
 <form class="search" id="search-form" role="search"><label for="q" class="vh">River or launch name</label><input id="q" list="rivers" placeholder="River or launch, such as Au Sable River" autocomplete="off"><datalist id="rivers"></datalist><button class="btn primary" type="submit">Find</button></form>
@@ -65,7 +74,7 @@
 <section class="explore">
 <div><div id="map" class="map" role="region" aria-label="Map of Michigan launches"></div>
 <p class="legend"><span><i class="dot d-trips"></i>River launch with trips</span><span><i class="dot d-paddle"></i>Canoe and kayak</span><span><i class="dot d-ramp"></i>Boat ramp</span><span><i class="dot d-haz"></i>Dam, weir or falls (zoom in)</span><span id="count"></span></p></div>
-<aside class="panel" id="panel" aria-live="polite"><p class="eyebrow">How to use it</p><h2>Tap a launch</h2><p>Blue dots are river launches with at least one take-out downstream. Tap one for the river today and the trips from it, or search for a river.</p><p class="muted" id="updated"></p></aside>
+<aside class="panel" id="panel" aria-live="polite" aria-label="Rivers today and launch details"><section class="rivers"><p class="eyebrow">Rivers today</p><h2>Reading the river gauges&hellip;</h2><p class="muted">Blue dots on the map are river launches with at least one take-out downstream. Pick one, or pick a river here once the gauges load.</p></section></aside>
 </section>
 
 <section class="method">

@@ -6,6 +6,7 @@ on:
       - 'public/michigan-paddling-map/**'
       - 'public/assets/paddle-river-read.js'
       - 'public/assets/paddle-float-planner.js'
+      - 'public/assets/visual-discovery/michigan-paddling-map-*'
       - 'scripts/verify-paddle-map-browser.cjs'
       - '.github/workflows/paddle-map-browser.yml'
   workflow_dispatch:
@@ -16,7 +17,7 @@ permissions:
 jobs:
   chromium:
     runs-on: ubuntu-latest
-    timeout-minutes: 12
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
         with:
