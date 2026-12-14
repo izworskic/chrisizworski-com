@@ -1033,6 +1033,16 @@
    "href": "/two-harbors-ore-dock/"
   },
   {
+   "id": "thunder-bay-freighter-watch",
+   "title": "Thunder Bay Freighter Watch",
+   "tags": "boating planning freighters ship watch great-lakes ais ontario canada thunder bay lake superior grain port",
+   "place": "",
+   "kind": "",
+   "description": "Recent commercial ship reports, reported destinations and public waterfront viewing spots.",
+   "months": "1,3,4,5,6,7,8,9,10,11,12",
+   "href": "/thunder-bay-freighter-watch/"
+  },
+  {
    "id": "mackinac-bridge-ship-watch",
    "title": "Mackinac Bridge Ship Watch",
    "tags": "boating planning freighters ship watch great-lakes ais michigan mackinac bridge straits mackinaw city st ignace",

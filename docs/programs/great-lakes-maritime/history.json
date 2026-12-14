@@ -195,6 +195,45 @@
       "knownPoints": 12.32,
       "knownWeight": 25,
       "evidence": "experience-foundry/examples/freighter-central-corridor-replay.cjs"
+    },
+    {
+      "id": "m02-thunder-bay-source-2026-12-14",
+      "asOf": "2026-12-14",
+      "sourceCommit": "b8521fbbe069a0abdcc43e18df44fb5ee0d4a70c",
+      "metricVersion": 1,
+      "targets": {
+        "march": 27,
+        "june": 40,
+        "longTerm": 60,
+        "dailyRevenueUSD": [
+          20,
+          30
+        ]
+      },
+      "weights": {
+        "visitor": 25,
+        "geography": 20,
+        "prediction": 20,
+        "shared": 15,
+        "commercial": 15,
+        "integration": 5
+      },
+      "counts": {
+        "locations": 18,
+        "hub": 14,
+        "candidates": 44
+      },
+      "dimensions": {
+        "visitor": null,
+        "geography": 9,
+        "prediction": null,
+        "shared": null,
+        "commercial": null,
+        "integration": 3.89
+      },
+      "knownPoints": 12.89,
+      "knownWeight": 25,
+      "evidence": "public/thunder-bay-freighter-watch/index.html"
     }
   ]
 }

@@ -356,7 +356,7 @@
       "name": "Thunder Bay, ON",
       "region": "Superior",
       "priority": 1,
-      "state": "candidate",
+      "state": "deferred",
       "evidence": {
         "demand": null,
         "rights": null,
@@ -365,7 +365,7 @@
         "viewpoint": "docs/programs/great-lakes-maritime/M02_THUNDER_BAY_EVIDENCE_20261214.md",
         "season": "docs/programs/great-lakes-maritime/M02_THUNDER_BAY_EVIDENCE_20261214.md"
       },
-      "note": "Owner reaffirmed reuse of the existing AIS service 2026-12-14. Actual connected release candidate is /thunder-bay-freighter-watch/; local reception reliability and search demand remain unmeasured, not a reason to manufacture data or repeat research. No new provider, polling or entitlement. Existing candidate record preserved until production verified."
+      "note": "Owner reaffirmed reuse of the existing AIS service 2026-12-14. Actual connected release candidate is /thunder-bay-freighter-watch/; local reception reliability and search demand remain unmeasured, not a reason to manufacture data or repeat research. No new provider, polling or entitlement. Existing candidate record preserved until production verified. Source implementation complete in #2314; do not select as an unbuilt candidate. Production verification pending. Next unbuilt port: Hamilton/Burlington Canal."
     },
     {
       "id": "candidate-hamilton-burlington-canal-on",
