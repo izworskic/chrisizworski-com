@@ -80,8 +80,11 @@ function planProgram(p,registry,rules,research,history,execution,baseline,exists
   if(contextValid){if(!context.mainHealthy)why.push("main not healthy");if(!context.growthEligible.includes(q.id))why.push("not cleared by existing growth priority/scope")}
   if(q.state==="claimed"||cp||active){
    if(!contextValid)why.push("live owning PR/head reconciliation required");
-   else if(!cp||!active||active.number!==cp.pr||active.head!==cp.head)why.push("claim/checkpoint head mismatch; reconcile, do not restart or duplicate");
-   if(why.length===0)dispositions.push({id:q.id,state:"resume",reasons:[],priority:q.impact*q.confidence/q.effort,checkpoint:cp,scope:rules.scopes[q.id]});
+   else if(!active||(cp&&active.number!==cp.pr))why.push("owning PR mismatch; verify ownership, do not restart or duplicate");
+   if(why.length===0){
+    const needsReconcile=!cp||active.head!==cp.head;
+    dispositions.push({id:q.id,state:needsReconcile?"reconcile":"resume",reasons:needsReconcile?["Same owning PR: inspect intervening changes or recover first checkpoint, then continue; no checkpoint-only commit needed."]:[],priority:q.impact*q.confidence/q.effort,checkpoint:cp||null,liveHead:active.head,pr:active.number,scope:rules.scopes[q.id]});
+   }
    else dispositions.push({id:q.id,state:"hold",reasons:why,priority:0,checkpoint:cp||null});
    continue;
   }
@@ -89,9 +92,9 @@ function planProgram(p,registry,rules,research,history,execution,baseline,exists
   if(contextValid&&open.length>=context.prCap)why.push("PR cap reached");
   dispositions.push({id:q.id,state:why.length?"hold":contextValid?"eligible":"advisory",reasons:why,priority:why.length?0:q.impact*q.confidence/q.effort,scope:rules.scopes[q.id]});
  }
- const ranked=dispositions.filter(x=>["resume","eligible","advisory"].includes(x.state)).sort((a,b)=>(a.state==="resume"?0:1)-(b.state==="resume"?0:1)||b.priority-a.priority||a.id.localeCompare(b.id));
+ const ranked=dispositions.filter(x=>["resume","reconcile","eligible","advisory"].includes(x.state)).sort((a,b)=>(["resume","reconcile"].includes(a.state)?0:1)-(["resume","reconcile"].includes(b.state)?0:1)||b.priority-a.priority||a.id.localeCompare(b.id));
  if(baseline.errors?.length)errors.push("Base inventory failed reconciliation");
  const next=errors.length?null:ranked[0]||null;
- return {errors,scout:{observations:scout,network:registryLeads,unclassified,newCount:scout.filter(x=>x.classification==="new-candidate").length,overlapCount:scout.filter(x=>x.classification==="overlap-research").length},capability:transfer,history:{entries:entries.length,previous:last?.id||null,comparison:compare,countsDelta:last?{locations:baseline.sourceLocations-last.counts.locations,hub:baseline.hubLocations-last.counts.hub,candidates:baseline.candidates-last.counts.candidates}:null},controller:{context:contextValid?"fresh-input-not-authorization":"advisory-only",next,ranked:ranked.slice(0,rules.maxSuggestions),dispositions,bounds:{attempts:rules.maxAttempts,minutes:rules.maxMinutes},note:"One bounded work item, existing governance, live PR claims and owner authorization still control; no writes or network calls."},continuity:{checkpoints:arr(execution.checkpoints).length,unfinished:[...lastByItem.values()].filter(x=>x.phase!=="done"),note:"Resume only after live PR/head match. Save append-only checkpoints through reviewed repository changes."}};
+ return {errors,scout:{observations:scout,network:registryLeads,unclassified,newCount:scout.filter(x=>x.classification==="new-candidate").length,overlapCount:scout.filter(x=>x.classification==="overlap-research").length},capability:transfer,history:{entries:entries.length,previous:last?.id||null,comparison:compare,countsDelta:last?{locations:baseline.sourceLocations-last.counts.locations,hub:baseline.hubLocations-last.counts.hub,candidates:baseline.candidates-last.counts.candidates}:null},controller:{context:contextValid?"fresh-input-not-authorization":"advisory-only",next,ranked:ranked.slice(0,rules.maxSuggestions),dispositions,bounds:{attempts:rules.maxAttempts,minutes:rules.maxMinutes},note:"One bounded work item, existing governance, live PR claims and owner authorization still control; no writes or network calls."},continuity:{checkpoints:arr(execution.checkpoints).length,unfinished:[...lastByItem.values()].filter(x=>x.phase!=="done"),note:"Resume the same owning PR; inspect intervening changes if head advanced. Checkpoints identify evidence commits, not the commits that record them."}};
 }
 module.exports={planProgram};
