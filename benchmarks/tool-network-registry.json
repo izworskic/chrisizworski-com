@@ -1,6 +1,6 @@
 {
   "version": "1.4.0",
-  "updated": "2026-12-10",
+  "updated": "2026-12-13",
   "objective": "Maintain one source of truth for how Chris Izworski tools own search intent, connect into visitor journeys, avoid cannibalization, and qualify future builds.",
   "rules": {
     "catalogCoverage": "Every first-party tool card on /tools/ must have a registry node.",
@@ -6395,9 +6395,30 @@
       "kind": "focused-live-acquisition",
       "cluster": "transportation",
       "primaryIntent": "Calculate 2026 Pennsylvania Turnpike I-76 and I-476 fares comparing E-ZPass vs Toll By Plate under Open Road Tolling gantry rules across vehicle classes.",
-      "seasons": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12],
-      "geographies": ["pennsylvania-statewide", "mid-atlantic"],
-      "personas": ["driver", "commuter", "traveler", "commercial-driver"],
+      "seasons": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "geographies": [
+        "pennsylvania-statewide",
+        "mid-atlantic"
+      ],
+      "personas": [
+        "driver",
+        "commuter",
+        "traveler",
+        "commercial-driver"
+      ],
       "networkRole": "corridor",
       "searchTreatment": {
         "status": "launch",
@@ -6415,9 +6436,30 @@
       "kind": "focused-live-acquisition",
       "cluster": "transportation",
       "primaryIntent": "Calculate 2026 Illinois Tollway I-PASS vs Pay By Plate fares, track the 14-day missed-toll grace period, check E-ZPass reciprocity, and estimate Chicago Skyway Bridge tolls.",
-      "seasons": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12],
-      "geographies": ["illinois-chicagoland", "midwest"],
-      "personas": ["driver", "commuter", "traveler", "commercial-driver"],
+      "seasons": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "geographies": [
+        "illinois-chicagoland",
+        "midwest"
+      ],
+      "personas": [
+        "driver",
+        "commuter",
+        "traveler",
+        "commercial-driver"
+      ],
       "networkRole": "corridor",
       "searchTreatment": {
         "status": "launch",
@@ -6435,9 +6477,30 @@
       "kind": "flagship-live",
       "cluster": "transportation",
       "primaryIntent": "Check live NOAA/NWS Cascade weather conditions at Snoqualmie Pass (I-90) and Stevens Pass (US-2), WSDOT traction and chain requirements, and AWD carry rules.",
-      "seasons": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12],
-      "geographies": ["washington-cascades", "pacific-northwest"],
-      "personas": ["driver", "commuter", "traveler", "commercial-driver"],
+      "seasons": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "geographies": [
+        "washington-cascades",
+        "pacific-northwest"
+      ],
+      "personas": [
+        "driver",
+        "commuter",
+        "traveler",
+        "commercial-driver"
+      ],
       "networkRole": "corridor",
       "searchTreatment": {
         "status": "launch",
@@ -6455,9 +6518,30 @@
       "kind": "focused-live-acquisition",
       "cluster": "transportation",
       "primaryIntent": "Calculate 2026 New Jersey Turnpike exit-to-exit fares and Garden State Parkway barrier tolls, comparing NJ E-ZPass off-peak discounts against out-of-state E-ZPass and cash/invoice rates.",
-      "seasons": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12],
-      "geographies": ["new-jersey-statewide", "northeast"],
-      "personas": ["driver", "commuter", "traveler", "commercial-driver"],
+      "seasons": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "geographies": [
+        "new-jersey-statewide",
+        "northeast"
+      ],
+      "personas": [
+        "driver",
+        "commuter",
+        "traveler",
+        "commercial-driver"
+      ],
       "networkRole": "corridor",
       "searchTreatment": {
         "status": "launch",
@@ -6475,9 +6559,24 @@
       "kind": "focused-live-acquisition",
       "cluster": "gardening",
       "primaryIntent": "Compute exact lawn fertilizer pounds and bags from square footage and N-P-K ratio, grass seed bag counts for overseeding vs bare soil, and topsoil or compost cubic yards.",
-      "seasons": [3, 4, 5, 6, 7, 8, 9, 10],
-      "geographies": ["united-states"],
-      "personas": ["homeowner", "lawn-care", "gardener"],
+      "seasons": [
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "geographies": [
+        "united-states"
+      ],
+      "personas": [
+        "homeowner",
+        "lawn-care",
+        "gardener"
+      ],
       "networkRole": "destination",
       "searchTreatment": {
         "status": "launch",
@@ -6495,9 +6594,24 @@
       "kind": "flagship-live",
       "cluster": "gardening",
       "primaryIntent": "Track year-to-date and 7-day projected Base 50F Growing Degree Days (GDD) by U.S. ZIP using live NOAA ACIS and NWS grids for crabgrass, grubs, Japanese beetles, and lawn pests.",
-      "seasons": [3, 4, 5, 6, 7, 8, 9, 10],
-      "geographies": ["united-states"],
-      "personas": ["homeowner", "lawn-care", "gardener"],
+      "seasons": [
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "geographies": [
+        "united-states"
+      ],
+      "personas": [
+        "homeowner",
+        "lawn-care",
+        "gardener"
+      ],
       "networkRole": "destination",
       "searchTreatment": {
         "status": "launch",
@@ -6515,9 +6629,30 @@
       "kind": "focused-live-acquisition",
       "cluster": "transportation",
       "primaryIntent": "Calculate 2026 I-80/I-90 Ohio Turnpike directional E-ZPass vs cash/plate fares, Indiana Toll Road plaza rates, and end-to-end Chicago-to-Northeast corridor toll totals.",
-      "seasons": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12],
-      "geographies": ["ohio-indiana", "midwest"],
-      "personas": ["driver", "commuter", "traveler", "commercial-driver"],
+      "seasons": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "geographies": [
+        "ohio-indiana",
+        "midwest"
+      ],
+      "personas": [
+        "driver",
+        "commuter",
+        "traveler",
+        "commercial-driver"
+      ],
       "networkRole": "corridor",
       "searchTreatment": {
         "status": "launch",
@@ -6535,9 +6670,29 @@
       "kind": "flagship-live",
       "cluster": "outdoor-timing",
       "primaryIntent": "Check live hourly NOAA Heat Index, NWS Wind Chill, estimated sunny asphalt dog-paw burn temperatures, and outdoor work/sports safety windows for any U.S. ZIP code.",
-      "seasons": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12],
-      "geographies": ["united-states"],
-      "personas": ["homeowner", "runner", "dog-owner", "outdoor-worker"],
+      "seasons": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "geographies": [
+        "united-states"
+      ],
+      "personas": [
+        "homeowner",
+        "runner",
+        "dog-owner",
+        "outdoor-worker"
+      ],
       "networkRole": "destination",
       "searchTreatment": {
         "status": "launch",
@@ -6555,9 +6710,30 @@
       "kind": "focused-live-acquisition",
       "cluster": "transportation",
       "primaryIntent": "Estimate 2026 New York State Thruway cashless gantry fares and Gov. Mario M. Cuomo Bridge rates comparing NY E-ZPass vs non-NY E-ZPass and Tolls by Mail.",
-      "seasons": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12],
-      "geographies": ["new-york-statewide", "northeast"],
-      "personas": ["driver", "commuter", "traveler", "commercial-driver"],
+      "seasons": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "geographies": [
+        "new-york-statewide",
+        "northeast"
+      ],
+      "personas": [
+        "driver",
+        "commuter",
+        "traveler",
+        "commercial-driver"
+      ],
       "networkRole": "corridor",
       "searchTreatment": {
         "status": "launch",
@@ -6575,9 +6751,29 @@
       "kind": "focused-live-acquisition",
       "cluster": "transportation",
       "primaryIntent": "Calculate 2026 MassDOT EZDriveMA All-Electronic Tolling across I-90 Mass Pike, Boston Harbor Tunnels, and Tobin Bridge comparing E-ZPass MA vs non-MA tags and Pay By Plate.",
-      "seasons": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12],
-      "geographies": ["massachusetts-statewide", "new-england"],
-      "personas": ["driver", "commuter", "traveler"],
+      "seasons": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "geographies": [
+        "massachusetts-statewide",
+        "new-england"
+      ],
+      "personas": [
+        "driver",
+        "commuter",
+        "traveler"
+      ],
       "networkRole": "corridor",
       "searchTreatment": {
         "status": "launch",
@@ -6595,9 +6791,21 @@
       "kind": "flagship-live",
       "cluster": "outdoor-timing",
       "primaryIntent": "Inspect live 72-hour NOAA NWS sub-28F duration and consecutive freeze hours by U.S. ZIP code adjusted for exterior walls, crawlspaces, garages, and thermostat temperature.",
-      "seasons": [1, 2, 3, 11, 12],
-      "geographies": ["united-states"],
-      "personas": ["homeowner", "renter", "property-manager"],
+      "seasons": [
+        1,
+        2,
+        3,
+        11,
+        12
+      ],
+      "geographies": [
+        "united-states"
+      ],
+      "personas": [
+        "homeowner",
+        "renter",
+        "property-manager"
+      ],
       "networkRole": "destination",
       "searchTreatment": {
         "status": "launch",
@@ -6615,9 +6823,20 @@
       "kind": "focused-live-acquisition",
       "cluster": "outdoor-timing",
       "primaryIntent": "Compare rock salt, calcium chloride, magnesium chloride, potassium chloride, and CMA pet-safe ice melt by temperature floor and calculate exact pounds and bags by driveway size.",
-      "seasons": [1, 2, 3, 11, 12],
-      "geographies": ["united-states"],
-      "personas": ["homeowner", "property-manager"],
+      "seasons": [
+        1,
+        2,
+        3,
+        11,
+        12
+      ],
+      "geographies": [
+        "united-states"
+      ],
+      "personas": [
+        "homeowner",
+        "property-manager"
+      ],
       "networkRole": "destination",
       "searchTreatment": {
         "status": "launch",
@@ -6635,9 +6854,29 @@
       "kind": "focused-live-acquisition",
       "cluster": "transportation",
       "primaryIntent": "Calculate 2026 Delaware I-95 Newark Plaza, southbound-only Delaware Memorial Bridge, and DE Route 1 weekday vs weekend beach tolls.",
-      "seasons": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12],
-      "geographies": ["delaware-statewide", "mid-atlantic"],
-      "personas": ["driver", "traveler", "commuter"],
+      "seasons": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "geographies": [
+        "delaware-statewide",
+        "mid-atlantic"
+      ],
+      "personas": [
+        "driver",
+        "traveler",
+        "commuter"
+      ],
       "networkRole": "corridor",
       "searchTreatment": {
         "status": "launch",
@@ -6655,9 +6894,29 @@
       "kind": "focused-live-acquisition",
       "cluster": "transportation",
       "primaryIntent": "Verify HOV-3+ free eligibility with E-ZPass Flex vs solo dynamic toll estimates on Northern Virginia I-95, I-395, I-495, I-66 Express Lanes, and fixed Dulles Toll Road plazas.",
-      "seasons": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12],
-      "geographies": ["virginia-northern", "mid-atlantic"],
-      "personas": ["driver", "commuter", "traveler"],
+      "seasons": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "geographies": [
+        "virginia-northern",
+        "mid-atlantic"
+      ],
+      "personas": [
+        "driver",
+        "commuter",
+        "traveler"
+      ],
       "networkRole": "corridor",
       "searchTreatment": {
         "status": "launch",
@@ -6675,9 +6934,20 @@
       "kind": "flagship-live",
       "cluster": "outdoor-timing",
       "primaryIntent": "Calculate roof snow psf load and total tonnage across snow densities paired with live 7-day NWS freeze-thaw cycles and rain-on-snow ice-dam risk by U.S. ZIP.",
-      "seasons": [1, 2, 3, 11, 12],
-      "geographies": ["united-states"],
-      "personas": ["homeowner", "property-manager"],
+      "seasons": [
+        1,
+        2,
+        3,
+        11,
+        12
+      ],
+      "geographies": [
+        "united-states"
+      ],
+      "personas": [
+        "homeowner",
+        "property-manager"
+      ],
       "networkRole": "destination",
       "searchTreatment": {
         "status": "launch",
@@ -6695,9 +6965,27 @@
       "kind": "flagship-live",
       "cluster": "outdoor-timing",
       "primaryIntent": "Track YTD, trailing 30-day, and 7-day forecast Base 65F Heating and Cooling Degree Days by U.S. ZIP via NOAA ACIS and NWS plus weather-normalize utility bills.",
-      "seasons": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12],
-      "geographies": ["united-states"],
-      "personas": ["homeowner", "energy-planner"],
+      "seasons": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "geographies": [
+        "united-states"
+      ],
+      "personas": [
+        "homeowner",
+        "energy-planner"
+      ],
       "networkRole": "destination",
       "searchTreatment": {
         "status": "launch",
@@ -6715,9 +7003,29 @@
       "kind": "focused-live-acquisition",
       "cluster": "transportation",
       "primaryIntent": "Compare Georgia Peach Pass Express Lanes, NC Quick Pass Triangle/Monroe/I-77 Express tolls, HOV-3+ rules, and E-ZPass/SunPass PRO reciprocity.",
-      "seasons": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12],
-      "geographies": ["georgia-north-carolina", "southeast"],
-      "personas": ["driver", "commuter", "traveler"],
+      "seasons": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "geographies": [
+        "georgia-north-carolina",
+        "southeast"
+      ],
+      "personas": [
+        "driver",
+        "commuter",
+        "traveler"
+      ],
       "networkRole": "corridor",
       "searchTreatment": {
         "status": "launch",
@@ -6735,9 +7043,29 @@
       "kind": "focused-live-acquisition",
       "cluster": "transportation",
       "primaryIntent": "Compare Kansas Turnpike K-TAG, Oklahoma Turner/Will Rogers PIKEPASS, and Colorado E-470 ExpressToll fares vs double-rate cashless plate invoicing.",
-      "seasons": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12],
-      "geographies": ["kansas-oklahoma-colorado", "central-us"],
-      "personas": ["driver", "traveler", "commercial-driver"],
+      "seasons": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "geographies": [
+        "kansas-oklahoma-colorado",
+        "central-us"
+      ],
+      "personas": [
+        "driver",
+        "traveler",
+        "commercial-driver"
+      ],
       "networkRole": "corridor",
       "searchTreatment": {
         "status": "launch",
@@ -6755,9 +7083,29 @@
       "kind": "focused-live-acquisition",
       "cluster": "transportation",
       "primaryIntent": "Estimate Southern California FasTrak vs One-Time-Toll and FasTrak Flex HOV-3+ fares across OC SR-73/133/241/261, 91 Express Lanes, and LA Metro I-10/I-110.",
-      "seasons": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12],
-      "geographies": ["california-southern", "west-coast"],
-      "personas": ["driver", "commuter", "traveler"],
+      "seasons": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "geographies": [
+        "california-southern",
+        "west-coast"
+      ],
+      "personas": [
+        "driver",
+        "commuter",
+        "traveler"
+      ],
       "networkRole": "corridor",
       "searchTreatment": {
         "status": "launch",
@@ -6775,9 +7123,29 @@
       "kind": "focused-live-acquisition",
       "cluster": "transportation",
       "primaryIntent": "Compare WSDOT Good To Go! Pass vs Pay By Plate and Pay By Mail tolls on SR-520 Floating Bridge, eastbound Tacoma Narrows, SR-99 Tunnel, and I-405 Express Lanes.",
-      "seasons": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12],
-      "geographies": ["washington-puget-sound", "pacific-northwest"],
-      "personas": ["driver", "commuter", "traveler"],
+      "seasons": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "geographies": [
+        "washington-puget-sound",
+        "pacific-northwest"
+      ],
+      "personas": [
+        "driver",
+        "commuter",
+        "traveler"
+      ],
       "networkRole": "corridor",
       "searchTreatment": {
         "status": "launch",
@@ -6795,9 +7163,27 @@
       "kind": "decision-calculator",
       "cluster": "transportation",
       "primaryIntent": "Compare two flight quotes with the cost of driving. Find your break-even airfare and the price of each hour saved.",
-      "seasons": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12],
-      "geographies": ["united-states"],
-      "personas": ["driver", "traveler"],
+      "seasons": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "geographies": [
+        "united-states"
+      ],
+      "personas": [
+        "driver",
+        "traveler"
+      ],
       "networkRole": "destination",
       "searchTreatment": {
         "status": "launch",
@@ -6815,9 +7201,28 @@
       "kind": "focused-live-acquisition",
       "cluster": "transportation",
       "primaryIntent": "Compare side-by-side gas fuel expense vs EV home and DC fast-charging road trip totals, winter EV range penalties, corridor tolls, and per-person splits.",
-      "seasons": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12],
-      "geographies": ["united-states"],
-      "personas": ["driver", "traveler", "commuter"],
+      "seasons": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "geographies": [
+        "united-states"
+      ],
+      "personas": [
+        "driver",
+        "traveler",
+        "commuter"
+      ],
       "networkRole": "destination",
       "searchTreatment": {
         "status": "launch",
@@ -6835,9 +7240,28 @@
       "kind": "focused-live-acquisition",
       "cluster": "transportation",
       "primaryIntent": "Validate truck or SUV door-jamb payload margin, trailer tongue weight %, weight-distribution hitch impact, and max tow headroom before RV or boat travel.",
-      "seasons": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12],
-      "geographies": ["united-states"],
-      "personas": ["driver", "rv-owner", "traveler"],
+      "seasons": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "geographies": [
+        "united-states"
+      ],
+      "personas": [
+        "driver",
+        "rv-owner",
+        "traveler"
+      ],
       "networkRole": "destination",
       "searchTreatment": {
         "status": "launch",
@@ -6855,9 +7279,29 @@
       "kind": "focused-live-acquisition",
       "cluster": "transportation",
       "primaryIntent": "Calculate 2026 Maine Turnpike (York–Portland–Augusta) and NH Turnpike I-95 Hampton Plaza fares comparing in-state E-ZPass vs out-of-state E-ZPass and cash.",
-      "seasons": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12],
-      "geographies": ["maine-new-hampshire", "new-england"],
-      "personas": ["driver", "traveler", "commuter"],
+      "seasons": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "geographies": [
+        "maine-new-hampshire",
+        "new-england"
+      ],
+      "personas": [
+        "driver",
+        "traveler",
+        "commuter"
+      ],
       "networkRole": "corridor",
       "searchTreatment": {
         "status": "launch",
@@ -6875,9 +7319,29 @@
       "kind": "flagship-live",
       "cluster": "transportation",
       "primaryIntent": "Check live NOAA NWS mountain forecasts for Siskiyou Pass (I-5), Santiam Pass (US-20), and Mt. Hood Government Camp (US-26) paired with ODOT chain and traction-tire compliance.",
-      "seasons": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12],
-      "geographies": ["oregon-cascades", "pacific-northwest"],
-      "personas": ["driver", "traveler", "commercial-driver"],
+      "seasons": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "geographies": [
+        "oregon-cascades",
+        "pacific-northwest"
+      ],
+      "personas": [
+        "driver",
+        "traveler",
+        "commercial-driver"
+      ],
       "networkRole": "corridor",
       "searchTreatment": {
         "status": "launch",
@@ -6895,9 +7359,24 @@
       "kind": "focused-live-acquisition",
       "cluster": "gardening",
       "primaryIntent": "Calculate bulk cubic yards, estimated short tons, retail 2-cu-ft or 0.5-cu-ft bags, and bulk vs bagged cost for hardwood mulch, pea gravel, crushed stone, and river rock.",
-      "seasons": [3, 4, 5, 6, 7, 8, 9, 10],
-      "geographies": ["united-states"],
-      "personas": ["homeowner", "gardener", "lawn-care"],
+      "seasons": [
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "geographies": [
+        "united-states"
+      ],
+      "personas": [
+        "homeowner",
+        "gardener",
+        "lawn-care"
+      ],
       "networkRole": "destination",
       "searchTreatment": {
         "status": "launch",
@@ -6915,9 +7394,23 @@
       "kind": "focused-live-acquisition",
       "cluster": "gardening",
       "primaryIntent": "Calculate pelletized limestone or elemental sulfur pounds and 40-lb bags by current/target pH and sandy/loam/clay soil buffer with 50 lb/1k split-application guidance.",
-      "seasons": [3, 4, 5, 8, 9, 10, 11],
-      "geographies": ["united-states"],
-      "personas": ["homeowner", "lawn-care", "gardener"],
+      "seasons": [
+        3,
+        4,
+        5,
+        8,
+        9,
+        10,
+        11
+      ],
+      "geographies": [
+        "united-states"
+      ],
+      "personas": [
+        "homeowner",
+        "lawn-care",
+        "gardener"
+      ],
       "networkRole": "destination",
       "searchTreatment": {
         "status": "launch",
@@ -6935,9 +7428,24 @@
       "kind": "focused-live-acquisition",
       "cluster": "outdoor-timing",
       "primaryIntent": "Size a backup portable or home generator from essential winter/summer circuits (furnace blower, well pump, sump pump, fridge) accounting for motor starting surge watts and 30A vs 50A inlets.",
-      "seasons": [1, 2, 3, 7, 8, 9, 10, 11, 12],
-      "geographies": ["united-states"],
-      "personas": ["homeowner", "property-manager"],
+      "seasons": [
+        1,
+        2,
+        3,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "geographies": [
+        "united-states"
+      ],
+      "personas": [
+        "homeowner",
+        "property-manager"
+      ],
       "networkRole": "destination",
       "searchTreatment": {
         "status": "launch",
@@ -6955,13 +7463,240 @@
       "kind": "flagship-live",
       "cluster": "outdoor-timing",
       "primaryIntent": "Check live 48-hour NOAA NWS dew point comfort scales, the 5F temp-to-dewpoint spread rule, and GO/NO-GO exterior painting and deck staining hours by U.S. ZIP.",
-      "seasons": [4, 5, 6, 7, 8, 9, 10],
-      "geographies": ["united-states"],
-      "personas": ["homeowner", "painter", "runner"],
+      "seasons": [
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "geographies": [
+        "united-states"
+      ],
+      "personas": [
+        "homeowner",
+        "painter",
+        "runner"
+      ],
       "networkRole": "destination",
       "searchTreatment": {
         "status": "launch",
         "note": "G-100 live NWS 48-hour dew point mugginess and exterior coating window finder."
+      },
+      "searchEvidence": {
+        "status": "not-measured"
+      }
+    },
+    {
+      "id": "boat-ramp-water-level-usability",
+      "name": "Boat Ramp Water Level & Usability Checker (Live USGS)",
+      "canonical": "https://chrisizworski.com/boat-ramp-water-level-usability/",
+      "aliases": [],
+      "kind": "flagship-live",
+      "cluster": "outdoor-timing",
+      "primaryIntent": "Translate live 15-minute USGS reservoir elevation and 7-day trend into concrete boat ramp launchability by boat draft across 16 major U.S. lakes.",
+      "seasons": [
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "geographies": [
+        "united-states"
+      ],
+      "personas": [
+        "boater",
+        "angler"
+      ],
+      "networkRole": "destination",
+      "searchTreatment": {
+        "status": "launch",
+        "note": "G-108 FieldState live USGS reservoir boat ramp concrete-end usability checker."
+      },
+      "searchEvidence": {
+        "status": "not-measured"
+      }
+    },
+    {
+      "id": "river-tubing-float-conditions",
+      "name": "River Tubing & Float Conditions (Live USGS Flow)",
+      "canonical": "https://chrisizworski.com/river-tubing-float-conditions/",
+      "aliases": [],
+      "kind": "flagship-live",
+      "cluster": "outdoor-timing",
+      "primaryIntent": "Check live 15-minute USGS river discharge, 6-hour dam-release surge alerts, velocity-scaled float duration, water temp, and sunset launch cutoffs across 20 U.S. rivers.",
+      "seasons": [
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "geographies": [
+        "united-states"
+      ],
+      "personas": [
+        "paddler",
+        "family",
+        "angler"
+      ],
+      "networkRole": "destination",
+      "searchTreatment": {
+        "status": "launch",
+        "note": "G-109 FieldState live USGS river tubing, kayaking, and dam-surge float planner."
+      },
+      "searchEvidence": {
+        "status": "not-measured"
+      }
+    },
+    {
+      "id": "tidepool-minus-tide-finder",
+      "name": "Tidepool & Minus-Tide Window Finder (Live NOAA Surge)",
+      "canonical": "https://chrisizworski.com/tidepool-minus-tide-finder/",
+      "aliases": [],
+      "kind": "flagship-live",
+      "cluster": "outdoor-timing",
+      "primaryIntent": "Find daylight tidepool and land-bridge exposure windows adjusted for live NOAA CO-OPS observed surge anomaly, turn-back cutoffs, and 14-day minus tides.",
+      "seasons": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "geographies": [
+        "united-states"
+      ],
+      "personas": [
+        "traveler",
+        "family",
+        "hiker"
+      ],
+      "networkRole": "destination",
+      "searchTreatment": {
+        "status": "launch",
+        "note": "G-110 FieldState live NOAA surge-adjusted daylight tidepool and land-bridge finder."
+      },
+      "searchEvidence": {
+        "status": "not-measured"
+      }
+    },
+    {
+      "id": "coastal-crabbing-clamming-tide-window",
+      "name": "Coastal Crabbing & Clamming Slack-Tide Window Finder",
+      "canonical": "https://chrisizworski.com/coastal-crabbing-clamming-tide-window/",
+      "aliases": [],
+      "kind": "flagship-live",
+      "cluster": "outdoor-timing",
+      "primaryIntent": "Pinpoint real-time slack-water crabbing windows via NOAA tide slope derivative, live estuary water temp activity tiers, and daylight clamming flats across 14 coasts.",
+      "seasons": [
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11
+      ],
+      "geographies": [
+        "united-states"
+      ],
+      "personas": [
+        "angler",
+        "forager",
+        "family"
+      ],
+      "networkRole": "destination",
+      "searchTreatment": {
+        "status": "launch",
+        "note": "G-111 FieldState live NOAA slack-water crabbing and clamming window finder."
+      },
+      "searchEvidence": {
+        "status": "not-measured"
+      }
+    },
+    {
+      "id": "beach-driving-tide-sand-passability",
+      "name": "4x4 Beach Driving Tide & Overwash Checker (Live NOAA)",
+      "canonical": "https://chrisizworski.com/beach-driving-tide-sand-passability/",
+      "aliases": [],
+      "kind": "flagship-live",
+      "cluster": "outdoor-timing",
+      "primaryIntent": "Check live NOAA observed ocean surge pinch-points, overwash cutoffs, must-exit-sand deadlines, and tire PSI deflation specs across 12 U.S. drive-on beaches.",
+      "seasons": [
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11
+      ],
+      "geographies": [
+        "united-states"
+      ],
+      "personas": [
+        "driver",
+        "angler",
+        "traveler"
+      ],
+      "networkRole": "destination",
+      "searchTreatment": {
+        "status": "launch",
+        "note": "G-112 FieldState live NOAA surge-adjusted 4x4 beach driving passability checker."
+      },
+      "searchEvidence": {
+        "status": "not-measured"
+      }
+    },
+    {
+      "id": "wildfire-smoke-trail-air-quality",
+      "name": "Wildfire Smoke, Active Fires & Trail Air Quality",
+      "canonical": "https://chrisizworski.com/wildfire-smoke-trail-air-quality/",
+      "aliases": [],
+      "kind": "flagship-live",
+      "cluster": "outdoor-timing",
+      "primaryIntent": "Check live NIFC active wildfires within 150 miles, hourly PM2.5 and US AQI smoke curves, and cleanest 3-hour hiking windows for 16 National Parks or any U.S. ZIP.",
+      "seasons": [
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11
+      ],
+      "geographies": [
+        "united-states"
+      ],
+      "personas": [
+        "hiker",
+        "camper",
+        "traveler"
+      ],
+      "networkRole": "destination",
+      "searchTreatment": {
+        "status": "launch",
+        "note": "G-113 FieldState live NIFC active wildfire proximity and trail PM2.5 smoke window finder."
       },
       "searchEvidence": {
         "status": "not-measured"
@@ -10280,6 +11015,102 @@
       "strength": "optional",
       "surface": "big-storm",
       "reason": "After a big storm the next question is whether the snow on the roof is too heavy."
+    },
+    {
+      "from": "boat-ramp-water-level-usability",
+      "to": "river-tubing-float-conditions",
+      "type": "decision-next",
+      "strength": "optional",
+      "surface": "fieldstate-suite",
+      "reason": "Shared live USGS hydrology suite for lake boating and downstream river floating."
+    },
+    {
+      "from": "boat-ramp-water-level-usability",
+      "to": "towing-payload-tongue-weight-calculator",
+      "type": "decision-next",
+      "strength": "optional",
+      "surface": "fieldstate-suite",
+      "reason": "Check truck towing and trailer payload margin before hauling a boat to a reservoir ramp."
+    },
+    {
+      "from": "river-tubing-float-conditions",
+      "to": "boat-ramp-water-level-usability",
+      "type": "decision-next",
+      "strength": "optional",
+      "surface": "fieldstate-suite",
+      "reason": "Compare upstream reservoir pool levels and public ramps for dam-fed rivers."
+    },
+    {
+      "from": "river-tubing-float-conditions",
+      "to": "wildfire-smoke-trail-air-quality",
+      "type": "decision-next",
+      "strength": "optional",
+      "surface": "fieldstate-suite",
+      "reason": "Check nearby active wildfires and valley smoke before summer Western river floats."
+    },
+    {
+      "from": "tidepool-minus-tide-finder",
+      "to": "coastal-crabbing-clamming-tide-window",
+      "type": "decision-next",
+      "strength": "optional",
+      "surface": "fieldstate-suite",
+      "reason": "Pair daylight minus-tide reef windows with slack-water crabbing and clamming flats."
+    },
+    {
+      "from": "tidepool-minus-tide-finder",
+      "to": "beach-driving-tide-sand-passability",
+      "type": "decision-next",
+      "strength": "optional",
+      "surface": "fieldstate-suite",
+      "reason": "Verify live NOAA surge push before driving coastal sand corridors around low tide."
+    },
+    {
+      "from": "coastal-crabbing-clamming-tide-window",
+      "to": "tidepool-minus-tide-finder",
+      "type": "decision-next",
+      "strength": "optional",
+      "surface": "fieldstate-suite",
+      "reason": "Inspect 14-day daylight minus-tide windows for coastal intertidal exploration."
+    },
+    {
+      "from": "coastal-crabbing-clamming-tide-window",
+      "to": "beach-driving-tide-sand-passability",
+      "type": "decision-next",
+      "strength": "optional",
+      "surface": "fieldstate-suite",
+      "reason": "Check 4x4 beach driving tide cutoffs for surf-fishing and shellfishing access."
+    },
+    {
+      "from": "beach-driving-tide-sand-passability",
+      "to": "tidepool-minus-tide-finder",
+      "type": "decision-next",
+      "strength": "optional",
+      "surface": "fieldstate-suite",
+      "reason": "Check low-tide windows and live NOAA surge anomalies along the same coast."
+    },
+    {
+      "from": "beach-driving-tide-sand-passability",
+      "to": "towing-payload-tongue-weight-calculator",
+      "type": "decision-next",
+      "strength": "optional",
+      "surface": "fieldstate-suite",
+      "reason": "Verify vehicle payload and tongue weight before towing trailers onto coastal beaches."
+    },
+    {
+      "from": "wildfire-smoke-trail-air-quality",
+      "to": "national-park-timed-entry",
+      "type": "decision-next",
+      "strength": "optional",
+      "surface": "fieldstate-suite",
+      "reason": "Pair live wildfire smoke and park conditions with timed-entry reservation windows."
+    },
+    {
+      "from": "wildfire-smoke-trail-air-quality",
+      "to": "heat-index-outdoor-safety-by-zip",
+      "type": "decision-next",
+      "strength": "optional",
+      "surface": "fieldstate-suite",
+      "reason": "Check heat index and outdoor exertion thresholds alongside smoke PM2.5 windows."
     }
   ],
   "cannibalizationGroups": [

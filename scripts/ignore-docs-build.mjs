@@ -28,17 +28,16 @@ export function isForeignProject(projectId) {
 }
 
 export function isMonitorDataBranch(ref) {
-  return ref === 'pukaskwa-conditions-data' || ref === 'research/great-lakes-ice-data' || ref === 'seed-catalogs-data' || ref === 'seed-finder-data' || ref === 'paddle-sites-data';
+  return ref === 'pukaskwa-conditions-data' || ref === 'research/great-lakes-ice-data' || ref === 'seed-catalogs-data' || ref === 'seed-finder-data' || ref === 'paddle-sites-data' || ref === 'big-island-snorkel-data';
 }
 
 // Preview builds cost build minutes on every agent push and nothing reads them: CI builds and
 // browser-tests its own copy of the site (Agent branch verification). Owner decision 2026-12-13:
-// Vercel builds Production (main) only. A branch named preview/<anything> still gets a preview
-// when a person needs one. An unknown or missing environment still builds.
-export const PREVIEW_OPT_IN_PREFIX = 'preview/';
-export function isSkippedPreview(vercelEnv, ref) {
-  if (vercelEnv !== 'preview') return false;
-  return !(typeof ref === 'string' && ref.startsWith(PREVIEW_OPT_IN_PREFIX));
+// Vercel builds Production (main) only. Second owner decision the same day: no branch-name
+// opt-in either, because agents pushed copies to preview/ branches to get builds anyway.
+// An unknown or missing environment still builds.
+export function isSkippedPreview(vercelEnv) {
+  return vercelEnv === 'preview';
 }
 
 export function shouldSkipBuild({ previous, current = 'HEAD', cwd = process.cwd() } = {}) {
@@ -53,9 +52,9 @@ export function shouldSkipBuild({ previous, current = 'HEAD', cwd = process.cwd(
 if (import.meta.url === pathToFileURL(process.argv[1] || '').href) {
   const isForeign = isForeignProject(process.env.VERCEL_PROJECT_ID);
   const isDataOnly = !isForeign && isMonitorDataBranch(process.env.VERCEL_GIT_COMMIT_REF);
-  const isPreview = !isForeign && !isDataOnly && isSkippedPreview(process.env.VERCEL_ENV, process.env.VERCEL_GIT_COMMIT_REF);
+  const isPreview = !isForeign && !isDataOnly && isSkippedPreview(process.env.VERCEL_ENV);
   const skip = isForeign || isDataOnly || isPreview || shouldSkipBuild({ previous: process.env.VERCEL_GIT_PREVIOUS_SHA, current: process.env.VERCEL_GIT_COMMIT_SHA || 'HEAD' });
-  console.log(isForeign ? `Skip: ${process.env.VERCEL_PROJECT_ID} is not the chrisizworski-com project.` : isDataOnly ? 'Skip: isolated monitoring data branch (not a site deployment).' : isPreview ? `Skip: preview builds are off; name the branch ${PREVIEW_OPT_IN_PREFIX}... to get one.` : skip ? 'Skip: only files that do not change the live site (docs, tests, agent and workflow files).' : 'Build: deployable changes or uncertain history.');
+  console.log(isForeign ? `Skip: ${process.env.VERCEL_PROJECT_ID} is not the chrisizworski-com project.` : isDataOnly ? 'Skip: isolated monitoring data branch (not a site deployment).' : isPreview ? 'Skip: preview builds are off; Vercel builds production from main only.' : skip ? 'Skip: only files that do not change the live site (docs, tests, agent and workflow files).' : 'Build: deployable changes or uncertain history.');
   // Vercel's ignored-build contract is inverted: 0 skips, 1 builds.
   process.exit(skip ? 0 : 1);
 }

@@ -1,10 +1,14 @@
 {
   "schema": "paddle-sites/v1",
-  "generatedAt": "2026-12-13T15:09:41.547Z",
-  "buildSeconds": 72,
+  "generatedAt": "2026-12-14T03:40:46.902Z",
+  "buildSeconds": 1245,
+  "osm": {
+    "stale": true,
+    "reusedFrom": "2026-12-13T15:09:41.547Z"
+  },
   "inputs": {
     "dnrLaunches": 1153,
-    "osmAccessPoints": 3005,
+    "osmAccessPoints": 1715,
     "usgsStreamSites": 7875,
     "usgsFlowSeries": 803
   },
@@ -35,7 +39,7 @@
     "riverSitesWithGauge": 689,
     "riverSites": 921,
     "osmFoldedIntoDnr": 1206,
-    "osmPrivateDropped": 84,
+    "osmPrivateDropped": 0,
     "hazards": 911,
     "hazardsByKind": {
       "weir": 191,
@@ -58,7 +62,14 @@
       "Red Cedar River Water Trail",
       "Shiawassee River Trail",
       "Upper Grand River Water Trail"
-    ]
+    ],
+    "gaugesWithNormals": 223,
+    "gaugesWithoutNormals": 88,
+    "floats": null
+  },
+  "floats": {
+    "available": false,
+    "error": "Overpass rivers (Little Muskegon River...): not JSON: <?xml version=\"1.0\" encoding=\"UTF-8\"?> <!DOCTYPE html PUBLIC \"-//W3C//DTD XHTML 1.0 Strict//EN\" \"http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd\"> <html xmlns=\"http://www.w3.org/1999/xhtml\" xml:lang"
   },
   "floors": {
     "ok": true
@@ -347,9 +358,96 @@
         "river": "Manistee River",
         "gauge": "04123500 MANISTEE RIVER NEAR GRAYLING, MI (15.8 km)"
       }
+    ],
+    "normalsMissed": {
+      "short-record": 82,
+      "no-record-for-gauge": 6
+    },
+    "normalsMissedSample": [
+      {
+        "id": "04032150",
+        "reason": "short-record",
+        "rows": 366,
+        "approved": 366,
+        "missingPercentiles": 0,
+        "maxYears": 3,
+        "percentilesSeen": "5,10,25,50,75,90,95",
+        "statistic": "00003"
+      },
+      {
+        "id": "040325155",
+        "reason": "short-record",
+        "rows": 366,
+        "approved": 366,
+        "missingPercentiles": 0,
+        "maxYears": 4,
+        "percentilesSeen": "5,10,25,50,75,90,95",
+        "statistic": "00003"
+      },
+      {
+        "id": "04040260",
+        "reason": "short-record",
+        "rows": 366,
+        "approved": 366,
+        "missingPercentiles": 0,
+        "maxYears": 5,
+        "percentilesSeen": "5,10,25,50,75,90,95",
+        "statistic": "00003"
+      },
+      {
+        "id": "04040304",
+        "reason": "short-record",
+        "rows": 366,
+        "approved": 366,
+        "missingPercentiles": 0,
+        "maxYears": 3,
+        "percentilesSeen": "5,10,25,50,75,90,95",
+        "statistic": "00003"
+      },
+      {
+        "id": "04043021",
+        "reason": "short-record",
+        "rows": 366,
+        "approved": 366,
+        "missingPercentiles": 0,
+        "maxYears": 3,
+        "percentilesSeen": "5,10,25,50,75,90,95",
+        "statistic": "00003"
+      },
+      {
+        "id": "04043126",
+        "reason": "short-record",
+        "rows": 366,
+        "approved": 366,
+        "missingPercentiles": 0,
+        "maxYears": 5,
+        "percentilesSeen": "5,10,25,50,75,90,95",
+        "statistic": "00003"
+      },
+      {
+        "id": "04043140",
+        "reason": "short-record",
+        "rows": 366,
+        "approved": 366,
+        "missingPercentiles": 0,
+        "maxYears": 6,
+        "percentilesSeen": "5,10,25,50,75,90,95",
+        "statistic": "00003"
+      },
+      {
+        "id": "040445315",
+        "reason": "short-record",
+        "rows": 365,
+        "approved": 365,
+        "missingPercentiles": 0,
+        "maxYears": 3,
+        "percentilesSeen": "5,10,25,50,75,90,95",
+        "statistic": "00003"
+      }
     ]
   },
   "sources": {
+    "usgsNormals": "USGS Water Data statistics: observationNormals, day-of-year percentiles of approved daily mean discharge",
     "dnrBoatingAccess": "https://services3.arcgis.com/Jdnp1TjADvSDxMAX/arcgis/rest/services/PRDBASPublicView/FeatureServer/0",
     "dnrWaterTrails": "https://gisagoegle.state.mi.us/arcgis/rest/services/DNR/DNRTrailsOPENDATA/FeatureServer/8",
     "openStreetMap": "Overpass API, Michigan area: canoe=put_in/egress, waterway=access_point, leisure=slipway, waterway=dam/weir/waterfall",
@@ -363,6 +461,8 @@
     "sites.json",
     "hazards.json",
     "gauges.json",
-    "water-trails.geojson"
+    "water-trails.geojson",
+    "normals/<gaugeId>.json",
+    "floats.json"
   ]
 }

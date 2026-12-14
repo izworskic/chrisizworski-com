@@ -184,8 +184,8 @@ test('Delaware source schedule and bake agree immediately before and on Phase II
 test('publisher retains failed-test proposals for human review, never a silent success', () => {
   const fs = require('node:fs');
   const yaml = fs.readFileSync(path.join(__dirname,'..','.github/workflows/dated-facts-watch.yml'),'utf8');
-  const prepare = yaml.split('- name: Prepare and test proposal without write credentials')[1].split('- name: Transfer checked proposal and report')[0];
-  const publish = yaml.split('- name: Publish checked patch to the single proposal branch')[1].split('- name: Open, update or close the tracking issue')[0];
+  const prepare = yaml.split('- name: Prepare and test proposal without write credentials')[1].split('- name: Validate proposal and seal result in the read-only job')[0];
+  const publish = yaml.split('- name: Publish validated proposal to the single proposal branch')[1].split('- name: Open, update or close the tracking issue')[0];
   assert.match(prepare,/tests=failed/);
   assert.match(prepare,/tests=passed/);
   assert.match(prepare,/git diff --binary/);
@@ -417,14 +417,33 @@ test('artifact validator rejects fact metadata edits and unaccounted generated p
 test('publisher validates generated artifact content and exact PR identity before PR mutations', () => {
   const fs = require('node:fs');
   const yaml = fs.readFileSync(path.join(__dirname, '..', '.github/workflows/dated-facts-watch.yml'), 'utf8');
-  const publish = yaml.split('- name: Publish checked patch to the single proposal branch')[1]
-    .split('- name: Open, update or close the tracking issue')[0];
-  assert.ok(publish.includes('validateProposalArtifacts'));
-  assert.ok(publish.includes('BAKE_DAY'));
+  const watchJob = yaml.split(/\n  publish:\n/)[0];
+  const validation = watchJob.split('- name: Validate proposal and seal result in the read-only job')[1]
+    ?.split('- name: Upload immutable validated proposal')[0] || '';
+  const validator = fs.readFileSync(path.join(__dirname, '..', 'scripts/validate-dated-facts-proposal.mjs'), 'utf8');
+  const publishJob = yaml.split(/\n  publish:\n/)[1] || '';
+  const publish = publishJob.split('- name: Publish validated proposal to the single proposal branch')[1]
+    ?.split('- name: Open, update or close the tracking issue')[0] || '';
+  assert.ok(validation.includes('node scripts/validate-dated-facts-proposal.mjs'));
+  assert.ok(validation.includes('git apply --cached'));
+  assert.ok(validation.includes('git diff --cached --summary'));
+  assert.ok(validator.includes('validateProposalArtifacts'));
+  assert.ok(validator.includes('BAKE_DAY'));
+  assert.ok(validator.includes('const allowed = new Set'));
+  assert.ok(validator.indexOf('const changedPaths = validateStagedPatch(baseData);') <
+    validator.indexOf("await import('./dated-facts.mjs')"));
+  assert.doesNotMatch(validation, /GH_TOKEN/);
+  assert.doesNotMatch(validator, /GH_TOKEN/);
+  assert.ok(validator.includes("read(':data/dated-facts/facts.json')"));
+  assert.ok(publish.includes('GH_TOKEN'));
+  assert.ok(publish.includes('VALIDATED_TREE'));
+  assert.ok(publish.includes('git write-tree'));
   assert.ok(publish.includes('gh api --paginate --slurp'));
-  assert.ok(publish.includes('selectExistingProposal'));
-  assert.ok(publish.includes('head=${owner}:${branch}'));
-  assert.ok(publish.includes("read(':data/dated-facts/facts.json')"));
+  assert.doesNotMatch(publish, /selectExistingProposal|import\(['"]\.\/dated-facts\.mjs/);
+  assert.ok(publish.includes('head=$owner:$branch'));
+  assert.ok(publish.includes('headRepo !== repository'));
+  assert.ok(publish.includes('baseRepo !== repository'));
+  assert.ok(publish.includes('!expected || pr.head?.sha !== expected'));
   const initialSelection = publish.indexOf('existing=$(select_existing_pr "$old"');
   const draft = publish.indexOf('gh pr ready');
   const afterPushSelection = publish.indexOf('existing_after=$(select_existing_pr "$new_head"');
@@ -501,11 +520,15 @@ test('every future schedule entry has a source-backed effective-date monitor', a
   }
 
   const ohio = data.facts['oh-turnpike-full'];
-  const ohioOfficial = 'https://www.ohioturnpike.org/schedule-of-tolls-(2024-2028)';
-  const ohioMonitor = watchSources(ohio).find((source) => source.url === ohioOfficial);
-  assert.ok(ohioMonitor, 'Ohio 2027 date must be monitored against the Commission’s official 2024–2028 schedule');
-  assert.ok(ohioMonitor.effectiveDates.some((check) =>
-    check.from === '2027-01-01' && check.expect === 'To become effective Jan. 1, 2027'));
+  const ohioPdf = 'https://www.ohioturnpike.org/docs/default-source/schedule-of-tolls/new-toll-system/2027-schedule-of-tolls---new-toll-system.pdf';
+  const ohioMonitor = watchSources(ohio).find((source) => source.url === ohioPdf);
+  assert.ok(ohioMonitor, 'Ohio 2027 date and rates must be monitored against the linked 37-page Commission PDF');
+  assert.equal(ohioMonitor.reviewOnly, true, 'the PDF is a full-source review trigger, not an automatic numeric anchor');
+  assert.ok(ohioMonitor.expect.includes('E-ZPass'));
+  assert.ok(ohioMonitor.expect.includes('Cash/Credit Card'));
+  const ohio2027 = ohioMonitor.effectiveDates.find((check) => check.from === '2027-01-01');
+  assert.equal(ohio2027.expect, 'Effective on January 1, 2027');
+  assert.match(ohio2027.textSnapshot, /^source-sha256:[a-f0-9]{64}$/);
 });
 
 
@@ -1005,7 +1028,10 @@ test('an unreachable date-monitor source remains a problem despite a healthy sec
           label: 'BATA source health fixture',
           source: { name: 'Fixture', url: 'https://example.invalid/blocked' },
           lastVerified: '2026-12-10',
-          schedule: [{ from: '2026-01-01', value: { rate: 5 } }],
+          schedule: [
+            { from: '2026-01-01', value: { rate: 5 } },
+            { from: '2027-01-01', value: { rate: 5.5 } },
+          ],
           watch: { sources },
         },
       },
@@ -1044,4 +1070,319 @@ test('an unreachable date-monitor source remains a problem despite a healthy sec
   } finally {
     fs.rmSync(root, { recursive: true, force: true });
   }
+});
+
+
+test('normalizer retains meaningful value, title, src, alt, aria-label, name and property attributes', async () => {
+  const { normalizeWatchedSourceText } = await mod();
+  const cases = [
+    ['value', '<input value="$5.00">', '<input value="$6.00">'],
+    ['title', '<abbr title="Toll rate $5.00">Current</abbr>', '<abbr title="Toll rate $6.00">Current</abbr>'],
+    ['src', '<img src="/rate-5.pdf" alt="rates">', '<img src="/rate-6.pdf" alt="rates">'],
+    ['alt', '<img src="/rates.pdf" alt="2026 rates">', '<img src="/rates.pdf" alt="2027 rates">'],
+    ['aria-label', '<button aria-label="Toll $5.00">Open</button>', '<button aria-label="Toll $6.00">Open</button>'],
+    ['name', '<meta name="rate-$5.00" content="current">', '<meta name="rate-$6.00" content="current">'],
+    ['property', '<meta property="rate:5.00" content="current">', '<meta property="rate:6.00" content="current">'],
+  ];
+  const ignored = cases.filter(([, before, after]) =>
+    normalizeWatchedSourceText(before) === normalizeWatchedSourceText(after)).map(([name]) => name);
+  assert.deepEqual(ignored, [], 'normalizer ignored meaningful attributes: ' + ignored.join(', '));
+});
+
+test('normalizer preserves duplicate-attribute order', async () => {
+  const { normalizeWatchedSourceText } = await mod();
+  const firstWins = '<time datetime="2027-02-01" datetime="2027-03-01">date</time>';
+  const secondWins = '<time datetime="2027-03-01" datetime="2027-02-01">date</time>';
+  assert.notEqual(normalizeWatchedSourceText(firstWins), normalizeWatchedSourceText(secondWins),
+    'reordering duplicate attributes must remain detectable');
+});
+
+test('normalizer canonicalizes decimal and hexadecimal numeric entities', async () => {
+  const { normalizeWatchedSourceText } = await mod();
+  const literal = '<time datetime="2027-02-01">2027-02-01</time>';
+  const decimal = '<time datetime="2027&#45;02&#45;01">2027&#45;02&#45;01</time>';
+  const hexadecimal = '<time datetime="2027&#x2d;02&#x2D;01">2027&#x2D;02&#x2d;01</time>';
+  assert.equal(normalizeWatchedSourceText(literal), normalizeWatchedSourceText(decimal));
+  assert.equal(normalizeWatchedSourceText(literal), normalizeWatchedSourceText(hexadecimal));
+});
+
+async function runDatedFactsFixtureCommand(data, args, responses) {
+  const fs = require('node:fs');
+  const os = require('node:os');
+  const { spawnSync } = require('node:child_process');
+  const { pathToFileURL } = require('node:url');
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'dated-facts-command-fixture-'));
+  for (const file of ['scripts/dated-facts.mjs', 'public/assets/dated-facts.js']) {
+    fs.mkdirSync(path.dirname(path.join(root, file)), { recursive: true });
+    fs.copyFileSync(path.join(__dirname, '..', file), path.join(root, file));
+  }
+  const dataPath = path.join(root, 'data/dated-facts/facts.json');
+  fs.mkdirSync(path.dirname(dataPath), { recursive: true });
+  fs.writeFileSync(dataPath, JSON.stringify(data, null, 2) + '\n');
+  const script = path.join(root, 'scripts/dated-facts.mjs');
+  const code = [
+    'const responses = ' + JSON.stringify(responses) + ';',
+    'globalThis.fetch = async (url) => {',
+    '  const key = String(url);',
+    '  if (!Object.prototype.hasOwnProperty.call(responses, key) || responses[key] === null) throw new Error("HTTP 403");',
+    '  return new Response(responses[key], { status: 200, headers: { "content-type": "text/plain" } });',
+    '};',
+    'process.argv = [process.execPath, ' + JSON.stringify(script) + ', ...' + JSON.stringify(args) + '];',
+    'await import(' + JSON.stringify(pathToFileURL(script).href) + ');',
+  ].join('\n');
+  const result = spawnSync(process.execPath, ['--input-type=module', '-e', code], { cwd: root, encoding: 'utf8' });
+  return {
+    root,
+    result,
+    dataPath,
+    cleanup: () => fs.rmSync(root, { recursive: true, force: true }),
+  };
+}
+
+test('healthy BATA date monitor plus inaccessible expectCurrent source remains attention, not healthy', async () => {
+  const { dateTextSnapshot } = await mod();
+  const dateUrl = 'https://example.invalid/mtc';
+  const secondaryUrl = 'https://example.invalid/511';
+  const sourceText = 'Toll Effective 1/1/2027';
+  const check = { from: '2027-01-01', expect: 'Toll Effective 1/1/2027' };
+  check.textSnapshot = dateTextSnapshot(check, sourceText).fingerprint;
+  const data = {
+    schemaVersion: 1,
+    about: 'BATA source-health fixture',
+    facts: {
+      'bata-fixture': {
+        label: 'BATA fixture',
+        source: { name: 'MTC', url: dateUrl },
+        lastVerified: '2026-12-10',
+        schedule: [
+          { from: '2026-01-01', value: { rate: 5 } },
+          { from: '2027-01-01', value: { rate: 5.5 } },
+        ],
+        watch: {
+          sources: [
+            { url: dateUrl, effectiveDates: [check] },
+            { url: secondaryUrl, expectCurrent: [{ key: 'rate', format: 'usd' }] },
+          ],
+        },
+      },
+    },
+    pages: {},
+  };
+  // Reproduce the previous classifier with this exact source state: a healthy
+  // date monitor plus an inaccessible expectCurrent-only secondary yielded no
+  // mismatch, no blocked date monitor and at least one healthy source, so it
+  // incorrectly appeared healthy and could suppress needs_attention/auto-close.
+  const legacyResults = [
+    { state: 'ok', dateMonitored: true },
+    { state: 'unreachable', dateMonitored: false },
+  ];
+  const legacyMismatch = legacyResults.filter((result) => result.state === 'mismatch');
+  const legacyOk = legacyResults.filter((result) => result.state === 'ok');
+  const legacyBlockedDateMonitors = legacyResults.filter((result) =>
+    result.state !== 'ok' && result.state !== 'mismatch' && result.dateMonitored);
+  const legacyProblems = legacyMismatch.length || legacyBlockedDateMonitors.length || !legacyOk.length;
+  assert.equal(legacyProblems, false, 'the pre-fix classifier incorrectly treated this mixed-health state as healthy');
+
+  const fixture = await runDatedFactsFixtureCommand(data, ['watch', '--strict'], { [dateUrl]: sourceText });
+  try {
+    assert.doesNotMatch(fixture.result.stdout, /All sources still match/i);
+    assert.match(fixture.result.stdout, /not fully verified|could not be checked|could not be read/i);
+    assert.equal(fixture.result.status, 1, fixture.result.stdout + fixture.result.stderr);
+    const yaml = require('node:fs').readFileSync(path.join(__dirname, '..', '.github/workflows/dated-facts-watch.yml'), 'utf8');
+    const checkStep = yaml.split('- name: Check data file, pages, review dates and sources')[1]
+      .split('- name: Prepare and test proposal without write credentials')[0];
+    const issueStep = yaml.split('- name: Open, update or close the tracking issue')[1];
+    assert.match(checkStep, /set \+e/);
+    assert.match(checkStep, /\$watch -ne 0/);
+    assert.match(checkStep, /echo "needs_attention=true"/);
+    assert.doesNotMatch(checkStep, /exit \$watch/);
+    const attentionBranch = issueStep.split('if [ "$NEEDS" = "true" ]; then')[1]
+      .split('elif [ -n "$number" ]; then')[0] || '';
+    const closeBranch = issueStep.split('elif [ -n "$number" ]; then')[1] || '';
+    assert.match(attentionBranch, /gh issue comment/);
+    assert.match(attentionBranch, /gh issue create/);
+    assert.doesNotMatch(attentionBranch, /gh issue close/);
+    assert.match(closeBranch, /gh issue close/);
+  } finally {
+    fixture.cleanup();
+  }
+});
+
+test('multi-source missing snapshots are not generated into an unrelated proposal or rejected by its validator', async () => {
+  const { dateTextSnapshot, renderAsset, validateProposalArtifacts } = await mod();
+  const mtcUrl = 'https://example.invalid/mtc';
+  const secondaryUrl = 'https://example.invalid/511';
+  const otherUrl = 'https://example.invalid/other';
+  const mtcText = 'Toll Effective 1/1/2027. Current 3-axle rate 5.50.';
+  const otherText = 'Other rate $6.50 effective December 11, 2026';
+  const bataCheck = { from: '2027-01-01', expect: 'Toll Effective 1/1/2027' };
+  const otherCheck = { from: '2026-12-11', expect: 'effective December 11, 2026' };
+  otherCheck.textSnapshot = dateTextSnapshot(otherCheck, otherText).fingerprint;
+  const baseData = {
+    schemaVersion: 1,
+    about: 'multi-source proposal fixture',
+    facts: {
+      'bata-two-axle': {
+        label: 'BATA multi-source numeric fixture',
+        source: { name: 'MTC', url: mtcUrl },
+        lastVerified: '2026-12-10',
+        schedule: [
+          { from: '2026-01-01', value: { rate: 5 } },
+          { from: '2027-01-01', value: { rate: 5.5 } },
+        ],
+        watch: {
+          sources: [
+            { url: mtcUrl, expect: ['5.50'], effectiveDates: [bataCheck] },
+            { url: secondaryUrl, expectCurrent: [{ key: 'rate', format: 'usd' }] },
+          ],
+        },
+      },
+      unrelated: {
+        label: 'Unrelated anchored fact',
+        source: { name: 'Other', url: otherUrl },
+        lastVerified: '2026-12-10',
+        schedule: [{ from: '2026-12-11', value: { rate: 6 } }],
+        watch: {
+          expect: ['6.00'],
+          anchors: { rate: 'Other rate $' },
+          effectiveDates: [otherCheck],
+        },
+      },
+    },
+    pages: {},
+  };
+  const fixture = await runDatedFactsFixtureCommand(baseData, ['propose', '--date', '2026-12-11'], {
+    [mtcUrl]: mtcText,
+    [otherUrl]: otherText,
+  });
+  try {
+    assert.equal(fixture.result.status, 0, fixture.result.stdout + fixture.result.stderr);
+    const proposalData = JSON.parse(require('node:fs').readFileSync(fixture.dataPath, 'utf8'));
+    assert.equal(proposalData.facts.unrelated.schedule.at(-1).value.rate, 6.5);
+    const generatedSnapshot = proposalData.facts['bata-two-axle'].watch.sources[0].effectiveDates[0].textSnapshot;
+    const baseFiles = {
+      'data/dated-facts/facts.json': JSON.stringify(baseData, null, 2) + '\n',
+      'public/assets/dated-facts-data.js': renderAsset(baseData),
+    };
+    const proposalFiles = {
+      'data/dated-facts/facts.json': JSON.stringify(proposalData, null, 2) + '\n',
+      'public/assets/dated-facts-data.js': renderAsset(proposalData),
+    };
+    const changedPaths = ['data/dated-facts/facts.json', 'public/assets/dated-facts-data.js'];
+    const failures = [];
+    if (generatedSnapshot !== undefined) {
+      failures.push('generator created an unsupported multi-source numeric snapshot: ' + generatedSnapshot);
+    }
+    try {
+      validateProposalArtifacts({
+        baseData,
+        proposalData,
+        baseFiles,
+        proposalFiles,
+        changedPaths,
+        expectedBakeDay: '2026-12-11',
+        sourceEvidence: { [mtcUrl]: mtcText, [otherUrl]: otherText },
+      });
+    } catch (error) {
+      failures.push('validator rejected the unrelated proposal: ' + error.message);
+    }
+    assert.deepEqual(failures, [], failures.join('\n'));
+  } finally {
+    fixture.cleanup();
+  }
+});
+
+test('review-only PDF source snapshots may advance only as human-review notifications', async () => {
+  const { dateTextSnapshot, renderAsset, validateProposalArtifacts } = await mod();
+  const pdfUrl = 'https://example.invalid/ohio-2027.pdf';
+  const beforeText = 'Schedule of Tolls Effective on January 1, 2027 E-ZPass $19.50 Cash/Credit Card $28.50';
+  const afterText = 'Schedule of Tolls Effective on January 1, 2027 E-ZPass $19.75 Cash/Credit Card $28.75';
+  const check = { from: '2027-01-01', expect: 'Effective on January 1, 2027' };
+  check.textSnapshot = dateTextSnapshot(check, beforeText).fingerprint;
+  const baseData = {
+    schemaVersion: 1,
+    about: 'review-only PDF fixture',
+    facts: {
+      ohio: {
+        label: 'Ohio Turnpike',
+        source: { name: 'Ohio Turnpike', url: pdfUrl },
+        lastVerified: '2026-12-10',
+        schedule: [{ from: '2027-01-01', value: { ezWb: 19.5, cashWb: 28.5 } }],
+        watch: {
+          sources: [{
+            url: pdfUrl,
+            reviewOnly: true,
+            expect: ['E-ZPass', 'Cash/Credit Card'],
+            effectiveDates: [check],
+          }],
+        },
+      },
+    },
+    pages: {},
+  };
+  const proposalData = structuredClone(baseData);
+  proposalData.facts.ohio.watch.sources[0].effectiveDates[0].textSnapshot =
+    dateTextSnapshot(check, afterText).fingerprint;
+  const baseFiles = {
+    'data/dated-facts/facts.json': JSON.stringify(baseData, null, 2) + '\n',
+    'public/assets/dated-facts-data.js': renderAsset(baseData),
+  };
+  const proposalFiles = {
+    'data/dated-facts/facts.json': JSON.stringify(proposalData, null, 2) + '\n',
+    'public/assets/dated-facts-data.js': renderAsset(proposalData),
+  };
+  const payload = {
+    baseData,
+    proposalData,
+    baseFiles,
+    proposalFiles,
+    changedPaths: ['data/dated-facts/facts.json', 'public/assets/dated-facts-data.js'],
+    expectedBakeDay: '2026-12-11',
+    sourceEvidence: { [pdfUrl]: afterText },
+  };
+  assert.doesNotThrow(() => validateProposalArtifacts(payload));
+  const unsafe = structuredClone(proposalData);
+  unsafe.facts.ohio.schedule[0].value.ezWb = 19.75;
+  unsafe.facts.ohio.lastVerified = '2026-12-11';
+  const unsafeFiles = {
+    'data/dated-facts/facts.json': JSON.stringify(unsafe, null, 2) + '\n',
+    'public/assets/dated-facts-data.js': renderAsset(unsafe),
+  };
+  assert.throws(() => validateProposalArtifacts({
+    ...payload,
+    proposalData: unsafe,
+    proposalFiles: unsafeFiles,
+  }), /single source with numeric anchors|schedule change/i);
+});
+
+test('unchanged unrefreshable numeric monitors warn on text drift without blocking an unrelated proposal', async () => {
+  const { dateTextSnapshot, effectiveDateTextChanges, validateProposalArtifacts } = await mod();
+  const fixture = await makeArtifactFixture();
+  fixture.proposalData.facts.fixture.schedule = [{from:'2026-01-01',value:{ez:5.5,cash:6.5}}];
+  const url = 'https://example.invalid/notice';
+  const check = {from:'2027-01-01', expect:'Effective January 1'};
+  check.textSnapshot = dateTextSnapshot(check, 'Effective January 1 old').fingerprint;
+  const warning = {
+    label:'Unanchored notice', source:{name:'Notice',url}, lastVerified:'2026-12-10',
+    schedule:[{from:check.from, value:{rate:5}}],
+    watch:{expect:['5'],effectiveDates:[check]}
+  };
+  fixture.baseData.facts.notice = warning;
+  fixture.proposalData.facts.notice = structuredClone(warning);
+  const fresh = 'Effective January 1 revised';
+  fixture.sourceEvidence[url] = fresh;
+  assert.equal(effectiveDateTextChanges(warning, warning.watch, fresh).length, 1);
+  const unchanged = await rebuildArtifactFixture(fixture);
+  assert.doesNotThrow(() => validateProposalArtifacts(unchanged));
+  fixture.proposalData.facts.notice.schedule[0].value.rate = 6;
+  const changed = await rebuildArtifactFixture(fixture);
+  assert.throws(() => validateProposalArtifacts(changed), /snapshot does not match/);
+  fixture.proposalData.facts.notice = structuredClone(warning);
+  fixture.proposalData.facts.notice.watch.effectiveDates[0].textSnapshot = dateTextSnapshot(check,fresh).fingerprint;
+  const refreshed = await rebuildArtifactFixture(fixture);
+  assert.throws(() => validateProposalArtifacts(refreshed), /without source-specific numeric anchors/);
+  warning.watch.anchors = {rate:'Rate $'};
+  fixture.proposalData.facts.notice = structuredClone(warning);
+  const anchored = await rebuildArtifactFixture(fixture);
+  assert.throws(() => validateProposalArtifacts(anchored), /snapshot does not match/);
 });

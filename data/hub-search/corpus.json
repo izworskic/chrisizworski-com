@@ -471,6 +471,56 @@
    "href": "/national-tools/space-coast-launch/"
   },
   {
+   "id": "big-island-snorkel",
+   "title": "Snorkel Today: West Hawaii",
+   "tags": "snorkel snorkeling big island hawaii hawaiʻi kona kohala west hawaii kahaluu kealakekua two step honaunau hapuna spencer beach ocean surf waves wind tide calm water turtles reef beginners kids",
+   "place": "Kohala and Kona coasts · Big Island, Hawaiʻi",
+   "kind": "Live snorkel decision",
+   "description": "See which of 12 West Hawaii snorkel spots is calm today and at what hour, with a five-day view, the nearest calm spot to where you are staying and published rules for every call.",
+   "months": "1,2,3,4,5,6,7,8,9,10,11,12",
+   "href": "/big-island-snorkel/"
+  },
+  {
+   "id": "big-island-beach-day",
+   "title": "Big Island Beach Day",
+   "tags": "beach big island hawaii hawaiʻi kona kohala hilo puna kau coast surf waves wind swim calm water high surf advisory family",
+   "place": "Every coast · Big Island, Hawaiʻi",
+   "kind": "Live beach decision",
+   "description": "Find which Big Island coast has calm water today, with one call per coast from the surf forecast, high surf alerts, the wave model and the wind.",
+   "months": "1,2,3,4,5,6,7,8,9,10,11,12",
+   "href": "/national-tools/big-island-beach-day/"
+  },
+  {
+   "id": "kona-manta-ray-night",
+   "title": "Kona Manta Ray Night Snorkel",
+   "tags": "manta ray night snorkel dive kona big island hawaii hawaiʻi keauhou manta heaven garden eel cove boat tour swell wind rain calm",
+   "place": "Kona coast · Big Island, Hawaiʻi",
+   "kind": "Night snorkel decision",
+   "description": "Check whether the sea is calm enough for a Kona manta ray night snorkel, with swell, wind, rain and alerts at both manta sites and the calmest of the next four nights.",
+   "months": "1,2,3,4,5,6,7,8,9,10,11,12",
+   "href": "/national-tools/kona-manta-ray-night/"
+  },
+  {
+   "id": "mauna-kea-tonight",
+   "title": "Mauna Kea Stargazing Tonight",
+   "tags": "mauna kea maunakea stargazing stars night sky telescope summit visitor station road open clouds moon astronomy big island hawaii hawaiʻi",
+   "place": "Maunakea · Big Island, Hawaiʻi",
+   "kind": "Stargazing decision",
+   "description": "Get one go or no-go call for a Mauna Kea evening: whether the summit road is open, whether the summit and Visitor Station will be clear, and how bright the moon is.",
+   "months": "1,2,3,4,5,6,7,8,9,10,11,12",
+   "href": "/national-tools/mauna-kea-tonight/"
+  },
+  {
+   "id": "kilauea-episode-watch",
+   "title": "Kīlauea Next Episode Watch",
+   "tags": "kilauea kīlauea eruption episode fountaining lava forecast window usgs hvo halemaumau summit weather big island hawaii hawaiʻi",
+   "place": "Hawaiʻi Volcanoes National Park · Hawaiʻi",
+   "kind": "Eruption timing",
+   "description": "See whether Kīlauea is erupting and when the next lava fountaining episode is forecast, with the USGS window, summit weather by the hour and how often episodes have started.",
+   "months": "1,2,3,4,5,6,7,8,9,10,11,12",
+   "href": "/national-tools/kilauea-episode-watch/"
+  },
+  {
    "id": "haleakala-sunrise",
    "title": "Haleakalā Sunrise Conditions & Planner",
    "tags": "live destination decision haleakala maui hawaii sunrise summit weather reservation hawaii maui haleakala sunrise summit weather reservation volcano island big island kilauea eruption lava hvo",
@@ -1631,6 +1681,66 @@
    "description": "Check live 48-hour NWS dew point comfort scales and exterior painting/staining GO hours by U.S. ZIP using the 5°F spread rule.",
    "months": "4,5,6,7,8,9,10",
    "href": "/dew-point-outdoor-paint-by-zip/"
+  },
+  {
+   "id": "boat-ramp-water-level-usability",
+   "title": "Reservoir Water Level & Launch Usability (Live USGS)",
+   "tags": "reservoir water level usgs lake powell lake travis lake lanier lake tahoe concrete launch clearance drawdown",
+   "place": "",
+   "kind": "Outdoor Timing",
+   "description": "Translate live 15-minute USGS reservoir elevations into concrete launch clearance by vessel draft across 16 major U.S. lakes.",
+   "months": "3,4,5,6,7,8,9,10",
+   "href": "/boat-ramp-water-level-usability/"
+  },
+  {
+   "id": "river-tubing-float-conditions",
+   "title": "River Tubing & Float Conditions (Live USGS Flow)",
+   "tags": "river tubing float conditions usgs flow cfs dam release surge guadalupe chattahoochee boise salt river kayak",
+   "place": "",
+   "kind": "Outdoor Timing",
+   "description": "Check live USGS discharge, 6-hour dam-release surge alerts, velocity-scaled tube/kayak float times, and sunset cutoffs across 20 rivers.",
+   "months": "4,5,6,7,8,9,10",
+   "href": "/river-tubing-float-conditions/"
+  },
+  {
+   "id": "tidepool-minus-tide-finder",
+   "title": "Tidepool & Minus-Tide Window Finder (Live NOAA Surge)",
+   "tags": "tidepool minus tide noaa surge anomaly la jolla acadia bar island haystack rock crystal cove ruby beach low tide",
+   "place": "",
+   "kind": "Outdoor Timing",
+   "description": "Find daylight tidepool and land-bridge exposure windows adjusted for live NOAA surge anomaly, turn-back cutoffs, and 14-day minus tides.",
+   "months": "1,2,3,4,5,6,7,8,9,10,11,12",
+   "href": "/tidepool-minus-tide-finder/"
+  },
+  {
+   "id": "coastal-crabbing-clamming-tide-window",
+   "title": "Coastal Crabbing & Clamming Slack-Tide Window Finder",
+   "tags": "crabbing tide slack water clamming noaa water temp dungeness blue crab chesapeake newport puget sound charleston",
+   "place": "",
+   "kind": "Outdoor Timing",
+   "description": "Pinpoint real-time slack-water crabbing windows, live NOAA estuary water temp tiers, and daylight clamming flats across 14 coasts.",
+   "months": "3,4,5,6,7,8,9,10,11",
+   "href": "/coastal-crabbing-clamming-tide-window/"
+  },
+  {
+   "id": "beach-driving-tide-sand-passability",
+   "title": "4x4 Beach Driving Tide & Overwash Checker (Live NOAA)",
+   "tags": "4x4 beach driving tide overwash obx corolla cape hatteras assateague daytona padre island oceano dunes tire psi noaa",
+   "place": "",
+   "kind": "Outdoor Timing",
+   "description": "Check live NOAA surge-adjusted pinch zones, overwash cutoffs, must-exit-sand deadlines, and tire PSI specs across 12 drive-on beaches.",
+   "months": "3,4,5,6,7,8,9,10,11",
+   "href": "/beach-driving-tide-sand-passability/"
+  },
+  {
+   "id": "wildfire-smoke-trail-air-quality",
+   "title": "Wildfire Smoke, Active Fires & Trail Air Quality",
+   "tags": "wildfire smoke active fires nifc aqi pm2.5 hiking yosemite yellowstone glacier lake tahoe trail air quality zip",
+   "place": "",
+   "kind": "Outdoor Timing",
+   "description": "Scan live NIFC active wildfires within 150 miles, hourly PM2.5 and US AQI smoke curves, and cleanest 3-hour hiking windows by park or ZIP.",
+   "months": "5,6,7,8,9,10,11",
+   "href": "/wildfire-smoke-trail-air-quality/"
   },
   {
    "id": "michigan-adventure-finder",

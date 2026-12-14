@@ -1,0 +1,1 @@
+{"schema":"paddle-normals/v1","gaugeId":"04167625","source":"USGS approved day-of-year percentiles of daily mean discharge","fields":["p10","p25","p50","p75","p90","years"],"series":["5107024965434852be49a4b5d9a28161"],"daysCovered":1,"days":{"10-01":[35.4,36.8,39.5,46.65,52.6,9]}}

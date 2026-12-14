@@ -727,13 +727,18 @@
             ]
           },
           {
-            "url": "https://www.ohioturnpike.org/schedule-of-tolls-(2024-2028)",
+            "url": "https://www.ohioturnpike.org/docs/default-source/schedule-of-tolls/new-toll-system/2027-schedule-of-tolls---new-toll-system.pdf",
             "effectiveDates": [
               {
                 "from": "2027-01-01",
-                "expect": "To become effective Jan. 1, 2027",
-                "textSnapshot": "source-sha256:b6572cb95f1be5f0d78c550abc04ea8e26afa6f5db7d66281f21c832f67ec4da"
+                "expect": "Effective on January 1, 2027",
+                "textSnapshot": "source-sha256:6a7bf853d60c71e3aaef54b396aceccc8fbfec02e1584211d6a848703e6d46ad"
               }
+            ],
+            "reviewOnly": true,
+            "expect": [
+              "E-ZPass",
+              "Cash/Credit Card"
             ]
           }
         ]

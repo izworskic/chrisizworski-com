@@ -11,9 +11,11 @@ import path from 'node:path';
 import {
   DNR_BAS_LAYER, DNR_WATER_TRAILS_LAYER, OVERPASS, OVERPASS_MIRRORS, USGS_OGC, DNR_FIELDS, DNR_WHERE, MICHIGAN_BBOX,
   overpassQuery, parseDnrFeature, parseOverpass, mergeSites, parseUsgsGauges, matchGauge,
-  parseWaterTrails, summarize, checkFloors, reviewSample, overpassIncomplete, LICENSE,
+  parseWaterTrails, summarize, checkFloors, reviewSample, overpassIncomplete, normalsUrl, parseNormalsYear, explainNormalsMiss, priorOsmFromPublished, overpassTooSmall, LICENSE,
 } from './lib.mjs';
+import { riversQuery, riverNames, chunk, buildGraph, computeFloats } from './floats.mjs';
 
+const PUBLISHED = 'https://raw.githubusercontent.com/izworskic/chrisizworski-com/paddle-sites-data/paddle-sites/';
 const UA = 'chrisizworski.com paddle sites builder (+https://chrisizworski.com/michigan-paddling/)';
 const args = process.argv.slice(2);
 const outDir = args.includes('--out') ? args[args.indexOf('--out') + 1] : null;
@@ -21,7 +23,7 @@ if (!outDir) { console.error('Usage: build.mjs --out DIR'); process.exit(2); }
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
-async function getJson(url, { method = 'GET', body = null, timeoutMs = 120000, tries = 3, label = url, waitMs = 5000, mirrors = [] } = {}) {
+async function getJson(url, { method = 'GET', body = null, timeoutMs = 120000, tries = 3, label = url, waitMs = 5000, mirrors = [], check = null } = {}) {
   let last;
   for (let attempt = 1; attempt <= tries; attempt++) {
     // Later tries may go to a listed public mirror of the same service.
@@ -34,10 +36,14 @@ async function getJson(url, { method = 'GET', body = null, timeoutMs = 120000, t
         headers: { 'user-agent': UA, accept: 'application/json', ...(body ? { 'content-type': 'application/x-www-form-urlencoded' } : {}) },
       });
       if (!res.ok) throw new Error(`${label}: HTTP ${res.status}`);
-      const json = await res.json();
+      const text = await res.text();
+      let json;
+      try { json = JSON.parse(text); } catch { throw new Error(`${label}: not JSON: ${text.replace(/\s+/g, ' ').slice(0, 200)}`); }
       if (json?.error) throw new Error(`${label}: ${JSON.stringify(json.error).slice(0, 200)}`);
       const partial = overpassIncomplete(json);
       if (partial) throw new Error(`${label}: incomplete answer: ${partial.slice(0, 200)}`);
+      const bad = check ? check(json) : null;
+      if (bad) throw new Error(`${label}: ${bad} (from ${new URL(url).host})`);
       return json;
     } catch (err) {
       last = err;
@@ -79,43 +85,124 @@ const bbox = MICHIGAN_BBOX.join(',');
 
 const settled = await Promise.allSettled([
   arcgisAll(DNR_BAS_LAYER, { where: DNR_WHERE, outFields: DNR_FIELDS.join(','), returnGeometry: 'false', orderByFields: 'OBJECTID' }, 'DNR boating access sites'),
-  getJson(OVERPASS, { method: 'POST', body: new URLSearchParams({ data: overpassQuery() }).toString(), timeoutMs: 660000, tries: 4, waitMs: 45000, mirrors: OVERPASS_MIRRORS, label: 'Overpass' }),
+  getJson(OVERPASS, { method: 'POST', body: new URLSearchParams({ data: overpassQuery() }).toString(), timeoutMs: 660000, tries: 5, waitMs: 45000, mirrors: OVERPASS_MIRRORS, label: 'Overpass', check: (j) => (overpassTooSmall(j) ? `only ${Array.isArray(j?.elements) ? j.elements.length : 0} elements` : null) }),
   arcgisAll(DNR_WATER_TRAILS_LAYER, { where: "WaterTrailName IS NOT NULL AND WaterTrailName <> ''", outFields: 'WaterTrailName,TrailNamePrimary,SegmentLengthMiles,County', returnGeometry: 'true', outSR: '4326', maxAllowableOffset: '0.0003', geometryPrecision: '5', orderByFields: 'OBJECTID' }, 'DNR water trails'),
   ogcAll(`${USGS_OGC}monitoring-locations/items?${new URLSearchParams({ bbox, site_type_code: 'ST', limit: '1000', f: 'json' })}`, 'USGS stream sites'),
   ogcAll(`${USGS_OGC}latest-continuous/items?${new URLSearchParams({ bbox, parameter_code: '00060', limit: '1000', f: 'json' })}`, 'USGS latest flow'),
 ]);
-const failed = settled.map((r, i) => r.status === 'rejected' ? `${['DNR launches', 'Overpass', 'DNR water trails', 'USGS stream sites', 'USGS latest flow'][i]}: ${r.reason?.message ?? r.reason}` : null).filter(Boolean);
+const names = ['DNR launches', 'Overpass', 'DNR water trails', 'USGS stream sites', 'USGS latest flow'];
+let prior = null;
+if (settled[1].status === 'rejected') {
+  // Every Overpass server failed: reuse last week's OSM part if it is published.
+  try {
+    const [sj, hj] = await Promise.all(['sites.json', 'hazards.json'].map((f) => getJson(PUBLISHED + f, { label: `published ${f}`, tries: 2 })));
+    prior = priorOsmFromPublished(sj, hj);
+  } catch (err) { console.error(`No published OSM data to fall back on: ${err.message}`); }
+  if (prior) { console.error(`Overpass failed; reusing OSM data published ${prior.generatedAt}`); settled[1] = { status: 'fulfilled', value: null }; }
+}
+const failed = settled.map((r, i) => r.status === 'rejected' ? `${names[i]}: ${r.reason?.message ?? r.reason}` : null).filter(Boolean);
 if (failed.length) { console.error('Sources failed:\n- ' + failed.join('\n- ')); process.exit(1); }
 const [dnrRaw, overpassRaw, trailsRaw, locations, latest] = settled.map((r) => r.value);
 
 const dnrSites = dnrRaw.map(parseDnrFeature).filter(Boolean);
-const { sites: osmSites, hazards, waterSeen } = parseOverpass(overpassRaw);
-if (osmSites.length && !waterSeen) throw new Error('Overpass returned access points but no nearby water; the query shape changed');
+let osmSites, hazards;
+if (overpassRaw) {
+  const parsed = parseOverpass(overpassRaw);
+  if (parsed.sites.length && !parsed.waterSeen) throw new Error('Overpass returned access points but no nearby water; the query shape changed');
+  ({ sites: osmSites, hazards } = parsed);
+} else {
+  osmSites = prior.osmOnly;
+  hazards = prior.hazards;
+}
 const gauges = parseUsgsGauges(locations, latest);
 const trails = parseWaterTrails({ features: trailsRaw });
 
-const { sites, foldedIn, privateDropped } = mergeSites(dnrSites, osmSites);
+// Piece two: the normal flow range by calendar date for each gauge, one small file per gauge
+// so a page loads only the gauges it shows. One request per gauge, spaced out, once a week.
+const normals = {};
+const normalsFailed = [];
+for (const g of gauges) {
+  try {
+    const json = await getJson(normalsUrl(g.id), { label: `USGS normals ${g.id}`, tries: 2, waitMs: 3000, timeoutMs: 60000 });
+    const parsed = parseNormalsYear(json, g.id);
+    if (parsed) normals[g.id] = parsed; else normalsFailed.push({ id: g.id, ...explainNormalsMiss(json, g.id) });
+  } catch (err) { normalsFailed.push({ id: g.id, reason: 'request-failed', detail: String(err.message).slice(0, 120) }); }
+  await sleep(250);
+}
+for (const g of gauges) { g.normals = Boolean(normals[g.id]); g.normalsDays = normals[g.id]?.daysCovered ?? 0; }
+
+const { sites, foldedIn: foldedNow, privateDropped } = mergeSites(dnrSites, osmSites);
+let foldedIn = foldedNow;
+if (prior) {
+  // Carry last week's OSM ids on DNR launches forward so the folded records stay whole.
+  const byDnr = new Map(prior.folded.map((f) => [f.dnrId, f]));
+  for (const s of sites) { const f = byDnr.get(s.dnrId); if (f && s.sources.includes('dnr')) { s.osmIds = f.osmIds; s.sources = ['dnr', 'osm']; s.carryDown = s.carryDown || f.carryDown; foldedIn += f.osmIds.length; } }
+}
 for (const s of sites) s.gauge = matchGauge(s, gauges);
 sites.sort((a, b) => a.id.localeCompare(b.id));
 
+// Piece three: take-outs downstream of each put-in, from OSM river lines. A second, separate
+// Overpass request after the first has finished (public servers allow two at a time).
+let floats = null, floatsStats = null, floatsStale = null, floatsError = null;
+try {
+  const names = riverNames(sites);
+  const elements = [];
+  for (const batch of chunk(names, 30)) {
+    const part = await getJson(OVERPASS, {
+      method: 'POST', body: new URLSearchParams({ data: riversQuery(batch) }).toString(), timeoutMs: 360000, tries: 5, waitMs: 30000,
+      mirrors: OVERPASS_MIRRORS, label: `Overpass rivers (${batch[0]}...)`,
+      check: (j) => (!Array.isArray(j?.elements) || j.elements.length === 0 ? 'no river lines' : null),
+    });
+    elements.push(...part.elements);
+    await sleep(5000);
+  }
+  const graph = buildGraph(elements);
+  ({ floats, stats: floatsStats } = computeFloats(sites, hazards, graph));
+  floatsStats = { riverNames: names.length, ...floatsStats };
+} catch (err) {
+  floatsError = err.message;
+  console.error(`River lines failed: ${err.message}`);
+  try {
+    const prev = await getJson(PUBLISHED + 'floats.json', { label: 'published floats.json', tries: 2 });
+    const ids = new Set(sites.map((x) => x.id));
+    floats = {};
+    for (const [id, f] of Object.entries(prev?.floats ?? {})) {
+      if (!ids.has(id)) continue;
+      const legs = (f.legs ?? []).filter((l) => ids.has(l.to));
+      if (legs.length) floats[id] = { ...f, legs };
+    }
+    floatsStale = prev?.generatedAt ?? 'unknown';
+    floatsStats = { reusedFrom: floatsStale, putInsWithTakeOuts: Object.keys(floats).length };
+  } catch (e2) { console.error(`No published floats to fall back on: ${e2.message}`); }
+}
+
 const problems = checkFloors({ dnr: dnrSites.length, osm: osmSites.length, gauges: gauges.length, trails: trails.features.length });
+const normalsCount = Object.keys(normals).length;
+// A computed set that is nearly empty is a bug and must not publish. A failed fetch with nothing
+// to fall back on only leaves floats.json out, so sites, gauges and normals still publish.
+if (floats && Object.keys(floats).length < 100) problems.push(`put-ins with take-outs ${Object.keys(floats).length} < 100`);
+// Most Michigan flow gauges have a long record; a collapse means the statistics service failed.
+if (normalsCount < Math.floor(gauges.length * 0.5)) problems.push(`gauges with normals ${normalsCount} < half of ${gauges.length}`);
 const summary = summarize({ sites, hazards, gauges, trails, foldedIn, privateDropped });
 const index = {
   schema: 'paddle-sites/v1',
   generatedAt: new Date().toISOString(),
   buildSeconds: Math.round((Date.now() - started) / 1000),
+  osm: prior ? { stale: true, reusedFrom: prior.generatedAt } : { stale: false },
   inputs: { dnrLaunches: dnrSites.length, osmAccessPoints: osmSites.length, usgsStreamSites: locations.features.length, usgsFlowSeries: latest.features.length },
-  summary,
+  summary: { ...summary, gaugesWithNormals: normalsCount, gaugesWithoutNormals: normalsFailed.length, floats: floatsStats },
+  floats: !floats ? { available: false, error: floatsError } : floatsStale ? { available: true, stale: true, reusedFrom: floatsStale } : { available: true, stale: false },
   floors: problems.length ? { ok: false, problems } : { ok: true },
-  review: reviewSample(sites, gauges),
+  review: { ...reviewSample(sites, gauges), normalsMissed: normalsFailed.reduce((m, x) => { m[x.reason] = (m[x.reason] ?? 0) + 1; return m; }, {}), normalsMissedSample: normalsFailed.slice(0, 8) },
   sources: {
+    usgsNormals: 'USGS Water Data statistics: observationNormals, day-of-year percentiles of approved daily mean discharge',
     dnrBoatingAccess: DNR_BAS_LAYER,
     dnrWaterTrails: DNR_WATER_TRAILS_LAYER,
     openStreetMap: 'Overpass API, Michigan area: canoe=put_in/egress, waterway=access_point, leisure=slipway, waterway=dam/weir/waterfall',
     usgs: 'USGS Water Data OGC API: monitoring-locations (stream sites) and latest-continuous discharge (00060)',
   },
   license: LICENSE,
-  files: ['sites.json', 'hazards.json', 'gauges.json', 'water-trails.geojson'],
+  files: ['sites.json', 'hazards.json', 'gauges.json', 'water-trails.geojson', 'normals/<gaugeId>.json', 'floats.json'],
 };
 
 fs.mkdirSync(outDir, { recursive: true });
@@ -124,7 +211,14 @@ write('sites.json', { schema: 'paddle-sites/v1', generatedAt: index.generatedAt,
 write('hazards.json', { schema: 'paddle-sites/v1', generatedAt: index.generatedAt, license: LICENSE.notice, hazards });
 write('gauges.json', { schema: 'paddle-sites/v1', generatedAt: index.generatedAt, gauges });
 write('water-trails.geojson', { ...trails, license: LICENSE.notice });
+if (floats) write('floats.json', { schema: 'paddle-floats/v1', generatedAt: floatsStale ?? index.generatedAt, license: LICENSE.notice, maxKm: 60, floats });
+fs.mkdirSync(path.join(outDir, 'normals'), { recursive: true });
+for (const [id, n] of Object.entries(normals)) write(path.join('normals', `${id}.json`), n);
 fs.writeFileSync(path.join(outDir, 'index.json'), JSON.stringify(index, null, 2) + '\n');
 
-console.log(JSON.stringify({ summary: index.summary, review: index.review }, null, 2));
+const auSable = floats && Object.entries(floats).find(([id, f]) => /au sable/i.test(f.river) && f.legs.length >= 3);
+const byId = new Map(sites.map((x) => [x.id, x]));
+const floatSample = auSable ? { putIn: byId.get(auSable[0])?.name ?? auSable[0], river: auSable[1].river, legs: auSable[1].legs.slice(0, 6).map((l) => ({ to: byId.get(l.to)?.name ?? l.to, km: l.km, hazards: l.hazards.map((h) => `${h.kind} ${h.name ?? ''}`.trim()) })) } : null;
+console.log(JSON.stringify({ floatSample }, null, 2));
+console.log(JSON.stringify({ summary: index.summary, review: index.review, normalsSample: normals[gauges.find((g) => normals[g.id])?.id]?.days?.['06-15'] ?? null }, null, 2));
 if (problems.length) { console.error('Floors failed:\n- ' + problems.join('\n- ')); process.exit(1); }
