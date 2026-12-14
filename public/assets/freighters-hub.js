@@ -50,6 +50,8 @@
       shoreText:"Look across Agate Bay toward the ore docks from the DNR public waterfront. Check access before visiting; stay off industrial property."}
 ,
     thunderbay: {name:"Thunder Bay",shore:"/thunder-bay-freighter-watch/",location:"Lorne Allard Fisherman's Park",track:"Check recent reported commercial positions in the port area and vessels reporting Thunder Bay as destination.",shoreText:"Choose Lorne Allard Fisherman's Park for the working waterfront or Prince Arthur’s Landing for a harbor panorama. Check public access before going."}
+,
+    hamilton: {name:"Hamilton / Burlington Canal",shore:"/hamilton-freighter-watch/",location:"Hamilton-side Canal Pier",track:"Check recent commercial ship reports near the lift bridge and around the harbour, with the official HOPA vessel schedule.",shoreText:"Choose the Hamilton-side Canal Pier for the lift bridge or Copps Pier Park for the harbour. Check the current public access notice."}
   };
   const aliases = {
     soo:["soo","soo locks","sault ste marie","st marys river"], duluth:["duluth","superior","canal park","duluth ship canal"],
@@ -61,7 +63,7 @@
     seaway:["st lawrence","seaway","eisenhower lock","iroquois point","massena","montreal"],
     toledo:["toledo","maumee","middlegrounds metropark"],
     marquette:["marquette","marquette upper harbor","presque isle park marquette","presque isle park"],
-    twoharbors:["two harbors","agate bay","two harbors ore docks"], thunderbay:["thunder bay","lorne allard fisher man s park","lorne allard","prince arthur s landing","fisherman s park"]
+    twoharbors:["two harbors","agate bay","two harbors ore docks"], thunderbay:["thunder bay","lorne allard fisher man s park","lorne allard","prince arthur s landing","fisherman s park"], hamilton:["hamilton","hamilton harbour","hamilton harbor","burlington canal","burlington lift bridge","burlington canal lift bridge","copps pier park"]
   };
   const normalize = value => String(value).normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim();
   function matchingPlaces(value) {

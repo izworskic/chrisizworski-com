@@ -7747,6 +7747,53 @@
         "product": "After indexing, assess search discovery, engagement and revenue privately at 28/60/90 days.",
         "privacy": "No new stored personal identifiers, device coordinates or vessel searches."
       }
+    },
+    {
+      "id": "hamilton-freighter-watch",
+      "name": "Hamilton Freighter Watch & Burlington Canal",
+      "canonical": "https://chrisizworski.com/hamilton-freighter-watch/",
+      "aliases": [],
+      "kind": "focused-live-acquisition",
+      "cluster": "great-lakes-shipping",
+      "primaryIntent": "Find recent ship reports near the Burlington Canal lift bridge, harbour reports and declared Hamilton destinations; compare with the port authority schedule and choose a public viewpoint.",
+      "seasons": [
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "geographies": [
+        "ontario",
+        "canada",
+        "hamilton",
+        "burlington-canal",
+        "lake-ontario",
+        "great-lakes"
+      ],
+      "personas": [
+        "ship-watcher",
+        "visitor",
+        "bridge-enthusiast"
+      ],
+      "networkRole": "supporting-destination",
+      "searchTreatment": {
+        "status": "active",
+        "note": "Distinct canal viewing and official schedule decision. Same authorized existing AIS contract, no new provider or inferred bridge lift or arrival time."
+      },
+      "searchEvidence": {
+        "status": "not-measured",
+        "note": "Public schedule, documented viewing intent and bridge context; private demand, local reception reliability and search outcomes not measured."
+      },
+      "measurement": {
+        "product": "After indexing, assess discovery, engagement and revenue privately at 28/60/90 days.",
+        "privacy": "No new stored personal identifiers, device coordinates or vessel searches."
+      }
     }
   ],
   "relationships": [
@@ -11181,6 +11228,30 @@
       "strength": "optional",
       "surface": "thunder-bay-freighter-watch",
       "reason": "Explore another working Lake Superior port with its own public viewing decision."
+    },
+    {
+      "from": "ship-tracker",
+      "to": "hamilton-freighter-watch",
+      "type": "regional-handoff",
+      "strength": "strong",
+      "surface": "great-lakes-shipping",
+      "reason": "Choose the Hamilton canal or harbour viewing decision and inspect local recent vessel reports."
+    },
+    {
+      "from": "hamilton-freighter-watch",
+      "to": "ship-tracker",
+      "type": "broader-tracking",
+      "strength": "optional",
+      "surface": "hamilton-freighter-watch",
+      "reason": "Follow commercial vessels elsewhere in the Great Lakes."
+    },
+    {
+      "from": "hamilton-freighter-watch",
+      "to": "welland-canal",
+      "type": "sibling-river-watch",
+      "strength": "optional",
+      "surface": "hamilton-freighter-watch",
+      "reason": "Compare another Lake Ontario commercial shipping passage with its own schedule sources."
     }
   ],
   "cannibalizationGroups": [
