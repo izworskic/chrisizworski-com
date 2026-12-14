@@ -13,6 +13,7 @@ import {
   overpassQuery, parseDnrFeature, parseOverpass, mergeSites, parseUsgsGauges, matchGauge,
   parseWaterTrails, summarize, checkFloors, reviewSample, overpassIncomplete, normalsUrl, parseNormalsYear, explainNormalsMiss, priorOsmFromPublished, overpassTooSmall, LICENSE,
 } from './lib.mjs';
+import { riversQuery, buildGraph, computeFloats } from './floats.mjs';
 
 const PUBLISHED = 'https://raw.githubusercontent.com/izworskic/chrisizworski-com/paddle-sites-data/paddle-sites/';
 const UA = 'chrisizworski.com paddle sites builder (+https://chrisizworski.com/michigan-paddling/)';
@@ -140,8 +141,36 @@ if (prior) {
 for (const s of sites) s.gauge = matchGauge(s, gauges);
 sites.sort((a, b) => a.id.localeCompare(b.id));
 
+// Piece three: take-outs downstream of each put-in, from OSM river lines. A second, separate
+// Overpass request after the first has finished (public servers allow two at a time).
+let floats = null, floatsStats = null, floatsStale = null;
+try {
+  const riversRaw = await getJson(OVERPASS, {
+    method: 'POST', body: new URLSearchParams({ data: riversQuery() }).toString(), timeoutMs: 660000, tries: 5, waitMs: 45000,
+    mirrors: OVERPASS_MIRRORS, label: 'Overpass rivers',
+    check: (j) => (overpassTooSmall(j, 5000) ? `only ${Array.isArray(j?.elements) ? j.elements.length : 0} river lines` : null),
+  });
+  const graph = buildGraph(riversRaw.elements);
+  ({ floats, stats: floatsStats } = computeFloats(sites, hazards, graph));
+} catch (err) {
+  console.error(`River lines failed: ${err.message}`);
+  try {
+    const prev = await getJson(PUBLISHED + 'floats.json', { label: 'published floats.json', tries: 2 });
+    const ids = new Set(sites.map((x) => x.id));
+    floats = {};
+    for (const [id, f] of Object.entries(prev?.floats ?? {})) {
+      if (!ids.has(id)) continue;
+      const legs = (f.legs ?? []).filter((l) => ids.has(l.to));
+      if (legs.length) floats[id] = { ...f, legs };
+    }
+    floatsStale = prev?.generatedAt ?? 'unknown';
+    floatsStats = { reusedFrom: floatsStale, putInsWithTakeOuts: Object.keys(floats).length };
+  } catch (e2) { console.error(`No published floats to fall back on: ${e2.message}`); }
+}
+
 const problems = checkFloors({ dnr: dnrSites.length, osm: osmSites.length, gauges: gauges.length, trails: trails.features.length });
 const normalsCount = Object.keys(normals).length;
+if (!floats || Object.keys(floats).length < 100) problems.push(`put-ins with take-outs ${floats ? Object.keys(floats).length : 0} < 100`);
 // Most Michigan flow gauges have a long record; a collapse means the statistics service failed.
 if (normalsCount < Math.floor(gauges.length * 0.5)) problems.push(`gauges with normals ${normalsCount} < half of ${gauges.length}`);
 const summary = summarize({ sites, hazards, gauges, trails, foldedIn, privateDropped });
@@ -151,7 +180,8 @@ const index = {
   buildSeconds: Math.round((Date.now() - started) / 1000),
   osm: prior ? { stale: true, reusedFrom: prior.generatedAt } : { stale: false },
   inputs: { dnrLaunches: dnrSites.length, osmAccessPoints: osmSites.length, usgsStreamSites: locations.features.length, usgsFlowSeries: latest.features.length },
-  summary: { ...summary, gaugesWithNormals: normalsCount, gaugesWithoutNormals: normalsFailed.length },
+  summary: { ...summary, gaugesWithNormals: normalsCount, gaugesWithoutNormals: normalsFailed.length, floats: floatsStats },
+  floats: floatsStale ? { stale: true, reusedFrom: floatsStale } : { stale: false },
   floors: problems.length ? { ok: false, problems } : { ok: true },
   review: { ...reviewSample(sites, gauges), normalsMissed: normalsFailed.reduce((m, x) => { m[x.reason] = (m[x.reason] ?? 0) + 1; return m; }, {}), normalsMissedSample: normalsFailed.slice(0, 8) },
   sources: {
@@ -162,7 +192,7 @@ const index = {
     usgs: 'USGS Water Data OGC API: monitoring-locations (stream sites) and latest-continuous discharge (00060)',
   },
   license: LICENSE,
-  files: ['sites.json', 'hazards.json', 'gauges.json', 'water-trails.geojson', 'normals/<gaugeId>.json'],
+  files: ['sites.json', 'hazards.json', 'gauges.json', 'water-trails.geojson', 'normals/<gaugeId>.json', 'floats.json'],
 };
 
 fs.mkdirSync(outDir, { recursive: true });
@@ -171,9 +201,14 @@ write('sites.json', { schema: 'paddle-sites/v1', generatedAt: index.generatedAt,
 write('hazards.json', { schema: 'paddle-sites/v1', generatedAt: index.generatedAt, license: LICENSE.notice, hazards });
 write('gauges.json', { schema: 'paddle-sites/v1', generatedAt: index.generatedAt, gauges });
 write('water-trails.geojson', { ...trails, license: LICENSE.notice });
+if (floats) write('floats.json', { schema: 'paddle-floats/v1', generatedAt: floatsStale ?? index.generatedAt, license: LICENSE.notice, maxKm: 60, floats });
 fs.mkdirSync(path.join(outDir, 'normals'), { recursive: true });
 for (const [id, n] of Object.entries(normals)) write(path.join('normals', `${id}.json`), n);
 fs.writeFileSync(path.join(outDir, 'index.json'), JSON.stringify(index, null, 2) + '\n');
 
+const auSable = floats && Object.entries(floats).find(([id, f]) => /au sable/i.test(f.river) && f.legs.length >= 3);
+const byId = new Map(sites.map((x) => [x.id, x]));
+const floatSample = auSable ? { putIn: byId.get(auSable[0])?.name ?? auSable[0], river: auSable[1].river, legs: auSable[1].legs.slice(0, 6).map((l) => ({ to: byId.get(l.to)?.name ?? l.to, km: l.km, hazards: l.hazards.map((h) => `${h.kind} ${h.name ?? ''}`.trim()) })) } : null;
+console.log(JSON.stringify({ floatSample }, null, 2));
 console.log(JSON.stringify({ summary: index.summary, review: index.review, normalsSample: normals[gauges.find((g) => normals[g.id])?.id]?.days?.['06-15'] ?? null }, null, 2));
 if (problems.length) { console.error('Floors failed:\n- ' + problems.join('\n- ')); process.exit(1); }

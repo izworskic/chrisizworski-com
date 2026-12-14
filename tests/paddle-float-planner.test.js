@@ -1,0 +1,91 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { createRequire } from 'node:module';
+import { buildGraph, snap, walkDownstream, computeFloats, riversQuery } from '../scripts/paddle-sites/floats.mjs';
+
+const require = createRequire(import.meta.url);
+const P = require('../public/assets/paddle-float-planner.js');
+
+// A river drawn west to east (the way it flows) in two ways, with a tributary of another name
+// joining at node 3, and a second river nearby that must never be confused with the first.
+const g = (lat, lon) => ({ lat, lon });
+const elements = [
+  { type: 'way', id: 1, tags: { waterway: 'river', name: 'Au Sable River' }, nodes: [1, 2, 3], geometry: [g(44.6, -84.60), g(44.6, -84.55), g(44.6, -84.50)] },
+  { type: 'way', id: 2, tags: { waterway: 'river', name: 'Au Sable River' }, nodes: [3, 4, 5], geometry: [g(44.6, -84.50), g(44.6, -84.45), g(44.6, -84.40)] },
+  { type: 'way', id: 3, tags: { waterway: 'river', name: 'Big Creek' }, nodes: [9, 3], geometry: [g(44.65, -84.50), g(44.6, -84.50)] },
+  { type: 'way', id: 4, tags: { waterway: 'river', name: 'Pine River' }, nodes: [20, 21], geometry: [g(44.6012, -84.60), g(44.6012, -84.40)] },
+  { type: 'way', id: 5, tags: { waterway: 'river' }, nodes: [30, 31], geometry: [g(44.7, -84.6), g(44.7, -84.5)] },
+];
+const graph = buildGraph(elements);
+const site = (id, lon, extra = {}) => ({ id, name: id, lat: 44.6003, lon, water: { name: 'Au Sable River', type: 'river' }, putIn: true, takeOut: true, ...extra });
+
+test('river lines join end to end in the direction OSM draws them, by name, ignoring unnamed lines', () => {
+  assert.equal(graph.edges.length, 6);
+  assert.equal(graph.out.get(3).length, 1, 'node 3 leads on only along the Au Sable');
+  assert.equal(snap(graph, { lat: 44.6003, lon: -84.58 }, 'ausableriver', 150).edge, 0);
+  assert.equal(snap(graph, { lat: 44.6009, lon: -84.58 }, 'pineriver', 150).edge, 5, 'the Pine is found only by its own name');
+  assert.equal(snap(graph, { lat: 44.62, lon: -84.58 }, 'ausableriver', 150), null, 'beyond 150 m is not on the river');
+});
+
+test('take-outs and dams downstream are listed in order with river distance; upstream ones are not', () => {
+  const sites = [site('A', -84.58), site('B', -84.52), site('C', -84.42), site('UP', -84.59), site('PINE', -84.50, { lat: 44.6011, water: { name: 'Pine River', type: 'river' } })];
+  const hazards = [{ id: 'osm:way:99', kind: 'dam', name: 'Mio Dam', lat: 44.6, lon: -84.47 }];
+  const { floats, stats } = computeFloats(sites, hazards, graph);
+  const a = floats.A.legs;
+  assert.deepEqual(a.map((l) => l.to), ['B', 'C']);
+  assert.ok(Math.abs(a[0].km - 4.8) < 0.2, String(a[0].km));
+  assert.deepEqual(a[0].hazards, []);
+  assert.deepEqual(a[1].hazards.map((h) => h.name), ['Mio Dam'], 'the dam sits between B and C');
+  assert.equal(floats.C, undefined, 'nothing downstream of the last site');
+  assert.ok(!a.some((l) => l.to === 'UP' || l.to === 'PINE'));
+  assert.equal(stats.hazardsPlaced, 1);
+  assert.equal(floats.UP.legs[0].to, 'A');
+});
+
+test('a take-out only site is a destination, never a start; a put-in only site is never a destination', () => {
+  const sites = [site('A', -84.58), site('OUT', -84.52, { putIn: false }), site('IN', -84.45, { takeOut: false })];
+  const { floats } = computeFloats(sites, [], graph);
+  assert.deepEqual(floats.A.legs.map((l) => l.to), ['OUT']);
+  assert.equal(floats.OUT, undefined);
+});
+
+test('the walk stops at the distance limit and never loops', () => {
+  const loop = buildGraph([{ type: 'way', id: 1, tags: { waterway: 'river', name: 'Loop River' }, nodes: [1, 2, 3, 1], geometry: [g(44, -84), g(44, -83.99), g(44.01, -83.99), g(44, -84)] }]);
+  const start = snap(loop, { lat: 44, lon: -83.999 }, 'loopriver', 150);
+  assert.deepEqual(walkDownstream(loop, start, new Map(), { maxKm: 60 }), []);
+  const sites = [site('A', -84.58), site('C', -84.42)];
+  assert.equal(computeFloats(sites, [], graph, { maxKm: 5 }).floats.A, undefined);
+});
+
+test('the rivers query fetches named rivers with node ids', () => {
+  const q = riversQuery();
+  assert.ok(q.includes('US-MI') && q.includes('out body geom') && q.includes('"name"'));
+});
+
+test('sunset matches published Grayling times within a minute', () => {
+  const set = P.sunset(44.6614, -84.7148, new Date('2026-12-13T18:00:00Z'));
+  // sunrise-sunset.org lists 4:58:39 pm EST for Grayling on December 13, 2026.
+  assert.ok(Math.abs(set.getTime() - Date.parse('2026-12-13T21:58:39Z')) < 60000, set.toISOString());
+  const june = P.sunset(44.6614, -84.7148, new Date('2026-06-21T18:00:00Z'));
+  assert.equal(june.toLocaleDateString('en-US', { timeZone: 'America/Detroit' }), '6/21/2026');
+});
+
+test('a float plan gives miles, a 2 to 3 mph time range, hazards and the latest start before sunset', () => {
+  const putIn = { id: 'A', lat: 44.6614, lon: -84.7148 };
+  const entry = { river: 'Au Sable River', legs: [{ to: 'B', km: 16.09344, hazards: [] }, { to: 'C', km: 40, hazards: [{ id: 'h', kind: 'dam', name: 'Mio Dam', km: 30 }] }] };
+  const now = new Date('2026-06-21T14:00:00Z'); // 10 a.m. in Michigan
+  const plan = P.planFloats({ putIn, entry, sitesById: { B: { name: 'Burtons Landing', kind: 'ramp', publicAccess: 'yes' } }, read: { band: { key: 'high' } }, now });
+  assert.equal(plan.river, 'Au Sable River');
+  assert.equal(plan.legs[0].miles, 10);
+  assert.deepEqual(plan.legs[0].hours, { fast: 3.3, slow: 5 });
+  assert.equal(plan.legs[0].name, 'Burtons Landing');
+  assert.equal(plan.legs[0].fitsDaylight, true);
+  assert.equal(plan.legs[0].latestStart.getTime(), plan.sunset.getTime() - 5 * 3600000);
+  assert.match(plan.legs[1].hazards[0].advice, /take out above it/);
+  assert.equal(plan.legs[1].publicAccess, 'unknown');
+  assert.match(plan.flowNote, /faster end/);
+  const late = P.planFloats({ putIn, entry, now: new Date('2026-06-21T23:30:00Z') });
+  assert.equal(late.legs[0].fitsDaylight, false, 'at 7:30 p.m. a 5-hour float cannot finish by sunset');
+  assert.match(late.flowNote, /No current flow comparison/);
+  assert.deepEqual(P.planFloats({ putIn, entry: null }).legs, []);
+});

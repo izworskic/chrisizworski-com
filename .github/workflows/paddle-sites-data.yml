@@ -1,8 +1,8 @@
 name: Paddle sites weekly data
 
 # Piece one of the paddling engine. Reads Michigan DNR boating access sites, OpenStreetMap
-# canoe put-ins, take-outs, slipways and river hazards, Michigan DNR water trails and USGS
-# flow gauges, then publishes ONE commit to the isolated paddle-sites-data branch, built on
+# canoe put-ins, take-outs, slipways and river hazards, Michigan DNR water trails, USGS
+# flow gauges and their normal ranges, and OSM river lines for the float planner, then publishes ONE commit to the isolated paddle-sites-data branch, built on
 # the run's tree so scripts/ignore-docs-build.mjs is present there and Vercel skips it.
 # Never pushes to main, adds no Vercel function and triggers no Vercel build.
 on:
@@ -18,6 +18,8 @@ on:
       - 'tests/paddle-sites.test.js'
       - 'tests/paddle-river-read.test.js'
       - 'public/assets/paddle-river-read.js'
+      - 'tests/paddle-float-planner.test.js'
+      - 'public/assets/paddle-float-planner.js'
 
 permissions:
   contents: write
@@ -29,7 +31,7 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
         with:
@@ -38,7 +40,7 @@ jobs:
         with:
           node-version: '22'
       - name: Test the parsers
-        run: node --test tests/paddle-sites.test.js tests/paddle-river-read.test.js
+        run: node --test tests/paddle-sites.test.js tests/paddle-river-read.test.js tests/paddle-float-planner.test.js
       # Every run reads the sources so a branch push shows real counts in the summary.
       # Only main publishes.
       - name: Build
