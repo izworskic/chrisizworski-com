@@ -7701,6 +7701,144 @@
       "searchEvidence": {
         "status": "not-measured"
       }
+    },
+    {
+      "id": "thunder-bay-freighter-watch",
+      "name": "Thunder Bay Freighter Watch",
+      "canonical": "https://chrisizworski.com/thunder-bay-freighter-watch/",
+      "aliases": [],
+      "kind": "focused-live-acquisition",
+      "cluster": "great-lakes-shipping",
+      "primaryIntent": "Check recent commercial ship reports around Thunder Bay, distinguish distant declared destinations and choose a documented public waterfront viewing spot.",
+      "seasons": [
+        1,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "geographies": [
+        "ontario",
+        "canada",
+        "thunder-bay",
+        "lake-superior",
+        "great-lakes"
+      ],
+      "personas": [
+        "ship-watcher",
+        "visitor"
+      ],
+      "networkRole": "supporting-destination",
+      "searchTreatment": {
+        "status": "active",
+        "note": "Distinct Thunder Bay working-waterfront decision. Reuse existing authorized lake-wide AIS contract; repeated local coverage and independent provider entitlement not measured. No arrival forecast."
+      },
+      "searchEvidence": {
+        "status": "not-measured",
+        "note": "Distinct port and public viewing task; query demand and acquisition outcomes not measured."
+      },
+      "measurement": {
+        "product": "After indexing, assess search discovery, engagement and revenue privately at 28/60/90 days.",
+        "privacy": "No new stored personal identifiers, device coordinates or vessel searches."
+      }
+    },
+    {
+      "id": "hamilton-freighter-watch",
+      "name": "Hamilton Freighter Watch & Burlington Canal",
+      "canonical": "https://chrisizworski.com/hamilton-freighter-watch/",
+      "aliases": [],
+      "kind": "focused-live-acquisition",
+      "cluster": "great-lakes-shipping",
+      "primaryIntent": "Find recent ship reports near the Burlington Canal lift bridge, harbour reports and declared Hamilton destinations; compare with the port authority schedule and choose a public viewpoint.",
+      "seasons": [
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "geographies": [
+        "ontario",
+        "canada",
+        "hamilton",
+        "burlington-canal",
+        "lake-ontario",
+        "great-lakes"
+      ],
+      "personas": [
+        "ship-watcher",
+        "visitor",
+        "bridge-enthusiast"
+      ],
+      "networkRole": "supporting-destination",
+      "searchTreatment": {
+        "status": "active",
+        "note": "Distinct canal viewing and official schedule decision. Same authorized existing AIS contract, no new provider or inferred bridge lift or arrival time."
+      },
+      "searchEvidence": {
+        "status": "not-measured",
+        "note": "Public schedule, documented viewing intent and bridge context; private demand, local reception reliability and search outcomes not measured."
+      },
+      "measurement": {
+        "product": "After indexing, assess discovery, engagement and revenue privately at 28/60/90 days.",
+        "privacy": "No new stored personal identifiers, device coordinates or vessel searches."
+      }
+    },
+    {
+      "id": "milwaukee-freighter-watch",
+      "name": "Milwaukee Freighter Watch",
+      "canonical": "https://chrisizworski.com/milwaukee-freighter-watch/",
+      "aliases": [],
+      "kind": "focused-live-acquisition",
+      "cluster": "great-lakes-shipping",
+      "primaryIntent": "Find recent commercial ship reports around Milwaukee harbor and on nearby Lake Michigan, distinguish declared Milwaukee destinations, check port and camera sources and choose a public lakefront viewing spot.",
+      "seasons": [
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "geographies": [
+        "wisconsin",
+        "milwaukee",
+        "lake-michigan",
+        "jones-island",
+        "great-lakes"
+      ],
+      "personas": [
+        "ship-watcher",
+        "visitor"
+      ],
+      "networkRole": "supporting-destination",
+      "searchTreatment": {
+        "status": "active",
+        "note": "Distinct Milwaukee harbor and lakefront viewing decision. Existing authorized lake-wide AIS contract, no new provider, arrival forecast or inferred cargo."
+      },
+      "searchEvidence": {
+        "status": "not-measured",
+        "note": "Documented waterfront decision; private query demand, local reception and search outcomes not measured."
+      },
+      "measurement": {
+        "product": "After indexing, assess discovery, engagement and revenue privately at 28/60/90 days.",
+        "privacy": "No new stored personal identifiers, device coordinates or vessel searches."
+      }
     }
   ],
   "relationships": [
@@ -11111,6 +11249,78 @@
       "strength": "optional",
       "surface": "fieldstate-suite",
       "reason": "Check heat index and outdoor exertion thresholds alongside smoke PM2.5 windows."
+    },
+    {
+      "from": "ship-tracker",
+      "to": "thunder-bay-freighter-watch",
+      "type": "regional-handoff",
+      "strength": "strong",
+      "surface": "great-lakes-shipping",
+      "reason": "Inspect recent Thunder Bay ship reports and choose a public waterfront viewing location."
+    },
+    {
+      "from": "thunder-bay-freighter-watch",
+      "to": "ship-tracker",
+      "type": "broader-tracking",
+      "strength": "optional",
+      "surface": "thunder-bay-freighter-watch",
+      "reason": "Follow commercial vessels elsewhere across the Great Lakes."
+    },
+    {
+      "from": "thunder-bay-freighter-watch",
+      "to": "two-harbors-ore-dock",
+      "type": "sibling-river-watch",
+      "strength": "optional",
+      "surface": "thunder-bay-freighter-watch",
+      "reason": "Explore another working Lake Superior port with its own public viewing decision."
+    },
+    {
+      "from": "ship-tracker",
+      "to": "hamilton-freighter-watch",
+      "type": "regional-handoff",
+      "strength": "strong",
+      "surface": "great-lakes-shipping",
+      "reason": "Choose the Hamilton canal or harbour viewing decision and inspect local recent vessel reports."
+    },
+    {
+      "from": "hamilton-freighter-watch",
+      "to": "ship-tracker",
+      "type": "broader-tracking",
+      "strength": "optional",
+      "surface": "hamilton-freighter-watch",
+      "reason": "Follow commercial vessels elsewhere in the Great Lakes."
+    },
+    {
+      "from": "hamilton-freighter-watch",
+      "to": "welland-canal",
+      "type": "sibling-river-watch",
+      "strength": "optional",
+      "surface": "hamilton-freighter-watch",
+      "reason": "Compare another Lake Ontario commercial shipping passage with its own schedule sources."
+    },
+    {
+      "from": "ship-tracker",
+      "to": "milwaukee-freighter-watch",
+      "type": "regional-handoff",
+      "strength": "strong",
+      "surface": "great-lakes-shipping",
+      "reason": "Inspect recent Milwaukee harbor reports and choose public lakefront viewpoints."
+    },
+    {
+      "from": "milwaukee-freighter-watch",
+      "to": "ship-tracker",
+      "type": "broader-tracking",
+      "strength": "optional",
+      "surface": "milwaukee-freighter-watch",
+      "reason": "Follow commercial vessels elsewhere across the Great Lakes."
+    },
+    {
+      "from": "milwaukee-freighter-watch",
+      "to": "sturgeon-bay-ship-watch",
+      "type": "sibling-river-watch",
+      "strength": "optional",
+      "surface": "milwaukee-freighter-watch",
+      "reason": "Explore a different Wisconsin ship-watching destination and its own local report context."
     }
   ],
   "cannibalizationGroups": [

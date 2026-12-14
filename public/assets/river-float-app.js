@@ -1,0 +1,131 @@
+(function () {
+  'use strict';
+  var sel = document.getElementById('rfSpot');
+  var launchSel = document.getElementById('rfLaunch');
+  if (!sel) return;
+  var statusEl = document.getElementById('rfStatus');
+  var result = document.getElementById('rfResult');
+  var KEY = 'riverFloat.lastRiver.v1';
+  var lastData = null;
+  var seq = 0;
+
+  function $(id) { return document.getElementById(id); }
+  function text(id, v) { var el = $(id); if (el) el.textContent = v; }
+  function status(msg) { statusEl.textContent = msg || ''; }
+  function row(k, v) {
+    var li = document.createElement('li');
+    var a = document.createElement('span'); a.textContent = k;
+    var b = document.createElement('span'); b.textContent = v;
+    li.appendChild(a); li.appendChild(b);
+    return li;
+  }
+  function fmtClock(h) {
+    var total = Math.round(h * 60);
+    var hh = Math.floor(total / 60) % 24;
+    var mm = total % 60;
+    return (hh % 12 || 12) + ':' + String(mm).padStart(2, '0') + (hh >= 12 ? ' p.m.' : ' a.m.');
+  }
+  function callWord(st) { return st === 'GO' ? 'Good' : st === 'NO-GO' ? 'Skip' : 'Caution'; }
+
+  function render(d) {
+    lastData = d;
+    text('rfPlaceName', d.name + ' — ' + d.reachName);
+    var vEl = $('rfVerdict');
+    vEl.setAttribute('data-level', d.status === 'GO' ? 'good' : d.status === 'NO-GO' ? 'bad' : 'caution');
+    vEl.textContent = d.headline;
+    text('rfNote', d.note);
+
+    var alertEl = $('rfAlert');
+    if (d.alerts && d.alerts.length) {
+      alertEl.hidden = false;
+      alertEl.textContent = 'National Weather Service alert: ' + d.alerts.map(function (a) { return a.event; }).join(', ') + '.';
+    } else {
+      alertEl.hidden = true;
+    }
+
+    var putIn = Number(launchSel ? launchSel.value : 11);
+    var speed = Math.max(0.6, Number(d.tubeSpeedMph || 1.3));
+    var miles = Number(d.defaultMiles || 4.5);
+    var durH = miles / speed;
+    var finishH = putIn + durH;
+    var hrs = Math.floor(durH), mins = Math.round((durH - hrs) * 60);
+    var sunsetH = Number(d.sunsetH || 19.5);
+    var marginMin = Math.round((sunsetH - finishH) * 60);
+    var sunsetNote = marginMin >= 45
+      ? 'Off the water near ' + fmtClock(finishH) + ' (' + marginMin + ' min before sunset)'
+      : marginMin >= 0
+        ? 'Tight on daylight — finishes near ' + fmtClock(finishH) + ', sunset ' + d.sunset
+        : 'Too late for daylight — start earlier (sunset ' + d.sunset + ')';
+
+    var cm = d.craftMatrix || {};
+    var facts = $('rfFacts');
+    facts.innerHTML = '';
+    facts.appendChild(row('Flow right now', Math.round(d.cfs).toLocaleString() + ' cfs' + (d.gageFt != null ? ' (' + d.gageFt + ' ft stage)' : '')));
+    facts.appendChild(row('6-hour change', (d.surgePct >= 0 ? '+' : '') + d.surgePct + '% (' + (d.surgeFlag === 'RAPID_SURGE' ? 'rapid dam or storm rise' : 'steady') + ')'));
+    facts.appendChild(row('Tube / Kayak / Wading', callWord(cm.tube) + ' / ' + callWord(cm.kayak) + ' / ' + callWord(cm.wade)));
+    facts.appendChild(row('Water temperature', d.waterTempF != null ? d.waterTempF + '°F' + (d.coldShock ? ' (cold-water risk)' : '') : 'No sensor on this gauge'));
+    facts.appendChild(row('Estimated ' + miles + '-mile tube float', hrs + 'h ' + mins + 'm (~' + speed.toFixed(1) + ' mph)'));
+    facts.appendChild(row('If you put in at ' + fmtClock(putIn), sunsetNote));
+
+    var bars = $('rfBars');
+    bars.innerHTML = '';
+    var hist = (d.history || []).slice(-24);
+    var maxCfs = Math.max(10, Math.max.apply(null, hist.map(function (h) { return Number(h.cfs) || 0; })));
+    hist.forEach(function (h) {
+      var col = document.createElement('div');
+      col.className = 'rf-bar';
+      var bar = document.createElement('span');
+      bar.style.height = Math.max(8, Math.round((Number(h.cfs || 0) / maxCfs) * 100)) + '%';
+      col.title = String(h.t || '').slice(11, 16) + ': ' + Math.round(Number(h.cfs || 0)) + ' cfs';
+      col.appendChild(bar);
+      bars.appendChild(col);
+    });
+
+    $('rfMeta').innerHTML = 'USGS stream gauge #' + d.usgsSite + ' (observed ' + String(d.observedAt || 'live').slice(0, 16).replace('T', ' ') + ') and NWS flood alerts. '
+      + '<a href="' + (d.authorityUrl || ('https://waterdata.usgs.gov/monitoring-location/' + d.usgsSite + '/')) + '" target="_blank" rel="noopener">USGS gauge page</a>.';
+    result.hidden = false;
+  }
+
+  function load(id) {
+    var my = ++seq;
+    status('Checking live USGS river flow…');
+    fetch('/api/fieldstate-live?domain=river&id=' + encodeURIComponent(id) + '&craft=tube', { cache: 'no-store' })
+      .then(function (r) { return r.json().then(function (b) { if (!r.ok || b.error) throw new Error(b && b.error || 'Unavailable'); return b; }); })
+      .then(function (d) {
+        if (my !== seq) return;
+        status('');
+        render(d);
+        try { localStorage.setItem(KEY, id); } catch (e) {}
+      })
+      .catch(function (err) {
+        if (my !== seq) return;
+        result.hidden = true;
+        status('USGS stream gauge did not respond (' + (err && err.message ? err.message : 'unavailable') + '). Try again in a moment.');
+      });
+  }
+
+  sel.addEventListener('change', function () {
+    try { history.replaceState(null, '', '?river=' + encodeURIComponent(sel.value)); } catch (e) {}
+    load(sel.value);
+  });
+  if (launchSel) launchSel.addEventListener('change', function () { if (lastData) render(lastData); });
+
+  document.querySelectorAll('[data-rf-pick]').forEach(function (a) {
+    a.addEventListener('click', function (ev) {
+      ev.preventDefault();
+      var id = a.getAttribute('data-rf-pick');
+      sel.value = id;
+      try { history.replaceState(null, '', '?river=' + encodeURIComponent(id)); } catch (e) {}
+      load(id);
+    });
+  });
+
+  var qRiv = new URLSearchParams(location.search).get('river');
+  var saved = '';
+  try { saved = localStorage.getItem(KEY) || ''; } catch (e) {}
+  var initial = qRiv && Array.from(sel.options).some(function (o) { return o.value === qRiv; }) ? qRiv
+    : saved && Array.from(sel.options).some(function (o) { return o.value === saved; }) ? saved
+      : sel.value;
+  sel.value = initial;
+  load(initial);
+})();

@@ -111,6 +111,9 @@
     "api/national-garden-water.js": {
       "maxDuration": 60
     },
+    "api/fieldstate-live.js": {
+      "maxDuration": 25
+    },
     "api/**/*.js": {
       "maxDuration": 10
     }

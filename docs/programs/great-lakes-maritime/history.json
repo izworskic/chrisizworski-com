@@ -1,0 +1,317 @@
+{
+  "version": 1,
+  "entries": [
+    {
+      "id": "foundation-2026-12-14",
+      "asOf": "2026-12-14",
+      "sourceCommit": "51c326331d4e6fcaae7f5c50b25e2d98d4ce88ec",
+      "metricVersion": 1,
+      "targets": {
+        "march": 27,
+        "june": 40,
+        "longTerm": 60,
+        "dailyRevenueUSD": [
+          20,
+          30
+        ]
+      },
+      "weights": {
+        "visitor": 25,
+        "geography": 20,
+        "prediction": 20,
+        "shared": 15,
+        "commercial": 15,
+        "integration": 5
+      },
+      "counts": {
+        "locations": 17,
+        "hub": 10,
+        "candidates": 44
+      },
+      "dimensions": {
+        "visitor": null,
+        "geography": 8.5,
+        "prediction": null,
+        "shared": null,
+        "commercial": null,
+        "integration": 2.94
+      },
+      "knownPoints": 11.44,
+      "knownWeight": 25,
+      "evidence": "docs/programs/great-lakes-maritime/VALUE_FUNCTION.md"
+    },
+    {
+      "id": "m01-research-2026-12-14",
+      "asOf": "2026-12-14",
+      "sourceCommit": "07ea81ab29307b8a26000d349ab15751c12390a0",
+      "metricVersion": 1,
+      "targets": {
+        "march": 27,
+        "june": 40,
+        "longTerm": 60,
+        "dailyRevenueUSD": [
+          20,
+          30
+        ]
+      },
+      "weights": {
+        "visitor": 25,
+        "geography": 20,
+        "prediction": 20,
+        "shared": 15,
+        "commercial": 15,
+        "integration": 5
+      },
+      "counts": {
+        "locations": 17,
+        "hub": 10,
+        "candidates": 44
+      },
+      "dimensions": {
+        "visitor": null,
+        "geography": 8.5,
+        "prediction": null,
+        "shared": null,
+        "commercial": null,
+        "integration": 2.94
+      },
+      "knownPoints": 11.44,
+      "knownWeight": 25,
+      "evidence": "docs/programs/great-lakes-maritime/M01_ARRIVAL_CONTRACT_20261214.md"
+    },
+    {
+      "id": "m03-toledo-integration-2026-12-14",
+      "asOf": "2026-12-14",
+      "sourceCommit": "8f79d78efe364ba6b5b8ab446cd4e7cc171b6d5e",
+      "metricVersion": 1,
+      "targets": {
+        "march": 27,
+        "june": 40,
+        "longTerm": 60,
+        "dailyRevenueUSD": [
+          20,
+          30
+        ]
+      },
+      "weights": {
+        "visitor": 25,
+        "geography": 20,
+        "prediction": 20,
+        "shared": 15,
+        "commercial": 15,
+        "integration": 5
+      },
+      "counts": {
+        "locations": 17,
+        "hub": 11,
+        "candidates": 44
+      },
+      "dimensions": {
+        "visitor": null,
+        "geography": 8.5,
+        "prediction": null,
+        "shared": null,
+        "commercial": null,
+        "integration": 3.24
+      },
+      "knownPoints": 11.74,
+      "knownWeight": 25,
+      "evidence": "tests/freighters-hub-browser.cjs"
+    },
+    {
+      "id": "m03-marquette-integration-2026-12-14",
+      "asOf": "2026-12-14",
+      "sourceCommit": "f22620beb3436956e6e680ee91e1dd8ad9077034",
+      "metricVersion": 1,
+      "targets": {
+        "march": 27,
+        "june": 40,
+        "longTerm": 60,
+        "dailyRevenueUSD": [
+          20,
+          30
+        ]
+      },
+      "weights": {
+        "visitor": 25,
+        "geography": 20,
+        "prediction": 20,
+        "shared": 15,
+        "commercial": 15,
+        "integration": 5
+      },
+      "counts": {
+        "locations": 17,
+        "hub": 12,
+        "candidates": 44
+      },
+      "dimensions": {
+        "visitor": null,
+        "geography": 8.5,
+        "prediction": null,
+        "shared": null,
+        "commercial": null,
+        "integration": 3.53
+      },
+      "knownPoints": 12.03,
+      "knownWeight": 25,
+      "evidence": "experience-foundry/examples/freighter-central-corridor-replay.cjs"
+    },
+    {
+      "id": "m03-two-harbors-integration-2026-12-14",
+      "asOf": "2026-12-14",
+      "sourceCommit": "95677bd4bfab57dc3d19bfedde389bb2073132e8",
+      "metricVersion": 1,
+      "targets": {
+        "march": 27,
+        "june": 40,
+        "longTerm": 60,
+        "dailyRevenueUSD": [
+          20,
+          30
+        ]
+      },
+      "weights": {
+        "visitor": 25,
+        "geography": 20,
+        "prediction": 20,
+        "shared": 15,
+        "commercial": 15,
+        "integration": 5
+      },
+      "counts": {
+        "locations": 17,
+        "hub": 13,
+        "candidates": 44
+      },
+      "dimensions": {
+        "visitor": null,
+        "geography": 8.5,
+        "prediction": null,
+        "shared": null,
+        "commercial": null,
+        "integration": 3.82
+      },
+      "knownPoints": 12.32,
+      "knownWeight": 25,
+      "evidence": "experience-foundry/examples/freighter-central-corridor-replay.cjs"
+    },
+    {
+      "id": "m02-thunder-bay-source-2026-12-14",
+      "asOf": "2026-12-14",
+      "sourceCommit": "b8521fbbe069a0abdcc43e18df44fb5ee0d4a70c",
+      "metricVersion": 1,
+      "targets": {
+        "march": 27,
+        "june": 40,
+        "longTerm": 60,
+        "dailyRevenueUSD": [
+          20,
+          30
+        ]
+      },
+      "weights": {
+        "visitor": 25,
+        "geography": 20,
+        "prediction": 20,
+        "shared": 15,
+        "commercial": 15,
+        "integration": 5
+      },
+      "counts": {
+        "locations": 18,
+        "hub": 14,
+        "candidates": 44
+      },
+      "dimensions": {
+        "visitor": null,
+        "geography": 9,
+        "prediction": null,
+        "shared": null,
+        "commercial": null,
+        "integration": 3.89
+      },
+      "knownPoints": 12.89,
+      "knownWeight": 25,
+      "evidence": "public/thunder-bay-freighter-watch/index.html"
+    },
+    {
+      "id": "m02-hamilton-source-2026-12-14",
+      "asOf": "2026-12-14",
+      "sourceCommit": "12a7a57c62f0305426134de440af37f0abcb49be",
+      "metricVersion": 1,
+      "targets": {
+        "march": 27,
+        "june": 40,
+        "longTerm": 60,
+        "dailyRevenueUSD": [
+          20,
+          30
+        ]
+      },
+      "weights": {
+        "visitor": 25,
+        "geography": 20,
+        "prediction": 20,
+        "shared": 15,
+        "commercial": 15,
+        "integration": 5
+      },
+      "counts": {
+        "locations": 19,
+        "hub": 15,
+        "candidates": 44
+      },
+      "dimensions": {
+        "visitor": null,
+        "geography": 9.5,
+        "prediction": null,
+        "shared": null,
+        "commercial": null,
+        "integration": 3.95
+      },
+      "knownPoints": 13.45,
+      "knownWeight": 25,
+      "evidence": "public/hamilton-freighter-watch/index.html"
+    },
+    {
+      "id": "m02-milwaukee-source-2026-12-14",
+      "asOf": "2026-12-14",
+      "sourceCommit": "84e23fe5d121b4d084ca659f08fc8b8e201dadee",
+      "metricVersion": 1,
+      "targets": {
+        "march": 27,
+        "june": 40,
+        "longTerm": 60,
+        "dailyRevenueUSD": [
+          20,
+          30
+        ]
+      },
+      "weights": {
+        "visitor": 25,
+        "geography": 20,
+        "prediction": 20,
+        "shared": 15,
+        "commercial": 15,
+        "integration": 5
+      },
+      "counts": {
+        "locations": 20,
+        "hub": 16,
+        "candidates": 44
+      },
+      "dimensions": {
+        "visitor": null,
+        "geography": 10,
+        "prediction": null,
+        "shared": null,
+        "commercial": null,
+        "integration": 4
+      },
+      "knownPoints": 14,
+      "knownWeight": 25,
+      "evidence": "public/milwaukee-freighter-watch/index.html"
+    }
+  ]
+}

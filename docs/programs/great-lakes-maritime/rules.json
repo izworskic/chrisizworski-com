@@ -1,0 +1,195 @@
+{
+  "version": 1,
+  "maxAttempts": 3,
+  "maxMinutes": 90,
+  "maxContextAgeMinutes": 30,
+  "maxSuggestions": 8,
+  "dependencies": {
+    "M-04": [
+      "M-01"
+    ],
+    "M-08": [
+      "M-01",
+      "M-04"
+    ],
+    "M-10": [
+      "M-01",
+      "M-04"
+    ]
+  },
+  "requiresCandidate": [
+    "M-07"
+  ],
+  "externalBlockers": {
+    "M-06": [
+      2288
+    ]
+  },
+  "scopes": {
+    "M-01": "shared arrival contract; one proving case",
+    "M-02": "one candidate qualification and useful staged development; rotate on blocker",
+    "M-03": "one saved-waterway handoff",
+    "M-04": "one existing location proving case",
+    "M-05": "one authorized private 28-day measurement",
+    "M-06": "one editorial integration after owning PR",
+    "M-07": "one qualified approved location, including hub connection in same delivery",
+    "M-08": "one bounded arrivals dashboard increment",
+    "M-09": "one existing regional evidence recovery",
+    "M-10": "one existing location enhancement"
+  },
+  "patterns": [
+    {
+      "id": "arrival-contract",
+      "title": "Port, bridge and lock arrival/passage intelligence",
+      "evidence": [
+        "lib/vessel-passage-intelligence.cjs",
+        "docs/GREAT_LAKES_PASSAGE_INTELLIGENCE_20261124.md",
+        "docs/GREAT_LAKES_PASSAGE_REPLAY_PILOT.md"
+      ],
+      "donors": [
+        "soo-locks",
+        "duluth-canal-park",
+        "detroit-freighters",
+        "st-clair-river-ships",
+        "thousand-islands-ships"
+      ],
+      "targets": [
+        "position",
+        "schedule"
+      ],
+      "proof": "Local geometry, rights and prospective matched outcomes; historical replay is not a transferable ETA.",
+      "work": "M-01"
+    },
+    {
+      "id": "regional-coverage",
+      "title": "Source attribution, coverage and freshness",
+      "evidence": [
+        "docs/AIS_OS.md",
+        "docs/GREAT_LAKES_AIS_COVERAGE_INTELLIGENCE.md",
+        "data/ship-watch-ais-display-policy.json"
+      ],
+      "donors": [
+        "soo-locks",
+        "duluth-canal-park"
+      ],
+      "targets": [
+        "position",
+        "schedule",
+        "forecast research",
+        "historical model"
+      ],
+      "proof": "Authorized paired local evidence, freshness, source attribution and degraded mode; no new provider or polling.",
+      "work": "M-09"
+    },
+    {
+      "id": "saved-waterway",
+      "title": "Saved-waterway handoff",
+      "evidence": [
+        "public/assets/freighters-waterways.js",
+        "docs/FREIGHTER_CENTRAL_EXPERIENCE_20261124.md"
+      ],
+      "donors": [
+        "soo-locks",
+        "detroit-freighters",
+        "saginaw-river-ship-watch"
+      ],
+      "targets": [
+        "position",
+        "schedule",
+        "forecast research",
+        "historical model"
+      ],
+      "proof": "Unserved catalog entry, distinct visitor intent, real mobile journey; not every page needs a separate count.",
+      "work": "M-03"
+    }
+  ],
+  "researchSources": [
+    {
+      "id": "seaway-directory",
+      "url": "https://www.seaway.dot.gov/publications/seaway-system-directory",
+      "purpose": "Commercial port discovery; verify individual listings"
+    },
+    {
+      "id": "mdot",
+      "url": "https://www.michigan.gov/en/mdot/Travel/Mobility/Marine",
+      "purpose": "Michigan cargo port map and facility leads"
+    },
+    {
+      "id": "seaway-facts",
+      "url": "https://greatlakes-seaway.com/en/the-seaway/facts-figures/",
+      "purpose": "Named port context; transit examples are not predictions"
+    },
+    {
+      "id": "gls-2025-cargo",
+      "url": "https://www.seaway.dot.gov/about/press-release-july-31-2026-trumps-transportation-department-awards-nine-great-lakes-ports",
+      "purpose": "2025 international cargo activity, not search demand"
+    },
+    {
+      "id": "marad",
+      "url": "https://www.maritime.dot.gov/data-reports/ports/list",
+      "purpose": "Port listing; listing alone does not prove active cargo or public viewing"
+    },
+    {
+      "id": "registry",
+      "url": "https://github.com/izworskic/chrisizworski-com/blob/main/benchmarks/tool-network-registry.json",
+      "purpose": "Existing canonical intent and cross-tool opportunities"
+    },
+    {
+      "id": "thunder-bay-port-stats",
+      "url": "https://www.portofthunderbay.ca/administration/cargo-statistics/",
+      "purpose": "Historical annual commercial traffic and observed season boundaries; not forecast or demand"
+    },
+    {
+      "id": "thunder-bay-city-parks",
+      "url": "https://www.thunderbay.ca/recreation/parks-campgrounds-and-conservation-areas/city-parks/",
+      "purpose": "Public park locations; no guaranteed access or berth sightline"
+    },
+    {
+      "id": "thunder-bay-port-directory",
+      "url": "https://www.portofthunderbay.ca/facilities/port-directory/",
+      "purpose": "Operating and closed terminal context, not vessel assignments"
+    },
+    {
+      "id": "thunder-bay-vessels",
+      "url": "https://www.portofthunderbay.ca/vessels/",
+      "purpose": "Port-linked marine traffic information; no redistribution rights"
+    },
+    {
+      "id": "thunder-bay-shore-report",
+      "url": "https://www.greatlakesnow.org/2025/05/21/thunder-bay-bringing-its-great-lake-shoreline-back/",
+      "purpose": "Documented 2025 waterfront viewing-platform observation; verify current access"
+    },
+    {
+      "id": "existing-public-tracker",
+      "url": "https://chrisizworski.com/great-lakes-freighter-tracking/",
+      "purpose": "Existing published attributed position/destination evidence, not new entitlement or reliability"
+    }
+  ],
+  "priorityBands": [
+    {
+      "id": "build",
+      "items": [
+        "M-07",
+        "M-01"
+      ]
+    },
+    {
+      "id": "expand-and-predict",
+      "items": [
+        "M-02",
+        "M-04",
+        "M-08",
+        "M-09",
+        "M-10"
+      ]
+    },
+    {
+      "id": "incremental",
+      "items": [
+        "M-03",
+        "M-06",
+        "M-05"
+      ]
+    }
+  ]
+}
