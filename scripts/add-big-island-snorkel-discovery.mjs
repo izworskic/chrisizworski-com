@@ -16,15 +16,17 @@ export const HAWAII_CARDS=[
   {id:'big-island-beach-day',href:'/national-tools/big-island-beach-day/',name:'Big Island Beach Day',title:'Big Island Beach Day',personas:'trip conditions',kind:'Live beach decision',place:'Every coast · Big Island, Hawaiʻi',description:'Find which Big Island coast has calm water today, with one call per coast from the surf forecast, high surf alerts, the wave model and the wind.',signals:'NWS surf forecast and alerts + PacIOOS wave model + wind',action:'Which coast is calm today?',tags:'beach big island hawaii hawaiʻi kona kohala hilo puna kau coast surf waves wind swim calm water high surf advisory family'},
   {id:'kona-manta-ray-night',href:'/national-tools/kona-manta-ray-night/',name:'Kona Manta Ray Night Snorkel',title:'Kona Manta Ray Night Snorkel',personas:'trip conditions event',kind:'Night snorkel decision',place:'Kona coast · Big Island, Hawaiʻi',description:'Check whether the sea is calm enough for a Kona manta ray night snorkel, with swell, wind, rain and alerts at both manta sites and the calmest of the next four nights.',signals:'NWS surf forecast, wind, rain and alerts + wave model',action:'Is tonight calm enough?',tags:'manta ray night snorkel dive kona big island hawaii hawaiʻi keauhou manta heaven garden eel cove boat tour swell wind rain calm'},
   {id:'mauna-kea-tonight',href:'/national-tools/mauna-kea-tonight/',name:'Mauna Kea Stargazing Tonight',title:'Mauna Kea Stargazing Tonight',personas:'trip conditions event',kind:'Stargazing decision',place:'Maunakea · Big Island, Hawaiʻi',description:'Get one go or no-go call for a Mauna Kea evening: whether the summit road is open, whether the summit and Visitor Station will be clear, and how bright the moon is.',signals:'Summit road status + summit weather + cloud forecast + moon',action:'Is tonight worth the drive?',tags:'mauna kea maunakea stargazing stars night sky telescope summit visitor station road open clouds moon astronomy big island hawaii hawaiʻi'},
-  {id:'kilauea-episode-watch',href:'/national-tools/kilauea-episode-watch/',name:'Kīlauea Next Episode Watch',title:'Kīlauea Next Episode Watch',personas:'trip conditions event eruption',kind:'Eruption timing',place:'Hawaiʻi Volcanoes National Park · Hawaiʻi',description:'See whether Kīlauea is erupting and when the next lava fountaining episode is forecast, with the USGS window, summit weather by the hour and how often episodes have started.',signals:'USGS Hawaiian Volcano Observatory forecast window + summit weather',action:'When is the next episode?',tags:'kilauea kīlauea eruption episode fountaining lava forecast window usgs hvo halemaumau summit weather big island hawaii hawaiʻi'},
 ];
 export const CARD=card(HAWAII_CARDS[0]);
+// Tools folded into another tool: their card and list entry are removed, never re-added.
+// Kīlauea Next Episode Watch became a section of Kīlauea Live on Dec 14, 2026.
+export const RETIRED_IDS=['kilauea-episode-watch'];
 
 export function addBigIslandSnorkelDiscovery(root=process.cwd()){
   const file=path.join(root,'public','synced-national-tools','index.html');
   let html=fs.readFileSync(file,'utf8');
-  const ids=new Set(HAWAII_CARDS.map(c=>c.id));
-  const urls=new Set(HAWAII_CARDS.map(c=>ORIGIN+c.href));
+  const ids=new Set([...HAWAII_CARDS.map(c=>c.id),...RETIRED_IDS]);
+  const urls=new Set([...HAWAII_CARDS.map(c=>ORIGIN+c.href),...RETIRED_IDS.map(id=>`${ORIGIN}/national-tools/${id}/`)]);
   for(const id of ids) html=html.replace(new RegExp(`<article class="directory-card"[^>]*data-tool-id="${id}"[\\s\\S]*?<\\/article>\\s*`,'g'),'');
   const hawaiiRe=/(<section class="catalog-group region-cluster"[^>]*id="region-hawaii"[^>]*>[\s\S]*?<div class="catalog-grid">)([\s\S]*?)(<\/div><\/section>)/;
   const m=html.match(hawaiiRe);

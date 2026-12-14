@@ -1,0 +1,159 @@
+#!/usr/bin/env node
+'use strict';
+/**
+ * Michigan Paddling Map browser QA in Chromium at 360, 390, 768 and 1440 px.
+ * Serves public/ locally; the page reads the published paddle data from the
+ * paddle-sites-data branch and live USGS readings, as a visitor's browser does.
+ * Checks the statewide rivers-today answer and list, the filters, a river view and saving it,
+ * partial search by keyboard, a shared float link (launch plus take-out), sharing, the
+ * saved river on return, a USGS outage, overflow and page errors. Prints small screenshots
+ * to the log because artifact downloads are not reachable from every review environment.
+ */
+const http = require('node:http'), fs = require('node:fs'), path = require('node:path');
+const { chromium } = require('playwright');
+const root = path.resolve(__dirname, '../public');
+const out = path.resolve(__dirname, '../artifacts/paddle-map');
+fs.mkdirSync(out, { recursive: true });
+const mime = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'application/javascript', '.json': 'application/json', '.png': 'image/png' };
+const KEYSTONE = 'dnr:07d31072-1ec3-48b8-887e-ab2836e6e2ac'; // Keystone Landing, Au Sable River
+const STEPHANS = 'dnr:1c95757e-c31a-4dad-8df7-d3da92b1afc8'; // Stephans Bridge, first take-out below it
+
+const server = http.createServer(async (req, res) => {
+  const url = new URL(req.url, 'http://localhost');
+  const route = url.pathname.endsWith('/') ? url.pathname + 'index.html' : url.pathname;
+  const file = path.resolve(root, '.' + route);
+  if (!file.startsWith(root + path.sep)) { res.writeHead(403); return res.end(); }
+  const stat = await fs.promises.stat(file).catch(() => null);
+  if (!stat?.isFile()) { res.writeHead(404); return res.end('Not found'); }
+  res.writeHead(200, { 'Content-Type': mime[path.extname(file)] || 'application/octet-stream' });
+  res.end(await fs.promises.readFile(file));
+});
+const check = (v, m) => { if (!v) throw new Error(m); };
+async function logShot(page, name, fullPage) {
+  const buf = await page.screenshot({ type: 'jpeg', quality: fullPage ? 40 : 65, fullPage });
+  fs.writeFileSync(path.join(out, name + '.jpg'), buf);
+  if (process.env.SHOTS_LOG) console.log(`SHOT ${name} ${buf.toString('base64')}`);
+}
+
+(async () => {
+  let browser;
+  const report = { sizes: [], errors: [] };
+  try {
+    await new Promise((r) => server.listen(0, '127.0.0.1', r));
+    const base = `http://127.0.0.1:${server.address().port}/michigan-paddling-map/`;
+    browser = await chromium.launch({ executablePath: process.env.CHROME_PATH || undefined, headless: true, args: ['--no-sandbox', '--disable-dev-shm-usage'] });
+    for (const size of [{ name: 'phone360', width: 360, height: 740 }, { name: 'phone390', width: 390, height: 844, full: true }, { name: 'tablet768', width: 768, height: 1024 }, { name: 'desktop1440', width: 1440, height: 900, full: true }]) {
+      const ctx = await browser.newContext({ viewport: { width: size.width, height: size.height } });
+      await ctx.grantPermissions(['clipboard-read', 'clipboard-write'], { origin: new URL(base).origin });
+      const page = await ctx.newPage();
+      page.on('pageerror', (e) => report.errors.push(`${size.name} pageerror: ${e.message}`));
+      page.on('console', (m) => { if (m.type() === 'error' && !/googlesyndication|googletagmanager|_vercel|ERR_FAILED|tile\.openstreetmap|normals-day|404/.test(m.text())) report.errors.push(`${size.name} console: ${m.text()}`); });
+      await page.route(/googlesyndication|googletagmanager|_vercel\/insights/, (r) => r.abort());
+      const overflow = async (label) => { const o = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth); check(o <= 1, `${size.name} horizontal overflow ${label} ${o}px`); };
+
+      // First screen, as a first-time visitor sees it: the statewide answer and the river list.
+      const resp = await page.goto(base, { waitUntil: 'domcontentloaded', timeout: 30000 });
+      check(resp?.status() === 200, `${size.name} page status`);
+      await page.waitForFunction(() => document.querySelectorAll('#panel .river-row').length >= 10, null, { timeout: 45000 });
+      const answer = (await page.locator('#answer-value').textContent()).trim();
+      const answerSub = (await page.locator('#answer-sub').textContent()).trim();
+      check(/running typical| low| high|No river compared|did not answer/.test(answer) && (/did not answer/.test(answer) || await page.locator("#answer-mix .mix span").count() >= 1), `${size.name} statewide answer: ${answer}`);
+      const board = await page.$$eval('#panel .river-row', (els) => els.slice(0, 10).map((e) => e.querySelector('.rr-name').firstChild.textContent.trim() + ' | ' + e.querySelector('.rr-name small').textContent + ' | ' + (e.querySelector('.pill')?.textContent || '')));
+      const shown = (await page.locator('#count').textContent()).trim();
+      check(Number(shown.replace(/\D/g, '')) >= 100, `${size.name} trips filter shows ${shown}`);
+      check(!(await page.locator('#mine').isVisible()), `${size.name} first visit shows no saved rivers`);
+      await overflow('first screen');
+      await page.waitForTimeout(1200);
+      await logShot(page, `${size.name}-first`, false);
+      if (size.full) await logShot(page, `${size.name}-first-full`, true);
+
+      // Filters still switch the map.
+      await page.click('[data-filter="all"]');
+      const all = Number((await page.locator('#count').textContent()).replace(/\D/g, ''));
+      check(all >= 2000, `${size.name} all filter shows ${all}`);
+      await page.click('[data-filter="trips"]');
+
+      // A river from the list: its read, its launches, and saving it.
+      await page.locator('#panel .river-row').first().click();
+      await page.waitForFunction(() => document.querySelectorAll('#panel .site-row').length > 2 && !/Reading the gauge/.test(document.getElementById('panel').textContent), null, { timeout: 20000 });
+      const riverName = (await page.locator('#panel h2').textContent()).trim();
+      // The seven-day chart and rising or falling line come from a second USGS request; report it.
+      await page.waitForSelector('#panel .chart svg path', { timeout: 15000 }).catch(() => null);
+      const trend = ((await page.locator('#panel .trend').textContent().catch(() => '')) || '').trim();
+      const chart = await page.locator('#panel .chart svg path').count();
+      check(/\?river=/.test(page.url()), `${size.name} river link in the address`);
+      await page.click('#save-river');
+      check((await page.getAttribute('#save-river', 'aria-pressed')) === 'true', `${size.name} save pressed`);
+      await overflow('river view');
+      await logShot(page, `${size.name}-river`, false);
+
+      // Partial search lists rivers first, then launches, all reachable by keyboard.
+      await page.fill('#q', 'Sable');
+      await page.press('#q', 'Enter');
+      await page.waitForFunction(() => document.querySelectorAll('#results .result').length > 1, null, { timeout: 10000 });
+      const results = await page.locator('#results .result').count();
+      check(await page.locator('#results .result.river').count() >= 1, `${size.name} search lists the river`);
+      await page.locator('#results .result:not(.river)').first().focus();
+      await page.keyboard.press('Enter');
+      await page.waitForFunction(() => document.querySelector('#panel .site h2'), null, { timeout: 15000 });
+
+      // A shared float link: Keystone Landing to Stephans Bridge opens with the take-out marked.
+      await page.goto(base + '?site=' + encodeURIComponent(KEYSTONE) + '&to=' + encodeURIComponent(STEPHANS), { waitUntil: 'domcontentloaded', timeout: 30000 });
+      await page.waitForFunction(() => document.querySelectorAll('#panel .trip').length > 0 && !/Reading the gauge/.test(document.getElementById('panel').textContent), null, { timeout: 30000 });
+      await page.waitForFunction(() => document.querySelector('#panel .trip-to[aria-pressed="true"]'), null, { timeout: 15000 });
+      const title = (await page.locator('#panel h2').textContent()).trim();
+      check(/Keystone/.test(title), `${size.name} panel title ${title}`);
+      const read = (await page.locator('#panel .read-band').textContent().catch(() => '')).trim();
+      const panelText = await page.locator('#panel').textContent();
+      check(!/Water temperature not reported/.test(panelText), `${size.name} no repeated missing-temperature lines`);
+      check(!/Unnamed take-out\b|Unnamed launch\b/.test(panelText), `${size.name} unnamed sites carry a place on the river`);
+      const trips = await page.$$eval('#panel .trip', (els) => els.map((e) => e.querySelector('.trip-name').textContent + ' ' + e.querySelector('.trip-miles').textContent + ' | ' + e.querySelector('.trip-time').textContent));
+      check(trips.length >= 3, `${size.name} Keystone trips ${trips.length}`);
+      check(!(await page.locator('#panel a[href*="/maps/dir/"]').count()), `${size.name} no turn-by-turn directions`);
+      await page.click('#share');
+      await page.waitForTimeout(300);
+      const shareNote = (await page.locator('#panel-note').textContent()).trim();
+      check(/Link copied|Copy this link/.test(shareNote) || size.name.startsWith('phone'), `${size.name} share answer: ${shareNote}`);
+      await overflow('launch open');
+      await page.waitForTimeout(800);
+      await logShot(page, `${size.name}-keystone`, false);
+      if (size.full) await logShot(page, `${size.name}-keystone-full`, true);
+
+      // Coming back: the saved river is first on the page with a since-last-visit line.
+      await page.goto(base, { waitUntil: 'domcontentloaded', timeout: 30000 });
+      await page.waitForFunction(() => document.querySelectorAll('#mine .river-row').length === 1 && document.querySelector('#mine .river-row small') && !/Reading/.test(document.querySelector('#mine').textContent), null, { timeout: 45000 });
+      const mine = (await page.locator('#mine .river-row').textContent()).replace(/\s+/g, ' ').trim();
+      check(mine.includes(riverName), `${size.name} saved river shows: ${mine}`);
+      await logShot(page, `${size.name}-return`, false);
+      await page.click('#clear-mine');
+      check(!(await page.locator('#mine').isVisible()), `${size.name} clear saved rivers`);
+
+      report.sizes.push({ size: size.name, answer, answerSub, board: board.slice(0, 6), trend, chart, tripsFilter: shown, all, results, riverName, read, shareNote, mine, trips: trips.slice(0, 4) });
+      await ctx.close();
+    }
+
+    // Gauges down: the launches and trips still work and the page says so plainly.
+    {
+      const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
+      const page = await ctx.newPage();
+      page.on('pageerror', (e) => report.errors.push(`usgs-down pageerror: ${e.message}`));
+      await page.route(/googlesyndication|googletagmanager|_vercel\/insights|api\.waterdata\.usgs\.gov/, (r) => r.abort());
+      await page.goto(base, { waitUntil: 'domcontentloaded', timeout: 30000 });
+      await page.waitForFunction(() => /did not answer/.test(document.getElementById('answer-value').textContent), null, { timeout: 45000 });
+      await page.goto(base + '?site=' + encodeURIComponent(KEYSTONE), { waitUntil: 'domcontentloaded', timeout: 30000 });
+      await page.waitForFunction(() => document.querySelectorAll('#panel .trip').length >= 3, null, { timeout: 30000 });
+      await logShot(page, 'usgs-down-keystone', false);
+      report.usgsDown = (await page.locator('#panel .read').textContent()).replace(/\s+/g, ' ').trim().slice(0, 160);
+      await ctx.close();
+    }
+    check(report.errors.length === 0, 'page errors:\n' + report.errors.join('\n'));
+    console.log(JSON.stringify(report, null, 2));
+  } catch (err) {
+    console.log(JSON.stringify(report, null, 2));
+    console.error(err.message);
+    process.exitCode = 1;
+  } finally {
+    if (browser) await browser.close();
+    server.close();
+  }
+})();

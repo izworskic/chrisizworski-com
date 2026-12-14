@@ -560,7 +560,7 @@
   </url>
   <url>
     <loc>https://chrisizworski.com/michigan-paddling/</loc>
-    <lastmod>2026-09-02</lastmod>
+    <lastmod>2026-12-14</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -1778,6 +1778,12 @@
     <lastmod>2026-12-10</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://chrisizworski.com/michigan-paddling-map/</loc>
+    <lastmod>2026-12-14</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.8</priority>
   </url>
   <url>
     <loc>https://chrisizworski.com/big-island-snorkel/</loc>

@@ -11,7 +11,7 @@ import path from 'node:path';
 import { waterKey,
   DNR_BAS_LAYER, DNR_WATER_TRAILS_LAYER, OVERPASS, OVERPASS_MIRRORS, USGS_OGC, DNR_FIELDS, DNR_WHERE, MICHIGAN_BBOX,
   overpassQuery, parseDnrFeature, parseOverpass, mergeSites, parseUsgsGauges, matchGauge,
-  parseWaterTrails, summarize, checkFloors, reviewSample, overpassIncomplete, normalsUrl, parseNormalsYear, explainNormalsMiss, priorOsmFromPublished, overpassTooSmall, LICENSE,
+  parseWaterTrails, summarize, checkFloors, reviewSample, overpassIncomplete, normalsUrl, parseNormalsYear, normalsByDay, explainNormalsMiss, priorOsmFromPublished, overpassTooSmall, LICENSE,
 } from './lib.mjs';
 import { riversQuery, riverNames, chunk, buildGraph, computeFloats, parseOplWays } from './floats.mjs';
 
@@ -251,7 +251,7 @@ const index = {
     usgs: 'USGS Water Data OGC API: monitoring-locations (stream sites) and latest-continuous discharge (00060)',
   },
   license: LICENSE,
-  files: ['sites.json', 'hazards.json', 'gauges.json', 'water-trails.geojson', 'normals/<gaugeId>.json', 'floats.json'],
+  files: ['sites.json', 'hazards.json', 'gauges.json', 'water-trails.geojson', 'normals/<gaugeId>.json', 'normals-day/<MM-DD>.json', 'floats.json'],
 };
 
 fs.mkdirSync(outDir, { recursive: true });
@@ -263,6 +263,8 @@ write('water-trails.geojson', { ...trails, license: LICENSE.notice });
 if (floats) write('floats.json', { schema: 'paddle-floats/v1', generatedAt: floatsStale ?? index.generatedAt, license: LICENSE.notice, maxKm: 60, floats });
 fs.mkdirSync(path.join(outDir, 'normals'), { recursive: true });
 for (const [id, n] of Object.entries(normals)) write(path.join('normals', `${id}.json`), n);
+fs.mkdirSync(path.join(outDir, 'normals-day'), { recursive: true });
+for (const [md, day] of Object.entries(normalsByDay(normals))) write(path.join('normals-day', `${md}.json`), { schema: 'paddle-normals-day/v1', ...day });
 fs.writeFileSync(path.join(outDir, 'index.json'), JSON.stringify(index, null, 2) + '\n');
 
 const auSable = floats && Object.entries(floats).find(([id, f]) => /au sable/i.test(f.river) && f.legs.length >= 3);
