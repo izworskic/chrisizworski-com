@@ -48,6 +48,17 @@ test('ladder moves: down when the candidate is too small, up when the rung is', 
   assert.equal(nextMove(3, 70, true), 'down');
   assert.equal(nextMove(3, 70, false), 'done');
   assert.equal(nextMove(100, 2, true), 'up');
+  // spiky: a low mean but a big peak week against a visible rung is measured where it is
+  assert.equal(nextMove(1.2, 40, true, 100), 'done');
+  assert.equal(nextMove(1.2, 40, true, 12), 'down');
+  assert.equal(nextMove(4, 3, true, 100), 'up');
+});
+
+test('averages keep fractions so spiky queries are not rounded to zero', async () => {
+  const {meanOf} = await load();
+  const spiky = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 100];
+  assert.ok(meanOf(spiky) > 3.8 && meanOf(spiky) < 3.9);
+  assert.equal(meanOf([]), 0);
 });
 
 test('anchors carry a source and date; the check never runs in CI, cron or a function', () => {

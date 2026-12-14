@@ -20,7 +20,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
-import {stripXssi, scaleFromAnchors, chainVolume, estimate, nextMove, verdict, PRECISE_INDEX} from './lib/trends-calibration.mjs';
+import {stripXssi, scaleFromAnchors, chainVolume, estimate, nextMove, verdict, meanOf, PRECISE_INDEX} from './lib/trends-calibration.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const config = JSON.parse(fs.readFileSync(path.join(root, 'benchmarks/trends-anchors.json'), 'utf8'));
@@ -64,8 +64,9 @@ async function compare(keywords) {
   await sleep(PACE_MS);
   const data = stripXssi(await get(`${BASE}/api/widgetdata/multiline?hl=en-US&tz=300&req=${encodeURIComponent(JSON.stringify(widget.request))}&token=${widget.token}`)).default;
   const series = keywords.map((_, i) => data.timelineData.map((p) => p.value[i]));
-  const averages = keywords.map((_, i) => (data.averages && Number.isFinite(data.averages[i]) ? data.averages[i]
-    : series[i].reduce((a, b) => a + b, 0) / Math.max(1, series[i].length)));
+  // Average from the weekly series, not Google's rounded averages field: a spiky query that sits
+  // near zero most weeks rounds to 0 there and would be lost.
+  const averages = series.map((v) => meanOf(v));
   return {averages, series, weeks: data.timelineData.map((p) => p.formattedTime)};
 }
 
@@ -97,11 +98,12 @@ async function main() {
     const c = await compare([ref.term, ...batch.map((b) => b.term)]);
     batch.forEach((b, i) => {
       const idx = c.averages[i + 1], refIdx = c.averages[0];
-      const move = b.tries < config.bridges.length + 1 ? nextMove(idx, refIdx, rung < ladder.length - 1) : 'done';
+      const peak = Math.max(0, ...c.series[i + 1]);
+      const move = b.tries < config.bridges.length + 1 ? nextMove(idx, refIdx, rung < ladder.length - 1, peak) : 'done';
       if (move === 'down') { queue.push({...b, rung: rung + 1, tries: b.tries + 1}); return; }
       if (move === 'up' && rung > 0) { queue.push({...b, rung: rung - 1, tries: b.tries + 1}); return; }
       const monthly = idx > 0 ? chainVolume(ref.monthly, refIdx, idx) : 0;
-      const precise = idx >= PRECISE_INDEX && refIdx >= PRECISE_INDEX && (rung === 0 || ladder[rung].precise !== false);
+      const precise = ((idx >= PRECISE_INDEX && refIdx >= PRECISE_INDEX) || (peak >= 25 && refIdx >= 5)) && (rung === 0 || ladder[rung].precise !== false);
       const e = estimate({monthlyAvg: monthly, series: c.series[i + 1], precise});
       const peakWeek = c.weeks[c.series[i + 1].indexOf(Math.max(...c.series[i + 1]))] || null;
       results.push({term: b.term, measuredAgainst: ref.term, index: idx, referenceIndex: refIdx, peakWeek,
