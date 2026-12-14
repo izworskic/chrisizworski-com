@@ -78,6 +78,8 @@ async function main() {
       need(/^In the 2026 record, \d+% of 7-day stretches/.test(row.chance), `${d.name}: trip answer for the default week (${row.chance})`);
       await page.locator('#neTo').fill('2026-12-27'); await page.locator('#neTo').dispatchEvent('change');
       need(/14-day/.test(await page.locator('#neChance').innerText()), `${d.name}: trip dates update the answer`);
+      await page.locator('#neTo').fill('2027-03-13'); await page.locator('#neTo').dispatchEvent('change');
+      need(/60 days or fewer/.test(await page.locator('#neChance').innerText()) && !(await page.locator('#neChanceUsgs').innerText()), `${d.name}: trips over 60 days are explained, not cut`);
       need(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1), `${d.name}: no sideways scroll`);
       const own = errors.filter((e) => /next|episode|KilaueaEngine|neHead/i.test(e));
       need(own.length === 0, `${d.name}: no errors from the new section (${own.join('; ')})`);
@@ -88,6 +90,7 @@ async function main() {
     await page.waitForFunction(() => !/Reading/.test(document.querySelector('#neHead')?.textContent || ''), null, { timeout: 30000 });
     need(!(await page.locator('#neError').isHidden()), 'outage: error line shown');
     need(/could not be read/.test(await page.locator('#neHead').innerText()), 'outage: headline says the update could not be read');
+    need(/could not be read/.test(await page.locator('#neChanceUsgs').innerText()), 'outage: trip answer does not claim the USGS published no window');
     shot('phone-outage', await page.locator('#next-episode').screenshot({ type: 'jpeg', quality: 65 }));
     await ctx.close();
   } finally { await browser.close(); server.close(); }

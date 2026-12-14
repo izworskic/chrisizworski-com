@@ -185,7 +185,8 @@
   function remember(eps){try{localStorage.setItem(KNOWN,JSON.stringify(eps.filter(function(e){return e.live}).map(function(e){return {n:e.n,start:e.start,end:e.end}})))}catch(e){}}
   function calendar(today,w){
     var t=dayNum(today),from=t-1,to=t+7;
-    if(w){from=Math.min(t-1,dayNum(w.start)-1);to=Math.max(from+8,Math.min(dayNum(w.end)+2,from+13))}
+    // Stretch around the USGS window only when today still fits beside it; an old or far-off window keeps today in view.
+    if(w&&dayNum(w.end)>=t-7&&dayNum(w.start)<=t+11){from=Math.min(t-1,dayNum(w.start)-1);to=Math.max(t+1,from+8,Math.min(dayNum(w.end)+2,from+13))}
     var out='';
     for(var d=from;d<=to;d++){var y=ymdOf(d),inW=!!(w&&y>=w.start&&y<=w.end);
       out+='<div class="ne-day'+(inW?' win':'')+(d<t?' past':'')+(d===t?' today':'')+'" role="listitem" aria-label="'+esc(fmt(y,{weekday:'short'})+' '+dlab(y)+(inW?', in the USGS window':'')+(d===t?', today':''))+'">'+esc(fmt(y,{weekday:'short'}))+'<b>'+esc(fmt(y,{day:'numeric'}))+'</b>'+esc(fmt(y,{month:'short'}))+((d===t||inW)?'<em>'+(d===t?'Today':'Window')+'</em>':'')+'</div>'}
@@ -221,15 +222,20 @@
       if(i===eps.length-1||(i%every===0&&lastX-cx>30)) s+='<text x="'+cx.toFixed(1)+'" y="'+(y-12)+'" text-anchor="middle">'+e.n+'</text>'});
     return s+'</svg>';
   }
-  function chance(starts,len){var s=starts.map(dayNum),a=s[0],b=s[s.length-1],hit=0,total=0;for(var d=a-len+1;d<=b;d++){total++;if(s.some(function(v){return v>=d&&v<=d+len-1}))hit++}return {hit:hit,total:total}}
+  // Every stretch of this length that lies wholly inside the observed record (first start to today), so a long current pause counts too.
+  function chance(starts,len,today){var s=starts.map(dayNum),a=s[0],z=dayNum(today),hit=0,total=0;for(var d=a;d+len-1<=z;d++){total++;if(s.some(function(v){return v>=d&&v<=d+len-1}))hit++}return {hit:hit,total:total}}
   function renderCalc(){
     if(!data) return;
     var from=$('neFrom').value,to=$('neTo').value;
     if(!from||!to||to<from){$('neChance').textContent='Pick a first and last day.';$('neChanceUsgs').textContent='';return}
-    var len=Math.min(dayNum(to)-dayNum(from)+1,60),c=chance(data.history.stats.starts,len),pct=Math.round(c.hit/c.total*100);
+    var len=dayNum(to)-dayNum(from)+1;
+    if(len>60){$('neChance').textContent='Pick a trip of 60 days or fewer. The 2026 record is too short to judge longer stretches.';$('neChanceUsgs').textContent='';return}
+    var c=chance(data.history.stats.starts,len,data.today);
+    if(!c.total){$('neChance').textContent='The 2026 record is too short to judge a stretch that long.';$('neChanceUsgs').textContent='';return}
+    var pct=Math.round(c.hit/c.total*100);
     $('neChance').textContent='In the 2026 record, '+pct+'% of '+len+'-day stretches ('+c.hit+' of '+c.total+') had an episode start in them.';
     var w=data.hvo&&data.hvo.window;
-    $('neChanceUsgs').textContent=!w?'The USGS has not published a forecast window right now.':w.end<from?'The USGS window ('+dlab(w.start)+' to '+dlab(w.end)+') ends before your dates.':w.start>to?'The USGS window ('+dlab(w.start)+' to '+dlab(w.end)+') opens after your dates.':'The USGS window ('+dlab(w.start)+' to '+dlab(w.end)+') overlaps your dates. The start can still fall on any day in it, or after it.';
+    $('neChanceUsgs').textContent=!data.hvo?'The latest USGS update could not be read, so your dates cannot be compared with a USGS window right now.':!w?'The USGS has not published a forecast window right now.':w.end<from?'The USGS window ('+dlab(w.start)+' to '+dlab(w.end)+') ends before your dates.':w.start>to?'The USGS window ('+dlab(w.start)+' to '+dlab(w.end)+') opens after your dates.':'The USGS window ('+dlab(w.start)+' to '+dlab(w.end)+') overlaps your dates. The start can still fall on any day in it, or after it.';
     ev('kilauea_dates_checked',{days:len,share:pct});
   }
   function render(){
