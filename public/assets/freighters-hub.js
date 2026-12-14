@@ -45,7 +45,7 @@
     marquette: {name:"Marquette Upper Harbor", shore:"/marquette-ore-dock/", location:"Presque Isle Park entrance off Lakeshore Boulevard",
       track:"Check recent ore boat reports near the working Upper Harbor dock. A nearby report does not confirm loading or an arrival.",
       shoreText:"Look south across Upper Harbor from the public Presque Isle Park entrance, not from the industrial dock or the historic Lower Harbor dock. Confirm park access before visiting."},
-    "two-harbors": {name:"Two Harbors / Agate Bay", shore:"/two-harbors-ore-dock/", location:"Agate Bay public waterfront",
+    twoharbors: {name:"Two Harbors / Agate Bay", shore:"/two-harbors-ore-dock/", location:"Agate Bay public waterfront",
       track:"Check recent vessel reports around the working ore docks, camera links and harbor approaches. The guide does not provide a confirmed arrival time.",
       shoreText:"Look across Agate Bay toward the ore docks from the DNR public waterfront. Check access before visiting; stay off industrial property."}
   };
@@ -59,7 +59,7 @@
     seaway:["st lawrence","seaway","eisenhower lock","iroquois point","massena","montreal"],
     toledo:["toledo","maumee","middlegrounds metropark"],
     marquette:["marquette","marquette upper harbor","presque isle park marquette","presque isle park"],
-    "two-harbors":["two harbors","agate bay","two harbors ore docks"]
+    twoharbors:["two harbors","agate bay","two harbors ore docks"]
   };
   const normalize = value => String(value).normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim();
   function matchingPlaces(value) {

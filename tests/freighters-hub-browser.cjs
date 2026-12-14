@@ -95,7 +95,7 @@ for(const width of [360,390,768,1280,1440]){
  await page.locator('input[name=intent][value=shore]').check();assert.match(await page.locator('#finder-reason').innerText(),/Middlegrounds Metropark/);await page.locator('input[name=intent][value=track]').check();
  await page.locator('#finder-query').fill('Marquette Upper Harbor');await page.locator('#finder-query').press('Enter');assert.equal(await page.locator('#corridor').inputValue(),'marquette');assert.equal(await page.locator('#finder-go').getAttribute('href'),'/marquette-ore-dock/');
  await page.locator('input[name=intent][value=shore]').check();assert.match(await page.locator('#finder-reason').innerText(),/Presque Isle Park/);assert.equal(await page.locator('#finder-go').getAttribute('href'),'/marquette-ore-dock/');await page.locator('input[name=intent][value=track]').check();
- await page.locator('#finder-query').fill('Agate Bay');await page.locator('#finder-query').press('Enter');assert.equal(await page.locator('#corridor').inputValue(),'two-harbors');assert.equal(await page.locator('#finder-go').getAttribute('href'),'/two-harbors-ore-dock/');
+ await page.locator('#finder-query').fill('Agate Bay');await page.locator('#finder-query').press('Enter');assert.equal(await page.locator('#corridor').inputValue(),'twoharbors');assert.equal(await page.locator('#finder-go').getAttribute('href'),'/two-harbors-ore-dock/');
  await page.locator('input[name=intent][value=shore]').check();assert.match(await page.locator('#finder-reason').innerText(),/Agate Bay/);assert.equal(await page.locator('#finder-go').getAttribute('href'),'/two-harbors-ore-dock/');await page.locator('input[name=intent][value=track]').check();
  await page.locator('#finder-query').fill('Cleveland');await page.locator('#finder-query').press('Enter');assert.equal(await page.locator('#corridor').inputValue(),'cuyahoga');assert.equal(await page.locator('#finder-go').getAttribute('href'),'/cuyahoga-freighter-watch/');
  await page.locator('#finder-query').fill('unknown location');await page.locator('#finder-search-go').click();assert.match(await page.locator('#finder-search-status').innerText(),/No matching/);assert.equal(await page.locator('#corridor').inputValue(),'cuyahoga');
@@ -119,7 +119,7 @@ for(const width of [360,390,768,1280,1440]){
    const ids=await page.locator('#corridor option').evaluateAll(options=>options.map(o=>o.value));assert.equal(ids.length,13);
    for(const id of ids){await page.locator('#corridor').selectOption(id);await page.locator('#save-waterway').click();}
    assert.equal(await page.locator('[data-saved-waterway=marquette] a').getAttribute('href'),'/marquette-ore-dock/');assert.match(await page.locator('[data-saved-waterway=marquette]').innerText(),/specialist waterway/);
-   assert.equal(await page.locator('[data-saved-waterway=two-harbors] a').getAttribute('href'),'/two-harbors-ore-dock/');assert.match(await page.locator('[data-saved-waterway=two-harbors]').innerText(),/specialist waterway/);
+   assert.equal(await page.locator('[data-saved-waterway=twoharbors] a').getAttribute('href'),'/two-harbors-ore-dock/');assert.match(await page.locator('[data-saved-waterway=twoharbors]').innerText(),/specialist waterway/);
    assert.equal(await page.locator('#saved-waterways-list li').count(),13);
    await page.reload({waitUntil:'domcontentloaded'});assert.equal(await page.locator('#saved-waterways-list li').count(),13);
    for(const id of ids.filter(id=>id!=='soo'))await page.locator('[data-saved-waterway='+id+'] button').click();

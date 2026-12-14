@@ -15,7 +15,7 @@ function harness(ready=true){
  return {node,radio,tab,find(q){if(!has('finder-query'))return;node('finder-query').value=q;node('finder-search-go').fire('click')},choose(id){node('corridor').value=id;node('corridor').fire('change')}};
 }
 const destinations=[['Chicago','calumet','/calumet-freighter-watch/','95th Street',/Calumet River/],['Cleveland','cuyahoga','/cuyahoga-freighter-watch/','Scranton Flats',/Cuyahoga/],['Lock 3','welland','/welland-canal/','Lock 3',/Welland Canal/],['Iroquois Point','seaway','/st-lawrence-seaway/','Iroquois Point',/St\. Lawrence Seaway/]];
-destinations.push(['Maumee River','toledo','/toledo-freighter-watch/','Middlegrounds Metropark',/Toledo/],['Marquette Upper Harbor','marquette','/marquette-ore-dock/','Presque Isle Park',/Marquette/],['Agate Bay','two-harbors','/two-harbors-ore-dock/','Agate Bay',/Two Harbors/]);
+destinations.push(['Maumee River','toledo','/toledo-freighter-watch/','Middlegrounds Metropark',/Toledo/],['Marquette Upper Harbor','marquette','/marquette-ore-dock/','Presque Isle Park',/Marquette/],['Agate Bay','twoharbors','/two-harbors-ore-dock/','Agate Bay',/Two Harbors/]);
 const results=destinations.map(([q,id,url,place,name])=>{
  const x=harness();x.find(q);const selected=x.node('corridor').value,track=x.node('finder-go').href;
  x.radio.value='shore';x.radio.fire('change');const shore=x.node('finder-go').href,reason=x.node('finder-reason').textContent;
