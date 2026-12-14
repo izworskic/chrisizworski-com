@@ -100,7 +100,7 @@
       ${cfs ? `<p class="muted">${esc(cfs)}${esc(when)}${read.range?.shortRecord ? ' · short gauge record, so the normal range is rough' : ''}</p>` : ''}
       <p><strong>Cold water:</strong> ${esc(read.coldWater.label)}</p>
       <p><strong>Trout:</strong> ${esc(read.trout.label)}</p>
-      <p class="muted">USGS gauge ${esc(site.gauge.id)}${g?.name ? ' · ' + esc(g.name.toLowerCase().replace(/\b\w/g, (c) => c.toUpperCase())) : ''} · ${esc(site.gauge.distanceKm)} km from this site · <a href="https://waterdata.usgs.gov/monitoring-location/USGS-${encodeURIComponent(site.gauge.id)}/" rel="noopener">gauge page</a></p>
+      <p class="muted">USGS gauge ${esc(site.gauge.id)}${g?.name ? ' · ' + esc(g.name.toLowerCase().replace(/\b\w/g, (c) => c.toUpperCase()).replace(/, Mi$/, ', MI')) : ''} · ${esc(site.gauge.distanceKm)} km from this site · <a href="https://waterdata.usgs.gov/monitoring-location/USGS-${encodeURIComponent(site.gauge.id)}/" rel="noopener">gauge page</a></p>
     </div>`;
   }
 
