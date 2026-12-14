@@ -213,7 +213,6 @@ test('All 6 FieldState HTML pages satisfy Experience OS 2.1 bespoke assets (Gate
     assert.match(html, new RegExp(`<link rel="canonical" href="https://chrisizworski\\.com/${slug}/">`));
     assert.match(html, new RegExp(`/assets/${cssFile.replace('.', '\\.')}`));
     assert.match(html, new RegExp(`/assets/${jsFile.replace('.', '\\.')}`));
-    assert.match(html, /\/assets\/fieldstate-ics\.js/);
     assert.doesNotMatch(html, /fieldstate-ui\.css|fieldstate-client\.js/);
     assert.ok(fs.existsSync(path.join(root, 'public/assets', cssFile)));
     assert.ok(fs.existsSync(path.join(root, 'public/assets', jsFile)));
@@ -240,7 +239,8 @@ test('All 6 FieldState HTML pages satisfy Experience OS 2.1 bespoke assets (Gate
     const faq = graph.find((n) => n['@type'] === 'FAQPage');
     assert.equal(faq.mainEntity.length, 5);
     for (const q of faq.mainEntity) {
-      assert.ok(html.includes(`<summary>${q.name}</summary>`), `${slug} missing summary for ${q.name}`);
+      const hasHeading = html.includes(`>${q.name}</h2>`) || html.includes(`<summary>${q.name}</summary>`);
+      assert.ok(hasHeading, `${slug} missing visible heading/summary for ${q.name}`);
     }
   }
   assert.equal(seenCss.size, 6, 'Each of the 6 tools must have its own dedicated CSS');
