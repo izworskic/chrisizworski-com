@@ -4,6 +4,8 @@ on:
     paths:
       - 'public/great-lakes-freighter-tracking/**'
       - 'public/freighters/**'
+      - 'public/milwaukee-freighter-watch/**'
+      - 'lib/milwaukee-voyage.js'
       - 'public/assets/freighters-hub.*'
       - 'tests/freighters-hub-browser.cjs'
       - 'public/assets/freighter-tracker.*'
@@ -32,6 +34,7 @@ jobs:
       - run: npm install --no-save --no-package-lock playwright@1.56.1
       - run: node tests/freighter-action-browser.cjs
       - run: node tests/freighters-hub-browser.cjs
+      - run: node tests/freighter-action-milwaukee-browser.cjs
       - name: Mackinac viewing and rights-off regression
         run: |
           mkdir -p artifacts/freighter-action/mackinac

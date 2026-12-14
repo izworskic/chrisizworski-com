@@ -65,7 +65,8 @@ module.exports = async function handler(req, res) {
     res.setHeader('Cache-Control','no-store');return res.status(503).json({ok:false,code:'AIS_REGIONAL_ENTITLEMENT_NOT_VERIFIED'});
   }
   try {
-    const data = isRegional ? await loadRegionalFeed(region) : await loadFreighterFeed();
+    const milwaukeeVoyage = shipWatch && !isRegional && req.query?.voyage === 'milwaukee';
+    const data = isRegional ? await loadRegionalFeed(region) : milwaukeeVoyage ? await loadFreighterFeed(9000,{milwaukeeVoyage:true}) : await loadFreighterFeed();
     if (shipWatch) {
       data.vessels = data.vessels.filter(v=>approved.has(String(v.source).toLowerCase()));
       const used=new Set(data.vessels.map(v=>v.source));
