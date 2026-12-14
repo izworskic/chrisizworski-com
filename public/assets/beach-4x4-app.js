@@ -2,9 +2,26 @@
   'use strict';
 
   const DOMAIN = 'beach-driving';
-  const selSpot = document.getElementById('bxSpot');
-  const psiBadge = document.getElementById('bxPsiBadge');
+  const BEACHES = [
+    { id: 'obx-corolla-4x4', name: 'Outer Banks — Corolla / Carova', meta: 'NC · 4WD Mandatory · 15–18 PSI', requires4wd: true },
+    { id: 'daytona-new-smyrna', name: 'Daytona & New Smyrna Beach', meta: 'FL · Hard-pack 2WD/4WD', requires4wd: false },
+    { id: 'obx-cape-hatteras', name: 'Cape Hatteras ORV Ramps', meta: 'NC · NPS Permit · 4WD 15–18 PSI', requires4wd: true },
+    { id: 'assateague-osv', name: 'Assateague Island OSV', meta: 'MD / VA · 4WD + Recovery Kit', requires4wd: true },
+    { id: 'padre-island-tx', name: 'Padre Island & Port Aransas', meta: 'TX · 4WD Past Mile 5', requires4wd: true },
+    { id: 'oceano-pismo-ca', name: 'Oceano Dunes / Pismo Beach', meta: 'CA · 4WD Advised · Creek Cross', requires4wd: true },
+    { id: 'cape-cod-race-point', name: 'Cape Cod — Race Point ORV', meta: 'MA · 4WD · 12–15 PSI Gravel', requires4wd: true },
+    { id: 'fort-fisher-freeman-nc', name: 'Fort Fisher & Freeman Park', meta: 'NC · Deep Ramp Sand · 4WD', requires4wd: true },
+    { id: 'island-beach-nj', name: 'Island Beach State Park', meta: 'NJ · 4WD + Fishing Gear', requires4wd: true },
+    { id: 'amelia-huguenot-fl', name: 'Amelia Island & Huguenot', meta: 'FL · 4WD Advised · Flats', requires4wd: false },
+    { id: 'crystal-beach-galveston-tx', name: 'Crystal Beach / Bolivar', meta: 'TX · 2WD/4WD · Drift Pockets', requires4wd: false },
+    { id: 'long-beach-peninsula-wa', name: 'Long Beach Peninsula', meta: 'WA · State Highway · Hard Sand', requires4wd: false },
+  ];
+
+  const railList = document.getElementById('bxRailList');
+  const railFilter = document.getElementById('bxFilter');
+  const vehBtns = [...document.querySelectorAll('[data-bx-veh]')];
   const alertEl = document.getElementById('bxAlert');
+  const vehWarnEl = document.getElementById('bxVehWarn');
   const errEl = document.getElementById('bxErr');
   const verdictEl = document.getElementById('bxVerdict');
   const badgeEl = document.getElementById('bxBadge');
@@ -15,6 +32,8 @@
   const exitVal = document.getElementById('bxExitVal');
   const exitSub = document.getElementById('bxExitSub');
   const benchMeter = document.getElementById('bxBenchMeter');
+  const kitPsi = document.getElementById('bxKitPsi');
+  const kitPermit = document.getElementById('bxKitPermit');
   const crossSvg = document.getElementById('bxCrossSvg');
   const crossMeta = document.getElementById('bxCrossMeta');
   const chartSvg = document.getElementById('bxChartSvg');
@@ -26,9 +45,12 @@
   const icsBtn = document.getElementById('bxIcs');
   const savedWrap = document.getElementById('bxSaved');
 
+  let activeSpot = 'obx-corolla-4x4';
+  let activeVeh = '4wd';
   let lastData = null;
   let activeIdx = 0;
 
+  const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const mk = (tag, attrs = {}, text = null) => {
     const el = document.createElementNS('http://www.w3.org/2000/svg', tag);
     for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, String(v));
@@ -43,62 +65,91 @@
     return `${hh % 12 === 0 ? 12 : hh % 12}:${String(mm).padStart(2, '0')} ${ap}`;
   };
 
+  function renderRail() {
+    if (!railList) return;
+    const q = String(railFilter?.value || '').trim().toLowerCase();
+    railList.replaceChildren();
+    BEACHES.filter((b) => !q || `${b.name} ${b.meta}`.toLowerCase().includes(q)).forEach((b) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'rail-item';
+      btn.setAttribute('aria-pressed', b.id === activeSpot ? 'true' : 'false');
+      btn.innerHTML = `<span class="rail-name">${esc(b.name)}</span><span class="rail-meta">${esc(b.meta)}</span>`;
+      btn.addEventListener('click', () => {
+        activeSpot = b.id;
+        renderRail();
+        loadSpot();
+      });
+      railList.append(btn);
+    });
+  }
+
+  function updateVehicleWarning() {
+    if (!vehWarnEl) return;
+    const meta = BEACHES.find((b) => b.id === activeSpot);
+    if (!meta) return;
+    if (meta.requires4wd && activeVeh !== '4wd') {
+      vehWarnEl.hidden = false;
+      vehWarnEl.textContent = activeVeh === '2wd'
+        ? `Vehicle warning: ${meta.name} has deep loose ramp sand where 2WD vehicles routinely bury to the frame. Do not enter without true 4WD.`
+        : `Vehicle caution: AWD crossovers without low-range transfer cases frequently high-center and overheat clutches in deep ramp ruts at ${meta.name}. Air down to 15–18 PSI only if permitted, or park at the paved lot.`;
+    } else if (!meta.requires4wd && activeVeh === '2wd') {
+      vehWarnEl.hidden = false;
+      vehWarnEl.textContent = `2WD tip for ${meta.name}: stay strictly on the firm, wet lower hard-pack driving lanes and avoid turning into dry loose drift sand near the dunes.`;
+    } else {
+      vehWarnEl.hidden = true;
+    }
+  }
+
   function drawCrossSection(data, pt) {
     if (!crossSvg || !pt) return;
     crossSvg.replaceChildren();
-    const W = 520; const H = 220;
-    // Sky
-    crossSvg.append(mk('rect', { x: 0, y: 0, width: W, height: H, fill: '#171412' }));
-    // Dune silhouette (left) sloping into dry soft sand (x: 0..165) then hard-pack bench (x: 165..430) then ocean trough
-    crossSvg.append(mk('polygon', { points: `0,54 78,62 150,120 440,164 520,185 520,220 0,220`, fill: '#a18661' }));
-    // Soft dry sand zone tint
-    crossSvg.append(mk('polygon', { points: `78,62 150,120 205,129 205,220 78,220`, fill: '#c8ab7c' }));
-    // Vegetated dune grass cap
-    crossSvg.append(mk('path', { d: 'M0,54 Q40,42 78,62 L78,74 L0,74 Z', fill: '#3f6212' }));
-    crossSvg.append(mk('text', { x: 14, y: 44, fill: '#bef264', 'font-size': 10, 'font-weight': 700 }, 'DUNE LINE (NO DRIVE)'));
-    crossSvg.append(mk('text', { x: 118, y: 152, fill: '#fef3c7', 'font-size': 9.5, 'font-weight': 700, 'text-anchor': 'middle' }, 'Soft Dry Sand'));
+    const W = 500; const H = 215;
+    crossSvg.append(mk('rect', { x: 0, y: 0, width: W, height: H, fill: '#fffefa' }));
+    // Subtle sky gradient band
+    crossSvg.append(mk('rect', { x: 0, y: 0, width: W, height: 120, fill: '#f4f7f8' }));
+    // Dune & beach sand cross-section
+    crossSvg.append(mk('polygon', { points: `0,54 74,62 146,120 430,164 500,185 500,${H} 0,${H}`, fill: '#d8c5a3' }));
+    crossSvg.append(mk('polygon', { points: `74,62 146,120 198,128 198,${H} 74,${H}`, fill: '#e6d7bb' }));
+    crossSvg.append(mk('path', { d: 'M0,54 Q38,40 74,62 L74,74 L0,74 Z', fill: '#5b7548' }));
+    crossSvg.append(mk('text', { x: 12, y: 42, fill: '#3d542e', 'font-size': 10, 'font-weight': 700 }, 'DUNE LINE (PROTECTED)'));
+    crossSvg.append(mk('text', { x: 118, y: 156, fill: '#6c583c', 'font-size': 9.5, 'font-weight': 700, 'text-anchor': 'middle' }, 'Soft Dry Sand'));
 
-    // Map usableSandFt (0..95 ft) to surf swash X position: 0 ft -> swash reaches x=188 (dune toe pinch), 95 ft -> swash retreats to x=425
     const benchFt = Math.max(0, Math.min(95, Number(pt.usableSandFt) || 0));
-    const swashX = Math.round(188 + (benchFt / 95) * 235);
-    const swashY = Math.round(126 + ((swashX - 150) / 290) * 38);
+    const swashX = Math.round(182 + (benchFt / 95) * 230);
+    const swashY = Math.round(126 + ((swashX - 146) / 284) * 38);
 
-    // Ocean water & surf swash polygon
-    const waterCol = pt.state === 'OVERWASH' ? 'rgba(220, 38, 38, 0.50)' : pt.state === 'PINCH' ? 'rgba(245, 158, 11, 0.44)' : 'rgba(2, 132, 199, 0.50)';
-    const surfStroke = pt.state === 'OVERWASH' ? '#f87171' : pt.state === 'PINCH' ? '#fbbf24' : '#38bdf8';
-    crossSvg.append(mk('polygon', { points: `${swashX},${swashY} 520,${swashY - 4} 520,220 ${swashX},220`, fill: waterCol }));
-    crossSvg.append(mk('line', { x1: swashX, y1: swashY, x2: 520, y2: swashY - 4, stroke: surfStroke, 'stroke-width': 3 }));
-    crossSvg.append(mk('text', { x: Math.min(W - 10, swashX + 68), y: swashY - 12, fill: surfStroke, 'font-size': 10.5, 'font-weight': 800, 'text-anchor': 'middle' }, `Surf Edge (${pt.adjFt.toFixed(1)} ft)`));
+    const waterCol = pt.state === 'OVERWASH' ? 'rgba(150, 46, 36, 0.30)' : pt.state === 'PINCH' ? 'rgba(155, 88, 27, 0.28)' : 'rgba(28, 95, 123, 0.30)';
+    const surfStroke = pt.state === 'OVERWASH' ? '#962e24' : pt.state === 'PINCH' ? '#9b581b' : '#1c5f7b';
+    crossSvg.append(mk('polygon', { points: `${swashX},${swashY} 500,${swashY - 4} 500,${H} ${swashX},${H}`, fill: waterCol }));
+    crossSvg.append(mk('line', { x1: swashX, y1: swashY, x2: 500, y2: swashY - 4, stroke: surfStroke, 'stroke-width': 2.6 }));
+    crossSvg.append(mk('text', { x: Math.min(W - 10, swashX + 66), y: swashY - 12, fill: surfStroke, 'font-size': 10.5, 'font-weight': 700, 'text-anchor': 'middle' }, `Surf edge (${pt.adjFt.toFixed(1)} ft)`));
 
-    // Usable hard-pack driving bench double-arrow
     if (benchFt >= 10) {
       const yArr = 192;
-      crossSvg.append(mk('line', { x1: 190, y1: yArr, x2: swashX - 4, y2: yArr, stroke: '#4ade80', 'stroke-width': 2.5 }));
-      crossSvg.append(mk('text', { x: Math.round((190 + swashX) / 2), y: yArr - 6, fill: '#bbf7d0', 'font-size': 10.5, 'font-weight': 800, 'text-anchor': 'middle' }, `~${benchFt} ft usable bench`));
+      crossSvg.append(mk('line', { x1: 184, y1: yArr, x2: swashX - 4, y2: yArr, stroke: '#236342', 'stroke-width': 2.2 }));
+      crossSvg.append(mk('text', { x: Math.round((184 + swashX) / 2), y: yArr - 6, fill: '#236342', 'font-size': 10.5, 'font-weight': 700, 'text-anchor': 'middle' }, `~${benchFt} ft usable hard-pack`));
     }
 
-    // 4x4 truck silhouette positioned on the bench (or warning icon if overwash)
-    const truckX = Math.max(198, Math.min(swashX - 58, 255));
-    const truckY = Math.round(126 + ((truckX - 150) / 290) * 38);
+    const truckX = Math.max(192, Math.min(swashX - 54, 248));
+    const truckY = Math.round(126 + ((truckX - 146) / 284) * 38);
     if (pt.state !== 'OVERWASH') {
-      crossSvg.append(mk('rect', { x: truckX, y: truckY - 19, width: 44, height: 13, rx: 3, fill: '#f59e0b' }));
-      crossSvg.append(mk('rect', { x: truckX + 8, y: truckY - 28, width: 22, height: 10, rx: 2, fill: '#fde68a' }));
-      crossSvg.append(mk('circle', { cx: truckX + 10, cy: truckY - 4, r: 5.5, fill: '#1c1917', stroke: '#fafaf9', 'stroke-width': 2 }));
-      crossSvg.append(mk('circle', { cx: truckX + 34, cy: truckY - 4, r: 5.5, fill: '#1c1917', stroke: '#fafaf9', 'stroke-width': 2 }));
+      crossSvg.append(mk('rect', { x: truckX, y: truckY - 19, width: 44, height: 13, rx: 3, fill: '#2b231d' }));
+      crossSvg.append(mk('rect', { x: truckX + 8, y: truckY - 28, width: 22, height: 10, rx: 2, fill: '#7c6b5a' }));
+      crossSvg.append(mk('circle', { cx: truckX + 10, cy: truckY - 4, r: 5.5, fill: '#fffefa', stroke: '#2b231d', 'stroke-width': 2.2 }));
+      crossSvg.append(mk('circle', { cx: truckX + 34, cy: truckY - 4, r: 5.5, fill: '#fffefa', stroke: '#2b231d', 'stroke-width': 2.2 }));
     } else {
-      crossSvg.append(mk('text', { x: 345, y: 84, fill: '#fca5a5', 'font-size': 12.5, 'font-weight': 900, 'text-anchor': 'middle' }, 'OVERWASH — CORRIDOR FLOODED'));
+      crossSvg.append(mk('text', { x: 335, y: 78, fill: '#962e24', 'font-family': 'Georgia, serif', 'font-size': 13, 'font-weight': 700, 'text-anchor': 'middle' }, 'Overwash — corridor flooded'));
     }
 
-    if (crossMeta) {
-      crossMeta.textContent = `${pt.date} ${fmtHour(pt.hour)} · ~${benchFt} ft hard-pack bench`;
-    }
+    if (crossMeta) crossMeta.textContent = `${pt.date} ${fmtHour(pt.hour)} · ~${benchFt} ft usable bench`;
   }
 
   function drawChart(data, idx) {
     if (!chartSvg || !data?.curve?.length) return;
     chartSvg.replaceChildren();
     const pts = data.curve;
-    const W = 520; const H = 220; const padL = 44; const padR = 14; const padT = 18; const padB = 28;
+    const W = 500; const H = 215; const padL = 44; const padR = 14; const padT = 18; const padB = 28;
     const ys = pts.map((p) => p.adjFt).concat([data.safeMaxFt, data.pinchMaxFt]);
     const minY = Math.min(...ys) - 0.5;
     const maxY = Math.max(...ys) + 0.7;
@@ -108,37 +159,35 @@
     const yPinch = mapY(data.pinchMaxFt);
     const ySafe = mapY(data.safeMaxFt);
 
-    // 3 safety bands: Red Overwash (top), Amber Pinch (mid), Green Passable (bottom)
-    chartSvg.append(mk('rect', { x: padL, y: padT, width: W - padL - padR, height: Math.max(2, yPinch - padT), fill: 'rgba(220, 38, 38, 0.25)' }));
-    chartSvg.append(mk('rect', { x: padL, y: yPinch, width: W - padL - padR, height: Math.max(2, ySafe - yPinch), fill: 'rgba(245, 158, 11, 0.22)' }));
-    chartSvg.append(mk('rect', { x: padL, y: ySafe, width: W - padL - padR, height: Math.max(2, H - padB - ySafe), fill: 'rgba(21, 128, 61, 0.20)' }));
+    chartSvg.append(mk('rect', { x: 0, y: 0, width: W, height: H, fill: '#fffefa' }));
+    chartSvg.append(mk('rect', { x: padL, y: padT, width: W - padL - padR, height: Math.max(2, yPinch - padT), fill: 'rgba(150, 46, 36, 0.13)' }));
+    chartSvg.append(mk('rect', { x: padL, y: yPinch, width: W - padL - padR, height: Math.max(2, ySafe - yPinch), fill: 'rgba(155, 88, 27, 0.12)' }));
+    chartSvg.append(mk('rect', { x: padL, y: ySafe, width: W - padL - padR, height: Math.max(2, H - padB - ySafe), fill: 'rgba(35, 99, 66, 0.10)' }));
 
-    chartSvg.append(mk('line', { x1: padL, y1: yPinch, x2: W - padR, y2: yPinch, stroke: '#f87171', 'stroke-width': 1.4, 'stroke-dasharray': '4 3' }));
-    chartSvg.append(mk('line', { x1: padL, y1: ySafe, x2: W - padR, y2: ySafe, stroke: '#fbbf24', 'stroke-width': 1.4, 'stroke-dasharray': '4 3' }));
-    chartSvg.append(mk('text', { x: padL - 5, y: yPinch + 3, fill: '#fca5a5', 'font-size': 9.5, 'text-anchor': 'end' }, `${data.pinchMaxFt} ft`));
-    chartSvg.append(mk('text', { x: padL - 5, y: ySafe + 3, fill: '#fde68a', 'font-size': 9.5, 'text-anchor': 'end' }, `${data.safeMaxFt} ft`));
+    chartSvg.append(mk('line', { x1: padL, y1: yPinch, x2: W - padR, y2: yPinch, stroke: '#962e24', 'stroke-width': 1.3, 'stroke-dasharray': '4 3' }));
+    chartSvg.append(mk('line', { x1: padL, y1: ySafe, x2: W - padR, y2: ySafe, stroke: '#9b581b', 'stroke-width': 1.3, 'stroke-dasharray': '4 3' }));
+    chartSvg.append(mk('text', { x: padL - 5, y: yPinch + 3, fill: '#962e24', 'font-size': 9.5, 'text-anchor': 'end' }, `${data.pinchMaxFt} ft`));
+    chartSvg.append(mk('text', { x: padL - 5, y: ySafe + 3, fill: '#9b581b', 'font-size': 9.5, 'text-anchor': 'end' }, `${data.safeMaxFt} ft`));
 
     const d = pts.map((p, i) => `${i === 0 ? 'M' : 'L'}${mapX(i).toFixed(1)},${mapY(p.adjFt).toFixed(1)}`).join(' ');
-    chartSvg.append(mk('path', { d, fill: 'none', stroke: '#38bdf8', 'stroke-width': 3 }));
+    chartSvg.append(mk('path', { d, fill: 'none', stroke: '#1c5f7b', 'stroke-width': 2.6 }));
 
     for (let i = 0; i < pts.length; i += 10) {
-      chartSvg.append(mk('text', { x: mapX(i), y: H - 8, fill: '#a8a29e', 'font-size': 9.5, 'text-anchor': 'middle' }, `${pts[i].date.slice(5)} ${fmtHour(pts[i].hour).replace(':00 ', '')}`));
+      chartSvg.append(mk('text', { x: mapX(i), y: H - 8, fill: '#5a5147', 'font-size': 9.5, 'text-anchor': 'middle' }, `${pts[i].date.slice(5)} ${fmtHour(pts[i].hour).replace(':00 ', '')}`));
     }
 
     const curIdx = Math.max(0, Math.min(pts.length - 1, idx));
     const pt = pts[curIdx];
     const cx = mapX(curIdx);
     const cy = mapY(pt.adjFt);
-    const col = pt.state === 'OVERWASH' ? '#ef4444' : pt.state === 'PINCH' ? '#f59e0b' : '#22c55e';
-    chartSvg.append(mk('line', { x1: cx, y1: padT, x2: cx, y2: H - padB, stroke: '#fff', 'stroke-width': 1.5, 'stroke-dasharray': '2 2' }));
-    chartSvg.append(mk('circle', { cx, cy, r: 6, fill: col, stroke: '#fff', 'stroke-width': 2.5 }));
+    const col = pt.state === 'OVERWASH' ? '#962e24' : pt.state === 'PINCH' ? '#9b581b' : '#236342';
+    chartSvg.append(mk('line', { x1: cx, y1: padT, x2: cx, y2: H - padB, stroke: '#241e19', 'stroke-width': 1.2, 'stroke-dasharray': '2 2' }));
+    chartSvg.append(mk('circle', { cx, cy, r: 5.8, fill: col, stroke: '#fffefa', 'stroke-width': 2.2 }));
 
-    if (chartMeta) {
-      chartMeta.textContent = `Live surge: ${data.anomalyFt >= 0 ? '+' : ''}${data.anomalyFt.toFixed(2)} ft · Overwash >= ${data.pinchMaxFt} ft`;
-    }
+    if (chartMeta) chartMeta.textContent = `Live surge ${data.anomalyFt >= 0 ? '+' : ''}${data.anomalyFt.toFixed(2)} ft · Overwash above ${data.pinchMaxFt} ft`;
     if (scrubOut) {
-      scrubOut.textContent = `${pt.state} · ${pt.adjFt.toFixed(1)} ft (~${pt.usableSandFt} ft sand)`;
-      scrubOut.className = 'bx-scrub-out ' + (pt.state === 'OVERWASH' ? 'overwash' : pt.state === 'PINCH' ? 'pinch' : '');
+      scrubOut.textContent = `${pt.state === 'OVERWASH' ? 'Overwash' : pt.state === 'PINCH' ? 'Pinch zone' : 'Passable'} · ~${pt.usableSandFt} ft bench`;
+      scrubOut.className = 'scrub-tag ' + (pt.state === 'OVERWASH' ? 'overwash' : pt.state === 'PINCH' ? 'pinch' : '');
     }
   }
 
@@ -146,54 +195,67 @@
     if (!savedWrap || !window.FieldStateKit) return;
     const saved = window.FieldStateKit.readSaved(DOMAIN);
     savedWrap.replaceChildren();
+    if (!saved.length) {
+      const s = document.createElement('span');
+      s.style.cssText = 'font-size:0.83rem;color:#5a5147;';
+      s.textContent = 'Save your favorite beach corridor to compare surge changes next time (stored on this device only).';
+      savedWrap.append(s);
+      return;
+    }
     saved.forEach((item) => {
-      const b = document.createElement('button');
-      b.type = 'button';
-      b.className = 'bx-chip';
-      b.textContent = `★ ${item.label}`;
-      b.addEventListener('click', () => {
-        if (selSpot) selSpot.value = item.id;
-        loadSpot();
+      const chip = document.createElement('span');
+      chip.className = 'saved-chip';
+      const go = document.createElement('button');
+      go.type = 'button';
+      go.textContent = item.label;
+      go.addEventListener('click', () => { activeSpot = item.id; renderRail(); loadSpot(); });
+      const rm = document.createElement('button');
+      rm.type = 'button';
+      rm.setAttribute('aria-label', `Forget ${item.label}`);
+      rm.textContent = '×';
+      rm.addEventListener('click', () => {
+        window.FieldStateKit.writeSaved(DOMAIN, saved.filter((x) => x.id !== item.id));
+        renderSaved();
       });
-      savedWrap.append(b);
+      chip.append(go, rm);
+      savedWrap.append(chip);
     });
   }
 
   async function loadSpot() {
-    if (!selSpot) return;
-    if (errEl) errEl.style.display = 'none';
-    const spotId = selSpot.value;
+    if (errEl) { errEl.hidden = true; errEl.textContent = ''; }
+    updateVehicleWarning();
     try {
-      const resp = await fetch(`/api/fieldstate-live?domain=${DOMAIN}&id=${encodeURIComponent(spotId)}`, { cache: 'no-store' });
+      const resp = await fetch(`/api/fieldstate-live?domain=${DOMAIN}&id=${encodeURIComponent(activeSpot)}`, { cache: 'no-store' });
       const data = await resp.json();
       if (!resp.ok || data.error) throw new Error(data.error || `HTTP ${resp.status}`);
       lastData = data;
 
-      if (psiBadge) psiBadge.textContent = data.psiSpec || '4WD · Air down 15–18 PSI';
       if (alertEl) {
         if (data.alerts?.length) {
-          alertEl.textContent = `LIVE NWS MARINE ALERT: ${data.alerts.map((a) => a.event).join(' · ')} — check official park/county beach gate status before driving.`;
-          alertEl.style.display = 'block';
-        } else {
-          alertEl.style.display = 'none';
-        }
+          alertEl.hidden = false;
+          alertEl.textContent = `Active National Weather Service marine alert: ${data.alerts.map((a) => a.event).join(' · ')} — confirm county or NPS beach ramp gates before driving onto the sand.`;
+        } else alertEl.hidden = true;
       }
 
       if (verdictEl) verdictEl.setAttribute('data-status', data.status || 'GO');
-      if (badgeEl) badgeEl.textContent = data.status === 'GO' ? 'PASSABLE NOW' : data.status === 'CAUTION' ? 'PINCH / CAUTION' : 'DO NOT DRIVE';
-      if (stampEl) stampEl.textContent = `NOAA #${data.station} · Obs ${data.observedAt || 'Live'}`;
+      if (badgeEl) badgeEl.textContent = data.status === 'GO' ? 'Hard-pack sand passable' : data.status === 'CAUTION' ? 'Pinch / surf caution' : 'Overwash risk — stay off sand';
+      if (stampEl) stampEl.textContent = `NOAA #${data.station} · ${data.observedAt || 'Live'}`;
       if (headlineEl) headlineEl.textContent = data.headline || '';
-      if (subEl) subEl.textContent = `${data.permitNote || ''} · Sunrise ${data.sunrise} / Sunset ${data.sunset}`;
+      if (subEl) subEl.textContent = `${data.permitNote || ''} Daylight ${data.sunrise} to ${data.sunset}.`;
+
+      if (kitPsi) kitPsi.textContent = data.psiSpec || '4WD · 15–18 PSI';
+      if (kitPermit) kitPermit.textContent = data.permitNote || 'Verify local park/county permit before entry';
 
       if (deltaEl && window.FieldStateKit) {
-        const d = window.FieldStateKit.recordAndReadDelta(DOMAIN, spotId, data.observedFt ?? data.curve?.[0]?.adjFt, 'ft MLLW');
-        if (d) { deltaEl.textContent = d.text; deltaEl.style.display = 'inline-block'; }
-        else deltaEl.style.display = 'none';
+        const d = window.FieldStateKit.recordAndReadDelta(DOMAIN, activeSpot, data.observedFt ?? data.curve?.[0]?.adjFt, 'ft');
+        if (d) { deltaEl.hidden = false; deltaEl.textContent = d.text; }
+        else deltaEl.hidden = true;
       }
 
       if (exitVal) exitVal.textContent = data.mustExitBy || 'Clear next 48h';
-      if (exitSub) exitSub.textContent = `Pinch starts >= ${data.safeMaxFt} ft · Overwash >= ${data.pinchMaxFt} ft MLLW`;
-      if (benchMeter) benchMeter.textContent = `Current usable hard-pack: ~${data.usableSandFt} ft · Surge: ${data.anomalyFt >= 0 ? '+' : ''}${data.anomalyFt} ft`;
+      if (exitSub) exitSub.textContent = `Soft-sand pinch starts at ${data.safeMaxFt} ft · Overwash at ${data.pinchMaxFt} ft.`;
+      if (benchMeter) benchMeter.textContent = `Current hard-pack width: ~${data.usableSandFt} ft · Live ocean surge: ${data.anomalyFt >= 0 ? '+' : ''}${data.anomalyFt} ft`;
 
       const nowIdx = Math.max(0, (data.curve || []).findIndex((p) => data.observedAt && p.t.startsWith(data.observedAt.slice(0, 13))));
       activeIdx = nowIdx;
@@ -208,13 +270,20 @@
       if (authLink && data.authorityUrl) authLink.href = data.authorityUrl;
     } catch (err) {
       if (errEl) {
-        errEl.textContent = `Live NOAA coastal level temporarily unreachable (${err.message}). Corridor PSI & permit specifications remain below.`;
-        errEl.style.display = 'block';
+        errEl.hidden = false;
+        errEl.textContent = `The live NOAA water-level gauge did not respond (${err.message}). Beach PSI and cutoff specs remain in the table below.`;
       }
     }
   }
 
-  selSpot?.addEventListener('change', loadSpot);
+  railFilter?.addEventListener('input', renderRail);
+  vehBtns.forEach((b) => {
+    b.addEventListener('click', () => {
+      activeVeh = b.dataset.bxVeh || '4wd';
+      vehBtns.forEach((x) => x.setAttribute('aria-pressed', x === b ? 'true' : 'false'));
+      updateVehicleWarning();
+    });
+  });
   scrubEl?.addEventListener('input', () => {
     activeIdx = Number(scrubEl.value) || 0;
     if (lastData?.curve?.[activeIdx]) {
@@ -223,22 +292,19 @@
     }
   });
   saveBtn?.addEventListener('click', () => {
-    if (!selSpot || !window.FieldStateKit) return;
-    const id = selSpot.value;
-    const label = selSpot.options[selSpot.selectedIndex]?.textContent || id;
-    const cur = window.FieldStateKit.readSaved(DOMAIN).filter((x) => x.id !== id);
-    cur.unshift({ id, label });
-    window.FieldStateKit.writeSaved(DOMAIN, cur.slice(0, 8));
+    if (!lastData || !window.FieldStateKit) return;
+    const cur = window.FieldStateKit.readSaved(DOMAIN).filter((x) => x.id !== lastData.spotId);
+    cur.unshift({ id: lastData.spotId, label: lastData.name });
+    window.FieldStateKit.writeSaved(DOMAIN, cur.slice(0, 6));
     renderSaved();
   });
   icsBtn?.addEventListener('click', () => {
     if (!lastData || !window.FieldStateKit) return;
     const exitDate = lastData.mustExitT ? new Date(lastData.mustExitT.replace(' ', 'T')) : new Date(Date.now() + 7200000);
-    // Schedule reminder 30 minutes BEFORE must-exit cutoff
     const startDate = new Date(exitDate.getTime() - 1800000);
     window.FieldStateKit.downloadIcs({
-      title: `EXIT BEACH SAND: ${lastData.name}`,
-      description: `High-tide pinch/overwash cutoff at ${lastData.mustExitBy}. ${lastData.psiSpec}.`,
+      title: `Exit Beach Sand: ${lastData.name}`,
+      description: `High-tide pinch/overwash cutoff near ${lastData.mustExitBy}. ${lastData.psiSpec}.`,
       location: `${lastData.name} (${lastData.state})`,
       startDate,
       durationMinutes: 45,
@@ -246,6 +312,9 @@
     });
   });
 
+  const urlSpot = new URLSearchParams(location.search).get('spot');
+  if (urlSpot && BEACHES.some((b) => b.id === urlSpot)) activeSpot = urlSpot;
+  renderRail();
   renderSaved();
   loadSpot();
 })();

@@ -1058,7 +1058,7 @@
       "route": "/great-lakes-gazette/"
     },
     {
-      "name": "Freighter Weekly",
+      "name": "Freighter Weekly (paused)",
       "evidence": "data/freighter-weekly/episodes.json"
     },
     {
@@ -1134,8 +1134,8 @@
       "impact": 3,
       "confidence": 3,
       "effort": 2,
-      "evidence": "podcast PR #2288",
-      "deliverable": "Resume owning PR; seasonal ranger voice and crosslinks"
+      "evidence": "Freighter Weekly paused by owner; narration pilot #2288 not released",
+      "deliverable": "Do not resume podcast production. Evaluate winter layup and vessel biographies separately."
     },
     {
       "id": "M-07",
