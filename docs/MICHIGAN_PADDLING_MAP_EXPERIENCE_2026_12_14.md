@@ -98,7 +98,7 @@ Vetoes: all clear on the candidate. Missing-data dominance cleared by best-gauge
 
 ## Engineering three-hat (risk: moderate)
 
-- White: unit tests (paddle engines and page, 49 pass), CI browser QA at four widths, hub benchmarks for SERP length, canonical indexing, sitemap, tool network, SEO and boat launches pass. The two remaining reds come from main (synced-national-tools freshness).
+- White: unit tests (paddle engines and page, 49 pass), CI browser QA at four widths, hub benchmarks for SERP length, canonical indexing, sitemap, tool network, SEO and boat launches pass. All PR checks are green on the final head; the freshness check, which is not a merge gate, still flags /synced-national-tools/ from main.
 - Black: USGS down shows "River gauges did not answer" with launches and trips still working; storage blocked falls back to the normal page; HTML from data goes through esc(); no directions links.
 - Red: copy is plain and specific; saved data stays on the device.
 
