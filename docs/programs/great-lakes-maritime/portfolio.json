@@ -189,10 +189,11 @@
       "route": "/marquette-ore-dock/",
       "page": "public/marquette-ore-dock/index.html",
       "capability": "position",
-      "hubKey": null,
+      "hubKey": "marquette",
       "evidence": [
         "public/marquette-ore-dock/index.html",
-        "data/ship-watch-ais-display-policy.json"
+        "data/ship-watch-ais-display-policy.json",
+        "public/assets/freighters-waterways.js"
       ],
       "next": "Ore dock arrivals and departures",
       "production": null,
@@ -1095,7 +1096,7 @@
     {
       "id": "M-03",
       "stream": "integration",
-      "title": "Evaluate seven missing saved-waterway entries",
+      "title": "Evaluate five remaining saved-waterway entries",
       "state": "ready",
       "impact": 4,
       "confidence": 4,

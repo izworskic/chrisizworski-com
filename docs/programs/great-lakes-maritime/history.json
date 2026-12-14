@@ -117,6 +117,45 @@
       "knownPoints": 11.74,
       "knownWeight": 25,
       "evidence": "tests/freighters-hub-browser.cjs"
+    },
+    {
+      "id": "m03-marquette-integration-2026-12-14",
+      "asOf": "2026-12-14",
+      "sourceCommit": "f22620beb3436956e6e680ee91e1dd8ad9077034",
+      "metricVersion": 1,
+      "targets": {
+        "march": 27,
+        "june": 40,
+        "longTerm": 60,
+        "dailyRevenueUSD": [
+          20,
+          30
+        ]
+      },
+      "weights": {
+        "visitor": 25,
+        "geography": 20,
+        "prediction": 20,
+        "shared": 15,
+        "commercial": 15,
+        "integration": 5
+      },
+      "counts": {
+        "locations": 17,
+        "hub": 12,
+        "candidates": 44
+      },
+      "dimensions": {
+        "visitor": null,
+        "geography": 8.5,
+        "prediction": null,
+        "shared": null,
+        "commercial": null,
+        "integration": 3.53
+      },
+      "knownPoints": 12.03,
+      "knownWeight": 25,
+      "evidence": "experience-foundry/examples/freighter-central-corridor-replay.cjs"
     }
   ]
 }

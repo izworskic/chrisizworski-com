@@ -14,8 +14,8 @@ function run(source=script, mapReady=true) {
   vm.runInNewContext(source,{document:{getElementById:node,querySelector:s=>s.includes("intent")?radio:tab,querySelectorAll:()=>[radio]},window:{L:mapReady?{}:undefined}});
   return {node,radio,tab,find(q){node("finder-query").value=q;node("finder-search-go").fire("click")},choose(id){node("corridor").value=id;node("corridor").fire("change")}};
 }
-test("all five specialist corridors are reachable directly without fictitious tracker hashes",()=>{
-  for(const [id,url,place] of [["calumet","/calumet-freighter-watch/","95th Street"],["cuyahoga","/cuyahoga-freighter-watch/","Scranton Flats"],["welland","/welland-canal/","Lock 3"],["seaway","/st-lawrence-seaway/","Eisenhower Lock"],["toledo","/toledo-freighter-watch/","Middlegrounds Metropark"]]){
+test("all six specialist corridors are reachable directly without fictitious tracker hashes",()=>{
+  for(const [id,url,place] of [["calumet","/calumet-freighter-watch/","95th Street"],["cuyahoga","/cuyahoga-freighter-watch/","Scranton Flats"],["welland","/welland-canal/","Lock 3"],["seaway","/st-lawrence-seaway/","Eisenhower Lock"],["toledo","/toledo-freighter-watch/","Middlegrounds Metropark"],["marquette","/marquette-ore-dock/","Presque Isle Park"]]){
     const h=run();assert.ok(html.includes('option value="'+id+'"'));h.choose(id);
     assert.equal(h.node("finder-go").href,url);
     let prevented=false;h.node("finder-go").fire("click",{preventDefault(){prevented=true}});
@@ -41,9 +41,11 @@ test("existing map click and no-map fallback are preserved",()=>{
 });
 
 test("every corridor retains a static named Google Maps search and never routes to a vessel",()=>{
- const cards=[...html.matchAll(/<article class="corridor-card">([\s\S]*?)<\/article>/g)];assert.equal(cards.length,11);
+ const cards=[...html.matchAll(/<article class="corridor-card">([\s\S]*?)<\/article>/g)];assert.equal(cards.length,12);
  const {placeSearch}=require('../public/assets/visitor-map-links.js');
  for(const [,card] of cards){const links=[...card.matchAll(/class="corridor-maps" href="([^"]+)"/g)];assert.ok(links.length>=1);for(const [,href] of links){const url=new URL(href.replaceAll('&amp;','&'));assert.equal(url.pathname,'/maps/search/');assert.equal(url.href,placeSearch({role:'public-place',query:url.searchParams.get('query')}));assert.ok(!/^[-\d., ]+$/.test(url.searchParams.get('query')));}}
 });
 
 test("Toledo aliases preserve the existing specialist handoff and ambiguous searches never guess",()=>{const h=run();for(const query of ["Toledo","Maumee River","Middlegrounds Metropark"]){h.find(query);assert.equal(h.node("corridor").value,"toledo");assert.equal(h.node("finder-go").href,"/toledo-freighter-watch/");}h.find("Toledo and Cleveland");assert.match(h.node("finder-search-status").textContent,/More than one/);assert.equal(h.node("corridor").value,"toledo");});
+
+test("Marquette searches distinguish the working ore dock and preserve ambiguous choices",()=>{const h=run();for(const query of ["Marquette","Marquette Upper Harbor","Presque Isle Park Marquette"]){h.find(query);assert.equal(h.node("corridor").value,"marquette");assert.equal(h.node("finder-go").href,"/marquette-ore-dock/");}h.find("Marquette and Toledo");assert.match(h.node("finder-search-status").textContent,/More than one/);assert.equal(h.node("corridor").value,"marquette");});
