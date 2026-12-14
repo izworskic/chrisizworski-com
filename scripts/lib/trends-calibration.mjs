@@ -17,6 +17,12 @@ export function stripXssi(text) {
   return JSON.parse(s.slice(i));
 }
 
+// Mean of a weekly series, keeping fractions (Google's own averages are rounded integers).
+export function meanOf(values) {
+  const v = (values || []).filter((x) => Number.isFinite(x));
+  return v.length ? v.reduce((a, b) => a + b, 0) / v.length : 0;
+}
+
 // Searches per index point implied by each anchor, and the median as the scale.
 export function scaleFromAnchors(anchors, averages) {
   const implied = anchors.map((a, i) => ({term: a.term, perPoint: averages[i] > 0 ? a.monthlySearches / averages[i] : null}))
@@ -64,11 +70,15 @@ export function estimate({monthlyAvg, series, precise}) {
 }
 
 // Which ladder rung to try next for a candidate measured against `rung`.
-// Returns 'done', 'down' (candidate too small for this rung) or 'up' (too big).
-export function nextMove(candidateIndex, rungIndex, hasLower) {
+// Returns 'done', 'down' (candidate too small for this rung) or 'up' (rung too small).
+// A steady query is well measured when both means clear PRECISE_INDEX. A spiky query is
+// well measured when its own peak week is large and the rung is still visible (mean 5+),
+// because its average is then carried by well-quantized spike weeks.
+export function nextMove(candidateIndex, rungIndex, hasLower, candidatePeak = candidateIndex) {
   if (candidateIndex >= PRECISE_INDEX && rungIndex >= PRECISE_INDEX) return 'done';
-  if (candidateIndex < PRECISE_INDEX && hasLower) return 'down';
-  if (rungIndex < PRECISE_INDEX) return 'up';
+  if (candidatePeak >= 25 && rungIndex >= 5) return 'done';
+  if (candidatePeak < 25 && hasLower) return 'down';
+  if (rungIndex < 5) return 'up';
   return 'done';
 }
 
