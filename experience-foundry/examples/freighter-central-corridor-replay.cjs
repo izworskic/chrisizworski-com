@@ -19,7 +19,8 @@ destinations.push(['Maumee River','toledo','/toledo-freighter-watch/','Middlegro
 const results=destinations.map(([q,id,url,place,name])=>{
  const x=harness();x.find(q);const selected=x.node('corridor').value,track=x.node('finder-go').href;
  x.radio.value='shore';x.radio.fire('change');const shore=x.node('finder-go').href,reason=x.node('finder-reason').textContent;
- const target=read('public'+url+'index.html');
+ const targetPath=path.join(root,'public'+url+'index.html');
+ const target=fs.existsSync(targetPath)?read('public'+url+'index.html'):'';
  const targetIdentity=target.includes('rel="canonical" href="https://chrisizworski.com'+url+'"')&&name.test(target.match(/<title>[^<]+/)?.[0]||'');
  return {q,selected,track,shore,passed:selected===id&&track===url&&shore===url&&reason.includes(place)&&targetIdentity};
 });
