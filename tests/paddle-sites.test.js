@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   waterKey, usgsRiverName, waterTypeFromDnr, parseDnrFeature, osmRole, parseOverpass, mergeSites,
-  parseUsgsGauges, matchGauge, parseWaterTrails, checkFloors, overpassQuery, inMichiganBox, summarize, pickWater, pointToLineMeters, reviewSample, overpassIncomplete,
+  parseUsgsGauges, matchGauge, parseWaterTrails, checkFloors, overpassQuery, inMichiganBox, summarize, pickWater, pointToLineMeters, reviewSample, overpassIncomplete, priorOsmFromPublished, overpassTooSmall,
 } from '../scripts/paddle-sites/lib.mjs';
 
 test('water names from USGS and DNR meet on one key', () => {
@@ -210,4 +210,23 @@ test('an Overpass answer with a runtime error remark is treated as incomplete', 
   assert.match(overpassIncomplete({ remark: 'runtime error: Query run out of memory using about 2048 MB of RAM.' }), /memory/);
   assert.equal(overpassIncomplete({ elements: [] }), null);
   assert.equal(overpassIncomplete({ remark: 'runtime remark: Timeout is 180 and maxsize is 536870912.' }), null);
+});
+
+test('when every Overpass server fails, last week\'s OSM part is reused and DNR records keep their OSM ids', () => {
+  const prior = priorOsmFromPublished({ generatedAt: '2026-12-13T15:09:41Z', sites: [
+    { id: 'dnr:1', dnrId: '1', sources: ['dnr', 'osm'], osmIds: ['node/2'], carryDown: true },
+    { id: 'dnr:2', dnrId: '2', sources: ['dnr'], osmIds: [] },
+    { id: 'osm:node:9', sources: ['osm'], osmIds: ['node/9'] },
+  ] }, { hazards: [{ id: 'osm:way:20', kind: 'dam' }] });
+  assert.deepEqual(prior.osmOnly.map((s) => s.id), ['osm:node:9']);
+  assert.deepEqual(prior.folded, [{ dnrId: '1', osmIds: ['node/2'], carryDown: true }]);
+  assert.equal(prior.hazards.length, 1);
+  assert.equal(prior.generatedAt, '2026-12-13T15:09:41Z');
+  assert.equal(priorOsmFromPublished(null, null), null);
+});
+
+test('an Overpass server that answers with almost nothing is treated as failed, not as an empty Michigan', () => {
+  assert.equal(overpassTooSmall({ elements: [] }), true);
+  assert.equal(overpassTooSmall({}), true);
+  assert.equal(overpassTooSmall({ elements: Array(1500).fill({}) }), false);
 });

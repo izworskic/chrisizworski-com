@@ -9,9 +9,20 @@ export const DNR_BAS_LAYER = 'https://services3.arcgis.com/Jdnp1TjADvSDxMAX/arcg
 // Michigan DNR state-designated water trails (polylines).
 export const DNR_WATER_TRAILS_LAYER = 'https://gisagoegle.state.mi.us/arcgis/rest/services/DNR/DNRTrailsOPENDATA/FeatureServer/8';
 export const OVERPASS = 'https://overpass-api.de/api/interpreter';
-// Public instance listed on the OpenStreetMap wiki Overpass API page (no rate limit), used
+// Public instances listed on the OpenStreetMap wiki Overpass API page (free, no key), used
 // only after the main server fails. One query a week, never per visitor.
-export const OVERPASS_MIRRORS = ['https://overpass.private.coffee/api/interpreter', 'https://overpass-api.de/api/interpreter'];
+export const OVERPASS_MIRRORS = ['https://overpass.private.coffee/api/interpreter', 'https://ovp.dresel.systems/api/interpreter', 'https://overpass-api.de/api/interpreter'];
+
+// When every Overpass server fails, the OSM part of last week's published set is reused
+// (marked stale) so the DNR, gauge and normals updates still publish.
+export function priorOsmFromPublished(sitesJson, hazardsJson) {
+  const sites = Array.isArray(sitesJson?.sites) ? sitesJson.sites : null;
+  const hazards = Array.isArray(hazardsJson?.hazards) ? hazardsJson.hazards : null;
+  if (!sites || !hazards) return null;
+  const osmOnly = sites.filter((s) => Array.isArray(s.sources) && s.sources.length === 1 && s.sources[0] === 'osm');
+  const folded = sites.filter((s) => s.sources?.includes('dnr') && s.osmIds?.length).map((s) => ({ dnrId: s.dnrId, osmIds: s.osmIds, carryDown: s.carryDown }));
+  return { osmOnly, folded, hazards, generatedAt: sitesJson.generatedAt ?? null };
+}
 export const USGS_OGC = 'https://api.waterdata.usgs.gov/ogcapi/v1/collections/';
 
 export const DNR_FIELDS = [
@@ -289,6 +300,11 @@ export function mergeSites(dnrSites, osmSites, { mergeMeters = 150 } = {}) {
 
 // Overpass can answer HTTP 200 with partial elements and a runtime error in `remark` when
 // it times out or runs out of memory. Such a response must be retried, never published.
+// An answer with almost no elements is a broken or empty server, not Michigan's map.
+export function overpassTooSmall(json, min = 1000) {
+  return !Array.isArray(json?.elements) || json.elements.length < min;
+}
+
 export function overpassIncomplete(json) {
   const remark = typeof json?.remark === 'string' ? json.remark : '';
   return /runtime error|timed out|out of memory|query run out/i.test(remark) ? remark : null;
@@ -408,5 +424,75 @@ export function reviewSample(sites, gauges, rivers = ['Au Sable River', 'Maniste
   return {
     unmatchedRiversTop: [...unmatched.entries()].sort((a, b) => b[1] - a[1]).slice(0, 20).map(([name, n]) => ({ name, sites: n })),
     knownRiverMatches: matches,
+  };
+}
+
+// ---- Piece two: normal flow range by calendar date for each gauge ----
+export const USGS_NORMALS = 'https://api.waterdata.usgs.gov/statistics/v0/observationNormals';
+
+export function normalsUrl(gaugeId) {
+  return USGS_NORMALS + '?' + new URLSearchParams({
+    monitoring_location_id: 'USGS-' + gaugeId, parameter_code: '00060', normal_type: 'DOY',
+    start_date: '01-01', end_date: '12-31', computation_type: 'percentile', page_size: '1000',
+  });
+}
+
+// Approved day-of-year percentiles of daily MEAN discharge only (the same contract as the
+// Manistee and waterfall tools). A day where two historical series disagree is dropped
+// rather than picking one. Returns null when the answer is incomplete or holds nothing usable.
+export function parseNormalsYear(payload, gaugeId) {
+  if (payload?.type !== 'FeatureCollection' || !Array.isArray(payload.features)) return null;
+  if (payload.next || (Array.isArray(payload.links) && payload.links.some((l) => l?.rel === 'next'))) return null;
+  const byDay = new Map(), series = new Set();
+  for (const f of payload.features) {
+    const p = f?.properties;
+    if (p?.monitoring_location_id !== 'USGS-' + gaugeId || !Array.isArray(p.data)) continue;
+    for (const s of p.data) {
+      if (s?.parameter_code !== '00060' || s.unit_of_measure !== 'ft^3/s' || s.parent_statistic_id !== '00003' || !Array.isArray(s.values)) continue;
+      for (const row of s.values) {
+        if (row?.time_of_year_type !== 'day_of_year' || !/^\d{2}-\d{2}$/.test(row.time_of_year ?? '') || row.approval_status !== 'approved' || row.computation !== 'percentile') continue;
+        if (!Array.isArray(row.percentiles) || !Array.isArray(row.values) || row.percentiles.length !== row.values.length) continue;
+        const years = Number(row.sample_count);
+        if (!Number.isInteger(years) || years < 1) continue;
+        const pick = [10, 25, 50, 75, 90].map((n) => { const i = row.percentiles.findIndex((x) => Number(x) === n); return i < 0 ? null : num(row.values[i]); });
+        if (pick.some((v) => v === null || v < 0) || pick.some((v, i) => i > 0 && v < pick[i - 1])) continue;
+        const entry = [...pick.map((v) => Math.round(v * 100) / 100), years];
+        if (s.parent_time_series_id) series.add(s.parent_time_series_id);
+        const prev = byDay.get(row.time_of_year);
+        if (prev === undefined) byDay.set(row.time_of_year, entry);
+        else if (prev !== 'conflict' && JSON.stringify(prev) !== JSON.stringify(entry)) byDay.set(row.time_of_year, 'conflict');
+      }
+    }
+  }
+  const days = {};
+  for (const [md, v] of [...byDay.entries()].sort()) if (v !== 'conflict') days[md] = v;
+  const covered = Object.keys(days).length;
+  if (!covered) return null;
+  return { schema: 'paddle-normals/v1', gaugeId, source: 'USGS approved day-of-year percentiles of daily mean discharge', fields: ['p10', 'p25', 'p50', 'p75', 'p90', 'years'], series: [...series].sort(), daysCovered: covered, days };
+}
+
+// Why a gauge got no normals, for the run summary. Never used to fill in data.
+export function explainNormalsMiss(payload, gaugeId) {
+  if (payload?.type !== 'FeatureCollection' || !Array.isArray(payload.features)) return { reason: 'not-a-collection' };
+  if (payload.next || (Array.isArray(payload.links) && payload.links.some((l) => l?.rel === 'next'))) {
+    return { reason: 'more-pages', next: typeof payload.next === 'string' ? payload.next.slice(0, 120) : (payload.links ?? []).find((l) => l?.rel === 'next')?.href?.slice(0, 160) ?? null };
+  }
+  const f = payload.features.find((x) => x?.properties?.monitoring_location_id === 'USGS-' + gaugeId);
+  if (!f) return { reason: 'no-record-for-gauge', features: payload.features.length };
+  const series = (f.properties.data ?? []).filter((s) => s?.parameter_code === '00060');
+  if (!series.length) return { reason: 'no-discharge-series' };
+  const rows = series.flatMap((s) => s.values ?? []);
+  const approved = rows.filter((r) => r?.approval_status === 'approved');
+  if (!approved.length) return { reason: 'no-approved-rows', rows: rows.length };
+  const hasAll = (r) => Array.isArray(r.percentiles) && [10, 25, 50, 75, 90].every((n) => r.percentiles.some((x) => Number(x) === n));
+  const years = approved.map((r) => Number(r.sample_count)).filter(Number.isFinite);
+  const missing = approved.filter((r) => !hasAll(r)).length;
+  const maxYears = years.length ? Math.max(...years) : null;
+  return {
+    reason: missing === approved.length ? 'percentiles-not-published' : (maxYears !== null && maxYears < 10 ? 'short-record' : 'rows-failed-checks'),
+    rows: rows.length, approved: approved.length, missingPercentiles: missing,
+    maxYears,
+    percentilesSeen: [...new Set(approved.flatMap((r) => (r.percentiles ?? []).map(String)))].slice(0, 12).join(','),
+    statistic: [...new Set(series.map((s) => s.parent_statistic_id))].join(','),
   };
 }
