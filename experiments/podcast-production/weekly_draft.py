@@ -14,8 +14,8 @@ import xml.etree.ElementTree as ET
 from zoneinfo import ZoneInfo
 
 FEEDS = {
-    "Great Lakes St. Lawrence Seaway": "https://greatlakes-seaway.com/en/feed/",
-    "Duluth Seaway Port Authority": "https://duluthport.com/feed/",
+    "Great Lakes St. Lawrence Seaway": "https://greatlakes-seaway.com/en/news/feed/",
+    "Duluth Seaway Port Authority": "https://duluthport.com/news/feed/",
 }
 API = "https://api.openai.com/v1/responses"
 RELEVANT = re.compile(r"lock|seaway|canal|freight|ship|vessel|cargo|harbor|port|navigation|layup", re.I)
