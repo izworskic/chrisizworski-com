@@ -390,6 +390,27 @@
       "visitor": null,
       "prediction": null,
       "shared": null
+    },
+    {
+      "id": "green-bay-freighter-watch",
+      "region": "Michigan",
+      "name": "Green Bay / Fox River",
+      "route": "/green-bay-freighter-watch/",
+      "page": "public/green-bay-freighter-watch/index.html",
+      "capability": "position",
+      "hubKey": "greenbay",
+      "evidence": [
+        "public/green-bay-freighter-watch/index.html",
+        "data/ship-watch-ais-display-policy.json",
+        "docs/programs/great-lakes-maritime/M02_GREEN_BAY_EVIDENCE_20261214.md",
+        "public/assets/port-watch-evidence.js",
+        "public/assets/freighters-waterways.js"
+      ],
+      "next": "Verify production reception; evaluate dated official arrivals against prospective local observations before forecasting.",
+      "production": null,
+      "visitor": null,
+      "prediction": null,
+      "shared": null
     }
   ],
   "candidates": [
@@ -446,16 +467,16 @@
       "name": "Green Bay / Fox River, WI",
       "region": "Michigan",
       "priority": 4,
-      "state": "candidate",
+      "state": "deferred",
       "evidence": {
         "demand": null,
-        "rights": null,
+        "rights": "data/ship-watch-ais-display-policy.json",
         "coverage": null,
-        "intent": null,
-        "viewpoint": null,
-        "season": null
+        "intent": "docs/programs/great-lakes-maritime/M02_GREEN_BAY_EVIDENCE_20261214.md",
+        "viewpoint": "docs/programs/great-lakes-maritime/M02_GREEN_BAY_EVIDENCE_20261214.md",
+        "season": "docs/programs/great-lakes-maritime/M02_GREEN_BAY_EVIDENCE_20261214.md"
       },
-      "note": null
+      "note": "Owner authorized Green Bay/Fox River build reusing existing AIS contract. Source implementation complete; actual production, repeated local reception and query demand not measured. Original port arrival board and river-mouth webcam; no new ingestion or ETA. Next candidate Alpena."
     },
     {
       "id": "candidate-alpena-mi",

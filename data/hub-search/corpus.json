@@ -1063,6 +1063,16 @@
    "href": "/milwaukee-freighter-watch/"
   },
   {
+   "id": "green-bay-freighter-watch",
+   "title": "Green Bay Freighter Watch",
+   "tags": "boating planning freighters ship watch great-lakes ais wisconsin green bay fox river citydeck metro boat launch lake michigan webcam",
+   "place": "",
+   "kind": "River ship watch",
+   "description": "Recent Fox River and southern Green Bay ship reports, official arrivals, river-mouth webcam and public viewing locations.",
+   "months": "3,4,5,6,7,8,9,10,11,12",
+   "href": "/green-bay-freighter-watch/"
+  },
+  {
    "id": "mackinac-bridge-ship-watch",
    "title": "Mackinac Bridge Ship Watch",
    "tags": "boating planning freighters ship watch great-lakes ais michigan mackinac bridge straits mackinaw city st ignace",

@@ -54,6 +54,8 @@
     hamilton: {name:"Hamilton / Burlington Canal",shore:"/hamilton-freighter-watch/",location:"Hamilton-side Canal Pier",track:"Check recent commercial ship reports near the lift bridge and around the harbour, with the official HOPA vessel schedule.",shoreText:"Choose the Hamilton-side Canal Pier for the lift bridge or Copps Pier Park for the harbour. Check the current public access notice."}
 ,
     milwaukee: {name:"Milwaukee / Lake Michigan",shore:"/milwaukee-freighter-watch/",location:"Lakeshore State Park",track:"Check recent commercial reports in the harbor or nearby Lake Michigan, declared Milwaukee destinations and the official port tracker.",shoreText:"Choose Lakeshore State Park for downtown views or South Shore Park for the southern waterfront. Check harbor cameras and use only public viewing locations."}
+,
+    greenbay: {name:"Green Bay / Fox River",shore:"/green-bay-freighter-watch/",location:"CityDeck",track:"Compare recent Fox River and southern bay commercial positions, declared Green Bay destinations and the official port arrival board.",shoreText:"Choose CityDeck for downtown river views; check seasonal closure notices before visiting Metro Boat Launch. The river-mouth webcam is an alternative when access is uncertain."}
   };
   const aliases = {
     soo:["soo","soo locks","sault ste marie","st marys river"], duluth:["duluth","superior","canal park","duluth ship canal"],
@@ -65,7 +67,7 @@
     seaway:["st lawrence","seaway","eisenhower lock","iroquois point","massena","montreal"],
     toledo:["toledo","maumee","middlegrounds metropark"],
     marquette:["marquette","marquette upper harbor","presque isle park marquette","presque isle park"],
-    twoharbors:["two harbors","agate bay","two harbors ore docks"], thunderbay:["thunder bay","lorne allard fisher man s park","lorne allard","prince arthur s landing","fisherman s park"], hamilton:["hamilton","hamilton harbour","hamilton harbor","burlington canal","burlington lift bridge","burlington canal lift bridge","copps pier park"], milwaukee:["milwaukee","milwaukee harbor","milwaukee harbour","jones island","lakeshore state park","south shore park"]
+    twoharbors:["two harbors","agate bay","two harbors ore docks"], thunderbay:["thunder bay","lorne allard fisher man s park","lorne allard","prince arthur s landing","fisherman s park"], hamilton:["hamilton","hamilton harbour","hamilton harbor","burlington canal","burlington lift bridge","burlington canal lift bridge","copps pier park"], milwaukee:["milwaukee","milwaukee harbor","milwaukee harbour","jones island","lakeshore state park","south shore park"], greenbay:["green bay","fox river","lower fox river","citydeck","city deck","metro boat launch"]
   };
   const normalize = value => String(value).normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim();
   function matchingPlaces(value) {
