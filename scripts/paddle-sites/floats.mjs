@@ -138,3 +138,38 @@ export function computeFloats(sites, hazards, graph, { siteMeters = 150, hazardM
   }
   return { floats, stats: { riverEdges: graph.edges.length, sitesPlaced, hazardsPlaced, putInsWithTakeOuts: Object.keys(floats).length, legs } };
 }
+
+// River lines from a Geofabrik Michigan extract, filtered by osmium and written as OPL with
+// node locations (osmium add-locations-to-ways -f opl). This avoids the public Overpass servers,
+// which can be down for hours. Returns elements in the same shape as Overpass "out body geom".
+const oplUnescape = (s) => s.replace(/%([0-9a-fA-F]+)%/g, (_, h) => String.fromCodePoint(parseInt(h, 16)));
+
+export function parseOplWays(text, names = null) {
+  const keep = names ? new Set([...names].map((n) => n.trim())) : null;
+  const elements = [];
+  for (const line of String(text).split('\n')) {
+    if (!line.startsWith('w')) continue;
+    const fields = line.split(' ');
+    const id = Number(fields[0].slice(1));
+    const tagField = fields.find((f) => f.startsWith('T')) ?? 'T';
+    const nodeField = fields.find((f) => f.startsWith('N')) ?? 'N';
+    const tags = {};
+    for (const kv of tagField.slice(1).split(',')) {
+      if (!kv) continue;
+      const i = kv.indexOf('=');
+      if (i > 0) tags[oplUnescape(kv.slice(0, i))] = oplUnescape(kv.slice(i + 1));
+    }
+    if (!/^(river|canal)$/.test(tags.waterway ?? '') || !tags.name) continue;
+    if (keep && !keep.has(tags.name.trim())) continue;
+    const nodes = [], geometry = [];
+    let ok = true;
+    for (const ref of nodeField.slice(1).split(',')) {
+      const m = /^n(-?\d+)x(-?[\d.]+)y(-?[\d.]+)$/.exec(ref);
+      if (!m) { ok = false; break; }
+      nodes.push(Number(m[1]));
+      geometry.push({ lat: Number(m[3]), lon: Number(m[2]) });
+    }
+    if (ok && nodes.length >= 2) elements.push({ type: 'way', id, tags, nodes, geometry });
+  }
+  return elements;
+}

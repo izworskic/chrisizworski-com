@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
-import { buildGraph, snap, walkDownstream, computeFloats, riversQuery, riverNames, chunk } from '../scripts/paddle-sites/floats.mjs';
+import { buildGraph, snap, walkDownstream, computeFloats, riversQuery, riverNames, chunk, parseOplWays } from '../scripts/paddle-sites/floats.mjs';
 
 const require = createRequire(import.meta.url);
 const P = require('../public/assets/paddle-float-planner.js');
@@ -94,4 +94,22 @@ test('a float plan gives miles, a 2 to 3 mph time range, hazards and the latest 
   assert.equal(late.legs[0].fitsDaylight, false, 'at 7:30 p.m. a 5-hour float cannot finish by sunset');
   assert.match(late.flowNote, /No current flow comparison/);
   assert.deepEqual(P.planFloats({ putIn, entry: null }).legs, []);
+});
+
+test('river lines read from an osmium OPL extract match the Overpass shape', () => {
+  const opl = [
+    'n5 v1 dV c1 t2026-01-01T00:00:00Z i1 utest Twaterway=dam x-84.5y44.6',
+    'w10 v3 dV c1 t2026-01-01T00:00:00Z i1 utest Twaterway=river,name=Au%20%Sable%20%River Nn1x-84.60y44.66,n2x-84.55y44.65,n3x-84.50y44.64',
+    'w11 v1 dV c1 t2026-01-01T00:00:00Z i1 utest Twaterway=stream,name=Kolka%20%Creek Nn7x-84.1y44.1,n8x-84.2y44.2',
+    'w12 v1 dV c1 t2026-01-01T00:00:00Z i1 utest Twaterway=river,name=Other%20%River Nn9x-84.1y44.1,n10x-84.2y44.2',
+    'w13 v1 dV c1 t2026-01-01T00:00:00Z i1 utest Twaterway=river Nn11x-84.1y44.1,n12x-84.2y44.2',
+  ].join('\n');
+  const els = parseOplWays(opl, ['Au Sable River']);
+  assert.equal(els.length, 1);
+  assert.deepEqual(els[0].nodes, [1, 2, 3]);
+  assert.deepEqual(els[0].geometry[0], { lat: 44.66, lon: -84.6 });
+  assert.equal(els[0].tags.name, 'Au Sable River');
+  assert.equal(parseOplWays(opl).length, 2, 'without a name list every named river or canal is kept');
+  const graph = buildGraph(els);
+  assert.equal(graph.edges.length, 2);
 });
