@@ -43,6 +43,20 @@ jobs:
         run: node --test tests/paddle-sites.test.js tests/paddle-river-read.test.js tests/paddle-float-planner.test.js
       # Every run reads the sources so a branch push shows real counts in the summary.
       # Only main publishes.
+      # River lines for the float planner come from the Geofabrik Michigan extract (ODbL, same
+      # OpenStreetMap data), filtered here, because the public Overpass servers can be down for
+      # hours. If this step fails the build falls back to Overpass.
+      - name: Michigan river lines from the Geofabrik extract
+        continue-on-error: true
+        timeout-minutes: 15
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq osmium-tool
+          curl -fsSL --retry 3 -o "$RUNNER_TEMP/michigan.osm.pbf" https://download.geofabrik.de/north-america/us/michigan-latest.osm.pbf
+          osmium tags-filter "$RUNNER_TEMP/michigan.osm.pbf" w/waterway=river,canal -o "$RUNNER_TEMP/rivers.osm.pbf"
+          osmium add-locations-to-ways "$RUNNER_TEMP/rivers.osm.pbf" -f opl -o "$RUNNER_TEMP/rivers.opl"
+          rm -f "$RUNNER_TEMP/michigan.osm.pbf"
+          echo "Ways: $(grep -c '^w' "$RUNNER_TEMP/rivers.opl")"
+          echo "PADDLE_RIVERS_OPL=$RUNNER_TEMP/rivers.opl" >> "$GITHUB_ENV"
       - name: Build
         run: node scripts/paddle-sites/build.mjs --out "$RUNNER_TEMP/paddle-sites"
       # Branch runs keep the files for a week so a reviewer can open them.
