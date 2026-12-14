@@ -1,0 +1,44 @@
+{
+  "version": 1,
+  "entries": [
+    {
+      "id": "foundation-2026-12-14",
+      "asOf": "2026-12-14",
+      "sourceCommit": "51c326331d4e6fcaae7f5c50b25e2d98d4ce88ec",
+      "metricVersion": 1,
+      "targets": {
+        "march": 27,
+        "june": 40,
+        "longTerm": 60,
+        "dailyRevenueUSD": [
+          20,
+          30
+        ]
+      },
+      "weights": {
+        "visitor": 25,
+        "geography": 20,
+        "prediction": 20,
+        "shared": 15,
+        "commercial": 15,
+        "integration": 5
+      },
+      "counts": {
+        "locations": 17,
+        "hub": 10,
+        "candidates": 44
+      },
+      "dimensions": {
+        "visitor": null,
+        "geography": 8.5,
+        "prediction": null,
+        "shared": null,
+        "commercial": null,
+        "integration": 2.94
+      },
+      "knownPoints": 11.44,
+      "knownWeight": 25,
+      "evidence": "docs/programs/great-lakes-maritime/VALUE_FUNCTION.md"
+    }
+  ]
+}
