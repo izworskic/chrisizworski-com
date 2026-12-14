@@ -8,3 +8,6 @@ Structured inventory, enhancement needs, evidence pointers, candidates and task 
 - Return/editorial: My waterways, ship stories, winter layup, seasonal ranger-style Freighter Weekly, Gazette. Preserve podcast PR #2288; integrate after owning work completes. Do not create new recurring jobs.
 - Expand candidate bank using port directories, demand and visitor needs; no mass cloned pages. Maintain 27/40/60 milestones subject to evidence.
 2026-12-14 decision: repository is institutional memory; read-only planner and evidence benchmark first, no visitor product or production changes in foundation. All six weights and proposed dates preserved from discussion; initial impact/confidence/effort and proxy integration metric are working assumptions.
+
+## Executable program evolution
+Five capabilities now have source-controlled inputs, a read-only controller and behavioral tests. Seed research produces new and overlap leads separately, preserves existing candidates, and identifies reusable patterns. Start with OPERATIONS.md, run the planner and use its bounded advisory plan; record actual checkpoint and snapshot changes in the owning PR. No change to public tools or private measurements.

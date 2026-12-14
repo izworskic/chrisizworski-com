@@ -9,3 +9,6 @@ Priority = estimated impact × confidence / effort (ordinal 1–5). Impact 1 tri
 
 ## Baseline
 Source 51c326331d4e6fcaae7f5c50b25e2d98d4ce88ec. 17 geographic routes; 10 saved-waterway entries; 44 geographic candidate concepts; {"forecast research":3,"historical model":2,"schedule":3,"position":9} source capability leads (not validated current production). Geography 8.5/20; integration 2.94/5; earned known 11.44/25; remaining 75 points unknown. Overall NOT CERTIFIED. Production and forecast evidence not independently measured in this inventory; do not claim absence or accuracy.
+
+## Progress history
+See history.json and OPERATIONS.md for append-only public records. The planner compares latest recorded snapshot with current comparable dimensions and count deltas, preserving unknowns. The five program capabilities have separate behavioral acceptance tests; their passing is not portfolio visitor or commercial improvement.
