@@ -75,6 +75,7 @@
       btn.innerHTML = `<span class="rail-name">${esc(p.name)}</span><span class="rail-meta">${esc(p.meta)}</span>`;
       btn.addEventListener('click', () => {
         activePark = p.id;
+        if (zipInput) zipInput.value = '';
         renderRail();
         loadPoint({ parkId: p.id });
       });

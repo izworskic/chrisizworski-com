@@ -25,7 +25,7 @@
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="manifest" href="/site.webmanifest">
-<link rel="stylesheet" href="/assets/wildfire-exp.css">
+<link rel="stylesheet" href="/assets/wildfire-exp.css?v=20261214b">
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-Y5D2V2W7HN"></script>
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','G-Y5D2V2W7HN');</script>
 <script async crossorigin="anonymous" src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8222782620788075"></script>
@@ -33,8 +33,8 @@
 <script defer src="/_vercel/insights/script.js"></script>
 <script defer src="/assets/tool-engagement.js"></script>
 <script defer src="/assets/ciz-memory.js"></script>
-<script defer src="/assets/fieldstate-ics.js"></script>
-<script defer src="/assets/wildfire-app.js"></script>
+<script defer src="/assets/fieldstate-ics.js?v=20261214b"></script>
+<script defer src="/assets/wildfire-app.js?v=20261214b"></script>
 </head>
 <body data-analytics-page="wildfire-smoke-trail-air-quality">
 <a class="skip-link" href="#air-desk">Skip to live wildfire and trail air guide</a>
@@ -96,11 +96,11 @@
     <div class="desk-body">
       <aside class="rail" aria-label="Tracked national parks and ZIP lookup">
         <div class="rail-head">
-          <h3>16 National Parks &amp; ZIP</h3>
-          <p>Tap a park or scan any U.S. ZIP</p>
+          <h3>Pick a Park (No ZIP Needed)</h3>
+          <p>Tap any park below to load live air &amp; fires instantly — or enter an optional U.S. ZIP:</p>
           <div class="zip-row">
-            <input id="wfZip" class="zip-in" type="text" inputmode="numeric" maxlength="5" placeholder="5-digit ZIP…" aria-label="Enter 5-digit US ZIP code">
-            <button type="button" class="zip-btn" id="wfZipBtn">Scan</button>
+            <input id="wfZip" class="zip-in" type="text" inputmode="numeric" maxlength="5" placeholder="Optional 5-digit ZIP…" aria-label="Optional 5-digit US ZIP code">
+            <button type="button" class="zip-btn" id="wfZipBtn">Check ZIP</button>
           </div>
         </div>
         <div id="wfRailList" class="rail-list"></div>
