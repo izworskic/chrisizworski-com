@@ -77,6 +77,10 @@ async function logShot(page, name, fullPage) {
       await page.locator('#panel .river-row').first().click();
       await page.waitForFunction(() => document.querySelectorAll('#panel .site-row').length > 2 && !/Reading the gauge/.test(document.getElementById('panel').textContent), null, { timeout: 20000 });
       const riverName = (await page.locator('#panel h2').textContent()).trim();
+      // The seven-day chart and rising or falling line come from a second USGS request; report it.
+      await page.waitForSelector('#panel .chart svg path', { timeout: 15000 }).catch(() => null);
+      const trend = ((await page.locator('#panel .trend').textContent().catch(() => '')) || '').trim();
+      const chart = await page.locator('#panel .chart svg path').count();
       check(/\?river=/.test(page.url()), `${size.name} river link in the address`);
       await page.click('#save-river');
       check((await page.getAttribute('#save-river', 'aria-pressed')) === 'true', `${size.name} save pressed`);
@@ -124,7 +128,7 @@ async function logShot(page, name, fullPage) {
       await page.click('#clear-mine');
       check(!(await page.locator('#mine').isVisible()), `${size.name} clear saved rivers`);
 
-      report.sizes.push({ size: size.name, answer, answerSub, board: board.slice(0, 6), tripsFilter: shown, all, results, riverName, read, shareNote, mine, trips: trips.slice(0, 4) });
+      report.sizes.push({ size: size.name, answer, answerSub, board: board.slice(0, 6), trend, chart, tripsFilter: shown, all, results, riverName, read, shareNote, mine, trips: trips.slice(0, 4) });
       await ctx.close();
     }
 

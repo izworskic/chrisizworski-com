@@ -159,6 +159,54 @@
     return readGauge(gaugeId);
   }
 
+  // ---- Last seven days of flow at one gauge, for a rising or falling line and a small chart.
+  const CONTINUOUS = 'https://api.waterdata.usgs.gov/ogcapi/v0/collections/continuous/items';
+  const trends = {};
+  async function trendFor(gaugeId) {
+    const hit = trends[gaugeId];
+    if (hit && Date.now() - hit.at < LIVE_MS) return hit.value;
+    let value = null;
+    try {
+      const q = new URLSearchParams({ f: 'json', skipGeometry: 'true', properties: 'value,time', monitoring_location_id: 'USGS-' + gaugeId, parameter_code: '00060', time: 'P7D', limit: '2000' });
+      const j = await getJson(CONTINUOUS + '?' + q);
+      const pts = (j.features || []).map((f) => ({ t: Date.parse(f.properties?.time), v: Number(f.properties?.value) }))
+        .filter((p) => Number.isFinite(p.t) && Number.isFinite(p.v) && p.v >= 0 && p.t <= Date.now() + 300000).sort((a, b) => a.t - b.t);
+      if (pts.length >= 8 && Date.now() - pts[pts.length - 1].t < RR.MAX_AGE_MS) {
+        const last = pts[pts.length - 1];
+        const dayAgo = pts.reduce((best, p) => (Math.abs(p.t - (last.t - 864e5)) < Math.abs(best.t - (last.t - 864e5)) ? p : best), pts[0]);
+        const usable = Math.abs(dayAgo.t - (last.t - 864e5)) < 3 * 3600e3 && dayAgo.v > 0;
+        const change = usable ? (last.v - dayAgo.v) / dayAgo.v : null;
+        const dir = change == null ? null : change > 0.1 ? 'rising' : change < -0.1 ? 'falling' : 'steady';
+        value = { pts, dir, change };
+      }
+    } catch (_) { value = null; }
+    trends[gaugeId] = { at: Date.now(), value };
+    return value;
+  }
+
+  function trendLine(t) {
+    if (!t?.dir) return '';
+    const pct = Math.round(Math.abs(t.change) * 100);
+    return t.dir === 'steady' ? 'Steady over the last 24 hours.' : (t.dir === 'rising' ? 'Rising: up ' : 'Falling: down ') + pct + '% from this time yesterday.';
+  }
+
+  // Seven-day flow line with today's typical range shaded, drawn as inline SVG.
+  function chartHtml(t, read) {
+    if (!t?.pts?.length) return '';
+    const W = 320, H = 84, P = 4;
+    const t0 = t.pts[0].t, t1 = t.pts[t.pts.length - 1].t;
+    const lo = read?.range ? read.range.p25 : null, hi = read?.range ? read.range.p75 : null;
+    const vals = t.pts.map((p) => p.v).concat(lo != null ? [lo, hi] : []);
+    const vmin = Math.min(...vals) * 0.95, vmax = Math.max(...vals) * 1.05 || 1;
+    const x = (tt) => P + ((tt - t0) / Math.max(1, t1 - t0)) * (W - 2 * P);
+    const y = (v) => H - P - ((v - vmin) / Math.max(1e-9, vmax - vmin)) * (H - 2 * P);
+    const step = Math.max(1, Math.floor(t.pts.length / 160));
+    const line = t.pts.filter((_, i) => i % step === 0 || i === t.pts.length - 1).map((p, i) => (i ? 'L' : 'M') + x(p.t).toFixed(1) + ' ' + y(p.v).toFixed(1)).join(' ');
+    const band = lo != null ? `<rect x="${P}" y="${y(hi).toFixed(1)}" width="${W - 2 * P}" height="${Math.max(1, y(lo) - y(hi)).toFixed(1)}" class="chart-band"></rect>` : '';
+    const label = `Flow over the last 7 days${t.dir ? ', ' + t.dir : ''}${lo != null ? ', with today\'s typical range shaded' : ''}.`;
+    return `<figure class="chart"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(label)}" preserveAspectRatio="none">${band}<path d="${line}" class="chart-line"></path><circle cx="${x(t1).toFixed(1)}" cy="${y(t.pts[t.pts.length - 1].v).toFixed(1)}" r="3.5" class="chart-dot"></circle></svg><figcaption>Last 7 days${lo != null ? '; shaded band is the typical range for today' : ''}</figcaption></figure>`;
+  }
+
   // ---- The river list (default panel) and the summary at the top.
   async function loadBoard(force = false) {
     const list = [...state.rivers.values()].filter((r) => r.tripSites.length && r.gaugeId);
@@ -179,6 +227,7 @@
     };
     renderSummary();
     renderMine();
+    drawMarkers();
     if (state.view === 'rivers') renderRivers();
   }
 
@@ -219,10 +268,10 @@
     $('panel').innerHTML = `<section class="rivers">
       <p class="eyebrow">Rivers today</p>
       <h2>How each river compares to normal</h2>
-      <p class="muted">Flow against the usual range for ${esc(day(new Date()))}, at the gauge most of the river's launches use. The percent is of the usual flow. Pick a river for its launches and float trips.</p>
+      <p class="muted">Today's flow as a share of what's usual for ${esc(day(new Date()))}. Pick a river for its launches and float trips.</p>
       <ul class="board">${rows.map((x) => `<li><button type="button" class="river-row" data-river="${esc(x.river.name)}"><span class="rr-name">${esc(x.river.name)}<small>${esc([gaugePlace(x.river.gaugeId), plural(x.river.tripSites.length, 'launch', 'launches')].filter(Boolean).join(' · '))}</small></span>${pill(x.read)}</button></li>`).join('')}</ul>
       ${b.rows.length > 10 ? `<button type="button" class="btn" id="more-rivers" aria-expanded="${state.allRivers}">${state.allRivers ? 'Show the top 10' : 'Show all ' + b.rows.length + ' rivers'}</button>` : ''}
-      <p class="fine">Typical means the middle half of past flows for this date; low and high fall below or above it. ${b.ungauged ? esc(plural(b.ungauged, 'more river')) + ' with float trips ' + (b.ungauged === 1 ? 'has' : 'have') + ' no gauge and show on the map only. ' : ''}${esc(RR.DISCLAIMER)}</p>
+      <p class="fine">Typical is the middle half of past flows for this date, read at the gauge most of the river's launches use. ${b.ungauged ? esc(plural(b.ungauged, 'more river')) + ' with float trips ' + (b.ungauged === 1 ? 'has' : 'have') + ' no gauge and show on the map only.' : ''}</p>
       <p class="fine" id="updated">${esc(state.updatedNote)}</p>
     </section>`;
     for (const btn of $('panel').querySelectorAll('.river-row')) btn.addEventListener('click', () => openRiver(btn.dataset.river));
@@ -286,9 +335,15 @@
   }
 
   // ---- Map
+  // Launches with trips take their river's level today; other launches keep their kind.
+  const LEVEL = { typical: '#1f8a5b', low: '#c98a12', 'very-low': '#c98a12', high: '#b8432f', 'very-high': '#b8432f', ice: '#4a87c0' };
+  function riverLevel(s) {
+    const r = s.water?.type === 'river' ? state.rivers.get(s.water.name) : null;
+    return r?.gaugeId && state.board ? readGauge(r.gaugeId).band.key : null;
+  }
   function colorFor(s) {
-    if (state.floats[s.id]) return '#0a6c86';
-    if (s.carryDown || s.kind === 'carry-down' || s.kind === 'put-in-take-out' || s.kind === 'put-in') return '#1f8a5b';
+    if (state.floats[s.id]) return LEVEL[riverLevel(s)] || '#0a6c86';
+    if (s.carryDown || s.kind === 'carry-down' || s.kind === 'put-in-take-out' || s.kind === 'put-in') return '#7a5aa6';
     return s.water?.type === 'river' ? '#6b7f88' : '#9aa9b0';
   }
 
@@ -344,7 +399,7 @@
   }
 
   // ---- Panel pieces
-  function readHtml(gaugeId, read, distanceKm) {
+  function readHtml(gaugeId, read, distanceKm, trend) {
     if (!gaugeId) return '';
     if (!read) return '<p class="muted">Reading the gauge&hellip;</p>';
     const pct = read.band.percentOfMedian != null ? ` (${read.band.percentOfMedian}% of the usual for ${day(new Date())})` : '';
@@ -356,6 +411,8 @@
     return `<div class="read band-${esc(read.band.key)}">
       <p class="read-band"><strong>${esc(read.band.label)}</strong>${esc(pct)}</p>
       ${read.band.paddle ? `<p>${esc(read.band.paddle)}</p>` : ''}
+      ${trend?.dir && read.flow.state === 'fresh' ? `<p class="trend trend-${esc(trend.dir)}"><strong>${esc(trendLine(trend))}</strong></p>` : ''}
+      ${read.flow.state === 'fresh' ? chartHtml(trend, read) : ''}
       ${cfs || last ? `<p class="muted">${esc(cfs || last)}${read.range?.shortRecord ? ' · short gauge record, so the normal range is rough' : ''}</p>` : ''}
       ${temp}
       <p class="fine">${esc(where)} · <a href="https://waterdata.usgs.gov/monitoring-location/USGS-${encodeURIComponent(gaugeId)}/" rel="noopener" data-out="usgs">gauge page</a>${read.tempF == null ? ' · this gauge does not report water temperature' : ''}</p>
@@ -464,7 +521,7 @@
       <h2>${esc(name)}</h2>
       <div class="actions">${saveButton(name)}</div><p class="note" id="panel-note" aria-live="polite"></p>
       <h3>The river today</h3>
-      ${r.gaugeId ? readHtml(r.gaugeId, read) : '<p class="muted">No river gauge on this river, so there is no flow read. Check the river before you launch.</p>'}
+      ${r.gaugeId ? readHtml(r.gaugeId, read, null, trends[r.gaugeId]?.value) : '<p class="muted">No river gauge on this river, so there is no flow read. Check the river before you launch.</p>'}
       <h3>${r.tripSites.length ? 'Launches with float trips' : 'Launches'}</h3>
       <ul class="sites">${list.slice(0, 40).map((id) => { const s = state.byId[id]; return `<li><button type="button" class="site-row" data-id="${esc(id)}"><span>${esc(siteName(s))}</span><small>${state.floats[id] ? esc(plural(state.floats[id].legs.length, 'take-out')) + ' downstream' : esc(KIND[s.kind] || 'Launch')}</small></button></li>`; }).join('')}</ul>
       ${list.length > 40 ? `<p class="fine">${list.length - 40} more on the map.</p>` : ''}
@@ -477,8 +534,13 @@
     const cached = r.gaugeId && state.board && state.live[r.gaugeId] !== undefined ? readGauge(r.gaugeId) : null;
     paint(cached);
     if (scroll) scrollPanel();
+    let read = cached;
     if (r.gaugeId && !cached) {
-      const read = await readFor(r.gaugeId).catch(() => null);
+      read = await readFor(r.gaugeId).catch(() => null);
+      if (state.view === 'river' && state.river === name) paint(read);
+    }
+    if (r.gaugeId && !trends[r.gaugeId]) {
+      await trendFor(r.gaugeId);
       if (state.view === 'river' && state.river === name) paint(read);
     }
   }
@@ -497,7 +559,7 @@
       <p>${esc(ACCESS[s.publicAccess] || ACCESS.unknown)}${link ? ` · <a href="${esc(link)}" rel="noopener" data-out="maps">View in Google Maps</a>` : ''}</p>
       ${detailsHtml(s)}
       <p class="fine">The pin marks the launch, not a checked road or parking entrance. Check the road and access before you drive in.</p>
-      <h3>The river today</h3>${gaugeFor(s) ? readHtml(gaugeFor(s).id, read, gaugeFor(s).distanceKm) : `<p class="muted">No river gauge on this water, so there is no flow read.${s.water?.type === 'river' ? ' Check the river before you launch.' : ''}</p>`}
+      <h3>The river today</h3>${gaugeFor(s) ? readHtml(gaugeFor(s).id, read, gaugeFor(s).distanceKm, trends[gaugeFor(s).id]?.value) : `<p class="muted">No river gauge on this water, so there is no flow read.${s.water?.type === 'river' ? ' Check the river before you launch.' : ''}</p>`}
       ${state.floats[s.id] || s.water?.type === 'river' || !state.floatsOk ? `<h3>Float trips from here</h3>${tripsHtml(s, read)}` : ''}
       ${guideHtml(river)}
       ${feedbackHtml()}
@@ -563,6 +625,10 @@
     if (state.selected !== id) return;
     state.selectedRead = read;
     renderLaunch(s, read);
+    if (read && gaugeFor(s) && !trends[gaugeFor(s).id]) {
+      await trendFor(gaugeFor(s).id);
+      if (state.selected === id && state.view === 'launch') renderLaunch(s, read);
+    }
     if (to && state.floats[id]?.legs.some((l) => l.to === to)) showTakeOut(to, { fit: pan });
   }
 

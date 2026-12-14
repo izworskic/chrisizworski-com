@@ -108,3 +108,14 @@ footer{border-top:1px solid var(--line);background:#fff;margin-top:2rem;padding:
 .mix-key span{display:inline-flex;align-items:center;gap:.35rem}
 .mix-key i{display:inline-block;width:10px;height:10px;border-radius:50%}
 .mix-typical{background:#3cc488}.mix-low{background:#f0b44c}.mix-high{background:#f07a5e}.mix-ice{background:#8cc2f0}.mix-none{background:#7d98a3}
+/* Second pass (2026-12-14): level colors, trend, chart, desktop hero */
+.d-typ{background:#1f8a5b}.d-low{background:#c98a12}.d-high{background:#b8432f}.d-paddle{background:#7a5aa6}
+.legend-head{font-weight:650;color:var(--ink)}
+.trend{margin:.35rem 0}.trend-rising strong{color:#8a2c1d}.trend-falling strong{color:#6e4806}.trend-steady strong{color:#135c3a}
+.chart{margin:.4rem 0 .5rem}
+.chart svg{display:block;width:100%;height:84px;background:#f4f8f9;border-radius:8px}
+.chart-band{fill:#dff3e8}
+.chart-line{fill:none;stroke:var(--river);stroke-width:2;vector-effect:non-scaling-stroke}
+.chart-dot{fill:var(--deep)}
+.chart figcaption{font-size:.8rem;color:var(--muted);margin-top:.2rem}
+@media (min-width:1000px){.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,520px);gap:1.5rem;align-items:center}.hero .answer{margin:0}.hero noscript{grid-column:1/-1}.hero{margin-bottom:1rem}.hero-text .lede{margin-bottom:0}}
