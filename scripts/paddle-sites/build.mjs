@@ -8,12 +8,12 @@
 //   node scripts/paddle-sites/build.mjs --out /tmp/paddle-sites
 import fs from 'node:fs';
 import path from 'node:path';
-import {
+import { waterKey,
   DNR_BAS_LAYER, DNR_WATER_TRAILS_LAYER, OVERPASS, OVERPASS_MIRRORS, USGS_OGC, DNR_FIELDS, DNR_WHERE, MICHIGAN_BBOX,
   overpassQuery, parseDnrFeature, parseOverpass, mergeSites, parseUsgsGauges, matchGauge,
   parseWaterTrails, summarize, checkFloors, reviewSample, overpassIncomplete, normalsUrl, parseNormalsYear, explainNormalsMiss, priorOsmFromPublished, overpassTooSmall, LICENSE,
 } from './lib.mjs';
-import { riversQuery, riverNames, chunk, buildGraph, computeFloats } from './floats.mjs';
+import { riversQuery, riverNames, chunk, buildGraph, computeFloats, parseOplWays } from './floats.mjs';
 
 const PUBLISHED = 'https://raw.githubusercontent.com/izworskic/chrisizworski-com/paddle-sites-data/paddle-sites/';
 const UA = 'chrisizworski.com paddle sites builder (+https://chrisizworski.com/michigan-paddling/)';
@@ -144,36 +144,85 @@ sites.sort((a, b) => a.id.localeCompare(b.id));
 // Piece three: take-outs downstream of each put-in, from OSM river lines. A second, separate
 // Overpass request after the first has finished (public servers allow two at a time).
 let floats = null, floatsStats = null, floatsStale = null, floatsError = null;
-try {
-  const names = riverNames(sites);
-  const elements = [];
-  for (const batch of chunk(names, 30)) {
-    const part = await getJson(OVERPASS, {
-      method: 'POST', body: new URLSearchParams({ data: riversQuery(batch) }).toString(), timeoutMs: 360000, tries: 5, waitMs: 30000,
-      mirrors: OVERPASS_MIRRORS, label: `Overpass rivers (${batch[0]}...)`,
-      check: (j) => (!Array.isArray(j?.elements) || j.elements.length === 0 ? 'no river lines' : null),
-    });
-    elements.push(...part.elements);
-    await sleep(5000);
-  }
-  const graph = buildGraph(elements);
-  ({ floats, stats: floatsStats } = computeFloats(sites, hazards, graph));
-  floatsStats = { riverNames: names.length, ...floatsStats };
-} catch (err) {
-  floatsError = err.message;
-  console.error(`River lines failed: ${err.message}`);
+const ids = new Set(sites.map((x) => x.id));
+async function publishedFloats() {
   try {
     const prev = await getJson(PUBLISHED + 'floats.json', { label: 'published floats.json', tries: 2 });
-    const ids = new Set(sites.map((x) => x.id));
-    floats = {};
+    const out = {};
     for (const [id, f] of Object.entries(prev?.floats ?? {})) {
       if (!ids.has(id)) continue;
       const legs = (f.legs ?? []).filter((l) => ids.has(l.to));
-      if (legs.length) floats[id] = { ...f, legs };
+      if (legs.length) out[id] = { ...f, legs };
     }
-    floatsStale = prev?.generatedAt ?? 'unknown';
+    // Each trip keeps the date it was computed, so carried trips never look newer than they are.
+    for (const f of Object.values(out)) f.computedAt ??= prev?.generatedAt ?? 'unknown';
+    return { floats: out, generatedAt: prev?.generatedAt ?? 'unknown' };
+  } catch (e) { console.error(`No published floats to fall back on: ${e.message}`); return null; }
+}
+const fetchRivers = (batch, tries) => getJson(OVERPASS, {
+  method: 'POST', body: new URLSearchParams({ data: riversQuery(batch) }).toString(), timeoutMs: 180000, tries, waitMs: 30000,
+  mirrors: OVERPASS_MIRRORS, label: `Overpass rivers (${batch[0]}...)`,
+  check: (j) => (!Array.isArray(j?.elements) || j.elements.length === 0 ? 'no river lines' : null),
+});
+// One batch that fails on every server must not drop every trip: set it aside, retry it
+// once after a pause, and carry last week's trips for the rivers that still failed.
+const riverList = riverNames(sites);
+const elements = [];
+let failedBatches = [];
+let riverSource = 'overpass';
+// First choice: the weekly Geofabrik Michigan extract, filtered by osmium in the workflow.
+const opl = process.env.PADDLE_RIVERS_OPL;
+if (opl && fs.existsSync(opl)) {
+  const els = parseOplWays(fs.readFileSync(opl, 'utf8'), riverList);
+  console.log(`River lines from Geofabrik extract: ${els.length} ways`);
+  if (els.length >= 1000) { elements.push(...els); riverSource = 'geofabrik'; }
+  else console.error('Geofabrik extract gave too few river lines; trying Overpass');
+}
+if (!elements.length) {
+  // Fallback: public Overpass, with a time budget so a bad night cannot run the job out of time.
+  const deadline = Date.now() + 20 * 60 * 1000;
+  for (const batch of chunk(riverList, 15)) {
+    if (Date.now() > deadline) { failedBatches.push(batch); continue; }
+    try { elements.push(...(await fetchRivers(batch, 3)).elements); }
+    catch (err) { failedBatches.push(batch); floatsError = err.message; console.error(`River batch set aside: ${err.message}`); }
+    await sleep(5000);
+  }
+  if (failedBatches.length && elements.length && Date.now() < deadline) {
+    await sleep(60000);
+    const still = [];
+    for (const batch of failedBatches) {
+      if (Date.now() > deadline) { still.push(batch); continue; }
+      try { elements.push(...(await fetchRivers(batch, 3)).elements); }
+      catch (err) { still.push(batch); floatsError = err.message; }
+      await sleep(5000);
+    }
+    failedBatches = still;
+  }
+}
+const missedRivers = failedBatches.flat();
+if (elements.length) {
+  ({ floats, stats: floatsStats } = computeFloats(sites, hazards, buildGraph(elements)));
+  const computedAt = new Date().toISOString();
+  for (const f of Object.values(floats)) f.computedAt = computedAt;
+  floatsStats = { riverSource, riverNames: riverList.length, missedRivers: missedRivers.length, ...floatsStats };
+  if (missedRivers.length) {
+    const missed = new Set(missedRivers.map(waterKey));
+    const prev = await publishedFloats();
+    let carried = 0;
+    for (const [id, f] of Object.entries(prev?.floats ?? {})) {
+      if (missed.has(waterKey(f.river)) && !floats[id]) { floats[id] = f; carried++; }
+    }
+    floatsStats.carriedFromLastRun = carried;
+    if (prev) floatsStats.carriedOldest = Object.values(floats).map((f) => f.computedAt).filter((d) => d && d !== computedAt).sort()[0] ?? null;
+  }
+} else {
+  console.error(`River lines failed: ${floatsError}`);
+  const prev = await publishedFloats();
+  if (prev) {
+    floats = prev.floats;
+    floatsStale = prev.generatedAt;
     floatsStats = { reusedFrom: floatsStale, putInsWithTakeOuts: Object.keys(floats).length };
-  } catch (e2) { console.error(`No published floats to fall back on: ${e2.message}`); }
+  }
 }
 
 const problems = checkFloors({ dnr: dnrSites.length, osm: osmSites.length, gauges: gauges.length, trails: trails.features.length });
@@ -191,7 +240,7 @@ const index = {
   osm: prior ? { stale: true, reusedFrom: prior.generatedAt } : { stale: false },
   inputs: { dnrLaunches: dnrSites.length, osmAccessPoints: osmSites.length, usgsStreamSites: locations.features.length, usgsFlowSeries: latest.features.length },
   summary: { ...summary, gaugesWithNormals: normalsCount, gaugesWithoutNormals: normalsFailed.length, floats: floatsStats },
-  floats: !floats ? { available: false, error: floatsError } : floatsStale ? { available: true, stale: true, reusedFrom: floatsStale } : { available: true, stale: false },
+  floats: !floats ? { available: false, error: floatsError } : floatsStale ? { available: true, stale: true, reusedFrom: floatsStale } : { available: true, stale: false, missedRivers: missedRivers.length ? missedRivers : undefined },
   floors: problems.length ? { ok: false, problems } : { ok: true },
   review: { ...reviewSample(sites, gauges), normalsMissed: normalsFailed.reduce((m, x) => { m[x.reason] = (m[x.reason] ?? 0) + 1; return m; }, {}), normalsMissedSample: normalsFailed.slice(0, 8) },
   sources: {

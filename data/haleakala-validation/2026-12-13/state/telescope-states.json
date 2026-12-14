@@ -1,0 +1,108 @@
+{
+  "ogg.clma.0m4a": [
+    {
+      "telescope": "ogg.clma.0m4a",
+      "event_type": "NOT_OK_TO_OPEN",
+      "event_reason": "Weather: Sky transparency too low: all sky cloud monitor",
+      "start": "2026-12-13T16:22:39Z",
+      "end": "2026-12-13T16:37:42.427000Z"
+    },
+    {
+      "telescope": "ogg.clma.0m4a",
+      "event_type": "AVAILABLE",
+      "event_reason": "Available for scheduling",
+      "start": "2026-12-13T16:37:42.427000Z",
+      "end": "2026-12-13T16:56:41.484000Z"
+    },
+    {
+      "telescope": "ogg.clma.0m4a",
+      "event_type": "ENCLOSURE_INTERLOCK",
+      "event_reason": "Enclosure: Interlocked(ENCLOSURE_FLAPPING)",
+      "start": "2026-12-13T16:56:41.484000Z",
+      "end": "2026-12-13T17:12:39Z"
+    }
+  ],
+  "ogg.clma.0m4b": [
+    {
+      "telescope": "ogg.clma.0m4b",
+      "event_type": "NOT_OK_TO_OPEN",
+      "event_reason": "Weather: Sky transparency too low: all sky cloud monitor",
+      "start": "2026-12-13T16:22:39Z",
+      "end": "2026-12-13T16:37:42.426000Z"
+    },
+    {
+      "telescope": "ogg.clma.0m4b",
+      "event_type": "AVAILABLE",
+      "event_reason": "Available for scheduling",
+      "start": "2026-12-13T16:37:42.426000Z",
+      "end": "2026-12-13T16:56:41.285000Z"
+    },
+    {
+      "telescope": "ogg.clma.0m4b",
+      "event_type": "ENCLOSURE_INTERLOCK",
+      "event_reason": "Enclosure: Interlocked(ENCLOSURE_FLAPPING)",
+      "start": "2026-12-13T16:56:41.285000Z",
+      "end": "2026-12-13T17:12:39Z"
+    }
+  ],
+  "ogg.clma.0m4c": [
+    {
+      "telescope": "ogg.clma.0m4c",
+      "event_type": "NOT_OK_TO_OPEN",
+      "event_reason": "Weather: Sky transparency too low: all sky cloud monitor",
+      "start": "2026-12-13T16:22:39Z",
+      "end": "2026-12-13T16:37:42.427000Z"
+    },
+    {
+      "telescope": "ogg.clma.0m4c",
+      "event_type": "AVAILABLE",
+      "event_reason": "Available for scheduling",
+      "start": "2026-12-13T16:37:42.427000Z",
+      "end": "2026-12-13T16:56:41.291000Z"
+    },
+    {
+      "telescope": "ogg.clma.0m4c",
+      "event_type": "ENCLOSURE_INTERLOCK",
+      "event_reason": "Enclosure: Interlocked(ENCLOSURE_FLAPPING)",
+      "start": "2026-12-13T16:56:41.291000Z",
+      "end": "2026-12-13T17:12:39Z"
+    }
+  ],
+  "ogg.clma.2m0a": [
+    {
+      "telescope": "ogg.clma.2m0a",
+      "event_type": "NOT_OK_TO_OPEN",
+      "event_reason": "Weather: Sky transparency too low: all sky cloud monitor",
+      "start": "2026-12-13T16:22:39Z",
+      "end": "2026-12-13T16:37:42.410000Z"
+    },
+    {
+      "telescope": "ogg.clma.2m0a",
+      "event_type": "AVAILABLE",
+      "event_reason": "Available for scheduling",
+      "start": "2026-12-13T16:37:42.410000Z",
+      "end": "2026-12-13T16:38:01.915000Z"
+    },
+    {
+      "telescope": "ogg.clma.2m0a",
+      "event_type": "NOT_AVAILABLE",
+      "event_reason": "Unknown",
+      "start": "2026-12-13T16:38:01.915000Z",
+      "end": "2026-12-13T16:39:56.230000Z"
+    },
+    {
+      "telescope": "ogg.clma.2m0a",
+      "event_type": "AVAILABLE",
+      "event_reason": "Available for scheduling",
+      "start": "2026-12-13T16:39:56.230000Z",
+      "end": "2026-12-13T16:56:43.014000Z"
+    },
+    {
+      "telescope": "ogg.clma.2m0a",
+      "event_type": "ENCLOSURE_INTERLOCK",
+      "event_reason": "Enclosure: Interlocked(ENCLOSURE_FLAPPING)",
+      "start": "2026-12-13T16:56:43.014000Z",
+      "end": "2026-12-13T17:12:39Z"
+    }
+  ]
+}

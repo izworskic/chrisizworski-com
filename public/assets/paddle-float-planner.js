@@ -70,7 +70,7 @@
         hazards: (leg.hazards ?? []).map((h) => ({ kind: h.kind, name: h.name ?? null, miles: round1(h.km / KM_PER_MILE), advice: HAZARD[h.kind] ?? 'Hazard: take out above it.' })),
       };
     });
-    return { river: entry.river ?? null, sunset: set, legs, flowNote: flowNote(read), pace: '2 to 3 mph', disclaimer: 'River miles follow OpenStreetMap river lines; times are a 2 to 3 mph range, not a promise. Downed trees, private land and portage trails are not mapped here. Not a boating-safety rating.' };
+    return { river: entry.river ?? null, computedAt: entry.computedAt ?? null, sunset: set, legs, flowNote: flowNote(read), pace: '2 to 3 mph', disclaimer: 'River miles follow OpenStreetMap river lines; times are a 2 to 3 mph range, not a promise. Downed trees, private land and portage trails are not mapped here. Not a boating-safety rating.' };
   }
 
   const api = { FLOATS_URL, PACE, sunset, planFloats, flowNote };

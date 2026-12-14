@@ -1,14 +1,13 @@
 {
   "schema": "paddle-sites/v1",
-  "generatedAt": "2026-12-14T03:40:46.902Z",
-  "buildSeconds": 1245,
+  "generatedAt": "2026-12-14T11:31:01.666Z",
+  "buildSeconds": 614,
   "osm": {
-    "stale": true,
-    "reusedFrom": "2026-12-13T15:09:41.547Z"
+    "stale": false
   },
   "inputs": {
     "dnrLaunches": 1153,
-    "osmAccessPoints": 1715,
+    "osmAccessPoints": 3005,
     "usgsStreamSites": 7875,
     "usgsFlowSeries": 803
   },
@@ -39,7 +38,7 @@
     "riverSitesWithGauge": 689,
     "riverSites": 921,
     "osmFoldedIntoDnr": 1206,
-    "osmPrivateDropped": 0,
+    "osmPrivateDropped": 84,
     "hazards": 911,
     "hazardsByKind": {
       "weir": 191,
@@ -65,11 +64,20 @@
     ],
     "gaugesWithNormals": 223,
     "gaugesWithoutNormals": 88,
-    "floats": null
+    "floats": {
+      "riverSource": "geofabrik",
+      "riverNames": 205,
+      "missedRivers": 0,
+      "riverEdges": 283321,
+      "sitesPlaced": 793,
+      "hazardsPlaced": 302,
+      "putInsWithTakeOuts": 564,
+      "legs": 4384
+    }
   },
   "floats": {
-    "available": false,
-    "error": "Overpass rivers (Little Muskegon River...): not JSON: <?xml version=\"1.0\" encoding=\"UTF-8\"?> <!DOCTYPE html PUBLIC \"-//W3C//DTD XHTML 1.0 Strict//EN\" \"http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd\"> <html xmlns=\"http://www.w3.org/1999/xhtml\" xml:lang"
+    "available": true,
+    "stale": false
   },
   "floors": {
     "ok": true
