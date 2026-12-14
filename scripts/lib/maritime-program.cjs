@@ -6,6 +6,11 @@ function planProgram(p,registry,rules,research,history,execution,baseline,exists
  const loc=arr(p.locations),cand=arr(p.candidates),queue=arr(p.queue),locIds=new Set(loc.map(x=>x.id)),candIds=new Set(cand.map(x=>x.id)),qids=new Set(queue.map(x=>x.id)),byId=new Map(queue.map(x=>[x.id,x])),sources=arr(rules.researchSources),sourceIds=unique(sources.map(x=>x.id),"source"),obs=arr(research.observations);
  check(rules.version===1&&research.version===1&&history.version===1&&execution.version===1,"Unsupported program schema version");
  check(integer(rules.maxAttempts,1,10)&&integer(rules.maxMinutes,1,240)&&integer(rules.maxContextAgeMinutes,1,60)&&integer(rules.maxSuggestions,1,20),"Invalid execution bounds");
+ const bands=arr(rules.priorityBands),bandByItem=new Map();
+ check(bands.length>0,"Missing priority bands");
+ unique(bands.map(b=>b.id),"priority band");
+ for(const [i,b] of bands.entries()){check(str(b.id)&&Array.isArray(b.items)&&b.items.length>0,"Invalid priority band "+b.id);for(const id of arr(b.items)){check(qids.has(id)&&!bandByItem.has(id),"Invalid/duplicate priority band item "+id);bandByItem.set(id,i)}}
+ for(const id of qids)check(bandByItem.has(id),"Missing priority band for "+id);
  for(const s of sources)check(typeof s.url==="string"&&/^https:\/\/[a-z0-9.-]+(?:\/|$)/i.test(s.url)&&str(s.purpose),"Invalid research source "+s.id);
  unique(obs.map(x=>x.id),"observation");
  const norm=x=>String(x||"").toLowerCase().replace(/[^a-z0-9]/g,"");
@@ -83,16 +88,16 @@ function planProgram(p,registry,rules,research,history,execution,baseline,exists
    else if(!active||(cp&&active.number!==cp.pr))why.push("owning PR mismatch; verify ownership, do not restart or duplicate");
    if(why.length===0){
     const needsReconcile=!cp||active.head!==cp.head;
-    dispositions.push({id:q.id,state:needsReconcile?"reconcile":"resume",reasons:needsReconcile?["Same owning PR: inspect intervening changes or recover first checkpoint, then continue; no checkpoint-only commit needed."]:[],priority:q.impact*q.confidence/q.effort,checkpoint:cp||null,liveHead:active.head,pr:active.number,scope:rules.scopes[q.id]});
+    dispositions.push({id:q.id,state:needsReconcile?"reconcile":"resume",reasons:needsReconcile?["Same owning PR: inspect intervening changes or recover first checkpoint, then continue; no checkpoint-only commit needed."]:[],priority:q.impact*q.confidence/q.effort,priorityBand:bands[bandByItem.get(q.id)]?.id,checkpoint:cp||null,liveHead:active.head,pr:active.number,scope:rules.scopes[q.id]});
    }
    else dispositions.push({id:q.id,state:"hold",reasons:why,priority:0,checkpoint:cp||null});
    continue;
   }
   if(q.state!=="ready"&&!why.length)why.push("not ready");
   if(contextValid&&open.length>=context.prCap)why.push("PR cap reached");
-  dispositions.push({id:q.id,state:why.length?"hold":contextValid?"eligible":"advisory",reasons:why,priority:why.length?0:q.impact*q.confidence/q.effort,scope:rules.scopes[q.id]});
+  dispositions.push({id:q.id,state:why.length?"hold":contextValid?"eligible":"advisory",reasons:why,priority:why.length?0:q.impact*q.confidence/q.effort,priorityBand:bands[bandByItem.get(q.id)]?.id,scope:rules.scopes[q.id]});
  }
- const ranked=dispositions.filter(x=>["resume","reconcile","eligible","advisory"].includes(x.state)).sort((a,b)=>(["resume","reconcile"].includes(a.state)?0:1)-(["resume","reconcile"].includes(b.state)?0:1)||b.priority-a.priority||a.id.localeCompare(b.id));
+ const ranked=dispositions.filter(x=>["resume","reconcile","eligible","advisory"].includes(x.state)).sort((a,b)=>bandByItem.get(a.id)-bandByItem.get(b.id)||(["resume","reconcile"].includes(a.state)?0:1)-(["resume","reconcile"].includes(b.state)?0:1)||b.priority-a.priority||a.id.localeCompare(b.id));
  if(baseline.errors?.length)errors.push("Base inventory failed reconciliation");
  const next=errors.length?null:ranked[0]||null;
  return {errors,scout:{observations:scout,network:registryLeads,unclassified,newCount:scout.filter(x=>x.classification==="new-candidate").length,overlapCount:scout.filter(x=>x.classification==="overlap-research").length},capability:transfer,history:{entries:entries.length,previous:last?.id||null,comparison:compare,countsDelta:last?{locations:baseline.sourceLocations-last.counts.locations,hub:baseline.hubLocations-last.counts.hub,candidates:baseline.candidates-last.counts.candidates}:null},controller:{context:contextValid?"fresh-input-not-authorization":"advisory-only",next,ranked:ranked.slice(0,rules.maxSuggestions),dispositions,bounds:{attempts:rules.maxAttempts,minutes:rules.maxMinutes},note:"One bounded work item, existing governance, live PR claims and owner authorization still control; no writes or network calls."},continuity:{checkpoints:arr(execution.checkpoints).length,unfinished:[...lastByItem.values()].filter(x=>x.phase!=="done"),note:"Resume the same owning PR; inspect intervening changes if head advanced. Checkpoints identify evidence commits, not the commits that record them."}};

@@ -1086,13 +1086,13 @@
     {
       "id": "M-02",
       "stream": "expansion",
-      "title": "Qualify next five ports",
+      "title": "Qualify next port and prepare build-ready product",
       "state": "ready",
       "impact": 5,
       "confidence": 3,
       "effort": 2,
       "evidence": "candidate inventory; actual demand/coverage unknown",
-      "deliverable": "One bounded evidence packet at a time; no build until qualified"
+      "deliverable": "One candidate at a time; use existing evidence; prototype useful nonpublic features while resolving launch prerequisites; rotate on blocker, never publish an unqualified port"
     },
     {
       "id": "M-03",
@@ -1103,7 +1103,7 @@
       "confidence": 4,
       "effort": 2,
       "evidence": "public/assets/freighters-waterways.js",
-      "deliverable": "One useful visitor handoff; no duplicate intent"
+      "deliverable": "Bundle remaining handoffs with substantive product work where practical; standalone only after expansion and prediction priorities are unavailable"
     },
     {
       "id": "M-04",
@@ -1125,7 +1125,7 @@
       "confidence": 4,
       "effort": 1,
       "evidence": "Product Engineering OS private measurement",
-      "deliverable": "Authorized private measures; public direction only"
+      "deliverable": "Measure opportunistically when authorized data is accessible; unavailable data never blocks product work"
     },
     {
       "id": "M-06",
@@ -1142,12 +1142,12 @@
       "id": "M-07",
       "stream": "expansion",
       "title": "Build highest-qualified missing port",
-      "state": "blocked",
+      "state": "ready",
       "impact": 5,
       "confidence": 2,
       "effort": 3,
       "evidence": "M-02 and EXPAND criteria",
-      "deliverable": "One approved qualified location"
+      "deliverable": "One individually qualified approved location; connect to existing hub in same release; repeat for next qualified port"
     },
     {
       "id": "M-08",
