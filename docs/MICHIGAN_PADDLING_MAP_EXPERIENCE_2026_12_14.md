@@ -96,6 +96,18 @@ Candidate (this branch): U 92, D 91, V 88, I 91, C 89, R 92. EVS 90.6; every dim
 
 Vetoes: all clear on the candidate. Missing-data dominance cleared by best-gauge choice and sorting rivers without a comparison last. Map afterthought: no, the map highlights the chosen river and take-out. Misleading certainty: bands are described as descriptive, with the gauge, its distance and the reading time.
 
+## Second pass (owner: "one more pass", Dec 14 8:08 AM)
+
+Changes, each aimed at the lowest scores (V 88, C 89):
+- Launch dots with float trips now take their river's level today (typical green, low amber, high red, no reading teal), so the map itself answers where the water is normal. Other launches keep their kind; canoe and kayak moved to purple so it no longer reads as "typical". Legend says both.
+- River and launch views show a seven-day flow line from USGS 15-minute data with today's typical range shaded, and a plain rising, falling or steady line (24-hour change beyond 10 percent). One extra USGS request per opened river; hidden when the gauge is not current or the request fails.
+- Desktop header puts the title and the statewide answer side by side, so the answer, the colored map and the river list all sit in the first screen at 1440 px.
+- River list wording cut to one sentence; the gauge note moved to the fine print; the duplicate safety disclaimer dropped from the list (it stays with each read and at the foot of the page).
+
+CI browser run on the new head (Dec 14, about 8:00 AM readings): all four widths pass; the Grand River view shows "Steady over the last 24 hours." with the chart; Keystone Landing shows the Au Sable above its typical range at 124% with its chart.
+
+Rescore (same-agent, non-blind): U 93, D 92, V 91, I 92, C 90, R 92. EVS 91.9, up from 90.6. All vetoes clear.
+
 ## Engineering three-hat (risk: moderate)
 
 - White: unit tests (paddle engines and page, 49 pass), CI browser QA at four widths, hub benchmarks for SERP length, canonical indexing, sitemap, tool network, SEO and boat launches pass. All PR checks are green on the final head; the freshness check, which is not a merge gate, still flags /synced-national-tools/ from main.
