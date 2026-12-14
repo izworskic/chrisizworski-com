@@ -154,6 +154,8 @@ async function publishedFloats() {
       const legs = (f.legs ?? []).filter((l) => ids.has(l.to));
       if (legs.length) out[id] = { ...f, legs };
     }
+    // Each trip keeps the date it was computed, so carried trips never look newer than they are.
+    for (const f of Object.values(out)) f.computedAt ??= prev?.generatedAt ?? 'unknown';
     return { floats: out, generatedAt: prev?.generatedAt ?? 'unknown' };
   } catch (e) { console.error(`No published floats to fall back on: ${e.message}`); return null; }
 }
@@ -200,6 +202,8 @@ if (!elements.length) {
 const missedRivers = failedBatches.flat();
 if (elements.length) {
   ({ floats, stats: floatsStats } = computeFloats(sites, hazards, buildGraph(elements)));
+  const computedAt = new Date().toISOString();
+  for (const f of Object.values(floats)) f.computedAt = computedAt;
   floatsStats = { riverSource, riverNames: riverList.length, missedRivers: missedRivers.length, ...floatsStats };
   if (missedRivers.length) {
     const missed = new Set(missedRivers.map(waterKey));
@@ -209,7 +213,7 @@ if (elements.length) {
       if (missed.has(waterKey(f.river)) && !floats[id]) { floats[id] = f; carried++; }
     }
     floatsStats.carriedFromLastRun = carried;
-    if (prev) floatsStats.carriedFrom = prev.generatedAt;
+    if (prev) floatsStats.carriedOldest = Object.values(floats).map((f) => f.computedAt).filter((d) => d && d !== computedAt).sort()[0] ?? null;
   }
 } else {
   console.error(`River lines failed: ${floatsError}`);
