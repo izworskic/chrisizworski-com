@@ -345,15 +345,22 @@ export function parseUsgsGauges(locationsJson, latestJson, now = Date.now()) {
 
 // A site reads a gauge only when the gauge is on the same named river and within reach.
 // Nearest-by-distance alone would hand a Manistee put-in the Pine River gauge.
-export function matchGauge(site, gauges, { maxKm = 60 } = {}) {
+// Same river within maxKm. A gauge that reported in the last week beats a closer one that has
+// gone quiet (some Michigan gauges stopped decades ago, such as the Au Sable at Grayling in
+// 1993); a gauge with no flow for over a year is never used.
+export function matchGauge(site, gauges, { maxKm = 60, now = Date.now() } = {}) {
   if (site.water?.type !== 'river' || !site.water.name) return null;
   const key = waterKey(site.water.name);
   if (!key) return null;
-  let best = null;
+  let best = null, bestRank = Infinity;
   for (const g of gauges) {
     if (!g.river || waterKey(g.river) !== key) continue;
+    const last = g.lastFlowAt ? Date.parse(g.lastFlowAt) : NaN;
+    if (Number.isFinite(last) && now - last > 365 * 86400000) continue;
     const d = haversineKm(site, g);
-    if (d <= maxKm && (!best || d < best.distanceKm)) best = { id: g.id, distanceKm: Math.round(d * 10) / 10, match: 'same-river' };
+    if (d > maxKm) continue;
+    const rank = (g.reportingRecently === false ? 1000 : 0) + d;
+    if (rank < bestRank) { bestRank = rank; best = { id: g.id, distanceKm: Math.round(d * 10) / 10, match: 'same-river' }; }
   }
   return best;
 }

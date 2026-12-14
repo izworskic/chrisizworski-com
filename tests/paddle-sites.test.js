@@ -230,3 +230,15 @@ test('an Overpass server that answers with almost nothing is treated as failed, 
   assert.equal(overpassTooSmall({}), true);
   assert.equal(overpassTooSmall({ elements: Array(1500).fill({}) }), false);
 });
+
+test('a gauge that still reports beats a closer one that stopped, and a long-dead gauge is never used', () => {
+  const now = Date.parse('2026-12-14T12:00:00Z');
+  const site = { lat: 44.66, lon: -84.6, water: { name: 'Au Sable River', type: 'river' } };
+  const grayling = { id: '04135500', river: 'AU SABLE RIVER', lat: 44.6597, lon: -84.7125, lastFlowAt: '1993-10-01T03:00:00Z', reportingRecently: false };
+  const redOak = { id: '04136000', river: 'AU SABLE RIVER', lat: 44.677, lon: -84.2925, lastFlowAt: '2026-12-14T11:00:00Z', reportingRecently: true };
+  const quiet = { id: '04999999', river: 'AU SABLE RIVER', lat: 44.661, lon: -84.61, lastFlowAt: '2026-11-20T00:00:00Z', reportingRecently: false };
+  assert.equal(matchGauge(site, [grayling, redOak], { now }).id, '04136000');
+  assert.equal(matchGauge(site, [grayling], { now }), null);
+  assert.equal(matchGauge(site, [quiet, redOak], { now }).id, '04136000');
+  assert.equal(matchGauge(site, [quiet], { now }).id, '04999999', 'a gauge quiet for weeks is still better than none');
+});
