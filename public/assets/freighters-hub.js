@@ -41,7 +41,10 @@
       shoreText:"Compare documented public viewing locations on both sides of the river, then check access and ship reports."},
     toledo: {name:"Toledo / Maumee River", shore:"/toledo-freighter-watch/", location:"Middlegrounds Metropark",
       track:"Check Toledo’s own recent vessel reports and river landmarks. A report is not a promised arrival.",
-      shoreText:"Compare public riverfront viewing spots on the Toledo guide and check report times before leaving."}
+      shoreText:"Compare public riverfront viewing spots on the Toledo guide and check report times before leaving."},
+    marquette: {name:"Marquette Upper Harbor", shore:"/marquette-ore-dock/", location:"Presque Isle Park entrance off Lakeshore Boulevard",
+      track:"Check recent ore boat reports near the working Upper Harbor dock. A nearby report does not confirm loading or an arrival.",
+      shoreText:"Look south across Upper Harbor from the public Presque Isle Park entrance, not from the industrial dock or the historic Lower Harbor dock. Confirm park access before visiting."}
   };
   const aliases = {
     soo:["soo","soo locks","sault ste marie","st marys river"], duluth:["duluth","superior","canal park","duluth ship canal"],
@@ -51,7 +54,8 @@
     cuyahoga:["cuyahoga","cleveland","scranton flats","wendy park","rivergate park","heritage park"],
     welland:["welland","st catharines","thorold","lock 3","lock 7","port colborne","niagara"],
     seaway:["st lawrence","seaway","eisenhower lock","iroquois point","massena","montreal"],
-    toledo:["toledo","maumee","middlegrounds metropark"]
+    toledo:["toledo","maumee","middlegrounds metropark"],
+    marquette:["marquette","marquette upper harbor","presque isle park marquette","presque isle park"]
   };
   const normalize = value => String(value).normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim();
   function matchingPlaces(value) {
