@@ -1058,7 +1058,7 @@
     },
     {
       "name": "Freighter Weekly (paused)",
-      "evidence": "data/freighter-weekly/episodes.json (historical metadata only)"
+      "evidence": "data/freighter-weekly/episodes.json"
     },
     {
       "name": "Vessel biographies",
