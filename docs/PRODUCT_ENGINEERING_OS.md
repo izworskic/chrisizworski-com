@@ -65,7 +65,7 @@ Every growth session, by any agent, any size:
 | **DEPTH** | A strong landing page where visitors leave after one page | Situational handoffs to the next owned decision, carrying place and date (`tool-handoffs`) | Pages per visit |
 | **RETURN** | A page people need again and again (daily schedules, live conditions) that gives them no reason to come back | Return contract first (`return-visit-design`), then the smallest return feature that fits: saved places that open straight to their spots (`my-spots-offline`), calendar or feed alerts (`condition-alerts`), share links that reopen the same answer (`share-and-embed`). No push notifications. Measure with `return-metrics` | Visits per visitor |
 | **YIELD** | A revenue-per-pageview gain is available: network eligibility, layout | Network application (owner step), placement rules (never split tool cards, no ad-intent links), Auto ads policy | RPM |
-| **EXPAND** | Demand no existing page can capture | New page or tool, only with: demand evidence (GSC queries or autocomplete, labelled as such), a realistic ranking path, national or large-region reach (Michigan-only needs a stated reason), no existing page owning the intent, and a 90-day kill rule. Use `opportunity-scout`, then Experience Investment | New impressions |
+| **EXPAND** | Demand no existing page can capture | New page or tool, only with: demand evidence (GSC queries, or a Google Trends estimate from `npm run demand:trends` showing the core query at 10,000+ U.S. searches a day at least in season; autocomplete finds phrasings but is not demand evidence), a realistic ranking path, national or large-region reach (Michigan-only needs a stated reason), no existing page owning the intent, and a 90-day kill rule. Use `opportunity-scout`, then Experience Investment | New impressions |
 
 ## Choosing what to work on
 
@@ -357,7 +357,7 @@ Added 2026-11-25 for choosing what to build and helping visitors find and pass o
 
 | Skill | Select when | Required output | Routing |
 | --- | --- | --- | --- |
-| [search-demand](../.agents/skills/search-demand/SKILL.md) | Choosing pages or tools from Search Console evidence, 404s, sitemap errors | Ranked evidence table with actions, or NOT MEASURED | When search demand, 404s or sitemap health is in question; read-only |
+| [search-demand](../.agents/skills/search-demand/SKILL.md) | Choosing pages or tools from Search Console evidence, sizing new-tool demand with Google Trends, 404s, sitemap errors | Ranked evidence table with actions, Trends daily-search estimates against the 10k/day bar, or NOT MEASURED | When search demand, 404s or sitemap health is in question; read-only |
 | [opportunity-scout](../.agents/skills/opportunity-scout/SKILL.md) | Choosing the next tool or vetting a new tool idea | Existing-answer check, then three briefs scored using the registry bestFitScoring or a rejection | Before experience-investment on any new tool |
 | [share-and-embed](../.agents/skills/share-and-embed/SKILL.md) | Share links with state, Open Graph images, embeddable widgets | Stateful links, static share images, noindex embed with ads exception | When external sharing or embedding is useful; not internal handoffs |
 | [search-image-preview](../.agents/skills/search-image-preview/SKILL.md) | Large Google Search or Discover thumbnails for approved public canonicals | Representative image, page-only metadata, noindex controls and measurement plan | Candidate; [fresh-context evaluation](skill-evals/search-image-preview.md) pending, not a new mandatory gate |
