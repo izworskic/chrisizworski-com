@@ -481,6 +481,46 @@
    "href": "/big-island-snorkel/"
   },
   {
+   "id": "big-island-beach-day",
+   "title": "Big Island Beach Day",
+   "tags": "beach big island hawaii hawaiʻi kona kohala hilo puna kau coast surf waves wind swim calm water high surf advisory family",
+   "place": "Every coast · Big Island, Hawaiʻi",
+   "kind": "Live beach decision",
+   "description": "Find which Big Island coast has calm water today, with one call per coast from the surf forecast, high surf alerts, the wave model and the wind.",
+   "months": "1,2,3,4,5,6,7,8,9,10,11,12",
+   "href": "/national-tools/big-island-beach-day/"
+  },
+  {
+   "id": "kona-manta-ray-night",
+   "title": "Kona Manta Ray Night Snorkel",
+   "tags": "manta ray night snorkel dive kona big island hawaii hawaiʻi keauhou manta heaven garden eel cove boat tour swell wind rain calm",
+   "place": "Kona coast · Big Island, Hawaiʻi",
+   "kind": "Night snorkel decision",
+   "description": "Check whether the sea is calm enough for a Kona manta ray night snorkel, with swell, wind, rain and alerts at both manta sites and the calmest of the next four nights.",
+   "months": "1,2,3,4,5,6,7,8,9,10,11,12",
+   "href": "/national-tools/kona-manta-ray-night/"
+  },
+  {
+   "id": "mauna-kea-tonight",
+   "title": "Mauna Kea Stargazing Tonight",
+   "tags": "mauna kea maunakea stargazing stars night sky telescope summit visitor station road open clouds moon astronomy big island hawaii hawaiʻi",
+   "place": "Maunakea · Big Island, Hawaiʻi",
+   "kind": "Stargazing decision",
+   "description": "Get one go or no-go call for a Mauna Kea evening: whether the summit road is open, whether the summit and Visitor Station will be clear, and how bright the moon is.",
+   "months": "1,2,3,4,5,6,7,8,9,10,11,12",
+   "href": "/national-tools/mauna-kea-tonight/"
+  },
+  {
+   "id": "kilauea-episode-watch",
+   "title": "Kīlauea Next Episode Watch",
+   "tags": "kilauea kīlauea eruption episode fountaining lava forecast window usgs hvo halemaumau summit weather big island hawaii hawaiʻi",
+   "place": "Hawaiʻi Volcanoes National Park · Hawaiʻi",
+   "kind": "Eruption timing",
+   "description": "See whether Kīlauea is erupting and when the next lava fountaining episode is forecast, with the USGS window, summit weather by the hour and how often episodes have started.",
+   "months": "1,2,3,4,5,6,7,8,9,10,11,12",
+   "href": "/national-tools/kilauea-episode-watch/"
+  },
+  {
    "id": "haleakala-sunrise",
    "title": "Haleakalā Sunrise Conditions & Planner",
    "tags": "live destination decision haleakala maui hawaii sunrise summit weather reservation hawaii maui haleakala sunrise summit weather reservation volcano island big island kilauea eruption lava hvo",
