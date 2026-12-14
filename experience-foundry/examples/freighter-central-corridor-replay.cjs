@@ -15,6 +15,7 @@ function harness(ready=true){
  return {node,radio,tab,find(q){if(!has('finder-query'))return;node('finder-query').value=q;node('finder-search-go').fire('click')},choose(id){node('corridor').value=id;node('corridor').fire('change')}};
 }
 const destinations=[['Chicago','calumet','/calumet-freighter-watch/','95th Street',/Calumet River/],['Cleveland','cuyahoga','/cuyahoga-freighter-watch/','Scranton Flats',/Cuyahoga/],['Lock 3','welland','/welland-canal/','Lock 3',/Welland Canal/],['Iroquois Point','seaway','/st-lawrence-seaway/','Iroquois Point',/St\. Lawrence Seaway/]];
+destinations.push(['Maumee River','toledo','/toledo-freighter-watch/','Middlegrounds Metropark',/Toledo/]);
 const results=destinations.map(([q,id,url,place,name])=>{
  const x=harness();x.find(q);const selected=x.node('corridor').value,track=x.node('finder-go').href;
  x.radio.value='shore';x.radio.fire('change');const shore=x.node('finder-go').href,reason=x.node('finder-reason').textContent;
@@ -27,7 +28,7 @@ const x=harness();x.find('Cleveland');const before=x.node('corridor').value;x.fi
 add('ambiguous-and-unknown',before==='cuyahoga'&&after===before&&x.node('corridor').value===before&&/More than one/.test(ambiguous)&&/No matching/.test(unknown),JSON.stringify({before,after,ambiguous,unknown}));
 const cards=[...html.matchAll(/<article class="corridor-card">([\s\S]*?)<\/article>/g)];
 const maps=cards.map(([,card])=>[...card.matchAll(/class="corridor-maps" href="([^"]+)"/g)].map(([,href])=>new URL(href.replaceAll('&amp;','&'))));
-add('static-public-place-links',cards.length===10&&maps.every(group=>group.length&&group.every(u=>u.hostname==='www.google.com'&&u.pathname==='/maps/search/'&&u.searchParams.get('query')&&/[a-z]/i.test(u.searchParams.get('query')))),JSON.stringify({cards:cards.length,links:maps.map(g=>g.length)}));
+add('static-public-place-links',cards.length===11&&maps.every(group=>group.length&&group.every(u=>u.hostname==='www.google.com'&&u.pathname==='/maps/search/'&&u.searchParams.get('query')&&/[a-z]/i.test(u.searchParams.get('query')))),JSON.stringify({cards:cards.length,links:maps.map(g=>g.length)}));
 const preserved=[true,false].map(ready=>{const x=harness(ready);x.choose('duluth');let prevented=false;x.node('finder-go').fire('click',{preventDefault(){prevented=true}});return {ready,prevented,clicked:!!x.tab.clicked,href:x.node('finder-go').href};});
 add('existing-map-and-fallback',preserved.every(x=>x.ready===x.prevented&&x.ready===x.clicked&&x.href==='/great-lakes-freighter-tracking/#duluth'),JSON.stringify(preserved));
 const g=harness();g.radio.value='news';g.radio.fire('change');
