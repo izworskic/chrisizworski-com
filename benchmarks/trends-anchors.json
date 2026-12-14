@@ -1,0 +1,12 @@
+{
+  "description": "Calibration for scripts/trends-demand.mjs. Anchors are queries with published U.S. monthly search volumes (12-month averages from third-party keyword tools); bridges are smaller generic queries calibrated against the anchor in each run, so their volumes are never hard-coded. Refresh an anchor when its source republishes; keep the source and date with every number.",
+  "geo": "US",
+  "window": "today 12-m",
+  "anchors": [
+    {"term": "connections hint", "monthlySearches": 5620000, "source": "Ahrefs, Top Google Searches (US)", "url": "https://ahrefs.com/blog/top-google-searches/", "retrieved": "2026-12-14"},
+    {"term": "nba scores", "monthlySearches": 5760000, "source": "Ahrefs, Top Google Searches (US)", "url": "https://ahrefs.com/blog/top-google-searches/", "retrieved": "2026-12-14"},
+    {"term": "ups tracking", "monthlySearches": 9140000, "source": "SE Ranking, 100 Most Popular Google Searches in 2025 (US)", "url": "https://seranking.com/blog/top-google-searches/", "retrieved": "2026-12-14"}
+  ],
+  "bridges": ["thesaurus", "morse code translator", "braille alphabet"],
+  "bridgeNotes": "Chosen 2026-12-14 as steady, unambiguous reference queries roughly 3x, 30x and 170x smaller than the primary anchor in U.S. Google Trends. Each is recalibrated against the rung above it in every run."
+}
