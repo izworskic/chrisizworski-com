@@ -120,6 +120,16 @@
   },
   "redirects": [
     {
+      "source": "/national-tools/kilauea-episode-watch",
+      "destination": "/national-tools/kilauea-live/",
+      "permanent": true
+    },
+    {
+      "source": "/national-tools/kilauea-episode-watch/",
+      "destination": "/national-tools/kilauea-live/",
+      "permanent": true
+    },
+    {
       "source": "/about",
       "destination": "https://chrisizworski.com/chris-izworski/",
       "statusCode": 301
@@ -2591,14 +2601,6 @@
     {
       "source": "/national-tools/kona-manta-ray-night/",
       "destination": "/synced-national-tools/kona-manta-ray-night/index.html"
-    },
-    {
-      "source": "/national-tools/kilauea-episode-watch",
-      "destination": "/synced-national-tools/kilauea-episode-watch/index.html"
-    },
-    {
-      "source": "/national-tools/kilauea-episode-watch/",
-      "destination": "/synced-national-tools/kilauea-episode-watch/index.html"
     },
     {
       "source": "/barking-sands-rocket-launch-viewing",
