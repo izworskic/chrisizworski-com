@@ -3,6 +3,7 @@ import argparse
 import hashlib
 import json
 import re
+import subprocess
 import unicodedata
 from pathlib import Path
 
@@ -31,6 +32,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--model", type=Path, required=True)
     parser.add_argument("--root", type=Path, required=True)
+    parser.add_argument("--candidate", action="append", choices=("baseline", "kokoro-full", "kokoro-int8", "weekly"))
     args = parser.parse_args()
     for f in ("model.bin", "config.json", "tokenizer.json", "vocabulary.txt"):
         if not (args.model / f).is_file():
@@ -38,13 +40,17 @@ def main():
     with (args.model / "model.bin").open("rb") as f:
         if hashlib.file_digest(f, "sha256").hexdigest() != MODEL_SHA:
             raise ValueError("ASR model checksum mismatch")
+    import numpy as np
     from faster_whisper import WhisperModel
     model = WhisperModel(str(args.model), device="cpu", compute_type="int8",
                          cpu_threads=2, local_files_only=True)
-    for name in ("baseline", "kokoro-full", "kokoro-int8"):
+    for name in args.candidate or ("baseline", "kokoro-full", "kokoro-int8"):
         package = args.root / name
         reference = (package / "script.txt").read_text(encoding="utf-8")
-        segments, _ = model.transcribe(str(package / "episode.mp3"), language="en",
+        pcm = subprocess.run(["ffmpeg", "-nostdin", "-v", "error", "-xerror", "-i",
+                              str(package / "episode.mp3"), "-ar", "16000", "-ac", "1",
+                              "-f", "f32le", "-"], check=True, capture_output=True, timeout=90).stdout
+        segments, _ = model.transcribe(np.frombuffer(pcm, dtype="<f4").copy(), language="en",
                                        beam_size=5, temperature=0.0,
                                        condition_on_previous_text=False, vad_filter=False)
         observed = " ".join(s.text.strip() for s in segments)
