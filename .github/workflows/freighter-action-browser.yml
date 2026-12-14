@@ -5,6 +5,7 @@ on:
       - 'public/great-lakes-freighter-tracking/**'
       - 'public/freighters/**'
       - 'public/milwaukee-freighter-watch/**'
+      - 'public/hamilton-freighter-watch/**'
       - 'lib/milwaukee-voyage.js'
       - 'public/assets/freighters-hub.*'
       - 'tests/freighters-hub-browser.cjs'
@@ -35,6 +36,7 @@ jobs:
       - run: node tests/freighter-action-browser.cjs
       - run: node tests/freighters-hub-browser.cjs
       - run: node tests/freighter-action-milwaukee-browser.cjs
+      - run: node tests/freighter-action-hamilton-browser.cjs
       - name: Mackinac viewing and rights-off regression
         run: |
           mkdir -p artifacts/freighter-action/mackinac
