@@ -171,10 +171,11 @@
       "route": "/two-harbors-ore-dock/",
       "page": "public/two-harbors-ore-dock/index.html",
       "capability": "position",
-      "hubKey": null,
+      "hubKey": "twoharbors",
       "evidence": [
         "public/two-harbors-ore-dock/index.html",
-        "data/ship-watch-ais-display-policy.json"
+        "data/ship-watch-ais-display-policy.json",
+        "public/assets/freighters-waterways.js"
       ],
       "next": "Calibrated ore dock arrivals",
       "production": null,
@@ -1096,7 +1097,7 @@
     {
       "id": "M-03",
       "stream": "integration",
-      "title": "Evaluate five remaining saved-waterway entries",
+      "title": "Evaluate four remaining saved-waterway entries",
       "state": "ready",
       "impact": 4,
       "confidence": 4,
