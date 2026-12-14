@@ -13,7 +13,7 @@ function planProgram(p,registry,rules,research,history,execution,baseline,exists
  for(const o of obs){
   strict(o,["id","name","region","source","asOf","candidateId","relatedLocations","note"],"observation "+o.id);
   check(str(o.name)&&str(o.region)&&sourceIds.has(o.source)&&date(o.asOf)&&str(o.note)&&Array.isArray(o.relatedLocations)&&o.relatedLocations.every(id=>locIds.has(id))&&(!o.candidateId||candIds.has(o.candidateId)),"Invalid observation "+o.id);
-  if(!o.candidateId&&knownNames.has(norm(o.name)))check(false,"Observation needs explicit existing candidate/location mapping "+o.id);
+  if(!o.candidateId&&!arr(o.relatedLocations).length&&knownNames.has(norm(o.name)))check(false,"Observation needs explicit existing candidate/location mapping "+o.id);
   const classification=o.candidateId?"enrich-existing":arr(o.relatedLocations).length?"overlap-research":"new-candidate";
   if(classification==="new-candidate"){check(!obsNames.has(norm(o.name)),"Duplicate new observation "+o.id);obsNames.add(norm(o.name))}
   scout.push({id:o.id,name:o.name,region:o.region,classification,candidateId:o.candidateId||null,relatedLocations:o.relatedLocations,source:o.source,asOf:o.asOf,next:"Research demand, canonical intent, local reception, rights, viewpoint and season; never automatic build."});
@@ -64,17 +64,20 @@ function planProgram(p,registry,rules,research,history,execution,baseline,exists
   contextValid=Number.isFinite(age)&&age>=0&&age<=rules.maxContextAgeMinutes*60000&&typeof context.mainHealthy==="boolean"&&context.scopeChecked===true&&integer(context.prCap,1,5)&&Array.isArray(context.growthEligible)&&context.growthEligible.every(x=>qids.has(x))&&Array.isArray(context.openPRs)&&open.every(x=>integer(x.number,1,1e9)&&sha(x.head)&&(x.itemId===null||qids.has(x.itemId)));
   if(new Set(open.map(x=>x.number)).size!==open.length||new Set(open.filter(x=>x.itemId).map(x=>x.itemId)).size!==open.filter(x=>x.itemId).length)contextValid=false;
  }
+ const completed=id=>byId.get(id)?.state==="done"&&lastByItem.get(id)?.phase==="done"&&arr(lastByItem.get(id)?.evidence).length>0;
  const dispositions=[];
  for(const q of queue){
   const cp=lastByItem.get(q.id),active=open.find(x=>x.itemId===q.id),why=[];
-  if(q.state==="done"||cp?.phase==="done"){dispositions.push({id:q.id,state:"done",reasons:[],priority:0});continue}
+  if(completed(q.id)){dispositions.push({id:q.id,state:"done",reasons:[],priority:0});continue}
+  if(q.state==="done"||cp?.phase==="done"){dispositions.push({id:q.id,state:"hold",reasons:["completion mismatch; reconcile reviewed queue and evidence checkpoint"],priority:0});continue}
   if(q.state==="deferred")why.push("deferred by reviewed inventory");
   if(q.state==="blocked")why.push("blocked by reviewed inventory; explicit reassessment required");
-  for(const dep of arr(rules.dependencies?.[q.id]))if(byId.get(dep)?.state!=="done")why.push("dependency "+dep+" unfinished");
+  for(const dep of arr(rules.dependencies?.[q.id]))if(!completed(dep))why.push("dependency "+dep+" unfinished");
   if(arr(rules.requiresCandidate).includes(q.id)&&!cand.some(x=>x.state==="qualified"))why.push("no qualified candidate");
   if(arr(rules.externalBlockers?.[q.id]).some(n=>!contextValid||open.some(x=>x.number===n)))why.push("external PR not cleared");
   if(cp?.phase==="blocked")why.push("checkpoint blocked: "+cp.reason);
   if(cp&&(cp.attempts>=rules.maxAttempts||cp.minutes>=rules.maxMinutes))why.push("bounded effort exhausted; preserve blocker and seek new scoped decision");
+  if(contextValid){if(!context.mainHealthy)why.push("main not healthy");if(!context.growthEligible.includes(q.id))why.push("not cleared by existing growth priority/scope")}
   if(q.state==="claimed"||cp||active){
    if(!contextValid)why.push("live owning PR/head reconciliation required");
    else if(!cp||!active||active.number!==cp.pr||active.head!==cp.head)why.push("claim/checkpoint head mismatch; reconcile, do not restart or duplicate");
@@ -83,7 +86,7 @@ function planProgram(p,registry,rules,research,history,execution,baseline,exists
    continue;
   }
   if(q.state!=="ready"&&!why.length)why.push("not ready");
-  if(contextValid){if(!context.mainHealthy)why.push("main not healthy");if(!context.growthEligible.includes(q.id))why.push("not cleared by existing growth priority/scope");if(open.length>=context.prCap)why.push("PR cap reached")}
+  if(contextValid&&open.length>=context.prCap)why.push("PR cap reached");
   dispositions.push({id:q.id,state:why.length?"hold":contextValid?"eligible":"advisory",reasons:why,priority:why.length?0:q.impact*q.confidence/q.effort,scope:rules.scopes[q.id]});
  }
  const ranked=dispositions.filter(x=>["resume","eligible","advisory"].includes(x.state)).sort((a,b)=>(a.state==="resume"?0:1)-(b.state==="resume"?0:1)||b.priority-a.priority||a.id.localeCompare(b.id));
