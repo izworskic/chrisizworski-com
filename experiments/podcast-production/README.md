@@ -74,3 +74,8 @@ After merge, the existing narration workflow wakes Mondays at **14:20 UTC**. The
 - **Review-only.** Kokoro renders one weekly candidate; offline ASR and the value function add evidence. The job has a read-only token, no Vercel changes and no path to the publisher. Follow the exact-file listening and fact-check gates above before an owner-authorized publisher handoff. Leave the last good episode live if a week is missed or the proposed episode is weak. Turning off API drafting does not affect the committed-script path.
 
 Cost and rollback: reuse the current Actions workflow, standard CPU runner and checksum-verified model assets; one additional scheduled run per week, one CPU render only when there is a draft, no new Vercel function/build configuration, archive mutation, external subscription, or automatic content release. Disable the workflow schedule or revert this scoped change to stop it.
+
+
+### Script preflight before any narration
+
+An edition needs a primary signal dated within eight days and newer than the last published edition. Input JSON also carries `signalDate` (ISO date that appears in the ledger), `weeklySignal` (the actual opening line about what changed) and `listenerDecision` (the action or watch/wait choice spoken near the end). The automatic writer gets season-specific context and the last four archived episode titles/descriptions so it can avoid telling listeners the same story. No sufficiently new source or materially repeated synopsis means no render. These checks are structural: an editor still judges whether the signal is genuinely new, interesting, locally useful and faithful to source evidence before issuing a score of 90+.
