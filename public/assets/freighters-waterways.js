@@ -6,7 +6,7 @@
   if(!desk||!list||!save||!row||!clear||!status||!select)return;
   const key="ciz:freighters:spots:v1", tracker="/great-lakes-freighter-tracking/#";
   const mapped=["soo","duluth","detroit","saginaw","port-huron","mackinac"];
-  const specialist={calumet:"/calumet-freighter-watch/",cuyahoga:"/cuyahoga-freighter-watch/",welland:"/welland-canal/",seaway:"/st-lawrence-seaway/",toledo:"/toledo-freighter-watch/",marquette:"/marquette-ore-dock/",twoharbors:"/two-harbors-ore-dock/",thunderbay:"/thunder-bay-freighter-watch/",hamilton:"/hamilton-freighter-watch/"};
+  const specialist={calumet:"/calumet-freighter-watch/",cuyahoga:"/cuyahoga-freighter-watch/",welland:"/welland-canal/",seaway:"/st-lawrence-seaway/",toledo:"/toledo-freighter-watch/",marquette:"/marquette-ore-dock/",twoharbors:"/two-harbors-ore-dock/",thunderbay:"/thunder-bay-freighter-watch/",hamilton:"/hamilton-freighter-watch/",milwaukee:"/milwaukee-freighter-watch/"};
   const allowed=[...mapped,...Object.keys(specialist)];
   const sourceMaxAge=5*60000, comparisonMaxAge=30*60000;
   const labels=Object.fromEntries(Array.from(select.options).filter(o=>allowed.includes(o.value)).map(o=>[o.value,o.textContent.trim()]));

@@ -369,6 +369,27 @@
       "visitor": null,
       "prediction": null,
       "shared": null
+    },
+    {
+      "id": "milwaukee-freighter-watch",
+      "region": "Michigan",
+      "name": "Milwaukee / Lake Michigan",
+      "route": "/milwaukee-freighter-watch/",
+      "page": "public/milwaukee-freighter-watch/index.html",
+      "capability": "position",
+      "hubKey": "milwaukee",
+      "evidence": [
+        "public/milwaukee-freighter-watch/index.html",
+        "data/ship-watch-ais-display-policy.json",
+        "docs/programs/great-lakes-maritime/M02_MILWAUKEE_EVIDENCE_20261214.md",
+        "public/assets/port-watch-evidence.js",
+        "public/assets/freighters-waterways.js"
+      ],
+      "next": "Verify production reception and evaluate repeated local observations before any forecast.",
+      "production": null,
+      "visitor": null,
+      "prediction": null,
+      "shared": null
     }
   ],
   "candidates": [
@@ -409,16 +430,16 @@
       "name": "Milwaukee, WI",
       "region": "Michigan",
       "priority": 3,
-      "state": "candidate",
+      "state": "deferred",
       "evidence": {
         "demand": null,
-        "rights": null,
+        "rights": "data/ship-watch-ais-display-policy.json",
         "coverage": null,
-        "intent": null,
-        "viewpoint": null,
-        "season": null
+        "intent": "docs/programs/great-lakes-maritime/M02_MILWAUKEE_EVIDENCE_20261214.md",
+        "viewpoint": "docs/programs/great-lakes-maritime/M02_MILWAUKEE_EVIDENCE_20261214.md",
+        "season": "docs/programs/great-lakes-maritime/M02_MILWAUKEE_EVIDENCE_20261214.md"
       },
-      "note": null
+      "note": "Owner authorized Milwaukee build using existing AIS contract. Source implementation complete; production, repeated local reception and private search demand not measured. Direct official tracker/camera links; no new source ingestion or ETA. Next unbuilt candidate Green Bay/Fox River."
     },
     {
       "id": "candidate-green-bay-fox-river-wi",
