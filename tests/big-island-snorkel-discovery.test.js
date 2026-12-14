@@ -15,6 +15,18 @@ function toolList(html) {
   return schema['@graph'].find((x) => x['@id'] === 'https://chrisizworski.com/national-tools/#toollist');
 }
 
+test('every hub Big Island tool is listed once, ahead of Haleakala, in the national Hawaii collection', async () => {
+  const { HAWAII_CARDS } = await import('../scripts/add-big-island-snorkel-discovery.mjs');
+  const html = fs.readFileSync(directoryFile, 'utf8');
+  const region = hawaii(html);
+  const ids = [...region.matchAll(/data-tool-id="([^"]+)"/g)].map((m) => m[1]);
+  assert.deepEqual(ids, [...HAWAII_CARDS.map((c) => c.id), 'haleakala-sunrise', 'kilauea-live']);
+  for (const c of HAWAII_CARDS) {
+    assert.equal((html.match(new RegExp(`data-tool-id="${c.id}"`, 'g')) || []).length, 1, c.id);
+    assert.ok(fs.existsSync(path.join(__dirname, '..', 'public', c.href.startsWith('/national-tools/') ? c.href.replace('/national-tools/', 'synced-national-tools/') : c.href.slice(1), 'index.html')), `${c.href} page exists`);
+  }
+});
+
 test('Snorkel Today is listed once in the national Hawaii collection', () => {
   const html = fs.readFileSync(directoryFile, 'utf8');
   assert.equal((html.match(/data-tool-id="big-island-snorkel"/g) || []).length, 1);
