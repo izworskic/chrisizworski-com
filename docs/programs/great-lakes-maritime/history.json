@@ -156,6 +156,45 @@
       "knownPoints": 12.03,
       "knownWeight": 25,
       "evidence": "experience-foundry/examples/freighter-central-corridor-replay.cjs"
+    },
+    {
+      "id": "m03-two-harbors-integration-2026-12-14",
+      "asOf": "2026-12-14",
+      "sourceCommit": "02eba0bcfe62b6c251385ab1eb89285189f51449",
+      "metricVersion": 1,
+      "targets": {
+        "march": 27,
+        "june": 40,
+        "longTerm": 60,
+        "dailyRevenueUSD": [
+          20,
+          30
+        ]
+      },
+      "weights": {
+        "visitor": 25,
+        "geography": 20,
+        "prediction": 20,
+        "shared": 15,
+        "commercial": 15,
+        "integration": 5
+      },
+      "counts": {
+        "locations": 17,
+        "hub": 13,
+        "candidates": 44
+      },
+      "dimensions": {
+        "visitor": null,
+        "geography": 8.5,
+        "prediction": null,
+        "shared": null,
+        "commercial": null,
+        "integration": 3.82
+      },
+      "knownPoints": 12.32,
+      "knownWeight": 25,
+      "evidence": "experience-foundry/examples/freighter-central-corridor-replay.cjs"
     }
   ]
 }
