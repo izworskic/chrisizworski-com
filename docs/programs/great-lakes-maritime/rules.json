@@ -136,6 +136,36 @@
       "id": "registry",
       "url": "https://github.com/izworskic/chrisizworski-com/blob/main/benchmarks/tool-network-registry.json",
       "purpose": "Existing canonical intent and cross-tool opportunities"
+    },
+    {
+      "id": "thunder-bay-port-stats",
+      "url": "https://www.portofthunderbay.ca/administration/cargo-statistics/",
+      "purpose": "Historical annual commercial traffic and observed season boundaries; not forecast or demand"
+    },
+    {
+      "id": "thunder-bay-city-parks",
+      "url": "https://www.thunderbay.ca/recreation/parks-campgrounds-and-conservation-areas/city-parks/",
+      "purpose": "Public park locations; no guaranteed access or berth sightline"
+    },
+    {
+      "id": "thunder-bay-port-directory",
+      "url": "https://www.portofthunderbay.ca/facilities/port-directory/",
+      "purpose": "Operating and closed terminal context, not vessel assignments"
+    },
+    {
+      "id": "thunder-bay-vessels",
+      "url": "https://www.portofthunderbay.ca/vessels/",
+      "purpose": "Port-linked marine traffic information; no redistribution rights"
+    },
+    {
+      "id": "thunder-bay-shore-report",
+      "url": "https://www.greatlakesnow.org/2025/05/21/thunder-bay-bringing-its-great-lake-shoreline-back/",
+      "purpose": "Documented 2025 waterfront viewing-platform observation; verify current access"
+    },
+    {
+      "id": "existing-public-tracker",
+      "url": "https://chrisizworski.com/great-lakes-freighter-tracking/",
+      "purpose": "Existing published attributed position/destination evidence, not new entitlement or reliability"
     }
   ]
 }

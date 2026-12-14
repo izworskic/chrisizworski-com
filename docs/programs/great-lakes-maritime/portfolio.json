@@ -340,11 +340,11 @@
         "demand": null,
         "rights": null,
         "coverage": null,
-        "intent": null,
-        "viewpoint": null,
-        "season": null
+        "intent": "docs/programs/great-lakes-maritime/M02_THUNDER_BAY_EVIDENCE_20261214.md",
+        "viewpoint": "docs/programs/great-lakes-maritime/M02_THUNDER_BAY_EVIDENCE_20261214.md",
+        "season": "docs/programs/great-lakes-maritime/M02_THUNDER_BAY_EVIDENCE_20261214.md"
       },
-      "note": null
+      "note": "Distinct grain-port visitor decision and documented public waterfront; December 14 existing tracker snapshot contains local and destination leads. Demand, local reception reliability and new display rights remain unqualified. See evidence packet."
     },
     {
       "id": "candidate-hamilton-burlington-canal-on",
