@@ -48,6 +48,8 @@
     twoharbors: {name:"Two Harbors / Agate Bay", shore:"/two-harbors-ore-dock/", location:"Agate Bay public waterfront",
       track:"Check recent vessel reports around the working ore docks, camera links and harbor approaches. The guide does not provide a confirmed arrival time.",
       shoreText:"Look across Agate Bay toward the ore docks from the DNR public waterfront. Check access before visiting; stay off industrial property."}
+,
+    thunderbay: {name:"Thunder Bay",shore:"/thunder-bay-freighter-watch/",location:"Lorne Allard Fisherman's Park",track:"Check recent reported commercial positions in the port area and vessels reporting Thunder Bay as destination.",shoreText:"Choose Lorne Allard Fisherman's Park for the working waterfront or Prince Arthur’s Landing for a harbor panorama. Check public access before going."}
   };
   const aliases = {
     soo:["soo","soo locks","sault ste marie","st marys river"], duluth:["duluth","superior","canal park","duluth ship canal"],
@@ -59,7 +61,7 @@
     seaway:["st lawrence","seaway","eisenhower lock","iroquois point","massena","montreal"],
     toledo:["toledo","maumee","middlegrounds metropark"],
     marquette:["marquette","marquette upper harbor","presque isle park marquette","presque isle park"],
-    twoharbors:["two harbors","agate bay","two harbors ore docks"]
+    twoharbors:["two harbors","agate bay","two harbors ore docks"], thunderbay:["thunder bay","lorne allard fisher man s park","lorne allard","prince arthur s landing","fisherman s park"]
   };
   const normalize = value => String(value).normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim();
   function matchingPlaces(value) {
