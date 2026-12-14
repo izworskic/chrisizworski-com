@@ -8,9 +8,6 @@
     "M-04": [
       "M-01"
     ],
-    "M-07": [
-      "M-02"
-    ],
     "M-08": [
       "M-01",
       "M-04"
@@ -30,12 +27,12 @@
   },
   "scopes": {
     "M-01": "shared arrival contract; one proving case",
-    "M-02": "one port evidence packet",
+    "M-02": "one candidate qualification and useful staged development; rotate on blocker",
     "M-03": "one saved-waterway handoff",
     "M-04": "one existing location proving case",
     "M-05": "one authorized private 28-day measurement",
     "M-06": "one editorial integration after owning PR",
-    "M-07": "one qualified approved location",
+    "M-07": "one qualified approved location, including hub connection in same delivery",
     "M-08": "one bounded arrivals dashboard increment",
     "M-09": "one existing regional evidence recovery",
     "M-10": "one existing location enhancement"
@@ -166,6 +163,33 @@
       "id": "existing-public-tracker",
       "url": "https://chrisizworski.com/great-lakes-freighter-tracking/",
       "purpose": "Existing published attributed position/destination evidence, not new entitlement or reliability"
+    }
+  ],
+  "priorityBands": [
+    {
+      "id": "build",
+      "items": [
+        "M-07",
+        "M-01"
+      ]
+    },
+    {
+      "id": "expand-and-predict",
+      "items": [
+        "M-02",
+        "M-04",
+        "M-08",
+        "M-09",
+        "M-10"
+      ]
+    },
+    {
+      "id": "incremental",
+      "items": [
+        "M-03",
+        "M-06",
+        "M-05"
+      ]
     }
   ]
 }
