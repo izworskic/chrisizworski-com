@@ -71,6 +71,7 @@ if (!Array.isArray(episodes)) fail('episodes.json must contain an array');
 if (episodes.some((e) => e.slug === slug)) fail(`episode ${slug} is already in episodes.json`);
 if (!existsSync(trackerPath)) fail(`tracker page not found: ${trackerPath}`);
 const html = readFileSync(trackerPath, 'utf8');
+if (html.includes('<!-- freighter-weekly:paused -->')) fail('Freighter Weekly is paused on this site');
 
 // The normal publishing path is dependency-free. Optional external audio
 // must have been uploaded separately; never implicitly provision/upload Blob.

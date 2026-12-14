@@ -19,6 +19,21 @@ const root = resolve(process.argv[2] ?? process.cwd());
 const failures = [];
 const ok = (msg) => console.log(`ok: ${msg}`);
 
+const trackerPath = join(root, 'public', 'great-lakes-freighter-tracking', 'index.html');
+if (existsSync(trackerPath)) {
+  const html = readFileSync(trackerPath, 'utf8');
+  if (html.includes('<!-- freighter-weekly:paused -->')) {
+    if (/freighter-weekly:(?:start|end)|id=["']freighter-weekly["']|\/audio\/freighter-weekly\//i.test(html)) {
+      failures.push('paused podcast still appears on the tracker');
+    }
+    if (existsSync(join(root, 'public', 'audio', 'freighter-weekly'))) {
+      failures.push('paused podcast files are still in the public tree');
+    }
+    done();
+    process.exit(0);
+  }
+}
+
 const episodesPath = join(root, 'data', 'freighter-weekly', 'episodes.json');
 if (!existsSync(episodesPath)) fail('episodes.json is missing');
 let episodes;
@@ -58,7 +73,6 @@ for (const [i, ep] of episodes.entries()) {
 }
 if (!failures.length) ok(`episodes.json: ${episodes.length} episode(s), newest first, all files present`);
 
-const trackerPath = join(root, 'public', 'great-lakes-freighter-tracking', 'index.html');
 if (!existsSync(trackerPath)) {
   failures.push('tracker page is missing');
 } else {
