@@ -1,0 +1,46 @@
+name: Paddle map browser QA
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'public/michigan-paddling-map/**'
+      - 'public/assets/paddle-river-read.js'
+      - 'public/assets/paddle-float-planner.js'
+      - 'scripts/verify-paddle-map-browser.cjs'
+      - '.github/workflows/paddle-map-browser.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  chromium:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Engine tests
+        run: node --test tests/paddle-river-read.test.js tests/paddle-float-planner.test.js tests/paddle-map-page.test.js
+      - name: Install isolated browser runner
+        run: |
+          mkdir -p /tmp/paddle-playwright
+          npm install --prefix /tmp/paddle-playwright --no-save --ignore-scripts playwright@1.58.2
+          echo "NODE_PATH=/tmp/paddle-playwright/node_modules" >> "$GITHUB_ENV"
+          echo "CHROME_PATH=$(command -v google-chrome || command -v chromium-browser)" >> "$GITHUB_ENV"
+      - name: Phone and desktop render with the published data and live USGS readings
+        env:
+          SHOTS_LOG: "1"
+        run: node scripts/verify-paddle-map-browser.cjs
+      - name: Preserve screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: paddle-map-browser-qa
+          path: artifacts/paddle-map
+          retention-days: 7
+          if-no-files-found: warn

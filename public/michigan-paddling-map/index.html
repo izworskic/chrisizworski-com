@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en-US">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Michigan Paddling Map and Float Times | Chris Izworski</title>
+<meta name="description" content="Every Michigan canoe and kayak launch on one map, with today's river flow against normal and every take-out downstream with miles, dams and float time.">
+<link rel="canonical" href="https://chrisizworski.com/michigan-paddling-map/">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Michigan Paddling Map: Launches, Take-Outs and Float Times">
+<meta property="og:description" content="Pick a launch: see whether the river is high or low for the date, how cold the water is, and every take-out downstream with miles, dams and the latest start before sunset.">
+<meta property="og:url" content="https://chrisizworski.com/michigan-paddling-map/">
+<meta name="twitter:card" content="summary">
+<meta name="google-adsense-account" content="ca-pub-8222782620788075">
+<link rel="stylesheet" href="/vendor/leaflet/leaflet.css">
+<link rel="stylesheet" href="/michigan-paddling-map/styles.css?v=20261214-1">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[
+{"@type":"WebSite","@id":"https://chrisizworski.com/#website","url":"https://chrisizworski.com/","name":"Chris Izworski","publisher":{"@id":"https://chrisizworski.com/#person"}},
+{"@type":"Person","@id":"https://chrisizworski.com/#person","name":"Chris Izworski","url":"https://chrisizworski.com/"},
+{"@type":"WebApplication","@id":"https://chrisizworski.com/michigan-paddling-map/#app","name":"Michigan Paddling Map","applicationCategory":"TravelApplication","operatingSystem":"Any","url":"https://chrisizworski.com/michigan-paddling-map/","description":"Michigan canoe and kayak launches and take-outs from the Michigan DNR and OpenStreetMap, with live USGS river flow compared to normal for the date, water temperature, and float trips downstream with miles, dams and float time.","author":{"@id":"https://chrisizworski.com/#person"}},
+{"@type":"WebPage","@id":"https://chrisizworski.com/michigan-paddling-map/#page","url":"https://chrisizworski.com/michigan-paddling-map/","name":"Michigan Paddling Map: Launches, Take-Outs and Float Times","isPartOf":{"@id":"https://chrisizworski.com/#website"},"mainEntity":{"@id":"https://chrisizworski.com/michigan-paddling-map/#app"},"author":{"@id":"https://chrisizworski.com/#person"},"publisher":{"@id":"https://chrisizworski.com/#person"},"dateModified":"2026-12-14","inLanguage":"en-US"},
+{"@type":"FAQPage","@id":"https://chrisizworski.com/michigan-paddling-map/#faq","mainEntity":[
+{"@type":"Question","name":"How long does it take to canoe or kayak a stretch of Michigan river?","acceptedAnswer":{"@type":"Answer","text":"This map gives a range at 2 to 3 miles per hour for each trip downstream of a launch. The National Park Service's Ozark float guide averages about 2.3 mph, and higher water is faster. Wind, stops, portages and downed trees add time."}},
+{"@type":"Question","name":"Is the river too high or too low to paddle today?","acceptedAnswer":{"@type":"Answer","text":"For launches near a USGS gauge, the map compares the latest flow to that gauge's usual range for the calendar date, from USGS daily statistics. It says unusually low, below, within, above or unusually high for the date. It does not rate safety."}},
+{"@type":"Question","name":"Where do these launches come from?","acceptedAnswer":{"@type":"Answer","text":"Public boating access sites from the Michigan DNR, plus canoe put-ins, take-outs, access points and slipways mapped in OpenStreetMap. Points within 150 meters of a DNR site are merged into it. Private OpenStreetMap points are left out."}}
+]}
+]}</script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-Y5D2V2W7HN"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','G-Y5D2V2W7HN');</script>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8222782620788075" crossorigin="anonymous"></script>
+<script defer src="/_vercel/insights/script.js"></script>
+<script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)};</script>
+<script defer src="/vendor/leaflet/leaflet.js"></script>
+<script defer src="/assets/paddle-river-read.js?v=20261214-1"></script>
+<script defer src="/assets/paddle-float-planner.js?v=20261214-1"></script>
+<script defer src="/michigan-paddling-map/app.js?v=20261214-1"></script>
+</head>
+<body class="paddle-map" data-tool-id="michigan-paddling-map">
+<a class="skip-link" href="#map">Skip to the map</a>
+<header class="site-header"><a class="brand" href="/">Chris Izworski</a><nav class="nav" aria-label="Primary navigation"><a href="/tools/">Tools</a><a href="/michigan-paddling/">Michigan paddling</a><a href="/michigan-boat-launches/">Boat launches</a></nav></header>
+<main class="wrap">
+<nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/michigan-paddling/">Michigan paddling</a> / Paddling map</nav>
+
+<section class="hero">
+<p class="eyebrow">Launches, take-outs and the river today</p>
+<h1>Michigan Paddling Map</h1>
+<p class="lede">Every public canoe and kayak launch in Michigan. Pick one to see whether the river is high or low for the date, how cold the water is, and every take-out downstream with the miles, the dams in between and the latest start before sunset.</p>
+<div class="answer" aria-live="polite"><p class="answer-label">On the map</p><p class="answer-value" id="answer-value">Loading the launches&hellip;</p><p class="answer-sub" id="answer-sub">Michigan DNR and OpenStreetMap launches, live USGS river gauges.</p></div>
+</section>
+
+<section class="controls" aria-label="Find a launch">
+<form class="search" id="search-form" role="search"><label for="q" class="vh">River or launch name</label><input id="q" list="rivers" placeholder="River or launch, such as Au Sable River" autocomplete="off"><datalist id="rivers"></datalist><button class="btn primary" type="submit">Find</button></form>
+<button class="btn" type="button" id="near">Near me</button>
+<div class="filters" role="group" aria-label="Which launches to show">
+<button type="button" class="chip" data-filter="trips" aria-pressed="true">River launches with trips</button>
+<button type="button" class="chip" data-filter="paddle" aria-pressed="false">Canoe and kayak</button>
+<button type="button" class="chip" data-filter="all" aria-pressed="false">All launches</button>
+</div>
+</section>
+<p class="note" id="search-note" aria-live="polite"></p>
+
+<section class="explore">
+<div><div id="map" class="map" role="region" aria-label="Map of Michigan launches"></div>
+<p class="legend"><span><i class="dot d-trips"></i>River launch with trips</span><span><i class="dot d-paddle"></i>Canoe and kayak</span><span><i class="dot d-ramp"></i>Boat ramp</span><span><i class="dot d-haz"></i>Dam, weir or falls (zoom in)</span><span id="count"></span></p></div>
+<aside class="panel" id="panel" aria-live="polite"><p class="eyebrow">How to use it</p><h2>Tap a launch</h2><p>Blue dots are river launches with at least one take-out downstream. Tap one for the river today and the trips from it, or search for a river.</p><p class="muted" id="updated"></p></aside>
+</section>
+
+<section class="method">
+<h2>How it works</h2>
+<p><strong>Launches.</strong> Michigan DNR public boating access sites, plus canoe put-ins, take-outs, access points and slipways mapped in OpenStreetMap. An OpenStreetMap point within 150 meters of a DNR site is merged into it, and points marked private are left out. The list refreshes every Monday.</p>
+<p><strong>The river today.</strong> River launches are matched to a USGS stream gauge on the same river within 60 km. The latest flow is compared to that gauge's usual range for the calendar date, from USGS daily statistics: below the 10th percentile is unusually low, 25th to 75th is within the typical range, and above the 90th is unusually high. Gauges with fewer than 10 years of record get no comparison. Water temperature, where the gauge reports it, gives a cold-water line using the National Center for Cold Water Safety bands, and a trout line using 65°F and 68°F.</p>
+<p><strong>Float trips.</strong> Launches and dams are placed on OpenStreetMap river lines, and the map walks downstream from each launch for up to 60 km, listing every take-out and any dam, weir or falls in between. Times are a range at 2 to 3 mph; the National Park Service's Ozark float guide averages about 2.3 mph. The latest start uses the slow end and today's sunset at the launch.</p>
+</section>
+
+<section class="faq">
+<h2>Common questions</h2>
+<h3>How long does it take to float a stretch of river?</h3>
+<p>Each trip shows a range at 2 to 3 miles per hour. High water is faster and more dangerous; low water means shallow riffles and dragging. Stops, wind, portages and downed trees add time.</p>
+<h3>Is the river too high or too low today?</h3>
+<p>Where a launch has a gauge, the map says how today's flow compares to normal for the date. It describes the river at the gauge, not every bend, and it is not a safety rating.</p>
+<h3>Can I use any launch on the map?</h3>
+<p>DNR sites are public; many need a Recreation Passport. OpenStreetMap points marked for customers are usually liveries or campgrounds. Points with no access tag may be on private land, so check before you go. Some rivers, such as parts of the Pine and Pere Marquette in the Huron-Manistee National Forests, also need a seasonal watercraft permit.</p>
+</section>
+
+<section class="sources">
+<h2>Sources</h2>
+<ul>
+<li>Michigan Department of Natural Resources, Boating Access Sites and state-designated water trails.</li>
+<li>OpenStreetMap contributors: launches, dams and river lines, available under the Open Database License (ODbL); river lines from the Geofabrik Michigan extract. <a href="https://www.openstreetmap.org/copyright">OpenStreetMap copyright and license</a>.</li>
+<li>U.S. Geological Survey: live stream flow and water temperature, and daily flow statistics.</li>
+</ul>
+</section>
+
+<section class="more">
+<h2>More Michigan river planning</h2>
+<ul>
+<li><a href="/michigan-paddling/">Michigan paddling: canoe and kayak routes</a></li>
+<li><a href="/au-sable-river/">Au Sable River</a></li>
+<li><a href="/manistee-river-map/">Manistee River map</a></li>
+<li><a href="/river-tubing-float-conditions/">River tubing float conditions</a></li>
+<li><a href="/michigan-boat-launches/">Michigan boat launch map</a></li>
+</ul>
+</section>
+
+<p class="disclaimer">This is planning help, not a safety system. River levels change within hours, downed trees and new hazards are not mapped, and float times are estimates. Wear a life jacket, dress for the water temperature and scout anything you can't see past. An independent site, not affiliated with any agency.</p>
+</main>
+<footer><div class="wrap">&copy; 2026 Chris Izworski &middot; <a href="/about/">About</a> &middot; <a href="/tools/">Tools</a></div></footer>
+</body>
+</html>

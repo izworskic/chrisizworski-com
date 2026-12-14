@@ -1,0 +1,60 @@
+/* Michigan Paddling Map */
+:root{--ink:#0f2530;--muted:#4b6470;--line:#d5e2e7;--bg:#f4f8f9;--card:#fff;--river:#0a6c86;--deep:#0b2a3a;--paddle:#1f8a5b;--warn:#c98a12;--danger:#b8432f}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;font:16px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:var(--bg)}
+a{color:var(--river)}
+.skip-link{position:absolute;left:-999px;top:0;background:#fff;padding:.5rem 1rem;z-index:10}
+.skip-link:focus{left:.5rem}
+.wrap{max-width:1180px;margin:0 auto;padding:0 1rem}
+.site-header{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.5rem;padding:.75rem 1rem;background:#fff;border-bottom:1px solid var(--line)}
+.site-header .brand{font-weight:700;text-decoration:none;color:var(--ink)}
+.site-header .nav a{margin-left:1rem;text-decoration:none;font-size:.95rem}
+.crumbs{font-size:.85rem;color:var(--muted);margin:1rem 0 0}
+.eyebrow{text-transform:uppercase;letter-spacing:.08em;font-size:.75rem;font-weight:700;color:var(--river);margin:0 0 .25rem}
+.hero h1{font-size:clamp(1.7rem,5vw,2.4rem);line-height:1.15;margin:.25rem 0 .5rem}
+.lede{color:var(--muted);margin:0 0 1rem;max-width:46rem}
+.answer{background:var(--deep);color:#fff;border-radius:14px;padding:1rem 1.25rem 1.1rem;margin:0 0 1rem;border-bottom:5px solid #2fb3a3}
+.answer-label{margin:0;font-size:.78rem;text-transform:uppercase;letter-spacing:.1em;color:#9fd8de}
+.answer-value{margin:.15rem 0 .3rem;font-size:clamp(1.35rem,4.4vw,1.9rem);font-weight:750;line-height:1.15}
+.answer-sub{margin:0;opacity:.95}
+.controls{display:flex;flex-wrap:wrap;gap:.6rem 1rem;align-items:center;margin:0 0 .5rem}
+.search{display:flex;gap:.4rem;flex:1 1 20rem}
+.search input{flex:1;min-width:0;font:inherit;padding:.55rem .75rem;border:1px solid var(--line);border-radius:10px;min-height:44px}
+.btn,.chip{border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:999px;padding:.45rem .9rem;font:inherit;font-size:.92rem;cursor:pointer;min-height:44px}
+.btn.primary{background:var(--river);border-color:var(--river);color:#fff;border-radius:10px}
+.chip[aria-pressed="true"]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.btn:focus-visible,.chip:focus-visible,.trip-to:focus-visible{outline:3px solid #7cc4d6;outline-offset:2px}
+.filters{display:flex;flex-wrap:wrap;gap:.4rem}
+.note{font-size:.9rem;color:var(--muted);margin:.25rem 0 .5rem;min-height:1.4em}
+.explore{display:grid;gap:1rem;margin:.5rem 0 1.5rem}
+.map{height:58vh;min-height:320px;border-radius:14px;border:1px solid var(--line);background:#cfe3ea;z-index:0}
+.legend{font-size:.85rem;color:var(--muted);margin:.45rem 0 0;display:flex;flex-wrap:wrap;align-items:center;gap:.2rem .9rem}
+.legend span{display:inline-flex;align-items:center;gap:.35rem}
+.dot{display:inline-block;width:12px;height:12px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px #9fb1b8}
+.d-trips{background:var(--river)}.d-paddle{background:var(--paddle)}.d-ramp{background:#6b7f88}.d-haz{background:#fff;box-shadow:0 0 0 2px var(--danger)}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:1rem 1.1rem;align-self:start}
+.panel h2{margin:.1rem 0 .15rem;font-size:1.35rem;line-height:1.2}
+.panel h3{margin:1rem 0 .35rem;font-size:1.02rem}
+.panel p{margin:.3rem 0}
+.water{color:var(--muted);margin:0 0 .4rem}
+.muted{color:var(--muted);font-size:.92rem}
+.fine{color:var(--muted);font-size:.82rem}
+.read{border-left:5px solid var(--line);padding:.1rem 0 .1rem .75rem}
+.read.band-typical{border-color:var(--paddle)}.read.band-low,.read.band-high{border-color:var(--warn)}.read.band-very-low,.read.band-very-high,.read.band-ice{border-color:var(--danger)}
+.read-band{font-size:1.05rem}
+.trips{list-style:none;padding:0;margin:.4rem 0;display:grid;gap:.45rem}
+.trip{border:1px solid var(--line);border-radius:10px;padding:.5rem .7rem}
+.trip-to{all:unset;box-sizing:border-box;display:flex;justify-content:space-between;gap:.75rem;width:100%;cursor:pointer;font-weight:650;min-height:32px;align-items:center}
+.trip-to:hover .trip-name{text-decoration:underline}
+.trip-miles{white-space:nowrap;color:var(--river)}
+.trip-time{font-size:.9rem;color:var(--muted)}
+.trip ul{margin:.25rem 0 0;padding-left:1.1rem;font-size:.9rem}
+.haz{color:var(--danger)}
+.method,.faq,.sources,.more,.disclaimer{max-width:920px}
+.method h2,.faq h2,.sources h2,.more h2{font-size:1.3rem;margin:1.5rem 0 .4rem}
+.faq h3{font-size:1.02rem;margin:1rem 0 .2rem}
+.disclaimer{font-size:.9rem;color:var(--muted);border-top:1px solid var(--line);padding-top:1rem;margin-top:1.5rem}
+footer{border-top:1px solid var(--line);background:#fff;margin-top:2rem;padding:1rem 0;font-size:.9rem;color:var(--muted)}
+@media (min-width:720px){.explore{grid-template-columns:minmax(0,7fr) minmax(0,5fr)}.map{height:min(680px,calc(100vh - 6rem));position:sticky;top:1rem}}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
