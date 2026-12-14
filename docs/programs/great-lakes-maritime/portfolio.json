@@ -1073,12 +1073,12 @@
       "id": "M-01",
       "stream": "shared intelligence",
       "title": "Audit and isolate shared arrival/passage contract",
-      "state": "ready",
+      "state": "done",
       "impact": 5,
       "confidence": 4,
       "effort": 2,
-      "evidence": "lib/vessel-passage-intelligence.cjs; lib/river-passage.js; lib/seaway-passage.js",
-      "deliverable": "Reuse map and one proving case; no rewrite or provider"
+      "evidence": "docs/programs/great-lakes-maritime/M01_ARRIVAL_CONTRACT_20261214.md",
+      "deliverable": "Reuse map and executed historical proving case; no rewrite or provider; prospective validation remains M-04"
     },
     {
       "id": "M-02",
