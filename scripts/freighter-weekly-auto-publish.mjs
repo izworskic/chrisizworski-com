@@ -49,7 +49,14 @@ const episodesRel = 'data/freighter-weekly/episodes.json';
 const publishRel = 'scripts/publish-freighter-weekly.mjs';
 
 // 1. Refresh the working copy from main.
-await refresh(trackerRel);
+const tracker = await fetch(`${rawBase}/${trackerRel}`);
+if (!tracker.ok) fail(`could not fetch ${trackerRel}: HTTP ${tracker.status}`);
+const trackerHtml = await tracker.text();
+if (trackerHtml.includes('<!-- freighter-weekly:paused -->')) fail('Freighter Weekly is paused on this site');
+const trackerPath = join(root, trackerRel);
+mkdirSync(dirname(trackerPath), { recursive: true });
+writeFileSync(trackerPath, trackerHtml);
+console.log(`refreshed ${trackerRel} from ${branch}`);
 await refresh(episodesRel);
 await refresh(publishRel);
 
