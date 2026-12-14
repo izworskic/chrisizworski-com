@@ -101,3 +101,4 @@ footer{border-top:1px solid var(--line);background:#fff;margin-top:2rem;padding:
 .result.river{border-color:var(--river)}
 @media (min-width:720px){.panel{max-height:calc(100vh - 2rem);overflow:auto;position:sticky;top:1rem}}
 @media (max-width:719px){.hero .lede{font-size:.98rem}.answer-btn{width:100%}}
+.chip.near{border-color:var(--river);color:var(--river);font-weight:650}

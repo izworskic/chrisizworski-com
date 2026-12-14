@@ -28,7 +28,7 @@
     'Manistee River': ['/manistee-river-map/', 'Manistee River map and trip planner'],
   };
   const clock = (d) => d ? d.toLocaleTimeString('en-US', { timeZone: 'America/Detroit', hour: 'numeric', minute: '2-digit' }) : '';
-  const day = (d) => d ? d.toLocaleDateString('en-US', { timeZone: 'America/Detroit', weekday: 'short', month: 'short', day: 'numeric' }) : '';
+  const day = (d) => d ? d.toLocaleDateString('en-US', { timeZone: 'America/Detroit', weekday: 'short', month: 'short', day: 'numeric', ...(Date.now() - d > 300 * 864e5 ? { year: 'numeric' } : {}) }) : '';
   const hrs = (h) => (h < 1 ? Math.round(h * 60) + ' min' : h.toFixed(1).replace(/\.0$/, '') + ' h');
   const track = (name, params) => { try { if (typeof window.gtag === 'function') window.gtag('event', name, { tool_id: TOOL, ...(params || {}) }); } catch (_) { /* analytics off */ } };
 
@@ -66,6 +66,19 @@
   }
   const siteName = (s) => s?.name || state.names[s?.id] || 'Unnamed ' + (s?.kind === 'ramp' ? 'boat ramp' : 'access');
 
+  const riverKey = (n) => String(n || '').toUpperCase().replace(/\bSAINT\b/g, 'ST').replace(/\b(RIVER|R|CREEK|CR)\b/g, '').replace(/[^A-Z]/g, '');
+  const km = (a, b) => { const R = 6371, t = Math.PI / 180, dLa = (b.lat - a.lat) * t, dLo = (b.lon - a.lon) * t; const h = Math.sin(dLa / 2) ** 2 + Math.cos(a.lat * t) * Math.cos(b.lat * t) * Math.sin(dLo / 2) ** 2; return 2 * R * Math.asin(Math.sqrt(h)); };
+  // The launch's matched gauge, unless it has stopped reporting and a reporting gauge on the
+  // same river sits within 60 km: then the nearest of those.
+  function gaugeFor(s) {
+    const g = s.gauge;
+    if (!g?.id || state.gauges[g.id]?.reportingRecently !== false) return g || null;
+    const key = riverKey(s.water?.name);
+    const alt = Object.values(state.gauges).filter((x) => x.reportingRecently && key && riverKey(x.river) === key && Number.isFinite(x.lat))
+      .map((x) => ({ id: x.id, distanceKm: Math.round(km(s, x) * 10) / 10 })).filter((x) => x.distanceKm <= 60).sort((a, b) => a.distanceKm - b.distanceKm)[0];
+    return alt || g;
+  }
+
   // ---- Rivers: group launches by river and pick the gauge most of its launches read from.
   function buildRivers() {
     for (const s of state.sites) {
@@ -74,11 +87,17 @@
       const r = state.rivers.get(name) || { name, sites: [], tripSites: [], gaugeVotes: {} };
       r.sites.push(s.id);
       if (state.floats[s.id]) r.tripSites.push(s.id);
-      if (s.gauge?.id) r.gaugeVotes[s.gauge.id] = (r.gaugeVotes[s.gauge.id] || 0) + (state.floats[s.id] ? 2 : 1);
+      const sg = gaugeFor(s); if (sg?.id) r.gaugeVotes[sg.id] = (r.gaugeVotes[sg.id] || 0) + (state.floats[s.id] ? 2 : 1);
       state.rivers.set(name, r);
     }
+    // A gauge that still reports and has a normal range beats a closer one that does not; a
+    // same-river gauge no launch was matched to is a candidate too (the weekly match can lag).
+    const byKey = {};
+    for (const g of Object.values(state.gauges)) (byKey[riverKey(g.river)] ??= []).push(g.id);
+    const rank = (id) => (state.gauges[id]?.reportingRecently !== false ? 2 : 0) + (state.gauges[id]?.normals ? 1 : 0);
     for (const r of state.rivers.values()) {
-      r.gaugeId = Object.entries(r.gaugeVotes).sort((a, b) => b[1] - a[1])[0]?.[0] || null;
+      const cands = new Set([...Object.keys(r.gaugeVotes), ...(byKey[riverKey(r.name)] || [])]);
+      r.gaugeId = [...cands].sort((a, b) => rank(b) - rank(a) || (r.gaugeVotes[b] || 0) - (r.gaugeVotes[a] || 0))[0] || null;
       r.tripSites.sort((a, b) => state.floats[b].legs.length - state.floats[a].legs.length || siteName(state.byId[a]).localeCompare(siteName(state.byId[b])));
     }
   }
@@ -148,13 +167,14 @@
     await loadLive(ids, force);
     state.boardAt = Date.now();
     const rows = list.map((r) => ({ river: r, read: readGauge(r.gaugeId) }));
-    rows.sort((a, b) => b.river.tripSites.length - a.river.tripSites.length || a.river.name.localeCompare(b.river.name));
+    const compared = (x) => (['unknown'].includes(x.read.band.key) ? 0 : 1);
+    rows.sort((a, b) => compared(b) - compared(a) || b.river.tripSites.length - a.river.tripSites.length || a.river.name.localeCompare(b.river.name));
     const count = (keys) => rows.filter((x) => keys.includes(x.read.band.key)).length;
     const latest = rows.map((x) => (x.read.flow.state === 'fresh' ? Date.parse(x.read.flow.at) : NaN)).filter(Number.isFinite).sort((a, b) => b - a)[0];
     state.board = {
       rows,
       at: latest ? new Date(latest) : null,
-      typical: count(['typical']), low: count(['low', 'very-low']), high: count(['high', 'very-high']), ice: count(['ice']), none: count(['unknown']),
+      typical: count(['typical']), low: count(['low', 'very-low']), high: count(['high', 'very-high']), ice: count(['ice']), none: rows.filter((x) => x.read.band.key === 'unknown' && x.read.flow.cfs == null).length, noNormal: rows.filter((x) => x.read.band.key === 'unknown' && x.read.flow.cfs != null).length,
       ungauged: [...state.rivers.values()].filter((r) => r.tripSites.length && !r.gaugeId).length,
     };
     renderSummary();
@@ -178,13 +198,15 @@
     $('answer-value').textContent = parts.length ? parts.join(', ') : 'No river compared to normal right now';
     const extra = [];
     if (b.ice) extra.push(plural(b.ice, 'gauge') + ' iced');
+    if (b.noNormal) extra.push(b.noNormal + ' with no normal range to compare');
     if (b.none) extra.push(b.none + ' not reporting');
     $('answer-sub').textContent = `Out of ${b.rows.length} rivers with float trips${extra.length ? '; ' + extra.join(', ') : ''}. USGS readings${b.at ? ' as of ' + clock(b.at) : ''}.`;
   }
 
   function pill(read) {
     const pct = read.band.percentOfMedian != null ? ` ${read.band.percentOfMedian}%` : '';
-    return `<span class="pill band-${esc(read.band.key)}">${esc(SHORT[read.band.key] || 'No reading')}${esc(pct)}</span>`;
+    const word = read.band.key === 'unknown' && read.flow.cfs != null ? Math.round(read.flow.cfs).toLocaleString() + ' cfs' : SHORT[read.band.key] || 'No reading';
+    return `<span class="pill band-${esc(read.band.key)}">${esc(word)}${esc(pct)}</span>`;
   }
 
   function renderRivers() {
@@ -474,7 +496,7 @@
       <p>${esc(ACCESS[s.publicAccess] || ACCESS.unknown)}${link ? ` · <a href="${esc(link)}" rel="noopener" data-out="maps">View in Google Maps</a>` : ''}</p>
       ${detailsHtml(s)}
       <p class="fine">The pin marks the launch, not a checked road or parking entrance. Check the road and access before you drive in.</p>
-      <h3>The river today</h3>${s.gauge ? readHtml(s.gauge.id, read, s.gauge.distanceKm) : `<p class="muted">No river gauge on this water, so there is no flow read.${s.water?.type === 'river' ? ' Check the river before you launch.' : ''}</p>`}
+      <h3>The river today</h3>${gaugeFor(s) ? readHtml(gaugeFor(s).id, read, gaugeFor(s).distanceKm) : `<p class="muted">No river gauge on this water, so there is no flow read.${s.water?.type === 'river' ? ' Check the river before you launch.' : ''}</p>`}
       ${state.floats[s.id] || s.water?.type === 'river' || !state.floatsOk ? `<h3>Float trips from here</h3>${tripsHtml(s, read)}` : ''}
       ${guideHtml(river)}
       ${feedbackHtml()}
@@ -536,7 +558,7 @@
     if (!same) state.selectedRead = null;
     renderLaunch(s, state.selectedRead);
     if (scroll) scrollPanel();
-    const read = s.gauge ? await readFor(s.gauge.id).catch(() => null) : null;
+    const read = gaugeFor(s) ? await readFor(gaugeFor(s).id).catch(() => null) : null;
     if (state.selected !== id) return;
     state.selectedRead = read;
     renderLaunch(s, read);
