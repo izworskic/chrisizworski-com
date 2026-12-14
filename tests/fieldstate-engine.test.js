@@ -27,26 +27,47 @@ test('Solar engine computes reasonable daylight bounds for mid-latitude US locat
   assert.ok(summer.civilDuskH > summer.sunsetH);
 });
 
-test('Reservoir ramp physics distinguishes OPEN, CAUTION, and CLOSED ramps by boat draft', () => {
+test('Reservoir ramp physics v2.0 computes draft clearance, submerged concrete run, drawdown days-to-closure, and staleness downgrade', () => {
   const powell = reservoir.RESERVOIRS.find((r) => r.id === 'lake-powell');
-  const outCruiser = reservoir.evaluateReservoirRamps(powell, { elevationFt: 3542.0, trend7dFt: -0.9, boatDraft: 'cruiser' });
-  // Stateline (3520 -> 22ft over) OPEN; Wahweap Main (3546 -> -4ft) CLOSED; Antelope (3540 -> 2ft < 4ft cruiser) CLOSED
+  const outCruiser = reservoir.evaluateReservoirRamps(powell, {
+    elevationFt: 3542.0,
+    trend7dFt: -0.9,
+    trend30dFt: -6.0, // -0.20 ft/day drawdown
+    boatDraft: 'cruiser',
+    observedAt: new Date().toISOString(),
+  });
   assert.equal(outCruiser.trendDir, 'Falling');
-  assert.equal(outCruiser.ramps.find((r) => r.name.includes('Stateline')).verdict, 'OPEN');
+  assert.equal(outCruiser.dailyRateFt, -0.2);
+  const stateline = outCruiser.ramps.find((r) => r.name.includes('Stateline'));
+  assert.equal(stateline.verdict, 'OPEN');
+  assert.ok(stateline.submergedConcreteFt > 100);
+  assert.ok(Number.isFinite(stateline.daysToClosure) && stateline.daysToClosure > 0);
   assert.equal(outCruiser.ramps.find((r) => r.name.includes('Wahweap Main')).verdict, 'CLOSED');
   assert.equal(outCruiser.ramps.find((r) => r.name.includes('Antelope Point')).verdict, 'CLOSED');
 
   const outKayak = reservoir.evaluateReservoirRamps(powell, { elevationFt: 3542.0, trend7dFt: 0.0, boatDraft: 'kayak' });
-  // Antelope (2.0ft over >= 1.0ft kayak clearance, margin 1.0 < 2.0) -> CAUTION
   assert.equal(outKayak.ramps.find((r) => r.name.includes('Antelope Point')).verdict, 'CAUTION');
+
+  // Stale gauge (>240 min old) must downgrade GO to CAUTION
+  const stale = reservoir.evaluateReservoirRamps(powell, {
+    elevationFt: 3600.0,
+    trend7dFt: 0.1,
+    boatDraft: 'bass',
+    observedAt: new Date(Date.now() - 8 * 3600000).toISOString(),
+  });
+  assert.equal(stale.isStale, true);
+  assert.equal(stale.status, 'CAUTION');
 });
 
-test('River float physics scales travel time by discharge and flags dam-release surges', () => {
+test('River float physics v2.0 computes simultaneous 3-craft matrix, scales speed, flags dam surges, and applies NWS Flood override', () => {
   const guad = river.RIVERS.find((r) => r.id === 'guadalupe-tx');
   const prime = river.evaluateRiverFloat(guad, { cfs: 250, cfs6hAgo: 245, waterTempF: 70, craft: 'tube', dateStr: '2026-07-15' });
   assert.equal(prime.status, 'GO');
   assert.equal(prime.surgeFlag, 'STEADY');
   assert.equal(prime.floatHours, 3);
+  assert.equal(prime.craftMatrix.tube, 'GO');
+  assert.equal(prime.craftMatrix.kayak, 'GO');
+  assert.ok(prime.kayakSpeedMph > prime.tubeSpeedMph);
 
   const surge = river.evaluateRiverFloat(guad, { cfs: 420, cfs6hAgo: 200, waterTempF: 68, craft: 'tube', dateStr: '2026-07-15' });
   assert.equal(surge.surgeFlag, 'RAPID_SURGE');
@@ -55,34 +76,56 @@ test('River float physics scales travel time by discharge and flags dam-release 
   const cold = river.evaluateRiverFloat(guad, { cfs: 250, cfs6hAgo: 250, waterTempF: 52, craft: 'tube', dateStr: '2026-07-15' });
   assert.equal(cold.coldShock, true);
   assert.equal(cold.status, 'CAUTION');
+
+  const nwsFlood = river.evaluateRiverFloat(guad, {
+    cfs: 250,
+    cfs6hAgo: 250,
+    waterTempF: 70,
+    craft: 'tube',
+    dateStr: '2026-07-15',
+    alerts: [{ event: 'Flash Flood Warning', headline: 'Flash Flood Warning in effect' }],
+  });
+  assert.equal(nwsFlood.status, 'NO-GO');
+  assert.equal(nwsFlood.craftMatrix.tube, 'NO-GO');
+  assert.equal(nwsFlood.craftMatrix.kayak, 'NO-GO');
+  assert.equal(nwsFlood.craftMatrix.wade, 'NO-GO');
 });
 
-test('Coastal hydro engine computes live surge anomaly, daylight tidepool exposure, slack-water windows, and beach overwash', () => {
+test('Coastal hydro engine v2.0 computes King-Tide class, shellfish dropScore, beach usableSandFt, and NWS Coastal Flood override', () => {
   const laJolla = coastal.TIDEPOOL_SPOTS.find((s) => s.id === 'la-jolla-cove');
   const hourly = [
-    { t: '2026-06-21 10:00', v: '1.2' },
+    { t: '2026-06-21 10:00', v: '5.5' },
     { t: '2026-06-21 11:00', v: '0.2' },
-    { t: '2026-06-21 12:00', v: '-0.5' },
+    { t: '2026-06-21 12:00', v: '-1.4' },
     { t: '2026-06-21 13:00', v: '0.1' },
-    { t: '2026-06-21 14:00', v: '1.5' },
+    { t: '2026-06-21 14:00', v: '4.5' },
   ];
-  const hilo = [{ t: '2026-06-21 12:00', v: '-0.5', type: 'L' }];
-  // Observed 1.6 vs predicted 1.2 at 10:00 -> +0.4 ft surge anomaly
-  const tp = coastal.analyzeTidepoolSpot(laJolla, { hourly, hilo, observedFt: 1.6, observedTime: '2026-06-21 10:00', waterTempF: 68 });
+  const hilo = [{ t: '2026-06-21 12:00', v: '-1.4', type: 'L' }];
+  const tp = coastal.analyzeTidepoolSpot(laJolla, { hourly, hilo, observedFt: 5.9, observedTime: '2026-06-21 10:00', waterTempF: 68 });
   assert.equal(tp.anomalyFt, 0.4);
-  assert.ok(tp.nextWindow);
-  assert.equal(tp.nextWindow.minAdjFt, -0.1);
+  assert.equal(tp.tideClass, 'KING / SPRING TIDE');
+  assert.ok(tp.nextWindow && tp.nextWindow.startT);
+  assert.equal(tp.nextWindow.minAdjFt, -1.0);
 
   const obx = coastal.BEACH_DRIVING_SPOTS.find((s) => s.id === 'obx-corolla-4x4');
   const bdHourly = [
     { t: '2026-06-21 10:00', v: '1.8' },
     { t: '2026-06-21 11:00', v: '2.9' },
   ];
-  // +0.8 ft surge turns 2.9 predicted into 3.7 ft (>= 3.4 pinchMaxFt -> OVERWASH)
   const bd = coastal.analyzeBeachDrivingSpot(obx, { hourly: bdHourly, observedFt: 2.6, observedTime: '2026-06-21 10:00' });
   assert.equal(bd.anomalyFt, 0.8);
   assert.equal(bd.curve[1].state, 'OVERWASH');
+  assert.equal(bd.curve[1].usableSandFt, 0);
   assert.equal(bd.status, 'CAUTION');
+
+  // NWS Coastal Flood Warning overrides passable water level to NO-GO
+  const bdWarn = coastal.analyzeBeachDrivingSpot(obx, {
+    hourly: [{ t: '2026-06-21 10:00', v: '0.8' }],
+    observedFt: 0.8,
+    observedTime: '2026-06-21 10:00',
+    alerts: [{ event: 'Coastal Flood Warning', headline: 'Ocean overwash expected' }],
+  });
+  assert.equal(bdWarn.status, 'NO-GO');
 
   const crabSpot = coastal.SHELLFISH_SPOTS.find((s) => s.id === 'chesapeake-annapolis-md');
   const shHourly = [
@@ -92,10 +135,11 @@ test('Coastal hydro engine computes live surge anomaly, daylight tidepool exposu
   ];
   const sh = coastal.analyzeShellfishSpot(crabSpot, { hourly: shHourly, hilo: [{ t: '2026-07-15 09:00', v: '1.05', type: 'H' }], observedFt: 1.0, observedTime: '2026-07-15 09:00', waterTempF: 74 });
   assert.equal(sh.curve[1].isSlack, true);
+  assert.ok(sh.dropScore >= 85 && sh.dropScore <= 100);
   assert.match(sh.tempTier, /Active water/);
 });
 
-test('Wildfire smoke engine ranks active NIFC fire proximity and finds cleanest 3h hiking window', () => {
+test('Wildfire smoke engine v2.0 computes polar bearingDeg, exertionCalls, cleanest 3h window, and NWS Red Flag override', () => {
   const res = wildfire.evaluateWildfireSmoke({
     label: 'Yosemite Valley, CA',
     lat: 37.7459,
@@ -114,9 +158,23 @@ test('Wildfire smoke engine ranks active NIFC fire proximity and finds cleanest 
   });
   assert.equal(res.nearbyFireCount, 1);
   assert.equal(res.nearbyFires[0].name, 'Rim Ridge Fire');
-  assert.equal(res.status, 'NO-GO'); // <= 25 mi & >= 50 ac active fire alert
+  assert.ok(res.nearbyFires[0].bearingDeg >= 0 && res.nearbyFires[0].bearingDeg < 360);
+  assert.equal(res.status, 'NO-GO');
+  assert.equal(res.exertionCalls.strenuous, 'NO-GO');
   assert.equal(res.cleanWindow.start, '2026-08-15T08:00');
   assert.equal(res.cleanWindow.avgAqi, 39);
+
+  const rf = wildfire.evaluateWildfireSmoke({
+    label: 'Bend, OR',
+    lat: 44.05,
+    lon: -121.31,
+    hourlyAqi: [{ t: '2026-08-15T08:00', usAqi: 32, pm25: 7.5, ozone: 30, dust: 2 }],
+    fires: [],
+    alerts: [{ event: 'Red Flag Warning', headline: 'Critical fire weather conditions' }],
+  });
+  assert.equal(rf.status, 'CAUTION');
+  assert.equal(rf.exertionCalls.strenuous, 'CAUTION');
+  assert.equal(rf.exertionCalls.moderate, 'GO');
 });
 
 test('FieldState API gateway sets X-Robots-Tag noindex and validates domains & coordinates', async () => {
@@ -136,21 +194,34 @@ test('FieldState API gateway sets X-Robots-Tag noindex and validates domains & c
   assert.equal(badMethod.headers['x-robots-tag'], 'noindex, nofollow');
 });
 
-test('All 6 FieldState HTML pages satisfy canonical, Person JSON-LD, Auto ads, GA4, Visual Discovery, and FAQ parity', () => {
+test('All 6 FieldState HTML pages satisfy Experience OS 2.1 bespoke assets (Gate 15), SEO, Auto ads, GA4, Visual Discovery, and FAQ parity', () => {
   const root = path.resolve(__dirname, '..');
   const pages = [
-    ['boat-ramp-water-level-usability', 'boat-ramp-water-level', 'reservoir'],
-    ['river-tubing-float-conditions', 'river-tubing-float', 'river'],
-    ['tidepool-minus-tide-finder', 'tidepool-minus-tide', 'tidepool'],
-    ['coastal-crabbing-clamming-tide-window', 'coastal-crabbing-clamming', 'shellfish'],
-    ['beach-driving-tide-sand-passability', 'beach-driving-tide', 'beach-driving'],
-    ['wildfire-smoke-trail-air-quality', 'wildfire-smoke-trail', 'wildfire'],
+    ['boat-ramp-water-level-usability', 'boat-ramp-water-level', 'boat-ramp-exp.css', 'boat-ramp-app.js'],
+    ['river-tubing-float-conditions', 'river-tubing-float', 'river-float-exp.css', 'river-float-app.js'],
+    ['tidepool-minus-tide-finder', 'tidepool-minus-tide', 'tidepool-exp.css', 'tidepool-app.js'],
+    ['coastal-crabbing-clamming-tide-window', 'coastal-crabbing-clamming', 'shellfish-exp.css', 'shellfish-app.js'],
+    ['beach-driving-tide-sand-passability', 'beach-driving-tide', 'beach-4x4-exp.css', 'beach-4x4-app.js'],
+    ['wildfire-smoke-trail-air-quality', 'wildfire-smoke-trail', 'wildfire-exp.css', 'wildfire-app.js'],
   ];
 
-  for (const [slug, imgSlug, domain] of pages) {
+  const seenCss = new Set();
+  const seenJs = new Set();
+
+  for (const [slug, imgSlug, cssFile, jsFile] of pages) {
     const html = fs.readFileSync(path.join(root, 'public', slug, 'index.html'), 'utf8');
     assert.match(html, new RegExp(`<link rel="canonical" href="https://chrisizworski\\.com/${slug}/">`));
-    assert.match(html, new RegExp(`data-fieldstate-domain="${domain}"`));
+    assert.match(html, new RegExp(`/assets/${cssFile.replace('.', '\\.')}`));
+    assert.match(html, new RegExp(`/assets/${jsFile.replace('.', '\\.')}`));
+    assert.match(html, /\/assets\/fieldstate-ics\.js/);
+    assert.doesNotMatch(html, /fieldstate-ui\.css|fieldstate-client\.js/);
+    assert.ok(fs.existsSync(path.join(root, 'public/assets', cssFile)));
+    assert.ok(fs.existsSync(path.join(root, 'public/assets', jsFile)));
+    assert.ok(fs.existsSync(path.join(root, 'docs/experience-briefs', `${slug}-eos21-20261214.md`)));
+    assert.ok(fs.existsSync(path.join(root, 'experience-foundry/pilots', `${slug}-concepts.svg`)));
+    seenCss.add(cssFile);
+    seenJs.add(jsFile);
+
     assert.match(html, /G-Y5D2V2W7HN/);
     assert.match(html, /max-image-preview:large/);
     assert.match(html, new RegExp(`${imgSlug}-social\\.jpg`));
@@ -172,4 +243,6 @@ test('All 6 FieldState HTML pages satisfy canonical, Person JSON-LD, Auto ads, G
       assert.ok(html.includes(`<summary>${q.name}</summary>`), `${slug} missing summary for ${q.name}`);
     }
   }
+  assert.equal(seenCss.size, 6, 'Each of the 6 tools must have its own dedicated CSS');
+  assert.equal(seenJs.size, 6, 'Each of the 6 tools must have its own dedicated JS');
 });

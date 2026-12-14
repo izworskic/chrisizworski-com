@@ -4,20 +4,20 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>River Tubing &amp; Float Conditions (Live USGS Flow)</title>
-<meta name="description" content="Check live USGS river flow, dam-release surge alerts, velocity-scaled tube and kayak float times, water temp, and sunset cutoffs across 20 rivers.">
+<meta name="description" content="Check live USGS river flow, dam-release surge alerts, 3-craft safety matrix, velocity-scaled float times, and sunset cutoffs across 20 U.S. rivers.">
 <link rel="canonical" href="https://chrisizworski.com/river-tubing-float-conditions/">
 <meta name="robots" content="index,follow,max-image-preview:large">
-<meta name="theme-color" content="#092924">
+<meta name="theme-color" content="#062b24">
 <meta name="google-adsense-account" content="ca-pub-8222782620788075">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Chris Izworski">
 <meta property="og:title" content="River Tubing &amp; Float Conditions (Live USGS Flow)">
-<meta property="og:description" content="Live USGS 15-min flow, 6-hour dam-release surge detection, float time vs. sunset, and tube/kayak/wading calls across 20 iconic U.S. rivers.">
+<meta property="og:description" content="Live USGS 15-min flow, NWS flood alerts, 3-craft dispatch matrix, and interactive Sunset-Race float planner across 20 iconic U.S. rivers.">
 <meta property="og:url" content="https://chrisizworski.com/river-tubing-float-conditions/">
 <meta property="og:image" content="https://chrisizworski.com/assets/visual-discovery/river-tubing-float-social.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Live USGS river discharge hydrograph showing prime tubing band, flood ceiling, and float time scaling.">
+<meta property="og:image:alt" content="Live USGS river discharge hydrograph showing prime tubing band, flood ceiling, and float time vs. sunset.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="River Tubing &amp; Float Conditions (Live USGS Flow)">
 <meta name="twitter:description" content="See today's river float speed, dam-release surges, and tubing vs. kayaking safety across 20 U.S. rivers.">
@@ -25,21 +25,19 @@
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="manifest" href="/site.webmanifest">
-<link rel="stylesheet" href="/assets/fieldstate-ui.css">
-<style>
-:root { --fs-bg:#edf6f4; --fs-hero-a:#092924; --fs-hero-b:#115e59; --fs-accent:#0d9488; --fs-chart-bg:#07221e; }
-</style>
+<link rel="stylesheet" href="/assets/river-float-exp.css">
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-Y5D2V2W7HN"></script>
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','G-Y5D2V2W7HN');</script>
 <script async crossorigin="anonymous" src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8222782620788075"></script>
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Person","@id":"https://chrisizworski.com/#person","name":"Chris Izworski","url":"https://chrisizworski.com/"},{"@type":"WebSite","@id":"https://chrisizworski.com/#website","name":"Chris Izworski","url":"https://chrisizworski.com/","publisher":{"@id":"https://chrisizworski.com/#person"}},{"@type":"WebPage","@id":"https://chrisizworski.com/river-tubing-float-conditions/#page","url":"https://chrisizworski.com/river-tubing-float-conditions/","name":"River Tubing & Float Conditions (Live USGS Flow)","description":"Check live USGS river flow, dam-release surge alerts, velocity-scaled tube and kayak float times, water temp, and sunset cutoffs across 20 rivers.","isPartOf":{"@id":"https://chrisizworski.com/#website"},"author":{"@id":"https://chrisizworski.com/#person"},"publisher":{"@id":"https://chrisizworski.com/#person"},"dateModified":"2026-12-13","mainEntity":{"@id":"https://chrisizworski.com/river-tubing-float-conditions/#app"},"breadcrumb":{"@id":"https://chrisizworski.com/river-tubing-float-conditions/#breadcrumb"}},{"@type":"WebApplication","@id":"https://chrisizworski.com/river-tubing-float-conditions/#app","name":"River Tubing & Float Conditions Checker","url":"https://chrisizworski.com/river-tubing-float-conditions/","applicationCategory":"SportsApplication","operatingSystem":"Any web browser","isAccessibleForFree":true,"author":{"@id":"https://chrisizworski.com/#person"},"creator":{"@id":"https://chrisizworski.com/#person"},"publisher":{"@id":"https://chrisizworski.com/#person"},"featureList":["Live 15-minute USGS river discharge cfs and gage height","6-hour hydrograph dam-release and flash-runoff surge detector","Discharge-scaled float duration calculator vs. local astronomical sunset"]},{"@type":"BreadcrumbList","@id":"https://chrisizworski.com/river-tubing-float-conditions/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://chrisizworski.com/"},{"@type":"ListItem","position":2,"name":"Tools","item":"https://chrisizworski.com/tools/"},{"@type":"ListItem","position":3,"name":"River Tubing & Float Conditions","item":"https://chrisizworski.com/river-tubing-float-conditions/"}]},{"@type":"FAQPage","@id":"https://chrisizworski.com/river-tubing-float-conditions/#faq","isPartOf":{"@id":"https://chrisizworski.com/river-tubing-float-conditions/#page"},"author":{"@id":"https://chrisizworski.com/#person"},"mainEntity":[{"@type":"Question","name":"How does river discharge (cfs) change how long a tube float takes?","acceptedAnswer":{"@type":"Answer","text":"In open river channels, average current velocity scales roughly with discharge to the 0.34 power. Doubling river flow speeds up a float by about 25 to 30 percent, while dropping to half normal summer flow can stretch a 3-hour float past 4.5 hours with shallow rock drags."}},{"@type":"Question","name":"Why are dam-controlled rivers dangerous even on sunny days?","acceptedAnswer":{"@type":"Answer","text":"Hydropower peaking and reservoir releases on rivers like the Chattahoochee below Buford Dam, Guadalupe below Canyon Dam, and Boise River can raise water depth by several feet in minutes and inject frigid bottom-release water that causes cold-water shock."}},{"@type":"Question","name":"What water temperature is too cold for inner-tube floating?","acceptedAnswer":{"@type":"Answer","text":"Water below 60°F carries cold-water shock and hypothermia risks when sitting half-submerged in an inner tube for hours. Spring snowmelt rivers like the Truckee and Provo often stay in the 40s and 50s well into summer."}},{"@type":"Question","name":"When is the latest safe time to put in for a river float?","acceptedAnswer":{"@type":"Answer","text":"Plan to reach your take-out at least 30 to 45 minutes before local sunset so you have daylight to load vehicles, locate shuttle pickups, and avoid navigating wooden strainers in twilight."}},{"@type":"Question","name":"Does safe river flow guarantee clean water quality?","acceptedAnswer":{"@type":"Answer","text":"No. Heavy upstream rainstorms frequently trigger E. coli bacteria spikes for 24 to 72 hours after runoff. Check local NPS or Swim Guide water-quality advisories before swimming or tubing after storms."}}]}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Person","@id":"https://chrisizworski.com/#person","name":"Chris Izworski","url":"https://chrisizworski.com/"},{"@type":"WebSite","@id":"https://chrisizworski.com/#website","name":"Chris Izworski","url":"https://chrisizworski.com/","publisher":{"@id":"https://chrisizworski.com/#person"}},{"@type":"WebPage","@id":"https://chrisizworski.com/river-tubing-float-conditions/#page","url":"https://chrisizworski.com/river-tubing-float-conditions/","name":"River Tubing & Float Conditions (Live USGS Flow)","description":"Check live USGS river flow, dam-release surge alerts, 3-craft safety matrix, velocity-scaled float times, and sunset cutoffs across 20 U.S. rivers.","isPartOf":{"@id":"https://chrisizworski.com/#website"},"author":{"@id":"https://chrisizworski.com/#person"},"publisher":{"@id":"https://chrisizworski.com/#person"},"dateModified":"2026-12-14","mainEntity":{"@id":"https://chrisizworski.com/river-tubing-float-conditions/#app"},"breadcrumb":{"@id":"https://chrisizworski.com/river-tubing-float-conditions/#breadcrumb"}},{"@type":"WebApplication","@id":"https://chrisizworski.com/river-tubing-float-conditions/#app","name":"River Tubing & Float Conditions Checker","url":"https://chrisizworski.com/river-tubing-float-conditions/","applicationCategory":"SportsApplication","operatingSystem":"Any web browser","isAccessibleForFree":true,"author":{"@id":"https://chrisizworski.com/#person"},"creator":{"@id":"https://chrisizworski.com/#person"},"publisher":{"@id":"https://chrisizworski.com/#person"},"featureList":["Live 15-minute USGS river discharge cfs, gage height, and NWS flood alert override","Simultaneous 3-craft safety dispatch matrix for inner tubes, kayaks, and wading","Interactive Sunset-Race timeline simulator scaling float speed by live discharge"]},{"@type":"BreadcrumbList","@id":"https://chrisizworski.com/river-tubing-float-conditions/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://chrisizworski.com/"},{"@type":"ListItem","position":2,"name":"Tools","item":"https://chrisizworski.com/tools/"},{"@type":"ListItem","position":3,"name":"River Tubing & Float Conditions","item":"https://chrisizworski.com/river-tubing-float-conditions/"}]},{"@type":"FAQPage","@id":"https://chrisizworski.com/river-tubing-float-conditions/#faq","isPartOf":{"@id":"https://chrisizworski.com/river-tubing-float-conditions/#page"},"author":{"@id":"https://chrisizworski.com/#person"},"mainEntity":[{"@type":"Question","name":"How does river discharge (cfs) change how long a tube float takes?","acceptedAnswer":{"@type":"Answer","text":"In open river channels, average current velocity scales roughly with discharge to the 0.34 power. Doubling river flow speeds up a float by about 25 to 30 percent, while dropping to half normal summer flow can stretch a 3-hour float past 4.5 hours with shallow rock drags."}},{"@type":"Question","name":"Why are dam-controlled rivers dangerous even on sunny days?","acceptedAnswer":{"@type":"Answer","text":"Hydropower peaking and reservoir releases on rivers like the Chattahoochee below Buford Dam, Guadalupe below Canyon Dam, and Boise River can raise water depth by several feet in minutes and inject frigid bottom-release water that causes cold-water shock."}},{"@type":"Question","name":"What water temperature is too cold for inner-tube floating?","acceptedAnswer":{"@type":"Answer","text":"Water below 60°F carries cold-water shock and hypothermia risks when sitting half-submerged in an inner tube for hours. Spring snowmelt rivers like the Truckee and Provo often stay in the 40s and 50s well into summer."}},{"@type":"Question","name":"When is the latest safe time to put in for a river float?","acceptedAnswer":{"@type":"Answer","text":"Plan to reach your take-out at least 30 to 45 minutes before local sunset so you have daylight to load vehicles, locate shuttle pickups, and avoid navigating wooden strainers in twilight."}},{"@type":"Question","name":"Does safe river flow guarantee clean water quality?","acceptedAnswer":{"@type":"Answer","text":"No. Heavy upstream rainstorms frequently trigger E. coli bacteria spikes for 24 to 72 hours after runoff. Check local NPS or Swim Guide water-quality advisories before swimming or tubing after storms."}}]}]}</script>
 <script defer src="/_vercel/insights/script.js"></script>
 <script defer src="/assets/tool-engagement.js"></script>
 <script defer src="/assets/ciz-memory.js"></script>
-<script defer src="/assets/fieldstate-client.js"></script>
+<script defer src="/assets/fieldstate-ics.js"></script>
+<script defer src="/assets/river-float-app.js"></script>
 </head>
 <body data-analytics-page="river-tubing-float-conditions">
-<a class="skip-link" href="#main">Skip to live river float checker</a>
+<a class="skip-link" href="#main">Skip to live river dispatch desk</a>
 <header class="site-header">
   <a class="site-name" href="/">Chris Izworski</a>
   <nav class="site-nav" aria-label="Primary">
@@ -51,25 +49,27 @@
     <a href="/chris-izworski/">About</a>
   </nav>
 </header>
-<main id="main" class="shell" data-fieldstate-domain="river">
+<main id="main" class="shell">
   <nav class="breadcrumb" aria-label="Breadcrumb">
     <a href="/">Home</a><span>/</span>
     <a href="/tools/">Tools</a><span>/</span>
     <span>River Tubing &amp; Float Conditions</span>
   </nav>
 
-  <section class="fs-hero">
-    <p class="fs-eyebrow">FieldState Live Hydro · 20 Iconic U.S. Rivers · Dam Surge Watch</p>
+  <section class="rf-hero">
+    <p class="rf-kicker">FieldState v2.0 River Dispatch · 20 Iconic U.S. Rivers · Live NWS Flood Watch</p>
     <h1>River Tubing &amp; Float Conditions (Live USGS Flow)</h1>
-    <p>See whether today’s live USGS flow means a prime float, bottom-scraping rock drags, or dangerous dam-release surges — plus velocity-scaled trip duration and your latest safe launch before sunset.</p>
+    <p>Compare Inner Tube, Kayak, and Wading safety simultaneously from live 15-minute USGS discharge, detect 6-hour dam-release surges, and drag the Sunset-Race simulator to verify you hit the take-out before dark.</p>
   </section>
 
-  <section class="fs-panel" aria-live="polite">
-    <div id="fsError" class="fs-error" hidden></div>
-    <div class="fs-controls">
-      <div class="fs-field">
-        <label for="fsSpot">Select River (Live 15-Min USGS Gauge)</label>
-        <select id="fsSpot">
+  <section class="rf-panel" aria-live="polite">
+    <div id="rfAlert" class="rf-alert-bar" hidden></div>
+    <div id="rfErr" class="rf-err" hidden></div>
+
+    <div class="rf-top-select">
+      <div class="rf-field">
+        <label for="rfSpot">Select River (Live 15-Min USGS Gauge)</label>
+        <select id="rfSpot">
           <option value="guadalupe-tx">Guadalupe River (Below Canyon Dam, TX)</option>
           <option value="comal-tx">Comal River (New Braunfels, TX)</option>
           <option value="san-marcos-tx">San Marcos River (TX)</option>
@@ -92,64 +92,70 @@
           <option value="huron-mi">Huron River (Argo Cascades, MI)</option>
         </select>
       </div>
-      <div class="fs-field">
-        <label for="fsMiles">Float Distance (optional custom miles)</label>
-        <input id="fsMiles" type="number" min="0.5" max="25" step="0.5" placeholder="Default classic reach">
-      </div>
-      <div class="fs-field">
-        <label for="fsLaunch">Planned Launch Time</label>
-        <select id="fsLaunch">
-          <option value="9">9:00 AM</option>
-          <option value="11" selected>11:00 AM</option>
-          <option value="13">1:00 PM</option>
-          <option value="15">3:00 PM</option>
-          <option value="16.5">4:30 PM</option>
-        </select>
+      <div style="font-size:0.84rem;color:var(--rf-muted);padding-bottom:6px;">
+        <strong style="color:var(--rf-pine);">Simultaneous 3-Craft Matrix:</strong> Click any craft card below to switch the active verdict &amp; Sunset-Race speed.
       </div>
     </div>
 
-    <div class="fs-pill-row" role="group" aria-label="Craft mode">
-      <button type="button" class="fs-pill" data-fs-opt="tube" aria-pressed="true">Inner Tube Float</button>
-      <button type="button" class="fs-pill" data-fs-opt="kayak" aria-pressed="false">Kayak / Canoe</button>
-      <button type="button" class="fs-pill" data-fs-opt="wade" aria-pressed="false">Fly-Fishing / Wading</button>
+    <div class="rf-craft-matrix" role="group" aria-label="Simultaneous 3-craft safety dispatch">
+      <button type="button" class="rf-craft-card" data-rf-craft="tube" aria-pressed="true">
+        <div class="rf-craft-row"><strong>Inner Tube Float</strong><span class="rf-pill-badge" data-st="CAUTION">…</span></div>
+        <span style="font-size:0.78rem;color:var(--rf-muted);">Drift speed + cold-water check</span>
+      </button>
+      <button type="button" class="rf-craft-card" data-rf-craft="kayak" aria-pressed="false">
+        <div class="rf-craft-row"><strong>Kayak / Canoe</strong><span class="rf-pill-badge" data-st="CAUTION">…</span></div>
+        <span style="font-size:0.78rem;color:var(--rf-muted);">Higher flow ceiling &amp; paddle pace</span>
+      </button>
+      <button type="button" class="rf-craft-card" data-rf-craft="wade" aria-pressed="false">
+        <div class="rf-craft-row"><strong>Fly-Fishing / Wading</strong><span class="rf-pill-badge" data-st="CAUTION">…</span></div>
+        <span style="font-size:0.78rem;color:var(--rf-muted);">Strict dam-surge &amp; footing limit</span>
+      </button>
     </div>
 
-    <div class="fs-verdict" id="fsVerdict" data-status="CAUTION">
-      <div class="fs-verdict-top">
-        <span class="fs-badge" id="fsBadge">LOADING LIVE USGS FLOW</span>
-        <span id="fsUpdated" style="font-size:0.8rem;font-weight:600;">Checking 15-min gauge…</span>
+    <div class="rf-verdict" id="rfVerdict" data-status="CAUTION">
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;font-size:0.8rem;font-weight:700;">
+        <span>LIVE DISPATCH CALL</span>
+        <span id="rfUpdated">Checking 15-min USGS gauge…</span>
       </div>
-      <p class="fs-verdict-title" id="fsHeadline">Pick a river above for live tubing flow, float speed &amp; surge alerts</p>
-      <p class="fs-verdict-sub" id="fsSub">Translates raw USGS cfs and 6-hour hydrograph slope into float times and safety calls.</p>
+      <h2 id="rfHeadline">Pick a river above for live tubing flow, float speed &amp; surge alerts</h2>
+      <p id="rfSub" style="margin:0;font-size:0.9rem;">Translates raw USGS cfs, 6-hour dam-surge slope, and NWS flood warnings into clear craft calls.</p>
+      <span id="rfDelta" class="rf-delta" hidden></span>
     </div>
 
-    <div class="fs-metrics" id="fsKpis">
-      <div class="fs-kpi"><span>Live Discharge</span><strong>USGS 15-Min</strong></div>
-      <div class="fs-kpi"><span>6-Hr Surge Check</span><strong>Dam / Runoff</strong></div>
-      <div class="fs-kpi"><span>Est. Float Time</span><strong>Speed Scaled</strong></div>
-      <div class="fs-kpi"><span>Water Temp / Sunset</span><strong>Cold &amp; Dusk</strong></div>
-    </div>
-
-    <div class="fs-chart-box">
-      <div class="fs-chart-head">
-        <strong id="fsChartTitle">Live 12-Hour USGS Discharge Hydrograph (cfs)</strong>
-        <span id="fsChartMeta">Sharp upward steps signal dam releases or upstream storms</span>
+    <div class="rf-sunset-box">
+      <div class="rf-sliders">
+        <div class="rf-slider-group">
+          <label for="rfMiles"><span>Float Distance</span><strong id="rfMilesOut">4.5 mi</strong></label>
+          <input id="rfMiles" type="range" min="1" max="15" step="0.5" value="4.5">
+        </div>
+        <div class="rf-slider-group">
+          <label for="rfLaunch"><span>Put-In Launch Time</span><strong id="rfLaunchOut">11:00 AM</strong></label>
+          <input id="rfLaunch" type="range" min="7" max="18" step="0.5" value="11">
+        </div>
       </div>
-      <svg class="fs-svg" id="fsSvg" viewBox="0 0 680 190" role="img" aria-label="Live 12-hour river discharge hydrograph"></svg>
+      <svg class="rf-svg" id="rfSunsetSvg" viewBox="0 0 680 88" role="img" aria-label="Interactive float duration vs. astronomical sunset timeline"></svg>
+      <p id="rfSunsetTxt" style="margin:8px 0 0;font-size:0.86rem;color:#ccfbf1;font-weight:600;">Drag distance or launch time to test take-out arrival before sunset.</p>
     </div>
 
-    <div id="fsDetail"></div>
-
-    <div class="fs-actions">
-      <button type="button" class="fs-btn" id="fsSaveSpot">Save River to My Device</button>
-      <a class="fs-btn secondary" id="fsAuthLink" href="https://waterdata.usgs.gov/monitoring-location/08167800/" target="_blank" rel="noopener">Official USGS / Park Gauge</a>
-      <a class="fs-btn secondary" href="/boat-ramp-water-level-usability/">Check Reservoir Boat Ramps</a>
+    <div class="rf-hydro-card">
+      <div class="rf-hydro-head">
+        <strong style="color:#fff;">Live 12-Hour USGS Discharge Hydrograph (cfs)</strong>
+        <span id="rfHydroMeta">Green band = prime tubing · Dashed red = tube cutoff</span>
+      </div>
+      <svg class="rf-svg" id="rfHydroSvg" viewBox="0 0 680 175" role="img" aria-label="Live 12-hour river discharge hydrograph"></svg>
     </div>
-    <div class="fs-saved" id="fsSavedList"></div>
+
+    <div class="rf-actions">
+      <button type="button" class="rf-btn" id="rfSave">Save Home River</button>
+      <button type="button" class="rf-btn secondary" id="rfIcs">Add Launch Reminder (.ics)</button>
+      <a class="rf-btn secondary" id="rfAuthLink" href="https://waterdata.usgs.gov/monitoring-location/08167800/" target="_blank" rel="noopener">Official USGS / Park Gauge</a>
+      <a class="rf-btn secondary" href="/boat-ramp-water-level-usability/">Check Reservoir Boat Ramps</a>
+    </div>
+    <div class="rf-saved" id="rfSaved"></div>
   </section>
 
-  <section class="fs-panel">
-    <h2>Classic U.S. Tubing &amp; Float Flow Benchmarks (No-JS Reference)</h2>
+  <section class="rf-panel">
+    <h2 style="margin:0 0 10px;font-size:1.1rem;">Classic U.S. Tubing &amp; Float Flow Benchmarks (No-JS Reference)</h2>
     <div class="table-scroll">
       <table>
         <thead><tr><th scope="col">River &amp; Classic Reach</th><th scope="col">USGS Site</th><th scope="col">Prime Tubing Range</th><th scope="col">High Cutoff (Tube)</th></tr></thead>
@@ -167,8 +173,8 @@
     </div>
   </section>
 
-  <section class="fs-panel faq-list">
-    <h2>Frequently Asked Questions</h2>
+  <section class="rf-panel faq-list">
+    <h2 style="margin:0 0 8px;font-size:1.1rem;">Frequently Asked Questions</h2>
     <details><summary>How does river discharge (cfs) change how long a tube float takes?</summary><p>In open river channels, average current velocity scales roughly with discharge to the 0.34 power. Doubling river flow speeds up a float by about 25 to 30 percent, while dropping to half normal summer flow can stretch a 3-hour float past 4.5 hours with shallow rock drags.</p></details>
     <details><summary>Why are dam-controlled rivers dangerous even on sunny days?</summary><p>Hydropower peaking and reservoir releases on rivers like the Chattahoochee below Buford Dam, Guadalupe below Canyon Dam, and Boise River can raise water depth by several feet in minutes and inject frigid bottom-release water that causes cold-water shock.</p></details>
     <details><summary>What water temperature is too cold for inner-tube floating?</summary><p>Water below 60°F carries cold-water shock and hypothermia risks when sitting half-submerged in an inner tube for hours. Spring snowmelt rivers like the Truckee and Provo often stay in the 40s and 50s well into summer.</p></details>
@@ -177,7 +183,7 @@
   </section>
 
   <footer class="site-footer">
-    <p>Prepared by <a href="/chris-izworski/">Chris Izworski</a>. Powered by FieldState Live Hydro &amp; USGS NWIS. Also see <a href="/boat-ramp-water-level-usability/">Boat Ramp Water Levels</a>, <a href="/michigan-paddling/manistee-river/">Manistee River Float</a>, and <a href="/wildfire-smoke-trail-air-quality/">Wildfire Smoke &amp; Trail AQI</a>.</p>
+    <p>Prepared by <a href="/chris-izworski/">Chris Izworski</a>. Powered by FieldState v2.0 River Hydro &amp; USGS NWIS. Also see <a href="/boat-ramp-water-level-usability/">Boat Ramp Water Levels</a>, <a href="/michigan-paddling/manistee-river/">Manistee River Float</a>, and <a href="/wildfire-smoke-trail-air-quality/">Wildfire Smoke &amp; Trail AQI</a>.</p>
   </footer>
 </main>
 </body>
