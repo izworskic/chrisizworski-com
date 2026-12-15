@@ -20,7 +20,7 @@
 <meta name="twitter:image" content="https://chrisizworski.com/assets/visual-discovery/michigan-paddling-map-social.jpg">
 <meta name="google-adsense-account" content="ca-pub-8222782620788075">
 <link rel="stylesheet" href="/vendor/leaflet/leaflet.css">
-<link rel="stylesheet" href="/michigan-paddling-map/styles.css?v=20261214-5">
+<link rel="stylesheet" href="/michigan-paddling-map/styles.css?v=20261214-6">
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[
 {"@type":"WebSite","@id":"https://chrisizworski.com/#website","url":"https://chrisizworski.com/","name":"Chris Izworski","publisher":{"@id":"https://chrisizworski.com/#person"}},
 {"@type":"Person","@id":"https://chrisizworski.com/#person","name":"Chris Izworski","url":"https://chrisizworski.com/"},
@@ -41,10 +41,10 @@
 <script defer src="/assets/visitor-map-links.js"></script>
 <script defer src="/assets/paddle-river-read.js?v=20261214-1"></script>
 <script defer src="/assets/paddle-float-planner.js?v=20261214-1"></script>
-<script defer src="/michigan-paddling-map/app.js?v=20261214-5"></script>
+<script defer src="/michigan-paddling-map/app.js?v=20261214-6"></script>
 </head>
 <body class="paddle-map" data-tool-id="michigan-paddling-map">
-<a class="skip-link" href="#map">Skip to the map</a>
+<a class="skip-link" href="#trip-finder">Skip to trip planning</a>
 <header class="site-header"><a class="brand" href="/">Chris Izworski</a><nav class="nav" aria-label="Primary navigation"><a href="/tools/">Tools</a><a href="/michigan-paddling/">Michigan paddling</a><a href="/michigan-boat-launches/">Boat launches</a></nav></header>
 <main class="wrap">
 <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/michigan-paddling/">Michigan paddling</a> / Paddling map</nav>
@@ -61,6 +61,19 @@
 
 <section class="mine" id="mine" aria-label="Your saved rivers" hidden></section>
 
+<section class="trip-finder" id="trip-finder" aria-labelledby="finder-heading">
+  <div class="finder-intro"><div><p class="eyebrow">Plan your time on the water</p><h2 id="finder-heading">Find a river float</h2><p>Start with how long you want to paddle. Compare mapped put-ins and take-outs before choosing a river.</p></div><a class="map-jump" href="#map" id="map-jump">Explore the map ↓</a></div>
+  <form id="finder-form" class="finder-form">
+    <label for="finder-hours">Time on the water<select id="finder-hours"><option value="2">Up to 2 hours</option><option value="4" selected>Up to 4 hours</option><option value="6">Up to 6 hours</option><option value="8">Up to 8 hours</option></select></label>
+    <label for="finder-river">River<select id="finder-river"><option value="">Anywhere in Michigan</option></select></label>
+    <label class="finder-check"><input type="checkbox" id="finder-public" checked> Listed public access at both ends</label>
+    <button class="btn primary" id="finder-submit" type="submit" disabled>Find floats</button>
+  </form>
+  <p class="fine">Uses mapped river miles and the slower 2 mph estimate. Stops, portages, shuttle time and conditions are extra.</p>
+  <p class="finder-status" id="finder-status" role="status">Loading the launch and route inventory…</p>
+  <ol class="finder-results" id="finder-results" aria-label="Matching floats"></ol>
+  <button type="button" class="btn" id="finder-more" hidden>Show more floats</button>
+</section>
 <section class="controls" aria-label="Find a launch">
 <form class="search" id="search-form" role="search"><label for="q" class="vh">River or launch name</label><input id="q" list="rivers" placeholder="River or launch, such as Au Sable River" autocomplete="off"><datalist id="rivers"></datalist><button class="btn primary" type="submit">Find</button></form>
 <div class="filters" role="group" aria-label="Find launches near you, or choose which launches to show">
@@ -74,9 +87,9 @@
 <ul class="results" id="results" aria-label="Launches found"></ul>
 
 <section class="explore">
-<div><div id="map" class="map" role="region" aria-label="Map of Michigan launches"></div>
+<div class="map-column"><div class="map-top"><h2>Explore the river map</h2><a href="#panel">River and launch details ↑</a></div><div id="map" class="map" role="region" aria-label="Map of Michigan launches" tabindex="-1"></div>
 <p class="legend"><span class="legend-head">River launches with trips, by today's level:</span><span><i class="dot d-typ"></i>Typical</span><span><i class="dot d-low"></i>Low</span><span><i class="dot d-high"></i>High</span><span><i class="dot d-trips"></i>No reading</span><span class="legend-head">Other launches:</span><span><i class="dot d-paddle"></i>Canoe and kayak</span><span><i class="dot d-ramp"></i>Boat ramp</span><span><i class="dot d-haz"></i>Dam, weir or falls (zoom in)</span><span id="count"></span></p></div>
-<aside class="panel" id="panel" aria-live="polite" aria-label="Rivers today and launch details"><section class="rivers"><p class="eyebrow">Rivers today</p><h2>Reading the river gauges&hellip;</h2><p class="muted">Dots on the map are colored by each river&rsquo;s level today. Pick a launch, or pick a river here once the gauges load.</p></section></aside>
+<aside class="panel" id="panel" tabindex="-1" aria-live="polite" aria-label="Rivers today and launch details"><section class="rivers"><p class="eyebrow">Rivers today</p><h2>Reading the river gauges&hellip;</h2><p class="muted">Dots on the map are colored by each river&rsquo;s level today. Pick a launch, or pick a river here once the gauges load.</p></section></aside>
 </section>
 
 <section class="method">
