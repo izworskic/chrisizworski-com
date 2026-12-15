@@ -11488,6 +11488,30 @@
       "strength": "optional",
       "surface": "green-bay-freighter-watch",
       "reason": "Compare another working Wisconsin port and public shore viewing choices."
+    },
+    {
+      "from": "michigan-paddling-map",
+      "to": "boat-launches",
+      "type": "decision-next",
+      "strength": "optional",
+      "surface": "river-trip",
+      "reason": "Paddlers can compare the broader Michigan boat launch inventory."
+    },
+    {
+      "from": "michigan-paddling-map",
+      "to": "ausable-guide",
+      "type": "decision-next",
+      "strength": "optional",
+      "surface": "river-trip",
+      "reason": "The atlas links to the Au Sable guide for local river context."
+    },
+    {
+      "from": "michigan-paddling-map",
+      "to": "manistee-field-map",
+      "type": "decision-next",
+      "strength": "optional",
+      "surface": "river-trip",
+      "reason": "The atlas links to the Manistee field map for local access and conditions."
     }
   ],
   "cannibalizationGroups": [
