@@ -226,7 +226,7 @@
     return {start,end,bothCars,blocked,restrictions:riverRestrictions(from,to),status:blocked?'Water access only at one end — not a two-car shuttle':bothCars?'Car parking reported at both ends — check availability and rules':'Vehicle access or car parking needs confirmation'};
   }
   function discoverFloats({floats={},sitesById={},hours=4,publicOnly=true,parkingOnly=false,region='',river='' }={}) {
-    if (![2,4,6,8].includes(hours) || (region&&!REGIONS.some(r=>r.id===region))) return [];
+    if (!Number.isFinite(hours)||hours<.5||hours>8 || (region&&!REGIONS.some(r=>r.id===region))) return [];
     const matches=[];
     for (const [id,entry] of Object.entries(floats)) {
       const from=sitesById[id];
@@ -248,7 +248,7 @@
     for (const item of matches) { if(seen.has(item.river)) later.push(item); else {seen.add(item.river);first.push(item);} }
     return first.concat(later);
   }
-  const api = { FLOATS_URL, PACE, sunset, planFloats, flowNote, geometryBucket, selectedGeometry, REGIONS, regionFor, regionLabel, discoverFloats, endpointLogistics, tripLogistics, ACCESS_SOURCES, sunrise, dateKey, nextSaturday, easternTime, datePlan, forecastUrl, weatherWindow, compareWeather };
+  const api = { FLOATS_URL, PACE, sunset, planFloats, flowNote, geometryBucket, selectedGeometry, REGIONS, regionFor, regionLabel, discoverFloats, endpointLogistics, tripLogistics, ACCESS_SOURCES, sunrise, dateKey, nextSaturday, easternTime, datePlan, forecastUrl, weatherWindow, compareWeather, distanceKm };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.PaddleFloatPlanner = api;
 })(typeof window !== 'undefined' ? window : globalThis);

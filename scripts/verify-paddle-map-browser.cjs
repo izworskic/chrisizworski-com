@@ -75,6 +75,14 @@ async function logShot(page, name, fullPage) {
       check(await page.locator('.atlas-photo figcaption').textContent().then(s=>s.includes('CC BY-SA 4.0')),size.name+' source photo attribution');
       check((await page.inputValue('#finder-date')).length===10,size.name+' dated planner');
       await page.click('#finder-saturday');
+      await page.fill('#intent-query','Three-hour scenic float near Grayling');
+      await page.click('#intent-submit');
+      check((await page.locator('#intent-constraints').textContent()).includes('25 straight-line miles of Grayling'),size.name+' grounded town intent');
+      check((await page.locator('#intent-notes').textContent()).includes('Scenery'),size.name+' subjective attribute disclosed');
+      await page.click('#intent-apply');
+      check(await page.inputValue('#finder-hours')==='3',size.name+' exact three-hour constraint');
+      check(await page.locator('#active-intent').isVisible(),size.name+' active interpretation');
+      await page.click('#intent-clear');
       await page.selectOption('#finder-hours', '4');
       const regions=await page.locator('#finder-region option').count();
       check(regions===10,size.name+' nine discovery areas plus statewide');

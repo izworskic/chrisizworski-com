@@ -210,3 +210,20 @@ test('saved trip export is self-contained, preserves parking zero/unknown and es
  assert.notEqual(L.key('A','B','2027-07-03','10:00'),L.key('A','B','2027-07-04','10:00'));
  assert.equal(L.snapshot({...trip,from:a,to:b,logistics:P.tripLogistics(a,b),geometry:[[44.6,-84.6],[99,-84.58]]}).geometry,null);
 });
+
+test('grounded intent cases parse exact constraints, reject ambiguity and retain unknowns',()=>{
+ const I=require('../public/michigan-paddling-map/intent.js');const ctx={rivers:['Au Sable River','North Branch Au Sable River','Manistee River','Pine River','Pere Marquette River'],today:'2026-12-14'};
+ const a=I.parse('Find a three-hour scenic float near Grayling',ctx);assert.deepEqual(a.problems,[]);assert.equal(a.hours,3);assert.equal(a.town.name,'Grayling');assert.equal(a.radiusMiles,25);assert.match(a.notes.join(' '),/Scenery/);
+ const b=I.parse('Find a northern Michigan river with public parking at both ends',ctx);assert.deepEqual(b.regions,['north-west','north-east']);assert.equal(b.parkingOnly,true);
+ const c=I.parse('Find a half-day wilderness float without recorded dams',ctx);assert.equal(c.hours,4);assert.equal(c.obstacles,'none-recorded');assert.match(c.notes.join(' '),/not a guarantee/);
+ const d=I.parse('Find a river suitable for my available time this Saturday',ctx);assert.equal(d.date,'2026-12-19');assert.equal(d.hours,null);assert.deepEqual(d.problems,[]);
+ assert.equal(I.parse('90 minutes on the Manistee River tomorrow at 9 am',ctx).hours,1.5);
+ assert.equal(I.parse('90 minutes on the Manistee River tomorrow at 9 am',ctx).time,'09:00');
+ assert.equal(I.parse('North Branch Au Sable River',ctx).river,'North Branch Au Sable River');
+ assert.ok(I.parse('near Atlantis',ctx).problems.length);assert.ok(I.parse('near Grayling or Gaylord',ctx).problems.length);assert.ok(I.parse('free parking near Grayling',ctx).problems.length);assert.ok(I.parse('two hour overnight float',ctx).problems.length);assert.ok(I.parse('three to four hours',ctx).problems.length);
+ const item={from:{lat:44.66,lon:-84.71,publicAccess:'yes'},to:{publicAccess:'yes'},river:'Au Sable River',miles:5,region:'north-east',hazards:0,logistics:{bothCars:true}};
+ assert.equal(I.match(item,a,P.distanceKm),true);assert.equal(I.match({...item,miles:6.1},a,P.distanceKm),false);
+ assert.equal(I.match({...item,from:{...item.from,lat:46}},a,P.distanceKm),false);
+ assert.equal(I.match({...item,hazards:null},c,P.distanceKm),false);assert.equal(I.match({...item,hazards:1},c,P.distanceKm),false);assert.equal(I.match(item,c,P.distanceKm),true);
+ assert.equal(I.match({...item,logistics:{bothCars:false}},b,P.distanceKm),false);
+});

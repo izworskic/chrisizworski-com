@@ -859,7 +859,8 @@
     const status = $('finder-status');
     const output = $('finder-results');
     const more = $('finder-more');
-    let matches = [], shown = 0, hasRun = false, comparisonToken=0;
+    let matches = [], shown = 0, hasRun = false, comparisonToken=0, activeIntent=null, proposedIntent=null;
+    const PI=window.PaddleTripIntent;
     const compare=$('compare-weather'),comparison=$('weather-comparison'),dateInput=$('finder-date'),timeInput=$('finder-start');
     dateInput.min=FP.dateKey(new Date());dateInput.value=FP.nextSaturday();
     const restored=new URLSearchParams(location.search),savedDate=restored.get('date'),savedTime=restored.get('time');
@@ -890,6 +891,43 @@
       return;
     }
     $('finder-submit').disabled = false;
+    if(PI){
+      $('intent-submit').disabled=false;
+      const clearIntent=()=>{activeIntent=null;proposedIntent=null;$('active-intent').hidden=true;$('intent-preview').hidden=true;$('intent-apply').disabled=true;};
+      const interpret=()=>{
+        proposedIntent=PI.parse($('intent-query').value,{rivers:[...state.rivers.keys()],today:FP.dateKey(new Date())});
+        $('intent-preview').hidden=false;
+        $('intent-summary').textContent=proposedIntent.problems.length?'Needs clarification before searching':'Review these constraints before searching';
+        const list=$('intent-constraints');list.replaceChildren();
+        for(const line of [...proposedIntent.labels,...proposedIntent.problems]){const li=document.createElement('li');li.textContent=line;list.append(li);}
+        $('intent-notes').textContent=proposedIntent.notes.join(' ');
+        $('intent-apply').disabled=proposedIntent.problems.length>0;
+      };
+      $('intent-form').addEventListener('submit',e=>{e.preventDefault();interpret();});
+      $('intent-query').addEventListener('input',()=>{proposedIntent=null;$('intent-preview').hidden=true;$('intent-apply').disabled=true;});
+      for(const b of document.querySelectorAll('[data-intent]'))b.addEventListener('click',()=>{$('intent-query').value=b.dataset.intent;interpret();});
+      $('intent-clear').addEventListener('click',()=>{clearIntent();$('intent-query').value='';if(hasRun)runFinder();});
+      $('intent-apply').addEventListener('click',()=>{
+        if(!proposedIntent||proposedIntent.problems.length)return;
+        activeIntent=proposedIntent;
+        const hours=$('finder-hours');
+        if(activeIntent.hours!==null){const val=String(activeIntent.hours);if(![...hours.options].some(o=>o.value===val)){const o=document.createElement('option');o.value=val;o.textContent='Up to '+val+' hours';hours.append(o);}hours.value=val;}
+        // Explicit place constraints take precedence over earlier manual region/river choices.
+        if(activeIntent.regions.length||activeIntent.town||activeIntent.river){region.value=activeIntent.regions.length===1?activeIntent.regions[0]:'';river.value='';}
+        if(activeIntent.parkingOnly)$('finder-parking').checked=true;
+        if(activeIntent.publicOnly)$('finder-public').checked=true;
+        if(activeIntent.date)dateInput.value=activeIntent.date;
+        if(activeIntent.time)timeInput.value=activeIntent.time;
+        optionsForCurrentFilters();
+        if(activeIntent.river){if(![...river.options].some(o=>o.value===activeIntent.river)){const o=document.createElement('option');o.value=activeIntent.river;o.textContent=activeIntent.river+' (0)';river.append(o);}river.value=activeIntent.river;}
+        $('active-intent').hidden=false;$('active-intent').textContent='Active description: '+activeIntent.labels.join(' · ')+'. Other visible controls still apply.';
+        runFinder();
+        if(state.takeOut)renderSelectedFloat();
+        // Never transmit the raw query, towns or interpreted intent to analytics.
+      });
+      // Manual changes clear the extra constraints so visible controls remain authoritative.
+      for(const id of ['finder-region','finder-river','finder-hours','finder-public','finder-parking','finder-date','finder-start'])$(id).addEventListener('change',()=>{if(activeIntent){clearIntent();if(hasRun)runFinder();}});
+    }
     status.textContent = 'Choose a duration and find mapped river trips.';
     function paint() {
       const limit = Math.min(shown + 8, matches.length);
@@ -902,6 +940,7 @@
         const meta = document.createElement('span'); meta.className = 'float-meta'; meta.textContent = item.miles.toFixed(1) + ' mi · ' + hrs(item.miles / FP.PACE.fast) + '–' + hrs(item.miles / FP.PACE.slow) + ' paddling';
         const location=document.createElement('span');location.className='float-region';location.textContent=FP.regionLabel(item.region)+(item.toRegion&&item.toRegion!==item.region?' → '+FP.regionLabel(item.toRegion):'');
         button.append(water, title, meta, location); li.append(button);
+        if(activeIntent?.town){const proximity=document.createElement('span');proximity.className='float-proximity';proximity.textContent=(FP.distanceKm([item.from.lat,item.from.lon],[activeIntent.town.lat,activeIntent.town.lon])/1.609344).toFixed(1)+' mi straight-line from '+activeIntent.town.name+' to put-in';li.append(proximity);}
         const note = document.createElement('span'); note.className = item.hazards > 0 ? 'float-warning' : 'float-meta';
         note.textContent = (item.hazards === null ? 'Mapped obstacle coverage unknown' : item.hazards ? plural(item.hazards, 'mapped obstacle') + ' — review before choosing' : 'No obstacles recorded in route data') + ' · ' + (item.from.publicAccess === 'yes' && item.to.publicAccess === 'yes' ? 'Both ends listed public' : 'Verify access at both ends');
         li.append(note);
@@ -920,11 +959,12 @@
       refreshFinderConditions();
       more.hidden = shown >= matches.length;
       compare.hidden=!matches.length;
-      status.textContent = matches.length ? plural(matches.length,'matching float') + ' · '+(region.value?FP.regionLabel(region.value):'All Michigan')+' · showing ' + shown + '. Daylight-fit trips first; one option per river where possible.' : 'No mapped floats match. Try another area, more time, any river, or relax the access and reported parking filters.';
+      status.textContent = matches.length ? plural(matches.length,'matching float') + ' · '+(region.value?FP.regionLabel(region.value):'All Michigan')+' · showing ' + shown + '. Daylight-fit trips first; one option per river where possible.' : (activeIntent?'No mapped floats meet all interpreted constraints and visible controls. Edit or clear the description; no constraints were silently relaxed.':'No mapped floats match. Try another area, more time, any river, or relax the access and reported parking filters.');
     }
     function runFinder() {
       const hours=Number($('finder-hours').value),publicOnly=$('finder-public').checked;
       matches=FP.discoverFloats({...inventory,hours,publicOnly,parkingOnly:$('finder-parking').checked,region:region.value,river:river.value});
+      if(activeIntent&&PI)matches=matches.filter(item=>PI.match(item,activeIntent,FP.distanceKm));
       const d=planning(),rank={fits:0,'little-margin':1,'after-sunset':2,'before-sunrise':3};
       matches=matches.map(item=>({...item,datePlan:FP.datePlan(item.from,item.to,item.miles,d.date,d.time)}));
       // Stable sort retains prior diversified ordering inside each daylight class.
@@ -940,7 +980,7 @@
     river.addEventListener('change',()=>{if(hasRun)runFinder();});
     function dateChanged(){tripSaveMessage='';if(hasRun)runFinder();else resetComparison();if(state.takeOut)renderSelectedFloat();}
     dateInput.addEventListener('change',dateChanged);timeInput.addEventListener('change',dateChanged);
-    $('finder-saturday').addEventListener('click',()=>{dateInput.value=FP.nextSaturday();dateChanged();});
+    $('finder-saturday').addEventListener('click',()=>{dateInput.value=FP.nextSaturday();dateInput.dispatchEvent(new Event('change'));});
     compare.addEventListener('click',async()=>{
       const token=++comparisonToken,items=matches.slice(0,4);compare.disabled=true;comparison.hidden=false;comparison.textContent='Checking up to four trips at both endpoints…';
       const results=[];
