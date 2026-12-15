@@ -49,8 +49,10 @@ test('Welland Canal and Freighter Tracking wire shared G-018 ship watchlist with
   const welland = fs.readFileSync(path.join(root, 'public/welland-canal/index.html'), 'utf8');
   const tracker = fs.readFileSync(path.join(root, 'public/great-lakes-freighter-tracking/index.html'), 'utf8');
   assert.match(welland, /<title>Welland Canal Ship Tracker &amp; Schedule \| Chris Izworski<\/title>/);
-  assert.match(welland, /data-ship-watchlist data-watch-target="#vesselList"/);
-  assert.match(welland, /ship-watchlist-widget\.js/);
+  assert.match(welland, /id="my-ships"/);
+  assert.match(welland, /id="watch-selected"/);
+  assert.match(welland, /freighter-watch\.js/);
+  assert.match(fs.readFileSync(path.join(root, 'public/assets/welland-canal.js'), 'utf8'), /FreighterWatch\?\.mount/);
   assert.match(tracker, /<title>Great Lakes Ship Tracker Live Now \| Chris Izworski<\/title>/);
   assert.match(tracker, /id="my-ships"/);
   assert.match(tracker, /freighter-watch\.js/);
