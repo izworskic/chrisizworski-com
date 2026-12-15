@@ -59,6 +59,9 @@
     for (const button of document.querySelectorAll('button[data-watch-name]')) {
       const active = savedName(button.dataset.watchName);
       button.hidden = false;
+      if (button.getAttribute('aria-pressed') !== String(active)) {
+        button.closest('#sooNextBody,[data-lw-dossier]').querySelector('.soo-save-note').textContent = '';
+      }
       button.setAttribute('aria-pressed', String(active));
       const label = active ? 'Remove from my ships' : 'Watch this ship';
       if (button.textContent !== label) button.textContent = label;
@@ -98,7 +101,12 @@
     const button = event.target.closest('button[data-watch-name]');
     if (!button || button.hidden) return;
     const note = button.closest('#sooNextBody,[data-lw-dossier]').querySelector('.soo-save-note');
-    note.textContent = watch.toggle(button.dataset.watchName);
+    // The shared list writes its result inside a usually collapsed panel.
+    // Show that same result beside the action, including tab-only and full-list warnings.
+    watch.toggle(button.dataset.watchName);
+    const feedback = document.getElementById('fleet-feedback');
+    note.textContent = feedback.textContent;
+    feedback.textContent = '';
   });
   document.addEventListener('soo-ais:data',watch.render);
   document.addEventListener('visibilitychange',watch.render);

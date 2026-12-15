@@ -413,6 +413,8 @@ let base;
       await page.locator('.lw-row-btn').first().waitFor();
       await page.locator('[data-lw-memory-button]').click();
       await page.locator('[data-lw-memory-note]').filter({hasText:'choices have not been saved'}).waitFor();
+      await page.locator('#soo-next-ship .soo-save').click();
+      assert.match(await page.locator('#soo-next-ship .soo-save-note').innerText(), /only to this tab/);
       assert.match(await verdict(page),/EDWIN H. GOTT/);assert.deepEqual(errors,[]);await context.close();
     }
     // A new opt-in and a completed return check must both recover their memory
@@ -563,6 +565,7 @@ let base;
       }
       await page.locator('#soo-map-message').waitFor(); // map tiles blocked by fixture
       await page.locator('#soo-next-ship .soo-save').click();
+      assert.equal(await page.locator('#soo-next-ship .soo-save-note').innerText(), 'Saved on this device.');
       assert.match(await page.locator('#fleet-list').textContent(), /BURNS HARBOR/);
       assert.match(await page.locator("#fleet-count").textContent(), /BURNS HARBOR/);
       const start = page.locator('#soo-next-ship .next-ship-actions [data-soo-plan]');
@@ -578,6 +581,8 @@ let base;
       assert.match(await page.locator('[data-lw-itinerary]').innerText(), /11:45\s?AM.12:45\s?PM EST/);
       assert.match(await dossier(page), /right to left/);
       await page.locator('[data-lw-dossier] .soo-save').click();
+      assert.equal(await page.locator('[data-lw-dossier] .soo-save-note').innerText(), 'Removed.');
+      assert.equal(await page.locator('#soo-next-ship .soo-save-note').textContent(), '');
       assert.equal(await page.locator('#soo-next-ship .soo-save').getAttribute('aria-pressed'), 'false');
       await page.selectOption('#lw-ship', '316001234');
       assert.match(await verdict(page), /ALGOMA EQUINOX.*outside posted park hours/);
