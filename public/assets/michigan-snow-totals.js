@@ -85,6 +85,9 @@
     var checked = Number.isFinite(Date.parse(state.data.generatedAt)) ? C.when(state.data.generatedAt) + ' ET' : 'an unknown time';
     $('snowSummary').textContent = 'The NWS report check is more than two hours old or has an invalid check time (last checked ' + checked + '). Current snowfall rankings are paused until a fresh source check is available. Use the linked original NWS report archive.';
     addRefresh($('snowSummary'));
+    $('reportWindow').hidden = true;
+    $('live-title').textContent = 'Current snowfall reports unavailable';
+    $('mapHeading').textContent = 'Where the reports came from';
     $('snowStamp').textContent = 'Observation feed outdated; the previous check cannot be treated as current snowfall.';
     document.querySelectorAll('.windows button').forEach(function (b) { b.disabled = true; });
     renderStormPulse([]); renderSelectedReport([]);
@@ -99,12 +102,15 @@
     $('snowTable').querySelector('caption').textContent = 'Current reports unavailable';
     renderTown(true);
   }
+  var reportDay;
   function checkFreshness() {
     if (state.data && state.data.ok && !state.dataStale && olderThan(state.data.generatedAt, 2)) expireReports();
     if (state.season && !seasonExpired && !seasonIsFresh(state.season)) {
       seasonExpired = true;
       renderSeason(); renderTown(true);
     }
+    if (timelineRequest && timelineRequest.done && timelineRequest.refreshView) timelineRequest.refreshView();
+    if (state.window === 'yesterday' && reportDay && reportDay !== C.detroitDate(Date.now()) && !state.dataStale) render(true);
     // An outlook that ages past its run limit leaves the table and the town answer.
     if (outlookShown && !outlookReady()) { outlookShown = false; renderOutlook(); renderTown(true); }
     scheduleFreshness();
@@ -114,11 +120,14 @@
   function where(r) { var c = C.countyLabel(r.county); return place(r) + (c ? ', ' + c : ''); }
   function stamp(r) { return C.when(r.reportedAt) + ' ET (' + C.relTime(r.reportedAt, Date.now()) + ')'; }
   function kind(r) { return (r.measured ? 'measured' : 'estimated') + ', ' + (r.sourceLabel || C.sourceLabel(r.source)); }
-  function windowLabel() { return C.WINDOW_LABEL[state.window]; }
+  function windowLabel() {
+    if (state.window === 'yesterday') return 'reports dated ' + C.detroitDate(C.windowStart('yesterday', Date.now())) + ' ET';
+    return C.WINDOW_LABEL[state.window];
+  }
   function regionLabel() { var r = C.regionById(state.region); return r ? r.label : 'Michigan'; }
 
-  function allRows() { return state.data ? C.rowsFor(state.data.reports || [], state.window, dataNow()) : []; }
-  function visibleRows() { var rows = allRows(); return state.region ? rows.filter(function (r) { return r.region === state.region; }) : rows; }
+  function allRows() { return state.data ? C.rowsFor(state.data.reports || [], state.window, state.window === 'yesterday' ? Date.now() : dataNow()) : []; }
+  function visibleRows() { var rows = allRows(); return state.region ? rows.filter(function (r) { return C.matchesRegion(state.region, r.region); }) : rows; }
 
   // ---- Map ----
   // A basemap failure does not invalidate the independent NWS observations.
@@ -205,7 +214,8 @@
       m.on('click', function () { selectReport(r, true); });
       state.markers[r.place + '|' + r.county] = m;
     });
-    if (fit && rows.length) state.map.fitBounds(L.latLngBounds(rows.map(function (r) { return [r.lat, r.lon]; })).pad(0.25), { maxZoom: 9 });
+    if (fit && !rows.length && state.region === 'upper-peninsula') state.map.fitBounds([[45.5,-90.5],[48.3,-83.5]]);
+    else if (fit && rows.length) state.map.fitBounds(L.latLngBounds(rows.map(function (r) { return [r.lat, r.lon]; })).pad(0.25), { maxZoom: 9 });
     else if (fit) state.map.setView([44.9, -85.9], 6);
   }
   function focusRow(r) {
@@ -226,8 +236,9 @@
       return;
     }
     var week = C.rowsFor(d.reports || [], '168h', dataNow());
-    if (state.region) week = week.filter(function (r) { return r.region === state.region; });
+    if (state.region) week = week.filter(function (r) { return C.matchesRegion(state.region, r.region); });
     var empty = 'No NWS snowfall reports found for ' + esc(regionLabel()) + ' in ' + esc(windowLabel()) + '. Actual snowfall is unknown.';
+    if (state.window === 'yesterday') { el.textContent = empty; return; }
     if (week.length) {
       el.innerHTML = empty + ' The last 7 days had <strong>' + week.length + '</strong> reporting place' + (week.length === 1 ? '' : 's') + ', led by ' +
         esc(C.inches(week[0].inches)) + ' at ' + esc(where(week[0])) + ' (' + esc(stamp(week[0])) + '). Choose 7 days to see them.';
@@ -314,6 +325,7 @@
   function renderChips() {
     var counts = C.byRegion(allRows());
     var chips = ['<button type="button" data-region="" aria-pressed="' + String(!state.region) + '">All Michigan</button>'];
+    chips.push('<button type="button" data-region="upper-peninsula" aria-pressed="' + String(state.region === 'upper-peninsula') + '">All Upper Peninsula</button>');
     counts.forEach(function (c) {
       chips.push('<button type="button" data-region="' + c.id + '" aria-pressed="' + String(state.region === c.id) + '"' + (c.places ? '' : ' class="empty"') + '>' +
         esc(c.label) + ' <span>' + (c.largest ? esc(C.inches(c.largest.inches)) : 'No reports') + '</span></button>');
@@ -418,7 +430,7 @@
       return;
     }
     var w7 = v.windows[0], w15 = v.windows[1];
-    var rows = (v.stations || []).filter(function (st) { return !state.region || st.region === state.region; })
+    var rows = (v.stations || []).filter(function (st) { return C.matchesRegion(state.region, st.region); })
       .sort(function (a, b) { return (b.d15.p50 - a.d15.p50) || (b.d15.ge1 - a.d15.ge1); });
     var top = rows[0];
     sum.innerHTML = 'A forecast, not a report, from the ECMWF run of ' + esc(C.when(v.run)) + '. ' +
@@ -446,10 +458,68 @@
       }).join('') + '<small>Approximate straight-line distance from town to a site in our guide.</small></section>';
   }
 
+  // Only gazetteer matches can request a forecast. Never send a device
+  // position or free text here. Keep asynchronous results tied to their town.
+  function measureForecast(name, fields) {
+    track(name, fields);
+    try { if (typeof window.gtag === 'function') window.gtag('event', name, fields || {}); } catch (_) {}
+  }
+  var timelineRequest = null;
+  function townForecast(result) {
+    var town = C.forecastTown(result, state.places);
+    if (!town) return '';
+    var belt = town.belt;
+    return '<section class="town-forecast" aria-label="Local snow forecast"><h3>When could it snow in ' + esc(town.name) +
+      '?</h3><div id="townForecast">Checking the NWS forecast…</div>' +
+      '<a data-growth-cta="snow-town-timeline" href="/snow-storm-timeline/?q=' + esc(encodeURIComponent(town.name + ', MI')) +
+      '">See the hourly timeline →</a>' +
+      (belt ? '<a data-growth-cta="snow-town-snowbelt" href="/lake-effect-snow/?region=' + esc(belt.id) +
+        '">Regional lake effect · ' + esc(belt.name) + ' →</a>' : '') + '</section>';
+  }
+  function syncForecast(result) {
+    var town = C.forecastTown(result, state.places), box = $('townForecast');
+    var key = town && town.lat + ',' + town.lon;
+    if (timelineRequest && timelineRequest.key !== key) {
+      timelineRequest.controller.abort();
+      clearTimeout(timelineRequest.expiry);
+      timelineRequest = null;
+    }
+    if (!box || !town) return;
+    function paint(request) {
+      if (request !== timelineRequest || !$('townForecast')) return;
+      var view = C.forecastSummary(request.data, town, Date.now());
+      $('townForecast').innerHTML = view ?
+        '<p><strong>NWS forecast</strong> · ' + esc(view.updated) + '</p><p>' + esc(view.headline) + '</p>' +
+        (view.peak ? '<p>Heaviest stretch around ' + esc(view.peak) + '</p>' : '') +
+        (view.partial ? '<small>Some supporting feeds are unavailable.</small>' : '') :
+        '<p>Fresh timing is unavailable. Check the full forecast for updates.</p>';
+      request.refreshView = view ? function () { if (Date.now() >= view.expires) paint(request); } : null;
+      if (view) {
+        clearTimeout(request.expiry);
+        request.expiry = setTimeout(function () { paint(request); }, Math.max(1, view.expires - Date.now() + 1));
+      }
+      if (!request.counted) {
+        measureForecast('snow_town_forecast_result', { status: view ? view.status : 'unavailable' });
+        request.counted = true;
+      }
+    }
+    if (timelineRequest) { if (timelineRequest.done) paint(timelineRequest); return; }
+    var request = timelineRequest = { key: key, controller: new AbortController() };
+    measureForecast('snow_town_forecast_search');
+    var timer = setTimeout(function () { request.controller.abort(); }, 15000);
+    fetch('/api/snow-timeline?lat=' + town.lat + '&lon=' + town.lon, {signal: request.controller.signal})
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .catch(function () { return null; })
+      .then(function (d) {
+        clearTimeout(timer); request.data = d; request.done = true;
+        paint(request);
+      });
+  }
+
   function renderTown(keepMap) {
     var box = $('townResult'), share = $('shareBtn');
     state.shareRow = null;
-    if (!state.town && !state.geo) { box.hidden = true; share.hidden = true; renderMyTowns(); return; }
+    if (!state.town && !state.geo) { syncForecast(null); box.innerHTML = ''; box.hidden = true; share.hidden = true; renderMyTowns(); return; }
     if (!state.data || !state.data.ok || state.dataStale) {
       box.hidden = false; share.hidden = true;
       // The town directory does not depend on a successful snowfall report.
@@ -457,7 +527,8 @@
       var notice = state.reportsPending ? 'Checking for current snow reports…' :
         'Current snow reports are not available for this search. <a href="https://mesonet.agron.iastate.edu/lsr/">Check the original NWS archive</a>.';
       var local = state.town && !state.geo && state.places ? C.findTown(state.town, [], state.places) : null;
-      box.innerHTML = '<p>' + notice + '</p>' + (local ? skiChecks(local) : '');
+      box.innerHTML = '<p>' + notice + '</p>' + townForecast(local) + (local ? skiChecks(local) : '');
+      syncForecast(local);
       if (state.town && !state.geo && C.townEntry(myTowns, state.town)) {
         box.insertAdjacentHTML('beforeend', '<p class="saved-note"><button type="button" class="linkish" id="forgetTown">Forget this town</button></p>');
       }
@@ -490,8 +561,9 @@
       } else if (result.kind === 'unknown') {
         html = state.places ? '<p>Could not find "' + esc(result.label) + '" in Michigan. Try a nearby town or the county name.</p>' : '<p>Loading the town list.</p>';
       }
+      html += townForecast(result);
       if (result.place) html += stationLines(result.place.lat, result.place.lon) + outlookLine(result.place.lat, result.place.lon);
-      if (state.shareRow && !keepMap) focusRow(state.shareRow);
+      if (state.shareRow && !keepMap && !state.region) focusRow(state.shareRow);
     }
     // A checked town becomes an editable origin on the separate depth tool.
     // This never converts observed snowfall into modeled snow on the ground.
@@ -521,6 +593,7 @@
       html += '<p class="saved-note">' + (fromSaved ? 'Your saved town. ' : 'Saved on this device for your next visit. ') + '<button type="button" class="linkish" id="forgetTown">Forget</button></p>';
     }
     box.innerHTML = html;
+    syncForecast(result);
     box.hidden = !html;
     share.hidden = !state.shareRow;
     renderMyTowns();
@@ -561,12 +634,21 @@
   }
 
   function render(fit) {
+    reportDay = C.detroitDate(Date.now());
     checkFreshness();
     var d = state.data;
     if (!d || !d.ok || state.dataStale) { renderTown(fit); return; }
     var rows = visibleRows(), quiet = !(d.reports || []).length, mapRows = rows;
-    var historical = quiet && !state.region && d.lastSnow && Array.isArray(d.lastSnow.sameDay) && d.lastSnow.sameDay.length;
+    var historical = quiet && !state.region && state.window !== 'yesterday' && d.lastSnow && Array.isArray(d.lastSnow.sameDay) && d.lastSnow.sameDay.length;
     if (historical) mapRows = d.lastSnow.sameDay;
+    var lead = rows[0];
+    $('live-title').textContent = lead ? 'Largest report · ' + C.inches(lead.inches) + ' at ' + place(lead) :
+      'No reports for ' + regionLabel() + ' in this window';
+    $('mapHeading').textContent = regionLabel().replace(/^the /, '') + ' · ' + windowLabel();
+    var note = $('reportWindow');
+    note.hidden = state.window !== 'yesterday';
+    if (!note.hidden) note.textContent = 'Yesterday · ' + C.detroitDate(C.windowStart('yesterday', Date.now())) +
+      ' · Midnight to midnight Eastern. Reports may span more than one day. Choose Since yesterday for this morning’s updates.';
     renderSummary(rows); renderStormPulse(rows); renderAlerts(); renderChips(); renderTable(rows); renderMap(mapRows, fit); renderSelectedReport(rows); renderTown(fit);
     if (!state.mapUnavailable) $('mapNote').textContent = historical
       ? 'Historical map: last archived report day, ' + C.when(d.lastSnow.reportedAt).replace(/,[^,]*$/, '') + '. Not current snowfall.'
@@ -598,8 +680,11 @@
     }).sort(function (a, b) { return a.first.date.localeCompare(b.first.date) || b.first.inches - a.first.inches; });
     if (candidates.length) {
       var st = candidates[0];
-      return 'Yes. ' + st.name + ' reported ' + st.first.inches.toFixed(1) + ' in. on ' + st.first.date +
-        '. Earliest measurable snowfall in the available station records through ' + cur.through + ', not necessarily the first snow anywhere in Michigan.';
+      function readable(d) {
+        return new Date(d + 'T12:00:00Z').toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
+      }
+      return 'Yes. ' + st.name + ' reported ' + st.first.inches.toFixed(1) + ' in. on ' + readable(st.first.date) +
+        '. That’s the earliest measurable snow in the available station records through ' + readable(cur.through) + '.';
     }
     return 'Measurable snowfall is not established by the available station records through ' + cur.through +
       '. Missing or incomplete reports cannot prove that no snow fell.';
@@ -610,7 +695,7 @@
     var answer = seasonFirstAnswer(s, !seasonExpired && seasonIsFresh(s));
     $('seasonFirstAnswer').textContent = answer;
     var cur = s.season, sum = $('seasonSummary'), box = $('seasonCurrent'), last = $('lastSeasonBox'), liveBars = $('seasonLiveBars');
-    var regionFilter = function (st) { return !state.region || st.region === state.region; };
+    var regionFilter = function (st) { return C.matchesRegion(state.region, st.region); };
     document.querySelectorAll('#lastSeasonTable tbody tr').forEach(function (tr) { tr.hidden = !regionFilter({ region: tr.getAttribute('data-region') }); });
     if (seasonExpired || !seasonIsFresh(s)) {
       if (liveBars) liveBars.hidden = true;
@@ -660,9 +745,19 @@
     box.hidden = false; last.open = false;
   }
 
+  // Show the answer after an explicit search, without moving the page on restore.
+  function showTownAnswer() {
+    render(false);
+    var box = $('townResult');
+    if (!box.hidden && box.getBoundingClientRect().top > window.innerHeight * 0.55) {
+      box.focus({preventScroll:true});
+      box.scrollIntoView({block:'start'});
+    }
+  }
+
   // ---- Events ----
   document.querySelectorAll('.windows button').forEach(function (b) {
-    b.addEventListener('click', function () { state.selectedReportKey = ''; state.window = b.getAttribute('data-window'); state.windowChosen = true; state.tableLimit = TABLE_STEP; render(true); });
+    b.addEventListener('click', function () { state.selectedReportKey = ''; state.window = b.getAttribute('data-window'); state.windowChosen = true; measureForecast('snow_report_window', { period: state.window }); state.tableLimit = TABLE_STEP; render(true); });
   });
   $('stormPulse').addEventListener('click', function (e) {
     var b = e.target.closest('button[data-pulse-rank]'); if (!b) return;
@@ -680,7 +775,7 @@
     e.preventDefault();
     state.town = $('townSearch').value.trim().slice(0, 60); state.geo = null; fromSaved = false;
     rememberTown(state.town);
-    loadPlaces().then(function () { render(false); });
+    loadPlaces().then(showTownAnswer);
   });
   $('townSearch').addEventListener('focus', loadPlaces, { once: true });
   $('nearMe').addEventListener('click', function () {
@@ -697,6 +792,8 @@
   });
   $('shareBtn').addEventListener('click', share);
   $('townResult').addEventListener('click', function (e) {
+    var next = e.target.closest('a[data-growth-cta]');
+    if (next && next.closest('.town-forecast')) measureForecast('snow_town_forecast_open', { destination: next.getAttribute('data-growth-cta') });
     var ski = e.target.closest('a[data-ski-check]');
     if (ski && !e.defaultPrevented) {
       track('Snow Town Ski Check', { type: ski.getAttribute('data-ski-check') });
@@ -714,7 +811,7 @@
     var t = b.getAttribute('data-my-town');
     $('townSearch').value = t; state.town = t; state.geo = null; fromSaved = true; saveTown(t);
     track('Snow Towns Switch');
-    loadPlaces().then(function () { render(false); });
+    loadPlaces().then(showTownAnswer);
   });
 
   // Browser suspension can delay timers. Recheck immediately when a tab returns.

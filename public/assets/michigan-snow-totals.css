@@ -373,3 +373,46 @@ td.in{font-size:var(--v-type-18)}
   .town-jump{display:inline-flex;align-items:center;min-height:44px;font-weight:700;font-size:.98rem}
   #townSearch{scroll-margin-top:10rem}
 }
+
+/* Keep the dated statewide evidence and town control together at phone width. */
+.season-proof{border-left:4px solid var(--v-accent-4);padding:4px 12px;background:var(--v-accent-1);border-radius:0 8px 8px 0;margin-top:12px}
+.season-proof h2{margin:6px 0;font-size:1.06rem;line-height:1.3}
+.season-proof .summary{font-size:1rem;line-height:1.45;margin:4px 0}
+.season-proof a,.up-jump,.town-forecast a{display:inline-flex;align-items:center;min-height:44px;font-size:.94rem;font-weight:700;text-decoration:underline;text-underline-offset:3px;color:var(--v-accent-5)}
+#report-focus,#snowMap,#townSearch{scroll-margin-top:120px}
+.report-window{background:var(--v-paper);color:var(--v-ink);padding:10px 12px;border-radius:8px;font-size:.94rem;line-height:1.4}
+.school-link{margin:12px 0;font-size:.94rem}
+.town-forecast{padding:12px 14px;background:var(--v-surface);border:1px solid #b7cfdc;border-radius:8px;margin:12px 0}
+.town-forecast h3{margin:0 0 6px;font-size:1.1rem;line-height:1.35}
+.town-forecast p{font-size:1rem;line-height:1.42;margin:.5rem 0}
+.town-forecast p:first-child{color:var(--v-accent-5);font-size:.88rem}
+.town-forecast a{display:flex;padding:5px 0}
+.snow-answer .windows{display:flex;flex-wrap:wrap;gap:5px;overflow:visible}
+.snow-answer .windows button{min-height:44px;padding:7px 12px}
+@media(max-width:899px){
+  .snow-hero{padding:12px 0}
+  .snow-hero h1{font-size:clamp(1.55rem,6.8vw,2.2rem);letter-spacing:-.035em;margin:0}
+  .snow-hero .kicker{font-size:.75rem;letter-spacing:.035em}
+  .snow-answer .live-head{display:block;margin-bottom:14px}
+  .snow-answer .live-head h2{font-size:1.18rem}
+  .snow-answer-columns{display:grid;grid-template-columns:minmax(0,1fr)}
+  .snow-answer-search{display:contents}
+  .snow-answer-search .town{grid-area:auto;grid-row:1}
+  .snow-answer-figures{grid-row:2}
+  .snow-answer-search .town-shortcuts,.snow-answer-search .answer-next{grid-area:auto;margin:0}
+  .snow-answer .windows{display:grid;grid-template-columns:repeat(6,minmax(0,1fr))}
+  .snow-answer .windows button{grid-column:span 2;line-height:1.2;padding:4px;font-size:.875rem;white-space:normal}
+  .snow-answer .windows button:nth-child(n+4){grid-column:span 3}
+  .snow-answer .town-row input{width:100%;min-width:0}
+  .snow-answer-search .town{padding:12px}
+}
+#snow-map-view{scroll-margin-top:104px}
+@media(max-width:899px){
+  .season-proof .summary{line-height:1.37}
+  .snow-answer .town label{font-size:1rem}
+  .snow-answer .town-row input{font-size:1rem}
+  .snow-answer .town-result{padding:10px}
+  .town-forecast{padding:10px 12px}
+}
+#townResult{scroll-margin-top:118px}
+#townResult:focus-visible{outline:2px solid var(--v-accent-4);outline-offset:2px}
