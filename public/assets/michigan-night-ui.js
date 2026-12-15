@@ -21,7 +21,7 @@
     return '#dark-sky-filters';
   }
   function facts(r,target) {
-    const cloud=cloudText(target==='meteors'?r.met?.cloud:r.cloud);
+    const cloud=cloudText(sky.option(r,target).cloud);
     let context='';
     if(target==='aurora')context=kpText(r)+' · ';
     if(target==='meteors')context=!r.met?'Meteor outlook unavailable · ':
@@ -52,7 +52,7 @@
     for(const r of rows) {
       const b=document.createElement('button');
       const level=sky.option(r,target).level;
-      const cloud=target==='meteors'?r.met?.cloud:r.cloud;
+      const cloud=sky.option(r,target).cloud;
       b.type='button';
       b.dataset.time=r.start;
       b.dataset.level=level??'unknown';
@@ -84,15 +84,27 @@
   function auroraBoard(id,p,data) {
     const area=$('areaForecasts');
     if(!area)return;
+    if(location.hash==='#areaForecasts' && area.hidden)area.open=true;
     const now=Date.now();
     const dark=$('darkTonight');
     dark.textContent=p.span?'Full darkness · '+range(p.span)+' ET':'Full darkness unavailable';
     const note=coverageNote(p);
     if(note)dark.textContent+=' · '+note;
     area.hidden=false;
+    const plans=new Map([[id,p]]);
+    const fieldLink=$('localField');
+    const guide=REGION_GUIDE_LINKS[id];
+    fieldLink.hidden=!guide;
+    if(guide){
+      fieldLink.href=guide.href+(id==='traverse-city'?'#shoreCompare':'');
+      fieldLink.textContent=id==='traverse-city'?'Compare Traverse City and Sleeping Bear →':id==='marquette'?'Marquette sky camera & park hours →':guide.label+' →';
+    }
+    const open=$('comparePeninsulas');
+    if(open)open.onclick=()=>{area.open=true;area.querySelector('summary').focus();};
     for(const button of area.querySelectorAll('[data-area]')){
       const key=button.dataset.area;
       const here=key===id?p:sky.plan(key,now,data);
+      plans.set(key,here);
       const best=sky.best(here,'aurora');
       button.setAttribute('aria-pressed',String(key===id));
       button.dataset.level=best?.level??'unknown';
@@ -107,13 +119,44 @@
         $('aurora-decision').scrollIntoView({block:'start'});
       };
     }
+    const summaries=[],cards=$('peninsulaPicks');
+    cards.replaceChildren();
+    for(const [heading,ids] of [
+      ['U.P.',['keweenaw','marquette','munising','sault-ste-marie']],
+      ['Lower',['mackinaw-city','traverse-city','bay-city','detroit']]
+    ]){
+      const {pick,partial}=sky.regionalPick(ids.map(key=>plans.get(key)));
+      const card=document.createElement('div');
+      const title=document.createElement('b');
+      const note=pick?pick.plan.name:partial?'Incomplete forecast':'No strong window';
+      summaries.push(heading+' · '+note);
+      title.textContent=heading+' · '+note;
+      card.append(title);
+      if(pick){
+        const time=document.createElement('span');
+        time.textContent=range(pick.row)+' ET · '+cloudText(pick.cloud);
+        const detail=document.createElement('span');
+        detail.textContent=pick.label+(partial?' · partial coverage':'');
+        card.append(time,detail);
+        const a=document.createElement('a');
+        if(pick.plan.id===id){
+          a.href='#auroraHours';a.textContent='Check your hours';
+        }else{
+          a.href='/michigan-dark-sky-field-guide/?region='+id+'&target=aurora&away='+pick.plan.id+'&goal=aurora#nightDrive';
+          a.textContent='Compare drive to '+pick.plan.name;
+        }
+        card.append(a);
+      }else card.append(document.createTextNode(partial?'Some hours are missing. Check each region below.':'Clouds or a weak signal limit the view.'));
+      cards.append(card);
+    }
+    $('peninsulaBrief').textContent=summaries.join('  /  ');
     const field=$('skyDate');
     const localDate=new Intl.DateTimeFormat('sv-SE',{timeZone:'America/Detroit'}).format(now);
     if(!field.value && !field.dataset.touched)field.value=localDate;
     const showDate=()=>{
       const e=sky.evening(id,field.value);
       $('skyEvening').textContent=e?p.name+' · Sunset '+sky.local(e.sunset)+' ET. Full darkness '+range(e)+' ET ('+
-        Math.floor((e.end-e.start)/sky.hour)+' h '+((e.end-e.start)/sky.minute%60)+' min).':'Choose a valid evening between 2000 and 2099.';
+        Math.floor((e.end-e.start)/sky.hour)+' h '+((e.end-e.start)/sky.minute%60)+' min). '+sky.parkHours(id,e):'Choose a valid evening between 2000 and 2099.';
     };
     field.oninput=()=>{field.dataset.touched='yes';showDate();};
     showDate();
@@ -214,11 +257,50 @@
     if(!pick) return {text:goal==='meteors'&&pending.has(plan.id)?'Checking meteors…':'Forecast incomplete',pick:null};
     return {text:pick.level>0?range(pick.row):pick.label,pick};
   }
+  const guides={
+    marquette:['marquette','Marquette sky camera and park hours'],
+    munising:['munising','Check Sand Point access and winter road conditions.'],
+    'mackinaw-city':['mackinaw-city','Check Headlands viewing areas and parking.'],
+    keweenaw:['keweenaw','Check Keweenaw park closures and winter access.'],
+    'traverse-city':['sleeping-bear-dunes','Sleeping Bear has a separate cloud forecast. Compare it with Traverse City.'],
+    'sault-ste-marie':['paradise-whitefish-point','Whitefish Point has a separate forecast. Observatory grounds close at dusk.']
+  };
+  function access(host,id,row){
+    host.replaceChildren();
+    host.hidden=!row;
+    if(!row)return;
+    const guide=guides[id];
+    if(id==='marquette')host.append(sky.parkHours(id,row)+' ');
+    const a=document.createElement('a');
+    a.href=guide?'/northern-lights-michigan/'+guide[0]+'/'+(id==='traverse-city'?'#shoreCompare':id==='marquette'?'':'#local-access'):'https://www.michigan.gov/dnr/places/state-parks/Dark-sky-events';
+    a.textContent=guide?guide[1]:'Check Michigan DNR preserve access and winter parking.';
+    host.append(a);
+  }
+  const copy=$('copyNight'),copied=$('copyState');
+  copy.addEventListener('click',async()=>{
+    const url=new URL(location.pathname,location.origin);
+    for(const [key,value] of Object.entries({region:homeId,target,away:away.value,goal:trip.value,delay:arrival.value}))url.searchParams.set(key,value);
+    url.hash='nightDrive';
+    try{
+      await navigator.clipboard.writeText(url.href);
+      copied.textContent='Link copied. It will refresh the forecast when opened.';
+      record('share',trip.value);
+    }catch{
+      const field=document.createElement('input');
+      field.type='text';field.readOnly=true;field.value=url.href;
+      field.setAttribute('aria-label','Select and copy this comparison link');
+      copied.replaceChildren(field);field.focus();field.select();
+    }
+  });
+  let completed=false;
   function comparison(){
     const result=$('nightResult');
     const goal=$('tripGoal').value;
     result.textContent='';
     $('nightVisit').hidden=true;
+    $('nightAccess').hidden=true;
+    copy.hidden=!away.value||homeId===away.value;
+    if(copy.hidden)copied.textContent='';
     if(!drive.open || !away.value || away.value===homeId)return;
     if(goal==='meteors')loadMeteor(away.value);
     const home=at(homeId),other=at(away.value);
@@ -229,6 +311,7 @@
         'No shared dark window with both forecasts after your arrival. Try another region or an earlier arrival.';
       return;
     }
+    access($('nightAccess'),other.id,diff);
     const study=diff.worth?'A better opportunity near '+other.name+'.':
       diff.localBest.level===0?'Neither forecast makes a strong case for a drive.':'The forecast favors trying from home first.';
     const strong=document.createElement('strong');strong.textContent=study;
@@ -246,6 +329,9 @@
     visit.textContent='See the night near '+other.name+' →';
     visit.hidden=false;
     if(selected){record('comparison',goal);selected=0;}
+    if(!completed && !lookup && !refreshing){
+      record('completed',goal);completed=true;
+    }
   }
   function render(){
     const p=at(homeId);
@@ -284,6 +370,7 @@
           (best.level===1?'Try from home first. ':'')+tips[goal];
     }
     if(goal==='aurora' && coverageNote(p))reason.textContent+=' '+coverageNote(p)+'.';
+    access($('homeAccess'),homeId,best?.level>0?best.row:null);
     const detail=$('nightDetail');
     detail.href=link(homeId,goal);
     detail.textContent=({aurora:'See the regional aurora forecast',meteors:'See shower times and the radiant',moon:'See moonrise and the moon’s path',stars:'Explore 12 dark-sky sites'})[goal]+' →';
@@ -324,19 +411,19 @@
     forecast=data;plans.clear();render();
   }
   function choosePlace(){
-    homeId=place.value;lookup=true;
+    homeId=place.value;lookup=true;completed=false;copied.textContent='';selected=0;
     for(const o of away.options)o.disabled=o.value===homeId;
     if(away.value===homeId)away.value='';
     try{localStorage.setItem('aurora-region-v1',homeId);}catch{}
     updateURL();loadMeteor(homeId);render();record('region',target);
   }
   for(const button of document.querySelectorAll('[data-night-target]'))button.addEventListener('click',()=>{
-    target=button.dataset.nightTarget;lookup=true;
+    target=button.dataset.nightTarget;lookup=true;completed=false;copied.textContent='';
     if(target!=='all')$('tripGoal').value=target;
     updateURL();render();record('target',target);
   });
   place.addEventListener('change',choosePlace);
-  for(const el of [away,arrival,$('tripGoal')])el.addEventListener('change',()=>{selected=1;if(el===trip)customGoal=true;updateURL();comparison();});
+  for(const el of [away,arrival,$('tripGoal')])el.addEventListener('change',()=>{copied.textContent='';selected=1;if(el===trip)customGoal=true;updateURL();comparison();});
   drive.addEventListener('toggle',comparison);
   $('nightRefresh').addEventListener('click',refresh);
   $('nightDetail').addEventListener('click',()=>record('detail',target));

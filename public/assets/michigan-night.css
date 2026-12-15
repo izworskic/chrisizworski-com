@@ -147,3 +147,18 @@
 @media(max-width:365px){#nightDrive summary::after{content:"Compare"}}
 .ds-faq-item p a{color:#95f1dc;text-decoration:underline;text-underline-offset:3px}
 #nightStrip .n-limit{font:600 13px/1.4 system-ui;color:#884412;margin-top:6px}
+#aurora-decision .sky-context:not([hidden]),#peninsulaPicks a{display:inline-flex;align-items:center;min-height:44px;color:#9cf5d6;font:600 14px/1.45 system-ui;text-underline-offset:3px}
+#peninsulaBrief{display:block;color:#d2e5f5;font:normal 14px/1.5 system-ui;margin-top:3px}
+#peninsulaPicks{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(235px,100%),1fr));gap:10px}
+#peninsulaPicks>div{background:#112e40;color:#e1f2f9;display:grid;align-content:start;padding:13px 15px;border-left:3px solid #89e9cd;font:14px/1.55 system-ui}
+#peninsulaPicks b{color:#fff;font-size:16px}
+#auroraHours,#areaForecasts,#nightDrive{scroll-margin-top:24px}
+#homeAccess,#nightAccess{border-left:3px solid #efcd82;background:#152e42;padding:9px 13px;font:14px/1.55 system-ui;margin:10px 0}
+#nightResult:not(:empty){background:#0a1b2e;padding:14px 16px;border-radius:8px}
+#nightResult span{margin-top:7px;line-height:1.5}
+.trip-links{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+#copyNight{cursor:pointer;border-radius:6px;font:600 14px system-ui;color:#b1f0dc;background:#12394a;min-height:44px;border:1px solid #71bcae;padding:9px 14px}
+#copyState{font-size:14px;max-width:100%}
+#copyState input{box-sizing:border-box;width:min(100%,26rem);padding:10px;font-size:16px}
+#nightVisit:not([hidden]),#nightDetail{display:inline-flex;align-items:center;min-height:44px}
+.wf-story-narrative a[href],.ds-explainer-card li a[href]{color:#9cf5d6;text-decoration:underline;text-underline-offset:3px}

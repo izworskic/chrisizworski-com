@@ -58,9 +58,13 @@
 
   // Compare at actual boundaries, including an in-progress Kp block and cloud
   // changes between its start and end. Never apply Kp to the following block.
-  function plan(id,now,data,meteor,offset=0) {
+  function plan(id,now,data,meteor,offset=0,point=null) {
     if (!isPlace(id)) return null;
-    const [name,lat,lon,threshold] = places[id];
+    const [name,regionalLat,regionalLon,guide] = places[id];
+    // A town can share its regional Kp threshold but must use its own weather and twilight.
+    const lat=point ? point.latitude : regionalLat, lon=point ? point.longitude : regionalLon;
+    if(!within(lat,90)||!within(-lon,180))return null;
+    const threshold=point?.threshold??guide;
     if(!Number.isInteger(offset)||offset<0||offset>2)return null;
     let span = darkness(now,lat,lon);
     // Advance from dawn, not by a fixed UTC day. Feed age is always
@@ -71,9 +75,9 @@
     if (!fresh(data?.fetched_at,now,20*minute)) data=null;
     const regions = data?.ovation?.regions;
     const r = Array.isArray(regions) && regions.find(x=>x?.id===id);
-    const weather = r?.sky_cover;
-    const clouds = Array.isArray(weather?.periods) && (!weather.updated_at || fresh(weather.updated_at,now,12*hour)) ? weather.periods : [];
-    const periods = within(data?.forecast?.peak_24h,9) && Array.isArray(data.forecast.periods) ? data.forecast.periods : [];
+    const weather = point ? point.sky : r?.sky_cover;
+    const clouds = Array.isArray(weather?.periods) && fresh(weather.updated_at,now,12*hour) ? weather.periods.filter(Boolean) : [];
+    const periods = within(data?.forecast?.peak_24h,9) && Array.isArray(data.forecast.periods) ? data.forecast.periods.filter(Boolean) : [];
     const match = meteor?.status==='ok' && fresh(meteor.generatedAt,now,30*minute) &&
       fresh(meteor.forecast?.updated,now,18*hour) && Math.abs(meteor.location?.lat-lat)<.005 &&
       Math.abs(meteor.location?.lon-lon)<.005 && Array.isArray(meteor.forecast.hours);
@@ -96,13 +100,15 @@
     const marks = [...edges].sort((a,b)=>a-b);
     for (let i=0;i<marks.length-1;i++) {
       const start=marks[i],end=marks[i+1],mid=(start+end)/2;
-      const k=periods.find(p=>Date.parse(p.time_tag)<=start && Date.parse(p.time_tag)+3*hour>=end);
-      const c=clouds.find(p=>Date.parse(p.start_time)<=start && Date.parse(p.end_time)>=end);
+      const kpMatches=periods.filter(p=>Date.parse(p.time_tag)<=start && Date.parse(p.time_tag)+3*hour>=end);
+      const cloudMatches=clouds.filter(p=>Date.parse(p.start_time)<=start && Date.parse(p.end_time)>=end);
+      const k=kpMatches.length===1 ? kpMatches[0] : null;
+      const c=cloudMatches.length===1 ? cloudMatches[0] : null;
       const h=hours.find(h=>Date.parse(h.time)<=start && (h.darkUntil??Date.parse(h.time)+hour)>=end);
       const pos=moon.position(mid,lat,lon);
       const lit=Math.round(astro.Illumination(astro.Body.Moon,new Date(mid)).phase_fraction*100);
       const met=h?.sky==='dark' && within(h.score,100) && within(h.cloud,100) ? h : null;
-      const cloud=within(c?.percent,100) ? c.percent : met?.cloud ?? null;
+      const cloud=within(c?.percent,100) ? c.percent : null;
       out.rows.push({start,end,cloud,kp:within(k?.kp,9)?k.kp:null,threshold,met,lit,
         up:pos.alt>0,alt:Math.round(pos.alt),az:moon.compass(pos.az)});
     }
@@ -123,7 +129,7 @@
   // own evidence. A bright moon helps moon watching but hides faint stars.
   function option(row,target) {
     const {kp,threshold,met,lit,up,alt} = row;
-    const cloud=target==='meteors' ? met?.cloud : row.cloud;
+    const cloud=target==='meteors' ? met?.cloud : target==='aurora' ? row.cloud : row.cloud??met?.cloud;
     const item={row,target,cloud,level:0,rank:0};
     if (!within(cloud,100) || (target==='aurora' && kp==null) || (target==='meteors' && !met)) {
       return {...item,level:null,label:'Forecast incomplete'};
@@ -171,6 +177,31 @@
     }
     return choice;
   }
+  // Compare supported regional windows. A quiet result needs full coverage.
+  function regionalPick(plans){
+    let pick=null,partial=false;
+    for(const plan of plans){
+      const coverage=auroraCoverage(plan);
+      if(!coverage||coverage.partial)partial=true;
+      const option=best(plan,'aurora');
+      if(!option || option.level<1)continue;
+      if(!pick || option.level>pick.level ||
+        (option.level===pick.level && (option.rank>pick.rank ||
+        (option.rank===pick.rank && option.row.start<pick.row.start))))pick={...option,plan};
+    }
+    return {pick,partial};
+  }
+  // Published seasonal hours only. A missing closing date never implies access.
+  const etTime=new Intl.DateTimeFormat('en-GB',{timeZone:'America/Detroit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
+  function parkHours(id,window){
+    if(id!=='marquette'||!window)return '';
+    const start=etTime.format(window.start),end=etTime.format(window.end-1);
+    if(start<'07:00'||start>='23:00'||end>='23:00'||end<start)
+      return 'Presque Isle Park closes by 11 p.m. even in summer. This window falls partly or fully outside park hours.';
+    if(start>='20:00'||end>='20:00')
+      return 'Presque Isle Park closes at 8 p.m. in winter and 11 p.m. in summer. This window extends past winter hours.';
+    return 'Presque Isle Park closes at 8 p.m. in winter and 11 p.m. in summer. Allow time to leave and check vehicle restrictions.';
+  }
   // Only compare overlapping dark time, at or after the visitor's own arrival.
   // A similar or stronger option later at home counts against making the trip.
   function compare(home,away,target,from) {
@@ -190,5 +221,5 @@
     choice.worth=t.level===2 && (localBest.level<2 || (localBest.cloud-t.cloud>=20 && t.rank>localBest.rank));
     return choice;
   }
-  return {places,isPlace,evening,plan,auroraCoverage,option,best,compare,local,hour,minute};
+  return {regionalPick,parkHours,places,isPlace,evening,plan,auroraCoverage,option,best,compare,local,hour,minute};
 });
