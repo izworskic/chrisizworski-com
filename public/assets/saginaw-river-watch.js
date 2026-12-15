@@ -31,7 +31,7 @@
 
   function shipSentence(s) {
     if (s.direction === 'stopped') return s.nearDock ? 'Stopped near ' + s.nearDock + ' (reported position, not a confirmed berth).' : 'Reporting little or no speed at ' + fmtMile(s.mile) + '.';
-    if (s.direction === 'unknown') return 'Course does not line up with the channel here, so its direction is unclear.';
+    if (s.direction === 'unknown') return 'Current direction is unclear or the report is too old to establish it.';
     const next = s.nextBridge ? 'Next drawbridge: ' + s.nextBridge.name + ', ' + s.nextBridgeMiles.toFixed(1) + ' mi ' + (s.direction === 'upriver' ? 'ahead' : 'downriver') + '.' : (s.direction === 'upriver' ? 'Above the last Bay City drawbridge.' : 'No drawbridges left before the bay.');
     if (s.direction === 'upriver' && !s.reachesDowntown) return next + ' Its latest report is below downtown; every dock on this map is below Wenonah Park, so it may stop first. AIS does not report which dock.';
     if (s.direction === 'upriver') return next + ' It is past Wenonah Park, going on toward Saginaw.';
