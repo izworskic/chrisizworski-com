@@ -1,6 +1,6 @@
 "use strict";
 const { secureHeaders, requireOwner } = require("../lib/growth/owner-auth");
-const { authorizeGscRequest } = require("../lib/gsc/github-actions-oidc.js");
+const { authorizeGscRequest, verifyEarningsToken } = require("../lib/gsc/github-actions-oidc.js");
 const { stateReady } = require("../lib/tool-state");
 const { agentAuthorized, agentConfigured, buildAgentSummary } = require("../lib/growth/agent-summary");
 
@@ -10,6 +10,27 @@ module.exports = async function growthCommandCenter(req, res) {
   res.setHeader("Content-Type", "application/json; charset=utf-8");
   const view = String(req.query?.view || "report");
   const method = String(req.method || "GET").toUpperCase();
+
+  // Server-to-server only. No dashboard, agent, public workflow or cron credential.
+  if (method === "POST" && view === "earnings") {
+    const auth = req.headers?.authorization;
+    if (process.env.VERCEL_ENV !== "production" || typeof auth !== "string" ||
+        !auth.startsWith("Bearer ") || !(await verifyEarningsToken(auth.slice(7)))) {
+      return res.status(401).json({ error: "private-collector-required" });
+    }
+    const days = req.headers["x-report-days"];
+    if (typeof days !== "string" || !/^(5[6-9]|6[0-9]|70)$/.test(days)) {
+      return res.status(400).json({ error: "invalid-window" });
+    }
+    try {
+      const { archiveEarnings } = await import("../lib/growth/auto-ingest.mjs");
+      return res.status(200).json(await archiveEarnings(Number(days)));
+    } catch (error) {
+      const code = /^(?:adsense|oauth)-[45]\d\d$|^archive-(?:schema|date|row|cells)$/.test(error?.message)
+        ? error.message : "report-unavailable";
+      return res.status(502).json({ error: code });
+    }
+  }
 
   if (method === "GET" && ["report", "health", "preliminary"].includes(view)) {
     if (!requireOwner(req, res)) return;
