@@ -67,6 +67,20 @@ async function logShot(page, name, fullPage) {
       await logShot(page, `${size.name}-first`, false);
       if (size.full) await logShot(page, `${size.name}-first-full`, true);
 
+      // Statewide trip discovery: the visitor can find a float without a known launch.
+      await page.waitForFunction(() => !document.getElementById('finder-submit').disabled);
+      await page.selectOption('#finder-hours', '4');
+      await page.click('#finder-submit');
+      await page.waitForSelector('#finder-results .finder-result button', {timeout:10000});
+      const finderCount = await page.locator('#finder-results .finder-result').count();
+      check(finderCount > 0 && finderCount <= 8, size.name + ' finder initial result limit');
+      check((await page.locator('#finder-results .finder-result').first().textContent()).includes('Both ends listed public'), size.name + ' finder public access');
+      await page.locator('#finder-results .finder-result button').first().click();
+      await page.waitForFunction(() => document.querySelector('#panel .trip-to[aria-pressed="true"]'), null, {timeout:30000});
+      await page.click('#back-rivers');
+      await page.waitForSelector('#panel .river-row');
+      await overflow('trip finder');
+
       // Filters still switch the map.
       await page.click('[data-filter="all"]');
       const all = Number((await page.locator('#count').textContent()).replace(/\D/g, ''));
