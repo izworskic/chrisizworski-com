@@ -1280,7 +1280,7 @@
       "id": "M-12",
       "stream": "existing tools",
       "title": "Follow a ship into winter layup",
-      "state": "ready",
+      "state": "claimed",
       "impact": 4,
       "confidence": 3,
       "effort": 2,

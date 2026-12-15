@@ -1,3 +1,10 @@
+### 2026-12-15 | G-121 Winter Layup and G-007 release
+
+- Michigan Ice #2357 shipped December 15. Production returned the six water choices, matching script revision and two working data responses. Check harm on December 22, compare November 17–December 14 against December 16–January 12, then recheck February 9.
+- #2359 owns G-121 and maritime M-12. On a 390 × 844 phone the first ship search moved from 4,416 to 341 CSS pixels from the top. The before and after used the same browser and blocked external requests. The October port entry and November winter report for Cort remain separate. Anderson’s move within Toledo adds no winter arrival.
+- On the exact layup page, divide `layup_ship_resolved` by `layup_ship_lookup`. A resolution requires a dated winter record, including a reported layup or documented departure. Divide `layup_ship_linked` and `layup_ship_location_confirmed` separately by the same requests. A separately sourced movement and a verified named location answer different questions. Count an ambiguous search once, even if the visitor leaves without choosing. Use the `layup_archive_` events separately. No ship names or queries in the event parameters.
+- Start the winter review clock only on verified production release. Check at 7, 28 and 56 days. The new lookup events have no earlier baseline. Use only available private data for page comparisons and leave missing outcomes unknown. Recheck the existing seasonal queue before the next investment.
+
 ### 2026-12-15 | G-007 Michigan Ice
 
 - #2357 continues the Michigan Ice hub work. The earlier layout put every water below the first phone screen. The new picker shows the chart date or the coverage gap before a tap. The station cold index and three-day change are weather evidence only. ACIS placeholders no longer advance the observation date or complete a comparison interval. Keep all six direct links, the existing sources, ads and Chris Izworski identity.
