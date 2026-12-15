@@ -13,17 +13,19 @@
 <meta property="og:title" content="Full Moon Tonight and Next Full Moon: Will You See It?">
 <meta property="og:description" content="Moonrise, the next full moon's name and date, the cloud forecast for the hours the moon is up, and the odds of a clear view from history.">
 <meta property="og:url" content="https://chrisizworski.com/full-moon/">
-<meta property="og:image" content="https://chrisizworski.com/og-image.png">
-<meta property="og:image:alt" content="Chris Izworski seasonal tools">
+<meta property="og:image" content="https://chrisizworski.com/assets/full-moon/full-moon-social.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A full moon over a dark sky with the question: will you see it tonight? Moonrise, cloud forecast and clear-sky odds for your town.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Full Moon Tonight and Next Full Moon: Will You See It?">
 <meta name="twitter:description" content="Moonrise, the next full moon, the cloud forecast while the moon is up, and the odds of a clear view.">
-<meta name="twitter:image" content="https://chrisizworski.com/og-image.png">
+<meta name="twitter:image" content="https://chrisizworski.com/assets/full-moon/full-moon-social.jpg">
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="manifest" href="/site.webmanifest">
 <link rel="alternate" type="text/calendar" title="Full moons and lunar eclipses" href="/full-moon/full-moons.ics">
-<link rel="stylesheet" href="/assets/full-moon.css?v=20261214-v1">
+<link rel="stylesheet" href="/assets/full-moon.css?v=20261214-v2">
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -42,6 +44,7 @@
       "name": "Full Moon Tonight and Next Full Moon: Will You See It?",
       "description": "Tonight's moon and the next full moon for your town: moonrise time and direction, the National Weather Service cloud forecast for the hours the moon is up, and the share of past full moon evenings that were clear at the nearest airport weather station.",
       "dateModified": "2026-12-14",
+      "primaryImageOfPage": { "@type": "ImageObject", "url": "https://chrisizworski.com/assets/full-moon/full-moon-social.jpg", "width": 1200, "height": 630 },
       "inLanguage": "en-US",
       "author": { "@id": "https://chrisizworski.com/#person" },
       "publisher": { "@id": "https://chrisizworski.com/#person" },
@@ -84,14 +87,20 @@
           <div>
             <p class="fm-place" id="fmPlace"></p>
             <p class="fm-answer" id="fmAnswer"></p>
-            <p class="fm-verdict" id="fmVerdict" data-state="loading"></p>
           </div>
         </div>
+        <p class="fm-verdict" id="fmVerdict" data-state="loading"></p>
+        <p class="fm-better" id="fmBetter" hidden></p>
         <ul class="fm-facts" id="fmFacts" aria-label="Tonight's moon"></ul>
         <div class="fm-strip-wrap">
           <p class="fm-strip-title" id="fmStripTitle">Tonight, hour by hour</p>
           <div id="fmStrip"></div>
           <p class="fm-legend"><span class="k k-moon"></span>Moon height <span class="k k-clear"></span>Clear <span class="k k-partly"></span>Partly cloudy <span class="k k-cloudy"></span>Cloudy</p>
+          <details class="fm-table-alt"><summary>Hour-by-hour table</summary><div id="fmStripTable"></div></details>
+        </div>
+        <div class="fm-week" id="fmWeekWrap" hidden>
+          <p class="fm-strip-title">The next 7 nights <span class="fm-hint">(when the moon is up after dark; pick a night to see its hours)</span></p>
+          <ol class="fm-week-list" id="fmWeek"></ol>
         </div>
       </div>
       <p class="fm-status" id="fmStatus" role="status">Working out tonight's moon...</p>
@@ -105,6 +114,10 @@
       <p class="fm-next-name" id="fmNextName"></p>
       <p class="fm-next-when" id="fmNextWhen"></p>
       <p class="fm-next-odds" id="fmNextOdds"></p>
+      <div class="fm-actions">
+        <button type="button" class="fm-btn fm-btn-primary" id="fmNextCal">Add moonrise to my calendar</button>
+        <button type="button" class="fm-btn" id="fmShare">Share this place</button>
+      </div>
     </div>
 
     <form class="fm-form" id="fmForm" role="search" autocomplete="off">
@@ -138,8 +151,9 @@
     <div class="fm-year" id="fmYearWrap" hidden>
       <h2>The next 12 full moons, and how often each has been clear here</h2>
       <p class="fm-year-note" id="fmYearNote"></p>
+      <p class="fm-best-months" id="fmBestMonths" hidden></p>
       <ol class="fm-year-list" id="fmYear"></ol>
-      <p class="fm-cal"><a href="/full-moon/full-moons.ics" id="fmCal" download>Add every full moon and lunar eclipse to your calendar</a> (free .ics file, through 2029)</p>
+      <p class="fm-cal"><a class="fm-btn" href="/full-moon/full-moons.ics" id="fmCal" download>Add every full moon and eclipse to your calendar</a> <span>Free .ics file through 2029; works with Google, Apple and Outlook calendars.</span></p>
     </div>
 
     <div class="fm-eclipses" id="fmEclipseWrap" hidden>
@@ -208,7 +222,7 @@
 </footer>
 
 <script src="/assets/vendor/astronomy-engine-2.1.19.min.js" defer></script>
-<script src="/assets/moon-core.js?v=20261214-v1" defer></script>
-<script src="/assets/full-moon.js?v=20261214-v1" defer></script>
+<script src="/assets/moon-core.js?v=20261214-v2" defer></script>
+<script src="/assets/full-moon.js?v=20261214-v2" defer></script>
 </body>
 </html>

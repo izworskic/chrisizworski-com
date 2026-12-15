@@ -28,8 +28,31 @@ function tiles(){
   tile.addTo(map);
  }).catch(osm);
 }
-function chooseExtent(key){if(!map)return;const bounds=key==='lakes'?lakeBounds:cfg[key];if(!bounds)return;map.fitBounds(bounds,{padding:[20,20],animate:false,maxZoom:key==='local'?14:12});}
-function addPark(id,label,p){if(!map||!coords(p))return;const m=L.circleMarker(p,{radius:7,color:'#fff',weight:2,fillColor:'#216751',fillOpacity:1}).bindTooltip(node('span',label),{direction:'top'}).bindPopup(node('strong',label),{autoPan:false}).addTo(map);parks.set(id,m);}
+const riverViewNames={local:'Bay City river overview',region:'Saginaw Bay overview',lakes:'Great Lakes overview'};
+function riverView(label,id){
+ if(!bay)return;
+ const note=by('saginaw-map-view');if(note)note.textContent=label;
+ for(const [key,marker] of parks){
+  const active=key===id;
+  marker.setStyle({color:active?'#fff8df':'#fff',fillColor:active?'#9a421d':'#216751',weight:active?3:2});
+  marker.setRadius(active?11:7);
+  if(active)marker.bringToFront();
+ }
+}
+function chooseExtent(key){if(!map)return;const bounds=key==='lakes'?lakeBounds:cfg[key];if(!bounds)return;
+ if(bay){map.closePopup();riverView(riverViewNames[key]);}
+ map.fitBounds(bounds,{padding:[20,20],animate:false,maxZoom:key==='local'?14:12});
+}
+function focusPark(id,forceScroll){
+ if(bay&&cfg.park.some(p=>p[0]===id))document.dispatchEvent(new CustomEvent('saginaw:park-focused',{detail:{id}}));
+ const p=parks.get(id);if(!p){if(bay&&by('saginaw-map-view'))riverView('Map unavailable. Directions remain available.');return;}
+ if(bay)riverView('Map centered on '+cfg.park.find(x=>x[0]===id)[1],id);
+ map.setView(p.getLatLng(),bay?15:14,{animate:false});p.openPopup();
+ const rect=host.getBoundingClientRect();
+ const center=rect.top+rect.height/2;
+ if(forceScroll||center<100||center>window.innerHeight-100)host.scrollIntoView({block:'center',behavior:'auto'});
+}
+function addPark(id,label,p){if(!map||!coords(p))return;const m=L.circleMarker(p,{radius:7,color:'#fff',weight:2,fillColor:'#216751',fillOpacity:1}).bindTooltip(node('span',label),{direction:'top'}).bindPopup(node('strong',label),{autoPan:false}).addTo(map);parks.set(id,m);if(bay)m.on('click',()=>focusPark(id,false));}
 function initMap(){
  if(!window.L||!icons||!E){baseState='Interactive map unavailable';note();return;}
  host.replaceChildren();map=L.map(host,{scrollWheelZoom:false,dragging:true,touchZoom:true,keyboard:true,doubleClickZoom:true,zoomControl:true,minZoom:4,maxZoom:19,zoomAnimation:false,fadeAnimation:false});
@@ -42,6 +65,7 @@ function initMap(){
  else if(mack)L.circleMarker([45.815306,-84.728028],{radius:6,color:'#fff',weight:2,fillColor:'#0d3545',fillOpacity:1}).bindTooltip('Mackinac Bridge center span').addTo(map);
  else{const ne=[[46.5806475,-87.3894793],[46.5775844,-87.3856410]],sw=[[46.5805625,-87.3895686],[46.5774832,-87.3858330]];L.polygon([...ne,...sw.slice().reverse()],{color:'#233d48',weight:2,fillOpacity:.85}).bindTooltip('Working ore dock').addTo(map);L.polyline(ne,{color:'#a35c22',weight:3,interactive:false}).addTo(map);}
  map.on('moveend',renderList);map.on('zoomend',()=>{syncMarkers();renderList();});
+ if(bay)map.on('dragstart',()=>{map.closePopup();riverView('Exploring the river map');});
  // Enable wheel zoom only when the map has focus; the page remains scrollable.
  host.addEventListener('focusin',()=>map.scrollWheelZoom.enable());host.addEventListener('focusout',e=>{if(!host.contains(e.relatedTarget))map.scrollWheelZoom.disable();});
  tiles();
@@ -72,7 +96,7 @@ function renderDetail(){
  detail.append(top,facts,node('p','Reported destination and movement do not guarantee a port call or passage time.'));
  if(hadFocus)close.focus({preventScroll:true});
 }
-function select(id,focus){selected=id;renderDetail();syncMarkers();renderList();const entry=markers.get(id);if(entry&&focus){map.panTo([entry.v.lat,entry.v.lon],{animate:false});entry.marker.openPopup();}else if(entry)entry.marker.openPopup();}
+function select(id,focus){selected=id;renderDetail();syncMarkers();renderList();const entry=markers.get(id);if(entry&&focus){if(bay)riverView('Map centered on '+name(entry.v));map.panTo([entry.v.lat,entry.v.lon],{animate:false});entry.marker.openPopup();}else if(entry)entry.marker.openPopup();}
 function renderList(){
  if(!list)return;const querying=Boolean(search.value.trim());const visible=fresh().filter(matches).filter(v=>querying||!map||map.getBounds().contains([v.lat,v.lon]));
  text('live-list-title',querying?'Matching Great Lakes ships':'Ships in this map view');
@@ -104,7 +128,8 @@ refresh.addEventListener('click',load);
 document.addEventListener('shipwatch:select',e=>{const id=String(e.detail?.mmsi||'');if(!fresh().some(v=>String(v.mmsi)===id))return;search.value='';select(id,true);host.scrollIntoView({block:'center',behavior:'auto'});});
 search.addEventListener('input',()=>{if(selected&&!fresh().some(v=>String(v.mmsi)===selected&&matches(v)))selected=null;renderDetail();syncMarkers();renderList();});
 document.querySelectorAll('[data-live-extent]').forEach(b=>b.addEventListener('click',()=>chooseExtent(b.dataset.liveExtent)));
-document.querySelectorAll('[data-live-park]').forEach(b=>b.addEventListener('click',()=>{const p=parks.get(b.dataset.livePark);if(!p)return;map.setView(p.getLatLng(),14,{animate:false});p.openPopup();host.scrollIntoView({block:'center',behavior:'auto'});}));
+document.querySelectorAll('[data-live-park]').forEach(b=>b.addEventListener('click',()=>focusPark(b.dataset.livePark,true)));
+if(bay)document.addEventListener('saginaw:focus-park',e=>focusPark(e.detail?.id,false));
 const camera=by('saginaw-camera-toggle'),cameraBox=by('saginaw-camera-player');if(camera&&cameraBox){camera.hidden=false;camera.addEventListener('click',()=>{const open=camera.getAttribute('aria-expanded')==='true';cameraBox.replaceChildren();cameraBox.hidden=open;camera.setAttribute('aria-expanded',String(!open));camera.textContent=open?'Load camera here':'Close camera';if(!open){const frame=node('iframe');frame.title='City of Essexville lower-river camera at Smith Park';frame.src='https://www.youtube-nocookie.com/embed/zWohYnhiBpg?rel=0&playsinline=1';frame.referrerPolicy='strict-origin-when-cross-origin';frame.allowFullscreen=true;cameraBox.append(frame);}});}
 initMap();load();setInterval(()=>{if(!document.hidden&&!blocked)load();},60000);setInterval(()=>{if(!document.hidden&&data)update();},15000);
 })();

@@ -58,10 +58,17 @@ async function run() {
     check(overflow <= 1, `${w}px no horizontal overflow (${overflow})`);
     check(years === 12, `${w}px twelve full moons listed (${years})`);
     check(/Forecast|History|history/.test(nextOdds), `${w}px next full moon odds: ${nextOdds}`);
+    const week = await p.locator('#fmWeek li').count();
+    check(live || week === 7, `${w}px seven-night outlook (${week})`);
+    const better = await p.textContent('#fmBetter');
+    check(live || /best night/i.test(better), `${w}px best night line: ${better}`);
+    const btn = await p.evaluate(() => ['fmNextCal', 'fmShare', 'fmCal'].map((id) => Math.round(document.getElementById(id).getBoundingClientRect().height)));
+    check(btn.every((h) => h >= 44), `${w}px action buttons at least 44 px (${btn.join(', ')})`);
+    check((await p.locator('#fmStripTable table tbody tr').count()) > 6, `${w}px hour table alternative present`);
     const fold = await p.evaluate(() => document.getElementById('fmVerdict').getBoundingClientRect().bottom);
     check(fold <= h, `${w}px verdict visible on the first screen (bottom ${Math.round(fold)} of ${h})`);
     check(errors.length === 0, `${w}px no console errors ${errors.join(' | ')}`);
-    if (shots) await p.screenshot({path: `${shots}/full-moon-${w}.png`, fullPage: w === 390});
+    if (shots) { await p.screenshot({path: `${shots}/full-moon-${w}.png`}); await p.screenshot({path: `${shots}/full-moon-${w}-full.png`, fullPage: true}); }
     await ctx.close();
   }
 
@@ -73,6 +80,11 @@ async function run() {
     await p.press('#fmPlaceInput', 'Enter');
     await p.waitForFunction(() => /Alpena, MI/.test(document.getElementById('fmPlace').textContent));
     check(/q=Alpena/.test(p.url()), 'typed town updates the share URL');
+    await p.click('#fmWeek li:nth-child(3) button');
+    const st = await p.textContent('#fmStripTitle');
+    check(/night, hour by hour/.test(st) && (await p.getAttribute('#fmWeek li:nth-child(3) button', 'aria-pressed')) === 'true', 'picking a night switches the hour strip: ' + st);
+    await p.click('#fmWeek li:nth-child(1) button');
+    check(/^Tonight/.test(await p.textContent('#fmStripTitle')), 'picking tonight again restores tonight');
     await p.click('a[data-place="phoenix"]');
     await p.waitForFunction(() => /Phoenix/.test(document.getElementById('fmPlace').textContent));
     const tzNote = await p.textContent('#fmMeta');
@@ -80,6 +92,10 @@ async function run() {
     await p.reload({waitUntil: 'networkidle'});
     await p.waitForFunction(() => /Phoenix/.test(document.getElementById('fmPlace').textContent));
     check(true, 'shared pick URL restores the same place');
+    const [dl] = await Promise.all([p.waitForEvent('download'), p.click('#fmNextCal')]);
+    const ics = await (await import('node:fs')).promises.readFile(await dl.path(), 'utf8');
+    check(/BEGIN:VEVENT/.test(ics) && /Moon rises \(Phoenix\\, AZ\)/.test(ics) && /TRIGGER:-PT30M/.test(ics), 'personal calendar file names the moon and place: ' + dl.suggestedFilename());
+    await p.keyboard.press('Tab');
     check(errors.length === 0, 'interaction: no console errors ' + errors.join(' | '));
     await ctx.close();
   }

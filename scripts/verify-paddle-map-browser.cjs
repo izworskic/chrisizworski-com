@@ -51,7 +51,7 @@ async function logShot(page, name, fullPage) {
       page.on('pageerror', (e) => report.errors.push(`${size.name} pageerror: ${e.message}`));
       page.on('console', (m) => { if (m.type() === 'error' && !/googlesyndication|googletagmanager|_vercel|ERR_FAILED|tile\.openstreetmap|normals-day|404/.test(m.text())) report.errors.push(`${size.name} console: ${m.text()}`); });
       await page.route(/googlesyndication|googletagmanager|_vercel\/insights/, (r) => r.abort());
-      const overflow = async (label) => { const o = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth); check(o <= 1, `${size.name} horizontal overflow ${label} ${o}px`); };
+      const overflow = async (label) => { const o = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth); if(o>1) console.log('Overflow elements',await page.evaluate(()=>[...document.querySelectorAll('main *')].filter(e=>!e.closest('#map')&&e.getBoundingClientRect().right>innerWidth+1).slice(0,12).map(e=>({tag:e.tagName,id:e.id,cls:e.className,right:e.getBoundingClientRect().right})))); check(o <= 1, `${size.name} horizontal overflow ${label} ${o}px`); };
 
       // First screen, as a first-time visitor sees it: the statewide answer and the river list.
       const resp = await page.goto(base, { waitUntil: 'domcontentloaded', timeout: 30000 });
@@ -65,6 +65,10 @@ async function logShot(page, name, fullPage) {
       check(Number(shown.replace(/\D/g, '')) >= 100, `${size.name} trips filter shows ${shown}`);
       check(!(await page.locator('#mine').isVisible()), `${size.name} first visit shows no saved rivers`);
       await overflow('first screen');
+      const firstMap=await page.locator('#map').evaluate(e=>{const b=e.getBoundingClientRect();return {top:b.top,visible:Math.max(0,Math.min(b.bottom,window.innerHeight)-Math.max(b.top,0))};});
+      check(firstMap.top>=0 && firstMap.visible>=200,`${size.name} at least 200px of interactive map visible without scrolling: ${JSON.stringify(firstMap)}`);
+      check(await page.locator('#map .leaflet-tile-pane').count()===1,size.name+' interactive map initialized on entry');
+
       await page.waitForTimeout(1200);
       await logShot(page, `${size.name}-first`, false);
       if (size.full) await logShot(page, `${size.name}-first-full`, true);
@@ -148,6 +152,14 @@ async function logShot(page, name, fullPage) {
       await page.click('#map-expand');check(await page.locator('.map-column.is-expanded').count()===1,size.name+' expanded map');
       await page.click('#map-expand');check(await page.locator('.map-column.is-expanded').count()===0,size.name+' restored map');
       await page.click('#map-fit-trip');
+      const endpointPin=page.locator('.atlas-map-pin.start');
+      await endpointPin.hover();
+      const tooltip=page.locator('#map .leaflet-tooltip').filter({hasText:'Put-in'}).first();
+      await tooltip.waitFor({state:'visible',timeout:10000});
+      const tooltipSize=await tooltip.evaluate(e=>({width:e.offsetWidth,height:e.offsetHeight}));
+      check(tooltipSize.width>=100&&tooltipSize.width<=250&&tooltipSize.height<=90,size.name+' readable endpoint tooltip '+JSON.stringify(tooltipSize));
+      await page.mouse.move(0,0);
+
       check(await page.locator('#selected-float .date-trip').isVisible(),size.name+' date-specific selected trip');
       check((await page.locator('#selected-float .date-trip').textContent()).includes('sunset'),size.name+' take-out daylight');
       const logistics=page.locator('#selected-float .logistics');
