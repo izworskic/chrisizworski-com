@@ -49,7 +49,8 @@ function focusPark(id,forceScroll){
  if(bay)riverView('Map centered on '+cfg.park.find(x=>x[0]===id)[1],id);
  map.setView(p.getLatLng(),bay?15:14,{animate:false});p.openPopup();
  const rect=host.getBoundingClientRect();
- if(forceScroll||rect.top>window.innerHeight-120||rect.bottom<120)host.scrollIntoView({block:bay?'nearest':'center',behavior:'auto'});
+ const center=rect.top+rect.height/2;
+ if(forceScroll||center<100||center>window.innerHeight-100)host.scrollIntoView({block:'center',behavior:'auto'});
 }
 function addPark(id,label,p){if(!map||!coords(p))return;const m=L.circleMarker(p,{radius:7,color:'#fff',weight:2,fillColor:'#216751',fillOpacity:1}).bindTooltip(node('span',label),{direction:'top'}).bindPopup(node('strong',label),{autoPan:false}).addTo(map);parks.set(id,m);if(bay)m.on('click',()=>focusPark(id,false));}
 function initMap(){
