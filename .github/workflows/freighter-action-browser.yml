@@ -38,6 +38,7 @@ jobs:
       - run: node tests/freighters-hub-browser.cjs
       - run: node tests/freighter-action-milwaukee-browser.cjs
       - run: node tests/freighter-action-hamilton-browser.cjs
+      - run: node tests/freighter-action-green-bay-atlas-browser.cjs
       - run: node tests/freighter-action-mackinac-planner-browser.cjs
       - run: node tests/freighter-action-saginaw-passage-browser.cjs
       - name: Mackinac viewing and rights-off regression
