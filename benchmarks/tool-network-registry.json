@@ -11184,6 +11184,30 @@
       "reason": "The shortest day falls in Christmas week, when the White Christmas odds are the other seasonal question."
     },
     {
+      "from": "full-moon",
+      "to": "national-aurora",
+      "type": "decision-next",
+      "strength": "optional",
+      "surface": "night-sky",
+      "reason": "A bright moon washes out a faint aurora, so moon watchers checking a clear night can see the aurora chance for the same sky."
+    },
+    {
+      "from": "full-moon",
+      "to": "days-getting-longer",
+      "type": "decision-next",
+      "strength": "optional",
+      "surface": "sky-and-light",
+      "reason": "The same visitor timing moonrise against sunset often wants the season's daylight for the same town."
+    },
+    {
+      "from": "full-moon",
+      "to": "detroit-sunset",
+      "type": "decision-next",
+      "strength": "optional",
+      "surface": "evening-light",
+      "reason": "Full moons rise near sunset, so Detroit visitors planning a moonrise photo can plan the riverfront sunset window too."
+    },
+    {
       "from": "black-ice-tonight",
       "to": "snow-day-calculator",
       "type": "decision-next",
