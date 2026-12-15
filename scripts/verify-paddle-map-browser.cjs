@@ -77,6 +77,9 @@ async function logShot(page, name, fullPage) {
       check((await page.locator('#finder-results .finder-result').first().textContent()).includes('Both ends listed public'), size.name + ' finder public access');
       await page.locator('#finder-results .finder-result button').first().click();
       await page.waitForFunction(() => document.querySelector('#panel .trip-to[aria-pressed="true"]'), null, {timeout:30000});
+      check(await page.locator('#selected-float').isVisible(), size.name + ' selected float summary');
+      check((await page.locator('#selected-float').textContent()).includes('Arrange the shuttle separately'), size.name + ' shuttle note');
+      check(await page.locator('#finder-results .float-condition').count() === finderCount, size.name + ' river gauge context');
       await page.click('#back-rivers');
       await page.waitForSelector('#panel .river-row');
       await overflow('trip finder');
