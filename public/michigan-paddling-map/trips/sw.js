@@ -6,5 +6,8 @@ self.addEventListener('activate',event=>event.waitUntil((async()=>{for(const nam
 self.addEventListener('fetch',event=>{
  const req=event.request,u=new URL(req.url);
  if(req.method!=='GET'||u.origin!==self.location.origin||!FILES.includes(u.pathname)||u.search)return;
- event.respondWith((async()=>{const cache=await caches.open(CACHE);const hit=await cache.match(u.pathname);if(hit)return hit;const response=await fetch(req);if(response.ok)await cache.put(u.pathname,response.clone());return response;})());
+ const cachePromise=caches.open(CACHE);
+ const update=cachePromise.then(async cache=>{const response=await fetch(req);if(response.ok&&response.type!=='opaque')await cache.put(u.pathname,response.clone());return response;});
+ event.waitUntil(update.then(()=>undefined).catch(()=>undefined));
+ event.respondWith(cachePromise.then(async cache=>(await cache.match(u.pathname))||update));
 });

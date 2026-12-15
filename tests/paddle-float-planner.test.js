@@ -198,3 +198,15 @@ test('hourly weather needs full window coverage and both endpoints; missing is n
   assert.equal(P.forecastUrl('https://api.weather.gov/gridpoints/APX/30,40/forecast/hourly'),true);
   assert.equal(P.forecastUrl('https://api.weather.gov.evil.test/gridpoints/APX/30,40/forecast/hourly'),false);
 });
+
+test('saved trip export is self-contained, preserves parking zero/unknown and escapes external text',()=>{
+ const L=require('../public/michigan-paddling-map/trips/library.js');
+ const a={id:'A',name:'<script>alert(1)</script>',lat:44.6,lon:-84.6,kind:'carry-down',water:{name:'Au Sable River'},sources:['dnr'],publicAccess:'yes',details:{carParking:0,trailerParking:3,recreationPassport:'Yes'}};
+ const b={...a,id:'B',name:'B',lon:-84.58,sources:['osm'],details:{access:'yes'}};
+ const trip=L.snapshot({from:a,to:b,river:'Au Sable River',date:'2027-07-03',time:'10:00',miles:2,fast:'40 min',slow:'1 h',finish:'11 AM',daylight:'Daylight margin',logistics:P.tripLogistics(a,b),geometry:[[44.6,-84.6],[44.61,-84.59],[44.6,-84.58]],hazards:[],weather:{text:'Rain',observedAt:'2027-07-01T10:00:00Z'}});
+ assert.equal(trip.from.car,0);assert.equal(trip.to.car,null);assert.equal(trip.geometry.length,3);
+ const output=L.exportHtml([trip]);assert.match(output,/Historical snapshot, not live conditions/);assert.match(output,/0 vehicle-only spaces/);assert.match(output,/44\.60000, -84\.58000/);assert.match(output,/&lt;script&gt;/);assert.doesNotMatch(output,/<script|<img|<link/i);assert.match(output,/polyline/);assert.match(output,/OpenStreetMap contributors/);
+ assert.match(L.routeLink(trip),/date=2027-07-03&time=10%3A00/);
+ assert.notEqual(L.key('A','B','2027-07-03','10:00'),L.key('A','B','2027-07-04','10:00'));
+ assert.equal(L.snapshot({...trip,from:a,to:b,logistics:P.tripLogistics(a,b),geometry:[[44.6,-84.6],[99,-84.58]]}).geometry,null);
+});

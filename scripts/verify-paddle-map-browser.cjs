@@ -256,7 +256,7 @@ async function logShot(page, name, fullPage) {
       await page.locator('#trip-list summary').click();
       check((await page.locator('#trip-list').textContent()).includes('Historical snapshot, not live conditions'),'offline saved snapshot labeled');
       await page.locator('#trip-list select').selectOption('completed');
-      await page.waitForFunction(()=>document.querySelector('#trip-list select')?.value==='completed');
+      await page.waitForFunction(()=>document.querySelector('#trip-list select')?.value==='completed'&&document.getElementById('trip-filter').value==='all');
       await page.click('#clear-trips');await page.locator('#confirm button[value=confirm]').click();
       await page.waitForFunction(()=>document.getElementById('library-status')?.textContent.includes('0 saved trips'));
       await ctx.setOffline(false);report.offlineFixture='save/export/bucket list, offline reload, completion and clear';

@@ -725,7 +725,7 @@
   async function refreshTripLibrary(){
     if(!TL)return;
     try{savedTrips=await TL.list();libraryAvailable=true;const count=savedTrips.length;$('trip-return').hidden=!count;$('trip-return-count').textContent=count+' saved '+(count===1?'float':'floats')+' on this device';$('my-trip-link').textContent=count?'My trips ('+count+')':'My trips';}
-    catch(_){libraryAvailable=false;}
+    catch(_){libraryAvailable=false;savedTrips=[];$('trip-return').hidden=true;$('my-trip-link').textContent='My trips';}
   }
   function makeTripSnapshot(s,t,raw,entry,leg,status){
     const d=planning(),p=FP.datePlan(s,t,raw.km/1.609344,d.date,d.time);if(!p)throw Error('Choose a valid date and start time.');

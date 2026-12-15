@@ -39,7 +39,7 @@ async function transact(mode,fn){
   try{fn(tx.objectStore(STORE),v=>{result=v;},fail);}catch(e){fail(e);}
  });
 }
-const list=()=>transact('readonly',(s,done)=>{const r=s.getAll();r.onsuccess=()=>done(r.result.filter(x=>x.schema===1).sort((a,b)=>b.savedAt.localeCompare(a.savedAt)));});
+const list=()=>transact('readonly',(s,done)=>{const r=s.getAll();r.onsuccess=()=>done(r.result.filter(x=>x?.schema===1&&typeof x.id==='string'&&typeof x.savedAt==='string'&&x.from&&x.to&&coord(x.from.lat,x.from.lon)&&coord(x.to.lat,x.to.lon)&&Number.isFinite(x.miles)&&x.miles>0&&Array.isArray(x.restrictions)).sort((a,b)=>b.savedAt.localeCompare(a.savedAt)));});
 const save=trip=>transact('readwrite',(s,done,fail)=>{
  const get=s.get(trip.id);get.onsuccess=()=>{
   const prior=get.result;const count=s.count();count.onsuccess=()=>{

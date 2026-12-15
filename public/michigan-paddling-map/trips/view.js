@@ -5,7 +5,7 @@ let trips=[],removeAction=null;
 const statusLabels={bucket:'Bucket list',planned:'Planned',completed:'Completed'};
 const text=(tag,value,cls)=>{const n=document.createElement(tag);n.textContent=value;if(cls)n.className=cls;return n;};
 function btn(label,fn){const b=text('button',label);b.type='button';b.addEventListener('click',fn);return b;}
-function confirmRemoval(message,fn){removeAction=fn;$('confirm-text').textContent=message;$('confirm').showModal();}
+function confirmRemoval(message,fn){removeAction=fn;$('confirm-text').textContent=message;$('confirm').returnValue='cancel';$('confirm').showModal();}
 $('confirm').addEventListener('close',async()=>{const fn=removeAction;removeAction=null;if($('confirm').returnValue==='confirm'&&fn){try{await fn();await refresh();}catch(e){$('library-status').textContent=e.message;}}});
 async function refresh(){
  try{trips=await L.list();$('library-status').textContent=trips.length+' saved '+(trips.length===1?'trip':'trips')+' on this device.';$('library-controls').hidden=!trips.length;$('export-all').hidden=!trips.length;render();}
@@ -22,7 +22,7 @@ function render(){
   const actions=document.createElement('div');actions.className='actions';
   const open=text('a','Reopen live planner');open.href=L.routeLink(t);actions.append(open);
   const select=document.createElement('select');select.setAttribute('aria-label','Collection for '+t.river);
-  for(const [value,label] of Object.entries(statusLabels)){const o=text('option',label);o.value=value;select.append(o);}select.value=t.status;select.addEventListener('change',async()=>{try{await L.setStatus(t.id,select.value);await refresh();}catch(e){$('library-status').textContent=e.message;}});
+  for(const [value,label] of Object.entries(statusLabels)){const o=text('option',label);o.value=value;select.append(o);}select.value=t.status;select.addEventListener('change',async()=>{try{await L.setStatus(t.id,select.value);$('trip-filter').value='all';await refresh();}catch(e){$('library-status').textContent=e.message;}});
   actions.append(select,btn('Download HTML',()=>L.download([t])),btn('Print',()=>{const href=URL.createObjectURL(new Blob([L.exportHtml([t])],{type:'text/html'}));const w=window.open(href,'_blank');if(!w){URL.revokeObjectURL(href);$('library-status').textContent='Print window blocked. Download the itinerary and print it from your browser.';return;}w.opener=null;w.addEventListener('load',()=>{try{w.focus();w.print();}catch(_){$('library-status').textContent='Use your browser print command in the itinerary tab.';}},{once:true});setTimeout(()=>URL.revokeObjectURL(href),60000);}),btn('Remove',()=>confirmRemoval('Remove this saved trip from this device?',()=>L.remove(t.id))));
   const details=document.createElement('details');details.append(text('summary','View saved itinerary'));const body=document.createElement('div');body.innerHTML=L.itineraryBody(t);details.append(body);
   card.append(summary,actions,details);host.append(card);
