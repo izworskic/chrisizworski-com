@@ -146,3 +146,4 @@
 }
 @media(max-width:365px){#nightDrive summary::after{content:"Compare"}}
 .ds-faq-item p a{color:#95f1dc;text-decoration:underline;text-underline-offset:3px}
+#nightStrip .n-limit{font:600 13px/1.4 system-ui;color:#884412;margin-top:6px}

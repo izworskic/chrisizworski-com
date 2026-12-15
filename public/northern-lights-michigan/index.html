@@ -1780,7 +1780,7 @@ function renderLocalPlanningAnswer(region, choice) {
     const span=window.MichiganNight.local(choice.hour.start)+' – '+window.MichiganNight.local(choice.hour.end)+' ET';
     if(kp<threshold-1){
       headline.textContent='Unlikely here tonight';
-      action='Stay close to home. Even the strongest forecast in darkness falls short here.';
+      action='Try from home. The available dark hours fall short of the usual signal here.';
     }else if(cloudLimited){
       headline.textContent='Clouds may hide the lights';
       action=span+' has a signal, but extensive cloud cover makes a drive hard to justify.';

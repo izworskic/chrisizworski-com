@@ -131,3 +131,11 @@ test('a partial meteor interval ends at dawn and never supplies the following cl
   assert.equal(sky.best(plan,'meteors').row.end,h.darkUntil);
   assert.ok(plan.rows.filter(r=>r.start>=h.darkUntil).every(r=>r.cloud===null));
 });
+test('a third-night cutoff and an interior gap are distinct from a quiet full night',()=>{
+  const row=(i,kp)=>({start:now+i*hour,end:now+(i+1)*hour,cloud:0,kp});
+  const coverage=(...values)=>sky.auroraCoverage({rows:values.map((kp,i)=>row(i,kp))});
+  assert.equal(coverage(null,null),null);
+  assert.deepEqual(coverage(0,0),{end:now+2*hour,partial:false,early:false});
+  assert.deepEqual(coverage(2,0,null),{end:now+2*hour,partial:true,early:true});
+  assert.deepEqual(coverage(0,null,3),{end:now+3*hour,partial:true,early:false});
+});

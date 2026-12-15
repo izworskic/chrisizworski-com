@@ -109,6 +109,16 @@
     return out;
   }
 
+  // The 3-day NOAA product can end during the third night. Distinguish
+  // its last covered minute from local dawn, and preserve internal gaps.
+  function auroraCoverage(plan) {
+    const rows=(plan?.rows||[]).filter(r=>r.end-r.start>=10*minute);
+    const covered=rows.filter(r=>r.kp!=null && r.cloud!=null);
+    if(!covered.length)return null;
+    const end=covered[covered.length-1].end;
+    return {end,partial:covered.length!==rows.length,early:end<rows[rows.length-1].end};
+  }
+
   // Qualitative planning bands, not probabilities. Rank each activity on its
   // own evidence. A bright moon helps moon watching but hides faint stars.
   function option(row,target) {
@@ -180,5 +190,5 @@
     choice.worth=t.level===2 && (localBest.level<2 || (localBest.cloud-t.cloud>=20 && t.rank>localBest.rank));
     return choice;
   }
-  return {places,isPlace,evening,plan,option,best,compare,local,hour,minute};
+  return {places,isPlace,evening,plan,auroraCoverage,option,best,compare,local,hour,minute};
 });

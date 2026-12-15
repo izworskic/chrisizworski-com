@@ -40,7 +40,10 @@
     list.replaceChildren();
     host.hidden=!plan?.rows?.length;
     if (host.hidden) return;
-    const rows=plan.rows;
+    // Independent sources can disagree on twilight by a minute. Only
+    // display intervals long enough to use for an actual recommendation.
+    const rows=plan.rows.filter(r=>r.end-r.start>=10*sky.minute);
+    if(!rows.length){host.hidden=true;return;}
     const selected=rows.find(r=>String(r.start)===retain) || rows.find(r=>r.start===choice?.row.start) || rows[0];
     function inspect(button,r) {
       for(const child of list.children) child.setAttribute('aria-pressed',String(child===button));
@@ -73,12 +76,19 @@
   // share/calendar controls. Use the same local intervals as the field guide.
   // Regional comparisons and the three-night strip use exactly the same
   // dark intervals, cloud breaks and planning bands as the primary verdict.
+  function coverageNote(plan) {
+    const coverage=sky.auroraCoverage(plan);
+    if(!coverage?.partial)return '';
+    return coverage.early?'Partial forecast through '+sky.local(coverage.end)+' ET':'Partial forecast · some hours missing';
+  }
   function auroraBoard(id,p,data) {
     const area=$('areaForecasts');
     if(!area)return;
     const now=Date.now();
     const dark=$('darkTonight');
     dark.textContent=p.span?'Full darkness · '+range(p.span)+' ET':'Full darkness unavailable';
+    const note=coverageNote(p);
+    if(note)dark.textContent+=' · '+note;
     area.hidden=false;
     for(const button of area.querySelectorAll('[data-area]')){
       const key=button.dataset.area;
@@ -123,6 +133,8 @@
       text('n-day',name);
       text('n-kp',choice?.label||'Forecast incomplete');
       if(choice)text('n-note',range(choice.row)+' ET · Kp '+choice.row.kp.toFixed(1)+' · '+cloudText(choice.cloud));
+      const limit=coverageNote(plan);
+      if(limit)text('n-limit',limit);
       if(plan.span)text('n-note','Dark '+range(plan.span)+' ET');
       strip.append(card);
       if(choice?.level>0 && (!winner||choice.level>winner.choice.level||
@@ -271,6 +283,7 @@
         cloudText(best.cloud)+' · '+(r.end-r.start<30*sky.minute?'Short window. ':'')+
           (best.level===1?'Try from home first. ':'')+tips[goal];
     }
+    if(goal==='aurora' && coverageNote(p))reason.textContent+=' '+coverageNote(p)+'.';
     const detail=$('nightDetail');
     detail.href=link(homeId,goal);
     detail.textContent=({aurora:'See the regional aurora forecast',meteors:'See shower times and the radiant',moon:'See moonrise and the moon’s path',stars:'Explore 12 dark-sky sites'})[goal]+' →';
