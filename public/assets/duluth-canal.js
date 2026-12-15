@@ -489,7 +489,7 @@
   function openCameraMonitor(load = false) {
     selectCamera(activeCameraId, load);
     const monitor = $('cameraMonitor');
-    if (monitor) monitor.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    if (monitor) monitor.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth', block: 'center' });
   }
 
   function openCanalCam() {

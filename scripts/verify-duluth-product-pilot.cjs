@@ -24,7 +24,7 @@ const server=http.createServer(async(req,res)=>{
    return res.end(JSON.stringify(mode==='failed'?{ok:false}:fixture()));
   }
   if(u.pathname.startsWith('/api/')||u.pathname.startsWith('/_vercel/')){res.writeHead(404);return res.end();}
-  const name=u.pathname==='/duluth-canal-park/'?'/duluth-canal-park/index.html':u.pathname;
+  const name=['/duluth-canal-park/','/great-lakes-freighter-tracking/'].includes(u.pathname)?u.pathname+'index.html':u.pathname;
   const file=path.resolve(root,'.'+name);
   if(!file.startsWith(root+path.sep)){res.writeHead(403);return res.end();}
   const data=await fs.promises.readFile(file).catch(()=>null);
@@ -81,6 +81,7 @@ async function main(){
    assert.match(await page.locator('#watchPick .arrival-time').innerText(),/ CT$/);
    assert.match(await page.locator('#watchPick .arrival-detail').innerText(),/AIS report .* CT/);
    assert.ok(await page.locator('#watchPick .arrival-time').evaluate(el=>el.getBoundingClientRect().bottom<=844));
+   assert.ok(await save.evaluate(el=>el.getBoundingClientRect().bottom<=844),'ship save on first screen at '+width);
    await screenshot(page,'duluth-watch-'+width);
    await save.click();
    assert.equal(await save.getAttribute('aria-pressed'),'true');
@@ -151,6 +152,10 @@ async function main(){
     await page.locator('.ship-map-marker.is-selected').waitFor();
     assert.equal(await page.locator('#watchPick .arrival-time').count(),1);
     assert.equal(await save.getAttribute('aria-pressed'),'true');
+    const tracker=await ctx.newPage();
+    await tracker.goto(new URL(await page.locator('.watch-shortcuts a').last().getAttribute('href'),url).href,{waitUntil:'domcontentloaded'});
+    await tracker.locator('#my-ships[open] #fleet-list').filter({hasText:'QA FIXTURE 1'}).waitFor({timeout:8000});
+    await tracker.close();
     await save.click();
     assert.equal(await page.evaluate(()=>localStorage.getItem('ciz:soo-locks:ships:v1')),null);
     assert.equal(await page.locator('#focusNext').isDisabled(),false);

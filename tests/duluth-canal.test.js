@@ -247,7 +247,7 @@ test('Harbor Lookout is a lower-page schedule cross-check rather than a primary 
 
 test('Duluth schedule intent and fixed-label related-tool handoffs remain measurable', () => {
   const html = fs.readFileSync(path.join(__dirname, '../public/duluth-canal-park/index.html'), 'utf8');
-  assert.match(html, /For today’s ship schedule, check the next AIS-supported passage below, whether a ship is arriving or departing/);
+  assert.match(html, /Watch a freighter enter Duluth from Lake Superior\.<\/strong> Check the harbor forecast for later arrivals and departures/);
   assert.match(html, /Duluth arrivals and departures later today/);
   assert.match(html, /No supported next passage does not mean no ships are scheduled today/);
   const related = html.slice(html.indexOf('id="more-title"'), html.indexOf('id="north-shore-aurora-title"'));
