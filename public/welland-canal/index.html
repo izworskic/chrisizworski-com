@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Welland Canal Ship Tracker &amp; Schedule | Chris Izworski</title>
-<meta name="description" content="Track recently reported Welland Canal ships on the live map, check official lock order of turn, and compare Lock 3, Lock 7 and Port Colborne viewing spots.">
+<meta name="description" content="Track recently reported Welland Canal ships on the live map. Check today’s official ship schedule and compare viewing times at Locks 3, 7 and 8.">
 <link rel="canonical" href="https://chrisizworski.com/welland-canal/">
 <link rel="icon" href="/favicon.ico">
 <meta name="theme-color" content="#092b3e">
@@ -26,9 +26,10 @@
 <meta name="twitter:image:alt" content="The freighter Algoberta entering Lock 3 of the Welland Canal in St. Catharines, Ontario, on July 25, 2024. Dated photograph, not a live vessel position.">
 <meta name="robots" content="max-image-preview:large">
 <link rel="author" href="https://chrisizworski.com/chris-izworski/">
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+<link rel="stylesheet" href="/vendor/leaflet/leaflet.css" integrity="sha256-M3v8pcq9A7OYFbJwD+vis7ft9VkhxZzUn4jssyghIwM=" crossorigin="">
 <link rel="preload" as="image" href="/assets/welland/photos/hero-algoberta.jpg" fetchpriority="high">
 <link rel="stylesheet" href="/assets/welland-canal.css?v=20261209-season">
+<link rel="stylesheet" href="/assets/welland-watch.css?v=20261215">
 <link rel="stylesheet" href="/assets/welland-lock-sim.css?v=20261019-ships">
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Person","@id":"https://chrisizworski.com/#person","name":"Chris Izworski","url":"https://chrisizworski.com/"},{"@type":"WebSite","@id":"https://chrisizworski.com/#website","name":"Chris Izworski","url":"https://chrisizworski.com/","publisher":{"@id":"https://chrisizworski.com/#person"}},{"@type":"WebPage","@id":"https://chrisizworski.com/welland-canal/#page","name":"Welland Canal Ship Tracker Today: Live Ships and Lock Schedule","url":"https://chrisizworski.com/welland-canal/","inLanguage":"en-CA","dateModified":"2026-12-15","isPartOf":{"@id":"https://chrisizworski.com/#website"},"author":{"@id":"https://chrisizworski.com/#person"},"publisher":{"@id":"https://chrisizworski.com/#person"},"mainEntity":{"@id":"https://chrisizworski.com/welland-canal/#app"},"primaryImageOfPage":{"@id":"https://chrisizworski.com/welland-canal/#primaryimage"}},{"@type":"WebApplication","@id":"https://chrisizworski.com/welland-canal/#app","name":"Welland Canal Ship Tracker, Live Lock Map and Schedule Guide","url":"https://chrisizworski.com/welland-canal/","description":"Track recently reported ships on the Welland Canal live AIS map, check the official Seaway lock order of turn and choose shore viewing spots at Locks 3, 7 and 8.","applicationCategory":"TravelApplication","operatingSystem":"Any browser","isAccessibleForFree":true,"creator":{"@id":"https://chrisizworski.com/#person"},"author":{"@id":"https://chrisizworski.com/#person"},"publisher":{"@id":"https://chrisizworski.com/#person"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://chrisizworski.com/"},{"@type":"ListItem","position":2,"name":"Freighter Central","item":"https://chrisizworski.com/freighters/"},{"@type":"ListItem","position":3,"name":"Welland Canal","item":"https://chrisizworski.com/welland-canal/"}]},{"@type":"ImageObject","@id":"https://chrisizworski.com/welland-canal/#primaryimage","url":"https://chrisizworski.com/assets/visual-discovery/welland-canal-discover.jpg","contentUrl":"https://chrisizworski.com/assets/visual-discovery/welland-canal-discover.jpg","encodingFormat":"image/jpeg","width":1200,"height":675,"name":"Algoberta entering Welland Canal Lock 3 — dated photograph","caption":"Algoberta entering Lock 3, St. Catharines, July 25, 2024. Photograph by Dough4872; CC BY-SA 4.0. Not live conditions or current vessel positions.","description":"A photograph of the freighter Algoberta entering Lock 3 of the Welland Canal in St. Catharines, Ontario, on July 25, 2024. This dated photograph is illustrative and does not show current conditions, a live camera view or current vessel positions.","creator":"Dough4872","copyrightHolder":"Dough4872","creditText":"Photo by Dough4872 via Wikimedia Commons; CC BY-SA 4.0.","copyrightNotice":"Photo © Dough4872, licensed under Creative Commons Attribution-ShareAlike 4.0 International.","license":"https://creativecommons.org/licenses/by-sa/4.0/","acquireLicensePage":"https://commons.wikimedia.org/wiki/File:Algoberta_heading_into_Welland_Canal_Lock_3.jpeg","isBasedOn":"https://upload.wikimedia.org/wikipedia/commons/a/a2/Algoberta_heading_into_Welland_Canal_Lock_3.jpeg","dateCreated":"2024-07-25","representativeOfPage":true}]}</script>
 <style>
@@ -51,31 +52,135 @@
 <section class="hero">
 <figure class="hero-visual">
 <img src="/assets/welland/photos/hero-algoberta.jpg" width="1600" height="900" alt="The freighter Algoberta entering Lock 3 of the Welland Canal in St. Catharines, Ontario, on July 25, 2024; dated photograph, not a live vessel position" loading="eager" fetchpriority="high" decoding="async">
-<figcaption>Algoberta entering Lock 3 · Photo: <a href="https://commons.wikimedia.org/wiki/File:Algoberta_heading_into_Welland_Canal_Lock_3.jpeg" target="_blank" rel="noopener noreferrer">Dough4872</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a> · Cropped · Photograph dated July 25, 2024; not a live view or current vessel position.</figcaption>
+<figcaption><a href="#canalPhoto">Algoberta · Lock 3, 2024</a></figcaption>
 </figure>
 <div class="hero-inner">
-<p class="eyebrow">Great Lakes shipping network / Niagara Peninsula</p>
-<h1>Welland Canal <em>Ships &amp; Locks Live</em></h1>
-<p class="deck">Where can you watch a Welland Canal freighter today? Track recently reported ships, explore all eight locks and check the official Seaway order of turn before choosing a viewing spot.</p>
-<div class="actions"><a class="btn primary" href="#canal-map">Explore the ship map ↓</a><a class="btn secondary" data-track-tool="welland-official-schedule" data-placement="welland-hero" href="https://www.seaway-greatlakes.com/vessel-transit/order-of-turn" target="_blank" rel="noopener noreferrer">Official lock order of turn ↗</a></div>
-<p class="hero-foot">Times are Eastern (Ontario). AIS reports are not confirmed passage appointments or navigational advice.</p>
+<p class="eyebrow">Niagara, Ontario <span id="canalDate"></span></p>
+<h1>Welland Canal <em>Ship schedule today</em></h1>
+<p class="deck">Check the Seaway’s order of turn for expected ships. Find their latest reported positions on the map.</p>
+<div class="actions">
+<a class="btn secondary" data-track-tool="welland-official-schedule" data-placement="welland-hero" href="https://www.seaway-greatlakes.com/vessel-transit/order-of-turn" target="_blank" rel="noopener noreferrer">Official schedule ↗︎</a>
+<a class="btn primary" href="#canal-map">Explore the ship map ↓</a>
+</div>
 </div></section>
 <nav class="quickbar" aria-label="Page sections"><div class="wrap">
-<a href="#canal-map">Live ships</a><a href="#ship-schedule">Ship schedule</a><a href="#bridge-status">Lift bridges</a><a href="#canal-cameras">Cameras</a><a href="#locks">8 locks</a><a href="#watch-spots">Where to watch</a><a href="#official">Official information</a><a href="#boaters">Pleasure craft</a><a href="#faq">FAQ</a>
+<a href="#canal-map">Live ships</a><a href="#visitCheck">Plan a visit</a><a href="#shoreWatch">Viewing spots</a><a href="#canal-cameras">Cameras</a><a href="#bridge-status">Lift bridges</a><a href="#my-ships" hidden>My ships</a><a href="#locks">8 locks</a><a href="#ship-schedule">Ship schedule</a><a href="#official">Sources</a><a href="#boaters">Pleasure craft</a><a href="#faq">FAQ</a>
 </div></nav>
 <div class="wrap">
-<div class="stats" aria-label="Welland Canal quick facts">
-<div class="stat"><b>8</b><span>navigation locks</span></div>
-<div class="stat"><b>43 km</b><span>Lake Ontario to Lake Erie</span></div>
-<div class="stat"><b>99.5 m</b><span>change in water elevation</span></div>
-<div class="stat"><b>~11 h</b><span>typical complete commercial transit</span></div>
-</div>
-
 <section class="section" id="ship-watch" aria-labelledby="ship-title">
-<div class="section-head"><div><p class="kicker">Vessel watch · positions not appointments</p><h2 id="ship-title">Ships along the canal, right now</h2></div><p>Fresh public AIS vessel reports show where ships were reported recently. Confirm named upcoming traffic using the Seaway's official schedule.</p></div>
+<h2 class="wc-sr" id="ship-title">Welland Canal live map and recent ship reports</h2>
+<div class="wc-console" data-no-ads>
+<div class="lock-quick-select" id="canal-map" tabindex="-1" role="group" aria-label="Canal map and lock controls">
+<noscript><p>The interactive map needs JavaScript. See the <a href="#ship-schedule">ship schedule sources</a> or <a href="#watch-spots">public viewing spots</a>.</p></noscript>
+<div class="wc-rail-title">
+<strong>CHOOSE A LOCK</strong>
+<span id="lockMapHint" aria-live="polite">Lake Ontario → Lake Erie</span>
+<button type="button" id="pinLock" hidden>Remember lock</button>
+</div>
+<div class="wc-route" hidden>
+<button type="button" id="showAllLocks" aria-pressed="true" aria-label="All locks on the canal">All</button>
+<div id="lockRail" class="lock-rail" role="group" aria-label="Choose any of the eight Welland Canal locks"></div>
+</div>
+<p id="lockSaved" class="wc-feedback" role="status"></p>
+</div>
+<section id="lockInstantAnswer" class="lock-instant-answer" aria-label="Selected lock at a glance" aria-live="polite" hidden>
+  <div class="lock-instant-answer__image"><img id="lockInstantImage" width="130" height="95" loading="lazy" decoding="async" alt=""><div id="lockInstantImageFallback" class="lock-instant-answer__image-fallback" hidden aria-hidden="true"></div></div>
+  <div class="lock-instant-answer__copy"><strong id="lockInstantTitle">Lock overview</strong><p id="lockInstantText"></p><span id="lockInstantPhotoCaption" class="lock-instant-answer__caption"></span></div>
+  <button id="lockInstantOpen" class="lock-instant-answer__more" type="button" aria-label="Full story and visitor information">Full story <span aria-hidden="true">→</span></button>
+</section>
+<div class="wc-pair">
+<section id="trafficBrief" tabindex="-1" aria-labelledby="trafficBriefTitle">
+  <div class="wc-brief-head"><div>
+    <h3 id="trafficBriefTitle">Recent ship reports</h3>
+    <p id="trafficBriefState" role="status"></p>
+  </div><button id="refreshShips" hidden type="button" aria-label="Refresh positions">↻ Refresh</button></div>
+  <div class="wc-find" hidden><label class="wc-sr" for="canalSearch">Find a ship by name or MMSI</label>
+    <input type="search" id="canalSearch" maxlength="100" placeholder="Ship name or MMSI" autocomplete="off" spellcheck="false">
+    <button type="button" id="savedOnly" aria-pressed="false" hidden>My ships</button>
+  </div>
+  <div id="trafficBriefRows" aria-label="Recent AIS ship reports">
+    <p>Use the <a href="https://www.seaway-greatlakes.com/vessel-transit/order-of-turn" target="_blank" rel="noopener noreferrer">official order of turn</a> for expected traffic. Interactive reports require JavaScript.</p>
+  </div>
+  <button type="button" id="showReports" hidden aria-expanded="false" aria-controls="trafficBriefRows">More ships</button>
+  <div class="wc-check">
+    <a data-track-tool="welland-official-schedule" data-placement="welland-traffic-brief" href="https://www.seaway-greatlakes.com/vessel-transit/order-of-turn" target="_blank" rel="noopener noreferrer">Lock order ↗︎</a>
+    <a id="watchHere" href="#shoreWatch">Compare viewing spots ↓</a>
+  </div>
+</section>
+<div class="wc-map">
+<div class="ship-map-stage" hidden>
+<div id="shipMap" role="region" aria-label="Map of eight numbered Welland Canal lock landmarks and recently reported ships"></div>
+
+</div>
+<section id="mapLockPreview" class="map-lock-preview" aria-labelledby="mapLockPreviewTitle" aria-live="polite" hidden>
+<button id="mapLockPreviewDismiss" class="map-lock-preview__close" type="button" aria-label="Close lock preview">×</button>
+<div class="map-lock-preview__photo"><img id="mapLockPreviewImage" width="120" height="85" loading="lazy" decoding="async" alt=""><div id="mapLockPreviewImageFallback" class="map-lock-preview__photo-fallback" hidden aria-hidden="true"></div></div>
+<span class="map-lock-preview__eyebrow" id="mapLockPreviewNumber">LOCK</span>
+<strong id="mapLockPreviewTitle">Lock details</strong>
+<p id="mapLockPreviewText">Choose a lock to understand its role.</p>
+<p id="mapLockPreviewCaption" class="map-lock-preview__caption">Photo caption</p>
+<nav class="map-lock-preview__steps" aria-label="Move between Welland Canal locks"><span id="mapLockPreviewPosition">01 / 08</span><div class="map-lock-preview__step-buttons"><button id="mapLockPreviewPrevious" type="button" disabled>← Previous</button><button id="mapLockPreviewNext" type="button">Next lock →</button></div></nav>
+<button id="mapLockPreviewOpen" type="button" class="map-lock-preview__open">Full story, photo credits &amp; visitor tips <span aria-hidden="true">→</span></button>
+</section>
+<section id="vesselSpotlight" class="vessel-spotlight" aria-labelledby="vesselSpotlightTitle" aria-live="polite" tabindex="-1" hidden>
+  <div class="vessel-spotlight__emblem" aria-hidden="true">
+    <svg viewBox="0 0 72 32" focusable="false"><path fill="currentColor" d="M3 19h5l3 5h47l9-6 3-4h-8l-7 4H20V10H8v9z"/><rect fill="currentColor" x="11" y="5" width="4" height="5" rx="1"/><path fill="none" stroke="currentColor" stroke-width="1.5" d="M11 27h48"/></svg>
+  </div>
+  <div class="vessel-spotlight__content">
+    <p class="vessel-spotlight__eyebrow">VESSEL BRIEFING · REPORTED POSITION</p>
+    <h3 id="vesselSpotlightTitle">Selected vessel</h3>
+    <p class="vessel-spotlight__time" id="vesselSpotlightTime">Latest verified AIS report</p>
+    <strong id="vesselSpotlightMotion" class="vessel-spotlight__motion">Movement not verified</strong>
+    <p id="vesselSpotlightPosition">Location from the most recent AIS report.</p>
+    <p id="vesselSpotlightDestination">Arrival time is not established.</p>
+    <p id="vesselProgress" hidden></p>
+    <div class="wc-vessel-actions">
+      <button type="button" id="watch-selected" hidden>Watch this ship</button>
+      <button type="button" id="inspectLock">See nearest lock</button>
+      <button type="button" id="planSelected">Plan a visit</button>
+      <a href="#trafficBrief">Back to ships ↑</a>
+    </div>
+    <p role="status" id="watch-feedback" class="wc-feedback"></p>
+    <div class="vessel-spotlight__links">
+      <a href="https://www.seaway-greatlakes.com/vessel-transit/order-of-turn" target="_blank" rel="noopener noreferrer">Check official order of turn ↗</a>
+      <span>AIS is a recent observation, not a lock reservation or ETA.</span>
+    </div>
+  </div>
+  <button id="vesselSpotlightDismiss" class="vessel-spotlight__dismiss" type="button" aria-label="Close vessel briefing">×</button>
+</section>
+<div id="mapFallback" hidden role="status">Map background unavailable. Use the ship reports, lock numbers and <a href="#shoreWatch">viewing guide</a>.</div>
+<div class="map-caption"><span class="map-key"><span class="map-key__lock" aria-hidden="true">3</span> Locks</span><span class="map-key"><span class="map-key__ship" aria-hidden="true">◆</span> AIS vessels</span><span class="map-key">Grouped numbers? Tap to zoom, or choose any lock above</span><span class="map-key__note">Approximate positions. Dashed route is illustrative, not for navigation.</span><a href="https://greatlakes-seaway.com/en/navigating-the-seaway/seaway-map/" target="_blank" rel="noopener noreferrer">Official Seaway map ↗</a></div>
+</div>
+</div>
+<div class="wc-evidence">
+  <span><span id="liveStatus" class="wc-sr" role="status">Checking reports</span><span id="lastUpdated">Checking positions…</span></span>
+  <details><summary>How to read the map</summary>
+  <p>Ships on the map are recent AIS reports from <a href="https://openwaters.io/ais/">Open Waters</a>. These are <strong>independent AIS observations, not the official order of turn.</strong> A course shows the direction at the time of a report. Distance is measured in a straight line to an approximate lock marker. A ship can be near several locks at once, especially at Thorold.</p>
+  <p>The map covers the full area. Choose a lock for reports within 5 km, then compare public viewing spots for a closer look within 2 km. Reports can be delayed or missing. Only the Seaway lists the official order. Times are Eastern. For shore viewing only.</p>
+  <div id="sourceCredit" class="source-credit"><span>Source: <a href="https://openwaters.io/ais/">Open Waters AIS</a>, where covered.</span></div>
+  </details>
+</div>
+</div>
+<section id="visitCheck" class="wc-visit" aria-labelledby="visitTitle" data-no-ads>
+  <div class="wc-visit-title"><div><p class="kicker" id="visitPlace">Plan a stop at the canal</p>
+  <h2 id="visitTitle">Can I get there in time?</h2></div>
+  <a href="https://www.seaway-greatlakes.com/vessel-transit/order-of-turn" target="_blank" rel="noopener noreferrer" data-track-tool="welland-official-schedule" data-placement="welland-visit">Look up a Seaway time ↗</a></div>
+  <p>In the Seaway schedule, find your ship and check “Next Loc.” Use the ETA only if that location matches your lock. Include parking and walking in your travel time.</p>
+  <p id="planShip" hidden></p>
+  <form id="visitForm" hidden>
+    <label>Viewing spot<select id="visitLock" required><option value="">Choose a lock</option><option value="3">3 · St. Catharines</option><option value="7">7 · Thorold</option><option value="8">8 · Port Colborne</option></select></label>
+    <label>Day in Ontario<select id="visitDay"><option value="0">Today</option><option value="1">Tomorrow</option></select></label>
+    <label>Seaway ETA (ET)<input type="time" id="visitEta" required></label>
+    <label>Travel (min)<input id="visitTravel" type="number" inputmode="numeric" min="0" max="1440" required value="30"></label>
+    <label>Stay (min)<input id="visitStay" type="number" inputmode="numeric" min="1" max="720" required value="60"></label>
+    <button type="submit">Check my visit</button>
+  </form>
+  <div id="visitResult" role="status"></div>
+  <noscript>Use the time in Ontario and check the <a href="#watch-spots">public viewing spots</a> before leaving.</noscript>
+</section>
 <section id="shoreWatch" class="shore-watch" aria-labelledby="shoreWatchTitle">
 <div class="shore-watch__intro">
-<div><p class="shore-watch__kicker">THE SHORE-WATCH DESK</p><h3 id="shoreWatchTitle">Where should you watch a freighter?</h3><p>Pick an actual public viewing spot. We connect recent ship reports, visitor information, and the Seaway's official queue—without treating a ship's last position as a guaranteed arrival.</p></div>
+<div><p class="shore-watch__kicker">ON THE BANKS</p><h3 id="shoreWatchTitle">Where should you watch a freighter?</h3><p>Compare the museum platform, the escarpment and the Lake Erie end of the canal.</p></div>
 <a class="shore-watch__schedule" href="https://www.seaway-greatlakes.com/vessel-transit/order-of-turn" target="_blank" rel="noopener noreferrer">Check official ship order of turn ↗</a>
 </div>
 <div id="shoreComparison" class="shore-watch__comparison" hidden><div><span class="shore-watch__eyebrow">COMPARE THE PUBLIC VIEWING AREAS</span><strong id="shoreComparisonAnswer" role="status" aria-live="polite"></strong><p id="shoreComparisonDetail" hidden></p></div><button id="shoreComparisonChoose" type="button" hidden>Compare a viewing area</button></div>
@@ -95,67 +200,22 @@
 </div>
 <div class="shore-watch__footer"><a id="shoreWatchDirections" href="https://www.google.com/maps/search/?api=1&amp;query=St+Catharines+Museum+Welland+Canals+Centre" target="_blank" rel="noopener noreferrer">View public viewing place in Google Maps</a><a id="shoreWatchOfficial" href="https://www.stcatharines.ca/arts-culture-and-events/st-catharines-museum-and-welland-canals-centre/visiting-us/" target="_blank" rel="noopener noreferrer">Official visitor hours &amp; access ↗</a><button id="shoreWatchMap" type="button">Explore this lock on the map ↓</button></div>
 </section>
+<details id="my-ships" class="wc-fleet" hidden data-no-ads>
+  <summary>My ships <span id="fleet-count"></span></summary>
+  <p>Follow up to eight ship names on this device across Welland, the Soo and the Great Lakes. Confirm the vessel’s MMSI if names match.</p>
+  <ul id="fleet-list"></ul>
+  <p id="fleet-state" role="status"></p>
+  <form id="fleet-form">
+    <label for="fleet-name">Ship name</label>
+    <input type="text" id="fleet-name" required maxlength="64" autocomplete="off" placeholder="Full ship name" list="fleet-names">
+    <datalist id="fleet-names"></datalist>
+    <button type="submit">Watch ship</button>
+  </form>
+  <p id="fleet-feedback" role="status"></p>
+  <a href="/great-lakes-freighter-tracking/#my-ships">Check all five lakes →</a>
+  <button type="button" id="fleet-clear" hidden>Clear watch list</button>
+</details>
 <div class="desk">
-<div class="panel">
-<div class="panel-head"><div><h3>Explore the eight locks</h3><p class="muted">Choose any number to learn what that lock does. Ships on the map are recent AIS reports.</p><p class="muted" id="lastUpdated">Waiting for the AIS service…</p></div><div><div class="status"><span class="dot" aria-hidden="true"></span><span id="liveStatus" role="status" aria-live="polite">Checking reports</span></div><button class="subtle-btn" id="refreshShips" type="button">Refresh positions</button></div></div>
-<div class="lock-quick-select" id="canal-map" tabindex="-1" role="group" aria-label="Canal map and lock controls">
-<noscript><p>The interactive map needs JavaScript. See the <a href="#ship-schedule">ship schedule sources</a> or <a href="#watch-spots">public viewing spots</a>.</p></noscript>
-<div class="lock-quick-select__head"><strong>CHOOSE A LOCK</strong><span>All eight, one tap each <span aria-hidden="true">→</span></span></div><div id="lockRail" class="lock-rail" role="group" aria-label="Choose any of the eight Welland Canal locks"></div>
-<section id="lockInstantAnswer" class="lock-instant-answer" aria-label="Selected lock at a glance" aria-live="polite" hidden>
-  <div class="lock-instant-answer__image"><img id="lockInstantImage" width="130" height="95" loading="lazy" decoding="async" alt=""><div id="lockInstantImageFallback" class="lock-instant-answer__image-fallback" hidden aria-hidden="true"></div></div>
-  <div class="lock-instant-answer__copy"><strong id="lockInstantTitle">Lock overview</strong><p id="lockInstantText"></p><span id="lockInstantPhotoCaption" class="lock-instant-answer__caption"></span></div>
-  <button id="lockInstantOpen" class="lock-instant-answer__more" type="button" aria-label="Open full lock story and visitor information">Full story <span aria-hidden="true">→</span></button>
-</section>
-</div>
-<div class="lock-map-toolbar"><div class="lock-map-toolbar__copy"><strong class="lock-map-toolbar__tag">MAP &amp; SHIPS</strong><span id="lockMapHint" class="lock-map-toolbar__hint" role="status">Tap a numbered lock once to understand it</span></div><button class="lock-map-toolbar__reset" id="showAllLocks" type="button">Show entire canal</button></div>
-<div class="ship-map-stage">
-<div id="shipMap" role="region" aria-label="Map of eight numbered Welland Canal lock landmarks and recently reported ships"></div>
-
-</div>
-<section id="mapLockPreview" class="map-lock-preview" aria-labelledby="mapLockPreviewTitle" aria-live="polite" hidden>
-<button id="mapLockPreviewDismiss" class="map-lock-preview__close" type="button" aria-label="Close lock preview">×</button>
-<div class="map-lock-preview__photo"><img id="mapLockPreviewImage" width="120" height="85" loading="lazy" decoding="async" alt=""><div id="mapLockPreviewImageFallback" class="map-lock-preview__photo-fallback" hidden aria-hidden="true"></div></div>
-<span class="map-lock-preview__eyebrow" id="mapLockPreviewNumber">LOCK</span>
-<strong id="mapLockPreviewTitle">Lock details</strong>
-<p id="mapLockPreviewText">Choose a lock to understand its role.</p>
-<p id="mapLockPreviewCaption" class="map-lock-preview__caption">Photo caption</p>
-<nav class="map-lock-preview__steps" aria-label="Move between Welland Canal locks"><span id="mapLockPreviewPosition">01 / 08</span><div class="map-lock-preview__step-buttons"><button id="mapLockPreviewPrevious" type="button" disabled>← Previous</button><button id="mapLockPreviewNext" type="button">Next lock →</button></div></nav>
-<button id="mapLockPreviewOpen" type="button" class="map-lock-preview__open">Full story, photo credits &amp; visitor tips <span aria-hidden="true">→</span></button>
-</section>
-<section id="vesselSpotlight" class="vessel-spotlight" aria-labelledby="vesselSpotlightTitle" aria-live="polite" hidden>
-  <div class="vessel-spotlight__emblem" aria-hidden="true">
-    <svg viewBox="0 0 72 32" focusable="false"><path fill="currentColor" d="M3 19h5l3 5h47l9-6 3-4h-8l-7 4H20V10H8v9z"/><rect fill="currentColor" x="11" y="5" width="4" height="5" rx="1"/><path fill="none" stroke="currentColor" stroke-width="1.5" d="M11 27h48"/></svg>
-  </div>
-  <div class="vessel-spotlight__content">
-    <p class="vessel-spotlight__eyebrow">VESSEL BRIEFING · REPORTED POSITION</p>
-    <h3 id="vesselSpotlightTitle">Selected vessel</h3>
-    <p class="vessel-spotlight__time" id="vesselSpotlightTime">Latest verified AIS report</p>
-    <strong id="vesselSpotlightMotion" class="vessel-spotlight__motion">Movement not verified</strong>
-    <p id="vesselSpotlightPosition">Location from the most recent AIS report.</p>
-    <p id="vesselSpotlightDestination">Arrival time is not established.</p>
-    <div class="vessel-spotlight__links">
-      <a href="https://www.seaway-greatlakes.com/vessel-transit/order-of-turn" target="_blank" rel="noopener noreferrer">Check official order of turn ↗</a>
-      <span>AIS is a recent observation, not a lock reservation or ETA.</span>
-    </div>
-  </div>
-  <button id="vesselSpotlightDismiss" class="vessel-spotlight__dismiss" type="button" aria-label="Close vessel briefing">×</button>
-</section>
-<div id="mapFallback" hidden>Map tiles are unavailable. You can still use the official vessel schedule and the lock-viewing guide below.</div>
-<div class="map-caption"><span class="map-key"><span class="map-key__lock" aria-hidden="true">3</span> Locks</span><span class="map-key"><span class="map-key__ship" aria-hidden="true">◆</span> AIS vessels</span><span class="map-key">Grouped numbers? Tap to zoom, or choose any lock above</span><span class="map-key__note">Approximate positions. Dashed route is illustrative, not for navigation.</span><a href="https://greatlakes-seaway.com/en/navigating-the-seaway/seaway-map/" target="_blank" rel="noopener noreferrer">Official Seaway map ↗</a></div>
-
-<section class="traffic-brief" id="trafficBrief" aria-labelledby="trafficBriefTitle">
-  <div class="traffic-brief__head">
-    <div>
-      <span class="traffic-brief__eyebrow">VESSEL WATCH / OBSERVED AIS</span>
-      <h3 id="trafficBriefTitle">Which ships are reported nearby?</h3>
-      <p id="trafficBriefState" role="status" aria-live="polite">Checking reported vessel positions</p>
-    </div>
-    <a class="traffic-brief__official" data-track-tool="welland-official-schedule" data-placement="welland-traffic-brief" href="https://www.seaway-greatlakes.com/vessel-transit/order-of-turn" target="_blank" rel="noopener noreferrer">Seaway's official order of turn <span aria-hidden="true">↗</span></a>
-  </div>
-  <div id="trafficBriefRows" class="traffic-brief__rows" aria-label="Recent AIS ship reports"><p class="traffic-brief__empty">Checking available AIS coverage…</p></div>
-  <p class="traffic-brief__disclaimer">These are <strong>independent AIS observations, not the official order of turn.</strong> Proximity and report age do not establish a lock entry, queue position, passage order or ETA. Select a lock above to narrow the view. Source: <a href="https://openwaters.io/ais/" target="_blank" rel="noopener noreferrer">Open Waters AIS</a>.</p>
-</section>
-</div>
 <div class="explorer-side">
 <section id="lockDetail" class="panel lock-detail-panel" aria-labelledby="lockDetailTitle" tabindex="-1">
 <figure class="lock-detail__photo">
@@ -187,18 +247,25 @@
 <div class="lock-detail__actions"><a id="lockDetailArchive" class="lock-detail__visitor" target="_blank" rel="noopener noreferrer" hidden>View archived historic lock photograph ↗</a><a id="lockDetailWatchCam" class="lock-detail__visitor" href="#canal-cameras" hidden>Nearby Port Colborne camera · Bridge 21, not Lock 8 ↓</a><a id="lockDetailVisitor" class="lock-detail__visitor" hidden target="_blank" rel="noopener noreferrer">Official viewing details ↗</a><div class="lock-detail__navigation"><button id="lockDetailPrevious" class="lock-detail__previous" data-previous="1" type="button" disabled>← Start of route</button><button id="lockDetailNext" class="lock-detail__next" data-next="1" type="button">Explore Lock 1 →</button></div></div>
 <p class="lock-detail__fine">Lock markers are fixed reference locations, not live lock-status indicators.</p>
 </section>
+</div>
 <aside class="panel ship-panel" aria-label="Recent AIS vessels">
-<div class="panel-head"><div><h3>Recent reported vessels</h3><p class="muted" id="vesselCount">Checking coverage…</p></div></div>
+<div class="panel-head"><div><h3>Closer to the lock</h3><p class="muted" id="vesselCount">Checking coverage…</p></div></div>
 <label for="shipSearch">Find a vessel name</label><input id="shipSearch" type="search" placeholder="Search recent reports" maxlength="100">
 <label for="lockSelect">Show a specific lock</label><select id="lockSelect"><option value="all">All locks / corridor</option><option value="1">Lock 1</option><option value="2">Lock 2</option><option value="3">Lock 3</option><option value="4">Lock 4</option><option value="5">Lock 5</option><option value="6">Lock 6</option><option value="7">Lock 7</option><option value="8">Lock 8</option></select>
 <div id="vesselList" aria-live="polite"><p>Requesting AIS reports…</p></div>
-<p class="small">Only positions reported within the past 30 minutes are eligible. A missing marker does not mean a lock is empty. No ETA is calculated here.</p>
-<div id="sourceCredit" class="source-credit"><span>Source: <a href="https://openwaters.io/ais/">Open Waters AIS</a>, where covered.</span></div>
+<p class="small">Pick a lock to narrow this list to 1.5 km. Only positions reported within the past 30 minutes are eligible. A missing marker does not mean a lock is empty. No ETA is calculated here.</p>
 </aside>
 </div>
-<section data-ship-watchlist data-watch-target="#vesselList" data-watch-place="the Welland Canal" data-no-ads></section>
-</div>
 </section>
+<div class="stats" aria-label="Welland Canal quick facts">
+<div class="stat"><b>8</b><span>navigation locks</span></div>
+<div class="stat"><b>43 km</b><span>Lake Ontario to Lake Erie</span></div>
+<div class="stat"><b>99.5 m</b><span>change in water elevation</span></div>
+<div class="stat"><b>~11 h</b><span>typical complete commercial transit</span></div>
+</div>
+<figure id="canalPhoto" class="wc-credit"><img src="/assets/welland/photos/hero-algoberta.jpg" width="1600" height="900" loading="lazy" alt="Algoberta approaching Lock 3 in 2024">
+<figcaption>Algoberta entering Lock 3 · Photo: <a href="https://commons.wikimedia.org/wiki/File:Algoberta_heading_into_Welland_Canal_Lock_3.jpeg" target="_blank" rel="noopener noreferrer">Dough4872</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a> · Cropped · Photograph dated July 25, 2024; not a live view or current vessel position.</figcaption>
+</figure>
 <section class="section" id="canal-cameras" aria-labelledby="canal-cameras-title">
 <div class="section-head"><div><p class="kicker">Watch the waterway · third-party feeds</p><h2 id="canal-cameras-title">Welland Canal cameras</h2></div><p>View a canal scene before you go. Camera footage is separate from official vessel schedules and recent AIS reports.</p></div>
 <div class="welland-camera-grid">
@@ -206,7 +273,7 @@
  <div class="welland-camera-heading"><div><p class="welland-camera-tag">PORT COLBORNE · BRIDGE 21 AREA</p><h3>Port Colborne canal camera</h3></div><span class="welland-camera-status">Current stream status unverified</span></div>
  <p>Shows the Port Colborne waterway and bridge area near Lake Erie. The camera pans and zooms. <strong>This is not a camera inside Lock 8.</strong></p>
  <div class="welland-camera-player">
-  <button id="canalCameraPlay" class="welland-camera-play" type="button" aria-label="Load Port Colborne camera video"><span aria-hidden="true">▶</span> Load camera video</button>
+  <button id="canalCameraPlay" class="welland-camera-play" type="button" aria-label="Load camera video from Port Colborne"><span aria-hidden="true">▶</span> Load camera video</button>
   <iframe id="canalCameraFrame" title="Port Colborne Bridge 21 area camera, provided by YouTube" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen loading="lazy" hidden></iframe>
  </div>
  <div class="welland-camera-links"><button id="canalCameraStop" type="button" hidden>Stop video</button><a href="https://www.youtube.com/watch?v=yF7XdpkL34w" target="_blank" rel="noopener noreferrer">Open on YouTube ↗</a><span>Playback and live availability depend on the publisher.</span></div>
@@ -237,8 +304,8 @@
     <label class="wl-pick">Time-lapse <select name="wl-rate"><option value="9">11 h in about 75 s</option><option value="20">11 h in about 35 s</option><option value="4">Slow</option></select></label>
     <button type="button" class="wl-ghost" data-wl-flight>Jump to the Thorold flight</button>
   </div>
-  <div class="wl-close"><svg data-wl-close viewBox="0 0 1000 280" role="img" aria-label="Close-up of the lock chamber with the ship rising or falling"></svg></div>
-  <div class="wl-stage"><svg data-wl-svg viewBox="0 0 1000 340" role="img" aria-label="Elevation profile of the Welland Canal from Lake Ontario to Lake Erie with the ship's position"></svg></div>
+  <div class="wl-close" tabindex="0" role="region" aria-label="Lock chamber close-up"><svg data-wl-close viewBox="0 0 1000 280" role="img" aria-label="Close-up of the lock chamber with the ship rising or falling"></svg></div>
+  <div class="wl-stage"><svg data-wl-svg viewBox="0 0 1000 340" role="group" aria-label="Elevation profile of the Welland Canal from Lake Ontario to Lake Erie with the ship's position"></svg></div>
   <div class="wl-read" aria-live="polite">
     <div>Where<strong data-wl-lock></strong></div>
     <div>Height<strong data-wl-height></strong></div>
@@ -315,13 +382,14 @@
 <p class="field-note"><strong>Another Ontario canal:</strong> <a href="/rideau-canal/">Plan a Rideau Canal lock, village or paddling visit</a>. The historic Rideau is a different waterway from this freighter corridor.</p>
 </div></main>
 <footer class="site-footer"><div class="footer-inner"><span>Independent Welland Canal ship-watching guide. Not affiliated with the St. Lawrence Seaway Management Corporation. For shore viewing only; not for navigation.</span><span>Built by <a href="https://chrisizworski.com/chris-izworski/">Chris Izworski</a> · Updated December 11, 2026</span></div></footer>
-<script defer src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+<script defer src="/vendor/leaflet/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
 <script defer src="/assets/visitor-map-links.js"></script>
 <script defer src="/assets/ais-movement.js?v=20261124"></script>
 <script defer src="/assets/welland-viewing-intelligence.js?v=20261125a"></script>
 <script type="application/json" id="seawaySeasonData">{"schema":"seaway-navigation-season-v2","section":"Welland Canal","shortName":"Welland Canal","closedNote":"A ship shown on the map during the closure is not passing through the locks.","finalWeeksDays":35,"openingWeekDays":10,"typical":{"openingMonthDay":"03-22","regularEntryEndsMonthDay":"12-26","allClearMonthDay":"01-10","basis":"Recent official Seaway notices: Welland Canal transits after 23:59 on December 26 needed prior written agreement in the 2025 and 2026 seasons, with all ships clear by noon on January 10; the 2026 season opened March 22 and 2027 is targeted for March 22. Used only when a season has no official dates loaded below, and always labelled as typical."},"seasons":{"2026":{"opening":"2026-03-22T08:00:00-04:00","regularEntryEnds":"2026-12-26T23:59:00-05:00","allClearBy":"2027-01-10T12:00:00-05:00","source":{"title":"Seaway Notice #9 (2026), Closing of the 2026 Navigation Season","url":"https://greatlakes-seaway.com/wp-content/uploads/2026/10/notice20261022_en.pdf","published":"2026-10-22","checked":"2026-12-09"}},"2027":{"opening":"2027-03-22T08:00:00-04:00","openingNote":"Targeted Welland Canal opening date from Seaway Notice #9 (2026); no hour given, 08:00 Eastern (the 2026 opening hour) is used as the state boundary.","source":{"title":"Seaway Notice #9 (2026), targeted 2027 opening","url":"https://greatlakes-seaway.com/wp-content/uploads/2026/10/notice20261022_en.pdf","published":"2026-10-22","checked":"2026-12-09"}}},"noticesIndex":"https://greatlakes-seaway.com/en/news-and-information/notices/seaway-notices/","upkeep":"Same notices as data/seaway/season.json: when a season is added there, add the Welland Canal dates here (tests/welland-season.test.js checks the years match). Without them the band falls back to the typical schedule, labelled as typical."}</script>
 <script defer src="/assets/seaway-season.js?v=20261209-soostyle"></script>
-<script defer src="/assets/welland-canal.js?v=20261215-landing"></script>
+<script defer src="/assets/welland-watch.js?v=20261215"></script>
+<script defer src="/assets/welland-canal.js?v=20261215-landing-watch"></script>
 <script defer src="/assets/lock-ship-art.js?v=20261019-ships"></script>
 <script defer src="/assets/welland-lock-sim.js?v=20261019-ships"></script>
 <script defer src="/assets/tool-engagement.js"></script>
@@ -329,5 +397,5 @@
 <script defer src="/_vercel/speed-insights/script.js"></script>
 <script defer src="/assets/ciz-memory.js"></script>
 <script defer src="/assets/soo-watchlist-engine.js"></script>
-<script defer src="/assets/ship-watchlist-widget.js"></script>
+<script defer src="/assets/freighter-watch.js"></script>
 </body></html>
