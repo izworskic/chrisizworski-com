@@ -8,6 +8,9 @@
 .sp-photo {width:100%; min-height:155px; height:0; object-fit:cover; flex:1 1 0; aspect-ratio:auto; display:block}
 .sp-title {padding:26px 32px}
 #garden-season .breadcrumb {margin-bottom:18px}
+#garden-season .breadcrumb a {text-decoration:underline;text-underline-offset:.18em}
+#garden-season .fvf-seal[hidden] {display:none}
+#sp-answer .sp-when {display:inline-block}
 #garden-season h1 {font-size:clamp(2rem,3.1vw,2.95rem); max-width:15ch}
 .sp-book {padding:18px clamp(20px,3vw,44px) 24px; min-width:0; overflow-wrap:anywhere; align-self:center}
 #garden-season [hidden] {display:none}

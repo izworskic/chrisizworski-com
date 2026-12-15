@@ -45,8 +45,13 @@
     const origin = query.get('from'), incoming = origin === 'seeds' || origin === 'calendar';
     const target = origin==='calendar' ? query.get('seasonCrop') : null;
     const last = saved(focusKey);
-    get('sp-photo').addEventListener('error', () => {get('sp-photo').hidden=true;});
-    get('sp-photo').addEventListener('load', () => {get('sp-photo').hidden=false;});
+    for (const img of document.querySelectorAll('#garden-season img')) {
+      const frame = img.id==='sp-photo' ? img : (img.parentElement || img);
+      const check = () => {frame.hidden=img.complete && !img.naturalWidth;};
+      img.addEventListener('error',check);
+      img.addEventListener('load',check);
+      check();
+    }
     let step = origin === 'calendar' ? 'plant' : origin === 'seeds' || winter ? 'seeds' :
       month < 6 ? 'plant' : month < 9 ? 'tend' : 'harvest';
     let place, journal, rows = [], selection, initial = true, incomingKey;
@@ -175,7 +180,7 @@
       field.value=trayDate(year) || '';
       const summary = h('summary',null,field.value?'Started indoors '+date(field.value):'Already started indoors?');
       const result = h('p',{role:'status'},'Record the actual tray date here. Record the outdoor planting separately.');
-      const form = h('form',{class:'sp-packet'},h('label',null,'Indoor sowing date',field),h('button',{type:'submit'},'Save date'),result);
+      const form = h('form',{class:'sp-packet'},h('label',{for:'sp-sown'},'Indoor sowing date',field),h('button',{type:'submit'},'Save date'),result);
       form.addEventListener('submit',event=>{
         event.preventDefault();
         if (field.value && !field.checkValidity()) {result.textContent='Choose an actual sowing date for '+year+'.';return;}
@@ -227,10 +232,10 @@
         if (outside) {
           const first = indoor || outside;
           const past = first.toISO && first.toISO < today.iso;
-          const title = today.iso > outside.fromISO ? 'Spring reference · '+K.fmt(K.fromISO(outside.fromISO)) :
-            indoor && !past ? 'Start indoors '+period(indoor) :
-            (indoor?'Check transplant conditions':'Check sowing conditions')+' '+K.fmt(K.fromISO(outside.fromISO));
-          answer.append(heading(title+', '+springYear));
+          const title = today.iso > outside.fromISO ? 'Spring reference' :
+            indoor && !past ? 'Start indoors' : indoor?'Check transplant conditions':'Check sowing conditions';
+          const when = indoor && !past ? period(indoor) : K.fmt(K.fromISO(outside.fromISO));
+          answer.append(heading([title+' ',h('span',{class:'sp-when'},when+', '+springYear)]));
           if (today.iso>outside.fromISO) answer.append(text('That date has passed. Check today’s conditions before planting.'));
           if (!choosing) {
             const names = {indoor:'Start indoors',harden:'Harden off',transplant:'Check before transplanting',sow:'Check before sowing'};

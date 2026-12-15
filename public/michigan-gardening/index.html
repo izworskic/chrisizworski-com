@@ -596,11 +596,11 @@ body.hm-page{--hm-display:"Playfair Display",Georgia,serif;--hm-body:"Instrument
    <button type="button" data-step="harvest">Harvest</button>
   </div>
   <div class="sp-choose">
-   <label>Crop or variety<select id="sp-crop"></select></label>
+   <label for="sp-crop">Crop or variety<select id="sp-crop"></select></label>
    <button id="sp-change" type="button" aria-expanded="false" aria-controls="sp-location">Change town</button>
   </div>
   <form id="sp-location" hidden>
-   <label>Michigan town or ZIP<input id="sp-place" type="text" list="pnTowns" autocomplete="off" required maxlength="80"></label>
+   <label for="sp-place">Michigan town or ZIP<input id="sp-place" type="text" list="pnTowns" autocomplete="off" required maxlength="80"></label>
    <button type="submit">Update</button>
    <span id="sp-error" role="alert"></span>
   </form>
