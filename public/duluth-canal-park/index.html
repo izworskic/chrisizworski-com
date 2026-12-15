@@ -249,6 +249,7 @@ button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #c6
 #lift-bridge summary{font:700 20px/1.25 Georgia,serif;color:var(--navy)}
 #lift-bridge p,.board-guide p{max-width:72ch}
 .hero-actions{margin-top:16px}
+.map-caption,.source-credits,.visual figcaption,.source-item span,.footer,.footer a{color:#495e66;font-size:13px}
 .harbor-noscript,.shipping-season-followup{padding:12px;background:#edf4f3}
 .section{scroll-margin:10px}
 @media(max-width:900px){
@@ -288,7 +289,7 @@ button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #c6
   <nav class="nav" aria-label="Site navigation"><a href="/tools/">Tools</a><a href="/soo-locks/">Soo Locks</a><a href="/great-lakes-freighter-tracking/">Great Lakes ships</a></nav>
 </header>
 <main class="wrap">
-  <div class="live-strip"><span id="harborDay">Canal Park · Minnesota</span><span class="live-dot" id="liveDot"></span><strong id="updated">Checking ship reports…</strong></div>
+  <div class="live-strip"><span id="harborDay">Canal Park · MN</span><span class="live-dot" id="liveDot"></span><strong id="updated">Checking ship reports…</strong></div>
   <h1>Duluth ship schedule &amp; Canal Park live watch</h1>
   <nav class="watch-shortcuts" aria-label="Plan your Duluth watch">
     <a href="#ship-board">Ships</a>
@@ -299,11 +300,11 @@ button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #c6
   </nav>
 
   <div class="harbor-horizons" aria-label="Duluth ship schedule choices">
-    <section id="watchPick" class="watch-card" aria-live="polite">
-    <div class="watch-kicker">CHECKING THE NEXT SHIP</div>
-    <h2>Looking for the next freighter at the bridge…</h2>
-    <p>Recent ship positions and course help us find a likely passage through the Duluth Ship Canal. Check the harbor forecast below while we look.</p>
-  </section>
+    <section id="watchPick" class="watch-card" aria-label="Which ship will pass the Aerial Lift Bridge next?" aria-live="polite">
+      <div class="watch-kicker">CHECKING THE NEXT SHIP</div>
+      <h2>Looking for the next freighter at the bridge…</h2>
+      <p>Recent ship positions and course help us find a likely passage through the Duluth Ship Canal. Check the harbor forecast below while we look.</p>
+    </section>
 
     <section class="published-arrivals" aria-labelledby="published-arrivals-title" id="published-arrivals">
       <h2 id="published-arrivals-title">Duluth arrivals and departures later today</h2>
@@ -323,7 +324,7 @@ button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #c6
         </div>
         <div id="cameraPlayer" class="camera-player"><div class="camera-placeholder"><strong>Canal Cam</strong><span>Live video stays unloaded until you ask for it.</span><button class="button" type="button" onclick="document.querySelector('[data-camera-id=\"canal\"]').click()">Load live camera</button></div></div>
         <div class="camera-monitor-actions"><a id="cameraDirect" href="https://www.youtube.com/live/HPS48TMmNag" target="_blank" rel="noopener">YouTube ↗</a><button id="cameraOnMap" class="map-jump" type="button">Camera on map</button></div>
-        <p class="camera-caveat">Camera offline or facing away? Try the other angle or open the operator’s feed.</p>
+        <p class="camera-caveat">If the view is offline, try the other angle or <a href="https://www.duluthharborcam.com/p/canal-park-cams.html" target="_blank" rel="noopener">Duluth Harbor Cam ↗</a>.</p>
       </div>
   </div>
   <noscript><p class="harbor-noscript">Live vessel reports need JavaScript. The published harbor forecast above and the <a href="https://www.duluthharborcam.com/p/canal-park-cams.html">Duluth Harbor Cam feeds</a> remain available.</p>
@@ -344,15 +345,16 @@ button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #c6
     <p id="board-status" role="status">Checking arrival and departure windows in Central time…</p>
     <div id="anticipatedShips"></div>
     <details class="board-guide"><summary>Why might a scheduled ship be missing?</summary>
-      <p>No supported next passage does not mean no ships are scheduled today. A published time does not guarantee an Aerial Lift Bridge opening.</p>
+      <p>No supported next passage does not mean no ships are scheduled today. A ship may slow for port operations, change berths, or enter through Superior instead. A published time does not guarantee an Aerial Lift Bridge opening.</p>
       <p class="section-intro">These are the ships worth watching for a possible canal passage, based on recent positions, course and route evidence. Select a vessel to find it on the map, even when it is still well out on Lake Superior. Other Twin Ports ships may be moving without heading for this entrance.</p>
     </details>
   </section>
 
   <details id="lift-bridge">
     <summary>When does Duluth’s Aerial Lift Bridge go up?</summary>
-    <p><strong>Commercial vessels of 300 gross tons or more get an opening on signal.</strong> A freighter can pass between the half-hour lifts. Check the <a href="#cameraMonitor" data-track-tool="duluth-live-canal-camera" data-placement="bridge-answer">Canal Cam</a> to see the span when it’s in view.</p>
-    <p>For smaller vessels, openings are generally on request on the hour and half hour from 7 a.m. to 9 p.m. Central, March 16 through December 31. Outside those hours and January 1 through March 15, openings are on signal. Exceptions apply. See <a href="https://www.law.cornell.edu/cfr/text/33/117.661">the federal bridge rule</a>.</p>
+    <p><strong>From March 16 through December 31, the bridge opens on signal for commercial vessels of 300 gross tons or more.</strong> A freighter can pass between the half-hour lifts. Check the <a href="#cameraMonitor" data-track-tool="duluth-live-canal-camera" data-placement="bridge-answer">Canal Cam</a> to see the span when it’s in view.</p>
+    <p>For smaller vessels, openings are generally on request on the hour and half hour from 7 a.m. to 9 p.m. Central, March 16 through December 31. During that season the bridge opens on signal overnight.</p>
+    <p><strong>January 1 through March 15</strong> brings a winter rule. Opening on signal requires at least 12 hours’ notice. Exceptions apply. See <a href="https://www.law.cornell.edu/cfr/text/33/117.661">the federal bridge rule</a>.</p>
     <p>This page estimates ship passages. It cannot confirm the next lift or how long road traffic will wait.</p>
   </details>
   <div class="hero-actions">

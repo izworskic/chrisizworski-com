@@ -235,11 +235,14 @@
   const expanded = new Set();
   function measure(event, choice, shipAction = false) {
     if (typeof window.gtag !== 'function') return;
-    window.gtag('event', 'duluth_' + event, { choice });
-    if (shipAction && viewed && !completed && !unavailable) {
-      completed = true;
-      window.gtag('event', 'duluth_watch_complete', { choice: event });
-    }
+    // Analytics is optional and must never change the state of the watch.
+    try {
+      window.gtag('event', 'duluth_' + event, { choice });
+      if (shipAction && viewed && !completed && !unavailable) {
+        completed = true;
+        window.gtag('event', 'duluth_watch_complete', { choice: event });
+      }
+    } catch (_) { /* The board also works when analytics is blocked. */ }
   }
 
   function tripPlan(c) {
@@ -274,7 +277,7 @@
     const row = el('details', '', timed ? 'ship-row timed' : 'ship-row');
     row.dataset.ship = c.mmsi;
     const summary = el('summary');
-    const line = el('div', '', 'ship-line');
+    const line = el('span', '', 'ship-line');
     const speed = Number.isFinite(c.speedKnots) ? c.speedKnots.toFixed(1) + ' kn' : 'Speed unavailable';
     const label = timed
       ? (selected ? 'NEXT WATCH' : c.direction === 'departure' ? 'Departure candidate' : 'Arrival candidate')
@@ -368,6 +371,11 @@
   $('lift-bridge').addEventListener('toggle', () => {
     if ($('lift-bridge').open) measure('bridge_open', 'rule');
   });
+  function showBridgeRule() {
+    if (location.hash === '#lift-bridge') $('lift-bridge').open = true;
+  }
+  showBridgeRule();
+  window.addEventListener('hashchange', showBridgeRule);
   document.querySelector('a[href="#lift-bridge"]').addEventListener('click', () => { $('lift-bridge').open = true; });
 
   function renderMonitorSummary(data, failed) {
@@ -800,23 +808,22 @@
 
   let expiry;
   function render(data, failed) {
-    const active = document.activeElement;
+    const active = document.activeElement || document.body;
     const focusParent = active.closest('#anticipatedShips, #watchPick');
     const focusId = active.closest('[data-ship]')?.dataset.ship;
-    const focusIndex = focusParent ? [...(active.closest('[data-ship]') || focusParent).querySelectorAll('summary,button')].indexOf(active) : -1;
+    const focusGroup = active.closest('[data-ship]') || focusParent;
+    const focusIndex = focusGroup ? [...focusGroup.querySelectorAll('summary,button')].indexOf(active) : -1;
     const now = Date.now();
     failed = failed || !fresh(data.checkedAt, 15);
     unavailable = failed;
     clearTimeout(expiry);
     if (!failed) {
-      const candidates = data.candidates.filter(c => fresh(c.seen, 15) && Date.parse(c.window?.midpoint) > now
+      const candidates = data.candidates.filter(c => c && fresh(c.seen, 15)
+        && Date.parse(c.seen) <= Date.parse(data.checkedAt) && ['arrival', 'departure'].includes(c.direction) && Date.parse(c.window?.midpoint) > now
         && Date.parse(c.window.start) <= Date.parse(c.window.midpoint) && Date.parse(c.window.end) >= Date.parse(c.window.midpoint))
         .sort((a,b) => Date.parse(a.window.midpoint) - Date.parse(b.window.midpoint));
       const watchPick = candidates.find(c => c.mmsi === data.watchPick?.mmsi) || candidates[0] || null;
       data = { ...data, watchPick, candidates, mapVessels: data.mapVessels.filter(v => fresh(v.seen, 30)) };
-      const deadlines = [Date.parse(data.checkedAt) + 900001];
-      for (const c of candidates) deadlines.push(Date.parse(c.seen) + 900001, Date.parse(c.window.midpoint));
-      expiry = setTimeout(() => render(data, false), Math.max(1, Math.min(...deadlines) - now));
     }
 
     // A single display snapshot prevents retained candidates leaking into map, card or controls.
@@ -826,6 +833,13 @@
         return Number.isFinite(seen) && seen <= now && now - seen <= 30 * 60 * 1000;
       }) };
     }
+    // Expire a fix even if a network request is still pending.
+    const deadlines = data.mapVessels.map(v => Date.parse(v.seen) + 30 * 60000 + 1);
+    if (!failed) {
+      deadlines.push(Date.parse(data.checkedAt) + 15 * 60000 + 1);
+      for (const c of data.candidates) deadlines.push(Date.parse(c.seen) + 15 * 60000 + 1, Date.parse(c.window.midpoint));
+    }
+    if (deadlines.length) expiry = setTimeout(() => render(data, failed), Math.max(1, Math.min(...deadlines) - now));
     if(changes)changeState=changes.step(changeState,data,failed,Date.now());
     currentData = data;
     renderPick(data, failed);
@@ -853,8 +867,8 @@
       const response = await fetch(API, { signal: AbortSignal.timeout(14000) });
       const data = await response.json();
       if (!response.ok || !data.ok || !Array.isArray(data.candidates) || !Array.isArray(data.mapVessels) || !fresh(data.checkedAt, 15)) throw new Error(data?.error || 'Live vessel feed unavailable');
-      previous = data;
       render(data, false);
+      previous = data;
     } catch (_) {
       measure('feed_error', previous ? 'refresh' : 'initial');
       if (previous) render(previous, true);
@@ -864,7 +878,7 @@
         $('watchPick').className = 'watch-card quiet';
         $('watchPick').replaceChildren(
           el('div', 'LIVE DATA TEMPORARILY UNAVAILABLE', 'watch-kicker'),
-          el('h2', 'The ship reports are quiet, but the canal is still here to explore.'),
+          el('h2', 'Live ship reports are unavailable.'),
           el('p', 'AIS is unavailable right now, so we cannot recommend a current arrival window. That does not mean no ships are moving.'),
           el('p', 'Check Harbor Lookout for expected arrivals or open the camera and shore-view sections to see the bridge and canal.', 'watch-note')
         );
