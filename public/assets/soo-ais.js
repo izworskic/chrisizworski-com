@@ -237,7 +237,10 @@
     win.append(text('span', 'Planning window at the locks'), text('strong', clock(pick.window.start) + '–' + clockZone(pick.window.end)),
       text('small', pick.channelMilesToLocks + ' river miles away at ' + (pick.speedKnots * 1.15078).toFixed(1) + ' mph, reported ' + pick.ageMinutes + ' min ago'));
     cardBody.append(win);
-    cardBody.append(text('p', directionText(pick.direction) + '. ' + (pick.lockCertain ? pick.lockNote + ' ' + chamberWhere('poe') : 'Small enough for either chamber; the lockmaster assigns it. ' + chamberWhere('macarthur'))));
+    const chamberHint = pick.lockCertain
+      ? [pick.lockNote, chamberWhere('poe')].filter(Boolean).join(' ')
+      : 'The lockmaster assigns the chamber. ' + chamberWhere('macarthur');
+    cardBody.append(text('p', directionText(pick.direction) + '. ' + chamberHint));
     cardBody.append(actions(pick));
     const others = (n.candidates || []).filter(c => c.id !== pick.id).slice(0, 3);
     if (others.length) cardBody.append(text('p', 'Also heading in: ' + others.map(c => title(c) + ' (' + c.direction + ', about ' + clock(c.window.start) + '–' + clock(c.window.end) + ')').join('; ') + '.', 'next-ship-also'));
