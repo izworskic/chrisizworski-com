@@ -139,17 +139,7 @@ Initial qualification: [NASA source catalogue and dated imagery checks](https://
 
 ## Data: read it, never commit it
 
-- **Private archive.** For authorized investment work, follow the private Commercial Intelligence instructions. Start with health, then the matching revenue report. Review identity first, sustained milestones and the existing-tool shortlist. Use the private comparison for evidence-backed cases. The search queue is for research. Respect freshness, missing coverage and the difference between site and URL evidence. Keep all inputs and results private.
-
-- **Read.** An agent with `GROWTH_AGENT_TOKEN` in its environment reads `GET https://chrisizworski.com/api/growth-command-center?view=agent` with `Authorization: Bearer $GROWTH_AGENT_TOKEN`, under the authorization rules in AGENTS.md *Private growth data for agents*. Today that means an owner-authorized measurement task; the owner may extend it to every growth task by changing AGENTS.md. It reads the stored daily snapshot and never calls Google. Map its fields to plays: `fallers` to PROTECT, `ctrGaps` to CTR, `topImpressions` to RANK and SEASON, `topEarners` to PROTECT and DEPTH, `risers` to more of what worked.
-- **Monthly reports by email (works today, no setup).** Google already emails the owner a monthly Search Console performance report, an AdSense earnings snapshot, a GA4 performance report, and indexing alerts as they happen. A Claude session with the owner's Gmail connector reads them (owner permission, 2026-11-30). They cover sitewide totals and top pages only; per-page daily ranking still needs the agent summary.
-- **Never commit figures.** Clicks, impressions, CTR, position, earnings, RPM, pageviews, sessions and users stay in the private session, as AGENTS.md *Private growth data for agents* requires. The repository gets page paths and directions: rising, falling, flat, top earner, CTR gap, NOT MEASURED. Never print, log or commit the token.
-- **Owner setup for M0** (details in `ops/growth-command-center/AUTO_INGESTION.md`):
-  1. Generate a random token on your own computer and add it as `GROWTH_AGENT_TOKEN` to the hub's Vercel project, Production, marked Sensitive.
-  2. Add the same value to the Codex environment for this repository, with internet access allowed for `chrisizworski.com`, GET only.
-  3. Add it to the Claude Code environment used for this repository, with network access to `chrisizworski.com`.
-  4. Connect GA4 and AdSense with the variables listed in the ingestion guide.
-  5. Check: after the next daily collection, an agent request returns 200 with `stale: false` and all three sources connected.
+For Search Console, GA4 and AdSense, follow [the private archive instructions](../AGENTS.md#private-growth-data-for-agents) under the authorization rules in AGENTS.md. Read `health/latest.json` first in `izworskic/portfolio-analytics` on main. Check the requested source and period. Review identity, sustained milestones and the existing-tool shortlist in the matching private revenue report. Treat search opportunities as research. Keep dollar estimates separate from traffic. Only paths and direction belong in this public repository.
 
 ## Two agents, one queue
 
@@ -228,7 +218,7 @@ Hard gates never shrink. Owner CI (`verify:all`), freshness, name-SERP/creator i
 ### Decision routing
 
 - Is the next new tool undecided? Opportunity-scout first, using the network registry scoring; search-demand supplies demand evidence. For a chosen tool whose visitor decision is unclear, Experience Investment leads, not animation or layout.
-- Which existing page or tool deserves the next fix? Use Part A: pick from `docs/GROWTH_QUEUE.md`, using the private growth summary where AGENTS.md authorizes it. Without fresh authorized evidence, mark affected metrics NOT MEASURED.
+- Which existing page or tool deserves the next fix? Use Part A: pick from `docs/GROWTH_QUEUE.md`, using the private archive where AGENTS.md authorizes it. Without fresh authorized evidence, mark affected metrics NOT MEASURED.
 - Is the answer scientifically wrong or missing? Fix the engine or source contract first, select the matching intelligence skill and compare an actual baseline.
 - Is the answer correct but hard to use? Select experience/design methods, reuse verified components, inspect the first phone screen and prove the changed journey.
 - Is there meaningful changing state that would bring someone back? Apply the return contract. "No return contract" is valid. No push notifications of any kind.
