@@ -62,6 +62,45 @@
       '<circle cx="' + c + '" cy="' + c + '" r="' + r + '" fill="#29304f"/>' + path + '</svg>';
   }
 
+  // Small phase icon for lists (no gradient ids, so many can share a page).
+  function moonIcon(lit, waxing, south, size) {
+    var f = lit / 100, rightLit = waxing !== !!south, k = Math.abs(1 - 2 * f) * 46;
+    var outer = rightLit ? 1 : 0, term = f > 0.5 ? (rightLit ? 1 : 0) : (rightLit ? 0 : 1);
+    var lit_ = f >= 0.995 ? '<circle cx="50" cy="50" r="46" fill="#f3e6b4"/>' : f <= 0.005 ? '' :
+      '<path d="M50 4 A46 46 0 0 ' + outer + ' 50 96 A' + k.toFixed(1) + ' 46 0 0 ' + term + ' 50 4Z" fill="#f3e6b4"/>';
+    return '<svg class="fm-icon" viewBox="0 0 100 100" width="' + size + '" height="' + size + '" aria-hidden="true"><circle cx="50" cy="50" r="46" fill="#2b3358"/>' + lit_ + '</svg>';
+  }
+  // A compass with an arrow toward the moon (azimuth in degrees from north).
+  function compassIcon(az) {
+    if (az == null) return '';
+    var a = (az - 90) * Math.PI / 180, x = 20 + 13 * Math.cos(a), y = 20 + 13 * Math.sin(a);
+    return '<svg class="fm-compass" viewBox="0 0 40 40" width="40" height="40" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="none" stroke="#5a6596"/>' +
+      '<text x="20" y="9" text-anchor="middle">N</text><line x1="20" y1="20" x2="' + x.toFixed(1) + '" y2="' + y.toFixed(1) + '" stroke="#f3e6b4" stroke-width="3" stroke-linecap="round"/>' +
+      '<circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="3.5" fill="#fff6d6"/></svg>';
+  }
+  function skyWord(state) {
+    return {clear: 'Clear', mixed: 'Partly cloudy', glimpses: 'Mostly cloudy', blocked: 'Cloudy', 'not-up': 'Moon not up', 'no-forecast': 'No forecast yet'}[state] || '';
+  }
+  function clock(ms, tz) { var l = hourLabel(Math.round(ms / HOUR) * HOUR, tz); return l === '12a' ? 'midnight' : l === '12p' ? 'noon' : l.replace('a', ' a.m.').replace('p', ' p.m.'); }
+  function hourSpan(a, b, tz) {
+    var x = clock(a, tz), y = clock(b, tz), sx = x.slice(-4), sy = y.slice(-4);
+    return (sx === sy && /m\.$/.test(x) ? x.slice(0, -5) : x) + ' to ' + y;
+  }
+
+  // A calendar file for one full moon evening at this place, made in the browser.
+  function icsFor(f, tn, place) {
+    var stamp = function (ms) { return new Date(ms).toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, ''); };
+    var start = tn.moonrise && tn.moonrise > f.ms - 30 * HOUR ? tn.moonrise : f.ms;
+    var url = 'https://chrisizworski.com/full-moon/' + (place.slug ? '?place=' + place.slug : place.q ? '?q=' + encodeURIComponent(place.q) : '');
+    var text = 'Moonrise ' + (tn.riseDirection ? 'in the ' + tn.riseDirection : '') + '. Check the cloud forecast before you go: ' + url;
+    var esc_ = function (x) { return String(x).replace(/\\/g, '\\\\').replace(/[;,]/g, function (c) { return '\\' + c; }); };
+    return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Chris Izworski//Full Moon//EN', 'BEGIN:VEVENT',
+      'UID:' + stamp(f.ms) + '-' + Math.round(place.lat * 100) + '_' + Math.round(place.lon * 100) + '@chrisizworski.com', 'DTSTAMP:' + stamp(Date.now()),
+      'DTSTART:' + stamp(start), 'DTEND:' + stamp(start + HOUR), 'SUMMARY:' + esc_(f.name + ' rises (' + place.name + ')'),
+      'DESCRIPTION:' + esc_(text), 'BEGIN:VALARM', 'TRIGGER:-PT30M', 'ACTION:DISPLAY', 'DESCRIPTION:' + esc_(f.name + ' rises in 30 minutes'), 'END:VALARM',
+      'END:VEVENT', 'END:VCALENDAR'].join('\r\n') + '\r\n';
+  }
+
   function loadOdds() {
     if (!oddsPromise) {
       oddsPromise = fetch('/data/moon-clear-odds.json').then(function (r) { if (!r.ok) throw new Error('odds'); return r.json(); })
@@ -92,7 +131,7 @@
 
   function sentence(s) { return /\.$/.test(s) ? s : s + '.'; }
   function verdictText(v, n, tz) {
-    var range = v.best ? time(v.best.from, tz) + ' to ' + time(v.best.to, tz) : '';
+    var range = v.best ? hourSpan(v.best.from, v.best.to, tz) : '';
     switch (v.state) {
       case 'clear': return sentence('Clear sky forecast while the moon is up' + (range ? ', best from ' + range : ''));
       case 'mixed': return sentence('Partly cloudy. Your best look is from ' + range);
@@ -129,6 +168,14 @@
     return svg + '</svg>';
   }
 
+  function stripTable(n, cover, tz) {
+    var rows = n.hours.map(function (h) {
+      var c = cover ? cover[h.ms] : null;
+      return '<tr><th scope="row">' + esc(hourLabel(h.ms, tz).replace('a', ' a.m.').replace('p', ' p.m.')) + '</th><td>' + (h.alt > 0 ? h.alt + '\u00b0 up' : 'Below horizon') + '</td><td>' + (c == null ? 'No forecast' : c + '% (' + skyWord({clear: 'clear', partly: 'mixed', 'mostly-cloudy': 'glimpses', overcast: 'blocked'}[M.sky(c)]).toLowerCase() + ')') + '</td></tr>';
+    }).join('');
+    return '<table class="fm-hours"><thead><tr><th scope="col">Hour</th><th scope="col">Moon</th><th scope="col">Cloud cover</th></tr></thead><tbody>' + rows + '</tbody></table>';
+  }
+
   function oddsLine(st, month) {
     if (!st || st.seen[month] == null) return '';
     var miles = Math.round(st.km * 0.621);
@@ -163,8 +210,8 @@
       $('fmStripTitle').textContent = 'Tonight, hour by hour';
     }
 
-    var facts = $('fmFacts'), upAtDusk = n.moonrise != null && n.moonrise < n.sunset, look;
-    if (upAtDusk) { var p0 = M.position(n.sunset, place.lat, place.lon); look = p0.alt > 0 ? 'the ' + M.compass(p0.az) + ', ' + Math.round(p0.alt) + '\u00b0 up at dusk' : 'the ' + (n.riseDirection || '?'); }
+    var facts = $('fmFacts'), upAtDusk = n.moonrise != null && n.moonrise < n.sunset, look, lookAz = n.riseAz;
+    if (upAtDusk) { var p0 = M.position(n.sunset, place.lat, place.lon); lookAz = p0.alt > 0 ? p0.az : n.riseAz; look = p0.alt > 0 ? 'the ' + M.compass(p0.az) + ', ' + Math.round(p0.alt) + '\u00b0 up at dusk' : 'the ' + (n.riseDirection || '?'); }
     else look = n.riseDirection ? 'the ' + n.riseDirection + ' at moonrise' : '-';
     facts.innerHTML = '';
     [[upAtDusk ? 'Moonrise (up before dark)' : 'Moonrise', n.moonrise ? time(n.moonrise, tz) + (n.moonrise > n.sunrise ? ' tomorrow' : '') : 'None'],
@@ -173,15 +220,56 @@
      ['Lit', n.lit + '%']].forEach(function (r) {
       var li = document.createElement('li'); var b = document.createElement('b'); b.textContent = r[1]; var sp = document.createElement('span'); sp.textContent = r[0];
       li.appendChild(b); li.appendChild(sp); facts.appendChild(li);
+      if (r[0] === 'Look toward' && lookAz != null) { li.className = 'fm-look'; li.insertAdjacentHTML('afterbegin', compassIcon(lookAz)); }
     });
 
-    var v = M.verdict(n, cover ? cover.series : null), vEl = $('fmVerdict');
+    var stripTitle = $('fmStripTitle').textContent;
+    var v = M.verdict(M.remaining(n, now), cover ? cover.series : null), vEl = $('fmVerdict');
     vEl.setAttribute('data-state', v.state);
     if (v.state === 'no-forecast') {
       vEl.textContent = cover === undefined ? 'Checking the cloud forecast...' :
         'No cloud forecast is available here' + (place.lat < 17 || place.lon > -60 ? ' (the National Weather Service covers the United States).' : ' right now.') + (tonightFull && st ? ' ' + oddsLine(st, tonightFull.local.m - 1) : '');
     } else vEl.textContent = verdictText(v, n, tz);
     $('fmStrip').innerHTML = strip(n, cover ? cover.series : null, tz);
+    $('fmStripTable').innerHTML = stripTable(n, cover ? cover.series : null, tz);
+
+    // The week: the best night to look, and every night's light and sky.
+    var ol = cover ? M.outlook(now, place.lat, place.lon, cover.series, 7) : null, better = $('fmBetter');
+    better.hidden = true;
+    if (ol && ol.best) {
+      var bn = ol.best.night, isTonight = ol.best === ol.nights[0];
+      better.innerHTML = isTonight ? '<b>Tonight is the best night this week</b> to see the moon here.' :
+        '<b>Best night this week: ' + esc(day(bn.sunset, tz, {month: undefined, day: undefined})) + '.</b> ' + bn.lit + '% lit, ' + esc(skyWord(ol.best.verdict.state).toLowerCase()) +
+        esc(sentence(ol.best.verdict.best ? ' from ' + hourSpan(ol.best.verdict.best.from, ol.best.verdict.best.to, tz) : ''));
+      better.hidden = false;
+    }
+    var wk = $('fmWeek');
+    wk.innerHTML = '';
+    var nameOf = function (o, idx) { return idx === 0 ? 'Tonight' : idx === 1 ? 'Tomorrow' : day(o.night.sunset, tz, {weekday: 'short', month: undefined, day: undefined}); };
+    var select = function (idx) {
+      var o = ol.nights[idx], full = idx === 0 ? n : o.night;
+      $('fmStrip').innerHTML = strip(full, cover.series, tz);
+      $('fmStripTable').innerHTML = stripTable(full, cover.series, tz);
+      $('fmStripTitle').textContent = idx === 0 ? stripTitle : day(o.night.sunset, tz, {weekday: 'long', month: undefined, day: undefined}) + ' night, hour by hour (' + o.night.lit + '% lit):';
+      Array.prototype.forEach.call(wk.querySelectorAll('button'), function (b, k) { b.setAttribute('aria-pressed', k === idx ? 'true' : 'false'); });
+      if (idx) track('moon_week_select', {offset: idx});
+    };
+    (ol ? ol.nights : []).forEach(function (o, idx) {
+      var li = document.createElement('li'), b = document.createElement('button');
+      if (ol.best === o) li.className = 'is-best';
+      var state = !o.upHours ? 'not-up' : o.forecast ? o.verdict.state : 'no-forecast';
+      b.type = 'button';
+      b.setAttribute('aria-pressed', idx === 0 ? 'true' : 'false');
+      b.innerHTML = '<span class="fm-w-day">' + esc(nameOf(o, idx)) + (ol.best === o ? ' <em>best</em>' : '') + '</span>' +
+        moonIcon(o.night.lit, o.night.waxing, south, 30) +
+        '<span class="fm-w-lit">' + o.night.lit + '%</span>' +
+        '<span class="fm-w-up">' + (o.upHours ? (idx === 0 && o.upFrom <= now ? 'Until ' + esc(time(o.upTo, tz)) : esc(hourSpan(o.upFrom, o.upTo, tz))) : 'Not up after dark') + '</span>' +
+        '<span class="fm-w-sky" data-state="' + state + '">' + esc(skyWord(state)) + '</span>';
+      b.addEventListener('click', function () { select(idx); });
+      li.appendChild(b);
+      wk.appendChild(li);
+    });
+    $('fmWeekWrap').hidden = !ol;
 
     // Next full moon after tonight's: the forecast once its night is in range, history before that.
     var target = moons.filter(function (f) { return f !== tonightFull && f.ms > now; })[0];
@@ -200,6 +288,15 @@
       } else {
         oddsEl.textContent = oddsReady ? 'No long-running weather station within 50 miles for history; the forecast appears here about a week before.' : 'Loading the odds...';
       }
+      var calBtn = $('fmNextCal');
+      calBtn.onclick = function () {
+        try {
+          var blob = new Blob([icsFor(target, tn, place)], {type: 'text/calendar'}), a = document.createElement('a');
+          a.href = URL.createObjectURL(blob); a.download = target.name.replace(/[^A-Za-z]+/g, '-').toLowerCase() + '.ics';
+          document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+          track('moon_calendar', {kind: 'next'});
+        } catch (e) { statusEl.textContent = 'Your browser could not make the calendar file. The full-year file below works too.'; }
+      };
       $('fmNext').hidden = false;
     }
 
@@ -216,6 +313,12 @@
     });
     $('fmYearNote').textContent = st ? 'Bars show how often the full moon was seen on the evening it rose at ' + st.name + ', ' + st.state + ', 2005 to 2024 (about ' + Math.round(st.nights / 12) + ' evenings per month). Dates are in your time zone.' :
       (oddsReady ? 'History is available within 50 miles of about 580 long-running U.S. airport weather stations; none is that close to this place. Dates are in your time zone.' : 'Dates are in your time zone.');
+    var best = $('fmBestMonths');
+    if (st) {
+      var order = st.seen.map(function (v, i) { return [v, i]; }).filter(function (x) { return x[0] != null; }).sort(function (a, b) { return b[0] - a[0]; });
+      best.textContent = 'Clearest full moons here: ' + MONTHS[order[0][1]] + ' (' + order[0][0] + '%) and ' + MONTHS[order[1][1]] + ' (' + order[1][0] + '%). Cloudiest: ' + MONTHS[order[order.length - 1][1]] + ' (' + order[order.length - 1][0] + '%).';
+      best.hidden = false;
+    } else best.hidden = true;
     $('fmYearWrap').hidden = false;
 
     var ecl = M.lunarEclipses(now, 3, place.lat, place.lon), eul = $('fmEclipses');
@@ -256,11 +359,20 @@
     }).then(function (g) {
       if (!g || !isFinite(g.latitude) || !isFinite(g.longitude)) throw new Error('lookup');
       var name = g.place && g.stateCode ? g.place + ', ' + g.stateCode : (g.displayName || q);
-      show({name: name, lat: g.latitude, lon: g.longitude, tz: g.timeZone || browserTz() || 'America/New_York'}, {url: '?q=' + encodeURIComponent(q)});
+      show({name: name, lat: g.latitude, lon: g.longitude, tz: g.timeZone || browserTz() || 'America/New_York', q: q}, {url: '?q=' + encodeURIComponent(q)});
     }).catch(function () {
       statusEl.textContent = 'Could not find "' + q + '". Typed search covers U.S. towns and ZIP codes; elsewhere, use your location.';
     });
   }
+
+  var shareBtn = $('fmShare');
+  if (shareBtn) shareBtn.addEventListener('click', function () {
+    var url = location.href, title = document.title;
+    if (navigator.share) { navigator.share({title: title, url: url}).then(function () { track('moon_share', {method: 'native'}); }).catch(function () {}); return; }
+    var done = function () { shareBtn.textContent = 'Link copied'; setTimeout(function () { shareBtn.textContent = 'Share this place'; }, 2000); track('moon_share', {method: 'copy'}); };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(done, function () { statusEl.textContent = 'Copy this link to share: ' + url; });
+    else statusEl.textContent = 'Copy this link to share: ' + url;
+  });
 
   if (!M || !window.Astronomy) { statusEl.textContent = 'The moon calculator did not load. Reload the page to try again.'; return; }
 

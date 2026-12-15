@@ -72,6 +72,23 @@ test('NWS sky cover periods expand to hours and drive the verdict', () => {
   assert.equal(M.verdict({hours: [{ms: t0, alt: -10}]}, all(0)).state, 'not-up');
 });
 
+test('seven-night outlook picks the brightest clear night with a forecast', () => {
+  const now = Date.UTC(2026, 11, 15, 1); // 8 p.m. EST, Bay City, moon 31 percent
+  const cover = {};
+  const start = Math.floor(now / M.HOUR) * M.HOUR;
+  for (let h = -6; h < 200; h++) cover[start + h * M.HOUR] = 95;
+  const sat = M.night(Date.UTC(2026, 11, 19, 23), 43.59, -83.89); // Dec 19 evening, about 80 percent lit
+  sat.hours.forEach((h) => { cover[h.ms] = 10; });
+  const o = M.outlook(now, 43.59, -83.89, cover, 7);
+  assert.equal(o.nights.length, 7);
+  assert.equal(new Date(o.best.night.sunset).toISOString().slice(0, 10), '2026-12-19');
+  assert.equal(o.best.verdict.state, 'clear');
+  assert.ok(o.nights.every((x, i) => i === 0 || x.night.sunset > o.nights[i - 1].night.sunset));
+  assert.equal(M.outlook(now, 43.59, -83.89, {}, 7).best, null, 'no forecast, no best night');
+  const r = M.remaining(M.night(now, 43.59, -83.89), now);
+  assert.ok(r.hours.every((h) => h.ms + M.HOUR > now));
+});
+
 test('nearest station respects the distance limit', () => {
   const st = [['KMBS', 'MBS International Airport', 'MI', 43.533, -84.08, Array(12).fill(50), Array(12).fill(40), 1000]];
   assert.equal(M.nearestStation(st, 43.59, -83.89, 80).icao, 'KMBS');
