@@ -15,6 +15,37 @@
       ],
       "next": "After reviewed merge, re-evaluate M-05 and M-03; M-04 dependency cleared for Mackinac prospective protocol only.",
       "reason": "Research deliverable executed; historical replay not live or prospective proof. Approximate elapsed session minutes including interruption; evidence commit precedes ledger-only commits."
+    },
+    {
+      "id": "m04-saginaw-forecast-research-2026-12-14",
+      "itemId": "M-04",
+      "pr": 2328,
+      "head": "0524df52adf8c64e9c07b72d2f6aa4ef41ed98e8",
+      "asOf": "2026-12-14",
+      "phase": "blocked",
+      "attempts": 5,
+      "minutes": 20,
+      "evidence": [
+        "research/saginaw-ais/continuous-research-result.json",
+        "research/saginaw-ais/multiseason-research-result.json"
+      ],
+      "next": "Do not extend acquisition now. Revisit only when portfolio value and sufficient independent prospective evidence justify it.",
+      "reason": "Repeated research reached insufficient validation; attempts exceed bounded work cap. Minutes approximate PR wall-clock interval, not billed or active agent time. Owner-directed pivot to visitor experience."
+    },
+    {
+      "id": "m04-saginaw-visitor-workspace-2026-12-14",
+      "itemId": "M-04",
+      "pr": 2328,
+      "head": "0524df52adf8c64e9c07b72d2f6aa4ef41ed98e8",
+      "asOf": "2026-12-14",
+      "phase": "verification",
+      "attempts": 6,
+      "minutes": 21,
+      "evidence": [
+        "docs/SAGINAW_RIVER_VISITOR_EXPERIENCE_20261214.md"
+      ],
+      "next": "Complete exact-head browser and branch verification; review mobile/desktop evidence; return to program value function.",
+      "reason": "Visitor redesign followed the predictive hold. Attempts and approximate elapsed minutes are cumulative for M-04; no forecast activation or score claim."
     }
   ]
 }

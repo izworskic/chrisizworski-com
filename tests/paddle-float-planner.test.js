@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
-import { buildGraph, snap, walkDownstream, computeFloats, riversQuery, riverNames, chunk, parseOplWays } from '../scripts/paddle-sites/floats.mjs';
+import { buildGraph, snap, walkDownstream, computeFloats, riversQuery, riverNames, chunk, parseOplWays, geometryBucket, geometryShards } from '../scripts/paddle-sites/floats.mjs';
 
 const require = createRequire(import.meta.url);
 const P = require('../public/assets/paddle-float-planner.js');
@@ -112,4 +112,118 @@ test('river lines read from an osmium OPL extract match the Overpass shape', () 
   assert.equal(parseOplWays(opl).length, 2, 'without a name list every named river or canal is kept');
   const graph = buildGraph(els);
   assert.equal(graph.edges.length, 2);
+});
+
+test('a bent channel trace follows the traversed river vertices and clips each destination', () => {
+  const bent=buildGraph([{type:'way',id:10,tags:{name:'Au Sable River'},nodes:[1,2,3,4],geometry:[g(44.6,-84.60),g(44.61,-84.59),g(44.60,-84.58),g(44.6,-84.56)]}]);
+  const a=site('A',-84.60,{lat:44.6}), b=site('B',-84.58,{lat:44.6}), c=site('C',-84.565,{lat:44.6});
+  const {floats,geometry}=computeFloats([a,b,c],[],bent);
+  const entry={...floats.A,computedAt:'2026-12-14T00:00:00Z'};
+  const shards=geometryShards(geometry,entry.computedAt), shard=shards[geometryBucket('A')];
+  assert.equal(geometryBucket('A'),P.geometryBucket('A'));
+  const short=P.selectedGeometry(shard,a,b,entry,entry.legs.find(l=>l.to==='B'));
+  const long=P.selectedGeometry(shard,a,c,entry,entry.legs.find(l=>l.to==='C'));
+  assert.deepEqual(short,[[44.6,-84.6],[44.61,-84.59],[44.6,-84.58]]);
+  assert.deepEqual(long.slice(0,short.length),short);
+  assert.deepEqual(long.at(-1),[44.6,-84.565]);
+  assert.equal(P.selectedGeometry(shard,a,b,{...entry,computedAt:'other'},entry.legs[0]),null);
+  assert.equal(P.selectedGeometry(shard,a,b,entry,{...entry.legs[0],km:999}),null);
+  assert.equal(P.selectedGeometry(shard,a,{...b,lat:45},entry,entry.legs[0]),null);
+  assert.equal(P.selectedGeometry(null,a,b,entry,entry.legs[0]),null);
+  const bad=structuredClone(shard);bad.routes.A.points[1]=[NaN,-84.59];
+  assert.equal(P.selectedGeometry(bad,a,b,entry,entry.legs[0]),null);
+  const straight=structuredClone(shard);straight.routes.A.points[1]=[44.6,-84.59];
+  assert.equal(P.selectedGeometry(straight,a,b,entry,entry.legs[0]),null);
+  assert.equal(Object.keys(geometryShards({},null)).length,32);
+});
+
+test('regional discovery uses the put-in, retains uncertain areas statewide and composes filters',()=>{
+  const cases=[['Ironwood',46.45,-90.15,'up-west'],['Marquette',46.54,-87.4,'up-central'],['Sault',46.49,-84.35,'up-east'],['Menominee',45.11,-87.61,'up-central'],['Grayling',44.66,-84.71,'north-east'],['Traverse City',44.76,-85.62,'north-west'],['Grand Rapids',42.99,-85.67,'central-west'],['Bay City',43.59,-83.89,'central-east'],['Kalamazoo',42.29,-85.59,'south-west'],['Detroit',42.33,-83.05,'south-east'],['Straits',45.81,-84.73,null]];
+  for(const [name,lat,lon,expected] of cases) assert.equal(P.regionFor({lat,lon}),expected,name);
+  assert.equal(P.regionFor({lat:null,lon:-84}),null);
+  assert.equal(P.regionFor({lat:43,lon:-100}),null);
+  assert.equal(P.REGIONS.length,9);
+  const a={id:'A',lat:44.66,lon:-84.71,water:{name:'Au Sable River'},publicAccess:'yes'};
+  const b={id:'B',lat:44.67,lon:-84.6,publicAccess:'yes'};
+  const c={id:'C',lat:44.66,lon:-84.9,publicAccess:'unknown'};
+  const d={id:'D',lat:45.81,lon:-84.73,water:{name:'Straits fixture'},publicAccess:'yes'};
+  const e={id:'E',lat:45.82,lon:-84.72,publicAccess:'yes'};
+  const input={sitesById:{A:a,B:b,C:c,D:d,E:e},floats:{A:{legs:[{to:'B',km:6},{to:'C',km:10}]},D:{legs:[{to:'E',km:2}]}},hours:2};
+  assert.deepEqual(P.discoverFloats(input).map(x=>x.to.id),['B','E']);
+  assert.deepEqual(P.discoverFloats({...input,region:'north-east'}).map(x=>x.to.id),['B']);
+  assert.equal(P.discoverFloats({...input,region:'north-west'}).length,0,'destination does not assign region');
+  assert.equal(P.discoverFloats({...input,publicOnly:false,hours:4,region:'north-east'})[0].toRegion,'north-west');
+  assert.equal(P.discoverFloats({...input,river:'Not a river'}).length,0);
+});
+
+test('endpoint logistics preserves zeros, refuses OSM parking inference, and distinguishes water-only',()=>{
+  const a={id:'A',lat:44.6,lon:-84.6,kind:'carry-down',water:{name:'Au Sable River'},sources:['dnr'],publicAccess:'yes',details:{carParking:3,trailerParking:null,recreationPassport:'Yes'}};
+  const b={...a,id:'B',details:{carParking:0,trailerParking:8,recreationPassport:'No'}};
+  const c={...a,id:'C',sources:['osm'],details:{access:'yes',motorVehicle:'no',carParking:10}};
+  const white={...c,id:'osm:node:2925524521',lat:44.65614,lon:-84.47578};
+  assert.equal(P.endpointLogistics(a).road,'car-reported');assert.equal(P.endpointLogistics(b).car,0);assert.equal(P.endpointLogistics(b).road,'trailer-reported');
+  assert.equal(P.endpointLogistics(c).road,'unknown');assert.equal(P.endpointLogistics(c).car,null);assert.ok(P.endpointLogistics(c).tags.includes('Motor vehicle tag at launch: no'));
+  assert.equal(P.endpointLogistics(white).road,'no-vehicle');assert.equal(P.endpointLogistics({...white,lat:45}).road,'unknown');assert.equal(P.tripLogistics(a,white).blocked,true);
+  const dest={...a,id:'D'};assert.equal(P.tripLogistics(a,dest).bothCars,true);
+  const input={floats:{A:{legs:[{to:'B',km:2},{to:'C',km:3},{to:'D',km:4},{to:white.id,km:5}]}},sitesById:{A:a,B:b,C:c,D:dest,[white.id]:white},hours:4};
+  assert.deepEqual(P.discoverFloats({...input,parkingOnly:true}).map(x=>x.to.id),['D']);assert.equal(P.discoverFloats(input).length,4);
+  assert.equal(P.tripLogistics({...a,lat:44.3,lon:-85.8,water:{name:'Pine River'}},b).restrictions[0].url,P.ACCESS_SOURCES.pine);
+  assert.equal(P.tripLogistics({...a,water:{name:'Pine River'}},b).restrictions.length,0);
+  assert.equal(P.tripLogistics({...a,water:{name:'Pere Marquette River'}},b).restrictions[0].url,P.ACCESS_SOURCES.pm);
+});
+
+test('planning uses Eastern wall time across DST, date-specific daylight and conservative duration',()=>{
+  assert.equal(P.easternTime('2027-03-14','02:30'),null);
+  assert.equal(P.easternTime('2027-11-07','01:30').toISOString(),'2027-11-07T05:30:00.000Z');
+  assert.equal(P.easternTime('2027-07-03','10:00').toISOString(),'2027-07-03T14:00:00.000Z');
+  assert.equal(P.easternTime('2027-02-30','10:00'),null);
+  assert.equal(P.nextSaturday(new Date('2026-12-14T20:00:00Z')),'2026-12-19');
+  const a={lat:44.66,lon:-84.71},b={lat:44.67,lon:-84.57};
+  const winter=P.datePlan(a,b,8,'2026-12-19','14:00'),summer=P.datePlan(a,b,8,'2027-07-03','14:00');
+  assert.equal(winter.state,'after-sunset');assert.equal(summer.state,'fits');
+  assert.equal(P.datePlan(a,b,2,'2026-12-19','04:00').state,'before-sunrise');
+  assert.equal(+summer.finish-+summer.start,4*3600000);
+});
+test('hourly weather needs full window coverage and both endpoints; missing is not zero',()=>{
+  const now=Date.parse('2026-12-14T12:00:00Z'),a={lat:44.66,lon:-84.71};
+  const plan=P.datePlan(a,a,4,'2026-12-14','10:00');
+  const row=(h,over={})=>({startTime:'2026-12-14T'+h+':00:00Z',endTime:'2026-12-14T'+(Number(h)+1)+':00:00Z',temperature:35,temperatureUnit:'F',windSpeed:'5 to 10 mph',windDirection:'NW',shortForecast:'Rain',probabilityOfPrecipitation:{value:40},...over});
+  const payload={properties:{updateTime:'2026-12-14T11:00:00Z',periods:[row('15'),row('16',{temperature:31,shortForecast:'Snow',probabilityOfPrecipitation:{value:70}})]}};
+  const w=P.weatherWindow(payload,plan,now);assert.equal(w.state,'complete');assert.equal(w.popMax,70);assert.equal(w.windMax,10);assert.equal(w.adverse,true);
+  assert.equal(P.compareWeather(w,w).tempMin,31);assert.equal(P.compareWeather(w,{state:'unavailable'}).state,'incomplete');
+  assert.equal(P.weatherWindow({...payload,properties:{...payload.properties,periods:[row('15')]}},plan,now).state,'incomplete');
+  assert.equal(P.weatherWindow({...payload,properties:{...payload.properties,periods:[row('15'),row('16',{probabilityOfPrecipitation:{value:null}})]}},plan,now).state,'partial');
+  assert.equal(P.weatherWindow(payload,P.datePlan(a,a,4,'2026-12-25','10:00'),now).state,'beyond');
+  assert.equal(P.weatherWindow(payload,plan,now+19*3600000).state,'past');
+  assert.equal(P.forecastUrl('https://api.weather.gov/gridpoints/APX/30,40/forecast/hourly'),true);
+  assert.equal(P.forecastUrl('https://api.weather.gov.evil.test/gridpoints/APX/30,40/forecast/hourly'),false);
+});
+
+test('saved trip export is self-contained, preserves parking zero/unknown and escapes external text',()=>{
+ const L=require('../public/michigan-paddling-map/trips/library.js');
+ const a={id:'A',name:'<script>alert(1)</script>',lat:44.6,lon:-84.6,kind:'carry-down',water:{name:'Au Sable River'},sources:['dnr'],publicAccess:'yes',details:{carParking:0,trailerParking:3,recreationPassport:'Yes'}};
+ const b={...a,id:'B',name:'B',lon:-84.58,sources:['osm'],details:{access:'yes'}};
+ const trip=L.snapshot({from:a,to:b,river:'Au Sable River',date:'2027-07-03',time:'10:00',miles:2,fast:'40 min',slow:'1 h',finish:'11 AM',daylight:'Daylight margin',logistics:P.tripLogistics(a,b),geometry:[[44.6,-84.6],[44.61,-84.59],[44.6,-84.58]],hazards:[],weather:{text:'Rain',observedAt:'2027-07-01T10:00:00Z'}});
+ assert.equal(trip.from.car,0);assert.equal(trip.to.car,null);assert.equal(trip.geometry.length,3);
+ const output=L.exportHtml([trip]);assert.match(output,/Historical snapshot, not live conditions/);assert.match(output,/0 vehicle-only spaces/);assert.match(output,/44\.60000, -84\.58000/);assert.match(output,/&lt;script&gt;/);assert.doesNotMatch(output,/<script|<img|<link/i);assert.match(output,/polyline/);assert.match(output,/OpenStreetMap contributors/);
+ assert.match(L.routeLink(trip),/date=2027-07-03&time=10%3A00/);
+ assert.notEqual(L.key('A','B','2027-07-03','10:00'),L.key('A','B','2027-07-04','10:00'));
+ assert.equal(L.snapshot({...trip,from:a,to:b,logistics:P.tripLogistics(a,b),geometry:[[44.6,-84.6],[99,-84.58]]}).geometry,null);
+});
+
+test('grounded intent cases parse exact constraints, reject ambiguity and retain unknowns',()=>{
+ const I=require('../public/michigan-paddling-map/intent.js');const ctx={rivers:['Au Sable River','North Branch Au Sable River','Manistee River','Pine River','Pere Marquette River'],today:'2026-12-14'};
+ const a=I.parse('Find a three-hour scenic float near Grayling',ctx);assert.deepEqual(a.problems,[]);assert.equal(a.hours,3);assert.equal(a.town.name,'Grayling');assert.equal(a.radiusMiles,25);assert.match(a.notes.join(' '),/Scenery/);
+ const b=I.parse('Find a northern Michigan river with public parking at both ends',ctx);assert.deepEqual(b.regions,['north-west','north-east']);assert.equal(b.parkingOnly,true);
+ const c=I.parse('Find a half-day wilderness float without recorded dams',ctx);assert.equal(c.hours,4);assert.equal(c.obstacles,'none-recorded');assert.match(c.notes.join(' '),/not a guarantee/);
+ const d=I.parse('Find a river suitable for my available time this Saturday',ctx);assert.equal(d.date,'2026-12-19');assert.equal(d.hours,null);assert.deepEqual(d.problems,[]);
+ assert.equal(I.parse('90 minutes on the Manistee River tomorrow at 9 am',ctx).hours,1.5);
+ assert.equal(I.parse('90 minutes on the Manistee River tomorrow at 9 am',ctx).time,'09:00');
+ assert.equal(I.parse('North Branch Au Sable River',ctx).river,'North Branch Au Sable River');
+ assert.ok(I.parse('near Atlantis',ctx).problems.length);assert.ok(I.parse('near Grayling or Gaylord',ctx).problems.length);assert.ok(I.parse('free parking near Grayling',ctx).problems.length);assert.ok(I.parse('two hour overnight float',ctx).problems.length);assert.ok(I.parse('three to four hours',ctx).problems.length);assert.ok(I.parse('3–4 hours',ctx).problems.length);assert.deepEqual(I.parse('within 3 hours',ctx).problems,[]);assert.equal(I.parse('within 3 hours',ctx).hours,3);assert.ok(I.parse('not near Gaylord',ctx).problems.length);
+ const item={from:{lat:44.66,lon:-84.71,publicAccess:'yes'},to:{publicAccess:'yes'},river:'Au Sable River',miles:5,region:'north-east',hazards:0,logistics:{bothCars:true}};
+ assert.equal(I.match(item,a,P.distanceKm),true);assert.equal(I.match({...item,miles:6.1},a,P.distanceKm),false);
+ assert.equal(I.match({...item,from:{...item.from,lat:46}},a,P.distanceKm),false);
+ assert.equal(I.match({...item,hazards:null},c,P.distanceKm),false);assert.equal(I.match({...item,hazards:1},c,P.distanceKm),false);assert.equal(I.match(item,c,P.distanceKm),true);
+ assert.equal(I.match({...item,logistics:{bothCars:false}},b,P.distanceKm),false);
 });

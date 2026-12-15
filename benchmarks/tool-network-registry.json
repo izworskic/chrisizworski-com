@@ -5865,6 +5865,46 @@
       }
     },
     {
+      "id": "full-moon",
+      "name": "Full Moon Tonight: Will You See It?",
+      "canonical": "https://chrisizworski.com/full-moon/",
+      "aliases": [],
+      "kind": "focused-live-acquisition",
+      "cluster": "nature-night-sky",
+      "primaryIntent": "Full moon tonight and the next full moon for any U.S. town: moonrise time and direction, the NWS cloud forecast while the moon is up, names and dates, and historical clear-sky odds for each full moon",
+      "seasons": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "geographies": [
+        "united-states",
+        "global"
+      ],
+      "personas": [
+        "sky-watcher",
+        "photographer",
+        "family"
+      ],
+      "networkRole": "destination",
+      "searchTreatment": {
+        "status": "launch",
+        "note": "Owner-directed moon tool. Owns full moon tonight, next full moon, moonrise and full moon name intent; hands off aurora and meteor timing to their own tools."
+      },
+      "searchEvidence": {
+        "status": "not-measured"
+      }
+    },
+    {
       "id": "black-ice-tonight",
       "name": "Black Ice Tonight?",
       "canonical": "https://chrisizworski.com/black-ice-tonight/",
@@ -7834,6 +7874,51 @@
       "searchEvidence": {
         "status": "not-measured",
         "note": "Documented waterfront decision; private query demand, local reception and search outcomes not measured."
+      },
+      "measurement": {
+        "product": "After indexing, assess discovery, engagement and revenue privately at 28/60/90 days.",
+        "privacy": "No new stored personal identifiers, device coordinates or vessel searches."
+      }
+    },
+    {
+      "id": "green-bay-freighter-watch",
+      "name": "Green Bay Freighter Watch",
+      "canonical": "https://chrisizworski.com/green-bay-freighter-watch/",
+      "aliases": [],
+      "kind": "focused-live-acquisition",
+      "cluster": "great-lakes-shipping",
+      "primaryIntent": "Find recent commercial ship reports in the lower Fox River and southern Green Bay, distinguish declared destinations, compare official arrival records and river-mouth webcam, and choose public waterfront viewing spots with seasonal access information.",
+      "seasons": [
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "geographies": [
+        "wisconsin",
+        "green-bay",
+        "fox-river",
+        "lake-michigan",
+        "great-lakes"
+      ],
+      "personas": [
+        "ship-watcher",
+        "visitor"
+      ],
+      "networkRole": "supporting-destination",
+      "searchTreatment": {
+        "status": "active",
+        "note": "Distinct Fox River shipping and downtown-versus-river-mouth viewing decision. Existing authorized lake-wide AIS contract; no new provider, arrival forecast, bridge lift or inferred cargo."
+      },
+      "searchEvidence": {
+        "status": "not-measured",
+        "note": "Documented viewing and arrivals intent; query demand, local reception and search outcomes not measured."
       },
       "measurement": {
         "product": "After indexing, assess discovery, engagement and revenue privately at 28/60/90 days.",
@@ -11099,6 +11184,30 @@
       "reason": "The shortest day falls in Christmas week, when the White Christmas odds are the other seasonal question."
     },
     {
+      "from": "full-moon",
+      "to": "national-aurora",
+      "type": "decision-next",
+      "strength": "optional",
+      "surface": "night-sky",
+      "reason": "A bright moon washes out a faint aurora, so moon watchers checking a clear night can see the aurora chance for the same sky."
+    },
+    {
+      "from": "full-moon",
+      "to": "days-getting-longer",
+      "type": "decision-next",
+      "strength": "optional",
+      "surface": "sky-and-light",
+      "reason": "The same visitor timing moonrise against sunset often wants the season's daylight for the same town."
+    },
+    {
+      "from": "full-moon",
+      "to": "detroit-sunset",
+      "type": "decision-next",
+      "strength": "optional",
+      "surface": "evening-light",
+      "reason": "Full moons rise near sunset, so Detroit visitors planning a moonrise photo can plan the riverfront sunset window too."
+    },
+    {
       "from": "black-ice-tonight",
       "to": "snow-day-calculator",
       "type": "decision-next",
@@ -11321,6 +11430,30 @@
       "strength": "optional",
       "surface": "milwaukee-freighter-watch",
       "reason": "Explore a different Wisconsin ship-watching destination and its own local report context."
+    },
+    {
+      "from": "ship-tracker",
+      "to": "green-bay-freighter-watch",
+      "type": "regional-handoff",
+      "strength": "strong",
+      "surface": "great-lakes-shipping",
+      "reason": "Inspect recent Fox River and southern bay reports and compare official arrival records."
+    },
+    {
+      "from": "green-bay-freighter-watch",
+      "to": "ship-tracker",
+      "type": "broader-tracking",
+      "strength": "optional",
+      "surface": "green-bay-freighter-watch",
+      "reason": "Follow commercial vessels elsewhere across the Great Lakes."
+    },
+    {
+      "from": "green-bay-freighter-watch",
+      "to": "milwaukee-freighter-watch",
+      "type": "sibling-river-watch",
+      "strength": "optional",
+      "surface": "green-bay-freighter-watch",
+      "reason": "Compare another working Wisconsin port and public shore viewing choices."
     }
   ],
   "cannibalizationGroups": [

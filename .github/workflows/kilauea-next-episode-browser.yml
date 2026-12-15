@@ -1,0 +1,50 @@
+name: Kilauea Live next-episode browser QA
+# Renders Kīlauea Live at 390 and 1366 px with the USGS update stubbed from a fixture (Dec 13, 2026) and the
+# forecast engine served from national-outdoor-core main. Checks the next-episode section, the trip-date answer,
+# the outage state and that the old Episode Watch address redirects here. Screenshots go to the job log.
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'public/synced-national-tools/kilauea-live/**'
+      - 'scripts/verify-kilauea-next-episode-browser.cjs'
+      - 'tests/fixtures/kilauea/**'
+      - '.github/workflows/kilauea-next-episode-browser.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  chromium:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: izworskic/national-outdoor-core
+          ref: main
+          path: .core
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install isolated browser runner
+        run: |
+          mkdir -p /tmp/kne-playwright
+          npm install --prefix /tmp/kne-playwright --no-save --ignore-scripts playwright@1.58.2
+          echo "NODE_PATH=/tmp/kne-playwright/node_modules" >> "$GITHUB_ENV"
+          echo "CHROME_PATH=$(command -v google-chrome || command -v chromium-browser)" >> "$GITHUB_ENV"
+      - name: Phone and desktop render, trip dates, outage state, redirect
+        env:
+          CORE_ASSETS: ${{ github.workspace }}/.core/public/assets
+        run: node scripts/verify-kilauea-next-episode-browser.cjs
+      - name: Preserve screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: kilauea-next-episode-browser
+          path: artifacts/kilauea-next-episode
+          retention-days: 7
+          if-no-files-found: warn

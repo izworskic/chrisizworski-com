@@ -45,3 +45,10 @@ test('searches and "Near me" list their launches as buttons, so the map is not t
   assert.match(app, /function listResults\(/);
   assert.match(app, /class="result"/);
 });
+
+test('river guide surfaces have distinct canonical ownership and static route links',()=>{
+ const names=['jordan-river','rifle-river','betsie-river','muskegon-river','grand-river'];
+ const sitemap=fs.readFileSync(path.join(root,'public/sitemap.xml'),'utf8');
+ for(const name of names){const url='/michigan-paddling-map/'+name+'/';const page=fs.readFileSync(path.join(root,'public',url,'index.html'),'utf8');assert.ok(page.includes('rel="canonical" href="https://chrisizworski.com'+url+'"'));assert.ok(sitemap.includes('https://chrisizworski.com'+url));assert.ok(html.includes('href="'+url+'"'));assert.match(page,/\?site=[^"]+&amp;to=/);assert.match(page,/reported car spaces/i);assert.match(page,/not a safety rating/);assert.match(page,/#person/);assert.ok(page.match(/<title>(.*?)<\/title>/)[1].replace(/&amp;/g,'&').length<=60);assert.equal((page.match(/<h1[ >]/g)||[]).length,1);}
+ for(const url of ['au-sable-river','michigan-paddling/manistee-river']){const page=fs.readFileSync(path.join(root,'public',url,'index.html'),'utf8');assert.match(page,/id="atlas-floats"/);assert.ok(page.includes('https://chrisizworski.com/'+url+'/'));}
+});

@@ -1,0 +1,5 @@
+'use strict';
+const {test}=require('node:test'),assert=require('node:assert/strict'),V=require('../lib/saginaw-visit-association.cjs');
+test('short gaps can exclude a gate touch only under an explicit speed bound',()=>{assert.equal(V.couldTouch({km:1,t:0},{km:1,t:60000},0,1),false);assert.equal(V.couldTouch({km:1,t:0},{km:1,t:600000},0,1),true);assert.equal(V.couldTouch({km:.03,t:0},{km:1,t:60000},0,1),true);});
+test('unknown or nonmonotonic observations fail open to uncertainty',()=>{assert.equal(V.couldTouch(null,{km:1,t:60000},0,1),true);assert.equal(V.couldTouch({km:1,t:60000},{km:1,t:0},0,1),true);});
+test('actual retained corpus never activates forecasts from candidate associations',()=>{const r=V.analyze(require('../scripts/read-saginaw-continuous-cohort.cjs').read());assert.equal(r.forecastEnabled,false);assert.ok(r.candidates.length>0);assert.ok(r.candidates.every(x=>x.forecastEligible===false&&x.observedFixes>0&&x.durationBracketMinutes[0]>=0));console.log('VISIT_ASSOCIATION_RESEARCH '+JSON.stringify({count:r.candidates.length,associations:r.associations,targetEvidence:r.targetEvidence,censored:r.censored}));});

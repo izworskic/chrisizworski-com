@@ -253,3 +253,8 @@ test('normalsByDay groups every gauge by calendar date and skips malformed rows'
   assert.deepEqual(out['12-14'], { date: '12-14', gauges: { '04136000': [10, 20, 30, 40, 50, 30], '04137005': [1, 2, 3, 4, 5, 12] } });
   assert.deepEqual(Object.keys(out['12-15'].gauges), ['04136000']);
 });
+
+test('logistics source tags remain raw evidence, not a road access promise',()=>{
+  const {sites}=parseOverpass({elements:[{type:'node',id:99,lat:44.65,lon:-84.13,tags:{canoe:'egress',access:'yes',motor_vehicle:'no',opening_hours:'sunrise-sunset','access:conditional':'no @ (winter)',seasonal:'yes'}}]});
+  assert.equal(sites[0].publicAccess,'yes');assert.equal(sites[0].details.motorVehicle,'no');assert.equal(sites[0].details.openingHours,'sunrise-sunset');assert.equal(sites[0].details.accessConditional,'no @ (winter)');assert.equal(sites[0].details.seasonal,'yes');
+});

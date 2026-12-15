@@ -11,7 +11,7 @@ const html = 'public/saginaw-river-ship-watch/index.html';
 const files = [html, 'public/saginaw-river-ship-watch/corridor.json', 'public/assets/ship-watch-live-map.js', 'public/assets/ship-watch-live-map.css',
   'public/assets/seaway-vessel-icons.js', 'public/assets/soo-vessel-icons.css', 'public/assets/ais-movement.js', 'public/assets/saginaw-ship-evidence.js',
   'public/assets/leaflet-1.9.4.js', 'public/assets/leaflet-1.9.4.css'];
-const newFiles = ['public/assets/saginaw-river-line.js', 'public/assets/saginaw-river-watch.js', 'public/assets/saginaw-river-watch.css'];
+const newFiles = ['public/assets/saginaw-river-line.js', 'public/assets/saginaw-river-watch.js', 'public/assets/saginaw-river-watch.css', 'public/assets/saginaw-river-passage.js', 'public/assets/saginaw-river-passage-ui.js'];
 const task = 'Find out whether a freighter is on the Saginaw River now, where it is by river mile, which Bay City drawbridges it still has to pass and whether it will reach downtown, then pick a park to watch from.';
 const packet = startImprovement({root, slug: 'bay-city-river-line', owner: 'saginaw-river-ship-watch', question: task, baseline, files, newFiles}, registry);
 const run = packet.run, snapshot = JSON.parse(packet.files['baseline.json']);
@@ -44,7 +44,7 @@ run.concepts = [
 run.design = {conceptId: 'river-line-first', reviewer: 'Implementing agent, owner-directed task, 2026-12-04; independent visual review outstanding', rationale: 'Watchers are the core audience and the line explains why ships often never reach downtown. The board would show guessed bridge state to drivers.'};
 run.scenarios = [
   {id: 'river-position-answer', role: 'improvement', journey: 'Open the page with one upbound ship on the river.', input: 'Fixed clock 2026-02-10 15:00Z; synthetic upbound fixture at 43.6085,-83.8835, 230 degrees, 4.2 kn.', expected: 'Answer names the ship, mile 4.5, heading upriver and the Central Michigan Railroad Bridge as next.'},
-  {id: 'downtown-reach', role: 'improvement', journey: 'Same page state.', input: 'Same fixture plus an inbound ship in Saginaw Bay reporting BAY CITY MI.', expected: 'Answer says the ship has not reached downtown because every dock is below Wenonah Park, and lists the inbound ship.'},
+  {id: 'downtown-reach', role: 'improvement', journey: 'Same page state.', input: 'Same fixture plus an inbound ship in Saginaw Bay reporting BAY CITY MI.', expected: 'Answer says the latest report is below downtown and mapped docks are below Wenonah Park; lists the bay destination and a separate park-specific approach decision.'},
   {id: 'bridge-rule-today', role: 'improvement', journey: 'Read the bridge rules section.', input: 'Fixed winter clock.', expected: 'Shows the 12-hour advance-notice rule dated February 10.'},
   {id: 'live-map-selection', role: 'preservation', journey: 'Select the local ship marker on the live map.', input: 'Same fixture.', expected: 'Inspector shows the selected ship.'},
   {id: 'shore-and-identity', role: 'preservation', journey: 'Load without JavaScript.', input: 'JavaScript disabled.', expected: 'Canonical intact and public park search links present.'},

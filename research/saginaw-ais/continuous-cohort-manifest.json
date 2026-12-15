@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "sourceRun": 49438120977,
+  "sourceJob": 152181038743,
+  "artifact": 16832691294,
+  "originalSourceManifestSha256": "468c39708f86bb8720d687c03c65dead772b330d59f6cbb9d36b0632886f3c26",
+  "cohorts": [
+    {
+      "dir": "restored",
+      "rows": 62791,
+      "sha256": "0a509995fc9dfb9cdc9ba1850e86258cc6d5ecdf3d7de42b881a0ab571e21d95",
+      "chunks": 235
+    },
+    {
+      "dir": "continuous",
+      "rows": 46071,
+      "sha256": "81db4de85180daf4bdb18556676b565b075ced393f63fda41cbeb1b3c47a2d1d",
+      "chunks": 172
+    }
+  ],
+  "expectedDays": 79,
+  "firstBatch": "batch-2025-v1-cargo-cohort.json.gz",
+  "restoredSourceProvenance": "batch-2025-v2-event-evidence.json",
+  "continuousDates": {
+    "from": "2025-07-17",
+    "through": "2025-08-13"
+  },
+  "missingDates": [],
+  "limits": "Retained exact regional filtered rows for 70 days and cargo-coded cohort for first nine. No full closed visits or validated forecasts."
+}

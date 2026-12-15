@@ -1,7 +1,7 @@
 {
   "schema": "paddle-sites/v1",
-  "generatedAt": "2026-12-14T22:33:54.138Z",
-  "buildSeconds": 614,
+  "generatedAt": "2026-12-15T02:23:09.653Z",
+  "buildSeconds": 183,
   "osm": {
     "stale": false
   },
@@ -72,7 +72,8 @@
       "sitesPlaced": 793,
       "hazardsPlaced": 302,
       "putInsWithTakeOuts": 564,
-      "legs": 4384
+      "legs": 4384,
+      "tracedPutIns": 564
     }
   },
   "floats": {
@@ -472,6 +473,7 @@
     "water-trails.geojson",
     "normals/<gaugeId>.json",
     "normals-day/<MM-DD>.json",
-    "floats.json"
+    "floats.json",
+    "float-geometry/<00-31>.json"
   ]
 }

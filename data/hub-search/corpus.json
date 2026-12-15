@@ -511,16 +511,6 @@
    "href": "/national-tools/mauna-kea-tonight/"
   },
   {
-   "id": "kilauea-episode-watch",
-   "title": "Kīlauea Next Episode Watch",
-   "tags": "kilauea kīlauea eruption episode fountaining lava forecast window usgs hvo halemaumau summit weather big island hawaii hawaiʻi",
-   "place": "Hawaiʻi Volcanoes National Park · Hawaiʻi",
-   "kind": "Eruption timing",
-   "description": "See whether Kīlauea is erupting and when the next lava fountaining episode is forecast, with the USGS window, summit weather by the hour and how often episodes have started.",
-   "months": "1,2,3,4,5,6,7,8,9,10,11,12",
-   "href": "/national-tools/kilauea-episode-watch/"
-  },
-  {
    "id": "haleakala-sunrise",
    "title": "Haleakalā Sunrise Conditions & Planner",
    "tags": "live destination decision haleakala maui hawaii sunrise summit weather reservation hawaii maui haleakala sunrise summit weather reservation volcano island big island kilauea eruption lava hvo",
@@ -1061,6 +1051,16 @@
    "description": "Recent Milwaukee harbor and nearby lake ship reports, official port tracker, harbor cameras and public lakefront viewing spots.",
    "months": "3,4,5,6,7,8,9,10,11,12",
    "href": "/milwaukee-freighter-watch/"
+  },
+  {
+   "id": "green-bay-freighter-watch",
+   "title": "Green Bay Freighter Watch",
+   "tags": "boating planning freighters ship watch great-lakes ais wisconsin green bay fox river metro boat launch lake michigan webcam",
+   "place": "",
+   "kind": "River ship watch",
+   "description": "Recent Fox River and southern Green Bay ship reports, official arrivals, river-mouth webcam and public viewing locations.",
+   "months": "3,4,5,6,7,8,9,10,11,12",
+   "href": "/green-bay-freighter-watch/"
   },
   {
    "id": "mackinac-bridge-ship-watch",
@@ -2171,6 +2171,16 @@
    "description": "How much daylight your town has gained since the shortest day, how much tomorrow adds, the earliest sunset and latest sunrise, and the dates sunset gets back to 5:30 and 6 p.m. Works for any place, including the UK, Canada and Australia.",
    "months": "11,12,1,2",
    "href": "/days-getting-longer/"
+  },
+  {
+   "id": "full-moon",
+   "title": "Full Moon Tonight: Will You See It?",
+   "tags": "sky moon full-moon astronomy night weather clouds photography",
+   "place": "",
+   "kind": "Forecast + history",
+   "description": "Tonight's moon for your town with moonrise time and direction, the National Weather Service cloud forecast for the hours the moon is up, and the next full moon's name and date. For each full moon, how often it has been clear on the evening it rose, from 20 years of airport weather reports.",
+   "months": "1,2,3,4,5,6,7,8,9,10,11,12",
+   "href": "/full-moon/"
   },
   {
    "id": "snowmobile",

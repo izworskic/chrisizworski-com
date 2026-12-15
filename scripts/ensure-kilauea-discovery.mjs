@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 const KILAUEA_URL='https://chrisizworski.com/national-tools/kilauea-live/';
 const KILAUEA_NAME='Kīlauea Live';
 const KILAUEA_IMAGE='https://d9-wret.s3.us-west-2.amazonaws.com/assets/palladium/production/s3fs-public/media/images/Image_-_2026-08-25T123538.343.jpg';
-const MODIFIED='2026-09-28';
+const MODIFIED='2026-12-14';
 const TITLE='Kīlauea Live: Should You Go Now? | Chris Izworski';
 const SOCIAL_TITLE='Kīlauea Live: Should You Go Now?';
 const DESCRIPTION='Check Kīlauea eruption activity, Hawaiʻi Volcanoes National Park access, summit weather, air conditions and the best public viewpoint before you drive.';
