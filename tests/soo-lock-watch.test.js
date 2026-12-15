@@ -289,3 +289,73 @@ test('normal dates and sources are present in the HTML even without a script or 
   assert.match(info,/3833525\/soo-locks-visitor-center/);
   assert.doesNotMatch(html,/OPEN · day|CLOSED · reopens|Checking navigation season dates|Off-season traffic drops to zero/);
 });
+
+test('an hour for one named approach never switches to another ship or extends the visit', () => {
+  const d = data(NOV);
+  const chosen = (target, startOffset = 0) => core.plan({data:d, now:NOV, target, startOffset, stay:60});
+  const early = chosen('366972000');
+  assert.equal(early.best, null);
+  assert.equal(early.ships.length, 3);
+  assert.equal(early.suggestion.id, '366972000');
+  assert.equal(early.suggestion.stay, 60);
+  const fit = chosen('366972000', early.suggestion.startOffset);
+  assert.equal(fit.best.id, '366972000');
+  assert.equal(fit.best.accessibleMinutes, 60);
+  assert.equal(chosen('366972000', 240).suggestion, undefined);
+  assert.equal(chosen('316001234').suggestion, undefined);
+  assert.match(chosen('366971370', 30).headline, /already in a chamber/);
+  assert.equal(chosen('366971370', 30).suggestion, undefined);
+  assert.equal(chosen('').best.id, '366971370');
+  const prefs = require('../public/assets/soo-visit-memory').create({startOffset:120,stay:60}, NOV);
+  assert.equal(prefs.prefs.stay, 60);
+});
+
+test('expired, missing, future and failed estimates cannot make a named recommendation', () => {
+  const d = data(NOV);
+  const check = (opts={}) => core.plan({data:d, now:NOV, target:'366972000', startOffset:120, ...opts});
+  assert.equal(check().best.id, '366972000');
+  assert.equal(check({failed:true}).status, 'unavailable');
+  assert.equal(check({now:Date.parse('2027-02-01T14:00:00Z')}).status, 'season-closed');
+  const ship = d.nextShip.candidates[0];
+  for (const seen of [iso(NOV,-16), iso(NOV,1), '']) {
+    ship.seen = seen;
+    assert.equal(check().status, 'stale-reports');
+    assert.equal(check().best, null);
+  }
+  ship.seen = iso(NOV,-1);
+  ship.window.end = iso(NOV,-1);
+  assert.equal(check().target, undefined);
+  d.nextShip.candidates.shift();
+  assert.equal(check().suggestion, undefined);
+  assert.equal(check().best, null);
+});
+
+// Owner request: keep the existing search questions and their answers, including
+// the visible questions that are not duplicated in FAQPage. A deliberate editorial
+// update should review these against cab87f86, not just replace a digest.
+test('Soo schedule retains the original headings, navigation, search metadata and complete answers', () => {
+  const {createHash} = require('node:crypto');
+  const html = fs.readFileSync(path.join(__dirname,'../public/soo-locks/index.html'),'utf8');
+  const digest = text => createHash('sha256').update(text.replace(/\s+/g,' ').trim()).digest('hex');
+  const headings = html.match(/<h[1-6]\b[^>]*>[\s\S]*?<\/h[1-6]>/g);
+  const faq = html.match(/<h2 class="sh">Common Questions<\/h2>[\s\S]*?How many locks are there at the Soo\?<\/h3><p>[^]*?<\/p>/)[0];
+  const metadata = html.match(/<title>.*?<\/title>|<meta (?:name|property)="(?:description|og:[^"]+|twitter:[^"]+|robots)"[^>]+>|<link rel="canonical"[^>]+>/g);
+  const schema = [...html.matchAll(/<script type="application\/ld\+json">([^]*?)<\/script>/g)].map(m=>JSON.parse(m[1]));
+  const structured = schema.find(s=>s['@type']==='FAQPage');
+  const schedule = html.match(/<section class="schedule-answer"[^]*?<\/section>/)[0];
+  const navigation = html.match(/<div class="header">[^]*?<\/div>\s*<div class="nav">[^]*?<\/div>/)[0];
+  assert.equal((faq.match(/class="faq-q"/g)||[]).length, 9);
+  assert.equal(structured.mainEntity.length, 8);
+  const locked = {headings:headings.join(' '), faq, schema:JSON.stringify(structured), metadata:metadata.join(' '), schedule, navigation};
+  const expected = {
+    "headings": "4689148f67f23ea7052c3bcf1149c44151d4a3cc8f0e624623d860e335b0a4c1",
+    "faq": "da22a9e71897c11a15e1bd2660c1cd0036bf8fcb53c78f136b39a8ca592ebccc",
+    "schema": "e64a3368697d718b642dd05155ca6b4fb838eff22f8b1bceda8c2627cee9e950",
+    "metadata": "72a177dfb15c872600184839d907447bd1f72356a2f9f0671db209ff13b57290",
+    "schedule": "4f3de172ed5e7f3756ca6f3e49a9d9b97fd3724a6d6dff45d12e95d846afadad",
+    "navigation": "8ed10746ed463dbbc0f5060a0e6b16f9ee011ca8a0b2e8dbdcaf737b6db4e219"
+  };
+  for (const [surface, content] of Object.entries(locked)) {
+    assert.equal(digest(content), expected[surface], surface + ' changed');
+  }
+});

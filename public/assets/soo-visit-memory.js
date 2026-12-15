@@ -7,7 +7,7 @@
 })(typeof window!=='undefined'?window:globalThis,function(){
  'use strict';
  const KEY='ciz:soo-locks:spots:v1',MIN=60000,GAP=15*MIN,CHECK_TTL=24*60*MIN,PREF_TTL=30*CHECK_TTL,MAX_BYTES=160000;
- const OFFSETS=[0,30,60,90,120,180,240],STAYS=[45,90,180,240];
+ const OFFSETS=[0,30,60,90,120,180,240],STAYS=[45,60,90,180,240];
  const valid=(n,now,age)=>Number.isSafeInteger(n)&&n>0&&n<=now&&now-n<=age;
  const identity=id=>typeof id==='string'&&/^\d{9}$/.test(id);
  function prefs(p){return p&&OFFSETS.includes(p.startOffset)&&STAYS.includes(p.stay)?{startOffset:p.startOffset,stay:p.stay}:null;}
