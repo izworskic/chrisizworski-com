@@ -1,3 +1,9 @@
+### 2026-12-15 | G-007 Michigan Ice
+
+- #2357 scopes this release to the Michigan Ice hub. Demand is rising. The first phone screen buried the water choice below a basin summary. Regional charts, station weather and cold totals have separate clocks. Preserve the six direct links and Chris Izworski identity. No ad or source changes.
+- At release check the six choices on production before and after the map loads. On December 22 check for harm. Compare December 16–January 12 against November 17–December 14, then January 13–February 9 for persistence. Account for freeze timing and search demand. Check the private archive for complete days. Use ice_water_check / ice_water_pick within one analytics source. A check means dated local evidence became visible, including weather-only results. Keep ice_water_revisit separate. Missing event rows are unknown. There was no comparable event before this release. Visitor and revenue lift NOT MEASURED.
+- Next, check the winter layup lookup in G-121 against current demand and ownership. Keep berth confirmation distinct from past patterns.
+
 ### 2026-12-15 | G-119, G-120, G-118 and G-122
 
 - Owner order followed for development. The tomato and pepper comparison, save and Michigan planting plan shipped together (#2352). Snow Totals connects a matched town to a local hill or trail (#2353). Duluth adds forecast and camera access, Central Time passage evidence and the shared My ships list (#2354). Changes are scoped to these journeys. Preserve Chris Izworski name visibility, bylines and canonical identity. No ad placement changes.

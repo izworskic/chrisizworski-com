@@ -16,7 +16,7 @@ ICE_ROOT_DATE_MODIFIED = "2026-11-23" # Region descriptions revised for current-
 # only corrects stamps FORWARD, so an overstated date would never be walked back.
 ICE_SUBPAGE_DATE_MODIFIED = "2026-10-24"
 ICE_HISTORY_DATE_MODIFIED = "2026-11-25"  # Only the history page changes this date.
-ICE_HUB_DATE_MODIFIED = "2026-12-09"  # Hub typical lake freeze dates (USGS); region stamps untouched.
+ICE_HUB_DATE_MODIFIED = "2026-12-15"  # Local chooser on the hub. Region content is unchanged.
 ICE_HUB_SEARCH_PREVIEW = {
     "url": "https://chrisizworski.com/assets/visual-discovery/michigan-ice-social.jpg",
     "type": "image/jpeg",
@@ -397,9 +397,9 @@ def build_index():
         f'<p>{r["blurb"][:210]}...</p></div>' for r in REGIONS)
 
     water_picker = "".join(
-        f'<a href="/michigan-ice/regions/{r["slug"]}.html" data-seasonal-action="open-water" '
+        f'<a href="/michigan-ice/regions/{r["slug"]}.html" data-water="{r["slug"]}" data-seasonal-action="open-water" '
         f'data-seasonal-persona="water-specific-angler" data-seasonal-placement="water-picker">'
-        f'{r["short"]}</a>' for r in REGIONS)
+        f'<span>{r["short"]}</span><small>{"Regional chart" if r["lake"] else "Weather only"}</small></a>' for r in REGIONS)
 
     comparison_rows = "".join(
         f'<tr><td><a href="/michigan-ice/regions/{r["slug"]}.html">{r["short"]}</a></td>'
@@ -419,8 +419,21 @@ def build_index():
     )
 
     body = (
-        header("/") +
+        header("/", "Nov–Mar") +
         '<h1 class="page-title">Michigan ice conditions today</h1>'
+        '<section class="seasonal-water-picker" id="water-picker" data-seasonal-module="ice-water-picker" '
+        'aria-labelledby="water-picker-title" data-no-ads>'
+        '<div class="water-prompt"><h2 id="water-picker-title">Choose your water</h2>'
+        '<a href="https://chrisizworski.com/chris-izworski/" rel="author">By Chris Izworski</a></div>'
+        '<div class="water-options">' + water_picker + '</div>'
+        '<div class="water-detail" id="water-detail" hidden>'
+        '<div role="status" aria-live="polite" aria-atomic="true" id="water-reading"></div>'
+        '<div class="water-actions"><a id="water-full">Full report →</a>'
+        '<button id="water-map" type="button" hidden>Show on map</button>'
+        '<button id="water-save" type="button">Remember here</button></div>'
+        '<div id="water-feedback" role="status"></div></div>'
+        '<p class="water-limit"><strong>No ice is safe ice.</strong> Charts show surface cover. '
+        'Air temperatures cannot tell you ice thickness or strength.</p></section>'
         '<p class="lede" id="ice-current-answer"><strong>Michigan\'s ice-tracking season runs November through '
         'March.</strong> During that window, this report updates accumulated freezing degree days, nearby weather, '
         'and NOAA Great Lakes ice cover across six waters. From April through October, it reports off season rather '
@@ -449,11 +462,7 @@ def build_index():
         '<p style="margin:0;font-size:16px" id="the-read">Loading current conditions.</p>'
         '<p class="note" style="margin-top:10px" id="read-stamp"></p></div>'
 
-        '<section class="seasonal-water-picker" id="water-picker" data-seasonal-module="ice-water-picker" '
-        'aria-labelledby="water-picker-title"><div class="seasonal-water-picker__head">'
-        '<h2 id="water-picker-title">Go straight to your water</h2>'
-        '<p>Each page states what is observed and what is only inferred.</p></div>'
-        '<div class="seasonal-water-picker__links">' + water_picker + '</div></section>'
+        '<div id="ice-map-slot"></div>'
 
         + '<p class="note"><a href="/michigan-ice-caves/">Michigan ice caves &amp; frozen waterfalls: are they formed yet?</a> Compare Eben, mainland Grand Island views and winter waterfalls; weather is separate from confirmed formation.</p>'
         + top_stats() +
@@ -555,7 +564,8 @@ def build_index():
         "Michigan Ice Report: Ice Cover Today | Chris Izworski",
         "Michigan ice report today for Saginaw Bay, Houghton Lake, Lake St. Clair and three more waters: "
         "season cold vs normal, NOAA ice cover and live wind.",
-        url, ld, search_preview=ICE_HUB_SEARCH_PREVIEW) + body)
+        url, ld, search_preview=ICE_HUB_SEARCH_PREVIEW,
+        extra_css=(ROOT / "scripts" / "ice" / "water-picker.css").read_text()) + body)
 
 
 def build_safety():

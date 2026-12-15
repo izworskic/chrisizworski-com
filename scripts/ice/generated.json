@@ -1,15 +1,15 @@
 {
   "files": {
-    "freezing-degree-days.html": "c77f59d04b36d5fa6c25999dcbe3b67df5751e6bd05be44a6cb8c524d55a23e5",
-    "ice-cover-history.html": "5a19e482f2429082d3878d1951e5da7e5a8720a8a543d6c20fceb9026f4b2379",
-    "ice-safety.html": "5d787e8021888a239b2ca6f0ce1a36e211e8ee6de305441a18931d29e8821b8f",
-    "index.html": "608fc3b1d9ae7583376d8011f06d5aa8493c9e1d42c40e01b49b80ba98aa78f0",
-    "regions/burt-mullett.html": "48544d9dc40bc4a27fef88c9cf05f41ab439bcc1fffa1074ffc21178a1ce668a",
-    "regions/grand-traverse-bay.html": "b63958732bc625be880e2bcf457b67003b0837b3233242587093780f203edc5f",
-    "regions/houghton-lake.html": "2f3a417285b38bc3cd6a2b070f1d21d645bf8dbab04736e3c7bfdef899f8fd0c",
-    "regions/lake-st-clair.html": "0d9639356ec7e5b26ed1cd7a20b63da3e09077a6f0ac0834f20def115c7dbe7e",
-    "regions/little-bay-de-noc.html": "a30dbafaad9c77b7735c039766f92e57ee2ed0785ed31d1c3483f77d47c978f7",
-    "regions/saginaw-bay.html": "ef27773b70ddce0f300d472e79d16865236585ec71bc2b977bd09e5c92f6ba06"
+    "freezing-degree-days.html": "12b3f92ef1d54d27401c68c4e835b1451d7c95ff5cd8d267cb2181c44a9609b0",
+    "ice-cover-history.html": "8e8e4171e9250092db6588943393f614a58464c27f43616026d5283d23565050",
+    "ice-safety.html": "a23d44efcd9959708af79b8799c9f82fdb3ecd0f6c949d196ca02adced459043",
+    "index.html": "2496efb30a130eec38e663a8fd36487ab8409a8d1aadf3446e804e0cdccd8f48",
+    "regions/burt-mullett.html": "b3aef18178d5cd999b498b9908c78569e6e2594387bd95cc68927567d92671e5",
+    "regions/grand-traverse-bay.html": "5307d3a1e349e28b847e21b6d52fbd142a5bdf0d75c3cbabb8e15e1edb0c835f",
+    "regions/houghton-lake.html": "d5cdbf2f2b5fb84b584996875fae9bb8143aacf7cc07ebf96dd55afd3b11ac29",
+    "regions/lake-st-clair.html": "d5055f121c67c59d1537e340f9729194b8d81e956045f489646a64336e342a67",
+    "regions/little-bay-de-noc.html": "c0955f65f40a59c567b406010ff79dc5fc1a2c7601f7ebec63b7ed69c2f2192c",
+    "regions/saginaw-bay.html": "bf6e419f16a4f38af4995cfffec992c9a399cae09d714aec90af0f792308c33a"
   },
   "outputDir": "public/michigan-ice"
 }

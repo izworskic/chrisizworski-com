@@ -78,6 +78,7 @@
         var wd = o.windDirection && o.windDirection.value;
         return {
           region: region, ok: true,
+          celsius: Number.isFinite(t) && o.temperature.unitCode === 'wmoUnit:degC',
           tempF: (t === null || t === undefined) ? null : cToF(t),
           windMph: (ws === null || ws === undefined) ? null : msToMph(ws),
           windDir: (wd === null || wd === undefined) ? null : wd,
@@ -227,7 +228,9 @@
       '<div class="ice-now__grid" id="ice-now-grid"></div>' +
       '<p class="ice-now__limit" id="ice-now-limit">Observed concentration, thermal history, and forecast weather are separate signals. None measures recreational ice thickness.</p>';
     var h1 = document.querySelector('h1.page-title, h1');
-    if (h1 && h1.parentNode) h1.parentNode.insertBefore(panel, h1.nextSibling);
+    var picker = document.getElementById('water-picker');
+    if (picker) picker.after(panel);
+    else if (h1 && h1.parentNode) h1.parentNode.insertBefore(panel, h1.nextSibling);
     return panel;
   }
 
@@ -277,7 +280,7 @@
 
     var lake = usableLakeWide(nowData);
     var sag = regional(nowData, 'saginaw-bay');
-    var fc = nowData && nowData.forecast && nowData.forecast.next72h ? nowData.forecast.next72h : null;
+    var fc = nowData && nowData.forecast && nowData.forecast.region === 'saginaw-bay' ? nowData.forecast.next72h : null;
     var fastest = fastestCold(cold);
 
     if (lake) {
@@ -302,10 +305,10 @@
     }
 
     if (fc) {
-      addNowCell(grid, 'Forecast · dated 72h window', fc.forcing,
+      addNowCell(grid, 'Saginaw Bay · 72h forecast', fc.forcing,
         fc.freezeHours + ' forecast hours at/below 32°F · max wind ' + fc.maxWindMph + ' mph.');
     } else {
-      addNowCell(grid, 'Forecast · dated 72h window', 'Unavailable', 'Current NWS forecast forcing could not be retrieved.');
+      addNowCell(grid, 'Saginaw Bay · 72h forecast', 'Unavailable', 'No current National Weather Service outlook for the bay.');
     }
 
     var prior = document.getElementById('ice-now-fastest');
@@ -319,7 +322,7 @@
         ' (' + signed(fastest.change72h) + ' F-degree-days). This is a thermal signal, not observed ice growth.';
       grid.parentNode.insertBefore(extra, limit);
     }
-    stamp.textContent = lake ? 'Lake-wide observation valid ' + dateText(lake.observedAt) : 'Observation time unavailable';
+    stamp.textContent = lake ? 'NOAA GLERL · Daily file for ' + observedDay(lake.observedAt) + ' UTC' : 'Observation time unavailable';
     limit.textContent = 'Observed concentration is not thickness. Forecast weather describes forcing, not cracks, sheet movement, local thickness, or safety.';
   }
 
@@ -820,6 +823,188 @@
     } else seasonChart(history, 'total');
   }
 
+  // This report reuses the three requests already made by the hub. Never fill a
+  // missing local observation with the parent lake, a forecast or a saved value.
+  function waterReading(region, chartData, coldData, obs, now) {
+    var lines = [], dated = false;
+    function add(title, note) { lines.push([title, note]); }
+    function stamp(value) {
+      return new Date(value).toLocaleString('en-US', { timeZone:'America/Detroit', month:'short',
+        day:'numeric', hour:'numeric', minute:'2-digit', timeZoneName:'short' });
+    }
+    if (!inIceSeason(new Date(now))) {
+      add('Outside the November–March season', 'Winter chart readings and cold totals are paused.');
+      return {lines:lines, dated:false};
+    }
+    var chart = regional(chartData,region.slug);
+    if (!region.lake) {
+      add('No regional ice chart for this inland water.', 'The nearby station measures air temperature. Ice cover is unknown.');
+    } else if (chartData === undefined) {
+      add('Checking the regional chart…', 'The water report is available below.');
+    } else if (chartData && chartData.ok && chartData.iceSeason && chart && chart.slug === region.slug &&
+        chart.scope !== 'lake-overview' && usableRegional(chart) && Date.parse(chart.validAt) <= now) {
+      var coverage = Number.isInteger(chart.samplesMatched) && chart.samplesExpected > 0
+        ? ' · ' + chart.samplesMatched + ' of ' + chart.samplesExpected + ' points matched' : '';
+      add('Chart samples · ' + chart.rangeLabel, 'USNIC · ' + stamp(chart.validAt) + coverage);
+      dated = true;
+    } else {
+      var expired = chart && Date.parse(chart.validAt) < now - 48*3600000;
+      add('Local ice cover unknown', expired ? 'The last USNIC chart is too old to use.'
+        : 'No current USNIC chart reading for this water.');
+    }
+    // ACIS is a daily series through yesterday, with a Detroit calendar cutoff.
+    var cold = coldData && Array.isArray(coldData.cold) && coldData.cold.find(function (c) { return c && c.slug === region.slug; });
+    var yesterday = new Date(Date.parse(detroitDay(now)+'T12:00:00Z') - 86400000).toISOString().slice(0,10);
+    var hasCold = coldData && coldData.ok && cold && cold.station === region.nws &&
+      cold.latestDate === yesterday && Number.isFinite(cold.afdd) && cold.afdd >= 0;
+    var hasAir = weatherRecent(obs,now) && obs.region.slug === region.slug && obs.celsius && Number.isFinite(obs.tempF);
+    var air = hasAir ? Math.round(obs.tempF) + '°F air · NWS ' + region.nws + ' · ' + stamp(obs.obsTime) : '';
+    if (hasCold) {
+      var comparison = '';
+      if (cold.normalYears === 10 && Number.isFinite(cold.normal) && cold.normal >= 0) {
+        var diff = cold.afdd - cold.normal;
+        comparison = diff ? ' · ' + Math.abs(diff) + (diff > 0 ? ' above' : ' below') + ' the 10-year average' : ' · at the 10-year average';
+      }
+      var day = new Date(yesterday+'T12:00:00Z').toLocaleDateString('en-US',{month:'short',day:'numeric',timeZone:'UTC'});
+      add('Season cold · ' + cold.afdd + ' °F-days' + comparison,
+        'ACIS ' + cold.station + ' through ' + day + (air ? ' · ' + air : ''));
+      dated = true;
+    } else if (hasAir) {
+      add(Math.round(obs.tempF) + '°F air temperature', 'NWS ' + region.nws + ' · ' + stamp(obs.obsTime));
+      dated = true;
+    } else {
+      add(coldData === undefined || obs === undefined ? 'Checking station weather…' : 'Station weather unavailable',
+        'Nearby station · ' + region.nws);
+    }
+    return {lines:lines, dated:dated};
+  }
+
+  function setupWaterPicker(chartTask,coldTask,weatherTasks) {
+    var picker = document.getElementById('water-picker');
+    if (!picker) return;
+    set('season-stage', inIceSeason(new Date()) ? 'Ice season' : 'Off season');
+    var key = 'ciz:michigan-ice:water:v1';
+    var detail = document.getElementById('water-detail'), reading = document.getElementById('water-reading');
+    var full = document.getElementById('water-full'), save = document.getElementById('water-save');
+    var feedback = document.getElementById('water-feedback'), mapLink = document.getElementById('water-map');
+    var selected, saved, charts, cold, weather = {}, buttons = [], previous, pendingEvent;
+    var bySlug = function (slug) { return REGIONS.find(function (r) { return r.slug === slug; }); };
+    function remembered() {
+      try { return bySlug(localStorage.getItem(key)); } catch (_) { return null; }
+    }
+    function count(event) {
+      // Fixed aggregate events only. A view, a click and a dated result are separate.
+      try {
+        if (typeof window.gtag === 'function') window.gtag('event',event,{
+          page_location:location.origin+'/michigan-ice/',page_referrer:'',transport_type:'beacon'
+        });
+        if (typeof window.va === 'function') window.va('event',{name:event});
+      } catch (_) { /* A blocked measurement must never prevent a local check. */ }
+    }
+    function visibleResult() {
+      if (!pendingEvent || document.hidden || reading.dataset.dated !== 'yes') return;
+      if (!waterReading(selected,charts,cold,weather[selected.slug],Date.now()).dated) return;
+      var bounds = reading.getBoundingClientRect();
+      if (bounds.top < 0 || bounds.bottom > window.innerHeight || bounds.height <= 0) return;
+      count(pendingEvent);
+      pendingEvent = null;
+    }
+    if (window.IntersectionObserver) {
+      new IntersectionObserver(visibleResult,{threshold:1}).observe(reading);
+    } else window.addEventListener('scroll',visibleResult,{passive:true});
+    function showMapOption() {
+      var list = document.getElementById('ice-ex-region');
+      mapLink.hidden = !(selected && selected.lake && list && list.querySelector('option[value="'+selected.slug+'"]'));
+    }
+    function saveLabel() {
+      save.textContent = saved === selected ? 'Forget water' : saved ? 'Replace saved' : 'Remember here';
+      save.setAttribute('aria-pressed',String(selected === saved));
+    }
+    function render() {
+      if (!selected) return;
+      var view = waterReading(selected,charts,cold,weather[selected.slug],Date.now());
+      var signature = JSON.stringify([selected.slug,view]);
+      if (signature !== previous) {
+        var title = document.createElement('h3');
+        title.textContent = selected.short;
+        reading.replaceChildren(title);
+        view.lines.forEach(function (line) {
+          var row = document.createElement('p'), label = document.createElement('strong'), note = document.createElement('small');
+          label.textContent = line[0];
+          note.textContent = line[1];
+          row.append(label,note);
+          reading.append(row);
+        });
+        reading.dataset.dated = view.dated ? 'yes' : 'no';
+        previous = signature;
+      }
+      if (view.dated && pendingEvent) requestAnimationFrame(visibleResult);
+    }
+    function choose(r,restored) {
+      selected = r;
+      pendingEvent = restored ? 'ice_water_revisit' : 'ice_water_check';
+      if (!restored) count('ice_water_pick');
+      buttons.forEach(function (btn) { btn.setAttribute('aria-pressed',String(btn.dataset.water === r.slug)); });
+      full.href = '/michigan-ice/regions/' + r.slug + '.html';
+      full.setAttribute('aria-label','Full report for '+r.short);
+      detail.hidden = false;
+      feedback.textContent = restored ? 'Your saved water on this device.' : '';
+      saveLabel();
+      showMapOption();
+      render();
+    }
+    save.addEventListener('click',function () {
+      var remove = saved === selected;
+      try {
+        if (remove) localStorage.removeItem(key);
+        else localStorage.setItem(key,selected.slug);
+        saved = remembered();
+        saveLabel();
+        feedback.textContent = remove ? 'Saved water removed.' : selected.short+' will open on your next visit here.';
+      } catch (_) { feedback.textContent = 'This browser could not change your saved water.'; }
+    });
+    document.addEventListener('ice-map-controls-ready',showMapOption);
+    mapLink.addEventListener('click',function () {
+      var select = document.getElementById('ice-ex-region');
+      if (!select || !selected.lake) return;
+      if (select.value !== selected.slug) {
+        select.value = selected.slug;
+        select.dispatchEvent(new Event('change',{bubbles:true}));
+      }
+      select.focus({preventScroll:true});
+      select.scrollIntoView({block:'start'});
+    });
+    picker.querySelectorAll('a[data-water]').forEach(function (link) {
+      var region = bySlug(link.dataset.water);
+      if (!region) return;
+      var button = document.createElement('button');
+      button.type = 'button';
+      button.dataset.water = region.slug;
+      button.setAttribute('aria-controls','water-detail');
+      button.setAttribute('aria-pressed','false');
+      button.append(...link.childNodes);
+      button.addEventListener('click',function () { choose(region,false); });
+      link.replaceWith(button);
+      buttons.push(button);
+    });
+    saved = remembered();
+    if (saved && !new URLSearchParams(location.search).has('ice-region')) choose(saved,true);
+    chartTask.then(function (value) { charts = value; render(); });
+    coldTask.then(function (value) { cold = value; render(); });
+    weatherTasks.forEach(function (task,i) {
+      task.then(function (value) { weather[REGIONS[i].slug] = value; render(); });
+    });
+    // Never retain the observation itself. Re-evaluate source age in open or restored tabs.
+    window.setInterval(function () { if (!document.hidden) render(); },60000);
+    window.addEventListener('pageshow',function () {
+      saved = remembered();
+      if (selected) saveLabel();
+      render();
+    });
+    window.addEventListener('focus',render);
+    document.addEventListener('visibilitychange',function () { if (!document.hidden) render(); });
+  }
+
   function boot() {
     var regionEl = document.getElementById('region-live');
     var isIndex = !!document.getElementById('board');
@@ -837,7 +1022,9 @@
     }
 
     if (isIndex) {
-      Promise.all([fetchServer(), fetchNow(), Promise.all(REGIONS.map(fetchObs))])
+      var coldTask = fetchServer(), chartTask = fetchNow(), weatherTasks = REGIONS.map(fetchObs);
+      setupWaterPicker(chartTask,coldTask,weatherTasks);
+      Promise.all([coldTask, chartTask, Promise.all(weatherTasks)])
         .then(function (res) {
           watchEvidence(res[0],res[1],res[2],renderIndex);
           publishNowData(res[1]);

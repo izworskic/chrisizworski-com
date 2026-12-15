@@ -116,7 +116,7 @@ NAV = [
 ]
 
 
-def head(title, desc, canonical, ld_json, *, search_preview=None):
+def head(title, desc, canonical, ld_json, *, search_preview=None, extra_css=""):
     import json as _j
     preview_tags = ""
     twitter_card = '<meta name="twitter:card" content="summary">'
@@ -157,7 +157,7 @@ def head(title, desc, canonical, ld_json, *, search_preview=None):
         f'{FONTS}<link rel="stylesheet" href="/assets/seasonal-field-desk.css">'
         '<link rel="stylesheet" href="/assets/field-camera.css">'
         '<link rel="stylesheet" href="/assets/ice-network.css">'
-        f'<style>{CSS}</style>'
+        f'<style>{CSS}{extra_css}</style>'
         f'<script type="application/ld+json">{_j.dumps(ld_json, separators=(",", ":"))}</script>'
         '<script defer src="/_vercel/insights/script.js"></script>'
         '<script defer src="/_vercel/speed-insights/script.js"></script>'
