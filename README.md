@@ -1,5 +1,7 @@
 # ChrisIzworski.com source migration
 
+For owner-authorized Search Console, GA4 and AdSense work, [read the private archive](AGENTS.md#private-growth-data-for-agents). Open `izworskic/portfolio-analytics` on GitHub and start at `health/latest.json` on `main`.
+
 ## Website growth, revenue and personal search authority
 
 The ongoing plan is [**Million Impressions + Revenue Playbook**](MILLION_IMPRESSIONS_PLAYBOOK.md), with a dated [**Growth Session Log**](docs/GROWTH_SESSION_LOG.md). Together they define the 1,000,000 Search impressions/28 days and 5% CTR objectives, revenue milestones up to $300/day, and protections for the Chris Izworski branded SERP. See these documents before proposing, coding or evaluating a search-growth or monetization mission. Existing `AGENTS.md`, search governance and CI requirements still control implementation.

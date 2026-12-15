@@ -938,7 +938,7 @@
       "routing": "When search demand, 404s or sitemap health is in question",
       "authorization": "relevant-authorized-task",
       "documentedState": "documented",
-      "auditedSkillBlob": "b25c828058e313bab82772f7d674bf6e85074c8c",
+      "auditedSkillBlob": "eb7505805f5775a8cc10aac7f708fc229b4ab1d1",
       "mirrors": [
         ".agents/skills/search-demand/SKILL.md",
         ".claude/skills/search-demand/SKILL.md",

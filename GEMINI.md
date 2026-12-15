@@ -1,5 +1,7 @@
 # Repository instructions for Gemini
 
+For owner-authorized Search Console, GA4 and AdSense work, [read the private archive](AGENTS.md#private-growth-data-for-agents). Open `izworskic/portfolio-analytics` on GitHub and start at `health/latest.json` on `main`.
+
 Read [AGENTS.md](AGENTS.md) first. For a request to build, improve or continue a tool, apply [the root tool workflow](AGENTS.md#build-improve-or-continue-a-visitor-tool). Follow its linked owning-repository, design, evidence and release requirements.
 
 **Experience OS 2.1 activation:** resolve `design-systems/experience-os-v1/manifest.json` on `main` and read `design-systems/experience-os-v1/docs/EXPERIENCE_OS_2.md` for every substantial visitor tool, redesign or interaction. Compare three credible concepts; require adversarial creative EVS >=90, each dimension >=85, all vetoes and separate engineering acceptance. No portfolio-wide redesign, no self-authorization of release, no automatic merge. Report resolved version and evidence.

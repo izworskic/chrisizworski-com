@@ -1,5 +1,7 @@
 # Revenue Command Center — private owner workbench
 
+For owner-authorized Search Console, GA4 and AdSense work, [read the private archive](../../AGENTS.md#private-growth-data-for-agents). Open `izworskic/portfolio-analytics` on GitHub and start at `health/latest.json` on `main`.
+
 **Status:** working source-only dashboard. It is intentionally under ops/, not public/. Do not relocate it into public/ without proper owner authentication and a privacy review. It is not part of the sitemap, GA4 or AdSense injection.
 
 ## What it does

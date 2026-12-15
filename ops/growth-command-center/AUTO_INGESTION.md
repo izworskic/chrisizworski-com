@@ -28,7 +28,6 @@ Use the **correct Vercel project** owning the GitHub repository `izworskic/chris
 | `GROWTH_DASHBOARD_USER` | Owner username; defaults to `owner` | Dashboard |
 | `GROWTH_DASHBOARD_PASSWORD` | A unique high-entropy password of at least 24 characters, stored only as a Vercel secret | Dashboard |
 | `CRON_SECRET` | Existing collector fallback for internal operations. Never supply this to a browser. | Existing GSC and growth collector |
-| `GROWTH_AGENT_TOKEN` | Separate random bearer token (at least 32 characters) for the read-only agent summary. Must differ from the dashboard password; unset, short or equal disables agent access | Agent summary |
 
 ### Google access
 
@@ -37,35 +36,17 @@ Use the **correct Vercel project** owning the GitHub repository `izworskic/chris
 3. **AdSense:** Enable **AdSense Management API v2** and authorize a Google user who owns the appropriate AdSense publisher account using the `adsense.readonly` scope. **AdSense does not accept service accounts**. Obtain a refresh token through the standard OAuth authorization-code/offline-consent flow for your own Google OAuth application; configure the client ID, client secret and refresh token in Vercel. Keep them out of the repository. In Google OAuth Testing mode, refresh-token lifetimes can be limited; ensure the app's consent/publishing status supports unattended scheduled use.
 4. When both source credentials are present, trigger the existing GitHub Actions **Native GSC Analytics** workflow using `workflow_dispatch`, or allow its daily schedule to run. A successful workflow checks the GSC collection first and the owner growth collector second. Visit the protected owner page and verify each source shows **connected** and its as-of timestamp. An HTTP 200 for the collector can mean a configured source was unavailable; verify the per-source statuses.
 
-## Agent read access (read-only)
+## Private archive and dashboard
 
-Coding agents (Codex, Claude Code) read a compact decision summary of the stored snapshot without the dashboard password:
+For measurements, agents follow [the private GitHub archive instructions](../../AGENTS.md#private-growth-data-for-agents). The owner dashboard and local files serve separate purposes. Agents do not need a dashboard password, shared bearer token or Google credentials.
 
-    GET https://chrisizworski.com/api/growth-command-center?view=agent
-    Authorization: Bearer $GROWTH_AGENT_TOKEN
-
-- **What it reads:** the latest stored snapshot only. It makes no Google API call. It is one more view on the existing `api/growth-command-center.js` function: no new function, route, rewrite, cron, build step or dependency. Each agent read is one short function invocation and one private-state read.
-- **What it returns:** the snapshot window and as-of time, `stale` (older than 36 hours), per-source status, the sitewide revenue direction (later half of the window against the earlier half) and observed daily average against the target, top pages by AdSense earnings (only when page attribution is available), top pages by GSC impressions, high-impression low-CTR pages (the dashboard's CTR-gap measure), and the biggest risers and fallers against the prior 28 days. `?limit=` sets list length, 1 to 25, default 10. Pages are paths; account IDs, property IDs and credentials are never included. Responses carry the same `noindex` and `no-store` headers as the owner views.
-- **What agents may do with it:** rank work. The figures never go into commits, PRs, comments, issues, docs or skill files, because the repository is public; agents cite page paths and direction only (AGENTS.md, Private growth data for agents). Use the view only for an explicitly authorized private measurement task; if it is unavailable, fall back to an authorized export or NOT MEASURED. Automatic skill integration is deferred until trigger and paired behavioral evaluations pass.
-- **Failure states:** 401 without the exact token, 404 before the first snapshot, 503 when private storage is unavailable. The owner health view reports `agentAccessConfigured` without revealing the token.
-
-### Owner setup
-
-1. On your own computer, generate a random value, for example `openssl rand -base64 48`. Do not paste it into chat, GitHub, commits, logs or screenshots.
-2. Vercel, project for `izworskic/chrisizworski-com`, Settings, Environment Variables: add `GROWTH_AGENT_TOKEN` to **Production**, marked **Sensitive**. It takes effect on the next production deployment.
-3. Codex environment for this repository:
-   - Use an owner-approved runtime environment variable available to the agent. Do not print it, persist it in shell initialization files, or add it to the repository. If a configured secret is not available during the agent phase, leave access unavailable rather than copying it into a file.
-   - Turn on agent internet access for the environment, allowing only the domain `chrisizworski.com` and the `GET` method.
-4. Claude Code sessions that should rank work need the same variable in their environment and network access to `chrisizworski.com`.
-5. Check: the owner health view shows `agentAccessConfigured: true`, and after the next daily collection an agent request returns 200 with `stale: false`.
-
-To rotate, replace the value in Vercel and in the Codex environment; the old token stops working with the next production deployment.
+The private collector presents a short-lived GitHub workflow identity to production. The server checks the collector identity, requests a fixed set of daily metrics for the owned site in USD and Pacific time, and sends the restricted report to the private collector. The existing Google grant stays in Vercel. Check the private archive's current health and matching source windows to verify collection. A successful dashboard refresh alone cannot verify archive publication.
 
 ## Privacy and accuracy
 
 **Authentication:** The dashboard and private GET health/report endpoints use Basic authentication over HTTPS, with a minimum 24-byte password and timing-safe equality. An unconfigured password **disables the owner dashboard**; it does not make it public. No cookies, browser-local credentials, Google access tokens, OAuth refresh tokens or AdSense account secrets are sent in report JSON. Browser Basic authentication may be cached by the browser for the session.
 
-**Collector authentication:** The POST endpoint requires the existing main-branch GitHub OIDC token from the GSC scheduled workflow or the existing CRON secret. The browser cannot trigger collection. The private database is the only sink for collected data.
+**Collector authentication:** The dashboard collection POST (`view=collect`) requires the existing main-branch GitHub OIDC token from the GSC scheduled workflow or the existing CRON secret. The browser cannot trigger collection. The dashboard stores its snapshot in the private database. The separate earnings POST accepts only the private collector identity. It never accepts the shared cron credential.
 
 **Periods:** The current and prior GSC snapshots use a finalized 2-day lag and consecutive 28-day windows. GA4 and AdSense are requested for the exact same 28-day calendar window. Each source records dates and collection times. Different reporting time zones / adjustment windows can make daily metrics differ; compare trends with these caveats.
 

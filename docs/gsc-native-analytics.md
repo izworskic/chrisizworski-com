@@ -50,7 +50,7 @@ The deployment uses:
 - `GET /api/gsc-analytics?view=report` — protected latest full report, including preliminary observations from the existing daily collection.
 - `GET /api/gsc-analytics?view=preliminary` — protected on-demand awareness report, no persistence.
 
-The owner-authenticated Growth Command Center includes an on-demand recent-observations section. Its private stored snapshot and authorized read-only agent summary also carry awareness observations separately from certified comparisons. Priority-page rows are non-exhaustive; missing rows do not establish zero traffic.
+The owner-authenticated Growth Command Center includes an on-demand recent-observations section. For agent reporting follow [the private archive instructions](../AGENTS.md#private-growth-data-for-agents) and separate provisional observations from mature comparisons. Priority-page rows are non-exhaustive; missing rows do not establish zero traffic.
 
 ## Local/manual run
 

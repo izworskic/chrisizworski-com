@@ -1,3 +1,7 @@
+### 2026-12-15 | G-001 private reporting
+
+- Production #2350 and the private collector now supply owner-authorized agents with a single [archive read path](../AGENTS.md#private-growth-data-for-agents). Verified matching publications for Search Console, GA4 and AdSense. Separate older GA4 backfill failures from the requested windows. Check the next scheduled publication before claiming ongoing reliability. Dashboard reconciliation, site lift and page revenue attribution remain unverified. Older setup notes below are historical.
+
 ### 2026-12-15 | G-115, G-116 and G-117 deployed
 
 - The existing-tool priority in #2342 is on main. Confirmed the season details alongside the next ship at the Soo (#2344), the open saved list on the tracker (#2345) and the map shortcut at Welland (#2343 and #2346) in production. The saved-name round trip and restored scroll position have browser regression tests. Keep the earlier shared-list launch separate.
