@@ -208,7 +208,7 @@ function water(p){
     ${metric('Peak forecast wind',w?w.maxWindMph+' mph':'Unknown',w?'From '+(w.strongestWindDirection||'unknown direction')+' · NWS':'Wind unavailable')}</div>
     ${w?'<p>NWS · '+label(plan.date)+' · '+w.hours+' hours covered · issued '+esc(stamp(w.issuedAt))+'</p>':''}
     <p><b>Local ice check</b> · No verified on-ice measurement here. Ask a local bait shop or guide for a dated report for this specific area. Fishing reports can pause between seasons.</p>
-    <div class="wt-links">${link(p.url,'Full water report')}${link('/michigan-ice/?ice-region='+p.id.slice(5)+'#water-picker','Water chooser')}${link('https://www.michigan.gov/dnr/education/safety-info/ice-safety','DNR ice guidance')}${link('https://www.michigan.gov/dnr/things-to-do/fishing/weekly','DNR fishing reports')}${link('https://www.michigan.gov/dnr/things-to-do/winter/ice-fish','Ice fishing basics')}</div>
+    <div class="wt-links">${link(p.url+(/fish-(tawas|saginaw|thunder)-bay$/.test(p.id)?'#bay-report':''),'Full water report')}${link('/michigan-ice/?ice-region='+p.id.slice(5)+'#water-picker','Water chooser')}${link('https://www.michigan.gov/dnr/education/safety-info/ice-safety','DNR ice guidance')}${link('https://www.michigan.gov/dnr/things-to-do/fishing/weekly','DNR fishing reports')}${link('https://www.michigan.gov/dnr/things-to-do/winter/ice-fish','Ice fishing basics')}</div>
     <p>Land reference · ${esc(p.town)}${p.travel&&p.town!==plan.from?' · '+drive(p.travel)+' estimated from '+esc(plan.from):''}. This town is for weather and travel planning only.</p>
     ${townLinks(p)}${actions(p)}</div>`;
 }

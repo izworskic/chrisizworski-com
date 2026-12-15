@@ -20,6 +20,9 @@
     'lake-ontario': {name:'Lake Ontario', lake:'ontario', lakeName:'Lake Ontario', scope:'lake-overview',
       bounds:[[43.08,-79.96],[44.37,-76.30]],
       context:'Deep Lake Ontario can retain open water while sheltered shorelines develop ice. Use the map for geographic pattern, not ice thickness or a prediction for one harbor.'},
+    'thunder-bay': {name:'Thunder Bay · Alpena',lake:'huron',lakeName:'Lake Huron',scope:'local-bay',
+      bounds:[[44.93,-83.48],[45.13,-83.18]],
+      context:'Alpena sits at the west end of Thunder Bay. Compare the harbor side with the water toward the islands. This chart cannot resolve the river mouth or ice strength.'},
     'tawas-bay': {name:'Tawas Bay', lake:'huron', lakeName:'Lake Huron', scope:'local-bay',
       bounds:[[44.14,-83.64],[44.34,-83.36]],
       context:'The Tawas Point sand spit shelters Tawas Bay from open Lake Huron. NOAA chart classifications, when available, are sampled at a few water points; small coves, cracks and current are not resolved.'},
@@ -638,10 +641,13 @@
     if(activeData && !regionData(slug)){
       var requested=slug;
       text('ice-ex-map-stamp','Loading dated regional ice observations…');
-      fetch('/api/ice-now?region='+encodeURIComponent(slug)).then(function(r){
+      var picked=window.__selectedIceBay;
+      var source=picked&&picked.slug===slug&&picked.task ? picked.task :
+        fetch('/api/ice-now?region='+encodeURIComponent(slug)).then(function(r){
         if(!r.ok) throw Error('regional ice request failed');
         return r.json();
-      }).then(function(next){
+      });
+      source.then(function(next){
         if(!next || !next.observed || !next.observed.regions) throw Error('no regional chart');
         datasets[requested]=next;
         if(currentSlug!==requested) return;
@@ -663,7 +669,7 @@
     }
     apiFailed = false;
     activeData=data;
-    datasets[currentSlug]=data;
+    for (var area of Object.keys(data.observed.regions||{})) datasets[area]=data;
     drawChart();
     if (!regionData(currentSlug)) onRegionChange(currentSlug);
     else if (map) updateMap();
@@ -766,7 +772,8 @@
       '<option value="lake-erie">Lake Erie — whole lake</option>',
       '<option value="lake-ontario">Lake Ontario — whole lake</option></optgroup>',
       '<optgroup label="Lake Huron bays"><option value="saginaw-bay">Saginaw Bay</option>',
-      '<option value="tawas-bay">Tawas Bay and Tawas Point</option></optgroup>',
+      '<option value="tawas-bay">Tawas Bay and Tawas Point</option>',
+      '<option value="thunder-bay">Thunder Bay · Alpena</option></optgroup>',
       '<optgroup label="Lake Michigan bays"><option value="little-bay-de-noc">Little Bay de Noc</option>',
       '<option value="grand-traverse-bay">Grand Traverse Bay</option></optgroup>',
       '<optgroup label="Other interconnected waters"><option value="lake-st-clair">Lake St. Clair</option></optgroup>',

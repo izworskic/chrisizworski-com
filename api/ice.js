@@ -1,5 +1,6 @@
 import { michiganIceClock } from '../lib/michigan-ice/season.mjs';
 import { acisRange, afddFrom } from '../lib/michigan-ice/thermal.mjs';
+import { bayWeather } from '../lib/michigan-ice/bay-weather.mjs';
 import { cavesResponse } from '../lib/michigan-ice/caves.mjs';
 import { buildIceRecord, ICE_LAKES, fetchSeasonCover, seasonCoverStatus } from '../lib/michigan-ice/climatology.mjs';
 // /api/ice — server-side aggregation for the Michigan Ice Report.
@@ -83,7 +84,9 @@ async function coldFor(region, now) {
 }
 
 export default async function handler(req) {
-  if (req && new URL(req.url).searchParams.get('view') === 'caves') return cavesResponse(req);
+  const params = req && new URL(req.url).searchParams;
+  if (params?.get('view') === 'caves') return cavesResponse(req);
+  if (params?.get('view') === 'bay') return bayWeather(params.get('region'));
   const now = new Date();
   const out = {
     ok: true,

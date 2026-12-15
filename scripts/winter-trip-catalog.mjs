@@ -35,6 +35,10 @@ export function buildCatalog(){
     const [town,lat,lon]=towns.find(t=>t[0]===hubs[i]);
     add('fish',w.slug,w.name,lat,lon,town,'/michigan-ice/regions/'+w.slug+'.html',{inland:!w.lake});
   }
+  for(const [slug,name,base] of [['tawas-bay','Tawas Bay','East Tawas'],['thunder-bay','Thunder Bay · Alpena','Alpena']]){
+    const [town,lat,lon]=towns.find(t=>t[0]===base);
+    add('fish',slug,name,lat,lon,town,'/michigan-ice/?ice-region='+slug,{inland:false});
+  }
   for(const [mode,page] of Object.entries({snowshoe:'winter-trails',hike:'winter-trails',weekend:'winter-weekends',outing:'winter-activities',first:'first-snow-adventures',christmas:'white-christmas-escapes'})){
     const url='/michigan-'+page+'/';
     for(const [,attrs,heading] of read('public'+url+'index.html').matchAll(/<article ([^>]*id="stop-\d+"[^>]*)>[\s\S]*?<h3[^>]*>(.*?)<\/h3>/g)){

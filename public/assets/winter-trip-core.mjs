@@ -164,16 +164,28 @@ export function forecast(place,packet,date,now=Date.now()){
   return {thaw,mix,low:Math.min(...temps),high:Math.max(...temps),snow:total,count:rows.length,issued:packet.forecastUpdated};
 }
 export function snapshot(p){
-  if(p.mode==='fish')return {cover:p.chart?.rangeLabel??null,wind:p.weather?.maxWindMph??null,thaw:p.weather?.thawHours??null,hours:p.weather?.hours??null};
+  if(p.mode==='fish')return {cover:p.chart?.rangeLabel??null,chartTime:p.chart?.validAt??null,
+    points:Array.isArray(p.chart?.pointClasses)?p.chart.pointClasses.slice(0,8):null,
+    direction:p.weather?.strongestWindDirection??null,wind:p.weather?.maxWindMph??null,thaw:p.weather?.thawHours??null,hours:p.weather?.hours??null};
   return {thaw:p.outlook?.thaw??null,hours:p.outlook?.count??null,amount:p.depth?.amount??null,station:p.depth?.name??null,status:p.ops.text,snow:p.snow?.time??null};
 }
 export function changes(before,p){
   const after=snapshot(p),lines=[];
   if(!before)return lines;
   if(p.mode==='fish'){
-    if(before.cover!==after.cover)lines.push('Sampled cover changed from '+(before.cover||'unknown')+' to '+(after.cover||'unknown')+'.');
+    const sameWater=before.points&&Array.isArray(before.points)&&after.points&&before.points.length===after.points.length;
+    if(sameWater&&Date.parse(after.chartTime)>Date.parse(before.chartTime)){
+      const pairs=before.points.map((v,i)=>[v,after.points[i]]).filter(([a,b])=>a&&b);
+      const changes=pairs.filter(([a,b])=>a!==b).length;
+      const dates=stamp(before.chartTime)+' to '+stamp(after.chartTime);
+      lines.push(pairs.length?dates+' · '+changes+' of '+pairs.length+' overlapping chart samples changed cover class.':
+        'No points were classified on both charts. A change in ice cover is unknown.');
+    }else if(!before.cover||!after.cover){
+      if(before.cover!==after.cover)lines.push('Chart availability changed from '+(before.cover||'unknown')+' to '+(after.cover||'unknown')+'.');
+    }else if(before.cover!==after.cover)lines.push('Chart readings differ. Check the dates and sample coverage before comparing.');
     if(before.hours===after.hours&&after.hours===24){
       if(before.wind!==after.wind)lines.push('Peak forecast wind changed from '+before.wind+' to '+after.wind+' mph.');
+      if(before.direction&&after.direction&&before.direction!==after.direction)lines.push('Direction at peak wind changed from '+before.direction+' to '+after.direction+'.');
       if(before.thaw!==after.thaw)lines.push('Above-freezing hours changed from '+before.thaw+' to '+after.thaw+'.');
     }else if(before.hours!==after.hours)lines.push('The available forecast window changed. Review the hours below.');
   }else{
