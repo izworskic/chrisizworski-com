@@ -605,7 +605,7 @@
   function groundBlock(origin) {
     return '<section class="town-ground"><h3>Snow on the ground</h3><p id="townGround">Checking nearby stations…</p>' +
       '<a data-growth-cta="town-to-snow-depth" href="/michigan-snow-depth/?origin=' +
-      esc(encodeURIComponent(origin)) + '">Compare stations on the snow depth map →</a></section>';
+      esc(encodeURIComponent(origin)) + '">Compare stations on the snow depth map →</a> · <a href="#winter-trip">Compare winter trips</a></section>';
   }
   function paintGround() {
     var box = $('townGround');

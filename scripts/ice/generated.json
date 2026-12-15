@@ -3,13 +3,13 @@
     "freezing-degree-days.html": "d9a1162608eb330bcc7bc362bfbd9d55e87f9bb07ee1cbf44e435488e0715e83",
     "ice-cover-history.html": "689d3a30dcf194621304273d5548cfb95e37fef848022846c6305226fd521bf5",
     "ice-safety.html": "460732222516a44f2364ec04261d1e57a487e8c1caf3dc0aaad005823e2e20fe",
-    "index.html": "1c1a43336847614f9cdb3012d27625fb5f92515667b1ece22cedec0027ffcc94",
-    "regions/burt-mullett.html": "1bd1c896a5d1d1e0798ab37a652da8c8155d7070ebf7422aeddadb97c20003e2",
-    "regions/grand-traverse-bay.html": "b9e4441ea426450fc98010a9e25367de66391163cfd7058edc775dfcc297ef97",
-    "regions/houghton-lake.html": "c34d31258254ecdf502946e181df292c1151fecf2fb7aa0e4f196591849e8063",
-    "regions/lake-st-clair.html": "bd35794b42b248c68e344459604228272e11a334acd698bd7e7d29f667da1f9f",
-    "regions/little-bay-de-noc.html": "a4b5213b304a7a775d25f18580b195edb89da53b0c8d72ab1c2852af3e256de8",
-    "regions/saginaw-bay.html": "2d5a0df5222ac816aefc51a441b921cb9d009611bb31789c0b8124db3c5022ae"
+    "index.html": "5c0206c931ff53da6e1e1de47202afc91d547997055efd0fbe5c14d2bd4e6a33",
+    "regions/burt-mullett.html": "e1c1b93a441ff8aba5ecce05b17f2c091b8676d220577938c7764274cc0015ec",
+    "regions/grand-traverse-bay.html": "dcf34ffd3f15bc107fcd426713c6af30f76b912a8b01e2b054c5671fe9a1253b",
+    "regions/houghton-lake.html": "967aaddf6c2c2a83e4b5a5e41d9b555228bfa1e5066f47c261b78f2fe551610f",
+    "regions/lake-st-clair.html": "fdfa0f1ee993b08e0821201a8490099ff62d6813ed1868a1d41a333554e810ec",
+    "regions/little-bay-de-noc.html": "6fa76aec5cbf5b05f9b69f2c295a99d2ac5b4a046388af28ab33ef6f48bd40f2",
+    "regions/saginaw-bay.html": "18362dce3da77d72a9ffebc4f1da0bbf65d1ce0e5f76fd3454f2d1ed26d3f428"
   },
   "outputDir": "public/michigan-ice"
 }

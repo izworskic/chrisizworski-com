@@ -43,7 +43,7 @@ function pageFor(region) {
     '@context': 'https://schema.org',
     '@graph': [
       { '@type': 'Person', '@id': 'https://chrisizworski.com/#person', name: 'Chris Izworski', url: 'https://chrisizworski.com/' },
-      { '@type': 'WebPage', '@id': `${canonical}#page`, url: canonical, name: `${region.label} Snowmobile Trail Conditions`, description, inLanguage: 'en-US', primaryImageOfPage: {'@id':`${canonical}#primaryimage`}, mainEntity: {'@id':`${canonical}#planner`}, isPartOf: {'@id':'https://chrisizworski.com/snowmobile/#page'}, relatedLink: REGIONS.filter(r=>r.key!==region.key).map(r=>`https://chrisizworski.com/snowmobile/regions/${r.key}.html`), dateModified: isKeweenaw?'2026-12-03':'2026-11-24', author: {'@id':'https://chrisizworski.com/#person'}, publisher: {'@id':'https://chrisizworski.com/#person'} },
+      { '@type': 'WebPage', '@id': `${canonical}#page`, url: canonical, name: `${region.label} Snowmobile Trail Conditions`, description, inLanguage: 'en-US', primaryImageOfPage: {'@id':`${canonical}#primaryimage`}, mainEntity: {'@id':`${canonical}#planner`}, isPartOf: {'@id':'https://chrisizworski.com/snowmobile/#page'}, relatedLink: REGIONS.filter(r=>r.key!==region.key).map(r=>`https://chrisizworski.com/snowmobile/regions/${r.key}.html`), dateModified: '2026-12-15', author: {'@id':'https://chrisizworski.com/#person'}, publisher: {'@id':'https://chrisizworski.com/#person'} },
       ...discoveryGraph(region),
       { '@type': 'BreadcrumbList', itemListElement: [
         { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://chrisizworski.com/' },
@@ -66,6 +66,12 @@ ${fieldCheck}  <section class="grid">
     <aside class="panel"><h2>Weakest / unverified route segments</h2><div id="segments">Loading official trail segments…</div></aside>
   </section>
 
+<link rel="stylesheet" href="/assets/winter-trip.css">
+<details id="winter-trip" data-mode="sled" data-no-ads>
+<summary><span><small>Michigan winter · My trip</small><strong>Check my riding region and compare a backup</strong></span></summary>
+<div class="wt-body"><p>Compare snow, winter outings and drive estimates. <a href="/michigan-snow-depth/#best-snow">Open the full guide →</a></p></div>
+</details>
+<script type="module" src="/assets/winter-trip.js"></script>
   <section class="panel s7-region-check" aria-labelledby="s7-region-title"><div class="eyebrow">Before riding this ${esc(region.shortLabel)} corridor</div><h2 id="s7-region-title">Three checks the map cannot replace</h2>
     <div class="s7-readiness-steps">
       <div><strong>Designated route and closures</strong><p><a href="https://www.michigan.gov/dnr/things-to-do/snowmobiling/where" target="_blank" rel="noopener noreferrer">Inspect the official DNR trail map</a> and current closure notices. Map geometry is not proof that a route is rideable.</p></div>

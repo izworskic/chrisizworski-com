@@ -41,12 +41,12 @@ test('all seven indexed riding regions retain evidence hierarchy and no unverifi
   assert.ok(h.includes('not a guarantee of opening or grooming'),key);
   assert.ok(h.includes('/michigan-winter-weekends/#weekend-desk'),key);
   assert.ok(h.includes('data-source-name=')&&h.includes('id="routePlanner"'),key);
-  const expected=key==='keweenaw-copper-country'?'2026-12-03':'2026-11-24';
+  const expected='2026-12-15'; // Trip comparison added to all seven regions.
   assert.ok(h.includes('"dateModified":"'+expected+'"'),key);
   assert.ok(winterMap.includes('https://chrisizworski.com/snowmobile/regions/'+key+'.html</loc><lastmod>'+expected+'</lastmod>'),key);
  }
  assert.ok(snowGen.includes('s7-region-check'));
- assert.ok(snowGen.includes("dateModified: isKeweenaw?'2026-12-03':'2026-11-24'"));
+ assert.ok(snowGen.includes("dateModified: '2026-12-15'"));
  assert.ok(snowCss.includes('.s7-readiness-steps'));
  assert.ok(snowCss.includes('@media(max-width:750px)'));
 });
@@ -131,7 +131,7 @@ test('all seven regional pages open with a single usable trail map before the lo
    assert.equal((h.match(new RegExp('id="'+id+'"','g'))||[]).length,1,key+': '+id);
   }
   assert.ok(h.includes('draws the one you choose on the map above'));
-  const expected=key==='keweenaw-copper-country'?'2026-12-03':'2026-11-24';
+  const expected='2026-12-15'; // Trip comparison added to all seven regions.
   assert.ok(winterMap.includes('/snowmobile/regions/'+key+'.html</loc><lastmod>'+expected+'</lastmod>'),key);
  }
 });

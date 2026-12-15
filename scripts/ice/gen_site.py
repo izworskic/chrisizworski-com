@@ -10,13 +10,13 @@ OUT = pathlib.Path(os.environ.get("ICE_OUT", str(ROOT / "public" / "michigan-ice
 (OUT / "regions").mkdir(parents=True, exist_ok=True)
 # Moved forward 2026-10-06: root and regional pages gained publisher references to the
 # existing canonical Person entity. This identity metadata changed on those seven pages.
-ICE_ROOT_DATE_MODIFIED = "2026-11-23" # Region descriptions revised for current-season search intents.
+ICE_ROOT_DATE_MODIFIED = "2026-12-15" # Water-specific fishing reports and saved rechecks.
 # Sub-pages (ice safety, freezing degree days, ice cover history) gained their
 # dateModified on 2026-08-25. Keep this separate from the root/region date: the stamper
 # only corrects stamps FORWARD, so an overstated date would never be walked back.
 ICE_SUBPAGE_DATE_MODIFIED = "2026-10-24"
 ICE_HISTORY_DATE_MODIFIED = "2026-11-25"  # Only the history page changes this date.
-ICE_HUB_DATE_MODIFIED = "2026-12-15"  # Local chooser on the hub. Region content is unchanged.
+ICE_HUB_DATE_MODIFIED = "2026-12-15"  # Local water chooser and fishing comparison.
 ICE_HUB_SEARCH_PREVIEW = {
     "url": "https://chrisizworski.com/assets/visual-discovery/michigan-ice-social.jpg",
     "type": "image/jpeg",
@@ -337,6 +337,13 @@ def top_stats():
     )
 
 
+FISHING_TRIP = '''<link rel="stylesheet" href="/assets/winter-trip.css">
+<details id="winter-trip" data-mode="fish" data-no-ads>
+<summary><span><small>Michigan winter · My trip</small><strong>Ice fishing · What changed on my water?</strong></span></summary>
+<div class="wt-body"><p>Ice thickness and strength are unknown. <a href="https://www.michigan.gov/dnr/education/safety-info/ice-safety">Michigan DNR ice guidance</a> · <a href="https://www.michigan.gov/dnr/things-to-do/fishing/weekly">Fishing reports when available</a> <a href="/michigan-ice/ice-safety.html">Open the full guide →</a></p></div>
+</details>
+<script type="module" src="/assets/winter-trip.js"></script>'''
+
 def build_index():
     url = SITE + "/"
     image_id = url + "#primaryimage"
@@ -434,6 +441,7 @@ def build_index():
         '<div id="water-feedback" role="status"></div></div>'
         '<p class="water-limit"><strong>No ice is safe ice.</strong> Charts show surface cover. '
         'Air temperatures and the cold index cannot tell you ice thickness or strength.</p></section>'
+        + FISHING_TRIP +
         '<p class="lede" id="ice-current-answer"><strong>Michigan\'s ice-tracking season runs November through '
         'March.</strong> During that window, this report updates accumulated freezing degree days, nearby weather, '
         'and NOAA Great Lakes ice cover across six waters. From April through October, it reports off season rather '
@@ -1010,7 +1018,7 @@ def build_region(r):
         '<p class="note" id="r-stamp"></p>'
         '</div>'
 
-        + camera_section +
+        + FISHING_TRIP + camera_section +
 
         f'<h2>What this water is like</h2><p>{r["detail"]}</p>'
         f'<p class="note">{cover_note}</p>'

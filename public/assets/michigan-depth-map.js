@@ -41,13 +41,19 @@
   }
   let places=[], packet=null, day=1, town=null, station=null, problem='', map, markers, bounds;
   let forecast, lastForecast=0, dataRequest=0, userPickedDay=false, dayLoaded=today();
-  const initial=new URLSearchParams(location.search).get('origin');
+  const params=new URLSearchParams(location.search);
+  const initial=params.get('near')||params.get('origin');
   function message(text) {
     $('sdMessage').hidden=!text;
     $('sdMessage').textContent=text;
   }
+  let tripPoint=null;
   function updateQuery() {
+    tripPoint=null;
+    $('sdPin').hidden=true;
     const url=new URL(location.href);
+    url.searchParams.delete('near');
+    url.searchParams.delete('tripPlace');
     if(town)url.searchParams.set('origin',town.name);
     else url.searchParams.delete('origin');
     history.replaceState(null,'',url);
@@ -171,8 +177,14 @@
     if(activeMarker)activeMarker.bringToFront();
     if(active)L.circleMarker([active.lat,active.lon],{radius:10,color:'#a44000',weight:3,fill:false,interactive:false}).addTo(markers);
     if(town)L.circleMarker([town.lat,town.lon],{radius:3,color:'#152835',fillOpacity:1,weight:1,interactive:false}).addTo(markers);
+    if(tripPoint){
+      const icon=L.divIcon({className:'sd-trip-pin',html:'<span style="display:grid;place-items:center;width:30px;height:30px;background:#104a3c;color:white;border:2px solid white;box-shadow:0 1px 5px #152835;border-radius:50%;font:bold 18px system-ui">★</span>',iconSize:[30,30]});
+      L.marker([tripPoint.lat,tripPoint.lon],{icon,title:tripPoint.name,zIndexOffset:500})
+        .bindPopup(node('strong',tripPoint.name+' · destination, not a snow measurement')).addTo(markers);
+    }
     if(refit){
-      if(town)map.fitBounds(L.latLng(town.lat,town.lon).toBounds(93000),{animate:false});
+      if(tripPoint)map.fitBounds(L.latLng(tripPoint.lat,tripPoint.lon).toBounds(76000),{animate:false});
+      else if(town)map.fitBounds(L.latLng(town.lat,town.lon).toBounds(93000),{animate:false});
       else map.fitBounds(bounds,{padding:[8,8],animate:false});
     }
   }
@@ -242,7 +254,8 @@
     if(town){
       const actions=node('div',null,'sd-actions');
       actions.append(link('Snowfall reports for '+town.name,'/michigan-snow-totals/?town='+encodeURIComponent(town.name)+'&window=168h','reported'),
-        link('Find a winter trip','#best-snow','trip'));
+        link('Find a winter trip','#best-snow','trip'),
+        link('Compare outings and fishing waters','#winter-trip','compare'));
       box.append(actions);
     }
     const group=$('sdList');
@@ -308,6 +321,14 @@
     if(initial && !$('sdTown').value && !station)chooseTown(initial,true);
     else if(station)render(false);
   }).catch(()=>message('Town lookup is offline. Choose a station below.'));
+  if(params.has('tripPlace'))get('/assets/winter-trip-catalog.json').then(list=>{
+    const item=list.find(x=>x.id===params.get('tripPlace')&&x.mode!=='fish');
+    if(!item||!new URLSearchParams(location.search).has('tripPlace'))return;
+    tripPoint=item;
+    $('sdPin').replaceChildren(node('strong','★ '+item.name+' · '),link('Back to trip comparison','#winter-trip','resume'));
+    $('sdPin').hidden=false;
+    render(true);
+  }).catch(()=>{ /* A missing itinerary does not block the station layer. */ });
   get('/assets/michigan-ski-outline.json').then(outline=>{
     map=L.map('sdMap',{scrollWheelZoom:false,zoomSnap:.1,minZoom:4,maxZoom:11,zoomAnimation:false,attributionControl:false});
     const land=L.geoJSON({type:outline.type,coordinates:outline.coordinates},{style:{color:'#82a5ab',weight:1.2,fillColor:'#fffcf2',fillOpacity:1},interactive:false}).addTo(map);

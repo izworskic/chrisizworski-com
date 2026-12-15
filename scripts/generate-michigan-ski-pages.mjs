@@ -139,6 +139,12 @@ function pageShell({title,description,url,h1,subtitle,content,slug=null,visualDi
  '<script defer src="/assets/ciz-memory.js?v=20261204-myhills1"></script><script defer src="/assets/ciz-delta.js?v=20261204-myhills1"></script><script defer src="/assets/michigan-ski.js'+(!slug?'?v=20261204-myhills1':'')+'"></script><script defer src="/assets/michigan-ski-decision.js'+(!slug?'?v=carto-20261130-pins':'')+'"></script><script defer src="/assets/michigan-ski-snow-verdict.js?v=20261211-snow-verdict-creative"></script><script defer src="/assets/visitor-map-links.js"></script>'+(!slug?'<script defer src="/assets/leaflet-1.9.4.js"></script><script defer src="/assets/michigan-ski-map.js?v=carto-20261204-myhills1"></script>':'')+'</body></html>'
  ].join('\n');
 }
+const winterTrip=`<link rel="stylesheet" href="/assets/winter-trip.css">
+<details id="winter-trip" data-mode="downhill" data-no-ads>
+<summary><span><small>Michigan winter · My trip</small><strong>Compare snow, lift reports and drive times</strong></span></summary>
+<div class="wt-body"><p>Compare snow, winter outings and drive estimates. <a href="/michigan-snow-depth/#best-snow">Open the full guide →</a></p></div>
+</details>
+<script type="module" src="/assets/winter-trip.js"></script>`;
 function details(r){
  const label=r.kind==='nordic'?'Nordic trail conditions':'snow report';
  const displayName=shortResortName(r.name);
@@ -166,6 +172,7 @@ function details(r){
  '<p>'+esc(intro)+'</p><div class="controls"><label>Compare from<select id="origin"><option value="detroit">Detroit metro</option><option value="grandRapids">Grand Rapids</option></select></label></div>',
  '<div id="myHills" class="my-hills js-only" role="group" aria-label="My ski hills, saved on this device"></div>',
  '<div id="hill-live" aria-live="polite"><p class="small">Requesting NWS snowfall grid and warning matches…</p></div></section>',
+ r.kind==='nordic'?'':winterTrip,
  '<div class="details-grid"><section class="panel"><h2>Why this mountain can be different</h2>',
  photoFigure(r.slug),'<p>'+esc(r.note)+'. '+esc(wind)+'</p>',
  '<p><strong>Drive-time planning:</strong> approximately '+minutes(r.driveMinutes.detroit)+' from Detroit metro, or '+minutes(r.driveMinutes.grandRapids)+' from Grand Rapids. These are baseline estimates, not live traffic or winter road guarantees.</p>',
@@ -226,6 +233,7 @@ function index(){
  '<p class="ski-open-count" id="ski-open-count" aria-live="polite">Open status is not yet verified. Use the resort’s official report before traveling.</p>'+
  '<p class="ski-operations-jump"><a href="#ski-operating-reports">See official lift reports and filters</a></p>'+
  '<div id="myHills" class="my-hills js-only" role="group" aria-label="My ski hills, saved on this device" hidden></div></section>',
+ winterTrip,
  '<section class="panel map-section ski-map-explorer" id="ski-map" aria-labelledby="ski-map-title">'+
  '<div class="map-heading"><h2 id="ski-map-title">Explore the ski hills</h2><p class="small">Pick a pin or resort card. Numbers show forecast snowfall, not lift openings.</p></div>'+
  '<div class="ski-map-toolbar" aria-label="Map view controls"><button id="ski-map-reset" type="button" disabled>Show all matching hills</button><button id="ski-map-selected" type="button" disabled>Zoom to selected hill</button><button id="ski-map-drag" type="button" aria-pressed="false" hidden>Enable map dragging</button><button id="ski-map-retry" type="button" hidden>Retry CARTO map</button></div>'+

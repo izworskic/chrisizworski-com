@@ -12,7 +12,7 @@
 <meta property="og:image" content="https://upload.wikimedia.org/wikipedia/commons/thumb/c/c7/Snowfall_descending_on_the_Buffalo_Southtowns_%2827940598775%29.jpg/1280px-Snowfall_descending_on_the_Buffalo_Southtowns_%2827940598775%29.jpg"><meta property="og:image:alt" content="Historic wall of intense lake-effect snowfall advancing toward the Buffalo Southtowns in November 2014.">
 <meta name="twitter:image" content="https://upload.wikimedia.org/wikipedia/commons/thumb/c/c7/Snowfall_descending_on_the_Buffalo_Southtowns_%2827940598775%29.jpg/1280px-Snowfall_descending_on_the_Buffalo_Southtowns_%2827940598775%29.jpg">
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Lake Effect Snow: Which Snowbelt Is Favored?"><meta name="twitter:description" content="Compare official forecasts, lake conditions and changing wind direction across the Great Lakes.">
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Person","@id":"https://chrisizworski.com/#person","name":"Chris Izworski","url":"https://chrisizworski.com/"},{"@type":"WebSite","@id":"https://chrisizworski.com/#website","url":"https://chrisizworski.com/","name":"Chris Izworski","author":{"@id":"https://chrisizworski.com/#person"},"publisher":{"@id":"https://chrisizworski.com/#person"}},{"@type":"SoftwareApplication","@id":"https://chrisizworski.com/lake-effect-snow/#tool","name":"Great Lakes Lake-Effect Snow Decision Engine","url":"https://chrisizworski.com/lake-effect-snow/","operatingSystem":"Web","applicationCategory":"WeatherApplication","dateModified":"2026-11-10","author":{"@id":"https://chrisizworski.com/#person"},"description":"Snowbelt-level interpretation of official NWS hourly snow, wind and alert forecasts, contextualized with NOAA daily lakewide temperature and explicitly qualitative uncertainty.","publisher":{"@id":"https://chrisizworski.com/#person"},"creator":{"@id":"https://chrisizworski.com/#person"},"isAccessibleForFree":true}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Person","@id":"https://chrisizworski.com/#person","name":"Chris Izworski","url":"https://chrisizworski.com/"},{"@type":"WebSite","@id":"https://chrisizworski.com/#website","url":"https://chrisizworski.com/","name":"Chris Izworski","author":{"@id":"https://chrisizworski.com/#person"},"publisher":{"@id":"https://chrisizworski.com/#person"}},{"@type":"SoftwareApplication","@id":"https://chrisizworski.com/lake-effect-snow/#tool","name":"Great Lakes Lake-Effect Snow Decision Engine","url":"https://chrisizworski.com/lake-effect-snow/","operatingSystem":"Web","applicationCategory":"WeatherApplication","dateModified":"2026-12-15","author":{"@id":"https://chrisizworski.com/#person"},"description":"Snowbelt-level interpretation of official NWS hourly snow, wind and alert forecasts, contextualized with NOAA daily lakewide temperature and explicitly qualitative uncertainty.","publisher":{"@id":"https://chrisizworski.com/#person"},"creator":{"@id":"https://chrisizworski.com/#person"},"isAccessibleForFree":true}]}</script>
 <style>
 :root{color-scheme:light;--ink:#202b34;--muted:#556777;--paper:#f4f7f7;--line:#d2dfe5;--blue:#114e64;--sea:#087f85;--gold:#996516}
 *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.6 system-ui,-apple-system,Segoe UI,sans-serif}a{color:var(--blue)}a:focus-visible,button:focus-visible,select:focus-visible{outline:3px solid #00899b;outline-offset:3px}
@@ -167,6 +167,12 @@ footer{border-top:1px solid var(--line);padding:24px 0;color:#526873;font-size:.
   <a href="/michigan-snow-depth/">Check modeled snow on the ground</a>
   <span>Forecast snowfall, observed snowfall and remaining snow depth are different evidence.</span>
 </nav>
+<link rel="stylesheet" href="/assets/winter-trip.css">
+<details id="winter-trip" data-mode="first" data-no-ads>
+<summary><span><small>Michigan winter · My trip</small><strong>Check snow already on the ground</strong></span></summary>
+<div class="wt-body"><p>Compare snow, winter outings and drive estimates. <a href="/michigan-snow-depth/#best-snow">Open the full guide →</a></p></div>
+</details>
+<script type="module" src="/assets/winter-trip.js"></script>
 <div class="dashboard" id="dashboard" hidden>
 <section class="panel verdict"><span class="kicker" style="color:#4e7180">Lake-effect snow outlook · next 72 hours</span><h2 id="headline"></h2><p id="impact" class="signal"></p><p><strong>When to watch:</strong> <span id="timing-window">Not yet verified</span></p>
 <dl class="forecast-evidence" aria-label="What the official forecast supports">
@@ -175,6 +181,7 @@ footer{border-top:1px solid var(--line);padding:24px 0;color:#526873;font-size:.
 <div><dt>NWS forecast freshness</dt><dd id="evidence-freshness">Checking…</dd><p id="freshness-detail">Issued forecast time will appear here</p></div>
 </dl>
 <p class="evidence-detail"><strong>Snow + aligned wind (first 12 hours):</strong> <span id="matched">—</span>. <strong>Official winter alerts:</strong> <span id="alert-count">—</span><span id="alert-status"></span></p>
+
 <section class="forecast-story" aria-labelledby="forecast-story-heading">
 <div class="forecast-story-top"><span class="forecast-story-label">The weather story</span><h3 id="forecast-story-heading">What the forecast is telling us</h3></div>
 <p class="forecast-story-lead" id="forecast-story-lead">Checking the latest NWS forecast for this snowbelt…</p>
