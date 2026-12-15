@@ -108,7 +108,7 @@ export function operating(p,data,now){
   if(p.mode==='christmas')return {text:'Current snow cannot predict Christmas morning cover.'};
   return {text:'Check permitted use, parking and access before leaving.'};
 }
-export function shortlist(catalog,plan,origin,packets,now){
+export function shortlist(catalog,plan,origin,packets,now=Date.now()){
   if(plan.mode==='fish')return [];
   const {stations,reports}=readings(packets.depth,packets.totals,now);
   const today=day(now);
@@ -130,7 +130,7 @@ export function shortlist(catalog,plan,origin,packets,now){
   return entries.sort((a,b)=>b.priority-a.priority||a.travel-b.travel||
     (a.depth?.distance??100)-(b.depth?.distance??100)||a.name.localeCompare(b.name));
 }
-export function iceReport(place,packet,date,now){
+export function iceReport(place,packet,date,now=Date.now()){
   if(place?.mode!=='fish')return null;
   const slug=place.id.slice(5);
   const month=Number(day(now).slice(5,7));
@@ -151,7 +151,7 @@ export function iceReport(place,packet,date,now){
   }
   return result;
 }
-export function forecast(place,packet,date,now){
+export function forecast(place,packet,date,now=Date.now()){
   const point={lat:packet?.location?.latitude,lon:packet?.location?.longitude};
   if(!coord(point)||miles(point,place)>1.2||!fresh(packet.forecastUpdated,18,now)||!Array.isArray(packet.hours))return null;
   const rows=packet.hours.filter(h=>Number.isFinite(Date.parse(h?.t))&&day(Date.parse(h.t))===date&&Date.parse(h.t)>now-hour);

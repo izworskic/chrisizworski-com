@@ -299,12 +299,15 @@ function render(message=''){
 }
 async function run(message=''){
   cancel();
-  const ticket=version,signal=controller.signal,now=Date.now();
+  const ticket=version,signal=controller.signal;
+  // A cache miss can produce a report after the request begins. Each reader
+  // checks freshness at receipt. Only the date picker uses the start time.
+  const started=Date.now();
   const origin=getOrigin();
   const pick=localSource(plan.pick);
   rows=[];visible=[];
-  if(!dates(now).includes(plan.date)){
-    plan.date=day(now);
+  if(!dates(started).includes(plan.date)){
+    plan.date=day(started);
     form('Your previous date has passed. Showing today.');
     return;
   }
@@ -316,13 +319,13 @@ async function run(message=''){
     if(pick){
       const packet=await get('/api/ice-now?region='+pick.id.slice(5),signal);
       if(ticket!==version)return;
-      visible=[{...pick,travel:minutes(origin,pick),...iceReport(pick,packet,plan.date,now)}];
+      visible=[{...pick,travel:minutes(origin,pick),...iceReport(pick,packet,plan.date)}];
     }
   }else{
     const opsUrl={downhill:'/api/michigan-ski',sled:'/api/snowmobile'}[plan.mode];
     const [depth,totals,ops]=await Promise.all([get('/api/michigan-snow-depth',signal),get('/api/michigan-snow-totals',signal),opsUrl&&get(opsUrl,signal)]);
     if(ticket!==version)return;
-    const all=shortlist(catalog,{...plan,limit:0},origin,{depth,totals,ops},now);
+    const all=shortlist(catalog,{...plan,limit:0},origin,{depth,totals,ops});
     rows=all.filter(r=>!origin||!plan.limit||r.travel<=plan.limit*60);
     const selected=all.find(p=>p.id===plan.pick);
     visible=selected?[selected,...rows.filter(p=>p!==selected).slice(0,1)]:rows.slice(0,2);
@@ -336,7 +339,7 @@ async function run(message=''){
         const q='?trip=1&lat='+p.lat.toFixed(2)+'&lon='+p.lon.toFixed(2);
         const data=await get('/api/snow-timeline'+q,signal);
         if(ticket!==version)return;
-        p.outlook=forecast(p,data,plan.date,now);
+        p.outlook=forecast(p,data,plan.date);
         const node=$('[data-entry="'+p.id+'"]');
         node.querySelector('.wt-forecast span').textContent=forecastText(p);
         if(isSaved(p)&&node.querySelector('.wt-change'))node.querySelector('.wt-change').outerHTML=changeText(p);

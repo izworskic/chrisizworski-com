@@ -108,3 +108,22 @@ test('NWS comparison uses one destination grid and keeps missing snow unknown ac
   assert.equal(forecast(bay,data,base.date,now),null);
   assert.equal(forecast(target,{...data,forecastUpdated:iso(-20)},base.date,now),null);
 });
+
+test('first load accepts reports generated in flight but rejects dates beyond receipt',async t=>{
+  t.mock.timers.enable({apis:['Date'],now});
+  const generatedAt=new Date(now+150).toISOString();
+  const packet={...ice,generatedAt};
+  const snow={depth:{...depth,checked:generatedAt}};
+  const grid={location:{latitude:target.lat,longitude:target.lon},forecastUpdated:generatedAt,
+    hours:[{t:base.date+'T15:00:00Z',tempF:20}]};
+  const read=()=>[
+    iceReport(bay,packet,base.date).chart?.slug,
+    shortlist([target],base,null,snow)[0].depth?.amount,
+    forecast(target,grid,base.date)?.low
+  ];
+  assert.deepEqual(read(),[undefined,undefined,undefined]);
+  await Promise.resolve().then(()=>t.mock.timers.tick(300));
+  assert.deepEqual(read(),['saginaw-bay',0,20]);
+  t.mock.timers.tick(19*36e5);
+  assert.deepEqual(read(),[undefined,undefined,undefined]);
+});
