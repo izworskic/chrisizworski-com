@@ -1298,8 +1298,11 @@ body.hm-page{--hm-display:"Playfair Display",Georgia,serif;--hm-body:"Instrument
   'use strict';
   var K=window.GardenKit,E=window.PlantNow,h=K.h,el=function(id){return document.getElementById(id)};
   var q=new URLSearchParams(location.search),today=E.detroitToday(q.get('date'));
-  var place=null,KEY='plantNowPlace';
+  var place=null,KEY='plantNowPlace',placeKey=null;
+  // A calendar link can explicitly select a station whose display name also
+  // resolves to a different town reference. Keep the original station key.
   var Season=window.GardenSeason?.mount({today:today,query:q,apply:function(value){
+    if(place && value===(place.zip||place.label))return true;
     if(!E.locate(value))return false;
     el('pnPlace').value=value;return setPlace(value);
   }});
@@ -1369,11 +1372,13 @@ body.hm-page{--hm-display:"Playfair Display",Georgia,serif;--hm-body:"Instrument
     var endOf=function(w){return w.to!==null?w.to:K.parse('Jul 31')};
     K.timeline(el('pnTimeline'),p.crops.filter(function(r){return r.windows.some(function(w){return typeof w.from==='number'})}).map(function(r){return {id:r.crop.id,label:r.crop.name,bars:r.windows.filter(function(w){return typeof w.from==='number'}).map(function(w){return {kind:w.kind,from:w.from,to:endOf(w)}})}}),{spring:fr.median,fall:fr.fall!==null?fr.fall:undefined,today:today.day,from:K.parse('Feb 15'),to:K.parse('Oct 31'),active:Story.selected(),onRow:function(id){Story.select(id,true)}});
     el('pnLive').textContent=el('pnTitle').textContent;
-    save(place.zip||place.label);
+    save(placeKey);
     if(window.history&&history.replaceState)history.replaceState(null,'',query()+location.hash);
   }
-  function query(){var u=new URLSearchParams(),c=cond();if(place)u.set('place',place.zip||place.label);if(Story.selected()!=='tomatoes')u.set('crop',Story.selected());if(q.get('date'))u.set('date',q.get('date'));if(c.workable!==null)u.set('work',c.workable?'yes':'no');if(c.soilF!==null&&isFinite(c.soilF))u.set('soil',String(c.soilF));return '?'+u.toString()}
-  function setPlace(v){var loc=E.locate(v);if(!loc){el('pnWhere').textContent='No Michigan town or ZIP called "'+v+'" was found. Try a nearby town, or a five-digit ZIP.';return false}place=loc;if(window.gardenHeatInvalidate)window.gardenHeatInvalidate();render();return true}
+  function query(){var u=new URLSearchParams(),c=cond();if(place)u.set('place',placeKey);if(Story.selected()!=='tomatoes')u.set('crop',Story.selected());if(q.get('date'))u.set('date',q.get('date'));if(c.workable!==null)u.set('work',c.workable?'yes':'no');if(c.soilF!==null&&isFinite(c.soilF))u.set('soil',String(c.soilF));return '?'+u.toString()}
+  function setPlace(v){var loc=E.locate(v);if(!loc){el('pnWhere').textContent='No Michigan town or ZIP called "'+v+'" was found. Try a nearby town, or a five-digit ZIP.';return false}place=loc;
+    placeKey=String(v).trim()===loc.station.s ? loc.station.s : loc.zip||loc.label;
+    if(window.gardenHeatInvalidate)window.gardenHeatInvalidate();render();return true}
   el('pnPlace').addEventListener('change',function(){setPlace(el('pnPlace').value)});
   document.querySelectorAll('input[name="pnWork"]').forEach(function(r){r.addEventListener('change',render)});
   el('pnSoil').addEventListener('input',render);
