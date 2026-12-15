@@ -1,3 +1,10 @@
+### 2026-12-15 | G-119, G-120, G-118 and G-122
+
+- Owner order followed for development. The tomato and pepper comparison, save and Michigan planting plan shipped together (#2352). Snow Totals connects a matched town to a local hill or trail (#2353). Duluth adds forecast and camera access, Central Time passage evidence and the shared My ships list (#2354). Changes are scoped to these journeys. Preserve Chris Izworski name visibility, bylines and canonical identity. No ad placement changes.
+- Use the private archive for Search Console, GA4 and site AdSense. Check harm on December 22. Compare November 17–December 14 against December 16–January 12 when complete. Check persistence January 13–February 9. Exclude launch day. Control for weather, seasonal interest and simultaneous changes. Review Duluth again at reopening. Keep site earnings separate from individual tools and property-wide GA4 separate from hostname evidence.
+- A shortcut click shows interest only. Check successful saves, completed planting plans, condition checks and watch outcomes against attempts where data permits. Keep unavailable measures unknown. Visitor lift and incremental revenue NOT MEASURED.
+- Next, review G-007 on Michigan Ice against current demand and open work before starting another winter change.
+
 ### 2026-12-15 | G-001 private reporting
 
 - Production #2350 and the private collector now supply owner-authorized agents with a single [archive read path](../AGENTS.md#private-growth-data-for-agents). Verified matching publications for Search Console, GA4 and AdSense. Separate older GA4 backfill failures from the requested windows. Check the next scheduled publication before claiming ongoing reliability. Dashboard reconciliation, site lift and page revenue attribution remain unverified. Older setup notes below are historical.
