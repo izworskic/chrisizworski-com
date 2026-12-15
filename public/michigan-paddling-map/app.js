@@ -379,7 +379,7 @@
       const on = sel || (river && s.water?.name === river);
       const trip=Boolean(state.takeOut);
       const endpoint=trip&&(mid===state.selected||mid===state.takeOut);
-      m.setStyle({radius:endpoint?4:sel?9:on&&!trip?6:trip?3:5,weight:endpoint?0:sel?3:on&&!trip?2:1,color:on?'#193d35':'#fff',fillOpacity:endpoint?0:trip?(on?.46:.17):river&&!on?.35:.9,opacity:endpoint?0:trip?.45:1});
+      m.setStyle({radius:endpoint?4:sel?9:on&&!trip?6:trip?3:5,weight:endpoint?0:sel?3:on&&!trip?2:1,color:on?'#193d35':'#fff',fillOpacity:endpoint ? 0 : trip ? (on ? .46 : .17) : river && !on ? .35 : .9,opacity:endpoint ? 0 : trip ? .45 : 1});
     }
   }
 
@@ -577,6 +577,7 @@
   let takeOutMarker = null, putInMarker = null, routeLayer = null, routeRequest = 0, routeAbort = null, routeStatus = '', selectedRoutePoints = null;
   function setRouteStatus(message, kind) {
     routeStatus = message;
+    $('trip-channel-key').hidden = kind !== 'ready';
     const el = $('route-status');
     if (el) { el.textContent = message; el.dataset.state = kind || ''; }
     const summary = $('selected-route-status');

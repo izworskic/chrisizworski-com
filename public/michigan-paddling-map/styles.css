@@ -170,3 +170,5 @@ body{background:var(--bg)}.wrap{max-width:1260px}.site-header{background:#193d35
 @media(max-width:380px){.finder-intro .map-jump{display:none}.hero h1{font-size:1.95rem}}
 
 .atlas-photo img[hidden]{display:none}.atlas-photo.photo-unavailable{justify-content:end}.atlas-photo.photo-unavailable figcaption::before{content:'Photograph unavailable — original source below.';display:block;color:var(--muted);margin-bottom:.2rem}
+
+.trip-map-key [hidden]{display:none}.map-column.is-expanded{scroll-margin-top:1rem}.atlas-nav a:focus-visible,.map-toolbar button:focus-visible{outline:3px solid #155b53;outline-offset:2px}
