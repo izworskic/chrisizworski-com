@@ -124,6 +124,30 @@
     return out;
   }
 
+  // A fixed Michigan NWS reference point is an explicitly labeled backup
+  // when the point request fails. It is independent of all geomagnetic data.
+  function regionalCover(data, id, now) {
+    if (!id || !data || !Array.isArray(data.ovation?.regions)) return null;
+    var age = now - Date.parse(data.fetched_at);
+    if (!Number.isFinite(age) || age < -60000 || age > 20 * 60000) return null;
+    var region = data.ovation.regions.find(function (r) { return r && r.id === id; });
+    var grid = region && region.sky_cover;
+    if (!grid || !Array.isArray(grid.periods)) return null;
+    var updated = Date.parse(grid.updated_at);
+    if (!Number.isFinite(updated) || updated > now + 60000 || now - updated > 12 * HOUR) return null;
+    var floor = Math.floor(now / HOUR) * HOUR, series = {}, until = floor;
+    grid.periods.forEach(function (r) {
+      if (!r || !Number.isFinite(r.percent) || r.percent < 0 || r.percent > 100) return;
+      var start = Math.max(floor, Math.ceil(Date.parse(r.start_time) / HOUR) * HOUR);
+      var end = Math.min(floor + 72 * HOUR, Date.parse(r.end_time));
+      for (var h = start; h + HOUR <= end; h += HOUR) {
+        series[h] = r.percent;
+        until = Math.max(until, h + HOUR);
+      }
+    });
+    return until > floor ? {series: series, updated: updated, until: until, region: id} : null;
+  }
+
   // Viewing verdict for the hours the moon is up between sunset and sunrise.
   // Sky cover: 0-30 clear, 31-60 partly cloudy (seen through gaps), 61-87 mostly cloudy, 88+ overcast.
   function sky(cover) { return cover == null ? 'unknown' : cover <= 30 ? 'clear' : cover <= 60 ? 'partly' : cover <= 87 ? 'mostly-cloudy' : 'overcast'; }
@@ -138,7 +162,8 @@
     var state = good.length === 0 ? 'blocked' : clear.length >= known.length * 0.6 ? 'clear' : good.length >= known.length * 0.5 ? 'mixed' : 'glimpses';
     // First run of good hours, for "best from X to Y".
     var best = null, run = null;
-    known.forEach(function (r) {
+    rows.forEach(function (r) {
+      if (run && run.to !== r.ms) run = null;
       var ok = r.sky === 'clear' || r.sky === 'partly';
       if (ok) { if (!run) run = {from: r.ms, to: r.ms + HOUR, n: 0}; run.to = r.ms + HOUR; run.n += 1; if (!best || run.n > best.n) best = run; }
       else run = null;
@@ -192,6 +217,6 @@
   return {
     HOUR: HOUR, DAY: DAY, SUPERMOON_KM: SUPERMOON_KM,
     localParts: localParts, compass: compass, moonName: moonName, fullMoons: fullMoons, lunarEclipses: lunarEclipses,
-    night: night, remaining: remaining, outlook: outlook, position: position, expandSeries: expandSeries, sky: sky, verdict: verdict, nearestStation: nearestStation
+    night: night, remaining: remaining, outlook: outlook, position: position, expandSeries: expandSeries, regionalCover: regionalCover, sky: sky, verdict: verdict, nearestStation: nearestStation
   };
 });

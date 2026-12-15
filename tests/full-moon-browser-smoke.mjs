@@ -33,6 +33,7 @@ async function run() {
     p.on('pageerror', (e) => errors.push(String(e)));
     p.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
     if (!live) {
+      await p.route('**/api/aurora', (r) => r.fulfill({json: {}}));
       await p.route('https://api.weather.gov/points/**', (r) => opts.nwsDown ? r.fulfill({status: 503, body: 'down'}) :
         r.fulfill({status: 200, contentType: 'application/geo+json', body: JSON.stringify({properties: {forecastGridData: 'https://api.weather.gov/gridpoints/DTX/1,1'}})}));
       await p.route('https://api.weather.gov/gridpoints/**', (r) => r.fulfill({status: 200, contentType: 'application/geo+json',
@@ -97,6 +98,18 @@ async function run() {
     check(/BEGIN:VEVENT/.test(ics) && /Moon rises \(Phoenix\\, AZ\)/.test(ics) && /TRIGGER:-PT30M/.test(ics), 'personal calendar file names the moon and place: ' + dl.suggestedFilename());
     await p.keyboard.press('Tab');
     check(errors.length === 0, 'interaction: no console errors ' + errors.join(' | '));
+    await ctx.close();
+  }
+
+  if (!live) {
+    const {ctx, p} = await page(390, 844, {nwsDown: true});
+    await p.clock.setFixedTime(new Date('2026-12-15T21:00Z'));
+    await p.route('**/api/aurora', (r) => r.fulfill({json: {fetched_at:'2026-12-15T20:59Z', ovation:{regions:[
+      {id:'bay-city',sky_cover:{updated_at:'2026-12-15T20:30Z',periods:[{start_time:'2026-12-15T21:00Z',end_time:'2026-12-16T21:00Z',percent:20}]}}
+    ]}}}));
+    await p.goto(BASE + '/full-moon/?place=bay-city', {waitUntil: 'networkidle'});
+    check(/Clear sky.*Regional NWS forecast near Bay City/.test(await p.innerText('#fmVerdict')), 'labeled regional forecast when direct weather is down');
+    check(!/this week/.test(await p.innerText('#fmBetter')), 'short fallback does not claim the whole week');
     await ctx.close();
   }
 
