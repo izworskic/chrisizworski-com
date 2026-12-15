@@ -46,6 +46,8 @@ async function logShot(page, name, fullPage) {
       const ctx = await browser.newContext({ viewport: { width: size.width, height: size.height } });
       await ctx.grantPermissions(['clipboard-read', 'clipboard-write'], { origin: new URL(base).origin });
       const page = await ctx.newPage();
+      // Exercise the clipboard fallback deterministically; native OS share is not testable in headless Chromium.
+      await page.addInitScript(() => Object.defineProperty(navigator,'share',{value:undefined,configurable:true}));
       page.on('pageerror', (e) => report.errors.push(`${size.name} pageerror: ${e.message}`));
       page.on('console', (m) => { if (m.type() === 'error' && !/googlesyndication|googletagmanager|_vercel|ERR_FAILED|tile\.openstreetmap|normals-day|404/.test(m.text())) report.errors.push(`${size.name} console: ${m.text()}`); });
       await page.route(/googlesyndication|googletagmanager|_vercel\/insights/, (r) => r.abort());
@@ -118,6 +120,10 @@ async function logShot(page, name, fullPage) {
       await page.goto(base + '?site=' + encodeURIComponent(KEYSTONE) + '&to=' + encodeURIComponent(STEPHANS), { waitUntil: 'domcontentloaded', timeout: 30000 });
       await page.waitForFunction(() => document.querySelectorAll('#panel .trip').length > 0 && !/Reading the gauge/.test(document.getElementById('panel').textContent), null, { timeout: 30000 });
       await page.waitForFunction(() => document.querySelector('#panel .trip-to[aria-pressed="true"]'), null, { timeout: 15000 });
+      await page.waitForFunction(()=>['ready','unavailable'].includes(document.getElementById('route-status')?.dataset.state),null,{timeout:20000});
+      const routeState=await page.getAttribute('#route-status','data-state');
+      check(routeState==='ready' || (await page.locator('#route-status').textContent()).includes('Only the launch and take-out'),size.name+' explicit route state');
+      if(routeState==='ready') check(await page.locator('.leaflet-float-route-pane canvas').count()>=1,size.name+' route pane rendered');
       const title = (await page.locator('#panel h2').textContent()).trim();
       check(/Keystone/.test(title), `${size.name} panel title ${title}`);
       const read = (await page.locator('#panel .read-band').textContent().catch(() => '')).trim();
@@ -128,7 +134,7 @@ async function logShot(page, name, fullPage) {
       check(trips.length >= 3, `${size.name} Keystone trips ${trips.length}`);
       check(!(await page.locator('#panel a[href*="/maps/dir/"]').count()), `${size.name} no turn-by-turn directions`);
       await page.click('#share');
-      await page.waitForTimeout(300);
+      await page.waitForFunction(()=>/Link copied|Copy this link/.test(document.getElementById('panel-note')?.textContent||''),null,{timeout:10000});
       const shareNote = (await page.locator('#panel-note').textContent()).trim();
       check(/Link copied|Copy this link/.test(shareNote) || size.name.startsWith('phone'), `${size.name} share answer: ${shareNote}`);
       await overflow('launch open');
@@ -154,11 +160,13 @@ async function logShot(page, name, fullPage) {
       const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
       const page = await ctx.newPage();
       page.on('pageerror', (e) => report.errors.push(`usgs-down pageerror: ${e.message}`));
-      await page.route(/googlesyndication|googletagmanager|_vercel\/insights|api\.waterdata\.usgs\.gov/, (r) => r.abort());
+      await page.route(/googlesyndication|googletagmanager|_vercel\/insights|api\.waterdata\.usgs\.gov|float-geometry\//, (r) => r.abort());
       await page.goto(base, { waitUntil: 'domcontentloaded', timeout: 30000 });
       await page.waitForFunction(() => /did not answer/.test(document.getElementById('answer-value').textContent), null, { timeout: 45000 });
-      await page.goto(base + '?site=' + encodeURIComponent(KEYSTONE), { waitUntil: 'domcontentloaded', timeout: 30000 });
+      await page.goto(base + '?site=' + encodeURIComponent(KEYSTONE) + '&to=' + encodeURIComponent(STEPHANS), { waitUntil: 'domcontentloaded', timeout: 30000 });
       await page.waitForFunction(() => document.querySelectorAll('#panel .trip').length >= 3, null, { timeout: 30000 });
+      await page.waitForFunction(()=>document.getElementById('route-status')?.dataset.state==='unavailable',null,{timeout:20000});
+      check(await page.locator('#selected-float').isVisible(),'geometry outage preserves selected float');
       await logShot(page, 'usgs-down-keystone', false);
       report.usgsDown = (await page.locator('#panel .read').textContent()).replace(/\s+/g, ' ').trim().slice(0, 160);
       await ctx.close();

@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
-import { buildGraph, snap, walkDownstream, computeFloats, riversQuery, riverNames, chunk, parseOplWays } from '../scripts/paddle-sites/floats.mjs';
+import { buildGraph, snap, walkDownstream, computeFloats, riversQuery, riverNames, chunk, parseOplWays, geometryBucket, geometryShards } from '../scripts/paddle-sites/floats.mjs';
 
 const require = createRequire(import.meta.url);
 const P = require('../public/assets/paddle-float-planner.js');
@@ -112,4 +112,27 @@ test('river lines read from an osmium OPL extract match the Overpass shape', () 
   assert.equal(parseOplWays(opl).length, 2, 'without a name list every named river or canal is kept');
   const graph = buildGraph(els);
   assert.equal(graph.edges.length, 2);
+});
+
+test('a bent channel trace follows the traversed river vertices and clips each destination', () => {
+  const bent=buildGraph([{type:'way',id:10,tags:{name:'Au Sable River'},nodes:[1,2,3,4],geometry:[g(44.6,-84.60),g(44.61,-84.59),g(44.60,-84.58),g(44.6,-84.56)]}]);
+  const a=site('A',-84.60,{lat:44.6}), b=site('B',-84.58,{lat:44.6}), c=site('C',-84.565,{lat:44.6});
+  const {floats,geometry}=computeFloats([a,b,c],[],bent);
+  const entry={...floats.A,computedAt:'2026-12-14T00:00:00Z'};
+  const shards=geometryShards(geometry,entry.computedAt), shard=shards[geometryBucket('A')];
+  assert.equal(geometryBucket('A'),P.geometryBucket('A'));
+  const short=P.selectedGeometry(shard,a,b,entry,entry.legs.find(l=>l.to==='B'));
+  const long=P.selectedGeometry(shard,a,c,entry,entry.legs.find(l=>l.to==='C'));
+  assert.deepEqual(short,[[44.6,-84.6],[44.61,-84.59],[44.6,-84.58]]);
+  assert.deepEqual(long.slice(0,short.length),short);
+  assert.deepEqual(long.at(-1),[44.6,-84.565]);
+  assert.equal(P.selectedGeometry(shard,a,b,{...entry,computedAt:'other'},entry.legs[0]),null);
+  assert.equal(P.selectedGeometry(shard,a,b,entry,{...entry.legs[0],km:999}),null);
+  assert.equal(P.selectedGeometry(shard,a,{...b,lat:45},entry,entry.legs[0]),null);
+  assert.equal(P.selectedGeometry(null,a,b,entry,entry.legs[0]),null);
+  const bad=structuredClone(shard);bad.routes.A.points[1]=[NaN,-84.59];
+  assert.equal(P.selectedGeometry(bad,a,b,entry,entry.legs[0]),null);
+  const straight=structuredClone(shard);straight.routes.A.points[1]=[44.6,-84.59];
+  assert.equal(P.selectedGeometry(straight,a,b,entry,entry.legs[0]),null);
+  assert.equal(Object.keys(geometryShards({},null)).length,32);
 });

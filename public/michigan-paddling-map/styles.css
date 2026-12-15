@@ -147,3 +147,5 @@ footer{border-top:1px solid var(--line);background:#fff;margin-top:2rem;padding:
 .float-endpoints small{display:block;font-weight:650;color:var(--muted)}.float-endpoints strong{display:block;overflow-wrap:anywhere}
 .float-stats{display:flex;flex-wrap:wrap;gap:.65rem 1rem;margin:.7rem 0}.float-stats strong{font-size:1.15rem;display:block;line-height:1.2}.float-stats small{color:var(--muted)}
 .float-condition{font-size:.85rem;font-weight:650;color:var(--ink)}
+
+.route-status{font-size:.9rem;color:var(--muted);margin:.5rem 0;line-height:1.4}.route-status:empty{display:none}.route-status[data-state=ready]{border-left:5px solid #075a9c;padding:.35rem .55rem;color:var(--ink);font-weight:650}.route-status[data-state=unavailable]{border-left:3px solid var(--warn);padding-left:.55rem}

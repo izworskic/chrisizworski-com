@@ -81,7 +81,14 @@ export function snap(graph, pt, key, maxMeters) {
 
 // Walk downstream from a placed point along the same named river, collecting stops placed on
 // the edges passed. Stops at the end of the river, a loop, a split it cannot follow, or maxKm.
-export function walkDownstream(graph, start, stopsByEdge, { maxKm = 60 } = {}) {
+const pointAt = (edge, t) => [Number((edge.p.lat + (edge.q.lat - edge.p.lat) * t).toFixed(5)), Number((edge.p.lon + (edge.q.lon - edge.p.lon) * t).toFixed(5))];
+function tracePoint(trace, edge, t) {
+  const p = pointAt(edge, t), last = trace[trace.length - 1];
+  if (!last || last[0] !== p[0] || last[1] !== p[1]) trace.push(p);
+  return trace.length - 1;
+}
+
+export function walkDownstream(graph, start, stopsByEdge, { maxKm = 60, trace = null } = {}) {
   const found = [];
   const key = graph.edges[start.edge].key;
   const seen = new Set();
@@ -89,9 +96,23 @@ export function walkDownstream(graph, start, stopsByEdge, { maxKm = 60 } = {}) {
   while (edge !== undefined && !seen.has(edge) && done <= maxKm * 1000) {
     seen.add(edge);
     const e = graph.edges[edge];
-    for (const s of stopsByEdge.get(edge) ?? []) {
-      if (s.t > from || (edge !== start.edge && s.t >= from)) found.push({ ...s, km: Math.round((done + (s.t - from) * e.m) / 100) / 10 });
+    if (trace) {
+      // A shared node should have the same coordinate on each way. Refuse a trace
+      // with inconsistent source geometry instead of joining disconnected coordinates.
+      if (trace.length && edge !== start.edge) {
+        const p = pointAt(e, from), last = trace[trace.length - 1];
+        if (p[0] !== last[0] || p[1] !== last[1]) trace.invalid = true;
+      }
+      tracePoint(trace, e, from);
     }
+    const stops = [...(stopsByEdge.get(edge) ?? [])].sort((a,b) => a.t - b.t);
+    for (const s of stops) {
+      if (s.t > from || (edge !== start.edge && s.t >= from)) {
+        const km = Math.round((done + (s.t - from) * e.m) / 100) / 10;
+        if (km <= maxKm) found.push({ ...s, km, ...(trace ? { traceEnd: tracePoint(trace, e, s.t) } : {}) });
+      }
+    }
+    if (trace) tracePoint(trace, e, 1);
     done += (1 - from) * e.m;
     from = 0;
     const next = (graph.out.get(e.b) ?? []).filter((i) => graph.edges[i].key === key && !seen.has(i));
@@ -121,22 +142,28 @@ export function computeFloats(sites, hazards, graph, { siteMeters = 150, hazardM
     hazardsPlaced++;
     add(at.edge, { type: 'hazard', id: h.id, kind: h.kind, name: h.name ?? null, t: at.t });
   }
-  const floats = {};
+  const floats = {}, geometry = {};
   let legs = 0;
   for (const s of sites) {
     const at = placed.get(s.id);
     if (!at || s.putIn === false) continue;
-    const stops = walkDownstream(graph, at, stopsByEdge, { maxKm });
-    const out = [];
+    const trace = [];
+    const stops = walkDownstream(graph, at, stopsByEdge, { maxKm, trace });
+    const out = [], ends = {};
     const passed = [];
     for (const stop of stops) {
       if (stop.type === 'hazard') { passed.push({ id: stop.id, kind: stop.kind, name: stop.name, km: stop.km }); continue; }
       if (stop.id === s.id || stop.km < 0.3) continue; // the same launch, or one across the parking lot
       out.push({ to: stop.id, km: stop.km, hazards: passed.map((h) => ({ ...h })) });
+      ends[stop.id] = { end: stop.traceEnd, km: stop.km };
     }
-    if (out.length) { floats[s.id] = { river: graph.edges[at.edge].name, legs: out }; legs += out.length; }
+    if (out.length) {
+      floats[s.id] = { river: graph.edges[at.edge].name, legs: out }; legs += out.length;
+      const last = Math.max(...Object.values(ends).map((e) => e.end));
+      if (!trace.invalid && Number.isInteger(last) && last >= 1 && last < 20000) geometry[s.id] = { points: trace.slice(0, last + 1), ends };
+    }
   }
-  return { floats, stats: { riverEdges: graph.edges.length, sitesPlaced, hazardsPlaced, putInsWithTakeOuts: Object.keys(floats).length, legs } };
+  return { floats, geometry, stats: { riverEdges: graph.edges.length, sitesPlaced, hazardsPlaced, putInsWithTakeOuts: Object.keys(floats).length, legs, tracedPutIns: Object.keys(geometry).length } };
 }
 
 // River lines from a Geofabrik Michigan extract, filtered by osmium and written as OPL with
@@ -172,4 +199,12 @@ export function parseOplWays(text, names = null) {
     if (ok && nodes.length >= 2) elements.push({ type: 'way', id, tags, nodes, geometry });
   }
   return elements;
+}
+
+// Stable buckets keep the initial route inventory small and limit lazy download size.
+export function geometryBucket(id) { let n=0; for (const c of String(id)) n=(Math.imul(n,31)+c.charCodeAt(0))>>>0; return String(n%32).padStart(2,'0'); }
+export function geometryShards(geometry, computedAt) {
+  const shards = Object.fromEntries(Array.from({length:32},(_,i)=>[String(i).padStart(2,'0'),{schema:'paddle-float-geometry/v1',source:'OpenStreetMap',routes:{}}]));
+  for (const [id,route] of Object.entries(geometry)) shards[geometryBucket(id)].routes[id]={...route,computedAt};
+  return shards;
 }

@@ -73,7 +73,27 @@
     return { river: entry.river ?? null, computedAt: entry.computedAt ?? null, sunset: set, legs, flowNote: flowNote(read), pace: '2 to 3 mph', disclaimer: 'River miles follow OpenStreetMap river lines; times are a 2 to 3 mph range, not a promise. Downed trees, private land and portage trails are not mapped here. Not a boating-safety rating.' };
   }
 
-  const api = { FLOATS_URL, PACE, sunset, planFloats, flowNote };
+  function geometryBucket(id) { let n=0; for (const c of String(id)) n=(Math.imul(n,31)+c.charCodeAt(0))>>>0; return String(n%32).padStart(2,'0'); }
+  function distanceKm(a,b) {
+    const dLat=(b[0]-a[0])*RAD, dLon=(b[1]-a[1])*RAD;
+    const h=Math.sin(dLat/2)**2 + Math.cos(a[0]*RAD)*Math.cos(b[0]*RAD)*Math.sin(dLon/2)**2;
+    return 12742*Math.asin(Math.sqrt(Math.min(1,Math.max(0,h))));
+  }
+  // Never draw a trace with stale route identity, invalid coordinates, disconnected
+  // endpoints or inconsistent distance. The caller keeps the two endpoint markers.
+  function selectedGeometry(payload, putIn, takeOut, entry, leg) {
+    if (payload?.schema !== 'paddle-float-geometry/v1' || payload.source !== 'OpenStreetMap' || !putIn || !takeOut || !entry?.computedAt || !leg || leg.to !== takeOut.id) return null;
+    const route=payload.routes?.[putIn.id], end=route?.ends?.[takeOut.id];
+    if (!route || route.computedAt !== entry.computedAt || !end || end.km !== leg.km || !Number.isFinite(leg.km) || leg.km <= 0 || !Array.isArray(route.points) || route.points.length > 20000 || !Number.isInteger(end.end) || end.end < 1 || end.end >= route.points.length) return null;
+    const points=route.points.slice(0,end.end+1);
+    if (!points.every(p=>Array.isArray(p)&&p.length===2&&p.every(Number.isFinite)&&p[0]>=40&&p[0]<=49&&p[1]>=-91&&p[1]<=-81)) return null;
+    if (![putIn.lat,putIn.lon,takeOut.lat,takeOut.lon].every(Number.isFinite)) return null;
+    if (distanceKm(points[0],[putIn.lat,putIn.lon])>0.16 || distanceKm(points[points.length-1],[takeOut.lat,takeOut.lon])>0.16) return null;
+    let total=0; for(let i=1;i<points.length;i++) total+=distanceKm(points[i-1],points[i]);
+    if (Math.abs(total-leg.km)>Math.max(.15,leg.km*.025)) return null;
+    return points;
+  }
+  const api = { FLOATS_URL, PACE, sunset, planFloats, flowNote, geometryBucket, selectedGeometry };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.PaddleFloatPlanner = api;
 })(typeof window !== 'undefined' ? window : globalThis);

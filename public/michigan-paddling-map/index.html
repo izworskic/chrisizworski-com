@@ -20,7 +20,7 @@
 <meta name="twitter:image" content="https://chrisizworski.com/assets/visual-discovery/michigan-paddling-map-social.jpg">
 <meta name="google-adsense-account" content="ca-pub-8222782620788075">
 <link rel="stylesheet" href="/vendor/leaflet/leaflet.css">
-<link rel="stylesheet" href="/michigan-paddling-map/styles.css?v=20261214-7">
+<link rel="stylesheet" href="/michigan-paddling-map/styles.css?v=20261214-8">
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[
 {"@type":"WebSite","@id":"https://chrisizworski.com/#website","url":"https://chrisizworski.com/","name":"Chris Izworski","publisher":{"@id":"https://chrisizworski.com/#person"}},
 {"@type":"Person","@id":"https://chrisizworski.com/#person","name":"Chris Izworski","url":"https://chrisizworski.com/"},
@@ -40,8 +40,8 @@
 <script defer src="/vendor/leaflet/leaflet.js"></script>
 <script defer src="/assets/visitor-map-links.js"></script>
 <script defer src="/assets/paddle-river-read.js?v=20261214-1"></script>
-<script defer src="/assets/paddle-float-planner.js?v=20261214-1"></script>
-<script defer src="/michigan-paddling-map/app.js?v=20261214-7"></script>
+<script defer src="/assets/paddle-float-planner.js?v=20261214-2"></script>
+<script defer src="/michigan-paddling-map/app.js?v=20261214-8"></script>
 </head>
 <body class="paddle-map" data-tool-id="michigan-paddling-map">
 <a class="skip-link" href="#trip-finder">Skip to trip planning</a>
@@ -89,6 +89,7 @@
 <section class="explore">
 <aside class="panel" id="panel" tabindex="-1" aria-live="polite" aria-label="Rivers today and launch details"><section class="rivers"><p class="eyebrow">Rivers today</p><h2>Reading the river gauges&hellip;</h2><p class="muted">Dots on the map are colored by each river&rsquo;s level today. Pick a launch, or pick a river here once the gauges load.</p></section></aside>
 <div class="map-column"><div class="map-top"><h2>Explore the river map</h2><a href="#panel">River and launch details ↑</a></div><div id="map" class="map" role="region" aria-label="Map of Michigan launches" tabindex="-1"></div>
+<p id="route-status" class="route-status" role="status"></p>
 <p class="legend"><span class="legend-head">River launches with trips, by today's level:</span><span><i class="dot d-typ"></i>Typical</span><span><i class="dot d-low"></i>Low</span><span><i class="dot d-high"></i>High</span><span><i class="dot d-trips"></i>No reading</span><span class="legend-head">Other launches:</span><span><i class="dot d-paddle"></i>Canoe and kayak</span><span><i class="dot d-ramp"></i>Boat ramp</span><span><i class="dot d-haz"></i>Dam, weir or falls (zoom in)</span><span id="count"></span></p></div>
 
 </section>
@@ -97,7 +98,7 @@
 <h2>How it works</h2>
 <p><strong>Launches.</strong> Michigan DNR public boating access sites, plus canoe put-ins, take-outs, access points and slipways mapped in OpenStreetMap. An OpenStreetMap point within 150 meters of a DNR site is merged into it, and points marked private are left out. The list refreshes every Monday.</p>
 <p><strong>The river today.</strong> River launches are matched to a USGS stream gauge on the same river within 60 km. The latest flow is compared to that gauge's usual range for the calendar date, from USGS daily statistics: below the 10th percentile is unusually low, 25th to 75th is within the typical range, and above the 90th is unusually high. Gauges with fewer than 10 years of record get no comparison. Water temperature, where the gauge reports it, gives a cold-water line using the National Center for Cold Water Safety bands, and a trout line using 65°F and 68°F.</p>
-<p><strong>Float trips.</strong> Launches and dams are placed on OpenStreetMap river lines, and the map walks downstream from each launch for up to 60 km, listing every take-out and any dam, weir or falls in between. Times are a range at 2 to 3 mph; the National Park Service's Ozark float guide averages about 2.3 mph. The latest start uses the slow end and today's sunset at the launch.</p>
+<p><strong>Float trips.</strong> Launches and dams are placed on OpenStreetMap river lines, and the map walks downstream from each launch for up to 60 km, listing mapped take-outs and dams, weirs or falls in between. A selected float shows its mapped river channel where matching geometry is available; the line is not a verified navigation or portage route. Times are a range at 2 to 3 mph; the National Park Service's Ozark float guide averages about 2.3 mph. The latest start uses the slow end and today's sunset at the launch.</p>
 </section>
 
 <section class="faq">

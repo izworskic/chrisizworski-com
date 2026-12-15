@@ -571,8 +571,44 @@
     if (state.takeOut) { markTakeOut(state.takeOut); renderSelectedFloat(); }
   }
 
-  let takeOutMarker = null;
-  function clearTakeOut() { if (takeOutMarker) { takeOutMarker.remove(); takeOutMarker = null; } state.takeOut = null; }
+  let takeOutMarker = null, routeLayer = null, routeRequest = 0, routeAbort = null, routeStatus = '';
+  function setRouteStatus(message, kind) {
+    routeStatus = message;
+    const el = $('route-status');
+    if (el) { el.textContent = message; el.dataset.state = kind || ''; }
+    const summary = $('selected-route-status');
+    if (summary) summary.textContent = message;
+  }
+  function clearTakeOut() {
+    routeRequest++;
+    if (routeAbort) { routeAbort.abort(); routeAbort = null; }
+    if (routeLayer) { routeLayer.remove(); routeLayer = null; }
+    if (takeOutMarker) { takeOutMarker.remove(); takeOutMarker = null; }
+    state.takeOut = null; setRouteStatus('', '');
+  }
+  async function drawSelectedRoute(s,t,fit) {
+    const token = ++routeRequest;
+    const ctrl = new AbortController(); routeAbort = ctrl;
+    const timeout = setTimeout(()=>ctrl.abort(),10000);
+    setRouteStatus('Loading mapped river channel…','loading');
+    try {
+      const entry = state.floats[s.id], leg = entry?.legs.find(l=>l.to===t.id);
+      const response = await fetch(DATA+'float-geometry/'+FP.geometryBucket(s.id)+'.json',{signal:ctrl.signal,cache:'default'});
+      if (!response.ok) throw new Error('Geometry unavailable');
+      const payload=await response.json();
+      if(token!==routeRequest || state.selected!==s.id || state.takeOut!==t.id) return;
+      const points=FP.selectedGeometry(payload,s,t,entry,leg);
+      if(!points) throw new Error('Geometry does not match selected float');
+      routeLayer=L.layerGroup([
+        L.polyline(points,{color:'#fff',weight:9,opacity:.94,interactive:false,pane:'floatRoutePane'}),
+        L.polyline(points,{color:'#075a9c',weight:5,opacity:1,interactive:false,pane:'floatRoutePane'})
+      ]).addTo(state.map);
+      if(fit) state.map.fitBounds(L.latLngBounds([...points,[s.lat,s.lon],[t.lat,t.lon]]).pad(.15),{animate:false});
+      setRouteStatus('Blue line: mapped downstream channel from OpenStreetMap, not a verified navigable route.','ready');
+    } catch (_) {
+      if(token===routeRequest) setRouteStatus('River channel not available for this float. Only the launch and take-out are shown.','unavailable');
+    } finally { clearTimeout(timeout); if(routeAbort===ctrl) routeAbort=null; }
+  }
   function markTakeOut(id) {
     for (const b of $('panel').querySelectorAll('.trip-to')) b.setAttribute('aria-pressed', String(b.dataset.to === id));
   }
@@ -586,7 +622,7 @@
     if (!leg) return;
     const warning = !Array.isArray(raw.hazards) ? 'Obstacle inventory unknown.' : leg.hazards.length ? plural(leg.hazards.length, 'mapped obstacle') + ' — review each below; portage access is not verified.' : 'No obstacles recorded in the route data; unmapped obstacles may exist.';
     const endpoint = (site, role, cls) => '<span class="endpoint-dot '+cls+'" aria-hidden="true"></span><div><small>'+role+'</small><strong>'+esc(siteName(site))+'</strong><span class="fine">'+esc(ACCESS[site.publicAccess] || ACCESS.unknown)+'</span></div>';
-    el.innerHTML = '<p class="eyebrow">Selected float</p><h3>Your trip at a glance</h3><div class="float-endpoints">'+endpoint(s,'Put in','start')+endpoint(t,'Take out','end')+'</div><div class="float-stats"><div><strong>'+esc(leg.miles)+' mi</strong><small>River distance</small></div><div><strong>'+esc(hrs(leg.hours.fast))+'–'+esc(hrs(leg.hours.slow))+'</strong><small>Estimated paddling</small></div></div><p class="fine">'+esc(warning)+'</p><p class="fine">Arrange the shuttle separately. Confirm launch and take-out access before traveling.</p><a class="map-jump" href="#map">See both endpoints on the map ↓</a>';
+    el.innerHTML = '<p class="eyebrow">Selected float</p><h3>Your trip at a glance</h3><div class="float-endpoints">'+endpoint(s,'Put in','start')+endpoint(t,'Take out','end')+'</div><div class="float-stats"><div><strong>'+esc(leg.miles)+' mi</strong><small>River distance</small></div><div><strong>'+esc(hrs(leg.hours.fast))+'–'+esc(hrs(leg.hours.slow))+'</strong><small>Estimated paddling</small></div></div><p class="fine">'+esc(warning)+'</p><p class="fine">Arrange the shuttle separately. Confirm launch and take-out access before traveling.</p><p class="fine" id="selected-route-status">'+esc(routeStatus)+'</p><a class="map-jump" href="#map">See your float on the map ↓</a>';
     el.hidden = false;
   }
 
@@ -601,6 +637,7 @@
     history.replaceState(null, '', '?site=' + encodeURIComponent(s.id) + '&to=' + encodeURIComponent(id));
     markTakeOut(id);
     renderSelectedFloat();
+    drawSelectedRoute(s,t,fit);
     track('paddle_takeout_open');
   }
 
@@ -632,8 +669,8 @@
     if (!same) clearTakeOut();
     if (!state.markers.has(id)) setFilter('all');
     highlight();
-    if (pan) state.map.setView([s.lat, s.lon], Math.max(state.map.getZoom(), 12));
-    if (push) history.replaceState(null, '', '?site=' + encodeURIComponent(id));
+    if (pan && (!same || !state.takeOut)) state.map.setView([s.lat, s.lon], Math.max(state.map.getZoom(), 12));
+    if (push) history.replaceState(null, '', '?site=' + encodeURIComponent(id) + (state.takeOut ? '&to=' + encodeURIComponent(state.takeOut) : ''));
     if (!same) track('paddle_launch_open');
     if (!same) state.selectedRead = null;
     renderLaunch(s, state.selectedRead);
@@ -788,6 +825,7 @@
 
   async function start() {
     state.map = L.map('map', { preferCanvas: true, zoomControl: true }).setView([44.6, -85.4], 6);
+    const pane = state.map.createPane('floatRoutePane'); pane.style.zIndex = '390'; pane.style.pointerEvents = 'none';
     L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 17, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors' }).addTo(state.map);
     state.layer = L.layerGroup().addTo(state.map);
     state.hazardLayer = L.layerGroup().addTo(state.map);

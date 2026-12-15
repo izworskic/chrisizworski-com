@@ -13,7 +13,7 @@ import { waterKey,
   overpassQuery, parseDnrFeature, parseOverpass, mergeSites, parseUsgsGauges, matchGauge,
   parseWaterTrails, summarize, checkFloors, reviewSample, overpassIncomplete, normalsUrl, parseNormalsYear, normalsByDay, explainNormalsMiss, priorOsmFromPublished, overpassTooSmall, LICENSE,
 } from './lib.mjs';
-import { riversQuery, riverNames, chunk, buildGraph, computeFloats, parseOplWays } from './floats.mjs';
+import { riversQuery, riverNames, chunk, buildGraph, computeFloats, parseOplWays, geometryShards } from './floats.mjs';
 
 const PUBLISHED = 'https://raw.githubusercontent.com/izworskic/chrisizworski-com/paddle-sites-data/paddle-sites/';
 const UA = 'chrisizworski.com paddle sites builder (+https://chrisizworski.com/michigan-paddling/)';
@@ -144,6 +144,7 @@ sites.sort((a, b) => a.id.localeCompare(b.id));
 // Piece three: take-outs downstream of each put-in, from OSM river lines. A second, separate
 // Overpass request after the first has finished (public servers allow two at a time).
 let floats = null, floatsStats = null, floatsStale = null, floatsError = null;
+let geometry = {}, geometryComputedAt = null;
 const ids = new Set(sites.map((x) => x.id));
 async function publishedFloats() {
   try {
@@ -201,8 +202,9 @@ if (!elements.length) {
 }
 const missedRivers = failedBatches.flat();
 if (elements.length) {
-  ({ floats, stats: floatsStats } = computeFloats(sites, hazards, buildGraph(elements)));
+  ({ floats, geometry, stats: floatsStats } = computeFloats(sites, hazards, buildGraph(elements)));
   const computedAt = new Date().toISOString();
+  geometryComputedAt = computedAt;
   for (const f of Object.values(floats)) f.computedAt = computedAt;
   floatsStats = { riverSource, riverNames: riverList.length, missedRivers: missedRivers.length, ...floatsStats };
   if (missedRivers.length) {
@@ -251,7 +253,7 @@ const index = {
     usgs: 'USGS Water Data OGC API: monitoring-locations (stream sites) and latest-continuous discharge (00060)',
   },
   license: LICENSE,
-  files: ['sites.json', 'hazards.json', 'gauges.json', 'water-trails.geojson', 'normals/<gaugeId>.json', 'normals-day/<MM-DD>.json', 'floats.json'],
+  files: ['sites.json', 'hazards.json', 'gauges.json', 'water-trails.geojson', 'normals/<gaugeId>.json', 'normals-day/<MM-DD>.json', 'floats.json', 'float-geometry/<00-31>.json'],
 };
 
 fs.mkdirSync(outDir, { recursive: true });
@@ -261,6 +263,16 @@ write('hazards.json', { schema: 'paddle-sites/v1', generatedAt: index.generatedA
 write('gauges.json', { schema: 'paddle-sites/v1', generatedAt: index.generatedAt, gauges });
 write('water-trails.geojson', { ...trails, license: LICENSE.notice });
 if (floats) write('floats.json', { schema: 'paddle-floats/v1', generatedAt: floatsStale ?? index.generatedAt, license: LICENSE.notice, maxKm: 60, floats });
+// Always write all buckets: an older trace must never silently survive a data rebuild.
+fs.mkdirSync(path.join(outDir, 'float-geometry'), { recursive: true });
+const shards = geometryShards(geometry, geometryComputedAt);
+for (const [bucket, payload] of Object.entries(shards)) {
+  const file = path.join('float-geometry', bucket + '.json');
+  const bytes = Buffer.byteLength(JSON.stringify(payload));
+  if (bytes > 4000000) throw new Error('Float geometry bucket exceeds 4 MB: ' + bucket);
+  write(file, {...payload,license:LICENSE.notice});
+}
+console.log('Geometry: ' + Object.keys(geometry).length + ' traced put-ins; 32 lazy buckets');
 fs.mkdirSync(path.join(outDir, 'normals'), { recursive: true });
 for (const [id, n] of Object.entries(normals)) write(path.join('normals', `${id}.json`), n);
 fs.mkdirSync(path.join(outDir, 'normals-day'), { recursive: true });
