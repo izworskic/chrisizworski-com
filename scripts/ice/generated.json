@@ -4,12 +4,12 @@
     "ice-cover-history.html": "689d3a30dcf194621304273d5548cfb95e37fef848022846c6305226fd521bf5",
     "ice-safety.html": "460732222516a44f2364ec04261d1e57a487e8c1caf3dc0aaad005823e2e20fe",
     "index.html": "5c0206c931ff53da6e1e1de47202afc91d547997055efd0fbe5c14d2bd4e6a33",
-    "regions/burt-mullett.html": "68f953bca3d76ba6d2267b6b29b6678880ddf451cbd95db6eb81fbd4b9e58fac",
-    "regions/grand-traverse-bay.html": "b6f77bd403b23e4ed8d2b145ef2b0075ffc301c66b54b36c0f27387eee090926",
-    "regions/houghton-lake.html": "a596f422afa53f6b0415f9a6815be24243816c98e2f1098a691b91ff39dfd2b3",
-    "regions/lake-st-clair.html": "c4a08ebeda0cc9e79e244cb27950f9c824044a78668365a1a46bda8d53af9888",
-    "regions/little-bay-de-noc.html": "8147cc6b6f3701fac7740d42586527157b13f92fee16569650695d0c048fd0d3",
-    "regions/saginaw-bay.html": "f5ca07b3a5797bd9c000ed0df7a1362e53ce8b135dc2f5a488678fe5aa352310"
+    "regions/burt-mullett.html": "e1c1b93a441ff8aba5ecce05b17f2c091b8676d220577938c7764274cc0015ec",
+    "regions/grand-traverse-bay.html": "dcf34ffd3f15bc107fcd426713c6af30f76b912a8b01e2b054c5671fe9a1253b",
+    "regions/houghton-lake.html": "967aaddf6c2c2a83e4b5a5e41d9b555228bfa1e5066f47c261b78f2fe551610f",
+    "regions/lake-st-clair.html": "fdfa0f1ee993b08e0821201a8490099ff62d6813ed1868a1d41a333554e810ec",
+    "regions/little-bay-de-noc.html": "6fa76aec5cbf5b05f9b69f2c295a99d2ac5b4a046388af28ab33ef6f48bd40f2",
+    "regions/saginaw-bay.html": "18362dce3da77d72a9ffebc4f1da0bbf65d1ce0e5f76fd3454f2d1ed26d3f428"
   },
   "outputDir": "public/michigan-ice"
 }

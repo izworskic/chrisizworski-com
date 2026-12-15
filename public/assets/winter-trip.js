@@ -2,7 +2,29 @@
 // tracking of places, or passing the departure town to weather services.
 import {modes,day,dates,label,stamp,townList,shortlist,iceReport,forecast,minutes,drive,amount,snapshot,changes,miles} from './winter-trip-core.mjs';
 
-const root=document.getElementById('winter-trip');
+// The two legacy source guides keep their static, published HTML. Their
+// scripts enhance the original selection point after the guide has loaded.
+function attachGuide(){
+  const first=document.querySelector('.fsa-signpost');
+  const anchor=first||document.querySelector('.wf-microguide');
+  if(!anchor)return;
+  const style=document.createElement('link');
+  style.rel='stylesheet';
+  style.href='/assets/winter-trip.css';
+  document.head.append(style);
+  const el=document.createElement('details');
+  el.id='winter-trip';
+  el.dataset.mode=first?'first':'outing';
+  el.dataset.noAds='';
+  const question=first?'Which snowbelts have measured snow?':'Find an outing or check fishing waters';
+  el.innerHTML='<summary><span><small>Michigan winter · My trip</small><strong>'+question+'</strong></span></summary>'+
+    '<div class="wt-body"><a href="/michigan-snow-depth/#best-snow">Check the Michigan snow finder</a></div>';
+  anchor.before(el);
+  document.querySelector('.wf-story[data-activity="fishing"] h3')?.insertAdjacentHTML('afterend',
+    '<p><a href="/michigan-ice/?ice-region=houghton-lake#winter-trip">Check Houghton Lake weather and ice-report limits →</a></p>');
+  return el;
+}
+const root=document.getElementById('winter-trip')||attachGuide();
 const $=s=>root.querySelector(s);
 const body=$('.wt-body');
 const fallback=body.innerHTML;
@@ -32,7 +54,8 @@ const localSource=id=>catalog.find(p=>p.id===id);
 function placeFromPage(){
   const water=document.querySelector('[data-water][aria-pressed="true"]')?.dataset.water;
   const hill=document.body.dataset.resort||here.searchParams.get('hill');
-  const direct=catalog.find(p=>p.url===path+location.hash||p.url===path)||localSource(here.searchParams.get('tripPlace'));
+  const current=new URL(location.href);
+  const direct=catalog.find(p=>p.url===path+location.hash||p.url===path)||localSource(current.searchParams.get('tripPlace'));
   return direct||localSource('fish-'+water)||localSource('downhill-'+hill);
 }
 function savedPlan(){
@@ -88,7 +111,7 @@ function form(message=''){
   body.innerHTML=`<div data-wt-tabs></div>
     <form class="wt-form">
     <label>Activity<select name="mode">${Object.entries(modes).map(([id,name])=>opt(id,name,plan.mode)).join('')}</select></label>
-    <label>Day · ET<select name="date">${dates(Date.now()).map((date,i)=>opt(date,(i===0?'Today · ':'')+label(date),plan.date)).join('')}</select></label>
+    <label>Day · ET<select name="date">${dates(Date.now()).map((date,i)=>opt(date,i===0?'Today, '+label(date).slice(5):label(date),plan.date)).join('')}</select></label>
     <label>From Michigan town<input type="search" name="from" maxlength="65" autocomplete="off" list="wt-towns" placeholder="Anywhere in MI" value="${esc(plan.from)}"></label>
     <datalist id="wt-towns"></datalist>
     <label ${fish?'hidden':''}>Drive limit<select name="limit">${[1,2,3,4,5,6,8,0].map(n=>opt(n,n?n+' hr':'Any',plan.limit)).join('')}</select></label>
@@ -432,7 +455,7 @@ function recheck(){
   heading();
   if(!root.open||!plan||busy||document.hidden||!loaded||!visible.length)return;
   const current=savedPlan();
-  if(current?.when!==saved?.when){saved=current;tabs()}
+  if(current?.when!==saved?.when){saved=current;tabs();apply();return}
   if(Date.now()-loaded>=15*60000||!dates(Date.now()).includes(plan.date))apply();
 }
 window.addEventListener('hashchange',fragment);

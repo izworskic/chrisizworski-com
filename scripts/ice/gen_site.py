@@ -10,13 +10,13 @@ OUT = pathlib.Path(os.environ.get("ICE_OUT", str(ROOT / "public" / "michigan-ice
 (OUT / "regions").mkdir(parents=True, exist_ok=True)
 # Moved forward 2026-10-06: root and regional pages gained publisher references to the
 # existing canonical Person entity. This identity metadata changed on those seven pages.
-ICE_ROOT_DATE_MODIFIED = "2026-11-23" # Region descriptions revised for current-season search intents.
+ICE_ROOT_DATE_MODIFIED = "2026-12-15" # Water-specific fishing reports and saved rechecks.
 # Sub-pages (ice safety, freezing degree days, ice cover history) gained their
 # dateModified on 2026-08-25. Keep this separate from the root/region date: the stamper
 # only corrects stamps FORWARD, so an overstated date would never be walked back.
 ICE_SUBPAGE_DATE_MODIFIED = "2026-10-24"
 ICE_HISTORY_DATE_MODIFIED = "2026-11-25"  # Only the history page changes this date.
-ICE_HUB_DATE_MODIFIED = "2026-12-15"  # Local chooser on the hub. Region content is unchanged.
+ICE_HUB_DATE_MODIFIED = "2026-12-15"  # Local water chooser and fishing comparison.
 ICE_HUB_SEARCH_PREVIEW = {
     "url": "https://chrisizworski.com/assets/visual-discovery/michigan-ice-social.jpg",
     "type": "image/jpeg",

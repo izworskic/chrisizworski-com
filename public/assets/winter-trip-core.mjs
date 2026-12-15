@@ -1,7 +1,7 @@
 // All times are Michigan planning dates. Observations, forecasts and evidence
 // of operation stay distinct. An ice report never enters a snow sort.
 export const modes = {
-  xc:'Cross-country skiing', downhill:'Downhill skiing', fish:'Ice fishing',
+  xc:'XC skiing', downhill:'Downhill skiing', fish:'Ice fishing',
   snowshoe:'Snowshoeing', hike:'Winter walking', sled:'Snowmobiling',
   weekend:'Weekend getaway', outing:'Winter activities', first:'First snow', christmas:'Christmas getaway'
 };
@@ -87,7 +87,9 @@ export function operating(p,data,now){
   if(p.mode==='downhill'){
     const r=data?.ok&&fresh(data.generatedAt,2,now)&&Array.isArray(data.resorts)&&data.resorts.find(x=>x?.slug===p.id.slice(9));
     const o=r?.official;
-    if(o?.reportUpdatedAt?.slice?.(0,10)===day(now)&&fresh(o.checkedAt,2,now)){
+    const date=o?.reportUpdatedAt;
+    const dated=typeof date==='string'&&(date===day(now)||(fresh(date,25,now)&&day(Date.parse(date))===day(now)));
+    if(dated&&fresh(o.checkedAt,2,now)){
       if(o.status==='CLOSED_PER_OPERATOR')return {blocked:true,text:'Operator reported closed today. Check reopening before travel.'};
       if(o.status==='OPEN_PER_OPERATOR')return {confirmed:true,text:'Operator reported open today. Confirm lifts for your date.'};
     }
