@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Northern Lights Michigan Tonight: Verdict | Chris Izworski</title>
-<meta name="description" content="Northern lights Michigan tonight: See tonight&#39;s verdict, best viewing hours, where to watch in the Upper and Lower Peninsula, and live NOAA sky guidance.">
+<meta name="description" content="Northern lights Michigan tonight: Get a local verdict, best viewing hours and clouds for the Upper and Lower Peninsula. Check NOAA sky guidance.">
 <link rel="canonical" href="https://chrisizworski.com/northern-lights-michigan/">
 <meta name="robots" content="max-image-preview:large">
 <meta property="og:title" content="Northern Lights Michigan Tonight: Live NOAA Aurora Forecast">
@@ -60,7 +60,7 @@
       "author": {
         "@id": "https://chrisizworski.com/#person"
       },
-      "dateModified": "2026-12-11",
+      "dateModified": "2026-12-15",
       "inLanguage": "en-US",
       "publisher": {
         "@id": "https://chrisizworski.com/#person"
@@ -417,6 +417,11 @@ html{scroll-behavior:smooth;scroll-padding-top:20px}
 <meta property="og:site_name" content="Chris Izworski">
 <meta name="twitter:title" content="Northern Lights Michigan Tonight: Live | Chris Izworski">
 <meta name="twitter:description" content="Northern lights Michigan tonight: live NOAA aurora borealis signals, NWS cloud cover, moonlight and viewing windows. Visibility is never guaranteed. Preview photo is archival, not tonight's sky.">
+<script defer src="/assets/vendor/astronomy-engine-2.1.19.min.js"></script>
+<script defer src="/assets/moon-core.js?v=20261214-v2"></script>
+<script defer src="/assets/michigan-night.js?v=20261215"></script>
+<script defer src="/assets/michigan-night-ui.js?v=20261215"></script>
+<link rel="stylesheet" href="/assets/michigan-night.css?v=20261215">
 </head>
 <body data-analytics-page="northern-lights-michigan">
 <a class="skip-link" href="#main">Skip to your regional forecast</a>
@@ -434,12 +439,12 @@ html{scroll-behavior:smooth;scroll-padding-top:20px}
 <h1 class="page-title">Northern Lights Michigan Tonight</h1>
 
 
-<p class="sub">Can you see the northern lights in Michigan tonight? Choose your region for the best hour to look north. A forecast cannot guarantee visibility.</p>
+<p class="sub">Can you see the northern lights in Michigan tonight? Choose your region to compare dark hours and clouds. A forecast cannot guarantee visibility.</p>
 
 <!-- Regional decision first; statewide context and guide remain below. -->
 <section class="hero-panel" id="aurora-decision" aria-labelledby="localHeadline">
   <div class="decision-heading">
-    <span class="decision-eyebrow">Tonight’s sky</span>
+    <span class="decision-eyebrow">Northern horizon · Michigan</span>
     <span class="decision-source">NOAA · NWS · USNO</span>
   </div>
   <div class="region-picker"><label for="regionSelect">Choose your region</label><select id="regionSelect"><option value="keweenaw">Keweenaw Peninsula</option><option value="marquette">Marquette</option><option value="munising">Munising</option><option value="sault-ste-marie">Sault Ste. Marie</option><option value="mackinaw-city" selected>Mackinaw City / Straits</option><option value="traverse-city">Traverse City</option><option value="bay-city">Bay City / Saginaw Bay</option><option value="detroit">Detroit / southern Michigan</option></select></div>
@@ -450,6 +455,16 @@ html{scroll-behavior:smooth;scroll-padding-top:20px}
     <p class="since-last-check" id="sinceLastCheck" hidden></p>
   </div>
   <noscript><style>#aurora-decision .region-picker,#aurora-decision .local-answer,#aurora-decision .decision-factors,#regionalUpdate,#aurora-decision .hero-action-row button{display:none}</style><p class="sky-note">For tonight’s outlook, open <a href="https://www.spaceweather.gov/products/aurora-30-minute-forecast">NOAA’s short-term aurora map</a> and <a href="https://www.weather.gov/">your local weather forecast</a>. Look for an opening in the clouds toward the northern horizon.</p></noscript>
+  <div class="ns-strip" id="auroraHours" hidden>
+      <div class="ns-cap"><strong>Cloud cover by hour</strong><span>ET · Tap an hour</span></div>
+      <div class="ns-hours" role="group" aria-label="Forecast cloud cover during darkness"></div>
+      <output aria-live="polite"></output>
+    </div>
+  <nav class="ns-links" aria-label="Plan the rest of the night">
+    <a id="allNight" href="/michigan-dark-sky-field-guide/">Compare tonight’s sky →</a>
+    <a id="moonNight" href="/full-moon/">Moonrise</a>
+    <a id="meteorNight" href="/national-tools/meteor-shower/">Meteors</a>
+  </nav>
   <p class="sky-note"><span id="regionalUpdate">Waiting for the latest forecast.</span> <a id="regionalSource" href="https://www.spaceweather.gov/products/aurora-30-minute-forecast" hidden>Open NOAA’s aurora map</a></p>
   <details class="sky-compare" id="compareSky" hidden>
     <summary>Would the sky look better somewhere else?</summary>
@@ -460,7 +475,7 @@ html{scroll-behavior:smooth;scroll-padding-top:20px}
   <div class="decision-factors" aria-live="polite">
     <div class="decision-factor"><span>Forecast signal time · ET</span><strong id="tonightBestTime">Checking...</strong></div>
     <div class="decision-factor"><span>NWS forecast clouds</span><strong id="selectedCloud">Checking...</strong></div>
-    <div class="decision-factor"><span>Moon near the Straits · USNO</span><strong id="selectedMoon">Checking...</strong></div>
+    <div class="decision-factor"><span id="localMoonLabel">Moon near the Straits · USNO</span><strong id="selectedMoon">Checking...</strong></div>
   </div>
   <a id="regionDeepLink" class="region-deep-guide" href="/northern-lights-michigan/mackinaw-city/">Mackinaw City local forecast &amp; viewing guide</a>
   <div class="hero-action-row">
@@ -473,6 +488,7 @@ html{scroll-behavior:smooth;scroll-padding-top:20px}
   <p class="return-status" id="returnStatus" role="status" hidden></p>
   <details class="decision-context">
     <summary>Statewide outlook and tonight's timing details</summary>
+    <p class="sky-note">The regional strip compares NWS cloud cover during darkness, with local moon positions from Astronomy Engine. We treat 75% or more forecast cloud cover as a reason to hold off on a drive. The statewide overview uses USNO moon data for the Straits. Archive photograph by Rich and Rose Primmer, U.S. Fish &amp; Wildlife Service.</p>
     <div class="live-strip" id="liveStrip">
   <span class="live-dot" id="liveDot" aria-hidden="true">&#9679;</span>
   <span class="live-label">Aurora forecast</span>
@@ -810,6 +826,10 @@ html{scroll-behavior:smooth;scroll-padding-top:20px}
 <p>The Kp index measures the global geomagnetic disturbance in three-hour intervals. The Bz component of the solar wind magnetic field is a better near-term predictor: when Bz is strongly southward (large negative values, typically below minus 10 nanoteslas), aurora is much more likely in the next 30 to 60 minutes regardless of what the Kp forecast said earlier. Solar Cycle 25 reached solar maximum in late 2024 and is now declining toward the next minimum around 2030. 2026 is still well within the high-activity window.</p>
 
 <h2 class="sh">Common Questions</h2>
+<h3>What time can I see the northern lights in Michigan tonight?</h3>
+<p>Choose your region in the <a href="#aurora-decision">hourly outlook</a>. The strongest magnetic forecast can fall in daylight or behind clouds. Compare dark hours, then check <a href="https://www.spaceweather.gov/products/aurora-30-minute-forecast">NOAA’s short-term aurora map</a> close to your viewing time. A forecast cannot predict the exact minute the lights will appear.</p>
+<h3>Which direction should I look, and is it worth driving north?</h3>
+<p>Start low in the north, away from town lights. Use <a href="/michigan-dark-sky-field-guide/?target=aurora">Michigan After Dark</a> to compare the hours you could actually reach another region with the best remaining hour at home. A clearer sky later at home may save you the trip.</p>
 <p class="faq-q">How often can I see the aurora from Michigan?</p>
 <p>There is no dependable monthly count. Visibility changes with solar activity, latitude, cloud cover, darkness, moonlight, and local light pollution. The Upper Peninsula generally has more opportunities than southern Michigan, so use the live NOAA outlook and local sky conditions for each night.</p>
 
@@ -1414,7 +1434,8 @@ function renderDecisionData(data){
   document.getElementById('regionalSource').hidden = !!region;
   renderRegionalOutlook(data && data.ovation);
   renderMoon(data && data.moon);
-  const choice = renderTonightWindow(data && data.forecast && data.forecast.periods, region);
+  const localHour = window.MichiganAuroraHours?.(selectedRegionId,data);
+  const choice = renderTonightWindow(data && data.forecast && data.forecast.periods, region, localHour);
   renderComparison(data, region, choice);
   renderNextNights(region && data.forecast?.periods, region);
 }
@@ -1679,13 +1700,26 @@ function renderLocalPlanningAnswer(region, choice) {
     : 'Low aurora signal tonight';
   const when = michiganClock(new Date(choice.row.time_tag))+' ET';
   const cloudKnown = Number.isFinite(choice.cloud) && choice.cloud>=0 && choice.cloud<=100;
-  const cloudLimited = !cloudKnown || choice.cloud===100;
-  const cloudNote = !cloudKnown ? ' The cloud forecast is unavailable for this hour.' : choice.cloud===100 ? ' NWS forecasts fully overcast skies for this hour.' : '';
-  const action = kp < threshold-1
+  const cloudLimited = !cloudKnown || choice.cloud>=75;
+  const cloudNote = !cloudKnown ? ' The cloud forecast is unavailable for this hour.' : choice.cloud===100 ? ' NWS forecasts fully overcast skies for this hour.' : choice.cloud>=75 ? ' Extensive clouds could hide the northern horizon.' : '';
+  let action = kp < threshold-1
     ? 'Keep tonight close to home. Even around '+when+', the strongest dark hours fall short of the usual signal here.'+cloudNote
     : cloudLimited ? 'The signal around '+when+' is worth checking, but a viewing window is not established.'+cloudNote+' Recheck local skies and NOAA before making a drive.'
     : kp >= threshold ? 'Around '+when+', check for a break in the clouds and look low over a dark northern horizon.'
     : 'If you are already near a dark shoreline, take a look around '+when+'. Check again before making a drive.';
+  if(choice.hour){
+    const span=window.MichiganNight.local(choice.hour.start)+' – '+window.MichiganNight.local(choice.hour.end)+' ET';
+    if(kp<threshold-1){
+      headline.textContent='Unlikely here tonight';
+      action=span+' falls short of the usual local signal. Try from home if conditions change.';
+    }else if(cloudLimited){
+      headline.textContent='Clouds may hide the lights';
+      action=span+' has a signal, but extensive cloud cover makes a drive hard to justify.';
+    }else{
+      headline.textContent=kp>=threshold?'Worth checking the northern sky':'A borderline night for the lights';
+      action=span+' · Look low over a dark northern horizon. '+(kp>=threshold?'Recheck the short-term oval before leaving.':'Try from home before making a drive.');
+    }
+  }
   detail.textContent = action+' NOAA forecasts Kp '+kp.toFixed(1)+' against a regional planning threshold of Kp '+threshold+'.';
   announceAuroraDecision({regionId: selectedRegionId, regionLabel: name,
     state: kp >= threshold ? 'monitor' : kp >= threshold-1 ? 'borderline' : 'low',
@@ -1693,7 +1727,7 @@ function renderLocalPlanningAnswer(region, choice) {
 
 }
 
-function renderTonightWindow(periods, region) {
+function renderTonightWindow(periods, region, localHour) {
   const el = document.getElementById('tonightWindow');
   const now = new Date();
   if (!region) {
@@ -1730,12 +1764,13 @@ function renderTonightWindow(periods, region) {
   }).map(function (row) {
     return Object.assign({}, row, {time_tag:new Date(Math.max(new Date(row.time_tag).getTime(),darkStart.getTime())).toISOString()});
   });
-  const choice = region && bestPlanningPeriod(inDark,region);
+  const choice = localHour ? {row:{kp:localHour.kp,time_tag:new Date(localHour.start).toISOString()},cloud:localHour.cloud,hour:localHour}
+    : region && bestPlanningPeriod(inDark,region);
   if (choice) {
     const best = choice.row;
     renderLocalPlanningAnswer(region, choice);
     const cloudText = Number.isFinite(choice.cloud) ? ' with about <strong>'+Math.round(choice.cloud)+'% forecast sky cover</strong>' : ' (the regional cloud feed is unavailable)';
-    text += ' The best planning window among the strongest forecast periods is around <strong>' +
+    text += ' The regional planning time is around <strong>' +
       michiganClock(new Date(best.time_tag)) + '</strong>: Kp <strong>' + best.kp.toFixed(1) +
       '</strong>' + cloudText + '. This combines forecasts; it is not a visibility probability or a reason to ignore current conditions.';
     document.getElementById('selectedCloud').textContent = Number.isFinite(choice.cloud)
