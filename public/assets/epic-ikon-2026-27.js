@@ -4,13 +4,14 @@
  * https://www.whistler.com/skiing/lift-tickets/passes/
  * https://www.ikonpass.com/en/compare-passes
  * https://www.ikonpass.com/en/how-to-use-your-ikon-pass
- * Rules verified 2026-10-12. Never infer reservation inventory or opening status.
+ * Original roster verified 2026-10-12. Holiday windows and Deer Valley updated 2026-12-15. Never infer reservation inventory or opening status.
  */
 (function(root,factory){const value=factory(); if(typeof module==="object"&&module.exports)module.exports=value;root.PassDecoder=value;})(typeof globalThis!=="undefined"?globalThis:this,function(){
  "use strict";
- const RELEASE="2026-10-12", SEASON="2026/27";
+ const RELEASE="2026-12-15", SEASON="2026/27";
  const EPIC_URL="https://www.epicpass.com/info/peak-restricted-dates.aspx";
  const EPIC_ACCESS="https://www.whistler.com/skiing/lift-tickets/passes/";
+ const DEER_VALLEY_BASE="https://www.deervalley.com/plan-your-trip/tickets-and-passes/ikon-base-pass";
  const IKON_URL="https://www.ikonpass.com/en/compare-passes";
  const IKON_HELP="https://www.ikonpass.com/en/how-to-use-your-ikon-pass";
  const PASS_NAMES={epic:"Epic Pass",epicLocal:"Epic Local Pass",epicDay:"Epic Day Pass — all resorts",ikon:"Ikon Pass",ikonBase:"Ikon Base Pass",ikonSession:"Ikon Session Pass"};
@@ -52,7 +53,7 @@
  ["Snowbird","UT",7,5,false],["Alta","UT",7,"X",false],
  ["Snowmass","CO",7,5,false],["Aspen Mountain","CO",7,"X",false],
  ["Aspen Highlands","CO",7,"X",false],["Buttermilk","CO",7,"X",false],
- ["Deer Valley","UT",7,"X",false],["Jackson Hole","WY",7,"X",false],
+ ["Deer Valley","UT",7,3,false],["Jackson Hole","WY",7,"X",false],
  ["Snowbasin","UT",7,"X",false],["Sun Valley","ID",7,"X",false]
  ].forEach(([n,r,f,b,s])=>add(n,r,"ikon",{
    ikonFull:f,ikonBase:b,ikonSession:s,
@@ -71,7 +72,8 @@
    const p=input&&input.pass,r=byId[input&&input.resort],date=input&&input.date;
    if(!PASS_NAMES[p]||!r||!isoValid(date))return result("UNKNOWN","Choose a pass, resort and valid date.","The decision needs a supported pass, destination and date.");
    if(date<"2026-11-01"||date>"2027-05-31")return result("UNKNOWN","Outside the current Northern Hemisphere winter scope.","This calculator covers Nov 2026–May 2027, not shoulder-season or Southern Hemisphere access.");
-   const sourceUrl=p.startsWith("epic")?EPIC_URL:IKON_URL;
+   const sourceUrl=p==="ikonBase"&&r.id==="deer-valley"?DEER_VALLEY_BASE:
+     p.startsWith("epic")?EPIC_URL:IKON_URL;
    if((p.startsWith("epic")&&r.brand!=="epic")||(p.startsWith("ikon")&&r.brand!=="ikon"))
      return result("NO","Not included in this pass network.",r.name+" is not included in the modeled "+(p.startsWith("epic")?"Epic":"Ikon")+" destination network.",{sourceUrl});
    const caveats=["Pass-rule eligibility is not a lift, road, weather or reservation availability report. Check the resort before traveling."];
@@ -99,7 +101,7 @@
      }else if(p==="ikonBase"&&r.name==="Snowbird"){group="snowbird-base";}
      if(p==="ikonBase"||p==="ikonSession")blackout=ikonBlackouts.has(date);
    }
-   if(blackout)return result("NO","Restricted on this date.",PASS_NAMES[p]+" has a published blackout restriction at "+r.name+" on "+date+".",{sourceUrl,reason:"blackout"});
+   if(blackout)return result("NO","Restricted on this date.",PASS_NAMES[p]+" has a published blackout restriction at "+r.name+" on "+date+".",{sourceUrl,reason:"blackout",group,limit});
    const limited=limit!==null&&limit!=="U"&&Number.isFinite(Number(limit));
    if(limited){
       const used=input.usedDays;
@@ -110,7 +112,7 @@
    }
    if(r.reservation){
      if(input.reservationMade!=="yes")
-       return result("ACTION","Reservation required before skiing.",r.name+" requires an Ikon lift reservation for 2026–27. Pass-rule access alone does not secure a reservation.",{sourceUrl:IKON_HELP,reason:"reservation",caveats});
+       return result("ACTION","Reservation required before skiing.",r.name+" requires an Ikon lift reservation for 2026–27. Pass-rule access alone does not secure a reservation.",{sourceUrl:sourceUrl===DEER_VALLEY_BASE?sourceUrl:IKON_HELP,reason:"reservation",group,limit,caveats});
      caveats.push("Reservation is self-reported; we cannot confirm its existence or validity.");
    }
    if(r.note)caveats.push(r.note);
@@ -119,15 +121,28 @@
  function compare(input){
    return Object.keys(PASS_NAMES).map(pass=>{const own=pass===input.pass;const scenario=own?{...input,pass}:{...input,pass,usedDays:undefined,reservationMade:"unknown",epicDayTotal:undefined,epicPeak:undefined,sessionTotal:undefined};return {pass,name:PASS_NAMES[pass],...evaluate(scenario)};});
  }
+ // Compare single-day options. A reservation belongs to one mountain and one date.
+ // Only carry usage between resorts that actually share the same pass allowance.
+ function visitInput(input,resort,date){
+   const sameResort=input.resort===resort;
+   const changed={...input,resort,date};
+   if(!sameResort || input.date!==date)changed.reservationMade="unknown";
+   if(!sameResort){
+     const original=evaluate(input);
+     const probe=evaluate({...changed,usedDays:undefined});
+     if(!original.group||original.group!==probe.group)changed.usedDays=undefined;
+   }
+   return changed;
+ }
  function nextDate(input,maxDays=30){
    if(!isoValid(input.date))return null;
    const base=new Date(input.date+"T12:00:00Z").getTime();
    for(let i=1;i<=maxDays;i++){
      const date=new Date(base+i*86400000).toISOString().slice(0,10);
-     const x=evaluate({...input,date});
+     const x=evaluate(visitInput(input,input.resort,date));
      if(x.status==="YES"||x.status==="ACTION"||x.status==="CHECK")return {date,...x};
    }
    return null;
  }
- return Object.freeze({RELEASE,SEASON,PASS_NAMES,EPIC_URL,IKON_URL,IKON_HELP,resorts:Object.freeze(resorts),byId,evaluate,compare,nextDate,epicBlackouts,ikonBlackouts});
+ return Object.freeze({RELEASE,SEASON,PASS_NAMES,EPIC_URL,IKON_URL,IKON_HELP,resorts:Object.freeze(resorts),byId,evaluate,compare,visitInput,nextDate,epicBlackouts,ikonBlackouts});
 });
