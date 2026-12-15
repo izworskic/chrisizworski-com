@@ -5,6 +5,13 @@
 - The Snow Totals town result follows the depth map release. Check that selecting a town displays the nearest storm report, today’s independent ground observation and the next local forecast. If street tiles fail, the simplified outline should retain report selection. Compare map visits and timeline opens on the same town searches after release.
 - After seven days check for harm to the existing trip finder. After 28 days compare the exact page with a comparable period and account for snowfall. Use snow_depth_action with town, arrival, station, reported, trip, snow-timeline and snow-day actions for the new interaction baseline. No raw locations in event parameters. Revert the depth change alone if stale readings appear as current.
 
+### 2026-12-15 | Christmas snowfall and Epic / Ikon blackout dates
+
+- The private pre-release Search Console review found search visibility with weak click-through for the snowfall question and the pass calendars. AdSense was available sitewide only. Neither page has measured post-release lift yet.
+- National White Christmas #52 merged at 8621e7b. The public forecast accepted a ZIP and kept it across question changes. A separate saved-history check failed once on main and passed on rerun. Local NWS Christmas periods are still outside the live date window and were tested with dated responses.
+- Epic and Ikon pass comparisons are on feat/pass-blackout-calendar at writing. Local phone and desktop checks verified the first-screen calendar, separate single-day choices, reservation resets and the new three-day Deer Valley rule. Production confirmation belongs in the PR release record.
+- Next action is a seven-complete-day review of the two existing URLs, splitting Christmas snowfall from snow cover and ski calendar comparisons from completed pass checks. Compare the query groups with the prior week and account for holiday demand.
+
 ### 2026-12-15 | G-052 Christmas odds and G-131 Michigan snowfall
 
 - The private Search Console page and query review pointed to the current-year map, local Christmas odds, first measurable snow and yesterday’s regional reports. Preserve the existing calculator and Michigan Snow Totals search entries. Keep the historical Christmas atlas separate.
