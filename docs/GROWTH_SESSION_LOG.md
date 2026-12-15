@@ -1,3 +1,9 @@
+### 2026-12-15 | G-115, G-116 and G-117 deployed
+
+- The existing-tool priority in #2342 is on main. Confirmed the season details alongside the next ship at the Soo (#2344), the open saved list on the tracker (#2345) and the map shortcut at Welland (#2343 and #2346) in production. The saved-name round trip and restored scroll position have browser regression tests. Keep the earlier shared-list launch separate.
+- Check for harm on December 22. Compare November 17–December 14 with December 16–January 12 once complete. Check persistence January 13–February 9. Exclude launch day and account for the navigation season, concurrent releases and changes in search demand. Protect Chris Izworski search visibility. Visitor outcomes and revenue lift NOT MEASURED. Keep site earnings separate from tool outcomes.
+- Next, check active winter work before selecting an unclaimed improvement. Michigan Snow Totals and White Christmas showed recurring demand. Refresh the private comparison before investing.
+
 ### 2026-12-15 | Prioritize existing tools and sustained daily contribution
 
 - Selection policy on `growth/existing-tools-revenue` from `0f1772b`. Implementation and local checks only. No production, ad, identity, search metadata or visitor changes. No revenue or creative improvement claimed.
