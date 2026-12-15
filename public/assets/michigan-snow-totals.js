@@ -81,6 +81,7 @@
   }
   function expireReports() {
     state.dataStale = true;
+    if ($('snowMapDialog').open) $('snowMapDialog').close();
     state.selectedReportKey = ''; state.shareRow = null; state.markers = {};
     var checked = Number.isFinite(Date.parse(state.data.generatedAt)) ? C.when(state.data.generatedAt) + ' ET' : 'an unknown time';
     $('snowSummary').textContent = 'The NWS report check is more than two hours old or has an invalid check time (last checked ' + checked + '). Current snowfall rankings are paused until a fresh source check is available. Use the linked original NWS report archive.';
@@ -132,6 +133,84 @@
 
   // ---- Map ----
   // A basemap failure does not invalidate the independent NWS observations.
+  // Move the same Leaflet instance into a native modal. Its selected marker,
+  // regional filters, pan and zoom stay live in both sizes.
+  var mapSlot = $('snowMapSlot'), mapPanel = $('snow-map-view'), mapDialog = $('snowMapDialog');
+  var expandMap = $('expandSnowMap'), closeMap = $('closeSnowMap');
+  function resizeSnowMap() {
+    if (!state.map || !state.map.getContainer().isConnected) return;
+    state.map.invalidateSize({animate:false, pan:true, debounceMoveend:true});
+  }
+  // Label nearby dots where there is room, including on the local outline.
+  // Keep every report selectable even when a label has to be skipped.
+  function refreshMapLabels() {
+    var map = state.map;
+    if (!map || !map.snowLabels || map.snowFrame) return;
+    map.snowFrame = requestAnimationFrame(function () {
+      map.snowFrame = null;
+      if (state.map !== map) return;
+      var size = map.getSize(), taken = [], labels = map.snowLabels;
+      labels.clearLayers();
+      if (map.getZoom() < 7) return;
+      var points = Object.values(state.markers).map(function (marker) {
+        var point = map.latLngToContainerPoint(marker.getLatLng());
+        return { x: point.x, y: point.y, marker: marker, radius: marker.getRadius() };
+      }).filter(function (p) { return p.x > 0 && p.x < size.x && p.y > 0 && p.y < size.y; });
+      points.forEach(function (p) {
+        var left = p.x - 66, top = p.y + p.radius + 4;
+        if (left < 4 || left + 132 > size.x - 4 || top + 25 > size.y - 21 || (left < 51 && top < 92)) return;
+        if (taken.some(function (pos) { return Math.abs(pos.x-left) < 141 && Math.abs(pos.y-top) < 40; })) return;
+        if (points.some(function (q) { return q !== p && q.x + q.radius > left - 3 && q.x - q.radius < left + 135 &&
+          q.y + q.radius > top - 3 && q.y - q.radius < top + 28; })) return;
+        taken.push({x:left, y:top});
+        L.marker(p.marker.getLatLng(), {interactive:false, keyboard:false, icon:L.divIcon({
+          className:'snow-dot-caption', html:p.marker.snowCaption, iconSize:[132,25], iconAnchor:[66,-p.radius-4]
+        })}).addTo(labels);
+      });
+    });
+  }
+  function enableExpansion() {
+    state.map.snowLabels = L.layerGroup().addTo(state.map);
+    state.map.on('moveend resize', refreshMapLabels);
+    refreshMapLabels();
+    expandMap.hidden = !state.map || typeof mapDialog.showModal !== 'function';
+  }
+  if (typeof ResizeObserver !== 'undefined') {
+    var mapObserver = new ResizeObserver(resizeSnowMap);
+    mapObserver.observe($('snowMap'));
+    mapObserver.observe($('snowOutline'));
+  }
+  expandMap.addEventListener('click', function () {
+    if (mapDialog.open || !state.map) return;
+    mapSlot.style.height = mapSlot.getBoundingClientRect().height + 'px';
+    mapDialog.appendChild(mapPanel);
+    mapDialog.showModal();
+    closeMap.focus({preventScroll:true});
+    resizeSnowMap();
+    track('Snow Map Expanded');
+  });
+  function restoreMap() {
+    if (mapDialog.open || mapPanel.parentNode !== mapDialog) return;
+    mapSlot.appendChild(mapPanel);
+    mapSlot.style.height = '';
+    resizeSnowMap();
+    (expandMap.hidden ? mapPanel : expandMap).focus({preventScroll:true});
+  }
+  closeMap.addEventListener('click', function () { mapDialog.close(); });
+  mapDialog.addEventListener('close', restoreMap);
+  mapDialog.addEventListener('click', function (event) {
+    if (event.target !== mapDialog) return;
+    var rect = mapDialog.getBoundingClientRect();
+    if (event.clientX < rect.left || event.clientX > rect.right ||
+        event.clientY < rect.top || event.clientY > rect.bottom) mapDialog.close();
+  });
+  mapDialog.addEventListener('keydown', function (event) {
+    if (event.key !== 'Escape') return;
+    event.stopPropagation();
+    event.preventDefault();
+    mapDialog.close();
+  }, true);
+
   var mapTimer = null;
   function canRetryMap() { return Boolean(state.data && state.data.ok && !state.dataStale && !olderThan(state.data.generatedAt, 2)); }
   function clearMapTimer() { if (mapTimer !== null) clearTimeout(mapTimer); mapTimer = null; }
@@ -144,6 +223,7 @@
     $('snowOutline').hidden = true;
   }
   function mapFallback(message) {
+    expandMap.hidden = true;
     clearOutline();
     clearMapTimer();
     $('snowMapRetry').hidden = !canRetryMap();
@@ -187,6 +267,9 @@
       function useOutline() {
         if (state.map !== map || outlinePending || loaded) return;
         outlinePending = true;
+        var center = map.getCenter(), zoom = map.getZoom();
+        var openKey = Object.keys(state.markers).find(function (key) { return state.markers[key].isPopupOpen(); });
+        var selection = state.region + '|' + state.window + '|' + state.town;
         mapFallback('The street map could not load. Retry it or browse the full report list below.');
         // The normal retry, expanded report table and original sources stay
         // available, even if the local outline fails or loads after a retry.
@@ -207,7 +290,13 @@
             state.layer = L.layerGroup().addTo(outline);
             status.hidden = false;
             status.textContent = 'Simplified Michigan outline. Select a report for its time and source.';
-            renderMap(visibleRows(), true);
+            var unchanged = selection === state.region + '|' + state.window + '|' + state.town;
+            renderMap(visibleRows(), !unchanged);
+            if (unchanged) {
+              outline.setView(center, zoom, {animate:false});
+              if (openKey && state.markers[openKey]) state.markers[openKey].openPopup();
+            }
+            enableExpansion();
           }).catch(function () { if (token === outlineGeneration) clearOutline(); });
       }
       tiles.on('tileload', function () { if (state.map !== map) return; loaded++; clearMapTimer(); });
@@ -226,6 +315,7 @@
       });
       mapTimer = setTimeout(useOutline, 10000);
       tiles.addTo(map);
+      enableExpansion();
     } catch (_) { mapFallback(); }
   }
   $('snowMapRetry').addEventListener('click', function () {
@@ -253,12 +343,15 @@
     rows.forEach(function (r) {
       var m = L.circleMarker([r.lat, r.lon], { radius: Math.max(5, Math.min(18, 4 + r.inches)), color: '#fff', weight: 1, fillColor: color(r.inches), fillOpacity: 0.9 })
 .bindPopup(popup(r)).addTo(state.layer);
+      var shortName = place(r).replace(/^\d+(?:\.\d+)? mi ([NSEW]{1,3}) of (.+)$/, '$2 · $1');
+      m.snowCaption = '<span>' + esc(shortName) + '</span><b>' + esc(C.inches(r.inches)) + '</b>';
       m.on('click', function () { selectReport(r, true); });
       state.markers[r.place + '|' + r.county] = m;
     });
     if (fit && !rows.length && state.region === 'upper-peninsula') state.map.fitBounds([[45.5,-90.5],[48.3,-83.5]]);
     else if (fit && rows.length) state.map.fitBounds(L.latLngBounds(rows.map(function (r) { return [r.lat, r.lon]; })).pad(0.25), { maxZoom: 9 });
     else if (fit) state.map.setView([44.9, -85.9], 6);
+    refreshMapLabels();
   }
   function focusRow(r) {
     if (!state.map || !r) return;
