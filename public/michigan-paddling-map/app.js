@@ -226,6 +226,7 @@
       ungauged: [...state.rivers.values()].filter((r) => r.tripSites.length && !r.gaugeId).length,
     };
     renderSummary();
+    refreshFinderConditions();
     renderMine();
     drawMarkers();
     if (state.view === 'rivers') renderRivers();
@@ -559,6 +560,7 @@
       <p>${esc(ACCESS[s.publicAccess] || ACCESS.unknown)}${link ? ` · <a href="${esc(link)}" rel="noopener" data-out="maps">View in Google Maps</a>` : ''}</p>
       ${detailsHtml(s)}
       <p class="fine">The pin marks the launch, not a checked road or parking entrance. Check the road and access before you drive in.</p>
+      <section id="selected-float" class="selected-float" aria-label="Your selected float" hidden></section>
       <h3>The river today</h3>${gaugeFor(s) ? readHtml(gaugeFor(s).id, read, gaugeFor(s).distanceKm, trends[gaugeFor(s).id]?.value) : `<p class="muted">No river gauge on this water, so there is no flow read.${s.water?.type === 'river' ? ' Check the river before you launch.' : ''}</p>`}
       ${state.floats[s.id] || s.water?.type === 'river' || !state.floatsOk ? `<h3>Float trips from here</h3>${tripsHtml(s, read)}` : ''}
       ${guideHtml(river)}
@@ -566,7 +568,7 @@
       <p class="fine">Listed by ${esc(src || 'an open dataset')}.</p>
     </article>`;
     wirePanel();
-    if (state.takeOut) markTakeOut(state.takeOut);
+    if (state.takeOut) { markTakeOut(state.takeOut); renderSelectedFloat(); }
   }
 
   let takeOutMarker = null;
@@ -574,16 +576,31 @@
   function markTakeOut(id) {
     for (const b of $('panel').querySelectorAll('.trip-to')) b.setAttribute('aria-pressed', String(b.dataset.to === id));
   }
+  function renderSelectedFloat() {
+    const el = $('selected-float');
+    const s = state.byId[state.selected], t = state.byId[state.takeOut];
+    const entry = s && state.floats[s.id];
+    const raw = entry?.legs?.find((leg) => leg.to === state.takeOut);
+    if (!el || !s || !t || !raw) return;
+    const leg = FP.planFloats({putIn:s,entry:{...entry,legs:[raw]},sitesById:state.byId,read:state.selectedRead}).legs[0];
+    if (!leg) return;
+    const warning = !Array.isArray(raw.hazards) ? 'Obstacle inventory unknown.' : leg.hazards.length ? plural(leg.hazards.length, 'mapped obstacle') + ' — review each below; portage access is not verified.' : 'No obstacles recorded in the route data; unmapped obstacles may exist.';
+    const endpoint = (site, role, cls) => '<span class="endpoint-dot '+cls+'" aria-hidden="true"></span><div><small>'+role+'</small><strong>'+esc(siteName(site))+'</strong><span class="fine">'+esc(ACCESS[site.publicAccess] || ACCESS.unknown)+'</span></div>';
+    el.innerHTML = '<p class="eyebrow">Selected float</p><h3>Your trip at a glance</h3><div class="float-endpoints">'+endpoint(s,'Put in','start')+endpoint(t,'Take out','end')+'</div><div class="float-stats"><div><strong>'+esc(leg.miles)+' mi</strong><small>River distance</small></div><div><strong>'+esc(hrs(leg.hours.fast))+'–'+esc(hrs(leg.hours.slow))+'</strong><small>Estimated paddling</small></div></div><p class="fine">'+esc(warning)+'</p><p class="fine">Arrange the shuttle separately. Confirm launch and take-out access before traveling.</p><a class="map-jump" href="#map">See both endpoints on the map ↓</a>';
+    el.hidden = false;
+  }
+
   function showTakeOut(id, { fit = true } = {}) {
     const t = state.byId[id];
     const s = state.byId[state.selected];
-    if (!t || !s) return;
+    if (!t || !s || !state.floats[s.id]?.legs?.some((leg) => leg.to === id)) return;
     clearTakeOut();
     state.takeOut = id;
     takeOutMarker = L.circleMarker([t.lat, t.lon], { radius: 9, weight: 3, color: '#c98a12', fillColor: '#fff', fillOpacity: 0.6 }).addTo(state.map).bindTooltip('Take-out: ' + esc(siteName(t))).openTooltip();
     if (fit) state.map.fitBounds(L.latLngBounds([[s.lat, s.lon], [t.lat, t.lon]]).pad(0.3));
     history.replaceState(null, '', '?site=' + encodeURIComponent(s.id) + '&to=' + encodeURIComponent(id));
     markTakeOut(id);
+    renderSelectedFloat();
     track('paddle_takeout_open');
   }
 
@@ -620,6 +637,7 @@
     if (!same) track('paddle_launch_open');
     if (!same) state.selectedRead = null;
     renderLaunch(s, state.selectedRead);
+    if (to && to !== state.takeOut && state.floats[id]?.legs.some((l) => l.to === to)) showTakeOut(to, { fit: pan });
     if (scroll) scrollPanel();
     const read = gaugeFor(s) ? await readFor(gaugeFor(s).id).catch(() => null) : null;
     if (state.selected !== id) return;
@@ -629,7 +647,6 @@
       await trendFor(gaugeFor(s).id);
       if (state.selected === id && state.view === 'launch') renderLaunch(s, read);
     }
-    if (to && state.floats[id]?.legs.some((l) => l.to === to)) showTakeOut(to, { fit: pan });
   }
 
   function scrollPanel() {
@@ -637,6 +654,13 @@
   }
 
   // ---- Statewide trip discovery. No inferred safety or access; use the existing network.
+  function refreshFinderConditions() {
+    for (const node of document.querySelectorAll('#finder-results [data-condition-river]')) {
+      const row = state.board?.rows.find((item) => item.river.name === node.dataset.conditionRiver);
+      node.textContent = row && row.read.flow.state === 'fresh' && row.read.band.key !== 'unknown' ? 'River reference gauge: ' + (SHORT[row.read.band.key] || 'No comparison') + ' for the date' : 'River reference gauge: no current comparison';
+    }
+  }
+
   function setupFinder() {
     const form = $('finder-form');
     const river = $('finder-river');
@@ -668,15 +692,19 @@
         const note = document.createElement('span'); note.className = item.hazards > 0 ? 'float-warning' : 'float-meta';
         note.textContent = (item.hazards === null ? 'Mapped obstacle coverage unknown' : item.hazards ? plural(item.hazards, 'mapped obstacle') + ' — review before choosing' : 'No obstacles recorded in route data') + ' · ' + (item.from.publicAccess === 'yes' && item.to.publicAccess === 'yes' ? 'Both ends listed public' : 'Verify access at both ends');
         li.append(note);
+        const condition = document.createElement('span'); condition.className = 'float-condition'; condition.dataset.conditionRiver = item.river; li.append(condition);
         button.addEventListener('click', () => {
-          select(item.from.id, {to:item.to.id});
+          select(item.from.id, {to:item.to.id,scroll:false});
+          $('panel').focus({preventScroll:true});
+          $('panel').scrollIntoView({block:'start',behavior:'auto'});
           track('paddle_trip_discovery_open');
         });
         fragment.append(li);
       }
       output.append(fragment); shown = limit;
+      refreshFinderConditions();
       more.hidden = shown >= matches.length;
-      status.textContent = matches.length ? plural(matches.length,'matching float') + ' · showing ' + shown + '. Ordered by distance within your time.' : 'No mapped floats match. Try more time, another river or include access that needs checking.';
+      status.textContent = matches.length ? plural(matches.length,'matching float') + ' · showing ' + shown + '. Longest within your time; statewide results show one option per river first.' : 'No mapped floats match. Try more time, another river or include access that needs checking.';
     }
     form.addEventListener('submit', (event) => {
       event.preventDefault();
@@ -697,6 +725,14 @@
         }
       }
       matches.sort((a,b) => b.miles-a.miles || a.river.localeCompare(b.river) || String(a.from.id).localeCompare(String(b.from.id)) || String(a.to.id).localeCompare(String(b.to.id)));
+      if (!river.value) {
+        const first = [], later = [], visited = new Set();
+        for (const item of matches) {
+          if (visited.has(item.river)) later.push(item);
+          else {visited.add(item.river);first.push(item);}
+        }
+        matches = first.concat(later);
+      }
       output.replaceChildren(); shown=0; hasRun=true; paint();
       track('paddle_trip_discovery_search', {duration_hours:hours,public_only:publicOnly});
     });
