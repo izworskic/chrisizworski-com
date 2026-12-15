@@ -1,0 +1,3 @@
+'use strict';
+const {test}=require('node:test'),assert=require('node:assert/strict'),H=require('../lib/saginaw-historical-passage.cjs'),P=require('../lib/saginaw-arrival-research.cjs'),R=require('../scripts/read-saginaw-continuous-cohort.cjs');
+test('permanent regional archives reproduce the executed 79-day research',()=>{const r=R.read();assert.equal(r.length,110959);const h=H.summarize(r,{}).summary;assert.equal(h.qualifiedFixes,8592);assert.equal(h.distinctVessels,14);assert.equal(h.crossings,276);assert.equal(h.stopEpisodes,26);assert.equal(h.dwellEpisodes,74);const p=P.evaluate(r);assert.equal(p.opportunities,367);assert.equal(p.forecastEnabled,false);assert.ok(p.cohorts.every(c=>c.evaluated===0));});
