@@ -97,6 +97,47 @@
     }, 250);
   }
 
+  // One device list shared with the Soo and Great Lakes tracker. Keep
+  // vessel names out of links, analytics and the server request.
+  const ships = window.CizMemory && window.SooWatchlist && window.CizMemory.createSavedList({
+    key: 'ciz:soo-locks:ships:v1', maxItems: 8, maxIdLength: 64,
+    normalizeId: window.SooWatchlist.normalizeShipName
+  });
+  const shipKey = name => name.toUpperCase().replace(/[.\s-]/g, '');
+  function shipAction(pick, actions) {
+    if (!ships || !pick.name || pick.name.length > 64) return;
+    const id = window.SooWatchlist.normalizeShipName(pick.name);
+    if (!/[A-Z]/.test(id) || /^(?:UNKNOWN|UNNAMED|N\/A|(?:VESSEL|MMSI|SHIP)\s*#?\d*)$/i.test(id)) return;
+    const status = el('div', '', 'ship-feedback');
+    status.setAttribute('role', 'status');
+    const find = items => items.find(item => shipKey(item.id) === shipKey(id));
+    function reflect(items) {
+      const saved = Boolean(find(items));
+      toggle.setAttribute('aria-pressed', String(saved));
+      toggle.textContent = saved ? 'Remove from my ships' : 'Save ship';
+    }
+    const toggle = button('', 'button secondary compact', () => {
+      const items = ships.read();
+      const match = find(items);
+      if (!match && items.length >= 8) {
+        status.textContent = 'All eight spots are full. Open My ships to remove one first.';
+        return;
+      }
+      const result = ships.write(match ? ships.remove(items, match.id) : ships.add(items, id, new Date().toISOString()));
+      reflect(result.list);
+      status.textContent = !result.ok ? 'Storage unavailable. Changes apply only to this tab.'
+        : match ? 'Removed from My ships.' : 'Saved on this device. Open My ships to follow this ship across the lakes.';
+    });
+    toggle.id = 'saveDuluthShip';
+    reflect(ships.read());
+    actions.append(toggle);
+    actions.after(status);
+  }
+  if (ships) ships.subscribe(() => {
+    if (currentData?.watchPick) renderPick(currentData, false);
+    renderChanges();
+  });
+
   function renderPick(data, failed) {
     const card = $('watchPick');
     card.replaceChildren();
@@ -127,23 +168,25 @@
     const action = el('div', '', 'arrival-action');
     action.append(
       el('span', 'Plan around', 'arrival-label'),
-      el('strong', range(pick.window), 'arrival-time'),
-      el('span', `Modeled midpoint ${time(pick.window.midpoint)} · ${pick.distanceNm} NM away at last report`, 'arrival-detail')
+      el('strong', range(pick.window) + ' CT', 'arrival-time'),
+      el('span', 'AIS report ' + dayTime(pick.seen) + ' CT · ' + pick.distanceNm + ' NM from the canal', 'arrival-detail')
     );
     const actions = el('div', '', 'watch-actions');
     actions.append(
       button('Locate this ship', 'button compact', () => focusVessel(pick.mmsi)),
-      button('Open live camera', 'button secondary compact', () => openCameraMonitor(false)),
+      button('Open live camera', 'button secondary compact', openCanalCam),
       button('Choose a shore view', 'button secondary compact', () => {
         if (map && spotMarkers.size) focusAllWatchSpots();
         else $('where-watch').scrollIntoView({ behavior: 'smooth', block: 'start' });
       })
     );
+    if (!map) actions.firstElementChild.remove();
     card.append(
       el('div', 'NEXT SHIP WORTH WATCHING', 'watch-kicker'),
       el('h2', pick.name), heading, action, el('p', explainCandidate(pick), 'watch-why'), actions,
       el('p', 'For a shore-side view, arrive before the beginning of this window and watch the lift bridge and channel. A ship may slow, change berths or use another entrance, so this is a watching window, not a guaranteed bridge opening.', 'watch-note')
     );
+    shipAction(pick, actions);
   }
 
   function candidateMeta(c) {
@@ -173,11 +216,12 @@
       card.append(
         top,
         el('h3', c.name),
-        el('div', range(c.window), 'ship-window'),
+        el('div', range(c.window) + ' CT', 'ship-window'),
         el('p', candidateMeta(c), 'ship-meta'),
         el('p', explainCandidate(c), 'ship-why'),
         button('Show on monitor', 'map-jump', () => focusVessel(c.mmsi))
       );
+      if (!map) card.querySelector('.map-jump').remove();
       list.append(card);
     });
   }
@@ -190,7 +234,7 @@
       if (pick) {
         next.append(
           el('strong', pick.name, 'monitor-title'),
-          el('span', range(pick.window), 'monitor-detail'),
+          el('span', range(pick.window) + ' CT', 'monitor-detail'),
           el('span', `${pick.distanceNm} NM · ${Number(pick.speedKnots).toFixed(1)} kn · ${confidenceLabel(pick.confidence)}`, 'monitor-meta'),
           button('Locate next ship', 'map-jump', () => focusVessel(pick.mmsi))
         );
@@ -200,7 +244,7 @@
       if (failed) next.replaceChildren(el('div', 'NEXT WATCH', 'monitor-kicker'), el('strong', 'Current passage estimate unavailable', 'monitor-title'), el('span', 'The latest refresh failed. Last-known positions are not current passage predictions.', 'monitor-stale'));
     }
     const focus = $('focusNext');
-    if (focus) focus.disabled = failed || !pick;
+    if (focus) focus.disabled = failed || !pick || !map;
     const visual = $('monitorVisual');
     if (visual) {
       visual.replaceChildren(
@@ -448,9 +492,21 @@
     if (monitor) monitor.scrollIntoView({ behavior: 'smooth', block: 'center' });
   }
 
+  function openCanalCam() {
+    activeCameraId = 'canal';
+    openCameraMonitor(true);
+    $('cameraMonitor')?.focus({ preventScroll: true });
+  }
+
   function setupCameras() {
-    if (!map || typeof L === 'undefined') return;
-    CAMERAS.forEach(camera => {
+    document.querySelectorAll('a[href="#cameraMonitor"][data-track-tool="duluth-live-canal-camera"]').forEach(link => {
+      link.addEventListener('click', event => {
+        if (event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
+        event.preventDefault();
+        openCanalCam();
+      });
+    });
+    if (map && typeof L !== 'undefined') CAMERAS.forEach(camera => {
       if (cameraMarkers.has(camera.id)) return;
       const marker = L.marker([camera.lat, camera.lon], { icon: cameraIcon(camera, camera.id === activeCameraId), keyboard: true, title: camera.name, zIndexOffset: 1000 })
         .addTo(map).bindTooltip(camera.shortName, { direction: 'top' }).bindPopup(cameraPopup(camera));
@@ -459,7 +515,10 @@
     });
     document.querySelectorAll('[data-camera-id]').forEach(cameraButton => cameraButton.addEventListener('click', () => selectCamera(cameraButton.dataset.cameraId, true)));
     const locate = $('cameraOnMap');
-    if (locate) locate.addEventListener('click', () => focusCamera(activeCameraId, false));
+    if (locate) {
+      locate.disabled = !map;
+      locate.addEventListener('click', () => focusCamera(activeCameraId, false));
+    }
     selectCamera(activeCameraId, false);
   }
 
@@ -499,6 +558,7 @@
   function renderMap(data, failed) {
     initMap();
     if (!map || !vesselLayer || !candidateLayer) {
+      document.querySelectorAll('.monitor-controls button, .monitor-summary .map-jump').forEach(item => { item.disabled = true; });
       $('duluthVesselMap').textContent = 'Map could not load. Live vessel details remain available above.';
       return;
     }

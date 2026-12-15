@@ -86,7 +86,7 @@
       "mainEntity": {
         "@id": "https://chrisizworski.com/duluth-canal-park/#app"
       },
-      "dateModified": "2026-12-11",
+      "dateModified": "2026-12-15",
       "inLanguage": "en-US",
       "publisher": {
         "@id": "https://chrisizworski.com/#person"
@@ -162,6 +162,12 @@ html{scroll-behavior:smooth}body{margin:0;font-family:Georgia,'Times New Roman',
 @media(max-width:700px){.wrap{padding:24px 15px 46px}h1{font-size:30px}.lede{font-size:15px}.watch-card{padding:17px 15px}.watch-card h2{font-size:23px}.arrival-action{grid-template-columns:1fr}.arrival-label{grid-row:auto}.arrival-detail{grid-column:auto}.monitor-intro{display:block}.monitor-intro p{margin-top:7px}.monitor-summary,.ship-grid,.three{grid-template-columns:1fr}.monitor-card{min-height:0}#duluthVesselMap{height:430px}.map-toolbar{align-items:flex-start;flex-wrap:wrap}.hero-actions .button,.watch-actions .button{flex:1 1 145px}.monitor-controls .button{flex:1 1 115px}.camera-monitor-head{display:block}.camera-tabs{justify-content:flex-start;margin-top:10px}.camera-player{max-height:none}.visual img{max-height:360px}}
 
 /* Shipping growth: preserve the first AIS answer and make the longer-horizon schedule a clear separate action. */
+.watch-shortcuts{display:flex;flex-wrap:wrap;gap:0 16px;margin:1px 0 10px;border-block:1px solid #c8d7da;width:fit-content;max-width:100%}
+.watch-shortcuts a{display:flex;min-height:44px;align-items:center;color:#15526a;font:700 14px/1.3 Arial,sans-serif;text-underline-offset:3px}
+.watch-shortcuts a:focus-visible,.watch-actions button:focus-visible{outline:3px solid #b65018;outline-offset:2px}
+.watch-actions .button{min-height:44px;white-space:normal}
+.watch-card .ship-feedback:not(:empty){font:14px/1.5 Arial,sans-serif;margin:8px 0;color:#174e60}
+@media(max-width:400px){.watch-shortcuts{gap:0 10px}.watch-shortcuts a{font-size:13px}}
 .published-arrivals{border:1px solid #a7c8d2;background:#f1f8f9;padding:16px 19px;margin:-9px 0 22px;border-radius:5px;display:grid;grid-template-columns:minmax(0,1.6fr) minmax(230px,1fr);gap:9px 22px;align-items:center}
 .published-arrivals__eyebrow{font:700 11px Arial,sans-serif;letter-spacing:.09em;text-transform:uppercase;color:#23586d;margin:0 0 5px}
 .published-arrivals h2{font:normal 21px/1.2 Georgia,serif;color:#173f50;margin:0 0 8px}
@@ -198,6 +204,11 @@ html{scroll-behavior:smooth}body{margin:0;font-family:Georgia,'Times New Roman',
 <main class="wrap">
   <div class="breadcrumb"><a href="/">Home</a> › <a href="/tools/">Tools</a> › Duluth Canal Park</div>
   <h1>Duluth ship schedule &amp; Canal Park live watch</h1>
+  <nav class="watch-shortcuts" aria-label="Plan your Duluth watch">
+    <a href="https://harborlookout.com/" target="_blank" rel="noopener noreferrer" data-track-tool="duluth-harborlookout-forecast" data-placement="duluth-shortcuts">Harbor forecast ↗</a>
+    <a href="#cameraMonitor" data-track-tool="duluth-live-canal-camera" data-placement="duluth-shortcuts">Canal Cam</a>
+    <a href="/great-lakes-freighter-tracking/#my-ships" data-track-tool="great-lakes-freighter-tracking" data-placement="duluth-shortcuts">My ships</a>
+  </nav>
   <p class="lede"><strong>Watch a freighter enter Duluth from Lake Superior.</strong> The Aerial Lift Bridge rises above the narrow ship canal while the vessel passes between the piers. For today’s ship schedule, check the next AIS-supported passage below, whether a ship is arriving or departing, then use the published harbor forecast for later traffic.</p>
 
   <div class="harbor-horizons" aria-label="Duluth ship schedule choices">
@@ -259,7 +270,7 @@ html{scroll-behavior:smooth}body{margin:0;font-family:Georgia,'Times New Roman',
       </div>
       <div class="map-caption">Loading selected ship, candidate, camera and viewing-location layers…</div>
 
-      <div id="cameraMonitor" class="camera-monitor" aria-live="polite">
+      <div id="cameraMonitor" tabindex="-1" class="camera-monitor" aria-live="polite">
         <div class="camera-monitor-head">
           <div><div class="camera-kicker">VISUAL CROSS-CHECK</div><h3 id="cameraTitle">Canal Cam — Maritime Visitor Center</h3><p id="cameraContext">From the Maritime Visitor Center roof, look along the ship canal toward the bridge and Lake Superior. Feed operator: Duluth Harbor Cam.</p></div>
           <div class="camera-tabs" aria-label="Choose a live camera">
@@ -368,6 +379,8 @@ html{scroll-behavior:smooth}body{margin:0;font-family:Georgia,'Times New Roman',
 <script src="/assets/ais-movement.js" defer></script>
 <script src="/assets/soo-changing-conditions.js?v=20261125-shared1" defer></script>
 <script src="/assets/duluth-changing-conditions.js?v=20261125a" defer></script>
-<script src="/assets/duluth-canal.js?v=20261125-changes2" defer></script>
+<script src="/assets/ciz-memory.js" defer></script>
+<script src="/assets/soo-watchlist-engine.js" defer></script>
+<script src="/assets/duluth-canal.js?v=20261215-watch" defer></script>
 </body>
 </html>
