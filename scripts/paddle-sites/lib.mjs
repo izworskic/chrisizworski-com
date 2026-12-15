@@ -251,7 +251,7 @@ export function parseOverpass(json) {
       carryDown: role.kind !== 'ramp',
       water: pickWater(point, rivers, lakes),
       county: null,
-      details: { fee: str(tags.fee), access: str(tags.access), surface: str(tags.surface), wheelchair: str(tags.wheelchair) },
+      details: { fee: str(tags.fee), access: str(tags.access), surface: str(tags.surface), wheelchair: str(tags.wheelchair), openingHours:str(tags.opening_hours), accessConditional:str(tags['access:conditional']), motorVehicle:str(tags.motor_vehicle), vehicle:str(tags.vehicle), seasonal:str(tags.seasonal) },
       // OSM marks public use with access=yes/permissive; an untagged slipway may be a
       // private dock, so it is listed as unknown rather than promised as public.
       publicAccess: /^(yes|public|permissive|designated)$/i.test(tags.access ?? '') ? 'yes' : (/^customers$/i.test(tags.access ?? '') ? 'customers' : 'unknown'),

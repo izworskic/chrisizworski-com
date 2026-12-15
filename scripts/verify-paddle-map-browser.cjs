@@ -46,6 +46,8 @@ async function logShot(page, name, fullPage) {
       const ctx = await browser.newContext({ viewport: { width: size.width, height: size.height } });
       await ctx.grantPermissions(['clipboard-read', 'clipboard-write'], { origin: new URL(base).origin });
       const page = await ctx.newPage();
+      // Exercise the clipboard fallback deterministically; native OS share is not testable in headless Chromium.
+      await page.addInitScript(() => Object.defineProperty(navigator,'share',{value:undefined,configurable:true}));
       page.on('pageerror', (e) => report.errors.push(`${size.name} pageerror: ${e.message}`));
       page.on('console', (m) => { if (m.type() === 'error' && !/googlesyndication|googletagmanager|_vercel|ERR_FAILED|tile\.openstreetmap|normals-day|404/.test(m.text())) report.errors.push(`${size.name} console: ${m.text()}`); });
       await page.route(/googlesyndication|googletagmanager|_vercel\/insights/, (r) => r.abort());
@@ -66,6 +68,41 @@ async function logShot(page, name, fullPage) {
       await page.waitForTimeout(1200);
       await logShot(page, `${size.name}-first`, false);
       if (size.full) await logShot(page, `${size.name}-first-full`, true);
+
+      // Statewide trip discovery: the visitor can find a float without a known launch.
+      await page.waitForFunction(() => !document.getElementById('finder-submit').disabled);
+      check(await page.locator('#trip-finder').evaluate(e=>e.getBoundingClientRect().top)<size.height,size.name+' finder in initial viewport');
+      check(await page.locator('.atlas-photo figcaption').textContent().then(s=>s.includes('CC BY-SA 4.0')),size.name+' source photo attribution');
+      check((await page.inputValue('#finder-date')).length===10,size.name+' dated planner');
+      await page.click('#finder-saturday');
+      await page.fill('#intent-query','Three-hour scenic float near Grayling');
+      await page.click('#intent-submit');
+      check((await page.locator('#intent-constraints').textContent()).includes('25 straight-line miles of Grayling'),size.name+' grounded town intent');
+      check((await page.locator('#intent-notes').textContent()).includes('Scenery'),size.name+' subjective attribute disclosed');
+      await page.click('#intent-apply');
+      check(await page.inputValue('#finder-hours')==='3',size.name+' exact three-hour constraint');
+      check(await page.locator('#active-intent').isVisible(),size.name+' active interpretation');
+      await page.click('#intent-clear');
+      await page.selectOption('#finder-hours', '4');
+      const regions=await page.locator('#finder-region option').count();
+      check(regions===10,size.name+' nine discovery areas plus statewide');
+      await page.selectOption('#finder-region','north-east');
+      await page.waitForFunction(()=>document.querySelectorAll('#finder-results .finder-result').length>0,null,{timeout:10000});
+      check((await page.locator('#finder-results .float-region').first().textContent()).startsWith('Northeast Lower Peninsula'),size.name+' regional put-in');
+      await page.selectOption('#finder-region','');
+      await page.click('#finder-submit');
+      await page.waitForSelector('#finder-results .finder-result button', {timeout:10000});
+      const finderCount = await page.locator('#finder-results .finder-result').count();
+      check(finderCount > 0 && finderCount <= 8, size.name + ' finder initial result limit');
+      check((await page.locator('#finder-results .finder-result').first().textContent()).includes('Both ends listed public'), size.name + ' finder public access');
+      await page.locator('#finder-results .finder-result button').first().click();
+      await page.waitForFunction(() => document.querySelector('#panel .trip-to[aria-pressed="true"]'), null, {timeout:30000});
+      check(await page.locator('#selected-float').isVisible(), size.name + ' selected float summary');
+      check((await page.locator('#selected-float').textContent()).includes('Vehicle retrieval plan'), size.name + ' shuttle plan');
+      check(await page.locator('#finder-results .float-condition').count() === finderCount, size.name + ' river gauge context');
+      await page.click('#back-rivers');
+      await page.waitForSelector('#panel .river-row');
+      await overflow('trip finder');
 
       // Filters still switch the map.
       await page.click('[data-filter="all"]');
@@ -101,6 +138,23 @@ async function logShot(page, name, fullPage) {
       await page.goto(base + '?site=' + encodeURIComponent(KEYSTONE) + '&to=' + encodeURIComponent(STEPHANS), { waitUntil: 'domcontentloaded', timeout: 30000 });
       await page.waitForFunction(() => document.querySelectorAll('#panel .trip').length > 0 && !/Reading the gauge/.test(document.getElementById('panel').textContent), null, { timeout: 30000 });
       await page.waitForFunction(() => document.querySelector('#panel .trip-to[aria-pressed="true"]'), null, { timeout: 15000 });
+      await page.waitForFunction(()=>['ready','unavailable'].includes(document.getElementById('route-status')?.dataset.state),null,{timeout:20000});
+      const routeState=await page.getAttribute('#route-status','data-state');
+      check(routeState==='ready' || (await page.locator('#route-status').textContent()).includes('Only the launch and take-out'),size.name+' explicit route state');
+      if(routeState==='ready') check(await page.locator('#float-route-pane canvas').count()>=1,size.name+' route pane rendered');
+      check(await page.locator('.atlas-map-pin.start').count()===1,size.name+' put-in A');
+      check(await page.locator('.atlas-map-pin.finish').count()===1,size.name+' take-out B');
+      check(await page.locator('#trip-map-key').isVisible(),size.name+' selected route legend');
+      await page.click('#map-expand');check(await page.locator('.map-column.is-expanded').count()===1,size.name+' expanded map');
+      await page.click('#map-expand');check(await page.locator('.map-column.is-expanded').count()===0,size.name+' restored map');
+      await page.click('#map-fit-trip');
+      check(await page.locator('#selected-float .date-trip').isVisible(),size.name+' date-specific selected trip');
+      check((await page.locator('#selected-float .date-trip').textContent()).includes('sunset'),size.name+' take-out daylight');
+      const logistics=page.locator('#selected-float .logistics');
+      check(await logistics.locator('.logistics-endpoint').count()===2,size.name+' endpoint logistics');
+      check((await logistics.textContent()).includes('3 vehicle-only spaces'),size.name+' Keystone DNR parking');
+      check((await logistics.textContent()).includes('6 vehicle-only spaces'),size.name+' Stephans DNR parking');
+      check(await logistics.locator('a[href*="google.com/maps"]').count()===2,size.name+' independent endpoint map links');
       const title = (await page.locator('#panel h2').textContent()).trim();
       check(/Keystone/.test(title), `${size.name} panel title ${title}`);
       const read = (await page.locator('#panel .read-band').textContent().catch(() => '')).trim();
@@ -111,7 +165,7 @@ async function logShot(page, name, fullPage) {
       check(trips.length >= 3, `${size.name} Keystone trips ${trips.length}`);
       check(!(await page.locator('#panel a[href*="/maps/dir/"]').count()), `${size.name} no turn-by-turn directions`);
       await page.click('#share');
-      await page.waitForTimeout(300);
+      await page.waitForFunction(()=>/Link copied|Copy this link/.test(document.getElementById('panel-note')?.textContent||''),null,{timeout:10000});
       const shareNote = (await page.locator('#panel-note').textContent()).trim();
       check(/Link copied|Copy this link/.test(shareNote) || size.name.startsWith('phone'), `${size.name} share answer: ${shareNote}`);
       await overflow('launch open');
@@ -132,16 +186,103 @@ async function logShot(page, name, fullPage) {
       await ctx.close();
     }
 
+    // Synthetic bent-channel fixture, generated by the real GIS compiler. Independent
+    // of the weekly publisher: verifies the successful overlay and switching destinations.
+    {
+      const {buildGraph,computeFloats,geometryShards,geometryBucket}=await import('./paddle-sites/floats.mjs');
+      const graph=buildGraph([{type:'way',id:101,tags:{name:'Fixture River'},nodes:[1,2,3,4],geometry:[{lat:44.6,lon:-84.6},{lat:44.61,lon:-84.59},{lat:44.6,lon:-84.58},{lat:44.6,lon:-84.56}]}]);
+      const site=(id,lon)=>({id,name:'Fixture '+id,lat:44.6,lon,kind:'put-in-take-out',publicAccess:'yes',putIn:true,takeOut:true,water:{type:'river',name:'Fixture River'},sources:['osm']});
+      const sites=[{...site('A',-84.6),sources:['dnr'],details:{carParking:3,recreationPassport:'Yes'}},{...site('B',-84.58),sources:['dnr'],details:{carParking:6,trailerParking:8,recreationPassport:'Yes'}},site('C',-84.565)];
+      const {floats,geometry}=computeFloats(sites,[],graph);
+      const computedAt='2026-12-14T00:00:00Z';
+      for(const entry of Object.values(floats)) entry.computedAt=computedAt;
+      const shards=geometryShards(geometry,computedAt);
+      const ctx=await browser.newContext({viewport:{width:390,height:844}});
+      const page=await ctx.newPage();
+      page.on('pageerror',e=>report.errors.push('geometry fixture: '+e.message));
+      await page.route(/googlesyndication|googletagmanager|_vercel\/insights/,r=>r.abort());
+      await page.route('**/paddle-sites/**',r=>{
+        const name=new URL(r.request().url()).pathname.split('/paddle-sites/').pop();
+        const data={'sites.json':{sites},'floats.json':{floats},'hazards.json':{hazards:[]},'gauges.json':{gauges:[]},'index.json':{generatedAt:computedAt}};
+        const body=name.startsWith('float-geometry/')?shards[name.split('/').pop().replace('.json','')]:data[name]||{gauges:{}};
+        return r.fulfill({status:200,contentType:'application/json',headers:{'access-control-allow-origin':'*'},body:JSON.stringify(body)});
+      });
+      let weatherOutage=false;
+      await page.route('https://api.weather.gov/**',r=>{
+        if(weatherOutage)return r.abort();
+        const u=new URL(r.request().url());
+        const headers={'access-control-allow-origin':'*'};
+        const updated=new Date().toISOString(),baseTime=Math.floor(Date.now()/3600000)*3600000;
+        const body=u.pathname.startsWith('/points/')?{properties:{forecastHourly:'https://api.weather.gov/gridpoints/APX/30,40/forecast/hourly'}}:{properties:{updateTime:updated,periods:Array.from({length:168},(_,i)=>({startTime:new Date(baseTime+i*3600000).toISOString(),endTime:new Date(baseTime+(i+1)*3600000).toISOString(),temperature:55,temperatureUnit:'F',windSpeed:'5 to 10 mph',windDirection:'NW',shortForecast:'Partly Sunny',probabilityOfPrecipitation:{value:20}}))}};
+        return r.fulfill({status:200,contentType:'application/json',headers,body:JSON.stringify(body)});
+      });
+      await page.goto(base+'?site=A&to=B',{waitUntil:'domcontentloaded'});
+      await page.waitForFunction(()=>document.getElementById('route-status')?.dataset.state==='ready',null,{timeout:20000});
+      check(await page.locator('#float-route-pane canvas').count()>=1,'geometry fixture actual route canvas');
+      check((await page.locator('#selected-float').textContent()).includes('Fixture B'),'geometry fixture B endpoint');
+      check((await page.locator('.logistics-status').textContent()).includes('Car parking reported at both ends'),'fixture reported parking');
+      // Tomorrow is within the actual hourly window even if the next Saturday is seven days away.
+      const tomorrow=new Date(Date.now()+86400000).toLocaleDateString('en-CA',{timeZone:'America/Detroit'});
+      await page.fill('#finder-date',tomorrow);await page.dispatchEvent('#finder-date','change');
+      await page.click('#selected-weather');
+      await page.waitForFunction(()=>/55–55°F.*20%.*10 mph/.test(document.getElementById('selected-weather-result')?.textContent||''),null,{timeout:25000});
+      await page.click('#finder-submit');await page.click('#compare-weather');
+      await page.waitForFunction(()=>document.querySelector('#weather-comparison ol li'),null,{timeout:25000});
+      check((await page.locator('#weather-comparison').textContent()).includes('Future river flow not predicted'),'weather comparison keeps river forecast distinct');
+      const future=new Date(Date.now()+10*86400000).toLocaleDateString('en-CA',{timeZone:'America/Detroit'});
+      await page.fill('#finder-date',future);await page.dispatchEvent('#finder-date','change');await page.click('#selected-weather');
+      await page.waitForFunction(()=>/Outside the seven-day/.test(document.getElementById('selected-weather-result')?.textContent||''),null,{timeout:10000});
+      // Save an actual dated snapshot with the validated channel; download and reopen without network.
+      await page.click('#save-trip');
+      await page.waitForFunction(()=>document.getElementById('trip-save-status')?.textContent.includes('Trip saved'),null,{timeout:10000});
+      const downloadPromise=page.waitForEvent('download');
+      await page.click('#download-trip');const downloaded=await downloadPromise;
+      const offlinePath=path.join(out,'fixture-offline-itinerary.html');await downloaded.saveAs(offlinePath);
+      const exported=fs.readFileSync(offlinePath,'utf8');
+      check(exported.includes('Fixture B')&&exported.includes('44.60000, -84.58000')&&exported.includes('6 vehicle-only spaces')&&exported.includes('Saved channel outline')&&!/<script|<img/i.test(exported),'offline export contains source-backed trip and no remote runtime');
+      await page.click('#bucket-trip');
+      await page.waitForFunction(()=>document.getElementById('trip-save-status')?.textContent.includes('bucket list'),null,{timeout:10000});
+      weatherOutage=true;
+      await page.locator('.trip-to[data-to="C"]').click();
+      await page.waitForFunction(()=>document.getElementById('route-status')?.dataset.state==='ready'&&document.getElementById('selected-float')?.textContent.includes('Fixture C'),null,{timeout:20000});
+      check(await page.locator('#float-route-pane canvas').count()===1,'geometry fixture single route canvas after switch');
+      check((await page.locator('.logistics-status').textContent()).includes('needs confirmation'),'fixture unknown parking after switch');
+      await page.check('#finder-parking'); await page.click('#finder-submit');
+      check((await page.locator('#finder-results').textContent()).includes('Fixture B'),'parking filter retains reported route');
+      check(!(await page.locator('#finder-results').textContent()).includes('Fixture C'),'parking filter excludes unreported route');
+      await page.click('#back-rivers');
+      check(!(await page.locator('#route-status').isVisible()),'geometry fixture clears route status on back');
+      report.geometryFixture='rendered bent trace, switched take-out and cleared selection';
+      await page.goto(base+'trips/',{waitUntil:'domcontentloaded'});
+      await page.waitForFunction(()=>document.getElementById('library-status')?.textContent.includes('1 saved trip'),null,{timeout:10000});
+      await page.selectOption('#trip-filter','bucket');
+      check((await page.locator('#trip-list').textContent()).includes('Fixture B'),'bucket trip persisted after navigation');
+      await page.click('#enable-offline');
+      await page.waitForFunction(()=>document.getElementById('offline-status')?.textContent.includes('Offline library ready'),null,{timeout:20000});
+      await ctx.setOffline(true);await page.reload({waitUntil:'domcontentloaded'});
+      await page.waitForFunction(()=>document.getElementById('library-status')?.textContent.includes('1 saved trip'),null,{timeout:15000});
+      await page.locator('#trip-list summary').click();
+      check((await page.locator('#trip-list').textContent()).includes('Historical snapshot, not live conditions'),'offline saved snapshot labeled');
+      await page.locator('#trip-list select').selectOption('completed');
+      await page.waitForFunction(()=>document.querySelector('#trip-list select')?.value==='completed'&&document.getElementById('trip-filter').value==='all');
+      await page.click('#clear-trips');await page.locator('#confirm button[value=confirm]').click();
+      await page.waitForFunction(()=>document.getElementById('library-status')?.textContent.includes('0 saved trips'));
+      await ctx.setOffline(false);report.offlineFixture='save/export/bucket list, offline reload, completion and clear';
+      await ctx.close();
+    }
+
     // Gauges down: the launches and trips still work and the page says so plainly.
     {
       const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
       const page = await ctx.newPage();
       page.on('pageerror', (e) => report.errors.push(`usgs-down pageerror: ${e.message}`));
-      await page.route(/googlesyndication|googletagmanager|_vercel\/insights|api\.waterdata\.usgs\.gov/, (r) => r.abort());
+      await page.route(/googlesyndication|googletagmanager|_vercel\/insights|api\.waterdata\.usgs\.gov|float-geometry\//, (r) => r.abort());
       await page.goto(base, { waitUntil: 'domcontentloaded', timeout: 30000 });
       await page.waitForFunction(() => /did not answer/.test(document.getElementById('answer-value').textContent), null, { timeout: 45000 });
-      await page.goto(base + '?site=' + encodeURIComponent(KEYSTONE), { waitUntil: 'domcontentloaded', timeout: 30000 });
+      await page.goto(base + '?site=' + encodeURIComponent(KEYSTONE) + '&to=' + encodeURIComponent(STEPHANS), { waitUntil: 'domcontentloaded', timeout: 30000 });
       await page.waitForFunction(() => document.querySelectorAll('#panel .trip').length >= 3, null, { timeout: 30000 });
+      await page.waitForFunction(()=>document.getElementById('route-status')?.dataset.state==='unavailable',null,{timeout:20000});
+      check(await page.locator('#selected-float').isVisible(),'geometry outage preserves selected float');
       await logShot(page, 'usgs-down-keystone', false);
       report.usgsDown = (await page.locator('#panel .read').textContent()).replace(/\s+/g, ' ').trim().slice(0, 160);
       await ctx.close();
