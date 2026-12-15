@@ -621,7 +621,13 @@ const index=(ageDays,now=Date.now())=>({schema:1,generatedAt:new Date(now-ageDay
    assert.equal(await page.locator('[data-step=plant]').getAttribute('aria-pressed'),'true');
    assert.match(await page.locator('#sp-change').innerText(),/Grayling/);
    await page.locator('#garden-find').fill('watering');
-   await page.locator('[data-hub-search-results] a[href="#field-journal"]').click();
+   const journalMatch=page.locator('[data-hub-search-results] a[href="#field-journal"]');
+   await journalMatch.click();
+   await page.locator('#field-journal[open]').waitFor();
+   await page.locator('#field-journal > summary').click();
+   assert.equal(await page.locator('#field-journal').evaluate(e=>e.open),false);
+   assert.equal(new URL(page.url()).hash,'#field-journal');
+   await journalMatch.press('Enter');
    assert.ok(await page.locator('#field-journal').evaluate(e=>e.open));
    await page.locator('.farm-path a[href="#garden-month-title"]').click();
    assert.ok(await page.locator('#garden-month-title').isVisible());

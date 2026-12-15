@@ -370,7 +370,12 @@ function openJournal() {
  if(id && id!==selected) changeBed(id,false);
 }
 root.addEventListener('toggle',()=>{if(root.open && !entryDirty) render();});
-document.querySelectorAll('a[href="#field-journal"]').forEach(link=>link.addEventListener('click',openJournal));
+// Search results appear after startup. Returning to the same fragment after
+// closing the notebook does not fire another hashchange.
+document.addEventListener('click',event=>{
+ if(event.defaultPrevented || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+ if(event.target.closest?.('a[href="#field-journal"]')) openJournal();
+});
 window.addEventListener('hashchange',()=>{if(location.hash==='#field-journal' && !root.open)openJournal();});
 get('fj-count').textContent=data.plantings.length?data.plantings.length+' planting'+(data.plantings.length===1?'':'s')+' · '+data.entries.length+' observation'+(data.entries.length===1?'':'s'):emptyCountLabel;if(root.open)render();else showSeason();
 if(location.hash==='#field-journal')openJournal();
