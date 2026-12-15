@@ -65,6 +65,10 @@ async function logShot(page, name, fullPage) {
       check(Number(shown.replace(/\D/g, '')) >= 100, `${size.name} trips filter shows ${shown}`);
       check(!(await page.locator('#mine').isVisible()), `${size.name} first visit shows no saved rivers`);
       await overflow('first screen');
+      const firstMap=await page.locator('#map').evaluate(e=>{const b=e.getBoundingClientRect();return {top:b.top,visible:Math.max(0,Math.min(b.bottom,window.innerHeight)-Math.max(b.top,0))};});
+      check(firstMap.top>=0 && firstMap.visible>=200,`${size.name} at least 200px of interactive map visible without scrolling: ${JSON.stringify(firstMap)}`);
+      check(await page.locator('#map .leaflet-tile-pane').count()===1,size.name+' interactive map initialized on entry');
+
       await page.waitForTimeout(1200);
       await logShot(page, `${size.name}-first`, false);
       if (size.full) await logShot(page, `${size.name}-first-full`, true);
