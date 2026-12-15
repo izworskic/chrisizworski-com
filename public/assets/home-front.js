@@ -7,6 +7,7 @@
 (function () {
   'use strict';
 
+  const ais = typeof module !== 'undefined' && module.exports ? require('./ais-movement') : window.GreatLakesAisEvidence;
   var TZ = 'America/Detroit';
   var STALE_MS = 6 * 3600 * 1000;
 
@@ -65,21 +66,20 @@
     },
     soo: function (d, now) {
       if (!d || !d.ok || !Array.isArray(d.vessels) || !fresh(d.checkedAt, now)) return null;
-      var age = 30 * 60000; // lib/soo-ais.js report lifetime
-      var moving = d.vessels.filter(function (v) {
-        if (!v || !v.motion || v.motion.state !== 'moving') return false;
-        var seen = v.motion.asOf || v.seen || d.checkedAt;
-        return fresh(seen, now) && now - Date.parse(seen) <= age;
-      });
+      // Position may remain valid after motion expires. Recheck each fix at
+      // display time using the same contract as the Soo map, even on a cache hit.
+      if (!ais) return null;
+      const moving = ais.latestReports(d.vessels.filter(v => /^\d{9}$/.test(v?.mmsi)))
+        .filter(v => v.motion?.state === 'moving' && ais.motion(v, now).state === 'moving')
+        .sort((a, b) => ais.utcMs(b.seen) - ais.utcMs(a.seen));
       if (!moving.length) return null;
       return {
         title: 'Soo Locks traffic',
         value: moving.length + (moving.length === 1 ? ' ship reported moving' : ' ships reported moving'),
         detail: 'AIS near Sault Ste. Marie' + (moving[0].name ? ' · ' + moving[0].name : ''),
-        at: moving[0].motion.asOf || moving[0].seen || d.checkedAt,
-        until: Math.min.apply(null, moving.map(function (v) {
-          return Date.parse(v.motion.asOf || v.seen || d.checkedAt) + age;
-        }))
+        at: moving[0].seen,
+        count: moving.length,
+        until: ais.utcMs(moving[moving.length - 1].seen) + ais.MOTION_MAX_AGE_MS
       };
     },
     // Only a verified Bridge Authority check inside its 6-minute window is shown (the same rule as
@@ -180,7 +180,8 @@
   // A fresh response alone cannot establish a headline. Require the underlying
   // observation, and retire it even if the tab stays open past its cutoff.
   function headline(key, data, now, clock) {
-    if (!data || data.degraded) return null;
+    // Bridge verification is independent of the wind and forecast feeds.
+    if (!data || (data.degraded && key !== 'mackinac')) return null;
     if (key === 'snow') {
       const w = data.windows?.['24h'], r = w?.largest;
       const at = Date.parse(r?.reportedAt);
@@ -216,16 +217,11 @@
         deck: (active ? 'An active signal' : 'A possible signal') + ' in Michigan. Check clouds and darkness near you.' };
     }
     if (key === 'soo') {
-      const reports = data.vessels.filter(v => {
-        const seen = Date.parse(v?.motion?.asOf || v?.seen);
-        return v?.motion?.state === 'moving' && seen <= now && now - seen < 30 * 60000;
-      });
-      const ships = new Set(reports.map(v => v.mmsi).filter(Boolean)).size;
-      if (!ships) return null;
+      const ships = c.count;
       const rush = ships >= 4 && (clock.period === 'morning' || clock.period === 'day');
       return { id: 'soo', priority: rush ? 21 : 8, until: c.until,
         kicker: 'Soo Locks · Recent AIS',
-        deck: ships + (ships === 1 ? ' ship reported' : ' ships reported') + ' moving near Sault Ste. Marie. See their positions.' };
+        deck: ships + (ships === 1 ? ' ship reported' : ' ships reported') + ' moving near Sault Ste. Marie. Open the map.' };
     }
     return null;
   }

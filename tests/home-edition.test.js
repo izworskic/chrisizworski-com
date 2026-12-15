@@ -56,18 +56,20 @@ test('verified restrictions, night signals, measured snow and ship activity beat
   const reports = [pick('snow', snow), pick('aurora', aurora), pick('mackinac', bridge)];
   const at = mins => select(now + mins * 60000, remote, reports);
   assert.equal(at(0).ids[0], 'bridge');
+  assert.equal(pick('mackinac', { ...bridge, degraded: true }).priority, 30);
   assert.equal(at(2).ids[0], 'sky');
   assert.equal(at(116).ids[0], 'snow');
   assert.equal(at(360).report, undefined);
   assert.equal(select(now, remote, []).ids[0], 'ships');
   const ships = { ok: true, checkedAt: iso(), vessels: Array.from({ length: 4 }, (_, i) =>
-    ({ mmsi: String(100000001 + i), motion: { state: 'moving', asOf: iso(-29) } })) };
+    ({ mmsi: String(100000001 + i), speedKnots: 7, seen: iso(-14), motion: { state: 'moving', asOf: iso(-14) } })) };
   const morning = { ...clock(now), period: 'morning' };
   assert.equal(headline('soo', ships, now, morning).priority, 21);
   assert.equal(headline('soo', ships, now, morning).until, now + 60000);
   ships.vessels.fill(ships.vessels[0]);
   assert.ok(headline('soo', ships, now, morning).priority < 20);
-  delete ships.vessels[0].motion.asOf;
+  assert.equal(headline('soo', ships, now + 61000, morning), null);
+  delete ships.vessels[0].seen;
   assert.equal(headline('soo', ships, now, morning), null);
 });
 

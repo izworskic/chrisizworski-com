@@ -121,7 +121,9 @@ test('live cards hide when their data shows nothing happening', () => {
   assert.equal(R.aurora({ fetched_at: old, ovation: { regions: [region('active')] } }, now), null);
 
   assert.equal(R.soo({ ok: true, checkedAt: recent, vessels: [{ name: 'A', motion: { state: 'low-reported-speed' } }] }, now), null);
-  assert.ok(R.soo({ ok: true, checkedAt: recent, vessels: [{ name: 'A', motion: { state: 'moving' } }] }, now));
+  const fix = { mmsi: '123456789', name: 'A', speedKnots: 5, motion: { state: 'moving' } };
+  assert.equal(R.soo({ ok: true, checkedAt: recent, vessels: [fix] }, now), null);
+  assert.ok(R.soo({ ok: true, checkedAt: new Date(now).toISOString(), vessels: [{ ...fix, seen: new Date(now - 60000).toISOString() }] }, now));
 
   assert.equal(R.snow({ ok: true, generatedAt: recent, windows: { '72h': { reportCount: 0, largest: null } } }, now), null);
   assert.ok(R.snow({ ok: true, generatedAt: recent, windows: { '72h': { reportCount: 3, largest: { place: 'Houghton', inches: 6 } } } }, now));
@@ -228,10 +230,12 @@ test('fresh requests cannot promote old observations, future timestamps or missi
   aurora.ovation.observation_time = fresh;
   aurora.source_freshness = { ovation_fresh: false };
   assert.equal(R.aurora(aurora, now), null);
-  const vessel = { name: 'Test', motion: { state: 'moving', asOf: old } };
+  const vessel = { name: 'Test', mmsi: '123456789', speedKnots: 7, seen: old, motion: { state: 'moving', asOf: old } };
   const soo = { checkedAt: fresh, ok: true, vessels: [vessel] };
   assert.equal(R.soo(soo, now), null);
-  vessel.motion.asOf = new Date(now - 29 * 60000).toISOString();
+  vessel.seen = vessel.motion.asOf = new Date(now - 29 * 60000).toISOString();
+  assert.equal(R.soo(soo, now), null);
+  vessel.seen = vessel.motion.asOf = new Date(now - 14 * 60000).toISOString();
   assert.equal(R.soo(soo, now).until, now + 60000);
   assert.equal(R.water({ stations: [{ observation_source: 'latest', water_t: 12, obs_time: future, lake: 'Huron' }] }, now), null);
   const largest = { place: 'Test', inches: 8, reportedAt: new Date(now - 73 * 3600000).toISOString() };
