@@ -435,3 +435,6 @@ td.in{font-size:var(--v-type-18)}
 .town-sources summary{display:list-item}
 .town-result .town-fell{line-height:1.4}
 .town-result .town-later{font-size:.9rem;line-height:1.38;margin:.4rem 0;color:#344d5f}
+#snowOutline{height:clamp(340px,60vw,510px);background:#d8eaf0;border-radius:12px;isolation:isolate}
+#snowOutline[hidden]{display:none}
+#snowOutline .leaflet-control-attribution a{color:#154b69;text-decoration:underline}

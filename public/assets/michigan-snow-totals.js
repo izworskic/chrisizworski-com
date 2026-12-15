@@ -135,7 +135,16 @@
   var mapTimer = null;
   function canRetryMap() { return Boolean(state.data && state.data.ok && !state.dataStale && !olderThan(state.data.generatedAt, 2)); }
   function clearMapTimer() { if (mapTimer !== null) clearTimeout(mapTimer); mapTimer = null; }
+  var outlineGeneration = 0;
+  function clearOutline() {
+    outlineGeneration++;
+    if (!$('snowOutline').hidden && state.map) {
+      state.map.remove(); state.map = null; state.layer = null; state.markers = {};
+    }
+    $('snowOutline').hidden = true;
+  }
   function mapFallback(message) {
+    clearOutline();
     clearMapTimer();
     $('snowMapRetry').hidden = !canRetryMap();
     $('snowMapStatus').hidden = true;
@@ -178,21 +187,28 @@
       function useOutline() {
         if (state.map !== map || outlinePending || loaded) return;
         outlinePending = true;
-        clearMapTimer();
-        map.removeLayer(tiles);
-        status.hidden = false;
-        status.textContent = 'Loading the Michigan outline…';
+        mapFallback('The street map could not load. Retry it or browse the full report list below.');
+        // The normal retry, expanded report table and original sources stay
+        // available, even if the local outline fails or loads after a retry.
+        var token = ++outlineGeneration;
+        if (!canRetryMap()) return;
         fetch('/assets/michigan-ski-outline.json', {signal: AbortSignal.timeout(6000)})
           .then(function (r) { if (!r.ok) throw Error(); return r.json(); })
           .then(function (data) {
-            if (state.map !== map) return;
+            if (token !== outlineGeneration || !state.mapUnavailable || !canRetryMap()) return;
             if (data.type !== 'MultiPolygon' || !data.coordinates.length) throw Error();
-            L.geoJSON({ type: data.type, coordinates: data.coordinates }, { interactive: false,
+            $('snowOutline').hidden = false;
+            var outline = state.map = L.map('snowOutline', {scrollWheelZoom:false,zoomAnimation:false,fadeAnimation:false});
+            var land = L.geoJSON({ type: data.type, coordinates: data.coordinates }, { interactive: false,
               style: { color: '#54859e', weight: 1.4, fillOpacity: 1, fillColor: '#fffdf4' },
               attribution: '<a href="https://github.com/PublicaMundi/MappingAPI/blob/master/data/geojson/us-states.json">Michigan outline</a>'
-            }).addTo(map).bringToBack();
-            status.textContent = 'Street tiles are unavailable. The Michigan outline and selectable snow reports are still here.';
-          }).catch(function () { if (state.map === map) mapFallback(); });
+            }).addTo(outline);
+            outline.fitBounds(land.getBounds());
+            state.layer = L.layerGroup().addTo(outline);
+            status.hidden = false;
+            status.textContent = 'Simplified Michigan outline. Select a report for its time and source.';
+            renderMap(visibleRows(), true);
+          }).catch(function () { if (token === outlineGeneration) clearOutline(); });
       }
       tiles.on('tileload', function () { if (state.map !== map) return; loaded++; clearMapTimer(); });
       tiles.on('tileerror', function () { if (state.map === map) failed++; });
@@ -215,6 +231,7 @@
   $('snowMapRetry').addEventListener('click', function () {
     checkFreshness();
     if (!canRetryMap() || !state.mapUnavailable) return;
+    clearOutline();
     state.mapUnavailable = false;
     $('snowMapRetry').hidden = true;
     $('snowMap').hidden = false; $('snowMap').removeAttribute('aria-hidden');
@@ -229,6 +246,8 @@
   function renderMap(rows, fit) {
     initMap();
     if (!state.layer) return;
+    // Never place historical marks on the fallback outline without its date.
+    if (state.mapUnavailable) rows = visibleRows();
     state.layer.clearLayers();
     state.markers = {};
     rows.forEach(function (r) {
@@ -322,7 +341,7 @@
       '<p class="selected-source-actions">' +
       (origin ? '<a href="' + esc(origin) + '" target="_blank" rel="noopener noreferrer">Read original NWS report</a>' : '<span>Original NWS text not linked for this observation.</span>') +
       (locationHref ? ' <a href="' + esc(locationHref) + '" target="_blank" rel="noopener noreferrer">See reported area in Google Maps</a>' : '') +
-      (!state.mapUnavailable ? ' <a href="#snowMap">See marked report on map</a>' : '') + '</p>' +
+      (state.map ? ' <a href="' + (state.mapUnavailable ? '#snowOutline' : '#snowMap') + '">See marked report on map</a>' : '') + '</p>' +
       '<p class="selected-source-note">The reported coordinates are approximate. They are not a verified road entrance, parking place, or travel route.</p></div>' +
       '<div class="selected-nearby">' +
       (other.length ? '<p><strong>Other reports within 25 miles</strong> in the selected period:</p>' + nearLines(other) :
@@ -334,7 +353,7 @@
     if (!r || state.dataStale) return;
     state.selectedReportKey = reportKey(r);
     renderSelectedReport(visibleRows());
-    if (!fromMap && !state.mapUnavailable) focusRow(r);
+    if (!fromMap && state.map) focusRow(r);
   }
 
   function renderAlerts() {
@@ -635,7 +654,7 @@
       // Keep full reports and source links, but put the three answers together.
       if (C.forecastTown(result, state.places)) {
         var closest = C.nearest(result.place.lat, result.place.lon, rows, 1, 25)[0];
-        var localSummary = '<h3>' + esc(result.place.name) + ' · ' + esc(windowLabel()) + '</h3>';
+        var localSummary = '<h3><strong>' + esc(result.place.name) + '</strong> · ' + esc(windowLabel()) + '</h3>';
         if (closest) {
           var r = closest.row;
           localSummary += '<p class="town-fell"><strong>' + esc(C.inches(r.inches)) + '</strong> · nearest snow report' +
