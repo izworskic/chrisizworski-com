@@ -74,7 +74,8 @@ const server=http.createServer(async(req,res)=>{
   await page.route('**/*',r=>new URL(r.request().url()).origin===base?r.continue():r.abort());
   const res=await page.goto(base+'/great-lakes-freighter-tracking/');
   assert.equal(res.status(),200);assert.match(await page.locator('#freighterVessels').innerText(),/not a zero-traffic report/);
-  assert.equal(await page.getByRole('navigation',{name:'Local ship-watching tools'}).locator('a').count(),3);
+  assert.deepEqual(await page.getByRole('navigation',{name:'Local ship-watching tools'}).locator('a').evaluateAll(links=>links.map(a=>a.pathname).sort()),
+    ['/detroit-river-freighters/','/duluth-canal-park/','/soo-locks/','/st-clair-river-ships/','/welland-canal/']);
   await context.close();results.push({serverFeedOutage:'complete HTML, honest fallback, handoffs preserved'});
   fs.writeFileSync(path.join(out,'browser-acceptance.json'),JSON.stringify({checkedAt:new Date().toISOString(),scope:'Local deterministic AIS fixtures. Map library loaded; external tiles blocked. No live AIS, ranking, revenue or production claim.',results},null,2)+'\n');
   console.log('Passed six rendered/hydrated phone/desktop scenarios, expiry and server outage.');

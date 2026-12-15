@@ -11,9 +11,9 @@ const css = read('public/assets/freighter-tracker.css');
 const sitemap = read('public/sitemap.xml');
 
 test('live AIS tracker keeps distinct canonical, search identity, and functional map inputs', () => {
-  assert.match(tracker, /<title>Great Lakes Ship Tracker Live Now \| Chris Izworski<\/title>/);
+  assert.match(tracker, /<title>Great Lakes Ship Tracker Live Map \| Chris Izworski<\/title>/);
   assert.match(tracker, /<link rel="canonical" href="https:\/\/chrisizworski\.com\/great-lakes-freighter-tracking\/">/);
-  assert.match(tracker, /<h1>Track Great Lakes Freighters Live<\/h1>/);
+  assert.match(tracker, /<h1>Great Lakes Ship Tracker<\/h1>/);
   assert.match(tracker, /id="freighterMap"/);
   assert.match(tracker, /id="freighterNameSearch"/);
   assert.match(tracker, /data-freighter-view="overview"/);

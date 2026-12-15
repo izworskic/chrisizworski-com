@@ -8,7 +8,7 @@ const read = (name) => readFileSync(path.join(__dirname, "..", "public", name, "
 
 test("freighter tracker sends visitors to an existing named-vessel search without replacing live AIS", () => {
   const html = read("great-lakes-freighter-tracking");
-  assert.match(html, /<title>Great Lakes Ship Tracker Live Now \| Chris Izworski<\/title>/);
+  assert.match(html, /<title>Great Lakes Ship Tracker Live Map \| Chris Izworski<\/title>/);
   assert.match(html, /rel="canonical" href="https:\/\/chrisizworski\.com\/great-lakes-freighter-tracking\/"/);
   assert.match(html, /href="#freighterNameSearch" data-growth-cta="freighter-hero-name-search"/);
   assert.match(html, /id="freighterNameSearch" type="search"/);
