@@ -234,6 +234,24 @@
     return { name: p.name, lat: p.lat.toFixed(2), lon: p.lon.toFixed(2), belt: nearest };
   }
 
+  // ACIS daily snow depth cannot be inferred from a storm report or forecast.
+  // Only today's dated depth can fill the local summary. Yesterday is on the map.
+  function stationDepth(packet, place, now) {
+    var date = detroitDate(now), checked = Date.parse(packet && packet.checked);
+    if (!place || !Number.isFinite(place.lat) || !Number.isFinite(place.lon) ||
+        !Number.isFinite(checked) || checked > now + 300000 || now - checked >= 3 * HOUR ||
+        !Array.isArray(packet.dates) || packet.dates[1] !== date || !Array.isArray(packet.rows)) return null;
+    var valid = packet.rows.filter(function (r) {
+      if (!r || typeof r.name !== 'string' || !r.name.trim() ||
+          !Number.isFinite(r.lat) || !Number.isFinite(r.lon) || !Array.isArray(r.days) || !Array.isArray(r.days[1])) return false;
+      var depth = r.days[1][0];
+      return depth === 'T' || (Number.isFinite(depth) && depth >= 0 && depth <= 300);
+    });
+    var found = nearest(place.lat, place.lon, valid, 1, 25)[0];
+    if (!found) return {date: date, reading: null};
+    return {date: date, reading: found.row.days[1][0], name: found.row.name, miles: found.miles};
+  }
+
   // This is a view of the same NWS timeline, never a new snowfall model.
   function forecastSummary(d, town, now) {
     var updated = Date.parse(d && d.forecastUpdated), loc = d && d.location;
@@ -421,7 +439,7 @@
   }
 
   return {
-    matchesRegion: matchesRegion, forecastSummary: forecastSummary, forecastTown: forecastTown,
+    matchesRegion: matchesRegion, forecastSummary: forecastSummary, forecastTown: forecastTown, stationDepth: stationDepth,
     stationContext: stationContext,
     HOUR: HOUR, WINDOWS: WINDOWS, WINDOW_HOURS: WINDOW_HOURS, WINDOW_LABEL: WINDOW_LABEL, REGIONS: REGIONS,
     regionOf: regionOf, regionById: regionById, normCounty: normCounty, sourceLabel: sourceLabel, countyLabel: countyLabel,

@@ -104,6 +104,7 @@
   }
   var reportDay;
   function checkFreshness() {
+    paintGround();
     if (state.data && state.data.ok && !state.dataStale && olderThan(state.data.generatedAt, 2)) expireReports();
     if (state.season && !seasonExpired && !seasonIsFresh(state.season)) {
       seasonExpired = true;
@@ -134,7 +135,16 @@
   var mapTimer = null;
   function canRetryMap() { return Boolean(state.data && state.data.ok && !state.dataStale && !olderThan(state.data.generatedAt, 2)); }
   function clearMapTimer() { if (mapTimer !== null) clearTimeout(mapTimer); mapTimer = null; }
+  var outlineGeneration = 0;
+  function clearOutline() {
+    outlineGeneration++;
+    if (!$('snowOutline').hidden && state.map) {
+      state.map.remove(); state.map = null; state.layer = null; state.markers = {};
+    }
+    $('snowOutline').hidden = true;
+  }
   function mapFallback(message) {
+    clearOutline();
     clearMapTimer();
     $('snowMapRetry').hidden = !canRetryMap();
     $('snowMapStatus').hidden = true;
@@ -164,34 +174,64 @@
     if (typeof L === 'undefined') { mapFallback(); return; }
     try {
       var loaded = 0, failed = 0;
-      var map = state.map = L.map('snowMap', { scrollWheelZoom: false }).setView([44.9, -85.9], 6);
+      var map = state.map = L.map('snowMap', { scrollWheelZoom: false, zoomAnimation: false, fadeAnimation: false }).setView([44.9, -85.9], 6);
       map.on('zoomanim', function () { map.snowZooming = true; });
       map.on('zoomend', function () { map.snowZooming = false; });
       state.layer = L.layerGroup().addTo(map);
       var status = $('snowMapStatus');
       status.hidden = false; status.textContent = 'Loading map background…';
       var tiles = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 12, attribution: '&copy; OpenStreetMap contributors' });
+      // Keep the selectable report layer even if the remote street tiles fail.
+      // The simplified local boundary is only for orientation, never directions.
+      var outlinePending = false;
+      function useOutline() {
+        if (state.map !== map || outlinePending || loaded) return;
+        outlinePending = true;
+        mapFallback('The street map could not load. Retry it or browse the full report list below.');
+        // The normal retry, expanded report table and original sources stay
+        // available, even if the local outline fails or loads after a retry.
+        var token = ++outlineGeneration;
+        if (!canRetryMap()) return;
+        fetch('/assets/michigan-ski-outline.json', {signal: AbortSignal.timeout(6000)})
+          .then(function (r) { if (!r.ok) throw Error(); return r.json(); })
+          .then(function (data) {
+            if (token !== outlineGeneration || !state.mapUnavailable || !canRetryMap()) return;
+            if (data.type !== 'MultiPolygon' || !data.coordinates.length) throw Error();
+            $('snowOutline').hidden = false;
+            var outline = state.map = L.map('snowOutline', {scrollWheelZoom:false,zoomAnimation:false,fadeAnimation:false});
+            var land = L.geoJSON({ type: data.type, coordinates: data.coordinates }, { interactive: false,
+              style: { color: '#54859e', weight: 1.4, fillOpacity: 1, fillColor: '#fffdf4' },
+              attribution: '<a href="https://github.com/PublicaMundi/MappingAPI/blob/master/data/geojson/us-states.json">Michigan outline</a>'
+            }).addTo(outline);
+            outline.fitBounds(land.getBounds());
+            state.layer = L.layerGroup().addTo(outline);
+            status.hidden = false;
+            status.textContent = 'Simplified Michigan outline. Select a report for its time and source.';
+            renderMap(visibleRows(), true);
+          }).catch(function () { if (token === outlineGeneration) clearOutline(); });
+      }
       tiles.on('tileload', function () { if (state.map !== map) return; loaded++; clearMapTimer(); });
       tiles.on('tileerror', function () { if (state.map === map) failed++; });
       // Wait for the entire visible batch; early tile errors do not establish an outage.
       tiles.on('load', function () {
-        if (state.map !== map) return;
+        if (state.map !== map || outlinePending) return;
         clearMapTimer();
         var visibleTile = $('snowMap').querySelector('img.leaflet-tile-loaded');
         if (!loaded && !visibleTile && failed) {
           // Leaflet still accesses its map after firing the load event.
-          setTimeout(function () { if (state.map === map && !loaded && !$('snowMap').querySelector('img.leaflet-tile-loaded')) mapFallback(); }, 0);
+          setTimeout(function () { if (state.map === map && !loaded && !$('snowMap').querySelector('img.leaflet-tile-loaded')) useOutline(); }, 0);
           return;
         }
         status.hidden = !failed; status.textContent = failed ? 'Some map background tiles are unavailable. Snow reports remain available below.' : '';
       });
-      mapTimer = setTimeout(function () { if (state.map === map && !loaded) mapFallback(); }, 12000);
+      mapTimer = setTimeout(useOutline, 10000);
       tiles.addTo(map);
     } catch (_) { mapFallback(); }
   }
   $('snowMapRetry').addEventListener('click', function () {
     checkFreshness();
     if (!canRetryMap() || !state.mapUnavailable) return;
+    clearOutline();
     state.mapUnavailable = false;
     $('snowMapRetry').hidden = true;
     $('snowMap').hidden = false; $('snowMap').removeAttribute('aria-hidden');
@@ -206,6 +246,8 @@
   function renderMap(rows, fit) {
     initMap();
     if (!state.layer) return;
+    // Never place historical marks on the fallback outline without its date.
+    if (state.mapUnavailable) rows = visibleRows();
     state.layer.clearLayers();
     state.markers = {};
     rows.forEach(function (r) {
@@ -299,7 +341,7 @@
       '<p class="selected-source-actions">' +
       (origin ? '<a href="' + esc(origin) + '" target="_blank" rel="noopener noreferrer">Read original NWS report</a>' : '<span>Original NWS text not linked for this observation.</span>') +
       (locationHref ? ' <a href="' + esc(locationHref) + '" target="_blank" rel="noopener noreferrer">See reported area in Google Maps</a>' : '') +
-      (!state.mapUnavailable ? ' <a href="#snowMap">See marked report on map</a>' : '') + '</p>' +
+      (state.map ? ' <a href="' + (state.mapUnavailable ? '#snowOutline' : '#snowMap') + '">See marked report on map</a>' : '') + '</p>' +
       '<p class="selected-source-note">The reported coordinates are approximate. They are not a verified road entrance, parking place, or travel route.</p></div>' +
       '<div class="selected-nearby">' +
       (other.length ? '<p><strong>Other reports within 25 miles</strong> in the selected period:</p>' + nearLines(other) :
@@ -311,7 +353,7 @@
     if (!r || state.dataStale) return;
     state.selectedReportKey = reportKey(r);
     renderSelectedReport(visibleRows());
-    if (!fromMap && !state.mapUnavailable) focusRow(r);
+    if (!fromMap && state.map) focusRow(r);
   }
 
   function renderAlerts() {
@@ -464,12 +506,59 @@
     track(name, fields);
     try { if (typeof window.gtag === 'function') window.gtag('event', name, fields || {}); } catch (_) {}
   }
+  // All towns share this one station feed. Re-resolve against the currently
+  // mounted place after each search, even if an earlier request finishes late.
+  var depthFeed, depthAt = 0, depthPending = false, depthPlace;
+  function groundBlock(origin) {
+    return '<section class="town-ground"><h3>Snow on the ground</h3><p id="townGround">Checking nearby stations…</p>' +
+      '<a data-growth-cta="town-to-snow-depth" href="/michigan-snow-depth/?origin=' +
+      esc(encodeURIComponent(origin)) + '">Compare stations on the snow depth map →</a></section>';
+  }
+  function paintGround() {
+    var box = $('townGround');
+    if (!box || !depthPlace || depthPending) return;
+    var view = C.stationDepth(depthFeed, depthPlace, Date.now());
+    var signature = JSON.stringify(view);
+    if (box.dataset.reading === signature) return;
+    box.dataset.reading = signature;
+    if (!view) { box.textContent = 'Today’s depth readings are unavailable. Snowfall alone cannot tell us how much remains.'; return; }
+    var date = dateOnly(view.date);
+    if (view.reading === null) {
+      box.textContent = 'No depth reading within 25 miles on ' + date + '. Missing readings do not mean zero snow.';
+      return;
+    }
+    var link = box.parentNode.querySelector('a');
+    if (link) link.setAttribute('aria-label', 'Compare snow depth near ' + depthPlace.name + ' on the Michigan station map');
+    box.innerHTML = '<strong>' + (view.reading === 'T' ? 'Trace' : esc(C.inches(view.reading))) + '</strong> at ' +
+      esc(view.name) + ' · ' + view.miles.toFixed(1) + ' mi from ' + esc(depthPlace.name) +
+      '<small>' + esc(date) + ' · ACIS daily reading. Conditions can change after measurement.</small>';
+  }
+  function syncGround(result) {
+    depthPlace = C.forecastTown(result, state.places) ? result.place : null;
+    if (!depthPlace || !$('townGround') || depthPending) return;
+    if (Date.now() - depthAt < (depthFeed ? 1800000 : 60000) &&
+        (!depthFeed || C.detroitDate(depthAt) === C.detroitDate(Date.now()))) { paintGround(); return; }
+    depthPending = true;
+    var controller = new AbortController();
+    var timeout = setTimeout(function () { controller.abort(); }, 12000);
+    fetch('/api/michigan-snow-depth', {signal: controller.signal})
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .catch(function () { return null; })
+      .then(function (d) {
+        clearTimeout(timeout);
+        depthAt = Date.now(); depthPending = false; depthFeed = d;
+        paintGround();
+      });
+  }
+  // Expire dated information even when the reports themselves are unavailable.
+  setInterval(paintGround, 60000);
+
   var timelineRequest = null;
   function townForecast(result) {
     var town = C.forecastTown(result, state.places);
     if (!town) return '';
     var belt = town.belt;
-    return '<section class="town-forecast" aria-label="Local snow forecast"><h3>When could it snow in ' + esc(town.name) +
+    return groundBlock(town.name) + '<section class="town-forecast" aria-label="Local snow forecast"><h3>When could it snow in ' + esc(town.name) +
       '?</h3><div id="townForecast">Checking the NWS forecast…</div>' +
       '<a data-growth-cta="snow-town-timeline" href="/snow-storm-timeline/?q=' + esc(encodeURIComponent(town.name + ', MI')) +
       '">See the hourly timeline →</a>' +
@@ -477,6 +566,7 @@
         '">Regional lake effect · ' + esc(belt.name) + ' →</a>' : '') + '</section>';
   }
   function syncForecast(result) {
+    syncGround(result);
     var town = C.forecastTown(result, state.places), box = $('townForecast');
     var key = town && town.lat + ',' + town.lon;
     if (timelineRequest && timelineRequest.key !== key) {
@@ -561,17 +651,42 @@
       } else if (result.kind === 'unknown') {
         html = state.places ? '<p>Could not find "' + esc(result.label) + '" in Michigan. Try a nearby town or the county name.</p>' : '<p>Loading the town list.</p>';
       }
-      html += townForecast(result);
+      // Keep full reports and source links, but put the three answers together.
+      if (C.forecastTown(result, state.places)) {
+        var closest = C.nearest(result.place.lat, result.place.lon, rows, 1, 25)[0];
+        var localSummary = '<h3><strong>' + esc(result.place.name) + '</strong> · ' + esc(windowLabel()) + '</h3>';
+        if (closest) {
+          var r = closest.row;
+          localSummary += '<p class="town-fell"><strong>' + esc(C.inches(r.inches)) + '</strong> · nearest snow report' +
+            '<small>' + esc(closest.miles.toFixed(1) + ' mi ' + closest.dir + ' of ' + result.place.name + ' · ' + C.when(r.reportedAt) +
+            ' ET · ' + kind(r)) + '</small>Report periods vary. This is one observation.</p>';
+          // During a storm a later observation may exist a little farther away.
+          var later = (result.rows || []).slice(0, 3).filter(function (item) {
+            return Date.parse(item.reportedAt) > Date.parse(r.reportedAt);
+          }).sort(function (a, b) { return Date.parse(b.reportedAt) - Date.parse(a.reportedAt); })[0];
+          if (later) localSummary += '<p class="town-later">Later local report · <b>' + esc(C.inches(later.inches)) +
+            '</b> at ' + esc(where(later)) + ' · ' + esc(C.when(later.reportedAt)) + ' ET</p>';
+          if (originalReportUrl(r.productUrl)) localSummary += '<a class="snow-report-source" href="' +
+            esc(originalReportUrl(r.productUrl)) + '" target="_blank" rel="noopener noreferrer">Source for nearest report ↗</a>';
+          if (!(result.rows || []).slice(0, 3).includes(r) && !(result.nearby || []).some(function (item) { return item.row === r; })) {
+            html = '<ul class="near">' + reportLine(r) + '</ul>' + html;
+          }
+          state.shareRow = r;
+        } else {
+          localSummary += '<p>No snowfall report within 25 miles for this period. Snow may still have fallen.</p>';
+        }
+        html = localSummary + townForecast(result) + '<details class="town-sources"><summary>More reports and observer notes</summary>' + html + '</details>';
+      }
       if (result.place) html += stationLines(result.place.lat, result.place.lon) + outlookLine(result.place.lat, result.place.lon);
       if (state.shareRow && !keepMap && !state.region) focusRow(state.shareRow);
     }
     // A checked town becomes an editable origin on the separate depth tool.
     // This never converts observed snowfall into modeled snow on the ground.
-    if (state.town && result && (result.kind === 'town' || result.kind === 'nearby')) {
+    if (state.town && result && (result.kind === 'town' || result.kind === 'nearby') && !C.forecastTown(result, state.places)) {
       var origin = state.town.trim().slice(0, 60);
       html += '<p class="snow-next-town"><a data-growth-cta="town-to-snow-depth" href="/michigan-snow-depth/?origin=' +
         esc(encodeURIComponent(origin)) + '">Check snow still on the ground near ' + esc(origin) +
-        '</a><span>Snowfall reports are dated observations. The linked depth estimate is a separate NOAA model, checked against stations.</span></p>';
+        '</a><span>Snowfall reports are dated observations. The separate depth map shows daily station readings.</span></p>';
     }
     if (state.town && !state.geo && result && /^(town|nearby)$/.test(result.kind)) {
       html += skiChecks(result);
