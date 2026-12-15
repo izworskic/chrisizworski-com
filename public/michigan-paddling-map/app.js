@@ -633,7 +633,74 @@
   }
 
   function scrollPanel() {
-    if (window.matchMedia('(max-width: 719px)').matches) $('panel').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    if (window.matchMedia('(max-width: 719px)').matches) $('panel').scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+  }
+
+  // ---- Statewide trip discovery. No inferred safety or access; use the existing network.
+  function setupFinder() {
+    const form = $('finder-form');
+    const river = $('finder-river');
+    const status = $('finder-status');
+    const output = $('finder-results');
+    const more = $('finder-more');
+    let matches = [], shown = 0, hasRun = false;
+    const choices = [...state.rivers.values()].filter((r) => r.tripSites.length).sort((a,b) => a.name.localeCompare(b.name));
+    for (const r of choices) {
+      const option = document.createElement('option');
+      option.value = r.name; option.textContent = r.name; river.append(option);
+    }
+    if (!state.floatsOk || !Object.keys(state.floats).length) {
+      status.textContent = 'Float routes are unavailable. You can still search the launch map below.';
+      return;
+    }
+    $('finder-submit').disabled = false;
+    status.textContent = 'Choose a duration and find mapped river trips.';
+    function paint() {
+      const limit = Math.min(shown + 8, matches.length);
+      const fragment = document.createDocumentFragment();
+      for (const item of matches.slice(shown, limit)) {
+        const li = document.createElement('li'); li.className = 'finder-result';
+        const button = document.createElement('button'); button.type = 'button';
+        const water = document.createElement('span'); water.className = 'float-river'; water.textContent = item.river;
+        const title = document.createElement('strong'); title.className = 'float-route'; title.textContent = siteName(item.from) + ' → ' + siteName(item.to);
+        const meta = document.createElement('span'); meta.className = 'float-meta'; meta.textContent = item.miles.toFixed(1) + ' mi · ' + hrs(item.miles / FP.PACE.fast) + '–' + hrs(item.miles / FP.PACE.slow) + ' paddling';
+        button.append(water, title, meta); li.append(button);
+        const note = document.createElement('span'); note.className = item.hazards > 0 ? 'float-warning' : 'float-meta';
+        note.textContent = (item.hazards === null ? 'Mapped obstacle coverage unknown' : item.hazards ? plural(item.hazards, 'mapped obstacle') + ' — review before choosing' : 'No obstacles recorded in route data') + ' · ' + (item.from.publicAccess === 'yes' && item.to.publicAccess === 'yes' ? 'Both ends listed public' : 'Verify access at both ends');
+        li.append(note);
+        button.addEventListener('click', () => {
+          select(item.from.id, {to:item.to.id});
+          track('paddle_trip_discovery_open');
+        });
+        fragment.append(li);
+      }
+      output.append(fragment); shown = limit;
+      more.hidden = shown >= matches.length;
+      status.textContent = matches.length ? plural(matches.length,'matching float') + ' · showing ' + shown + '. Ordered by distance within your time.' : 'No mapped floats match. Try more time, another river or include access that needs checking.';
+    }
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      const hours = Number($('finder-hours').value), publicOnly = $('finder-public').checked;
+      if (![2,4,6,8].includes(hours)) return;
+      matches = [];
+      for (const [id,entry] of Object.entries(state.floats)) {
+        const from = state.byId[id];
+        if (!from || from.kind === 'take-out' || !Array.isArray(entry.legs)) continue;
+        const name = from.water?.name || entry.river;
+        if (!name || (river.value && river.value !== name)) continue;
+        for (const leg of entry.legs) {
+          const to = state.byId[leg.to];
+          const miles = leg.km / 1.609344;
+          if (!to || to.kind === 'put-in' || !Number.isFinite(miles) || miles <= 0 || miles / FP.PACE.slow > hours) continue;
+          if (publicOnly && (from.publicAccess !== 'yes' || to.publicAccess !== 'yes')) continue;
+          matches.push({from,to,river:name,miles,hazards:Array.isArray(leg.hazards)?leg.hazards.length:null});
+        }
+      }
+      matches.sort((a,b) => b.miles-a.miles || a.river.localeCompare(b.river) || String(a.from.id).localeCompare(String(b.from.id)) || String(a.to.id).localeCompare(String(b.to.id)));
+      output.replaceChildren(); shown=0; hasRun=true; paint();
+      track('paddle_trip_discovery_search', {duration_hours:hours,public_only:publicOnly});
+    });
+    more.addEventListener('click', () => { if(hasRun) paint(); });
   }
 
   // ---- Search and near me
@@ -694,6 +761,7 @@
     $('see-rivers').addEventListener('click', () => { if (state.view !== 'rivers') showRivers(); $('panel').scrollIntoView({ behavior: 'smooth', block: 'start' }); });
     const [sites, floats, hazards, gauges, index] = await Promise.allSettled(['sites.json', 'floats.json', 'hazards.json', 'gauges.json', 'index.json'].map((f) => getJson(DATA + f)));
     if (sites.status !== 'fulfilled') {
+      $('finder-status').textContent = 'Launch and float data could not load. Reload to try again.';
       $('answer-value').textContent = 'The launch list did not load';
       $('answer-sub').textContent = 'Reload the page in a minute. The data is hosted on GitHub.';
       return;
@@ -712,6 +780,7 @@
     const gen = index.status === 'fulfilled' ? index.value.generatedAt : sites.value.generatedAt;
     state.updatedNote = `${state.sites.length.toLocaleString()} launches, ${trips.toLocaleString()} with float trips.` + (gen ? ' Launch list updated ' + new Date(gen).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }) + '; river readings are live from USGS.' : '');
     buildSearch();
+    setupFinder();
     const params = new URLSearchParams(location.search);
     const want = params.get('site');
     const wantRiver = params.get('river');
