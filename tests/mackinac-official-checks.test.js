@@ -8,7 +8,7 @@ const watch = require('../lib/mackinac-watch');
 const { parseOfficialConditions } = require('../lib/mackinac');
 const api = require('../api/mackinac');
 
-const env = { TOOL_STATE_URL: 'https://fake-state.example', VERCEL_OIDC_TOKEN: 'unit-test', CRON_SECRET: 'unit-test-vapid-seed' };
+const env = { TOOL_STATE_URL: 'https://fake-state.example', VERCEL_OIDC_TOKEN: 'unit-test' };
 const T0 = Date.parse('2026-12-07T20:00:00Z');
 const MIN = 60_000;
 const emptyReport = parseOfficialConditions('');
@@ -38,7 +38,8 @@ function fakeStore() {
     if (down) throw new Error('Private tool state failed (503)');
     if (op === 'SET') { if (args.includes('NX') && values.has(key)) return null; values.set(key, args[0]); return 'OK'; }
     if (op === 'GET') return values.get(key) || null;
-    if (op === 'DEL') { values.delete(key); return 1; }
+    if (op === 'DEL') { let n = 0; for (const k of [key, ...args]) { if (values.delete(k)) n++; if (zsets.delete(k)) n++; } return n; }
+    if (op === 'RELEASE') { if (values.get(key) === args[0]) { values.delete(key); return 1; } return 0; }
     if (op === 'ZADD') { zset(key).set(args[1], Number(args[0])); return 1; }
     if (op === 'ZREM') { zset(key).delete(args[0]); return 1; }
     if (op === 'ZREMRANGEBYSCORE') { const lo = bound(args[0]), hi = bound(args[1]); for (const [m, s] of zset(key)) if (inRange(s, lo, hi)) zset(key).delete(m); return 1; }
@@ -52,22 +53,15 @@ function fakeStore() {
 // always times out here, as it does on slow Authority days.
 function harness() {
   const store = fakeStore();
-  const pushes = [];
-  store.values.set('mackinac:watch:v2:subscription:w', JSON.stringify({
-    id: 'w', subscription: { endpoint: 'https://fcm.googleapis.com/x' }, expiresAt: T0 + 47 * 3600 * 1000,
-    alertCount: 0, alertDay: watch.dayInDetroit(T0), lastAlertLevel: null,
-  }));
-  store.zsets.set('mackinac:watch:v2:index', new Map([['w', T0 + 47 * 3600 * 1000]]));
-  const cron = (at, getOfficial) => {
-    store.values.delete('mackinac:watch:v2:cron-lock');
-    return watch.runCron(at, { env, command: store.command, getOfficial, clock: () => at + 9000, send: async (_s, msg) => { pushes.push(msg); return { ok: true }; } });
-  };
+  // There is no server-side alerting any more (background push was removed, Dec 2026): the cron only
+  // records checks. Page alerts are client-side and covered by scripts/verify-mackinac-status-browser.cjs.
+  const cron = (at, getOfficial) => watch.runCron(at, { env, command: store.command, getOfficial, clock: () => at + 9000 });
   const timeout = async () => { const e = new Error('The operation was aborted due to timeout'); e.name = 'TimeoutError'; throw e; };
   const visitor = (at, direct = { rest: timeout, html: timeout }) => {
     api.fetchOfficialConditions._resetLastGood();
     return api.fetchOfficialConditions({ ...direct, scheduled: now => checks.readChecks(store.command, now), hedgeMs: 1, nowMs: () => at });
   };
-  return { store, pushes, cron, visitor, timeout };
+  return { store, cron, visitor, timeout };
 }
 
 test('freshness window is derived from the 5-minute cadence and the cron read budget', () => {
@@ -184,9 +178,8 @@ test('when the record already verifies, the visitor endpoint stops its own slow 
   assert.equal(htmlStarted, false, 'the hedged HTML read never starts');
 });
 
-test('sequence: verified restriction, failed check, expired report, fresh verified reopening; one alert', async () => {
+test('sequence: verified restriction, failed check, expired report, fresh verified reopening', async () => {
   const h = harness();
-  h.store.values.set('mackinac:watch:v2:official', JSON.stringify({ level: 'escort' }));
   // 1. Verified restriction.
   await h.cron(T0, async () => ESCORT);
   let v = await h.visitor(T0 + MIN);
@@ -206,22 +199,20 @@ test('sequence: verified restriction, failed check, expired report, fresh verifi
   assert.equal(v.verification.reason, 'latest-check-failed');
   assert.equal(v.retrieval, 'unavailable');
   assert.equal(v.available, false);
-  assert.equal(h.pushes.length, 0, 'failed checks never alert');
-  assert.equal(JSON.parse(h.store.values.get('mackinac:watch:v2:official')).level, 'escort', 'failed checks never change state');
-  // 4. A fresh successful check reads a reopening: verified, one alert.
+  // 4. A fresh successful check reads a reopening: verified again.
   c = await h.cron(T0 + 40 * MIN, async () => OPEN);
-  assert.equal(c.state, 'transition');
+  assert.equal(c.state, 'recorded');
+  assert.equal(c.level, 'open');
   v = await h.visitor(T0 + 41 * MIN);
   assert.equal(v.verification.state, 'verified');
   assert.equal(v.level, 'open');
   await h.cron(T0 + 45 * MIN, async () => OPEN);
-  assert.equal(h.pushes.length, 1);
-  assert.match(h.pushes[0], /reopened/);
+  v = await h.visitor(T0 + 46 * MIN);
+  assert.equal(v.verification.checked_at, new Date(T0 + 45 * MIN).toISOString());
 });
 
-test('sequence with a saved "open" report: the reference never alerts or changes state; the real reopening alerts once', async () => {
+test('sequence with a saved "open" report: the reference never verifies; the real reopening does', async () => {
   const h = harness();
-  h.store.values.set('mackinac:watch:v2:official', JSON.stringify({ level: 'escort' }));
   await h.cron(T0, async () => ESCORT);
   assert.equal((await h.visitor(T0 + MIN)).verification.state, 'verified');
   // A visitor's own direct read at 20:03 sees "open". It is a real direct check, so that response is
@@ -244,15 +235,13 @@ test('sequence with a saved "open" report: the reference never alerts or changes
   assert.equal(saved.retrieval, 'authority-last-good');
   assert.equal(saved.level, 'open');
   assert.equal(saved.read_at, new Date(T0 + 3 * MIN).toISOString());
-  assert.equal(h.pushes.length, 0, 'a saved report never alerts');
-  assert.equal(JSON.parse(h.store.values.get('mackinac:watch:v2:official')).level, 'escort', 'a saved report never changes state');
-  // Fresh verified reopening by the scheduled check, then repeats and a failure: exactly one alert.
+  // Fresh verified reopening by the scheduled check; a later failure ends verification again.
   await h.cron(T0 + 10 * MIN, async () => OPEN);
-  await h.cron(T0 + 15 * MIN, async () => OPEN);
-  await h.cron(T0 + 20 * MIN, h.timeout);
-  await h.cron(T0 + 25 * MIN, async () => OPEN);
-  assert.equal(h.pushes.length, 1);
-  assert.match(h.pushes[0], /reopened/);
+  const reopened = await h.visitor(T0 + 11 * MIN);
+  assert.equal(reopened.verification.state, 'verified');
+  assert.equal(reopened.level, 'open');
+  await h.cron(T0 + 15 * MIN, h.timeout);
+  assert.equal((await h.visitor(T0 + 16 * MIN)).verification.reason, 'latest-check-failed');
   api.fetchOfficialConditions._resetLastGood();
 });
 
@@ -265,7 +254,6 @@ test('endpoint: a failed scheduled check, then a successful direct read, restore
   assert.equal(restored.verification.state, 'verified');
   assert.equal(restored.verification.source, 'direct');
   assert.equal(restored.verification.checked_at, new Date(T0 + 7 * MIN).toISOString());
-  assert.equal(h.pushes.length, 0, 'a visitor read never alerts; only the scheduled check does');
 });
 
 test('store down during a cron run: nothing is recorded, and visitors see the older success lapse', async () => {
@@ -280,7 +268,6 @@ test('store down during a cron run: nothing is recorded, and visitors see the ol
   const lapsed = await h.visitor(T0 + 7 * MIN);
   assert.equal(lapsed.verification.reason, 'check-too-old');
   assert.equal(lapsed.level, 'escort', 'reference is the last recorded success, not the unrecorded read');
-  assert.equal(h.pushes.length, 0);
 });
 
 test('records stay under the store index row limit; a shortened message is flagged, never silent', () => {

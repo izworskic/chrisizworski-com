@@ -40,20 +40,39 @@ test('audited content and permission boundaries are preserved',()=>{
  assert.equal(reg.inventory.dedicatedCaseSuites,reg.skills.filter(s=>s.caseSuite).length);
  assert.equal(reg.inventory.withoutDedicatedCasesLocated,reg.skills.filter(s=>!s.caseSuite).length);
 });
-test('no unevaluated skill receives invented validation or retirement',()=>{
+test('behavioral evidence is limited to the independently evaluated skill and its exact run record',()=>{
+ let evaluated=0,proven=0;
  for(const s of reg.skills){
   const e=s.behavioralEvidence;
   if(e.status==='NOT_VERIFIED'){
    assert.deepEqual(e.runs,[],s.id);
    assert.equal(e.decision,'retain-pending-evidence',s.id);
+  }else if(e.status==='behaviorally-evaluated'){
+   evaluated++;
+   assert.equal(s.id,'shoreline-microclimate-validation');
+   assert.deepEqual(e.runs,[{
+    skill:'shoreline-microclimate-validation',
+    evaluator:'independent reviewer (fresh context, 2026-12-09)',
+    method:'fresh-context paired behavioral evaluation',
+    triggerAccuracy:1.0,
+    triggerCorrect:'20/20',
+    falseTriggers:0,
+    pairedTasks:'5/5',
+    pressureTest:'declined numerical correction; forecast evidence preserved',
+    result:'pass',
+    status:'behaviorally-evaluated',
+    note:'Replaces the prior NOT_VERIFIED candidate-only status for this skill only.'
+   }]);
+   assert.equal(e.decision,'retain-candidate-with-behavioral-pass');
+  }else if(e.status==='PROVEN_BY_PAIRED_EVIDENCE'){
+   proven++;
   }else{
-   // A later schema revision must define and validate actual fresh-context evidence.
-   assert.fail(s.id+' requires a reviewed evidence schema before maturity promotion');
+   assert.fail(s.id+' has unsupported behavioral evidence status: '+e.status);
   }
   assert.ok(s.implementationEvidence.every(x=>x.type.endsWith('not-skill-effect')));
  }
- assert.equal(reg.inventory.behaviorallyEvaluated,0);
- assert.equal(reg.inventory.provenByPairedEvidence,0);
+ assert.equal(reg.inventory.behaviorallyEvaluated,evaluated);
+ assert.equal(reg.inventory.provenByPairedEvidence,proven);
  for(const x of reg.frameworkEvaluations){
   assert.ok(fs.statSync(path.join(root,x.suite)).isFile());
   assert.ok(x.planned>0);

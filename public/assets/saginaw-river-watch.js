@@ -22,8 +22,8 @@
   title.textContent = 'Checking AIS reports on the river\u2026';
   let model = null, pending = null, geometryFailed = false;
   fetch('./corridor.json', {signal: AbortSignal.timeout(6000)}).then(r => { if (!r.ok) throw Error('geometry'); return r.json(); })
-    .then(d => { model = L.model(d); if (pending) render(pending); })
-    .catch(() => { geometryFailed = true; render(pending || {}); });
+    .then(d => { model = L.model(d); document.dispatchEvent(new CustomEvent('saginaw:geometry',{detail:d})); if (pending) render(pending); })
+    .catch(() => { geometryFailed = true; document.dispatchEvent(new CustomEvent('saginaw:geometry',{detail:null})); render(pending || {}); });
 
   const fmtMile = m => 'mile ' + m.toFixed(1);
   const age = m => m < 1 ? 'reported just now' : 'reported ' + m + ' min ago';
@@ -31,9 +31,9 @@
 
   function shipSentence(s) {
     if (s.direction === 'stopped') return s.nearDock ? 'Stopped near ' + s.nearDock + ' (reported position, not a confirmed berth).' : 'Reporting little or no speed at ' + fmtMile(s.mile) + '.';
-    if (s.direction === 'unknown') return 'Course does not line up with the channel here, so its direction is unclear.';
+    if (s.direction === 'unknown') return 'Current direction is unclear or the report is too old to establish it.';
     const next = s.nextBridge ? 'Next drawbridge: ' + s.nextBridge.name + ', ' + s.nextBridgeMiles.toFixed(1) + ' mi ' + (s.direction === 'upriver' ? 'ahead' : 'downriver') + '.' : (s.direction === 'upriver' ? 'Above the last Bay City drawbridge.' : 'No drawbridges left before the bay.');
-    if (s.direction === 'upriver' && !s.reachesDowntown) return next + ' It has not reached downtown; every dock on this map is below Wenonah Park, so it may stop first. AIS does not report which dock.';
+    if (s.direction === 'upriver' && !s.reachesDowntown) return next + ' Its latest report is below downtown; every dock on this map is below Wenonah Park, so it may stop first. AIS does not report which dock.';
     if (s.direction === 'upriver') return next + ' It is past Wenonah Park, going on toward Saginaw.';
     return next;
   }

@@ -92,8 +92,8 @@
         "averagePositionMax": 5
       },
       "treatment": {
-        "title": "Mackinac Bridge Toll: $4 Car | Calculator | Chris Izworski",
-        "metaDescription": "Mackinac Bridge toll 2026: $4 car one-way, $8 round trip. Calculate RV and trailer tolls by axle; see the 2.3% card fee and MacPass 36-hour discount.",
+        "title": "Mackinac Bridge Toll Calculator: How to Pay | Chris Izworski",
+        "metaDescription": "Price a Mackinac Bridge crossing for your car, RV or trailer by axle, with round trip and card fee, and see how to pay: cash, card, Apple Pay or MacPass.",
         "h1": "Mackinac Bridge Toll 2026: $4 for a Passenger Car",
         "firstAnswer": "The Mackinac Bridge toll is $4 one way for a standard two-axle passenger car in 2026, or $8 round trip at the standard rate."
       },
@@ -171,7 +171,19 @@
           "averagePosition": 8.0367
         },
         "note": "Query/device breakdown omits undisclosed GSC rows and must not be summed to page totals. No post-treatment uplift is asserted."
-      }
+      },
+      "treatmentHistory": [
+        {
+          "date": "2026-12-10",
+          "replaced": {
+            "title": "Mackinac Bridge Toll: $4 Car | Calculator | Chris Izworski",
+            "metaDescription": "Mackinac Bridge toll 2026: $4 car one-way, $8 round trip. Calculate RV and trailer tolls by axle; see the 2.3% card fee and MacPass 36-hour discount."
+          },
+          "result": "hurt (direction only, private Search Console archive): after the Oct 26 price-led release, CTR fell further at an unchanged page-one position. Putting the fare in the title answers the bare-price query in the result itself.",
+          "change": "Title and description now promise the calculator and how to pay without stating the fare; the $4 answer, H1, first answer, FAQ and official fare guardrail stay on the page unchanged.",
+          "evidence": "Private archive izworskic/portfolio-analytics; figures are not recorded in this public file."
+        }
+      ]
     },
     {
       "id": "gordie-howe-wait-camera-ctr",

@@ -21,7 +21,7 @@ test('official status comes before editorial Gazette and retains source safeguar
   assert.match(live,/href="https:\/\/chrisizworski.com\/mackinac-bridge-live\/"/);
 });
 test('toll route presents standard dynamic return journey without inventing MacPass benefit',()=>{
-  assert.match(toll,/<title>Mackinac Bridge Toll: \$4 Car \| Calculator \| Chris Izworski<\/title>/);
+  assert.match(toll,/<title>Mackinac Bridge Toll Calculator: How to Pay \| Chris Izworski<\/title>/);
   assert.match(toll,/id="guideTollTotal"/);
   assert.match(toll,/id="guideRoundTripTotal"/);
   assert.match(toll,/id="guideMotorhomeAuto"/);

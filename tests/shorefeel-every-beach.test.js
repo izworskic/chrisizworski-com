@@ -36,9 +36,22 @@ test('all 50 Michigan beach reports lead with model evidence rather than unrelat
   assert.ok(main>=0&&main<feel&&feel<report&&report<photo,b.slug+' source-first page order');
   assert.doesNotMatch(markup,/<section class="hero" aria-labelledby="page-title">/,b.slug+' must not lead with large generic hero');
   assert.match(markup,/data-shorefeel-value aria-live="polite"/,b.slug);
-  assert.match(markup,/Representative Great Lakes photograph, not /,b.slug);
   assert.match(markup,/loading="lazy" decoding="async"/,b.slug+' supporting photo after evidence');
-  assert.match(markup,/National Park Service, public domain/,b.slug+' image credit');
+  if(b.slug==='grand-haven-state-park'){
+   const image='/assets/beach-report/grand-haven-beach.jpg';
+   assert.ok(markup.includes('property="og:image" content="https://chrisizworski.com'+image+'"'),b.slug+' exact-place preview');
+   assert.ok(markup.includes('src="'+image+'" width="1600" height="1200"'),b.slug+' exact-place supporting photograph');
+   assert.ok(markup.includes('name="twitter:image" content="https://chrisizworski.com'+image+'"'),b.slug+' social image');
+   assert.match(markup,/Archival view of Grand Haven State Park beach at sunset \(May 2007\)/,b.slug+' historical context');
+   assert.match(markup,/https:\/\/commons\.wikimedia\.org\/wiki\/File:Grand_Haven_Beach\.jpg/,b.slug+' provenance');
+   assert.match(markup,/Sulven \(Angela Skeie\)<\/a>, released into the public domain/,b.slug+' image credit');
+   assert.doesNotMatch(markup,/sleeping-bear-beach-nps\.jpg/,b.slug+' unrelated image must not return');
+   const photo=fs.readFileSync(path.join(root,'public'+image));
+   assert.equal(require('node:crypto').createHash('sha256').update(photo).digest('hex'),'b8822e16a618e289b15270103fbf5868e21c84b64f6627230aa89c7aa91ea5b9',b.slug+' exact credited JPEG bytes');
+  }else{
+   assert.match(markup,/Representative Great Lakes photograph, not /,b.slug);
+   assert.match(markup,/National Park Service, public domain/,b.slug+' image credit');
+  }
   assert.match(markup,/rel="canonical"/,b.slug+' canonical retained');
   assert.match(markup,/chrisizworski\.com\/#person/,b.slug+' Person retained');
  }
@@ -47,11 +60,15 @@ test('shared US and Ontario ShoreFeel layout removes oval and displays source-ba
  const css=read('public/assets/shorefeel-beach-detail.css');
  const js=read('public/assets/shorefeel-beach-detail.js');
  assert.doesNotMatch(css,/\.shore-answer-inner:after\{content:""/,'No decorative oval on answer');
- assert.match(css,/\.shore-value\{font-size:clamp\(4\.1rem/,'large actual modeled comfort');
+ assert.match(css,/\.shore-value\{font-size:clamp\(4\.1rem/,'legacy fallback keeps a readable no-JS value');
+ assert.match(read('public/assets/shorefeel-day-planner.css'),/\.sf-day-primary-metric strong/,'shared primary answer has a single large value');
+ assert.match(read('public/assets/shorefeel-day-planner.css'),/min-height:44px/,'controls meet touch target minimum');
  assert.match(css,/data-status="unavailable"/,'clear distinct no-data sizing');
- assert.match(js,/Forecast hour \(UTC\)/,'unambiguous source time');
+ assert.match(js,/mountInto\(mount,m\.legacyRow\(region,data\)/,'shared primary forecast mount');
+ assert.match(js,/data\.status!=='forecast-based'/,'source status must be explicit');
  assert.match(js,/shorefeel-us\?beach=/);
  assert.match(js,/shorefeel-ca\?beach=/);
+ assert.match(js,/mountInto/);
  for(const region of ['around-the-lakes','canada']){
   for(const b of region==='canada'?ca:us){
    const h=read('public/great-lakes-beaches/'+region+'/'+b.slug+'/index.html');

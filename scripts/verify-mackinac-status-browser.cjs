@@ -187,6 +187,29 @@ function fixture(mode){
    assert.deepEqual((await restrictionState()).notifications,0,'reload resets the test counter; expiry never alerts');
    assert.deepEqual(errors,[],'uncaught script errors');
    await page.locator('#statusCard').screenshot({path:path.join(out,'bridge-'+width+'-expired.png'),animations:'disabled'});
+   // Chrome for Android throws when Notification is constructed directly. A real verified change must still render as a
+   // change, never as "The latest check failed".
+   if(width===390){
+    const actx=await browser.newContext({viewport:{width,height:900},timezoneId:'America/Detroit',reducedMotion:'reduce',serviceWorkers:'block'});
+    let amode='closed';
+    await actx.route('**/*',route=>{const u=new URL(route.request().url());
+     if(u.origin!==base)return route.abort();
+     if(u.pathname==='/api/mackinac')return route.fulfill({status:200,contentType:'application/json',body:JSON.stringify(fixture(amode))});
+     if(u.pathname==='/api/mackinac-media')return route.fulfill({status:200,contentType:'image/svg+xml',body:'<svg xmlns="http://www.w3.org/2000/svg"/>'});
+     return route.continue();});
+    const ap=await actx.newPage();const aerr=[];ap.on('pageerror',e=>aerr.push(e.message));
+    await ap.addInitScript(()=>{window.Notification=class{static permission='granted';static requestPermission(){return Promise.resolve('granted');}constructor(){throw new TypeError("Failed to construct 'Notification': Illegal constructor. Use ServiceWorkerRegistration.showNotification() instead.");}};localStorage.setItem('mackinac-bridge-live:page-alerts:v1','on');});
+    await ap.goto(base+'/mackinac-bridge-live/',{waitUntil:'domcontentloaded'});
+    await ap.waitForFunction(()=>document.querySelector('#confidenceScore')?.textContent==='CLOSED');
+    amode='open-fresh';
+    await ap.locator('#refreshButton').click();
+    await ap.waitForFunction(()=>document.querySelector('#confidenceScore')?.textContent==='CLEAR');
+    assert.match(await ap.locator('#statusChangeToast').innerText(),/official bridge status changed: fixture: open/i);
+    assert.doesNotMatch(await ap.locator('#officialMessage').innerText(),/latest check failed/i);
+    assert.deepEqual(aerr,[]);
+    await actx.close();
+    console.log('MACKINAC_ANDROID_NOTIFICATION_PASS',width,'a throwing Notification constructor no longer turns a real change into a failed check');
+   }
    console.log('MACKINAC_STATUS_BROWSER_PASS',width,'verified/offline/stale/verified-closed/failed+saved-open/older-verified-ignored/expired/cdn-stale/store-down/fresh-open/same/replay/auto-expiry; first answer, card and confidence agree; history and alerts accurate; fixture only');
    await page.goto(base+'/mackinac-bridge-tolls/',{waitUntil:'domcontentloaded'});
    const price=async(cash,round,card,cardRound,eligible)=>{

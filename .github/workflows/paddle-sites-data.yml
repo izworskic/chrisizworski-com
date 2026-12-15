@@ -1,0 +1,136 @@
+name: Paddle sites weekly data
+
+# Piece one of the paddling engine. Reads Michigan DNR boating access sites, OpenStreetMap
+# canoe put-ins, take-outs, slipways and river hazards, Michigan DNR water trails, USGS
+# flow gauges and their normal ranges, and OSM river lines for the float planner, then publishes ONE commit to the isolated paddle-sites-data branch, built on
+# the run's tree so scripts/ignore-docs-build.mjs is present there and Vercel skips it.
+# Never pushes to main, adds no Vercel function and triggers no Vercel build.
+on:
+  schedule:
+    - cron: '17 10 * * 1'
+  workflow_dispatch:
+  push:
+    branches-ignore:
+      - paddle-sites-data
+    paths:
+      - '.github/workflows/paddle-sites-data.yml'
+      - 'scripts/paddle-sites/**'
+      - 'tests/paddle-sites.test.js'
+      - 'tests/paddle-river-read.test.js'
+      - 'public/assets/paddle-river-read.js'
+      - 'tests/paddle-float-planner.test.js'
+      - 'public/assets/paddle-float-planner.js'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: paddle-sites-data
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Test the parsers
+        run: node --test tests/paddle-sites.test.js tests/paddle-river-read.test.js tests/paddle-float-planner.test.js
+      # Every run reads the sources so a branch push shows real counts in the summary.
+      # Only main publishes.
+      # River lines for the float planner come from the Geofabrik Michigan extract (ODbL, same
+      # OpenStreetMap data), filtered here, because the public Overpass servers can be down for
+      # hours. If this step fails the build falls back to Overpass.
+      - name: Michigan river lines from the Geofabrik extract
+        continue-on-error: true
+        timeout-minutes: 15
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq osmium-tool
+          curl -fsSL --retry 3 -o "$RUNNER_TEMP/michigan.osm.pbf" https://download.geofabrik.de/north-america/us/michigan-latest.osm.pbf
+          osmium tags-filter "$RUNNER_TEMP/michigan.osm.pbf" w/waterway=river,canal -o "$RUNNER_TEMP/rivers.osm.pbf"
+          osmium add-locations-to-ways "$RUNNER_TEMP/rivers.osm.pbf" -f opl -o "$RUNNER_TEMP/rivers.opl"
+          rm -f "$RUNNER_TEMP/michigan.osm.pbf"
+          echo "Ways: $(grep -c '^w' "$RUNNER_TEMP/rivers.opl")"
+          echo "PADDLE_RIVERS_OPL=$RUNNER_TEMP/rivers.opl" >> "$GITHUB_ENV"
+      - name: Build
+        run: node scripts/paddle-sites/build.mjs --out "$RUNNER_TEMP/paddle-sites"
+      # Branch runs keep the files for a week so a reviewer can open them.
+      - name: Keep the built files for review (branch runs)
+        if: github.ref != 'refs/heads/main'
+        uses: actions/upload-artifact@v4
+        with:
+          name: paddle-sites
+          path: ${{ runner.temp }}/paddle-sites
+          retention-days: 7
+      - name: Publish one data commit to paddle-sites-data (not main)
+        if: github.ref == 'refs/heads/main'
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('node:fs');
+            const path = require('node:path');
+            const {owner, repo} = context.repo;
+            const dir = process.env.RUNNER_TEMP + '/paddle-sites';
+            const files = [];
+            const walk = (d) => { for (const f of fs.readdirSync(d)) { const p = path.join(d, f); fs.statSync(p).isDirectory() ? walk(p) : files.push(path.relative(dir, p).split(path.sep).join('/')); } };
+            walk(dir);
+            const crypto = require('node:crypto');
+            const baseCommit = await github.rest.git.getCommit({owner, repo, commit_sha: context.sha});
+            let prior = null;
+            try { prior = (await github.rest.git.getRef({owner, repo, ref: 'heads/paddle-sites-data'})).data.object.sha; }
+            catch (e) { if (e.status !== 404) throw e; }
+            // Upload only files that changed since the last publish (most normals files do not),
+            // one at a time with a pause and a retry, so a run stays under GitHub's secondary rate limit.
+            const known = new Map();
+            if (prior) {
+              const priorTree = (await github.rest.git.getCommit({owner, repo, commit_sha: prior})).data.tree.sha;
+              const listing = await github.rest.git.getTree({owner, repo, tree_sha: priorTree, recursive: 'true'});
+              for (const e of listing.data.tree) if (e.type === 'blob' && e.path.startsWith('paddle-sites/')) known.set(e.path, e.sha);
+            }
+            const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+            const tree = [];
+            let uploaded = 0;
+            for (const f of files) {
+              const buf = fs.readFileSync(path.join(dir, f));
+              const gitSha = crypto.createHash('sha1').update(`blob ${buf.length}\0`).update(buf).digest('hex');
+              const p = 'paddle-sites/' + f;
+              if (known.get(p) === gitSha) { tree.push({path: p, mode: '100644', type: 'blob', sha: gitSha}); continue; }
+              for (let attempt = 1; ; attempt++) {
+                try {
+                  const blob = await github.rest.git.createBlob({owner, repo, content: buf.toString('base64'), encoding: 'base64'});
+                  tree.push({path: p, mode: '100644', type: 'blob', sha: blob.data.sha});
+                  break;
+                } catch (e) {
+                  if (attempt >= 5 || ![403, 429].includes(e.status)) throw e;
+                  core.info(`Rate limited on ${f}; waiting ${60 * attempt} s`);
+                  await wait(60000 * attempt);
+                }
+              }
+              uploaded++;
+              await wait(250);
+            }
+            core.info(`Uploaded ${uploaded} changed files of ${files.length}`);
+            const newTree = await github.rest.git.createTree({owner, repo, base_tree: baseCommit.data.tree.sha, tree});
+            // Prior data stays reachable through Git ancestry; main is a parent so the branch
+            // always carries the current deploy ignore script.
+            const parents = prior ? [prior, context.sha] : [context.sha];
+            const commit = await github.rest.git.createCommit({owner, repo, message: 'data(paddle-sites): weekly Michigan paddle sites', tree: newTree.data.sha, parents});
+            if (prior) await github.rest.git.updateRef({owner, repo, ref: 'heads/paddle-sites-data', sha: commit.data.sha, force: false});
+            else await github.rest.git.createRef({owner, repo, ref: 'refs/heads/paddle-sites-data', sha: commit.data.sha});
+            core.info(`Published ${files.length} files as ${commit.data.sha}`);
+      - name: Summary
+        if: always()
+        run: |
+          node --input-type=module <<'NODE'
+          import fs from 'node:fs';
+          const p = process.env.RUNNER_TEMP + '/paddle-sites/index.json';
+          const out = process.env.GITHUB_STEP_SUMMARY;
+          if (!fs.existsSync(p)) { fs.appendFileSync(out, 'No index produced\n'); process.exit(0); }
+          const i = JSON.parse(fs.readFileSync(p, 'utf8'));
+          fs.appendFileSync(out, '## Michigan paddle sites\n\nGenerated ' + i.generatedAt + '\n\n```json\n' + JSON.stringify({ inputs: i.inputs, summary: i.summary, floors: i.floors }, null, 2) + '\n```\n');
+          NODE

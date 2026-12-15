@@ -24,6 +24,8 @@ on:
       - '.github/workflows/waterfowl-source-gate.yml'
   workflow_dispatch:
 
+# The full repository gate (npm run verify:all and the production build) runs once per PR in
+# agent-branch-verify.yml. Keep only checks specific to this tool here; do not re-add the full gate.
 permissions:
   contents: read
 
@@ -59,7 +61,3 @@ jobs:
         run: node scripts/generate-tool-entity-graph.mjs --check
       - name: Check search-snippet length
         run: npm run benchmark:serp-length
-      - name: Run full repository gate
-        run: npm run verify:all
-      - name: Build production output without deploying
-        run: npm run profile:build -- build-profile.json

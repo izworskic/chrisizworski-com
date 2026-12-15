@@ -15,11 +15,44 @@ const ORIGIN='http://127.0.0.1:8770',path='/heirloom-variety-matchmaker/';
    const choose=(k,v)=>p.locator('input[name="'+k+'"][value="'+v+'"]').check(),badge=()=>p.locator('#mmBadge').innerText();
    const original=await p.locator('#mmTitle').innerText();
    assert.equal(await p.locator('#mmList .mm-card').count(),3);
+   const verifyHandoffs=async()=>{
+    const cards=p.locator('#mmList .mm-card, #mmConditional .mm-card');
+    for(const card of await cards.all()){
+     const name=await card.locator('.mm-name').innerText(),type=(await card.locator('.mm-type').textContent()).split(' · ')[0].trim();
+     const next=card.locator('.mm-next'),finder=next.locator('a[data-track-tool="seed-finder"]');
+     assert.equal(await finder.count(),1);
+     assert.equal(await finder.getAttribute('href'),'/seed-finder/?q='+encodeURIComponent(name));
+     assert.equal(await finder.getAttribute('data-placement'),'matchmaker-result');
+     assert.ok(await finder.isVisible());
+     const target={Tomato:'heirloom-tomatoes-michigan',Pepper:'heirloom-peppers-michigan'}[type];
+     assert.equal(await next.locator('a').count(),target?2:1);
+     if(target){
+      const guide=next.locator('a[data-track-tool="'+target+'"]');
+      assert.equal(await guide.getAttribute('href'),'/'+target+'/');
+      assert.equal(await guide.getAttribute('data-placement'),'matchmaker-result');
+      assert.ok(await guide.isVisible());
+     }
+     assert.ok(await next.evaluate(e=>e.getBoundingClientRect().right<=innerWidth+2),'handoff fits viewport');
+    }
+   };
+   await verifyHandoffs();
+   const initialCard=p.locator('#mmList .mm-card').first(),initialName=await initialCard.locator('.mm-name').innerText();
+   const initialHref=await initialCard.locator('.mm-next a[data-track-tool="seed-finder"]').getAttribute('href');
+   const handoff=await ctx.newPage();
+   try{
+    await handoff.route('**/*',r=>r.request().url().startsWith(ORIGIN)?r.continue():r.abort());
+    await handoff.goto(ORIGIN+initialHref,{waitUntil:'domcontentloaded'});
+    assert.equal(new URL(handoff.url()).searchParams.get('q'),initialName);
+    await handoff.locator('#finder-q').waitFor({state:'visible'});
+    assert.equal(await handoff.locator('#finder-q').inputValue(),initialName);
+   }finally{await handoff.close();}
+   await p.locator('#mmList .mm-card').first().scrollIntoViewIfNeeded();
+   await p.screenshot({path:'artifacts/heirloom-matchmaker-browser/handoffs-'+width+'.png'});
    await choose('space','balcony');await choose('sun','partial');assert.match(await badge(),/2 screened matches/);
-   assert.equal(await p.locator('#mmList .mm-card').count(),2);
+   assert.equal(await p.locator('#mmList .mm-card').count(),2);await verifyHandoffs();
    assert.match(await p.locator('#mmAlternatives').innerText(),/Conditional ideas only/);
    await choose('sun','shade');assert.equal(await badge(),'No confirmed match');assert.equal(await p.locator('#mmList .mm-card').count(),0);
-   assert.equal(await p.locator('#mmConditional .mm-conditional').count(),2);
+   assert.equal(await p.locator('#mmConditional .mm-conditional').count(),2);await verifyHandoffs();
    assert.equal(await p.locator('#mmChart rect').count(),0);
    await choose('sun','full');await choose('space','raised');assert.equal(await p.locator('#mmTitle').innerText(),original);
    await choose('goal','seed');const link=p.url(),answer=await p.locator('#mmTitle').innerText();
@@ -32,6 +65,6 @@ const ORIGIN='http://127.0.0.1:8770',path='/heirloom-variety-matchmaker/';
    assert.ok(await p.locator('#mmChart').evaluate(e=>e.getBoundingClientRect().right<=innerWidth+2));
    await p.screenshot({path:'artifacts/heirloom-matchmaker-browser/matchmaker-'+width+'.png'});assert.deepEqual(errors,[]);await ctx.close();
   }
-  console.log('Matchmaker browser passed at 360/390/768/1440: limited/no match, conditional separation, recovery, share and invalid input');
+  console.log('Matchmaker browser passed at 360/390/768/1440: limited/no match, conditional separation, recovery, share, invalid input and tracked variety handoffs');
  }finally{if(browser)await browser.close();server.kill();}
 })().catch(e=>{console.error(e);process.exitCode=1;});

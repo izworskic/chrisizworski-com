@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 320" width="960" height="320">
+  <rect width="960" height="320" fill="#0f172a"/>
+  <text x="28" y="34" fill="#f8fafc" font-family="Segoe UI,sans-serif" font-size="18" font-weight="700">Experience OS 2.1 Concept Comparison — Wildfire Smoke, Active Fires &amp; Trail Air Quality (G-113)</text>
+  <rect x="28" y="54" width="286" height="240" rx="12" fill="#1e293b" stroke="#475569"/>
+  <text x="44" y="82" fill="#94a3b8" font-family="Segoe UI,sans-serif" font-size="13" font-weight="700">A: Single AQI Number Badge</text>
+  <rect x="44" y="98" width="254" height="36" rx="6" fill="#334155"/>
+  <rect x="44" y="144" width="254" height="106" rx="6" fill="#0f172a"/>
+  <text x="44" y="274" fill="#fca5a5" font-family="Segoe UI,sans-serif" font-size="11">Rejected: weak hierarchy / generic layout</text>
+  <rect x="336" y="54" width="288" height="240" rx="12" fill="#221412" stroke="#10b981" stroke-width="2.5"/>
+  <text x="352" y="82" fill="#fde68a" font-family="Segoe UI,sans-serif" font-size="12.5" font-weight="700">B (Selected): Polar Wildfire Radar &amp; Clean-Window Desk</text>
+  <rect x="352" y="96" width="256" height="30" rx="6" fill="#ea580c"/>
+  <rect x="352" y="134" width="256" height="114" rx="8" fill="#0b1320" stroke="#10b981"/>
+  <path d="M368 214 L420 182 L475 196 L530 156 L592 172" fill="none" stroke="#10b981" stroke-width="4" stroke-linecap="round"/>
+  <text x="352" y="274" fill="#6ee7b7" font-family="Segoe UI,sans-serif" font-size="11" font-weight="700">SELECTED: Domain-native visual + live physics</text>
+  <rect x="646" y="54" width="286" height="240" rx="12" fill="#1e293b" stroke="#475569"/>
+  <text x="662" y="82" fill="#94a3b8" font-family="Segoe UI,sans-serif" font-size="13" font-weight="700">C: Heavy Full-Screen GIS Map</text>
+  <rect x="662" y="98" width="254" height="152" rx="6" fill="#0f172a"/>
+  <text x="662" y="274" fill="#fca5a5" font-family="Segoe UI,sans-serif" font-size="11">Rejected: poor 360px phone scannability</text>
+</svg>

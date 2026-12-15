@@ -1,16 +1,22 @@
 ## Start here: where each job starts (2026-12-03, v3)
 
-**Experience OS 2.0 activation:** On every new visitor tool, substantial redesign or meaningful interaction, resolve `design-systems/experience-os-v1/manifest.json` on `main` and read `design-systems/experience-os-v1/docs/EXPERIENCE_OS_2.md` before choosing a design. Follow its three credible concepts, measured visitor decisions, independent creative acceptance (EVS >=90, each dimension >=85), vetoes and separate engineering gates. Do not use the retired 1.2.1 score as a second creative vote. Small repairs stay proportionate; no portfolio-wide redesign, automatic merge or unmeasured benefit claim. Report the resolved version and evidence; do not assume separate repositories or chats loaded these instructions.
+**Experience OS 2.1 activation:** On every new visitor tool, substantial redesign or meaningful interaction, resolve `design-systems/experience-os-v1/manifest.json` on `main` and read `design-systems/experience-os-v1/docs/EXPERIENCE_OS_2.md` before choosing a design. Follow its three credible concepts, measured visitor decisions, adversarial creative acceptance (EVS >=90, each dimension >=85), vetoes and separate engineering gates. Do not use the retired 1.2.1 score as a second creative vote. Small repairs stay proportionate; no portfolio-wide redesign, automatic merge or unmeasured benefit claim. Report the resolved version and evidence; do not assume separate repositories or chats loaded these instructions.
 
 Many folders here call themselves an OS. This table is **navigation only**: for each job it names where to start reading and whose process runs it. It does not restate, shorten or replace any requirement. Each linked document says in full what it requires, and every gate in Part B *Proportionality*, `change-intake` and this file still applies. Inventory: [`docs/OS_REGISTRY.md`](docs/OS_REGISTRY.md). Detailed routing: Part B sections 2 and 6 of [`docs/PRODUCT_ENGINEERING_OS.md`](docs/PRODUCT_ENGINEERING_OS.md).
 
 **First, for every job that changes the repository:** run the `change-intake` skill before any other work (it covers a red `main`, open PRs on the same tool and the PR caps); check who owns the code (section 0 below); then size the change with Part B *Proportionality* (Small or Substantial).
 
+**Great Lakes Maritime Intelligence Program:** Start with `node scripts/maritime-program.cjs --next` (compact objective, benchmark, next work, alternatives and unfinished claims). Read [OPERATIONS.md](docs/programs/great-lakes-maritime/OPERATIONS.md) for the short workflow; open [charter](docs/programs/great-lakes-maritime/CHARTER.md), [inventory](docs/programs/great-lakes-maritime/portfolio.json), [value function](docs/programs/great-lakes-maritime/VALUE_FUNCTION.md) or [roadmap](docs/programs/great-lakes-maritime/ROADMAP.md) only when the chosen task needs details. Use the existing change-intake, Product Engineering OS, AIS OS and Experience OS as applicable, once. Resume the same owning PR, record evidence and next action at meaningful handoff, preserve all ideas. Program reports are advisory, not new gates or release authority.
+
+**AIS OS automatic routing (candidate v1.0):** For AIS, live vessel maps, freighter or ship watches, port arrivals, passage/lock/bridge intelligence, provider coverage, activation or stale/missing ships, load [AIS OS](.agents/skills/ais-os/SKILL.md) and [its lifecycle](docs/AIS_OS.md) as the domain workflow before making vessel-data decisions. Use existing lead skills for change intake, incidents, substantial visitor design and release. Resume existing evidence and PRs, reuse the shared AIS stack, and never treat a healthy HTTP response as proof of local reception. Candidate implementation requires skill-eval acceptance; cross-repo adoption is not automatic.
+
+**Front-end engineering (candidate):** For browser architecture, interactive maps/charts, responsive UI, client state, animation or performance work, see [frontend-engineering](.agents/skills/frontend-engineering/SKILL.md) as a proposed supporting method under the existing lead. Its [trigger and paired evaluations](docs/skill-evals/frontend-engineering.md) must pass before automatic operational adoption; existing Experience OS, Technology Fit Review and specialist gates remain authoritative. Not for copy-only SEO, source-only analysis, backend-only or release-only tasks.
+
 ### Build, improve or continue a visitor tool
 
 Route the requested visitor outcome even when the owner never mentions an OS. After change intake and ownership checks, use the matching row below to **start work**. In the existing intake sentence, name the visitor's decision, task mode, size and first evidence to inspect. Put subsequent evidence in the existing brief, operating record or PR.
 
-- **“Build a ship watch for this port.”** Use IMPLEMENT for a build request. Check the new-tool row and Part A stop rules first, including whether an existing tool already answers the question. If the investment qualifies, open [Experience Investment](.agents/skills/experience-investment/SKILL.md) and follow the [Experience OS work order](design-systems/experience-os-v1/AGENTS.md) before choosing the interface. Carry the brief through implementation, scoring and verification. A request for ideas or a review alone stays in PROPOSE or REVIEW.
+- **“Build a ship watch for this port.”** Use IMPLEMENT for a build request. Check the new-tool row and Part A stop rules first, including whether an existing tool already answers the question. Load [AIS OS](.agents/skills/ais-os/SKILL.md) for the vessel data and activation workstream. If the investment qualifies, open [Experience Investment](.agents/skills/experience-investment/SKILL.md) and follow the [Experience OS work order](design-systems/experience-os-v1/AGENTS.md) before choosing the interface. Carry the brief through implementation, scoring and verification. A request for ideas or a review alone stays in PROPOSE or REVIEW.
 - **“Make this watch help me decide where to stand.”** Inspect the existing visitor journey on phone and desktop. If the primary answer or interaction mode changes, use Experience Investment, Experience OS and [Foundry](experience-foundry/README.md). Use the same visitor scenario for the baseline and the improved tool through improve, assess and prove. For example, can someone choose a public viewpoint from the available vessel evidence?
 - **“Fix the camera button label.”** Apply Part B proportionality. A bounded control or copy fix with the same primary answer takes the Small route and its relevant tests and render checks. For stale feeds, incidents or wrong answers, start with the corresponding row below.
 - **“Continue the build” or “finish it.”** Recover the identified tool, owning branch or PR, accepted brief and last verified evidence. Resume at its first unfinished step, including CI or review when implementation is complete. If the active context identifies multiple plausible tools, resolve the target before editing. Merge still requires the owner's explicit authorization.
@@ -18,6 +24,7 @@ Route the requested visitor outcome even when the owner never mentions an OS. Af
 | The job | Start with | Then read |
 | --- | --- | --- |
 | A live page, API or tool broke after a deploy | `incident-rollback` skill | Part A *Guards* |
+| AIS source, live vessel map, freighter watch, passage/arrival evidence or activation | `ais-os` domain skill; incident/freshness or Experience Investment lead when applicable | `docs/AIS_OS.md`; existing owning-repo, source, geographic, Experience OS and release gates |
 | A page loads but its live data stopped updating | `freshness-watch` skill | Part A PROTECT play |
 | `main` is red (CI, or a failed deployment) | AGENTS section 1b, in its own authorized scope | Part A *Guards* (a red deployment is an incident) |
 | Choosing what to work on for traffic or revenue | The October 9 handoff note below (read the playbook and session log first), then Part A *The weekly loop* and `docs/GROWTH_QUEUE.md` | The Ship step follows the rows below for its size |
@@ -25,9 +32,10 @@ Route the requested visitor outcome even when the owner never mentions an OS. Af
 | A new page or guide that is not a tool | Part A EXPAND criteria | The *Search strategy operating system* section below (new canonical URLs) |
 | Refreshing, redesigning or substantially improving an existing tool | `experience-investment` skill, which hands existing-tool execution to Experience Foundry `improve`, `assess`, `prove` | Experience OS 2.0 `AGENTS.md`; section 6 *Additive by default* |
 | Analytical work: forecast, model, GIS, simulation, data reconciliation | Python Intelligence OS `AGENTS.md` | Part B section 6 recipes (examples, not mandatory packs) |
+| A measured CPU bottleneck, C++ or WebAssembly engine, or credible native-library challenger | Python Intelligence OS for scientific work; evaluate `cpp-wasm-engineering` candidate with technology fit | Product Engineering OS catalog and [candidate evaluation](docs/skill-evals/cpp-wasm-engineering.md); no activation or migration without evidence |
 | An answer that is numerically wrong | Part B *Decision routing*: fix the engine or source contract first, select the matching intelligence skill and compare an actual baseline | Python Intelligence OS when the fix is substantial analytical work |
 | A Small change | Part B *Proportionality*, Small, as written there | Playwright for any interactive or map change; the *Search strategy operating system* section below for any search-facing change |
-| Reviewing a pull request | `change-intake` skill, section 3 (risk-tiered review, exact-head receipt) | Part B *Provider-neutral review* |
+| Reviewing a pull request | `change-intake` skill, section 3 (risk-tiered, provider-neutral review; exact-head receipt; no default or mandatory Codex review) | Part B *Provider-neutral review* |
 | Design review or proposal, no build | Part B section 2, REVIEW or PROPOSE mode | `experience-investment` REVIEW or PROPOSE for substantial work |
 | Merging or releasing, once the owner says merge | Part B section 2, RELEASE mode | Part A *Two agents, one queue* (merge only on the owner's word, then verify live) |
 | Measuring results | Part B section 2, MEASURE mode | *Private growth data for agents* below |
@@ -42,6 +50,12 @@ A task with two parts follows one row per part, for example Python Intelligence 
 ## Product Engineering OS: task routing and 46-skill index (2026-11-25)
 
 Start every task by routing it through [`docs/PRODUCT_ENGINEERING_OS.md`](docs/PRODUCT_ENGINEERING_OS.md): record one intake sentence (`change-intake` before opening a PR), select the narrowest task mode (`FIX`, `REVIEW`, `PROPOSE`, `IMPLEMENT`, `MEASURE`, `SKILL GOVERNANCE`, `RELEASE`) and single lead skill from the 46-skill catalog, apply the permanent creator-identity/name-SERP checkpoint, and preserve all existing `AGENTS.md`, Experience OS, Python Intelligence OS, Experience Foundry and owning-repo hard gates. Do not auto-merge.
+
+## Visual Discovery (owner-requested capability)
+
+For every new indexable public tool, substantial redesign, explicit preview-image request or seasonal search conversion investment, route the preview deliverable through [Visual Discovery](docs/VISUAL_DISCOVERY.md), Experience OS and Commercial Intelligence. Reuse share-and-embed and search-image-preview for their scoped work. Existing ownership, maturity, evidence, change-intake and release gates apply; no blanket redesign, extra paid review or automatic merge.
+
+**Standing Visual Discovery review policy (owner decision 2026-12-09):** For the Visual Discovery capability only, including its initial adoption and this narrowly scoped review-policy amendment, a substantive in-session review with distinct white, red and black hats plus a documented adversarial governance stress test satisfies the critical-governance review requirement without an outside reviewer. Record the full exact-head receipt as SAME-AGENT, including the governance attack scenarios, evidence, findings, resolutions and limitations. The owner, not the reviewing agent, authorizes this exception and release. This does not apply to unrelated critical changes, authentication, secrets, access control, sensitive data, destructive migrations, safety-critical decisions, required CI changes that weaken a gate, or any broader review-policy change. Escalate unresolved material risks, insufficient evidence or competence, and stricter owning-repo requirements. All applicable CI, rendered acceptance, source/rights, creative, security, privacy, SEO, ads, owner authorization and production gates remain unchanged. Do not relabel review as independent, lower risk to obtain eligibility, bypass a mandatory validator, or treat this policy as automatic release approval. See [change-intake section 3](.agents/skills/change-intake/SKILL.md#3-provider-neutral-review-gate-owner-decisions-2026-11-29-and-2026-12-08).
 
 ## Private growth data for agents (2026-11-25)
 
@@ -58,7 +72,7 @@ Ten narrowly scoped candidate skills in `.agents/skills`, `.claude/skills` and `
 Three single-purpose skills in `.agents/skills`, `.claude/skills` and `.github/skills`. `skill-eval`: trigger evals and with-skill versus baseline runs before any new skill or skill edit; cases live in `docs/skill-evals/`. `plain-voice`: remove generated-sounding patterns from visible copy without changing any fact, number, source or pinned title. `vercel-cost-guard`: every PR that adds a route, cron, rewrite, middleware, build step or scheduled commit states what it adds to builds, functions and billed features. Sources: anthropics/skills skill-creator (Apache-2.0), obra/superpowers writing-skills (MIT), blader/humanizer (MIT), vercel-labs/agent-skills vercel-optimize (MIT), referenced, not vendored. Do not auto-merge.
 ## Crew operations skills: change-intake, freshness-watch, incident-rollback (2026-11-25)
 
-Three single-purpose skills in `.agents/skills`, `.claude/skills` and `.github/skills`. `change-intake`: before opening or starting any PR, check open PRs; one open PR per tool, extend or supersede instead of duplicating, and preserve the owner-confirmed caps of 1 per tool and 5 open agent PRs. Owner decision 2026-11-29 supersedes the Codex-specific development freeze: continue development and CI during review outages, require an exact-head provider-neutral review receipt before merging, allow explicitly labeled same-agent structured review only for bounded low-risk changes with owner authorization, and require independent review for high-risk changes. See change-intake section 3; all other gates and owner merge approval remain. `freshness-watch`: every live or scheduled-data tool declares its data age contract and is registered with the existing `izworskic/portfolio-sentinel` feed registry through that repository's own PR; probe data, not page bytes. `incident-rollback`: confirm on the live site, prepare Vercel Instant Rollback or a revert PR for the owner, remember that production stays pinned after a rollback until a deployment is promoted, and log a postmortem in `docs/INCIDENTS.md`. Cases in `docs/skill-evals/crew-operations-skills.md`; behavioral evaluation NOT VERIFIED. They add no route, function, cron or dependency. Do not auto-merge.
+Three single-purpose skills in `.agents/skills`, `.claude/skills` and `.github/skills`. `change-intake`: before opening or starting any PR, check open PRs; one open PR per tool, extend or supersede instead of duplicating, and preserve the owner-confirmed caps of 1 per tool and 5 open agent PRs. The provider-neutral review rule in change-intake section 3 (owner decision 2026-12-08, active from the owner-authorized merge of PR #2193) has no vendor preference and no mandatory fallback wait: choose review by cumulative risk and capability, default to active-agent white/black/red three-hat review for low, moderate and high risk with tier-appropriate evidence; escalate unresolved high risk and require genuine independence for critical risk except the standing Visual Discovery policy in change-intake section 3, and keep all applicable exact-head gates. See change-intake section 3; all other gates and owner merge approval remain. `freshness-watch`: every live or scheduled-data tool declares its data age contract and is covered by the existing `izworskic/portfolio-sentinel` feed registry; probe data, not page bytes. Reuse an existing verified contract only if the endpoint, semantics, cadence, freshness rules and affected owner are actually covered; no duplicate registration or sweep for unchanged coverage. New or changed coverage still needs the Sentinel repository's own reviewed change until a reviewed discovery mechanism is active. `incident-rollback`: confirm on the live site, prepare Vercel Instant Rollback or a revert PR for the owner, remember that production stays pinned after a rollback until a deployment is promoted, and log a postmortem in `docs/INCIDENTS.md`. Cases in `docs/skill-evals/crew-operations-skills.md`; behavioral evaluation NOT VERIFIED. They add no route, function, cron or dependency. Do not auto-merge.
 
 ## Skills expansion: waves 2 to 4 (2026-11-25)
 
@@ -132,7 +146,7 @@ The first implementation is in the owning `izworskic/phenology-michigan` reposit
 
 ## EXPERIENCE_OS_V1 — automatic experience research for visitor-facing work (2026-10-31)
 
-**Version resolution for any bot:** “Experience OS”, “EXPERIENCE_OS_V1”, “v1.2” and “use Experience OS v1.2” refer to **one** canonical package at `design-systems/experience-os-v1/` on `main`. Unqualified requests use the active released main manifest (2.0.0 after this activation); an explicit historical v1.2 request resolves to a verified immutable 1.2.1 revision, not a stale development branch. Read [canonical version resolution](design-systems/experience-os-v1/docs/VERSION_RESOLUTION.md); check in-flight PRs and owning-repo instructions before making changes. This root instruction does not automatically apply in independent tool repositories.
+**Version resolution for any bot:** “Experience OS”, “EXPERIENCE_OS_V1”, “v1.2” and “use Experience OS v1.2” refer to **one** canonical package at `design-systems/experience-os-v1/` on `main`. Unqualified requests use the active released main manifest (2.1.0 after reviewed policy merge); an explicit historical v1.2 request resolves to a verified immutable 1.2.1 revision, not a stale development branch. Read [canonical version resolution](design-systems/experience-os-v1/docs/VERSION_RESOLUTION.md); check in-flight PRs and owning-repo instructions before making changes. This root instruction does not automatically apply in independent tool repositories.
 
 For **any new interactive visitor tool, substantial UI redesign, or new meaningful interaction**, automatically read [`design-systems/experience-os-v1/AGENTS.md`](design-systems/experience-os-v1/AGENTS.md) and its research, inspiration, patterns, technology decisions, lifecycle and QA scorecard **without waiting for the owner to remember a template name**. Write an evidence-backed experience brief and compare at least two approaches before a major build. Reuse `FIELD_GUIDE_V1` and `JOURNEY_ATLAS_V1` when applicable; preserve distinctive layouts and choose technologies only for proven user value. **Non-negotiable design acceptance: Standardize the quality. Never standardize away the imagination.** For substantial builds, require the [distinctiveness hard gate](design-systems/experience-os-v1/docs/QA_SCORECARD.md): show how the visitor decision, first-screen hierarchy, interaction, and editorial/visual identity differ materially from comparable existing tools. A generic cloned layout fails review even if the other QA checks are green. Verify real mobile/desktop browser behavior and capture transferable lessons. This is **not** a React/Rust/3D mandate.
 
@@ -215,19 +229,68 @@ tool-specific business logic into the mirror.
 The current public paths remain canonical during the migration. Repo extraction is an
 implementation boundary, not permission to change URLs.
 
-## 1. Run the full gate before you open a PR
+## 0b. Merge gates (owner decision 2026-12-13)
+
+GitHub requires no status checks on `main`; these written rules are the whole merge gate. Every
+other instruction in this repository that says a check, label or receipt must pass before merge
+means the blocking list below.
+
+**Blocking (a merge waits for these):**
+1. The `verify` job of `Agent branch verification` on the PR head: the repository tests (every
+   tool's own tests), source checks, the blocking steps in `scripts/verify-gate-policy.mjs`, and
+   the production build including the ads check (`verify-auto-ads-build`).
+2. A path-filtered tool workflow that ran because the PR touched its files.
+3. The owner's explicit merge authorization.
+
+**Advisory (reported, never holds an owner-authorized merge):** `verify:all` steps outside the
+blocking list (most `benchmark:*` and `audit:*` steps and `freshness`, printed as WARN and
+ADVISORY), Vercel preview statuses, and review-depth labels, including critical, once the PR
+says plainly what review was done. Authentication, secrets, access control, sensitive data and
+destructive migrations still need independent review. Fix advisory failures when convenient; never hide them.
+
+**Inherited red:** when a blocking step fails on a PR and the same step fails the same way on
+`main`'s latest `Agent branch verification` run, the PR did not cause it. Say so in the PR with
+both run links; the owner may merge it. Repairing `main` is still the next job (section 1b).
+
+**Not merge gates (second pass, same day):** these cost agent time and, in the record, never
+caught a bug that CI did not. Do them only when they help the work, and never hold a merge for them:
+- Experience OS design steps: researching external experiences and comparing with external
+  references, three alternative concepts, self-scored EVS and per-dimension ratings, and the
+  five-second or blind first-screen assessment. A real phone and desktop look at the changed
+  page, and any path-filtered browser workflow, still count.
+- Independent or outside review. It is required only for authentication, secrets, access
+  control, sensitive data and destructive migrations. Otherwise a short same-agent three-hat note
+  in the PR body is the review, whatever the risk label.
+- Exact-head receipt paperwork. The green CI run on the PR head is the receipt; no separate
+  `engineering-review` marker comment or reviewer-identity record is needed.
+- Live-site checks. The `public-audit` job and Sentinel read production, so they run after a
+  merge to `main` to catch incidents; `public-audit` no longer runs on PRs.
+
+**Vercel:** preview builds are off (`scripts/ignore-docs-build.mjs`); Vercel builds Production
+from `main` only. CI builds and browser-tests its own copy of the site, so no gate needs a
+preview URL. There is no branch-name opt-in: do not push to `preview/...` or any other branch
+to get a Vercel build. A push to `main` that touches only
+files the site never reads (docs, tests, `.github/`, agent and design-system folders, root
+Markdown) skips the production build too; the list is in `scripts/ignore-docs-build.mjs`. The
+read-only checks of the built pages run in CI as `npm run verify:built`, not inside the Vercel
+build; the ads check stays in the build.
+
+## 1. Full verification, once per release revision
 
 ```
 npm run verify:all
 ```
 
+For this repository, `Agent branch verification` runs this command on the PR head. Open a draft after targeted local checks (or state which cannot run); use exact-head GitHub CI as the authoritative full verification instead of mandating the same full local run before opening a PR. Do not mark release-ready or merge until all required checks pass. If GitHub CI cannot run, local results alone do not replace required GitHub checks. A full local run remains available for diagnosing failures, offline development or materially different environments; never repeat a successful equivalent run merely for another receipt.
+
 That runs the repository tests, source verification, and every product/search
 benchmark registered in `package.json`, including the site-wide search strategy
 and holistic search-authority portfolio governance gates.
 
-**Every gate must pass.** They are merge gates, not advisory output. If any one of
-them fails, fix the cause or explain why the expectation itself should change —
-do not merge past a red gate.
+**Every blocking step must pass** (section 0b and `scripts/verify-gate-policy.mjs`). If one
+fails, fix the cause or explain why the expectation itself should change; do not merge past a
+red blocking step unless it is inherited red from `main` (section 0b). Advisory steps print as
+WARN and are fixed when convenient.
 
 The gate runs every step and prints every failure at the end, so one run gives you the
 complete list; fix them all, then rerun once. (`npm run verify:all -- --fail-fast` stops at
@@ -264,9 +327,9 @@ Check `main`'s latest `Agent branch verification` run before you start, and agai
 you open or update a PR. If it is red, your first job is to find the failing check and fix
 that, in its own small PR, before anything else. Do not stack feature work on a red
 `main`: on 2026-10-02 `main` stayed red for 11 hours while six more commits landed on top
-of it, and PRs such as #695 failed a gate they had not caused. A PR whose gate is red
-because `main` is red is not finished and not mergeable; update it from `main` after the
-repair and rerun the gate on the resulting SHA.
+of it, and PRs such as #695 failed a gate they had not caused. A PR whose only red
+blocking steps fail the same way on `main` is inherited red: record both runs and the owner may
+merge it (section 0b); otherwise update it from `main` after the repair and rerun the gate.
 
 ## 1c. Registering a new tool
 
@@ -541,10 +604,10 @@ wrong answer more often than it looks.
 
 ## 7. Open a PR, do not push to main
 
-Merges are Chris's call. Put the gate results in the PR body.
+Merges are Chris's call. Link exact-head CI and the applicable acceptance evidence in one PR record (body or a clearly linked conversation comment); do not transcribe successful logs or duplicate the same receipt.
 
 A push to `main` skips the PR gate: CI only reports after the change has already deployed
-to production. Open a PR, include the `verify:all` result in the body, and let the owner
+to production. Open a PR, link the exact-head `verify:all` CI result in the release record, and let the owner
 merge. Most recent commits on `main` at the time this was written were direct pushes
 rather than PR merges.
 
@@ -583,3 +646,5 @@ calls at `/api/petoskey-route`. Everything else is static. Do not edit files und
 
 ## Optional REA investigations only on request
 REA is available only when the owner explicitly requests REA for a specific investigation. Never install, register, start or invoke it automatically for research, design, or routine development. Read [the REA on-demand workflow](docs/REA_DEVELOPMENT_WORKFLOW.md) before a pinned one-off CLI invocation. Preserve licensed access, observed evidence, original implementations, owning repository, Experience Investment, browser, ads, SEO and CI checks. Otherwise continue with ordinary tools.
+
+**Experience OS creative acceptance:** Active-agent white/black/red three-hat review is the default for eligible low/moderate/high creative risk; independent escalation for critical risk, unresolved material uncertainty, insufficient evidence/competence or stricter owning-repo requirements. Separate creative and engineering judgments may share the agent and evidence. Same-agent first-screen assessment is not blind. Keep applicable EVS/vetoes, real browser/source evidence, exact-head receipts, CI and owner merge authorization; critical governance cannot approve itself; the owner-authorized Visual Discovery policy changes reviewer eligibility only.

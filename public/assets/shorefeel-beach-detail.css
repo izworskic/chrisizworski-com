@@ -87,3 +87,10 @@ footer{background:#e8f0ee;padding:24px 22px;text-align:center;font-size:.87rem;c
  border-top:1px solid #c8dddb;background:#edf5f1;color:#1b4650;
  font-size:clamp(.94rem,2vw,1.02rem);line-height:1.58;overflow-wrap:break-word}
 @media(max-width:680px){.shore-lake-interpretation{padding:14px 18px}}
+
+/* Keep the visit-time decision control on the first phone screen without shrinking text or controls. */
+@media(max-width:680px){
+ .shore-lead{padding-top:14px;padding-bottom:5px}
+ .shore-answer{margin-top:4px}
+ body.shorefeel-unified-detail .shorefeel-primary.shorefeel-unified-active{padding:8px}
+}

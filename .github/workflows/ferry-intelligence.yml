@@ -21,9 +21,7 @@ on:
       - 'data/ferry-monitor-state.json'
 
 permissions:
-  contents: write
-  issues: write
-  pull-requests: read
+  contents: read
 
 concurrency:
   group: ferry-intelligence-${{ github.ref }}
@@ -31,10 +29,15 @@ concurrency:
 
 jobs:
   validate-and-monitor:
+    permissions:
+      contents: read
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.sha || 'main' }}
+          persist-credentials: false
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
@@ -43,8 +46,43 @@ jobs:
           node-version: '22'
       - name: Test change detection, season parsing and fail-closed behavior
         run: python3 -m unittest discover -s tests -p test_ferry_intelligence.py -v
+      - name: Rebuild ferry destination HTML from PR code
+        if: github.event_name == 'pull_request'
+        run: node scripts/generate-ferry-planners.mjs
+      - name: Check PR static evidence and no guessed fares
+        if: github.event_name == 'pull_request'
+        run: |
+          python3 scripts/audit_ferry_sources.py --json ferry-evidence-static.json
+          node --test tests/ferry-evergreen.test.js tests/great-lakes-ferries.test.js tests/mackinac-ferry-decision.test.js
+      - name: Retain PR validation evidence
+        if: always() && github.event_name == 'pull_request'
+        uses: actions/upload-artifact@v4
+        with:
+          name: ferry-intelligence-report
+          path: ferry-evidence-static.json
+          retention-days: 7
+          if-no-files-found: ignore
+
+  publish:
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    needs: validate-and-monitor
+    permissions:
+      contents: write
+      issues: write
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
       - name: Inspect official sources (release, scheduled or manual)
-        if: github.event_name != 'pull_request'
         shell: bash
         run: |
           if [ "$GITHUB_EVENT_NAME" = "schedule" ]; then
@@ -52,17 +90,16 @@ jobs:
           else
             python3 scripts/ferry_intelligence.py --apply --report ferry-intelligence-report.json
           fi
-      - name: Rebuild ferry destination HTML from accepted evidence
+      - name: Rebuild ferry destination HTML from trusted main evidence
         run: node scripts/generate-ferry-planners.mjs
       - name: Check static evidence and no guessed fares
         run: |
           python3 scripts/audit_ferry_sources.py --json ferry-evidence-static.json
           node --test tests/ferry-evergreen.test.js tests/great-lakes-ferries.test.js tests/mackinac-ferry-decision.test.js
       - name: Publish strictly verified data or retain review evidence
-        if: github.event_name != 'pull_request'
         shell: bash
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
           if [ -z "$(git status --porcelain -- data/ferry-planners.json data/ferry-monitor-state.json public)" ]; then
@@ -72,15 +109,17 @@ jobs:
           safe="$(jq -r '.auto_publish_eligible // false' ferry-intelligence-report.json)"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git config --local core.hooksPath /dev/null
           branch="automation/ferry-intelligence-$GITHUB_RUN_ID"
           git checkout -b "$branch"
           git add -A -- data/ferry-planners.json data/ferry-monitor-state.json public
-          git commit -m "Record vetted official ferry evidence"
+          git -c core.hooksPath=/dev/null commit -m "Record vetted official ferry evidence"
+          gh auth setup-git
           if [ "$safe" = "true" ]; then
             # This repo disables GitHub Actions PR creation. Publish only reviewed
             # extractor output, with no conflicts/unknown changes, via a normal
             # fast-forward. Branch protections always win.
-            if git push origin HEAD:main; then
+            if git -c core.hooksPath=/dev/null push origin HEAD:main; then
               echo "Strictly verified ferry evidence committed to main."
               exit 0
             fi
@@ -94,7 +133,7 @@ jobs:
             echo "::warning::Existing source review issue; latest evidence is retained as an action artifact."
             exit 0
           fi
-          git push origin "$branch"
+          git -c core.hooksPath=/dev/null push origin "$branch"
           if ! gh issue create \
             --title "Ferry source change requires review" \
             --body "Official operator data has changed or a protected branch prevented a verified update. Review the ferry-intelligence-report artifact from GitHub Actions run $GITHUB_RUN_ID. Candidate branch: https://github.com/$GITHUB_REPOSITORY/tree/$branch . Do not treat this as verified ticket inventory, a current fare, or a cancellation. Publish only after checking the original operator evidence."; then
@@ -108,4 +147,6 @@ jobs:
           path: |
             ferry-intelligence-report.json
             ferry-evidence-static.json
+          retention-days: 7
           if-no-files-found: ignore
+

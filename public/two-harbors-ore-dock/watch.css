@@ -3,3 +3,4 @@
 
 /* Fit the operational answer and more of the map into the first phone viewport. */
 #harbor-map .leaflet-tooltip{white-space:nowrap;max-width:none}#harbor-map .leaflet-tooltip:empty{display:none}@media(max-width:740px){main{padding-top:10px}h1{font-size:1.65rem;max-width:none;line-height:1.08}.lede{font-size:.86rem;line-height:1.35;margin-bottom:.35rem}.answer{margin:10px 0 12px;padding:10px}.answer h2{margin-bottom:4px}.sectionhead{margin-bottom:6px}.sectionhead p{margin-bottom:4px}.sectionhead h2{font-size:1.25rem;margin-bottom:4px}}
+section.faq{border-top:1px solid var(--line);margin-top:28px;padding-top:22px;max-width:780px}section.faq h3{margin-top:18px}section.faq p{margin-bottom:10px}

@@ -4,22 +4,47 @@
   "buildCommand": "npm run build:site",
   "outputDirectory": "public",
   "functions": {
-    "api/freighter-page.js": {"includeFiles":"public/great-lakes-freighter-tracking/index.html","maxDuration":10},
-    "api/growth-command-center.js": { "maxDuration": 60 },
-    "api/growth-dashboard.js": { "maxDuration": 10, "includeFiles": "ops/growth-command-center/Revenue-Command-Center.html" },
-    "api/garden-seasonal-heat.js": {"maxDuration":25},
-    "api/michigan-garden-pest-watch.js": {"maxDuration":25},
-    "api/garden-pest-timing-lab.js": {"maxDuration":25},
-    "api/japanese-beetle-forecast.js": {"maxDuration":25},
-    "api/japanese-beetle-field-evidence.js": {"maxDuration":15},
-    "api/japanese-beetle-monitoring-coverage.js": {"maxDuration":15},
+    "api/freighter-page.js": {
+      "includeFiles": "public/great-lakes-freighter-tracking/index.html",
+      "maxDuration": 10
+    },
+    "api/growth-command-center.js": {
+      "maxDuration": 60
+    },
+    "api/snow-day-michigan.js": {
+      "maxDuration": 30
+    },
+    "api/growth-dashboard.js": {
+      "maxDuration": 10,
+      "includeFiles": "ops/growth-command-center/Revenue-Command-Center.html"
+    },
+    "api/garden-seasonal-heat.js": {
+      "maxDuration": 25
+    },
+    "api/michigan-garden-pest-watch.js": {
+      "maxDuration": 25
+    },
+    "api/garden-pest-timing-lab.js": {
+      "maxDuration": 25
+    },
+    "api/japanese-beetle-forecast.js": {
+      "maxDuration": 25
+    },
+    "api/japanese-beetle-field-evidence.js": {
+      "maxDuration": 15
+    },
+    "api/japanese-beetle-monitoring-coverage.js": {
+      "maxDuration": 15
+    },
     "api/leafcutter-release-weather.js": {
       "maxDuration": 25
     },
     "api/space-coast-ksc-watch.js": {
       "maxDuration": 35
     },
-    "api/rocket-launch-refresh.js": { "maxDuration": 35 },
+    "api/rocket-launch-refresh.js": {
+      "maxDuration": 35
+    },
     "api/space-coast-ksc.js": {
       "maxDuration": 15
     },
@@ -95,6 +120,9 @@
     "api/michigan-ski.js": {
       "maxDuration": 60
     },
+    "api/michigan-ski-snow.js": {
+      "maxDuration": 60
+    },
     "api/winter-hike-lab.js": {
       "maxDuration": 30
     },
@@ -106,6 +134,9 @@
     },
     "api/national-garden-water.js": {
       "maxDuration": 60
+    },
+    "api/fieldstate-live.js": {
+      "maxDuration": 25
     },
     "api/**/*.js": {
       "maxDuration": 10
@@ -466,6 +497,16 @@
       "source": "/michigan-after-dark-field-guide/",
       "destination": "/michigan-dark-sky-field-guide/",
       "permanent": true
+    },
+    {
+      "source": "/national-tools/kilauea-episode-watch",
+      "destination": "/national-tools/kilauea-live/",
+      "permanent": true
+    },
+    {
+      "source": "/national-tools/kilauea-episode-watch/",
+      "destination": "/national-tools/kilauea-live/",
+      "permanent": true
     }
   ],
   "headers": [
@@ -590,6 +631,23 @@
     },
     {
       "source": "/assets/frozen-lighthouse-return.js",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-store, max-age=0, must-revalidate"
+        },
+        {
+          "key": "CDN-Cache-Control",
+          "value": "no-store"
+        },
+        {
+          "key": "Vercel-CDN-Cache-Control",
+          "value": "no-store"
+        }
+      ]
+    },
+    {
+      "source": "/assets/epic-ikon-return.js",
       "headers": [
         {
           "key": "Cache-Control",
@@ -935,8 +993,14 @@
     }
   ],
   "rewrites": [
-    {"source":"/great-lakes-freighter-tracking","destination":"/api/freighter-page"},
-    {"source":"/great-lakes-freighter-tracking/","destination":"/api/freighter-page"},
+    {
+      "source": "/great-lakes-freighter-tracking",
+      "destination": "/api/freighter-page"
+    },
+    {
+      "source": "/great-lakes-freighter-tracking/",
+      "destination": "/api/freighter-page"
+    },
     {
       "source": "/living-garden",
       "destination": "https://garden.chrisizworski.com/living-garden"
@@ -2457,6 +2521,42 @@
       "destination": "https://national-outdoor-core.vercel.app/national-tools/sierra-pass-status/"
     },
     {
+      "source": "/barking-sands-rocket-launch-viewing",
+      "destination": "/barking-sands-rocket-launch-viewing/index.html"
+    },
+    {
+      "source": "/barking-sands-rocket-launch-viewing/",
+      "destination": "/barking-sands-rocket-launch-viewing/index.html"
+    },
+    {
+      "source": "/kodiak-rocket-launch-viewing",
+      "destination": "/kodiak-rocket-launch-viewing/index.html"
+    },
+    {
+      "source": "/kodiak-rocket-launch-viewing/",
+      "destination": "/kodiak-rocket-launch-viewing/index.html"
+    },
+    {
+      "source": "/vandenberg-rocket-launch-viewing",
+      "destination": "/vandenberg-rocket-launch-viewing/index.html"
+    },
+    {
+      "source": "/vandenberg-rocket-launch-viewing/",
+      "destination": "/vandenberg-rocket-launch-viewing/index.html"
+    },
+    {
+      "source": "/national-tools/rocket-launch-live",
+      "destination": "/synced-national-tools/rocket-launch-live/index.html"
+    },
+    {
+      "source": "/national-tools/rocket-launch-live/",
+      "destination": "/synced-national-tools/rocket-launch-live/index.html"
+    },
+    {
+      "source": "/national-tools/rocket-launch-live/:path*",
+      "destination": "/synced-national-tools/rocket-launch-live/:path*"
+    },
+    {
       "source": "/national-tools/live-decisions",
       "destination": "/synced-national-tools/live-decisions/index.html"
     },
@@ -2567,50 +2667,6 @@
     {
       "source": "/national-tools/kona-manta-ray-night/",
       "destination": "/synced-national-tools/kona-manta-ray-night/index.html"
-    },
-    {
-      "source": "/national-tools/kilauea-episode-watch",
-      "destination": "/synced-national-tools/kilauea-episode-watch/index.html"
-    },
-    {
-      "source": "/national-tools/kilauea-episode-watch/",
-      "destination": "/synced-national-tools/kilauea-episode-watch/index.html"
-    },
-    {
-      "source": "/barking-sands-rocket-launch-viewing",
-      "destination": "/barking-sands-rocket-launch-viewing/index.html"
-    },
-    {
-      "source": "/barking-sands-rocket-launch-viewing/",
-      "destination": "/barking-sands-rocket-launch-viewing/index.html"
-    },
-    {
-      "source": "/kodiak-rocket-launch-viewing",
-      "destination": "/kodiak-rocket-launch-viewing/index.html"
-    },
-    {
-      "source": "/kodiak-rocket-launch-viewing/",
-      "destination": "/kodiak-rocket-launch-viewing/index.html"
-    },
-    {
-      "source": "/vandenberg-rocket-launch-viewing",
-      "destination": "/vandenberg-rocket-launch-viewing/index.html"
-    },
-    {
-      "source": "/vandenberg-rocket-launch-viewing/",
-      "destination": "/vandenberg-rocket-launch-viewing/index.html"
-    },
-    {
-      "source": "/national-tools/rocket-launch-live",
-      "destination": "/synced-national-tools/rocket-launch-live/index.html"
-    },
-    {
-      "source": "/national-tools/rocket-launch-live/",
-      "destination": "/synced-national-tools/rocket-launch-live/index.html"
-    },
-    {
-      "source": "/national-tools/rocket-launch-live/:path*",
-      "destination": "/synced-national-tools/rocket-launch-live/:path*"
     },
     {
       "source": "/national-tools/:path*",

@@ -4,15 +4,19 @@ import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, rmSync } from 'nod
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
-import { documentationOnly, shouldSkipBuild, isMonitorDataBranch, isForeignProject, HUB_PROJECT_ID } from '../scripts/ignore-docs-build.mjs';
+import { documentationOnly, shouldSkipBuild, isMonitorDataBranch, isForeignProject, HUB_PROJECT_ID, isSkippedPreview } from '../scripts/ignore-docs-build.mjs';
 import { readPinnedSource } from '../lib/pinned-build-source.mjs';
 
-test('only internal Markdown changes can skip a deployment', () => {
+test('only files that cannot change the live site skip a production build', () => {
   assert.equal(documentationOnly(['docs/GROWTH_SESSION_LOG.md', 'README.md']), true);
   assert.equal(documentationOnly(['.agents/skills/web-quality-seo/SKILL.md', '.claude/skills/web-quality-seo/SKILL.md', '.github/skills/web-quality-seo/SKILL.md', 'CLAUDE.md', 'AGENTS.md']), true);
   assert.equal(documentationOnly(['.agents/skills/experience-investment/references/DECISION_LENSES.md']), true);
-  for (const files of [[], ['public/guide.md'], ['docs/widget.html'], ['docs/note.md', 'api/flight-assignment.js'], ['package-lock.json'], ['vercel.json'], ['tests/deployment-build-contract.test.js'], ['.agents/skills/x/run.mjs'], ['.claude/settings.json'], ['.github/workflows/ci.yml'], ['.github/skills/x/SKILL.md', 'tests/skill-lint.test.js']])
-    assert.equal(documentationOnly(files), false);
+  // Owner decision 2026-12-13: tests, workflows, agent files and design-system docs never reach the site.
+  for (const files of [['tests/deployment-build-contract.test.js'], ['.github/workflows/ci.yml'], ['.agents/skills/x/run.mjs'], ['.claude/settings.json'], ['.github/skills/x/SKILL.md', 'tests/skill-lint.test.js'], ['docs/widget.html'], ['design-systems/experience-os-v1/docs/EXPERIENCE_OS_2.md'], ['.mcp.json', 'verify.log']])
+    assert.equal(documentationOnly(files), true, files.join(','));
+  // Anything the build or the functions read still builds, including research/ (bundled by api/shorefeel.js) and ops/.
+  for (const files of [[], ['public/guide.md'], ['docs/note.md', 'api/flight-assignment.js'], ['package-lock.json'], ['package.json'], ['vercel.json'], ['middleware.ts'], ['scripts/build-network-ads.mjs'], ['benchmarks/tool-network-registry.json'], ['data/x.json'], ['lib/x.js'], ['config/in-article-ads.json'], ['previews/sleeping-giant-explorer/explorer.js'], ['research/shorefeel/noaa/2026-07-15-12z.json'], ['ops/growth-command-center/Revenue-Command-Center.html'], ['assets/x.png'], ['tools/x.html'], ['tests/x.test.js', 'public/index.html'], ['docs/sub/README.md', 'data/README.md']])
+    assert.equal(documentationOnly(files), false, files.join(','));
 });
 
 test('only named isolated monitoring data branches skip Vercel builds', () => {
@@ -20,6 +24,9 @@ test('only named isolated monitoring data branches skip Vercel builds', () => {
   assert.equal(isMonitorDataBranch('research/great-lakes-ice-data'), true);
   assert.equal(isMonitorDataBranch('seed-catalogs-data'), true);
   assert.equal(isMonitorDataBranch('seed-finder-data'), true);
+  assert.equal(isMonitorDataBranch('big-island-snorkel-data'), true);
+  assert.equal(isMonitorDataBranch('paddle-sites-data'), true);
+  assert.equal(isMonitorDataBranch('paddle-sites-data-other'), false);
   assert.equal(isMonitorDataBranch('seed-catalogs-data-other'), false);
   assert.equal(isMonitorDataBranch('research/great-lakes-ice-data-other'), false);
   assert.equal(isMonitorDataBranch('research/great-lakes-ice-evidence-20261126'), false);
@@ -40,6 +47,19 @@ test('only the hub Vercel project builds this repository', () => {
   assert.equal(run({ VERCEL_PROJECT_ID: 'prj_F0xWJhEmBNsEObrDWN3bhAZPa93H', VERCEL_GIT_COMMIT_REF: 'main' }), 0, 'foreign project skips');
   assert.equal(run({ VERCEL_PROJECT_ID: HUB_PROJECT_ID, VERCEL_GIT_COMMIT_REF: 'main' }), 1, 'hub builds');
   assert.equal(run({ VERCEL_GIT_COMMIT_REF: 'main' }), 1, 'missing project id builds');
+});
+
+test('Vercel builds production only, with no branch-name opt-in for previews', () => {
+  for (const ref of ['fix/snow-timeline', 'feat/new-tool', 'preview/snow-check', undefined]) assert.equal(isSkippedPreview('preview', ref), true, String(ref));
+  assert.equal(isSkippedPreview('production', 'main'), false);
+  for (const env of [undefined, '', 'development']) assert.equal(isSkippedPreview(env, 'fix/x'), false);
+  const run = env => {
+    try { execFileSync(process.execPath, ['scripts/ignore-docs-build.mjs'], { env: { PATH: process.env.PATH, ...env }, stdio: 'pipe' }); return 0; }
+    catch (error) { return error.status; }
+  };
+  assert.equal(run({ VERCEL_PROJECT_ID: HUB_PROJECT_ID, VERCEL_ENV: 'preview', VERCEL_GIT_COMMIT_REF: 'fix/x' }), 0, 'agent preview skips');
+  assert.equal(run({ VERCEL_PROJECT_ID: HUB_PROJECT_ID, VERCEL_ENV: 'preview', VERCEL_GIT_COMMIT_REF: 'preview/x' }), 0, 'preview/ branch skips too');
+  assert.equal(run({ VERCEL_PROJECT_ID: HUB_PROJECT_ID, VERCEL_ENV: 'production', VERCEL_GIT_COMMIT_REF: 'main' }), 1, 'production builds');
 });
 
 test('prebuilt trial is manual, main-only, and cannot publish production', () => {

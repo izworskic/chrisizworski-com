@@ -91,10 +91,10 @@ test("Search canonical, entity, Person byline and intent boundary stay stable", 
   assert.match(css, /\.hub-map-canvas-wrap\.map-stage-unavailable/);
   assert.ok(html.indexOf('id="freighterNameSearch"') < html.indexOf('id="freighterMap"'));
 });
- test("The connected corridor guide includes all ten destinations and keeps specialist URLs",()=>{
+ test("The connected corridor guide includes all seventeen destinations and keeps specialist URLs",()=>{
   const section=html.slice(html.indexOf('id="corridors"'),html.indexOf('id="fleet"'));
-  assert.equal((section.match(/class="corridor-card"/g)||[]).length,10);
-  for(const url of ["/calumet-freighter-watch/","/cuyahoga-freighter-watch/","/welland-canal/","/st-lawrence-seaway/"])assert.ok(section.includes('href="'+url+'"'));
+  assert.equal((section.match(/class="corridor-card"/g)||[]).length,17);
+  for(const url of ["/calumet-freighter-watch/","/cuyahoga-freighter-watch/","/welland-canal/","/st-lawrence-seaway/","/toledo-freighter-watch/","/marquette-ore-dock/","/two-harbors-ore-dock/","/thunder-bay-freighter-watch/","/hamilton-freighter-watch/","/milwaukee-freighter-watch/","/green-bay-freighter-watch/"])assert.ok(section.includes('href="'+url+'"'));
 });
 
 test("Saved desk is hidden before JS, consumes existing corridor activity and uses no new fetch",()=>{

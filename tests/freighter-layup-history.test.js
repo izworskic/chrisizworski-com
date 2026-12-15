@@ -47,6 +47,17 @@ test('history is crawlable source-linked HTML, with no speculative last-winter c
   assert.equal(history.seasons.length, archive.seasons.filter(s=>s.state==='historical_snapshot').length);
 });
 
+test('archive summary counts appear once in the atlas, not again in the Winter Manifest', () => {
+  assert.ok(!html.includes('class="history-insight"'));
+  assert.ok(!html.includes('<span>27 documented records</span>'));
+  assert.ok(!html.includes('<span>14 documented records</span>'));
+  assert.ok(html.includes('id="stat-ships">0</strong>'));
+  assert.ok(html.includes('id="stat-harbors">0</strong>'));
+  assert.ok(html.includes('id="stat-year">0 / 0</strong>'));
+  assert.ok(html.includes('No dated layup records have been reported for this winter yet.'));
+  assert.ok(!script.includes("count + ' of ' + allInSeason"));
+});
+
 test('season and harbor changes use one accessible, reversible selection state', () => {
   assert.ok(script.includes('activeSeason = button.dataset.historyPick'));
   assert.ok(script.includes("harbor.value = 'all'"));
@@ -64,6 +75,13 @@ test('existing canonical, author, H1 and the sole winter sitemap entry remain in
   assert.ok(html.includes('<link rel="canonical" href="' + canonical + '">'));
   assert.match(html, /<h1 id="page-title">When the giants<br><em>come in from the cold\.<\/em><\/h1>/);
   assert.ok(html.includes('Built by <a href="/chris-izworski/">Chris Izworski</a>.'));
+  const ldStart = html.indexOf('<script type="application/ld+json">');
+  const ldEnd = html.indexOf('</script>', ldStart);
+  assert.ok(ldStart >= 0 && ldEnd > ldStart, 'Person JSON-LD graph exists');
+  const graph = JSON.parse(html.slice(ldStart + '<script type="application/ld+json">'.length, ldEnd));
+  const person = graph['@graph'].find(item => item['@type'] === 'Person');
+  assert.equal(person['@id'], 'https://chrisizworski.com/#person');
+  assert.equal(person.name, 'Chris Izworski');
   const winter = read('public/sitemap-winter.xml');
   assert.equal((winter.match(new RegExp('<loc>' + canonical + '</loc>', 'g')) || []).length, 1);
   const modified=html.match(/"dateModified":"(\d{4}-\d{2}-\d{2})"/)?.[1];

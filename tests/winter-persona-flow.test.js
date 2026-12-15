@@ -40,6 +40,6 @@ test('winter routing creates no competing landing route and preserves search own
   assert.ok(tools.includes('<link rel="canonical" href="https://chrisizworski.com/tools/">'));
   assert.ok(home.includes('<link rel="canonical" href="https://chrisizworski.com/">'));
   assert.ok(xc.includes('<title>Michigan Cross-Country Skiing: Trails &amp; Live Conditions</title>'));
-  assert.ok(xc.includes('<h1>Michigan Cross-Country Skiing</h1>'));
+  assert.ok(xc.includes('<h1>Michigan Cross-Country Skiing: Trails &amp; Live Conditions</h1>'));
   assert.ok(xc.includes('<link rel="canonical" href="https://chrisizworski.com/michigan-cross-country-skiing/">'));
 });

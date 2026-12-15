@@ -115,3 +115,10 @@ test('Saginaw pilot leads with at-the-beach framing but keeps NWS grid science',
  assert.match(js,/At the beach · Bay City State Park/);
  assert.match(html,/Both are forecast grids/);
 });
+
+test('secondary DNR basin conflicts cannot override a passing primary Great Lakes shoreline result',()=>{
+ const audit=fs.readFileSync(path.join(__dirname,'../scripts/verify-shorefeel-96-geometry.mjs'),'utf8');
+ assert.ok(audit.includes("p?.status==='pass'&&r.status==='wrong-basin'"));
+ assert.ok(audit.includes("status:'review'"));
+ assert.ok(audit.includes('not treated as basin authority'));
+});

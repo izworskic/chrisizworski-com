@@ -2,7 +2,7 @@
 const BASE = String(process.env.CBBT_BASE_URL || 'https://chrisizworski.com').replace(/\/$/, '');
 const PAGE_URL = `${BASE}/chesapeake-bay-bridge-tunnel/`;
 const API_URL = `${BASE}/api/cbbt`;
-const MEDIA_JS_URL = `${BASE}/assets/cbbt-view.js?v=20261002c`;
+const MEDIA_JS_URL = `${BASE}/assets/cbbt-view.js?v=20261124-impact1`;
 const LIVE_CSS_URL = `${BASE}/assets/cbbt-live.css?v=20261001a`;
 const RADAR_URL = `${BASE}/api/cbbt-media?asset=radar`;
 const SOUTH_CAMERA_URL = `${BASE}/api/cbbt-media?asset=camera&slot=south`;
@@ -79,7 +79,7 @@ async function verifyOnce() {
     'id="vehicleQuickSelect"',
     'id="tollForm"',
     '/api/cbbt-media?asset=radar',
-    '/assets/cbbt-view.js?v=20261002c',
+    '/assets/cbbt-view.js?v=20261124-impact1',
     '/assets/cbbt-live.css?v=20261001a',
   ]) {
     if (!html.includes(marker)) throw new Error(`page missing marker: ${marker}`);

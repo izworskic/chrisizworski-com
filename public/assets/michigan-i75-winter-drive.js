@@ -69,19 +69,27 @@
       alerts:items.filter(r => r.codes.some(x => seg.codes.includes(x))) }));
   }
 
+  // Only a verified Bridge Authority check inside its window counts (the /mackinac-bridge-live/ rule).
+  // An unconfirmed answer's dated reference report is never shown as the current report.
   function readBridge(raw, now) {
     const f = time(raw?.fetched_at);
     const p = raw?.official;
+    const v = p?.verification;
+    const checked = time(v?.checked_at);
+    const stated = time(v?.fresh_until);
+    const until = Number.isFinite(stated) ? Math.min(stated, checked + 6 * 60_000) : checked + 6 * 60_000;
     if (!Number.isFinite(f) || f > now + 60_000 || now - f >= expiry || p?.available !== true ||
+        v?.state !== 'verified' || !Number.isFinite(checked) || !Number.isFinite(until) ||
+        checked > now + 60_000 || now > until ||
         !['open','advisory','escort','partial','closed'].includes(p.level) || !clean(p.title) ||
         !clean(p.message) || !clean(p.updated_text)) return null;
     return { title:clean(p.title).slice(0,160), message:clean(p.message).slice(0,1400),
-      issued:clean(p.updated_text).slice(0,180), fetched:f };
+      issued:clean(p.updated_text).slice(0,180), fetched:f, checked, until };
   }
 
   function displayDeadline(weather, bridge, now) {
     let earliest = now + expiry;
-    if (bridge) earliest = Math.min(earliest, bridge.fetched + expiry);
+    if (bridge) earliest = Math.min(earliest, bridge.fetched + expiry, bridge.until);
     for (const report of weather || []) {
       for (const item of report.alerts.slice(0,4)) earliest = Math.min(earliest,item.cutoff);
     }
@@ -169,7 +177,7 @@
         else {
           add(bridge,'strong',b.title);
           add(bridge,'p',b.message);
-          add(bridge,'p','Authority report: ' + b.issued + ' · retrieved ' + formatStamp(b.fetched));
+          add(bridge,'p','Authority report time: ' + b.issued + ' · verified with the Authority at ' + formatStamp(b.checked));
         }
         status.textContent = w || b ? 'Checked ' + formatStamp(now) + '. MDOT road conditions are not checked here.' :
           'Live weather and bridge evidence is unavailable. Use the official links.';

@@ -1,0 +1,553 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Chris Izworski//Full Moon//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:Full moons and lunar eclipses
+X-WR-CALDESC:Full moons with their traditional names and lunar eclipses. 
+ Will you see it? https://chrisizworski.com/full-moon/
+BEGIN:VEVENT
+UID:full-moon-20261224T012845Z@chrisizworski.com
+DTSTAMP:20261214T000000Z
+DTSTART:20261224T012845Z
+DTEND:20261224T022845Z
+SUMMARY:Full moon: Cold Moon (supermoon)
+DESCRIPTION:The moon is exactly full at this moment and looks full the ev
+ ening before and after. Cloud forecast and clear-sky odds for your town:
+  https://chrisizworski.com/full-moon/
+URL:https://chrisizworski.com/full-moon/
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:full-moon-20270122T121750Z@chrisizworski.com
+DTSTAMP:20261214T000000Z
+DTSTART:20270122T121750Z
+DTEND:20270122T131750Z
+SUMMARY:Full moon: Wolf Moon (supermoon)
+DESCRIPTION:The moon is exactly full at this moment and looks full the ev
+ ening before and after. Cloud forecast and clear-sky odds for your town:
+  https://chrisizworski.com/full-moon/
+URL:https://chrisizworski.com/full-moon/
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:full-moon-20270220T232407Z@chrisizworski.com
+DTSTAMP:20261214T000000Z
+DTSTART:20270220T232407Z
+DTEND:20270221T002407Z
+SUMMARY:Full moon: Snow Moon (supermoon)
+DESCRIPTION:The moon is exactly full at this moment and looks full the ev
+ ening before and after. Cloud forecast and clear-sky odds for your town:
+  https://chrisizworski.com/full-moon/
+URL:https://chrisizworski.com/full-moon/
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:full-moon-20270322T104419Z@chrisizworski.com
+DTSTAMP:20261214T000000Z
+DTSTART:20270322T104419Z
+DTEND:20270322T114419Z
+SUMMARY:Full moon: Worm Moon
+DESCRIPTION:The moon is exactly full at this moment and looks full the ev
+ ening before and after. Cloud forecast and clear-sky odds for your town:
+  https://chrisizworski.com/full-moon/
+URL:https://chrisizworski.com/full-moon/
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:full-moon-20270420T222744Z@chrisizworski.com
+DTSTAMP:20261214T000000Z
+DTSTART:20270420T222744Z
+DTEND:20270420T232744Z
+SUMMARY:Full moon: Pink Moon
+DESCRIPTION:The moon is exactly full at this moment and looks full the ev
+ ening before and after. Cloud forecast and clear-sky odds for your town:
+  https://chrisizworski.com/full-moon/
+URL:https://chrisizworski.com/full-moon/
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:full-moon-20270520T105939Z@chrisizworski.com
+DTSTAMP:20261214T000000Z
+DTSTART:20270520T105939Z
+DTEND:20270520T115939Z
+SUMMARY:Full moon: Flower Moon
+DESCRIPTION:The moon is exactly full at this moment and looks full the ev
+ ening before and after. Cloud forecast and clear-sky odds for your town:
+  https://chrisizworski.com/full-moon/
+URL:https://chrisizworski.com/full-moon/
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:full-moon-20270619T004501Z@chrisizworski.com
+DTSTAMP:20261214T000000Z
+DTSTART:20270619T004501Z
+DTEND:20270619T014501Z
+SUMMARY:Full moon: Strawberry Moon
+DESCRIPTION:The moon is exactly full at this moment and looks full the ev
+ ening before and after. Cloud forecast and clear-sky odds for your town:
+  https://chrisizworski.com/full-moon/
+URL:https://chrisizworski.com/full-moon/
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:full-moon-20270718T154536Z@chrisizworski.com
+DTSTAMP:20261214T000000Z
+DTSTART:20270718T154536Z
+DTEND:20270718T164536Z
+SUMMARY:Full moon: Buck Moon
+DESCRIPTION:The moon is exactly full at this moment and looks full the ev
+ ening before and after. Cloud forecast and clear-sky odds for your town:
+  https://chrisizworski.com/full-moon/
+URL:https://chrisizworski.com/full-moon/
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:full-moon-20270817T072919Z@chrisizworski.com
+DTSTAMP:20261214T000000Z
+DTSTART:20270817T072919Z
+DTEND:20270817T082919Z
+SUMMARY:Full moon: Sturgeon Moon
+DESCRIPTION:The moon is exactly full at this moment and looks full the ev
+ ening before and after. Cloud forecast and clear-sky odds for your town:
+  https://chrisizworski.com/full-moon/
+URL:https://chrisizworski.com/full-moon/
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:full-moon-20270915T230409Z@chrisizworski.com
+DTSTAMP:20261214T000000Z
+DTSTART:20270915T230409Z
+DTEND:20270916T000409Z
+SUMMARY:Full moon: Harvest Moon
+DESCRIPTION:The moon is exactly full at this moment and looks full the ev
+ ening before and after. Cloud forecast and clear-sky odds for your town:
+  https://chrisizworski.com/full-moon/
+URL:https://chrisizworski.com/full-moon/
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:full-moon-20271015T134734Z@chrisizworski.com
+DTSTAMP:20261214T000000Z
+DTSTART:20271015T134734Z
+DTEND:20271015T144734Z
+SUMMARY:Full moon: Hunter's Moon
+DESCRIPTION:The moon is exactly full at this moment and looks full the ev
+ ening before and after. Cloud forecast and clear-sky odds for your town:
+  https://chrisizworski.com/full-moon/
+URL:https://chrisizworski.com/full-moon/
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:full-moon-20271114T032625Z@chrisizworski.com
+DTSTAMP:20261214T000000Z
+DTSTART:20271114T032625Z
+DTEND:20271114T042625Z
+SUMMARY:Full moon: Beaver Moon
+DESCRIPTION:The moon is exactly full at this moment and looks full the ev
+ ening before and after. Cloud forecast and clear-sky odds for your town:
+  https://chrisizworski.com/full-moon/
+URL:https://chrisizworski.com/full-moon/
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:full-moon-20271213T160918Z@chrisizworski.com
+DTSTAMP:20261214T000000Z
+DTSTART:20271213T160918Z
+DTEND:20271213T170918Z
+SUMMARY:Full moon: Cold Moon
+DESCRIPTION:The moon is exactly full at this moment and looks full the ev
+ ening before and after. Cloud forecast and clear-sky odds for your town:
+  https://chrisizworski.com/full-moon/
+URL:https://chrisizworski.com/full-moon/
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:full-moon-20280112T040335Z@chrisizworski.com
+DTSTAMP:20261214T000000Z
+DTSTART:20280112T040335Z
+DTEND:20280112T050335Z
+SUMMARY:Full moon: Wolf Moon (supermoon)
+DESCRIPTION:The moon is exactly full at this moment and looks full the ev
+ ening before and after. Cloud forecast and clear-sky odds for your town:
+  https://chrisizworski.com/full-moon/
+URL:https://chrisizworski.com/full-moon/
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:full-moon-20280210T150413Z@chrisizworski.com
+DTSTAMP:20261214T000000Z
+DTSTART:20280210T150413Z
+DTEND:20280210T160413Z
+SUMMARY:Full moon: Snow Moon (supermoon)
+DESCRIPTION:The moon is exactly full at this moment and looks full the ev
+ ening before and after. Cloud forecast and clear-sky odds for your town:
+  https://chrisizworski.com/full-moon/
+URL:https://chrisizworski.com/full-moon/
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:full-moon-20280311T010630Z@chrisizworski.com
+DTSTAMP:20261214T000000Z
+DTSTART:20280311T010630Z
+DTEND:20280311T020630Z
+SUMMARY:Full moon: Worm Moon (supermoon)
+DESCRIPTION:The moon is exactly full at this moment and looks full the ev
+ ening before and after. Cloud forecast and clear-sky odds for your town:
+  https://chrisizworski.com/full-moon/
+URL:https://chrisizworski.com/full-moon/
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:full-moon-20280409T102705Z@chrisizworski.com
+DTSTAMP:20261214T000000Z
+DTSTART:20280409T102705Z
+DTEND:20280409T112705Z
+SUMMARY:Full moon: Pink Moon (supermoon)
+DESCRIPTION:The moon is exactly full at this moment and looks full the ev
+ ening before and after. Cloud forecast and clear-sky odds for your town:
+  https://chrisizworski.com/full-moon/
+URL:https://chrisizworski.com/full-moon/
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:full-moon-20280508T194927Z@chrisizworski.com
+DTSTAMP:20261214T000000Z
+DTSTART:20280508T194927Z
+DTEND:20280508T204927Z
+SUMMARY:Full moon: Flower Moon
+DESCRIPTION:The moon is exactly full at this moment and looks full the ev
+ ening before and after. Cloud forecast and clear-sky odds for your town:
+  https://chrisizworski.com/full-moon/
+URL:https://chrisizworski.com/full-moon/
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:full-moon-20280607T060921Z@chrisizworski.com
+DTSTAMP:20261214T000000Z
+DTSTART:20280607T060921Z
+DTEND:20280607T070921Z
+SUMMARY:Full moon: Strawberry Moon
+DESCRIPTION:The moon is exactly full at this moment and looks full the ev
+ ening before and after. Cloud forecast and clear-sky odds for your town:
+  https://chrisizworski.com/full-moon/
+URL:https://chrisizworski.com/full-moon/
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:full-moon-20280706T181124Z@chrisizworski.com
+DTSTAMP:20261214T000000Z
+DTSTART:20280706T181124Z
+DTEND:20280706T191124Z
+SUMMARY:Full moon: Buck Moon
+DESCRIPTION:The moon is exactly full at this moment and looks full the ev
+ ening before and after. Cloud forecast and clear-sky odds for your town:
+  https://chrisizworski.com/full-moon/
+URL:https://chrisizworski.com/full-moon/
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:full-moon-20280805T081025Z@chrisizworski.com
+DTSTAMP:20261214T000000Z
+DTSTART:20280805T081025Z
+DTEND:20280805T091025Z
+SUMMARY:Full moon: Sturgeon Moon
+DESCRIPTION:The moon is exactly full at this moment and looks full the ev
+ ening before and after. Cloud forecast and clear-sky odds for your town:
+  https://chrisizworski.com/full-moon/
+URL:https://chrisizworski.com/full-moon/
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:full-moon-20280903T234812Z@chrisizworski.com
+DTSTAMP:20261214T000000Z
+DTSTART:20280903T234812Z
+DTEND:20280904T004812Z
+SUMMARY:Full moon: Corn Moon
+DESCRIPTION:The moon is exactly full at this moment and looks full the ev
+ ening before and after. Cloud forecast and clear-sky odds for your town:
+  https://chrisizworski.com/full-moon/
+URL:https://chrisizworski.com/full-moon/
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:full-moon-20281003T162538Z@chrisizworski.com
+DTSTAMP:20261214T000000Z
+DTSTART:20281003T162538Z
+DTEND:20281003T172538Z
+SUMMARY:Full moon: Harvest Moon
+DESCRIPTION:The moon is exactly full at this moment and looks full the ev
+ ening before and after. Cloud forecast and clear-sky odds for your town:
+  https://chrisizworski.com/full-moon/
+URL:https://chrisizworski.com/full-moon/
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:full-moon-20281102T091757Z@chrisizworski.com
+DTSTAMP:20261214T000000Z
+DTSTART:20281102T091757Z
+DTEND:20281102T101757Z
+SUMMARY:Full moon: Hunter's Moon
+DESCRIPTION:The moon is exactly full at this moment and looks full the ev
+ ening before and after. Cloud forecast and clear-sky odds for your town:
+  https://chrisizworski.com/full-moon/
+URL:https://chrisizworski.com/full-moon/
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:full-moon-20281202T014045Z@chrisizworski.com
+DTSTAMP:20261214T000000Z
+DTSTART:20281202T014045Z
+DTEND:20281202T024045Z
+SUMMARY:Full moon: Cold Moon
+DESCRIPTION:The moon is exactly full at this moment and looks full the ev
+ ening before and after. Cloud forecast and clear-sky odds for your town:
+  https://chrisizworski.com/full-moon/
+URL:https://chrisizworski.com/full-moon/
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:full-moon-20281231T164859Z@chrisizworski.com
+DTSTAMP:20261214T000000Z
+DTSTART:20281231T164859Z
+DTEND:20281231T174859Z
+SUMMARY:Full moon: Cold Moon (blue moon)
+DESCRIPTION:The moon is exactly full at this moment and looks full the ev
+ ening before and after. Cloud forecast and clear-sky odds for your town:
+  https://chrisizworski.com/full-moon/
+URL:https://chrisizworski.com/full-moon/
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:full-moon-20290130T060404Z@chrisizworski.com
+DTSTAMP:20261214T000000Z
+DTSTART:20290130T060404Z
+DTEND:20290130T070404Z
+SUMMARY:Full moon: Wolf Moon
+DESCRIPTION:The moon is exactly full at this moment and looks full the ev
+ ening before and after. Cloud forecast and clear-sky odds for your town:
+  https://chrisizworski.com/full-moon/
+URL:https://chrisizworski.com/full-moon/
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:full-moon-20290228T171041Z@chrisizworski.com
+DTSTAMP:20261214T000000Z
+DTSTART:20290228T171041Z
+DTEND:20290228T181041Z
+SUMMARY:Full moon: Snow Moon (supermoon)
+DESCRIPTION:The moon is exactly full at this moment and looks full the ev
+ ening before and after. Cloud forecast and clear-sky odds for your town:
+  https://chrisizworski.com/full-moon/
+URL:https://chrisizworski.com/full-moon/
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:full-moon-20290330T022651Z@chrisizworski.com
+DTSTAMP:20261214T000000Z
+DTSTART:20290330T022651Z
+DTEND:20290330T032651Z
+SUMMARY:Full moon: Worm Moon (supermoon)
+DESCRIPTION:The moon is exactly full at this moment and looks full the ev
+ ening before and after. Cloud forecast and clear-sky odds for your town:
+  https://chrisizworski.com/full-moon/
+URL:https://chrisizworski.com/full-moon/
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:full-moon-20290428T103718Z@chrisizworski.com
+DTSTAMP:20261214T000000Z
+DTSTART:20290428T103718Z
+DTEND:20290428T113718Z
+SUMMARY:Full moon: Pink Moon (supermoon)
+DESCRIPTION:The moon is exactly full at this moment and looks full the ev
+ ening before and after. Cloud forecast and clear-sky odds for your town:
+  https://chrisizworski.com/full-moon/
+URL:https://chrisizworski.com/full-moon/
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:full-moon-20290527T183801Z@chrisizworski.com
+DTSTAMP:20261214T000000Z
+DTSTART:20290527T183801Z
+DTEND:20290527T193801Z
+SUMMARY:Full moon: Flower Moon (supermoon)
+DESCRIPTION:The moon is exactly full at this moment and looks full the ev
+ ening before and after. Cloud forecast and clear-sky odds for your town:
+  https://chrisizworski.com/full-moon/
+URL:https://chrisizworski.com/full-moon/
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:full-moon-20290626T032252Z@chrisizworski.com
+DTSTAMP:20261214T000000Z
+DTSTART:20290626T032252Z
+DTEND:20290626T042252Z
+SUMMARY:Full moon: Strawberry Moon
+DESCRIPTION:The moon is exactly full at this moment and looks full the ev
+ ening before and after. Cloud forecast and clear-sky odds for your town:
+  https://chrisizworski.com/full-moon/
+URL:https://chrisizworski.com/full-moon/
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:full-moon-20290725T133620Z@chrisizworski.com
+DTSTAMP:20261214T000000Z
+DTSTART:20290725T133620Z
+DTEND:20290725T143620Z
+SUMMARY:Full moon: Buck Moon
+DESCRIPTION:The moon is exactly full at this moment and looks full the ev
+ ening before and after. Cloud forecast and clear-sky odds for your town:
+  https://chrisizworski.com/full-moon/
+URL:https://chrisizworski.com/full-moon/
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:full-moon-20290824T015152Z@chrisizworski.com
+DTSTAMP:20261214T000000Z
+DTSTART:20290824T015152Z
+DTEND:20290824T025152Z
+SUMMARY:Full moon: Sturgeon Moon
+DESCRIPTION:The moon is exactly full at this moment and looks full the ev
+ ening before and after. Cloud forecast and clear-sky odds for your town:
+  https://chrisizworski.com/full-moon/
+URL:https://chrisizworski.com/full-moon/
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:full-moon-20290922T162959Z@chrisizworski.com
+DTSTAMP:20261214T000000Z
+DTSTART:20290922T162959Z
+DTEND:20290922T172959Z
+SUMMARY:Full moon: Harvest Moon
+DESCRIPTION:The moon is exactly full at this moment and looks full the ev
+ ening before and after. Cloud forecast and clear-sky odds for your town:
+  https://chrisizworski.com/full-moon/
+URL:https://chrisizworski.com/full-moon/
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:full-moon-20291022T092816Z@chrisizworski.com
+DTSTAMP:20261214T000000Z
+DTSTART:20291022T092816Z
+DTEND:20291022T102816Z
+SUMMARY:Full moon: Hunter's Moon
+DESCRIPTION:The moon is exactly full at this moment and looks full the ev
+ ening before and after. Cloud forecast and clear-sky odds for your town:
+  https://chrisizworski.com/full-moon/
+URL:https://chrisizworski.com/full-moon/
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:full-moon-20291121T040339Z@chrisizworski.com
+DTSTAMP:20261214T000000Z
+DTSTART:20291121T040339Z
+DTEND:20291121T050339Z
+SUMMARY:Full moon: Beaver Moon
+DESCRIPTION:The moon is exactly full at this moment and looks full the ev
+ ening before and after. Cloud forecast and clear-sky odds for your town:
+  https://chrisizworski.com/full-moon/
+URL:https://chrisizworski.com/full-moon/
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:full-moon-20291220T224707Z@chrisizworski.com
+DTSTAMP:20261214T000000Z
+DTSTART:20291220T224707Z
+DTEND:20291220T234707Z
+SUMMARY:Full moon: Cold Moon
+DESCRIPTION:The moon is exactly full at this moment and looks full the ev
+ ening before and after. Cloud forecast and clear-sky odds for your town:
+  https://chrisizworski.com/full-moon/
+URL:https://chrisizworski.com/full-moon/
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:lunar-eclipse-20270220T231244Z@chrisizworski.com
+DTSTAMP:20261214T000000Z
+DTSTART:20270220T224244Z
+DTEND:20270220T234244Z
+SUMMARY:Penumbral lunar eclipse (peak 23:12 UTC)
+DESCRIPTION:Visible wherever the moon is above the horizon at the peak. C
+ heck your town: https://chrisizworski.com/full-moon/
+URL:https://chrisizworski.com/full-moon/
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:lunar-eclipse-20270718T160254Z@chrisizworski.com
+DTSTAMP:20261214T000000Z
+DTSTART:20270718T153254Z
+DTEND:20270718T163254Z
+SUMMARY:Penumbral lunar eclipse (peak 16:02 UTC)
+DESCRIPTION:Visible wherever the moon is above the horizon at the peak. C
+ heck your town: https://chrisizworski.com/full-moon/
+URL:https://chrisizworski.com/full-moon/
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:lunar-eclipse-20270817T071344Z@chrisizworski.com
+DTSTAMP:20261214T000000Z
+DTSTART:20270817T064344Z
+DTEND:20270817T074344Z
+SUMMARY:Penumbral lunar eclipse (peak 07:13 UTC)
+DESCRIPTION:Visible wherever the moon is above the horizon at the peak. C
+ heck your town: https://chrisizworski.com/full-moon/
+URL:https://chrisizworski.com/full-moon/
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:lunar-eclipse-20280112T041300Z@chrisizworski.com
+DTSTAMP:20261214T000000Z
+DTSTART:20280112T034300Z
+DTEND:20280112T044300Z
+SUMMARY:Partial lunar eclipse (peak 04:13 UTC)
+DESCRIPTION:Visible wherever the moon is above the horizon at the peak. C
+ heck your town: https://chrisizworski.com/full-moon/
+URL:https://chrisizworski.com/full-moon/
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:lunar-eclipse-20280706T181938Z@chrisizworski.com
+DTSTAMP:20261214T000000Z
+DTSTART:20280706T170808Z
+DTEND:20280706T193108Z
+SUMMARY:Partial lunar eclipse (peak 18:19 UTC)
+DESCRIPTION:Visible wherever the moon is above the horizon at the peak. C
+ heck your town: https://chrisizworski.com/full-moon/
+URL:https://chrisizworski.com/full-moon/
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:lunar-eclipse-20281231T165154Z@chrisizworski.com
+DTSTAMP:20261214T000000Z
+DTSTART:20281231T150724Z
+DTEND:20281231T183624Z
+SUMMARY:Total lunar eclipse (peak 16:51 UTC)
+DESCRIPTION:Visible wherever the moon is above the horizon at the peak. C
+ heck your town: https://chrisizworski.com/full-moon/
+URL:https://chrisizworski.com/full-moon/
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:lunar-eclipse-20290626T032206Z@chrisizworski.com
+DTSTAMP:20261214T000000Z
+DTSTART:20290626T013206Z
+DTEND:20290626T051206Z
+SUMMARY:Total lunar eclipse (peak 03:22 UTC)
+DESCRIPTION:Visible wherever the moon is above the horizon at the peak. C
+ heck your town: https://chrisizworski.com/full-moon/
+URL:https://chrisizworski.com/full-moon/
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:lunar-eclipse-20291220T224154Z@chrisizworski.com
+DTSTAMP:20261214T000000Z
+DTSTART:20291220T205454Z
+DTEND:20291221T002854Z
+SUMMARY:Total lunar eclipse (peak 22:41 UTC)
+DESCRIPTION:Visible wherever the moon is above the horizon at the peak. C
+ heck your town: https://chrisizworski.com/full-moon/
+URL:https://chrisizworski.com/full-moon/
+TRANSP:TRANSPARENT
+END:VEVENT
+END:VCALENDAR

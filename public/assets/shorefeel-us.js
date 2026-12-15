@@ -75,7 +75,10 @@ window.startLegacyShoreFeel=function(){
       timeZone:'UTC',month:'short',day:'numeric',hour:'numeric',minute:'2-digit',timeZoneName:'short'
     }).format(new Date(ms)):'No verified forecast timestamp';
   }
+  function clearPlanner(){const target=$('report-forecast-mount');if(target)target.replaceChildren();}
   function setUnavailable(message){
+    clearPlanner();
+    import('/assets/shorefeel-day-planner.mjs?v=20261210-evs10').then(m=>m.mountInto($('report-forecast-mount'),{status:'unavailable',provider:'NWS',reason:message},{unit:'F'})).catch(()=>{});
     put('report-temp','No recent forecast');
     put('report-method','No measured beach-air temperature is available');
     put('report-wind','Wind unavailable');
@@ -89,7 +92,7 @@ window.startLegacyShoreFeel=function(){
     if(!li)return;
     const d=li.dataset;
     $('field-report').hidden=false;
-    current=d.slug;
+    current=d.slug;clearPlanner();
     for(const el of list)el.querySelector('button[data-select]').setAttribute('aria-pressed',String(el===li));
     put('report-name',d.name);
     put('report-place',d.city+', '+d.state+' · '+lakeLabel(d.lake));
@@ -123,12 +126,13 @@ window.startLegacyShoreFeel=function(){
           setUnavailable('The current NWS comfort calculation was not available.');return;
         }
         put('report-temp',Math.round(a.feelsLikeF)+'°F');
+        import('/assets/shorefeel-day-planner.mjs?v=20261210-evs10').then(m=>{if(!controller.signal.aborted&&current===d.slug)m.mountInto($('report-forecast-mount'),m.legacyRow('us',a));}).catch(()=>{});
         put('report-method',a.method==='NWS forecast air'?'NWS forecast air temperature':a.method+' from the NWS area forecast');
         put('report-wind',typeof a.windMph==='number'&&Number.isFinite(a.windMph)
           ?Math.round(a.windMph)+' mph'+(a.windFrom?' from '+a.windFrom:''):'Wind unavailable');
         put('report-time','NWS hourly period '+isoTime(a.asOf)+' · issued '+isoTime(a.issuedAt));
         put('report-heading',a.heading||'At the beach');
-        put('report-guide',a.guide||'Watch the wind and local beach conditions.');
+        put('report-guide','This nearby NWS area forecast is not a measurement at the beach. Wind direction is reported for the source area; shoreline-facing exposure is not independently verified.');
         const influence=a.shorelineRealFeel?.lakeEffect;
         put('report-lake-effect',influence?.explanation
           ?influence.label+'. '+influence.explanation+' The temperature above remains NWS apparent air, not a measured sand temperature.'

@@ -1,10 +1,9 @@
 (function () {
   'use strict';
+  // Background Web Push ("Watch the bridge") was removed Dec 2026: no push notifications on these tools.
+  // Browsers that had a watch are cleaned up below. In-tab page alerts live in mackinac-bridge-live.js.
   var STORE = 'mackinac:watch:v2:local';
-  var ENDPOINT = '/api/mackinac-watch';
   var riskRoot = document.getElementById('bridgeRiskStrip');
-  var watchButton = document.getElementById('bridgeWatchButton');
-  var watchNote = document.getElementById('bridgeWatchExplainer');
   var lastForecast = null;
 
   function track(action, more) {
@@ -14,19 +13,6 @@
         data: Object.assign({ action: action }, more || {})
       });
     }
-  }
-  function loadWatch() {
-    try {
-      var item = JSON.parse(localStorage.getItem(STORE) || 'null');
-      if (item && item.watchId && item.manageToken && Date.parse(item.expiresAt) > Date.now()) return item;
-    } catch (_) { /* local storage can be disabled */ }
-    return null;
-  }
-  function saveWatch(value) {
-    try {
-      if (value) localStorage.setItem(STORE, JSON.stringify(value));
-      else localStorage.removeItem(STORE);
-    } catch (_) { /* private mode */ }
   }
   function describeTime(date) {
     return new Intl.DateTimeFormat('en-US', {
@@ -88,100 +74,27 @@
     }
     if (rendered) track('risk-outlook-render', { usable_blocks: rendered });
   }
-  function supported() {
-    return 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
-  }
-  function updateWatchUI() {
-    var item = loadWatch();
-    if (!supported()) {
-      watchButton.disabled = true;
-      watchButton.textContent = 'Push not supported';
-      watchNote.textContent = 'This browser does not support background Web Push. Existing page alerts remain available where supported.';
-      return;
-    }
-    watchButton.disabled = false;
-    watchButton.textContent = item ? 'Stop watching' : 'Watch the bridge';
-    watchButton.setAttribute('aria-pressed', String(Boolean(item)));
-    if (item) {
-      watchNote.textContent = 'Background alerts are on until ' +
-        new Intl.DateTimeFormat('en-US', {
-          timeZone: 'America/Detroit', month: 'short', day: 'numeric',
-          hour: 'numeric', minute: '2-digit'
-        }).format(new Date(item.expiresAt)) +
-        ' ET. Only official restriction-level changes; up to 6 per day. Watch again to renew after 48 hours.';
-    } else {
-      watchNote.textContent = 'Get background alerts for official advisory, escort, closure and reopening changes for 48 hours, even after closing this tab. Requires notification permission.';
-    }
-  }
-  function decodeKey(key) {
-    var text = atob(String(key).replace(/-/g, '+').replace(/_/g, '/'));
-    return Uint8Array.from(text, function (c) { return c.charCodeAt(0); });
-  }
-  async function api(action, body) {
-    var result = await fetch(ENDPOINT + '?action=' + action, {
-      method: 'POST',
-      headers: { 'content-type': 'application/json' },
-      body: JSON.stringify(body),
-      cache: 'no-store'
-    });
-    var payload = await result.json();
-    if (!result.ok || !payload.ok) throw new Error(payload.message || 'Bridge watching is temporarily unavailable.');
-    return payload;
-  }
-  async function startWatch() {
-    if (!supported()) return;
-    watchButton.disabled = true;
-    watchNote.textContent = 'Enabling background notifications…';
-    try {
-      var permission = Notification.permission;
-      if (permission !== 'granted') permission = await Notification.requestPermission();
-      if (permission !== 'granted') throw new Error('Notifications were not allowed in this browser.');
-      var keyResponse = await fetch(ENDPOINT + '?action=vapid-key', { cache: 'no-store' });
-      var key = await keyResponse.json();
-      if (!keyResponse.ok || !key.ok || !key.publicKey) throw new Error('Bridge push is not configured on the server.');
-      var registration = await navigator.serviceWorker.register('/mackinac-bridge-sw.js', {
-        scope: '/mackinac-bridge-live/'
-      });
-      var subscription = await registration.pushManager.getSubscription();
-      if (!subscription) subscription = await registration.pushManager.subscribe({
-        userVisibleOnly: true, applicationServerKey: decodeKey(key.publicKey)
-      });
-      var result = await api('subscribe', { subscription: subscription.toJSON() });
-      saveWatch(result);
-      track('watch-bridge-start');
-    } catch (error) {
-      updateWatchUI();
-      watchNote.textContent = String(error.message || error);
-      track('watch-bridge-error');
-      return;
-    }
-    updateWatchUI();
-  }
-  async function stopWatch() {
-    var item = loadWatch();
-    if (!item) return updateWatchUI();
-    watchButton.disabled = true;
-    try {
-      await api('unsubscribe', { watchId: item.watchId, manageToken: item.manageToken });
-      saveWatch(null);
-      track('watch-bridge-stop');
-      var registration = await navigator.serviceWorker.getRegistration('/mackinac-bridge-live/');
-      var subscription = registration ? await registration.pushManager.getSubscription() : null;
-      if (subscription) await subscription.unsubscribe();
-    } catch (error) {
-      watchNote.textContent = 'Could not stop the watch: ' + String(error.message || error);
-      watchButton.disabled = false;
-      return;
-    }
-    updateWatchUI();
+  // A browser that subscribed before the removal still holds a push subscription and the bridge service
+  // worker. Unsubscribe it and unregister the worker once, quietly; no permission prompt is involved.
+  function retireOldWatch() {
+    try { localStorage.removeItem(STORE); } catch (_) { /* storage can be disabled */ }
+    if (!('serviceWorker' in navigator) || typeof navigator.serviceWorker.getRegistration !== 'function') return;
+    navigator.serviceWorker.getRegistration('/mackinac-bridge-live/').then(function (registration) {
+      // getRegistration returns the closest matching scope, which could be another tool's root-scoped
+      // worker. Only touch the retired bridge worker itself.
+      if (!registration) return;
+      var worker = registration.active || registration.waiting || registration.installing;
+      var ownScope = registration.scope === new URL('/mackinac-bridge-live/', location.href).href;
+      var ownScript = worker && /\/mackinac-bridge-sw\.js(?:$|\?)/.test(worker.scriptURL || '');
+      if (!ownScope || !ownScript) return;
+      var sub = registration.pushManager ? registration.pushManager.getSubscription() : Promise.resolve(null);
+      return sub.then(function (subscription) { return subscription ? subscription.unsubscribe() : null; })
+        .catch(function () { return null; })
+        .then(function () { return registration.unregister(); })
+        .then(function () { track('push-watch-retired'); });
+    }).catch(function () { /* nothing to clean up */ });
   }
   function init() {
-    if (!watchButton) return;
-    watchButton.addEventListener('click', function () {
-      if (loadWatch()) stopWatch();
-      else startWatch();
-    });
-    updateWatchUI();
     window.addEventListener('mackinac:official-data', function (event) {
       renderRisk(event.detail);
     });
@@ -190,13 +103,7 @@
         track('going-further-click', { destination: link.dataset.bridgeV2Link });
       });
     });
-    // Revalidate persisted state when the page is visited again.
-    var item = loadWatch();
-    if (item) {
-      api('status', { watchId: item.watchId, manageToken: item.manageToken })
-        .then(function (result) { if (!result?.active) { saveWatch(null); updateWatchUI(); } })
-        .catch(function () { /* temporary server outages must not wipe the watch */ });
-    }
+    retireOldWatch();
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else init();

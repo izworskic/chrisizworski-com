@@ -1,0 +1,96 @@
+/* Michigan ski natural-snow verdict layer */
+.ski-snow-verdict{margin:1.2rem 0 1.5rem;padding:clamp(1rem,2vw,1.5rem);border:1px solid #c8d5dc;border-radius:18px;background:#f7fafb;color:#182c38}
+.ski-snow-verdict h2{margin:.15rem 0 .45rem;font-size:clamp(1.35rem,2vw,1.9rem);line-height:1.15}
+.ski-snow-intro{max-width:76ch;color:#425765;margin:.3rem 0 1rem}
+.ski-snow-statusline{font-size:.9rem;color:#425765;margin:.6rem 0 1rem}
+.ski-snow-results{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,265px),1fr));gap:.85rem;align-items:stretch}
+.ski-snow-card{min-width:0;padding:1rem;border:1px solid #ccd8de;border-radius:14px;background:#fff;box-shadow:0 3px 12px rgba(16,42,58,.06);display:flex;flex-direction:column;gap:.45rem}
+.ski-snow-card-head{display:flex;justify-content:space-between;align-items:flex-start;gap:.6rem}
+.ski-snow-card h3{font-size:1.08rem;line-height:1.2;margin:.1rem 0 .2rem}
+.ski-snow-location{font-size:.76rem;letter-spacing:.06em;text-transform:uppercase;color:#5a6d78;margin:0}
+.ski-snow-grade{flex:none;display:inline-flex;align-items:center;justify-content:center;padding:.28rem .58rem;border-radius:999px;font-size:.76rem;font-weight:800;letter-spacing:.04em;border:1px solid #6a7b85;background:#edf1f3;color:#263b47}
+.ski-snow-go .ski-snow-grade{background:#e2f3e9;border-color:#458461;color:#175b37}
+.ski-snow-caution .ski-snow-grade{background:#fff2d9;border-color:#b98a34;color:#714a0b}
+.ski-snow-no-go .ski-snow-grade{background:#fbe8e5;border-color:#b65d52;color:#8a2e27}
+.ski-snow-unverified .ski-snow-grade{background:#edf0f2;border-color:#82919a;color:#3d505b}
+.ski-snow-status{font-weight:750;margin:.15rem 0 0}
+.ski-snow-explanation{font-size:.9rem;line-height:1.45;color:#3e535f;margin:0}
+.ski-snow-metrics{display:grid;grid-template-columns:1fr;gap:.5rem;margin:.25rem 0}
+.ski-snow-metrics div{display:grid;grid-template-columns:minmax(6.8rem,.8fr) minmax(0,1.4fr);gap:.55rem;padding-top:.45rem;border-top:1px solid #e3e9ec}
+.ski-snow-metrics dt{font-size:.78rem;font-weight:700;color:#536773}
+.ski-snow-metrics dd{font-size:.84rem;line-height:1.35;margin:0;overflow-wrap:anywhere}
+.ski-snow-operator-claim{font-size:.86rem;padding:.55rem .65rem;background:#f1f5f6;border-left:3px solid #748995;margin:.1rem 0}
+.ski-snow-operator-claim span{color:#566b77}
+.ski-snow-manmade{font-size:.9rem;font-weight:800;padding:.65rem .7rem;background:#fff1d9;border:1px solid #d5a44d;border-radius:9px;color:#66420b;margin:.1rem 0}
+.ski-snow-source-times{display:grid;gap:.22rem;margin:.2rem 0;padding:.6rem 0;border-top:1px solid #e3e9ec;border-bottom:1px solid #e3e9ec;color:#5b6e79;font-size:.72rem;line-height:1.35}
+.ski-snow-links{font-size:.78rem;line-height:1.55;margin-top:.1rem;overflow-wrap:anywhere}
+.ski-snow-card-link{font-weight:750;margin-top:.25rem}
+.ski-snow-attribution{font-size:.7rem;color:#5f7079;margin:auto 0 0;padding-top:.4rem}
+.ski-snow-fixture-banner{padding:.65rem .8rem;background:#fff1d9;border:1px solid #d5a44d;border-radius:9px;color:#63420f;font-size:.88rem}
+.ski-snow-unavailable{padding:.85rem;border:1px solid #c7d1d7;border-radius:10px;background:#fff;color:#425765}
+@media(max-width:390px){.ski-snow-verdict{padding:.8rem;border-radius:13px}.ski-snow-card{padding:.8rem}.ski-snow-metrics div{grid-template-columns:6.4rem minmax(0,1fr);gap:.4rem}.ski-snow-links{font-size:.75rem}}
+
+.ski-snow-stale-note{font-size:.8rem;font-weight:700;color:#784b12;background:#fff5e4;border-left:3px solid #c28a36;padding:.45rem .6rem;margin:.1rem 0}
+
+.ski-snow-results[data-count="1"]{grid-template-columns:minmax(0,1fr)}
+
+/* Put the natural-snow decision above the fold on narrow phones, without
+   concealing the source separation, safety qualification or fixture label. */
+@media(max-width:650px){
+  .hero:has(+ [data-ski-snow-verdict]){padding:4px 0 0;gap:4px}
+  .hero:has(+ [data-ski-snow-verdict]) h1{font-size:clamp(1.5rem,5.8vw,2rem);line-height:1.12;margin:3px 0 5px}
+  .hero:has(+ [data-ski-snow-verdict]) .lede{font-size:.95rem;line-height:1.4}
+  [data-ski-snow-verdict].ski-snow-verdict{margin:10px 0 16px;padding:.75rem}
+  [data-ski-snow-verdict] h2{font-size:1.18rem;line-height:1.2;margin:3px 0 5px}
+  [data-ski-snow-verdict] .ski-snow-intro{font-size:.92rem;line-height:1.4;margin:4px 0 8px}
+  [data-ski-snow-verdict] .ski-snow-statusline{font-size:.85rem;line-height:1.4;margin:6px 0 8px}
+  [data-ski-snow-verdict] .ski-snow-statusline p{margin:4px 0}
+  [data-ski-snow-verdict] .ski-snow-fixture-banner{padding:6px 8px;font-size:.84rem;line-height:1.35}
+  [data-ski-snow-verdict] .ski-snow-card{padding:.75rem}
+}
+
+/* Supplemental resort planning context follows the primary snowpack answer. */
+.ski-snow-resort-context{margin:0 0 1rem;max-width:900px}
+.ski-snow-resort-context .answer{margin:0 0 .5rem;background:#e9f2f5;border-left:4px solid #38738a;padding:.75rem 1rem;border-radius:0 8px 8px 0}
+
+/* An evidence dashboard rather than a second page title and long unindexed list. */
+.hero:has(+ [data-ski-snow-verdict]) h1{font-size:clamp(1.65rem,3.15vw,2.65rem);max-width:960px}
+.ski-snow-navigator{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.5rem 1rem;margin:0 0 .75rem;padding:.6rem .75rem;border:1px solid #c8d5dc;background:#eaf2f5;border-radius:10px}
+.ski-snow-counts{display:flex;flex-wrap:wrap;gap:.25rem .75rem;margin:0;color:#274857;font-size:.8rem;font-weight:650}
+.ski-snow-counts strong{font-size:1.05rem;font-variant-numeric:tabular-nums}
+.ski-snow-jump{display:flex;align-items:center;gap:.5rem;color:#274857;font-size:.85rem;font-weight:700;min-width:0}
+.ski-snow-jump select{max-width:100%;min-width:0;min-height:44px;padding:6px 10px;border:1px solid #829ca9;border-radius:7px;background:#fff;color:#182c38;font:inherit}
+.ski-snow-card{border-top:3px solid #82919a;scroll-margin-top:16px}
+.ski-snow-go{border-top-color:#458461}
+.ski-snow-caution{border-top-color:#b98a34}
+.ski-snow-no-go{border-top-color:#b65d52}
+.ski-snow-card:focus{outline:3px solid #075b83;outline-offset:3px}
+@media(min-width:1000px){[data-ski-snow-hub] .ski-snow-results{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:650px){
+ .hero:has(+ [data-ski-snow-verdict]) h1{font-size:clamp(1.5rem,5.8vw,2rem)}
+ .ski-snow-navigator{padding:.45rem .55rem;gap:.3rem;margin-bottom:.55rem}
+ .ski-snow-counts{font-size:.72rem;gap:.15rem .6rem}
+ .ski-snow-counts strong{font-size:.85rem}
+ .ski-snow-jump{width:100%;font-size:.78rem}
+ .ski-snow-jump select{flex:1;width:0}
+}
+
+/* Keep decision evidence visible; disclose full source timestamps and citations on demand. */
+.ski-snow-source-age{display:flex;flex-wrap:wrap;gap:.25rem .5rem;margin:.05rem 0;color:#526975;font-size:.76rem;line-height:1.35}
+.ski-snow-source-age span{display:inline-block;padding:.2rem .4rem;border-radius:5px;background:#f0f5f7;font-variant-numeric:tabular-nums}
+.ski-snow-provenance{margin-top:.05rem;border-top:1px solid #e3e9ec}
+.ski-snow-provenance summary{display:flex;align-items:center;gap:.5rem;min-height:44px;cursor:pointer;list-style:none;color:#155a77;font-size:.82rem;font-weight:750}
+.ski-snow-provenance summary::-webkit-details-marker{display:none}
+.ski-snow-provenance summary::after{content:'+';margin-left:auto;font-size:1.1rem;line-height:1}
+.ski-snow-provenance[open] summary::after{content:'−'}
+.ski-snow-provenance summary:focus-visible{outline:3px solid #075b83;outline-offset:2px;border-radius:4px}
+.ski-snow-provenance .ski-snow-source-times{margin:0;padding:.45rem 0;border-top:1px solid #e3e9ec}
+.ski-snow-provenance .ski-snow-links{padding:.15rem 0 .55rem}
+.ski-snow-jump select{flex:1 1 11rem;width:auto}
+.ski-snow-results[data-count="1"] .ski-snow-metrics{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:1rem}
+.ski-snow-results[data-count="1"] .ski-snow-metrics div{grid-template-columns:minmax(8rem,.7fr) minmax(0,1.3fr)}
+@media(max-width:650px){
+ .ski-snow-jump select{flex:1 1 10rem;width:auto;min-width:0}
+ .ski-snow-results[data-count="1"] .ski-snow-metrics{grid-template-columns:minmax(0,1fr)}
+ .ski-snow-results[data-count="1"] .ski-snow-metrics div{grid-template-columns:minmax(6.4rem,.8fr) minmax(0,1.2fr)}
+}

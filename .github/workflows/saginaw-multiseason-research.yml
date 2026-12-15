@@ -1,0 +1,80 @@
+name: Saginaw multi-season arrival research
+on:
+  push:
+    branches: [research/saginaw-seasonal-evidence-20261214]
+    paths: ['.github/workflows/saginaw-multiseason-research.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  acquire:
+    strategy:
+      fail-fast: false
+      max-parallel: 6
+      matrix:
+        start: ['2023-05-15', '2023-06-12', '2023-07-10', '2023-08-14', '2023-09-11', '2023-10-09', '2024-05-13', '2024-06-10', '2024-07-15', '2024-08-12', '2024-09-09', '2024-10-14']
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Acquire fixed consecutive NOAA dates
+        env:
+          START: ${{ matrix.start }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p extracts
+          export OUT="$PWD/extracts"
+          node -e 'const s=Date.parse(process.env.START+"T00:00:00Z");for(let i=0;i<7;i++)console.log(new Date(s+i*86400000).toISOString().slice(0,10))' | while read -r day; do
+            year="${day:0:4}"
+            url="https://noaaocm.blob.core.windows.net/ais/csv2/csv${year}/ais-${day}.csv.zst"
+            temp="$(mktemp -d)"
+            if curl --fail --silent --show-error --connect-timeout 15 --max-time 160 --max-filesize 400000000 --retry 1 -o "$temp/day.csv.zst" "$url" && node scripts/extract-saginaw-noaa.mjs "$temp/day.csv.zst" "$temp/points.ndjson"; then
+              sha="$(sha256sum "$temp/day.csv.zst" | cut -d' ' -f1)"
+              node -e 'const [date,url,archiveSha256]=process.argv.slice(1);console.log(JSON.stringify({date,url,archiveSha256}))' "$day" "$url" "$sha" > "$OUT/$day.source.json"
+              mv "$temp/points.ndjson" "$OUT/$day.ndjson"
+            else printf '%s acquisition failed\n' "$day" >> "$OUT/${START}-failures.txt"; fi
+            rm -rf "$temp"
+          done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: saginaw-multiseason-${{ matrix.start }}
+          path: extracts/
+          if-no-files-found: error
+          retention-days: 30
+  aggregate:
+    needs: acquire
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: saginaw-multiseason-*
+          path: extracts
+          merge-multiple: true
+      - name: Reconstruct and benchmark with 2025 holdout
+        run: |
+          set -euo pipefail
+          node --test tests/saginaw-multiseason-model.test.js tests/saginaw-continuous-cohort.test.js tests/saginaw-visit-association.test.js
+          mkdir -p research-output
+          node scripts/analyze-saginaw-multiseason.cjs extracts research-output
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: saginaw-multiseason-report
+          path: research-output/
+          if-no-files-found: error
+          retention-days: 30

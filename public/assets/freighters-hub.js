@@ -38,7 +38,24 @@
       shoreText:"Start at the museum viewing platform at Lock 3, or compare Lock 7 and Port Colborne on the canal guide."},
     seaway: {name:"St. Lawrence Seaway", shore:"/st-lawrence-seaway/", location:"Eisenhower Lock or Iroquois Point",
       track:"Follow recent ship reports along the Montreal to Lake Ontario corridor on the Seaway tool.",
-      shoreText:"Compare documented public viewing locations on both sides of the river, then check access and ship reports."}
+      shoreText:"Compare documented public viewing locations on both sides of the river, then check access and ship reports."},
+    toledo: {name:"Toledo / Maumee River", shore:"/toledo-freighter-watch/", location:"Middlegrounds Metropark",
+      track:"Check Toledo’s own recent vessel reports and river landmarks. A report is not a promised arrival.",
+      shoreText:"Compare public riverfront viewing spots on the Toledo guide and check report times before leaving."},
+    marquette: {name:"Marquette Upper Harbor", shore:"/marquette-ore-dock/", location:"Presque Isle Park entrance off Lakeshore Boulevard",
+      track:"Check recent ore boat reports near the working Upper Harbor dock. A nearby report does not confirm loading or an arrival.",
+      shoreText:"Look south across Upper Harbor from the public Presque Isle Park entrance, not from the industrial dock or the historic Lower Harbor dock. Confirm park access before visiting."},
+    twoharbors: {name:"Two Harbors / Agate Bay", shore:"/two-harbors-ore-dock/", location:"Agate Bay public waterfront",
+      track:"Check recent vessel reports around the working ore docks, camera links and harbor approaches. The guide does not provide a confirmed arrival time.",
+      shoreText:"Look across Agate Bay toward the ore docks from the DNR public waterfront. Check access before visiting; stay off industrial property."}
+,
+    thunderbay: {name:"Thunder Bay",shore:"/thunder-bay-freighter-watch/",location:"Lorne Allard Fisherman's Park",track:"Check recent reported commercial positions in the port area and vessels reporting Thunder Bay as destination.",shoreText:"Choose Lorne Allard Fisherman's Park for the working waterfront or Prince Arthur’s Landing for a harbor panorama. Check public access before going."}
+,
+    hamilton: {name:"Hamilton / Burlington Canal",shore:"/hamilton-freighter-watch/",location:"Hamilton-side Canal Pier",track:"Check recent commercial ship reports near the lift bridge and around the harbour, with the official HOPA vessel schedule.",shoreText:"Choose the Hamilton-side Canal Pier for the lift bridge or Copps Pier Park for the harbour. Check the current public access notice."}
+,
+    milwaukee: {name:"Milwaukee / Lake Michigan",shore:"/milwaukee-freighter-watch/",location:"Lakeshore State Park",track:"Check recent commercial reports in the harbor or nearby Lake Michigan, declared Milwaukee destinations and the official port tracker.",shoreText:"Choose Lakeshore State Park for downtown views or South Shore Park for the southern waterfront. Check harbor cameras and use only public viewing locations."}
+,
+    greenbay: {name:"Green Bay / Fox River",shore:"/green-bay-freighter-watch/",location:"CityDeck",track:"Compare recent Fox River and southern bay commercial positions, declared Green Bay destinations and the official port arrival board.",shoreText:"Choose CityDeck for downtown river views; check seasonal closure notices before visiting Metro Boat Launch. The river-mouth webcam is an alternative when access is uncertain."}
   };
   const aliases = {
     soo:["soo","soo locks","sault ste marie","st marys river"], duluth:["duluth","superior","canal park","duluth ship canal"],
@@ -47,7 +64,10 @@
     mackinac:["mackinac","mackinaw city","st ignace"], calumet:["calumet","chicago","95th street","calumet park"],
     cuyahoga:["cuyahoga","cleveland","scranton flats","wendy park","rivergate park","heritage park"],
     welland:["welland","st catharines","thorold","lock 3","lock 7","port colborne","niagara"],
-    seaway:["st lawrence","seaway","eisenhower lock","iroquois point","massena","montreal"]
+    seaway:["st lawrence","seaway","eisenhower lock","iroquois point","massena","montreal"],
+    toledo:["toledo","maumee","middlegrounds metropark"],
+    marquette:["marquette","marquette upper harbor","presque isle park marquette","presque isle park"],
+    twoharbors:["two harbors","agate bay","two harbors ore docks"], thunderbay:["thunder bay","lorne allard fisher man s park","lorne allard","prince arthur s landing","fisherman s park"], hamilton:["hamilton","hamilton harbour","hamilton harbor","burlington canal","burlington lift bridge","burlington canal lift bridge","copps pier park"], milwaukee:["milwaukee","milwaukee harbor","milwaukee harbour","jones island","lakeshore state park","south shore park"], greenbay:["green bay","fox river","lower fox river","citydeck","city deck","metro boat launch"]
   };
   const normalize = value => String(value).normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim();
   function matchingPlaces(value) {

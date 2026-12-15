@@ -63,20 +63,46 @@
 
   // Bridge. The advisory matters more than the wind speed, because the Authority's own restriction
   // is what actually stops a trailer crossing.
-  get("/api/mackinac").then(function (m) {
+  // Only a verified Authority check inside its 6-minute window counts (the /mackinac-bridge-live/ rule):
+  // verified, checked no more than 60 s ahead, and now <= min(fresh_until, checked + 6 min). The card
+  // turns "unconfirmed" by itself when that window ends, and re-checks when the tab comes back into view
+  // (background tabs throttle timers). Nearby wind is off the bridge and never stands in for the status.
+  var bridgeTimer = null;
+  function bridgeUntil(off, now) {
+    var v = off && off.verification;
+    if (!off || off.available !== true || !v || v.state !== "verified") return null;
+    var checked = Date.parse(v.checked_at);
+    if (!isFinite(checked) || checked > now + 60000) return null;
+    var until = checked + 6 * 60000, stated = Date.parse(v.fresh_until);
+    if (isFinite(stated)) until = Math.min(until, stated);
+    return now <= until ? { checked: checked, until: until } : null;
+  }
+  function renderBridge(m) {
     var off = m && m.official;
     var wind = m && m.current_wind ? m.current_wind : null;
-    var mph = wind && wind.speed_mph != null ? Math.round(wind.speed_mph) : null;
-    if (off && off.available && off.title) {
-      var restrictive = /warning|restrict|closed|advisory/i.test(off.title);
+    var mph = wind && typeof wind.wind_mph === "number" && isFinite(wind.wind_mph) && !wind.stale ? Math.round(wind.wind_mph) : null;
+    var station = wind && wind.station_name ? String(wind.station_name) : "a nearby station";
+    var windNote = mph != null ? " Nearby wind at " + station + ", not on the bridge, is about " + mph + " mph." : "";
+    var check = bridgeUntil(off, Date.now());
+    clearTimeout(bridgeTimer);
+    if (check && off.title) {
+      var restrictive = off.level !== "open";
+      var at = new Intl.DateTimeFormat("en-US", { hour: "numeric", minute: "2-digit", timeZone: "America/Detroit" }).format(check.checked);
       setState("bridge", restrictive ? "watch" : "go", restrictive ? off.title.toLowerCase() : "open",
-        (off.message ? String(off.message).slice(0, 190) : off.title) +
-        (mph != null ? " Wind at the bridge is about " + mph + " mph." : ""));
+        (off.message ? String(off.message).slice(0, 190) : off.title) + " Verified with the Bridge Authority at " + at + "." + windNote);
+      bridgeTimer = setTimeout(function () { renderBridge(m); }, Math.max(0, check.until - Date.now()) + 250);
       return;
     }
-    if (mph == null) return out("bridge", "Could not read bridge conditions just now.");
-    setState("bridge", mph >= 35 ? "watch" : "go", mph >= 35 ? "high wind" : "no advisory",
-      "No restriction posted. Wind at the bridge is about " + mph + " mph.");
+    setState("bridge", "watch", "unconfirmed",
+      "Current bridge status unconfirmed. Check the Bridge Authority before crossing." + windNote);
+  }
+  get("/api/mackinac").then(function (m) {
+    renderBridge(m);
+    var recheck = function () { if (document.visibilityState !== "hidden") renderBridge(m); };
+    if (document.addEventListener) {
+      document.addEventListener("visibilitychange", recheck);
+      window.addEventListener("pageshow", recheck);
+    }
   }).catch(function () { out("bridge", "Could not reach the bridge feed just now."); });
 
   // Water. One number that answers "can I get a boat out", taken from the roughest reporting buoy,

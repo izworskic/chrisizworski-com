@@ -17,7 +17,22 @@
  let current=null,lake='All',query='',controller=null,map=null,mapReady=false,markers=new Map(),tilesLoaded=false,tileErrors=0;
  function time(s){const t=Date.parse(s||'');return Number.isFinite(t)?new Intl.DateTimeFormat('en-CA',
   {timeZone:'America/Toronto',month:'short',day:'numeric',hour:'numeric',minute:'2-digit',timeZoneName:'short'}).format(new Date(t)):'Time unavailable';}
- function unavailable(reason){
+ function clearPlanner(){const target=$('report-forecast-mount');if(target)target.replaceChildren();}
+ function renderForecast(row,signal,slug){
+  return import('/assets/shorefeel-day-planner.mjs?v=20261210-evs10').then(m=>{
+   if(signal.signal.aborted||current!==slug)return;
+   m.mountInto($('report-forecast-mount'),row,{unit:'C'});
+  }).catch(error=>{
+   if(signal.signal.aborted||current!==slug)return;
+   const target=$('report-forecast-mount');
+   if(target){target.textContent='Forecast display unavailable. Use the official weather and beach notices.';target.dataset.status='unavailable';}
+   console.error('ShoreFeel Canada forecast display failed:',String(error));
+  });
+ }
+ function unavailable(reason,signal,slug){
+  if(signal.signal.aborted||current!==slug)return;
+  clearPlanner();
+  renderForecast({status:'unavailable',provider:'ECCC',reason},signal,slug);
   tell('report-temp','Forecast unavailable');
   tell('report-method','No recent, sufficiently close ECCC hourly forecast');
   tell('report-wind','Wind unavailable');
@@ -29,7 +44,7 @@
  }
  function show(li){
   if(!li)return;
-  const d=li.dataset;current=d.slug;
+  const d=li.dataset;current=d.slug;clearPlanner();
    $('field-report').hidden=false;
   for(const x of list)x.querySelector('button[data-select]').setAttribute('aria-pressed',String(x===li));
   tell('report-name',d.name);tell('report-place','Ontario · Lake '+d.lake);
@@ -45,26 +60,39 @@
   link('report-detail','/great-lakes-beaches/canada/'+d.slug+'/','Read the complete field note');
   if(controller)controller.abort();
   const signal=new AbortController();controller=signal;
+  const target=$('report-forecast-mount');
+  if(target){target.textContent='Checking the nearby ECCC hourly forecast.';target.dataset.status='loading';}
   fetch('/api/shorefeel-ca?beach='+encodeURIComponent(d.slug),{signal:signal.signal,headers:{Accept:'application/json'}})
    .then(r=>{if(!r.ok)throw new Error('ECCC proxy unavailable');return r.json();})
    .then(a=>{
     if(signal.signal.aborted||current!==d.slug)return;
-    if(a.status!=='forecast-based'||a.beach!==d.slug){unavailable(a.reason);return;}
-    if(typeof a.apparentC!=='number'||!Number.isFinite(a.apparentC)){unavailable('No valid ECCC temperature value.');return;}
+    if(a.status!=='forecast-based'||a.beach!==d.slug){unavailable(a.reason,signal,d.slug);return;}
+    if(typeof a.apparentC!=='number'||!Number.isFinite(a.apparentC)){unavailable('No valid ECCC temperature value.',signal,d.slug);return;}
     tell('report-temp',Math.round(a.apparentC)+'°C');
     tell('report-method',a.method+' · '+Math.round(a.apparentC*9/5+32)+'°F');
     tell('report-wind',typeof a.windKmh==='number'&&Number.isFinite(a.windKmh)
        ?Math.round(a.windKmh)+' km/h'+(a.windDirection?' from '+a.windDirection:''):'Wind unavailable');
     tell('report-time',(a.isUpcoming?'Upcoming ECCC hour ':'ECCC hour ')+time(a.validAt));
-    tell('report-heading',a.heading||'On the shore');tell('report-guide',a.note||'The wind is worth watching at the waterline.');
+    tell('report-heading','Local shoreline context');tell('report-guide','This nearby ECCC city-area forecast is not a measurement at the beach. Wind direction is reported for the source area; shoreline-facing exposure is not independently verified.');
     const influence=a.shorelineRealFeel?.lakeEffect;
     tell('report-lake-effect',influence?.explanation
       ?influence.label+'. '+influence.explanation+' The primary temperature remains ECCC forecast comfort, not a beach thermometer.'
       :'No nearby NOAA offshore water sample verified; actual shoreline warming or cooling remains unknown.');
+    // Normalize the legacy response in the owning module and guard the async result
+    // against the selected shoreline and request generation.
+    import('/assets/shorefeel-day-planner.mjs?v=20261210-evs10').then(m=>{
+     if(signal.signal.aborted||current!==d.slug)return;
+     m.mountInto($('report-forecast-mount'),m.legacyRow('ca',a),{unit:'C'});
+    }).catch(error=>{
+     if(signal.signal.aborted||current!==d.slug)return;
+     const target=$('report-forecast-mount');
+     if(target){target.textContent='Forecast display unavailable. Use the official weather and beach notices.';target.dataset.status='unavailable';}
+     console.error('ShoreFeel Canada forecast module failed:',String(error));
+    });
     tell('report-scope','ECCC forecast for '+a.forecastPlace+' about '+a.forecastDistanceKm+
       ' km from this shoreline. This is not an on-sand air measurement or calibrated coastal correction. Beach water test results and safety flags have not been checked.');
    })
-   .catch(e=>{if(e.name!=='AbortError'&&current===d.slug)unavailable('ECCC weather could not be reached. Use the official park and beach health links.');});
+   .catch(e=>{if(e.name!=='AbortError'&&current===d.slug)unavailable('ECCC weather could not be reached. Use the official park and beach health links.',signal,d.slug);});
   if(mapReady&&markers.has(d.slug)){
     for(const [slug,p]of markers){const e=p.getElement()?.querySelector('.shore-marker');if(e)e.classList.toggle('selected',slug===d.slug);}
     // Do not open a popup from the beach list: it obscures mobile pinch gestures.
@@ -74,6 +102,7 @@
   if(window.va)window.va('event',{name:'ShoreFeel Canada Beach Select',data:{beach:d.slug,lake:d.lake}});
  }
  function handoff(){
+  clearPlanner();
   if(controller)controller.abort();
   current=null;
   tell('report-name','Lake Michigan: the U.S. shoreline');

@@ -6,14 +6,19 @@
 <title>Soo Locks Schedule Today: Ships &amp; Map | Chris Izworski</title>
 <meta name="description" content="What ships are in the Soo Locks today: schedule sources, the boat hotline, a live AIS map, webcams, and Sault Ste. Marie locks visitor hours.">
 <link rel="canonical" href="https://chrisizworski.com/soo-locks/">
+<meta name="robots" content="max-image-preview:large">
 <meta property="og:title" content="Soo Locks Ship Schedule Today and Live Vessel Map">
 <meta property="og:description" content="Open today's named-vessel passage list, see the live AIS map, and plan a Soo Locks visit.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://chrisizworski.com/soo-locks/">
 <meta name="twitter:card" content="summary_large_image">
-<meta property="og:image" content="https://chrisizworski.com/soo-locks/og-card.png">
-<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
-<meta name="twitter:image" content="https://chrisizworski.com/soo-locks/og-card.png">
+<meta property="og:image" content="https://chrisizworski.com/assets/visual-discovery/soo-locks-social.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Historic photograph of Burns Harbor and John J. Boland waiting at the Soo Locks on May 30, 2012; USACE photo by Michelle Hill.">
+<meta name="twitter:image" content="https://chrisizworski.com/assets/visual-discovery/soo-locks-social.jpg">
+<meta name="twitter:image:alt" content="Historic photograph of Burns Harbor and John J. Boland waiting at the Soo Locks on May 30, 2012; USACE photo by Michelle Hill.">
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="manifest" href="/site.webmanifest">
@@ -53,11 +58,33 @@
       "author": {
         "@id": "https://chrisizworski.com/#person"
       },
-      "dateModified": "2026-12-02",
+      "dateModified": "2026-12-13",
       "inLanguage": "en-US",
       "publisher": {
         "@id": "https://chrisizworski.com/#person"
+      },
+      "primaryImageOfPage": {
+        "@id": "https://chrisizworski.com/soo-locks/#primaryimage"
       }
+    },
+    {
+      "@type": "ImageObject",
+      "@id": "https://chrisizworski.com/soo-locks/#primaryimage",
+      "url": "https://chrisizworski.com/assets/visual-discovery/soo-locks-discover.jpg",
+      "contentUrl": "https://chrisizworski.com/assets/visual-discovery/soo-locks-discover.jpg",
+      "width": 1200,
+      "height": 675,
+      "caption": "Historic photograph of Burns Harbor and John J. Boland waiting at the Soo Locks on May 30, 2012; USACE photo by Michelle Hill.",
+      "creator": {
+        "@type": "Person",
+        "name": "Michelle Hill"
+      },
+      "copyrightHolder": {
+        "@type": "Organization",
+        "name": "U.S. Army Corps of Engineers, Detroit District"
+      },
+      "copyrightNotice": "Public domain U.S. federal work; source also lists CC BY-SA 2.0.",
+      "representativeOfPage": true
     },
     {
       "@type": "Place",
@@ -263,6 +290,7 @@ figure.fig.hero{margin:6px 0 28px}
 <meta name="twitter:title" content="Soo Locks Schedule Today: Ships &amp; Map | Chris Izworski">
 <meta name="twitter:description" content="What ships are in the Soo Locks today: schedule sources, the boat hotline, a live AIS map, webcams, and Sault Ste. Marie locks visitor hours.">
 <style>/* WCAG AA contrast and link-identification fixes found by axe-core, 2026-11-22. */.breadcrumb,.breadcrumb a,.footer{color:#6b6b6b}.map-caption,figure.fig figcaption{color:#5f5f5f}.stat-box .lbl,.stat-box .extra{color:#666}.photo-credit,.field-camera .camera-out,.field-camera .camera-credit{opacity:1;color:#5f5f5f}p>a:not([class]),.footer a{text-decoration:underline;text-underline-offset:2px}</style>
+<link rel="stylesheet" href="/assets/freighter-watch.css?v=20261213-locks">
 </head>
 <body data-analytics-page="soo-locks">
 <div class="header"><p class="site-title"><a href="/">Chris Izworski</a></p></div>
@@ -286,6 +314,32 @@ figure.fig.hero{margin:6px 0 28px}
   <h2 id="soo-next-ship-heading">Checking which ship is heading for the locks&hellip;</h2>
   <div id="sooNextBody"><p>This reads the latest AIS reports along the St. Marys River, from Whitefish Bay to DeTour, and estimates when each approaching ship should reach the locks. If it does not load, use the <a href="#live-vessel-activity">live vessel map</a> or the sources below.</p></div>
 </section>
+
+<div id="soo-watchlist" data-no-ads>
+  <details id="my-ships" class="fleet" hidden data-no-ads>
+    <summary>My ships at the Soo <span id="fleet-count"></span></summary>
+    <div class="fleet-body">
+      <p>Matches full names in St. Marys River reports. Check the MMSI to confirm identity.</p>
+      <div id="sooWatchSaved"><ul id="fleet-list"></ul></div>
+      <p id="fleet-state" role="status"></p>
+      <details class="fleet-options">
+        <summary>Pick a ship from recent reports</summary>
+        <div id="sooWatchNearby"></div>
+      </details>
+      <form id="fleet-form">
+        <label for="fleet-name">Watch up to eight ship names on this device</label>
+        <input type="text" id="fleet-name" required maxlength="64" autocomplete="off" placeholder="Full ship name" list="fleet-names">
+        <datalist id="fleet-names"></datalist>
+        <button type="submit">Watch ship</button>
+      </form>
+      <p id="fleet-feedback" role="status"></p>
+      <details class="fleet-options"><summary>Popular freighters</summary><div id="sooWatchQuick"></div></details>
+      <p><a href="/great-lakes-freighter-tracking/#my-ships" data-track-tool="ship-tracker" data-placement="soo-saved-watch">Check my ships across all five lakes →</a></p>
+      <p>A missing report doesn’t tell us where a ship is. Saved names stay in this browser.</p>
+      <button type="button" id="fleet-clear" hidden>Clear watch list</button>
+    </div>
+  </details>
+</div>
 
 <section class="lock-watch" id="soo-lock-watch" aria-labelledby="soo-lock-watch-title" data-no-ads>
   <div class="lw-head">
@@ -549,8 +603,8 @@ figure.fig.hero{margin:6px 0 28px}
 
 
 <figure class="fig">
-  <img src="/assets/soo-locks/saltie.jpg" alt="Great Lakes freighters waiting their turn above the Soo Locks" width="1024" height="1024" loading="lazy">
-<p class="photo-credit">Freighters waiting their turn above the locks. Photograph by U.S. Army Corps of Engineers Detroit District, public domain, via <a href="https://commons.wikimedia.org/wiki/File:Waiting_their_turn_(7314835000).jpg" rel="noopener nofollow">Wikimedia Commons</a>.</p>
+  <img src="/assets/soo-locks/saltie.jpg" alt="Historic photograph of Burns Harbor and John J. Boland waiting at the Soo Locks on May 30, 2012; USACE photo by Michelle Hill." width="1024" height="1024" loading="lazy">
+<p class="photo-credit">Historic photograph of Burns Harbor and John J. Boland waiting their turn above the locks on May 30, 2012. Photograph by Michelle Hill, U.S. Army Corps of Engineers Detroit District; public domain, via <a href="https://commons.wikimedia.org/wiki/File:Waiting_their_turn_(7314835000).jpg" rel="noopener nofollow">Wikimedia Commons</a>.</p>
   <figcaption>An oceangoing saltie at the Soo. Salties are limited to roughly 740 feet by St. Lawrence Seaway lock dimensions and typically show ocean wear and salt staining on the hull. Cargoes are mixed: steel coils, grain, project cargo.</figcaption>
 </figure>
 
@@ -733,6 +787,10 @@ figure.fig.hero{margin:6px 0 28px}
 <script defer src="/assets/field-camera.js"></script>
 <section aria-label="How this tool was built" style="max-width:900px;margin:28px auto;padding:18px;overflow-wrap:anywhere"><p><a href="https://izworskic.github.io/projects/#soo-locks-method">See how channel distance becomes an arrival window</a>, with a worked example and public code. Built by <a href="https://chrisizworski.com/chris-izworski/">Chris Izworski</a>.</p></section>
 <section aria-labelledby="soo-visit-companions" style="max-width:900px;margin:26px auto;padding:18px;border:1px solid #cbdad0;border-radius:8px"><h2 id="soo-visit-companions">Plan a visit around actual vessel activity</h2><p><a href="/soo-locks/plan-your-visit/">Plan your Soo Locks visit</a> with the official Visitor Center season, parking and realistic 45-, 90- and 180-minute itineraries. Or compare <a href="/great-lakes-ship-watching-spots/">Great Lakes freighter-watching viewpoints</a> for a broader shore trip.</p><p>Driving north from Lower Michigan via I-75? <a href="/mackinac-bridge-tolls/">Estimate the Mackinac Bridge toll for your vehicle and return trip</a> before heading to Sault Ste. Marie.</p></section>
+<script defer src="/assets/ciz-memory.js"></script>
+<script defer src="/assets/soo-watchlist-engine.js"></script>
+<script defer src="/assets/freighter-watch.js?v=20261213-locks"></script>
+<script defer src="/assets/soo-watchlist.js?v=20261213-locks"></script>
 <script defer src="/assets/lock-ship-art.js?v=20261019-ships"></script>
 <script defer src="/assets/soo-lock-sim.js?v=20261019-ships"></script>
 </body>

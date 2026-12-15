@@ -34,11 +34,19 @@ const add=(name,points,ok,detail='')=>checks.push({name,points,earned:ok?points:
 add('Statewide region roster is real and grounded',5,
   REGION_KEYS.every((k)=>regionsConfig.includes(`key: '${k}'`))&&regionsConfig.includes('OUT_OF_SCOPE_NOTE')&&regionsConfig.includes('legacyCorridor: true')
 );
-add('Statewide index is lightweight and map-first (owner-approved)',6,
-  ['id="state-map"','id="region-list"','map-legend'].every(x=>indexPage.includes(x))
-  &&/<p class="lede">[\s\S]*?<\/p>\s*<section class="panel" aria-labelledby="map-title">/.test(indexPage)
+const ledeEnd=indexPage.indexOf('</p>',indexPage.indexOf('<p class="lede">'));
+const decisionStart=indexPage.indexOf('<section class="panel route-break-tool"');
+const decisionForm=indexPage.indexOf('id="route-break-form"');
+const decisionEnd=indexPage.indexOf('</section>',decisionStart);
+const mapStart=indexPage.indexOf('<section class="panel" aria-labelledby="map-title">');
+const stateMap=indexPage.indexOf('id="state-map"');
+const decisionFirst=ledeEnd>=0&&decisionStart>ledeEnd&&decisionForm>decisionStart&&decisionEnd>decisionForm&&mapStart>decisionEnd&&stateMap>mapStart;
+add('Decision-first DNR corridor check; statewide map preserved',6,
+  ['id="state-map"','id="region-list"','map-legend','id="route-break-form"'].every(x=>indexPage.includes(x))
+  &&decisionFirst
   &&(indexPage.match(/id="state-map"/g)||[]).length===1
-  &&['sled-watchlist','snow-town-query','compare-form','region-list'].every(id=>indexPage.indexOf('id="'+id+'"')>indexPage.indexOf('id="state-map"'))
+  &&(indexPage.match(/id="route-break-form"/g)||[]).length===1
+  &&['sled-watchlist','snow-town-query','compare-form','region-list'].every(id=>indexPage.indexOf('id="'+id+'"')>stateMap)
   &&(indexJs.includes("fetch('/api/snowmobile')")||indexJs.includes("fetch('/api/snowmobile',"))&&buildRegion.includes('function regionSummary')&&!api.includes('regions:regionResults')
 );
 add('Two-mode API: statewide summary vs single-region detail',6,
@@ -64,8 +72,14 @@ add('Rain/thaw client semantics are explicit',5,regionJs.includes('rainSignal===
 add('Current official DNR closure feed is normalized; reroute feed is discoverable',5,
   sources.includes('DNR_RESTRICTIONS_BASE')&&sources.includes('DNR_REROUTES')&&sources.includes('fetchDnrReroutes')&&sources.includes('normalizeRestrictionFeature')&&engine.includes("routeState:'ROUTE_BROKEN'")
 );
-add('Closure name matching is exact, not substring',6,
-  engine.includes('id===cid')&&engine.includes('name===cname')&&!engine.match(/id\.includes\(cid\)|cid\.includes\(id\)|name\.includes\(cname\)|cname\.includes\(name\)/)&&engine.includes("cid!=='dnr trail'")
+const substringIdentityPatterns=['id.includes(globalId)','globalId.includes(id)','id.includes(legacyId)','legacyId.includes(id)','name.includes(cname)','cname.includes(name)'];
+add('Closure identity uses exact IDs, segment geometry and exact-name fallback',6,
+  engine.includes('id===globalId')&&engine.includes('id===legacyId')
+  &&engine.includes("legacyId!=='dnr trail'")
+  &&engine.includes('closureCoversSegment(seg.geometry,c.geometry)')
+  &&engine.includes('name===cname')
+  &&buildRegion.includes('closureForSegment')
+  &&!substringIdentityPatterns.some(pattern=>engine.includes(pattern))
 );
 add('Observed snow + recent weather are integrated as supporting evidence',5,
   surface.includes('NWS Local Storm Reports')&&surface.includes('recentWeatherForPoint')&&buildRegion.includes('surfaceEvidence')&&engine.includes('thawRisk')&&regionJs.includes('snowEvidenceLabel')&&regionJs.includes('NOHRSC_Snow_Analysis')

@@ -8,13 +8,8 @@ function transform(html,kind){
  const calc=html.match(/<section id="calculator"[\s\S]*?<\/section>/)?.[0];
  if(!calc)throw Error('missing calculator');
  if(kind==='overbuilt')return html.replace(calc,'<section class="synthetic-clutter" style="padding:35px;background:#e5e5d8;min-height:500px"><h2>Discover the Straits</h2><p>Explore regional attractions and travel inspiration before calculating your crossing.</p><div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">'+Array.from({length:6},(_,i)=>'<div style="padding:24px;border:1px solid #aaa">Explore option '+(i+1)+'</div>').join('')+'</div></section>'+calc);
- // Answer and working calculator lead. No new data, no new calculation or payment assumptions.
- const cluster=html.match(/<!-- mackinac-tool-cluster:start -->[\s\S]*?<!-- mackinac-tool-cluster:end -->/)?.[0];
- if(!cluster)throw Error('missing navigation');
- html=html.replace(calc,'').replace(cluster,'');
- const output=calc.match(/<div class="toll-output"[\s\S]*?<\/div>/)?.[0];if(!output)throw Error('missing original outputs');
- let compact=calc.replace(output,'').replace('<div class="toll-calculator">','<div class="toll-calculator">'+output);
- html=html.replace('<section class="answer-card"',compact+cluster+'<section class="answer-card"');
+ // The released calculator already precedes guide content. Preserve its nested ticket,
+ // form, share controls, IDs and order; compare a compact style only.
  return html.replace('</head>',`<style>
  .guide-shell{width:min(100% - 28px,960px);padding:12px 0 36px}.site-header{min-height:48px;padding:8px 16px}.site-nav{gap:8px}
  .breadcrumb{margin:0 0 9px}.guide-hero{background:#123f36;box-shadow:none;padding:14px 18px;border-radius:6px}

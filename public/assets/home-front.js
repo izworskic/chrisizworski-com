@@ -33,7 +33,17 @@
   // isFinite(null) is true in JavaScript, so a missing reading would read as zero. Require a real number.
   function num(x) { return typeof x === 'number' && isFinite(x); }
 
-  // ---------- Live card rules. Each returns null (hide) or a card description. ----------
+  // /api/mackinac verification contract, the same rule as /mackinac-bridge-live/: verified, checked no
+  // more than 60 s ahead, and now <= min(fresh_until, checked + 6 min). Returns {checked, until} or null.
+  function bridgeCheck(o, now) {
+    var v = o && o.verification;
+    if (!o || o.available !== true || !v || v.state !== 'verified') return null;
+    var checked = Date.parse(v.checked_at);
+    if (!isFinite(checked) || checked > now + 60000) return null;
+    var until = checked + 6 * 60000, stated = Date.parse(v.fresh_until);
+    if (isFinite(stated)) until = Math.min(until, stated);
+    return now <= until ? { checked: checked, until: until } : null;
+  }
 
   var RULES = {
     aurora: function (d, now) {
@@ -62,33 +72,23 @@
         at: d.checkedAt
       };
     },
+    // Only a verified Bridge Authority check inside its 6-minute window is shown (the same rule as
+    // /mackinac-bridge-live/). An unconfirmed or reference-only report, and nearby wind, never stand in
+    // for the bridge status: the card is left out instead.
     mackinac: function (d, now) {
       if (!d) return null;
       var o = d.official || {};
-      if (o.available && o.title) {
-        var calm = o.level === 'normal' && !o.wind_related;
-        return {
-          score: calm ? 10 : 90,
-          title: 'Mackinac Bridge',
-          value: o.title,
-          detail: 'Official Mackinac Bridge Authority report',
-          tone: calm ? 'good' : 'alert',
-          at: d.fetched_at
-        };
-      }
-      var w = d.current_wind;
-      if (!w || w.stale || !num(w.wind_mph)) return null;
-      var band = (d.thresholds || []).filter(function (t) {
-        return w.wind_mph >= t.min_mph && (t.max_mph == null || w.wind_mph < t.max_mph);
-      })[0];
-      var calmWind = !band || band.level === 'normal';
+      var check = bridgeCheck(o, now);
+      if (!check || !o.title) return null;
+      var calm = o.level === 'open';
       return {
-        score: calmWind ? 10 : 90,
-        title: 'Mackinac Bridge wind',
-        value: Math.round(w.wind_mph) + ' mph' + (num(w.gust_mph) ? ', gusts ' + Math.round(w.gust_mph) : ''),
-        detail: (band ? band.label : 'Wind reading') + ' at ' + w.station_name,
-        tone: calmWind ? 'good' : 'caution',
-        at: w.observed_at
+        score: calm ? 10 : 90,
+        title: 'Mackinac Bridge',
+        value: o.title,
+        detail: 'Verified with the Mackinac Bridge Authority',
+        tone: calm ? 'good' : 'alert',
+        at: new Date(check.checked).toISOString(),
+        until: check.until
       };
     },
     snow: function (d, now) {
@@ -173,8 +173,10 @@
     var track = document.querySelector('[data-live-track]');
     if (!track || typeof fetch !== 'function') return;
     var status = document.querySelector('[data-live-status]');
-    var now = Date.now();
+    var plainLinks = track.cloneNode(true);
+    var plainStatus = status ? status.textContent : '';
     Promise.all(FEEDS.map(function (f) { return getJson(f.url); })).then(function (data) {
+      var now = Date.now(); // after the fetch, so a window is never judged against an earlier time
       var cards = [];
       FEEDS.forEach(function (f, i) {
         var c = null;
@@ -188,7 +190,35 @@
       cards.forEach(function (x) { frag.appendChild(buildCard(x.feed, x.card)); });
       track.textContent = '';
       track.appendChild(frag);
-      if (status) status.textContent = cards.length + (cards.length === 1 ? ' reading' : ' readings') + ' changing now';
+      var setCount = function () {
+        var n = track.querySelectorAll('[data-live-card]').length;
+        if (status) status.textContent = n ? n + (n === 1 ? ' reading' : ' readings') + ' changing now' : plainStatus;
+      };
+      setCount();
+      // A card with a validity window (the bridge status) leaves the strip when it ends; the plain links
+      // come back if nothing else is left. Re-checked when the tab is shown again.
+      var expiring = cards.filter(function (x) { return x.card.until; });
+      if (!expiring.length) return;
+      var expire = function () {
+        var t = Date.now();
+        expiring = expiring.filter(function (x) {
+          if (t <= x.card.until) return true;
+          var node = track.querySelector('[data-live-card="' + x.feed.key + '"]');
+          if (node && node.parentNode) node.parentNode.removeChild(node);
+          return false;
+        });
+        if (!track.querySelector('[data-live-card]')) {
+          track.textContent = '';
+          Array.prototype.slice.call(plainLinks.childNodes).forEach(function (n) { track.appendChild(n.cloneNode(true)); });
+        }
+        setCount();
+        if (expiring.length) {
+          setTimeout(expire, Math.max(0, Math.min.apply(null, expiring.map(function (x) { return x.card.until; })) - Date.now()) + 250);
+        }
+      };
+      setTimeout(expire, Math.max(0, Math.min.apply(null, expiring.map(function (x) { return x.card.until; })) - Date.now()) + 250);
+      document.addEventListener('visibilitychange', function () { if (document.visibilityState !== 'hidden') expire(); });
+      window.addEventListener('pageshow', expire);
     });
   }
 

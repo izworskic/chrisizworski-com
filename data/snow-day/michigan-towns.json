@@ -1,0 +1,299 @@
+{
+ "source": "Coordinates from the site's shared national geocoder (U.S. Census TIGERweb), checked to Michigan, built 2026-12-10",
+ "towns": [
+  {
+   "name": "Detroit",
+   "region": "Southeast",
+   "lat": 42.383,
+   "lon": -83.102
+  },
+  {
+   "name": "Warren",
+   "region": "Southeast",
+   "lat": 42.493,
+   "lon": -83.027
+  },
+  {
+   "name": "Troy",
+   "region": "Southeast",
+   "lat": 42.582,
+   "lon": -83.146
+  },
+  {
+   "name": "Livonia",
+   "region": "Southeast",
+   "lat": 42.397,
+   "lon": -83.373
+  },
+  {
+   "name": "Pontiac",
+   "region": "Southeast",
+   "lat": 42.649,
+   "lon": -83.288
+  },
+  {
+   "name": "Ann Arbor",
+   "region": "Southeast",
+   "lat": 42.276,
+   "lon": -83.731
+  },
+  {
+   "name": "Ypsilanti",
+   "region": "Southeast",
+   "lat": 42.244,
+   "lon": -83.621
+  },
+  {
+   "name": "Monroe",
+   "region": "Southeast",
+   "lat": 41.915,
+   "lon": -83.385
+  },
+  {
+   "name": "Port Huron",
+   "region": "Southeast",
+   "lat": 42.994,
+   "lon": -82.434
+  },
+  {
+   "name": "Brighton",
+   "region": "Southeast",
+   "lat": 42.53,
+   "lon": -83.785
+  },
+  {
+   "name": "Lansing",
+   "region": "Mid-Michigan",
+   "lat": 42.714,
+   "lon": -84.56
+  },
+  {
+   "name": "Jackson",
+   "region": "Mid-Michigan",
+   "lat": 42.243,
+   "lon": -84.404
+  },
+  {
+   "name": "Flint",
+   "region": "Mid-Michigan",
+   "lat": 43.024,
+   "lon": -83.692
+  },
+  {
+   "name": "Owosso",
+   "region": "Mid-Michigan",
+   "lat": 42.995,
+   "lon": -84.176
+  },
+  {
+   "name": "Saginaw",
+   "region": "Mid-Michigan",
+   "lat": 43.419,
+   "lon": -83.95
+  },
+  {
+   "name": "Bay City",
+   "region": "Mid-Michigan",
+   "lat": 43.59,
+   "lon": -83.889
+  },
+  {
+   "name": "Midland",
+   "region": "Mid-Michigan",
+   "lat": 43.624,
+   "lon": -84.232
+  },
+  {
+   "name": "Mount Pleasant",
+   "region": "Mid-Michigan",
+   "lat": 43.597,
+   "lon": -84.776
+  },
+  {
+   "name": "Bad Axe",
+   "region": "Mid-Michigan",
+   "lat": 43.804,
+   "lon": -82.998
+  },
+  {
+   "name": "Hillsdale",
+   "region": "Mid-Michigan",
+   "lat": 41.927,
+   "lon": -84.636
+  },
+  {
+   "name": "Adrian",
+   "region": "Mid-Michigan",
+   "lat": 41.899,
+   "lon": -84.045
+  },
+  {
+   "name": "Grand Rapids",
+   "region": "West",
+   "lat": 42.962,
+   "lon": -85.656
+  },
+  {
+   "name": "Kalamazoo",
+   "region": "West",
+   "lat": 42.275,
+   "lon": -85.588
+  },
+  {
+   "name": "Battle Creek",
+   "region": "West",
+   "lat": 42.299,
+   "lon": -85.23
+  },
+  {
+   "name": "Holland",
+   "region": "West",
+   "lat": 42.767,
+   "lon": -86.099
+  },
+  {
+   "name": "Zeeland",
+   "region": "West",
+   "lat": 42.814,
+   "lon": -86.013
+  },
+  {
+   "name": "Grand Haven",
+   "region": "West",
+   "lat": 43.055,
+   "lon": -86.22
+  },
+  {
+   "name": "Muskegon",
+   "region": "West",
+   "lat": 43.228,
+   "lon": -86.256
+  },
+  {
+   "name": "St. Joseph",
+   "region": "West",
+   "lat": 42.098,
+   "lon": -86.484
+  },
+  {
+   "name": "Niles",
+   "region": "West",
+   "lat": 41.835,
+   "lon": -86.247
+  },
+  {
+   "name": "Coldwater",
+   "region": "West",
+   "lat": 41.946,
+   "lon": -85
+  },
+  {
+   "name": "Big Rapids",
+   "region": "West",
+   "lat": 43.699,
+   "lon": -85.481
+  },
+  {
+   "name": "Ludington",
+   "region": "West",
+   "lat": 43.957,
+   "lon": -86.443
+  },
+  {
+   "name": "Traverse City",
+   "region": "Northern Lower",
+   "lat": 44.755,
+   "lon": -85.604
+  },
+  {
+   "name": "Cadillac",
+   "region": "Northern Lower",
+   "lat": 44.248,
+   "lon": -85.409
+  },
+  {
+   "name": "Houghton Lake",
+   "region": "Northern Lower",
+   "lat": 44.302,
+   "lon": -84.749
+  },
+  {
+   "name": "Grayling",
+   "region": "Northern Lower",
+   "lat": 44.657,
+   "lon": -84.709
+  },
+  {
+   "name": "Gaylord",
+   "region": "Northern Lower",
+   "lat": 45.02,
+   "lon": -84.681
+  },
+  {
+   "name": "Petoskey",
+   "region": "Northern Lower",
+   "lat": 45.365,
+   "lon": -84.988
+  },
+  {
+   "name": "Cheboygan",
+   "region": "Northern Lower",
+   "lat": 45.641,
+   "lon": -84.469
+  },
+  {
+   "name": "Alpena",
+   "region": "Northern Lower",
+   "lat": 45.074,
+   "lon": -83.44
+  },
+  {
+   "name": "Oscoda",
+   "region": "Northern Lower",
+   "lat": 44.425,
+   "lon": -83.334
+  },
+  {
+   "name": "Sault Ste. Marie",
+   "region": "Upper Peninsula",
+   "lat": 46.482,
+   "lon": -84.373
+  },
+  {
+   "name": "Newberry",
+   "region": "Upper Peninsula",
+   "lat": 46.354,
+   "lon": -85.51
+  },
+  {
+   "name": "Marquette",
+   "region": "Upper Peninsula",
+   "lat": 46.544,
+   "lon": -87.408
+  },
+  {
+   "name": "Escanaba",
+   "region": "Upper Peninsula",
+   "lat": 45.749,
+   "lon": -87.091
+  },
+  {
+   "name": "Iron Mountain",
+   "region": "Upper Peninsula",
+   "lat": 45.827,
+   "lon": -88.06
+  },
+  {
+   "name": "Houghton",
+   "region": "Upper Peninsula",
+   "lat": 47.112,
+   "lon": -88.567
+  },
+  {
+   "name": "Ironwood",
+   "region": "Upper Peninsula",
+   "lat": 46.452,
+   "lon": -90.15
+  }
+ ]
+}

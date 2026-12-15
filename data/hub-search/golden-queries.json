@@ -490,5 +490,64 @@
       "rogers-city-freighter-watch"
     ],
     "top": 1
+  },
+  {
+    "page": "tools",
+    "q": "boat ramp",
+    "expect": [
+      "boat-launches"
+    ],
+    "top": 1
+  },
+  {
+    "page": "tools",
+    "q": "sled trails",
+    "expect": [
+      "snowmobile"
+    ],
+    "top": 1
+  },
+  {
+    "page": "tools",
+    "q": "shipwreck",
+    "expect": [
+      "edmund-fitzgerald"
+    ],
+    "top": 1
+  },
+  {
+    "page": "tools",
+    "q": "hatch",
+    "expect": [
+      "michigan-mayfly-hatches",
+      "ausable-mayfly-hatches",
+      "great-lakes-mayflies"
+    ],
+    "top": 3
+  },
+  {
+    "page": "tools",
+    "q": "how cold is lake michigan",
+    "expect": [
+      "shorefeel"
+    ],
+    "top": 3
+  },
+  {
+    "page": "tools",
+    "q": "drive to canada wait",
+    "expect": [
+      "border-waits",
+      "niagara-border"
+    ],
+    "top": 2
+  },
+  {
+    "page": "tools",
+    "q": "when do the frogs start singing",
+    "expect": [
+      "frog-chorus"
+    ],
+    "top": 1
   }
 ]

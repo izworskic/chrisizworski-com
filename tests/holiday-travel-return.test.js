@@ -430,7 +430,7 @@ test('holiday-travel HTML, FAQPage, return module, vercel headers and inbound li
   assert.ok(ldMatch);
   const graph = JSON.parse(ldMatch[1])['@graph'];
   assert.ok(graph.some((n) => n['@id'] === 'https://chrisizworski.com/#person'));
-  assert.ok(graph.some((n) => n['@id'] === 'https://chrisizworski.com/holiday-travel/#app' && n.dateModified === '2026-12-06'));
+  assert.ok(graph.some((n) => n['@id'] === 'https://chrisizworski.com/holiday-travel/#app' && n.dateModified === '2026-12-07'));
   assert.ok(graph.some((n) => n['@id'] === 'https://chrisizworski.com/holiday-travel/#breadcrumbs'));
   const faqNode = graph.find((n) => n['@type'] === 'FAQPage' && n['@id'] === 'https://chrisizworski.com/holiday-travel/#faq');
   assert.ok(faqNode);

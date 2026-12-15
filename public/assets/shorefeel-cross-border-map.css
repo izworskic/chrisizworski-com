@@ -54,6 +54,15 @@
 .gl-results button{width:100%;min-height:54px;text-align:left;display:flex;flex-direction:column;gap:4px;overflow-wrap:anywhere}
 .gl-results button span{font-size:12px;font-weight:400}
 .gl-safety{font-size:14px;line-height:1.6;border-top:1px solid #b8cecf;margin-top:20px;padding-top:14px}
+.gl-qualifications{max-width:1120px;margin:12px 0 0;padding:14px 16px;border-left:3px solid #8b7956;background:#f1f2ed;color:#3d4e4b;font-size:15px;line-height:1.55;overflow-wrap:break-word;box-sizing:border-box}
+.gl-qualifications h3{margin:0 0 8px;font-size:15px;line-height:1.3}
+.gl-qualifications ul{display:grid;gap:7px;margin:0;padding-left:1.25rem}
+.gl-qualifications li{font-size:15px;line-height:1.5}
+@media(min-width:761px) and (max-width:900px){
+ /* Tablet widths cannot support a readable selected-place column beside the map. */
+ .gl-workspace{grid-template-columns:minmax(0,1fr);gap:14px}
+ #gl-map{height:380px}
+}
 @media(max-width:760px){
  .gl-active .intro{padding-top:14px}
  .gl-active .intro h1{font-size:31px}
@@ -67,3 +76,38 @@
  .gl-detail h2{font-size:25px}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+.gl-results button .gl-result-water{display:block;margin-top:.25rem;color:#4d6469;font-size:11px;line-height:1.35;font-weight:400}
+
+/* Keep secondary text legible in every selected result, including hover/focus. */
+.gl-results button[aria-pressed=true] .gl-result-water{color:#fff}
+.gl-results button[aria-pressed=false]:hover{background:#edf5f4;color:#194955}
+.gl-results button[aria-pressed=true]:hover{background:#175968;color:#fff}
+
+/* Desktop composition follows the visitor's task: map first, selected decision beneath it. */
+@media(min-width:901px){
+ .gl-workspace:not(.has-selection){grid-template-columns:minmax(0,1fr)}
+ .gl-workspace:not(.has-selection) .gl-detail-area{display:none}
+ .gl-workspace:not(.has-selection) #gl-map{height:clamp(420px,55vh,560px)}
+ .gl-workspace.has-selection{grid-template-columns:minmax(0,1fr);gap:10px}
+ .gl-workspace.has-selection #gl-map{height:clamp(360px,42vh,460px)}
+ .gl-workspace.has-selection .gl-detail-area{width:100%;max-width:none}
+ .gl-workspace.has-selection .gl-detail{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:22px;align-items:start}
+ .gl-workspace.has-selection .gl-detail>h2,
+ .gl-workspace.has-selection .gl-detail>.gl-muted,
+ .gl-workspace.has-selection .gl-detail>#gl-forecast-mount,
+ .gl-workspace.has-selection .gl-detail>#gl-story,
+ .gl-workspace.has-selection .gl-detail>#gl-alert,
+ .gl-workspace.has-selection .gl-detail>#gl-live-qualifications,
+ .gl-workspace.has-selection .gl-detail>.gl-links{grid-column:1/-1}
+ .gl-workspace.has-selection .gl-detail>#gl-forecast-mount{max-width:100%}
+}
+
+/* Keep the synthetic-fixture warning in view; put the six technical limits behind one disclosure. */
+.gl-qualification-warning{margin:.4rem 0 .65rem;padding:.65rem .8rem;border-left:3px solid #a66a1b;background:#fff8ec;color:#533d20;font-size:.9rem;line-height:1.4}
+.gl-qualification-details{margin:.2rem 0 0}
+.gl-qualification-details>summary{display:flex;align-items:center;min-height:44px;padding:.35rem 0;color:#15566c;font-weight:700;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.gl-qualification-details>ul{margin:.45rem 0 .2rem;padding-left:1.25rem}
+@media(max-width:760px){
+ .gl-qualification-warning{font-size:.84rem;line-height:1.35}
+ .gl-qualification-details>summary{min-height:46px}
+}

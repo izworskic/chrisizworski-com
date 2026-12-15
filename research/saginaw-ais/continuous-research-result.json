@@ -1,0 +1,970 @@
+{
+  "missing": [],
+  "acquiredNew": 28,
+  "restored": 42,
+  "history": {
+    "distinctVessels": 14,
+    "qualifiedFixes": 8592,
+    "segments": 150,
+    "crossingSegments": 56,
+    "crossings": 276,
+    "stopEpisodes": 26,
+    "dwellEpisodes": 74,
+    "segmentsWithObservedDowntown": 25,
+    "segmentsObservedOnlyBelowDowntown": 121,
+    "reversals": 0,
+    "segmentsWithoutClosedVisit": 150,
+    "closedObservedVisits": {
+      "observedDowntownInbound": 0,
+      "observedReturnBelowDowntown": 0,
+      "unresolvedDowntown": 0
+    },
+    "crossingCounts": {
+      "mouth|inbound": 26,
+      "park:smith|inbound": 12,
+      "bridge:lake-state|inbound": 11,
+      "bridge:independence|inbound": 12,
+      "bridge:cmr|inbound": 12,
+      "bridge:liberty|inbound": 12,
+      "park:wenonah|inbound": 12,
+      "bridge:veterans|inbound": 12,
+      "park:veterans|inbound": 12,
+      "bridge:lafayette|inbound": 12,
+      "bridge:lafayette|outbound": 13,
+      "park:veterans|outbound": 13,
+      "bridge:veterans|outbound": 13,
+      "park:wenonah|outbound": 13,
+      "bridge:liberty|outbound": 13,
+      "bridge:cmr|outbound": 13,
+      "bridge:independence|outbound": 13,
+      "bridge:lake-state|outbound": 13,
+      "park:smith|outbound": 14,
+      "mouth|outbound": 25
+    },
+    "pairs": [
+      {
+        "from": "mouth",
+        "to": "park:smith",
+        "direction": "inbound",
+        "observedDockAreaStop": false,
+        "observedDwell": false,
+        "samples": 11,
+        "distinctVessels": 7,
+        "distinctDays": 11,
+        "medianBracket": [
+          27.516666666666666,
+          30
+        ],
+        "p10ToP90Bracket": [
+          19.166666666666668,
+          35.35
+        ]
+      },
+      {
+        "from": "park:smith",
+        "to": "bridge:lake-state",
+        "direction": "inbound",
+        "observedDockAreaStop": false,
+        "observedDwell": false,
+        "samples": 5,
+        "distinctVessels": 5,
+        "distinctDays": 5,
+        "medianBracket": [
+          9.666666666666666,
+          12.166666666666666
+        ],
+        "p10ToP90Bracket": [
+          6.609999999999999,
+          19.293333333333333
+        ]
+      },
+      {
+        "from": "bridge:lake-state",
+        "to": "bridge:independence",
+        "direction": "inbound",
+        "observedDockAreaStop": false,
+        "observedDwell": false,
+        "samples": 11,
+        "distinctVessels": 6,
+        "distinctDays": 11,
+        "medianBracket": [
+          11.666666666666666,
+          13.833333333333334
+        ],
+        "p10ToP90Bracket": [
+          8.5,
+          17.066666666666666
+        ]
+      },
+      {
+        "from": "bridge:independence",
+        "to": "bridge:cmr",
+        "direction": "inbound",
+        "observedDockAreaStop": false,
+        "observedDwell": false,
+        "samples": 9,
+        "distinctVessels": 5,
+        "distinctDays": 9,
+        "medianBracket": [
+          14.816666666666666,
+          17.666666666666668
+        ],
+        "p10ToP90Bracket": [
+          12.356666666666667,
+          20.493333333333336
+        ]
+      },
+      {
+        "from": "bridge:liberty",
+        "to": "park:wenonah",
+        "direction": "inbound",
+        "observedDockAreaStop": false,
+        "observedDwell": false,
+        "samples": 12,
+        "distinctVessels": 7,
+        "distinctDays": 12,
+        "medianBracket": [
+          6.016666666666667,
+          8.916666666666668
+        ],
+        "p10ToP90Bracket": [
+          5.35,
+          10.148333333333333
+        ]
+      },
+      {
+        "from": "park:wenonah",
+        "to": "bridge:veterans",
+        "direction": "inbound",
+        "observedDockAreaStop": false,
+        "observedDwell": false,
+        "samples": 11,
+        "distinctVessels": 7,
+        "distinctDays": 11,
+        "medianBracket": [
+          0,
+          2.6666666666666665
+        ],
+        "p10ToP90Bracket": [
+          0,
+          3.6666666666666665
+        ]
+      },
+      {
+        "from": "bridge:veterans",
+        "to": "park:veterans",
+        "direction": "inbound",
+        "observedDockAreaStop": false,
+        "observedDwell": false,
+        "samples": 11,
+        "distinctVessels": 7,
+        "distinctDays": 11,
+        "medianBracket": [
+          0,
+          2.316666666666667
+        ],
+        "p10ToP90Bracket": [
+          0,
+          3.4833333333333334
+        ]
+      },
+      {
+        "from": "park:veterans",
+        "to": "bridge:lafayette",
+        "direction": "inbound",
+        "observedDockAreaStop": false,
+        "observedDwell": false,
+        "samples": 12,
+        "distinctVessels": 7,
+        "distinctDays": 12,
+        "medianBracket": [
+          12.649999999999999,
+          15.083333333333334
+        ],
+        "p10ToP90Bracket": [
+          10.533333333333333,
+          18.351666666666667
+        ]
+      },
+      {
+        "from": "bridge:lafayette",
+        "to": "park:veterans",
+        "direction": "outbound",
+        "observedDockAreaStop": false,
+        "observedDwell": false,
+        "samples": 13,
+        "distinctVessels": 8,
+        "distinctDays": 13,
+        "medianBracket": [
+          13.016666666666667,
+          16.183333333333334
+        ],
+        "p10ToP90Bracket": [
+          10.263333333333334,
+          19.433333333333337
+        ]
+      },
+      {
+        "from": "park:veterans",
+        "to": "bridge:veterans",
+        "direction": "outbound",
+        "observedDockAreaStop": false,
+        "observedDwell": false,
+        "samples": 13,
+        "distinctVessels": 8,
+        "distinctDays": 13,
+        "medianBracket": [
+          0,
+          2.8333333333333335
+        ],
+        "p10ToP90Bracket": [
+          0,
+          3.6766666666666663
+        ]
+      },
+      {
+        "from": "bridge:veterans",
+        "to": "park:wenonah",
+        "direction": "outbound",
+        "observedDockAreaStop": false,
+        "observedDwell": false,
+        "samples": 12,
+        "distinctVessels": 8,
+        "distinctDays": 12,
+        "medianBracket": [
+          0,
+          3.1666666666666665
+        ],
+        "p10ToP90Bracket": [
+          0,
+          3.6533333333333333
+        ]
+      },
+      {
+        "from": "park:wenonah",
+        "to": "bridge:liberty",
+        "direction": "outbound",
+        "observedDockAreaStop": false,
+        "observedDwell": false,
+        "samples": 13,
+        "distinctVessels": 8,
+        "distinctDays": 13,
+        "medianBracket": [
+          7.183333333333334,
+          10.333333333333334
+        ],
+        "p10ToP90Bracket": [
+          6.39,
+          14.033333333333333
+        ]
+      },
+      {
+        "from": "bridge:liberty",
+        "to": "bridge:cmr",
+        "direction": "outbound",
+        "observedDockAreaStop": false,
+        "observedDwell": false,
+        "samples": 9,
+        "distinctVessels": 7,
+        "distinctDays": 9,
+        "medianBracket": [
+          0,
+          2.35
+        ],
+        "p10ToP90Bracket": [
+          0,
+          3.503333333333334
+        ]
+      },
+      {
+        "from": "bridge:cmr",
+        "to": "bridge:independence",
+        "direction": "outbound",
+        "observedDockAreaStop": false,
+        "observedDwell": false,
+        "samples": 13,
+        "distinctVessels": 8,
+        "distinctDays": 13,
+        "medianBracket": [
+          14.016666666666667,
+          16.666666666666668
+        ],
+        "p10ToP90Bracket": [
+          11.65,
+          19.516666666666666
+        ]
+      },
+      {
+        "from": "bridge:independence",
+        "to": "bridge:lake-state",
+        "direction": "outbound",
+        "observedDockAreaStop": false,
+        "observedDwell": false,
+        "samples": 12,
+        "distinctVessels": 7,
+        "distinctDays": 12,
+        "medianBracket": [
+          11.258333333333333,
+          14.6
+        ],
+        "p10ToP90Bracket": [
+          9.485,
+          20.116666666666667
+        ]
+      },
+      {
+        "from": "bridge:lake-state",
+        "to": "park:smith",
+        "direction": "outbound",
+        "observedDockAreaStop": false,
+        "observedDwell": false,
+        "samples": 13,
+        "distinctVessels": 8,
+        "distinctDays": 13,
+        "medianBracket": [
+          6.316666666666666,
+          9.333333333333334
+        ],
+        "p10ToP90Bracket": [
+          4.85,
+          12.92
+        ]
+      },
+      {
+        "from": "park:smith",
+        "to": "mouth",
+        "direction": "outbound",
+        "observedDockAreaStop": false,
+        "observedDwell": false,
+        "samples": 14,
+        "distinctVessels": 9,
+        "distinctDays": 14,
+        "medianBracket": [
+          18.175,
+          21.825
+        ],
+        "p10ToP90Bracket": [
+          14.858333333333334,
+          28.361666666666668
+        ]
+      },
+      {
+        "from": "park:smith",
+        "to": "bridge:lake-state",
+        "direction": "inbound",
+        "observedDockAreaStop": false,
+        "observedDwell": true,
+        "samples": 4,
+        "distinctVessels": 2,
+        "distinctDays": 4,
+        "medianBracket": [
+          199.65833333333333,
+          202.74166666666667
+        ],
+        "p10ToP90Bracket": [
+          142.67166666666665,
+          455.8716666666668
+        ]
+      },
+      {
+        "from": "bridge:cmr",
+        "to": "bridge:liberty",
+        "direction": "inbound",
+        "observedDockAreaStop": false,
+        "observedDwell": false,
+        "samples": 10,
+        "distinctVessels": 7,
+        "distinctDays": 10,
+        "medianBracket": [
+          0,
+          2.583333333333333
+        ],
+        "p10ToP90Bracket": [
+          0,
+          3.2416666666666667
+        ]
+      },
+      {
+        "from": "bridge:independence",
+        "to": "bridge:cmr",
+        "direction": "inbound",
+        "observedDockAreaStop": true,
+        "observedDwell": true,
+        "samples": 2,
+        "distinctVessels": 2,
+        "distinctDays": 2,
+        "medianBracket": [
+          198.41666666666669,
+          200.73333333333335
+        ],
+        "p10ToP90Bracket": [
+          187.28333333333333,
+          211.86666666666667
+        ]
+      },
+      {
+        "from": "mouth",
+        "to": "bridge:lake-state",
+        "direction": "inbound",
+        "observedDockAreaStop": false,
+        "observedDwell": true,
+        "samples": 1,
+        "distinctVessels": 1,
+        "distinctDays": 1,
+        "medianBracket": [
+          483.3333333333333,
+          486.01666666666665
+        ],
+        "p10ToP90Bracket": [
+          483.3333333333333,
+          486.01666666666665
+        ]
+      }
+    ]
+  },
+  "calibration": {
+    "schema": 1,
+    "kind": "OFFLINE_CONDITIONAL_CROSSING_RESEARCH",
+    "horizonMinutes": 360,
+    "minimumTraining": 30,
+    "minimumTest": 30,
+    "opportunities": 367,
+    "cohorts": [
+      {
+        "key": "mouth|park:smith|inbound",
+        "opportunities": 26,
+        "outcomes": {
+          "crossed": 11,
+          "right-censored": 14,
+          "observed-horizon-no-crossing": 1
+        },
+        "conditionalCrossings": 11,
+        "distinctVessels": 7,
+        "distinctDays": 11,
+        "evaluated": 0,
+        "fullBracketCoverage": null,
+        "meanWidthMinutes": null,
+        "medianModelMAE": null,
+        "distanceSpeedMAE": null,
+        "baselineN": 0,
+        "minimumTest": 30,
+        "forecastEnabled": false,
+        "reason": "insufficient forward disjoint holdouts"
+      },
+      {
+        "key": "mouth|park:wenonah|inbound",
+        "opportunities": 26,
+        "outcomes": {
+          "right-censored": 18,
+          "crossed": 6,
+          "observed-horizon-no-crossing": 2
+        },
+        "conditionalCrossings": 6,
+        "distinctVessels": 3,
+        "distinctDays": 6,
+        "evaluated": 0,
+        "fullBracketCoverage": null,
+        "meanWidthMinutes": null,
+        "medianModelMAE": null,
+        "distanceSpeedMAE": null,
+        "baselineN": 0,
+        "minimumTest": 30,
+        "forecastEnabled": false,
+        "reason": "insufficient forward disjoint holdouts"
+      },
+      {
+        "key": "mouth|park:veterans|inbound",
+        "opportunities": 26,
+        "outcomes": {
+          "right-censored": 18,
+          "crossed": 6,
+          "observed-horizon-no-crossing": 2
+        },
+        "conditionalCrossings": 6,
+        "distinctVessels": 3,
+        "distinctDays": 6,
+        "evaluated": 0,
+        "fullBracketCoverage": null,
+        "meanWidthMinutes": null,
+        "medianModelMAE": null,
+        "distanceSpeedMAE": null,
+        "baselineN": 0,
+        "minimumTest": 30,
+        "forecastEnabled": false,
+        "reason": "insufficient forward disjoint holdouts"
+      },
+      {
+        "key": "park:smith|park:wenonah|inbound",
+        "opportunities": 12,
+        "outcomes": {
+          "right-censored": 4,
+          "crossed": 7,
+          "observed-horizon-no-crossing": 1
+        },
+        "conditionalCrossings": 7,
+        "distinctVessels": 4,
+        "distinctDays": 7,
+        "evaluated": 0,
+        "fullBracketCoverage": null,
+        "meanWidthMinutes": null,
+        "medianModelMAE": null,
+        "distanceSpeedMAE": null,
+        "baselineN": 0,
+        "minimumTest": 30,
+        "forecastEnabled": false,
+        "reason": "insufficient forward disjoint holdouts"
+      },
+      {
+        "key": "park:smith|park:veterans|inbound",
+        "opportunities": 12,
+        "outcomes": {
+          "right-censored": 4,
+          "crossed": 7,
+          "observed-horizon-no-crossing": 1
+        },
+        "conditionalCrossings": 7,
+        "distinctVessels": 4,
+        "distinctDays": 7,
+        "evaluated": 0,
+        "fullBracketCoverage": null,
+        "meanWidthMinutes": null,
+        "medianModelMAE": null,
+        "distanceSpeedMAE": null,
+        "baselineN": 0,
+        "minimumTest": 30,
+        "forecastEnabled": false,
+        "reason": "insufficient forward disjoint holdouts"
+      },
+      {
+        "key": "bridge:lake-state|park:wenonah|inbound",
+        "opportunities": 11,
+        "outcomes": {
+          "right-censored": 1,
+          "crossed": 10
+        },
+        "conditionalCrossings": 10,
+        "distinctVessels": 5,
+        "distinctDays": 10,
+        "evaluated": 0,
+        "fullBracketCoverage": null,
+        "meanWidthMinutes": null,
+        "medianModelMAE": null,
+        "distanceSpeedMAE": null,
+        "baselineN": 0,
+        "minimumTest": 30,
+        "forecastEnabled": false,
+        "reason": "insufficient forward disjoint holdouts"
+      },
+      {
+        "key": "bridge:lake-state|park:veterans|inbound",
+        "opportunities": 11,
+        "outcomes": {
+          "right-censored": 1,
+          "crossed": 10
+        },
+        "conditionalCrossings": 10,
+        "distinctVessels": 5,
+        "distinctDays": 10,
+        "evaluated": 0,
+        "fullBracketCoverage": null,
+        "meanWidthMinutes": null,
+        "medianModelMAE": null,
+        "distanceSpeedMAE": null,
+        "baselineN": 0,
+        "minimumTest": 30,
+        "forecastEnabled": false,
+        "reason": "insufficient forward disjoint holdouts"
+      },
+      {
+        "key": "bridge:independence|park:wenonah|inbound",
+        "opportunities": 12,
+        "outcomes": {
+          "right-censored": 1,
+          "crossed": 11
+        },
+        "conditionalCrossings": 11,
+        "distinctVessels": 6,
+        "distinctDays": 11,
+        "evaluated": 0,
+        "fullBracketCoverage": null,
+        "meanWidthMinutes": null,
+        "medianModelMAE": null,
+        "distanceSpeedMAE": null,
+        "baselineN": 0,
+        "minimumTest": 30,
+        "forecastEnabled": false,
+        "reason": "insufficient forward disjoint holdouts"
+      },
+      {
+        "key": "bridge:independence|park:veterans|inbound",
+        "opportunities": 12,
+        "outcomes": {
+          "right-censored": 1,
+          "crossed": 11
+        },
+        "conditionalCrossings": 11,
+        "distinctVessels": 6,
+        "distinctDays": 11,
+        "evaluated": 0,
+        "fullBracketCoverage": null,
+        "meanWidthMinutes": null,
+        "medianModelMAE": null,
+        "distanceSpeedMAE": null,
+        "baselineN": 0,
+        "minimumTest": 30,
+        "forecastEnabled": false,
+        "reason": "insufficient forward disjoint holdouts"
+      },
+      {
+        "key": "bridge:cmr|park:wenonah|inbound",
+        "opportunities": 12,
+        "outcomes": {
+          "crossed": 12
+        },
+        "conditionalCrossings": 12,
+        "distinctVessels": 7,
+        "distinctDays": 12,
+        "evaluated": 0,
+        "fullBracketCoverage": null,
+        "meanWidthMinutes": null,
+        "medianModelMAE": null,
+        "distanceSpeedMAE": null,
+        "baselineN": 0,
+        "minimumTest": 30,
+        "forecastEnabled": false,
+        "reason": "insufficient forward disjoint holdouts"
+      },
+      {
+        "key": "bridge:cmr|park:veterans|inbound",
+        "opportunities": 12,
+        "outcomes": {
+          "crossed": 12
+        },
+        "conditionalCrossings": 12,
+        "distinctVessels": 7,
+        "distinctDays": 12,
+        "evaluated": 0,
+        "fullBracketCoverage": null,
+        "meanWidthMinutes": null,
+        "medianModelMAE": null,
+        "distanceSpeedMAE": null,
+        "baselineN": 0,
+        "minimumTest": 30,
+        "forecastEnabled": false,
+        "reason": "insufficient forward disjoint holdouts"
+      },
+      {
+        "key": "bridge:liberty|park:wenonah|inbound",
+        "opportunities": 12,
+        "outcomes": {
+          "crossed": 12
+        },
+        "conditionalCrossings": 12,
+        "distinctVessels": 7,
+        "distinctDays": 12,
+        "evaluated": 0,
+        "fullBracketCoverage": null,
+        "meanWidthMinutes": null,
+        "medianModelMAE": null,
+        "distanceSpeedMAE": null,
+        "baselineN": 0,
+        "minimumTest": 30,
+        "forecastEnabled": false,
+        "reason": "insufficient forward disjoint holdouts"
+      },
+      {
+        "key": "bridge:liberty|park:veterans|inbound",
+        "opportunities": 12,
+        "outcomes": {
+          "crossed": 12
+        },
+        "conditionalCrossings": 12,
+        "distinctVessels": 7,
+        "distinctDays": 12,
+        "evaluated": 0,
+        "fullBracketCoverage": null,
+        "meanWidthMinutes": null,
+        "medianModelMAE": null,
+        "distanceSpeedMAE": null,
+        "baselineN": 0,
+        "minimumTest": 30,
+        "forecastEnabled": false,
+        "reason": "insufficient forward disjoint holdouts"
+      },
+      {
+        "key": "park:wenonah|park:veterans|inbound",
+        "opportunities": 12,
+        "outcomes": {
+          "crossed": 12
+        },
+        "conditionalCrossings": 12,
+        "distinctVessels": 7,
+        "distinctDays": 12,
+        "evaluated": 0,
+        "fullBracketCoverage": null,
+        "meanWidthMinutes": null,
+        "medianModelMAE": null,
+        "distanceSpeedMAE": null,
+        "baselineN": 0,
+        "minimumTest": 30,
+        "forecastEnabled": false,
+        "reason": "insufficient forward disjoint holdouts"
+      },
+      {
+        "key": "bridge:lafayette|park:smith|outbound",
+        "opportunities": 13,
+        "outcomes": {
+          "crossed": 12,
+          "right-censored": 1
+        },
+        "conditionalCrossings": 12,
+        "distinctVessels": 7,
+        "distinctDays": 12,
+        "evaluated": 0,
+        "fullBracketCoverage": null,
+        "meanWidthMinutes": null,
+        "medianModelMAE": null,
+        "distanceSpeedMAE": null,
+        "baselineN": 0,
+        "minimumTest": 30,
+        "forecastEnabled": false,
+        "reason": "insufficient forward disjoint holdouts"
+      },
+      {
+        "key": "bridge:lafayette|park:wenonah|outbound",
+        "opportunities": 13,
+        "outcomes": {
+          "crossed": 13
+        },
+        "conditionalCrossings": 13,
+        "distinctVessels": 8,
+        "distinctDays": 13,
+        "evaluated": 0,
+        "fullBracketCoverage": null,
+        "meanWidthMinutes": null,
+        "medianModelMAE": null,
+        "distanceSpeedMAE": null,
+        "baselineN": 0,
+        "minimumTest": 30,
+        "forecastEnabled": false,
+        "reason": "insufficient forward disjoint holdouts"
+      },
+      {
+        "key": "bridge:lafayette|park:veterans|outbound",
+        "opportunities": 13,
+        "outcomes": {
+          "crossed": 13
+        },
+        "conditionalCrossings": 13,
+        "distinctVessels": 8,
+        "distinctDays": 13,
+        "evaluated": 0,
+        "fullBracketCoverage": null,
+        "meanWidthMinutes": null,
+        "medianModelMAE": null,
+        "distanceSpeedMAE": null,
+        "baselineN": 0,
+        "minimumTest": 30,
+        "forecastEnabled": false,
+        "reason": "insufficient forward disjoint holdouts"
+      },
+      {
+        "key": "park:veterans|park:smith|outbound",
+        "opportunities": 13,
+        "outcomes": {
+          "crossed": 12,
+          "right-censored": 1
+        },
+        "conditionalCrossings": 12,
+        "distinctVessels": 7,
+        "distinctDays": 12,
+        "evaluated": 0,
+        "fullBracketCoverage": null,
+        "meanWidthMinutes": null,
+        "medianModelMAE": null,
+        "distanceSpeedMAE": null,
+        "baselineN": 0,
+        "minimumTest": 30,
+        "forecastEnabled": false,
+        "reason": "insufficient forward disjoint holdouts"
+      },
+      {
+        "key": "park:veterans|park:wenonah|outbound",
+        "opportunities": 13,
+        "outcomes": {
+          "crossed": 13
+        },
+        "conditionalCrossings": 13,
+        "distinctVessels": 8,
+        "distinctDays": 13,
+        "evaluated": 0,
+        "fullBracketCoverage": null,
+        "meanWidthMinutes": null,
+        "medianModelMAE": null,
+        "distanceSpeedMAE": null,
+        "baselineN": 0,
+        "minimumTest": 30,
+        "forecastEnabled": false,
+        "reason": "insufficient forward disjoint holdouts"
+      },
+      {
+        "key": "bridge:veterans|park:smith|outbound",
+        "opportunities": 13,
+        "outcomes": {
+          "crossed": 12,
+          "right-censored": 1
+        },
+        "conditionalCrossings": 12,
+        "distinctVessels": 7,
+        "distinctDays": 12,
+        "evaluated": 0,
+        "fullBracketCoverage": null,
+        "meanWidthMinutes": null,
+        "medianModelMAE": null,
+        "distanceSpeedMAE": null,
+        "baselineN": 0,
+        "minimumTest": 30,
+        "forecastEnabled": false,
+        "reason": "insufficient forward disjoint holdouts"
+      },
+      {
+        "key": "bridge:veterans|park:wenonah|outbound",
+        "opportunities": 11,
+        "outcomes": {
+          "crossed": 11
+        },
+        "conditionalCrossings": 11,
+        "distinctVessels": 8,
+        "distinctDays": 11,
+        "evaluated": 0,
+        "fullBracketCoverage": null,
+        "meanWidthMinutes": null,
+        "medianModelMAE": null,
+        "distanceSpeedMAE": null,
+        "baselineN": 0,
+        "minimumTest": 30,
+        "forecastEnabled": false,
+        "reason": "insufficient forward disjoint holdouts"
+      },
+      {
+        "key": "park:wenonah|park:smith|outbound",
+        "opportunities": 13,
+        "outcomes": {
+          "crossed": 12,
+          "right-censored": 1
+        },
+        "conditionalCrossings": 12,
+        "distinctVessels": 7,
+        "distinctDays": 12,
+        "evaluated": 0,
+        "fullBracketCoverage": null,
+        "meanWidthMinutes": null,
+        "medianModelMAE": null,
+        "distanceSpeedMAE": null,
+        "baselineN": 0,
+        "minimumTest": 30,
+        "forecastEnabled": false,
+        "reason": "insufficient forward disjoint holdouts"
+      },
+      {
+        "key": "bridge:liberty|park:smith|outbound",
+        "opportunities": 13,
+        "outcomes": {
+          "crossed": 12,
+          "right-censored": 1
+        },
+        "conditionalCrossings": 12,
+        "distinctVessels": 7,
+        "distinctDays": 12,
+        "evaluated": 0,
+        "fullBracketCoverage": null,
+        "meanWidthMinutes": null,
+        "medianModelMAE": null,
+        "distanceSpeedMAE": null,
+        "baselineN": 0,
+        "minimumTest": 30,
+        "forecastEnabled": false,
+        "reason": "insufficient forward disjoint holdouts"
+      },
+      {
+        "key": "bridge:cmr|park:smith|outbound",
+        "opportunities": 13,
+        "outcomes": {
+          "crossed": 12,
+          "right-censored": 1
+        },
+        "conditionalCrossings": 12,
+        "distinctVessels": 7,
+        "distinctDays": 12,
+        "evaluated": 0,
+        "fullBracketCoverage": null,
+        "meanWidthMinutes": null,
+        "medianModelMAE": null,
+        "distanceSpeedMAE": null,
+        "baselineN": 0,
+        "minimumTest": 30,
+        "forecastEnabled": false,
+        "reason": "insufficient forward disjoint holdouts"
+      },
+      {
+        "key": "bridge:independence|park:smith|outbound",
+        "opportunities": 13,
+        "outcomes": {
+          "crossed": 12,
+          "right-censored": 1
+        },
+        "conditionalCrossings": 12,
+        "distinctVessels": 7,
+        "distinctDays": 12,
+        "evaluated": 0,
+        "fullBracketCoverage": null,
+        "meanWidthMinutes": null,
+        "medianModelMAE": null,
+        "distanceSpeedMAE": null,
+        "baselineN": 0,
+        "minimumTest": 30,
+        "forecastEnabled": false,
+        "reason": "insufficient forward disjoint holdouts"
+      },
+      {
+        "key": "bridge:lake-state|park:smith|outbound",
+        "opportunities": 13,
+        "outcomes": {
+          "crossed": 13
+        },
+        "conditionalCrossings": 13,
+        "distinctVessels": 8,
+        "distinctDays": 13,
+        "evaluated": 0,
+        "fullBracketCoverage": null,
+        "meanWidthMinutes": null,
+        "medianModelMAE": null,
+        "distanceSpeedMAE": null,
+        "baselineN": 0,
+        "minimumTest": 30,
+        "forecastEnabled": false,
+        "reason": "insufficient forward disjoint holdouts"
+      },
+      {
+        "key": "bridge:veterans|park:veterans|inbound",
+        "opportunities": 5,
+        "outcomes": {
+          "crossed": 5
+        },
+        "conditionalCrossings": 5,
+        "distinctVessels": 5,
+        "distinctDays": 5,
+        "evaluated": 0,
+        "fullBracketCoverage": null,
+        "meanWidthMinutes": null,
+        "medianModelMAE": null,
+        "distanceSpeedMAE": null,
+        "baselineN": 0,
+        "minimumTest": 30,
+        "forecastEnabled": false,
+        "reason": "insufficient forward disjoint holdouts"
+      }
+    ],
+    "forecastEnabled": false
+  }
+}

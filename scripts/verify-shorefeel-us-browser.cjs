@@ -7,7 +7,7 @@ const fs=require('node:fs'),http=require('node:http'),path=require('node:path');
 const {chromium}=require(process.env.SHORE_PW_MODULE||'playwright');
 const ROOT=path.resolve(__dirname,'../public'),OUT=path.resolve(process.env.SHORE_QA_OUTPUT||'artifacts/shorefeel-beach-qa');
 fs.mkdirSync(OUT,{recursive:true});
-const MIME={'.html':'text/html; charset=utf-8','.js':'application/javascript; charset=utf-8',
+const MIME={'.html':'text/html; charset=utf-8','.js':'application/javascript; charset=utf-8','.mjs':'application/javascript; charset=utf-8',
  '.css':'text/css; charset=utf-8','.jpg':'image/jpeg','.png':'image/png','.svg':'image/svg+xml'};
 const server=http.createServer((req,res)=>{
  try{
@@ -25,6 +25,7 @@ function fixture(slug,mode='valid'){
  return mode==='missing'?{status:'unavailable',beach:slug,reason:'A recent NWS land forecast could not be verified'}
   :{status:'forecast-based',beach:slug,source:'National Weather Service hourly area forecast',
     issuedAt,asOf:at,airF:82,feelsLikeF:82,method:'NWS forecast air',windMph:11,
+    hours:[{validAt:at,airF:82,feelsLikeF:82,method:'NWS forecast air',windMph:11,windFrom:'NE'},{validAt:new Date(Date.parse(at)+3600000).toISOString(),airF:84,feelsLikeF:84,method:'NWS forecast air',windMph:7,windFrom:'E'}],
     windFrom:'NE',heading:'A breeze on the open shore',
     guide:'Wind on the beach will be more noticeable than behind sheltered buildings.',
     scope:'Nearby land grid, not an on-sand thermometer'};
@@ -47,7 +48,11 @@ async function start(){
    const page=await ctx.newPage(),errors=[];
    page.on('pageerror',e=>errors.push(String(e)));
    await page.goto(url,{waitUntil:'domcontentloaded'});
-   await page.waitForFunction(()=>document.querySelector('#report-temp')?.textContent==='82°F',{timeout:14000});
+   await page.waitForFunction(()=>document.querySelector('#report-forecast-mount .sf-day-primary-metric strong')?.textContent==='84°F',{timeout:14000});
+   const select=page.locator('#report-forecast-mount select');
+   assert.equal(await select.locator('option').count(),2);
+   await select.selectOption({index:1});assert.equal(await page.locator('#report-forecast-mount .sf-day-primary-metric strong').innerText(),'84°F');
+   await select.selectOption({index:0});assert.equal(await page.locator('#report-forecast-mount .sf-day-primary-metric strong').innerText(),'82°F');
    assert.match(await page.locator('#report-name').innerText(),/Park Point Beach House/);
    assert.match(await page.locator('#report-safety').getAttribute('href'),/mnbeaches.org/);
    assert.equal(await page.locator('.shore-stop').count(),997,'16 curated guides plus 981 EPA shoreline entries');
@@ -72,14 +77,14 @@ async function start(){
    await page.locator('#shore-show-more').click();
    assert.equal(await page.locator('.shore-stop:visible').count(),96,'show-more adds 48 results');
    await page.getByRole('button',{name:'Lake Ontario',exact:true}).click();
-   await page.waitForFunction(()=>document.querySelector('#report-name')?.textContent==='Hamlin Beach State Park'&&document.querySelector('#report-temp')?.textContent==='82°F');
+   await page.waitForFunction(()=>document.querySelector('#report-name')?.textContent==='Hamlin Beach State Park'&&document.querySelector('#report-forecast-mount .sf-day-primary-metric strong')?.textContent==='84°F');
    assert.match(await page.locator('#report-safety').getAttribute('href'),/beachadvisory.health.ny.gov/);
    await page.locator('[data-select="fair-haven-beach-state-park"]').click();
-   await page.waitForFunction(()=>document.querySelector('#report-name')?.textContent==='Fair Haven Beach State Park'&&document.querySelector('#report-temp')?.textContent==='82°F');
+   await page.waitForFunction(()=>document.querySelector('#report-name')?.textContent==='Fair Haven Beach State Park'&&document.querySelector('#report-forecast-mount .sf-day-primary-metric strong')?.textContent==='84°F');
    assert.equal(await page.locator('[data-select="fair-haven-beach-state-park"]').getAttribute('aria-pressed'),'true');
    assert.match(page.url(),/beach=fair-haven-beach-state-park/);
    await page.getByRole('button',{name:'Lake Huron',exact:true}).click();
-   await page.waitForFunction(()=>document.querySelector('#report-temp')?.textContent==='82°F');
+   await page.waitForFunction(()=>document.querySelector('#report-forecast-mount .sf-day-primary-metric strong')?.textContent==='84°F');
    assert.match(await page.locator('#report-safety').getAttribute('href'),/mienviro.michigan.gov/);
    assert.match(await page.locator('#result-count').innerText(),/matching/);
    assert.ok(await page.locator('.shore-stop:visible').count()>0,'actual EPA Lake Huron entries from Michigan');
@@ -91,14 +96,15 @@ async function start(){
    assert.match(await page.locator('#report-park').getAttribute('href'),/beacon.epa.gov/);
    assert.equal(await page.locator('#report-detail').getAttribute('href'),'/great-lakes-beaches/around-the-lakes/?beach=epa-mi000290');
    await page.getByRole('button',{name:'Lake Superior',exact:true}).click();
-   await page.waitForFunction(()=>document.querySelector('#report-name')?.textContent==='Park Point Beach House'&&document.querySelector('#report-temp')?.textContent==='82°F');
+   await page.waitForFunction(()=>document.querySelector('#report-name')?.textContent==='Park Point Beach House'&&document.querySelector('#report-forecast-mount .sf-day-primary-metric strong')?.textContent==='84°F');
    await page.locator('[data-select="big-bay-state-park"]').click();
    await page.waitForFunction(()=>document.querySelector('#report-name')?.textContent==='Big Bay State Park');
    assert.match(await page.locator('#report-alert').innerText(),/2027|construction/i);
    assert.match(await page.locator('#report-safety').getAttribute('href'),/dnr.wi.gov\/beachhealth/);
-   await page.waitForFunction(()=>document.querySelector('#map-fallback')?.hidden===false,{timeout:14000});
+   await page.waitForFunction(()=>document.querySelector('#report-forecast-mount .sf-day-primary-metric strong')?.textContent==='84°F',null,{timeout:14000});
+   await page.waitForFunction(()=>document.querySelector('#map-fallback')?.hidden===false,null,{timeout:14000});
    const metrics=await page.evaluate(()=>{
-     const temp=document.querySelector('#report-temp');
+     const temp=document.querySelector('#report-forecast-mount .sf-day-primary-metric strong');
      const item=document.querySelector('.shore-stop-name');
      return {clientWidth:document.documentElement.clientWidth,scrollWidth:document.documentElement.scrollWidth,
        itemFont:parseFloat(getComputedStyle(item).fontSize),
@@ -120,8 +126,10 @@ async function start(){
   await ctx.route('https://**/*',route=>route.abort());
   const page=await ctx.newPage();
   await page.goto(url,{waitUntil:'domcontentloaded'});
-  await page.waitForFunction(()=>document.querySelector('#report-temp')?.textContent==='No recent forecast');
+  await page.waitForFunction(()=>document.querySelector('#report-forecast-mount .sf-day-empty strong')?.textContent==='No current hourly forecast');
   assert.match(await page.locator('#report-scope').innerText(),/No temperature is being inferred/);
+  assert.equal(await page.locator('#report-forecast-mount select').count(),0);
+  assert.equal(await page.locator('#report-forecast-mount .sf-day-primary-metric').count(),0);
   await page.screenshot({path:path.join(OUT,'shorefeel-us-source-missing.png'),fullPage:true});
   await ctx.close();
 
@@ -141,8 +149,8 @@ async function start(){
    const u=new URL(r.request().url()),ids=(u.searchParams.get('id')||u.searchParams.get('ids')||'').split(',');
    requests.push({ids,detail:u.searchParams.has('id')});
    const t=Date.now(),validAt=new Date(t-60000).toISOString(),validUntil=new Date(t+3540000).toISOString();
-   const results=ids.map(id=>({id,provider:id.startsWith('ca:')?'ECCC':'NWS',status:'forecast-based',validAt,validUntil,issuedAt:validAt,airF:84,feelsLikeF:82,windMph:11,windFrom:'NE',method:'Official area forecast fixture',hours:[{validAt,airF:84,feelsLikeF:82}],water:null}));
-   return r.fulfill({status:200,contentType:'application/json',body:JSON.stringify({version:'shorefeel-2.0',results})});
+   const results=ids.map(id=>({id,provider:id.startsWith('ca:')?'ECCC':'NWS',status:'forecast-based',validAt,validUntil,issuedAt:validAt,airF:84,feelsLikeF:82,windMph:11,windFrom:'NE',method:'Official area forecast fixture',hours:[{validAt,airF:84,feelsLikeF:82,method:'Official area forecast fixture',windMph:11,windFrom:'NE'}],water:null}));
+   return r.fulfill({status:200,contentType:'application/json',body:JSON.stringify({version:'shorefeel-2.0',mode:u.searchParams.has('id')?'detail':'map',results})});
   });
   const mp=await mapCtx.newPage(),mapErrors=[];
   mp.on('pageerror',e=>mapErrors.push(String(e)));
@@ -186,15 +194,16 @@ async function start(){
   await mp.waitForFunction(()=>document.querySelector('#gl-count')?.textContent.startsWith('1 beach record'));
   await mp.waitForFunction(()=>document.querySelector('#gl-map .gl-temperature')?.textContent==='82°F');
   await surface.locator('.gl-temperature').click();
-  await mp.waitForFunction(()=>document.querySelector('#gl-name')?.textContent==='Bay City State Recreation Area'&&document.querySelector('#gl-feel')?.textContent==='82°F');
+  await mp.waitForFunction(()=>document.querySelector('#gl-name')?.textContent==='Bay City State Recreation Area'&&document.querySelector('#gl-forecast-mount .sf-day-primary-metric strong')?.textContent==='82°F');
   assert.match(await mp.locator('#gl-advisory').getAttribute('href'),/michigan.gov/);
   await mp.locator('[data-units="C"]').click();
-  assert.equal(await mp.locator('#gl-feel').innerText(),'28°C');
+  await mp.waitForFunction(()=>document.querySelector('#gl-forecast-mount .sf-day-primary-metric strong')?.textContent==='28°C');
   await mp.locator('#gl-search').fill('Agawa Bay');
   await mp.locator('#gl-results button[data-id="ca:agawa-bay"]').click();
-  await mp.waitForFunction(()=>document.querySelector('#gl-name')?.textContent.includes('Agawa Bay')&&document.querySelector('#gl-feel')?.textContent==='28°C');
+  await mp.waitForFunction(()=>document.querySelector('#gl-name')?.textContent.includes('Agawa Bay')&&document.querySelector('#gl-forecast-mount .sf-day-primary-metric strong')?.textContent==='28°C');
   assert.match(await mp.locator('#gl-advisory').getAttribute('href'),/ontarioparks/);
-  assert.equal(await mp.locator('#gl-hour-section').isVisible(),true);
+  assert.equal(await mp.locator('#gl-forecast-mount select').isVisible(),true);
+  assert.equal(await mp.locator('#gl-forecast-mount select option').count(),1);
   await mp.locator('#gl-search').fill('no-such-beach-xyz');
   await mp.waitForFunction(()=>!document.querySelector('#gl-no-match')?.hidden);
   assert.equal(await mp.locator('#gl-detail').isVisible(),false);

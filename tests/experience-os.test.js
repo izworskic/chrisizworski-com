@@ -10,7 +10,7 @@ const read = (p) => fs.readFileSync(path.join(root, p), 'utf8');
 test('EXPERIENCE_OS_V1 manifest and all required source-only docs resolve', () => {
   const manifest = JSON.parse(read('design-systems/experience-os-v1/manifest.json'));
   assert.equal(manifest.id, 'EXPERIENCE_OS_V1');
-  assert.match(manifest.version, /^2\.0\./, 'Experience OS 2.0 must be discoverable');
+  assert.match(manifest.version, /^2\.1\./, 'Experience OS 2.1 must be discoverable');
   assert.equal(manifest.noPublicRoute, true);
   for (const relative of ['README.md', ...manifest.requiredDocs, ...manifest.templates]) {
     const file = path.join(dir, relative);
@@ -26,7 +26,7 @@ test('entrypoints trigger automatically and scope instruction properly', () => {
   const claude = read('CLAUDE.md');
   const copilot = read('.github/copilot-instructions.md');
   for (const content of [rootAgents, claude, copilot,read('GEMINI.md')]) {
-    assert.match(content, /EXPERIENCE_OS_V1|Experience OS 2\.0/);
+    assert.match(content, /EXPERIENCE_OS_V1|Experience OS 2\.1/);
     assert.match(content, /design-systems\/experience-os-v1/);
   }
   assert.match(osAgents, /without requiring the owner to name it/);
@@ -94,7 +94,7 @@ test('v1.2 introduces a reusable connected-state contract grounded in two real p
   assert.match(readme,/PILOT_LESSONS_V1_2/);
 });
 
-test('2.0 creative score weights total 100 while preserving engineering gates', () => {
+test('2.1 creative score weights total 100 while preserving engineering gates', () => {
   const manifest=JSON.parse(read('design-systems/experience-os-v1/manifest.json'));
   assert.equal(manifest.noPublicRoute,true);
   assert.equal(manifest.releaseThreshold,90);
@@ -113,11 +113,11 @@ test('2.0 creative score weights total 100 while preserving engineering gates', 
   assert.equal(weights.reduce((a,b)=>a+b,0),100);
 });
 
-test('2.0 keeps backward-compatible operational evidence and working entrypoints',()=>{
+test('2.1 keeps backward-compatible operational evidence and working entrypoints',()=>{
  const manifest=JSON.parse(read('design-systems/experience-os-v1/manifest.json'));
  const agents=read('AGENTS.md');
  const readme=read('design-systems/experience-os-v1/README.md');
- assert.equal(manifest.version,'2.0.0');
+ assert.equal(manifest.version,'2.1.0');
  assert.equal(manifest.id,'EXPERIENCE_OS_V1');
  assert.equal(manifest.noPublicRoute,true);
  for(const required of ['docs/V1_2_OPERATING_KIT.md','docs/GOOSEBERRY_PILOT_20261031.md'])assert.ok(manifest.requiredDocs.includes(required));
@@ -132,9 +132,9 @@ test('2.0 keeps backward-compatible operational evidence and working entrypoints
 });
 
 
-test('historical v1.2 and active 2.0 resolve to one canonical package', () => {
+test('historical v1.2 and active 2.1 resolve to one canonical package', () => {
   const manifest=JSON.parse(read('design-systems/experience-os-v1/manifest.json'));
-  assert.match(manifest.version,/^2\.0\./);
+  assert.match(manifest.version,/^2\.1\./);
   assert.equal(manifest.id,'EXPERIENCE_OS_V1');
   const version=read('design-systems/experience-os-v1/docs/VERSION_RESOLUTION.md');
   const agents=read('AGENTS.md');
@@ -153,4 +153,6 @@ test('historical v1.2 and active 2.0 resolve to one canonical package', () => {
   for(const text of [agents,packageAgents,readme,adopt]) assert.match(text,/VERSION_RESOLUTION\.md/);
 });
 
-test('all agent entrypoints route to one 2.0 creative authority and hold broad migration',()=>{const m=JSON.parse(read('design-systems/experience-os-v1/manifest.json'));const p=JSON.parse(read('design-systems/experience-os-v1/experience-value.json'));assert.equal(m.version,p.version);assert.equal(m.creativeAuthority.dimensionMinimum,p.dimensionMinimum);assert.equal(m.creativeAuthority.portfolioMigration,'hold-pending-independent-comparative-evidence');for(const f of ['AGENTS.md','CLAUDE.md','GEMINI.md','.github/copilot-instructions.md']){const s=read(f);assert.match(s,/EXPERIENCE_OS_2\.md/);assert.match(s,/each dimension >=85/);assert.match(s,/no portfolio-wide redesign/i);}});
+test('all agent entrypoints route to one 2.1 creative authority and hold broad migration',()=>{const m=JSON.parse(read('design-systems/experience-os-v1/manifest.json'));const p=JSON.parse(read('design-systems/experience-os-v1/experience-value.json'));assert.equal(m.version,p.version);assert.equal(m.creativeAuthority.dimensionMinimum,p.dimensionMinimum);assert.equal(m.creativeAuthority.portfolioMigration,'hold-pending-independent-comparative-evidence');for(const f of ['AGENTS.md','CLAUDE.md','GEMINI.md','.github/copilot-instructions.md']){const s=read(f);assert.match(s,/EXPERIENCE_OS_2\.md/);assert.match(s,/each dimension >=85/);assert.match(s,/no portfolio-wide redesign/i);}});
+
+test('2.1 entrypoints require adversarial creative acceptance and preserve release authorization',()=>{for(const f of ['AGENTS.md','CLAUDE.md','GEMINI.md','.github/copilot-instructions.md']){const s=read(f);assert.match(s,/white\/black\/red three-hat review is the default/);assert.match(s,/critical governance cannot approve itself/);assert.match(s,/Same-agent first-screen assessment is not blind/);}});

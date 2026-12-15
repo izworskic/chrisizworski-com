@@ -13,7 +13,7 @@
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://chrisizworski.com/assets/matchmaker-og.png">
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","@id":"https://chrisizworski.com/heirloom-variety-matchmaker/#app","name":"Heirloom Variety Matchmaker","url":"https://chrisizworski.com/heirloom-variety-matchmaker/","dateModified":"2026-11-29","applicationCategory":"LifestyleApplication","operatingSystem":"Web","isAccessibleForFree":true,"inLanguage":"en-US","featureList":"Five-question quiz matching your zone, sun, space, experience, and goal to up to three heirloom varieties with seed saving instructions","description":"A five-question garden quiz that matches you with up to three heirloom varieties suited to your zone, sun, space, experience, and goals, with seed saving instructions.","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"author":{"@id":"https://chrisizworski.com/#person"}, "publisher": {"@id":"https://chrisizworski.com/#person"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Chris Izworski","item":"https://chrisizworski.com/"},{"@type":"ListItem","position":2,"name":"Garden Tools","item":"https://chrisizworski.com/tools/"},{"@type":"ListItem","position":3,"name":"Heirloom Variety Matchmaker","item":"https://chrisizworski.com/heirloom-variety-matchmaker/"}]},{"@type":"Person","@id":"https://chrisizworski.com/#person","name":"Chris Izworski","url":"https://chrisizworski.com/"}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","@id":"https://chrisizworski.com/heirloom-variety-matchmaker/#app","name":"Heirloom Variety Matchmaker","url":"https://chrisizworski.com/heirloom-variety-matchmaker/","dateModified":"2026-12-09","applicationCategory":"LifestyleApplication","operatingSystem":"Web","isAccessibleForFree":true,"inLanguage":"en-US","featureList":"Five-question quiz matching your zone, sun, space, experience, and goal to up to three heirloom varieties with seed saving instructions","description":"A five-question garden quiz that matches you with up to three heirloom varieties suited to your zone, sun, space, experience, and goals, with seed saving instructions.","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"author":{"@id":"https://chrisizworski.com/#person"}, "publisher": {"@id":"https://chrisizworski.com/#person"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Chris Izworski","item":"https://chrisizworski.com/"},{"@type":"ListItem","position":2,"name":"Garden Tools","item":"https://chrisizworski.com/tools/"},{"@type":"ListItem","position":3,"name":"Heirloom Variety Matchmaker","item":"https://chrisizworski.com/heirloom-variety-matchmaker/"}]},{"@type":"Person","@id":"https://chrisizworski.com/#person","name":"Chris Izworski","url":"https://chrisizworski.com/"}]}</script>
 <meta name="description" content="Find up to three heirloom vegetable varieties for your garden's sun, space and goals, with practical seed-saving notes and clear limits.">
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
@@ -87,6 +87,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
 .mm-why li{padding:3px 0 3px 22px;position:relative}.mm-why li::before{content:"✓";position:absolute;left:2px;color:#3f6b55;font-weight:700}
 .mm-why li.warn::before{content:"!";color:#9a5a00}
 .mm-seed{background:#f4f8ef;border-radius:10px;padding:10px 12px;margin-top:10px;font-size:14px;color:#3a4a3a}
+.mm-next{margin:10px 0 0;font-size:14px}
 .mm-seed b{display:block;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#4f7a2a;margin-bottom:2px}
 .mm-qs{display:grid;gap:14px;margin-top:6px}
 @media print{.nav-strip,.mm-qs,.gk-actions,.content,.footer,.gk-sub{display:none}.masthead{background:#fff;color:#2d5016}.masthead h1{color:#2d5016}}
@@ -94,6 +95,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
 </style>
 <link rel="stylesheet" href="/assets/garden-tools/garden-kit.css">
 <link rel="stylesheet" href="/assets/garden-tools/fvf-universe.css?v=20261113c">
+<script defer src="/assets/tool-engagement.js"></script>
 </head>
 <body class="fvfu">
 <p class="fvfu-place">Bay City &middot; Zone 6a &middot; Saginaw Bay</p>
@@ -163,6 +165,8 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
       <li><a href="https://chrisizworski.com/michigan-frost-dates/">Michigan frost dates</a>: every State Climatologist station, searchable, with fall dates and season lengths</li>
       <li><a href="https://chrisizworski.com/seed-starting-guide/">Seed starting guide</a>: lights, heat, and timing for starting seed indoors</li>
       <li><a href="https://chrisizworski.com/heirloom-seed-saving-guide/">Heirloom seed saving guide</a>: isolation, fermentation, viability, and storage</li>
+      <li><a href="/heirloom-tomatoes-michigan/" data-track-tool="heirloom-tomatoes-michigan" data-placement="matchmaker-tools">Best heirloom tomatoes for Michigan</a> and <a href="/heirloom-peppers-michigan/" data-track-tool="heirloom-peppers-michigan" data-placement="matchmaker-tools">peppers</a>: field-tested varieties for a Zone 6a season</li>
+      <li><a href="/seed-catalogs/" data-track-tool="seed-catalogs" data-placement="matchmaker-tools">Request free seed catalogs</a>: every free print and digital catalog worth asking for</li>
       <li><a href="https://freighterviewfarms.com" target="_blank" rel="noopener">Freighter View Farms</a>: the Bay City garden these tools grew out of</li>
     </ul>
   </div>
@@ -192,6 +196,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
     return 'For zone '+a.zone+', '+sun+', '+space+', '+who+' who wants '+goal+'. Check your local growing season before planting.';
   }
   function lowerName(n){return n.replace(/ (Tomato|Pepper|Bean|Cucumber|Lettuce|Carrot|Melon|Pumpkin|Kale|Ground Cherry|Bush Bean)$/,function(m){return m.toLowerCase()})}
+  var GUIDE={Tomato:['/heirloom-tomatoes-michigan/','heirloom-tomatoes-michigan','More heirloom tomatoes for Michigan'],Pepper:['/heirloom-peppers-michigan/','heirloom-peppers-michigan','More heirloom peppers for Michigan']};
   function cards(id,v,conditional){
     el(id).replaceChildren.apply(el(id),v.map(function(x){
       var lab=LAB[x.type];
@@ -199,7 +204,8 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
         h('div',{class:'mm-top'},h('span',{class:'mm-name'},x.name),h('span',{class:'mm-type'},x.type+' · about '+x.days+' days')),
         h('p',{style:'margin:6px 0 0;font-size:15px'},x.note.charAt(0).toUpperCase()+x.note.slice(1)+'.'),
         h('ul',{class:'mm-why'},x.reasons.map(function(t,i){return h('li',{class:conditional&&i===1?'warn':''},t)})),
-        h('div',{class:'mm-seed'},h('b',null,'Saving its seed'),x.seedTiming==='second-season'?'Second-season seed crop. ':'',x.seed_saving,lab?[' ',h('a',{href:'/seed-saving-lab/?a='+lab+'&b='+lab+'#explorer'},'Will two '+x.type.toLowerCase()+' varieties cross?')]:null));
+        h('div',{class:'mm-seed'},h('b',null,'Saving its seed'),x.seedTiming==='second-season'?'Second-season seed crop. ':'',x.seed_saving,lab?[' ',h('a',{href:'/seed-saving-lab/?a='+lab+'&b='+lab+'#explorer'},'Will two '+x.type.toLowerCase()+' varieties cross?')]:null),
+        h('p',{class:'mm-next'},h('a',{href:'/seed-finder/?q='+encodeURIComponent(x.name),'data-track-tool':'seed-finder','data-placement':'matchmaker-result'},'Compare prices for '+x.name),GUIDE[x.type]?[' · ',h('a',{href:GUIDE[x.type][0],'data-track-tool':GUIDE[x.type][1],'data-placement':'matchmaker-result'},GUIDE[x.type][2])]:null));
     }));
   }
   function render(){

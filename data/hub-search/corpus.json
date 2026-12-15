@@ -71,6 +71,16 @@
    "href": "/national-tools/aurora/"
   },
   {
+   "id": "full-moon",
+   "title": "Full Moon Tonight: Will You See It?",
+   "tags": "sky moon full-moon astronomy night weather clouds photography moonrise stargazing",
+   "place": "United States",
+   "kind": "Live sky forecast",
+   "description": "Find moonrise time and direction, compare viewing conditions for the next seven nights, and see the next full moon's date and historical clear-sky odds for your location.",
+   "months": "1,2,3,4,5,6,7,8,9,10,11,12",
+   "href": "/full-moon/"
+  },
+  {
    "id": "waterfall-window",
    "title": "Waterfall Window",
    "tags": "waterfall hiking flow trip travel river rain daylight united states",
@@ -471,6 +481,46 @@
    "href": "/national-tools/space-coast-launch/"
   },
   {
+   "id": "big-island-snorkel",
+   "title": "Snorkel Today: West Hawaii",
+   "tags": "snorkel snorkeling big island hawaii hawaiʻi kona kohala west hawaii kahaluu kealakekua two step honaunau hapuna spencer beach ocean surf waves wind tide calm water turtles reef beginners kids",
+   "place": "Kohala and Kona coasts · Big Island, Hawaiʻi",
+   "kind": "Live snorkel decision",
+   "description": "See which of 12 West Hawaii snorkel spots is calm today and at what hour, with a five-day view, the nearest calm spot to where you are staying and published rules for every call.",
+   "months": "1,2,3,4,5,6,7,8,9,10,11,12",
+   "href": "/big-island-snorkel/"
+  },
+  {
+   "id": "big-island-beach-day",
+   "title": "Big Island Beach Day",
+   "tags": "beach big island hawaii hawaiʻi kona kohala hilo puna kau coast surf waves wind swim calm water high surf advisory family",
+   "place": "Every coast · Big Island, Hawaiʻi",
+   "kind": "Live beach decision",
+   "description": "Find which Big Island coast has calm water today, with one call per coast from the surf forecast, high surf alerts, the wave model and the wind.",
+   "months": "1,2,3,4,5,6,7,8,9,10,11,12",
+   "href": "/national-tools/big-island-beach-day/"
+  },
+  {
+   "id": "kona-manta-ray-night",
+   "title": "Kona Manta Ray Night Snorkel",
+   "tags": "manta ray night snorkel dive kona big island hawaii hawaiʻi keauhou manta heaven garden eel cove boat tour swell wind rain calm",
+   "place": "Kona coast · Big Island, Hawaiʻi",
+   "kind": "Night snorkel decision",
+   "description": "Check whether the sea is calm enough for a Kona manta ray night snorkel, with swell, wind, rain and alerts at both manta sites and the calmest of the next four nights.",
+   "months": "1,2,3,4,5,6,7,8,9,10,11,12",
+   "href": "/national-tools/kona-manta-ray-night/"
+  },
+  {
+   "id": "mauna-kea-tonight",
+   "title": "Mauna Kea Stargazing Tonight",
+   "tags": "mauna kea maunakea stargazing stars night sky telescope summit visitor station road open clouds moon astronomy big island hawaii hawaiʻi",
+   "place": "Maunakea · Big Island, Hawaiʻi",
+   "kind": "Stargazing decision",
+   "description": "Get one go or no-go call for a Mauna Kea evening: whether the summit road is open, whether the summit and Visitor Station will be clear, and how bright the moon is.",
+   "months": "1,2,3,4,5,6,7,8,9,10,11,12",
+   "href": "/national-tools/mauna-kea-tonight/"
+  },
+  {
    "id": "haleakala-sunrise",
    "title": "Haleakalā Sunrise Conditions & Planner",
    "tags": "live destination decision haleakala maui hawaii sunrise summit weather reservation hawaii maui haleakala sunrise summit weather reservation volcano island big island kilauea eruption lava hvo",
@@ -843,6 +893,16 @@
    "href": "https://phenology.chrisizworski.com"
   },
   {
+   "id": "michigan-swimmers-itch",
+   "title": "Michigan Swimmer’s Itch Guide",
+   "tags": "planning swimming health michigan inland lakes",
+   "place": "",
+   "kind": "Lake evidence & shoreline conditions",
+   "description": "Find documented swimmer’s itch research for Michigan lakes, understand nearby shoreline wind observations, and review practical exposure prevention.",
+   "months": "5,6,7,8,9",
+   "href": "/michigan-swimmers-itch/"
+  },
+  {
    "id": "great-lakes-mayflies",
    "title": "Great Lakes Mayfly Atlas & Hatch Insights",
    "tags": "nature planning great-lakes fishing mayfly mayflies hatch hexagenia",
@@ -933,6 +993,16 @@
    "href": "/welland-canal/"
   },
   {
+   "id": "eisenhower-lock",
+   "title": "Eisenhower Lock Ship Schedule and Viewing",
+   "tags": "boating planning transportation great-lakes ships locks seaway st-lawrence eisenhower massena new-york ontario ais",
+   "place": "",
+   "kind": "Seaway lock visit",
+   "description": "Read the official order of turn and the daily lockage recording, check recent ships near the lock, and plan a visit to the Visitor Center and north overlook in Massena.",
+   "months": "3,4,5,6,7,8,9,10,11,12",
+   "href": "/eisenhower-lock/"
+  },
+  {
    "id": "saginaw-river-ship-watch",
    "title": "Saginaw River Ship Watch",
    "tags": "boating planning freighters ship watch great-lakes ais michigan bay city saginaw river",
@@ -953,6 +1023,56 @@
    "href": "/marquette-ore-dock/"
   },
   {
+   "id": "two-harbors-ore-dock",
+   "title": "Two Harbors Ship Schedule & Ore Dock Watch",
+   "tags": "boating planning freighters ship watch great-lakes ais minnesota two harbors agate bay lake superior ore dock taconite north shore webcam",
+   "place": "",
+   "kind": "Ore dock watch",
+   "description": "Find arrival estimates, see recent ship reports at Agate Bay's two working ore docks, then pick a public shore spot or camera.",
+   "months": "1,4,5,6,7,8,9,10,11,12",
+   "href": "/two-harbors-ore-dock/"
+  },
+  {
+   "id": "thunder-bay-freighter-watch",
+   "title": "Thunder Bay Freighter Watch",
+   "tags": "boating planning freighters ship watch great-lakes ais ontario canada thunder bay lake superior grain port",
+   "place": "",
+   "kind": "",
+   "description": "Recent commercial ship reports, reported destinations and public waterfront viewing spots.",
+   "months": "1,3,4,5,6,7,8,9,10,11,12",
+   "href": "/thunder-bay-freighter-watch/"
+  },
+  {
+   "id": "hamilton-freighter-watch",
+   "title": "Hamilton Freighter Watch & Burlington Canal",
+   "tags": "boating planning freighters ship watch great-lakes ais ontario canada hamilton burlington canal lake ontario lift bridge",
+   "place": "",
+   "kind": "Canal ship watch",
+   "description": "Recent canal and harbour ship reports, the official ship schedule, lift bridge information and public viewing spots.",
+   "months": "3,4,5,6,7,8,9,10,11,12",
+   "href": "/hamilton-freighter-watch/"
+  },
+  {
+   "id": "milwaukee-freighter-watch",
+   "title": "Milwaukee Freighter Watch",
+   "tags": "boating planning freighters ship watch great-lakes ais wisconsin milwaukee lake michigan jones island harbor lakeshore south shore webcam",
+   "place": "",
+   "kind": "Harbor ship watch",
+   "description": "Recent Milwaukee harbor and nearby lake ship reports, official port tracker, harbor cameras and public lakefront viewing spots.",
+   "months": "3,4,5,6,7,8,9,10,11,12",
+   "href": "/milwaukee-freighter-watch/"
+  },
+  {
+   "id": "green-bay-freighter-watch",
+   "title": "Green Bay Freighter Watch",
+   "tags": "boating planning freighters ship watch great-lakes ais wisconsin green bay fox river metro boat launch lake michigan webcam",
+   "place": "",
+   "kind": "River ship watch",
+   "description": "Recent Fox River and southern Green Bay ship reports, official arrivals, river-mouth webcam and public viewing locations.",
+   "months": "3,4,5,6,7,8,9,10,11,12",
+   "href": "/green-bay-freighter-watch/"
+  },
+  {
    "id": "mackinac-bridge-ship-watch",
    "title": "Mackinac Bridge Ship Watch",
    "tags": "boating planning freighters ship watch great-lakes ais michigan mackinac bridge straits mackinaw city st ignace",
@@ -971,6 +1091,26 @@
    "description": "Check recent ship reports, the drawbridge rules for any date and dated winter fleet arrivals, then pick a public waterfront spot or camera.",
    "months": "1,2,3,4,5,6,7,8,9,10,11,12",
    "href": "/sturgeon-bay-ship-watch/"
+  },
+  {
+   "id": "toledo-freighter-watch",
+   "title": "Toledo Maumee River Freighter Watch",
+   "tags": "boating planning freighters ship watch great-lakes ais ohio toledo maumee river bay lake erie bridges",
+   "place": "",
+   "kind": "River ship & bridge watch",
+   "description": "Check recent Toledo and Maumee Bay vessel reports, other ships reporting Toledo as destination, bridge landmarks and three public waterfront viewing spots.",
+   "months": "3,4,5,6,7,8,9,10,11,12",
+   "href": "/toledo-freighter-watch/"
+  },
+  {
+   "id": "detroit-freighters",
+   "title": "Detroit River Freighters Today",
+   "tags": "boating planning freighters ship watch great-lakes ais michigan detroit river windsor riverwalk",
+   "place": "",
+   "kind": "River ship watch",
+   "description": "See whether a fresh moving commercial-vessel AIS report makes now a good time to watch freighters on the Detroit River, then verify on the live ship map before you leave.",
+   "months": "1,2,3,4,5,6,7,8,9,10,11,12",
+   "href": "/detroit-river-freighters/"
   },
   {
    "id": "rogers-city-freighter-watch",
@@ -1043,6 +1183,16 @@
    "href": "/holiday-travel/"
   },
   {
+   "id": "national-park-timed-entry",
+   "title": "2027 National Park Timed Entry & Permit Calculator",
+   "tags": "travel planning national parks timed entry permits reservations yosemite arches glacier rocky mountain acadia",
+   "place": "",
+   "kind": "2027 Trip Planner",
+   "description": "Check which 2027 U.S. National Parks require timed entry, which dropped vehicle reservations (Arches, Yosemite, Glacier, Mount Rainier), exact Recreation.gov release dates, fees, and .ics permit alarms.",
+   "months": "1,2,3,4,5,6,7,8,9,10,11,12",
+   "href": "/national-park-timed-entry/"
+  },
+  {
    "id": "mackinac-bridge",
    "title": "Mackinac Bridge Conditions Live, Cameras, Wind Context, Traffic, and RV Guidance",
    "tags": "boating planning mackinac bridge crossing traffic tolls",
@@ -1054,11 +1204,11 @@
   },
   {
    "id": "isle-royale-map",
-   "title": "Isle Royale Map Guide with NPS Portages",
-   "tags": "boating paddling",
+   "title": "Isle Royale Map & Canoe Expedition Planner",
+   "tags": "boating paddling planning canoe kayak expedition camping portage isle royale lake superior",
    "place": "",
    "kind": "Planner",
-   "description": "All 16 official 2026 NPS portages with distance, terrain and both landings, plus campgrounds, docks, ferry routes and trails. Switch between map, satellite, USGS topo and NOAA nautical charts, and tap any feature for sourced detail.",
+   "description": "Plan a canoe or kayak expedition with selectable campgrounds, all 16 official NPS portages, docks and trip stops. Build a multi-day route, review trip details and explore map, satellite, USGS topo and NOAA nautical chart layers.",
    "months": "5,6,7,8,9,10",
    "href": "/isle-royale-map/"
   },
@@ -1173,6 +1323,466 @@
    "href": "https://greatlakeslevels.org"
   },
   {
+   "id": "lake-pontchartrain-causeway",
+   "title": "Lake Pontchartrain Causeway Status, Fog & Tolls",
+   "tags": "transportation planning bridge toll fog weather louisiana new orleans mandeville",
+   "place": "",
+   "kind": "Live bridge crossing",
+   "description": "Check Southbound Causeway tolls ($3.40 Toll Tag vs $6 Cash), live North Shore vs. South Shore NWS visibility and wind for fog-convoy risk, commuter Tag savings, and official GNOEC camera links.",
+   "months": "1,2,3,4,5,6,7,8,9,10,11,12",
+   "href": "/lake-pontchartrain-causeway/"
+  },
+  {
+   "id": "golden-gate-bridge-tolls",
+   "title": "Golden Gate Bridge Toll Calculator 2026 & Fog Status",
+   "tags": "transportation planning bridge toll fastrak san francisco california fog weather",
+   "place": "",
+   "kind": "Live bridge crossing",
+   "description": "Calculate 2026 Golden Gate Bridge Southbound tolls ($10.25 FasTrak, $10.50 Pay-As-You-Go, $11.25 Invoice, $8.25 Carpool), avoid rental-car invoice fees, and check live Bay NWS visibility and wind.",
+   "months": "1,2,3,4,5,6,7,8,9,10,11,12",
+   "href": "/golden-gate-bridge-tolls/"
+  },
+  {
+   "id": "i70-mountain-corridor",
+   "title": "I-70 Mountain Corridor: Eisenhower Tunnel & Vail Pass",
+   "tags": "transportation planning colorado i70 eisenhower tunnel vail pass traction law snow weather",
+   "place": "",
+   "kind": "Mountain corridor",
+   "description": "Check live I-70 Eisenhower Tunnel & Vail Pass NWS winter weather, Colorado Code 15/16 Traction Law compliance and fines, and 13'11\" height / US-6 Loveland Pass bypass rules.",
+   "months": "1,2,3,4,5,6,7,8,9,10,11,12",
+   "href": "/i70-mountain-corridor/"
+  },
+  {
+   "id": "bay-area-bridge-tolls",
+   "title": "SF Bay Area Bridge Tolls 2026: Bay Bridge & All 7 Spans",
+   "tags": "transportation planning bridge toll fastrak bay bridge san mateo dumbarton california hov3",
+   "place": "",
+   "kind": "Live bridge crossing",
+   "description": "Calculate 2026 BATA bridge tolls ($8.50 regular, $4.25 HOV 3+ carpool), tolled direction by span, and live Bay NWS visibility across Bay Bridge, San Mateo, Dumbarton, Richmond, Carquinez, Benicia & Antioch.",
+   "months": "1,2,3,4,5,6,7,8,9,10,11,12",
+   "href": "/bay-area-bridge-tolls/"
+  },
+  {
+   "id": "florida-sunpass-tolls",
+   "title": "Florida SunPass vs Toll-By-Plate Calculator (2026)",
+   "tags": "transportation planning florida toll sunpass ezpass turnpike orlando mco disney rental car",
+   "place": "",
+   "kind": "Toll calculator",
+   "description": "Compare 2026 Florida SunPass, physical E-ZPass, MCO Visitor Toll Pass, Toll-By-Plate, and rental-car daily plate-pass surcharges on Florida's Turnpike, MCO to Disney, Alligator Alley, and Sunshine Skyway.",
+   "months": "1,2,3,4,5,6,7,8,9,10,11,12",
+   "href": "/florida-sunpass-tolls/"
+  },
+  {
+   "id": "donner-pass-i80-conditions",
+   "title": "I-80 Donner Pass & Tahoe Chain Control (R1, R2, R3)",
+   "tags": "transportation planning california i80 donner pass tahoe echo summit chain control r1 r2 r3 weather",
+   "place": "",
+   "kind": "Mountain corridor",
+   "description": "Check live Sierra Nevada NWS weather at Donner Pass (I-80) and Echo Summit (US-50), Caltrans R1/R2/R3 chain control rules, 6/32\" snow-tire checks, and QuickMap links.",
+   "months": "1,2,3,4,5,10,11,12",
+   "href": "/donner-pass-i80-conditions/"
+  },
+  {
+   "id": "ezpass-states-compatibility",
+   "title": "E-ZPass States Map & Toll Tag Compatibility Checker",
+   "tags": "transportation planning toll ezpass ipass sunpass pro tolltag eztag ktag fastrak map states",
+   "place": "",
+   "kind": "Toll network guide",
+   "description": "Check whether E-ZPass, I-PASS, SunPass PRO, E-PASS Uni, NC Quick Pass, TollTag, EZ TAG, K-TAG, PIKEPASS, or FasTrak works across U.S. toll states in 2026.",
+   "months": "1,2,3,4,5,6,7,8,9,10,11,12",
+   "href": "/ezpass-states-compatibility/"
+  },
+  {
+   "id": "texas-toll-tag-calculator",
+   "title": "Texas Toll Tag Calculator: TxTag to EZ TAG & NTTA",
+   "tags": "transportation planning texas toll txtag eztag hctra ntta tolltag zipcash dallas houston austin",
+   "place": "",
+   "kind": "Toll calculator",
+   "description": "Compare Texas HCTRA EZ TAG (which took over TxTag), NTTA TollTag, PIKEPASS, K-TAG, SunPass PRO, and ZipCash Pay-by-Mail surcharges across DFW, Houston, and Austin.",
+   "months": "1,2,3,4,5,6,7,8,9,10,11,12",
+   "href": "/texas-toll-tag-calculator/"
+  },
+  {
+   "id": "pennsylvania-turnpike-tolls",
+   "title": "PA Turnpike Toll Calculator 2026: E-ZPass vs Toll By Plate",
+   "tags": "pennsylvania turnpike toll calculator ezpass toll by plate i76 i476 open road tolling",
+   "place": "",
+   "kind": "Crossings & Tolls",
+   "description": "Calculate 2026 Pennsylvania Turnpike I-76 and Northeast Extension tolls with E-ZPass vs Toll By Plate comparisons and Open Road Tolling rules.",
+   "months": "1,2,3,4,5,6,7,8,9,10,11,12",
+   "href": "/pennsylvania-turnpike-tolls/"
+  },
+  {
+   "id": "illinois-ipass-toll-calculator",
+   "title": "Illinois Tollway I-PASS & Chicago Skyway Toll 2026",
+   "tags": "illinois tollway ipass pay by plate chicago skyway ezpass missed toll 14 day grace period",
+   "place": "",
+   "kind": "Crossings & Tolls",
+   "description": "Check 2026 Illinois Tollway I-PASS vs Pay By Plate fares, the 14-day missed-toll grace deadline, E-ZPass acceptance, and Chicago Skyway Bridge tolls.",
+   "months": "1,2,3,4,5,6,7,8,9,10,11,12",
+   "href": "/illinois-ipass-toll-calculator/"
+  },
+  {
+   "id": "snoqualmie-pass-i90-conditions",
+   "title": "Snoqualmie Pass (I-90) & Stevens Pass Chain Rules",
+   "tags": "snoqualmie pass i90 stevens pass us2 wsdot chains traction tires weather cascades",
+   "place": "",
+   "kind": "Crossings & Tolls",
+   "description": "Check live NWS Cascade weather forecasts at Snoqualmie Pass (I-90) and Stevens Pass (US-2) alongside WSDOT traction and chain-carry laws.",
+   "months": "1,2,3,4,5,6,7,8,9,10,11,12",
+   "href": "/snoqualmie-pass-i90-conditions/"
+  },
+  {
+   "id": "nj-turnpike-parkway-tolls",
+   "title": "NJ Turnpike & Garden State Parkway Toll Calculator 2026",
+   "tags": "new jersey turnpike garden state parkway toll calculator ezpass off peak i95",
+   "place": "",
+   "kind": "Crossings & Tolls",
+   "description": "Estimate 2026 NJ Turnpike exit-to-exit tolls and Garden State Parkway barrier fares with NJ E-ZPass off-peak vs out-of-state rules.",
+   "months": "1,2,3,4,5,6,7,8,9,10,11,12",
+   "href": "/nj-turnpike-parkway-tolls/"
+  },
+  {
+   "id": "ohio-indiana-turnpike-tolls",
+   "title": "Ohio Turnpike & Indiana Toll Road Calculator (2026)",
+   "tags": "ohio turnpike indiana toll road i80 i90 ezpass directional fare calculator",
+   "place": "",
+   "kind": "Crossings & Tolls",
+   "description": "Compare 2026 Ohio Turnpike directional E-ZPass vs cash fares, Indiana Toll Road plaza rates, and full I-80/I-90 Chicago-to-PA corridor tolls.",
+   "months": "1,2,3,4,5,6,7,8,9,10,11,12",
+   "href": "/ohio-indiana-turnpike-tolls/"
+  },
+  {
+   "id": "ny-thruway-tolls",
+   "title": "NY Thruway & Mario Cuomo Bridge Toll Calculator 2026",
+   "tags": "ny thruway toll calculator mario cuomo bridge ezpass tolls by mail i90 i87",
+   "place": "",
+   "kind": "Crossings & Tolls",
+   "description": "Compare 2026 NY E-ZPass vs non-NY E-ZPass and Tolls by Mail fares across Buffalo–Albany I-90, I-87 Hudson Valley, and Mario Cuomo Bridge.",
+   "months": "1,2,3,4,5,6,7,8,9,10,11,12",
+   "href": "/ny-thruway-tolls/"
+  },
+  {
+   "id": "mass-pike-tolls",
+   "title": "Mass Pike (I-90) & Boston Tunnel Toll Calculator 2026",
+   "tags": "mass pike i90 boston tunnel tobin bridge ezdrivema ezpass ma pay by plate",
+   "place": "",
+   "kind": "Crossings & Tolls",
+   "description": "Estimate 2026 MassDOT EZDriveMA I-90 tolls, Ted Williams/Sumner Tunnels, and Tobin Bridge across E-ZPass MA, non-MA, and Pay By Plate.",
+   "months": "1,2,3,4,5,6,7,8,9,10,11,12",
+   "href": "/mass-pike-tolls/"
+  },
+  {
+   "id": "delaware-i95-tolls",
+   "title": "Delaware I-95, Route 1 & Memorial Bridge Tolls 2026",
+   "tags": "delaware i95 newark toll plaza delaware memorial bridge route 1 weekend ezpass",
+   "place": "",
+   "kind": "Crossings & Tolls",
+   "description": "Calculate 2026 Delaware I-95 Newark Plaza, southbound-only Memorial Bridge, and DE Route 1 weekday vs weekend beach tolls.",
+   "months": "1,2,3,4,5,6,7,8,9,10,11,12",
+   "href": "/delaware-i95-tolls/"
+  },
+  {
+   "id": "virginia-express-lanes-tolls",
+   "title": "Virginia E-ZPass Flex, I-95/I-66 & Dulles Tolls 2026",
+   "tags": "virginia express lanes i95 i395 i495 i66 ezpass flex hov 3 dulles toll road",
+   "place": "",
+   "kind": "Crossings & Tolls",
+   "description": "Check HOV-3+ free E-ZPass Flex rules, dynamic I-95/I-495/I-66 Express Lanes toll ranges, and Dulles Toll Road fixed plazas.",
+   "months": "1,2,3,4,5,6,7,8,9,10,11,12",
+   "href": "/virginia-express-lanes-tolls/"
+  },
+  {
+   "id": "georgia-nc-toll-calculator",
+   "title": "Georgia Peach Pass & NC Quick Pass Toll Guide 2026",
+   "tags": "georgia peach pass nc quick pass i77 express triangle expressway sunpass ezpass",
+   "place": "",
+   "kind": "Crossings & Tolls",
+   "description": "Estimate NC Triangle/Monroe/I-77 Express and Georgia Peach Pass I-85/I-75 lanes, HOV-3+ rules, and E-ZPass/SunPass PRO reciprocity.",
+   "months": "1,2,3,4,5,6,7,8,9,10,11,12",
+   "href": "/georgia-nc-toll-calculator/"
+  },
+  {
+   "id": "kansas-oklahoma-colorado-tolls",
+   "title": "K-TAG, Oklahoma PIKEPASS & Colorado E-470 Tolls 2026",
+   "tags": "kansas turnpike ktag oklahoma pikepass turner will rogers colorado e470 expresstoll",
+   "place": "",
+   "kind": "Crossings & Tolls",
+   "description": "Compare K-TAG, PIKEPASS, and Colorado ExpressToll transponder fares against double-rate cashless plate invoices across KS, OK, and Denver.",
+   "months": "1,2,3,4,5,6,7,8,9,10,11,12",
+   "href": "/kansas-oklahoma-colorado-tolls/"
+  },
+  {
+   "id": "socal-fastrak-toll-calculator",
+   "title": "SoCal FasTrak: The Toll Roads & 91 Express Tolls 2026",
+   "tags": "socal fastrak the toll roads sr73 sr241 91 express la metro i10 i110 one time toll",
+   "place": "",
+   "kind": "Crossings & Tolls",
+   "description": "Estimate OC The Toll Roads (SR-73/133/241/261), 91 Express FasTrak Flex 3+ discounts, LA Metro ExpressLanes, and 5-day grace windows.",
+   "months": "1,2,3,4,5,6,7,8,9,10,11,12",
+   "href": "/socal-fastrak-toll-calculator/"
+  },
+  {
+   "id": "washington-good-to-go-tolls",
+   "title": "WA Good To Go! Tolls: SR-520, Tacoma Narrows & I-405",
+   "tags": "washington good to go wsdot sr520 tacoma narrows sr99 tunnel i405 express pay by mail",
+   "place": "",
+   "kind": "Crossings & Tolls",
+   "description": "Compare Good To Go! Pass vs Pay By Plate and Pay By Mail tolls on SR-520 Bridge, eastbound Tacoma Narrows, SR-99 Tunnel, and I-405.",
+   "months": "1,2,3,4,5,6,7,8,9,10,11,12",
+   "href": "/washington-good-to-go-tolls/"
+  },
+  {
+   "id": "new-england-i95-tolls",
+   "title": "Maine & New Hampshire Turnpike I-95 Toll Calc 2026",
+   "tags": "maine turnpike new hampshire i95 hampton york portland ezpass new england tolls",
+   "place": "",
+   "kind": "Crossings & Tolls",
+   "description": "Estimate 2026 Maine Turnpike and NH I-95 Hampton Plaza tolls across home-state E-ZPass, out-of-state E-ZPass, and cash rates.",
+   "months": "1,2,3,4,5,6,7,8,9,10,11,12",
+   "href": "/new-england-i95-tolls/"
+  },
+  {
+   "id": "oregon-i5-mountain-passes",
+   "title": "Siskiyou Pass (I-5) & Mt. Hood Chain Rules & Weather",
+   "tags": "siskiyou pass i5 mt hood us26 santiam us20 odot chain rules tripcheck nws weather",
+   "place": "",
+   "kind": "Crossings & Tolls",
+   "description": "Live NOAA NWS forecast context at Siskiyou Pass I-5, Mt. Hood US-26, and Santiam Pass paired with ODOT traction-tire & chain rules.",
+   "months": "1,2,3,4,5,6,7,8,9,10,11,12",
+   "href": "/oregon-i5-mountain-passes/"
+  },
+  {
+   "id": "drive-or-fly-calculator",
+   "title": "Drive or Fly Calculator",
+   "tags": "drive or fly calculator travel flights airfares family cost gas road trip tickets",
+   "place": "",
+   "kind": "Crossings & Tolls",
+   "description": "Compare two flight quotes with the cost of driving. Find your break-even airfare and the price of each hour saved.",
+   "months": "1,2,3,4,5,6,7,8,9,10,11,12",
+   "href": "/drive-or-fly-calculator/"
+  },
+  {
+   "id": "road-trip-gas-ev-cost-calculator",
+   "title": "Road Trip Gas vs. EV Charging & Toll Cost Calculator",
+   "tags": "road trip cost calculator gas vs ev dc fast charge mpg tolls winter range penalty",
+   "place": "",
+   "kind": "Crossings & Tolls",
+   "description": "Compare gas fuel vs EV home/fast-charging road trip totals, cold-weather EV range loss, highway tolls, and per-traveler splits.",
+   "months": "1,2,3,4,5,6,7,8,9,10,11,12",
+   "href": "/road-trip-gas-ev-cost-calculator/"
+  },
+  {
+   "id": "towing-payload-tongue-weight-calculator",
+   "title": "Trailer Towing Capacity, Payload & Tongue Weight Calc",
+   "tags": "towing capacity payload tongue weight calculator rv trailer truck hitch door sticker",
+   "place": "",
+   "kind": "Crossings & Tolls",
+   "description": "Check truck door-jamb payload margin remaining after passengers, cargo, WDH hitch, and 10–15% trailer tongue weight before hauling.",
+   "months": "1,2,3,4,5,6,7,8,9,10,11,12",
+   "href": "/towing-payload-tongue-weight-calculator/"
+  },
+  {
+   "id": "soil-temperature-crabgrass-timing",
+   "title": "Crabgrass Preventer & Soil Temperature by ZIP",
+   "tags": "gardening lawn soil temperature crabgrass preemergent grass seed planting spring zip",
+   "place": "",
+   "kind": "Lawn & Garden",
+   "description": "Check your local 5-day average topsoil temperature estimate and 7-day trend for crabgrass pre-emergent (50–55°F), cool-season grass seed, and vegetable planting anywhere in the U.S.",
+   "months": "1,2,3,4,5,6,7,8,9,10",
+   "href": "/soil-temperature-crabgrass-timing/"
+  },
+  {
+   "id": "grass-seed-germination-timing",
+   "title": "When to Plant Grass Seed by ZIP | Soil Temp Calculator",
+   "tags": "gardening lawn soil temperature grass seed tall fescue bluegrass bermuda zoysia zip",
+   "place": "",
+   "kind": "Lawn & Garden",
+   "description": "Check 5-day average topsoil temperature by U.S. ZIP for planting tall fescue, Kentucky bluegrass, ryegrass, Bermuda, or Zoysia grass seed plus crabgrass pre-emergent conflict alerts.",
+   "months": "2,3,4,5,6,8,9,10",
+   "href": "/grass-seed-germination-timing/"
+  },
+  {
+   "id": "lawn-watering-schedule-by-zip",
+   "title": "Lawn Watering Schedule by ZIP | Sprinkler Runtime",
+   "tags": "gardening lawn watering sprinkler schedule runtime nws rain forecast clay soil zip",
+   "place": "",
+   "kind": "Lawn & Garden",
+   "description": "Calculate exact weekly and per-zone sprinkler runtimes for your U.S. ZIP code using live 7-day NWS rainfall and heat forecasts, head type, and clay cycle-and-soak split.",
+   "months": "3,4,5,6,7,8,9,10",
+   "href": "/lawn-watering-schedule-by-zip/"
+  },
+  {
+   "id": "lawn-fertilizer-seed-calculator",
+   "title": "Lawn Fertilizer, Grass Seed & Topsoil Bag Calculator",
+   "tags": "gardening lawn fertilizer npk grass seed overseeding topsoil cubic yards calculator",
+   "place": "",
+   "kind": "Lawn & Garden",
+   "description": "Compute exact fertilizer pounds and bags by N-P-K analysis, grass seed rates for overseeding vs bare soil, and topsoil cubic yards by square footage.",
+   "months": "3,4,5,6,7,8,9,10",
+   "href": "/lawn-fertilizer-seed-calculator/"
+  },
+  {
+   "id": "lawn-lime-soil-ph-calculator",
+   "title": "Lawn Lime & Soil pH Amendment Calculator (Per 1k sq ft)",
+   "tags": "lawn lime dolomitic limestone elemental sulfur soil ph sandy clay buffer calculator",
+   "place": "",
+   "kind": "Lawn & Garden",
+   "description": "Compute pelletized lime or sulfur lbs and 40-lb bags by soil test pH, soil texture buffer, and the 50 lb/1k single-pass split rule.",
+   "months": "3,4,5,8,9,10,11",
+   "href": "/lawn-lime-soil-ph-calculator/"
+  },
+  {
+   "id": "growing-degree-days-by-zip",
+   "title": "Growing Degree Days (GDD 50) & Grub Timing by ZIP",
+   "tags": "gardening growing degree days gdd 50 grub control japanese beetle crabgrass noaa acis zip",
+   "place": "",
+   "kind": "Lawn & Garden",
+   "description": "Track year-to-date and 7-day Base 50°F Growing Degree Days by U.S. ZIP with NOAA ACIS and NWS grids for grubs, weeds, and turf pests.",
+   "months": "3,4,5,6,7,8,9,10",
+   "href": "/growing-degree-days-by-zip/"
+  },
+  {
+   "id": "mulch-gravel-landscape-calculator",
+   "title": "Mulch, Gravel & River Rock Cubic Yard Bag Calculator",
+   "tags": "mulch pea gravel crushed limestone river rock sand cubic yards tons bags calculator",
+   "place": "",
+   "kind": "Lawn & Garden",
+   "description": "Convert landscaping sq ft and depth into bulk cubic yards, estimated tons, 2-cu-ft mulch bags, and 0.5-cu-ft stone bags.",
+   "months": "3,4,5,6,7,8,9,10",
+   "href": "/mulch-gravel-landscape-calculator/"
+  },
+  {
+   "id": "heat-index-outdoor-safety-by-zip",
+   "title": "Heat Index, Wind Chill & Hot Pavement Safety by ZIP",
+   "tags": "heat index wind chill hot pavement dog paw safety outdoor sports osha wbgt nws zip",
+   "place": "",
+   "kind": "Outdoor Timing",
+   "description": "Check live hourly NOAA Heat Index, NWS Wind Chill, sunny asphalt dog-paw burn risk, and outdoor sports or work windows for any U.S. ZIP.",
+   "months": "1,2,3,4,5,6,7,8,9,10,11,12",
+   "href": "/heat-index-outdoor-safety-by-zip/"
+  },
+  {
+   "id": "frozen-pipe-risk-by-zip",
+   "title": "Frozen Pipe Risk & Faucet Drip Calculator by ZIP",
+   "tags": "frozen pipes drip faucets freeze forecast crawlspace winter home safety nws zip",
+   "place": "",
+   "kind": "Outdoor Timing",
+   "description": "Scan live 72-hour NWS sub-28°F consecutive freeze streaks by U.S. ZIP adjusted for exterior walls, crawlspaces, and indoor thermostat settings.",
+   "months": "1,2,3,11,12",
+   "href": "/frozen-pipe-risk-by-zip/"
+  },
+  {
+   "id": "driveway-ice-melt-calculator",
+   "title": "Driveway Ice Melt & Rock Salt Calculator by Temp",
+   "tags": "ice melt rock salt calcium chloride magnesium chloride driveway bags winter temp",
+   "place": "",
+   "kind": "Outdoor Timing",
+   "description": "Check melting temperature floors for rock salt, MgCl2, CaCl2, and pet-safe blends and compute pounds and 50-lb bags by driveway sq ft.",
+   "months": "1,2,3,11,12",
+   "href": "/driveway-ice-melt-calculator/"
+  },
+  {
+   "id": "roof-snow-load-ice-dam-by-zip",
+   "title": "Roof Snow Load & Ice Dam Risk Calculator by ZIP",
+   "tags": "roof snow load psf tonnage ice dam freeze thaw cycles winter nws zip",
+   "place": "",
+   "kind": "Outdoor Timing",
+   "description": "Calculate roof snow psf weight and tonnage across snow densities paired with 7-day NWS freeze-thaw ice dam cycles by U.S. ZIP.",
+   "months": "1,2,3,11,12",
+   "href": "/roof-snow-load-ice-dam-by-zip/"
+  },
+  {
+   "id": "heating-cooling-degree-days-by-zip",
+   "title": "Heating & Cooling Degree Days (HDD/CDD) by ZIP",
+   "tags": "heating cooling degree days hdd cdd base 65 noaa acis utility energy bill zip",
+   "place": "",
+   "kind": "Outdoor Timing",
+   "description": "Track YTD, 30-day, and 7-day Base 65°F HDD and CDD from NOAA ACIS and NWS grids and weather-normalize utility bills.",
+   "months": "1,2,3,4,5,6,7,8,9,10,11,12",
+   "href": "/heating-cooling-degree-days-by-zip/"
+  },
+  {
+   "id": "generator-wattage-sizing-calculator",
+   "title": "Home Generator Wattage & Backup Power Sizing Calc",
+   "tags": "home generator wattage sizing furnace well pump sump surge watts 30a 50a inlet",
+   "place": "",
+   "kind": "Outdoor Timing",
+   "description": "Add furnace, well pump, sump pump, and fridge loads to compute running watts, motor starting surge, kW size, inlet amps, and fuel.",
+   "months": "1,2,3,7,8,9,10,11,12",
+   "href": "/generator-wattage-sizing-calculator/"
+  },
+  {
+   "id": "dew-point-outdoor-paint-by-zip",
+   "title": "Dew Point Comfort & Exterior Paint Window by ZIP",
+   "tags": "dew point humidity comfort exterior paint drying window wood stain nws zip",
+   "place": "",
+   "kind": "Outdoor Timing",
+   "description": "Check live 48-hour NWS dew point comfort scales and exterior painting/staining GO hours by U.S. ZIP using the 5°F spread rule.",
+   "months": "4,5,6,7,8,9,10",
+   "href": "/dew-point-outdoor-paint-by-zip/"
+  },
+  {
+   "id": "boat-ramp-water-level-usability",
+   "title": "Reservoir Water Level & Launch Usability (Live USGS)",
+   "tags": "reservoir water level usgs lake powell lake travis lake lanier lake tahoe concrete launch clearance drawdown",
+   "place": "",
+   "kind": "Outdoor Timing",
+   "description": "Translate live 15-minute USGS reservoir elevations into concrete launch clearance by vessel draft across 16 major U.S. lakes.",
+   "months": "3,4,5,6,7,8,9,10",
+   "href": "/boat-ramp-water-level-usability/"
+  },
+  {
+   "id": "river-tubing-float-conditions",
+   "title": "River Tubing & Float Conditions (Live USGS Flow)",
+   "tags": "river tubing float conditions usgs flow cfs dam release surge guadalupe chattahoochee boise salt river kayak",
+   "place": "",
+   "kind": "Outdoor Timing",
+   "description": "Check live USGS discharge, 6-hour dam-release surge alerts, velocity-scaled tube/kayak float times, and sunset cutoffs across 20 rivers.",
+   "months": "4,5,6,7,8,9,10",
+   "href": "/river-tubing-float-conditions/"
+  },
+  {
+   "id": "tidepool-minus-tide-finder",
+   "title": "Tidepool & Minus-Tide Window Finder (Live NOAA Surge)",
+   "tags": "tidepool minus tide noaa surge anomaly la jolla acadia bar island haystack rock crystal cove ruby beach low tide",
+   "place": "",
+   "kind": "Outdoor Timing",
+   "description": "Find daylight tidepool and land-bridge exposure windows adjusted for live NOAA surge anomaly, turn-back cutoffs, and 14-day minus tides.",
+   "months": "1,2,3,4,5,6,7,8,9,10,11,12",
+   "href": "/tidepool-minus-tide-finder/"
+  },
+  {
+   "id": "coastal-crabbing-clamming-tide-window",
+   "title": "Coastal Crabbing & Clamming Slack-Tide Window Finder",
+   "tags": "crabbing tide slack water clamming noaa water temp dungeness blue crab chesapeake newport puget sound charleston",
+   "place": "",
+   "kind": "Outdoor Timing",
+   "description": "Pinpoint real-time slack-water crabbing windows, live NOAA estuary water temp tiers, and daylight clamming flats across 14 coasts.",
+   "months": "3,4,5,6,7,8,9,10,11",
+   "href": "/coastal-crabbing-clamming-tide-window/"
+  },
+  {
+   "id": "beach-driving-tide-sand-passability",
+   "title": "4x4 Beach Driving Tide & Overwash Checker (Live NOAA)",
+   "tags": "4x4 beach driving tide overwash obx corolla cape hatteras assateague daytona padre island oceano dunes tire psi noaa",
+   "place": "",
+   "kind": "Outdoor Timing",
+   "description": "Check live NOAA surge-adjusted pinch zones, overwash cutoffs, must-exit-sand deadlines, and tire PSI specs across 12 drive-on beaches.",
+   "months": "3,4,5,6,7,8,9,10,11",
+   "href": "/beach-driving-tide-sand-passability/"
+  },
+  {
+   "id": "wildfire-smoke-trail-air-quality",
+   "title": "Wildfire Smoke, Active Fires & Trail Air Quality",
+   "tags": "wildfire smoke active fires nifc aqi pm2.5 hiking yosemite yellowstone glacier lake tahoe trail air quality zip",
+   "place": "",
+   "kind": "Outdoor Timing",
+   "description": "Scan live NIFC active wildfires within 150 miles, hourly PM2.5 and US AQI smoke curves, and cleanest 3-hour hiking windows by park or ZIP.",
+   "months": "5,6,7,8,9,10,11",
+   "href": "/wildfire-smoke-trail-air-quality/"
+  },
+  {
    "id": "michigan-adventure-finder",
    "title": "Michigan Adventure Finder — Where Should You Go?",
    "tags": "planning nature travel destinations adventure discovery trip weekend scenic waterfalls hiking paddling michigan upper peninsula",
@@ -1181,6 +1791,16 @@
    "description": "Explore 20 real Michigan destinations with photography, a CARTO map, and season, activity, and region filters. Choose a place worth visiting, then follow its specialist planning tools and official access information before you go.",
    "months": "1,2,3,4,5,6,7,8,9,10,11,12",
    "href": "/michigan-destinations/"
+  },
+  {
+   "id": "michigan-atlas",
+   "title": "Michigan and Great Lakes Living Atlas",
+   "tags": "planning travel map destinations great-lakes michigan upper peninsula field stations corridors",
+   "place": "",
+   "kind": "Interactive map",
+   "description": "A map of 14 Michigan and Great Lakes field stations and six regional corridors, each linked to the live conditions tools and field guides for that place.",
+   "months": "1,2,3,4,5,6,7,8,9,10,11,12",
+   "href": "/michigan-atlas/"
   },
   {
    "id": "upper-peninsula-waterfalls",
@@ -1321,6 +1941,26 @@
    "description": "A planning guide to the Au Sable from Grayling to Lake Huron: the Holy Water and the river's segments, popular floats with paddle times, where to fish for trout, smallmouth, and the steelhead and salmon run below Foote, the state, federal, and impoundment campgrounds, birding from loons to the Kirtland's warbler, and answers to the questions people ask most.",
    "months": "4,5,6,7,8,9",
    "href": "/au-sable-river/"
+  },
+  {
+   "id": "michigan-paddling-map",
+   "title": "Michigan Paddling Map and Float Trip Planner",
+   "tags": "planning boating paddling canoe kayak river access launch take out float trip portage michigan camping",
+   "place": "",
+   "kind": "Planner",
+   "description": "Explore Michigan canoe and kayak launches, compare river flow with seasonal norms where available, and choose downstream take-outs with estimated float times, river miles and mapped hazards. Build a trip on the interactive river map.",
+   "months": "4,5,6,7,8,9,10,11",
+   "href": "/michigan-paddling-map/"
+  },
+  {
+   "id": "manistee-field-map",
+   "title": "Manistee River Map and Trip Planner",
+   "tags": "planning fishing paddling canoe kayak trout steelhead salmon manistee pine river access camping",
+   "place": "",
+   "kind": "Planner",
+   "description": "Public access sites on the Manistee River and its tributaries with live USGS flow and water temperature, Pine River access and Michigan DNR regulation links.",
+   "months": "4,5,6,7,8,9,10,11",
+   "href": "/manistee-river-map/"
   },
   {
    "id": "outdoors-now",
@@ -1501,6 +2141,66 @@
    "description": "How much snow your town got, from the official reports spotters, CoCoRaHS and co-op observers and National Weather Service staff send in during every storm. Search any town for its own report or the nearest ones, filter by region, 24-hour to 7-day views, NWS winter alerts, and season snowfall at 52 climate stations against normal.",
    "months": "10,11,12,1,2,3,4",
    "href": "/michigan-snow-totals/"
+  },
+  {
+   "id": "snow-day-calculator",
+   "title": "Snow Day Calculator",
+   "tags": "snow winter weather school",
+   "place": "",
+   "kind": "Live forecast",
+   "description": "The chance of a school snow day tomorrow for any U.S. town or ZIP, from tonight's National Weather Service forecast for snow, ice and bus-time wind chill, set against how much snow your area normally handles. Every factor behind the number is shown.",
+   "months": "11,12,1,2,3",
+   "href": "/snow-day-calculator/"
+  },
+  {
+   "id": "michigan-snow-day-map",
+   "title": "Michigan Snow Day Map",
+   "tags": "snow winter weather school",
+   "place": "",
+   "kind": "Live forecast",
+   "description": "Tomorrow's snow day odds for 49 Michigan towns from Detroit to Houghton, sorted most likely first, from the NWS forecast for snow, ice and bus-time wind chill and each town's normal snowfall.",
+   "months": "11,12,1,2,3",
+   "href": "/michigan-snow-day-map/"
+  },
+  {
+   "id": "snow-storm-timeline",
+   "title": "When Will It Snow?",
+   "tags": "winter weather snow forecast",
+   "place": "",
+   "kind": "NWS and WPC forecasts, hourly",
+   "description": "When the next snow starts, its heaviest hours, when it ends and how much falls for any U.S. town, with inches by morning, the commutes it hits and the Weather Prediction Center's odds of 4, 8 or 12 inches.",
+   "months": "11,12,1,2,3",
+   "href": "/snow-storm-timeline/"
+  },
+  {
+   "id": "black-ice-tonight",
+   "title": "Black Ice Tonight?",
+   "tags": "winter weather roads ice safety",
+   "place": "",
+   "kind": "NWS forecast, hourly",
+   "description": "The risk of black ice on roads, bridges and overpasses tonight or this morning for any U.S. town, how it would form (freezing rain, refreeze, frost or meltwater), and the hours bridges drop below freezing.",
+   "months": "11,12,1,2,3",
+   "href": "/black-ice-tonight/"
+  },
+  {
+   "id": "days-getting-longer",
+   "title": "Are the Days Getting Longer?",
+   "tags": "winter weather sun daylight",
+   "place": "",
+   "kind": "Computed daily",
+   "description": "How much daylight your town has gained since the shortest day, how much tomorrow adds, the earliest sunset and latest sunrise, and the dates sunset gets back to 5:30 and 6 p.m. Works for any place, including the UK, Canada and Australia.",
+   "months": "11,12,1,2",
+   "href": "/days-getting-longer/"
+  },
+  {
+   "id": "full-moon",
+   "title": "Full Moon Tonight: Will You See It?",
+   "tags": "sky moon full-moon astronomy night weather clouds photography moonrise stargazing",
+   "place": "",
+   "kind": "Forecast + history",
+   "description": "Find moonrise time and direction, compare viewing conditions for the next seven nights, and see the next full moon's date and historical clear-sky odds for your location.",
+   "months": "1,2,3,4,5,6,7,8,9,10,11,12",
+   "href": "/full-moon/"
   },
   {
    "id": "snowmobile",
@@ -1698,7 +2398,7 @@
    "tags": "garden gardening seeds seed catalog prices compare price per seed organic heirloom hybrid vegetable herb flower varieties shopping",
    "place": "",
    "kind": "Seed price comparison · weekly prices",
-   "description": "Search a variety such as Cherokee Purple or a crop such as pepper and see every listing side by side from 19 online seed stores, with packet price, seed count, price per seed, days to maturity, organic, heirloom or hybrid, and stock. Prices are read weekly, so check the store before you buy. More garden tools.",
+   "description": "Search a variety such as Cherokee Purple or a crop such as pepper and see every listing side by side from 19 online seed stores, with packet price, seed count, price per seed, days to maturity, organic, heirloom or hybrid, and stock. Prices are read weekly, so check the store before you buy. Not sure what to grow? Start with the best heirloom tomatoes for Michigan. More garden tools.",
    "months": "11,12,1,2,3,4",
    "href": "/seed-finder/"
   },

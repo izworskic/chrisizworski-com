@@ -11,7 +11,7 @@ test('every guide card carries the specific tomato, not a generic catalog or ano
 });
 test('canonical, title and measurement integration remain stable',()=>{
  assert.match(html,/<title>Best Heirloom Tomatoes for Michigan \| Chris Izworski<\/title>/);assert.match(html,/rel="canonical" href="https:\/\/chrisizworski.com\/heirloom-tomatoes-michigan\/"/);assert.match(html,/data-analytics-page="heirloom-tomatoes-michigan"/);assert.match(html,/src="\/assets\/tool-engagement.js"/);
- const s=read('public/sitemap.xml');assert.match(s,/<loc>https:\/\/chrisizworski.com\/heirloom-tomatoes-michigan\/<\/loc>\s*<lastmod>2026-12-02<\/lastmod>/);
+ const s=read('public/sitemap.xml');assert.match(s,/<loc>https:\/\/chrisizworski.com\/heirloom-tomatoes-michigan\/<\/loc>\s*<lastmod>2026-12-09<\/lastmod>/);
  const j=JSON.parse(read('benchmarks/tool-network-registry.json'));assert.ok(j.tools.some(t=>t.id==='heirloom-tomatoes-michigan'));assert.equal(j.relationships.filter(e=>e.from==='heirloom-tomatoes-michigan'&&e.to==='seed-finder').length,1);
 });
 test('existing click tracker emits symbolic destination and placement, not raw variety query',()=>{

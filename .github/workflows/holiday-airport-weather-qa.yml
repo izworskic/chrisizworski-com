@@ -13,6 +13,8 @@ on:
       - 'tests/holiday-choices.test.js'
       - '.github/workflows/holiday-airport-weather-qa.yml'
   workflow_dispatch:
+# The full repository gate (npm run verify:all and the production build) runs once per PR in
+# agent-branch-verify.yml. Keep only checks specific to this tool here; do not re-add the full gate.
 permissions:
   contents: read
 jobs:
@@ -22,7 +24,6 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          fetch-depth: 0
           persist-credentials: false
       - uses: actions/setup-node@v4
         with:
@@ -34,8 +35,6 @@ jobs:
         run: |
           python3 scripts/holiday-travel/audit-search-inputs.py
           node --test tests/holiday-choices.test.js
-      - name: Run complete repository gate
-        run: npm run verify:all
       - name: Independent Rust/JavaScript type-to-find parity
         shell: bash
         run: |

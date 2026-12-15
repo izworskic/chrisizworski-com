@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1050 440" font-family="system-ui,sans-serif">
+<rect width="1050" height="440" fill="#f5f2e8"/>
+<g font-size="19" font-weight="700" fill="#153b46"><text x="20" y="30">A · Visit desk (selected)</text><text x="370" y="30">B · Harbor chart</text><text x="720" y="30">C · Limestone field guide</text></g>
+<g fill="#fffdf7" stroke="#a5b7b9"><rect x="20" y="45" width="310" height="350" rx="5"/><rect x="370" y="45" width="310" height="350" rx="5"/><rect x="720" y="45" width="310" height="350" rx="5"/></g>
+<g fill="#153b46"><rect x="20" y="45" width="310" height="34"/><rect x="370" y="45" width="310" height="34"/><rect x="720" y="45" width="310" height="34"/></g>
+<g fill="#fff" font-size="12" font-weight="700"><text x="31" y="66">Rogers City · Choose your view</text><text x="381" y="66">Calcite · Explore the chart</text><text x="731" y="66">From quarry to waterfront</text></g>
+<g fill="#e1ebe7" stroke="#8ea69c"><rect x="30" y="92" width="105" height="49"/><rect x="30" y="147" width="105" height="49"/><rect x="30" y="202" width="105" height="42"/></g>
+<g fill="#153b46" font-size="11"><text x="36" y="110" font-weight="700">Harbor View</text><text x="36" y="125">Ships &amp; docks</text><text x="36" y="166" font-weight="700">Quarry View</text><text x="36" y="182">Limestone</text><text x="36" y="218">Visit info / maps</text><text x="36" y="234">Check access</text><text x="36" y="264">Report / source</text><text x="36" y="279">or passages</text></g>
+<g fill="#d4e3e7" stroke="#91b0b7"><rect x="145" y="92" width="175" height="210"/><rect x="380" y="92" width="290" height="190"/></g>
+<g fill="#42636b" font-size="13" text-anchor="middle"><text x="232" y="180">Actual map</text><text x="232" y="197">Selected report</text><text x="525" y="177">Map-first geographic</text><text x="525" y="195">exploration</text></g>
+<g fill="#ece2ce" stroke="#c5b89d"><rect x="145" y="311" width="84" height="66"/><rect x="236" y="311" width="84" height="66"/><rect x="730" y="92" width="290" height="91"/></g>
+<g fill="#153b46" font-size="11"><text x="151" y="329">Access notes</text><text x="242" y="329">Archive photo</text><text x="745" y="117" font-weight="700">Dated place photography</text><text x="745" y="135">Interpretive context</text><text x="745" y="153">Not current conditions</text></g>
+<g fill="#e1ebe7" stroke="#8ea69c"><rect x="380" y="291" width="290" height="36"/><rect x="380" y="334" width="290" height="43"/><rect x="730" y="191" width="138" height="72"/><rect x="882" y="191" width="138" height="72"/></g>
+<g fill="#153b46" font-size="12"><text x="390" y="313">Select viewpoint or eligible report</text><text x="390" y="351">Selection detail / access links</text><text x="390" y="367">Fallback: orientation and list</text><text x="740" y="213" font-weight="700">Harbor View</text><text x="740" y="231">Access / reports</text><text x="892" y="213" font-weight="700">Quarry View</text><text x="892" y="231">Access / context</text></g>
+<rect x="730" y="272" width="290" height="70" fill="#d4e3e7" stroke="#91b0b7"/><text x="875" y="310" font-size="13" fill="#42636b" text-anchor="middle">Orientation map / current evidence</text>
+<g font-size="11" fill="#485d60"><text x="20" y="418">Decision + map in one workspace</text><text x="370" y="418">Spatial-first, access less immediate</text><text x="720" y="418">Place-first, ship decision delayed</text></g>
+</svg>

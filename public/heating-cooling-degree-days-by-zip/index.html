@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en-US">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Heating &amp; Cooling Degree Days (HDD/CDD) by ZIP</title>
+<meta name="description" content="Track YTD and 30-day Base 65°F Heating Degree Days (HDD) and Cooling Degree Days (CDD) by U.S. ZIP using live NOAA ACIS records and NWS 7-day forecasts.">
+<link rel="canonical" href="https://chrisizworski.com/heating-cooling-degree-days-by-zip/">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="theme-color" content="#0f3350">
+<meta name="google-adsense-account" content="ca-pub-8222782620788075">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Chris Izworski">
+<meta property="og:title" content="Heating &amp; Cooling Degree Days (HDD/CDD) by ZIP">
+<meta property="og:description" content="Compare actual Heating and Cooling Degree Days (Base 65°F) and weather-normalize home energy bills for any U.S. ZIP code.">
+<meta property="og:url" content="https://chrisizworski.com/heating-cooling-degree-days-by-zip/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Heating &amp; Cooling Degree Days (HDD/CDD) by ZIP">
+<meta name="twitter:description" content="NOAA ACIS Base 65°F Heating and Cooling Degree Days tracker and utility bill weather-normalizer by U.S. ZIP.">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<link rel="stylesheet" href="/assets/zip-weather-tool.css">
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-Y5D2V2W7HN"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','G-Y5D2V2W7HN');</script>
+<script async crossorigin="anonymous" src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8222782620788075"></script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Person","@id":"https://chrisizworski.com/#person","name":"Chris Izworski","url":"https://chrisizworski.com/"},{"@type":"WebSite","@id":"https://chrisizworski.com/#website","name":"Chris Izworski","url":"https://chrisizworski.com/","publisher":{"@id":"https://chrisizworski.com/#person"}},{"@type":"WebPage","@id":"https://chrisizworski.com/heating-cooling-degree-days-by-zip/#page","url":"https://chrisizworski.com/heating-cooling-degree-days-by-zip/","name":"Heating & Cooling Degree Days (HDD/CDD) by ZIP","description":"Track YTD, trailing 30-day, and 7-day forecast Base 65°F Heating and Cooling Degree Days by U.S. ZIP using NOAA ACIS and NWS feeds.","isPartOf":{"@id":"https://chrisizworski.com/#website"},"author":{"@id":"https://chrisizworski.com/#person"},"publisher":{"@id":"https://chrisizworski.com/#person"},"dateModified":"2026-12-10","mainEntity":{"@id":"https://chrisizworski.com/heating-cooling-degree-days-by-zip/#app"},"breadcrumb":{"@id":"https://chrisizworski.com/heating-cooling-degree-days-by-zip/#breadcrumb"}},{"@type":"WebApplication","@id":"https://chrisizworski.com/heating-cooling-degree-days-by-zip/#app","name":"Heating & Cooling Degree Days (Base 65°F) Tracker","url":"https://chrisizworski.com/heating-cooling-degree-days-by-zip/","applicationCategory":"UtilitiesApplication","operatingSystem":"Any web browser","isAccessibleForFree":true,"author":{"@id":"https://chrisizworski.com/#person"},"creator":{"@id":"https://chrisizworski.com/#person"},"publisher":{"@id":"https://chrisizworski.com/#person"},"featureList":["Year-to-date and 30-day NOAA ACIS Base 65F HDD and CDD","7-day NWS forecast degree-day projection","Utility bill weather-normalization per-HDD calculator"]},{"@type":"BreadcrumbList","@id":"https://chrisizworski.com/heating-cooling-degree-days-by-zip/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://chrisizworski.com/"},{"@type":"ListItem","position":2,"name":"Tools","item":"https://chrisizworski.com/tools/"},{"@type":"ListItem","position":3,"name":"Heating & Cooling Degree Days","item":"https://chrisizworski.com/heating-cooling-degree-days-by-zip/"}]},{"@type":"FAQPage","@id":"https://chrisizworski.com/heating-cooling-degree-days-by-zip/#faq","isPartOf":{"@id":"https://chrisizworski.com/heating-cooling-degree-days-by-zip/#page"},"author":{"@id":"https://chrisizworski.com/#person"},"mainEntity":[{"@type":"Question","name":"How are Heating Degree Days (HDD 65) calculated?","acceptedAnswer":{"@type":"Answer","text":"Take each day's mean temperature ((Daily High + Daily Low) / 2). When the mean is below 65°F, HDD equals 65 minus the daily average temperature; days averaging 65°F or warmer record 0 HDD."}},{"@type":"Question","name":"How are Cooling Degree Days (CDD 65) calculated?","acceptedAnswer":{"@type":"Answer","text":"When the daily average temperature rises above 65°F, CDD equals the daily average minus 65. A 80°F daily mean adds 15 CDD toward summer air-conditioning demand."}},{"@type":"Question","name":"How do homeowners use HDD to check why a gas or electric bill jumped?","acceptedAnswer":{"@type":"Answer","text":"Subtract your non-weather baseload (water heater, appliances, fixed service fee) from the bill and divide the remaining heating cost by the past 30 days' HDD to separate weather cold snaps from rate hikes or furnace inefficiency."}},{"@type":"Question","name":"What is the difference between Base 65°F HDD and Base 50°F GDD?","acceptedAnswer":{"@type":"Answer","text":"Base 65°F Heating/Cooling Degree Days measure residential HVAC energy load, whereas Base 50°F Growing Degree Days track spring plant and turf pest biology."}},{"@type":"Question","name":"Where do the YTD and forecast temperatures come from?","acceptedAnswer":{"@type":"Answer","text":"Historical year-to-date highs and lows come from NOAA Regional Climate Center ACIS daily grids, and the next 7 days come from the NOAA National Weather Service forecast grid."}}]}]}</script>
+<script defer src="/_vercel/insights/script.js"></script>
+<script defer src="/assets/tool-engagement.js"></script>
+<script defer src="/assets/ciz-memory.js"></script>
+<script defer src="/assets/zip-spots-ui.js"></script>
+<script defer src="/assets/hdd-cdd-engine.js"></script>
+<script defer src="/assets/heating-cooling-degree-days-by-zip.js"></script>
+</head>
+<body data-analytics-page="heating-cooling-degree-days-by-zip">
+<a class="skip-link" href="#main">Skip to degree days tracker</a>
+<header class="site-header">
+  <a class="site-name" href="/">Chris Izworski</a>
+  <nav class="site-nav" aria-label="Primary">
+    <a href="/">Home</a>
+    <a href="/tools/" aria-current="page">Tools</a>
+    <a href="/frozen-pipe-risk-by-zip/">Frozen Pipes</a>
+    <a href="/roof-snow-load-ice-dam-by-zip/">Roof Snow Load</a>
+    <a href="/growing-degree-days-by-zip/">GDD 50 (Lawn)</a>
+    <a href="/chris-izworski/">About</a>
+  </nav>
+</header>
+<main id="main" class="shell">
+  <nav class="breadcrumb" aria-label="Breadcrumb">
+    <a href="/">Home</a><span>/</span>
+    <a href="/tools/">Tools</a><span>/</span>
+    <span>Heating &amp; Cooling Degree Days</span>
+  </nav>
+  <section class="hero">
+    <p class="eyebrow">All 50 U.S. States · NOAA ACIS Historical + 7-Day NWS Base 65°F Tracker</p>
+    <h1>Heating &amp; Cooling Degree Days (HDD/CDD) by ZIP</h1>
+    <p>Track exact year-to-date, trailing 30-day, and next-7-day Base 65°F Heating Degree Days (HDD) and Cooling Degree Days (CDD) by ZIP code to benchmark winter fuel and utility bills.</p>
+  </section>
+
+  <section class="card" aria-label="Enter U.S. city or ZIP">
+    <form class="search-bar" id="hcForm">
+      <div class="field">
+        <label for="hcPlace">U.S. city, state, or 5-digit ZIP code</label>
+        <input id="hcPlace" type="text" placeholder="e.g., 48706 or Columbus, OH" autocomplete="postal-code" required>
+      </div>
+      <button type="submit" class="btn">Check HDD / CDD</button>
+      <button type="button" class="btn secondary" id="hcLocate">Use my location</button>
+    </form>
+    <div class="saved-list" id="savedSpotsBox" aria-label="Saved U.S. locations"></div>
+    <p id="hcStatus" role="status" aria-live="polite" style="margin:10px 0 0;color:#4b5b6b;font-size:0.92rem;">Enter any U.S. city or ZIP code to load live NOAA ACIS YTD and 30-day degree days.</p>
+  </section>
+
+  <section class="card" id="hcResult" hidden aria-live="polite">
+    <h2 id="hcResultTitle">Your location</h2>
+    <div class="metrics-row">
+      <div class="metric-box"><span>YTD Heating (HDD 65)</span><strong id="hcYtdHdd">—</strong></div>
+      <div class="metric-box"><span>YTD Cooling (CDD 65)</span><strong id="hcYtdCdd">—</strong></div>
+      <div class="metric-box"><span>Last 30d + Next 7d HDD</span><strong id="hcLast30">—</strong></div>
+    </div>
+    <div class="table-scroll">
+      <table>
+        <thead>
+          <tr><th scope="col">Date</th><th scope="col">High / Low</th><th scope="col">HDD 65</th><th scope="col">CDD 65</th><th scope="col">Source</th></tr>
+        </thead>
+        <tbody id="hcDaysBody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Utility Bill Weather-Normalization Calculator</h2>
+    <div class="grid-two">
+      <div class="field">
+        <label for="hcBill">Monthly heating/gas/electric bill ($)</label>
+        <input id="hcBill" type="number" min="0" max="5000" value="180" inputmode="decimal">
+      </div>
+      <div class="field">
+        <label for="hcBase">Fixed service fee + non-heating baseload ($)</label>
+        <input id="hcBase" type="number" min="0" max="1000" value="45" inputmode="decimal">
+      </div>
+      <div class="field">
+        <label for="hcCompareHdd">Projected cold month HDD 65</label>
+        <input id="hcCompareHdd" type="number" min="0" max="2500" value="800" inputmode="numeric">
+      </div>
+    </div>
+    <p id="hcNormOut" style="font-weight:700;margin:8px 0 0;"></p>
+  </section>
+
+  <section class="card faq-list">
+    <h2>Frequently Asked Questions</h2>
+    <details><summary>How are Heating Degree Days (HDD 65) calculated?</summary><p>Take each day's mean temperature ((Daily High + Daily Low) / 2). When the mean is below 65°F, HDD equals 65 minus the daily average temperature; days averaging 65°F or warmer record 0 HDD.</p></details>
+    <details><summary>How are Cooling Degree Days (CDD 65) calculated?</summary><p>When the daily average temperature rises above 65°F, CDD equals the daily average minus 65. A 80°F daily mean adds 15 CDD toward summer air-conditioning demand.</p></details>
+    <details><summary>How do homeowners use HDD to check why a gas or electric bill jumped?</summary><p>Subtract your non-weather baseload (water heater, appliances, fixed service fee) from the bill and divide the remaining heating cost by the past 30 days' HDD to separate weather cold snaps from rate hikes or furnace inefficiency.</p></details>
+    <details><summary>What is the difference between Base 65°F HDD and Base 50°F GDD?</summary><p>Base 65°F Heating/Cooling Degree Days measure residential HVAC energy load, whereas Base 50°F Growing Degree Days track spring plant and turf pest biology.</p></details>
+    <details><summary>Where do the YTD and forecast temperatures come from?</summary><p>Historical year-to-date highs and lows come from NOAA Regional Climate Center ACIS daily grids, and the next 7 days come from the NOAA National Weather Service forecast grid.</p></details>
+  </section>
+
+  <footer class="site-footer">
+    <p>Prepared by <a href="/chris-izworski/">Chris Izworski</a>. Related winter &amp; turf links: <a href="/frozen-pipe-risk-by-zip/">Frozen Pipe Risk by ZIP</a>, <a href="/roof-snow-load-ice-dam-by-zip/">Roof Snow Load &amp; Ice Dams</a>, and <a href="/growing-degree-days-by-zip/">Growing Degree Days Base 50°F</a>.</p>
+  </footer>
+</main>
+</body>
+</html>

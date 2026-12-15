@@ -56,7 +56,8 @@
       const mile = mileFromKm(loc.km), speed = finite(v.speedKnots) && v.speedKnots >= 0 && v.speedKnots < 102.2 ? v.speedKnots : null;
       const course = finite(v.course) && v.course >= 0 && v.course < 360 ? v.course : null;
       let direction = 'unknown';
-      if (speed !== null && speed <= STOP_KNOTS) direction = 'stopped';
+      if (age > 15 * 60000) direction = 'unknown';
+      else if (speed !== null && speed <= STOP_KNOTS) direction = 'stopped';
       else if (speed !== null && course !== null) {
         const d = angle(course, loc.bearing);
         direction = d <= 60 ? 'upriver' : d >= 120 ? 'downriver' : 'unknown';

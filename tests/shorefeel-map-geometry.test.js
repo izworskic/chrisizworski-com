@@ -16,14 +16,17 @@ test('coincident distinct beach records remain selectable within one group',()=>
  assert.equal(groups.length,2);
  assert.deepEqual(groups[0].members.map(p=>p.id),['A','B']);
 });
-test('temperature marker shows only a current source period, not upcoming or expired values',()=>{
+test('temperature marker accepts current and upcoming windows but rejects expired and malformed values',()=>{
  const t=Date.parse('2026-11-24T12:30:00Z');
  const row={status:'forecast-based',feelsLikeF:32,validAt:'2026-11-24T12:00:00Z',validUntil:'2026-11-24T13:00:00Z'};
  assert.equal(temperature(row,t),32);
  assert.equal(temperature({...row,feelsLikeF:0},t),0);
  assert.equal(temperature(row,t+3600000),null);
- assert.equal(temperature({...row,status:'upcoming'},t),null);
  assert.equal(temperature({...row,validAt:'2026-11-24T13:00:00Z'},t),null);
- assert.equal(temperature({...row,feelsLikeF:null},t),null);
+ const upcoming={...row,status:'upcoming',validAt:'2026-11-24T13:00:00Z',validUntil:'2026-11-24T14:00:00Z'};
+ assert.equal(temperature(upcoming,t),32,'upcoming is valid before validAt while validUntil remains in the future');
+ assert.equal(temperature({...upcoming,validUntil:'2026-11-24T12:30:00Z'},t),null);
+ assert.equal(temperature({...upcoming,validAt:'2026-11-24T14:00:00Z',validUntil:'2026-11-24T14:00:00Z'},t),null);
+ assert.equal(temperature({...upcoming,feelsLikeF:null},t),null);
  assert.equal(temperature(null,t),null);
 });

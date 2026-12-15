@@ -301,6 +301,40 @@ async function run(){
   assert.equal(await failed.locator('#ice-ex-map .leaflet-control-zoom-in').count(),1,'Map must work while NOAA and CARTO are unavailable');
   assert.match(await failed.locator('#ice-freeze-explorer').textContent(),/Not a safe-ice assessment/);
   await failed.close();
+
+  // Historical inland lake table: real rendered acceptance at Experience OS widths.
+  for(const width of [360,390,768,1440]){
+    const p=await browser.newPage({viewport:{width,height:900},deviceScaleFactor:1});
+    await p.clock.install({time:new Date('2026-12-09T17:00:00Z')});
+    await p.route('**/*',route=>new URL(route.request().url()).hostname==='127.0.0.1'?route.continue():route.abort());
+    await p.goto('http://127.0.0.1:8126/michigan-ice/',{waitUntil:'domcontentloaded'});
+    const section=p.locator('#typical-freeze-section');
+    await section.waitFor();
+    assert.equal(await section.locator('tbody tr').count(),28);
+    assert.match(await section.locator('p').first().textContent(),/Not current ice conditions, a forecast, or a safety assessment/);
+    assert.match(await section.locator('#sanford-climatology-note').textContent(),/May 8, 2026/);
+    assert.match(await section.locator('#typical-freeze-note').textContent(),/root mean square error/);
+    assert.match(await section.locator('tr').filter({hasText:'Houghton Lake'}).textContent(),/Between historical freeze and ice-out windows/);
+    assert.equal(await section.locator('[data-f=typical-now] .badge').count(),28);
+    const scroll=section.getByRole('region',{name:'Historical modeled inland lake ice dates'});
+    assert.equal(await scroll.getAttribute('tabindex'),'0');
+    const sizes=await scroll.evaluate(el=>({client:el.clientWidth,scroll:el.scrollWidth,body:document.documentElement.scrollWidth}));
+    assert.ok(sizes.body<=width+1,'Table must not create page-level horizontal overflow at '+width);
+    await section.locator('h2').scrollIntoViewIfNeeded();
+    await p.screenshot({path:path.join(out,'inland-history-intro-'+width+'.png')});
+    if(sizes.scroll>sizes.client){await scroll.evaluate(el=>el.scrollLeft=el.scrollWidth);assert.ok(await scroll.evaluate(el=>el.scrollLeft)>0,'Final column reachable');await scroll.evaluate(el=>el.scrollLeft=0);}
+    await section.screenshot({path:path.join(out,'inland-history-'+width+'.png')});
+    await p.close();
+    log.push({inlandHistoryWidth:width,rows:28,calendarOnly:true});
+  }
+  const staticPage=await browser.newPage({viewport:{width:390,height:900},javaScriptEnabled:false});
+  await staticPage.route('**/*',route=>new URL(route.request().url()).hostname==='127.0.0.1'?route.continue():route.abort());
+  await staticPage.goto('http://127.0.0.1:8126/michigan-ice/',{waitUntil:'domcontentloaded'});
+  assert.equal(await staticPage.locator('#typical-freeze-table tbody tr').count(),28);
+  assert.match(await staticPage.locator('#typical-freeze-section').textContent(),/Not current ice conditions/);
+  assert.match(await staticPage.locator('#sanford-climatology-note').textContent(),/May 8, 2026/);
+  await staticPage.close();
+  log.push({inlandHistoryNoJS:true});
   console.log(JSON.stringify({result:'PASS',cases:log,missingData:'PASS'},null,2));
  }finally{await browser.close();}
 }

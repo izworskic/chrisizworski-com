@@ -1,0 +1,26 @@
+const {test}=require("node:test"),assert=require("node:assert/strict"),mod=import("../public/michigan-swimmers-itch/lake-discovery.mjs");
+const p=(id=1,name="Example Lake",county="Benzie",acres=250)=>({OBJECTID:id,LAKE_NAME:name,NAME:name,COUNTY:county,ACRES_GIS:acres});
+const ring=[[-86.2,44.6],[-86.18,44.6],[-86.18,44.62],[-86.2,44.62],[-86.2,44.6]];
+const payload=(attrs=p(),geometry={type:"Polygon",coordinates:[ring]})=>({type:"FeatureCollection",features:[{type:"Feature",properties:attrs,geometry}]});
+test("name query bounded, quotes escaped and wildcards not accepted as input",async()=>{const m=await mod,u=new URL(m.lakeSearchUrl("O'Brien Lake"));assert.match(u.searchParams.get("where"),/O''BRIEN LAKE/);assert.equal(u.searchParams.get("resultRecordCount"),"25");assert.equal(u.searchParams.get("returnGeometry"),"false");assert.throws(()=>m.lakeSearchUrl("%' OR 1=1"));});
+test("coordinate lookup spatially constrained; invalid coordinates rejected",async()=>{const m=await mod,u=new URL(m.lakeSearchUrl("44.61, -86.19"));assert.equal(u.searchParams.get("geometry"),"-86.19,44.61");assert.equal(u.searchParams.get("spatialRel"),"esriSpatialRelIntersects");assert.throws(()=>m.lakeSearchUrl("0, 0"));});
+test("same name distinct IDs/counties; no auto selection; incomplete search explicit",async()=>{const m=await mod,r=await m.searchLakes("Example",async()=>({features:[{attributes:p(1)},{attributes:p(2,"Example Lake","Oakland")}],exceededTransferLimit:true}));assert.deepEqual(r.matches.map(x=>x.id),[1,2]);assert.equal(r.more,true);await assert.rejects(()=>m.searchLakes("Example",async()=>({error:{code:400}})));await assert.rejects(()=>m.searchLakes("Example",async()=>({features:[{attributes:p()},{attributes:p()}]})));});
+test("resolve exact ID and verified water reference including a hole",async()=>{const m=await mod,{matches:[item]}=await m.searchLakes("Example",async()=>({features:[{attributes:p()}]}));const hole=[[-86.193,44.607],[-86.187,44.607],[-86.187,44.613],[-86.193,44.613],[-86.193,44.607]];const g=await m.acquireDiscoveredLake(item,async url=>{assert.equal(new URL(url).searchParams.get("objectIds"),"1");return payload(p(),{type:"Polygon",coordinates:[ring,hole]});});assert.equal(g.sourceLayer,23);assert.ok(g.segmentCount>=12);assert.ok(g.lake.lon< -86.193||g.lake.lon> -86.187||g.lake.lat<44.607||g.lake.lat>44.613);assert.throws(()=>m.resolveLake(item,payload(p(2))));assert.throws(()=>m.resolveLake(item,payload(p(1,"Wrong Lake"))));assert.throws(()=>m.resolveLake(item,payload(p(),{type:"MultiPolygon",coordinates:[[ring]]})));});
+test("unnamed lake can be selected by coordinates and bad geometry fails closed",async()=>{const m=await mod,attrs=p(3,"","",20),{matches:[item]}=await m.searchLakes("44.61,-86.19",async()=>({features:[{attributes:attrs}]}));assert.equal(item.name,"Unnamed lake");assert.equal(m.resolveLake(item,payload(attrs)).lake.name,"Unnamed lake");assert.throws(()=>m.resolveLake(item,payload(attrs,{type:"Polygon",coordinates:[ring.slice(0,-1)]})));});
+
+test("county-qualified search and explicit second page remain bounded",async()=>{const m=await mod,u=new URL(m.lakeSearchUrl("Long Lake, Alpena County",25));assert.match(u.searchParams.get("where"),/UPPER\(COUNTY\) = 'ALPENA'/);assert.equal(u.searchParams.get("resultOffset"),"25");assert.throws(()=>m.lakeSearchUrl("Long Lake, %"));assert.throws(()=>m.lakeSearchUrl("Long Lake",-25));const result=await m.searchLakes("Long Lake",async url=>{assert.equal(new URL(url).searchParams.get("resultOffset"),"25");return {features:[{attributes:p(26)}]};},25);assert.equal(result.offset,25);assert.equal(result.more,false);});
+
+test("share references require source ID and matching identity",async()=>{const m=await mod,{matches:[item]}=await m.searchLakes("Example",async()=>({features:[{attributes:p()}]}));const ref=m.parseLakeReference(m.lakeReference(item));assert.equal(ref.id,1);assert.equal(ref.name,"Example Lake");assert.equal(m.parseLakeReference("lake=mi23:0&name=x&county=y"),null);const resolved=await m.lookupLakeReference(ref,async url=>{assert.equal(new URL(url).searchParams.get("objectIds"),"1");return {features:[{attributes:p()}]};});assert.deepEqual(resolved,item);await assert.rejects(()=>m.lookupLakeReference(ref,async()=>({features:[{attributes:p(1,"Another Lake")}]})));});
+
+test("topology rejects crossings, outside and touching holes, duplicate vertices and overlapping edges",async()=>{const m=await mod;
+ const bow=[[-86.2,44.6],[-86.18,44.62],[-86.18,44.6],[-86.2,44.62],[-86.2,44.6]];
+ assert.throws(()=>m.validateTopology([bow]),/Crossing/);
+ const outside=[[-86.17,44.6],[-86.16,44.6],[-86.16,44.61],[-86.17,44.6]];
+ assert.throws(()=>m.validateTopology([ring,outside]),/outside/);
+ const touch=[[-86.2,44.61],[-86.19,44.607],[-86.19,44.613],[-86.2,44.61]];
+ assert.throws(()=>m.validateTopology([ring,touch]),/touching/);
+ assert.throws(()=>m.validateTopology([[ring[0],...ring]]),/Duplicate/);
+ assert.throws(()=>m.validateTopology([[ring[0],ring[1],[-86.19,44.6],...ring.slice(2)]]),/Overlapping/);
+ assert.doesNotThrow(()=>m.validateTopology([ring]));
+});
+test("saved identity rejects truncated metadata",async()=>{const m=await mod;await assert.rejects(()=>m.lookupLakeReference({id:1,name:"Example Lake",county:"Benzie"},async()=>({features:[{attributes:p()}],exceededTransferLimit:true})));});

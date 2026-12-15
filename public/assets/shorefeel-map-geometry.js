@@ -26,9 +26,11 @@
   return groups;
  }
  function temperature(row,now=Date.now()){
-  if(!row||row.status!=='forecast-based'||!Number.isFinite(row.feelsLikeF)||
-    !Number.isFinite(Date.parse(row.validAt))||!Number.isFinite(Date.parse(row.validUntil))||
-    Date.parse(row.validAt)>now||Date.parse(row.validUntil)<=now)return null;
+  const validAt=Date.parse(row?.validAt||''),validUntil=Date.parse(row?.validUntil||'');
+  const status=row?.status;
+  if(!row||!['forecast-based','upcoming'].includes(status)||!Number.isFinite(row.feelsLikeF)||
+    !Number.isFinite(validAt)||!Number.isFinite(validUntil)||validAt>=validUntil||
+    (status==='forecast-based'&&validAt>now)||validUntil<=now)return null;
   return row.feelsLikeF;
  }
  return {cluster,temperature};

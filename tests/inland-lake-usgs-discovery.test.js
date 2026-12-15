@@ -1,0 +1,9 @@
+const test=require("node:test"),assert=require("node:assert/strict");
+const e=import("../scripts/inland-lake-usgs-discovery.mjs");
+const ring=[[-86.2,44.6],[-86.1,44.6],[-86.1,44.7],[-86.2,44.7],[-86.2,44.6]];
+const now=Date.parse("2026-07-15T15:00:00Z");
+const loc={id:"USGS-12345678",geometry:{type:"Point",coordinates:[-86.15,44.65]},properties:{agency_code:"USGS",site_type_code:"LK",monitoring_location_name:"Test lake"}};
+const obs={properties:{monitoring_location_id:loc.id,parameter_code:"00010",time:"2026-07-15T14:00:00Z",value:"22",unit_of_measure:"deg C",approval_status:"Provisional",qualifier:null}};
+const fc=features=>({type:"FeatureCollection",features,links:[],numberMatched:features.length});
+test("generic public discovery bounds and parameter code",async()=>{const x=await e,u=x.discoveryUrls(ring);assert.equal(new URL(u.locations).searchParams.get("site_type_code"),"LK");assert.equal(new URL(u.observations).searchParams.get("parameter_code"),"00010");assert.throws(()=>x.discoveryUrls([]));});
+test("only in-polygon lake stations with fresh qualified water readings become research candidates",async()=>{const x=await e;assert.equal(x.selectCandidates(fc([loc]),fc([obs]),ring,now).candidates.length,1);for(const l of [{...loc,geometry:{...loc.geometry,coordinates:[-85,44.65]}},{...loc,properties:{...loc.properties,site_type_code:"ST"}}])assert.equal(x.selectCandidates(fc([l]),fc([obs]),ring,now).candidates.length,0);for(const p of [{time:"2026-07-16T14:00:00Z"},{time:"2026-07-12T14:00:00Z"},{value:""},{value:"-9999"},{qualifier:"Ice"},{unit_of_measure:"unknown"}])assert.equal(x.selectCandidates(fc([loc]),fc([{properties:{...obs.properties,...p}}]),ring,now).candidates.length,0);assert.equal(x.selectCandidates({...fc([loc]),links:[{rel:"next"}]},fc([obs]),ring,now).status,"incomplete-source");});

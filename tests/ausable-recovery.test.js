@@ -6,13 +6,24 @@ const path = require('node:path');
 const root = path.join(__dirname, '../tool-sources/ausable-river-map');
 const html = readFileSync(path.join(root, 'index.html'), 'utf8');
 const provenance = JSON.parse(readFileSync(path.join(root, 'provenance.json'), 'utf8'));
+// Later owner-approved edits, each recorded with the exact original text it replaced.
+const declaredEdits = JSON.parse(readFileSync(path.join(root, 'declared-edits.json'), 'utf8'));
 
-test('Au Sable recovery preserves every original byte except the declared authority additions', () => {
+function undoDeclaredEdits(text) {
+  let out = text;
+  for (const edit of [...declaredEdits].reverse()) {
+    assert.equal(out.split(edit.replacement).length - 1, 1, `declared edit not found exactly once: ${edit.reason}`);
+    out = out.replace(edit.replacement, () => edit.original);
+  }
+  return out;
+}
+
+test('Au Sable recovery preserves every original byte except the declared authority additions and declared edits', () => {
   const credit = '<footer class="creator-credit">Built by <a href="https://chrisizworski.com/chris-izworski/" rel="author">Chris Izworski</a></footer>';
   const publisher = ',"publisher":{"@id":"https://chrisizworski.com/#person"}';
   assert.equal(html.split(publisher).length - 1, 3);
   assert.equal(html.split(credit).length - 1, 1);
-  const original = html.replaceAll(publisher, '')
+  const original = undoDeclaredEdits(html).replaceAll(publisher, '')
     .replace('\n ' + credit, '')
     .replace(/<style>\n\.creator-credit\{[\s\S]*?<\/style>\n<\/head>/, '</head>');
   assert.equal(createHash('sha1').update(original).digest('hex'), provenance.originalIndexSha1);
@@ -30,5 +41,16 @@ test('Au Sable source defines canonical publishing identity and keeps all suppor
   assert.equal(new Set(provenance.originalFiles.map(file => file.path)).size, 50);
   for (const name of ['api/share.js', 'api/snapshot.js', 'vercel.json', 'robots.txt', 'sitemap.xml', 'og.png']) {
     assert.match(provenance.originalFiles.find(file => file.path === name)?.sha || '', /^[a-f0-9]{40}$/);
+  }
+});
+
+test('Au Sable declared edits each carry a reason and a distinct replacement', () => {
+  assert.ok(Array.isArray(declaredEdits) && declaredEdits.length > 0);
+  for (const edit of declaredEdits) {
+    assert.equal(typeof edit.reason, 'string');
+    assert.ok(edit.reason.length > 10);
+    assert.equal(typeof edit.original, 'string');
+    assert.equal(typeof edit.replacement, 'string');
+    assert.notEqual(edit.original, edit.replacement);
   }
 });

@@ -1,0 +1,31 @@
+name: Freighter Weekly episode check
+
+# Validates every pull request that touches the Freighter Weekly player:
+# the episode list stays newest-first with all files present, and the
+# tracker page shows the latest episode. Runs on the PR only; it never
+# publishes, merges, or touches ads, the map, or AIS code.
+on:
+  pull_request:
+    paths:
+      - 'data/freighter-weekly/episodes.json'
+      - 'public/audio/freighter-weekly/**'
+      - 'public/great-lakes-freighter-tracking/index.html'
+      - 'scripts/publish-freighter-weekly.mjs'
+      - 'scripts/freighter-weekly-auto-publish.mjs'
+      - 'scripts/check-freighter-weekly.mjs'
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Syntax-check the weekly scripts
+        run: |
+          node --check scripts/publish-freighter-weekly.mjs
+          node --check scripts/freighter-weekly-auto-publish.mjs
+          node --check scripts/check-freighter-weekly.mjs
+      - name: Validate the episode list and player
+        run: node scripts/check-freighter-weekly.mjs

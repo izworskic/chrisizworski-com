@@ -5,7 +5,7 @@
 **Standards:** The canonical [Experience OS 2.0](../design-systems/experience-os-v1/README.md), [Tool Network Registry](../docs/TOOL_NETWORK_REGISTRY.md), and applicable Python Intelligence OS.
 
 ## Experience OS 2.0 creative authority
-[Creative authority and work order](../design-systems/experience-os-v1/docs/EXPERIENCE_OS_2.md) introduces three competing compositions, tangible prototype artifacts, blind first-screen review and separate creative/engineering evidence. [Rogers City concepts](pilots/rogers-city-experience-os-2-concepts.svg) and [pilot work record](pilots/rogers-city-experience-os-2.md) are initial candidate artifacts, not acceptance evidence. Existing improve/assess/prove and owner safeguards remain mandatory alongside the independent 2.0 creative acceptance.
+[Creative authority and work order](../design-systems/experience-os-v1/docs/EXPERIENCE_OS_2.md) introduces three competing compositions, tangible prototype artifacts, evidenced first-screen assessment and separate creative/engineering evidence. [Rogers City concepts](pilots/rogers-city-experience-os-2-concepts.svg) and [pilot work record](pilots/rogers-city-experience-os-2.md) are initial candidate artifacts, not acceptance evidence. Existing improve/assess/prove and owner safeguards remain mandatory alongside the adversarial 2.1 creative acceptance.
 
 ## Purpose
 

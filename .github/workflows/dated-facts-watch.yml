@@ -1,0 +1,463 @@
+name: Dated facts watch (tolls, fines, tag coverage)
+# Weekly check that the figures in data/dated-facts/facts.json still match each
+# official source and that none is overdue for a review. Every configured date
+# monitor fingerprints the complete normalized source text: any text change,
+# missing anchor or missing baseline requires human review. No effective-date
+# prose is interpreted. Numeric anchor changes may also produce a draft PR.
+# It never merges.
+# Reads public agency pages only and adds no Vercel build, function or route.
+on:
+  schedule:
+    - cron: '17 13 * * 1'
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'data/dated-facts/**'
+      - 'scripts/dated-facts.mjs'
+      - 'scripts/validate-dated-facts-proposal.mjs'
+      - 'scripts/verify-dated-facts-artifact.mjs'
+      - 'scripts/check-dated-facts-output.mjs'
+      - 'tests/dated-facts*.test.js'
+      - '.github/workflows/dated-facts-watch.yml'
+permissions:
+  contents: read
+concurrency:
+  group: dated-facts-watch
+  cancel-in-progress: true
+jobs:
+  watch:
+    permissions:
+      contents: read
+    outputs:
+      needs_attention: ${{ steps.check.outputs.needs_attention }}
+      ready: ${{ steps.prepare.outputs.ready }}
+      tests: ${{ steps.prepare.outputs.tests }}
+      bake_day: ${{ steps.prepare.outputs.bake_day }}
+      validated_tree: ${{ steps.validate.outputs.tree }}
+      artifact_id: ${{ steps.upload.outputs.artifact-id }}
+      artifact_digest: ${{ steps.upload.outputs.artifact-digest }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install PDF text reader for PDF rate schedules
+        run: sudo apt-get install -y --no-install-recommends poppler-utils >/dev/null
+      - name: Verify deterministic dated-facts and toll regressions
+        if: github.event_name == 'pull_request'
+        run: |
+          node scripts/dated-facts.mjs sync --check
+          node scripts/dated-facts.mjs bake --check
+          node --test tests/dated-facts*.test.js tests/*toll*.test.js tests/*turnpike*.test.js tests/ezpass*.test.js
+      - name: Check data file, pages, review dates and sources
+        id: check
+        run: |
+          set +e
+          node scripts/dated-facts.mjs sync --check; sync=$?
+          node scripts/dated-facts.mjs bake --check; bake=$?
+          node scripts/dated-facts.mjs audit --out audit.md --strict; audit=$?
+          node scripts/dated-facts.mjs watch --out watch.md --strict --snapshots-out snapshots.json; watch=$?
+          node scripts/dated-facts.mjs learn --out anchors.json >/dev/null
+          {
+            echo "Weekly dated facts check, run ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
+            echo
+            cat audit.md
+            echo
+            cat watch.md
+            echo
+            echo "To fix: review every flagged source-text change and numeric anchor by hand. Do not alter schedules or expectations to silence source-health warnings. Date text is change-detected, not semantically interpreted."
+          } > report.md
+          if [ $sync -ne 0 ] || [ $bake -ne 0 ] || [ $audit -ne 0 ] || [ $watch -ne 0 ]; then
+            echo "needs_attention=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "needs_attention=false" >> "$GITHUB_OUTPUT"
+          fi
+          cat report.md >> "$GITHUB_STEP_SUMMARY"
+          { echo; echo '### Full-source date-text snapshot observations'; echo '```json'; cat snapshots.json; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          echo "DATE_TEXT_SNAPSHOT_REPORT_BEGIN"
+          cat snapshots.json
+          echo "DATE_TEXT_SNAPSHOT_REPORT_END"
+          { echo; echo '### Anchors that would be learned from sources that match today'; echo '```json'; cat anchors.json; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          echo "ANCHORS $(tr -d '\n' < anchors.json)"
+
+      - name: Prepare and test proposal without write credentials
+        if: github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && steps.check.outputs.needs_attention == 'true'
+        id: prepare
+        run: |
+          bake_day=$(TZ=America/Los_Angeles date +%F)
+          node scripts/dated-facts.mjs propose --date "$bake_day" --out proposal.md
+          cat proposal.md >> report.md
+          if git diff --quiet -- data/dated-facts/facts.json; then
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          node scripts/dated-facts.mjs sync
+          node scripts/dated-facts.mjs bake --date "$bake_day"
+          echo "bake_day=$bake_day" >> "$GITHUB_OUTPUT"
+          # A source change may legitimately invalidate a pinned rate assertion.
+          # Keep the checked patch for human review, but never call a failed test a pass.
+          # Sync/bake errors above still abort; all proposals stay draft until reviewed.
+          if node --test tests/dated-facts*.test.js tests/*toll*.test.js tests/*turnpike*.test.js tests/ezpass*.test.js > tests.log 2>&1; then
+            echo "tests=passed" >> "$GITHUB_OUTPUT"
+            echo "Dated facts and toll engine tests passed." >> report.md
+          else
+            cat tests.log
+            echo "tests=failed" >> "$GITHUB_OUTPUT"
+            echo "FAILED: dated facts or toll engine tests. Draft proposal requires repair and review; do not merge." >> report.md
+          fi
+          git diff --binary -- data/dated-facts/facts.json public > proposal.patch
+          echo "ready=true" >> "$GITHUB_OUTPUT"
+      - name: Validate proposal and seal result in the read-only job
+        if: steps.prepare.outputs.ready == 'true'
+        id: validate
+        env:
+          BAKE_DAY: ${{ steps.prepare.outputs.bake_day }}
+          TEST_RESULT: ${{ steps.prepare.outputs.tests }}
+          PROPOSAL_PATCH_PATH: proposal.patch
+          VALIDATION_MANIFEST_OUT: validated-manifest.json
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REF" = refs/heads/main
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          # The PDF parser and semantic validator run only in this contents:read job.
+          # Restore generated files before staging the proposal in the index only.
+          git restore --worktree -- data/dated-facts/facts.json public
+          git apply --check --cached proposal.patch
+          git apply --cached proposal.patch
+          test -z "$(git diff --cached --summary)"
+          node scripts/validate-dated-facts-proposal.mjs
+          tree=$(git write-tree)
+          echo "tree=$tree" >> "$GITHUB_OUTPUT"
+          echo "validated=true" >> "$GITHUB_OUTPUT"
+      - name: Upload immutable validated proposal
+        if: steps.validate.outputs.validated == 'true'
+        id: upload
+        uses: actions/upload-artifact@v4
+        with:
+          name: dated-facts-validated
+          path: |
+            proposal.patch
+            validated-manifest.json
+          if-no-files-found: error
+          retention-days: 1
+
+  publish:
+    # Fresh runner: consumes only the immutable validated result. No PDF parser or
+    # parser-job workspace, index, Git hooks, or mutable checkout state is shared.
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
+    needs: [watch, replay]
+    environment: dated-facts-publish
+    permissions:
+      actions: read
+      contents: write
+      issues: write
+      pull-requests: write
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Prepare trusted tracking report
+        env:
+          NEEDS: ${{ needs.watch.outputs.needs_attention }}
+          READY: ${{ needs.watch.outputs.ready }}
+          TEST_RESULT: ${{ needs.watch.outputs.tests }}
+        run: |
+          set -euo pipefail
+          case "$NEEDS:$READY:$TEST_RESULT" in true:true:passed|true:true:failed|true:false:|false::) ;; *) exit 1 ;; esac
+          {
+            echo "Weekly dated facts check, run $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+            echo
+            if [ "$NEEDS" = "true" ]; then
+              echo "At least one source, numeric anchor, or review-date check requires human review."
+            else
+              echo "All configured source, numeric-anchor, and review-date checks passed."
+            fi
+            if [ "$READY" = "true" ]; then
+              echo
+              echo "A candidate proposal passed semantic validation in the separate read-only job."
+              echo "Dated-facts and toll-engine tests: $TEST_RESULT"
+              echo "The candidate diff and validation manifest are attached to this workflow run."
+            fi
+            echo
+            echo "No proposal is merged automatically. Review source evidence and the candidate diff before approval."
+          } > report.md
+      - &download
+        name: Verify immutable artifact identity and download exact bytes
+        if: needs.watch.outputs.ready == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ARTIFACT_ID: ${{ needs.watch.outputs.artifact_id }}
+          ARTIFACT_DIGEST: ${{ needs.watch.outputs.artifact_digest }}
+        run: |
+          set -euo pipefail
+          [[ "$ARTIFACT_ID" =~ ^[1-9][0-9]*$ ]]
+          [[ "$ARTIFACT_DIGEST" =~ ^(sha256:)?[0-9a-f]{64}$ ]]
+          metadata="$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$ARTIFACT_ID")"
+          expected_digest="$ARTIFACT_DIGEST"
+          case "$expected_digest" in
+            sha256:*) ;;
+            *) expected_digest="sha256:$expected_digest" ;;
+          esac
+          printf '%s' "$metadata" | jq -e \
+            --arg id "$ARTIFACT_ID" \
+            --arg name "dated-facts-validated" \
+            --arg run "$GITHUB_RUN_ID" \
+            --arg digest "$expected_digest" \
+            '(.id | tostring) == $id and .size_in_bytes > 0 and .size_in_bytes <= 33554432 and .name == $name and .workflow_run.id == ($run | tonumber) and .expired == false and .digest == $digest' >/dev/null
+          archive="$RUNNER_TEMP/dated-facts-validated.zip"
+          curl -fsSL --max-filesize 33554432 \
+            -H "Authorization: Bearer $GH_TOKEN" \
+            -H "Accept: application/vnd.github+json" \
+            "$GITHUB_API_URL/repos/$GITHUB_REPOSITORY/actions/artifacts/$ARTIFACT_ID/zip" \
+            -o "$archive"
+          actual_digest="sha256:$(sha256sum "$archive" | cut -d' ' -f1)"
+          test "$actual_digest" = "$expected_digest"
+      - &extract
+        name: Extract only the two validated artifact files
+        if: needs.watch.outputs.ready == 'true'
+        run: |
+          set -euo pipefail
+          archive="$RUNNER_TEMP/dated-facts-validated.zip"
+          python3 -I - "$archive" <<'PY'
+          import pathlib, stat, sys, zipfile
+          limits = {'proposal.patch': 32 * 1024 * 1024, 'validated-manifest.json': 256 * 1024}
+          directory = pathlib.Path('prepared')
+          directory.mkdir(mode=0o700)
+          with zipfile.ZipFile(sys.argv[1]) as archive:
+              entries = archive.infolist()
+              if sorted(item.orig_filename for item in entries) != sorted(limits):
+                  raise ValueError('Expected exactly the two declared files')
+              for item in entries:
+                  kind = stat.S_IFMT(item.external_attr >> 16)
+                  if kind not in (0, stat.S_IFREG) or not 0 < item.file_size <= limits[item.filename]:
+                      raise ValueError('Invalid entry type or size')
+                  with (directory / item.filename).open('xb') as target:
+                      target.write(archive.read(item))
+          PY
+      - &stage
+        name: Verify sealed result and stage only allowlisted data
+        if: needs.watch.outputs.ready == 'true'
+        id: validate
+        env:
+          BAKE_DAY: ${{ needs.watch.outputs.bake_day }}
+          TEST_RESULT: ${{ needs.watch.outputs.tests }}
+          EXPECTED_VALIDATED_TREE: ${{ needs.watch.outputs.validated_tree }}
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REF" = refs/heads/main
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          # The publisher starts with a fresh checkout. Disable all Git hooks before
+          # touching the index or running any credentialed Git operation.
+          git config --local core.hooksPath /dev/null
+          git apply --check --cached prepared/proposal.patch
+          git apply --cached prepared/proposal.patch
+          node scripts/verify-dated-facts-artifact.mjs prepared/validated-manifest.json prepared/proposal.patch
+          tree=$(git write-tree)
+          echo "tree=$tree" >> "$GITHUB_OUTPUT"
+          echo "validated=true" >> "$GITHUB_OUTPUT"
+      - name: Publish validated proposal to the single proposal branch
+        if: steps.validate.outputs.validated == 'true'
+        id: propose
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TEST_RESULT: ${{ needs.watch.outputs.tests }}
+          BAKE_DAY: ${{ needs.watch.outputs.bake_day }}
+          VALIDATED_TREE: ${{ steps.validate.outputs.tree }}
+          REPLAY_TREE: ${{ needs.replay.outputs.tree }}
+        run: |
+          set -euo pipefail
+          case "$TEST_RESULT" in passed|failed) ;; *) exit 1 ;; esac
+          test "$GITHUB_REF" = refs/heads/main
+          test -n "$VALIDATED_TREE"
+          test "$VALIDATED_TREE" = "$REPLAY_TREE"
+          test "$(git write-tree)" = "$VALIDATED_TREE"
+          test "$(git config --local --get core.hooksPath)" = /dev/null
+          branch=dated-facts/auto-fix
+          git config user.name "dated-facts-watch"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          gh auth setup-git
+          current=$(git ls-remote origin refs/heads/main | cut -f1)
+          test "$current" = "$GITHUB_SHA"
+          old=$(git ls-remote origin "refs/heads/$branch" | cut -f1)
+
+          select_existing_pr() {
+            local expected_sha="$1"
+            local output_file="$2"
+            local owner="$GITHUB_REPOSITORY_OWNER"
+            gh api --paginate --slurp "repos/$GITHUB_REPOSITORY/pulls?state=open&head=$owner:$branch&per_page=100" > "$output_file"
+            PULLS_FILE="$output_file" PROPOSAL_BRANCH="$branch" EXPECTED_HEAD_SHA="$expected_sha" node --input-type=module - <<'NODE'
+          import fs from 'node:fs';
+          const pages = JSON.parse(fs.readFileSync(process.env.PULLS_FILE, 'utf8'));
+          const pulls = Array.isArray(pages) ? pages.flat() : pages;
+          if (!Array.isArray(pulls)) throw new Error('Proposal PR lookup did not return an array');
+          if (pulls.length > 1) throw new Error('Multiple open proposal PRs found; refusing ambiguous selection');
+          if (!pulls.length) {
+            process.stdout.write('');
+          } else {
+            const pr = pulls[0];
+            const repository = process.env.GITHUB_REPOSITORY;
+            const branch = process.env.PROPOSAL_BRANCH;
+            const expected = process.env.EXPECTED_HEAD_SHA;
+            const headRepo = pr.head?.repo?.full_name || '';
+            const baseRepo = pr.base?.repo?.full_name || '';
+            const headRepoId = pr.head?.repo?.id;
+            const baseRepoId = pr.base?.repo?.id;
+            if (pr.state !== 'open' || headRepo !== repository || pr.head?.ref !== branch ||
+                baseRepo !== repository || pr.base?.ref !== 'main' ||
+                !Number.isInteger(headRepoId) || !Number.isInteger(baseRepoId) || headRepoId !== baseRepoId) {
+              throw new Error('Existing proposal PR identity or repository mismatch');
+            }
+            if (!expected || pr.head?.sha !== expected) throw new Error('Existing proposal PR head does not match expected SHA');
+            process.stdout.write(String(pr.number));
+          }
+          NODE
+          }
+
+          existing=$(select_existing_pr "$old" existing-prs-before.json)
+          if [ -n "$existing" ] && [ "$(gh pr view "$existing" --json isDraft --jq .isDraft)" = false ]; then
+            verified=$(select_existing_pr "$old" existing-prs-before-draft.json)
+            test "$verified" = "$existing"
+            gh pr ready "$existing" --undo
+          fi
+          git -c core.hooksPath=/dev/null commit -m "Dated facts: proposed update from the weekly source check" >/dev/null
+          test "$(git rev-parse HEAD^{tree})" = "$VALIDATED_TREE"
+          test "$(git ls-remote origin refs/heads/main | cut -f1)" = "$GITHUB_SHA"
+          new_head=$(git rev-parse HEAD)
+          git -c core.hooksPath=/dev/null push --force-with-lease="refs/heads/$branch:$old" origin "HEAD:refs/heads/$branch"
+          existing_after=$(select_existing_pr "$new_head" existing-prs-after.json)
+          if [ -n "$existing" ] && [ "$existing_after" != "$existing" ]; then
+            echo "Proposal PR identity changed during publication; refusing to edit." >&2
+            exit 1
+          fi
+          existing="$existing_after"
+          {
+            echo "Official dated-facts proposal. Human review is required; nothing merges automatically."
+            echo
+            echo "The source evidence and semantic validation ran in a separate contents:read job. The publisher consumed only the immutable, digest-checked validation artifact."
+            echo "Base commit: $GITHUB_SHA"
+            echo "Bake day: $BAKE_DAY"
+            echo "Changed paths:"
+            jq -r '.changedPaths[] | "- " + .' prepared/validated-manifest.json
+            echo
+            if [ "$TEST_RESULT" = passed ]; then
+              echo "Dated-facts and toll-engine tests passed in the read-only validation job."
+            else
+              echo "FAILED: dated-facts or toll-engine tests. Do not merge until repaired and verified; inspect the workflow run."
+            fi
+            echo "Workflow run: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+          } > pr.md
+          update_existing_pr() {
+            local number="$1"
+            local verified
+            verified=$(select_existing_pr "$new_head" existing-prs-before-edit.json)
+            test "$verified" = "$number"
+            if [ "$(gh pr view "$number" --json isDraft --jq .isDraft)" = false ]; then
+              verified=$(select_existing_pr "$new_head" existing-prs-before-draft.json)
+              test "$verified" = "$number"
+              gh pr ready "$number" --undo
+            fi
+            verified=$(select_existing_pr "$new_head" existing-prs-final.json)
+            test "$verified" = "$number"
+            gh pr edit "$number" --body-file pr.md
+            echo "url=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/pull/$number" >> "$GITHUB_OUTPUT"
+          }
+          if [ -n "$existing" ]; then
+            update_existing_pr "$existing"
+          else
+            existing=$(select_existing_pr "$new_head" existing-prs-before-create.json)
+            if [ -n "$existing" ]; then
+              update_existing_pr "$existing"
+            else
+              url=$(gh pr create --draft --head "$branch" --base main --title "Dated facts: proposed toll update from the weekly source check" --body-file pr.md)
+              echo "url=$url" >> "$GITHUB_OUTPUT"
+            fi
+          fi
+          echo "opened=true" >> "$GITHUB_OUTPUT"
+      - name: Open, update or close the tracking issue
+        if: success() && !cancelled()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NEEDS: ${{ needs.watch.outputs.needs_attention }}
+          PR_URL: ${{ steps.propose.outputs.url }}
+          PR_OPENED: ${{ steps.propose.outputs.opened }}
+        run: |
+          set -euo pipefail
+          if [ "$PR_OPENED" = "true" ]; then
+            { echo; if [ -n "$PR_URL" ]; then echo "A fix PR with the new figures is open: $PR_URL"; else echo "New figures were pushed to the branch dated-facts/auto-fix, but the PR could not be opened (allow GitHub Actions to create pull requests in the repository settings)."; fi; } >> report.md
+          fi
+          gh label create dated-facts --color FBCA04 --description "Dated toll, fine or coverage figure needs a check" --force >/dev/null
+          number=$(gh issue list --label dated-facts --state open --json number --jq '.[0].number // empty')
+          if [ "$NEEDS" = "true" ]; then
+            if [ -n "$number" ]; then
+              gh issue comment "$number" --body-file report.md
+            else
+              gh issue create --title "Dated facts need a check" --label dated-facts --body-file report.md
+            fi
+          elif [ -n "$number" ]; then
+            gh issue close "$number" --comment "Weekly check passed: every figure matches its source and none is overdue."
+          fi
+
+
+  # Use the same immutable bytes and index checks as the writer, on a third,
+  # read-only runner. This is the only consumer that loads the generator.
+  replay:
+    needs: watch
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
+    permissions:
+      actions: read
+      contents: read
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      tree: ${{ steps.regenerate.outputs.tree }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - *download
+      - *extract
+      - *stage
+      - name: Independently regenerate the candidate offline
+        if: steps.validate.outputs.validated == 'true'
+        id: regenerate
+        env:
+          BAKE_DAY: ${{ needs.watch.outputs.bake_day }}
+          EXPECTED_TREE: ${{ steps.validate.outputs.tree }}
+        run: |
+          set -euo pipefail
+          node scripts/check-dated-facts-output.mjs
+          test "$(git write-tree)" = "$EXPECTED_TREE"
+          echo "tree=$EXPECTED_TREE" >> "$GITHUB_OUTPUT"
+
+  report-failure:
+    # No checkout or artifact access. A failed check must never close an issue
+    # or prevent the operator from learning that validation did not complete.
+    needs: [watch, replay, publish]
+    if: failure() && !cancelled() && github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
+    permissions:
+      issues: write
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Record an incomplete check without publishing a proposal
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          message="Dated facts verification or publication failed. Keep the source warning open and review $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+          gh label create dated-facts --color FBCA04 --description "Dated toll, fine or coverage figure needs a check" --force >/dev/null
+          number=$(gh issue list --label dated-facts --state open --json number --jq '.[0].number // empty')
+          if [ -n "$number" ]; then
+            gh issue comment "$number" --body "$message"
+          else
+            gh issue create --title "Dated facts need a check" --label dated-facts --body "$message"
+          fi

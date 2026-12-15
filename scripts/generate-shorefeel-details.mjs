@@ -55,7 +55,7 @@ function pageFor(b,region,all){
 <section class="shore-lead"><p class="eyebrow">ShoreFeel · Lake ${h(lake)} · ${h(place)}</p>
 <h1>${h(name)}</h1><p class="shore-lede">What will it feel like at the beach?</p></section>
 <section class="shore-answer" id="shorefeel-live" data-status="loading" aria-label="Source-dated beach-area weather">
-<div class="shore-answer-inner">
+<div class="shore-answer-inner" data-shorefeel-mount>
 <p class="eyebrow">Today’s nearby forecast · ${sourceName}</p>
 <div class="answer-grid">
 <div><strong id="feel-value" class="shore-value" aria-live="polite">Checking forecast</strong>

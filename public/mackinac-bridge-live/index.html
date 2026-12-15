@@ -129,7 +129,7 @@
         "High-profile vehicle checker and RV, camper, trailer, van, and pickup guidance",
         "Official driver-assistance instructions and toll calculator",
         "Nearby MDOT approach-road incidents and construction",
-        "In-tab restriction-change alerts and optional 48-hour background Web Push",
+        "In-tab restriction-change alerts while the page is open",
         "Next-24-hour NWS wind planning risk in 6-hour blocks"
       ],
       "publisher": {
@@ -277,10 +277,8 @@
               <span aria-hidden="true">↻</span> Refresh now
             </button>
             <button class="button button-ghost" type="button" id="alertButton">Enable page alerts</button>
-            <button class="button button-light" type="button" id="bridgeWatchButton">Watch the bridge</button>
           </div>
           <p class="alert-explainer" id="alertExplainer">Page alerts work while this tool is open and this browser tab stays active.</p>
-          <p class="bridge-watch-notice" id="bridgeWatchExplainer" role="status">Background push watching requires browser permission. Watches expire after 48 hours.</p>
         </div>
 
         <div class="confidence-block">
@@ -762,7 +760,7 @@
         </details>
         <details>
           <summary>How do restriction-change alerts work?</summary>
-          <p><strong>Page alerts</strong> work only while this browser tab is open. <strong>Watch the bridge</strong> is a separate, opt-in background Web Push service: it checks the Bridge Authority's official condition report about every five minutes and can notify you after the tab closes when the restriction level changes, including reopening. Watches expire after 48 hours and are limited to six alerts per day. Browser permission is required, and delivery depends on your device and notification settings. Always recheck the official status before traveling.</p>
+          <p><strong>Page alerts</strong> work only while this browser tab is open. With them on, the page tells you when a verified check with the Bridge Authority shows a new restriction level, including a reopening. A check the tool could not confirm never sends an alert. Browser permission is required. There are no background or push notifications. Always recheck the official status before traveling.</p>
         </details>
         <details>
           <summary>What happens during falling-ice closures?</summary>

@@ -1,0 +1,665 @@
+:root{color-scheme:light;--ink:#15373d;--water:#d6edf0;--paper:#f8f7f0;--line:#c9d5d1;--accent:#216773;--muted:#4d6768;--low:#237b83;--mid:#8b8577;--high:#b45b26}*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 system-ui,sans-serif}a{color:#175b68;text-underline-offset:3px}a:focus-visible,button:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #b45b26;outline-offset:3px}.mast{max-width:1200px;margin:auto;padding:20px 28px;display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line);font-size:13px}.mast a{font-weight:700;text-decoration:none}.mast span{color:var(--muted)}main{max-width:1150px;margin:auto;padding:25px 28px 64px}.intro{max-width:780px}.eyebrow{font-size:11px;text-transform:uppercase;letter-spacing:.14em;font-weight:750;color:#426569;margin:0 0 6px}h1,h2,h3{line-height:1.12;margin:0 0 12px}h1{font:clamp(2.25rem,5vw,4.4rem)/1.01 Georgia,serif;letter-spacing:-.045em}h2{font:clamp(1.5rem,3vw,2.25rem)/1.12 Georgia,serif;letter-spacing:-.025em}p{margin:0 0 12px}.sub{font-size:clamp(16px,2vw,20px);color:#37575c;max-width:660px}.controls{margin:22px 0 16px;max-width:610px}label{display:block;font-size:13px;font-weight:700;margin:0 0 5px}.controlrow{display:flex;gap:8px;flex-wrap:wrap}select,button{font:inherit;min-height:46px;border:1px solid #789596;border-radius:5px;padding:8px 12px}select{flex:1;min-width:0;background:white;color:var(--ink)}button{background:#164e58;color:white;font-weight:700;cursor:pointer}button:disabled{opacity:.65;cursor:wait}#reset{background:transparent;color:var(--ink)}.season{font-size:13px;color:var(--muted);margin:6px 0 0}.desk{display:grid;grid-template-columns:minmax(260px,.8fr) minmax(0,1.35fr);grid-template-areas:"answer map" "details map";grid-template-rows:auto 1fr;align-items:start;border:1px solid var(--line);background:white;border-radius:12px;overflow:hidden}.decision{grid-area:answer;padding:25px 24px 12px}.comparison-details{grid-area:details;padding:0 24px 24px;min-width:0}.decision h2{font-size:clamp(1.6rem,3vw,2.5rem)}.caution{border-left:3px solid #b45b26;padding-left:10px;font-size:14px}.status{font-size:13px;color:var(--muted);margin:12px 0}.maparea{grid-area:map;align-self:stretch;background:#e8f0e9;padding:15px;min-width:0}.maphead{display:flex;justify-content:space-between;gap:12px;font-size:13px}.maphead strong{font-size:17px}#map{display:block;width:100%;height:auto;min-height:190px;background:#e8f0e9}#map .shore{stroke-width:5;stroke-linecap:round;vector-effect:non-scaling-stroke}#map .dim{opacity:.24}.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:12px}.legend span{display:flex;align-items:center;gap:5px}.legend i{width:16px;height:5px;border-radius:3px;display:inline-block}.low{background:var(--low)}.middle{background:var(--mid)}.high{background:var(--high)}.mapnote{font-size:12px;color:#465f61;margin:8px 0 0}.rank{display:grid;grid-template-columns:65px 1fr auto;align-items:center;gap:8px;width:100%;background:transparent;color:var(--ink);border:none;border-top:1px solid var(--line);border-radius:0;text-align:left;font-size:13px;padding:10px 0}.rank[aria-pressed=true]{background:#e8f1f0}.track{height:7px;background:#e0e8e5;border-radius:5px;overflow:hidden}.track b{display:block;height:100%;background:#376e77}.rank small{font-size:11px}.windpanel{display:grid;grid-template-columns:1fr 1.6fr;gap:12px;border-bottom:1px solid var(--line);padding:24px 0}.wind{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));align-content:center;gap:5px}.windcell{text-align:center;background:#e6efed;border-radius:3px;padding:4px 0;font-size:17px;min-width:0}.windcell span{display:block;font-size:10px}.windcell.gap{background:#eee;color:#767676}.windpanel .mapnote{grid-column:1/-1}.context{display:grid;grid-template-columns:1fr 1fr;gap:32px;padding:24px 0;border-bottom:1px solid var(--line)}.experiment,.guide{padding:25px 0;max-width:800px}.experiment{border-bottom:1px solid var(--line)}.guide h3{margin-top:22px}summary{font-weight:700;cursor:pointer;padding:12px 0}footer{max-width:1150px;margin:auto;padding:18px 28px;border-top:1px solid var(--line);font-size:13px}@media(max-width:680px){main{padding:19px 16px 42px}.mast{padding:13px 16px}.desk{grid-template-columns:1fr;grid-template-areas:"answer" "map" "details";grid-template-rows:auto}.decision{padding:16px 16px 8px}.comparison-details{padding:16px}.maparea{padding:12px}.windpanel,.context{grid-template-columns:1fr;gap:14px}.intro h1{max-width:340px}.controls{margin:15px 0 12px}.mapnote{font-size:12px}.wind{grid-template-columns:repeat(8,minmax(0,1fr))}.experiment .controlrow button{flex:1}.experiment .controlrow select{flex-basis:100%}}
+#lake-search-form{margin-bottom:14px}#lake-search{font:inherit;flex:1;min-width:0;min-height:46px;border:1px solid #789596;border-radius:5px;padding:8px 12px;color:var(--ink);background:white}#lake-search:focus-visible{outline:3px solid #b45b26;outline-offset:3px}.lake-results:not(:empty){display:grid;gap:6px;max-height:280px;overflow:auto;margin:8px 0 12px;padding:3px}.lake-result{background:white;color:var(--ink);text-align:left;display:grid;gap:2px;overflow-wrap:anywhere}.lake-result span{font-size:12px;font-weight:400;color:var(--muted)}#lake-map-link:not([hidden]){display:inline-block;margin:4px 0}
+
+#lake-more{background:white;color:var(--ink);margin-bottom:8px}#lake-more[hidden]{display:none}
+
+#browse-lakes{margin:10px 0 16px}#lake-browser-map{height:300px;min-height:220px;background:#e7eeeb;border:1px solid #c9d5d1;border-radius:8px;margin:10px 0}#browse-find{margin-top:8px}#section-controls{padding:12px;border:1px solid #c9d5d1;border-radius:8px;margin-top:12px}#section-controls p{font-size:.92rem;margin:6px 0}#section-controls small{display:block;margin-top:7px}#section-controls button{font-size:.85rem}#map .section-hit{stroke:transparent;stroke-width:12;pointer-events:stroke;cursor:pointer}#map .section-active{stroke:#172f35!important;stroke-width:5;opacity:1}
+
+.skip-link{position:absolute;left:12px;top:-100px;padding:12px;background:#fff;color:var(--ink);z-index:9999}.skip-link:focus{top:12px}.saved-actions{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.saved-actions button,#lake-memory button{background:white;color:var(--ink);font-size:.85rem}#lake-memory{margin-top:12px}#lake-share-url:not([hidden]){display:block;width:100%;margin-top:8px;min-height:44px;font:inherit}button[hidden],#lake-memory[hidden]{display:none}
+
+@media(max-width:680px){#browse-lakes{margin:4px 0 8px}#browse-lakes>summary{padding:8px 0}#lake-search-form{margin-bottom:8px}.controls{margin:12px 0 10px}.decision .mapnote{margin-top:0}.decision .caution{margin-bottom:8px}.maparea #map{min-height:190px}.mast span{white-space:nowrap}}
+
+/* Dock guide: plain evidence and actions, no health color scale. */
+:root{--low:#719bad;--mid:#386d88;--high:#173f58}
+.dock-actions{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0}.dock-actions button{min-height:44px;background:#fff;color:#15373d;font-size:.87rem;max-width:100%;overflow-wrap:anywhere}.dock-actions button[hidden]{display:none}.frequent-label,.guide-label{font-size:.76rem;font-weight:800;margin:7px 0 1px;color:#244b50;text-transform:uppercase;letter-spacing:.06em}.guide-label+p,#guide-wind,#guide-temp,#guide-notice{margin:0 0 4px;font-size:.93rem;line-height:1.35;overflow-wrap:anywhere}#dock-guide{border-bottom:1px solid var(--line);padding:0 0 12px;margin-bottom:14px}#dock-guide h2{font:700 1.28rem/1.2 system-ui,sans-serif;letter-spacing:0;margin:0 0 6px}#guide-evidence-link{display:inline-block;font-size:.84rem;margin:1px 0 4px}#guide-evidence-link[hidden]{display:none}.guide-limit{font-size:.85rem;font-weight:650;margin:5px 0;color:#273f43}.evidence-directory{padding-left:20px}.evidence-directory li{margin:10px 0}.evidence-directory span{font-size:.85rem;color:#37575c;display:block}.lake-history{max-width:760px}.lake-history .call-to-map{display:inline-block;padding:12px 16px;min-height:44px;background:#164e58;color:white;border-radius:5px;font-weight:700}.lake-history article{border-top:1px solid var(--line);padding:15px 0}.lake-history h2{font-size:1.7rem}.lake-history h3{font-size:1rem}.lake-history p{overflow-wrap:anywhere}
+@media(max-width:680px){.intro h1{font:700 1.9rem/1.07 Georgia,serif;max-width:100%;letter-spacing:-.03em}.intro .eyebrow{display:none}.intro .sub{font-size:15px;margin-bottom:4px}.controls{margin:8px 0}.controls>label,.controls>.controlrow,.controls>.saved-actions,.controls>#season{margin-top:3px}.dock-actions{gap:4px}.dock-actions button{padding:7px 9px}.frequent-label{margin-top:4px}#dock-guide{padding-bottom:9px}#dock-guide h2{font-size:1.15rem}.guide-label+p,#guide-wind,#guide-temp,#guide-notice{font-size:.88rem}.decision{padding:12px}}
+
+/* Composition B: compact dockside answer, mapped shoreline, then supporting evidence. */
+.wind-answer-details{border-top:1px solid var(--line);padding-top:10px;margin-top:10px}.wind-answer-details h2{font-size:1.3rem;margin:3px 0}.wind-answer-details p{overflow-wrap:anywhere}.guide-support{border-top:1px solid var(--line);padding-top:12px;margin-top:12px}.guide-support .guide-label{margin-top:8px}#guide-action-summary{font-size:.93rem;line-height:1.35;margin:0 0 5px}#guide-temp-detail{font-size:.9rem;line-height:1.35;overflow-wrap:anywhere}
+
+/* Dock-first hierarchy: full action and lake identity, then mapped context. */
+.dock-intro h1{font:700 clamp(1.5rem,2.5vw,2.3rem)/1.12 Georgia,serif;letter-spacing:-.025em;margin:0 0 4px;max-width:none}.dock-intro .eyebrow{display:none}.dock-intro .sub{font-size:1rem;line-height:1.35;margin:0;max-width:none}.dock-search{max-width:none;margin:12px 0 10px;display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:6px 16px;align-items:end}.dock-search #lake-search-form{grid-column:1/-1;margin:0;min-width:0}.dock-search #lake-search-form .controlrow{flex-wrap:nowrap;max-width:680px}.dock-search #search-status:empty{display:none}.dock-search #search-status:not(:empty){margin:4px 0}.dock-search .dock-actions{margin:0;gap:4px;flex-wrap:nowrap;min-width:0;align-items:center}.dock-return button{flex:none;white-space:nowrap}.dock-return #last-lake{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.dock-return #forget-last{min-width:44px}.dock-picks{display:flex;align-items:center;gap:4px;min-width:0}.dock-picks .frequent-label{margin:0;white-space:nowrap;font-size:.68rem;letter-spacing:.04em}.dock-picks #frequent-lakes{display:flex;flex:1;min-width:0;flex-wrap:nowrap;gap:4px;margin:0}.dock-picks button{flex:1;min-width:0;padding:7px 3px;font-size:.74rem;line-height:1.15;letter-spacing:-.015em;white-space:nowrap}.dock-search button{min-height:44px}.dock-search #lake-search{min-height:44px}.dock-prevention{border-left:3px solid #216773;background:#eff5f1;padding:8px 10px;margin:4px 0 8px;border-radius:0 5px 5px 0}.dock-prevention .guide-label{margin:0 0 3px}.dock-prevention #guide-action-summary{font-size:.94rem;line-height:1.4;margin:0}.desk .decision{padding:16px;min-width:0}#dock-guide{padding-bottom:8px;margin-bottom:8px}#dock-guide h2{margin-bottom:5px}#dock-guide .guide-label{margin-top:5px}#dock-guide .dock-prevention .guide-label{margin-top:0}.guide-limit{line-height:1.35;margin:4px 0 0}.mast{padding-top:12px;padding-bottom:12px}main:has(.dock-intro){padding-top:14px}
+@media(max-width:950px){.dock-search{grid-template-columns:minmax(0,1fr);gap:5px}.dock-picks{gap:5px}.dock-picks .frequent-label{font-size:.68rem}.dock-picks .dock-actions{flex:1}.dock-picks button{padding:6px 4px;font-size:.76rem;line-height:1.15;white-space:nowrap}.dock-return #last-lake{flex:1;text-align:left}.dock-return #forget-last{flex:none}}
+@media(max-width:680px){main:has(.dock-intro){padding:10px 12px 42px}.mast{padding:10px 12px}.dock-intro h1{font-size:1.48rem;line-height:1.1}.dock-intro .sub{font-size:.89rem}.dock-search{margin:7px 0;gap:4px}.dock-search label{margin-bottom:2px}.dock-search .dock-actions button{font-size:.82rem}.dock-picks{display:block}.dock-picks .frequent-label{margin:0 0 2px}.dock-picks .dock-actions{width:100%}.dock-picks button{padding:5px 4px;font-size:.75rem;line-height:1.15;white-space:nowrap}.desk .decision{padding:11px}.dock-prevention{padding:7px 9px;margin-bottom:7px}.dock-prevention #guide-action-summary{font-size:.91rem}.guide-label+p,#guide-wind,#guide-temp,#guide-notice{font-size:.88rem;line-height:1.33}.dock-intro .sub{max-width:none}}
+
+
+/* Design repair: pair the compact decision with its actual shoreline, not a wall of copy. */
+:root{--low:#5c8794}
+.desk{grid-template-columns:minmax(0,.95fr) minmax(0,1.05fr);grid-template-areas:"answer map" "details map";grid-template-rows:auto 1fr}
+.desk .decision{padding:18px 20px 12px;min-width:0}
+#dock-guide{padding-bottom:10px;margin-bottom:8px}
+#dock-guide h2{font-size:clamp(1.2rem,1.8vw,1.55rem);line-height:1.14;margin:0 0 8px}
+.dock-prevention{margin:0 0 9px;padding:9px 11px;background:#eff5f1;border-left:3px solid #216773;border-radius:0 5px 5px 0}
+.dock-prevention .guide-label{margin:0 0 3px}
+.dock-prevention #guide-action-summary{font-size:.94rem;line-height:1.38;margin:0}
+.dock-facts{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px 14px;padding-top:8px;border-top:1px solid var(--line)}
+.dock-fact{min-width:0}
+.dock-fact .guide-label{margin:0 0 3px}
+.dock-fact p:not(.guide-label){font-size:.88rem;line-height:1.3;margin:0 0 3px;overflow-wrap:anywhere}
+#guide-evidence-link{display:inline-block;font-size:.82rem;margin:2px 0 0}
+#guide-evidence-link[hidden]{display:none}
+.guide-limit{font-size:.82rem;line-height:1.3;font-weight:650;margin:8px 0 0;color:#273f43}
+.decision .caution{font-size:.82rem;line-height:1.35;margin:8px 0 0}
+.maparea{border-left:1px solid var(--line);padding:14px 16px;min-width:0}
+#map{height:220px;min-height:0;width:100%;background:#e8f0e9}
+.maparea .legend{font-size:.76rem;gap:10px}
+.maparea .legend i{width:18px;height:6px}
+.maparea .mapnote{font-size:.75rem;line-height:1.35;margin-top:6px}
+.maparea .maphead strong{font-size:1rem}
+#map-scope{overflow-wrap:anywhere}
+.comparison-details{min-width:0}
+.section-controls{padding:12px;border:1px solid #c9d5d1;border-radius:8px;margin:0 0 12px;background:#f8faf7}
+.section-controls p{font-size:.92rem;margin:6px 0}
+.section-controls small{display:block;margin-top:7px}
+.section-controls button{font-size:.85rem;min-height:44px}
+.source-detail{border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:2px 0 8px;margin-bottom:12px}
+.source-detail>summary{font-weight:750;padding:9px 0;min-height:44px}
+.source-detail p{overflow-wrap:anywhere}
+#guide-history-detail,#guide-wind-detail,#guide-temp-detail{font-size:.9rem;line-height:1.45}
+.dock-return{flex-wrap:wrap;align-items:center}
+.dock-return #last-lake{flex:1 1 190px;min-width:0;max-width:100%;white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere;text-align:left;line-height:1.2}
+.dock-return #forget-last{flex:0 0 44px;min-width:44px}
+@media(min-width:681px) and (max-width:950px){
+ .dock-search{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px 12px;align-items:center}
+ .dock-search #lake-search-form{grid-column:1/-1}
+ .dock-search .dock-return{grid-column:1;min-width:0}
+ .dock-search .dock-picks{grid-column:2;min-width:0;display:block}
+ .dock-search .dock-picks .frequent-label{display:block;margin:0 0 3px}
+ .dock-search .dock-picks #frequent-lakes{width:100%}
+ .dock-search .dock-picks button{font-size:.72rem;padding:6px 2px}
+ .desk{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"answer map" "details map"}
+ .desk .decision{padding:16px}
+ .maparea{padding:12px}
+ #map{height:210px}
+}
+@media(max-width:680px){
+ .desk{grid-template-columns:minmax(0,1fr);grid-template-areas:"answer" "map" "details";grid-template-rows:auto auto auto}
+ .desk .decision{padding:12px 13px 10px}
+ #dock-guide h2{font-size:1.22rem;line-height:1.15}
+ .dock-prevention{padding:8px 10px;margin-bottom:8px}
+ .dock-prevention #guide-action-summary{font-size:.91rem;line-height:1.34}
+ .dock-facts{gap:6px 12px;padding-top:7px}
+ .dock-fact .guide-label{font-size:.7rem;letter-spacing:.045em}
+ .dock-fact p:not(.guide-label){font-size:.84rem;line-height:1.28}
+ .guide-limit{font-size:.78rem;line-height:1.3;margin-top:7px}
+ .decision .caution{font-size:.78rem;margin-top:6px}
+ .maparea{border-left:0;border-top:1px solid var(--line);padding:9px 12px 11px}
+ .maparea .maphead{font-size:.78rem}
+ .maparea .maphead strong{font-size:.95rem}
+ #map{height:170px;min-height:0}
+ .maparea .legend{gap:9px;font-size:.72rem}
+ .maparea .legend i{width:16px;height:6px}
+ .maparea .mapnote{font-size:.71rem;line-height:1.3;margin-top:5px}
+ .dock-search{margin:7px 0;gap:5px}
+ .dock-search #lake-search-form .controlrow{max-width:none}
+ .dock-search .dock-return{gap:5px}
+ .dock-return button{white-space:normal}
+ .dock-return #last-lake{flex:1 1 180px;min-height:44px;padding:7px 10px;font-size:.8rem;white-space:normal;overflow:visible;text-overflow:clip}
+ .dock-return #forget-last{flex:0 0 44px}
+ .dock-picks{display:block}
+ .dock-picks .frequent-label{margin:0 0 3px}
+ .dock-picks #frequent-lakes{width:100%}
+ .dock-picks button{font-size:.75rem;padding:6px 3px;min-height:44px}
+ .comparison-details{padding:13px}
+ .section-controls{padding:10px}
+ .source-detail>summary{font-size:.9rem}
+}
+@media(max-width:380px){
+ .desk .decision{padding:10px}
+ .dock-facts{gap:5px 8px}
+ .dock-fact p:not(.guide-label){font-size:.82rem}
+ .maparea{padding:8px 10px 10px}
+}
+
+/* Dockside first-screen refinement: preserve map scale; remove repeated copy and control chrome. */
+@media(max-width:680px){
+ .mast{padding:8px 12px}
+ main{padding:12px 14px 34px}
+ .intro h1{font:700 1.72rem/1.06 Georgia,serif;max-width:100%;letter-spacing:-.03em}
+ .intro .sub{font-size:14px;line-height:1.32;margin-bottom:2px}
+ .controls{margin:5px 0 8px}
+ .dock-search{margin:5px 0 8px;gap:4px}
+ .dock-search #lake-search-form{margin-bottom:0}
+ .dock-search #lake-search-form>label{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+ .dock-search #lake-search{min-height:44px}
+ .dock-search #lake-search-form button{min-height:44px;padding:7px 10px}
+ .dock-return{gap:4px}
+ .dock-return button{min-height:44px}
+ .dock-return #last-lake{flex:1 1 180px;min-height:44px;padding:6px 9px;font-size:.78rem;white-space:normal;overflow:visible;text-overflow:clip}
+ .dock-picks{display:flex;align-items:center;gap:5px}
+ .dock-picks .frequent-label{flex:0 0 62px;margin:0;font-size:.66rem;line-height:1.1;letter-spacing:.03em}
+ .dock-picks #frequent-lakes{flex:1;min-width:0;width:auto}
+ .dock-picks button{flex:1;min-width:0;min-height:44px;padding:6px 2px;font-size:.72rem}
+ .desk .decision{padding:9px 11px 8px}
+ #dock-guide{padding-bottom:7px;margin-bottom:0}
+ #dock-guide h2{font-size:1.12rem;line-height:1.12;margin-bottom:6px}
+ .dock-prevention{padding:6px 8px;margin-bottom:6px}
+ .dock-prevention .guide-label{font-size:.66rem;margin-bottom:2px}
+ .dock-prevention #guide-action-summary{font-size:.86rem;line-height:1.28}
+ .dock-facts{gap:4px 9px;padding-top:5px}
+ .dock-fact .guide-label{font-size:.65rem;line-height:1.15;margin-bottom:2px}
+ .dock-fact p:not(.guide-label){font-size:.78rem;line-height:1.22;margin-bottom:2px}
+ #guide-evidence-link{font-size:.74rem;margin-top:1px}
+ .guide-limit{font-size:.73rem;line-height:1.2;margin-top:5px}
+ .maparea{padding:7px 10px 8px}
+ .maparea .maphead{font-size:.72rem;align-items:center;line-height:1.2}
+ .maparea .maphead strong{font-size:.88rem}
+ .map-tools{display:flex;align-items:center;gap:9px}
+ #lake-map-link:not([hidden]){display:inline-block;margin:0;font-size:.72rem;min-height:32px;padding:5px 8px}
+ .maparea #map{height:160px;min-height:0}
+ .maparea .legend{gap:8px;font-size:.68rem;line-height:1.1}
+ .maparea .legend i{width:15px;height:6px}
+ .maparea .mapnote{font-size:.68rem;line-height:1.2;margin-top:3px}
+ .comparison-details{padding:12px}
+}
+@media(max-width:380px){
+ main{padding-left:12px;padding-right:12px}
+ .dock-picks .frequent-label{flex-basis:58px}
+ .dock-picks button{font-size:.69rem;padding-left:1px;padding-right:1px}
+ .maparea #map{height:155px}
+ .dock-fact p:not(.guide-label){font-size:.76rem}
+}
+
+
+/* Phone and tablet decision composition: readable evidence, connected map, complete controls. */
+@media(max-width:680px){
+  .desk{display:flex;flex-direction:column;gap:0}
+  .desk .decision,#dock-guide{display:contents}
+  #guide-lake{order:1;margin:0 12px 8px;padding-top:12px}
+  .dock-prevention{order:2;margin:0 12px 8px}
+  .dock-facts{order:3;margin:0 12px}
+  .guide-limit{order:4;margin:0 12px 9px}
+  .maparea{order:5}
+  .comparison-details{order:6}
+  .dock-picks{display:flex;grid-template-columns:none;align-items:center;gap:5px}
+  .dock-picks .frequent-label{display:block;flex:0 0 50px;margin:0;font-size:.62rem;line-height:1.05;letter-spacing:.02em}
+  .dock-picks #frequent-lakes{display:grid;grid-template-columns:1.15fr 1.15fr .8fr 1.35fr;flex:1;gap:4px;width:auto;min-width:0}
+  .dock-picks button{min-width:0;width:100%;min-height:44px;padding:6px 0;font-size:.76rem;line-height:1.2;white-space:nowrap;letter-spacing:-.035em}
+  .dock-return{display:grid;grid-template-columns:minmax(0,auto) minmax(0,1fr) 44px;align-items:stretch}
+  .dock-return #last-lake{grid-column:2;grid-row:1;min-width:0;width:100%;max-width:none;min-height:44px;height:auto;white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere;text-align:left;line-height:1.25;padding:7px 10px}
+  .dock-return #near-me{grid-column:1;grid-row:1;min-height:44px}
+  .dock-return #forget-last{grid-column:3;grid-row:1;min-height:44px}
+  .desk{border-radius:10px;overflow:hidden}
+  .desk .decision{padding:12px 14px 10px;border-left:4px solid #216773}
+  #dock-guide h2{font-size:1.28rem;line-height:1.16;letter-spacing:-.015em;margin-bottom:8px}
+  .dock-prevention{padding:9px 11px;margin:0 0 9px;background:#edf4f1;border-left:3px solid #216773}
+  .dock-prevention #guide-action-summary{font-size:.94rem;line-height:1.38}
+  .dock-facts{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;padding-top:9px}
+  .dock-fact{padding:7px 8px 5px;background:#f5f8f5;border:1px solid #d8e2dc;border-radius:5px}
+  .dock-fact .guide-label{font-size:.7rem;line-height:1.2;letter-spacing:.045em;margin-bottom:4px}
+  .dock-fact p:not(.guide-label){font-size:.87rem;line-height:1.34;margin:0;display:block;overflow:visible}
+  #guide-evidence-link{font-size:.8rem;margin-top:4px}
+  .guide-limit{font-size:.8rem;line-height:1.35;margin-top:8px;font-weight:650}
+  .maparea{border:0;border-top:1px solid #c4d6d1;padding:10px 13px 12px;background:#e7f0ed}
+  .maparea .maphead{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 2px 5px}
+  .maparea .maphead:before{content:"MAPPED SHORELINE";font-size:.65rem;letter-spacing:.09em;font-weight:800;color:#355d63}
+  .maparea .maphead strong{font-size:1rem;font-family:Georgia,serif}
+  .maparea #map{height:174px;min-height:0;width:100%;border-radius:5px;background:#e3eeee}
+  .maparea .legend{font-size:.76rem;gap:12px;margin-top:6px}
+  .maparea .mapnote{font-size:.76rem;line-height:1.35;margin-top:6px}
+  .comparison-details{padding:13px 14px}
+}
+@media(max-width:360px){
+  #guide-lake{padding-top:8px;margin-bottom:5px}
+  .dock-prevention{margin-bottom:5px}
+  .dock-facts{gap:4px;padding-top:5px}
+  .guide-limit{line-height:1.25;margin-top:4px;margin-bottom:5px}
+  .maparea{padding-top:5px;padding-bottom:8px}
+  .maparea .maphead{padding-bottom:0}
+  .maparea #map{height:144px;min-height:0}
+}
+@media(max-width:390px){
+  .dock-picks button{font-size:.82rem;padding-inline:8px}
+  .desk .decision{padding:11px 12px 9px}
+  .dock-facts{gap:7px}
+  .dock-fact{padding:7px 7px 5px}
+  .dock-fact p:not(.guide-label){font-size:.84rem;line-height:1.32}
+  .maparea{padding-inline:11px}
+  .maparea #map{height:166px}
+}
+@media(max-width:360px){
+  .maparea #map{height:144px;min-height:0}
+}
+@media(min-width:681px) and (max-width:950px){
+  .desk{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"answer map" "details map";grid-template-rows:auto 1fr;align-items:stretch}
+  .desk .decision{padding:18px 17px 14px;border-left:4px solid #216773}
+  #dock-guide h2{font-size:1.42rem;line-height:1.16;margin-bottom:9px}
+  .dock-prevention{padding:10px 11px;margin-bottom:10px}
+  .dock-prevention #guide-action-summary{font-size:.94rem;line-height:1.4}
+  .dock-facts{grid-template-columns:1fr;gap:9px;padding-top:9px}
+  .dock-fact{padding:8px 9px;background:#f5f8f5;border:1px solid #d8e2dc;border-radius:5px}
+  .dock-fact .guide-label{font-size:.72rem;margin-bottom:4px}
+  .dock-fact p:not(.guide-label){font-size:.9rem;line-height:1.35}
+  .guide-limit{font-size:.82rem;line-height:1.38;margin-top:9px}
+  .maparea{border-left:1px solid #c4d6d1;border-top:0;padding:15px 13px;background:#e7f0ed}
+  .maparea .maphead:before{content:"MAPPED SHORELINE";font-size:.66rem;letter-spacing:.09em;font-weight:800;color:#355d63}
+  .maparea #map{height:270px;min-height:0}
+  .maparea .legend{font-size:.78rem;gap:9px}
+  .maparea .mapnote{font-size:.78rem;line-height:1.4}
+}
+
+/* Explicit mobile grid areas: display:contents flattens the decision wrappers,
+   so ordering must be expressed by grid placement rather than flex order. */
+@media(max-width:680px){
+  #main-answer.desk{
+    display:grid;
+    grid-template-columns:minmax(0,1fr);
+    grid-template-areas:
+      "lake"
+      "prevention"
+      "facts"
+      "limit"
+      "map"
+      "details";
+    grid-template-rows:auto auto auto auto auto auto;
+    align-items:start;
+    gap:0;
+  }
+  #main-answer .decision,
+  #main-answer #dock-guide{display:contents}
+  #main-answer #guide-lake{grid-area:lake;min-width:0}
+  #main-answer .dock-prevention{grid-area:prevention;min-width:0}
+  #main-answer .dock-facts{grid-area:facts;min-width:0}
+  #main-answer .guide-limit{grid-area:limit;min-width:0}
+  #main-answer .maparea{grid-area:map;min-width:0}
+  #main-answer .comparison-details{grid-area:details;min-width:0}
+  .dock-return #last-lake{
+    min-width:0;width:100%;max-width:100%;height:auto;min-height:44px;
+    white-space:normal;overflow:visible;text-overflow:clip;
+    overflow-wrap:anywhere;line-height:1.22;text-align:left;
+  }
+  .dock-fact p:not(.guide-label){
+    display:block;overflow:visible;
+  }
+  .dock-fact .guide-label{margin-bottom:2px}
+  .dock-prevention #guide-action-summary{font-size:.88rem;line-height:1.3}
+  .guide-limit{font-size:.75rem;line-height:1.25}
+}
+@media(max-width:390px){
+  #main-answer .maparea #map{height:158px}
+  #main-answer .dock-fact p:not(.guide-label){font-size:.79rem;line-height:1.23}
+}
+
+/* Keep the decision wrapper measurable; display:contents collapses its box to zero height. */
+@media(max-width:680px){
+  #main-answer.desk{grid-template-areas:"answer" "map" "details";grid-template-rows:auto auto auto}
+  #main-answer .decision{display:block;grid-area:answer;min-width:0}
+  #main-answer #dock-guide{display:block}
+  #main-answer .maparea{grid-area:map}
+  #main-answer .comparison-details{grid-area:details}
+}
+
+
+/* 360px first-screen budget: compact the map heading without removing evidence.
+   Keep the SVG at the browser gate's 160px minimum while bringing it directly
+   below the decision panel. */
+@media(max-width:680px){
+  #main-answer .maparea{padding-top:0}
+  #main-answer .maparea .maphead{
+    height:14px;
+    min-height:14px;
+    padding:0 2px;
+    gap:4px;
+    line-height:1;
+    flex-wrap:nowrap;
+  }
+  #main-answer .maparea .maphead:before{
+    font-size:.55rem;
+    letter-spacing:.03em;
+    line-height:1;
+    white-space:nowrap;
+  }
+  #main-answer .maparea .maphead strong{
+    font-size:.82rem;
+    line-height:1;
+    white-space:nowrap;
+  }
+  #main-answer .maparea .map-tools{
+    gap:4px;
+    font-size:.68rem;
+    line-height:1;
+    white-space:nowrap;
+  }
+  #main-answer .maparea #map{height:160px;min-height:0}
+}
+
+@media(max-width:680px){
+  #main-answer .maparea{display:flex;flex-direction:column}
+  #main-answer .maparea #map{order:-1}
+  #main-answer .maparea .maphead:before{content:none}
+  #main-answer .maparea .maphead{height:auto;min-height:18px;flex-wrap:wrap}
+  #main-answer .maparea .maphead strong{white-space:normal}
+}
+@media(max-width:390px){
+  #main-answer .decision{padding-block:4px}
+  #main-answer #guide-lake{padding-top:0;margin-inline:0;margin-bottom:4px}
+  #main-answer .guide-limit{margin-inline:0;margin-bottom:2px}
+  #main-answer .dock-prevention{padding-block:6px}
+}
+
+/* Decision-guide correction: display only the legend for the data actually drawn. */
+#main-answer .legend[hidden],#wind[hidden],#windkey[hidden],#wind-fallback[hidden]{display:none}
+#main-answer .legend .neutral{background:#72999c}
+#main-answer .legend .low{background:#719bad}
+#main-answer .legend .middle{background:#386d88}
+#main-answer .legend .high{background:#173f58}
+#main-answer .dock-fact p:not(.guide-label){display:block;overflow:visible;overflow-wrap:anywhere;max-height:none}
+#swim-verdict{font-size:clamp(.88rem,1.4vw,1.12rem);font-weight:800;color:#15373d;line-height:1.2}
+#wind-fallback{margin:0;max-width:65ch;line-height:1.45}
+.higgins-guide .higgins-beaches{display:grid;gap:14px;margin:0 0 20px}
+.higgins-guide .higgins-beaches article{padding:16px;border:1px solid #c9d5d1;border-radius:8px;background:#f8faf7}
+.higgins-guide .higgins-beaches h3{margin-top:0}
+.higgins-guide .higgins-beaches a{font-weight:700}
+.higgins-guide p{overflow-wrap:anywhere}
+@media(min-width:681px){
+ main:has(.dock-intro){max-width:1320px}
+ #main-answer.desk{grid-template-areas:"answer map" "details details";grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto auto;align-items:start}
+ #main-answer .maparea{align-self:start}
+ #main-answer .maparea #map{height:clamp(220px,22vw,310px)}
+ #main-answer .comparison-details{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px 22px;align-items:start;padding:18px;border-top:1px solid var(--line)}
+ #main-answer .comparison-details .wind-answer-details,#main-answer .comparison-details #section-controls,#main-answer .comparison-details #ranks,#main-answer .comparison-details #status{grid-column:1}
+ #main-answer .comparison-details .guide-support,#main-answer .comparison-details .notice-panel,#main-answer .comparison-details #lake-memory{grid-column:2}
+ #main-answer .comparison-details .guide-support{grid-row:1 / span 2}
+ #main-answer .comparison-details #ranks:empty,#main-answer .comparison-details #status:empty{display:none}
+ main:has(.dock-intro) .guide,main:has(.dock-intro) .experiment{max-width:none}
+ main:has(.dock-intro) .guide>p,main:has(.dock-intro) .guide details{max-width:85ch}
+ .evidence-directory{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 24px}
+ .higgins-guide{max-width:1100px}
+ .higgins-guide>p,.higgins-guide>article{max-width:80ch}
+ .higgins-guide .higgins-beaches{grid-template-columns:1fr 1fr}
+}
+@media(min-width:1050px){.evidence-directory{grid-template-columns:repeat(4,minmax(0,1fr))}}
+
+/* Keep the complete decision and shoreline within the narrow-phone fold without clipping. */
+@media(max-width:360px){#main-answer .dock-facts{margin-inline:0}#main-answer .dock-prevention{margin-inline:0}#main-answer .dock-fact{padding-block:5px}#main-answer #dock-guide{padding-bottom:4px}}
+
+/* Keep remembered controls and quick picks separate; pack each evidence column independently. */
+#main-answer .comparison-wind,#main-answer .comparison-evidence{min-width:0}
+#main-answer .comparison-wind>*:last-child,#main-answer .comparison-evidence>*:last-child{margin-bottom:0}
+#main-answer .comparison-details .wind-answer-details,#main-answer .comparison-details .guide-support{margin-top:0}
+#main-answer .maparea[data-map-state="unavailable"] #map{height:96px}
+#main-answer .maparea[data-map-state="unavailable"]{align-self:start}
+#main-answer #map-state{font-weight:650}
+@media(min-width:681px){
+ .dock-search .dock-return{min-width:0;display:flex;flex-wrap:nowrap;gap:6px}
+ .dock-search .dock-return #last-lake{flex:1 1 0;min-width:0}
+ .dock-search .dock-return #forget-last{flex:0 0 auto;min-width:44px;width:auto}
+ .dock-search .dock-return #near-me{flex:0 0 auto}
+ .dock-search .dock-picks{min-width:0}
+ #main-answer .comparison-details{gap:24px}
+ #main-answer .comparison-wind,#main-answer .comparison-evidence{grid-column:auto;grid-row:auto}
+ #main-answer .comparison-evidence{border-left:1px solid var(--line);padding-left:20px}
+ #main-answer .comparison-details #ranks{margin-top:12px}
+}
+@media(min-width:951px){
+ #main-answer .decision{padding:22px 24px}
+ #main-answer #dock-guide h2{font-size:clamp(1.45rem,2vw,1.85rem)}
+ #main-answer #guide-action-summary{font-size:1.02rem;line-height:1.5}
+ #main-answer .dock-fact p:not(.guide-label){font-size:.95rem;line-height:1.4}
+ #main-answer .guide-limit{font-size:.89rem;line-height:1.4}
+}
+
+
+
+/* Verdict-first atlas: the visitor sees the honest swimming status before choosing a lake. */
+main:has(.dock-intro){max-width:1320px;padding-top:18px}
+body:has(.dock-intro) .mast,body:has(.dock-intro) footer,body:has(.higgins-guide) .mast,body:has(.higgins-guide) footer{max-width:1320px}
+.swim-verdict-banner{
+ display:grid;grid-template-columns:minmax(205px,.38fr) minmax(0,1fr);gap:18px;align-items:center;
+ margin:12px 0 12px;padding:14px 18px;background:#173f48;color:#f6faf8;
+ border:1px solid #103942;border-left:7px solid #d5a45f;border-radius:10px;
+}
+.verdict-status{min-width:0}
+.swim-verdict-banner .verdict-kicker{margin:0 0 4px;color:#c2d7d5;font-size:.7rem;line-height:1.2;font-weight:850;letter-spacing:.12em;text-transform:uppercase}
+#swim-verdict{margin:0;color:#fff;font-size:1.05rem;line-height:1.25;font-weight:900;letter-spacing:.045em;text-transform:uppercase}
+#guide-action-summary{margin:0;color:#f5faf8;font-size:.98rem;line-height:1.45;max-width:74ch}
+#guide-action-summary a{color:#fff;font-weight:850;text-decoration-thickness:2px;text-underline-offset:3px}
+.dock-search{margin:9px 0 12px}
+#main-answer.desk{border:1px solid #9db6b7;border-radius:14px;box-shadow:0 7px 20px rgba(21,55,61,.07)}
+#main-answer .decision{background:#fff}
+#main-answer .maparea{background:#dfeaec;border-left:1px solid #9db6b7;padding:14px 16px}
+#main-answer .maphead{display:flex;align-items:center;justify-content:space-between;gap:9px;flex-wrap:wrap;margin-bottom:8px;color:#173f48}
+#main-answer .maphead strong{font-size:1.08rem}
+#main-answer .map-kind{display:inline-flex;align-items:center;min-height:27px;padding:4px 9px;border:1px solid #8caeb2;border-radius:999px;background:#f7faf8;color:#173f48;font-size:.72rem;font-weight:850;letter-spacing:.045em;text-transform:uppercase}
+#main-answer #map{height:clamp(205px,17vw,255px);min-height:0;background:#d3e6e9;border:1px solid #9db9bf;border-radius:9px}
+#main-answer #map .lake-outline{fill:#c7e0e5;stroke:#173f48;stroke-width:3.5;vector-effect:non-scaling-stroke}
+#main-answer #map .shore{stroke-width:6.5;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+#main-answer #map .dim{opacity:.28}
+#main-answer .legend[hidden]{display:none}
+#main-answer .shoreline-only-legend{display:flex;align-items:center;gap:10px;margin-top:9px;padding:9px 12px;border:1px solid #8faeb1;border-radius:7px;background:#f8fbf8;color:#173f48;font-size:.86rem;font-weight:800;line-height:1.35}
+#main-answer .shoreline-only-legend i{width:24px;height:5px;border-radius:4px;background:#173f48}
+#main-answer #map-state{margin-top:8px;color:#173f48;font-size:.86rem;line-height:1.4;font-weight:800}
+#main-answer .mapnote{color:#38565b;font-size:.78rem;line-height:1.4}
+#main-answer .dock-fact{min-width:0;padding:9px 10px;border:1px solid #b4c8c4;border-left:3px solid #628d91;border-radius:7px;background:#f5f7f2}
+#main-answer .dock-fact .guide-label{color:#214b51}
+#main-answer .dock-fact p:not(.guide-label){color:#1b3c42}
+#main-answer .guide-limit{color:#173f48;font-size:.85rem;line-height:1.4;font-weight:800}
+#main-answer .comparison-details{background:#fff}
+#main-answer .comparison-wind,#main-answer .comparison-evidence{min-width:0}
+#main-answer .wind-answer-details{border-top:2px solid #9bb5b5}
+#main-answer .guide-support{border-top:2px solid #9bb5b5}
+#main-answer .section-controls{background:#f3f7f4;border-color:#9db6b7}
+#main-answer .notice-panel{padding:14px;border:1px solid #9db6b7;border-left:4px solid #547f86;border-radius:8px;background:#f5f7f2;color:#173f48}
+#main-answer .notice-panel strong{color:#173f48}
+#main-answer .notice-panel p{color:#294d52}
+#main-answer .comparison-details .mapnote{color:#425e61}
+@media(min-width:681px){
+ main:has(.dock-intro){max-width:1320px}
+ #main-answer .maparea{align-self:start}
+ #main-answer .comparison-details{gap:22px}
+}
+@media(max-width:680px){
+ .swim-verdict-banner{display:block;margin:8px 0 9px;padding:10px 12px;border-left-width:6px;border-radius:8px}
+ .swim-verdict-banner .verdict-kicker{font-size:.65rem;margin-bottom:3px}
+ #swim-verdict{font-size:.98rem}
+ #guide-action-summary{font-size:.88rem;line-height:1.36;margin-top:5px}
+ .dock-search{margin:6px 0 9px}
+ #main-answer .maparea{padding:10px 12px 12px;background:#dfeaec}
+ #main-answer #map{height:164px;min-height:0}
+ #main-answer .shoreline-only-legend{font-size:.78rem;padding:8px 9px}
+ #main-answer #map-state{font-size:.78rem}
+ #main-answer .mapnote{font-size:.7rem}
+}
+@media(max-width:380px){
+ .swim-verdict-banner{padding:9px 10px}
+ #guide-action-summary{font-size:.85rem}
+ #main-answer .maparea{padding:8px 10px 10px}
+ #main-answer #map{height:158px}
+}
+
+/* Higgins Lake is a full-width companion field guide, not a narrow article column. */
+.higgins-guide{max-width:1320px;margin:0 auto;padding:30px 28px 60px}
+.higgins-hero{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(360px,.92fr);gap:30px;align-items:stretch;margin-bottom:30px}
+.higgins-intro{min-width:0;padding:12px 0}
+.higgins-intro .eyebrow{margin:0 0 12px}
+.higgins-intro h1{font:clamp(2.7rem,4.25vw,4.35rem)/1.02 Georgia,serif;letter-spacing:-.045em;max-width:18ch;margin:0 0 16px}
+.higgins-kicker{margin:0 0 12px;color:#315f66;font-size:.78rem;font-weight:900;letter-spacing:.09em;text-transform:uppercase}
+.higgins-lede{max-width:65ch;color:#294d52;font-size:1.08rem;line-height:1.58}
+.higgins-verdict{display:flex;flex-direction:column;gap:10px;min-width:0;padding:23px 24px;background:#173f48;color:#f6faf8;border:1px solid #103942;border-top:5px solid #d5a45f;border-radius:11px}
+.higgins-verdict .verdict-kicker{margin:0;color:#c2d7d5;font-size:.7rem;font-weight:900;letter-spacing:.12em;text-transform:uppercase}
+.higgins-guide .higgins-verdict h2{margin:0;color:#fff;font:900 1.32rem/1.25 system-ui,sans-serif;letter-spacing:0}
+.higgins-verdict p:not(.verdict-kicker){margin:0;color:#eef5f2;line-height:1.48}
+.higgins-verdict-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto;padding-top:6px}
+.higgins-verdict-actions a{display:inline-flex;align-items:center;min-height:44px;color:#fff;font-weight:800;text-underline-offset:3px}
+.higgins-verdict-actions .call-to-map{padding:9px 13px;border-radius:6px;background:#f5f8f4;color:#173f48;text-decoration:none}
+.higgins-body{display:grid;grid-template-columns:minmax(260px,.72fr) minmax(0,1.28fr);gap:34px;padding:26px 0 30px;border-top:1px solid #aabfba;border-bottom:1px solid #aabfba}
+.higgins-before{min-width:0;border-left:4px solid #628d91;padding:4px 0 4px 18px}
+.higgins-places{min-width:0}
+.higgins-guide .eyebrow{margin:0 0 8px;color:#315f66}
+.higgins-guide h2{font-size:clamp(1.55rem,2.4vw,2rem);margin:0 0 10px}
+.higgins-guide h3{font-size:1.05rem;margin:0 0 8px}
+.higgins-guide p{overflow-wrap:anywhere}
+.higgins-guide .higgins-beaches{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px;margin-top:16px}
+.higgins-guide .higgins-beaches article{padding:17px 18px;background:#fff;border:1px solid #b5c8c3;border-top:4px solid #527e85;border-radius:8px}
+.higgins-guide .higgins-beaches h3{color:#173f48}
+.higgins-guide .higgins-beaches p{line-height:1.48}
+.higgins-guide .higgins-beaches a{font-weight:850;text-underline-offset:3px}
+.higgins-research{padding:30px 0;border-bottom:1px solid #aabfba}
+.higgins-research-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:15px}
+.lake-history .higgins-research-card{min-width:0;padding:18px 18px 16px;background:#fff;border:1px solid #b5c8c3;border-top:4px solid #527e85;border-radius:8px}
+.higgins-research-card .research-date{margin:0 0 8px;color:#315f66;font-size:.72rem;font-weight:900;letter-spacing:.07em;text-transform:uppercase}
+.higgins-research-card p:not(.research-date){line-height:1.5}
+.higgins-research-card a{font-weight:850;text-underline-offset:3px}
+.higgins-conditions{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(300px,.85fr);gap:22px;align-items:stretch;margin-top:28px;padding:23px;background:#e4eeea;border-left:4px solid #527e85;border-radius:10px}
+.higgins-conditions-copy{min-width:0}
+.higgins-conditions-note{display:flex;flex-direction:column;justify-content:center;gap:9px;padding:18px;background:#173f48;color:#f5faf8;border-radius:8px}
+.higgins-conditions-note strong{color:#fff}
+.higgins-conditions-note p{margin:0;color:#eef5f2}
+.higgins-conditions-note a{display:inline-flex;align-self:flex-start;align-items:center;min-height:44px;padding:9px 13px;background:#f5f8f4;color:#173f48;border-radius:6px;font-weight:850;text-decoration:none}
+.higgins-sources{margin-top:22px}
+.higgins-sources a{font-weight:800}
+.higgins-guide .call-to-map{display:inline-flex;align-items:center;min-height:44px;padding:9px 13px;background:#164e58;color:white;border-radius:6px;font-weight:800;text-decoration:none}
+@media(max-width:900px){
+ .higgins-guide{padding:24px 22px 48px}
+ .higgins-hero,.higgins-body,.higgins-conditions{grid-template-columns:minmax(0,1fr)}
+ .higgins-hero{gap:17px}
+ .higgins-body{gap:22px}
+ .higgins-research-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:680px){
+ .higgins-guide{padding:20px 14px 42px}
+ .higgins-hero{gap:13px;margin-bottom:20px}
+ .higgins-intro{padding:0}
+ .higgins-intro .eyebrow{font-size:.65rem;margin-bottom:7px}
+ .higgins-intro h1{font-size:2.05rem;line-height:1.06;margin-bottom:10px}
+ .higgins-kicker{font-size:.68rem;margin-bottom:8px}
+ .higgins-lede{font-size:.94rem;line-height:1.45;margin-bottom:0}
+ .higgins-verdict{padding:16px 17px;gap:8px}
+ .higgins-guide .higgins-verdict h2{font-size:1.12rem}
+ .higgins-verdict p:not(.verdict-kicker){font-size:.9rem;line-height:1.42}
+ .higgins-body{padding:20px 0;gap:20px}
+ .higgins-guide .higgins-beaches,.higgins-research-grid{grid-template-columns:minmax(0,1fr)}
+ .higgins-guide .higgins-beaches article{padding:15px}
+ .lake-history .higgins-research-card{padding:18px}
+ .higgins-research{padding:22px 0}
+ .higgins-conditions{padding:15px;margin-top:20px;gap:13px}
+ .higgins-conditions-note{padding:15px}
+ .higgins-sources{margin-top:18px}
+}
+@media(min-width:901px){body:has(.dock-intro) footer,body:has(.higgins-guide) footer{max-width:1320px}}
+
+/* Recover narrow-phone space from chrome, not text or the 160px map. */
+@media(max-width:680px){
+ main:has(.dock-intro){padding-top:9px}
+ .swim-verdict-banner{margin-block:5px 6px}
+ .dock-search{margin-block:4px 6px}
+ #main-answer .maparea{padding-top:5px}
+ #main-answer #dock-guide{margin-bottom:0;padding-bottom:4px}
+ #main-answer .guide-limit{margin-top:5px;line-height:1.32}
+}
+@media(max-width:390px){
+ #main-answer .dock-facts{padding-top:4px}
+ #main-answer .dock-fact{padding-block:6px}
+ #main-answer #guide-lake{margin-bottom:4px}
+ #main-answer .decision{padding-block:4px}
+}
+
+/* At 360px, recover remaining first-screen budget without reducing the map or type. */
+@media(max-width:380px){
+ body:has(.dock-intro) .mast{padding-block:5px}
+ main:has(.dock-intro){padding-top:6px}
+ .swim-verdict-banner{padding-block:7px;margin-block:3px 4px}
+ .dock-search .dock-actions{margin-block:2px}
+ #main-answer .maparea{padding-top:1px}
+ #main-answer #dock-guide{border-bottom:0;padding-bottom:2px}
+}
+
+
+/* Final mobile memory-control and decision-panel balance corrections. */
+@media(max-width:390px){
+  .dock-search .dock-return{
+    grid-template-columns:minmax(0,auto) minmax(0,1fr) 68px;
+  }
+  .dock-search .dock-return #forget-last{
+    grid-column:3;
+    grid-row:1;
+    width:68px;
+    min-width:68px;
+    max-width:68px;
+    padding-inline:8px;
+    white-space:nowrap;
+    overflow-wrap:normal;
+    word-break:normal;
+    text-align:center;
+  }
+}
+
+/* Keep the map beside the complete decision/evidence rail at tablet and desktop widths. */
+@media(min-width:681px) and (max-width:900px){
+  #main-answer.desk{
+    grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+    grid-template-areas:"answer map" "details map";
+    grid-template-rows:auto auto;
+    align-items:stretch;
+  }
+  #main-answer .maparea{
+    align-self:stretch;
+    border-left:1px solid #9db6b7;
+    border-top:0;
+  }
+  #main-answer .maparea #map{height:clamp(260px,40vw,360px);}
+  #main-answer .comparison-details{
+    grid-area:details;
+    display:block;
+    min-width:0;
+    padding:16px 20px 20px;
+    border-top:1px solid var(--line);
+  }
+  #main-answer .comparison-wind,
+  #main-answer .comparison-evidence{min-width:0;}
+  #main-answer .comparison-evidence{
+    border-left:0;
+    padding-left:0;
+    margin-top:18px;
+    padding-top:16px;
+    border-top:1px solid var(--line);
+  }
+}
+@media(min-width:901px){
+  #main-answer.desk{
+    grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+    grid-template-areas:"answer map" "details map";
+    grid-template-rows:auto auto;
+    align-items:stretch;
+  }
+  #main-answer .decision{grid-area:answer;min-width:0;}
+  #main-answer .maparea{
+    grid-area:map;
+    align-self:stretch;
+    border-left:1px solid #9db6b7;
+    border-top:0;
+  }
+  #main-answer .maparea #map{height:clamp(300px,26vw,360px);}
+  #main-answer .comparison-details{
+    grid-area:details;
+    display:block;
+    min-width:0;
+    padding:16px 20px 20px;
+    border-top:1px solid var(--line);
+  }
+  #main-answer .comparison-wind,
+  #main-answer .comparison-evidence{min-width:0;}
+  #main-answer .comparison-evidence{
+    border-left:0;
+    padding-left:0;
+    margin-top:18px;
+    padding-top:16px;
+    border-top:1px solid var(--line);
+  }
+}
+
+/* Research cards keep the full 22px standard at tablet widths too. */
+@media(min-width:681px) and (max-width:900px){.lake-history .higgins-research-card{padding:22px 22px 20px}}
+
+/* Higgins is a sequential field brief: decision and park choices, then evidence. */
+@media(min-width:901px){
+  .higgins-body{
+    grid-template-columns:minmax(0,1fr);
+    gap:26px;
+  }
+  .higgins-body > section > p:not(.eyebrow){max-width:80ch;}
+}
+.lake-history .higgins-research-card{padding:22px 22px 20px;}
+@media(max-width:680px){
+  .lake-history .higgins-research-card{padding:18px;}
+}

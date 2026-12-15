@@ -1,0 +1,1668 @@
+{
+  "version": 1,
+  "status": "draft source catalog; approved-source-candidate means source may be rendered, not release approved",
+  "entries": [
+    {
+      "id": "soo-locks",
+      "canonical": "/soo-locks/",
+      "status": "approved-source-candidate",
+      "source": "assets/soo-locks/saltie.jpg",
+      "sourceDimensions": [
+        1200,
+        900
+      ],
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Waiting_their_turn_(7314835000).jpg",
+      "rights": "Public domain US federal work; source also lists CC BY-SA 2.0. Preserve existing page credit to USACE Detroit District and photographer Michelle Hill.",
+      "creator": "Michelle Hill, USACE Detroit District",
+      "date": "2012-05-30",
+      "alt": "Historic photograph of Burns Harbor and John J. Boland waiting at the Soo Locks on May 30, 2012; USACE photo by Michelle Hill.",
+      "outputs": {
+        "social": {
+          "size": [
+            1200,
+            630
+          ],
+          "box": [
+            0,
+            135,
+            1200,
+            765
+          ],
+          "path": "/assets/visual-discovery/soo-locks-social.jpg",
+          "bytes": 143859,
+          "sha256": "9a797197078ce88fca0996c5d2d824e23f7f150663f21c8b1f769899800bc47a"
+        },
+        "discover": {
+          "size": [
+            1200,
+            675
+          ],
+          "box": [
+            0,
+            112,
+            1200,
+            787
+          ],
+          "path": "/assets/visual-discovery/soo-locks-discover.jpg",
+          "bytes": 139786,
+          "sha256": "cfa87b4f37450b65690dba325549b4c6ae6197d362c367f3d00d5004042d6729"
+        }
+      },
+      "notes": "Source-backed derivatives rendered using the offline cropper and inspected at 160, 390 and 600 px widths. Historical photo, not current vessel positions. Crop acceptance passed (same-agent non-blind expert); publication and final release review not approved.",
+      "sourceSha256": "5393f99137d771eaa869078abef435110aad9a7b26b579ec88fcc1830bbf24e2",
+      "evidence": {
+        "workflow": "https://github.com/izworskic/chrisizworski-com/actions/runs/48322765180",
+        "renderer": "Pillow 11.3.0",
+        "renderHead": "76dfe4f383aa15e31c2755177fdc3f94ed8a8af7",
+        "thumbnailWidths": [
+          160,
+          390,
+          600
+        ],
+        "thumbnailReview": "pass",
+        "reviewType": "same-agent non-blind expert",
+        "publication": "not approved"
+      }
+    },
+    {
+      "id": "heirloom-tomatoes-michigan",
+      "canonical": "/heirloom-tomatoes-michigan/",
+      "status": "approved-source-candidate",
+      "source": "assets/garden/chris-izworski-fresh-harvested-tomatoes.jpg",
+      "sourceDimensions": [
+        1280,
+        963
+      ],
+      "sourceUrl": "https://chrisizworski.com/assets/garden/chris-izworski-fresh-harvested-tomatoes.jpg",
+      "sourcePage": "https://chrisizworski.com/chris-izworski-photos/",
+      "rights": "Owner-authored photograph by Chris Izworski. The source gallery states that all photography is by Chris Izworski and its ImageGallery structured data identifies him as creator and copyright holder. Reuse is authorized by the site owner for chrisizworski.com; this is not a public-domain or third-party-licensed image.",
+      "creator": "Chris Izworski, Freighter View Farms",
+      "copyrightHolder": "Chris Izworski",
+      "copyrightNotice": "Copyright © Chris Izworski. Owner-authored photography, reused with the photographer's permission.",
+      "creditText": "Photo by Chris Izworski, Freighter View Farms.",
+      "date": "NOT VERIFIED — the source gallery and embedded EXIF do not document the date taken.",
+      "alt": "Yellow heirloom tomatoes and a green fruit ripening on the vine at Freighter View Farms in Bay City, Michigan; photo by Chris Izworski.",
+      "caption": "Yellow heirloom tomatoes ripening on the vine at Freighter View Farms in Bay City, Michigan.",
+      "description": "A close view of yellow and green heirloom tomatoes ripening on the vine in a Freighter View Farms garden in Bay City, Michigan; photo by Chris Izworski.",
+      "sourceBytes": 160249,
+      "outputs": {
+        "social": {
+          "size": [
+            1200,
+            630
+          ],
+          "box": [
+            0,
+            160,
+            1280,
+            832
+          ],
+          "path": "/assets/visual-discovery/heirloom-tomatoes-michigan-social.jpg",
+          "bytes": 112045,
+          "sha256": "a5b9c4a7607ecd62935c0fc1c06d3bee76bb7dfdcaa37afbb2871e7cd3ed4381"
+        },
+        "discover": {
+          "size": [
+            1200,
+            675
+          ],
+          "box": [
+            0,
+            120,
+            1280,
+            840
+          ],
+          "path": "/assets/visual-discovery/heirloom-tomatoes-michigan-discover.jpg",
+          "bytes": 123789,
+          "sha256": "eaa2f768e62ebda65d05f32f7328a715db7254e1fd4bc743d0c6b498e7eaea55"
+        }
+      },
+      "notes": "Owner-authored source photo. The gallery's legacy figcaption says red harvested tomatoes, but inspected image bytes show yellow and green fruit ripening on the vine; the accepted caption and alt describe the visible content. Date taken is NOT VERIFIED. Separate 1200x630 social and 1200x675 Discover derivatives were rendered with the repository offline cropper (Pillow 11.3.0); six 160/390/600 px thumbnails inspected and accepted. Exact-head preview and owner release approval remain separate.",
+      "evidence": {
+        "sourceReview": "2026-12-11: source photo already appears in the live page OG/Twitter metadata; fresh cache-bypassing image fetch succeeds as image/jpeg. The source gallery states all photography is by Chris Izworski and its ImageGallery structured data identifies him as creator and copyrightHolder. The gallery's legacy figcaption says red harvested tomatoes, but image bytes show yellow and green fruit ripening on the vine. EXIF contains no capture date.",
+        "workflow": "https://github.com/izworskic/chrisizworski-com/actions/runs/48799081756",
+        "renderer": "Pillow 11.3.0",
+        "renderHead": "eabeaa6477e8b6beb1be3cc302b641707ef38b39",
+        "thumbnailWidths": [
+          160,
+          390,
+          600
+        ],
+        "thumbnailReview": "pass",
+        "thumbnailEvidence": "docs/visual-discovery-evidence/heirloom-tomatoes-michigan/",
+        "reviewType": "same-agent non-blind expert",
+        "publication": "not approved",
+        "ownerPreviewInspection": "pending",
+        "renderedAcceptance": "standalone-image-pass; exact-head hosted preview pending",
+        "productionVerification": "PENDING"
+      },
+      "sourceSha256": "7f4dcc12aa5083fe7d29b9464f4382c5a91d691c483e55d3b890d7fd1428a969"
+    },
+    {
+      "id": "welland-canal",
+      "canonical": "/welland-canal/",
+      "status": "approved-source-candidate",
+      "source": "assets/welland/photos/hero-algoberta.jpg",
+      "sourceDimensions": [
+        1600,
+        900
+      ],
+      "sourceUrl": "https://upload.wikimedia.org/wikipedia/commons/a/a2/Algoberta_heading_into_Welland_Canal_Lock_3.jpeg",
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Algoberta_heading_into_Welland_Canal_Lock_3.jpeg",
+      "rights": "Creative Commons Attribution-ShareAlike 4.0 International (CC BY-SA 4.0). Wikimedia Commons identifies Dough4872 as the author and states the uploader is the copyright holder who released this own-work photograph under CC BY-SA 4.0. Commercial reuse and cropping are permitted with attribution and ShareAlike; publish adapted derivatives under the same or a compatible licence.",
+      "creator": "Dough4872",
+      "copyrightHolder": "Dough4872",
+      "copyrightNotice": "Photo © Dough4872, licensed under Creative Commons Attribution-ShareAlike 4.0 International.",
+      "creditText": "Photo by Dough4872 via Wikimedia Commons; CC BY-SA 4.0.",
+      "date": "2024-07-25",
+      "alt": "The freighter Algoberta entering Lock 3 of the Welland Canal in St. Catharines, Ontario, on July 25, 2024. Dated photograph, not a live vessel position.",
+      "caption": "Algoberta entering Lock 3, St. Catharines, July 25, 2024. Photograph by Dough4872; CC BY-SA 4.0. Dated scene, not live conditions or current vessel positions.",
+      "description": "Photograph of the freighter Algoberta entering Lock 3 of the Welland Canal in St. Catharines, Ontario, on July 25, 2024. The Commons source identifies the author, exact canal lock and date. This is a dated photograph, not a live camera view or current vessel position.",
+      "outputs": {
+        "social": {
+          "size": [
+            1200,
+            630
+          ],
+          "box": [
+            0,
+            30,
+            1600,
+            870
+          ],
+          "path": "/assets/visual-discovery/welland-canal-social.jpg",
+          "bytes": 211188,
+          "sha256": "552ecff179186c56540567395247261e88446d2ac261e7be0e536e208f3c62ab"
+        },
+        "discover": {
+          "size": [
+            1200,
+            675
+          ],
+          "box": [
+            0,
+            0,
+            1600,
+            900
+          ],
+          "path": "/assets/visual-discovery/welland-canal-discover.jpg",
+          "bytes": 222428,
+          "sha256": "3ebd43f4fdb6210be794a347662027c7c3e726d089293b0f7e359946f846b168"
+        }
+      },
+      "notes": "Merged and production-verified 2026-12-11 (PR #2267, merge commit 38626b53825152270d837610f4022d043dfb428b). Exact-head CI passed 10/10; Chris approved the exact-head preview; the production deployment reached READY and the canonical page, metadata, creator/photo credits, live map/AIS presentation and both derivative URLs were independently verified.",
+      "evidence": {
+        "reviewedAt": "2026-12-11",
+        "originalSource": {
+          "url": "https://upload.wikimedia.org/wikipedia/commons/a/a2/Algoberta_heading_into_Welland_Canal_Lock_3.jpeg",
+          "page": "https://commons.wikimedia.org/wiki/File:Algoberta_heading_into_Welland_Canal_Lock_3.jpeg",
+          "dimensions": [
+            4032,
+            3024
+          ],
+          "bytes": 3819325,
+          "sha1": "73ce2e6dd7cbf514d68946dd2120d626ea30d9bb",
+          "dateTaken": "2024-07-25",
+          "creator": "Dough4872",
+          "license": "CC BY-SA 4.0; Wikimedia Commons states this is the uploader's own work and that the uploader is the copyright holder.",
+          "sha256": "4707c6ae9cf48ce4982249fa39ce9e8a87482f5e4d0ef89f1a93f7cc26a0cc7c",
+          "format": "MPO (JPEG-based Multi-Picture Object)",
+          "primaryFrameFormat": "JPEG"
+        },
+        "subjectVerification": "The exact Wikimedia original bytes were downloaded and decoded after matching the Commons byte count and SHA-1; the 4032x3024 primary frame visibly depicts a freighter inside the Welland Canal Lock 3. The existing 1600x900 first-party JPEG working master was separately decoded and visually inspected.",
+        "rightsVerification": "Wikimedia Commons file page identifies the subject as Algoberta entering Lock 3 along the Welland Canal in St. Catharines, Ontario, dates the photograph July 25, 2024, names Dough4872 as author, and states the uploader releases the work under CC BY-SA 4.0. Credit, source link and licence link remain visible; adapted derivatives will be shared under CC BY-SA 4.0.",
+        "workingMaster": {
+          "path": "assets/welland/photos/hero-algoberta.jpg",
+          "dimensions": [
+            1600,
+            900
+          ],
+          "format": "image/jpeg",
+          "transformation": "Existing first-party page hero, a 16:9 crop and downscale from the 4032x3024 Commons original; no recolouring, compositing or text overlay.",
+          "bytes": 351167,
+          "sha256": "176b36b52a971238731d5faafc6e285e82c9fcda8a120b5c831abd526b9dc011"
+        },
+        "renderer": "Pillow 11.3.0",
+        "thumbnailWidths": [
+          160,
+          390,
+          600
+        ],
+        "thumbnailReview": {
+          "reviewedAt": "2026-12-11",
+          "result": "PASS",
+          "method": "Inspected all six actual JPEG thumbnails generated from the committed derivatives at 160, 390 and 600 px widths.",
+          "widths": [
+            160,
+            390,
+            600
+          ],
+          "results": {
+            "social": {
+              "160": [
+                160,
+                84,
+                5193
+              ],
+              "390": [
+                390,
+                205,
+                23677
+              ],
+              "600": [
+                600,
+                315,
+                55660
+              ]
+            },
+            "discover": {
+              "160": [
+                160,
+                90,
+                5370
+              ],
+              "390": [
+                390,
+                219,
+                25002
+              ],
+              "600": [
+                600,
+                338,
+                58251
+              ]
+            }
+          },
+          "hashes": {
+            "social": {
+              "160": "b2a114fee36928b8e31c07ae0a065f23792f2083205165b0e902e16d5e53d830",
+              "390": "de408cae5e186e07804dd5ea07a510fbfc54874e32ba9963e2e8c88681bb20a1",
+              "600": "683c8924ec261a55bffda8e0f2459c2452153a1eb2dc44420d85ae60b60b2b7b"
+            },
+            "discover": {
+              "160": "400b6eff2346342cc2cfd7a7f56653d9ca2a6940374a26d555e08a1504f2d8e7",
+              "390": "a114072d6a87a62738d2e1181de0628c9a888be696cddca3ea07aca1cd7ac012",
+              "600": "f95e62a20c85650b43f6fb0118b7c818eebb545d3c05c1ae9a6888086992c2e8"
+            }
+          },
+          "notes": "PASS: both 160 px thumbnails retain a recognizable lock chamber and vessel; 390 and 600 px thumbnails preserve the freighter, lock walls and canal context with no clipped vessel or misleading overlay. The social crop is a restrained 1600x840 center crop; the Discover crop preserves the full 16:9 working master."
+        },
+        "publication": "Merged and production-verified 2026-12-11: PR #2267; merge commit 38626b53825152270d837610f4022d043dfb428b.",
+        "ownerPreviewInspection": "PASS: Chris confirmed the exact-head Vercel preview on 2026-12-11. Page, Algoberta Lock 3 hero, dated-photo disclosure, Dough4872 CC BY-SA 4.0 credit, Built by Chris Izworski attribution, map, AIS service response, lock status and viewing intelligence were present. Zero vessels at the preview inspection was treated as a valid empty result, not a broken feed. Both image derivatives loaded at their declared dimensions and metadata matched.",
+        "renderedAcceptance": "PASS: original source bytes and six thumbnails verified; Chris accepted the exact-head preview; after the production deployment reached READY, the canonical page was independently fetched and its metadata, Person schema, visible footer/caption, live Leaflet map, recent AIS vessel list and both production JPEG dimensions were verified.",
+        "productionVerification": "PASS 2026-12-11: Vercel production deployment dpl_6b4ZTYqcMZeBbrBxSoQprCAEi8QC (READY; merge commit 38626b53825152270d837610f4022d043dfb428b). Canonical page fetch succeeded with social OG/Twitter image, Discover ImageObject/primaryImageOfPage, max-image-preview:large, Chris Person schema, visible Built by/photo credit and dated disclosure. Both production derivatives returned image/jpeg successfully at 1200x630 and 1200x675. Leaflet map tiles, lock/ship markers, seven current vessel-list records and populated viewing comparisons were observed.",
+        "originalByteVerification": "The exact Commons original was downloaded; its 3,819,325-byte count and SHA-1 were verified. Pillow identifies the container as MPO (JPEG-based Multi-Picture Object); the decoded primary JPEG frame is 4032x3024. SHA-256 is recorded in the catalog and the original preview was visually inspected.",
+        "sourceInspectionRun": {
+          "id": 48885302913,
+          "url": "https://github.com/izworskic/chrisizworski-com/actions/runs/48885302913",
+          "result": "success"
+        },
+        "derivatives": {
+          "social": {
+            "path": "/assets/visual-discovery/welland-canal-social.jpg",
+            "dimensions": [
+              1200,
+              630
+            ],
+            "bytes": 211188,
+            "sha256": "552ecff179186c56540567395247261e88446d2ac261e7be0e536e208f3c62ab",
+            "format": "image/jpeg",
+            "crop": [
+              0,
+              30,
+              1600,
+              870
+            ]
+          },
+          "discover": {
+            "path": "/assets/visual-discovery/welland-canal-discover.jpg",
+            "dimensions": [
+              1200,
+              675
+            ],
+            "bytes": 222428,
+            "sha256": "3ebd43f4fdb6210be794a347662027c7c3e726d089293b0f7e359946f846b168",
+            "format": "image/jpeg",
+            "crop": [
+              0,
+              0,
+              1600,
+              900
+            ]
+          }
+        },
+        "renderRun": {
+          "id": 48885302913,
+          "url": "https://github.com/izworskic/chrisizworski-com/actions/runs/48885302913",
+          "result": "success",
+          "workflow": "Temporary branch-scoped renderer; removed before PR creation."
+        },
+        "renderHead": "c3dcc537326b711430b2b69d8e970a6c39329035",
+        "thumbnailEvidence": "docs/visual-discovery-evidence/welland-canal/",
+        "reviewType": "same-agent non-blind expert",
+        "productionDeployment": {
+          "deploymentId": "dpl_6b4ZTYqcMZeBbrBxSoQprCAEi8QC",
+          "state": "READY",
+          "target": "production",
+          "mergeCommit": "38626b53825152270d837610f4022d043dfb428b",
+          "deploymentUrl": "https://chrisizworski-7hima8418-izworski-gmailcoms-projects.vercel.app",
+          "canonicalUrl": "https://chrisizworski.com/welland-canal/",
+          "verifiedAt": "2026-12-11",
+          "pageFetch": "success",
+          "metadata": {
+            "canonical": "https://chrisizworski.com/welland-canal/",
+            "ogImage": "https://chrisizworski.com/assets/visual-discovery/welland-canal-social.jpg",
+            "twitterImage": "https://chrisizworski.com/assets/visual-discovery/welland-canal-social.jpg",
+            "robots": "max-image-preview:large",
+            "primaryImageOfPage": "https://chrisizworski.com/welland-canal/#primaryimage",
+            "imageObject": "https://chrisizworski.com/assets/visual-discovery/welland-canal-discover.jpg",
+            "imageObjectDimensions": [
+              1200,
+              675
+            ],
+            "personId": "https://chrisizworski.com/#person",
+            "personName": "Chris Izworski"
+          },
+          "visibleAttribution": {
+            "footer": "Built by Chris Izworski",
+            "photo": "Photo: Dough4872 · CC BY-SA 4.0",
+            "disclosure": "Photograph dated July 25, 2024; not a live view or current vessel position."
+          },
+          "assets": {
+            "social": {
+              "url": "https://chrisizworski.com/assets/visual-discovery/welland-canal-social.jpg",
+              "response": "success",
+              "contentType": "image/jpeg",
+              "dimensions": [
+                1200,
+                630
+              ]
+            },
+            "discover": {
+              "url": "https://chrisizworski.com/assets/visual-discovery/welland-canal-discover.jpg",
+              "response": "success",
+              "contentType": "image/jpeg",
+              "dimensions": [
+                1200,
+                675
+              ]
+            }
+          },
+          "liveDataObservation": {
+            "leafletMap": "Loaded with OpenStreetMap tiles, eight-lock markers and ship markers.",
+            "vesselListRecords": 7,
+            "viewingIntelligence": "Populated with timestamped public viewing-area comparisons and recent AIS proximity summaries."
+          }
+        }
+      },
+      "sourceBytes": 351167,
+      "sourceSha256": "176b36b52a971238731d5faafc6e285e82c9fcda8a120b5c831abd526b9dc011"
+    },
+    {
+      "id": "michigan-snow-totals",
+      "canonical": "/michigan-snow-totals/",
+      "status": "approved-source-candidate",
+      "source": "assets/visual-discovery/michigan-snow-totals-source.webp",
+      "sourceDimensions": [
+        1200,
+        675
+      ],
+      "sourceUrl": "https://www.weather.gov/images/mqt/PastEvents/May2023Snowstorm/DJ9.jpg",
+      "sourcePage": "https://www.weather.gov/mqt/HistoricMay2023Snow",
+      "rights": "Public domain U.S. federal government work. Preserve attribution to photographer Daniel Jablonski and the National Weather Service Marquette office.",
+      "creator": "Daniel Jablonski, National Weather Service Marquette",
+      "date": "2023-05",
+      "alt": "Heavy snow falls at night around the National Weather Service Marquette office during the May 2023 Upper Peninsula snowstorm; photo by Daniel Jablonski.",
+      "caption": "The National Weather Service Marquette office and a snow-covered evergreen during the May 2023 Upper Peninsula snowstorm.",
+      "sourceBytes": 116594,
+      "sourceSha256": "7e04cc60febc96f4b8f2e2d76b2f902585d9095ca63571985a419832e8020cb0",
+      "outputs": {
+        "social": {
+          "size": [
+            1200,
+            630
+          ],
+          "box": [
+            0,
+            22,
+            1200,
+            652
+          ],
+          "path": "/assets/visual-discovery/michigan-snow-totals-social.jpg",
+          "bytes": 244485,
+          "sha256": "cfa0fb0a54ebde367ff7ab7025bda57eb404de0619e75a24d437ab58e90de118"
+        },
+        "discover": {
+          "size": [
+            1200,
+            675
+          ],
+          "box": [
+            0,
+            0,
+            1200,
+            675
+          ],
+          "path": "/assets/visual-discovery/michigan-snow-totals-discover.jpg",
+          "bytes": 253808,
+          "sha256": "9f740d094505888df1cc5f1e110c045c67d36c06a9752df746dd9b94cc5c3f2a"
+        }
+      },
+      "notes": "Historical source photograph, not a live snowfall observation. The checked-in 1200x675 WebP master is a centered working crop from the official NWS Marquette original. Separate native Pillow 11.3.0 JPEG derivatives, verified against the full approved-source catalog; exact-head CI and hosted verification are separate.",
+      "evidence": {
+        "sourceReview": "2026-12-11: NWS archive explicitly credits Daniel Jablonski for linked DJ9.jpg; NWS disclaimer permits reuse unless otherwise noted, with no endorsement or modified official-material claim. Original downloaded and compared to working master; no enlargement from original.",
+        "imageTransform": "Original working master from prior documented weserv.nl transform; final JPEG derivatives generated using repository offline cropper, Pillow 11.3.0",
+        "outputQuality": 88,
+        "thumbnailWidths": [
+          160,
+          390,
+          600
+        ],
+        "thumbnailReview": "pass",
+        "renderedAcceptance": "standalone-image-pass; hosted exact-head verification pending",
+        "productionVerification": "PENDING",
+        "rightsPolicy": "https://www.weather.gov/disclaimer",
+        "originalDimensions": [
+          3024,
+          4032
+        ],
+        "originalBytes": 1522156,
+        "originalSha256": "3cbbcdc6e2d04027481e3008ed9ba6e2ea92c3e23a8e4d654dc78d00168c9854",
+        "renderer": "Pillow 11.3.0",
+        "reviewType": "same-agent non-blind expert; actual six resized JPEGs",
+        "thumbnailEvidence": "docs/visual-discovery-evidence/michigan-snow-totals/"
+      }
+    },
+    {
+      "id": "great-lakes-freighter-tracking",
+      "canonical": "/great-lakes-freighter-tracking/",
+      "status": "approved-source-candidate",
+      "source": "assets/visual-discovery/great-lakes-freighter-tracking-source.webp",
+      "sourceDimensions": [
+        1600,
+        900
+      ],
+      "sourceUrl": "https://upload.wikimedia.org/wikipedia/commons/5/58/USEPA_GL_collection_148_DuluthAerialLiftBridge.jpg",
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:USEPA_GL_collection_148_DuluthAerialLiftBridge.jpg",
+      "rights": "Public-domain U.S. federal government photograph from the U.S. EPA Great Lakes National Program Office image collection. EPA's reuse terms require credit to the U.S. EPA Great Lakes National Program Office. The accompanying Great Lakes Basin map is a public-domain U.S. Army Corps of Engineers Detroit District work.",
+      "creator": "U.S. Army Corps of Engineers (photographer not identified); map by U.S. Army Corps of Engineers, Detroit District.",
+      "copyrightHolder": "United States Government",
+      "copyrightNotice": "Public-domain U.S. federal government materials. The EPA Great Lakes National Program Office requires credit for its image collection.",
+      "creditText": "Photograph: U.S. Army Corps of Engineers, photographer not identified, via U.S. EPA Great Lakes National Program Office. Map: U.S. Army Corps of Engineers, Detroit District.",
+      "date": "Photograph date unknown; the EPA GLNPO collection image was uploaded to Wikimedia Commons January 25, 2008. Great Lakes Basin map dated September 3, 2007.",
+      "alt": "Archival photograph of the Great Lakes freighter Edgar B. Speer passing beneath Duluth's Aerial Lift Bridge, beside a Great Lakes Basin reference map; photo date unknown, no live vessel positions shown.",
+      "caption": "The Edgar B. Speer passes beneath Duluth's Aerial Lift Bridge. Archival photograph, date unknown; the adjacent Great Lakes Basin map is geographic context only, not live AIS positions.",
+      "description": "A photo-and-map composition for Great Lakes freighter tracking. The photograph shows the lake freighter Edgar B. Speer passing beneath Duluth's Aerial Lift Bridge; its capture date is unknown. The adjacent U.S. Army Corps of Engineers Great Lakes Basin map shows geography only and contains no live vessel positions, routes or arrival predictions.",
+      "mapSourceUrl": "https://upload.wikimedia.org/wikipedia/commons/e/e2/Great_lakes_basin.jpg",
+      "mapSourcePage": "https://commons.wikimedia.org/wiki/File:Great_lakes_basin.jpg",
+      "mapRights": "Public domain U.S. federal government work produced by the U.S. Army Corps of Engineers, Detroit District.",
+      "mapCreator": "U.S. Army Corps of Engineers, Detroit District (individual author not identified).",
+      "mapDate": "2007-09-03",
+      "outputs": {
+        "social": {
+          "size": [
+            1200,
+            630
+          ],
+          "box": [
+            0,
+            30,
+            1600,
+            870
+          ],
+          "path": "/assets/visual-discovery/great-lakes-freighter-tracking-social.jpg",
+          "bytes": 137649,
+          "sha256": "d6c412861a2772d1db5957d3768473e84dc3d5592a875fc31771733da56ec333"
+        },
+        "discover": {
+          "size": [
+            1200,
+            675
+          ],
+          "box": [
+            0,
+            0,
+            1600,
+            900
+          ],
+          "path": "/assets/visual-discovery/great-lakes-freighter-tracking-discover.jpg",
+          "bytes": 141125,
+          "sha256": "f2494805e7ea8ddba97f096f3e5ce67d742c67742291ad92f4ab6b9fdff950ab"
+        }
+      },
+      "notes": "Map-led/photo-supported composite. The freighter photograph is archival and its capture date is unknown; it is not a current AIS position or current conditions. The Great Lakes Basin map is geographic context only. No live vessel markers, routes, or arrival predictions are depicted.",
+      "evidence": {
+        "reviewedAt": "2026-12-11",
+        "originalSource": {
+          "url": "https://upload.wikimedia.org/wikipedia/commons/5/58/USEPA_GL_collection_148_DuluthAerialLiftBridge.jpg",
+          "page": "https://commons.wikimedia.org/wiki/File:USEPA_GL_collection_148_DuluthAerialLiftBridge.jpg",
+          "dimensions": [
+            2860,
+            1912
+          ],
+          "bytes": 933630,
+          "sha1": "57b1e74df815dbec0e600b8bf622dadb338dccca",
+          "dateTaken": "UNKNOWN",
+          "creator": "U.S. Army Corps of Engineers, photographer not identified",
+          "license": "Public domain U.S. federal government work; EPA GLNPO collection reuse terms require credit to the U.S. EPA Great Lakes National Program Office.",
+          "sha256": "e4b80d41f7282ebca919cfab2e1c6e04e1ab32a04c435df9f705f444651b9a8c"
+        },
+        "mapSource": {
+          "url": "https://upload.wikimedia.org/wikipedia/commons/e/e2/Great_lakes_basin.jpg",
+          "page": "https://commons.wikimedia.org/wiki/File:Great_lakes_basin.jpg",
+          "dimensions": [
+            1650,
+            1275
+          ],
+          "bytes": 691649,
+          "sha1": "5f047051bb9fc71353488a2bd78dd7dd82872c23",
+          "date": "2007-09-03",
+          "creator": "U.S. Army Corps of Engineers, Detroit District; individual author not identified",
+          "license": "Public domain U.S. federal government work.",
+          "sha256": "21fcb89bde3097693690ab4ed9a0c35b16bca045500be45dfc6a2a86ffd9587c"
+        },
+        "subjectVerification": "Visually inspected the actual Wikimedia image preview at 1280x856: it clearly shows the Edgar B. Speer passing beneath Duluth's Aerial Lift Bridge. The adjacent basin map visibly depicts the five Great Lakes and connecting waterways.",
+        "rightsVerification": "The Commons file page identifies the photo as a public-domain EPA Great Lakes National Program Office collection image and explicitly requires credit to that office. The basin map is identified as a public-domain U.S. Army Corps of Engineers Detroit District work. Both original byte streams are SHA-1 checked in the temporary renderer before use.",
+        "publication": "Awaiting owner browser inspection of the exact-head Vercel preview; not merged.",
+        "workingMaster": {
+          "path": "public/assets/visual-discovery/great-lakes-freighter-tracking-source.webp",
+          "dimensions": [
+            1600,
+            900
+          ],
+          "bytes": 192280,
+          "sha256": "c87e850bb7fbeb0391d399fd5bd61e7c723ccf5b25b23764c7902729e3779749",
+          "format": "image/webp",
+          "transformation": "Photo-and-map composite, rendered from exact SHA-1-verified Commons originals using Pillow 11.3.0."
+        },
+        "derivatives": {
+          "social": {
+            "path": "/assets/visual-discovery/great-lakes-freighter-tracking-social.jpg",
+            "dimensions": [
+              1200,
+              630
+            ],
+            "bytes": 137649,
+            "sha256": "d6c412861a2772d1db5957d3768473e84dc3d5592a875fc31771733da56ec333",
+            "format": "image/jpeg"
+          },
+          "discover": {
+            "path": "/assets/visual-discovery/great-lakes-freighter-tracking-discover.jpg",
+            "dimensions": [
+              1200,
+              675
+            ],
+            "bytes": 141125,
+            "sha256": "f2494805e7ea8ddba97f096f3e5ce67d742c67742291ad92f4ab6b9fdff950ab",
+            "format": "image/jpeg"
+          }
+        },
+        "thumbnailReview": {
+          "reviewedAt": "2026-12-11",
+          "result": "PASS",
+          "method": "Visual inspection of the six actual JPEG thumbnails generated from the committed derivatives.",
+          "widths": [
+            160,
+            390,
+            600
+          ],
+          "results": {
+            "social": {
+              "160": [
+                160,
+                84,
+                4928
+              ],
+              "390": [
+                390,
+                205,
+                21636
+              ],
+              "600": [
+                600,
+                315,
+                45443
+              ]
+            },
+            "discover": {
+              "160": [
+                160,
+                90,
+                5100
+              ],
+              "390": [
+                390,
+                219,
+                22326
+              ],
+              "600": [
+                600,
+                338,
+                47227
+              ]
+            }
+          },
+          "notes": "Freighter and bridge remain identifiable at 160 px; Great Lakes geography remains visible; text is legible at 390 and 600 px; no subject crop, clipping, overlay, or misleading live-marker issue."
+        },
+        "renderRun": {
+          "id": 48861623889,
+          "url": "https://github.com/izworskic/chrisizworski-com/actions/runs/48861623889",
+          "result": "success",
+          "commit": "4a52a4c7a744dbb23c51d0f8267a05b25ebe6b4a",
+          "workflow": "temporary branch-scoped renderer; removed before PR creation."
+        },
+        "originalByteVerification": "The renderer downloaded both originals and verified exact byte counts, dimensions, formats and SHA-1 checksums before composition. Original SHA-256 digests are recorded above.",
+        "freshnessRun": {
+          "id": 48863582170,
+          "url": "https://github.com/izworskic/chrisizworski-com/actions/runs/48863582170",
+          "result": "success",
+          "summary": "node scripts/stamp-freshness.mjs --changed stamped zero pages and synchronized one sitemap entry for the Freighter Tracking route; public/sitemap.xml lastmod now agrees with WebApplication/WebPage dateModified 2026-12-11.",
+          "workflow": "temporary branch-scoped freshness workflow; removed before PR creation."
+        }
+      },
+      "sourceBytes": 192280,
+      "sourceSha256": "c87e850bb7fbeb0391d399fd5bd61e7c723ccf5b25b23764c7902729e3779749"
+    },
+    {
+      "id": "northern-lights-michigan",
+      "canonical": "/northern-lights-michigan/",
+      "status": "approved-source-candidate",
+      "source": "assets/visual-discovery/northern-lights-michigan-source.webp",
+      "sourceDimensions": [
+        1600,
+        900
+      ],
+      "sourceUrl": "https://upload.wikimedia.org/wikipedia/commons/4/4d/Night_landscape_northern_lights_scenic_aurora_borealis.jpg",
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Night_landscape_northern_lights_scenic_aurora_borealis.jpg",
+      "rights": "Public domain; released by the author Primmer, Rich and Rose, U.S. Fish & Wildlife Service. Wikimedia Commons records that the work is not copyrighted, has no rights reserved and may be used for any purpose. The original source page's attribution/link-back request is retained as a courtesy.",
+      "creator": "Primmer, Rich and Rose, U.S. Fish & Wildlife Service",
+      "copyrightHolder": "Primmer, Rich and Rose, U.S. Fish & Wildlife Service",
+      "copyrightNotice": "Public domain; released by the author, with no rights reserved.",
+      "creditText": "Photo by Primmer, Rich and Rose, U.S. Fish & Wildlife Service; source: Public Domain Images via Wikimedia Commons.",
+      "date": "NOT GIVEN — Commons states 'Date not given'; EXIF capture-date fields are absent. A legacy 1899 metadata timestamp is not treated as a capture date.",
+      "alt": "A broad green aurora with pale magenta edges arcs across a starry night sky above a dark, snow-covered horizon. Archival photograph; not a current Michigan sky observation or tonight's forecast.",
+      "caption": "A broad green aurora with pale magenta edges above a dark snowy horizon. Archival photograph by Primmer, Rich and Rose, U.S. Fish & Wildlife Service; date and exact location not provided. Not a current Michigan sky observation or tonight's forecast.",
+      "description": "Archival aurora photograph sourced from the U.S. Fish & Wildlife Service via Public Domain Images and Wikimedia Commons. The image shows a broad green auroral band with pale magenta edges above a dark, snow-covered horizon. Commons categorizes it as Aurora in Alaska, but the exact location and capture date are not provided. It is not a current Michigan sky observation or tonight's forecast.",
+      "sourceBytes": 218914,
+      "sourceSha256": "2e638c3931b8fa84fe37dae4391e382cf9962137ddacab7677c92fd8ff6d6177",
+      "outputs": {
+        "social": {
+          "size": [
+            1200,
+            630
+          ],
+          "box": [
+            0,
+            30,
+            1600,
+            870
+          ],
+          "path": "/assets/visual-discovery/northern-lights-michigan-social.jpg",
+          "bytes": 101459,
+          "sha256": "eecbae2d25f7508c91c954f3559b9913e033ee42cf8a2cd0f07e70eefe421d83"
+        },
+        "discover": {
+          "size": [
+            1200,
+            675
+          ],
+          "box": [
+            0,
+            0,
+            1600,
+            900
+          ],
+          "path": "/assets/visual-discovery/northern-lights-michigan-discover.jpg",
+          "bytes": 107877,
+          "sha256": "5221d844a0bd51a07482fb338e3d6aa60e7dce7630b1534cb9dbd037042e205f"
+        }
+      },
+      "notes": "Photo-led archival preview selected for the Northern Lights decision tool. The image is not a live forecast visualization or Michigan observation. Source and rights verified; dedicated social and Discover derivatives rendered with the repository offline renderer (Pillow 11.3.0); six actual thumbnails at 160/390/600 px passed review. The first, fainter candidate was rejected after the 160 px thumbnail failed subject visibility. Exact-head hosted preview, owner inspection and release approval remain separate.",
+      "evidence": {
+        "reviewedAt": "2026-12-11",
+        "originalSource": {
+          "url": "https://upload.wikimedia.org/wikipedia/commons/4/4d/Night_landscape_northern_lights_scenic_aurora_borealis.jpg",
+          "page": "https://commons.wikimedia.org/wiki/File:Night_landscape_northern_lights_scenic_aurora_borealis.jpg",
+          "dimensions": [
+            3504,
+            2336
+          ],
+          "bytes": 372168,
+          "sha1": "6acc9ebb4f7c865b8cdafc3744ba618c9c80cd9c",
+          "sha256": "2182d02d0df7d12d2b9c3f33bedf54a36e061288bb5569cd0276538b398f80a5",
+          "dateTaken": "NOT GIVEN — Commons states 'Date not given'; EXIF DateTimeOriginal and DateTime fields are absent. A legacy 1899 metadata timestamp is not treated as a capture date.",
+          "creator": "Primmer, Rich and Rose, U.S. Fish & Wildlife Service",
+          "license": "Public domain; released by the author, who states no rights are reserved and the work may be used for any purpose.",
+          "commonsCategory": "Aurora in Alaska; category only, not an exact capture location.",
+          "originalSourcePage": "https://www.public-domain-image.com/full-image/nature-landscapes-public-domain-images-pictures/dusk-dawn-public-domain-images-pictures/night-landscape-northern-lights-scenic-aurora-borealis.jpg.html"
+        },
+        "subjectVerification": "Downloaded and decoded the exact original bytes, verified the Commons SHA-1 and byte count, then visually inspected the 1280x853 decoded preview. It shows a broad green auroral band with pale magenta edges above a dark snowy horizon; the actual subject matches the claimed aurora photograph.",
+        "rightsVerification": "The Commons file page identifies Primmer, Rich and Rose, U.S. Fish & Wildlife Service as author and explicitly states the work was released into the public domain with no rights reserved. The source site's link-back/credit request is retained as courtesy attribution. No capture date or exact location is asserted.",
+        "workingMaster": {
+          "path": "assets/visual-discovery/northern-lights-michigan-source.webp",
+          "dimensions": [
+            1600,
+            900
+          ],
+          "crop": [
+            0,
+            365,
+            3504,
+            2336
+          ],
+          "bytes": 218914,
+          "sha256": "2e638c3931b8fa84fe37dae4391e382cf9962137ddacab7677c92fd8ff6d6177",
+          "format": "image/webp",
+          "transformation": "Exact 16:9 crop and downscale from the verified original; source tonality preserved, with no recoloring, added graphics or text."
+        },
+        "derivatives": {
+          "social": {
+            "path": "/assets/visual-discovery/northern-lights-michigan-social.jpg",
+            "dimensions": [
+              1200,
+              630
+            ],
+            "bytes": 101459,
+            "sha256": "eecbae2d25f7508c91c954f3559b9913e033ee42cf8a2cd0f07e70eefe421d83",
+            "format": "image/jpeg",
+            "crop": [
+              0,
+              30,
+              1600,
+              870
+            ]
+          },
+          "discover": {
+            "path": "/assets/visual-discovery/northern-lights-michigan-discover.jpg",
+            "dimensions": [
+              1200,
+              675
+            ],
+            "bytes": 107877,
+            "sha256": "5221d844a0bd51a07482fb338e3d6aa60e7dce7630b1534cb9dbd037042e205f",
+            "format": "image/jpeg",
+            "crop": [
+              0,
+              0,
+              1600,
+              900
+            ]
+          }
+        },
+        "thumbnailReview": {
+          "reviewedAt": "2026-12-11",
+          "result": "PASS",
+          "method": "Visual inspection of the six actual JPEG thumbnails generated from the committed derivatives; exact dimensions and SHA-256 values recorded.",
+          "widths": [
+            160,
+            390,
+            600
+          ],
+          "results": {
+            "social": {
+              "160": [
+                160,
+                84,
+                2672
+              ],
+              "390": [
+                390,
+                205,
+                9500
+              ],
+              "600": [
+                600,
+                315,
+                22293
+              ]
+            },
+            "discover": {
+              "160": [
+                160,
+                90,
+                2831
+              ],
+              "390": [
+                390,
+                219,
+                10094
+              ],
+              "600": [
+                600,
+                338,
+                23664
+              ]
+            }
+          },
+          "hashes": {
+            "social": {
+              "160": "5ea51041421b6dff8540f40f62bf029145c32db60e7803e27ed023dfeb152bec",
+              "390": "40fadb093f68173bd009be259172183c0edb69c25c54905eb47cc77114f5696f",
+              "600": "5fa6c2be1a25b073f0cd936db5777709d6b07f471caa24d790a1cd2fc10751c4"
+            },
+            "discover": {
+              "160": "98d4a6913c75381bf256f02dc39444d42e1bbc071a2257a308e5461e060a120d",
+              "390": "6592b5a89f84b5d221c61590b286888294506abbdd527e13a4a66712491eaa02",
+              "600": "9560708d67857cbda54af2397d40e7496f35f2dbfe780aa376de84e6122d8f3e"
+            }
+          },
+          "notes": "The auroral band remains clearly recognizable at 160 px. The 390 and 600 px versions retain the green band, magenta edge, stars and dark snowy horizon. No crop distortion, subject loss or misleading forecast overlay. The first candidate was rejected because its aurora became indistinct at 160 px."
+        },
+        "sourceInspectionRun": {
+          "id": 48876541912,
+          "url": "https://github.com/izworskic/chrisizworski-com/actions/runs/48876541912",
+          "result": "success"
+        },
+        "renderRun": {
+          "id": 48876769729,
+          "url": "https://github.com/izworskic/chrisizworski-com/actions/runs/48876769729",
+          "result": "success",
+          "commit": "c00fb16a237605ba87c3d97076b0ab8fc45ce395",
+          "workflow": "Temporary branch-scoped renderer; removed before PR creation."
+        },
+        "originalByteVerification": "The renderer downloaded the exact original and verified 372168 bytes, SHA-1 6acc9ebb4f7c865b8cdafc3744ba618c9c80cd9c, dimensions 3504x2336 and JPEG format before rendering. Original SHA-256 is recorded above.",
+        "renderer": "Pillow 11.3.0",
+        "renderHead": "c00fb16a237605ba87c3d97076b0ab8fc45ce395",
+        "thumbnailWidths": [
+          160,
+          390,
+          600
+        ],
+        "thumbnailEvidence": "docs/visual-discovery-evidence/northern-lights-michigan/",
+        "reviewType": "same-agent non-blind expert",
+        "publication": "not approved",
+        "ownerPreviewInspection": "pending",
+        "renderedAcceptance": "standalone-image-pass; exact-head hosted preview pending",
+        "productionVerification": "PENDING",
+        "ownerPhotoSearch": "The repository photo gallery and public asset tree contained no owner-authored aurora/northern-lights photograph. A documented public-domain U.S. Fish & Wildlife Service photograph was selected instead.",
+        "freshnessRun": {
+          "id": 48878881032,
+          "url": "https://github.com/izworskic/chrisizworski-com/actions/runs/48878881032",
+          "result": "success",
+          "commit": "883f40613f1c93578d15be81fd02f1dd1e4d8083",
+          "dateModified": "2026-12-11",
+          "synchronizedSitemaps": [
+            "public/sitemap.xml",
+            "public/sitemap-aurora-states.xml"
+          ]
+        }
+      }
+    },
+    {
+      "id": "michigan-ski-hills",
+      "canonical": "/michigan-ski-hills/",
+      "status": "approved-source-candidate",
+      "source": "assets/visual-discovery/michigan-ski-hills-source.webp",
+      "sourceDimensions": [
+        1600,
+        900
+      ],
+      "sourceUrl": "https://upload.wikimedia.org/wikipedia/commons/2/23/HighlandsAtHarborSptings.jpg",
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:HighlandsAtHarborSptings.jpg",
+      "rights": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "creator": "Mr Swordfish2",
+      "copyrightNotice": "CC BY-SA 4.0. The cropped working master and derivatives are shared under the same license.",
+      "creditText": "Photo by Mr Swordfish2 via Wikimedia Commons, CC BY-SA 4.0.",
+      "date": "2012-01-13",
+      "alt": "Snow-covered ski runs and chairlifts at The Highlands at Harbor Springs, Michigan. Historical photograph from January 13, 2012.",
+      "caption": "The Highlands at Harbor Springs ski runs and chairlifts (January 13, 2012). Historical photograph, not current conditions.",
+      "description": "Archival view of The Highlands at Harbor Springs, showing snow-covered ski runs, chairlift infrastructure and surrounding terrain. It does not represent current snow depth, lift status or resort operations.",
+      "sourceBytes": 241392,
+      "sourceSha256": "52504fa4ff40a63ffeb12005795988198bea79b9347cd542de52f67c2f43beae",
+      "notes": "Source and rights verified; source master and separate social/Discover derivatives reproduced by the repository-pinned Pillow 11.3.0 renderer in a temporary branch-scoped workflow and committed with exact byte counts and SHA-256 hashes. Six actual thumbnails at 160/390/600 px passed same-agent non-blind expert review. Historical photograph is not current conditions.",
+      "outputs": {
+        "social": {
+          "size": [
+            1200,
+            630
+          ],
+          "box": [
+            0,
+            30,
+            1600,
+            870
+          ],
+          "path": "/assets/visual-discovery/michigan-ski-hills-social.jpg",
+          "bytes": 151132,
+          "sha256": "fd112e2ed15a5964c5c92d9d998fe947930189aa84475f509558038d4a8379f8"
+        },
+        "discover": {
+          "size": [
+            1200,
+            675
+          ],
+          "box": [
+            0,
+            0,
+            1600,
+            900
+          ],
+          "path": "/assets/visual-discovery/michigan-ski-hills-discover.jpg",
+          "bytes": 158279,
+          "sha256": "ebea5deba2c0ced86c46cfe2f0be0144f12c3fb7d46b28ec6f6dfc404eca947e"
+        }
+      },
+      "evidence": {
+        "reviewedAt": "2026-12-11",
+        "originalSource": {
+          "url": "https://upload.wikimedia.org/wikipedia/commons/2/23/HighlandsAtHarborSptings.jpg",
+          "page": "https://commons.wikimedia.org/wiki/File:HighlandsAtHarborSptings.jpg",
+          "dimensions": [
+            1600,
+            1200
+          ],
+          "bytes": 504083,
+          "sha256": "93b8b945e319c8dd2a08805f436dbc4327d2e0fe5574666cebf4ae4b0eb716b6",
+          "dateTaken": "2012-01-13",
+          "creator": "Mr Swordfish2",
+          "license": "CC BY-SA 4.0"
+        },
+        "workingMaster": {
+          "path": "assets/visual-discovery/michigan-ski-hills-source.webp",
+          "dimensions": [
+            1600,
+            900
+          ],
+          "crop": [
+            0,
+            150,
+            1600,
+            1050
+          ],
+          "bytes": 241392,
+          "sha256": "52504fa4ff40a63ffeb12005795988198bea79b9347cd542de52f67c2f43beae"
+        },
+        "subjectVerification": "Downloaded original bytes and visually inspected the actual image: snow-covered ski runs, chairlift infrastructure and surrounding terrain at The Highlands at Harbor Springs.",
+        "rightsVerification": "Wikimedia Commons metadata identifies CC BY-SA 4.0. Commercial reuse and cropping are permitted with attribution and ShareAlike; page credit and license/source links are retained.",
+        "derivatives": {
+          "social": {
+            "path": "/assets/visual-discovery/michigan-ski-hills-social.jpg",
+            "dimensions": [
+              1200,
+              630
+            ],
+            "bytes": 151132,
+            "sha256": "fd112e2ed15a5964c5c92d9d998fe947930189aa84475f509558038d4a8379f8",
+            "crop": [
+              0,
+              30,
+              1600,
+              870
+            ]
+          },
+          "discover": {
+            "path": "/assets/visual-discovery/michigan-ski-hills-discover.jpg",
+            "dimensions": [
+              1200,
+              675
+            ],
+            "bytes": 158279,
+            "sha256": "ebea5deba2c0ced86c46cfe2f0be0144f12c3fb7d46b28ec6f6dfc404eca947e",
+            "crop": [
+              0,
+              0,
+              1600,
+              900
+            ]
+          }
+        },
+        "status": "source and rights verified; all three binary assets committed and hash-verified; thumbnail review PASS at 160/390/600 px; exact-head CI and final preview acceptance pending",
+        "renderWorkflow": {
+          "run": "https://github.com/izworskic/chrisizworski-com/actions/runs/48830907930",
+          "runId": 48830907930,
+          "workflow": "temporary branch-scoped GitHub Actions workflow, removed in follow-up commit",
+          "workflowAddCommit": "12878d183f1cdccf014d14fda0f268be30d3f31c",
+          "workflowChecksumFixCommit": "5109c0b5e57f18dc7bb879558361408e7f47a236",
+          "renderer": "Pillow 11.3.0",
+          "assetCommit": "32fbe4dda53f3b19ab87d46cd4dae3cdca7470a9",
+          "sourceOriginalSha256": "93b8b945e319c8dd2a08805f436dbc4327d2e0fe5574666cebf4ae4b0eb716b6"
+        },
+        "thumbnailReview": {
+          "status": "PASS",
+          "reviewType": "same-agent non-blind expert",
+          "widths": [
+            160,
+            390,
+            600
+          ],
+          "evidenceDir": "docs/visual-discovery-evidence/michigan-ski-hills/",
+          "findings": "At 160 px the snow-covered ski area remains recognizable; at 390 and 600 px the runs and chairlift infrastructure are clear. Both crops preserve the central ski terrain; no misleading current-condition treatment, text overlay or bad crop."
+        }
+      }
+    },
+    {
+      "id": "michigan-ice",
+      "canonical": "/michigan-ice/",
+      "status": "approved-source-candidate",
+      "source": "assets/visual-discovery/michigan-ice-source.webp",
+      "sourceDimensions": [
+        1600,
+        900
+      ],
+      "sourceUrl": "https://upload.wikimedia.org/wikipedia/commons/c/ca/Ice_cover_on_Tawas_Bay.jpg",
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Ice_cover_on_Tawas_Bay.jpg",
+      "rights": "Public domain as a U.S. federal government work. The Commons record identifies Gabrielle Farina / NOAA GLERL and documents the federal-work basis. Attribution is retained; no third-party CC licence is required.",
+      "creator": "Gabrielle Farina / NOAA Great Lakes Environmental Research Laboratory",
+      "copyrightHolder": "United States Government",
+      "copyrightNotice": "Public domain: U.S. federal government work; NOAA employee official-duty photograph.",
+      "creditText": "Photograph by Gabrielle Farina / NOAA Great Lakes Environmental Research Laboratory; public domain.",
+      "date": "2024-01",
+      "alt": "Ice-covered Tawas Bay, Lake Huron, Michigan, January 2024. Historical NOAA photograph; not current conditions.",
+      "caption": "Ice cover on Tawas Bay, Lake Huron, Michigan, January 2024. Photo by Gabrielle Farina / NOAA GLERL; public-domain U.S. government work. Historical image, not current ice conditions.",
+      "description": "Historical NOAA GLERL photograph of ice-covered Tawas Bay on Lake Huron, Michigan, captured in January 2024. It is a dated illustrative photograph, not a current ice observation, thickness measurement or safety report.",
+      "outputs": {
+        "social": {
+          "size": [
+            1200,
+            630
+          ],
+          "box": [
+            0,
+            30,
+            1600,
+            870
+          ],
+          "path": "/assets/visual-discovery/michigan-ice-social.jpg",
+          "bytes": 194697,
+          "sha256": "a71d7afd0842229e42b91a70a20e81d24c5d65fe3f817a431819fcbd8582006a"
+        },
+        "discover": {
+          "size": [
+            1200,
+            675
+          ],
+          "box": [
+            0,
+            0,
+            1600,
+            900
+          ],
+          "path": "/assets/visual-discovery/michigan-ice-discover.jpg",
+          "bytes": 205771,
+          "sha256": "443d8c5c95eb0fc3b284873636e7e6538f49e729e106b651e9f9762e1110eb66"
+        }
+      },
+      "notes": "Merged and production-verified 2026-12-11 (owner PR #4, merge commit 4d5dcdd03c18e3224a858e38209a3f31e452de13; central PR #2272, merge commit 46941747e64d2e411b3f3e03bca58a0928cf5e73). Chris approved the exact-head preview; Vercel production deployment dpl_5UcS9LKqbJz5pQW3QxMiKSZX2KQU reached READY; canonical production metadata, Person/ImageObject identity, visible NOAA/photographer attribution, historical disclosure, live ice-data/safety presentation and both production JPEG derivatives were verified. Catalog status remains approved-source-candidate under the established draft-catalog cohort convention; cohort is complete at 10/10.",
+      "sourceSha256": "731c5c98d17bb303028e2b24c53526809819140511045f4435125adb043a2db8",
+      "evidence": {
+        "reviewedAt": "2026-12-11",
+        "originalSource": {
+          "url": "https://upload.wikimedia.org/wikipedia/commons/c/ca/Ice_cover_on_Tawas_Bay.jpg",
+          "page": "https://commons.wikimedia.org/wiki/File:Ice_cover_on_Tawas_Bay.jpg",
+          "dimensions": [
+            2048,
+            1536
+          ],
+          "bytes": 751830,
+          "sha1": "c62ec4c0cc87cda2182f5910997f0040bec59823",
+          "sha256": "6151d69a16e5f6e52fac94ae7a6296e05163d2a2d1627e9970bf8a8b1da0b114",
+          "format": "image/jpeg",
+          "dateTaken": "January 2024 (month precision only)",
+          "creator": "Gabrielle Farina / NOAA Great Lakes Environmental Research Laboratory",
+          "rights": "Public domain U.S. federal government work; Commons record documents NOAA creator and federal-work basis."
+        },
+        "subjectVerification": "The exact original bytes were downloaded, matched to the Commons byte count and SHA-1, SHA-256 hashed, decoded as JPEG and confirmed at 2048x1536. The decoded original visibly depicts the frozen Tawas Bay shoreline and breakwall; no scan edge or visual artifact was observed.",
+        "rightsVerification": "Wikimedia Commons identifies the file as a NOAA GLERL photograph by Gabrielle Farina and marks it public domain as a U.S. federal government work. Creator and source attribution are retained in visible page credit and ImageObject metadata.",
+        "workingMaster": {
+          "path": "public/assets/visual-discovery/michigan-ice-source.webp",
+          "dimensions": [
+            1600,
+            900
+          ],
+          "format": "image/webp",
+          "crop": [
+            0,
+            220,
+            2048,
+            1372
+          ],
+          "bytes": 334152,
+          "sha256": "731c5c98d17bb303028e2b24c53526809819140511045f4435125adb043a2db8",
+          "transformation": "Original 2048x1536 photo cropped to 16:9 at [0,220,2048,1372], downscaled to 1600x900 WebP. No recolouring, compositing or text overlay."
+        },
+        "thumbnailReview": {
+          "reviewedAt": "2026-12-11",
+          "result": "PASS",
+          "method": "Inspected the actual committed canonical-renderer social and Discover JPEG derivatives and all six generated 160/390/600 px JPEG thumbnails.",
+          "widths": [
+            160,
+            390,
+            600
+          ],
+          "results": {
+            "social": {
+              "160": [
+                160,
+                84,
+                5242
+              ],
+              "390": [
+                390,
+                205,
+                25372
+              ],
+              "600": [
+                600,
+                315,
+                57652
+              ]
+            },
+            "discover": {
+              "160": [
+                160,
+                90,
+                5600
+              ],
+              "390": [
+                390,
+                219,
+                26935
+              ],
+              "600": [
+                600,
+                338,
+                61288
+              ]
+            }
+          },
+          "hashes": {
+            "social": {
+              "160": "caee7e7adb0584adcaf3874c46a4aa0b84a0374f9e6faf365e36062d7dc3e2d5",
+              "390": "ce5df719abda94a1ffc01e8f0cc32600b2e978d806728353032ceebb5261021d",
+              "600": "20258c16d577957d7bd9629119140226d5fc7519008f5b17ce92baf9d21b47d5"
+            },
+            "discover": {
+              "160": "0b36c940a3fcdbcd7bfe16e8d36badc5a4ca5eb037a01b23ce7ca5404b1804ff",
+              "390": "20e3e65cafabbfce73e2dcc66cbe2b1c3e5ef31c2283cf30809bb19e076b182a",
+              "600": "495edfe5ac8fa1c729a47aabcd871e95beeecdd1fe09b2d1e1e9cc40218cfcad"
+            }
+          },
+          "notes": "At 160 px the breakwall and frozen bay remain recognizable; 390/600 preserve shoreline ice texture and breakwall. No edge artifacts, clipped subjects, scan artifacts or text overlays. Social crop keeps the breakwall and ice edge; Discover retains more sky and foreground."
+        },
+        "sourceByteVerification": {
+          "result": "PASS",
+          "workflow": "https://github.com/izworskic/michigan-ice-report/actions/runs/48910753339",
+          "artifact": "michigan-ice-source-original-34d7fe93da92785ee3342a01dc999fd74ee34148",
+          "renderHead": "34d7fe93da92785ee3342a01dc999fd74ee34148",
+          "originalBytes": 751830,
+          "originalSha1": "c62ec4c0cc87cda2182f5910997f0040bec59823",
+          "originalSha256": "6151d69a16e5f6e52fac94ae7a6296e05163d2a2d1627e9970bf8a8b1da0b114"
+        },
+        "derivatives": {
+          "social": {
+            "path": "/assets/visual-discovery/michigan-ice-social.jpg",
+            "dimensions": [
+              1200,
+              630
+            ],
+            "format": "image/jpeg",
+            "crop": [
+              0,
+              30,
+              1600,
+              870
+            ]
+          },
+          "discover": {
+            "path": "/assets/visual-discovery/michigan-ice-discover.jpg",
+            "dimensions": [
+              1200,
+              675
+            ],
+            "format": "image/jpeg",
+            "crop": [
+              0,
+              0,
+              1600,
+              900
+            ]
+          }
+        },
+        "renderer": "Pillow 11.3.0",
+        "renderRun": {
+          "id": 48910753339,
+          "url": "https://github.com/izworskic/michigan-ice-report/actions/runs/48910753339",
+          "result": "success",
+          "workflow": "Temporary branch-scoped renderer; removed before PR creation."
+        },
+        "renderHead": "34d7fe93da92785ee3342a01dc999fd74ee34148",
+        "ownerSourcePR": {
+          "number": 4,
+          "url": "https://github.com/izworskic/michigan-ice-report/pull/4",
+          "state": "merged",
+          "mergeCommit": "4d5dcdd03c18e3224a858e38209a3f31e452de13"
+        },
+        "ownerSourceHead": "725771687ec70f177c022bfdcec9be4da687877e",
+        "ownerPreviewInspection": "PASS: Chris inspected the final canonical Vercel preview on 2026-12-11 at https://chrisizworski-8qn6x12a8-izworski-gmailcoms-projects.vercel.app/michigan-ice/ (owner-reported browser inspection). Page rendered with live ice data and safety layer; Great Lakes ice 0.0%, Saginaw Bay ice-free water and the 72-hour forecast were present; conditions table populated; NOAA/photographer attribution and historical disclosure present; social 1200x630 and Discover 1200x675 derivatives loaded cleanly. Metadata was verified in the release gate report.",
+        "publication": "Merged and production-verified 2026-12-11: owner PR #4 (merge commit 4d5dcdd03c18e3224a858e38209a3f31e452de13) and central PR #2272 (merge commit 46941747e64d2e411b3f3e03bca58a0928cf5e73).",
+        "productionVerification": "PASS 2026-12-11: Vercel production deployment dpl_5UcS9LKqbJz5pQW3QxMiKSZX2KQU reached READY for source SHA 46941747e64d2e411b3f3e03bca58a0928cf5e73 and carries chrisizworski.com and www.chrisizworski.com aliases. Fresh canonical fetch of https://chrisizworski.com/michigan-ice/ returned HTTP 200; canonical URL is correct; og:image and twitter:image use https://chrisizworski.com/assets/visual-discovery/michigan-ice-social.jpg (image/jpeg, 1200x630); Twitter is summary_large_image; max-image-preview:large. WebPage.primaryImageOfPage references #primaryimage; its ImageObject URL/contentUrl use https://chrisizworski.com/assets/visual-discovery/michigan-ice-discover.jpg (image/jpeg, 1200x675); canonical Person ID is https://chrisizworski.com/#person. Both production image endpoints returned HTTP 200 image/jpeg with content-lengths 194697 and 205771 bytes, matching the committed source assets; those exact committed JPEGs decode to 1200x630 and 1200x675. Browser-rendered production checks at 390px and full-page 1440px passed: Great Lakes ice 0.0% (observation valid Dec 10, 7:00 PM), Saginaw Bay ice-free water, 72-hour forecast, all six water rows populated, “No ice is safe ice” banner, NOAA/GLERL and Gabrielle Farina photo credit, January 2024 public-domain attribution, historical/not-current disclosure and visible Built by Chris Izworski.",
+        "ownerCiRun": {
+          "id": 48913172727,
+          "url": "https://github.com/izworskic/michigan-ice-report/actions/runs/48913172727",
+          "conclusion": "success",
+          "headSha": "725771687ec70f177c022bfdcec9be4da687877e"
+        },
+        "centralThumbnailReview": {
+          "reviewedAt": "2026-12-12",
+          "result": "PASS",
+          "method": "Inspected the actual committed canonical social and Discover JPEG derivatives and all six generated 160/390/600 px JPEG thumbnails after the pinned central renderer completed.",
+          "widths": [
+            160,
+            390,
+            600
+          ],
+          "thumbnails": [
+            {
+              "role": "social",
+              "path": "docs/visual-discovery-evidence/michigan-ice/social-160.jpg",
+              "size": [
+                160,
+                84
+              ],
+              "bytes": 5242,
+              "sha256": "caee7e7adb0584adcaf3874c46a4aa0b84a0374f9e6faf365e36062d7dc3e2d5"
+            },
+            {
+              "role": "social",
+              "path": "docs/visual-discovery-evidence/michigan-ice/social-390.jpg",
+              "size": [
+                390,
+                205
+              ],
+              "bytes": 25372,
+              "sha256": "ce5df719abda94a1ffc01e8f0cc32600b2e978d806728353032ceebb5261021d"
+            },
+            {
+              "role": "social",
+              "path": "docs/visual-discovery-evidence/michigan-ice/social-600.jpg",
+              "size": [
+                600,
+                315
+              ],
+              "bytes": 57652,
+              "sha256": "20258c16d577957d7bd9629119140226d5fc7519008f5b17ce92baf9d21b47d5"
+            },
+            {
+              "role": "discover",
+              "path": "docs/visual-discovery-evidence/michigan-ice/discover-160.jpg",
+              "size": [
+                160,
+                90
+              ],
+              "bytes": 5600,
+              "sha256": "0b36c940a3fcdbcd7bfe16e8d36badc5a4ca5eb037a01b23ce7ca5404b1804ff"
+            },
+            {
+              "role": "discover",
+              "path": "docs/visual-discovery-evidence/michigan-ice/discover-390.jpg",
+              "size": [
+                390,
+                219
+              ],
+              "bytes": 26935,
+              "sha256": "20e3e65cafabbfce73e2dcc66cbe2b1c3e5ef31c2283cf30809bb19e076b182a"
+            },
+            {
+              "role": "discover",
+              "path": "docs/visual-discovery-evidence/michigan-ice/discover-600.jpg",
+              "size": [
+                600,
+                338
+              ],
+              "bytes": 61288,
+              "sha256": "495edfe5ac8fa1c729a47aabcd871e95beeecdd1fe09b2d1e1e9cc40218cfcad"
+            }
+          ],
+          "notes": "At 160 px the breakwall and frozen bay remain recognizable; 390/600 preserve the shoreline ice texture and breakwall. No edge artifacts, clipped subjects or text overlays. Social crop keeps the breakwall and ice edge; Discover retains more sky and foreground."
+        },
+        "centralRenderer": {
+          "script": "scripts/render-visual-discovery.py",
+          "pillow": "11.3.0",
+          "workflow": "https://github.com/izworskic/chrisizworski-com/actions/runs/48914630203",
+          "runId": 48914630203,
+          "renderHead": "009930dc55a2f3828750e0e87c0be91d5cbf2a3b",
+          "result": "success",
+          "derivativeRegressionTests": "7/7 passed"
+        },
+        "canonicalRendererRun": {
+          "id": 48914630203,
+          "url": "https://github.com/izworskic/chrisizworski-com/actions/runs/48914630203",
+          "result": "success",
+          "derivativeRegression": "7/7"
+        },
+        "previewReview": {
+          "method": "same-agent expert assessment; non-blind; not human-tested",
+          "result": "PASS",
+          "rubric": {
+            "purposeRecognition": {
+              "score": 24,
+              "max": 25,
+              "evidence": "The real ice-covered Tawas Bay shoreline and breakwall immediately communicate ice cover at the named Michigan location; historical alt and caption prevent a current-conditions inference."
+            },
+            "distinctiveness": {
+              "score": 19,
+              "max": 20,
+              "evidence": "The specific Tawas Bay breakwall and NOAA-authored scene are more distinctive than generic winter imagery."
+            },
+            "thumbnailReadability": {
+              "score": 14,
+              "max": 15,
+              "evidence": "At 160 px the breakwall and frozen bay remain recognizable; 390/600 retain shoreline ice texture and subject context."
+            },
+            "searchIntent": {
+              "score": 14,
+              "max": 15,
+              "evidence": "The image directly supports Michigan ice-cover intent and names Tawas Bay, Lake Huron and Michigan without implying statewide uniformity."
+            },
+            "authenticEvidence": {
+              "score": 15,
+              "max": 15,
+              "evidence": "Exact original bytes, creator, NOAA GLERL source, public-domain federal-work basis and January 2024 date were verified; attribution and historical disclosure are retained."
+            },
+            "brandConsistency": {
+              "score": 9,
+              "max": 10,
+              "evidence": "Uncluttered documentary image, no overlay or fake UI; page retains discreet Chris identity and separate photographer credit."
+            }
+          },
+          "total": 95,
+          "maximum": 100,
+          "alternatives": [
+            {
+              "concept": "photo-led",
+              "decision": "selected",
+              "evidence": "NOAA Tawas Bay photo is a specific, authentic ice-cover scene and remains legible in small crops."
+            },
+            {
+              "concept": "map/data-led",
+              "decision": "not selected",
+              "evidence": "Existing dated NOAA ice-cover chart is accurate context but less immediate and less visually distinctive as a search image; retained as an alternate asset."
+            },
+            {
+              "concept": "tool-output-led",
+              "decision": "not selected",
+              "evidence": "A dashboard screenshot would faithfully represent the tool but its numbers and controls would be illegible at 160 px."
+            }
+          ],
+          "firstScreen": "Not re-scored: this is preview-image metadata and asset work, not a page-layout or visitor-journey redesign. The existing page first screen, seasonal modules, live data and safety layer are preserved.",
+          "limitations": "Same-agent expert image assessment, not blind review, human testing, measured CTR or evidence that Google will select the image. Chris's canonical-preview browser inspection and production verification passed."
+        },
+        "centralPR": {
+          "number": 2272,
+          "url": "https://github.com/izworskic/chrisizworski-com/pull/2272",
+          "state": "merged",
+          "ownerBrowserInspection": "passed 2026-12-11",
+          "productionVerification": "passed 2026-12-11",
+          "mergeCommit": "46941747e64d2e411b3f3e03bca58a0928cf5e73"
+        },
+        "renderedAcceptance": "PASS: original NOAA source bytes and public-domain rights verified; 1600x900 working master, 1200x630 social and 1200x675 Discover derivatives, and all six 160/390/600 px thumbnails checksum-verified and visually reviewed PASS. Chris accepted the exact-head canonical preview. After production deployment READY, browser-rendered production page, live ice readings, six-water table, safety banner, visible attribution/disclosure, canonical metadata, Person/ImageObject identity and both production JPEG deliveries were verified.",
+        "ownerPostMergeCiRun": {
+          "id": 48918626562,
+          "url": "https://github.com/izworskic/michigan-ice-report/actions/runs/48918626562",
+          "conclusion": "success",
+          "headSha": "4d5dcdd03c18e3224a858e38209a3f31e452de13"
+        },
+        "centralPostMergeCiRun": {
+          "id": 48918658186,
+          "url": "https://github.com/izworskic/chrisizworski-com/actions/runs/48918658186",
+          "conclusion": "success",
+          "headSha": "46941747e64d2e411b3f3e03bca58a0928cf5e73"
+        },
+        "productionDeployment": {
+          "id": "dpl_5UcS9LKqbJz5pQW3QxMiKSZX2KQU",
+          "state": "READY",
+          "sourceSha": "46941747e64d2e411b3f3e03bca58a0928cf5e73",
+          "aliases": [
+            "chrisizworski.com",
+            "www.chrisizworski.com"
+          ]
+        }
+      },
+      "ownerRepository": "izworskic/michigan-ice-report"
+    },
+    {
+      "id": "frozen-lighthouses-michigan",
+      "canonical": "/frozen-lighthouses-michigan/",
+      "status": "review-existing-pilot"
+    },
+    {
+      "id": "duluth-canal-park",
+      "canonical": "/duluth-canal-park/",
+      "status": "approved-source-candidate",
+      "source": "assets/visual-discovery/duluth-canal-park-source.webp",
+      "sourceDimensions": [
+        1600,
+        900
+      ],
+      "sourceUrl": "https://upload.wikimedia.org/wikipedia/commons/5/58/USEPA_GL_collection_148_DuluthAerialLiftBridge.jpg",
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:USEPA_GL_collection_148_DuluthAerialLiftBridge.jpg",
+      "rights": "Public domain as identified by the Wikimedia Commons file page under the U.S. federal-government-work determination (17 U.S.C. § 105). The page identifies the source as the U.S. EPA Great Lakes National Program Office image collection and quotes its reuse restriction: the collection is public domain and credit must be given to the U.S. EPA Great Lakes National Program Office. The author field credits the U.S. Army Corps of Engineers; photographer unknown. Capture date is unknown; the 2008-01-24 date is the upload date, not a capture date.",
+      "creator": "U.S. Army Corps of Engineers (photographer unknown)",
+      "copyrightNotice": "Public domain; credit the U.S. EPA Great Lakes National Program Office image collection.",
+      "creditText": "Image from the U.S. EPA Great Lakes National Program Office (GLNPO) image collection; source credits the U.S. Army Corps of Engineers, photographer unknown. Public domain.",
+      "licenseUrl": "https://www.law.cornell.edu/uscode/text/17/105",
+      "date": "NOT GIVEN — Commons states the image date is unknown; January 24, 2008 is the upload date, not the capture date.",
+      "alt": "Archival photograph of the lake freighter Edgar B. Speer passing beneath Duluth's Aerial Lift Bridge at the Duluth-Superior Harbor. Date unknown; not current conditions or live vessel positions.",
+      "caption": "Edgar B. Speer passing beneath Duluth's Aerial Lift Bridge at the Duluth-Superior Harbor. Archival photograph; capture date unknown. It does not show current conditions or live vessel positions. Image from the U.S. EPA Great Lakes National Program Office collection; source credits the U.S. Army Corps of Engineers, photographer unknown. Public domain.",
+      "description": "Archival photograph of the lake freighter Edgar B. Speer passing beneath Duluth's Aerial Lift Bridge at the Duluth-Superior Harbor. The Wikimedia Commons source page identifies the EPA Great Lakes National Program Office image collection and marks the image public domain. The capture date is unknown. This is not a live camera view, current harbor condition or live vessel position.",
+      "outputs": {
+        "social": {
+          "size": [
+            1200,
+            630
+          ],
+          "box": [
+            0,
+            30,
+            1600,
+            870
+          ],
+          "path": "/assets/visual-discovery/duluth-canal-park-social.jpg",
+          "bytes": 125398,
+          "sha256": "2486f5ff59c1bc10fb9b53f0e77b9905890b655ca652c7ebd85f654a0b786654"
+        },
+        "discover": {
+          "size": [
+            1200,
+            675
+          ],
+          "box": [
+            0,
+            0,
+            1600,
+            900
+          ],
+          "path": "/assets/visual-discovery/duluth-canal-park-discover.jpg",
+          "bytes": 134875,
+          "sha256": "b6537424bfb4fd88d3fcfff79508dcdc4005af85852128692104630debc9cfc3"
+        }
+      },
+      "notes": "Merged and production-verified 2026-12-11 (PR #2269, merge commit 0352d27c4b2249d9803f60aa0bf5f9d5b3be64d5). Chris approved the exact-head preview; Vercel production deployment dpl_Gn5QYEa97jJ6iAS5tWGahciznxuV reached READY; canonical production metadata, visible archival attribution, live AIS/map/camera presentation and both production JPEG derivatives were independently verified. Catalog status remains approved-source-candidate under the established draft-catalog cohort convention.",
+      "evidence": {
+        "reviewedAt": "2026-12-11",
+        "originalSource": {
+          "url": "https://upload.wikimedia.org/wikipedia/commons/5/58/USEPA_GL_collection_148_DuluthAerialLiftBridge.jpg",
+          "page": "https://commons.wikimedia.org/wiki/File:USEPA_GL_collection_148_DuluthAerialLiftBridge.jpg",
+          "dimensions": [
+            2860,
+            1912
+          ],
+          "dateTaken": "NOT GIVEN — Commons says date of image unknown; uploaded January 24, 2008.",
+          "creator": "U.S. Army Corps of Engineers, photographer unknown",
+          "license": "Public domain; Commons identifies it as a U.S. federal-government work and quotes EPA GLNPO reuse restrictions requiring credit to the U.S. EPA Great Lakes National Program Office.",
+          "bytes": 933630,
+          "sha1": "57b1e74df815dbec0e600b8bf622dadb338dccca",
+          "sha256": "e4b80d41f7282ebca919cfab2e1c6e04e1ab32a04c435df9f705f444651b9a8c",
+          "format": "image/jpeg",
+          "mimeType": "image/jpeg"
+        },
+        "subjectVerification": "The exact original bytes and Wikimedia metadata were verified. The file page identifies the lake freighter Edgar B. Speer passing beneath Duluth's Aerial Lift Bridge at the Duluth-Superior Harbor; the decoded original visually matches that subject. The 40-pixel pale-cyan scan border was identified by original-byte pixel statistics and excluded. The near-16:9 working crop retains the bridge, Edgar B. Speer and both lighthouse context without overlays or simulated live data.",
+        "rightsVerification": "The Commons file page marks the image public domain under the U.S. federal-government-work determination, identifies the EPA Great Lakes National Program Office image collection, and quotes its reuse notice requiring credit to EPA GLNPO. The author field credits the U.S. Army Corps of Engineers; photographer unknown. No capture date is asserted.",
+        "workingMaster": {
+          "path": "assets/visual-discovery/duluth-canal-park-source.webp",
+          "dimensions": [
+            1600,
+            900
+          ],
+          "crop": [
+            40,
+            111,
+            2860,
+            1697
+          ],
+          "format": "image/webp",
+          "transformation": "The verified original was cropped to remove the 40-pixel pale-cyan scan border at the far left, then trimmed to a near-exact 16:9 frame and downscaled to 1600x900. No recolouring, compositing, text overlay or simulated live data.",
+          "bytes": 159400,
+          "sha256": "860b7f6f3ce9c9bd027f3df885cfb059b0751364351c5b43c35ed320818b68b7"
+        },
+        "thumbnailReview": {
+          "reviewedAt": "2026-12-11",
+          "result": "PASS",
+          "method": "Actual social and Discover JPEG derivatives and all six generated 160/390/600 px JPEG thumbnails were inspected after the source scan-edge correction.",
+          "widths": [
+            160,
+            390,
+            600
+          ],
+          "results": {
+            "social": {
+              "160": [
+                160,
+                84,
+                4485
+              ],
+              "390": [
+                390,
+                205,
+                19817
+              ],
+              "600": [
+                600,
+                315,
+                41675
+              ]
+            },
+            "discover": {
+              "160": [
+                160,
+                90,
+                4713
+              ],
+              "390": [
+                390,
+                219,
+                21107
+              ],
+              "600": [
+                600,
+                338,
+                43973
+              ]
+            }
+          },
+          "hashes": {
+            "social": {
+              "160": "2625061b825b38fb4fc4fa2c32fded6dafffd01f3ef0b2a3a95218f124967d7c",
+              "390": "f0ede299225a9b34aacf2a64464fb36ccb166ad4bf689813395a9a3d62b782e6",
+              "600": "4332136d2a563e8850c4befe858b10e048271150efc2644127488ed35890fca9"
+            },
+            "discover": {
+              "160": "e427fddd7b051fcbb673e8f2aec395abf9b90a4d3e5d21f59a9fb8dbb984e1d9",
+              "390": "622d0d32371ca0a19a51fb299e3440d3e9869ad7c530e9ab3f8efd8d4267fdc9",
+              "600": "5105c8b15158fa6690eb03184c878ca9e2da9fba570242971bf88ccaffe207eb"
+            }
+          },
+          "notes": "PASS: both 160 px thumbnails retain a recognizable Aerial Lift Bridge and Edgar B. Speer; 390 and 600 px thumbnails preserve the vessel, bridge span, canal entrance and lighthouse context. The pale-cyan scan border is absent. No clipping, awkward crop, text overlay or fabricated live marker."
+        },
+        "publication": "Merged and production-verified 2026-12-11: PR #2269; merge commit 0352d27c4b2249d9803f60aa0bf5f9d5b3be64d5.",
+        "ownerPreviewInspection": "PASS: Chris inspected the final exact-head Vercel preview on 2026-12-11 at https://chrisizworski-jb4mgdtfe-izworski-gmailcoms-projects.vercel.app/duluth-canal-park/ (head e5bea432dd64e24df00176b421a7507cf15e79c8). Page rendered fully; live AIS checked 6:04 PM CT and no approaching ship was confirmed at that observation; archival caption, EPA GLNPO / U.S. Army Corps of Engineers attribution and visible Built by Chris Izworski were present. Social 1200x630 and Discover 1200x675 derivatives loaded cleanly with the pale-cyan scan-edge strip absent.",
+        "renderedAcceptance": "PASS: original byte count and SHA-1 matched Wikimedia imageinfo; scan-edge band removed from the working crop; 1600x900 WebP master and dedicated 1200x630 / 1200x675 JPEG derivatives verified; all six 160/390/600 px thumbnails visually reviewed PASS. Chris accepted the exact-head preview. After production deployment READY, canonical HTML, Open Graph/Twitter metadata, JSON-LD Person/ImageObject identity, visible caption/credit/byline, live Leaflet map/AIS presentation and both production JPEG dimensions were independently verified.",
+        "productionVerification": "PASS 2026-12-11: Vercel production deployment dpl_Gn5QYEa97jJ6iAS5tWGahciznxuV (READY; source SHA 0352d27c4b2249d9803f60aa0bf5f9d5b3be64d5). Fresh canonical fetch of https://chrisizworski.com/duluth-canal-park/ returned og:image and twitter:image https://chrisizworski.com/assets/visual-discovery/duluth-canal-park-social.jpg (image/jpeg, 1200x630); WebPage.primaryImageOfPage https://chrisizworski.com/duluth-canal-park/#primaryimage; ImageObject.url/contentUrl https://chrisizworski.com/assets/visual-discovery/duluth-canal-park-discover.jpg (image/jpeg, 1200x675); max-image-preview:large. Both production assets fetched successfully and dimensions were read from JPEG SOF headers. Live production check at 6:30 PM CT: 9 nearby AIS reports, 1 supported passage candidate, 19 camera feeds and 3 viewing spots; map/camera network rendered. Initial fetch during propagation served prior metadata; fresh fetch after deployment READY returned the required production metadata and assets.",
+        "originalByteVerification": "The exact Wikimedia original was downloaded; Wikimedia imageinfo byte count and SHA-1 matched the downloaded bytes. Pillow decoded the original as a 2860x1912 JPEG. SHA-256 is recorded. The decoded source preview was visually inspected.",
+        "renderer": "Pillow 11.3.0",
+        "thumbnailEvidence": "docs/visual-discovery-evidence/duluth-canal-park/",
+        "reviewType": "same-agent non-blind expert",
+        "sourceInspectionRun": {
+          "id": 48901852229,
+          "url": "https://github.com/izworskic/chrisizworski-com/actions/runs/48901852229",
+          "result": "success"
+        },
+        "derivatives": {
+          "social": {
+            "path": "/assets/visual-discovery/duluth-canal-park-social.jpg",
+            "dimensions": [
+              1200,
+              630
+            ],
+            "bytes": 125398,
+            "sha256": "2486f5ff59c1bc10fb9b53f0e77b9905890b655ca652c7ebd85f654a0b786654",
+            "format": "image/jpeg",
+            "crop": [
+              0,
+              30,
+              1600,
+              870
+            ]
+          },
+          "discover": {
+            "path": "/assets/visual-discovery/duluth-canal-park-discover.jpg",
+            "dimensions": [
+              1200,
+              675
+            ],
+            "bytes": 134875,
+            "sha256": "b6537424bfb4fd88d3fcfff79508dcdc4005af85852128692104630debc9cfc3",
+            "format": "image/jpeg",
+            "crop": [
+              0,
+              0,
+              1600,
+              900
+            ]
+          }
+        },
+        "renderRun": {
+          "id": 48901852229,
+          "url": "https://github.com/izworskic/chrisizworski-com/actions/runs/48901852229",
+          "result": "success",
+          "workflow": "Temporary branch-scoped renderer; removed from the final PR diff."
+        },
+        "renderHead": "6e1487e4d1dc69c50185592ebe359a2015438f18",
+        "scanEdgeInspection": {
+          "finding": "A pale-cyan 40-pixel scan border runs along the extreme left edge of the original scan; it is outside the photographed scene and is excluded from the working crop.",
+          "sourcePixelBand": [
+            0,
+            0,
+            40,
+            1912
+          ],
+          "edgeMeanRGB": [
+            128.79,
+            205.54,
+            237.51
+          ],
+          "edgeStddevRGB": [
+            19.62,
+            25.52,
+            28.8
+          ],
+          "adjacentPhotoBand": [
+            40,
+            0,
+            80,
+            1912
+          ],
+          "adjacentPhotoMeanRGB": [
+            75.82,
+            125.22,
+            146.67
+          ],
+          "removedFromWorkingCrop": true
+        }
+      },
+      "sourceBytes": 159400,
+      "sourceSha256": "860b7f6f3ce9c9bd027f3df885cfb059b0751364351c5b43c35ed320818b68b7"
+    }
+  ]
+}

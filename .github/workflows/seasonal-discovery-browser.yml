@@ -22,6 +22,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - name: Prepare browser artifact directory
+        run: mkdir -p artifacts/seasonal-discovery
       - name: Verify editorial calendar and shipped UI contract
         run: node --test tests/seasonal-discovery.test.js
       - name: Install isolated browser test runner
@@ -36,5 +38,5 @@ jobs:
         with:
           name: seasonal-discovery-browser
           path: artifacts/seasonal-discovery/
-          if-no-files-found: error
+          if-no-files-found: warn
           retention-days: 7

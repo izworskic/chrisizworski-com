@@ -462,3 +462,57 @@ test('bare holiday planner follows the active season without overriding shared p
   const saved = await launch('2026-12-01', { search: '?h=th&y=2026' });
   assert.equal(saved.get('holiday-stat').textContent, 'Thanksgiving 2026');
 });
+
+// NOAA WPC probabilistic WSSI odds arrive through /api/holiday-airport-weather?view=storm.
+// They sit beside the NWS check and never change the BTS flight odds.
+const stormBody = (ord, lga = { moderate: 0, major: 0 }) => ({
+  status: 'available', source: 'NOAA/NWS Weather Prediction Center', issuedAt: '2026-11-20T12:00:00.000Z',
+  airports: [
+    { code: 'LGA', coverage: true, errors: [], days: [{ date: '2026-11-25', windowStart: '2026-11-25T06:00:00.000Z', windowEnd: '2026-11-26T06:00:00.000Z', ...lga }] },
+    { code: 'ORD', coverage: true, errors: [], days: [{ date: '2026-11-25', windowStart: '2026-11-25T06:00:00.000Z', windowEnd: '2026-11-26T06:00:00.000Z', ...ord }] }
+  ]
+});
+const withStorm = (body, base = nwsFixture()) => url => url.startsWith('/api/holiday-airport-weather?view=storm') ? body : base(url);
+
+test('NOAA winter storm odds join the route check without changing flight odds', async () => {
+  const plain = await launch('2026-11-20');
+  const app = await launch('2026-11-20', { nws: withStorm(stormBody({ moderate: 40, major: 10 })) });
+  assert.ok(app.fetchedUrls.includes('/api/holiday-airport-weather?view=storm&codes=LGA,ORD'), 'one sorted route key');
+  assert.equal(app.fetchedUrls.filter(u => u.includes('view=storm')).length, 1);
+  assert.equal(app.get('dashboard-storm').textContent, '40–50% chance of at least moderate storm impacts at ORD');
+  assert.equal(app.get('dashboard-storm')['data-tone'], 'alert');
+  assert.match(app.get('dashboard-storm-detail').textContent, /^ORD 40–50% \(major 10–20%\), LGA under 5%\. NOAA run Nov 20, 12:00 PM UTC\. Not a warning or a delay forecast\.$/);
+  const panel = app.get('live-panel').innerHTML;
+  assert.match(panel, /NOAA winter storm odds that day: 40–50% chance of at least moderate impacts, 10–20% major\./);
+  assert.match(panel, /NOAA winter storm odds that day: under 5% chance of at least moderate impacts\./);
+  assert.match(panel, /names no hazard for your airports that day yet, but NOAA puts the chance/);
+  assert.doesNotMatch(panel, /Nothing notable/, 'no calm verdict beside high storm odds');
+  assert.match(panel, /wpc\.ncep\.noaa\.gov\/wwd\/wssi\/prob_wssi\.php/);
+  assert.equal(app.pct(), plain.pct(), 'BTS odds are unchanged');
+
+  const low = await launch('2026-11-20', { nws: withStorm(stormBody({ moderate: 0, major: 0 })) });
+  assert.equal(low.get('dashboard-storm').textContent, 'Under 5% chance of at least moderate storm impacts');
+  assert.equal(low.get('dashboard-storm')['data-tone'], 'neutral');
+  assert.match(low.get('live-panel').innerHTML, /Nothing notable/);
+});
+
+test('storm odds stay closed early and are never read as low when NOAA is missing', async () => {
+  const early = await launch('2026-10-19');
+  assert.match(early.get('dashboard-storm').textContent, /^Storm odds open /);
+  assert.ok(!early.fetchedUrls.some(u => u.includes('view=storm')), 'no storm call outside seven days');
+
+  const missing = await launch('2026-11-20');
+  assert.equal(missing.get('dashboard-storm').textContent, 'Storm odds unavailable');
+  assert.equal(missing.get('dashboard-storm')['data-tone'], 'alert');
+  assert.match(missing.get('live-panel').innerHTML, /NOAA winter storm odds unavailable right now/);
+  assert.doesNotMatch(missing.get('dashboard-storm-detail').textContent, /under 5%/);
+
+  const stale = await launch('2026-11-20', { nws: withStorm({ status: 'stale', issuedAt: '2026-11-18T12:00:00.000Z', airports: [] }) });
+  assert.equal(stale.get('dashboard-storm').textContent, 'Storm odds out of date');
+
+  const outside = stormBody({ moderate: 20, major: 0 });
+  outside.airports[0].days = [];
+  const beyond = await launch('2026-11-20', { nws: withStorm(outside) });
+  assert.match(beyond.get('dashboard-storm-detail').textContent, /1 airport\(s\) without NOAA odds/);
+  assert.match(beyond.get('live-panel').innerHTML, /NOAA winter storm odds do not reach that day yet/);
+});

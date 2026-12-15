@@ -1,0 +1,1269 @@
+{
+  "version": 1,
+  "asOf": "2026-12-14",
+  "sourceCommit": "51c326331d4e6fcaae7f5c50b25e2d98d4ce88ec",
+  "targets": {
+    "march": 27,
+    "june": 40,
+    "longTerm": 60,
+    "dailyRevenueUSD": [
+      20,
+      30
+    ]
+  },
+  "weights": {
+    "visitor": 25,
+    "geography": 20,
+    "prediction": 20,
+    "shared": 15,
+    "commercial": 15,
+    "integration": 5
+  },
+  "locations": [
+    {
+      "id": "soo-locks",
+      "region": "St Marys",
+      "name": "Soo Locks",
+      "route": "/soo-locks/",
+      "page": "public/soo-locks/index.html",
+      "capability": "forecast research",
+      "hubKey": "soo",
+      "evidence": [
+        "public/soo-locks/index.html",
+        "docs/experience-briefs/soo-locks-forecast-evidence-2026-11-24.md"
+      ],
+      "next": "Prospective lock passage validation",
+      "production": null,
+      "visitor": null,
+      "prediction": null,
+      "shared": null
+    },
+    {
+      "id": "duluth-canal-park",
+      "region": "Superior",
+      "name": "Duluth–Superior",
+      "route": "/duluth-canal-park/",
+      "page": "public/duluth-canal-park/index.html",
+      "capability": "forecast research",
+      "hubKey": "duluth",
+      "evidence": [
+        "public/duluth-canal-park/index.html",
+        "docs/experience-briefs/duluth-harbor-decision-desk-20261120.md"
+      ],
+      "next": "Prospective canal arrival/departure validation",
+      "production": null,
+      "visitor": null,
+      "prediction": null,
+      "shared": null
+    },
+    {
+      "id": "st-clair-river-ships",
+      "region": "St Clair",
+      "name": "St Clair River / Port Huron",
+      "route": "/st-clair-river-ships/",
+      "page": "public/st-clair-river-ships/index.html",
+      "capability": "historical model",
+      "hubKey": "port-huron",
+      "evidence": [
+        "public/st-clair-river-ships/index.html",
+        "data/st-clair-river-ships/passage-model.json"
+      ],
+      "next": "Prospective corridor accuracy",
+      "production": null,
+      "visitor": null,
+      "prediction": null,
+      "shared": null
+    },
+    {
+      "id": "detroit-freighters",
+      "region": "Detroit River",
+      "name": "Detroit River",
+      "route": "/detroit-river-freighters/",
+      "page": "public/detroit-river-freighters/index.html",
+      "capability": "historical model",
+      "hubKey": "detroit",
+      "evidence": [
+        "public/detroit-river-freighters/index.html",
+        "data/detroit-river-freighters/passage-model.json"
+      ],
+      "next": "Prospective RiverWalk and Belle Isle accuracy",
+      "production": null,
+      "visitor": null,
+      "prediction": null,
+      "shared": null
+    },
+    {
+      "id": "thousand-islands-ships",
+      "region": "St Lawrence",
+      "name": "Thousand Islands",
+      "route": "/thousand-islands-ships/",
+      "page": "public/thousand-islands-ships/index.html",
+      "capability": "forecast research",
+      "hubKey": null,
+      "evidence": [
+        "public/thousand-islands-ships/index.html",
+        "lib/seaway-passage.js"
+      ],
+      "next": "Local model validation and hub integration",
+      "production": null,
+      "visitor": null,
+      "prediction": null,
+      "shared": null
+    },
+    {
+      "id": "welland-canal",
+      "region": "Welland",
+      "name": "Welland Canal",
+      "route": "/welland-canal/",
+      "page": "public/welland-canal/index.html",
+      "capability": "schedule",
+      "hubKey": "welland",
+      "evidence": [
+        "public/welland-canal/index.html",
+        "docs/WELLAND_CANAL_SOURCES.md"
+      ],
+      "next": "Individual lock windows; queue is not ETA",
+      "production": null,
+      "visitor": null,
+      "prediction": null,
+      "shared": null
+    },
+    {
+      "id": "st-lawrence-seaway",
+      "region": "St Lawrence",
+      "name": "St Lawrence Seaway",
+      "route": "/st-lawrence-seaway/",
+      "page": "public/st-lawrence-seaway/index.html",
+      "capability": "schedule",
+      "hubKey": "seaway",
+      "evidence": [
+        "public/st-lawrence-seaway/index.html",
+        "docs/SEAWAY_AIS_SOURCE_RELIABILITY_2026_11_07.md"
+      ],
+      "next": "Regional coverage and specific viewpoints",
+      "production": null,
+      "visitor": null,
+      "prediction": null,
+      "shared": null
+    },
+    {
+      "id": "eisenhower-lock",
+      "region": "St Lawrence",
+      "name": "Eisenhower Lock",
+      "route": "/eisenhower-lock/",
+      "page": "public/eisenhower-lock/index.html",
+      "capability": "schedule",
+      "hubKey": null,
+      "evidence": [
+        "public/eisenhower-lock/index.html",
+        "lib/seaway-ais.js"
+      ],
+      "next": "Official transit and local reception",
+      "production": null,
+      "visitor": null,
+      "prediction": null,
+      "shared": null
+    },
+    {
+      "id": "two-harbors-ore-dock",
+      "region": "Superior",
+      "name": "Two Harbors",
+      "route": "/two-harbors-ore-dock/",
+      "page": "public/two-harbors-ore-dock/index.html",
+      "capability": "position",
+      "hubKey": "twoharbors",
+      "evidence": [
+        "public/two-harbors-ore-dock/index.html",
+        "data/ship-watch-ais-display-policy.json",
+        "public/assets/freighters-waterways.js"
+      ],
+      "next": "Calibrated ore dock arrivals",
+      "production": null,
+      "visitor": null,
+      "prediction": null,
+      "shared": null
+    },
+    {
+      "id": "marquette-ore-dock",
+      "region": "Superior",
+      "name": "Marquette",
+      "route": "/marquette-ore-dock/",
+      "page": "public/marquette-ore-dock/index.html",
+      "capability": "position",
+      "hubKey": "marquette",
+      "evidence": [
+        "public/marquette-ore-dock/index.html",
+        "data/ship-watch-ais-display-policy.json",
+        "public/assets/freighters-waterways.js"
+      ],
+      "next": "Ore dock arrivals and departures",
+      "production": null,
+      "visitor": null,
+      "prediction": null,
+      "shared": null
+    },
+    {
+      "id": "rogers-city-freighter-watch",
+      "region": "Huron",
+      "name": "Rogers City / Calcite",
+      "route": "/rogers-city-freighter-watch/",
+      "page": "public/rogers-city-freighter-watch/index.html",
+      "capability": "position",
+      "hubKey": null,
+      "evidence": [
+        "public/rogers-city-freighter-watch/index.html",
+        "data/ship-watch-ais-display-policy.json"
+      ],
+      "next": "Local reception and Calcite destination evidence before forecasts",
+      "production": null,
+      "visitor": null,
+      "prediction": null,
+      "shared": null
+    },
+    {
+      "id": "mackinac-bridge-ship-watch",
+      "region": "Mackinac",
+      "name": "Mackinac Bridge",
+      "route": "/mackinac-bridge-ship-watch/",
+      "page": "public/mackinac-bridge-ship-watch/index.html",
+      "capability": "position",
+      "hubKey": "mackinac",
+      "evidence": [
+        "public/mackinac-bridge-ship-watch/index.html",
+        "docs/SHIP_WATCH_LIVE_MAP_REPLACEMENT_2026_12_03.md"
+      ],
+      "next": "Time to bridge passage",
+      "production": null,
+      "visitor": null,
+      "prediction": null,
+      "shared": null
+    },
+    {
+      "id": "saginaw-river-ship-watch",
+      "region": "Huron",
+      "name": "Bay City / Saginaw River",
+      "route": "/saginaw-river-ship-watch/",
+      "page": "public/saginaw-river-ship-watch/index.html",
+      "capability": "position",
+      "hubKey": "saginaw",
+      "evidence": [
+        "public/saginaw-river-ship-watch/index.html",
+        "docs/SAGINAW_SHIP_WATCH_PILOT.md"
+      ],
+      "next": "Bridge and downtown passage",
+      "production": null,
+      "visitor": null,
+      "prediction": null,
+      "shared": null
+    },
+    {
+      "id": "sturgeon-bay-ship-watch",
+      "region": "Michigan",
+      "name": "Sturgeon Bay",
+      "route": "/sturgeon-bay-ship-watch/",
+      "page": "public/sturgeon-bay-ship-watch/index.html",
+      "capability": "position",
+      "hubKey": null,
+      "evidence": [
+        "public/sturgeon-bay-ship-watch/index.html",
+        "data/ship-watch-ais-display-policy.json"
+      ],
+      "next": "Canal passage and shipyard context",
+      "production": null,
+      "visitor": null,
+      "prediction": null,
+      "shared": null
+    },
+    {
+      "id": "calumet-river-watch",
+      "region": "Michigan",
+      "name": "Chicago / Calumet River",
+      "route": "/calumet-freighter-watch/",
+      "page": "public/calumet-freighter-watch/index.html",
+      "capability": "position",
+      "hubKey": "calumet",
+      "evidence": [
+        "public/calumet-freighter-watch/index.html",
+        "lib/river-passage.js"
+      ],
+      "next": "Industrial river passage",
+      "production": null,
+      "visitor": null,
+      "prediction": null,
+      "shared": null
+    },
+    {
+      "id": "cuyahoga-river-watch",
+      "region": "Erie",
+      "name": "Cleveland / Cuyahoga River",
+      "route": "/cuyahoga-freighter-watch/",
+      "page": "public/cuyahoga-freighter-watch/index.html",
+      "capability": "position",
+      "hubKey": "cuyahoga",
+      "evidence": [
+        "public/cuyahoga-freighter-watch/index.html",
+        "docs/CUYAHOGA_AIS_FEASIBILITY_2026-11-22.md"
+      ],
+      "next": "River bend and bridge passage",
+      "production": null,
+      "visitor": null,
+      "prediction": null,
+      "shared": null
+    },
+    {
+      "id": "toledo-freighter-watch",
+      "region": "Erie",
+      "name": "Toledo / Maumee River",
+      "route": "/toledo-freighter-watch/",
+      "page": "public/toledo-freighter-watch/index.html",
+      "capability": "position",
+      "hubKey": "toledo",
+      "evidence": [
+        "public/toledo-freighter-watch/index.html",
+        "data/ship-watch-ais-display-policy.json",
+        "public/assets/freighters-waterways.js"
+      ],
+      "next": "Harbor entrance passage; no ETA under current policy",
+      "production": null,
+      "visitor": null,
+      "prediction": null,
+      "shared": null
+    },
+    {
+      "id": "thunder-bay-freighter-watch",
+      "region": "Superior",
+      "name": "Thunder Bay",
+      "route": "/thunder-bay-freighter-watch/",
+      "page": "public/thunder-bay-freighter-watch/index.html",
+      "capability": "position",
+      "hubKey": "thunderbay",
+      "evidence": [
+        "public/thunder-bay-freighter-watch/index.html",
+        "data/ship-watch-ais-display-policy.json",
+        "docs/programs/great-lakes-maritime/M02_THUNDER_BAY_EVIDENCE_20261214.md",
+        "public/assets/freighters-waterways.js"
+      ],
+      "next": "After release, measure repeated local reception and matched outcomes before any ETA; verify production and visitor experience.",
+      "production": null,
+      "visitor": null,
+      "prediction": null,
+      "shared": null
+    },
+    {
+      "id": "hamilton-freighter-watch",
+      "region": "Ontario",
+      "name": "Hamilton / Burlington Canal",
+      "route": "/hamilton-freighter-watch/",
+      "page": "public/hamilton-freighter-watch/index.html",
+      "capability": "position",
+      "hubKey": "hamilton",
+      "evidence": [
+        "public/hamilton-freighter-watch/index.html",
+        "data/ship-watch-ais-display-policy.json",
+        "docs/programs/great-lakes-maritime/M02_HAMILTON_EVIDENCE_20261214.md",
+        "public/assets/port-watch-evidence.js",
+        "public/assets/freighters-waterways.js"
+      ],
+      "next": "Verify production reception; compare HOPA expected arrivals to independent actual canal outcomes before any forecast.",
+      "production": null,
+      "visitor": null,
+      "prediction": null,
+      "shared": null
+    },
+    {
+      "id": "milwaukee-freighter-watch",
+      "region": "Michigan",
+      "name": "Milwaukee / Lake Michigan",
+      "route": "/milwaukee-freighter-watch/",
+      "page": "public/milwaukee-freighter-watch/index.html",
+      "capability": "position",
+      "hubKey": "milwaukee",
+      "evidence": [
+        "public/milwaukee-freighter-watch/index.html",
+        "data/ship-watch-ais-display-policy.json",
+        "docs/programs/great-lakes-maritime/M02_MILWAUKEE_EVIDENCE_20261214.md",
+        "public/assets/port-watch-evidence.js",
+        "public/assets/freighters-waterways.js"
+      ],
+      "next": "Verify production reception and evaluate repeated local observations before any forecast.",
+      "production": null,
+      "visitor": null,
+      "prediction": null,
+      "shared": null
+    },
+    {
+      "id": "green-bay-freighter-watch",
+      "region": "Michigan",
+      "name": "Green Bay / Fox River",
+      "route": "/green-bay-freighter-watch/",
+      "page": "public/green-bay-freighter-watch/index.html",
+      "capability": "position",
+      "hubKey": "greenbay",
+      "evidence": [
+        "public/green-bay-freighter-watch/index.html",
+        "data/ship-watch-ais-display-policy.json",
+        "docs/programs/great-lakes-maritime/M02_GREEN_BAY_EVIDENCE_20261214.md",
+        "public/assets/port-watch-evidence.js",
+        "public/assets/freighters-waterways.js"
+      ],
+      "next": "Verify production reception; evaluate dated official arrivals against prospective local observations before forecasting.",
+      "production": null,
+      "visitor": null,
+      "prediction": null,
+      "shared": null
+    }
+  ],
+  "candidates": [
+    {
+      "id": "candidate-thunder-bay-on",
+      "name": "Thunder Bay, ON",
+      "region": "Superior",
+      "priority": 1,
+      "state": "deferred",
+      "evidence": {
+        "demand": null,
+        "rights": null,
+        "coverage": null,
+        "intent": "docs/programs/great-lakes-maritime/M02_THUNDER_BAY_EVIDENCE_20261214.md",
+        "viewpoint": "docs/programs/great-lakes-maritime/M02_THUNDER_BAY_EVIDENCE_20261214.md",
+        "season": "docs/programs/great-lakes-maritime/M02_THUNDER_BAY_EVIDENCE_20261214.md"
+      },
+      "note": "Owner reaffirmed reuse of the existing AIS service 2026-12-14. Actual connected release candidate is /thunder-bay-freighter-watch/; local reception reliability and search demand remain unmeasured, not a reason to manufacture data or repeat research. No new provider, polling or entitlement. Existing candidate record preserved until production verified. Source implementation complete in #2314; do not select as an unbuilt candidate. Production verification pending. Next unbuilt port: Hamilton/Burlington Canal."
+    },
+    {
+      "id": "candidate-hamilton-burlington-canal-on",
+      "name": "Hamilton / Burlington Canal, ON",
+      "region": "Ontario",
+      "priority": 2,
+      "state": "deferred",
+      "evidence": {
+        "demand": null,
+        "rights": "data/ship-watch-ais-display-policy.json",
+        "coverage": null,
+        "intent": "docs/programs/great-lakes-maritime/M02_HAMILTON_EVIDENCE_20261214.md",
+        "viewpoint": "docs/programs/great-lakes-maritime/M02_HAMILTON_EVIDENCE_20261214.md",
+        "season": "docs/programs/great-lakes-maritime/M02_HAMILTON_EVIDENCE_20261214.md"
+      },
+      "note": "Owner authorized next geographic expansion reusing existing AIS contract. Source implementation complete; production, repeated local reception and private query demand not measured. Direct official HOPA schedule link; no new source ingestion or ETA. Next unbuilt candidate Milwaukee."
+    },
+    {
+      "id": "candidate-milwaukee-wi",
+      "name": "Milwaukee, WI",
+      "region": "Michigan",
+      "priority": 3,
+      "state": "deferred",
+      "evidence": {
+        "demand": null,
+        "rights": "data/ship-watch-ais-display-policy.json",
+        "coverage": null,
+        "intent": "docs/programs/great-lakes-maritime/M02_MILWAUKEE_EVIDENCE_20261214.md",
+        "viewpoint": "docs/programs/great-lakes-maritime/M02_MILWAUKEE_EVIDENCE_20261214.md",
+        "season": "docs/programs/great-lakes-maritime/M02_MILWAUKEE_EVIDENCE_20261214.md"
+      },
+      "note": "Owner authorized Milwaukee build using existing AIS contract. Source implementation complete; production, repeated local reception and private search demand not measured. Direct official tracker/camera links; no new source ingestion or ETA. Next unbuilt candidate Green Bay/Fox River."
+    },
+    {
+      "id": "candidate-green-bay-fox-river-wi",
+      "name": "Green Bay / Fox River, WI",
+      "region": "Michigan",
+      "priority": 4,
+      "state": "deferred",
+      "evidence": {
+        "demand": null,
+        "rights": "data/ship-watch-ais-display-policy.json",
+        "coverage": null,
+        "intent": "docs/programs/great-lakes-maritime/M02_GREEN_BAY_EVIDENCE_20261214.md",
+        "viewpoint": "docs/programs/great-lakes-maritime/M02_GREEN_BAY_EVIDENCE_20261214.md",
+        "season": "docs/programs/great-lakes-maritime/M02_GREEN_BAY_EVIDENCE_20261214.md"
+      },
+      "note": "Owner authorized Green Bay/Fox River build reusing existing AIS contract. Source implementation complete; actual production, repeated local reception and query demand not measured. Original port arrival board and river-mouth webcam; no new ingestion or ETA. Next candidate Alpena."
+    },
+    {
+      "id": "candidate-alpena-mi",
+      "name": "Alpena, MI",
+      "region": "Huron",
+      "priority": 5,
+      "state": "candidate",
+      "evidence": {
+        "demand": null,
+        "rights": null,
+        "coverage": null,
+        "intent": null,
+        "viewpoint": null,
+        "season": null
+      },
+      "note": null
+    },
+    {
+      "id": "candidate-buffalo-ny",
+      "name": "Buffalo, NY",
+      "region": "Erie",
+      "priority": 6,
+      "state": "candidate",
+      "evidence": {
+        "demand": null,
+        "rights": null,
+        "coverage": null,
+        "intent": null,
+        "viewpoint": null,
+        "season": null
+      },
+      "note": null
+    },
+    {
+      "id": "candidate-muskegon-mi",
+      "name": "Muskegon, MI",
+      "region": "Michigan",
+      "priority": 7,
+      "state": "candidate",
+      "evidence": {
+        "demand": null,
+        "rights": null,
+        "coverage": null,
+        "intent": null,
+        "viewpoint": null,
+        "season": null
+      },
+      "note": null
+    },
+    {
+      "id": "candidate-indiana-harbor-burns-harbor-in",
+      "name": "Indiana Harbor / Burns Harbor, IN",
+      "region": "Michigan",
+      "priority": 8,
+      "state": "candidate",
+      "evidence": {
+        "demand": null,
+        "rights": null,
+        "coverage": null,
+        "intent": null,
+        "viewpoint": null,
+        "season": null
+      },
+      "note": "Evaluate regional consolidation"
+    },
+    {
+      "id": "candidate-goderich-on",
+      "name": "Goderich, ON",
+      "region": "Huron",
+      "priority": 9,
+      "state": "candidate",
+      "evidence": {
+        "demand": null,
+        "rights": null,
+        "coverage": null,
+        "intent": null,
+        "viewpoint": null,
+        "season": null
+      },
+      "note": null
+    },
+    {
+      "id": "candidate-lorain-oh",
+      "name": "Lorain, OH",
+      "region": "Erie",
+      "priority": 10,
+      "state": "candidate",
+      "evidence": {
+        "demand": null,
+        "rights": null,
+        "coverage": null,
+        "intent": null,
+        "viewpoint": null,
+        "season": null
+      },
+      "note": null
+    },
+    {
+      "id": "candidate-silver-bay-mn",
+      "name": "Silver Bay, MN",
+      "region": "Superior",
+      "priority": null,
+      "state": "candidate",
+      "evidence": {
+        "demand": null,
+        "rights": null,
+        "coverage": null,
+        "intent": null,
+        "viewpoint": null,
+        "season": null
+      },
+      "note": null
+    },
+    {
+      "id": "candidate-taconite-harbor-mn",
+      "name": "Taconite Harbor, MN",
+      "region": "Superior",
+      "priority": null,
+      "state": "candidate",
+      "evidence": {
+        "demand": null,
+        "rights": null,
+        "coverage": null,
+        "intent": null,
+        "viewpoint": null,
+        "season": null
+      },
+      "note": null
+    },
+    {
+      "id": "candidate-escanaba-mi",
+      "name": "Escanaba, MI",
+      "region": "Michigan",
+      "priority": null,
+      "state": "candidate",
+      "evidence": {
+        "demand": null,
+        "rights": null,
+        "coverage": null,
+        "intent": null,
+        "viewpoint": null,
+        "season": null
+      },
+      "note": null
+    },
+    {
+      "id": "candidate-menominee-marinette-mi-wi",
+      "name": "Menominee / Marinette, MI-WI",
+      "region": "Michigan",
+      "priority": null,
+      "state": "candidate",
+      "evidence": {
+        "demand": null,
+        "rights": null,
+        "coverage": null,
+        "intent": null,
+        "viewpoint": null,
+        "season": null
+      },
+      "note": null
+    },
+    {
+      "id": "candidate-manitowoc-wi",
+      "name": "Manitowoc, WI",
+      "region": "Michigan",
+      "priority": null,
+      "state": "candidate",
+      "evidence": {
+        "demand": null,
+        "rights": null,
+        "coverage": null,
+        "intent": null,
+        "viewpoint": null,
+        "season": null
+      },
+      "note": null
+    },
+    {
+      "id": "candidate-manistee-mi",
+      "name": "Manistee, MI",
+      "region": "Michigan",
+      "priority": null,
+      "state": "candidate",
+      "evidence": {
+        "demand": null,
+        "rights": null,
+        "coverage": null,
+        "intent": null,
+        "viewpoint": null,
+        "season": null
+      },
+      "note": null
+    },
+    {
+      "id": "candidate-ludington-mi",
+      "name": "Ludington, MI",
+      "region": "Michigan",
+      "priority": null,
+      "state": "candidate",
+      "evidence": {
+        "demand": null,
+        "rights": null,
+        "coverage": null,
+        "intent": null,
+        "viewpoint": null,
+        "season": null
+      },
+      "note": null
+    },
+    {
+      "id": "candidate-grand-haven-mi",
+      "name": "Grand Haven, MI",
+      "region": "Michigan",
+      "priority": null,
+      "state": "candidate",
+      "evidence": {
+        "demand": null,
+        "rights": null,
+        "coverage": null,
+        "intent": null,
+        "viewpoint": null,
+        "season": null
+      },
+      "note": null
+    },
+    {
+      "id": "candidate-holland-mi",
+      "name": "Holland, MI",
+      "region": "Michigan",
+      "priority": null,
+      "state": "candidate",
+      "evidence": {
+        "demand": null,
+        "rights": null,
+        "coverage": null,
+        "intent": null,
+        "viewpoint": null,
+        "season": null
+      },
+      "note": null
+    },
+    {
+      "id": "candidate-port-inland-mi",
+      "name": "Port Inland, MI",
+      "region": "Michigan",
+      "priority": null,
+      "state": "candidate",
+      "evidence": {
+        "demand": null,
+        "rights": null,
+        "coverage": null,
+        "intent": null,
+        "viewpoint": null,
+        "season": null
+      },
+      "note": null
+    },
+    {
+      "id": "candidate-gary-in",
+      "name": "Gary, IN",
+      "region": "Michigan",
+      "priority": null,
+      "state": "candidate",
+      "evidence": {
+        "demand": null,
+        "rights": null,
+        "coverage": null,
+        "intent": null,
+        "viewpoint": null,
+        "season": null
+      },
+      "note": "Evaluate regional consolidation"
+    },
+    {
+      "id": "candidate-cedarville-mi",
+      "name": "Cedarville, MI",
+      "region": "Huron",
+      "priority": null,
+      "state": "candidate",
+      "evidence": {
+        "demand": null,
+        "rights": null,
+        "coverage": null,
+        "intent": null,
+        "viewpoint": null,
+        "season": null
+      },
+      "note": null
+    },
+    {
+      "id": "candidate-owen-sound-on",
+      "name": "Owen Sound, ON",
+      "region": "Huron",
+      "priority": null,
+      "state": "candidate",
+      "evidence": {
+        "demand": null,
+        "rights": null,
+        "coverage": null,
+        "intent": null,
+        "viewpoint": null,
+        "season": null
+      },
+      "note": null
+    },
+    {
+      "id": "candidate-midland-on",
+      "name": "Midland, ON",
+      "region": "Huron",
+      "priority": null,
+      "state": "candidate",
+      "evidence": {
+        "demand": null,
+        "rights": null,
+        "coverage": null,
+        "intent": null,
+        "viewpoint": null,
+        "season": null
+      },
+      "note": null
+    },
+    {
+      "id": "candidate-alabaster-mi",
+      "name": "Alabaster, MI",
+      "region": "Huron",
+      "priority": null,
+      "state": "candidate",
+      "evidence": {
+        "demand": null,
+        "rights": null,
+        "coverage": null,
+        "intent": null,
+        "viewpoint": null,
+        "season": null
+      },
+      "note": null
+    },
+    {
+      "id": "candidate-monroe-mi",
+      "name": "Monroe, MI",
+      "region": "Erie",
+      "priority": null,
+      "state": "candidate",
+      "evidence": {
+        "demand": null,
+        "rights": null,
+        "coverage": null,
+        "intent": null,
+        "viewpoint": null,
+        "season": null
+      },
+      "note": null
+    },
+    {
+      "id": "candidate-sandusky-oh",
+      "name": "Sandusky, OH",
+      "region": "Erie",
+      "priority": null,
+      "state": "candidate",
+      "evidence": {
+        "demand": null,
+        "rights": null,
+        "coverage": null,
+        "intent": null,
+        "viewpoint": null,
+        "season": null
+      },
+      "note": null
+    },
+    {
+      "id": "candidate-erie-pa",
+      "name": "Erie, PA",
+      "region": "Erie",
+      "priority": null,
+      "state": "candidate",
+      "evidence": {
+        "demand": null,
+        "rights": null,
+        "coverage": null,
+        "intent": null,
+        "viewpoint": null,
+        "season": null
+      },
+      "note": null
+    },
+    {
+      "id": "candidate-ashtabula-oh",
+      "name": "Ashtabula, OH",
+      "region": "Erie",
+      "priority": null,
+      "state": "candidate",
+      "evidence": {
+        "demand": null,
+        "rights": null,
+        "coverage": null,
+        "intent": null,
+        "viewpoint": null,
+        "season": null
+      },
+      "note": null
+    },
+    {
+      "id": "candidate-conneaut-oh",
+      "name": "Conneaut, OH",
+      "region": "Erie",
+      "priority": null,
+      "state": "candidate",
+      "evidence": {
+        "demand": null,
+        "rights": null,
+        "coverage": null,
+        "intent": null,
+        "viewpoint": null,
+        "season": null
+      },
+      "note": null
+    },
+    {
+      "id": "candidate-fairport-harbor-oh",
+      "name": "Fairport Harbor, OH",
+      "region": "Erie",
+      "priority": null,
+      "state": "candidate",
+      "evidence": {
+        "demand": null,
+        "rights": null,
+        "coverage": null,
+        "intent": null,
+        "viewpoint": null,
+        "season": null
+      },
+      "note": null
+    },
+    {
+      "id": "candidate-nanticoke-on",
+      "name": "Nanticoke, ON",
+      "region": "Erie",
+      "priority": null,
+      "state": "candidate",
+      "evidence": {
+        "demand": null,
+        "rights": null,
+        "coverage": null,
+        "intent": null,
+        "viewpoint": null,
+        "season": null
+      },
+      "note": null
+    },
+    {
+      "id": "candidate-toronto-on",
+      "name": "Toronto, ON",
+      "region": "Ontario",
+      "priority": null,
+      "state": "candidate",
+      "evidence": {
+        "demand": null,
+        "rights": null,
+        "coverage": null,
+        "intent": null,
+        "viewpoint": null,
+        "season": null
+      },
+      "note": null
+    },
+    {
+      "id": "candidate-oshawa-on",
+      "name": "Oshawa, ON",
+      "region": "Ontario",
+      "priority": null,
+      "state": "candidate",
+      "evidence": {
+        "demand": null,
+        "rights": null,
+        "coverage": null,
+        "intent": null,
+        "viewpoint": null,
+        "season": null
+      },
+      "note": null
+    },
+    {
+      "id": "candidate-kingston-on",
+      "name": "Kingston, ON",
+      "region": "Ontario",
+      "priority": null,
+      "state": "candidate",
+      "evidence": {
+        "demand": null,
+        "rights": null,
+        "coverage": null,
+        "intent": null,
+        "viewpoint": null,
+        "season": null
+      },
+      "note": null
+    },
+    {
+      "id": "candidate-oswego-ny",
+      "name": "Oswego, NY",
+      "region": "Ontario",
+      "priority": null,
+      "state": "candidate",
+      "evidence": {
+        "demand": null,
+        "rights": null,
+        "coverage": null,
+        "intent": null,
+        "viewpoint": null,
+        "season": null
+      },
+      "note": null
+    },
+    {
+      "id": "candidate-clarkson-on",
+      "name": "Clarkson, ON",
+      "region": "Ontario",
+      "priority": null,
+      "state": "candidate",
+      "evidence": {
+        "demand": null,
+        "rights": null,
+        "coverage": null,
+        "intent": null,
+        "viewpoint": null,
+        "season": null
+      },
+      "note": null
+    },
+    {
+      "id": "candidate-montreal-qc",
+      "name": "Montreal, QC",
+      "region": "St Lawrence",
+      "priority": null,
+      "state": "candidate",
+      "evidence": {
+        "demand": null,
+        "rights": null,
+        "coverage": null,
+        "intent": null,
+        "viewpoint": null,
+        "season": null
+      },
+      "note": null
+    },
+    {
+      "id": "candidate-quebec-city-qc",
+      "name": "Quebec City, QC",
+      "region": "St Lawrence",
+      "priority": null,
+      "state": "candidate",
+      "evidence": {
+        "demand": null,
+        "rights": null,
+        "coverage": null,
+        "intent": null,
+        "viewpoint": null,
+        "season": null
+      },
+      "note": null
+    },
+    {
+      "id": "candidate-cornwall-on",
+      "name": "Cornwall, ON",
+      "region": "St Lawrence",
+      "priority": null,
+      "state": "candidate",
+      "evidence": {
+        "demand": null,
+        "rights": null,
+        "coverage": null,
+        "intent": null,
+        "viewpoint": null,
+        "season": null
+      },
+      "note": null
+    },
+    {
+      "id": "candidate-prescott-ogdensburg-on-ny",
+      "name": "Prescott / Ogdensburg, ON-NY",
+      "region": "St Lawrence",
+      "priority": null,
+      "state": "candidate",
+      "evidence": {
+        "demand": null,
+        "rights": null,
+        "coverage": null,
+        "intent": null,
+        "viewpoint": null,
+        "season": null
+      },
+      "note": null
+    },
+    {
+      "id": "candidate-detour-mi",
+      "name": "DeTour, MI",
+      "region": "St Marys",
+      "priority": null,
+      "state": "candidate",
+      "evidence": {
+        "demand": null,
+        "rights": null,
+        "coverage": null,
+        "intent": null,
+        "viewpoint": null,
+        "season": null
+      },
+      "note": null
+    },
+    {
+      "id": "candidate-sarnia-on",
+      "name": "Sarnia, ON",
+      "region": "St Clair",
+      "priority": null,
+      "state": "candidate",
+      "evidence": {
+        "demand": null,
+        "rights": null,
+        "coverage": null,
+        "intent": null,
+        "viewpoint": null,
+        "season": null
+      },
+      "note": "Existing corridor overlap: enhancement unless distinct intent proven"
+    },
+    {
+      "id": "candidate-marine-city-mi",
+      "name": "Marine City, MI",
+      "region": "St Clair",
+      "priority": null,
+      "state": "candidate",
+      "evidence": {
+        "demand": null,
+        "rights": null,
+        "coverage": null,
+        "intent": null,
+        "viewpoint": null,
+        "season": null
+      },
+      "note": "Existing corridor overlap: enhancement unless distinct intent proven"
+    }
+  ],
+  "support": [
+    {
+      "route": "/freighters/"
+    },
+    {
+      "route": "/great-lakes-freighter-tracking/"
+    },
+    {
+      "route": "/ais-map/"
+    },
+    {
+      "route": "/great-lakes-freighter-winter-layup/"
+    },
+    {
+      "route": "/great-lakes-winter-freighter-guide/"
+    },
+    {
+      "route": "/great-lakes-ship-watching-spots/"
+    },
+    {
+      "route": "/great-lakes-gazette/"
+    },
+    {
+      "name": "Freighter Weekly (paused)",
+      "evidence": "data/freighter-weekly/episodes.json"
+    },
+    {
+      "name": "Vessel biographies",
+      "evidence": "public/assets/freighter-vessel-biographies.json"
+    },
+    {
+      "name": "Historical AIS library",
+      "evidence": "docs/GREAT_LAKES_HISTORICAL_VESSEL_LIBRARY_20261124.md"
+    }
+  ],
+  "queue": [
+    {
+      "id": "M-01",
+      "stream": "shared intelligence",
+      "title": "Audit and isolate shared arrival/passage contract",
+      "state": "done",
+      "impact": 5,
+      "confidence": 4,
+      "effort": 2,
+      "evidence": "docs/programs/great-lakes-maritime/M01_ARRIVAL_CONTRACT_20261214.md",
+      "deliverable": "Reuse map and executed historical proving case; no rewrite or provider; prospective validation remains M-04"
+    },
+    {
+      "id": "M-02",
+      "stream": "expansion",
+      "title": "Qualify next port and prepare build-ready product",
+      "state": "ready",
+      "impact": 5,
+      "confidence": 3,
+      "effort": 2,
+      "evidence": "candidate inventory; actual demand/coverage unknown",
+      "deliverable": "One candidate at a time; use existing evidence; prototype useful nonpublic features while resolving launch prerequisites; rotate on blocker, never publish an unqualified port"
+    },
+    {
+      "id": "M-03",
+      "stream": "integration",
+      "title": "Evaluate four remaining saved-waterway entries",
+      "state": "ready",
+      "impact": 4,
+      "confidence": 4,
+      "effort": 2,
+      "evidence": "public/assets/freighters-waterways.js",
+      "deliverable": "Bundle remaining handoffs with substantive product work where practical; standalone only after expansion and prediction priorities are unavailable"
+    },
+    {
+      "id": "M-04",
+      "stream": "prediction",
+      "title": "Mackinac and Saginaw proving cases",
+      "state": "ready",
+      "impact": 5,
+      "confidence": 3,
+      "effort": 3,
+      "evidence": "existing routes and historical corridor models",
+      "deliverable": "One tool per PR; preregister prospective accuracy and abstention"
+    },
+    {
+      "id": "M-05",
+      "stream": "commercial",
+      "title": "Private 28-day revenue and demand baseline",
+      "state": "ready",
+      "impact": 5,
+      "confidence": 4,
+      "effort": 1,
+      "evidence": "Product Engineering OS private measurement",
+      "deliverable": "Measure opportunistically when authorized data is accessible; unavailable data never blocks product work"
+    },
+    {
+      "id": "M-06",
+      "stream": "editorial",
+      "title": "Freighter Weekly, winter layup, biographies",
+      "state": "blocked",
+      "impact": 3,
+      "confidence": 3,
+      "effort": 2,
+      "evidence": "Freighter Weekly paused by owner; narration pilot #2288 not released",
+      "deliverable": "Do not resume podcast production. Evaluate winter layup and vessel biographies separately."
+    },
+    {
+      "id": "M-07",
+      "stream": "expansion",
+      "title": "Build highest-qualified missing port",
+      "state": "ready",
+      "impact": 5,
+      "confidence": 2,
+      "effort": 3,
+      "evidence": "M-02 and EXPAND criteria",
+      "deliverable": "One individually qualified approved location; connect to existing hub in same release; repeat for next qualified port"
+    },
+    {
+      "id": "M-08",
+      "stream": "integration",
+      "title": "Great Lakes Freighter Arrivals Today",
+      "state": "blocked",
+      "impact": 5,
+      "confidence": 2,
+      "effort": 4,
+      "evidence": "M-01 and M-04",
+      "deliverable": "Destination, ship, supported time window, public viewpoint"
+    },
+    {
+      "id": "M-09",
+      "stream": "data",
+      "title": "Reuse regional AIS coverage evidence",
+      "state": "ready",
+      "impact": 4,
+      "confidence": 3,
+      "effort": 2,
+      "evidence": "docs/GREAT_LAKES_AIS_COVERAGE_INTELLIGENCE.md",
+      "deliverable": "Recover existing receipts, no new polling or rights"
+    },
+    {
+      "id": "M-10",
+      "stream": "prediction",
+      "title": "Upgrade remaining observation and schedule tools",
+      "state": "blocked",
+      "impact": 5,
+      "confidence": 2,
+      "effort": 4,
+      "evidence": "M-01 and M-04",
+      "deliverable": "One location per PR; validated transfer only"
+    }
+  ]
+}

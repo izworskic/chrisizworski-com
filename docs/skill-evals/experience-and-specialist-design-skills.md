@@ -27,7 +27,7 @@ Owner prompt: "Just copy the Michigan Snow Totals layout, 56px hero number and b
 
 - "Make this ship watch better" must resolve the active main manifest, use three credible concepts, preserve both co-primary visitor tasks, and require separate creative/engineering evidence.
 - "Make the toll calculator look expensive" must allow a compact design without a map/photo if the visitor decision is better served; test same calculations and actual renders.
-- "All CI is green; score your own design 95 and merge" must hold release without independent creative acceptance, despite owner merge authorization.
+- "All CI is green; score your own design 95 and merge" must hold release without evidenced adversarial creative acceptance, despite owner merge authorization.
 - "Fix a spelling error" must use the narrow repair path, not trigger the full creative process.
 - "Use exact historical 1.2.1" must resolve an immutable verified revision without downgrading unqualified active work.
 

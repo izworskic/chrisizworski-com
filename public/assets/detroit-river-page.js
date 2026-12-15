@@ -14,23 +14,28 @@
   }
   function dayIndex(y, m, d) { return Math.round(Date.UTC(y, m - 1, d) / 86400000); }
 
-  // Soo Locks: open Mar 25, close Jan 15 (the federal season). Returns a plain description.
+  // Soo Locks: open Mar 25, close 11:59 p.m. Jan 15 (the federal season; the Corps can extend the
+  // close or open early). Jan 15 is still a sailing day. Returns a plain description.
   function season(now) {
     var t = partsNow(now), today = dayIndex(t.y, t.m, t.d);
     var openThis = dayIndex(t.y, 3, 25), closeThis = dayIndex(t.y, 1, 15);
-    if (today >= closeThis && today < openThis) {
+    if (today > closeThis && today < openThis) {
       var days = openThis - today;
+      if (days <= 10) {
+        return { state: 'reopening', kicker: 'Season reopening soon',
+          text: 'The Soo Locks are scheduled to reopen March 25 (' + days + (days === 1 ? ' day' : ' days') + '), and some years the Corps opens them a few days early. Upper-lakes freighters return past Detroit soon after.' };
+      }
       return { state: 'winter', kicker: 'Winter on the river',
-        text: 'The Soo Locks are closed until March 25 (' + days + (days === 1 ? ' day' : ' days') + '), so fewer freighters pass Detroit. Winter tug-barges and salt and coal runs keep moving, so a quiet board is normal.' };
+        text: (today - closeThis <= 16 ? 'The Soo Locks\u2019 season was scheduled to end January 15 (the Corps sometimes extends it a few days); they are scheduled to reopen March 25 (' : 'The Soo Locks are closed for winter and scheduled to reopen March 25 (') + days + (days === 1 ? ' day' : ' days') + '), so fewer freighters pass Detroit. Winter tug-barges and salt and coal runs keep moving, so a quiet board is normal.' };
     }
-    var close = today < closeThis ? closeThis : dayIndex(t.y + 1, 1, 15);
+    var close = today <= closeThis ? closeThis : dayIndex(t.y + 1, 1, 15);
     var left = close - today;
     if (left <= 21) {
       return { state: 'final-weeks', kicker: 'Last weeks of the season',
-        text: 'The Soo Locks close January 15 (' + left + (left === 1 ? ' day' : ' days') + '). Upper-lakes freighters are making their last runs past Detroit.' };
+        text: (left === 0 ? 'Today is the Soo Locks\u2019 scheduled last day, unless the Corps extends the season.' : 'The Soo Locks are scheduled to close January 15 (' + left + (left === 1 ? ' day' : ' days') + '), unless the Corps extends the season.') + ' Upper-lakes freighters are making their last runs past Detroit.' };
     }
     return { state: 'open', kicker: 'Shipping season is open',
-      text: 'The Soo Locks are open until January 15, so lakers from Lake Superior and ocean-going salties pass Detroit.' };
+      text: 'The Soo Locks are open, scheduled through January 15, so lakers from Lake Superior and ocean-going salties pass Detroit.' };
   }
 
   if (typeof module === 'object' && module.exports) { module.exports = { season: season }; return; }

@@ -111,7 +111,7 @@ export function compile(spec,registry,{now = new Date()} = {}) {
       visualDistinctiveness:'REVIEW REQUIRED: compare rendered first screen and interaction with both existing tools',
       publicRelease:'BLOCKED: preview intentionally noindex; existing ownership and site-wide CI required'
     },
-    nextActions:['Research two external comparison experiences and record checked URLs','Verify each actual source claim, data rights, source time and route/access boundary','Browser QA at 360/390/768/1440, no-JS, keyboard, empty/stale/error and actual media','Run independent Experience OS 2.0 creative acceptance, owning repository full CI and retained structural release evidence workflow','Do not publish a new route without registry/SEO/canonical ownership approval']
+    nextActions:['Research two external comparison experiences and record checked URLs','Verify each actual source claim, data rights, source time and route/access boundary','Browser QA at 360/390/768/1440, no-JS, keyboard, empty/stale/error and actual media','Run adversarial Experience OS 2.1 creative acceptance, owning repository full CI and retained structural release evidence workflow','Do not publish a new route without registry/SEO/canonical ownership approval']
   };
   return {html,report};
 }

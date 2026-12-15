@@ -43,7 +43,8 @@ test('Michigan snow query choices remain accessible and reflect the four distinc
   const routes=[
     ['/michigan-snow-depth/','snow on the ground'],
     ['/lake-effect-snow/','snow next'],
-    ['/national-tools/white-christmas/forecast/','Christmas']
+    ['/national-tools/white-christmas/forecast/','Christmas'],
+    ['/snow-day-calculator/','snow day']
   ];
   for (const [url,meaning] of routes) assert.ok(network.includes('href="'+url+'"'),'missing '+meaning+' handoff');
   assert.match(network,/does not establish a safe, open or groomed trail/);

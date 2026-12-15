@@ -1,5 +1,8 @@
 name: Experience Foundry acceptance
 on:
+  push:
+    branches:
+      - feat/shorefeel-unified-summer-experience
   pull_request:
     branches: [main]
     paths:
@@ -8,6 +11,10 @@ on:
       - 'scripts/verify-foundry-browser.cjs'
       - 'tests/experience-foundry*'
       - 'benchmarks/tool-network-registry.json'
+      - '.github/workflows/experience-foundry.yml'
+      - 'scripts/swimmers-itch-browser-evidence.mjs'
+      - 'scripts/swimmers-itch-competitive-benchmark.mjs'
+      - 'scripts/swimmers-itch-built-pages-browser.mjs'
       - '.github/workflows/experience-foundry.yml'
   workflow_dispatch:
 permissions:
@@ -23,6 +30,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+          fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
@@ -35,6 +43,48 @@ jobs:
           echo "CHROME_PATH=$(command -v google-chrome || command -v chromium-browser)" >> "$GITHUB_ENV"
       - name: Exercise both recipes, adverse evidence and responsive behavior
         run: node scripts/verify-foundry-browser.cjs
+      - name: Run paired swimmer-itch tool-specific Foundry replays
+        run: |
+          set -euo pipefail
+          FILES="public/michigan-swimmers-itch/index.html,public/michigan-swimmers-itch/shore.css,public/michigan-swimmers-itch/shore.js,public/michigan-swimmers-itch/decision-evidence.mjs"
+          node scripts/experience-foundry.mjs improve --slug swimmers-itch-dock-experience --owner michigan-swimmers-itch --question "Before swimming at a Michigan inland lake, what is known about the lake, what prevention steps should I take and what shoreline context is relevant?" --files "$FILES" --baseline 167703055cb96eb1a4f3471b0e0a4439ee0bdfd7 --out experience-foundry/drafts/swimmers-itch-dock-experience
+          node experience-foundry/examples/swimmers-itch-dock-assignment.mjs experience-foundry/drafts/swimmers-itch-dock-experience/run.json
+          node scripts/experience-foundry.mjs assess --run experience-foundry/drafts/swimmers-itch-dock-experience/run.json
+          node scripts/experience-foundry.mjs prove --run experience-foundry/drafts/swimmers-itch-dock-experience/run.json --out build/experience-foundry/swimmers-itch-dock-experience-proof
+          node scripts/experience-foundry.mjs assess --run experience-foundry/drafts/swimmers-itch-dock-experience/run.json --proof build/experience-foundry/swimmers-itch-dock-experience-proof/proof.json
+          node scripts/experience-foundry.mjs improve --slug swimmers-itch-quick-pick-repair --owner michigan-swimmers-itch --question "Can a visitor scan and choose the four quick-pick lakes without any label wrapping on phone and desktop?" --files "$FILES" --baseline cae970a3972d1c64c4d89a788feccb5955bba601 --out experience-foundry/drafts/swimmers-itch-quick-pick-repair
+          node experience-foundry/examples/swimmers-itch-dock-assignment.mjs experience-foundry/drafts/swimmers-itch-quick-pick-repair/run.json
+          node scripts/experience-foundry.mjs assess --run experience-foundry/drafts/swimmers-itch-quick-pick-repair/run.json
+          node scripts/experience-foundry.mjs prove --run experience-foundry/drafts/swimmers-itch-quick-pick-repair/run.json --out build/experience-foundry/swimmers-itch-quick-pick-repair-proof
+          node scripts/experience-foundry.mjs assess --run experience-foundry/drafts/swimmers-itch-quick-pick-repair/run.json --proof build/experience-foundry/swimmers-itch-quick-pick-repair-proof/proof.json
+          node scripts/experience-foundry.mjs improve --slug swimmers-itch-visual-hierarchy-repair --owner michigan-swimmers-itch --question "Can a dockside visitor see a concise lake decision and its actual shoreline on the first phone screen, with a balanced tablet layout, full remembered-lake label and accessible source details?" --files "$FILES" --baseline 6461c8f7ee9686caa89fd7e66936305e64ce31df --out experience-foundry/drafts/swimmers-itch-visual-hierarchy-repair
+          node experience-foundry/examples/swimmers-itch-dock-assignment.mjs experience-foundry/drafts/swimmers-itch-visual-hierarchy-repair/run.json
+          node scripts/experience-foundry.mjs assess --run experience-foundry/drafts/swimmers-itch-visual-hierarchy-repair/run.json
+          node scripts/experience-foundry.mjs prove --run experience-foundry/drafts/swimmers-itch-visual-hierarchy-repair/run.json --out build/experience-foundry/swimmers-itch-visual-hierarchy-repair-proof
+          node scripts/experience-foundry.mjs assess --run experience-foundry/drafts/swimmers-itch-visual-hierarchy-repair/run.json --proof build/experience-foundry/swimmers-itch-visual-hierarchy-repair-proof/proof.json
+          ROUND2_FILES="$FILES,public/michigan-swimmers-itch/higgins-lake/index.html,public/michigan-swimmers-itch/offline.js"
+          node scripts/experience-foundry.mjs improve --slug swimmers-itch-verdict-first-round2 --owner michigan-swimmers-itch --question "Before swimming at a selected Michigan inland lake, can the visitor see the honest status and exact-beach advisory action first, then understand the mapped shoreline and lake-specific history?" --files "$ROUND2_FILES" --add-files "experience-foundry/examples/swimmers-itch-verdict-first-replay.cjs" --baseline 68e633f2de0aca68760b53deb87fa7ddc8f72938 --out experience-foundry/drafts/swimmers-itch-verdict-first-round2
+          node experience-foundry/examples/swimmers-itch-verdict-first-assignment.mjs experience-foundry/drafts/swimmers-itch-verdict-first-round2/run.json
+          node scripts/experience-foundry.mjs assess --run experience-foundry/drafts/swimmers-itch-verdict-first-round2/run.json
+          node scripts/experience-foundry.mjs prove --run experience-foundry/drafts/swimmers-itch-verdict-first-round2/run.json --out build/experience-foundry/swimmers-itch-verdict-first-round2-proof
+          node scripts/experience-foundry.mjs assess --run experience-foundry/drafts/swimmers-itch-verdict-first-round2/run.json --proof build/experience-foundry/swimmers-itch-verdict-first-round2-proof/proof.json
+      - name: Report swimmer replay scenarios
+        if: always()
+        run: |
+          for proof in build/experience-foundry/swimmers-itch-*-proof/proof.json; do
+            test -f "$proof" || continue
+            echo "$proof"
+            jq -r '.comparison[] | [.id, .result, .before.observed, .after.observed] | @tsv' "$proof"
+          done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: swimmers-itch-foundry-replay
+          path: |
+            experience-foundry/drafts/swimmers-itch-*
+            build/experience-foundry/swimmers-itch-*-proof
+          if-no-files-found: warn
+          retention-days: 14
       - uses: actions/upload-artifact@v4
         if: always()
         with:

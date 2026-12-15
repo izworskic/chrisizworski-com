@@ -1,0 +1,66 @@
+name: Michigan XC Search Funnel Rendered Acceptance
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'public/michigan-cross-country-skiing/index.html'
+      - 'public/assets/michigan-xc-skiing.css'
+      - 'public/sitemap-winter.xml'
+      - 'scripts/xc-weekend-browser-acceptance.cjs'
+      - 'scripts/xc-weekend-foundry-round2.mjs'
+      - 'tests/xc-weekend-funnel-replay.cjs'
+      - '.github/workflows/xc-weekend-browser-qa.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  rendered-acceptance:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Assert exact PR head checkout
+        env:
+          EXPECTED_HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          test "$(git rev-parse HEAD)" = "$EXPECTED_HEAD"
+          echo "XC_EXPECTED_HEAD=$EXPECTED_HEAD" >> "$GITHUB_ENV"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install isolated pinned Playwright and axe-core
+        run: |
+          mkdir -p /tmp/xc-search-qa
+          npm install --prefix /tmp/xc-search-qa --no-save --ignore-scripts playwright@1.58.2 axe-core@4.10.3
+          echo "NODE_PATH=/tmp/xc-search-qa/node_modules" >> "$GITHUB_ENV"
+          echo "CHROME_PATH=$(command -v google-chrome || command -v chromium-browser || command -v chromium)" >> "$GITHUB_ENV"
+      - name: Run bounded Foundry before-and-after replay against the captured baseline
+        run: node scripts/xc-weekend-foundry-round2.mjs
+      - name: Serve exact-head static site
+        run: |
+          python3 -m http.server 4173 --directory public > /tmp/xc-search-static-server.log 2>&1 &
+          for attempt in $(seq 1 30); do
+            if curl --fail --silent http://127.0.0.1:4173/michigan-cross-country-skiing/ > /dev/null; then exit 0; fi
+            sleep 1
+          done
+          cat /tmp/xc-search-static-server.log
+          exit 1
+      - name: Render 360, 390, 768 and 1440; verify SEO, routing, no-JS and WCAG
+        env:
+          NODE_PATH: /tmp/xc-search-qa/node_modules
+          XC_EXPECTED_HEAD: ${{ github.event.pull_request.head.sha }}
+        run: node scripts/xc-weekend-browser-acceptance.cjs
+      - name: Retain exact-head screenshots and report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: michigan-xc-search-funnel-rendered-acceptance
+          path: artifacts/xc-search-funnel/
+          retention-days: 14
+          if-no-files-found: warn

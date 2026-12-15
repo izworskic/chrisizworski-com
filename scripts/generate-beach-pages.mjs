@@ -71,9 +71,32 @@ function detailPage(beach) {
   const title = detailTitle(beach.name);
   // ShoreFeel interpretive content was materially updated November 21, 2026.
   // Keep page and sitemap dates aligned; stamp-freshness owns later revisions.
-  const detailModified = "2026-11-22";
+  const detailModified = beach.slug === "grand-haven-state-park" ? "2026-12-09" : "2026-11-22";
   const nearby = nearbyBeaches(beach);
   const waterEvidence = shorelineNetwork.waterEvidenceLink(beach);
+  const isGrandHaven = beach.slug === "grand-haven-state-park";
+  const pagePhoto = isGrandHaven
+    ? {
+        src: "/assets/beach-report/grand-haven-beach.jpg",
+        url: "https://chrisizworski.com/assets/beach-report/grand-haven-beach.jpg",
+        width: 1600,
+        height: 1200,
+        alt: "Grand Haven State Park beach at sunset, with the pier and lighthouse on Lake Michigan.",
+        figureLabel: "Historical photograph of Grand Haven State Park beach",
+        caption: 'Archival view of Grand Haven State Park beach at sunset (May 2007). Photo by <a href="https://commons.wikimedia.org/wiki/File:Grand_Haven_Beach.jpg" rel="noopener">Sulven (Angela Skeie)</a>, released into the public domain.'
+      }
+    : {
+        src: "/assets/beach-report/sleeping-bear-beach-nps.jpg",
+        url: "https://chrisizworski.com/assets/beach-report/sleeping-bear-beach-nps.jpg",
+        width: 1600,
+        height: 900,
+        alt: "Lake Michigan beach and dunes at Sleeping Bear Dunes National Lakeshore",
+        figureLabel: "Representative Great Lakes shoreline photograph",
+        caption: 'Sleeping Bear Dunes National Lakeshore. Representative Great Lakes photograph, not ' + html(beach.name) + '. <a href="https://www.nps.gov/media/photo/view.htm?id=E0B12B9C-69F2-47E7-9E7F-93F11623B476" rel="noopener">National Park Service, public domain</a>.'
+      };
+  const pagePhotoPreviewMetadata = isGrandHaven
+    ? `  <meta property="og:image:width" content="${pagePhoto.width}">\n  <meta property="og:image:height" content="${pagePhoto.height}">\n  <meta property="og:image:type" content="image/jpeg">\n  <meta name="twitter:image" content="${pagePhoto.url}">\n  <meta name="twitter:image:alt" content="${html(pagePhoto.alt)}">\n`
+    : "";
   const cameraStylesheet = beach.camera ? '  <link rel="stylesheet" href="/assets/field-camera.css">\n' : "";
   const cameraSection = beach.camera ? `    <section class="section" aria-labelledby="camera-heading">
       <div class="section-head"><div><p class="section-kicker">Current shoreline context</p><h2 id="camera-heading">See the water now</h2><p class="section-intro">A live view of the water, updated through the day.</p></div></div>
@@ -143,9 +166,9 @@ function detailPage(beach) {
   <meta property="og:title" content="${html(beach.name)} Conditions Today">
   <meta property="og:description" content="${html(description)}">
   <meta property="og:url" content="${canonical}">
-  <meta property="og:image" content="https://chrisizworski.com/assets/beach-report/sleeping-bear-beach-nps.jpg">
-  <meta property="og:image:alt" content="Lake Michigan shoreline at Sleeping Bear Dunes National Lakeshore">
-  <meta name="twitter:card" content="summary_large_image">
+  <meta property="og:image" content="${pagePhoto.url}">
+  <meta property="og:image:alt" content="${html(isGrandHaven ? pagePhoto.alt : "Lake Michigan shoreline at Sleeping Bear Dunes National Lakeshore")}">
+${pagePhotoPreviewMetadata}  <meta name="twitter:card" content="summary_large_image">
   <meta name="theme-color" content="#064b59">
   <link rel="icon" href="/favicon.ico" sizes="any">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -177,7 +200,7 @@ ${cameraStylesheet}  <script type="application/ld+json">${json(schema)}</script>
         <h2 id="shorefeel-heading">${beach.swimming === false ? "What will it feel like on the waterfront?" : "What will it feel like at the beach?"}</h2>
 
       </div>
-      <div class="shorefeel-field-reading" data-shorefeel role="group" aria-label="Weather forecast and water evidence for ${html(beach.name)}">
+      <div class="shorefeel-field-reading" data-shorefeel data-shorefeel-mount role="group" aria-label="Weather forecast and water evidence for ${html(beach.name)}">
         <div class="shorefeel-main">
           <span class="shorefeel-overline">${beach.swimming === false ? "Modeled waterfront air comfort" : "Modeled air comfort near the beach"}</span>
           <strong data-shorefeel-value aria-live="polite">Checking forecast</strong>
@@ -185,15 +208,15 @@ ${cameraStylesheet}  <script type="application/ld+json">${json(schema)}</script>
           <span class="shorefeel-time" data-shorefeel-time>Awaiting a recent source timestamp</span>
         </div>
         <div class="shorefeel-interpretation">
-          <h3 data-shorefeel-heading>Listen for the lake breeze</h3>
-          <p data-shorefeel-narrative>Air coming across a Great Lake can change what the day feels like along the sand. Check the wind and water before leaving.</p>
+          <h3 data-shorefeel-heading>Local wind and shelter</h3>
+          <p data-shorefeel-narrative>Wind and shelter can vary along this shore. The area forecast is not a measurement on the sand.</p>
           <p class="shorefeel-wind" data-shorefeel-wind>Wind: checking</p>
         </div>
       </div>
       <div class="shorefeel-about-source">
         <p>${html(fieldNotes[beach.slug])}</p>
       </div>
-      <p class="shorefeel-water" data-shorefeel-water>Nearby NOAA lake temperature is being checked. It will not be mistaken for swimming-area water.</p>
+      <p class="shorefeel-water" data-shorefeel-water>A nearby NOAA GLSEA water pixel, when available, is separate from the water in the swimming area.</p>
       <p class="shorefeel-evidence-link"><a href="${html(waterEvidence.href)}">${html(waterEvidence.label)}</a> <span>${html(waterEvidence.note)}</span></p>
       <details class="shorefeel-explain">
         <summary>Where does this beach outlook come from?</summary>
@@ -215,9 +238,9 @@ ${cameraStylesheet}  <script type="application/ld+json">${json(schema)}</script>
       </aside>
     </div>
 
-${cameraSection}    <figure class="shorefeel-landscape" aria-label="Representative Great Lakes shoreline photograph">
-      <img src="/assets/beach-report/sleeping-bear-beach-nps.jpg" width="1600" height="900" loading="lazy" decoding="async" alt="Lake Michigan beach and dunes at Sleeping Bear Dunes National Lakeshore">
-      <figcaption>Sleeping Bear Dunes National Lakeshore. Representative Great Lakes photograph, not ${html(beach.name)}. <a href="https://www.nps.gov/media/photo/view.htm?id=E0B12B9C-69F2-47E7-9E7F-93F11623B476" rel="noopener">National Park Service, public domain</a>.</figcaption>
+${cameraSection}    <figure class="shorefeel-landscape" aria-label="${html(pagePhoto.figureLabel)}">
+      <img src="${pagePhoto.src}" width="${pagePhoto.width}" height="${pagePhoto.height}" loading="lazy" decoding="async" alt="${html(pagePhoto.alt)}">
+      <figcaption>${pagePhoto.caption}</figcaption>
     </figure>
     <section class="section content-grid" aria-labelledby="about-heading">
       <article class="content-section">
@@ -302,14 +325,14 @@ console.log(`Wrote crawlable index of ${catalog.beaches.length} beaches into the
 
 const urls = [
   { loc: "https://chrisizworski.com/great-lakes-beaches/", priority: "0.9", changefreq: "daily", lastmod: "2026-11-24" },
-  { loc: "https://chrisizworski.com/great-lakes-beaches/around-the-lakes/", priority: "0.7", changefreq: "monthly", lastmod: "2026-11-24" },
-  { loc: "https://chrisizworski.com/great-lakes-beaches/canada/", priority: "0.7", changefreq: "monthly", lastmod: "2026-11-24" },
+  { loc: "https://chrisizworski.com/great-lakes-beaches/around-the-lakes/", priority: "0.7", changefreq: "monthly", lastmod: "2026-12-09" },
+  { loc: "https://chrisizworski.com/great-lakes-beaches/canada/", priority: "0.7", changefreq: "monthly", lastmod: "2026-12-09" },
   { loc: "https://chrisizworski.com/best-michigan-beaches-today/", priority: "0.9", changefreq: "daily", lastmod: "2026-11-22" },
   ...catalog.beaches.map((beach) => ({
     loc: `https://chrisizworski.com/great-lakes-beaches/${beach.slug}/`,
     priority: "0.7",
     changefreq: "daily",
-    lastmod: "2026-11-22",
+    lastmod: beach.slug === "grand-haven-state-park" ? "2026-12-09" : "2026-11-22",
   })),
 ];
 const sitemap = `<?xml version="1.0" encoding="UTF-8"?>

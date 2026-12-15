@@ -1,6 +1,6 @@
 import hashlib
 import os
-import json, pathlib, sys
+import datetime, json, pathlib, sys
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 from gen_chrome import (head, header, FOOTER, SAFETY_BANNER, breadcrumb,
                         PERSON_NODE, PERSON_ID, SITE, BASE)
@@ -16,14 +16,18 @@ ICE_ROOT_DATE_MODIFIED = "2026-11-23" # Region descriptions revised for current-
 # only corrects stamps FORWARD, so an overstated date would never be walked back.
 ICE_SUBPAGE_DATE_MODIFIED = "2026-10-24"
 ICE_HISTORY_DATE_MODIFIED = "2026-11-25"  # Only the history page changes this date.
-ICE_HUB_DATE_MODIFIED = "2026-12-06"  # Hub historical search preview; region stamps untouched.
+ICE_HUB_DATE_MODIFIED = "2026-12-09"  # Hub typical lake freeze dates (USGS); region stamps untouched.
 ICE_HUB_SEARCH_PREVIEW = {
-    "url": "https://chrisizworski.com/assets/search/michigan-ice-cover-historical-2025-02-21.jpg",
+    "url": "https://chrisizworski.com/assets/visual-discovery/michigan-ice-social.jpg",
     "type": "image/jpeg",
-    "width": 1280,
-    "height": 720,
-    "alt": "Historical NOAA Great Lakes ice-cover comparison, February 21, 2025. Not current conditions.",
+    "width": 1200,
+    "height": 630,
+    "alt": "Ice-covered Tawas Bay, Lake Huron, Michigan, January 2024. Historical NOAA photograph; not current conditions.",
 }
+ICE_HUB_DISCOVER_IMAGE = "https://chrisizworski.com/assets/visual-discovery/michigan-ice-discover.jpg"
+ICE_HUB_PHOTO_SOURCE_PAGE = "https://commons.wikimedia.org/wiki/File:Ice_cover_on_Tawas_Bay.jpg"
+ICE_HUB_PHOTO_CREDIT = "Gabrielle Farina / NOAA Great Lakes Environmental Research Laboratory"
+ICE_HUB_PHOTO_RIGHTS = "Public domain: U.S. federal government work; NOAA employee official-duty photograph."
 
 REGIONS = [
     dict(
@@ -231,6 +235,93 @@ REGION_DECISIONS = {
 (pathlib.Path(__file__).resolve().parent / "regions.json").write_text(json.dumps(REGIONS, indent=1))
 
 
+# Typical freeze-up and ice-out dates for inland lakes, from a USGS modeled data
+# release (public domain). Static: the table works without JavaScript; a small
+# inline script only compares today's calendar date with each lake's usual window.
+LAKE_FREEZE = json.loads(
+    (pathlib.Path(__file__).resolve().parent / "data" / "lake-freeze-typical.json").read_text())
+
+
+def _day_label(n):
+    """Fixed non-leap calendar day number (above 365 = following January) to 'Dec 3'."""
+    n = n - 365 if n > 365 else n
+    d = datetime.date(2001, 1, 1) + datetime.timedelta(days=n - 1)
+    return d.strftime("%b ") + str(d.day)
+
+
+def _lake_by_name(name):
+    return next(l for l in LAKE_FREEZE["lakes"] if l["name"] == name)
+
+
+def typical_freeze_section():
+    lakes = LAKE_FREEZE["lakes"]
+    rows = "".join(
+        f'<tr data-freeze-early="{l["freezeDay"]["early"]}" data-freeze-late="{l["freezeDay"]["late"]}" '
+        f'data-out-early="{l["iceOutDay"]["early"]}" data-out-late="{l["iceOutDay"]["late"]}">'
+        f'<td>{l["name"]}<div style="font-size:11px;color:#5c7280">{l["county"]} '
+        f'{"counties" if " and " in l["county"] else "County"}'
+        f'{"; pre-2020 model" if l["name"] == "Sanford Lake" else ""}</div></td>'
+        f'<td class="num">{_day_label(l["freezeDay"]["typical"])}</td>'
+        f'<td class="num">{_day_label(l["freezeDay"]["early"])} to {_day_label(l["freezeDay"]["late"])}</td>'
+        f'<td class="num">{_day_label(l["iceOutDay"]["typical"])}</td>'
+        f'<td data-f="typical-now">&mdash;</td></tr>'
+        for l in lakes)
+    src = LAKE_FREEZE["source"]
+    return (
+        '<section id="typical-freeze-section" aria-labelledby="typical-freeze"><h2 id="typical-freeze">When do Michigan inland lakes usually freeze?</h2>'
+        f'<p>Historical model estimates for {len(lakes)} Michigan inland lakes, based on observed weather from 1980 to 2015. '
+        '<strong>Not current ice conditions, a forecast, or a safety assessment.</strong> The final column compares the calendar date '
+        'with historical modeled windows, not with ice observed today. For this season, see the accumulated cold and available observations above.</p>'
+        '<p class="note" id="sanford-climatology-note"><strong>Sanford Lake:</strong> These estimates predate the 2020 dam failures and reconstruction. The lake reached its maximum legal level on May 8, 2026, according to the <a href="https://www.four-lakes-taskforce-mi.com/sanford-dam.html">Four Lakes Task Force</a>. Historical modeled dates may not represent the restored lake.</p>'
+        '<p class="note">On a narrow screen, scroll the table sideways to see all columns.</p>'
+        '<div class="tbl-wrap" role="region" aria-label="Historical modeled inland lake ice dates" tabindex="0"><table id="typical-freeze-table" aria-describedby="typical-freeze-note"><thead><tr>'
+        '<th>Lake</th><th>Median freeze-up</th><th>Middle half of winters</th><th>Median ice-out</th>'
+        '<th>Calendar vs history</th></tr></thead><tbody>' + rows + '</tbody></table></div>'
+        '<p class="note" id="typical-freeze-note">Freeze date is the first ice-covered day; ice-out is the first '
+        'open-water day. "Middle half" means half of the modeled winters froze between those dates. '
+        'These are modeled, not observed. In the <a href="https://doi.org/10.1038/sdata.2017.53">Wisconsin validation</a>, freeze onset had a root mean square error (RMSE) of 12.3 days and a mean absolute error of 8.0 days; ice breakup had an RMSE of 7.85 days and a mean absolute error of 5.7 days. This is not Michigan-specific validation. The modeled period ends in 2015. Burt, Mullett, Torch, Charlevoix '
+        'and other big, deep lakes are not in this dataset, and the Great Lakes bays are not either. A usual '
+        'freeze date never means the ice is safe. Source: '
+        f'<a href="{src["url"]}">USGS data release {src["doi"]}</a> ({src["authors"].split(",")[0]} and others), '
+        'public domain.</p>'
+        # No '<' inside this inline script: the creator-attribution HTML scanner reads '<x' as a tag.
+        '<script>(function(){var t=document.getElementById("typical-freeze-table");if(!t)return;'
+        'var p={};new Intl.DateTimeFormat("en-US",{timeZone:"America/Detroit",month:"numeric",day:"numeric"})'
+        '.formatToParts(new Date()).forEach(function(x){p[x.type]=Number(x.value);});'
+        'var m=p.month,d=Math.min(p.day,m===2?28:31);'
+        'var n=Math.round((Date.UTC(2001,m-1,d)-Date.UTC(2001,0,1))/864e5)+1;'
+        'var day=6>=m?n+365:n;'
+        't.querySelectorAll("tbody tr").forEach(function(r){var c=r.querySelector("[data-f=typical-now]");'
+        'var fe=+r.dataset.freezeEarly,fl=+r.dataset.freezeLate,oe=+r.dataset.outEarly+365,ol=+r.dataset.outLate+365;'
+        'var txt,cls="";'
+        'if(fe>day){var k=fe-day;txt=k>45?"Historical freeze window is "+k+" days off":"Historical window opens in "+k+(k===1?" day":" days");}'
+        'else if(fl>=day){txt="Within historical freeze window";}'
+        'else if(oe>day){txt="Between historical freeze and ice-out windows";}'
+        'else if(ol>=day){txt="Within historical ice-out window";}'
+        'else{txt="After historical ice-out window";}'
+        'c.innerHTML="";var b=document.createElement("span");b.className="badge"+(cls?" "+cls:"");'
+        'b.textContent=txt;c.appendChild(b);});'
+        'var note=document.getElementById("typical-freeze-note");'
+        'if(note)note.insertAdjacentText("afterbegin","Calendar comparison only, not an ice observation. ");'
+        '})();</script></section>'
+    )
+
+
+def typical_freeze_faq():
+    h = _lake_by_name("Houghton Lake")
+    g = _lake_by_name("Higgins Lake")
+    return (
+        '<h3>When does Houghton Lake usually freeze?</h3>'
+        '<p>In the U.S. Geological Survey lake model for 1980 to 2015, Houghton Lake usually iced over around '
+        f'{_day_label(h["freezeDay"]["typical"])}, and in half of those winters it froze between '
+        f'{_day_label(h["freezeDay"]["early"])} and {_day_label(h["freezeDay"]["late"])}. Ice-out usually came '
+        f'around {_day_label(h["iceOutDay"]["typical"])}. Deep lakes hold heat longer: nearby Higgins Lake '
+        f'usually froze around {_day_label(g["freezeDay"]["typical"])}. These are modeled typical dates, not an '
+        'observation of this winter, and the model can miss by a week or two. Check this season\'s accumulated '
+        'cold above, and test the ice yourself every trip.</p>'
+    )
+
+
 def top_stats():
     return (
         '<div class="stat-row">'
@@ -248,6 +339,8 @@ def top_stats():
 
 def build_index():
     url = SITE + "/"
+    image_id = url + "#primaryimage"
+    image_alt = ICE_HUB_SEARCH_PREVIEW["alt"]
     ld = {"@context": "https://schema.org", "@graph": [
         {"@type": "WebSite", "@id": SITE + "/#website", "name": "Michigan Ice Report", "url": SITE,
          "description": "Michigan ice conditions using freezing degree days, ten-year station normals, NOAA "
@@ -260,7 +353,16 @@ def build_index():
                         "ten-year station normals, and a 54-year Great Lakes ice climatology.",
          "dateModified": ICE_HUB_DATE_MODIFIED,
          "inLanguage": "en-US", "author": {"@id": PERSON_ID}, "publisher": {"@id": PERSON_ID},
-         "breadcrumb": {"@id": url + "#breadcrumb"}},
+         "breadcrumb": {"@id": url + "#breadcrumb"},
+         "primaryImageOfPage": {"@id": image_id}},
+        {"@type": "ImageObject", "@id": image_id,
+         "url": ICE_HUB_DISCOVER_IMAGE, "contentUrl": ICE_HUB_DISCOVER_IMAGE,
+         "width": 1200, "height": 675, "encodingFormat": "image/jpeg",
+         "caption": image_alt, "description": image_alt, "dateCreated": "2024-01",
+         "creator": {"@type": "Person", "name": "Gabrielle Farina"},
+         "copyrightHolder": {"@type": "Organization", "name": "United States Government"},
+         "creditText": ICE_HUB_PHOTO_CREDIT, "copyrightNotice": ICE_HUB_PHOTO_RIGHTS,
+         "acquireLicensePage": ICE_HUB_PHOTO_SOURCE_PAGE, "representativeOfPage": True},
         breadcrumb([("Michigan Ice Report", url)]),
         {"@type": "ItemList", "@id": url + "#waters", "name": "Michigan ice fishing waters tracked",
          "numberOfItems": len(REGIONS),
@@ -305,6 +407,16 @@ def build_index():
         f'<td>{REGION_DECISIONS[r["slug"]]["watch"]}</td>'
         f'<td>{REGION_DECISIONS[r["slug"]]["remote"]}</td></tr>'
         for r in REGIONS)
+
+    index_footer = FOOTER.replace(
+        'Built and maintained by <a href="https://chrisizworski.com/chris-izworski/">Chris Izworski</a>.',
+        'Built by <a href="https://chrisizworski.com/chris-izworski/">Chris Izworski</a>.'
+    ).replace(
+        "</footer>",
+        ' <span class="note">Photo: <a href="https://commons.wikimedia.org/wiki/File:Ice_cover_on_Tawas_Bay.jpg">'
+        'Gabrielle Farina / NOAA Great Lakes Environmental Research Laboratory</a>, Tawas Bay, January 2024 '
+        '(public domain). Historical image; not current conditions.</span></footer>'
+    )
 
     body = (
         header("/") +
@@ -357,6 +469,7 @@ def build_index():
         '<div class="grid three">' + accs + '</div>'
         '<p class="note" id="acc-stamp">Loading daily temperature records.</p>'
 
+        + typical_freeze_section() +
         '<h2 id="water-behavior">Which Michigan ice water behaves like what?</h2>'
         '<p>Before comparing numbers, compare the water. Depth, current, exposure, and the kind of remote data available determine what the same cold spell can mean in six different places.</p>'
         '<div class="tbl-wrap"><table><thead><tr><th>Water</th><th>Why it behaves differently</th><th>What can change the trip</th><th>Remote screen available</th></tr></thead><tbody>' + comparison_rows + '</tbody></table></div>'
@@ -417,6 +530,7 @@ def build_index():
         'moving and mixing, and moving water sheds cold instead of holding it. That is why two waters a hundred '
         'miles apart sit at completely different stages in the same week, and why a single statewide ice number '
         'would be worse than none at all.</p>'
+        + typical_freeze_faq() +
         '<h3>Which Michigan lakes have satellite ice cover data?</h3>'
         '<p>NOAA provides two distinct Great Lakes products: a daily whole-lake GLERL ice-cover percentage, and '
         'a mapped NOAA/NWS USNIC ice-concentration analysis for selected waters including Saginaw Bay, '
@@ -435,7 +549,7 @@ def build_index():
         '<a href="https://michigantroutreport.com">Michigan Trout Report</a>'
         '<a href="https://whitetail.chrisizworski.com">Michigan Whitetail Report</a>'
         '</div>'
-        + FOOTER
+        + index_footer
     )
     (OUT / "index.html").write_text(head(
         "Michigan Ice Report: Ice Cover Today | Chris Izworski",

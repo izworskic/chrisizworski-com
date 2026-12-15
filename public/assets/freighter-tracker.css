@@ -340,3 +340,49 @@ button,a{-webkit-tap-highlight-color:transparent}
 
 /* Wide-scale vessel exploration must not be obstructed by fixed-size park callouts. */
 .mast-pin-label{pointer-events:none}
+
+/* Dedicated tracker. Keep the shore question tied to the map selection. */
+.shore-photo{display:none;margin:0}
+.shore-watch a:not([hidden]){display:flex;align-items:center;justify-content:space-between;gap:4px 16px;flex-wrap:wrap;padding:12px 22px;background:#fff2d4;color:#173842;text-decoration:none;font:19px/1.3 Georgia,serif}
+.shore-watch strong{font:700 14px/1.5 system-ui;color:#09505b;text-decoration:underline;text-underline-offset:3px}
+.shore-watch a:hover{background:#ffe4a6}
+.shore-watch a:focus-visible{outline:3px solid #096879;outline-offset:-4px}
+[data-analytics-page="great-lakes-freighter-tracker"] .view-tab{min-height:44px;white-space:normal;line-height:1.24}
+[data-analytics-page="great-lakes-freighter-tracker"] .view-tabs{display:grid;grid-template-columns:repeat(7,1fr);overflow:visible;padding:0}
+[data-analytics-page="great-lakes-freighter-tracker"] .breadcrumb{margin-bottom:14px}
+@media(min-width:701px){
+  [data-analytics-page="great-lakes-freighter-tracker"] .hero-inner{padding-block:28px;gap:24px;align-items:center}
+  [data-analytics-page="great-lakes-freighter-tracker"] .hero h1{font-size:clamp(36px,3.3vw,48px);text-wrap:balance}
+  [data-analytics-page="great-lakes-freighter-tracker"] .hero-lead{font-size:17px;margin-top:10px}
+  [data-analytics-page="great-lakes-freighter-tracker"] .hero-actions{margin-top:16px}
+  [data-analytics-page="great-lakes-freighter-tracker"] .first-answer{padding:0;border:none;box-shadow:none;background:none;margin-top:12px}
+  [data-analytics-page="great-lakes-freighter-tracker"] .first-answer-label{display:none}
+  [data-analytics-page="great-lakes-freighter-tracker"] .first-answer p{font-size:13px}
+  [data-analytics-page="great-lakes-freighter-tracker"] .main{padding-top:18px}
+}
+@media(min-width:1000px){
+  [data-analytics-page="great-lakes-freighter-tracker"] .hero-inner{grid-template-columns:1.55fr 1fr}
+  .shore-photo{display:block}
+  .shore-photo img{display:block;width:100%;height:auto;border-radius:6px}
+  .shore-photo figcaption{font-size:11px;color:#def2f5;margin-top:6px}
+}
+@media(max-width:999px){
+  [data-analytics-page="great-lakes-freighter-tracker"] .hero-inner{grid-template-columns:1fr}
+  [data-analytics-page="great-lakes-freighter-tracker"] .view-tab{padding:5px 3px;border-radius:8px}
+}
+@media(max-width:700px){
+  [data-analytics-page="great-lakes-freighter-tracker"] .view-tabs{grid-template-columns:repeat(4,1fr);gap:5px}
+  [data-analytics-page="great-lakes-freighter-tracker"] .view-tab:first-child{grid-row:span 2}
+  [data-analytics-page="great-lakes-freighter-tracker"] .tracker-title-row>div:first-child{display:none}
+  [data-analytics-page="great-lakes-freighter-tracker"] .tracker-top{padding:10px}
+  .shore-watch a:not([hidden]){font-size:16px;padding:10px 14px}
+}
+@media(max-width:700px){
+  [data-analytics-page="great-lakes-freighter-tracker"] .hero-actions{display:grid;grid-template-columns:1fr 1fr 1.4fr;gap:6px;margin-bottom:10px}
+  [data-analytics-page="great-lakes-freighter-tracker"] .hero-actions a.secondary-button{width:100%}
+  [data-analytics-page="great-lakes-freighter-tracker"] .hero-actions a{padding:6px 3px;font-size:13px}
+  [data-analytics-page="great-lakes-freighter-tracker"] .hero .eyebrow{display:none}
+  [data-analytics-page="great-lakes-freighter-tracker"] .hero h1{max-width:9em}
+  [data-analytics-page="great-lakes-freighter-tracker"] .breadcrumb{margin:0 0 8px;font-size:11px}
+  [data-analytics-page="great-lakes-freighter-tracker"] .site-header-inner{padding-block:10px;gap:4px}
+}

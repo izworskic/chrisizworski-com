@@ -1,0 +1,136 @@
+{
+  "ogg.clma.0m4a": [
+    {
+      "telescope": "ogg.clma.0m4a",
+      "event_type": "AVAILABLE",
+      "event_reason": "Available for scheduling",
+      "start": "2026-12-07T16:19:00Z",
+      "end": "2026-12-07T16:52:58.407000Z"
+    },
+    {
+      "telescope": "ogg.clma.0m4a",
+      "event_type": "ENCLOSURE_INTERLOCK",
+      "event_reason": "Enclosure: Interlocked(ENCLOSURE_FLAPPING)",
+      "start": "2026-12-07T16:52:58.407000Z",
+      "end": "2026-12-07T17:09:00Z"
+    }
+  ],
+  "ogg.clma.0m4b": [
+    {
+      "telescope": "ogg.clma.0m4b",
+      "event_type": "NOT_OK_TO_OPEN",
+      "event_reason": "Weather: wind speed threshold exceeded.",
+      "start": "2026-12-07T16:19:00Z",
+      "end": "2026-12-07T16:35:17.310000Z"
+    },
+    {
+      "telescope": "ogg.clma.0m4b",
+      "event_type": "AVAILABLE",
+      "event_reason": "Available for scheduling",
+      "start": "2026-12-07T16:35:17.310000Z",
+      "end": "2026-12-07T16:38:08.473000Z"
+    },
+    {
+      "telescope": "ogg.clma.0m4b",
+      "event_type": "NOT_OK_TO_OPEN",
+      "event_reason": "Weather: wind speed threshold exceeded.",
+      "start": "2026-12-07T16:38:08.473000Z",
+      "end": "2026-12-07T16:48:46.615000Z"
+    },
+    {
+      "telescope": "ogg.clma.0m4b",
+      "event_type": "AVAILABLE",
+      "event_reason": "Available for scheduling",
+      "start": "2026-12-07T16:48:46.615000Z",
+      "end": "2026-12-07T16:49:17.802000Z"
+    },
+    {
+      "telescope": "ogg.clma.0m4b",
+      "event_type": "NOT_OK_TO_OPEN",
+      "event_reason": "Weather: wind speed threshold exceeded.",
+      "start": "2026-12-07T16:49:17.802000Z",
+      "end": "2026-12-07T16:52:58.280000Z"
+    },
+    {
+      "telescope": "ogg.clma.0m4b",
+      "event_type": "NOT_OK_TO_OPEN",
+      "event_reason": "Weather: wind speed threshold exceeded.. Enclosure: Interlocked(ENCLOSURE_FLAPPING)",
+      "start": "2026-12-07T16:52:58.280000Z",
+      "end": "2026-12-07T16:56:18.125000Z"
+    },
+    {
+      "telescope": "ogg.clma.0m4b",
+      "event_type": "ENCLOSURE_INTERLOCK",
+      "event_reason": "Enclosure: Interlocked(ENCLOSURE_FLAPPING)",
+      "start": "2026-12-07T16:56:18.125000Z",
+      "end": "2026-12-07T17:09:00Z"
+    }
+  ],
+  "ogg.clma.0m4c": [
+    {
+      "telescope": "ogg.clma.0m4c",
+      "event_type": "NOT_OK_TO_OPEN",
+      "event_reason": "Weather: wind speed threshold exceeded.",
+      "start": "2026-12-07T16:19:00Z",
+      "end": "2026-12-07T16:35:17.299000Z"
+    },
+    {
+      "telescope": "ogg.clma.0m4c",
+      "event_type": "AVAILABLE",
+      "event_reason": "Available for scheduling",
+      "start": "2026-12-07T16:35:17.299000Z",
+      "end": "2026-12-07T16:38:08.473000Z"
+    },
+    {
+      "telescope": "ogg.clma.0m4c",
+      "event_type": "NOT_OK_TO_OPEN",
+      "event_reason": "Weather: wind speed threshold exceeded.",
+      "start": "2026-12-07T16:38:08.473000Z",
+      "end": "2026-12-07T16:48:46.685000Z"
+    },
+    {
+      "telescope": "ogg.clma.0m4c",
+      "event_type": "AVAILABLE",
+      "event_reason": "Available for scheduling",
+      "start": "2026-12-07T16:48:46.685000Z",
+      "end": "2026-12-07T16:49:17.835000Z"
+    },
+    {
+      "telescope": "ogg.clma.0m4c",
+      "event_type": "NOT_OK_TO_OPEN",
+      "event_reason": "Weather: wind speed threshold exceeded.",
+      "start": "2026-12-07T16:49:17.835000Z",
+      "end": "2026-12-07T16:52:58.223000Z"
+    },
+    {
+      "telescope": "ogg.clma.0m4c",
+      "event_type": "NOT_OK_TO_OPEN",
+      "event_reason": "Weather: wind speed threshold exceeded.. Enclosure: Interlocked(ENCLOSURE_FLAPPING)",
+      "start": "2026-12-07T16:52:58.223000Z",
+      "end": "2026-12-07T16:56:18.095000Z"
+    },
+    {
+      "telescope": "ogg.clma.0m4c",
+      "event_type": "ENCLOSURE_INTERLOCK",
+      "event_reason": "Enclosure: Interlocked(ENCLOSURE_FLAPPING)",
+      "start": "2026-12-07T16:56:18.095000Z",
+      "end": "2026-12-07T17:09:00Z"
+    }
+  ],
+  "ogg.clma.2m0a": [
+    {
+      "telescope": "ogg.clma.2m0a",
+      "event_type": "AVAILABLE",
+      "event_reason": "Available for scheduling",
+      "start": "2026-12-07T16:19:00Z",
+      "end": "2026-12-07T16:52:59.708000Z"
+    },
+    {
+      "telescope": "ogg.clma.2m0a",
+      "event_type": "ENCLOSURE_INTERLOCK",
+      "event_reason": "Enclosure: Interlocked(ENCLOSURE_FLAPPING)",
+      "start": "2026-12-07T16:52:59.708000Z",
+      "end": "2026-12-07T17:09:00Z"
+    }
+  ]
+}

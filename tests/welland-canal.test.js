@@ -180,7 +180,7 @@ test('All eight Welland lock profiles carry authored explanations and truth-labe
   assert.match(js,/img\.dataset\.photoToken/);
   assert.match(js,/if\(!triedRemote&&photo\.remote\)/);
   assert.match(html,/welland-canal\.js\?v=\d{8}(?:-[a-z0-9-]+)?/);
-  assert.match(html,/welland-canal\.css\?v=20261125-viewing1/);
+  assert.match(html,/welland-canal\.css\?v=20261209-season/);
 });
 
 test('Every Welland image has explicit archival source, author and reuse terms',()=>{
@@ -262,9 +262,9 @@ test('Welland hero actually shows a real licensed canal freighter photo and pres
  assert.match(html,/commons\.wikimedia\.org\/wiki\/File:Algoberta_heading_into_Welland_Canal_Lock_3\.jpeg/);
  assert.match(html,/creativecommons\.org\/licenses\/by-sa\/4\.0/);
  assert.match(html,/Photo:.*Dough4872/);
- assert.match(html,/Cropped<\/figcaption>/);
- assert.match(html,/property="og:image" content="https:\/\/chrisizworski\.com\/assets\/welland\/photos\/hero-algoberta\.jpg"/);
- assert.match(html,/name="twitter:image" content="https:\/\/chrisizworski\.com\/assets\/welland\/photos\/hero-algoberta\.jpg"/);
+ assert.match(html,/Cropped · Photograph dated July 25, 2024; not a live view or current vessel position\.<\/figcaption>/);
+ assert.match(html,/property="og:image" content="https:\/\/chrisizworski\.com\/assets\/visual-discovery\/welland-canal-social\.jpg"/);
+ assert.match(html,/name="twitter:image" content="https:\/\/chrisizworski\.com\/assets\/visual-discovery\/welland-canal-social\.jpg"/);
  assert.match(html,/rel="preload" as="image" href="\/assets\/welland\/photos\/hero-algoberta\.jpg"/);
  assert.match(css,/\.hero-visual img\{[^}]*object-fit:cover/);
  assert.match(css,/@media\(max-width:760px\)\{[^}]*\.hero::before/);
@@ -333,7 +333,7 @@ test('Mobile lock preview docks below the ship map without covering vessel marke
   assert.match(js,/iconSize:\[hit,hit\]/);
   assert.match(js,/element\.classList\.toggle\('is-active',selected===key\)/);
   assert.doesNotMatch(js,/marker\.setIcon\(lockIcon/);
-  assert.match(html,/welland-canal\.css\?v=20261125-viewing1/);
+  assert.match(html,/welland-canal\.css\?v=20261209-season/);
   assert.match(html,/welland-canal\.js\?v=\d{8}(?:-[a-z0-9-]+)?/);
 });
 

@@ -18,7 +18,10 @@ export const BREAKOUT_SLUGS = [
 
 // Single-purpose tools built outside the breakout-live portfolio config. They are mirrored and routed the same way
 // but are not part of the exactly-ten portfolio check below.
-export const EXTRA_SLUGS = ['mauna-kea-tonight','big-island-beach-day','kona-manta-ray-night','kilauea-episode-watch'];
+export const EXTRA_SLUGS = ['mauna-kea-tonight','big-island-beach-day','kona-manta-ray-night'];
+// Folded into another tool: no page copy, no rewrite, no sitemap entry, only a permanent redirect.
+// Kīlauea Next Episode Watch became the "next lava episode" section of Kīlauea Live on Dec 14, 2026.
+export const RETIRED = [{ slug: 'kilauea-episode-watch', to: '/national-tools/kilauea-live/' }];
 const ALL_SLUGS=[...BREAKOUT_SLUGS,...EXTRA_SLUGS];
 const TOOL_SLUGS=BREAKOUT_SLUGS.filter(x=>x!=='live-decisions');
 const CANONICAL_ORIGIN='https://chrisizworski.com';
@@ -102,6 +105,23 @@ function syncKilaueaSitemap(targetRoot){
   fs.writeFileSync(file,xml,'utf8');
 }
 
+function retireSitemap(targetRoot){
+  const file=path.join(targetRoot,'public','sitemap-breakout-live.xml');
+  let xml=fs.readFileSync(file,'utf8');
+  for(const {slug} of RETIRED) xml=xml.replace(new RegExp(`\\s*<url><loc>${CANONICAL_ORIGIN.replace(/[.]/g,'\\.')}/national-tools/${slug}/</loc>[\\s\\S]*?</url>`,'g'),'');
+  fs.writeFileSync(file,xml,'utf8');
+}
+
+/** Retired tools: drop their rewrites and keep one permanent redirect per path. */
+export function retireRoutes(v){
+  const paths=RETIRED.flatMap(({slug,to})=>[[`/national-tools/${slug}`,to],[`/national-tools/${slug}/`,to]]);
+  const sources=new Set(paths.map(([s])=>s));
+  v.rewrites=(v.rewrites||[]).filter(r=>!sources.has(r.source));
+  v.redirects=(v.redirects||[]).filter(r=>!sources.has(r.source));
+  v.redirects.push(...paths.map(([source,destination])=>({source,destination,permanent:true})));
+  return v;
+}
+
 export function installBreakoutLive(coreDir,targetRoot){
   const cfgPath=path.join(coreDir,'config','breakout-live-pages.json');
   if(!fs.existsSync(cfgPath)) throw new Error('Breakout sync: core config missing');
@@ -126,6 +146,7 @@ export function installBreakoutLive(coreDir,targetRoot){
   syncKilaueaLiveDecisionDiscovery(targetRoot);
   syncKilaueaSitemap(targetRoot);
   syncExtraSitemap(targetRoot);
+  retireSitemap(targetRoot);
 
   const vercelPath=path.join(targetRoot,'vercel.json');
   const v=JSON.parse(fs.readFileSync(vercelPath,'utf8'));
@@ -143,6 +164,7 @@ export function installBreakoutLive(coreDir,targetRoot){
     if(matches.length!==1||matches[0].destination!==destination) throw new Error(`Breakout sync: route mismatch for ${source}`);
     if(v.rewrites.findIndex(r=>r.source===source)>=finalCatch) throw new Error(`Breakout sync: ${source} does not precede catch-all`);
   }
+  retireRoutes(v);
   fs.writeFileSync(vercelPath,JSON.stringify(v,null,2)+'\n');
   return {pages:ALL_SLUGS.length,routes:pairs.length};
 }

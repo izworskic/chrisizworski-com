@@ -173,16 +173,16 @@ const server=http.createServer((req,res)=>{
   await gridPage.route(/(?:upload\.wikimedia\.org|tile\.openstreetmap\.org)/,r=>r.abort());
   await gridPage.route('**/api/shorefeel?*',route=>{
    const payload=JSON.parse(fixture(new URL('http://localhost/api/shorefeel?lake=michigan&place=traverse-city')));
-   const m={tempF:64.4,observedAt:at(-3600000),distanceKm:4.2};
+   const m={tempF:64.4,analysisAt:at(-3600000),observationAt:null,observationTimeAvailable:false,distanceKm:4.2};
    payload.regionalSatellite={status:'recent',cells:[{key:'west-bay',short:'West Bay',label:'West Grand Traverse Bay, 4 km north of Clinch Park',measurement:m},{key:'east-bay',short:'East Bay',label:'East Grand Traverse Bay',measurement:{...m,tempF:64.9}}]};
-   payload.water={kind:'satellite',tempF:64.4,observedAt:m.observedAt,label:'West Grand Traverse Bay, 4 km north of Clinch Park',cellKey:'west-bay',where:'Grand Traverse Bay',caveat:'NOAA satellite surface analysis for a pixel 4.2 km from Clinch Park beach, not a beach thermometer; sunlit shallows can run warmer.'};
+   payload.water={kind:'satellite',tempF:64.4,analysisAt:m.analysisAt,observationAt:null,observationTimeAvailable:false,label:'West Grand Traverse Bay, 4 km north of Clinch Park',cellKey:'west-bay',where:'Grand Traverse Bay',caveat:'NOAA satellite surface analysis for a pixel 4.2 km from Clinch Park beach, not a beach thermometer; sunlit shallows can run warmer.'};
    for(const a of activities)payload.assessments[a].water='Cold · 64.4°F at West Grand Traverse Bay, 4 km north of Clinch Park. In the 60s.';
    return route.fulfill({status:200,contentType:'application/json',body:JSON.stringify(payload)});
   });
   await gridPage.goto(base+'/lake-michigan-water-temperature/traverse-city/',{waitUntil:'load'});
   await gridPage.waitForFunction(()=>document.querySelector('#lead-temp')?.textContent==='64.4°F',{timeout:7000});
   assert.match(await gridPage.locator('#lead-temp-label').textContent(),/^Grand Traverse Bay$/);
-  assert.match(await gridPage.locator('#lead-temp-when').textContent(),/NOAA satellite · /);
+  assert.match(await gridPage.locator('#lead-temp-when').textContent(),/NOAA GLSEA daily analysis · /);
   assert.equal(await gridPage.locator('#lead-answer').getAttribute('data-band'),'cold','64.4F is cold on the safety bands');
   assert.match(await gridPage.locator('#lead-temp-caveat').textContent(),/not a beach thermometer/);
   assert.match(await gridPage.locator('#lead-grid-status').textContent(),/West Bay 64\.4°F · East Bay 64\.9°F/);

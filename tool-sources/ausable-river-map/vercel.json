@@ -1,0 +1,1 @@
+{"rewrites": [{"source": "/trip", "destination": "/api/share"}]}

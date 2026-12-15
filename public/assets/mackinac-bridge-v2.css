@@ -1,5 +1,4 @@
 /* Mackinac Bridge Live V2: additions only; legacy components untouched */
-.bridge-watch-notice { max-width:720px; font-size:.85rem; line-height:1.5; margin-top:8px; }
 .bridge-v2-outlook, .bridge-v2-plan, .bridge-v2-further {
   margin:24px 0; padding:24px; border:1px solid #cbd7d2;
   border-radius:16px; background:#fbfdfb; color:#183b33;

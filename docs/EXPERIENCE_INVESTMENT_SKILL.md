@@ -37,7 +37,7 @@ Every substantial PROPOSE, REVIEW or IMPLEMENT decision must include a [Technolo
 
 ## Integration with current systems
 
-- Experience OS 2.0 is the creative authority (effective on main), with independent acceptance and separate engineering gates: design-systems/experience-os-v1/. Historical 1.2.1 receipts remain intact.
+- Experience OS 2.1 is the creative authority (effective on main), with adversarial acceptance and separate engineering gates: design-systems/experience-os-v1/. Historical 1.2.1 receipts remain intact.
 - Experience Foundry 0.3 remains the existing-tool improvement and proof infrastructure: experience-foundry/.
 - Visual V1 tokens are scoped to the approved Snow Totals pilot unless a later per-tool design deliberately adopts compatible tokens: design-systems/visual-v1/tokens.css.
 - The on-demand Penpot skill retains its **explicit request only** rule; this skill does not automatically open or edit Penpot.
@@ -48,3 +48,5 @@ Every substantial PROPOSE, REVIEW or IMPLEMENT decision must include a [Technolo
 The author must show why the selected design helps the named visitor more than alternatives and explain two material differences from the two most comparable existing tools. For reworks, record 390px and 1280px before/after screenshots if browser access permits. Also inspect 360/768/1440, keyboard/touch, no JS, reduced motion and relevant stale/photo/map failures. Run the owning repo's tests and full verify:all. A structural test does not prove the visual result; an absent browser run is NOT VERIFIED.
 
 **Scope of this PR:** Add the skill, operating explanation, agent routing and structural tests only. No production page is changed. No claim of improved traffic, CTR or conversion is made.
+
+**Experience OS creative acceptance:** Active-agent white/black/red three-hat review is the default for eligible low/moderate/high creative risk; independent escalation for critical risk, unresolved material uncertainty, insufficient evidence/competence or stricter owning-repo requirements. Separate creative and engineering judgments may share the agent and evidence. Same-agent first-screen assessment is not blind. Keep applicable EVS/vetoes, real browser/source evidence, exact-head receipts, CI and owner merge authorization; critical governance cannot approve itself.

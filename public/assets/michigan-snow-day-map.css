@@ -1,0 +1,16 @@
+.sdm-headline{font-size:1.2rem;font-weight:700;margin:.2rem 0}
+.sdm-morning{margin:0 0 .4rem;color:var(--sd-muted)}
+.sdm-top{margin:.4rem 0 .6rem;padding-left:1.2rem}
+.sdm-top li{margin:.25rem 0}
+.sdm-top span{color:var(--sd-muted);font-size:.92rem}
+.sdm-region h3{margin:1.2rem 0 .4rem;color:var(--sd-navy)}
+.sdm-list{list-style:none;margin:0;padding:0;border:1px solid var(--sd-line);border-radius:12px;background:#fff;overflow:hidden}
+.sdm-town+.sdm-town{border-top:1px solid var(--sd-line)}
+.sdm-town a{display:grid;grid-template-columns:1fr auto;grid-template-areas:"name pct" "why why";gap:.1rem .8rem;padding:.6rem .85rem;color:inherit;text-decoration:none;min-height:44px}
+.sdm-town a:hover .sdm-name{text-decoration:underline}
+.sdm-town a:focus-visible{outline:3px solid #f0b429;outline-offset:-3px}
+.sdm-name{grid-area:name;font-weight:700;color:var(--sd-accent)}
+.sdm-pct{grid-area:pct;font-weight:800;font-size:1.1rem;color:var(--sd-navy)}
+.sdm-why{grid-area:why;font-size:.88rem;color:var(--sd-muted)}
+.sdm-town[data-band=likely] .sdm-pct,.sdm-town[data-band=very-likely] .sdm-pct{color:#0b5fa5}
+.sdm-town[data-band=likely],.sdm-town[data-band=very-likely]{background:#eef5fb}

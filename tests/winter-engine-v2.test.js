@@ -59,21 +59,22 @@ test('all six generated Ice water pages have unique local questions and a winter
   assert.match(read('public/michigan-ice/regions/grand-traverse-bay.html'), /freeze pattern, not a safety rating/i);
 });
 
-test('XC planning hub adds comparison and source hierarchy while preserving live-conditions ownership', () => {
+test('XC search authority is thin and routes trail depth to the separate xcski owner', () => {
   const html = read('public/michigan-cross-country-skiing/index.html');
-  assert.match(html, /<table class="xc-compare">/);
-  for (const trail of ['Huron Meadows', 'Forbush Corner', 'Vasa Pathway', 'Tisdale Triangle', 'Cadillac Pathway', 'Wildwood Hills', 'Blueberry Ridge', 'Algonquin Pathway']) {
-    assert.ok(html.includes(trail), trail);
-  }
-  assert.match(html, /How to verify a Michigan XC trail today/);
-  assert.match(html, /Operator or groomer/);
-  assert.ok(html.includes('https://nordicskiracer.com/'));
-  assert.ok(html.includes('https://www.skimichigan.org/'));
-  assert.ok(html.includes('https://xcski.chrisizworski.com/'));
-  assert.match(html, /does not report today's grooming status/i);
-  assert.doesNotMatch(html, /<img\b/i, 'static photo regression: keep the page utility-first');
   assert.match(html, /<title>Michigan Cross-Country Skiing: Trails &amp; Live Conditions<\/title>/);
-  assert.match(html, /<h1>Michigan Cross-Country Skiing<\/h1>/);
+  assert.match(html, /<h1>Michigan Cross-Country Skiing: Trails &amp; Live Conditions<\/h1>/);
+  assert.match(html, /class="xc-summary"/);
+  assert.match(html, /CAUTION · Verify before travel/);
+  assert.match(html, /Observed snowfall/);
+  assert.match(html, /Weekend forecast/);
+  assert.match(html, /Weather is not a grooming report/);
+  assert.match(html, /operator or groomer remains the final word/i);
+  assert.equal((html.match(/href="https:\/\/xcski\.chrisizworski\.com\/trails\//g)||[]).length,8);
+  assert.equal((html.match(/href="https:\/\/xcski\.chrisizworski\.com\/regions\//g)||[]).length,12);
+  assert.ok(html.includes('https://xcski.chrisizworski.com/'));
+  assert.ok(html.includes('https://www.michigan.gov/dnr/things-to-do/winter/xc-skiing'));
+  assert.doesNotMatch(html, /<table class="xc-compare">|class="xc-region-comparison"/);
+  assert.doesNotMatch(html, /michigan-xc-weekend\.js/);
   assert.ok(html.includes('<link rel="canonical" href="https://chrisizworski.com/michigan-cross-country-skiing/">'));
 });
 

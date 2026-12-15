@@ -1,5 +1,8 @@
 name: ShoreFeel beach microclimate browser QA
 on:
+  push:
+    branches:
+      - feat/shorefeel-unified-summer-experience
   pull_request:
     paths:
       - 'lib/shorefeel/**'
@@ -33,6 +36,25 @@ on:
       - 'scripts/generate-shorefeel-details.mjs'
       - 'public/assets/shorefeel-beach-detail.*'
       - 'scripts/verify-shorefeel-every-beach-browser.cjs'
+      - 'public/assets/shorefeel-day-planner.*'
+      - 'public/assets/shorefeel-cross-border-map.*'
+      - 'public/assets/shorefeel-map-geometry.js'
+      - 'tests/shorefeel-day-planner.test.js'
+      - 'tests/shorefeel-source-integrity.test.js'
+      - 'tests/shorefeel-unified-conditions.test.js'
+      - 'tests/shorefeel-map-geometry.test.js'
+      - 'tests/shorefeel-july-fixture.test.js'
+      - 'tests/skill-maturity-registry.test.js'
+      - 'scripts/verify-shorefeel-july-browser.cjs'
+      - 'lib/shorefeel/july-fixture.js'
+      - 'docs/skill-evals/skill-maturity-registry.json'
+      - 'docs/skill-evals/shoreline-microclimate-validation.md'
+      - 'scripts/verify-shorefeel-96-geometry.mjs'
+      - 'data/beaches.json'
+      - 'data/shorefeel-us-coast.json'
+      - 'data/shorefeel-canada-ontario.json'
+      - 'lib/shorefeel/nearshore-noaa.js'
+      - 'lib/shorefeel/visit-planner.js'
       - 'tests/shorefeel-every-beach.test.js'
       - 'public/sitemap-shorefeel-beaches.xml'
       - 'public/sitemap-index.xml'
@@ -50,18 +72,36 @@ permissions:
   contents: read
 concurrency:
   group: shorefeel-beach-${{ github.event.pull_request.number || github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 jobs:
   browser:
     runs-on: ubuntu-24.04
-    timeout-minutes: 16
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+          fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - name: ShoreFeel Foundry comparative proof against the original committed baseline
+        env:
+          FOUNDRY_RUN: experience-foundry/drafts/shorefeel-${{ github.sha }}
+          FOUNDRY_PROOF: build/experience-foundry/shorefeel-${{ github.sha }}
+        run: |
+          node scripts/experience-foundry.mjs improve \
+            --slug "shorefeel-${GITHUB_SHA:0:12}" \
+            --owner shorefeel \
+            --question "Can a visitor choose a useful visit hour for a named Great Lakes beach while understanding source-dated forecast wind and daily water context without mistaking either for a beach measurement or safety verdict?" \
+            --files "public/assets/shorefeel-beach-detail.js,public/assets/beach-report.js,public/assets/shorefeel-cross-border-map.js,scripts/verify-shorefeel-every-beach-browser.cjs,public/great-lakes-beaches/index.html,public/great-lakes-beaches/around-the-lakes/index.html,public/great-lakes-beaches/bay-city-state-park/index.html,public/great-lakes-beaches/around-the-lakes/park-point-beach-house/index.html,public/great-lakes-beaches/canada/agawa-bay/index.html,package.json,data/beaches.json,lib/shorefeel/nearshore-noaa.js,lib/shorefeel/engine.js,lib/shorefeel/unified-conditions.js" \
+            --add-files "public/assets/shorefeel-day-planner.mjs,public/assets/shorefeel-day-planner.css" \
+            --baseline "daadefdd86da70c443b22d958f4e395bd7808dd2" \
+            --out "$FOUNDRY_RUN"
+          node scripts/prepare-shorefeel-foundry.mjs --run "$FOUNDRY_RUN/run.json"
+          node scripts/experience-foundry.mjs assess --run "$FOUNDRY_RUN/run.json"
+          node scripts/experience-foundry.mjs prove --run "$FOUNDRY_RUN/run.json" --out "$FOUNDRY_PROOF"
+          node scripts/experience-foundry.mjs assess --run "$FOUNDRY_RUN/run.json" --proof "$FOUNDRY_PROOF/proof.json"
       - name: Inventory exact changed-beach source hashes
         run: |
           node <<'NODE'
@@ -84,6 +124,8 @@ jobs:
           NODE
       - name: NWS apparent-temperature and shore wind source tests
         run: node --test tests/shorefeel-beach-feel.test.js tests/shorefeel-saginaw.test.js tests/shorefeel-physics.test.js tests/shorefeel-noaa-grid.test.js tests/shorefeel-field-validation.test.js
+      - name: Shared hourly planner, map water evidence, upcoming markers, July fixture and skill registry tests
+        run: node --test tests/shorefeel-day-planner.test.js tests/shorefeel-source-integrity.test.js tests/shorefeel-unified-conditions.test.js tests/shorefeel-map-geometry.test.js tests/shorefeel-july-fixture.test.js tests/skill-maturity-registry.test.js
       - name: Great Lakes beach network data and integrity tests
         run: node --test tests/shorefeel-beach-network.test.js tests/shorefeel-every-beach.test.js tests/beach-static.test.js
       - name: US Great Lakes weather and state safety contract tests
@@ -120,15 +162,26 @@ jobs:
         env:
           SHORE_QA_OUTPUT: artifacts/shorefeel-beach-qa
         run: SHORE_PW_MODULE="$RUNNER_TEMP/shorefeel-playwright/node_modules/playwright" node scripts/verify-shorefeel-us-browser.cjs
-      - name: Every individual shore field note in phone and desktop Chromium
+      - name: Live December and July 15 map, detail, visit-time and ECCC browser acceptance at 360, 390, 768, 1440 and desktop
+        env:
+          SHORE_QA_OUTPUT: artifacts/shorefeel-beach-qa
+          VERCEL_ENV: preview
+        run: SHORE_PW_MODULE="$RUNNER_TEMP/shorefeel-playwright/node_modules/playwright" node scripts/verify-shorefeel-july-browser.cjs
+      - name: All 96 Beach Day Forecast pages at 360, 390, 768 and 1440 pixels
         env:
           SHORE_QA_OUTPUT: artifacts/shorefeel-beach-qa
         run: SHORE_PW_MODULE="$RUNNER_TEMP/shorefeel-playwright/node_modules/playwright" node scripts/verify-shorefeel-every-beach-browser.cjs
+      - name: Verify all 96 shoreline references against lake-specific geometry
+        run: node scripts/verify-shorefeel-96-geometry.mjs
       - name: Upload browser screenshots and evidence
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: shorefeel-beach-qa
-          path: artifacts/shorefeel-beach-qa/
+          path: |
+            artifacts/shorefeel-beach-qa/
+            artifacts/shorefeel-geo/
+            build/experience-foundry/
+            experience-foundry/drafts/shorefeel-*
           if-no-files-found: ignore
           retention-days: 7

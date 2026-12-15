@@ -1,5 +1,5 @@
 {
-  "version": "2.0.0",
+  "version": "2.1.0",
   "status": "active-on-main",
   "dimensions": {
     "U": 25,
@@ -138,5 +138,20 @@
   "requiredConcepts": 3,
   "minimumExternalReferences": 2,
   "minimumInternalComparisons": 2,
-  "engineeringAcceptanceSeparate": true
+  "engineeringAcceptanceSeparate": true,
+  "creativeReview": {
+    "default": "SAME-AGENT",
+    "method": "three-hat-v1",
+    "eligibleRisk": [
+      "low",
+      "moderate",
+      "high"
+    ],
+    "independentEscalation": [
+      "critical",
+      "material unresolved uncertainty",
+      "insufficient evidence or expertise",
+      "stricter owning-repo gate"
+    ]
+  }
 }

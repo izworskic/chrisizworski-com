@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - main
+      - feat/shorefeel-unified-summer-experience
   pull_request:
     branches:
       - main
@@ -32,12 +33,20 @@ jobs:
           cache: npm
       - name: Install pinned dependencies
         run: npm ci
+      - name: Install pinned Visual Discovery image tooling and run regression tests
+        run: |
+          python3 -m venv "$RUNNER_TEMP/visual-discovery-venv"
+          "$RUNNER_TEMP/visual-discovery-venv/bin/python" -m pip install --disable-pip-version-check --requirement scripts/visual-discovery/requirements.txt
+          "$RUNNER_TEMP/visual-discovery-venv/bin/python" -m unittest tests/test_render_visual_discovery.py
       - name: Report baseline tool network
         run: npm run report:tool-network
       - name: Run full repository gate
         run: npm run verify:all
       - name: Build production output and audit emitted tool pages
         run: npm run profile:build -- build-profile.json
+      - name: Check the built pages (tool authority, ice-out, Mackinac, sitemap canonicals)
+        # Moved out of the Vercel build on 2026-12-13 so each deploy does not pay for them twice.
+        run: npm run verify:built
       - name: Retain per-stage build timing
         uses: actions/upload-artifact@v4
         with:
@@ -64,9 +73,71 @@ jobs:
 
   public-audit:
     needs: verify
+    # Live-site audit: it reads production, not the PR, and passed 25 of 25 recent PR runs.
+    # It runs after merges to main only (owner decision 2026-12-13, AGENTS.md section 0b).
+    if: github.event_name != 'pull_request'
     uses: ./.github/workflows/tool-authority-live-audit.yml
     with:
       build-artifact: verified-site-output
+
+  swimmers-itch-built-pages-browser:
+    needs: verify
+    if: github.event_name == 'pull_request' && github.head_ref == 'muse/swimmers-itch-decision-guide'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: verified-site-output
+          path: artifacts/verified-site
+      - name: Extract exact-head verified public output
+        run: tar -xzf artifacts/verified-site/verified-site-output.tar.gz -C artifacts/verified-site
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install isolated Playwright runtime
+        run: |
+          npm install --prefix /tmp/swimmers-itch-built-pages --no-save --ignore-scripts playwright@1.58.2
+          echo "PLAYWRIGHT_MODULE=/tmp/swimmers-itch-built-pages/node_modules/playwright" >> "$GITHUB_ENV"
+          chrome_path="$(command -v google-chrome || command -v chromium-browser || command -v chromium)"
+          test -x "$chrome_path"
+          echo "CHROME_PATH=$chrome_path" >> "$GITHUB_ENV"
+      - name: Render all eight lake pages from the verified build at 390px and 1440px
+        run: node scripts/swimmers-itch-built-pages-browser.mjs --root artifacts/verified-site/public
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: swimmers-itch-built-pages-browser
+          path: artifacts/swimmers-itch-built-pages/
+          if-no-files-found: warn
+          retention-days: 14
+
+
+  production-search-discovery-clearance:
+    needs: verify
+    if: github.event_name == 'pull_request' && github.head_ref == 'agents/production-search-discovery-clearance'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Run read-only production sitemap, status, canonical and robots audit
+        run: node scripts/production-search-discovery-clearance.mjs > production-search-discovery-clearance.json
+      - name: Retain complete production clearance report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: production-search-discovery-clearance
+          path: production-search-discovery-clearance.json
+          if-no-files-found: error
+          retention-days: 7
 
 
   michigan-ski-browser-qa:

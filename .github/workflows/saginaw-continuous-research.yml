@@ -1,0 +1,119 @@
+name: Saginaw continuous passage research
+on:
+  push:
+    branches: [research/saginaw-seasonal-evidence-20261214]
+    paths: ['.github/workflows/saginaw-continuous-research.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  acquire:
+    strategy:
+      fail-fast: false
+      matrix:
+        start: ['2025-07-17','2025-07-24','2025-07-31','2025-08-07']
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Acquire seven consecutive NOAA days
+        env:
+          START: ${{ matrix.start }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p extracts
+          export OUT="$PWD/extracts"
+          node -e 'const start=Date.parse(process.env.START+"T00:00:00Z");for(let i=0;i<7;i++)console.log(new Date(start+i*86400000).toISOString().slice(0,10))' | while read -r day; do
+            url="https://noaaocm.blob.core.windows.net/ais/csv2/csv2025/ais-${day}.csv.zst"
+            temp="$(mktemp -d)"
+            if curl --fail --silent --show-error --connect-timeout 15 --max-time 160 --max-filesize 400000000 --retry 1 -o "$temp/day.csv.zst" "$url"; then
+              if node scripts/extract-saginaw-noaa.mjs "$temp/day.csv.zst" "$temp/points.ndjson"; then
+                sha="$(sha256sum "$temp/day.csv.zst" | cut -d' ' -f1)"
+                node -e 'const [date,url,archiveSha256]=process.argv.slice(1);console.log(JSON.stringify({date,url,archiveSha256}))' "$day" "$url" "$sha" > "$OUT/$day.source.json"
+                mv "$temp/points.ndjson" "$OUT/$day.ndjson"
+              else printf '%s extraction failed\n' "$day" >> "$OUT/failures.txt"; fi
+            else printf '%s download failed\n' "$day" >> "$OUT/failures.txt"; fi
+            rm -rf "$temp"
+          done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: saginaw-continuous-${{ matrix.start }}
+          path: extracts/
+          if-no-files-found: error
+          retention-days: 30
+  aggregate:
+    needs: acquire
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: saginaw-continuous-*
+          path: continuous
+          merge-multiple: true
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: saginaw-seasonal-*
+          path: restored
+          merge-multiple: true
+          run-id: 49436710893
+          github-token: ${{ github.token }}
+      - name: Verify, package and evaluate continuous observations
+        shell: bash
+        run: |
+          set -euo pipefail
+          node --test tests/saginaw-arrival-research.test.js tests/saginaw-historical-passage.test.js
+          mkdir -p research-output
+          node <<'NODE'
+          const fs=require('node:fs'),crypto=require('node:crypto'),zlib=require('node:zlib');
+          const H=require('./lib/saginaw-historical-passage.cjs'),P=require('./lib/saginaw-arrival-research.cjs');
+          const v2=require('./research/saginaw-ais/batch-2025-v2-event-evidence.json');
+          const old=require('./scripts/read-saginaw-research-cohort.cjs').read(), hash=b=>crypto.createHash('sha256').update(b).digest('hex');
+          const expected=Array.from({length:28},(_,i)=>new Date(Date.UTC(2025,6,17+i)).toISOString().slice(0,10));
+          const sources=[],rows=[...old],missing=[];
+          for(const [dir,dates] of [['restored',v2.provenance.expectedDates],['continuous',expected]]){
+            const batch=[];
+            for(const date of dates){
+              const file=dir+'/'+date+'.ndjson';
+              if(!fs.existsSync(file)){missing.push(date);continue;}
+              const bytes=fs.readFileSync(file),meta=JSON.parse(fs.readFileSync(dir+'/'+date+'.source.json','utf8'));
+              const extractSha256=hash(bytes);
+              if(meta.date!==date||meta.url!=='https://noaaocm.blob.core.windows.net/ais/csv2/csv2025/ais-'+date+'.csv.zst'||! /^[0-9a-f]{64}$/.test(meta.archiveSha256))throw Error('Source evidence mismatch '+date);
+              if(dir==='restored'){const prior=v2.provenance.sources.find(s=>s.date===date);if(!prior||prior.archiveSha256!==meta.archiveSha256||prior.extractSha256!==extractSha256)throw Error('Restored hash mismatch '+date);}
+              const points=bytes.toString('utf8').trim().split('\n').filter(Boolean).map(JSON.parse);
+              rows.push(...points);batch.push(...points);sources.push({...meta,extractSha256,rows:points.length});
+            }
+            const packed=zlib.gzipSync(JSON.stringify(batch));fs.writeFileSync('research-output/'+dir+'-regional-cohort.json.gz',packed);
+            // Retain exact filtered position records; bounded log chunks enable a subsequent
+            // authorized repository commit without replaying the original downloads.
+            const b64=packed.toString('base64');console.log('COHORT_META '+JSON.stringify({dir,rows:batch.length,sha256:hash(packed),chunks:Math.ceil(b64.length/3000)}));
+            for(let i=0;i<b64.length;i+=3000)console.log('COHORT_PART '+dir+' '+(i/3000)+' '+b64.slice(i,i+3000));
+          }
+          const history=H.summarize(rows,{sources,missing,firstBatch:'retained 9-day cargo-coded cohort'}),report=P.evaluate(rows);
+          fs.writeFileSync('research-output/source-manifest.json',JSON.stringify({sources,missing,expectedNewDates:expected},null,2));
+          fs.writeFileSync('research-output/historical-summary.json',JSON.stringify(history.summary,null,2));
+          fs.writeFileSync('research-output/calibration.json',JSON.stringify(report,null,2));
+          console.log('CONTINUOUS_RESULT '+JSON.stringify({missing,acquiredNew:sources.filter(s=>expected.includes(s.date)).length,restored:sources.filter(s=>!expected.includes(s.date)).length,history:history.summary,calibration:report}));
+          NODE
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: saginaw-continuous-research-results
+          path: research-output/
+          if-no-files-found: error
+          retention-days: 30
