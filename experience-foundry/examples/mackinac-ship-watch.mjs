@@ -10,7 +10,7 @@ const baseline = '84afc492d94f3420063095901be7c087cfebd476';
 const tracker = 'public/great-lakes-freighter-tracking/index.html';
 const files = [tracker, 'public/assets/mackinac-ship-window.js', 'public/assets/freighter-tracker.js', 'public/assets/ship-watch-live-map.js', 'public/assets/ship-watch-live-map.css',
   'public/assets/seaway-vessel-icons.js', 'public/assets/soo-vessel-icons.css', 'public/assets/ais-movement.js', 'public/assets/leaflet-1.9.4.js', 'public/assets/leaflet-1.9.4.css'];
-const newFiles = ['public/mackinac-bridge-ship-watch/index.html', 'public/mackinac-bridge-ship-watch/watch.js', 'public/mackinac-bridge-ship-watch/watch.css', 'public/assets/mackinac-straits.js'];
+const newFiles = ['public/mackinac-bridge-ship-watch/index.html', 'public/mackinac-bridge-ship-watch/watch.js', 'public/mackinac-bridge-ship-watch/watch.css', 'public/assets/mackinac-straits.js', 'public/mackinac-bridge-ship-watch/passage-planner.js', 'public/mackinac-bridge-ship-watch/passage-ui.js'];
 const task = 'Find out whether a freighter is under the Mackinac Bridge or heading for it, which lake it is bound for and how far out it is, then pick a shore to watch from.';
 const packet = startImprovement({root, slug: 'mackinac-ship-watch', owner: 'ship-tracker', question: task, baseline, files, newFiles}, registry);
 const run = packet.run, snapshot = JSON.parse(packet.files['baseline.json']);
@@ -41,7 +41,7 @@ run.concepts = [
 run.design = {conceptId: 'answer-and-map', reviewer: 'Implementing agent, owner-directed task, 2026-12-04; independent visual review outstanding', rationale: 'The owner chose the live map as the single geographic view so visitors see actual ship positions without scrolling past a duplicate diagram.'};
 run.scenarios = [
   {id: 'approach-answer', role: 'improvement', journey: 'Open the Mackinac ship watch with an eastbound cargo ship west of the bridge.', input: 'Fixed clock 2026-07-15 15:00Z; synthetic cargo ship at 45.80,-84.95, course 95, 11 kn, plus a passenger ferry.', expected: 'Answer names the ship about 10 mi west of the bridge, heading for it and on to Lake Huron.'},
-  {id: 'map-follows-answer', role: 'improvement', journey: 'Scroll from the answer to the live map.', input: 'Same fixture.', expected: 'The live map follows the answer directly, no duplicate schematic is present, and the ferry is not in the cargo answer.'},
+  {id: 'map-follows-answer', role: 'improvement', journey: 'Scroll from the answer to the live map.', input: 'Same fixture.', expected: 'The live map follows the original ship answer directly; the separate planning desk shows one west-side approach and no unauthorized timing; no duplicate geographic map or ferry in cargo answer.'},
   {id: 'dedicated-map-selection', role: 'improvement', journey: 'Press Show on map in the answer for a ship 10 mi out.', input: 'Same fixture.', expected: 'The map pans to the ship and the inspector shows it.'},
   {id: 'no-js-bridge-and-parks', role: 'improvement', journey: 'Load without JavaScript.', input: 'JavaScript disabled.', expected: 'Bridge clearance and all four park search links are present.'},
   {id: 'tracker-mackinac-view', role: 'preservation', journey: 'Open the Great Lakes tracker without JavaScript.', input: 'JavaScript disabled.', expected: 'Tracker canonical and its Mackinac view are intact.'}
