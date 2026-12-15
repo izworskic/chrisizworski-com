@@ -37,7 +37,7 @@ Keep the original milestone references for reporting. They can advance in parall
 Every growth session, by any agent, any size:
 
 1. **Measure.** Use authorized private evidence (see Data). Validate collection date, coverage and publication before using it. Read identity protections first. Label gaps NOT MEASURED and continue bounded work on supported evidence.
-2. **Pick.** Run `node scripts/growth-next.cjs` for the calendar and current effort mix. Re-rank eligible unclaimed items in [the growth queue](GROWTH_QUEUE.md) using the rule below. Include useful new evidence. The file order is a starting point.
+2. **Pick.** Run `node scripts/growth-next.cjs` for this week’s needs and the next season. Re-rank eligible unclaimed items in [the growth queue](GROWTH_QUEUE.md) using the rule below. Include useful new evidence. The file order is a starting point.
 3. **Claim.** Run `change-intake`, then open a draft PR titled `[G-###] short description` before building. The open PR is the lock.
 4. **Ship.** The smallest change that moves the item's metric. One page or tool per PR. All Part B gates apply.
 5. **Verify live.** After merge, open the changed page on the live site in a real browser and confirm the change is visible and working. A passing static test is not proof (see Guards).
@@ -76,15 +76,27 @@ Stop rules:
 
 ## Season calendar
 
-Start substantial work **60–90 days before demand**, aiming to land it 4–6 weeks early when feasible. Maintain the tools visitors need today. Recheck the [planning windows](../benchmarks/seasonal-investment.json) monthly against search demand and current source notices. They describe when to invest, never opening dates, weather or a traffic forecast.
+Run `node scripts/growth-next.cjs` each week and when local conditions change. Start substantial work **60–90 days before demand** and aim to land it 4–6 weeks early. The [planning windows](../benchmarks/seasonal-investment.json) repeat every year. They are working assumptions about demand. Always verify actual local conditions, schedules and source coverage.
 
-| Share of discretionary effort | Winter | Gardening | Freighters | Other spring outdoors | Revenue measurement and yield |
-| --- | ---: | ---: | ---: | ---: | ---: |
-| December–January | 40% | 30% | 15% | 5% | 10% |
-| February | 20% | 35% | 25% | 15% | 5% |
-| March–April | 5% | 25% | 35% | 30% | 5% |
+1. **Serve current visitors.** Inspect `weekly.current` and upcoming changes through the next six days. Check the live decision on mobile. Repair incidents first. In the last 14 days of a window, favor small repairs and record what to revisit. A shipped item can appear under `revisit` for a new season without reopening the PR.
+2. **Prepare the next decision.** Compare `weekly.prepare` with current demand. Look at `startNow` for windows 60–90 days away. Between 43 and 59 days continue preparation. Finish 28–42 days ahead, then check readiness. An empty list leaves effort available for other evidence. For example, finish fall color while beach comparisons are still in use. Start snow work while people are choosing fall drives.
+3. **Recheck timing.** At each review, check local notices, field evidence, recent releases and weekly search and usage. A warm fall or late thaw can change the decision at one location. Let two corroborating weeks change research order. Treat a single spike as a reason to inspect current service. Keep private comparisons private. A confirmed incident, name risk or a stronger supported revenue case takes precedence.
+4. **Choose one improvement.** Verify the live owner and open PRs. Preserve the outcome measure from the queue. Reassess at the next weekly review, even within the same month. Continue an active change unless the evidence justifies moving it.
 
-Use these as starting allocations across a month, never as quotas, revenue shares or eligibility overrides. Review effort already spent across areas. For example, `node scripts/growth-next.cjs 2026-12-15 '{"winter":3,"garden":1}'` shows remaining priorities after those effort days. The largest shortfall against the mix after one more day leads research. Without effort input, start with the largest share. Ignore claimed, completed and blocked work. Check live PRs before claiming. In May–November use the full calendar below and current evidence without carrying the winter split forward.
+| Discretionary effort | Winter | Gardening | Freighters | Spring | Summer | Fall | Revenue measurement and yield |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| December–January | 40% | 30% | 15% | 5% | 0% | 0% | 10% |
+| February | 20% | 35% | 25% | 15% | 0% | 0% | 5% |
+| March–April | 5% | 25% | 35% | 30% | 0% | 0% | 5% |
+| May | 0% | 25% | 25% | 15% | 30% | 0% | 5% |
+| June | 0% | 10% | 25% | 5% | 50% | 5% | 5% |
+| July | 0% | 5% | 25% | 0% | 45% | 20% | 5% |
+| August | 0% | 5% | 20% | 0% | 30% | 40% | 5% |
+| September | 15% | 5% | 20% | 0% | 10% | 45% | 5% |
+| October | 30% | 0% | 20% | 0% | 0% | 45% | 5% |
+| November | 40% | 15% | 20% | 0% | 0% | 15% | 10% |
+
+These starting shares guide effort across a month. They do not reserve staff, predict revenue or establish eligibility. Review them monthly. For example, `node scripts/growth-next.cjs 2026-12-15 '{"winter":3,"garden":1}'` accounts for effort days already spent this month. The largest shortfall after one more day leads research. With no effort input the largest available share leads. Within a group, the focus window can shift the decision mid-month. Ignore claimed, completed and blocked work. Verify live ownership. Use the full inventory for exceptions and new evidence.
 
 Within an area, compare actual visitor friction, existing authority and differentiation, strength of evidence, implementation lead time and repeat-use potential. A stronger supported site contribution can change the order. If monetary evidence is missing, compare seasonal leads with the recurring-use and search lists. Inspect exact page and query over both periods by device, compare other URLs for that query, then check the live answer. Require persistent loss before treating overlap as harm. Near the end of a season, favor a small repair or reusable improvement. Limit late Christmas work to such cases. Never transfer a peak to future months.
 
