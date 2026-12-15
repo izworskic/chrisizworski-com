@@ -1095,6 +1095,10 @@
     state.updatedNote = `${state.sites.length.toLocaleString()} launches, ${trips.toLocaleString()} with float trips.` + (gen ? ' Launch list updated ' + new Date(gen).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }) + '; river readings are live from USGS.' : '');
     buildSearch();
     setupFinder();
+    // River guide entry points preselect the actual inventory river, not a generic statewide search.
+    const requestedRiver=new URLSearchParams(location.search).get('river');
+    if(requestedRiver&&state.rivers.has(requestedRiver)){const picker=$('finder-river');if(![...picker.options].some(o=>o.value===requestedRiver)){const o=document.createElement('option');o.value=requestedRiver;o.textContent=requestedRiver+' (0)';picker.append(o);}picker.value=requestedRiver;}
+
     const params = new URLSearchParams(location.search);
     const want = params.get('site');
     const wantRiver = params.get('river');
