@@ -3,7 +3,15 @@ let engine=null,state=null,geometryFailed=false,archive=null,saved=false;const s
 const fmt=new Intl.DateTimeFormat('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit',second:'2-digit',timeZone:'America/Detroit',timeZoneName:'short'});
 const node=(tag,t,cls)=>{const e=document.createElement(tag);if(t!==undefined)e.textContent=t;if(cls)e.className=cls;return e;};const setSave=()=>{save.setAttribute('aria-pressed',String(saved));save.textContent=saved?'Forget saved spot':'Remember this spot';};
 try{const k=localStorage.getItem(key);if(parkIds.includes(k)){select.value=k;saved=true;}}catch{}setSave();
-const spotButtons=[...document.querySelectorAll('[data-spot]')];for(const b of spotButtons)b.addEventListener('click',()=>{select.value=b.dataset.spot;select.dispatchEvent(new Event('change'));});
+const spotButtons=[...document.querySelectorAll('[data-spot]')];
+for(const b of spotButtons)b.addEventListener('click',()=>{
+  document.dispatchEvent(new CustomEvent('saginaw:focus-park',{detail:{id:b.dataset.spot}}));
+});
+document.addEventListener('saginaw:park-focused',e=>{
+  if(!parkIds.includes(e.detail?.id))return;
+  select.value=e.detail.id;
+  select.dispatchEvent(new Event('change'));
+});
 function updateSpot(){const id=select.value;by('passage-map-spot').dataset.livePark=id;for(const b of spotButtons)b.setAttribute('aria-pressed',String(b.dataset.spot===id));by('passage-spot-detail').textContent=notes[id];by('passage-spot-map').href='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(names[id]+', '+(id==='smith'?'Essexville':'Bay City')+', Michigan');}
 function render(){updateSpot();const box=by('passage-vessels'),focus=box.contains(document.activeElement)?document.activeElement.dataset.passageShip:null;box.replaceChildren();const q=engine&&state?engine.read(state,Date.now()):null;
  for(const k of ['bay','lower','middle','upper'])by('passage-'+k).textContent=q?.counts?String(q.counts[k]):'—';
