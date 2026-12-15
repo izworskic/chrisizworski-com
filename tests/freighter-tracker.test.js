@@ -8,10 +8,10 @@ const read = (file) => readFileSync(path.join(__dirname, "..", file), "utf8");
 test("Great Lakes ship tracker matches live search intent without changing the canonical", () => {
   const html = read("public/great-lakes-freighter-tracking/index.html");
 
-  assert.ok(html.includes("<title>Great Lakes Ship Tracker Live Now | Chris Izworski</title>"));
+  assert.ok(html.includes("<title>Great Lakes Ship Tracker Live Map | Chris Izworski</title>"));
   assert.ok(html.includes('<link rel="canonical" href="https://chrisizworski.com/great-lakes-freighter-tracking/">'));
   assert.ok(html.includes('id="freighter-tracker-answer"'));
-  assert.ok(html.includes("Track Great Lakes Freighters Live"));
+  assert.ok(html.includes("Great Lakes Ship Tracker"));
   assert.ok(html.includes('id="live-map"'));
   assert.ok(!html.includes('href="/advertise/"'));
 });
@@ -188,13 +188,13 @@ test("map-first tracker preserves ship search, evidence and local passage handof
   assert.ok(position('id="mapStatusText"') < position('id="freighterMap"'));
   assert.ok(position('id="freighterMap"') < position('id="ship-inspector"'));
   assert.ok(position('id="ship-inspector"') < position('class="watch-handoff"'));
-  assert.ok(position('class="watch-handoff"') < position('id="freighterNameSearch"'));
+  assert.ok(position('id="freighterNameSearch"') < position('id="freighterMap"'));
   assert.ok(position('id="freighterNameSearch"') < position('id="activity-grid"'));
   assert.ok(position('id="freighterVessels"') < position('id="freighterCredits"'));
   assert.match(html, /href="#live-map" data-growth-cta="freighter-hero-map"/);
   assert.match(html, /href="\/duluth-canal-park\/" data-track-tool="duluth-canal-park" data-placement="tracker-map-watch"/);
   assert.match(html, /Blue = reporting movement; amber = little or no movement; gray = speed unavailable/);
-  assert.match(html, /<meta name="description" content="Live Great Lakes freighter map from AIS\. Find any ship by name/);
+  assert.match(html, /<meta name="description" content="Where is that freighter\? Search the live Great Lakes ship map by name or MMSI/);
   assert.match(css, /\[data-analytics-page="great-lakes-freighter-tracker"\] \.hero-inner/);
 });
 

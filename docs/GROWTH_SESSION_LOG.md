@@ -1,3 +1,8 @@
+### 2026-12-15 | Great Lakes ship tracker
+
+- Improve the existing tracker for live-map and name lookup intent. Search and the map now share the opening screen. A selected report can lead to a nearby local watch.
+- [Decision, evidence and measurement](experience-briefs/freighter-tracker-20261215.md). Check exact-page clicks, impressions, CTR, rank, new relevant demand and confirmed ship selections at 7, 28 and 56 days. Keep private metrics out of the site. Search and commercial outcomes pending.
+
 ### 2026-12-15 | G-129 Michigan After Dark
 
 - Main #2370 (c2ef3f22) and national hub #135 (89747f27) and #136 (2ba35cae) merged after verification. Production check in Bay City confirmed the same end of darkness on the guide and meteor page, the selected region and local moon on the aurora page, and the comparison after a six-hour delay. The existing guide, state page, Moon tool and national meteor route each retain the analytics tag. No new search landing pages.

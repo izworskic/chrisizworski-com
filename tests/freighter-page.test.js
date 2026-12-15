@@ -24,7 +24,7 @@ test('first HTML answers ship name, position, destination, timestamp and source 
 });
 
 test('reports expire before the cache can push them beyond 30 minutes; empty is not no ships',()=>{
- const rendered=renderReports(html,feed([vessel({name:'OLD',seen:new Date(now-1800000).toISOString()}),vessel({name:'FUTURE',seen:new Date(now+61000).toISOString()}),vessel({name:'INVALID',seen:'bad'})]),now);
+ const rendered=renderReports(html,feed([vessel({name:'OLD',seen:new Date(now-1800000).toISOString()}),vessel({name:'CLOCK SKEW',seen:new Date(now+1000).toISOString()}),vessel({name:'FUTURE',seen:new Date(now+61000).toISOString()}),vessel({name:'INVALID',seen:'bad'})]),now);
  const seed=JSON.parse(rendered.match(/id="freighter-initial-reports">([\s\S]*?)<\/script>/)[1]);
  assert.deepEqual(seed.vessels,[]);
  assert.match(rendered,/No recent reports returned. This does not mean there are no ships/);
