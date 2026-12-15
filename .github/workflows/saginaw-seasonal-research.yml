@@ -1,0 +1,82 @@
+name: Saginaw seasonal AIS research batch
+on:
+  push:
+    branches:
+      - feat/saginaw-river-passage-intelligence-20261214
+    paths:
+      - 'research/saginaw-ais/batch-2025-v2.json'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  acquire:
+    strategy:
+      fail-fast: false
+      matrix:
+        block: [april, june, august, september, november, december]
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Acquire NOAA block
+        env:
+          BLOCK: ${{ matrix.block }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p extracts
+          export OUT="$PWD/extracts"
+          node -e 'const d=require("./research/saginaw-ais/batch-2025-v2.json").blocks[process.env.BLOCK];if(d.length!==7||d.some(x=>!/^2025-\d{2}-\d{2}$/.test(x)))throw Error("invalid fixed research dates");console.log(d.join("\n"))' | while read -r day; do
+            url="https://noaaocm.blob.core.windows.net/ais/csv2/csv2025/ais-${day}.csv.zst"
+            temp="$(mktemp -d)"
+            if curl --fail --silent --show-error --connect-timeout 15 --max-time 160 --max-filesize 400000000 --retry 1 -o "$temp/day.csv.zst" "$url"; then
+              if node scripts/extract-saginaw-noaa.mjs "$temp/day.csv.zst" "$temp/points.ndjson"; then
+                sha="$(sha256sum "$temp/day.csv.zst" | cut -d' ' -f1)"
+                node -e 'const [day,url,sha]=process.argv.slice(1);console.log(JSON.stringify({date:day,url,archiveSha256:sha}))' "$day" "$url" "$sha" > "$OUT/$day.source.json"
+                mv "$temp/points.ndjson" "$OUT/$day.ndjson"
+              else printf '%s extraction failed\n' "$day" >> "$OUT/${BLOCK}-failures.txt"; fi
+            else printf '%s download failed\n' "$day" >> "$OUT/${BLOCK}-failures.txt"; fi
+            rm -rf "$temp"
+          done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: saginaw-seasonal-${{ matrix.block }}
+          path: extracts/
+          if-no-files-found: error
+          retention-days: 30
+  aggregate:
+    needs: acquire
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: saginaw-seasonal-*
+          path: extracts
+          merge-multiple: true
+      - name: Analyze observed river movement
+        run: |
+          node --test tests/saginaw-historical-passage.test.js
+          mkdir -p artifacts
+          node scripts/analyze-saginaw-historical.cjs extracts artifacts/report.json research/saginaw-ais/batch-2025-v2.json
+          node -e 'const r=require("./artifacts/report.json");console.log("RESEARCH_PROVENANCE "+JSON.stringify(r.provenance));console.log("RESEARCH_EVENTS "+JSON.stringify(r.segments.map(({mmsi,crossings,stops,dwells,turns,intervals,visits,fixes,first,last,minMile,maxMile})=>({mmsi,crossings,stops,dwells,turns,intervals,visits,fixes,first,last,minMile,maxMile}))))'
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: saginaw-seasonal-report
+          path: artifacts/
+          if-no-files-found: error
+          retention-days: 30
