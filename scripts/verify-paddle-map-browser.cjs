@@ -224,6 +224,16 @@ async function logShot(page, name, fullPage) {
       const future=new Date(Date.now()+10*86400000).toLocaleDateString('en-CA',{timeZone:'America/Detroit'});
       await page.fill('#finder-date',future);await page.dispatchEvent('#finder-date','change');await page.click('#selected-weather');
       await page.waitForFunction(()=>/Outside the seven-day/.test(document.getElementById('selected-weather-result')?.textContent||''),null,{timeout:10000});
+      // Save an actual dated snapshot with the validated channel; download and reopen without network.
+      await page.click('#save-trip');
+      await page.waitForFunction(()=>document.getElementById('trip-save-status')?.textContent.includes('Trip saved'),null,{timeout:10000});
+      const downloadPromise=page.waitForEvent('download');
+      await page.click('#download-trip');const downloaded=await downloadPromise;
+      const offlinePath=path.join(out,'fixture-offline-itinerary.html');await downloaded.saveAs(offlinePath);
+      const exported=fs.readFileSync(offlinePath,'utf8');
+      check(exported.includes('Fixture B')&&exported.includes('44.60000, -84.58000')&&exported.includes('6 vehicle-only spaces')&&exported.includes('Saved channel outline')&&!/<script|<img/i.test(exported),'offline export contains source-backed trip and no remote runtime');
+      await page.click('#bucket-trip');
+      await page.waitForFunction(()=>document.getElementById('trip-save-status')?.textContent.includes('bucket list'),null,{timeout:10000});
       weatherOutage=true;
       await page.locator('.trip-to[data-to="C"]').click();
       await page.waitForFunction(()=>document.getElementById('route-status')?.dataset.state==='ready'&&document.getElementById('selected-float')?.textContent.includes('Fixture C'),null,{timeout:20000});
@@ -235,6 +245,21 @@ async function logShot(page, name, fullPage) {
       await page.click('#back-rivers');
       check(!(await page.locator('#route-status').isVisible()),'geometry fixture clears route status on back');
       report.geometryFixture='rendered bent trace, switched take-out and cleared selection';
+      await page.goto(base+'trips/',{waitUntil:'domcontentloaded'});
+      await page.waitForFunction(()=>document.getElementById('library-status')?.textContent.includes('1 saved trip'),null,{timeout:10000});
+      await page.selectOption('#trip-filter','bucket');
+      check((await page.locator('#trip-list').textContent()).includes('Fixture B'),'bucket trip persisted after navigation');
+      await page.click('#enable-offline');
+      await page.waitForFunction(()=>document.getElementById('offline-status')?.textContent.includes('Offline library ready'),null,{timeout:20000});
+      await ctx.setOffline(true);await page.reload({waitUntil:'domcontentloaded'});
+      await page.waitForFunction(()=>document.getElementById('library-status')?.textContent.includes('1 saved trip'),null,{timeout:15000});
+      await page.locator('#trip-list summary').click();
+      check((await page.locator('#trip-list').textContent()).includes('Historical snapshot, not live conditions'),'offline saved snapshot labeled');
+      await page.locator('#trip-list select').selectOption('completed');
+      await page.waitForFunction(()=>document.querySelector('#trip-list select')?.value==='completed');
+      await page.click('#clear-trips');await page.locator('#confirm button[value=confirm]').click();
+      await page.waitForFunction(()=>document.getElementById('library-status')?.textContent.includes('0 saved trips'));
+      await ctx.setOffline(false);report.offlineFixture='save/export/bucket list, offline reload, completion and clear';
       await ctx.close();
     }
 

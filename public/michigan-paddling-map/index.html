@@ -20,7 +20,7 @@
 <meta name="twitter:image" content="https://chrisizworski.com/assets/visual-discovery/michigan-paddling-map-social.jpg">
 <meta name="google-adsense-account" content="ca-pub-8222782620788075">
 <link rel="stylesheet" href="/vendor/leaflet/leaflet.css">
-<link rel="stylesheet" href="/michigan-paddling-map/styles.css?v=20261214-13">
+<link rel="stylesheet" href="/michigan-paddling-map/styles.css?v=20261214-14">
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[
 {"@type":"WebSite","@id":"https://chrisizworski.com/#website","url":"https://chrisizworski.com/","name":"Chris Izworski","publisher":{"@id":"https://chrisizworski.com/#person"}},
 {"@type":"Person","@id":"https://chrisizworski.com/#person","name":"Chris Izworski","url":"https://chrisizworski.com/"},
@@ -41,7 +41,8 @@
 <script defer src="/assets/visitor-map-links.js"></script>
 <script defer src="/assets/paddle-river-read.js?v=20261214-1"></script>
 <script defer src="/assets/paddle-float-planner.js?v=20261214-6"></script>
-<script defer src="/michigan-paddling-map/app.js?v=20261214-14"></script>
+<script defer src="/michigan-paddling-map/trips/library.js"></script>
+<script defer src="/michigan-paddling-map/app.js?v=20261214-15"></script>
 </head>
 <body class="paddle-map" data-tool-id="michigan-paddling-map">
 <a class="skip-link" href="#trip-finder">Skip to trip planning</a>
@@ -54,11 +55,12 @@
 <p class="eyebrow">Michigan field atlas <span class="atlas-edition"> / Waterways</span></p>
 <h1>Michigan Paddling Map</h1>
 <p class="lede">Find your stretch of river. Plan the float, check the water and arrange the shuttle.</p>
-<nav class="atlas-nav" aria-label="Paddling atlas sections"><a href="#trip-finder">Find a float</a><a href="#map">Explore map</a><a href="#river-conditions">River conditions</a></nav>
+<nav class="atlas-nav" aria-label="Paddling atlas sections"><a href="#trip-finder">Find a float</a><a href="#map">Explore map</a><a href="#river-conditions">River conditions</a><a href="/michigan-paddling-map/trips/" id="my-trip-link">My trips</a></nav>
 </div>
 <noscript><p class="note">This map needs JavaScript. The launch data comes from the Michigan DNR and OpenStreetMap, and river levels from USGS; the sources are listed below.</p></noscript>
 </section>
 
+<section class="trip-return" id="trip-return" hidden aria-label="Saved paddling trips"><strong id="trip-return-count"></strong><a href="/michigan-paddling-map/trips/">Open my trip library →</a></section>
 <section class="trip-finder" id="trip-finder" aria-labelledby="finder-heading">
   <div class="finder-intro"><div><p class="eyebrow">01 / Plan a float</p><h2 id="finder-heading">Where do you want to paddle?</h2></div><a class="map-jump" href="#map" id="map-jump">Browse map ↓</a></div>
   <form id="finder-form" class="finder-form">

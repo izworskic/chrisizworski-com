@@ -720,6 +720,43 @@
     });
   }
 
+  const TL=window.PaddleTripLibrary;
+  let savedTrips=[],libraryAvailable=false,tripSaveMessage='';
+  async function refreshTripLibrary(){
+    if(!TL)return;
+    try{savedTrips=await TL.list();libraryAvailable=true;const count=savedTrips.length;$('trip-return').hidden=!count;$('trip-return-count').textContent=count+' saved '+(count===1?'float':'floats')+' on this device';$('my-trip-link').textContent=count?'My trips ('+count+')':'My trips';}
+    catch(_){libraryAvailable=false;}
+  }
+  function makeTripSnapshot(s,t,raw,entry,leg,status){
+    const d=planning(),p=FP.datePlan(s,t,raw.km/1.609344,d.date,d.time);if(!p)throw Error('Choose a valid date and start time.');
+    const w=selectedWeatherCache.get(planKey(s,t,p)),r=state.selectedRead,g=gaugeFor(s);
+    return TL.snapshot({from:{...s,name:siteName(s)},to:{...t,name:siteName(t)},river:s.water?.name||entry.river||'Michigan river',date:d.date,time:d.time,miles:raw.km/1.609344,fast:hrs(leg.hours.fast),slow:hrs(leg.hours.slow),finish:'Estimated take-out '+clock(p.fastFinish)+'–'+clock(p.finish)+' ET; sunset '+clock(p.daylightEnd)+' ET.',daylight:daylightText(p),routeDate:entry.computedAt,status,logistics:FP.tripLogistics(s,t),hazards:Array.isArray(raw.hazards)?leg.hazards:null,geometry:selectedRoutePoints,weather:w&&Date.now()-w.at<20*60000?{text:weatherText(w.value),observedAt:w.value.updated?new Date(w.value.updated).toISOString():null}:null,flow:r?.flow?.state==='fresh'&&r.flow.at?{text:(r.band?.label||'No comparison')+' · '+(Number.isFinite(r.flow.cfs)?Math.round(r.flow.cfs)+' cfs':'')+' '+trendLine(trends[g?.id]?.value),observedAt:new Date(r.flow.at).toISOString(),gauge:g?.id,band:r.band?.key}:null});
+  }
+  function tripSaveHtml(s,t){
+    if(!TL)return '';
+    const d=planning(),id=TL.key(s.id,t.id,d.date,d.time),saved=savedTrips.find(x=>x.id===id);
+    let comparison='';
+    const read=state.selectedRead;
+    if(saved?.flow&&read?.flow?.state==='fresh'&&saved.flow.gauge===gaugeFor(s)?.id&&read.band?.key&&saved.flow.band!==read.band.key)comparison='Since saving: reference gauge changed from '+saved.flow.band+' to '+read.band.key+'.';
+    return '<section class="trip-save" aria-label="Save or download itinerary"><h4>Keep this trip</h4><div class="actions"><button type="button" class="btn primary" id="save-trip">'+(saved?'Update saved plan':'Save planned trip')+'</button><button type="button" class="btn" id="bucket-trip">Add to bucket list</button><button type="button" class="btn" id="download-trip">Download itinerary</button></div><p class="fine">Private on this device. Download an offline copy; live forecasts and maps require signal.</p><p class="note" id="trip-save-status" role="status">'+esc(tripSaveMessage||comparison||(saved?'This dated trip is in your library.':''))+'</p><a href="/michigan-paddling-map/trips/">My trip library →</a></section>';
+  }
+  function wireTripSave(s,t,raw,entry,leg){
+    if(!TL)return;
+    const action=async(status,download)=>{
+      const target=$('trip-save-status'),d=planning(),key=TL.key(s.id,t.id,d.date,d.time);
+      try{
+        const trip=makeTripSnapshot(s,t,raw,entry,leg,status);
+        if(download){TL.download([trip]);if(target)target.textContent='Offline HTML itinerary prepared. Open it from your downloads.';return;}
+        await TL.save(trip);await refreshTripLibrary();
+        if(state.selected===s.id&&state.takeOut===t.id&&TL.key(s.id,t.id,planning().date,planning().time)===key){
+          tripSaveMessage=status==='bucket'?'Added to your bucket list.':'Trip saved on this device.';renderSelectedFloat();
+        }
+      }catch(e){if(target)target.textContent=e.message||'Could not save. Download the itinerary instead.';}
+    };
+    $('save-trip')?.addEventListener('click',()=>action('planned',false));
+    $('bucket-trip')?.addEventListener('click',()=>action('bucket',false));
+    $('download-trip')?.addEventListener('click',()=>action('planned',true));
+  }
   function renderSelectedFloat() {
     const el = $('selected-float');
     const s = state.byId[state.selected], t = state.byId[state.takeOut];
@@ -730,9 +767,10 @@
     if (!leg) return;
     const warning = !Array.isArray(raw.hazards) ? 'Obstacle inventory unknown.' : leg.hazards.length ? plural(leg.hazards.length, 'mapped obstacle') + ' — review each below; portage access is not verified.' : 'No obstacles recorded in the route data; unmapped obstacles may exist.';
     const endpoint = (site, role, cls) => '<span class="endpoint-dot '+cls+'" aria-hidden="true">'+(cls==='start'?'A':'B')+'</span><div><small>'+role+'</small><strong>'+esc(siteName(site))+'</strong><span class="fine">'+esc(ACCESS[site.publicAccess] || ACCESS.unknown)+'</span></div>';
-    el.innerHTML = '<p class="eyebrow">Selected float</p><h3>Your trip at a glance</h3><div class="float-endpoints">'+endpoint(s,'Put in','start')+endpoint(t,'Take out','end')+'</div><div class="float-stats"><div><strong>'+esc(leg.miles)+' mi</strong><small>River distance</small></div><div><strong>'+esc(hrs(leg.hours.fast))+'–'+esc(hrs(leg.hours.slow))+'</strong><small>Estimated paddling</small></div></div><p class="fine">'+esc(warning)+'</p><p class="fine" id="selected-route-status">'+esc(routeStatus)+'</p><a class="map-jump" href="#map">See your float on the map ↓</a>'+dateTripHtml(s,t,raw.km/1.609344)+logisticsHtml(s,t);
+    el.innerHTML = '<p class="eyebrow">Selected float</p><h3>Your trip at a glance</h3><div class="float-endpoints">'+endpoint(s,'Put in','start')+endpoint(t,'Take out','end')+'</div><div class="float-stats"><div><strong>'+esc(leg.miles)+' mi</strong><small>River distance</small></div><div><strong>'+esc(hrs(leg.hours.fast))+'–'+esc(hrs(leg.hours.slow))+'</strong><small>Estimated paddling</small></div></div><p class="fine">'+esc(warning)+'</p><p class="fine" id="selected-route-status">'+esc(routeStatus)+'</p><a class="map-jump" href="#map">See your float on the map ↓</a>'+dateTripHtml(s,t,raw.km/1.609344)+tripSaveHtml(s,t)+logisticsHtml(s,t);
     el.hidden = false;
     wireDateTrip(s,t,raw.km/1.609344);
+    wireTripSave(s,t,raw,entry,leg);
   }
 
   function showTakeOut(id, { fit = true } = {}) {
@@ -742,6 +780,7 @@
     clearTakeOut();
     shareFeedback=''; if($('panel-note')) $('panel-note').textContent='';
     state.takeOut = id;
+    tripSaveMessage='';
     putInMarker=endpointMarker(s,'A','Put-in','start');
     takeOutMarker=endpointMarker(t,'B','Take-out','finish');
     $('trip-map-key').hidden=false; $('map-fit-trip').hidden=false;
@@ -823,6 +862,8 @@
     let matches = [], shown = 0, hasRun = false, comparisonToken=0;
     const compare=$('compare-weather'),comparison=$('weather-comparison'),dateInput=$('finder-date'),timeInput=$('finder-start');
     dateInput.min=FP.dateKey(new Date());dateInput.value=FP.nextSaturday();
+    const restored=new URLSearchParams(location.search),savedDate=restored.get('date'),savedTime=restored.get('time');
+    if(savedDate&&savedTime&&FP.easternTime(savedDate,savedTime)){dateInput.value=savedDate;timeInput.value=savedTime;if(savedDate<dateInput.min)dateInput.min=savedDate;}
     function resetComparison(){comparisonToken++;comparison.hidden=true;comparison.replaceChildren();compare.disabled=false;}
     const inventory = {floats:state.floats,sitesById:state.byId};
     function optionsForCurrentFilters() {
@@ -897,7 +938,7 @@
     region.addEventListener('change',()=>{river.value='';optionsForCurrentFilters();runFinder();});
     for(const id of ['finder-hours','finder-public','finder-parking']) $(id).addEventListener('change',()=>{optionsForCurrentFilters();if(hasRun)runFinder();});
     river.addEventListener('change',()=>{if(hasRun)runFinder();});
-    function dateChanged(){if(hasRun)runFinder();else resetComparison();if(state.takeOut)renderSelectedFloat();}
+    function dateChanged(){tripSaveMessage='';if(hasRun)runFinder();else resetComparison();if(state.takeOut)renderSelectedFloat();}
     dateInput.addEventListener('change',dateChanged);timeInput.addEventListener('change',dateChanged);
     $('finder-saturday').addEventListener('click',()=>{dateInput.value=FP.nextSaturday();dateChanged();});
     compare.addEventListener('click',async()=>{
@@ -972,6 +1013,7 @@
   }
 
   async function start() {
+    refreshTripLibrary();
     state.map = L.map('map', { preferCanvas: true, zoomControl: true }).setView([44.6, -85.4], 6);
     const pane = state.map.createPane('floatRoutePane'); pane.id = 'float-route-pane'; pane.style.zIndex = '390'; pane.style.pointerEvents = 'none';
     L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 17, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors' }).addTo(state.map);
