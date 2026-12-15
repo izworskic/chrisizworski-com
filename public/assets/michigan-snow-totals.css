@@ -416,3 +416,12 @@ td.in{font-size:var(--v-type-18)}
 }
 #townResult{scroll-margin-top:118px}
 #townResult:focus-visible{outline:2px solid var(--v-accent-4);outline-offset:2px}
+.season-proof .proof-links{display:flex;flex-wrap:wrap;gap:0 18px}
+.season-proof .town-jump{display:none}
+@media(max-width:800px){
+  .season-proof .town-jump{display:inline-flex}
+  .proof-links a{font-size:.88rem}
+}
+/* A link in map attribution needs a cue other than its color. */
+#snowMap .leaflet-control-attribution{background:#fff;color:var(--v-ink)}
+#snowMap .leaflet-control-attribution a{color:var(--v-accent-5);text-decoration:underline;text-underline-offset:2px}
