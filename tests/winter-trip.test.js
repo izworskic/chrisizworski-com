@@ -24,7 +24,7 @@ test('shipped catalog follows source rosters and original guide anchors',async()
   assert.equal(new Set(catalog.map(p=>p.id)).size,catalog.length);
   assert.equal(catalog.filter(p=>p.mode==='xc').length,61);
   assert.equal(catalog.filter(p=>p.mode==='downhill').length,17);
-  assert.equal(catalog.filter(p=>p.mode==='fish').length,8);
+  assert.equal(catalog.filter(p=>p.mode==='fish').length,9);
   for(const p of catalog){
     assert.ok(p.lat>41&&p.lat<49&&p.lon>-91&&p.lon<-82);
     assert.ok(town.has(p.near.toLowerCase()),p.near);

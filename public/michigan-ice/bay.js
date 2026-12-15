@@ -1,4 +1,4 @@
-// The same report is embedded in the statewide picker and the Saginaw page.
+// The same report is embedded in the statewide picker and each regional page.
 // Reuse the water chart that feeds the map. Keep each station independent.
 import {BAYS,bayReadings} from './bay-readings.mjs';
 import {stamp,label,day} from '../assets/winter-trip-core.mjs';
@@ -16,11 +16,15 @@ const wire=async url=>{
 const chartUrl=id=>'/api/ice-now?region='+id;
 const historyUrl=id=>'/api/ice?view=bay&region='+id;
 const windUrl=id=>'/api/buoy/'+BAYS[id].buoy;
-const page=id=>'/michigan-ice/?ice-region='+id+'#bay-report';
+const page=id=>BAYS[id].url+'#bay-report';
+const mapLink=b=>b.lake?'<button type="button" data-bay="map">See ice map</button>':
+  '<a href="https://www.michigan.gov/dnr/things-to-do/fishing/where/inland-lake-maps/counties/'+b.county+'-county">DNR lake maps</a>';
+const climateName=b=>b.climateName||b.land;
+const area={huron:'Lake Huron',michigan:'Lake Michigan',stclair:'Southeast Michigan'};
 const pattern={cold:'Stayed at or below freezing',cross:'Reached both sides of freezing',mild:'Stayed above freezing'};
 const windText=w=>w.mph+' mph'+(w.from?' from '+w.from:w.mph?' · direction unknown':'');
 const track=name=>{try{window.gtag?.('event','ice_bay_'+name,{page_location:location.origin+location.pathname,page_referrer:''})}catch{}};
-let slug,data,version=0,more=false,chosen,refreshed,signature,others;
+let slug,data,version=0,more=false,chosen,refreshed,signature,others,peers;
 function openReport(id,task){
   version++;
   const ticket=version;
@@ -30,28 +34,30 @@ function openReport(id,task){
   chosen=null;more=false;others={};data={};signature='';
   refreshed=Date.now();
   const b=BAYS[slug];
-  root.innerHTML=`<div class="br-head"><div><span>Lake Huron · Ice fishing</span>
+  peers=b.peers.slice();
+  root.innerHTML=`<div class="br-head"><div><span>${area[b.lake]||'Inland Michigan'} · Ice fishing</span>
     <h2 id="bay-name">${b.name}</h2></div><button type="button" data-bay="refresh">Refresh</button></div>
-    <p class="br-limit"><strong>Ice thickness and strength are unknown.</strong> Confirm conditions locally. No chart can clear a route onto the ice.</p>
+    <p class="br-limit"><strong>Ice thickness and strength are unknown.</strong> Confirm conditions locally. ${b.lake?'No chart can clear a route onto the ice.':'No Great Lakes ice chart covers this inland lake.'}</p>
     <div id="br-answers" aria-live="polite"></div>
-    <div class="br-actions"><button type="button" data-bay="map">See bay map</button>
+    <div class="br-actions">${mapLink(b)}
     <a href="#winter-trip">Plan a fishing day</a>
-    <button type="button" data-bay="compare" aria-expanded="false" aria-controls="br-other">Compare three bays</button></div>
+    <button type="button" data-bay="compare" aria-expanded="false" aria-controls="br-other">Compare waters</button></div>
     <div id="br-other" hidden></div>
     <div id="br-forecast"></div><div id="br-days"></div>
     <p class="br-context">${b.detail}</p>
     <details class="br-sources"><summary>Local sources and limits</summary>
-    <p>USNIC chart samples describe surface cover. No sample represents a launch. The air record comes from ${b.land} (${b.airport}). Directions show where wind comes from. Weather cannot tell you how ice is moving.</p>
+    <p>${b.lake?'USNIC chart samples describe surface cover. No sample represents a launch.':'The DNR maps show geography. Local ice cover is unknown.'} Daily temperatures come from ${climateName(b)} (${b.climate||b.airport}). Airport wind comes from ${b.land} (${b.airport}). Directions show where wind comes from. Weather cannot tell you how ice is moving.</p>
     <p>Ask a guide or bait shop when and where someone last checked ice. Michigan fishing reports may pause between seasons.</p>
-    <a href="https://www.ndbc.noaa.gov/station_page.php?station=${b.buoy.toLowerCase()}">${b.station} station</a>
+    ${b.buoy?`<a href="https://www.ndbc.noaa.gov/station_page.php?station=${b.buoy.toLowerCase()}">${b.station} station</a>`:''}
+    <a href="https://www.weather.gov/wrh/timeseries?site=${b.airport}">${b.airport} weather</a>
     <a href="https://forecast.weather.gov/MapClick.php?lat=${b.lat}&amp;lon=${b.lon}">NWS local forecast</a>
     <a href="https://www.michigan.gov/dnr/things-to-do/fishing/weekly">DNR fishing reports</a>
     <a href="https://www.michigan.gov/dnr/education/safety-info/ice-safety">DNR ice guidance</a>
-    <a href="${page(id)}">Link to this bay</a></details>`;
+    <a href="${page(id)}">Link to this water</a></details>`;
   const active=bayReadings(id,{});
   paint();
   if(!active)return;
-  for(const [key,request] of Object.entries({ice:task||wire(chartUrl(id)),weather:wire(historyUrl(id)),wind:wire(windUrl(id))})){
+  for(const [key,request] of Object.entries({ice:task||wire(chartUrl(id)),weather:wire(historyUrl(id)),wind:b.buoy?wire(windUrl(id)):Promise.resolve(null)})){
     request.then(result=>{
       if(ticket!==version)return;
       data[key]=result;paint();
@@ -66,16 +72,28 @@ function cover(view){
   return `<strong>${esc(c.rangeLabel)}</strong><small>At ${c.samplesMatched} of ${c.samplesExpected} samples · USNIC · ${stamp(c.validAt)}</small>
     <div class="br-sectors">${sectors}</div>`;
 }
+function inland(view){
+  if(data.weather===undefined)return 'Checking daily highs and lows…';
+  const recorded=view.week.filter(r=>r.state);
+  const d=recorded.at(-1),prior=recorded.at(-2);
+  if(!d)return 'No complete high and low at '+climateName(BAYS[slug])+' in the past week.';
+  const delta=prior&&view.week.indexOf(d)===view.week.indexOf(prior)+1?d.low-prior.low:null;
+  const change=delta===null?'':delta===0?'The low was unchanged.':
+    'The low was '+Math.abs(delta)+'°F '+(delta>0?'warmer':'colder')+' than on '+shortDay(prior.date)+'.';
+  const gap=d!==view.week.at(-1)?' Yesterday’s record is incomplete.':'';
+  return `<strong>${d.low}–${d.high}°F</strong><small>${climateName(BAYS[slug])} · ${shortDay(d.date)}</small>
+    <p>${pattern[d.state]}. ${change}${gap}</p>`;
+}
 function windReport(view){
   const w=view.wind,b=BAYS[slug];
-  if(data.wind===undefined)return 'Checking '+b.station+'…';
-  if(!w)return data.weather===undefined?'Checking nearby airport…':'No reliable recent wind observation from '+b.station+' or '+b.land+'.';
+  if(b.buoy&&data.wind===undefined)return 'Checking '+b.station+'…';
+  if(!w)return data.weather===undefined?'Checking nearby airport…':'No reliable recent wind observation from '+(b.buoy?b.station+' or ':'')+b.land+'.';
   return `<strong>${windText(w)}</strong><small>${w.gust!==null?'Gust '+w.gust+' mph · ':''}${w.source} · ${stamp(w.at)}</small>
     ${w.earlier?'<p>At '+stamp(w.earlier.at)+' the wind was '+windText(w.earlier)+'.</p>':''}
-    <p>${w.offWater?'Airport reading on land. '+b.station+' has no reliable recent wind.':'Wind at the station can differ from your shoreline.'}</p>`;
+    <p>${w.offWater?'Airport reading on land. '+(b.buoy?b.station+' has no reliable recent wind.':'Wind over the lake may differ.'):'Wind at the station can differ from your shoreline.'}</p>`;
 }
 function forecast(f){
-  if(!f)return '<p>'+(data.ice===undefined?'Checking the local forecast…':'No current hourly forecast for this bay.')+'</p>';
+  if(!f)return '<p>'+(data.ice===undefined?'Checking the local forecast…':'No current hourly forecast here.')+'</p>';
   const change=f.turn?'Air '+(f.turn.temp>32?'rises above':'returns to or below')+' 32°F around '+clock(f.turn.t)+'.':'';
   const title=f.count?f.thaw+' of '+f.count+' forecast hours above 32°F':'Air temperature unavailable';
   return `<h3>${title}</h3><p>${change} ${f.count<24?'Partial data. Missing hours stay unknown.':''}</p>
@@ -87,7 +105,7 @@ function forecast(f){
 function week(rows){
   if(data.weather===undefined)return '<p>Checking station history…</p>';
   const recorded=rows.filter(r=>r.state);
-  if(!recorded.length)return '<p>Seven-day air history unavailable at '+BAYS[slug].land+'.</p>';
+  if(!recorded.length)return '<p>Seven-day air history unavailable at '+climateName(BAYS[slug])+'.</p>';
   const id=chosen||recorded.at(-1).date;
   const scale=46/Math.max(8,...rows.flatMap(r=>r.state?[Math.abs(32-r.high),Math.abs(32-r.low)]:[]));
   const parts=rows.map(r=>{
@@ -102,7 +120,7 @@ function week(rows){
   });
   return `<div class="br-week"><div><span class="br-tag">Last seven days · Station air</span>
     <h3>${recorded.filter(r=>r.high>32).length} of ${recorded.length} recorded days above 32°F</h3>
-    <p>${BAYS[slug].land} · ACIS · ${shortDay(rows[0].date)} to ${shortDay(rows.at(-1).date)}</p>
+    <p>${climateName(BAYS[slug])} · ACIS · ${shortDay(rows[0].date)} to ${shortDay(rows.at(-1).date)}</p>
     <small>Daily highs and lows. The dashed line marks freezing. Select a day for details.</small></div>
     <div><div class="br-chart">${parts.join('')}</div><div class="br-day" role="status"></div></div></div>`;
 }
@@ -123,7 +141,7 @@ function paint(){
     answers.textContent='Outside the November–March reporting season. Check local sources for conditions.';
     days.replaceChildren();root.querySelector('#br-forecast').replaceChildren();root.querySelector('.br-actions').hidden=true;root.querySelector('#br-other').hidden=true;return;
   }
-  answers.innerHTML=`<div class="br-pair"><div><span class="br-tag">Surface cover</span>${cover(view)}</div>
+  answers.innerHTML=`<div class="br-pair"><div><span class="br-tag">${BAYS[slug].lake?'Surface cover':'Latest daily air report'}</span>${BAYS[slug].lake?cover(view):inland(view)}</div>
     <div><span class="br-tag">Observed wind</span>${windReport(view)}</div></div>
     `;
   root.querySelector('#br-forecast').innerHTML=`<div class="br-forecast"><span class="br-tag">Next 24 hours</span>${forecast(view.forecast)}</div>`;
@@ -133,17 +151,45 @@ function paint(){
   }
   if(more)compare();
 }
+// Start with two relevant neighbors. Fetch other waters only on a selection.
+// Keep the controls mounted while responses arrive to retain keyboard focus.
 function compare(){
-  root.querySelector('#br-other').innerHTML='<p>Each row uses its own chart and forecast. Check dates before comparing.</p>'+
-    Object.entries(BAYS).map(([id,b])=>{
-      const packet=id===slug?data.ice:others[id];
-      const view=bayReadings(id,{ice:packet});
-      const f=view?.forecast,c=view?.chart;
-      return `<div><a href="${page(id)}">${b.name} →</a>
-        <span>${packet===undefined?'Checking…':c?esc(c.rangeLabel)+' · '+c.samplesMatched+'/'+c.samplesExpected+' samples · '+stamp(c.validAt):'Cover unknown'}</span>
-        <span>${f?.count?f.thaw+'/'+f.count+' h above 32°F · NWS '+stamp(f.issued):'Air forecast unknown'}</span></div>`;
-    }).join('');
+  const box=root.querySelector('#br-other');
+  if(!box.querySelector('select')){
+    box.innerHTML='<p>Compare surface cover, hours above freezing and peak wind over the next 24 hours. All times Eastern.</p>'+
+      peers.map((id,i)=>`<label>Water ${i+2}<select data-peer="${i}">${Object.entries(BAYS)
+        .filter(([k])=>k!==slug).map(([k,b])=>`<option value="${k}" ${k===id?'selected':''}>${b.name}</option>`).join('')}</select></label>`).join('')+
+      '<section aria-live="polite" aria-label="Selected water comparison"></section>';
+  }
+  for(const select of box.querySelectorAll('select')){
+    for(const item of select.options)item.disabled=peers.includes(item.value)&&item.value!==select.value;
+  }
+  box.querySelector('section').innerHTML=[slug,...peers].map(id=>{
+    const packet=id===slug?data.ice:others[id],b=BAYS[id];
+    const view=bayReadings(id,{ice:packet});
+    const f=view?.forecast,c=view?.chart;
+    return `<div><a href="${page(id)}">${b.name} →</a>
+      <span>${!b.lake?'Inland · No ice chart':packet===undefined?'Checking…':c?esc(c.rangeLabel)+' · '+c.samplesMatched+'/'+c.samplesExpected+' samples · '+stamp(c.validAt):'Cover unknown'}</span>
+      <span>${packet===undefined?'Checking…':f?.count?f.thaw+'/'+f.count+' h above 32°F':'Air forecast unknown'}
+        ${f?`<small>${f.peak?'Peak '+windText(f.peak)+' · '+clock(f.peak.t):'Peak wind unknown'}</small>
+          <small>NWS issued ${stamp(f.issued)}</small>`:''}</span></div>`;
+  }).join('');
+  const ticket=version;
+  for(const id of peers)if(!Object.hasOwn(others,id)){
+    others[id]=undefined;
+    wire(chartUrl(id)).then(packet=>{
+      if(version!==ticket)return;
+      others[id]=packet;if(more&&peers.includes(id))compare();
+    });
+  }
 }
+root.addEventListener('change',e=>{
+  const {value,dataset}=e.target;
+  if(!more||!['0','1'].includes(dataset.peer)||!Object.hasOwn(BAYS,value)||value===slug||peers.includes(value))return;
+  peers[Number(dataset.peer)]=value;
+  track('compare_change');
+  compare();
+});
 root.addEventListener('click',e=>{
   const button=e.target.closest('button');
   if(!button)return;
@@ -166,14 +212,6 @@ root.addEventListener('click',e=>{
     root.querySelector('#br-other').hidden=!more;
     if(!more)return;
     compare();
-    const ticket=version;
-    for(const id of Object.keys(BAYS))if(id!==slug&&!(id in others)){
-      others[id]=undefined;
-      wire(chartUrl(id)).then(packet=>{
-        if(version!==ticket)return;
-        others[id]=packet;if(more)compare();
-      });
-    }
   }
 });
 let first=true;

@@ -52,12 +52,14 @@ async function checkWaters(browser,log) {
    window.gtag=(type,name,detail)=>window.measurements.push({name,detail});
   });
   let charts=0,unblock;
+  const requested=[];
   const coldReady=new Promise(resolve=>{unblock=resolve;});
   await page.route('**/*',async route=>{
    const u=new URL(route.request().url());
    if(u.hostname!=='127.0.0.1')return route.abort();
    if(u.pathname==='/api/ice-now'){
-    charts++;
+    if(u.searchParams.has('region'))requested.push(u.searchParams.get('region'));
+    else charts++;
     const d=data(true);
     for(const row of Object.values(d.observed.regions)){
      row.validAt='2026-12-14T22:08:33Z';
@@ -72,7 +74,7 @@ async function checkWaters(browser,log) {
     return route.fulfill(asJSON({...cold,cold:[
      {slug:'houghton-lake',station:'KHTL',latestDate:'2026-12-14',afdd:62,normal:71,normalYears:10,change72h:15},
      {slug:'saginaw-bay',station:'KMBS',latestDate:'2026-12-14',afdd:0,normal:36,normalYears:10,change72h:-4},
-     {slug:'burt-mullett',station:'KAPN',latestDate:'2026-12-01',afdd:700,normal:36,normalYears:10}
+     {slug:'burt-mullett',station:'KPLN',latestDate:'2026-12-01',afdd:700,normal:36,normalYears:10}
     ]}));
    }
    if(u.pathname.startsWith('/api/'))return route.abort();
@@ -84,7 +86,7 @@ async function checkWaters(browser,log) {
   const shot=state=>page.screenshot({path:path.join(out,'water-'+state+'-'+width+'.png')});
   await page.goto(hub,{waitUntil:'domcontentloaded'});
   await pick('saginaw-bay').waitFor();
-  assert.equal(await page.locator('button[data-water]').count(),8);
+  assert.equal(await page.locator('button[data-water]').count(),9);
   assert.ok(await page.locator('#water-picker').evaluate(el=>el.getBoundingClientRect().bottom<=innerHeight));
   await pick('saginaw-bay').click();
   await reading.getByText(/7 of 8 points/).waitFor({timeout:5000});
@@ -109,7 +111,7 @@ async function checkWaters(browser,log) {
   await pick('little-bay-de-noc').click();
   assert.match(await reading.innerText(),/Local ice cover unknown/);
   assert.doesNotMatch(await reading.innerText(),/1\/10|°F-days/);
-  await pick('burt-mullett').click();
+  await pick('burt-lake').click();
   assert.doesNotMatch(await reading.innerText(),/700/);
   assert.doesNotMatch(await page.locator('#row-burt-mullett').innerText(),/700/);
   assert.ok(await page.locator('#water-map').isHidden());
@@ -123,6 +125,7 @@ async function checkWaters(browser,log) {
   assert.equal((await counts()).filter(n=>n==='ice_water_pick').length,5);
   assert.deepEqual(await page.evaluate(()=>window.measurements.map(m=>m.name).filter(n=>n.startsWith('ice_chart_'))),
     ['ice_chart_pick','ice_chart_seen','ice_chart_pick','ice_chart_pick']);
+  assert.ok(requested.includes('burt-lake')&&!requested.includes('mullett-lake'),'only selected inland lake requested');
   assert.equal(charts,1,'choosing waters reuses the hub chart response');
   assert.doesNotMatch(await page.evaluate(()=>JSON.stringify(window.measurements)),/saginaw|houghton|KHTL|KMBS/i);
   await shot('inland');
@@ -135,6 +138,22 @@ async function checkWaters(browser,log) {
    assert.equal(await pick('houghton-lake').getAttribute('aria-pressed'),'true');
    await page.locator('#water-save').click();
    assert.equal(await page.evaluate(key=>localStorage.getItem(key),savedKey),null);
+   await pick('burt-lake').click();
+   await page.getByRole('heading',{name:'Burt Lake',level:2,exact:true}).first().waitFor();
+   assert.equal(await page.locator('#bay-report [data-bay=map]').count(),0);
+   await page.locator('#bay-report [data-bay=compare]').click();
+   await page.selectOption('#br-other [data-peer="0"]','little-bay-de-noc');
+   assert.equal(await page.locator('#br-other section a').count(),3);
+   assert.ok(await page.locator('#br-other section').getByText(/Little Bay de Noc/).isVisible());
+   await pick('mullett-lake').click();
+   assert.equal(await page.locator('#bay-name').innerText(),'Mullett Lake');
+   assert.match(await page.locator('#water-full').getAttribute('href'),/burt-mullett.html\?ice-region=mullett-lake/);
+   await page.locator('#bay-report a[href="#winter-trip"]').click();
+   await page.locator('#winter-trip form').waitFor();
+   assert.equal(await page.locator('#winter-trip [name=pick]').inputValue(),'fish-mullett-lake');
+   await page.locator('.wt-water').waitFor();
+   assert.match(await page.locator('.wt-water').innerText(),/Mullett Lake/);
+   assert.match(await page.locator('.wt-water').innerText(),/No regional ice chart/);
    await pick('grand-traverse-bay').click();
    await page.locator('#water-map').click();
    assert.equal(await page.locator('#ice-ex-region').inputValue(),'grand-traverse-bay');
@@ -522,7 +541,10 @@ async function run(){
   assert.equal(await staticPage.locator('#typical-freeze-table tbody tr').count(),28);
   assert.match(await staticPage.locator('#typical-freeze-section').textContent(),/Not current ice conditions/);
   assert.match(await staticPage.locator('#sanford-climatology-note').textContent(),/May 8, 2026/);
-  assert.equal(await staticPage.locator('#water-picker a[href*="/regions/"]').count(),6);
+  const links=await staticPage.locator('#water-picker a[href*="/regions/"]').evaluateAll(nodes=>nodes.map(a=>a.href));
+  assert.equal(links.length,7);
+  assert.equal(new Set(links.map(link=>new URL(link).pathname)).size,6);
+  assert.ok(links.some(link=>link.includes('ice-region=mullett-lake')));
   assert.ok(await staticPage.locator('#water-picker').evaluate(el=>el.getBoundingClientRect().bottom<=innerHeight));
   await staticPage.screenshot({path:path.join(out,'water-nojs-390.png')});
   await staticPage.close();

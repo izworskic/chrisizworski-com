@@ -1,14 +1,8 @@
 // All calendar boundaries are Michigan-local. A chart, a wind observation and
 // a forecast can fail independently. None of them measures on-ice conditions.
 import {day,offset,fresh} from '../assets/winter-trip-core.mjs';
-export const BAYS={
-  'saginaw-bay':{name:'Saginaw Bay',buoy:'SBLM4',station:'Saginaw Bay Light',airport:'KMBS',land:'MBS International',lat:43.76,lon:-83.86,
-    detail:'The inner bay and the water out toward Lake Huron can have different cover. A chart cannot resolve a crack between shore and your fishing spot.'},
-  'tawas-bay':{name:'Tawas Bay',buoy:'TAWM4',station:'Tawas Point',airport:'KOSC',land:'Oscoda–Wurtsmith',lat:44.27,lon:-83.50,
-    detail:'These samples are inside Tawas Bay. Conditions beyond Tawas Point on open Lake Huron can be different.'},
-  'thunder-bay':{name:'Thunder Bay · Alpena',buoy:'TBIM4',station:'Thunder Bay Island',airport:'KAPN',land:'Alpena County Regional',lat:45.064,lon:-83.431,
-    detail:'The island station is exposed to Lake Huron. Its wind can differ from Alpena Harbor. The river mouth and small shoreline pockets are unresolved.'}
-};
+import {WATERS as BAYS} from './waters.mjs';
+export {BAYS};
 const hour=3600000;
 const dirs='N NNE NE ENE E ESE SE SSE S SSW SW WSW W WNW NW NNW'.split(' ');
 const between=(v,low,high)=>Number.isFinite(v)&&v>=low&&v<=high;
@@ -20,7 +14,7 @@ function observation(row,now){
     from:row.wind_spd>0?direction(row.wind_dir):null};
 }
 export function windAt(bay,packet,airport,now){
-  const rows=packet?.id===bay.buoy&&Array.isArray(packet.samples)?packet.samples.filter(r=>
+  const rows=bay.buoy&&packet?.id===bay.buoy&&Array.isArray(packet.samples)?packet.samples.filter(r=>
     between(r?.t,now-6*hour,now)&&between(r.wind_spd,0,80)).sort((a,b)=>b.t-a.t):[];
   const reading=observation(rows[0],now);
   // A motionless, directionless gauge for hours is ambiguous, especially
@@ -39,6 +33,7 @@ export function windAt(bay,packet,airport,now){
 export function weatherWeek(packet,slug,now){
   const today=day(now);
   const valid=packet?.ok===true&&packet.active===true&&packet.slug===slug&&packet.station===BAYS[slug].airport&&
+    (packet.climate||packet.station)===(BAYS[slug].climate||BAYS[slug].airport)&&
     packet.today===today&&Array.isArray(packet.days);
   return Array.from({length:7},(_,i)=>{
     const date=offset(today,i-7);
@@ -76,14 +71,16 @@ export function outlook(packet,slug,now){
   const thaw=hours.filter(h=>h.temp>32).length;
   if(!count&&!blocks.some(b=>b.winds))return null;
   const turn=hours.find((h,i)=>i&&h.temp!==null&&hours[i-1].temp!==null&&(h.temp>32)!==(hours[i-1].temp>32));
-  return {issued:f.issuedAt,blocks,count,thaw,turn};
+  // An incomplete series cannot establish the strongest wind of the day.
+  const peak=hours.every(h=>h.mph!==null)?hours.reduce((a,b)=>a.mph>=b.mph?a:b):null;
+  return {issued:f.issuedAt,blocks,count,thaw,turn,peak};
 }
 export function bayReadings(slug,{ice,wind,weather},now=Date.now()){
   const bay=BAYS[slug],month=Number(day(now).slice(5,7));
   if(!Object.hasOwn(BAYS,slug)||month>=4&&month<=10)return null;
   const ok=ice?.ok===true&&ice.iceSeason===true&&fresh(ice.generatedAt,3,now);
   const chart=ok&&ice.observed?.regions?.[slug];
-  const usable=chart?.slug===slug&&chart.scope==='local-bay'&&chart.available===true&&chart.supported===true&&
+  const usable=!!bay.lake&&chart?.slug===slug&&chart.scope==='local-bay'&&chart.available===true&&chart.supported===true&&
     chart.stale===false&&fresh(chart.validAt,48,now)&&typeof chart.rangeLabel==='string'&&chart.rangeLabel.trim()&&
     Number.isInteger(chart.samplesMatched)&&Number.isInteger(chart.samplesExpected)&&chart.samplesMatched>0&&
     chart.samplesMatched<=chart.samplesExpected;
