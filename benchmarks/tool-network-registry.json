@@ -5865,6 +5865,46 @@
       }
     },
     {
+      "id": "full-moon",
+      "name": "Full Moon Tonight: Will You See It?",
+      "canonical": "https://chrisizworski.com/full-moon/",
+      "aliases": [],
+      "kind": "focused-live-acquisition",
+      "cluster": "nature-night-sky",
+      "primaryIntent": "Full moon tonight and the next full moon for any U.S. town: moonrise time and direction, the NWS cloud forecast while the moon is up, names and dates, and historical clear-sky odds for each full moon",
+      "seasons": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "geographies": [
+        "united-states",
+        "global"
+      ],
+      "personas": [
+        "sky-watcher",
+        "photographer",
+        "family"
+      ],
+      "networkRole": "destination",
+      "searchTreatment": {
+        "status": "launch",
+        "note": "Owner-directed moon tool. Owns full moon tonight, next full moon, moonrise and full moon name intent; hands off aurora and meteor timing to their own tools."
+      },
+      "searchEvidence": {
+        "status": "not-measured"
+      }
+    },
+    {
       "id": "black-ice-tonight",
       "name": "Black Ice Tonight?",
       "canonical": "https://chrisizworski.com/black-ice-tonight/",

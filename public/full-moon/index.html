@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en-US">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Full Moon Tonight and Next Full Moon: Will You See It?</title>
+<meta name="description" content="Will clouds hide the moon tonight where you live? Moonrise time and direction, the next full moon's name and date, and your odds of a clear view.">
+<link rel="canonical" href="https://chrisizworski.com/full-moon/">
+<meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1">
+<meta name="theme-color" content="#101632">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Chris Izworski">
+<meta property="og:title" content="Full Moon Tonight and Next Full Moon: Will You See It?">
+<meta property="og:description" content="Moonrise, the next full moon's name and date, the cloud forecast for the hours the moon is up, and the odds of a clear view from history.">
+<meta property="og:url" content="https://chrisizworski.com/full-moon/">
+<meta property="og:image" content="https://chrisizworski.com/og-image.png">
+<meta property="og:image:alt" content="Chris Izworski seasonal tools">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Full Moon Tonight and Next Full Moon: Will You See It?">
+<meta name="twitter:description" content="Moonrise, the next full moon, the cloud forecast while the moon is up, and the odds of a clear view.">
+<meta name="twitter:image" content="https://chrisizworski.com/og-image.png">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<link rel="alternate" type="text/calendar" title="Full moons and lunar eclipses" href="/full-moon/full-moons.ics">
+<link rel="stylesheet" href="/assets/full-moon.css?v=20261214-v1">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Person",
+      "@id": "https://chrisizworski.com/#person",
+      "name": "Chris Izworski",
+      "url": "https://chrisizworski.com/",
+      "homeLocation": { "@type": "Place", "name": "Bay City, Michigan" }
+    },
+    {
+      "@type": "WebPage",
+      "@id": "https://chrisizworski.com/full-moon/#page",
+      "url": "https://chrisizworski.com/full-moon/",
+      "name": "Full Moon Tonight and Next Full Moon: Will You See It?",
+      "description": "Tonight's moon and the next full moon for your town: moonrise time and direction, the National Weather Service cloud forecast for the hours the moon is up, and the share of past full moon evenings that were clear at the nearest airport weather station.",
+      "dateModified": "2026-12-14",
+      "inLanguage": "en-US",
+      "author": { "@id": "https://chrisizworski.com/#person" },
+      "publisher": { "@id": "https://chrisizworski.com/#person" },
+      "isPartOf": { "@id": "https://chrisizworski.com/#website" }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://chrisizworski.com/" },
+        { "@type": "ListItem", "position": 2, "name": "Tools", "item": "https://chrisizworski.com/tools/" },
+        { "@type": "ListItem", "position": 3, "name": "Full Moon", "item": "https://chrisizworski.com/full-moon/" }
+      ]
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<header class="site-header">
+  <a class="site-name" href="/">Chris Izworski</a>
+  <nav class="site-nav" aria-label="Primary navigation">
+    <a href="/">Home</a>
+    <a href="/tools/">Tools</a>
+    <a href="/guides/">Guides</a>
+    <a href="/great-lakes/">Great Lakes</a>
+    <a href="/about/">About</a>
+  </nav>
+</header>
+
+<main id="main">
+  <section class="fm-sky" aria-labelledby="fm-title">
+    <div class="fm-sky-inner">
+      <p class="kicker">Free · for your town · cloud forecast and history</p>
+      <h1 id="fm-title">Full Moon Tonight: Will You See It?</h1>
+      <p class="fm-lede">When the moon rises and where to look, whether clouds will be in the way, and how often the next full moon has been clear where you live.</p>
+
+      <div class="fm-card" id="fmResult" aria-live="polite" data-no-ads hidden>
+        <div class="fm-top">
+          <div class="fm-art" id="fmArt" aria-hidden="true"></div>
+          <div>
+            <p class="fm-place" id="fmPlace"></p>
+            <p class="fm-answer" id="fmAnswer"></p>
+            <p class="fm-verdict" id="fmVerdict" data-state="loading"></p>
+          </div>
+        </div>
+        <ul class="fm-facts" id="fmFacts" aria-label="Tonight's moon"></ul>
+        <div class="fm-strip-wrap">
+          <p class="fm-strip-title" id="fmStripTitle">Tonight, hour by hour</p>
+          <div id="fmStrip"></div>
+          <p class="fm-legend"><span class="k k-moon"></span>Moon height <span class="k k-clear"></span>Clear <span class="k k-partly"></span>Partly cloudy <span class="k k-cloudy"></span>Cloudy</p>
+        </div>
+      </div>
+      <p class="fm-status" id="fmStatus" role="status">Working out tonight's moon...</p>
+      <noscript><p class="fm-status">This page works out the moon in your browser, so it needs JavaScript. The full moon dates for 2027 are listed below.</p></noscript>
+    </div>
+  </section>
+
+  <section class="fm-tool" data-no-ads aria-labelledby="fm-next-title">
+    <div class="fm-next" id="fmNext" hidden>
+      <h2 id="fm-next-title">Next full moon</h2>
+      <p class="fm-next-name" id="fmNextName"></p>
+      <p class="fm-next-when" id="fmNextWhen"></p>
+      <p class="fm-next-odds" id="fmNextOdds"></p>
+    </div>
+
+    <form class="fm-form" id="fmForm" role="search" autocomplete="off">
+      <label for="fmPlaceInput">Check another place: U.S. town or ZIP code</label>
+      <div class="fm-row">
+        <input id="fmPlaceInput" name="q" type="search" inputmode="search" placeholder="Bay City, MI or 48708" maxlength="100" required>
+        <button type="submit" class="fm-go">Check</button>
+      </div>
+      <button type="button" class="fm-locate" id="fmLocate">Use my location</button>
+    </form>
+    <nav class="fm-picks" aria-label="The moon for example places">
+      <span>Or pick:</span>
+      <a href="?place=detroit" data-place="detroit">Detroit</a>
+      <a href="?place=grand-rapids" data-place="grand-rapids">Grand Rapids</a>
+      <a href="?place=bay-city" data-place="bay-city">Bay City</a>
+      <a href="?place=traverse-city" data-place="traverse-city">Traverse City</a>
+      <a href="?place=marquette" data-place="marquette">Marquette</a>
+      <a href="?place=chicago" data-place="chicago">Chicago</a>
+      <a href="?place=minneapolis" data-place="minneapolis">Minneapolis</a>
+      <a href="?place=new-york" data-place="new-york">New York</a>
+      <a href="?place=boston" data-place="boston">Boston</a>
+      <a href="?place=atlanta" data-place="atlanta">Atlanta</a>
+      <a href="?place=miami" data-place="miami">Miami</a>
+      <a href="?place=dallas" data-place="dallas">Dallas</a>
+      <a href="?place=denver" data-place="denver">Denver</a>
+      <a href="?place=phoenix" data-place="phoenix">Phoenix</a>
+      <a href="?place=los-angeles" data-place="los-angeles">Los Angeles</a>
+      <a href="?place=seattle" data-place="seattle">Seattle</a>
+    </nav>
+
+    <div class="fm-year" id="fmYearWrap" hidden>
+      <h2>The next 12 full moons, and how often each has been clear here</h2>
+      <p class="fm-year-note" id="fmYearNote"></p>
+      <ol class="fm-year-list" id="fmYear"></ol>
+      <p class="fm-cal"><a href="/full-moon/full-moons.ics" id="fmCal" download>Add every full moon and lunar eclipse to your calendar</a> (free .ics file, through 2029)</p>
+    </div>
+
+    <div class="fm-eclipses" id="fmEclipseWrap" hidden>
+      <h2>Next lunar eclipses</h2>
+      <ul id="fmEclipses"></ul>
+    </div>
+    <p class="fm-meta" id="fmMeta"></p>
+  </section>
+
+  <section class="fm-answers" aria-labelledby="fm-when">
+    <h2 id="fm-when">When is the next full moon?</h2>
+    <p>The next full moon is the Cold Moon on Wednesday, December 23, 2026, at 8:28 p.m. Eastern time. It is the closest full moon of 2026, so it counts as a supermoon. The January Wolf Moon and the February Snow Moon that follow are supermoons too. The exact moment of full moon is a single instant, but the moon looks full to the eye for about a day on either side, so the evening before and the evening after are just as good for looking.</p>
+
+    <h2 id="fm-2027">Full moon dates for 2027</h2>
+    <div class="fm-table-wrap">
+      <table class="fm-table">
+        <caption>Full moons from December 2026 through 2027, Eastern time</caption>
+        <thead><tr><th scope="col">Date</th><th scope="col">Time (ET)</th><th scope="col">Name</th></tr></thead>
+        <tbody>
+          <tr><td>Wednesday, December 23, 2026</td><td>8:28 p.m.</td><td>Cold Moon (supermoon)</td></tr>
+          <tr><td>Friday, January 22, 2027</td><td>7:17 a.m.</td><td>Wolf Moon (supermoon)</td></tr>
+          <tr><td>Saturday, February 20, 2027</td><td>6:24 p.m.</td><td>Snow Moon (supermoon, penumbral eclipse)</td></tr>
+          <tr><td>Monday, March 22, 2027</td><td>6:44 a.m.</td><td>Worm Moon</td></tr>
+          <tr><td>Tuesday, April 20, 2027</td><td>6:27 p.m.</td><td>Pink Moon</td></tr>
+          <tr><td>Thursday, May 20, 2027</td><td>6:59 a.m.</td><td>Flower Moon</td></tr>
+          <tr><td>Friday, June 18, 2027</td><td>8:45 p.m.</td><td>Strawberry Moon</td></tr>
+          <tr><td>Sunday, July 18, 2027</td><td>11:45 a.m.</td><td>Buck Moon (penumbral eclipse, not visible from the U.S.)</td></tr>
+          <tr><td>Tuesday, August 17, 2027</td><td>3:29 a.m.</td><td>Sturgeon Moon (penumbral eclipse)</td></tr>
+          <tr><td>Wednesday, September 15, 2027</td><td>7:04 p.m.</td><td>Harvest Moon</td></tr>
+          <tr><td>Friday, October 15, 2027</td><td>9:47 a.m.</td><td>Hunter's Moon</td></tr>
+          <tr><td>Saturday, November 13, 2027</td><td>10:26 p.m.</td><td>Beaver Moon</td></tr>
+          <tr><td>Monday, December 13, 2027</td><td>11:09 a.m.</td><td>Cold Moon</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>The tool above gives the same dates in your own time zone, which can move a full moon to the day before or after.</p>
+
+    <h2 id="fm-clouds">Will clouds block the full moon?</h2>
+    <p>For the next week the page uses the National Weather Service hourly sky cover forecast for your exact spot and checks only the hours the moon is above the horizon. Beyond a week no forecast is reliable, so the page shows history instead: how often the full moon has actually been visible on the evening it rose, at the nearest long-running airport weather station, over 20 years. That history differs a lot by season. Around the Great Lakes, winter full moons are seen on fewer than half of evenings because of lake cloud, while July and August full moons are seen on more than eight in ten. The desert Southwest is clear most of the year.</p>
+
+    <h2 id="fm-names">Why does each full moon have a name?</h2>
+    <p>The names most Americans know (Wolf, Snow, Worm, Pink, Flower, Strawberry, Buck, Sturgeon, Corn, Hunter's, Beaver and Cold) were popularized by farmers' almanacs from the 1930s on, drawing on Native American and early colonial names for the seasons. The Harvest Moon is the full moon nearest the September equinox, so it falls in September or early October, and the Hunter's Moon is the one after it. A blue moon is the second full moon in one calendar month. A supermoon is a full moon close to the moon's nearest point to Earth; this page uses closer than 365,000 km (about 226,800 miles), which matches the published supermoon lists for 2026 and 2027.</p>
+
+    <h2 id="fm-rise">Why does the moon look big and orange when it rises?</h2>
+    <p>The orange color is real: near the horizon, moonlight passes through much more air, which scatters away blue light, and smoke or haze makes it deeper. The size is not. The rising moon is the same size as it is high in the sky, a little smaller in fact, but next to trees and buildings the brain judges it larger. That is why the first half hour after moonrise is the time photographers want, and why the page tells you the compass direction to face.</p>
+
+    <h2 id="fm-how">How this page works</h2>
+    <p>Moon times, directions, phases, distances and eclipses are calculated in your browser with Astronomy Engine, an open source astronomy library, and rounded to the minute. The cloud forecast comes straight from the National Weather Service to your browser; it covers the United States. The history comes from NOAA Integrated Surface Database hourly reports at about 580 U.S. airport stations, 2005 through 2024. A full moon evening counts as seen if, in at least one of the five hours after moonrise, the sky was no more than scattered cloud (half covered or less). It covers the night before, of and after each full moon. Automated airport sensors report cloud only below 12,000 feet, so thin high cloud is not counted; the full moon usually shines through it anyway. Your own view can differ from the airport's, especially near the lakes. No data about you is sent anywhere except the place lookup when you type a U.S. town, and the last place you used is kept only on your device.</p>
+  </section>
+
+  <section class="fm-related" aria-labelledby="fm-related-title">
+    <h2 id="fm-related-title">More sky and season tools</h2>
+    <ul>
+      <li><a href="/days-getting-longer/">Are the Days Getting Longer?</a>: daylight gained since the shortest day for your town.</li>
+      <li><a href="/national-tools/aurora/">Aurora forecast</a>: the northern lights chance tonight. A bright moon washes out a faint aurora.</li>
+      <li><a href="/detroit-sunset-tonight/">Detroit Sunset Tonight</a>: the riverfront photography window.</li>
+      <li><a href="/national-tools/white-christmas/">White Christmas Calculator</a>: this year's odds of snow on the ground December 25.</li>
+    </ul>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <p>Built by <a href="https://chrisizworski.com/chris-izworski/">Chris Izworski</a>, a former county 911 director and emergency manager in Michigan. Moon positions from Astronomy Engine; cloud forecast from the National Weather Service; cloud history computed from NOAA Integrated Surface Database observations (not unaltered NOAA data, and not endorsed by NOAA).</p>
+  <p><a href="/tools/">All tools</a> · <a href="/guides/">Guides</a> · <a href="/great-lakes/">Great Lakes</a></p>
+  <p>© 2026 Chris Izworski</p>
+</footer>
+
+<script src="/assets/vendor/astronomy-engine-2.1.19.min.js" defer></script>
+<script src="/assets/moon-core.js?v=20261214-v1" defer></script>
+<script src="/assets/full-moon.js?v=20261214-v1" defer></script>
+</body>
+</html>

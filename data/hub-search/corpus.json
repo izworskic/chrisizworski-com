@@ -2173,6 +2173,16 @@
    "href": "/days-getting-longer/"
   },
   {
+   "id": "full-moon",
+   "title": "Full Moon Tonight: Will You See It?",
+   "tags": "sky moon full-moon astronomy night weather clouds photography",
+   "place": "",
+   "kind": "Forecast + history",
+   "description": "Tonight's moon for your town with moonrise time and direction, the National Weather Service cloud forecast for the hours the moon is up, and the next full moon's name and date. For each full moon, how often it has been clear on the evening it rose, from 20 years of airport weather reports.",
+   "months": "1,2,3,4,5,6,7,8,9,10,11,12",
+   "href": "/full-moon/"
+  },
+  {
    "id": "snowmobile",
    "title": "Michigan Snowmobile Trail Conditions",
    "tags": "planning snow winter",
