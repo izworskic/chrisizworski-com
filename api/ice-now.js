@@ -64,7 +64,18 @@ const REGIONS = {
     name: 'Tawas Bay and Tawas Point', lake: 'huron', scope: 'local-bay',
     bbox: [-83.65,44.13,-83.37,44.33],
     forecast: [44.27,-83.50],
-    samples: [[-83.54,44.218],[-83.52,44.230],[-83.50,44.211],[-83.48,44.219]]
+    samples: [[-83.54,44.218],[-83.52,44.230],[-83.50,44.211],[-83.48,44.219]],
+    sectors: [['Tawas City side',[0,1]],['Toward Tawas Point',[2,3]]]
+  },
+  // Alpena, Michigan. Water samples west of Thunder Bay Island, not the
+  // Canadian city or the separate open-lake reference sector.
+  'thunder-bay': {
+    name: 'Thunder Bay at Alpena', lake: 'huron', scope: 'local-bay',
+    bbox: [-83.48,44.93,-83.18,45.13],
+    forecast: [45.064,-83.431],
+    samples: [[-83.394,45.041],[-83.372,45.026],[-83.343,45.055],
+      [-83.328,45.008],[-83.284,45.033],[-83.248,45.00]],
+    sectors: [['Alpena side',[0,1,2]],['Toward the islands',[3,4,5]]]
   },
   'saginaw-bay': {
     name: 'Saginaw Bay', lake: 'huron',
@@ -73,7 +84,8 @@ const REGIONS = {
     samples: [
       [-83.91, 43.69], [-83.76, 43.76], [-83.62, 43.86], [-83.49, 43.98],
       [-83.35, 44.10], [-83.14, 44.16], [-83.25, 43.91], [-83.52, 43.72]
-    ]
+    ],
+    sectors: [['Inner bay',[0,1,2,7]],['Outer bay',[3,4,5,6]]]
   },
   'lake-st-clair': {
     name: 'Lake St. Clair', lake: 'stclair',
@@ -248,21 +260,27 @@ async function regionalObservation(slug, region, now) {
   });
   const j = await fetchJson(USNIC + '?' + q.toString(), { headers: UA });
   const features = Array.isArray(j.features) ? j.features : [];
-  const classifications = [], dates = [];
-  for (const sample of region.samples) {
-    let found = null;
-    for (const f of features) {
-      if (pointInGeometry(sample, f.geometry)) { found = f; break; }
-    }
-    if (!found) continue;
-    const c = concentration(found.attributes && found.attributes.ct);
-    classifications.push(c);
-    const a = found.attributes || {};
-    const dt = toIso(a.idp_filedate) || toIso(a.idp_ingestdate);
-    if (dt) dates.push(dt);
-  }
-  const ranked = classifications.filter(c => c.rank !== null).sort((a, b) => a.rank - b.rank);
-  const validAt = dates.length ? dates.sort().slice(-1)[0] : null;
+  // Never lend an old or undated polygon the date of a newer chart.
+  const hits=region.samples.map(sample=>{
+    const found=features.filter(f=>pointInGeometry(sample,f.geometry))
+      .map(({attributes:a})=>({date:toIso(a?.idp_filedate),c:concentration(a?.ct)}))
+      .filter(hit=>hit.date).sort((a,b)=>b.date.localeCompare(a.date));
+    if(!found.length)return null;
+    const top=found[0];
+    // Overlapping classes on a boundary are ambiguous.
+    if(found.some(hit=>hit.date===top.date&&hit.c.rank!==top.c.rank))return null;
+    return top;
+  });
+  const validAt=hits.map(h=>h?.date).filter(Boolean).sort().at(-1)||null;
+  const points=hits.map(h=>h&&h.date===validAt&&h.c.rank!==null?h.c:null);
+  const classifications=points.filter(Boolean);
+  const ranked=[...classifications].sort((a,b)=>a.rank-b.rank);
+  const sectors=region.sectors?.map(([name,ids])=>{
+    const cells=ids.map(i=>points[i]).filter(Boolean).sort((a,b)=>a.rank-b.rank);
+    const lo=cells[0],hi=cells.at(-1);
+    return {name,total:ids.length,matched:cells.length,
+      cover:!lo?null:lo.rank===hi.rank?lo.label:lo.label+' to '+hi.label};
+  });
   const ah = ageHours(validAt, now);
   const stale = ah === null || ah > 48 || ah < -2;
   const coverage = region.samples.length ? classifications.length / region.samples.length : 0;
@@ -284,6 +302,7 @@ async function regionalObservation(slug, region, now) {
     slug, name: region.name, scope: region.scope || 'local-bay', supported: true, available: true, validAt, ageHours: ah, stale,
     samplesMatched: classifications.length, samplesExpected: region.samples.length,
     confidence, dominantClass: dominant, rangeLabel,
+    ...(sectors?{sectors,pointClasses:points.map(p=>p?.label??null)}:{}),
     method: region.scope === 'lake-overview'
       ? 'Dates and classes from a limited NOAA/NWS USNIC reference sector. NOT a lake-wide geographic sample.'
       : 'Sample points intersected with NOAA/NWS USNIC daily Great Lakes ice-analysis polygons.',
@@ -291,6 +310,17 @@ async function regionalObservation(slug, region, now) {
       ? 'This small reference sector validates the NOAA chart date only. GLERL is the separate whole-lake percent; this polygon sample cannot estimate ice coverage lake-wide or establish safety.'
       : 'Observed concentration is regional chart context, not measured ice thickness and not a safety rating.'
   };
+}
+
+// Retain the time and direction of each wind reading, and preserve gaps.
+export function bayHours(periods){
+  return periods.slice(0,32).map(p=>{
+    const temp=Number.isFinite(p.temperature)?p.temperature:null;
+    const tempF=temp===null?null:p.temperatureUnit==='F'?temp:p.temperatureUnit==='C'?temp*9/5+32:null;
+    const mph=/^\d+(?: to \d+)? mph$/i.test(p.windSpeed)?maxWindMph(p.windSpeed):null;
+    return {t:p.startTime,tempF:tempF!==null&&tempF>=-100&&tempF<=150?tempF:null,
+      mph:mph!==null&&mph<=200?mph:null,from:p.windDirection||null};
+  });
 }
 
 function forecastDaily(periods) {
@@ -320,7 +350,8 @@ function summarizePeriods(periods, hours) {
   let minF = Infinity, maxF = -Infinity, freezeHours = 0, thawHours = 0;
   let freezingDegreeHours = 0, thawDegreeHours = 0, maxWind = 0, strongestDirection = null;
   for (const x of p) {
-    let t = Number(x.temperature);
+    if(!Number.isFinite(x.temperature)||!['C','F'].includes(x.temperatureUnit))return null;
+    let t = x.temperature;
     if (x.temperatureUnit === 'C') t = t * 9 / 5 + 32;
     if (Number.isFinite(t)) {
       minF = Math.min(minF, t); maxF = Math.max(maxF, t);
@@ -329,7 +360,8 @@ function summarizePeriods(periods, hours) {
       thawDegreeHours += Math.max(0, t - 32);
     }
     const w = maxWindMph(x.windSpeed);
-    if (w !== null && w >= maxWind) { maxWind = w; strongestDirection = x.windDirection || strongestDirection; }
+    if(w===null)return null;
+    if (w >= maxWind) { maxWind = w; strongestDirection = x.windDirection || null; }
   }
   let forcing = 'mixed freeze/thaw air-temperature signal';
   if (freezingDegreeHours > thawDegreeHours * 1.35 + 8) forcing = 'air temperatures favor additional freezing';
@@ -412,7 +444,8 @@ export async function forecastFor(region, now) {
       if (periods.length >= 72 && periods[0]?.startTime) return {
         source:'National Weather Service hourly forecast',
         issuedAt:hourly.properties.generatedAt || hourly.properties.updateTime || null,
-        startsAt:periods[0].startTime, next24h:summarizePeriods(periods,24),
+        startsAt:periods[0].startTime,
+        ...(region.sectors?{bayHours:bayHours(periods)}:{}), next24h:summarizePeriods(periods,24),
         next72h:summarizePeriods(periods,72),next7Days: forecastDaily(periods),
         limitation:'Forecast weather forcing, not ice thickness, cracks, sheet movement, or safe access.'
       };
@@ -427,6 +460,7 @@ export async function forecastFor(region, now) {
     source:'National Weather Service gridded temperature and wind forecast',
     dataProduct:'official-nws-grid-fallback',
     issuedAt:grid.properties.updateTime,startsAt:periods[0].startTime,
+        ...(region.sectors?{bayHours:bayHours(periods)}:{}),
     next24h:summarizePeriods(periods,24),
     next72h:summarizePeriods(periods,72),next7Days: forecastDaily(periods),
     limitation:'Official NWS gridded values are applied to their published time intervals. This is forecast weather forcing, not measured ice thickness, cracks, sheet movement, or safe access.'
@@ -437,7 +471,7 @@ export default async function handler(req) {
   const now = new Date();
   const url = new URL(req.url);
   const requested = url.searchParams.get('region');
-  const regionSlugs = requested && REGIONS[requested]
+  const regionSlugs = requested && Object.hasOwn(REGIONS,requested)
     ? [requested]
     : ['saginaw-bay', 'lake-st-clair', 'little-bay-de-noc', 'grand-traverse-bay'];
   const out = {
@@ -474,7 +508,7 @@ export default async function handler(req) {
       .then(v => { out.observed.regions[slug] = v; })
       .catch(() => { out.observed.regions[slug] = { slug, name: r.name, scope: r.scope || 'local-bay', supported: !!r.lake, available: false, stale: true, confidence: 'low' }; }));
   }
-  const forecastSlug = requested && REGIONS[requested] ? requested : 'saginaw-bay';
+  const forecastSlug = requested && Object.hasOwn(REGIONS,requested) ? requested : 'saginaw-bay';
   tasks.push(forecastFor(REGIONS[forecastSlug], now)
     .then(v => { out.forecast = v ? { region: forecastSlug, ...v } : null; })
     .catch(() => { out.forecast = null; }));

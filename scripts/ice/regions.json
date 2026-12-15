@@ -13,20 +13,20 @@
    "windy-bay-city-yacht-club",
    "windy-caseville"
   ],
-  "blurb": "The largest and most heavily fished ice sheet in Michigan, and the one that puts the most people in the water. Saginaw Bay is shallow, wide open to wind, and it freezes and breaks up faster than almost anything else in the state. That combination is exactly what makes it productive and exactly what makes it dangerous.",
-  "detail": "Because the bay is shallow it gives up heat quickly, so it can lock up hard in a short cold stretch well before deeper water does. The same shallowness and the open fetch mean a single day of strong wind can shear the sheet, open leads a mile offshore, and push pressure ridges up overnight. People who were on good ice in the morning have been cut off from shore by afternoon. The Coast Guard flies rescues off this bay most winters, and the pattern is almost always the same: solid ice near shore, a working crack that opened with an offshore wind, and a group of anglers on the wrong side of it.",
+  "blurb": "Compare the inner and outer bay, check the latest wind observation and see when the air temperature changes. A bay chart cannot tell you the ice thickness at Linwood, Pinconning or any other access point.",
+  "detail": "The inner bay near Bay City and the outer bay toward Lake Huron have different wind exposure. Check the date and the number of samples behind each reading. A gap in the chart leaves the local surface unknown.",
   "notes": [
    [
-    "Offshore wind is the specific hazard",
-    "A west or southwest wind on Saginaw Bay pushes ice away from the west shore. That is the setup that opens leads behind people. Check wind direction before you walk out, not just temperature."
+    "Which way is the wind blowing?",
+    "Wind direction names where the wind comes from. A west wind blows east. The same wind can blow away from one shore and toward another. A station cannot confirm ice movement."
    ],
    [
-    "Shallow means fast both ways",
-    "The bay makes ice quickly in a cold snap and loses it just as quickly in a thaw. Cold accumulation from two weeks ago tells you very little about today if it has been above freezing since."
+    "What changed overnight?",
+    "Compare the last station low and high with the next forecast hours. Air temperature alone cannot measure the strength of ice."
    ],
    [
-    "The DNR singles out Great Lakes bays",
-    "Michigan DNR states plainly that ice covering the bays of the Great Lakes will always be more fragile than inland lake ice at the same thickness. This is that ice."
+    "Where is the local report?",
+    "Check the Michigan DNR fishing report date. Confirm the specific area with a local guide or bait shop. Ice conditions can vary over a short distance."
    ]
   ]
  },

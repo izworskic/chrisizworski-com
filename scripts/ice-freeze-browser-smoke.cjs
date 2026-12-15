@@ -84,7 +84,7 @@ async function checkWaters(browser,log) {
   const shot=state=>page.screenshot({path:path.join(out,'water-'+state+'-'+width+'.png')});
   await page.goto(hub,{waitUntil:'domcontentloaded'});
   await pick('saginaw-bay').waitFor();
-  assert.equal(await page.locator('button[data-water]').count(),6);
+  assert.equal(await page.locator('button[data-water]').count(),8);
   assert.ok(await page.locator('#water-picker').evaluate(el=>el.getBoundingClientRect().bottom<=innerHeight));
   await pick('saginaw-bay').click();
   await reading.getByText(/7 of 8 points/).waitFor({timeout:5000});

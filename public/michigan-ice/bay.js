@@ -1,0 +1,194 @@
+// The same report is embedded in the statewide picker and the Saginaw page.
+// Reuse the water chart that feeds the map. Keep each station independent.
+import {BAYS,bayReadings} from './bay-readings.mjs';
+import {stamp,label,day} from '../assets/winter-trip-core.mjs';
+const root=document.getElementById('bay-report');
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=(t,opts)=>new Date(t).toLocaleString('en-US',{timeZone:'America/Detroit',...opts});
+const clock=t=>fmt(t,{hour:'numeric',hour12:true,weekday:'short'});
+const shortDay=d=>fmt(d+'T12:00:00Z',{month:'short',day:'numeric'});
+const wire=async url=>{
+  try{
+    const reply=await fetch(url,{signal:AbortSignal.timeout(14000)});
+    return reply.ok?await reply.json():null;
+  } catch { return null; }
+};
+const chartUrl=id=>'/api/ice-now?region='+id;
+const historyUrl=id=>'/api/ice?view=bay&region='+id;
+const windUrl=id=>'/api/buoy/'+BAYS[id].buoy;
+const page=id=>'/michigan-ice/?ice-region='+id+'#bay-report';
+const pattern={cold:'Stayed at or below freezing',cross:'Reached both sides of freezing',mild:'Stayed above freezing'};
+const windText=w=>w.mph+' mph'+(w.from?' from '+w.from:w.mph?' · direction unknown':'');
+const track=name=>{try{window.gtag?.('event','ice_bay_'+name,{page_location:location.origin+location.pathname,page_referrer:''})}catch{}};
+let slug,data,version=0,more=false,chosen,refreshed,signature,others;
+function openReport(id,task){
+  version++;
+  const ticket=version;
+  root.hidden=!Object.hasOwn(BAYS,id);
+  if(root.hidden){slug=null;return}
+  slug=id;
+  chosen=null;more=false;others={};data={};signature='';
+  refreshed=Date.now();
+  const b=BAYS[slug];
+  root.innerHTML=`<div class="br-head"><div><span>Lake Huron · Ice fishing</span>
+    <h2 id="bay-name">${b.name}</h2></div><button type="button" data-bay="refresh">Refresh</button></div>
+    <p class="br-limit"><strong>Ice thickness and strength are unknown.</strong> Confirm conditions locally. No chart can clear a route onto the ice.</p>
+    <div id="br-answers" aria-live="polite"></div>
+    <div class="br-actions"><button type="button" data-bay="map">See bay map</button>
+    <a href="#winter-trip">Plan a fishing day</a>
+    <button type="button" data-bay="compare" aria-expanded="false" aria-controls="br-other">Compare three bays</button></div>
+    <div id="br-other" hidden></div>
+    <div id="br-forecast"></div><div id="br-days"></div>
+    <p class="br-context">${b.detail}</p>
+    <details class="br-sources"><summary>Local sources and limits</summary>
+    <p>USNIC chart samples describe surface cover. No sample represents a launch. The air record comes from ${b.land} (${b.airport}). Directions show where wind comes from. Weather cannot tell you how ice is moving.</p>
+    <p>Ask a guide or bait shop when and where someone last checked ice. Michigan fishing reports may pause between seasons.</p>
+    <a href="https://www.ndbc.noaa.gov/station_page.php?station=${b.buoy.toLowerCase()}">${b.station} station</a>
+    <a href="https://forecast.weather.gov/MapClick.php?lat=${b.lat}&amp;lon=${b.lon}">NWS local forecast</a>
+    <a href="https://www.michigan.gov/dnr/things-to-do/fishing/weekly">DNR fishing reports</a>
+    <a href="https://www.michigan.gov/dnr/education/safety-info/ice-safety">DNR ice guidance</a>
+    <a href="${page(id)}">Link to this bay</a></details>`;
+  const active=bayReadings(id,{});
+  paint();
+  if(!active)return;
+  for(const [key,request] of Object.entries({ice:task||wire(chartUrl(id)),weather:wire(historyUrl(id)),wind:wire(windUrl(id))})){
+    request.then(result=>{
+      if(ticket!==version)return;
+      data[key]=result;paint();
+    });
+  }
+}
+function cover(view){
+  const c=view.chart;
+  if(!c)return data.ice===undefined?'Checking the USNIC chart…':'No current chart for these samples. Open water cannot be assumed.';
+  const sectors=view.sectors.map(s=>`<div><b>${esc(s.name)}</b>
+    ${s.matched&&s.cover?esc(s.cover):'Unknown'}<small>${s.matched} of ${s.total} samples</small></div>`).join('');
+  return `<strong>${esc(c.rangeLabel)}</strong><small>At ${c.samplesMatched} of ${c.samplesExpected} samples · USNIC · ${stamp(c.validAt)}</small>
+    <div class="br-sectors">${sectors}</div>`;
+}
+function windReport(view){
+  const w=view.wind,b=BAYS[slug];
+  if(data.wind===undefined)return 'Checking '+b.station+'…';
+  if(!w)return data.weather===undefined?'Checking nearby airport…':'No reliable recent wind observation from '+b.station+' or '+b.land+'.';
+  return `<strong>${windText(w)}</strong><small>${w.gust!==null?'Gust '+w.gust+' mph · ':''}${w.source} · ${stamp(w.at)}</small>
+    ${w.earlier?'<p>At '+stamp(w.earlier.at)+' the wind was '+windText(w.earlier)+'.</p>':''}
+    <p>${w.offWater?'Airport reading on land. '+b.station+' has no reliable recent wind.':'Wind at the station can differ from your shoreline.'}</p>`;
+}
+function forecast(f){
+  if(!f)return '<p>'+(data.ice===undefined?'Checking the local forecast…':'No current hourly forecast for this bay.')+'</p>';
+  const change=f.turn?'Air '+(f.turn.temp>32?'rises above':'returns to or below')+' 32°F around '+clock(f.turn.t)+'.':'';
+  const title=f.count?f.thaw+' of '+f.count+' forecast hours above 32°F':'Air temperature unavailable';
+  return `<h3>${title}</h3><p>${change} ${f.count<24?'Partial data. Missing hours stay unknown.':''}</p>
+    <div class="br-hours">${f.blocks.map(s=>`<div><b>${clock(s.at)}</b>
+    <span>${s.temps===6?s.low+'–'+s.high+'°F':'Temp unknown'}</span>
+    <small>${s.winds===6?windText(s.peak):'Wind unknown'}</small></div>`).join('')}</div>
+    <small>Six hours per block · Peak wind · Eastern time · NWS issued ${stamp(f.issued)}</small>`;
+}
+function week(rows){
+  if(data.weather===undefined)return '<p>Checking station history…</p>';
+  const recorded=rows.filter(r=>r.state);
+  if(!recorded.length)return '<p>Seven-day air history unavailable at '+BAYS[slug].land+'.</p>';
+  const id=chosen||recorded.at(-1).date;
+  const scale=46/Math.max(8,...rows.flatMap(r=>r.state?[Math.abs(32-r.high),Math.abs(32-r.low)]:[]));
+  const parts=rows.map(r=>{
+    const name=shortDay(r.date);
+    const text=r.state?r.low+' to '+r.high+'°F · '+pattern[r.state]:'Missing observation';
+    const place=t=>Math.max(3,Math.min(97,50+(t-32)*scale));
+    const bottom=place(r.low),top=place(r.high);
+    return `<button type="button" data-day="${r.date}" aria-pressed="${id===r.date}" aria-description="${name} · ${text}">
+      <span class="br-high">${r.state?r.high+'°':'—'}</span>
+      <span class="br-track">${r.state?`<i style="bottom:${bottom}%;height:${Math.max(3,top-bottom)}%"></i>`:''}</span>
+      <span class="br-low">${r.state?r.low+'°':'—'}</span><b>${name.split(' ')[1]}</b></button>`;
+  });
+  return `<div class="br-week"><div><span class="br-tag">Last seven days · Station air</span>
+    <h3>${recorded.filter(r=>r.high>32).length} of ${recorded.length} recorded days above 32°F</h3>
+    <p>${BAYS[slug].land} · ACIS · ${shortDay(rows[0].date)} to ${shortDay(rows.at(-1).date)}</p>
+    <small>Daily highs and lows. The dashed line marks freezing. Select a day for details.</small></div>
+    <div><div class="br-chart">${parts.join('')}</div><div class="br-day" role="status"></div></div></div>`;
+}
+function detail(rows){
+  const el=root.querySelector('.br-day');if(!el)return;
+  const row=rows.find(r=>r.date===chosen)||rows.filter(r=>r.state).at(-1);
+  el.textContent=label(row.date)+' · '+(row.state?row.low+'–'+row.high+'°F · '+pattern[row.state]:'Observation missing');
+  root.querySelectorAll('[data-day]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.day===row.date)));
+}
+function paint(){
+  if(!slug)return;
+  const view=bayReadings(slug,data);
+  const key=JSON.stringify([view,Object.keys(data)]);
+  if(key===signature)return;
+  signature=key;
+  const answers=root.querySelector('#br-answers'),days=root.querySelector('#br-days');
+  if(!view){
+    answers.textContent='Outside the November–March reporting season. Check local sources for conditions.';
+    days.replaceChildren();root.querySelector('#br-forecast').replaceChildren();root.querySelector('.br-actions').hidden=true;root.querySelector('#br-other').hidden=true;return;
+  }
+  answers.innerHTML=`<div class="br-pair"><div><span class="br-tag">Surface cover</span>${cover(view)}</div>
+    <div><span class="br-tag">Observed wind</span>${windReport(view)}</div></div>
+    `;
+  root.querySelector('#br-forecast').innerHTML=`<div class="br-forecast"><span class="br-tag">Next 24 hours</span>${forecast(view.forecast)}</div>`;
+  if(!days.querySelector('.br-chart')){
+    days.innerHTML=week(view.week);
+    detail(view.week);
+  }
+  if(more)compare();
+}
+function compare(){
+  root.querySelector('#br-other').innerHTML='<p>Each row uses its own chart and forecast. Check dates before comparing.</p>'+
+    Object.entries(BAYS).map(([id,b])=>{
+      const packet=id===slug?data.ice:others[id];
+      const view=bayReadings(id,{ice:packet});
+      const f=view?.forecast,c=view?.chart;
+      return `<div><a href="${page(id)}">${b.name} →</a>
+        <span>${packet===undefined?'Checking…':c?esc(c.rangeLabel)+' · '+c.samplesMatched+'/'+c.samplesExpected+' samples · '+stamp(c.validAt):'Cover unknown'}</span>
+        <span>${f?.count?f.thaw+'/'+f.count+' h above 32°F · NWS '+stamp(f.issued):'Air forecast unknown'}</span></div>`;
+    }).join('');
+}
+root.addEventListener('click',e=>{
+  const button=e.target.closest('button');
+  if(!button)return;
+  if(!slug||!bayReadings(slug,data))return;
+  if(button.dataset.day){
+    chosen=button.dataset.day;detail(bayReadings(slug,data).week);return;
+  }
+  const what=button.dataset.bay;
+  track(what);
+  if(what==='refresh'){openReport(slug);root.querySelector('[data-bay=refresh]').focus({preventScroll:true});return}
+  if(what==='map'){
+    const select=document.getElementById('ice-ex-region');
+    if(!select){location.href='/michigan-ice/?ice-region='+slug+'#ice-freeze-explorer';return}
+    select.value=slug;select.dispatchEvent(new Event('change',{bubbles:true}));
+    select.focus({preventScroll:true});select.scrollIntoView({block:'start'});return;
+  }
+  if(what==='compare'){
+    more=!more;
+    button.setAttribute('aria-expanded',String(more));
+    root.querySelector('#br-other').hidden=!more;
+    if(!more)return;
+    compare();
+    const ticket=version;
+    for(const id of Object.keys(BAYS))if(id!==slug&&!(id in others)){
+      others[id]=undefined;
+      wire(chartUrl(id)).then(packet=>{
+        if(version!==ticket)return;
+        others[id]=packet;if(more)compare();
+      });
+    }
+  }
+});
+let first=true;
+function pick({slug,task}){
+  openReport(slug,task);
+  if(first&&location.hash==='#bay-report'&&!root.hidden)root.scrollIntoView({block:'start'});
+  first=false;
+}
+document.addEventListener('ice-bay-selected',event=>pick(event.detail));
+if(window.__selectedIceBay)pick(window.__selectedIceBay);
+function recheck(){
+  if(!slug||document.hidden)return;
+  if(day(refreshed)!==day(Date.now())||Date.now()-refreshed>=15*60000)openReport(slug);
+  else {paint();if(more)compare()}
+}
+setInterval(recheck,60000);
+document.addEventListener('visibilitychange',recheck);
+window.addEventListener('pageshow',recheck);

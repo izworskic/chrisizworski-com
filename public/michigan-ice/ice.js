@@ -13,6 +13,17 @@
     { slug: 'burt-mullett', short: 'Burt and Mullett', nws: 'KAPN', lake: null, lakeName: null }
   ];
 
+  // The cold-index table still has six stations. Two additional bay
+  // selections request their local reports only if the visitor chooses them.
+  var extraBays = [
+    {slug:'tawas-bay', short:'Tawas Bay', lake:'huron', nws:'KOSC', bayOnly:true},
+    {slug:'thunder-bay', short:'Thunder Bay · Alpena', lake:'huron', nws:'KAPN', bayOnly:true}
+  ];
+  function selectBay(slug,task) {
+    window.__selectedIceBay = {slug:slug, task:task};
+    document.dispatchEvent(new CustomEvent('ice-bay-selected', {detail:window.__selectedIceBay}));
+  }
+
   function cToF(c) { return c * 9 / 5 + 32; }
   function msToMph(ms) { return ms * 2.23694; }
   function cardinal(deg) {
@@ -82,7 +93,9 @@
           region: region, ok: true,
           celsius: Number.isFinite(t) && o.temperature.unitCode === 'wmoUnit:degC',
           tempF: (t === null || t === undefined) ? null : cToF(t),
-          windMph: (ws === null || ws === undefined) ? null : msToMph(ws),
+          windMph: !Number.isFinite(ws)||ws<0 ? null :
+            o.windSpeed.unitCode==='wmoUnit:km_h-1'?ws*0.621371:
+            o.windSpeed.unitCode==='wmoUnit:m_s-1'?msToMph(ws):null,
           windDir: (wd === null || wd === undefined) ? null : wd,
           obsTime: o.timestamp ? new Date(o.timestamp) : null
         };
@@ -250,7 +263,9 @@
       '<p class="ice-now__limit" id="ice-now-limit">Observed concentration, thermal history, and forecast weather are separate signals. None measures recreational ice thickness.</p>';
     var h1 = document.querySelector('h1.page-title, h1');
     var picker = document.getElementById('water-picker');
-    if (picker) picker.after(panel);
+    var bay = document.getElementById('bay-report');
+    if (bay) bay.after(panel);
+    else if (picker) picker.after(panel);
     else if (h1 && h1.parentNode) h1.parentNode.insertBefore(panel, h1.nextSibling);
     return panel;
   }
@@ -903,7 +918,8 @@
     var full = document.getElementById('water-full'), save = document.getElementById('water-save');
     var feedback = document.getElementById('water-feedback'), mapLink = document.getElementById('water-map');
     var selected, saved, charts, cold, weather = {}, buttons = [], previous, pendingEvent, pendingChart;
-    var bySlug = function (slug) { return REGIONS.find(function (r) { return r.slug === slug; }); };
+    var extras = {}, options = REGIONS.concat(extraBays);
+    var bySlug = function (slug) { return options.find(function (r) { return r.slug === slug; }); };
     function remembered() {
       try { return bySlug(localStorage.getItem(key)); } catch (_) { return null; }
     }
@@ -916,11 +932,12 @@
         if (typeof window.va === 'function') window.va('event',{name:event});
       } catch (_) { /* A blocked measurement must never prevent a local check. */ }
     }
+    function packet(r) { return r.bayOnly ? extras[r.slug] : charts; }
     function visibleResult() {
       if (!(pendingEvent || pendingChart) || document.hidden || reading.dataset.dated !== 'yes') return;
       var bounds = reading.getBoundingClientRect();
       if (bounds.top < 0 || bounds.bottom > window.innerHeight || bounds.height <= 0) return;
-      var current = waterReading(selected,charts,cold,weather[selected.slug],Date.now());
+      var current = waterReading(selected,packet(selected),cold,weather[selected.slug],Date.now());
       if (pendingEvent && current.dated) {
         count(pendingEvent);
         pendingEvent = null;
@@ -948,7 +965,8 @@
       if (charts !== undefined) buttons.forEach(function (btn) {
         var region = bySlug(btn.dataset.water);
         if (!region.lake) return;
-        var chart = regional(charts,region.slug);
+        if (region.bayOnly && packet(region) === undefined) return;
+        var chart = regional(packet(region),region.slug);
         var label = !inIceSeason(new Date()) ? 'Off season' : usableRegional(chart) ?
           'Chart · ' + new Date(chart.validAt).toLocaleDateString('en-US',{month:'short',day:'numeric',timeZone:'America/Detroit'}) :
           'No recent chart';
@@ -956,7 +974,7 @@
         if (note.textContent !== label) note.textContent = label;
       });
       if (!selected) return;
-      var view = waterReading(selected,charts,cold,weather[selected.slug],Date.now());
+      var view = waterReading(selected,packet(selected),cold,weather[selected.slug],Date.now());
       var signature = JSON.stringify([selected.slug,view]);
       if (signature !== previous) {
         var title = document.createElement('h3');
@@ -979,10 +997,26 @@
       var manual = origin === 'pick';
       pendingEvent = manual ? 'ice_water_check' : origin === 'saved' ? 'ice_water_revisit' : null;
       pendingChart = manual && !!r.lake;
-      if (manual) count('ice_water_pick');
+      if (manual) {
+        count('ice_water_pick');
+        // A shared link should continue to represent what the visitor selected.
+        var url=new URL(location.href);
+        if(url.searchParams.has('ice-region')){
+          url.searchParams.set('ice-region',r.slug);
+          if(url.hash==='#bay-report'&&!r.bayOnly&&r.slug!=='saginaw-bay')url.hash='#water-picker';
+          history.replaceState(history.state,'',url);
+        }
+      }
       if (pendingChart) count('ice_chart_pick');
       buttons.forEach(function (btn) { btn.setAttribute('aria-pressed',String(btn.dataset.water === r.slug)); });
-      full.href = '/michigan-ice/regions/' + r.slug + '.html';
+      if (r.bayOnly) {
+        var task=fetchNow(r.slug);
+        extras[r.slug]=undefined;
+        task.then(function(data){if (selected === r && window.__selectedIceBay.task === task) {extras[r.slug]=data;render();}});
+        fetchObs(r).then(function(o){weather[r.slug]=o;render();});
+        selectBay(r.slug,task);
+      } else selectBay(r.slug,r.slug==='saginaw-bay'?chartTask:null);
+      full.href = r.bayOnly ? '#bay-report' : '/michigan-ice/regions/' + r.slug + '.html';
       full.setAttribute('aria-label','Full report for '+r.short);
       detail.hidden = false;
       feedback.textContent = origin === 'saved' ? 'Your saved water on this device.' : '';
@@ -1059,7 +1093,9 @@
     if (regionEl) {
       var slug = regionEl.getAttribute('data-region');
       var reg = REGIONS.filter(function (r) { return r.slug === slug; })[0];
-      Promise.all([fetchServer(), fetchNow(slug), reg ? fetchObs(reg) : Promise.resolve(null)])
+      var regionalTask=fetchNow(slug);
+      if (slug==='saginaw-bay') selectBay(slug,regionalTask);
+      Promise.all([fetchServer(), regionalTask, reg ? fetchObs(reg) : Promise.resolve(null)])
         .then(function (res) {
           watchEvidence(res[0],res[1],[res[2]],function(server,data,obs){renderRegion(slug,server,data,obs[0]);});
           publishNowData(res[1]);

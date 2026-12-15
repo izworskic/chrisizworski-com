@@ -1,0 +1,58 @@
+#bay-report{--ink:#123849;--spruce:#075f64;--line:#c6dde0;color:var(--ink);background:#fff;border:1px solid #94b8c3;border-radius:14px;overflow:hidden;margin:14px auto 22px;font:15px/1.42 Arial,sans-serif;scroll-margin-top:12px}
+#bay-report [hidden],#bay-report[hidden]{display:none}
+#bay-report *{box-sizing:border-box}
+#bay-report h2,#bay-report h3,#bay-report p{margin:0}
+#bay-report h2{font:700 clamp(22px,4vw,31px)/1.16 Georgia,serif;color:#fff}
+#bay-report h3{color:var(--ink);font:700 19px/1.24 Georgia,serif}
+#bay-report small{display:block;color:#415f69;font:13px/1.4 Arial,sans-serif}
+#bay-report button,.br-actions a{font:700 14px/1.2 Arial,sans-serif;border:1px solid #6f979e;border-radius:7px;color:#104f5d;background:white;min-height:44px;padding:9px 12px;cursor:pointer;text-align:center}
+#bay-report a{color:#07576a;text-decoration:underline;text-underline-offset:3px}
+#bay-report button:hover,.br-actions a:hover{background:#d9edef}
+#bay-report :focus-visible{outline:3px solid #b9470c;outline-offset:2px}
+.br-head{display:flex;align-items:center;justify-content:space-between;gap:10px;background:linear-gradient(105deg,#123749,#10595d);color:white;padding:15px 18px}
+.br-tag,.br-head span{display:block;font:700 11px/1.35 Arial,sans-serif;letter-spacing:.11em;text-transform:uppercase;color:var(--spruce);margin-bottom:5px}
+.br-head span{color:#ccefe8}
+.br-limit{font-size:14px;color:#6d3012;background:#fff3df;padding:9px 18px}
+.br-pair,.br-week{display:grid;grid-template-columns:1fr 1fr}
+.br-pair>div,.br-forecast,.br-week,.br-context,.br-sources{padding:15px 18px}
+.br-pair>div+div{border-left:1px solid var(--line)}
+.br-pair strong{display:block;font:700 22px/1.2 Georgia,serif;margin-bottom:4px}
+.br-pair p,.br-forecast p,.br-week p{font-size:14px;padding-top:5px}
+.br-sectors,.br-hours{display:grid;gap:6px;grid-template-columns:1fr 1fr;margin:10px 0 0;font-size:14px}
+.br-sectors div,.br-hours div{display:grid;align-content:start;background:#edf5f5;padding:9px 10px;border-radius:6px}
+.br-hours{grid-template-columns:repeat(4,1fr);margin:10px 0 6px}
+.br-hours span{font:700 18px/1.5 Georgia,serif}
+.br-forecast,.br-week,.br-actions,.br-sources{border-top:1px solid var(--line)}
+.br-forecast p:empty{display:none}
+.br-week{background:#f2f8f9;gap:18px;grid-template-columns:2fr 3fr;align-items:center}
+.br-week small{margin-top:6px}
+.br-chart{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}
+#bay-report .br-chart button{display:grid;gap:2px;font:13px/1.25 Arial,sans-serif;font-variant-numeric:tabular-nums;min-width:0;padding:5px 0;border:1px solid transparent;background:none}
+#bay-report .br-chart button[aria-pressed=true],#bay-report .br-chart button:hover{background:#fff;border-color:#126969}
+.br-track{position:relative;height:57px;display:block;background:linear-gradient(to bottom,#ffebcd 0 50%,#d8e8f3 50% 100%)}
+.br-track:before{content:'';position:absolute;top:50%;left:0;width:100%;border-top:1px dashed #4c6167}
+.br-track i{display:block;position:absolute;left:calc(50% - 4px);width:8px;border-radius:4px;background:#0e5360}
+.br-day{font-size:14px;text-align:center;padding:5px 0;min-height:30px}
+.br-actions{display:flex;flex-wrap:wrap;gap:8px;padding:12px 18px}
+.br-actions a{display:flex;align-items:center}
+#bay-report [data-bay=map]{background:var(--spruce);color:white;border-color:var(--spruce)}
+.br-context,.br-sources,#br-other{font-size:14px}
+.br-sources summary{cursor:pointer;font-weight:bold}
+.br-sources p{padding:6px 0}
+.br-sources a{display:inline-block;margin-right:14px;padding:8px 0}
+#br-other{margin:0 18px 12px}
+#br-other div{display:grid;grid-template-columns:1fr 1.4fr 1.4fr;align-items:center;gap:9px;border-top:1px solid var(--line);padding:10px 0}
+#br-other p{padding-bottom:8px}
+#br-other a{font-weight:bold}
+@media(max-width:700px){
+ .br-pair,.br-week,#br-other div{grid-template-columns:1fr;gap:6px}
+ .br-pair>div+div{border-left:0;border-top:1px solid var(--line)}
+ .br-pair>div,.br-forecast,.br-week,.br-context,.br-sources,.br-head,.br-limit{padding:12px}
+ .br-hours{grid-template-columns:1fr 1fr}
+ .br-actions{padding:10px 12px;gap:6px}
+ .br-actions>*{flex:auto;justify-content:center}
+ #bay-report button,.br-actions a{padding:7px 9px}
+ .br-chart{gap:2px}
+ .br-day{min-height:46px}
+ .br-head button{min-width:76px}
+}

@@ -36,25 +36,14 @@ REGIONS = [
         nws="KMBS", lake="huron", lakeName="Lake Huron",
         access="Linwood, Pinconning, Quanicassee, Sebewaing, Bay Port, Caseville",
         cameras=["windy-bay-city-yacht-club", "windy-caseville"],
-        blurb=("The largest and most heavily fished ice sheet in Michigan, and the one that puts the most people in "
-               "the water. Saginaw Bay is shallow, wide open to wind, and it freezes and breaks up faster than almost "
-               "anything else in the state. That combination is exactly what makes it productive and exactly what "
-               "makes it dangerous."),
-        detail=("Because the bay is shallow it gives up heat quickly, so it can lock up hard in a short cold stretch "
-                "well before deeper water does. The same shallowness and the open fetch mean a single day of strong "
-                "wind can shear the sheet, open leads a mile offshore, and push pressure ridges up overnight. People "
-                "who were on good ice in the morning have been cut off from shore by afternoon. The Coast Guard flies "
-                "rescues off this bay most winters, and the pattern is almost always the same: solid ice near shore, a "
-                "working crack that opened with an offshore wind, and a group of anglers on the wrong side of it."),
+        blurb=("Compare the inner and outer bay, check the latest wind observation and see when the air temperature changes. "
+               "A bay chart cannot tell you the ice thickness at Linwood, Pinconning or any other access point."),
+        detail=("The inner bay near Bay City and the outer bay toward Lake Huron have different wind exposure. "
+                "Check the date and the number of samples behind each reading. A gap in the chart leaves the local surface unknown."),
         notes=[
-            ("Offshore wind is the specific hazard", "A west or southwest wind on Saginaw Bay pushes ice away from the "
-             "west shore. That is the setup that opens leads behind people. Check wind direction before you walk out, "
-             "not just temperature."),
-            ("Shallow means fast both ways", "The bay makes ice quickly in a cold snap and loses it just as quickly in "
-             "a thaw. Cold accumulation from two weeks ago tells you very little about today if it has been above "
-             "freezing since."),
-            ("The DNR singles out Great Lakes bays", "Michigan DNR states plainly that ice covering the bays of the "
-             "Great Lakes will always be more fragile than inland lake ice at the same thickness. This is that ice."),
+            ("Which way is the wind blowing?", "Wind direction names where the wind comes from. A west wind blows east. The same wind can blow away from one shore and toward another. A station cannot confirm ice movement."),
+            ("What changed overnight?", "Compare the last station low and high with the next forecast hours. Air temperature alone cannot measure the strength of ice."),
+            ("Where is the local report?", "Check the Michigan DNR fishing report date. Confirm the specific area with a local guide or bait shop. Ice conditions can vary over a short distance."),
         ],
     ),
     dict(
@@ -344,6 +333,10 @@ FISHING_TRIP = '''<link rel="stylesheet" href="/assets/winter-trip.css">
 </details>
 <script type="module" src="/assets/winter-trip.js"></script>'''
 
+BAY_REPORT = """<link rel="stylesheet" href="/michigan-ice/bay.css">
+<section id="bay-report" hidden data-no-ads aria-labelledby="bay-name"></section>
+<script type="module" src="/michigan-ice/bay.js"></script>"""
+
 def build_index():
     url = SITE + "/"
     image_id = url + "#primaryimage"
@@ -356,7 +349,7 @@ def build_index():
         {"@type": "WebPage", "@id": url + "#webpage", "url": url,
          "isPartOf": {"@id": SITE + "/#website"},
          "name": "Michigan Ice Report: Accumulated Cold and Great Lakes Ice Cover",
-         "description": "Live Michigan ice conditions across six waters using accumulated freezing degree days, "
+         "description": "Michigan ice conditions across eight waters using air temperatures, "
                         "ten-year station normals, and a 54-year Great Lakes ice climatology.",
          "dateModified": ICE_HUB_DATE_MODIFIED,
          "inLanguage": "en-US", "author": {"@id": PERSON_ID}, "publisher": {"@id": PERSON_ID},
@@ -408,6 +401,11 @@ def build_index():
         f'data-seasonal-persona="water-specific-angler" data-seasonal-placement="water-picker">'
         f'<span>{r["short"]}</span><small>{"Regional chart" if r["lake"] else "Weather only"}</small></a>' for r in REGIONS)
 
+    water_picker += "".join(
+        f'<a href="/michigan-ice/?ice-region={slug}#bay-report" data-water="{slug}" data-seasonal-action="open-water" '
+        f'data-seasonal-persona="water-specific-angler" data-seasonal-placement="water-picker">'
+        f'<span>{name}</span><small>{place}</small></a>'
+        for slug, name, place in [('tawas-bay','Tawas Bay','Tawas Point'),('thunder-bay','Thunder Bay','Alpena')])
     comparison_rows = "".join(
         f'<tr><td><a href="/michigan-ice/regions/{r["slug"]}.html">{r["short"]}</a></td>'
         f'<td>{REGION_DECISIONS[r["slug"]]["behavior"]}</td>'
@@ -441,10 +439,10 @@ def build_index():
         '<div id="water-feedback" role="status"></div></div>'
         '<p class="water-limit"><strong>No ice is safe ice.</strong> Charts show surface cover. '
         'Air temperatures and the cold index cannot tell you ice thickness or strength.</p></section>'
-        + FISHING_TRIP +
+         + BAY_REPORT + FISHING_TRIP +
         '<p class="lede" id="ice-current-answer"><strong>Michigan\'s ice-tracking season runs November through '
         'March.</strong> During that window, this report updates accumulated freezing degree days, nearby weather, '
-        'and NOAA Great Lakes ice cover across six waters. From April through October, it reports off season rather '
+        'and NOAA ice charts where available. Choose from eight waters. From April through October, it reports off season rather '
         'than implying that ice exists.</p>'
         + SAFETY_BANNER
         + '<section class="seasonal-desk" data-seasonal-module="ice-trip-decisions" '
@@ -517,9 +515,9 @@ def build_index():
         'Everything here is context for the drive, not permission to walk out.</p>'
 
         '<h2>The waters</h2>'
-        '<p>Six waters, chosen because they carry most of Michigan ice fishing traffic and because they behave very '
-        'differently from each other. A shallow wind exposed bay, a deep northern basin, a lake sitting on top of a '
-        'river, and inland lakes with no satellite coverage at all.</p>'
+        '<p>Six full reports below include a seasonal cold index. Two additional Lake Huron views let you compare '
+        '<a href="?ice-region=tawas-bay#bay-report">Tawas Bay ice and wind</a> and '
+        '<a href="?ice-region=thunder-bay#bay-report">Thunder Bay ice conditions at Alpena</a>.</p>'
         '<div class="grid two">' + tiles + '</div>'
 
         # The only tool on the network with no question surface at all. Every fact here is already
@@ -570,8 +568,8 @@ def build_index():
     )
     (OUT / "index.html").write_text(head(
         "Michigan Ice Report: Ice Cover Today | Chris Izworski",
-        "Michigan ice report today for Saginaw Bay, Houghton Lake, Lake St. Clair and three more waters: "
-        "season cold vs normal, NOAA ice cover and live wind.",
+        "Michigan ice report today for Saginaw Bay, Tawas Bay, Thunder Bay at Alpena and five more waters. "
+        "Check NOAA ice cover, local wind and freeze-thaw history.",
         url, ld, search_preview=ICE_HUB_SEARCH_PREVIEW,
         extra_css=(ROOT / "scripts" / "ice" / "water-picker.css").read_text()) + body)
 
@@ -992,6 +990,7 @@ def build_region(r):
     body = (
         header("/") +
         f'<h1 style="font-size:30px;margin:22px 0 0">{r["name"]} ice conditions</h1>'
+        + (BAY_REPORT if r["slug"] == "saginaw-bay" else "") +
         f'<p class="lede">{r["blurb"]}</p>'
         f'<p class="note">Access areas: {r["access"]}. Temperature record from {r["acisName"]}.</p>'
         + SAFETY_BANNER +
