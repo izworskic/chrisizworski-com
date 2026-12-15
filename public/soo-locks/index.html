@@ -58,7 +58,7 @@
       "author": {
         "@id": "https://chrisizworski.com/#person"
       },
-      "dateModified": "2026-12-13",
+      "dateModified": "2026-12-15",
       "inLanguage": "en-US",
       "publisher": {
         "@id": "https://chrisizworski.com/#person"
@@ -147,15 +147,20 @@ a:hover{text-decoration:underline}
 .nav a{color:#5a5a5a;text-decoration:none;margin:4px 10px;letter-spacing:.4px;white-space:nowrap}
 .nav a:hover{color:#2c5f2d}
 
-/* Live strip */
-.live-strip{padding:10px 16px;background:#0d3545;color:#a8c8d8;font-size:12px;letter-spacing:.4px;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:10px;border-bottom:1px solid rgba(255,255,255,.1)}
-.live-strip .live-dot{color:#5fc88f;font-size:8px;animation:pulse 2s infinite}
-@keyframes pulse{0%,100%{opacity:.4}50%{opacity:1}}
-.live-strip .live-label{text-transform:uppercase}
-.live-strip .live-status{color:#fff;font-weight:bold}
-.live-strip.closed .live-dot{color:#e88}
-.live-strip.closed{background:#3d1818;color:#daa}
-
+/* The calendar is a planning reference. Only vessel reports are live. */
+.season{background:#0d3545;color:#fff;font:15px/1.5 system-ui,sans-serif}
+.season summary{max-width:860px;margin:auto;min-height:48px;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:2px 18px;padding:10px 12px;cursor:pointer;list-style:none}
+.season summary::-webkit-details-marker{display:none}
+.season summary:focus-visible,.season a:focus-visible{outline:3px solid #ffda86;outline-offset:-3px}
+.season summary::after{content:'';width:8px;height:8px;border:solid #f9ca77;border-width:0 2px 2px 0;transform:translateY(-2px) rotate(45deg)}
+.season[open] summary::after{transform:translateY(3px) rotate(225deg)}
+.season-label{color:#f9ca77;font-size:13px;font-weight:600}
+.season-dates{font-variant-numeric:tabular-nums;font-weight:650}
+.season-copy{max-width:780px;margin:auto;padding:12px 18px 16px;border-top:1px solid #42646e}
+.season-copy p{margin-bottom:8px}
+.season-copy nav{display:flex;flex-wrap:wrap;gap:0 20px}
+.season-copy a{color:#b5edff;text-decoration:underline;text-underline-offset:3px;padding:9px 2px}
+@media(max-width:600px){.season summary{gap:2px 10px}.season-label{width:100%;text-align:center}.season-dates{font-size:14px}}
 .body{max-width:820px;margin:0 auto;padding:38px 20px 60px}
 .breadcrumb{font-size:13px;color:#999;margin-bottom:22px}
 .breadcrumb a{color:#999}
@@ -164,17 +169,6 @@ h1.page-title{font-size:34px;font-weight:normal;color:#2c2c2c;margin-bottom:8px;
 .body p{font-size:16px;margin-bottom:18px;color:#3a3a3a}
 h2.sh{font-size:22px;font-weight:normal;color:#2c5f2d;margin:34px 0 14px;border-bottom:1px solid #e8e4dc;padding-bottom:7px}
 h3.subh{font-size:17px;font-weight:bold;color:#2c5f2d;margin:22px 0 10px}
-
-/* Status panel */
-.status-panel{background:#fff;border:2px solid #2c5f2d;border-radius:4px;padding:20px 24px;margin:0 0 24px;display:grid;grid-template-columns:auto 1fr;gap:18px;align-items:center}
-.status-panel.closed{border-color:#a55}
-.status-icon{font-size:34px;width:50px;text-align:center}
-.status-text .status-headline{font-size:18px;font-weight:bold;color:#2c5f2d;margin-bottom:4px}
-.status-text.closed .status-headline{color:#a55}
-.status-text .status-detail{font-size:13px;color:#666;line-height:1.6}
-.status-progress{margin-top:10px;background:#f0ece4;height:6px;border-radius:3px;overflow:hidden}
-.status-progress-bar{background:#2c5f2d;height:100%;transition:width .4s}
-@media(max-width:540px){.status-panel{grid-template-columns:1fr}.status-icon{font-size:42px}}
 
 /* Live vessel map and accessible report list */
 .map-wrap{margin:20px 0 28px;border:1px solid #e0dbd2;border-radius:4px;overflow:hidden;background:#f4efe5}
@@ -297,16 +291,26 @@ figure.fig.hero{margin:6px 0 28px}
 <div class="nav">
 <a href="/">Home</a><a href="/about/">About</a><a href="/tools/">Tools</a><a href="/guides/">Guides</a><a href="/great-lakes/">Great Lakes</a><a href="/great-lakes-gazette/">Gazette</a><a href="/blog/">Blog</a>
 </div>
-<div class="live-strip" id="liveStrip">
-  <span class="live-dot" aria-hidden="true">●</span>
-  <span class="live-label">Soo Locks navigation season</span>
-  <span class="live-status" id="liveStatus">checking...</span>
-</div>
+<details id="liveStrip" class="season" data-no-ads>
+  <summary>
+    <span class="season-label">Winter<span id="sooWinterYear"></span> · Usual shipping dates &amp; park hours</span>
+    <span class="season-dates">Closes Jan 15 &nbsp;·&nbsp; Reopens Mar 25</span>
+  </summary>
+  <div class="season-copy">
+    <p><strong id="sooSeasonDistance">The Soo Locks normally close January 15 and reopen March 25.</strong> The last freighter can pass after January 15. The Army Corps of Engineers can change either date. Check its notices before making a trip for the first or last ship.</p>
+    <p><strong>Canal Park</strong> lists winter hours of 9 a.m. to 6 p.m. from November through April, even during lock maintenance. The indoor Visitor Center and boat hotline run May 1 through October 31. All times are local to Sault Ste. Marie.</p>
+    <nav aria-label="Soo Locks season and visitor information">
+      <a href="https://www.lrd.usace.army.mil/News/News-Releases/Tag/116328/soo-locks/" data-growth-cta="soo-season-notices">Check Corps notices</a>
+      <a href="https://www.lrd.usace.army.mil/Missions/Recreation/Display/Article/3833525/soo-locks-visitor-center/" data-growth-cta="soo-season-park">Check park hours</a>
+      <a href="https://www.law.cornell.edu/cfr/text/33/207.440#u">Federal operating dates</a>
+    </nav>
+  </div>
+</details>
 <div class="body">
 <div class="breadcrumb"><a href="/">Home</a> &rsaquo; <a href="/tools/">Tools</a> &rsaquo; Soo Locks</div>
 
 <h1 class="page-title">Soo Locks Schedule Today</h1>
-<p class="sub">Harbor pilot tracking and lockmaster reports from the St. Marys River. Named 1,000-foot ore carriers, ocean-going salties, official USACE boat hotlines, and waterfront observation decks in Sault Ste. Marie.</p>
+<p class="sub">Watch for the next freighter at Sault Ste. Marie, Michigan. Arrival times are estimates from ship position reports.</p>
 
 <section class="next-ship" id="soo-next-ship" aria-labelledby="soo-next-ship-heading" aria-live="polite" data-no-ads>
   <p class="next-ship-now" id="sooNextNow" hidden></p>
@@ -422,17 +426,6 @@ figure.fig.hero{margin:6px 0 28px}
 
 <p>The Soo Locks at Sault Ste. Marie, Michigan are among the world's busiest lock systems by cargo tonnage. The U.S. Army Corps of Engineers says nearly all of America's domestic iron ore passes through the locks. They lift vessels 21 feet between Lake Superior and the lower Great Lakes, bypassing the St. Marys River rapids.</p>
 
-<p>This page is a live tool. The status indicator above is calculated from the official Soo Locks operating calendar. The interactive map below plots recent AIS position reports from ships in the immediate lock area and does not require you to create or manage an API key. Below the live data is the visitor guide: lock dimensions, the new Poe-replacement lock, how to watch a vessel transit, and what each ship category looks like when it comes through.</p>
-
-<div class="status-panel" id="statusPanel">
-  <div class="status-icon" id="statusIcon">🚢</div>
-  <div class="status-text" id="statusText">
-    <div class="status-headline" id="statusHeadline">Loading current status...</div>
-    <div class="status-detail" id="statusDetail">Checking navigation season dates...</div>
-    <div class="status-progress"><div class="status-progress-bar" id="progressBar" style="width:0%"></div></div>
-  </div>
-</div>
-
 <h2 class="sh" id="live-vessel-activity">Live Soo Locks Vessel Activity</h2>
 
 <p>Explore live AIS positions of vessels within the lock complex and the St. Marys River approach channels. Downbound ships arrive from the Lake Superior side; upbound traffic follows the St. Marys River toward the locks from the lower lakes.</p>
@@ -458,7 +451,7 @@ figure.fig.hero{margin:6px 0 28px}
   <div class="live-map-panel">
     <div class="live-map-kicker">Live Great Lakes AIS tracking</div>
     <h3>Need the wider Great Lakes traffic picture?</h3>
-    <p>The map above focuses on the Soo Locks and nearby approaches. BoatNerd provides the full Great Lakes map and a dedicated Soo passage list; MarineTraffic provides a worldwide AIS view. Off-season traffic drops to zero between mid-January and late March.</p>
+    <p>The map above focuses on the Soo Locks and nearby approaches. BoatNerd provides the full Great Lakes map and a dedicated Soo passage list; MarineTraffic provides a worldwide AIS view. Tugs and other vessels can still appear on the river during winter maintenance.</p>
     <div class="live-map-actions">
       <a class="live-map-button" href="https://ais.boatnerd.com/" target="_blank" rel="noopener">Open BoatNerd live map &#8599;</a>
       <a class="live-map-button secondary" href="https://ais.boatnerd.com/passage/port/soo-locks" target="_blank" rel="noopener">Soo Locks passage list &#8599;</a>
@@ -555,24 +548,25 @@ figure.fig.hero{margin:6px 0 28px}
     <dl class="lock-facts" data-lock-facts></dl>
   </div>
 </section>
-<h2 class="sh">Navigation Season: When the Shipping Season Opens and Closes</h2>
+<h2 class="sh">When do the Soo Locks close and reopen?</h2>
 
 <div class="stat-row">
-  <div class="stat-box"><div class="lbl">Season opens</div><div class="val">March 25</div><div class="extra">USACE target date</div></div>
-  <div class="stat-box"><div class="lbl">Season closes</div><div class="val">January 15</div><div class="extra">Annual maintenance lockdown</div></div>
+  <div class="stat-box"><div class="lbl">Usual opening</div><div class="val">March 25</div><div class="extra">At least one lock</div></div>
+  <div class="stat-box"><div class="lbl">Usual closing</div><div class="val">January 15</div><div class="extra">Last passage can vary</div></div>
   <div class="stat-box"><div class="lbl">Operating days</div><div class="val">~296 / year</div></div>
   <div class="stat-box"><div class="lbl">Annual activity</div><div class="val">7,000+ lockages</div></div>
   <div class="stat-box"><div class="lbl">Annual tonnage</div><div class="val">~80M tons</div></div>
   <div class="stat-box"><div class="lbl">Domestic iron ore</div><div class="val">Nearly 100%</div></div>
 </div>
 
-<p>The Soo Locks close annually from mid-January through late March for ice conditions and scheduled maintenance. The exact close and reopen dates vary slightly year to year and are set by the U.S. Army Corps of Engineers. During the close period, no vessels transit; American and Canadian icebreakers (the USCGC Mackinaw and CCGS Samuel Risley) work to keep the surrounding lake and channel ice managed for the reopening. The Canadian Sault Ste. Marie Canal, a smaller pleasure-craft lock on the Canadian side, operates only seasonally and serves recreational traffic.</p>
+<p>January 15 is the usual last day of the shipping season. A downbound ship can still qualify if it left a Lake Superior port before the end of January 14. An upbound ship must pass DeTour before the end of January 15. That can put the last passage at the locks later.</p>
+<p>Crews use the winter break for inspections and repairs. The <a href="https://www.law.cornell.edu/cfr/text/33/207.440#u">federal schedule</a> calls for at least one lock to reopen March 25. Check <a href="https://www.lrd.usace.army.mil/News/News-Releases/Tag/116328/soo-locks/">Soo Locks notices from the Army Corps of Engineers</a> for changes. A ship on the map may be waiting its turn.</p>
 
 <section id="soo-winter-layup-handoff" aria-labelledby="soo-layup-handoff-title" style="margin:22px 0 28px;background:#091a2a;color:#e4eef4;border:1px solid rgba(242,178,74,.45);border-radius:14px;padding:20px 22px;display:grid;grid-template-columns:minmax(0,1.4fr) minmax(240px,.6fr);gap:18px;align-items:center">
   <div>
-    <p style="margin:0 0 6px;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#f2b24a;font-weight:700">Winter Shutdown Companion · Jan 15 – Mar 25</p>
+    <p style="margin:0 0 6px;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#f2b24a;font-weight:700">Winter ship watching</p>
     <h3 id="soo-layup-handoff-title" style="margin:0 0 8px;font-size:21px;color:#fff;line-height:1.2">Where do the 1,000-footers go when the Soo Locks close?</h3>
-    <p style="margin:0 0 12px;font-size:14.5px;color:#c5d6e0;line-height:1.55">When the Poe Lock shuts on January 15 for ten weeks of winter dewatering and maintenance, the Great Lakes fleet ties up in Superior/Duluth (Fraser Shipyards), Sturgeon Bay (Fincantieri Bay Shipbuilding), Toledo, Milwaukee, Sarnia, and Owen Sound. Explore our sourced Winter Layup Atlas with true-scale dock drawings, ship biographies, and an 8-port shore-viewing field guide.</p>
+    <p style="margin:0 0 12px;font-size:14.5px;color:#c5d6e0;line-height:1.55">During winter maintenance, look for laid-up freighters in Superior/Duluth (Fraser Shipyards), Sturgeon Bay (Fincantieri Bay Shipbuilding), Toledo, Milwaukee, Sarnia, and Owen Sound. Explore our sourced Winter Layup Atlas with true-scale dock drawings, ship biographies, and an 8-port shore-viewing field guide.</p>
     <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center">
       <a href="/great-lakes-freighter-winter-layup/" data-growth-cta="soo-winter-layup-atlas" style="display:inline-flex;align-items:center;gap:6px;background:#f2b24a;color:#1a1000;font-weight:700;font-size:14px;padding:10px 16px;border-radius:999px;text-decoration:none">Explore the Freighter Winter Layup Atlas ↗</a>
       <a href="/great-lakes-freighter-winter-layup/#layup-port-guide" style="color:#f2b24a;font-size:13.5px;font-weight:600;text-decoration:underline">8-Port Winter Viewing Guide ↗</a>
@@ -729,61 +723,15 @@ figure.fig.hero{margin:6px 0 28px}
 </div>
 
 </div>
-<div class="footer">Bay City, Michigan &middot; Compiled by <a href="/chris-izworski/">Chris Izworski</a> &middot; Updated November 2026 &middot; <a href="/about/">About this site</a></div>
-<script>
-// Calculate live Soo Locks navigation season status
-(function(){
-  const now = new Date(new Date().toLocaleString('en-US',{timeZone:'America/Detroit'}));
-  document.getElementById('sooScheduleDate').textContent = 'Today · '+now.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',year:'numeric'})+' · Sault Ste. Marie time';
-  const y = now.getFullYear();
-  const open = new Date(y, 2, 25); // March 25
-  const close = new Date(y, 0, 15); // January 15
-  const closeNextYear = new Date(y+1, 0, 15);
-  const opens = (now < close) ? new Date(y-1, 2, 25) : (now >= open ? open : open);
-  const closes = (now < close) ? close : closeNextYear;
-  const isOpen = now >= opens && now < closes;
-  const strip = document.getElementById('liveStrip');
-  const status = document.getElementById('liveStatus');
-  const panel = document.getElementById('statusPanel');
-  const icon = document.getElementById('statusIcon');
-  const text = document.getElementById('statusText');
-  const headline = document.getElementById('statusHeadline');
-  const detail = document.getElementById('statusDetail');
-  const bar = document.getElementById('progressBar');
-
-  if (isOpen) {
-    const totalDays = Math.round((closes - opens)/86400000);
-    const elapsed = Math.round((now - opens)/86400000);
-    const remaining = Math.round((closes - now)/86400000);
-    const pct = Math.round((elapsed/totalDays)*100);
-    status.textContent = 'OPEN · day ' + elapsed + ' of ' + totalDays;
-    icon.textContent = '🚢';
-    headline.textContent = 'Navigation season open';
-    detail.textContent = 'Day ' + elapsed + ' of ' + totalDays + '. ' + remaining + ' days remain until the normal January 15 closure. Commercial lock operations run around the clock during navigation season, but vessel times and chamber availability can change.';
-    bar.style.width = pct + '%';
-  } else {
-    const daysUntilOpen = Math.round((open - now)/86400000);
-    const targetOpen = daysUntilOpen > 0 ? open : new Date(y+1, 2, 25);
-    const daysOut = Math.round((targetOpen - now)/86400000);
-    strip.classList.add('closed');
-    panel.classList.add('closed');
-    text.classList.add('closed');
-    status.textContent = 'CLOSED · reopens in ' + daysOut + ' days';
-    icon.textContent = '❄️';
-    headline.textContent = 'Navigation season closed';
-    detail.textContent = 'Annual maintenance and ice closure. Locks reopen ' + targetOpen.toLocaleDateString('en-US', {month:'long', day:'numeric', year:'numeric'}) + ' (' + daysOut + ' days from today). No vessel transits during the closure.';
-    bar.style.width = '0%';
-  }
-})();
-
-</script>
+<div class="footer">Bay City, Michigan &middot; Compiled by <a href="/chris-izworski/">Chris Izworski</a> &middot; Updated December 2026 &middot; <a href="/about/">About this site</a></div>
 <script defer src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
 <script defer src="/assets/seaway-vessel-icons.js?v=20261108a"></script>
 <script defer src="/assets/soo-near-lock-motion.js?v=20261125a"></script>
-<script defer src="/assets/soo-ais.js?v=20261125a"></script>
+<script defer src="/assets/soo-lock-watch-season.js?v=20261215a"></script>
+<script defer src="/assets/soo-ais.js?v=20261215a"></script>
 <script defer src="/assets/soo-changing-conditions.js?v=20261125b"></script>
 <script defer src="/assets/soo-visit-memory.js?v=20261125a"></script>
-<script defer src="/assets/soo-lock-watch.js?v=20261125f"></script>
+<script defer src="/assets/soo-lock-watch.js?v=20261215a"></script>
 <script defer src="/assets/field-camera.js"></script>
 <section aria-label="How this tool was built" style="max-width:900px;margin:28px auto;padding:18px;overflow-wrap:anywhere"><p><a href="https://izworskic.github.io/projects/#soo-locks-method">See how channel distance becomes an arrival window</a>, with a worked example and public code. Built by <a href="https://chrisizworski.com/chris-izworski/">Chris Izworski</a>.</p></section>
 <section aria-labelledby="soo-visit-companions" style="max-width:900px;margin:26px auto;padding:18px;border:1px solid #cbdad0;border-radius:8px"><h2 id="soo-visit-companions">Plan a visit around actual vessel activity</h2><p><a href="/soo-locks/plan-your-visit/">Plan your Soo Locks visit</a> with the official Visitor Center season, parking and realistic 45-, 90- and 180-minute itineraries. Or compare <a href="/great-lakes-ship-watching-spots/">Great Lakes freighter-watching viewpoints</a> for a broader shore trip.</p><p>Driving north from Lower Michigan via I-75? <a href="/mackinac-bridge-tolls/">Estimate the Mackinac Bridge toll for your vehicle and return trip</a> before heading to Sault Ste. Marie.</p></section>

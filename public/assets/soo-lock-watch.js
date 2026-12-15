@@ -14,7 +14,10 @@
   var nearMotion = typeof module !== 'undefined' && module.exports ? require('./soo-near-lock-motion') : root.SooNearLockMotion;
   var changing = typeof module !== 'undefined' && module.exports ? require('./soo-changing-conditions') : root.SooChangingConditions;
   var memory = typeof module !== 'undefined' && module.exports ? require('./soo-visit-memory') : root.SooVisitMemory;
-  var TZ = 'America/Detroit';
+  var calendar = typeof module !== 'undefined' && module.exports ? require('./soo-lock-watch-season') : root.SooSeason;
+  if (!calendar) return; // Keep the static schedule and sources available.
+  var TZ = calendar.TZ, zonedParts = calendar.zonedParts, zonedInstant = calendar.zonedInstant;
+  var navigationSeason = calendar.navigationSeason;
   var SAULT = { lat: 46.4953, lon: -84.3453 };
   var MIN = 60000;
   var HOUR = 60 * MIN;
@@ -24,29 +27,6 @@
   var NWS_POINT = 'https://api.weather.gov/points/46.4953,-84.3453';
   var NWS_HOURLY = 'https://api.weather.gov/gridpoints/APX/65,131/forecast/hourly';
 
-  // ---- time in Sault Ste. Marie ----
-  var partsFormat = null;
-  function zonedParts(ms) {
-    if (!partsFormat) {
-      partsFormat = new Intl.DateTimeFormat('en-US', {
-        timeZone: TZ, hourCycle: 'h23', year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric'
-      });
-    }
-    var out = {};
-    partsFormat.formatToParts(new Date(ms)).forEach(function (p) { if (p.type !== 'literal') out[p.type] = Number(p.value); });
-    if (out.hour === 24) out.hour = 0;
-    return { y: out.year, mo: out.month, d: out.day, h: out.hour, mi: out.minute };
-  }
-  // The instant at a Sault Ste. Marie wall-clock time.
-  function zonedInstant(y, mo, d, h, mi) {
-    var guess = Date.UTC(y, mo - 1, d, h, mi || 0);
-    for (var i = 0; i < 2; i++) {
-      var p = zonedParts(guess);
-      var wall = Date.UTC(p.y, p.mo - 1, p.d, p.h, p.mi);
-      guess += Date.UTC(y, mo - 1, d, h, mi || 0) - wall;
-    }
-    return guess;
-  }
   function localMidnight(ms) { var p = zonedParts(ms); return zonedInstant(p.y, p.mo, p.d, 0, 0); }
 
   // ---- posted USACE park schedule (Soo Locks Park, checked 2026-11-21) ----
@@ -64,15 +44,6 @@
     };
   }
   function visitorCenterOpen(ms) { var m = zonedParts(ms).mo; return m >= 5 && m <= 10; }
-
-  // Same calendar the page's season strip uses: open March 25 until January 15.
-  function navigationSeason(ms) {
-    var p = zonedParts(ms);
-    var md = p.mo * 100 + p.d;
-    var open = md >= 325 || md < 115;
-    var reopenYear = md >= 325 ? p.y + 1 : p.y;
-    return { open: open, reopens: open ? null : zonedInstant(reopenYear, 3, 25, 0, 0) };
-  }
 
   // ---- sunrise and sunset (NOAA / Almanac for Computers sunrise equation) ----
   var RAD = Math.PI / 180;
@@ -162,16 +133,19 @@
     var p = zonedParts(ms);
     return zonedInstant(p.y, p.mo, p.d + 1, 0, 0);
   }
-  function openSegments(start, end) {
+  function parkSegments(start, end, requireShipping) {
     var result = [];
     if (!Number.isFinite(start) || !Number.isFinite(end) || end <= start || end - start > 7 * 24 * HOUR) return result;
     for (var day = localMidnight(start); day < end; day = nextLocalDay(day)) {
       var hours = parkHours(day + 12 * HOUR);
-      if (!navigationSeason(hours.open).open) continue;
+      if (requireShipping && !navigationSeason(hours.open).open) continue;
       var a = Math.max(start, hours.open), b = Math.min(end, hours.close);
       if (b > a) result.push({ start: a, end: b });
     }
     return result;
+  }
+  function openSegments(start, end) {
+    return parkSegments(start, end, true);
   }
   function minutesIn(parts) {
     return parts.reduce(function (n, p) { return n + (p.end - p.start) / MIN; }, 0);
@@ -256,7 +230,7 @@
       season: season, ships: [], best: null, status: '', headline: '', detail: [], notes: []
     };
 
-    var openMinutes = minutesIn(openSegments(visit.start,visit.end));
+    var openMinutes = minutesIn(parkSegments(visit.start, visit.end, false));
     var outsideMinutes = (visit.end-visit.start)/MIN - openMinutes;
     out.openMinutes = openMinutes;
     if (outsideMinutes > 0) {
@@ -270,11 +244,14 @@
 
     if (!season.open) {
       out.status = 'season-closed';
-      out.headline = 'The locks are closed for the winter shutdown';
-      out.detail.push('No commercial ships lock through until the season reopens on ' +
-        new Date(season.reopens).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: TZ }) + '.');
+      out.headline = 'Winter maintenance is normally underway';
+      out.detail.push('The usual reopening date is March 25, ' + season.winterYear +
+        '. Canal Park has separate hours (' + hours.label + '). Check the Corps updates before going for a ship.');
+      out.link = { href: '#liveStrip', label: 'Check winter dates and park hours' };
       return out;
     }
+    if (season.closingDay) out.notes.push('January 15 is the usual closing day. Only the Corps can confirm when the last ship has cleared.');
+    if (season.openingDay) out.notes.push('March 25 is the usual opening day. Check the Corps updates for changes before heading out.');
     if (opts.loading) {
       out.status = 'loading';
       out.headline = 'Checking which ships are heading for the locks\u2026';
@@ -751,6 +728,7 @@
     if (p.link) {
       var a = el('a', 'lw-link', p.link.label);
       a.href = p.link.href;
+      if (p.link.href === '#liveStrip') a.addEventListener('click', calendar.expand);
       if (/^https?:/.test(p.link.href)) { a.target = '_blank'; a.rel = 'noopener'; }
       els.verdict.append(a);
     }
@@ -792,6 +770,7 @@
   function update() {
     var p = plan({ data: state.data, failed: state.failed, loading: !state.data && !state.failed, now: Date.now(), startOffset: choice('lw-start') || 0, stay: choice('lw-stay') || 90 });
     state.plan = p;
+    calendar.render(p.now);
     var ids = p.ships.map(function (s) { return s.id; });
     if (!state.selected || ids.indexOf(state.selected) < 0) {
       state.userSelected = false;
@@ -876,14 +855,14 @@
   var ageTimer;
   function scheduleDecisionAge() {
     clearTimeout(ageTimer);
-    if (state.failed || !state.data || !state.data.nextShip) return;
-    var now=Date.now(), n=state.data.nextShip, deadlines=[];
+    var now=Date.now(), deadlines=[nextLocalDay(now)];
+    var n = !state.failed && state.data && state.data.nextShip || {};
     (n.inLock||[]).concat(n.candidates||[]).forEach(function(s){
       if(!freshReport(s,now))return;
       deadlines.push(Date.parse(s.seen)+REPORT_AGE_MS+1);
       var end=Date.parse(s.window?.end);if(end>now)deadlines.push(end);
     });
-    if (state.changes && state.changes.last) {
+    if (!state.failed && state.changes && state.changes.last) {
       var expiry=state.changes.last.checked+changing.MAX_GAP+1;
       if (expiry>now)deadlines.push(expiry);
       state.changes.events.forEach(function(e){var t=e.to+changing.MAX_GAP+1;if(t>now)deadlines.push(t);});
@@ -893,6 +872,7 @@
     if(deadlines.length) ageTimer=setTimeout(function(){update();},Math.max(1,Math.min.apply(null,deadlines)-now));
   }
   document.addEventListener('visibilitychange',function(){if(!document.hidden)update();});
+  root.addEventListener('pageshow',function(e){if(e.persisted)update();});
   section.classList.add('lw-ready');
   loadWeather();
   setInterval(function () { if (!document.hidden && Date.now() - state.wxAt > 30 * MIN) loadWeather(); }, 5 * MIN);
