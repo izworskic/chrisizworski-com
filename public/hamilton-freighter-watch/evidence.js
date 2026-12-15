@@ -24,5 +24,13 @@ function canalBoard(result){
  if(result?.state==='reports'||result?.state==='no-qualifying-reports'){for(const v of result.groups.canal){const context=canalContext(v);if(buckets[context.side])buckets[context.side].push({v,context});}for(const rows of Object.values(buckets))rows.sort((a,b)=>(a.context.km??Infinity)-(b.context.km??Infinity)||a.v.mmsi.localeCompare(b.v.mmsi));}
  return buckets;
 }
-return Object.freeze({...E,bridge,canalContext,canalBoard});
+// Visitor shortlist: current attributed positions/course only. Never a crossing forecast.
+function bridgeWatch(result){
+ const board=canalBoard(result),known=result?.state==='reports'||result?.state==='no-qualifying-reports';
+ const toward=[...board.lake,...board.harbour].filter(x=>x.context.course==='toward').sort((a,b)=>a.context.km-b.context.km||a.v.mmsi.localeCompare(b.v.mmsi));
+ const away=[...board.lake,...board.harbour].filter(x=>x.context.course==='away');
+ const unclear=[...board.uncertain,...board.lake,...board.harbour].filter(x=>!['toward','away'].includes(x.context.course));
+ return {known,toward,atBridge:board.bridge,away,unclear,closest:toward[0]||null};
+}
+return Object.freeze({...E,bridge,canalContext,canalBoard,bridgeWatch});
 });
