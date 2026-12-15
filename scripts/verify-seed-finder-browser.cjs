@@ -448,6 +448,34 @@ const index=(ageDays,now=Date.now())=>({schema:1,generatedAt:new Date(now-ageDay
    await ctx.close();
   }
 
+  // An incoming guide link should expose the real price and the save action without scrolling.
+  for(const width of [360,390,768,1280,1440]){
+   const {ctx,page}=await open(width,{query:'?q=Cherokee%20Purple%20tomato'});
+   const save=page.getByRole('button',{name:'Save variety',exact:true});
+   await save.waitFor({timeout:5000});
+   const box=await save.boundingBox();
+   await page.screenshot({path:OUT+'/variety-'+width+'.png'});
+   assert.ok(box.y+box.height<=844,'first screen at '+width+' ends at '+(box.y+box.height));
+   assert.match(await page.locator('[data-packet-answer]').innerText(),/\$3.50/);
+   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth <= innerWidth));
+   await save.click();
+   await page.getByRole('link',{name:'Plan when to start tomatoes in Michigan'}).click();
+   await page.locator('#savedVarieties').waitFor({timeout:5000});
+   assert.match(await page.locator('#savedVarieties').innerText(),/Cherokee Purple/);
+   assert.doesNotMatch(page.url(),/Cherokee/);
+   await page.selectOption('#citySel','grayling');
+   assert.match(await page.locator('#cropTitle').innerText(),/Tomatoes near Grayling/);
+   assert.equal(await page.locator('#cropSteps li').count(),3);
+   await page.screenshot({path:OUT+'/local-plan-'+width+'.png'});
+   const [file]=await Promise.all([page.waitForEvent('download',{timeout:5000}),page.locator('#cropDates').click()]);
+   const calendar=fs.readFileSync(await file.path(),'utf8');
+   assert.equal((calendar.match(/BEGIN:VEVENT/g)||[]).length,3);
+   assert.match(calendar,/tomatoes near Grayling/);
+   assert.doesNotMatch(calendar,/Cherokee|Pepper/);
+   await page.reload();await page.locator('#cropDates').waitFor({timeout:5000});
+   assert.equal(await page.inputValue('#citySel'),'grayling');
+   await ctx.close();
+  }
   // Exercise the existing public guide handoff instead of pinning the q parser's syntax.
   {
    const {ctx,page}=await open(390);
