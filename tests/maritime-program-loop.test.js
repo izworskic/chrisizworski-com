@@ -3,8 +3,8 @@ const {test}=require("node:test"),assert=require("node:assert/strict"),fs=requir
 const {assess}=require("../scripts/benchmark-maritime-program.cjs"),{planProgram}=require("../scripts/lib/maritime-program.cjs");
 const root=path.resolve(__dirname,".."),dir="docs/programs/great-lakes-maritime",read=p=>fs.readFileSync(path.join(root,p),"utf8"),json=p=>JSON.parse(read(p)),exists=p=>fs.existsSync(path.join(root,p));
 const actualP=json(dir+"/portfolio.json"),r=json("benchmarks/tool-network-registry.json"),rules=json(dir+"/rules.json"),research=json(dir+"/research.json"),history=json(dir+"/history.json"),actualExecution=json(dir+"/execution.json"),copy=x=>JSON.parse(JSON.stringify(x));
-// Controller scenarios use an explicit synthetic unfinished M-01, not mutable production queue state.
-const p=copy(actualP);p.queue.find(x=>x.id==="M-01").state="ready";const execution={version:1,checkpoints:[]},base=assess(p,r,exists,read("public/assets/freighters-waterways.js"));
+// Controller fixtures include an unfinished contract and unclaimed Soo task.
+const p=copy(actualP);p.queue.find(x=>x.id==="M-11").state="ready";p.queue.find(x=>x.id==="M-01").state="ready";const execution={version:1,checkpoints:[]},base=assess(p,r,exists,read("public/assets/freighters-waterways.js"));
 test("current committed program and evidence ledger reconcile",()=>{const a=assess(actualP,r,exists,read("public/assets/freighters-waterways.js"));assert.deepEqual(planProgram(actualP,r,rules,research,history,actualExecution,a,exists).errors,[]);});
 const now=Date.parse("2026-12-14T12:31:00Z"),head="7d2441b08adf0897063424dfc370140eee69ce8a",other="ea3afb5ec896512791061d74daa87fba43b563e9";
 const context={checkedAt:"2026-12-14T12:30:00Z",mainHealthy:true,scopeChecked:true,growthEligible:p.queue.map(q=>q.id),openPRs:[],prCap:5};
@@ -59,4 +59,23 @@ test("only fresh eligible ID order can override the existing tool default",()=>{
   assert.ok(x.errors.some(e=>e.includes("investment order")));
   assert.equal(x.controller.next,null);
  }
+});
+
+test('winter and spring reorder only available maritime decisions',()=>{
+ const fixture=copy(actualP), ledger=copy(actualExecution);
+ const ready=["M-12","M-13","M-09"];
+ for(const q of fixture.queue)if(ready.includes(q.id))q.state="ready";
+ ledger.checkpoints=ledger.checkpoints.filter(c=>!ready.includes(c.itemId));
+ const plan=(iso,context=null)=>planProgram(fixture,r,rules,research,history,ledger,base,exists,context,Date.parse(iso)).controller;
+ const dec=plan("2026-12-15T12:00:00Z");
+ assert.equal(dec.next.id,"M-12");
+ assert.ok(dec.ranked.some(row=>row.id==="M-13"));
+ assert.equal(dec.dispositions.find(row=>row.id==="M-11").state,"done");
+ assert.ok(!plan("2027-07-15T12:00:00Z").ranked.some(row=>row.id==="M-12"));
+ assert.equal(plan("2027-02-01T04:00:00Z").next.id,"M-12");
+ assert.equal(plan("2027-02-01T05:00:00Z").next.id,"M-13");
+ const checkedAt="2027-02-15T10:00:00Z";
+ assert.equal(plan(checkedAt,{...context,checkedAt,growthEligible:["M-09"]}).next.id,"M-09");
+ assert.equal(plan(checkedAt,{...context,checkedAt,mainHealthy:false}).next,null);
+ assert.equal(plan(checkedAt,{...context,checkedAt,investmentOrder:["M-09"]}).next.id,"M-09");
 });

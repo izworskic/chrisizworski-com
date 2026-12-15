@@ -11,6 +11,12 @@
 - Fixed the compact maritime planner's alternatives projection. Keep eligibility checks, private comparisons, Experience OS 2.1 and existing engineering gates separate. No new workflow.
 - Next action — G-115. Check the Soo against current USACE notices and the first phone screen. A visitor should be able to tell the normal navigation window from confirmed changes and park hours without losing the next ship.
 
+### 2026-12-15 | Winter demand and spring preparation
+
+- Seasonal planning follow-up to #2342. Leave the G-115 through G-117 release record with #2347. Review outcomes separately. This change affects work selection only.
+- Historical search interest strengthened for variety selection, snow, ice and winter layup. Site estimates weakened over the comparison despite higher search clicks. Source scope and time zones differ. Private scheduled earnings unavailable. Incremental impact NOT MEASURED.
+- Next action — G-118. Check whether a saved Snow Totals town leads to a useful, dated local hill or trail report on a phone. Preserve the G-016 baseline.
+
 ### 2026-12-14 | Experience OS 2.1 + FieldState v2.0 Differentiation Upgrade (`G-108..G-113`)
 - Upgraded the FieldState real-time backend (`lib/fieldstate/` and `api/fieldstate-live.js`, `engine: fieldstate-v2`, `maxDuration: 25`) with live NWS hazard overrides (Flood/Hydrologic on rivers, Coastal Flood/High Surf/Rip Current on drive-on beaches, Red Flag/Fire Weather/Air Quality on trails), 30-day USGS drawdown slopes and submerged concrete run geometry for boat ramps, simultaneous 3-craft safety dispatch matrices for rivers, King-Tide vs. Spring/Neap classification for tidepools, 0–100 drop quality scores for shellfish estuaries, dynamic dune-to-surf usable bench widths for 4x4 beaches, 150-mile polar bearings and exertion-tier calls for wildfire smoke, and gauge staleness downgrade guards.
 - Replaced the shared v1 FieldState CSS/JS starter shell across all six pages (`G-108` `/boat-ramp-water-level-usability/`, `G-109` `/river-tubing-float-conditions/`, `G-110` `/tidepool-minus-tide-finder/`, `G-111` `/coastal-crabbing-clamming-tide-window/`, `G-112` `/beach-driving-tide-sand-passability/`, `G-113` `/wildfire-smoke-trail-air-quality/`) with six bespoke Experience OS 2.1 architectures (`*-exp.css`, `*-app.js`, and shared client-only `fieldstate-ics.js` calendar alarm exports), six Experience Briefs (`docs/experience-briefs/`), and six 3-concept comparison SVGs (`experience-foundry/pilots/`).

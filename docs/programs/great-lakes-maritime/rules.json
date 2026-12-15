@@ -36,7 +36,9 @@
     "M-08": "one bounded arrivals dashboard increment",
     "M-09": "one existing regional evidence recovery",
     "M-10": "one existing location enhancement",
-    "M-11": "G-115 /soo-locks/ seasonal dates alongside the next ship, preserving the live answer"
+    "M-11": "G-115 /soo-locks/ seasonal dates alongside the next ship, preserving the live answer",
+    "M-12": "G-121 /great-lakes-freighter-winter-layup/ dated berth decisions",
+    "M-13": "G-122 /duluth-canal-park/ schedule, camera and next passage"
   },
   "patterns": [
     {
@@ -173,7 +175,9 @@
         "M-01",
         "M-04",
         "M-10",
-        "M-11"
+        "M-11",
+        "M-12",
+        "M-13"
       ]
     },
     {

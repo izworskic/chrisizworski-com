@@ -46,6 +46,22 @@
       ],
       "next": "Complete exact-head browser and branch verification; review mobile/desktop evidence; return to program value function.",
       "reason": "Visitor redesign followed the predictive hold. Attempts and approximate elapsed minutes are cumulative for M-04; no forecast activation or score claim."
+    },
+    {
+      "id": "m11-soo-season-2026-12-15",
+      "itemId": "M-11",
+      "pr": 2344,
+      "head": "9f68886379c24e572590a3133355015b3d825a1e",
+      "asOf": "2026-12-15",
+      "phase": "done",
+      "attempts": 1,
+      "minutes": 20,
+      "evidence": [
+        "public/assets/soo-lock-watch-season.js",
+        "tests/soo-lock-watch.test.js"
+      ],
+      "next": "Check G-115 visitor outcomes separately from saved ships.",
+      "reason": "One merged PR. Approximate minutes from opening to merge. Cumulative main deployment succeeded. No claim of measured lift."
     }
   ]
 }

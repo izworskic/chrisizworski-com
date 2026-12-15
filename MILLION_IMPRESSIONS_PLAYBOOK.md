@@ -56,7 +56,7 @@ These are **scenarios**, not the site's measured conversion rates, actual ad RPM
 
 Do not invent search volumes or claim rank difficulty has been validated. Keyword tools, actual GSC queries and competitor evidence must substantiate any demand forecast.
 
-**Selection rule.** Apply [Product Engineering OS Part A](docs/PRODUCT_ENGINEERING_OS.md#choosing-what-to-work-on) across the inventory. Compare improvements to repeat use, first answers, discovery and useful next decisions by sustained incremental daily site revenue. Demand and ranking estimates guide research. Before expanding, show that the best existing tool cannot answer the visitor and that the expansion has the stronger case. Keep the search portfolio, creator and quality gates in force.
+**Selection rule.** Start with `node scripts/growth-next.cjs`. Review current needs and work due 60–90 days ahead, using the [seasonal effort mix](docs/PRODUCT_ENGINEERING_OS.md#season-calendar) and 180-day net contribution. Apply [Product Engineering OS Part A](docs/PRODUCT_ENGINEERING_OS.md#choosing-what-to-work-on) across the inventory. Compare improvements to repeat use, first answers, discovery and useful next decisions by sustained incremental daily site revenue. Demand and ranking estimates guide research. Before expanding, show that the best existing tool cannot answer the visitor and that the expansion has the stronger case. Keep the search portfolio, creator and quality gates in force.
 
 ## 4. Standard context-window mission: finish one small slice
 

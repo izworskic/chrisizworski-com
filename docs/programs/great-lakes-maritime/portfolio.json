@@ -1269,12 +1269,34 @@
       "id": "M-11",
       "stream": "existing tools",
       "title": "Soo Locks seasonal schedule and return planning",
-      "state": "ready",
+      "state": "done",
       "impact": 4,
       "confidence": 3,
       "effort": 2,
       "evidence": "docs/GROWTH_QUEUE.md",
       "deliverable": "G-115. Help a visitor distinguish normal navigation dates, confirmed changes and park access while keeping the next ship first. Measure seasonal answer use separately from the saved fleet."
+    },
+    {
+      "id": "M-12",
+      "stream": "existing tools",
+      "title": "Follow a ship into winter layup",
+      "state": "ready",
+      "impact": 4,
+      "confidence": 3,
+      "effort": 2,
+      "evidence": "docs/GROWTH_QUEUE.md",
+      "deliverable": "Check the final observed passage against a dated layup source. Keep unknown, historical and confirmed states distinct. No podcast or editorial work."
+    },
+    {
+      "id": "M-13",
+      "stream": "existing tools",
+      "title": "Prepare Duluth for the spring opening",
+      "state": "ready",
+      "impact": 4,
+      "confidence": 3,
+      "effort": 2,
+      "evidence": "docs/GROWTH_QUEUE.md",
+      "deliverable": "Target March 1 readiness. Help a watcher select a camera and compare the next supported passage with published harbor plans. Do not infer bridge openings or guaranteed arrivals."
     }
   ]
 }

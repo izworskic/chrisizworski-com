@@ -37,7 +37,7 @@ Keep the original milestone references for reporting. They can advance in parall
 Every growth session, by any agent, any size:
 
 1. **Measure.** Use authorized private evidence (see Data). Validate collection date, coverage and publication before using it. Read identity protections first. Label gaps NOT MEASURED and continue bounded work on supported evidence.
-2. **Pick.** Re-rank eligible unclaimed items in [the growth queue](GROWTH_QUEUE.md) using the rule below. Include useful new evidence. The file order is a starting point.
+2. **Pick.** Run `node scripts/growth-next.cjs` for the calendar and current effort mix. Re-rank eligible unclaimed items in [the growth queue](GROWTH_QUEUE.md) using the rule below. Include useful new evidence. The file order is a starting point.
 3. **Claim.** Run `change-intake`, then open a draft PR titled `[G-###] short description` before building. The open PR is the lock.
 4. **Ship.** The smallest change that moves the item's metric. One page or tool per PR. All Part B gates apply.
 5. **Verify live.** After merge, open the changed page on the live site in a real browser and confirm the change is visible and working. A passing static test is not proof (see Guards).
@@ -49,7 +49,7 @@ Every growth session, by any agent, any size:
 | Play | Use when | Typical change | Moves |
 | --- | --- | --- | --- |
 | **PROTECT** | Anything losing traffic or trust: falling pages (`fallers`), 404s, red deploys, broken links, stale feeds, index drops | Fix it and leave a guard | Everything |
-| **SEASON** | A page whose demand peaks within about 8 weeks (Season calendar) | Refresh dates and answers for this season, title and description phrasing for this year, links in from evergreen pages; land 4 to 6 weeks before the peak | Impressions, CTR |
+| **SEASON** | A current decision or an upcoming demand window within 90 days (Season calendar) | Refresh dates and answers for this season, title and description phrasing for this year, links in from evergreen pages; land 4 to 6 weeks before the peak | Impressions, CTR |
 | **CTR** | Many impressions, fewer clicks than its position should earn (`ctrGaps`) | Title, description and first answer; add timeframe words (tonight, this weekend, today) and the alternate name searchers use; respect pinned titles and name rules | CTR |
 | **RANK** | Impressions at an average position of about 5 to 20 (`topImpressions`) | Make it the best answer for its main query: answer first, cover the missing sub-questions, fresh data, internal links from strong pages. No new URL | Position, then CTR |
 | **DEPTH** | A strong landing page where visitors leave after one page | Situational handoffs to the next owned decision, carrying place and date (`tool-handoffs`) | Pages per visit |
@@ -63,7 +63,7 @@ Every growth session, by any agent, any size:
 
 1. **Identify a decision.** Name the existing canonical tool, observed friction, smallest useful fix and outcome per opportunity. Examples include locating a ship per eligible lookup, returning to a saved place or completing a relevant second planning task. Check active releases and avoid counting the same benefit twice.
 2. **Keep quality independent.** For substantial visitor work apply Experience OS 2.1, EVS >=90, each dimension >=85, all vetoes cleared, rendered evidence and separate engineering acceptance. Small changes keep their proportionate checks. No score excuses lost first answers, slower or inaccessible journeys, unsupported facts, ad interference, forced navigation, artificial reloads, or identity and privacy regressions.
-3. **Compare privately against doing nothing.** Use three forward 28-day blocks. Account for lost traffic elsewhere, season, downtime and ramp. At each of the two observed site volume and yield pairs, estimate the change in daily site AdSense views × page RPM / 1,000, including any yield change. Take the lower change per block. Discount only positive gains by evidence-based confidence, then subtract daily operating and amortized cash costs. Take the minimum of the three-block mean, block two and block three. Rank positive cases by this daily contribution, using lower effort to break ties. Test downside assumptions. A launch spike alone earns no priority.
+3. **Compare privately against doing nothing.** Use six consecutive 30-day blocks starting now. Include lead time to build and earn search visibility, peak and off-season demand, displacement, downtime and repeat utility. For each block use the lower incremental daily site revenue at the two observed 28-day site volume and page RPM pairs. Discount only upside by evidence-based confidence. Subtract operating and amortized cash cost. Review cumulative means at days 30, 60, 90 and 180. Rank by the lower of the 180-day mean and the best sustained pair (the highest minimum across adjacent blocks). Require positive value, check downside and break ties by lower effort. This counts a delayed spring return, charges for idle months and rejects a one-block windfall. Never add overlapping cases or multiply dollars by a budget share.
 4. **Handle missing evidence.** With insufficient revenue or intervention evidence, report dollars NOT MEASURED. Investigate established use over both windows, specific unmet intent and a measurable visitor problem. Include high-CTR tools and timely seasonal needs. Use a bounded improvement to learn. Never price GA4 views or search clicks, assign aggregate revenue to a URL or hold all development for a data repair.
 5. **Expand by exception.** Show the unmet decision, why an existing tool cannot cover it and why expansion beats the strongest eligible improvement. Apply the usual EXPAND and ownership rules. Keep other ideas in the backlog. No automatic release.
 
@@ -76,7 +76,19 @@ Stop rules:
 
 ## Season calendar
 
-Land each window's work 4 to 6 weeks before it starts.
+Start substantial work **60–90 days before demand**, aiming to land it 4–6 weeks early when feasible. Maintain the tools visitors need today. Recheck the [planning windows](../benchmarks/seasonal-investment.json) monthly against search demand and current source notices. They describe when to invest, never opening dates, weather or a traffic forecast.
+
+| Share of discretionary effort | Winter | Gardening | Freighters | Other spring outdoors | Revenue measurement and yield |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| December–January | 40% | 30% | 15% | 5% | 10% |
+| February | 20% | 35% | 25% | 15% | 5% |
+| March–April | 5% | 25% | 35% | 30% | 5% |
+
+Use these as starting allocations across a month, never as quotas, revenue shares or eligibility overrides. Review effort already spent across areas. For example, `node scripts/growth-next.cjs 2026-12-15 '{"winter":3,"garden":1}'` shows remaining priorities after those effort days. The largest shortfall against the mix after one more day leads research. Without effort input, start with the largest share. Ignore claimed, completed and blocked work. Check live PRs before claiming. In May–November use the full calendar below and current evidence without carrying the winter split forward.
+
+Within an area, compare actual visitor friction, existing authority and differentiation, strength of evidence, implementation lead time and repeat-use potential. A stronger supported site contribution can change the order. If monetary evidence is missing, compare seasonal leads with the recurring-use and search lists. Inspect exact page and query over both periods by device, compare other URLs for that query, then check the live answer. Require persistent loss before treating overlap as harm. Near the end of a season, favor a small repair or reusable improvement. Limit late Christmas work to such cases. Never transfer a peak to future months.
+
+**Winter into spring.** Keep current snow, ice and trail decisions useful while gardeners select varieties and plan seed starts. Prioritize final passages and confirmed winter berths through January. Move spring readiness ahead of layup work in February. Prepare each port separately for a **March 1 readiness target**, including reliable arrivals, saved vessels and source gaps. Start migration, morels, trout, runoff, paddling and Isle Royale preparation in January and February. Use each owning repository. Preserve Chris Izworski's first result, independent coverage, linked bylines and Person identity before and after work. Track completed decisions per opportunity and return use separately from site AdSense earnings, views, coverage and page RPM.
 
 | Window | Demand | Pages |
 | --- | --- | --- |
