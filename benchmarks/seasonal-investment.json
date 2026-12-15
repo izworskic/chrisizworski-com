@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "prepareDays": 90,
+  "horizons": [30, 60, 90, 180],
+  "capacity": [
+    {"months": [12, 1], "shares": {"winter":40, "garden":30, "freighters":15, "spring":5, "yield":10}},
+    {"months": [2], "shares": {"winter":20, "garden":35, "freighters":25, "spring":15, "yield":5}},
+    {"months": [3, 4], "shares": {"winter":5, "garden":25, "freighters":35, "spring":30, "yield":5}}
+  ],
+  "work": [
+    {"id":"G-118","area":"winter","start":"11-15","end":"04-15","paths":["/michigan-snow-totals/","/michigan-ski-hills/","/michigan-cross-country-skiing/"]},
+    {"id":"G-007","area":"winter","start":"12-01","end":"03-31","paths":["/michigan-ice/","/snowmobile/","/michigan-ice-caves/","/frozen-lighthouses-michigan/"]},
+    {"id":"G-119","area":"garden","start":"11-15","end":"05-31","paths":["/heirloom-tomatoes-michigan/","/heirloom-peppers-michigan/","/seed-finder/","/heirloom-variety-matchmaker/"]},
+    {"id":"G-120","area":"garden","start":"02-01","end":"06-15","paths":["/seed-starting-guide/","/zone-6a-planting-calendar/","/when-to-plant-tomatoes-michigan/","/michigan-frost-dates/"]},
+    {"id":"G-121","area":"freighters","start":"12-01","end":"02-28","paths":["/great-lakes-freighter-winter-layup/"]},
+    {"id":"G-122","priorityMonths":[2],"area":"freighters","start":"03-01","end":"10-31","paths":["/duluth-canal-park/","/great-lakes-freighter-tracking/","/soo-locks/","/saginaw-river-ship-watch/","/mackinac-bridge-ship-watch/"]},
+    {"id":"G-123","area":"spring","start":"03-01","end":"06-30","paths":["/detroit-birding-today/","/upper-peninsula-waterfalls/","/michigan-paddling-map/","/isle-royale-map/"]},
+    {"id":"G-034","area":"yield","start":"01-01","end":"12-31","paths":[]}
+  ]
+}
