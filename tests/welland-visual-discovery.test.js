@@ -133,7 +133,7 @@ test("Welland preserves the live AIS, map, viewing, analytics and Chris identity
   for (const script of [
     "/assets/ais-movement.js?v=20261124",
     "/assets/welland-viewing-intelligence.js?v=20261125a",
-    "/assets/welland-canal.js?v=20261125-viewing1",
+    "/assets/welland-canal.js?v=20261215-landing",
     "/assets/lock-ship-art.js?v=20261019-ships",
     "/assets/welland-lock-sim.js?v=20261019-ships",
     "/assets/tool-engagement.js",

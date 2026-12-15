@@ -54,6 +54,28 @@ const ship=(id,point,now,age=2*60000,type=70)=>({mmsi:String(366000000+id),name:
    },null,{timeout:5000});
   };
   await jumpToMap('.hero a.primary');
+  // Reproduce the production failure after a browser restores the old
+  // offset despite assigning the correct fragment and keyboard focus.
+  if(width===390||width===1280){
+   const restorePreviousOffset=()=>page.evaluate(()=>{
+    const picker=document.getElementById('canal-map');
+    picker.blur();
+    picker.focus({preventScroll:true});
+    window.scrollTo({top:0,behavior:'instant'});
+    return document.activeElement===picker&&picker.getBoundingClientRect().top>innerHeight;
+   });
+   assert.equal(await restorePreviousOffset(),true);
+   await page.clock.runFor(1100);
+   assert.ok(await page.evaluate(()=>{
+    const map=document.getElementById('shipMap').getBoundingClientRect();
+    return document.activeElement.id==='canal-map'&&map.top>=0&&map.top+300<=innerHeight;
+   }),'restore the requested map after scroll restoration');
+   assert.equal(await restorePreviousOffset(),true);
+   await page.keyboard.press('Home');
+   await page.clock.runFor(1100);
+   assert.ok(await page.evaluate(()=>scrollY===0),'never pull back a visitor who chose to scroll away');
+   await jumpToMap('.hero a.primary');
+  }
   await page.screenshot({path:out+'/map-landing-'+width+'.png'});
   await choice.focus();await page.keyboard.press('Enter');
   assert.equal(await page.locator('[data-spot="7"]').getAttribute('aria-pressed'),'true');
