@@ -20,7 +20,7 @@
 <meta name="twitter:image" content="https://chrisizworski.com/assets/visual-discovery/michigan-paddling-map-social.jpg">
 <meta name="google-adsense-account" content="ca-pub-8222782620788075">
 <link rel="stylesheet" href="/vendor/leaflet/leaflet.css">
-<link rel="stylesheet" href="/michigan-paddling-map/styles.css?v=20261214-10">
+<link rel="stylesheet" href="/michigan-paddling-map/styles.css?v=20261214-11">
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[
 {"@type":"WebSite","@id":"https://chrisizworski.com/#website","url":"https://chrisizworski.com/","name":"Chris Izworski","publisher":{"@id":"https://chrisizworski.com/#person"}},
 {"@type":"Person","@id":"https://chrisizworski.com/#person","name":"Chris Izworski","url":"https://chrisizworski.com/"},
@@ -41,7 +41,7 @@
 <script defer src="/assets/visitor-map-links.js"></script>
 <script defer src="/assets/paddle-river-read.js?v=20261214-1"></script>
 <script defer src="/assets/paddle-float-planner.js?v=20261214-4"></script>
-<script defer src="/michigan-paddling-map/app.js?v=20261214-10"></script>
+<script defer src="/michigan-paddling-map/app.js?v=20261214-11"></script>
 </head>
 <body class="paddle-map" data-tool-id="michigan-paddling-map">
 <a class="skip-link" href="#trip-finder">Skip to trip planning</a>
@@ -51,31 +51,37 @@
 
 <section class="hero">
 <div class="hero-text">
-<p class="eyebrow">Launches, take-outs and the river today</p>
+<p class="eyebrow">Michigan field atlas <span class="atlas-edition"> / Waterways</span></p>
 <h1>Michigan Paddling Map</h1>
-<p class="lede">Which Michigan rivers are running normal today, every canoe and kayak launch on them, and every take-out downstream with the miles, the dams in between and the latest start before sunset.</p>
+<p class="lede">Find your stretch of river. Plan the float, check the water and arrange the shuttle.</p>
+<nav class="atlas-nav" aria-label="Paddling atlas sections"><a href="#trip-finder">Find a float</a><a href="#map">Explore map</a><a href="#river-conditions">River conditions</a></nav>
 </div>
-<div class="answer" aria-live="polite"><p class="answer-label" id="answer-label">Michigan rivers today</p><p class="answer-value" id="answer-value">Reading the river gauges&hellip;</p><p class="answer-sub" id="answer-sub">Live USGS flow on the rivers with float trips, compared to normal for the date.</p><div id="answer-mix"></div><button type="button" class="answer-btn" id="see-rivers">See every river</button></div>
 <noscript><p class="note">This map needs JavaScript. The launch data comes from the Michigan DNR and OpenStreetMap, and river levels from USGS; the sources are listed below.</p></noscript>
 </section>
 
-<section class="mine" id="mine" aria-label="Your saved rivers" hidden></section>
-
 <section class="trip-finder" id="trip-finder" aria-labelledby="finder-heading">
-  <div class="finder-intro"><div><p class="eyebrow">Plan your time on the water</p><h2 id="finder-heading">Find a river float</h2><p>Choose where you want to go and how long you want to paddle. Discover mapped river trips even if you don't know a launch name.</p></div><a class="map-jump" href="#map" id="map-jump">Explore the map ↓</a></div>
+  <div class="finder-intro"><div><p class="eyebrow">01 / Plan a float</p><h2 id="finder-heading">Where do you want to paddle?</h2></div><a class="map-jump" href="#map" id="map-jump">Browse map ↓</a></div>
   <form id="finder-form" class="finder-form">
-    <div class="region-discovery"><label for="finder-region">Where to paddle<select id="finder-region"><option value="">All Michigan</option></select></label><p class="fine" id="region-scope">Areas are approximate and based on the put-in, not county boundaries.</p></div>
+    <div class="region-discovery"><label for="finder-region">Region<select id="finder-region"><option value="">All Michigan</option></select></label></div>
     <label for="finder-hours">Time on the water<select id="finder-hours"><option value="2">Up to 2 hours</option><option value="4" selected>Up to 4 hours</option><option value="6">Up to 6 hours</option><option value="8">Up to 8 hours</option></select></label>
     <label for="finder-river">River<select id="finder-river"><option value="">Any river</option></select></label>
     <label class="finder-check"><input type="checkbox" id="finder-public" checked> Listed public access at both ends</label>
     <label class="finder-check"><input type="checkbox" id="finder-parking"> DNR reports car parking at both ends</label>
     <button class="btn primary" id="finder-submit" type="submit" disabled>Find floats</button>
   </form>
-  <p class="fine">Parking counts are reported capacity, not availability. Trips can cross area boundaries. Uses mapped river miles and the slower 2 mph estimate. Stops, portages, shuttle time and conditions are extra.</p>
+  <details class="finder-method"><summary>How matches are calculated</summary><p class="fine" id="region-scope">Areas are approximate and based on the put-in, not county boundaries.</p><p class="fine">Parking counts are reported capacity, not availability. Trips can cross area boundaries. Uses mapped river miles and the slower 2 mph estimate. Stops, portages, shuttle time and conditions are extra.</p></details>
   <p class="finder-status" id="finder-status" role="status">Loading the launch and route inventory…</p>
   <ol class="finder-results" id="finder-results" aria-label="Matching floats"></ol>
   <button type="button" class="btn" id="finder-more" hidden>Show more floats</button>
 </section>
+<section class="atlas-condition-row" id="river-conditions" aria-label="Current river conditions">
+<div class="answer" aria-live="polite"><p class="answer-label" id="answer-label">Michigan rivers today</p><p class="answer-value" id="answer-value">Reading the river gauges&hellip;</p><p class="answer-sub" id="answer-sub">Live USGS flow on the rivers with float trips, compared to normal for the date.</p><div id="answer-mix"></div><button type="button" class="answer-btn" id="see-rivers">See every river</button></div>
+<figure class="atlas-photo" data-photo-provenance="source-checked">
+<img src="https://upload.wikimedia.org/wikipedia/commons/thumb/4/4f/Au_Sable_River.jpg/1024px-Au_Sable_River.jpg" alt="Forested Au Sable River viewed from High Banks Overlook in autumn" width="1024" height="371" loading="lazy" decoding="async">
+<figcaption><strong>Au Sable River · High Banks Overlook</strong><span>RomanKahler, 2016 · <a href="https://commons.wikimedia.org/wiki/File:Au_Sable_River.jpg">Original photograph</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a> · resized, not a current or selected-launch view.</span></figcaption>
+</figure>
+</section>
+<section class="mine" id="mine" aria-label="Your saved rivers" hidden></section>
 <section class="controls" aria-label="Find a launch">
 <form class="search" id="search-form" role="search"><label for="q" class="vh">River or launch name</label><input id="q" list="rivers" placeholder="River or launch, such as Au Sable River" autocomplete="off"><datalist id="rivers"></datalist><button class="btn primary" type="submit">Find</button></form>
 <div class="filters" role="group" aria-label="Find launches near you, or choose which launches to show">
@@ -90,7 +96,7 @@
 
 <section class="explore">
 <aside class="panel" id="panel" tabindex="-1" aria-live="polite" aria-label="Rivers today and launch details"><section class="rivers"><p class="eyebrow">Rivers today</p><h2>Reading the river gauges&hellip;</h2><p class="muted">Dots on the map are colored by each river&rsquo;s level today. Pick a launch, or pick a river here once the gauges load.</p></section></aside>
-<div class="map-column"><div class="map-top"><h2>Explore the river map</h2><a href="#panel">River and launch details ↑</a></div><div id="map" class="map" role="region" aria-label="Map of Michigan launches" tabindex="-1"></div>
+<div class="map-column"><div class="map-top"><div><p class="eyebrow">02 / River atlas</p><h2 id="atlas-map-title">Michigan launch map</h2></div><a href="#panel">Trip details ↑</a></div><div class="map-toolbar"><button type="button" class="btn" id="map-statewide">Statewide view</button><button type="button" class="btn" id="map-fit-trip" hidden>Fit selected float</button><button type="button" class="btn" id="map-expand" aria-pressed="false">Expand map</button></div><div id="map" class="map" role="region" aria-label="Map of Michigan launches" tabindex="-1"></div><div class="trip-map-key" id="trip-map-key" hidden><span><i class="atlas-key start">A</i> Put-in</span><span><i class="atlas-key finish">B</i> Take-out</span><span><i class="atlas-line"></i> Mapped river channel</span></div>
 <p id="route-status" class="route-status" role="status"></p>
 <p class="legend"><span class="legend-head">River launches with trips, by today's level:</span><span><i class="dot d-typ"></i>Typical</span><span><i class="dot d-low"></i>Low</span><span><i class="dot d-high"></i>High</span><span><i class="dot d-trips"></i>No reading</span><span class="legend-head">Other launches:</span><span><i class="dot d-paddle"></i>Canoe and kayak</span><span><i class="dot d-ramp"></i>Boat ramp</span><span><i class="dot d-haz"></i>Dam, weir or falls (zoom in)</span><span id="count"></span></p></div>
 

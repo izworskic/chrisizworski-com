@@ -377,7 +377,9 @@
       const s = state.byId[mid];
       const sel = mid === state.selected;
       const on = sel || (river && s.water?.name === river);
-      m.setStyle({ radius: sel ? 9 : on ? 7 : 5, weight: sel ? 3 : on ? 2 : 1, color: on ? '#0b2a3a' : '#fff', fillOpacity: river && !on ? 0.35 : 0.9 });
+      const trip=Boolean(state.takeOut);
+      const endpoint=trip&&(mid===state.selected||mid===state.takeOut);
+      m.setStyle({radius:endpoint?4:sel?9:on&&!trip?6:trip?3:5,weight:endpoint?0:sel?3:on&&!trip?2:1,color:on?'#193d35':'#fff',fillOpacity:endpoint?0:trip?(on?.46:.17):river&&!on?.35:.9,opacity:endpoint?0:trip?.45:1});
     }
   }
 
@@ -572,7 +574,7 @@
     if (state.takeOut) { markTakeOut(state.takeOut); renderSelectedFloat(); }
   }
 
-  let takeOutMarker = null, routeLayer = null, routeRequest = 0, routeAbort = null, routeStatus = '';
+  let takeOutMarker = null, putInMarker = null, routeLayer = null, routeRequest = 0, routeAbort = null, routeStatus = '', selectedRoutePoints = null;
   function setRouteStatus(message, kind) {
     routeStatus = message;
     const el = $('route-status');
@@ -585,7 +587,12 @@
     if (routeAbort) { routeAbort.abort(); routeAbort = null; }
     if (routeLayer) { routeLayer.remove(); routeLayer = null; }
     if (takeOutMarker) { takeOutMarker.remove(); takeOutMarker = null; }
+    if (putInMarker) { putInMarker.remove(); putInMarker = null; }
+    selectedRoutePoints=null;
     state.takeOut = null; setRouteStatus('', '');
+    $('trip-map-key').hidden=true; $('map-fit-trip').hidden=true;
+    $('atlas-map-title').textContent='Michigan launch map';
+    highlight();
   }
   async function drawSelectedRoute(s,t,fit) {
     const token = ++routeRequest;
@@ -600,15 +607,26 @@
       if(token!==routeRequest || state.selected!==s.id || state.takeOut!==t.id) return;
       const points=FP.selectedGeometry(payload,s,t,entry,leg);
       if(!points) throw new Error('Geometry does not match selected float');
+      selectedRoutePoints=points;
       routeLayer=L.layerGroup([
         L.polyline(points,{color:'#fff',weight:9,opacity:.94,interactive:false,pane:'floatRoutePane'}),
         L.polyline(points,{color:'#075a9c',weight:5,opacity:1,interactive:false,pane:'floatRoutePane'})
       ]).addTo(state.map);
-      if(fit) state.map.fitBounds(L.latLngBounds([...points,[s.lat,s.lon],[t.lat,t.lon]]).pad(.15),{animate:false});
+      if(fit) fitSelectedTrip();
       setRouteStatus('Blue line: mapped downstream channel from OpenStreetMap, not a verified navigable route.','ready');
     } catch (_) {
       if(token===routeRequest) setRouteStatus('River channel not available for this float. Only the launch and take-out are shown.','unavailable');
     } finally { clearTimeout(timeout); if(routeAbort===ctrl) routeAbort=null; }
+  }
+  function fitSelectedTrip() {
+    const s=state.byId[state.selected],t=state.byId[state.takeOut];
+    if(!s||!t)return;
+    state.map.fitBounds(L.latLngBounds([...(selectedRoutePoints||[]),[s.lat,s.lon],[t.lat,t.lon]]).pad(.18),{animate:false,maxZoom:15});
+  }
+  function endpointMarker(site,letter,label,cls) {
+    const marker=L.marker([site.lat,site.lon],{icon:L.divIcon({className:'atlas-map-pin '+cls,html:'<span>'+letter+'</span>',iconSize:[30,30],iconAnchor:[15,15]}),keyboard:true,title:label,zIndexOffset:1000});
+    marker.bindTooltip(esc(label+': '+siteName(site)),{direction:'top',offset:[0,-12]});
+    return marker.addTo(state.map);
   }
   function markTakeOut(id) {
     for (const b of $('panel').querySelectorAll('.trip-to')) b.setAttribute('aria-pressed', String(b.dataset.to === id));
@@ -638,7 +656,7 @@
     const leg = FP.planFloats({putIn:s,entry:{...entry,legs:[raw]},sitesById:state.byId,read:state.selectedRead}).legs[0];
     if (!leg) return;
     const warning = !Array.isArray(raw.hazards) ? 'Obstacle inventory unknown.' : leg.hazards.length ? plural(leg.hazards.length, 'mapped obstacle') + ' — review each below; portage access is not verified.' : 'No obstacles recorded in the route data; unmapped obstacles may exist.';
-    const endpoint = (site, role, cls) => '<span class="endpoint-dot '+cls+'" aria-hidden="true"></span><div><small>'+role+'</small><strong>'+esc(siteName(site))+'</strong><span class="fine">'+esc(ACCESS[site.publicAccess] || ACCESS.unknown)+'</span></div>';
+    const endpoint = (site, role, cls) => '<span class="endpoint-dot '+cls+'" aria-hidden="true">'+(cls==='start'?'A':'B')+'</span><div><small>'+role+'</small><strong>'+esc(siteName(site))+'</strong><span class="fine">'+esc(ACCESS[site.publicAccess] || ACCESS.unknown)+'</span></div>';
     el.innerHTML = '<p class="eyebrow">Selected float</p><h3>Your trip at a glance</h3><div class="float-endpoints">'+endpoint(s,'Put in','start')+endpoint(t,'Take out','end')+'</div><div class="float-stats"><div><strong>'+esc(leg.miles)+' mi</strong><small>River distance</small></div><div><strong>'+esc(hrs(leg.hours.fast))+'–'+esc(hrs(leg.hours.slow))+'</strong><small>Estimated paddling</small></div></div><p class="fine">'+esc(warning)+'</p><p class="fine" id="selected-route-status">'+esc(routeStatus)+'</p><a class="map-jump" href="#map">See your float on the map ↓</a>'+logisticsHtml(s,t);
     el.hidden = false;
   }
@@ -650,8 +668,12 @@
     clearTakeOut();
     shareFeedback=''; if($('panel-note')) $('panel-note').textContent='';
     state.takeOut = id;
-    takeOutMarker = L.circleMarker([t.lat, t.lon], { radius: 9, weight: 3, color: '#c98a12', fillColor: '#fff', fillOpacity: 0.6 }).addTo(state.map).bindTooltip('Take-out: ' + esc(siteName(t))).openTooltip();
-    if (fit) state.map.fitBounds(L.latLngBounds([[s.lat, s.lon], [t.lat, t.lon]]).pad(0.3));
+    putInMarker=endpointMarker(s,'A','Put-in','start');
+    takeOutMarker=endpointMarker(t,'B','Take-out','finish');
+    $('trip-map-key').hidden=false; $('map-fit-trip').hidden=false;
+    $('atlas-map-title').textContent=(s.water?.name||'Selected river')+' · selected float';
+    highlight();
+    if (fit) fitSelectedTrip();
     history.replaceState(null, '', '?site=' + encodeURIComponent(s.id) + '&to=' + encodeURIComponent(id));
     markTakeOut(id);
     renderSelectedFloat();
@@ -849,6 +871,16 @@
     state.layer = L.layerGroup().addTo(state.map);
     state.hazardLayer = L.layerGroup().addTo(state.map);
     state.map.on('moveend', drawHazards);
+    $('map-statewide').addEventListener('click',()=>{state.map.setView([44.6,-85.4],6,{animate:false});});
+    $('map-fit-trip').addEventListener('click',fitSelectedTrip);
+    $('map-expand').addEventListener('click',()=>{
+      const button=$('map-expand'),column=button.closest('.map-column'),expanded=button.getAttribute('aria-pressed')!=='true';
+      column.classList.toggle('is-expanded',expanded);button.setAttribute('aria-pressed',String(expanded));button.textContent=expanded?'Restore map':'Expand map';
+      requestAnimationFrame(()=>{state.map.invalidateSize({pan:false});if(state.takeOut)fitSelectedTrip();});
+      if(expanded) column.scrollIntoView({block:'start',behavior:'auto'});
+    });
+    for(const img of document.querySelectorAll('.atlas-photo img')) {const fail=()=>{img.hidden=true;img.closest('figure').classList.add('photo-unavailable');};img.addEventListener('error',fail);if(img.complete&&!img.naturalWidth)fail();}
+
     for (const b of document.querySelectorAll('[data-filter]')) b.addEventListener('click', () => setFilter(b.dataset.filter));
     $('near').addEventListener('click', nearMe);
     $('see-rivers').addEventListener('click', () => { if (state.view !== 'rivers') showRivers(); $('panel').scrollIntoView({ behavior: 'smooth', block: 'start' }); });

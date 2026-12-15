@@ -71,6 +71,8 @@ async function logShot(page, name, fullPage) {
 
       // Statewide trip discovery: the visitor can find a float without a known launch.
       await page.waitForFunction(() => !document.getElementById('finder-submit').disabled);
+      check(await page.locator('#trip-finder').evaluate(e=>e.getBoundingClientRect().top)<size.height,size.name+' finder in initial viewport');
+      check(await page.locator('.atlas-photo figcaption').textContent().then(s=>s.includes('CC BY-SA 4.0')),size.name+' source photo attribution');
       await page.selectOption('#finder-hours', '4');
       const regions=await page.locator('#finder-region option').count();
       check(regions===10,size.name+' nine discovery areas plus statewide');
@@ -86,7 +88,7 @@ async function logShot(page, name, fullPage) {
       await page.locator('#finder-results .finder-result button').first().click();
       await page.waitForFunction(() => document.querySelector('#panel .trip-to[aria-pressed="true"]'), null, {timeout:30000});
       check(await page.locator('#selected-float').isVisible(), size.name + ' selected float summary');
-      check((await page.locator('#selected-float').textContent()).includes('Arrange the shuttle separately'), size.name + ' shuttle note');
+      check((await page.locator('#selected-float').textContent()).includes('Vehicle retrieval plan'), size.name + ' shuttle plan');
       check(await page.locator('#finder-results .float-condition').count() === finderCount, size.name + ' river gauge context');
       await page.click('#back-rivers');
       await page.waitForSelector('#panel .river-row');
@@ -130,6 +132,12 @@ async function logShot(page, name, fullPage) {
       const routeState=await page.getAttribute('#route-status','data-state');
       check(routeState==='ready' || (await page.locator('#route-status').textContent()).includes('Only the launch and take-out'),size.name+' explicit route state');
       if(routeState==='ready') check(await page.locator('#float-route-pane canvas').count()>=1,size.name+' route pane rendered');
+      check(await page.locator('.atlas-map-pin.start').count()===1,size.name+' put-in A');
+      check(await page.locator('.atlas-map-pin.finish').count()===1,size.name+' take-out B');
+      check(await page.locator('#trip-map-key').isVisible(),size.name+' selected route legend');
+      await page.click('#map-expand');check(await page.locator('.map-column.is-expanded').count()===1,size.name+' expanded map');
+      await page.click('#map-expand');check(await page.locator('.map-column.is-expanded').count()===0,size.name+' restored map');
+      await page.click('#map-fit-trip');
       const logistics=page.locator('#selected-float .logistics');
       check(await logistics.locator('.logistics-endpoint').count()===2,size.name+' endpoint logistics');
       check((await logistics.textContent()).includes('3 vehicle-only spaces'),size.name+' Keystone DNR parking');
