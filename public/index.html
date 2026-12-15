@@ -204,7 +204,7 @@
 <link rel="stylesheet" href="/assets/gazette-latest.css">
 <link rel="stylesheet" href="/assets/home-almanac.css?v=20261029b">
 <link rel="stylesheet" href="/assets/visual-v1-tokens.css">
-<link rel="stylesheet" href="/assets/home-front.css?v=20261215">
+<link rel="stylesheet" href="/assets/home-front.css?v=20261215b">
 <meta property="og:image" content="https://chrisizworski.com/assets/search/chris-izworski-profile.png">
 <meta property="og:image:secure_url" content="https://chrisizworski.com/assets/search/chris-izworski-profile.png">
 <meta property="og:image:type" content="image/png">
@@ -222,7 +222,8 @@
 <script defer src="/assets/tool-engagement.js"></script>
 <script defer src="/assets/gazette-latest.js?v=20260920"></script>
 <script defer src="/assets/home-almanac.js?v=20261029b"></script>
-<script defer src="/assets/home-front.js?v=20261215"></script>
+<script defer src="/assets/home-edition.js?v=20261215b"></script>
+<script defer src="/assets/home-front.js?v=20261215b"></script>
 </head>
 <body class="hm-page" data-analytics-page="home">
 <a href="#main-content" class="hm-skip">Skip to main content</a>
@@ -269,11 +270,10 @@
         <span class="hf-open">Track a ship <span aria-hidden="true">→</span></span>
         <small class="hf-credit">Duluth &middot; USACE archive</small>
       </a>
-      <nav aria-label="Watch ships around the Great Lakes" class="hf-ports">
-        <a href="/soo-locks/" data-track-tool="soo-locks" data-placement="home-ports">Soo Locks</a>
-        <a href="/welland-canal/" data-track-tool="welland-canal" data-placement="home-ports">Welland Canal</a>
-        <a href="/duluth-canal-park/" data-track-tool="duluth-canal-park" data-placement="home-ports">Duluth</a>
-        <a href="/great-lakes-freighter-winter-layup/" data-season-block="11-01..03-31" data-track-tool="winter-layup" data-placement="home-ports">Winter layup</a>
+      <nav aria-label="More picks for today" class="hf-picks">
+        <a href="/soo-locks/" data-track-tool="soo-locks" data-placement="home-pick">Soo Locks</a>
+        <a href="/northern-lights-michigan/" data-track-tool="northern-lights-michigan" data-placement="home-pick">Northern lights</a>
+        <a href="/michigan-gardening/" data-track-tool="michigan-gardening" data-placement="home-pick">My garden</a>
       </nav>
     </div>
     <section class="hf-section hf-live" id="home-live" aria-labelledby="home-live-heading">
@@ -292,6 +292,9 @@
     </section>
   </div>
 
+  <small class="hm-shell hf-ski-credit" hidden>
+    <a href="https://commons.wikimedia.org/wiki/File:HighlandsAtHarborSptings.jpg">The Highlands at Harbor Springs</a> by Mr Swordfish2, cropped under <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.
+  </small>
   <nav class="hf-shortcuts" aria-label="Explore Chris Izworski’s tools and work">
     <div class="hm-shell">
       <a href="/tools/#tool-search" data-track-tool="all-tools" data-placement="home-find"><svg aria-hidden="true" height="18" width="18" viewBox="0 0 20 20" stroke="currentColor" stroke-width="2" fill="none"><circle cx="8" cy="8" r="6"/><path d="m13 13 5 5"/></svg> Find a tool</a>
@@ -315,6 +318,10 @@
     </div>
     <p class="hf-preview" role="status" data-plan-note></p>
     <div class="hf-stories">
+      <a class="hf-story" href="/great-lakes-freighter-tracking/" data-ship-story data-track-tool="great-lakes-freighter-tracking" data-placement="home-calendar-0" hidden>
+        <span class="hf-photo"><img src="/assets/visual-discovery/duluth-canal-park-discover.jpg" data-photo-provenance="verified" alt="" width="480" height="260" loading="lazy" decoding="async"><small>Duluth · USACE archive</small></span>
+        <span class="hf-kicker">Great Lakes ships</span><strong>Which freighters are near you?</strong>
+      </a>
       <a class="hf-story" href="/michigan-white-christmas-escapes/" data-window="11-20..12-25" data-track-tool="michigan-white-christmas-escapes" data-placement="home-calendar">
         <span class="hf-photo"><img src="/assets/visual-discovery/michigan-snow-totals-discover.jpg" data-photo-provenance="verified" alt="" width="480" height="260" loading="lazy" decoding="async"><small>D. Jablonski / NWS Marquette</small></span>
         <span class="hf-kicker">Christmas week</span><strong>Which towns have the best odds of a white Christmas?</strong>
@@ -472,6 +479,12 @@
         <div class="hf-card"><span class="hf-kind">Live</span><strong>Great Lakes Buoy Dashboard</strong><span>Reporting NOAA waves, wind, and water temperatures.</span><a href="/great-lakes-buoys/" data-track-tool="great-lakes-buoys" data-placement="home-featured">View conditions &rarr;</a></div>
         <a class="hf-card hf-card--more" href="/tools/#great-lakes-tools" data-track-tool="all-tools" data-placement="home-shelf-lakes"><strong>See all Great Lakes tools</strong><span>Ferries, canals, ship watches and more</span></a>
       </div>
+      <nav aria-label="Watch ships around the Great Lakes" class="hf-ports">
+        <a href="/soo-locks/" data-track-tool="soo-locks" data-placement="home-ports">Soo Locks</a>
+        <a href="/welland-canal/" data-track-tool="welland-canal" data-placement="home-ports">Welland Canal</a>
+        <a href="/duluth-canal-park/" data-track-tool="duluth-canal-park" data-placement="home-ports">Duluth</a>
+        <a href="/great-lakes-freighter-winter-layup/" data-season-block="11-01..03-31" data-track-tool="winter-layup" data-placement="home-ports">Winter layup</a>
+      </nav>
     </div>
   </section>
 

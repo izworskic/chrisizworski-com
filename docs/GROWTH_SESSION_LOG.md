@@ -1,3 +1,9 @@
+### 2026-12-15 | G-008 Michigan homepage rotation
+
+- The cover and three companion links use Michigan time, seasonal windows and fresh observations. Unavailable feeds keep a link. An unconfirmed crossing report, old snow report or a quiet ship map cannot create an event headline.
+- The daily growth collection can inform tools in season. Only four fixed editorial keys and a Michigan calendar slot go to the browser. Missing, mismatched or stale inputs fall back to the calendar. Site yield can weight observed onward use. Page revenue requires complete page attribution. No ad changes.
+- Compare home-cover, home-pick and home-calendar openings per homepage visit after complete weeks. Separate quiet and event days, watch name visibility and keep the results private. Incremental earnings are NOT MEASURED.
+
 ### 2026-12-15 | G-008 Homepage and seasonal discovery
 
 - Keep the homepage at `/` for people looking for Chris Izworski. Ship identification opens the existing tracker, while Michigan trips, gardening and 911 work have direct links. The five condition reports have independent timestamps and plain links when a feed is unavailable.
