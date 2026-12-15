@@ -62,6 +62,23 @@
       ],
       "next": "Check G-115 visitor outcomes separately from saved ships.",
       "reason": "One merged PR. Approximate minutes from opening to merge. Cumulative main deployment succeeded. No claim of measured lift."
+    },
+    {
+      "id": "m13-duluth-watch-2026-12-15",
+      "itemId": "M-13",
+      "pr": 2354,
+      "head": "8ff2b8c54e1187091d0041e11c13aa35002c7a8e",
+      "asOf": "2026-12-15",
+      "phase": "done",
+      "attempts": 2,
+      "minutes": 5,
+      "evidence": [
+        "public/assets/duluth-canal.js",
+        "scripts/verify-duluth-product-pilot.cjs",
+        "docs/GROWTH_SESSION_LOG.md"
+      ],
+      "next": "Recheck Duluth at reopening. Distinguish completed watches from shortcut clicks.",
+      "reason": "One port. Five browser widths with simulated AIS, map failure and saved-list tests. Approximate elapsed minutes from PR opening. No measured commercial lift or change to the passage model."
     }
   ]
 }
