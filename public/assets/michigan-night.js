@@ -39,15 +39,33 @@
     const end = start && crossing(1,start);
     if (!(end>start && end-start<18*hour)) return null;
     const span = {start:Math.ceil(start/minute)*minute,end:Math.floor(end/minute)*minute};
-    return span.end>span.start ? span : null;
+    if(span.end<=span.start)return darkness(end+minute,lat,lon);
+    return span;
+  }
+
+  // 16 UTC is midday in Michigan year-round. Keep a future calendar
+  // lookup entirely independent of the short-lived live observations.
+  function evening(id,day) {
+    if(!isPlace(id)||!/^20\d\d-\d\d-\d\d$/.test(day))return null;
+    const noon=new Date(day+'T16:00Z');
+    if(!Number.isFinite(+noon)||noon.toISOString().slice(0,10)!==day)return null;
+    const [,lat,lon]=places[id];
+    const observer=new astro.Observer(lat,lon,0);
+    const sunset=astro.SearchRiseSet(astro.Body.Sun,observer,-1,noon,1)?.date.getTime();
+    const span=darkness(+noon,lat,lon);
+    return sunset && span ? {sunset,...span} : null;
   }
 
   // Compare at actual boundaries, including an in-progress Kp block and cloud
   // changes between its start and end. Never apply Kp to the following block.
-  function plan(id,now,data,meteor) {
+  function plan(id,now,data,meteor,offset=0) {
     if (!isPlace(id)) return null;
     const [name,lat,lon,threshold] = places[id];
-    const span = darkness(now,lat,lon);
+    if(!Number.isInteger(offset)||offset<0||offset>2)return null;
+    let span = darkness(now,lat,lon);
+    // Advance from dawn, not by a fixed UTC day. Feed age is always
+    // evaluated at the actual request time, even on the third night.
+    for(let i=0;span&&i<offset;i++)span=darkness(span.end+2*hour,lat,lon);
     const out = {id,name,lat,lon,threshold,span,rows:[]};
     if (!span) return out;
     if (!fresh(data?.fetched_at,now,20*minute)) data=null;
@@ -66,14 +84,21 @@
     const edges = new Set([span.start,span.end]);
     function edge(t){ if(t>span.start && t<span.end) edges.add(t); }
     for(let t=Math.ceil(span.start/hour)*hour;t<span.end;t+=hour) edge(t);
+    for (const h of hours){edge(Date.parse(h.time));edge(h.darkUntil??Date.parse(h.time)+hour);}
     for (const p of periods){edge(Date.parse(p.time_tag));edge(Date.parse(p.time_tag)+3*hour);}
     for (const c of clouds){edge(Date.parse(c.start_time));edge(Date.parse(c.end_time));}
+    // Do not promise the moon through the end of an hour after it sets.
+    const observer=new astro.Observer(lat,lon,0);
+    for(const direction of [-1,1]){
+      const crossing=astro.SearchRiseSet(astro.Body.Moon,observer,direction,new Date(span.start),1);
+      if(crossing)edge((direction===1?Math.ceil:Math.floor)(crossing.date.getTime()/minute)*minute);
+    }
     const marks = [...edges].sort((a,b)=>a-b);
     for (let i=0;i<marks.length-1;i++) {
       const start=marks[i],end=marks[i+1],mid=(start+end)/2;
       const k=periods.find(p=>Date.parse(p.time_tag)<=start && Date.parse(p.time_tag)+3*hour>=end);
       const c=clouds.find(p=>Date.parse(p.start_time)<=start && Date.parse(p.end_time)>=end);
-      const h=hours.find(h=>Date.parse(h.time)<=start && Date.parse(h.time)+hour>=end);
+      const h=hours.find(h=>Date.parse(h.time)<=start && (h.darkUntil??Date.parse(h.time)+hour)>=end);
       const pos=moon.position(mid,lat,lon);
       const lit=Math.round(astro.Illumination(astro.Body.Moon,new Date(mid)).phase_fraction*100);
       const met=h?.sky==='dark' && within(h.score,100) && within(h.cloud,100) ? h : null;
@@ -82,6 +107,16 @@
         up:pos.alt>0,alt:Math.round(pos.alt),az:moon.compass(pos.az)});
     }
     return out;
+  }
+
+  // The 3-day NOAA product can end during the third night. Distinguish
+  // its last covered minute from local dawn, and preserve internal gaps.
+  function auroraCoverage(plan) {
+    const rows=(plan?.rows||[]).filter(r=>r.end-r.start>=10*minute);
+    const covered=rows.filter(r=>r.kp!=null && r.cloud!=null);
+    if(!covered.length)return null;
+    const end=covered[covered.length-1].end;
+    return {end,partial:covered.length!==rows.length,early:end<rows[rows.length-1].end};
   }
 
   // Qualitative planning bands, not probabilities. Rank each activity on its
@@ -155,5 +190,5 @@
     choice.worth=t.level===2 && (localBest.level<2 || (localBest.cloud-t.cloud>=20 && t.rank>localBest.rank));
     return choice;
   }
-  return {places,isPlace,plan,option,best,compare,local,hour,minute};
+  return {places,isPlace,evening,plan,auroraCoverage,option,best,compare,local,hour,minute};
 });

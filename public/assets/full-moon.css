@@ -113,3 +113,17 @@ main{margin:0 auto}
 @media (max-width:560px){.fm-top{gap:.75rem}.fm-art{flex-basis:64px;width:64px;height:64px}.fm-art svg{width:64px;height:64px}.fm-answer{font-size:1.3rem}}
 .fm-hint{color:#9aa2c6;font-size:.85rem}
 @media (max-width:560px){.fm-week-list button{grid-template-columns:4.9rem 26px 2.5rem 1fr;gap:.1rem .45rem;padding:.35rem .4rem}.fm-w-up{white-space:nowrap;font-size:.86rem}}
+.fm-where{display:flex;align-items:center;gap:.7rem;flex-wrap:wrap}
+#fmChange{background:none;border:0;min-height:44px;padding:0;color:#a6f7df;font:600 15px system-ui;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+#fmChange:focus-visible,#fmHour:focus-visible{outline:2px solid var(--fm-moon);outline-offset:2px}
+#fmEdit .fm-form{padding:14px;background:#eef0fa;color:var(--fm-night);border-radius:12px}
+#fmEdit .fm-row{flex-direction:row}
+#fmStrip{cursor:crosshair}
+#fmHour{display:block;width:100%;min-height:44px;accent-color:#a6f7df;cursor:pointer;margin:0}
+#fmExplore{padding:.75rem 0 0;font-size:.95rem}
+#fmWhere{display:block;color:var(--fm-moon);font-weight:600;font-variant-numeric:tabular-nums}
+@media(max-width:560px){
+ .fm-sky{padding-top:.8rem}.fm-lede{font-size:1rem;margin-bottom:.65rem}
+ .fm-card{padding:.8rem}.fm-where{gap:0 .7rem}
+ .fm-where .fm-place{font-size:.95rem}.fm-top{align-items:center}
+}
