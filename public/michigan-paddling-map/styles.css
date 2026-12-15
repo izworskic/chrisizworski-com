@@ -186,7 +186,11 @@ body{background:var(--bg)}.wrap{max-width:1260px}.site-header{background:#193d35
 
 /* Map-first workspace: the same map stays with the planner and selected route. */
 .explore{margin:.25rem 0 1rem;align-items:start}
-.planning-column{min-width:0;display:grid;gap:.8rem;align-content:start}
+.planning-column{min-width:0;display:grid;grid-template-columns:minmax(0,1fr);gap:.8rem;align-content:start}
+.planning-column>*{min-width:0;max-width:100%}
+.planning-column .search,.planning-column .filters{min-width:0;max-width:100%}
+.planning-column .chip,.planning-column .result{max-width:100%;white-space:normal;overflow-wrap:anywhere}
+.planning-column .rr-name{min-width:0;overflow-wrap:anywhere}
 .planning-column>.trip-finder{margin:0}
 .planning-column>.panel{position:static;top:auto;max-height:none;overflow:visible}
 .planning-column>.controls{margin:0}
