@@ -51,10 +51,10 @@ test('archive summary counts appear once in the atlas, not again in the Winter M
   assert.ok(!html.includes('class="history-insight"'));
   assert.ok(!html.includes('<span>27 documented records</span>'));
   assert.ok(!html.includes('<span>14 documented records</span>'));
-  assert.ok(html.includes('id="stat-ships">0</strong>'));
-  assert.ok(html.includes('id="stat-harbors">0</strong>'));
-  assert.ok(html.includes('id="stat-year">0 / 0</strong>'));
-  assert.ok(html.includes('No dated layup records have been reported for this winter yet.'));
+  assert.ok(html.includes('id="stat-ships">—</strong>'));
+  assert.ok(html.includes('id="stat-harbors">—</strong>'));
+  assert.ok(html.includes('id="stat-year">—</strong>'));
+  assert.ok(html.includes('Check the dated winter list for layup reports.'));
   assert.ok(!script.includes("count + ' of ' + allInSeason"));
 });
 

@@ -106,6 +106,16 @@ class EvidencePreservingArchive(unittest.TestCase):
         self.assertEqual(reported["identity"]["imo"], None)
         self.assertEqual(reported["evidenceClass"], "journalistic_report")
 
+    def test_reported_yard_survives_rollover_without_promoting_to_verified_dock(self):
+        arrival = sample_event(confidence="reported", source_class="community_report")
+        arrival.update(berth="Named yard", berthPrecision="dock_documented")
+        past = {"season": "2026-27", "events": [arrival, sample_event(kind="departure", day="2027-03-22")]}
+        row = records_from_events(past, REGISTRY)[0]
+        self.assertEqual(row["berth"], "Named yard")
+        self.assertEqual(row["berthPrecision"], "facility_reported")
+        self.assertEqual(row["locationDate"], arrival["date"])
+        self.assertEqual(row["status"], "reported_historical")
+
     def test_no_unverified_source_can_become_a_verified_historical_berth(self):
         wrong = sample_event(confidence="confirmed", source_class="community_report")
         with self.assertRaisesRegex(ValueError, "Cannot convert unverified"):

@@ -66,7 +66,9 @@ const server=http.createServer((req,res)=>{let u=decodeURIComponent(req.url.spli
   await page.locator('#fleet-feedback').filter({hasText:'That report has expired.'}).waitFor();
   assert.equal(await page.evaluate(()=>document.activeElement.id),'fleet-name');
   assert.equal(await page.locator('#fleet-list li').count(),2);
-  assert.equal(await page.locator('#fleet-list a').count(),0);
+  // Expiry removes every proximity link. Named winter lookups survive without AIS.
+  assert.equal(await page.locator('#fleet-list a:not([href^="/great-lakes-freighter-winter-layup/#ship="])').count(),0);
+  assert.equal(await page.locator('#fleet-list a[href^="/great-lakes-freighter-winter-layup/#ship="]').count(),2);
   await page.locator('#mapRefresh').click();
   await report.waitFor();
   assert.equal(await page.locator('#fleet-feedback').innerText(),'');

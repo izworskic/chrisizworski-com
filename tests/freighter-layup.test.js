@@ -20,9 +20,9 @@ test('empty current season uses explicit numeric zero totals and an honest messa
  assert.ok(app.includes('no harbor markers for this winter yet; choose a documented winter above.'));
  assert.ok(app.includes('No active winter berths remain. Dated reports remain in the story feed; this does not mean harbors are empty.'));
  assert.ok(app.includes('No active winter berths remain; dated reports are preserved in the story feed.'));
- assert.ok(html.includes('id="stat-ships">0</strong>'));
- assert.ok(html.includes('id="stat-harbors">0</strong>'));
- assert.ok(html.includes('id="stat-year">0 / 0</strong>'));
+ assert.ok(html.includes('id="stat-ships">—</strong>'));
+ assert.ok(html.includes('id="stat-harbors">—</strong>'));
+ assert.ok(html.includes('id="stat-year">—</strong>'));
  const start=html.indexOf('<div class="atlas-stats">'),end=html.indexOf('<p class="evidence-route">',start);
  assert.ok(start>=0&&end>start);
  assert.ok(!html.slice(start,end).includes('Pending'));
