@@ -549,6 +549,65 @@ let base;
       await page.locator('#soo-lock-watch').screenshot({ path: `${out}/no-js-390.png` });
       await context.close();
     }
+    // The next approach and the best visit now can be different ships.
+    for (const width of [390, 1280]) {
+      let report = fixture(NOV);
+      const {context, page, errors} = await open(browser, {width, time:NOV, api:()=>report});
+      await page.locator('#lw-ship').waitFor();
+      await page.evaluate(() => { window.measured = []; window.gtag = (...args) => window.measured.push(args); });
+      const jump = page.locator('.soo-shortcuts');
+      assert.ok((await jump.boundingBox()).y < 350);
+      for (const hash of ['#soo-questions', '#st-marys-soo-camera-heading', '#live-vessel-activity']) {
+        await jump.locator('a[href="' + hash + '"]').click();
+        assert.ok(Math.abs((await page.locator(hash).boundingBox()).y) < 60, hash + ' reached');
+      }
+      await page.locator('#soo-map-message').waitFor(); // map tiles blocked by fixture
+      await page.locator('#soo-next-ship .soo-save').click();
+      assert.match(await page.locator('#fleet-list').textContent(), /BURNS HARBOR/);
+      assert.match(await page.locator("#fleet-count").textContent(), /BURNS HARBOR/);
+      const start = page.locator('#soo-next-ship .next-ship-actions [data-soo-plan]');
+      await start.focus();
+      await page.keyboard.press('Enter');
+      assert.equal(await page.locator('#lw-ship').inputValue(), '366972000');
+      assert.match(await verdict(page), /BURNS HARBOR/);
+      assert.doesNotMatch(await verdict(page), /GOTT/);
+      assert.equal(await page.locator('[data-lw-dossier] .soo-save').getAttribute('aria-pressed'), 'true');
+      await choose(page, 'How long', '1 hr');
+      await page.locator('.lw-adjust').click();
+      assert.equal(await page.locator('input[name="lw-stay"]:checked').inputValue(), '60');
+      assert.match(await page.locator('[data-lw-itinerary]').innerText(), /11:45\s?AM.12:45\s?PM EST/);
+      assert.match(await dossier(page), /right to left/);
+      await page.locator('[data-lw-dossier] .soo-save').click();
+      assert.equal(await page.locator('#soo-next-ship .soo-save').getAttribute('aria-pressed'), 'false');
+      await page.selectOption('#lw-ship', '316001234');
+      assert.match(await verdict(page), /ALGOMA EQUINOX.*outside posted park hours/);
+      assert.equal(await page.locator('.lw-adjust').count(), 0);
+      await page.selectOption('#lw-ship', '366972000');
+      await page.locator('#soo-lock-watch').evaluate(e=>e.scrollIntoView());
+      await page.screenshot({path:out+'/chosen-ship-'+width+'.png'});
+      report = fixture(NOV);
+      report.nextShip.candidates.shift();
+      report.nextShip.pick = report.nextShip.candidates[0];
+      await page.locator('#vesselMapRefresh').click();
+      await page.locator('.lw-verdict-head').filter({hasText:'No current window for your chosen ship'}).waitFor();
+      assert.equal(await page.locator('[data-lw-dossier]').isHidden(), true);
+      assert.equal(await page.locator('#lw-ship').inputValue(), '366972000');
+      report = fixture(NOV);
+      await page.locator('#vesselMapRefresh').click();
+      await page.locator('.lw-verdict-head').filter({hasText:'BURNS HARBOR'}).waitFor();
+      const events = await page.evaluate(()=>window.measured.filter(args=>/^soo_/.test(args[1])));
+      assert.equal(events.filter(args=>args[1]==='soo_plan_ship').length,1);
+      assert.doesNotMatch(JSON.stringify(events),/BURNS|GOTT|EQUINOX|366972000|316001234/);
+      await page.selectOption('#lw-ship','');
+      await choose(page, 'How soon', 'Now');
+      assert.match(await verdict(page), /GOTT/);
+      await page.clock.setFixedTime(new Date(NOV+16*60000));
+      await page.evaluate(()=>document.dispatchEvent(new Event('visibilitychange')));
+      assert.equal(await page.locator('#soo-next-ship .next-ship-window').count(), 0);
+      assert.equal(await page.locator('#lw-ship').isVisible(), false);
+      assert.deepEqual(errors,[]);
+      await context.close();
+    }
     console.log('soo-lock-watch browser acceptance passed');
   } finally {
     await browser.close();

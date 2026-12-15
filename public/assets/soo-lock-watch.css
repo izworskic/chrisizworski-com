@@ -119,3 +119,102 @@
 .lock-watch .lw-memory-button{min-height:44px;border:1px solid #9cb5bd;background:transparent;border-radius:4px;color:#165d71;font:700 13px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:8px 10px;cursor:pointer;text-align:left}
 .lock-watch .lw-memory-button:focus-visible{outline:3px solid #f2a93b;outline-offset:2px}
 .lock-watch .lw-memory-note{flex:1 1 220px;margin:0;font:400 12.5px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-wrap:anywhere}
+
+/* The schedule is still first. Keep the four frequent destinations within
+   reach even when a report has no estimate, or scripting is unavailable. */
+body[data-analytics-page="soo-locks"] .header{padding:9px 12px 6px}
+body[data-analytics-page="soo-locks"] .nav{padding:3px 6px;gap:0}
+body[data-analytics-page="soo-locks"] .nav a{margin:3px 8px}
+body[data-analytics-page="soo-locks"] .body{padding-top:14px}
+.body .breadcrumb{margin-bottom:6px}
+.body h1.page-title{font-size:clamp(26px,4vw,36px);color:#0c3347;margin-bottom:4px;letter-spacing:-.02em}
+.body p.sub{padding-bottom:0;margin-bottom:10px;line-height:1.42;border:none;color:#4d6169}
+.soo-shortcuts,.soo-return{display:flex;align-items:stretch;flex-wrap:wrap;gap:0 16px;font:650 14px/1.3 system-ui,sans-serif}
+.soo-shortcuts a,.soo-return a{color:#15546b;display:flex;gap:7px;align-items:center;min-height:44px}
+.soo-shortcuts{margin-bottom:7px;gap:0;justify-content:space-between;max-width:530px}
+.soo-shortcuts svg{width:19px;height:19px;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round;flex:none;fill:none}
+.soo-return{justify-content:space-evenly;background:#eaf3f6;padding:2px 10px}
+.soo-return a{text-decoration:underline;text-underline-offset:3px}
+#soo-questions,#soo-lock-watch,#soo-next-ship,#live-vessel-activity,#st-marys-soo-camera-heading,#lw-ship{scroll-margin-top:14px}
+.body .next-ship{position:relative;isolation:isolate;background:#0c3044;color:#fff;border:none;border-radius:10px;margin:0;padding:18px 22px 16px;overflow:hidden;overflow-wrap:anywhere}
+.soo-skyline{float:right;width:44%;margin:-12px -22px 0 8px;pointer-events:none;mask-image:linear-gradient(to right,transparent,#000 23%),linear-gradient(transparent,#000 25% 78%,transparent);mask-composite:intersect}
+.soo-skyline svg{display:block;width:100%}
+#soo-next-ship[data-direction="upbound"] .soo-hull{transform:translateX(360px) scaleX(-1)}
+#sooNextBody>:is(p,.next-ship-window,.next-ship-actions,.next-ship-near-motion){clear:both}
+#soo-next-ship p{color:#e2eff3;font:400 14px/1.5 system-ui,sans-serif;margin:0 0 11px}
+#soo-next-ship p a{color:#ffda97}
+#soo-next-ship .next-ship-now:not([hidden]){display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;border:none;border-bottom:1px solid #477182;background:#133e4e;padding:10px 22px;margin:-18px -22px 16px;border-radius:0;color:#eefbff;font-size:13px}
+#soo-next-ship .next-ship-now strong{color:#9aeddd;font-weight:700}
+#soo-next-ship .next-ship-kicker{font:700 12px/1.4 system-ui,sans-serif;letter-spacing:.12em;color:#ffd082;margin:0 0 5px}
+#soo-next-ship-heading{color:#fff;font:bold clamp(23px,3.5vw,30px)/1.13 Georgia,serif;margin-bottom:9px;letter-spacing:-.015em;text-wrap:balance}
+#soo-next-ship .next-ship-tags{overflow:hidden}
+#soo-next-ship .next-ship-tags{gap:12px}
+#soo-next-ship .next-ship-tags li{background:none;padding:0;font:600 13px/1.4 system-ui,sans-serif;color:#bddeee}
+#soo-next-ship .next-ship-tags .big{color:#ffda97}
+#soo-next-ship .next-ship-window{border:none;border-left:3px solid #ebb561;border-radius:0 5px 5px 0;background:#eaf4f5;padding:10px 14px;margin:14px 0 10px;font:500 13px/1.5 system-ui,sans-serif}
+#soo-next-ship .next-ship-window strong{color:#0d394a;font:750 clamp(19px,3.2vw,25px)/1.3 system-ui,sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-.035em}
+#soo-next-ship .next-ship-window span{color:#255467;font-size:11px;font-weight:bold}
+#soo-next-ship .next-ship-window small{display:block;color:#334e59;font-size:13px}
+#soo-next-ship .soo-approach strong{color:#fff;font-weight:650}
+#soo-next-ship .next-ship-actions{display:flex;gap:8px;align-items:stretch;margin:13px 0 6px}
+#soo-next-ship .next-ship-actions :is(a,button),.lock-watch .soo-save,.soo-cam-guide a{min-height:44px;font:650 14px/1.3 system-ui,sans-serif;cursor:pointer;padding:9px 11px;border:1px solid #87b6c7;background:transparent;color:white;border-radius:5px;text-align:center;display:flex;align-items:center;justify-content:center;gap:6px}
+#soo-next-ship .next-ship-actions :is(a,button){flex:1 1 auto}
+#soo-next-ship .next-ship-actions [hidden],.lock-watch .soo-save[hidden]{display:none}
+#soo-next-ship .next-ship-actions > :first-child{background:#ffd082;color:#0d3044;border-color:#ffd082}
+#soo-next-ship .next-ship-actions :is(a,button):hover,.soo-cam-guide a:hover,.lock-watch .soo-save:hover{text-decoration:underline;text-underline-offset:3px}
+#soo-next-ship .soo-save[aria-pressed="true"]{color:#a0f6d9;border-color:#a0f6d9}
+.soo-save-note:not(:empty){font:600 13px/1.4 system-ui,sans-serif;display:block;flex:1 0 100%;margin:5px 0}
+.soo-more summary{font:650 14px/1.4 system-ui,sans-serif;color:#bfe5ec;cursor:pointer;padding:9px 0}
+.soo-more a{display:block;color:white;text-decoration:underline;text-underline-offset:3px;font:500 14px/1.55 system-ui,sans-serif;padding:10px 4px;min-height:44px;border-top:1px solid #456778}
+#soo-next-ship .next-ship-note,#soo-next-ship .next-ship-also{font-size:13px!important;color:#c6dce5!important;margin:5px 0 0!important}
+#soo-next-ship .next-ship-near-motion{background:#133e4e;color:#fff;border-color:#7aaabd}
+#soo-next-ship :focus-visible,.soo-shortcuts a:focus-visible,.soo-return a:focus-visible,.lock-watch .soo-save:focus-visible,#lw-ship:focus-visible{outline:3px solid #d67b12;outline-offset:2px}
+#soo-next-ship :focus-visible{outline-color:#fff}
+#soo-map-message{background:#fff0d2;font:600 14px/1.45 system-ui,sans-serif;color:#593f0c;margin:0;padding:12px 18px}
+.soo-cam-guide{display:flex;flex-wrap:wrap;align-items:center;gap:12px 24px;background:#edf5f6;border-left:3px solid #165d71;padding:16px 18px;margin:15px 0;color:#0d3545}
+.soo-cam-guide>div{flex:1 1 260px}
+.soo-cam-guide p{font:14px/1.5 system-ui,sans-serif;margin:3px 0 0}
+.soo-cam-guide a{background:#15576a}
+.lock-watch .lw-intro{font:14px/1.45 system-ui,sans-serif}
+.lock-watch .lw-controls{padding-bottom:14px;gap:12px}
+.lw-ship-choice{grid-column:1/-1;min-width:0}
+.lw-ship-choice label{display:block;margin-bottom:6px;font:700 12px/1.4 system-ui,sans-serif;text-transform:uppercase;letter-spacing:.06em;color:#33505b}
+#lw-ship{font:600 16px/1.3 system-ui,sans-serif;width:100%;text-overflow:ellipsis;background:white;color:#0d3545;border:1px solid #789ba8;border-radius:5px;padding:9px 8px;min-height:44px}
+.lock-watch .lw-chips span{padding:11px 8px;min-height:44px;border-radius:6px}
+.lock-watch .lw-itinerary:not([hidden]){display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:4px 12px;padding:12px 18px;background:#e0efed;color:#0a3947;font:500 14px/1.45 system-ui,sans-serif}
+.lw-itinerary strong{font-size:16px;letter-spacing:-.02em}
+.lock-watch .soo-save{color:#15576a;background:#fff;border-color:#15576a}
+.lock-watch .lw-verdict-head,.lock-watch .lw-dossier{overflow-wrap:anywhere}
+@media(min-width:720px){
+  .lock-watch .lw-controls{grid-template-columns:1.42fr 1fr}
+  .lock-watch .lw-chips label{flex:1 0 auto}
+  .lock-watch .lw-chips span{width:100%}
+  .lw-ship-choice:not([hidden]){display:flex;align-items:center;gap:16px}
+  .lw-ship-choice label{flex:none;margin:0}
+  #lw-ship{min-width:0}
+}
+@media(max-width:680px){
+  body[data-analytics-page="soo-locks"] .nav a{margin:2px 5px;letter-spacing:0;font-size:13px}
+  body[data-analytics-page="soo-locks"] .body{padding-top:9px}
+  .body p.sub{font-size:14px;margin:0 0 2px}
+  .soo-shortcuts{font-size:13px;margin:0 0 3px}
+  .soo-shortcuts a{flex-direction:column;justify-content:center;gap:3px;min-height:54px}
+  .body .next-ship{padding:14px 14px 12px}
+  #soo-next-ship .next-ship-now:not([hidden]){padding:9px 14px;margin:-14px -14px 12px;gap:1px 10px}
+  #soo-next-ship .next-ship-kicker{font-size:11px;letter-spacing:.05em}
+  #soo-next-ship .soo-skyline{width:45%;margin:0 -14px 0 5px}
+  #soo-next-ship .next-ship-tags{margin-bottom:7px}
+  .lock-watch .lw-controls fieldset:first-of-type .lw-chips{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+  .lock-watch .lw-controls fieldset:nth-of-type(2) .lw-chips{display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}
+  .lock-watch .lw-controls .lw-chips span{width:100%;padding:11px 2px}
+  .lock-watch .lw-itinerary strong{font-size:15px}
+  #soo-next-ship .next-ship-window{margin-top:9px;padding:9px 11px}
+  #soo-next-ship .next-ship-window small{font-size:12px}
+  #soo-next-ship .next-ship-actions{gap:6px}
+  #soo-next-ship .next-ship-actions :is(a,button){padding:7px 6px;font-size:13px;flex:1 1 44%}
+  #soo-next-ship .next-ship-actions .soo-save{border-color:#7299aa}
+  .lock-watch .lw-chips{gap:5px}
+  .lock-watch .lw-chips span{padding:11px 8px}
+  .lock-watch .lw-itinerary:not([hidden]){padding:10px 14px}
+  .lock-watch .lw-actions>*{flex:1 1 160px}
+}

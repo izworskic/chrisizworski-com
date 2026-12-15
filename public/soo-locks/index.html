@@ -24,7 +24,7 @@
 <link rel="manifest" href="/site.webmanifest">
 <link rel="stylesheet" href="/assets/soo-lock-sim.css?v=20261019-ships">
 <link rel="stylesheet" href="/assets/soo-vessel-icons.css?v=20261124">
-<link rel="stylesheet" href="/assets/soo-lock-watch.css?v=20261125c">
+<link rel="stylesheet" href="/assets/soo-lock-watch.css?v=20261215c">
 <link rel="stylesheet" href="/assets/growth-commercial.css">
 <link rel="stylesheet" href="/assets/affiliate-commerce.css">
 <link rel="stylesheet" href="/assets/gazette-latest.css">
@@ -323,8 +323,41 @@ figure.fig.hero{margin:6px 0 28px}
 <h1 class="page-title">Soo Locks Schedule Today</h1>
 <p class="sub">Sault Ste. Marie, Michigan. Arrival estimates use the latest ship position reports.</p>
 
+<nav class="soo-shortcuts" aria-label="Soo Locks tools" data-no-ads>
+  <a href="#soo-lock-watch"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg>Plan a visit</a>
+  <a href="#live-vessel-activity"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 6l7-3 6 3 7-3v15l-7 3-6-3-7 3zM9 3v15m6-12v15"/></svg>Ship map</a>
+  <a href="#st-marys-soo-camera-heading"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="6" width="13" height="12" rx="2"/><path d="M15 10l7-4v12l-7-4z"/></svg>Cameras</a>
+  <a href="#soo-questions"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 1 1 4 3l-1 1v1m0 3v.1"/></svg>Q&amp;A</a>
+</nav>
+
 <section class="next-ship" id="soo-next-ship" aria-labelledby="soo-next-ship-heading" aria-live="polite" data-no-ads>
   <p class="next-ship-now" id="sooNextNow" hidden></p>
+  <div class="soo-skyline" aria-hidden="true">
+    <svg viewBox="0 0 360 112" fill="none">
+      <defs>
+        <linearGradient id="soo-dusk" x2="0" y2="1"><stop stop-color="#11374b"/><stop offset=".6" stop-color="#578995"/><stop offset=".84" stop-color="#ffc57c"/><stop offset="1" stop-color="#c88155"/></linearGradient>
+        <pattern id="soo-truss" width="20" height="60" patternUnits="userSpaceOnUse"><path d="M0 46L10 14l10 32M10 14v32" stroke="#183e4c" stroke-width="1.5"/></pattern>
+      </defs>
+      <path fill="url(#soo-dusk)" d="M0 0h360v90H0z"/>
+      <circle cx="268" cy="68" r="18" fill="#ffdfa0"/>
+      <path d="M0 70l27-1 7-4 28 3 16-1 25 4 30-4 22 3 51-2 8-4 33 6 48-3 43-2 22 8v18H0z" fill="#537880"/>
+      <path d="M0 44Q90 -7 180 44Q270 -7 360 44Z" fill="url(#soo-truss)" stroke="#173e4b" stroke-width="2"/>
+      <path d="M0 46h360m-183 1v28m7-28v28M20 46v27m320-27v27" stroke="#183b4c" stroke-width="4"/>
+      <path d="M0 82v-9h40v-7h18v8h10v-4h45v7h21v-4h138v2h38v-6h30v4h20v13z" fill="#204651"/>
+      <path d="M0 85h360v27H0z" fill="#215669"/>
+      <g stroke="#79c4ca" opacity=".65"><path d="M0 89h49m236 2h75M0 97h83m176 4h79M79 107h101m-24-7h55m-5-5h90M21 104h44"/></g>
+      <g class="soo-hull">
+        <path fill="#0a2838" d="M36 74h195l8-3h44l-9 11-15 7H52l-11-6z"/>
+        <path fill="#dc764b" d="M43 84h227l-11 5H52z"/>
+        <path fill="#f6e3bc" d="M46 74V58h31v16zm-2-18h35v5H44zm204 16v-6h13v6z"/>
+        <path stroke="#103145" stroke-width="2" stroke-dasharray="4 3" d="M47 59h30M49 64h26m-26 5h26"/>
+        <path stroke="#0b2a37" stroke-width="2" d="M53 56V43m-4 6h8m7 7v-5m202 20v-9M85 74l12-16 94 16M97 58l8 16"/>
+        <path stroke="#183649" stroke-width="4" stroke-dasharray="15 3" d="M110 73h124"/>
+        <path stroke="#ffce75" stroke-width="2" d="M48 79h14m188-2h9"/>
+        <path stroke="#bee2de" d="M26 90h144m55 0h55l-6-5 14 5h16"/>
+      </g>
+    </svg>
+  </div>
   <p class="next-ship-kicker" id="sooNextKicker">Next ship at the locks</p>
   <h2 id="soo-next-ship-heading">Checking which ship is heading for the locks&hellip;</h2>
   <div id="sooNextBody"><p>This reads the latest AIS reports along the St. Marys River, from Whitefish Bay to DeTour, and estimates when each approaching ship should reach the locks. If it does not load, use the <a href="#live-vessel-activity">live vessel map</a> or the sources below.</p></div>
@@ -360,12 +393,17 @@ figure.fig.hero{margin:6px 0 28px}
   <div class="lw-head">
     <p class="lw-kicker">Lock Watch &middot; plan your platform time</p>
     <h2 id="soo-lock-watch-title">Which ships pass while you are on the platform?</h2>
-    <p class="lw-intro">Say when you can reach the viewing platform and how long you can stay. We compare AIS planning windows with the time you can actually be on the platform during posted park hours. Change when you arrive or how long you stay; check movement before leaving. These are not confirmed lock times.</p>
+    <p class="lw-intro">Compare estimated arrivals with your time at the Soo. Only time within posted park hours counts.</p>
   </div>
   <div class="lw-controls" data-lw-controls hidden>
+    <div class="lw-ship-choice" hidden>
+      <label for="lw-ship">Who do you want to see?</label>
+      <select id="lw-ship"><option value="">Any ship</option></select>
+    </div>
     <fieldset><legend>How soon can you get there?</legend><div class="lw-chips"><label><input type="radio" name="lw-start" value="0" checked><span>Now</span></label><label><input type="radio" name="lw-start" value="30"><span>30 min</span></label><label><input type="radio" name="lw-start" value="60"><span>1 hr</span></label><label><input type="radio" name="lw-start" value="90"><span>1½ hr</span></label><label><input type="radio" name="lw-start" value="120"><span>2 hr</span></label><label><input type="radio" name="lw-start" value="180"><span>3 hr</span></label><label><input type="radio" name="lw-start" value="240"><span>4 hr</span></label></div></fieldset>
-    <fieldset><legend>How long can you stay?</legend><div class="lw-chips"><label><input type="radio" name="lw-stay" value="45"><span>45 min</span></label><label><input type="radio" name="lw-stay" value="90" checked><span>1½ hr</span></label><label><input type="radio" name="lw-stay" value="180"><span>3 hr</span></label><label><input type="radio" name="lw-stay" value="240"><span>4 hr</span></label></div></fieldset>
+    <fieldset><legend>How long can you stay?</legend><div class="lw-chips"><label><input type="radio" name="lw-stay" value="45"><span>45 min</span></label><label><input type="radio" name="lw-stay" value="60"><span>1 hr</span></label><label><input type="radio" name="lw-stay" value="90" checked><span>1½ hr</span></label><label><input type="radio" name="lw-stay" value="180"><span>3 hr</span></label><label><input type="radio" name="lw-stay" value="240"><span>4 hr</span></label></div></fieldset>
   </div>
+  <div class="lw-itinerary" data-lw-itinerary hidden></div>
   <div class="lw-verdict" data-lw-verdict tabindex="-1" role="status" aria-live="polite">
     <p class="lw-verdict-head">Line up live ship windows with your visit</p>
     <p class="lw-verdict-detail">This planner needs JavaScript and the live AIS feed. Without them, use the posted hours below and the <a href="#soo-schedule-answer">other ways to check</a> further down this page.</p>
@@ -452,6 +490,8 @@ figure.fig.hero{margin:6px 0 28px}
   <div class="vessel-map-stage">
     <div id="sooVesselMap" role="region" aria-label="Live AIS vessel map centered on the Soo Locks"></div>
   </div>
+  <p id="soo-map-message" role="status" hidden></p>
+  <div class="soo-return"><a href="#soo-next-ship">↑ Next ship</a><a href="#soo-lock-watch">My visit</a><a href="#st-marys-soo-camera-heading">Cameras</a></div>
   <p class="soo-vessel-map-note">Ship shapes show the type reported by AIS, with larger symbols for longer vessels. Select a ship to see its last reported position and details.</p>
   <details class="soo-vessel-legend">
     <summary>What do the ship shapes mean?</summary>
@@ -486,8 +526,13 @@ figure.fig.hero{margin:6px 0 28px}
 </aside>
 
 <h2 id="st-marys-soo-camera-heading">Live Camera on the St Marys River</h2>
+<div class="soo-cam-guide" data-no-ads>
+  <div><strong>Tower of History</strong><p>Look east of the locks for upbound ships on the way in and downbound ships on the way out. The camera view can change.</p></div>
+  <a href="https://saultstemarie.com/media/webcams/" target="_blank" rel="noopener" data-growth-cta="soo-tower-camera">Open the river webcams ↗</a>
+</div>
 <p>A USGS camera on the St Marys River at Sault Ste Marie, updated through the day. It looks at the water rather than the lock chambers, so it shows you ice, weather and river conditions at the Soo, not the vessel in the lock.</p>
 <div class="field-camera" data-field-camera="st-marys-soo"><p class="camera-out">Loading the camera...</p></div>
+<div class="soo-return"><a href="#soo-next-ship">↑ Next ship</a><a href="#soo-lock-watch">My visit</a><a href="#live-vessel-activity">Ship map</a></div>
 <div data-in-article-ad-break aria-hidden="true"></div>
 <h2 class="sh">The Locks</h2>
 
@@ -688,6 +733,7 @@ figure.fig.hero{margin:6px 0 28px}
   <li><a href="tel:+19062021333">USACE Boat Schedule Hotline: 906-202-1333</a><span class="desc">Official estimated boat information while the Visitor Center is open</span></li>
 </ul>
 
+<div id="soo-questions">
 <h2 class="sh">Common Questions</h2>
 
 <p class="faq-q">How do I find today's Soo Locks ship schedule?</p>
@@ -718,6 +764,7 @@ figure.fig.hero{margin:6px 0 28px}
 <p>Late September into early October. The navigation season is still running at full pace, the Visitor Center platform is far quieter than in July and August, and fall color in the eastern Upper Peninsula is typically at or near peak in that stretch. Visitor Center hours are seasonal and shorten in the fall, so confirm them before making the drive.</p>
 
 <h3>How many locks are there at the Soo?</h3><p>Four were built, and two run today. The Poe Lock, completed in 1968 at 1,200 feet by 110 feet with 32 feet of depth, is the only chamber that can take a 1,000-foot laker, which is why a Poe outage would strand a large share of the American Great Lakes fleet. The MacArthur Lock, completed in 1943 at 800 by 80 with 31 feet of depth, handles vessels up to about 730 feet. The Davis and Sabin locks, dating from 1914 and 1919, are both 1,350 feet long but only 23 feet deep, too shallow for a modern laker. They have been out of service for years and are being cleared to make room for a new lock on that site, which will give the system a second chamber capable of handling the largest vessels.</p><h3>How long are the Sault Ste. Marie locks?</h3><p>The two working chambers are different sizes. The Poe Lock is 1,200 feet long and 110 feet wide with 32 feet of depth over the sill. The MacArthur Lock is 800 by 80 with 31 feet of depth. Both raise and lower vessels through the same 21 feet, because that is the difference in surface level between Lake Superior and Lake Huron, and the whole reason the locks exist. Without them the St. Marys River drops that 21 feet through a set of rapids no freighter could pass. A lockage raises or lowers the chamber by gravity alone, with no pumps: water flows in or out until it matches the far-side level. The complete vessel passage takes longer because it must enter, be secured, wait for the gates and valves, and then exit; timing varies with vessel size, traffic, weather, and ice. The out-of-service Davis and Sabin chambers are longer at 1,350 feet but far shallower, at 23 feet.</p><h3>Who owns and operates the Soo Locks?</h3><p>The United States Army Corps of Engineers, Detroit District, owns and operates them. They are federal navigation infrastructure rather than a state park or a private terminal, and that has three consequences worth knowing. Passage is free to vessels, because the locks are treated as a public waterway in the same way a federal channel is. The authoritative status, schedule and closure notices come from the Corps rather than from any shipping company or port authority. And the visitor facilities on the American side, including the observation platform overlooking the MacArthur chamber, are operated by the Corps and open to the public without charge during the navigation season. The Canadian lock on the far side of the river is a separate, much smaller facility operated by Parks Canada and used mainly by recreational boats.</p><h3>Are the Soo Locks open right now?</h3><p>During the navigation season, yes, around the clock and in every weather. The season runs from about March 25 to January 15, which is roughly 296 operating days, and the locks close for the remaining ten weeks so the Corps can dewater the chambers and carry out maintenance that cannot be done with water in them. Nothing transits during that winter closure, so a January or February search for ship traffic will find none. Across a normal season the locks handle more than 7,000 lockages and about 80 million tons of cargo, most of it iron ore moving down from Lake Superior. Exact opening and closing dates shift a little each year with ice conditions, and the Corps publishes them ahead of the season. Individual chambers also close for shorter periods within the season for scheduled repairs.</p><h3>Is there a Soo Locks webcam?</h3><p>Yes. The camera on this page looks at the St Marys River at Sault Ste. Marie and updates through the day. The Corps also runs its own view of the lock chambers, linked in the resources below, and the International Bridge camera on the border crossing page gives a second angle on the river.</p><h2 class="sh">Related Pages on This Site</h2>
+</div>
 <div class="related">
   <a href="/great-lakes-freighter-winter-layup/" data-track-tool="great-lakes-freighter-winter-layup" data-placement="soo-locks-related"><strong>Great Lakes Freighter Winter Layup Atlas &amp; 8-Port Viewing Guide</strong>Where the 1,000-footers spend January through March when the Soo Locks close: Superior, Sturgeon Bay, Toledo, Milwaukee, Sarnia, and Owen Sound.</a>
   <a href="/fall-color-northern-lights-michigan/"><strong>Fall Color and Northern Lights, the Equinox Double Feature</strong>The two-week window in late September when Upper Peninsula color and peak aurora season overlap.</a>
@@ -739,17 +786,17 @@ figure.fig.hero{margin:6px 0 28px}
 <script defer src="/assets/seaway-vessel-icons.js?v=20261108a"></script>
 <script defer src="/assets/soo-near-lock-motion.js?v=20261125a"></script>
 <script defer src="/assets/soo-lock-watch-season.js?v=20261215a"></script>
-<script defer src="/assets/soo-ais.js?v=20261215b"></script>
+<script defer src="/assets/soo-ais.js?v=20261215c"></script>
 <script defer src="/assets/soo-changing-conditions.js?v=20261125b"></script>
-<script defer src="/assets/soo-visit-memory.js?v=20261125a"></script>
-<script defer src="/assets/soo-lock-watch.js?v=20261215a"></script>
+<script defer src="/assets/soo-visit-memory.js?v=20261215c"></script>
+<script defer src="/assets/soo-lock-watch.js?v=20261215c"></script>
 <script defer src="/assets/field-camera.js"></script>
 <section aria-label="How this tool was built" style="max-width:900px;margin:28px auto;padding:18px;overflow-wrap:anywhere"><p><a href="https://izworskic.github.io/projects/#soo-locks-method">See how channel distance becomes an arrival window</a>, with a worked example and public code. Built by <a href="https://chrisizworski.com/chris-izworski/">Chris Izworski</a>.</p></section>
 <section aria-labelledby="soo-visit-companions" style="max-width:900px;margin:26px auto;padding:18px;border:1px solid #cbdad0;border-radius:8px"><h2 id="soo-visit-companions">Plan a visit around actual vessel activity</h2><p><a href="/soo-locks/plan-your-visit/">Plan your Soo Locks visit</a> with the official Visitor Center season, parking and realistic 45-, 90- and 180-minute itineraries. Or compare <a href="/great-lakes-ship-watching-spots/">Great Lakes freighter-watching viewpoints</a> for a broader shore trip.</p><p>Driving north from Lower Michigan via I-75? <a href="/mackinac-bridge-tolls/">Estimate the Mackinac Bridge toll for your vehicle and return trip</a> before heading to Sault Ste. Marie.</p></section>
 <script defer src="/assets/ciz-memory.js"></script>
 <script defer src="/assets/soo-watchlist-engine.js"></script>
 <script defer src="/assets/freighter-watch.js?v=20261213-locks"></script>
-<script defer src="/assets/soo-watchlist.js?v=20261213-locks"></script>
+<script defer src="/assets/soo-watchlist.js?v=20261215c"></script>
 <script defer src="/assets/lock-ship-art.js?v=20261019-ships"></script>
 <script defer src="/assets/soo-lock-sim.js?v=20261019-ships"></script>
 </body>
