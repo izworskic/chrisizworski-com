@@ -122,6 +122,7 @@ tr:nth-child(even) td{background:#fbfaf7}
     <ul class="gk-steps" id="cropSteps"></ul>
     <p id="cropNote"></p>
     <button type="button" class="gk-link" id="cropDates" hidden>Download these dates (.ics)</button>
+    <p id="seasonContinue" hidden><a id="seasonLink" href="/michigan-gardening/#garden-season">Follow this crop through harvest</a> <small id="seasonBasis"></small></p>
   </div>
 
   <div class="gk-chart" id="timelineCard">
@@ -239,7 +240,7 @@ tr:nth-child(even) td{background:#fbfaf7}
 <script src="/assets/garden-tools/michigan-frost.js"></script>
 <script src="/assets/garden-tools/michigan-places.js"></script>
 <script src="/assets/garden-tools/plant-now.js"></script>
-<script src="/assets/seed-shopping.js?v=20261215-plant"></script>
+<script src="/assets/seed-shopping.js?v=20261215-season"></script>
 <script>
 /* Michigan planting calendar: your station's frost dates turned into this week's jobs, a crop lookup,
  * a season timeline and the full tables. All in the browser; nothing is stored or sent anywhere. */
@@ -300,7 +301,7 @@ tr:nth-child(even) td{background:#fbfaf7}
     el('weekLive').textContent=name+': '+el('weekTitle').textContent;
   }
 
-  var LABEL={indoor:'Start indoors',transplant:'Plant out',sow:'Sow outside',fall:'Sow for fall'};
+  var LABEL={indoor:'Start indoors',harden:'Harden off',transplant:'Plant out',sow:'Sow outside',fall:'Sow for fall'};
   function calendarResult(c,cr,today){
     var r=E.calendarEntry(c.st,cr.n,today,{springDay:c.a.spring});
     if(r.code==='TRANSPLANT'){r.status='Check outdoor conditions';r.title='Check conditions before planting out '+cr.n.toLowerCase();}
@@ -314,13 +315,17 @@ tr:nth-child(even) td{background:#fbfaf7}
   function seedPlan(c, cr, ws) {
     var key = cr.n === 'Tomatoes' ? 'tomato' : cr.n === 'Peppers' ? 'pepper' : '';
     var saved = el('savedVarieties'), download = el('cropDates');
-    saved.hidden = download.hidden = true;
+    saved.hidden = download.hidden = el('seasonContinue').hidden = true;
     if (!key) return;
     var items = [];
     try { items = window.SeedShopping.read(window.localStorage).items; } catch (_) {}
     var names = items.filter(function(item){return item.crop === key;}).map(function(item){return item.name;});
     saved.textContent = names.length ? 'Saved here · ' + names.join(', ') : 'Choose your nearest station above to adjust these dates.';
     saved.hidden = false;
+    el('seasonContinue').hidden = false;
+    el('seasonLink').href = '/michigan-gardening/?from=calendar&place=' + encodeURIComponent(c.st.s) + '&seasonCrop=' + F.slugify(cr.n) + '#garden-season';
+    el('seasonBasis').textContent = state.lf !== null || state.mode !== 'cautious'
+      ? 'The garden uses the cautious station date (' + c.st.p25 + ') for spring planning.' : '';
     el('cropBadge').textContent = exportYear() + ' planting plan';
     el('cropNow').textContent = state.lf !== null ? 'Based on your spring date of ' + K.fmt(c.a.spring) + '.' :
       (state.mode === 'cautious' ? 'About one spring in four' : 'About half of springs') + ' may still see a freeze after ' + K.fmt(c.a.spring) + '.';

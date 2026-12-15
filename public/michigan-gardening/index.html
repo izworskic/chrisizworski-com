@@ -44,7 +44,7 @@
         "@id": "https://chrisizworski.com/#person"
       },
       "description": "A curated set of Michigan Zone 6a gardening guides covering planting calendars, frost dates, heirloom tomatoes, seed saving, and companion planting.",
-      "dateModified": "2026-12-09",
+      "dateModified": "2026-12-15",
       "hasPart": [
         {
           "@type": "Article",
@@ -535,6 +535,7 @@ body.hm-page{--hm-display:"Playfair Display",Georgia,serif;--hm-body:"Instrument
 <script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)};</script>
 <script defer src="/_vercel/speed-insights/script.js"></script>
 <script defer src="/assets/growth-cta.js"></script>
+<link rel="stylesheet" href="/assets/garden-tools/season-plan.css?v=20261215">
 </head>
 <body class="hm-page" data-analytics-page="michigan-gardening">
 <a class="hm-skip" href="#garden-questions">Skip to gardening tools</a>
@@ -577,11 +578,38 @@ body.hm-page{--hm-display:"Playfair Display",Georgia,serif;--hm-body:"Instrument
 </header>
 
 <!-- WHAT TO PLANT NOW -->
-<div class="pn-top">
+<div class="pn-top" id="garden-season">
+ <div class="sp-cover">
+  <img class="sp-photo" id="sp-photo" src="/assets/garden-notebook/seed-packets.webp" width="560" height="360" alt="" decoding="async">
+  <div class="sp-title">
   <div class="breadcrumb"><a href="/">Home</a> &rsaquo; Michigan Gardening Tools</div>
   <div class="fvf-brand pn-brand"><span class="fvf-seal"><img src="/assets/garden-tools/freighter-view-farms-seal.webp" width="56" height="56" alt="" decoding="async"></span><div><span class="fvf-wordmark">Freighter View Farms</span><span class="fvf-byline">Bay City &middot; Zone 6a &middot; Saginaw Bay</span></div></div>
   <h1>Michigan Gardening Tools</h1>
-  <p class="pn-lede">A little help for the questions that come up between the seed packet and the harvest basket.</p>
+  <p class="pn-lede">From seed packet to harvest basket</p>
+  </div>
+ </div>
+ <section class="sp-book" id="sp-book" aria-label="My garden season" hidden>
+  <div class="sp-nav" role="group" aria-label="Explore a stage">
+   <button type="button" data-step="seeds">Seeds</button>
+   <button type="button" data-step="plant">Plant</button>
+   <button type="button" data-step="tend">Tend</button>
+   <button type="button" data-step="harvest">Harvest</button>
+  </div>
+  <div class="sp-choose">
+   <label>Crop or variety<select id="sp-crop"></select></label>
+   <button id="sp-change" type="button" aria-expanded="false" aria-controls="sp-location">Change town</button>
+  </div>
+  <form id="sp-location" hidden>
+   <label>Michigan town or ZIP<input id="sp-place" type="text" list="pnTowns" autocomplete="off" required maxlength="80"></label>
+   <button type="submit">Update</button>
+   <span id="sp-error" role="alert"></span>
+  </form>
+  <div id="sp-answer" aria-live="polite" aria-atomic="true"></div>
+  <div id="sp-actions"></div>
+  <div id="sp-extra"></div>
+  <p id="sp-status" role="status"></p>
+ </section>
+ <noscript><p><a href="/seed-finder/">Choose seeds</a> · <a href="/zone-6a-planting-calendar/">See the planting calendar</a> · <a href="/michigan-garden-pest-watch/">Inspect plants</a> · <a href="/heirloom-seed-saving-guide/">Save seeds at harvest</a></p></noscript>
 </div>
 <div class="garden-desk">
 <div id="garden-find-wrap" class="garden-find" hidden><label for="garden-find">Search featured tools</label><input id="garden-find" data-hub-search="garden" type="search" placeholder="Try tomatoes, pests, frost or seeds" autocomplete="off"><div class="hub-search-results" data-hub-search-results hidden></div><p id="garden-find-status" role="status" aria-live="polite"></p></div>
@@ -798,6 +826,7 @@ body.hm-page{--hm-display:"Playfair Display",Georgia,serif;--hm-body:"Instrument
   <h3>A garden remembers what we write down.</h3>
   <p>Keep a separate record for each planting, even when you sow the same variety twice. Note the first flowers, fruit, weighed harvests, crop losses, rainfall, irrigation and measured temperatures. Your observations stay on this device unless you export a backup. <a href="#growing-season">Open the growing-season notebook</a> to copy a modeled crop into the journal.</p>
   <div id="fj-controls" hidden>
+   <a href="#garden-season" class="sp-back">Back to my garden season ↑</a>
    <p id="fj-status" role="status" aria-live="polite">Your journal is stored in this browser. Export a backup before clearing browser data.</p>
    <details class="fj-add" open>
     <summary>Add an actual planting</summary>
@@ -805,11 +834,12 @@ body.hm-page{--hm-display:"Playfair Display",Georgia,serif;--hm-body:"Instrument
      <div class="gs-fields">
       <label for="fj-crop">Crop and variety<input id="fj-crop" maxlength="120" required placeholder="Brandywine tomato"></label>
       <label for="fj-bed">Bed or planting name<input id="fj-bed" maxlength="80" required placeholder="South raised bed"></label>
-      <label for="fj-town">Regional weather reference<select id="fj-town" required></select></label>
+      <label for="fj-town">Regional weather reference<select id="fj-town" required><option value="">Choose a region</option></select></label>
       <label for="fj-plant-date">Actual planting date<input id="fj-plant-date" type="date" required min="1900-01-01"></label>
       <label for="fj-packet">Packet days to maturity (optional)<input id="fj-packet" type="number" min="1" max="365"></label>
      </div>
      <p id="fj-model" class="fj-small"></p>
+     <p class="fj-small" id="fj-start-note" hidden></p>
      <button type="submit">Record planting</button>
     </form>
    </details>
@@ -830,6 +860,8 @@ body.hm-page{--hm-display:"Playfair Display",Georgia,serif;--hm-body:"Instrument
        <fieldset id="fj-loss-fields" hidden disabled><legend>Plants lost</legend><label for="fj-lost-count">Number of plants lost on this date<input id="fj-lost-count" type="number" min="1" max="10000" required></label><p class="fj-small">Count plants removed or dead, not damaged leaves. Use notes to record the suspected cause; no unmeasured produce weight is inferred.</p></fieldset>
        <label for="fj-note">Notes (optional)<textarea id="fj-note" rows="3" maxlength="1000" placeholder="What changed since your last visit?"></textarea></label>
        <button type="submit">Record observation</button>
+       <p id="fj-feedback" role="status"></p>
+       <a class="sp-back" href="#garden-season">See my season summary ↑</a>
       </form>
      </section>
      <section aria-labelledby="fj-compare-heading"><h3 id="fj-compare-heading">Your season, compared</h3><div id="fj-comparison" aria-live="polite"></div><h3>Field timeline</h3><div id="fj-entries"></div></section>
@@ -1257,6 +1289,8 @@ body.hm-page{--hm-display:"Playfair Display",Georgia,serif;--hm-body:"Instrument
 <script src="/assets/garden-tools/garden-year.js"></script>
 <script src="/assets/garden-tools/garden-welcome.js?v=20261101a"></script>
 <script src="/assets/garden-tools/my-garden.js?v=20261101c"></script>
+<script src="/assets/seed-shopping.js?v=20261215-season"></script>
+<script src="/assets/garden-tools/season-plan.js?v=20261215"></script>
 <script src="/assets/garden-tools/season-story.js?v=20261101b"></script>
 <script>
 /* What to Plant Now in Michigan: the page. The engine (plant-now.js) decides; this only shows it. */
@@ -1265,6 +1299,10 @@ body.hm-page{--hm-display:"Playfair Display",Georgia,serif;--hm-body:"Instrument
   var K=window.GardenKit,E=window.PlantNow,h=K.h,el=function(id){return document.getElementById(id)};
   var q=new URLSearchParams(location.search),today=E.detroitToday(q.get('date'));
   var place=null,KEY='plantNowPlace';
+  var Season=window.GardenSeason?.mount({today:today,query:q,apply:function(value){
+    if(!E.locate(value))return false;
+    el('pnPlace').value=value;return setPlace(value);
+  }});
   var Year=window.GardenYear.mount({engine:E,kit:K,today:today});
   var Garden=window.MyGarden.mount({engine:E,kit:K});
   var Story=window.GardenStory.mount({engine:E,kit:K,crop:q.get('crop'),onChange:function(){render()}});
@@ -1288,7 +1326,7 @@ body.hm-page{--hm-display:"Playfair Display",Georgia,serif;--hm-body:"Instrument
   }
   function render(){
     if(!place)return;
-    var st=place.station,p=E.plan(st,today.day,cond()),fr=p.frost,week=p.week;Year.render(st);Garden.render(st,today.day,cond(),today.iso);Welcome.render(place);
+    var st=place.station,p=E.plan(st,today.day,cond()),fr=p.frost,week=p.week;Year.render(st);Garden.render(st,today.day,cond(),today.iso);Welcome.render(place);Season?.location(place);
     var sl=document.querySelector('.pn-soil-link');if(sl)sl.href='/michigan-soil-temperature/?place='+encodeURIComponent(place.zip||place.label);
     el('pnWhere').textContent=(place.label===st.n?'':place.label+': ')+'nearest frost station '+st.n+(place.miles>=1?', about '+Math.round(place.miles)+' miles away':'')+'. Today in Michigan: '+K.fmtLong(today.day)+'.';
     var acts=week.filter(function(r){return ['START_INDOORS','HARDEN_OFF','TRANSPLANT','PLANT'].indexOf(r.code)>=0});
@@ -1368,6 +1406,6 @@ body.hm-page{--hm-display:"Playfair Display",Georgia,serif;--hm-body:"Instrument
 <script defer src="/assets/garden-tools/garden-disease.js?v=20261124"></script>
 <script defer src="/assets/garden-tools/garden-productivity.js?v=20261124"></script>
 <script defer src="/assets/garden-tools/garden-succession.js?v=20261124"></script>
-<script defer src="/assets/garden-tools/field-journal-ui.js?v=20261129"></script>
+<script defer src="/assets/garden-tools/field-journal-ui.js?v=20261215"></script>
 </body>
 </html>
