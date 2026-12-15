@@ -20,7 +20,7 @@
 <meta name="twitter:image" content="https://chrisizworski.com/assets/visual-discovery/michigan-paddling-map-social.jpg">
 <meta name="google-adsense-account" content="ca-pub-8222782620788075">
 <link rel="stylesheet" href="/vendor/leaflet/leaflet.css">
-<link rel="stylesheet" href="/michigan-paddling-map/styles.css?v=20261214-6">
+<link rel="stylesheet" href="/michigan-paddling-map/styles.css?v=20261214-7">
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[
 {"@type":"WebSite","@id":"https://chrisizworski.com/#website","url":"https://chrisizworski.com/","name":"Chris Izworski","publisher":{"@id":"https://chrisizworski.com/#person"}},
 {"@type":"Person","@id":"https://chrisizworski.com/#person","name":"Chris Izworski","url":"https://chrisizworski.com/"},
@@ -41,7 +41,7 @@
 <script defer src="/assets/visitor-map-links.js"></script>
 <script defer src="/assets/paddle-river-read.js?v=20261214-1"></script>
 <script defer src="/assets/paddle-float-planner.js?v=20261214-1"></script>
-<script defer src="/michigan-paddling-map/app.js?v=20261214-6"></script>
+<script defer src="/michigan-paddling-map/app.js?v=20261214-7"></script>
 </head>
 <body class="paddle-map" data-tool-id="michigan-paddling-map">
 <a class="skip-link" href="#trip-finder">Skip to trip planning</a>
@@ -87,9 +87,10 @@
 <ul class="results" id="results" aria-label="Launches found"></ul>
 
 <section class="explore">
+<aside class="panel" id="panel" tabindex="-1" aria-live="polite" aria-label="Rivers today and launch details"><section class="rivers"><p class="eyebrow">Rivers today</p><h2>Reading the river gauges&hellip;</h2><p class="muted">Dots on the map are colored by each river&rsquo;s level today. Pick a launch, or pick a river here once the gauges load.</p></section></aside>
 <div class="map-column"><div class="map-top"><h2>Explore the river map</h2><a href="#panel">River and launch details ↑</a></div><div id="map" class="map" role="region" aria-label="Map of Michigan launches" tabindex="-1"></div>
 <p class="legend"><span class="legend-head">River launches with trips, by today's level:</span><span><i class="dot d-typ"></i>Typical</span><span><i class="dot d-low"></i>Low</span><span><i class="dot d-high"></i>High</span><span><i class="dot d-trips"></i>No reading</span><span class="legend-head">Other launches:</span><span><i class="dot d-paddle"></i>Canoe and kayak</span><span><i class="dot d-ramp"></i>Boat ramp</span><span><i class="dot d-haz"></i>Dam, weir or falls (zoom in)</span><span id="count"></span></p></div>
-<aside class="panel" id="panel" tabindex="-1" aria-live="polite" aria-label="Rivers today and launch details"><section class="rivers"><p class="eyebrow">Rivers today</p><h2>Reading the river gauges&hellip;</h2><p class="muted">Dots on the map are colored by each river&rsquo;s level today. Pick a launch, or pick a river here once the gauges load.</p></section></aside>
+
 </section>
 
 <section class="method">
