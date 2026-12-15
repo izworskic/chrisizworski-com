@@ -16,11 +16,13 @@ function createPlanner(){
   const west=classified.approaching.filter(v=>v.side==='west'),east=classified.approaching.filter(v=>v.side==='east'),span=classified.under;
   const allowed=(Array.isArray(data.mackinacPassageSources)?data.mackinacPassageSources:[]).filter(s=>['aishub','aisstream'].includes(s));
   const key=[...new Set(allowed)].sort().join(',');
-  if(lastRights!==key||checked<lastChecked){reset();lastRights=key;}
+  if(checked<lastChecked){reset();return {state:'unavailable',west:[],east:[],span:[],windows:[],timing:'unavailable'};}
+  if(lastRights!==key){reset();lastRights=key;}
   lastChecked=checked;
   const eligible=rows.filter(v=>allowed.includes(v.source));
-  // Pass all allowed rows to the existing model so same-time conflicts and turns remain evidence barriers.
-  watch.update(eligible,now);
+  // A newer display-only report must not promote an older derivative-authorized fix.
+  // Pass only its identity and timestamp as a barrier, not its position or motion.
+  watch.update(rows.map(v=>allowed.includes(v.source)?v:{mmsi:v.mmsi,seen:v.seen,source:null}),now);
   const windows=[];for(const fix of A.latestReports(eligible)){const w=watch.next([fix],now);if(w)windows.push(w);}
   windows.sort((a,b)=>a.midpoint-b.midpoint||a.mmsi.localeCompare(b.mmsi));
   return {state:'observed',west,east,span,windows,timing:!key?'not-authorized':windows.length?'experimental':'insufficient'};
