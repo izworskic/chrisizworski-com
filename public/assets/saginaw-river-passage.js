@@ -40,11 +40,12 @@ function create(geometry){
  }
  function archive(sample){
   if(!sample||!Array.isArray(sample.fixes)||sample.fixes.length>5000||!/^\d{9}$/.test(sample.mmsi))throw Error('Invalid archived track');
-  const events=[],seen=new Set(),points=[];let last=null,accepted=0;
+  const events=[],counts=new Map(),points=[];let last=null,accepted=0,lastTime=-Infinity;
+  for(const f of sample.fixes){const t=stamp(f);if(Number.isFinite(t))counts.set(t,(counts.get(t)||0)+1);}
   for(const f of sample.fixes){
    const t=stamp(f),loc=valid(f.point)?geo.locate(f.point):null;
    if(!Number.isFinite(t)||!loc||loc.offset>.24){last=null;continue;}
-   if(seen.has(t)||last&&t<=last.t){last=null;continue;}seen.add(t);accepted++;points.push({t,mile:m.mileFromKm(loc.km),point:f.point});
+   if(t<=lastTime||counts.get(t)!==1){last=null;continue;}lastTime=t;accepted++;points.push({t,mile:m.mileFromKm(loc.km),point:f.point});
    const b={t,km:loc.km},gap=last?(t-last.t)/MIN:0,delta=last?b.km-last.km:0,knots=gap?Math.abs(delta)*60/(1.852*gap):Infinity;
    if(last&&gap>=.5&&gap<=4&&knots>=.7&&knots<=16){
     for(const gate of (delta>0?gates:[...gates].reverse())){if((last.km-gate.km)*(b.km-gate.km)<0){events.push({id:gate.id,name:gate.name,kind:gate.kind,direction:delta>0?'upriver':'downriver',start:last.t,end:t});}}
