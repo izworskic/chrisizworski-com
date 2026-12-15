@@ -79,14 +79,22 @@
   // The night that starts this evening (or the one in progress before dawn): sunset to sunrise,
   // with the moon's rise, set, direction, light and an hourly path.
   function night(nowMs, lat, lon) {
-    var sunset = riseSet(A.Body.Sun, -1, nowMs - 14 * HOUR, lat, lon, 1.2);
-    var start = sunset != null && sunset <= nowMs + 14 * HOUR ? sunset : nowMs;
-    var sunrise = riseSet(A.Body.Sun, +1, start, lat, lon, 1.2);
-    if (sunrise != null && sunrise < nowMs) { // that night is over: use the coming one
-      start = riseSet(A.Body.Sun, -1, nowMs, lat, lon, 1.2) || nowMs;
-      sunrise = riseSet(A.Body.Sun, +1, start, lat, lon, 1.2);
+    // A northern winter night can run well past 14 hours. Search
+    // backwards from the observer and keep that night until actual sunrise.
+    var start = riseSet(A.Body.Sun, -1, nowMs, lat, lon, -2);
+    var sunrise = start == null ? null : riseSet(A.Body.Sun, +1, start, lat, lon, 1.2);
+    if (start == null || (sunrise != null && sunrise <= nowMs)) {
+      start = riseSet(A.Body.Sun, -1, nowMs, lat, lon, 1.2);
+      sunrise = start == null ? null : riseSet(A.Body.Sun, +1, start, lat, lon, 1.2);
     }
-    var end = sunrise || start + 12 * HOUR;
+    if (start == null || sunrise == null) {
+      // There is no ordinary dusk-to-dawn interval at some polar latitudes.
+      // Never publish a synthetic set of favorable viewing hours.
+      var phase = A.Illumination(A.Body.Moon,t(nowMs));
+      return {noNight:true,sunset:nowMs,sunrise:nowMs,moonrise:null,moonset:null,
+        lit:Math.round(phase.phase_fraction*100),waxing:A.MoonPhase(t(nowMs))<180,hours:[]};
+    }
+    var end = sunrise;
     var rise = riseSet(A.Body.Moon, +1, start - 12 * HOUR, lat, lon, 1.5);
     var set = riseSet(A.Body.Moon, -1, start - 12 * HOUR, lat, lon, 1.5);
     if (rise != null && set != null && set < start && set < rise) set = riseSet(A.Body.Moon, -1, rise, lat, lon, 1.2);
@@ -168,13 +176,23 @@
       if (ok) { if (!run) run = {from: r.ms, to: r.ms + HOUR, n: 0}; run.to = r.ms + HOUR; run.n += 1; if (!best || run.n > best.n) best = run; }
       else run = null;
     });
+    if (best) {
+      if (n.from > best.from) best.from = n.from;
+      if (n.sunrise < best.to) best.to = n.sunrise;
+      if (n.moonset > best.from && n.moonset < best.to) best.to = n.moonset;
+      if (best.to <= best.from) best = null;
+    }
     return {state: state, best: best, hours: rows, goodShare: good.length / known.length};
   }
 
   // The rest of a night from now (the hour in progress counts).
   function remaining(n, nowMs) {
     var copy = {}; for (var k in n) copy[k] = n[k];
-    copy.hours = n.hours.filter(function (h) { return h.ms + HOUR > nowMs; });
+    copy.from = nowMs;
+    copy.hours = n.hours.filter(function (h) {
+      return h.ms + HOUR > nowMs && !(n.sunrise <= nowMs) &&
+        !(n.moonset != null && h.ms < n.moonset && n.moonset <= nowMs);
+    });
     return copy;
   }
 

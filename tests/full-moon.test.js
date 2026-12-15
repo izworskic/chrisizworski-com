@@ -167,3 +167,24 @@ test('Regional sky cover is time limited, local and independent of NOAA Kp', () 
   grid.updated_at=iso(-13);
   assert.equal(M.regionalCover(data,'bay-city',t),null);
 });
+
+test('before sunrise a long December night still belongs to yesterday evening',()=>{
+  const t=Date.parse('2026-12-23T12:15Z');
+  for(const [,lat,lon] of Object.values(require('../public/assets/michigan-night.js').places)){
+    const evening=M.night(t-7*M.HOUR,lat,lon),dawn=M.night(t,lat,lon);
+    assert.ok(dawn.sunset<t && dawn.sunrise>t);
+    assert.ok(Math.abs(evening.sunset-dawn.sunset)<60000);
+    const following=M.night(dawn.sunrise+60000,lat,lon);
+    assert.ok(following.sunset>dawn.sunrise);
+  }
+});
+test('no suggested hour starts in the past or extends beyond moonset or sunrise',()=>{
+  const start=Date.UTC(2026,11,23,12);
+  for(const limit of ['moonset','sunrise']){
+    const n={hours:[{ms:start,alt:6}],[limit]:start+1800000};
+    const v=M.verdict(M.remaining(n,start+600000),{[start]:10});
+    assert.equal(v.best.from,start+600000);
+    assert.equal(v.best.to,n[limit]);
+    assert.equal(M.verdict(M.remaining(n,n[limit]+1),{[start]:10}).state,'not-up');
+  }
+});

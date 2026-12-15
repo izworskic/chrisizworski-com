@@ -96,3 +96,38 @@ test('Existing search entry points keep a single self-canonical and usable stati
     assert.ok(html.includes('/michigan-dark-sky-field-guide/'));
   }
 });
+
+test('summer planner separates sunset, dark intervals and three local nights across Michigan',()=>{
+  const t=Date.parse('2027-06-21T20:00Z');
+  for(const key of Object.keys(sky.places)){
+    const summer=sky.evening(key,'2027-06-21'),winter=sky.evening(key,'2027-12-21');
+    assert.ok(summer.start>summer.sunset+hour);
+    assert.ok(summer.end-summer.start<winter.end-winter.start);
+    for(let i=0;i<3;i++){
+      const e=sky.evening(key,'2027-06-'+(21+i));
+      const p=sky.plan(key,t,null,null,i);
+      assert.ok(Math.abs(p.span.start-e.start)<=minute);
+      assert.ok(Math.abs(p.span.end-e.end)<=minute);
+      assert.equal(sky.best(p,'aurora'),null);
+    }
+  }
+  assert.equal(sky.evening('marquette','2027-02-29'),null);
+  assert.equal(sky.evening('toString','2027-06-21'),null);
+});
+test('daylight spike cannot win a summer night and forecasts age from now',()=>{
+  const t=Date.parse('2027-06-21T20:00Z');
+  const iso=h=>new Date(t+h*hour).toISOString();
+  const f={fetched_at:iso(0),forecast:{peak_24h:9,periods:[{time_tag:iso(1),kp:9},{time_tag:iso(31),kp:5}]},
+    ovation:{regions:[{id:'munising',sky_cover:{updated_at:iso(-1),periods:[{start_time:iso(0),end_time:iso(72),percent:10}]}}]}};
+  assert.equal(sky.best(sky.plan('munising',t,f),'aurora'),null);
+  assert.equal(sky.best(sky.plan('munising',t,f,null,1),'aurora').row.kp,5);
+  f.fetched_at=iso(-1);
+  assert.equal(sky.best(sky.plan('munising',t,f,null,1),'aurora'),null);
+});
+test('a partial meteor interval ends at dawn and never supplies the following clouds',()=>{
+  const h={time:at(1),darkUntil:Date.parse(at(1))+20*minute,sky:'dark',score:73,cloud:15,radiantAlt:23};
+  const m={status:'ok',generatedAt:at(0),location:{lat:43.59,lon:-83.89},forecast:{hours:[h],updated:at(0)}};
+  const plan=sky.plan('bay-city',now,null,m);
+  assert.equal(sky.best(plan,'meteors').row.end,h.darkUntil);
+  assert.ok(plan.rows.filter(r=>r.start>=h.darkUntil).every(r=>r.cloud===null));
+});

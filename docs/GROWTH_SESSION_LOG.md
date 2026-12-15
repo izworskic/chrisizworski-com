@@ -1,3 +1,9 @@
+### 2026-12-15 | G-129 Michigan summer sky follow-up
+
+- The private Search Console archive for July 20 through August 31 showed local aurora queries with impressions and few clicks. Earlier summer dates were unavailable. Kept the existing URLs and search headings. Added regional answers, an evening darkness calculator, shareable drive comparisons and hourly Moon direction. National hub #137 handles meteor dusk and dawn.
+- Checked dark intervals, outages, cross-tool locations, phone and desktop layouts. Release and build evidence is in the linked pull requests. Incremental earnings are NOT MEASURED.
+- Next action is to compare page totals, disclosed regional queries and comparison use at 7, 28 and 56 complete days, separating storm days from quiet nights and keeping a like-season summer comparison.
+
 ### 2026-12-15 | G-129 Michigan After Dark
 
 - Main #2370 (c2ef3f22) and national hub #135 (89747f27) and #136 (2ba35cae) merged after verification. Production check in Bay City confirmed the same end of darkness on the guide and meteor page, the selected region and local moon on the aurora page, and the comparison after a six-hour delay. The existing guide, state page, Moon tool and national meteor route each retain the analytics tag. No new search landing pages.
