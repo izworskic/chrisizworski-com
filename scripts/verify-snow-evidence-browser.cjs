@@ -122,10 +122,40 @@ function stationPayload(mode){
     await page.locator('#townSearch').fill('Marquette');
     await page.getByRole('button',{name:'Find',exact:true}).click();
     await page.locator('#townResult').getByText(/Current snow reports are not available/).waitFor();
+    await page.locator('#townSearch').fill('Grayling');
+    await page.getByRole('button',{name:'Find',exact:true}).click();
+    await page.locator('#townResult a[href*="/trails/hanson/"]').waitFor({timeout:5000});
+    assert.match(await page.locator('#townResult [data-ski-check="hill"]').getAttribute('href'),/hill=treetops#myHills/);
+    assert.equal(await page.locator('#townResult .since-last,#townResult .near').count(),0);
+    assert.ok(await page.evaluate(()=>JSON.parse(localStorage.getItem('ciz:michigan-snow-totals:towns:v1')).every(row=>!row.lastCheckedAt)));
+    await screenshot(page,'town-ski-'+mode,'#townResult');
+    await page.reload({waitUntil:'domcontentloaded'});
+    await page.locator('#townResult a[href*="/trails/hanson/"]').waitFor({timeout:5000});
+    await page.locator('#townResult').getByText(/Current snow reports are not available/).waitFor();
+    await page.locator('#townSearch').fill('Unknown town');
+    await page.getByRole('button',{name:'Find',exact:true}).click();
+    await page.locator('#townResult .town-ski').waitFor({state:'detached',timeout:5000});
     assert.equal(await page.locator('#shareBtn').isVisible(),false);
    }
    assert.deepEqual(errors,[]);await noOverflow(page);await screenshot(page,'after-390-'+mode,'.snow-answer');
    report.cases.push({width:390,state:mode,result:'PASS'});await ctx.close();
+  }
+  // The town is useful before any reports arrive, even if the request later fails.
+  {
+   const {ctx,page,errors}=await pageFor(390);
+   await ready(page);
+   let release;
+   const pending=new Promise(resolve=>{release=resolve;});
+   await page.route(origin+'/api/michigan-snow-totals',async route=>{await pending;await route.abort();});
+   await page.goto(url+'&town=Grayling',{waitUntil:'domcontentloaded'});
+   await page.locator('#townResult a[href*="/trails/hanson/"]').waitFor({timeout:5000});
+   assert.match(await page.locator('#townResult').innerText(),/Checking for current snow reports/);
+   release();
+   await page.locator('#townResult').getByText(/Current snow reports are not available/).waitFor({timeout:5000});
+   assert.equal(await page.locator('#townResult [data-ski-check]').count(),2);
+   assert.equal(await page.locator('#shareBtn').isVisible(),false);
+   await noOverflow(page);assert.deepEqual(errors,[]);await ctx.close();
+   report.cases.push({width:390,state:'town links independent of report request',result:'PASS'});
   }
   // A partial tile failure must not remove the map; a complete failure offers a retry.
   const partial=await pageFor(390,'current',false,true,'fresh-season',false,'partial');

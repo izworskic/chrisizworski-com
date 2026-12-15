@@ -26,7 +26,7 @@
   var fromSaved = !params.town && Boolean(savedTown());
   if (fromSaved) params.town = savedTown();
   var state = {
-    data: null, season: null, outlook: null, outlookGrid: null, places: null, placesPromise: null,
+    data: null, reportsPending: true, season: null, outlook: null, outlookGrid: null, places: null, placesPromise: null,
     window: params.window || '24h', windowChosen: Boolean(params.window), region: params.region, town: params.town,
     geo: null, shareRow: null, tableLimit: TABLE_STEP, map: null, layer: null, markers: {}, mapUnavailable: false, dataStale: false, selectedReportKey: ''
   };
@@ -449,10 +449,19 @@
   function renderTown(keepMap) {
     var box = $('townResult'), share = $('shareBtn');
     state.shareRow = null;
-    if (!state.town && !state.geo) { box.hidden = true; share.hidden = true; return; }
+    if (!state.town && !state.geo) { box.hidden = true; share.hidden = true; renderMyTowns(); return; }
     if (!state.data || !state.data.ok || state.dataStale) {
       box.hidden = false; share.hidden = true;
-      box.textContent = 'Current snow reports are not available for this search. Use the original NWS archive.';
+      // The town directory does not depend on a successful snowfall report.
+      // Do not use expired reports, update lastCheckedAt or enable sharing here.
+      var notice = state.reportsPending ? 'Checking for current snow reports…' :
+        'Current snow reports are not available for this search. <a href="https://mesonet.agron.iastate.edu/lsr/">Check the original NWS archive</a>.';
+      var local = state.town && !state.geo && state.places ? C.findTown(state.town, [], state.places) : null;
+      box.innerHTML = '<p>' + notice + '</p>' + (local ? skiChecks(local) : '');
+      if (state.town && !state.geo && C.townEntry(myTowns, state.town)) {
+        box.insertAdjacentHTML('beforeend', '<p class="saved-note"><button type="button" class="linkish" id="forgetTown">Forget this town</button></p>');
+      }
+      renderMyTowns();
       return;
     }
     var rows = allRows(), html = '', result;
@@ -714,10 +723,16 @@
   window.addEventListener('pageshow', checkFreshness);
 
   // ---- Load ----
-  if (state.town) { $('townSearch').value = state.town; loadPlaces(); }
+  if (state.town) {
+    $('townSearch').value = state.town;
+    loadPlaces().then(function () {
+      if (!state.data || !state.data.ok || state.dataStale) renderTown(true);
+    });
+  }
   fetch('/api/michigan-snow-totals', { headers: { Accept: 'application/json' } })
     .then(function (r) { return r.json(); })
     .then(function (d) {
+      state.reportsPending = false;
       state.data = d;
       if (!d.ok) { $('snowSummary').textContent = 'The NWS snow report archive did not respond just now. Try again in a few minutes.'; mapFallback(); renderTown(); return; }
       if (olderThan(d.generatedAt, 2)) { expireReports(); checkFreshness(); return; }
@@ -730,7 +745,7 @@
       if (state.places) fillTownList();
       (state.town ? loadPlaces() : Promise.resolve()).then(function () { render(Boolean(state.region)); });
     })
-    .catch(function () { $('snowSummary').textContent = 'Snow reports did not load just now. Try again in a few minutes.'; mapFallback(); renderTown(); });
+    .catch(function () { state.reportsPending = false; $('snowSummary').textContent = 'Snow reports did not load just now. Try again in a few minutes.'; mapFallback(); renderTown(); });
   fetch('/api/michigan-snow-totals?view=season', { headers: { Accept: 'application/json' } })
     .then(function (r) { return r.json(); })
     .then(function (s) { state.season = s; seasonExpired = !seasonIsFresh(s); renderSeason(); if (state.data) renderTown(); checkFreshness(); })
