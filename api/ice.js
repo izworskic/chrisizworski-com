@@ -1,3 +1,4 @@
+import { WATERS } from '../public/michigan-ice/waters.mjs';
 import { michiganIceClock } from '../lib/michigan-ice/season.mjs';
 import { acisRange, afddFrom } from '../lib/michigan-ice/thermal.mjs';
 import { bayWeather } from '../lib/michigan-ice/bay-weather.mjs';
@@ -19,9 +20,8 @@ const UA = { 'User-Agent': 'michigan-ice-report (chrisizworski.com/michigan-ice/
 const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
   'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
-import { WATERS } from '../public/michigan-ice/waters.mjs';
 // One seasonal station per regional page, including Pellston for the shared page.
-const REGIONS = Object.entries(WATERS)
+export const REGIONS = Object.entries(WATERS)
   .filter(([id,w]) => w.page === id || id === 'burt-lake')
   .map(([,w]) => ({ slug:w.page, acis:w.airport, lake:w.lake }));
 

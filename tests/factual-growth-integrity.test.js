@@ -34,12 +34,19 @@ test("Soo Locks copy distinguishes gravity-fed level change from complete vessel
   assert.ok(!soo.includes("roughly fifteen minutes"));
 });
 
-test("Michigan Ice separates thermal, regional NOAA, and whole-lake ice data", () => {
-  const api = read("api/ice.js");
+test("Michigan Ice separates thermal, regional NOAA, and whole-lake ice data", async () => {
+  const {REGIONS} = await import("../api/ice.js");
   const generator = read("scripts/ice/gen_site.py");
   const index = read("public/michigan-ice/index.html");
-  assert.match(api, /slug: 'saginaw-bay', acis: 'KMBS', lake: 'huron'/);
-  assert.match(api, /slug: 'grand-traverse-bay', acis: 'KTVC', lake: 'michigan'/);
+  // Assert the actual board configuration regardless of how profiles are assembled.
+  assert.deepEqual(Object.fromEntries(REGIONS.map(r => [r.slug, [r.acis, r.lake]])), {
+    "saginaw-bay": ["KMBS", "huron"],
+    "houghton-lake": ["KHTL", null],
+    "lake-st-clair": ["KDET", "stclair"],
+    "little-bay-de-noc": ["KESC", "michigan"],
+    "grand-traverse-bay": ["KTVC", "michigan"],
+    "burt-mullett": ["KPLN", null],
+  });
   assert.ok(index.includes("ten year station normal"));
   assert.ok(index.includes("daily whole-lake GLERL ice-cover percentage"));
   assert.ok(index.includes("mapped NOAA/NWS USNIC ice-concentration analysis"));
