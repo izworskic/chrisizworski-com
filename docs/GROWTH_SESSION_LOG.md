@@ -1,3 +1,9 @@
+### 2026-12-15 | Michigan snow depth and White Christmas city delivery
+
+- White Christmas #47 now preserves one shared loader across the generated city directory and guides after rebuilds. #48 compares dated station readings and Christmas estimates on the Michigan page. Shell #2362 resolves the icon filenames through the original owner. Ad delivery and earnings require separate follow-up.
+- The depth page compares measured station depth and daily snowfall, with a separate local forecast and school estimate. It reuses the town sent by Michigan Snow Totals. The modeled drive search remains a separate visitor choice. Check public station counts, a town handoff, zero versus missing observations and limited upstream service after release.
+- After seven days check for harm to the existing trip finder. After 28 days compare the exact page with a comparable period and account for snowfall. Use snow_depth_action with town, arrival, station, reported, trip, snow-timeline and snow-day actions for the new interaction baseline. No raw locations in event parameters. Revert the depth change alone if stale readings appear as current.
+
 ### 2026-12-15 | G-052 Christmas odds and G-131 Michigan snowfall
 
 - The private Search Console page and query review pointed to the current-year map, local Christmas odds, first measurable snow and yesterday’s regional reports. Preserve the existing calculator and Michigan Snow Totals search entries. Keep the historical Christmas atlas separate.
