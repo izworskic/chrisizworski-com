@@ -159,6 +159,8 @@ const ship=(id,point,now,age=2*60000,type=70)=>({mmsi:String(366000000+id),name:
   await bounded();
   await capture('ship');
   await get('#planSelected').click();
+  assert.equal(await get('[data-placement="welland-visit"]').getAttribute('href'),'https://www.seaway-greatlakes.com/vessel-transit');
+  assert.match(await get('#visitCheck').innerText(),/Next Location.*nearby wall/);
   assert.equal(await get('#visitLock').inputValue(),'3');
   assert.equal(await get('#visitEta').inputValue(),'');
   assert.match(await get('#planShip').innerText(),/FIXTURE 1/);
@@ -177,6 +179,8 @@ const ship=(id,point,now,age=2*60000,type=70)=>({mmsi:String(366000000+id),name:
   assert.equal(await get('#visitResult').textContent(),'');
   assert.equal(await get('#visitEta').inputValue(),'');
   assert.equal(await get('[data-spot="7"]').getAttribute('aria-pressed'),'true');
+  assert.equal(await get('#planShip').isVisible(),true);
+  assert.match(await get('#planShip').innerText(),/FIXTURE 1/);
   await select('3');
   await get('#pinLock').click();
   await open();
@@ -218,6 +222,8 @@ const ship=(id,point,now,age=2*60000,type=70)=>({mmsi:String(366000000+id),name:
    await get('.wc-ship').first().click();
    assert.equal(await get('#vesselSpotlight').isVisible(),true);
    await check('11:00',/outside the regular transit season/);
+   await page.evaluate(()=>document.querySelector('#seawaySeasonData').textContent='{}');
+   await check('11:45',/season could not be checked/);
   }
   assert.deepEqual(errors,[]);
   await context.close();

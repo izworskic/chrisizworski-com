@@ -218,3 +218,5 @@
 #shipMap .ship-hull{stroke-width:1.15}
 #shipMap .ship-house,#shipMap .ship-stack{fill:#2c5e72;stroke-width:1}
 #shipMap .is-selected .ship-glyph{background:#ffe5ab;outline:2px solid #926331}
+.wc-fleet .wc-back{display:inline-block;margin:8px 12px}
+#trafficBriefRows:has(+ #showReports[aria-expanded="true"]:not([hidden])){max-height:clamp(240px,40vh,430px);overflow-y:auto;padding:4px}

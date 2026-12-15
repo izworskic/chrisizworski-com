@@ -235,6 +235,7 @@
     const lock=LOCKS.find(l=>l.id===selected);
     const term=$('canalSearch').value.trim().toLowerCase();
     const previous=host.contains(document.activeElement)?document.activeElement.dataset.vessel:null;
+    const scroll=expanded?host.scrollTop:0;
     host.replaceChildren();
     $('trafficBriefTitle').textContent=lock?'Near '+lock.name+' · '+lock.place:'Recent ship reports';
     more.hidden=true;
@@ -268,6 +269,7 @@
     }
     const limit=compact.matches?2:5;
     more.hidden=observed.length<=limit;
+    if(more.hidden)expanded=false;
     more.textContent=expanded?'Show fewer ships ↑':'See all '+observed.length+' reports ↓';
     more.setAttribute('aria-expanded',String(expanded));
     for(const {v,km,near} of expanded?observed:observed.slice(0,limit)){
@@ -296,6 +298,7 @@
       host.append(item);
       if(v.mmsi===previous)item.focus({preventScroll:true});
     }
+    host.scrollTop=scroll;
   }
   function mountFleet(){
     fleet=window.FreighterWatch?.mount({
@@ -346,7 +349,7 @@
     if(lock && lock!==selected)chooseLock(lock,true);
     $('visitEta').value='';$('visitResult').replaceChildren();checkedVisit=null;
     $('planShip').hidden=false;
-    $('planShip').textContent='Look for '+(v.name||'MMSI '+v.mmsi)+' in the official queue. Verify the location before entering a time.';
+    $('planShip').textContent=v.name?'Ship to look up · '+v.name:'MMSI '+v.mmsi+' · confirm the ship name before searching.';
     $('visitCheck').scrollIntoView({block:'start'});
     $(lock?'visitEta':'visitLock').focus({preventScroll:true});
   });
@@ -378,7 +381,12 @@
   }
   visitForm.hidden=false;
   visitForm.addEventListener('input',()=>{checkedVisit=null;$('visitResult').replaceChildren();});
-  $('visitLock').addEventListener('change',()=>chooseLock($('visitLock').value||'all'));
+  $('visitLock').addEventListener('change',()=>{
+    // Changing the viewing spot keeps the ship in mind but invalidates its time.
+    const hadShip=!$('planShip').hidden;
+    chooseLock($('visitLock').value||'all');
+    if(hadShip)$('planShip').hidden=false;
+  });
   visitForm.addEventListener('submit',event=>{
     event.preventDefault();
     const now=Date.now();
@@ -391,7 +399,13 @@
       return;
     }
     const {start,end,eta,lock}=result;
-    const season=window.SeawaySeason?.seasonState(JSON.parse($('seawaySeasonData').textContent),new Date(eta)).state;
+    let season;
+    try{
+      season=window.SeawaySeason.seasonState(JSON.parse($('seawaySeasonData').textContent),new Date(eta)).state;
+    }catch{
+      host.textContent='The navigation season could not be checked. Confirm this date with the Seaway before planning a visit.';
+      return;
+    }
     if(season==='closed'||season==='clearing'){
       host.append(el('strong','This time falls outside the regular transit season.'),
         el('p','Confirm the vessel and viewing access with the Seaway before planning a trip.'));
