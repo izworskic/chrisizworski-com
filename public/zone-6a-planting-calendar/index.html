@@ -70,7 +70,7 @@ tr:nth-child(even) td{background:#fbfaf7}
 </style>
 <link rel="stylesheet" href="/assets/garden-tools/garden-kit.css">
 <link rel="stylesheet" href="/assets/garden-tools/fvf-universe.css?v=20261113c">
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Person","@id":"https://chrisizworski.com/#person","name":"Chris Izworski","url":"https://chrisizworski.com/"},{"@type":"WebSite","@id":"https://chrisizworski.com/#website","url":"https://chrisizworski.com/","name":"Chris Izworski","publisher":{"@id":"https://chrisizworski.com/#person"}},{"@type":"WebPage","@id":"https://chrisizworski.com/zone-6a-planting-calendar/","url":"https://chrisizworski.com/zone-6a-planting-calendar/","name":"Michigan Zone 6a Planting Calendar by City | Chris Izworski","description":"Plan 47 garden crops with Michigan frost references, seasonal guidance and practical soil and seed-packet checks for your garden.","isPartOf":{"@id":"https://chrisizworski.com/#website"},"author":{"@id":"https://chrisizworski.com/#person"},"dateModified":"2026-12-09","inLanguage":"en-US","breadcrumb":{"@id":"https://chrisizworski.com/zone-6a-planting-calendar/#breadcrumb"}},{"@type":"BreadcrumbList","@id":"https://chrisizworski.com/zone-6a-planting-calendar/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://chrisizworski.com/"},{"@type":"ListItem","position":2,"name":"Tools","item":"https://chrisizworski.com/tools/"},{"@type":"ListItem","position":3,"name":"Michigan Planting Calendar","item":"https://chrisizworski.com/zone-6a-planting-calendar/"}]},{"@type":"WebApplication","@id":"https://chrisizworski.com/zone-6a-planting-calendar/#app","name":"Michigan Planting Calendar","url":"https://chrisizworski.com/zone-6a-planting-calendar/","applicationCategory":"UtilitiesApplication","operatingSystem":"Any (web browser)","isAccessibleForFree":true,"author":{"@id":"https://chrisizworski.com/#person"},"about":{"@type":"Thing","name":"Vegetable, herb, and flower planting dates for Michigan"}},{"@type":"Dataset","@id":"https://chrisizworski.com/zone-6a-planting-calendar/#dataset","name":"Michigan planting windows for 47 crops across 78 frost stations","description":"Source-qualified seasonal guidance for 47 vegetables, herbs, and flowers with Michigan State Climatologist Office spring frost probabilities for 78 stations.","creator":{"@id":"https://chrisizworski.com/#person"},"license":"https://creativecommons.org/licenses/by/4.0/","isBasedOn":"https://www.canr.msu.edu/resources/frost-free-dates","spatialCoverage":{"@type":"Place","name":"Michigan, United States"},"dateModified":"2026-07-02"}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Person","@id":"https://chrisizworski.com/#person","name":"Chris Izworski","url":"https://chrisizworski.com/"},{"@type":"WebSite","@id":"https://chrisizworski.com/#website","url":"https://chrisizworski.com/","name":"Chris Izworski","publisher":{"@id":"https://chrisizworski.com/#person"}},{"@type":"WebPage","@id":"https://chrisizworski.com/zone-6a-planting-calendar/","url":"https://chrisizworski.com/zone-6a-planting-calendar/","name":"Michigan Zone 6a Planting Calendar by City | Chris Izworski","description":"Plan 47 garden crops with Michigan frost references, seasonal guidance and practical soil and seed-packet checks for your garden.","isPartOf":{"@id":"https://chrisizworski.com/#website"},"author":{"@id":"https://chrisizworski.com/#person"},"dateModified":"2026-12-15","inLanguage":"en-US","breadcrumb":{"@id":"https://chrisizworski.com/zone-6a-planting-calendar/#breadcrumb"}},{"@type":"BreadcrumbList","@id":"https://chrisizworski.com/zone-6a-planting-calendar/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://chrisizworski.com/"},{"@type":"ListItem","position":2,"name":"Tools","item":"https://chrisizworski.com/tools/"},{"@type":"ListItem","position":3,"name":"Michigan Planting Calendar","item":"https://chrisizworski.com/zone-6a-planting-calendar/"}]},{"@type":"WebApplication","@id":"https://chrisizworski.com/zone-6a-planting-calendar/#app","name":"Michigan Planting Calendar","url":"https://chrisizworski.com/zone-6a-planting-calendar/","applicationCategory":"UtilitiesApplication","operatingSystem":"Any (web browser)","isAccessibleForFree":true,"author":{"@id":"https://chrisizworski.com/#person"},"about":{"@type":"Thing","name":"Vegetable, herb, and flower planting dates for Michigan"}},{"@type":"Dataset","@id":"https://chrisizworski.com/zone-6a-planting-calendar/#dataset","name":"Michigan planting windows for 47 crops across 78 frost stations","description":"Source-qualified seasonal guidance for 47 vegetables, herbs, and flowers with Michigan State Climatologist Office spring frost probabilities for 78 stations.","creator":{"@id":"https://chrisizworski.com/#person"},"license":"https://creativecommons.org/licenses/by/4.0/","isBasedOn":"https://www.canr.msu.edu/resources/frost-free-dates","spatialCoverage":{"@type":"Place","name":"Michigan, United States"},"dateModified":"2026-07-02"}]}</script>
 <script defer src="/assets/tool-engagement.js"></script>
 </head>
 <body class="fvfu">
@@ -117,9 +117,11 @@ tr:nth-child(even) td{background:#fbfaf7}
   <div class="gk-answer info" id="cropCard">
     <span class="gk-badge" id="cropBadge">Crop</span>
     <h3 class="gk-title" id="cropTitle"></h3>
+    <p id="savedVarieties" hidden style="overflow-wrap:anywhere"></p>
     <p id="cropNow"></p>
     <ul class="gk-steps" id="cropSteps"></ul>
     <p id="cropNote"></p>
+    <button type="button" class="gk-link" id="cropDates" hidden>Download these dates (.ics)</button>
   </div>
 
   <div class="gk-chart" id="timelineCard">
@@ -237,6 +239,7 @@ tr:nth-child(even) td{background:#fbfaf7}
 <script src="/assets/garden-tools/michigan-frost.js"></script>
 <script src="/assets/garden-tools/michigan-places.js"></script>
 <script src="/assets/garden-tools/plant-now.js"></script>
+<script src="/assets/seed-shopping.js?v=20261215-plant"></script>
 <script>
 /* Michigan planting calendar: your station's frost dates turned into this week's jobs, a crop lookup,
  * a season timeline and the full tables. All in the browser; nothing is stored or sent anywhere. */
@@ -306,6 +309,25 @@ tr:nth-child(even) td{background:#fbfaf7}
     return r;
   }
   function calendarWindows(result){return result.windows.filter(function(w){return typeof w.from==='number'}).map(function(w){return {kind:w.kind,from:w.from,to:typeof w.to==='number'?w.to:w.from,point:typeof w.to!=='number'};});}
+  // Keep names off the URL, analytics and calendar files. A shared plan only carries crop and station.
+  var fromSeeds = false;
+  function seedPlan(c, cr, ws) {
+    var key = cr.n === 'Tomatoes' ? 'tomato' : cr.n === 'Peppers' ? 'pepper' : '';
+    var saved = el('savedVarieties'), download = el('cropDates');
+    saved.hidden = download.hidden = true;
+    if (!key) return;
+    var items = [];
+    try { items = window.SeedShopping.read(window.localStorage).items; } catch (_) {}
+    var names = items.filter(function(item){return item.crop === key;}).map(function(item){return item.name;});
+    saved.textContent = names.length ? 'Saved here · ' + names.join(', ') : 'Choose your nearest station above to adjust these dates.';
+    saved.hidden = false;
+    el('cropBadge').textContent = exportYear() + ' planting plan';
+    el('cropNow').textContent = state.lf !== null ? 'Based on your spring date of ' + K.fmt(c.a.spring) + '.' :
+      (state.mode === 'cautious' ? 'About one spring in four' : 'About half of springs') + ' may still see a freeze after ' + K.fmt(c.a.spring) + '.';
+    el('cropNote').textContent = 'These dates apply to the crop. Check your seed packet for variety timing. Wait for warm soil and a frost-free forecast before planting out.';
+    download.hidden = !ws.length;
+    download.textContent = 'Download ' + key + ' dates (.ics)';
+  }
   function renderCrop(c,today){
     var cr=F.crop(state.crop)||F.CROPS[0],r=calendarResult(c,cr,today),ws=calendarWindows(r);
     el('cropTitle').textContent=cr.n+' near '+c.st.n;
@@ -314,6 +336,7 @@ tr:nth-child(even) td{background:#fbfaf7}
     el('cropSteps').replaceChildren.apply(el('cropSteps'),ws.map(function(w){return h('li',null,h('b',null,(LABEL[w.kind]||'Harden off')+': '),w.point?'Reference '+K.fmt(w.from):K.range(w.from,w.to));}));
     el('cropCard').className='gk-answer info';
     el('cropNote').textContent=r.rules.length?'See the sources below, and check your packet and forecast before planting.':'Check your packet and local conditions.';
+    if (fromSeeds) seedPlan(c, cr, ws);
   }
   function renderTimeline(c,today){
     var rows=F.CROPS.filter(function(x){return state.cat==='all'||x.c===state.cat}).map(function(x){return {id:x.n,label:x.n,bars:calendarWindows(calendarResult(c,x,today))}});
@@ -335,6 +358,7 @@ tr:nth-child(even) td{background:#fbfaf7}
   function query(){
     var q=new URLSearchParams();q.set('city',state.city);if(state.mode==='cautious')q.set('mode','cautious');
     if(state.lf!==null)q.set('lf',custom.value);if(state.crop!=='Tomatoes')q.set('crop',F.slugify(state.crop));if(state.cat!=='veg')q.set('cat',state.cat);
+    if(fromSeeds)q.set('from','seed-finder');
     return '?'+q.toString();
   }
   function render(){
@@ -351,6 +375,15 @@ tr:nth-child(even) td{background:#fbfaf7}
   document.querySelectorAll('#catFilter button').forEach(function(b){b.addEventListener('click',function(){state.cat=b.getAttribute('data-cat');var cr=F.crop(state.crop);if(state.cat!=='all'&&cr&&cr.c!==state.cat)state.crop=F.CROPS.filter(function(x){return x.c===state.cat})[0].n,cropSel.value=state.crop;render()})});
   el('printBtn').addEventListener('click',function(){window.print()});
   el('shareBtn').addEventListener('click',function(){K.copyLink(location.origin+location.pathname+query(),el('shareBtn'),el('shareOut'))});
+  el('cropDates').addEventListener('click',function(){
+    var c=current(),cr=F.crop(state.crop);
+    if(!fromSeeds || !cr || !['Tomatoes','Peppers'].includes(cr.n))return;
+    var events=calendarWindows(calendarResult(c,cr,clock.day)).map(function(w){
+      return {from:w.from, to:w.to, title:(w.point?'Check planting conditions for':LABEL[w.kind])+' '+cr.n.toLowerCase()+' near '+c.st.n,
+        note:'Planning reference only. Check your packet, soil and forecast before planting out.'};
+    });
+    if(events.length)K.ics(events,F.slugify(cr.n)+'-'+c.st.s+'-'+exportYear()+'.ics',exportYear());
+  });
   el('icsBtn').addEventListener('click',function(){
     var c=current(),ev=[];
     F.CROPS.filter(function(x){return state.cat==='all'||x.c===state.cat}).forEach(function(cr){var result=calendarResult(c,cr,clock.day);calendarWindows(result).forEach(function(w){ev.push({from:w.from,to:w.to,title:(w.kind==='harden'?'Harden off '+cr.n:F.verb(w.kind,cr.n))+' (planning reference)',note:cr.n+' near '+c.st.n+'. Check your forecast, soil and packet. Reference only; not a guarantee. chrisizworski.com/zone-6a-planting-calendar/'})})});
@@ -365,6 +398,11 @@ tr:nth-child(even) td{background:#fbfaf7}
   var cq=F.crop(q.get('crop')||'');if(cq)state.crop=cq.n;
   if(['veg','herb','flower','all'].indexOf(q.get('cat'))>=0)state.cat=q.get('cat');
   if(state.cat!=='all'&&F.crop(state.crop).c!==state.cat){if(cq)state.cat=F.crop(state.crop).c;else state.crop=F.CROPS.filter(function(x){return x.c===state.cat})[0].n;}
+  fromSeeds=q.get('from')==='seed-finder' && ['Tomatoes','Peppers'].includes(state.crop);
+  if(fromSeeds){
+    el('weekCard').before(el('cropCard'));
+    el('cropCard').setAttribute('aria-live','polite');
+  }
   sel.value=state.city;cropSel.value=state.crop;
   document.querySelectorAll('input[name="mode"]').forEach(function(r){r.checked=r.value===state.mode});
   render();

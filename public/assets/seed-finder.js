@@ -31,6 +31,12 @@
   // may restore committed results, but must not replace a visitor's draft.
   var initialQuery = new URLSearchParams(location.search).get('q');
   if (initialQuery !== null) input.value = initialQuery.trim();
+  // A variety link already answers the crop question. Keep manual browsing unchanged.
+  var guideSearch = /\S\s+(tomato|pepper)$/i.test(input.value);
+  if (guideSearch) {
+    app.closest('main').classList.add('guide-search');
+    document.getElementById('finder-tools').open = false;
+  }
   if (packetLedger) packetLedger.hidden = !!input.value;
   app.hidden = false;
   var noscript = document.getElementById('finder-fallback');
@@ -291,19 +297,32 @@
       return;
     }
     var words = nq.split(' ');
+    var qualified = nq.match(/^(.+) (tomato|pepper)$/);
+    function exactName(n) {
+      return qualified ? n[1] === qualified[2] && norm(n[0]) === qualified[1] : norm(n[0]) === nq;
+    }
     var hits = index.names.filter(function (n) {
       var k = norm(n[0] + ' ' + (index.cropLabels[n[1]] || ''));
       return words.every(function (w) { return k.indexOf(w) !== -1; });
-    }).sort(function (a, b) { return Number(norm(b[0]) === nq) - Number(norm(a[0]) === nq) || b[2] - a[2]; }).slice(0, 12);
+    }).sort(function (a, b) { return Number(exactName(b)) - Number(exactName(a)) || b[2] - a[2]; }).slice(0, 12);
     if (!hits.length) { show('<p class="none">No variety matches “' + esc(q) + '” yet. Try a crop such as tomato, or fewer words.</p>'); return; }
     var crops = hits.map(function (h) { return h[1]; }).filter(function (c, i, a) { return a.indexOf(c) === i; });
     Promise.all(crops.map(loadCrop)).then(function () {
       if (!current()) return;
-      var html = hits.map(function (h) {
+      var matches = hits.map(function (h) {
         var d = cropCache[h[1]];
         var v = d.varieties.filter(function (x) { return x.n === h[0]; })[0];
         return v ? varietyTable(v, d.label, f, h[1]) : '';
-      }).join('');
+      });
+      var html;
+      if (qualified && exactName(hits[0])) {
+        html = matches.shift() || '<p class="none">No listings for this exact variety match your filters. Try clearing a filter.</p>';
+        var related = matches.filter(Boolean);
+        if (related.length) html += '<details class="related-seeds"><summary>Other varieties with similar names (' + related.length + ')</summary>' + related.join('') + '</details>';
+      } else {
+        html = matches.join('');
+        if (qualified && html) html = '<p class="none">No exact match in this price list. These are similar names.</p>' + html;
+      }
       show(html || '<p class="none">Nothing matches those filters. Turn one off to see more.</p>');
     }).catch(failed);
   }
@@ -390,7 +409,7 @@
   function restoreQuery(initial, preserveDraft) {
     var p = new URLSearchParams(location.search);
     if (initial && !p.has('q')) return;
-    if (shopping && p.get('crop')) shoppingPanel.open = false;
+    if (shopping && (p.get('crop') || (initial && guideSearch))) shoppingPanel.open = false;
     run(p.get('q'), false, null, p.get('crop'), preserveDraft);
   }
   filterEls.forEach(function (el) {
@@ -484,8 +503,11 @@
         ? ' Price history is archived. Listings under data-quality review are excluded from comparisons.'
         : ' Price-quality evidence unavailable; current comparisons withheld.';
     }
-    if (ageDays > 14) status.classList.add('stale');
     var ranked = d.priceHistorySchema !== 1 || (q && q.observedAt===d.generatedAt && Array.isArray(q.heldStores) && Array.isArray(q.heldPackets) && Array.isArray(q.quarantinedStores));
+    if (guideSearch && ranked && window.SeedShopping && window.SeedShopping.recentFeed(d)) {
+      status.textContent = 'Prices read ' + day(d.generatedAt) + ' from ' + ok.length + ' stores. Check availability at the store.';
+    }
+    if (ageDays > 14) status.classList.add('stale');
     if (!window.SeedShopping || !window.SeedShopping.recentFeed(d) || !ranked) {
       updateReadCue('unavailable', ranked && Number.isFinite(ageDays) && ageDays > 14 ? 'Older read: '+day(d.generatedAt) : 'No verified recent read');
     } else {

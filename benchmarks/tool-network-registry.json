@@ -10499,6 +10499,14 @@
     },
     {
       "from": "seed-finder",
+      "to": "planting-calendar",
+      "type": "decision-next",
+      "strength": "optional",
+      "surface": "garden",
+      "reason": "Use a Michigan frost station to plan indoor starts and hardening for saved tomatoes and peppers."
+    },
+    {
+      "from": "seed-finder",
       "to": "seed-starting",
       "type": "decision-next",
       "strength": "optional",
