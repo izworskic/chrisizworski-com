@@ -1,0 +1,202 @@
+{
+  "sourceRun": 49438120977,
+  "artifact": 16832691294,
+  "sources": [
+    {
+      "date": "2025-07-17",
+      "url": "https://noaaocm.blob.core.windows.net/ais/csv2/csv2025/ais-2025-07-17.csv.zst",
+      "archiveSha256": "8e4d6a55ef542aba67090c6cda39daf2477eb0b7e0cb715d15dbf2e0194d3ab0",
+      "extractSha256": "cf6d447dd6f354881b6cdd980f7acb513910c2a8839e84074297e89c7d8f735d",
+      "rows": 1758
+    },
+    {
+      "date": "2025-07-18",
+      "url": "https://noaaocm.blob.core.windows.net/ais/csv2/csv2025/ais-2025-07-18.csv.zst",
+      "archiveSha256": "74030dd123bfd728f956fe9ccb51d7a44a55da04649ec130fb6cb4adef9f4d8f",
+      "extractSha256": "6f55927ba62c9e9056ef648450f843b2570ff444ba2f47684cd532d485710cc8",
+      "rows": 1315
+    },
+    {
+      "date": "2025-07-19",
+      "url": "https://noaaocm.blob.core.windows.net/ais/csv2/csv2025/ais-2025-07-19.csv.zst",
+      "archiveSha256": "2be16d86665d231c1ecd8385baf9f65d9d963fbab168a8a46cc17b841358f096",
+      "extractSha256": "a63b22c647f54abb1ce18bf8d8c61600cfdaf0f0e826ad937dec054c8b31dfce",
+      "rows": 964
+    },
+    {
+      "date": "2025-07-20",
+      "url": "https://noaaocm.blob.core.windows.net/ais/csv2/csv2025/ais-2025-07-20.csv.zst",
+      "archiveSha256": "0e1a4251cfff93fabca849250c6bf12d730c0a6db89f94defe2b4bd707b30e5d",
+      "extractSha256": "11a1cc83ff30e0ac4a671a3e66da67d12cc5b629d617a59d60cb84cea8abcad9",
+      "rows": 1041
+    },
+    {
+      "date": "2025-07-21",
+      "url": "https://noaaocm.blob.core.windows.net/ais/csv2/csv2025/ais-2025-07-21.csv.zst",
+      "archiveSha256": "5698b40f524c9df4d939e5a37387e4e9b10229fe647914e2adba810c922d8514",
+      "extractSha256": "0c4fa847eacc50926727551734140bffbc45b1bd8e86bfc5ecf64e6657641f36",
+      "rows": 1371
+    },
+    {
+      "date": "2025-07-22",
+      "url": "https://noaaocm.blob.core.windows.net/ais/csv2/csv2025/ais-2025-07-22.csv.zst",
+      "archiveSha256": "c2dd5730810acf54621a0713f975bf65804d7a513eaa0b96dcbb0497c527fd3b",
+      "extractSha256": "38baa88fc21eb1ccb0a2febce577fbe66e84b7b7d64984df7f29526b9669400e",
+      "rows": 3164
+    },
+    {
+      "date": "2025-07-23",
+      "url": "https://noaaocm.blob.core.windows.net/ais/csv2/csv2025/ais-2025-07-23.csv.zst",
+      "archiveSha256": "40a54e4ee787cbc7e57b409576fe3ff70426d2876f11784d20d8d63273fd4b72",
+      "extractSha256": "e723fc3dad949931bb29f11be0a266c560cafc8fed8edbf42ba29cbfed116d03",
+      "rows": 1951
+    },
+    {
+      "date": "2025-07-24",
+      "url": "https://noaaocm.blob.core.windows.net/ais/csv2/csv2025/ais-2025-07-24.csv.zst",
+      "archiveSha256": "aeddf6981fb1e8048e29a98e8a674a2931313b22631e9b209b1d09fb244fb5c3",
+      "extractSha256": "1cea28c2093cae52c5517d636e6d51a0a0fb5e5d2fd61235ab279cf9598ae2b6",
+      "rows": 1594
+    },
+    {
+      "date": "2025-07-25",
+      "url": "https://noaaocm.blob.core.windows.net/ais/csv2/csv2025/ais-2025-07-25.csv.zst",
+      "archiveSha256": "00b018322f08549889df2ea5914e13f35a4a162d65a404f836a01ad0dedef8a1",
+      "extractSha256": "e7ea6efbc79f19c3d16697ba0557dae82155da615f177a3fb1edd89ce008acc5",
+      "rows": 1613
+    },
+    {
+      "date": "2025-07-26",
+      "url": "https://noaaocm.blob.core.windows.net/ais/csv2/csv2025/ais-2025-07-26.csv.zst",
+      "archiveSha256": "27d536951899d8dbc8b4ce6c983b1637bf7b5c59a0ed939fe3375c841a52bdf8",
+      "extractSha256": "d8d7ba9ab43efe93da6bdef7d2372fbeeba2bd7c8030df6dd5f8992712e02b41",
+      "rows": 2180
+    },
+    {
+      "date": "2025-07-27",
+      "url": "https://noaaocm.blob.core.windows.net/ais/csv2/csv2025/ais-2025-07-27.csv.zst",
+      "archiveSha256": "b24daad210ae41e19a03256a52f4c5d20c2948f308dfbb25357c65aa0cce31f2",
+      "extractSha256": "46d8ce132f063ae4cc19badcc0fddde2b6d3dce8deddb584e1addfd63a75f785",
+      "rows": 1891
+    },
+    {
+      "date": "2025-07-28",
+      "url": "https://noaaocm.blob.core.windows.net/ais/csv2/csv2025/ais-2025-07-28.csv.zst",
+      "archiveSha256": "b8284a395d559009e394e4e42b400e77a02d3bb18040887f4d977bebea2cee39",
+      "extractSha256": "5e8c2638a800425bc6ddba59424b20b18d803299114b24f97bc4d4b39f5a2974",
+      "rows": 2098
+    },
+    {
+      "date": "2025-07-29",
+      "url": "https://noaaocm.blob.core.windows.net/ais/csv2/csv2025/ais-2025-07-29.csv.zst",
+      "archiveSha256": "a4d9961c6b3b755e907bce5de4e1b1a1cf79c3ceb2f4bd48a2fda9da60684299",
+      "extractSha256": "4ce3fcea1564362ea9a418ce939d78f0c11eec4f00088d19cf4259a81cc2b485",
+      "rows": 1105
+    },
+    {
+      "date": "2025-07-30",
+      "url": "https://noaaocm.blob.core.windows.net/ais/csv2/csv2025/ais-2025-07-30.csv.zst",
+      "archiveSha256": "44a7086494b9eb45fd93cb4ac04990b6dcecad1610900577f54e9b0d78d3d8d3",
+      "extractSha256": "8d661eade2ba5d3e3953e67769aaa2387962175a7dcbce9aaa8fe90667e965a8",
+      "rows": 1304
+    },
+    {
+      "date": "2025-07-31",
+      "url": "https://noaaocm.blob.core.windows.net/ais/csv2/csv2025/ais-2025-07-31.csv.zst",
+      "archiveSha256": "bc634ada130ea70ba65f06d9ed11d9686c5ff4d124a96f9283cb263730ba267c",
+      "extractSha256": "c40287463904b69888fae4d9f458503494b907704f55f41db8a2e6ac4802797e",
+      "rows": 1360
+    },
+    {
+      "date": "2025-08-01",
+      "url": "https://noaaocm.blob.core.windows.net/ais/csv2/csv2025/ais-2025-08-01.csv.zst",
+      "archiveSha256": "d62e112b9888b3a3bf5dd87b0287165217019d846ee2b9a694f1288fb2884162",
+      "extractSha256": "93b7b4c735b3bbd4c376c06359b2f9d8ad6fc1da384f738fead7d5b011daf625",
+      "rows": 1062
+    },
+    {
+      "date": "2025-08-02",
+      "url": "https://noaaocm.blob.core.windows.net/ais/csv2/csv2025/ais-2025-08-02.csv.zst",
+      "archiveSha256": "2634118b39458666b9a189cadaaf56553e906396a88cf6eda63a2c374b84d09a",
+      "extractSha256": "31557581e835ab1d3a4fd56c37155418bb4e477bcc5081c233347b9f5aa075c4",
+      "rows": 1511
+    },
+    {
+      "date": "2025-08-03",
+      "url": "https://noaaocm.blob.core.windows.net/ais/csv2/csv2025/ais-2025-08-03.csv.zst",
+      "archiveSha256": "b08302c13b40982b61688d81228a733a818df3556e0911490059b831f938b0ed",
+      "extractSha256": "2bbf7d8ccb590a8eb735378e490f96f010263c3868921c2411b047d573c46d52",
+      "rows": 1525
+    },
+    {
+      "date": "2025-08-04",
+      "url": "https://noaaocm.blob.core.windows.net/ais/csv2/csv2025/ais-2025-08-04.csv.zst",
+      "archiveSha256": "7cdb43f4845f3fb4e15f915e86a9eff7755587b1234e0a7ec56d9543fdd4896b",
+      "extractSha256": "0f2390bdc1e54281adb5638fbfecc1515f521478bbbde7c5f4eefe113118bc81",
+      "rows": 1740
+    },
+    {
+      "date": "2025-08-05",
+      "url": "https://noaaocm.blob.core.windows.net/ais/csv2/csv2025/ais-2025-08-05.csv.zst",
+      "archiveSha256": "efba548a570db33e4d8619fdcafc8bb645fb97e4c360e9477daee77d9d2c2ef0",
+      "extractSha256": "ea04f5baa8b4ad74baa4bba43d16b2632b92cc45bcc2c4436ff4a6bb93cdd102",
+      "rows": 1740
+    },
+    {
+      "date": "2025-08-06",
+      "url": "https://noaaocm.blob.core.windows.net/ais/csv2/csv2025/ais-2025-08-06.csv.zst",
+      "archiveSha256": "2e687d8c68f07679f696eb5f1f5fccd4740e5141f5bcdea25af3d86579c4f83f",
+      "extractSha256": "ba00313eab8f8c4dd6eded2886653a5bcb8c8e6aa11f78b719ed548ec2e72ecf",
+      "rows": 2152
+    },
+    {
+      "date": "2025-08-07",
+      "url": "https://noaaocm.blob.core.windows.net/ais/csv2/csv2025/ais-2025-08-07.csv.zst",
+      "archiveSha256": "c82f941d5a4182239629f89158a7eea52f6bf23dc239b0922a7821578b64f382",
+      "extractSha256": "ee2736b97fe23e26534fd236d3b2099419ef34ef011d29c80275abe7be5e9dee",
+      "rows": 2021
+    },
+    {
+      "date": "2025-08-08",
+      "url": "https://noaaocm.blob.core.windows.net/ais/csv2/csv2025/ais-2025-08-08.csv.zst",
+      "archiveSha256": "95ace8acd2cc2c1dee10f4d55328d78a7612644eb301d75d8c7bf9adb80a82d6",
+      "extractSha256": "f3c5c02fd69a95f8d237961f12d53d9653a6756c2804f17c13349d78f27e14da",
+      "rows": 1348
+    },
+    {
+      "date": "2025-08-09",
+      "url": "https://noaaocm.blob.core.windows.net/ais/csv2/csv2025/ais-2025-08-09.csv.zst",
+      "archiveSha256": "7e3b741e00b0fa4d6faa7fe7970a616cce8af2e4fa414b9799391af77a82a251",
+      "extractSha256": "8772d59d4034a8bc3cc27a109cdfe692b9fdaf6e813edb12ca61f0090be4377a",
+      "rows": 1410
+    },
+    {
+      "date": "2025-08-10",
+      "url": "https://noaaocm.blob.core.windows.net/ais/csv2/csv2025/ais-2025-08-10.csv.zst",
+      "archiveSha256": "0f90ed6160c5641e224aa4a2490d2e52f60422859641211c8833182e7b09e646",
+      "extractSha256": "89c65e345be06327bdfafb87380a834c644ac9a6d5a4da637610808981fba57e",
+      "rows": 1639
+    },
+    {
+      "date": "2025-08-11",
+      "url": "https://noaaocm.blob.core.windows.net/ais/csv2/csv2025/ais-2025-08-11.csv.zst",
+      "archiveSha256": "06f5f6432e6b651fb845a875e0da4298aaebf4d1ecd877a1297e6a576429c565",
+      "extractSha256": "ebba8af0b961ddf594c6deca443c5ae6d09c4070bfe1473461fa895cfe6b57c5",
+      "rows": 1286
+    },
+    {
+      "date": "2025-08-12",
+      "url": "https://noaaocm.blob.core.windows.net/ais/csv2/csv2025/ais-2025-08-12.csv.zst",
+      "archiveSha256": "d9abdde63d92c83c184b84498887148571c15b7018d62f3cf4ab50c76b83cc7c",
+      "extractSha256": "abd62fa2657d41a89b1eee958ab55ce55101ef72fa3f18769ed5a8b9a702c042",
+      "rows": 2044
+    },
+    {
+      "date": "2025-08-13",
+      "url": "https://noaaocm.blob.core.windows.net/ais/csv2/csv2025/ais-2025-08-13.csv.zst",
+      "archiveSha256": "500cd17109a75e1118ac04fe201ea39c7b0c9cfcb06b2ae9903c1a38cd7e84a5",
+      "extractSha256": "52754dd2874a1c5de1f6c0b589b3f84c5708663edede8657e51570dc40bdaea2",
+      "rows": 1884
+    }
+  ]
+}
