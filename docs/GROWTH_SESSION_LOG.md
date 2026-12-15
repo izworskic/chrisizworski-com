@@ -1,3 +1,7 @@
+### 2026-12-15 | Weekly decisions across four seasons
+
+- Follow-up to #2348. Compare G-118 with G-119 now and prepare G-120 and G-122. Review the name evidence before investing. Use the annual queue every week, especially where launch, beach, fall color and snow decisions overlap. The calendar carries no proof of visitor or earnings improvements.
+
 ### 2026-12-15 | G-115, G-116 and G-117 deployed
 
 - The existing-tool priority in #2342 is on main. Confirmed the season details alongside the next ship at the Soo (#2344), the open saved list on the tracker (#2345) and the map shortcut at Welland (#2343 and #2346) in production. The saved-name round trip and restored scroll position have browser regression tests. Keep the earlier shared-list launch separate.

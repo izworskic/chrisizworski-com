@@ -61,9 +61,9 @@ test("only fresh eligible ID order can override the existing tool default",()=>{
  }
 });
 
-test('winter and spring reorder only available maritime decisions',()=>{
+test('all four seasons reorder only available maritime decisions',()=>{
  const fixture=copy(actualP), ledger=copy(actualExecution);
- const ready=["M-12","M-13","M-09"];
+ const ready=["M-12","M-13","M-14","M-15","M-09"];
  for(const q of fixture.queue)if(ready.includes(q.id))q.state="ready";
  ledger.checkpoints=ledger.checkpoints.filter(c=>!ready.includes(c.itemId));
  const plan=(iso,context=null)=>planProgram(fixture,r,rules,research,history,ledger,base,exists,context,Date.parse(iso)).controller;
@@ -74,6 +74,9 @@ test('winter and spring reorder only available maritime decisions',()=>{
  assert.ok(!plan("2027-07-15T12:00:00Z").ranked.some(row=>row.id==="M-12"));
  assert.equal(plan("2027-02-01T04:00:00Z").next.id,"M-12");
  assert.equal(plan("2027-02-01T05:00:00Z").next.id,"M-13");
+ for (const [day,expected] of [["05-15","M-13"],["05-16","M-14"],["07-15","M-14"],
+   ["09-15","M-15"],["11-16","M-12"],["12-15","M-12"]])
+  assert.equal(plan("2027-"+day+"T12:00:00Z").next.id,expected,day);
  const checkedAt="2027-02-15T10:00:00Z";
  assert.equal(plan(checkedAt,{...context,checkedAt,growthEligible:["M-09"]}).next.id,"M-09");
  assert.equal(plan(checkedAt,{...context,checkedAt,mainHealthy:false}).next,null);
