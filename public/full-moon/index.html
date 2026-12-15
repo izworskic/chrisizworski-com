@@ -25,7 +25,7 @@
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="manifest" href="/site.webmanifest">
 <link rel="alternate" type="text/calendar" title="Full moons and lunar eclipses" href="/full-moon/full-moons.ics">
-<link rel="stylesheet" href="/assets/full-moon.css?v=20261214-v2">
+<link rel="stylesheet" href="/assets/full-moon.css?v=20261215-v4">
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -193,7 +193,7 @@
     <p>The tool above gives the same dates in your own time zone, which can move a full moon to the day before or after.</p>
 
     <h2 id="fm-clouds">Will clouds block the full moon?</h2>
-    <p>For the next week the page uses the National Weather Service hourly sky cover forecast for your exact spot and checks only the hours the moon is above the horizon. Beyond a week no forecast is reliable, so the page shows history instead: how often the full moon has actually been visible on the evening it rose, at the nearest long-running airport weather station, over 20 years. That history differs a lot by season. Around the Great Lakes, winter full moons are seen on fewer than half of evenings because of lake cloud, while July and August full moons are seen on more than eight in ten. The desert Southwest is clear most of the year.</p>
+    <p>For up to a week the page uses National Weather Service hourly sky cover for your area and checks only the hours the moon is above the horizon. Beyond a week no forecast is reliable, so the page shows history instead: how often the full moon has actually been visible on the evening it rose, at the nearest long-running airport weather station, over 20 years. That history differs a lot by season. Around the Great Lakes, winter full moons are seen on fewer than half of evenings because of lake cloud, while July and August full moons are seen on more than eight in ten. The desert Southwest is clear most of the year.</p>
 
     <h2 id="fm-names">Why does each full moon have a name?</h2>
     <p>The names most Americans know (Wolf, Snow, Worm, Pink, Flower, Strawberry, Buck, Sturgeon, Corn, Hunter's, Beaver and Cold) were popularized by farmers' almanacs from the 1930s on, drawing on Native American and early colonial names for the seasons. The Harvest Moon is the full moon nearest the September equinox, so it falls in September or early October, and the Hunter's Moon is the one after it. A blue moon is the second full moon in one calendar month. A supermoon is a full moon close to the moon's nearest point to Earth; this page uses closer than 365,000 km (about 226,800 miles), which matches the published supermoon lists for 2026 and 2027.</p>
@@ -202,7 +202,7 @@
     <p>The orange color is real: near the horizon, moonlight passes through much more air, which scatters away blue light, and smoke or haze makes it deeper. The size is not. The rising moon is the same size as it is high in the sky, a little smaller in fact, but next to trees and buildings the brain judges it larger. That is why the first half hour after moonrise is the time photographers want, and why the page tells you the compass direction to face.</p>
 
     <h2 id="fm-how">How this page works</h2>
-    <p>Moon times, directions, phases, distances and eclipses are calculated in your browser with Astronomy Engine, an open source astronomy library, and rounded to the minute. The cloud forecast comes straight from the National Weather Service to your browser; it covers the United States. The history comes from NOAA Integrated Surface Database hourly reports at about 580 U.S. airport stations, 2005 through 2024. A full moon evening counts as seen if, in at least one of the five hours after moonrise, the sky was no more than scattered cloud (half covered or less). It covers the night before, of and after each full moon. Automated airport sensors report cloud only below 12,000 feet, so thin high cloud is not counted; the full moon usually shines through it anyway. Your own view can differ from the airport's, especially near the lakes. No data about you is sent anywhere except the place lookup when you type a U.S. town, and the last place you used is kept only on your device.</p>
+    <p>Moon times, directions, phases, distances and eclipses are calculated in your browser with Astronomy Engine, an open source astronomy library, and rounded to the minute. Your browser requests the National Weather Service forecast for your location. Near the eight Michigan After Dark reference points, a labeled regional forecast can fill in for up to three days if the direct request fails. The history comes from NOAA Integrated Surface Database hourly reports at about 580 U.S. airport stations, 2005 through 2024. A full moon evening counts as seen if, in at least one of the five hours after moonrise, the sky was no more than scattered cloud (half covered or less). It covers the night before, of and after each full moon. Automated airport sensors report cloud only below 12,000 feet, so thin high cloud is not counted; the full moon usually shines through it anyway. Your own view can differ from the airport's, especially near the lakes. The regional request includes no coordinates. Your last place is saved on this device.</p>
   </section>
 
   <section class="fm-related" aria-labelledby="fm-related-title">
@@ -223,7 +223,7 @@
 </footer>
 
 <script src="/assets/vendor/astronomy-engine-2.1.19.min.js" defer></script>
-<script src="/assets/moon-core.js?v=20261214-v2" defer></script>
-<script src="/assets/full-moon.js?v=20261215-v3" defer></script>
+<script src="/assets/moon-core.js?v=20261215-v4" defer></script>
+<script src="/assets/full-moon.js?v=20261215-v4" defer></script>
 </body>
 </html>

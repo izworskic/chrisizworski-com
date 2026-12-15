@@ -1,3 +1,10 @@
+### 2026-12-15 | G-129 Michigan After Dark
+
+- Main #2370 (c2ef3f22) and national hub #135 (89747f27) and #136 (2ba35cae) merged after verification. Production check in Bay City confirmed the same end of darkness on the guide and meteor page, the selected region and local moon on the aurora page, and the comparison after a six-hour delay. The existing guide, state page, Moon tool and national meteor route each retain the analytics tag. No new search landing pages.
+- The direct Moon weather request returned no cloud forecast even though regional NWS data was available. This follow-up adds a labeled regional backup. The original Moon astronomy and historical estimates remain available during an outage.
+- Private Search Console data available for November 15 through December 12 shows visibility with weak click-through on tonight queries. AdSense available for site context only. No release lift measured. Keep national meteor demand separate from Michigan. Isolate event spikes and shifts in rankings before interpreting changes.
+- Next action is a seven-complete-day check of exact page totals, disclosed “tonight” queries and michigan_sky_comparison per michigan_sky_lookup against the new interaction baseline. Review clicks and weighted position at 28 and 56 days. A missing event series is unknown.
+
 ### 2026-12-15 | G-122 Duluth shipping schedule, Canal Cam and lift bridge
 
 - Reuse the established Duluth URL. Private query evidence favors answering the schedule and camera question together. Compare against the Soo and Welland by intent, without assuming their CTR can transfer. Map-first buries the forecast. Camera-first offers no timing cue. Pair the two, then let visitors inspect the timetable, choose a trip duration or find a ship.
