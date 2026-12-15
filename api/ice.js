@@ -19,14 +19,11 @@ const UA = { 'User-Agent': 'michigan-ice-report (chrisizworski.com/michigan-ice/
 const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
   'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
-const REGIONS = [
-  { slug: 'saginaw-bay', acis: 'KMBS', lake: 'huron' },
-  { slug: 'houghton-lake', acis: 'KHTL', lake: null },
-  { slug: 'lake-st-clair', acis: 'KDET', lake: 'stclair' },
-  { slug: 'little-bay-de-noc', acis: 'KESC', lake: 'michigan' },
-  { slug: 'grand-traverse-bay', acis: 'KTVC', lake: 'michigan' },
-  { slug: 'burt-mullett', acis: 'KAPN', lake: null }
-];
+import { WATERS } from '../public/michigan-ice/waters.mjs';
+// One seasonal station per regional page, including Pellston for the shared page.
+const REGIONS = Object.entries(WATERS)
+  .filter(([id,w]) => w.page === id || id === 'burt-lake')
+  .map(([,w]) => ({ slug:w.page, acis:w.airport, lake:w.lake }));
 
 function seasonStartYear(d) { return michiganIceClock(d).seasonYear; }
 function rowLabel(d) {

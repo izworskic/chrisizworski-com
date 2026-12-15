@@ -44,6 +44,12 @@
 #br-other div{display:grid;grid-template-columns:1fr 1.4fr 1.4fr;align-items:center;gap:9px;border-top:1px solid var(--line);padding:10px 0}
 #br-other p{padding-bottom:8px}
 #br-other a{font-weight:bold}
+#br-other label{display:inline-grid;gap:4px;font-weight:bold;margin:0 10px 12px 0;max-width:100%}
+#br-other select{font:400 16px Arial,sans-serif;min-height:44px;min-width:0;max-width:100%;padding:7px;border:1px solid #6f979e;border-radius:6px;background:#fff;color:var(--ink)}
+.br-lakes{display:flex;gap:8px;margin:12px 0}
+.br-lakes a{display:flex;align-items:center;justify-content:center;min-height:44px;min-width:110px;border:1px solid #6f979e;border-radius:7px;padding:5px 13px;font:700 15px Arial,sans-serif;color:#07576a}
+.br-lakes [aria-current]{background:#075f64;color:#fff;text-decoration:none}
+.br-lakes+#ice-waters~#bay-report{scroll-margin-top:74px}
 @media(max-width:700px){
  .br-pair,.br-week,#br-other div{grid-template-columns:1fr;gap:6px}
  .br-pair>div+div{border-left:0;border-top:1px solid var(--line)}

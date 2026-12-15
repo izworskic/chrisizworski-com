@@ -4,21 +4,18 @@
 (function () {
   'use strict';
 
-  var REGIONS = [
-    { slug: 'saginaw-bay', short: 'Saginaw Bay', nws: 'KMBS', lake: 'huron', lakeName: 'Lake Huron' },
-    { slug: 'houghton-lake', short: 'Houghton Lake', nws: 'KHTL', lake: null, lakeName: null },
-    { slug: 'lake-st-clair', short: 'Lake St. Clair', nws: 'KDET', lake: 'stclair', lakeName: 'Lake St. Clair' },
-    { slug: 'little-bay-de-noc', short: 'Little Bay de Noc', nws: 'KESC', lake: 'michigan', lakeName: 'Lake Michigan' },
-    { slug: 'grand-traverse-bay', short: 'Grand Traverse Bay', nws: 'KTVC', lake: 'michigan', lakeName: 'Lake Michigan' },
-    { slug: 'burt-mullett', short: 'Burt and Mullett', nws: 'KAPN', lake: null, lakeName: null }
-  ];
-
-  // The cold-index table still has six stations. Two additional bay
-  // selections request their local reports only if the visitor chooses them.
-  var extraBays = [
-    {slug:'tawas-bay', short:'Tawas Bay', lake:'huron', nws:'KOSC', bayOnly:true},
-    {slug:'thunder-bay', short:'Thunder Bay · Alpena', lake:'huron', nws:'KAPN', bayOnly:true}
-  ];
+  var waters = JSON.parse(document.getElementById('ice-waters')?.textContent || '{}');
+  var lakeNames = {huron:'Lake Huron',stclair:'Lake St. Clair',michigan:'Lake Michigan'};
+  // The seasonal station board has one entry per page. Per-water reports
+  // on a shared page still have independent stations and forecast points.
+  var optionsByWater = Object.keys(waters).map(function(slug){
+    var w=waters[slug];
+    return {slug:slug, short:w.name, nws:w.airport, lake:w.lake, lakeName:lakeNames[w.lake]||null,
+      bayOnly:w.page!==slug, url:w.url};
+  });
+  var REGIONS = optionsByWater.filter(function(r){return !r.bayOnly;});
+  if (waters['burt-lake']) REGIONS.push({slug:'burt-mullett', short:'Burt and Mullett',
+    nws:waters['burt-lake'].airport, lake:null, lakeName:null});
   function selectBay(slug,task) {
     window.__selectedIceBay = {slug:slug, task:task};
     document.dispatchEvent(new CustomEvent('ice-bay-selected', {detail:window.__selectedIceBay}));
@@ -515,8 +512,10 @@
       return;
     }
 
-    var ro = regional(nowData, region.slug);
-    var fc = nowData && nowData.forecast && nowData.forecast.next72h ? nowData.forecast.next72h : null;
+    var ro = region.lake && regional(nowData, region.slug);
+    var water = window.__selectedIceBay?.slug || region.slug;
+    var fc = nowData?.forecast?.region === water ? nowData.forecast.next72h : null;
+    if(water!==region.slug && waters[water]) region={...region,short:waters[water].name};
     if (usableRegional(ro)) {
       headline.textContent = region.short + ': observed regional concentration ' + ro.rangeLabel + '.';
       addNowCell(grid, 'Observed ice', ro.rangeLabel, 'USNIC daily analysis · ' + ro.samplesMatched + '/' + ro.samplesExpected + ' water samples matched · confidence ' + ro.confidence + '.');
@@ -534,7 +533,7 @@
     }
 
     if (c && c.afdd !== null && c.afdd !== undefined) {
-      addNowCell(grid, 'Thermal history', c.afdd + ' F-degree-days',
+      addNowCell(grid, 'Thermal history · '+c.station, c.afdd + ' F-degree-days',
         (c.change72h === null || c.change72h === undefined ? '72-hour change unavailable.' : signed(c.change72h) + ' F-degree-days over 72h') +
         (c.normal === null || c.normal === undefined ? '.' : ' · 10y normal ' + c.normal + '.'));
     } else addNowCell(grid, 'Thermal history', 'Unavailable', 'The nearby ACIS station record could not be retrieved.');
@@ -556,7 +555,7 @@
     var afdd = c ? c.afdd : null;
     var normal = c ? c.normal : null;
     var s = stageFor(afdd, now, o && o.ok ? o.tempF : null);
-    var ro = regional(nowData, slug);
+    var ro = region.lake && regional(nowData, slug);
 
     renderNowRegion(region, server, nowData, c);
     relabelRegionCover(region);
@@ -598,9 +597,10 @@
         parts.push(thermal + '.');
       }
 
-      var fc = nowData && nowData.forecast && nowData.forecast.next72h;
-      if (fc) parts.push('Forecast: in the published 72-hour window, ' + fc.forcing + '; ' + fc.freezeHours + ' hours are forecast at or below 32°F, with maximum wind near ' + fc.maxWindMph + ' mph.');
-      if (o && o.ok && o.windMph !== null) parts.push('Current nearby station wind is ' + fmt(o.windMph) + ' mph ' + cardinal(o.windDir) + '.');
+      var water = window.__selectedIceBay?.slug || slug;
+      var fc = nowData?.forecast?.region === water && nowData.forecast.next72h;
+      if (fc) parts.push((waters[water]?.name || region.short) + ' forecast: in the published 72-hour window, ' + fc.forcing + '; ' + fc.freezeHours + ' hours are forecast at or below 32°F, with maximum wind near ' + fc.maxWindMph + ' mph.');
+      if (o && o.ok && o.windMph !== null) parts.push('Wind at '+region.nws+' is ' + fmt(o.windMph) + ' mph ' + cardinal(o.windDir) + '.');
     }
     parts.push('Interpretation: these signals can screen whether the trip deserves more local verification; they do not measure local ice thickness, quality, cracks, current, sheet movement, or safety.');
     set('r-read', parts.join(' '));
@@ -918,7 +918,7 @@
     var full = document.getElementById('water-full'), save = document.getElementById('water-save');
     var feedback = document.getElementById('water-feedback'), mapLink = document.getElementById('water-map');
     var selected, saved, charts, cold, weather = {}, buttons = [], previous, pendingEvent, pendingChart;
-    var extras = {}, options = REGIONS.concat(extraBays);
+    var extras = {}, options = optionsByWater;
     var bySlug = function (slug) { return options.find(function (r) { return r.slug === slug; }); };
     function remembered() {
       try { return bySlug(localStorage.getItem(key)); } catch (_) { return null; }
@@ -1003,7 +1003,6 @@
         var url=new URL(location.href);
         if(url.searchParams.has('ice-region')){
           url.searchParams.set('ice-region',r.slug);
-          if(url.hash==='#bay-report'&&!r.bayOnly&&r.slug!=='saginaw-bay')url.hash='#water-picker';
           history.replaceState(history.state,'',url);
         }
       }
@@ -1016,7 +1015,7 @@
         fetchObs(r).then(function(o){weather[r.slug]=o;render();});
         selectBay(r.slug,task);
       } else selectBay(r.slug,r.slug==='saginaw-bay'?chartTask:null);
-      full.href = r.bayOnly ? '#bay-report' : '/michigan-ice/regions/' + r.slug + '.html';
+      full.href = waters[r.slug].page ? r.url : '#bay-report';
       full.setAttribute('aria-label','Full report for '+r.short);
       detail.hidden = false;
       feedback.textContent = origin === 'saved' ? 'Your saved water on this device.' : '';
@@ -1068,7 +1067,17 @@
     if (query.has('ice-region')) {
       var requested = bySlug(query.get('ice-region'));
       if (requested) choose(requested,'link');
+
     } else if (saved) choose(saved,'saved');
+    try {
+      if (!selected && (query.get('ice-region')==='burt-mullett' || localStorage.getItem(key)==='burt-mullett')) {
+        var notice=document.createElement('p');
+        notice.className='note';
+        notice.textContent='Burt and Mullett now have separate reports. Choose a lake and save it to update your selection.';
+        picker.querySelector('.water-options').after(notice);
+        picker.addEventListener('click',function(){notice.remove();},{once:true});
+      }
+    } catch (_) { /* Storage is optional. */ }
     chartTask.then(function (value) { charts = value; render(); });
     coldTask.then(function (value) { cold = value; render(); });
     weatherTasks.forEach(function (task,i) {
@@ -1093,8 +1102,14 @@
     if (regionEl) {
       var slug = regionEl.getAttribute('data-region');
       var reg = REGIONS.filter(function (r) { return r.slug === slug; })[0];
-      var regionalTask=fetchNow(slug);
-      if (slug==='saginaw-bay') selectBay(slug,regionalTask);
+      var choices=Object.keys(waters).filter(function(id){return waters[id].page===slug;});
+      var requested=new URLSearchParams(location.search).get('ice-region');
+      var water=choices.includes(requested)?requested:choices[0];
+      var regionalTask=fetchNow(water||slug);
+      if (water) selectBay(water,regionalTask);
+      document.querySelectorAll('[data-lake]').forEach(function(link){
+        if(link.dataset.lake===water)link.setAttribute('aria-current','page');
+      });
       Promise.all([fetchServer(), regionalTask, reg ? fetchObs(reg) : Promise.resolve(null)])
         .then(function (res) {
           watchEvidence(res[0],res[1],[res[2]],function(server,data,obs){renderRegion(slug,server,data,obs[0]);});
@@ -1131,7 +1146,8 @@
 // An independent progressive enhancement. Base report and safety copy work without it.
 (function () {
   var region = document.getElementById('region-live');
-  if (!document.getElementById('board') && (!region || !/^(saginaw-bay|lake-st-clair|little-bay-de-noc|grand-traverse-bay)$/.test(region.getAttribute('data-region') || ''))) return;
+  var waters = JSON.parse(document.getElementById('ice-waters')?.textContent || '{}');
+  if (!document.getElementById('board') && !waters[region?.dataset.region]?.lake) return;
   // Carry the generator's content-based bundle version into the enhancement.
   // Otherwise an old freeze-up.js can survive a fresh ice.js in the device cache.
   var script = document.currentScript;

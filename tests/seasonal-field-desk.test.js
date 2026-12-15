@@ -20,7 +20,7 @@ test("Fall and Ice use one seasonal decision system without changing their ident
 
   assert.equal((fall.match(/class="seasonal-choice(?: seasonal-choice--primary)?"/g) || []).length, 3);
   assert.equal((ice.match(/class="seasonal-choice(?: seasonal-choice--primary)?"/g) || []).length, 3);
-  assert.equal((ice.match(/data-seasonal-placement="water-picker"/g) || []).length, 8);
+  assert.equal((ice.match(/data-seasonal-placement="water-picker"/g) || []).length, 9);
   assert.ok(ice.indexOf('id="the-read-card"') < ice.indexOf('id="season-cold"'));
 });
 
