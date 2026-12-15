@@ -1429,8 +1429,44 @@
       "destination": "https://national-white-christmas.vercel.app/assets/white-christmas-village.svg"
     },
     {
-      "source": "/assets/wc-icon-:path*",
-      "destination": "https://national-white-christmas.vercel.app/assets/wc-icon-:path*"
+      "source": "/assets/wc-icon-arrow.svg",
+      "destination": "https://national-white-christmas.vercel.app/assets/wc-icon-arrow.svg"
+    },
+    {
+      "source": "/assets/wc-icon-confidence.svg",
+      "destination": "https://national-white-christmas.vercel.app/assets/wc-icon-confidence.svg"
+    },
+    {
+      "source": "/assets/wc-icon-data.svg",
+      "destination": "https://national-white-christmas.vercel.app/assets/wc-icon-data.svg"
+    },
+    {
+      "source": "/assets/wc-icon-forecast.svg",
+      "destination": "https://national-white-christmas.vercel.app/assets/wc-icon-forecast.svg"
+    },
+    {
+      "source": "/assets/wc-icon-history.svg",
+      "destination": "https://national-white-christmas.vercel.app/assets/wc-icon-history.svg"
+    },
+    {
+      "source": "/assets/wc-icon-location.svg",
+      "destination": "https://national-white-christmas.vercel.app/assets/wc-icon-location.svg"
+    },
+    {
+      "source": "/assets/wc-icon-ruler.svg",
+      "destination": "https://national-white-christmas.vercel.app/assets/wc-icon-ruler.svg"
+    },
+    {
+      "source": "/assets/wc-icon-seasonal.svg",
+      "destination": "https://national-white-christmas.vercel.app/assets/wc-icon-seasonal.svg"
+    },
+    {
+      "source": "/assets/wc-icon-share.svg",
+      "destination": "https://national-white-christmas.vercel.app/assets/wc-icon-share.svg"
+    },
+    {
+      "source": "/assets/wc-icon-snowpack.svg",
+      "destination": "https://national-white-christmas.vercel.app/assets/wc-icon-snowpack.svg"
     },
     {
       "source": "/assets/isle-royale-map.js",
