@@ -199,14 +199,32 @@ async function logShot(page, name, fullPage) {
         const body=name.startsWith('float-geometry/')?shards[name.split('/').pop().replace('.json','')]:data[name]||{gauges:{}};
         return r.fulfill({status:200,contentType:'application/json',headers:{'access-control-allow-origin':'*'},body:JSON.stringify(body)});
       });
-      await page.route('https://api.weather.gov/**',r=>r.abort());
+      let weatherOutage=false;
+      await page.route('https://api.weather.gov/**',r=>{
+        if(weatherOutage)return r.abort();
+        const u=new URL(r.request().url());
+        const headers={'access-control-allow-origin':'*'};
+        const updated=new Date().toISOString(),baseTime=Math.floor(Date.now()/3600000)*3600000;
+        const body=u.pathname.startsWith('/points/')?{properties:{forecastHourly:'https://api.weather.gov/gridpoints/APX/30,40/forecast/hourly'}}:{properties:{updateTime:updated,periods:Array.from({length:168},(_,i)=>({startTime:new Date(baseTime+i*3600000).toISOString(),endTime:new Date(baseTime+(i+1)*3600000).toISOString(),temperature:55,temperatureUnit:'F',windSpeed:'5 to 10 mph',windDirection:'NW',shortForecast:'Partly Sunny',probabilityOfPrecipitation:{value:20}}))}};
+        return r.fulfill({status:200,contentType:'application/json',headers,body:JSON.stringify(body)});
+      });
       await page.goto(base+'?site=A&to=B',{waitUntil:'domcontentloaded'});
       await page.waitForFunction(()=>document.getElementById('route-status')?.dataset.state==='ready',null,{timeout:20000});
       check(await page.locator('#float-route-pane canvas').count()>=1,'geometry fixture actual route canvas');
       check((await page.locator('#selected-float').textContent()).includes('Fixture B'),'geometry fixture B endpoint');
       check((await page.locator('.logistics-status').textContent()).includes('Car parking reported at both ends'),'fixture reported parking');
+      // Tomorrow is within the actual hourly window even if the next Saturday is seven days away.
+      const tomorrow=new Date(Date.now()+86400000).toLocaleDateString('en-CA',{timeZone:'America/Detroit'});
+      await page.fill('#finder-date',tomorrow);await page.dispatchEvent('#finder-date','change');
       await page.click('#selected-weather');
-      await page.waitForFunction(()=>/unavailable|Outside the seven-day/.test(document.getElementById('selected-weather-result')?.textContent||''),null,{timeout:25000});
+      await page.waitForFunction(()=>/55–55°F.*20%.*10 mph/.test(document.getElementById('selected-weather-result')?.textContent||''),null,{timeout:25000});
+      await page.click('#finder-submit');await page.click('#compare-weather');
+      await page.waitForFunction(()=>document.querySelector('#weather-comparison ol li'),null,{timeout:25000});
+      check((await page.locator('#weather-comparison').textContent()).includes('Future river flow not predicted'),'weather comparison keeps river forecast distinct');
+      const future=new Date(Date.now()+10*86400000).toLocaleDateString('en-CA',{timeZone:'America/Detroit'});
+      await page.fill('#finder-date',future);await page.dispatchEvent('#finder-date','change');await page.click('#selected-weather');
+      await page.waitForFunction(()=>/Outside the seven-day/.test(document.getElementById('selected-weather-result')?.textContent||''),null,{timeout:10000});
+      weatherOutage=true;
       await page.locator('.trip-to[data-to="C"]').click();
       await page.waitForFunction(()=>document.getElementById('route-status')?.dataset.state==='ready'&&document.getElementById('selected-float')?.textContent.includes('Fixture C'),null,{timeout:20000});
       check(await page.locator('#float-route-pane canvas').count()===1,'geometry fixture single route canvas after switch');

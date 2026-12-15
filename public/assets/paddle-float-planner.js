@@ -15,7 +15,7 @@
 
   // Sunset by the standard sunrise equation (solar disc top at -0.833°). Good to a minute or two.
   function solarTime(lat, lon, date = new Date(), rising = false) {
-    const ymd = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Detroit', year: 'numeric', month: '2-digit', day: '2-digit' }).format(date);
+    const ymd = dateKey(date);
     const noonUtc = Date.parse(ymd + 'T17:00:00Z'); // about local solar noon in Michigan
     const jd = noonUtc / 86400000 + 2440587.5;
     const n = Math.floor(jd - 2451545.0 + 0.0008);
@@ -35,7 +35,9 @@
   const sunrise=(lat,lon,date)=>solarTime(lat,lon,date,true);
   const ZONE='America/Detroit';
   const DAY=86400000, HOUR=3600000;
-  const dateKey=(d)=>new Intl.DateTimeFormat('en-CA',{timeZone:ZONE,year:'numeric',month:'2-digit',day:'2-digit'}).format(d);
+  const dateFormatter=new Intl.DateTimeFormat('en-CA',{timeZone:ZONE,year:'numeric',month:'2-digit',day:'2-digit'});
+  const wallFormatter=new Intl.DateTimeFormat('en-CA',{timeZone:ZONE,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
+  const dateKey=d=>dateFormatter.format(d);
   function nextSaturday(now=new Date()) {
     const d=new Date(dateKey(now)+'T12:00:00Z');
     d.setUTCDate(d.getUTCDate()+((6-d.getUTCDay()+7)%7||7));
@@ -47,7 +49,7 @@
     if(!/^\d{4}-\d{2}-\d{2}$/.test(date)||!/^([01]\d|2[0-3]):[0-5]\d$/.test(time))return null;
     const base=Date.parse(date+'T'+time+':00Z');
     if(!Number.isFinite(base))return null;
-    const fmt=new Intl.DateTimeFormat('en-CA',{timeZone:ZONE,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
+    const fmt=wallFormatter;
     for(const offset of [4,5]) {
       const d=new Date(base+offset*HOUR), parts=Object.fromEntries(fmt.formatToParts(d).map(x=>[x.type,x.value]));
       if(parts.year+'-'+parts.month+'-'+parts.day===date&&parts.hour+':'+parts.minute===time)return d;

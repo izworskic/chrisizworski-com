@@ -695,7 +695,7 @@
     if(w.state==='beyond')return 'Outside the seven-day forecast window. Check closer to departure.';
     if(w.state==='invalid')return 'Choose a valid date and time.';
     if(w.state!=='complete')return 'Complete endpoint forecast unavailable (put-in: '+(w.start||'unavailable')+'; take-out: '+(w.end||'unavailable')+'). No weather ranking.';
-    return w.tempMin+'–'+w.tempMax+'°F · up to '+w.popMax+'% hourly precipitation chance · sustained wind up to '+w.windMax+' mph'+(w.directions.length?' ('+w.directions.join('/')+')':'')+(w.adverse?' · winter or thunderstorm wording present':'');
+    return w.tempMin+'–'+w.tempMax+'°F · up to '+w.popMax+'% hourly precipitation chance · sustained wind up to '+w.windMax+' mph'+(w.directions.length?' ('+w.directions.join('/')+')':'')+(w.adverse?' · winter or thunderstorm wording present':'')+' · NWS updated '+shortDate(new Date(w.updated))+' '+clock(new Date(w.updated))+' ET';
   }
   function dateTripHtml(s,t,miles) {
     const d=planning(),p=FP.datePlan(s,t,miles,d.date,d.time);
@@ -715,7 +715,7 @@
       if(selectedWeatherCache.size>64)selectedWeatherCache.delete(selectedWeatherCache.keys().next().value);
       const current=planning(),cp=FP.datePlan(s,t,miles,current.date,current.time);
       if(state.selected===s.id&&state.takeOut===t.id&&cp&&planKey(s,t,cp)===key){
-        const result=$('selected-weather-result'),active=$('selected-weather');if(result)result.textContent=weatherText(w)+(w.updated?' · NWS updated '+shortDate(new Date(w.updated))+' '+clock(new Date(w.updated))+' ET':'');if(active)active.disabled=false;
+        const result=$('selected-weather-result'),active=$('selected-weather');if(result)result.textContent=weatherText(w);if(active)active.disabled=false;
       }
     });
   }
@@ -918,7 +918,7 @@
       const explain=document.createElement('p');explain.className='fine';explain.textContent='Complete forecasts ordered by absence of winter/thunderstorm wording, then lower maximum hourly precipitation chance and wind. Not a safety rating or a statewide weather ranking.';comparison.append(explain);
       const list=document.createElement('ol');for(const {item,w,trend} of results){
         const li=document.createElement('li'),strong=document.createElement('strong'),p=document.createElement('p');strong.textContent=item.river+' · '+siteName(item.from)+' → '+siteName(item.to);p.textContent=weatherText(w);li.append(strong,p);
-        const evidence=document.createElement('p');evidence.className='fine';evidence.textContent=(w.updated?'NWS updated '+shortDate(new Date(w.updated))+' '+clock(new Date(w.updated))+' ET. ':'')+(trend?.dir?'Recent observed USGS: '+trendLine(trend):'Recent USGS trend unavailable.')+' Future river flow not predicted.';li.append(evidence);list.append(li);
+        const evidence=document.createElement('p');evidence.className='fine';evidence.textContent=(trend?.dir?'Recent observed USGS: '+trendLine(trend):'Recent USGS trend unavailable.')+' Future river flow not predicted.';li.append(evidence);list.append(li);
       }comparison.append(list);compare.disabled=false;
     });
     more.addEventListener('click', () => { if(hasRun) paint(); });
