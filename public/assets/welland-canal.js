@@ -697,6 +697,34 @@
   }
   $('mapLockPreviewOpen').addEventListener('click',openFullLockStory);
   $('lockInstantOpen').addEventListener('click',openFullLockStory);
+  // A restored scroll position can leave a focused fragment several screens
+  // away. Keep native links and history. Correct once after the jump settles,
+  // only if the user has not started a different action in the meantime.
+  const mapTarget=$('canal-map');
+  let pendingJump;
+  function checkMapLanding(){
+    if(pendingJump)pendingJump();
+    if(location.hash!=='#canal-map'||document.activeElement!==mapTarget)return;
+    const inputs=['keydown','wheel','pointerdown','touchstart','pagehide'];
+    const timer=window.setTimeout(()=>{
+      cancel();
+      if(document.hidden||location.hash!=='#canal-map'||document.activeElement!==mapTarget)return;
+      const rect=mapTarget.getBoundingClientRect();
+      if(rect.bottom<=0||rect.top>=window.innerHeight){
+        mapTarget.scrollIntoView({block:'start',behavior:'instant'});
+      }
+    },900);
+    function cancel(){
+      window.clearTimeout(timer);
+      inputs.forEach(type=>window.removeEventListener(type,cancel,true));
+      pendingJump=null;
+    }
+    pendingJump=cancel;
+    inputs.forEach(type=>window.addEventListener(type,cancel,{capture:true,passive:true}));
+  }
+  mapTarget?.addEventListener('focus',checkMapLanding);
+  window.addEventListener('hashchange',checkMapLanding);
+
   let evidenceKey='';
   renderLocks();chooseLock('all');initMap();refresh();
   // Expire retained reports and direction claims without requesting more AIS.
