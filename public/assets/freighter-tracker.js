@@ -263,6 +263,12 @@
     if(!inspector)return;
     selectedMmsi=String(v.mmsi);selectedName=normalizedShipName(v.name);syncHarborSelection();inspector.hidden=false;inspectorTitle.textContent=v.name||("Vessel "+v.mmsi);
     watch?.select(v.name);
+    var winterLink=document.getElementById("ship-winter-link");
+    if(winterLink){
+      winterLink.hidden=!normalizedShipName(v.name);
+      winterLink.href="/great-lakes-freighter-winter-layup/#"+new URLSearchParams({ship:v.name||""});
+      winterLink.textContent="Check winter records for "+(v.name||"this ship")+" →";
+    }
     renderStory(v);
     inspectorStatus.textContent="Last reported "+Math.max(0,Math.round((now-Date.parse(v.seen))/60000))+" min ago · "+v.source+" · MMSI "+v.mmsi;
     inspectorFacts.replaceChildren();
@@ -847,15 +853,27 @@
     });
   });
 
+  function winterSearch(){
+    if(!document.getElementById("ship-winter-link"))return;
+    var requested=new URLSearchParams(window.location.hash.slice(1)).get("ship")?.trim();
+    if(!requested||requested.length>64||!normalizedShipName(requested))return;
+    hubVesselType="all";vesselSearch.value=requested;
+    var panel=vesselSearch.closest("details");if(panel)panel.open=true;
+    if(reports)renderVessels();
+    else vesselSearchStatus.textContent="Checking recent AIS reports. A missing report does not establish a winter berth.";
+    vesselSearch.scrollIntoView({block:"center"});vesselSearch.focus({preventScroll:true});
+  }
   window.addEventListener("hashchange", function () {
     var key = selectedFromHash();
     if (key !== activeView) selectView(key, { updateHash: false, track: false });
+    winterSearch();
   });
 
   if(map){mapFrame.addEventListener("focusin",function(){if(activeView==="mackinac")map.scrollWheelZoom.enable();});mapFrame.addEventListener("focusout",function(e){if(!mapFrame.contains(e.relatedTarget))map.scrollWheelZoom.disable();});}
   if(map)map.on("zoomend",function(){if(activeView==="mackinac")syncBridgeLandmarks(true);});
   if(map)map.on("moveend",function(){if(activeView==="mackinac"&&reports){var visible=reports.vessels.filter(v=>recent(v,Date.now())&&map.getBounds().contains([v.lat,v.lon])&&vesselMatchesSearch(v,vesselSearch.value.trim()));var ids=filterFleet(visible,hubVesselType).map(v=>String(v.mmsi));if(ids.length!==visibleShipMarkers.size||ids.some(id=>!visibleShipMarkers.has(id))){var open=visibleShipMarkers.get(selectedMmsi)?.isPopupOpen()?selectedMmsi:null;renderVessels();var marker=open&&visibleShipMarkers.get(open);if(marker){var popup=marker.getPopup();popup.options.autoPan=false;marker.openPopup();popup.options.autoPan=true;}}}});
   selectView(selectedFromHash(), { updateHash: false, track: false });
+  winterSearch();
   // Seeded reports work immediately, including when the next refresh fails.
   loadVessels();
   function expireReports(){

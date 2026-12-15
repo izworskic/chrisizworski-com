@@ -41,6 +41,10 @@ async function run(){
         const host=new URL(route.request().url()).hostname;
         return host==='127.0.0.1'?route.continue():route.abort();
       });
+      // An empty opening week remains a required case even after live reports arrive.
+      await context.route('**/assets/freighter-layup-live-season.json',route=>route.fulfill({json:{
+        schemaVersion:1,season:activeSeason,startedAt:activeYear+'-11-01T04:00:00Z',updatedAt:null,events:[],previousSeasons:[]
+      }}));
       const page=await context.newPage(),pageErrors=[];
       page.on('pageerror',err=>pageErrors.push(err.message));
       await page.goto(url,{waitUntil:'domcontentloaded',timeout:15000});
@@ -394,6 +398,81 @@ async function run(){
       results.push(size.name+': PASS — historical statuses, map, filters, seasons, biographies, layout, JS exceptions');
       await context.close();
     }
+    // Replay a reviewed winter snapshot so newer reports and annual rollover
+    // cannot turn a known test voyage into a claim about today's positions.
+    {
+      const context=await browser.newContext({viewport:{width:390,height:844},reducedMotion:'reduce'});
+      const page=await context.newPage(),errors=[];
+      page.on('pageerror',e=>errors.push(e.message));
+      await page.clock.setFixedTime(new Date('2026-12-15T15:00:00Z'));
+      await page.addInitScript(()=>{window.measured=[];window.gtag=(type,name,data)=>window.measured.push({name,data})});
+      const {freshSeason,addEvidence}=require('../lib/freighter-layup-season');
+      const {season,...cort}=require('../data/freighter-layup-editorial.json').events.find(e=>e.season==='2026-27'&&e.vessel.key==='stewart-j-cort');
+      const ledger=addEvidence(freshSeason(season),cort,'2026-12-15T15:00:00Z').ledger;
+      const registry=require('../public/assets/freighter-layup-registry.json');
+      const snapshot={...registry,seasons:[{id:season,label:'Winter 2026–2027',records:[],state:'upcoming_unconfirmed'},
+        ...registry.seasons.filter(s=>s.id<season)]};
+      await context.route('**/*',route=>{
+        const u=new URL(route.request().url());
+        if(u.hostname!=='127.0.0.1')return route.abort();
+        if(u.pathname.endsWith('freighter-layup-registry.json'))return route.fulfill({json:snapshot});
+        if(u.pathname.endsWith('freighter-layup-live-season.json'))return route.fulfill({json:ledger});
+        if(u.pathname==='/api/freighter-ais')return route.fulfill({json:{ok:true,attribution:[],vessels:[
+          {name:'STEWART J CORT',mmsi:'999000001',source:'fixture',lat:44.83,lon:-87.37,seen:'2026-12-15T14:58:00Z',course:null,speedKnots:0,lengthMeters:300}
+        ]}});
+        return route.continue();
+      });
+      await page.goto(url,{waitUntil:'domcontentloaded'});
+      const result=page.locator('#wake-result'),search=page.locator('#wake-search');
+      await search.waitFor({timeout:8000});
+      check((await search.boundingBox()).y<500,'ship lookup appears on the first phone screen');
+      assert.equal(await page.locator('#stat-year').textContent(),'0 / 1');
+      assert.equal(await page.locator('#live-arrivals').textContent(),'1');
+      await page.locator('.wake-latest').click();
+      assert.match(await result.innerText(),/Oct 31, 2026[\s\S]*Nov 1, 2026[\s\S]*Fincantieri Shipyard/);
+      assert.equal(await result.locator('ol a').count(),2);
+      assert.equal(await result.getAttribute('data-outcome'),'reported');
+      await result.getByRole('button',{name:'Save ship'}).click();
+      await page.locator('#wake-picks button').filter({hasText:'Anderson'}).click();
+      assert.equal(await result.getAttribute('data-outcome'),'transfer');
+      assert.equal(await result.locator('.wake-actions button').count(),0);
+      await search.fill('Tregurtha');await search.press('Enter');
+      assert.equal(await result.locator('button').count(),2);
+      await result.getByRole('button',{name:'Lee A. Tregurtha'}).click();
+      assert.equal(await result.getAttribute('data-outcome'),'unknown');
+      assert.doesNotMatch(await result.innerText(),/Fraser/);
+      await result.getByRole('button',{name:/Archive/}).click();
+      assert.match(await result.innerText(),/Winter arrival[\s\S]*Fraser[\s\S]*Departure/);
+      assert.equal(await page.locator('#season').inputValue(),season);
+      await result.getByRole('button',{name:/Harbor map/}).click();
+      assert.equal(await page.locator('#harbor-filter').inputValue(),'superior');
+      assert.equal(await page.locator('#season').inputValue(),'2025-26');
+      await search.fill('No match <img>');await search.press('Enter');
+      assert.equal(await result.getAttribute('data-outcome'),'unmatched');
+      assert.equal(await result.locator('img').count(),0);
+      const outcomes=await page.evaluate(()=>measured.filter(x=>x.name.startsWith('layup_')));
+      const count=event=>outcomes.filter(x=>x.name===event).length;
+      assert.equal(count('layup_ship_lookup'),4);
+      assert.equal(count('layup_ship_resolved'),1);
+      assert.equal(count('layup_ship_linked'),1);
+      assert.equal(count('layup_archive_resolved'),1);
+      assert.equal(count('layup_archive_location_confirmed'),1);
+      assert.equal(count('layup_ship_location_confirmed'),0);
+      assert.doesNotMatch(JSON.stringify(outcomes),/Tregurtha|Anderson|Cort|<img>/);
+      await page.locator('#wake-saved button').first().click();
+      await result.getByRole('link',{name:/Check recent AIS/}).click();
+      await page.locator('#freighterVessels button').first().waitFor();
+      assert.equal(await page.locator('#freighterNameSearch').inputValue(),'Stewart J. Cort');
+      await page.locator('#freighterVessels button').first().click();
+      await page.locator('#ship-winter-link').click();
+      await result.locator('h2').waitFor();
+      assert.equal(await result.locator('h2').innerText(),'Stewart J. Cort');
+      assert.equal(await result.getAttribute('data-outcome'),'reported');
+      assert.equal(await page.locator('#wake-saved button').count(),1);
+      assert.deepEqual(errors,[]);
+      results.push('Ship lookup: PASS — evidence, archive separation, measurement, saving and tracker round trip');
+      await context.close();
+    }
     // A useful historical answer and supporting article links must survive without JS.
     const noJS = await browser.newContext({viewport:{width:390,height:844},javaScriptEnabled:false,reducedMotion:'reduce'});
     await noJS.route('**/*',route=>{
@@ -439,6 +518,10 @@ async function run(){
       'future date: stale year never invents current ship locations');
     check((await futurePage.locator('#live-update-status').textContent()).includes('pending'),
       'future date: unavailable source ledger is explicitly pending, not zero ships');
+    await futurePage.locator('#wake-search').fill('Lee A Tregurtha');
+    await futurePage.locator('#wake-search').press('Enter');
+    assert.equal(await futurePage.locator('#wake-result').getAttribute('data-outcome'),'unavailable');
+    assert.equal(await futurePage.locator('#stat-ships').textContent(),'—');
     await future.close();
     for(const r of results)console.log(r);
   }finally{await browser.close();await new Promise(r=>server.close(r))}

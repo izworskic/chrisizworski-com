@@ -122,5 +122,83 @@
     return {harborId,current,history,selectedSeasonId,
       selected:current.id===selectedSeasonId?current:history.find(s=>s.id===selectedSeasonId)||null};
   }
-  return Object.freeze({STATUSES,normalizeName,validImo,validMmsi,identityKey,validateRegistry,findVessel,matchesSearch,classify,totals,harborEvidenceOptions});
+  // An independent report of movement can explain a layup, never establish it.
+  // Match a reviewed ship, destination AND winter. October approaches must
+  // explicitly name the winter they precede and be no later than the berth.
+  function passageIndex(archive,notes){
+    const ships=new Map(), ports=new Set(archive.harbors.map(h=>h.id));
+    const register=v=>{
+      if(!ships.has(v.id))ships.set(v.id,{id:v.id,name:v.name,aliases:[],records:{},notes:{}});
+      const ship=ships.get(v.id);
+      ship.aliases=[...new Set([...ship.aliases,...(v.aliases||[])])];
+      return ship;
+    };
+    for(const s of archive.seasons)for(const v of s.records)register(v).records[s.id]=v;
+    for(const n of Array.isArray(notes)?notes:[]){
+      if(!n?.name||!n.id||!ports.has(n.harborId)||!archive.seasons.some(s=>s.id===n.season)||
+        !['lock_passage','winter_arrival','port_entry','yard_move','layup_date','facility_note'].includes(n.kind)||
+        !n.text||!n.publisher||!/^https:\/\//.test(n.source)||!/^\d{4}-\d{2}-\d{2}$/.test(n.date))continue;
+      const year=Number(n.season.slice(0,4));
+      const parsed=new Date(n.date+'T00:00:00Z');
+      if(!Number.isFinite(+parsed)||parsed.toISOString().slice(0,10)!==n.date||
+        n.date<year+'-10-01'||n.date>=(year+1)+'-11-01')continue;
+      const existing=ships.get(n.id);
+      if(existing&&normalizeName(existing.name)!==normalizeName(n.name))continue;
+      const v=existing?.records[n.season];
+      if(v&&(v.harborId!==n.harborId||n.date>(v.locationDate||v.evidence.published||v.statusAsOf)))continue;
+      if(!v&&['layup_date','facility_note'].includes(n.kind))continue;
+      const ship=register(n);
+      (ship.notes[n.season]||=[]).push(n);
+    }
+    return [...ships.values()].sort((a,b)=>a.name.localeCompare(b.name));
+  }
+  function passageLookup(ships,input,exactOnly=false){
+    const q=normalizeName(input);
+    if(!q)return [];
+    const names=v=>[v.name,...v.aliases].map(normalizeName);
+    const exact=ships.filter(v=>names(v).includes(q));
+    if(exact.length||exactOnly)return exact;
+    return ships.filter(v=>names(v).some(alias=>alias.includes(q)));
+  }
+  function passageStory(ship,season,offline=false){
+    const v=ship.records[season.id], notes=ship.notes[season.id]||[];
+    const historic=season.state==='historical_snapshot', report=classify(v,season);
+    const steps=[], events=v?.events||[];
+    const labels={lock_passage:'Final Soo passage',port_entry:'Port entry',yard_move:'Shipyard transfer',
+      winter_arrival:'Winter arrival',layup_date:'Reported layup date',facility_note:'Reported facility'};
+    for(const n of notes){
+      steps.push({...n,label:labels[n.kind]});
+      if(n.context?.source?.startsWith('https://'))steps.push({...n.context,date:n.date,label:'Winter listing'});
+    }
+    const locationDate=v?.locationDate||v?.evidence.published||v?.statusAsOf;
+    const transfers=notes.some(n=>n.kind==='yard_move');
+    const state=!v?(offline?'unavailable':transfers?'transfer':notes.length?'movement':'unknown')
+      :report.departed?'departed':report.confirmed?'confirmed':'reported';
+    const known=!!v&&!report.departed&&v.berthPrecision==='dock_documented'&&report.confirmed;
+    const label=!v?({transfer:'Yard move only',movement:'Passage only',unavailable:'Winter reports unavailable',unknown:'No winter report yet'})[state]
+      :report.departed?'Left winter berth':known?'Location confirmed':report.confirmed?'Layup confirmed':v.berthPrecision==='facility_reported'?'Facility reported':'Layup reported';
+    if(v){
+      const eventLabels={arrival:'Winter arrival',reported_arrival:'Listed arrival',reported_layup_arrival:'Reported arrival',
+        reported_berth_move:'Reported move',departure:'Departure',reported_departure:'Reported departure',maintenance:'Shipyard work',status_update:'Update',berth_change:'Berth change'};
+      for(const e of events){
+        // A roster or a single-source winter listing is one assertion, not
+        // independent proof of both a final passage and an occupied dock.
+        if(!eventLabels[e.type]||!e.source?.startsWith('https://')||
+           (e.source===v.evidence.url&&['arrival','berth_change','reported_arrival'].includes(e.type)))continue;
+        steps.push({...e,label:eventLabels[e.type],publisher:e.source===v.evidence.url?v.evidence.publisher:null});
+      }
+      const arrival=events.find(e=>['arrival','reported_arrival'].includes(e.type)&&e.source===v.evidence.url);
+      const when=v.locationDate||arrival?.date||locationDate;
+      const detail=v.berthPrecision==='berth_unverified'?'The specific berth is unverified.':v.berth.split(' — ')[0]+'.';
+      if(!steps.some(step=>step.source===v.evidence.url&&step.type==='reported_layup_arrival'))
+        steps.push({date:when,label:report.departed?'Earlier layup':known?'Confirmed location':report.confirmed?'Confirmed layup':'Winter listing',
+        text:arrival&&report.confirmed?arrival.text:detail+(v.berthPrecision==='facility_reported'?' Exact berth unverified.':''),
+        source:v.evidence.url,publisher:v.evidence.publisher});
+    }
+    steps.sort((a,b)=>a.date.localeCompare(b.date)||Number(a.kind==='facility_note')-Number(b.kind==='facility_note'));
+    return {state,label,steps,record:v,historic,harborId:v?.harborId||notes[0]?.harborId,
+      known,linked:!!v&&(notes.some(n=>['lock_passage','winter_arrival','port_entry'].includes(n.kind)&&n.source!==v.evidence.url)||
+        events.some(e=>e.type==='arrival'&&e.source!==v.evidence.url&&e.date<=locationDate))};
+  }
+  return Object.freeze({passageIndex,passageLookup,passageStory,STATUSES,normalizeName,validImo,validMmsi,identityKey,validateRegistry,findVessel,matchesSearch,classify,totals,harborEvidenceOptions});
 });

@@ -138,6 +138,8 @@ def records_from_events(past: dict, registry: dict) -> list[dict]:
             name = reference["name"]
         else:
             name = last["vessel"]["name"]
+        named = (loc["harborId"] == last["harborId"] and isinstance(loc.get("berth"), str)
+                 and loc["berth"].strip() and loc.get("berthPrecision") in {"facility_reported", "dock_documented"})
         record = {
             "id": key, "name": name,
             "aliases": reference.get("aliases", []) if reference else [],
@@ -145,8 +147,9 @@ def records_from_events(past: dict, registry: dict) -> list[dict]:
                         {"key": key, "imo": None, "mmsi": None,
                          "matchPolicy": "dated_source_key_not_independently_verified"},
             "harborId": loc["harborId"],
-            "berth": "Source-reported harbor — exact winter dock not verified",
-            "berthPrecision": "berth_unverified",
+            "berth": loc["berth"] if named else "Source-reported harbor — exact winter dock not verified",
+            "berthPrecision": (loc["berthPrecision"] if confirmed else "facility_reported") if named else "berth_unverified",
+            "locationDate": loc["date"],
             "status": "confirmed_historical" if confirmed else "reported_historical",
             "statusAsOf": last["date"],
             "evidenceClass": source["class"],

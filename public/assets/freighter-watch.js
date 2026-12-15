@@ -118,6 +118,14 @@
         if (!hits.length) row.append(element('small', feed.failed() ? 'No new check available' : fresh ? 'No recent name match' : 'Checking…'));
         if (hits.length > 1) row.append(element('small','Multiple matches. Check each MMSI.'));
         for (const vessel of hits) reportLine(row,vessel);
+        // An archived winter record is useful even when the AIS report expires.
+        if (byId('ship-winter-link')) {
+          const winter = element('a', 'Winter records');
+          winter.href = '/great-lakes-freighter-winter-layup/#' + new URLSearchParams({ship:name});
+          winter.setAttribute('aria-label', 'Winter records for ' + name);
+          actionKey.set(winter, 'winter:' + name);
+          row.append(winter);
+        }
         list.append(row);
       }
       if (restore) {
