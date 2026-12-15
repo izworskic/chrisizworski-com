@@ -16,5 +16,5 @@ test('header sticks only while it holds no ad, and the ad is never hidden', () =
   assert.equal(rule[2], 'position:static');
   assert.ok(css.indexOf(rule[0]) > css.indexOf('.site-header{position:sticky'), 'rule comes after the sticky rule so it wins');
   assert.doesNotMatch(css, /(?:google-auto-placed|adsbygoogle|aswift)[^{]*\{[^}]*(?:display:\s*none|visibility:\s*hidden|height:\s*0)/, 'ads are never hidden');
-  assert.match(html, /michigan-snow-totals\.css\?v=20261207-header1/, 'cache-busted stylesheet');
+  assert.match(html, /michigan-snow-totals\.css\?v=20261215-ski/, 'cache-busted stylesheet');
 });

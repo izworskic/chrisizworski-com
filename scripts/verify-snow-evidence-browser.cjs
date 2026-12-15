@@ -145,6 +145,30 @@ function stationPayload(mode){
   assert.equal(down.requestCount(),beforeRetry,'map retry does not refetch NWS observations');
   assert.deepEqual(down.errors,[]);await down.ctx.close();
   report.cases.push({width:390,state:'partial-tile-failure-and-total-outage-recovery',result:'PASS'});
+  for(const width of [360,390,768,1280,1440]){
+   const {page,ctx,errors}=await pageFor(width);
+   await ready(page);
+   async function lookup(name){
+    await page.locator('#townSearch').fill(name);
+    await page.getByRole('button',{name:'Find',exact:true}).click();
+    await page.locator('#townResult').getByText(name,{exact:true}).first().waitFor({timeout:5000});
+   }
+   if(width<=390){
+    await page.locator('.town-jump').click();
+    assert.equal(await page.evaluate(()=>document.activeElement.id),'townSearch');
+   }
+   await lookup('Grayling');
+   const xc=page.locator('#townResult [data-ski-check="xc"]');
+   assert.match(await xc.getAttribute('href'),/\/trails\/hanson\/$/);
+   await lookup('Gaylord');
+   assert.match(await xc.getAttribute('href'),/\/trails\/aspen\/$/);
+   assert.match(await page.locator('[data-ski-check="hill"]').getAttribute('href'),/hill=treetops#myHills/);
+   await page.locator('[data-my-town]').filter({hasText:'Grayling'}).click();
+   await page.locator('[href*="/trails/hanson/"]').waitFor({timeout:5000});
+   await noOverflow(page);
+   await screenshot(page,'town-ski-'+width,'#townResult');
+   assert.deepEqual(errors,[]);await ctx.close();
+  }
   // Same town, same report fixture, same season packet, pinned previous renderer.
   async function searchStation(page){
    await ready(page);

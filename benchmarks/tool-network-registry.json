@@ -8931,6 +8931,14 @@
     },
     {
       "from": "michigan-snow-totals",
+      "to": "xc-live",
+      "type": "decision-next",
+      "strength": "strong",
+      "surface": "winter",
+      "reason": "Check grooming and trail evidence at a specific nearby Nordic system after looking up snowfall for a town."
+    },
+    {
+      "from": "michigan-snow-totals",
       "to": "xc-planning",
       "type": "decision-next",
       "strength": "strong",

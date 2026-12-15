@@ -432,6 +432,20 @@
     box.hidden = !rows.length;
   }
 
+  function skiChecks(result) {
+    if (!window.SnowSki || !result.place || !state.places) return '';
+    var links = window.SnowSki.options(result.place, state.places);
+    if (!links.length) return '';
+    return '<section class="town-ski" aria-label="Nearby ski reports"><strong>Skiing near ' +
+      esc(result.place.name) + '?</strong><p>Check the latest lift or grooming report. Fresh snowfall alone can’t tell you what’s open.</p>' +
+      links.map(function (link) {
+        var label = link.kind === 'hill' ? 'Downhill' : 'Cross-country';
+        var distance = link.miles < 1 ? 'Under 1 mi' : Math.round(link.miles) + ' mi';
+        return '<a data-ski-check="' + link.kind + '" href="' + esc(link.url) + '"><span><small>' + label +
+          '</small>' + esc(link.name) + '</span><span>' + distance + ' →</span></a>';
+      }).join('') + '<small>Approximate straight-line distance from town to a site in our guide.</small></section>';
+  }
+
   function renderTown(keepMap) {
     var box = $('townResult'), share = $('shareBtn');
     state.shareRow = null;
@@ -477,6 +491,9 @@
       html += '<p class="snow-next-town"><a data-growth-cta="town-to-snow-depth" href="/michigan-snow-depth/?origin=' +
         esc(encodeURIComponent(origin)) + '">Check snow still on the ground near ' + esc(origin) +
         '</a><span>Snowfall reports are dated observations. The linked depth estimate is a separate NOAA model, checked against stations.</span></p>';
+    }
+    if (state.town && !state.geo && result && /^(town|nearby)$/.test(result.kind)) {
+      html += skiChecks(result);
     }
     // Return visit: what is new for this saved town since the last check on this device.
     var sinceKey = state.town ? C.cleanQuery(state.town) : '';
@@ -671,6 +688,11 @@
   });
   $('shareBtn').addEventListener('click', share);
   $('townResult').addEventListener('click', function (e) {
+    var ski = e.target.closest('a[data-ski-check]');
+    if (ski && !e.defaultPrevented) {
+      track('Snow Town Ski Check', { type: ski.getAttribute('data-ski-check') });
+      return;
+    }
     if (e.target.id === 'forgetTown') { myTowns = C.removeTown(myTowns, state.town); writeTowns(myTowns); saveTown(''); state.town = ''; fromSaved = false; $('townSearch').value = ''; render(false); return; }
     var b = e.target.closest('button[data-town]'); if (!b) return;
     $('townSearch').value = b.getAttribute('data-town'); state.town = b.getAttribute('data-town').replace(/ Township,.*$/, ''); state.geo = null; fromSaved = false; rememberTown(state.town); render(false);
