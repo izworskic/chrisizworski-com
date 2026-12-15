@@ -72,6 +72,12 @@ async function logShot(page, name, fullPage) {
       // Statewide trip discovery: the visitor can find a float without a known launch.
       await page.waitForFunction(() => !document.getElementById('finder-submit').disabled);
       await page.selectOption('#finder-hours', '4');
+      const regions=await page.locator('#finder-region option').count();
+      check(regions===10,size.name+' nine discovery areas plus statewide');
+      await page.selectOption('#finder-region','north-east');
+      await page.waitForFunction(()=>document.querySelectorAll('#finder-results .finder-result').length>0,null,{timeout:10000});
+      check((await page.locator('#finder-results .float-region').first().textContent()).startsWith('Northeast Lower Peninsula'),size.name+' regional put-in');
+      await page.selectOption('#finder-region','');
       await page.click('#finder-submit');
       await page.waitForSelector('#finder-results .finder-result button', {timeout:10000});
       const finderCount = await page.locator('#finder-results .finder-result').count();

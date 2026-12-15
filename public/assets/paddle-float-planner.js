@@ -93,7 +93,48 @@
     if (Math.abs(total-leg.km)>Math.max(.15,leg.km*.025)) return null;
     return points;
   }
-  const api = { FLOATS_URL, PACE, sunset, planFloats, flowNote, geometryBucket, selectedGeometry };
+  // Broad discovery areas, not county or agency boundaries. Use the put-in, not
+  // river name or gauge location. The Straits transition is deliberately unassigned.
+  const REGIONS = Object.freeze([
+    ['up-west','Western Upper Peninsula'],['up-central','Central Upper Peninsula'],['up-east','Eastern Upper Peninsula'],
+    ['north-west','Northwest Lower Peninsula'],['north-east','Northeast Lower Peninsula'],
+    ['central-west','West-central Michigan'],['central-east','East-central Michigan / Thumb'],
+    ['south-west','Southwest Michigan'],['south-east','South-central / Southeast Michigan']
+  ].map(([id,label])=>Object.freeze({id,label})));
+  function regionFor(site) {
+    const lat=site?.lat, lon=site?.lon;
+    if (!Number.isFinite(lat)||!Number.isFinite(lon)||lat<41.69||lat>48.31||lon< -90.42||lon> -82.12) return null;
+    // UP extends south to Menominee, well west of the Lower Peninsula. Around
+    // the Straits the latitude bands leave an uncertainty gap, not a guessed peninsula.
+    if (lat>=45.9 || (lon< -86.85 && lat>=45.0)) return lon< -88.15?'up-west':lon< -85.75?'up-central':'up-east';
+    if (lat>=45.75) return null;
+    if (lat>=44.15) return lon< -84.85?'north-west':'north-east';
+    if (lat>=42.95) return lon< -84.85?'central-west':'central-east';
+    return lon< -85.0?'south-west':'south-east';
+  }
+  function regionLabel(id) { return REGIONS.find(r=>r.id===id)?.label || 'Region not assigned'; }
+  function discoverFloats({floats={},sitesById={},hours=4,publicOnly=true,region='',river='' }={}) {
+    if (![2,4,6,8].includes(hours) || (region&&!REGIONS.some(r=>r.id===region))) return [];
+    const matches=[];
+    for (const [id,entry] of Object.entries(floats)) {
+      const from=sitesById[id];
+      if (!from || from.putIn===false || from.kind==='take-out' || !Array.isArray(entry?.legs)) continue;
+      const name=from.water?.name||entry.river, area=regionFor(from);
+      if (!name || (river&&river!==name) || (region&&region!==area)) continue;
+      for (const leg of entry.legs) {
+        const to=sitesById[leg.to], miles=leg.km/KM_PER_MILE;
+        if (!to || to.takeOut===false || to.kind==='put-in' || !Number.isFinite(miles)||miles<=0||miles/PACE.slow>hours) continue;
+        if (publicOnly&&(from.publicAccess!=='yes'||to.publicAccess!=='yes')) continue;
+        matches.push({from,to,river:name,region:area,toRegion:regionFor(to),miles,hazards:Array.isArray(leg.hazards)?leg.hazards.length:null});
+      }
+    }
+    matches.sort((a,b)=>b.miles-a.miles||a.river.localeCompare(b.river)||String(a.from.id).localeCompare(String(b.from.id))||String(a.to.id).localeCompare(String(b.to.id)));
+    if (river) return matches;
+    const first=[],later=[],seen=new Set();
+    for (const item of matches) { if(seen.has(item.river)) later.push(item); else {seen.add(item.river);first.push(item);} }
+    return first.concat(later);
+  }
+  const api = { FLOATS_URL, PACE, sunset, planFloats, flowNote, geometryBucket, selectedGeometry, REGIONS, regionFor, regionLabel, discoverFloats };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.PaddleFloatPlanner = api;
 })(typeof window !== 'undefined' ? window : globalThis);

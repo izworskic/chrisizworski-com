@@ -568,6 +568,7 @@
       <p class="fine">Listed by ${esc(src || 'an open dataset')}.</p>
     </article>`;
     wirePanel();
+    if (shareFeedback && $('panel-note')) $('panel-note').textContent=shareFeedback;
     if (state.takeOut) { markTakeOut(state.takeOut); renderSelectedFloat(); }
   }
 
@@ -631,6 +632,7 @@
     const s = state.byId[state.selected];
     if (!t || !s || !state.floats[s.id]?.legs?.some((leg) => leg.to === id)) return;
     clearTakeOut();
+    shareFeedback=''; if($('panel-note')) $('panel-note').textContent='';
     state.takeOut = id;
     takeOutMarker = L.circleMarker([t.lat, t.lon], { radius: 9, weight: 3, color: '#c98a12', fillColor: '#fff', fillOpacity: 0.6 }).addTo(state.map).bindTooltip('Take-out: ' + esc(siteName(t))).openTooltip();
     if (fit) state.map.fitBounds(L.latLngBounds([[s.lat, s.lon], [t.lat, t.lon]]).pad(0.3));
@@ -641,21 +643,22 @@
     track('paddle_takeout_open');
   }
 
+  let shareFeedback = '';
+  function setShareFeedback(message, id) { if (state.view==='launch' && state.selected===id) { shareFeedback=message; const note=$('panel-note'); if(note) note.textContent=message; } }
   async function share() {
     const s = state.byId[state.selected];
     if (!s) return;
     const t = state.takeOut ? state.byId[state.takeOut] : null;
     const url = location.origin + location.pathname + '?site=' + encodeURIComponent(s.id) + (t ? '&to=' + encodeURIComponent(t.id) : '');
     const title = t ? `${siteName(s)} to ${siteName(t)}` : siteName(s);
-    const note = $('panel-note');
     try {
       if (navigator.share) { await navigator.share({ title, text: title + ', ' + (s.water?.name || 'Michigan') + ": today's river level and float time", url }); track('paddle_share', { method: 'native' }); return; }
       await navigator.clipboard.writeText(url);
-      note.textContent = `Link copied. Whoever opens it sees this ${t ? 'float' : 'launch'} with the river read at that moment.`;
+      setShareFeedback(`Link copied. Whoever opens it sees this ${t ? 'float' : 'launch'} with the river read at that moment.`, s.id);
       track('paddle_share', { method: 'copy' });
     } catch (e) {
       if (e?.name === 'AbortError') return;
-      note.textContent = 'Copy this link: ' + url;
+      setShareFeedback('Copy this link: ' + url, s.id);
     }
   }
 
@@ -666,7 +669,7 @@
     state.view = 'launch';
     state.selected = id;
     state.river = s.water?.type === 'river' ? s.water?.name : null;
-    if (!same) clearTakeOut();
+    if (!same) { clearTakeOut(); shareFeedback=''; }
     if (!state.markers.has(id)) setFilter('all');
     highlight();
     if (pan && (!same || !state.takeOut)) state.map.setView([s.lat, s.lon], Math.max(state.map.getZoom(), 12));
@@ -701,15 +704,31 @@
   function setupFinder() {
     const form = $('finder-form');
     const river = $('finder-river');
+    const region = $('finder-region');
     const status = $('finder-status');
     const output = $('finder-results');
     const more = $('finder-more');
     let matches = [], shown = 0, hasRun = false;
-    const choices = [...state.rivers.values()].filter((r) => r.tripSites.length).sort((a,b) => a.name.localeCompare(b.name));
-    for (const r of choices) {
-      const option = document.createElement('option');
-      option.value = r.name; option.textContent = r.name; river.append(option);
+    const inventory = {floats:state.floats,sitesById:state.byId};
+    function optionsForCurrentFilters() {
+      const hours=Number($('finder-hours').value),publicOnly=$('finder-public').checked;
+      const all=FP.discoverFloats({...inventory,hours,publicOnly});
+      const counts=new Map(), rivers=new Map();
+      for (const item of all) {
+        counts.set(item.region,(counts.get(item.region)||0)+1);
+        if (!region.value || region.value===item.region) rivers.set(item.river,(rivers.get(item.river)||0)+1);
+      }
+      const regionValue=region.value, riverValue=river.value;
+      const option=(value,label)=>{const el=document.createElement('option');el.value=value;el.textContent=label;return el;};
+      region.replaceChildren(option('','All Michigan ('+all.length+')'),...FP.REGIONS.map(r=>option(r.id,r.label+' ('+(counts.get(r.id)||0)+')')));
+      region.value=regionValue;
+      river.replaceChildren(option('','Any river'),...[...rivers].sort((a,b)=>a[0].localeCompare(b[0])).map(([name,n])=>option(name,name+' ('+n+')')));
+      // Retain explicit river selection even if other filters remove its matches.
+      if(riverValue&&!rivers.has(riverValue)&&state.rivers.has(riverValue)) river.append(option(riverValue,riverValue+' (0)'));
+      river.value=riverValue;
+      $('region-scope').textContent='Approximate area of the put-in. '+(counts.get(null)||0)+' matching '+((counts.get(null)||0)===1?'trip has':'trips have')+' no assigned area and remain in All Michigan.';
     }
+    optionsForCurrentFilters();
     if (!state.floatsOk || !Object.keys(state.floats).length) {
       status.textContent = 'Float routes are unavailable. You can still search the launch map below.';
       return;
@@ -725,7 +744,8 @@
         const water = document.createElement('span'); water.className = 'float-river'; water.textContent = item.river;
         const title = document.createElement('strong'); title.className = 'float-route'; title.textContent = siteName(item.from) + ' → ' + siteName(item.to);
         const meta = document.createElement('span'); meta.className = 'float-meta'; meta.textContent = item.miles.toFixed(1) + ' mi · ' + hrs(item.miles / FP.PACE.fast) + '–' + hrs(item.miles / FP.PACE.slow) + ' paddling';
-        button.append(water, title, meta); li.append(button);
+        const location=document.createElement('span');location.className='float-region';location.textContent=FP.regionLabel(item.region)+(item.toRegion&&item.toRegion!==item.region?' → '+FP.regionLabel(item.toRegion):'');
+        button.append(water, title, meta, location); li.append(button);
         const note = document.createElement('span'); note.className = item.hazards > 0 ? 'float-warning' : 'float-meta';
         note.textContent = (item.hazards === null ? 'Mapped obstacle coverage unknown' : item.hazards ? plural(item.hazards, 'mapped obstacle') + ' — review before choosing' : 'No obstacles recorded in route data') + ' · ' + (item.from.publicAccess === 'yes' && item.to.publicAccess === 'yes' ? 'Both ends listed public' : 'Verify access at both ends');
         li.append(note);
@@ -741,38 +761,20 @@
       output.append(fragment); shown = limit;
       refreshFinderConditions();
       more.hidden = shown >= matches.length;
-      status.textContent = matches.length ? plural(matches.length,'matching float') + ' · showing ' + shown + '. Longest within your time; statewide results show one option per river first.' : 'No mapped floats match. Try more time, another river or include access that needs checking.';
+      status.textContent = matches.length ? plural(matches.length,'matching float') + ' · '+(region.value?FP.regionLabel(region.value):'All Michigan')+' · showing ' + shown + '. One option per river first, longest within your time.' : 'No mapped floats match. Try another area, more time, any river or include access that needs checking.';
     }
-    form.addEventListener('submit', (event) => {
-      event.preventDefault();
-      const hours = Number($('finder-hours').value), publicOnly = $('finder-public').checked;
-      if (![2,4,6,8].includes(hours)) return;
-      matches = [];
-      for (const [id,entry] of Object.entries(state.floats)) {
-        const from = state.byId[id];
-        if (!from || from.kind === 'take-out' || !Array.isArray(entry.legs)) continue;
-        const name = from.water?.name || entry.river;
-        if (!name || (river.value && river.value !== name)) continue;
-        for (const leg of entry.legs) {
-          const to = state.byId[leg.to];
-          const miles = leg.km / 1.609344;
-          if (!to || to.kind === 'put-in' || !Number.isFinite(miles) || miles <= 0 || miles / FP.PACE.slow > hours) continue;
-          if (publicOnly && (from.publicAccess !== 'yes' || to.publicAccess !== 'yes')) continue;
-          matches.push({from,to,river:name,miles,hazards:Array.isArray(leg.hazards)?leg.hazards.length:null});
-        }
-      }
-      matches.sort((a,b) => b.miles-a.miles || a.river.localeCompare(b.river) || String(a.from.id).localeCompare(String(b.from.id)) || String(a.to.id).localeCompare(String(b.to.id)));
-      if (!river.value) {
-        const first = [], later = [], visited = new Set();
-        for (const item of matches) {
-          if (visited.has(item.river)) later.push(item);
-          else {visited.add(item.river);first.push(item);}
-        }
-        matches = first.concat(later);
-      }
-      output.replaceChildren(); shown=0; hasRun=true; paint();
-      track('paddle_trip_discovery_search', {duration_hours:hours,public_only:publicOnly});
+    function runFinder() {
+      const hours=Number($('finder-hours').value),publicOnly=$('finder-public').checked;
+      matches=FP.discoverFloats({...inventory,hours,publicOnly,region:region.value,river:river.value});
+      output.replaceChildren();shown=0;hasRun=true;paint();
+    }
+    form.addEventListener('submit',event=>{
+      event.preventDefault();runFinder();
+      track('paddle_trip_discovery_search',{duration_hours:Number($('finder-hours').value),public_only:$('finder-public').checked,region:region.value||'all'});
     });
+    region.addEventListener('change',()=>{river.value='';optionsForCurrentFilters();runFinder();});
+    for(const id of ['finder-hours','finder-public']) $(id).addEventListener('change',()=>{optionsForCurrentFilters();if(hasRun)runFinder();});
+    river.addEventListener('change',()=>{if(hasRun)runFinder();});
     more.addEventListener('click', () => { if(hasRun) paint(); });
   }
 

@@ -136,3 +136,22 @@ test('a bent channel trace follows the traversed river vertices and clips each d
   assert.equal(P.selectedGeometry(straight,a,b,entry,entry.legs[0]),null);
   assert.equal(Object.keys(geometryShards({},null)).length,32);
 });
+
+test('regional discovery uses the put-in, retains uncertain areas statewide and composes filters',()=>{
+  const cases=[['Ironwood',46.45,-90.15,'up-west'],['Marquette',46.54,-87.4,'up-central'],['Sault',46.49,-84.35,'up-east'],['Menominee',45.11,-87.61,'up-central'],['Grayling',44.66,-84.71,'north-east'],['Traverse City',44.76,-85.62,'north-west'],['Grand Rapids',42.99,-85.67,'central-west'],['Bay City',43.59,-83.89,'central-east'],['Kalamazoo',42.29,-85.59,'south-west'],['Detroit',42.33,-83.05,'south-east'],['Straits',45.81,-84.73,null]];
+  for(const [name,lat,lon,expected] of cases) assert.equal(P.regionFor({lat,lon}),expected,name);
+  assert.equal(P.regionFor({lat:null,lon:-84}),null);
+  assert.equal(P.regionFor({lat:43,lon:-100}),null);
+  assert.equal(P.REGIONS.length,9);
+  const a={id:'A',lat:44.66,lon:-84.71,water:{name:'Au Sable River'},publicAccess:'yes'};
+  const b={id:'B',lat:44.67,lon:-84.6,publicAccess:'yes'};
+  const c={id:'C',lat:44.66,lon:-84.9,publicAccess:'unknown'};
+  const d={id:'D',lat:45.81,lon:-84.73,water:{name:'Straits fixture'},publicAccess:'yes'};
+  const e={id:'E',lat:45.82,lon:-84.72,publicAccess:'yes'};
+  const input={sitesById:{A:a,B:b,C:c,D:d,E:e},floats:{A:{legs:[{to:'B',km:6},{to:'C',km:10}]},D:{legs:[{to:'E',km:2}]}},hours:2};
+  assert.deepEqual(P.discoverFloats(input).map(x=>x.to.id),['B','E']);
+  assert.deepEqual(P.discoverFloats({...input,region:'north-east'}).map(x=>x.to.id),['B']);
+  assert.equal(P.discoverFloats({...input,region:'north-west'}).length,0,'destination does not assign region');
+  assert.equal(P.discoverFloats({...input,publicOnly:false,hours:4,region:'north-east'})[0].toRegion,'north-west');
+  assert.equal(P.discoverFloats({...input,river:'Not a river'}).length,0);
+});
