@@ -38,7 +38,9 @@
     "M-10": "one existing location enhancement",
     "M-11": "G-115 /soo-locks/ seasonal dates alongside the next ship, preserving the live answer",
     "M-12": "G-121 /great-lakes-freighter-winter-layup/ dated berth decisions",
-    "M-13": "G-122 /duluth-canal-park/ schedule, camera and next passage"
+    "M-13": "G-122 /duluth-canal-park/ schedule, camera and next passage",
+    "M-14": "G-132 /detroit-river-freighters/ summer direction and viewpoint",
+    "M-15": "G-133 /marquette-ore-dock/ fall dock status and daylight"
   },
   "patterns": [
     {
@@ -177,7 +179,9 @@
         "M-10",
         "M-11",
         "M-12",
-        "M-13"
+        "M-13",
+        "M-14",
+        "M-15"
       ]
     },
     {

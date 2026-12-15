@@ -1,5 +1,5 @@
 "use strict";
-const {detroitDay}=require("../growth-next.cjs");
+const {detroitDay,windows}=require("../growth-next.cjs");
 function planProgram(p,registry,rules,research,history,execution,baseline,exists,context=null,now=Date.now()){
  const errors=[],check=(ok,msg)=>{if(!ok)errors.push(msg)},arr=x=>Array.isArray(x)?x:[],str=x=>typeof x==="string"&&x.trim().length>0,integer=(x,min,max)=>Number.isInteger(x)&&x>=min&&x<=max,sha=x=>typeof x==="string"&&/^[a-f0-9]{40}$/.test(x),date=x=>typeof x==="string"&&/^\d{4}-\d\d-\d\d$/.test(x)&&Number.isFinite(Date.parse(x))&&new Date(Date.parse(x)).toISOString().slice(0,10)===x;
  const unique=(xs,label)=>{const s=new Set();for(const x of xs){check(str(x)&&!s.has(x),"Invalid/duplicate "+label+" "+x);s.add(x)}return s};
@@ -76,7 +76,7 @@ function planProgram(p,registry,rules,research,history,execution,baseline,exists
   if(new Set(open.map(x=>x.number)).size!==open.length||new Set(open.filter(x=>x.itemId).map(x=>x.itemId)).size!==open.filter(x=>x.itemId).length)contextValid=false;
  }
  const completed=id=>byId.get(id)?.state==="done"&&lastByItem.get(id)?.phase==="done"&&arr(lastByItem.get(id)?.evidence).length>0;
- const month=Number(detroitDay(now).slice(5,7));
+ const seasons=new Map(windows(detroitDay(now)).filter(t=>t.maritime).map(t=>[t.maritime,t]));
  const dispositions=[];
  for(const q of queue){
   const cp=lastByItem.get(q.id),active=open.find(x=>x.itemId===q.id),why=[];
@@ -100,8 +100,8 @@ function planProgram(p,registry,rules,research,history,execution,baseline,exists
    else dispositions.push({id:q.id,state:"hold",reasons:why,priority:0,checkpoint:cp||null});
    continue;
   }
-  if(q.id==="M-12" && ![12,1,2].includes(month) &&
-     !(contextValid && arr(context.investmentOrder).includes(q.id)))why.push("outside winter layup window");
+  if(seasons.get(q.id)?.eligible===false &&
+     !(contextValid && arr(context.investmentOrder).includes(q.id)))why.push("outside seasonal preparation window");
   if(q.state!=="ready"&&!why.length)why.push("not ready");
   if(contextValid&&open.length>=context.prCap)why.push("PR cap reached");
   dispositions.push({id:q.id,state:why.length?"hold":contextValid?"eligible":"advisory",reasons:why,priority:why.length?0:q.impact*q.confidence/q.effort,priorityBand:bands[bandByItem.get(q.id)]?.id,scope:rules.scopes[q.id]});
@@ -116,9 +116,9 @@ function planProgram(p,registry,rules,research,history,execution,baseline,exists
  // These are preparation priorities. Never infer local vessel conditions.
  const seasonal=item=>{
   if(item.id==="M-01")return -2; // Restore shared arrival contract first if it reopens.
-  if(item.id==="M-12")return [12,1].includes(month)?-1:1;
-  if(item.id==="M-13")return [2,3].includes(month)?-1:0;
-  return 0;
+  const timing=seasons.get(item.id);
+  if(timing?.closing)return 1;
+  return timing?.inFocus?-1:0;
  };
  const ranked=dispositions.filter(x=>["resume","reconcile","eligible","advisory"].includes(x.state))
   .sort((a,b)=>rank(a)-rank(b)||bandByItem.get(a.id)-bandByItem.get(b.id)||
