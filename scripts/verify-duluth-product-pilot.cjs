@@ -24,7 +24,7 @@ const server=http.createServer(async(req,res)=>{
    return res.end(JSON.stringify(mode==='failed'?{ok:false}:fixture()));
   }
   if(u.pathname.startsWith('/api/')||u.pathname.startsWith('/_vercel/')){res.writeHead(404);return res.end();}
-  const name=u.pathname==='/duluth-canal-park/'?'/duluth-canal-park/index.html':u.pathname;
+  const name=['/duluth-canal-park/','/great-lakes-freighter-tracking/'].includes(u.pathname)?u.pathname+'index.html':u.pathname;
   const file=path.resolve(root,'.'+name);
   if(!file.startsWith(root+path.sep)){res.writeHead(403);return res.end();}
   const data=await fs.promises.readFile(file).catch(()=>null);
@@ -74,6 +74,18 @@ async function main(){
    assert.equal(await page.locator('.watch-spot-marker').count(),3);
    await page.locator('.camera-network-marker').first().waitFor();
    await overflow(page);
+   const save=page.locator('#saveDuluthShip');
+   assert.equal(await page.locator('#cameraPlayer iframe').count(),0);
+   assert.equal(await page.locator('.watch-shortcuts a').count(),3);
+   assert.equal(await page.locator('.watch-shortcuts a').last().getAttribute('href'),'/great-lakes-freighter-tracking/#my-ships');
+   assert.match(await page.locator('#watchPick .arrival-time').innerText(),/ CT$/);
+   assert.match(await page.locator('#watchPick .arrival-detail').innerText(),/AIS report .* CT/);
+   assert.ok(await page.locator('#watchPick .arrival-time').evaluate(el=>el.getBoundingClientRect().bottom<=844));
+   assert.ok(await save.evaluate(el=>el.getBoundingClientRect().bottom<=844),'ship save on first screen at '+width);
+   await screenshot(page,'duluth-watch-'+width);
+   await save.click();
+   assert.equal(await save.getAttribute('aria-pressed'),'true');
+   assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('ciz:soo-locks:ships:v1'))[0].id),'QA FIXTURE 1');
    await page.locator('#watchPick').getByRole('button',{name:'Locate this ship'}).click();
    await page.locator('.leaflet-popup-content').getByText('AIS type: Freighter / cargo',{exact:true}).waitFor();
    assert.match(await page.locator('.leaflet-popup-content').innerText(),/Arrival planning window/);
@@ -139,6 +151,13 @@ async function main(){
     mode='reports';await page.locator('#refreshVessels').click();
     await page.locator('.ship-map-marker.is-selected').waitFor();
     assert.equal(await page.locator('#watchPick .arrival-time').count(),1);
+    assert.equal(await save.getAttribute('aria-pressed'),'true');
+    const tracker=await ctx.newPage();
+    await tracker.goto(new URL(await page.locator('.watch-shortcuts a').last().getAttribute('href'),url).href,{waitUntil:'domcontentloaded'});
+    await tracker.locator('#my-ships[open] #fleet-list').filter({hasText:'QA FIXTURE 1'}).waitFor({timeout:8000});
+    await tracker.close();
+    await save.click();
+    assert.equal(await page.evaluate(()=>localStorage.getItem('ciz:soo-locks:ships:v1')),null);
     assert.equal(await page.locator('#focusNext').isDisabled(),false);
    }
    report.cases.push({width,result:'PASS',tiles:width===390?'live OSM':'fixture',markerCount:4});
@@ -165,7 +184,37 @@ async function main(){
   await p.goto(url,{waitUntil:'domcontentloaded'});
   await p.getByText('Map could not load. Live vessel details remain available above.',{exact:true}).waitFor();
   assert.match(await p.locator('#watchPick').innerText(),/QA FIXTURE 1/);
+  assert.equal(await p.locator('#cameraPlayer iframe').count(),0);
+  await p.locator('#watchPick').getByRole('button',{name:'Open live camera'}).click();
+  const player=p.locator('#cameraPlayer iframe');
+  assert.match(await player.getAttribute('src'),/youtube-nocookie\.com\/embed\/HPS48TMmNag/);
+  assert.ok(await p.locator('#cameraOnMap').isDisabled());
+  await p.locator('.camera-tab[data-camera-id="lodge"]').click();
+  assert.match(await player.getAttribute('src'),/H6cm5Hf-yFY/);
+  mode='failed';await p.locator('#refreshVessels').click();
+  await p.locator('#watchPick .stale-warning').waitFor();
+  assert.equal(await p.locator('#saveDuluthShip').count(),0);
+  await p.locator('.watch-shortcuts a[href="#cameraMonitor"]').click();
+  assert.match(await player.getAttribute('src'),/HPS48TMmNag/);
+  assert.ok(await p.locator('.watch-shortcuts a[href="https://harborlookout.com/"]').isVisible());
+  mode='reports';
+  await p.evaluate(()=>{
+   const store=CizMemory.createSavedList({key:'ciz:soo-locks:ships:v1',maxItems:8,maxIdLength:64,normalizeId:SooWatchlist.normalizeShipName});
+   for(let i=1;i<=8;i++)store.save('KEEP '+i,new Date().toISOString());
+  });
+  await p.reload({waitUntil:'domcontentloaded'});
+  await p.locator('#saveDuluthShip').click();
+  assert.match(await p.locator('.ship-feedback').innerText(),/eight spots are full/);
+  assert.equal(await p.evaluate(()=>JSON.parse(localStorage.getItem('ciz:soo-locks:ships:v1')).filter(x=>x.id.startsWith('KEEP ')).length),8);
   await noMap.close();
+  const blocked=await context(390,{noLeaflet:true});
+  await blocked.addInitScript(()=>Object.defineProperty(window,'localStorage',{get(){throw Error('unavailable');}}));
+  const temp=await blocked.newPage();
+  await temp.goto(url,{waitUntil:'domcontentloaded'});
+  await temp.locator('#saveDuluthShip').click();
+  assert.match(await temp.locator('.ship-feedback').innerText(),/only to this tab/);
+  assert.equal(await temp.locator('#saveDuluthShip').getAttribute('aria-pressed'),'true');
+  await blocked.close();
   const noJs=await context(390,{js:false}),q=await noJs.newPage();
   await q.goto(url,{waitUntil:'domcontentloaded'});
   assert.ok(await q.locator('noscript .harbor-noscript').isVisible());
