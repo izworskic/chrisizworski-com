@@ -55,7 +55,9 @@ for(const partial of [false,true]){
   const minus=tp.locator('.leaflet-control-zoom-out');
   for(let i=0;i<20;i++){if(await minus.getAttribute('aria-disabled')==='true')break;await minus.click();await tp.waitForFunction(()=>document.querySelector('#map-status').textContent.startsWith('CARTO base map'));}
   assert.equal(await minus.getAttribute('aria-disabled'),'true','minimum world zoom reached');
-  assert.equal(await tp.locator('#map-status').evaluate(el=>el.textContent.startsWith('CARTO base map')),true);
+  // Zoom-out is disabled before the final viewport's tiles finish decoding.
+   await tp.waitForFunction(()=>document.querySelector('#map-status').textContent.startsWith('CARTO base map'));
+   assert.ok(await tp.locator('#harbor-map .leaflet-tile-loaded').count()>0);
   console.log('PASS: world zoom does not require invalid polar tile rows');
  }
  await tc.close();
