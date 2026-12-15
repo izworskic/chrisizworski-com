@@ -146,6 +146,37 @@
     return {state: state, best: best, hours: rows, goodShare: good.length / known.length};
   }
 
+  // The rest of a night from now (the hour in progress counts).
+  function remaining(n, nowMs) {
+    var copy = {}; for (var k in n) copy[k] = n[k];
+    copy.hours = n.hours.filter(function (h) { return h.ms + HOUR > nowMs; });
+    return copy;
+  }
+
+  // The next `days` nights from this evening: light, the hours the moon is up in the dark
+  // (sun below the horizon), the sky verdict where the forecast reaches, and a score that
+  // favors a bright moon in clear sky. The best night is the highest score with a forecast.
+  function outlook(nowMs, lat, lon, cover, days) {
+    var first = night(nowMs, lat, lon), out = [];
+    for (var i = 0; i < (days || 7); i++) {
+      var n = i === 0 ? first : night(first.sunset + i * DAY + 2 * HOUR, lat, lon);
+      var v = verdict(i === 0 ? remaining(n, nowMs) : n, cover);
+      var up = v.hours || [];
+      var known = up.filter(function (r) { return r.cover != null; });
+      var goodHours = known.reduce(function (a, r) { return a + (r.sky === 'clear' ? 1 : r.sky === 'partly' ? 0.6 : r.sky === 'mostly-cloudy' ? 0.15 : 0); }, 0);
+      var covered = up.length > 0 && known.length >= Math.min(up.length, 3) && known.length >= up.length * 0.6;
+      out.push({
+        night: n, verdict: v, upHours: up.length,
+        upFrom: up.length ? Math.max(n.sunset, n.moonrise != null && n.moonrise > n.sunset - 12 * HOUR && n.moonrise < n.sunrise ? n.moonrise : n.sunset) : null,
+        upTo: up.length ? Math.min(n.sunrise, n.moonset != null && n.moonset > n.sunset && n.moonset < n.sunrise ? n.moonset : n.sunrise) : null,
+        forecast: covered, score: covered ? (n.lit / 100) * Math.min(goodHours, 4) : null
+      });
+    }
+    var best = null;
+    out.forEach(function (o) { if (o.score != null && o.score > 0.5 && (!best || o.score > best.score + 0.05)) best = o; });
+    return {nights: out, best: best};
+  }
+
   // Nearest station with odds within maxKm.
   function nearestStation(stations, lat, lon, maxKm) {
     var best = null, bestKm = Infinity, R = 6371, rad = Math.PI / 180;
@@ -161,6 +192,6 @@
   return {
     HOUR: HOUR, DAY: DAY, SUPERMOON_KM: SUPERMOON_KM,
     localParts: localParts, compass: compass, moonName: moonName, fullMoons: fullMoons, lunarEclipses: lunarEclipses,
-    night: night, position: position, expandSeries: expandSeries, sky: sky, verdict: verdict, nearestStation: nearestStation
+    night: night, remaining: remaining, outlook: outlook, position: position, expandSeries: expandSeries, sky: sky, verdict: verdict, nearestStation: nearestStation
   };
 });
