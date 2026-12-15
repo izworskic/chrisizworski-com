@@ -359,3 +359,17 @@ td.in{font-size:var(--v-type-18)}
 .my-towns .my-town[aria-pressed="true"]{background:var(--snow);color:#fff}
 .my-towns .linkish{font-size:.82rem;margin-left:.2rem}
 .since-last{margin:0 0 .6rem!important;padding:.55rem .75rem;border-left:4px solid var(--snow);background:rgba(255,255,255,.7);font-weight:700;font-size:.92rem;line-height:1.4}
+
+.town-ski{margin-top:.8rem;border-top:2px solid var(--ice);padding-top:.6rem}
+.town-ski p,.town-ski small{display:block;font-size:.85rem;line-height:1.4;color:var(--muted)}
+.town-ski a{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:48px;margin:.5rem 0;padding:.55rem .7rem;border:1px solid #b7cfdc;border-radius:8px;background:#f1f8fc;color:#124663;font-size:.97rem;font-weight:750;line-height:1.35;text-decoration:none}
+.town-ski a span:first-child{overflow-wrap:anywhere}
+.town-ski a span:last-child{white-space:nowrap;font-size:.85rem}
+.town-ski a small{font-size:.75rem;font-weight:600}
+.town-ski a:is(:hover,:focus-visible){background:#dceef9;text-decoration:underline;outline:2px solid var(--ice);outline-offset:2px}
+
+.town-jump{display:none}
+@media(max-width:800px){
+  .town-jump{display:inline-flex;align-items:center;min-height:44px;font-weight:700;font-size:.98rem}
+  #townSearch{scroll-margin-top:10rem}
+}
