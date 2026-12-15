@@ -156,8 +156,8 @@ test("Welland preserves the live AIS, map, viewing, analytics and Chris identity
   const sitemap = read("public/sitemap.xml");
   const routeBlock = sitemap.split(/(?=<url>)/).find(block => block.includes("<loc>" + canonical + "</loc>"));
   assert.ok(routeBlock, "canonical sitemap entry exists");
-  assert.ok(routeBlock.includes("<lastmod>2026-12-11</lastmod>"), "canonical lastmod matches page update");
+  assert.ok(routeBlock.includes("<lastmod>2026-12-15</lastmod>"), "canonical lastmod matches page update");
   const pageSchema = JSON.parse(html.slice(html.indexOf('<script type="application/ld+json">') + '<script type="application/ld+json">'.length, html.indexOf("</script>", html.indexOf('<script type="application/ld+json">'))));
   const webPage = pageSchema["@graph"].find(item => item["@type"] === "WebPage");
-  assert.equal(webPage.dateModified, "2026-12-11");
+  assert.equal(webPage.dateModified, "2026-12-15");
 });
