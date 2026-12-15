@@ -31,5 +31,36 @@ function compareFixes(earlier,later){
  if(miles===null||miles/(ms/3600000)>40)return null;
  return {minutes:ms/60000,miles};
 }
-return Object.freeze({...E,viewpoints,watchPlan,distanceMiles,viewpointDistances,compareFixes});
+// NOAA Coast Pilot 6 Ch 11: bridge table, Dec 13 2026, p416; facility table July 12 2026, p413.
+// Approximate structure/facility reference points, not surveyed berth polygons or routes.
+const dms=(d,m,s)=>d+m/60+s/3600;
+const bridgeRows=[
+ ['tower','Leo Frigo / Tower Drive',0.41,'Fixed',32,0,0,27],
+ ['rail-lower','Lower railroad bridge',1.03,'Swing',31,28,0,38],
+ ['main','Ray Nitschke / Main Street',1.58,'Bascule',31,6,0,55],
+ ['walnut','Bart Starr / Walnut Street',1.81,'Bascule',30,54,1,5],
+ ['mason','Tilleman / Mason Street',2.27,'Bascule',30,31,1,17],
+ ['rail-upper','Upper railroad bridge',3.31,'Swing',29,38,1,26]
+];
+const facilityRows=[
+ ['sanimax','Sanimax','Animal by-product processing',31,31,0,40],
+ ['graymont','Graymont','Limestone',31,23,0,43],
+ ['kk','KK Integrated Logistics','General and project cargo',31,11,0,52],
+ ['reiss','C. Reiss','Dry bulk',30,24,1,24],
+ ['gp','Georgia-Pacific','Paper manufacturing and distribution',29,27,1,52]
+];
+const bridges=Object.freeze(bridgeRows.map(([id,name,mile,type,lm,ls,om,os])=>Object.freeze({id,name,mile,type,kind:'bridge',lat:dms(44,lm,ls),lon:-dms(88,om,os)})));
+const facilities=Object.freeze(facilityRows.map(([id,name,cargo,lm,ls,om,os])=>Object.freeze({id,name,cargo,kind:'facility',lat:dms(44,lm,ls),lon:-dms(88,om,os)})));
+const references=Object.freeze([...bridges,...facilities]);
+function referenceComparison(result,id,previous=new Map()){
+ const ref=references.find(x=>x.id===id);if(!ref)return null;
+ const known=['reports','no-qualifying-reports'].includes(result?.state);
+ const rows=known?result.groups.river.filter(v=>v.zone==='river').map(v=>{
+  const miles=distanceMiles(v,ref),old=previous.get(v.mmsi),pair=old?.zone==='river'?compareFixes(old,v):null,oldMiles=pair?distanceMiles(old,ref):null;
+  const delta=oldMiles===null||miles===null?null:miles-oldMiles;
+  return {v,miles,change:delta===null?null:Math.abs(delta)<0.05?'similar':delta<0?'closer':'farther',minutes:pair?.minutes??null};
+ }).filter(x=>x.miles!==null).sort((a,b)=>a.miles-b.miles||a.v.mmsi.localeCompare(b.v.mmsi)):[];
+ return {ref,known,rows,nearest:rows[0]||null};
+}
+return Object.freeze({...E,viewpoints,watchPlan,distanceMiles,viewpointDistances,compareFixes,bridges,facilities,references,referenceComparison});
 });
