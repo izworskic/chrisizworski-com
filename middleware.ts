@@ -412,11 +412,6 @@ export default async function middleware(request: Request) {
     return Response.redirect(url, 308);
   }
 
-  if (url.pathname === PLATTE_CRANE_PATH) {
-    url.pathname = `${PLATTE_CRANE_PATH}/`;
-    return Response.redirect(url, 308);
-  }
-
   if (url.pathname === FORT_MADISON_PATH) {
     url.pathname = `${FORT_MADISON_PATH}/`;
     return Response.redirect(url, 308);
@@ -448,7 +443,10 @@ export default async function middleware(request: Request) {
     return fetch(new Request(upstream, request));
   }
 
-  if (url.pathname.startsWith(`${PLATTE_CRANE_PATH}/`)) {
+  // The page declares the slashless public URL. Its Next.js origin serves the
+  // slash form. Keep that distinction internal and preserve existing slash links.
+  if (url.pathname === PLATTE_CRANE_PATH || url.pathname.startsWith(`${PLATTE_CRANE_PATH}/`)) {
+    if (url.pathname === PLATTE_CRANE_PATH) url.pathname += '/';
     const upstream = new URL(`${url.pathname}${url.search}`, PLATTE_CRANE_UPSTREAM);
     return withNetworkAds(await fetch(new Request(upstream, request)), request);
   }
