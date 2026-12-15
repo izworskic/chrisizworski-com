@@ -11,7 +11,13 @@ test('every guide card carries the specific tomato, not a generic catalog or ano
 });
 test('canonical, title and measurement integration remain stable',()=>{
  assert.match(html,/<title>Best Heirloom Tomatoes for Michigan \| Chris Izworski<\/title>/);assert.match(html,/rel="canonical" href="https:\/\/chrisizworski.com\/heirloom-tomatoes-michigan\/"/);assert.match(html,/data-analytics-page="heirloom-tomatoes-michigan"/);assert.match(html,/src="\/assets\/tool-engagement.js"/);
- const s=read('public/sitemap.xml');assert.match(s,/<loc>https:\/\/chrisizworski.com\/heirloom-tomatoes-michigan\/<\/loc>\s*<lastmod>2026-12-09<\/lastmod>/);
+ const schema=JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]);
+ const guide=schema['@graph'].find(item=>item['@type']==='Article');
+ assert.match(guide.dateModified,/^\d{4}-\d{2}-\d{2}$/);
+ assert.ok(guide.dateModified>='2026-12-15','The shared garden navigation update must be reflected in the article date');
+ const entry=read('public/sitemap.xml').match(/<loc>https:\/\/chrisizworski\.com\/heirloom-tomatoes-michigan\/<\/loc>\s*<lastmod>([^<]+)<\/lastmod>/);
+ assert.ok(entry,'The canonical tomato guide needs a sitemap lastmod');
+ assert.equal(entry[1],guide.dateModified);
  const j=JSON.parse(read('benchmarks/tool-network-registry.json'));assert.ok(j.tools.some(t=>t.id==='heirloom-tomatoes-michigan'));assert.equal(j.relationships.filter(e=>e.from==='heirloom-tomatoes-michigan'&&e.to==='seed-finder').length,1);
 });
 test('existing click tracker emits symbolic destination and placement, not raw variety query',()=>{

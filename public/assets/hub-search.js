@@ -133,7 +133,7 @@
     const correction=E.suggest(q,docs);
     if(sel.mode==='none'){
       status.textContent='No '+adapter.noun[1]+' match '+quoted+'.';
-      actions.append(el('p','hub-search-tip','Try a place (Zion, Mackinac), an activity (ice fishing, birding) or a month or season (December, winter).'));
+      actions.append(el('p','hub-search-tip',input.dataset.searchTip||'Try a place (Zion, Mackinac), an activity (ice fishing, birding) or a month or season (December, winter).'));
     }else if(sel.mode==='partial'){
       status.textContent='Nothing matches every word in '+quoted+'. Closest '+adapter.noun[1]+':';
     }else if(correction){
