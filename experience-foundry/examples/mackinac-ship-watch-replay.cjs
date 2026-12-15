@@ -7,14 +7,14 @@ const arg = process.argv.indexOf('--source-root'); if (arg < 0 || !process.argv[
 const source = path.resolve(process.argv[arg + 1], 'public');
 const route = '/mackinac-bridge-ship-watch/';
 const now = Date.parse('2026-07-15T15:00:00Z');
-const v = (mmsi, name, lat, lon, o = {}) => ({mmsi, name, lat, lon, seen: new Date(now - 3 * 60000).toISOString(), speedKnots: 11, course: 95, shipType: 70, lengthMeters: 194, source: 'fixture', destination: 'TEST DESTINATION', ...o});
+const v = (mmsi, name, lat, lon, o = {}) => ({mmsi, name, lat, lon, seen: new Date(now - 3 * 60000).toISOString(), speedKnots: 11, course: 95, shipType: 70, lengthMeters: 194, source: 'aishub', destination: 'TEST DESTINATION', ...o});
 const eastbound = v('123456789', 'TEST EASTBOUND', 45.80, -84.95);
 const ferry = v('345678901', 'TEST FERRY', 45.84, -84.65, {shipType: 60, speedKnots: 20});
 const cases = [], add = (id, passed, observed) => cases.push({id, passed: Boolean(passed), observed: JSON.stringify(observed)});
 const types = {'.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.mjs': 'text/javascript', '.json': 'application/json'};
 const server = http.createServer((req, res) => {
   const u = new URL(req.url, 'http://local');
-  if (u.pathname === '/api/freighter-ais') { res.setHeader('content-type', 'application/json'); return res.end(JSON.stringify({ok: true, displayPolicy: 'authorized-ship-watch-v1', checkedAt: new Date(now).toISOString(), vessels: [eastbound, ferry], attribution: [{source: 'fixture', credit: 'TEST FIXTURE ONLY'}]})); }
+  if (u.pathname === '/api/freighter-ais') { res.setHeader('content-type', 'application/json'); return res.end(JSON.stringify({ok: true, displayPolicy: 'authorized-ship-watch-v1', checkedAt: new Date(now).toISOString(), vessels: [eastbound, ferry], attribution: [{source: 'aishub', credit: 'TEST FIXTURE ONLY'}]})); }
   if (u.pathname.startsWith('/api/')) return res.writeHead(503, {'content-type': 'application/json'}).end('{}');
   let file = path.resolve(source, '.' + u.pathname); if (!file.startsWith(source + path.sep)) return res.writeHead(403).end();
   try { if (fs.statSync(file).isDirectory()) file = path.join(file, 'index.html'); res.setHeader('content-type', types[path.extname(file)] || 'application/octet-stream'); res.end(fs.readFileSync(file)); }
@@ -29,10 +29,11 @@ const server = http.createServer((req, res) => {
     const page = await context.newPage(); page.setDefaultTimeout(3500); const errors = []; page.on('pageerror', e => errors.push(e.message));
     await page.clock.install({time: new Date(now)});
     const response = await page.goto(base + route); const exists = response && response.ok();
-    let answer = '', mapNext = false, duplicate = 0, ferryShown = 0, selected = false;
+    let answer = '', mapNext = false, duplicate = 0, ferryShown = 0, selected = false, planCount = false;
     if (exists) {
       await page.waitForLoadState('networkidle'); await page.clock.runFor(1500);
       answer = await page.locator('#span-now').innerText();
+      planCount = (await page.locator('#plan-west').innerText()) === '1' && (await page.locator('.plan-window').count()) === 0;
       mapNext = await page.locator('#span-now').evaluate(el => el.nextElementSibling?.id === 'live-map');
       duplicate = await page.locator('#straits-strip, #strip-ships, #strip-list').count();
       ferryShown = await page.locator('#span-now').filter({hasText: 'TEST FERRY'}).count();
@@ -41,7 +42,7 @@ const server = http.createServer((req, res) => {
       if (await show.count()) { await show.click(); await page.clock.runFor(300); selected = (await page.locator('#live-inspector').innerText()).includes('TEST EASTBOUND') && await page.locator('.live-vessel-marker[title="TEST EASTBOUND"]').isVisible(); }
     }
     add('approach-answer', /TEST EASTBOUND is 10\.\d mi west of the bridge, heading for it/.test(answer) && /on to Lake Huron/.test(answer), {page: !!exists, namesShip: /TEST EASTBOUND/.test(answer)});
-    add('map-follows-answer', mapNext && duplicate === 0 && ferryShown === 0, {mapNext, duplicate, ferryShown});
+    add('map-follows-answer', mapNext && duplicate === 0 && ferryShown === 0 && planCount, {mapNext, duplicate, ferryShown, planCount});
     add('dedicated-map-selection', selected, {selected});
     assert.deepEqual(errors, []); await context.close();
     const staticContext = await browser.newContext({javaScriptEnabled: false}); await staticContext.route('**/*', r => new URL(r.request().url()).origin === base ? r.continue() : r.abort());
