@@ -1,0 +1,73 @@
+name: Hawaii GFS profile
+
+# Every 3 hours, sample NOAA's GFS 0.25 degree forecast at Hawaii summit points (Haleakala, Maunakea)
+# with the sampler that lives in izworskic/national-outdoor-core, and publish one small JSON file as a
+# release asset of this repo. The Haleakala sunrise and Mauna Kea Tonight APIs in national-outdoor-core
+# read it (lib/hawaii-gfs.mjs). It runs here because scheduled workflows fire in this repo and have
+# never fired in national-outdoor-core. A release asset, not a commit: no Vercel build, no push to main.
+on:
+  schedule:
+    - cron: "41 */3 * * *"
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/hawaii-gfs-profile.yml
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: hawaii-gfs-profile
+  cancel-in-progress: false
+
+env:
+  RELEASE_TAG: hawaii-gfs-profile
+  ASSET: hawaii-gfs-profile.json
+
+jobs:
+  publish:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Check out the sampler (national-outdoor-core, public)
+        uses: actions/checkout@v4
+        with:
+          repository: izworskic/national-outdoor-core
+          ref: main
+          path: core
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install the GRIB decoder
+        run: python -m pip install --disable-pip-version-check eccodes==2.50.0 "numpy>=2,<3"
+      - name: List the forecast times needed
+        working-directory: core
+        run: node scripts/hawaii-gfs/targets.mjs > "$RUNNER_TEMP/targets.json"
+      - name: Sample GFS
+        working-directory: core
+        run: |
+          mkdir -p "$RUNNER_TEMP/out"
+          python scripts/hawaii-gfs/build_profile.py "$RUNNER_TEMP/targets.json" "$RUNNER_TEMP/out/${ASSET}" | tee "$RUNNER_TEMP/build.json"
+      - name: Check the file the APIs will read
+        working-directory: core
+        run: HAWAII_GFS_FILE="$RUNNER_TEMP/out/${ASSET}" node scripts/hawaii-gfs/check-file.mjs
+      - name: Publish to this repo's release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if ! gh release view "$RELEASE_TAG" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release create "$RELEASE_TAG" -R "$GITHUB_REPOSITORY" --prerelease --latest=false \
+              --title "Hawaii GFS profile (auto-updated data)" \
+              --notes "Data file for the Haleakala sunrise and Mauna Kea Tonight tools, replaced every 3 hours by .github/workflows/hawaii-gfs-profile.yml. NOAA GFS 0.25 degree forecast, public domain."
+          fi
+          gh release upload "$RELEASE_TAG" "$RUNNER_TEMP/out/${ASSET}" -R "$GITHUB_REPOSITORY" --clobber
+      - name: Summary
+        if: always()
+        run: |
+          echo '### Hawaii GFS profile' >> "$GITHUB_STEP_SUMMARY"
+          cat "$RUNNER_TEMP/build.json" >> "$GITHUB_STEP_SUMMARY" 2>/dev/null || echo 'no build output' >> "$GITHUB_STEP_SUMMARY"
