@@ -1,11 +1,11 @@
 {
   "schema": 1,
-  "checkedAt": "2026-12-08T00:37:34.168Z",
+  "checkedAt": "2026-12-15T08:47:39.717Z",
   "seasonYear": 2027,
   "counts": {
-    "season": 21,
+    "season": 23,
     "blocked": 4,
-    "reachable": 5
+    "reachable": 3
   },
   "results": {
     "baker-creek": {
@@ -129,8 +129,8 @@
       "status": 200
     },
     "select-seeds": {
-      "state": "reachable",
-      "reason": "loads",
+      "state": "season",
+      "reason": "names 2027",
       "status": 200
     },
     "prairie-moon": {
@@ -154,8 +154,8 @@
       "status": 403
     },
     "nichols": {
-      "state": "reachable",
-      "reason": "loads",
+      "state": "season",
+      "reason": "names 2027",
       "status": 200
     }
   }
