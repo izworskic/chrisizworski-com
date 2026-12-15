@@ -43,9 +43,23 @@ const ship=(id,point,now,age=2*60000,type=70)=>({mmsi:String(366000000+id),name:
   await expect(/Lock 7 is the only/);
   assert.equal(await choice.innerText(),'Compare Lock 7');
   await page.locator('#shoreComparison').screenshot({path:out+'/single-'+width+'.png'});
+  // Verify the result in the viewport. A matching URL alone can still leave the map off screen.
+  const jumpToMap=async selector=>{
+   await page.locator(selector).focus();
+   await page.keyboard.press('Enter');
+   await page.waitForFunction(()=>{
+    const rect=document.getElementById('shipMap').getBoundingClientRect();
+    return location.hash==='#canal-map' && document.activeElement.id==='canal-map' &&
+      rect.top>=0 && rect.top+Math.min(rect.height,innerHeight/2)<=innerHeight;
+   },null,{timeout:5000});
+  };
+  await jumpToMap('.hero a.primary');
+  await page.screenshot({path:out+'/map-landing-'+width+'.png'});
   await choice.focus();await page.keyboard.press('Enter');
   assert.equal(await page.locator('[data-spot="7"]').getAttribute('aria-pressed'),'true');
   assert.equal(await choice.isHidden(),true);
+  await jumpToMap('.lock-section__return');
+  assert.equal(await page.locator('[data-spot="7"]').getAttribute('aria-pressed'),'true');
   await page.locator('[data-spot="3"]').click();
   assert.equal(await choice.innerText(),'Compare Lock 7');
   await refresh('multiple');await expect(/Lock 3, Lock 8/);
@@ -68,6 +82,9 @@ const ship=(id,point,now,age=2*60000,type=70)=>({mmsi:String(366000000+id),name:
  const context=await browser.newContext({javaScriptEnabled:false,viewport:{width:390,height:900}}),page=await context.newPage();
  await page.goto(base+'/welland-canal/',{waitUntil:'domcontentloaded'});
  assert.equal(await page.locator('#shoreComparison').isHidden(),true);
+ await page.locator('.hero a.primary').click();
+ assert.equal(await page.locator('#canal-map a[href="#ship-schedule"]').isVisible(),true);
+ assert.equal(await page.locator('#canal-map a[href="#watch-spots"]').isVisible(),true);
  for(const id of ['3','7','8']){const link=page.locator('[data-shore-spot-google="'+id+'"]');assert.equal(await link.isVisible(),true);assert.match(await link.getAttribute('href'),/google\.com\/maps\/search/);}
  await context.close();
  console.log('Welland viewing comparison fixture browser acceptance complete. External tiles, live AIS and public deployment not tested.');

@@ -486,3 +486,16 @@ test('All lock choices share a below-map briefing with continuous navigation',()
  assert.ok(css.includes('width:29px;height:29px'));
  assert.ok(js.includes('const hit=44'));
 });
+
+test('Welland map shortcuts reach the lock picker beside the map, preserving older section links',()=>{
+  const html=require('node:fs').readFileSync(require('node:path').join(__dirname,'../public/welland-canal/index.html'),'utf8');
+  const links=[...html.matchAll(/<a\b[^>]*href="(#[^"]+)"[^>]*>([^<]+)<\/a>/g)];
+  for(const label of ['Skip to canal map','Explore the ship map ↓','Live ships','Return to map and choose any numbered lock ↑','Welland Canal live ship map','Check recent ship positions ↑']){
+    assert.equal(links.find(m=>m[2]===label)?.[1],'#canal-map',label);
+  }
+  assert.equal(html.split('id="canal-map"').length,2);
+  assert.match(html,/<div class="lock-quick-select" id="canal-map" tabindex="-1"/);
+  assert.ok(html.indexOf('id="canal-map"')>html.indexOf('id="shoreWatch"'));
+  assert.ok(html.indexOf('id="canal-map"')<html.indexOf('id="lockRail"'));
+  assert.ok(html.includes('id="ship-watch"')&&html.includes('id="main"'));
+});
