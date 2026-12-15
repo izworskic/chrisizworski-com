@@ -9,6 +9,10 @@
   var KEY = 'fullMoon.lastPlace.v1';
   var PLACES = {
     'detroit': ['Detroit, MI', 42.3314, -83.0458, 'America/Detroit'],
+    'keweenaw': ['Keweenaw Peninsula, MI',47.47,-87.89,'America/Detroit'],
+    'munising': ['Munising, MI',46.41,-86.65,'America/Detroit'],
+    'sault-ste-marie': ['Sault Ste. Marie, MI',46.5,-84.35,'America/Detroit'],
+    'mackinaw-city': ['Mackinaw City, MI',45.78,-84.73,'America/Detroit'],
     'grand-rapids': ['Grand Rapids, MI', 42.9634, -85.6681, 'America/Detroit'],
     'bay-city': ['Bay City, MI', 43.5945, -83.8889, 'America/Detroit'],
     'traverse-city': ['Traverse City, MI', 44.7631, -85.6206, 'America/Detroit'],
@@ -334,6 +338,11 @@
     $('fmMeta').textContent = 'Computed for ' + place.lat.toFixed(2) + ', ' + place.lon.toFixed(2) + ' in the ' + tz.replace(/_/g, ' ') + ' time zone. Moon times are for a flat horizon. ' +
       (cover && cover.updated ? 'Cloud forecast from the National Weather Service, updated ' + time(cover.updated, tz) + '. ' : '') +
       (st ? 'History from ' + st.name + ' (' + st.icao + '), computed from NOAA Integrated Surface Database reports; clouds counted below 12,000 feet.' : '');
+    var mi = ['keweenaw','marquette','munising','sault-ste-marie','mackinaw-city','traverse-city','bay-city','detroit'].find(function (id) {
+      return Math.abs(PLACES[id][1]-place.lat)<0.06 && Math.abs(PLACES[id][2]-place.lon)<0.08;
+    });
+    $('fmMichigan').hidden = !mi;
+    if (mi) $('fmMichiganLink').href = '/michigan-dark-sky-field-guide/?region=' + mi + '&target=moon';
     $('fmResult').hidden = false;
     statusEl.textContent = '';
     if (!tracked && cover !== undefined) { track('moon_result', {state: v.state, full_tonight: tonightFull ? 1 : 0, odds: st ? 1 : 0}); tracked = true; }
@@ -381,7 +390,7 @@
     var q = input.value.trim();
     if (!q) return;
     var slug = q.toLowerCase().replace(/,.*$/, '').trim().replace(/\s+/g, '-');
-    if (PLACES[slug]) { show(fromPick(slug), {url: '?place=' + slug}); return; }
+    if (Object.hasOwn(PLACES,slug)) { show(fromPick(slug), {url: '?place=' + slug}); return; }
     lookup(q);
   });
 
@@ -400,7 +409,7 @@
   });
 
   var params = new URLSearchParams(location.search);
-  if (params.get('place') && PLACES[params.get('place')]) show(fromPick(params.get('place')));
+  if (params.get('place') && Object.hasOwn(PLACES,params.get('place'))) show(fromPick(params.get('place')));
   else if (params.get('q')) { input.value = params.get('q'); lookup(params.get('q')); }
   else {
     var last = recall();
