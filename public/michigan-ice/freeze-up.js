@@ -690,7 +690,7 @@
   }
   function setup() {
     if(document.getElementById('ice-freeze-explorer')) return;
-    var anchor=document.getElementById('water-picker') ||
+    var anchor=document.getElementById('ice-map-slot') || document.getElementById('water-picker') ||
       document.getElementById('region-live') || document.getElementById('the-read-card');
     if(!anchor) return;
     var style=el('style');style.textContent=[
@@ -846,6 +846,7 @@
     anchor.parentNode.insertBefore(root,anchor);
     select=root.querySelector('#ice-ex-region');
     select.value=currentSlug;
+    document.dispatchEvent(new CustomEvent('ice-map-controls-ready'));
     select.addEventListener('change',function(){onRegionChange(select.value);});
     ['ice-ex-season','ice-ex-modal-season'].forEach(function(id) {
       root.querySelector('#'+id).addEventListener('change',function(){setSeason(this.value);});
