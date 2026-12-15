@@ -1,3 +1,11 @@
+### 2026-12-15 | G-052 Christmas odds and G-131 Michigan snowfall
+
+- The private Search Console page and query review pointed to the current-year map, local Christmas odds, first measurable snow and yesterday’s regional reports. Preserve the existing calculator and Michigan Snow Totals search entries. Keep the historical Christmas atlas separate.
+- national-white-christmas#46 uses the same twelve requests for the current-year point map and guide list. Check the saved ZIP, city comparison and local evidence after release. The snow-depth filter now prefers the nearest qualifying depth, including zero. Check a valley and a high station separately. Watch White Christmas Result and White Christmas Map City in the existing national analytics.
+- #2361 moves Michigan’s town input into the first phone screen. December 15 records replayed at 390 × 844 moved the input from 1,216 to 605 CSS pixels from the top. A Traverse City search without a nearby observation could still open a dated forecast. The U.P. filter groups the three existing regions. The previous calendar day and reports since yesterday have separate controls.
+- Count snow_town_forecast_result with status storm or no_window per snow_town_forecast_search, then snow_town_forecast_open by destination. Compare with snow_timeline_result on the timeline. No location fields in these events. Treat the new events as a new baseline.
+- Record each actual production date before starting its clock. Check at 7, 28 and 56 days. Compare the same page and query groups in Search Console against the preceding matched period. Aim for the top five while protecting calculator clicks. Track impressions, CTR, completed decisions and revenue privately. Separate the Christmas traffic drop after December 25 from changes in search position. Roll back if stale or mismatched evidence appears.
+
 ### 2026-12-15 | G-121 Winter Layup and G-007 release
 
 - Michigan Ice #2357 shipped December 15. Production returned the six water choices, matching script revision and two working data responses. Check harm on December 22, compare November 17–December 14 against December 16–January 12, then recheck February 9.

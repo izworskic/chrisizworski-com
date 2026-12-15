@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Michigan Snow Totals Today: Live Map | Chris Izworski</title>
-<meta name="description" content="Michigan snow totals today from NWS reports. Has Michigan had snow yet? See first measurable snowfall, a live map, town reports and season totals.">
+<meta name="description" content="Michigan snow totals today from NWS reports. Has it snowed in Michigan yet? Check yesterday’s map, nearby reports and when snow could start in your town.">
 <link rel="canonical" href="https://chrisizworski.com/michigan-snow-totals/">
 <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1">
 <meta name="theme-color" content="#16324a">
@@ -28,7 +28,7 @@
 <link rel="manifest" href="/site.webmanifest">
 <link rel="stylesheet" href="/assets/leaflet-1.9.4.css">
 <link rel="stylesheet" href="/assets/visual-v1-tokens.css">
-<link rel="stylesheet" href="/assets/michigan-snow-totals.css?v=20261215-ski">
+<link rel="stylesheet" href="/assets/michigan-snow-totals.css?v=20261215-ski-local">
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -151,7 +151,7 @@
           "name": "How much snow did Michigan get yesterday?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Use the Since yesterday view. It covers every report sent since midnight yesterday, Eastern time, which matters because some of the most reliable reports arrive the morning after a storm: CoCoRaHS volunteers take one daily measurement, ideally around 7 a.m., covering the previous 24 hours, so yesterday's snow often appears in this morning's reports. The view catches both the in-storm spotter reports from yesterday and those next-morning measurements, and each place still appears once, at its largest report. Before quoting a big number, read its time and remark: a remark such as storm total or since snow began tells you what period the figure covers, and a storm total sent this morning can include snow that fell the day before yesterday."
+            "text": "Choose Yesterday to see the largest report at each place dated the previous calendar day, midnight to midnight Eastern. Choose Since yesterday to include reports filed this morning. A report can cover part of a storm or several days. Read its time and remarks before comparing amounts."
           }
         },
         {
@@ -222,35 +222,41 @@
 
 <main id="main">
   <section class="snow-hero">
-    <p class="kicker">Official NWS snowfall totals · updated through the day</p>
+    <p class="kicker">NWS snowfall reports · Eastern time</p>
     <h1>Michigan Snow Totals Today</h1>
-    <a class="town-jump" href="#townSearch">Find my town or saved places ↓</a>
-    <p class="kicker"><strong>Snow coming tonight?</strong> <a href="/snow-day-calculator/" data-growth-cta="snow-totals-to-snow-day">Check the chance of a snow day tomorrow</a> for your town.</p>
+    <div class="season-proof">
+    <h2>Has it snowed in Michigan yet this season?</h2>
+    <p id="seasonFirstAnswer" class="summary" aria-live="polite">Check the current-season station records for measurable snowfall since July 1. Current evidence has not loaded; missing reports are not proof of no snow.</p>
+    <nav class="proof-links" aria-label="Snow totals shortcuts">
+      <a class="town-jump" href="#townSearch">Find my town ↓</a>
+      <a href="#season">Station records ↓</a>
+    </nav>
+    </div>
   </section>
 
   <section class="live" aria-labelledby="live-title" data-no-ads>
     <div class="snow-answer">
     <div class="live-head">
       <h2 id="live-title">Snow reported across Michigan</h2>
+      <a class="up-jump" href="?window=yesterday&amp;region=upper-peninsula#snow-map-view">Yesterday’s Upper Peninsula map ↓</a>
       <div class="windows" role="group" aria-label="Time window">
         <button type="button" data-window="24h" aria-pressed="true">24 hours</button>
+        <button type="button" data-window="yesterday" aria-pressed="false">Yesterday</button>
         <button type="button" data-window="48h" aria-pressed="false">Since yesterday</button>
         <button type="button" data-window="72h" aria-pressed="false">72 h</button>
         <button type="button" data-window="168h" aria-pressed="false">7 days</button>
       </div>
     </div>
     <div class="snow-answer-columns">
-      <div class="snow-answer-figures">
+      <div class="snow-answer-figures" id="report-focus" tabindex="-1">
       <p class="answer-eyebrow">Largest reported snowfall and report status</p>
+      <p class="report-window" id="reportWindow" hidden></p>
     <p id="snowSummary" class="summary" aria-live="polite">Loading the latest NWS snow reports for Michigan. Without JavaScript, read the reports directly from the <a href="https://mesonet.agron.iastate.edu/lsr/">Local Storm Report archive</a> or your <a href="https://www.weather.gov/">NWS office</a>.</p>
     <p id="snowStamp" class="stamp">Sources: NWS Local Storm Reports through the Iowa Environmental Mesonet archive, and active NWS alerts from api.weather.gov. Times are Eastern.</p>
-    <p class="answer-eyebrow">Has it snowed in Michigan yet this season?</p>
-    <p id="seasonFirstAnswer" class="summary" aria-live="polite">Check the current-season station records for measurable snowfall since July 1. Current evidence has not loaded; missing reports are not proof of no snow.</p>
-    <p class="stamp"><a href="#season">Season station totals and first-snow dates</a> · NWS climate station records via ACIS, not a forecast or a snow-depth reading.</p>
       </div>
       <div class="snow-answer-search">
     <form id="townForm" class="town" role="search" aria-label="Find your town">
-      <label for="townSearch">How much snow did your town get?</label>
+      <label for="townSearch">How much snow fell near me?</label>
       <div class="town-row">
         <input id="townSearch" name="town" type="search" list="townList" autocomplete="off" placeholder="Town or county, e.g. Marquette" enterkeyhint="search">
         <button type="submit">Find</button>
@@ -258,9 +264,10 @@
       </div>
       <datalist id="townList"></datalist>
       <div id="myTowns" class="my-towns" role="group" aria-label="My towns, saved on this device" hidden></div>
-      <div id="townResult" class="town-result" aria-live="polite" hidden></div>
+      <div id="townResult" class="town-result" tabindex="-1" aria-live="polite" hidden></div>
       <button type="button" id="shareBtn" class="share" hidden>Share this report</button>
     </form>
+    <p class="school-link"><strong>Snow coming tonight?</strong> <a href="/snow-day-calculator/" data-growth-cta="snow-totals-to-snow-day">Check the chance of a snow day tomorrow</a> for your town.</p>
     <nav class="town-shortcuts" aria-label="Open seven-day snow reports for example Michigan towns">
       <span class="town-shortcuts__label">Try recent reports near:</span>
       <a href="/michigan-snow-totals/?town=Marquette&amp;window=168h">Marquette</a>
@@ -287,9 +294,9 @@
     </div>
     </div>
 
-    <div class="map-wrap">
+    <div class="map-wrap" id="snow-map-view" tabindex="-1">
       <div class="map-toolbar">
-        <h3>Where the reports came from</h3>
+        <h3 id="mapHeading">Where the reports came from</h3>
     <div id="regionChips" class="chips" role="group" aria-label="Filter by region" tabindex="0"></div>
       </div>
     <p id="regionTrails" class="region-trails" hidden></p>
@@ -449,7 +456,7 @@
     <p>Type the town into the search box on this page. Every figure is a National Weather Service Local Storm Report: a snowfall measurement or estimate sent in by a trained spotter, a CoCoRaHS or co-op observer, NWS staff or the public, and published by one of the five NWS offices that cover Michigan. If the town sent its own report, you get its largest one in the chosen window, with the time, the source and the observer's remark. If it did not, you get the three nearest reports with how far away they are and in which direction, which is usually the honest answer after a storm, because reports come from observers rather than from every town. The number is what that observer had at that moment, so a mid-storm report can be passed later by a storm total from the same place. When nothing has been reported anywhere in Michigan, the page says so.</p>
 
     <h2 id="yesterday">How much snow did Michigan get yesterday?</h2>
-    <p>Use the Since yesterday view. It covers every report sent since midnight yesterday, Eastern time, which matters because some of the most reliable reports arrive the morning after a storm: CoCoRaHS volunteers take one daily measurement, ideally around 7 a.m., covering the previous 24 hours, so yesterday's snow often appears in this morning's reports. The view catches both the in-storm spotter reports from yesterday and those next-morning measurements, and each place still appears once, at its largest report. Before quoting a big number, read its time and remark: a remark such as storm total or since snow began tells you what period the figure covers, and a storm total sent this morning can include snow that fell the day before yesterday.</p>
+    <p>Choose Yesterday to see the largest report at each place dated the previous calendar day, midnight to midnight Eastern. Choose Since yesterday to include reports filed this morning. A report can cover part of a storm or several days. Read its time and remarks before comparing amounts.</p>
 
     <h2 id="this-season">How much snow has Michigan had this season?</h2>
     <p>It depends heavily on where you are, which is why this page answers station by station instead of with one statewide number. The season table adds up daily snowfall since July 1 at 52 National Weather Service cooperative and airport climate stations and sets each total against that station's 1991-2020 normal for the same dates, so 40 inches in Marquette and 40 inches in Detroit read very differently. For scale, last winter (2025-26) ended with 366 inches at Herman in Baraga County, 176 percent of normal; 276.6 inches at the Marquette NWS office; 75.4 inches at the Grand Rapids airport; and 39.5 inches at Detroit Metro Airport. A station missing more than five snow-season days is marked incomplete rather than compared with normal, because a missing day can only hide snow. For a single city's official season total, the NWS climate report for that office is the record of reference.</p>
@@ -552,9 +559,9 @@
 </footer>
 
 <script src="/assets/leaflet-1.9.4.js" defer></script>
-<script src="/assets/snow-totals-core.js?v=20261130-mytowns1" defer></script>
+<script src="/assets/snow-totals-core.js?v=20261130-mytowns1-local" defer></script>
 <script src="/assets/snow-outlook-core.js?v=20261206-outlook2" defer></script>
 <script src="/assets/snow-ski-places.js?v=20261215" defer></script>
-<script src="/assets/michigan-snow-totals.js?v=20261215-ski2" defer></script>
+<script src="/assets/michigan-snow-totals.js?v=20261215-ski2-local" defer></script>
 </body>
 </html>

@@ -11,7 +11,9 @@ const station=(extra={})=>({name:'Herman',total:8,first:{date:'2026-10-14',inche
 const packet=(stations,extra={})=>({ok:true,season:{start:'2026-07-01',through:'2026-12-01',stations,...extra}});
 test('dated positive station proof answers seasonal intent without claiming statewide first',()=>{
  const text=answer(packet([station(),station({name:'Earlier',first:{date:'2026-10-12',inches:0.4}})]),true);
- assert.match(text,/^Yes\. Earlier reported 0\.4 in\. on 2026-10-12/);assert.match(text,/through 2026-12-01/);assert.match(text,/not necessarily the first snow anywhere/);
+ assert.match(text,/^Yes\. Earlier reported 0\.4 in\. on Oct 12, 2026/);
+ assert.match(text,/earliest measurable snow in the available station records through Dec 1, 2026/);
+ assert.doesNotMatch(text,/first snow (?:in|anywhere in) Michigan/);
 });
 test('partial, empty, zero and malformed records never prove statewide no snow',()=>{
  for(const p of [packet([]),packet([station({total:0,first:null,missing:50})]),packet([station({total:0,first:null,missing:0})]),packet([null]),packet([station({first:{date:'2026-02-30',inches:1}})]),packet([station({first:{date:'2026-12-02',inches:1}})]),packet([station({total:0.2,first:{date:'2026-10-14',inches:1}})])]){
