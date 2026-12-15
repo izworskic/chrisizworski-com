@@ -130,6 +130,11 @@ async function logShot(page, name, fullPage) {
       const routeState=await page.getAttribute('#route-status','data-state');
       check(routeState==='ready' || (await page.locator('#route-status').textContent()).includes('Only the launch and take-out'),size.name+' explicit route state');
       if(routeState==='ready') check(await page.locator('#float-route-pane canvas').count()>=1,size.name+' route pane rendered');
+      const logistics=page.locator('#selected-float .logistics');
+      check(await logistics.locator('.logistics-endpoint').count()===2,size.name+' endpoint logistics');
+      check((await logistics.textContent()).includes('3 vehicle-only spaces'),size.name+' Keystone DNR parking');
+      check((await logistics.textContent()).includes('6 vehicle-only spaces'),size.name+' Stephans DNR parking');
+      check(await logistics.locator('a[href*="google.com/maps"]').count()===2,size.name+' independent endpoint map links');
       const title = (await page.locator('#panel h2').textContent()).trim();
       check(/Keystone/.test(title), `${size.name} panel title ${title}`);
       const read = (await page.locator('#panel .read-band').textContent().catch(() => '')).trim();
@@ -167,7 +172,7 @@ async function logShot(page, name, fullPage) {
       const {buildGraph,computeFloats,geometryShards,geometryBucket}=await import('./paddle-sites/floats.mjs');
       const graph=buildGraph([{type:'way',id:101,tags:{name:'Fixture River'},nodes:[1,2,3,4],geometry:[{lat:44.6,lon:-84.6},{lat:44.61,lon:-84.59},{lat:44.6,lon:-84.58},{lat:44.6,lon:-84.56}]}]);
       const site=(id,lon)=>({id,name:'Fixture '+id,lat:44.6,lon,kind:'put-in-take-out',publicAccess:'yes',putIn:true,takeOut:true,water:{type:'river',name:'Fixture River'},sources:['osm']});
-      const sites=[site('A',-84.6),site('B',-84.58),site('C',-84.565)];
+      const sites=[{...site('A',-84.6),sources:['dnr'],details:{carParking:3,recreationPassport:'Yes'}},{...site('B',-84.58),sources:['dnr'],details:{carParking:6,trailerParking:8,recreationPassport:'Yes'}},site('C',-84.565)];
       const {floats,geometry}=computeFloats(sites,[],graph);
       const computedAt='2026-12-14T00:00:00Z';
       for(const entry of Object.values(floats)) entry.computedAt=computedAt;
@@ -186,9 +191,14 @@ async function logShot(page, name, fullPage) {
       await page.waitForFunction(()=>document.getElementById('route-status')?.dataset.state==='ready',null,{timeout:20000});
       check(await page.locator('#float-route-pane canvas').count()>=1,'geometry fixture actual route canvas');
       check((await page.locator('#selected-float').textContent()).includes('Fixture B'),'geometry fixture B endpoint');
+      check((await page.locator('.logistics-status').textContent()).includes('Car parking reported at both ends'),'fixture reported parking');
       await page.locator('.trip-to[data-to="C"]').click();
       await page.waitForFunction(()=>document.getElementById('route-status')?.dataset.state==='ready'&&document.getElementById('selected-float')?.textContent.includes('Fixture C'),null,{timeout:20000});
       check(await page.locator('#float-route-pane canvas').count()===1,'geometry fixture single route canvas after switch');
+      check((await page.locator('.logistics-status').textContent()).includes('needs confirmation'),'fixture unknown parking after switch');
+      await page.check('#finder-parking'); await page.click('#finder-submit');
+      check((await page.locator('#finder-results').textContent()).includes('Fixture B'),'parking filter retains reported route');
+      check(!(await page.locator('#finder-results').textContent()).includes('Fixture C'),'parking filter excludes unreported route');
       await page.click('#back-rivers');
       check(!(await page.locator('#route-status').isVisible()),'geometry fixture clears route status on back');
       report.geometryFixture='rendered bent trace, switched take-out and cleared selection';

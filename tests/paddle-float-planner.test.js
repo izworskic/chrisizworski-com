@@ -155,3 +155,19 @@ test('regional discovery uses the put-in, retains uncertain areas statewide and 
   assert.equal(P.discoverFloats({...input,publicOnly:false,hours:4,region:'north-east'})[0].toRegion,'north-west');
   assert.equal(P.discoverFloats({...input,river:'Not a river'}).length,0);
 });
+
+test('endpoint logistics preserves zeros, refuses OSM parking inference, and distinguishes water-only',()=>{
+  const a={id:'A',lat:44.6,lon:-84.6,kind:'carry-down',water:{name:'Au Sable River'},sources:['dnr'],publicAccess:'yes',details:{carParking:3,trailerParking:null,recreationPassport:'Yes'}};
+  const b={...a,id:'B',details:{carParking:0,trailerParking:8,recreationPassport:'No'}};
+  const c={...a,id:'C',sources:['osm'],details:{access:'yes',motorVehicle:'no',carParking:10}};
+  const white={...c,id:'osm:node:2925524521',lat:44.65614,lon:-84.47578};
+  assert.equal(P.endpointLogistics(a).road,'car-reported');assert.equal(P.endpointLogistics(b).car,0);assert.equal(P.endpointLogistics(b).road,'trailer-reported');
+  assert.equal(P.endpointLogistics(c).road,'unknown');assert.equal(P.endpointLogistics(c).car,null);assert.ok(P.endpointLogistics(c).tags.includes('Motor vehicle tag at launch: no'));
+  assert.equal(P.endpointLogistics(white).road,'no-vehicle');assert.equal(P.endpointLogistics({...white,lat:45}).road,'unknown');assert.equal(P.tripLogistics(a,white).blocked,true);
+  const dest={...a,id:'D'};assert.equal(P.tripLogistics(a,dest).bothCars,true);
+  const input={floats:{A:{legs:[{to:'B',km:2},{to:'C',km:3},{to:'D',km:4},{to:white.id,km:5}]}},sitesById:{A:a,B:b,C:c,D:dest,[white.id]:white},hours:4};
+  assert.deepEqual(P.discoverFloats({...input,parkingOnly:true}).map(x=>x.to.id),['D']);assert.equal(P.discoverFloats(input).length,4);
+  assert.equal(P.tripLogistics({...a,lat:44.3,lon:-85.8,water:{name:'Pine River'}},b).restrictions[0].url,P.ACCESS_SOURCES.pine);
+  assert.equal(P.tripLogistics({...a,water:{name:'Pine River'}},b).restrictions.length,0);
+  assert.equal(P.tripLogistics({...a,water:{name:'Pere Marquette River'}},b).restrictions[0].url,P.ACCESS_SOURCES.pm);
+});

@@ -113,7 +113,53 @@
     return lon< -85.0?'south-west':'south-east';
   }
   function regionLabel(id) { return REGIONS.find(r=>r.id===id)?.label || 'Region not assigned'; }
-  function discoverFloats({floats={},sitesById={},hours=4,publicOnly=true,region='',river='' }={}) {
+  const ACCESS_SOURCES=Object.freeze({
+    dnr:'https://www.michigan.gov/dnr/things-to-do/boating',
+    passport:'https://www.michigan.gov/dnr/buy-and-apply/rec-pp',
+    closures:'https://www.michigan.gov/dnr/about/newsroom/closures',
+    pine:'https://www.recreation.gov/permits/249990',
+    pm:'https://www.recreation.gov/permits/249987',
+    whitePine:'https://www.michigan.gov/recsearch/sfcampgroundsn-z/whitepine',
+    keystone:'https://www.michigan.gov/recsearch/sfcampgroundsa-m/keystonelanding',
+    parmalee:'https://www.michigan.gov/recsearch/sfcampgroundsn-z/parmaleebridge'
+  });
+  // Small, explicitly sourced exceptions matched by stable ID, river and coordinates.
+  // Never infer road access from a canoe access tag or an adjacent parking lot.
+  const SITE_NOTES=Object.freeze({
+    'osm:node:2925524521':{lat:44.65614,lon:-84.47578,road:false,text:'White Pine Canoe Camp is reachable by canoe only. There is no vehicle access.',url:ACCESS_SOURCES.whitePine},
+    'dnr:07d31072-1ec3-48b8-887e-ab2836e6e2ac':{lat:44.66572,lon:-84.62174,text:'Keystone Landing is a state forest campground with carry-in access. Do not use occupied campsites as shuttle parking.',url:ACCESS_SOURCES.keystone},
+    'dnr:2dde3ae3-d01a-466b-afb0-4b93b13013c2':{lat:44.67545,lon:-84.29319,text:'DNR describes carry-in access about 100 yards from the parking area, down stairs.',url:ACCESS_SOURCES.parmalee}
+  });
+  function endpointLogistics(site) {
+    const d=site?.details||{}, dnr=site?.sources?.includes('dnr')===true;
+    const n=v=>Number.isInteger(v)&&v>=0?v:null;
+    const car=dnr?n(d.carParking):null, trailer=dnr?n(d.trailerParking):null;
+    const note=site&&Object.hasOwn(SITE_NOTES,site.id)?SITE_NOTES[site.id]:null;
+    const matched=note&&site.water?.name==='Au Sable River'&&Number.isFinite(site.lat)&&Number.isFinite(site.lon)&&distanceKm([site.lat,site.lon],[note.lat,note.lon])<=.15?note:null;
+    const road=matched?.road===false?'no-vehicle':car>0?'car-reported':trailer>0?'trailer-reported':car===0&&trailer===0?'none-reported':'unknown';
+    const access=site?.publicAccess==='yes'?'Listed public':site?.publicAccess==='customers'?'Customers only; arrange permission':'Public access unconfirmed';
+    const passport=dnr?(/^yes$/i.test(d.recreationPassport||'')?'Required for vehicle entry':/^no$/i.test(d.recreationPassport||'')?'DNR field says no; confirm posted rules':'Not stated; check DNR rules'):null;
+    const tags=[];
+    if(!dnr) for(const [key,label] of [['access','Access tag'],['fee','Fee tag'],['surface','Surface'],['wheelchair','Wheelchair tag'],['openingHours','Opening hours'],['accessConditional','Conditional access'],['motorVehicle','Motor vehicle tag at launch'],['vehicle','Vehicle tag at launch'],['seasonal','Seasonal tag']]){
+      if(typeof d[key]==='string'&&d[key].trim()) tags.push(label+': '+d[key].slice(0,250));
+    }
+    const launch=site?.kind==='ramp'?'Boat ramp'+(site.carryDown?' with carry-down access listed':''):site?.kind==='carry-down'?'Carry-down launch':site?.kind==='take-out'?'Mapped take-out only':site?.kind==='put-in'?'Mapped put-in only':'Mapped paddle access';
+    return {road,car,trailer,access,passport,launch,source:dnr?'Michigan DNR':'OpenStreetMap',toilets:dnr?n(d.toilets):null,tags,note:matched?{text:matched.text,url:matched.url}:null};
+  }
+  function riverRestrictions(from,to) {
+    const water=String(from?.water?.name||'').toLowerCase().replace(/[^a-z]/g,'');
+    const west=[from,to].some(s=>s&&s.lat>=43.6&&s.lat<=44.7&&s.lon>=-86.5&&s.lon<=-85.2);
+    if(water==='pineriver'&&west) return [{text:'Check whether your float includes Elm Flats to Low Bridge. A seasonal federal watercraft permit is required on that section; some landings charge a separate vehicle fee.',url:ACCESS_SOURCES.pine,label:'Pine River permit and season'}];
+    if(water==='peremarquetteriver') return [{text:'Check the designated federal permit sections and seasonal boating hours. A separate vehicle fee applies at many landings.',url:ACCESS_SOURCES.pm,label:'Pere Marquette permit and season'}];
+    return [];
+  }
+  function tripLogistics(from,to) {
+    const start=endpointLogistics(from),end=endpointLogistics(to);
+    const bothCars=start.road==='car-reported'&&end.road==='car-reported';
+    const blocked=start.road==='no-vehicle'||end.road==='no-vehicle';
+    return {start,end,bothCars,blocked,restrictions:riverRestrictions(from,to),status:blocked?'Water access only at one end — not a two-car shuttle':bothCars?'Car parking reported at both ends — check availability and rules':'Vehicle access or car parking needs confirmation'};
+  }
+  function discoverFloats({floats={},sitesById={},hours=4,publicOnly=true,parkingOnly=false,region='',river='' }={}) {
     if (![2,4,6,8].includes(hours) || (region&&!REGIONS.some(r=>r.id===region))) return [];
     const matches=[];
     for (const [id,entry] of Object.entries(floats)) {
@@ -125,7 +171,9 @@
         const to=sitesById[leg.to], miles=leg.km/KM_PER_MILE;
         if (!to || to.takeOut===false || to.kind==='put-in' || !Number.isFinite(miles)||miles<=0||miles/PACE.slow>hours) continue;
         if (publicOnly&&(from.publicAccess!=='yes'||to.publicAccess!=='yes')) continue;
-        matches.push({from,to,river:name,region:area,toRegion:regionFor(to),miles,hazards:Array.isArray(leg.hazards)?leg.hazards.length:null});
+        const logistics=tripLogistics(from,to);
+        if(parkingOnly&&!logistics.bothCars) continue;
+        matches.push({from,to,river:name,region:area,toRegion:regionFor(to),miles,hazards:Array.isArray(leg.hazards)?leg.hazards.length:null,logistics});
       }
     }
     matches.sort((a,b)=>b.miles-a.miles||a.river.localeCompare(b.river)||String(a.from.id).localeCompare(String(b.from.id))||String(a.to.id).localeCompare(String(b.to.id)));
@@ -134,7 +182,7 @@
     for (const item of matches) { if(seen.has(item.river)) later.push(item); else {seen.add(item.river);first.push(item);} }
     return first.concat(later);
   }
-  const api = { FLOATS_URL, PACE, sunset, planFloats, flowNote, geometryBucket, selectedGeometry, REGIONS, regionFor, regionLabel, discoverFloats };
+  const api = { FLOATS_URL, PACE, sunset, planFloats, flowNote, geometryBucket, selectedGeometry, REGIONS, regionFor, regionLabel, discoverFloats, endpointLogistics, tripLogistics, ACCESS_SOURCES };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.PaddleFloatPlanner = api;
 })(typeof window !== 'undefined' ? window : globalThis);

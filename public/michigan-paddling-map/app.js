@@ -613,6 +613,22 @@
   function markTakeOut(id) {
     for (const b of $('panel').querySelectorAll('.trip-to')) b.setAttribute('aria-pressed', String(b.dataset.to === id));
   }
+  function logisticsHtml(s,t) {
+    const info=FP.tripLogistics(s,t);
+    const link=(url,label)=>url?'<a href="'+esc(url)+'" rel="noopener">'+esc(label)+'</a>':'';
+    const endpoint=(site,data,role)=>{
+      const counts=[];
+      if(data.car!==null) counts.push(data.car+' vehicle-only '+(data.car===1?'space':'spaces'));
+      if(data.trailer!==null) counts.push(data.trailer+' trailer '+(data.trailer===1?'space':'spaces'));
+      const parking=data.road==='no-vehicle'?'No vehicle access':counts.length?counts.join(' · ')+' (reported)':'Parking capacity not reported';
+      const map=mapsLink(site);
+      return '<div class="logistics-endpoint"><small>'+esc(role)+'</small><strong>'+esc(siteName(site))+'</strong><p>'+esc(data.launch)+' · '+esc(data.access)+'</p><p><b>Parking:</b> '+esc(parking)+'</p>'+(data.road==='trailer-reported'?'<p class="fine">Car-only spaces not confirmed. Do not assume trailer spaces may be used for a car shuttle.</p>':'')+(data.passport?'<p>'+esc(data.passport)+' · '+link(FP.ACCESS_SOURCES.passport,'Passport rules')+'</p>':'')+(data.toilets>0?'<p>'+esc(String(data.toilets))+' toilets reported</p>':'')+(data.tags.length?'<p class="fine">'+esc(data.tags.join(' · '))+'</p>':'')+(data.note?'<p>'+esc(data.note.text)+' '+link(data.note.url,'Official site details')+'</p>':'')+'<div class="logistics-actions">'+link(map,data.road==='no-vehicle'?'View water-access pin':'Inspect launch pin in Google Maps')+'</div><p class="fine">Source: '+esc(data.source)+'. Pin is not a verified road or parking entrance.</p></div>';
+    };
+    const restrictions=info.restrictions.map(r=>'<p class="restrictions">'+esc(r.text)+' '+link(r.url,r.label)+'</p>').join('');
+    const steps=info.blocked?'<p>Choose a different road-access endpoint for vehicle retrieval, or arrange a lawful onward float or alternative access before departure.</p>':'<ol class="shuttle-steps"><li>Confirm both landings, parking rules and access roads. Leave the retrieval vehicle at the take-out.</li><li>Bring paddlers and boats to the put-in with the second vehicle; launch only after arranging the return.</li><li>At the take-out, retrieve the upstream vehicle with your staged car. A booked shuttle or designated driver is an alternative.</li></ol>';
+    return '<section class="logistics" aria-label="Parking, launch and shuttle plan"><h4>Parking &amp; shuttle</h4><p class="logistics-status" data-blocked="'+info.blocked+'">'+esc(info.status)+'</p><div class="logistics-grid">'+endpoint(s,info.start,'Start · launch here')+endpoint(t,info.end,'Finish · retrieve vehicle here if permitted')+'</div><h4>Vehicle retrieval plan</h4>'+steps+'<p class="fine">No road route, shuttle booking, parking availability or overnight permission is verified. '+link(FP.ACCESS_SOURCES.closures,'Check DNR closures')+' · '+link(FP.ACCESS_SOURCES.dnr,'Official boating access information')+'</p>'+restrictions+'</section>';
+  }
+
   function renderSelectedFloat() {
     const el = $('selected-float');
     const s = state.byId[state.selected], t = state.byId[state.takeOut];
@@ -623,7 +639,7 @@
     if (!leg) return;
     const warning = !Array.isArray(raw.hazards) ? 'Obstacle inventory unknown.' : leg.hazards.length ? plural(leg.hazards.length, 'mapped obstacle') + ' — review each below; portage access is not verified.' : 'No obstacles recorded in the route data; unmapped obstacles may exist.';
     const endpoint = (site, role, cls) => '<span class="endpoint-dot '+cls+'" aria-hidden="true"></span><div><small>'+role+'</small><strong>'+esc(siteName(site))+'</strong><span class="fine">'+esc(ACCESS[site.publicAccess] || ACCESS.unknown)+'</span></div>';
-    el.innerHTML = '<p class="eyebrow">Selected float</p><h3>Your trip at a glance</h3><div class="float-endpoints">'+endpoint(s,'Put in','start')+endpoint(t,'Take out','end')+'</div><div class="float-stats"><div><strong>'+esc(leg.miles)+' mi</strong><small>River distance</small></div><div><strong>'+esc(hrs(leg.hours.fast))+'–'+esc(hrs(leg.hours.slow))+'</strong><small>Estimated paddling</small></div></div><p class="fine">'+esc(warning)+'</p><p class="fine">Arrange the shuttle separately. Confirm launch and take-out access before traveling.</p><p class="fine" id="selected-route-status">'+esc(routeStatus)+'</p><a class="map-jump" href="#map">See your float on the map ↓</a>';
+    el.innerHTML = '<p class="eyebrow">Selected float</p><h3>Your trip at a glance</h3><div class="float-endpoints">'+endpoint(s,'Put in','start')+endpoint(t,'Take out','end')+'</div><div class="float-stats"><div><strong>'+esc(leg.miles)+' mi</strong><small>River distance</small></div><div><strong>'+esc(hrs(leg.hours.fast))+'–'+esc(hrs(leg.hours.slow))+'</strong><small>Estimated paddling</small></div></div><p class="fine">'+esc(warning)+'</p><p class="fine" id="selected-route-status">'+esc(routeStatus)+'</p><a class="map-jump" href="#map">See your float on the map ↓</a>'+logisticsHtml(s,t);
     el.hidden = false;
   }
 
@@ -712,7 +728,7 @@
     const inventory = {floats:state.floats,sitesById:state.byId};
     function optionsForCurrentFilters() {
       const hours=Number($('finder-hours').value),publicOnly=$('finder-public').checked;
-      const all=FP.discoverFloats({...inventory,hours,publicOnly});
+      const all=FP.discoverFloats({...inventory,hours,publicOnly,parkingOnly:$('finder-parking').checked});
       const counts=new Map(), rivers=new Map();
       for (const item of all) {
         counts.set(item.region,(counts.get(item.region)||0)+1);
@@ -749,6 +765,7 @@
         const note = document.createElement('span'); note.className = item.hazards > 0 ? 'float-warning' : 'float-meta';
         note.textContent = (item.hazards === null ? 'Mapped obstacle coverage unknown' : item.hazards ? plural(item.hazards, 'mapped obstacle') + ' — review before choosing' : 'No obstacles recorded in route data') + ' · ' + (item.from.publicAccess === 'yes' && item.to.publicAccess === 'yes' ? 'Both ends listed public' : 'Verify access at both ends');
         li.append(note);
+        const logistics=document.createElement('span');logistics.className='float-logistics';logistics.textContent=item.logistics.status;li.append(logistics);
         const condition = document.createElement('span'); condition.className = 'float-condition'; condition.dataset.conditionRiver = item.river; li.append(condition);
         button.addEventListener('click', () => {
           select(item.from.id, {to:item.to.id,scroll:false});
@@ -761,11 +778,11 @@
       output.append(fragment); shown = limit;
       refreshFinderConditions();
       more.hidden = shown >= matches.length;
-      status.textContent = matches.length ? plural(matches.length,'matching float') + ' · '+(region.value?FP.regionLabel(region.value):'All Michigan')+' · showing ' + shown + '. One option per river first, longest within your time.' : 'No mapped floats match. Try another area, more time, any river or include access that needs checking.';
+      status.textContent = matches.length ? plural(matches.length,'matching float') + ' · '+(region.value?FP.regionLabel(region.value):'All Michigan')+' · showing ' + shown + '. One option per river first, longest within your time.' : 'No mapped floats match. Try another area, more time, any river, or relax the access and reported parking filters.';
     }
     function runFinder() {
       const hours=Number($('finder-hours').value),publicOnly=$('finder-public').checked;
-      matches=FP.discoverFloats({...inventory,hours,publicOnly,region:region.value,river:river.value});
+      matches=FP.discoverFloats({...inventory,hours,publicOnly,parkingOnly:$('finder-parking').checked,region:region.value,river:river.value});
       output.replaceChildren();shown=0;hasRun=true;paint();
     }
     form.addEventListener('submit',event=>{
@@ -773,7 +790,7 @@
       track('paddle_trip_discovery_search',{duration_hours:Number($('finder-hours').value),public_only:$('finder-public').checked,region:region.value||'all'});
     });
     region.addEventListener('change',()=>{river.value='';optionsForCurrentFilters();runFinder();});
-    for(const id of ['finder-hours','finder-public']) $(id).addEventListener('change',()=>{optionsForCurrentFilters();if(hasRun)runFinder();});
+    for(const id of ['finder-hours','finder-public','finder-parking']) $(id).addEventListener('change',()=>{optionsForCurrentFilters();if(hasRun)runFinder();});
     river.addEventListener('change',()=>{if(hasRun)runFinder();});
     more.addEventListener('click', () => { if(hasRun) paint(); });
   }
