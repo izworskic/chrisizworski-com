@@ -170,6 +170,29 @@
       cardBody.append(text('p', checkElsewhere()));
       return;
     }
+    // Position reports remain useful during maintenance. An approaching vessel
+    // alone is not evidence that the Corps has opened a lock for passage.
+    const calendar = window.SooSeason;
+    const season = calendar?.navigationSeason(Date.now());
+    if (!season || !season.open) {
+      cardKicker.textContent = 'Ship watching at the Soo';
+      const observed = n?.ok && n.inLock?.find(ship => {
+        const elapsed = Date.now() - Date.parse(ship.seen);
+        return elapsed >= 0 && elapsed <= 15 * 60000;
+      });
+      cardHeading.textContent = observed
+        ? title(observed) + ' last reported in the ' + observed.chamberName
+        : season ? 'Winter maintenance season' : 'Check the shipping dates';
+      cardBody.append(text('p', season
+        ? 'The usual reopening date is March 25, ' + season.winterYear + '. A nearby ship may be waiting. Check the Corps notices before heading out to see a passage.'
+        : 'The calendar is unavailable. Check the Corps notices before planning a visit around a ship.'));
+      const links = text('div', '', 'next-ship-actions');
+      const notices = text('a', 'Dates and Corps notices'); notices.href = '#liveStrip';
+      notices.addEventListener('click', calendar?.expand || (() => { document.getElementById('liveStrip').open = true; }));
+      const mapLink = text('a', 'See river reports'); mapLink.href = '#live-vessel-activity';
+      links.append(notices, mapLink); cardBody.append(links);
+      return;
+    }
     if (!n || !n.ok) {
       cardKicker.textContent = 'Next ship at the locks';
       cardHeading.textContent = 'The next-ship estimate is unavailable right now';
@@ -214,7 +237,10 @@
     win.append(text('span', 'Planning window at the locks'), text('strong', clock(pick.window.start) + '–' + clockZone(pick.window.end)),
       text('small', pick.channelMilesToLocks + ' river miles away at ' + (pick.speedKnots * 1.15078).toFixed(1) + ' mph, reported ' + pick.ageMinutes + ' min ago'));
     cardBody.append(win);
-    cardBody.append(text('p', directionText(pick.direction) + '. ' + (pick.lockCertain ? pick.lockNote + ' ' + chamberWhere('poe') : 'Small enough for either chamber; the lockmaster assigns it. ' + chamberWhere('macarthur'))));
+    const chamberHint = pick.lockCertain
+      ? [pick.lockNote, chamberWhere('poe')].filter(Boolean).join(' ')
+      : 'The lockmaster assigns the chamber. ' + chamberWhere('macarthur');
+    cardBody.append(text('p', directionText(pick.direction) + '. ' + chamberHint));
     cardBody.append(actions(pick));
     const others = (n.candidates || []).filter(c => c.id !== pick.id).slice(0, 3);
     if (others.length) cardBody.append(text('p', 'Also heading in: ' + others.map(c => title(c) + ' (' + c.direction + ', about ' + clock(c.window.start) + '–' + clock(c.window.end) + ')').join('; ') + '.', 'next-ship-also'));
@@ -374,7 +400,13 @@
     } else container.textContent = 'Map could not load. Recent vessel reports remain available in the list below.';
     if (previous) render(previous, previousFailed);
   }
-  window.SooAis = { focusShip, last: null };
+  // Reconcile the card with the planner as the season changes, including a
+  // restored tab. Never revive an old candidate when shipping resumes.
+  window.SooAis = { focusShip, last: null, seasonChanged() {
+    if (!previous) return;
+    const age = Date.now() - Date.parse(previous.checkedAt);
+    renderCard(previous, previousFailed || !(age >= 0 && age < 15 * 60000));
+  } };
   refresh.addEventListener('click', () => { startMap(); load(); });
   renderLegend();
   document.addEventListener('visibilitychange', () => { if (!document.hidden) refreshNearMotion(); });

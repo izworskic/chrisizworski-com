@@ -45,7 +45,9 @@ test('posted USACE park hours follow the month in Sault Ste. Marie time', () => 
 
 test('the navigation season matches the calendar the page strip uses', () => {
   assert.equal(core.navigationSeason(Date.parse('2026-01-14T15:00:00Z')).open, true);
-  const shut = core.navigationSeason(Date.parse('2026-01-15T15:00:00Z'));
+  assert.equal(core.navigationSeason(Date.parse('2026-01-15T15:00:00Z')).open, true);
+  assert.equal(core.navigationSeason(Date.parse('2026-01-16T04:59:59Z')).open, true);
+  const shut = core.navigationSeason(Date.parse('2026-01-16T05:00:00Z'));
   assert.equal(shut.open, false);
   assert.equal(shut.reopens, Date.parse('2026-03-25T04:00:00Z'));
   assert.equal(core.navigationSeason(Date.parse('2026-03-25T15:00:00Z')).open, true);
@@ -236,7 +238,54 @@ test('half-open local park hours respect cross-midnight, DST and navigation seas
  const start=Date.parse('2026-11-01T00:00:00Z'),end=Date.parse('2026-11-01T16:00:00Z');
  const segments=core.openSegments(start,end);
  assert.deepEqual(segments,[{start,end:Date.parse('2026-11-01T01:00:00Z')},{start:Date.parse('2026-11-01T14:00:00Z'),end}]);
- assert.deepEqual(core.openSegments(Date.parse('2027-01-15T14:00:00Z'),Date.parse('2027-01-15T17:00:00Z')),[]);
+ const jan15 = Date.parse('2027-01-15T14:00:00Z');
+ assert.deepEqual(core.openSegments(jan15,jan15+3*3600000),[{start:jan15,end:jan15+3*3600000}]);
+ assert.deepEqual(core.openSegments(jan15+86400000,jan15+86400000+3*3600000),[]);
  const d=data(NOV);
  assert.equal(core.plan({data:d,now:NOV+16*60000,stay:90}).status,'stale-reports');
+});
+
+
+test('normal dates follow the Sault calendar through New Year, DST and leap winters', () => {
+  for (const [instant, year, days, open] of [
+    ['2026-12-15T22:00:00Z', 2027, 31, true],
+    ['2027-01-01T04:59:00Z', 2027, 15, true],
+    ['2027-01-01T05:00:00Z', 2027, 14, true],
+    ['2027-01-16T04:59:00Z', 2027, 0, true],
+    ['2027-01-16T05:00:00Z', 2027, 68, false],
+    ['2028-02-29T20:35:00Z', 2028, 25, false],
+    ['2027-03-25T03:59:59Z', 2027, 1, false],
+    ['2027-03-25T04:00:00Z', 2027, 0, true],
+    ['2027-03-26T04:00:00Z', 2028, 295, true],
+  ]) {
+    const s = core.navigationSeason(Date.parse(instant));
+    assert.deepEqual([s.winterYear,s.days,s.open], [year,days,open], instant);
+  }
+});
+
+test('January 15 admits observations and winter planning separates park hours from navigation', () => {
+  const last = Date.parse('2027-01-15T15:00:00Z'), winter = last+86400000;
+  const p = core.plan({data:data(last),now:last});
+  assert.equal(p.status,'in-lock-now');
+  assert.match(p.notes.join(' '), /last ship/i);
+  for (const failed of [true,false]) {
+    const w=core.plan({data:data(winter),now:winter,failed,stay:90});
+    assert.equal(w.status,'season-closed');
+    assert.equal(w.openMinutes,90);
+    assert.equal(w.best,null);
+    assert.equal(w.ships.length,0);
+    assert.match(w.detail.join(' '), /March 25, 2027/);
+    assert.doesNotMatch([w.headline,...w.notes,...w.detail].join(' '), /outside them|no commercial ships|locks are closed/i);
+  }
+});
+
+test('normal dates and sources are present in the HTML even without a script or vessel report', () => {
+  const html=fs.readFileSync(path.join(__dirname, '..', 'public/soo-locks/index.html'), 'utf8');
+  const info=html.slice(html.indexOf('<details id="liveStrip"'),html.indexOf('id="soo-next-ship"'));
+  assert.match(info,/Jan 15/);
+  assert.match(info,/Mar 25/);
+  assert.match(info,/207[.]440/);
+  assert.match(info,/116328\/soo-locks/);
+  assert.match(info,/3833525\/soo-locks-visitor-center/);
+  assert.doesNotMatch(html,/OPEN · day|CLOSED · reopens|Checking navigation season dates|Off-season traffic drops to zero/);
 });
