@@ -1319,6 +1319,17 @@
       "effort": 2,
       "evidence": "docs/GROWTH_QUEUE.md",
       "deliverable": "G-133. Distinguish a confirmed dock call from a transit, then show the local daylight window. No unsupported arrival prediction."
+    },
+    {
+      "id": "M-16",
+      "stream": "shared intelligence",
+      "title": "Test shore passage observations across different waterways",
+      "state": "done",
+      "impact": 4,
+      "confidence": 3,
+      "effort": 2,
+      "evidence": "docs/programs/great-lakes-maritime/M01_SHORE_REPLAY_20261215.md",
+      "deliverable": "Offline transfer of the M-01 observation contract only. Keep forecasts off and compare recorded crossing intervals to local evidence."
     }
   ]
 }

@@ -40,7 +40,8 @@
     "M-12": "G-121 /great-lakes-freighter-winter-layup/ dated berth decisions",
     "M-13": "G-122 /duluth-canal-park/ schedule, camera and next passage",
     "M-14": "G-132 /detroit-river-freighters/ summer direction and viewpoint",
-    "M-15": "G-133 /marquette-ore-dock/ fall dock status and daylight"
+    "M-15": "G-133 /marquette-ore-dock/ fall dock status and daylight",
+    "M-16": "Offline shared shore passage replay and local geometry checks"
   },
   "patterns": [
     {
@@ -181,7 +182,8 @@
         "M-12",
         "M-13",
         "M-14",
-        "M-15"
+        "M-15",
+        "M-16"
       ]
     },
     {

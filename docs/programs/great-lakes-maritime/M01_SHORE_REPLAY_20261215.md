@@ -1,6 +1,6 @@
 # Can the same code describe a ship passing different places?
 
-December 15, 2026 · M-01 · Offline study for the existing tracker and local ship watches
+December 15, 2026 · M-16 extension of M-01 · Offline study for the existing tracker and local ship watches
 
 ## Decision
 

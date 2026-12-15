@@ -97,6 +97,24 @@
       ],
       "next": "Check the final PR revision, then verify the production release after owner approval. Measure current and archived lookups separately.",
       "reason": "A 390px phone shows name search on the first screen. Tested a reported yard, an in-port transfer, a historical confirmed facility and a missing ledger. No change to inventory or evidence weights. Commercial outcome unknown. Approximate elapsed development time."
+    },
+    {
+      "id": "m16-shore-replay-2026-12-15",
+      "itemId": "M-16",
+      "pr": 2381,
+      "head": "4777570abd8131cb771bad69d0e3166e0ecb2553",
+      "asOf": "2026-12-15",
+      "phase": "done",
+      "attempts": 2,
+      "minutes": 10,
+      "evidence": [
+        "docs/programs/great-lakes-maritime/M01_SHORE_REPLAY_20261215.md",
+        "lib/shore-passage-study.cjs",
+        "scripts/replay-shore-passage.cjs",
+        "tests/shore-passage-study.test.js"
+      ],
+      "next": "Replay independent recorded St. Clair and Detroit voyages and compare to the existing corridor rules before considering any live use.",
+      "reason": "Shared offline research only. The larger archive reproduced 274 of 276 intervals, withholding two slow Smith Park comparisons. Synthetic transfer at seven other viewpoints does not validate arrival times."
     }
   ]
 }
