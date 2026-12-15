@@ -20,7 +20,7 @@
 <meta name="twitter:image" content="https://chrisizworski.com/assets/visual-discovery/michigan-paddling-map-social.jpg">
 <meta name="google-adsense-account" content="ca-pub-8222782620788075">
 <link rel="stylesheet" href="/vendor/leaflet/leaflet.css">
-<link rel="stylesheet" href="/michigan-paddling-map/styles.css?v=20261214-16">
+<link rel="stylesheet" href="/michigan-paddling-map/styles.css?v=20261214-17">
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[
 {"@type":"WebSite","@id":"https://chrisizworski.com/#website","url":"https://chrisizworski.com/","name":"Chris Izworski","publisher":{"@id":"https://chrisizworski.com/#person"}},
 {"@type":"Person","@id":"https://chrisizworski.com/#person","name":"Chris Izworski","url":"https://chrisizworski.com/"},
@@ -43,7 +43,7 @@
 <script defer src="/assets/paddle-float-planner.js?v=20261214-7"></script>
 <script defer src="/michigan-paddling-map/intent.js?v=20261214-2"></script>
 <script defer src="/michigan-paddling-map/trips/library.js"></script>
-<script defer src="/michigan-paddling-map/app.js?v=20261214-18"></script>
+<script defer src="/michigan-paddling-map/app.js?v=20261214-19"></script>
 </head>
 <body class="paddle-map" data-tool-id="michigan-paddling-map">
 <a class="skip-link" href="#trip-finder">Skip to trip planning</a>
@@ -66,10 +66,10 @@
   <div class="finder-intro"><div><p class="eyebrow">01 / Plan a float</p><h2 id="finder-heading">Where do you want to paddle?</h2></div><a class="map-jump" href="#map" id="map-jump">Browse map ↓</a></div>
   <section class="intent-finder" aria-labelledby="intent-heading">
     <h3 id="intent-heading">Describe your ideal float</h3>
-    <form id="intent-form"><label for="intent-query" class="vh">Describe the paddling trip you want</label><div class="intent-input"><input id="intent-query" type="text" maxlength="240" placeholder="A three-hour float near Grayling" autocomplete="off" required><button class="btn primary" type="submit" id="intent-submit" disabled>Interpret</button></div></form>
-    <div class="intent-examples" aria-label="Example searches"><button type="button" class="btn" data-intent="Three-hour scenic float near Grayling">Near Grayling</button><button type="button" class="btn" data-intent="Northern Michigan river with public parking at both ends">Parking at both ends</button><button type="button" class="btn" data-intent="Half-day wilderness float without recorded dams">No recorded dams</button><button type="button" class="btn" data-intent="Four-hour float this Saturday">This Saturday</button></div>
+    <form id="intent-form"><label for="intent-query" class="vh">Describe the paddling trip you want</label><div class="intent-input"><input id="intent-query" type="text" maxlength="240" placeholder="3-hour float near Grayling" autocomplete="off" required><button class="btn primary" type="submit" id="intent-submit" disabled>Review</button></div></form>
+    <details class="intent-samples"><summary>Example searches</summary><div class="intent-examples" aria-label="Example searches"><button type="button" class="btn" data-intent="Three-hour scenic float near Grayling">Near Grayling</button><button type="button" class="btn" data-intent="Northern Michigan river with public parking at both ends">Parking at both ends</button><button type="button" class="btn" data-intent="Half-day wilderness float without recorded dams">No recorded dams</button><button type="button" class="btn" data-intent="Four-hour float this Saturday">This Saturday</button></div></details>
     <div id="intent-preview" aria-live="polite" hidden><p id="intent-summary"></p><ul id="intent-constraints"></ul><p id="intent-notes" class="fine"></p><div class="intent-actions"><button type="button" class="btn primary" id="intent-apply" disabled>Find matching floats</button><button type="button" class="btn" id="intent-clear">Clear interpretation</button></div></div>
-    <p class="fine">Search runs on this device. It understands known towns, rivers, time, access and recorded obstacles; it does not infer safety or scenery.</p>
+    <p class="fine">Private search on this device. Scenery and safety are not rated.</p>
   </section>
   <form id="finder-form" class="finder-form">
     <div class="region-discovery"><label for="finder-region">Region<select id="finder-region"><option value="">All Michigan</option></select></label></div>
@@ -93,7 +93,7 @@
 <section class="atlas-condition-row" id="river-conditions" aria-label="Current river conditions">
 <div class="answer" aria-live="polite"><p class="answer-label" id="answer-label">Michigan rivers today</p><p class="answer-value" id="answer-value">Reading the river gauges&hellip;</p><p class="answer-sub" id="answer-sub">Live USGS flow on the rivers with float trips, compared to normal for the date.</p><div id="answer-mix"></div><button type="button" class="answer-btn" id="see-rivers">See every river</button></div>
 <figure class="atlas-photo" data-photo-provenance="source-checked">
-<img src="https://upload.wikimedia.org/wikipedia/commons/thumb/4/4f/Au_Sable_River.jpg/1024px-Au_Sable_River.jpg" alt="Forested Au Sable River viewed from High Banks Overlook in autumn" width="1024" height="371" loading="lazy" decoding="async">
+<img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4f/Au_Sable_River.jpg/960px-Au_Sable_River.jpg" alt="Forested Au Sable River viewed from High Banks Overlook in autumn" width="960" height="348" loading="lazy" decoding="async">
 <figcaption><strong>Au Sable River · High Banks Overlook</strong><span>RomanKahler, 2016 · <a href="https://commons.wikimedia.org/wiki/File:Au_Sable_River.jpg">Original photograph</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a> · resized, not a current or selected-launch view.</span></figcaption>
 </figure>
 </section>
