@@ -1,8 +1,6 @@
 name: Saginaw historical AIS research batch
 on:
-  pull_request:
-    paths:
-      - 'research/saginaw-ais/batch-2025-v1.json'
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:
@@ -37,7 +35,7 @@ jobs:
             else printf '%s download failed\n' "$day" >> "$OUT/../failures.txt"; fi
             rm -rf "$temp"
           done
-          node scripts/analyze-saginaw-historical.cjs "$OUT" artifacts/saginaw-ais/report.json
+          node scripts/analyze-saginaw-historical.cjs "$OUT" artifacts/saginaw-ais/report.json research/saginaw-ais/batch-2025-v1.json
       - uses: actions/upload-artifact@v4
         if: always()
         with:

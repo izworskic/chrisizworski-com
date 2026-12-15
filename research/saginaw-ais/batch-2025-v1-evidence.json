@@ -1,0 +1,90 @@
+{
+  "schema": 1,
+  "sourceRun": 49435640304,
+  "artifact": 16829629822,
+  "artifactSha256": "fdca59cf1757550dd6b661d6fd5f870560ea452dd4bb57e548be1c181e3a21f2",
+  "sourceHead": "93a875bf0d636d0bba500d1ad758c3fd0803fb4e",
+  "acquired": 9,
+  "expected": 9,
+  "regionalRows": 15680,
+  "cargoCohortRows": 2097,
+  "qualifiedFixes": 1471,
+  "distinctVessels": 3,
+  "segments": 9,
+  "crossings": 54,
+  "wenonahInbound": 3,
+  "wenonahOutbound": 2,
+  "closedObservedVisits": 0,
+  "strictDockAreaStops": 0,
+  "sourceFiles": [
+    {
+      "date": "2025-05-12",
+      "url": "https://noaaocm.blob.core.windows.net/ais/csv2/csv2025/ais-2025-05-12.csv.zst",
+      "archiveSha256": "6f48c2737069e36509ebadbb72946d2f275e52b68e3420d12406d91c3b6743d2",
+      "extractSha256": "92f6440f2b6d3da4c48b58ac53494b0dbc4f6024650e1fea3b7d4f000a2bb51e",
+      "rows": 1523
+    },
+    {
+      "date": "2025-05-13",
+      "url": "https://noaaocm.blob.core.windows.net/ais/csv2/csv2025/ais-2025-05-13.csv.zst",
+      "archiveSha256": "c22e22fa255775fa7b8179395c06e56b9cfa8658a7f9c3de11d69abb88ed7ebf",
+      "extractSha256": "ede093063a1e8156e8b0d3821aa774a063a10a80868af727993b428da38bed01",
+      "rows": 1279
+    },
+    {
+      "date": "2025-05-14",
+      "url": "https://noaaocm.blob.core.windows.net/ais/csv2/csv2025/ais-2025-05-14.csv.zst",
+      "archiveSha256": "aabf149e130b42f713246d1dc502b0819cb52b6abf0f36780f15ff89d24ed0d4",
+      "extractSha256": "67cbf9e16c60a4ecefbc46e29860dab4b6c4223d165f25bed60eb1c843467fd9",
+      "rows": 1628
+    },
+    {
+      "date": "2025-07-14",
+      "url": "https://noaaocm.blob.core.windows.net/ais/csv2/csv2025/ais-2025-07-14.csv.zst",
+      "archiveSha256": "37755ad4d48e2d182ac8fd025a60a797970e29a5662485850c1a3affe0d40eab",
+      "extractSha256": "780583a1e8166a4c2fa71d35725e7ef13993bb3f2eb597af9b81b32e4cbed252",
+      "rows": 1970
+    },
+    {
+      "date": "2025-07-15",
+      "url": "https://noaaocm.blob.core.windows.net/ais/csv2/csv2025/ais-2025-07-15.csv.zst",
+      "archiveSha256": "6a6aa10d7f9393d9eedf68260b4d87c6b868f0e804384609c8cb33bc6b9d4474",
+      "extractSha256": "52fd7e83e372b7b2d7a22a0318e1db7c98164feafa536168ac9f8b77e7afa969",
+      "rows": 1570
+    },
+    {
+      "date": "2025-07-16",
+      "url": "https://noaaocm.blob.core.windows.net/ais/csv2/csv2025/ais-2025-07-16.csv.zst",
+      "archiveSha256": "3877c5576a4fd485fd02132e5bda54f6e8db1bc02c0ee0c2aeffde068303902e",
+      "extractSha256": "e351afe4ebb3abc61c0a4866150ee4b0d6e717d5231bde38745574592ec0bd3f",
+      "rows": 1414
+    },
+    {
+      "date": "2025-10-13",
+      "url": "https://noaaocm.blob.core.windows.net/ais/csv2/csv2025/ais-2025-10-13.csv.zst",
+      "archiveSha256": "c14b615a21e8c891fe6df87073e922f33cdadb7fde2fbe9caf7457b9c73d52c3",
+      "extractSha256": "3214c27e0ad6e71853a5b949a8080d9f4dc859e3fac05f7b110ebb327bbbec07",
+      "rows": 2502
+    },
+    {
+      "date": "2025-10-14",
+      "url": "https://noaaocm.blob.core.windows.net/ais/csv2/csv2025/ais-2025-10-14.csv.zst",
+      "archiveSha256": "5892da11c863e3b8505e24d31e461ddd7e46f1478d15dff2974278d3d0242635",
+      "extractSha256": "662985d68b8f905eb4359efceeadb93d95aa2afffec3791657ed0eb860279afb",
+      "rows": 2062
+    },
+    {
+      "date": "2025-10-15",
+      "url": "https://noaaocm.blob.core.windows.net/ais/csv2/csv2025/ais-2025-10-15.csv.zst",
+      "archiveSha256": "ed88dd3d16caf99fb34391ac6105744eae331e61b5c30f96e3a0bcc08a319ae6",
+      "extractSha256": "aacbd0c96cec04af31565c65ea51d4e3c3bd01cb671abcf4689e4fc6216e84a2",
+      "rows": 1732
+    }
+  ],
+  "cohort": {
+    "file": "batch-2025-v1-cargo-cohort.json.gz",
+    "sha256": "f8fbe5608d4d46e7bf6e08505d22715d6fe058b1d0188643666b323a8a3ea92a",
+    "format": "schema 1, grouped MMSI, delta time seconds and coordinate 1e-5 degree integer columns, SOG tenths of knots and type/length columns; null preserved. All original regional rows belonging to cargo-coded MMSIs, before geometric qualification; 2097 rows, no noncargo MMSI data."
+  },
+  "limits": "Descriptive only; no valid downtown-arrival denominator or independent calibration. Original raw regional extracts retained in source workflow artifact; reproducible with source hashes and extraction command."
+}
