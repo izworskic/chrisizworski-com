@@ -72,6 +72,11 @@ module.exports = async function handler(req, res) {
       const used=new Set(data.vessels.map(v=>v.source));
       data.attribution=data.attribution.filter(a=>used.has(a.source));
       data.displayPolicy='authorized-ship-watch-v1';
+      // Opt-in metadata only; never broaden derivative rights or source scope.
+      if(!isRegional&&req.query?.passage==='mackinac'){
+        const allowed=require('../lib/freighter-page').mackinacSourceRights();
+        data.mackinacPassageSources=[...new Set(allowed.map(s=>s.trim().toLowerCase()).filter(s=>approved.has(s)))];
+      }
       // Avoid retaining authorized reports in a shared cache after rights are revoked.
       res.setHeader('Cache-Control','no-store');return res.status(200).json(data);
     }
