@@ -152,6 +152,14 @@ async function logShot(page, name, fullPage) {
       await page.click('#map-expand');check(await page.locator('.map-column.is-expanded').count()===1,size.name+' expanded map');
       await page.click('#map-expand');check(await page.locator('.map-column.is-expanded').count()===0,size.name+' restored map');
       await page.click('#map-fit-trip');
+      const endpointPin=page.locator('.atlas-map-pin.start');
+      await endpointPin.hover();
+      const tooltip=page.locator('#map .leaflet-tooltip').filter({hasText:'Put-in'}).first();
+      await tooltip.waitFor({state:'visible',timeout:10000});
+      const tooltipSize=await tooltip.evaluate(e=>({width:e.offsetWidth,height:e.offsetHeight}));
+      check(tooltipSize.width>=100&&tooltipSize.width<=250&&tooltipSize.height<=90,size.name+' readable endpoint tooltip '+JSON.stringify(tooltipSize));
+      await page.mouse.move(0,0);
+
       check(await page.locator('#selected-float .date-trip').isVisible(),size.name+' date-specific selected trip');
       check((await page.locator('#selected-float .date-trip').textContent()).includes('sunset'),size.name+' take-out daylight');
       const logistics=page.locator('#selected-float .logistics');
