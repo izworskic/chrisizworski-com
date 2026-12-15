@@ -30,19 +30,19 @@ function parse(query,{rivers=[],today}={}){
  const out={hours:null,regions:[],regionLabel:null,river:null,town:null,radiusMiles:null,date:null,time:null,parkingOnly:false,publicOnly:false,obstacles:null,notes,problems,labels};
  if(!q){problems.push('Describe the trip you want.');return out;}
  if(/\b(?:or|either)\b/.test(q))problems.push('Choose one alternative at a time; “or” searches are not supported.');
- if(/\b(?:not|avoid|except|excluding)\b.{0,15}\b(?:parking|public|michigan|river|grayling)\b/.test(q))problems.push('That exclusion is not supported; use one positive place or access requirement.');
+ if(/\b(?:not|avoid|except|excluding)\b.{0,15}\b(?:parking|public|michigan|river|grayling)\b/.test(q)||/\b(?:not|avoid|except|excluding)\s+(?:near\s+)?/.test(q)&&TOWNS.some(t=>includes(q,t[0])))problems.push('That exclusion is not supported; use one positive place or access requirement.');
  const durations=[...q.matchAll(/\b(\d+(?:\.\d+)?|one|two|three|four|five|six|seven|eight|nine|ten|twelve)\s*(?:hours?|hrs?|hr|h)\b/g)].map(m=>number(m[1]));
  const mins=[...q.matchAll(/\b(\d+)\s*(?:minutes?|mins?)\b/g)].map(m=>Number(m[1])/60);
  if(/\bhalf day\b/.test(q))durations.push(4);
  if(/\bfull day\b/.test(q))durations.push(8);
  const all=[...durations,...mins];
- if(all.length>1||/\b(?:\d+(?:\.\d+)?|one|two|three|four|five|six|seven|eight)\s+(?:to|through|or)\s+(?:\d+(?:\.\d+)?|one|two|three|four|five|six|seven|eight)\s+hours?\b/.test(q))problems.push('Use one paddling duration, not a range or combined units.');
+ if(all.length>1||/\b\d+(?:\.\d+)?\s*[-–—]\s*\d+(?:\.\d+)?\s*(?:hours?|hrs?)\b/i.test(raw)||/\b(?:\d+(?:\.\d+)?|one|two|three|four|five|six|seven|eight)\s+(?:to|through|or)\s+(?:\d+(?:\.\d+)?|one|two|three|four|five|six|seven|eight)\s+hours?\b/.test(q))problems.push('Use one paddling duration, not a range or combined units.');
  else if(all.length===1){if(all[0]<.5||all[0]>8)problems.push('Paddling time must be 30 minutes to 8 hours.');else{out.hours=all[0];labels.push('Up to '+out.hours+' h at the slower 2 mph estimate');}}
  const regionMatches=REGION_ALIASES.filter(r=>r[1].some(a=>includes(q,a)));
  // Prefer the specific regional phrase over a nested general region.
  if(regionMatches.length){const chosen=regionMatches[0];if(regionMatches.some(r=>!r[2].every(id=>chosen[2].includes(id))&&!chosen[2].every(id=>r[2].includes(id))))problems.push('Multiple regions named; choose one.');out.regions=chosen[2];out.regionLabel=chosen[0];labels.push(chosen[0]+(chosen[0]==='northern lower michigan'?' (Lower Peninsula; choose Upper Peninsula separately)':''));}
  const towns=TOWNS.filter(t=>includes(q,t[0])).sort((a,b)=>b[0].length-a[0].length);
- const near=/\b(?:near|around|close to|within)\b/.test(q);
+ const near=/\b(?:near|close to)\b/.test(q)||/\b(?:around|within)\s+(?!\d|one\b|two\b|three\b|four\b|five\b|six\b|seven\b|eight\b|half\b)[a-z]/.test(q)||!!(towns.length&&/\bwithin \d+(?:\.\d+)? (?:mi|miles?)\b/.test(q));
  const town=towns[0];
  if(town&&near){
   const distinct=towns.filter(t=>!norm(town[0]).includes(norm(t[0])));

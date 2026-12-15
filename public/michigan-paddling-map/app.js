@@ -897,7 +897,7 @@
       const interpret=()=>{
         proposedIntent=PI.parse($('intent-query').value,{rivers:[...state.rivers.keys()],today:FP.dateKey(new Date())});
         $('intent-preview').hidden=false;
-        $('intent-summary').textContent=proposedIntent.problems.length?'Needs clarification before searching':'Review these constraints before searching';
+        $('intent-summary').textContent=proposedIntent.problems.length?'Needs clarification before searching':'Review these constraints before searching. Unspecified controls keep their current values.';
         const list=$('intent-constraints');list.replaceChildren();
         for(const line of [...proposedIntent.labels,...proposedIntent.problems]){const li=document.createElement('li');li.textContent=line;list.append(li);}
         $('intent-notes').textContent=proposedIntent.notes.join(' ');

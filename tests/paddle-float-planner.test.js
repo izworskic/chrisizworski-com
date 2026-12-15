@@ -220,7 +220,7 @@ test('grounded intent cases parse exact constraints, reject ambiguity and retain
  assert.equal(I.parse('90 minutes on the Manistee River tomorrow at 9 am',ctx).hours,1.5);
  assert.equal(I.parse('90 minutes on the Manistee River tomorrow at 9 am',ctx).time,'09:00');
  assert.equal(I.parse('North Branch Au Sable River',ctx).river,'North Branch Au Sable River');
- assert.ok(I.parse('near Atlantis',ctx).problems.length);assert.ok(I.parse('near Grayling or Gaylord',ctx).problems.length);assert.ok(I.parse('free parking near Grayling',ctx).problems.length);assert.ok(I.parse('two hour overnight float',ctx).problems.length);assert.ok(I.parse('three to four hours',ctx).problems.length);
+ assert.ok(I.parse('near Atlantis',ctx).problems.length);assert.ok(I.parse('near Grayling or Gaylord',ctx).problems.length);assert.ok(I.parse('free parking near Grayling',ctx).problems.length);assert.ok(I.parse('two hour overnight float',ctx).problems.length);assert.ok(I.parse('three to four hours',ctx).problems.length);assert.ok(I.parse('3–4 hours',ctx).problems.length);assert.deepEqual(I.parse('within 3 hours',ctx).problems,[]);assert.equal(I.parse('within 3 hours',ctx).hours,3);assert.ok(I.parse('not near Gaylord',ctx).problems.length);
  const item={from:{lat:44.66,lon:-84.71,publicAccess:'yes'},to:{publicAccess:'yes'},river:'Au Sable River',miles:5,region:'north-east',hazards:0,logistics:{bothCars:true}};
  assert.equal(I.match(item,a,P.distanceKm),true);assert.equal(I.match({...item,miles:6.1},a,P.distanceKm),false);
  assert.equal(I.match({...item,from:{...item.from,lat:46}},a,P.distanceKm),false);
