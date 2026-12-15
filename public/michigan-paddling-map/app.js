@@ -825,7 +825,7 @@
 
   async function start() {
     state.map = L.map('map', { preferCanvas: true, zoomControl: true }).setView([44.6, -85.4], 6);
-    const pane = state.map.createPane('floatRoutePane'); pane.style.zIndex = '390'; pane.style.pointerEvents = 'none';
+    const pane = state.map.createPane('floatRoutePane'); pane.id = 'float-route-pane'; pane.style.zIndex = '390'; pane.style.pointerEvents = 'none';
     L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 17, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors' }).addTo(state.map);
     state.layer = L.layerGroup().addTo(state.map);
     state.hazardLayer = L.layerGroup().addTo(state.map);
