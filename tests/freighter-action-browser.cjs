@@ -24,6 +24,67 @@ const server=http.createServer((req,res)=>{let u=decodeURIComponent(req.url.spli
  assert.equal(await page.getByRole('button',{name:'Refresh vessels'}).isVisible(),true);
  await page.screenshot({path:'artifacts/freighter-action/map-entry-390.png'});
  await page.locator('[data-activity-key=soo]').click();await page.locator('.type-cargo').focus();await page.keyboard.press('Enter');await page.locator('#ship-inspector').waitFor({state:'visible'});assert.equal(await page.locator('#ship-inspector-title').innerText(),'LEE A. TREGURTHA');await page.locator('#ship-story').waitFor({state:'visible'});await page.locator('.map-stage').screenshot({path:'artifacts/freighter-action/ships-map-390.png'});await context.close();}
+ // A returning visitor uses the list even when a different corridor is selected.
+ for (const width of [390,1280]) {
+  const context=await browser.newContext({viewport:{width,height:900},reducedMotion:'reduce'});
+  const page=await context.newPage(), errors=[];
+  page.on('pageerror',err=>errors.push(err.message));
+  let time=Date.parse('2026-12-15T15:00:00Z');
+  const vessel=(name,mmsi,lat,lon)=>({name,mmsi,lat,lon,seen:new Date(time).toISOString(),shipType:70,
+    speedKnots:10,course:90,lengthMeters:250,source:'fixture',destination:'DULUTH'});
+  await page.clock.setFixedTime(new Date(time));
+  await context.route('**/*',route=>{
+    const url=new URL(route.request().url());
+    if(url.pathname==='/api/freighter-ais'||url.pathname==='/api/soo-ais'){
+      const vessels=[vessel('LEE A. TREGURTHA','366904950',46.5036,-84.36)];
+      if(url.pathname==='/api/freighter-ais')vessels.push(vessel('OTHER VESSEL','367000002',43.657,-83.874));
+      const data={ok:true,checkedAt:new Date(time).toISOString(),vessels,attribution:[{credit:'Test feed'}]};
+      return route.fulfill({status:200,contentType:'application/json',body:JSON.stringify(data)});
+    }
+    if(url.hostname==='127.0.0.1')return route.continue();
+    return route.abort();
+  });
+  await page.goto(base+'/great-lakes-freighter-tracking/#my-ships',{waitUntil:'domcontentloaded'});
+  for (const name of ['OTHER VESSEL','Lee A Tregurtha']) {
+    await page.locator('#fleet-name').fill(name);
+    await page.locator('#fleet-form button').click();
+  }
+  await page.reload({waitUntil:'domcontentloaded'});
+  const report=page.getByRole('button',{name:/Show report for LEE A. TREGURTHA/});
+  await report.waitFor();
+  await page.locator('[data-activity-key=saginaw]').click();
+  await report.click();
+  await page.locator('.leaflet-popup-content').filter({hasText:'LEE A. TREGURTHA'}).waitFor();
+  assert.equal(await page.locator('#ship-inspector-title').innerText(),'LEE A. TREGURTHA');
+  await page.locator('#my-ships').scrollIntoViewIfNeeded();
+  await report.focus();
+  // Expire the focused report between render and activation. The next control
+  // in list order would remove a different ship.
+  time+=31*60000;
+  await page.clock.setFixedTime(new Date(time));
+  await page.keyboard.press('Enter');
+  await page.locator('#fleet-feedback').filter({hasText:'That report has expired.'}).waitFor();
+  assert.equal(await page.evaluate(()=>document.activeElement.id),'fleet-name');
+  assert.equal(await page.locator('#fleet-list li').count(),2);
+  assert.equal(await page.locator('#fleet-list a').count(),0);
+  await page.locator('#mapRefresh').click();
+  await report.waitFor();
+  assert.equal(await page.locator('#fleet-feedback').innerText(),'');
+  const link=page.locator('#fleet-list a[href="/soo-locks/#soo-watchlist"]');
+  assert.equal(await link.count(),1);
+  await link.focus();
+  await page.locator('#my-ships').screenshot({path:'artifacts/freighter-action/return-watch-'+width+'.png'});
+  await page.keyboard.press('Enter');
+  await page.waitForURL('**/soo-locks/#soo-watchlist');
+  await report.waitFor();
+  assert.ok(await page.locator('#my-ships').evaluate(el=>el.open));
+  assert.equal(await page.locator('#fleet-list li').count(),2);
+  assert.match(await page.locator('#fleet-list').innerText(),/No recent name match/);
+  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+  await page.locator('#my-ships').screenshot({path:'artifacts/freighter-action/soo-watch-'+width+'.png'});
+  assert.deepEqual(errors,[]);
+  await context.close();
+ }
  // Thunder Bay's independent grain-season planner and destination report watch.
  for(const width of [390,1280]){const context=await browser.newContext({viewport:{width,height:900}}),page=await context.newPage(),errors=[];let fail=false;page.on('pageerror',e=>errors.push(e.message));await context.route('**/*',route=>{const u=new URL(route.request().url());if(u.pathname==='/api/freighter-ais'){const now=new Date().toISOString(),ship=(i,name,lat,lon)=>({mmsi:'99900000'+i,name,lat,lon,seen:now,speedKnots:8,course:280,shipType:70,source:'aisstream',destination:'CATHU'});return route.fulfill({status:fail?503:200,contentType:'application/json',body:JSON.stringify(fail?{}:{ok:true,displayPolicy:'authorized-ship-watch-v1',checkedAt:now,attribution:[{source:'aisstream',credit:'Fixture credit'}],vessels:[ship(1,'Far report',47.8,-87.9),ship(2,'Near report',48.2,-89.0),ship(3,'North local',48.4536,-89.1845),ship(4,'South local',48.374867,-89.212332)]})});}return u.hostname==='127.0.0.1'?route.continue():route.abort();});await page.goto(base+'/thunder-bay-freighter-watch/',{waitUntil:'domcontentloaded'});assert.match(await page.getByRole('link',{name:'Find Mission Island Marsh on map'}).getAttribute('href'),/google\.com\/maps\/search\/\?api=1&query=Mission%20Island%20Marsh/);await page.locator('#remote-list button').first().waitFor();assert.equal(await page.locator('#remote-list button').first().textContent(),'Near report');assert.match(await page.locator('#shore-summary').textContent(),/North local.*0.0 km/);await page.locator('[data-shore="south"]').click();assert.match(await page.locator('#shore-summary').textContent(),/South local.*0.0 km/);await page.locator('#shore-nearest').click();assert.match(await page.locator('#ship-shore-detail').textContent(),/South local.*Mission Island Marsh.*0.0 km/);assert.equal(await page.locator('#shore-guide').getAttribute('href'),'#shore-south');await page.locator('[data-shore="north"]').click();assert.match(await page.locator('#shore-summary').textContent(),/North local/);await page.locator('#season-year').selectOption('2024');assert.equal(await page.locator('#season-visits').textContent(),'504');await page.locator('#season-date').fill('2027-07-01');await page.locator('#season-date').dispatchEvent('change');assert.match(await page.locator('#date-history').textContent(),/10 of 10 completed seasons/);await page.locator('#season-date').fill('2027-02-01');await page.locator('#season-date').dispatchEvent('change');assert.match(await page.locator('#date-history').textContent(),/0 of 10 completed seasons/);await page.locator('#remote-list button').first().click();assert.equal(await page.locator('#all-view').getAttribute('aria-pressed'),'true');assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));await page.screenshot({path:'artifacts/freighter-action/thunder-bay-'+width+'.png',fullPage:true});fail=true;await page.locator('#refresh').click();await page.getByText('Recent ship reports unavailable',{exact:true}).waitFor();assert.match(await page.locator('#remote-list').textContent(),/Current reports unavailable/);assert.equal(await page.locator('#shore-nearest').isDisabled(),true);assert.match(await page.locator('#shore-summary').textContent(),/Current local reports unavailable/);assert.equal(await page.locator('#season-visits').textContent(),'504');assert.deepEqual(errors,[]);await context.close();}
  }finally{await browser.close();server.close()}})().catch(e=>{console.error(e);process.exitCode=1;server.close()});

@@ -16,6 +16,9 @@
     const selected = byId('watch-selected'), feedback = byId('watch-feedback');
     const clear = byId('fleet-clear'), message = byId('fleet-feedback');
     let selection = '', previous, temporary = false;
+    // Keep control identity local. Reports can disappear or reorder during a refresh.
+    const actionKey = new WeakMap();
+    const expiredMessage = 'That report has expired.';
 
     function element(tag, text) {
       const item = document.createElement(tag);
@@ -59,15 +62,22 @@
       const locate = button(feed.locateLabel || 'Find on tracker', () => {
         const fresh = (feed.fresh() || []).find(v => String(v.mmsi) === String(vessel.mmsi) && key(v.name) === key(vessel.name));
         if (fresh) feed.locate(fresh);
-        else { render(); message.textContent = 'That report has expired.'; }
+        else { render(); message.textContent = expiredMessage; }
       });
       locate.setAttribute('aria-label', 'Show report for ' + vessel.name + ', MMSI ' + vessel.mmsi);
+      const reportKey = key(vessel.name) + ':' + vessel.mmsi;
+      actionKey.set(locate, 'locate:' + reportKey);
       row.append(locate);
       for (const area of feed.areas?.(vessel) || []) {
         const source = document.querySelector('[data-shore="' + area.key + '"]');
         if (!source) continue;
         const link = element('a', area.label + ' watch · within ~' + area.miles + ' mi');
         link.href = source.getAttribute('href');
+        if (area.key === 'soo' && source.getAttribute('href') === '/soo-locks/') {
+          link.href = '/soo-locks/#soo-watchlist';
+          link.textContent = 'Check my ships at the Soo · within ~' + area.miles + ' mi';
+        }
+        actionKey.set(link, 'watch:' + area.key + ':' + reportKey);
         link.dataset.trackTool = source.dataset.trackTool;
         link.dataset.placement = 'tracker-saved-watch';
         row.append(link);
@@ -94,8 +104,8 @@
       const signature = JSON.stringify([status,lines]);
       if (signature === previous) return;
       previous = signature;
-      const focus = document.activeElement;
-      const index = [...list.querySelectorAll('button')].indexOf(focus);
+      if (message.textContent === expiredMessage) message.textContent = '';
+      const restore = actionKey.get(document.activeElement);
       list.replaceChildren();
       for (const {name,hits} of lines) {
         const row = document.createElement('li');
@@ -103,13 +113,17 @@
           message.textContent = write(memory.remove(memory.read(), name)) || 'Removed from this device.';
         });
         remove.setAttribute('aria-label','Remove ' + name);
+        actionKey.set(remove, 'remove:' + name);
         row.append(element('strong',name), remove);
         if (!hits.length) row.append(element('small', feed.failed() ? 'No new check available' : fresh ? 'No recent name match' : 'Checking…'));
         if (hits.length > 1) row.append(element('small','Multiple matches. Check each MMSI.'));
         for (const vessel of hits) reportLine(row,vessel);
         list.append(row);
       }
-      if (index >= 0) (list.querySelectorAll('button')[index] || input).focus({preventScroll:true});
+      if (restore) {
+        const sameAction = [...list.querySelectorAll('button, a')].find(item => actionKey.get(item) === restore);
+        (sameAction || input).focus({preventScroll:true});
+      }
     }
 
     selected?.addEventListener('click', () => {
