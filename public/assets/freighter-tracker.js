@@ -503,7 +503,7 @@
       measureFinder("tracker_search_found");
     }
     finderRail.scrollTop=0;
-    inspectorTitle.focus({preventScroll:true});
+    if(activeView!=="mackinac")inspectorTitle.focus({preventScroll:true});
     // Keep the selected marker and the actions together on a phone.
     var compact=window.matchMedia("(max-width:900px)").matches || finder.classList.contains("expanded");
     if(compact && map && !finder.classList.contains("expanded"))mapFrame.scrollIntoView({block:"start"});

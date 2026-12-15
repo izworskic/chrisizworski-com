@@ -76,7 +76,8 @@ body{background:#f6f7f4;color:var(--deep)}
 .finder-rail .vessel-results li:has(button):hover,.finder-rail .vessel-results li:focus-within{background:#f0f7f7}
 .finder-rail .vessel-results li.is-chosen{background:#fff4dc;box-shadow:inset 4px 0 #b66b18}
 .finder-rail .vessel-results li button{display:block;font:750 15px/1.3 system-ui,sans-serif;text-decoration:none;text-align:left;color:#0c4a5b;max-width:100%;padding:0 18px 0 0;overflow-wrap:anywhere}
-.finder-rail .vessel-results li button:after{content:'›';position:absolute;inset:0;display:flex;align-items:center;justify-content:flex-end;padding-right:12px;color:#247286;font-size:22px}
+.finder-rail .vessel-results li button:after{content:'';position:absolute;inset:0}
+.finder-rail .vessel-results li:has(button):before{content:'';position:absolute;right:15px;top:calc(50% - 4px);width:7px;height:7px;border-top:2px solid #247286;border-right:2px solid #247286;transform:rotate(45deg)}
 .finder-rail .vessel-results li span{font-size:13px;color:#48616d;margin-top:4px;padding-right:14px}
 .finder-rail .vessel-results li .finder-row-label{color:#225869;font-size:13px;font-weight:650}
 .finder-rail .vessel-results li.is-underway .finder-row-label{color:#006982}
@@ -102,9 +103,9 @@ body{background:#f6f7f4;color:var(--deep)}
 .finder-rail .ship-story figure img{max-height:190px;object-fit:cover}
 .finder-chart .tracker-ship-marker svg{transition:transform .12s}
 #freighterMap.finder-wide .tracker-ship-marker:not(.is-finder-choice) svg{transform:scale(.63)}
-#freighterMap .is-finder-choice{z-index:1400!important}
-#freighterMap .is-finder-choice .ship-hull{fill:#b54116}
-#freighterMap .is-finder-choice svg{filter:drop-shadow(0 0 3px #fff) drop-shadow(0 1px 3px #842e0d)}
+#freighterMap .is-finder-choice:not(.mackinac-harbor-symbol){z-index:1400!important}
+#freighterMap .is-finder-choice:not(.mackinac-harbor-symbol) .ship-hull{fill:#b54116}
+#freighterMap .is-finder-choice:not(.mackinac-harbor-symbol) svg{filter:drop-shadow(0 0 3px #fff) drop-shadow(0 1px 3px #842e0d)}
 #finder-layout.expanded{grid-template-columns:1fr;--chart:clamp(430px,76dvh,920px)}
 #finder-layout.expanded .finder-rail{max-height:440px}
 #finder-layout:has(.map-stage-unavailable){grid-template-columns:1fr}
