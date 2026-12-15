@@ -1,3 +1,9 @@
+### 2026-12-15 | G-008 Homepage and seasonal discovery
+
+- Keep the homepage at `/` for people looking for Chris Izworski. Ship identification opens the existing tracker, while Michigan trips, gardening and 911 work have direct links. The five condition reports have independent timestamps and plain links when a feed is unavailable.
+- The date selector changes seasonal suggestions, never observed conditions. Compare the existing tool_open placements for home-cover, home-live and home-calendar-0/30/90 with total homepage opens after 7, 28 and 56 complete days. Check exact-URL branded search separately. The private GA4 archive groups paths across hosts and lacks placement detail, so use a hostname and placement breakdown for attribution. AdSense is sitewide. Incremental traffic and revenue remain unmeasured.
+- Keep the first decision area clear if ad settings change. Consider the breaks before the creator introduction and before daily publications. No custom slots or account changes shipped.
+
 ### 2026-12-15 | G-129 Michigan summer sky follow-up
 
 - The private Search Console archive for July 20 through August 31 showed local aurora queries with impressions and few clicks. Earlier summer dates were unavailable. Kept the existing URLs and search headings. Added regional answers, an evening darkness calculator, shareable drive comparisons and hourly Moon direction. National hub #137 handles meteor dusk and dawn.
