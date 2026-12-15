@@ -767,7 +767,7 @@
     if (!leg) return;
     const warning = !Array.isArray(raw.hazards) ? 'Obstacle inventory unknown.' : leg.hazards.length ? plural(leg.hazards.length, 'mapped obstacle') + ' — review each below; portage access is not verified.' : 'No obstacles recorded in the route data; unmapped obstacles may exist.';
     const endpoint = (site, role, cls) => '<span class="endpoint-dot '+cls+'" aria-hidden="true">'+(cls==='start'?'A':'B')+'</span><div><small>'+role+'</small><strong>'+esc(siteName(site))+'</strong><span class="fine">'+esc(ACCESS[site.publicAccess] || ACCESS.unknown)+'</span></div>';
-    el.innerHTML = '<p class="eyebrow">Selected float</p><h3>Your trip at a glance</h3><div class="float-endpoints">'+endpoint(s,'Put in','start')+endpoint(t,'Take out','end')+'</div><div class="float-stats"><div><strong>'+esc(leg.miles)+' mi</strong><small>River distance</small></div><div><strong>'+esc(hrs(leg.hours.fast))+'–'+esc(hrs(leg.hours.slow))+'</strong><small>Estimated paddling</small></div></div><p class="fine">'+esc(warning)+'</p><p class="fine" id="selected-route-status">'+esc(routeStatus)+'</p><a class="map-jump" href="#map">See your float on the map ↓</a>'+dateTripHtml(s,t,raw.km/1.609344)+tripSaveHtml(s,t)+logisticsHtml(s,t);
+    el.innerHTML = '<p class="eyebrow">Selected float</p><h3>Your trip at a glance</h3><div class="float-endpoints">'+endpoint(s,'Put in','start')+endpoint(t,'Take out','end')+'</div><div class="float-stats"><div><strong>'+esc(leg.miles)+' mi</strong><small>River distance</small></div><div><strong>'+esc(hrs(leg.hours.fast))+'–'+esc(hrs(leg.hours.slow))+'</strong><small>Estimated paddling</small></div></div><p class="fine">'+esc(warning)+'</p><p class="fine" id="selected-route-status">'+esc(routeStatus)+'</p><a class="map-jump" href="#map">See your float on the map ↑</a>'+dateTripHtml(s,t,raw.km/1.609344)+tripSaveHtml(s,t)+logisticsHtml(s,t);
     el.hidden = false;
     wireDateTrip(s,t,raw.km/1.609344);
     wireTripSave(s,t,raw,entry,leg);
@@ -841,7 +841,7 @@
   }
 
   function scrollPanel() {
-    if (window.matchMedia('(max-width: 719px)').matches) $('panel').scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+    $('panel').scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
   }
 
   // ---- Statewide trip discovery. No inferred safety or access; use the existing network.
@@ -1107,7 +1107,7 @@
     else renderRivers();
     // A shared link lands on the launch or river itself, not on the page header.
     if ((want && state.byId[want]) || (wantRiver && state.rivers.has(wantRiver))) {
-      if (!window.matchMedia('(max-width: 719px)').matches) document.querySelector('.explore').scrollIntoView({ block: 'start' });
+      if (location.hash !== '#trip-finder') $('panel').scrollIntoView({ block: 'start', behavior: 'auto' });
     }
     renderMine(false);
     await loadBoard().catch(() => {
