@@ -73,6 +73,8 @@ async function logShot(page, name, fullPage) {
       await page.waitForFunction(() => !document.getElementById('finder-submit').disabled);
       check(await page.locator('#trip-finder').evaluate(e=>e.getBoundingClientRect().top)<size.height,size.name+' finder in initial viewport');
       check(await page.locator('.atlas-photo figcaption').textContent().then(s=>s.includes('CC BY-SA 4.0')),size.name+' source photo attribution');
+      check((await page.inputValue('#finder-date')).length===10,size.name+' dated planner');
+      await page.click('#finder-saturday');
       await page.selectOption('#finder-hours', '4');
       const regions=await page.locator('#finder-region option').count();
       check(regions===10,size.name+' nine discovery areas plus statewide');
@@ -138,6 +140,8 @@ async function logShot(page, name, fullPage) {
       await page.click('#map-expand');check(await page.locator('.map-column.is-expanded').count()===1,size.name+' expanded map');
       await page.click('#map-expand');check(await page.locator('.map-column.is-expanded').count()===0,size.name+' restored map');
       await page.click('#map-fit-trip');
+      check(await page.locator('#selected-float .date-trip').isVisible(),size.name+' date-specific selected trip');
+      check((await page.locator('#selected-float .date-trip').textContent()).includes('sunset'),size.name+' take-out daylight');
       const logistics=page.locator('#selected-float .logistics');
       check(await logistics.locator('.logistics-endpoint').count()===2,size.name+' endpoint logistics');
       check((await logistics.textContent()).includes('3 vehicle-only spaces'),size.name+' Keystone DNR parking');
@@ -195,11 +199,14 @@ async function logShot(page, name, fullPage) {
         const body=name.startsWith('float-geometry/')?shards[name.split('/').pop().replace('.json','')]:data[name]||{gauges:{}};
         return r.fulfill({status:200,contentType:'application/json',headers:{'access-control-allow-origin':'*'},body:JSON.stringify(body)});
       });
+      await page.route('https://api.weather.gov/**',r=>r.abort());
       await page.goto(base+'?site=A&to=B',{waitUntil:'domcontentloaded'});
       await page.waitForFunction(()=>document.getElementById('route-status')?.dataset.state==='ready',null,{timeout:20000});
       check(await page.locator('#float-route-pane canvas').count()>=1,'geometry fixture actual route canvas');
       check((await page.locator('#selected-float').textContent()).includes('Fixture B'),'geometry fixture B endpoint');
       check((await page.locator('.logistics-status').textContent()).includes('Car parking reported at both ends'),'fixture reported parking');
+      await page.click('#selected-weather');
+      await page.waitForFunction(()=>/unavailable|Outside the seven-day/.test(document.getElementById('selected-weather-result')?.textContent||''),null,{timeout:25000});
       await page.locator('.trip-to[data-to="C"]').click();
       await page.waitForFunction(()=>document.getElementById('route-status')?.dataset.state==='ready'&&document.getElementById('selected-float')?.textContent.includes('Fixture C'),null,{timeout:20000});
       check(await page.locator('#float-route-pane canvas').count()===1,'geometry fixture single route canvas after switch');

@@ -14,7 +14,7 @@
   const RAD = Math.PI / 180;
 
   // Sunset by the standard sunrise equation (solar disc top at -0.833°). Good to a minute or two.
-  function sunset(lat, lon, date = new Date()) {
+  function solarTime(lat, lon, date = new Date(), rising = false) {
     const ymd = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Detroit', year: 'numeric', month: '2-digit', day: '2-digit' }).format(date);
     const noonUtc = Date.parse(ymd + 'T17:00:00Z'); // about local solar noon in Michigan
     const jd = noonUtc / 86400000 + 2440587.5;
@@ -27,8 +27,72 @@
     const dec = Math.asin(Math.sin(L * RAD) * Math.sin(23.4397 * RAD));
     const cosW = (Math.sin(-0.833 * RAD) - Math.sin(lat * RAD) * Math.sin(dec)) / (Math.cos(lat * RAD) * Math.cos(dec));
     if (cosW < -1 || cosW > 1) return null;
-    const jSet = jTransit + Math.acos(cosW) / RAD / 360;
+    const jSet = jTransit + (rising ? -1 : 1) * Math.acos(cosW) / RAD / 360;
     return new Date((jSet - 2440587.5) * 86400000);
+  }
+
+  const sunset=(lat,lon,date)=>solarTime(lat,lon,date,false);
+  const sunrise=(lat,lon,date)=>solarTime(lat,lon,date,true);
+  const ZONE='America/Detroit';
+  const DAY=86400000, HOUR=3600000;
+  const dateKey=(d)=>new Intl.DateTimeFormat('en-CA',{timeZone:ZONE,year:'numeric',month:'2-digit',day:'2-digit'}).format(d);
+  function nextSaturday(now=new Date()) {
+    const d=new Date(dateKey(now)+'T12:00:00Z');
+    d.setUTCDate(d.getUTCDate()+((6-d.getUTCDay()+7)%7||7));
+    return d.toISOString().slice(0,10);
+  }
+  // Resolve wall time by round-trip, not a fixed UTC offset. For the fall overlap
+  // select the earlier occurrence explicitly; spring-gap times are rejected.
+  function easternTime(date,time) {
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(date)||!/^([01]\d|2[0-3]):[0-5]\d$/.test(time))return null;
+    const base=Date.parse(date+'T'+time+':00Z');
+    if(!Number.isFinite(base))return null;
+    const fmt=new Intl.DateTimeFormat('en-CA',{timeZone:ZONE,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
+    for(const offset of [4,5]) {
+      const d=new Date(base+offset*HOUR), parts=Object.fromEntries(fmt.formatToParts(d).map(x=>[x.type,x.value]));
+      if(parts.year+'-'+parts.month+'-'+parts.day===date&&parts.hour+':'+parts.minute===time)return d;
+    }
+    return null;
+  }
+  function datePlan(from,to,miles,date,time) {
+    const start=easternTime(date,time);
+    if(!start||!Number.isFinite(miles)||miles<=0||![from?.lat,from?.lon,to?.lat,to?.lon].every(Number.isFinite))return null;
+    const daylightStart=sunrise(from.lat,from.lon,start),daylightEnd=sunset(to.lat,to.lon,start);
+    if(!daylightStart||!daylightEnd)return null;
+    const finish=new Date(+start+miles/PACE.slow*HOUR);
+    const fastFinish=new Date(+start+miles/PACE.fast*HOUR);
+    const remainingMinutes=Math.floor((+daylightEnd-+finish)/60000);
+    const state=+start<+daylightStart?'before-sunrise':remainingMinutes<0?'after-sunset':remainingMinutes<60?'little-margin':'fits';
+    return {start,finish,fastFinish,daylightStart,daylightEnd,remainingMinutes,state};
+  }
+  function forecastUrl(url) {return typeof url==='string'&&/^https:\/\/api\.weather\.gov\/gridpoints\/[A-Z]{3}\/\d+,\d+\/forecast\/hourly$/.test(url);}
+  function parseWind(value) {
+    if(typeof value!=='string'||!/^\d+(?:\s+to\s+\d+)?\s+mph$/i.test(value.trim()))return null;
+    return Math.max(...value.match(/\d+/g).map(Number));
+  }
+  function weatherWindow(payload,plan,now=Date.now()) {
+    if(!plan)return {state:'unavailable'};
+    if(+plan.start<now-60000)return {state:'past'};
+    if(+plan.finish>now+7*DAY)return {state:'beyond'};
+    const props=payload?.properties,updated=Date.parse(props?.updateTime||props?.generatedAt||'');
+    if(!Number.isFinite(updated)||updated>now+300000||now-updated>18*HOUR||!Array.isArray(props?.periods))return {state:'unavailable'};
+    const rows=props.periods.map(p=>({p,a:Date.parse(p.startTime),b:Date.parse(p.endTime)})).filter(x=>x.b>+plan.start&&x.a<+plan.finish&&x.b>x.a).sort((a,b)=>a.a-b.a);
+    let cursor=+plan.start;
+    for(const r of rows){if(r.a>cursor+1000)return {state:'incomplete'};cursor=Math.max(cursor,r.b);}
+    if(!rows.length||cursor<+plan.finish)return {state:'incomplete'};
+    const temp=rows.map(({p})=>p.temperatureUnit==='F'&&Number.isFinite(p.temperature)?p.temperature:null);
+    const wind=rows.map(({p})=>parseWind(p.windSpeed));
+    const rain=rows.map(({p})=>{const v=p.probabilityOfPrecipitation?.value;return Number.isFinite(v)&&v>=0&&v<=100?v:null;});
+    const directions=[...new Set(rows.map(({p})=>p.windDirection).filter(x=>typeof x==='string'&&/^[NSEW]{1,3}$/.test(x)))];
+    const phrases=[...new Set(rows.map(({p})=>p.shortForecast).filter(x=>typeof x==='string').map(x=>x.slice(0,90)))];
+    const complete=[temp,wind,rain].every(v=>v.every(Number.isFinite));
+    const known=v=>v.filter(Number.isFinite);
+    return {state:complete?'complete':'partial',updated,tempMin:known(temp).length?Math.min(...known(temp)):null,tempMax:known(temp).length?Math.max(...known(temp)):null,windMax:known(wind).length?Math.max(...known(wind)):null,popMax:known(rain).length?Math.max(...known(rain)):null,directions,phrases,adverse:phrases.some(x=>/thunder|freezing|ice|snow|sleet/i.test(x))};
+  }
+  function compareWeather(a,b) {
+    // Only fully covered paired forecasts qualify for a numerical comparison.
+    if(a?.state!=='complete'||b?.state!=='complete')return {state:'incomplete',start:a?.state||'unavailable',end:b?.state||'unavailable'};
+    return {state:'complete',tempMin:Math.min(a.tempMin,b.tempMin),tempMax:Math.max(a.tempMax,b.tempMax),windMax:Math.max(a.windMax,b.windMax),popMax:Math.max(a.popMax,b.popMax),adverse:a.adverse||b.adverse,updated:Math.min(a.updated,b.updated),directions:[...new Set([...a.directions,...b.directions])],phrases:[...new Set([...a.phrases,...b.phrases])]};
   }
 
   const HAZARD = {
@@ -182,7 +246,7 @@
     for (const item of matches) { if(seen.has(item.river)) later.push(item); else {seen.add(item.river);first.push(item);} }
     return first.concat(later);
   }
-  const api = { FLOATS_URL, PACE, sunset, planFloats, flowNote, geometryBucket, selectedGeometry, REGIONS, regionFor, regionLabel, discoverFloats, endpointLogistics, tripLogistics, ACCESS_SOURCES };
+  const api = { FLOATS_URL, PACE, sunset, planFloats, flowNote, geometryBucket, selectedGeometry, REGIONS, regionFor, regionLabel, discoverFloats, endpointLogistics, tripLogistics, ACCESS_SOURCES, sunrise, dateKey, nextSaturday, easternTime, datePlan, forecastUrl, weatherWindow, compareWeather };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.PaddleFloatPlanner = api;
 })(typeof window !== 'undefined' ? window : globalThis);

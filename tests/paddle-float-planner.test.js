@@ -171,3 +171,30 @@ test('endpoint logistics preserves zeros, refuses OSM parking inference, and dis
   assert.equal(P.tripLogistics({...a,water:{name:'Pine River'}},b).restrictions.length,0);
   assert.equal(P.tripLogistics({...a,water:{name:'Pere Marquette River'}},b).restrictions[0].url,P.ACCESS_SOURCES.pm);
 });
+
+test('planning uses Eastern wall time across DST, date-specific daylight and conservative duration',()=>{
+  assert.equal(P.easternTime('2027-03-14','02:30'),null);
+  assert.equal(P.easternTime('2027-11-07','01:30').toISOString(),'2027-11-07T05:30:00.000Z');
+  assert.equal(P.easternTime('2027-07-03','10:00').toISOString(),'2027-07-03T14:00:00.000Z');
+  assert.equal(P.easternTime('2027-02-30','10:00'),null);
+  assert.equal(P.nextSaturday(new Date('2026-12-14T20:00:00Z')),'2026-12-19');
+  const a={lat:44.66,lon:-84.71},b={lat:44.67,lon:-84.57};
+  const winter=P.datePlan(a,b,8,'2026-12-19','14:00'),summer=P.datePlan(a,b,8,'2027-07-03','14:00');
+  assert.equal(winter.state,'after-sunset');assert.equal(summer.state,'fits');
+  assert.equal(P.datePlan(a,b,2,'2026-12-19','04:00').state,'before-sunrise');
+  assert.equal(+summer.finish-+summer.start,4*3600000);
+});
+test('hourly weather needs full window coverage and both endpoints; missing is not zero',()=>{
+  const now=Date.parse('2026-12-14T12:00:00Z'),a={lat:44.66,lon:-84.71};
+  const plan=P.datePlan(a,a,4,'2026-12-14','10:00');
+  const row=(h,over={})=>({startTime:'2026-12-14T'+h+':00:00Z',endTime:'2026-12-14T'+(Number(h)+1)+':00:00Z',temperature:35,temperatureUnit:'F',windSpeed:'5 to 10 mph',windDirection:'NW',shortForecast:'Rain',probabilityOfPrecipitation:{value:40},...over});
+  const payload={properties:{updateTime:'2026-12-14T11:00:00Z',periods:[row('15'),row('16',{temperature:31,shortForecast:'Snow',probabilityOfPrecipitation:{value:70}})]}};
+  const w=P.weatherWindow(payload,plan,now);assert.equal(w.state,'complete');assert.equal(w.popMax,70);assert.equal(w.windMax,10);assert.equal(w.adverse,true);
+  assert.equal(P.compareWeather(w,w).tempMin,31);assert.equal(P.compareWeather(w,{state:'unavailable'}).state,'incomplete');
+  assert.equal(P.weatherWindow({...payload,properties:{...payload.properties,periods:[row('15')]}},plan,now).state,'incomplete');
+  assert.equal(P.weatherWindow({...payload,properties:{...payload.properties,periods:[row('15'),row('16',{probabilityOfPrecipitation:{value:null}})]}},plan,now).state,'partial');
+  assert.equal(P.weatherWindow(payload,P.datePlan(a,a,4,'2026-12-25','10:00'),now).state,'beyond');
+  assert.equal(P.weatherWindow(payload,plan,now+19*3600000).state,'past');
+  assert.equal(P.forecastUrl('https://api.weather.gov/gridpoints/APX/30,40/forecast/hourly'),true);
+  assert.equal(P.forecastUrl('https://api.weather.gov.evil.test/gridpoints/APX/30,40/forecast/hourly'),false);
+});
