@@ -2,7 +2,7 @@
 // snow for a U.S. point, with WPC odds of a big storm, the nearest station's
 // current weather and active NWS winter alerts. No key, no storage. Cached at
 // the edge per rounded point for 15 minutes.
-const {snowTimeline} = require('../lib/snow-timeline.cjs');
+const {snowTimeline, tripWeather} = require('../lib/snow-timeline.cjs');
 
 function coord(value, min, max) {
   const n = Number(value);
@@ -23,7 +23,7 @@ module.exports = async function handler(req, res) {
     return res.status(400).json({error: 'A U.S. latitude and longitude are required'});
   }
   try {
-    const body = await snowTimeline(lat, lon);
+    const body = q.trip === '1' ? await tripWeather(lat, lon) : await snowTimeline(lat, lon);
     res.setHeader('Cache-Control', 'public, s-maxage=900, stale-while-revalidate=1800');
     return res.status(200).json(body);
   } catch (e) {
