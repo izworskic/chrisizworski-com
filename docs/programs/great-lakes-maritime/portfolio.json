@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "asOf": "2026-12-14",
+  "asOf": "2026-12-15",
   "sourceCommit": "51c326331d4e6fcaae7f5c50b25e2d98d4ce88ec",
   "targets": {
     "march": 27,
@@ -1186,7 +1186,7 @@
       "confidence": 4,
       "effort": 2,
       "evidence": "public/assets/freighters-waterways.js",
-      "deliverable": "Bundle remaining handoffs with substantive product work where practical; standalone only after expansion and prediction priorities are unavailable"
+      "deliverable": "Connect an existing waterway when a specific planning handoff earns a second useful decision. Check destination use."
     },
     {
       "id": "M-04",
@@ -1264,6 +1264,17 @@
       "effort": 4,
       "evidence": "M-01 and M-04",
       "deliverable": "One location per PR; validated transfer only"
+    },
+    {
+      "id": "M-11",
+      "stream": "existing tools",
+      "title": "Soo Locks seasonal schedule and return planning",
+      "state": "ready",
+      "impact": 4,
+      "confidence": 3,
+      "effort": 2,
+      "evidence": "docs/GROWTH_QUEUE.md",
+      "deliverable": "G-115. Help a visitor distinguish normal navigation dates, confirmed changes and park access while keeping the next ship first. Measure seasonal answer use separately from the saved fleet."
     }
   ]
 }

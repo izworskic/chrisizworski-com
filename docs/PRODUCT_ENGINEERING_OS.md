@@ -12,47 +12,37 @@ Status: ACTIVE v2.0, 2026-11-30, owner-directed. **Part A** sets the goal and de
 
 ## The goal
 
-**$300 a day in ad revenue from chrisizworski.com.** Every task is chosen by how much it moves that number, without breaking the site, the facts, the ads policy or Chris's name in search.
+**First reach $20 a day in site ad revenue.** Grow from there toward $30, $50, $100 and $300 a day. Improve the published inventory first. A working tool that earns another useful visit is more valuable than another URL that serves the same decision.
 
-Revenue is a chain. Know which link a change pulls:
-
-```text
-revenue      = pageviews × RPM (earnings per 1,000 pageviews)
-pageviews    = visits × pages per visit
-search visits = impressions × CTR
-impressions  = demand we target × how high we rank
-RPM          = ad network and ad layout
-```
-
-$300 a day is about $9,000 a month. At $10 RPM that takes about 900,000 pageviews a month; at $30 RPM, about 300,000. Public network ranges put AdSense well below premium managed networks, so moving to a premium network (Raptive, Mediavine) is a milestone, not an afterthought. These are planning numbers, not site figures.
+AdSense site revenue per day = AdSense page views per day × weighted site page RPM / 1,000. Use site estimates for planning and identify finalized payments separately. Search visibility, GA4 views, session depth and ad events are diagnostic signals only.
 
 ## Milestones
 
-Work toward them in order. Targets may be written in the repository; measured figures may not (see Data).
+Check two adjacent, complete, mature 28-day windows. At $20/day the first window totals at least $560. Confirm the level when **both** windows meet it. Apply the same rule at each later milestone. Report the gap against the latest average separately from confirmation. A single strong day cannot establish a milestone. Keep measured figures private.
 
-| # | Milestone | Done when | Why it matters |
-| --- | --- | --- | --- |
-| M0 | Agents can see the numbers | `view=agent` returns 200 with `stale: false`, and GSC, GA4 and AdSense all show connected | Work is ranked by evidence instead of guesses |
-| M1 | Page one for what already ranks | The top impression pages sit at an average position of 10 or better | Cheapest clicks available: same impressions, many more clicks |
-| M2 | 100,000 impressions per 28 days | Search Console, Web, comparable window | First proof the plays compound |
-| M3 | Premium ad network | Eligible and approved (Mediavine Journey first if sooner; Raptive at its published 25,000 monthly pageview minimum with mostly US traffic) | Several times the revenue per pageview on the same traffic |
-| M4 | $50 a day | Measured earnings, 28-day average | |
-| M5 | $100 a day | Measured earnings, 28-day average | |
-| M6 | $300 a day and 1,000,000 impressions per 28 days | Measured earnings, 28-day average | The goal |
+Keep the original milestone references for reporting. They can advance in parallel. Check current network requirements directly before a proposed application.
 
-Check network requirements on the network's own site when applying; they change.
+| ID | Milestone | Evidence |
+| --- | --- | --- |
+| M0 | Private measurement coverage | Fresh, complete, reconciled search, usage and earnings records |
+| M1 | Page one for existing demand | Priority pages at an average position of 10 or better |
+| M2 | 100,000 impressions per 28 days | Comparable Search Console Web windows |
+| M3 | Premium ad network | Eligibility and actual approval, subject to the visitor and advertising rules |
+| M4 | $50/day after $20/day and $30/day | Confirm each level across both windows |
+| M5 | $100/day | Same confirmation rule |
+| M6 | $300/day and 1,000,000 impressions per 28 days | Track revenue and discovery independently |
 
 ## The weekly loop
 
 Every growth session, by any agent, any size:
 
-1. **Measure.** Read the private summary where authorized (see Data). Note stale or unavailable sources. Without access, ask the owner once for the Search Console Performance screenshot (last 28 days, Pages tab) and the AdSense overview; otherwise mark NOT MEASURED and work only on items whose evidence does not need the numbers (Protect, Season, items already in the queue).
-2. **Pick.** Take the highest unclaimed item in [`docs/GROWTH_QUEUE.md`](GROWTH_QUEUE.md), or add a better one with its evidence. Use the order in *Choosing what to work on*.
+1. **Measure.** Use authorized private evidence (see Data). Validate collection date, coverage and publication before using it. Read identity protections first. Label gaps NOT MEASURED and continue bounded work on supported evidence.
+2. **Pick.** Re-rank eligible unclaimed items in [the growth queue](GROWTH_QUEUE.md) using the rule below. Include useful new evidence. The file order is a starting point.
 3. **Claim.** Run `change-intake`, then open a draft PR titled `[G-###] short description` before building. The open PR is the lock.
 4. **Ship.** The smallest change that moves the item's metric. One page or tool per PR. All Part B gates apply.
 5. **Verify live.** After merge, open the changed page on the live site in a real browser and confirm the change is visible and working. A passing static test is not proof (see Guards).
-6. **Record.** In the same PR, set the queue row to `shipped` with the PR number and a review date of merge + 28 days. Add one session-log line with direction only.
-7. **Review.** When a review date arrives, read the summary for those pages and mark the row `won`, `no-effect` or `hurt`. A win: look for the same play on similar pages. A hurt: fix or revert first.
+6. **Record.** Capture the verified deployment date and cohort, update the queue and add one direction-only session handoff. Keep unverified delivery pending.
+7. **Review.** Check early harm after 7 days. Compare complete 28-day windows before and after launch, excluding launch day. Check persistence through day 56. Separate the visitor outcome per opportunity from site revenue movement. Account for season, rank, coverage, other releases and changes in yield. Fix harm first. Replicate a win only with evidence. Leave unmeasured results pending.
 
 ## The eight plays
 
@@ -69,9 +59,13 @@ Every growth session, by any agent, any size:
 
 ## Choosing what to work on
 
-Default order: **PROTECT, then SEASON inside its window, then CTR and RANK on the top impression pages, then DEPTH and RETURN on the top landing pages, then YIELD when a threshold is met, then EXPAND.**
+**Primary value function (owner direction, 2026-12-15).** Maximize sustained incremental daily revenue from improving existing tools. Fix active breakage, material inaccuracies and irreversible losses first. Honor a specified owner task. For discretionary work, compare the plays together.
 
-Within a tier, prefer the item with the largest expected monthly pageview gain × confidence ÷ effort. Write the reasoning in the PR in words and directions, never the private figures.
+1. **Identify a decision.** Name the existing canonical tool, observed friction, smallest useful fix and outcome per opportunity. Examples include locating a ship per eligible lookup, returning to a saved place or completing a relevant second planning task. Check active releases and avoid counting the same benefit twice.
+2. **Keep quality independent.** For substantial visitor work apply Experience OS 2.1, EVS >=90, each dimension >=85, all vetoes cleared, rendered evidence and separate engineering acceptance. Small changes keep their proportionate checks. No score excuses lost first answers, slower or inaccessible journeys, unsupported facts, ad interference, forced navigation, artificial reloads, or identity and privacy regressions.
+3. **Compare privately against doing nothing.** Use three forward 28-day blocks. Account for lost traffic elsewhere, season, downtime and ramp. At each of the two observed site volume and yield pairs, estimate the change in daily site AdSense views × page RPM / 1,000, including any yield change. Take the lower change per block. Discount only positive gains by evidence-based confidence, then subtract daily operating and amortized cash costs. Take the minimum of the three-block mean, block two and block three. Rank positive cases by this daily contribution, using lower effort to break ties. Test downside assumptions. A launch spike alone earns no priority.
+4. **Handle missing evidence.** With insufficient revenue or intervention evidence, report dollars NOT MEASURED. Investigate established use over both windows, specific unmet intent and a measurable visitor problem. Include high-CTR tools and timely seasonal needs. Use a bounded improvement to learn. Never price GA4 views or search clicks, assign aggregate revenue to a URL or hold all development for a data repair.
+5. **Expand by exception.** Show the unmet decision, why an existing tool cannot cover it and why expansion beats the strongest eligible improvement. Apply the usual EXPAND and ownership rules. Keep other ideas in the backlog. No automatic release.
 
 Stop rules:
 
@@ -121,6 +115,8 @@ Initial qualification: [NASA source catalogue and dated imagery checks](https://
 
 ## Data: read it, never commit it
 
+- **Private archive.** For authorized investment work, follow the private Commercial Intelligence instructions. Start with health, then the matching revenue report. Review identity first, sustained milestones and the existing-tool shortlist. Use the private comparison for evidence-backed cases. The search queue is for research. Respect freshness, missing coverage and the difference between site and URL evidence. Keep all inputs and results private.
+
 - **Read.** An agent with `GROWTH_AGENT_TOKEN` in its environment reads `GET https://chrisizworski.com/api/growth-command-center?view=agent` with `Authorization: Bearer $GROWTH_AGENT_TOKEN`, under the authorization rules in AGENTS.md *Private growth data for agents*. Today that means an owner-authorized measurement task; the owner may extend it to every growth task by changing AGENTS.md. It reads the stored daily snapshot and never calls Google. Map its fields to plays: `fallers` to PROTECT, `ctrGaps` to CTR, `topImpressions` to RANK and SEASON, `topEarners` to PROTECT and DEPTH, `risers` to more of what worked.
 - **Monthly reports by email (works today, no setup).** Google already emails the owner a monthly Search Console performance report, an AdSense earnings snapshot, a GA4 performance report, and indexing alerts as they happen. A Claude session with the owner's Gmail connector reads them (owner permission, 2026-11-30). They cover sitewide totals and top pages only; per-page daily ranking still needs the agent summary.
 - **Never commit figures.** Clicks, impressions, CTR, position, earnings, RPM, pageviews, sessions and users stay in the private session, as AGENTS.md *Private growth data for agents* requires. The repository gets page paths and directions: rising, falling, flat, top earner, CTR gap, NOT MEASURED. Never print, log or commit the token.
@@ -135,7 +131,7 @@ Initial qualification: [NASA source catalogue and dated imagery checks](https://
 
 ChatGPT/Codex and Claude work from the same entry point (AGENTS.md, then this document), the same queue and the same rules.
 
-- Whoever is running takes the highest unclaimed queue item. Check open PRs first; an item with an open `[G-###]` PR is taken.
+- Use the highest-value eligible unclaimed improvement after re-ranking. Check open PRs first; an item with an open `[G-###]` PR is taken.
 - Never push to another agent's branch without the owner's approval. Comment on its PR with the fix instead.
 - Either agent may review the other's PR under Part B's provider-neutral review. The PR's author fixes its failing checks unless the owner says otherwise.
 - Merge only when the owner says merge, after checks pass; then verify live.
@@ -148,7 +144,7 @@ Add this to the PR body. It replaces the long operating record for small growth 
 ```text
 Growth item: G-### (PLAY)
 Pages:
-Expected effect: metric, direction, review date (merge + 28 days)
+Visitor outcome and denominator, revenue mechanism, evidence limits, review dates from deployment
 Evidence: summary fields used, as direction only, or NOT MEASURED
 Guard left behind:
 Live check after merge:
@@ -208,7 +204,7 @@ Hard gates never shrink. Owner CI (`verify:all`), freshness, name-SERP/creator i
 ### Decision routing
 
 - Is the next new tool undecided? Opportunity-scout first, using the network registry scoring; search-demand supplies demand evidence. For a chosen tool whose visitor decision is unclear, Experience Investment leads, not animation or layout.
-- Which existing page or tool deserves the next fix? Use Part A: pick from `docs/GROWTH_QUEUE.md`, using the private growth summary where AGENTS.md authorizes it. Without the token or a fresh snapshot, the evidence is NOT MEASURED; do not guess.
+- Which existing page or tool deserves the next fix? Use Part A: pick from `docs/GROWTH_QUEUE.md`, using the private growth summary where AGENTS.md authorizes it. Without fresh authorized evidence, mark affected metrics NOT MEASURED.
 - Is the answer scientifically wrong or missing? Fix the engine or source contract first, select the matching intelligence skill and compare an actual baseline.
 - Is the answer correct but hard to use? Select experience/design methods, reuse verified components, inspect the first phone screen and prove the changed journey.
 - Is there meaningful changing state that would bring someone back? Apply the return contract. "No return contract" is valid. No push notifications of any kind.

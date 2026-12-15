@@ -1,19 +1,22 @@
 # Growth queue
 
-Ranked work toward $300 a day. The rules live in [Part A of the Product Engineering OS](PRODUCT_ENGINEERING_OS.md#part-a-growth-os-getting-to-300-a-day).
+Prioritize sustained incremental daily revenue from existing tools. Reach $20/day first, then progress toward $300/day. The rules live in [Part A of the Product Engineering OS](PRODUCT_ENGINEERING_OS.md#part-a-growth-os-getting-to-300-a-day).
 
 - **No figures here.** This repository is public. Write page paths, plays, evidence types and directions (rising, falling, flat, top earner, CTR gap, NOT MEASURED), never clicks, impressions, CTR, position, earnings, RPM or pageviews. `tests/growth-os.test.js` checks this file.
 - **Claim** an item by opening a draft PR titled `[G-###] short description`. Update the row in that PR.
 - **Plays:** PROTECT, SEASON, CTR, RANK, DEPTH, RETURN, YIELD, EXPAND, plus SETUP for owner setup steps.
 - **Status:** `open`, `claimed`, `blocked`, `shipped`, `won`, `no-effect`, `hurt`.
-- **Review on** is merge date + 28 days. On that date, read the private summary for the pages and set the result.
+- **Review on** is 28 days after verified deployment. Check for harm at day 7 and persistence at day 56. Keep unmeasured outcomes pending.
 
 ## Open
 
-Highest priority first. Re-ranked 2026-12-07 from the November AdSense and GA4 reports and Search Console alerts; the November Search Console performance email had not arrived, so search evidence is from alerts and milestones only.
+Start with urgent repairs. For discretionary work, apply Part A across eligible rows and revisit the order when fresh evidence arrives. The December 15 shortlist is for investigation. Revenue impact is NOT MEASURED. The rest of the backlog retains older evidence and claims, which must be checked before picking work.
 
 | ID | Play | Pages | Why (evidence, no figures) | Who | Status | PR | Review on |
 | --- | --- | --- | --- | --- | --- | --- | --- |
+| G-115 | SEASON | `/soo-locks/` | Established use and rising interest in winter closure and reopening. Keep the next ship first. Surface normal navigation dates alongside it, distinguish confirmed changes and separate park access. Verify current USACE notices before stating dates. Check successful season answers per relevant visit and preserve the watch-list cohort. | agent | open | | |
+| G-116 | RETURN | `/great-lakes-freighter-tracking/` | Steady usage and named-ship intent. Review the recently shipped shared list first. Test whether a returning watcher can find their saved ship, understand a missing report and reach the right local watch. Measure successful lookups per saved-ship attempt before more work. | agent | open | | |
+| G-117 | DEPTH | `/welland-canal/` | Recurring demand for the live map and lock schedule. Check where the map action lands on mobile, preserve the chosen lock and keep the official order distinct from position reports. Measure completed map-to-lock decisions per map action. | agent | open | | |
 | G-034 | PROTECT | all; check first `/soo-locks/`, `/great-lakes-freighter-tracking/`, `/welland-canal/`, `/michigan-snow-totals/`, `/heirloom-tomatoes-michigan/` | December review of the November AdSense snapshot: earnings, ad impressions, ad requests and request RPM all fell against October while AdSense page views were nearly flat, so ads served per page view fell sharply; coverage also fell. Nothing in `lib/adsense-eligibility.js` or `scripts/inject-ga4.mjs` changed in November. Leading suspect is page mix: `/fall-color/` (October's top earner) left its season and November's landing pages are shorter visits. Confirm in a live browser that each listed page runs one Auto ads loader and shows ads, ask the owner for the AdSense by-page report, then decide between a layout fix and a season note. | agent | open | | |
 | G-038 | SEASON | `/holiday-travel/` | Christmas travel opens Dec 18 and peaks before Dec 25. The route check showed NWS warnings and forecast text only, so a storm days out gave no signal until a warning was issued. Add NOAA WPC probabilistic Winter Storm Severity Index odds for the visitor's route airports and travel date, beside (never inside) the BTS flight odds. Owner-requested Dec 9. Demand and commercial outcomes NOT MEASURED. | agent | claimed | | |
 | G-008 | PROTECT | `/`, `/about/`, `/national-tools/`, `/national-tools/planting/`, `/niagara-border-crossing/`, `/lake-superior-circle-tour/` | Search Console emailed new indexing problems in November: a redirect error on the homepage property, plus new reasons on the other pages (the circle tour one is an alternate canonical, usually harmless). Read each alert's reason, fix the redirect error first, confirm the rest. Reasons from the alerts: homepage property redirect error; `/about/` and `/niagara-border-crossing/` page with redirect; `/national-tools/` blocked due to other 4xx; planting and circle tour alternate canonical. Still unclaimed at the December review. | agent | open | | |
