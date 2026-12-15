@@ -1,0 +1,47 @@
+name: Saginaw historical AIS research batch
+on:
+  pull_request:
+    paths:
+      - 'research/saginaw-ais/batch-2025-v1.json'
+permissions:
+  contents: read
+jobs:
+  acquisition:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Validate offline evidence engine
+        run: node --test tests/saginaw-historical-passage.test.js
+      - name: Acquire fixed public NOAA sample (no credentials)
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p artifacts/saginaw-ais/extracts
+          command -v zstd
+          export OUT="$PWD/artifacts/saginaw-ais/extracts"
+          node -e 'const d=require("./research/saginaw-ais/batch-2025-v1.json").dates;if(d.length!==9||d.some(x=>!/^2025-\\d{2}-\\d{2}$/.test(x)))throw Error("invalid fixed research dates");console.log(d.join("\\n"))' | while read -r day; do
+            url="https://noaaocm.blob.core.windows.net/ais/csv2/csv2025/ais-${day}.csv.zst"
+            temp="$(mktemp -d)"
+            if curl --fail --silent --show-error --connect-timeout 15 --max-time 160 --max-filesize 400000000 --retry 1 -D "$temp/headers" -o "$temp/day.csv.zst" "$url"; then
+              if node scripts/extract-saginaw-noaa.mjs "$temp/day.csv.zst" "$temp/points.ndjson"; then
+                sha="$(sha256sum "$temp/day.csv.zst" | cut -d' ' -f1)"
+                node -e 'const [day,url,sha]=process.argv.slice(1);console.log(JSON.stringify({date:day,url,archiveSha256:sha}))' "$day" "$url" "$sha" > "$OUT/$day.source.json"
+                mv "$temp/points.ndjson" "$OUT/$day.ndjson"
+              else printf '%s extraction failed\n' "$day" >> "$OUT/../failures.txt"; fi
+            else printf '%s download failed\n' "$day" >> "$OUT/../failures.txt"; fi
+            rm -rf "$temp"
+          done
+          node scripts/analyze-saginaw-historical.cjs "$OUT" artifacts/saginaw-ais/report.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: saginaw-ais-research-evidence
+          path: artifacts/saginaw-ais/
+          if-no-files-found: warn
+          retention-days: 30
