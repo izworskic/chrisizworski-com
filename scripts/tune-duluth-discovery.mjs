@@ -5,8 +5,8 @@ const CLIENT = 'public/assets/duluth-canal.js';
 const TRACKER = 'public/great-lakes-freighter-tracking/index.html';
 const SITEMAP = 'public/sitemap.xml';
 const CANONICAL = 'https://chrisizworski.com/duluth-canal-park/';
-const TITLE = 'Duluth Ship Schedule Today & Canal Cam | Chris Izworski';
-const DESCRIPTION = 'Duluth ship schedule today: the next likely ship at the Aerial Lift Bridge, published arrivals and departures, and the Canal Cam live in one place.';
+const TITLE = 'Duluth Shipping Schedule Today & Canal Cam | Chris Izworski';
+const DESCRIPTION = 'Which ship is next under Duluth’s Aerial Lift Bridge? Compare estimated arrivals and departures in Central time, see the map and open the Canal Cam.';
 const SOCIAL_IMAGE = 'https://chrisizworski.com/assets/visual-discovery/duluth-canal-park-social.jpg';
 const DISCOVER_IMAGE = 'https://chrisizworski.com/assets/visual-discovery/duluth-canal-park-discover.jpg';
 const SOCIAL_IMAGE_ID = `${CANONICAL}#primaryimage`;
@@ -152,7 +152,7 @@ html = html.replace(jsonLdMatch[0], updatedJsonLd);
 html = replaceOnce(
   html,
   '<h1>Duluth ship schedule &amp; Canal Park live watch</h1>',
-  '<h1>Duluth ship schedule today &amp; Canal Park live cams</h1>',
+  '<h1>Duluth ship schedule today</h1>',
   'H1'
 );
 // Interpretive source copy is already query-aligned. Keep it intact in emitted HTML.
@@ -163,7 +163,7 @@ html = replaceOnce(html, '>Live cameras</a>', '>Canal Park live cams</a>', 'hero
 html = replaceOnce(html, '>Where to watch</a>', '>Where to watch ships</a>', 'hero viewing action');
 if (!html.includes('<div class="watch-kicker">CHECKING THE NEXT SHIP</div>')) throw new Error('Duluth discovery patch: missing watch kicker');
 if (!html.includes('<h2>Looking for the next freighter at the bridge…</h2>')) throw new Error('Duluth discovery patch: missing watch loading headline');
-if (!html.includes('<p>Recent ship positions and course help us find a likely passage through the Duluth Ship Canal. A planning window appears when the evidence is strong enough; otherwise, check the harbor forecast beside this watch.</p>')) {
+if (!html.includes('<p>Recent ship positions and course help us find a likely passage through the Duluth Ship Canal. Check the harbor forecast below while we look.</p>')) {
   throw new Error('Duluth discovery patch: missing honest loading guidance');
 }
 html = replaceOnce(html, '<h2 id="map-title">Duluth boat watcher monitor</h2>', '<h2 id="map-title">Duluth ships live map &amp; Canal Park cameras</h2>', 'map H2');
@@ -172,7 +172,7 @@ if (!html.includes('<p>Follow a ship from open Lake Superior toward the canal. T
 }
 html = replaceOnce(html, '<strong class="monitor-title">2 mapped live cameras</strong>', '<strong class="monitor-title">19 mapped camera feeds</strong>', 'static camera count');
 html = replaceOnce(html, '>Cameras</button>', '>Camera network</button>', 'camera network button');
-html = replaceOnce(html, '<h2 id="anticipated-title">Anticipated ships</h2>', '<h2 id="anticipated-title">Duluth ship arrivals &amp; departures to watch</h2>', 'anticipated H2');
+html = replaceOnce(html, '<h2 id="anticipated-title">Anticipated ships</h2>', '<h2 id="anticipated-title">Arrivals &amp; departures</h2>', 'anticipated H2');
 if (!html.includes('<p class="section-intro">These are the ships worth watching for a possible canal passage, based on recent positions, course and route evidence.')) {
   throw new Error('Duluth discovery patch: missing supported-ship explanation');
 }
@@ -191,13 +191,13 @@ fs.writeFileSync(PAGE, html);
 let client = fs.readFileSync(CLIENT, 'utf8');
 if (!client.includes("el('div', 'LOOKING FOR A CANAL PASSAGE', 'watch-kicker')")) throw new Error('Duluth discovery patch: missing no-candidate guidance');
 if (!client.includes("el('h2', 'No approaching ship confirmed for this watch yet.')")) throw new Error('Duluth discovery patch: missing honest no-candidate headline');
-client = replaceOnce(client, "el('span', 'Plan around', 'arrival-label')", "el('span', 'Passage window', 'arrival-label')", 'passage window label');
-client = replaceOnce(client, "button('Locate this ship', 'button compact'", "button('Track ship on live map', 'button compact'", 'primary map CTA');
-client = replaceOnce(client, "button('Open live camera', 'button secondary compact'", "button('Open Canal Park live cam', 'button secondary compact'", 'primary camera CTA');
+client = replaceOnce(client, "el('span', 'Plan around', 'arrival-label')", "el('span', 'Estimated passage', 'arrival-label')", 'passage window label');
+client = replaceOnce(client, "button('Locate this ship', 'button compact'", "button('Show on map', 'button compact'", 'primary map CTA');
+client = replaceOnce(client, "button('Open live camera', 'button secondary compact'", "button('Open Canal Cam', 'button secondary compact'", 'primary camera CTA');
 if (!client.includes("el('div', 'NEXT SHIP WORTH WATCHING', 'watch-kicker')")) throw new Error('Duluth discovery patch: missing current watch label');
 if (!client.includes("empty.append(el('strong', 'No likely canal passage to list right now.')")) throw new Error('Duluth discovery patch: missing no-ship explanation');
-client = replaceOnce(client, "selected ? 'NEXT WATCH' : c.direction === 'departure' ? 'Departure candidate' : 'Arrival candidate'", "selected ? 'NEXT DULUTH SHIP' : c.direction === 'departure' ? 'Duluth departure' : 'Duluth arrival'", 'candidate labels');
-client = replaceOnce(client, "next.replaceChildren(el('div', 'NEXT WATCH', 'monitor-kicker'))", "next.replaceChildren(el('div', 'NEXT DULUTH SHIP', 'monitor-kicker'))", 'monitor next label');
+client = replaceOnce(client, "selected ? 'NEXT WATCH' : c.direction === 'departure' ? 'Departure candidate' : 'Arrival candidate'", "selected ? 'FEATURED SHIP' : c.direction === 'departure' ? 'Duluth departure' : 'Duluth arrival'", 'candidate labels');
+client = replaceOnce(client, "next.replaceChildren(el('div', 'NEXT WATCH', 'monitor-kicker'))", "next.replaceChildren(el('div', 'FEATURED SHIP', 'monitor-kicker'))", 'monitor next label');
 client = replaceOnce(client, "el('strong', '2 mapped live cameras', 'monitor-title')", "el('strong', '2 primary live video views', 'monitor-title')", 'primary video copy');
 client = replaceOnce(client, "el('div', 'IN PERSON', 'monitor-kicker')", "el('div', 'CANAL PARK', 'monitor-kicker')", 'in-person label');
 fs.writeFileSync(CLIENT, client);
@@ -239,7 +239,7 @@ const checks = [
   ['explicit X card description', finalHtml.includes(`<meta name="twitter:description" content="${SOCIAL_DESCRIPTION}">`)],
   ['explicit X card image', finalHtml.includes(`<meta name="twitter:image" content="${SOCIAL_IMAGE}">`)],
   ['explicit X card alt', finalHtml.includes(`<meta name="twitter:image:alt" content="${SOCIAL_ALT}">`)],
-  ['query-aligned H1', finalHtml.includes('<h1>Duluth ship schedule today &amp; Canal Park live cams</h1>')],
+  ['query-aligned H1', finalHtml.includes('<h1>Duluth ship schedule today</h1>')],
   ['crawlable direct answer', finalHtml.includes('Watch a freighter enter Duluth from Lake Superior.')],
   ['Aerial Lift Bridge intent', finalHtml.includes('Aerial Lift Bridge') && finalHtml.includes('passage window')],
   ['camera intent', finalHtml.includes('Canal Park live cams')],

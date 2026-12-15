@@ -24,6 +24,7 @@
 
   const $ = id => document.getElementById(id);
   let map = null;
+  let keepView = false;
   let vesselLayer = null;
   let candidateLayer = null;
   let previous = null;
@@ -90,6 +91,7 @@
   }
 
   function scrollMap() {
+    keepView = true;
     const node = $('duluthVesselMap');
     if (node) node.scrollIntoView({ behavior: 'smooth', block: 'center' });
     window.setTimeout(() => {
@@ -104,7 +106,7 @@
     normalizeId: window.SooWatchlist.normalizeShipName
   });
   const shipKey = name => name.toUpperCase().replace(/[.\s-]/g, '');
-  function shipAction(pick, actions) {
+  function shipAction(pick, actions, primary = true) {
     if (!ships || !pick.name || pick.name.length > 64) return;
     const id = window.SooWatchlist.normalizeShipName(pick.name);
     if (!/[A-Z]/.test(id) || /^(?:UNKNOWN|UNNAMED|N\/A|(?:VESSEL|MMSI|SHIP)\s*#?\d*)$/i.test(id)) return;
@@ -125,16 +127,24 @@
       }
       const result = ships.write(match ? ships.remove(items, match.id) : ships.add(items, id, new Date().toISOString()));
       reflect(result.list);
+      document.querySelectorAll('[data-save]').forEach(node => {
+        if (node.dataset.save === String(pick.mmsi)) {
+          node.setAttribute('aria-pressed', toggle.getAttribute('aria-pressed'));
+          node.textContent = toggle.textContent;
+        }
+      });
+      if (result.ok && !match) measure('ship_save', primary ? 'watch' : 'board', true);
       status.textContent = !result.ok ? 'Storage unavailable. Changes apply only to this tab.'
         : match ? 'Removed from My ships.' : 'Saved on this device. Open My ships to follow this ship across the lakes.';
     });
-    toggle.id = 'saveDuluthShip';
+    if (primary) toggle.id = 'saveDuluthShip';
+    toggle.dataset.save = pick.mmsi;
     reflect(ships.read());
     actions.append(toggle);
     actions.after(status);
   }
   if (ships) ships.subscribe(() => {
-    if (currentData?.watchPick) renderPick(currentData, false);
+    if (currentData) render(currentData, unavailable);
     renderChanges();
   });
 
@@ -147,17 +157,38 @@
       card.append(el('div', 'LIVE DATA TEMPORARILY UNAVAILABLE', 'watch-kicker'),
         el('h2', 'Current passage estimate unavailable'),
         el('p', 'The latest AIS refresh failed. Earlier passage windows are withheld until fresh reports return. This is not a zero-traffic report.', 'stale-warning'),
-        el('p', 'Use the last-known positions as a reference, or check the separate published harbor forecast and camera views before leaving.', 'watch-note'));
+        el('p', 'Check the harbor forecast or the camera while reports recover.', 'watch-note'));
       return;
     }
     if (!pick) {
       card.className = 'watch-card quiet';
+      const nearby = data.mapVessels || [];
+      const actions = el('div', '', 'watch-actions');
+      actions.append(button('See nearby ships', 'button compact', () => {
+        const tab = document.querySelector('[data-show="nearby"]');
+        tab.click();
+        tab.focus({ preventScroll: true });
+        $('ship-board').scrollIntoView();
+      }), button('Check the bridge', 'button secondary compact', () => openCanalCam()));
+      const why = el('details');
+      why.append(el('summary', 'Why no time yet?'), el('p', 'Current AIS does not support a useful bridge-passage window. That is not a zero-traffic report.'));
       card.append(
         el('div', 'LOOKING FOR A CANAL PASSAGE', 'watch-kicker'),
         el('h2', 'No approaching ship confirmed for this watch yet.'),
-        el('p', 'That is not a zero-traffic report. Ships may be working elsewhere in the Duluth-Superior harbor or approaching later. Current AIS does not support a useful bridge-passage window.'),
-        el('p', 'Check the published harbor forecast for later arrivals, or open the cameras and viewing spots to get to know the canal while you wait.', 'watch-note')
+        el('p', nearby.length
+          ? nearby.length + (nearby.length === 1 ? ' ship has' : ' ships have') + ' reported nearby. None shows a clear approach to the Aerial Lift Bridge.'
+          : 'No recent local positions to show. Check the forecast for later arrivals or look down the canal on camera.')
       );
+      const moving = nearby.filter(v => v.name && fresh(v.seen, 15) && localShipState(v) === 'local')
+        .sort((a,b) => Date.parse(b.seen) - Date.parse(a.seen))[0];
+      if (moving) {
+        const preview = el('div', '', 'nearby-preview');
+        preview.append(el('strong', moving.name), el('span', 'Nearby · ' + moving.speedKnots.toFixed(1) + ' kn · ' + age(moving)));
+        card.append(preview);
+        if (map) actions.firstElementChild.replaceWith(button('Show ship on map', 'button compact', () => focusVessel(moving.mmsi)));
+      }
+      if (nearby.length) card.append(actions);
+      card.append(why);
       return;
     }
 
@@ -174,57 +205,170 @@
     const actions = el('div', '', 'watch-actions');
     actions.append(
       button('Locate this ship', 'button compact', () => focusVessel(pick.mmsi)),
-      button('Open live camera', 'button secondary compact', openCanalCam),
+      button('Open live camera', 'button secondary compact', () => openCanalCam(true)),
       button('Choose a shore view', 'button secondary compact', () => {
         if (map && spotMarkers.size) focusAllWatchSpots();
         else $('where-watch').scrollIntoView({ behavior: 'smooth', block: 'start' });
       })
     );
     if (!map) actions.firstElementChild.remove();
-    card.append(
-      el('div', 'NEXT SHIP WORTH WATCHING', 'watch-kicker'),
-      el('h2', pick.name), heading, action, el('p', explainCandidate(pick), 'watch-why'), actions,
-      el('p', 'For a shore-side view, arrive before the beginning of this window and watch the lift bridge and channel. A ship may slow, change berths or use another entrance, so this is a watching window, not a guaranteed bridge opening.', 'watch-note')
-    );
+    const plan = el('details');
+    plan.id = 'watchPlan';
+    plan.open = expanded.has('watchPlan');
+    plan.append(el('summary', 'When should I leave?'), tripPlan(pick),
+      el('p', explainCandidate(pick) + ' Remember, this is a watching window, not a guaranteed bridge opening.', 'watch-note'));
+    plan.addEventListener('toggle', () => {
+      if (plan.isConnected) plan.open ? expanded.add('watchPlan') : expanded.delete('watchPlan');
+    });
+    card.append(el('div', 'NEXT SHIP WORTH WATCHING', 'watch-kicker'),
+      el('h2', pick.name), heading, action, actions, plan);
     shipAction(pick, actions);
   }
 
-  function candidateMeta(c) {
-    return [c.sizeLabel, `${c.distanceNm} NM`, `${Number(c.speedKnots).toFixed(1)} kn`, `AIS ${c.ageMinutes} min old`].join(' · ');
+  // One usable board view and at most one ship action per document, even
+  // after refreshes. No name, MMSI, times, query text or storage keys.
+  let viewed = false;
+  let completed = false;
+  let filter = 'all';
+  let unavailable = false;
+  const travel = new Map();
+  const expanded = new Set();
+  function measure(event, choice, shipAction = false) {
+    if (typeof window.gtag !== 'function') return;
+    window.gtag('event', 'duluth_' + event, { choice });
+    if (shipAction && viewed && !completed && !unavailable) {
+      completed = true;
+      window.gtag('event', 'duluth_watch_complete', { choice: event });
+    }
+  }
+
+  function tripPlan(c) {
+    const box = el('div', '', 'trip-plan');
+    const options = el('div', '', 'trip-options');
+    options.setAttribute('role', 'group');
+    options.setAttribute('aria-label', 'Minutes to reach the canal, including parking');
+    const result = el('div');
+    result.setAttribute('role', 'status');
+    const choices = [5, 15, 30, 60];
+    function reflect(minutes) {
+      Array.from(options.children).forEach((node, i) => node.setAttribute('aria-pressed', String(choices[i] === minutes)));
+      if (!minutes) return;
+      const leave = Date.parse(c.window.start) - minutes * 60000;
+      result.textContent = leave > Date.now()
+        ? 'Aim to leave by ' + dayTime(leave) + ' CT to catch the start. Recheck before leaving. Ships can change speed or route.'
+        : 'You may miss the start of this window. Try the Canal Cam now.';
+    }
+    for (const minutes of choices) {
+      options.append(button(minutes + ' min', '', () => {
+        travel.set(c.mmsi, minutes);
+        reflect(minutes);
+        measure('trip_plan', c.direction, true);
+      }));
+    }
+    box.append(el('strong', 'Can I make it to Canal Park?'), el('div', 'Choose your travel time, including parking and walking.'), options, result);
+    reflect(travel.get(c.mmsi));
+    return box;
+  }
+
+  function shipRow(c, timed, selected) {
+    const row = el('details', '', timed ? 'ship-row timed' : 'ship-row');
+    row.dataset.ship = c.mmsi;
+    const summary = el('summary');
+    const line = el('div', '', 'ship-line');
+    const speed = Number.isFinite(c.speedKnots) ? c.speedKnots.toFixed(1) + ' kn' : 'Speed unavailable';
+    const label = timed
+      ? (selected ? 'NEXT WATCH' : c.direction === 'departure' ? 'Departure candidate' : 'Arrival candidate')
+      : 'Nearby · ' + age(c);
+    line.append(el('strong', c.name || 'Vessel ' + c.mmsi), el('span', timed && selected ? label + ' · ' + c.direction : label),
+      el('b', timed ? range(c.window) + ' CT' : speed));
+    summary.append(line);
+    const details = el('div', '', 'ship-detail');
+    details.append(el('p', shipTypeLabel(c) + ' · ' + speed + ' · Reported ' + dayTime(c.seen) + ' CT'));
+    if (timed) {
+      details.append(el('p', explainCandidate(c)), el('p', c.direction === 'departure'
+        ? 'Look toward the harbor first. The ship would pass the bridge before heading out between the piers.'
+        : 'Look between the pier lights on the lake side first, then follow the bow toward the bridge.'), tripPlan(c));
+    } else {
+      details.append(el('p', 'No passage time for this position. A ship can move within the harbor without passing the bridge.'));
+    }
+    const tools = el('div', '', 'ship-tools');
+    if (map) tools.append(button('Show on map', 'button', () => focusVessel(c.mmsi)));
+    if (timed) tools.append(button('Watch Canal Cam', 'button secondary', () => openCanalCam(true)));
+    details.append(tools);
+    shipAction(c, tools, false);
+    row.append(summary, details);
+    row.open = expanded.has(c.mmsi);
+    row.addEventListener('toggle', () => {
+      if (!row.isConnected || row.open === expanded.has(c.mmsi)) return;
+      if (row.open) {
+        expanded.add(c.mmsi);
+        measure('ship_select', timed ? c.direction : 'nearby');
+      } else expanded.delete(c.mmsi);
+    });
+    return row;
   }
 
   function renderCandidates(data, failed) {
     const list = $('anticipatedShips');
+    const status = $('board-status');
+    const candidates = data.candidates || [];
+    const nearby = (data.mapVessels || []).filter(v => !candidates.some(c => c.mmsi === v.mmsi))
+      .sort((a,b) => (b.speedKnots ?? -1) - (a.speedKnots ?? -1));
+    const all = filter === 'all';
+    const timed = candidates.filter(c => all || c.direction === filter);
+    const others = all || filter === 'nearby' ? nearby : [];
+    document.querySelectorAll('[data-show]').forEach(b => {
+      b.setAttribute('aria-pressed', String(filter === b.dataset.show));
+      b.disabled = failed;
+    });
     list.replaceChildren();
     if (failed) {
-      list.append(el('div', 'Passage windows are unavailable until fresh AIS returns. Check the published harbor forecast separately.', 'empty-state'));
+      status.textContent = 'Passage windows are unavailable until fresh AIS returns. Check the published harbor forecast separately.';
       return;
     }
-    const candidates = Array.isArray(data.candidates) ? data.candidates : [];
-    if (!candidates.length) {
+    status.textContent = filter === 'nearby' ? 'Other recent positions within 28 nautical miles. No canal time inferred.'
+      : 'Estimated passages in Central time, sorted by midpoint. Open a ship for travel times and views.';
+    for (const c of timed) list.append(shipRow(c, true, c.mmsi === data.watchPick?.mmsi));
+    if (!timed.length && filter !== 'nearby') {
       const empty = el('div', '', 'empty-state');
-      empty.append(el('strong', 'No likely canal passage to list right now.'), el('p', 'Other ships may still be sailing or unloading around Duluth-Superior. We wait for a recent position and course toward this entrance before suggesting a watch.'));
+      if (all) {
+        empty.append(el('strong', 'No likely canal passage to list right now.'));
+        status.textContent = 'Only ships with a recent course toward this entrance get a time.';
+      } else {
+        empty.append(el('strong', filter === 'arrival' ? 'No estimated arrivals right now.' : 'No estimated departures right now.'));
+      }
+      const link = el('a', 'Check later calls at Harbor Lookout ↗');
+      link.href = 'https://harborlookout.com/';
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+      empty.append(' ', link);
       list.append(empty);
-      return;
     }
-    const selectedId = data.watchPick ? String(data.watchPick.mmsi) : null;
-    candidates.slice(0, 6).forEach(c => {
-      const card = el('article', '', 'ship-card');
-      const selected = String(c.mmsi) === selectedId;
-      const top = el('div', '', 'ship-card-top');
-      top.append(el('span', selected ? 'NEXT WATCH' : c.direction === 'departure' ? 'Departure candidate' : 'Arrival candidate', 'ship-label'));
-      card.append(
-        top,
-        el('h3', c.name),
-        el('div', range(c.window) + ' CT', 'ship-window'),
-        el('p', candidateMeta(c), 'ship-meta'),
-        el('p', explainCandidate(c), 'ship-why'),
-        button('Show on monitor', 'map-jump', () => focusVessel(c.mmsi))
-      );
-      if (!map) card.querySelector('.map-jump').remove();
-      list.append(card);
-    });
+    if (all && nearby.length) list.append(el('h3', 'Nearby without a passage time · ' + nearby.length));
+    if (filter === 'nearby' && !nearby.length) status.textContent = 'No other recent local reports. Ships may still be in the harbor.';
+    for (const vessel of all ? others.slice(0, 3) : others) list.append(shipRow(vessel, false, false));
+    if (all && others.length > 3) {
+      list.append(button('All ' + others.length + ' nearby reports', 'button secondary', () => {
+        const tab = document.querySelector('[data-show="nearby"]');
+        tab.click();
+        tab.focus();
+      }));
+    }
   }
+
+  document.querySelectorAll('[data-show]').forEach(b => b.addEventListener('click', () => {
+    if (!currentData) return;
+    filter = b.dataset.show;
+    measure('schedule_filter', filter);
+    renderCandidates(currentData, unavailable);
+  }));
+  document.addEventListener('click', event => {
+    if (event.target.closest('a[href="https://harborlookout.com/"]')) measure('forecast_open', 'port');
+  });
+  $('lift-bridge').addEventListener('toggle', () => {
+    if ($('lift-bridge').open) measure('bridge_open', 'rule');
+  });
+  document.querySelector('a[href="#lift-bridge"]').addEventListener('click', () => { $('lift-bridge').open = true; });
 
   function renderMonitorSummary(data, failed) {
     const pick = data.watchPick;
@@ -439,12 +583,12 @@
     if (!player) return;
     player.replaceChildren();
     const placeholder = el('div', '', 'camera-placeholder');
-    placeholder.append(el('strong', camera.shortName), el('span', 'Live video stays unloaded until you ask for it.'));
-    placeholder.append(button('Load live camera', 'button', () => loadCamera(camera.id)));
+    placeholder.append(el('span', 'Archive photo · USACE'));
+    placeholder.append(button('Play ' + camera.shortName, 'button', () => loadCamera(camera.id)));
     player.append(placeholder);
   }
 
-  function loadCamera(id) {
+  function loadCamera(id, fromShip = false) {
     const camera = CAMERAS.find(item => item.id === id);
     const player = $('cameraPlayer');
     if (!camera || !player) return;
@@ -457,9 +601,10 @@
     frame.allowFullscreen = true;
     frame.referrerPolicy = 'strict-origin-when-cross-origin';
     player.replaceChildren(frame);
+    measure('camera_open', id, fromShip);
   }
 
-  function selectCamera(id, load = false) {
+  function selectCamera(id, load = false, fromShip = false) {
     const camera = CAMERAS.find(item => item.id === id);
     if (!camera) return;
     activeCameraId = camera.id;
@@ -467,7 +612,7 @@
     if ($('cameraContext')) $('cameraContext').textContent = `${camera.note} Feed operator: ${camera.operator}.`;
     if ($('cameraDirect')) $('cameraDirect').href = camera.directUrl;
     updateCameraButtons();
-    if (load) loadCamera(camera.id); else renderCameraPlaceholder(camera);
+    if (load) loadCamera(camera.id, fromShip); else renderCameraPlaceholder(camera);
   }
 
   function focusCamera(id, load = false) {
@@ -486,15 +631,15 @@
     scrollMap();
   }
 
-  function openCameraMonitor(load = false) {
-    selectCamera(activeCameraId, load);
+  function openCameraMonitor(load = false, fromShip = false) {
+    selectCamera(activeCameraId, load, fromShip);
     const monitor = $('cameraMonitor');
     if (monitor) monitor.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth', block: 'center' });
   }
 
-  function openCanalCam() {
+  function openCanalCam(fromShip = false) {
     activeCameraId = 'canal';
-    openCameraMonitor(true);
+    openCameraMonitor(true, fromShip);
     $('cameraMonitor')?.focus({ preventScroll: true });
   }
 
@@ -539,6 +684,8 @@
     map = L.map('duluthVesselMap', { scrollWheelZoom: false, fadeAnimation: false }).setView(CANAL, 12);
     // The narrow-map detail pane is a sibling of Leaflet's moving map pane.
     // Its contents stay inside the viewport while the user pans or zooms.
+    map.on('dragstart', () => { keepView = true; });
+    map.getContainer().addEventListener('pointerdown', () => { keepView = true; });
     map.createPane('duluthVesselDetails', map.getContainer()).classList.add('duluth-vessel-details-pane');
     L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors' }).addTo(map);
     vesselLayer = L.layerGroup().addTo(map);
@@ -589,9 +736,9 @@
       markers.set(String(c.mmsi), marker);
     });
 
-    if (data.watchPick && Number.isFinite(Number(data.watchPick.lat)) && Number.isFinite(Number(data.watchPick.lon))) {
+    if (!keepView && data.watchPick && Number.isFinite(Number(data.watchPick.lat)) && Number.isFinite(Number(data.watchPick.lon))) {
       map.fitBounds([CANAL, [data.watchPick.lat, data.watchPick.lon]], { padding: [55, 55], maxZoom: 11 });
-    } else {
+    } else if (!keepView) {
       const local = (data.mapVessels || []).map(v => [v.lat, v.lon]);
       const points = [CANAL, ...WATCH_SPOTS.map(spot => [spot.lat, spot.lon]), ...CAMERAS.map(camera => [camera.lat, camera.lon]), ...local];
       if (points.length > 1) map.fitBounds(points, { padding: [30, 30], maxZoom: 12 });
@@ -608,6 +755,7 @@
       scrollMap();
       return;
     }
+    measure('map_focus', 'ship', true);
     const latlng = marker.getLatLng();
     map.stop();
     map.invalidateSize({ pan: false, animate: false });
@@ -625,7 +773,8 @@
     $('liveDot').className = `live-dot${failed ? ' offline' : ' on'}`;
     const credits = (data.attribution || []).map(a => a.credit).filter(Boolean);
     $('sourceCredits').textContent = credits.length ? `AIS credits: ${credits.join(' · ')}` : 'AIS source credits unavailable for this refresh.';
-    $('updated').textContent = failed ? 'Last successful live check retained' : `Live AIS checked ${time(data.checkedAt)} CT`;
+    $('harborDay').textContent = new Intl.DateTimeFormat('en-US', { timeZone: ZONE, weekday: 'short', month: 'short', day: 'numeric' }).format(Date.now()) + ' · Duluth';
+    $('updated').textContent = failed ? 'AIS update unavailable' : `AIS checked ${time(data.checkedAt)} CT`;
   }
 
   function renderChanges() {
@@ -644,10 +793,34 @@
       if(future.length)changeTimer=setTimeout(renderChanges,Math.max(1,Math.min(...future)-Date.now()));
     }
   }
+  function fresh(value, minutes) {
+    const elapsed = Date.now() - Date.parse(value);
+    return elapsed >= 0 && elapsed <= minutes * 60000;
+  }
+
+  let expiry;
   function render(data, failed) {
+    const active = document.activeElement;
+    const focusParent = active.closest('#anticipatedShips, #watchPick');
+    const focusId = active.closest('[data-ship]')?.dataset.ship;
+    const focusIndex = focusParent ? [...(active.closest('[data-ship]') || focusParent).querySelectorAll('summary,button')].indexOf(active) : -1;
+    const now = Date.now();
+    failed = failed || !fresh(data.checkedAt, 15);
+    unavailable = failed;
+    clearTimeout(expiry);
+    if (!failed) {
+      const candidates = data.candidates.filter(c => fresh(c.seen, 15) && Date.parse(c.window?.midpoint) > now
+        && Date.parse(c.window.start) <= Date.parse(c.window.midpoint) && Date.parse(c.window.end) >= Date.parse(c.window.midpoint))
+        .sort((a,b) => Date.parse(a.window.midpoint) - Date.parse(b.window.midpoint));
+      const watchPick = candidates.find(c => c.mmsi === data.watchPick?.mmsi) || candidates[0] || null;
+      data = { ...data, watchPick, candidates, mapVessels: data.mapVessels.filter(v => fresh(v.seen, 30)) };
+      const deadlines = [Date.parse(data.checkedAt) + 900001];
+      for (const c of candidates) deadlines.push(Date.parse(c.seen) + 900001, Date.parse(c.window.midpoint));
+      expiry = setTimeout(() => render(data, false), Math.max(1, Math.min(...deadlines) - now));
+    }
+
     // A single display snapshot prevents retained candidates leaking into map, card or controls.
     if (failed) {
-      const now = Date.now();
       data = { ...data, watchPick: null, candidates: [], mapVessels: (data.mapVessels || []).filter(v => {
         const seen = Date.parse(v.seen);
         return Number.isFinite(seen) && seen <= now && now - seen <= 30 * 60 * 1000;
@@ -660,6 +833,14 @@
     renderMap(data, failed);
     renderCandidates(data, failed);
     renderSource(data, failed);
+    if (!failed && !viewed) {
+      measure('watch_view', data.watchPick ? 'window' : 'quiet');
+      viewed = true;
+    }
+    if (focusIndex >= 0 && focusParent.isConnected) {
+      const parent = focusId ? [...document.querySelectorAll('[data-ship]')].find(row => row.dataset.ship === focusId) : focusParent;
+      parent?.querySelectorAll('summary,button')[focusIndex]?.focus({ preventScroll:true });
+    }
     renderChanges();
     window.setTimeout(() => { if (map) map.invalidateSize({ pan: false, animate: false }); }, 80);
   }
@@ -671,10 +852,11 @@
     try {
       const response = await fetch(API, { signal: AbortSignal.timeout(14000) });
       const data = await response.json();
-      if (!response.ok || !data.ok) throw new Error(data?.error || 'Live vessel feed unavailable');
+      if (!response.ok || !data.ok || !Array.isArray(data.candidates) || !Array.isArray(data.mapVessels) || !fresh(data.checkedAt, 15)) throw new Error(data?.error || 'Live vessel feed unavailable');
       previous = data;
       render(data, false);
     } catch (_) {
+      measure('feed_error', previous ? 'refresh' : 'initial');
       if (previous) render(previous, true);
       else {
         if(changes)changeState=changes.step(changeState,null,true,Date.now());
@@ -690,6 +872,9 @@
         renderMonitorSummary({ watchPick: null }, true);
         $('mapStatus').textContent = 'Fresh AIS is unavailable. You can still explore two camera locations and three shore-view spots. This is not a zero-traffic report.';
         $('liveDot').className = 'live-dot offline';
+        $('updated').textContent = 'AIS unavailable';
+        $('board-status').textContent = 'Ship reports unavailable.';
+        document.querySelectorAll('[data-show]').forEach(b => { b.disabled = true; });
       }
     } finally {
       busy = false;
@@ -697,7 +882,12 @@
     }
   }
 
-  document.addEventListener('visibilitychange',()=>{if(!document.hidden)renderChanges();});
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) {
+      if (currentData) render(currentData, unavailable);
+      load();
+    }
+  });
   $('refreshVessels').addEventListener('click', load);
   initMap();
   setupWatchSpots();

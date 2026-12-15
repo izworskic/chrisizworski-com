@@ -56,7 +56,7 @@ test("Duluth SEO and social build steps preserve a newly reviewed page date and 
     assert.match(image?.creditText || "", /U\.S\. EPA Great Lakes National Program Office/);
     assert.equal(image?.license, "https://www.law.cornell.edu/uscode/text/17/105");
     assert.match(image?.caption || "", /does not show current conditions or live vessel positions/i);
-    assert.match(after, /<title>Duluth Ship Schedule Today & Canal Cam \| Chris Izworski<\/title>/);
+    assert.match(after, /<title>Duluth Shipping Schedule Today & Canal Cam \| Chris Izworski<\/title>/);
     assert.match(after, /<meta property="og:image" content="https:\/\/chrisizworski\.com\/assets\/visual-discovery\/duluth-canal-park-social\.jpg">/);
     assert.match(after, /<meta name="twitter:image" content="https:\/\/chrisizworski\.com\/assets\/visual-discovery\/duluth-canal-park-social\.jpg">/);
     assert.match(after, /<meta property="og:image:type" content="image\/jpeg">/);
