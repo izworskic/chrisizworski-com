@@ -35,7 +35,8 @@
     "M-07": "one qualified approved location, including hub connection in same delivery",
     "M-08": "one bounded arrivals dashboard increment",
     "M-09": "one existing regional evidence recovery",
-    "M-10": "one existing location enhancement"
+    "M-10": "one existing location enhancement",
+    "M-11": "G-115 /soo-locks/ seasonal dates alongside the next ship, preserving the live answer"
   },
   "patterns": [
     {
@@ -167,28 +168,34 @@
   ],
   "priorityBands": [
     {
-      "id": "build",
+      "id": "existing-decisions",
       "items": [
-        "M-07",
-        "M-01"
-      ]
-    },
-    {
-      "id": "expand-and-predict",
-      "items": [
-        "M-02",
+        "M-01",
         "M-04",
-        "M-08",
-        "M-09",
-        "M-10"
+        "M-10",
+        "M-11"
       ]
     },
     {
-      "id": "incremental",
+      "id": "existing-support",
       "items": [
         "M-03",
-        "M-06",
+        "M-09",
+        "M-06"
+      ]
+    },
+    {
+      "id": "measurement",
+      "items": [
         "M-05"
+      ]
+    },
+    {
+      "id": "expansion",
+      "items": [
+        "M-07",
+        "M-02",
+        "M-08"
       ]
     }
   ]

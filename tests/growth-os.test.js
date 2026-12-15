@@ -58,3 +58,16 @@ test('the queue never carries private traffic or revenue figures', () => {
     if (/^\| G-\d{3} \|/.test(line)) for (const re of figure) assert.doesNotMatch(line, re, line.slice(0, 80));
   }
 });
+
+test('growth routing prioritizes sustained contribution without trading away creative quality', () => {
+  const selection = os.split('## Choosing what to work on')[1].split('## Season calendar')[0];
+  assert.match(selection, /sustained incremental daily revenue/i);
+  assert.match(selection, /existing tool/i);
+  assert.match(selection, /EVS >=90/);
+  assert.match(selection, /each dimension >=85/);
+  assert.match(selection, /NOT MEASURED/);
+  assert.match(selection, /28-day/);
+  assert.doesNotMatch(selection, /largest expected monthly pageview gain/);
+  assert.match(os, /\$20 a day/);
+  assert.match(queue, /sustained incremental/i);
+});

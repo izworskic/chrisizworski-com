@@ -1,9 +1,9 @@
 # Million Impressions + Revenue Playbook
 
 **Owner-approved direction:** October 9, 2026 · **Status:** Active operating plan  
-**Primary business objective:** Profitable, useful, nationally discoverable decision tools.  
+**Primary business objective (updated December 15, 2026)** — Grow sustained daily revenue by making the published tools more useful. Protect visitor decisions and all Experience OS standards.<br>
 **Search growth objective:** **1,000,000 Google Search impressions per rolling 28 days, at a target 5% CTR (50,000 organic clicks per 28 days).**  
-**Financial milestones:** **$50/day → $100/day → $300/day** in total site/tool revenue.  
+**Financial milestones:** **$20/day → $30/day → $50/day → $100/day → $300/day** in total site/tool revenue.<br>
 **Parallel, non-negotiable objective:** Protect and strengthen the legitimate **Chris Izworski** name SERP and author/entity graph.
 
 > **Read this document and [the growth session log](docs/GROWTH_SESSION_LOG.md) at the start of every search, growth, or monetization development session. Update the log when the session ends.** This is the cross-context-window project handoff, not an instruction to open endless projects or publish thin content.
@@ -15,7 +15,7 @@
 | Google Search impressions | **1,000,000 / 28 days** | Search Console, Search type **Web**, same property and comparable 28-day windows |
 | Organic search CTR | **5% overall target** | Clicks / impressions; also report **non-branded CTR** separately |
 | Organic Google clicks | **50,000 / 28 days** | Result of 1m impressions × 5% CTR, not a separately proven forecast |
-| Total business revenue | **$50/day**, then **$100/day**, then **$300/day** | Measured earned revenue, not hypothetical impressions or estimates |
+| Total business revenue | **$20/day**, then **$30/day**, **$50/day**, **$100/day** and **$300/day** | Track complete 28-day site estimates separately from finalized payments. Confirm sustained performance in the next nonoverlapping period. |
 | Personal name SERP | Protect primary branded site and build durable independently earned results | Governed by `docs/NAME_SERP_MOAT.md`, not by page-count growth |
 | User value | Accurate, working, specific decision tools | Real usefulness, speed, repeat utility, traceable data sources and clear limitations |
 
@@ -56,7 +56,7 @@ These are **scenarios**, not the site's measured conversion rates, actual ad RPM
 
 Do not invent search volumes or claim rank difficulty has been validated. Keyword tools, actual GSC queries and competitor evidence must substantiate any demand forecast.
 
-**Selection rule:** prioritize opportunities combining (1) demonstrable search demand; (2) realistic ranking pathway; (3) unique decision value; (4) quality of evidence/data; (5) achievable implementation and operating cost; (6) business monetization; and (7) legitimate contribution to the broader authority network. The authoritative search portfolio's governance and scoring rules remain in force; this document does not silently replace them.
+**Selection rule.** Apply [Product Engineering OS Part A](docs/PRODUCT_ENGINEERING_OS.md#choosing-what-to-work-on) across the inventory. Compare improvements to repeat use, first answers, discovery and useful next decisions by sustained incremental daily site revenue. Demand and ranking estimates guide research. Before expanding, show that the best existing tool cannot answer the visitor and that the expansion has the stronger case. Keep the search portfolio, creator and quality gates in force.
 
 ## 4. Standard context-window mission: finish one small slice
 
