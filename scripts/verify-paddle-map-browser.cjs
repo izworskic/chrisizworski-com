@@ -51,7 +51,7 @@ async function logShot(page, name, fullPage) {
       page.on('pageerror', (e) => report.errors.push(`${size.name} pageerror: ${e.message}`));
       page.on('console', (m) => { if (m.type() === 'error' && !/googlesyndication|googletagmanager|_vercel|ERR_FAILED|tile\.openstreetmap|normals-day|404/.test(m.text())) report.errors.push(`${size.name} console: ${m.text()}`); });
       await page.route(/googlesyndication|googletagmanager|_vercel\/insights/, (r) => r.abort());
-      const overflow = async (label) => { const o = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth); check(o <= 1, `${size.name} horizontal overflow ${label} ${o}px`); };
+      const overflow = async (label) => { const o = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth); if(o>1) console.log('Overflow elements',await page.evaluate(()=>[...document.querySelectorAll('main *')].filter(e=>!e.closest('#map')&&e.getBoundingClientRect().right>innerWidth+1).slice(0,12).map(e=>({tag:e.tagName,id:e.id,cls:e.className,right:e.getBoundingClientRect().right})))); check(o <= 1, `${size.name} horizontal overflow ${label} ${o}px`); };
 
       // First screen, as a first-time visitor sees it: the statewide answer and the river list.
       const resp = await page.goto(base, { waitUntil: 'domcontentloaded', timeout: 30000 });
