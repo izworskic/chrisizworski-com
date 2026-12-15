@@ -93,9 +93,9 @@ test('initial crawlable layup answer distinguishes empty record counts from unve
   assert.match(html, /Where do Great Lakes freighters go for winter layup\?/);
   assert.match(html, /Historical reference roster: winter 2025–2026/);
   assert.match(html, /These archived berths do not establish where ships are today/);
-  assert.ok(html.includes('<strong id="stat-ships">—</strong><span>vessel records</span>'));
-  assert.ok(html.includes('<strong id="stat-harbors">—</strong><span>harbors with records</span>'));
-  assert.ok(html.includes('<strong id="stat-year">—</strong><span>verified / reported</span>'));
+  assert.ok(html.includes('<strong id="stat-ships">…</strong><span>vessel records</span>'));
+  assert.ok(html.includes('<strong id="stat-harbors">…</strong><span>harbors with records</span>'));
+  assert.ok(html.includes('<strong id="stat-year">…</strong><span>verified / reported</span>'));
   assert.ok(html.includes('Check the dated winter list for layup reports.'));
   assert.ok(html.includes('Winter reports load separately from the archive.'));
   for(const id of ['live-arrivals','live-departures']) assert.ok(html.includes('<strong id="'+id+'">Pending</strong>'),id);
