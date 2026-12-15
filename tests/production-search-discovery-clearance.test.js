@@ -57,6 +57,23 @@ test('production audit follows submitted root maps, dedupes probes and fails clo
   assert.equal(requests.some(x=>x.includes('picturedrocks') || x.endsWith('asset.jpg')),false);
 });
 
+test('directory coverage catches tools missing from all page sitemaps and respects host boundaries', async () => {
+  const paths = ['/tools/', '/national-tools/', '/melvin-price/', '/listed/'];
+  const report = await auditProduction(async u => {
+    if (u === origin + '/robots.txt') return response('');
+    if (u === origin + '/sitemap-index.xml') return response('<sitemapindex><sitemap><loc>' + origin + '/sitemap.xml</loc></sitemap></sitemapindex>');
+    if (u === origin + '/sitemap.xml') return response('<urlset>' + paths.map(p => '<url><loc>' + origin + p + '</loc></url>').join('') + '</urlset>');
+    const cards = u === origin + '/tools/'
+      ? '<div class="tool-title"><a href="/listed/">One</a></div><div class="tool-title"><a href="/missing/">Two</a></div>'
+      : '<a class="primary-action" href="/national-tools/melvin-price-live/">Locks</a><a class="primary-action" href="https://example.org/">Other</a>';
+    return response('<head><link rel="canonical" href="' + u + '"></head>' + cards);
+  });
+  assert.equal(report.directoryTools, 3);
+  assert.deepEqual(report.issues, [{ url: origin + '/missing/', problem:'TOOL_MISSING_FROM_SITEMAPS' }]);
+  assert.equal(report.bingIndexing, 'NOT_VERIFIED');
+  assert.equal(report.clearance, 'BLOCKED');
+});
+
 const gardenPreviewCases = [
   ['/blog/', '../public/blog/index.html', 'https://chrisizworski.com/assets/search/chris-izworski-public-safety.png', 'image/png'],
   ['/chris-izworski-freighter-view-farms/', '../public/chris-izworski-freighter-view-farms/index.html', 'https://chrisizworski.com/assets/garden/chris-izworski-backyard-garden-flowers-summer-saginaw-bay.jpg', 'image/jpeg'],

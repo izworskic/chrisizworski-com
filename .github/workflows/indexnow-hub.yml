@@ -27,16 +27,20 @@ concurrency:
   queue: max
 
 jobs:
+  # Vercel adds the project slug when a second project shares this repository.
+  # Match this project exactly. Other production projects and previews must never advance the base.
   submit:
     if: >-
       github.event_name == 'workflow_dispatch' || (
       github.event.deployment_status.state == 'success' &&
-      github.event.deployment.environment == 'Production' &&
+      (github.event.deployment.environment == 'Production' ||
+       github.event.deployment.environment == 'Production – chrisizworski-com') &&
       github.event.deployment.creator.login == 'vercel[bot]')
     runs-on: ubuntu-latest
     timeout-minutes: 10
     env:
       HEAD_SHA: ${{ github.event.deployment.sha }}
+      PRODUCTION_ENVIRONMENT: ${{ github.event.deployment.environment }}
       CURRENT_DEPLOYMENT_ID: ${{ github.event.deployment.id }}
       GH_TOKEN: ${{ github.token }}
       REPO: ${{ github.repository }}
@@ -66,7 +70,7 @@ jobs:
           if [ -z "$BASE" ]; then
             # First run: fall back to the previous live production deploy.
             FOUND_CURRENT=0
-            for row in $(gh api "repos/$REPO/deployments?environment=Production&per_page=30" --jq '.[] | "\(.id),\(.sha)"'); do
+            for row in $(gh api --method GET "repos/$REPO/deployments" -f environment="$PRODUCTION_ENVIRONMENT" -f per_page=30 --jq '.[] | "\(.id),\(.sha)"'); do
               id="${row%%,*}"; sha="${row##*,}"
               if [ "$id" = "$CURRENT_DEPLOYMENT_ID" ]; then FOUND_CURRENT=1; continue; fi
               [ "$FOUND_CURRENT" = 1 ] || continue
@@ -74,8 +78,11 @@ jobs:
               if [ "$state" = "success" ]; then BASE="$sha"; break; fi
             done
           fi
-          if [ -z "$BASE" ] || [ "$BASE" = "$HEAD_SHA" ]; then
-            echo "No earlier live production deploy with different code; nothing to send."
+          if [ -z "$BASE" ]; then
+            echo "::error::No earlier successful production deployment found. Refusing to advance the last successful run."
+            exit 1
+          elif [ "$BASE" = "$HEAD_SHA" ]; then
+            echo "Production commit already processed."
           else
             git fetch --no-tags --depth=1 origin "$BASE"
             echo "Previous live production commit: $BASE"
@@ -94,16 +101,17 @@ jobs:
           COUNT="$(node -e 'console.log(JSON.parse(require("fs").readFileSync("/tmp/indexnow.json","utf8")).urlList.length)')"
           if [ "$COUNT" = "0" ]; then echo "No eligible sitemap pages; nothing sent."; exit 0; fi
           KEY="b7f82e4d6c3a49a1bd6f7e2085c94e13"
-          if [ "$(curl -fsSL "https://chrisizworski.com/$KEY.txt" || true)" != "$KEY" ]; then
+          if [ "$(curl -fsS --max-time 20 "https://chrisizworski.com/$KEY.txt" || true)" != "$KEY" ]; then
             echo "IndexNow key file is not live on chrisizworski.com; nothing sent."
             exit 1
           fi
           node -e 'for (const url of JSON.parse(require("fs").readFileSync("/tmp/indexnow.json","utf8")).urlList) console.log(url)'
-          CODE="$(curl -sS -o /tmp/indexnow-response.txt -w "%{http_code}" -X POST "https://api.indexnow.org/indexnow" -H "Content-Type: application/json; charset=utf-8" --data-binary @/tmp/indexnow.json)"
+          CODE="$(curl -sS --max-time 60 -o /tmp/indexnow-response.txt -w "%{http_code}" -X POST "https://api.indexnow.org/indexnow" -H "Content-Type: application/json; charset=utf-8" --data-binary @/tmp/indexnow.json)"
           cat /tmp/indexnow-response.txt || true
           echo
           echo "IndexNow HTTP status: $CODE for $COUNT URL(s)"
           case "$CODE" in
-            200|202) exit 0 ;;
+            200) echo "IndexNow received $COUNT URLs. Indexing is unconfirmed." >> "$GITHUB_STEP_SUMMARY" ;;
+            202) echo "IndexNow received $COUNT URLs. Key validation is pending." >> "$GITHUB_STEP_SUMMARY" ;;
             *) exit 1 ;;
           esac

@@ -13,6 +13,8 @@ const surfaces = [
   },
   {
     name: 'Remote Trout Lake Finder',
+    title: 'Remote Trout Lake Finder for Ontario | Chris Izworski',
+    description: 'Find remote Ontario trout lakes on a map. Compare survey and stocking records, then see how far each lake is from mapped roads and access points.',
     source: path.join(packageRoot, 'public', 'remote-trout-lake-finder', 'index.html'),
     targetDir: path.join(root, 'public', 'remote-trout-lake-finder'),
     required: [
@@ -29,7 +31,7 @@ for (const surface of surfaces) {
     throw new Error(`${surface.name} package surface is missing; refusing to publish a stale mirror.`);
   }
 
-  const html = fs.readFileSync(surface.source, 'utf8');
+  let html = fs.readFileSync(surface.source, 'utf8');
   for (const marker of surface.required) {
     if (!html.includes(marker)) {
       throw new Error(`${surface.name} release is missing required contract marker: ${marker}`);
@@ -37,6 +39,17 @@ for (const surface of surfaces) {
   }
   if (/replit\.app/i.test(html)) {
     throw new Error(`${surface.name} release contains a forbidden Replit dependency.`);
+  }
+
+  // Keep the site search snippet when the pinned frontend replaces the tracked copy.
+  if (surface.title) {
+    const title = /<title>[^<]*<\/title>/i;
+    const description = /<meta name="description" content="[^"]*">/i;
+    if (!title.test(html) || !description.test(html)) {
+      throw new Error(`${surface.name} is missing its expected search metadata.`);
+    }
+    html = html.replace(title, `<title>${surface.title}</title>`)
+      .replace(description, `<meta name="description" content="${surface.description}">`);
   }
 
   fs.mkdirSync(surface.targetDir, { recursive: true });

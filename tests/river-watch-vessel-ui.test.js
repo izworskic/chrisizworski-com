@@ -103,7 +103,7 @@ test('Calumet and Cuyahoga use the same Soo SVG factory with counted source cont
   assert.match(app,/shipUI\.match\(/);
   assert.match(app,/river-vessel-list-glyph/);
   assert.match(app,/map\.on\('zoomend'/);
-  assert.match(html,/name="robots" content="noindex,follow"/);
+  assert.match(html,/name="robots" content="index,follow,max-image-preview:large"/);
   assert.match(html,/#person/);
   assert.doesNotMatch(app,/redis|ais\.openwaters\.io|marine.?traffic\.com/i);
   assert.doesNotMatch(app,/ETA\s*=|minutes until|predict(?:ed)? arrival/i);

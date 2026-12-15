@@ -5,7 +5,7 @@ import {checkToolIndexability} from '../lib/tool-indexability-policy.mjs';
 const pilot={searchTreatment:{status:'noindex-pilot'}};
 const owner={searchTreatment:{status:'indexed-canonical'}};
 
-test('deliberately noindex Working River pilots retain noindex,follow without blocking the authority build',()=>{
+test('deliberately noindex pilots retain noindex,follow without blocking the authority build',()=>{
   const result=checkToolIndexability({tool:pilot,robotsMeta:'noindex,follow'});
   assert.equal(result.ok,true);
   assert.equal(checkToolIndexability({tool:pilot,robotsMeta:'noindex, follow'}).ok,true);

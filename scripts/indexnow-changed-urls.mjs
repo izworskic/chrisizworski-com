@@ -3,7 +3,7 @@
 // for an IndexNow submission after each production deploy.
 //
 // A URL is submitted only when it is in a live sitemap on chrisizworski.com (so
-// noindex and redirected pages never go out) and either:
+// each candidate also passes a direct HTML and canonical check) and either:
 //   - its committed HTML file under public/ changed between the two commits, or
 //   - its <lastmod> in a committed sitemap changed, or it was newly added there.
 //
@@ -18,6 +18,7 @@
 import { execFileSync } from 'node:child_process';
 import { writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
+import { inspectPage } from './production-search-discovery-clearance.mjs';
 
 export const HOST = 'chrisizworski.com';
 export const KEY = 'b7f82e4d6c3a49a1bd6f7e2085c94e13';
@@ -44,7 +45,9 @@ export function parseSitemapIndex(xml = '') {
 export function isHubUrl(url) {
   try {
     const parsed = new URL(url);
-    return parsed.protocol === 'https:' && parsed.hostname === HOST;
+    return parsed.origin === `https://${HOST}` && parsed.href === url &&
+      !parsed.username && !parsed.password && !parsed.search && !parsed.hash &&
+      !url.includes('?') && !url.includes('#');
   } catch {
     return false;
   }
@@ -53,7 +56,9 @@ export function isHubUrl(url) {
 // public/foo/index.html -> /foo/ (and /foo); public/foo/bar.html -> /foo/bar.html (and /foo/bar)
 export function pathCandidatesForFile(file) {
   if (!file.startsWith('public/') || !file.endsWith('.html')) return [];
-  const rel = file.slice('public'.length);
+  // These deployment copies have a different public path. Still require live
+  // sitemap membership and the page's own canonical before notifying IndexNow.
+  const rel = file.slice('public'.length).replace(/^\/synced-national-tools\//, '/national-tools/');
   if (rel === '/index.html') return ['/'];
   if (rel.endsWith('/index.html')) {
     const dir = rel.slice(0, -'index.html'.length);
@@ -138,8 +143,17 @@ export async function fetchLiveUrls(fetchImpl = fetch, { attempts = 3, wait = ms
     let lastError;
     for (let attempt = 1; attempt <= attempts; attempt += 1) {
       try {
-        const response = await fetchImpl(url, { headers: { 'user-agent': 'chrisizworski-indexnow/1.0' } });
-        if (response.ok) return await response.text();
+        const response = await fetchImpl(url, { redirect: 'error', signal: AbortSignal.timeout(15000),
+          headers: { 'user-agent': 'chrisizworski-indexnow/1.0' } });
+        if (response.ok) {
+          const xml = await response.text();
+          const index = url === `https://${HOST}/sitemap-index.xml`;
+          const valid = index
+            ? /<sitemapindex\b[\s\S]*<\/sitemapindex>/.test(xml) && parseSitemapIndex(xml).some(isHubUrl)
+            : /<urlset\b[\s\S]*<\/urlset>/.test(xml) && parseSitemapEntries(xml).some(e => isHubUrl(e.loc));
+          if (!valid) throw new Error(`Invalid or empty sitemap: ${url}`);
+          return xml;
+        }
         lastError = new Error(`${url} returned ${response.status}`);
       } catch (error) {
         lastError = error;
@@ -152,6 +166,29 @@ export async function fetchLiveUrls(fetchImpl = fetch, { attempts = 3, wait = ms
   const urls = [];
   for (const child of children) for (const entry of parseSitemapEntries(await get(child))) urls.push(entry.loc);
   return urls;
+}
+
+// A sitemap is a discovery hint, not evidence that the live route is indexable.
+// Use the production inspector, never follow redirects, and fail transient errors
+// before POST so the next deployment retries from the same successful base.
+export async function checkLiveCandidates(urls, fetchImpl = fetch) {
+  const accepted = [], excluded = [];
+  for (let i = 0; i < urls.length; i += 4) {
+    const batch = await Promise.all(urls.slice(i, i + 4).map(async url => {
+      if (!isHubUrl(url)) throw new Error(`Invalid hub URL: ${url}`);
+      const response = await fetchImpl(url, { redirect: 'manual', signal: AbortSignal.timeout(20000),
+        headers: { 'user-agent': 'chrisizworski-indexnow/1.0' } });
+      if (response.status === 429 || response.status >= 500 || [401, 403, 408].includes(response.status)) {
+        throw new Error(`Could not verify ${url}: HTTP ${response.status}`);
+      }
+      return inspectPage(url, response, response.status === 200 ? await response.text() : '');
+    }));
+    for (const { url, problems, status } of batch) {
+      if (problems.length) excluded.push({ url, problems, status });
+      else accepted.push(url);
+    }
+  }
+  return { accepted, excluded };
 }
 
 async function main(argv) {
@@ -175,6 +212,12 @@ async function main(argv) {
       : Object.values(committed.headSitemaps).flatMap(xml => parseSitemapEntries(xml).map(entry => entry.loc));
     urlList = selectChangedUrls({ ...committed, liveUrls });
     console.error(`IndexNow: ${urlList.length} changed URL(s) between ${base.slice(0, 7)} and ${head.slice(0, 7)}.`);
+  }
+  if (argv.includes('--live')) {
+    const { accepted, excluded } = await checkLiveCandidates(urlList);
+    for (const row of excluded) console.error(`::warning::Excluded ${row.url} (HTTP ${row.status}, ${row.problems.join(', ')})`);
+    if (urlList.length && !accepted.length) throw new Error('No candidate passed live page checks');
+    urlList = accepted;
   }
   const json = JSON.stringify(buildPayload(urlList));
   if (out) writeFileSync(out, json);
