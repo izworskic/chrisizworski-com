@@ -25,7 +25,7 @@
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="manifest" href="/site.webmanifest">
 <link rel="alternate" type="text/calendar" title="Full moons and lunar eclipses" href="/full-moon/full-moons.ics">
-<link rel="stylesheet" href="/assets/full-moon.css?v=20261215-v4">
+<link rel="stylesheet" href="/assets/full-moon.css?v=20261215-v5">
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -79,16 +79,17 @@
     <div class="fm-sky-inner">
       <p class="kicker">Free · for your town · cloud forecast and history</p>
       <h1 id="fm-title">Full Moon Tonight: Will You See It?</h1>
-      <p class="fm-lede">When the moon rises and where to look, whether clouds will be in the way, and how often the next full moon has been clear where you live.</p>
+      <p class="fm-lede">Find moonrise, where to look and your clearest hours this week.</p>
 
       <div class="fm-card" id="fmResult" aria-live="polite" data-no-ads hidden>
         <div class="fm-top">
           <div class="fm-art" id="fmArt" aria-hidden="true"></div>
           <div>
-            <p class="fm-place" id="fmPlace"></p>
+            <div class="fm-where"><p class="fm-place" id="fmPlace"></p><button type="button" id="fmChange" aria-controls="fmForm" aria-expanded="false">Change</button></div>
             <p class="fm-answer" id="fmAnswer"></p>
           </div>
         </div>
+        <div id="fmEdit"></div>
         <p class="fm-verdict" id="fmVerdict" data-state="loading"></p>
         <p class="fm-better" id="fmBetter" hidden></p>
         <ul class="fm-facts" id="fmFacts" aria-label="Tonight's moon"></ul>
@@ -96,6 +97,11 @@
         <div class="fm-strip-wrap">
           <p class="fm-strip-title" id="fmStripTitle">Tonight, hour by hour</p>
           <div id="fmStrip"></div>
+          <div id="fmExplore" hidden>
+            <label for="fmHour">Where is the moon at this hour?</label>
+            <input type="range" id="fmHour" min="0" step="1">
+            <output id="fmWhere" for="fmHour"></output>
+          </div>
           <p class="fm-legend"><span class="k k-moon"></span>Moon height <span class="k k-clear"></span>Clear <span class="k k-partly"></span>Partly cloudy <span class="k k-cloudy"></span>Cloudy</p>
           <details class="fm-table-alt"><summary>Hour-by-hour table</summary><div id="fmStripTable"></div></details>
         </div>
@@ -166,7 +172,7 @@
 
   <section class="fm-answers" aria-labelledby="fm-when">
     <h2 id="fm-when">When is the next full moon?</h2>
-    <p>The next full moon is the Cold Moon on Wednesday, December 23, 2026, at 8:28 p.m. Eastern time. It is the closest full moon of 2026, so it counts as a supermoon. The January Wolf Moon and the February Snow Moon that follow are supermoons too. The exact moment of full moon is a single instant, but the moon looks full to the eye for about a day on either side, so the evening before and the evening after are just as good for looking.</p>
+    <p><span id="fmNextLocal">The <a href="#fm-2027">full moon calendar</a> lists each date in Eastern time.</span> The exact moment of full moon is a single instant, but the moon looks full to the eye for about a day on either side, so the evening before and the evening after are just as good for looking.</p>
 
     <h2 id="fm-2027">Full moon dates for 2027</h2>
     <div class="fm-table-wrap">
@@ -191,6 +197,9 @@
       </table>
     </div>
     <p>The tool above gives the same dates in your own time zone, which can move a full moon to the day before or after.</p>
+
+    <h2>Where should I look for the moon tonight?</h2>
+    <p>Use <a href="#fm-title">your town’s moonrise direction</a> first. If the moon is already up, tap its path or move the hour slider to see its compass direction, height and cloud cover. A low moon can hide behind trees even in clear weather.</p>
 
     <h2 id="fm-clouds">Will clouds block the full moon?</h2>
     <p>For up to a week the page uses National Weather Service hourly sky cover for your area and checks only the hours the moon is above the horizon. Beyond a week no forecast is reliable, so the page shows history instead: how often the full moon has actually been visible on the evening it rose, at the nearest long-running airport weather station, over 20 years. That history differs a lot by season. Around the Great Lakes, winter full moons are seen on fewer than half of evenings because of lake cloud, while July and August full moons are seen on more than eight in ten. The desert Southwest is clear most of the year.</p>
@@ -223,7 +232,7 @@
 </footer>
 
 <script src="/assets/vendor/astronomy-engine-2.1.19.min.js" defer></script>
-<script src="/assets/moon-core.js?v=20261215-v4" defer></script>
-<script src="/assets/full-moon.js?v=20261215-v4" defer></script>
+<script src="/assets/moon-core.js?v=20261215-v5" defer></script>
+<script src="/assets/full-moon.js?v=20261215-v5" defer></script>
 </body>
 </html>

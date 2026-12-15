@@ -52,7 +52,7 @@ const path=here.pathname;
 const initialMode=root.dataset.mode;
 const localSource=id=>catalog.find(p=>p.id===id);
 function placeFromPage(){
-  const water=document.querySelector('[data-water][aria-pressed="true"]')?.dataset.water;
+  const water=window.__selectedIceBay?.slug||document.querySelector('[data-water][aria-pressed="true"]')?.dataset.water;
   const hill=document.body.dataset.resort||here.searchParams.get('hill');
   const current=new URL(location.href);
   const direct=catalog.find(p=>p.url===path+location.hash||p.url===path)||localSource(current.searchParams.get('tripPlace'));
@@ -60,6 +60,9 @@ function placeFromPage(){
 }
 function savedPlan(){
   const s=read('localStorage',savedKey);
+  // A pre-split plan cannot tell us which lake the visitor meant.
+  if(s?.mode==='fish'&&s.pick==='fish-burt-mullett'&&dates(Date.now()).includes(s.date)&&Number.isFinite(s.when))
+    return {...s,name:'Burt or Mullett Lake',pick:'',baseline:null};
   const dest=catalog&&localSource(s?.pick);
   if(!dest||dest.mode!==s.mode||!/^\d{4}-\d\d-\d\d$/.test(s.date)||!Number.isFinite(Date.parse(s.date))||!Number.isFinite(s.when))return null;
   return {...s,name:dest.name};
@@ -208,7 +211,7 @@ function water(p){
     ${metric('Peak forecast wind',w?w.maxWindMph+' mph':'Unknown',w?'From '+(w.strongestWindDirection||'unknown direction')+' · NWS':'Wind unavailable')}</div>
     ${w?'<p>NWS · '+label(plan.date)+' · '+w.hours+' hours covered · issued '+esc(stamp(w.issuedAt))+'</p>':''}
     <p><b>Local ice check</b> · No verified on-ice measurement here. Ask a local bait shop or guide for a dated report for this specific area. Fishing reports can pause between seasons.</p>
-    <div class="wt-links">${link(p.url+(/fish-(tawas|saginaw|thunder)-bay$/.test(p.id)?'#bay-report':''),'Full water report')}${link('/michigan-ice/?ice-region='+p.id.slice(5)+'#water-picker','Water chooser')}${link('https://www.michigan.gov/dnr/education/safety-info/ice-safety','DNR ice guidance')}${link('https://www.michigan.gov/dnr/things-to-do/fishing/weekly','DNR fishing reports')}${link('https://www.michigan.gov/dnr/things-to-do/winter/ice-fish','Ice fishing basics')}</div>
+    <div class="wt-links">${link(p.url+'#bay-report','Full water report')}${link('/michigan-ice/?ice-region='+p.id.slice(5)+'#water-picker','Water chooser')}${link('https://www.michigan.gov/dnr/education/safety-info/ice-safety','DNR ice guidance')}${link('https://www.michigan.gov/dnr/things-to-do/fishing/weekly','DNR fishing reports')}${link('https://www.michigan.gov/dnr/things-to-do/winter/ice-fish','Ice fishing basics')}</div>
     <p>Land reference · ${esc(p.town)}${p.travel&&p.town!==plan.from?' · '+drive(p.travel)+' estimated from '+esc(plan.from):''}. This town is for weather and travel planning only.</p>
     ${townLinks(p)}${actions(p)}</div>`;
 }
@@ -384,7 +387,7 @@ root.addEventListener('click',e=>{
   if(action==='all'){plan.limit=0;form()}
   if(action==='restore'&&saved){
     plan=normalize(saved);
-    form();count('return');
+    form(saved.pick?'':'Select Burt Lake or Mullett Lake to update your saved trip.');count('return');
   }
   if(action==='clear'){
     if(!write('localStorage',savedKey,null)){status('Browser storage blocked. Cannot remove this saved trip.');return}

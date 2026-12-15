@@ -40,11 +40,14 @@
     list.replaceChildren();
     host.hidden=!plan?.rows?.length;
     if (host.hidden) return;
-    const rows=plan.rows;
+    // Independent sources can disagree on twilight by a minute. Only
+    // display intervals long enough to use for an actual recommendation.
+    const rows=plan.rows.filter(r=>r.end-r.start>=10*sky.minute);
+    if(!rows.length){host.hidden=true;return;}
     const selected=rows.find(r=>String(r.start)===retain) || rows.find(r=>r.start===choice?.row.start) || rows[0];
     function inspect(button,r) {
       for(const child of list.children) child.setAttribute('aria-pressed',String(child===button));
-      output.textContent=range(r)+' ET · '+facts(r,target);
+      output.textContent=range(r)+' ET · '+facts(r,target)+(button.dataset.inspected?' · '+sky.option(r,target).label:'');
     }
     for(const r of rows) {
       const b=document.createElement('button');
@@ -53,12 +56,12 @@
       b.type='button';
       b.dataset.time=r.start;
       b.dataset.level=level??'unknown';
-      b.setAttribute('aria-label',range(r)+' Eastern. '+facts(r,target));
+      b.setAttribute('aria-description',range(r)+' Eastern. '+facts(r,target));
       const time=document.createElement('span'),bar=document.createElement('i'),amount=document.createElement('b');
       time.textContent=sky.local(r.start).replace(':00','').replace(' ','').toLowerCase();
       amount.textContent=Number.isFinite(cloud)?Math.round(cloud)+'%':'—';
       bar.style.setProperty('--cloud',Number.isFinite(cloud)?cloud+'%':'0%');
-      b.append(time,bar,amount);
+      b.append(time,' ',bar,amount);
       if(String(r.start)===retain)b.dataset.inspected='yes';
       b.addEventListener('click',()=>{b.dataset.inspected='yes';inspect(b,r);record('hour',target);});
       list.append(b);
@@ -71,6 +74,77 @@
 
   // The specialist page owns forecast refresh, recovery, and its existing
   // share/calendar controls. Use the same local intervals as the field guide.
+  // Regional comparisons and the three-night strip use exactly the same
+  // dark intervals, cloud breaks and planning bands as the primary verdict.
+  function coverageNote(plan) {
+    const coverage=sky.auroraCoverage(plan);
+    if(!coverage?.partial)return '';
+    return coverage.early?'Partial forecast through '+sky.local(coverage.end)+' ET':'Partial forecast · some hours missing';
+  }
+  function auroraBoard(id,p,data) {
+    const area=$('areaForecasts');
+    if(!area)return;
+    const now=Date.now();
+    const dark=$('darkTonight');
+    dark.textContent=p.span?'Full darkness · '+range(p.span)+' ET':'Full darkness unavailable';
+    const note=coverageNote(p);
+    if(note)dark.textContent+=' · '+note;
+    area.hidden=false;
+    for(const button of area.querySelectorAll('[data-area]')){
+      const key=button.dataset.area;
+      const here=key===id?p:sky.plan(key,now,data);
+      const best=sky.best(here,'aurora');
+      button.setAttribute('aria-pressed',String(key===id));
+      button.dataset.level=best?.level??'unknown';
+      button.querySelector('small').textContent=best?
+        best.label+' · '+cloudText(best.cloud)+' · Kp '+best.row.kp.toFixed(1):'Forecast incomplete';
+      button.querySelector('span').textContent=best?.level>0?range(best.row)+' ET':
+        here.span?'Dark '+range(here.span)+' ET':'Dark hours unavailable';
+      button.onclick=()=>{
+        setSelectedRegion(key,'area',true);
+        area.open=false;
+        $('regionSelect').focus({preventScroll:true});
+        $('aurora-decision').scrollIntoView({block:'start'});
+      };
+    }
+    const field=$('skyDate');
+    const localDate=new Intl.DateTimeFormat('sv-SE',{timeZone:'America/Detroit'}).format(now);
+    if(!field.value && !field.dataset.touched)field.value=localDate;
+    const showDate=()=>{
+      const e=sky.evening(id,field.value);
+      $('skyEvening').textContent=e?p.name+' · Sunset '+sky.local(e.sunset)+' ET. Full darkness '+range(e)+' ET ('+
+        Math.floor((e.end-e.start)/sky.hour)+' h '+((e.end-e.start)/sky.minute%60)+' min).':'Choose a valid evening between 2000 and 2099.';
+    };
+    field.oninput=()=>{field.dataset.touched='yes';showDate();};
+    showDate();
+    const strip=$('nightStrip');
+    strip.replaceChildren();
+    let winner=null;
+    for(let i=0;i<3;i++){
+      const plan=i===0?p:sky.plan(id,now,data,null,i);
+      const choice=sky.best(plan,'aurora');
+      const name=i===0?'Tonight':plan.span?dateLabel.format(plan.span.start-6*sky.hour):'Night '+(i+1);
+      const card=document.createElement('div');
+      card.className='night';
+      const text=(cls,value)=>{
+        const line=document.createElement('div');
+        line.className=cls;line.textContent=value;card.append(line);
+      };
+      text('n-day',name);
+      text('n-kp',choice?.label||'Forecast incomplete');
+      if(choice)text('n-note',range(choice.row)+' ET · Kp '+choice.row.kp.toFixed(1)+' · '+cloudText(choice.cloud));
+      const limit=coverageNote(plan);
+      if(limit)text('n-limit',limit);
+      if(plan.span)text('n-note','Dark '+range(plan.span)+' ET');
+      strip.append(card);
+      if(choice?.level>0 && (!winner||choice.level>winner.choice.level||
+         (choice.level===winner.choice.level && choice.rank>winner.choice.rank)))winner={choice,card,name};
+    }
+    if(winner)winner.card.classList.add('best');
+    $('nextBestWindow').textContent=winner?winner.name+' · '+range(winner.choice.row)+' ET · '+winner.choice.label:
+      'No promising window confirmed near '+p.name;
+  }
+
   window.MichiganAuroraHours=function(id,data) {
     const host=$('auroraHours');
     if (!host || !sky.isPlace(id)) return null;
@@ -79,6 +153,7 @@
     $('meteorNight').href=link(id,'meteors');
     let p;
     try { p=sky.plan(id,Date.now(),data); } catch { host.hidden=true;return null; }
+    auroraBoard(id,p,data);
     const pick=sky.best(p,'aurora');
     strip(host,p,'aurora',pick);
     const row=pick?.row || p.rows.find(r=>r.kp!=null) || p.rows[0];
@@ -86,7 +161,7 @@
       $('localMoonLabel').textContent='Local moon · '+sky.local((row.start+row.end)/2);
       $('selectedMoon').textContent=moonText(row);
     }
-    return pick?.row || null;
+    return {span:p.span,row:pick?.row || null};
   };
 
   if (!$('nightDesk')) return;
@@ -104,6 +179,16 @@
     place.add(new Option(name,id));away.add(new Option(name,id));
   }
   place.value=homeId;
+  const trip=$('tripGoal');
+  let customGoal=false;
+  if(sky.isPlace(params.get('away')) && params.get('away')!==homeId){
+    away.value=params.get('away');
+    if([...arrival.options].some(o=>o.value===params.get('delay')))arrival.value=params.get('delay');
+    const goal=params.get('goal');
+    if(targets.includes(goal)){trip.value=goal;customGoal=true;}
+    else trip.value=target==='all'?'aurora':target;
+    drive.open=true;
+  }
   const plans=new Map();
   function at(id){
     const stamp=Math.floor(Date.now()/sky.minute);
@@ -115,6 +200,12 @@
       const url=new URL(location.href);
       url.searchParams.set('region',homeId);
       url.searchParams.set('target',target);
+      for(const key of ['away','delay','goal'])url.searchParams.delete(key);
+      if(away.value && away.value!==homeId){
+        url.searchParams.set('away',away.value);
+        url.searchParams.set('delay',arrival.value);
+        url.searchParams.set('goal',trip.value);
+      }
       history.replaceState(history.state,'',url);
     }catch{}
   }
@@ -189,8 +280,10 @@
         labels[goal]+' · '+range(r)+' ET';
       reason.textContent=best.level===0?
         (target==='all'?'Check again as forecasts change.':facts(r,goal)+'. Check again before heading out.'):
-        (best.level===1?'A closer look from home may be enough. ':'')+tips[goal];
+        cloudText(best.cloud)+' · '+(r.end-r.start<30*sky.minute?'Short window. ':'')+
+          (best.level===1?'Try from home first. ':'')+tips[goal];
     }
+    if(goal==='aurora' && coverageNote(p))reason.textContent+=' '+coverageNote(p)+'.';
     const detail=$('nightDetail');
     detail.href=link(homeId,goal);
     detail.textContent=({aurora:'See the regional aurora forecast',meteors:'See shower times and the radiant',moon:'See moonrise and the moon’s path',stars:'Explore 12 dark-sky sites'})[goal]+' →';
@@ -199,7 +292,7 @@
       (p.checked?'Aurora feed checked '+sky.local(Date.parse(p.checked))+'. ':'Aurora feed unavailable. ')+
       (p.meteorAt?'Meteor feed checked '+sky.local(Date.parse(p.meteorAt))+'.':pending.has(homeId)?'Checking meteor forecast…':'Meteor forecast unavailable.');
     $('nightRefresh').disabled=refreshing;
-    if(!drive.open || !away.value) $('tripGoal').value=goal;
+    if(!customGoal && !away.value)trip.value=goal;
     comparison();
   }
   async function fetchSky(url) {
@@ -243,7 +336,7 @@
     updateURL();render();record('target',target);
   });
   place.addEventListener('change',choosePlace);
-  for(const el of [away,arrival,$('tripGoal')])el.addEventListener('change',()=>{selected=1;comparison();});
+  for(const el of [away,arrival,$('tripGoal')])el.addEventListener('change',()=>{selected=1;if(el===trip)customGoal=true;updateURL();comparison();});
   drive.addEventListener('toggle',comparison);
   $('nightRefresh').addEventListener('click',refresh);
   $('nightDetail').addEventListener('click',()=>record('detail',target));

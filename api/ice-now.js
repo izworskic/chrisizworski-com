@@ -13,7 +13,20 @@ export const config = { runtime: 'edge' };
 const UA = { 'User-Agent': 'michigan-ice-report (chrisizworski.com/michigan-ice/)' };
 const USNIC = 'https://mapservices.weather.noaa.gov/vector/rest/services/obs/usnic_greatlakes_ice_chart/MapServer/0/query';
 
+import { WATERS } from '../public/michigan-ice/waters.mjs';
+
+function localRegion(w) {
+  const samples = [];
+  const sectors = w.lake ? Object.entries(w.sectors).map(([name, points]) =>
+    [name, points.map(point => samples.push(point) - 1)]) : null;
+  return {
+    name: w.chartName || w.name, lake: w.lake, bbox: w.bbox, samples, sectors,
+    sampleSet: w.sampleSet, forecast: [w.lat, w.lon], localReport: true,
+    ...(w.lake ? { scope: 'local-bay' } : { scope: 'inland' })
+  };
+}
 const REGIONS = {
+  ...Object.fromEntries(Object.entries(WATERS).map(([id, w]) => [id, localRegion(w)])),
   'mackinac-straits': {
     name: 'Straits of Mackinac · St. Ignace to Mackinac Island waters', lake: 'huron',
     // Broad water sampling region. These are not waypoints or a suggested crossing route.
@@ -57,66 +70,7 @@ const REGIONS = {
     forecast: [43.45,-76.51],
     samples: [[-77.56,43.79],[-77.32,43.68],[-77.42,43.95]]
   },
-  // Tawas Bay is a sheltered, localized view, not a Lake Huron average.
-  // Samples are approximate water locations inside the sand-spit shelter.
-  // Missing intersection => unavailable, not "ice-free".
-  'tawas-bay': {
-    name: 'Tawas Bay and Tawas Point', lake: 'huron', scope: 'local-bay',
-    bbox: [-83.65,44.13,-83.37,44.33],
-    forecast: [44.27,-83.50],
-    samples: [[-83.54,44.218],[-83.52,44.230],[-83.50,44.211],[-83.48,44.219]],
-    sectors: [['Tawas City side',[0,1]],['Toward Tawas Point',[2,3]]]
-  },
-  // Alpena, Michigan. Water samples west of Thunder Bay Island, not the
-  // Canadian city or the separate open-lake reference sector.
-  'thunder-bay': {
-    name: 'Thunder Bay at Alpena', lake: 'huron', scope: 'local-bay',
-    bbox: [-83.48,44.93,-83.18,45.13],
-    forecast: [45.064,-83.431],
-    samples: [[-83.394,45.041],[-83.372,45.026],[-83.343,45.055],
-      [-83.328,45.008],[-83.284,45.033],[-83.248,45.00]],
-    sectors: [['Alpena side',[0,1,2]],['Toward the islands',[3,4,5]]]
-  },
-  'saginaw-bay': {
-    name: 'Saginaw Bay', lake: 'huron',
-    bbox: [-84.10, 43.52, -82.55, 44.55],
-    forecast: [43.76, -83.86],
-    samples: [
-      [-83.91, 43.69], [-83.76, 43.76], [-83.62, 43.86], [-83.49, 43.98],
-      [-83.35, 44.10], [-83.14, 44.16], [-83.25, 43.91], [-83.52, 43.72]
-    ],
-    sectors: [['Inner bay',[0,1,2,7]],['Outer bay',[3,4,5,6]]]
-  },
-  'lake-st-clair': {
-    name: 'Lake St. Clair', lake: 'stclair',
-    bbox: [-83.05, 42.30, -82.48, 42.78],
-    forecast: [42.66, -82.78],
-    samples: [
-      [-82.79, 42.66], [-82.76, 42.58], [-82.73, 42.50],
-      [-82.67, 42.43], [-82.62, 42.54], [-82.62, 42.66]
-    ]
-  },
-  'little-bay-de-noc': {
-    name: 'Little Bay de Noc', lake: 'michigan',
-    bbox: [-87.25, 45.66, -86.72, 46.18],
-    forecast: [45.78, -87.05],
-    samples: [
-      [-87.02, 45.75], [-86.98, 45.84], [-86.94, 45.93],
-      [-86.91, 46.02], [-86.88, 46.10]
-    ]
-  },
-  'grand-traverse-bay': {
-    name: 'Grand Traverse Bay', lake: 'michigan',
-    bbox: [-85.72, 44.67, -85.33, 45.22],
-    forecast: [44.82, -85.60],
-    samples: [
-      [-85.62, 44.78], [-85.59, 44.91], [-85.57, 45.05],
-      [-85.50, 44.80], [-85.47, 44.94], [-85.47, 45.08]
-    ]
-  },
-  'houghton-lake': {
-    name: 'Houghton Lake', lake: null, forecast: [44.30, -84.76], samples: []
-  },
+  // Keep the former combined forecast URL working for older clients.
   'burt-mullett': {
     name: 'Burt and Mullett Lakes', lake: null, forecast: [45.44, -84.62], samples: []
   }
@@ -251,7 +205,7 @@ function concentration(code) {
 
 async function regionalObservation(slug, region, now) {
   if (!region.lake || !region.samples.length) {
-    return { slug, name: region.name, supported: false, reason: 'No comparable NOAA Great Lakes regional ice-analysis product exists for this inland water.' };
+    return { slug, name: region.name, scope: 'inland', supported: false, reason: 'No comparable NOAA Great Lakes regional ice-analysis product exists for this inland water.' };
   }
   const q = new URLSearchParams({
     where: '1=1', geometry: region.bbox.join(','), geometryType: 'esriGeometryEnvelope', inSR: '4326',
@@ -302,7 +256,7 @@ async function regionalObservation(slug, region, now) {
     slug, name: region.name, scope: region.scope || 'local-bay', supported: true, available: true, validAt, ageHours: ah, stale,
     samplesMatched: classifications.length, samplesExpected: region.samples.length,
     confidence, dominantClass: dominant, rangeLabel,
-    ...(sectors?{sectors,pointClasses:points.map(p=>p?.label??null)}:{}),
+    ...(sectors?{sectors,sampleSet:region.sampleSet,pointClasses:points.map(p=>p?.label??null)}:{}),
     method: region.scope === 'lake-overview'
       ? 'Dates and classes from a limited NOAA/NWS USNIC reference sector. NOT a lake-wide geographic sample.'
       : 'Sample points intersected with NOAA/NWS USNIC daily Great Lakes ice-analysis polygons.',
@@ -445,7 +399,7 @@ export async function forecastFor(region, now) {
         source:'National Weather Service hourly forecast',
         issuedAt:hourly.properties.generatedAt || hourly.properties.updateTime || null,
         startsAt:periods[0].startTime,
-        ...(region.sectors?{bayHours:bayHours(periods)}:{}), next24h:summarizePeriods(periods,24),
+        ...(region.localReport?{bayHours:bayHours(periods)}:{}), next24h:summarizePeriods(periods,24),
         next72h:summarizePeriods(periods,72),next7Days: forecastDaily(periods),
         limitation:'Forecast weather forcing, not ice thickness, cracks, sheet movement, or safe access.'
       };
@@ -460,7 +414,7 @@ export async function forecastFor(region, now) {
     source:'National Weather Service gridded temperature and wind forecast',
     dataProduct:'official-nws-grid-fallback',
     issuedAt:grid.properties.updateTime,startsAt:periods[0].startTime,
-        ...(region.sectors?{bayHours:bayHours(periods)}:{}),
+        ...(region.localReport?{bayHours:bayHours(periods)}:{}),
     next24h:summarizePeriods(periods,24),
     next72h:summarizePeriods(periods,72),next7Days: forecastDaily(periods),
     limitation:'Official NWS gridded values are applied to their published time intervals. This is forecast weather forcing, not measured ice thickness, cracks, sheet movement, or safe access.'
@@ -473,7 +427,7 @@ export default async function handler(req) {
   const requested = url.searchParams.get('region');
   const regionSlugs = requested && Object.hasOwn(REGIONS,requested)
     ? [requested]
-    : ['saginaw-bay', 'lake-st-clair', 'little-bay-de-noc', 'grand-traverse-bay'];
+    : Object.keys(WATERS).filter(id => WATERS[id].lake && WATERS[id].page === id);
   const out = {
     ok: true, generatedAt: now.toISOString(), iceSeason: isIceSeason(now),
     observed: {
@@ -491,7 +445,10 @@ export default async function handler(req) {
     safety: 'No remote product here measures the ice under a person. Nothing returned by this endpoint is a safety rating.'
   };
   const tasks = [];
-  if (isIceSeason(now)) {
+  // Inland requests have no lake context. Avoid both GLERL calls.
+  if (Object.hasOwn(WATERS,requested) && !WATERS[requested].lake) {
+    out.observed.lakeWide = null;
+  } else if (isIceSeason(now)) {
     tasks.push(lakeTrends(now).then(async v => {
       out.observed.lakeWide = v;
       // When the new NOAA winter file has not started, retain an explicitly

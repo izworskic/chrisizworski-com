@@ -227,10 +227,10 @@
 }
 </script>
 <script defer src="/assets/vendor/astronomy-engine-2.1.19.min.js"></script>
-<script defer src="/assets/moon-core.js?v=20261214-v2"></script>
-<script defer src="/assets/michigan-night.js?v=20261215"></script>
-<script defer src="/assets/michigan-night-ui.js?v=20261215"></script>
-<link rel="stylesheet" href="/assets/michigan-night.css?v=20261215">
+<script defer src="/assets/moon-core.js?v=20261215-b"></script>
+<script defer src="/assets/michigan-night.js?v=20261215-b"></script>
+<script defer src="/assets/michigan-night-ui.js?v=20261215-b"></script>
+<link rel="stylesheet" href="/assets/michigan-night.css?v=20261215-b">
 </head>
 <body class="ds-page">
 
@@ -267,6 +267,17 @@
         <label for="nightPlace">Your region</label><select id="nightPlace"></select>
         <span>Dark hours · <strong id="nightWhen"></strong></span>
       </div>
+      <details id="nightDrive">
+        <summary>Is it worth the drive?</summary>
+        <p>Compare the same hours at home and away. Include driving and setup time. Bookmark this page to keep your comparison. These are regional forecasts, not park access reports.</p>
+        <div class="ns-fields">
+          <label>What to see<select id="tripGoal"><option value="aurora">Northern lights</option><option value="meteors">Meteors</option><option value="moon">Moon</option><option value="stars">Stars</option></select></label>
+          <label>Compare with<select id="nightAway"><option value="">Choose a region</option></select></label>
+          <label>Ready to watch in<select id="nightArrival"><option value="0">No delay</option><option value="30">30 minutes</option><option selected value="60">1 hour</option><option value="120">2 hours</option><option value="180">3 hours</option><option value="240">4 hours</option><option value="360">6 hours</option><option value="480">8 hours</option></select></label>
+        </div>
+        <div id="nightResult" role="status"></div>
+        <a id="nightVisit" hidden></a>
+      </details>
       <div class="ns-body">
         <div class="ns-choices" role="group" aria-label="What do you want to see?">
           <button type="button" data-night-target="all">Tonight’s pick</button>
@@ -288,17 +299,6 @@
     </div>
         </div>
       </div>
-      <details id="nightDrive">
-        <summary>Is it worth the drive?</summary>
-        <p>Compare the same hours at home and away. Allow for your own drive and setup time. These are regional forecasts, not park access reports.</p>
-        <div class="ns-fields">
-          <label>What to see<select id="tripGoal"><option value="aurora">Northern lights</option><option value="meteors">Meteors</option><option value="moon">Moon</option><option value="stars">Stars</option></select></label>
-          <label>Compare with<select id="nightAway"><option value="">Choose a region</option></select></label>
-          <label>Ready to watch in<select id="nightArrival"><option value="0">No delay</option><option value="30">30 minutes</option><option selected value="60">1 hour</option><option value="120">2 hours</option><option value="180">3 hours</option><option value="240">4 hours</option><option value="360">6 hours</option><option value="480">8 hours</option></select></label>
-        </div>
-        <div id="nightResult" role="status"></div>
-        <a id="nightVisit" hidden></a>
-      </details>
       <div class="ns-foot"><span id="nightSource"></span><button type="button" id="nightRefresh">Refresh</button></div>
       <details>
         <summary>How we choose an hour</summary>
@@ -1326,8 +1326,13 @@
     <h2>Frequently Asked Questions: Michigan Night Skies &amp; Auroras</h2>
 
     <div class="ds-faq-item">
+      <h3>Is it worth driving north for a clear sky tonight?</h3>
+      <p>Choose your region, then open <a href="#nightDrive">Is it worth the drive?</a> Add another region and the time until you could be set up. Compare the same dark hours at both places and the best remaining hour at home. If the skies clear near home later, you may be able to wait out the clouds.</p>
+    </div>
+
+    <div class="ds-faq-item">
       <h3>What Kp index is required to see the northern lights in Michigan?</h3>
-      <p>At northern Lake Superior shorelines like the Keweenaw Peninsula, Whitefish Point, or Pictured Rocks (46.5&deg;N to 47.5&deg;N), a photographic green arc or faint naked-eye auroral band is regularly visible on an open water horizon at Kp 4.0 to Kp 4.5. Overhead auroral curtains with distinct purples and dancing pillars typically require Kp 5.5 to Kp 6.0 in the Upper Peninsula, and Kp 6.5 to Kp 7.0 in Southern Lower Michigan.</p>
+      <p>There is no guaranteed Kp for seeing the lights. We start checking around Kp 4 near Marquette and Munising, 5 at the Straits, 6 around Traverse City and 7 near Bay City and Detroit. A dark view north, cloud breaks and the current position of the aurora all matter. <a data-tour="aurora" href="/northern-lights-michigan/">Check your local forecast</a>.</p>
     </div>
 
     <div class="ds-faq-item">

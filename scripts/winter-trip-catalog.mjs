@@ -9,8 +9,7 @@ import reports from '../lib/michigan-ski/official-reports.js';
 const read=path=>fs.readFileSync(new URL('../'+path,import.meta.url),'utf8');
 const towns=JSON.parse(read('public/assets/michigan-places.json')).places.filter(t=>t[3]==='p');
 const xc=JSON.parse(read('scripts/winter-trip-xc.json'));
-const waters=JSON.parse(read('scripts/ice/regions.json'));
-const hubs=['Bay City','Houghton Lake','St. Clair Shores','Escanaba','Traverse City','Indian River'];
+import {WATERS} from '../public/michigan-ice/waters.mjs';
 const clean=s=>s.replace(/<[^>]*>/g,'').replaceAll('&amp;','&').replaceAll('&#39;',"'").replaceAll('&rsquo;','’').trim();
 function nearest(lat,lon) {
   const distance=t=>(t[1]-lat)**2+0.5*(t[2]-lon)**2;
@@ -31,13 +30,9 @@ export function buildCatalog(){
     add('downhill',id,name,lat,lon,r.location,'/michigan-ski-hills/'+id+'/',{source:reports.SOURCES[id]?.url||r.snow});
   }
   for(const r of REGIONS)add('sled',r.key,r.label,r.hubLat,r.hubLon,r.hubTown,'/snowmobile/regions/'+r.key+'.html');
-  for(const [i,w] of waters.entries()){
-    const [town,lat,lon]=towns.find(t=>t[0]===hubs[i]);
-    add('fish',w.slug,w.name,lat,lon,town,'/michigan-ice/regions/'+w.slug+'.html',{inland:!w.lake});
-  }
-  for(const [slug,name,base] of [['tawas-bay','Tawas Bay','East Tawas'],['thunder-bay','Thunder Bay · Alpena','Alpena']]){
-    const [town,lat,lon]=towns.find(t=>t[0]===base);
-    add('fish',slug,name,lat,lon,town,'/michigan-ice/?ice-region='+slug,{inland:false});
+  for(const [id,w] of Object.entries(WATERS)){
+    const [town,lat,lon]=towns.find(t=>t[0]===w.town);
+    add('fish',id,w.name,lat,lon,town,w.url,{inland:!w.lake});
   }
   for(const [mode,page] of Object.entries({snowshoe:'winter-trails',hike:'winter-trails',weekend:'winter-weekends',outing:'winter-activities',first:'first-snow-adventures',christmas:'white-christmas-escapes'})){
     const url='/michigan-'+page+'/';

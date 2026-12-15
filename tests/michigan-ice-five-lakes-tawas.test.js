@@ -16,7 +16,10 @@ test('five Great Lakes and Tawas Bay are selectable and URL-deep-linkable withou
     assert.match(explorer,new RegExp('option value="lake-'+lake+'"'));
     assert.match(api,new RegExp("'lake-"+lake+"'"));
   }
-  assert.match(explorer,/option value="tawas-bay"/);
+  assert.match(explorer,/new Option\(waters\[id\].name,id\)/);
+  const hub=fs.readFileSync('public/michigan-ice/index.html','utf8');
+  const nav=JSON.parse(hub.match(/id="ice-waters">(.+?)<\/script>/)[1]);
+  assert.equal(nav['tawas-bay'].lake,'huron');
   assert.match(explorer,/get\('ice-region'\)/);
   assert.match(explorer,/\?ice-region=/);
   assert.match(explorer,/REGIONS\[slug\]\.link \|\| share/);

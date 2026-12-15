@@ -87,6 +87,7 @@
   }
   function clock(ms, tz) { var l = hourLabel(Math.round(ms / HOUR) * HOUR, tz); return l === '12a' ? 'midnight' : l === '12p' ? 'noon' : l.replace('a', ' a.m.').replace('p', ' p.m.'); }
   function hourSpan(a, b, tz) {
+    if (a % HOUR || b % HOUR) return time(a,tz) + ' to ' + time(b,tz);
     var x = clock(a, tz), y = clock(b, tz), sx = x.slice(-4), sy = y.slice(-4);
     return (sx === sy && /m\.$/.test(x) ? x.slice(0, -5) : x) + ' to ' + y;
   }
@@ -160,7 +161,7 @@
       case 'mixed': return sentence('Partly cloudy. Your best look is from ' + range);
       case 'glimpses': return sentence('Mostly cloudy, with a chance of glimpses from ' + range);
       case 'blocked': return 'Clouds may hide the moon during the hours with a forecast' + (n.moonset && n.moonset < n.sunrise ? ' (it sets at ' + time(n.moonset, tz) + ').' : '.');
-      case 'not-up': return 'The moon stays below the horizon tonight between sunset and sunrise' + (n.moonrise ? '; it rises at ' + time(n.moonrise, tz) + '.' : '.');
+      case 'not-up': return 'No remaining hours with the moon high enough for a good look. Try another night below.';
       default: return '';
     }
   }
@@ -188,7 +189,35 @@
     });
     if (d) svg += '<path d="' + d.trim() + '" fill="none" stroke="#f3e6b4" stroke-width="2.5"/>';
     hrs.forEach(function (h, i) { if (h.alt > 0) svg += '<circle cx="' + (L + (i + 0.5) * colW).toFixed(1) + '" cy="' + y(h.alt).toFixed(1) + '" r="3.5" fill="#fff6d6"/>'; });
-    return svg + '</svg>';
+    return svg + '<line id="fmCursor" y1="4" y2="113" stroke="#a6f7df" stroke-width="2" stroke-dasharray="4 3"/></svg>';
+  }
+
+  function inspectNight(n, cover, tz, preferred) {
+    var slider = $('fmHour'), wrap = $('fmStrip'), hrs = n.hours;
+    $('fmExplore').hidden = !hrs.length;
+    if (!hrs.length) return;
+    slider.max = hrs.length - 1;
+    var initial = hrs.findIndex(function(h){return h.ms + HOUR > preferred && h.alt >= 3;});
+    if (initial < 0) initial = hrs.findIndex(function(h){return h.ms + HOUR > preferred;});
+    slider.value = initial < 0 ? hrs.length - 1 : initial;
+    function update() {
+      var i = Number(slider.value), h = hrs[i], cloud = cover && cover[h.ms];
+      var label = time(h.ms,tz) + ' · ' + (h.alt > 0 ? M.compass(h.az) + ', ' + h.alt + '° up' : 'Below the horizon') +
+        ' · ' + (Number.isFinite(cloud) ? Math.round(cloud) + '% clouds' : 'Clouds unknown');
+      slider.setAttribute('aria-valuetext',label);
+      $('fmWhere').textContent = label;
+      var line = $('fmCursor'), width = line.ownerSVGElement.viewBox.baseVal.width;
+      var x = 4 + (i + 0.5) * (width - 8) / hrs.length;
+      line.setAttribute('x1',x);
+      line.setAttribute('x2',x);
+    }
+    slider.oninput = update;
+    wrap.onclick = function(e){
+      var box = wrap.querySelector('svg').getBoundingClientRect();
+      slider.value = Math.floor((e.clientX - box.left) * hrs.length / box.width);
+      update();
+    };
+    update();
   }
 
   function stripTable(n, cover, tz) {
@@ -208,11 +237,16 @@
   function render(place, cover, oddsReady) {
     var now = Date.now(), tz = place.tz;
     var n = M.night(now, place.lat, place.lon);
+    if (n.noNight) {
+      $('fmResult').hidden = true;
+      statusEl.textContent = 'No complete sunset to sunrise interval here. Choose another town below for hourly viewing.';
+      return;
+    }
     var moons = M.fullMoons(now - 36 * HOUR, 14, tz);
     var st = oddsReady && oddsDoc ? M.nearestStation(oddsDoc.stations, place.lat, place.lon, 80) : null;
     var south = place.lat < 0;
 
-    $('fmPlace').textContent = place.name + (place.auto === 'tz' ? ' (from your time zone)' : place.auto === 'example' ? ' (an example; pick your place below)' : '');
+    $('fmPlace').textContent = place.name + (place.auto === 'tz' ? ' (time zone example)' : place.auto === 'example' ? ' (example)' : '');
     $('fmArt').innerHTML = moonArt(n.lit, n.waxing, south);
 
     // Which full moon is "tonight" (its night contains the full moon or it is within a day of it).
@@ -257,6 +291,7 @@
       vEl.textContent += ' Regional NWS forecast near ' + PLACES[cover.region][0] + '.';
     }
     $('fmStrip').innerHTML = strip(n, cover ? cover.series : null, tz);
+    inspectNight(n, cover && cover.series, tz, v.best ? v.best.from : now);
     $('fmStripTable').innerHTML = stripTable(n, cover ? cover.series : null, tz);
 
     // The week: the best night to look, and every night's light and sky.
@@ -276,6 +311,7 @@
     var select = function (idx) {
       var o = ol.nights[idx], full = idx === 0 ? n : o.night;
       $('fmStrip').innerHTML = strip(full, cover.series, tz);
+      inspectNight(full, cover.series, tz, o.verdict.best ? o.verdict.best.from : Math.max(now,full.sunset));
       $('fmStripTable').innerHTML = stripTable(full, cover.series, tz);
       $('fmStripTitle').textContent = idx === 0 ? stripTitle : day(o.night.sunset, tz, {weekday: 'long', month: undefined, day: undefined}) + ' night, hour by hour (' + o.night.lit + '% lit):';
       Array.prototype.forEach.call(wk.querySelectorAll('button'), function (b, k) { b.setAttribute('aria-pressed', k === idx ? 'true' : 'false'); });
@@ -299,6 +335,9 @@
     $('fmWeekWrap').hidden = !ol;
 
     // Next full moon after tonight's: the forecast once its night is in range, history before that.
+    var nextInstant = moons.find(function (f) { return f.ms > now; });
+    if (nextInstant) $('fmNextLocal').textContent = 'The next full moon is the ' + label(nextInstant) + ' on ' +
+      day(nextInstant.ms, tz, {year:'numeric'}) + ' at ' + time(nextInstant.ms, tz) + ' in ' + place.name + '.';
     var target = moons.filter(function (f) { return f !== tonightFull && f.ms > now; })[0];
     if (target) {
       var tn = M.night(target.ms, place.lat, place.lon);
@@ -369,7 +408,27 @@
     if (!tracked && cover !== undefined) { track('moon_result', {state: v.state, full_tonight: tonightFull ? 1 : 0, odds: st ? 1 : 0}); tracked = true; }
   }
 
+  var changePlace = $('fmChange'), originalForm = form.parentNode, originalNext = form.nextSibling;
+  var originalStatus = statusEl.parentNode;
+  function editPlace(open) {
+    changePlace.setAttribute('aria-expanded',String(open));
+    changePlace.textContent = open ? 'Cancel' : 'Change';
+    if (open) {
+      $('fmEdit').append(form,statusEl);
+      input.focus();
+      input.select();
+    } else {
+      originalForm.insertBefore(form,originalNext);
+      originalStatus.appendChild(statusEl);
+      statusEl.textContent = '';
+      changePlace.focus({preventScroll:true});
+    }
+  }
+  changePlace.addEventListener('click',function(){editPlace(form.parentNode !== $('fmEdit'));});
+  form.addEventListener('keydown',function(e){if(e.key==='Escape' && form.parentNode === $('fmEdit'))editPlace(false);});
+
   function show(place, opts) {
+    if (form.parentNode === $('fmEdit')) editPlace(false);
     if (!place || !validTz(place.tz)) { statusEl.textContent = 'That place could not be used. Try a town name or one of the places below.'; return; }
     var token = ++current;
     try { render(place, undefined, false); } catch (e) { statusEl.textContent = 'Something went wrong working out the moon. Try another place.'; return; }

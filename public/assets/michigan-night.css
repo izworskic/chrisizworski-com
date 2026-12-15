@@ -103,3 +103,47 @@
  .ds-page .wf-story{grid-template-columns:minmax(0,1fr);overflow-wrap:anywhere}
  .ds-page .wf-story>*{min-width:0}
 }
+
+/* Keep the first decision, its uncertainty and the next action together. */
+#nightDrive{margin:0;border-top:0;border-bottom:1px solid var(--line)}
+#nightDrive summary{padding:11px 0;font-size:16px;min-height:46px}
+#nightDrive summary::after{content:"Compare regions";float:right;color:var(--mint);font-size:13px;font-weight:600}
+#nightDrive[open] summary::after{content:"Close"}
+#nightDrive[open]{padding-bottom:15px}
+.ds-breadcrumb a,#dark-sky-town-guides a,.body p a,.body span a,.body li a{ text-decoration:underline;text-underline-offset:3px }
+.hm-footer__links a{display:inline-block;min-height:28px}
+.body .breadcrumb,.body .breadcrumb a{color:#59645e}
+#aurora-decision>.region-picker{margin-bottom:0}
+.area-tools{display:flex;gap:4px 16px;align-items:center;flex-wrap:wrap}
+.area-tools :is(a,button){font:650 14px/1.4 system-ui,sans-serif;display:flex;align-items:center;color:#a0f3db;padding:0;min-height:44px;text-decoration:underline;text-underline-offset:3px;background:none;border:none;cursor:pointer}
+.area-tools :focus-visible,#areaForecasts :focus-visible{outline:3px solid #ffe19e;outline-offset:2px}
+#nearStatus:not(:empty){font-size:14px;margin-bottom:10px;color:#fbe3ad}
+.body .local-answer #localDetail{margin-bottom:7px;line-height:1.45}
+#darkTonight{display:block;color:#ffe19e;font-size:14px;font-weight:600;font-variant-numeric:tabular-nums}
+#areaForecasts{margin-top:10px;border-top:1px solid #456370}
+#areaForecasts summary{cursor:pointer;font-size:15px;line-height:1.4;font-weight:650;color:#abf8df;padding:13px 0}
+#areaForecasts p,#areaForecasts h3{font-size:14px;color:#d6e8ee;margin:6px 0 10px}
+.area-picks{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,235px),1fr));gap:8px;margin-bottom:15px}
+.area-picks button{font:14px/1.5 system-ui;color:#fff;cursor:pointer;text-align:left;background:#102433;border:1px solid #546f7c;border-radius:10px;padding:12px}
+.area-picks button:is(:hover,[aria-pressed=true]){border-color:#ffe19e;background:#20364b}
+.area-picks b,.area-picks small{display:block}.area-picks span{color:#ffe19e}
+.area-picks small{font-size:13px;color:#c5dbe6}.area-picks [data-level="2"] small{color:#9cf5cf}
+.body #aurora-decision .ns-strip{margin-top:0}
+#summer-sky{margin-top:32px;background:#edf4ed;border:1px solid #d1dfd1;border-radius:14px;padding:20px;scroll-margin:15px}
+#summer-sky h2{margin-top:0}#summer-sky h3{margin-bottom:10px}
+#summer-sky label,#summer-sky output,#skyDate{font:600 16px/1.5 system-ui;color:#173e36}
+#skyDate{min-height:44px;max-width:100%;background:white;padding:8px;margin:0 10px;border:1px solid #526f65;border-radius:8px}
+#summer-sky output{display:block;margin:16px 0}#summer-sky p:last-child{margin-bottom:0}
+#nightStrip.night-strip .n-note,#nightStrip.night-strip .n-day{font-size:13px}
+@media(max-width:680px){
+ .body #aurora-decision{padding:15px 14px}
+ #aurora-decision .decision-heading{margin-bottom:9px}
+ .area-tools{justify-content:space-between;gap:3px}
+ .area-tools :is(a,button){font-size:13px}
+ #areaForecasts summary{font-size:14px}
+ #nightStrip.night-strip{grid-template-columns:1fr}
+ #skyDate{display:block;margin:8px 0 0}
+}
+@media(max-width:365px){#nightDrive summary::after{content:"Compare"}}
+.ds-faq-item p a{color:#95f1dc;text-decoration:underline;text-underline-offset:3px}
+#nightStrip .n-limit{font:600 13px/1.4 system-ui;color:#884412;margin-top:6px}

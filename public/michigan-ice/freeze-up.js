@@ -20,44 +20,22 @@
     'lake-ontario': {name:'Lake Ontario', lake:'ontario', lakeName:'Lake Ontario', scope:'lake-overview',
       bounds:[[43.08,-79.96],[44.37,-76.30]],
       context:'Deep Lake Ontario can retain open water while sheltered shorelines develop ice. Use the map for geographic pattern, not ice thickness or a prediction for one harbor.'},
-    'thunder-bay': {name:'Thunder Bay · Alpena',lake:'huron',lakeName:'Lake Huron',scope:'local-bay',
-      bounds:[[44.93,-83.48],[45.13,-83.18]],
-      context:'Alpena sits at the west end of Thunder Bay. Compare the harbor side with the water toward the islands. This chart cannot resolve the river mouth or ice strength.'},
-    'tawas-bay': {name:'Tawas Bay', lake:'huron', lakeName:'Lake Huron', scope:'local-bay',
-      bounds:[[44.14,-83.64],[44.34,-83.36]],
-      context:'The Tawas Point sand spit shelters Tawas Bay from open Lake Huron. NOAA chart classifications, when available, are sampled at a few water points; small coves, cracks and current are not resolved.'},
-    'saginaw-bay': {
-      name: 'Saginaw Bay', lake: 'huron', lakeName: 'Lake Huron',
-      bounds: [[43.48,-84.18],[44.61,-82.48]],
-      context: 'Shallow inner-bay ice may behave differently from the exposed outer bay. Offshore wind can open leads even after extended cold.',
-      link: '/michigan-ice/regions/saginaw-bay.html'
-    },
-    'lake-st-clair': {
-      name: 'Lake St. Clair', lake: 'stclair', lakeName: 'Lake St. Clair',
-      bounds: [[42.28,-83.13],[42.84,-82.42]],
-      context: 'River currents, navigation channels and the shipping corridor can maintain open water within otherwise ice-covered areas.',
-      link: '/michigan-ice/regions/lake-st-clair.html'
-    },
-    'little-bay-de-noc': {
-      name: 'Little Bay de Noc', lake: 'michigan', lakeName: 'Lake Michigan',
-      bounds: [[45.62,-87.31],[46.22,-86.71]],
-      context: 'The Escanaba and Ford River mouths and the exposed outer bay do not behave like protected coves.',
-      link: '/michigan-ice/regions/little-bay-de-noc.html'
-    },
-    'grand-traverse-bay': {
-      name: 'Grand Traverse Bay', lake: 'michigan', lakeName: 'Lake Michigan',
-      bounds: [[44.65,-85.78],[45.27,-85.28]],
-      context: 'Deep open water can remain ice-free while small protected inlets ice over. Do not generalize a sheltered shoreline to the bay.',
-      link: '/michigan-ice/regions/grand-traverse-bay.html'
-    }
   };
+  var waters=JSON.parse(document.getElementById('ice-waters')?.textContent || '{}');
+  var mapped=Object.keys(waters).filter(function(id){return waters[id].lake;});
+  mapped.forEach(function(id){
+    var w=waters[id], box=w.bbox;
+    REGIONS[id]={name:w.name,lake:w.lake,lakeName:REGIONS['lake-'+w.lake]?.name||w.name,
+      scope:'local-bay',bounds:[[box[1],box[0]],[box[3],box[2]]],context:w.detail,
+      link:w.page?w.url:undefined};
+  });
   var MAP_SERVICE = 'https://mapservices.weather.noaa.gov/vector/rest/services/obs/usnic_greatlakes_ice_chart/MapServer/export';
   var LEAFLET_CSS = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';
   var LEAFLET_JS = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';
   var regionPath = (location.pathname.match(/\/regions\/([a-z-]+)\.html$/) || [])[1];
   if (regionPath && !REGIONS[regionPath]) return; // inland lakes lack mapped NOAA data
   var requestedView = !regionPath ? new URLSearchParams(location.search).get('ice-region') : null;
-  var currentSlug = regionPath || (requestedView && REGIONS[requestedView] ? requestedView : 'saginaw-bay');
+  var currentSlug = regionPath || (requestedView && Object.hasOwn(REGIONS,requestedView) ? requestedView : 'saginaw-bay');
   var root, select, map, overlay, loadingLeaflet, activeData = null, datasets = {}, layerStamp = null;
   var playTimer = null, chartSeries = [], currentIndex = 0, mapRequest = 0, pendingOverlay = null;
   var mapReady = false;
@@ -771,12 +749,7 @@
       '<option value="lake-huron">Lake Huron — whole lake</option>',
       '<option value="lake-erie">Lake Erie — whole lake</option>',
       '<option value="lake-ontario">Lake Ontario — whole lake</option></optgroup>',
-      '<optgroup label="Lake Huron bays"><option value="saginaw-bay">Saginaw Bay</option>',
-      '<option value="tawas-bay">Tawas Bay and Tawas Point</option>',
-      '<option value="thunder-bay">Thunder Bay · Alpena</option></optgroup>',
-      '<optgroup label="Lake Michigan bays"><option value="little-bay-de-noc">Little Bay de Noc</option>',
-      '<option value="grand-traverse-bay">Grand Traverse Bay</option></optgroup>',
-      '<optgroup label="Other interconnected waters"><option value="lake-st-clair">Lake St. Clair</option></optgroup>',
+      '<optgroup label="Bays and connecting waters"></optgroup>',
       '</select></div>',
       '<p class="ice-ex-caption" id="ice-ex-map-type">Choose a lake or supported bay to explore.</p>',
       '<p class="ice-ex-caption" id="ice-ex-context"></p>',
@@ -852,6 +825,8 @@
     ].join('');
     anchor.parentNode.insertBefore(root,anchor);
     select=root.querySelector('#ice-ex-region');
+    var localChoices=select.querySelector('optgroup:last-child');
+    mapped.forEach(function(id){localChoices.append(new Option(waters[id].name,id));});
     select.value=currentSlug;
     document.dispatchEvent(new CustomEvent('ice-map-controls-ready'));
     select.addEventListener('change',function(){onRegionChange(select.value);});

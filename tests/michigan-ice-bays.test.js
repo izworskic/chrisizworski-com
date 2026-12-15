@@ -7,7 +7,7 @@ import {snapshot,changes} from '../public/assets/winter-trip-core.mjs';
 const now=Date.parse('2026-12-15T22:22Z'),H=3600000,at=n=>new Date(now+n*H).toISOString();
 const slug='thunder-bay',bay=BAYS[slug];
 const packet={ok:true,iceSeason:true,generatedAt:at(-1)};
-const chart={slug,supported:true,scope:'local-bay',available:true,stale:false,rangeLabel:'1/10–3/10 ice',
+const chart={slug,sampleSet:"test-v1",supported:true,scope:'local-bay',available:true,stale:false,rangeLabel:'1/10–3/10 ice',
   samplesMatched:4,samplesExpected:6,validAt:at(-2)};
 test('Thunder Bay samples are independent of Lake Huron, reject mixed dates and withhold missing sectors',async t=>{
   const stamp=Date.now()-H;
@@ -91,5 +91,107 @@ test('return visits only compare chart classes at the same sampled positions',()
   const target=points=>({mode:'fish',chart:{...chart,pointClasses:points}});
   assert.match(changes(start,target(['B','B','C',null])).join(' '),/1 of 2 overlapping/);
   assert.match(changes(start,target([null,null,'C',null])).join(' '),/unknown/);
+  for(const sampleSet of [undefined,'other-positions']){
+    assert.match(changes({...start,sampleSet},target(['B','B','C',null])).join(' '),/sample locations/);
+    assert.doesNotMatch(changes({...start,sampleSet},target(['B','B','C',null])).join(' '),/overlapping/);
+  }
   assert.ok(!changes(start,target(['B','B','C',null])).join(' ').includes('thickness'));
+});
+
+test('the water registry owns the map, forecast, winter trip and local station identities',async()=>{
+  const {readFileSync}=await import('node:fs');
+  const {createHash}=await import('node:crypto');
+  const source=JSON.parse(readFileSync('scripts/ice/waters.json'));
+  const catalog=JSON.parse(readFileSync('public/assets/winter-trip-catalog.json')).filter(p=>p.mode==='fish');
+  const hub=readFileSync('public/michigan-ice/index.html','utf8');
+  const nav=JSON.parse(hub.match(/id="ice-waters">(.+?)<\/script>/)[1]);
+  assert.deepEqual(Object.keys(nav),Object.keys(source));
+  assert.equal(catalog.length,Object.keys(source).length);
+  const unique=new Set();
+  for(const [id,w] of Object.entries(BAYS)){
+    const {url,sampleSet,...profile}=w;
+    assert.deepEqual(profile,source[id]);
+    const trip=catalog.find(p=>p.id==='fish-'+id);
+    assert.deepEqual([trip.url,trip.inland,trip.name,trip.town],[url,!w.lake,w.name,w.town]);
+    assert.equal(nav[id].url,url);
+    assert.ok(hub.includes('data-water="'+id+'"'));
+    assert.equal(new Set([id,...w.peers]).size,3);
+    for(const other of w.peers)assert.ok(Object.hasOwn(BAYS,other));
+    assert.ok(w.lat>41&&w.lat<49&&w.lon>-91&&w.lon<-82);
+    assert.equal(!!w.buoy,!!w.station);
+    if(!w.lake){
+      assert.ok(w.county&&!sampleSet&&!w.sectors&&!w.bbox);
+      continue;
+    }
+    const points=Object.values(w.sectors).flat();
+    assert.equal(Object.keys(w.sectors).length,2);
+    assert.equal(sampleSet,createHash('sha256').update(JSON.stringify([id,points])).digest('hex').slice(0,16));
+    for(const [x,y] of points){
+      const [west,south,east,north]=w.bbox;
+      assert.ok(west<x&&x<east&&south<y&&y<north);
+      assert.ok(!unique.has(x+','+y));
+      unique.add(x+','+y);
+    }
+  }
+  assert.equal(unique.size,36);
+});
+test('every local report requests its own hourly point and excludes basin products inland',async t=>{
+  const calls=[];
+  const periods=Array.from({length:96},(_,i)=>({startTime:new Date(now+H*i-22*60000).toISOString(),
+    temperatureUnit:'F',temperature:i<6?30:34,windSpeed:i===5?'19 mph':'6 mph',windDirection:'NW'}));
+  t.mock.method(globalThis,'fetch',async url=>{
+    calls.push(url);
+    if(url.includes('/points/'))return Response.json({properties:{forecastHourly:'https://api.weather.gov/gridpoints/APX/51,61/forecast/hourly'}});
+    if(url.includes('/forecast/hourly'))return Response.json({properties:{periods,generatedAt:at(-1)}});
+    if(url.includes('usnic_greatlakes')){
+      const [x,y,u,v]=new URL(url).searchParams.get('geometry').split(',').map(Number);
+      return Response.json({features:[{geometry:{rings:[[[x,y],[x,v],[u,v],[u,y],[x,y]]]},
+        attributes:{ct:'50',idp_filedate:Date.now()-H}}]});
+    }
+    return new Response('',{status:404});
+  });
+  for(const [id,w] of Object.entries(BAYS)){
+    calls.length=0;
+    const result=await (await handler({url:'https://example.org/api/ice-now?region='+id})).json();
+    assert.equal(calls.filter(x=>x.includes('/points/')).length,1);
+    assert.ok(calls.includes('https://api.weather.gov/points/'+w.lat+','+w.lon));
+    const f=outlook(result,id,now);
+    assert.equal(f.count,24);
+    assert.equal(f.peak.mph,19);
+    assert.equal(f.peak.t,Date.parse(periods[5].startTime));
+    result.forecast.bayHours[3].mph=null;
+    assert.equal(outlook(result,id,now).peak,null);
+    const local=result.observed.regions[id];
+    if(w.lake){
+      assert.equal(local.sampleSet,w.sampleSet);
+      assert.deepEqual(local.sectors.map(s=>s.name),Object.keys(w.sectors));
+      assert.equal(local.samplesMatched,Object.values(w.sectors).flat().length);
+    }else{
+      assert.equal(calls.length,2);
+      assert.equal(local.supported,false);
+      const spoof={...packet,observed:{regions:{[id]:{...chart,slug:id}}}};
+      assert.equal(bayReadings(id,{ice:spoof,wind:{samples:[{wind_spd:0,t:now}]}},now).chart,null);
+      assert.equal(windAt(w,{samples:[{wind_spd:0,t:now}]},null,now),null);
+    }
+  }
+});
+test('local daily climate station and airport wind stay independent',async t=>{
+  let sid;
+  t.mock.method(globalThis,'fetch',async(url,opts)=>{
+    if(url.includes('/StnData')){
+      sid=JSON.parse(opts.body).sid;
+      return Response.json({data:[['2026-12-14',35,19]]});
+    }
+    return Response.json({properties:{stationId:'KSLH',timestamp:at(-1),windSpeed:{unitCode:'wmoUnit:m_s-1',value:4}}});
+  });
+  const id='mullett-lake';
+  const weather=await (await bayWeather(id,new Date(now))).json();
+  assert.equal(sid,'USC00201492');
+  const local=bayReadings(id,{weather},now);
+  assert.equal(local.wind.source,'Cheboygan County Airport');
+  assert.equal(local.week.at(-1).low,19);
+  assert.equal(bayReadings('burt-lake',{weather},now).wind,null);
+  const wrong=bayReadings(id,{weather:{...weather,climate:'KSLH'}},now);
+  assert.equal(wrong.week.at(-1).low,undefined);
+  assert.equal(wrong.wind.mph,9);
 });
