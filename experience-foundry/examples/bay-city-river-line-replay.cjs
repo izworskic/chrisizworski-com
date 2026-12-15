@@ -32,8 +32,15 @@ const server = http.createServer((req, res) => {
     add('river-position-answer', /TEST UPBOUND/.test(answerText) && /mile 4\.5/.test(answerText) && /heading upriver/.test(answerText) && /Central Michigan Railroad Bridge/.test(answerText),
       {answerFound: answerText.length > 0, namesShip: /TEST UPBOUND/.test(answerText), mile: (answerText.match(/mile \d+\.\d/) || [null])[0], nextBridge: /Central Michigan Railroad Bridge/.test(answerText)});
     const desk = await page.locator('#passage-desk').count() ? await page.locator('#passage-desk').innerText() : '';
-    add('downtown-reach', /latest report is below downtown/.test(answerText) && /below Wenonah Park/.test(answerText) && /TEST INBOUND/.test(answerText) && /Selected park lies ahead on the reported course/.test(desk) && /A passage is not established/.test(desk),
-      {statesDowntownLimit: /latest report is below downtown/.test(answerText), parkDecision: /A passage is not established/.test(desk), inboundListed: /TEST INBOUND/.test(answerText)});
+    // innerText includes the visual uppercase styling of the approach label.
+    const downtown = {
+      statesDowntownLimit: /latest report is below downtown/.test(answerText),
+      statesDockLimit: /below Wenonah Park/.test(answerText),
+      inboundListed: /TEST INBOUND/.test(answerText),
+      parkAhead: /selected park lies ahead on the reported course/i.test(desk),
+      passageUnconfirmed: /A passage is not established/.test(desk)
+    };
+    add('downtown-reach', Object.values(downtown).every(Boolean), downtown);
     const ruleText = await page.locator('#bridges-today').count() ? await page.locator('#bridges-today').innerText() : '';
     add('bridge-rule-today', /12 hours/.test(ruleText) && /february 10/i.test(ruleText), {ruleShown: ruleText.length > 0, winterNotice: /12 hours/.test(ruleText), dated: /february 10/i.test(ruleText)});
     // Preservation: the existing live map still selects a current local report.
