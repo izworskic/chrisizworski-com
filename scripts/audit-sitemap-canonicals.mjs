@@ -61,7 +61,7 @@ for (const file of files) {
     const tags = [...html.matchAll(/<(?:link|meta)\b[^>]*>/gi)].map(m => attributes(m[0]));
     const canonical = tags.filter(t => t.rel?.toLowerCase().split(/\s+/).includes('canonical')).map(t => t.href);
     if (canonical.length !== 1 || canonical[0] !== url) issues.push(`${file}: canonical mismatch ${url} -> ${canonical.join(', ') || 'MISSING'}`);
-    if (tags.some(t => /^(robots|googlebot)$/i.test(t.name || '') && /\b(noindex|none)\b/i.test(t.content || ''))) issues.push(`${file}: noindex page ${url}`);
+    if (tags.some(t => /^(robots|bingbot|googlebot)$/i.test(t.name || '') && /\b(noindex|none)\b/i.test(t.content || ''))) issues.push(`${file}: noindex page ${url}`);
     rows.push({ sitemap: file, url });
   }
 }
