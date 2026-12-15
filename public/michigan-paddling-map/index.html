@@ -62,8 +62,13 @@
 </section>
 
 <section class="trip-return" id="trip-return" hidden aria-label="Saved paddling trips"><strong id="trip-return-count"></strong><a href="/michigan-paddling-map/trips/">Open my trip library →</a></section>
+<section class="explore" aria-label="Explore and plan Michigan paddling trips">
+<div class="map-column"><div class="map-top"><div><p class="eyebrow">01 / River atlas</p><h2 id="atlas-map-title">Michigan launch map</h2></div><a href="#panel">Trip details ↓</a></div><div class="map-toolbar"><button type="button" class="btn" id="map-statewide">Statewide view</button><button type="button" class="btn" id="map-fit-trip" hidden>Fit selected float</button><button type="button" class="btn" id="map-expand" aria-pressed="false">Expand map</button></div><div id="map" class="map" role="region" aria-label="Map of Michigan launches" tabindex="-1"></div><div class="trip-map-key" id="trip-map-key" hidden><span><i class="atlas-key start">A</i> Put-in</span><span><i class="atlas-key finish">B</i> Take-out</span><span id="trip-channel-key" hidden><i class="atlas-line"></i> Mapped river channel</span></div>
+<p id="route-status" class="route-status" role="status"></p>
+<p class="legend"><span class="legend-head">River launches with trips, by today's level:</span><span><i class="dot d-typ"></i>Typical</span><span><i class="dot d-low"></i>Low</span><span><i class="dot d-high"></i>High</span><span><i class="dot d-trips"></i>No reading</span><span class="legend-head">Other launches:</span><span><i class="dot d-paddle"></i>Canoe and kayak</span><span><i class="dot d-ramp"></i>Boat ramp</span><span><i class="dot d-haz"></i>Dam, weir or falls (zoom in)</span><span id="count"></span></p></div>
+<div class="planning-column">
 <section class="trip-finder" id="trip-finder" aria-labelledby="finder-heading">
-  <div class="finder-intro"><div><p class="eyebrow">01 / Plan a float</p><h2 id="finder-heading">Where do you want to paddle?</h2></div><a class="map-jump" href="#map" id="map-jump">Browse map ↓</a></div>
+  <div class="finder-intro"><div><p class="eyebrow">02 / Plan a float</p><h2 id="finder-heading">Where do you want to paddle?</h2></div><a class="map-jump" href="#map" id="map-jump">Browse map ↑</a></div>
   <section class="intent-finder" aria-labelledby="intent-heading">
     <h3 id="intent-heading">Describe your ideal float</h3>
     <form id="intent-form"><label for="intent-query" class="vh">Describe the paddling trip you want</label><div class="intent-input"><input id="intent-query" type="text" maxlength="240" placeholder="3-hour float near Grayling" autocomplete="off" required><button class="btn primary" type="submit" id="intent-submit" disabled>Review</button></div></form>
@@ -90,15 +95,8 @@
   <ol class="finder-results" id="finder-results" aria-label="Matching floats"></ol>
   <button type="button" class="btn" id="finder-more" hidden>Show more floats</button>
 </section>
-<section class="atlas-condition-row" id="river-conditions" aria-label="Current river conditions">
-<div class="answer" aria-live="polite"><p class="answer-label" id="answer-label">Michigan rivers today</p><p class="answer-value" id="answer-value">Reading the river gauges&hellip;</p><p class="answer-sub" id="answer-sub">Live USGS flow on the rivers with float trips, compared to normal for the date.</p><div id="answer-mix"></div><button type="button" class="answer-btn" id="see-rivers">See every river</button></div>
-<figure class="atlas-photo" data-photo-provenance="source-checked">
-<img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4f/Au_Sable_River.jpg/960px-Au_Sable_River.jpg" alt="Forested Au Sable River viewed from High Banks Overlook in autumn" width="960" height="348" loading="lazy" decoding="async">
-<figcaption><strong>Au Sable River · High Banks Overlook</strong><span>RomanKahler, 2016 · <a href="https://commons.wikimedia.org/wiki/File:Au_Sable_River.jpg">Original photograph</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a> · resized, not a current or selected-launch view.</span></figcaption>
-</figure>
-</section>
 <section class="mine" id="mine" aria-label="Your saved rivers" hidden></section>
-<section class="controls" aria-label="Find a launch">
+<section class="controls" id="launch-search" aria-label="Find a launch">
 <form class="search" id="search-form" role="search"><label for="q" class="vh">River or launch name</label><input id="q" list="rivers" placeholder="River or launch, such as Au Sable River" autocomplete="off"><datalist id="rivers"></datalist><button class="btn primary" type="submit">Find</button></form>
 <div class="filters" role="group" aria-label="Find launches near you, or choose which launches to show">
 <button type="button" class="chip near" id="near">Near me</button>
@@ -109,14 +107,17 @@
 </section>
 <p class="note" id="search-note" aria-live="polite"></p>
 <ul class="results" id="results" aria-label="Launches found"></ul>
-
-<section class="explore">
 <aside class="panel" id="panel" tabindex="-1" aria-live="polite" aria-label="Rivers today and launch details"><section class="rivers"><p class="eyebrow">Rivers today</p><h2>Reading the river gauges&hellip;</h2><p class="muted">Dots on the map are colored by each river&rsquo;s level today. Pick a launch, or pick a river here once the gauges load.</p></section></aside>
-<div class="map-column"><div class="map-top"><div><p class="eyebrow">02 / River atlas</p><h2 id="atlas-map-title">Michigan launch map</h2></div><a href="#panel">Trip details ↑</a></div><div class="map-toolbar"><button type="button" class="btn" id="map-statewide">Statewide view</button><button type="button" class="btn" id="map-fit-trip" hidden>Fit selected float</button><button type="button" class="btn" id="map-expand" aria-pressed="false">Expand map</button></div><div id="map" class="map" role="region" aria-label="Map of Michigan launches" tabindex="-1"></div><div class="trip-map-key" id="trip-map-key" hidden><span><i class="atlas-key start">A</i> Put-in</span><span><i class="atlas-key finish">B</i> Take-out</span><span id="trip-channel-key" hidden><i class="atlas-line"></i> Mapped river channel</span></div>
-<p id="route-status" class="route-status" role="status"></p>
-<p class="legend"><span class="legend-head">River launches with trips, by today's level:</span><span><i class="dot d-typ"></i>Typical</span><span><i class="dot d-low"></i>Low</span><span><i class="dot d-high"></i>High</span><span><i class="dot d-trips"></i>No reading</span><span class="legend-head">Other launches:</span><span><i class="dot d-paddle"></i>Canoe and kayak</span><span><i class="dot d-ramp"></i>Boat ramp</span><span><i class="dot d-haz"></i>Dam, weir or falls (zoom in)</span><span id="count"></span></p></div>
-
+</div>
 </section>
+<section class="atlas-condition-row" id="river-conditions" aria-label="Current river conditions">
+<div class="answer" aria-live="polite"><p class="answer-label" id="answer-label">Michigan rivers today</p><p class="answer-value" id="answer-value">Reading the river gauges&hellip;</p><p class="answer-sub" id="answer-sub">Live USGS flow on the rivers with float trips, compared to normal for the date.</p><div id="answer-mix"></div><button type="button" class="answer-btn" id="see-rivers">See every river</button></div>
+<figure class="atlas-photo" data-photo-provenance="source-checked">
+<img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4f/Au_Sable_River.jpg/960px-Au_Sable_River.jpg" alt="Forested Au Sable River viewed from High Banks Overlook in autumn" width="960" height="348" loading="lazy" decoding="async">
+<figcaption><strong>Au Sable River · High Banks Overlook</strong><span>RomanKahler, 2016 · <a href="https://commons.wikimedia.org/wiki/File:Au_Sable_River.jpg">Original photograph</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a> · resized, not a current or selected-launch view.</span></figcaption>
+</figure>
+</section>
+
 
 <section class="atlas-river-directory" aria-labelledby="river-directory-heading"><p class="eyebrow">03 / River guides</p><h2 id="river-directory-heading">Explore Michigan river by river</h2><p>Start with local access, mapped float options and planning sources, then open a specific trip in the atlas.</p><div class="atlas-directory-grid"><a href="/michigan-paddling-map/jordan-river/"><strong>Jordan River</strong><span>8 mapped public-endpoint floats within 4 h · 2026-12-14 inventory</span></a><a href="/michigan-paddling-map/rifle-river/"><strong>Rifle River</strong><span>3 mapped public-endpoint floats within 4 h · 2026-12-14 inventory</span></a><a href="/michigan-paddling-map/betsie-river/"><strong>Betsie River</strong><span>10 mapped public-endpoint floats within 4 h · 2026-12-14 inventory</span></a><a href="/michigan-paddling-map/muskegon-river/"><strong>Muskegon River</strong><span>15 mapped public-endpoint floats within 4 h · 2026-12-14 inventory</span></a><a href="/michigan-paddling-map/grand-river/"><strong>Grand River</strong><span>503 mapped public-endpoint floats within 4 h · 2026-12-14 inventory</span></a><a href="/au-sable-river/"><strong>Au Sable River</strong><span>53 mapped public-endpoint floats within 4 h · 2026-12-14 inventory</span></a><a href="/michigan-paddling/manistee-river/"><strong>Manistee River</strong><span>20 mapped public-endpoint floats within 4 h · 2026-12-14 inventory</span></a><a href="/michigan-paddling/pere-marquette/"><strong>Pere Marquette River</strong><span>2 mapped public-endpoint floats within 4 h · 2026-12-14 inventory</span></a></div></section>
 <section class="method">

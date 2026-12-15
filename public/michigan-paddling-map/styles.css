@@ -183,3 +183,36 @@ body{background:var(--bg)}.wrap{max-width:1260px}.site-header{background:#193d35
 
 /* Release corrections: keep an unsuccessful photo from leaving a vacant hero-sized cell. */
 .atlas-condition-row:has(.photo-unavailable){grid-template-columns:1fr}.atlas-photo.photo-unavailable{display:none}.intent-samples summary{cursor:pointer;min-height:36px;line-height:36px;font-size:.85rem;font-weight:650}.intent-samples .intent-examples{margin:.15rem 0 .35rem}@media(max-width:719px){.intent-finder{padding:.55rem .6rem;margin:.35rem 0 .55rem}.intent-finder .fine{font-size:.77rem}.intent-samples summary{min-height:44px;line-height:44px}.atlas-nav{gap:.1rem .65rem}.atlas-nav a{min-height:40px}.finder-intro{gap:.1rem}.finder-intro .map-jump{min-height:40px}}
+
+/* Map-first workspace: the same map stays with the planner and selected route. */
+.explore{margin:.25rem 0 1rem;align-items:start}
+.planning-column{min-width:0;display:grid;gap:.8rem;align-content:start}
+.planning-column>.trip-finder{margin:0}
+.planning-column>.panel{position:static;top:auto;max-height:none;overflow:visible}
+.planning-column>.controls{margin:0}
+.planning-column>#search-note:empty,.planning-column>#results:empty{display:none}
+.planning-column>#search-note,.planning-column>#results{margin:0}
+#launch-search{scroll-margin-top:1rem}
+@media(min-width:720px){
+  .explore{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr)}
+  .explore>.map-column{grid-row:1;grid-column:1;top:.5rem}
+  .explore>.planning-column{grid-row:1;grid-column:2}
+  .explore .finder-form{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .explore .finder-form .region-discovery,.explore .finder-form .finder-check,.explore .finder-form #finder-submit{grid-column:1/-1}
+  .explore .finder-results{grid-template-columns:minmax(0,1fr)}
+  .explore>.map-column.is-expanded{grid-column:1/-1;grid-row:1;position:relative;top:auto}
+  .explore:has(>.map-column.is-expanded)>.planning-column{grid-column:1/-1;grid-row:2}
+  .explore:not(:has(>.map-column.is-expanded)) .map{height:min(650px,calc(100vh - 12rem));min-height:340px}
+}
+@media(max-width:719px){
+  .explore{gap:.7rem}
+  .planning-column{width:100%}
+  .map-top .eyebrow{display:none}
+  .map-top h2{font-size:1.1rem}
+  .map-top a{min-height:36px}
+  .map-toolbar{margin:.15rem 0 .35rem}
+  .map-column:not(.is-expanded) .map{height:clamp(230px,34svh,310px);min-height:230px}
+  .map-column .legend{margin:.35rem 0 0;line-height:1.3;gap:.2rem .5rem}
+  .map-column .route-status:empty{display:none}
+  .hero{margin-bottom:.35rem!important}
+}
