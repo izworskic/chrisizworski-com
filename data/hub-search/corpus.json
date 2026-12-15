@@ -71,6 +71,16 @@
    "href": "/national-tools/aurora/"
   },
   {
+   "id": "full-moon",
+   "title": "Full Moon Tonight: Will You See It?",
+   "tags": "sky moon full-moon astronomy night weather clouds photography moonrise stargazing",
+   "place": "United States",
+   "kind": "Live sky forecast",
+   "description": "Find moonrise time and direction, compare viewing conditions for the next seven nights, and see the next full moon's date and historical clear-sky odds for your location.",
+   "months": "1,2,3,4,5,6,7,8,9,10,11,12",
+   "href": "/full-moon/"
+  },
+  {
    "id": "waterfall-window",
    "title": "Waterfall Window",
    "tags": "waterfall hiking flow trip travel river rain daylight united states",
@@ -1194,11 +1204,11 @@
   },
   {
    "id": "isle-royale-map",
-   "title": "Isle Royale Map Guide with NPS Portages",
-   "tags": "boating paddling",
+   "title": "Isle Royale Map & Canoe Expedition Planner",
+   "tags": "boating paddling planning canoe kayak expedition camping portage isle royale lake superior",
    "place": "",
    "kind": "Planner",
-   "description": "All 16 official 2026 NPS portages with distance, terrain and both landings, plus campgrounds, docks, ferry routes and trails. Switch between map, satellite, USGS topo and NOAA nautical charts, and tap any feature for sourced detail.",
+   "description": "Plan a canoe or kayak expedition with selectable campgrounds, all 16 official NPS portages, docks and trip stops. Build a multi-day route, review trip details and explore map, satellite, USGS topo and NOAA nautical chart layers.",
    "months": "5,6,7,8,9,10",
    "href": "/isle-royale-map/"
   },
@@ -1933,6 +1943,16 @@
    "href": "/au-sable-river/"
   },
   {
+   "id": "michigan-paddling-map",
+   "title": "Michigan Paddling Map and Float Trip Planner",
+   "tags": "planning boating paddling canoe kayak river access launch take out float trip portage michigan camping",
+   "place": "",
+   "kind": "Planner",
+   "description": "Explore Michigan canoe and kayak launches, compare river flow with seasonal norms where available, and choose downstream take-outs with estimated float times, river miles and mapped hazards. Build a trip on the interactive river map.",
+   "months": "4,5,6,7,8,9,10,11",
+   "href": "/michigan-paddling-map/"
+  },
+  {
    "id": "manistee-field-map",
    "title": "Manistee River Map and Trip Planner",
    "tags": "planning fishing paddling canoe kayak trout steelhead salmon manistee pine river access camping",
@@ -2175,10 +2195,10 @@
   {
    "id": "full-moon",
    "title": "Full Moon Tonight: Will You See It?",
-   "tags": "sky moon full-moon astronomy night weather clouds photography",
+   "tags": "sky moon full-moon astronomy night weather clouds photography moonrise stargazing",
    "place": "",
    "kind": "Forecast + history",
-   "description": "Tonight's moon for your town with moonrise time and direction, the National Weather Service cloud forecast for the hours the moon is up, and the next full moon's name and date. For each full moon, how often it has been clear on the evening it rose, from 20 years of airport weather reports.",
+   "description": "Find moonrise time and direction, compare viewing conditions for the next seven nights, and see the next full moon's date and historical clear-sky odds for your location.",
    "months": "1,2,3,4,5,6,7,8,9,10,11,12",
    "href": "/full-moon/"
   },
