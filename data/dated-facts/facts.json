@@ -523,12 +523,12 @@
           {
             "from": "2025-04-01",
             "expect": "effective since April 1, 2025",
-            "textSnapshot": "source-sha256:f722659576b2160a47f0a7cb1f8780e6ba3a3b931c0473a46d42d0515e99dba0"
+            "textSnapshot": "source-sha256:2c5edcb565f52ef06b659616e0404675b7472d737bb15482134e2c9e2ed689da"
           },
           {
             "from": "2027-02-01",
             "expect": "The Phase II rate adjustments will now take effect on February 1, 2027",
-            "textSnapshot": "source-sha256:f722659576b2160a47f0a7cb1f8780e6ba3a3b931c0473a46d42d0515e99dba0"
+            "textSnapshot": "ambiguous-sha256:2c5edcb565f52ef06b659616e0404675b7472d737bb15482134e2c9e2ed689da"
           }
         ]
       },
@@ -669,7 +669,7 @@
           {
             "from": "2027-01-03",
             "expect": "effective January 3, 2027",
-            "textSnapshot": "ambiguous-sha256:89c9da3dbb2df4f62f0515171032529560193ea692461a0c65a9b4529f32ec6c"
+            "textSnapshot": "ambiguous-sha256:80a3d0412746aec560ef01c1305c2ac49f914d5f58249cc73ec22a86d9bb86c4"
           }
         ]
       },
