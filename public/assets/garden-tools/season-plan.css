@@ -1,17 +1,19 @@
-/* Garden cover and open page. Keep the site masthead, search and guide links intact. */
+/* One garden season, from a packet to an actual planting. */
 #garden-season {
-  display:grid; grid-template-columns:minmax(0, .84fr) minmax(0, 1.16fr);
-  padding:0; background:#fffdf6; overflow:clip; scroll-margin-top:12px;
   --pine:#1b503e; --brick:#924523; --muted:#495d51; --line:#c7d2c6;
+  display:grid;grid-template-columns:minmax(0, .93fr) minmax(0, 1.07fr);
+  margin:22px auto;padding:0; background:#fffdf6; overflow:clip;scroll-margin-top:10px;
+  border:1px solid #d2daca;border-radius:16px;box-shadow:0 7px 22px #23352a0b;
 }
-.sp-cover {display:flex; flex-direction:column-reverse;contain:size;min-height:460px; min-width:0; background:#ebeede}
-.sp-photo {width:100%; min-height:155px; height:0; object-fit:cover; flex:1 1 0; aspect-ratio:auto; display:block}
-.sp-title {padding:26px 32px}
-#garden-season .breadcrumb {margin-bottom:18px}
-#garden-season .breadcrumb a {text-decoration:underline;text-underline-offset:.18em}
-#garden-season .fvf-seal[hidden] {display:none}
+.sp-cover {display:flex;position:relative;isolation:isolate;align-items:end;min-width:0;background:#193d2e}
+.sp-photo {position:absolute;inset:0;z-index:-2;width:100%;height:100%;object-fit:cover;object-position:50% 43%}
+.sp-cover::before {content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(to top,rgba(6,30,21,.99),rgba(6,30,21,.78) 40%,rgba(6,30,21,.04) 85%)}
+.sp-title {padding:clamp(25px,3vw,44px);color:#fffef6;overflow-wrap:anywhere}
+#garden-season h1 {font:600 clamp(2.75rem,4.25vw,3.9rem)/1.03 var(--hm-display);letter-spacing:-.035em;color:inherit;max-width:14ch;margin:0;text-wrap:balance}
+#sp-season {font:700 .78rem/1.4 var(--hm-body);color:#ffdc9f;letter-spacing:.14em;text-transform:uppercase;margin:0 0 12px}
+#sp-prompt {font:500 1.08rem/1.5 var(--hm-body);max-width:40ch;color:#fffdf6;margin:14px 0 0}
 #sp-answer .sp-when {display:inline-block}
-#garden-season h1 {font-size:clamp(2rem,3.1vw,2.95rem); max-width:15ch}
+.sp-nav svg {fill:none;stroke:currentColor;stroke-width:1.7;stroke-linejoin:round;stroke-linecap:round;flex:none}
 .sp-book {padding:18px clamp(20px,3vw,44px) 24px; min-width:0; overflow-wrap:anywhere; align-self:center}
 #garden-season [hidden] {display:none}
 .sp-book :is(button,input,select,a), .sp-back {font:600 1rem/1.35 var(--hm-body); min-height:44px; min-width:0; max-width:100%; color:var(--pine,#1b503e)}
@@ -19,7 +21,7 @@
 .sp-book :is(a,button):hover,.sp-back:hover {color:#853b1c; text-decoration-thickness:2px}
 .sp-book :focus-visible,.sp-back:focus-visible {outline:3px solid #a5400f;outline-offset:2px}
 .sp-nav {display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); border-bottom:1px solid var(--line); margin-bottom:18px}
-.sp-nav button {border-bottom:3px solid transparent; text-decoration:none; color:var(--muted); padding:8px 2px}
+.sp-nav button {gap:7px;border-bottom:3px solid transparent; text-decoration:none; color:var(--muted); padding:8px 2px}
 .sp-nav button[aria-pressed="true"] {color:var(--brick); border-color:var(--brick); font-weight:750; background:#f7ecdb}
 .sp-choose, #sp-location, .sp-packet {display:grid;grid-template-columns:minmax(0,1fr) auto; gap:4px 14px;align-items:end}
 .sp-book label {display:block;min-width:0; font:650 .84rem/1.4 var(--hm-body); color:var(--muted)}
@@ -32,7 +34,7 @@
 #sp-actions,#sp-extra {display:flex; flex-wrap:wrap; gap:4px 18px; align-items:center}
 #sp-actions {margin-top:16px}
 #sp-extra:not(:empty) {border-top:1px solid var(--line); margin-top:18px;padding-top:12px}
-#sp-actions :first-child, #sp-location button, .sp-packet button {color:white;background:var(--pine);border-radius:6px;padding:10px 17px;text-decoration:none}
+#sp-actions :first-child, #sp-location button, .sp-packet button {color:white;background:var(--pine);border-radius:7px;padding:10px 17px;text-decoration:none}
 #sp-actions :first-child:hover, #sp-location button:hover, .sp-packet button:hover {background:#10372c}
 .sp-packet {width:100%}
 .sp-packet button {background:#edeee2;color:var(--pine);border:1px solid var(--pine)}
@@ -44,62 +46,111 @@
 .sp-dates div {display:flex;justify-content:space-between;gap:12px; border-bottom:1px dotted var(--line);padding:4px 0}
 .sp-dates dd {margin:0;font-weight:650;text-align:right}
 #fj-entry-form, #field-journal .fj-add {scroll-margin-top:20px}
-@media(max-width:880px) {
- #garden-season {grid-template-columns:100%;margin:12px auto 18px}
- .sp-cover {display:grid; grid-template-columns:minmax(0,1fr) 32%;grid-template-rows:auto;contain:none;min-height:0}
- .sp-photo {grid-column:2;grid-row:1;min-height:100%;height:0}
- .sp-title {grid-column:1;grid-row:1;padding:14px 16px}
- #garden-season .breadcrumb {margin-bottom:8px;font-size:.68rem}
- #garden-season .pn-brand {margin:0 0 8px;gap:8px}
- #garden-season .fvf-seal, #garden-season .fvf-seal img {height:36px;width:36px}
- #garden-season .fvf-wordmark {font-size:1.1rem}
- #garden-season .fvf-byline {font-size:.73rem}
- #garden-season h1 {font-size:1.8rem;max-width:none;margin:0 0 4px}
- #garden-season .pn-lede {font-size:.93rem;line-height:1.3}
- .sp-book {padding:0 18px 16px}
- .sp-nav {margin-bottom:12px}
- #sp-answer .sp-kicker {margin:14px 0 3px}
-}
-@media(max-width:600px) {
- body[data-analytics-page="michigan-gardening"] .hm-dossier-nav,
- body[data-analytics-page="michigan-gardening"] .hm-primary-nav {gap:3px 12px}
- body[data-analytics-page="michigan-gardening"] :is(.hm-dossier-nav,.hm-primary-nav) a {padding-block:3px}
- body[data-analytics-page="michigan-gardening"] :is(.hm-masthead__inner,.hm-authority-ribbon__inner) {gap:5px; min-width:0}
- #garden-season {width:calc(100% - 24px)}
- .sp-title {padding:12px}
- #garden-season .breadcrumb {font-size:.64rem;overflow-wrap:anywhere}
- #garden-season h1 {font-size:1.64rem}
- #garden-season .pn-lede {font-size:.86rem}
- #garden-season .fvf-wordmark {font-size:1rem}
- #garden-season .fvf-byline {font-size:.68rem}
- .sp-book {padding:0 13px 12px}
- .sp-book button,.sp-book a {font-size:.92rem}
- .sp-choose, #sp-location,.sp-packet {column-gap:9px}
- #sp-change {max-width:10ch}
- .sp-book label {font-size:.8rem}
- #sp-actions, #sp-extra {column-gap:12px;margin-top:12px}
- #sp-actions :first-child,.sp-packet button {padding:9px 12px}
- #sp-answer p {font-size:.95rem}
- #sp-answer h2 {font-size:1.5rem}
- #sp-extra:not(:empty) {margin-top:14px}
-}
-
 .sp-tray {width:100%}
 .sp-tray summary {color:#1b503e;cursor:pointer;font-weight:650;line-height:1.4;padding:12px 0}
 #sp-extra .sp-tray p {font-size:.9rem}
-#garden-season:has(.sp-book[hidden]) {display:block}
-#garden-season:has(.sp-book[hidden]) .sp-cover {contain:none;min-height:0;display:block}
-#garden-season:has(.sp-book[hidden]) .sp-photo {display:none}
-#garden-season noscript p {padding:12px 16px}
-#garden-season .sp-photo[hidden] {display:none}
-.sp-cover:has(.sp-photo[hidden]) {min-height:0;contain:none;display:block}
-#garden-season .sp-book .sp-kicker {overflow-wrap:anywhere}
-@media(min-width:881px) {#garden-season .sp-title {padding:20px 28px} #garden-season .breadcrumb {margin-bottom:10px} #garden-season .pn-brand {margin-bottom:10px}}
 #fj-feedback:empty {display:none}
 #fj-feedback {color:#1b503e;margin:.5rem 0}
-@media(max-width:600px) {
- body[data-analytics-page="michigan-gardening"] .hm-primary-nav {column-gap:10px}
- body[data-analytics-page="michigan-gardening"] .hm-primary-nav a {font-size:.79rem}
- body[data-analytics-page="michigan-gardening"] .hm-primary-nav .hm-nav-cta {padding:4px 7px}
- #sp-answer h2 {font-size:clamp(1.3rem,5.9vw,1.5rem);text-wrap:pretty}
+
+#garden-season [hidden],#sp-list[hidden],.farm-picks img[hidden] {display:none}
+#garden-season:has(.sp-book[hidden]) {display:block}
+#garden-season:has(.sp-book[hidden]) .sp-cover {min-height:240px}
+#garden-season noscript p {padding:12px 16px}
+.sp-save-row {display:flex;align-items:center;justify-content:space-between;gap:10px}
+.sp-save-row :is(#sp-save,#sp-count) {font-size:.88rem;min-height:44px;color:#285c43}
+#sp-count {margin-left:auto}
+#sp-save::before {content:"+";font:600 1.25rem/1 var(--hm-body);margin-right:5px}
+.sp-save-row:has(:not([hidden])) ~ #sp-answer .sp-kicker {margin-top:4px}
+#sp-answer .sp-kicker {overflow-wrap:anywhere}
+#sp-list,.garden-desk {width:min(1260px,calc(100% - 36px));margin:20px auto 26px}
+#sp-list {background:#e5eddc;border-block:1px solid #c1cfb7;padding:18px clamp(14px,2vw,26px);border-radius:12px;scroll-margin-top:8px}
+#sp-list .sp-list-head {display:flex;align-items:center;justify-content:space-between;gap:14px}
+#sp-list a,.garden-desk a {text-underline-offset:3px;color:#184933}
+#sp-list .sp-list-head a {font-size:.92rem;font-weight:600;min-height:44px;display:flex;align-items:center}
+#sp-list h2,#garden-tools h2,.garden-desk .garden-month h2 {font:600 clamp(1.4rem,2.2vw,1.85rem)/1.2 var(--hm-display);color:#193c2d;text-transform:none;letter-spacing:-.02em;margin:0}
+#sp-items {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:0 24px}
+#sp-items button {width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;font:550 1rem/1.4 var(--hm-body);color:#193d2d;cursor:pointer;padding:12px 2px;border:0;border-top:1px solid #bdcdb5;background:none;text-align:left;overflow-wrap:anywhere}
+#sp-items button::after,.farm-picks a::after {content:"→";font-size:1.15rem}
+#sp-items small {display:block;font-size:.9rem;color:#405443;margin-top:3px}
+#sp-items button:hover strong,.farm-picks a:hover,.garden-month a:hover {text-decoration:underline;text-underline-offset:3px}
+#sp-local {font:500 .85rem/1.4 var(--hm-body);color:#405443;margin:8px 0 0}
+#sp-list summary {min-height:44px;cursor:pointer;font-weight:600;padding-block:12px}
+#sp-list :focus-visible,.garden-desk :focus-visible {outline:3px solid #964324;outline-offset:2px}
+#garden-tools {padding-block:8px 12px;scroll-margin-top:8px}
+.farm-picks {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 26px;margin-top:16px}
+.farm-picks a {display:flex;align-items:center;gap:14px;border-top:1px solid #cdd5c8;padding:11px 0;min-height:58px;font:650 1.05rem/1.3 var(--hm-body);text-decoration:none}
+.farm-picks a::after {margin-left:auto;color:#975131}
+.farm-picks img {border-radius:8px;width:76px;height:54px;object-fit:cover;flex:none}
+.garden-desk {display:grid;grid-template-columns:1.15fr 1fr;grid-template-rows:auto auto 1fr;gap:0 28px}
+.garden-desk > * {min-width:0}
+#garden-tools {grid-column:1/-1}
+.garden-desk #garden-find-wrap {max-width:none;width:100%;padding-top:12px}
+.garden-desk .garden-month {grid-column:2;grid-row:2/4;background:#fffdf6;padding:20px 24px;border-color:#d2daca;border-radius:12px;margin:0}
+.garden-desk .garden-month h2 {font-size:1.3rem}
+.garden-month__list a {display:inline-block;min-height:44px;align-content:center}
+.garden-desk .garden-month__list li {padding:1px 0}
+.garden-desk .starred-tools {align-self:start;background:transparent;padding:16px 0;border:0}
+.garden-desk .starred-tools h2 {color:#814126;margin-bottom:8px}
+.starred-tools__hint a {text-decoration:underline}
+.garden-desk #garden-find-wrap:has([data-hub-search-results]:not([hidden])) {grid-column:1/-1}
+.garden-desk:has([data-hub-search-results]:not([hidden])) .garden-month {grid-row:3}
+@media(max-width:930px) {
+ #garden-season {grid-template-columns:100%;margin:14px auto}
+ .sp-cover {min-height:172px}
+ .sp-cover::before {background:linear-gradient(90deg,rgba(6,30,21,.97),rgba(6,30,21,.79) 54%,rgba(6,30,21,.36) 79%,rgba(6,30,21,.04) 97%)}
+ .sp-title {padding:20px 24px;width:80%}
+ #garden-season h1 {font-size:2.25rem;max-width:20ch}
+ #sp-prompt {font-size:1rem;margin-top:8px}
+ #sp-season {margin-bottom:7px}
+ .sp-book {padding:4px 22px 20px}
+ .sp-nav {margin-bottom:12px}
+ #sp-answer .sp-kicker {margin:12px 0 3px}
+ .farm-picks {gap:0 20px}
+ .farm-picks a {font-size:.96rem;gap:9px}
+ .farm-picks img {width:50px;height:44px}
+ .garden-desk {display:block}
 }
+@media(max-width:640px) {
+ #garden-season,#sp-list,.garden-desk {width:calc(100% - 24px)}
+ #garden-season {border-radius:12px;margin-top:12px}
+ .sp-cover {min-height:148px}
+ .sp-title {padding:17px 16px;width:81%}
+ #garden-season h1 {font-size:clamp(1.65rem,7.55vw,2.1rem);max-width:14ch;line-height:1.06}
+ #sp-season {font-size:.67rem;letter-spacing:.12em}
+ #sp-prompt {font-size:.9rem;line-height:1.32;max-width:28ch}
+ .sp-book {padding:0 15px 14px}
+ .sp-book :is(button,a) {font-size:.93rem}
+ .sp-nav button {flex-direction:column;gap:3px;padding:10px 2px 7px;font-size:.9rem}
+ .sp-choose, #sp-location,.sp-packet {column-gap:10px}
+ #sp-change {max-width:10ch}
+ .sp-book label {font-size:.82rem}
+ #sp-actions, #sp-extra {column-gap:12px;margin-top:12px}
+ #sp-actions :first-child,.sp-packet button {padding:10px 12px}
+ #sp-answer p {font-size:.96rem}
+ #sp-answer h2 {font-size:clamp(1.38rem,6.2vw,1.6rem);text-wrap:pretty}
+ #sp-extra:not(:empty) {margin-top:14px}
+ #sp-list,.garden-desk {margin-top:14px;margin-bottom:18px}
+ .farm-picks {grid-template-columns:1fr 1fr;gap:0 13px;margin-top:12px}
+ .farm-picks a {font-size:.91rem;gap:8px;overflow-wrap:anywhere}
+ .farm-picks a::after {display:none}
+ .farm-picks img {width:42px;height:44px}
+ .garden-desk .garden-month {padding:16px}
+}
+#sp-items button span,.sp-rest button span {min-width:0}
+#sp-list .sp-rest button {display:block;text-align:left;width:100%;border:0;border-top:1px solid #bdcdb5;background:none;color:#193d2d;padding:12px 2px;cursor:pointer;font:550 1rem/1.4 var(--hm-body);overflow-wrap:anywhere}
+#sp-list .sp-rest small {display:block;font-size:.9rem;color:#405443}
+.farm-head .fvf-seal[hidden] {display:none}
+
+#sp-save {text-decoration:none}
+#sp-save:hover {text-decoration:underline}
+#sp-list .sp-list-head {margin-bottom:5px}
+#sp-list .sp-list-head h2 {font-size:clamp(1.32rem,2.1vw,1.75rem)}
+#field-journal .fj-jumps {display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;margin:8px 0}
+#fj-current:not([hidden]) {font:650 1rem/1.45 var(--hm-body);padding:12px 15px;display:block;background:#1b503e;color:white;border-radius:6px;overflow-wrap:anywhere}
+#field-journal[open]>summary {padding-block:14px;gap:4px}
+#field-journal[open]>summary::after {content:"Close journal  −"}
+#field-journal:not([open])>summary::after {content:"Open journal  +"}
+#field-journal .gs-body>p:first-child {margin-top:0}
+#field-journal .gs-body>p:first-child a {text-decoration:underline}
+.garden-month__list a {display:flex;align-items:center;justify-content:space-between;padding-block:8px;gap:8px}
+.garden-month__list a::after {content:"→";color:#975131}

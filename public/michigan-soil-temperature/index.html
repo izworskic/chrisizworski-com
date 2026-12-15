@@ -83,8 +83,15 @@ ul.plain li{margin:4px 0}
 <script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)};</script>
 <script defer src="/_vercel/speed-insights/script.js"></script>
 <script defer src="/assets/tool-engagement.js"></script>
+<link rel="stylesheet" href="/assets/garden-tools/garden-path.css?v=20261215">
 </head>
 <body class="fvfu" data-analytics-page="michigan-soil-temperature">
+<nav class="farm-path" aria-label="Michigan garden">
+ <a href="/michigan-gardening/#garden-season"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21v-6C12 9 9 6 2 6c0 6 4 9 10 9Zm0-3c0-8 3-14 10-14 0 6-3 9-10 9M5 21h14"/></svg>My garden</a>
+ <a href="/michigan-gardening/#garden-month-title">This month</a>
+ <a href="/michigan-gardening/#field-journal">Journal</a>
+ <a href="/michigan-gardening/#garden-tools">Find tools</a>
+</nav>
 <p class="fvfu-place">Bay City &middot; Zone 6a &middot; Saginaw Bay</p>
 <header class="site-header">
 <a class="fvfu-seal" href="/michigan-gardening/" aria-label="Freighter View Farms garden tools"><img src="/assets/garden-tools/freighter-view-farms-seal.webp" width="60" height="60" alt="" decoding="async"></a>
@@ -92,7 +99,7 @@ ul.plain li{margin:4px 0}
 <p class="fvfu-wordmark"><a href="/michigan-gardening/">Freighter View Farms</a></p>
 <p class="site-title">Garden tools by <a href="/">Chris Izworski</a></p>
 </div>
-</header>
+<details class="farm-menu"><summary>Site menu</summary>
 <nav class="site-nav">
   <a href="/about/">About</a>
   <a href="/press/">Press</a>
@@ -100,6 +107,9 @@ ul.plain li{margin:4px 0}
   <a href="/michigan-gardening/">Gardening</a>
   <a href="https://freighterviewfarms.com" target="_blank" rel="noopener">Freighter View Farms &#x2197;</a>
 </nav>
+</details>
+</header>
+
 <div class="wrap">
 <h1>Michigan Soil Temperature: When Is It Warm Enough to Plant?</h1>
 <p class="sub">Recent completed-day measurements at your nearest MSU weather station and its past springs.</p>
@@ -357,6 +367,9 @@ ul.plain li{margin:4px 0}
   el('soilPrint').addEventListener('click',function(){window.print()});
   if(q.get('for')==='40'||q.get('for')==='60')forT=Number(q.get('for'));
   var start=q.get('place')||'Bay City';
+  if(!q.has('place')){
+    try {var remembered=localStorage.getItem('plantNowPlace');if(remembered && locate(remembered))start=remembered;}catch(e){}
+  }
   if(!setPlace(start))el('soilPlace').value=start;else el('soilPlace').value=place.zip||place.label;
 })();
 </script>

@@ -102,6 +102,12 @@ async function render(newId){
  const v=++revision,select=get('fj-selected'),area=get('fj-entries');select.replaceChildren();area.replaceChildren();get('fj-comparison').replaceChildren();get('fj-pair-result').replaceChildren();
  if(!data.plantings.some(p=>p.id===selected))selected=data.plantings.at(-1)?.id||null;
  data.plantings.forEach(p=>option(select,p.id,p.bed+' · '+p.crop+' · '+fmt(p.date)));if(selected)select.value=selected;
+ const current=get('fj-current');
+ current.hidden=!selected;
+ if(selected){
+  const bed=data.plantings.find(p=>p.id===selected);
+  current.textContent='Continue with '+bed.crop+' · '+bed.bed+' ↓';
+ }
  get('fj-record').hidden=!selected;get('fj-export').disabled=!data.plantings.length;get('fj-count').textContent=data.plantings.length?data.plantings.length+' planting'+(data.plantings.length===1?'':'s')+' · '+data.entries.length+' observation'+(data.entries.length===1?'':'s'):emptyCountLabel;
  if(!selected){get('fj-empty').hidden=false;resetWater(null);resetDisease(null);resetProductivity(null);resetSuccession(null);return;}get('fj-empty').hidden=true;
  const s=J.summarize(data,selected,today);resetWater(s);resetDisease(s);resetProductivity(s);resetSuccession(s);get('fj-entry-date').min=s.planting.date;get('fj-entry-date').value=today;fields();get('fj-confirm-delete').checked=false;get('fj-planting-info').textContent=places[s.planting.siteId]+' · '+s.planting.bed+' · planted '+fmt(s.planting.date);
@@ -113,7 +119,21 @@ async function render(newId){
  catch{if(v===revision)get('fj-comparison').appendChild(node('p','Regional historical archive unavailable; your observations are still here.'));}
 }
 get('fj-plant-form').addEventListener('submit',e=>{e.preventDefault();const p={id:uid(),crop:get('fj-crop').value,bed:get('fj-bed').value,siteId:get('fj-town').value,date:get('fj-plant-date').value,packetDays:num('fj-packet'),modelId,biofix};if(!commit({...data,plantings:[...data.plantings,p]}))return;selected=p.id;plantDirty=false;get('fj-start-note').hidden=true;get('fj-crop').value='';get('fj-bed').value='';get('fj-packet').value='';setModel(null,null);render(p.id);get('fj-kind').focus();});
-get('fj-selected').addEventListener('change',()=>{selected=get('fj-selected').value;render();});
+// Changing the active bed must never move a draft observation to a new bed.
+function changeBed(id, sync=true) {
+ if (selected===id || !data.plantings.some(p=>p.id===id)) return;
+ if (entryDirty && !window.confirm('Discard the unfinished observation and change plantings?')) {
+   get('fj-selected').value=selected;
+   return;
+ }
+ entryDirty=false;
+ get('fj-entry-form').reset();
+ get('fj-feedback').textContent='';
+ selected=id;
+ render();
+ if(sync)window.GardenSeason?.selectBed?.(id);
+}
+get('fj-selected').addEventListener('change',()=>changeBed(get('fj-selected').value));
 function fields(){const kind=get('fj-kind').value;for(const [id,show] of [['fj-air-fields',kind==='daily-air'],['fj-night-fields',kind==='paired-night'],['fj-water-amount-fields',kind==='rain-gauge'||kind==='irrigation'],['fj-feel-fields',kind==='soil-feel'],['fj-leaf-fields',kind==='leaf-check'],['fj-harvest-fields',kind==='harvest-weight'],['fj-loss-fields',kind==='plant-loss']]){const el=get(id);el.hidden=!show;el.disabled=!show;}get('fj-entry-date').max=(kind==='daily-air'||kind==='rain-gauge')?new Date(Date.parse(today+'T00:00:00Z')-86400000).toISOString().slice(0,10):today;if(get('fj-entry-date').value>get('fj-entry-date').max)get('fj-entry-date').value=get('fj-entry-date').max;}
 get('fj-kind').addEventListener('change',fields);fields();
 get('fj-entry-form').addEventListener('submit',e=>{e.preventDefault();if(!selected)return;
@@ -333,6 +353,14 @@ get('fj-succession-form').addEventListener('submit',async e=>{
  try{const archive=await history();if(v!==successionVersion)return;paintSuccession(S.evaluate({...args,archive}),area);}catch{if(v===successionVersion)area.appendChild(node('p','Historical heat archive unavailable. Packet and frost references remain.','fj-small'));}
 });
 
-root.addEventListener('toggle',()=>{if(root.open)render();});function hash(){if(location.hash==='#field-journal')root.open=true;}window.addEventListener('hashchange',hash);hash();
+function openJournal() {
+ const id=window.GardenSeason?.activeBed?.();
+ root.open=true;
+ if(id && id!==selected) changeBed(id,false);
+}
+root.addEventListener('toggle',()=>{if(root.open && !entryDirty) render();});
+document.querySelectorAll('a[href="#field-journal"]').forEach(link=>link.addEventListener('click',openJournal));
+window.addEventListener('hashchange',()=>{if(location.hash==='#field-journal' && !root.open)openJournal();});
 get('fj-count').textContent=data.plantings.length?data.plantings.length+' planting'+(data.plantings.length===1?'':'s')+' · '+data.entries.length+' observation'+(data.entries.length===1?'':'s'):emptyCountLabel;if(root.open)render();else showSeason();
+if(location.hash==='#field-journal')openJournal();
 })();

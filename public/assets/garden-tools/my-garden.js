@@ -60,7 +60,22 @@ function mount(o){
   }));
  }
  get('gardenAdd').addEventListener('click',function(){var id=picker.value,raw=get('gardenDays').value,days=Number(raw);get('gardenError').textContent='';if(!id){get('gardenError').textContent='Choose a plant first.';return;}if(chosen.indexOf(id)>=0){get('gardenError').textContent='That plant is already in your garden.';return;}if(raw!==''&&(!Number.isInteger(days)||days<1||days>365)){get('gardenError').textContent='Enter 1 to 365 days, or leave days blank.';return;}if(raw!=='')packets[id]=days;chosen.push(id);store();picker.value='';get('gardenDays').value='';update()});
- update();return {render:function(st,d,cond,iso){station=st;day=d;conditions=cond;dateISO=iso;update()}};
+ // Quick-save from the season view shares this list, without touching any
+ // maturity values or an unfinished selection in the full planner.
+ function saveCrop(id){
+  if(!E.CROPS.some(function(c){return c.id===id}))return false;
+  try{
+   var disk=JSON.parse(localStorage.getItem(key)||'[]');
+   if(JSON.stringify(disk)!==JSON.stringify(chosen))return false;
+   if(chosen.indexOf(id)<0){
+    var next=chosen.concat(id);
+    localStorage.setItem(key,JSON.stringify(next));
+    chosen=next;update();
+   }
+   return true;
+  }catch(e){return false;}
+ }
+ update();return {saveCrop:saveCrop,render:function(st,d,cond,iso){station=st;day=d;conditions=cond;dateISO=iso;update()}};
 }
 root.MyGarden={mount:mount};
 })(typeof window!=='undefined'?window:globalThis);

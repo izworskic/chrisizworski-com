@@ -565,11 +565,63 @@ const index=(ageDays,now=Date.now())=>({schema:1,generatedAt:new Date(now-ageDay
    await page.reload();
    assert.match(await selected(),/East bed/);
    assert.match(await byId('sp-answer').innerText(),/2 lb usable/);
+   // The global Journal shortcut must also respect the chosen bed, even
+   // though the last planted bed is West. Never transfer an unsaved note.
+   await page.locator('.farm-path a[href="#field-journal"]').click();
+   assert.equal(await byId('fj-selected').inputValue(),data.plantings[0].id);
+   await byId('fj-note').fill('Unfinished East bed note');
+   page.once('dialog',dialog=>dialog.dismiss());
+   await byId('fj-selected').selectOption(data.plantings[1].id);
+   assert.equal(await byId('fj-selected').inputValue(),data.plantings[0].id);
+   assert.equal(await byId('fj-note').inputValue(),'Unfinished East bed note');
+   await page.locator('.farm-path a[href="#garden-season"]').click();
    assert.doesNotMatch(page.url(),/Sungold|East|West/);
    assert.ok(await overflow(page)<=1);
    await page.screenshot({path:OUT+'/garden-harvest.png'});
    await byId('sp-crop').selectOption({label:'Sungold · tomato · West bed · May 27, 2027'});
    assert.match(await byId('sp-answer').innerText(),/No weighed harvest/);
+   await ctx.close();
+  }
+  // Start on the publication homepage, save a local plan, follow the
+  // calendar and come back through the same navigation as other tools.
+  {
+   const {ctx,page}=await open(390,{now:new Date('2026-12-15T17:00:00Z')});
+   page.setDefaultTimeout(7000);
+   await page.goto(BASE+'/');
+   await page.locator('#home-shelf-garden a[href="/michigan-gardening/"]').click();
+   await page.locator('#sp-book').waitFor();
+   assert.ok(await page.locator('#sp-actions').evaluate(el=>el.getBoundingClientRect().bottom<=844));
+   await page.screenshot({path:OUT+'/garden-home-390.png'});
+   await page.locator('#sp-change').click();
+   await page.locator('#sp-place').fill('Grayling');
+   await page.locator('#sp-place').press('Enter');
+   for(const label of ['Carrots','Peppers']){
+    await page.locator('#sp-crop').selectOption({label});
+    await page.locator('#sp-save').click();
+   }
+   assert.equal(await page.locator('#sp-items button').count(),2);
+   assert.match(await page.locator('#sp-items').innerText(),/40°F/);
+   assert.match(await page.locator('#sp-items').innerText(),/Apr 15 to Apr 29, 2027/);
+   await page.locator('#sp-count').click();
+   await page.screenshot({path:OUT+'/garden-saved-390.png'});
+   await page.locator('#sp-items button').filter({hasText:'Peppers'}).click();
+   await page.locator('[data-step="plant"]').click();
+   await page.locator('.farm-path a[href="#garden-tools"]').click();
+   assert.match(await page.locator('#sp-frost').getAttribute('href'),/station=grayling/);
+   await page.locator('#sp-calendar').click();
+   await page.locator('#citySel').waitFor();
+   assert.equal(await page.locator('#citySel').inputValue(),'grayling');
+   assert.match(page.url(),/crop=peppers/);
+   await page.locator('.farm-path a').first().click();
+   await page.locator('#sp-book').waitFor();
+   assert.equal(await page.locator('#sp-crop option:checked').innerText(),'Peppers');
+   assert.equal(await page.locator('[data-step=plant]').getAttribute('aria-pressed'),'true');
+   assert.match(await page.locator('#sp-change').innerText(),/Grayling/);
+   await page.locator('#garden-find').fill('watering');
+   await page.locator('[data-hub-search-results] a[href="#field-journal"]').click();
+   assert.ok(await page.locator('#field-journal').evaluate(e=>e.open));
+   await page.locator('.farm-path a[href="#garden-month-title"]').click();
+   assert.ok(await page.locator('#garden-month-title').isVisible());
    await ctx.close();
   }
   // Exercise the existing public guide handoff instead of pinning the q parser's syntax.

@@ -2565,11 +2565,31 @@
    "href": "/companion-planting-zone-6a/"
   },
   {
+   "id": "#field-journal",
+   "title": "Keep a field journal",
+   "tags": "journal record log harvest yield weight watering water rain beds notes",
+   "place": "",
+   "kind": "How is my garden doing?",
+   "description": "Record a planting, a watering or today’s harvest.",
+   "months": "",
+   "href": "#field-journal"
+  },
+  {
+   "id": "#growing-season",
+   "title": "When might my crop ripen?",
+   "tags": "growing season compare years weather heat overnight harvest dates",
+   "place": "",
+   "kind": "How is my garden doing?",
+   "description": "Compare a planting date with five past seasons.",
+   "months": "",
+   "href": "#growing-season"
+  },
+  {
    "id": "/seed-saving-lab/",
    "title": "Will these plants cross?",
    "tags": "seed saving cross pollination isolation",
    "place": "",
-   "kind": "What can I carry into next year?",
+   "kind": "How is my garden doing?",
    "description": "Check crops before saving their seeds.",
    "months": "",
    "href": "/seed-saving-lab/"
@@ -2579,7 +2599,7 @@
    "title": "Save seeds from your garden",
    "tags": "seed saving heirloom storage",
    "place": "",
-   "kind": "What can I carry into next year?",
+   "kind": "How is my garden doing?",
    "description": "Start with the plants and seeds you love.",
    "months": "",
    "href": "/heirloom-seed-saving-guide/"
@@ -2589,7 +2609,7 @@
    "title": "When do I plant garlic?",
    "tags": "garlic fall planting autumn cloves",
    "place": "",
-   "kind": "What can I carry into next year?",
+   "kind": "How is my garden doing?",
    "description": "Make room for next summer’s harvest.",
    "months": "",
    "href": "/national-tools/planting/garlic/"

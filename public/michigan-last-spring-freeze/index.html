@@ -153,8 +153,15 @@ tr:last-child td { border-bottom: none; }
 <meta name="thumbnail" content="https://chrisizworski.com/assets/garden-notebook/seedlings.webp">
 <meta itemprop="image" content="https://chrisizworski.com/assets/garden-notebook/seedlings.webp">
 <link rel="stylesheet" href="/assets/garden-tools/fvf-universe.css?v=20261113c">
+<link rel="stylesheet" href="/assets/garden-tools/garden-path.css?v=20261215">
 </head>
 <body class="fvfu">
+<nav class="farm-path" aria-label="Michigan garden">
+ <a href="/michigan-gardening/#garden-season"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21v-6C12 9 9 6 2 6c0 6 4 9 10 9Zm0-3c0-8 3-14 10-14 0 6-3 9-10 9M5 21h14"/></svg>My garden</a>
+ <a href="/michigan-gardening/#garden-month-title">This month</a>
+ <a href="/michigan-gardening/#field-journal">Journal</a>
+ <a href="/michigan-gardening/#garden-tools">Find tools</a>
+</nav>
 <p class="fvfu-place">Bay City &middot; Zone 6a &middot; Saginaw Bay</p>
 <header class="site-header">
 <a class="fvfu-seal" href="/michigan-gardening/" aria-label="Freighter View Farms garden tools"><img src="/assets/garden-tools/freighter-view-farms-seal.webp" width="60" height="60" alt="" decoding="async"></a>
@@ -162,7 +169,7 @@ tr:last-child td { border-bottom: none; }
 <p class="fvfu-wordmark"><a href="/michigan-gardening/">Freighter View Farms</a></p>
 <p class="site-title">Garden guides by <a href="/">Chris Izworski</a></p>
 </div>
-</header>
+<details class="farm-menu"><summary>Site menu</summary>
 <nav class="site-nav">
   <a href="/about/">About</a>
   <a href="/press/">Press</a>
@@ -170,6 +177,9 @@ tr:last-child td { border-bottom: none; }
   <a href="/michigan-gardening/">Gardening</a>
   <a href="https://freighterviewfarms.com" target="_blank" rel="noopener">Freighter View Farms &#x2197;</a>
 </nav>
+</details>
+</header>
+
 <div class="wrap">
 
 <div class="label">Gardening Reference · Zone 6a</div>
@@ -216,13 +226,13 @@ tr:last-child td { border-bottom: none; }
 
 <p>Bay City sits at the southern end of Saginaw Bay in Zone 6a. The proximity to Saginaw Bay moderates temperatures somewhat, especially in spring, the lake absorbs cold air and delays warming, but also buffers against extreme late freezes compared to inland areas at the same latitude.</p>
 
-<table>
+<div class="farm-table" tabindex="0" role="region" aria-label="Bay City and Saginaw Bay Region"><table>
   <tr><th>Chance of a later freeze</th><th>Bay City date</th><th>What it means</th></tr>
   <tr><td>3 springs in 4</td><td class="risk-high">Apr 25</td><td>Most years still freeze after this</td></tr>
   <tr><td>Half of springs</td><td class="risk-high">May 2</td><td>Coin flip: the median last freeze</td></tr>
   <tr><td>1 spring in 4</td><td class="risk-med">May 9</td><td>Most years are past freezing</td></tr>
   <tr><td>Latest on record</td><td class="risk-low">May 26</td><td>No spring at the station has frozen later</td></tr>
-</table>
+</table></div>
 <p class="note">Bay City station, 32&deg;F, from the Michigan State Climatologist's freeze probabilities as published by MSU Extension. The same table covers <a href="/michigan-frost-dates/" style="color:#2c5f2d">78 Michigan stations</a>. A 10 percent date is not in that table, so it is not given here.</p>
 
 <p class="note">These dates apply to the 32°F (light freeze) threshold. Tender transplants like tomatoes and peppers can show damage at temperatures as high as 40°F if exposed for extended periods. In practice, I wait until nighttime lows are consistently above 50°F before putting tomatoes in the ground.</p>
@@ -231,7 +241,7 @@ tr:last-child td { border-bottom: none; }
 
 <p>Michigan's last spring freeze date varies considerably from south to north and from lakeshore to inland. The Great Lakes exert a moderating effect on western Michigan in particular, pulling warmer air off Lake Michigan and extending the growing season for fruit crops. The Traverse City area, despite its northern latitude, is famous for this, cherries and wine grapes thrive there because of lake-effect warming.</p>
 
-<table>
+<div class="farm-table" tabindex="0" role="region" aria-label="Across the Lower Peninsula"><table>
   <tr><th>Station</th><th>Half of springs freeze after</th><th>1 spring in 4 freezes after</th><th>Latest freeze on record</th></tr>
   <tr><td>Detroit (city)</td><td>Apr 24</td><td>Apr 30</td><td>May 12</td></tr>
   <tr><td>Detroit Metro</td><td>May 3</td><td>May 11</td><td>May 29</td></tr>
@@ -244,7 +254,7 @@ tr:last-child td { border-bottom: none; }
   <tr><td>Alpena</td><td>May 8</td><td>May 15</td><td>May 29</td></tr>
   <tr><td>Marquette</td><td>May 13</td><td>May 19</td><td>May 29</td></tr>
   <tr><td>Sault Ste. Marie</td><td>May 22</td><td>May 29</td><td>Jun 21</td></tr>
-</table>
+</table></div>
 <p class="note">Michigan State Climatologist freeze probabilities (32&deg;F) via MSU Extension, the same figures as the <a href="/michigan-frost-dates/" style="color:#2c5f2d">Michigan frost dates table</a> and the <a href="/michigan-gardening/" style="color:#2c5f2d">What to Plant Now</a> tool. Corrected October 24, 2026: an earlier version of this table listed dates from an unstated source that disagreed with it, including April 28 for Traverse City.</p>
 
 <h2>What This Looks Like at Freighter View Farms</h2>

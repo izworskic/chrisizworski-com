@@ -72,8 +72,15 @@ tr:nth-child(even) td{background:#fbfaf7}
 <link rel="stylesheet" href="/assets/garden-tools/fvf-universe.css?v=20261113c">
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Person","@id":"https://chrisizworski.com/#person","name":"Chris Izworski","url":"https://chrisizworski.com/"},{"@type":"WebSite","@id":"https://chrisizworski.com/#website","url":"https://chrisizworski.com/","name":"Chris Izworski","publisher":{"@id":"https://chrisizworski.com/#person"}},{"@type":"WebPage","@id":"https://chrisizworski.com/zone-6a-planting-calendar/","url":"https://chrisizworski.com/zone-6a-planting-calendar/","name":"Michigan Zone 6a Planting Calendar by City | Chris Izworski","description":"Plan 47 garden crops with Michigan frost references, seasonal guidance and practical soil and seed-packet checks for your garden.","isPartOf":{"@id":"https://chrisizworski.com/#website"},"author":{"@id":"https://chrisizworski.com/#person"},"dateModified":"2026-12-15","inLanguage":"en-US","breadcrumb":{"@id":"https://chrisizworski.com/zone-6a-planting-calendar/#breadcrumb"}},{"@type":"BreadcrumbList","@id":"https://chrisizworski.com/zone-6a-planting-calendar/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://chrisizworski.com/"},{"@type":"ListItem","position":2,"name":"Tools","item":"https://chrisizworski.com/tools/"},{"@type":"ListItem","position":3,"name":"Michigan Planting Calendar","item":"https://chrisizworski.com/zone-6a-planting-calendar/"}]},{"@type":"WebApplication","@id":"https://chrisizworski.com/zone-6a-planting-calendar/#app","name":"Michigan Planting Calendar","url":"https://chrisizworski.com/zone-6a-planting-calendar/","applicationCategory":"UtilitiesApplication","operatingSystem":"Any (web browser)","isAccessibleForFree":true,"author":{"@id":"https://chrisizworski.com/#person"},"about":{"@type":"Thing","name":"Vegetable, herb, and flower planting dates for Michigan"}},{"@type":"Dataset","@id":"https://chrisizworski.com/zone-6a-planting-calendar/#dataset","name":"Michigan planting windows for 47 crops across 78 frost stations","description":"Source-qualified seasonal guidance for 47 vegetables, herbs, and flowers with Michigan State Climatologist Office spring frost probabilities for 78 stations.","creator":{"@id":"https://chrisizworski.com/#person"},"license":"https://creativecommons.org/licenses/by/4.0/","isBasedOn":"https://www.canr.msu.edu/resources/frost-free-dates","spatialCoverage":{"@type":"Place","name":"Michigan, United States"},"dateModified":"2026-07-02"}]}</script>
 <script defer src="/assets/tool-engagement.js"></script>
+<link rel="stylesheet" href="/assets/garden-tools/garden-path.css?v=20261215">
 </head>
 <body class="fvfu">
+<nav class="farm-path" aria-label="Michigan garden">
+ <a href="/michigan-gardening/#garden-season"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21v-6C12 9 9 6 2 6c0 6 4 9 10 9Zm0-3c0-8 3-14 10-14 0 6-3 9-10 9M5 21h14"/></svg>My garden</a>
+ <a href="/michigan-gardening/#garden-month-title">This month</a>
+ <a href="/michigan-gardening/#field-journal">Journal</a>
+ <a href="/michigan-gardening/#garden-tools">Find tools</a>
+</nav>
 <p class="fvfu-place">Bay City &middot; Zone 6a &middot; Saginaw Bay</p>
 <header class="site-header">
 <a class="fvfu-seal" href="/michigan-gardening/" aria-label="Freighter View Farms garden tools"><img src="/assets/garden-tools/freighter-view-farms-seal.webp" width="60" height="60" alt="" decoding="async"></a>
@@ -81,7 +88,7 @@ tr:nth-child(even) td{background:#fbfaf7}
 <p class="fvfu-wordmark"><a href="/michigan-gardening/">Freighter View Farms</a></p>
 <p class="site-title">Garden tools by <a href="/">Chris Izworski</a></p>
 </div>
-</header>
+<details class="farm-menu"><summary>Site menu</summary>
 <nav class="site-nav">
   <a href="/about/">About</a>
   <a href="/press/">Press</a>
@@ -89,6 +96,9 @@ tr:nth-child(even) td{background:#fbfaf7}
   <a href="/michigan-gardening/">Gardening</a>
   <a href="https://freighterviewfarms.com" target="_blank" rel="noopener">Freighter View Farms &#x2197;</a>
 </nav>
+</details>
+</header>
+
 <div class="wrap">
 <h1>Michigan Zone 6a Planting Calendar by City</h1>
 
@@ -373,7 +383,7 @@ tr:nth-child(even) td{background:#fbfaf7}
     if(window.history&&history.replaceState)history.replaceState(null,'',query());
   }
 
-  sel.addEventListener('change',function(){state.city=sel.value;clearCustom();render()});
+  sel.addEventListener('change',function(){state.city=sel.value;clearCustom();render();document.querySelector('.farm-path a').href='/michigan-gardening/?place='+state.city+'#garden-season'});
   document.querySelectorAll('input[name="mode"]').forEach(function(r){r.addEventListener('change',function(){state.mode=r.value;clearCustom();render()})});
   custom.addEventListener('change',function(){var value=custom.value;if(!value){clearCustom();render();return;}if(!readCustom(value)){clearCustom();el('customFrostNote').textContent='Invalid spring date. Station reference restored; choose a real March–July calendar date.';}else el('customFrostNote').textContent='Custom date for '+state.customYear+'. This is your assumption, not a station frost probability.';render()});
   cropSel.addEventListener('change',function(){state.crop=cropSel.value;if(state.cat!=='all')state.cat=F.crop(state.crop).c;render()});
@@ -397,6 +407,15 @@ tr:nth-child(even) td{background:#fbfaf7}
 
   // Links: ?city=&mode=cautious&lf=YYYY-MM-DD&crop=&cat=. Older links used safe=1 for the cautious date.
   var q=new URLSearchParams(location.search);
+  if(!q.has('city') && !q.has('lf')){
+    try {
+      var remembered=localStorage.getItem('fvfFrostReferenceV1');
+      if(F.station(remembered)){
+        state.city=remembered;
+        if(!q.has('mode') && !q.has('safe')) state.mode='cautious';
+      }
+    }catch(e){}
+  }
   if(F.station(q.get('city')))state.city=q.get('city');else if(q.has('city'))el('modeNote').textContent='The shared station is not recognized. Bay City is shown as the default; choose your actual station. Frost dates are historical references.';
   if(q.get('mode')==='cautious'||q.get('safe')==='1')state.mode='cautious';
   if(q.has('lf')){if(readCustom(q.get('lf'))){custom.value=q.get('lf');el('customFrostNote').textContent='Custom date for '+state.customYear+'. This is your assumption, not a station frost probability.';}else el('customFrostNote').textContent='Invalid shared spring date. Using the station reference instead.';}

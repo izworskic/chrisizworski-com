@@ -79,8 +79,15 @@ tr:nth-child(even) td{background:#fbfaf7}
 <script defer src="/_vercel/speed-insights/script.js"></script>
 <script defer src="/assets/growth-cta.js"></script>
 <script defer src="/assets/tool-engagement.js"></script>
+<link rel="stylesheet" href="/assets/garden-tools/garden-path.css?v=20261215">
 </head>
 <body class="fvfu" data-analytics-page="michigan-frost-dates">
+<nav class="farm-path" aria-label="Michigan garden">
+ <a href="/michigan-gardening/#garden-season"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21v-6C12 9 9 6 2 6c0 6 4 9 10 9Zm0-3c0-8 3-14 10-14 0 6-3 9-10 9M5 21h14"/></svg>My garden</a>
+ <a href="/michigan-gardening/#garden-month-title">This month</a>
+ <a href="/michigan-gardening/#field-journal">Journal</a>
+ <a href="/michigan-gardening/#garden-tools">Find tools</a>
+</nav>
 <p class="fvfu-place">Bay City &middot; Zone 6a &middot; Saginaw Bay</p>
 <header class="site-header">
 <a class="fvfu-seal" href="/michigan-gardening/" aria-label="Freighter View Farms garden tools"><img src="/assets/garden-tools/freighter-view-farms-seal.webp" width="60" height="60" alt="" decoding="async"></a>
@@ -88,7 +95,7 @@ tr:nth-child(even) td{background:#fbfaf7}
 <p class="fvfu-wordmark"><a href="/michigan-gardening/">Freighter View Farms</a></p>
 <p class="site-title">Garden tools by <a href="/">Chris Izworski</a></p>
 </div>
-</header>
+<details class="farm-menu"><summary>Site menu</summary>
 <nav class="site-nav">
   <a href="/about/">About</a>
   <a href="/press/">Press</a>
@@ -96,6 +103,9 @@ tr:nth-child(even) td{background:#fbfaf7}
   <a href="/michigan-gardening/">Gardening</a>
   <a href="https://freighterviewfarms.com" target="_blank" rel="noopener">Freighter View Farms &#x2197;</a>
 </nav>
+</details>
+</header>
+
 <div class="wrap">
 <h1>Michigan Last Frost Dates by City</h1>
 <p class="sub">A year-round planting guide based on 78 stations in the Michigan State Climatologist's frost probability table. Search your station and check typical spring frost risk.</p>
@@ -469,7 +479,7 @@ tr:nth-child(even) td{background:#fbfaf7}
     el('frostLive').textContent=el('frostTitle').textContent+' '+t;
     if(window.history&&history.replaceState)history.replaceState(null,'',query()+location.hash);
   }
-  function pick(slug){if(!F.station(slug))return;state.st=slug;sel.value=slug;render()}
+  function pick(slug){if(!F.station(slug))return;state.st=slug;sel.value=slug;render();document.querySelector('.farm-path a').href='/michigan-gardening/?place='+slug+'#garden-season'}
   sel.addEventListener('change',function(){pick(sel.value)});
   dateIn.addEventListener('change',function(){
     var requested=dateIn.value,parsed=E.strictDate(requested);
@@ -481,6 +491,9 @@ tr:nth-child(even) td{background:#fbfaf7}
 
   el('shareBtn').addEventListener('click',function(){K.copyLink(location.origin+location.pathname+query()+'#frost-tool',el('shareBtn'),el('shareOut'))});
   var q=new URLSearchParams(location.search);
+  if(!q.has('station') && !q.has('city')){
+    try {var remembered=localStorage.getItem('fvfFrostReferenceV1'); if(F.station(remembered))state.st=remembered;}catch(e){}
+  }
   if(F.station(q.get('station')))state.st=q.get('station');else if(F.station(q.get('city')))state.st=q.get('city');
   if(q.has('date')){state.date=E.strictDate(q.get('date'));if(state.date){dateIn.value=state.date.iso;el('dateNote').textContent='Selected '+state.date.label+', '+state.date.year+'. Historical context only.';}else{dateIn.value='';el('dateNote').textContent='Invalid shared date. Showing today in Michigan.';}}
   sel.value=state.st;render();

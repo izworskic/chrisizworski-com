@@ -3,7 +3,11 @@
  var drawer=document.getElementById('plant-now'),field=document.getElementById('garden-find'),wrap=document.getElementById('garden-find-wrap'),status=document.getElementById('garden-find-status');
  function openLinkedPlanner(){if(location.hash==='#plant-now'&&drawer)drawer.open=true}
  openLinkedPlanner();window.addEventListener('hashchange',openLinkedPlanner);
- Array.prototype.forEach.call(document.querySelectorAll('a[href="#plant-now"]'),function(link){link.addEventListener('click',function(){if(drawer)drawer.open=true})});
+ // An anchor can be tapped again after a gardener closes a notebook.
+ ['growing-season','plant-now'].forEach(function(id){
+   var pane=document.getElementById(id);if(!pane)return;
+   document.querySelectorAll('a[href="#'+id+'"]').forEach(function(a){a.addEventListener('click',function(){pane.open=true;});});
+ });
  // Garden jobs this month: the month-tagged jobs list lives inside the planner;
  // surface the ones that fit this month under the search box.
  (function(){try{
@@ -16,7 +20,10 @@
   Array.prototype.forEach.call(document.querySelectorAll('#pnJobs li[data-months]'),function(li){
    if(shown>=5||!fits(li.getAttribute('data-months')))return;
    if(typeof li.cloneNode!=='function')return;
-   var item=li.cloneNode(true);item.removeAttribute('data-months');list.appendChild(item);shown++;
+   var item=li.cloneNode(true);item.removeAttribute('data-months');
+   // The month already names the season. Leave the full labels in the annual index.
+   if(item.childNodes)Array.from(item.childNodes).forEach(function(n){if(n.nodeType===3 && /^\s*\([^)]+\)\s*$/.test(n.textContent))n.remove();});
+   list.appendChild(item);shown++;
   });
   if(!shown)return;
   var h=box.querySelector('h2');if(h)h.textContent='Garden jobs for '+name;

@@ -150,3 +150,18 @@ test('gardening hub: garden content takes the shared type, site chrome keeps its
     assert.ok(!/(^|[^"y],|[:\s])Georgia,serif/.test(sheet.replace(/"Playfair Display",Georgia/g, '')), `${file} leads serif stacks with the shared display face`);
   }
 });
+
+test('every garden destination gives the same four paths back to a real section', () => {
+  const hub = fs.readFileSync(pub('michigan-gardening','index.html'), 'utf8');
+  const paths = ['garden-season','garden-month-title','field-journal','garden-tools'];
+  for (const id of paths) assert.ok(hub.includes('id="'+id+'"'));
+  for(const slug of [...ADOPTED,...IDENTITY_ONLY,'seed-finder','seed-catalogs',
+    'heirloom-variety-matchmaker','michigan-garden-pest-watch','michigan-gardening']){
+    const html = fs.readFileSync(pub(slug,'index.html'),'utf8');
+    const nav = html.match(/<nav class="farm-path"[^>]*>([\s\S]*?)<\/nav>/);
+    assert.ok(nav,slug);
+    const base = slug==='michigan-gardening' ? '' : '/michigan-gardening/';
+    assert.deepEqual([...nav[1].matchAll(/href="([^"]+)"/g)].map(m=>m[1]),paths.map(id=>base+'#'+id),slug);
+    assert.ok(html.includes('/assets/garden-tools/garden-path.css'),slug);
+  }
+});

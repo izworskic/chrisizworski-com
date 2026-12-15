@@ -21,8 +21,8 @@
     broccoli:'brassicas', cabbage:'brassicas', kale:'brassicas'
   }));
   const photos = {
-    seeds:'garden-notebook/seed-packets.webp', plant:'garden-notebook/seedlings.webp',
-    tend:'garden-notebook/garden-beds.webp', harvest:'garden/chris-izworski-fresh-harvested-tomatoes.jpg'
+    seeds:'garden/chris-izworski-tomato-tomato-food-produce-natural-foods-green.jpg', plant:'garden-notebook/seedlings.webp',
+    tend:'garden-notebook/garden-beds.webp', harvest:'garden/chris-izworski-seedlings.jpg'
   };
   const date = iso => new Intl.DateTimeFormat('en-US', { month:'short', day:'numeric', year:'numeric', timeZone:'UTC' }).format(new Date(iso+'T12:00Z'));
   const plus = (iso, days) => new Date(Date.parse(iso+'T00:00Z') + days*86400000).toISOString().slice(0,10);
@@ -37,7 +37,7 @@
   }
   const link = (label, href) => h('a', {href}, label);
   const focusKey = 'fvfSeasonFocusV1';
-  function mount({today, query, apply}) {
+  function mount({today, query, apply, saveCrop}) {
     const book = get('sp-book'), picker = get('sp-crop'), placeInput = get('sp-place');
     const nav = Array.from(book.querySelectorAll('[data-step]'));
     const status = get('sp-status'), actions = get('sp-actions'), extra = get('sp-extra');
@@ -54,7 +54,31 @@
     }
     let step = origin === 'calendar' ? 'plant' : origin === 'seeds' || winter ? 'seeds' :
       month < 6 ? 'plant' : month < 9 ? 'tend' : 'harvest';
+    // A short visit to a guide should not send the gardener back to a
+    // different tab. On a new day, start with the current season again.
+    const resumeKey='fvfGardenStageV1';
+    const lastStep=saved(resumeKey);
+    if (!incoming && nav.some(b=>today.iso+'|'+b.getAttribute('data-step')===lastStep)) step=lastStep.split('|')[1];
+    function rememberStep() {
+      try { localStorage.setItem(resumeKey,today.iso+'|'+step); } catch {}
+    }
     let place, journal, rows = [], selection, initial = true, incomingKey;
+    const saveButton=get('sp-save'), counter=get('sp-count');
+    let collection=[], listDirty=true;
+    const calendarCrops={beans:'green-beans', onions:'onion-sets', chard:'swiss-chard', pumpkin:'pumpkins', melon:'melons'};
+    const calendarCrop = crop => crop && window.MIFrost.crop(calendarCrops[crop.id] || crop.id);
+    const monthName = new Intl.DateTimeFormat('en-US',{month:'long',timeZone:'UTC'}).format(new Date(today.iso+'T12:00Z'));
+    const prompts = {
+      seeds:'Which seeds will fit your growing season?',
+      plant:'When can you move from tray to bed?',
+      tend:'What needs a closer look today?',
+      harvest:'What did each bed give you this year?'
+    };
+    document.querySelectorAll('.farm-picks img, .farm-head img').forEach(img=>{
+      const hide=()=>{(img.closest?.('.fvf-seal') || img).hidden=true;};
+      img.addEventListener('error',hide);
+      if(img.complete && !img.naturalWidth) hide();
+    });
     if (incoming) {
       try { incomingKey = sessionStorage.getItem('fvfSeedSelection'); sessionStorage.removeItem('fvfSeedSelection'); } catch {}
     }
@@ -80,6 +104,8 @@
       const all = E.CROPS.map(crop => ({key:'crop:'+crop.id, label:crop.name, crop})).sort((a,b) => a.label.localeCompare(b.label));
       const groups = [['My saved seeds', seeds], ['Field journal', beds], ['My garden', all.filter(r => mine.includes(r.crop.id))],
         ['Plan a crop', all.filter(r => !mine.includes(r.crop.id))]];
+      collection = [...beds, ...seeds, ...groups[2][1]];
+      listDirty=true;
       rows = [];
       picker.replaceChildren();
       for (const [label, choices] of groups) {
@@ -94,7 +120,7 @@
         (initial && !incoming && find(last)) || (!winter && !incoming && current) ||
         seeds[0] || groups[2][1][0] || beds[0] || find('crop:tomatoes');
       picker.value = String(rows.indexOf(selection));
-      if (initial && incoming && (handoff || requested)) remember();
+      if (initial && incoming) { rememberStep(); if (handoff || requested) remember(); }
       if (initial && incoming && !handoff) status.textContent = 'Choose your variety above. Only seeds saved in this browser are listed.';
       if (!list?.ok) status.textContent = 'Saved seeds unavailable. You can still explore crop guidance.';
       initial = false;
@@ -102,6 +128,7 @@
     }
     function show(next) {
       step = next;
+      rememberStep();
       paint();
       nav.find(b => b.getAttribute('data-step') === step)?.focus();
     }
@@ -111,6 +138,16 @@
       status.textContent = '';
       remember();
       paint();
+    });
+    saveButton.addEventListener('click',()=>{
+      if (!selection.crop || selection.bed || selection.item) return;
+      if (!saveCrop(selection.crop.id)) {
+        status.textContent='Could not save. Check browser storage or reload if your list changed in another tab.';
+        return;
+      }
+      remember(); rememberStep(); buildPicker(selection.key);
+      status.textContent=selection.label+' saved in this browser.';
+      counter.focus({preventScroll:true});
     });
     function locationOpen(open) {
       get('sp-location').hidden = !open;
@@ -166,8 +203,8 @@
     }
     // A tray start is distinct from a transplant. Never use it as the field
     // journal date or as day one for packet days counted from transplant.
-    function trayDate(year) {
-      const value = saved('fvfTrayV1:'+year+':'+selection.key);
+    function trayDate(year,key=selection.key) {
+      const value = saved('fvfTrayV1:'+year+':'+key);
       return /^\d{4}-\d{2}-\d{2}$/.test(value) && value.startsWith(year+'-') && value<=E.detroitToday().iso &&
         Number.isFinite(Date.parse(value)) && plus(value,0)===value ? value : null;
     }
@@ -188,11 +225,84 @@
           if (localStorage.getItem(key)!==previous) {result.textContent='Another tab changed this date. Reload to see it.';return;}
           if (field.value) localStorage.setItem(key,field.value); else localStorage.removeItem(key);
           previous=field.value || null;
+          listDirty=true; gardenList();
           summary.textContent=previous?'Started indoors '+date(previous):'Already started indoors?';
           result.textContent=previous?'Tray date saved in this browser. Record the outdoor planting separately.':'Tray date cleared.';
         } catch {result.textContent='Could not save the tray date in this browser.';}
       });
       extra.append(h('details',{class:'sp-tray'},summary,form));
+    }
+    // Summaries use the same dated windows and journal as the open record.
+    // Never turn elapsed time into an observation, or equate two plantings.
+    function nextJob(row) {
+      if (row.bed) {
+        const bed=row.bed, done=bed.productivity?.complete;
+        const report=window.GardenProductivity?.summarize(bed,journal.entries);
+        const latest=journal.entries.filter(e=>e.plantingId===bed.id).map(e=>e.date).sort().at(-1);
+        const picking=done || (month>=9 && month<=11);
+        const note = report?.recordedHarvestDays ? yieldText(report) :
+          latest ? 'Last entry '+date(latest) : 'Planted '+date(bed.date);
+        return {step:picking?'harvest':'tend',note:(done?'Finished · ':'')+note,rank:done?4:winter?3:0};
+      }
+      const plan=row.crop && E.gardenPlan(place.station,[row.crop.id],{dateISO:today.iso});
+      const started=plan?.timeline.some(w=>w.kind==='indoor') && trayDate(plan.timeline[0].fromISO.slice(0,4),row.key);
+      const next=plan?.timeline.find(w=>(w.toISO||w.fromISO)>=today.iso && !(started && w.kind==='indoor'));
+      const job={indoor:'Start indoors',harden:'Harden off',transplant:'Check transplant conditions',sow:'Check soil for sowing'};
+      const windowText=next?.toISO ? K.range(K.fromISO(next.fromISO),K.fromISO(next.toISO))+', '+next.fromISO.slice(0,4) : next && date(next.fromISO);
+      const current=plan?.crops[0]?.current;
+      const soilNotes={soil40:'Spring · Check for 40°F soil',hardy:'Spring · Check that the soil crumbles',potato:'Spring · Check for 45°F soil'};
+      const guidance = current?.code==='NEXT_SPRING' && soilNotes[row.crop?.kind] || current?.title;
+      const note=next ? job[next.kind]+' · '+windowText :
+        plan?.timeline.length ? 'Check local planting conditions' : guidance || 'Check the packet for timing';
+      return {step:winter?'seeds':'plant',note,rank:next ? 1:2,when:next?.fromISO};
+    }
+    function gardenList() {
+      if(!listDirty) return;
+      listDirty=false;
+      const list=get('sp-list'), items=get('sp-items');
+      counter.hidden=list.hidden=!collection.length;
+      counter.textContent='In my garden ('+collection.length+') ↓';
+      const summary=collection.map(row=>({row,...nextJob(row)})).sort((a,b)=>a.rank-b.rank || (a.when||'').localeCompare(b.when||''));
+      const card = ({row,note,step:destination})=>{
+        const b=button('',()=>{
+          selection=row; picker.value=String(rows.indexOf(row));
+          status.textContent=''; remember(); show(destination);
+          get('garden-season').scrollIntoView({block:'start'});
+        });
+        b.append(h('span',null,h('strong',null,row.bed?row.bed.crop+' · '+row.bed.bed:row.label),
+          h('small',null,row.bed && !note.startsWith('Planted')?date(row.bed.date)+' · '+note:note)));
+        return b;
+      };
+      items.replaceChildren(...summary.slice(0,3).map(card));
+      get('sp-more')?.remove();
+      if(summary.length>3){
+        const more=h('details',{id:'sp-more'},h('summary',null,'More from my garden ('+(summary.length-3)+')'),
+          h('div',{class:'sp-rest'},summary.slice(3).map(card)));
+        get('sp-local').before(more);
+      }
+    }
+    function toolLinks(crop,st,soil) {
+      // Carry local choices to the named shortcuts. A shared link's explicit
+      // station will always take priority over this browser's preference.
+      try {
+        const key='fvfFrostReferenceV1';
+        if(localStorage.getItem(key)!==st.s) localStorage.setItem(key,st.s);
+      } catch {}
+      const calendar=calendarCrop(crop);
+      const cropQuery=calendar?'&crop='+window.MIFrost.slugify(calendar.n):'';
+      get('sp-calendar').href='/zone-6a-planting-calendar/?mode=cautious&city='+st.s+cropQuery+'#planner';
+      get('sp-frost').href='/michigan-frost-dates/?station='+st.s;
+      get('sp-soil').href=soil.href;
+      // A gardener who starts from the notebook needs the same station on
+      // the calendar even when they use a month link or the search results.
+      get('sp-calendar-label').textContent=calendar?'Planting dates':'Browse calendar';
+      const host=hosts.get(crop?.id);
+      const args=new URLSearchParams();
+      if (host) args.set('crop',host);
+      if (place.zip) args.set('zip',place.zip);
+      const localPests=!!place.zip || place.label==='Bay City';
+      get('sp-pests').href='/michigan-garden-pest-watch/'+(args.toString()?'?'+args:'');
+      get('sp-pest-label').textContent=localPests?'Pest damage':'Pests · enter ZIP';
     }
     function paint() {
       if (!place || !selection) return;
@@ -214,6 +324,11 @@
       const observed = bed && window.GardenProductivity?.summarize(bed,journal.entries);
       const soil = link('Check local soil', '/michigan-soil-temperature/?place='+encodeURIComponent(loc)+
         (crop?.kind==='soil40'?'&for=40':crop?.kind==='warmSow'?'&for=60':'')+'#soil-tool');
+      get('sp-season').textContent=monthName+' · '+today.iso.slice(0,4);
+      get('sp-prompt').textContent=prompts[step];
+      gardenList();
+      toolLinks(crop,st,soil);
+      saveButton.hidden=!!(item || bed || !crop || collection.includes(selection));
       const plant = button('Record a planting', () => {
         if (!journal) { status.textContent='The journal is unavailable. Reload to try again.'; return; }
         const days = Number(saved(packetKey()));
@@ -232,10 +347,14 @@
         if (outside) {
           const first = indoor || outside;
           const past = first.toISO && first.toISO < today.iso;
+          const harden = dates.find(w=>w.kind==='harden' && w.toISO>=today.iso);
+          const started=indoor && !bed && trayDate(springYear);
+          const showHardening=harden && (started || past);
           const title = today.iso > outside.fromISO ? 'Spring reference' :
-            indoor && !past ? 'Start indoors' : indoor?'Check transplant conditions':'Check sowing conditions';
-          const when = indoor && !past ? period(indoor) : K.fmt(K.fromISO(outside.fromISO));
+            showHardening ? 'Harden off' : indoor && !past ? 'Start indoors' : indoor?'Check transplant conditions':'Check sowing conditions';
+          const when = showHardening ? period(harden) : indoor && !past ? period(indoor) : K.fmt(K.fromISO(outside.fromISO));
           answer.append(heading([title+' ',h('span',{class:'sp-when'},when+', '+springYear)]));
+          if(showHardening) answer.append(text('Gradually introduce seedlings to outdoor conditions before transplanting.'));
           if (today.iso>outside.fromISO) answer.append(text('That date has passed. Check today’s conditions before planting.'));
           if (!choosing) {
             const names = {indoor:'Start indoors',harden:'Harden off',transplant:'Check before transplanting',sow:'Check before sowing'};
@@ -254,7 +373,15 @@
             item || bed ? finder : button('See planting steps',()=>show('plant')));
           if (bed && observed) extra.append(note('Previous planting · '+bed.bed+' · '+date(bed.date)+'. '+yieldText(observed)));
         } else {
-          actions.append(plant, soil);
+          const sowing=indoor && !bed && today.iso>=indoor.fromISO && today.iso<=indoor.toISO && !trayDate(springYear);
+          const openTray=button('Record indoor start',()=>{
+            const panel=extra.querySelector('.sp-tray');
+            panel.open=true;
+            get('sp-sown').focus();
+          });
+          if(sowing) actions.append(openTray,plant);
+          else actions.append(plant, soil);
+          if(sowing) extra.append(soil);
           if (indoor && !bed) tray(springYear);
           if (outside && ['tomatoes','peppers'].includes(crop.id)) {
             const reminders = link('Get calendar reminders','/zone-6a-planting-calendar/?from=seed-finder&mode=cautious&city='+st.s+'&crop='+crop.id+'#planner');
@@ -288,8 +415,8 @@
             button('Review yield',()=>journal.open(bed.id,'productivity')));
           else actions.append(button('Record a note',()=>journal.open(bed.id,'note')),button('Check watering',()=>journal.open(bed.id,'water')));
         } else {
-          answer.append(heading(harvest?'What did you pick?':'Which bed did you plant?'),
-            text('Record the planting date and bed for '+label+' first. '+(journal?.plantings.length?'You can also select a planting under Field journal above.':'Each planting gets its own harvest record.')));
+          answer.append(heading(harvest?'What did you pick?':'Check the leaves and soil'),
+            text((harvest?'Keep picking dates and weights for ':'Track watering and changes to ')+label+' by bed. '+(journal?.plantings.length?'Choose a bed from your saved garden or record a planting.':'Start with the date you planted and the name of the bed.')));
           actions.append(plant,button('See planting steps',()=>show('plant')));
         }
         if (harvest) {
@@ -320,18 +447,44 @@
       get('garden-season').scrollIntoView({block:'start'});
       picker.focus({preventScroll:true});
     }));
+    // The first screen and the expanded notebook share explicit changes.
+    picker.addEventListener('change',()=>{
+      const story=get('pnCrop');
+      if(selection.crop && story && story.value!==selection.crop.id) {
+        story.value=selection.crop.id;
+        story.dispatchEvent(new Event('change'));
+      }
+    });
+    get('pnCrop').addEventListener('change',()=>{
+      const id=get('pnCrop').value;
+      if (selection.crop?.id===id) return;
+      const row=rows.find(r=>r.key==='crop:'+id);
+      if(!row)return;
+      selection=row; picker.value=String(rows.indexOf(row));
+      step='plant'; remember(); rememberStep(); paint();
+    });
     get('gardenAdd').addEventListener('click',() => setTimeout(refresh,0));
     get('gardenPlan').addEventListener('click',refresh);
+    window.GardenSeason.activeBed = () => selection?.bed?.id;
+    window.GardenSeason.selectBed = id => {
+      const row=rows.find(r=>r.bed?.id===id);
+      if (!row) return;
+      selection=row;
+      picker.value=String(rows.indexOf(row));
+      if (step!=='harvest') step='tend';
+      status.textContent='';
+      remember(); rememberStep(); paint();
+    };
     window.GardenSeason.journal = (snapshot, newId) => {
       const restore = !journal && !incoming && !target && last?.startsWith('bed:') ? last : null;
       const preferActive = !journal && !incoming && !target && !last && !winter;
       journal = snapshot;
       if (newId) step='tend';
       buildPicker(newId ? 'bed:'+newId : preferActive ? null : restore || selection?.key);
-      if (newId) remember();
+      if (newId) {remember(); rememberStep();}
     };
     buildPicker();
-    return {location(next) {place=next;paint();}};
+    return {location(next) {if(place?.station.s!==next.station.s) listDirty=true; place=next;paint();}};
   }
   window.GardenSeason = {mount};
 })();
