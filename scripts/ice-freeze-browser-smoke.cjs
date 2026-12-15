@@ -19,7 +19,7 @@ const series=[
 ];
 const winterSeries=series.map(r=>({...r,date:r.date.replace('2025-12','2026-12').replace('2026-01','2027-01').replace('2026-03','2027-03')}));
 const cold={ok:true,cold:[],cover:null,climatology:{}};
-const region=(slug)=>({slug,name:slug,available:true,supported:true,stale:false,
+const region=(slug)=>({slug,name:slug,scope:'local-bay',samplesMatched:5,samplesExpected:6,available:true,supported:true,stale:false,
   rangeLabel:'1/10–3/10 ice',validAt:now,confidence:'high'});
 function data(iceSeason,regionSlug){
   const regions={};
@@ -38,10 +38,199 @@ function data(iceSeason,regionSlug){
     safety:'Ice concentration does not assess safe ice.'
   };
 }
+async function checkWaters(browser,log) {
+ const hub='http://127.0.0.1:8126/michigan-ice/';
+ const day='2026-12-15T17:00:00Z';
+ const savedKey='ciz:michigan-ice:water:v1';
+ for(const width of [360,390,768,1280,1440]){
+  const page=await browser.newPage({viewport:{width,height:844},timezoneId:'America/Los_Angeles'});
+  const errors=[];
+  page.on('pageerror',err=>errors.push(err.message));
+  await page.clock.setFixedTime(new Date(day));
+  await page.addInitScript(()=>{
+   window.measurements=[];
+   window.gtag=(type,name,detail)=>window.measurements.push({name,detail});
+  });
+  let charts=0,unblock;
+  const coldReady=new Promise(resolve=>{unblock=resolve;});
+  await page.route('**/*',async route=>{
+   const u=new URL(route.request().url());
+   if(u.hostname!=='127.0.0.1')return route.abort();
+   if(u.pathname==='/api/ice-now'){
+    charts++;
+    const d=data(true);
+    for(const row of Object.values(d.observed.regions)){
+     row.validAt='2026-12-14T22:08:33Z';
+     row.samplesMatched=7;row.samplesExpected=8;
+    }
+    d.observed.regions['lake-st-clair'].validAt='2026-12-01T00:00:00Z';
+    delete d.observed.regions['little-bay-de-noc'];
+    return route.fulfill(asJSON(d));
+   }
+   if(u.pathname==='/api/ice'){
+    await coldReady;
+    return route.fulfill(asJSON({...cold,cold:[
+     {slug:'houghton-lake',station:'KHTL',latestDate:'2026-12-14',afdd:62,normal:71,normalYears:10,change72h:15},
+     {slug:'saginaw-bay',station:'KMBS',latestDate:'2026-12-14',afdd:0,normal:36,normalYears:10,change72h:-4},
+     {slug:'burt-mullett',station:'KAPN',latestDate:'2026-12-01',afdd:700,normal:36,normalYears:10}
+    ]}));
+   }
+   if(u.pathname.startsWith('/api/'))return route.abort();
+   return route.continue();
+  });
+  const pick=slug=>page.locator('button[data-water="'+slug+'"]');
+  const reading=page.locator('#water-reading');
+  const counts=()=>page.evaluate(()=>window.measurements.map(m=>m.name).filter(n=>n.startsWith('ice_water_')));
+  const shot=state=>page.screenshot({path:path.join(out,'water-'+state+'-'+width+'.png')});
+  await page.goto(hub,{waitUntil:'domcontentloaded'});
+  await pick('saginaw-bay').waitFor();
+  assert.equal(await page.locator('button[data-water]').count(),6);
+  assert.ok(await page.locator('#water-picker').evaluate(el=>el.getBoundingClientRect().bottom<=innerHeight));
+  await pick('saginaw-bay').click();
+  await reading.getByText(/7 of 8 points/).waitFor({timeout:5000});
+  assert.match(await reading.innerText(),/Dec 14.*5:08 PM EST/);
+  assert.match(await reading.innerText(),/Checking station/);
+  assert.match(await pick('saginaw-bay').innerText(),/Chart · Dec 14/);
+  assert.match(await pick('lake-st-clair').innerText(),/No recent chart/);
+  assert.equal(await page.evaluate(()=>window.__michiganIceNowReady),true,'chart reaches map before ACIS');
+  await page.waitForFunction(()=>window.measurements.some(m=>m.name==='ice_water_check'),null,{timeout:4000});
+  unblock();
+  await reading.getByText(/0 °F-days/).waitFor({timeout:5000});
+  assert.match(await reading.innerText(),/Down 4 °F-days in 3 days/);
+  await page.locator('#ice-now').waitFor();
+  assert.deepEqual(await counts(),['ice_water_pick','ice_water_check']);
+  assert.equal(await page.evaluate(()=>window.scrollY),0);
+  assert.ok(await page.locator('.water-limit').evaluate(el=>el.getBoundingClientRect().bottom<=innerHeight),'Safety limit in first screen at '+width);
+  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+  await shot('bay');
+  await pick('lake-st-clair').click();
+  assert.match(await reading.innerText(),/too old/);
+  assert.equal(await reading.getAttribute('data-dated'),'no');
+  await pick('little-bay-de-noc').click();
+  assert.match(await reading.innerText(),/Local ice cover unknown/);
+  assert.doesNotMatch(await reading.innerText(),/1\/10|°F-days/);
+  await pick('burt-mullett').click();
+  assert.doesNotMatch(await reading.innerText(),/700/);
+  assert.doesNotMatch(await page.locator('#row-burt-mullett').innerText(),/700/);
+  assert.ok(await page.locator('#water-map').isHidden());
+  await pick('houghton-lake').focus();
+  await page.keyboard.press('Enter');
+  assert.match(await reading.innerText(),/No regional ice chart/);
+  assert.match(await reading.innerText(),/62 °F-days.*9 below/);
+  assert.match(await reading.innerText(),/Up 15 °F-days in 3 days/);
+  assert.match(await page.locator('#water-full').getAttribute('href'),/houghton-lake\.html$/);
+  await page.waitForFunction(()=>window.measurements.filter(m=>m.name==='ice_water_check').length===2,null,{timeout:4000});
+  assert.equal((await counts()).filter(n=>n==='ice_water_pick').length,5);
+  assert.deepEqual(await page.evaluate(()=>window.measurements.map(m=>m.name).filter(n=>n.startsWith('ice_chart_'))),
+    ['ice_chart_pick','ice_chart_seen','ice_chart_pick','ice_chart_pick']);
+  assert.equal(charts,1,'choosing waters reuses the hub chart response');
+  assert.doesNotMatch(await page.evaluate(()=>JSON.stringify(window.measurements)),/saginaw|houghton|KHTL|KMBS/i);
+  await shot('inland');
+  if(width===390){
+   await page.locator('#water-save').click();
+   assert.equal(await page.evaluate(key=>localStorage.getItem(key),savedKey),'houghton-lake');
+   await page.reload({waitUntil:'domcontentloaded'});
+   await page.waitForFunction(()=>window.measurements.some(m=>m.name==='ice_water_revisit'),null,{timeout:5000});
+   assert.deepEqual(await counts(),['ice_water_revisit']);
+   assert.equal(await pick('houghton-lake').getAttribute('aria-pressed'),'true');
+   await page.locator('#water-save').click();
+   assert.equal(await page.evaluate(key=>localStorage.getItem(key),savedKey),null);
+   await pick('grand-traverse-bay').click();
+   await page.locator('#water-map').click();
+   assert.equal(await page.locator('#ice-ex-region').inputValue(),'grand-traverse-bay');
+   assert.equal(await page.evaluate(()=>document.activeElement.id),'ice-ex-region');
+   await page.clock.setFixedTime(new Date('2026-12-18T17:00:00Z'));
+   await page.evaluate(()=>window.dispatchEvent(new Event('pageshow')));
+   assert.equal(await reading.getAttribute('data-dated'),'no');
+   assert.doesNotMatch(await reading.innerText(),/1\/10/);
+   await page.clock.setFixedTime(new Date('2027-04-01T15:00:00Z'));
+   await page.evaluate(()=>window.dispatchEvent(new Event('focus')));
+   assert.match(await reading.innerText(),/Outside the November/);
+  }
+  assert.deepEqual(errors,[]);
+  await page.close();
+  log.push({waterCheck:width,inline:true,staleWithheld:true});
+ }
+}
+
+async function checkDelayedChart(browser,log) {
+ const page=await browser.newPage({viewport:{width:320,height:568}});
+ const hub='http://127.0.0.1:8126/michigan-ice/';
+ const events=()=>page.evaluate(()=>window.measured);
+ const reading=page.locator('#water-reading');
+ const pick=slug=>page.locator('button[data-water="'+slug+'"]');
+ const errors=[];
+ page.on('pageerror',e=>errors.push(e.message));
+ await page.clock.setFixedTime(new Date('2026-12-15T17:00:00Z'));
+ await page.addInitScript(()=>{
+  window.measured=[];
+  window.gtag=(type,name)=>{if(name.startsWith('ice_'))window.measured.push(name);};
+  Object.defineProperty(window,'localStorage',{get(){throw Error('storage disabled');}});
+ });
+ let release;
+ const pending=new Promise(resolve=>{release=resolve;});
+ await page.route('**/*',async route=>{
+  const u=new URL(route.request().url());
+  if(u.hostname==='api.weather.gov'){
+   const station=u.pathname.split('/')[2];
+   const stationId=station==='KHTL'?'KMBS':station;
+   const temp=station==='KMBS'||station==='KHTL'?-5:null;
+   return route.fulfill(asJSON({properties:{stationId,timestamp:'2026-12-15T16:30:00Z',
+    temperature:{value:temp,unitCode:'wmoUnit:degC'}}}));
+  }
+  if(u.hostname!=='127.0.0.1')return route.abort();
+  if(u.pathname==='/api/ice-now'){
+   await pending;
+   const d=data(true),r=d.observed.regions;
+   for(const c of Object.values(r))c.validAt='2026-12-15T14:00:00Z';
+   r['grand-traverse-bay'].scope='lake-overview';
+   r['lake-st-clair'].validAt='2026-12-15T18:00:00Z';
+   r['little-bay-de-noc'].samplesMatched=0;
+   return route.fulfill(asJSON(d));
+  }
+  if(u.pathname.startsWith('/api/'))return route.fulfill({status:503,body:'unavailable'});
+  return route.continue();
+ });
+ await page.goto(hub);
+ await pick('saginaw-bay').click();
+ await page.waitForFunction(()=>window.measured.includes('ice_water_check'));
+ assert.match(await reading.innerText(),/23°F air temperature/);
+ assert.deepEqual(await events(),['ice_water_pick','ice_chart_pick','ice_water_check']);
+ await page.evaluate(()=>window.scrollTo(0,1400));
+ release();
+ await reading.getByText(/points matched/).waitFor();
+ await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+ assert.equal((await events()).includes('ice_chart_seen'),false,'a late chart below or above the screen is not seen');
+ await reading.scrollIntoViewIfNeeded();
+ await page.waitForFunction(()=>window.measured.includes('ice_chart_seen'));
+ assert.deepEqual(await events(),['ice_water_pick','ice_chart_pick','ice_water_check','ice_chart_seen']);
+ await page.locator('#water-save').click();
+ assert.match(await page.locator('#water-feedback').innerText(),/could not change/);
+ for(const slug of ['grand-traverse-bay','lake-st-clair','little-bay-de-noc','houghton-lake']){
+  await pick(slug).click();
+  assert.equal(await reading.getAttribute('data-dated'),'no',slug);
+  assert.doesNotMatch(await reading.innerText(),/points matched|23°F/);
+ }
+ assert.equal((await events()).filter(n=>n==='ice_water_check').length,1);
+ await pick('saginaw-bay').click();
+ assert.ok(await reading.evaluate(el=>el.getBoundingClientRect().bottom<=innerHeight+1));
+ assert.ok(await page.locator('.water-limit').evaluate(el=>el.getBoundingClientRect().bottom<=innerHeight+1));
+ await page.screenshot({path:path.join(out,'water-compact-320.png')});
+ await page.goto(hub+'?ice-region=saginaw-bay');
+ await reading.getByText(/points matched/).waitFor();
+ assert.equal(await pick('saginaw-bay').getAttribute('aria-pressed'),'true');
+ assert.deepEqual(await events(),[],'a link is neither a pick nor a saved revisit');
+ assert.deepEqual(errors,[]);
+ await page.close();
+ log.push({delayedChart:true,blockedStorage:true,invalidEvidenceWithheld:true});
+}
+
 async function run(){
  const browser=await chromium.launch({headless:true});
  const log=[];
  try{
+  await checkWaters(browser,log);
+  await checkDelayedChart(browser,log);
   for(const width of [320,390,1280]){
    for(const season of ['offseason','winter']){
     const page=await browser.newPage({viewport:{width,height:850},deviceScaleFactor:1});
@@ -333,6 +522,9 @@ async function run(){
   assert.equal(await staticPage.locator('#typical-freeze-table tbody tr').count(),28);
   assert.match(await staticPage.locator('#typical-freeze-section').textContent(),/Not current ice conditions/);
   assert.match(await staticPage.locator('#sanford-climatology-note').textContent(),/May 8, 2026/);
+  assert.equal(await staticPage.locator('#water-picker a[href*="/regions/"]').count(),6);
+  assert.ok(await staticPage.locator('#water-picker').evaluate(el=>el.getBoundingClientRect().bottom<=innerHeight));
+  await staticPage.screenshot({path:path.join(out,'water-nojs-390.png')});
   await staticPage.close();
   log.push({inlandHistoryNoJS:true});
   console.log(JSON.stringify({result:'PASS',cases:log,missingData:'PASS'},null,2));

@@ -1,3 +1,10 @@
+### 2026-12-15 | G-007 Michigan Ice
+
+- #2357 continues the Michigan Ice hub work. The earlier layout put every water below the first phone screen. The new picker shows the chart date or the coverage gap before a tap. The station cold index and three-day change are weather evidence only. ACIS placeholders no longer advance the observation date or complete a comparison interval. Keep all six direct links, the existing sources, ads and Chris Izworski identity.
+- After verifying the live release, record its date and mark G-007 shipped. Check for harm after seven days. Compare the first 28 complete days after deployment with the previous 28 complete days, excluding the release day. Recheck days 29–56 for persistence. Use mature archive dates and account for winter onset, changing search demand and chart availability.
+- Use the private daily GA4 events report for the exact hub path. Divide ice_water_check by ice_water_pick for any visible dated evidence. For the four waters with regional analysis, divide ice_chart_seen by ice_chart_pick. A late visible chart gets chart credit once even if weather appeared first. The rates overlap and cannot be added. A saved selection showing fresh evidence counts as ice_water_revisit only. Shared links do not count as manual picks or saved returns. Check event coverage first. Missing rows are unknown and zero denominators are undefined. These events have no pre-release comparison. Visitor and revenue lift NOT MEASURED.
+- Next, check the winter layup lookup in G-121 against current demand and ownership. Keep berth confirmation distinct from past patterns.
+
 ### 2026-12-15 | G-119, G-120, G-118 and G-122
 
 - Owner order followed for development. The tomato and pepper comparison, save and Michigan planting plan shipped together (#2352). Snow Totals connects a matched town to a local hill or trail (#2353). Duluth adds forecast and camera access, Central Time passage evidence and the shared My ships list (#2354). Changes are scoped to these journeys. Preserve Chris Izworski name visibility, bylines and canonical identity. No ad placement changes.

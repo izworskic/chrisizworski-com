@@ -1,0 +1,54 @@
+/* Inline only on the statewide report. Keep the reading order stable while charts load. */
+#water-picker{margin:14px 0 18px;font-family:Arial,sans-serif;color:#183845}
+.water-prompt,.water-actions{display:flex;align-items:center;gap:6px 12px;flex-wrap:wrap}
+.water-prompt{justify-content:space-between;margin-bottom:10px}
+#water-picker h2{font:700 16px/1.3 Arial,sans-serif;margin:0}
+.water-prompt a{font-size:13px;text-underline-offset:3px}
+.water-options{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+.water-options [data-water]{display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:4px;min-width:0;min-height:68px;padding:10px 12px;cursor:pointer;text-align:left;text-decoration:none;color:#133c4a;border:1px solid #94b6c1;border-radius:8px;background:#fff;font:700 15px/1.24 Arial,sans-serif}
+.water-options small{font:400 13px/1.25 Arial,sans-serif;color:#49636c}
+.water-options [data-water]:hover{background:#d4eaec;border-color:#16606b}
+.water-options [aria-pressed=true],.water-options [aria-pressed=true]:hover{background:#105a65;color:white;border-color:#105a65}
+.water-options [aria-pressed=true] small{color:white}
+.water-options [aria-pressed=true] small:before{content:"✓ ";}
+.water-detail{margin-top:9px;background:white;border:1px solid #a1c5ce;border-left:4px solid #16606b;border-radius:7px;padding:13px 16px 7px}
+#water-reading{display:grid;grid-template-columns:1fr 1fr;gap:8px 22px}
+#water-reading h3{margin:0;grid-column:1/-1;font-size:22px;line-height:1.2}
+#water-reading p{margin:0;font:15px/1.37 Arial,sans-serif}
+#water-reading small{display:block;color:#465f69;font:13px/1.4 Arial,sans-serif;margin-top:3px}
+.water-actions{margin-top:10px;border-top:1px solid #d4e2e6}
+.water-actions button,.water-actions a{font:700 14px/1.25 Arial,sans-serif;color:#105a65;background:none;border:0;padding:6px 0;min-height:44px;align-content:center;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+#water-save{margin-left:auto}
+#water-feedback:not(:empty){font-size:13px;padding-bottom:5px}
+#water-picker :focus-visible{outline:3px solid #a33917;outline-offset:2px}
+.water-limit{margin:10px 0 0;font:14px/1.4 Arial,sans-serif}
+.water-limit strong{color:#903318}
+@media(max-width:930px){.water-options{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:620px){
+  .wrap{padding:0 14px}
+  .site-header{padding:10px 0}
+  .site-header .brandrow{align-items:center;gap:4px}
+  .site-header .brand{font-size:21px}
+  .site-header .tag{display:none}
+  .site-header .stage{font-size:10px;padding:3px 6px}
+  .nav{margin-top:5px;gap:4px}
+  .nav a{padding:6px 7px;font-size:12px}
+  .page-title{font-size:clamp(22px,6.2vw,26px);margin-top:15px}
+  .water-options{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .water-options [data-water]{min-height:59px;padding:8px 9px;font-size:14px}
+  .water-options small{font-size:12px}
+  .water-detail{padding:12px 11px 5px}
+  #water-reading{grid-template-columns:minmax(0,1fr)}
+  #water-reading h3{font-size:20px}
+  .water-actions{gap:0 11px}
+  .water-actions button,.water-actions a{font-size:13px}
+}
+@media(max-width:359px){
+  .wrap{padding:0 10px}
+  .site-header .brand{font-size:18px}
+  .site-header .stage{letter-spacing:.03em}
+  .nav a{padding:6px 4px}
+  .page-title{font-size:20px}
+  .water-options [data-water]{padding:7px 6px}
+  .water-actions{gap:0 8px}
+}

@@ -541,6 +541,9 @@ const index=(ageDays,now=Date.now())=>({schema:1,generatedAt:new Date(now-ageDay
     await page.locator('#fj-plant-form button').click();
    };
    await plant('East bed');
+   // A shopping list is disposable. The planted crop must survive it.
+   assert.equal((await record()).plantings[0].guideCropId,'tomatoes');
+   await page.evaluate(()=>localStorage.removeItem('ciz:seed-finder:shopping:v1'));
    await revisit('2027-07-26');
    assert.match(await selected(),/East bed/);
    assert.match(await byId('sp-extra').getByRole('link',{name:'Inspect for pests'}).getAttribute('href'),/crop=tomatoes&zip=48706/);

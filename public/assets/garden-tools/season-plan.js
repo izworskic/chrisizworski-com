@@ -96,7 +96,8 @@
       });
       const beds = (journal?.plantings || []).slice().reverse().map(p => {
         // A label can suggest guidance only. All reads and writes use the planting ID.
-        const crop = seeds.find(s => s.label === p.crop)?.crop || E.CROPS.find(c => c.name === p.crop);
+        const crop = p.guideCropId ? crops.get(p.guideCropId) :
+          seeds.find(s => s.label === p.crop)?.crop || E.CROPS.find(c => c.name === p.crop);
         return {key:'bed:'+p.id, label:p.crop+' · '+p.bed+' · '+date(p.date), crop, bed:p};
       });
       let mine = [];
@@ -331,9 +332,9 @@
       saveButton.hidden=!!(item || bed || !crop || collection.includes(selection));
       const plant = button('Record a planting', () => {
         if (!journal) { status.textContent='The journal is unavailable. Reload to try again.'; return; }
-        const days = Number(saved(packetKey()));
+        const days = bed ? bed.packetDays : Number(saved(packetKey()));
         journal.prepare(bed?.crop || label, st.s, outside && Number.isInteger(days) && days>=1 && days<=365 ? days : null,
-          indoor && !bed ? trayDate(String(today.iso.slice(0,4))) : null);
+          indoor && !bed ? trayDate(String(today.iso.slice(0,4))) : null, crop?.id);
       });
       get('sp-change').textContent = loc+' ▾';
       get('sp-change').setAttribute('aria-label','Change town or ZIP, currently '+loc);

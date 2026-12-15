@@ -12,7 +12,7 @@ const num=id=>get(id).value.trim()===''?null:Number(get(id).value);
 const emptyCountLabel=get('fj-count')?.textContent||'';
 let data=J.blank(),selected=null,modelId=null,biofix=null,historyPromise=null,revision=0,storageBlocked=false,storedSnapshot=null;
 const status=s=>{get('fj-status').textContent=s;};
-let entryDirty=false,plantDirty=false;
+let entryDirty=false,plantDirty=false,guideDraft=null;
 get('fj-entry-form').addEventListener('input',()=>{entryDirty=true;get('fj-feedback').textContent='';});
 get('fj-plant-form').addEventListener('input',()=>{plantDirty=true;});
 try{storedSnapshot=localStorage.getItem(key);if(storedSnapshot!==null)data=J.validate(JSON.parse(storedSnapshot),today);}catch{storageBlocked=true;status('Saved journal could not be read. Existing stored data has not been overwritten. Export it from browser storage before clearing, or use this session only.');}
@@ -34,10 +34,10 @@ get('fj-town').value='bay-city';get('fj-plant-date').value=today;get('fj-plant-d
 get('fj-controls').hidden=false;
 function setModel(id,stage){modelId=id;biofix=stage;get('fj-model').textContent=id?'Linked crop model: '+H.models[id].variety+' · '+stage.replace(/-/g,' ')+'. Confirm the actual planting date and matching starting stage.':'No heat model linked. You can still record all milestones and compare with packet days.';}
 setModel(null,null);
-get('fj-crop').addEventListener('input',()=>{setModel(null,null);get('fj-start-note').hidden=true;});
+get('fj-crop').addEventListener('input',()=>{guideDraft=null;setModel(null,null);get('fj-start-note').hidden=true;});
 window.addEventListener('garden-journal-plan',e=>{
  const s=e.detail;if(!s||!J.sites.includes(s.siteId))return;
- root.open=true;get('fj-start-note').hidden=true;get('fj-crop').value=s.crop;get('fj-town').value=s.siteId;get('fj-plant-date').value=s.date<=today?s.date:'';
+ guideDraft=null;root.open=true;get('fj-start-note').hidden=true;get('fj-crop').value=s.crop;get('fj-town').value=s.siteId;get('fj-plant-date').value=s.date<=today?s.date:'';
  get('fj-packet').value=s.packetDays??'';setModel(s.modelId||null,s.biofix||null);
  get('fj-bed').focus();status('Plan copied. Confirm the actual planting date and name the bed; nothing is recorded until you save.');
 });
@@ -62,7 +62,7 @@ function describe(e){
 function showSeason(newId) {
  window.GardenSeason?.journal?.({plantings:data.plantings,entries:data.entries,prepare,open:openRecord},newId);
 }
-function prepare(label, station, days, trayDate) {
+function prepare(label, station, days, trayDate, guideCropId) {
  if(plantDirty&&!window.confirm('Replace the unfinished planting form with this selection?'))return;
  plantDirty=false;
  get('fj-start-note').hidden=!trayDate;
@@ -73,6 +73,7 @@ function prepare(label, station, days, trayDate) {
  form.reset();
  setModel(null,null);
  get('fj-crop').value=label.length<=120?label:'';
+ guideDraft=guideCropId && label.length<=120 ? {label,guideCropId} : null;
  get('fj-bed').value='';
  get('fj-plant-date').value='';
  get('fj-town').value=J.sites.includes(station)?station:'';
@@ -118,7 +119,17 @@ async function render(newId){
  try{const a=await history();if(v!==revision)return;const p=s.planting,h=R.replay(R.unpack(a,p.siteId),{modelId:p.modelId,biofix:p.biofix,monthDay:p.date.slice(5),packetDays:p.packetDays});paintComparison(J.summarize(data,p.id,today,h));}
  catch{if(v===revision)get('fj-comparison').appendChild(node('p','Regional historical archive unavailable; your observations are still here.'));}
 }
-get('fj-plant-form').addEventListener('submit',e=>{e.preventDefault();const p={id:uid(),crop:get('fj-crop').value,bed:get('fj-bed').value,siteId:get('fj-town').value,date:get('fj-plant-date').value,packetDays:num('fj-packet'),modelId,biofix};if(!commit({...data,plantings:[...data.plantings,p]}))return;selected=p.id;plantDirty=false;get('fj-start-note').hidden=true;get('fj-crop').value='';get('fj-bed').value='';get('fj-packet').value='';setModel(null,null);render(p.id);get('fj-kind').focus();});
+get('fj-plant-form').addEventListener('submit',e=>{
+ e.preventDefault();
+ const p={id:uid(),crop:get('fj-crop').value,bed:get('fj-bed').value,siteId:get('fj-town').value,date:get('fj-plant-date').value,packetDays:num('fj-packet'),modelId,biofix};
+ if(guideDraft && guideDraft.label===p.crop)p.guideCropId=guideDraft.guideCropId;
+ if(entryDirty && !window.confirm('Discard the unfinished observation and open the new planting?'))return;
+ if(!commit({...data,plantings:[...data.plantings,p]}))return;
+ if(entryDirty){get('fj-entry-form').reset();entryDirty=false;}
+ selected=p.id;plantDirty=false;guideDraft=null;
+ get('fj-start-note').hidden=true;get('fj-crop').value='';get('fj-bed').value='';get('fj-packet').value='';
+ setModel(null,null);render(p.id);get('fj-kind').focus();
+});
 // Changing the active bed must never move a draft observation to a new bed.
 function changeBed(id, sync=true) {
  if (selected===id || !data.plantings.some(p=>p.id===id)) return;
