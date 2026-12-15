@@ -39,13 +39,13 @@
       "head": "0524df52adf8c64e9c07b72d2f6aa4ef41ed98e8",
       "asOf": "2026-12-14",
       "phase": "verification",
-      "attempts": 1,
-      "minutes": 1,
+      "attempts": 6,
+      "minutes": 21,
       "evidence": [
         "docs/SAGINAW_RIVER_VISITOR_EXPERIENCE_20261214.md"
       ],
       "next": "Complete exact-head browser and branch verification; review mobile/desktop evidence; return to program value function.",
-      "reason": "New bounded visitor deliverable after predictive work held; elapsed minutes are approximate lower bound; no forecast activation or score claim."
+      "reason": "Visitor redesign followed the predictive hold. Attempts and approximate elapsed minutes are cumulative for M-04; no forecast activation or score claim."
     }
   ]
 }
