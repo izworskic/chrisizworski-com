@@ -208,3 +208,30 @@ test('a conflicting newest NOAA date cannot make yesterday appear to be the late
   assert.equal(history.series.superior.find(row => row.date === 'Nov-26').current, null);
   assert.deepEqual(history.peaks.superior, { date:'2026-11-25', value:2 });
 });
+
+test('ACIS placeholders cannot date a cold total or fill a missing day in a 72-hour change', async (t) => {
+  t.mock.timers.enable({apis:['Date'],now:Date.parse('2026-12-15T17:00:00Z')});
+  t.mock.method(globalThis, 'fetch', async (url, options) => {
+    if (!String(url).includes('rcc-acis.org')) return new Response('', { status:503 });
+    const {sid, sdate} = JSON.parse(options.body);
+    if (sdate !== '2026-11-01') return Response.json({data:[]});
+    const rows = [11,12,13,14].map(day => ['2026-12-' + day, '30', '20']);
+    if (sid === 'KHTL') rows[3][1] = 'M';
+    if (sid === 'KAPN') rows[1][2] = 'M';
+    if (sid === 'KDET') rows[1][0] = '2026-12-11';
+    if (sid === 'KESC') rows.forEach(row => {row[1] = 'M';});
+    if (sid === 'KTVC') rows.forEach(row => {row[1] = '44';});
+    return Response.json({data:rows});
+  });
+  const result = await (await handler({url:'https://chrisizworski.com/api/ice'})).json();
+  const stations = Object.fromEntries(result.cold.map(c => [c.station,c]));
+  assert.equal(stations.KMBS.latestDate,'2026-12-14');
+  assert.equal(stations.KMBS.change72h,21);
+  assert.equal(stations.KHTL.latestDate,'2026-12-13');
+  assert.equal(stations.KHTL.change24h,null);
+  assert.equal(stations.KAPN.change72h,null);
+  assert.equal(stations.KAPN.change24h,7);
+  assert.equal(stations.KDET.change72h,null);
+  assert.equal(stations.KESC.latestDate,null);
+  assert.equal(stations.KTVC.change72h,0);
+});

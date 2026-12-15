@@ -34,9 +34,20 @@ function rowLabel(d) {
 function pad(n) { return String(n).padStart(2, '0'); }
 
 
-function afddChange(rows, days, current) {
-  if (!rows || current === null) return null;
-  const previous = afddFrom(rows.slice(0, Math.max(0, rows.length - days)));
+// ACIS can return a dated row with a missing high or low. A placeholder
+// does not advance the observation clock or complete a comparison interval.
+function observedDay(row) {
+  return Array.isArray(row) && Number.isFinite(parseFloat(row[1])) && Number.isFinite(parseFloat(row[2]));
+}
+
+function afddChange(rows, days, current, through) {
+  if (!rows || current === null || rows.length <= days) return null;
+  const end = Date.parse(through + 'T12:00:00Z');
+  for (let i = 0; i <= days; i++) {
+    const row = rows[rows.length - 1 - i];
+    if (!observedDay(row) || row[0] !== new Date(end - i * 86400000).toISOString().slice(0, 10)) return null;
+  }
+  const previous = afddFrom(rows.slice(0, -days));
   return previous === null ? null : current - previous;
 }
 
@@ -64,10 +75,10 @@ async function coldFor(region, now) {
   return {
     slug: region.slug, station: region.acis, seasonStart: start,
     afdd: cur, normal, normalYears: norms.length,
-    change24h: afddChange(currentRows, 1, cur),
-    change72h: afddChange(currentRows, 3, cur),
-    change7d: afddChange(currentRows, 7, cur),
-    latestDate: currentRows && currentRows.length ? currentRows[currentRows.length - 1][0] : null
+    change24h: afddChange(currentRows, 1, cur, through),
+    change72h: afddChange(currentRows, 3, cur, through),
+    change7d: afddChange(currentRows, 7, cur, through),
+    latestDate: currentRows?.findLast(observedDay)?.[0] ?? null
   };
 }
 

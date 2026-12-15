@@ -43,3 +43,12 @@
   .water-actions{gap:0 11px}
   .water-actions button,.water-actions a{font-size:13px}
 }
+@media(max-width:359px){
+  .wrap{padding:0 10px}
+  .site-header .brand{font-size:18px}
+  .site-header .stage{letter-spacing:.03em}
+  .nav a{padding:6px 4px}
+  .page-title{font-size:20px}
+  .water-options [data-water]{padding:7px 6px}
+  .water-actions{gap:0 8px}
+}
