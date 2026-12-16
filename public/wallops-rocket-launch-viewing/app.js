@@ -60,6 +60,7 @@
    'No upcoming public launch listed by NASA':schedule.status==='source-checked'?
    'NASA schedule checked · no matching future date':'NASA schedule could not be checked';
   set('w-nasa-public-status',publicState);
+  set('wallops-day-nasa',publicState+' · '+(schedule.checkedAt ? stamp(schedule.checkedAt) : 'See NASA below'));
   set('w-nasa-public-note',schedule.summary||'We couldn’t confirm NASA’s next public flight. An empty calendar doesn’t mean the range is inactive.');
   set('w-nasa-range-status',range.status==='source-checked'?
    'NASA Range Blog checked':'Range Blog could not be checked');
@@ -315,6 +316,7 @@
   selection();updatePad();
  }
  async function loadMission(id,expired=false){
+  window.RocketDay?.pending();
   const seq=++state.request;
   const params=new URLSearchParams({region:'virginia'});
   if(id&&UUID.test(id))params.set('launchId',id);
@@ -328,8 +330,10 @@
    if(!response.ok||!data.ok||data.region?.id!=='virginia')throw Error('Launch source unavailable');
    admitRocketSchedule(data);
       showMission(data,expired);
+      window.RocketDay?.show(data,data.selectedLaunch,expired);
   }catch{
    if(seq!==state.request)return;
+   window.RocketDay?.show(null,null);
    state.data=null;$('w-mission-select').disabled=true;
    set('w-mission-name','Wallops launch calendar unavailable');
    set('w-mission-type-tag','SOURCE UNAVAILABLE');noTime();

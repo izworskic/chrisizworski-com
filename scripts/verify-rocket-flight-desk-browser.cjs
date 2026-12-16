@@ -637,6 +637,48 @@ const whenReady=page=>page.waitForFunction(id=>
     }
   } finally { wallopsScenario=false; }
 
+  // Deterministic local-day replay. Dates here are fixtures, never launch claims.
+  const dayCtx=await browser.newContext({viewport:{width:390,height:844},timezoneId:'America/Detroit',reducedMotion:'reduce'});
+  const dayPage=await dayCtx.newPage();
+  await dayPage.clock.setFixedTime(new Date('2026-12-15T22:00:00Z'));
+  await dayPage.route('https://**',r=>r.abort());
+  let outdated=false;
+  await dayPage.route('**/api/rocket-launch-usa*',r=>{
+    const q=new URL(r.request().url()).searchParams;
+    const d=payload(q.get('region')||'florida',q.get('launchId'));
+    const dates={[A]:'2026-12-16T01:00Z',[B]:'2026-12-16T00:00Z',[C]:'2026-12-16T14:00Z',[D]:'2026-12-17T07:00Z'};
+    d.scheduleCheckedAt=outdated?'2026-12-15T19:00Z':'2026-12-15T21:56Z';
+    const update=m=>({...m,net:dates[m.id]});
+    d.regions.forEach(region=>{region.launches=region.launches.map(update);});
+    d.selectedLaunch=update(d.selectedLaunch);
+    d.nationalNext=update(d.nationalNext);
+    return r.fulfill({json:d});
+  });
+  await dayPage.goto(base,{waitUntil:'domcontentloaded'});
+  await whenReady(dayPage);
+  const chooseWindow=w=>dayPage.locator('[data-window="'+w+'"]').click();
+  await chooseWindow('tonight');
+  assert(await dayPage.locator('.rl-front-mission').count()===1,'Evening counted a coarse or future date');
+  assert((await dayPage.locator('#rl-front-feature-clock').innerText()).includes('8:00 PM'),'Evening clock incorrect');
+  await chooseWindow('tomorrow');
+  assert((await dayPage.locator('#rl-site-time').innerText()).includes('8:00 AM'),'Texas pad clock incorrect');
+  assert(await dayPage.locator('#rl-glance').isHidden(),'Different flight retained stale access or weather');
+  await dayPage.locator('#rl-watch-online').press('Enter');
+  await dayPage.waitForFunction(()=>document.querySelector('#rl-watch-mission').textContent.includes('Starship C'));
+  await dayPage.locator('#rl-front-region-filter').selectOption('florida');
+  assert(await dayPage.locator('#rl-clear-filters').isVisible(),'Missing empty-state recovery');
+  await dayPage.locator('#rl-clear-filters').click();
+  assert(await dayPage.locator('.rl-front-mission').count()===4,'Reset lost launch list');
+  await chooseWindow('tonight');
+  assert((await dayPage.locator('#rl-front-next-title').innerText()).includes('Florida rocket A'),'Evening choice did not restore A');
+  outdated=true;
+  await dayPage.goto(base,{waitUntil:'domcontentloaded'});
+  await whenReady(dayPage);
+  await chooseWindow('today');
+  assert((await dayPage.locator('#rl-day-note').innerText()).includes('fresh calendar'),'Expired target claimed current');
+  assert(await dayPage.locator('#rl-watch-online').isHidden(),'Old timing kept a watch action');
+  report.cases.push({case:'local-days',clock:'Eastern viewer and Central pad',recovery:'reset, A-B-A and stale'});
+  await dayCtx.close();
   failedSource=true;
   const errCtx=await browser.newContext({viewport:{width:390,height:844}});
   const error=await errCtx.newPage();await localLeaflet(error);
