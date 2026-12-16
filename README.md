@@ -18,6 +18,19 @@ After a fresh audit capture, rebuild the checked-in public source manually with 
 
 Production traffic must not be moved until the preview passes route, metadata, structured-data, redirect, asset, interaction, and visual parity checks.
 
+## Shared navigation for new pages
+
+In a first-party `index.html`, put this immediately after the opening body or skip link. Include any local shortcuts inside the header. Keep search fields, live status, breadcrumbs and other controls outside it.
+
+```html
+<header data-site-navigation>
+  <a href="/">Chris Izworski</a>
+  <a href="/freighters/">Freighters</a>
+</header>
+```
+
+`npm run build:site` adds the same home link, Tools, Guides and Menu to static and generated pages. Local shortcuts stay visible below them. Edit the shared destinations in `lib/site-navigation.mjs` and styling in `public/assets/site-navigation.css`. The menu works without JavaScript. The build also recognizes existing link-only headers. Garden shortcuts, custom interactive headers and separately deployed tools keep their own navigation.
+
 ## Verification
 
 ```bash
