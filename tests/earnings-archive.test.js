@@ -135,10 +135,11 @@ function advertisingFixture(url) {
   const [dimension] = query.getAll("dimensions");
   const metrics = query.getAll("metrics");
   const values = {OWNED_SITE_DOMAIN_NAME:"chrisizworski.com", PAGE_URL:"https://chrisizworski.com/soo-locks/",
+    URL_CHANNEL_NAME:"chrisizworski.com/soo-locks", AD_PLACEMENT_NAME:"Auto ads",
     AD_FORMAT_CODE:"ON_PAGE", PLATFORM_TYPE_CODE:"HighEndMobile", ESTIMATED_EARNINGS:"1.20", IMPRESSIONS:"12",
     PAGE_VIEWS:"6", AD_REQUESTS:"20", MATCHED_AD_REQUESTS:"13", ACTIVE_VIEW_MEASURABILITY:"0.93",
     ACTIVE_VIEW_VIEWABILITY:"0.6", ACTIVE_VIEW_TIME:"2500"};
-  const headers=[dimension,...metrics].map(name=>name==="ESTIMATED_EARNINGS"?{name,currencyCode:"USD"}:{name});
+  const headers=[...query.getAll("dimensions"),...metrics].map(name=>name==="ESTIMATED_EARNINGS"?{name,currencyCode:"USD"}:{name});
   const row = headers.map(({name})=>({value:values[name],extra:"fixture-detail"}));
   const rows=[{cells:row}];
   if (dimension === "PAGE_URL") {
@@ -180,7 +181,7 @@ test("production POST offers one fixed aggregate profile behind the existing col
     assert.equal(calls.length,0);
     const res=await invoke("advertising-v1");
     assert.equal(res.code,200);
-    assert.equal(calls.length,9);
+    assert.equal(calls.length,13);
     for (const {url,opts} of calls) {
       assert.equal(url.origin,"https://adsense.googleapis.com");
       assert.equal(opts.redirect,"error");
@@ -189,7 +190,14 @@ test("production POST offers one fixed aggregate profile behind the existing col
       const filters=url.searchParams.get("dimensions")==="PAGE_URL"
         ? ["DOMAIN_NAME==chrisizworski.com","PRODUCT_CODE==AFC"]
         : ["OWNED_SITE_DOMAIN_NAME==chrisizworski.com"];
-      assert.deepEqual(url.searchParams.getAll("filters"),filters);
+      if (url.searchParams.get("dimensions")==="URL_CHANNEL_NAME") {
+        const scopes=url.searchParams.getAll("filters");
+        assert.equal(scopes.length,1);
+        const names=scopes[0].split(",");
+        assert.equal(new Set(names).size,9);
+        assert.ok(names.every(n=>/^URL_CHANNEL_NAME==chrisizworski\.com(?:\/[a-z0-9-]+)*$/.test(n)));
+        assert.equal(url.searchParams.get("languageCode"),"en");
+      } else assert.deepEqual(url.searchParams.getAll("filters"),filters);
       assert.equal(url.searchParams.get("currencyCode"),"USD");
     }
     const {current28,prior28}=res.body.windows;
@@ -374,5 +382,92 @@ test("reject all incomplete rows and require independently validated URL scope o
         assert.equal(pageSample.visibility.status,"reported");
       } else assert.deepEqual(pageSample.pages,{status:"unavailable",reason:"row_count"});
     }
+  }
+});
+
+test("channel totals and format splits project fixed prefixes only, independently of pages",async()=>{
+  const {archiveAdvertising}=await import("../lib/growth/auto-ingest.mjs");
+  const now=new Date("2026-12-16T12:00:00Z");
+  const calls=[];
+  const result=await archiveAdvertising(58,{env,now,fetchImpl:adGoogle(calls,(r,q)=>{
+    if(q.get("dimensions")!=="URL_CHANNEL_NAME")return r;
+    for (const name of ["chrisizworski.com","other.example/soo-locks",
+      "chrisizworski.com/soo-locks?fixture","chrisizworski.com/another-tool","chrisizworski.com.evil/soo-locks"]) {
+      r.rows.push({cells:[{value:name},...r.rows[0].cells.slice(1)]});
+    }
+    if(q.getAll("dimensions").length===4) {
+      for (const column of [1,2,3]) {
+        const item=structuredClone(r.rows[0]);
+        item.cells[column].value="SECRET";
+        r.rows.push(item);
+      }
+    }
+    r.totalMatchedRows=String(r.rows.length);
+    return r;
+  })});
+  for (const {reports} of Object.values(result.windows)) {
+    assert.deepEqual(reports.channels.rows.map(x=>x.key),["/soo-locks/","/"]);
+    assert.equal(reports.channels.rows[0].PAGE_VIEWS,"6");
+    const segments=reports.channelSegments.rows;
+    assert.equal(segments.length,2);
+    assert.equal(segments[0].method,"auto");
+    assert.equal(segments[0].device,"HighEndMobile");
+    assert.equal(segments[0].format,"ON_PAGE");
+    assert.equal(segments[0].ACTIVE_VIEW_VIEWABILITY,"0.6");
+    assert.equal(segments[0].PAGE_VIEWS,undefined);
+  }
+  assert.doesNotMatch(JSON.stringify(result),/SECRET|evil|another-tool|fixture|example|Bearer|pub-/);
+  const off=[];
+  await archiveAdvertising(58,{env:{...env,GROWTH_ADSENSE_PAGE_BREAKDOWN:"off"},now,fetchImpl:adGoogle(off)});
+  assert.ok(!off.some(c=>c.url.searchParams.has("dimensions","URL_CHANNEL_NAME")));
+});
+
+test("channel failures remain isolated, scope stays fixed and a reduced split never implies Auto ads",async()=>{
+  const {archiveAdvertising}=await import("../lib/growth/auto-ingest.mjs");
+  const now=new Date("2026-12-16T12:00:00Z");
+  for(const bad of ["duplicate","count","headers","currency","dates","warning",400,403,429]) {
+    const calls=[];
+    const res=await archiveAdvertising(58,{env,now,fetchImpl:adGoogle(calls,(r,q)=>{
+      if(q.get("dimensions")!=="URL_CHANNEL_NAME" || q.getAll("dimensions").length!==4)return r;
+      if (bad==="duplicate") { r.rows.push(r.rows[0]); r.totalMatchedRows="2"; }
+      if (bad==="count") r.totalMatchedRows="3";
+      if (bad==="headers") r.headers.reverse();
+      if (bad==="currency") r.headers[4].currencyCode="EUR";
+      if (bad==="dates") r.endDate.day=0;
+      if (bad==="warning") r.warnings=["fixture"];
+      if (typeof bad==="number") return Response.json({error:"fixture"},{status:bad});
+      return r;
+    })});
+    const {channels,channelSegments,visibility}=res.windows.current28.reports;
+    assert.equal(channels.status,"reported");
+    assert.equal(visibility.status,"reported");
+    const splits=calls.map(c=>c.url.searchParams).filter(q=>q.getAll("dimensions").length>1);
+    assert.ok(splits.every(q=>q.get("filters")==="OWNED_SITE_DOMAIN_NAME==chrisizworski.com" ||
+       q.get("filters").startsWith("URL_CHANNEL_NAME==chrisizworski.com,")));
+    if (bad===400 || bad==="warning") {
+      assert.equal(channelSegments.rows[0].method,"all");
+      assert.equal(splits.length,6);
+    } else {
+      assert.equal(channelSegments.status,"unavailable");
+      assert.equal(splits.length,2);
+    }
+  }
+});
+
+test("temporary channel comparison uses only fully tracked days and expires at the first full window",async()=>{
+  const {archiveAdvertising}=await import("../lib/growth/auto-ingest.mjs");
+  for(const [day,end] of [["2026-12-19",null],["2026-12-20","2026-12-17"],
+     ["2027-01-15","2027-01-12"],["2027-01-16",null]]) {
+    const calls=[];
+    const {windows}=await archiveAdvertising(58,{env,now:new Date(day+"T12:00:00Z"),fetchImpl:adGoogle(calls)});
+    assert.equal(windows.prior28.channelSample,undefined);
+    const sample=windows.current28.channelSample;
+    if(end) {
+      assert.equal(sample.startDate,"2026-12-17");
+      assert.equal(sample.endDate,end);
+      assert.equal(sample.channels.status,"reported");
+      assert.equal(sample.channelSegments.status,"reported");
+    } else assert.equal(sample,undefined);
+    assert.equal(calls.filter(c=>c.url.searchParams.get("dimensions")==="URL_CHANNEL_NAME").length,end?6:4);
   }
 });
