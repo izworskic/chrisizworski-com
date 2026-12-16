@@ -4,7 +4,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const { slugs, clock, choices, edition, select } = require('../public/assets/home-edition');
-const { headline, covers } = require('../public/assets/home-front');
+const { headline, covers, artwork, prompts } = require('../public/assets/home-front');
 const { forHome } = require('../lib/growth/home-edition');
 const handler = require('../api/home-edition');
 
@@ -45,7 +45,13 @@ test('all cover paths are local tools with artwork, heading, explanation and act
   for (const [id, slug] of Object.entries(slugs)) {
     assert.equal(covers[id].filter(Boolean).length, 5);
     assert.ok(fs.existsSync(path.join(__dirname, '../public', slug, 'index.html')), id);
-    if (!['ships', 'ski', 'bridge', 'winter'].includes(id)) {
+    assert.ok(prompts[id], id);
+    if (artwork[id]) {
+      const [img, credit, license] = artwork[id];
+      assert.ok(fs.existsSync(path.join(__dirname, '../public', img)), img);
+      assert.ok(credit);
+      if (license) assert.ok(home.includes('data-cover-credit="' + license + '"'));
+    } else if (id !== 'ships') {
       assert.ok(home.includes('class="hf-story" href="/' + slug + '/"'));
     }
   }
