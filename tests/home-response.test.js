@@ -156,11 +156,16 @@ test('a year of homepage choices reaches every topic, never duplicate or outside
   assert.deepEqual([...shown].sort(), Object.keys(slugs).sort());
 });
 
-test('a summer reading needs a known lake, plausible water temperature and recent observation', () => {
+test('summer headlines name the station, never its lake group, and require a plausible recent reading', () => {
   const t = Date.parse('2027-07-03T12:45:00Z');
-  const reading = { lake: 'Huron', observation_source: 'latest', water_t: 20, obs_time: new Date(t).toISOString() };
+  const reading = { lake: 'Erie', id: 'AGCM4', name: '9014070 - Algonac, MI', observation_source: 'latest', water_t: 20, obs_time: new Date(t).toISOString() };
   const lead = changes => headline('water', { stations: [null, { ...reading, ...changes }] }, t, clock(t));
-  assert.equal(lead({}).title, '68°F on Lake Huron');
+  assert.equal(lead({}).title, '68°F at Algonac, MI');
+  assert.equal(lead({ id: '45001', name: '45001' }).title, '68°F at station 45001');
+  assert.equal(lead({ id: null, name: null }), null);
+  assert.equal(lead({ id: '<bad>', name: '<bad>' }), null);
+  assert.equal(lead({ name: 'Michigan City Harbor Entrance Light, Michigan City, IN' }), null);
+  assert.doesNotMatch(lead({}).kicker, /buoy/i);
   assert.equal(lead({ lake: 'unlisted' }), null);
   assert.equal(lead({ water_t: 999 }), null);
   assert.equal(lead({ obs_time: new Date(t - 7 * 3600000).toISOString() }), null);
