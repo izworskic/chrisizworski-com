@@ -204,7 +204,7 @@
 <link rel="stylesheet" href="/assets/gazette-latest.css">
 <link rel="stylesheet" href="/assets/home-almanac.css?v=20261029b">
 <link rel="stylesheet" href="/assets/visual-v1-tokens.css">
-<link rel="stylesheet" href="/assets/home-front.css?v=20261215c">
+<link rel="stylesheet" href="/assets/home-front.css?v=20261215e">
 <meta property="og:image" content="https://chrisizworski.com/assets/search/chris-izworski-profile.png">
 <meta property="og:image:secure_url" content="https://chrisizworski.com/assets/search/chris-izworski-profile.png">
 <meta property="og:image:type" content="image/png">
@@ -224,7 +224,7 @@
 <script defer src="/assets/home-almanac.js?v=20261029b"></script>
 <script defer src="/assets/ais-movement.js"></script>
 <script defer src="/assets/home-edition.js?v=20261215c"></script>
-<script defer src="/assets/home-front.js?v=20261215d"></script>
+<script defer src="/assets/home-front.js?v=20261215e"></script>
 <script defer src="/assets/home-response.js?v=20261215c"></script>
 </head>
 <body class="hm-page" data-analytics-page="home">
@@ -264,13 +264,22 @@
 
   <div class="hm-shell hf-today">
     <div class="hf-cover">
+      <script>
+        // Reserve the cover before first paint. Restore the static links if the bundle fails.
+        (function (cover) {
+          cover.setAttribute('data-choosing', '');
+          setTimeout(function () { cover.removeAttribute('data-choosing'); }, 2400);
+        })(document.currentScript.parentElement);
+      </script>
       <a href="/great-lakes-freighter-tracking/" class="hf-feature" data-track-tool="great-lakes-freighter-tracking" data-placement="home-cover">
-        <img src="/assets/visual-discovery/duluth-canal-park-discover.jpg" data-photo-provenance="verified" alt="Edgar B. Speer under Duluth’s Aerial Lift Bridge" width="1200" height="675" fetchpriority="high">
+        <noscript>
+          <img src="/assets/visual-discovery/duluth-canal-park-discover.jpg" data-photo-provenance="verified" alt="Edgar B. Speer under Duluth’s Aerial Lift Bridge" width="1200" height="675" fetchpriority="high">
+          <small class="hf-credit">Duluth &middot; USACE archive</small>
+        </noscript>
         <span class="hf-kicker">Great Lakes ship tracker</span>
         <h2>What ship is that?</h2>
         <span class="hf-deck">Find a freighter by name or on the map. See its last reported position.</span>
         <span class="hf-open">Track a ship <span aria-hidden="true">→</span></span>
-        <small class="hf-credit">Duluth &middot; USACE archive</small>
       </a>
       <nav aria-label="More picks for today" class="hf-picks">
         <a href="/soo-locks/" data-track-tool="soo-locks" data-placement="home-pick"><strong>Soo Locks</strong><span>Open the map</span></a>

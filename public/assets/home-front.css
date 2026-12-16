@@ -119,6 +119,23 @@ a.hf-card:not(.hf-card--more)::after {
   display: flex; flex-direction: column; background: var(--hf-pine); border-radius: 12px;
   overflow: hidden; color: white;
 }
+/* Keep the final footprint, without flashing the static story or making its links clickable. */
+.hf-cover[data-choosing] {
+  position: relative; pointer-events: none;
+  background: radial-gradient(ellipse at 85% 75%, #285455, transparent 70%),
+              linear-gradient(160deg, #061c26, var(--hf-pine));
+}
+.hf-cover[data-choosing] > * { visibility: hidden; }
+.hf-cover[data-choosing]::before {
+  content: ''; position: absolute; inset: clamp(20px, 3vw, 50px);
+  --line: linear-gradient(#ffffff13, #ffffff13);
+  background: linear-gradient(#ffdb932e, #ffdb932e) 0 0 / 32% 9px,
+              var(--line) 0 30px / 78% clamp(24px, 3vw, 42px),
+              var(--line) 0 clamp(65px, 6.5vw, 88px) / 56% clamp(24px, 3vw, 42px),
+              var(--line) 0 clamp(115px, 12vw, 150px) / 70% 10px,
+              var(--line) 0 clamp(136px, 14vw, 172px) / 46% 10px;
+  background-repeat: no-repeat;
+}
 .hm-page .hf-feature {
   position: relative; isolation: isolate; display: flex; flex-direction: column; align-items: flex-start;
   justify-content: flex-start; flex: 1; min-height: 370px; padding: clamp(26px, 3vw, 50px);

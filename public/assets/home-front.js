@@ -306,12 +306,35 @@
     if (!editor) return function () {};
     const cover = document.querySelector('.hf-cover');
     const feature = cover.querySelector('.hf-feature');
-    const image = feature.querySelector('img');
     const nav = Array.from(cover.querySelectorAll('.hf-picks a'));
-    const photos = { ...artwork, ships: [image.getAttribute('src'), feature.querySelector('small').textContent] };
+    const photos = { ...artwork };
     const autumn = document.querySelector('.hf-autumn-credit');
     const licenses = document.querySelectorAll('[data-cover-credit]');
-    const credit = feature.querySelector('.hf-credit');
+    const credit = el('small', 'hf-credit');
+    credit.hidden = true;
+    feature.append(credit);
+    let image;
+    function showPhoto(src, attribution) {
+      // Two stories can use different captions for the same archive image.
+      credit.textContent = attribution;
+      if (image?.getAttribute('src') === src) return;
+      // A reused img can keep painting its previous bitmap during a slow load.
+      // Detach it and reveal the new photo and its credit in the same paint.
+      image?.remove();
+      credit.hidden = true;
+      const next = new Image(1200, 675);
+      image = next;
+      next.alt = '';
+      next.fetchPriority = 'high';
+      next.decoding = 'async';
+      next.hidden = true;
+      next.onload = () => {
+        if (next !== image) return;
+        next.hidden = credit.hidden = false;
+      };
+      feature.prepend(next);
+      next.src = src;
+    }
     let reports = {}, remote = null, timer, current = 'ships', signature = '';
     let pointing = false, ready = false;
     let receivedMenu = false, receivedFeeds = false;
@@ -352,7 +375,10 @@
       const id = busy ? current : ids[0];
       const live = report?.id === id ? report : null;
       const moon = id === 'moon' && at.moon;
-      const next = JSON.stringify([id, moon, live, busy ? null : ids, events.map(e => [e.id, e.prompt])]);
+      // The 850 ms fallback makes the links useful even on a slow connection.
+      // Don't paint a provisional photo that the outstanding reports may replace.
+      const photoReady = receivedMenu && receivedFeeds;
+      const next = JSON.stringify([id, moon, live, busy ? null : ids, events.map(e => [e.id, e.prompt]), photoReady]);
       if (next === signature) return;
       signature = next;
       current = id;
@@ -389,13 +415,8 @@
         const card = document.querySelector('.hf-story[data-track-tool="' + editor.slugs[id] + '"]');
         photos[id] = [card.querySelector('img').getAttribute('src'), card.querySelector('small').textContent];
       }
-      const [src, attribution] = photos[id];
-      if (image.getAttribute('src') !== src) {
-        image.alt = '';
-        image.hidden = credit.hidden = false;
-        image.src = src;
-      }
-      credit.textContent = attribution;
+      if (photoReady) showPhoto(photos[id][0], photos[id][1]);
+      cover.removeAttribute('data-choosing');
       licenses.forEach(n => { n.hidden = n.dataset.coverCredit !== photos[id][2]; });
       feature.dispatchEvent(new Event('edition'));
       autumn.hidden = id !== 'fall' && !document.querySelector('.hf-story[data-track-tool="fall-color"]:not([hidden])');
@@ -538,7 +559,7 @@
         const sameTopic = link.getAttribute('href') === feature.getAttribute('href');
         // A different tool may use the same archive photo. In that case only
         // substitute when the original destination remains in today's rail.
-        const samePhoto = link.querySelector('img').getAttribute('src') === feature.querySelector('img').getAttribute('src')
+        const samePhoto = link.querySelector('img').getAttribute('src') === feature.querySelector('img')?.getAttribute('src')
           && Array.from(document.querySelectorAll('.hf-picks a')).some(a => a.href === link.href);
         if (present && !duplicate && (sameTopic || samePhoto)) duplicate = link;
         link.hidden = link === duplicate;
@@ -666,7 +687,7 @@
     // The shared almanac script sets these attributes on the chapter buttons.
     var chapters = document.querySelector('.hm-dossier-bar');
     if (chapters) chapters.hidden = false;
-    document.querySelectorAll('.hf-photo img, .hf-feature img').forEach(function (image) {
+    document.querySelectorAll('.hf-photo img').forEach(function (image) {
       function failed() {
         image.hidden = true;
         var credit = image.parentElement.querySelector('small');
@@ -678,8 +699,8 @@
     initMenu();
     initSeasonRules();
     initShelves();
-    if ('requestIdleCallback' in window) window.requestIdleCallback(initLiveStrip, { timeout: 2000 });
-    else setTimeout(initLiveStrip, 300);
+    // The first visible story depends on these requests. Start them without waiting for idle.
+    initLiveStrip();
   }
 
   if (typeof module !== 'undefined' && module.exports) {
