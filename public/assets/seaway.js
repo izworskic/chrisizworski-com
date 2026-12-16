@@ -113,7 +113,15 @@
     if(displayFeet(v.lengthMeters))div.append(el('p','Reported length '+displayFeet(v.lengthMeters)+(displayFeet(v.beamMeters)?' · beam '+displayFeet(v.beamMeters):'')));
     return div;
   }
+  let updateBoard;
   function updateLockWatch(){
+    updateBoard?.(watchLock);
+    const change=$('viewingChange');
+    if(change){
+      const spot=viewById.get(selectedView);
+      change.hidden=!watchLock||!spot||spot.lock===watchLock.id;
+      if(!change.hidden)change.textContent='You selected '+watchLock.shortName+'. This viewpoint is at a different lock, '+lockById.get(spot.lock).shortName+'.';
+    }
     const strip=$('lockStrip');
     if(!strip)return;
     const lock=watchLock, key=lock?.id||(region==='all'?'all':'region-'+region);
@@ -550,12 +558,12 @@
     for(const b of document.querySelectorAll('#viewingChoices [data-viewpoint]')){const v=viewById.get(b.dataset.viewpoint);b.closest('[data-viewpoint-card]').hidden=side!=='all'&&v.country!==side;b.setAttribute('aria-pressed',String(v.id===selectedView));}
     const v=viewById.get(selectedView),panel=$('viewingDetail'),focused=focusIndex(panel);
     panel.replaceChildren(el('p',v.tag,'eyebrow'),el('h3',v.name+' · '+v.place),el('p',v.description),el('p',v.practical));
-    const nearby=C.visible(data(v.region)?.vessels||[],'all').filter(ship=>C.distance(v,ship)<=5),activity=el('div',undefined,'local-activity');
+    const nearby=C.visible(data(v.region)?.vessels||[],v.region).filter(ship=>C.distance(v,ship)<=5),activity=el('div',undefined,'local-activity');
     const checked=!errors.has(v.region)&&data(v.region)?.regions?.some(r=>r.id===v.region&&r.state!=='unavailable');
     activity.append(el('strong',nearby.length?nearby.length+' recent report'+(nearby.length===1?'':'s')+' within about 5 km':!checked?'Check this region for recent signals':'No fresh reports received within about 5 km'));
-    activity.append(el('p',nearby.length?nearby.map(x=>x.name||x.mmsi).join(' · ')+'. Proximity does not establish a lock arrival or visibility from this spot.':'The river does not promise an encore on our timetable. Check the official order of turn before timing your visit; gaps in radio coverage can leave passing ships unreported.'));panel.append(activity,el('p',v.fallback),el('p',v.access));
+    activity.append(el('p',nearby.length?nearby.map(x=>x.name||x.mmsi).join(' · ')+'. Proximity does not establish a lock arrival or visibility from this spot.':'Check the official list before you head out. Gaps in reception can hide passing ships.'));panel.append(activity,el('p',v.fallback),el('p',v.access));
     if(location)panel.append(el('p',C.distance(location,v).toFixed(0)+' km straight-line distance from your location. Check road directions; this is not driving distance.','fine'));
-    const links=el('div',undefined,'link-row');links.append(a('Google Maps directions ↗',directions(v)),a('Official access & visitor information ↗',v.source));
+    const links=el('div',undefined,'link-row');links.append(a(lockById.get(v.lock).shortName+' lock times ↗',C.orderLink(D.officialQueue,lockById.get(v.lock))),a('Google Maps directions ↗',directions(v)),a('Official access & visitor information ↗',v.source));
     if(v.detailUrl&&window.location.pathname!==v.detailUrl){const link=el('a','Full Eisenhower Lock visiting guide →');link.href=v.detailUrl;links.append(link);}
     const explore=el('button','Check ships in this region','button secondary');explore.type='button';explore.addEventListener('click',()=>{setRegion(v.region,true);showShipWatch();});links.append(explore);panel.append(links);restoreFocus(panel,focused);renderViewMarkers();
   }
@@ -719,9 +727,9 @@
       }
     }
   }
-  const deck=document.querySelector?.('.hero img');
+  const deck=document.querySelector?.('#river-detail figure img');
   if(deck){
-    const hideFailedPhoto=()=>{deck.closest('.hero').classList.add('no-photo');};
+    const hideFailedPhoto=()=>{deck.closest('figure').hidden=true;};
     deck.addEventListener('error',hideFailedPhoto);
     if(deck.complete&&!deck.naturalWidth)hideFailedPhoto();
   }
@@ -732,13 +740,26 @@
       else chooseLock(b.dataset.watchLock,true);
     });
   }
+  updateBoard=window.SeawayBoard?.attach({
+    D,C,read:data,age,
+    unavailable:id=>errors.has(id)||(errors.has('all')&&data(id)===cache.get('all')),
+    busy:id=>loading&&(region==='all'||region===id),
+    visit:id=>chooseView(id,true),
+    select:id=>{
+      if(id){chooseLock(id,true);return;}
+      if(!watchLock)return;
+      watchLock=null;
+      if(region!=='all')setRegion('all',true);
+      else{writeURL(true);render();}
+    }
+  });
   $('regionSelect').addEventListener('change',e=>setRegion(e.target.value,true));
   $('refreshReports').addEventListener('click',()=>{track('refresh','manual');void loadReports();});
   $('resetMap').addEventListener('click',showEntireSeaway);
   $('shipSearch').addEventListener('input',applyShipFilters);$('vesselKind').addEventListener('change',applyShipFilters);
   document.querySelectorAll('[data-viewpoint]').forEach(b=>b.addEventListener('click',()=>chooseView(b.dataset.viewpoint)));
   document.querySelectorAll('[data-lock]').forEach(b=>b.addEventListener('click',()=>chooseLock(b.dataset.lock,true)));
-  $('viewingSide').addEventListener('change',()=>{renderView();if($('mapSelection').dataset.selection==='view')resetMapSelection();writeURL(true);});
+  $('viewingSide').addEventListener('change',()=>{renderView();updateLockWatch();if($('mapSelection').dataset.selection==='view')resetMapSelection();writeURL(true);});
   $('locateMe').addEventListener('click',()=>{
     const status=$('locationMessage');if(!navigator.geolocation){status.textContent='Location is unavailable in this browser. Choose a river region above.';return;}
     status.textContent='Finding your nearest researched stretch. Your coordinates stay in this browser.';

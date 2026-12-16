@@ -205,6 +205,8 @@ Record one sentence: visitor/owner goal, actual tool/owning repo, task mode and 
 | SKILL GOVERNANCE | skill-eval, inventory, lint, paired behavioral evaluation | Activation by declaration or wholesale skill rewrites |
 | RELEASE | Existing exact-head CI and owner release contract; explicit merge approval required | New design scope, red-gate bypass, conflating merge with deployment |
 
+For new visitor tools and substantial redesigns use the [tool design workflow](TOOL_DESIGN_WORKFLOW.md) for evidence, owner interview, private specification, interactive HTML, agent handoff and iteration within the existing execution loop.
+
 For substantial new visitor tools or reworks, Experience Investment and Experience OS lead; return-visit-design is the existing additional lens. For substantial existing-tool investment, use Foundry improve/assess/prove; small changes use the lighter proof in **Proportionality** below. For analytical work, follow Python Intelligence OS, even when the correct implementation is JavaScript or precomputed data. For a credible C++ or WASM computational challenger, evaluate `cpp-wasm-engineering` as a supporting candidate; benchmark before migration and retain domain-science authority. Significant changed interfaces require Playwright; add relevant web-quality checks. Plain-voice is for copy, not a factual rewrite. A request for "all skills" means screen the catalog for relevance, not execute every skill. Explicit-only tools remain explicit-only. Candidate intelligence skills may inform research but must not be claimed validated or adopted without their existing behavioral gates.
 
 ### Proportionality: size the process to the change

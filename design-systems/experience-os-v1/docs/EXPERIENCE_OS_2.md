@@ -6,6 +6,8 @@ Create products that people immediately understand, use, enjoy, remember, trust,
 
 ## Activation and work order
 **Merge gates (owner decision 2026-12-13):** steps 2, 3 and 5 below (external research and comparisons, three concepts, scored creative acceptance and first-screen assessment) are design aids, not merge gates. See AGENTS.md section 0b.
+For new tools and substantial redesigns, run the [tool design workflow](../../../docs/TOOL_DESIGN_WORKFLOW.md) inside the steps below. Test the visitor’s actual decision and the local identity in interactive HTML before implementation.
+
 Automatically activate for new tools, substantial redesigns and meaningful changed visitor journeys, even if the owner does not name this OS. Follow change-intake, ownership and proportionality first. Small fixes retain relevant existing gates. Use Experience Investment and Foundry for the full creative cycle; choose only relevant supporting skills. No paid services or infrastructure changes without permission. No direct main push, automatic merge or weakened CI.
 1. Observe the rendered baseline on phone and desktop, define the visitor's decision, useful fallback, actual source semantics and a measurable task.
 2. Research at least two directly relevant external experiences, with dated primary links and actual interface evidence; compare two closest internal products for meaningful differentiation. Learn principles, not layouts.
