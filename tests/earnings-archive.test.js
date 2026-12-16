@@ -186,7 +186,9 @@ test("production POST offers one fixed aggregate profile behind the existing col
       assert.equal(opts.redirect,"error");
       assert.equal(opts.headers.authorization,"Bearer fixture-access");
       assert.equal(url.searchParams.get("reportingTimeZone"),"GOOGLE_TIME_ZONE");
-      assert.deepEqual(url.searchParams.getAll("filters"),["OWNED_SITE_DOMAIN_NAME==chrisizworski.com"]);
+      const filters=["OWNED_SITE_DOMAIN_NAME==chrisizworski.com"];
+      if (url.searchParams.get("dimensions")==="PAGE_URL") filters.push("PRODUCT_CODE==AFC");
+      assert.deepEqual(url.searchParams.getAll("filters"),filters);
       assert.equal(url.searchParams.get("currencyCode"),"USD");
     }
     const {current28,prior28}=res.body.windows;
