@@ -98,9 +98,10 @@
     el.setAttribute('data-js', '');
     const list = el.querySelector('[data-rsw-list]'), status = el.querySelector('[data-rsw-status]');
     const tabs = Array.from(el.querySelectorAll('[data-rsw-view]'));
+    const stops = Array.from(el.querySelectorAll('[data-rsw-stop]'));
     const first = tabs[0] && tabs[0].dataset.rswView;
     const asked = new URL(root.location.href).searchParams.get('view');
-    let view = model.viewpoints[asked] ? asked : first;
+    let view = tabs.some(t => t.dataset.rswView === asked) && model.viewpoints[asked] ? asked : first;
     const maxAge = Number(el.dataset.maxReportAgeMin);
     const ageOpts = Number.isFinite(maxAge) && maxAge > 0 ? { maxReportAgeMin: maxAge } : null;
     const fresh = (r, nowMs) => !ageOpts || nowMs - r.reportSeen <= ageOpts.maxReportAgeMin * 60000;
@@ -109,6 +110,7 @@
     const emit = (type, detail) => { if (type === 'rsw:data') el.rswData = detail; try { el.dispatchEvent(new root.CustomEvent(type, { detail })); } catch (_) { /* map is optional */ } };
     function paint() {
       tabs.forEach(t => t.setAttribute('aria-pressed', String(t.dataset.rswView === view)));
+      stops.forEach(stop => { stop.hidden = stop.dataset.rswStop !== view; });
       el.setAttribute('data-view', view);
       emit('rsw:view', { view });
       if (!latest) return;

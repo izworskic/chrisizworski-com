@@ -65,3 +65,34 @@ test('ship markers use the Welland Canal freighter silhouette, mirrored for west
   assert.match(css, /\.rsw-ship-marker\.is-stopped \.ship-hull[^{]*\{fill:#8a6a42\}/);
   assert.match(mapJs, /soonest/, 'auto-framing follows only the next forecast ship');
 });
+
+test('the five towns keep their own riverbank and camera choices, including an explicit fallback', () => {
+  const stops = [...html.matchAll(/data-rsw-stop="([^"]+)" hidden>([\s\S]*?)\n    <\/div>/g)];
+  const expected = {
+    'port-huron': '#cam-port-huron',
+    marysville: '#rswCamsTitle',
+    'st-clair': '#cam-st-clair',
+    'marine-city': 'https://streamtimelive.com/marine-city/',
+    algonac: 'https://streamtimelive.com/algonac/'
+  };
+  assert.deepEqual(stops.map(m => m[1]), Object.keys(expected));
+  for (const [, id, body] of stops) {
+    const hrefs = [...body.matchAll(/href="([^"]+)"/g)].map(m => m[1]);
+    assert.equal(hrefs.length, 2);
+    assert.equal(hrefs[0], expected[id]);
+    assert.match(hrefs[1], /^https:\/\/www\.google\.com\/maps\/search\//);
+    assert.ok(html.includes('href="' + hrefs[1] + '" target="_blank" rel="noopener noreferrer" data-spot-google="' + id + '"'));
+    if (id === 'marysville') assert.match(body, /Cams in other towns/);
+  }
+});
+
+test('off-site ship cams have no-JS links without new embeds, tracking pixels or map coordinates', () => {
+  const section = html.split('id="rswCamsTitle"')[1].split('</section>')[0];
+  for (const id of ['marine-city', 'algonac']) {
+    assert.ok(section.includes('href="https://streamtimelive.com/' + id + '/" target="_blank" rel="noopener noreferrer"'));
+    assert.ok(section.includes('data-track-tool="rsw-cam-' + id + '"'));
+  }
+  assert.doesNotMatch(html, /src="[^"]*streamtimelive|marine-city-hometown|<iframe/i);
+  const mapped = JSON.parse(html.match(/id="rswCams">(.+?)<\/script>/)[1]);
+  assert.deepEqual(mapped.map(cam => cam.id), cams.pages['st-clair-river-ships'].map(cam => cam.id));
+});
