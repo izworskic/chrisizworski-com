@@ -11,6 +11,40 @@ const { fullMoons } = require('../public/assets/moon-core');
 const window = { startDate: '2026-11-15', endDate: '2026-12-12' };
 const w = { start: window.startDate, end: window.endDate };
 const now = Date.parse('2026-12-15T23:00:00Z');
+
+test('unranked and held links cannot create ordinary exposure or open events', () => {
+  const fired = [], hooks = {};
+  const feature = {
+    dataset: { trackTool: slugs.bridge, story: 'bridge' },
+    classList: { contains: key => key === 'hf-feature' },
+    addEventListener(name, fn) { hooks[name] = fn; },
+    closest() { return this; },
+    getBoundingClientRect() { return { top: 0, left: 0, width: 300, height: 200, bottom: 200, right: 300 }; }
+  };
+  const cover = { ...feature, querySelectorAll: () => [feature], querySelector: () => feature };
+  const document = { querySelector: () => cover, addEventListener() {} };
+  class IntersectionObserver { observe() {} }
+  const window = { homeEdition: { slugs }, IntersectionObserver,
+    gtag: (_, name, params) => fired.push([name, params.content_id]) };
+  const source = require('node:fs').readFileSync(require.resolve('../public/assets/home-response'), 'utf8');
+  require('node:vm').runInNewContext(source, { window, document, IntersectionObserver,
+    innerHeight: 800, innerWidth: 390, clearTimeout() {}, setTimeout(fn) { fn(); } });
+  const open = () => hooks.click({ type: 'click', isTrusted: true, target: feature });
+  open();
+  assert.deepEqual(fired, []);
+  feature.dataset.report = 'true';
+  hooks.edition();
+  feature.dataset.report = 'held';
+  hooks.edition();
+  open();
+  assert.deepEqual(fired, [['home_story_view', 'report-cover.bridge']]);
+  feature.dataset.report = 'false';
+  hooks.edition();
+  open();
+  open();
+  assert.deepEqual(fired.slice(1), [['home_story_view', 'cover.bridge'], ['home_story_open', 'cover.bridge']]);
+});
+
 // Synthetic events only. Test both complete pairs and broken/missing observations.
 function data() {
   const rows = [];

@@ -26,6 +26,8 @@
     const state = states.get(link);
     clearTimeout(state.timer);
     state.key = null;
+    // Skip the unranked initial fallback and expired reports held by focus.
+    if (!['true', 'false'].includes(link.dataset.report)) return;
     const id = link.dataset.story;
     if (!Object.hasOwn(window.homeEdition.slugs, id) || link.dataset.trackTool !== window.homeEdition.slugs[id]) return;
     const placement = link.classList.contains('hf-feature') ? 'cover' : 'pick';

@@ -1,7 +1,7 @@
 ### 2026-12-15 | G-008 Local homepage stories and reader response
 
 - Show a place, observation and time when a report supports it. Keep the cover and three related links, with a daily discovery choice among timely topics. The portfolio now spans 32 choices. Moon dates use the existing astronomy calculations for Michigan. Keep the biography, publications, name metadata, structured data and ad settings fixed.
-- Compare opens with visible choices in the same position type. Live reports have separate event keys and cannot train the ordinary rotation. The optional private GA4 report uses the existing finalized 28-day window. Small, incomplete and stale samples have no influence. Only editorial picks and the calendar slot leave the server.
+- Compare opens with visible choices in the same position type. Live reports have separate event keys and cannot train the ordinary rotation. Exclude unranked fallback links and expired reports held by keyboard or pointer focus until a fresh selection. The optional private GA4 report uses the existing finalized 28-day window. Small, incomplete and stale samples have no influence. Only editorial picks and the calendar slot leave the server.
 - After 7, 28 and 56 complete days, check view and open event coverage, then compare like weekdays and seasons by placement. Check onward visits and exact-URL branded search separately. Keep raw metrics private. Incremental clicks and earnings are NOT MEASURED.
 
 ### 2026-12-15 | G-008 Michigan homepage rotation

@@ -217,12 +217,12 @@
     packets: ['/assets/garden-notebook/seed-packets.webp', 'Freighter View Farms · Chris Izworski'],
     dark: twilight, moon: twilight,
     trout: ['/assets/michigan-rivers/au-sable-holy-water.jpg', 'Au Sable · Wikimedia Commons'],
-    birds: ['/assets/search/chris-izworski-birding.jpg', 'Great Lakes birding · Site archive'],
+    birds: ['/assets/michigan-coastal-drives/m134-les-cheneaux-islands-byway.jpg', 'Les Cheneaux · Kate Ter Haar / CC BY 2.0', 'birds'],
     falls: ['/assets/michigan-coastal-drives/m123-tahquamenon-scenic-byway.jpg', 'Tahquamenon Falls · USFWS'],
     island: ['/assets/search/mackinac-bridge-live.jpg', 'Straits of Mackinac · Tammy Sue'],
     drives: ['/assets/michigan-coastal-drives/m26-brockway-mountain-drive.jpg', 'Copper Harbor · Alan Wilcox'],
     water: ['/assets/beach-report/sleeping-bear-beach-nps.jpg', 'Sleeping Bear Dunes · NPS'],
-    bay: ['/assets/great-lakes-beaches/saginaw-bay-hero.jpg', 'Saginaw Bay · Site archive'],
+    bay: ['/saginaw-river-ship-watch/courage.webp', 'American Courage · USACE archive / CC BY 2.0', 'bay'],
     beacons: ['/assets/michigan-coastal-drives/us23-tawas-point-sunrise-coast.jpg', 'Sturgeon Point · Notorious4life']
   };
 
@@ -320,6 +320,12 @@
       link.dataset.trackTool = slug;
       link.dataset.story = id;
     }
+    function markReport(link, event, busy) {
+      // A retained link only has this position because of the prior report.
+      // After expiry, wait for a real re-ranking before measuring it again.
+      const held = busy && ['true', 'held'].includes(link.dataset.report);
+      link.dataset.report = event ? 'true' : held ? 'held' : 'false';
+    }
     function draw() {
       if (!ready) return;
       clearTimeout(timer);
@@ -349,7 +355,7 @@
           const topic = ids[i + 1];
           const event = events.find(e => e.id === topic && e.until > now);
           destination(link, topic);
-          link.dataset.report = String(Boolean(event));
+          markReport(link, event, false);
           link.replaceChildren(el('strong', null, covers[topic][0]), el('span', null, event?.prompt || prompts[topic]));
         });
       }
@@ -360,10 +366,10 @@
           const topic = link.dataset.story;
           const event = events.find(e => e.id === topic && e.until > now);
           link.querySelector('span').textContent = event?.prompt || prompts[topic];
-          link.dataset.report = String(Boolean(event));
+          markReport(link, event, true);
         });
       }
-      feature.dataset.report = String(Boolean(live));
+      markReport(feature, live, busy);
       feature.dataset.edition = id;
       feature.querySelector('.hf-kicker').textContent = live?.kicker || kicker;
       const title = live?.title || (moon ? 'Full moon on ' + moon.label : question);
