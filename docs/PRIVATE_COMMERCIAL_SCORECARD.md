@@ -2,6 +2,8 @@
 
 For authorized Search Console, GA4 and AdSense work, follow [the private archive instructions](../AGENTS.md#private-growth-data-for-agents). Agent access to the site totals is separate from the optional dashboard features documented below. Keep all real measurements private.
 
+For a new tool or substantial redesign, carry the decision and source limitations into the private spec in the [tool design workflow](TOOL_DESIGN_WORKFLOW.md). Use only supported revenue dimensions. Keep private measurements out of public handoffs.
+
 Pilot scope: shipping registry canonical owners, plus the White Christmas hub and forecast. Report each page independently. Compare finalized consecutive equal-length search windows; missing or truncated rows are not zero. GA4 page sessions are not unique visitors across pages. Report returning-user counts only when measured, rates only with an adequate denominator. Distinguish tool handoff event counts from unique sessions and exclude official-source links from owned-tool engagement. Report revenue only from AdSense page attribution, with site totals kept separate. Operational acceptance is independently sourced from Sentinel, not inferred from analytics status. Missing, stale, mismatched or unavailable evidence is explicit. No causal uplift claims.
 
 ## Native GA4 enrichment
