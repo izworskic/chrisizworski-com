@@ -186,8 +186,9 @@ test("production POST offers one fixed aggregate profile behind the existing col
       assert.equal(opts.redirect,"error");
       assert.equal(opts.headers.authorization,"Bearer fixture-access");
       assert.equal(url.searchParams.get("reportingTimeZone"),"GOOGLE_TIME_ZONE");
-      const filters=["OWNED_SITE_DOMAIN_NAME==chrisizworski.com"];
-      if (url.searchParams.get("dimensions")==="PAGE_URL") filters.push("PRODUCT_CODE==AFC");
+      const filters=url.searchParams.get("dimensions")==="PAGE_URL"
+        ? ["DOMAIN_NAME==chrisizworski.com","PRODUCT_CODE==AFC"]
+        : ["OWNED_SITE_DOMAIN_NAME==chrisizworski.com"];
       assert.deepEqual(url.searchParams.getAll("filters"),filters);
       assert.equal(url.searchParams.get("currencyCode"),"USD");
     }
@@ -247,7 +248,7 @@ test("a rejected page window stays unavailable beside a separately dated compari
   assert.equal(current28.pageSample.visibility.status,"reported");
   assert.equal(prior28.pageSample,undefined);
   for (const {url} of calls.filter(c=>c.url.searchParams.get("dimensions")==="PAGE_URL"))
-    assert.deepEqual(url.searchParams.getAll("filters"),["OWNED_SITE_DOMAIN_NAME==chrisizworski.com","PRODUCT_CODE==AFC"]);
+    assert.deepEqual(url.searchParams.getAll("filters"),["DOMAIN_NAME==chrisizworski.com","PRODUCT_CODE==AFC"]);
   assert.doesNotMatch(JSON.stringify(result),/fixture|https:|Bearer|pub-/);
 });
 
@@ -261,9 +262,62 @@ test("no fallback for disabled, quota, permission or obsolete windows and no raw
     const result=await archiveAdvertising(days,{env:{...env,GROWTH_ADSENSE_PAGE_BREAKDOWN:off?"off":"on"},now,fetchImpl});
     const {current28,prior28}=result.windows;
     assert.equal(prior28.pageSample,undefined);
-    if (code===400) assert.deepEqual(current28.pageSample.pages,{status:"unavailable",reason:"request_rejected"});
+    if (code===400) {
+      assert.deepEqual(current28.pageSample.pages,{status:"unavailable",reason:"request_rejected"});
+      assert.equal(calls.filter(c=>c.url.searchParams.get("dimensions")==="PAGE_URL").length,8);
+    }
     else assert.equal(current28.pageSample,undefined);
     if(!code)assert.equal(calls.filter(c=>c.url.searchParams.get("dimensions")==="PAGE_URL").length,0);
     assert.doesNotMatch(JSON.stringify(result),/fixture|Bearer|pub-|https:/);
+  }
+});
+
+test("repeated page rejection retries a closed HTTPS cohort, preserves AFC and validates results",async()=>{
+  const {archiveAdvertising}=await import("../lib/growth/auto-ingest.mjs");
+  const now=new Date("2026-12-16T12:00:00Z");
+  for (const second of [400,403,429]) {
+    const calls=[];
+    const fetchImpl=adGoogle(calls,(r,q)=>{
+      if (q.get("dimensions")!=="PAGE_URL" || q.get("filters").startsWith("PAGE_URL==")) return r;
+      return Response.json({error:"fixture-private"},{status:q.getAll("metrics").includes("ACTIVE_VIEW_TIME")?400:second});
+    });
+    const result=await archiveAdvertising(58,{env,now,fetchImpl});
+    const page=calls.map(c=>c.url.searchParams).filter(q=>q.get("dimensions")==="PAGE_URL");
+    assert.equal(page.length,second===400?3:2);
+    for (const q of page) {
+      const filters=q.getAll("filters");
+      assert.equal(filters.length,2);
+      assert.equal(filters[1],"PRODUCT_CODE==AFC");
+      if (q!==page[2]) assert.equal(filters[0],"DOMAIN_NAME==chrisizworski.com");
+      else {
+        const urls=filters[0].split(",");
+        assert.ok(urls.includes("PAGE_URL==https://chrisizworski.com/soo-locks/"));
+        assert.ok(urls.length<=64 && urls.every(u=>/^PAGE_URL==https:\/\/chrisizworski\.com\/(?:[a-z0-9-]+\/)+$/.test(u)));
+        assert.deepEqual(q.getAll("metrics"),page[0].getAll("metrics"));
+      }
+    }
+    const pages=result.windows.current28.reports.pages;
+    if(second===400) assert.deepEqual(pages.rows.map(row=>row.key),["/soo-locks/"]);
+    else assert.equal(pages.reason,second===403?"permission":"rate_limit");
+    assert.doesNotMatch(JSON.stringify(result),/fixture|https:|Bearer|pub-/);
+  }
+});
+
+test("an exact URL retry stops both windows on a transport or authorization failure",async()=>{
+  const {archiveAdvertising}=await import("../lib/growth/auto-ingest.mjs");
+  for (const status of [401,403,429,503,null]) {
+    const calls=[];
+    const fetchImpl=adGoogle(calls,(r,q)=>{
+      if (q.get("dimensions")!=="PAGE_URL") return r;
+      if (!q.get("filters").startsWith("PAGE_URL==")) return Response.json({},{status:400});
+      if (status===null) throw new Error("fixture-private");
+      return Response.json({error:"fixture-private"},{status});
+    });
+    const {windows}=await archiveAdvertising(58,{env,now:new Date("2026-12-16T12:00:00Z"),fetchImpl});
+    assert.equal(calls.filter(c=>c.url.searchParams.get("dimensions")==="PAGE_URL").length,3);
+    assert.equal(windows.current28.pageSample,undefined);
+    assert.equal(windows.current28.reports.pages.reason,
+      status===429?"rate_limit":[401,403].includes(status)?"permission":"unavailable");
+    assert.doesNotMatch(JSON.stringify(windows),/fixture-private/);
   }
 });
