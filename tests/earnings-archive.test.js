@@ -321,3 +321,58 @@ test("an exact URL retry stops both windows on a transport or authorization fail
     assert.doesNotMatch(JSON.stringify(windows),/fixture-private/);
   }
 });
+
+test("missing page rows and count with validated headers means no evidence, never a zero",async()=>{
+  const {archiveAdvertising}=await import("../lib/growth/auto-ingest.mjs");
+  for (const empty of [undefined,[]]) {
+    const calls=[];
+    const fetchImpl=adGoogle(calls,(r,q)=>{
+      if (["PAGE_URL","AD_FORMAT_CODE"].includes(q.get("dimensions"))) {
+        delete r.totalMatchedRows;
+        r.rows=empty;
+      }
+      return r;
+    });
+    const {windows}=await archiveAdvertising(58,{env,now:new Date("2026-12-16T12:00:00Z"),fetchImpl});
+    assert.deepEqual(windows.current28.reports.pages,{status:"empty"});
+    assert.deepEqual(windows.current28.reports.formats,{status:"unavailable"});
+    assert.equal(windows.current28.pageSample,undefined);
+    assert.equal(calls.filter(c=>c.url.searchParams.get("dimensions")==="PAGE_URL").length,1);
+  }
+});
+
+test("reject all incomplete rows and require independently validated URL scope or dated sample",async()=>{
+  const {archiveAdvertising}=await import("../lib/growth/auto-ingest.mjs");
+  for (const recovery of ["cohort","sample","never","denied"]) {
+    const calls=[];
+    const fetchImpl=adGoogle(calls,(r,q)=>{
+      if (q.get("dimensions")!=="PAGE_URL") return r;
+      const exact=q.get("filters").startsWith("PAGE_URL==");
+      if (exact && recovery==="denied") return Response.json({},{status:403});
+      if ((recovery==="cohort" && exact) || (recovery==="sample" && r.startDate.day===23)) return r;
+      r.rows[0].cells[1].value="98765.4321";
+      if (exact) r.totalMatchedRows="17";
+      else delete r.totalMatchedRows;
+      return r;
+    });
+    const {windows}=await archiveAdvertising(58,{env,now:new Date("2026-12-16T12:00:00Z"),fetchImpl});
+    const {reports,pageSample}=windows.current28;
+    assert.doesNotMatch(JSON.stringify(windows),/98765\.4321|fixture|https:/);
+    assert.ok(calls.filter(c=>c.url.searchParams.get("dimensions")==="PAGE_URL").length<=4);
+    if (recovery==="cohort") {
+      assert.equal(reports.pages.rows[0].ESTIMATED_EARNINGS,"1.20");
+      assert.equal(pageSample,undefined);
+    } else if (recovery==="denied") {
+      assert.deepEqual(reports.pages,{status:"unavailable",reason:"permission"});
+      assert.equal(pageSample,undefined);
+    } else {
+      assert.deepEqual(reports.pages,{status:"unavailable",reason:"row_count"});
+      assert.equal(pageSample.startDate,"2026-11-23");
+      assert.equal(pageSample.endDate,"2026-12-13");
+      if (recovery==="sample") {
+        assert.equal(pageSample.pages.rows[0].ESTIMATED_EARNINGS,"1.20");
+        assert.equal(pageSample.visibility.status,"reported");
+      } else assert.deepEqual(pageSample.pages,{status:"unavailable",reason:"row_count"});
+    }
+  }
+});
