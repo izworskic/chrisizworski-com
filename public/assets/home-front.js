@@ -623,6 +623,7 @@
 
   function initMenu() {
     var button = document.querySelector('.hf-menu');
+    if (!button) return; // The built site uses native disclosure navigation.
     var header = button.closest('header');
     var nav = document.getElementById('home-nav');
     function toggle(open) {
