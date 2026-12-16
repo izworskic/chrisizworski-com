@@ -1,3 +1,9 @@
+### 2026-12-16 | Page report product filter
+
+- #2393 merged and deployed. The first private AdSense collection reconciled site totals, formats and devices. URL detail was unavailable. No GSC analysis or ad changes. Older GA4 backfill errors remain separate from this report.
+- Follow-up branch limits the optional page breakdown to AdSense for Content without changing the owned-site filter or rejecting fewer warnings. No verified page result on this branch.
+- Next action after approved release is to verify the private page group in a fresh collection.
+
 ### 2026-12-16 | Managed advertising research and visitor checks
 
 - IMPLEMENT on a review branch. The existing private collector can request a fixed additional AdSense report. Experience OS 2.1 adds task observations for placement proposals. Public layout, tags, ad settings, identity and search surfaces remain unchanged.
