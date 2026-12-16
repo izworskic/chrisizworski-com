@@ -77,16 +77,16 @@ test('both canonical ship maps load type module BEFORE the map and ship popup he
  for(const slug of ['st-lawrence-seaway','eisenhower-lock']){
   const html=fs.readFileSync('public/'+slug+'/index.html','utf8');
   const icon=html.indexOf('/assets/seaway-vessel-icons.js?v=20261108a');
-  const map=html.indexOf('/assets/seaway.js?v=20261108i');
+  const map=html.indexOf('/assets/seaway.js?v=20261215a');
   const photo=html.indexOf('/assets/seaway-popup-photos.js?v=20261108f');
   assert.ok(icon>=0&&map>icon&&photo>=0&&map>photo,slug+' should load type icons and photo helper before map renderer');
-  assert.match(html,/\/assets\/seaway\.css\?v=20261108i/);
+  assert.match(html,/\/assets\/seaway\.css\?v=20261215a/);
   assert.match(html,/rel="canonical"/);
  }
  for(const path of ['scripts/generate-seaway.mjs','scripts/enhance-seaway-journey.mjs']){
   const s=fs.readFileSync(path,'utf8');
-  assert.match(s,/seaway\.js\?v=20261108i/);
-  assert.match(s,/seaway\.css\?v=20261108i/);
+  assert.match(s,/seaway\.js\?v=20261215a/);
+  assert.match(s,/seaway\.css\?v=20261215a/);
  }
  assert.match(fs.readFileSync('scripts/generate-seaway.mjs','utf8'),/seaway-vessel-icons\.js\?v=20261108a/);
 });

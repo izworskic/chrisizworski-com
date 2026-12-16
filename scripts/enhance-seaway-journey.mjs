@@ -21,15 +21,17 @@ const summaries={
 };
 const steps=places.regions.map((r,i)=>'<li><a class="journey-stop" data-journey-region="'+esc(r.id)+'" href="?region='+encodeURIComponent(r.id)+'#ship-watch"><span class="journey-step">0'+(i+1)+'</span><strong>'+esc(r.name)+'</strong><span class="journey-summary">'+esc(summaries[r.id])+'</span><span class="journey-live" data-region-count="'+esc(r.id)+'">Check recent reports →</span></a></li>').join('');
 const journey='<section id="journey" class="journey-primer" aria-labelledby="journey-title">'+
-'<p class="eyebrow">Five river chapters · one connected voyage</p><h2 id="journey-title">Where is the ship in its journey?</h2>'+
+'<p class="eyebrow">Five river chapters · Follow the voyage</p><h2 id="journey-title">Where is the ship in its journey?</h2>'+
 '<p>Follow the five stretches between Montreal and Lake Ontario and the <strong>seven locks</strong> connecting them. A ship report shows where a receiver heard the vessel, not the vessel\'s entire itinerary. Pick a chapter to examine its recent signals, explore a lock, or find a documented public watching place.</p>'+
 '<nav aria-label="Follow the river from Montreal to Lake Ontario"><ol class="journey-rail">'+steps+'</ol></nav>'+
 '<p class="journey-next">Looking for a close-up? <a href="/eisenhower-lock/">Visit Eisenhower Lock</a> or <a href="#viewing-plan">choose a verified public viewpoint</a>. Follow the passage west into the <a href="/welland-canal/">Welland Canal</a>, the <a href="/soo-locks/">Soo Locks</a> and the <a href="/great-lakes-freighter-tracking/">Great Lakes ship tracker</a>.</p>'+
 '<p class="fine">This interactive map covers the Montreal–Lake Ontario section, not the entire Great Lakes–St. Lawrence system. Map regions and lock markers are not verified public entrances. All live positions depend on participating AIS receivers.</p></section>';
 
-replaceOnce('<div class="wrap"><section class="station" id="ship-watch"','<div class="wrap">'+journey+'<section class="station" id="ship-watch"');
-replaceOnce('<div class="link-row"><a href="#ship-watch">Find ships & viewing spots ↓</a><a href="#lock-lab">Explore a lock ↓</a></div>',
-'<div class="link-row"><a href="#ship-watch">Find recent ships ↓</a><a href="#viewing-plan">Choose a shore viewpoint ↓</a><a href="#journey">Follow the voyage ↓</a></div>');
+// Keep the map first even after the downstream discovery pass.
+const upperRiver='<p class="field-note" data-tis-discovery><strong>Watching from the Thousand Islands?</strong> <a href="/thousand-islands-ships/">Check passage windows for Boldt Castle and Clayton</a>, tested on 2025 passages.</p>';
+const rideau=`<p class="field-note"><strong>Exploring Ontario’s historic canals?</strong> <a href="/rideau-canal/">Plan Rideau Canal locks, village stops and paddling journeys</a>, separate from the commercial St. Lawrence Seaway.</p>`;
+replaceOnce('<section class="editorial" id="visit">',journey+upperRiver+'<section class="editorial" id="visit">');
+replaceOnce('<section class="method-note">',rideau+'<section class="method-note">');
 // Metadata is generated once from data/seaway/search-surface.json, never rewritten here.
 const searchSurface=JSON.parse(fs.readFileSync('data/seaway/search-surface.json','utf8'));
 const hubSeo=searchSurface['st-lawrence-seaway'];
@@ -38,9 +40,6 @@ if(!html.includes('<title>'+esc(hubSeo.title)+'</title>') ||
    !html.includes('"dateModified":"'+hubSeo.dateModified+'"')) {
   throw new Error('Seaway journey search metadata drift from canonical source');
 }
-replaceOnce('Follow the ships. Understand the journey.','Follow the voyage, one river chapter at a time.');
-replaceOnce('How does a floating ship climb inland? One roomful of water at a time. Follow recent ship reports, choose a public place to watch, then try the lock model to see how gates, valves and gravity turn a river journey into a staircase.',
-'Where was that freighter last reported? Which locks connect it to the Great Lakes? Where can you legally watch from shore? Explore the Montreal–Lake Ontario passage, then follow the voyage into Welland and beyond. Recent AIS positions are observations, not promised arrival times.');
 // Assets keep their version in scripts/generate-seaway.mjs for both canonical pages.
 if(!html.includes('id="journey"')||!html.includes('data-region-count="massena"'))throw new Error('Seaway journey enhancement not generated');
 // Python Intelligence OS: read a versioned and independently checked BTS
@@ -66,7 +65,7 @@ const monthRows=fieldbook.months.map(m=>'<tr><th scope="row">'+esc(m.name)+'</th
     (m.minimum===null?'Not reported':m.minimum+'–'+m.maximum)+'</td><td>'+
     m.sampleCount+'/'+fieldbook.years.length+'</td></tr>').join('');
 const seasonalDesk='<section class="editorial seaway-seasonal-desk" id="seaway-seasonal-lens" aria-labelledby="seaway-seasonal-title">'+
-'<p class="eyebrow">The seasonal passage · Python-checked historical fieldbook</p>'+
+'<p class="eyebrow">Shipping history · 2022–2024</p>'+
 '<h2 id="seaway-seasonal-title">When has the Seaway been busiest?</h2>'+
 '<p>Visitors planning a trip have two clocks: monthly shipping activity and whether a public viewing area is accessible. Choose a month to compare <strong>observed monthly system-wide vessel transits from 2022–2024</strong>. The range shows how much those years differed. This is not a prediction of ships at an individual lock or a recommended visit date.</p>'+
 '<div class="seasonal-months" role="group" aria-label="Choose a calendar month for historical shipping patterns">'+monthButtons+'</div>'+
@@ -81,7 +80,7 @@ const seasonalDesk='<section class="editorial seaway-seasonal-desk" id="seaway-s
 replaceOnce('<section class="editorial resources">',seasonalDesk+'<section class="editorial resources">');
 
 // Keep the measurement script next to the Seaway UI, without a new data API.
-const funnelAnchor='<script defer src="/assets/seaway.js?v=20261108i"></script>';
+const funnelAnchor='<script defer src="/assets/seaway.js?v=20261215a"></script>';
 replaceOnce(funnelAnchor,funnelAnchor+'<script defer src="/assets/seaway-seasonal-funnel.js?v=20261105a"></script>');
 // Experience Foundry pilot 02: a selected-vessel passage desk directly below
 // the map + ship list. The panel stays hidden until a real AIS report is chosen.
@@ -94,9 +93,9 @@ const followFreighter='<section class="follow-panel" id="followFreighter" aria-l
 '<div id="followFreighterContent"></div></section>';
 replaceOnce('<div id="regionReports" class="region-reports"',followFreighter+'<div id="regionReports" class="region-reports"');
 replaceOnce('<p id="shipAttribution" class="fine">','<button id="followSelectedShip" type="button" class="button follow-list-button" aria-controls="followFreighter" hidden>Follow the selected ship\'s journey ↓</button><p id="shipAttribution" class="fine">');
-replaceOnce('<link rel="stylesheet" href="/assets/seaway.css?v=20261108i">','<link rel="stylesheet" href="/assets/seaway.css?v=20261108i"><link rel="stylesheet" href="/assets/seaway-follow.css?v=20261108a">');
+replaceOnce('<link rel="stylesheet" href="/assets/seaway.css?v=20261215a">','<link rel="stylesheet" href="/assets/seaway.css?v=20261215a"><link rel="stylesheet" href="/assets/seaway-follow.css?v=20261108a">');
 // The follow module loads first, then mounts inside the existing live AIS UI.
-replaceOnce('<script defer src="/assets/seaway.js?v=20261108i"></script>','<script defer src="/assets/seaway-follow.js?v=20261108a"></script><script defer src="/assets/seaway.js?v=20261108i"></script>');
+replaceOnce('<script defer src="/assets/seaway.js?v=20261215a"></script>','<script defer src="/assets/seaway-follow.js?v=20261108a"></script><script defer src="/assets/seaway.js?v=20261215a"></script>');
 if(!html.includes('id="followFreighter"')||!html.includes('aria-controls="followFreighter"'))throw new Error('Follow the Freighter generation missing');
 
 fs.writeFileSync(file,html);

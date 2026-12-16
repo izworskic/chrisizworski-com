@@ -19,6 +19,10 @@ function responseFor(scope){
  const now=new Date(),v={mmsi:fakeMode==='photo'?'316009090':'316123456',name:fakeMode==='photo'?'ALGOMA EQUINOX':'TEST VESSEL — NOT REAL',lat:44.978,lon:-74.851,
   speedKnots:5.2,heading:240,course:220,shipType:70,lengthMeters:200,beamMeters:24,seen:new Date(+now-120000).toISOString(),
   regionIds:['massena'],...(shapeCases[fakeMode]||{})};
+ if(fakeMode==='at-lock'){
+   const lock=REFERENCE.locks.find(l=>l.id==='eisenhower');
+   v.lat=lock.lat;v.lon=lock.lon;
+ }
  if(fakeMode==='unavailable')return{status:502,data:{ok:false,state:'unavailable'}};
  const includes=scope==='all'||scope==='massena';
  const vessels=fakeMode==='empty'||!includes?[]:[v];
@@ -107,6 +111,30 @@ async function run(base,browser,width){
  await context.close();
 }
 
+async function verifyLockLabel(base,browser,omitSymbols){
+ const ctx=await browser.newContext({viewport:{width:390,height:844},reducedMotion:'reduce'});
+ try{
+   const page=await ctx.newPage(),errors=[];
+   page.on('pageerror',e=>errors.push(e.message));
+   await page.route('**/*',r=>{
+     const url=r.request().url();
+     return url.startsWith(base)&&!(omitSymbols&&url.includes('seaway-vessel-icons.js'))?r.continue():r.abort();
+   });
+   await page.goto(base+'/eisenhower-lock/');
+   const marker=page.locator('#seawayMap .seaway-ship-marker').first();
+   const number=page.locator('#seawayMap .seaway-lock-marker.is-selected').first();
+   await marker.waitFor({state:'visible',timeout:5000});
+   const ship=await marker.boundingBox(),lock=await number.boundingBox();
+   assert.ok(Math.abs(ship.y+ship.height/2-lock.y-lock.height/2)>(ship.height+lock.height)/2||
+     Math.abs(ship.x+ship.width/2-lock.x-lock.width/2)>(ship.width+lock.width)/2,'the ship cannot cover its lock number');
+   assert.equal(await number.textContent(),'6');
+   await page.locator('#shipSearch').fill('no match');
+   assert.equal(await marker.count(),0);
+   assert.equal(await number.evaluate(n=>n.style.translate),'','label returns to lock when the ship is hidden');
+   assert.deepEqual(errors,[]);
+ }finally{await ctx.close();}
+}
+
 async function verifyVesselIcon(base,browser,mode,kind,size){
  const ctx=await browser.newContext({viewport:{width:390,height:844},reducedMotion:'reduce'});
  const page=await ctx.newPage();
@@ -183,6 +211,9 @@ async function verifyPhoto(base,browser,broken=false){
  try{
   browser=await chromium.launch({executablePath:CHROME,headless:true,args:['--no-sandbox','--disable-dev-shm-usage']});
   for(const width of [360,390,768,1440])await run(base,browser,width);
+  fakeMode='at-lock';
+  await verifyLockLabel(base,browser,false);
+  await verifyLockLabel(base,browser,true);
   fakeMode='empty';
   const ctx=await browser.newContext({viewport:{width:390,height:850}});
   const page=await ctx.newPage();await page.goto(base+'/st-lawrence-seaway/',{waitUntil:'domcontentloaded'});

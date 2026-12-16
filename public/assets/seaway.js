@@ -8,6 +8,7 @@
   const cameraById=new Map((D.cameras||[]).map(c=>[c.id,c]));
   let selectedCamera=D.cameras?.[0]?.id,cameraPlayer=null;
   let region=document.body.dataset.defaultRegion||'all',selectedLock='eisenhower',selectedView='eisenhower-center',selectedShip=null;
+  let watchLock=null, lastReadingKey=null;
   let map=null,shipsLayer=null,requestId=0,loading=true,location=null,playing=false,frameId=null,lastFrame=null,progress=0;
   const svgNS='http://www.w3.org/2000/svg',reduceMotion=matchMedia('(prefers-reduced-motion: reduce)');
   const focusable='a[href],button,[tabindex]';
@@ -47,8 +48,12 @@
   function readURL(){
     const p=new URL(locationHref()).searchParams;
     const r=p.get('region');region=r==='all'||regionById.has(r)?r:document.body.dataset.defaultRegion||'all';
-    selectedLock=lockById.has(p.get('lock'))?p.get('lock'):'eisenhower';
-    selectedView=viewById.has(p.get('view'))?p.get('view'):'eisenhower-center';
+    // The model may have a default lock even while the map covers the whole river.
+    const requested=lockById.get(p.get('lock'))||(!r&&!p.has('lock')&&document.body.dataset.seawayPage==='eisenhower-lock'?lockById.get('eisenhower'):null);
+    if(requested&&!r)region=requested.region;
+    watchLock=requested?.region===region?requested:null;
+    selectedLock=watchLock?.id||'eisenhower';
+    selectedView=watchLock?.viewpoint||(viewById.has(p.get('view'))?p.get('view'):'eisenhower-center');
     selectedShip=/^\d{9}$/.test(p.get('vessel')||'')?p.get('vessel'):null;
     selectedCamera=cameraById.has(p.get('camera'))?p.get('camera'):D.cameras?.[0]?.id;
     cameraPlayer?.select(selectedCamera,{notify:false});
@@ -57,7 +62,7 @@
   }
   function locationHref(){return window.location.href;}
   function writeURL(push=false){
-    const url=new URL(locationHref());url.searchParams.set('region',region);url.searchParams.set('lock',selectedLock);url.searchParams.set('view',selectedView);
+    const url=new URL(locationHref());url.searchParams.set('region',region);if(watchLock)url.searchParams.set('lock',watchLock.id);else url.searchParams.delete('lock');url.searchParams.set('view',selectedView);
     if(selectedShip)url.searchParams.set('vessel',selectedShip);else url.searchParams.delete('vessel');
     if(selectedCamera)url.searchParams.set('camera',selectedCamera);
     url.searchParams.set('side',$('viewingSide').value);
@@ -93,8 +98,8 @@
     const links=[...document.querySelectorAll('[data-journey-region]')];
     if(!links.length)return;
     for(const link of links){
-      const id=link.dataset.journeyRegion,local=cache.get(id),all=cache.get('all');
-      const snapshot=local||all,record=snapshot?.regions?.find(x=>x.id===id);
+      const id=link.dataset.journeyRegion;
+      const snapshot=data(id),record=snapshot?.regions?.find(x=>x.id===id);
       const count=C.visible(snapshot?.vessels||[],id).length,output=link.querySelector('[data-region-count]');
       link.classList.toggle('is-current',region===id);
       if(region===id)link.setAttribute('aria-current','location');else link.removeAttribute('aria-current');
@@ -108,14 +113,89 @@
     if(displayFeet(v.lengthMeters))div.append(el('p','Reported length '+displayFeet(v.lengthMeters)+(displayFeet(v.beamMeters)?' · beam '+displayFeet(v.beamMeters):'')));
     return div;
   }
+  function updateLockWatch(){
+    const strip=$('lockStrip');
+    if(!strip)return;
+    const lock=watchLock, key=lock?.id||(region==='all'?'all':'region-'+region);
+    const title=$('watch-title'), reading=$('lockReading'), actions=$('lockActions');
+    const queue=$('lockQueue'), index=$('orderChoices');
+    if(lastReadingKey!==key){
+      lastReadingKey=key;
+      for(const button of document.querySelectorAll('[data-watch-lock]')){
+        button.setAttribute('aria-pressed',String(button.dataset.watchLock===key));
+      }
+      index.open=false;
+      index.hidden=Boolean(lock);
+      queue.hidden=!lock;
+      actions.replaceChildren();
+      if(lock){
+        queue.href=C.orderLink(D.officialQueue,lock);
+        queue.textContent=lock.shortName+' order of turn ↗';
+        title.textContent=lock.shortName+' Lock · '+(lock.country==='US'?'New York':lock.number<5?'Quebec':'Ontario');
+        if(lock.country==='US'){
+          const call=el('a','Call for projected times');
+          call.href='tel:+13157692422';actions.append(call);
+        }
+        const view=viewById.get(lock.viewpoint);
+        if(view){
+          const visit=el('a',view.name+' →');
+          visit.href='#viewing-plan';
+          visit.addEventListener('click',event=>{
+            event.preventDefault();
+            chooseView(view.id,true);
+            $('viewingSide').focus({preventScroll:true});
+          });
+          actions.append(visit);
+        }else if(lock.id==='snell'){
+          const visit=el('a','Watch at Eisenhower →');visit.href='/eisenhower-lock/';actions.append(visit);
+        }
+      }else{
+        if(region!=='all')title.textContent=regionById.get(region).name;
+        reading.textContent=region==='thousand-islands'?'There are no locks on this stretch. Check the riverbank passage estimates.':'Pick a lock for nearby ships and its official queue.';
+        if(region==='thousand-islands'){
+          const river=el('a','Boldt Castle & Clayton passage times →');river.href='/thousand-islands-ships/';actions.append(river);
+        }
+      }
+    }
+    if(!lock){
+      if(region==='all'){
+        const matches=reports();
+        const cargo=matches.filter(v=>v.shipType>=70&&v.shipType<90).length;
+        const headline=cargo?(cargo===1?'1 cargo ship or tanker reported':cargo+' cargo ships and tankers reported'):'Which ship goes through next?';
+        if(title.textContent!==headline)title.textContent=headline;
+      }
+      return;
+    }
+    const d=data(), row=d?.regions?.find(r=>r.id===region);
+    const unavailable=errors.has(region)||row?.state==='unavailable'||(!loading&&!row);
+    const filtered=Boolean($('shipSearch').value.trim()||$('vesselKind').value!=='all');
+    const {count,closest}=C.lockWatch(lock,reports());
+    let text;
+    if(closest){
+      const {v,km}=closest;
+      const distance=km<0.1?'under 0.1 km':km.toFixed(1)+' km';
+      text=(unavailable?'Saved report · ':'')+(v.name||v.mmsi)+' was '+distance+' from the lock '+age(v.seen)+'. ';
+      if(count>1)text+=count+(filtered?' matching':'')+' reports within 5 km. ';
+      text+='Check the queue for who goes next.';
+    }else if(loading)text='Checking for ship reports within 5 km…';
+    else if(unavailable)text='Local reports are unavailable. Use the official order of turn to check traffic.';
+    else if(filtered)text='No matches within 5 km. Clear the ship filters to check all vessels.';
+    else if(d?.vessels?.some(v=>v.regionIds?.includes(region)&&Date.now()-Date.parse(v.seen)>1800000&&C.distance(v,lock)<=5))text='Nearby reports are over 30 minutes old. Check the official queue.';
+    else text='No reports within 5 km in the last 30 minutes. Ships can pass without a signal here.';
+    if(row?.truncated||row?.state==='partial')text+=' Partial coverage.';
+    if(reading.textContent!==text)reading.textContent=text;
+  }
   function updateReportLine(){
-    const d=data(),has=C.visible(d?.vessels||[],region).length,regionResult=d?.regions?.find(r=>r.id===region);
+    updateLockWatch();
+    const d=data(),has=reports().length,regionResult=d?.regions?.find(r=>r.id===region);
     const unavailable=errors.has(region)||d?.state==='unavailable'||regionResult?.state==='unavailable',state=region==='all'?d?.state:regionResult?.state||d?.state;
-    let label=loading?'Checking the river’s recent signals…':unavailable?'The receiver cannot be checked right now':state==='partial'?'Partial reports received · coverage has gaps':has?has+' recently reported vessel'+(has===1?'':'s'):'No recent AIS positions · coverage unverified';
+    const filtered=$('shipSearch').value.trim()||$('vesselKind').value!=='all';
+    let label=loading?'Checking reports…':unavailable?'Ship reports unavailable':has?has+(filtered?' matching':'')+' vessel'+(has===1?'':'s')+' · last 30 min':filtered?'No matching ships':'No recent reports · coverage uncertain';
+    if(state==='partial')label+=' · partial coverage';
     if(unavailable&&has)label+=' · recent saved reports remain below';
     $('reportState').textContent=label;$('reportState').parentElement.dataset.state=unavailable?'unavailable':state||'loading';
-    $('reportTime').textContent=d?.checkedAt?'Last successful source check '+time(d.checkedAt):'Report ages appear with each ship.';
-    $('regionContext').textContent=region==='all'?'Follow five stretches from Montreal toward Lake Ontario. Each symbol is a recent radio postcard from a ship, not a complete traffic census or a confirmed Seaway transit.':regionById.get(region).note;
+    $('reportTime').textContent=d?.checkedAt?'Checked '+time(d.checkedAt):'Report ages appear with each ship.';
+    $('regionContext').textContent=region==='all'?'The map covers five areas between Montreal and Lake Ontario. A position near the port of Montreal can belong to a ship working the harbor.':regionById.get(region).note;
   }
   function updateList(){
     const ships=reports(),container=$('shipList'),keep=new Set(ships.map(v=>v.mmsi));
@@ -125,7 +205,7 @@
       const filtered=$('shipSearch').value.trim()||$('vesselKind').value!=='all';
       const d=data(),unavailable=errors.has(region)||d?.state==='unavailable'||d?.regions?.some(r=>r.id===region&&r.state==='unavailable');
       const message=C.emptyReportState({loading,unavailable,filtered:Boolean(filtered)});
-      box.append(el('strong',message.title),el('p',message.text),a('Look at the official transit information ↗',D.officialQueue));
+      box.append(el('strong',message.title),el('p',message.text),a(watchLock?'Check the '+watchLock.shortName+' order of turn ↗':'Check the official order of turn ↗',C.orderLink(D.officialQueue,watchLock)));
       if(filtered){const clear=el('button','Clear ship filters','button secondary');clear.type='button';clear.addEventListener('click',()=>{clearShipFilters();$('shipSearch').focus({preventScroll:true});});box.append(clear);}
       if(region!=='all'){const button=el('button','Explore reports along the corridor', 'button secondary');button.type='button';button.style.marginTop='14px';button.addEventListener('click',()=>{showEntireSeaway();showShipWatch();});box.append(button);}
       container.append(box);
@@ -174,7 +254,7 @@
     restoreFocus(container,focused);
   }
   function mapMessage(){
-    if(!map)return;
+    if(!map||$('seawayMap').dataset.tiles==='missing')return;
     const ships=reports(),visible=ships.filter(v=>map.getBounds().contains([v.lat,v.lon])).length;
     const symbols=[...markers.values(),...clusterMarkers.values()].filter(m=>map.getBounds().contains(m.getLatLng())).length;
     const groups=[...clusterMarkers.values()].filter(m=>map.getBounds().contains(m.getLatLng())).length;
@@ -216,9 +296,17 @@
   }
   function vesselGroupIcon(group){
     const size=[68,44];
-    return L.divIcon({className:'seaway-vessel-cluster',
+    // Offset the count, never the observation. Keep numbered locks reachable.
+    const center=map.latLngToContainerPoint([group.lat,group.lon]);
+    const overlaps=[...lockMarkers.values(),...lockGroups.values()].some(pin=>{
+      if(!map.hasLayer(pin))return false;
+      const point=map.latLngToContainerPoint(pin.getLatLng());
+      return Math.abs(center.x-point.x)<53&&Math.abs(center.y-point.y)<42;
+    });
+    const offset=overlaps?(center.y>75?48:-48):0;
+    return L.divIcon({className:'seaway-vessel-cluster'+(offset>0?' count-above':offset<0?' count-below':''),
       html:'<span class="seaway-vessel-emblem" aria-hidden="true">'+shipSVG()+'</span><strong data-vessel-count="'+group.count+'">'+group.count+'</strong>',
-      iconSize:size,iconAnchor:[size[0]/2,size[1]/2],popupAnchor:[0,-size[1]/2]});
+      iconSize:size,iconAnchor:[size[0]/2,size[1]/2+offset],popupAnchor:[0,-size[1]/2-offset]});
   }
   function inspectVesselGroup(key){
     const group=clusterGroups.get(key);
@@ -245,6 +333,33 @@
       panel.append(button);
     }
     L.popup({maxWidth:280,autoPan:true}).setLatLng([group.lat,group.lon]).setContent(panel).openOn(map);
+  }
+  // Keep a vessel at its measured position, even when the receiver places it
+  // in the lock. Move only the number and keep a line to its reference point.
+  function positionLockLabels(){
+    const bounds=map.getSize(),occupied=[];
+    for(const marker of [...markers.values(),...clusterMarkers.values()]){
+      const point=map.latLngToContainerPoint(marker.getLatLng());
+      const {iconSize:[w,h],iconAnchor:[ax,ay]}=marker.getIcon().options;
+      occupied.push({x:point.x-ax+w/2,y:point.y-ay+h/2,w,h});
+    }
+    for(const pin of [...lockMarkers.values(),...lockGroups.values()]){
+      const node=pin.getElement();
+      if(!node||!map.hasLayer(pin))continue;
+      const {x,y}=map.latLngToContainerPoint(pin.getLatLng());
+      const size=pin.getIcon().options.iconSize[0],r=size/2+4;
+      const free=(dx,dy)=>!occupied.some(b=>Math.abs(x+dx-b.x)<b.w/2+r&&Math.abs(y+dy-b.y)<b.h/2+r);
+      const options=[[0,-44],[0,44],[-60,0],[60,0],[0,-70],[0,70]];
+      const [dx,dy]=free(0,0)?[0,0]:options.find(([a,b])=>
+        x+a>=r&&x+a<=bounds.x-r&&y+b>=r&&y+b<=bounds.y-r&&free(a,b))||[0,0];
+      node.style.translate=dx||dy?dx+'px '+dy+'px':'';
+      node.classList.toggle('lock-offset',Boolean(dx||dy));
+      if(dx||dy){
+        node.style.setProperty('--leader-length',Math.hypot(dx,dy)+'px');
+        node.style.setProperty('--leader-angle',Math.atan2(-dy,-dx)+'rad');
+      }
+      occupied.push({x:x+dx,y:y+dy,w:size,h:size});
+    }
   }
   function drawShips(){
     if(!map)return;
@@ -283,9 +398,10 @@
         m.setIcon(vesselGroupIcon(group));
       }
     }
+    positionLockLabels();
     mapMessage();
   }
-  function chooseShip(id,focus){
+  function chooseShip(id,focus,automatic=false){
     const v=reportFor(id);if(!v)return;
     selectedShip=id;$('mapSelection').dataset.selection='ship';writeURL();updateList();drawShips();const panel=$('mapSelection');panel.dataset.shipMmsi=String(v.mmsi);panel.dataset.shipSeen=String(v.seen);panel.replaceChildren(el('strong',v.name||'AIS vessel '+v.mmsi),el('p',C.motion(v)+' · '+C.direction(v)+' · last heard '+age(v.seen)),el('p','Start with the report’s age, then look at its place on the river. This position does not establish the next lock or an arrival time.'));
     appendJourneyContext(panel,v);
@@ -294,9 +410,12 @@
     const jump=$('followSelectedShip');if(jump)jump.hidden=!journeyReady;
     if(journeyReady){const open=el('button','Follow this ship’s journey ↓','button secondary');
       open.type='button';open.addEventListener('click',showFollowing);links.append(open);}
-    links.append(a('Official transit information ↗',D.officialQueue),a('Original ship reports ↗','https://ais.openwaters.io/v1/vessels/'+v.mmsi));panel.append(links);
-    if(focus&&map){map.setView([v.lat,v.lon],Math.max(11,map.getZoom()),{animate:false});markers.get(id)?.openPopup();}
-    track('select_ship','reported-vessel');
+    links.append(a(watchLock?watchLock.shortName+' order of turn ↗':'Official transit information ↗',C.orderLink(D.officialQueue,watchLock)),a('Original ship reports ↗','https://ais.openwaters.io/v1/vessels/'+v.mmsi));panel.append(links);
+    if(focus&&map){
+      map.setView([v.lat,v.lon],Math.max(11,map.getZoom()),{animate:false});markers.get(id)?.openPopup();
+      if(matchMedia('(max-width: 800px)').matches)$('seawayMap').scrollIntoView({block:'center',behavior:'instant'});
+    }
+    if(!automatic)track('select_ship','reported-vessel');
   }
   function render(){updateReportLine();updateList();updateRegionReports();renderJourney();drawShips();renderView();if(selectedShip&&!reportFor(selectedShip)){follow?.expire();const jump=$('followSelectedShip');if(jump)jump.hidden=true;$('mapSelection').replaceChildren(el('strong','That ship’s fresh signal is out of reach.'),el('p','Its report may have aged out or left the selected region. Pick another recent ship report, or check the official transit information to keep following the journey.'));}}
   async function loadReports(){
@@ -306,31 +425,43 @@
       const r=await fetch('/api/st-lawrence-seaway?region='+encodeURIComponent(scope),{signal:AbortSignal.timeout(15000)});
       const value=await r.json();
       if(id!==requestId||scope!==region)return;
-      if(!r.ok||!value.ok||!Array.isArray(value.vessels)||!Array.isArray(value.regions))throw new Error('AIS check unavailable');
+      if(!r.ok||!value.ok||!Array.isArray(value.vessels)||!Array.isArray(value.regions)||!Number.isFinite(Date.parse(value.checkedAt))||!value.regions.some(r=>scope==='all'?regionById.has(r.id):r.id===scope))throw new Error('AIS check unavailable');
       cache.set(scope,value);errors.delete(scope);for(const r of value.regions){if(r.state==='unavailable')errors.add(r.id);else errors.delete(r.id);}
     }catch(_){if(id===requestId&&scope===region)errors.add(scope);}
-    finally{if(id===requestId){loading=false;$('refreshReports').disabled=false;render();if(selectedShip&&reportFor(selectedShip))chooseShip(selectedShip,false);}}
+    finally{if(id===requestId){loading=false;$('refreshReports').disabled=false;render();if(selectedShip&&reportFor(selectedShip))chooseShip(selectedShip,false,true);}}
   }
   function fitRegion(){
-    if(!map)return;const boxes=region==='all'?D.regions.map(r=>r.bbox):[regionById.get(region).bbox];
+    if(!map)return;
+    if(lockMarkers.size)renderMapLandmarks();
+    if(watchLock){
+      // Frame the same 5 km radius as the nearby reading, including on narrow screens.
+      map.fitBounds(L.latLng(watchLock.lat,watchLock.lon).toBounds(10000),{padding:[12,12],animate:false});
+      return;
+    }
+    const boxes=region==='all'?D.regions.map(r=>r.bbox):[regionById.get(region).bbox];
     map.fitBounds([[Math.min(...boxes.map(b=>b[0])),Math.min(...boxes.map(b=>b[1]))],[Math.max(...boxes.map(b=>b[2])),Math.max(...boxes.map(b=>b[3]))]],{padding:[25,25],animate:false});
   }
   function resetMapSelection(){
     map?.closePopup();const panel=$('mapSelection');panel.dataset.selection='overview';
-    panel.replaceChildren(el('strong','Seven steps between Montreal and Lake Ontario.'),el('p','Choose a ship for its recent radio postcard, or a numbered lock for the story behind the step. Lock dots are approximate landmarks, not visitor entrances.'));
+    panel.replaceChildren(el('strong','Seven locks from Montreal to Lake Ontario'),el('p','Upbound ships travel from St. Lambert to Iroquois. Downbound ships pass the locks in reverse order. For public access, use the viewing guide.'));
   }
   function showShipWatch(){$('ship-watch').scrollIntoView({behavior:reduceMotion.matches?'instant':'smooth',block:'start'});}
   function applyShipFilters(){
     if(selectedShip&&!reports().some(v=>v.mmsi===selectedShip)){selectedShip=null;clearFollowing();resetMapSelection();writeURL();}
-    updateList();drawShips();
+    updateReportLine();updateList();drawShips();
   }
   function clearShipFilters(){$('shipSearch').value='';$('vesselKind').value='all';applyShipFilters();}
   function setRegion(id,push=false){
     if(id!=='all'&&!regionById.has(id))return;
-    if(id!==region){region=id;selectedShip=null;clearFollowing();resetMapSelection();$('regionSelect').value=id;writeURL(push);fitRegion();render();void loadReports();}
+    if(watchLock&&watchLock.region!==id)watchLock=null;
+    if(id!==region){
+      region=id;loading=true;selectedShip=null;clearFollowing();resetMapSelection();
+      $('regionSelect').value=id;writeURL(push);fitRegion();render();void loadReports();
+    }
     else fitRegion();track('select_region',id);
   }
   function showEntireSeaway(){
+    watchLock=null;
     const wasAll=region==='all';
     selectedShip=null;clearFollowing();$('shipSearch').value='';$('vesselKind').value='all';
     map?.closePopup();setRegion('all',true);
@@ -342,10 +473,10 @@
   async function startMap(){
     try{
       if(!window.L)throw new Error('Map library unavailable');
-      map=L.map('seawayMap',{scrollWheelZoom:false,zoomControl:true,preferCanvas:true,worldCopyJump:true});
+      map=L.map('seawayMap',{scrollWheelZoom:false,zoomSnap:1,zoomControl:true,preferCanvas:true,worldCopyJump:true});
       shipsLayer=L.layerGroup().addTo(map);fitRegion();renderVesselTypeLegend();
       for(const l of D.locks){
-        const icon=L.divIcon({className:'seaway-lock-marker'+(l.id===selectedLock?' is-selected':''),html:'<span>'+l.number+'</span>',iconSize:[26,26],iconAnchor:[13,13]});
+        const icon=L.divIcon({className:'seaway-lock-marker'+(l.id===watchLock?.id?' is-selected':''),html:'<span>'+l.number+'</span>',iconSize:[26,26],iconAnchor:[13,13]});
         const marker=L.marker([l.lat,l.lon],{icon,title:'Lock '+l.number+' · '+l.name,keyboard:true,zIndexOffset:500}).addTo(map).bindTooltip('Lock '+l.number+' · '+l.name,{direction:'top'});
         marker.on('click',()=>chooseLock(l.id,true));lockMarkers.set(l.id,marker);
       }
@@ -354,29 +485,63 @@
         const content=el('div');content.append(el('h3',v.name),el('p',v.description),a('Google Maps directions ↗',directions(v)),el('br'),a('Official access information ↗',v.source));
         marker.bindPopup(content,{maxWidth:270});marker.on('click',()=>chooseView(v.id,false));viewMarkers.set(v.id,marker);
       }
-      for(const ids of [['lower-beauharnois','upper-beauharnois'],['snell','eisenhower']]){
+      for(const ids of [['saint-lambert','sainte-catherine'],['lower-beauharnois','upper-beauharnois'],['snell','eisenhower']]){
         const locks=ids.map(id=>lockById.get(id)),lat=locks.reduce((n,l)=>n+l.lat,0)/2,lon=locks.reduce((n,l)=>n+l.lon,0)/2;
         const m=L.marker([lat,lon],{icon:L.divIcon({className:'seaway-lock-marker seaway-lock-group',html:'<span>'+locks.map(l=>l.number).join('·')+'</span>',iconSize:[34,34],iconAnchor:[17,17]}),title:locks.map(l=>l.name).join(' and ')+' · select to zoom in',keyboard:true,zIndexOffset:550});
         m.on('click',()=>map.setView([lat,lon],13,{animate:false}));lockGroups.set(ids.join(','),m);
       }
-      renderMapLandmarks();map.on('zoomend',()=>{renderMapLandmarks();drawShips();});map.on('moveend',mapMessage);drawShips();
+      renderMapLandmarks();map.on('zoomend',()=>{renderMapLandmarks();drawShips();});map.on('moveend',()=>{positionLockLabels();mapMessage();});drawShips();
       let key='';try{const r=await fetch('/api/carto-basemap-config',{signal:AbortSignal.timeout(8000)});if(r.ok){const config=await r.json();if(config.provider==='CARTO'&&typeof config.key==='string')key=config.key;}}catch(_){/* Keep public access usable with the established fallback. */}
       let fallback=false;
       function tiles(carto){
         const url=carto?'https://basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png?key='+encodeURIComponent(key):'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
         const layer=L.tileLayer(url,{maxZoom:18,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'+(carto?' &copy; <a href="https://carto.com/attributions">CARTO</a>':'')}).addTo(map);
-        layer.on('tileerror',()=>{if(carto&&!fallback){fallback=true;map.removeLayer(layer);tiles(false);}else $('mapStatus').textContent='Some map tiles could not load. The ship cards, lock buttons and public viewing directions are still available.';});
+        layer.on('tileerror',()=>{
+          if(!map.hasLayer(layer))return;
+          if(carto&&!fallback){fallback=true;map.removeLayer(layer);tiles(false);}
+        });
+        layer.on('load',()=>{
+          if(!map.hasLayer(layer))return;
+          const frame=$('seawayMap');
+          if(!frame.querySelector('.leaflet-tile-loaded')){
+            frame.dataset.tiles='missing';
+            $('mapStatus').textContent='Map background unavailable. Use the lock choices and ship list, or retry the map.';
+            $('retryMap').hidden=false;
+          }else{
+            const recovered=frame.dataset.tiles==='missing';
+            frame.dataset.tiles='ready';$('retryMap').hidden=true;
+            if(recovered){map.invalidateSize({pan:false});fitRegion();}
+            mapMessage();
+          }
+        });
+        $('retryMap').onclick=()=>{
+          $('seawayMap').dataset.tiles='retrying';
+          map.invalidateSize({pan:false});fitRegion();layer.redraw();
+        };
       }
       tiles(Boolean(key));
-    }catch(_){$('mapStatus').textContent='The map could not open. Use the ship cards, lock buttons and public viewing directions on this page.';$('seawayMap').append(el('p','The river guide remains available below while the map is out of reach.','empty'));}
+    }catch(_){$('seawayMap').hidden=true;$('mapStatus').textContent='The map could not open. Use the ship cards, lock buttons and public viewing directions on this page.';$('seawayMap').append(el('p','The river guide remains available below while the map is out of reach.','empty'));}
   }
   function renderViewMarkers(){
     if(!map)return;const side=$('viewingSide').value;
     for(const v of D.viewpoints){const m=viewMarkers.get(v.id);if(map.getZoom()>=10&&(side==='all'||side===v.country)){if(!map.hasLayer(m))m.addTo(map);}else if(map.hasLayer(m))map.removeLayer(m);}
   }
   function renderMapLandmarks(){
-    if(!map)return;const grouped=map.getZoom()<11;
-    for(const [ids,m]of lockGroups){if(grouped){if(!map.hasLayer(m))m.addTo(map);}else if(map.hasLayer(m))map.removeLayer(m);for(const id of ids.split(',')){const pin=lockMarkers.get(id);if(grouped){if(map.hasLayer(pin))map.removeLayer(pin);}else if(!map.hasLayer(pin))pin.addTo(map);}}
+    if(!map)return;
+    for(const [ids,group] of lockGroups){
+      const pair=ids.split(',');
+      const grouped=map.getZoom()<11&&!pair.includes(watchLock?.id);
+      if(grouped)group.addTo(map);else group.remove();
+      for(const id of pair){
+        const pin=lockMarkers.get(id);
+        if(grouped)pin.remove();else pin.addTo(map);
+      }
+    }
+    for(const [id,pin]of lockMarkers){
+      const selected=id===watchLock?.id;
+      pin.getElement()?.classList.toggle('is-selected',selected);
+      pin.setZIndexOffset(selected?1000:500);
+    }
     renderViewMarkers();
   }
   function renderView(){
@@ -396,8 +561,11 @@
   }
   function chooseView(id,focus=true){
     const v=viewById.get(id);if(!v)return;
-    selectedView=id;selectedShip=null;clearFollowing();if($('viewingSide').value!=='all')$('viewingSide').value=v.country;renderView();writeURL(true);
-    if(focus){setRegion(v.region);if(map){map.setView([v.lat,v.lon],13,{animate:false});viewMarkers.get(id)?.openPopup();}$('viewing-plan').scrollIntoView({behavior:reduceMotion.matches?'instant':'smooth',block:'start'});}
+    selectedView=id;watchLock=lockById.get(v.lock)||null;selectedShip=null;clearFollowing();if($('viewingSide').value!=='all')$('viewingSide').value=v.country;renderView();
+    if(region!==v.region)setRegion(v.region,true);else writeURL(true);
+    if(watchLock)chooseLock(watchLock.id);
+    updateLockWatch();
+    if(focus){if(map){map.setView([v.lat,v.lon],13,{animate:false});viewMarkers.get(id)?.openPopup();}$('viewing-plan').scrollIntoView({behavior:reduceMotion.matches?'instant':'smooth',block:'start'});}
     const panel=$('mapSelection');panel.dataset.selection='view';panel.replaceChildren(el('strong',v.name+' · '+v.place),el('p',v.description),a('Google Maps directions ↗',directions(v)));updateList();drawShips();
     track('select_viewpoint',id);
   }
@@ -406,9 +574,27 @@
     for(const b of document.querySelectorAll('[data-lock]'))b.setAttribute('aria-pressed',String(b.dataset.lock===id));
     const story=$('lockStory');story.replaceChildren(el('p','Lock '+lock.number+' · '+(lock.country==='US'?'United States':'Canada'),'eyebrow'),el('h3',lock.name),el('p',lock.story),el('p',lock.access));
     if(lock.viewpoint){const button=el('button','Explore public viewing →','button secondary');button.type='button';button.addEventListener('click',()=>chooseView(lock.viewpoint));story.append(button,a('Google Maps directions ↗',directions(viewById.get(lock.viewpoint))));}
-    if(map)for(const [key,marker]of lockMarkers){if(marker._seawaySelected!==(key===id)){marker.setIcon(L.divIcon({className:'seaway-lock-marker'+(key===id?' is-selected':''),html:'<span>'+lockById.get(key).number+'</span>',iconSize:[26,26],iconAnchor:[13,13]}));marker._seawaySelected=key===id;}}
-    if(focus){selectedShip=null;clearFollowing();map?.closePopup();setRegion(lock.region,true);if(map)map.setView([lock.lat,lock.lon],13,{animate:false});const panel=$('mapSelection');panel.dataset.selection='lock';panel.replaceChildren(el('strong','Lock '+lock.number+' · '+lock.name),el('p',lock.story),el('p',lock.access));if(lock.viewpoint)panel.append(a('Google Maps directions ↗',directions(viewById.get(lock.viewpoint))));}
-    if(focus){updateList();drawShips();}writeURL(focus);track('select_lock',id);
+    if(focus){
+      watchLock=lock;
+      if(lock.viewpoint){
+        selectedView=lock.viewpoint;
+        if($('viewingSide').value!=='all')$('viewingSide').value=lock.country;
+      }
+    }
+    if(focus){
+      selectedShip=null;clearFollowing();map?.closePopup();setRegion(lock.region,true);
+    }else if(map)renderMapLandmarks();
+    if(watchLock&&watchLock.id===lock.id&&!selectedShip){
+      const panel=$('mapSelection');
+      panel.dataset.selection='lock';
+      const down=D.locks.find(item=>item.number===lock.number-1)?.shortName||'Montreal';
+      const up=D.locks.find(item=>item.number===lock.number+1)?.shortName||'Lake Ontario';
+      panel.replaceChildren(el('strong','Lock '+lock.number+' · '+lock.name),
+        el('p','Next upbound · '+up+'   /   Next downbound · '+down,'lock-neighbors'),
+        el('p',lock.story),el('p',lock.access));
+      if(lock.viewpoint)panel.append(a('Google Maps directions ↗',directions(viewById.get(lock.viewpoint))));
+    }
+    if(focus){updateReportLine();updateList();drawShips();renderView();}writeURL(focus);if(focus)track('select_lock',id);
   }
   const stages=['Enter the water elevator. The chamber matches the water level on the ship’s approach.','Close the doors. The ship is secured and both gates shut before the water changes level.','Let gravity do the work. Valves let water flow from the higher side toward the lower side; the ship stays afloat.','Match the levels. The chamber and the departure side must be level before the exit gate opens.','Open the way ahead. The ship floats out at its new level, ready for the next reach of river.'];
   function renderModel(){
@@ -533,6 +719,19 @@
       }
     }
   }
+  const deck=document.querySelector?.('.hero img');
+  if(deck){
+    const hideFailedPhoto=()=>{deck.closest('.hero').classList.add('no-photo');};
+    deck.addEventListener('error',hideFailedPhoto);
+    if(deck.complete&&!deck.naturalWidth)hideFailedPhoto();
+  }
+  $('lockStrip').hidden=false;
+  for(const b of document.querySelectorAll('[data-watch-lock]')){
+    b.addEventListener('click',()=>{
+      if(b.dataset.watchLock==='all')showEntireSeaway();
+      else chooseLock(b.dataset.watchLock,true);
+    });
+  }
   $('regionSelect').addEventListener('change',e=>setRegion(e.target.value,true));
   $('refreshReports').addEventListener('click',()=>{track('refresh','manual');void loadReports();});
   $('resetMap').addEventListener('click',showEntireSeaway);
@@ -558,7 +757,7 @@
   for(const id of ['fitLength','fitBeam'])$(id).addEventListener('input',()=>renderFit('Your custom example dimensions. Not a clearance approval.'));
   $('useShipDimensions').addEventListener('click',()=>{const v=reportFor(selectedShip);if(!v?.lengthMeters||!v?.beamMeters)return;$('fitLength').value=v.lengthMeters;$('fitBeam').value=v.beamMeters;renderFit('AIS-reported dimensions for '+(v.name||v.mmsi)+'. Reported values are not a clearance approval.');});
   $('historyYear').addEventListener('change',drawHistory);$('historyMeasure').addEventListener('change',drawHistory);
-  window.addEventListener('popstate',()=>{const previous=region;readURL();chooseLock(selectedLock);resetMapSelection();fitRegion();render();if(selectedShip&&reportFor(selectedShip))chooseShip(selectedShip,false);if(previous!==region)void loadReports();});
+  window.addEventListener('popstate',()=>{const previous=region;readURL();resetMapSelection();chooseLock(selectedLock);fitRegion();render();if(selectedShip&&reportFor(selectedShip))chooseShip(selectedShip,false,true);if(previous!==region)void loadReports();});
   let resizeTimer;window.addEventListener('resize',()=>{clearTimeout(resizeTimer);resizeTimer=setTimeout(()=>{drawProfile();drawHistory();map?.invalidateSize({pan:false});},200);});
   document.addEventListener('visibilitychange',()=>{if(document.hidden){pauseModel();if(cameraPlayer?.isLoaded())cameraPlayer.stop('Video stopped while this tab was hidden. Load the camera again when you return.');}});
   cameraPlayer=window.SeawayCameras?.mount({root:$('seawayCameras'),feeds:D.cameras,document,onSelect:camera=>{selectedCamera=camera.id;writeURL(true);track('select_camera',camera.id);},onPlayback:camera=>track('camera_player',camera.id)});
@@ -574,7 +773,8 @@
   document.addEventListener('click',event=>{
     const link=event.target.closest?.('a[href]');
     if(!link)return;
-    if(link.href===D.officialQueue)track('official_schedule_opened','official-queue');
+    const direct=D.locks.find(lock=>link.href===C.orderLink(D.officialQueue,lock));
+    if(direct||link.href===D.officialQueue)track('official_schedule_opened',direct?.id||'official-queue');
     if(link.href.includes('google.com/maps/dir'))track('directions_opened','verified-viewpoint');
     if(link.getAttribute('href')==='/welland-canal/')track('next_corridor_opened','welland');
   });
@@ -582,6 +782,8 @@
   initSeasonalPassage();
   readURL();chooseLock(selectedLock);renderFit();drawHistory();render();void startMap();void loadReports();
   setInterval(()=>{if(!document.hidden)void loadReports();},120000);
-  setInterval(()=>{if(!document.hidden)render();},30000);
+  function refreshVisible(){if(!document.hidden){render();window.SeawaySeason?.mount(document);}}
+  document.addEventListener('visibilitychange',refreshVisible);
+  setInterval(refreshVisible,30000);
   document.documentElement.dataset.seawayReady='true';
 })();
