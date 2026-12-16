@@ -453,3 +453,21 @@ test("channel failures remain isolated, scope stays fixed and a reduced split ne
     }
   }
 });
+
+test("temporary channel comparison uses only fully tracked days and expires at the first full window",async()=>{
+  const {archiveAdvertising}=await import("../lib/growth/auto-ingest.mjs");
+  for(const [day,end] of [["2026-12-19",null],["2026-12-20","2026-12-17"],
+     ["2027-01-15","2027-01-12"],["2027-01-16",null]]) {
+    const calls=[];
+    const {windows}=await archiveAdvertising(58,{env,now:new Date(day+"T12:00:00Z"),fetchImpl:adGoogle(calls)});
+    assert.equal(windows.prior28.channelSample,undefined);
+    const sample=windows.current28.channelSample;
+    if(end) {
+      assert.equal(sample.startDate,"2026-12-17");
+      assert.equal(sample.endDate,end);
+      assert.equal(sample.channels.status,"reported");
+      assert.equal(sample.channelSegments.status,"reported");
+    } else assert.equal(sample,undefined);
+    assert.equal(calls.filter(c=>c.url.searchParams.get("dimensions")==="URL_CHANNEL_NAME").length,end?6:4);
+  }
+});
