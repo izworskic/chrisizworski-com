@@ -933,6 +933,7 @@
       renderPulseCountdown();
       return;
     }
+    window.RocketDay?.reviseFlorida(mission);
     root.dataset.level=mission.level||'unknown';
     set('launch-pulse-headline',mission.label||'Check the schedule');
     const explanations={
@@ -1237,6 +1238,7 @@
       if (!r.ok || !d.ok) throw new Error(d.error || 'Launch data unavailable');
       admitRocketSchedule(d);
       renderSelector(d);
+      window.RocketDay?.show(d,d.next,staleDeepLink);
       renderFacilityNetwork(d);
       set('loading',
         (d.scheduleCheckedAt?
@@ -1310,6 +1312,7 @@
         void load();
         return;
       }
+      window.RocketDay?.show(null,null);
       activeMissionId = previousMissionId;
       set('fl-facility-hint', 'Launch details could not be checked. Facility switches are unavailable until the shared source recovers.');
       document.dispatchEvent(new CustomEvent('rocket-truth:mission-selected',

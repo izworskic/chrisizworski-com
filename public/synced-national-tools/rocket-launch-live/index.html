@@ -3,13 +3,17 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Rocket Launch Live USA | Upcoming Launches &amp; Where to Watch</title>
-<meta name="description" content="See upcoming U.S. rocket launches, launch windows, pads and public viewing spots in Florida, California, Texas, Virginia, Alaska and Hawaii.">
+<title>U.S. Rocket Launches Today &amp; Tonight | Times and Viewing</title>
+<meta name="description" content="Find U.S. rocket launches today, tonight and tomorrow in your time zone. Compare launch windows, check flight updates and choose a public viewing spot.">
 <link rel="canonical" href="https://chrisizworski.com/national-tools/rocket-launch-live/">
 <meta name="robots" content="index,follow,max-image-preview:large">
+<meta property="og:image" content="https://media.defense.gov/2024/Apr/11/2003436336/2000/2000/0/240411-X-XI961-1034.JPG">
+<meta property="og:image:alt" content="Spectators watching a rocket ascend at Vandenberg Space Force Base in California">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://media.defense.gov/2024/Apr/11/2003436336/2000/2000/0/240411-X-XI961-1034.JPG">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Rocket Launch Live USA: Choose the Coast, Find the Window">
-<meta property="og:description" content="Find your next rocket launch, discover the public viewing spots, and learn what to expect from the countdown on six U.S. coasts.">
+<meta property="og:title" content="U.S. Rocket Launches Today &amp; Tonight | Times and Viewing">
+<meta property="og:description" content="Find U.S. rocket launches today, tonight and tomorrow in your time zone. Compare launch windows, check flight updates and choose a public viewing spot.">
 <meta property="og:url" content="https://chrisizworski.com/national-tools/rocket-launch-live/">
 <meta name="google-adsense-account" content="ca-pub-8222782620788075">
 <meta name="theme-color" content="#102c38">
@@ -20,9 +24,10 @@
 <link rel="stylesheet" href="/assets/rocket-field-notes.css?v=20261113-place-vehicle-v1">
 <link rel="stylesheet" href="/national-tools/rocket-launch-live/styles.css?v=20261114-launch-day-weather-v1-sky-trend-glance-operator-plain-hero-liftoff-just-map-copy-v1">
 <link rel="stylesheet" href="/national-tools/assets/launch-truth-desk.css?v=20261102-truth-v2">
+<script defer src="/assets/rocket-launch-day.js?v=20261215"></script>
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-Y5D2V2W7HN"></script>
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','G-Y5D2V2W7HN');</script>
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebPage","@id":"https://chrisizworski.com/national-tools/rocket-launch-live/#webpage","url":"https://chrisizworski.com/national-tools/rocket-launch-live/","name":"Rocket Launch Live USA: When and Where to Watch","description":"Upcoming U.S. rocket launches, public viewing locations, launch windows and weather guidance for six coastal regions.","dateModified":"2026-11-28","author":{"@id":"https://chrisizworski.com/#person"},"about":[{"@type":"Thing","name":"Rocket launch viewing"},{"@type":"Thing","name":"U.S. coastal spaceports"}]},{"@type":"Person","@id":"https://chrisizworski.com/#person","name":"Chris Izworski","url":"https://chrisizworski.com/"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://chrisizworski.com/"},{"@type":"ListItem","position":2,"name":"U.S. Tools","item":"https://chrisizworski.com/national-tools/"},{"@type":"ListItem","position":3,"name":"Rocket Launch Live USA","item":"https://chrisizworski.com/national-tools/rocket-launch-live/"}]}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebPage","@id":"https://chrisizworski.com/national-tools/rocket-launch-live/#webpage","url":"https://chrisizworski.com/national-tools/rocket-launch-live/","name":"U.S. Rocket Launches Today and Tonight | When and Where to Watch","description":"U.S. launch times today, tonight and tomorrow, public viewing locations, launch windows and weather guidance for six coastal regions.","dateModified":"2026-12-15","author":{"@id":"https://chrisizworski.com/#person"},"about":[{"@type":"Thing","name":"Rocket launch viewing"},{"@type":"Thing","name":"U.S. coastal spaceports"}]},{"@type":"Person","@id":"https://chrisizworski.com/#person","name":"Chris Izworski","url":"https://chrisizworski.com/"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://chrisizworski.com/"},{"@type":"ListItem","position":2,"name":"U.S. Tools","item":"https://chrisizworski.com/national-tools/"},{"@type":"ListItem","position":3,"name":"Rocket Launch Live USA","item":"https://chrisizworski.com/national-tools/rocket-launch-live/"}]}]}</script>
 <script src="/assets/leaflet-1.9.4.js?v=20261109-rocket-map-v2" defer></script>
 <script defer src="/assets/rocket-map-pins.js?v=20261107-origin-v1"></script>
 <script defer src="/assets/rocket-flight-desk.js?v=20261110-voice-v1"></script>
@@ -34,8 +39,9 @@
  <script src="/national-tools/rocket-launch-live/vandenberg.js?v=20261110-voice-v1" defer></script>
 <script src="/assets/rocket-planning-rust.js?v=20261113-network-v1" defer></script>
 <script src="/assets/rocket-launch-weather-rust.js?v=20261114-sky-trend-v1" defer></script>
-<script src="/national-tools/rocket-launch-live/app.js?v=20261113-rust-national-v1-map-tiles-v2-playalinda-fixed-20261114-weather-link-sky-trend-glance-operator-plain-hero-liftoff-just-playalinda-rule-map-copy-v1-20261128-age" defer></script>
+<script src="/national-tools/rocket-launch-live/app.js?v=20261113-rust-national-v1-map-tiles-v2-playalinda-fixed-20261114-weather-link-sky-trend-glance-operator-plain-hero-liftoff-just-playalinda-rule-map-copy-v1-20261128-age-day1215" defer></script>
 <script src="/national-tools/assets/launch-truth-desk.js?v=20261113-shift-alert-v1" defer></script>
+<link rel="stylesheet" href="/assets/rocket-launch-day.css?v=20261215">
 </head>
 <body>
 <a class="rl-skip" href="#main-content">Skip to upcoming launches</a>
@@ -47,11 +53,26 @@
  <div class="rl-crumb"><a href="/">Home</a><span aria-hidden="true">/</span><a href="/national-tools/">U.S. Tools</a><span aria-hidden="true">/</span>Rocket Launch Live USA</div>
  <section class="rl-schedule-front" id="launch-schedule" aria-labelledby="rl-schedule-front-title">
   <header class="rl-schedule-front-header">
-    <div><p class="rl-schedule-overline"><span class="rl-front-beacon" aria-hidden="true"></span> UPCOMING LAUNCHES / UNITED STATES</p>
-      <h1 id="rl-schedule-front-title">Find your next rocket launch.</h1>
-      <p>Pick a launch, find a good place to watch, and know what to check before you go.</p></div>
+    <div><p class="rl-schedule-overline"><span class="rl-front-beacon" aria-hidden="true"></span> LAUNCH SCHEDULE / SIX U.S. COASTS</p>
+      <h1 id="rl-schedule-front-title">U.S. rocket launches today &amp; tonight</h1>
+      <p>Find your next rocket launch and where to watch it.</p></div>
     <a class="rl-front-view-link" href="#choose-coast">See the launch sites <span aria-hidden="true">↗</span></a>
   </header>
+  <noscript><p>Live times need JavaScript. Check the <a href="https://www.nasa.gov/launches-and-events/">NASA calendar</a> or <a href="#choose-coast">find a regional viewing guide</a>.</p><style>.rl-day-tools,.rl-schedule-shell{display:none}</style></noscript>
+  <div class="rl-day-tools">
+    <div class="rl-front-window" role="group" aria-label="Launch date window">
+      <button type="button" data-window="all" aria-pressed="true">All dates</button>
+      <button type="button" data-window="today" aria-pressed="false">Today</button>
+      <button type="button" data-window="tonight" aria-pressed="false">Tonight</button>
+      <button type="button" data-window="tomorrow" aria-pressed="false">Tomorrow</button>
+      <button type="button" data-window="10" aria-pressed="false">10 days</button>
+    </div>
+      <div class="rl-front-controls">
+        <label class="rl-front-search"><span class="rl-visually-hidden">Search rocket launches</span><input id="rl-front-search-input" type="search" placeholder="Mission, rocket or pad" autocomplete="off"></label>
+        <label class="rl-front-region-filter"><span class="rl-visually-hidden">Filter by launch region</span><select id="rl-front-region-filter"><option value="all">All six regions</option><option value="california">Vandenberg, CA</option><option value="florida">Space Coast, FL</option><option value="texas">Starbase, TX</option><option value="virginia">Wallops, VA</option><option value="alaska">Kodiak, AK</option><option value="hawaii">Kauaʻi, HI</option></select></label>
+      </div>
+    <div class="rl-day-note" role="status" id="rl-day-note">Checking local launch times…</div>
+  </div>
   <aside class="rl-just" id="rl-just-launched" aria-labelledby="rl-just-title" hidden>
     <p class="rl-just-kicker" id="rl-just-kicker">Just launched</p>
     <h2 id="rl-just-title"></h2>
@@ -62,20 +83,26 @@
   </aside>
   <div class="rl-schedule-shell">
     <article class="rl-front-feature" aria-labelledby="rl-front-next-title">
-      <div class="rl-front-feature-top"><span>UP NEXT / U.S. LAUNCH SCHEDULE</span><span id="rl-front-feature-region">Checking launch sites</span></div>
+      <div class="rl-front-feature-top"><span id="rl-feature-label">U.S. LAUNCH SCHEDULE</span><span id="rl-front-feature-region">Checking launch sites</span></div>
       <div class="rl-front-orbit" aria-hidden="true"><span></span></div>
       <div class="rl-front-next-copy">
         <p class="rl-front-feature-label" id="rl-front-feature-vehicle">Looking for the next flight</p>
         <h2 id="rl-front-next-title">Looking for the next launch…</h2>
         <p id="rl-front-feature-pad">The rocket and launch pad will appear here.</p>
-        <div class="rl-front-feature-time"><span id="rl-front-feature-date">Launch date still to be confirmed</span><strong id="rl-front-feature-clock">Liftoff time not announced</strong></div>
+        <div class="rl-front-feature-time"><span id="rl-front-feature-date">Launch date still to be confirmed</span><strong id="rl-front-feature-clock">Liftoff time not announced</strong>
+          <span id="rl-site-time" hidden></span><span id="rl-launch-window" hidden></span></div>
         <div class="rl-front-countdown" aria-label="Time until next launch target">
           <span class="rl-front-countdown-label">COUNTDOWN TO TARGET <small>Launches can slip</small></span>
           <strong id="rl-front-countdown-value" aria-live="off">Waiting for a launch time…</strong>
         </div>
         <a id="rl-front-outcome" class="rl-front-outcome" href="#mission-watch" hidden>Did it fly? Check the launch company</a>
         <p class="rl-front-feature-precision" id="rl-front-feature-precision">Launch dates can change, even on the day.</p>
-        <button type="button" id="rl-front-feature-action" class="rl-front-plan" disabled>Where to watch &amp; directions <span aria-hidden="true">↗</span></button>
+        <div class="rl-day-actions">
+          <button type="button" id="rl-front-feature-action" class="rl-front-plan" disabled>Where to watch <span aria-hidden="true">↓</span></button>
+          <button type="button" id="rl-watch-online" hidden>Check video</button>
+        </div>
+        <button type="button" id="rl-clear-filters" hidden>Show all dates and regions</button>
+        <a id="rl-fallback" href="#choose-coast" hidden>Check a launch site directly ↓</a>
         <nav class="rl-glance" id="rl-glance" aria-labelledby="rl-glance-title">
           <h3 id="rl-glance-title">Launch day at a glance</h3>
           <p class="rl-glance-for" id="rl-glance-for" hidden></p>
@@ -92,15 +119,20 @@
     </article>
     <div class="rl-front-roster">
       <div class="rl-front-roster-head"><div><span class="rl-front-smallcap">THE UPCOMING FLIGHTS</span><h2>Browse upcoming launches</h2></div><span class="rl-front-timezone" id="rl-front-timezone">Times use your local clock</span></div>
-      <div class="rl-front-controls">
-        <label class="rl-front-search"><span class="rl-visually-hidden">Search rocket launches</span><input id="rl-front-search-input" type="search" placeholder="Search mission, rocket or pad" autocomplete="off"></label>
-        <label class="rl-front-region-filter"><span class="rl-visually-hidden">Filter by launch region</span><select id="rl-front-region-filter"><option value="all">All six regions</option><option value="california">California</option><option value="florida">Florida</option><option value="texas">Texas</option><option value="virginia">Virginia</option><option value="alaska">Alaska</option><option value="hawaii">Hawaiʻi</option></select></label>
-      </div>
-      <div class="rl-front-window" role="group" aria-label="Launch date window"><button type="button" data-window="all" aria-pressed="true">All upcoming</button><button type="button" data-window="10" aria-pressed="false">Next 10 days</button></div>
       <div id="rl-front-launch-list" class="rl-front-launch-list" aria-live="polite"><p class="rl-front-wait">Looking for upcoming launches…</p></div>
+      <button type="button" id="rl-more" hidden>Show more launches</button>
       <div class="rl-front-roster-footer"><span id="rl-front-result-count">Waiting for published missions</span><span id="rl-front-source-status">Schedule data is being checked.</span></div>
     </div>
   </div>
+  <nav class="rl-shores" aria-label="Regional rocket launch viewing guides">
+    <strong>Where can I watch?</strong>
+    <a href="/vandenberg-rocket-launch-viewing/">Vandenberg</a>
+    <a href="/national-tools/space-coast-launch/">Cape Canaveral &amp; Kennedy</a>
+    <a href="/starbase-rocket-launch-viewing/">Starbase</a>
+    <a href="/wallops-rocket-launch-viewing/">Wallops Island</a>
+    <a href="/kodiak-rocket-launch-viewing/">Kodiak</a>
+    <a href="/barking-sands-rocket-launch-viewing/">Barking Sands</a>
+  </nav>
   <p class="rl-front-safety">Launch times can change at short notice. This list covers six U.S. coastal launch regions; some military tests and small research rockets never appear on public calendars.</p>
  </section>
  <section class="rl-hero" aria-labelledby="rl-title">

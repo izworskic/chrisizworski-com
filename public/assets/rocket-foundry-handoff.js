@@ -87,7 +87,7 @@
     if(enabled&&!completed)show(false);
   }
   win.RocketFoundryHandoff=Object.freeze({loaded,unavailable});
-  if(!enabled)return;
+  if(!enabled && !(region==='california' && win.RocketDay))return;
   // Florida's existing same-source load event carries the full loaded roster.
   if(region==='florida'){
     doc.addEventListener('space-coast:launch-loaded',e=>{
@@ -98,27 +98,32 @@
         d.launches?.find(m=>m?.id===requested)?.name);
     });
   }
-  // Vandenberg is intentionally a static place guide: unlike other five
-  // specialist apps, verify the chosen mission explicitly against the existing
-  // national cached source before offering its mission-specific return link.
+  // One cached schedule request for both direct visits and linked missions.
   if(region==='california'){
-    const query=new URLSearchParams({region:'california',launchId:requested});
+    const query=new URLSearchParams({region});
+    const id=UUID.test(requested||'')?requested:null;
+    if(id)query.set('launchId',id);
+    win.RocketDay?.pending();
     fetch('/api/rocket-launch-usa?'+query.toString(),{
       headers:{Accept:'application/json'}}).then(r=>r.ok?r.json():null).then(d=>{
-      const exact=d?.ok===true&&d.selectedRegion==='california'&&
-        d.selectedLaunchId===requested&&d.selectedLaunch?.id===requested&&
-        d.regions?.some(r=>r.id==='california'&&r.launches?.some(l=>l.id===requested));
-      if(!exact){unavailable();return;}
+      const match=d?.ok===true && d.selectedRegion===region &&
+        (!id || d.selectedLaunchId===requested) &&
+        (d.selectedLaunchId ? d.selectedLaunch?.id===d.selectedLaunchId &&
+          d.regions?.some(r=>r.id===region&&r.launches?.some(l=>l.id===d.selectedLaunchId)) :
+          !d.selectedLaunch && !id);
+      if(!match){win.RocketDay?.show(null,null);unavailable();return;}
+      win.RocketDay?.show(d,d.selectedLaunch);
+      if(!d.selectedLaunch || !UUID.test(d.selectedLaunchId))return;
       doc.querySelectorAll('a[data-vg-planner]').forEach(a=>{
         const target=new URL(a.href,win.location.origin);
         if(target.origin===win.location.origin&&
           target.pathname==='/national-tools/rocket-launch-live/'){
-          target.searchParams.set('region','california');
-          target.searchParams.set('launchId',requested);
+          target.searchParams.set('region',region);
+          target.searchParams.set('launchId',d.selectedLaunchId);
           a.href=target.pathname+target.search+target.hash;
         }
       });
-      loaded('california',d.selectedLaunchId,d.selectedLaunch.name);
-    }).catch(unavailable);
+      if(enabled)loaded(region,d.selectedLaunchId,d.selectedLaunch.name);
+    }).catch(()=>{win.RocketDay?.show(null,null);unavailable();});
   }
 })(window,document);

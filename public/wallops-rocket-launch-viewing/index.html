@@ -2,25 +2,27 @@
 <html lang="en-US">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Wallops Rocket Launch Viewing Map | NASA &amp; Chincoteague</title>
-<meta name="description" content="Watch a Wallops rocket launch from NASA's Visitor Center or Chincoteague. Find viewing spots, sounding-rocket windows, parking and launch-day rules.">
+<title>Wallops Island Launch Schedule &amp; NASA Viewing Map</title>
+<meta name="description" content="Check the Wallops Island launch schedule, NASA Visitor Center openings and Range Blog. Compare Chincoteague viewing spots and Eastern launch times.">
 <link rel="canonical" href="https://chrisizworski.com/wallops-rocket-launch-viewing/">
 <meta name="robots" content="index,follow,max-image-preview:large">
-<meta property="og:type" content="article"><meta property="og:title" content="Wallops Launch Viewing: The Virginia Shore Atlas">
-<meta property="og:description" content="A source-aware launch-viewing field guide, with NASA event rules, a Virginia waterfront map and mission-specific sounding-rocket intelligence.">
+<meta property="og:type" content="article"><meta property="og:title" content="Wallops Island Launch Schedule &amp; NASA Viewing Map">
+<meta property="og:description" content="Check the Wallops Island launch schedule, NASA Visitor Center openings and Range Blog. Compare Chincoteague viewing spots and Eastern launch times.">
 <meta property="og:url" content="https://chrisizworski.com/wallops-rocket-launch-viewing/">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="google-adsense-account" content="ca-pub-8222782620788075">
+<script defer src="/assets/rocket-launch-day.js?v=20261215"></script>
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-Y5D2V2W7HN"></script>
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','G-Y5D2V2W7HN');</script>
 <link rel="stylesheet" href="/assets/rocket-map-pins.css?v=20261107-origin-v1">
 <link rel="stylesheet" href="/wallops-rocket-launch-viewing/styles.css?v=20261116-public-gmaps">
 <script defer src="/assets/rocket-map-pins.js?v=20261107-origin-v1"></script>
 <script defer src="/assets/rocket-rust-viewing.js?v=20261113-network-v1"></script>
-<script defer src="/wallops-rocket-launch-viewing/app.js?v=20261113-rust-network-v1-gmaps-20261116-20261128-age"></script>
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebPage","@id":"https://chrisizworski.com/wallops-rocket-launch-viewing/#webpage","url":"https://chrisizworski.com/wallops-rocket-launch-viewing/","name":"Wallops Rocket Launch Viewing Map and Virginia Shore Field Guide","dateModified":"2026-11-28","description":"Source-attributed public rocket launch viewing guide for Wallops, Chincoteague and sounding-rocket missions.","author":{"@id":"https://chrisizworski.com/#person"},"publisher":{"@id":"https://chrisizworski.com/#person"}},{"@type":"WebApplication","@id":"https://chrisizworski.com/wallops-rocket-launch-viewing/#tool","name":"Wallops Launch Viewing Atlas","url":"https://chrisizworski.com/wallops-rocket-launch-viewing/","applicationCategory":"TravelApplication","operatingSystem":"Any","isAccessibleForFree":true,"author":{"@id":"https://chrisizworski.com/#person"},"publisher":{"@id":"https://chrisizworski.com/#person"}},{"@type":"Person","@id":"https://chrisizworski.com/#person","name":"Chris Izworski","url":"https://chrisizworski.com/"}]}</script>
+<script defer src="/wallops-rocket-launch-viewing/app.js?v=20261113-rust-network-v1-gmaps-20261116-20261128-age-day1215"></script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebPage","@id":"https://chrisizworski.com/wallops-rocket-launch-viewing/#webpage","url":"https://chrisizworski.com/wallops-rocket-launch-viewing/","name":"Wallops Rocket Launch Viewing Map and Virginia Shore Field Guide","dateModified":"2026-12-15","description":"Source-attributed public rocket launch viewing guide for Wallops, Chincoteague and sounding-rocket missions.","author":{"@id":"https://chrisizworski.com/#person"},"publisher":{"@id":"https://chrisizworski.com/#person"}},{"@type":"WebApplication","@id":"https://chrisizworski.com/wallops-rocket-launch-viewing/#tool","name":"Wallops Launch Viewing Atlas","url":"https://chrisizworski.com/wallops-rocket-launch-viewing/","applicationCategory":"TravelApplication","operatingSystem":"Any","isAccessibleForFree":true,"author":{"@id":"https://chrisizworski.com/#person"},"publisher":{"@id":"https://chrisizworski.com/#person"}},{"@type":"Person","@id":"https://chrisizworski.com/#person","name":"Chris Izworski","url":"https://chrisizworski.com/"}]}</script>
 <script defer src="/_vercel/insights/script.js"></script>
-<script defer src="/assets/rocket-foundry-handoff.js?v=20261108-v2"></script>
+<script defer src="/assets/rocket-foundry-handoff.js?v=20261108-v2-day1215"></script>
+<link rel="stylesheet" href="/assets/rocket-launch-day.css?v=20261215">
 </head>
 <body>
 <a class="w-skip" href="#content">Skip to the Wallops launch guide</a>
@@ -31,14 +33,25 @@
 <div class="w-hero-copy">
 <p class="w-kicker"><span class="w-kicker-line" aria-hidden="true"></span> VIRGINIA EASTERN SHORE / 37°56′ N</p>
 <h1 id="w-title">Where the marsh meets <em>the rocket.</em></h1>
-<p>At Wallops, the launch pads sit beyond the salt marsh and tidal creeks of Virginia's Eastern Shore. An orbital rocket can rumble across the coastline; a little sounding rocket can be gone before you lift your camera. <strong>Find out which flight you're watching, then pick your place by the water.</strong></p>
-<div class="w-hero-actions"><a href="#mission-desk" class="w-button w-button-primary">Find the next launch</a><a href="#viewing-atlas" class="w-button w-button-outline">Explore the viewing map</a></div>
+<div class="launch-brief" data-launch-brief="virginia">
+  <div class="launch-reading" role="status">
+    <div class="launch-region">Wallops Island launch schedule · Eastern time</div>
+    <span data-day-heading>Launch calendar</span>
+    <strong data-day-clock>Check NASA’s schedule and the Range Blog.</strong>
+    <span data-day-detail></span><span id="wallops-day-nasa">Check NASA for public launch announcements.</span>
+  </div>
+  <strong class="launch-question">Can I watch from the NASA Visitor Center?</strong>
+  <div class="launch-advice">Only when NASA announces an opening for that flight. Compare the lawn with Reed Waterfront Park in Chincoteague. Check town hours before driving.</div>
+  <div class="launch-choices"><a href="https://www.nasa.gov/wallops-launch-schedule/">NASA schedule</a><a href="https://www.nasa.gov/blogs/wallops-range/">Range Blog</a><a href="#w-place-list" data-day-place="reed">Reed Park</a></div>
+</div>
+<div class="w-hero-actions"><a href="#mission-desk" class="w-button w-button-primary">Flight details</a><a href="#viewing-atlas" class="w-button w-button-outline">Explore the viewing map</a></div>
 <div class="w-hero-micro"><span>Check NASA's launch-day opening</span><span>NASA lawn and Chincoteague waterfronts</span><span>Times can change</span></div>
 </div>
 <div class="w-hero-art" role="img" aria-label="Illustrated aerial coastal marsh with a distant rocket rising from the Wallops horizon; an illustration, not a current or actual launch photo">
 <div class="w-art-grid"></div><span class="w-art-sun"></span><div class="w-art-rocket"><i></i></div><div class="w-art-tide w-art-tide-a"></div><div class="w-art-tide w-art-tide-b"></div><div class="w-art-salt"></div><div class="w-art-caption">ILLUSTRATION / NOT A LIVE CAMERA <span>WALLOPS ISLAND · VA</span></div>
 </div>
 </section>
+<details class="launch-story"><summary>What a Wallops launch looks like</summary><p>At Wallops, the launch pads sit beyond the salt marsh and tidal creeks of Virginia's Eastern Shore. An orbital rocket can rumble across the coastline; a little sounding rocket can be gone before you lift your camera. <strong>Find out which flight you're watching, then pick your place by the water.</strong></p></details>
 <section class="w-truth" id="truth-first" aria-labelledby="w-truth-title">
 <div><p class="w-label">FIRST / WHAT HAS NASA ANNOUNCED?</p><h2 id="w-truth-title">No launch listed? Wallops may still be busy.</h2><p>Wallops launches scientific sounding rockets as well as larger vehicles, and not every test appears on a national launch calendar. Check NASA's public schedule and Range Blog for the latest announcements; an old range post is not a new launch date.</p></div>
 <div class="w-truth-status"><div class="w-evidence-line"><span>NASA public schedule</span><strong id="w-nasa-public-status">Source check pending</strong><small id="w-nasa-public-note">Looking for the next publicly announced flight.</small></div><div class="w-evidence-line"><span>NASA range operations blog</span><strong id="w-nasa-range-status">Source check pending</strong><small id="w-nasa-range-note">Some science and partner missions are announced separately.</small></div><p id="w-nasa-checked">Latest NASA update not checked yet.</p></div>

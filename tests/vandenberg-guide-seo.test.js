@@ -55,8 +55,8 @@ test('core answers, all six venues and restrictions are published in HTML with J
 test('search discovery is a single sitemap entry with truthful date and live static route',()=>{
   const occurrence=(sitemap.match(/<loc>https:\/\/chrisizworski\.com\/vandenberg-rocket-launch-viewing\/<\/loc>/g)||[]).length;
   assert.equal(occurrence,1,'Exactly one main sitemap URL');
-  assert.match(sitemap,/<loc>https:\/\/chrisizworski\.com\/vandenberg-rocket-launch-viewing\/<\/loc>\s*<lastmod>2026-11-13<\/lastmod>/);
-  assert.equal(page.match(/"dateModified":"2026-11-13"/g)?.length,2,
+  assert.match(sitemap,/<loc>https:\/\/chrisizworski\.com\/vandenberg-rocket-launch-viewing\/<\/loc>\s*<lastmod>2026-12-15<\/lastmod>/);
+  assert.equal(page.match(/"dateModified":"2026-12-15"/g)?.length,2,
     'Both published WebPage and Article need honest source modification dates');
   for(const filename of fs.readdirSync(path.join(root,'public')).filter(n=>/^sitemap.*\.xml$/.test(n)&&n!=='sitemap.xml'))
     assert.ok(!read('public/'+filename).includes(canonical),
@@ -95,7 +95,7 @@ test('the guide and live California tool are connected both ways and remain sepa
   assert.match(national,/href="\/vandenberg-rocket-launch-viewing\/"/);
   assert.match(national,/id="rl-vandenberg"/);
   assert.match(national,/rel="canonical" href="https:\/\/chrisizworski\.com\/national-tools\/rocket-launch-live\/"/);
-  assert.equal((national.match(/href="\/vandenberg-rocket-launch-viewing\/"/g)||[]).length,3);
+  assert.equal((national.match(/href="\/vandenberg-rocket-launch-viewing\/"/g)||[]).length,4);
 });
 
 test('the beyond-Great-Lakes guide directory links this distinct field guide once',()=>{
