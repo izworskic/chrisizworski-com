@@ -58,7 +58,7 @@
       var active = hits.some(function (r) { return r.level === 'active'; });
       return {
         title: 'Northern lights',
-        value: active ? 'Active signal' : 'Possible tonight',
+        value: active ? 'Active signal' : 'Possible in the next 24 hours',
         detail: hits.length + ' of ' + d.ovation.regions.length + ' regions · ' + (hits.find(function (r) { return r.level === 'active'; }) || hits[0]).label,
         tone: active ? 'good' : 'caution',
         at: observed, until: until
@@ -119,7 +119,8 @@
     water: function (d, now) {
       if (!d || !Array.isArray(d.stations)) return null;
       var live = d.stations.filter(function (s) {
-        return s.observation_source === 'latest' && s.lake && num(s.water_t) && fresh(s.obs_time, now);
+        return s?.observation_source === 'latest' && ['Erie', 'Huron', 'Michigan', 'Ontario', 'Superior'].includes(s.lake) &&
+          num(s.water_t) && s.water_t >= -1 && s.water_t <= 40 && fresh(s.obs_time, now);
       }).sort(function (a, b) { return Date.parse(b.obs_time) - Date.parse(a.obs_time); });
       if (!live.length) return null;
       var s = live[0];
@@ -164,7 +165,7 @@
     bridge: ['Bridge status', 'Mackinac Bridge', 'Crossing the Straits?', 'Check the Bridge Authority’s latest report, wind readings and cameras.', 'Check the crossing'],
     sky: ['Northern lights', 'Michigan night sky', 'Aurora tonight?', 'Compare the northern lights forecast with cloud cover in your part of Michigan.', 'Check my sky'],
     snow: ['Snow totals', 'Michigan snow reports', 'Where did it snow?', 'See how much fell near you and compare local reports across Michigan.', 'Find snow totals'],
-    holiday: ['Christmas snow', 'A Michigan Christmas', 'Where might it be white?', 'Compare snow chances in Michigan towns before you book a Christmas trip.', 'Compare towns'],
+    holiday: ['Christmas snow', 'A Michigan Christmas', 'Where could Christmas be snowy?', 'Compare snow chances in Michigan towns before you book a Christmas trip.', 'Compare towns'],
     ski: ['Ski hills', 'Skiing in Michigan', 'Which hill this weekend?', 'Compare snow depth and the forecast, then check the resort’s lift report.', 'Compare ski hills'],
     winter: ['Winter trips', 'Michigan weekends', 'Two days in the snow?', 'Choose a base town and build a winter weekend around trails and lake views.', 'Plan a weekend'],
     ice: ['Lake ice', 'Great Lakes ice', 'How icy is the lake?', 'Compare ice cover with past winters. These maps can’t tell you if ice will hold.', 'Explore ice cover'],
@@ -174,8 +175,61 @@
     harvest: ['Seed saving', 'Freighter View Farms', 'Which seeds can I keep?', 'Choose a crop and learn how to save, dry and store its seeds for spring.', 'Save seeds'],
     river: ['Paddling', 'Michigan rivers', 'How far can I paddle?', 'Match a river stretch to the time you have. Find a launch and a takeout.', 'Plan a paddle'],
     beach: ['Beaches', 'Great Lakes beaches', 'Which beach today?', 'Compare water temperature, waves and beach reports before you head out.', 'Choose a beach'],
-    fall: ['Fall color', 'Michigan fall drives', 'Where’s the color?', 'Compare regions and pick a drive for this week or the next.', 'Explore fall color']
+    fall: ['Fall color', 'Michigan fall drives', 'Where are the leaves turning?', 'Compare regions and pick a drive for this week or the next.', 'Explore fall color'],
+    layup: ['Winter layup', 'Great Lakes fleet', 'Where did the ships tie up?', 'Find a freighter’s winter berth and see when it was last reported there.', 'Find a winter berth'],
+    tracks: ['Nordic trails', 'Cross-country skiing', 'Where can I ski this week?', 'Compare recent snow and grooming reports, then pick a Michigan trail.', 'Compare trails'],
+    sled: ['Snowmobiling', 'Michigan trails', 'Which trails connect?', 'Trace a loop between towns. Check mileage, trail closures and local reports.', 'Build a route'],
+    frozen: ['Ice watch', 'Lake Michigan lighthouses', 'Could spray freeze on the lights?', 'Check the next 72 hours along the shore. Use the cameras to look for ice.', 'Check the ice watch'],
+    packets: ['Seed prices', 'Freighter View Farms', 'Which packet costs less?', 'Pick a variety and compare the price per seed across catalogs.', 'Compare seed prices'],
+    dark: ['Stargazing', 'Michigan after dark', 'When will the sky go dark?', 'Compare cloud cover, moonlight and the hours of darkness near you.', 'Find a dark hour'],
+    trout: ['Trout streams', 'Fly fishing in Michigan', 'Read the water on the Au Sable', 'My notes on brook trout, hatches and the stretches of river I fish.', 'Read my river notes'],
+    birds: ['Bird migration', 'Great Lakes birding', 'What’s flying through?', 'Choose a migration stop from Saginaw Bay to Whitefish Point and see which birds to look for.', 'Find a birding spot'],
+    falls: ['U.P. waterfalls', 'Upper Peninsula', 'A waterfall worth the walk', 'Match a stop to your drive, the trail effort and the time you have.', 'Open the falls map'],
+    island: ['Mackinac', 'Mackinac Island', 'How much island time do I have?', 'Fit the ferry, a walk or a bike ride and the trip back into one day.', 'Plan my island day'],
+    drives: ['Coastal drives', 'Michigan by road', 'Take the road along the lake', 'Find a stretch of shoreline with room for a picnic, a lookout or a detour.', 'Pick a drive'],
+    water: ['Water temps', 'Great Lakes water', 'Which lake is warming up?', 'Compare daily NOAA readings on all five lakes, then check the shore you’re visiting.', 'Compare the lakes'],
+    moon: ['Full moon', 'Michigan night sky', 'When does the moon rise?', 'Find the time and direction of moonrise, then see where clouds may get in the way.', 'Find moonrise'],
+    bay: ['Bay City ships', 'Saginaw River', 'Which bridge is next?', 'Follow a freighter through Bay City and find a place to watch from shore.', 'Open the river map'],
+    beacons: ['Lighthouses', 'Great Lakes shoreline', 'Which light is that?', 'Browse the lights by lake and find another stop along the coast.', 'Explore the lights'],
+    bands: ['Lake effect', 'Michigan snowbelts', 'Where could the snow bands set up?', 'Compare the hourly outlook along the snowbelts before you plan the drive.', 'Check the forecast']
   };
+
+  const prompts = {
+    ships: 'Find a ship', soo: 'Open the map', bridge: 'See the notice', sky: 'Check the sky',
+    snow: 'See local totals', holiday: 'Compare towns', ski: 'Compare hills', winter: 'Plan two days',
+    ice: 'See the map', tomatoes: 'Pick a variety', seeds: 'When to sow', beds: 'What to plant',
+    harvest: 'Save seeds', river: 'Find a launch', beach: 'Pick a beach', fall: 'Where to go',
+    layup: 'Find a berth', tracks: 'Check trails', sled: 'Plan a loop', frozen: 'See the outlook',
+    packets: 'Compare costs', dark: 'Find dark hours', trout: 'River notes', birds: 'Where to look',
+    falls: 'Pick a hike', island: 'Time the ferry', drives: 'Pick a route', water: 'Check the lake',
+    moon: 'Find moonrise', bay: 'See the river', beacons: 'Find a light', bands: 'See the forecast'
+  };
+
+  // Use the original archive credits and link the licensed crops below the cover.
+  const snowy = ['/assets/visual-discovery/michigan-snow-totals-discover.jpg', 'Archive · D. Jablonski / NWS Marquette'];
+  const twilight = ['/assets/michigan-coastal-drives/m28-seney-stretch-boreal-drive.jpg', 'Lake Superior · The ed17 / CC BY-SA 4.0', 'twilight'];
+  const artwork = {
+    bridge: ['/assets/search/mackinac-bridge-live.jpg', 'Mackinac Bridge · Tammy Sue'],
+    ski: ['/assets/visual-discovery/michigan-ski-hills-discover.jpg', 'Archive · Mr Swordfish2 / CC BY-SA 4.0', 'ski'],
+    winter: snowy, tracks: snowy, bands: snowy, sled: snowy,
+    layup: ['/assets/freighter-winter-hero.jpg', 'Archive · Sharon Mollerus / CC BY 2.0', 'layup'],
+    frozen: ['/assets/frozen-lighthouse-photos/grand-haven-winter-1280.webp', 'Archive · Wayne Silver / CC BY 2.0', 'frozen'],
+    packets: ['/assets/garden-notebook/seed-packets.webp', 'Freighter View Farms · Chris Izworski'],
+    dark: twilight, moon: twilight,
+    trout: ['/assets/michigan-rivers/au-sable-holy-water.jpg', 'Au Sable · Wikimedia Commons'],
+    birds: ['/assets/michigan-coastal-drives/m134-les-cheneaux-islands-byway.jpg', 'Les Cheneaux · Kate Ter Haar / CC BY 2.0', 'birds'],
+    falls: ['/assets/michigan-coastal-drives/m123-tahquamenon-scenic-byway.jpg', 'Tahquamenon Falls · USFWS'],
+    island: ['/assets/search/mackinac-bridge-live.jpg', 'Straits of Mackinac · Tammy Sue'],
+    drives: ['/assets/michigan-coastal-drives/m26-brockway-mountain-drive.jpg', 'Copper Harbor · Alan Wilcox'],
+    water: ['/assets/beach-report/sleeping-bear-beach-nps.jpg', 'Sleeping Bear Dunes · NPS'],
+    bay: ['/saginaw-river-ship-watch/courage.webp', 'American Courage · USACE archive / CC BY 2.0', 'bay'],
+    beacons: ['/assets/michigan-coastal-drives/us23-tawas-point-sunrise-coast.jpg', 'Sturgeon Point · Notorious4life']
+  };
+
+  function stamp(iso) {
+    return new Date(iso).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: TZ }) +
+      ' · ' + timeLabel(iso) + ' ET';
+  }
 
   // A fresh response alone cannot establish a headline. Require the underlying
   // observation, and retire it even if the tab stays open past its cutoff.
@@ -188,40 +242,53 @@
       if (data.ok !== true || !fresh(data.generatedAt, now) || !Number.isInteger(w?.reportCount) ||
           w.reportCount < 1 || !r || r.measured !== true || !num(r.inches) || r.inches < 6 ||
           typeof r.place !== 'string' || !r.place.trim() || !isFinite(at) || at > now || now - at >= 86400000) return null;
+      const place = r.place.trim();
+      const named = place.length <= 32 && /^[\p{L}0-9 .’'()-]+$/u.test(place);
       return { id: 'snow', priority: r.inches >= 12 ? 28 : 24,
         until: Math.min(at + 86400000, Date.parse(data.generatedAt) + STALE_MS),
-        kicker: 'Michigan · Past 24 hours',
-        deck: r.inches + ' inches reported at ' + r.place.trim().slice(0, 50) + '. See how nearby towns compare.' };
+        kicker: 'Snow report · ' + stamp(r.reportedAt),
+        title: r.inches + ' inches of snow' + (named ? ' at ' + place : ' reported'),
+        prompt: r.inches + ' in. reported',
+        deck: 'Compare ' + w.reportCount + (w.reportCount === 1 ? ' Michigan report' : ' Michigan reports') + ' from the past 24 hours and find your town.' };
     }
     const c = RULES[key](data, now);
     if (!c || Date.parse(c.at) > now) return null;
     if (key === 'water' && clock.md >= 525 && clock.md <= 909 && clock.period === 'morning') {
-      return { id: 'beach', priority: 10, until: Date.parse(c.at) + STALE_MS,
-        kicker: 'Great Lakes · Morning check',
-        deck: 'Buoy readings are in. Compare waves and conditions at the beach you’re visiting.' };
+      return { id: 'water', priority: 10, until: Date.parse(c.at) + STALE_MS,
+        kicker: 'Buoy report · ' + timeLabel(c.at) + ' ET',
+        title: c.value.replace(', Lake ', ' on Lake '), prompt: 'Latest readings',
+        deck: 'One buoy reading can differ from the beach. Compare lake trends and check local conditions.' };
     }
     if (!(c.until > now)) return null;
     if (key === 'mackinac') {
       const priority = { closed: 30, partial: 30, escort: 29, advisory: 18 }[data.official.level];
       if (!num(priority)) return null;
-      const notice = { closed: 'Closure', partial: 'Partial closure', escort: 'Escort notice', advisory: 'Advisory' };
-      return { id: 'bridge', priority, until: c.until, kicker: 'Bridge check · ' + timeLabel(c.at) + ' ET',
-        deck: notice[data.official.level] + ' reported by the Mackinac Bridge Authority. Check the latest notice.' };
+      const notice = { closed: 'Mackinac Bridge closed', partial: 'Partial closure at the Mackinac Bridge',
+        escort: 'Escort notice at the Mackinac Bridge', advisory: 'Mackinac Bridge advisory' };
+      return { id: 'bridge', priority, until: c.until, kicker: 'Authority check · ' + timeLabel(c.at) + ' ET',
+        title: notice[data.official.level], prompt: 'Check the notice',
+        deck: 'Read the Mackinac Bridge Authority update for the vehicles affected and the latest changes.' };
     }
     if (key === 'aurora' && data.ovation.observation_time && data.source_freshness?.ovation_fresh === true) {
       const night = clock.period === 'evening' || clock.period === 'late';
       const active = c.tone === 'good';
       if (!night && !active) return null;
+      const hit = data.ovation.regions.find(r => r.level === (active ? 'active' : 'possible'));
+      const where = typeof hit?.label === 'string' && /^[A-Za-z .]{2,24}$/.test(hit.label) ? hit.label : 'northern Michigan';
       return { id: 'sky', priority: night && active ? 27 : 15, until: c.until,
-        kicker: 'Aurora model · ' + timeLabel(c.at) + ' ET',
-        deck: (active ? 'An active signal' : 'A possible signal') + ' in Michigan. Check clouds and darkness near you.' };
+        kicker: active ? 'NOAA aurora model · ' + timeLabel(c.at) + ' ET' : 'Aurora · 24-hour outlook',
+        title: active ? 'Aurora signal near ' + where : 'Aurora possible near ' + where,
+        prompt: active ? 'Active signal' : '24-hour outlook',
+        deck: 'Will you have a clear view? Check cloud cover, darkness and the latest aurora forecast.' };
     }
     if (key === 'soo') {
       const ships = c.count;
       const rush = ships >= 4 && (clock.period === 'morning' || clock.period === 'day');
       return { id: 'soo', priority: rush ? 21 : 8, until: c.until,
-        kicker: 'Soo Locks · Recent AIS',
-        deck: ships + (ships === 1 ? ' ship reported' : ' ships reported') + ' moving near Sault Ste. Marie. Open the map.' };
+        kicker: 'Sault Ste. Marie · ' + timeLabel(c.at) + ' ET',
+        title: ships + (ships === 1 ? ' ship reported moving' : ' ships reported moving') + ' near the Soo',
+        prompt: ships + ' moving nearby',
+        deck: 'See the latest positions on the river and check which ships are approaching the locks.' };
     }
     return null;
   }
@@ -233,14 +300,9 @@
     const feature = cover.querySelector('.hf-feature');
     const image = feature.querySelector('img');
     const nav = Array.from(cover.querySelectorAll('.hf-picks a'));
-    const photos = {
-      ships: [image.getAttribute('src'), feature.querySelector('small').textContent],
-      bridge: ['/assets/search/mackinac-bridge-live.jpg', 'Mackinac Bridge · Tammy Sue'],
-      ski: ['/assets/visual-discovery/michigan-ski-hills-discover.jpg', 'Archive · Mr Swordfish2 / CC BY-SA 4.0'],
-      winter: ['/assets/visual-discovery/michigan-snow-totals-discover.jpg', 'D. Jablonski / NWS Marquette']
-    };
+    const photos = { ...artwork, ships: [image.getAttribute('src'), feature.querySelector('small').textContent] };
     const autumn = document.querySelector('.hf-autumn-credit');
-    const ski = document.querySelector('.hf-ski-credit');
+    const licenses = document.querySelectorAll('[data-cover-credit]');
     const credit = feature.querySelector('.hf-credit');
     let reports = {}, remote = null, timer, current = 'ships', signature = '';
     let pointing = false, ready = false;
@@ -256,6 +318,13 @@
       const slug = editor.slugs[id];
       link.setAttribute('href', '/' + slug + '/');
       link.dataset.trackTool = slug;
+      link.dataset.story = id;
+    }
+    function markReport(link, event, busy) {
+      // A retained link only has this position because of the prior report.
+      // After expiry, wait for a real re-ranking before measuring it again.
+      const held = busy && ['true', 'held'].includes(link.dataset.report);
+      link.dataset.report = event ? 'true' : held ? 'held' : 'false';
     }
     function draw() {
       if (!ready) return;
@@ -265,7 +334,7 @@
       Object.keys(reports).forEach(key => {
         try {
           const event = headline(key, reports[key], now, at);
-          if (event) events.push(event);
+          if (event && event.until > now) events.push(event);
         } catch (_) { /* A damaged report leaves this topic on its calendar. */ }
       });
       const { ids, report } = editor.select(now, remote, events);
@@ -274,7 +343,8 @@
       const busy = pointing || cover.contains(document.activeElement);
       const id = busy ? current : ids[0];
       const live = report?.id === id ? report : null;
-      const next = JSON.stringify([id, live, busy ? null : ids]);
+      const moon = id === 'moon' && at.moon;
+      const next = JSON.stringify([id, moon, live, busy ? null : ids, events.map(e => [e.id, e.prompt])]);
       if (next === signature) return;
       signature = next;
       current = id;
@@ -282,13 +352,29 @@
       if (!busy) {
         destination(feature, id);
         nav.forEach((link, i) => {
-          destination(link, ids[i + 1]);
-          link.textContent = covers[ids[i + 1]][0];
+          const topic = ids[i + 1];
+          const event = events.find(e => e.id === topic && e.until > now);
+          destination(link, topic);
+          markReport(link, event, false);
+          link.replaceChildren(el('strong', null, covers[topic][0]), el('span', null, event?.prompt || prompts[topic]));
         });
       }
+      // Keep the destination stable during interaction, never a stale report.
+      if (busy) {
+        nav.forEach(link => {
+          if (link.dataset.report !== 'true') return;
+          const topic = link.dataset.story;
+          const event = events.find(e => e.id === topic && e.until > now);
+          link.querySelector('span').textContent = event?.prompt || prompts[topic];
+          markReport(link, event, true);
+        });
+      }
+      markReport(feature, live, busy);
       feature.dataset.edition = id;
       feature.querySelector('.hf-kicker').textContent = live?.kicker || kicker;
-      feature.querySelector('h2').textContent = question;
+      const title = live?.title || (moon ? 'Full moon on ' + moon.label : question);
+      feature.querySelector('h2').textContent = title;
+      feature.classList.toggle('hf-long', title.length > 31);
       feature.querySelector('.hf-deck').textContent = live?.deck || deck;
       feature.querySelector('.hf-open').firstChild.nodeValue = action + ' ';
       if (!photos[id]) {
@@ -302,7 +388,7 @@
         image.src = src;
       }
       credit.textContent = attribution;
-      ski.hidden = id !== 'ski';
+      licenses.forEach(n => { n.hidden = n.dataset.coverCredit !== photos[id][2]; });
       feature.dispatchEvent(new Event('edition'));
       autumn.hidden = id !== 'fall' && !document.querySelector('.hf-story[data-track-tool="fall-color"]:not([hidden])');
     }
@@ -589,7 +675,7 @@
   }
 
   if (typeof module !== 'undefined' && module.exports) {
-    module.exports = { headline, covers, RULES: RULES, FEEDS: FEEDS, lastSaturdayOfApril: lastSaturdayOfApril, laborDay: laborDay, inWindow: inWindow, planningDate: planningDate, seasonChoices: seasonChoices };
+    module.exports = { headline, covers, artwork, prompts, RULES: RULES, FEEDS: FEEDS, lastSaturdayOfApril: lastSaturdayOfApril, laborDay: laborDay, inWindow: inWindow, planningDate: planningDate, seasonChoices: seasonChoices };
     return;
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);

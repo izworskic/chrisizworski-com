@@ -319,9 +319,11 @@ a.hf-card:not(.hf-card--more)::after {
 /* The top rail and its three destinations share the same footprint on every edition. */
 .hf-picks { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .hm-page .hf-picks a {
-  display: grid; place-items: center; text-align: center; min-height: 54px; padding: 5px;
+  display: grid; place-content: center; gap: 4px; text-align: center; min-height: 68px; padding: 6px;
   color: white; font: 600 .94rem/1.23 var(--hm-body); text-decoration: none; text-wrap: balance;
 }
+.hf-picks strong { line-height: 1.12; }
+.hf-picks span { color: #f9d797; font-size: .82rem; font-weight: 500; }
 .hf-picks a + a { border-left: 1px solid #ffffff40; }
 .hm-page .hf-picks a:hover { text-decoration: underline; background: #ffffff10; }
 #home-shelf-lakes .hf-ports { margin-top: 16px; border-radius: 8px; }
@@ -331,6 +333,17 @@ a.hf-card:not(.hf-card--more)::after {
               linear-gradient(90deg, #06192286, transparent 95%);
 }
 @media (max-width: 760px) {
-  .hm-page .hf-picks a { min-height: 48px; font-size: clamp(.78rem, 3.45vw, .92rem); }
+  .hm-page .hf-picks a { min-height: 62px; padding: 6px 3px; font-size: clamp(.78rem, 3.45vw, .92rem); }
+  .hf-picks span { font-size: clamp(.71rem, 3.07vw, .81rem); }
   .hf-feature[data-edition] h2 { font-size: clamp(1.9rem, 7.85vw, 2.65rem); }
+}
+
+.hf-feature.hf-long h2 { font-size: clamp(2.2rem, 3.95vw, 3.6rem); overflow-wrap: anywhere; }
+.hf-feature[data-report="true"] .hf-kicker { letter-spacing: .085em; }
+.hf-feature[data-edition] .hf-deck { text-shadow: 0 1px 5px #071921; }
+@media (max-width: 760px) {
+  .hm-page .hf-feature[data-edition].hf-long h2 { font-size: clamp(1.68rem, 7vw, 2.4rem); }
+  .hf-feature[data-edition]::before {
+    background: linear-gradient(180deg, #061c26ed, #061c26b0 56%, #061c2622);
+  }
 }
