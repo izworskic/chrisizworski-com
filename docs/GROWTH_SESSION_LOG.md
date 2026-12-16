@@ -1,3 +1,9 @@
+### 2026-12-16 | Private AdSense URL channel reporting
+
+- Direct page coverage remains limited. The owner approved adding bounded reporting for directory prefixes with separate format, device and placement comparisons. No new Search Console analysis.
+- Keep URL channels apart from exact pages and independent site totals. Use approved prefixes only, never publish analytics or infer performance for absent rows. No visitor, ad delivery or identity changes.
+- Next action after release is to reconcile private channel totals and the same-date breakdowns and check the Experience OS handoff.
+
 ### 2026-12-16 | Validate empty and incomplete page responses separately
 
 - The scoped private refresh after #2398 reached report validation. Site and format totals reconciled, while page evidence remained withheld by the count check. No new GSC review.
