@@ -130,7 +130,16 @@ test('live cards hide when their data shows nothing happening', () => {
 
   assert.equal(R.water({ stations: [{ observation_source: 'snapshot', water_t: 20, obs_time: recent, lake: 'Erie' }] }, now), null);
   assert.equal(R.water({ stations: [{ observation_source: 'latest', water_t: 8, obs_time: old, lake: 'Huron' }] }, now), null);
-  assert.ok(R.water({ stations: [{ observation_source: 'latest', water_t: 8, obs_time: recent, lake: 'Huron' }] }, now));
+  const water = station => R.water({ stations: [{ observation_source: 'latest', water_t: 8, obs_time: recent, lake: 'Huron', ...station }] }, now);
+  assert.equal(water({}).value, '46°F at one station');
+  const algonac = water({ id: 'AGCM4', name: '9014070 - Algonac, MI', lake: 'Erie' });
+  assert.equal(algonac.value, '46°F at Algonac, MI');
+  assert.equal(algonac.detail, 'NOAA station AGCM4');
+  assert.equal(water({ name: 'Holland Buoy, MI' }).value, '46°F at Holland Buoy, MI');
+  for (const station of require('../data/buoy-stations.json')) {
+    const report = water(station);
+    assert.ok(report.station && report.value.endsWith(' at ' + report.station), station.id);
+  }
   // A missing reading must not become 32°F: isFinite(null) is true in JavaScript.
   assert.equal(R.water({ stations: [{ observation_source: 'latest', water_t: null, obs_time: recent, lake: 'Huron' }] }, now), null);
   assert.equal(R.mackinac({ official: { available: false }, current_wind: { stale: false, wind_mph: null, observed_at: recent } }, now), null);

@@ -124,10 +124,17 @@
       }).sort(function (a, b) { return Date.parse(b.obs_time) - Date.parse(a.obs_time); });
       if (!live.length) return null;
       var s = live[0];
+      // The lake field groups stations, including rivers and harbors. Name
+      // the observing site instead of presenting a lake-wide temperature.
+      const id = typeof s.id === 'string' && /^[A-Z0-9]{3,10}$/.test(s.id) ? s.id : '';
+      const raw = typeof s.name === 'string' ? s.name.trim().replace(/^[A-Z0-9]{3,10}\s+-\s+/, '') : '';
+      const name = raw !== id && /^[\p{L}][\p{L}0-9 ,.#’'()-]{1,68}$/u.test(raw) ? raw : '';
+      const station = name || (id && 'station ' + id);
       return {
-        title: 'Great Lakes water',
-        value: cToF(s.water_t) + '°F, Lake ' + s.lake,
-        detail: (s.name || 'Latest buoy reading') + ' · NOAA',
+        title: 'Water temperature',
+        station,
+        value: cToF(s.water_t) + '°F' + (station ? ' at ' + station : ' at one station'),
+        detail: name && id ? 'NOAA station ' + id : station ? 'NOAA station reading' : 'NOAA · Location unavailable',
         at: s.obs_time
       };
     }
@@ -254,10 +261,11 @@
     const c = RULES[key](data, now);
     if (!c || Date.parse(c.at) > now) return null;
     if (key === 'water' && clock.md >= 525 && clock.md <= 909 && clock.period === 'morning') {
+      if (!c.station || c.station.length > 36) return null;
       return { id: 'water', priority: 10, until: Date.parse(c.at) + STALE_MS,
-        kicker: 'Buoy report · ' + timeLabel(c.at) + ' ET',
-        title: c.value.replace(', Lake ', ' on Lake '), prompt: 'Latest readings',
-        deck: 'One buoy reading can differ from the beach. Compare lake trends and check local conditions.' };
+        kicker: 'Water temperature · ' + timeLabel(c.at) + ' ET',
+        title: c.value, prompt: 'Latest readings',
+        deck: 'Your beach may be warmer or colder than this NOAA reading. Check the water where you’re going.' };
     }
     if (!(c.until > now)) return null;
     if (key === 'mackinac') {
