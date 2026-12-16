@@ -40,9 +40,9 @@ function profile(locks) {
     gates+=`<path d="M${x} ${next-4}V${y+4}" stroke="#ffc876" stroke-width="3"/>`;
     y=next;
   }
-  return `<a class="sl-river" href="#lock-lab" aria-label="Explore how the seven locks lift ships from Montréal to Lake Ontario"><span>Montréal</span>
+  return `<a class="sl-river" href="#lock-lab" aria-label="Montréal to Lake Ontario · Explore the seven lifts"><span>Montréal</span>
     <svg viewBox="0 0 410 42" preserveAspectRatio="none" aria-hidden="true"><path d="${line}H410V42H0Z" fill="#266371"/>
-    <path d="${line}H410" fill="none" stroke="#99d6d8" stroke-width="2"/>${gates}</svg><span>Lake Ontario</span></a>`;
+    <path d="${line}H410" fill="none" stroke="#99d6d8" stroke-width="2"/>${gates}</svg><span>to Lake Ontario</span></a>`;
 }
 function visitorClock(center) {
   return `<details id="visitClock"><summary>Does a time fit visitor hours?</summary>
@@ -56,7 +56,7 @@ export function riverHeader({page,ike,seasonBand,places,orderUrl,esc}) {
   const rows = locks.map(l=>`<div class="sl-row">
     <a class="sl-pick" data-board="${l.id}" href="${orderUrl(l)}" aria-controls="river-detail"><b>${l.number}</b>
       <span><strong>${esc(l.shortName)}</strong><small data-near="${l.id}">${esc(reaches[l.id])}</small></span></a>
-    <a class="sl-schedule" data-list="${l.id}" href="${orderUrl(l)}" target="_blank" rel="noopener noreferrer" aria-label="${esc(l.shortName)} official ship times">Times ↗︎</a>
+    <a class="sl-schedule" data-list="${l.id}" href="${orderUrl(l)}" target="_blank" rel="noopener noreferrer" aria-label="Times ↗︎ for ${esc(l.shortName)} on the operator’s list">Times ↗︎</a>
   </div>`).join('');
   const cards=locks.map(l=>{
     const access=viewpoints.find(v=>v.lock===l.id);
@@ -66,7 +66,7 @@ export function riverHeader({page,ike,seasonBand,places,orderUrl,esc}) {
       <div class="sl-inner">
         <p class="sl-kicker">${region} · Lock ${l.number} · ${l.variableLift?'Variable lift':l.lift+' m lift'}</p>
         <h2 tabindex="-1">${esc(l.shortName)} Lock</h2>
-        <div class="sl-buttons"><a href="${orderUrl(l)}" target="_blank" rel="noopener noreferrer" class="sl-main" aria-label="Open ${esc(l.shortName)} official order of turn">Official lock times ↗︎</a>
+        <div class="sl-buttons"><a href="${orderUrl(l)}" target="_blank" rel="noopener noreferrer" class="sl-main" aria-label="Official lock times ↗︎ for ${esc(l.shortName)}">Official lock times ↗︎</a>
         ${access?`<a href="#viewing-plan" data-shore="${access.id}">${l.number===6?'Plan a visit':'Iroquois Point'}</a>`:l.number===5?'<a href="/eisenhower-lock/">Eisenhower decks</a>':'<a href="#seawayMap">View on map</a>'}</div>
         <p class="sl-signal" data-signal="${l.id}">Check the operator’s list to see who is in line.</p>
         <p>${esc(notes[l.number-1])}</p>

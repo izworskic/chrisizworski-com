@@ -88,6 +88,9 @@
             (count>1?count+' reports within 5 km. ':'')+'Check the official list for the order.';
         }else if(failed)text='Local reports unavailable. Use the official list to check traffic.';
         else if(!status)text=busy(lock.region)?'Checking for nearby ships…':'Select this lock to check local reports.';
+        else if(packet.vessels.some(v=>v?.regionIds?.includes(lock.region)&&
+            Date.now()-Date.parse(v.seen)>1800000&&Number.isFinite(v.lat)&&Number.isFinite(v.lon)&&
+            C.distance(v,lock)<=5))text='Nearby reports are over 30 minutes old. Check the official list for this lock.';
         else text='No ship reports within 5 km in the last 30 minutes. Ships can still pass.';
         if(status?.state==='partial'||status?.truncated)text+=' Partial coverage.';
         if(near.textContent!==note)near.textContent=note;

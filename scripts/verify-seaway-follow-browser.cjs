@@ -23,6 +23,7 @@ function responseFor(scope){
    const lock=REFERENCE.locks.find(l=>l.id==='eisenhower');
    v.lat=lock.lat;v.lon=lock.lon;
  }
+ if(fakeMode==='stale-board')v.seen=new Date(+now-31*60000).toISOString();
  if(fakeMode==='unavailable')return{status:502,data:{ok:false,state:'unavailable'}};
  const includes=scope==='all'||scope==='massena';
  const vessels=fakeMode==='empty'||!includes?[]:[v];
@@ -95,6 +96,17 @@ async function verifyLockBoard(base,browser,width){
   await click('.sl-nav .ships-jump');
   await page.locator('#shipSearch').fill('316123456');
   assert.match(await text('#shipList'),/TEST VESSEL/);
+  if(width===390){
+    fakeMode='stale-board';
+    await visit('/eisenhower-lock/');
+    assert.match(await text('.sl-card:visible .sl-signal'),/over 30 minutes/);
+    assert.doesNotMatch(await text('.sl-card:visible .sl-signal'),/TEST VESSEL/);
+    fakeMode='unavailable';
+    await visit('/eisenhower-lock/');
+    assert.match(await text('.sl-card:visible .sl-signal'),/unavailable/);
+    assert.ok(await page.getByRole('link',{name:/^Official lock times.*Eisenhower/}).isVisible());
+    fakeMode='recent';
+  }
   assert.deepEqual(errors,[]);
  }finally{await ctx.close();}
 }
