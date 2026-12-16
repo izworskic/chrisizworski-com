@@ -1,13 +1,13 @@
 {
   "slug": "st-clair-river-ships",
   "title": "Port Huron & St. Clair River Ship Times | Chris Izworski",
-  "description": "When will the next freighter pass Port Huron, St. Clair, Marine City or Algonac? Live ship reports turned into tested passage windows, plus where to watch.",
-  "dateModified": "2026-12-10",
+  "description": "When will the next freighter pass Port Huron, St. Clair, Marine City or Algonac? Check ship times, river cameras and public viewing spots.",
+  "dateModified": "2026-12-15",
   "name": "St. Clair River Ship Watch",
-  "eyebrow": "Port Huron · Marysville · St. Clair · Marine City · Algonac",
+  "eyebrow": "Great Lakes · Michigan shoreline",
   "h1": "St. Clair River Ship Watch",
-  "h1em": "When will the next freighter pass your riverbank?",
-  "lede": "Pick a town on the river. If a ship is already on its way, you get a tested window for when it should pass, worked out from its latest public position report and how fast ships really moved down and up this river in 2025.",
+  "h1em": "When will the next freighter pass?",
+  "lede": "Pick a town for estimated ship times, a place to stand and river cameras. All times are Eastern.",
   "api": "/api/freighter-ais?region=st-clair-detroit",
   "breadcrumbParent": {
     "name": "Freighter Central",
@@ -56,7 +56,8 @@
       "mapUrl": "https://www.openstreetmap.org/?mlat=42.716&mlon=-82.493#map=17/42.716/-82.493",
       "googleMapsQuery": "301 S. Water St., Marine City, MI",
       "source": "https://www.michigan.org/city/marine-city",
-      "sourceLabel": "Pure Michigan"
+      "sourceLabel": "Pure Michigan",
+      "shipCam": "https://streamtimelive.com/marine-city/"
     },
     "algonac": {
       "town": "Algonac",
@@ -67,7 +68,8 @@
       "mapUrl": "https://www.openstreetmap.org/relation/16660231",
       "googleMapsQuery": "Algonac Riverfront Park, Algonac, MI",
       "source": "https://bridgetobay.org/",
-      "sourceLabel": "Bridge to Bay Trail"
+      "sourceLabel": "Bridge to Bay Trail",
+      "shipCam": "https://streamtimelive.com/algonac/"
     }
   }
 }
