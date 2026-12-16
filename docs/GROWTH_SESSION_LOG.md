@@ -1,3 +1,9 @@
+### 2026-12-16 | Managed advertising research and visitor checks
+
+- IMPLEMENT on a review branch. The existing private collector can request a fixed additional AdSense report. Experience OS 2.1 adds task observations for placement proposals. Public layout, tags, ad settings, identity and search surfaces remain unchanged.
+- Site-level AdSense history was available privately. Recent comparison indicated fewer impressions per page. No new GSC analysis. Active View, breakdown delivery and post-release effects remain unmeasured. No known regression in targeted offline checks. No merge, deployment or live experiment at this handoff.
+- Next action after owner-approved release of both changes is to reconcile the first private report with matching AdSense dates and scope.
+
 ### 2026-12-15 | G-008 Local homepage stories and reader response
 
 - Show a place, observation and time when a report supports it. Keep the cover and three related links, with a daily discovery choice among timely topics. The portfolio now spans 32 choices. Moon dates use the existing astronomy calculations for Michigan. Keep the biography, publications, name metadata, structured data and ad settings fixed.

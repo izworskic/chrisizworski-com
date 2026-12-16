@@ -129,3 +129,100 @@ test("earnings POST blocks other credentials, never caches and never returns ups
     Object.assign(process.env,saved);
   }
 });
+
+function advertisingFixture(url) {
+  const query = new URL(url).searchParams;
+  const [dimension] = query.getAll("dimensions");
+  const metrics = query.getAll("metrics");
+  const values = {OWNED_SITE_DOMAIN_NAME:"chrisizworski.com", PAGE_URL:"https://chrisizworski.com/soo-locks/",
+    AD_FORMAT_CODE:"ON_PAGE", PLATFORM_TYPE_CODE:"HighEndMobile", ESTIMATED_EARNINGS:"1.20", IMPRESSIONS:"12",
+    PAGE_VIEWS:"6", AD_REQUESTS:"20", MATCHED_AD_REQUESTS:"13", ACTIVE_VIEW_MEASURABILITY:"0.93",
+    ACTIVE_VIEW_VIEWABILITY:"0.6", ACTIVE_VIEW_TIME:"2500"};
+  const headers=[dimension,...metrics].map(name=>name==="ESTIMATED_EARNINGS"?{name,currencyCode:"USD"}:{name});
+  const row = headers.map(({name})=>({value:values[name],extra:"fixture-detail"}));
+  const rows=[{cells:row}];
+  if (dimension === "PAGE_URL") {
+    for (const s of ["https://chrisizworski.com/soo-locks/?token=fixture","https://elsewhere.example/soo-locks/",
+      "https://chrisizworski.com/not-a-public-tool/","https://user@chrisizworski.com/soo-locks/"]) {
+      rows.push({cells:[{value:s},...row.slice(1)]});
+    }
+  }
+  return {...fixture(url), headers, rows, totalMatchedRows:String(rows.length)};
+}
+
+function adGoogle(calls, edit=r=>r) {
+  return async (url,opts) => {
+    if (url===_internal.JWKS_URL) return keys(url,opts);
+    if (url==="https://oauth2.googleapis.com/token") return Response.json({access_token:"fixture-access"});
+    const u = new URL(url);
+    calls.push({url:u,opts});
+    const r = edit(advertisingFixture(url),u.searchParams);
+    return r instanceof Response ? r : Response.json(r);
+  };
+}
+
+test("production POST offers one fixed aggregate profile behind the existing collector gate",async()=>{
+  const saved={...process.env}, savedFetch=global.fetch,calls=[];
+  const invoke=async (profile, token="Bearer "+sign(), days="58")=>{
+    const res={headers:{},setHeader(k,v){this.headers[k]=v;},status(n){this.code=n;return this;},json(body){this.body=body;}};
+    await handler({query:{view:"earnings",filters:"ignored"},method:"POST",headers:{
+      authorization:token,"x-report-profile":profile,"x-report-days":days}},res);
+    assert.match(res.headers["Cache-Control"],/no-store/);
+    assert.doesNotMatch(JSON.stringify(res.body),/fixture|pub-|Bearer|https:|elsewhere|not-a-public/);
+    return res;
+  };
+  try {
+    Object.assign(process.env,env,{GROWTH_ADSENSE_PAGE_BREAKDOWN:"on"});
+    global.fetch=adGoogle(calls);
+    assert.equal((await invoke("advertising-v1","Bearer wrong")).code,401);
+    assert.equal((await invoke("other")).code,400);
+    assert.equal((await invoke("advertising-v1",undefined,"56")).code,400);
+    assert.equal(calls.length,0);
+    const res=await invoke("advertising-v1");
+    assert.equal(res.code,200);
+    assert.equal(calls.length,9);
+    for (const {url,opts} of calls) {
+      assert.equal(url.origin,"https://adsense.googleapis.com");
+      assert.equal(opts.redirect,"error");
+      assert.equal(opts.headers.authorization,"Bearer fixture-access");
+      assert.equal(url.searchParams.get("reportingTimeZone"),"GOOGLE_TIME_ZONE");
+      assert.deepEqual(url.searchParams.getAll("filters"),["OWNED_SITE_DOMAIN_NAME==chrisizworski.com"]);
+      assert.equal(url.searchParams.get("currencyCode"),"USD");
+    }
+    const {current28,prior28}=res.body.windows;
+    assert.deepEqual(current28.reports.pages.rows.map(r=>r.key),["/soo-locks/"]);
+    assert.equal(prior28.reports.pages.status,"outside_retention");
+    assert.equal(current28.reports.formats.rows[0].ACTIVE_VIEW_TIME,"2500");
+    assert.equal(prior28.reports.devices.rows[0].PAGE_VIEWS,"6");
+    assert.equal(prior28.reports.coverage.status,"reported");
+  } finally {
+    _internal.clearJwksCache();
+    global.fetch=savedFetch;
+    for(const key of [...Object.keys(env),"GROWTH_ADSENSE_PAGE_BREAKDOWN"])delete process.env[key];
+    Object.assign(process.env,saved);
+  }
+});
+
+test("independent projections reject date, metric, warning, truncation and duplicate faults",async()=>{
+  const {archiveAdvertising}=await import("../lib/growth/auto-ingest.mjs");
+  const now=new Date("2026-03-10T06:30:00Z");
+  for (const edit of [
+    r=>{r.headers[1].currencyCode="EUR";}, r=>{r.warnings=["fixture"];}, r=>{r.totalMatchedRows="2";},
+    r=>{r.endDate={};},r=>{r.rows[0].cells[1].value="NaN";},r=>{r.rows[0].cells[0].value="not/a/code";},
+    r=>{r.rows[0].cells.at(-2).value="1.01";}, r=>{r.rows.push(r.rows[0]);r.totalMatchedRows="2";}
+  ]) {
+    const result=await archiveAdvertising(59,{env,now,fetchImpl:adGoogle([],r=>{
+      if(r.headers[0].name==="AD_FORMAT_CODE")edit(r);
+      return r;
+    })});
+    assert.equal(result.windows.current28.endDate,"2026-03-05");
+    assert.equal(result.windows.current28.reports.pages.status,"outside_retention");
+    assert.deepEqual(result.windows.current28.reports.formats,{status:"unavailable"});
+    assert.equal(result.windows.current28.reports.visibility.status,"reported");
+  }
+  const r=await archiveAdvertising(58,{env:{...env,GROWTH_ADSENSE_PAGE_BREAKDOWN:"off"},now,
+    fetchImpl:adGoogle([], (raw,q)=>q.get("dimensions")==="AD_FORMAT_CODE" && q.getAll("metrics").includes("ACTIVE_VIEW_TIME")
+      ? Response.json({error:"fixture"},{status:400}) : raw)});
+  assert.deepEqual(r.windows.current28.reports.formats.rows,[{key:"ON_PAGE",ESTIMATED_EARNINGS:"1.20",IMPRESSIONS:"12"}]);
+  assert.equal(r.windows.current28.reports.pages.status,"disabled");
+});

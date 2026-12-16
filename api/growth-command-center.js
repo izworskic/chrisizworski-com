@@ -22,9 +22,14 @@ module.exports = async function growthCommandCenter(req, res) {
     if (typeof days !== "string" || !/^(5[6-9]|6[0-9]|70)$/.test(days)) {
       return res.status(400).json({ error: "invalid-window" });
     }
+    const profile = req.headers["x-report-profile"];
+    if (profile !== undefined && (profile !== "advertising-v1" || Number(days) < 58)) {
+      return res.status(400).json({ error: "invalid-profile" });
+    }
     try {
-      const { archiveEarnings } = await import("../lib/growth/auto-ingest.mjs");
-      return res.status(200).json(await archiveEarnings(Number(days)));
+      const { archiveEarnings, archiveAdvertising } = await import("../lib/growth/auto-ingest.mjs");
+      const read = profile === "advertising-v1" ? archiveAdvertising : archiveEarnings;
+      return res.status(200).json(await read(Number(days)));
     } catch (error) {
       const code = /^(?:adsense|oauth)-[45]\d\d$|^archive-(?:schema|date|row|cells)$/.test(error?.message)
         ? error.message : "report-unavailable";
