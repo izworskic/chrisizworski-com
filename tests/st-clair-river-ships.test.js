@@ -149,3 +149,42 @@ test('network: registry, Tools card + ItemList, sitemap, Freighter Central and s
   assert.match(fs.readFileSync('public/freighters/index.html', 'utf8'), /data-st-clair-discovery="freighters"[\s\S]*?href="\/st-clair-river-ships\/"/);
   assert.match(fs.readFileSync('public/great-lakes-ship-watching-spots/index.html', 'utf8'), /href="\/st-clair-river-ships\/" data-st-clair-discovery="spots"/);
 });
+
+test('compare only the same ship, report and direction in passage order', () => {
+  const a = { mmsi: '316500999', dir: -1, reportSeen: NOW, median: NOW + 60000, viewpoint: 'algonac' };
+  const b = { ...a, median: NOW + 3600000, viewpoint: 'marine-city' };
+  const rows = [b, { ...a, dir: 1 }, { ...b, mmsi: '316100999' }, a, { ...a, reportSeen: NOW - 60000 }];
+  assert.deepEqual(watch.routeWindows(rows, b), [a, b]);
+  assert.equal(rows[0], b);
+  assert.deepEqual(watch.routeWindows(rows, undefined), []);
+  assert.deepEqual(watch.routeWindows(rows, { ...a, mmsi: 'undefined' }), []);
+});
+
+test('local dates make overnight and next-day estimates distinct even when UTC is already tomorrow', () => {
+  const tonight = Date.parse('2026-12-16T01:33:00Z');
+  const f = { earliest: Date.parse('2026-12-16T04:12:00Z'), latest: Date.parse('2026-12-16T05:15:00Z') };
+  assert.equal(watch.dayLabel(f, tonight), 'Dec 15 – Dec 16');
+  assert.equal(watch.dayLabel({ ...f, latest: f.earliest }, tonight), 'Today');
+  assert.equal(watch.dayLabel({ ...f, earliest: f.latest }, tonight), 'Dec 16');
+});
+
+test('the town board enforces its stated freshness limit for future and expired reports', () => {
+  const html = fs.readFileSync('public/st-clair-river-ships/index.html', 'utf8');
+  assert.match(html, /data-max-report-age-min="15"/);
+  const opts = { maxReportAgeMin: 15 };
+  const ship = vessel(model.viewpoints.algonac.km + 15, -1);
+  const run = ms => watch.forecasts(model, [{ ...ship, seen: new Date(ms).toISOString() }], NOW, corridor, opts);
+  assert.ok(run(NOW - 900000).length);
+  assert.equal(run(NOW - 900001).length, 0);
+  assert.equal(run(NOW + 1000).length, 0);
+});
+
+test('the original river artwork and preview travel with the shared canonical page', () => {
+  const p = page.preview, dir = 'public/st-clair-river-ships/';
+  const html = fs.readFileSync(dir + 'index.html', 'utf8');
+  assert.ok(html.includes('property="og:image" content="https://chrisizworski.com/st-clair-river-ships/' + p.file + '"'));
+  assert.equal(fs.statSync(dir + p.file).size, p.bytes);
+  assert.match(html, /name="twitter:card" content="summary_large_image"/);
+  assert.ok(html.includes('src="/st-clair-river-ships/' + p.source + '"'));
+  assert.ok(html.includes('data-map-jump') && html.includes('data-route hidden'));
+});

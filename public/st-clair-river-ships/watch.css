@@ -1,0 +1,195 @@
+/* St. Clair River only. The embedded Detroit board keeps its own presentation. */
+@font-face{font-family:Instrument;src:url('/assets/garden-tools/fonts/instrument-sans-latin-wght-normal.woff2') format('woff2');font-weight:400 700;font-display:swap}
+@font-face{font-family:Playfair;src:url('/assets/garden-tools/fonts/playfair-display-latin-wght-normal.woff2') format('woff2');font-weight:400 900;font-display:swap}
+:root{--ink:#0e3545;--muted:#47606a;--rule:#d6dfdd;--teal:#006460;--rust:#a13a1d;--snow:#fffefa}
+body{background:#f4f4ef;color:var(--ink);font:16px/1.48 Instrument,Arial,sans-serif}
+.wrap{max-width:1170px;width:100%;margin:auto;padding:0 24px}
+.watch-header{color:#fff8ea;background:var(--ink)}
+.watch-header .wrap,.watch-brand,.watch-header nav{display:flex;align-items:center}
+.watch-header .wrap{justify-content:space-between;min-height:60px}
+.watch-header a{display:flex;align-items:center;min-height:44px;color:inherit;text-decoration:none;font-weight:600}
+.watch-brand{gap:9px;font:700 19px Playfair,Georgia,serif;letter-spacing:-.035em}
+.watch-brand svg{color:#f8c179}
+.watch-header nav{font-size:14px;gap:28px}
+.watch-header nav a:last-child{color:#ffcf90}
+.watch-header a:hover,.watch-header a:focus-visible{text-decoration:underline}
+#rswBoard{margin-top:24px;overflow:hidden;border-radius:18px;border:1px solid #cfdad8;box-shadow:0 6px 24px #183b4910;background:var(--snow)}
+.river-mast{position:relative;isolation:isolate;display:flex;align-items:center;min-height:clamp(190px,23vw,265px);background:linear-gradient(#b3d7dd,#f9e9c5 40%,#f7bf88 65%,#79b2b4 65%,#14536a);overflow:hidden}
+.river-mast img{position:absolute;right:0;top:0;width:72%;height:100%;object-fit:cover;object-position:55% 50%;z-index:-2}
+.river-mast:before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#fff3d7 1%,#fff1d5 23%,#fff0d2ee 28%,#fff1d300 43%)}
+.river-mast h1{padding:12px 0 15px 3.4%;color:var(--ink);font-family:inherit;margin:0;max-width:none}
+.river-mast h1 span,.check-line h2,.rsw-section .eyebrow{display:block;text-transform:uppercase;letter-spacing:.135em;color:var(--teal);font:700 12px/1.4 Instrument,Arial,sans-serif}
+.river-mast h1 span:before{content:'';display:inline-block;width:23px;height:3px;background:#bd4e2f;vertical-align:middle;margin-right:10px}
+.river-mast h1 strong{display:block;font:700 clamp(44px,5.6vw,70px)/1.2 Playfair,Georgia,serif;letter-spacing:-.055em;margin-top:7px}
+#rswBoard:not([data-js]) :is(.rsw-tabs,.check-line button){display:none}
+#rswBoard:not([data-js]) .river-deck{display:block}
+#rswBoard .rsw-tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding:0 12px;gap:0;overflow:visible;background:#123b4b}
+#rswBoard .rsw-tabs button{min-width:0;display:block;position:relative;text-align:center;color:#e1eeea;background:none;border:0;border-radius:0;padding:17px 2px 16px;min-height:54px;cursor:pointer}
+#rswBoard .rsw-tabs button+button:before{position:absolute;left:0;top:30%;height:40%;content:"";border-left:1px solid #ffffff30}
+#rswBoard .rsw-tabs button strong{font:600 16px/1.2 Instrument,sans-serif}
+#rswBoard .rsw-tabs button:hover{background:#255666}
+#rswBoard .rsw-tabs [aria-pressed=true]{color:#ffce8c;box-shadow:inset 0 -4px #ffc575;background:#1a4959}
+#rswBoard .rsw-tabs [aria-pressed=true]:after{content:'';position:absolute;bottom:0;left:50%;transform:translateX(-50%);border:7px solid transparent;border-bottom-color:#ffc575}
+.river-deck{display:grid;grid-template-columns:1.42fr 1fr;gap:5%;padding:26px 3.4% 29px;align-items:center}
+.arrival,.rsw-stop,.trip li{min-width:0;overflow-wrap:anywhere}
+.check-line,.ship-id,.pass-date,.pass-links,.check-line button,.watch-action{display:flex;align-items:center;gap:10px}
+.check-line{justify-content:space-between;margin-top:-7px}
+.check-line button{min-height:44px;color:var(--muted);background:none;font:600 13px Instrument,sans-serif;cursor:pointer;padding:0 1px;gap:6px;border:0}
+.check-line button:hover{color:var(--teal);text-decoration:underline}
+.check-line button svg,.shore-action>svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-linejoin:round;stroke-linecap:round;stroke-width:2}
+.check-line h2{margin:0}
+#rswBoard .rsw-status{color:var(--muted);font-size:18px;line-height:1.42;margin:14px 0;max-width:48ch}
+#rswBoard[data-state=windows] .rsw-status{position:absolute;clip-path:inset(50%);overflow:hidden;width:1px;height:1px;margin:0}
+#rswBoard .rsw-list{margin:2px 0 0;display:block;padding:0}
+.ship-id{color:var(--muted);font-size:15px;gap:3px 14px;flex-wrap:wrap}
+.ship-id strong{color:var(--ink);font-weight:700;letter-spacing:.025em;font-size:21px}
+#rswBoard .pass-time{font:650 clamp(32px,4vw,52px)/1.15 Instrument,sans-serif;letter-spacing:-.048em;margin:6px 0 8px;color:var(--ink);text-wrap:balance}
+.pass-date{font-size:15px;margin:0;color:#3b5965;flex-wrap:wrap;gap:4px 12px}
+.pass-date b{padding:4px 10px;font-size:14px;color:#824023;background:#fcebd7;border-radius:7px}
+#rswBoard details{background:transparent;padding:0;margin:5px 0 0;color:var(--muted);border:0}
+#rswBoard summary{padding:8px 0;list-style:revert;cursor:pointer;font:500 14px/1.4 Instrument,sans-serif;color:var(--muted)}
+#rswBoard summary:after{content:none}
+#rswBoard details p{font-size:15px;margin:0;max-width:54ch}
+#rswBoard .other-ships summary{font-weight:700;color:var(--teal)}
+.other-ships ol{padding:0;list-style:none;font-size:15px}
+.other-ships li{padding:10px 0;border-bottom:1px solid var(--rule)}
+.other-ships span{display:block}
+.pass-links{gap:20px;margin-top:6px}
+.pass-links a,.shore-action a,.rsw-section a,.ship-winter a{color:var(--teal);font-weight:650;text-underline-offset:4px}
+.pass-links a,.shore-action a{font-size:15px;display:inline-flex;gap:6px;align-items:center;padding:6px 0}
+.rsw-stop{border-left:1px solid var(--rule);padding-left:10%}
+.watch-action{position:relative;justify-content:center;color:white;background:#00615e;border-radius:12px;min-height:56px;padding:13px 14px;box-shadow:0 3px 0 #084342;transition:background .16s ease}
+.watch-action:hover{background:#06484e}
+.watch-action:active{transform:translateY(1px)}
+.watch-action>svg{flex:none;width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.5}
+.watch-action path{fill:currentColor}
+.watch-action a{font-weight:700;color:white;line-height:1.35;font-size:17px;display:flex;align-items:center;gap:10px;text-decoration:none}
+.watch-action a:after{content:'';position:absolute;inset:0}
+.watch-action a svg,.shore-action a svg{flex:none}
+.cam-credit{text-align:center;margin:10px 0 20px;font-size:13px;color:var(--muted)}
+.shore-action{display:flex;align-items:flex-start;gap:10px}
+.shore-action>svg{margin-top:2px;color:var(--rust);height:22px;width:22px;flex:none}
+.shore-action h3,.trip h3{font:700 20px/1.25 Instrument,sans-serif;letter-spacing:-.02em;margin:0;color:var(--ink)}
+.shore-action p,.trip p{font-size:15px;margin:5px 0 1px;color:var(--muted)}
+.trip{padding:22px 3.4% 23px;border-top:1px solid #cbddd9;background:#e5efec}
+.trip h3{display:inline;overflow-wrap:anywhere}
+.trip p{display:inline;margin-left:14px;font-size:14px}
+.trip ol{display:flex;list-style:none;padding:0;margin:18px 0 0}
+.trip li{flex:1;position:relative;display:grid;padding-top:19px;font-size:15px;gap:1px}
+.trip li:before{content:'';height:2px;position:absolute;top:5px;left:0;right:0;background:#8db7af}
+.trip li:last-child:before{display:none}
+.trip li:after{content:'';position:absolute;top:0;left:0;width:8px;height:8px;border:2px solid #136d6d;background:#e5efec;border-radius:50%}
+.trip li[aria-current]:after{background:#b23d20;border-color:#b23d20;box-shadow:0 0 0 4px #f4c4a8}
+.trip li[aria-current] strong{color:var(--rust)}
+.trip small{color:var(--muted)}
+.rsw-section h2{font:650 clamp(27px,3vw,36px)/1.22 Playfair,Georgia,serif;letter-spacing:-.025em}
+.rsw-section .eyebrow{margin-bottom:6px}
+.rsw-map{margin-top:34px}
+.rsw-map-canvas{border-radius:13px;margin-top:18px;height:clamp(380px,59vh,570px)}
+.rsw-map .rsw-legend{font-size:14px}
+.rsw-map-summary{font-size:15px}
+.rsw-downriver{border-left:3px solid var(--teal);padding-left:18px;margin:20px 0}
+.rsw-downriver>div{display:flex;gap:10px;flex-wrap:wrap}
+.rsw-downriver a{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:10px 16px;background:var(--teal);border-radius:8px;color:white;text-decoration:none}
+.rsw-places{grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
+.rsw-place p,.rsw-cam-body p{font-size:15px;color:var(--muted)}
+.rsw-place h3,.rsw-cam-body h3,.rsw-downriver h3{font:650 22px/1.25 Playfair,Georgia,serif}
+.rsw-section td,.rsw-section th{font-size:14px}
+.rsw-section .table-scroll{overflow-x:auto}
+:focus-visible{outline:3px solid #b54b1f;outline-offset:3px}
+.watch-action:focus-within,#rswBoard .rsw-tabs button:focus-visible,.watch-header a:focus-visible{outline:3px solid #ffcb82;outline-offset:-4px}
+.watch-action a:focus-visible{outline:none}
+@media(max-width:920px){
+ .river-deck{grid-template-columns:1.17fr 1fr;gap:4%}
+ .rsw-stop{padding-left:7%}
+ .watch-action a{font-size:15px}
+ #rswBoard .pass-time{font-size:clamp(26px,3.7vw,36px)}
+ .river-mast h1 strong{font-size:5.35vw}
+ .river-mast h1 span{font-size:10px}
+ .river-mast h1 span:before{display:none}
+ .trip:has(li:nth-child(4)) li{font-size:13px}
+}
+@media(max-width:740px){
+ .wrap{padding:0 16px}
+ .watch-header .wrap{min-height:48px}
+ .watch-header nav a:not(:last-child){display:none}
+ .watch-header nav{font-size:13px}
+ .watch-brand{font-size:17px;gap:6px}
+ .watch-brand svg{width:25px}
+ main.rsw.wrap{padding:0 10px}
+ #rswBoard{margin-top:10px;border-radius:13px}
+ .river-mast{min-height:0;display:block;aspect-ratio:2/1;background:#b3d7dd}
+ .river-mast:before{background:linear-gradient(#eef2e6 0,#daebea00 58%)}
+ .river-mast img{width:100%;object-fit:fill;height:auto;top:auto;bottom:0}
+ .river-mast h1{position:absolute;left:5%;top:8%;padding:0}
+ .river-mast h1 span{font-size:clamp(10px,2.6vw,13px);letter-spacing:.125em;color:#164557}
+ .river-mast h1 strong{font-size:clamp(32px,9.6vw,57px);margin-top:0}
+ #rswBoard .rsw-tabs{padding:0 2px;align-items:stretch}
+ #rswBoard .rsw-tabs button{padding:9px 3px 11px;line-height:1.1}
+ #rswBoard .rsw-tabs button strong{font-size:clamp(12px,3.3vw,15px)}
+ #rswBoard .rsw-tabs [aria-pressed=true]:after{border-width:5px}
+ .river-deck{display:block;padding:14px 5% 17px}
+ .ship-id{gap:2px 10px;font-size:14px}
+ .ship-id strong{font-size:18px}
+ #rswBoard .pass-time{font-size:clamp(24px,7vw,36px);margin:5px 0}
+ .pass-date{font-size:13px;gap:4px 8px}
+ .pass-date b{font-size:13px;padding:3px 6px}
+ .check-line h2{font-size:11px;letter-spacing:.08em}
+ .check-line button{font-size:12px}
+ #rswBoard .rsw-status{font-size:17px;line-height:1.4;margin:6px 0}
+ .pass-links{margin-top:0;justify-content:space-between}
+ .pass-links a,.shore-action a{font-size:14px;min-height:40px}
+ .rsw-stop{padding:0;margin-top:12px;border:0}
+ .watch-action{min-height:48px}
+ .watch-action a{font-size:16px}
+ .cam-credit{margin:8px 0 14px;font-size:12px}
+ .shore-action h3,.trip h3{font-size:18px}
+ .shore-action p{font-size:14px}
+ .trip{padding:17px 5%}
+ .trip p{display:block;margin:4px 0}
+ .trip ol{display:block;margin-top:14px}
+ .trip li,.trip:has(li:nth-child(4)) li{padding:7px 0 8px 22px;grid-template-columns:1fr 1.5fr;text-align:right;font-size:14px}
+ .trip li:before{width:2px;height:auto;top:14px;bottom:-14px;left:5px}
+ .trip li:after{top:12px}
+ .trip li strong{text-align:left;grid-row:span 2}
+ .trip li small{grid-column:2}
+ .rsw-section{padding:0 10px}
+ .rsw-section h2{font-size:27px}
+ .rsw-section .eyebrow{margin-bottom:4px}
+ .rsw-map-canvas{height:480px}
+}
+@media(max-width:365px){
+ #rswBoard .rsw-tabs button{padding-inline:1px}
+ #rswBoard .rsw-tabs button strong{font-size:11.5px}
+ .river-mast h1 strong{font-size:30px}
+ .pass-date{font-size:12px}
+ .pass-date b{font-size:12px}
+ .watch-action a{font-size:15px}
+ .river-deck{padding-inline:4%}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.watch-action{transition:none}}
+.map-alert{padding:9px 12px;background:#fff0d6;border-left:3px solid var(--rust);font-size:14px}
+.map-alert button{border:0;background:transparent;text-decoration:underline;min-height:44px;font-weight:700;cursor:pointer;color:var(--ink)}
+.rsw-map[data-state=error] :is(.rsw-map-canvas,.rsw-legend),.rsw-map:not([data-js]) .rsw-legend{display:none}
+.map-board-link{float:right;margin:8px 0 10px 16px;font-weight:650;font-size:14px}
+.ship-winter{clear:both}
+.rsw-map .leaflet-popup-content{overflow-wrap:anywhere;max-width:min(235px,62vw);min-width:142px}
+@media(min-width:741px) and (max-width:940px){
+ .river-mast:before{background:linear-gradient(90deg,#fff3d7 5%,#fff1d5 30%,#fff0d2ee 34%,#fff1d300 44%)}
+ .watch-action{padding-inline:8px;gap:7px}
+ .watch-action a{font-size:14px;gap:6px}
+}
+@media(max-width:425px){
+ #rswBoard .rsw-tabs button strong{display:inline-block;max-width:100%;text-wrap:balance}
+ #rswBoard [data-rsw-view="port-huron"] strong,#rswBoard [data-rsw-view="marine-city"] strong{max-width:4em}
+}
+@media(max-width:340px){
+ #rswBoard .rsw-tabs{grid-template-columns:1fr 1.15fr 1fr 1fr 1fr}
+ .river-mast h1 strong{font-size:27px}
+ .watch-brand{font-size:15px}
+}
+.map-alert ul{list-style:none;margin:0;padding:0;display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,238px),1fr))}
+.map-alert li{padding:12px;background:var(--snow);border-radius:8px;overflow-wrap:anywhere}
+.rsw-map.map-missing .rsw-map-canvas{position:absolute;clip-path:inset(50%);visibility:hidden;pointer-events:none;max-width:100%;left:0;right:0}
+.rsw-map.map-missing{position:relative}
+.rsw-map.map-missing :is(.rsw-legend,h2+p){display:none}
