@@ -57,7 +57,6 @@
       "googleMapsQuery": "301 S. Water St., Marine City, MI",
       "source": "https://www.michigan.org/city/marine-city",
       "sourceLabel": "Pure Michigan",
-      "shipCam": "https://streamtimelive.com/marine-city/",
       "tip": "Walk Water Street between Bridge and Pearl streets."
     },
     "algonac": {
@@ -70,7 +69,6 @@
       "googleMapsQuery": "Algonac Riverfront Park, Algonac, MI",
       "source": "https://bridgetobay.org/",
       "sourceLabel": "Bridge to Bay Trail",
-      "shipCam": "https://streamtimelive.com/algonac/",
       "tip": "Use the half-mile boardwalk in town, south of the state park."
     }
   },

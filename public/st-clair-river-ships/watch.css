@@ -58,14 +58,21 @@ body{background:#f4f4ef;color:var(--ink);font:16px/1.48 Instrument,Arial,sans-se
 .pass-links a,.shore-action a,.rsw-section a,.ship-winter a{color:var(--teal);font-weight:650;text-underline-offset:4px}
 .pass-links a,.shore-action a{font-size:15px;display:inline-flex;gap:6px;align-items:center;padding:6px 0}
 .rsw-stop{border-left:1px solid var(--rule);padding-left:10%}
+.watch-action[hidden],.town-player[hidden]{display:none}
+button[data-open-camera],.cam-tools button{font:inherit;background:transparent;border:none;padding:0;cursor:pointer}
+.town-player{scroll-margin-block:16px;border-radius:12px;background:#123b4b;color:white}
+.town-player iframe{display:block;border:0;border-radius:12px 12px 0 0;width:100%;aspect-ratio:16/9;height:auto;min-height:200px;background:#071e27}
+.cam-tools{display:flex;align-items:center;justify-content:space-evenly;flex-wrap:wrap;padding:0 4px;font:600 14px Instrument,sans-serif}
+.cam-tools :is(button,a){color:white;display:inline-flex;align-items:center;min-height:44px;padding:0 5px;text-decoration:underline;text-underline-offset:3px}
+.cam-tools :focus-visible,.town-player iframe:focus-visible{outline:3px solid #ffcb82;outline-offset:-4px}
 .watch-action{position:relative;justify-content:center;color:white;background:#00615e;border-radius:12px;min-height:56px;padding:13px 14px;box-shadow:0 3px 0 #084342;transition:background .16s ease}
 .watch-action:hover{background:#06484e}
 .watch-action:active{transform:translateY(1px)}
 .watch-action>svg{flex:none;width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.5}
 .watch-action path{fill:currentColor}
-.watch-action a{font-weight:700;color:white;line-height:1.35;font-size:17px;display:flex;align-items:center;gap:10px;text-decoration:none}
-.watch-action a:after{content:'';position:absolute;inset:0}
-.watch-action a svg,.shore-action a svg{flex:none}
+.watch-action :is(a,button){font-weight:700;color:white;line-height:1.35;font-size:17px;display:flex;align-items:center;gap:10px;text-decoration:none}
+.watch-action :is(a,button):after{content:'';position:absolute;inset:0}
+.watch-action :is(a,button) svg,.shore-action a svg{flex:none}
 .cam-credit{text-align:center;margin:10px 0 20px;font-size:13px;color:var(--muted)}
 .shore-action{display:flex;align-items:flex-start;gap:10px}
 .shore-action>svg{margin-top:2px;color:var(--rust);height:22px;width:22px;flex:none}
@@ -90,7 +97,7 @@ body{background:#f4f4ef;color:var(--ink);font:16px/1.48 Instrument,Arial,sans-se
 .rsw-map-summary{font-size:15px}
 .rsw-downriver{border-left:3px solid var(--teal);padding-left:18px;margin:20px 0}
 .rsw-downriver>div{display:flex;gap:10px;flex-wrap:wrap}
-.rsw-downriver a{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:10px 16px;background:var(--teal);border-radius:8px;color:white;text-decoration:none}
+.rsw-downriver :is(a,button){display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:10px 16px;background:var(--teal);border-radius:8px;color:white;text-decoration:none}
 .rsw-places{grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
 .rsw-place p,.rsw-cam-body p{font-size:15px;color:var(--muted)}
 .rsw-place h3,.rsw-cam-body h3,.rsw-downriver h3{font:650 22px/1.25 Playfair,Georgia,serif}
@@ -98,11 +105,11 @@ body{background:#f4f4ef;color:var(--ink);font:16px/1.48 Instrument,Arial,sans-se
 .rsw-section .table-scroll{overflow-x:auto}
 :focus-visible{outline:3px solid #b54b1f;outline-offset:3px}
 .watch-action:focus-within,#rswBoard .rsw-tabs button:focus-visible,.watch-header a:focus-visible{outline:3px solid #ffcb82;outline-offset:-4px}
-.watch-action a:focus-visible{outline:none}
+.watch-action :is(a,button):focus-visible{outline:none}
 @media(max-width:920px){
  .river-deck{grid-template-columns:1.17fr 1fr;gap:4%}
  .rsw-stop{padding-left:7%}
- .watch-action a{font-size:15px}
+ .watch-action :is(a,button){font-size:15px}
  #rswBoard .pass-time{font-size:clamp(26px,3.7vw,36px)}
  .river-mast h1 strong{font-size:5.35vw}
  .river-mast h1 span{font-size:10px}
@@ -141,7 +148,7 @@ body{background:#f4f4ef;color:var(--ink);font:16px/1.48 Instrument,Arial,sans-se
  .pass-links a,.shore-action a{font-size:14px;min-height:40px}
  .rsw-stop{padding:0;margin-top:12px;border:0}
  .watch-action{min-height:48px}
- .watch-action a{font-size:16px}
+ .watch-action :is(a,button){font-size:16px}
  .cam-credit{margin:8px 0 14px;font-size:12px}
  .shore-action h3,.trip h3{font-size:18px}
  .shore-action p{font-size:14px}
@@ -164,7 +171,7 @@ body{background:#f4f4ef;color:var(--ink);font:16px/1.48 Instrument,Arial,sans-se
  .river-mast h1 strong{font-size:30px}
  .pass-date{font-size:12px}
  .pass-date b{font-size:12px}
- .watch-action a{font-size:15px}
+ .watch-action :is(a,button){font-size:15px}
  .river-deck{padding-inline:4%}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.watch-action{transition:none}}
@@ -177,7 +184,7 @@ body{background:#f4f4ef;color:var(--ink);font:16px/1.48 Instrument,Arial,sans-se
 @media(min-width:741px) and (max-width:940px){
  .river-mast:before{background:linear-gradient(90deg,#fff3d7 5%,#fff1d5 30%,#fff0d2ee 34%,#fff1d300 44%)}
  .watch-action{padding-inline:8px;gap:7px}
- .watch-action a{font-size:14px;gap:6px}
+ .watch-action :is(a,button){font-size:14px;gap:6px}
 }
 @media(max-width:425px){
  #rswBoard .rsw-tabs button strong{display:inline-block;max-width:100%;text-wrap:balance}
