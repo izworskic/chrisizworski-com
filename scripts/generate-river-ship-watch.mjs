@@ -30,7 +30,7 @@ for (const slug of (process.argv.slice(2).length ? process.argv.slice(2) : ['st-
   const w = model.windows;
   const bestShort = vids.map(v => w[v]['0-2h']).filter(Boolean).sort((a, b) => b.hitRate - a.hitRate)[0];
   const faq = [
-    ['Where can I watch the Marine City and Algonac ship cams?', 'Choose Marine City or Algonac and open the ship cam on StreamTime LIVE. Downbound ships pass Marine City first. Upbound ships pass Algonac first. A ship may reach the camera before or after its estimated time at the park.'],
+    ['Where can I watch the Marine City and Algonac ship cams?', 'Choose Marine City or Algonac, then press Watch to see the StreamTime LIVE river camera alongside the ship times. Downbound ships pass Marine City first. Upbound ships pass Algonac first. A ship may reach the camera before or after its estimated time at the park.'],
     ['Is there a freighter schedule for the St. Clair River?', 'No. Freighters move on cargo, weather and traffic, not a timetable. This page estimates when a ship that is already moving along the river should reach your town, from its latest public AIS report and the typical pace of 2025 passages. Ships can stop, anchor or slow, so treat a window as a good time to be at the water.'],
     ['How accurate are the windows?', `On days held back from the 2025 model, between ${pct(Math.min(...vids.map(v => w[v]['0-2h'].hitRate)))} and ${pct(Math.max(...vids.map(v => w[v]['0-2h'].hitRate)))} of ships passed inside a window like the one shown when they were up to two hours away. Windows for ships two to six hours away are wider, and only towns whose longer windows passed testing show them.`],
     ['Which way do the ships go?', `${model.geometry.positiveLabel} ships come from Lake Huron and pass Port Huron first, then Marysville, St. Clair, Marine City and Algonac. ${model.geometry.negativeLabel} ships pass in the opposite order, coming up from Lake St. Clair.`],
@@ -51,34 +51,46 @@ for (const slug of (process.argv.slice(2).length ? process.argv.slice(2) : ['st-
   const evidence = vids.flatMap(v => Object.entries(w[v]).map(([b, s]) => `<tr><th scope="row">${esc(page.viewpoints[v].town)}</th><td>${b === '0-2h' ? 'Up to 2 hours' : '2 to 6 hours'}</td><td>${Math.round(s.halfWidthMin * 2)} min</td><td>${pct(s.hitRate)}</td><td>${s.testPassages}</td></tr>`)).join('');
   const googleMaps = (v, p) => { const url = placeSearch({ role: 'public-place', query: p.googleMapsQuery }); if (!url) throw Error(`${slug}: viewpoint ${v} needs a valid googleMapsQuery`); return url; };
   const places = vids.map(v => { const p = page.viewpoints[v]; return `<article class="rsw-place" id="shore-${v}"><p class="rsw-kicker">${esc(p.town)}</p><h3>${esc(p.name)}</h3><p>${esc(p.description)}</p><p class="rsw-address">${esc(p.address)}</p><p class="rsw-links">${out('View in Google Maps', googleMaps(v, p), ` data-spot-google="${v}" data-track-tool="rsw-google-${v}" data-placement="rsw-places"`)} <span>·</span> ${out('OpenStreetMap', p.mapUrl, ` data-track-tool="rsw-map-${v}" data-placement="rsw-places"`)} <span>·</span> ${out(p.sourceLabel, p.source, ` data-track-tool="rsw-source-${v}" data-placement="rsw-places"`)}</p></article>`; }).join('');
-  const camList = (cameras.pages[slug] || []);
-  // Keep off-site feeds separate from the two embedded BoatNerd cameras.
-  // Only the latter have reviewed map coordinates and a monitored YouTube ID.
+  // Only the BoatNerd views have reviewed map positions. The other players live with the ship times.
+  const allCams = cameras.pages[slug] || [];
+  const camList = allCams.filter(c => c.placement !== 'board');
+  const boardCams = allCams.filter(c => c.placement === 'board');
+  for (const c of boardCams) {
+    if (!vids.includes(c.id) || !/^[A-Za-z0-9_-]{11}$/.test(c.youtube) ||
+        c.channelStreamsUrl !== 'https://www.youtube.com/@StreamTimeLive/streams') {
+      throw Error('Unexpected ship camera for ' + c.id);
+    }
+  }
+  // These direct links also work if either the board or the player script fails to start.
+  const camLink = (c, placement, label) => out(label, 'https://www.youtube.com/watch?v=' + c.youtube,
+    ` data-open-camera="${c.id}" data-track-tool="rsw-cam-${c.id}" data-placement="${placement}"`, '');
   const external = ' <svg aria-hidden="true" width="13" height="13" viewBox="0 0 16 16"><path d="M3 13 13 3M3 3h10v10" stroke="currentColor" stroke-width="2" fill="none"/></svg>';
   const stops = vids.map(v => {
     const spot = page.viewpoints[v];
     const embedded = camList.find(c => c.viewpoint === v);
     const town = esc(spot.town);
-    if (spot.shipCam && spot.shipCam !== 'https://streamtimelive.com/' + v + '/') throw Error('Unexpected ship camera for ' + v);
-    const cam = spot.shipCam
-      ? out('Watch ' + spot.town + ' ship cam', spot.shipCam, ` data-track-tool="rsw-cam-${v}" data-placement="rsw-board"`, external)
+    const player = boardCams.find(c => c.id === v);
+    const cam = player
+      ? camLink(player, 'rsw-board', 'Watch ' + spot.town + ' ship cam')
       : embedded
         ? `<a href="#cam-${esc(embedded.id)}" data-track-tool="rsw-cam-${v}" data-placement="rsw-board">Watch ${town} ship cam ↓</a>`
         : '<a href="#rswCamsTitle">Cams in other towns ↓</a>';
     const park = out('Open in Google Maps', googleMaps(v, spot), ` data-track-tool="rsw-google-${v}" data-placement="rsw-board"`, external);
+    const panel = player ? `<div class="town-player" id="cam-${v}" data-river-cam data-yt="${player.youtube}" data-title="${town} ship cam on the St. Clair River" data-town-player hidden>
+        <div data-river-cam-stage></div>
+        <div class="cam-tools"><button type="button" data-close-camera>Close</button><button type="button" data-retry-camera>Retry</button>
+          ${out('All StreamTime cams', player.channelStreamsUrl)}</div>
+      </div>` : '';
     return `<div class="rsw-stop" data-rsw-stop="${v}" hidden>
       <div class="watch-action"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11"/><path d="M10 7.5v9l7-4.5Z"/></svg>${cam}</div>
-      <p class="cam-credit">${spot.shipCam ? 'Opens on StreamTime LIVE' : embedded ? 'Plays below via BoatNerd' : 'No Marysville camera listed'}</p>
+      ${panel}<p class="cam-credit">${player ? 'StreamTime LIVE · YouTube' : embedded ? 'Plays below via BoatNerd' : 'No Marysville camera listed'}</p>
       <div class="shore-action"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M21 10c0 5-9 13-9 13S3 15 3 10a9 9 0 1 1 18 0Z"/><circle cx="12" cy="10" r="3"/></svg>
         <div><h3>${esc(spot.name)}</h3><p>${esc(spot.tip || spot.address)}</p>${park}</div></div>
     </div>`;
   }).join('');
-  const operatorLinks = vids.filter(v => page.viewpoints[v].shipCam).map(v => {
-    const spot = page.viewpoints[v];
-    return out(spot.town + ' ship cam', spot.shipCam, ` data-track-tool="rsw-cam-${v}" data-placement="rsw-cams"`, external);
-  });
+  const operatorLinks = boardCams.map(c => camLink(c, 'rsw-cams', page.viewpoints[c.id].town + ' ship cam'));
   const moreCams = operatorLinks.length ? `<div class="rsw-downriver"><h3>Marine City and Algonac</h3>
-    <p>A ship can pass the camera before or after it passes the park. The camera may also turn away from the channel.</p>
+    <p>StreamTime LIVE on YouTube. A ship can pass the camera before or after it passes the park. The camera may also turn away from the channel.</p>
     <div>${operatorLinks.join(' ')}</div></div>` : '';
   const mapSection = `<section id="river-map" class="rsw-section rsw-map" data-rsw-map aria-labelledby="rswMapTitle"><p class="eyebrow">Reported positions</p><h2 id="rswMapTitle">Ships on the St. Clair River</h2><p>Choose a gold dot to change towns. Select a ship for its last report.</p><div class="map-alert" data-map-alert hidden><span role="status">The background map is incomplete. See the latest reports below.</span> <button type="button">Retry map</button><ul data-map-list></ul></div><div class="rsw-map-canvas" data-rsw-map-canvas role="region" aria-label="Map of ships, viewing spots and cameras on the St. Clair River"></div><ul class="rsw-legend" aria-label="Map key"><li><span class="rsw-key spot"></span>Viewing spot</li><li><span class="rsw-key forecast"></span>Ship with a window at the chosen spot</li><li><span class="rsw-key ship"></span>Moving ship</li><li><span class="rsw-key stopped"></span>Other reports</li><li><span class="rsw-key cam"></span>Camera player</li></ul><p class="map-board-link"><a href="#rswBoard">Back to ship times ↑</a></p><p class="rsw-map-summary" data-rsw-map-summary role="status" aria-live="polite">The map loads with JavaScript. The viewing spots are listed below.</p></section>`;
   const camSection = camList.length ? `<section class="rsw-section" aria-labelledby="rswCamsTitle"><p class="eyebrow">Watch from home</p><h2 id="rswCamsTitle">St. Clair River ship cams</h2>${moreCams}<p>The Port Huron and St. Clair cameras below are run by ${out(cameras.operator, cameras.operatorUrl, ' data-track-tool="rsw-cam-operator" data-placement="rsw-cams"')}, a nonprofit for Great Lakes ship watchers, and stream on YouTube. Nothing loads until you press play.</p><div class="rsw-cams">${camList.map(c => `<article class="rsw-cam" id="cam-${c.id}" data-river-cam data-yt="${esc(c.youtube)}" data-title="${esc(c.label)}"><div class="rsw-cam-stage" data-river-cam-stage><p class="rsw-cam-fallback">${out('Watch the ' + c.short + ' camera on YouTube', 'https://www.youtube.com/watch?v=' + c.youtube, ` data-track-tool="rsw-cam-${c.id}" data-placement="rsw-cams"`)}</p></div><div class="rsw-cam-body"><p class="rsw-kicker">${esc(c.short)}</p><h3>${esc(c.label)}</h3><p>Camera by ${esc(cameras.operator)}. If it says the stream is offline, the operator may have restarted it: ${out('see their current live streams', cameras.channelStreamsUrl, ` data-track-tool="rsw-cam-streams" data-placement="rsw-cams"`)}.</p></div></article>`).join('')}</div></section>` : '';
@@ -86,7 +98,7 @@ for (const slug of (process.argv.slice(2).length ? process.argv.slice(2) : ['st-
 <html lang="en-US"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(page.title)}</title><meta name="description" content="${esc(page.description)}"><link rel="canonical" href="${canonical}"><link rel="author" href="${base}/chris-izworski/"><link rel="icon" href="/favicon.ico"><meta name="theme-color" content="#123247"><meta name="robots" content="index,follow,max-image-preview:large">
 <meta property="og:type" content="website"><meta property="og:site_name" content="Chris Izworski"><meta property="og:title" content="${esc(page.title)}"><meta property="og:description" content="${esc(page.description)}"><meta property="og:url" content="${canonical}"><meta property="og:image" content="${preview}"><meta property="og:image:width" content="${page.preview.width}"><meta property="og:image:height" content="${page.preview.height}"><meta property="og:image:alt" content="${esc(page.preview.alt)}">
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="${preview}"><meta name="twitter:image:alt" content="${esc(page.preview.alt)}"><meta name="twitter:title" content="${esc(page.title)}"><meta name="twitter:description" content="${esc(page.description)}">
-<link rel="stylesheet" href="/assets/seaway.css?v=20261108i"><link rel="stylesheet" href="/assets/river-ship-watch.css?v=20261215b"><link rel="stylesheet" href="/st-clair-river-ships/watch.css?v=20261215b">
+<link rel="stylesheet" href="/assets/seaway.css?v=20261108i"><link rel="stylesheet" href="/assets/river-ship-watch.css?v=20261215b"><link rel="stylesheet" href="/st-clair-river-ships/watch.css?v=20261215c">
 <link rel="preload" href="/assets/garden-tools/fonts/instrument-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <script type="application/ld+json">${json(schema)}</script></head>
 <body data-analytics-page="${slug}"><a class="skip" href="#rswBoard">Skip to the next ships</a>
@@ -126,7 +138,7 @@ ${camSection}
 </main>
 <footer class="site-footer"><div class="wrap"><span>Independent shore-watching guide. Not affiliated with any shipping company or agency.</span><span>Built by <a href="${base}/chris-izworski/">Chris Izworski</a> · © 2026 Chris Izworski</span></div></footer>
 <script type="application/json" id="rswModel">${json(model)}</script>${camList.length ? `<script type="application/json" id="rswCams">${json(camList.map(c => ({ id: c.id, short: c.short, lat: c.lat, lon: c.lon })))}</script>` : ''}
-<script defer src="/assets/river-passage.js?v=20261127a"></script><script src="/assets/ship-watch-winter.js" defer></script><script defer src="/assets/river-ship-watch.js?v=20261215b"></script><script defer src="/assets/river-ship-map.js?v=20261215b"></script>${camList.length ? '<script defer src="/assets/river-cams.js?v=20261127a"></script>' : ''}
+<script defer src="/assets/river-passage.js?v=20261127a"></script><script src="/assets/ship-watch-winter.js" defer></script><script defer src="/assets/river-ship-watch.js?v=20261215b"></script><script defer src="/assets/river-ship-map.js?v=20261215b"></script>${camList.length ? '<script defer src="/assets/river-cams.js?v=20261215c"></script>' : ''}
 </body></html>
 `;
   fs.mkdirSync('public/' + slug, { recursive: true });

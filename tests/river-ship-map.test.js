@@ -37,7 +37,7 @@ test('cameras: every configured camera is on the page, click-to-play, nothing fr
   assert.match(camJs, /youtube-nocookie\.com\/embed\//);
   assert.match(camJs, /\^\[A-Za-z0-9_-\]\{11\}\$/);
   const inline = JSON.parse(html.match(/<script type="application\/json" id="rswCams">([\s\S]*?)<\/script>/)[1]);
-  assert.deepEqual(inline.map(c => c.id), list.map(c => c.id));
+  assert.deepEqual(inline.map(c => c.id), list.filter(c => c.placement !== 'board').map(c => c.id));
 });
 
 test('the dead Blue Water Area CVB link is gone', () => {
@@ -51,6 +51,8 @@ test('camera checker reads live, ended and throttled pages correctly', async () 
   assert.equal(liveState('..."isLive":true,"x":1'), 'live');
   assert.equal(liveState('..."isLiveNow":false,"endTimestamp":"2026-08-28T11:55:33+00:00"'), 'not-live');
   assert.equal(liveState('<html>302 Moved</html>'), 'unknown');
+  assert.equal(liveState('{"playabilityStatus":{"status":"LOGIN_REQUIRED"}}'), 'unknown');
+  assert.equal(liveState('{"playabilityStatus":{"status":"ERROR","reason":"This live stream recording is not available."}}'), 'not-live');
   assert.equal(liveState(null), 'unknown');
 });
 
@@ -68,16 +70,26 @@ test('ship markers use the Welland Canal freighter silhouette, mirrored for west
 
 test('the five towns keep their own riverbank and camera choices, including an explicit fallback', () => {
   const stops = [...html.matchAll(/data-rsw-stop="([^"]+)" hidden>([\s\S]*?)\n    <\/div>/g)];
+  const streamUrl = id => 'https://www.youtube.com/watch?v=' + cams.pages['st-clair-river-ships'].find(c => c.id === id).youtube;
   const expected = {
     'port-huron': '#cam-port-huron',
     marysville: '#rswCamsTitle',
     'st-clair': '#cam-st-clair',
-    'marine-city': 'https://streamtimelive.com/marine-city/',
-    algonac: 'https://streamtimelive.com/algonac/'
+    'marine-city': streamUrl('marine-city'),
+    algonac: streamUrl('algonac')
   };
   assert.deepEqual(stops.map(m => m[1]), Object.keys(expected));
   for (const [, id, body] of stops) {
     const hrefs = [...body.matchAll(/href="([^"]+)"/g)].map(m => m[1]);
+    const player = cams.pages['st-clair-river-ships'].find(c => c.id === id && c.placement === 'board');
+    if (player) {
+      assert.ok(body.includes('data-open-camera="' + id + '"'));
+      assert.ok(body.includes('id="cam-' + id + '" data-river-cam data-yt="' + player.youtube + '"'));
+      assert.match(body, /data-town-player hidden/);
+      assert.match(body, /data-retry-camera/);
+      assert.match(body, /data-close-camera/);
+      assert.equal(hrefs.splice(1, 1)[0], 'https://www.youtube.com/@StreamTimeLive/streams');
+    }
     assert.equal(hrefs.length, 2);
     assert.equal(hrefs[0], expected[id]);
     assert.match(hrefs[1], /^https:\/\/www\.google\.com\/maps\/search\//);
@@ -86,13 +98,17 @@ test('the five towns keep their own riverbank and camera choices, including an e
   }
 });
 
-test('off-site ship cams have no-JS links without new embeds, tracking pixels or map coordinates', () => {
+test('both downstream towns offer the same river broadcast from the board and the no-JS camera list', () => {
   const section = html.split('id="rswCamsTitle"')[1].split('</section>')[0];
-  for (const id of ['marine-city', 'algonac']) {
-    assert.ok(section.includes('href="https://streamtimelive.com/' + id + '/" target="_blank" rel="noopener noreferrer"'));
+  const players = cams.pages['st-clair-river-ships'].filter(c => c.placement === 'board');
+  assert.deepEqual(players.map(c => c.id), ['marine-city', 'algonac']);
+  assert.equal(new Set(players.map(c => c.youtube)).size, 2);
+  for (const { id, youtube } of players) {
+    assert.ok(section.includes(`href="https://www.youtube.com/watch?v=${youtube}" target="_blank" rel="noopener noreferrer" data-open-camera="${id}"`));
     assert.ok(section.includes('data-track-tool="rsw-cam-' + id + '"'));
   }
-  assert.doesNotMatch(html, /src="[^"]*streamtimelive|marine-city-hometown|<iframe/i);
+  // Never republish the retired broadcast, downtown cameras or the broken outbound pages.
+  assert.doesNotMatch(html, /F_bENs4GV24|GFzyA9BkHW4|QHclJVKPLqM|streamtimelive\.com|<iframe/i);
   const mapped = JSON.parse(html.match(/id="rswCams">(.+?)<\/script>/)[1]);
-  assert.deepEqual(mapped.map(cam => cam.id), cams.pages['st-clair-river-ships'].map(cam => cam.id));
+  assert.deepEqual(mapped.map(cam => cam.id), ['port-huron', 'st-clair']);
 });
