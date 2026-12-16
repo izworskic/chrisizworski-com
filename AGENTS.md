@@ -74,6 +74,7 @@ For every new indexable public tool, substantial redesign, explicit preview-imag
 | Search Console clicks, impressions or CTR | `agent/gsc.json` | Site totals for Web search. Use site rows for totals. |
 | GA4 views or sessions | `agent/ga4.json` | Check hostname coverage. Never sum daily unique users. |
 | AdSense earnings, page views or RPM | `agent/adsense.json` | Site estimates in USD. Never infer earnings for a particular URL. |
+| Advertising and Experience OS | `intelligence/advertising.json` | Require the private health index and matching timestamps. Use direct eligible page rows only. See [visitor task review](design-systems/experience-os-v1/docs/ADVERTISING_REVIEW.md). |
 | All three over comparable 28-day periods | `intelligence/latest.json` | `sources.<source>.current28.site` and `prior28.site`. Require complete windows. |
 | Revenue goals and investment priorities | `intelligence/revenue.json` | Read `first_priority` before `investment.milestones` and `next_action`. Protect name visibility. |
 | Page or query detail for specific dates | `data/<source>/YYYY-MM/YYYY-MM-DD.json` | Use GSC pages, queries or page_queries and GA4 pages or landing. Check detail coverage separately. |
