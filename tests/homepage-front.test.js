@@ -8,6 +8,17 @@ const read = (rel) => readFileSync(path.join(root, rel), 'utf8');
 const home = read('public/index.html');
 const front = require('../public/assets/home-front.js');
 
+test('the first cover has no default bitmap or credit before a story is chosen', () => {
+  const feature = home.match(/<a [^>]*class="hf-feature"[^>]*>([\s\S]*?)<\/a>/)[1];
+  const fallback = feature.match(/<noscript>([\s\S]*?)<\/noscript>/)[1];
+  assert.match(fallback, /<img [^>]*duluth-canal-park-discover\.jpg/);
+  assert.match(fallback, /USACE archive/);
+  assert.doesNotMatch(feature.replace(/<noscript>[\s\S]*?<\/noscript>/g, ''), /<img\b|hf-credit/);
+  assert.doesNotMatch(home, /<link [^>]*rel="preload"[^>]*duluth-canal-park-discover/);
+  const ship = home.match(/<a [^>]*data-ship-story[^>]*>([\s\S]*?)<\/a>/)[1];
+  assert.equal(ship.match(/<img src="([^"]+)"/)[1], fallback.match(/<img src="([^"]+)"/)[1]);
+});
+
 const seasonTrack = home.match(/<div class="hf-shelf__track" data-shelf-track data-season-track>([\s\S]*?)<\/div>\s*<details class="winter-path"/)[1];
 const seasonCards = [...seasonTrack.matchAll(/<a class="hf-card[^"]*" href="([^"]+)" data-season="([^"]+)"(?: data-season-rule="([^"]+)")?[^>]*>([\s\S]*?)<\/a>/g)]
   .map((m) => ({ href: m[1], window: m[2], rule: m[3] || null, body: m[4] }));
