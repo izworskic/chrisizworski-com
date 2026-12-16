@@ -1,15 +1,15 @@
 {
   "st-lawrence-seaway": {
     "title": "St. Lawrence Seaway Ship Tracker & Schedule | Chris Izworski",
-    "description": "Track recent St. Lawrence Seaway ships by region, find the official lock schedule (order of turn), season dates and public places to watch ships.",
-    "dateModified": "2026-12-10",
+    "description": "Find ships on the St. Lawrence Seaway map, check today’s official order of turn for all seven locks from Montreal to Lake Ontario, and choose a viewing spot.",
+    "dateModified": "2026-12-15",
     "image": "eisenhower-deck.jpg",
     "imageAlt": "Visitors watching a red freighter at Eisenhower Lock"
   },
   "eisenhower-lock": {
     "title": "Eisenhower Lock Ship Schedule & Viewing | Chris Izworski",
     "description": "Eisenhower Lock ship schedule: the official order of turn and daily lockage recording, Visitor Center and north overlook access, and recent ships.",
-    "dateModified": "2026-12-10",
+    "dateModified": "2026-12-15",
     "image": "eisenhower-deck.jpg",
     "imageAlt": "Visitors watching a red freighter at Eisenhower Lock"
   }

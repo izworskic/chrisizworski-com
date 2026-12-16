@@ -20,8 +20,8 @@ function fixture(){
   browser.pushes=[];browser.history={pushState:(_a,_b,url)=>{browser.pushes.push(browser.location.href);browser.location.href=String(url);},replaceState:(_a,_b,url)=>{browser.location.href=String(url);}};
   const ctx={window:browser,document:{body:{dataset:{defaultRegion:'all'}},getElementById:get,createElement:tag=>new Node(tag),querySelectorAll:()=>[]},matchMedia:()=>({matches:true}),URL,Date};
   const source=fs.readFileSync('public/assets/seaway.js','utf8');const end=source.indexOf("  $('regionSelect').addEventListener");assert.ok(end>0);
-  const isolate=`updateReportLine=updateList=updateRegionReports=drawShips=renderView=renderModel=drawProfile=pauseModel=()=>{};loadReports=async()=>{};
-    window.actions={readURL,writeURL,setRegion,chooseShip,chooseView,chooseLock,render,applyShipFilters,clearShipFilters,data,
+  const isolate=`updateReportLine=updateList=updateRegionReports=drawShips=renderView=renderModel=drawProfile=pauseModel=()=>{};loadReports=async()=>{loading=false;};
+    window.actions={readURL,writeURL,updateLockWatch,showEntireSeaway,setRegion,chooseShip,chooseView,chooseLock,render,applyShipFilters,clearShipFilters,data,
       receive:(scope,value)=>cache.set(scope,value),state:()=>({region,selectedShip,selectedView})};})();`;
   vm.runInNewContext(source.slice(0,end)+isolate,ctx);
   const ui=browser.actions;ui.readURL();
@@ -64,4 +64,47 @@ test('loading, source failure, filtered results and a checked quiet river have d
   assert.match(C.emptyReportState({filtered:true}).title,/wider search/);
   assert.match(C.emptyReportState().text,/Receiver coverage here is not verified/);
   assert.match(C.emptyReportState().text,/does not establish whether ships are present/);
+});
+test('each watch opens its own official order, including when two locks share a region',()=>{
+  const {ui,get,browser}=fixture();
+  const locations=[2305,2950,3730,3775,4690,4765,5260];
+  assert.equal(D.locks.length,locations.length);
+  for(const [i,lock] of D.locks.entries()){
+    ui.chooseLock(lock.id,true);ui.updateLockWatch();
+    const url='https://seaway-greatlakes.com/vessel-transit/order-of-turn?LocationId='+locations[i];
+    assert.equal(get('lockQueue').href,url);
+    assert.equal(get('orderChoices').hidden,true);
+    assert.equal(new URL(browser.location.href).searchParams.get('lock'),lock.id);
+    for(const slug of ['st-lawrence-seaway','eisenhower-lock']){
+      const html=fs.readFileSync('public/'+slug+'/index.html','utf8');
+      assert.ok(html.includes('href="'+url+'" target="_blank" rel="noopener noreferrer" data-order-for="'+lock.id+'"'));
+    }
+  }
+  ui.showEntireSeaway();ui.updateLockWatch();
+  assert.equal(get('orderChoices').hidden,false);assert.equal(get('lockQueue').hidden,true);
+  assert.equal(new URL(browser.location.href).searchParams.has('lock'),false);
+});
+test('nearby reports follow filters and distance, and an empty area never means an empty lock',()=>{
+  const {ui,get,ship}=fixture();
+  const show=()=>{ui.updateLockWatch();return get('lockReading').textContent;};
+  ui.chooseLock('eisenhower',true);
+  ui.receive('massena',{regions:[{id:'massena',state:'recent'}],checkedAt:new Date().toISOString(),vessels:[ship]});
+  assert.match(show(),/TEST FREIGHTER was .* from the lock/);
+  get('shipSearch').value='different';assert.match(show(),/No matches/);
+  get('shipSearch').value='';ui.chooseLock('snell',true);assert.match(show(),/Ships can pass without a signal/);
+  ui.chooseLock('eisenhower',true);ship.seen=new Date(Date.now()-31*60000).toISOString();
+  assert.match(show(),/over 30 minutes/);
+  ui.chooseLock('snell',true);assert.doesNotMatch(show(),/over 30 minutes/);
+});
+test('lock watch ranks by distance then recency and rejects invalid reports',()=>{
+  const lock={region:'massena',lon:-74.85,lat:44.98},now=Date.parse('2026-12-10T18:00Z');
+  const v={lat:lock.lat+.01,lon:lock.lon,regionIds:['massena'],mmsi:'316000001',seen:new Date(now-1800000).toISOString()};
+  const fresh={...v,mmsi:'316000002',seen:new Date(now-60000).toISOString()};
+  const far={...v,mmsi:'316000003',lat:lock.lat+.044};
+  const excluded=[null,{...v,mmsi:'000000000'},{...v,regionIds:['montreal']},{...v,lon:null},
+    {...v,lat:lock.lat+.046},{...v,seen:new Date(now-1800001).toISOString()},{...v,seen:new Date(now+61000).toISOString()}];
+  assert.deepEqual(C.lockWatch(lock,excluded,now),{count:0,closest:null});
+  const reading=C.lockWatch(lock,[far,...excluded,v,fresh],now);
+  assert.equal(reading.count,3);assert.equal(reading.closest.v,fresh);
+  assert.ok(Math.abs(reading.closest.km-1.112)<.001);
 });

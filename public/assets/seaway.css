@@ -79,6 +79,11 @@
   border-radius:26px;box-shadow:0 0 0 2px #dca74f,0 4px 12px #0c3345a6;
   font:800 17px/1 system-ui,sans-serif;white-space:nowrap;cursor:pointer;
 }
+.seaway-vessel-cluster:is(.count-above,.count-below)::after{
+  content:"";position:absolute;left:50%;height:25px;width:2px;background:#073b4d;box-shadow:0 0 0 1px #fff;z-index:-1;pointer-events:none
+}
+.seaway-vessel-cluster.count-above::after{top:100%}
+.seaway-vessel-cluster.count-below::after{bottom:100%}
 .seaway-vessel-cluster .seaway-vessel-emblem{width:26px;height:22px;flex:none}
 .seaway-vessel-cluster svg{display:block;width:26px;height:22px}
 .seaway-vessel-cluster .ship-hull{fill:#f5c56f;stroke:#fffefa;stroke-width:2}
@@ -163,3 +168,157 @@
 .season-inline[data-season-state="open"]{color:#46717a}.season-inline[data-season-state="closed"]{color:#3f5d65}
 .season-inline a{font-weight:700;white-space:nowrap}
 @media(max-width:740px){.season-band{margin-top:16px;padding:12px 13px}.season-band .season-headline{font-size:19px}.season-band .season-detail{font-size:12.5px}.station-head .season-inline{font-size:11.5px}}
+
+/* The watch starts at the locks. The longer river guide follows the working map. */
+.hero.wrap{grid-template-columns:174px 1fr minmax(260px,365px);grid-template-areas:"photo mast season" "photo links links";gap:6px 24px;padding-block:18px}
+.hero .mast{grid-area:mast}
+.hero .mast .eyebrow{margin-bottom:3px}
+.hero .deck{font-size:15px;color:#325b64;line-height:1.45}
+.hero figure{grid-area:photo;display:block;align-self:stretch}
+.hero img{height:100%;width:100%;object-fit:cover;position:absolute;inset:0}
+.hero figcaption{position:absolute;left:0;bottom:0;border-radius:0 4px 0 4px;background:#102f3beb;color:white;padding:1px 6px}
+.hero figcaption a{color:inherit}
+.hero .season-band{grid-area:season;align-self:center;margin:0;padding:0 14px;border-left-width:3px;border-radius:4px}
+.season-band summary{padding-block:10px;min-height:44px;color:#8b471f;cursor:pointer;font-size:12px;line-height:1.4}
+.hero .season-headline{font:650 14px/1.4 system-ui,sans-serif}
+.season-band details[open]{padding-bottom:12px}
+.season-band details[open] .season-kicker{margin-block:6px}
+.watch-jumps{grid-area:links;display:flex;align-items:center;gap:22px;font-size:13px;font-weight:650}
+.watch-jumps a{display:flex;align-items:center;min-height:44px;text-decoration-thickness:1px}
+.lock-strip{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));background:#c3d4d3;gap:1px;border-bottom:1px solid #0b313b}
+.lock-strip button{border:none;border-radius:0;padding:10px 3px;display:flex;align-items:center;justify-content:center;gap:6px;line-height:1.2;font-size:13px;font-weight:650;background:#edf4f2;color:#143d48}
+.lock-strip button:focus-visible,.station-head :focus-visible{outline:3px solid #cc701e;outline-offset:-3px;z-index:1}
+.lock-strip button:hover{background:#d6e8e5}
+.lock-strip b,.order-links b{display:inline-grid;place-items:center;font-size:12px;width:23px;height:23px;flex:none;border-radius:50%;background:#154855;color:white}
+.lock-strip button[aria-pressed=true]{background:#153e4c;color:white;box-shadow:inset 0 4px #f4bf63}
+.lock-strip button[aria-pressed=true] b,.order-links b{background:#ffdb95;color:#173a42}
+.station-head{padding:17px 22px;display:grid;grid-template-columns:1fr auto;gap:12px;background:#153e4c;color:white}
+.station-head h2{font-size:26px;color:white}
+.watch-reading{min-width:0}
+#lockReading,.order-index p{font-size:14px;line-height:1.45;color:#e1eff1;margin-top:5px;overflow-wrap:anywhere}
+#lockActions{display:flex;flex-wrap:wrap;gap:6px 20px;font-size:13px;font-weight:650}
+#lockActions a,.order-index a{color:white;display:inline-flex;align-items:center;min-height:42px}
+#orderChoices[open]{grid-column:1/-1}
+#orderChoices summary,#lockQueue{display:flex;align-items:center;justify-content:center;gap:10px;background:#ffd388;color:#13333d;text-decoration:none;border-radius:5px;padding:12px 17px;cursor:pointer;min-height:46px;margin:0;font-size:14px;line-height:1.35;font-weight:750;max-width:none;text-align:center}
+#orderChoices summary::-webkit-details-marker{display:none}
+#orderChoices summary:after{content:"+";font-size:19px;line-height:1}
+#orderChoices[open] summary:after{content:"−"}
+#orderChoices summary:hover,#lockQueue:hover{background:#ffe3ad}
+.order-index{padding:9px 0 0}
+.order-links{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:8px;margin:12px 0 4px}
+.order-links a{display:flex;gap:8px;padding:8px;border:1px solid #6d959d;border-radius:4px;font-size:13px;text-decoration:none;min-height:46px}
+.order-links a:hover{background:#2e5c69}
+.report-line{padding:9px 20px;line-height:1.45}
+.report-line span:last-child{color:#385e65;font-size:12px}
+#locationMessage:empty{display:none}
+#locationMessage:not(:empty),.no-map,.field-note{padding:14px 18px}
+.watch-desk{grid-template-columns:minmax(0,1fr) 355px}
+.watch-controls{grid-template-columns:minmax(0,1fr) minmax(0,1fr);padding:15px;gap:9px;background:#f6f8f5;border-bottom:1px solid var(--line)}
+.watch-controls label:first-child{grid-column:1/-1}
+.watch-controls input,.watch-controls select{font-size:14px;letter-spacing:0;font-weight:500;min-width:0;padding:7px}
+.watch-controls label{font-size:12px;letter-spacing:0;min-width:0}
+.watch-controls #locateMe,.watch-controls #refreshReports{grid-row:auto!important;grid-column:auto!important}
+.watch-controls .button{font-size:13px}
+.ship-panel{max-height:810px}
+.ship-panel-head{padding:10px 16px}
+.ship-panel-head h3{font-size:21px}
+.ship-panel-head>span{font-size:26px;color:#365e63}
+.ship-list .ship-card span.meta,.ship-list .ship-card small,.ship-panel>.fine,.map-caption,.watch-notes .region-context,.map-panel .fine{font-size:12px;color:#415e66}
+.ship-card strong,.map-selection p{font-size:14px;overflow-wrap:anywhere}
+.map-toolbar{padding:2px 14px;min-height:46px;font-size:12px}
+.map-toolbar button{font-size:12px;color:var(--deep);font-weight:650;border:none;min-height:44px;text-decoration:underline;text-underline-offset:3px}
+#seawayMap{height:clamp(400px,50vh,550px)}
+#seawayMap[data-tiles=missing]{height:140px}
+#retryMap{margin:12px 12px 0}
+.map-panel .leaflet-control-attribution{font-size:11px!important}
+.watch-notes{padding:12px 18px}
+.watch-notes .region-context{padding:0;font-size:14px}
+.watch-notes .season-inline{margin:5px 0 0;color:#395c66}
+@media(max-width:1100px){
+ .hero.wrap{grid-template-columns:130px 1fr minmax(220px,30%);gap:5px 16px}
+ .hero h1{font-size:clamp(26px,3.6vw,38px)}
+ .lock-strip button{flex-direction:column;font-size:12px}
+ .watch-desk{grid-template-columns:minmax(0,1fr) 310px}
+ .map-toolbar{font-size:11px}
+}
+@media(max-width:800px){
+ .hero.wrap{grid-template-columns:102px 1fr;grid-template-areas:"photo mast" "links links" "season season";gap:4px 14px;padding-block:12px}
+ .hero .eyebrow{font-size:10px;letter-spacing:.09em}
+ .hero .deck{font-size:14px}
+ .hero h1{font-size:clamp(24px,5vw,34px)}
+ .hero figure{min-height:78px}
+ .hero .season-band{max-width:none}
+ .hero .season-headline{font-size:13px}
+ .watch-jumps{justify-content:space-between;gap:4px;font-size:12px}
+ .watch-desk{display:flex;flex-direction:column}
+ .ship-panel{max-height:690px}
+ .watch-controls{padding:14px}
+ .watch-controls select,.watch-controls input{font-size:16px}
+ .lock-strip{grid-template-columns:repeat(4,minmax(0,1fr))}
+ .lock-strip button{padding:6px 2px;gap:3px;font-size:12px}
+ .lock-strip b{width:20px;height:20px;font-size:11px}
+ .station-head{padding:13px 15px;gap:10px;grid-template-columns:1fr}
+ .station-head h2{font-size:23px}
+ .order-links{grid-template-columns:1fr 1fr}
+ .order-links a{font-size:12px;line-height:1.4}
+ #seawayMap{height:clamp(325px,45svh,425px)}
+ .map-panel{border-right:none}
+ .map-toolbar{padding:2px 10px;gap:4px}
+ .map-toolbar>span{gap:4px}
+ .map-toolbar button{font-size:11px;padding:3px 1px}
+ .report-line{padding:9px 12px;flex-wrap:wrap;gap:3px 7px}
+ .report-line span:last-child{width:auto;font-size:11px}
+ .report-line strong{font-size:12px}
+}
+@media(max-width:520px){
+ .hero.wrap{grid-template-columns:79px 1fr;gap:1px 10px}
+ .hero figure{min-height:72px}
+ .site-bar{padding:8px 13px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 10px}
+ .site-bar nav{margin:0;gap:12px;font-size:11px}
+ .site-bar .brand{font-size:13px}
+ .site-bar a{min-height:32px;display:inline-flex;align-items:center}
+ .site-bar .brand span{display:none}
+ .wrap{padding-inline:12px}
+ .hero.wrap{padding-top:10px}
+ .hero .eyebrow{font-size:9px}
+ .watch-jumps{font-size:11px}
+ .hero .season-band{padding-inline:10px}
+ .lock-strip button{font-size:11px;overflow-wrap:anywhere}
+ .map-toolbar>span{font-size:10px}
+}
+@media(max-width:375px){
+ .lock-strip button{font-size:10.5px}
+ .map-toolbar>span{max-width:170px}
+ .watch-jumps{flex-wrap:wrap;font-size:10.5px}
+ .hero h1{font-size:22px}
+}
+/* Avoid applying the long-form FAQ's spacing to the two watch disclosures. */
+#orderChoices,.hero .season-band details{border:0;padding:0}
+.hero .season-band details[open]{padding-bottom:10px}
+.hero .season-band details>p{padding:0}
+.hero .season-band summary{padding-block:11px}
+.hero.no-photo{grid-template-columns:0 1fr minmax(260px,365px)}
+.hero.no-photo figure{display:none}
+.map-jump{display:none}
+.lock-neighbors{font-weight:700}
+@media(max-width:800px){
+ .hero.no-photo{grid-template-columns:0 1fr}
+ .map-jump{display:flex;align-items:center;justify-content:center;min-height:44px;font-weight:700;font-size:14px}
+ .site-bar{padding-block:6px}
+ .site-bar nav{gap:9px}
+ .station-head{gap:8px;padding:12px}
+ .station-head h2{font-size:21px}
+ #lockReading{font-size:13px;margin-top:2px}
+ .watch-jumps{font-size:12px}
+ .watch-jumps a{min-height:38px}
+ .lock-strip button{font-size:11px}
+ .hero.wrap{padding-block:8px}
+ .map-toolbar button{font-size:12px}
+}
+@media(max-width:400px){
+ .site-bar{gap:2px 6px}
+ .site-bar nav{font-size:10.5px}
+ .watch-jumps{font-size:11px}
+ .hero .season-headline{font-size:12px}
+ .lock-strip button{font-size:11px}
+}
