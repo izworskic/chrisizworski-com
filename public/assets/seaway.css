@@ -84,6 +84,12 @@
 }
 .seaway-vessel-cluster.count-above::after{top:100%}
 .seaway-vessel-cluster.count-below::after{bottom:100%}
+.seaway-lock-marker.lock-offset::before{
+  content:"";position:absolute;z-index:-1;pointer-events:none;
+  left:50%;top:calc(50% - 1px);width:var(--leader-length);height:2px;
+  background:#143e4b;box-shadow:0 0 0 1px #fff;
+  transform-origin:left center;transform:rotate(var(--leader-angle))
+}
 .seaway-vessel-cluster .seaway-vessel-emblem{width:26px;height:22px;flex:none}
 .seaway-vessel-cluster svg{display:block;width:26px;height:22px}
 .seaway-vessel-cluster .ship-hull{fill:#f5c56f;stroke:#fffefa;stroke-width:2}

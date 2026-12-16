@@ -277,7 +277,7 @@
     const chosen=v.mmsi===selectedShip,size=chosen?[60,34]:[48,29];
     return {key:'fallback:'+size.join(':'),kind:'unknown',label:'Vessel type unknown',
       icon:L.divIcon({className:'seaway-ship-marker type-unknown',html:shipSVG(),
-        iconSize:size,iconAnchor:[size[0]/2,size[1]/2+offset],popupAnchor:[0,-size[1]/2-offset]})};
+        iconSize:size,iconAnchor:[size[0]/2,size[1]/2],popupAnchor:[0,-size[1]/2]})};
   }
   function renderVesselTypeLegend(){
     const caption=$('mapStatus');
@@ -334,6 +334,33 @@
     }
     L.popup({maxWidth:280,autoPan:true}).setLatLng([group.lat,group.lon]).setContent(panel).openOn(map);
   }
+  // Keep a vessel at its measured position, even when the receiver places it
+  // in the lock. Move only the number and keep a line to its reference point.
+  function positionLockLabels(){
+    const bounds=map.getSize(),occupied=[];
+    for(const marker of [...markers.values(),...clusterMarkers.values()]){
+      const point=map.latLngToContainerPoint(marker.getLatLng());
+      const {iconSize:[w,h],iconAnchor:[ax,ay]}=marker.getIcon().options;
+      occupied.push({x:point.x-ax+w/2,y:point.y-ay+h/2,w,h});
+    }
+    for(const pin of [...lockMarkers.values(),...lockGroups.values()]){
+      const node=pin.getElement();
+      if(!node||!map.hasLayer(pin))continue;
+      const {x,y}=map.latLngToContainerPoint(pin.getLatLng());
+      const size=pin.getIcon().options.iconSize[0],r=size/2+4;
+      const free=(dx,dy)=>!occupied.some(b=>Math.abs(x+dx-b.x)<b.w/2+r&&Math.abs(y+dy-b.y)<b.h/2+r);
+      const options=[[0,-44],[0,44],[-60,0],[60,0],[0,-70],[0,70]];
+      const [dx,dy]=free(0,0)?[0,0]:options.find(([a,b])=>
+        x+a>=r&&x+a<=bounds.x-r&&y+b>=r&&y+b<=bounds.y-r&&free(a,b))||[0,0];
+      node.style.translate=dx||dy?dx+'px '+dy+'px':'';
+      node.classList.toggle('lock-offset',Boolean(dx||dy));
+      if(dx||dy){
+        node.style.setProperty('--leader-length',Math.hypot(dx,dy)+'px');
+        node.style.setProperty('--leader-angle',Math.atan2(-dy,-dx)+'rad');
+      }
+      occupied.push({x:x+dx,y:y+dy,w:size,h:size});
+    }
+  }
   function drawShips(){
     if(!map)return;
     const ships=reports(),zoom=map.getZoom(),distance=zoom<9?67:zoom<11?54:zoom<13?34:19;
@@ -371,6 +398,7 @@
         m.setIcon(vesselGroupIcon(group));
       }
     }
+    positionLockLabels();
     mapMessage();
   }
   function chooseShip(id,focus,automatic=false){
@@ -462,7 +490,7 @@
         const m=L.marker([lat,lon],{icon:L.divIcon({className:'seaway-lock-marker seaway-lock-group',html:'<span>'+locks.map(l=>l.number).join('·')+'</span>',iconSize:[34,34],iconAnchor:[17,17]}),title:locks.map(l=>l.name).join(' and ')+' · select to zoom in',keyboard:true,zIndexOffset:550});
         m.on('click',()=>map.setView([lat,lon],13,{animate:false}));lockGroups.set(ids.join(','),m);
       }
-      renderMapLandmarks();map.on('zoomend',()=>{renderMapLandmarks();drawShips();});map.on('moveend',mapMessage);drawShips();
+      renderMapLandmarks();map.on('zoomend',()=>{renderMapLandmarks();drawShips();});map.on('moveend',()=>{positionLockLabels();mapMessage();});drawShips();
       let key='';try{const r=await fetch('/api/carto-basemap-config',{signal:AbortSignal.timeout(8000)});if(r.ok){const config=await r.json();if(config.provider==='CARTO'&&typeof config.key==='string')key=config.key;}}catch(_){/* Keep public access usable with the established fallback. */}
       let fallback=false;
       function tiles(carto){
