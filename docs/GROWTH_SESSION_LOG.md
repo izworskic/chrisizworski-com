@@ -1,3 +1,9 @@
+### 2026-12-16 | Validate empty and incomplete page responses separately
+
+- The scoped private refresh after #2398 reached report validation. Site and format totals reconciled, while page evidence remained withheld by the count check. No new GSC review.
+- Distinguish absent page evidence from an incomplete set of rows. Discard count mismatches and allow only fully validated independent requests for the fixed URLs or the separately dated sample. No inferred zeros, change to ad behavior or visitor-facing edits.
+- Next action is to verify the refreshed private report and restrict any Experience OS recommendation to its measured scope.
+
 ### 2026-12-16 | Scope the AdSense page request to the serving host
 
 - The private refresh after #2397 returned a request rejection even on the shorter range. Site and format evidence remained available. No new GSC review.
