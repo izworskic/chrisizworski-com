@@ -1,3 +1,9 @@
+### 2026-12-16 | Diagnose withheld page reporting
+
+- #2394 merged and deployed. The new private collection verified site and segment reports but still withheld page details. No new GSC review. No ad or visitor changes.
+- The follow-up retains the primary page result and adds a separately dated, bounded comparison within the retention period. Only fixed failure categories can reach private health. Existing scope and warning checks remain in force. No assumption that the time window caused the issue.
+- Next action after approved release is to reconcile the separate sample and its comparison dates.
+
 ### 2026-12-16 | Page report product filter
 
 - #2393 merged and deployed. The first private AdSense collection reconciled site totals, formats and devices. URL detail was unavailable. No GSC analysis or ad changes. Older GA4 backfill errors remain separate from this report.

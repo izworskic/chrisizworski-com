@@ -228,3 +228,42 @@ test("independent projections reject date, metric, warning, truncation and dupli
   assert.deepEqual(r.windows.current28.reports.formats.rows,[{key:"ON_PAGE",ESTIMATED_EARNINGS:"1.20",IMPRESSIONS:"12"}]);
   assert.equal(r.windows.current28.reports.pages.status,"disabled");
 });
+
+test("a rejected page window stays unavailable beside a separately dated comparison", async()=>{
+  const {archiveAdvertising}=await import("../lib/growth/auto-ingest.mjs");
+  const now=new Date("2026-03-10T06:30:00Z"), calls=[];
+  const fetchImpl=adGoogle(calls,(r,q)=>{
+    if (q.get("dimensions")==="PAGE_URL" && r.startDate.day===7)
+      r.warnings=["fixture-sensitive-warning"];
+    return r;
+  });
+  const result=await archiveAdvertising(58,{env,now,fetchImpl});
+  const {current28,prior28}=result.windows;
+  assert.deepEqual(current28.reports.pages,{status:"unavailable",reason:"provider_warning"});
+  assert.equal(current28.startDate,"2026-02-07");
+  assert.equal(current28.pageSample.startDate,"2026-02-14");
+  assert.equal(current28.pageSample.endDate,"2026-03-06");
+  assert.equal(current28.pageSample.pages.rows[0].key,"/soo-locks/");
+  assert.equal(current28.pageSample.visibility.status,"reported");
+  assert.equal(prior28.pageSample,undefined);
+  for (const {url} of calls.filter(c=>c.url.searchParams.get("dimensions")==="PAGE_URL"))
+    assert.deepEqual(url.searchParams.getAll("filters"),["OWNED_SITE_DOMAIN_NAME==chrisizworski.com","PRODUCT_CODE==AFC"]);
+  assert.doesNotMatch(JSON.stringify(result),/fixture|https:|Bearer|pub-/);
+});
+
+test("no fallback for disabled, quota, permission or obsolete windows and no raw diagnostics",async()=>{
+  const {archiveAdvertising}=await import("../lib/growth/auto-ingest.mjs");
+  const now=new Date("2026-12-16T12:00:00Z");
+  for(const [days,off,code] of [[58,true,0],[65,false,0],[58,false,403],[58,false,429],[58,false,400]]) {
+    const calls=[];
+    const fetchImpl=adGoogle(calls,(r,q)=>q.get("dimensions")==="PAGE_URL"
+      ? Response.json({error:"fixture"},{status:code||400}) : r);
+    const result=await archiveAdvertising(days,{env:{...env,GROWTH_ADSENSE_PAGE_BREAKDOWN:off?"off":"on"},now,fetchImpl});
+    const {current28,prior28}=result.windows;
+    assert.equal(prior28.pageSample,undefined);
+    if (code===400) assert.deepEqual(current28.pageSample.pages,{status:"unavailable",reason:"request_rejected"});
+    else assert.equal(current28.pageSample,undefined);
+    if(!code)assert.equal(calls.filter(c=>c.url.searchParams.get("dimensions")==="PAGE_URL").length,0);
+    assert.doesNotMatch(JSON.stringify(result),/fixture|Bearer|pub-|https:/);
+  }
+});
