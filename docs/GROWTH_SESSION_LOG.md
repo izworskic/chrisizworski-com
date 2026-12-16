@@ -1,3 +1,9 @@
+### 2026-12-16 | Scope the AdSense page request to the serving host
+
+- The private refresh after #2397 returned a request rejection even on the shorter range. Site and format evidence remained available. No new GSC review.
+- Use an exact serving host on the private AdSense for Content page request. On repeated rejection try the fixed canonical URLs directly. Preserve the existing URL checks, report dates, ownership constraint and independent site totals.
+- Next action is to check the private results against matching daily records. No visitor, ad delivery, identity, or settings change.
+
 ### 2026-12-16 | Diagnose withheld page reporting
 
 - #2394 merged and deployed. The new private collection verified site and segment reports but still withheld page details. No new GSC review. No ad or visitor changes.
