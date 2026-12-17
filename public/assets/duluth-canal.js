@@ -215,7 +215,7 @@
     const plan = el('details');
     plan.id = 'watchPlan';
     plan.open = expanded.has('watchPlan');
-    plan.append(el('summary', 'When should I leave?'), tripPlan(pick),
+    plan.append(el('summary', 'Can I catch this ship?'), tripPlan(pick),
       el('p', explainCandidate(pick) + ' Remember, this is a watching window, not a guaranteed bridge opening.', 'watch-note'));
     plan.addEventListener('toggle', () => {
       if (plan.isConnected) plan.open ? expanded.add('watchPlan') : expanded.delete('watchPlan');
@@ -231,7 +231,6 @@
   let completed = false;
   let filter = 'all';
   let unavailable = false;
-  const travel = new Map();
   const expanded = new Set();
   function measure(event, choice, shipAction = false) {
     if (typeof window.gtag !== 'function') return;
@@ -245,34 +244,132 @@
     } catch (_) { /* The board also works when analytics is blocked. */ }
   }
 
+  // The same visit applies to the featured vessel and every board row.
+  // Keep it in this tab only. Store a calendar day so refresh cannot extend it.
+  const trip = {minutes:null, date:null, time:'', badTime:false};
+  const plans = new WeakMap();
+  function syncPlans() {
+    document.querySelectorAll('.trip-plan').forEach(box => plans.get(box)?.());
+  }
+  function showOther(id) {
+    if (!currentData || unavailable || !fresh(currentData.checkedAt,15)) return;
+    filter = 'all';
+    expanded.add(id);
+    render(currentData, false);
+    const row = Array.from($('anticipatedShips').querySelectorAll('.timed')).find(node=>node.dataset.ship===String(id));
+    if (row) {
+      row.open = true;
+      row.querySelector('summary').focus({preventScroll:true});
+      row.scrollIntoView({block:'center'});
+    } else $('ship-board').scrollIntoView();
+  }
   function tripPlan(c) {
     const box = el('div', '', 'trip-plan');
     const options = el('div', '', 'trip-options');
     options.setAttribute('role', 'group');
     options.setAttribute('aria-label', 'Minutes to reach the canal, including parking');
-    const result = el('div');
-    result.setAttribute('role', 'status');
-    const choices = [5, 15, 30, 60];
-    function reflect(minutes) {
-      Array.from(options.children).forEach((node, i) => node.setAttribute('aria-pressed', String(choices[i] === minutes)));
-      if (!minutes) return;
-      const leave = Date.parse(c.window.start) - minutes * 60000;
-      result.textContent = leave > Date.now()
-        ? 'Aim to leave by ' + dayTime(leave) + ' CT to catch the start. Recheck before leaving. Ships can change speed or route.'
-        : 'You may miss the start of this window. Try the Canal Cam now.';
+    const result = el('div', '', 'visit-result');
+    result.setAttribute('role','status');
+    result.setAttribute('aria-atomic','true');
+    const actions = el('div','','visit-actions');
+    const choices = [5,15,30,60];
+    const planner = window.DuluthVisit;
+    const minutes = el('input');
+    minutes.type='number'; minutes.inputMode='numeric'; minutes.min='0'; minutes.max='720'; minutes.placeholder='min';
+    const day = el('select');
+    day.setAttribute('aria-label','Day you must leave Canal Park');
+    const timeLimit = el('input');
+    timeLimit.type='time';
+    timeLimit.setAttribute('aria-label','Leave Canal Park by, Central time');
+    const clear = button('Clear time','',()=>{
+      trip.time='';trip.date=null;trip.badTime=false;timeLimit.value='';syncPlans();timeLimit.focus();
+    });
+    function setTravel(value) {
+      trip.minutes=value;
+      syncPlans();
     }
-    for (const minutes of choices) {
-      options.append(button(minutes + ' min', '', () => {
-        travel.set(c.mmsi, minutes);
-        reflect(minutes);
-        measure('trip_plan', c.direction, true);
+    for (const n of choices) {
+      options.append(button(n+' min','',()=>{
+        setTravel(n);
+        measure('trip_plan',c.direction,true);
       }));
     }
-    box.append(el('strong', 'Can I make it to Canal Park?'), el('div', 'Choose your travel time, including parking and walking.'), options, result);
-    reflect(travel.get(c.mmsi));
+    minutes.addEventListener('input',()=>{
+      setTravel(minutes.validity.badInput ? NaN : minutes.value==='' ? null : minutes.valueAsNumber);
+    });
+    function setLimit() {
+      trip.time=timeLimit.value;
+      trip.badTime=timeLimit.validity.badInput;
+      trip.date=day.value;
+      syncPlans();
+    }
+    day.addEventListener('change',setLimit);
+    timeLimit.addEventListener('input',setLimit);
+    timeLimit.addEventListener('change',setLimit);
+    const travelLabel=el('label','Minutes to the canal, including parking and walking','visit-travel');
+    travelLabel.append(minutes);
+    box.append(travelLabel,options);
+    if (planner) {
+      const limit=el('div','','visit-deadline');
+      limit.append(day,timeLimit,clear);
+      box.append(el('strong','Leave Canal Park by (Central time, optional)'),limit);
+    }
+    box.append(result,actions);
+    function answer(title,detail) {
+      const text=title+(detail?' '+detail:'');
+      if (result.textContent!==text) result.replaceChildren(el('strong',title),detail?' '+detail:'');
+    }
+    function reflect() {
+      const now=Date.now(), travel=trip.minutes;
+      if (document.activeElement!==minutes) minutes.value=Number.isFinite(travel)?String(travel):'';
+      Array.from(options.children).forEach((node,i)=>node.setAttribute('aria-pressed',String(choices[i]===travel)));
+      actions.replaceChildren();
+      if (planner) {
+        const dates=planner.dates(now);
+        const selected=trip.date || dates[0];
+        if (day.dataset.first!==dates[0] || !Array.from(day.options).some(x=>x.value===selected)) {
+          day.dataset.first=dates[0];
+          day.replaceChildren(new Option('Today',dates[0]),new Option('Tomorrow',dates[1]));
+          if (!dates.includes(selected)) day.add(new Option(selected,selected));
+        }
+        day.value=selected;
+        if (document.activeElement!==timeLimit) timeLimit.value=trip.time;
+      }
+      if (travel===null) return answer('How long to get here?','Choose a time above or enter your own. Use 0 if you’re already here.');
+      if (!Number.isInteger(travel)||travel<0||travel>720) return answer('Check your travel time.','Enter 0 to 720 whole minutes.');
+      if (!fresh(c.seen,15) || !fresh(currentData?.checkedAt,15) || unavailable) return answer('Check the live camera.','Wait for a fresh ship report.');
+      if (!planner) return answer('Compare your arrival with the estimated passage above.','Refresh to try the visit planner again.');
+      const until=trip.time ? planner.instant(trip.date,trip.time) : null;
+      if (trip.badTime || (trip.time && until===null)) return answer('Check your departure time.','Use a complete, unambiguous Duluth time or clear the limit.');
+      const f=planner.classify(c,now,travel,until);
+      const span=(from,to)=>range({start:from,end:to})+' CT';
+      const leave=f.leave>now ? 'Aim to leave by '+dayTime(f.leave)+' CT to catch the start.' : 'Leave now to reach the canal at the estimated start.';
+      if (f.kind==='expired') return answer('That time has passed.','Choose a later time or change the day.');
+      if (f.kind==='unknown') return answer('Wait for a fresh estimate.','Check the Canal Cam in the meantime.');
+      if (f.kind==='open' && f.arrival <= f.start) return answer(leave,'Recheck before leaving. Ships can change speed or route.');
+      if (f.kind==='full') return answer('The whole estimated window fits.',leave+' You can cover '+span(f.from,f.to)+'.');
+      if (f.kind==='partial' || f.kind==='open') {
+        const startRisk=f.arrival>f.start ? ' You may miss the start.' : '';
+        const endRisk=f.to<f.end ? ' The ship may pass after you leave.' : '';
+        answer('Part of the window fits.',span(f.from,f.to)+' overlaps your visit.'+startRisk+endRisk);
+      } else if (f.kind==='early') {
+        answer('You’d leave before the passage.', 'You need to leave by '+dayTime(until)+' CT. The estimate starts at '+dayTime(f.start)+' CT.');
+      } else if (f.kind==='late') {
+        answer('You’d arrive too late.', 'You’d reach the canal at '+dayTime(f.arrival)+' CT and miss the start and end of this estimate.');
+      } else if (f.kind==='no-time') {
+        answer('No time at the canal.', 'You’d reach it at '+dayTime(f.arrival)+' CT, at or after your departure limit.');
+      } else answer('Too close to count on.', 'Less than a minute of the estimate fits your visit.');
+      const next=planner.alternative(currentData.candidates,c,now,travel,until);
+      if (next && (!['partial','open'].includes(f.kind) || next.fit.kind==='full' || next.fit.kind==='open')) {
+        actions.append(button((next.fit.kind==='partial'?'Partial watch · ':'Try ')+(next.ship.name||'another ship')+' · '+span(next.fit.from,next.fit.to),
+          'button compact',()=>showOther(next.ship.mmsi)));
+      }
+      actions.append(button('Open Canal Cam','button compact',()=>openCanalCam(true)));
+    }
+    plans.set(box,reflect);
+    reflect();
     return box;
   }
-
   function shipRow(c, timed, selected) {
     const row = el('details', '', timed ? 'ship-row timed' : 'ship-row');
     row.dataset.ship = c.mmsi;
@@ -812,7 +909,7 @@
     const focusParent = active.closest('#anticipatedShips, #watchPick');
     const focusId = active.closest('[data-ship]')?.dataset.ship;
     const focusGroup = active.closest('[data-ship]') || focusParent;
-    const focusIndex = focusGroup ? [...focusGroup.querySelectorAll('summary,button')].indexOf(active) : -1;
+    const focusIndex = focusGroup ? [...focusGroup.querySelectorAll('summary,button,input,select')].indexOf(active) : -1;
     const now = Date.now();
     failed = failed || !fresh(data.checkedAt, 15);
     unavailable = failed;
@@ -853,7 +950,7 @@
     }
     if (focusIndex >= 0 && focusParent.isConnected) {
       const parent = focusId ? [...document.querySelectorAll('[data-ship]')].find(row => row.dataset.ship === focusId) : focusParent;
-      parent?.querySelectorAll('summary,button')[focusIndex]?.focus({ preventScroll:true });
+      parent?.querySelectorAll('summary,button,input,select')[focusIndex]?.focus({ preventScroll:true });
     }
     renderChanges();
     window.setTimeout(() => { if (map) map.invalidateSize({ pan: false, animate: false }); }, 80);
